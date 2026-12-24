@@ -130,10 +130,10 @@ function janelaDoMapaHTML() {
 /* ---- galeria de tokens genéricos ---- */
 /* [pasta, nome, figura (TKA_P), tamanho, cor, cenário] */
 function desenhaArteDosTokens() {
-  const L = [...document.querySelectorAll('img[data-tka]')].filter(e => e.offsetParent !== null);
-  if (!L.length) return;
+  const lista = [...document.querySelectorAll('img[data-tka]')].filter(e => e.offsetParent !== null);
+  if (!lista.length) return;
   const t = performance.now();
-  for (const e of L) {
+  for (const e of lista) {
     const u = imagemGenerica(TOKENS_GENERICOS[+e.dataset.tka], 112);
     if (u) e.src = u;
     e.removeAttribute('data-tka');
@@ -175,13 +175,13 @@ async function tokenMonstroCria(botao, h) {
   else botao.disabled = false;
 }
 function tokenBibliotecaHTML() {
-  const L = Object.values(CRIACOES)
+  const lista = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === 'tok')
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
-  const P = [...new Set(L.map(h => h.pasta || 'Geral'))].sort();
+  const P = [...new Set(lista.map(h => h.pasta || 'Geral'))].sort();
   return (
-    `<details id="tk-bib" style="margin-bottom:12px"${L.length ? ' open' : ''}><summary style="cursor:pointer;font-weight:600">⭐ Sua biblioteca` +
-    ` (${L.length})</summary>` +
+    `<details id="tk-bib" style="margin-bottom:12px"${lista.length ? ' open' : ''}><summary style="cursor:pointer;font-weight:600">⭐ Sua biblioteca` +
+    ` (${lista.length})</summary>` +
     (`<div style="margin-top:6px">` +
       (P.length > 1
         ? `<div class="chips" style="gap:4px;margin-bottom:6px"><button class="chip on" data-a="tkbpasta" data-v="">Todas</button>` +
@@ -191,18 +191,20 @@ function tokenBibliotecaHTML() {
       `
 ` +
       (` <div class="tkgrid" id="tk-bl">` +
-        L.map(
-          h =>
-            `<div class="tkg" data-p="${esc(h.pasta || 'Geral')}"><button data-a="mptokbib" data-id="${esc(h.id)}" title="Colocar ${esc(h.nome)} no` +
-            (` mapa">` +
-              (h.img
-                ? `<img class="tkgi" src="${imagemSegura(h.img)}" alt="">`
-                : `<span class="tkgi" style="background:${esc(h.cor || '#b3263a')}">${esc((h.nome || '?')[0])}</span>`) +
-              `<span`) +
-            ` class="tkgn">${esc(h.nome || 'Token')}</span>` +
-            `</button><button class="tkgs" data-a="tkbedit" data-id="${esc(h.id)}" title="Editar" aria-label="Editar ${esc(h.nome)}">✏</button>` +
-            `</div>`
-        ).join('') +
+        lista
+          .map(
+            h =>
+              `<div class="tkg" data-p="${esc(h.pasta || 'Geral')}"><button data-a="mptokbib" data-id="${esc(h.id)}" title="Colocar ${esc(h.nome)} no` +
+              (` mapa">` +
+                (h.img
+                  ? `<img class="tkgi" src="${imagemSegura(h.img)}" alt="">`
+                  : `<span class="tkgi" style="background:${esc(h.cor || '#b3263a')}">${esc((h.nome || '?')[0])}</span>`) +
+                `<span`) +
+              ` class="tkgn">${esc(h.nome || 'Token')}</span>` +
+              `</button><button class="tkgs" data-a="tkbedit" data-id="${esc(h.id)}" title="Editar" aria-label="Editar ${esc(h.nome)}">✏</button>` +
+              `</div>`
+          )
+          .join('') +
         `<div`) +
       ` class="tkg">`) +
     `<button data-a="tkbedit" data-id="" title="Criar um token com sua imagem"><span class="tkgi" style="background:var(--panel2);color:var(--mute)">＋</span>` +
@@ -571,33 +573,33 @@ function textoDoDiarioHTML(t) {
     esc(s)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|[\s(])_(.+?)_(?=[\s.,;:)!?]|$)/g, '$1<i>$2</i>');
-  let h = '',
+  let html = '',
     li = 0;
   String(t || '')
     .split('\n')
     .forEach(l => {
       const m = l.match(/^\s*[-•]\s+(.*)/);
       if (m) {
-        h += (li ? '' : '<ul>') + '<li>' + il(m[1]) + '</li>';
+        html += (li ? '' : '<ul>') + '<li>' + il(m[1]) + '</li>';
         li = 1;
         return;
       }
       if (li) {
-        h += '</ul>';
+        html += '</ul>';
         li = 0;
       }
       const c = l.match(/^#{1,3}\s+(.*)/);
-      h += c ? '<h4>' + il(c[1]) + '</h4>' : l.trim() ? '<p>' + il(l) + '</p>' : '';
+      html += c ? '<h4>' + il(c[1]) + '</h4>' : l.trim() ? '<p>' + il(l) + '</p>' : '';
     });
-  return h + (li ? '</ul>' : '');
+  return html + (li ? '</ul>' : '');
 }
 function diaListaHTML() {
   const q = tiraAcentos(DIARIO.q).trim(),
-    L = paginasDoDiario().filter(o => !q || tiraAcentos(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
-    G = [...CATEGORIAS_DO_DIARIO, ...new Set(L.map(o => o.dados.c).filter(c => !CATEGORIAS_DO_DIARIO.includes(c)))];
-  return L.length
+    lista = paginasDoDiario().filter(o => !q || tiraAcentos(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
+    G = [...CATEGORIAS_DO_DIARIO, ...new Set(lista.map(o => o.dados.c).filter(c => !CATEGORIAS_DO_DIARIO.includes(c)))];
+  return lista.length
     ? G.map(c => {
-        const X = L.filter(o => (o.dados.c || 'Outros') === c);
+        const X = lista.filter(o => (o.dados.c || 'Outros') === c);
         return X.length
           ? `<h4>${esc(c)}</h4>` +
               X.map(
@@ -780,15 +782,15 @@ async function puxaChat(ini) {
     }
     return;
   }
-  const L = (r.data || []).filter(x => +x.id > mesaChatUltimo).sort((a, b) => a.id - b.id);
-  if (!L.length) return;
-  L.forEach(x => {
+  const lista = (r.data || []).filter(x => +x.id > mesaChatUltimo).sort((a, b) => a.id - b.id);
+  if (!lista.length) return;
+  lista.forEach(x => {
     mesaChatUltimo = Math.max(mesaChatUltimo, +x.id);
     mensagensDaMesa.push(x);
   });
   mensagensDaMesa = mensagensDaMesa.slice(-150);
   if (!ini) {
-    const out = L.filter(x => x.user_id !== usuarioLogado.id);
+    const out = lista.filter(x => x.user_id !== usuarioLogado.id);
     if (out.length && view !== 'sessao' && !chatAberto) {
       mesaNaoLidas += out.length;
       const m = out[out.length - 1];
@@ -833,12 +835,12 @@ function chatMensagensHTML() {
 /* para quem vai a próxima mensagem: '' = todos */
 const nomeNoChat = u => (u === SESSAO.mestre ? 'Mestre' : nickMembro(u));
 function chatParaHTML() {
-  const L = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id);
-  if (destinoDoChat && !L.some(m => m.user_id === destinoDoChat)) destinoDoChat = '';
-  return L.length
+  const lista = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id);
+  if (destinoDoChat && !lista.some(m => m.user_id === destinoDoChat)) destinoDoChat = '';
+  return lista.length
     ? `<label class="cpara${destinoDoChat ? ' on' : ''}">Para <select data-chatpara aria-label="Para quem vai a mensagem">` +
         (`<option value="">todos</option>` +
-          L.map(m => `<option value="${esc(m.user_id)}"${destinoDoChat === m.user_id ? ' selected' : ''}>${esc(nomeNoChat(m.user_id))}</option>`).join('') +
+          lista.map(m => `<option value="${esc(m.user_id)}"${destinoDoChat === m.user_id ? ' selected' : ''}>${esc(nomeNoChat(m.user_id))}</option>`).join('') +
           `</select>${destinoDoChat ? '<small>só vocês dois leem</small>' : ''}</label>`)
     : '';
 }

@@ -235,8 +235,8 @@ function poeFichaNaTela(ficha, contas, h, alvoEl) {
 }
 /* aba Personagem */
 function abaPersonagemHTML(ficha, contas) {
-  let h = '';
-  h +=
+  let html = '';
+  html +=
     `<div class="cols"><div class="grid"><div class="card"><h3>Retrato</h3><div class="row" style="gap:16px;align-items:center">` +
     `${ficha.foto ? imagemDaFoto(ficha, 'width:120px;height:120px;border-radius:14px;object-fit:cover;border:1px solid var(--line)', '', 'Retrato de ' + esc(ficha.nome)) : `<div class="info" style="width:120px;height:120px;display:grid;place-items:center;text-align:center;margin:0">Sem foto</div>`}<div` +
     ` class="grid" style="gap:8px">` +
@@ -344,15 +344,15 @@ function abaPersonagemHTML(ficha, contas) {
   <div class="row">` +
     `<button class="btn" data-a="exportar">Exportar ficha</button><button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button>` +
     `</div></div></div>`;
-  return h;
+  return html;
 }
 /* aba Inventário */
 function abaInventarioHTML(ficha, contas) {
-  let h = '';
+  let html = '';
   const peso = pesoDoInventario(ficha),
     cap = capacidadeDeCarga(ficha, contas),
     ns = itensSintonizados(ficha);
-  h +=
+  html +=
     `<div class="cols"><div class="grid"><div class="card"><h3 class="row" style="justify-content:space-between;gap:8px">Inventário<button` +
     ` class="btn sm" data-a="ljabre">💰 Loja</button>` +
     `</h3>
@@ -469,7 +469,7 @@ function abaInventarioHTML(ficha, contas) {
     (`<p class="mute dica" style="font-size:13px;margin:6px 0 0">No Inventário você adiciona e edita armas, armaduras e escudos, escolhe a` +
       ` armadura vestida, o escudo e as armas ativas. Em “Meus grupos”, organize tudo em grupos e subgrupos.</p>`) +
     `</div></div></div>`;
-  return h;
+  return html;
 }
 function magiasDoCirculoHTML(ficha, contas, nv) {
   const l = ficha.magias.map((m, i) => ({ ...m, i })).filter(m => +m.nv === nv);
@@ -477,7 +477,7 @@ function magiasDoCirculoHTML(ficha, contas, nv) {
     ? `<div style="margin-bottom:10px"><b class="mute" style="font-size:13px">${nv ? nv + 'º CÍRCULO' : ehSw(ficha) ? 'À VONTADE' : 'TRUQUES'}</b>` +
         l
           .map(m => {
-            const d = magiaDoCatalogo(ficha, m.nome);
+            const magiaDoLivro = magiaDoCatalogo(ficha, m.nome);
             return (
               `<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px">` +
               (nv
@@ -497,11 +497,11 @@ function magiasDoCirculoHTML(ficha, contas, nv) {
                   : '') +
                 `<small>` +
                 [
-                  d && d.conc ? 'Concentração' : '',
-                  d && d.rit ? 'Ritual' : '',
+                  magiaDoLivro && magiaDoLivro.conc ? 'Concentração' : '',
+                  magiaDoLivro && magiaDoLivro.rit ? 'Ritual' : '',
                   m.tag || '',
                   contas.casters.length > 1 && m.cls && CLASSES[m.cls] ? CLASSES[m.cls].n : '',
-                  d ? esc(d.t) : m.dano ? esc(m.dano) : ''
+                  magiaDoLivro ? esc(magiaDoLivro.t) : m.dano ? esc(m.dano) : ''
                 ]
                   .filter(Boolean)
                   .join(' · ') +
@@ -578,7 +578,7 @@ function cartaoDoConjuradorHTML(ficha, contas, dc0, x) {
 }
 /* aba Magias */
 function abaMagiasHTML(ficha, contas) {
-  let h = '';
+  let html = '';
   const dc0 = classeQueConjura(ficha, contas);
   const psiH =
     artificeHTML(ficha, contas) +
@@ -587,13 +587,13 @@ function abaMagiasHTML(ficha, contas) {
     faceHTML(ficha, contas) +
     psionicoHTML(ficha, contas) +
     manobraHTML(ficha, contas);
-  if (psiH) h += psiH;
-  if (ehSw(ficha)) h += swPontosHTML(ficha, contas);
+  if (psiH) html += psiH;
+  if (ehSw(ficha)) html += swPontosHTML(ficha, contas);
   else if (!contas.casters.length && !ficha.magias.length && !psiH)
-    h +=
+    html +=
       `<div class="info" style="margin-bottom:12px">Nenhuma classe conjuradora nesta ficha. Magias de talentos (como Iniciado em Magia) podem` +
       ` ser adicionadas pela aba Características ou pelo catálogo.</div>`;
-  h +=
+  html +=
     `<div class="cols"><div class="grid">` +
     contas.casters.map(x => cartaoDoConjuradorHTML(ficha, contas, dc0, x)).join('') +
     `
@@ -638,15 +638,15 @@ function abaMagiasHTML(ficha, contas) {
       `  <div class="row" style="margin-top:12px">`) +
     `<button class="btn" data-a="mcnova">✨ ${ehSw(ficha) ? 'Criar poder personalizado' : 'Criar magia personalizada'}</button>` +
     `</div></div></div>`;
-  return h;
+  return html;
 }
 function cartaoDaClasseHTML(ficha, classe, i) {
   const all = [];
   for (let l = 1; l <= +classe.n; l++) all.push(...doNivelO(ficha, classe, l));
-  ficha.feats.forEach((t, i) => {
-    if (caracteristicaTemDono(ficha, t) !== 'c:' + classe.c) return;
-    const p = all.findIndex(z => +z.nv > (+t.nv || 0));
-    all.splice(p < 0 ? all.length : p, 0, { nv: +t.nv || 0, fi: i });
+  ficha.feats.forEach((caracteristica, i) => {
+    if (caracteristicaTemDono(ficha, caracteristica) !== 'c:' + classe.c) return;
+    const p = all.findIndex(z => +z.nv > (+caracteristica.nv || 0));
+    all.splice(p < 0 ? all.length : p, 0, { nv: +caracteristica.nv || 0, fi: i });
   });
   let prox = null;
   for (let l = +classe.n + 1; l <= 20 && !prox; l++) {
@@ -694,9 +694,9 @@ function cartaoDaClasseHTML(ficha, classe, i) {
 }
 /* aba Características */
 function abaCaracteristicasHTML(ficha, contas) {
-  let h = '';
+  let html = '';
   const SD = ficha.semDesc !== false;
-  h +=
+  html +=
     `<div class="ftbar"><input id="ft-q" type="search" placeholder="Procurar característica, traço ou talento" value="${esc(buscaDeCaracteristicas)}" autocomplete="off"` +
     ` aria-label="Procurar característica">` +
     `<button class="btn sm" data-a="semdesc" aria-pressed="${!SD}">${SD ? 'Texto completo' : 'Resumir'}</button>` +
@@ -719,29 +719,29 @@ function abaCaracteristicasHTML(ficha, contas) {
       ` itens mágicos ou dádivas do mestre.</p>
   ${caracteristicaLista(ficha, '')}<div style="margin-top:10px">${botaoNovaCaracteristica('', 'Adicionar característica')}</div>${caracteristicasRemovidasHTML(ficha, '')}</div>`) +
     `</div></div>`;
-  return h;
+  return html;
 }
 function linhaDoAtaqueHTML(ficha, contas, arma, i) {
   if (arma.ativa === false) return '';
-  const k = contaDoAtaque(ficha, arma, contas),
-    X = extrasDoAtaque(ficha, contas, arma, k);
+  const ataque = contaDoAtaque(ficha, arma, contas),
+    extras = extrasDoAtaque(ficha, contas, arma, ataque);
   return (
-    `<div class="wp"><div><b>${esc(arma.nome)}</b><small>${esc(arma.dado)} ${esc(arma.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}` +
-    (k.pr ? '' : ' · <b style="color:var(--acc)">sem proficiência</b>') +
+    `<div class="wp"><div><b>${esc(arma.nome)}</b><small>${esc(arma.dado)} ${esc(arma.tipo || '')} · ${SIGLA_DO_ATRIBUTO[ataque.a]}` +
+    (ataque.pr ? '' : ' · <b style="color:var(--acc)">sem proficiência</b>') +
     (arma.flag === 'f' ? ' · acuidade' : arma.flag === 'r' ? ' · à distância' : '') +
     ((arma.props || []).length ? ' · ' + arma.props.map(p => (PROPRIEDADES_DA_ARMA.find(y => y[0] === p) || [0, p])[1].toLowerCase()).join(', ') : '') +
-    ([...new Set([...X.labsA, ...X.labs])].length
-      ? `<span style="display:block;color:var(--gold)">+ ${esc([...new Set([...X.labsA, ...X.labs])].join(', '))}` +
-        (X.hitD.length ? ' (+' + esc(X.hitD.join('+')) + ' no acerto)' : '') +
-        `${X.adv ? ' · vantagem' : ''}</span>`
+    ([...new Set([...extras.labsA, ...extras.labs])].length
+      ? `<span style="display:block;color:var(--gold)">+ ${esc([...new Set([...extras.labsA, ...extras.labs])].join(', '))}` +
+        (extras.hitD.length ? ' (+' + esc(extras.hitD.join('+')) + ' no acerto)' : '') +
+        `${extras.adv ? ' · vantagem' : ''}</span>`
       : '') +
     `${(() => {
       const M = maestriaDaArma(ficha, arma.nome, arma);
       return M ? `<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>` : '';
     })()}</small>` +
     `${municaoLinha(ficha, arma, i)}</div>` +
-    `<button class="btn sm pri" data-a="atk" data-v="${i}">${comSinal(k.hit + X.hit)}${X.hitD.length ? '+' + esc(X.hitD.join('+')) : ''}</button>` +
-    `<button class="btn sm" data-a="dmg" data-v="${i}">${esc(juntaDano(k.dmg, X.e))}</button></div>`
+    `<button class="btn sm pri" data-a="atk" data-v="${i}">${comSinal(ataque.hit + extras.hit)}${extras.hitD.length ? '+' + esc(extras.hitD.join('+')) : ''}</button>` +
+    `<button class="btn sm" data-a="dmg" data-v="${i}">${esc(juntaDano(ataque.dmg, extras.e))}</button></div>`
   );
 }
 function testesDeMorteHTML(ficha) {
@@ -807,10 +807,10 @@ function dadosDeVidaHTML(ficha) {
 }
 /* aba Combate */
 function abaCombateHTML(ficha, contas) {
-  let h = '';
+  let html = '';
   const tot = contas.pv + (+ficha.pv.temp || 0);
   const hds = dadosDeVidaHTML(ficha);
-  h +=
+  html +=
     `<div class="cols cbt"><div class="grid">
   <div class="card hp"><h3>Pontos de Vida</h3><div class="hpn">` +
     `<b>${ficha.pv.atual}</b><span>/ ${contas.pv}</span>${+ficha.pv.temp ? `<span style="color:var(--gold)">+${ficha.pv.temp} temp</span>` : ''}</div>
@@ -877,7 +877,7 @@ function abaCombateHTML(ficha, contas) {
     `<span class="mute dica" style="font-size:13px;flex:1;min-width:160px">Adicione armas e escolha quais ficam ativas no Inventário.</span>` +
     `<button class="btn sm ghost" data-a="atrtest">⚙ Atributos</button><button class="btn sm" data-a="tab" data-v="inv">Ir ao Inventário</button>` +
     `</div></div></div>`;
-  return h;
+  return html;
 }
 function ferramentasHTML(ficha, contas) {
   return Object.keys(ficha.ferr).length
@@ -913,8 +913,8 @@ function linhasDePericiaHTML(ficha, contas, k, n, a0) {
 }
 /* aba Atributos e perícias */
 function abaGeralHTML(ficha, contas) {
-  let h = '';
-  h +=
+  let html = '';
+  html +=
     `<div class="cols${largo() && !(FICHA_RAPIDA.ab && view === 'sessao') ? ' cols1' : ''}"><div class="grid"><div class="card cat">` +
     `<h3>Atributos <span class="mute dica" style="font-family:Ic,var(--fb,Manrope);font-size:13px">toque no modificador para rolar</span>` +
     (`</h3><div class="ac">` +
@@ -977,7 +977,7 @@ function abaGeralHTML(ficha, contas) {
       )
       .join('')}</select>` +
     `<button class="btn" data-a="feradd">Adicionar</button></div></div></div></div>`;
-  return h;
+  return html;
 }
 /* nome, inspiração, PV, avisos, números e abas */
 function topoDaFichaHTML(ficha, contas, pendSub) {

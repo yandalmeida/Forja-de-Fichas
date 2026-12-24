@@ -290,12 +290,12 @@ function usaAjuda(token, a) {
 function esconde(token) {
   const v14 = regraDe(token) === '2014',
     disputa = rolaDisputa(token, 'furt'),
-    L = [...MAPA.toks.values()].filter(x => opostos(x, token) && !incapacitadoPor(x) && estaDePe(x)),
+    lista = [...MAPA.toks.values()].filter(x => opostos(x, token) && !incapacitadoPor(x) && estaDePe(x)),
     pas = x => {
       const f = infoDoToken(x).f;
       return f ? +calcula(f).pas || 10 : 10 + bonusDaDisputa(x, 'perc');
     },
-    cd = v14 ? Math.max(0, ...L.map(pas)) : 15,
+    cd = v14 ? Math.max(0, ...lista.map(pas)) : 15,
     ok = v14 ? disputa.t >= cd : disputa.t >= 15;
   if (ok) poeEfeito(token, ['invisivel'], 'Escondido', { src: token.id, atk: 2, livre: 1 });
   const O = {
@@ -410,13 +410,13 @@ function vantagemNoAtaque(a, b, pt, alc) {
     if (sintoniaDoUrsoAtrapalha(a, b)) o.d.push('Sintonia do Urso');
   }
   if (a) {
-    const A_ = condicoesDe(a),
+    const condicoes = condicoesDe(a),
       r14 = regraDe(a) === '2014';
     ['caido', 'cego', 'contido', 'envenenado'].forEach(k => {
-      if (A_.includes(k)) o.d.push(nomeDaCondicao(k));
+      if (condicoes.includes(k)) o.d.push(nomeDaCondicao(k));
     });
-    if (A_.includes('amedrontado') && veFonteDoMedo(a)) o.d.push(nomeDaCondicao('amedrontado'));
-    if (!r14 && b && A_.includes('agarrado')) {
+    if (condicoes.includes('amedrontado') && veFonteDoMedo(a)) o.d.push(nomeDaCondicao('amedrontado'));
+    if (!r14 && b && condicoes.includes('agarrado')) {
       const q = efeitosDoToken(a).find(e => (e.cond || []).includes('agarrado') && e.src);
       if (q && q.src !== b.id) o.d.push('Agarrado por outro');
     }
@@ -426,7 +426,7 @@ function vantagemNoAtaque(a, b, pt, alc) {
         if (x >= 3) o.d.push('Exausto ' + x);
       } else o.pen -= 2 * x;
     }
-    if (A_.includes('invisivel') && !(b && veInvisivel(b, a))) o.v.push('Invisível');
+    if (condicoes.includes('invisivel') && !(b && veInvisivel(b, a))) o.v.push('Invisível');
     efeitosDoToken(a).forEach(e => {
       if (+e.aa > 0) o.v.push(e.n);
       if (+e.aa < 0 || (e.due && b && e.src && b.id !== e.src) || (e.dsrc && b && b.id === e.src)) o.d.push(e.n);
@@ -435,18 +435,18 @@ function vantagemNoAtaque(a, b, pt, alc) {
       efeitosDoToken(b).forEach(e => {
         if (e.pz) o.d.push(e.n);
       });
-    if (b && A_.length >= 0 && infoDoToken(a).f && temTalento(infoDoToken(a).f, ['as_fascinio']) && condicoesDe(b).includes('enfeiticado'))
+    if (b && condicoes.length >= 0 && infoDoToken(a).f && temTalento(infoDoToken(a).f, ['as_fascinio']) && condicoesDe(b).includes('enfeiticado'))
       o.v.push('Fascínio Traiçoeiro');
   }
   if (b) {
-    const B_ = condicoesDe(b),
+    const condicoes = condicoesDe(b),
       n = k => 'alvo ' + nomeDaCondicao(k);
     ['atordoado', 'cego', 'contido', 'paralisado', 'petrificado', 'inconsciente'].forEach(k => {
-      if (B_.includes(k)) o.v.push(n(k));
+      if (condicoes.includes(k)) o.v.push(n(k));
     });
     const perto = pt ? true : a ? metrosEntre(a, b) <= 1.51 : null;
-    if (B_.includes('caido') && perto !== null) perto ? o.v.push(n('caido')) : o.d.push(n('caido') + ' e longe');
-    if (B_.includes('invisivel') && !(a && veInvisivel(a, b))) o.d.push(n('invisivel'));
+    if (condicoes.includes('caido') && perto !== null) perto ? o.v.push(n('caido')) : o.d.push(n('caido') + ' e longe');
+    if (condicoes.includes('invisivel') && !(a && veInvisivel(a, b))) o.d.push(n('invisivel'));
     if (a) {
       const s1 = motivoDeNaoVer(a, b),
         s2 = motivoDeNaoVer(b, a);
@@ -466,7 +466,7 @@ function vantagemNoAtaque(a, b, pt, alc) {
       if (+e.ac < 0) o.d.push(e.n);
       if (e.vx && a && e.src === a.id) o.v.push(e.n);
     });
-    if (perto && (B_.includes('paralisado') || B_.includes('inconsciente'))) o.crit = true;
+    if (perto && (condicoes.includes('paralisado') || condicoes.includes('inconsciente'))) o.crit = true;
   }
   return o;
 }
@@ -607,7 +607,7 @@ function efeitoDanoMuda(p) {
     token = q && q.s && MAPA.toks.get(q.s);
   if (!token) return;
   const P = () => (p.partes && p.partes.length ? p.partes : (p.partes = partesDoDano(p.expr, p.tipo))),
-    nm = [];
+    nome = [];
   efeitosDoToken(token).forEach(e => {
     if (!e.dm) return;
     const me = String(e.dm).startsWith('-');
@@ -619,14 +619,14 @@ function efeitoDanoMuda(p) {
     }
     const L = P();
     L[0] = [L[0][0] + (me ? x : '+' + x.replace(/^\+/, '')), L[0][1]];
-    nm.push(e.n + ' ' + x.replace('-', '−'));
+    nome.push(e.n + ' ' + x.replace('-', '−'));
   });
   const hx = efeitosDoToken(MAPA.toks.get(p.alvos[0])).find(e => e.hx && e.src === token.id);
   if (hx && p.alvos.every(id => efeitosDoToken(MAPA.toks.get(id)).some(e => e.hx && e.src === token.id))) {
     P().push([hx.hx, 'necrótico']);
-    nm.push(hx.n + ' +' + hx.hx);
+    nome.push(hx.n + ' +' + hx.hx);
   }
-  if (nm.length) p.label += ' · ' + nm.join(' · ');
+  if (nome.length) p.label += ' · ' + nome.join(' · ');
 }
 /* palavras de poder: quem controla o alvo confere os PV e aplica o efeito certo */
 function resolvePericiaPassiva(token, de, M) {
@@ -718,11 +718,11 @@ function poeEfeito(token, conds, de, M) {
     const e = efeitoMonta(token, add, de, M),
       util = e.rest != null || e.rep || e.per || e.conc || e.aa || e.ac || e.sm || e.livre || e.zn || efeitoTemNumero(e);
     if (util && efeitoVivo(e)) {
-      const L = efeitosDoToken(token).filter(x => !(x.n === e.n && x.src === e.src)),
+      const lista = efeitosDoToken(token).filter(x => !(x.n === e.n && x.src === e.src)),
         de_ = new Set(efeitosDoToken(token).flatMap(x => x.cond || []));
       e.pre = add.filter(k => tem.includes(k) && !de_.has(k));
       if (!e.pre.length) delete e.pre;
-      pat.efs = [...L, e];
+      pat.efs = [...lista, e];
     }
   }
   if (add.length || pat.efs) salvaDadosDoToken(token, pat);
@@ -779,11 +779,11 @@ function imagemDesvia(token, src, tot) {
     r14 = regraDe(token) === '2014';
   let des,
     some = true,
-    tx;
+    texto;
   if (r14) {
     const d = sorteiaFace(20),
       al = q >= 3 ? 6 : q === 2 ? 8 : 11;
-    tx = '1d20[' + d + '], precisava de ' + al + '+';
+    texto = '1d20[' + d + '], precisava de ' + al + '+';
     des = d >= al;
     if (des) {
       const f = infoDoToken(token).f;
@@ -791,7 +791,7 @@ function imagemDesvia(token, src, tot) {
     }
   } else {
     const D = Array.from({ length: q }, () => sorteiaFace(6));
-    tx = q + 'd6[' + D.join(',') + ']';
+    texto = q + 'd6[' + D.join(',') + ']';
     des = D.some(x => x >= 3);
   }
   if (!des) return '';
@@ -807,7 +807,7 @@ function imagemDesvia(token, src, tot) {
           dados: { tok: token.id, mb: token.membro || null, add: [], img: [e.id, n], de: meuApelido(), ts: Date.now() }
         });
     }, 0);
-  return '<b style="color:#a78bfa">acertou uma duplicata</b> <small>(' + tx + (some ? ', some' : ', resiste') + ')</small>';
+  return '<b style="color:#a78bfa">acertou uma duplicata</b> <small>(' + texto + (some ? ', some' : ', resiste') + ')</small>';
 }
 /* Armadura de Agathys, Escudo de Fogo: quem acerta corpo a corpo sofre o dano de volta */
 function efeitoRevida(token, src, perto) {
@@ -823,20 +823,20 @@ function efeitoRevida(token, src, perto) {
       setTimeout(
         () => {
           try {
-            const r = rolaExpressao(String(e.ret));
+            const rolagem = rolaExpressao(String(e.ret));
             avisaNaMesa(
               '🔥 ' +
                 esc(e.n) +
                 ': ' +
                 esc(nomeVisto(src)) +
                 ' sofre ' +
-                r.total +
+                rolagem.total +
                 (e.rtp ? ' de ' + esc(e.rtp) : '') +
                 ' por acertar ' +
                 esc(nomeVisto(token)) +
                 '.'
             );
-            danoAplica(src.id, r.total, e.rtp || '', e.n, false, true);
+            danoAplica(src.id, rolagem.total, e.rtp || '', e.n, false, true);
           } catch (x) {}
         },
         500 + i * 200

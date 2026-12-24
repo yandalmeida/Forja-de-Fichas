@@ -79,13 +79,13 @@ function somaResumo() {
       ko.set(e.tok, +e.xp || 0);
     }
   });
-  const L = [...M.values()]
+  const lista = [...M.values()]
       .sort((a, b) => b.c - a.c || b.h - a.h || b.s - a.s)
       .slice(0, 40)
       .map(x => [String(x.n).slice(0, 60), x.c, x.s, x.h, x.k]),
     xp = [...ko.values()].reduce((a, x) => a + x, 0);
   return {
-    L,
+    L: lista,
     r: +resumoDoCombate.r || 1,
     min: Math.max(1, Math.round(((resumoDoCombate.fim || Date.now()) - resumoDoCombate.ini) / 60000)),
     xp,
@@ -94,12 +94,12 @@ function somaResumo() {
 }
 function resumoHTML(R_, M) {
   const n = v => Math.max(0, Math.round(+v) || 0),
-    L = (R_.L || []).filter(Array.isArray).slice(0, 40);
+    lista = (R_.L || []).filter(Array.isArray).slice(0, 40);
   return (
     `<h3>🏁 Resumo do combate</h3><p class="mute" style="margin:0 0 10px">${n(R_.r)} rodada${n(R_.r) === 1 ? '' : 's'} · ${n(R_.min)} min</p>` +
     `<div style="overflow-x:auto"><table class="rst"><thead><tr><th>Criatura</th><th>Causou</th><th>Sofreu</th>` +
     (`<th>Curou</th><th>Derrubou</th></tr></thead><tbody>` +
-      L.map(x => `<tr><td>${esc(String(x[0]).slice(0, 60))}</td>${[1, 2, 3, 4].map(i => `<td>${n(x[i]) || '—'}</td>`).join('')}</tr>`).join('') +
+      lista.map(x => `<tr><td>${esc(String(x[0]).slice(0, 60))}</td>${[1, 2, 3, 4].map(i => `<td>${n(x[i]) || '—'}</td>`).join('')}</tr>`).join('') +
       `</tbody>`) +
     (`</table></div>` +
       (M && R_.xp
@@ -225,11 +225,11 @@ function danoNoToken(token, v, tipo, de, cura, uAtk, q) {
       hp = cura ? Math.min(+dados.max || 9999, hp0 + v) : hp0 - v;
     salvaDadosDoToken(token, { hp });
     registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : v, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp <= 0 });
-    const tx = (cura ? '+' : '−') + v;
-    numeroFlutuante(token.id, tx, cura ? '#22c55e' : '#ef4444');
-    mandaParaMesa('fx', { tok: token.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
+    const texto = (cura ? '+' : '−') + v;
+    numeroFlutuante(token.id, texto, cura ? '#22c55e' : '#ef4444');
+    mandaParaMesa('fx', { tok: token.id, txt: texto, cor: cura ? '#22c55e' : '#ef4444' });
     const st = +dados.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+dados.max / 2) ? ' · Gravemente ferido' : '') : '';
-    avisaNaMesa(infoDoToken(token).nome + ': ' + tx + ' PV' + (de ? ' · de ' + de : '') + st);
+    avisaNaMesa(infoDoToken(token).nome + ': ' + texto + ' PV' + (de ? ' · de ' + de : '') + st);
     return;
   }
   if (cura && condicoesDe(token).includes('morto') && uAtk !== SESSAO.mestre && !/reviv|ressur|reencarn/i.test(de || '')) {
@@ -303,10 +303,10 @@ function danoNoToken(token, v, tipo, de, cura, uAtk, q) {
   registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
   if (!cura && hp0 > 0 && hp === 0 && !token.membro)
     setTimeout(() => abateAvisa({ tok: token.id, x: token.x, y: token.y, tam: +token.tam || 1, u: uAtk || null, n: infoDoToken(token).nome }), 0);
-  const tx = (cura ? '+' : '−') + val;
-  numeroFlutuante(token.id, tx, cura ? '#22c55e' : '#ef4444');
-  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
-  avisaNaMesa(`${esc(infoDoToken(token).nome)}: ${tx} PV${R_.txt ? ' (' + esc(R_.txt) + ')' : ''}${de ? ' · de ' + esc(de) : ''}${extra}`);
+  const texto = (cura ? '+' : '−') + val;
+  numeroFlutuante(token.id, texto, cura ? '#22c55e' : '#ef4444');
+  mandaParaMesa('fx', { tok: token.id, txt: texto, cor: cura ? '#22c55e' : '#ef4444' });
+  avisaNaMesa(`${esc(infoDoToken(token).nome)}: ${texto} PV${R_.txt ? ' (' + esc(R_.txt) + ')' : ''}${de ? ' · de ' + esc(de) : ''}${extra}`);
 }
 /* Conjuração Focada (2014): dano não quebra a concentração em magias de conjuração */
 const concentracaoFoca = f => {
@@ -357,10 +357,10 @@ function cpDanoNaFicha(token, ficha, v, de, cura) {
   if (m) m.ficha = clone(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   desenhaMapaTokens();
-  const tx = (cura ? '+' : '−') + v,
+  const texto = (cura ? '+' : '−') + v,
     contas = cpCalcula(ficha);
-  numeroFlutuante(token.id, tx, cura ? '#22c55e' : '#ef4444');
-  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
+  numeroFlutuante(token.id, texto, cura ? '#22c55e' : '#ef4444');
+  mandaParaMesa('fx', { tok: token.id, txt: texto, cor: cura ? '#22c55e' : '#ef4444' });
   registraNoResumo({
     tok: token.id,
     v: cura ? ficha.pv.atual - a0 : v,
@@ -377,7 +377,7 @@ function cpDanoNaFicha(token, ficha, v, de, cura) {
         : '';
   mostraRolagem({
     label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
-    total: tx,
+    total: texto,
     det: `${esc(ficha.nome || '')}: ${ficha.pv.atual}/${contas.pv} PV${fer}`
   });
 }
@@ -504,16 +504,16 @@ function danoNaFicha(token, v, tipo, de, cura, cr, q) {
   if (m) m.ficha = clone(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   desenhaMapaTokens();
-  const tx = (cura ? '+' : '−') + val;
-  numeroFlutuante(token.id, tx, cura ? '#22c55e' : '#ef4444');
-  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
+  const texto = (cura ? '+' : '−') + val;
+  numeroFlutuante(token.id, texto, cura ? '#22c55e' : '#ef4444');
+  mandaParaMesa('fx', { tok: token.id, txt: texto, cor: cura ? '#22c55e' : '#ef4444' });
   const conc =
     !cura && val > 0 && ficha.conc && !temTalento(ficha, ['de_ferro']) && !concentracaoFoca(ficha)
       ? Math.min(ficha.sis === '2014' ? 999 : 30, Math.max(10, Math.floor(val / 2)))
       : 0;
   mostraRolagem({
     label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
-    total: tx,
+    total: texto,
     det:
       `${esc(ficha.nome || '')}: ${ficha.pv.atual}/${contas.pv} PV${ficha.pv.temp ? ' (+' + ficha.pv.temp + ' temp.)' : ''}${R_.txt ? ' · ' + R_.txt : ''}` +
       `${conc ? ' · concentrando em ' + esc(ficha.conc) : ''}`,
@@ -759,7 +759,7 @@ function salvaguardaAjudaUsa(x, o, resp) {
 async function salvaguardaResgata(f, contas, token, sv, r) {
   const ja = new Set(),
     dados = sv.dados,
-    tx = [],
+    texto = [],
     refaz = (van, b, maior) => {
       const a = sorteiaFace(20),
         x = van ? sorteiaFace(20) : a,
@@ -767,7 +767,7 @@ async function salvaguardaResgata(f, contas, token, sv, r) {
         n = maior ? Math.max(r.n, k) : k;
       r.n = n;
       r.tot = n + r.b + (b || 0);
-      tx.push('novo d20[' + a + (van ? ',' + x : '') + ']' + (b ? ' +' + b : '') + ' = ' + r.tot);
+      texto.push('novo d20[' + a + (van ? ',' + x : '') + ']' + (b ? ' +' + b : '') + ' = ' + r.tot);
     };
   for (let i = 0; i < 6 && r.tot < r.cd; i++) {
     const O = salvaguardaOpcoes(f, contas, dados.at, r, ja);
@@ -791,24 +791,24 @@ async function salvaguardaResgata(f, contas, token, sv, r) {
     if (o.pressagio) pressagioGasta(ficha, o.pressagio);
     salvaFicha(ficha);
     f = ficha;
-    tx.push(o.n);
+    texto.push(o.n);
     if (o.passa) r.tot = Math.max(r.tot, r.cd);
     else if (o.pressagio) {
       r.tot += o.pressagio - r.n;
       r.n = o.pressagio;
-      tx.push('Presságio: d20 vira ' + o.pressagio + ' = ' + r.tot);
+      texto.push('Presságio: d20 vira ' + o.pressagio + ' = ' + r.tot);
     } else if (o.vinte) {
       r.n = 20;
       r.tot = 20 + r.b;
     } else if (o.soma) {
       const q = rolaExpressao(o.soma);
       r.tot += q.total;
-      tx.push('+' + q.total + ' = ' + r.tot);
+      texto.push('+' + q.total + ' = ' + r.tot);
     } else refaz(false, o.b, o.maior);
   }
   if (r.tot < r.cd && regraLigada('aju')) {
     const ds = { t: token.id, at: dados.at, cd: r.cd, tot: r.tot, cond: dados.cond || [], nome: dados.nome || '' },
-      L = [...MAPA.toks.values()].filter(E => {
+      lista = [...MAPA.toks.values()].filter(E => {
         try {
           return (
             (E.id === token.id ? temReacaoLivre(E) && alcancaODono(E) : podeAjudar(E, token) && metrosEntre(E, token) <= 9.01) &&
@@ -818,19 +818,19 @@ async function salvaguardaResgata(f, contas, token, sv, r) {
           return false;
         }
       });
-    if (L.length) {
-      const A_ = await pedeReacao('sv', ds, L);
+    if (lista.length) {
+      const A_ = await pedeReacao('sv', ds, lista);
       if (A_ && SESSAO) {
-        tx.push(A_.r.n);
+        texto.push(A_.r.n);
         if (A_.r.van) refaz(true);
         else {
           r.tot += +A_.r.soma || 0;
-          tx.push('+' + (+A_.r.soma || 0) + ' = ' + r.tot);
+          texto.push('+' + (+A_.r.soma || 0) + ' = ' + r.tot);
         }
       }
     }
   }
-  r.tx = tx.join(' · ');
+  r.tx = texto.join(' · ');
   return r;
 }
 function salvaguardaRolaMonstro(objeto, token) {
@@ -1022,9 +1022,9 @@ function desenhaSalvaguardas() {
 }
 function salvaguardaJanelaHTML(p) {
   p = p || {};
-  const nm = alvoNomes();
+  const nome = alvoNomes();
   return (
-    `<h3>🛡 Pedir salvaguarda</h3><p class="mute" style="margin:0 0 10px">Alvos: <b>${nm.map(esc).join(', ') || 'nenhum'}</b>` +
+    `<h3>🛡 Pedir salvaguarda</h3><p class="mute" style="margin:0 0 10px">Alvos: <b>${nome.map(esc).join(', ') || 'nenhum'}</b>` +
     (`</p>
  <div class="mini"><div><label for="sv-a">Atributo</label><select id="sv-a">` +
       ATRIBUTOS.map(a => `<option value="${a}"${(p.at || 'des') === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
@@ -1045,7 +1045,7 @@ function salvaguardaJanelaHTML(p) {
       ` monstros o mestre rola sozinho. Depois um toque rola o dano e aplica: inteiro em quem falhou, metade em quem passou, já contando resistências.</p>
 ` +
       ` <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">`) +
-    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="svenvia"${nm.length ? '' : ' disabled'}>Pedir</button>` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="svenvia"${nome.length ? '' : ' disabled'}>Pedir</button>` +
     `</div>`
   );
 }

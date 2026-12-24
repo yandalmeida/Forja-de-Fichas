@@ -104,20 +104,20 @@ function situacaoDesenha() {
 }
 function situacaoAplica(p, q) {
   const src = MAPA.toks.get(p.sitSrc),
-    L = p.sit.filter(o => q[o.id] && q[o.id].on),
+    lista = p.sit.filter(o => q[o.id] && q[o.id].on),
     ficha = fichaAberta();
   p.sitOk = 1;
   const g = [...(p.gasta || [])],
     ex = [],
-    nm = [];
-  L.forEach(o => {
+    nome = [];
+  lista.forEach(o => {
     const z = q[o.id],
       e = TALENTOS_DE_GOLPE.some(x => x.id === o.id) ? talentoDeGolpeAplica(p, o, src) : situacaoTexto(o, z);
     if (e && !/^0d/.test(e)) {
       ex.push(e);
       p.partes = [...(p.partes || partesDoDano(p.expr, p.tipo)), [e, o.tp || ((p.partes || [])[0] || [])[1] || p.tipo || '']];
     }
-    nm.push(o.n);
+    nome.push(o.n);
     if (o.op && z.v !== 'j') g.push(z.v === 'g' ? { res: 'destgr' } : z.v[0] === 'p' ? { pacto: 1 } : { slot: +z.v });
     else if (o.gasta) g.push(o.gasta === 'pacto' ? { pacto: 1 } : { res: o.gasta });
     if (/^dm_/.test(o.id)) destruicaoAplica(o, z, src, p.alvos);
@@ -194,7 +194,7 @@ function situacaoAplica(p, q) {
   });
   if (ex.length) {
     p.expr = juntaDano(p.expr, ex);
-    p.label += ' + ' + nm.join(' + ');
+    p.label += ' + ' + nome.join(' + ');
   }
   p.gasta = g.length ? g : null;
   COMBATE.sit = null;

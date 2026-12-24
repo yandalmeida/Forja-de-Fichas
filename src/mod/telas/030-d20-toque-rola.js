@@ -49,7 +49,7 @@ function d20Traco(ax, ay, az) {
   return [fora, dentro];
 }
 function d20Geada() {
-  const L = [];
+  const lista = [];
   [
     [100, 10, 90],
     [177.9, 55, 30],
@@ -61,15 +61,15 @@ function d20Geada() {
     const p = (r, g, x0 = x, y0 = y) => [x0 + r * Math.cos((g * Math.PI) / 180), y0 - r * Math.sin((g * Math.PI) / 180)],
       t = 13 + (n % 3) * 4,
       f = q => q.map(v => v.toFixed(1)).join(' ');
-    L.push('M' + x + ' ' + y + 'L' + f(p(t, a)));
+    lista.push('M' + x + ' ' + y + 'L' + f(p(t, a)));
     [0.45, 0.72].forEach(k =>
       [-58, 58].forEach(g => {
         const b = p(t * k, a);
-        L.push('M' + f(b) + 'L' + f(p(t * 0.36, a + g, ...b)));
+        lista.push('M' + f(b) + 'L' + f(p(t * 0.36, a + g, ...b)));
       })
     );
   });
-  return L.map(q => `<path class="d20geada" pathLength="1" d="${q}"/>`).join('');
+  return lista.map(q => `<path class="d20geada" pathLength="1" d="${q}"/>`).join('');
 }
 function d20Fim(n) {
   D20_DA_TELA.raf = 0;

@@ -88,20 +88,20 @@ function campoForm(o) {
       (`<div class="cpofull cpow"><b>Armas</b>` +
         [0, 1, 2]
           .map(i => {
-            const w = armas[i] || {},
+            const arma = armas[i] || {},
               a = (k, n, t = 'text', ph = '') =>
                 `<label>${n}<input id="cpo-w${i}${k}" type="${t}" value="` +
                 esc(
-                  w[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]] == null
+                  arma[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]] == null
                     ? ''
-                    : Array.isArray(w.tags) && k === 'g'
-                      ? w.tags.join(', ')
-                      : w[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]]
+                    : Array.isArray(arma.tags) && k === 'g'
+                      ? arma.tags.join(', ')
+                      : arma[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]]
                 ) +
                 `"${t === 'number' ? ' inputmode="numeric"' : ''}${ph ? ' placeholder="' + ph + '"' : ''}></label>`;
             return (
               `<div class="cpowl">${a('n', 'Arma ' + (i + 1), 'text', 'Nome (vazio = sem arma)')}<label>Tipo<select id="cpo-w${i}t">` +
-              TP.map(([k, v]) => `<option value="${k}"${(w.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('') +
+              TP.map(([k, v]) => `<option value="${k}"${(arma.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('') +
               `</select></label>${a('d', 'Dano', 'text', '3d6')}${a('b', 'Base do ataque', 'number')}${a('c', 'Pente', 'number')}` +
               `${a('r', 'CDT', 'number')}${a('g', 'Especial', 'text', 'Fogo automático (3), Fogo de supressão')}</div>`
             );
@@ -130,10 +130,10 @@ function campoForm(o) {
 function cpOficina() {
   const el = $('#v-oficina'),
     T = CAMPO_TIPOS[telaDaOficina.t],
-    L = Object.values(CRIACOES)
+    lista = Object.values(CRIACOES)
       .filter(o => o && !o.deleted && o.tipo === telaDaOficina.t)
       .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))),
-    qt = k => Object.values(CRIACOES).filter(o => o && !o.deleted && o.tipo === k).length;
+    quantidade = k => Object.values(CRIACOES).filter(o => o && !o.deleted && o.tipo === k).length;
   /* tema: bancada de um Tech de Night City (planta azul, faixa de perigo, gavetas de ferramenta) */
   el.innerHTML =
     `<div class="cpofi"><section class="sum"><div><p class="cpofi-selo">// bancada do tech · night city</p>` +
@@ -146,13 +146,13 @@ function cpOficina() {
       .map(
         ([k, t]) =>
           `<button data-a="cpoTipo" data-v="${k}" class="${telaDaOficina.t === k ? 'on' : ''}"${telaDaOficina.t === k ? ' aria-current="page"' : ''}>` +
-          `<span class="ic">${t[2]}</span>${t[1]}${qt(k) ? `<i>${qt(k)}</i>` : ''}</button>`
+          `<span class="ic">${t[2]}</span>${t[1]}${quantidade(k) ? `<i>${quantidade(k)}</i>` : ''}</button>`
       )
       .join('') +
     `</nav>
  <div><div class="ofs"><label for="cpo-s">O que você quer criar</label><select id="cpo-s" data-cpos>` +
     Object.entries(CAMPO_TIPOS)
-      .map(([k, t]) => `<option value="${k}"${telaDaOficina.t === k ? ' selected' : ''}>${t[1]}${qt(k) ? ' (' + qt(k) + ')' : ''}</option>`)
+      .map(([k, t]) => `<option value="${k}"${telaDaOficina.t === k ? ' selected' : ''}>${t[1]}${quantidade(k) ? ' (' + quantidade(k) + ')' : ''}</option>`)
       .join('') +
     `</select></div>
  ` +
@@ -161,15 +161,17 @@ function cpOficina() {
     ` ` +
     (telaDaOficina.t === 'cpr_tok'
       ? ''
-      : L.length
+      : lista.length
         ? `<div class="list cpol">` +
-          L.map(
-            o =>
-              `<div class="card cpoi"><div><b>${esc(o.nome || 'Sem nome')}</b><small class="mute">${esc(campoResumo(o))}</small>` +
-              `</div><div class="row" style="gap:6px"><button class="btn sm" data-a="cpoEdita" data-id="${esc(o.id)}">Editar</button>` +
-              `<button class="btn sm ghost" data-a="cpoApaga" data-id="${esc(o.id)}" aria-label="Apagar ${esc(o.nome || '')}">✕</button>` +
-              `</div></div>`
-          ).join('') +
+          lista
+            .map(
+              o =>
+                `<div class="card cpoi"><div><b>${esc(o.nome || 'Sem nome')}</b><small class="mute">${esc(campoResumo(o))}</small>` +
+                `</div><div class="row" style="gap:6px"><button class="btn sm" data-a="cpoEdita" data-id="${esc(o.id)}">Editar</button>` +
+                `<button class="btn sm ghost" data-a="cpoApaga" data-id="${esc(o.id)}" aria-label="Apagar ${esc(o.nome || '')}">✕</button>` +
+                `</div></div>`
+            )
+            .join('') +
           `</div>`
         : telaDaOficina.ed
           ? ''

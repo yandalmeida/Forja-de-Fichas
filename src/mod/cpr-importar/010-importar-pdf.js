@@ -500,22 +500,22 @@ function armadurasDaFolhaCp(V, pt, O, poe) {
 function leCorpoDaFolhaCp(V, M, pt, PARTES, peca) {
   PARTES.forEach(([b, q, d, parte, base, caixa]) => {
     const lado = /ESQUER|^L /.test(b) || b === 'CIBERÓPTICO' ? 'esq' : /DIREIT|^R /.test(b) ? 'dir' : '',
-      L = [];
+      lista = [];
     for (let i = 1; i <= q; i++) {
       const n = pt ? V(b + ' ' + i) : V(b + ' ' + i) || V(b + i);
-      if (n) L.push([n, pt ? V('DADOS ' + (d + i - 1)) : V(d + ' ' + i) || V(d + i)]);
+      if (n) lista.push([n, pt ? V('DADOS ' + (d + i - 1)) : V(d + ' ' + i) || V(d + i)]);
     }
     const marcada = caixa && (pt ? M('Caixa de seleção ' + caixa) : M(caixa));
     if (
       base &&
       marcada &&
-      !L.some(([n]) => {
+      !lista.some(([n]) => {
         const k = (cpImportaAchaNoCatalogo(CPR.CYBER, n, CP_IMPORTA_APELIDOS.cyber) || [])[0];
         return k === base || (base === 'link_neural' && k === 'neuroport');
       })
     )
       peca((CPR.CYBER.find(x => x[0] === base) || [0, base])[1], '', parte, lado);
-    L.forEach(([n, dd]) => peca(n, dd, parte, lado));
+    lista.forEach(([n, dd]) => peca(n, dd, parte, lado));
   });
 }
 function armasDaFolhaCp(V, pt, O) {
@@ -768,8 +768,8 @@ function cpPdfEntende(D) {
     return FC;
   }
   const chuvaNeon = Object.values(D.c).map(c => [cpNomeSimples(c.n).replace(/[^a-z0-9]/g, ''), String(c.v)]),
-    L = telaDeImportar.M.linhasDoPdf(D.t).map(g => g.s),
-    LN = L.map(cpNomeSimples),
+    lista = telaDeImportar.M.linhasDoPdf(D.t).map(g => g.s),
+    LN = lista.map(cpNomeSimples),
     O = { at: {}, per: {}, perE: [], achou: 0 };
   const num = v => {
       const m = String(v).match(/^\s*(\d{1,2})\s*$/);
@@ -783,7 +783,7 @@ function cpPdfEntende(D) {
   O.nome = campo(/^(handle|apelido|charactername|name|nome)$/) || campo(/(handle|charactername|nomedopersonagem)/);
   if (!O.nome) {
     const i = LN.findIndex(l => /^(handle|apelido|nome|name)\s*[:\-]?\s*\S/.test(l));
-    if (i >= 0) O.nome = L[i].replace(/^\s*(handle|apelido|nome|name)\s*[:\-]?\s*/i, '').trim();
+    if (i >= 0) O.nome = lista[i].replace(/^\s*(handle|apelido|nome|name)\s*[:\-]?\s*/i, '').trim();
   }
   /* atributos */
   leAtributosSoltosCp(chuvaNeon, LN, O, num);
@@ -833,7 +833,7 @@ function cpPdfEntende(D) {
     .filter(v => !usados.has(v) && usados.add(v))
     .join('\n')
     .slice(0, 3000);
-  if (!chuvaNeon.length) O.notas = L.join('\n').slice(0, 3000);
+  if (!chuvaNeon.length) O.notas = lista.join('\n').slice(0, 3000);
   O.achou = Object.keys(O.at).length + Object.keys(O.per).length + (O.papel ? 3 : 0);
   return O;
 }
@@ -865,9 +865,9 @@ async function cpPdfAbre(arq) {
 const telaDeImportar = { R: null };
 /* o que mais a folha trouxe, e o que não bate com as regras */
 /* Fluxovida do papel escrita como um parágrafo: preenche cada pergunta só quando uma opção do livro ganha com folga */
-function cpImportaPapelFluxo(papel, tx) {
+function cpImportaPapelFluxo(papel, texto) {
   const T = (CPR.PAPFLUXO || {})[papel];
-  if (!T || !tx) return {};
+  if (!T || !texto) return {};
   const PARE = new Set(
     'para voce você que com seus suas seu sua uma umas outros outras alguns algumas esta está como mais muito pelo pela isso este essa trabalhar'.split(' ')
   );
@@ -877,7 +877,7 @@ function cpImportaPapelFluxo(papel, tx) {
         .split(/\s+/)
         .filter(w => w.length >= 4 && !PARE.has(w))
         .map(w => w.slice(0, 5)),
-    F = String(tx)
+    F = String(texto)
       .split(/[.!?;\n]+/)
       .map(f => new Set(raiz(f)))
       .filter(s => s.size),

@@ -1,5 +1,5 @@
 function tabelaLinhas(h) {
-  const L = [];
+  const lista = [];
   String(h.linhas || '')
     .split('\n')
     .map(x => x.trim())
@@ -8,9 +8,9 @@ function tabelaLinhas(h) {
       const m = x.match(/^(\d{1,3})\s*[x×]\s+(.+)$/i);
       const p = m ? Math.max(1, Math.min(100, +m[1])) : 1,
         t = m ? m[2] : x;
-      L.push({ p, t });
+      lista.push({ p, t });
     });
-  return L;
+  return lista;
 }
 const LUZ_DINAMICA = { exp: null, expK: '', raf: 0, key: '' };
 function minhaFicha() {
@@ -107,12 +107,12 @@ function defesasIgnoradas(ficha, o = {}) {
       S.add(n);
       S.add('^' + n);
     });
-  (ficha.tl || []).forEach(x => {
-    const d = TALENTOS_E_ITENS.T[x.k] || {},
-      n = d.n || x.n || '';
+  (ficha.tl || []).forEach(talento => {
+    const d = TALENTOS_E_ITENS.T[talento.k] || {},
+      n = d.n || talento.n || '';
     if (/^Adepto Elemental/i.test(n)) return;
     if (/^Envenenador/i.test(n)) S.add('veneno');
-    else if (x.k === 'e_ofensiva') DANOS_FISICOS.forEach(k => S.add(k));
+    else if (talento.k === 'e_ofensiva') DANOS_FISICOS.forEach(k => S.add(k));
     else le(d.r);
   });
   try {
@@ -203,8 +203,8 @@ function defesasNoTexto(tx) {
       .split(
         /,? e (?:a condicao|vantag|profic|\+|fala|voo|reac|estabil|encerr|pv|reflet|apag|idiom|dano extra|devolve|bonus|cura|natac|encanta|rola)|, vantag|, voo| para /
       )[0];
-    const tp = m[1][0] === 'r' ? 'res' : m[1][0] === 'i' ? 'imu' : 'vul',
-      nm = /nao[- ]magic|mundan/.test(b),
+    const tipo = m[1][0] === 'r' ? 'res' : m[1][0] === 'i' ? 'imu' : 'vul',
+      nome = /nao[- ]magic|mundan/.test(b),
       sp = /dano d(e|as) magias?|\bdano delas\b/.test(b),
       an = /^[^]*$/.test(b) && /ingerid|lendari|armadilha/.test(b);
     if (an || (/reacao( \+ [^:]*)?:/.test(busca) && /^dano( |$)|tipo/.test(b))) continue;
@@ -215,15 +215,15 @@ function defesasNoTexto(tx) {
       op = t;
       t = [];
     }
-    if (!t.length && (sp || (nm && /^dano/.test(b)))) t = TIPOS_DE_DANO.slice();
-    const esc = !!op || (!t.length && /\belementos?\b|\btipos?\b|\bterreno\b|^dano( |$)/.test(b) && tp !== 'vul' && !/encant|leitura|magia/.test(b));
-    if (t.length || esc) O.push({ tp, t, nm, sp, sit, esc, op, n: /dois tipos/.test(b) ? 2 : 1 });
+    if (!t.length && (sp || (nome && /^dano/.test(b)))) t = TIPOS_DE_DANO.slice();
+    const esc = !!op || (!t.length && /\belementos?\b|\btipos?\b|\bterreno\b|^dano( |$)/.test(b) && tipo !== 'vul' && !/encant|leitura|magia/.test(b));
+    if (t.length || esc) O.push({ tp: tipo, t, nm: nome, sp, sit, esc, op, n: /dois tipos/.test(b) ? 2 : 1 });
   }
   return O;
 }
 /* todas as defesas da ficha, com a origem. f.defE guarda liga/desliga e tipos escolhidos; f.defM, as criadas à mão */
 function defesasDaFicha(ficha) {
-  const L = [],
+  const lista = [],
     E_ = ficha.defE || {},
     vis = new Set(),
     add = (k, n, o) => {
@@ -232,7 +232,7 @@ function defesasDaFicha(ficha) {
         ch = o.tp + '|' + t.join() + '|' + (o.nm ? 1 : 0) + (o.sp ? 1 : 0);
       if (!o.esc && !o.sit && !o.man && t.length && vis.has(ch) && e.on === undefined) return;
       vis.add(ch);
-      L.push({ ...o, k, n, t, on: o.fur !== undefined ? o.fur : e.on !== undefined ? !!e.on : !o.sit });
+      lista.push({ ...o, k, n, t, on: o.fur !== undefined ? o.fur : e.on !== undefined ? !!e.on : !o.sit });
     };
   const tracos = tracosDe(ficha) || {},
     especie = especieDe(ficha);
@@ -242,7 +242,7 @@ function defesasDaFicha(ficha) {
     if (r.length) add('esp.r', especie.n, { tp: 'res', t: [...new Set(r)] });
     if (i.length) add('esp.i', especie.n, { tp: 'imu', t: [...new Set(i)] });
   }
-  const lv = nivelDaFicha(ficha),
+  const nivel = nivelDaFicha(ficha),
     fur = !!(ficha.dmgX || {}).furia;
   // Fúria do Selvagem, Urso (bárbaro do Coração Selvagem): resistência a tudo menos energia, necrótico, psíquico e radiante
   if (fur && ficha.feraFuria === 'urso')
@@ -255,12 +255,12 @@ function defesasDaFicha(ficha) {
   if (typeof totemEmFuria === 'function' && totemEmFuria(ficha, 'urso'))
     add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: TIPOS_DE_DANO.filter(x => x !== 'psíquico'), fur: true });
   (tracos.tr || []).forEach(x => {
-    if (x[2] > lv) return;
+    if (x[2] > nivel) return;
     const k = 'e:' + ficha.especie + ':' + x[0];
     if (edicaoDaCaracteristica(ficha, k).off) return;
     const tx = (ficha.txt || {})[k];
     defesasNoTexto(tx != null ? tx : x[1]).forEach((o, j) => {
-      const ja = L.find(z => z.k === (o.tp === 'res' ? 'esp.r' : 'esp.i'));
+      const ja = lista.find(z => z.k === (o.tp === 'res' ? 'esp.r' : 'esp.i'));
       if (o.t.length && !(ja && o.t.every(n => ja.t.includes(n)))) add('tr.' + k + j, edicaoDaCaracteristica(ficha, k).n || x[0], o);
     });
   });
@@ -287,12 +287,12 @@ function defesasDaFicha(ficha) {
     const d = TALENTOS_E_ITENS.T[t.k];
     defesasNoTexto(t.rx != null ? t.rx : d && d.r).forEach((o, j) => add('tl.' + t.k + j, (d && d.n) || t.n, o));
   });
-  const item = (x, n, fx, tx, k) => {
+  const item = (x, n, fx, texto, k) => {
     if (fx) {
       if (fx.res) add(k + 'r', n, { tp: 'res', t: tiposDe(fx.res) });
       if (fx.imu) add(k + 'i', n, { tp: 'imu', t: tiposDe(fx.imu) });
     }
-    defesasNoTexto(tx).forEach((o, j) => add(k + j, n, o));
+    defesasNoTexto(texto).forEach((o, j) => add(k + j, n, o));
   };
   (ficha.itens || []).forEach(x => {
     const d = TALENTOS_E_ITENS.I[x.k] || {};
@@ -306,14 +306,14 @@ function defesasDaFicha(ficha) {
   });
   if (ficha.resX) add('resx', 'Anotadas na ficha', { tp: 'res', t: tiposDe(ficha.resX) });
   (ficha.defM || []).forEach(o => add('m.' + o.id, o.n || 'Criada por você', { tp: o.tp, t: o.t || [], nm: o.nm, man: o.id }));
-  return L;
+  return lista;
 }
 /* lista de monstro ou token: "fogo; concussão e cortante não mágicos" */
-const defesaLista = (tx, tp, n) =>
+const defesaLista = (tx, tipo, n) =>
   String(tx || '')
     .split(/[;.]/)
     .filter(x => x.trim() && !/empunhad/i.test(x))
-    .map(x => ({ tp, t: tiposDe(x), nm: /n[ãa]o[- ]m[áa]gic/i.test(x), n, on: true }))
+    .map(x => ({ tp: tipo, t: tiposDe(x), nm: /n[ãa]o[- ]m[áa]gic/i.test(x), n, on: true }))
     .filter(x => x.t.length);
 function defesasDoToken(token) {
   const info = infoDoToken(token),
@@ -337,7 +337,7 @@ function defesasDoToken(token) {
 function danoDepoisDasDefesas(L, tipo, v) {
   const q = leTipoDeDano(tipo),
     S = q.p.reduce((a, x) => a + x[1], 0) || 1,
-    tx = [];
+    texto = [];
   let falta = v,
     out = 0;
   const bate = (x, n) => x.t.includes(n) && !(x.nm && q.m) && !(x.sp && !q.s);
@@ -351,24 +351,24 @@ function danoDepoisDasDefesas(L, tipo, v) {
       ig = q.ig.includes('*') || q.ig.includes(n),
       re = ig ? null : re0,
       vu = g('vul');
-    if (ig && re0 && !im) tx.push((q.p.length > 1 ? n + ': ' : '') + 'ignora resistência');
+    if (ig && re0 && !im) texto.push((q.p.length > 1 ? n + ': ' : '') + 'ignora resistência');
     let r = a;
     if (im) {
       r = 0;
-      tx.push((q.p.length > 1 ? n + ': ' : '') + 'imune' + de(im));
+      texto.push((q.p.length > 1 ? n + ': ' : '') + 'imune' + de(im));
     } else {
       if (re) {
         r = Math.floor(r / 2);
-        tx.push((q.p.length > 1 ? n + ': ' : '') + 'resistência' + de(re));
+        texto.push((q.p.length > 1 ? n + ': ' : '') + 'resistência' + de(re));
       }
       if (vu) {
         r *= 2;
-        tx.push((q.p.length > 1 ? n + ': ' : '') + 'vulnerável' + de(vu));
+        texto.push((q.p.length > 1 ? n + ': ' : '') + 'vulnerável' + de(vu));
       }
     }
     out += r;
   });
-  return { v: out, txt: tx.join(' · '), mudou: out !== v || tx.length > 0 };
+  return { v: out, txt: texto.join(' · '), mudou: out !== v || texto.length > 0 };
 }
 /* Mestre em Armadura Pesada: só dano físico, vestindo armadura pesada */
 function redPesada(ficha, contas, tipo) {
@@ -468,14 +468,14 @@ function ignoraPainel(ficha, ro) {
 }
 const MAGIA_DEFESC = { 'proteção contra energia': ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'] },
   PASSAGEM_CAOS = ['ácido', 'frio', 'fogo', 'energia', 'elétrico', 'veneno', 'psíquico', 'trovejante'];
-function tipoPergunta(d) {
-  if (!d) return null;
-  const O_ = magiaOp(d);
+function tipoPergunta(magiaDoLivro) {
+  if (!magiaDoLivro) return null;
+  const O_ = magiaOp(magiaDoLivro);
   if (O_) return Object.keys(O_.op);
-  const n = d.n.toLowerCase();
+  const n = magiaDoLivro.n.toLowerCase();
   if (MAGIA_DEFESC[n]) return MAGIA_DEFESC[n];
-  if (d.dado && /escolhid/i.test(d.tipo || '')) {
-    const L = tiposDe(d.res);
+  if (magiaDoLivro.dado && /escolhid/i.test(magiaDoLivro.tipo || '')) {
+    const L = tiposDe(magiaDoLivro.res);
     return L.length > 1 ? L : ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante', 'veneno', 'radiante', 'necrótico', 'psíquico'];
   }
   return null;

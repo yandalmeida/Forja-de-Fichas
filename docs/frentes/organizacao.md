@@ -253,3 +253,11 @@ entendem (`mpInfo` → `infoDoToken`, `sesPuxaRol` → `puxaRolagens`, `calc` �
 exportam) e `mesmo-codigo.js` prova que só os nomes mudaram. Ficaram como estão, de propósito: `act` (o objeto das ações), `d` (rolar dado),
 `view`, `esc` e os prefixos `cp`/`cw` do Cyberpunk e `sw` do SW5e, que dizem de que modo é a função. Falta: variáveis locais de uma letra
 dentro das funções antigas (cada função que for mexida sai melhor), funções muito longas e a base da ficha e do núcleo.
+
+**Leva 8 (24/12/2026, branches `claude/moderniza8` e `claude/moderniza9`): funções compridas e variáveis locais.** Cerca de 2.400 variáveis de uma
+ou duas letras ganharam nome (`nomes-locais.js`), com prova de que cada uso aponta para a mesma variável. Reescritas em passos com nome:
+`calcula` (`10-nucleo/055-contas-da-ficha.js`; 9.000 fichas sorteadas, nenhuma diferença), `danosExtras` (`10-nucleo/081-danos-extras.js`;
+5.000 fichas, nenhuma diferença), `rolaD20` (`10-nucleo/092-rolar-d20.js`), `conjuraMagia` (`src/mod/ficha/161-conjurar.js`), `cpFazAtaque`
+(`src/mod/cpr-ataque`), `desenhaFicha` (uma função por aba) e `campoMudou` (tabela `REGRAS_DOS_CAMPOS`). Mais de cem trechos de outras
+funções saíram com `extrai-funcao.js`. Falta: `piBloco` e `pdfEntende` (leitor de PDF, ~300 linhas cada), `opcoesDeAjuda`, `act.edsalva` e as
+funções de 100 a 150 linhas; diminuir a base da ficha e do núcleo.

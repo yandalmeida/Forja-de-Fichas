@@ -8,19 +8,19 @@ const reacaoSelecionado = (n, v) =>
   `</select>`;
 async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
   prof = prof || 0;
-  let L = [];
+  let lista = [];
   try {
     if (SESSAO && token && +nv > 0 && prof < 3 && regraLigada('aju') && economiaLigada(token))
-      L = [...MAPA.toks.values()].filter(E => podeContramagica(E, token, raiz || token.id) && opcoesDeContramagica(E).length);
+      lista = [...MAPA.toks.values()].filter(E => podeContramagica(E, token, raiz || token.id) && opcoesDeContramagica(E).length);
   } catch (e) {
-    L = [];
+    lista = [];
   }
-  if (!L.length) {
+  if (!lista.length) {
     go();
     return;
   }
   fechaJanela();
-  const R = await pedeReacao('cm', { a: token.id, n: nome, nv: +nv, prof, raiz: raiz || token.id }, L, 'Conjurando ' + nome + '…');
+  const R = await pedeReacao('cm', { a: token.id, n: nome, nv: +nv, prof, raiz: raiz || token.id }, lista, 'Conjurando ' + nome + '…');
   if (!SESSAO) return;
   if (!R) {
     go();
@@ -49,15 +49,15 @@ async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
     parou = !(tot >= +r.dc);
     det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${comSinal(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+r.dc}`;
   }
-  const tx = (parou ? nome + ' foi interrompida' : nome + ' segue normalmente') + (parou && r.sis !== '2014' ? ' e o espaço de magia não foi gasto' : '');
-  publicaNaMesa({ label: quem + ' · ⚡ Contramágica contra ' + nome, total: tot, det: esc(det + ' · ' + tx) });
+  const texto = (parou ? nome + ' foi interrompida' : nome + ' segue normalmente') + (parou && r.sis !== '2014' ? ' e o espaço de magia não foi gasto' : '');
+  publicaNaMesa({ label: quem + ' · ⚡ Contramágica contra ' + nome, total: tot, det: esc(det + ' · ' + texto) });
   if (!parou) {
-    avisaNaMesa('✦ ' + quem + ' tentou Contramágica: ' + tx + '.');
+    avisaNaMesa('✦ ' + quem + ' tentou Contramágica: ' + texto + '.');
     go();
     return;
   }
   perde(r.sis !== '2014');
-  mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: esc(det) + '<br><b>' + esc(tx) + '.</b>', mudo: 1 });
+  mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: esc(det) + '<br><b>' + esc(texto) + '.</b>', mudo: 1 });
 }
 const esperasDaReacao = new Map();
 function opcoesDeAjuda(token, t, it) {
@@ -73,7 +73,7 @@ function opcoesDeAjuda(token, t, it) {
     O = [],
     recursos = recursosDaFicha(f, c),
     vis = new Set(),
-    lv = c.lvl;
+    nivel = c.lvl;
   const res = rx => {
     const r = recursos.find(z => rx.test(z.n) && +z.max > 0);
     return r ? { id: r.id, r, sobra: r.max - (+(f.res || {})[r.id] || 0) } : null;
@@ -119,13 +119,13 @@ function opcoesDeAjuda(token, t, it) {
   const atq = q && ca != null,
     podeD = atq && q.m !== -1,
     D_ = 'o atacante rola de novo e vale o menor',
-    L = opcoesDeFeitico(f),
+    opcoes = opcoesDeFeitico(f),
     tl = (k, n, tx) => {
-      if (temTalento(f, k) && !L.some(x => new RegExp('(^|[:·] ?)' + n + '$', 'i').test(x.n))) L.push({ n, t: tx, l: lv });
+      if (temTalento(f, k) && !opcoes.some(x => new RegExp('(^|[:·] ?)' + n + '$', 'i').test(x.n))) opcoes.push({ n, t: tx, l: nivel });
     };
   tl(['intercepta'], 'Interceptação', '');
   tl(['protecao'], 'Proteção', 'escudo');
-  L.forEach(x => {
+  opcoes.forEach(x => {
     const n = String(x.n || ''),
       l = +x.l || 1;
     if (!eu && /(^|[:·] ?)Interceptação$/i.test(n) && q && (usaEscudo(f) || (f.armas || []).some(w => w.ativa !== false)))
@@ -141,12 +141,12 @@ function opcoesDeAjuda(token, t, it) {
       if (m && g.sobra > 0 && !vis.has(n)) {
         vis.add(n);
         const md = +m[1],
-          tx = ' · gasta 1 Inspiração (' + g.sobra + ')';
+          texto = ' · gasta 1 Inspiração (' + g.sobra + ')';
         if (atq && q.n !== 20 && q.t - md < ca)
           O.push({
             n: n + ' no ataque',
             ac: 1,
-            d: '−1d' + md + ' no total ' + q.t + ' contra CA ' + ca + tx,
+            d: '−1d' + md + ' no total ' + q.t + ' contra CA ' + ca + texto,
             res: g.id,
             fx: v => {
               const k = sorteiaFace(md),
@@ -154,7 +154,7 @@ function opcoesDeAjuda(token, t, it) {
               return tot < ca ? { v: 0, tx: '−' + k + ' (total ' + tot + '): o ataque errou' } : { v, tx: '−' + k + ' (total ' + tot + '): ainda acerta' };
             }
           });
-        O.push({ n: n + ' no dano', d: '−1d' + md + ' no dano' + tx, res: g.id, fx: red('1d' + md) });
+        O.push({ n: n + ' no dano', d: '−1d' + md + ' no dano' + texto, res: g.id, fx: red('1d' + md) });
       }
     } else if (/^Espiral Protetora$/i.test(n)) {
       const e = (l >= 10 ? 2 : 1) + 'd8';
@@ -213,7 +213,7 @@ function monstroMagias(m) {
       if (MODELOS_DE_MONSTRO.has(s)) return MODELOS_DE_MONSTRO.get(s);
       const cd = +(s.match(/CD[^\d.;:]{0,60}(\d+)/i) || [])[1] || 0,
         ak = +(s.match(/\+\s?(\d+)[^.;:)]{0,20}(?:acertar|ataque|atingir)/i) || [])[1] || (cd ? cd - 8 : 0),
-        L = [];
+        lista = [];
       const re = /(à vontade|(\d+)\s*\/\s*dia(?:\s*cada)?|(\d)º\s*(?:nível|círculo)\s*(?:\((\d+) espaços?\))?)[^:—•\n]{0,30}:/gi,
         M = [...s.matchAll(re)];
       M.forEach((k, j) => {
@@ -233,7 +233,7 @@ function monstroMagias(m) {
             if (!n || n.length > 50) return;
             const d = MAGIAS_DND.porNome[n.toLowerCase()],
               nv = d ? +d.nv || 0 : +k[3] || 1;
-            L.push({
+            lista.push({
               n,
               nv,
               lv: Math.max(nv, +(ob.match(/(?:nível|círculo) (\d)/i) || ob.match(/(\d)º/) || [])[1] || 0, +k[3] || 0),
@@ -243,8 +243,8 @@ function monstroMagias(m) {
             });
           });
       });
-      if (!L.length) continue;
-      const R_ = { cd, ak, L };
+      if (!lista.length) continue;
+      const R_ = { cd, ak, L: lista };
       MODELOS_DE_MONSTRO.set(s, R_);
       return R_;
     }

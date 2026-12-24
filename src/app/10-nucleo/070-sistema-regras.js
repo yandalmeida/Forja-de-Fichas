@@ -621,20 +621,20 @@ async function notaImagemAdiciona(gi, ni, files) {
   const ficha = fichaAberta();
   const nota = ficha && ficha.grupos && ficha.grupos[gi] && ficha.grupos[gi].notas[ni];
   if (!nota) return;
-  const L = [...files].filter(x => /^image\//.test(x.type)).slice(0, 8 - (nota.im || []).length);
-  if (!L.length) {
+  const lista = [...files].filter(x => /^image\//.test(x.type)).slice(0, 8 - (nota.im || []).length);
+  if (!lista.length) {
     mostraRolagem({ label: 'Anotação', total: '🖼', det: 'Cada anotação guarda até 8 imagens.' });
     return;
   }
   try {
-    for (const fl of L) {
+    for (const fl of lista) {
       const u = await comprimeImagem(fl, 1000, 0.72);
       nota.im = nota.im || [];
       nota.im.push(u);
     }
     salvaFicha(ficha);
     desenhaFicha();
-    mostraRolagem({ label: 'Anotação', total: '🖼 +' + L.length, det: 'Imagem adicionada à anotação.' });
+    mostraRolagem({ label: 'Anotação', total: '🖼 +' + lista.length, det: 'Imagem adicionada à anotação.' });
   } catch (e) {
     mostraRolagem({ label: 'Anotação', total: '—', det: esc(e.message || 'Não foi possível abrir essa imagem.') });
   }
@@ -858,23 +858,23 @@ function caracteristicaVale(f, t) {
   return !!t && !(t.g && !caracteristicaTemDono(f, t)) && !(+t.nv > nivelParaCaracteristica(f, t));
 }
 function caracteristicaGrupos(ficha, g) {
-  const L = [];
+  const lista = [];
   (ficha.classes || []).forEach(x => {
     const n = (CLASSES[x.c] || {}).n || x.c;
-    L.push(['c:' + x.c, 'Classe: ' + n], ['s:' + x.c, 'Subclasse: ' + (x.sub || 'de ' + n)]);
+    lista.push(['c:' + x.c, 'Classe: ' + n], ['s:' + x.c, 'Subclasse: ' + (x.sub || 'de ' + n)]);
   });
   const sp = especieDe(ficha);
-  if (ficha.especie) L.push(['e:' + ficha.especie, 'Espécie: ' + ((sp && sp.n) || ficha.especie)]);
-  L.push(['', 'Outra origem']);
-  if (g && !L.some(x => x[0] === g)) L.unshift([g, 'Origem atual (fora da ficha)']);
-  return L;
+  if (ficha.especie) lista.push(['e:' + ficha.especie, 'Espécie: ' + ((sp && sp.n) || ficha.especie)]);
+  lista.push(['', 'Outra origem']);
+  if (g && !lista.some(x => x[0] === g)) lista.unshift([g, 'Origem atual (fora da ficha)']);
+  return lista;
 }
-function caracteristicaLinha(ficha, t, i) {
-  const vale = caracteristicaVale(ficha, t),
-    D = caracteristicaTemDono(ficha, t),
-    g = String(t.g || ''),
+function caracteristicaLinha(ficha, caracteristica, i) {
+  const vale = caracteristicaVale(ficha, caracteristica),
+    D = caracteristicaTemDono(ficha, caracteristica),
+    g = String(caracteristica.g || ''),
     classe = (ficha.classes || []).find(x => x.c === g.slice(2)),
-    de = t.g
+    de = caracteristica.g
       ? D
         ? g[0] === 's'
           ? (classe && classe.sub) || 'Subclasse'
@@ -882,15 +882,15 @@ function caracteristicaLinha(ficha, t, i) {
         : 'era de ' +
           (g[0] === 'e' ? (especieDe({ ...ficha, especie: g.slice(2) }) || {}).n || g.slice(2) : (CLASSES[g.slice(2)] || {}).n || g.slice(2)) +
           ', fora da ficha'
-      : t.de;
+      : caracteristica.de;
   return (
-    `<div class="ft${g[0] === 's' ? ' sb' : ''}"${t.g && !vale ? ' style="opacity:.55"' : ''}><span class="lv">${t.nv ? esc(t.nv) : '•'}</span>` +
-    (`<div><b data-a="togdesc">${esc(t.n)}</b>${de ? ` <em>${esc(de)}</em>` : ''}${D ? ' <em>· adicionada</em>' : ''}` +
-      (D && !vale ? ` <em>· a partir do nível ${esc(t.nv)}</em>` : '') +
-      (+t.ca ? ` <em style="color:var(--sup)">· ${comSinal(+t.ca)} CA</em>` : '') +
-      `<p>${esc(t.t)}</p>`) +
-    `</div><div class="col-x"><button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(t.n)}" title="Editar">✎</button>` +
-    `<button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover ${esc(t.n)}">×</button></div></div>`
+    `<div class="ft${g[0] === 's' ? ' sb' : ''}"${caracteristica.g && !vale ? ' style="opacity:.55"' : ''}><span class="lv">${caracteristica.nv ? esc(caracteristica.nv) : '•'}</span>` +
+    (`<div><b data-a="togdesc">${esc(caracteristica.n)}</b>${de ? ` <em>${esc(de)}</em>` : ''}${D ? ' <em>· adicionada</em>' : ''}` +
+      (D && !vale ? ` <em>· a partir do nível ${esc(caracteristica.nv)}</em>` : '') +
+      (+caracteristica.ca ? ` <em style="color:var(--sup)">· ${comSinal(+caracteristica.ca)} CA</em>` : '') +
+      `<p>${esc(caracteristica.t)}</p>`) +
+    `</div><div class="col-x"><button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(caracteristica.n)}" title="Editar">✎</button>` +
+    `<button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover ${esc(caracteristica.n)}">×</button></div></div>`
   );
 }
 const caracteristicaLista = (f, dono) => (f.feats || []).map((t, i) => (caracteristicaTemDono(f, t) === dono ? caracteristicaLinha(f, t, i) : '')).join('');
@@ -960,11 +960,11 @@ function caracteristicaRecursoFora(ficha, L) {
 function caracteristicaTiraRecurso(ficha, L) {
   const rem = tracosRemovidos(ficha);
   if (!rem.length) return L;
-  const tx = ((tracosDe(ficha) || {}).tr || [])
+  const texto = ((tracosDe(ficha) || {}).tr || [])
     .filter(x => rem.includes(x[0]))
     .map(x => tiraAcentos(x[0] + ' ' + x[1]))
     .filter(x => /resist/.test(x));
-  return tx.length ? L.filter(d => !tx.some(x => x.includes(tiraAcentos(d)) || /linhagem|ancestral|heranca/.test(x))) : L;
+  return texto.length ? L.filter(d => !texto.some(x => x.includes(tiraAcentos(d)) || /linhagem|ancestral|heranca/.test(x))) : L;
 }
 const caracteristicaTagR = (a, v, n) => `<button class="btn sm ghost" data-a="${a}" data-v="${esc(v)}" title="Trazer de volta">↩ ${esc(n)}</button>`;
 /* lista de removidas de um cartão: 'c:classe', 'e' ou '' */
@@ -984,10 +984,10 @@ function caracteristicasRemovidasHTML(ficha, dono) {
         )
       )
       .concat(
-        (ficha.feRem || []).map((t, i) =>
-          caracteristicaTemDono(ficha, t) === dono
-            ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${caracteristicaTagR('fevoltaad', i, t.n)}<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar` +
-              ` ${esc(t.n)} de vez" title="Apagar de vez">×</button>` +
+        (ficha.feRem || []).map((caracteristica, i) =>
+          caracteristicaTemDono(ficha, caracteristica) === dono
+            ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${caracteristicaTagR('fevoltaad', i, caracteristica.n)}<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar` +
+              ` ${esc(caracteristica.n)} de vez" title="Apagar de vez">×</button>` +
               `</span>`
             : ''
         )
@@ -1021,12 +1021,12 @@ function janelaDeEditar(tipo, i, g, pre) {
     orig = '',
     lab = '';
   if (tipo === 'tal') {
-    const t = ficha.tl[i],
-      d = TALENTOS_E_ITENS.T[t.k] || { n: t.n, r: '' };
-    hb = t.k.startsWith('hb_') && !!CRIACOES[t.k.slice(3)];
-    nome = hb ? CRIACOES[t.k.slice(3)].nome : d.n;
+    const talento = ficha.tl[i],
+      d = TALENTOS_E_ITENS.T[talento.k] || { n: talento.n, r: '' };
+    hb = talento.k.startsWith('hb_') && !!CRIACOES[talento.k.slice(3)];
+    nome = hb ? CRIACOES[talento.k.slice(3)].nome : d.n;
     orig = d.r || '';
-    txt = t.rx != null ? t.rx : orig;
+    txt = talento.rx != null ? talento.rx : orig;
     lab = hb ? 'Talento homebrew: a mudança vale para todas as fichas que usam esse talento.' : 'Talento oficial: o texto editado vale só para esta ficha.';
   }
   if (tipo === 'feat') {

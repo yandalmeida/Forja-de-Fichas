@@ -138,11 +138,11 @@ function anotaEscolhas(conta, wuju) {
     if (efeito.caArm) auto.push(nome + ': +' + efeito.caArm + ' na CA com armadura');
     if (efeito.duelo) auto.push(nome + ': +' + efeito.duelo + ' no dano com uma arma');
   });
-  invocacoes.forEach(x => {
-    const efeito = x.fx || {};
+  invocacoes.forEach(invocacao => {
+    const efeito = invocacao.fx || {};
     if (efeito.nota) auto.push(efeito.nota);
     if (efeito.sent) auto.push(efeito.sent);
-    if (efeito.sk) auto.push(x.n + ': proficiência em ' + efeito.sk.map(k => NOME_DA_PERICIA[k]).join(' e '));
+    if (efeito.sk) auto.push(invocacao.n + ': proficiência em ' + efeito.sk.map(k => NOME_DA_PERICIA[k]).join(' e '));
   });
   const carisma = (m.car >= 0 ? '+' : '') + m.car;
   agonL.forEach(n => auto.push('Explosão Agonizante: ' + carisma + ' (CAR) no dano de ' + n + (n === 'Rajada Mística' ? ' (cada raio)' : '')));

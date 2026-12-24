@@ -57,14 +57,14 @@ function nevoaTapa(x, y) {
   const k = mapaNevoaCelula(x, y);
   return k >= 0 && !F.bits[k];
 }
-function mapaNevoaPinta(w, prev) {
+function mapaNevoaPinta(ponto, prev) {
   const F = nevoaValida(),
     v = MAPA.fogFer.m === 'rev' ? 1 : 0,
     r = (+MAPA.fogFer.r || 1) - 1;
-  const pts = [w];
+  const pts = [ponto];
   if (prev) {
-    const n = Math.ceil(Math.hypot(w.x - prev.x, w.y - prev.y) / (F.c / 3));
-    for (let k = 1; k < n; k++) pts.push({ x: prev.x + ((w.x - prev.x) * k) / n, y: prev.y + ((w.y - prev.y) * k) / n });
+    const n = Math.ceil(Math.hypot(ponto.x - prev.x, ponto.y - prev.y) / (F.c / 3));
+    for (let k = 1; k < n; k++) pts.push({ x: prev.x + ((ponto.x - prev.x) * k) / n, y: prev.y + ((ponto.y - prev.y) * k) / n });
   }
   pts.forEach(p => {
     const i = Math.floor((p.x - F.x0) / F.c),
@@ -386,11 +386,11 @@ function desfazerMarca(id, g, antes, depois) {
   if (!mud.length) return;
   const E_ = entradaDeDesfazer(),
     t = MAPA.toks.get(id),
-    nm = t ? infoDoToken(t).nome : 'Token';
+    nome = t ? infoDoToken(t).nome : 'Token';
   mud.forEach(k => {
     const x = E_.it.find(i => i.id === id && i.g === g && i.k === k);
     if (x) x.d = copiaFunda(depois[k]);
-    else E_.it.push({ id, g, k, nm, a: copiaFunda(antes[k]), d: copiaFunda(depois[k]) });
+    else E_.it.push({ id, g, k, nm: nome, a: copiaFunda(antes[k]), d: copiaFunda(depois[k]) });
   });
 }
 const guardaComoEstava = (id, c) => {
@@ -417,12 +417,12 @@ function desfazerTres(k, alvo, de, cur, max) {
       C_ = cur || [],
       ka = A_.map(K),
       kd = dados.map(K),
-      L = C_.filter(v => !(kd.includes(K(v)) && !ka.includes(K(v)))),
-      kl = L.map(K);
+      lista = C_.filter(v => !(kd.includes(K(v)) && !ka.includes(K(v)))),
+      kl = lista.map(K);
     A_.forEach(v => {
-      if (!kd.includes(K(v)) && !kl.includes(K(v))) L.push(v);
+      if (!kd.includes(K(v)) && !kl.includes(K(v))) lista.push(v);
     });
-    return [true, L.length || k === 'cond' ? L : undefined];
+    return [true, lista.length || k === 'cond' ? lista : undefined];
   }
   return [false];
 }
@@ -434,14 +434,14 @@ function desfazerAplica(E_, volta) {
     const ids = [...new Set(E_.it.map(i => i.id))];
     ids.forEach(id => {
       const token = MAPA.toks.get(id),
-        L = E_.it.filter(i => i.id === id);
+        lista = E_.it.filter(i => i.id === id);
       if (!token) {
-        perd.add(L[0].nm);
+        perd.add(lista[0].nm);
         return;
       }
       const p = {},
         c = {};
-      L.forEach(i => {
+      lista.forEach(i => {
         const alvo = copiaFunda(volta ? i.a : i.d),
           de = volta ? i.d : i.a;
         if (i.g === 'd') {
@@ -453,7 +453,7 @@ function desfazerAplica(E_, volta) {
           else perd.add(i.nm + ' (mudou depois)');
         }
       });
-      if ('x' in c !== 'y' in c && L.some(i => i.g === 'c' && i.k === ('x' in c ? 'y' : 'x'))) {
+      if ('x' in c !== 'y' in c && lista.some(i => i.g === 'c' && i.k === ('x' in c ? 'y' : 'x'))) {
         delete c.x;
         delete c.y;
       }
@@ -976,8 +976,8 @@ async function iniciativaAvanca(dir) {
   let dg = null;
   try {
     const iniciativa = objetoDaIniciativa(),
-      L = entradasDaIniciativa();
-    if (!iniciativa || !L.length) return;
+      entradas = entradasDaIniciativa();
+    if (!iniciativa || !entradas.length) return;
     const dados = iniciativa.dados;
     if (desfazerDoMestreLigado()) {
       dg = DESFAZER_DO_MESTRE.g = entradaDeDesfazer(true);
@@ -986,10 +986,11 @@ async function iniciativaAvanca(dir) {
         [...MAPA.toks.values()].map(t => [t.id, copiaFunda(t.dados || {})])
       );
     }
-    let i = L.findIndex(e => e.id === dados.vez),
+    let i = entradas.findIndex(e => e.id === dados.vez),
       r = +dados.r || 1;
-    /* quem estava na vez saiu da lista: continua de onde ele estava */ if (i < 0 && dados.vp) i = L.filter(e => posAntes(lugarNaFila(e), dados.vp)).length - 1;
-    const tt = { ...(dados.tt || {}) },
+    /* quem estava na vez saiu da lista: continua de onde ele estava */ if (i < 0 && dados.vp)
+      i = entradas.filter(e => posAntes(lugarNaFila(e), dados.vp)).length - 1;
+    const titulo = { ...(dados.tt || {}) },
       tf = { ...(dados.tf || {}) },
       pula = [];
     /* tt = rodada do último turno começado; tf = do último turno encerrado: cada virada só conta uma vez */
@@ -998,41 +999,41 @@ async function iniciativaAvanca(dir) {
       if (i < 0) {
         if (r > 1) {
           r--;
-          i = L.length - 1;
+          i = entradas.length - 1;
         } else i = 0;
       }
-      await gravaObjeto({ ...iniciativa, dados: { ...dados, vez: L[i].id, vp: lugarNaFila(L[i]), r } });
+      await gravaObjeto({ ...iniciativa, dados: { ...dados, vez: entradas[i].id, vp: lugarNaFila(entradas[i]), r } });
       return;
     }
-    for (let k = 0; k < L.length; k++) {
-      const at = i >= 0 ? L[i] : null;
+    for (let k = 0; k < entradas.length; k++) {
+      const at = i >= 0 ? entradas[i] : null;
       if (at && (+tf[at.id] || 0) < r) {
         tf[at.id] = r;
         await efeitosNoTurno(at, 'fim', false);
       }
       let volta = false;
       i++;
-      if (i >= L.length) {
+      if (i >= entradas.length) {
         i = 0;
         r++;
         volta = true;
       }
-      const pr = L[i],
-        novo = (+tt[pr.id] || 0) < r;
-      if (novo) tt[pr.id] = r;
+      const pr = entradas[i],
+        novo = (+titulo[pr.id] || 0) < r;
+      if (novo) titulo[pr.id] = r;
       const T = tokensDaEntrada(pr),
         morto =
           regraLigada('efx') &&
           T.length &&
           T.every(t => personagemMorto(t) || (!t.membro && (condicoesDe(t).includes('morto') || (+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0))));
-      if (morto && k < L.length - 1) {
+      if (morto && k < entradas.length - 1) {
         if (novo) await efeitosNoTurno(pr, 'ini', volta);
         pula.push(pr.dados.n);
         continue;
       }
       const J = objetoDaIniciativa();
       if (!J) return;
-      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r, tt, tf, pvp: pvpPelosLados() } });
+      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r, tt: titulo, tf, pvp: pvpPelosLados() } });
       if (novo) {
         monstroInicio(pr);
         await efeitosNoTurno(pr, 'ini', volta);
@@ -1243,11 +1244,11 @@ function grupoDeRegrasHTML(g, ks0) {
     ? `<h4 class="cfgt">${g}</h4><div class="cfgl sw">` +
         ks
           .map(q => {
-            const [k, n, tt] = OPCOES_DO_COMBATE.find(x => x[0] === q),
+            const [k, n, titulo] = OPCOES_DO_COMBATE.find(x => x[0] === q),
               l = regraMarcada(k);
             return (
               `<button class="cfgi" data-a="cbopt" data-v="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
-              `</i><small>${tt}</small></button>`
+              `</i><small>${titulo}</small></button>`
             );
           })
           .join('') +
@@ -1316,9 +1317,9 @@ function iniciativaHTML() {
       `<div class="mpovh"><b>⚔ Iniciativa</b><button class="x" data-a="mpini" aria-label="Fechar">×</button>` +
       `</div><p class="mute" style="font-size:13px;margin:6px 10px 10px">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar a iniciativa.</p>`
     );
-  const L = entradasDaIniciativa(),
+  const entradas = entradasDaIniciativa(),
     vez = on ? iniciativa.dados.vez : null,
-    meu = L.find(e => e.dados.u === usuarioLogado.id),
+    meu = entradas.find(e => e.dados.u === usuarioLogado.id),
     temFicha = !!fichaDoMembro(usuarioLogado.id).c,
     trava = combateTravado(),
     cfg = souMestre && MAPA.iniCfg,
@@ -1357,8 +1358,8 @@ function iniciativaHTML() {
       ? `<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button><button class="btn sm pri" data-a="inipasso"` +
         ` data-v="1">Próximo turno ▶</button>`
       : prep
-        ? `<button class="btn sm" data-a="inifim">Cancelar</button><button class="btn sm pri" data-a="iniini"${L.length ? '' : ' disabled'}>⚔ Começar combate</button>`
-        : (L.length ? '<button class="btn sm" data-a="inifim">Limpar</button>' : '') +
+        ? `<button class="btn sm" data-a="inifim">Cancelar</button><button class="btn sm pri" data-a="iniini"${entradas.length ? '' : ' disabled'}>⚔ Começar combate</button>`
+        : (entradas.length ? '<button class="btn sm" data-a="inifim">Limpar</button>' : '') +
           (leResumo() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '') +
           `<button` +
           ` class="btn sm pri" data-a="inimodo">🚩 Ativar modo combate</button>`
@@ -1374,13 +1375,13 @@ function iniciativaHTML() {
       ? `<div class="initabs${MAPA.iniMais ? ' aberta' : ''}" role="group" aria-label="Mostrar"><button data-a="initab" data-v="turno" class="` +
         `${tab === 'turno' ? 'on' : ''}"` +
         ` aria-pressed="${tab === 'turno'}">Turno</button>` +
-        `<button data-a="initab" data-v="ordem" class="${tab === 'ordem' ? 'on' : ''}" aria-pressed="${tab === 'ordem'}">Ordem (${L.length})</button>` +
+        `<button data-a="initab" data-v="ordem" class="${tab === 'ordem' ? 'on' : ''}" aria-pressed="${tab === 'ordem'}">Ordem (${entradas.length})</button>` +
         `</div>`
       : '') +
     (botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab) +
       (` <div class="sec-ordem">` +
-        (on || prep || L.length
-          ? `<div class="inilst">${L.map(lin).join('') || '<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>'}</div>`
+        (on || prep || entradas.length
+          ? `<div class="inilst">${entradas.map(lin).join('') || '<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>'}</div>`
           : `<p class="mute" style="font-size:13px;margin:6px 0 0">` +
             (souMestre
               ? 'Ative o modo combate: os jogadores rolam a iniciativa, você rola a dos monstros e começa o combate.'
@@ -1529,21 +1530,21 @@ function encontroCalcula(sis, pcs, L) {
   };
 }
 const encontroPcs = () => {
-  const L = membrosDaMesa
+  const lista = membrosDaMesa
     .filter(m => m.user_id !== SESSAO.mestre)
     .map(m => fichaDoMembro(m.user_id).f)
     .filter(Boolean)
     .map(nivelDaFicha)
     .filter(Boolean);
-  return L.length ? L : [1, 1, 1, 1];
+  return lista.length ? lista : [1, 1, 1, 1];
 };
 const monstroDoEncontro = k => (k.startsWith('h:') ? CRIACOES[k.slice(2)] : monstrosDoModo()[k.slice(2)]);
 function encontroTodos() {
-  const L = Object.values(CRIACOES)
+  const lista = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === 'mon' && criacaoDoModo(h))
     .map(h => ['h:' + h.id, h, 1]);
-  Object.values(monstrosDoModo()).forEach(m => L.push(['s:' + m.id, m, 0]));
-  return L;
+  Object.values(monstrosDoModo()).forEach(m => lista.push(['s:' + m.id, m, 0]));
+  return lista;
 }
 const desafioEmNumero = x => (String(x).includes('/') ? 1 / +String(x).split('/')[1] : +x || 0);
 function encontroBuscaHTML() {
@@ -1552,7 +1553,7 @@ function encontroBuscaHTML() {
     t = q.replace(/\bnd\s*\S*/, '').trim(),
     nv = ENCONTRO.pcs.length ? ENCONTRO.pcs.reduce((a, b) => a + b, 0) / ENCONTRO.pcs.length : 1;
   const ini = h => ((' ' + tiraAcentos(h.nome)).includes(' ' + t) ? 1 : 0),
-    L = encontroTodos()
+    lista = encontroTodos()
       .filter(
         ([, h]) =>
           (!m || String(h.nd) === m[1]) &&
@@ -1568,26 +1569,28 @@ function encontroBuscaHTML() {
       )
       .slice(0, 40);
   return (
-    L.map(
-      ([k, h, meu]) =>
-        `<button class="enci" data-a="encmais" data-v="${esc(k)}"><b>${esc(h.nome)}</b><small>ND ${esc(h.nd)} · ` +
-        `${(XP_POR_DESAFIO[h.nd] || 0).toLocaleString('pt-BR')} XP${meu ? ' · sua' : ''}</small>` +
-        `<span aria-hidden="true">+</span></button>`
-    ).join('') || '<p class="mute" style="font-size:14px">Nenhuma criatura com isso.</p>'
+    lista
+      .map(
+        ([k, h, meu]) =>
+          `<button class="enci" data-a="encmais" data-v="${esc(k)}"><b>${esc(h.nome)}</b><small>ND ${esc(h.nd)} · ` +
+          `${(XP_POR_DESAFIO[h.nd] || 0).toLocaleString('pt-BR')} XP${meu ? ' · sua' : ''}</small>` +
+          `<span aria-hidden="true">+</span></button>`
+      )
+      .join('') || '<p class="mute" style="font-size:14px">Nenhuma criatura com isso.</p>'
   );
 }
 function encontroRecursoHTML() {
   const L = ENCONTRO.L.map(x => ({ nd: (monstroDoEncontro(x.k) || {}).nd, q: x.q })),
     C = encontroCalcula(ENCONTRO.sis, ENCONTRO.pcs, L),
     T = ENCONTRO_XP[ENCONTRO.sis],
-    mx = Math.max(C.lim[C.lim.length - 1] * 1.15, C.aj) || 1,
+    maximo = Math.max(C.lim[C.lim.length - 1] * 1.15, C.aj) || 1,
     fx = v => v.toLocaleString('pt-BR');
   return (
     `<div class="encr"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">` +
     `<b class="encd d${C.n ? Math.max(0, C.d) + (ENCONTRO.sis === '2014' ? 0 : 1) : 'n'}">${C.nome || 'Sem criaturas'}</b>` +
     `<span class="mute">${C.n ? fx(C.aj) + ' XP' + (C.m !== 1 ? ' (×' + String(C.m).replace('.', ',') + ')' : '') : ''}</span>` +
-    (`</div><div class="encb"><i style="width:${Math.min(100, (C.aj / mx) * 100)}%"></i>` +
-      C.lim.map((v, i) => `<u style="left:${(v / mx) * 100}%" title="${T.n[i]}: ${fx(v)} XP"></u>`).join('') +
+    (`</div><div class="encb"><i style="width:${Math.min(100, (C.aj / maximo) * 100)}%"></i>` +
+      C.lim.map((v, i) => `<u style="left:${(v / maximo) * 100}%" title="${T.n[i]}: ${fx(v)} XP"></u>`).join('') +
       `</div>`) +
     (`<div class="encl">` +
       C.lim.map((v, i) => `<span>${T.n[i]} <b>${fx(v)}</b></span>`).join('') +
@@ -1690,10 +1693,10 @@ function iniciativaTokenBotao(token) {
 }
 /* a entrada sem estas criaturas; null = não sobra ninguém */
 function tiraDoGrupo(e, ids) {
-  const L = (e.dados.toks || []).filter(id => !ids.includes(id) && MAPA.toks.has(id));
-  if (!L.length) return null;
-  const t = MAPA.toks.get(L[0]);
-  return { ...e, dados: { ...e.dados, toks: L, tok: L[0], n: L.length > 1 ? textoDoGrupo(nomeDoGrupo(t), L.length) : infoDoToken(t).nome } };
+  const lista = (e.dados.toks || []).filter(id => !ids.includes(id) && MAPA.toks.has(id));
+  if (!lista.length) return null;
+  const t = MAPA.toks.get(lista[0]);
+  return { ...e, dados: { ...e.dados, toks: lista, tok: lista[0], n: lista.length > 1 ? textoDoGrupo(nomeDoGrupo(t), lista.length) : infoDoToken(t).nome } };
 }
 /* rola para um token; null = personagem sem ficha disponível */
 function cpIniciativaToken(token) {

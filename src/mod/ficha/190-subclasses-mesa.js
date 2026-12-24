@@ -10,10 +10,10 @@ function gastaUsos(id, q) {
 }
 
 /* o alvo de uma cura: o token marcado (aliado) ou o próprio, se nada estiver marcado */
-function alvoDaCura(tk) {
+function alvoDaCura(token) {
   const marcados = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(Boolean);
   if (marcados.length > 1) return { erro: 'Marque só uma criatura para curar.' };
-  return { alvo: marcados[0] || tk };
+  return { alvo: marcados[0] || token };
 }
 
 /* Toque do Médico: a Mão da Cura tira uma destas condições (a primeira que o alvo tiver) */
@@ -114,39 +114,39 @@ function poeConstelacao(ficha, k) {
 /* Cálice: cura extra ao curar com magia que gasta espaço (conjuraMagia) */
 function calice(f, c) {
   if (f.estrela !== 'calice') return;
-  const r = rolaExpressao(dadoDaEstrela(f) + comSinal(c.m.sab)),
-    v = Math.max(0, r.total);
+  const rolagem = rolaExpressao(dadoDaEstrela(f) + comSinal(c.m.sab)),
+    v = Math.max(0, rolagem.total);
   setTimeout(() => {
     const g = fichaAberta();
     if (!g) return;
     curaNoAlvo(g, calcula(g), SESSAO ? tokenDaFichaAberta() : null, v);
-    mostraRolagem({ label: '✨ Cálice (Forma Estrelada)', total: '+' + v, det: esc(r.det || '') + ' · em você', mudo: true });
+    mostraRolagem({ label: '✨ Cálice (Forma Estrelada)', total: '+' + v, det: esc(rolagem.det || '') + ' · em você', mudo: true });
   }, 600);
 }
 
 /* ---------- bárbaros ao entrar em fúria ---------- */
 const bonusDeFuria = f => (nivelNaClasse(f, 'barbaro') >= 16 ? 4 : nivelNaClasse(f, 'barbaro') >= 9 ? 3 : 2);
 function forcaVital(ficha) {
-  const tk = SESSAO ? tokenDaFichaAberta() : null;
-  const marcados = tk ? [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id) : [];
-  if (tk && marcados.length !== 1) return avisaNaMesa('Marque a criatura (a até 3 m) que recebe os PV temporários.');
+  const token = SESSAO ? tokenDaFichaAberta() : null;
+  const marcados = token ? [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== token.id) : [];
+  if (token && marcados.length !== 1) return avisaNaMesa('Marque a criatura (a até 3 m) que recebe os PV temporários.');
   const alvo = marcados[0];
-  if (alvo && metrosEntre(tk, alvo) > 3.01) return avisaNaMesa('Força Vital: precisa estar a até 3 m.');
-  const r = rolaExpressao(bonusDeFuria(ficha) + 'd6'),
-    v = Math.max(0, r.total);
+  if (alvo && metrosEntre(token, alvo) > 3.01) return avisaNaMesa('Força Vital: precisa estar a até 3 m.');
+  const rolagem = rolaExpressao(bonusDeFuria(ficha) + 'd6'),
+    v = Math.max(0, rolagem.total);
   if (alvo) danoAplica(alvo.id, v, 'temp', 'Força Vital', true, true);
-  mostraRolagem({ label: '🌿 Força Vital' + (alvo ? ' · ' + infoDoToken(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
+  mostraRolagem({ label: '🌿 Força Vital' + (alvo ? ' · ' + infoDoToken(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(rolagem.det || ''), mudo: true });
 }
 
 /* ---------- magias com ação bônus repetida enquanto durarem ----------
    Passo Distante: a cada turno, ação bônus para se teletransportar de novo até 18 m (o token se move à mão).
    Aljava Veloz: entra como ataque bônus de 2 ataques em ataquesPorAcao (20-mesa/050). */
 function passoDistante() {
-  const tk = SESSAO ? tokenDaFichaAberta() : null;
+  const token = SESSAO ? tokenDaFichaAberta() : null;
   const aviso = () => avisaNaMesa('🌀 Passo Distante: teletransporte-se até 18 m para um espaço desocupado que você vê (arraste o seu token).');
-  if (!tk) return aviso();
+  if (!token) return aviso();
   pedeAcao('bo', g => {
-    gastaAcao(g, tk);
+    gastaAcao(g, token);
     aviso();
   });
 }
@@ -155,24 +155,24 @@ function passoDistante() {
    Reação em fúria, quando alguém que você vê começa o turno a até 9 m: FOR (CD 8 + FOR + proficiência) ou é puxado para perto de você
    (o token se move à mão) e fica com deslocamento 0 até o fim do turno dele. */
 function galhosDaArvore(ficha) {
-  const tk = SESSAO ? tokenDaFichaAberta() : null;
-  if (!tk) return avisaNaMesa('Use na mesa, com o seu token no mapa.');
-  const marcados = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id);
+  const token = SESSAO ? tokenDaFichaAberta() : null;
+  if (!token) return avisaNaMesa('Use na mesa, com o seu token no mapa.');
+  const marcados = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== token.id);
   if (marcados.length !== 1) return avisaNaMesa('Marque a criatura que começou o turno a até 9 m.');
   const alvo = marcados[0];
-  if (metrosEntre(tk, alvo) > 9.01) return avisaNaMesa('Galhos da Árvore: a criatura precisa estar a até 9 m.');
+  if (metrosEntre(token, alvo) > 9.01) return avisaNaMesa('Galhos da Árvore: a criatura precisa estar a até 9 m.');
   const c = calcula(ficha),
     cd = 8 + c.m.for + c.pb;
   pedeAcao('re', g => {
-    gastaAcao(g, tk);
+    gastaAcao(g, token);
     pedeSalvaguarda({
       alvos: [alvo.id],
       at: 'for',
       cd,
       nome: 'Galhos da Árvore',
-      src: tk.id,
+      src: token.id,
       cond: [],
-      ef: { src: tk.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo' }
+      ef: { src: token.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo' }
     });
     avisaNaMesa('🌿 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, puxe o token dele para até 1,5 m de você; o deslocamento dele vira 0 neste turno.');
   });

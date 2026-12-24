@@ -8,7 +8,7 @@ function gastaReacao() {
 }
 /* limites: ligado, ninguém passa da conta; o mestre pode liberar caso a caso */
 const NUMERO_POR_EXTENSO = { um: 1, uma: 1, dois: 2, duas: 2, três: 3, tres: 3, quatro: 4, cinco: 5, seis: 6 };
-function contaAtaque(n, t, lv) {
+function contaAtaque(n, t, nivel) {
   n = String(n || '');
   t = String(t || '');
   let q = 0,
@@ -16,7 +16,7 @@ function contaAtaque(n, t, lv) {
   if ((m = t.match(/^\s*(?:você\s+)?ataca (duas|três|tres|quatro|cinco|seis) vezes/i))) q = NUMERO_POR_EXTENSO[m[1].toLowerCase()];
   else if ((m = t.match(/(dois|três|tres|quatro|cinco|seis) ataques (?:por|com a|na) ação/i))) q = NUMERO_POR_EXTENSO[m[1].toLowerCase()];
   else if (/^ataque extra\b/i.test(n) && !/ação bônus|reação/i.test(t)) q = 2;
-  if (q && (m = t.match(/\((três|quatro|cinco|seis) no (\d+)º\)/i)) && lv >= +m[2]) q = Math.max(q, NUMERO_POR_EXTENSO[m[1].toLowerCase()]);
+  if (q && (m = t.match(/\((três|quatro|cinco|seis) no (\d+)º\)/i)) && nivel >= +m[2]) q = Math.max(q, NUMERO_POR_EXTENSO[m[1].toLowerCase()]);
   return q;
 }
 const ataquesEmCache = {};
@@ -25,7 +25,7 @@ function ataquesPorAcao(ficha) {
   if (ataquesEmCache[ficha.id] && ataquesEmCache[ficha.id].k === k) return ataquesEmCache[ficha.id].v;
   const v14 = ficha.sis === '2014',
     lvT = nivelDaFicha(ficha),
-    L = [],
+    lista = [],
     bo = [];
   let n = 1,
     de = '',
@@ -34,24 +34,24 @@ function ataquesPorAcao(ficha) {
     const l = Math.min(30, +classe.n || 0);
     for (let i = 1; i <= l; i++) {
       try {
-        doNivelF(ficha, classe, i).forEach(z => L.push([z.n, z.t, l]));
+        doNivelF(ficha, classe, i).forEach(z => lista.push([z.n, z.t, l]));
       } catch (e) {
         break;
       }
     }
   });
   (ficha.feats || []).forEach(z => {
-    if (caracteristicaVale(ficha, z)) L.push([z.n, z.t, nivelParaCaracteristica(ficha, z)]);
+    if (caracteristicaVale(ficha, z)) lista.push([z.n, z.t, nivelParaCaracteristica(ficha, z)]);
   });
   (ficha.inv || []).forEach(z => {
     const I = (window.INV || {})[String(z).split('#')[0]];
-    if (I) L.push([I.n, I.r, lvT]);
+    if (I) lista.push([I.n, I.r, lvT]);
   });
   (ficha.tl || []).forEach(z => {
     const T = TALENTOS_E_ITENS.T[z.k];
-    if (T) L.push([T.n, T.r, lvT]);
+    if (T) lista.push([T.n, T.r, lvT]);
   });
-  L.forEach(([a, t, l]) => {
+  lista.forEach(([a, t, l]) => {
     const q = contaAtaque(a, t, l);
     if (q > n) {
       n = q;
@@ -242,7 +242,7 @@ function montariaLivre(token, montaria) {
   const celula = tamanhoDaCelula(),
     tr = +token.tam || 1,
     D = ((tr + (+montaria.tam || 1)) / 2) * celula,
-    L = [
+    lista = [
       [1, 0],
       [-1, 0],
       [0, 1],
@@ -267,7 +267,7 @@ function montariaLivre(token, montaria) {
         Math.abs(o.x - q.x) < (((+o.tam || 1) + tr) / 2) * celula - 1 &&
         Math.abs(o.y - q.y) < (((+o.tam || 1) + tr) / 2) * celula - 1
     );
-  return L.find(q => !ocup(q) && !cruzaMuro(montaria.x, montaria.y, q.x, q.y, andarDe(token))) || L.find(q => !ocup(q)) || L[0];
+  return lista.find(q => !ocup(q) && !cruzaMuro(montaria.x, montaria.y, q.x, q.y, andarDe(token))) || lista.find(q => !ocup(q)) || lista[0];
 }
 async function montar(token, m) {
   if (!token || !m || !podeMexerNoToken(token)) return;
@@ -370,12 +370,12 @@ function montariaPainel0(token, pode) {
       `</div>`
     );
   if (!pode) return '';
-  const L = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && podeMontar(token, x));
-  return L.length
+  const lista = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && podeMontar(token, x));
+  return lista.length
     ? `<div class="mpmont">` +
-        L.map(x => `<button class="btn sm" data-a="montar" data-v="${esc(token.id)}" data-m="${esc(x.id)}">♞ Montar em ${esc(nomeVisto(x))}</button>`).join(
-          ''
-        ) +
+        lista
+          .map(x => `<button class="btn sm" data-a="montar" data-v="${esc(token.id)}" data-m="${esc(x.id)}">♞ Montar em ${esc(nomeVisto(x))}</button>`)
+          .join('') +
         `</div>`
     : '';
 }
@@ -392,51 +392,51 @@ const TIPOS_DE_CORCEL = {
   ]
 };
 /* Encontrar Montaria (2024): escolher o tipo do corcel antes de ele surgir */
-function corcelTipoHTML(ficha, lv) {
+function corcelTipoHTML(ficha, nivel) {
   return (
-    `<h3>♞ Que corcel atende ao chamado?</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Corcel sobrenatural do ${lv}º círculo:` +
-    ` CA ${10 + lv}, ${5 + 10 * lv} PV, 18 m de deslocamento${lv >= 4 ? ' e 18 m de voo' : ''}. Investida: ataque com o seu bônus de magia,` +
-    ` 1d8+${lv} de dano do tipo do corcel. Cada tipo tem uma ação bônus que volta no descanso longo.</p>` +
+    `<h3>♞ Que corcel atende ao chamado?</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Corcel sobrenatural do ${nivel}º círculo:` +
+    ` CA ${10 + nivel}, ${5 + 10 * nivel} PV, 18 m de deslocamento${nivel >= 4 ? ' e 18 m de voo' : ''}. Investida: ataque com o seu bônus de magia,` +
+    ` 1d8+${nivel} de dano do tipo do corcel. Cada tipo tem uma ação bônus que volta no descanso longo.</p>` +
     (`<div class="grid" style="display:grid;gap:8px">` +
       Object.entries(TIPOS_DE_CORCEL)
         .map(
           ([k, x]) =>
             `<button class="btn${ficha.corcelTipo === k ? ' pri' : ''}" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px"` +
-            ` data-a="corceltipo" data-v="${k}" data-l="${lv}">` +
+            ` data-a="corceltipo" data-v="${k}" data-l="${nivel}">` +
             `<b>${x[3]} ${x[0]}</b> · dano ${x[1]}<br><small class="mute">${esc(x[2])}: ${esc(x[4])}</small></button>`
         )
         .join('') +
       `</div>`)
   );
 }
-async function corcelCria(ficha, lv, tipo) {
+async function corcelCria(ficha, nivel, tipo) {
   const eu = meuTokenNaCena();
   if (!SESSAO || !eu || MAPA.v2 === false || mesaEhCyberpunk(SESSAO) || !$('#mapa')) return;
-  lv = Math.max(2, +lv || 2);
+  nivel = Math.max(2, +nivel || 2);
   const v14 = ficha.sis === '2014',
-    ca = v14 ? 11 : 10 + lv,
-    pv = v14 ? 19 : 5 + 10 * lv,
+    ca = v14 ? 11 : 10 + nivel,
+    pv = v14 ? 19 : 5 + 10 * nivel,
     celula = tamanhoDaCelula();
   if (!v14 && !TIPOS_DE_CORCEL[tipo]) {
-    setTimeout(() => abreJanela(corcelTipoHTML(ficha, lv)), 80);
+    setTimeout(() => abreJanela(corcelTipoHTML(ficha, nivel)), 80);
     return;
   }
   let ex = {};
   if (!v14) {
-    let st = { atk: 0, dc: 10 };
+    let conta = { atk: 0, dc: 10 };
     try {
       const cc = calcula(ficha),
         sp = (ficha.magias || []).find(m => /^(encontrar montaria|find steed)$/i.test(String(m.nome || '').trim())) || { cls: 'paladino' };
-      st = contaDaMagia(ficha, cc, sp);
+      conta = contaDaMagia(ficha, cc, sp);
     } catch (e) {}
     ex = {
       corTipo: tipo,
-      corLv: lv,
-      corAtk: st.atk,
-      corCd: st.dc,
+      corLv: nivel,
+      corAtk: conta.atk,
+      corCd: conta.dc,
       corUso: 0,
-      voo: lv >= 4 ? 18 : undefined,
-      aqr: { b: st.atk, d: '1d8+' + lv, tp: TIPOS_DE_CORCEL[tipo][1], al: 'cac' }
+      voo: nivel >= 4 ? 18 : undefined,
+      aqr: { b: conta.atk, d: '1d8+' + nivel, tp: TIPOS_DE_CORCEL[tipo][1], al: 'cac' }
     };
     if (ficha.corcelTipo !== tipo)
       mudaFicha(g => {
@@ -506,7 +506,7 @@ async function corcelAcao(token) {
     k = dados.corTipo,
     x = TIPOS_DE_CORCEL[k];
   if (!x || dados.corUso) return;
-  const lv = +dados.corLv || 2,
+  const nivel = +dados.corLv || 2,
     al = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(a => a && a.id !== token.id),
     cav = cavaleiroDoCorcel(token),
     m2 = +gradeDoMapa().m || 1.5;
@@ -520,13 +520,13 @@ async function corcelAcao(token) {
       avisaNaMesa(infoDoToken(a).nome + ' está longe: o Toque Curativo alcança 1,5 m do corcel.');
       return;
     }
-    const r = rolaExpressao('2d8+' + lv);
+    const rolagem = rolaExpressao('2d8+' + nivel);
     await salvaDadosDoToken(token, { corUso: 1 });
-    danoAplica(a.id, r.total, '', nomeVisto(token), true);
+    danoAplica(a.id, rolagem.total, '', nomeVisto(token), true);
     mostraRolagem({
       label: '✨ Toque Curativo',
-      total: '+' + r.total,
-      det: esc(infoDoToken(a).nome + ' recupera ' + r.total + ' PV (2d8+' + lv + ').'),
+      total: '+' + rolagem.total,
+      det: esc(infoDoToken(a).nome + ' recupera ' + rolagem.total + ' PV (2d8+' + nivel + ').'),
       mudo: true
     });
     return;
@@ -558,10 +558,10 @@ async function corcelAcao(token) {
   MAPA.feyStep = token.id;
   avisaNaMesa('🌀 Passo Feérico: toque no mapa onde o corcel deve aparecer (até 18 m). Toque no ' + 'próprio corcel para cancelar.');
 }
-async function passoDoCorcelFeerico(token, w) {
+async function passoDoCorcelFeerico(token, ponto) {
   MAPA.feyStep = null;
   const m2 = +gradeDoMapa().m || 1.5,
-    q = { x: Math.max(0, Math.min(larguraDoMapa(), w.x)), y: Math.max(0, Math.min(alturaDoMapa(), w.y)), tam: token.tam };
+    q = { x: Math.max(0, Math.min(larguraDoMapa(), ponto.x)), y: Math.max(0, Math.min(alturaDoMapa(), ponto.y)), tam: token.tam };
   encaixaNaGrade(q);
   const dq = Math.max(Math.abs(q.x - token.x), Math.abs(q.y - token.y)) / tamanhoDaCelula();
   if (dq * m2 > 18 + 0.01) {

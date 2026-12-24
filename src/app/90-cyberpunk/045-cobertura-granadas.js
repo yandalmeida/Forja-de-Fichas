@@ -113,12 +113,12 @@ function cpCoberturaDano(token, v, de, q) {
     hp = Math.max(0, hp0 - v),
     tira = Math.min(v, hp0);
   salvaDadosDoToken(token, { hp });
-  const tx = '−' + tira;
-  numeroFlutuante(token.id, tx, '#9ca3af');
-  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: '#9ca3af' });
+  const texto = '−' + tira;
+  numeroFlutuante(token.id, texto, '#9ca3af');
+  mandaParaMesa('fx', { tok: token.id, txt: texto, cor: '#9ca3af' });
   const st =
     (hp ? hp + '/' + (+dados.max || hp0) + (dados.veic ? ' PDE' : ' PV') : dados.veic ? 'destruído' : 'destruída') + (fraco ? ' · ponto fraco: dano ×2' : '');
-  avisaNaMesa('🧱 ' + infoDoToken(token).nome + ': ' + tx + ' (' + st + ')' + (hp ? '' : '. Quem estava atrás dela fica exposto.'));
+  avisaNaMesa('🧱 ' + infoDoToken(token).nome + ': ' + texto + ' (' + st + ')' + (hp ? '' : '. Quem estava atrás dela fica exposto.'));
   publicaNaMesa({
     label: '🧱 ' + infoDoToken(token).nome + (hp ? ' levou dano' : ' foi destruída'),
     total: tira,

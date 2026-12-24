@@ -51,7 +51,7 @@ function comecaArea(o) {
   if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   return true;
 }
-function posicionaArea(w) {
+function posicionaArea(ponto) {
   const A = MAPA.aoe;
   if (!A) return;
   const L = A.L;
@@ -64,8 +64,8 @@ function posicionaArea(w) {
   } else if (A.f === 'cone' || A.f === 'linha') {
     const token = A.tok && MAPA.toks.get(A.tok);
     if (token) {
-      const dx = w.x - token.x,
-        dy = w.y - token.y,
+      const dx = ponto.x - token.x,
+        dy = ponto.y - token.y,
         r = Math.hypot(dx, dy);
       if (r > 2) {
         const R = (tamanhoDaCelula() * (+token.tam || 1)) / 2;
@@ -74,12 +74,12 @@ function posicionaArea(w) {
       }
     } else {
       if (!A.fix) {
-        A.a = { x: w.x, y: w.y };
-        A.b = { x: w.x + L, y: w.y };
+        A.a = { x: ponto.x, y: ponto.y };
+        A.b = { x: ponto.x + L, y: ponto.y };
         A.fix = true;
       } else {
-        const dx = w.x - A.a.x,
-          dy = w.y - A.a.y,
+        const dx = ponto.x - A.a.x,
+          dy = ponto.y - A.a.y,
           r = Math.hypot(dx, dy);
         if (r > tamanhoDaCelula() * 0.4) {
           const l = A.muro ? Math.min(L, Math.max(tamanhoDaCelula(), r)) : L;
@@ -88,11 +88,11 @@ function posicionaArea(w) {
       }
     }
   } else if (A.f === 'cubo') {
-    A.a = { x: w.x - L / 2, y: w.y - L / 2 };
+    A.a = { x: ponto.x - L / 2, y: ponto.y - L / 2 };
     A.b = { x: A.a.x + L, y: A.a.y + L };
   } else {
-    A.a = { x: w.x, y: w.y };
-    A.b = { x: w.x + L, y: w.y };
+    A.a = { x: ponto.x, y: ponto.y };
+    A.b = { x: ponto.x + L, y: ponto.y };
   }
   desenhaMapaObjetos();
   desenhaAreaCaixa();
@@ -236,13 +236,13 @@ function caixaDoObjeto(o) {
   }
   return { x0, y0, x1, y1 };
 }
-function selecaoObjEm(w) {
-  const L = selecaoObjetos().filter(o => {
+function selecaoObjEm(ponto) {
+  const lista = selecaoObjetos().filter(o => {
     const b = caixaDoObjeto(o),
       m = 8 / (MAPA.vw.z || 1);
-    return w.x >= b.x0 - m && w.x <= b.x1 + m && w.y >= b.y0 - m && w.y <= b.y1 + m;
+    return ponto.x >= b.x0 - m && ponto.x <= b.x1 + m && ponto.y >= b.y0 - m && ponto.y <= b.y1 + m;
   });
-  return L.length ? 'ob:' + L[L.length - 1].id : null;
+  return lista.length ? 'ob:' + lista[lista.length - 1].id : null;
 }
 function selecaoTog(k) {
   if (MAPA.msel.has(k)) MAPA.msel.delete(k);
@@ -575,12 +575,12 @@ function desDistancia(dados, x, y) {
   }
   return distanciaAoSegmento(x, y, a, b);
 }
-function desApagaEm(w) {
+function desApagaEm(ponto) {
   const z = MAPA.vw.z || 1,
-    L = [...OBJETOS_DA_MESA.m.values()].filter(
-      o => o.tipo === 'des' && noAndarAtual(o) && podeMexerNoObjeto(o) && desDistancia(o.dados, w.x, w.y) <= (+o.dados.w || 6) / 2 + 10 / z
+    lista = [...OBJETOS_DA_MESA.m.values()].filter(
+      o => o.tipo === 'des' && noAndarAtual(o) && podeMexerNoObjeto(o) && desDistancia(o.dados, ponto.x, ponto.y) <= (+o.dados.w || 6) / 2 + 10 / z
     );
-  if (L.length) anotaDesfazer('borracha', () => apagaObjetos(L.map(o => o.id)), true);
+  if (lista.length) anotaDesfazer('borracha', () => apagaObjetos(lista.map(o => o.id)), true);
 }
 function mapaDesCaixaHTML() {
   const f = MAPA.desF || 'livre';
@@ -637,13 +637,13 @@ function gatilhoVe(token, x, y) {
   if (!SESSAO || !SESSAO.souMestre || !token || !isFinite(x) || !isFinite(y)) return;
   const t = { x, y },
     a = gatilhosPisados.get(token.id),
-    L = gatilhosDoMapa().filter(o => !o.dados.off);
+    lista = gatilhosDoMapa().filter(o => !o.dados.off);
   gatilhosPisados.set(token.id, [x, y]);
-  if (!a || !L.length || Math.hypot(a[0] - t.x, a[1] - t.y) < 2) return;
+  if (!a || !lista.length || Math.hypot(a[0] - t.x, a[1] - t.y) < 2) return;
   const n = Math.max(1, Math.ceil(Math.hypot(t.x - a[0], t.y - a[1]) / (tamanhoDaCelula() / 4))),
     pulo = passagensDoMapa().some(p => [p.dados.a, p.dados.b].some(q => Math.hypot(q.x - t.x, q.y - t.y) < tamanhoDaCelula() * 0.5));
   let pri = null;
-  for (const o of L) {
+  for (const o of lista) {
     const dados = o.dados;
     if ((dados.quem !== 'todos' && !token.membro) || (alturaDe(token) > 0 && !dados.voo) || !gatilhoPlano(o, token) || gatilhoPega(dados, a[0], a[1])) continue;
     for (let k = pulo ? n : 1; k <= n; k++)
@@ -771,14 +771,14 @@ function gatilhoAperta(w) {
 }
 /* ---- teleportes ---- */
 const passagensDoMapa = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'tp' && o.dados && o.dados.a && o.dados.b);
-function passagemCelula(w) {
+function passagemCelula(ponto) {
   const grade = gradeDoMapa(),
     celula = tamanhoDaCelula(),
     ox = +grade.ox || 0,
     oy = +grade.oy || 0;
   return {
-    x: Math.round(ox + Math.floor((w.x - ox) / celula) * celula + celula / 2),
-    y: Math.round(oy + Math.floor((w.y - oy) / celula) * celula + celula / 2)
+    x: Math.round(ox + Math.floor((ponto.x - ox) / celula) * celula + celula / 2),
+    y: Math.round(oy + Math.floor((ponto.y - oy) / celula) * celula + celula / 2)
   };
 }
 const andarDeEntrada = d => d.and || '',
@@ -803,7 +803,7 @@ function desenhaPassagens() {
     z = MAPA.vw.z || 1,
     celula = tamanhoDaCelula(),
     souMestre = SESSAO && SESSAO.souMestre,
-    ed = souMestre && MAPA.tpAb;
+    edicao = souMestre && MAPA.tpAb;
   elemento.setAttribute('width', largura);
   elemento.setAttribute('height', altura);
   elemento.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
@@ -842,15 +842,15 @@ function desenhaPassagens() {
     if (souMestre && !outro)
       o +=
         `<line x1="${dados.a.x}" y1="${dados.a.y}" x2="${dados.b.x}" y2="${dados.b.y}" stroke="#a855f7" stroke-width="${2 / z}" stroke-dasharray="${8 / z} ${6 / z}"` +
-        ` opacity="${ed ? 0.85 : 0.3}"/>`;
+        ` opacity="${edicao ? 0.85 : 0.3}"/>`;
     if (va) o += circ(dados.a, '#a855f7', outro ? '⬆' : '🌀', dim);
     if (vb) o += circ(dados.b, '#14b8a6', outro && dados.ida ? '⬇' : dados.ida ? '🌀' : '◎', dim);
-    if (ed || outro)
+    if (edicao || outro)
       o +=
         (va ? lab(dados.a, outro ? 'para ' + esc(nomeDoAndar(andarDeSaida(dados))) : i + 1 + ' entrada') : '') +
-        (vb && (ed || dados.ida) ? lab(dados.b, outro ? 'para ' + esc(nomeDoAndar(andarDeEntrada(dados))) : i + 1 + ' saída') : '');
+        (vb && (edicao || dados.ida) ? lab(dados.b, outro ? 'para ' + esc(nomeDoAndar(andarDeEntrada(dados))) : i + 1 + ' saída') : '');
   });
-  if (ed && MAPA.tpA && (MAPA.tpA.and || '') === (MAPA.and || '')) o += circ(MAPA.tpA, '#a855f7', '🌀', false) + lab(MAPA.tpA, 'entrada');
+  if (edicao && MAPA.tpA && (MAPA.tpA.and || '') === (MAPA.and || '')) o += circ(MAPA.tpA, '#a855f7', '🌀', false) + lab(MAPA.tpA, 'entrada');
   elemento.innerHTML = o;
 }
 function passagemCaixaHTML() {

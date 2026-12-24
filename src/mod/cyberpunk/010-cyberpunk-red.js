@@ -4,17 +4,17 @@ function cpBaseDaPericia(ficha, k, c) {
   return p ? c.at[p[3]] + (+ficha.cp.per[k] || 0) : 0;
 }
 function cpMostraRolagem(rotulo, base, mod, partes) {
-  const r = cpRolaDado(base + mod);
+  const rolagem = cpRolaDado(base + mod);
   const termos = [...partes, ...(mod ? [[mod < 0 ? 'ferimento' : 'modificador', mod]] : [])];
   mostraRolagem({
     label: rotulo,
-    total: r.total,
-    det: cpConta(r, termos),
-    isCrit: r.explode,
-    critTxt: r.explode ? 'explodiu' : '',
-    nat: r.implode ? 1 : undefined
+    total: rolagem.total,
+    det: cpConta(rolagem, termos),
+    isCrit: rolagem.explode,
+    critTxt: rolagem.explode ? 'explodiu' : '',
+    nat: rolagem.implode ? 1 : undefined
   });
-  return r;
+  return rolagem;
 }
 function cpDanoRola(a) {
   const m = String(a.dano || '').match(/^(\d+)d(\d+)\s*([+-]\s*\d+)?$/);
@@ -216,7 +216,7 @@ function cpDesenhaFicha() {
         `${cpBotaoHTML('cpDel', '✕', 'data-t="crit" data-i="' + i + '" aria-label="Tirar lesão"', 'btn sm ghost')}</div>`
     )
     .join('');
-  const mx = contas.pv,
+  const maximo = contas.pv,
     fer = contas.ferido === 'mortal' ? 'Mortalmente ferido: −4 em tudo e −6 em MOV' : contas.ferido === 'grave' ? 'Gravemente ferido: −2 em tudo' : '';
   const FRB = FICHA_RAPIDA.ab && view === 'sessao' && $('#fichaRapB'),
     alvo = FRB || $('#v-ficha'),
@@ -236,7 +236,7 @@ function cpDesenhaFicha() {
   <div` +
     (` class="card cppv"><div class="mute">Pontos de Vida</div><div class="row" style="gap:6px;align-items:center;justify-content:center">` +
       `${cpBotaoHTML('cpPv', '−', 'data-v="-1" aria-label="Perder 1 PV"')}<span`) +
-    ` class="big">${pv}</span><span class="mute">/ ${mx}</span>${cpBotaoHTML('cpPv', '+', 'data-v="1" aria-label="Recuperar 1 PV"')}</div>` +
+    ` class="big">${pv}</span><span class="mute">/ ${maximo}</span>${cpBotaoHTML('cpPv', '+', 'data-v="1" aria-label="Recuperar 1 PV"')}</div>` +
     (`<div class="row" style="gap:6px;justify-content:center">` +
       `${cpCampoHTML('pvd', '', { n: 1, ph: '±', lab: 'Somar ou tirar PV', st: 'width:70px' })}` +
       `${cpBotaoHTML('cpPv', 'Aplicar', 'data-v="campo"', 'btn sm ghost')}</div>`) +
@@ -299,10 +299,10 @@ function incidentesHTML() {
           ([n, T, g]) =>
             `<div><b>${n}</b>` +
             T.map(
-              ([d, tx]) =>
+              ([d, texto]) =>
                 `<div class="cpincl">` +
                 `${cpBotaoHTML('cpHumInc', '🎲 ' + d, 'data-d="' + d + '" data-g="' + g + '" aria-label="' + n + ' de ' + d + ' de Humanidade"', 'btn sm' + (g ? ' ghost' : ''))}<span` +
-                ` class="mute">${esc(tx)}</span></div>`
+                ` class="mute">${esc(texto)}</span></div>`
             ).join('') +
             `</div>`
         )
@@ -399,13 +399,13 @@ function cpBrigaDano(f) {
     braco = (f.cp.cyber || []).some(y => /cyberbra[cç]o/i.test(y.n));
   return Math.max(CP_BRIGA(t), braco ? 2 : 0) + 'd6';
 }
-function pvNoCombateCpHTML(contas, mx, pv, pct, est, pb) {
+function pvNoCombateCpHTML(contas, maximo, pv, pct, est, pb) {
   return (
     `<div class="cols cpcbt"><div class="grid">
  <div class="card cpvida cp-${est[0]}"><div class="row" style="justify-content:space-between;align-items:baseline">` +
     `<h3>Pontos de Vida</h3><span class="cpest">${est[1]}</span></div>
-  <div class="cphpn"><b>${pv}</b><span>/ ${mx}</span>` +
-    `</div><div class="cphpbar" style="--gf:${(contas.gf / mx) * 100}%"><i style="width:${pct}%"></i></div>
+  <div class="cphpn"><b>${pv}</b><span>/ ${maximo}</span>` +
+    `</div><div class="cphpbar" style="--gf:${(contas.gf / maximo) * 100}%"><i style="width:${pct}%"></i></div>
   <p class="mute" style="margin:0;font-size:13px">${est[2]} Gravemente` +
     ` ferido em ${contas.gf}.</p>
   <div class="cpdano"><input id="cpDanoV" type="number" inputmode="numeric" min="0" placeholder="Dano" aria-label="Dano` +
@@ -443,9 +443,9 @@ function linhaDeAtaqueCpHTML(base, a, i) {
 }
 function cpCombateHTML(ficha, contas, H, sel) {
   const x = ficha.cp,
-    mx = contas.pv,
+    maximo = contas.pv,
     pv = +ficha.pv.atual,
-    pct = Math.max(0, Math.min(100, (pv / mx) * 100)),
+    pct = Math.max(0, Math.min(100, (pv / maximo) * 100)),
     C = window.CPR;
   const est =
     contas.ferido === 'mortal'
@@ -464,7 +464,7 @@ function cpCombateHTML(ficha, contas, H, sel) {
   const ataque = (a, i) => linhaDeAtaqueCpHTML(base, a, i);
   const briga = { n: 'Briga (desarmado)', per: 'briga', dano: cpBrigaDano(ficha) };
   return (
-    pvNoCombateCpHTML(contas, mx, pv, pct, est, pb) +
+    pvNoCombateCpHTML(contas, maximo, pv, pct, est, pb) +
     (`</div>
  <div class="card cpbox"><h3>Armadura</h3>` +
       [

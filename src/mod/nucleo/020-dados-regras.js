@@ -30,7 +30,7 @@ function municaoPrepara(x) {
 function municaoJanelaHTML(ficha, i) {
   const arma = ficha.armas[i],
     cur_ = itemDeMunicao(ficha, arma),
-    [nm, qt] = municaoNome(arma),
+    [nome, quantidade] = municaoNome(arma),
     I = (ficha.itens || []).map((x, k) => [x, k]),
     A_ = I.filter(([x]) => municaoPareceItem(x)),
     B_ = I.filter(([x]) => !municaoPareceItem(x)),
@@ -48,8 +48,8 @@ function municaoJanelaHTML(ficha, i) {
       ` value="nao"${arma.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option>`) +
     `</select></div>
  <div class="mini" id="mu-nv" style="margin-top:8px"${sel === 'novo' ? '' : ' hidden'}>` +
-    `<div style="grid-column:span 2"><label for="mu-n">Nome</label><input id="mu-n" maxlength="60" value="${esc(nm)}">` +
-    `</div><div><label for="mu-q">Quantidade</label><input id="mu-q" type="number" min="0" max="9999" inputmode="numeric" value="${qt}">` +
+    `<div style="grid-column:span 2"><label for="mu-n">Nome</label><input id="mu-n" maxlength="60" value="${esc(nome)}">` +
+    `</div><div><label for="mu-q">Quantidade</label><input id="mu-q" type="number" min="0" max="9999" inputmode="numeric" value="${quantidade}">` +
     (`</div></div>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Pacotes como “Flechas (20)” viram 20 unidades. Munição com +1, +2` +
       ` ou +3 no nome soma no ataque e no dano.</p>

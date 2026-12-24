@@ -114,7 +114,7 @@ function confirmaAtaque(alc, src, go, o = {}) {
   COMBATE.confSrc = src.id;
   const alv = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean);
   if (!alv.length) {
-    const L = [...MAPA.toks.values()]
+    const lista = [...MAPA.toks.values()]
       .filter(
         token =>
           token.id !== src.id &&
@@ -127,17 +127,19 @@ function confirmaAtaque(alc, src, go, o = {}) {
       .map(t => ({ t, m: metrosEntre(src, t), op: opostos(t, src), av: avisoDoAtaque(src, t, alc) }))
       .sort((a, b) => b.op - a.op || !!a.av - !!b.av || a.m - b.m)
       .slice(0, 12);
-    if (!L.length) return true;
+    if (!lista.length) return true;
     abreJanela(
       `<h3>🎯 Em quem?</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Nenhum alvo marcado. Escolha um` +
         (o.varios ? ', ou cancele e marque vários com 🎯 nos tokens' : '') +
         `.</p>` +
         (`<div class="cfgl" style="max-height:50vh;overflow:auto">` +
-          L.map(
-            x =>
-              `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${textoEmMetros(x.m)}</i>` +
-              `${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`
-          ).join('') +
+          lista
+            .map(
+              x =>
+                `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${textoEmMetros(x.m)}</i>` +
+                `${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`
+            )
+            .join('') +
           `</div>`) +
         `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-a="confok">Rolar sem alvo</button>` +
         `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
@@ -206,30 +208,30 @@ function morteRola() {
     n = m > 0 ? Math.max(a, b) : Math.min(a, b),
     D = rolaDadosExtras(V.dd),
     tot = n + V.pen + D.v;
-  let tx;
+  let texto;
   if (n === 20) {
     ficha.pv.atual = 1;
     ficha.morte = { s: 0, f: 0 };
-    tx = 'Recupera 1 PV e acorda!';
+    texto = 'Recupera 1 PV e acorda!';
   } else if (n === 1) {
     ficha.morte.f = Math.min(3, ficha.morte.f + 2);
-    tx = 'Duas falhas';
+    texto = 'Duas falhas';
   } else if (tot >= 10) {
     ficha.morte.s = Math.min(3, ficha.morte.s + 1);
-    tx = 'Sucesso';
+    texto = 'Sucesso';
   } else {
     ficha.morte.f = Math.min(3, ficha.morte.f + 1);
-    tx = 'Falha';
+    texto = 'Falha';
   }
-  if (ficha.morte.f >= 3) tx += ' · 💀 morreu';
-  else if (ficha.morte.s >= 3) tx += ' · estável';
-  else if (n !== 20) tx += ` · ${ficha.morte.s} sucesso(s), ${ficha.morte.f} falha(s)`;
+  if (ficha.morte.f >= 3) texto += ' · 💀 morreu';
+  else if (ficha.morte.s >= 3) texto += ' · estável';
+  else if (n !== 20) texto += ` · ${ficha.morte.s} sucesso(s), ${ficha.morte.f} falha(s)`;
   salvaFicha(ficha);
   const mb = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (mb) mb.ficha = clone(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   desenhaMapaTokens();
-  mostraRolagem({ label: 'Teste contra a morte', total: tot, det: `d20[${a}${m ? ',' + b : ''}]${D.txt ? ' ' + D.txt : ''} · ` + tx, nat: n });
+  mostraRolagem({ label: 'Teste contra a morte', total: tot, det: `d20[${a}${m ? ',' + b : ''}]${D.txt ? ' ' + D.txt : ''} · ` + texto, nat: n });
 }
 
 /* ---- zonas: áreas que continuam agindo no mapa ----
@@ -297,18 +299,18 @@ const semMetade = n => SEM_METADE.has(String(n || '').toLowerCase());
 /* o que sofre quem passa na salvaguarda: false nada, true metade, 2 o dano todo */
 const metadeNoSucesso = (nv, n, d) => (d && d.met ? d.met : String(n || '').toLowerCase() === 'prisão mental' ? 2 : nv > 0 && !semMetade(n));
 const zonaDe = (d, sp) => EFEITOS_DAS_ZONAS[String((d && d.n) || (sp && sp.nome) || '').toLowerCase()] || null;
-function zonaMolde(ficha, d, magia, st, kind, dm) {
-  if (!SESSAO || !regraLigada('zon') || !d || /instant/i.test(d.dur || '')) return null;
-  const Z = zonaDe(d, magia),
+function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
+  if (!SESSAO || !regraLigada('zon') || !magiaDoLivro || /instant/i.test(magiaDoLivro.dur || '')) return null;
+  const Z = zonaDe(magiaDoLivro, magia),
     mt = meuTokenNaCena(),
     z = { n: magia.nome, src: mt ? mt.id : null, tr: [] },
-    D = duracaoDoEfeito(d.dur);
+    D = duracaoDoEfeito(magiaDoLivro.dur);
   if (D) {
     z.rest = D.n;
     z.q = D.q;
     z.anc = z.src;
   }
-  if (d.conc) {
+  if (magiaDoLivro.conc) {
     z.conc = 1;
     z.mag = magia.nome;
   }
@@ -322,7 +324,7 @@ function zonaMolde(ficha, d, magia, st, kind, dm) {
   if (w.length) {
     const x = { w };
     const ig = ficha.tl ? defesasIgnoradas(ficha, { mag: 1 }) : '';
-    if (dm) x.dano = { expr: dm, tipo: d.tipo || '', metade: metadeNoSucesso(+magia.nv, d.n || magia.nome), mg: 1, ig };
+    if (dm) x.dano = { expr: dm, tipo: magiaDoLivro.tipo || '', metade: metadeNoSucesso(+magia.nv, magiaDoLivro.n || magia.nome), mg: 1, ig };
     if (Z.auto || Z.depois || !ATRIBUTO_DA_SIGLA[kind]) x.auto = 1;
     else {
       x.sv = ATRIBUTO_DA_SIGLA[kind];
@@ -330,7 +332,7 @@ function zonaMolde(ficha, d, magia, st, kind, dm) {
     }
     if (Z.cond) {
       x.cond = Z.cond;
-      if (!Z.solto) x.ef = { src: z.src, zn: 1, ...(Z.dur || {}), ...(d.conc && !Z.dur ? { conc: 1, mag: magia.nome } : {}) };
+      if (!Z.solto) x.ef = { src: z.src, zn: 1, ...(Z.dur || {}), ...(magiaDoLivro.conc && !Z.dur ? { conc: 1, mag: magia.nome } : {}) };
       if (Z.dur) delete x.ef.zn;
     }
     z.tr.push(x);
@@ -343,12 +345,12 @@ function zonaMolde(ficha, d, magia, st, kind, dm) {
 /* uma vez por turno para cada zona e criatura */
 const ELEM = ['acido', 'frio', 'fogo', 'eletrico', 'trovejante'];
 function opcoesDeFeitico(ficha) {
-  const L = [];
+  const lista = [];
   (ficha.classes || []).forEach(classe => {
     const l = Math.min(30, +classe.n || 0);
     for (let i = 1; i <= l; i++) {
       try {
-        doNivelF(ficha, classe, i).forEach(z => L.push({ n: z.n, t: String(z.t || ''), c: classe.c, l, k: z.k }));
+        doNivelF(ficha, classe, i).forEach(z => lista.push({ n: z.n, t: String(z.t || ''), c: classe.c, l, k: z.k }));
       } catch (e) {
         break;
       }
@@ -356,9 +358,9 @@ function opcoesDeFeitico(ficha) {
   });
   (ficha.feats || []).forEach(z => {
     if (z && z.n && caracteristicaVale(ficha, z))
-      L.push({ n: z.n, t: String(z.t || ''), c: /^[cs]:/.test(z.g || '') ? z.g.slice(2) : '', l: nivelParaCaracteristica(ficha, z) });
+      lista.push({ n: z.n, t: String(z.t || ''), c: /^[cs]:/.test(z.g || '') ? z.g.slice(2) : '', l: nivelParaCaracteristica(ficha, z) });
   });
-  return L;
+  return lista;
 }
 const NOME_DA_MAGIA_EM_PORTUGUES = new Proxy(
   {},
@@ -404,18 +406,18 @@ function reacaoFicha(ficha, contas, token, v, tipo, q, de) {
       cast: 1,
       ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
     });
-  const F_ = opcoesDeFeitico(ficha),
+  const opcoes = opcoesDeFeitico(ficha),
     recursos = recursosDaFicha(ficha, contas),
     vis = new Set(),
     add = (x, d, fx, ac) => {
       if (vis.has(x.n)) return;
       const fe = edicaoDaCaracteristica(ficha, x.k),
-        r = recursos.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
-      if (r && r.max - (+(ficha.res || {})[r.id] || 0) < 1) return;
+        recurso = recursos.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
+      if (recurso && recurso.max - (+(ficha.res || {})[recurso.id] || 0) < 1) return;
       vis.add(x.n);
-      O.push({ n: x.n, d: d + (r ? ' · gasta 1 uso' : ''), fx, res: r && r.id, ...(ac ? { ac: 1 } : {}) });
+      O.push({ n: x.n, d: d + (recurso ? ' · gasta 1 uso' : ''), fx, res: recurso && recurso.id, ...(ac ? { ac: 1 } : {}) });
     };
-  F_.forEach(x => {
+  opcoes.forEach(x => {
     const s = x.t;
     if (
       !/rea[çc][ãa]o/i.test(s) ||

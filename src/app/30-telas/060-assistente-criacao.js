@@ -174,11 +174,11 @@ const KITS = {
 };
 const kitDe = c => KITS[c] || null;
 const ouroNivel = n => (n >= 17 ? [20000, 250] : n >= 11 ? [5000, 250] : n >= 5 ? [500, 25] : null);
-function equipHTML(d) {
-  const k = kitDe(d.classe),
-    m = d.eqModo || (k ? 'kit' : 'manual'),
-    on = ouroNivel(+d.nivel);
-  let h =
+function equipHTML(ficha) {
+  const k = kitDe(ficha.classe),
+    m = ficha.eqModo || (k ? 'kit' : 'manual'),
+    on = ouroNivel(+ficha.nivel);
+  let html =
     `<label>Equipamento inicial</label><div class="seg" style="max-width:560px;margin-bottom:10px">` +
     (k ? `<button data-a="wset" data-k="eqModo" data-v="kit" class="${m === 'kit' ? 'on' : ''}">Pacote da classe</button>` : '') +
     `<button` +
@@ -187,7 +187,7 @@ function equipHTML(d) {
     `</div>`;
   if (m === 'kit') {
     const it = k.it.map(x => TALENTOS_E_ITENS.I[x] && TALENTOS_E_ITENS.I[x].n).filter(Boolean);
-    h +=
+    html +=
       `<div class="info">` +
       esc(
         [
@@ -204,20 +204,20 @@ function equipHTML(d) {
       ` <b>${k.po} po</b>` +
       `</div>`;
   } else if (m === 'ouro')
-    h += `<div class="info">Você começa com <b>${k ? k.ouro : 100} po</b> no lugar do pacote da classe e compra o equipamento depois, no Inventário e em Combate.</div>`;
+    html += `<div class="info">Você começa com <b>${k ? k.ouro : 100} po</b> no lugar do pacote da classe e compra o equipamento depois, no Inventário e em Combate.</div>`;
   if (on) {
-    if (d.ouroExtra == null) d.ouroExtra = on[0] + (1 + Math.floor(Math.random() * 10)) * on[1];
-    h +=
+    if (ficha.ouroExtra == null) ficha.ouroExtra = on[0] + (1 + Math.floor(Math.random() * 10)) * on[1];
+    html +=
       `<div class="info" style="margin-top:8px;border-left:4px solid var(--gold)"><label class="row" style="gap:8px;cursor:pointer;margin:0">` +
-      (`<input type="checkbox" data-a="woext" ${d.ouroUsar !== false ? 'checked' : ''} style="width:20px;min-height:20px"> <span>Riqueza de` +
-        ` nível ${d.nivel}: <b>+${d.ouroExtra} po</b> <span class="mute">(${on[0]} + 1d10 × ${on[1]})</span>`) +
+      (`<input type="checkbox" data-a="woext" ${ficha.ouroUsar !== false ? 'checked' : ''} style="width:20px;min-height:20px"> <span>Riqueza de` +
+        ` nível ${ficha.nivel}: <b>+${ficha.ouroExtra} po</b> <span class="mute">(${on[0]} + 1d10 × ${on[1]})</span>`) +
       (`</span></label><button class="btn sm" data-a="worol" style="margin-top:6px">Rolar de novo</button><p class="mute" style="font-size:13px;margin:6px` +
         (` 0 0">Sugestão do Guia do Mestre para personagens que começam em nível alto. Combine com o mestre itens mágicos iniciais (` +
-          (+d.nivel >= 17 ? '2 incomuns, 2 raros e 1 muito raro' : +d.nivel >= 11 ? '2 incomuns e 1 raro' : '1 incomum') +
+          (+ficha.nivel >= 17 ? '2 incomuns, 2 raros e 1 muito raro' : +ficha.nivel >= 11 ? '2 incomuns e 1 raro' : '1 incomum') +
           `).</p>`)) +
       `</div>`;
   }
-  return h;
+  return html;
 }
 /* Perícias e especializações ganhas por classe e subclasse */
 const SABER = ['arca', 'hist', 'natu', 'reli'];
@@ -340,7 +340,7 @@ function idiomaFerramentaHTML(ficha) {
       )
       .join('') +
     `</div>`;
-  let h =
+  let html =
     `<h3 style="margin:22px 0 0">Idiomas <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${ficha.idi.length}/${qI}</span>` +
     (`</h3><p class="mute" style="font-size:14px;margin:4px 0 8px">` +
       (ficha.sis === '2014'
@@ -370,18 +370,18 @@ function idiomaFerramentaHTML(ficha) {
             `<div class="chips">${fixT.map(k => `<span class="chip lock">${esc(PROFS.FN[k][1])}</span>`).join('')}</div>`
           : '')));
   if (C.q)
-    h +=
+    html +=
       `<label style="margin-top:12px">${esc(CLASSES[ficha.classe].n)}: escolha ${C.q} ${nomeG(C.de)} (${ficha.ferC.length}/${C.q})</label>` +
       grupo(ferramentasDoGrupo(C.de), ficha.ferC, C.q, 'wferc', ficha.ferB);
   if (B.esc)
-    h +=
+    html +=
       `<label style="margin-top:12px">${esc(antecedenteDe(ficha).n)}: escolha ${B.esc.q} ${nomeG(B.esc.de)} (${ficha.ferB.length}/${B.esc.q})</label>` +
       grupo(ferramentasDoGrupo(B.esc.de), ficha.ferB, B.esc.q, 'wferb', ficha.ferC);
   if (!PROFS.bgx(ficha.sis, ficha.bg))
-    h += `<p class="mute" style="font-size:14px;margin:6px 0 0">Esse antecedente não tem ferramentas cadastradas: adicione na ficha, em Idiomas e ferramentas.</p>`;
-  if (!fixT.length && !C.q && !B.esc) h += `<p class="mute" style="font-size:14px;margin:4px 0 0">Nenhuma ferramenta da classe ou do antecedente.</p>`;
+    html += `<p class="mute" style="font-size:14px;margin:6px 0 0">Esse antecedente não tem ferramentas cadastradas: adicione na ficha, em Idiomas e ferramentas.</p>`;
+  if (!fixT.length && !C.q && !B.esc) html += `<p class="mute" style="font-size:14px;margin:4px 0 0">Nenhuma ferramenta da classe ou do antecedente.</p>`;
   return (
-    h +
+    html +
     `<p class="mute" style="font-size:13px;margin:8px 0 0">Outras proficiências (de talentos ou combinadas com o mestre) podem ser adicionadas na ficha.</p>`
   );
 }
@@ -413,7 +413,7 @@ function espacosDeEstilo(ficha) {
 }
 function escAssistenteHTML(ficha) {
   const df = fichaDoRascunho(ficha);
-  let h = '';
+  let html = '';
   const es = espacosDeEstilo(ficha);
   if (es.length) {
     const ops = Object.entries(TALENTOS_E_ITENS.T)
@@ -422,7 +422,7 @@ function escAssistenteHTML(ficha) {
     es.forEach((c, i) => {
       const k = ficha.estilos[i],
         t = k && TALENTOS_E_ITENS.T[k];
-      h +=
+      html +=
         `<label style="margin-top:14px" for="w-est${i}">Estilo de Luta (${esc(CLASSES[c].n)})</label><select id="w-est${i}" data-west="${i}">` +
         (`<option value="">— escolher —</option>` +
           ops
@@ -439,7 +439,7 @@ function escAssistenteHTML(ficha) {
     const L = (ficha.esc[g.id] = (ficha.esc[g.id] || []).filter(k => g.o.some(o => o[0] === k && o[2] <= n)));
     const tiers = new Set(L.map(k => (g.o.find(o => o[0] === k) || [])[2]));
     const ops = g.o.filter(o => escolhaServe(df, o) && o[2] <= n);
-    h +=
+    html +=
       `<label style="margin-top:14px">${esc(g.n)} ${g.opc ? '' : `(${L.length}/${max})`}</label>` +
       (g.dica ? `<p class="mute" style="font-size:13px;margin:0 0 6px">${esc(g.dica)}</p>` : '') +
       `<div` +
@@ -470,7 +470,7 @@ function escAssistenteHTML(ficha) {
       max = window.INV_N(ficha.sis, n),
       v = edicaoDasInvocacoes(df);
     if (ficha.sis !== '2024' && n >= 3)
-      h += `<label style="margin-top:14px">Dádiva do Pacto</label><div class="chips">${['lamina', 'corrente', 'tomo']
+      html += `<label style="margin-top:14px">Dádiva do Pacto</label><div class="chips">${['lamina', 'corrente', 'tomo']
         .concat(invocacaoDaEdicao(df, { pk: 'tce' }) ? ['talisma'] : [])
         .map(k => `<button class="chip ${ficha.pacto === k ? 'on' : ''}" data-a="wpacto" data-v="${k}">${PACTOS[k]}</button>`)
         .join('')}</div>`;
@@ -482,7 +482,7 @@ function escAssistenteHTML(ficha) {
       const ops = Object.entries(window.INV)
         .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(df, x) && (ficha.inv.includes(k) || !invocacaoPorque(df, k, x, n)))
         .sort((a, b) => a[1].n.localeCompare(b[1].n));
-      h +=
+      html +=
         `<label style="margin-top:14px">Invocações Místicas (${ficha.inv.length}/${max})</label><p class="mute" style="font-size:13px;margin:0 0` +
         ` 6px">Só aparecem as que você já pode pegar; novas opções surgem conforme escolhe o pacto e outras invocações.</p>` +
         (`<div class="chips">` +
@@ -498,7 +498,7 @@ function escAssistenteHTML(ficha) {
             : ''));
     }
   }
-  return h ? `<h3 style="margin:22px 0 0">Escolhas de classe</h3>` + h : '';
+  return html ? `<h3 style="margin:22px 0 0">Escolhas de classe</h3>` + html : '';
 }
 function proficienciaAssistente(ficha) {
   const sp = especieDe(ficha),
@@ -774,8 +774,8 @@ function talentoDaOrigem(ficha, sl) {
   return sl === 'bg' ? TALENTOS_E_ITENS.BGTAL[ficha.bg] : null;
 }
 function talentoDeOrigemNovoHTML(S, T) {
-  let h = '';
-  h +=
+  let html = '';
+  html +=
     `<div class="card" style="margin-top:8px"><div class="f2" style="margin:0 0 10px"><div><label for="${S.b}-n">Nome do talento</label>` +
     `<input id="${S.b}-n" data-tob="nome" data-slot="${S.b}" value="${esc(T.nome)}" placeholder="Ex.: Sangue de Marinheiro">` +
     `</div>
@@ -838,7 +838,7 @@ function talentoDeOrigemNovoHTML(S, T) {
 `) +
       `  <p class="mute" style="font-size:13px;margin:10px 0 0">O talento também fica salvo na Oficina de Homebrew para usar em outras fichas.</p>`) +
     `</div>`;
-  return h;
+  return html;
 }
 function escolhaDaOrigemHTML(ficha, sl, titulo) {
   const S = ESCOLHAS_DA_ORIGEM[sl],
@@ -852,7 +852,7 @@ function escolhaDaOrigemHTML(ficha, sl, titulo) {
         (t.cat === 'origem' || (sl === 'bg' && ficha.sis !== '2014' && ['sombria', 'marca', 'pacto'].includes(t.cat))) && pacoteLiberado(ficha, t, true)
     )
     .sort((a, b) => a[1].n.localeCompare(b[1].n));
-  let h =
+  let html =
     `<label style="margin-top:18px">${titulo}</label><div class="seg" style="max-width:560px">` +
     (sl === 'bg' && ficha.bg !== 'custom'
       ? `<button data-a="wset" data-k="${S.m}" data-v="bg" class="${m === 'bg' ? 'on' : ''}">Do antecedente</button>`
@@ -861,27 +861,27 @@ function escolhaDaOrigemHTML(ficha, sl, titulo) {
     ` data-a="wset" data-k="${S.m}" data-v="outro" class="${m === 'outro' ? 'on' : ''}">${sl === 'bg' ? 'Outro de origem' : 'Talento de origem'}</button>` +
     `<button data-a="wset" data-k="${S.m}" data-v="hb" class="${m === 'hb' ? 'on' : ''}">Homebrew</button>` +
     `</div>`;
-  if (m === 'bg') h += `<div class="info" style="margin-top:8px">${esc(antecedente.t)}</div>`;
+  if (m === 'bg') html += `<div class="info" style="margin-top:8px">${esc(antecedente.t)}</div>`;
   else if (m === 'outro') {
     if (!ficha[S.o] || !TALENTOS_E_ITENS.T[ficha[S.o]])
       ficha[S.o] = (outros.find(x => x[0] !== TALENTOS_E_ITENS.BGTAL[ficha.bg] && (!x[1].pk || x[1].pk === 'phb24')) || outros[0] || [])[0];
     const t = TALENTOS_E_ITENS.T[ficha[S.o]];
-    h +=
+    html +=
       `<div class="f2"><div><label for="w-${S.o}">Talento</label><select id="w-${S.o}" data-w="${S.o}" data-r>` +
       outros.map(([k, t]) => `<option value="${k}"${k === ficha[S.o] ? ' selected' : ''}>${esc(t.n + etiquetaDoLivro(t.pk, ficha))}</option>`).join('') +
       `</select>` +
       `</div></div>${t ? `<div class="info">${esc(t.r || '')}</div>` : ''}`;
   } else {
-    h += talentoDeOrigemNovoHTML(S, T);
+    html += talentoDeOrigemNovoHTML(S, T);
   }
-  return h;
+  return html;
 }
-function antecedenteProprioHTML(d) {
-  if (d.bg !== 'custom') return '';
-  const c = (d.bgc = d.bgc || { n: '', a: ['for', 'des', 'con'], sk: [] });
+function antecedenteProprioHTML(ficha) {
+  if (ficha.bg !== 'custom') return '';
+  const c = (ficha.bgc = ficha.bgc || { n: '', a: ['for', 'des', 'con'], sk: [] });
   c.a = c.a || [];
   c.sk = c.sk || [];
-  const v14 = d.sis === '2014';
+  const v14 = ficha.sis === '2014';
   return (
     `<div class="card" style="margin:10px 0 14px"><h3>Antecedente personalizado</h3><label for="bgc-n">Nome</label>` +
     (`<input id="bgc-n" data-bgc="n" value="${esc(c.n || '')}" placeholder="Ex.: Caçador de Recompensas">
@@ -931,44 +931,44 @@ document.addEventListener(
   true
 );
 /* passo 3 */
-function passoAtributosHTML(d) {
-  let h = '';
-  const fin = aumentoAplicar(d, atributosFinais(d)),
-    pre = atributosFinais(d),
-    bb = d.sis === '2014' ? bonusRaca(d) : bonusAntecedente(d),
-    orig = d.sis === '2014' ? 'raça' : 'antecedente';
-  const spent = ATRIBUTOS.reduce((s, a) => s + PB_COST[d.pb[a]], 0);
-  h += `<h2>Valores de atributo</h2><div class="seg" style="margin:14px 0">${[
+function passoAtributosHTML(ficha) {
+  let html = '';
+  const fin = aumentoAplicar(ficha, atributosFinais(ficha)),
+    pre = atributosFinais(ficha),
+    bb = ficha.sis === '2014' ? bonusRaca(ficha) : bonusAntecedente(ficha),
+    orig = ficha.sis === '2014' ? 'raça' : 'antecedente';
+  const spent = ATRIBUTOS.reduce((s, a) => s + PB_COST[ficha.pb[a]], 0);
+  html += `<h2>Valores de atributo</h2><div class="seg" style="margin:14px 0">${[
     ['padrao', 'Arranjo padrão'],
     ['compra', 'Compra de pontos'],
     ['rolagem', 'Rolar 4d6'],
     ['manual', 'Manual']
   ]
-    .map(([k, n]) => `<button data-a="wset" data-k="metodo" data-v="${k}" class="${d.metodo === k ? 'on' : ''}">${n}</button>`)
+    .map(([k, n]) => `<button data-a="wset" data-k="metodo" data-v="${k}" class="${ficha.metodo === k ? 'on' : ''}">${n}</button>`)
     .join('')}</div>`;
-  if (d.metodo === 'compra')
-    h += `<div class="info">Pontos gastos: <b>${spent}/27</b>${spent > 27 ? ' <span style="color:var(--acc)">— passou do limite</span>' : ''}</div>`;
-  if (d.metodo === 'rolagem')
-    h +=
-      `<div class="row" style="margin-top:4px"><button class="btn pri" data-a="rolarattr">${d.rolls ? 'Rolar de novo' : 'Rolar 6 vezes 4d6'}</button>` +
-      (d.rolls ? `<span class="mute">Resultados: <b>${d.rolls.join(', ')}</b></span>` : '') +
+  if (ficha.metodo === 'compra')
+    html += `<div class="info">Pontos gastos: <b>${spent}/27</b>${spent > 27 ? ' <span style="color:var(--acc)">— passou do limite</span>' : ''}</div>`;
+  if (ficha.metodo === 'rolagem')
+    html +=
+      `<div class="row" style="margin-top:4px"><button class="btn pri" data-a="rolarattr">${ficha.rolls ? 'Rolar de novo' : 'Rolar 6 vezes 4d6'}</button>` +
+      (ficha.rolls ? `<span class="mute">Resultados: <b>${ficha.rolls.join(', ')}</b></span>` : '') +
       `</div>`;
-  h +=
+  html +=
     `<div class="attrs">` +
     ATRIBUTOS.map(a => {
       let ctl;
-      if (d.metodo === 'padrao' || (d.metodo === 'rolagem' && d.rolls)) {
-        const pool = d.metodo === 'padrao' ? d.pool : d.rolls;
+      if (ficha.metodo === 'padrao' || (ficha.metodo === 'rolagem' && ficha.rolls)) {
+        const pool = ficha.metodo === 'padrao' ? ficha.pool : ficha.rolls;
         ctl =
           `<select data-a2="asg" data-k="${a}" aria-label="Valor de ${NOME_DO_ATRIBUTO[a]}">` +
-          pool.map((v, i) => `<option value="${i}"${d.asg[a] === i ? ' selected' : ''}>${v}</option>`).join('') +
+          pool.map((v, i) => `<option value="${i}"${ficha.asg[a] === i ? ' selected' : ''}>${v}</option>`).join('') +
           `</select>`;
-      } else if (d.metodo === 'compra')
+      } else if (ficha.metodo === 'compra')
         ctl =
-          `<div class="step"><button data-a="pb" data-k="${a}" data-v="-1" aria-label="Diminuir">−</button><b>${d.pb[a]}</b>` +
+          `<div class="step"><button data-a="pb" data-k="${a}" data-v="-1" aria-label="Diminuir">−</button><b>${ficha.pb[a]}</b>` +
           `<button data-a="pb" data-k="${a}" data-v="1" aria-label="Aumentar">+</button></div>`;
-      else if (d.metodo === 'manual')
-        ctl = `<input type="number" min="1" max="20" inputmode="numeric" value="${d.man[a]}" data-a2="man" data-k="${a}" aria-label="Valor de ${NOME_DO_ATRIBUTO[a]}">`;
+      else if (ficha.metodo === 'manual')
+        ctl = `<input type="number" min="1" max="20" inputmode="numeric" value="${ficha.man[a]}" data-a2="man" data-k="${a}" aria-label="Valor de ${NOME_DO_ATRIBUTO[a]}">`;
       else ctl = '<span class="mute">—</span>';
       return (
         `<div class="card ab"><div class="ttl">${NOME_DO_ATRIBUTO[a]}</div>${ctl}<div class="big">${fin[a]}</div><div class="sm">mod ${comSinal(modDoValor(fin[a]))}` +
@@ -977,56 +977,56 @@ function passoAtributosHTML(d) {
       );
     }).join('') +
     `</div>` +
-    aumentoHTML(d);
-  return h;
+    aumentoHTML(ficha);
+  return html;
 }
 /* passo 2 nas regras de 2024 */
-function passoOrigem2024HTML(d, antecedente) {
-  let h = '';
-  if (d.bgModo === '21') {
-    if (!antecedente.a.includes(d.p2)) d.p2 = antecedente.a[0];
-    if (!antecedente.a.includes(d.p1) || d.p1 === d.p2) d.p1 = antecedente.a.find(a => a !== d.p2);
+function passoOrigem2024HTML(ficha, antecedente) {
+  let html = '';
+  if (ficha.bgModo === '21') {
+    if (!antecedente.a.includes(ficha.p2)) ficha.p2 = antecedente.a[0];
+    if (!antecedente.a.includes(ficha.p1) || ficha.p1 === ficha.p2) ficha.p1 = antecedente.a.find(a => a !== ficha.p2);
   }
-  h +=
+  html +=
     `<h2>Antecedente</h2><p class="mute">Nas regras 2024 os aumentos de atributo vêm do antecedente.</p><div class="f2">` +
-    `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
-    (`</div></div>${antecedenteProprioHTML(d)}
+    `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(ficha, ficha.bg)}</select>` +
+    (`</div></div>${antecedenteProprioHTML(ficha)}
   <div class="info" style="margin-bottom:16px">Perícias: <b>${antecedente.sk.map(k => NOME_DA_PERICIA[k]).join(', ')}</b>${antecedente.r ? '<br>' + esc(antecedente.r) : ''}</div>
 ` +
       `  <label>Distribuição dos aumentos (${antecedente.a.map(a => SIGLA_DO_ATRIBUTO[a]).join(', ')})</label>
   <div class="seg" style="max-width:420px">`) +
-    `<button data-a="wset" data-k="bgModo" data-v="21" class="${d.bgModo === '21' ? 'on' : ''}">+2 e +1</button>` +
-    `<button data-a="wset" data-k="bgModo" data-v="111" class="${d.bgModo === '111' ? 'on' : ''}">+1 em cada</button>` +
+    `<button data-a="wset" data-k="bgModo" data-v="21" class="${ficha.bgModo === '21' ? 'on' : ''}">+2 e +1</button>` +
+    `<button data-a="wset" data-k="bgModo" data-v="111" class="${ficha.bgModo === '111' ? 'on' : ''}">+1 em cada</button>` +
     (`</div>
   ` +
-      (d.bgModo === '21'
+      (ficha.bgModo === '21'
         ? `<div class="f2"><div><label>+2 em</label><div class="chips">` +
           antecedente.a
-            .map(a => `<button class="chip ${d.p2 === a ? 'on' : ''}" data-a="wset" data-k="p2" data-v="${a}">${NOME_DO_ATRIBUTO[a]}</button>`)
+            .map(a => `<button class="chip ${ficha.p2 === a ? 'on' : ''}" data-a="wset" data-k="p2" data-v="${a}">${NOME_DO_ATRIBUTO[a]}</button>`)
             .join('') +
           `</div>` +
           (`</div><div><label>+1 em</label><div class="chips">` +
             antecedente.a
               .map(
                 a =>
-                  `<button class="chip ${d.p1 === a ? 'on' : ''}" data-a="wset" data-k="p1" data-v="${a}" ${a === d.p2 ? 'disabled' : ''}>${NOME_DO_ATRIBUTO[a]}</button>`
+                  `<button class="chip ${ficha.p1 === a ? 'on' : ''}" data-a="wset" data-k="p1" data-v="${a}" ${a === ficha.p2 ? 'disabled' : ''}>${NOME_DO_ATRIBUTO[a]}</button>`
               )
               .join('') +
             `</div>`) +
           `</div></div>`
         : '')) +
-    talentoDeOrigemHTML(d);
-  return h;
+    talentoDeOrigemHTML(ficha);
+  return html;
 }
 /* passo 2 nas regras de 2014 */
-function passoOrigem2014HTML(d, antecedente, especie) {
-  let h = '';
-  const rb = bonusRaca(d);
-  d.re = d.re || [];
-  h += ehSw(d)
+function passoOrigem2014HTML(ficha, antecedente, especie) {
+  let html = '';
+  const rb = bonusRaca(ficha);
+  ficha.re = ficha.re || [];
+  html += ehSw(ficha)
     ? `<h2>Espécie e antecedente</h2><p class="mute">No SW5e os aumentos de atributo vêm da espécie; o antecedente dá perícias.</p>`
     : `<h2>Raça e antecedente</h2><p class="mute">No 5e (2014) os aumentos de atributo vêm da raça; o antecedente dá perícias.</p>`;
-  h +=
+  html +=
     `
   <div class="info" style="margin:14px 0">${esc(especie.n)}: <b>${
     Object.entries(rb)
@@ -1041,13 +1041,13 @@ function passoOrigem2014HTML(d, antecedente, especie) {
           (especie.esc.vs
             ? especie.esc.vs.map((v, i) => `+${v} no ${i + 1}º`).join(' e ') + ' atributo escolhido'
             : `+${especie.esc.v || 1} em ${especie.esc.n} atributo${especie.esc.n > 1 ? 's' : ''} à escolha`) +
-          ` (${d.re.length}/${especie.esc.n})</label>` +
+          ` (${ficha.re.length}/${especie.esc.n})</label>` +
           (`<div class="chips" style="margin-bottom:16px">` +
             ATRIBUTOS.filter(a => (especie.esc.de ? especie.esc.de.includes(a) : !(especie.esc.not || []).includes(a)))
               .map(
                 a =>
-                  `<button class="chip ${d.re.includes(a) ? 'on' : ''}" data-a="wre" data-v="${a}" ` +
-                  (!d.re.includes(a) && d.re.length >= especie.esc.n ? 'disabled' : '') +
+                  `<button class="chip ${ficha.re.includes(a) ? 'on' : ''}" data-a="wre" data-v="${a}" ` +
+                  (!ficha.re.includes(a) && ficha.re.length >= especie.esc.n ? 'disabled' : '') +
                   `>${NOME_DO_ATRIBUTO[a]}</button>`
               )
               .join('') +
@@ -1056,17 +1056,17 @@ function passoOrigem2014HTML(d, antecedente, especie) {
       `
 `) +
     `  <div class="f2">` +
-    `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
-    (`</div></div>${antecedenteProprioHTML(d)}
+    `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(ficha, ficha.bg)}</select>` +
+    (`</div></div>${antecedenteProprioHTML(ficha)}
   ` +
       (antecedente.skQ && antecedente.skQ < antecedente.sk.length
-        ? `<label style="margin-top:12px">Perícias do antecedente: escolha ${antecedente.skQ} (${periciasDoAntecedente(d).length}/${antecedente.skQ})</label>` +
+        ? `<label style="margin-top:12px">Perícias do antecedente: escolha ${antecedente.skQ} (${periciasDoAntecedente(ficha).length}/${antecedente.skQ})</label>` +
           (`<div class="chips">` +
             antecedente.sk
               .map(
                 k =>
-                  `<button class="chip ${periciasDoAntecedente(d).includes(k) ? 'on' : ''}" data-a="wbgsk" data-v="${k}" aria-pressed="${periciasDoAntecedente(d).includes(k)}"` +
-                  ` ${!periciasDoAntecedente(d).includes(k) && periciasDoAntecedente(d).length >= antecedente.skQ ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
+                  `<button class="chip ${periciasDoAntecedente(ficha).includes(k) ? 'on' : ''}" data-a="wbgsk" data-v="${k}" aria-pressed="${periciasDoAntecedente(ficha).includes(k)}"` +
+                  ` ${!periciasDoAntecedente(ficha).includes(k) && periciasDoAntecedente(ficha).length >= antecedente.skQ ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
               )
               .join('') +
             `</div>`)
@@ -1080,188 +1080,190 @@ function passoOrigem2014HTML(d, antecedente, especie) {
         (antecedente.r ? (antecedente.skQ && antecedente.skQ < antecedente.sk.length ? '' : '<br>') + esc(antecedente.r) : '') +
         (especie.talento ? ' · Você escolhe um talento ao terminar a ficha.' : '') +
         `</div>`));
-  return h;
+  return html;
 }
 /* passo 1 da criação */
-function passoConceitoHTML(d, cl, especie) {
-  let h = '';
-  h +=
+function passoConceitoHTML(ficha, cl, especie) {
+  let html = '';
+  html +=
     `<h2>Quem é o seu personagem?</h2>` +
-    (d.mesa && SESSAO && SESSAO.id === d.mesa
+    (ficha.mesa && SESSAO && SESSAO.id === ficha.mesa
       ? `<p class="mute" style="margin:8px 0 0">Para a mesa <b>${esc(SESSAO.nome)}</b>: as regras dela já estão marcadas, e o personagem entra nela` +
         ` quando ficar pronto.</p>`
       : '') +
     `
 ` +
     (`  ` +
-      (ehSw(d) ? '<p class="mute" style="margin:8px 0 0">SW5e usa as regras do 5e (2014) com o conteúdo de Star Wars.</p>' : '') +
-      `<div style="margin-top:14px${ehSw(d) ? ';display:none' : ''}">`) +
+      (ehSw(ficha) ? '<p class="mute" style="margin:8px 0 0">SW5e usa as regras do 5e (2014) com o conteúdo de Star Wars.</p>' : '') +
+      `<div style="margin-top:14px${ehSw(ficha) ? ';display:none' : ''}">`) +
     (`<label>Sistema de regras</label><div class="seg" style="max-width:560px"><button data-a="wset" data-k="sis" data-v="2024" class="` +
-      `${d.sis === '2024' ? 'on' : ''}">D&amp;D` +
+      `${ficha.sis === '2024' ? 'on' : ''}">D&amp;D` +
       ` 2024</button>`) +
-    `<button data-a="wset" data-k="sis" data-v="2014" class="${d.sis === '2014' ? 'on' : ''}">D&amp;D 5e (2014)</button>` +
-    `<button data-a="wset" data-k="sis" data-v="hb" class="${d.sis === 'hb' ? 'on' : ''}">Homebrew</button>` +
+    `<button data-a="wset" data-k="sis" data-v="2014" class="${ficha.sis === '2014' ? 'on' : ''}">D&amp;D 5e (2014)</button>` +
+    `<button data-a="wset" data-k="sis" data-v="hb" class="${ficha.sis === 'hb' ? 'on' : ''}">Homebrew</button>` +
     (`</div>
   ` +
-      (d.sis === 'hb'
+      (ficha.sis === 'hb'
         ? `<p class="mute" style="font-size:14px;margin:8px 0 0">Todos os livros liberados, mais as suas criações da Oficina de Homebrew.</p>`
         : '') +
       `</div>
 ` +
       `  <div class="f2 wzNome">
   <div>`) +
-    `<label for="w-nome">Nome do personagem</label><div class="expr"><input id="w-nome" data-w="nome" value="${esc(d.nome)}" placeholder="Ex.: Lyra Ventoleste">` +
+    `<label for="w-nome">Nome do personagem</label><div class="expr"><input id="w-nome" data-w="nome" value="${esc(ficha.nome)}" placeholder="Ex.: Lyra Ventoleste">` +
     `<button class="btn" data-a="wnomesorte" title="Sortear um nome">🎲 Sortear</button></div>` +
     `</div>
-  <div><label for="w-jog">Jogador</label><input id="w-jog" data-w="jogador" value="${esc(d.jogador)}">` +
+  <div><label for="w-jog">Jogador</label><input id="w-jog" data-w="jogador" value="${esc(ficha.jogador)}">` +
     `</div></div>
   <div class="f2 wzEscolhas">
-  <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${opcoesDeClasse(d, d.classe, 1)}</select>` +
+  <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${opcoesDeClasse(ficha, ficha.classe, 1)}</select>` +
     (`</div>
   <div><label for="w-sk">${termoDoModo('subclasse')}</label>` +
-      (nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis)
-        ? `<select id="w-sk" data-w="sk" data-r>${opcoesDeSubclasse(d.classe, d.sk, d)}</select>` +
-          (d.sk === 'custom'
-            ? `<input data-w="sub" value="${esc(d.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">`
+      (nivelPrincipal(ficha) >= REGRAS_DND.subNv(ficha.classe, ficha.sis)
+        ? `<select id="w-sk" data-w="sk" data-r>${opcoesDeSubclasse(ficha.classe, ficha.sk, ficha)}</select>` +
+          (ficha.sk === 'custom'
+            ? `<input data-w="sub" value="${esc(ficha.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">`
             : '')
-        : `<div class="info" style="min-height:44px">Escolhida no nível ${REGRAS_DND.subNv(d.classe, d.sis)}</div>`) +
+        : `<div class="info" style="min-height:44px">Escolhida no nível ${REGRAS_DND.subNv(ficha.classe, ficha.sis)}</div>`) +
       `</div>
 ` +
       `  <div>`) +
     (`<label for="w-nv">Nível</label><select id="w-nv" data-w="nivel" data-r>` +
-      Array.from({ length: nivelMaximo(d) }, (_, i) => `<option${i + 1 == d.nivel ? ' selected' : ''}>${i + 1}</option>`).join('') +
+      Array.from({ length: nivelMaximo(ficha) }, (_, i) => `<option${i + 1 == ficha.nivel ? ' selected' : ''}>${i + 1}</option>`).join('') +
       `</select>`) +
     (`</div>
-  <div><label for="w-sp">${d.sis === '2014' && !ehSw(d) ? 'Raça' : 'Espécie'}</label><select id="w-sp" data-w="especie" data-r>` +
-      `${opcoesDeMagia(d, d.especie)}</select>`) +
+  <div><label for="w-sp">${ficha.sis === '2014' && !ehSw(ficha) ? 'Raça' : 'Espécie'}</label><select id="w-sp" data-w="especie" data-r>` +
+      `${opcoesDeMagia(ficha, ficha.especie)}</select>`) +
     (`</div>${(t =>
       t && t.esc
         ? `<div><label for="w-esp2">${t.esc.lab}</label><select id="w-esp2" data-w="espEsc" data-r><option value="">— escolher —</option>${Object.entries(
             t.esc.op
           )
-            .map(([k, v]) => `<option value="${k}"${d.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
+            .map(([k, v]) => `<option value="${k}"${ficha.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
             .join('')}</select>` + `</div>`
-        : '')(tracosDe(d))}</div>
+        : '')(tracosDe(ficha))}</div>
 ` +
-      `  ${masmorraHTMLwz(d)}
+      `  ${masmorraHTMLwz(ficha)}
   <div class="info">`) +
     (`<b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a => NOME_DO_ATRIBUTO[a]).join(' e ')} · escolhe ${cl.k} perícias` +
       `${cl.cast ? ` · conjurador (${NOME_DO_ATRIBUTO[cl.ca]})` : ''}.<br>`) +
     (`<b>${esc(especie.n)}</b>: deslocamento ${String(especie.m).replace('.', ',')} m${especie.nota ? ' · ' + esc(especie.nota.replace(/\.$/, '')) : ''}.</div>` +
-      (d.sis !== 'hb' && !ehSw(d)
+      (ficha.sis !== 'hb' && !ehSw(ficha)
         ? `<details class="card wzliv" id="wzLiv"${livrosAbertosNoAssistente ? ' open' : ''}><summary><b>📚 Livros e homebrew</b> <span class="mute">` +
-          (d.packs.length ? d.packs.length + (d.packs.length > 1 ? ' livros extras liberados' : ' livro extra liberado') : 'só o Livro do Jogador') +
+          (ficha.packs.length
+            ? ficha.packs.length + (ficha.packs.length > 1 ? ' livros extras liberados' : ' livro extra liberado')
+            : 'só o Livro do Jogador') +
           `</span>` +
-          `</summary>${packChips(d.packs, d.sis, 'wpack')}</details>`
+          `</summary>${packChips(ficha.packs, ficha.sis, 'wpack')}</details>`
         : '') +
-      `${ehSw(d) ? swPacotesHTML(d.packs, 'wpack') : ''}`);
-  return h;
+      `${ehSw(ficha) ? swPacotesHTML(ficha.packs, 'wpack') : ''}`);
+  return html;
 }
 /* passo 5 */
-function passoEquipamentoHTML(d) {
-  let h = '';
-  const em = d.eqModo || (kitDe(d.classe) ? 'kit' : 'manual');
-  h +=
+function passoEquipamentoHTML(ficha) {
+  let html = '';
+  const em = ficha.eqModo || (kitDe(ficha.classe) ? 'kit' : 'manual');
+  html +=
     `<h2>Equipamento</h2>` +
-    `${ehSw(d) ? '' : equipHTML(d).replace('<label>Equipamento inicial</label>', '<label>Equipamento da classe</label>')}` +
+    `${ehSw(ficha) ? '' : equipHTML(ficha).replace('<label>Equipamento inicial</label>', '<label>Equipamento da classe</label>')}` +
     `${
-      ehSw(d)
-        ? swWizardEquipHTML(d)
+      ehSw(ficha)
+        ? swWizardEquipHTML(ficha)
         : em !== 'manual'
           ? ''
           : `<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r>` +
-            `${opcoesHTML(ARMADURAS, d.armadura, v => `${v[0]} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : v[2] === 'n' ? ' + DES' : ''})`)}</select>` +
+            `${opcoesHTML(ARMADURAS, ficha.armadura, v => `${v[0]} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : v[2] === 'n' ? ' + DES' : ''})`)}</select>` +
             (`</div>
-  <div><label>Escudo</label><button class="chip ${d.escudo ? 'on' : ''}" data-a="wset" data-k="escudo" data-v="` +
-              `${d.escudo ? '' : '1'}">${d.escudo ? 'Com escudo (+2)' : 'Sem escudo'}</button>`) +
+  <div><label>Escudo</label><button class="chip ${ficha.escudo ? 'on' : ''}" data-a="wset" data-k="escudo" data-v="` +
+              `${ficha.escudo ? '' : '1'}">${ficha.escudo ? 'Com escudo (+2)' : 'Sem escudo'}</button>`) +
             (`</div></div>
   <label>Armas (toque para adicionar)</label><div class="chips">` +
               ARMAS_DND.map(
                 (x, i) =>
-                  `<button class="chip ${d.armas.includes(i) ? 'on' : ''}" data-a="warma" data-v="${i}">${x[0]} <span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">` +
+                  `<button class="chip ${ficha.armas.includes(i) ? 'on' : ''}" data-a="warma" data-v="${i}">${x[0]} <span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">` +
                   `${x[1]}</span>` +
                   `</button>`
               ).join('') +
               `</div>`)
     }
 ` +
-    (`  ${ehSw(d) ? '' : antecedenteEquipamentoHTML(d)}
+    (`  ${ehSw(ficha) ? '' : antecedenteEquipamentoHTML(ficha)}
   ` +
-      ((d.mc || []).length && masmorraFaltaRequisito(d).length
-        ? `<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(masmorraFaltaRequisito(d).join('; '))}.` +
+      ((ficha.mc || []).length && masmorraFaltaRequisito(ficha).length
+        ? `<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(masmorraFaltaRequisito(ficha).join('; '))}.` +
           ` A ficha será criada mesmo assim.</div>`
         : '') +
       `
 `) +
     `  <div class="info" style="margin-top:18px">Tudo pode ser ajustado depois na ficha: atributos, perícias, nível, multiclasse, armas e` +
-    ` ${ehSw(d) ? 'poderes' : 'magias'}.</div>`;
-  return h;
+    ` ${ehSw(ficha) ? 'poderes' : 'magias'}.</div>`;
+  return html;
 }
 /* passo 4 */
-function passoPericiasHTML(d, cl, antecedente, especie) {
-  let h = '';
-  const fixed = new Set([...periciasDoAntecedente(d), ...(d.sis === '2014' && especie.sk ? especie.sk : [])]);
-  d.skC = d.skC.filter(k => cl.sk.includes(k) && !fixed.has(k));
-  d.skE = d.skE.filter(k => !fixed.has(k) && !d.skC.includes(k));
-  h +=
+function passoPericiasHTML(ficha, cl, antecedente, especie) {
+  let html = '';
+  const fixed = new Set([...periciasDoAntecedente(ficha), ...(ficha.sis === '2014' && especie.sk ? especie.sk : [])]);
+  ficha.skC = ficha.skC.filter(k => cl.sk.includes(k) && !fixed.has(k));
+  ficha.skE = ficha.skE.filter(k => !fixed.has(k) && !ficha.skC.includes(k));
+  html +=
     `<h2>Perícias</h2><p class="mute">As do antecedente já vêm marcadas. Escolha as da classe${especie.ex ? ' e da espécie' : ''}.</p>
   <label>Antecedente` +
     ` (${esc(antecedente.n)})</label>` +
-    (`<div class="chips" style="margin-bottom:18px">${periciasDoAntecedente(d)
+    (`<div class="chips" style="margin-bottom:18px">${periciasDoAntecedente(ficha)
       .map(k => `<span class="chip lock" style="display:inline-flex;align-items:center">${NOME_DA_PERICIA[k]}</span>`)
       .join('')}</div>
 ` +
-      `  <label>${esc(cl.n)}: escolha ${cl.k} (${d.skC.length}/${cl.k})</label>`) +
+      `  <label>${esc(cl.n)}: escolha ${cl.k} (${ficha.skC.length}/${cl.k})</label>`) +
     (`<div class="chips" style="margin-bottom:18px">` +
       cl.sk
         .map(k =>
           fixed.has(k)
             ? ''
-            : `<button class="chip ${d.skC.includes(k) ? 'on' : ''}" data-a="skc" data-v="${k}" ` +
-              (!d.skC.includes(k) && (d.skC.length >= cl.k || d.skE.includes(k)) ? 'disabled' : '') +
+            : `<button class="chip ${ficha.skC.includes(k) ? 'on' : ''}" data-a="skc" data-v="${k}" ` +
+              (!ficha.skC.includes(k) && (ficha.skC.length >= cl.k || ficha.skE.includes(k)) ? 'disabled' : '') +
               `>${NOME_DA_PERICIA[k]}</button>`
         )
         .join('') +
       `</div>`);
   if (especie.ex) {
     const of = especie.ex.of || TODAS_AS_PERICIAS;
-    h +=
-      `<label>${esc(especie.n)}: escolha ${especie.ex.k} (${d.skE.length}/${especie.ex.k})</label><div class="chips">` +
+    html +=
+      `<label>${esc(especie.n)}: escolha ${especie.ex.k} (${ficha.skE.length}/${especie.ex.k})</label><div class="chips">` +
       of
         .map(k =>
-          fixed.has(k) || d.skC.includes(k)
+          fixed.has(k) || ficha.skC.includes(k)
             ? ''
-            : `<button class="chip ${d.skE.includes(k) ? 'on' : ''}" data-a="ske" data-v="${k}" ` +
-              (!d.skE.includes(k) && d.skE.length >= especie.ex.k ? 'disabled' : '') +
+            : `<button class="chip ${ficha.skE.includes(k) ? 'on' : ''}" data-a="ske" data-v="${k}" ` +
+              (!ficha.skE.includes(k) && ficha.skE.length >= especie.ex.k ? 'disabled' : '') +
               `>${NOME_DA_PERICIA[k]}</button>`
         )
         .join('') +
       `</div>`;
   }
-  if (d.sis !== '2014' && (talentoDeOrigem(d) === 'habilidoso' || (ehHumanoDe2024(d) && talentoDaOrigem(d, 'hum') === 'habilidoso'))) {
-    d.skH = d.skH.filter(k => !fixed.has(k) && !d.skC.includes(k) && !d.skE.includes(k));
-    h +=
-      `<label style="margin-top:18px">Talento Habilidoso: escolha 3 (${d.skH.length}/3)</label><div class="chips">` +
+  if (ficha.sis !== '2014' && (talentoDeOrigem(ficha) === 'habilidoso' || (ehHumanoDe2024(ficha) && talentoDaOrigem(ficha, 'hum') === 'habilidoso'))) {
+    ficha.skH = ficha.skH.filter(k => !fixed.has(k) && !ficha.skC.includes(k) && !ficha.skE.includes(k));
+    html +=
+      `<label style="margin-top:18px">Talento Habilidoso: escolha 3 (${ficha.skH.length}/3)</label><div class="chips">` +
       TODAS_AS_PERICIAS.map(k =>
-        fixed.has(k) || d.skC.includes(k) || d.skE.includes(k)
+        fixed.has(k) || ficha.skC.includes(k) || ficha.skE.includes(k)
           ? ''
-          : `<button class="chip ${d.skH.includes(k) ? 'on' : ''}" data-a="skh" data-v="${k}" ` +
-            `${!d.skH.includes(k) && d.skH.length >= 3 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
+          : `<button class="chip ${ficha.skH.includes(k) ? 'on' : ''}" data-a="skh" data-v="${k}" ` +
+            `${!ficha.skH.includes(k) && ficha.skH.length >= 3 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
       ).join('') +
       `</div>`;
   }
-  h += idiomaFerramentaHTML(d) + escAssistenteHTML(d);
+  html += idiomaFerramentaHTML(ficha) + escAssistenteHTML(ficha);
   {
-    const gs = periciasGanhasAte(d);
-    d.gp = d.gp || {};
+    const gs = periciasGanhasAte(ficha);
+    ficha.gp = ficha.gp || {};
     if (gs.length) {
-      h +=
+      html +=
         `<h3 style="margin:22px 0 0">Perícias e especializações da classe</h3><p class="mute" style="font-size:14px;margin:4px 0 0">Especialização` +
         ` dobra o bônus de proficiência; só vale para perícias em que você já é proficiente.</p>` +
-        periciasEmFichasHTML(gs, d.gp, proficienciaAssistente(d), 'wgp');
+        periciasEmFichasHTML(gs, ficha.gp, proficienciaAssistente(ficha), 'wgp');
     }
   }
-  return h;
+  return html;
 }
 function desenhaAssistente() {
   if (modoDoSite() === 'cpr') {
@@ -1274,21 +1276,21 @@ function desenhaAssistente() {
     cl = CLASSES[d.classe],
     antecedente = antecedenteDe(d),
     especie = especieDe(d);
-  let h =
+  let html =
     `<div class="steps">${PASSOS_DA_CRIACAO.map((s, i) => `<span class="${i <= d.step ? 'on' : ''}"></span>`).join('')}</div>` +
     `<div class="mute" style="font-weight:700">Passo ${d.step + 1} de 5 · ${PASSOS_DA_CRIACAO[d.step]}</div>`;
   if (d.step === 0) {
-    h += passoConceitoHTML(d, cl, especie);
+    html += passoConceitoHTML(d, cl, especie);
   } else if (d.step === 1 && d.sis === '2014') {
-    h += passoOrigem2014HTML(d, antecedente, especie);
+    html += passoOrigem2014HTML(d, antecedente, especie);
   } else if (d.step === 1) {
-    h += passoOrigem2024HTML(d, antecedente);
+    html += passoOrigem2024HTML(d, antecedente);
   } else if (d.step === 2) {
-    h += passoAtributosHTML(d);
+    html += passoAtributosHTML(d);
   } else if (d.step === 3) {
-    h += passoPericiasHTML(d, cl, antecedente, especie);
+    html += passoPericiasHTML(d, cl, antecedente, especie);
   } else {
-    h += passoEquipamentoHTML(d);
+    html += passoEquipamentoHTML(d);
   }
   const bgFalta = d.step === 1 && antecedente.skQ && antecedente.skQ < antecedente.sk.length && periciasDoAntecedente(d).length < antecedente.skQ;
   // aumento de atributo sem escolha (nível 4+): não deixa forjar a ficha sem o +2 ou o talento
@@ -1302,25 +1304,26 @@ function desenhaAssistente() {
       return false;
     });
   const ok = (d.step !== 3 || d.skC.length === cl.k) && !bgFalta && !asiFalta;
-  if (asiFalta) h += '<p class="mute" style="font-size:14px;margin:10px 0 0">Escolha o atributo (ou o talento) ' + 'de cada aumento de nível para seguir.</p>';
-  h +=
+  if (asiFalta)
+    html += '<p class="mute" style="font-size:14px;margin:10px 0 0">Escolha o atributo (ou o talento) ' + 'de cada aumento de nível para seguir.</p>';
+  html +=
     `<div class="nav"><button class="btn" data-a="${d.step ? 'wprev' : 'cancelar'}">${d.step ? '← Voltar' : 'Cancelar'}</button>` +
     (`<button class="btn pri" data-a="${d.step < 4 ? 'wnext' : 'criar'}" ${ok ? '' : 'disabled style="opacity:.5"'}>` +
       `${d.step < 4 ? 'Próximo →' : 'Forjar ficha ✦'}</button>`) +
     `</div>`;
-  $('#v-nova').innerHTML = h;
+  $('#v-nova').innerHTML = html;
 }
-function daAumentosDeAtributo(d, f) {
+function daAumentosDeAtributo(d, ficha) {
   aumentosDeAtributo(d).forEach((x, i) => {
     const e = d.asis[i];
     if ((x.ep || e.t === 'tal') && e.k && TALENTOS_E_ITENS.T[e.k]) {
       const T = TALENTOS_E_ITENS.T[e.k],
         as = T.a === 'todos' ? ATRIBUTOS : T.a || [],
         fa = as.includes(e.fa) ? e.fa : as[0];
-      const sv = { ...f.attr };
-      adicionaTalento(f, e.k, { src: CLASSES[x.c].n + ' ' + x.l, a: fa, ab: 'int' });
-      f.attr = sv;
-      const novo = f.tl[f.tl.length - 1];
+      const sv = { ...ficha.attr };
+      adicionaTalento(ficha, e.k, { src: CLASSES[x.c].n + ' ' + x.l, a: fa, ab: 'int' });
+      ficha.attr = sv;
+      const novo = ficha.tl[ficha.tl.length - 1];
       if (novo && novo.k === e.k) {
         if (e.somou === false) novo.aSem = true;
         else delete novo.aSem;
@@ -1329,7 +1332,7 @@ function daAumentosDeAtributo(d, f) {
   });
 }
 /* equipamento, moedas e itens do primeiro nível */
-function daEquipamentoInicial(d, f) {
+function daEquipamentoInicial(d, ficha) {
   {
     const k = kitDe(d.classe),
       m = d.eqModo || (k ? 'kit' : 'manual'),
@@ -1338,35 +1341,35 @@ function daEquipamentoInicial(d, f) {
         return x ? { nome: x[0], dado: danoBaseDaArma(x, d.sis), tipo: x[2], flag: x[3], prof: true, bonus: 0, attr: 'auto' } : null;
       };
     if (m === 'kit' && k) {
-      f.armadura = k.arm;
-      f.escudo = !!k.esc;
-      f.armas = k.armas.map(wpOf).filter(Boolean);
-      k.it.forEach(x => adicionaItem(f, x));
-      k.ex.forEach(([n, q, kg]) => f.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 }));
-      f.moedas.po += k.po;
+      ficha.armadura = k.arm;
+      ficha.escudo = !!k.esc;
+      ficha.armas = k.armas.map(wpOf).filter(Boolean);
+      k.it.forEach(x => adicionaItem(ficha, x));
+      k.ex.forEach(([n, q, kg]) => ficha.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 }));
+      ficha.moedas.po += k.po;
     } else if (m === 'ouro') {
-      f.armadura = 'nenhuma';
-      f.escudo = false;
-      f.armas = [];
-      f.moedas.po += k ? k.ouro : 100;
+      ficha.armadura = 'nenhuma';
+      ficha.escudo = false;
+      ficha.armas = [];
+      ficha.moedas.po += k ? k.ouro : 100;
     }
     // o talento de origem (acima) já fez as contas e montou a Defesa com a armadura de antes do pacote: refaz com a do pacote
-    delete f.defesa;
-    f.defArm = '';
-    f.defEsc = '';
-    if (ouroNivel(+d.nivel) && d.ouroUsar !== false && d.ouroExtra) f.moedas.po += +d.ouroExtra;
+    delete ficha.defesa;
+    ficha.defArm = '';
+    ficha.defEsc = '';
+    if (ouroNivel(+d.nivel) && d.ouroUsar !== false && d.ouroExtra) ficha.moedas.po += +d.ouroExtra;
     const B = PROFS.bgx(d.sis, d.bg),
-      itC = (n, q, kg) => f.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 });
-    if (!B) f.moedas.po += 50;
-    else if ((d.bgEq || 'pac') === 'ouro') f.moedas.po += d.sis === '2014' ? B.po : 50;
+      itC = (n, q, kg) => ficha.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 });
+    if (!B) ficha.moedas.po += 50;
+    else if ((d.bgEq || 'pac') === 'ouro') ficha.moedas.po += d.sis === '2014' ? B.po : 50;
     else {
       (B.armas || []).forEach(arma => {
         const w2 = wpOf(arma);
-        if (w2 && !f.armas.some(a => a.nome === arma)) f.armas.push(w2);
+        if (w2 && !ficha.armas.some(a => a.nome === arma)) ficha.armas.push(w2);
         else itC(arma + ' (extra)', 1, PESO_DA_ARMA[arma] || 0);
       });
       (B.it || []).forEach(x => {
-        if (typeof x === 'string') adicionaItem(f, x);
+        if (typeof x === 'string') adicionaItem(ficha, x);
         else itC(x[0], x[1], x[2]);
       });
       [...(B.fixo || []), ...(d.ferB || [])]
@@ -1374,57 +1377,57 @@ function daEquipamentoInicial(d, f) {
         .forEach(k => {
           const n = PROFS.FN[k][1],
             ik = TALENTOS_E_ITENS.I[k] ? k : null;
-          if (!f.itens.some(i => i.n === n || (ik && i.k === ik))) {
-            if (ik) adicionaItem(f, ik);
+          if (!ficha.itens.some(i => i.n === n || (ik && i.k === ik))) {
+            if (ik) adicionaItem(ficha, ik);
             else itC(n, 1, 1);
           }
         });
-      f.moedas.po += B.po;
+      ficha.moedas.po += B.po;
     }
   }
 }
-function fichaNovaDoRascunho(d, antecedente) {
+function fichaNovaDoRascunho(ficha, antecedente) {
   return {
     id: uid(),
     v: 1,
-    sis: d.sis,
-    ...(d.mundo ? { mundo: d.mundo } : {}),
-    packs: d.sis === 'hb' ? [] : [...d.packs],
-    nome: d.nome.trim() || 'Aventureiro sem nome',
-    jogador: d.jogador,
-    especie: d.especie,
-    bg: d.bg,
-    bgc: d.bg === 'custom' ? JSON.parse(JSON.stringify(d.bgc || {})) : undefined,
+    sis: ficha.sis,
+    ...(ficha.mundo ? { mundo: ficha.mundo } : {}),
+    packs: ficha.sis === 'hb' ? [] : [...ficha.packs],
+    nome: ficha.nome.trim() || 'Aventureiro sem nome',
+    jogador: ficha.jogador,
+    especie: ficha.especie,
+    bg: ficha.bg,
+    bgc: ficha.bg === 'custom' ? JSON.parse(JSON.stringify(ficha.bgc || {})) : undefined,
     alinhamento: '',
     classes: [
       {
-        c: d.classe,
-        n: nivelPrincipal(d),
-        sk: nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '',
-        sub: nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? nomeDaSubclasse(d.classe, d.sk, d.sub) : ''
+        c: ficha.classe,
+        n: nivelPrincipal(ficha),
+        sk: nivelPrincipal(ficha) >= REGRAS_DND.subNv(ficha.classe, ficha.sis) ? ficha.sk : '',
+        sub: nivelPrincipal(ficha) >= REGRAS_DND.subNv(ficha.classe, ficha.sis) ? nomeDaSubclasse(ficha.classe, ficha.sk, ficha.sub) : ''
       },
-      ...(d.mc || [])
+      ...(ficha.mc || [])
         .filter(x => x.c && +x.n > 0)
         .map(x => ({
           c: x.c,
           n: +x.n,
-          sk: +x.n >= REGRAS_DND.subNv(x.c, d.sis) ? x.sk || '' : '',
-          sub: +x.n >= REGRAS_DND.subNv(x.c, d.sis) ? nomeDaSubclasse(x.c, x.sk || '', '') : ''
+          sk: +x.n >= REGRAS_DND.subNv(x.c, ficha.sis) ? x.sk || '' : '',
+          sub: +x.n >= REGRAS_DND.subNv(x.c, ficha.sis) ? nomeDaSubclasse(x.c, x.sk || '', '') : ''
         }))
     ],
     res: {},
     feats: [],
-    attr: aumentoAplicar(d, atributosFinais(d)),
+    attr: aumentoAplicar(ficha, atributosFinais(ficha)),
     saves: {},
     skills: {},
-    armadura: d.armadura,
-    escudo: d.escudo,
+    armadura: ficha.armadura,
+    escudo: ficha.escudo,
     caBonus: 0,
     pv: { atual: 0, temp: 0, bonus: 0 },
     hd: {},
     morte: { s: 0, f: 0 },
     insp: false,
-    armas: d.armas.map(arma => ({
+    armas: ficha.armas.map(arma => ({
       nome: ARMAS_DND[arma][0],
       dado: ARMAS_DND[arma][1],
       tipo: ARMAS_DND[arma][2],
@@ -1443,7 +1446,7 @@ function fichaNovaDoRascunho(d, antecedente) {
   };
 }
 /* talento de origem escrito pelo jogador: vira uma criação da Oficina e entra na ficha */
-function criaTalentoPersonalizado(f, src, T) {
+function criaTalentoPersonalizado(ficha, src, T) {
   const id = uid();
   CRIACOES[id] = {
     id,
@@ -1462,7 +1465,7 @@ function criaTalentoPersonalizado(f, src, T) {
   };
   gravaCriacoes();
   registraCriacoes();
-  adicionaTalento(f, 'hb_' + id, { src, a: T.a || undefined, sk: T.sk || [] });
+  adicionaTalento(ficha, 'hb_' + id, { src, a: T.a || undefined, sk: T.sk || [] });
 }
 function criar() {
   const d = rascunho,

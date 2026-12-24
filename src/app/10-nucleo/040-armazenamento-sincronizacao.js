@@ -53,10 +53,10 @@ function arrumaFotoPos(ficha) {
 /* conserta fichas já gravadas com o erro antigo: talentos vindos do texto (src 'nota') de outra edição/mundo ou repetidos pelo nome */
 function limpaTalentosDeTexto(ficha) {
   const vistos = new Set();
-  ficha.tl = ficha.tl.filter(t => {
-    const nome = String(t.n || '').toLowerCase();
-    if (t.src === 'nota') {
-      const d = TALENTOS_E_ITENS.T[t.k];
+  ficha.tl = ficha.tl.filter(talento => {
+    const nome = String(talento.n || '').toLowerCase();
+    if (talento.src === 'nota') {
+      const d = TALENTOS_E_ITENS.T[talento.k];
       if (!d || vistos.has(nome) || !(homebrewLiberado(ficha, d) || pacoteLiberado(ficha, d))) return false;
     }
     vistos.add(nome);
@@ -396,15 +396,15 @@ const pvDaFichaBotao = ficha => {
 /* o mais recente entre mestre, mapa e ficha */
 function horizonteUltimo() {
   if (!SESSAO) return null;
-  const L = [],
+  const lista = [],
     d = desfazerUltimo(),
     o = objetosParaDesfazer(),
     ficha = !SESSAO.souMestre && minhaFicha(),
     u = ficha && ultimaMudanca(ficha.id);
-  if (d) L.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: desfazerTexto(d), fn: () => desfazerVolta(1) });
-  if (o.length) L.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: desfazObjeto });
-  if (u) L.push({ t: u.t, tx: textoDaMudanca(u), fn: () => desfazNaFicha(ficha.id) });
-  return L.sort((a, b) => b.t - a.t)[0] || null;
+  if (d) lista.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: desfazerTexto(d), fn: () => desfazerVolta(1) });
+  if (o.length) lista.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: desfazObjeto });
+  if (u) lista.push({ t: u.t, tx: textoDaMudanca(u), fn: () => desfazNaFicha(ficha.id) });
+  return lista.sort((a, b) => b.t - a.t)[0] || null;
 }
 let relogioDoHistorico = 0;
 function desenhaDesfazer() {

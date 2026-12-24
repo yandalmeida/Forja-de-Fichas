@@ -18,14 +18,14 @@ function magiaComTipo(i, ficha, magia, deNovo) {
 }
 
 /* gasta espaço, pacto, pontos ou cargas; false = não deu para pagar */
-function pagaMagia({ modo, lv, ficha, contas, magia }) {
-  if (modo === 'slot') ficha.slots[lv] = (+ficha.slots[lv] || 0) + 1;
-  if (comEspaco(modo) && +lv >= 1) setTimeout(() => surtoSelvagem(ficha), 600); // Magia Selvagem (40-ficha/192)
-  setTimeout(() => magiaDeGuerra(ficha, lv), 650); // Cavaleiro Arcano (40-ficha/192)
-  if (modo !== 'free' || +lv >= 2) setTimeout(() => auxilioAoConjurar(fichaAberta(), magia, lv), 700); // Auxílio (40-ficha/196)
+function pagaMagia({ modo, lv: nivel, ficha, contas, magia }) {
+  if (modo === 'slot') ficha.slots[nivel] = (+ficha.slots[nivel] || 0) + 1;
+  if (comEspaco(modo) && +nivel >= 1) setTimeout(() => surtoSelvagem(ficha), 600); // Magia Selvagem (40-ficha/192)
+  setTimeout(() => magiaDeGuerra(ficha, nivel), 650); // Cavaleiro Arcano (40-ficha/192)
+  if (modo !== 'free' || +nivel >= 2) setTimeout(() => auxilioAoConjurar(fichaAberta(), magia, nivel), 700); // Auxílio (40-ficha/196)
   if (modo === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;
-  if (modo === 'pontos' && !swGastaPontos(ficha, contas, magia, lv)) return false; /* SW5e */
-  if (comEspaco(modo)) protecaoArcanaAoConjurar(ficha, contas, magiaDoCatalogo(ficha, magia.nome), lv); /* Abjurador (190-subclasses-mesa) */
+  if (modo === 'pontos' && !swGastaPontos(ficha, contas, magia, nivel)) return false; /* SW5e */
+  if (comEspaco(modo)) protecaoArcanaAoConjurar(ficha, contas, magiaDoCatalogo(ficha, magia.nome), nivel); /* Abjurador (190-subclasses-mesa) */
   if (modo !== 'carga') return true;
   const item = magia.def && magia.def.carga ? (ficha.itens || []).find(x => x.n === magia.def.carga) : null;
   if (!item || !(+item.cg >= custoDaCarga(magia))) {
@@ -37,11 +37,11 @@ function pagaMagia({ modo, lv, ficha, contas, magia }) {
 }
 
 /* a mira da área deu errado: devolve o que a magia gastou */
-function estornaMagia({ modo, lv, magia, token, economiaDeAntes }) {
+function estornaMagia({ modo, lv: nivel, magia, token, economiaDeAntes }) {
   if (token && economiaDeAntes && economiaDeAntes.k === idDoTurnoAtual(token)) salvaDadosDoToken(token, { eco: economiaDeAntes });
   const ficha = fichaAberta();
   if (!ficha) return;
-  if (modo === 'slot') ficha.slots[lv] = Math.max(0, (+ficha.slots[lv] || 0) - 1);
+  if (modo === 'slot') ficha.slots[nivel] = Math.max(0, (+ficha.slots[nivel] || 0) - 1);
   if (modo === 'pact') ficha.pactUsed = Math.max(0, (+ficha.pactUsed || 0) - 1);
   if (modo === 'carga') {
     const item = (ficha.itens || []).find(x => x.n === magia.def.carga);
@@ -70,7 +70,7 @@ function marcaMeuToken(dados, aviso) {
   if (token) salvaDadosDoToken(token, dados).then(() => avisaNaMesa(aviso));
 }
 /* magias que o app resolve sozinho na mesa: Forma Etérea, Encontrar Montaria, invocações, Piscar, Ver o Invisível... */
-function magiasResolvidasNaMesa({ ficha, contas, magia, lv }) {
+function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
   if (!SESSAO) return;
   const nome = String(magia.nome || '').toLowerCase();
   const em2014 = ficha.sis === '2014';
@@ -81,12 +81,12 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv }) {
         '(ou quem enxerga o invisível) te veem. Volte em seu token → 🌀 Plano.'
     );
   }
-  if (/^encontrar montaria$|^find steed$/.test(nome)) corcelCria(ficha, lv);
-  if (/^dissipar magia$|^dispel magic$/.test(nome)) dissiparMagia(ficha, contas, magia, lv); // 167-dissipar-reviver
+  if (/^encontrar montaria$|^find steed$/.test(nome)) corcelCria(ficha, nivel);
+  if (/^dissipar magia$|^dispel magic$/.test(nome)) dissiparMagia(ficha, contas, magia, nivel); // 167-dissipar-reviver
   if (/^revivificar$|^revivify$/.test(nome)) revivificar(magia);
-  if (invocacaoChave(nome)) criaInvocacao(ficha, lv, invocacaoChave(nome), null, magia.nome);
+  if (invocacaoChave(nome)) criaInvocacao(ficha, nivel, invocacaoChave(nome), null, magia.nome);
   if (/^animar objetos$|^animate objects$/.test(nome) && !em2014 && $('#mapa')) {
-    setTimeout(() => abreJanela(animarObjetosHTML(ficha, lv, magia.nome)), 80);
+    setTimeout(() => abreJanela(animarObjetosHTML(ficha, nivel, magia.nome)), 80);
   }
   if (/^piscar$|^blink$/.test(nome)) {
     marcaMeuToken(
@@ -105,10 +105,10 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv }) {
 }
 
 /* passa a concentrar nesta magia; devolve o aviso se encerrou outra */
-function comecaConcentracao({ ficha, contas, magia, lv }) {
+function comecaConcentracao({ ficha, contas, magia, lv: nivel }) {
   const encerrou = ficha.conc && ficha.conc !== magia.nome ? ' · encerrou ' + ficha.conc : '';
   ficha.conc = magia.nome;
-  ficha.concNv = lv;
+  ficha.concNv = nivel;
   ficha.concEstendida = COMBATE.metaEstendida ? magia.nome : '';
   COMBATE.metaEstendida = false;
   // dano extra preso a esta concentração (Marca do Caçador, Bruxaria...): conjurar de novo liga, mesmo se foi desligado à mão
@@ -134,13 +134,13 @@ function curaTemporariaDaMagia({ ficha, magia, token, ef, efC, efM, dm, lab, avi
 }
 
 /* magias de vários raios: guarda na economia quantos faltam. Devolve o texto "(raio 2 de 3)", ou '' */
-function contaRaios({ lv, contas, magia, d, token, kind, raios }) {
+function contaRaios({ lv: nivel, contas, magia, d, token, kind, raios }) {
   let total = 1;
-  if (kind === 'ATQ') total = d.raios ? degrauDoTruque(contas.lvl) : /^raio ardente$/i.test(d.n || magia.nome) ? 3 + Math.max(0, lv - 2) : 1;
+  if (kind === 'ATQ') total = d.raios ? degrauDoTruque(contas.lvl) : /^raio ardente$/i.test(d.n || magia.nome) ? 3 + Math.max(0, nivel - 2) : 1;
   if (total <= 1) return '';
   if (token && economiaLigada(token)) {
     const faltam = raios ? raios.q - 1 : total - 1;
-    gravaEconomia(token, { rai: faltam > 0 ? { n: magia.nome, q: faltam, lv } : undefined });
+    gravaEconomia(token, { rai: faltam > 0 ? { n: magia.nome, q: faltam, lv: nivel } : undefined });
     const texto = `✨ ${magia.nome}: falta${faltam > 1 ? 'm ' : ' '}${faltam} raio(s). Toque na magia de novo para o próximo, sem gastar nada.`;
     if (faltam > 0) setTimeout(() => avisaNaMesa(texto), 300);
   }
@@ -172,20 +172,20 @@ function ataqueDaMagia(conj, textoDoRaio) {
   if (efC && efQ === 'sempre' && temAlvosMarcados()) pedeCondicoes([...MAPA.alvos], efC, magia.nome, efM);
 }
 
-function rolaCuraDaMagia({ modo, lv, ficha, contas, magia, aviso, dm, lab }) {
+function rolaCuraDaMagia({ modo, lv: nivel, ficha, contas, magia, aviso, dm, lab }) {
   try {
     // Curandeiro (2024): 1 nos dados de cura vira 2 (rola de novo, aqui como piso)
     const rolagem = rolaExpressao(dm, false, ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0);
     const clerigo = nivelNaClasse(ficha, 'clerigo');
-    const daVida = subclasseDe(ficha, 'clerigo') === 'vida' && clerigo >= (ficha.sis === '2014' ? 1 : 3) && +lv >= 1 ? 2 + +lv : 0;
+    const daVida = subclasseDe(ficha, 'clerigo') === 'vida' && clerigo >= (ficha.sis === '2014' ? 1 : 3) && +nivel >= 1 ? 2 + +nivel : 0;
     const total = rolagem.total + daVida;
     const alvos = curaAlvos();
-    if (+lv >= 1 && comEspaco(modo)) calice(ficha, contas); // Forma Estrelada (190-subclasses-mesa)
-    if (+lv >= 1 && comEspaco(modo)) curaDoUnicornio(ficha, alvos); // Pastor (40-ficha/192)
+    if (+nivel >= 1 && comEspaco(modo)) calice(ficha, contas); // Forma Estrelada (190-subclasses-mesa)
+    if (+nivel >= 1 && comEspaco(modo)) curaDoUnicornio(ficha, alvos); // Pastor (40-ficha/192)
     const mostra = { label: lab + ' · cura', total, det: rolagem.det + (daVida ? ' +' + daVida + ' (Discípulo da Vida)' : '') + aviso };
     if (alvos.length) {
-      const curaEmVoce = daVida && clerigo >= 6 ? { cv: 2 + +lv } : {};
-      MAPA.dnPend = { alvos, v: total, cura: 1, tipo: '', de: magia.nome, nv: lv, ...curaEmVoce };
+      const curaEmVoce = daVida && clerigo >= 6 ? { cv: 2 + +nivel } : {};
+      MAPA.dnPend = { alvos, v: total, cura: 1, tipo: '', de: magia.nome, nv: nivel, ...curaEmVoce };
       mostraRolagem({ ...mostra, aplica: true });
     } else mostraRolagem({ ...mostra, after: { kind: 'heal', v: total } });
   } catch (e) {}
@@ -271,12 +271,12 @@ function rolaMisseisMagicos(lv, alvos) {
   const total = dardos.reduce((soma, v) => soma + v, 0);
   return { rolagem: { total, det: dardos.length + ' dardos [' + dardos.join(', ') + '] divididos entre os alvos' }, porAlvo };
 }
-function rolaDanoDaMagia({ lv, ficha, magia, d, aviso, dm, lab }) {
+function rolaDanoDaMagia({ lv: nivel, ficha, magia, d, aviso, dm, lab }) {
   const tipo = (d && d.tipo) || '';
   try {
     const alvos = SESSAO ? [...MAPA.alvos].filter(id => MAPA.toks.has(id)) : [];
     const misseis = /^mísseis mágicos/i.test((d && d.n) || magia.nome) && alvos.length > 1;
-    const { rolagem, porAlvo } = misseis ? rolaMisseisMagicos(lv, alvos) : { rolagem: rolaExpressao(dm), porAlvo: {} };
+    const { rolagem, porAlvo } = misseis ? rolaMisseisMagicos(nivel, alvos) : { rolagem: rolaExpressao(dm), porAlvo: {} };
     if (alvos.length) {
       const comMarcas = comMarcaNoTipo(tipo, 'ms' + defesasIgnoradas(ficha, { mag: 1 }));
       MAPA.dnPend = { alvos, v: rolagem.total, vs: porAlvo, tipo: comMarcas, de: magia.nome };
@@ -289,40 +289,40 @@ function rolaDanoDaMagia({ lv, ficha, magia, d, aviso, dm, lab }) {
 
 /* o que sobra: dano direto, dano que vale nos próximos acertos ou só o anúncio */
 function resolveMagiaSimples(conj) {
-  const { modo, lv, ficha, magia, d, aviso, dm, lab } = conj;
+  const { modo, lv: nivel, ficha, magia, d, aviso, dm, lab } = conj;
   const dano = dm && d ? '+' + esc(dm) + (d.tipo ? ' de ' + esc(d.tipo) : '') : '';
   const avisaDanoExtra = det => mostraRolagem({ label: 'Conjurou ' + lab, total: '✦', det: det + aviso });
-  if (dano && destruicaoConjurada(ficha, magia, lv)) avisaDanoExtra('O próximo acerto corpo a corpo leva ' + dano + ' e o efeito.');
+  if (dano && destruicaoConjurada(ficha, magia, nivel)) avisaDanoExtra('O próximo acerto corpo a corpo leva ' + dano + ' e o efeito.');
   else if (dano && MAGIA_EXTRA.has(d.n.toLowerCase())) avisaDanoExtra(dano + ' nos seus acertos: ligue em Bônus de combate, na aba Combate.');
   else if (dm) rolaDanoDaMagia(conj);
-  else mostraRolagem({ label: 'Conjurou', total: '✦', det: esc(lab) + (comEspaco(modo) ? ` · espaço de ${lv}º gasto` : '') + aviso });
+  else mostraRolagem({ label: 'Conjurou', total: '✦', det: esc(lab) + (comEspaco(modo) ? ` · espaço de ${nivel}º gasto` : '') + aviso });
 }
 
 /* o efeito da magia, a CD, o dano e o texto dos avisos */
 function preparaEfeitoDaMagia(conj) {
-  const { lv, nv, ficha, contas, magia, d, deNovo } = conj;
+  const { lv: nivel, nv, ficha, contas, magia, d, deNovo } = conj;
   const ef = efeitoMagia(ficha, d, magia);
   const efC = efeitoTemX(ef) ? ef.cond || [] : null;
   efeitoEu(ef, magia.nome);
   conj.aviso = ef && textoDoEfeito(ef) ? ' · 🎭 ' + textoDoEfeito(ef) : '';
   if (d && d.conc && !deNovo) conj.aviso = comecaConcentracao(conj) || conj.aviso;
-  const st = contaDaMagia(ficha, contas, magia);
-  const efM = efC ? efeitoMolde(ef, d, magia, st, d ? d.kind : '') : null;
+  const conta = contaDaMagia(ficha, contas, magia);
+  const efM = efC ? efeitoMolde(ef, d, magia, conta, d ? d.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
-  if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +lv || 1));
+  if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +nivel || 1));
   return Object.assign(conj, {
     ef,
     efC,
     efQ: (ef && ef.quando) || 'falha',
-    st,
+    st: conta,
     efM,
-    dm: afinidadeElemental(ficha, contas, d, danoDaMagia(magia, d, contas, st, lv)), // Afinidade Elemental (40-ficha/192)
-    lab: magia.nome + (nv && lv > nv ? ` (${lv}º)` : ''),
+    dm: afinidadeElemental(ficha, contas, d, danoDaMagia(magia, d, contas, conta, nivel)), // Afinidade Elemental (40-ficha/192)
+    lab: magia.nome + (nv && nivel > nv ? ` (${nivel}º)` : ''),
     kind: ef && ef.kd != null ? ef.kd : d ? d.kind : magia.dano ? 'AUTO' : ''
   });
 }
 
-function conjuraMagia(i, modo, lv) {
+function conjuraMagia(i, modo, nivel) {
   const caixaDaArea = $('#cm-area');
   const areaEscolhida = COMBATE.cmA != null ? COMBATE.cmA : caixaDaArea ? caixaDaArea.checked : null;
   COMBATE.cmA = null;
@@ -334,7 +334,7 @@ function conjuraMagia(i, modo, lv) {
   const d = magiaComTipo(i, ficha, magia, deNovo);
   COMBATE.deNovo = null;
   const nv = +magia.nv;
-  const conj = { i, modo, lv: +lv || nv, nv, ficha, contas, magia, d, deNovo };
+  const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d, deNovo };
   if (!pagaMagia(conj)) return;
   if (!COMBATE.semConj && SESSAO && !deNovo) conjuracaoReage(tokenDaFichaAberta());
   const token = tokenDaFichaAberta();

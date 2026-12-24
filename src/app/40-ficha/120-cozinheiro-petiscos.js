@@ -7,8 +7,8 @@ function contaDosPetiscos(f) {
   return { n, sk, known: window.COZ.KNOWN[Math.min(20, n) - 1] };
 }
 function petiscoHTML(ficha, contas) {
-  const P = contaDosPetiscos(ficha);
-  if (!P) return '';
+  const petiscos = contaDosPetiscos(ficha);
+  if (!petiscos) return '';
   ficha.pet = ficha.pet || [];
   const C = window.COZ,
     dc = 8 + contas.pb + contas.m.con,
@@ -18,11 +18,11 @@ function petiscoHTML(ficha, contas) {
   return (
     `<div class="card"><h3>Petiscos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">CD ${dc}</span>` +
     `</h3><div class="mini"><div class="stat"><small>Na bolsa</small><b>${left}/${r ? r.max : 0}</b></div>` +
-    (`<div class="stat"><small>Conhecidos</small><b>${kn.length}/${P.known}</b></div></div>
+    (`<div class="stat"><small>Conhecidos</small><b>${kn.length}/${petiscos.known}</b></div></div>
  <div style="margin-top:10px">` +
       (kn
         .map(x => {
-          const rl = x[4] ? C.roll(x[4], P.n) : '';
+          const rl = x[4] ? C.roll(x[4], petiscos.n) : '';
           return (
             `<div class="wp"><div><b>${esc(x[0])}</b>` +
             (x[2] ? ` <span class="mute" style="font-size:13px">${esc(window.COZ.CLASSES.cozinheiro.sub[x[2]].n)}</span>` : '') +
@@ -44,7 +44,7 @@ function faceHTML(ficha, c) {
   const cl = ficha.classes.find(x => x.c === 'bruxo' && /^br(14)?_rainha$/.test(x.sk || ''));
   if (!cl) return '';
   const n = +cl.n,
-    mx = n >= 9 ? 5 : Math.ceil(n / 2),
+    maximo = n >= 9 ? 5 : Math.ceil(n / 2),
     F2 = window.FACES,
     fc = ficha.face || 'donzela',
     L = F2[fc][1];
@@ -57,7 +57,7 @@ function faceHTML(ficha, c) {
       (n >= 10 ? ' (troca com ação bônus)' : ' (troca ao fim de um descanso)') +
       `:</p>` +
       L.map((m, i) =>
-        i > mx
+        i > maximo
           ? ''
           : `<div class="row" style="justify-content:space-between"><span><b>${esc(m)}</b> <span class="mute" style="font-size:13px">${i ? i + 'º' : 'truque'}</span>` +
             `</span>${i ? '' : ''}</div>`
@@ -76,31 +76,33 @@ function maiorCirculo(f) {
   return Math.max(0, c.pact && c.pact.q ? +c.pact.lv || 0 : 0, ...(c.slots || []).map((q, i) => (q > 0 ? i + 1 : 0)));
 }
 function talentoMagiaHTML(ficha) {
-  const lv = nivelDaFicha(ficha),
-    L = (ficha.tl || []).map(t => [t, TALENTOS_E_ITENS.T[t.k]]).filter(([t, d]) => d && d.mag);
-  if (!L.length) return '';
+  const nivel = nivelDaFicha(ficha),
+    lista = (ficha.tl || []).map(t => [t, TALENTOS_E_ITENS.T[t.k]]).filter(([t, d]) => d && d.mag);
+  if (!lista.length) return '';
   const mel = ['int', 'sab', 'car'].reduce((b, a) => ((+ficha.attr[a] || 0) > (+ficha.attr[b] || 0) ? a : b));
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Magias de talentos</h3>` +
-    L.map(([t, d]) => {
-      const ab = d.magAb || t.ab || (['int', 'sab', 'car'].includes(t.a) ? t.a : mel),
-        ms = Object.entries(d.mag)
-          .filter(([l]) => (d.magCirc ? maiorCirculo(ficha) : lv) >= +l)
-          .flatMap(x => x[1]);
-      return (
-        `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">` +
-        (`<span class="mute" style="font-size:13px">${esc(d.n)} · ${SIGLA_DO_ATRIBUTO[ab]}</span><span>` +
-          ms
-            .map(
-              m =>
-                `<button class="btn sm" data-a="artmag" data-k="${esc(ficha.classes[0].c)}" data-ab="${ab}" data-v="${esc(m)}">` +
-                `${ficha.magias.some(x => x.nome === m) ? '✓ ' : ''}${esc(m)}</button>`
-            )
-            .join(' ') +
-          `</span>`) +
-        `</div>`
-      );
-    }).join('') +
+    lista
+      .map(([t, d]) => {
+        const ab = d.magAb || t.ab || (['int', 'sab', 'car'].includes(t.a) ? t.a : mel),
+          ms = Object.entries(d.mag)
+            .filter(([l]) => (d.magCirc ? maiorCirculo(ficha) : nivel) >= +l)
+            .flatMap(x => x[1]);
+        return (
+          `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">` +
+          (`<span class="mute" style="font-size:13px">${esc(d.n)} · ${SIGLA_DO_ATRIBUTO[ab]}</span><span>` +
+            ms
+              .map(
+                m =>
+                  `<button class="btn sm" data-a="artmag" data-k="${esc(ficha.classes[0].c)}" data-ab="${ab}" data-v="${esc(m)}">` +
+                  `${ficha.magias.some(x => x.nome === m) ? '✓ ' : ''}${esc(m)}</button>`
+              )
+              .join(' ') +
+            `</span>`) +
+          `</div>`
+        );
+      })
+      .join('') +
     `<p` +
     ` class="mute" style="font-size:13px;margin:8px 0 0">Toque para adicionar à lista da ficha. Entram com o seu maior atributo entre INT,` +
     ` SAB e CAR; dá para mudar na própria magia.</p>` +

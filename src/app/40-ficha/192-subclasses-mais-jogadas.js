@@ -35,10 +35,10 @@ function pressagioRola(ficha) {
 }
 const pressagioLivres = f => (temSubclasse(f, 'mago', 'adivinhacao', 2, 3) && Array.isArray(f.pressagio) ? f.pressagio : []);
 function pressagioGasta(ficha, valor) {
-  const L = pressagioLivres(ficha).slice();
-  const i = L.indexOf(valor);
-  if (i >= 0) L.splice(i, 1);
-  ficha.pressagio = L;
+  const lista = pressagioLivres(ficha).slice();
+  const i = lista.indexOf(valor);
+  if (i >= 0) lista.splice(i, 1);
+  ficha.pressagio = lista;
   const r = recursoPorNome(ficha, ['Presságio', 'Prodígio']);
   if (!r) return;
   ficha.res = ficha.res || {};
@@ -430,11 +430,11 @@ function lamentoDoTumulo() {
     return mostraAviso('Marque (🎯) uma outra criatura a até 9 m de ' + (primeiro ? nomeVisto(primeiro) : 'quem você acertou') + '.');
   if (metrosEntre(primeiro, alvos[0]) > 9.01) return mostraAviso('Essa criatura está a mais de 9 m do primeiro alvo.');
   const dados = Math.ceil(Math.ceil(nivelNaClasse(ficha, 'ladino') / 2) / 2);
-  const r = rolaExpressao(dados + 'd6');
+  const rolagem = rolaExpressao(dados + 'd6');
   gastaRecurso(recursoPorNome(ficha, ['Lamentos do Túmulo']).id);
   COMBATE.lamento = null;
-  aplicaDanoDe(L.src, alvos[0].id, r.total, 'necrótico', 'Lamentos do Túmulo');
-  mostraRolagem({ label: '👻 Lamentos do Túmulo', total: r.total, det: esc(r.det + ' necrótico em ' + nomeVisto(alvos[0])), mudo: true });
+  aplicaDanoDe(L.src, alvos[0].id, rolagem.total, 'necrótico', 'Lamentos do Túmulo');
+  mostraRolagem({ label: '👻 Lamentos do Túmulo', total: rolagem.total, det: esc(rolagem.det + ' necrótico em ' + nomeVisto(alvos[0])), mudo: true });
 }
 
 /* Santuário Crepuscular (clérigo Crepúsculo, Canalizar Divindade, 2º): esfera de 9 m por 1 minuto; quem termina o turno nela ganha
@@ -569,36 +569,36 @@ function tipoSomaPrimeiro(tipo, n) {
 }
 
 /* botões a mais na linha de um recurso (recursosHTML, 030-recursos-classe) */
-function botoesExtrasDoRecurso(ficha, r, restam) {
+function botoesExtrasDoRecurso(ficha, recurso, restam) {
   if (soLeitura) return '';
   const desligado = restam > 0 ? '' : ' disabled';
-  if (r.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'vida', 2, 3))
+  if (recurso.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'vida', 2, 3))
     return `<button class="btn sm" data-a="preservarvida"${desligado} title="Cura 5 × nível entre aliados feridos a até 9 m">Preservar a Vida</button>`;
-  if (r.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'crepusculo', 2, 3))
+  if (recurso.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'crepusculo', 2, 3))
     return (
       `<button class="btn sm" data-a="santuario"${desligado} title="PV temporários para aliados a até 9 m">Santuário</button>` +
       `<button class="btn sm" data-a="santuario" data-v="1" title="Mais uma rodada do santuário (sem gastar)">De novo</button>`
     );
-  if (r.n === 'Espírito Guerreiro' && /samurai$/.test(subclasseDe(ficha, 'guerreiro') || ''))
+  if (recurso.n === 'Espírito Guerreiro' && /samurai$/.test(subclasseDe(ficha, 'guerreiro') || ''))
     return `<button class="btn sm" data-a="espguerreiro"${desligado} title="Vantagem nos ataques e PV temporários">Usar</button>`;
-  if (r.id === 'forma' && temSubclasse(ficha, 'druida', 'mar', 99, 3))
+  if (recurso.id === 'forma' && temSubclasse(ficha, 'druida', 'mar', 99, 3))
     return `<button class="btn sm" data-a="iramar"${desligado} title="Borrifo do mar: CON ou frio e empurrão">Ira do Mar</button>`;
-  if (r.id === 'forma' && temSubclasse(ficha, 'druida', 'terra', 99, 3))
+  if (recurso.id === 'forma' && temSubclasse(ficha, 'druida', 'terra', 99, 3))
     return `<button class="btn sm" data-a="ajudaterra"${desligado} title="Esfera de 3 m: CON ou dano necrótico; um aliado nela se cura">Ajuda da Terra</button>`;
-  if (r.n === 'Espírito Totêmico' && temSubclasse(ficha, 'druida', 'pastor', 2, 99))
+  if (recurso.n === 'Espírito Totêmico' && temSubclasse(ficha, 'druida', 'pastor', 2, 99))
     return (
       `<button class="btn sm" data-a="espurso"${desligado} title="Urso: PV temporários para os aliados na aura">Urso</button>` +
       `<button class="btn sm" data-a="esppastor" data-v="falcao"${desligado} title="Falcão: reação para dar vantagem num ataque na aura">Falcão</button>` +
       `<button class="btn sm" data-a="esppastor" data-v="unicornio"${desligado} title="Unicórnio: magias de cura também curam a aura">Unicórnio</button>`
     );
-  if ((r.id === 'pressagio' || r.n === nomeDoPressagio(ficha)) && SESSAO && pressagioLivres(ficha).length)
+  if ((recurso.id === 'pressagio' || recurso.n === nomeDoPressagio(ficha)) && SESSAO && pressagioLivres(ficha).length)
     return [...new Set(pressagioLivres(ficha))]
       .map(
         v =>
           `<button class="btn sm" data-a="pressagiooutro" data-v="${v}" title="Dar este valor ao alvo marcado: a próxima salvaguarda ou ataque dele usa ${v}">🔮 ${v}</button>`
       )
       .join('');
-  if (r.id === 'insp' && temSubclasse(ficha, 'bardo', 'glamour', 3, 3))
+  if (recurso.id === 'insp' && temSubclasse(ficha, 'bardo', 'glamour', 3, 3))
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
   return '';
 }

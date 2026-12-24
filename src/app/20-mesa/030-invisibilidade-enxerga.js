@@ -67,18 +67,18 @@ function alcanceDaVisao(token) {
 }
 /* ---- auras (paladino, Guardiões Espirituais…) ---- */
 function auraDefesa(token) {
-  const L = [];
+  const lista = [];
   try {
     auraFontes(token).forEach(s => {
       const de = ' de ' + infoDoToken(s).nome,
         f = infoDoToken(s).f;
       auraDados(s).forEach(a => {
         if (a && a.on !== false && a.res && auraPerto(s, token, a.r))
-          L.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === token.id ? '' : de), on: true });
+          lista.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === token.id ? '' : de), on: true });
       });
       if (!f || s.id === token.id || (s.dados || {}).auraAutoOff) return;
       opcoesDeFeitico(f).forEach(x => {
-        const tx = String(x.t || '');
+        const texto = String(x.t || '');
         if (/^Tempestade Protetora$/i.test(x.n)) {
           if ((f.dmgX || {}).furia && auraPerto(s, token, 3)) {
             const T = [
@@ -88,18 +88,18 @@ function auraDefesa(token) {
                   .flatMap(z => z.t)
               )
             ];
-            if (T.length) L.push({ tp: 'res', t: T, n: x.n + de, on: true });
+            if (T.length) lista.push({ tp: 'res', t: T, n: x.n + de, on: true });
           }
           return;
         }
-        if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx) || !auraPerto(s, token, raioDaAura(x))) return;
-        defesasNoTexto(tx)
+        if (!AURA_TX.test(texto) || !/resist|imun/i.test(texto) || !auraPerto(s, token, raioDaAura(x))) return;
+        defesasNoTexto(texto)
           .filter(z => !z.sit && !z.esc && z.t.length)
-          .forEach(z => L.push({ ...z, n: x.n + de, on: true }));
+          .forEach(z => lista.push({ ...z, n: x.n + de, on: true }));
       });
     });
   } catch (e) {}
-  return L;
+  return lista;
 }
 const AURA_TX = /\b(na|dentro da) aura\b|aliados (na aura|a até|a \d|num raio)/i,
   AURAS_CONTRA_CONDICAO = { amedrontado: /^Aura de Coragem|^Aura de Proteção e Coragem/i, enfeiticado: /^Aura de Devoção/i };

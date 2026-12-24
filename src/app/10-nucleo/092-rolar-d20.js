@@ -149,11 +149,11 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, ATQ }, fora) {
   });
   if ((extra.cond || extra.ef) && atingidos.length) pedeCondicoes(atingidos, extra.cond || [], extra.efn || label, extra.ef);
   if (!src) return;
-  alvos.forEach(t => {
-    const doAlvo = ATQ[t.id];
-    const respondoPorEle = t.membro === usuarioLogado.id || (t.membro && MAPA.rt);
-    if (!atingidos.includes(t.id) && doAlvo && doAlvo.c && doAlvo.ca != null && respondoPorEle) {
-      mandaReacao({ k: 'er', id: 'er', e: t.id, a: src.id }, donoDaReacao(t));
+  alvos.forEach(alvo => {
+    const doAlvo = ATQ[alvo.id];
+    const respondoPorEle = alvo.membro === usuarioLogado.id || (alvo.membro && MAPA.rt);
+    if (!atingidos.includes(alvo.id) && doAlvo && doAlvo.c && doAlvo.ca != null && respondoPorEle) {
+      mandaReacao({ k: 'er', id: 'er', e: alvo.id, a: src.id }, donoDaReacao(alvo));
     }
   });
   if (extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alvos, atingidos);

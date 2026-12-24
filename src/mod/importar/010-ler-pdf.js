@@ -355,16 +355,16 @@ async function pdfLe(arq) {
 }
 /* linhas do texto, de cima para baixo, juntando os pedaços vizinhos */
 function linhasDoPdf(T) {
-  const L = [];
+  const lista = [];
   T.slice()
     .sort((a, b) => a.p - b.p || b.y - a.y || a.x - b.x)
     .forEach(i => {
-      let l = L.find(z => z.p === i.p && Math.abs(z.y - i.y) < Math.max(2.5, i.h * 0.35));
-      if (!l) L.push((l = { p: i.p, y: i.y, i: [] }));
+      let l = lista.find(z => z.p === i.p && Math.abs(z.y - i.y) < Math.max(2.5, i.h * 0.35));
+      if (!l) lista.push((l = { p: i.p, y: i.y, i: [] }));
       l.i.push(i);
     });
   const o = [];
-  L.forEach(l => {
+  lista.forEach(l => {
     l.i.sort((a, b) => a.x - b.x);
     let g = null;
     l.i.forEach(i => {
@@ -406,11 +406,11 @@ function piMolde(D) {
   const O = { 1: { x: a.x - 249 * e, y: a.y - 662 * e } },
     c = ac(P0 + 1, /^COINS$/);
   if (c) O[2] = { x: c.x - 487 * e, y: c.y - 125 * e };
-  const L = PI_MOLDE.split('|').map(z => {
+  const lista = PI_MOLDE.split('|').map(z => {
     const [n, p, x, y, w, h] = z.split(',');
     return { n: n.replace('*', ''), m: /\*/.test(n), p: +p, x: +x, y: +y, w: +w, h: +h };
   });
-  for (let i = 0; i < 28; i++) L.push({ n: 'spellname' + String(i + 1).padStart(2, '0'), p: 2, x: 61, y: 608 - 21 * i, w: 99, h: 16 });
+  for (let i = 0; i < 28; i++) lista.push({ n: 'spellname' + String(i + 1).padStart(2, '0'), p: 2, x: 61, y: 608 - 21 * i, w: 99, h: 16 });
   const ch = [];
   D.t.forEach(i => {
     const q = i.p - P0 + 1,
@@ -420,7 +420,7 @@ function piMolde(D) {
   });
   const C = {},
     M = {};
-  L.forEach(z => {
+  lista.forEach(z => {
     const d = z.m ? 2 : 1,
       I = ch.filter(
         i =>
@@ -721,11 +721,11 @@ function piBloco(D) {
   let S_ = S[0],
     ul = null,
     P = null,
-    mx = {},
+    maximo = {},
     md = {};
   G.forEach(g => {
     const k = g.p + '|' + g.c;
-    mx[k] = Math.max(mx[k] || 0, g.w);
+    maximo[k] = Math.max(maximo[k] || 0, g.w);
     md[k] = Math.max(md[k] || 0, g.x + g.w);
   });
   G.forEach(g => {
@@ -753,7 +753,7 @@ function piBloco(D) {
         : /^[a-zà-ú]/.test(t)) &&
       !/\t/.test(P.t)
     )
-      ((P.t += (ul.w < (mx[ul.p + '|' + ul.c] || 0) * 0.45 ? '\n' : ' ') + t), (P.x = mesma ? P.x : g.x));
+      ((P.t += (ul.w < (maximo[ul.p + '|' + ul.c] || 0) * 0.45 ? '\n' : ' ') + t), (P.x = mesma ? P.x : g.x));
     else S_.L.push((P = { t, x: g.x, y: g.y, p: g.p, rot: g.rot && g.rot.length < 49 ? g.rot : '' }));
     ul = g;
   });
@@ -773,11 +773,11 @@ function piBloco(D) {
   let tsub = '';
   if (!cls && nv && /^\d/.test(nv.v)) {
     const N = [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
-      L = S.filter(z => z !== ca.z && z.t && achaNoTexto(z.t, N)),
-      K = [...new Set(L.map(z => achaNoTexto(z.t, N).k))];
+      lista = S.filter(z => z !== ca.z && z.t && achaNoTexto(z.t, N)),
+      K = [...new Set(lista.map(z => achaNoTexto(z.t, N).k))];
     if (K.length === 1) {
       cls = CLASSES[K[0]].n + ' ' + primeiroNumero(nv.v);
-      tsub = L[0].t;
+      tsub = lista[0].t;
     }
   } /* ficha sem a classe escrita: tira de "nível de <classe>" nos textos (uma classe só), nível pelo ND ou pelo bônus de proficiência */
   cls = achaClasseNoBloco(S, todos, pega, cls);
@@ -906,12 +906,12 @@ function piBloco(D) {
     {
       const d = [...z.t.matchAll(/(\d*d\d+)((?:\s*\+\s*\d+(?:\s*\([^)]*\))?)*)/g)].pop();
       if (d && z !== ca.z && /\bdano\b|damage|cortante|perfurante|contundente/i.test(z.t)) {
-        const nm = z.t.split(/[.:]\s|\s\d*d\d/)[0].trim(),
+        const nome = z.t.split(/[.:]\s|\s\d*d\d/)[0].trim(),
           pt = [...d[2].matchAll(/\+\s*(\d+)(?:\s*\(([^)]*)\))?/g)],
           at = pt.find(x => x[2]),
           b = pt.filter(x => x !== at && pt.length > 1).reduce((a, x) => a + +x[1], 0);
         nw++;
-        put('wpn' + nw + 'name', nm + (b && b < 4 && !/\+\d/.test(nm) ? ' +' + b : ''));
+        put('wpn' + nw + 'name', nome + (b && b < 4 && !/\+\d/.test(nome) ? ' +' + b : ''));
         put('wpn' + nw + 'damage', d[1] + (pt.length ? '+' + pt.reduce((a, x) => a + +x[1], 0) : '') + ' ' + z.t.slice(d.index + d[0].length));
         const it = L.filter(q => /^\d{1,3}\s*x?\s+\S.{2,45}$/.test(q.t));
         put(
@@ -921,7 +921,7 @@ function piBloco(D) {
               .map(q => q.t)
               .join(' ') +
             ' Dano: ' +
-            z.t.slice(nm.length).replace(/^[\s.:]+/, '')
+            z.t.slice(nome.length).replace(/^[\s.:]+/, '')
         );
         it.forEach(q => {
           put('eqname' + ne, q.t);
@@ -983,15 +983,15 @@ function piBloco(D) {
           d = q.t.match(/\d+d\d+(?:\s*[+−-]\s*\d+)?[^.;\n]*/);
         if (!x || !d) return true;
         nw++;
-        const nm = q.t.split(/[.:]\s/)[0],
-          pr = nm.match(/\(([^)]*)\)/),
-          nm2 = (q.rot || nm).split(/\s+(?:ataque|acerto|dano|hit|attack)\b|,/i)[0].replace(/[.:\s]+$/, '');
+        const nome = q.t.split(/[.:]\s/)[0],
+          pr = nome.match(/\(([^)]*)\)/),
+          nm2 = (q.rot || nome).split(/\s+(?:ataque|acerto|dano|hit|attack)\b|,/i)[0].replace(/[.:\s]+$/, '');
         /* dano com vários bônus (1d8+4+2+2) vira um só (1d8+8) */ const ds = d[0].match(/^(\d+d\d+)((?:\s*[+−-]\s*\d+(?![d\d]))*)/),
           sm = ds ? [...ds[2].matchAll(/([+−-])\s*(\d+)/g)].reduce((a, m) => a + (m[1] === '+' ? 1 : -1) * +m[2], 0) : 0;
         put('wpn' + nw + 'name', nm2.replace(/\s*\([^)]*\)/, ''));
         put('wpn' + nw + 'atkbonus', x[1].replace('−', '-'));
         put('wpn' + nw + 'damage', ds ? ds[1] + (sm ? (sm > 0 ? '+' : '') + sm : '') : d[0]);
-        put('wpn' + nw + 'notes', (pr ? pr[1] + '. ' : '') + q.t.slice(nm.length + 2).trim());
+        put('wpn' + nw + 'notes', (pr ? pr[1] + '. ' : '') + q.t.slice(nome.length + 2).trim());
         return false;
       });
     const esSec = tituloEhAEspecie(C, z);

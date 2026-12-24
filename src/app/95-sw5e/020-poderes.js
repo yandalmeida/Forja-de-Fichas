@@ -20,11 +20,11 @@ function swTipoDoPoder(f, sp) {
 function swAtributos(ficha, contas, magia) {
   const P = contas.swp;
   if (!P) return null;
-  const d = magiaDoCatalogo(ficha, magia.nome),
+  const magiaDoLivro = magiaDoCatalogo(ficha, magia.nome),
     tipo = swTipoDoPoder(ficha, magia),
     T = P[tipo];
   if (!T) return null;
-  const esc = d && T.escolas[d.esc] ? d.esc : Object.keys(T.escolas)[0],
+  const esc = magiaDoLivro && T.escolas[magiaDoLivro.esc] ? magiaDoLivro.esc : Object.keys(T.escolas)[0],
     x = T.escolas[esc];
   return { ab: x.atr, md: contas.m[x.atr], dc: x.cd, atk: x.atk, adv: false };
 }
@@ -146,22 +146,22 @@ function swPoderBarato(f, contas, i, nv) {
   }
   return null;
 }
-function swGastaPontos(ficha, c, magia, lv) {
+function swGastaPontos(ficha, c, magia, nivel) {
   const P = c.swp,
     tipo = swTipoDoPoder(ficha, magia),
     T = P && P[tipo];
   if (!T) return false;
-  const custo = lv + 1;
+  const custo = nivel + 1;
   if (T.resta < custo) {
     mostraRolagem({ label: magia.nome, total: '—', det: `Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${T.resta}.` });
     return false;
   }
-  if (lv >= T.limite && T.altos.includes(lv)) {
-    mostraRolagem({ label: magia.nome, total: '—', det: `O ${lv}º círculo só pode ser usado uma vez por descanso longo.` });
+  if (nivel >= T.limite && T.altos.includes(nivel)) {
+    mostraRolagem({ label: magia.nome, total: '—', det: `O ${nivel}º círculo só pode ser usado uma vez por descanso longo.` });
     return false;
   }
   ficha.swPts = { ...(ficha.swPts || {}), [tipo]: T.usados + custo };
-  if (lv >= T.limite) ficha.swAlto = { ...(ficha.swAlto || {}), [tipo]: [...T.altos, lv] };
+  if (nivel >= T.limite) ficha.swAlto = { ...(ficha.swAlto || {}), [tipo]: [...T.altos, nivel] };
   return true;
 }
 

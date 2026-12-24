@@ -160,31 +160,31 @@ window.__forja = {
   mpCel: () => tamanhoDaCelula()
 };
 async function tokenApagar(ids) {
-  const L = ids.map(id => MAPA.toks.get(id)).filter(t => t && podeMexerNoToken(t));
-  if (!L.length) return;
-  const back = L.map(t => ({ ...t, img: MAPA.imgs[t.id] || null, img2: MAPA.imgs2[t.id] || null }));
+  const lista = ids.map(id => MAPA.toks.get(id)).filter(t => t && podeMexerNoToken(t));
+  if (!lista.length) return;
+  const back = lista.map(t => ({ ...t, img: MAPA.imgs[t.id] || null, img2: MAPA.imgs2[t.id] || null }));
   const resposta = await SUPABASE.from('sessao_tokens')
     .delete()
     .in(
       'id',
-      L.map(t => t.id)
+      lista.map(t => t.id)
     );
   if (resposta && resposta.error) {
     avisaNaMesa('Não foi possível remover: ' + resposta.error.message);
     return;
   }
-  L.forEach(t => {
+  lista.forEach(t => {
     MAPA.toks.delete(t.id);
     if (MAPA.sel === t.id) MAPA.sel = null;
     if (MAPA.msel) MAPA.msel.delete('tk:' + t.id);
     if (MAPA.alvos) MAPA.alvos.delete(t.id);
   });
   const entB = entradasDaIniciativa()
-    .filter(e => L.some(t => !t.membro && entradaTemToken(e, t)) && podeMexerNoObjeto(e))
+    .filter(e => lista.some(t => !t.membro && entradaTemToken(e, t)) && podeMexerNoObjeto(e))
     .map(e => JSON.parse(JSON.stringify(e)));
   {
     const fora = [],
-      ap = L.map(t => t.id);
+      ap = lista.map(t => t.id);
     entB.forEach(e => {
       const g = tiraDoGrupo(e, ap);
       if (g) gravaObjeto(g);
@@ -196,7 +196,7 @@ async function tokenApagar(ids) {
   desenhaPainelDoToken();
   if (typeof desenhaSelecao === 'function') desenhaSelecao();
   desenhaBarraDaMesa();
-  desfaz((L.length > 1 ? L.length + ' tokens removidos' : '“' + esc(infoDoToken(L[0]).nome || 'Token') + '” removido') + '.', async () => {
+  desfaz((lista.length > 1 ? lista.length + ' tokens removidos' : '“' + esc(infoDoToken(lista[0]).nome || 'Token') + '” removido') + '.', async () => {
     const rows = back.map(t => {
       const o = { ...t };
       ['x', 'y', 'tam'].forEach(k => (o[k] = +o[k] || 0));
@@ -351,17 +351,17 @@ const REGRAS_DOS_CAMPOS = [
     quando: campo => campo.dataset.sat && fichaAberta(),
     muda(campo, commit) {
       if (commit) {
-        const [tp, k] = campo.dataset.sat.split(':'),
+        const [tipo, k] = campo.dataset.sat.split(':'),
           valor = campo.value;
         mudaFicha(f => {
-          if (tp === 'w') {
+          if (tipo === 'w') {
             f.armas[+k].attr = valor || 'auto';
             return;
           }
-          if (tp === 'skx' || tp === 'skb') {
+          if (tipo === 'skx' || tipo === 'skb') {
             const o = (f.skX = f.skX || {}),
               x = (o[k] = o[k] || {});
-            if (tp === 'skx') {
+            if (tipo === 'skx') {
               if (valor) x.a = valor;
               else delete x.a;
             } else {
@@ -373,8 +373,8 @@ const REGRAS_DOS_CAMPOS = [
             if (!Object.keys(o).length) delete f.skX;
             return;
           }
-          const o = tp === 'ini' ? null : (f[tp === 'sk' ? 'skA' : 'ferA'] = f[tp === 'sk' ? 'skA' : 'ferA'] || {});
-          if (tp === 'ini') {
+          const o = tipo === 'ini' ? null : (f[tipo === 'sk' ? 'skA' : 'ferA'] = f[tipo === 'sk' ? 'skA' : 'ferA'] || {});
+          if (tipo === 'ini') {
             if (valor) f.iniA = valor;
             else delete f.iniA;
           } else if (valor) o[k] = valor;

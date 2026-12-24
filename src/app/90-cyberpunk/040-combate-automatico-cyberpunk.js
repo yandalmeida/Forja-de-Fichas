@@ -41,10 +41,10 @@ function cpDefesaDe(t) {
 /* PNJ gravemente ferido (metade dos PV) −2; mortalmente ferido −4 */
 const cpPnjMod = dados => {
   const hp = +dados.hp,
-    mx = +dados.max,
+    maximo = +dados.max,
     lz = cpCriticoModificadores({ crit: dados.crit || [] }).todas;
-  if (!mx || !Number.isFinite(hp)) return lz;
-  return (hp < 1 ? -4 : hp <= Math.ceil(mx / 2) ? -2 : 0) + lz;
+  if (!maximo || !Number.isFinite(hp)) return lz;
+  return (hp < 1 ? -4 : hp <= Math.ceil(maximo / 2) ? -2 : 0) + lz;
 }; /* + lesões críticas guardadas no token (dados.crit) */
 const cpAtaquesNaMesa = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'cpa' && o.dados);
 const cpDefesasDoAtaque = id => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'cpd' && o.dados && o.dados.a === id);
@@ -158,26 +158,30 @@ async function cpGravaDefesa(objeto, esq, auto) {
   const dados = objeto.dados,
     token = MAPA.toks.get(dados.alvo),
     D = token && cpDefesaDe(token);
-  let v, tx;
+  let v, texto;
   /* corpo a corpo não tem DV: o defensor sempre rola; PNJ sem Evasão no painel rola só o d10 */
   if (dados.cc || (esq && D && D.base != null) || (dados.dv == null && !(auto && !D && token && token.membro))) {
     const sem = !D || D.base == null,
       b = sem ? 0 : D.base,
-      r = cpRolaDado(b);
-    v = r.total;
-    tx =
+      rolagem = cpRolaDado(b);
+    v = rolagem.total;
+    texto =
       (dados.cc ? 'Evasão' : 'Esquiva') +
       ': ' +
-      cpConta(r, [['base', b]])
+      cpConta(rolagem, [['base', b]])
         .replace(/<span hidden>[^<]*<\/span>/g, '')
         .replace(/<br>/g, ' · ')
         .replace(/<[^>]+>/g, '') +
       (sem ? (token && token.membro ? ' (ficha privada e sem resposta: só o d10)' : ' (sem Evasão no painel do token: só o d10)') : '');
   } else {
     v = dados.dv == null ? 10 : dados.dv;
-    tx = 'Ficou com o DV ' + v;
+    texto = 'Ficou com o DV ' + v;
   }
-  await gravaObjeto({ id: 'cpd-' + objeto.id + (auto ? '-x' : '-d'), tipo: 'cpd', dados: { a: objeto.id, v, tx, esq: !!esq, auto: !!auto, ts: Date.now() } });
+  await gravaObjeto({
+    id: 'cpd-' + objeto.id + (auto ? '-x' : '-d'),
+    tipo: 'cpd',
+    dados: { a: objeto.id, v, tx: texto, esq: !!esq, auto: !!auto, ts: Date.now() }
+  });
 }
 /* o atacante resolve; o mestre também resolve pedidos antigos de quem saiu */
 function cpCombateResolve() {
@@ -411,15 +415,15 @@ function cpDanoAtaqueFicha(token, ficha, v, de, q) {
   if (m) m.ficha = clone(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   desenhaMapaTokens();
-  const tx = '−' + tot,
+  const texto = '−' + tot,
     contas = cpCalcula(ficha);
-  numeroFlutuante(token.id, tx, '#ef4444');
-  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: '#ef4444' });
+  numeroFlutuante(token.id, texto, '#ef4444');
+  mandaParaMesa('fx', { tok: token.id, txt: texto, cor: '#ef4444' });
   registraNoResumo({ tok: token.id, v: tot, cura: false, s: COMBATE.fonte, ko: a0 > 0 && ficha.pv.atual <= 0, oid: COMBATE.ref || null });
   const fer = contas.ferido === 'mortal' ? ' · 💀 Mortalmente ferido' : contas.ferido === 'grave' ? ' · Gravemente ferido (−2)' : '';
   mostraRolagem({
     label: 'Dano recebido' + (de ? ' · de ' + de : ''),
-    total: tx,
+    total: texto,
     det: esc(ficha.nome + ': ' + P.txt + dfl + cr + ' · ' + ficha.pv.atual + '/' + contas.pv + ' PV' + fer)
   });
   publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(P.txt + dfl + cr + fer), mudo: false });
@@ -468,12 +472,12 @@ function cpDanoAtaqueToken(token, v, de, q) {
   const hp = g.pv,
     cond = [...(dados.cond || [])];
   salvaDadosDoToken(token, { hp, ...(crit ? { crit } : {}), ...(semCab ? {} : { [kc]: P.abl ? Math.max(0, pb - P.abl) : dados[kc] }), cond });
-  const tx = '−' + tot;
-  numeroFlutuante(token.id, tx, '#ef4444');
-  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: '#ef4444' });
+  const texto = '−' + tot;
+  numeroFlutuante(token.id, texto, '#ef4444');
+  mandaParaMesa('fx', { tok: token.id, txt: texto, cor: '#ef4444' });
   registraNoResumo({ tok: token.id, v: tot, cura: false, s: COMBATE.fonte, ko: hp0 > 0 && hp <= 0 });
   const st = +dados.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+dados.max / 2) ? ' · Gravemente ferido' : '') : '';
-  avisaNaMesa(infoDoToken(token).nome + ': ' + tx + ' PV (' + P.txt + cr + ')' + st);
+  avisaNaMesa(infoDoToken(token).nome + ': ' + texto + ' PV (' + P.txt + cr + ')' + st);
   publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(P.txt + cr + st), mudo: false });
 }
 /* o que a munição (ou a granada incendiária) muda no dano: anti-blindagem, borracha, fogo, expansiva */

@@ -83,7 +83,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - Estado e histórico da frente: `docs/frentes/cyberpunk.md`.
 - Fichas de Cyberpunk têm `sis:'cpr'` e os dados em `f.cp` (ver o comentário no começo da seção
   `/* ================= CYBERPUNK RED ================= */`, perto do fim do aplicativo). **`ehCpr(f)` protege o D&D**:
-  `norm` desvia para `cpArrumaFicha`, `desenhaFicha` para `cpDesenhaFicha`, `desenhaAssistente` para `cpDesenhaCriacao`, `desenhaTomo` para
+  `arrumaFicha` desvia para `cpArrumaFicha`, `desenhaFicha` para `cpDesenhaFicha`, `desenhaAssistente` para `cpDesenhaCriacao`, `desenhaTomo` para
   `cpTomo`; a lista, o "continuar com", a mesa (`mesaFichas`, `ftokMeus`) e o menu da ficha filtram por sistema.
   Qualquer código novo do D&D que percorra `fichas` precisa filtrar `!ehCpr(f)` (ou usar `fichasDoModo`).
 - Catálogo: `src/catalogos/cpr.js` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
@@ -175,6 +175,9 @@ cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Ro
   `node ferramentas/mesmo-codigo.js HEAD mapa.json`, que tem de dar `nenhum`; para mudança só de formato, sem o mapa.
   `python ferramentas/compara-telas.py` desenha 27 telas com o código do `origin/main` e com o atual: tem de dar `diferentes: []`.
   **Achou um nome num registro antigo e ele não existe mais?** A tabela antes → agora está em `docs/nomes-antigos.md`.
+- **Dividir função comprida:** `node ferramentas/extrai-funcao.js plano.json [--so-conferir]` tira um trecho e faz dele uma função com nome,
+  recusando o que não dá para provar que fica igual. `node ferramentas/nomes-locais.js` dá nome a variáveis de uma letra; confira com
+  `node ferramentas/mesmo-codigo.js HEAD --locais`.
 - **Testes pequenos primeiro:** antes de reescrever uma conta da ficha, ponha o caso em `testes/calculos.py`; depois da
   reescrita o resultado tem de ser o mesmo.
 - **Verificador:** `node testes/lint.js` não deixa entrar aviso novo (nome não definido, variável esquecida...).

@@ -74,13 +74,13 @@ function grupoAuto(item) {
   if (d.cat === 'Equipamento' || /pacote|mochila|corda|tocha|saco|barraca|roupa|robe/i.test(item.n)) return 'Equipamento';
   return 'Outros';
 }
-function maestriaAplicavel(ficha, arma, k, contas) {
+function maestriaAplicavel(ficha, arma, ataque, contas) {
   try {
     if (ficha.sis === '2014') return null;
     const M = maestriaDaArma(ficha, arma.nome, arma);
     if (!M) return null;
     const key = Object.keys(PROFS.MPROP).find(q => PROFS.MPROP[q] === M);
-    const mod = contas.m[k.a] || 0;
+    const mod = contas.m[ataque.a] || 0;
     return { k: key, n: M[0], mod, cd: 8 + mod + contas.pb, tp: tiposDe(arma.tipo)[0] || arma.tipo || '' };
   } catch (e) {
     return null;
@@ -242,24 +242,24 @@ const ARMADURA_FOR = { malha: 13, talas: 15, placas: 15 },
   ARMADURAS_BARULHENTAS = ['acolchoada', 'brunea', 'meia', 'aneis', 'malha', 'talas', 'placas'];
 function avisoArmadura(ficha, contas) {
   const v14 = ficha.sis === '2014',
-    L = [],
+    lista = [],
     ar = ARMADURAS[ficha.armadura] || ARMADURAS.nenhuma;
   if (contas.trArm)
-    L.push([
+    lista.push([
       1,
       `Sem treino em armadura ${CATEGORIA_DA_ARMADURA[ar[2]]}: desvantagem em testes de atributo, salvaguardas e ataques de Força e Destreza, e você não pode` +
         ` conjurar magias. As rolagens já aplicam a desvantagem.`
     ]);
   if (contas.trEsc)
-    L.push([
+    lista.push([
       1,
       v14 ? 'Sem proficiência com escudo: você sofre as mesmas penalidades de armadura sem proficiência.' : 'Sem treino com escudo: ele não soma à sua CA.'
     ]);
-  if (contas.forBaixa) L.push([1, `Força abaixo de ${contas.forReq} para esta armadura: −3 m de deslocamento.`]);
-  if (contas.furtDes) L.push([0, 'Esta armadura dá desvantagem em Furtividade (já aplicada na rolagem).']);
-  return L.map(
-    ([w, t]) => `<p style="margin:8px 0 0;font-size:13px;${w ? 'color:var(--acc)' : ''}" class="${w ? '' : 'mute'}">${w ? '⚠ ' : ''}${esc(t)}</p>`
-  ).join('');
+  if (contas.forBaixa) lista.push([1, `Força abaixo de ${contas.forReq} para esta armadura: −3 m de deslocamento.`]);
+  if (contas.furtDes) lista.push([0, 'Esta armadura dá desvantagem em Furtividade (já aplicada na rolagem).']);
+  return lista
+    .map(([w, t]) => `<p style="margin:8px 0 0;font-size:13px;${w ? 'color:var(--acc)' : ''}" class="${w ? '' : 'mute'}">${w ? '⚠ ' : ''}${esc(t)}</p>`)
+    .join('');
 }
 function treinoHTML(f, contas) {
   const A = treinoDe({ ...f, treinoX: {} }),
@@ -651,7 +651,7 @@ const SITUACAO_ERRO = { preciso: 1, golpeg: 1, golpecq: 1, mirafoc: 1 };
 function situacaoErro(ficha, w, src, alvo, falta, refaz) {
   const contas = calcula(ficha);
   if (!situacaoLigada(src)) return;
-  const L = danosExtras(ficha, contas)
+  const lista = danosExtras(ficha, contas)
     .filter(d => SITUACAO_ERRO[d.id] && modoDaOportunidade(ficha, d.id) !== 'n')
     .map(d => {
       const R_ = recursosDaFicha(ficha, contas).find(x => x.id === d.gastaAtk),
@@ -660,20 +660,20 @@ function situacaoErro(ficha, w, src, alvo, falta, refaz) {
       return { d, q, mx };
     })
     .filter(x => x.q > 0 && x.mx >= falta);
-  if (!L.length) return;
-  COMBATE.sitE = { refaz, L, f: ficha.id };
+  if (!lista.length) return;
+  COMBATE.sitE = { refaz, L: lista, f: ficha.id };
   {
     const tt = $('#toast');
     if (tt) tt.classList.remove('show');
   }
-  const un = L.length === 1 && modoDaOportunidade(ficha, L[0].d.id) === 's';
+  const un = lista.length === 1 && modoDaOportunidade(ficha, lista[0].d.id) === 's';
   if (un) {
-    act.siterro({ dataset: { v: L[0].d.id } });
+    act.siterro({ dataset: { v: lista[0].d.id } });
     return;
   }
   abreJanela(
     `<h3>🎯 Errou por pouco</h3><p>O ataque contra <b>${esc(nomeVisto(alvo))}</b> quase acertou. Quer usar algo?</p>` +
-      (`<div style="display:grid;gap:8px">${L.map(x => `<button class="btn" data-a="siterro" data-v="${x.d.id}" style="justify-content:space-between"><span>${esc(x.d.n)}</span>` + `<b>${x.d.hit ? '+' + x.d.hit : '+' + x.d.hitD} <small class="mute">(restam ${x.q})</small></b></button>`).join('')}<button` +
+      (`<div style="display:grid;gap:8px">${lista.map(x => `<button class="btn" data-a="siterro" data-v="${x.d.id}" style="justify-content:space-between"><span>${esc(x.d.n)}</span>` + `<b>${x.d.hit ? '+' + x.d.hit : '+' + x.d.hitD} <small class="mute">(restam ${x.q})</small></b></button>`).join('')}<button` +
         ` class="btn ghost" data-a="fechamodal">Deixar errar</button>`) +
       `</div>`
   );
@@ -729,25 +729,25 @@ function reacaoLista(ficha, contas) {
   return [...vis];
 }
 function reacaoConfigHTML(ficha, contas) {
-  let L = [];
+  let lista = [];
   try {
-    L = reacaoLista(ficha, contas);
+    lista = reacaoLista(ficha, contas);
   } catch (e) {}
-  if (!L.length) return '';
+  if (!lista.length) return '';
   return (
-    `<details class="pvmax reacfg" data-pko="reacfg"${livrosAbertos.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${L.filter(x => !x[1]).length} de` +
-    ` ${L.length} prontas)</span>` +
+    `<details class="pvmax reacfg" data-pko="reacfg"${livrosAbertos.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${lista.filter(x => !x[1]).length} de` +
+    ` ${lista.length} prontas)</span>` +
     (`</summary><p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com a iniciativa rolando, o site pergunta na hora certa: depois` +
-      ` do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${L.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reacaoSelecionado(n, modoDaReacao(ficha, n))}</div>`).join('')}</details>`)
+      ` do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${lista.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reacaoSelecionado(n, modoDaReacao(ficha, n))}</div>`).join('')}</details>`)
   );
 }
 function situacaoConfigHTML(ficha, c) {
-  const L = danosExtras(ficha, c).filter(d => OPORTUNIDADES_DE_DANO[d.id] || SITUACAO_ERRO[d.id]);
-  if (!L.length) return '';
+  const lista = danosExtras(ficha, c).filter(d => OPORTUNIDADES_DE_DANO[d.id] || SITUACAO_ERRO[d.id]);
+  if (!lista.length) return '';
   return (
     `<details class="pvmax sitcfg" data-pko="sitcfg"${livrosAbertos.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
     (`<p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com o combate ligado, o site percebe quando cada recurso vale. Escolha` +
-      ` o que ele faz.</p>${L.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${situacaoSelecionado(modoDaOportunidade(ficha, d.id))}</select>` + `</label>`).join('')}</details>`)
+      ` o que ele faz.</p>${lista.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${situacaoSelecionado(modoDaOportunidade(ficha, d.id))}</select>` + `</label>`).join('')}</details>`)
   );
 }
 
@@ -756,7 +756,7 @@ const ARMAS_PESADAS = ['Alabarda', 'Espada grande', 'Glaive', 'Machado grande', 
 const nivelNaClasse = (f, k) => (f.classes || []).filter(x => x.c === k).reduce((s, x) => s + (+x.n || 0), 0),
   subclasseSemPacote = (sk, v14) => String(sk || '').replace(v14 ? /^(phb14|xge14|tce14|scag14|dmo14)_/ : /^(xge|tce|scag)_/, ''),
   subclasseDe = (f, k) => subclasseSemPacote(((f.classes || []).find(x => x.c === k) || {}).sk, f.sis === '2014');
-function dadosDaArma(w, k) {
+function dadosDaArma(w, ataque) {
   const b = armaBase(w) || '',
     p = w.props || [];
   return {
@@ -764,7 +764,7 @@ function dadosDaArma(w, k) {
     corpo: w.flag !== 'r',
     acui: w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(b),
     pes: p.includes('pesada') || ARMAS_PESADAS.includes(b),
-    forca: k.a === 'for'
+    forca: ataque.a === 'for'
   };
 }
 function espacosLivres(ficha, contas) {
@@ -785,10 +785,10 @@ function danoExtraLigado(ficha, o) {
   }
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
 }
-function extrasDoAtaque(ficha, contas, w, k) {
-  const arma = dadosDaArma(w, k),
+function extrasDoAtaque(ficha, contas, w, ataque) {
+  const arma = dadosDaArma(w, ataque),
     o = { e: [], hit: 0, labs: [], labsA: [], gasta: [], off: [], hitD: [], adv: false, gAtk: [], offAtk: [] };
-  const sit_ = k && k.sit;
+  const sit_ = ataque && ataque.sit;
   danosExtras(ficha, contas).forEach(d => {
     if (!danoExtraLigado(ficha, d)) return;
     if (
@@ -814,11 +814,11 @@ function extrasDoAtaque(ficha, contas, w, k) {
         o.gasta.push({ res: 'destgr' });
         o.off.push(d.id);
       } else {
-        const lv = v[0] === 'p' ? +v.slice(1) : +v;
+        const nivel = v[0] === 'p' ? +v.slice(1) : +v;
         if (!espacosLivres(ficha, contas).map(String).includes(v)) return;
-        e = d.e(lv);
+        e = d.e(nivel);
         if (ficha.dmgX[d.id + 'MV']) e += '+1d8';
-        o.gasta.push(v[0] === 'p' ? { pacto: 1 } : { slot: lv });
+        o.gasta.push(v[0] === 'p' ? { pacto: 1 } : { slot: nivel });
         o.off.push(d.id);
       }
     } else if (d.gasta) {
@@ -849,18 +849,18 @@ function extrasDoAtaque(ficha, contas, w, k) {
     }
   });
   /* dados a mais só no crítico corpo a corpo: Crítico Brutal (bárbaro 2014: 1/2/3 no 9º/13º/17º) e Ataques Selvagens (meio-orc 2014) */
-  if (arma.corpo && ficha.sis === '2014' && k) {
+  if (arma.corpo && ficha.sis === '2014' && ataque) {
     const nb = nivelNaClasse(ficha, 'barbaro'),
       q = (nb >= 17 ? 3 : nb >= 13 ? 2 : nb >= 9 ? 1 : 0) + (/meio_orc$/.test(ficha.especie || '') ? 1 : 0),
-      dd = String(k.dmg || '').match(/\d*d(\d+)/);
+      dd = String(ataque.dmg || '').match(/\d*d(\d+)/);
     if (q && dd) o.cx = q + 'd' + dd[1] + 'c';
   }
   return o;
 }
-function bonusAtaque(X) {
+function bonusAtaque(extras) {
   let v = 0;
   const p = [];
-  ((X && X.pA) || []).forEach(d => {
+  ((extras && extras.pA) || []).forEach(d => {
     let t = d.n;
     if (d.hit) t += ' ' + comSinal(d.hit);
     if (d.hitD) {
@@ -873,9 +873,9 @@ function bonusAtaque(X) {
     if (d.adv) t += ' (vantagem)';
     p.push(t);
   });
-  if (!(X && X.pA) && X && X.hitD && X.hitD.length) {
+  if (!(extras && extras.pA) && extras && extras.hitD && extras.hitD.length) {
     try {
-      const r = rolaExpressao(X.hitD.join('+'));
+      const r = rolaExpressao(extras.hitD.join('+'));
       v += r.total;
       p.push(r.det);
     } catch (e) {}
@@ -905,10 +905,10 @@ const RECURSOS_DE_USAR = {
   incans: { k: 'temp', eco: '', ic: '🌿' }
 };
 /* recursos que devolvem espaços de magia: Recuperação Arcana, Recuperação Natural, Astúcia Mágica */
-function recargaDe(f, r) {
-  if (r.id === 'recup') return { orc: Math.ceil(nivelNaClasse(f, 'mago') / 2), max: 5 };
-  if (/^Recuperação Natural(?! \(magia)/.test(r.n || '') && nivelNaClasse(f, 'druida')) return { orc: Math.ceil(nivelNaClasse(f, 'druida') / 2), max: 5 };
-  if (r.id === 'astucia') return { pact: 1 };
+function recargaDe(f, recurso) {
+  if (recurso.id === 'recup') return { orc: Math.ceil(nivelNaClasse(f, 'mago') / 2), max: 5 };
+  if (/^Recuperação Natural(?! \(magia)/.test(recurso.n || '') && nivelNaClasse(f, 'druida')) return { orc: Math.ceil(nivelNaClasse(f, 'druida') / 2), max: 5 };
+  if (recurso.id === 'astucia') return { pact: 1 };
   return null;
 }
 /* magia que uma característica deixa conjurar de graça: nome da magia (sem acento) → recurso(s) que pagam; vale o primeiro que a ficha tiver */
@@ -957,7 +957,7 @@ function desligaDanoExtra(ids) {
 }
 function danosExtrasHTML(ficha, contas) {
   const L = danosExtras(ficha, contas);
-  const lv = espacosLivres(ficha, contas);
+  const nivel = espacosLivres(ficha, contas);
   const chips = L.map(d => {
     const on = danoExtraLigado(ficha, d),
       ex =
@@ -976,8 +976,8 @@ function danosExtrasHTML(ficha, contas) {
       const v = on ? String(ficha.dmgX[d.id]) : '',
         gr = d.id === 'smite' && ficha.sis !== '2014' && usosLivres(ficha, contas, 'destgr');
       return `<div style="flex-basis:100%"><span class="mute" style="font-size:13px">${esc(d.n)}:</span> ${gr ? `<button class="chip${v === 'g' ? ' on' : ''}" data-a="dxslot" data-v="g" title="Uso grátis (1× por descanso longo)">Grátis · ${d.e(1)}</button> ` : ''}${
-        lv.length
-          ? lv
+        nivel.length
+          ? nivel
               .map(l => {
                 const L2 = String(l)[0] === 'p' ? +String(l).slice(1) : l;
                 return (

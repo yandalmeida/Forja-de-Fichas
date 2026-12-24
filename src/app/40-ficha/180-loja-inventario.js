@@ -147,9 +147,9 @@ function categoriaNaLoja(d, k) {
 function itensDaLoja() {
   if (fichaAberta() && ehSw(fichaAberta())) return swLojaItens(); /* SW5e: equipamento do SW5e em créditos */
   if (LOJA.lista) return LOJA.lista;
-  const L = [];
+  const lista = [];
   ARMAS_DND.forEach((x, i) =>
-    L.push({
+    lista.push({
       id: 'w' + i,
       kind: 'w',
       k: i,
@@ -174,7 +174,7 @@ function itensDaLoja() {
   armaduraDoModo(fichaAberta())
     .filter(([k]) => k !== 'nenhuma')
     .forEach(([k, v]) =>
-      L.push({
+      lista.push({
         id: 'a' + k,
         kind: 'a',
         k,
@@ -192,7 +192,7 @@ function itensDaLoja() {
           ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
       })
     );
-  L.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA', en: nomeEmIngles('armadura', 'escudo') });
+  lista.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA', en: nomeEmIngles('armadura', 'escudo') });
   Object.entries(TALENTOS_E_ITENS.I).forEach(([k, d]) => {
     if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
     const cat = categoriaNaLoja(d, k),
@@ -208,7 +208,7 @@ function itensDaLoja() {
     if (pr == null && d.preco != null) pr = +d.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
     if (pr == null) pr = rar ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
     const base = EH_ARMADURA_ANTIGA.test(k) ? 'a' : d.arma !== undefined ? 'w' : EH_ESCUDO_ANTIGO.test(k) ? '' : '';
-    L.push({
+    lista.push({
       id: 'i' + k,
       kind: 'i',
       k,
@@ -234,7 +234,7 @@ function itensDaLoja() {
       base
     });
   });
-  return (LOJA.lista = L);
+  return (LOJA.lista = lista);
 }
 /* nome em inglês (SRD) para a busca da loja, como nas magias: catálogo equipamento.js */
 function nomeEmIngles(tipo, chave) {

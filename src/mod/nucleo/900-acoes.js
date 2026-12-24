@@ -460,11 +460,11 @@ Object.assign(act, {
     const token = tokenDaFichaAberta(),
       e = token && efeitosDoToken(token).find(x => x.bi);
     if (!e || !ultimaInspiracao) return;
-    const r = rolaExpressao('1' + e.bi),
+    const rolagem = rolaExpressao('1' + e.bi),
       U = ultimaInspiracao;
     ultimaInspiracao = null;
     tiraEfeito(token.id, [e.id]);
-    const O = { label: U.l + ' + Inspiração de Bardo', total: U.t + r.total, det: esc('Era ' + U.t + '; somou ' + r.total + ' (' + e.bi + ').') };
+    const O = { label: U.l + ' + Inspiração de Bardo', total: U.t + rolagem.total, det: esc('Era ' + U.t + '; somou ' + rolagem.total + ' (' + e.bi + ').') };
     mostraRolagem({ ...O, mudo: true });
     publicaNaMesa(O);
   },
@@ -560,14 +560,14 @@ Object.assign(act, {
       i = +b.dataset.v,
       item = f.itens[i],
       d = TALENTOS_E_ITENS.I[item.k];
-    const r = rolaExpressao(d.uso);
+    const rolagem = rolaExpressao(d.uso);
     mudaFicha(ficha => {
-      ficha.pv.atual = Math.min(calcula(ficha).pv, ficha.pv.atual + r.total);
+      ficha.pv.atual = Math.min(calcula(ficha).pv, ficha.pv.atual + rolagem.total);
       if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
       item.q = (+item.q || 1) - 1;
       if (item.q <= 0) ficha.itens.splice(i, 1);
     });
-    mostraRolagem({ label: item.n, total: '+' + r.total, det: r.det + ' · PV aplicados' });
+    mostraRolagem({ label: item.n, total: '+' + rolagem.total, det: rolagem.det + ' · PV aplicados' });
   },
   itq(botao) {
     mudaFicha(f => {
@@ -707,10 +707,10 @@ Object.assign(act, {
             f.fe[k].u = { ...u, id: e.id };
             if (n) f.fe[k].n = n;
           }
-        (f.feats || []).forEach(t => {
-          if (t.u && t.u.id === e.id) {
-            t.u = { ...u, id: e.id };
-            if (n) t.n = n;
+        (f.feats || []).forEach(caracteristica => {
+          if (caracteristica.u && caracteristica.u.id === e.id) {
+            caracteristica.u = { ...u, id: e.id };
+            if (n) caracteristica.n = n;
           }
         });
       } else gravaResumoEditado(f, e.o, n || e.o.n, u);
@@ -787,21 +787,21 @@ Object.assign(act, {
     const e = caracteristicaEditada,
       txt = $('#ed-t').value,
       n = $('#ed-n') ? $('#ed-n').value.trim() : '',
-      lv = $('#ed-l') ? $('#ed-l').value : '';
+      nivel = $('#ed-l') ? $('#ed-l').value : '';
     fechaJanela();
     if (e.tipo === 'tal') {
       const ficha = fichaAberta(),
-        t = ficha.tl[e.i];
+        talento = ficha.tl[e.i];
       if (e.hb) {
-        const criacao = CRIACOES[t.k.slice(3)];
+        const criacao = CRIACOES[talento.k.slice(3)];
         if (n) criacao.nome = n;
         criacao.r = txt;
         criacao.updatedAt = Date.now();
         gravaCriacoes();
         registraCriacoes();
         if (typeof enviaCriacao === 'function') enviaCriacao(criacao.id);
-        if (n) t.n = n;
-        delete t.rx;
+        if (n) talento.n = n;
+        delete talento.rx;
         salvaFicha(ficha);
         desenhaFicha();
       } else
@@ -824,7 +824,7 @@ Object.assign(act, {
         if (e.i < 0) f.feats.push(t);
         if (n) t.n = n;
         t.t = txt;
-        t.nv = +lv || '';
+        t.nv = +nivel || '';
         if (gg.g) t.g = gg.g;
         else delete t.g;
         if (gg.de) t.de = gg.de;
@@ -854,7 +854,7 @@ Object.assign(act, {
           keep = {};
         for (const q in old) if (!['ca', 'sv', 'chk', 'atkMag', 'cd', 'set', 'mcl', 'res', 'imu'].includes(q)) keep[q] = old[q];
         const fx = Object.keys({ ...keep, ...(ix.fx || {}) }).length ? { ...keep, ...(ix.fx || {}) } : null,
-          mx = ix.mx;
+          maximo = ix.mx;
         item.kg = ix.kg;
         item.sintReq = ix.sr;
         if (!item.sintReq) item.sint = false;
@@ -865,9 +865,9 @@ Object.assign(act, {
           if (ix.pw.length && !tp) item.eq = true;
         }
         if (fx && !tinha) item.eq = true;
-        if (mx !== (+item.max || 0)) {
-          item.max = mx;
-          item.cg = Math.min(+item.cg || 0, mx) || mx;
+        if (maximo !== (+item.max || 0)) {
+          item.max = maximo;
+          item.cg = Math.min(+item.cg || 0, maximo) || maximo;
         }
       }
       salvaFicha(ficha);
@@ -984,17 +984,17 @@ Object.assign(act, {
   },
   munrec(botao) {
     let r = 0,
-      nm = '';
+      nome = '';
     mudaFicha(f => {
       const item = (f.itens || []).find(y => y.mid === botao.dataset.v);
       if (item) {
         r = Math.floor((+item.mg || 0) / 2);
-        nm = item.n;
+        nome = item.n;
         item.q = (+item.q || 0) + r;
         item.mg = 0;
       }
     });
-    if (r) mostraRolagem({ label: nm, total: '+' + r, det: 'Metade do que foi disparado, recuperada.' });
+    if (r) mostraRolagem({ label: nome, total: '+' + r, det: 'Metade do que foi disparado, recuperada.' });
   },
   munsem() {
     fechaJanela();

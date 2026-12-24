@@ -242,18 +242,18 @@ function cpRolaDado(base, rnd = Math.random, semImp = false) {
 /* marca invisível "1d10[6,3]" para os dados 3D (o núcleo lê esse formato no detalhe da rolagem); quem lê a tela não vê */
 const cpDadosMarca = (faces, valores) => (valores.length ? `<span hidden>${valores.length}d${faces}[${valores.join(',')}]</span>` : '');
 /* Mostra a conta inteira da rolagem: 1d10 (com explosão ou implosão) + cada bônus = total */
-function cpConta(r, termos) {
+function cpConta(rolagem, termos) {
   const sg = v => (v < 0 ? ' − ' : ' + '),
     num = v => Math.abs(v),
-    d0 = r.d[0];
-  let dado = r.explode ? `(<b>10</b> + <b>${r.d[1]}</b>)` : r.implode ? `(<b>1</b> − <b>${r.d[1]}</b>)` : `<b>${d0}</b>`;
+    d0 = rolagem.d[0];
+  let dado = rolagem.explode ? `(<b>10</b> + <b>${rolagem.d[1]}</b>)` : rolagem.implode ? `(<b>1</b> − <b>${rolagem.d[1]}</b>)` : `<b>${d0}</b>`;
   const ts = termos.map(([n, v], k) => `${sg(v)}${esc(n)} <b>${num(v)}</b>`).join('');
-  const nota = r.explode
+  const nota = rolagem.explode
     ? '<br><small class="cpnota">Tirou 10 no d10: explodiu e rolou mais 1d10 para somar.</small>'
-    : r.implode
+    : rolagem.implode
       ? '<br><small class="cpnota">Tirou 1 no d10: implodiu e rolou mais 1d10 para tirar.</small>'
       : '';
-  return `<span class="cpconta">1d10 ${dado}${ts} = <b>${r.total}</b></span>${nota}${cpDadosMarca(10, r.d)}`;
+  return `<span class="cpconta">1d10 ${dado}${ts} = <b>${rolagem.total}</b></span>${nota}${cpDadosMarca(10, rolagem.d)}`;
 }
 function cpNomeDoPapel(k) {
   return ((window.CPR && CPR.PAPEIS[k]) || {}).n || '';

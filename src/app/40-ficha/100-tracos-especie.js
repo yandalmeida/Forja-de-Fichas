@@ -48,10 +48,10 @@ function especieHTML(ficha, contas) {
           `${especie.nota ? `<p style="margin:0">${esc(especie.nota)}</p>` : ''}${caracteristicaLista(ficha, 'e')}${caracteristicaBotaoEspecie(ficha)}${caracteristicasRemovidasHTML(ficha, 'e')}</div>`
       : '';
   const ER = nivelMaximo(ficha) > 20 && window.EPICO.RACA[ficha.especie + (ficha.sis === '2014' && window.EPICO.RACA[ficha.especie + '_14'] ? '_14' : '')],
-    tt = ER ? [...(tracos.tr || []), [ER[0] + ' (épico)', ER[1], 25]] : tracos.tr || [],
+    titulo = ER ? [...(tracos.tr || []), [ER[0] + ' (épico)', ER[1], 25]] : tracos.tr || [],
     lv = contas.lvl,
-    on = tt.filter(x => !x[2] || lv >= x[2]),
-    pr = tt.filter(x => x[2] && lv < x[2]);
+    on = titulo.filter(x => !x[2] || lv >= x[2]),
+    pr = titulo.filter(x => x[2] && lv < x[2]);
   const rr = recursosDaEspecie(ficha, tracos),
     sen = [
       tracos.dv ? 'Visão no escuro ' + tracos.dv + ' m' : '',
@@ -101,14 +101,14 @@ function especieHTML(ficha, contas) {
 }
 function especieExtrasHTML(ficha, contas, tracos, sp) {
   let o = '';
-  const lv = contas.lvl;
+  const nivel = contas.lvl;
   if ((tracos.mag || []).length)
     o +=
       `<div style="margin-top:10px"><b style="font-size:14px">Magias da espécie</b>` +
       tracos.mag
         .map((m, i) => {
           const tem = ficha.magias.some(x => String(x.nome).toLowerCase() === m.n.toLowerCase()),
-            ok = lv >= m.nv,
+            ok = nivel >= m.nv,
             d = MAGIAS_DND.porNome[m.n.toLowerCase()];
           return (
             `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">` +

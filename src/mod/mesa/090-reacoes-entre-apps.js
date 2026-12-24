@@ -97,10 +97,10 @@ const mandaReacao = (p, u) => {
 function ligaReacoesPedidas() {
   if (!REACOES_PEDIDAS.tm) REACOES_PEDIDAS.tm = setInterval(contaTempoDaReacao, 300);
 }
-function pedeReacao(tp, ds, L, esp) {
+function pedeReacao(tipo, ds, L, esp) {
   return new Promise(res => {
     const id = 'rp' + uid(),
-      S = { id, tp, esp, m: new Map(L.map(t => [t.id, 0])), ini: Date.now(), ate: Date.now() + TEMPO_DO_PEDIDO },
+      S = { id, tp: tipo, esp, m: new Map(L.map(t => [t.id, 0])), ini: Date.now(), ate: Date.now() + TEMPO_DO_PEDIDO },
       us = [...new Set(L.map(donoDaReacao))];
     S.fim = r => {
       if (!REACOES_PEDIDAS.ped.delete(id)) return;
@@ -110,7 +110,7 @@ function pedeReacao(tp, ds, L, esp) {
       res(r);
     };
     REACOES_PEDIDAS.ped.set(id, S);
-    L.forEach(t => mandaReacao({ k: 'q', id, tp, e: t.id, ds }, donoDaReacao(t)));
+    L.forEach(t => mandaReacao({ k: 'q', id, tp: tipo, e: t.id, ds }, donoDaReacao(t)));
     ligaReacoesPedidas();
     contaTempoDaReacao();
   });
@@ -339,13 +339,18 @@ function opcoesDeContramagica(token) {
   if (f) {
     const M = magiaMaisBarata(f, c, 'contramágica');
     if (!M) return [];
-    const st = contaDaMagia(f, c, f.magias[M.i]),
+    const conta = contaDaMagia(f, c, f.magias[M.i]),
       v14 = f.sis === '2014',
-      b = { i: M.i, sis: v14 ? '2014' : '2024', dc: st.dc, md: st.md + (v14 && opcoesDeFeitico(f).some(x => /^Abjuração Aprimorada$/i.test(x.n)) ? c.pb : 0) };
-    if (!v14) return [{ ...b, modo: M.modo, lv: M.lv, n: 'Contramágica', d: 'salvaguarda de CON, CD ' + st.dc + ' · gasta ' + M.tx }];
+      b = {
+        i: M.i,
+        sis: v14 ? '2014' : '2024',
+        dc: conta.dc,
+        md: conta.md + (v14 && opcoesDeFeitico(f).some(x => /^Abjuração Aprimorada$/i.test(x.n)) ? c.pb : 0)
+      };
+    if (!v14) return [{ ...b, modo: M.modo, lv: M.lv, n: 'Contramágica', d: 'salvaguarda de CON, CD ' + conta.dc + ' · gasta ' + M.tx }];
     const O = [],
-      tx = 'até o ';
-    if (M.modo === 'uso') O.push({ ...b, modo: 'uso', lv: 3, n: 'Contramágica sem espaço', d: tx + '3º é automático' });
+      texto = 'até o ';
+    if (M.modo === 'uso') O.push({ ...b, modo: 'uso', lv: 3, n: 'Contramágica sem espaço', d: texto + '3º é automático' });
     c.slots.forEach((q, j) => {
       const L = j + 1;
       if (L >= 3 && q - (+f.slots[L] || 0) > 0)
@@ -354,11 +359,11 @@ function opcoesDeContramagica(token) {
           modo: 'slot',
           lv: L,
           n: 'Contramágica com espaço de ' + L + 'º',
-          d: tx + L + 'º é automático; acima, teste ' + comSinal(b.md) + ' contra CD 10 + círculo'
+          d: texto + L + 'º é automático; acima, teste ' + comSinal(b.md) + ' contra CD 10 + círculo'
         });
     });
     if (c.pact && c.pact.lv >= 3 && c.pact.q - (+f.pactUsed || 0) > 0)
-      O.push({ ...b, modo: 'pact', lv: c.pact.lv, n: 'Contramágica com espaço de pacto', d: tx + c.pact.lv + 'º é automático' });
+      O.push({ ...b, modo: 'pact', lv: c.pact.lv, n: 'Contramágica com espaço de pacto', d: texto + c.pact.lv + 'º é automático' });
     return O;
   }
   const m = infoDoToken(token).mon;
@@ -440,7 +445,7 @@ function opcoesDeCa(E, token, d) {
   return reacaoMonstro(token, 1, d.q).filter(o => o.ac);
 }
 function quemReageACa(src, ids, ATQ, ds) {
-  const L = [];
+  const lista = [];
   ids.forEach(id => {
     const token = MAPA.toks.get(id),
       q = ATQ[id];
@@ -452,9 +457,9 @@ function quemReageACa(src, ids, ATQ, ds) {
       for (const e of MAPA.toks.values())
         if (e.id !== id && podeAjudar(e, token) && (fichaEscondida(e) ? metrosEntre(e, token) <= 18.01 : opcoesDeCa(e, token, d).length)) E.push(e);
     } catch (e) {}
-    if (E.length) L.push({ t: token, d, E });
+    if (E.length) lista.push({ t: token, d, E });
   });
-  return L;
+  return lista;
 }
 async function acaoUm(x) {
   let L = x.E,
@@ -544,15 +549,15 @@ function acaoUsa(x, o, resp) {
   if (typeof r !== 'object') r = { v: r, tx: '' };
   reacaoPaga(token, o, r);
   const er = r.v <= 0,
-    tx = r.tx || (er ? 'o ataque errou' : 'o ataque ainda acerta');
+    texto = r.tx || (er ? 'o ataque errou' : 'o ataque ainda acerta');
   if (!token.oculto)
     publicaNaMesa({
       label: infoDoToken(token).nome + ' · ⚡ ' + o.n,
       total: er ? '0' : '⚡',
-      det: esc(tx + (er && r.tx && !/err/.test(r.tx) ? ' · o ataque errou' : ''))
+      det: esc(texto + (er && r.tx && !/err/.test(r.tx) ? ' · o ataque errou' : ''))
     });
   desenhaIniciativa();
-  resp({ v: r.v, tx, n: o.n, ...(r.cr0 ? { cr0: 1 } : {}) });
+  resp({ v: r.v, tx: texto, n: o.n, ...(r.cr0 ? { cr0: 1 } : {}) });
 }
 
 /* ---- revide: reações que são um ataque ---- */
@@ -653,18 +658,18 @@ const fichaEscondida = E => !!E.membro && !fichaDoMembro(E.membro).f;
 const ajudaSo = (L, q) => (q && q.ac ? L.filter(o => !o.ac) : L);
 function ajudaSegura(token, it) {
   if (!SESSAO || !regraLigada('aju') || !(it.v > 0) || !MAPA.toks.has(token.id)) return false;
-  let L = [],
+  let lista = [],
     certo = false;
   try {
-    L = [...MAPA.toks.values()].filter(
+    lista = [...MAPA.toks.values()].filter(
       E => podeAjudar(E, token) && (fichaEscondida(E) ? metrosEntre(E, token) <= 18.01 : ajudaSo(opcoesDeAjuda(E, token, it), it.q).length && (certo = true))
     );
   } catch (e) {}
-  if (!L.length) return false;
+  if (!lista.length) return false;
   ajudasVistas.add(it.id);
   ajudaGrava([...ajudaLe(), it]);
   if (certo) avisaNaMesa('🤝 ' + infoDoToken(token).nome + ' foi atingido: um aliado pode proteger.');
-  pedeReacao('aj', { t: token.id, v: it.v, tipo: it.tipo, de: it.de, cr: it.cr, q: it.q }, L).then(R => ajudaFim(it, R));
+  pedeReacao('aj', { t: token.id, v: it.v, tipo: it.tipo, de: it.de, cr: it.cr, q: it.q }, lista).then(R => ajudaFim(it, R));
   return true;
 }
 const semCritico = it => ({ ...it, cr: 0, q: it.q ? { ...it.q, vt: 0 } : null });
@@ -744,7 +749,7 @@ function monstroConjura(tid, i, livre) {
     { src: token }
   );
 }
-function monstroMagiaVai(token, m, G, x, d, ar, ant) {
+function monstroMagiaVai(token, m, G, x, magiaDoLivro, ar, ant) {
   conjuracaoReage(token);
   const nome = infoDoToken(token).nome,
     lab = x.n + (x.lv > x.nv ? ' (' + x.lv + 'º)' : ''),
@@ -755,29 +760,29 @@ function monstroMagiaVai(token, m, G, x, d, ar, ant) {
     ef = null,
     M = null;
   const al = [...MAPA.alvos].filter(id => MAPA.toks.has(id)),
-    D = d || {};
+    D = magiaDoLivro || {};
   if (D.conc) {
     const c = (token.dados || {}).cond || [];
     [...MAPA.toks.values()].forEach(k => {
-      const L = efeitosDoToken(k).filter(e => e.conc && e.src === token.id);
-      if (L.length)
+      const lista = efeitosDoToken(k).filter(e => e.conc && e.src === token.id);
+      if (lista.length)
         tiraEfeito(
           k.id,
-          L.map(e => e.id)
+          lista.map(e => e.id)
         );
     });
     if (!c.includes('concentrando')) salvaDadosDoToken(token, { cond: [...c, 'concentrando'] });
   }
-  if (d) {
+  if (magiaDoLivro) {
     const r14 = regraDe(token) === '2014',
       f = { sis: r14 ? '2014' : '2024' };
     try {
-      dm = danoDaMagia(sp, d, { lvl: vz }, st, x.lv);
+      dm = danoDaMagia(sp, magiaDoLivro, { lvl: vz }, st, x.lv);
     } catch (e) {}
     if (/escolhid|aleat/i.test(D.tipo || '')) D.tipo_ = '';
-    ef = efeitoMagia(f, d, sp);
+    ef = efeitoMagia(f, magiaDoLivro, sp);
     if (efeitoTemX(ef)) {
-      M = efeitoMolde(ef, d, sp, st, d.kind) || null;
+      M = efeitoMolde(ef, magiaDoLivro, sp, st, magiaDoLivro.kind) || null;
       if (M) M.src = token.id;
     }
   }
@@ -798,13 +803,13 @@ function monstroMagiaVai(token, m, G, x, d, ar, ant) {
       cond: cd && q !== 'sempre' ? cd : null,
       ef: M,
       efn: x.n,
-      alc: { ...alcanceMagia(d), mag: 1 },
+      alc: { ...alcanceMagia(magiaDoLivro), mag: 1 },
       after: dm ? { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' } : null
     });
     return;
   }
   if (ar) {
-    const zM = zonaMolde({ sis: regraDe(token) }, d, sp, st, D.kind, dm);
+    const zM = zonaMolde({ sis: regraDe(token) }, magiaDoLivro, sp, st, D.kind, dm);
     if (zM) {
       zM.src = token.id;
       if (zM.rest != null) zM.anc = token.id;
@@ -817,7 +822,7 @@ function monstroMagiaVai(token, m, G, x, d, ar, ant) {
       comecaArea({
         ...ar,
         mg: 1,
-        canto: regraDe(token) === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test(d.n || lab),
+        canto: regraDe(token) === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test(magiaDoLivro.n || lab),
         tok: token.id,
         nome: lab,
         z: zM,
@@ -974,31 +979,33 @@ function desenhaMapaObjetos() {
   const D = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'des' && noAndarAtual(o) && o.dados && Array.isArray(o.dados.pts));
   if (MAPA.dd && !MAPA.dd.bor) D.push({ id: '_dprev', dados: desDe(MAPA.dd) });
   const desH = D.map(o => desSVG(o.dados, o.oculto)).join('');
-  const L = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'area' && noAndarAtual(o) && o.dados && o.dados.a && o.dados.b);
-  if (MAPA.ad) L.push({ id: '_prev', dados: { ...MAPA.ad, f: MAPA.areaF || 'circ', cor: MAPA.areaCor || CORES_DE_AREA[0] } });
-  if (MAPA.aoe && MAPA.aoe.a) L.push({ id: '_aoe', dados: { a: MAPA.aoe.a, b: MAPA.aoe.b, f: MAPA.aoe.f, w: MAPA.aoe.W, cor: '#f97316' } });
+  const lista = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'area' && noAndarAtual(o) && o.dados && o.dados.a && o.dados.b);
+  if (MAPA.ad) lista.push({ id: '_prev', dados: { ...MAPA.ad, f: MAPA.areaF || 'circ', cor: MAPA.areaCor || CORES_DE_AREA[0] } });
+  if (MAPA.aoe && MAPA.aoe.a) lista.push({ id: '_aoe', dados: { a: MAPA.aoe.a, b: MAPA.aoe.b, f: MAPA.aoe.f, w: MAPA.aoe.W, cor: '#f97316' } });
   const na = new Set();
   elemento.innerHTML =
     desH +
-    L.map(o => {
-      const dados = o.dados,
-        geometria = geometriaDaArea(dados),
-        cor = /^#[0-9a-f]{6}$/i.test(dados.cor || '') ? dados.cor : '#ef4444',
-        sel = MAPA.selO === o.id;
-      MAPA.toks.forEach(t => {
-        if (andarDe(t) === (MAPA.and || '') && areaContem(geometria, t.x, t.y)) na.add(t.id);
-      });
-      const st =
-        `fill="${cor}" fill-opacity="${o.id === '_prev' ? 0.28 : 0.22}" stroke="${cor}" stroke-width="${(sel ? 4 : 2.5) / z}"` +
-        `${sel ? ` stroke-dasharray="${8 / z} ${5 / z}"` : ''}`;
-      return (
-        (geometria.k === 'c'
-          ? `<circle cx="${geometria.cx}" cy="${geometria.cy}" r="${geometria.r}" ${st}/>`
-          : `<polygon points="${geometria.pts.map(p => p.join(',')).join(' ')}" ${st}/>`) +
-        (`<text x="${geometria.lx}" y="${geometria.ly - 6 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` +
-          ` font-family="system-ui,sans-serif" font-weight="800">${dados.z && dados.z.n ? esc(dados.z.n) + ' · ' : ''}${geometria.lab}</text>`)
-      );
-    }).join('');
+    lista
+      .map(o => {
+        const dados = o.dados,
+          geometria = geometriaDaArea(dados),
+          cor = /^#[0-9a-f]{6}$/i.test(dados.cor || '') ? dados.cor : '#ef4444',
+          sel = MAPA.selO === o.id;
+        MAPA.toks.forEach(t => {
+          if (andarDe(t) === (MAPA.and || '') && areaContem(geometria, t.x, t.y)) na.add(t.id);
+        });
+        const st =
+          `fill="${cor}" fill-opacity="${o.id === '_prev' ? 0.28 : 0.22}" stroke="${cor}" stroke-width="${(sel ? 4 : 2.5) / z}"` +
+          `${sel ? ` stroke-dasharray="${8 / z} ${5 / z}"` : ''}`;
+        return (
+          (geometria.k === 'c'
+            ? `<circle cx="${geometria.cx}" cy="${geometria.cy}" r="${geometria.r}" ${st}/>`
+            : `<polygon points="${geometria.pts.map(p => p.join(',')).join(' ')}" ${st}/>`) +
+          (`<text x="${geometria.lx}" y="${geometria.ly - 6 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` +
+            ` font-family="system-ui,sans-serif" font-weight="800">${dados.z && dados.z.n ? esc(dados.z.n) + ' · ' : ''}${geometria.lab}</text>`)
+        );
+      })
+      .join('');
   desenhaNotas();
   const ch = [...na].join() !== [...(MAPA.naArea || [])].join();
   MAPA.naArea = na;

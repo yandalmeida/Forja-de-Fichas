@@ -174,11 +174,11 @@ function swLojaItens() {
   const pacotes = ((ficha && ficha.packs) || []).filter(pk => SW_PACOTES[pk]).join() + '|' + !!window.SW5E_EC;
   if (lojaSwAberta && SW_LOJA_DE === pacotes) return lojaSwAberta; // a lista muda com os pacotes que a ficha usa
   SW_LOJA_DE = pacotes;
-  const L = [];
+  const lista = [];
   for (const [k, a] of swArmasDe(ficha))
-    L.push({ id: 's' + k, kind: 'sw', k, n: a.n, cat: 'armas', ic: '⚔', pr: a.preco, kg: a.kg, r: swDanoTxt(a) + (a.ptxt ? ' · ' + a.ptxt : '') });
+    lista.push({ id: 's' + k, kind: 'sw', k, n: a.n, cat: 'armas', ic: '⚔', pr: a.preco, kg: a.kg, r: swDanoTxt(a) + (a.ptxt ? ' · ' + a.ptxt : '') });
   for (const [k, v] of armaduraDoModo(ficha && ehSw(ficha) ? ficha : { mundo: 'sw5e' }))
-    L.push({
+    lista.push({
       id: 'a' + k,
       kind: 'a',
       k,
@@ -191,11 +191,11 @@ function swLojaItens() {
         'CA ' + v[1] + (v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES (máx. 2)' : '') + ' · armadura ' + ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
     });
   for (const [k, e] of swEscudosDe(ficha))
-    L.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
+    lista.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
   for (const [k, d] of Object.entries(TALENTOS_E_ITENS.I))
     if (d && ehPacoteSw(d.pk) && (!SW_PACOTES[d.pk] || pacotes.includes(d.pk)))
-      L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
-  return (lojaSwAberta = L);
+      lista.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
+  return (lojaSwAberta = lista);
 }
 /* entrega de uma compra da loja que só o SW5e tem (armas e escudos); o resto segue o caminho normal da loja */
 function swLojaLeva(ficha, x) {

@@ -247,12 +247,12 @@ function classeDaSubclasseHTML(sw, h) {
   <label>Características</label>` +
       h.feats
         .map(
-          (t, i) =>
+          (caracteristica, i) =>
             `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
-            `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` +
-            `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` +
+            `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(caracteristica.nv)}" aria-label="Nível">` +
+            `<input data-hbl="feats.${i}.n" value="${esc(caracteristica.n)}" placeholder="Nome da característica" aria-label="Nome">` +
             (`<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t"` +
-              ` style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>`) +
+              ` style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(caracteristica.t)}</textarea>`) +
             `</div>`
         )
         .join('') +

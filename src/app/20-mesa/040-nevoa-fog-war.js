@@ -18,9 +18,9 @@ function desfazerTexto(E_) {
   if (E_.ini) P.push('Turno: ' + E_.ini.de + ' → ' + E_.ini.pa);
   const ids = [...new Set(E_.it.map(i => i.id))];
   ids.forEach(id => {
-    const L = E_.it.filter(i => i.id === id),
+    const lista = E_.it.filter(i => i.id === id),
       q = [],
-      g = k => L.find(i => i.k === k);
+      g = k => lista.find(i => i.k === k);
     const hp = g('hp'),
       te = g('temp'),
       co = g('cond'),
@@ -51,10 +51,10 @@ function desfazerTexto(E_) {
     if (g('tam')) q.push('tamanho');
     if (g('oculto')) q.push(g('oculto').d ? 'ocultou' : 'mostrou');
     if (!q.length) {
-      const o = [...new Set(L.map(i => DESFAZER_K[i.k] || 'alteração'))];
+      const o = [...new Set(lista.map(i => DESFAZER_K[i.k] || 'alteração'))];
       if (!E_.ini) q.push(o.slice(0, 2).join(', '));
     }
-    if (q.length) P.push(L[0].nm + ': ' + q.slice(0, 3).join(', '));
+    if (q.length) P.push(lista[0].nm + ': ' + q.slice(0, 3).join(', '));
   });
   E_.pc.forEach(x => P.push(x.nm + ': ' + (x.cura ? '+' : '−') + x.v + ' PV'));
   return P.slice(0, 3).join(' · ') + (P.length > 3 ? ' · mais ' + (P.length - 3) : '') || 'Alteração';
@@ -78,13 +78,13 @@ function desfazerVolta(n) {
     return;
   }
   desenhaDesfazerDoMestre();
-  const tx =
+  const texto =
       '↶ Desfeito: ' +
       esc(F_.length > 1 ? F_.length + ' mudanças' : desfazerTexto(F_[0])) +
       (perd.length ? ' <small>(não deu: ' + esc([...new Set(perd)].join(', ')) + ')</small>' : ''),
     pode = F_.every(E_ => !E_.pc.length && !E_.objs.length);
   desfaz(
-    tx,
+    texto,
     () => {
       if (!pode) return;
       [...F_].reverse().forEach(E_ => {

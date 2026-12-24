@@ -202,15 +202,15 @@ async function puxaRolagens(ini) {
     return;
   }
   if (!r || r.error || !SESSAO) return;
-  const L = (r.data || []).filter(x => +x.id > ultimaRolagem).sort((a, b) => a.id - b.id);
-  if (!L.length) return;
-  L.forEach(x => {
+  const lista = (r.data || []).filter(x => +x.id > ultimaRolagem).sort((a, b) => a.id - b.id);
+  if (!lista.length) return;
+  lista.forEach(x => {
     ultimaRolagem = Math.max(ultimaRolagem, +x.id);
     rolagensDaMesa.unshift(x);
   });
   rolagensDaMesa = rolagensDaMesa.slice(0, 80);
   if (!ini) {
-    const out = L.filter(x => x.user_id !== usuarioLogado.id);
+    const out = lista.filter(x => x.user_id !== usuarioLogado.id);
     // dados 3D: quem está na mesa vê os dados dos outros caindo (as rolagens secretas ficam de fora)
     out
       .filter(x => !x.secreta)
@@ -495,7 +495,7 @@ function regraHTML() {
           'as regras</button></div></div>'
       : '';
   const nv = +(SESSAO.tema.nvl || 0) || +regras.nv,
-    L = [
+    lista = [
       ['Regras', mundoDaMesa(SESSAO) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : textoDaRegra(regras, 'sis')],
       [
         'Nível',
@@ -515,7 +515,7 @@ function regraHTML() {
       (!souMestre && !eu.ficha_id ? '<button class="btn sm pri" data-a="rgficha">+ Criar personagem com estas regras</button>' : '') +
       `</div>`) +
     `</div>
- <dl class="rgl">${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${regras.txt ? `<p class="rgt">${esc(regras.txt)}</p>` : ''}</div>`
+ <dl class="rgl">${lista.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${regras.txt ? `<p class="rgt">${esc(regras.txt)}</p>` : ''}</div>`
   );
 }
 /* opções de cada campo para o sistema da mesa: mesa de SW5e só tem a regra do SW5e; mesa de D&D não oferece o SW5e */
@@ -592,36 +592,38 @@ function minhasMesasHTML() {
   if (minhasMesas === null || Date.now() - relogioDaLista > 60000) {
     if (Date.now() - relogioDaLista > 1500) setTimeout(mesaListaPuxa, 0);
   }
-  const L = [...(minhasMesas || [])]
+  const lista = [...(minhasMesas || [])]
       .filter(x => mundoDaMesa(x) === modoDoSite())
       .sort((a, b) => (SESSAO && b.id === SESSAO.id) - (SESSAO && a.id === SESSAO.id)),
-    outras = (minhasMesas || []).length - L.length,
+    outras = (minhasMesas || []).length - lista.length,
     nota = outras
       ? `<p class="mute" style="margin:8px 0 0;font-size:13px">Você tem ${outras} mesa${outras > 1 ? 's' : ''} de outros sistemas: troque o sistema` +
         ` na tela inicial para ver.</p>`
       : '';
   if (minhasMesas === null) return '<p class="mute" style="margin:0">Carregando suas mesas…</p>';
-  if (!L.length)
+  if (!lista.length)
     return (
       `<p class="mute" style="margin:0">Você ainda não participa de nenhuma mesa${modoDoSite() !== 'dnd' ? ' de ' + SISTEMAS[modoDoSite()].nome : ''}.` +
       ` Entre com o código que o mestre mandou ou crie a sua.</p>` +
       nota
     );
   return (
-    L.map(x => {
-      const fc = x.ficha_id && fichas[x.ficha_id] && !fichas[x.ficha_id].deleted ? fichas[x.ficha_id] : null,
-        ab = !!SESSAO && SESSAO.id === x.id;
-      return (
-        `<div class="sesi${ab ? ' on' : ''}"><button class="sesib" data-a="sesvolta" data-v="${esc(x.id)}">` +
-        `${fc ? avatarFicha(fc) : `<span class="av ic" aria-hidden="true">${x.souMestre ? '👑' : '🎲'}</span>`}<span` +
-        ` class="sesit">` +
-        (`<b>${esc(x.nome || 'Mesa')}</b><small>${x.souMestre ? 'Você é o mestre' : 'Jogador'}` +
-          (fc ? ' · ' + esc(fc.nome || 'Sem nome') : x.souMestre ? '' : ' · sem personagem') +
-          `</small>`) +
-        `<small>Código <span class="sescod">${esc(x.id)}</span></small></span><span class="sesab">${ab ? 'Voltar à mesa' : 'Abrir'}</span>` +
-        `</button>${x.souMestre ? '' : `<button class="btn sm ghost" data-a="sesdeixar" data-v="${esc(x.id)}">Deixar a mesa</button>`}</div>`
-      );
-    }).join('') + nota
+    lista
+      .map(x => {
+        const fc = x.ficha_id && fichas[x.ficha_id] && !fichas[x.ficha_id].deleted ? fichas[x.ficha_id] : null,
+          ab = !!SESSAO && SESSAO.id === x.id;
+        return (
+          `<div class="sesi${ab ? ' on' : ''}"><button class="sesib" data-a="sesvolta" data-v="${esc(x.id)}">` +
+          `${fc ? avatarFicha(fc) : `<span class="av ic" aria-hidden="true">${x.souMestre ? '👑' : '🎲'}</span>`}<span` +
+          ` class="sesit">` +
+          (`<b>${esc(x.nome || 'Mesa')}</b><small>${x.souMestre ? 'Você é o mestre' : 'Jogador'}` +
+            (fc ? ' · ' + esc(fc.nome || 'Sem nome') : x.souMestre ? '' : ' · sem personagem') +
+            `</small>`) +
+          `<small>Código <span class="sescod">${esc(x.id)}</span></small></span><span class="sesab">${ab ? 'Voltar à mesa' : 'Abrir'}</span>` +
+          `</button>${x.souMestre ? '' : `<button class="btn sm ghost" data-a="sesdeixar" data-v="${esc(x.id)}">Deixar a mesa</button>`}</div>`
+        );
+      })
+      .join('') + nota
   );
 }
 const mesaFichas = () =>
@@ -848,7 +850,7 @@ const almanaqueItem = (e, ed, ab, g) =>
   `<div class="almc">${almanaqueCorpo(e, ed)}</div></details>`;
 function almanaqueLista() {
   const edicao = edicaoDoAlmanaque(),
-    L = leAlmanaque(),
+    almanaque = leAlmanaque(),
     A_ = almanaqueBusca(ALMANAQUE.q, edicao);
   if (A_)
     return A_.length
@@ -861,9 +863,9 @@ function almanaqueLista() {
       : `<div class="almz"><b>Nada encontrado para “${esc(ALMANAQUE.q)}”.</b><p class="mute">Tente uma palavra só, como “agarrar”, “descanso” ou “cobertura”.` +
           ` Nomes em inglês também funcionam.</p>` +
           `</div>`;
-  const G = [...new Set(L.map(e => e.g))].filter(g => !ALMANAQUE.cat || g === ALMANAQUE.cat);
+  const G = [...new Set(almanaque.map(e => e.g))].filter(g => !ALMANAQUE.cat || g === ALMANAQUE.cat);
   return G.map(g => {
-    const M = L.filter(e => e.g === g);
+    const M = almanaque.filter(e => e.g === g);
     return `<section class="alms"><h4>${ALMANAQUE_ICONES[M[0].ic] || ''} ${esc(g)}</h4>${M.map(e => almanaqueItem(e, edicao, ALMANAQUE.ab.has(e.i))).join('')}</section>`;
   }).join('');
 }
@@ -1047,15 +1049,15 @@ async function puxaImagens(ini) {
     if (/sessao_imagens|relation|does not exist|schema cache/i.test(r.error.message || '')) mesaImagemDesligado = true;
     return;
   }
-  const L = (r.data || []).filter(x => +x.id > mesaImagemUltimo).sort((a, b) => a.id - b.id);
-  if (!L.length) return;
-  L.forEach(x => {
+  const lista = (r.data || []).filter(x => +x.id > mesaImagemUltimo).sort((a, b) => a.id - b.id);
+  if (!lista.length) return;
+  lista.forEach(x => {
     mesaImagemUltimo = Math.max(mesaImagemUltimo, +x.id);
     imagensDaMesa.unshift(x);
   });
   imagensDaMesa = imagensDaMesa.slice(0, 120);
   if (!ini) {
-    const out = L.filter(x => x.user_id !== usuarioLogado.id);
+    const out = lista.filter(x => x.user_id !== usuarioLogado.id);
     if (out.length && !(view === 'sessao' && abaDaSessao === 'imagens')) {
       mesaImagemNovas += out.length;
       if (view === 'sessao' && abaDaSessao === 'mapa') {

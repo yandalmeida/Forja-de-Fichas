@@ -199,11 +199,11 @@ function registraCriacoes() {
             r: criacao.r || ''
           };
         if (criacao.tipo === 'mag') {
-          const nm = (criacao.nome || 'Magia').trim();
-          if (MAGIAS_DND.porNome[nm.toLowerCase()]) return;
-          const s = registraMagiaCriada(criacao, nm);
+          const nome = (criacao.nome || 'Magia').trim();
+          if (MAGIAS_DND.porNome[nome.toLowerCase()]) return;
+          const s = registraMagiaCriada(criacao, nome);
           MAGIAS_DND.lista.push(s);
-          MAGIAS_DND.porNome[nm.toLowerCase()] = s;
+          MAGIAS_DND.porNome[nome.toLowerCase()] = s;
         }
         if (criacao.tipo === 'esp') registraEspecies(criacao, k);
         registraAntecedenteCriado(criacao, k);

@@ -27,37 +27,37 @@ const RESERVAS_DE_CURA = {
   luzcura: { lado: 6, outros: true, maxPorUso: (f, c) => Math.max(1, c.m.car), nota: 'Ação bônus, criatura a até 18 m que você veja.' },
   deuses: { lado: 12, outros: false, maxPorUso: () => 99, nota: 'Ação bônus, só em você.' }
 };
-function botoesDeSubclasseHTML(ficha, r, resta) {
+function botoesDeSubclasseHTML(ficha, recurso, resta) {
   if (soLeitura) return '';
   const des = resta > 0 ? '' : ' disabled';
-  let h = '';
+  let html = '';
   // Rajada de Cura e Dano (11º): a Mão da Cura sem gastar Foco, pagando com um uso da Rajada
-  if (r.id === 'sb_raj' && ehMonjeMisericordia(ficha))
-    h += `<button class="btn sm" data-a="maocura" data-r="sb_raj"${des} title="Na Rajada de Golpes, troca um golpe pela Mão da Cura sem Foco">Mão da Cura</button>`;
-  if (r.id === pontoDoMonge(ficha) && ehMonjeMisericordia(ficha))
-    h += `<button class="btn sm" data-a="maocura" data-r="${r.id}"${des} title="Ação: cura o dado de Artes Marciais + SAB">Mão da Cura</button>`;
-  if (r.id === 'forma' && ehDruidaEstrelas(ficha))
-    h += ficha.estrela
+  if (recurso.id === 'sb_raj' && ehMonjeMisericordia(ficha))
+    html += `<button class="btn sm" data-a="maocura" data-r="sb_raj"${des} title="Na Rajada de Golpes, troca um golpe pela Mão da Cura sem Foco">Mão da Cura</button>`;
+  if (recurso.id === pontoDoMonge(ficha) && ehMonjeMisericordia(ficha))
+    html += `<button class="btn sm" data-a="maocura" data-r="${recurso.id}"${des} title="Ação: cura o dado de Artes Marciais + SAB">Mão da Cura</button>`;
+  if (recurso.id === 'forma' && ehDruidaEstrelas(ficha))
+    html += ficha.estrela
       ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[ficha.estrela].n)}${nivelNaClasse(ficha, 'druida') >= 10 ? ' · trocar' : ''}</button>` +
         `<button class="btn sm" data-a="estreladesliga">Sair da forma</button>`
       : `<button class="btn sm" data-a="estrela"${des}>Forma Estrelada</button>`;
   if (
-    r.id === 'furia' &&
+    recurso.id === 'furia' &&
     (ficha.dmgX || {}).furia &&
     nivelNaClasse(ficha, 'barbaro') >= 3 &&
     ficha.sis !== '2014' &&
     subclasseDe(ficha, 'barbaro') === 'arvore'
   ) {
-    h += `<button class="btn sm" data-a="forcavital" title="Começo do turno: alguém a até 3 m ganha PV temporários">Força Vital</button>`;
+    html += `<button class="btn sm" data-a="forcavital" title="Começo do turno: alguém a até 3 m ganha PV temporários">Força Vital</button>`;
     if (nivelNaClasse(ficha, 'barbaro') >= 6)
-      h += `<button class="btn sm" data-a="galhos" title="Reação: puxa quem começou o turno a até 9 m">Galhos da Árvore</button>`;
+      html += `<button class="btn sm" data-a="galhos" title="Reação: puxa quem começou o turno a até 9 m">Galhos da Árvore</button>`;
   }
-  if (r.id === 'marca' && ficha.sis !== '2014' && nivelNaClasse(ficha, 'patrulheiro') >= 3 && subclasseDe(ficha, 'patrulheiro') === 'feras')
-    h +=
+  if (recurso.id === 'marca' && ficha.sis !== '2014' && nivelNaClasse(ficha, 'patrulheiro') >= 3 && subclasseDe(ficha, 'patrulheiro') === 'feras')
+    html +=
       `<button class="btn sm" data-a="companheiro" title="Põe a sua fera no mapa">Companheiro</button>` +
       `<button class="btn sm" data-a="compcomanda" title="Ação bônus: a fera ataca">Comandar</button>`;
-  if (RESERVAS_DE_CURA[r.id]) h += `<button class="btn sm" data-a="dadoscura" data-r="${r.id}"${des}>Curar</button>`;
-  return h;
+  if (RESERVAS_DE_CURA[recurso.id]) html += `<button class="btn sm" data-a="dadoscura" data-r="${recurso.id}"${des}>Curar</button>`;
+  return html;
 }
 
 /* ---------- Proteção Arcana ---------- */

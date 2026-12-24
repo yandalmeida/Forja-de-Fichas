@@ -617,12 +617,12 @@ const somKit = (c, o, rnd) => {
   const K = {
     rnd,
     r(t, d, x) {
-      const { f = 1000, f2, q = 1, tp = 'bandpass', v = 1, a = 0.004, h = 0 } = x || {},
+      const { f = 1000, f2, q = 1, tp: tipo = 'bandpass', v = 1, a = 0.004, h = 0 } = x || {},
         n = c.createBufferSource(),
         b = c.createBiquadFilter();
       n.buffer = nb;
       n.loop = true;
-      b.type = tp;
+      b.type = tipo;
       b.Q.value = q;
       b.frequency.setValueAtTime(f, t);
       if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -678,13 +678,13 @@ const somKit = (c, o, rnd) => {
     },
     /* ruído contínuo, com ondulação lenta */
     n(d, x) {
-      const { f = 1000, q = 0.7, tp = 'lowpass', v = 0.3, lfo } = x,
+      const { f = 1000, q = 0.7, tp: tipo = 'lowpass', v = 0.3, lfo } = x,
         n = c.createBufferSource(),
         b = c.createBiquadFilter(),
         g = c.createGain();
       n.buffer = nb;
       n.loop = true;
-      b.type = tp;
+      b.type = tipo;
       b.frequency.value = f;
       b.Q.value = q;
       g.gain.value = v;

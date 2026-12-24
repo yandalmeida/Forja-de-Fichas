@@ -27,7 +27,7 @@ function vantagemNoTeste(token, tipo, at) {
       if (e.dk) o.dd.push([e.dk, e.n]); // dado nos testes (Orientação)
     });
   if (!regraLigada('van')) return o;
-  const L = condicoesDe(token),
+  const condicoes = condicoesDe(token),
     r14 = regraDe(token) === '2014',
     x = exaustaoDe(token);
   if (x) {
@@ -36,11 +36,11 @@ function vantagemNoTeste(token, tipo, at) {
   }
   if (tipo === 'sv') {
     if (at === 'for' || at === 'des') {
-      const k = ['atordoado', 'paralisado', 'petrificado', 'inconsciente'].find(k => L.includes(k));
+      const k = ['atordoado', 'paralisado', 'petrificado', 'inconsciente'].find(k => condicoes.includes(k));
       if (k) o.falha = nomeDaCondicao(k);
     }
     if (at === 'des') {
-      if (L.includes('contido')) o.d.push('Contido');
+      if (condicoes.includes('contido')) o.d.push('Contido');
       if (idDoTurnoAtual(token) && economiaDe(token).esq && !incapacitadoPor(token) && deslocamentoDe(token).v > 0) o.v.push('Esquivando');
     }
     efeitosDoToken(token).forEach(e => {
@@ -49,7 +49,7 @@ function vantagemNoTeste(token, tipo, at) {
     });
   } else {
     ['amedrontado', 'envenenado'].forEach(k => {
-      if (L.includes(k)) o.d.push(nomeDaCondicao(k));
+      if (condicoes.includes(k)) o.d.push(nomeDaCondicao(k));
     });
     if (tipo === 'chk' && at)
       efeitosDoToken(token).forEach(e => {
@@ -57,7 +57,7 @@ function vantagemNoTeste(token, tipo, at) {
         if (e.tn === at) o.d.push(e.n);
       });
     if (tipo === 'ini' && !r14) {
-      if (L.includes('invisivel')) o.v.push('Invisível');
+      if (condicoes.includes('invisivel')) o.v.push('Invisível');
       if (incapacitadoPor(token)) o.d.push(nomeDaCondicao(incapacitadoPor(token)));
     }
   }
@@ -175,8 +175,8 @@ function condicaoImunidadeTexto(n, tx, fur) {
 const imunidadesEmCache = {};
 function condicaoImunidadeFicha(ficha) {
   const fur = !!(ficha.dmgX || {}).furia,
-    lv = nivelDaFicha(ficha),
-    k = (ficha.updatedAt || 0) + '|' + lv + '|' + ficha.especie + fur + (ficha.tl || []).length + (ficha.feats || []).length;
+    nivel = nivelDaFicha(ficha),
+    k = (ficha.updatedAt || 0) + '|' + nivel + '|' + ficha.especie + fur + (ficha.tl || []).length + (ficha.feats || []).length;
   if (imunidadesEmCache[ficha.id] && imunidadesEmCache[ficha.id].k === k) return imunidadesEmCache[ficha.id].v;
   const v = {},
     p = L =>
@@ -185,7 +185,7 @@ function condicaoImunidadeFicha(ficha) {
       });
   try {
     ((tracosDe(ficha) || {}).tr || []).forEach(x => {
-      if (!(x[2] > lv) && !edicaoDaCaracteristica(ficha, 'e:' + ficha.especie + ':' + x[0]).off) p(condicaoImunidadeTexto(x[0], x[1], fur));
+      if (!(x[2] > nivel) && !edicaoDaCaracteristica(ficha, 'e:' + ficha.especie + ':' + x[0]).off) p(condicaoImunidadeTexto(x[0], x[1], fur));
     });
     opcoesDeFeitico(ficha).forEach(x => p(condicaoImunidadeTexto(x.n, x.t, fur)));
     (ficha.tl || []).forEach(x => {
@@ -377,16 +377,16 @@ const MAGIAS_COM_ESCOLHA = {
   }
 };
 const magiaOp = d => (SESSAO && regraLigada('efx') && d ? MAGIAS_COM_ESCOLHA[String(d.n || '').toLowerCase()] : null);
-function efeitoMagia(ficha, d, magia) {
-  if (d && d.ef && (d.ef.cond || []).length) return d.ef;
-  if (!SESSAO || !regraLigada('efx')) return d && d.ef;
-  const p0 = EFEITO_MAGIA[String((d && d.n) || magia.nome || '').toLowerCase()],
-    O_ = MAGIAS_COM_ESCOLHA[String((d && d.n) || magia.nome || '').toLowerCase()],
-    o_ = O_ && (O_.op[d && d.tpE] || Object.values(O_.op)[0]),
+function efeitoMagia(ficha, magiaDoLivro, magia) {
+  if (magiaDoLivro && magiaDoLivro.ef && (magiaDoLivro.ef.cond || []).length) return magiaDoLivro.ef;
+  if (!SESSAO || !regraLigada('efx')) return magiaDoLivro && magiaDoLivro.ef;
+  const p0 = EFEITO_MAGIA[String((magiaDoLivro && magiaDoLivro.n) || magia.nome || '').toLowerCase()],
+    O_ = MAGIAS_COM_ESCOLHA[String((magiaDoLivro && magiaDoLivro.n) || magia.nome || '').toLowerCase()],
+    o_ = O_ && (O_.op[magiaDoLivro && magiaDoLivro.tpE] || Object.values(O_.op)[0]),
     p1 = p0 && o_ ? { ...p0, ...o_ } : p0,
     p = p1 && ficha.sis === '2014' && p1.v14 ? { ...p1, ...p1.v14 } : p1;
-  if (!p || (p.v24 && ficha.sis === '2014') || (magia.def && !d.n)) return d && d.ef;
-  return { ...((d && d.ef) || {}), ...p, quando: p.quando || 'falha' };
+  if (!p || (p.v24 && ficha.sis === '2014') || (magia.def && !magiaDoLivro.n)) return magiaDoLivro && magiaDoLivro.ef;
+  return { ...((magiaDoLivro && magiaDoLivro.ef) || {}), ...p, quando: p.quando || 'falha' };
 }
 function duracaoDoEfeito(s) {
   s = String(s || '');
@@ -394,11 +394,11 @@ function duracaoDoEfeito(s) {
   if (!m) return null;
   return { n: +m[1] * { r: 1, m: 10, h: 600 }[m[2][0].toLowerCase()], q: 'ini', anc: 'src' };
 }
-function efeitoMolde(ef, d, magia, st, kind) {
+function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
   if (!ef || !regraLigada('efx')) return null;
   const mt = meuTokenNaCena(),
-    M = { src: mt ? mt.id : null, ...(ef.dur || duracaoDoEfeito(d && d.dur) || {}) };
-  if (d && d.conc && !ef.semConc && !ef.dur) {
+    M = { src: mt ? mt.id : null, ...(ef.dur || duracaoDoEfeito(magiaDoLivro && magiaDoLivro.dur) || {}) };
+  if (magiaDoLivro && magiaDoLivro.conc && !ef.semConc && !ef.dur) {
     M.conc = 1;
     M.mag = magia.nome;
   }
@@ -438,11 +438,11 @@ function efeitoMolde(ef, d, magia, st, kind) {
     'emp', // empurrão: quem falhar é movido mt metros para longe (empurra)
     'mt'
   ].forEach(k => {
-    if (ef[k]) M[k] = ef[k] === '?' ? (d && d.tpE) || '' : ef[k];
+    if (ef[k]) M[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];
   });
-  if (ef.san) M.san = st.dc;
-  if (ef.per) M.per = ef.per.md ? { ...ef.per, e: String(Math.max(1, +st.md || 1)) } : ef.per;
+  if (ef.san) M.san = conta.dc;
+  if (ef.per) M.per = ef.per.md ? { ...ef.per, e: String(Math.max(1, +conta.md || 1)) } : ef.per;
   if (ef.rep && (ef.repAt || ATRIBUTO_DA_SIGLA[kind]))
-    M.rep = { at: ef.repAt || ATRIBUTO_DA_SIGLA[kind], cd: st.dc, q: 'fim', ...(ef.falha ? { falha: ef.falha } : {}) };
+    M.rep = { at: ef.repAt || ATRIBUTO_DA_SIGLA[kind], cd: conta.dc, q: 'fim', ...(ef.falha ? { falha: ef.falha } : {}) };
   return M;
 }

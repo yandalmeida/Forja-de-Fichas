@@ -88,7 +88,7 @@ function poeQuickhacksNaConsulta(C, L) {
 }
 function poePacotesNaConsulta(C, L) {
   Object.entries(C.PACOTES || {}).forEach(([k, P]) => {
-    const nm = q => (cwLinhaDaPericia(q) || [0, q])[1];
+    const nome = q => (cwLinhaDaPericia(q) || [0, q])[1];
     L.push({
       c: 'pacotes',
       n: C.PAPEIS[k].n + ': pacote inicial',
@@ -97,7 +97,7 @@ function poePacotesNaConsulta(C, L) {
         [
           'Perícias',
           Object.entries(P.per)
-            .map(([q, v]) => nm(q) + ' ' + v)
+            .map(([q, v]) => nome(q) + ' ' + v)
             .join(', ')
         ],
         ['Armadura', 'Armorjack Leve na cabeça e no corpo'],
@@ -165,10 +165,10 @@ function poeArmasNaConsulta(C, L, nomePericia) {
 function verbetesDaConsulta() {
   if (verbetesGuardados) return verbetesGuardados;
   const C = CPR;
-  const L = [];
+  const lista = [];
   const nomePericia = k => (C.PER.find(p => p[0] === k) || [])[1] || '';
   Object.values(C.PAPEIS).forEach(p =>
-    L.push({
+    lista.push({
       c: 'papeis',
       n: p.n,
       tx: p.tx,
@@ -179,16 +179,16 @@ function verbetesDaConsulta() {
     })
   );
   C.PER.forEach(p =>
-    L.push({
+    lista.push({
       c: 'pericias',
       n: p[1],
       tx: p[6],
       fx: [['Grupo', C.G[p[2]]], ['Atributo', p[3].toUpperCase()], ...(p[4] ? [['Custo', '×2']] : []), ...(p[5] ? [['Básica', 'começa no 2']] : [])]
     })
   );
-  poeArmasNaConsulta(C, L, nomePericia);
+  poeArmasNaConsulta(C, lista, nomePericia);
   C.ARMAD.forEach(a =>
-    L.push({
+    lista.push({
       c: 'armaduras',
       n: a[1],
       tx: '',
@@ -199,22 +199,22 @@ function verbetesDaConsulta() {
       ]
     })
   );
-  poeArmadurasNaConsulta(C, L);
-  poeCyberwareNaConsulta(C, L);
-  poePacotesNaConsulta(C, L);
-  C.FLUXO.forEach(t => L.push({ c: 'fluxovida', n: t[1], tx: 'Role 1d10 ou escolha.', lista: t[3] }));
+  poeArmadurasNaConsulta(C, lista);
+  poeCyberwareNaConsulta(C, lista);
+  poePacotesNaConsulta(C, lista);
+  C.FLUXO.forEach(t => lista.push({ c: 'fluxovida', n: t[1], tx: 'Role 1d10 ou escolha.', lista: t[3] }));
   Object.entries(C.PAPFLUXO).forEach(([k, T]) =>
     T.forEach(t =>
-      L.push({ c: 'fluxovida', n: C.PAPEIS[k].n + ': ' + t[0], tx: t[1] === 'esc' ? 'Escolha um.' : 'Role 1' + t[1] + ' ou escolha.', lista: t[2] })
+      lista.push({ c: 'fluxovida', n: C.PAPEIS[k].n + ': ' + t[0], tx: t[1] === 'esc' ? 'Escolha um.' : 'Role 1' + t[1] + ' ou escolha.', lista: t[2] })
     )
   );
-  REGRAS_DA_CONSULTA.forEach(([n, tx]) => L.push({ c: 'regras', n, tx, fx: [] }));
+  REGRAS_DA_CONSULTA.forEach(([n, tx]) => lista.push({ c: 'regras', n, tx, fx: [] }));
   /* equipamento: tudo o que o Mercado Noturno vende (com a categoria) e os itens do kit de missão que não estão nele */
   const categoria = k => ((C.MERCADO_CAT || []).find(c => c[0] === k) || [k, k])[1];
   const noMercado = new Set();
   (C.MERCADO || []).forEach(m => {
     noMercado.add(tiraAcentos(m[1]));
-    L.push({
+    lista.push({
       c: 'equip',
       src: (C.SRC || {})[m[0]],
       n: m[1],
@@ -227,15 +227,15 @@ function verbetesDaConsulta() {
   });
   (C.ITENS0 || [])
     .filter(i => !noMercado.has(tiraAcentos(i[1])))
-    .forEach(i => L.push({ c: 'equip', src: 'cemk', n: i[1], tx: i[3], fx: [['Custo', i[2] + ' eb']] }));
-  netrunning(C, L);
-  veiculos(C, L);
-  inimigos(L);
-  poeQuickhacksNaConsulta(C, L);
+    .forEach(i => lista.push({ c: 'equip', src: 'cemk', n: i[1], tx: i[3], fx: [['Custo', i[2] + ' eb']] }));
+  netrunning(C, lista);
+  veiculos(C, lista);
+  inimigos(lista);
+  poeQuickhacksNaConsulta(C, lista);
   /* número de registro fixo, para dar cara de banco de dados */
-  L.forEach((e, i) => (e.reg = 'REG-' + String(i + 1).padStart(4, '0')));
-  verbetesGuardados = L;
-  return L;
+  lista.forEach((e, i) => (e.reg = 'REG-' + String(i + 1).padStart(4, '0')));
+  verbetesGuardados = lista;
+  return lista;
 }
 
 /* ---------- diretórios da NET, dos veículos e dos inimigos ---------- */

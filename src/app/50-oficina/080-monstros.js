@@ -268,33 +268,35 @@ function fichaDoMonstroHTML(criacao) {
  <p style="margin:2px 0">` +
     `<b>ND</b> ${esc(criacao.nd)} (${(XP_POR_DESAFIO[criacao.nd] || 0).toLocaleString('pt-BR')} XP; BP +${pb})</p>`;
   GRUPOS_DE_MONSTRO.forEach(([g, n]) => {
-    const L = (criacao[g] || []).filter(t => t.n);
-    if (!L.length) return;
+    const lista = (criacao[g] || []).filter(t => t.n);
+    if (!lista.length) return;
     x +=
       `<h3 style="margin:14px 0 4px;border-bottom:1px solid var(--line)">${n}</h3>` +
       (g === 'le'
         ? `<p class="mute" style="margin:2px 0 6px;font-size:13px">Pode usar ${esc(criacao.leN)} ações lendárias por rodada, no fim do turno de outra criatura.</p>`
         : '') +
-      L.map(t => {
-        const i = criacao[g].indexOf(t),
-          at = g !== 'tr' ? ataqueDoMonstro(criacao, t) : null,
-          dn = g !== 'tr' ? danoDoMonstro(criacao, t) : '';
-        return (
-          `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monstroSelo(criacao, g, i)}` +
-          (at != null
-            ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}">${comSinal(at)} para` +
-              ` acertar</button> `
-            : '') +
-          (t.cd && t.sv
-            ? `<button class="chip" data-a="monsv" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados` +
-              ` no mapa">🛡 ${NOME_DO_ATRIBUTO[t.sv]} CD ${esc(t.cd)}</button> `
-            : '') +
-          (dn
-            ? `<button class="chip" data-a="mondmg" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> `
-            : '') +
-          `${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monstroMagiaHTML(criacao) : ''}</div>`
-        );
-      }).join('');
+      lista
+        .map(t => {
+          const i = criacao[g].indexOf(t),
+            at = g !== 'tr' ? ataqueDoMonstro(criacao, t) : null,
+            dn = g !== 'tr' ? danoDoMonstro(criacao, t) : '';
+          return (
+            `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monstroSelo(criacao, g, i)}` +
+            (at != null
+              ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}">${comSinal(at)} para` +
+                ` acertar</button> `
+              : '') +
+            (t.cd && t.sv
+              ? `<button class="chip" data-a="monsv" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados` +
+                ` no mapa">🛡 ${NOME_DO_ATRIBUTO[t.sv]} CD ${esc(t.cd)}</button> `
+              : '') +
+            (dn
+              ? `<button class="chip" data-a="mondmg" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> `
+              : '') +
+            `${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monstroMagiaHTML(criacao) : ''}</div>`
+          );
+        })
+        .join('');
   });
   if (criacao.r) x += `<h3 style="margin:14px 0 4px">Notas</h3><p style="white-space:pre-wrap;margin:0">${esc(criacao.r)}</p>`;
   return x + `</div>`;

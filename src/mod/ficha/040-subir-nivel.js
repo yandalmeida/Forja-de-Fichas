@@ -53,7 +53,7 @@ function desenhaSubida() {
   const livres = Object.keys(CLASSES).filter(k => !ficha.classes.some(x => x.c === k) && especieLiberada(ficha, CLASSES[k]));
   if (livres.length && !livres.includes(subidaDeNivel.nc)) subidaDeNivel.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
   const attrOpts = sel => ATRIBUTOS.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${ficha.attr[a]})</option>`).join('');
-  let h =
+  let html =
     escolhasDoNivelHTML(ficha, contas, novo, d, avg, livres) +
     (`</div>
  ` +
@@ -66,7 +66,7 @@ function desenhaSubida() {
         : '') +
       `</section>`);
   if (needSub)
-    h +=
+    html +=
       `<section><label for="lu-sk">${termoDoModo('subclasse', ficha)} de ${esc(CLASSES[cls].n)}</label><select id="lu-sk" data-lu="sk" data-r>` +
       `${opcoesDeSubclasse(cls, subidaDeNivel.sk, ficha)}</select>` +
       (subidaDeNivel.sk === 'custom'
@@ -75,7 +75,7 @@ function desenhaSubida() {
       (subidaDeNivel.err === 'sub' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha a subclasse.</p>' : '') +
       `</section>`;
   if (asi)
-    h +=
+    html +=
       `<section><label>Aumento no Valor de Atributo</label><div class="seg"><button data-a="luset" data-k="asi" data-v="2" class="${subidaDeNivel.asi === '2' ? 'on' : ''}">+2` +
       ` em um</button>` +
       `<button data-a="luset" data-k="asi" data-v="11" class="${subidaDeNivel.asi === '11' ? 'on' : ''}">+1 em dois</button>` +
@@ -90,8 +90,8 @@ function desenhaSubida() {
         (subidaDeNivel.err === 'asi' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha dois atributos diferentes.</p>' : '') +
         `</section>`);
   if (epic)
-    h += `<section><label>Dádiva Épica</label><p class="mute" style="margin:0">Você escolhe a dádiva no próximo passo (ela inclui +1 em um atributo).</p></section>`;
-  h +=
+    html += `<section><label>Dádiva Épica</label><p class="mute" style="margin:0">Você escolhe a dádiva no próximo passo (ela inclui +1 em um atributo).</p></section>`;
+  html +=
     `<section><label>Você ganha</label><ul class="gain">` +
     (gains.length
       ? gains.map(t => `<li><b>${esc(t.n)}</b>${t.de ? ` <span class="mute">(${esc(t.de)})</span>` : ''} — ${esc(t.t)}</li>`).join('')
@@ -103,10 +103,10 @@ function desenhaSubida() {
   const box = $('#modalroot .modal>div');
   if (box) {
     const st = box.scrollTop;
-    box.innerHTML = h;
+    box.innerHTML = html;
     box.scrollTop = st;
   } else {
-    abreJanela(h);
+    abreJanela(html);
     $('#modalroot .modal>div').classList.add('lu');
   }
 }

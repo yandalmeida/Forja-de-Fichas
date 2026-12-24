@@ -41,9 +41,9 @@ const normal = t =>
 /* ---------- os verbetes: cada seção vira uma lista de {sec, id, n, sub (linha de baixo), texto (para a busca), corpo()} ---------- */
 function verbetes() {
   const S = window.SW5E;
-  const L = [];
+  const lista = [];
   for (const [id, c] of Object.entries(S.CLASSES)) {
-    L.push({
+    lista.push({
       sec: 'classes',
       id,
       n: c.n,
@@ -53,16 +53,16 @@ function verbetes() {
     });
   }
   for (const [id, e] of Object.entries(S.RACAS)) {
-    L.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, livro: e.pk, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
+    lista.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, livro: e.pk, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
   }
   for (const [id, b] of Object.entries(S.BGS)) {
-    L.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, livro: b.pk, texto: b.r, corpo: () => antecedenteHTML(b) });
+    lista.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, livro: b.pk, texto: b.r, corpo: () => antecedenteHTML(b) });
   }
   for (const [id, t] of Object.entries(S.TALENTOS)) {
-    L.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', livro: t.pk, texto: t.r, corpo: () => talentoHTML(t) });
+    lista.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', livro: t.pk, texto: t.r, corpo: () => talentoHTML(t) });
   }
   for (const [id, p] of Object.entries(S.PODERES)) {
-    L.push({
+    lista.push({
       sec: 'poderes',
       id,
       n: p.n,
@@ -77,12 +77,12 @@ function verbetes() {
   for (const [grupo, prefixo, nome] of OPCOES_DE_COMBATE) {
     for (const [id, o] of Object.entries((S.OPCOES || {})[grupo] || {})) {
       const sub = o.cls ? quemUsaOpcao(o) : [nome + (o.tipo ? ' ' + o.tipo : ''), o.ativ].filter(Boolean).join(' · ');
-      L.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, livro: o.pk, texto: o.r, corpo: () => opcaoHTML(o, nome) });
+      lista.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, livro: o.pk, texto: o.r, corpo: () => opcaoHTML(o, nome) });
     }
   }
   const E = S.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
   for (const [id, a] of Object.entries(E.ARMAS)) {
-    L.push({
+    lista.push({
       sec: 'equipamento',
       id: 'a_' + id,
       n: a.n,
@@ -94,10 +94,10 @@ function verbetes() {
   }
   for (const [id, a] of Object.entries(E.ARMADURAS)) {
     const sub = a.tipo === 'e' ? `Escudo · +${a.ca} na CA` : `Armadura ${TIPO_ARMADURA[a.tipo]} · CA ${a.ca}`;
-    L.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, livro: a.pk, texto: a.ptxt || '', corpo: () => armaduraHTML(a) });
+    lista.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, livro: a.pk, texto: a.ptxt || '', corpo: () => armaduraHTML(a) });
   }
   for (const [id, it] of Object.entries(E.ITENS)) {
-    L.push({
+    lista.push({
       sec: 'equipamento',
       id: 'i_' + id,
       n: it.n,
@@ -111,10 +111,10 @@ function verbetes() {
   if (bestiarioPronto) {
     for (const m of Object.values(monstrosDoModo())) {
       const sub = `ND ${m.nd} · ${m.tam} · ${m.tipoM}`;
-      L.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => fichaDoMonstroHTML(monstroDoSrd(m.id) || m) });
+      lista.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => fichaDoMonstroHTML(monstroDoSrd(m.id) || m) });
     }
   }
-  return L;
+  return lista;
 }
 let INDICE = null;
 let bestiarioPronto = false;
@@ -334,9 +334,9 @@ function resultadosHTML() {
 function listaHTML(sec) {
   const [, nome] = SECOES.find(s => s[0] === sec) || [];
   if (!nome) return semVerbete();
-  let L = indice().filter(v => v.sec === sec);
+  let lista = indice().filter(v => v.sec === sec);
   /* seção que mistura o livro básico e os extras ganha o filtro de livro */
-  const livros = [...new Set(L.map(v => v.livro || 'basico'))];
+  const livros = [...new Set(lista.map(v => v.livro || 'basico'))];
   let filtros = '';
   if (sec === 'poderes') {
     filtros =
@@ -351,16 +351,16 @@ function listaHTML(sec) {
       `<select id="hc-cir" aria-label="Círculo"><option value="">Todos os círculos</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         .map(n => `<option value="${n}"${busca.circulo === String(n) ? ' selected' : ''}>${n ? n + 'º círculo' : 'À vontade'}</option>`)
         .join('')}</select></div>`;
-    L = L.filter(v => (!busca.escola || v.poder.esc === busca.escola) && (busca.circulo === '' || String(v.poder.nv) === busca.circulo));
-    L.sort((a, b) => a.poder.nv - b.poder.nv || a.n.localeCompare(b.n, 'pt'));
-  } else L.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+    lista = lista.filter(v => (!busca.escola || v.poder.esc === busca.escola) && (busca.circulo === '' || String(v.poder.nv) === busca.circulo));
+    lista.sort((a, b) => a.poder.nv - b.poder.nv || a.n.localeCompare(b.n, 'pt'));
+  } else lista.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
   if (livros.length > 1) {
     const opcoes = livros.map(l => `<option value="${l}"${busca.livro === l ? ' selected' : ''}>${nomeDoLivro(l)}</option>`).join('');
     const seletor = `<select id="hc-liv" aria-label="Livro"><option value="">Todos os livros</option>${opcoes}</select>`;
     filtros = filtros ? filtros.replace(/<\/div>$/, seletor + '</div>') : `<div class="hc-filtros">${seletor}</div>`;
-    if (livros.includes(busca.livro)) L = L.filter(v => (v.livro || 'basico') === busca.livro);
+    if (livros.includes(busca.livro)) lista = lista.filter(v => (v.livro || 'basico') === busca.livro);
   }
-  return topo(nome, '#tomo') + filtros + `<p class="mute">${L.length} verbetes</p><div class="hc-lista">${L.map(linha).join('')}</div>`;
+  return topo(nome, '#tomo') + filtros + `<p class="mute">${lista.length} verbetes</p><div class="hc-lista">${lista.map(linha).join('')}</div>`;
 }
 /* lado da Força de um verbete: os poderes do lado sombrio projetam em vermelho, como um holocron Sith */
 const ladoDe = v => (v.poder && v.poder.esc === 'Sombra' ? 'sombra' : v.poder && v.poder.esc === 'Luz' ? 'luz' : '');
@@ -398,13 +398,13 @@ const ehFavorito = chave => favoritos().includes(chave);
 const botaoFavorito = chave =>
   `<button class="btn sm" data-a="hcfav" data-k="${esc(chave)}" aria-pressed="${ehFavorito(chave)}">${ehFavorito(chave) ? '★ Nos favoritos' : '⭐ Favoritar'}</button>`;
 function favoritosHTML() {
-  const L = favoritos()
+  const lista = favoritos()
     .map(k => {
       const [sec, ...resto] = k.split('/');
       return indice().find(v => v.sec === sec && v.id === resto.join('/'));
     })
     .filter(Boolean);
-  return L.length ? `<h2 class="hc-fav-t">★ Favoritos</h2><div class="hc-lista">${L.map(linha).join('')}</div>` : '';
+  return lista.length ? `<h2 class="hc-fav-t">★ Favoritos</h2><div class="hc-lista">${lista.map(linha).join('')}</div>` : '';
 }
 Object.assign(act, {
   hcfav(botao) {

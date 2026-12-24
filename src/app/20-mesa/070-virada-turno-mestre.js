@@ -80,14 +80,14 @@ function monstroSelo(criacao, g, i) {
   const t = tokenDoMonstro(criacao.id);
   if (!t || !podeMexerNoToken(t)) return '';
   const x = (criacao[g] || [])[i],
-    u = usosDoMonstro(x),
+    usos = usosDoMonstro(x),
     k = g + '.' + i,
     M = usosDoToken(t),
     b = (tx, on) => `<button class="chip${on ? ' on' : ''}" data-a="monrec" data-id="${esc(t.id)}" data-v="${k}" title="Toque para mudar">${tx}</button> `;
-  if (u.rec) return (M.rec || {})[k] ? b('⏳ recarrega com ' + u.rec + (u.rec < 6 ? '+' : '')) : b('✓ pronta', 1);
-  if (u.dia && !(g === 'tr' && !/lend[áa]ria/i.test(x.n))) {
+  if (usos.rec) return (M.rec || {})[k] ? b('⏳ recarrega com ' + usos.rec + (usos.rec < 6 ? '+' : '')) : b('✓ pronta', 1);
+  if (usos.dia && !(g === 'tr' && !/lend[áa]ria/i.test(x.n))) {
     const us = /resist[êe]ncia lend/i.test(x.n) ? +M.rl || 0 : +(M.dia || {})[k] || 0;
-    return b(u.dia - us + '/' + u.dia + ' restantes', us < u.dia);
+    return b(usos.dia - us + '/' + usos.dia + ' restantes', us < usos.dia);
   }
   return '';
 }

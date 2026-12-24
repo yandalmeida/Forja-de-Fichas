@@ -8,7 +8,7 @@ const TIPOS_DE_DESLOCAMENTO = [
   ['cav', 'Escavação']
 ];
 function registraEspecies(criacao, k) {
-  const nm = (criacao.nome || 'Espécie').trim(),
+  const nome = (criacao.nome || 'Espécie').trim(),
     mov = {};
   TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {
     if (+criacao[q] > 0) mov[q] = +criacao[q];
@@ -30,7 +30,7 @@ function registraEspecies(criacao, k) {
       .filter(Boolean)
       .join(' · ');
   const base = {
-    n: nm,
+    n: nome,
     m: Math.max(0, +criacao.m || 9),
     pk: pacoteDaCriacao(criacao),
     pv: +criacao.pv || 0,
@@ -49,7 +49,7 @@ function registraEspecies(criacao, k) {
     });
     PHB_2014.RACAS[k] = { ...base, a, sk };
   }
-  const mx = v => {
+  const maximo = v => {
     v = String(v || '1').trim();
     return v === 'pb' || /^mod:(for|des|con|int|sab|car)$/.test(v) ? v : Math.max(1, +v || 1);
   };
@@ -66,7 +66,7 @@ function registraEspecies(criacao, k) {
     tr: (criacao.etr || []).filter(x => x.n).map(x => (+x.nv > 1 ? [x.n, x.t || '', +x.nv] : [x.n, x.t || ''])),
     rs: (criacao.rs || [])
       .filter(r => r.n)
-      .map(r => ({ n: r.n, max: mx(r.max), rest: r.rest || 'longo', roll: r.roll || '', nv: +r.nv > 1 ? +r.nv : undefined })),
+      .map(r => ({ n: r.n, max: maximo(r.max), rest: r.rest || 'longo', roll: r.roll || '', nv: +r.nv > 1 ? +r.nv : undefined })),
     caBase: Math.max(0, +criacao.caBase || 0),
     mag: (criacao.emag || []).filter(x => x.n).map(x => ({ n: x.n.trim(), nv: Math.max(1, +x.nv || 1), u: x.u || 'longo', ab: x.ab || '' })),
     nat: (criacao.nat || []).filter(x => x.n && x.dado).map(x => ({ n: x.n, dado: x.dado, tipo: x.tipo || 'concussão', attr: x.attr || 'auto' }))

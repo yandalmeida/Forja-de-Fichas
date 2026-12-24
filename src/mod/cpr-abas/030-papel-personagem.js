@@ -169,11 +169,11 @@ function papelMedtechHTML(c, rk, m, t, cir, tm) {
     `</div>
   <div class="card cpbox"><h3>Fármacos (${m.drogas.length} de ${m.farm})</h3><p class="mute" style="margin:0;font-size:13px">Sintetiza` +
     ` com Tecnologia Médica contra DV13. Aplicar uma dose custa uma Ação.</p>` +
-    CP_DROGAS.map(([k, n, tx]) => {
+    CP_DROGAS.map(([k, n, texto]) => {
       const on = m.drogas.includes(k);
       return (
         `<label class="cpchk cpdrog"><input type="checkbox" data-a="cpDroga" data-k="${k}"${on ? ' checked' : ''}` +
-        `${(!on && m.drogas.length >= m.farm) || soLeitura ? ' disabled' : ''}><span><b>${n}</b> ${tx}</span></label>`
+        `${(!on && m.drogas.length >= m.farm) || soLeitura ? ' disabled' : ''}><span><b>${n}</b> ${texto}</span></label>`
       );
     }).join('') +
     `</div>
@@ -190,10 +190,10 @@ function papelTechHTML(ficha, x, rk, t) {
     `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Artífice</h3>` +
     `<span class="chip${t > rk * 2 ? ' cpruim' : ''}">Pontos <b>${t}</b> / ${rk * 2}</span></div>
   ` +
-    CP_ESPECIALIDADES.map(([k, n, tx]) => {
+    CP_ESPECIALIDADES.map(([k, n, texto]) => {
       const v = x.esp[k] || 0;
       return (
-        `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
+        `<div class="cpsol"><div><b>${n}</b><p class="mute">${texto}</p></div><div class="cpsolv">` +
         `${cpBotaoHTML('cpEsp', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
         `${cpBotaoHTML('cpEsp', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
         `</div>`
@@ -211,11 +211,11 @@ function papelSoloHTML(x, rk, g) {
     `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Consciência de Combate</h3>` +
     `<span class="chip${g > rk ? ' cpruim' : ''}">Pontos <b>${g}</b> / ${rk}</span></div>
   ` +
-    CP_HABILIDADES_DO_SOLO.map(([k, n, cu, mx, tx]) => {
+    CP_HABILIDADES_DO_SOLO.map(([k, n, cu, maximo, texto]) => {
       const v = x.sol[k] || 0;
       return (
-        `<div class="cpsol"><div><b>${n}</b> <small class="mute">${cu} ponto${cu > 1 ? 's' : ''} por nível${mx < 10 ? ' · máx. ' + mx : ''}</small>` +
-        `<p class="mute">${tx}</p></div><div class="cpsolv">` +
+        `<div class="cpsol"><div><b>${n}</b> <small class="mute">${cu} ponto${cu > 1 ? 's' : ''} por nível${maximo < 10 ? ' · máx. ' + maximo : ''}</small>` +
+        `<p class="mute">${texto}</p></div><div class="cpsolv">` +
         `${cpBotaoHTML('cpSol', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
         `${cpBotaoHTML('cpSol', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
         `</div>`

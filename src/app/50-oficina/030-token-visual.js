@@ -31,15 +31,15 @@ function anelVariaveis(cor, a) {
   return `background:${c};--a:${c};--b:${corSegura(a.c2, '#f5c542')}`;
 }
 function tokenPvEstilo(ficha, c) {
-  const L = ((ficha && ficha.tokPv) || []).filter(x => x.img && +x.pct > 0).sort((a, b) => +a.pct - +b.pct);
-  if (!L.length) return null;
+  const lista = ((ficha && ficha.tokPv) || []).filter(x => x.img && +x.pct > 0).sort((a, b) => +a.pct - +b.pct);
+  if (!lista.length) return null;
   try {
     c = c || (ehCpr(ficha) ? cpCalcula(ficha) : calcula(ficha));
   } catch (e) {
     return null;
   }
   const p = (Math.max(0, +ficha.pv.atual || 0) / Math.max(1, +c.pv || 1)) * 100;
-  return L.find(x => p <= +x.pct) || null;
+  return lista.find(x => p <= +x.pct) || null;
 }
 function tokenPreviaHTML(ficha, px, img) {
   const cor = corDoAnel(ficha) || corDoTema(ficha) || '#b3263a',

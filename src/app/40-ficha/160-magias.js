@@ -2,18 +2,18 @@
 const classeQueConjura = (f, c) => (c.casters[0] || {}).c || '';
 function limiteMagia(ficha, contas, x) {
   if (x.third) return null;
-  const lv = x.lv,
+  const nivel = x.lv,
     md = contas.m[x.a];
-  if (window.LIVROS3.KNOWN[x.c]) return { lab: 'Conhecidas', n: window.LIVROS3.KNOWN[x.c][lv - 1] };
-  if (x.c === 'artifice') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(lv / 2)) };
-  if (x.c === 'cacador') return lv >= 3 ? { lab: 'Conhecidas', n: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11][lv - 3] } : null;
+  if (window.LIVROS3.KNOWN[x.c]) return { lab: 'Conhecidas', n: window.LIVROS3.KNOWN[x.c][nivel - 1] };
+  if (x.c === 'artifice') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(nivel / 2)) };
+  if (x.c === 'cacador') return nivel >= 3 ? { lab: 'Conhecidas', n: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11][nivel - 3] } : null;
   if (ficha.sis === '2014') {
-    if (PHB_2014.KNOWN[x.c]) return { lab: 'Conhecidas', n: PHB_2014.KNOWN[x.c][lv - 1] };
-    if (['clerigo', 'druida', 'mago'].includes(x.c)) return { lab: 'Preparadas', n: Math.max(1, md + lv) };
-    if (x.c === 'paladino') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(lv / 2)) };
+    if (PHB_2014.KNOWN[x.c]) return { lab: 'Conhecidas', n: PHB_2014.KNOWN[x.c][nivel - 1] };
+    if (['clerigo', 'druida', 'mago'].includes(x.c)) return { lab: 'Preparadas', n: Math.max(1, md + nivel) };
+    if (x.c === 'paladino') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(nivel / 2)) };
     return null;
   }
-  return MAGIAS_PREPARADAS[x.c] ? { lab: 'Preparadas', n: MAGIAS_PREPARADAS[x.c][lv - 1] } : null;
+  return MAGIAS_PREPARADAS[x.c] ? { lab: 'Preparadas', n: MAGIAS_PREPARADAS[x.c][nivel - 1] } : null;
 }
 function contaDaMagia(ficha, contas, magia) {
   {
@@ -35,18 +35,19 @@ function contaDaMagia(ficha, contas, magia) {
 }
 const degrauDoTruque = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 const multiplicaDados = (e, k) => e.replace(/(\d*)d(\d+)/g, (_, n, d) => +(n || 1) * k + 'd' + d);
-function danoDaMagia(magia, d, contas, st, lv) {
-  let e = (d && d.dado) || magia.dano || '';
+function danoDaMagia(magia, magiaDoLivro, contas, conta, nivel) {
+  let e = (magiaDoLivro && magiaDoLivro.dado) || magia.dano || '';
   if (!e) return '';
-  e = e.replace(/\+?mod/g, st.md ? comSinal(st.md) : '');
+  e = e.replace(/\+?mod/g, conta.md ? comSinal(conta.md) : '');
   const nv = +magia.nv;
-  if (nv === 0 && d && !d.raios) e = multiplicaDados(e, degrauDoTruque(contas.lvl));
-  if (nv === 0 && d && contas.agonL && contas.agonL.includes(d.n) && contas.agon != null) e += (d.raios ? '' : '') + comSinal(contas.agon);
-  if (nv > 0 && d && d.up && lv > nv)
+  if (nv === 0 && magiaDoLivro && !magiaDoLivro.raios) e = multiplicaDados(e, degrauDoTruque(contas.lvl));
+  if (nv === 0 && magiaDoLivro && contas.agonL && contas.agonL.includes(magiaDoLivro.n) && contas.agon != null)
+    e += (magiaDoLivro.raios ? '' : '') + comSinal(contas.agon);
+  if (nv > 0 && magiaDoLivro && magiaDoLivro.up && nivel > nv)
     e +=
       '+' +
-      Array(lv - nv)
-        .fill(d.up)
+      Array(nivel - nv)
+        .fill(magiaDoLivro.up)
         .join('+');
   return e;
 }
@@ -669,11 +670,11 @@ function efeitoEditorHTML(ef) {
 }
 function textoDoEfeito(ef) {
   if (!ef) return '';
-  const nm = k => (CONDICOES.find(c => c[0] === k) || [undefined, undefined, k])[2];
+  const nome = k => (CONDICOES.find(c => c[0] === k) || [undefined, undefined, k])[2];
   const p = [];
   if (ef.cond && ef.cond.length)
-    p.push('Alvos: ' + ef.cond.map(nm).join(', ') + ({ falha: ' se falharem', acerto: ' se acertar', sempre: '' }[ef.quando || 'falha'] || ''));
-  if (ef.condEu && ef.condEu.length) p.push('Você: ' + ef.condEu.map(nm).join(', '));
+    p.push('Alvos: ' + ef.cond.map(nome).join(', ') + ({ falha: ' se falharem', acerto: ' se acertar', sempre: '' }[ef.quando || 'falha'] || ''));
+  if (ef.condEu && ef.condEu.length) p.push('Você: ' + ef.condEu.map(nome).join(', '));
   if (ef.vinv != null && ef.vinv !== '') p.push('Você vê invisível' + (+ef.vinv ? ' até ' + ef.vinv + ' m' : ''));
   if (ef.plano) p.push('Você vai para: ' + nomeDoPlano(ef.plano)[1]);
   return p.join(' · ');
@@ -718,34 +719,34 @@ function infoMagia(i) {
   const ficha = fichaAberta(),
     contas = calcula(ficha),
     magia = ficha.magias[i],
-    d = magiaDoCatalogo(ficha, magia.nome),
-    st = contaDaMagia(ficha, contas, magia);
-  const dm = danoDaMagia(magia, d, contas, st, +magia.nv);
+    magiaDoLivro = magiaDoCatalogo(ficha, magia.nome),
+    conta = contaDaMagia(ficha, contas, magia);
+  const dm = danoDaMagia(magia, magiaDoLivro, contas, conta, +magia.nv);
   abreJanela(
     `<h3>${esc(magia.nome)}` +
-      (magia.def || (!d && !magia.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
+      (magia.def || (!magiaDoLivro && !magia.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
       `</h3>` +
-      (d
-        ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : ehSw(ficha) ? 'À vontade' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
+      (magiaDoLivro
+        ? `<p class="mute" style="margin:0">${magiaDoLivro.nv ? magiaDoLivro.nv + 'º círculo' : ehSw(ficha) ? 'À vontade' : 'Truque'} de ${esc(magiaDoLivro.esc)}${magiaDoLivro.rit ? ' (ritual)' : ''}</p>
 ` +
           ` <div class="mini">` +
-          (`<div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>` +
-            `${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div>`) +
-          `</div>${textoDaMagiaDaFicha(ficha, d)}`
+          (`<div><label>Tempo</label>${esc(magiaDoLivro.t)}</div><div><label>Alcance</label>${esc(magiaDoLivro.a)}</div><div><label>Duração</label>` +
+            `${magiaDoLivro.conc ? 'Concentração, ' : ''}${esc(magiaDoLivro.dur)}</div>`) +
+          `</div>${textoDaMagiaDaFicha(ficha, magiaDoLivro)}`
         : `<p class="mute" style="margin:0">${ehSw(ficha) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`) +
       `
 ` +
       (` <div class="info">` +
-        (d && ATRIBUTO_DA_SIGLA[d.kind]
-          ? `Salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[d.kind]]} · CD ${st.dc}`
-          : d && d.kind === 'ATQ'
-            ? `Ataque mágico ${comSinal(st.atk)}`
-            : `CD ${st.dc} · ataque ${comSinal(st.atk)}`) +
+        (magiaDoLivro && ATRIBUTO_DA_SIGLA[magiaDoLivro.kind]
+          ? `Salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[magiaDoLivro.kind]]} · CD ${conta.dc}`
+          : magiaDoLivro && magiaDoLivro.kind === 'ATQ'
+            ? `Ataque mágico ${comSinal(conta.atk)}`
+            : `CD ${conta.dc} · ataque ${comSinal(conta.atk)}`) +
         (dm
-          ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}`
+          ? ` · ${magiaDoLivro && magiaDoLivro.kind === 'CURA' ? 'cura' : magiaDoLivro && magiaDoLivro.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${magiaDoLivro && magiaDoLivro.tipo ? ' ' + esc(magiaDoLivro.tipo) : ''}`
           : '') +
-        `${d && d.raios ? ` · ${degrauDoTruque(contas.lvl)} raio(s)` : ''}</div>` +
-        (d && d.ef && textoDoEfeito(d.ef) ? `<div class="info">🎭 ${esc(textoDoEfeito(d.ef))}</div>` : '') +
+        `${magiaDoLivro && magiaDoLivro.raios ? ` · ${degrauDoTruque(contas.lvl)} raio(s)` : ''}</div>` +
+        (magiaDoLivro && magiaDoLivro.ef && textoDoEfeito(magiaDoLivro.ef) ? `<div class="info">🎭 ${esc(textoDoEfeito(magiaDoLivro.ef))}</div>` : '') +
         `
 `) +
       (` ` +

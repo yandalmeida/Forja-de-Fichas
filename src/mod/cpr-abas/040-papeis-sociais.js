@@ -382,15 +382,15 @@ function cpPapelSocialHTML(ficha, c) {
 
 /* mostra uma rolagem d10 contra um DV, com a conta por extenso */
 function cpMostraContraDV(rotulo, base, partes, dv) {
-  const r = cpRolaDado(base);
-  const passou = r.total >= dv;
+  const rolagem = cpRolaDado(base);
+  const passou = rolagem.total >= dv;
   mostraRolagem({
     label: rotulo + ' · DV' + dv,
-    total: r.total,
-    det: cpConta(r, partes) + '<br><b>' + (passou ? 'Conseguiu' : 'Falhou') + '</b>',
-    isCrit: r.explode,
-    critTxt: r.explode ? 'explodiu' : '',
-    nat: r.implode ? 1 : undefined
+    total: rolagem.total,
+    det: cpConta(rolagem, partes) + '<br><b>' + (passou ? 'Conseguiu' : 'Falhou') + '</b>',
+    isCrit: rolagem.explode,
+    critTxt: rolagem.explode ? 'explodiu' : '',
+    nat: rolagem.implode ? 1 : undefined
   });
   return passou;
 }

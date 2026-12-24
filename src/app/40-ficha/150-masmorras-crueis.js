@@ -278,7 +278,7 @@ function psionicoHTML(ficha, c) {
                 .map((o, j) => {
                   const rg = Array.isArray(o[1]),
                     mn = rg ? o[1][0] : o[1],
-                    mx = rg ? Math.min(o[1][1], psionico.lim) : mn,
+                    maximo = rg ? Math.min(o[1][1], psionico.lim) : mn,
                     ok = mn <= psionico.lim;
                   return (
                     `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b>${esc(o[0])}</b> <span class="mute" style="font-size:13px">` +
@@ -286,7 +286,7 @@ function psionicoHTML(ficha, c) {
                     ` · ${esc(o[2])}${o[3] ? ' · ' + esc(o[3]) : ''}${ATRIBUTO_DA_SIGLA[o[4]] ? ' · ' + o[4] : ''}</span>` +
                     (`<small class="mute" style="display:block">${esc(o[6])}</small></div>` +
                       (rg && ok
-                        ? `<input type="number" min="${mn}" max="${mx}" value="${mn}" id="psc-${k}-${j}" inputmode="numeric" style="width:60px;min-height:36px;padding:4px;text-align:center"` +
+                        ? `<input type="number" min="${mn}" max="${maximo}" value="${mn}" id="psc-${k}-${j}" inputmode="numeric" style="width:60px;min-height:36px;padding:4px;text-align:center"` +
                           ` aria-label="Pontos psi para ${esc(o[0])}">`
                         : '<span></span>') +
                       `<button` +

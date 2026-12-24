@@ -102,24 +102,24 @@ async function crBusca(u, i) {
 const crCopia = (u, i) => Object.values(CRIACOES).find(h => h && !h.deleted && h.origem && h.origem.u === u && h.origem.i === i);
 function verCriacaoHTML(criacao) {
   const t = (a, b) => (b ? `<p style="margin:8px 0 0"><b>${esc(a)}.</b> ${esc(b)}</p>` : ''),
-    L = [];
+    lista = [];
   if (criacao.tipo === 'mon') {
     const m = { ...monstroVazio(), ...criacao, id: 'cr', at: { ...monstroVazio().at, ...(criacao.at || {}) } };
     monstrosMostrados.cr = m;
     return fichaDoMonstroHTML(m);
   }
-  if (criacao.img) L.push(`<img src="${imagemSegura(criacao.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
-  (criacao.feats || []).forEach(x => L.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
-  (criacao.etr || []).forEach(x => L.push(t(x.n || '', x.t || ' ')));
+  if (criacao.img) lista.push(`<img src="${imagemSegura(criacao.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
+  (criacao.feats || []).forEach(x => lista.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
+  (criacao.etr || []).forEach(x => lista.push(t(x.n || '', x.t || ' ')));
   if (criacao.tipo === 'tab')
-    L.push(
+    lista.push(
       `<ol style="margin:8px 0 0;padding-left:22px">${tabelaLinhas(criacao)
         .slice(0, 100)
         .map(x => `<li>${esc(typeof x === 'string' ? x : x.t || x.n || x[1] || '')}</li>`)
         .join('')}</ol>`
     );
-  if (criacao.r) L.push(`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(criacao.r)}</p>`);
-  if (criacao.uso) L.push(t('Uso', criacao.uso));
+  if (criacao.r) lista.push(`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(criacao.r)}</p>`);
+  if (criacao.uso) lista.push(t('Uso', criacao.uso));
   return (
     `<div class="cabecr"><h3 style="margin:0">${esc(criacao.nome)}</h3><p class="mute" style="margin:2px 0 0">${esc(TIPOS[criacao.tipo][0])} · ${esc(
       (() => {
@@ -129,7 +129,7 @@ function verCriacaoHTML(criacao) {
           return '';
         }
       })()
-    )}</p>` + `</div>${L.join('')}`
+    )}</p>` + `</div>${lista.join('')}`
   );
 }
 async function abreCriacaoRecebida(u, i) {

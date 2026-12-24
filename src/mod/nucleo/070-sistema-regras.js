@@ -33,13 +33,13 @@ function gravaResumoEditado(f, o, nome, u) {
 /* características adicionadas pelo jogador: t.g = 'c:classe' | 's:classe' (subclasse) | 'e:espécie' | '' (solta) */
 /* nível do personagem: a soma das classes ou, com classes em paralelo (gestalt), a maior delas */
 function caracteristicaAcervo(ficha) {
-  const L = [],
+  const lista = [],
     ja = new Set(),
     add = (o, n, t, nv, q) => {
       const k = o + '|' + n + '|' + t;
       if (ja.has(k)) return;
       ja.add(k);
-      L.push({ o, n, t, nv, q: tiraAcentos(o + ' ' + n) });
+      lista.push({ o, n, t, nv, q: tiraAcentos(o + ' ' + n) });
     };
   for (const c in CLASSES)
     for (const k of ['', ...Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(ficha, REGRAS_DND.SUB[c][k]))])
@@ -53,13 +53,13 @@ function caracteristicaAcervo(ficha) {
     const t = tracosDe({ ...ficha, especie: e });
     ((t && t.tr) || []).forEach(x => add('Espécie · ' + S[e].n, x[0], x[1], x[2] || ''));
   }
-  return L;
+  return lista;
 }
 let filtroDoAcervo = null;
 function caracteristicaAcervoLista() {
   const q = tiraAcentos($('#fac-q').value.trim()).split(/\s+/).filter(Boolean),
-    L = filtroDoAcervo.L.map((x, i) => [x, i]).filter(([x]) => q.every(w => x.q.includes(w))),
-    m = L.slice(0, 60);
+    lista = filtroDoAcervo.L.map((x, i) => [x, i]).filter(([x]) => q.every(w => x.q.includes(w))),
+    m = lista.slice(0, 60);
   $('#fac-l').innerHTML =
     m
       .map(
@@ -69,9 +69,9 @@ function caracteristicaAcervoLista() {
           `</button>`
       )
       .join('') +
-    (L.length > 60
-      ? `<p class="mute" style="font-size:13px">Mostrando 60 de ${L.length}. Escreva mais para filtrar.</p>`
-      : L.length
+    (lista.length > 60
+      ? `<p class="mute" style="font-size:13px">Mostrando 60 de ${lista.length}. Escreva mais para filtrar.</p>`
+      : lista.length
         ? ''
         : '<p class="mute">Nada encontrado.</p>');
 }

@@ -114,15 +114,15 @@ function levarDaLoja(ficha, l) {
     }
     if (d.arma !== undefined) {
       const w = ARMAS_DND[l.b ?? 17] || ARMAS_DND[0],
-        nm = d.arma ? `${w[0]} +${d.arma}` : `${d.n} (${w[0]})`;
+        nome = d.arma ? `${w[0]} +${d.arma}` : `${d.n} (${w[0]})`;
       if (d.dano || d.cargas || d.cd) {
         adicionaItem(ficha, k);
-        ficha.itens[ficha.itens.length - 1].n = nm;
+        ficha.itens[ficha.itens.length - 1].n = nome;
       }
       ficha.armas.push({
         base: w[0],
         props: propriedadesDaArma(w[0]),
-        nome: nm,
+        nome: nome,
         dado: w[1],
         tipo: w[2],
         flag: w[3],

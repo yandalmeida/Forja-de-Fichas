@@ -95,14 +95,14 @@ function recargaPode(ficha, w, go) {
   );
   return false;
 }
-function pedeAcao(tp, cb, o = {}) {
+function pedeAcao(tipo, cb, o = {}) {
   const t = o.src || meuTokenNaCena();
   if (COMBATE.livre) {
     COMBATE.livre = false;
     cb(null);
     return;
   }
-  if (!tp || !economiaLigada(t)) {
+  if (!tipo || !economiaLigada(t)) {
     cb(null);
     return;
   }
@@ -127,32 +127,32 @@ function pedeAcao(tp, cb, o = {}) {
     quem = info.nome,
     lim = limiteDeAcoesLigado(),
     meuT = t.membro === usuarioLogado.id,
-    fora = souMestre && !ehAVezDoToken(t) && tp !== 're';
-  if (fora) tp = 're'; /* mestre agindo fora da vez da criatura = reação */
+    fora = souMestre && !ehAVezDoToken(t) && tipo !== 're';
+  if (fora) tipo = 're'; /* mestre agindo fora da vez da criatura = reação */
   const temA = (+economia.atq || 0) > 0,
     mm = !t.membro && info.mon ? ataquesDoMonstro(info.mon) : null;
   const g =
-    tp === 'atk'
+    tipo === 'atk'
       ? temA
         ? { tp: 'atkc' }
         : temAcaoSobrando(economia)
           ? { tp: 'atk' }
           : null
-      : tp === 'ac'
+      : tipo === 'ac'
         ? mm && (+economia.ac || 0) > 0 && mm.usa && !economia.mu
           ? { tp: 'usa' }
           : mm && (+economia.ac || 0) > 0 && temA
             ? { tp: 'atkc' }
             : temAcaoSobrando(economia)
-              ? { tp }
+              ? { tp: tipo }
               : null
-        : tp === 'bo'
+        : tipo === 'bo'
           ? economia.bo
             ? null
-            : { tp }
+            : { tp: tipo }
           : economia.re
             ? null
-            : { tp };
+            : { tp: tipo };
   if (g && !inc) {
     if (fora) avisaNaMesa('⚡ ' + quem + ' usou a reação.');
     cb(g);
@@ -162,7 +162,7 @@ function pedeAcao(tp, cb, o = {}) {
     avisaNaMesa(
       inc
         ? '⚠ ' + quem + ' está ' + nomeDaCondicao(inc) + ' e não poderia agir.'
-        : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tp] + ' neste turno.'
+        : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tipo] + ' neste turno.'
     );
     cb(g);
     return;
@@ -171,24 +171,24 @@ function pedeAcao(tp, cb, o = {}) {
     c = f && calcula(f),
     su = meuT && f && recursosDaFicha(f, c).find(x => x.id === 'surto'),
     sl = su ? su.max - (+(f.res || {}).surto || 0) : 0,
-    acao = tp === 'atk' || tp === 'ac',
+    acao = tipo === 'atk' || tipo === 'ac',
     A_ = f ? ataquesPorAcao(f) : { bo: [] },
-    bos = tp === 'atk' && !economia.bo ? A_.bo : [];
-  COMBATE.eco = { cb, tp, t: t.id, bos };
+    bos = tipo === 'atk' && !economia.bo ? A_.bo : [];
+  COMBATE.eco = { cb, tp: tipo, t: t.id, bos };
   const tit = inc
     ? (souMestre ? quem + ' está ' : 'Você está ') + nomeDaCondicao(inc)
     : acao
       ? 'Ação já usada'
-      : tp === 'bo'
+      : tipo === 'bo'
         ? 'Ação bônus já usada'
         : 'Reação já usada';
   const txt = inc
     ? 'Nessa condição não dá para usar ações, ações bônus nem reações.'
     : acao
-      ? tp === 'atk'
+      ? tipo === 'atk'
         ? 'Todos os ataques da ação deste turno já foram feitos.'
         : 'A ação deste turno já foi gasta.'
-      : tp === 'bo'
+      : tipo === 'bo'
         ? 'Só dá para usar uma ação bônus por turno.'
         : 'Ela volta no começo do próximo turno.';
   const bt = (v, n, pri, k) =>
@@ -196,7 +196,7 @@ function pedeAcao(tp, cb, o = {}) {
   abreJanela(
     `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">` +
       (!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : '') +
-      `${!inc && acao && !economia.bo && !bos.length ? bt('bo', tp === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}` +
+      `${!inc && acao && !economia.bo && !bos.length ? bt('bo', tipo === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}` +
       `${!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : ''}` +
       `${!inc && acao && (souMestre || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : ''}` +
       `${souMestre || !lim ? bt('livre', souMestre ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada') : '<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? ' + 'O mestre pode liberar no painel de combate.</p>'}<button` +

@@ -31,22 +31,22 @@ function danoPsionico(spec, cost, mn) {
   } else e = a;
   return { e, tipo };
 }
-function psionicoEscolhe(tp) {
+function psionicoEscolhe(tipo) {
   const ficha = fichaAberta(),
     c = calcula(ficha),
     psionico = contaDoPsionico(ficha, c);
   if (!psionico) return;
   const ps = ficha.psi;
   const L =
-    tp === 't'
+    tipo === 't'
       ? Object.entries(PSIONICA_DND.T).map(([k, t]) => [k, t[0], t[3]])
       : Object.entries(PSIONICA_DND.D)
           .map(([k, d]) => [k, d.n, PSIONICA_DND.ORD[d.o] + ' · ' + d.foco])
           .sort((a, b) => (PSIONICA_DND.D[a[0]].o === psionico.ord ? 0 : 1) - (PSIONICA_DND.D[b[0]].o === psionico.ord ? 0 : 1) || a[1].localeCompare(b[1]));
-  const tem = new Set(tp === 't' ? ps.tal : ps.disc);
+  const tem = new Set(tipo === 't' ? ps.tal : ps.disc);
   abreJanela(
-    `<h3>${tp === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas'}</h3>` +
-      (tp === 'd' && psionico.ord ? '<p class="mute" style="margin-top:0;font-size:14px">As da sua ordem aparecem primeiro.</p>' : '') +
+    `<h3>${tipo === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas'}</h3>` +
+      (tipo === 'd' && psionico.ord ? '<p class="mute" style="margin-top:0;font-size:14px">As da sua ordem aparecem primeiro.</p>' : '') +
       `<div` +
       (` class="grid">` +
         L.map(
@@ -55,7 +55,7 @@ function psionicoEscolhe(tp) {
             (`<div><b>${esc(n)}</b><div class="mute" style="font-size:14px">${esc(d)}</div></div>` +
               (tem.has(k)
                 ? '<span class="mute" style="font-weight:700">✓</span>'
-                : `<button class="btn sm pri" data-a="psiadd" data-k="${tp}" data-v="${k}" aria-label="Adicionar ${esc(n)}">+</button>`) +
+                : `<button class="btn sm pri" data-a="psiadd" data-k="${tipo}" data-v="${k}" aria-label="Adicionar ${esc(n)}">+</button>`) +
               `</div>`)
         ).join('') +
         `</div>`) +
@@ -90,11 +90,11 @@ function usaPsionico(k, j) {
   const dm = danoPsionico(o[5], cost, mn),
     lab = d.n + ': ' + o[0];
   if (o[4] === 'TEMP' && dm) {
-    const r = rolaExpressao(dm.e),
-      g = ganhaPvTemporario(ficha, r.total, o[0]);
+    const rolagem = rolaExpressao(dm.e),
+      g = ganhaPvTemporario(ficha, rolagem.total, o[0]);
     salvaFicha(ficha);
     desenhaFicha();
-    mostraRolagem({ label: lab + ' · PV temporários', total: g.ok ? '+' + r.total : r.total, det: r.det + ' · ' + g.txt + aviso });
+    mostraRolagem({ label: lab + ' · PV temporários', total: g.ok ? '+' + rolagem.total : rolagem.total, det: rolagem.det + ' · ' + g.txt + aviso });
     return;
   }
   salvaFicha(ficha);
@@ -111,11 +111,11 @@ function usaPsionico(k, j) {
   if (ATRIBUTO_DA_SIGLA[o[4]]) {
     const sv = `CD ${psionico.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]]}`;
     if (dm) {
-      const r = rolaExpressao(dm.e);
+      const rolagem = rolaExpressao(dm.e);
       mostraRolagem({
         label: lab + ' · ' + sv,
-        total: r.total,
-        det: r.det + (dm.tipo ? ' ' + esc(dm.tipo) : '') + ` · metade: ${Math.floor(r.total / 2)}` + aviso
+        total: rolagem.total,
+        det: rolagem.det + (dm.tipo ? ' ' + esc(dm.tipo) : '') + ` · metade: ${Math.floor(rolagem.total / 2)}` + aviso
       });
     } else mostraRolagem({ label: lab, total: 'CD ' + psionico.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]] + aviso });
     return;

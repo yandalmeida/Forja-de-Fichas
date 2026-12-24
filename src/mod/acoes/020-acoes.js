@@ -285,30 +285,35 @@ Object.assign(act, {
     if (!ficha) return;
     const c = calcula(ficha),
       R_ = recursosDaFicha(ficha, c).find(x => x.id === 'pontos'),
-      lv = +botao.dataset.v,
+      nivel = +botao.dataset.v,
       usados = +(ficha.res || {}).pontos || 0,
       CU = { 1: 2, 2: 3, 3: 5, 4: 6, 5: 7 };
     fechaJanela();
     if (botao.dataset.k === 'cria') {
-      if (R_.max - usados < CU[lv]) return;
+      if (R_.max - usados < CU[nivel]) return;
       mudaFicha(g => {
         g.res = g.res || {};
-        g.res.pontos = usados + CU[lv];
-        g.slots[lv] = (+g.slots[lv] || 0) - 1;
+        g.res.pontos = usados + CU[nivel];
+        g.slots[nivel] = (+g.slots[nivel] || 0) - 1;
       });
-      mostraRolagem({ label: '✨ Fonte de Magia', total: lv + 'º', det: 'Criou um espaço de ' + lv + 'º círculo (−' + CU[lv] + ' pontos).', mudo: true });
+      mostraRolagem({
+        label: '✨ Fonte de Magia',
+        total: nivel + 'º',
+        det: 'Criou um espaço de ' + nivel + 'º círculo (−' + CU[nivel] + ' pontos).',
+        mudo: true
+      });
       return;
     }
-    const ganha = Math.min(lv, usados);
+    const ganha = Math.min(nivel, usados);
     mudaFicha(g => {
       g.res = g.res || {};
       g.res.pontos = usados - ganha;
-      g.slots[lv] = (+g.slots[lv] || 0) + 1;
+      g.slots[nivel] = (+g.slots[nivel] || 0) + 1;
     });
     mostraRolagem({
       label: '✨ Fonte de Magia',
       total: '+' + ganha,
-      det: 'Gastou um espaço de ' + lv + 'º círculo e recuperou ' + ganha + ' ponto' + (ganha === 1 ? '' : 's') + '.',
+      det: 'Gastou um espaço de ' + nivel + 'º círculo e recuperou ' + ganha + ' ponto' + (ganha === 1 ? '' : 's') + '.',
       mudo: true
     });
   },
@@ -320,14 +325,14 @@ Object.assign(act, {
       R_ = recursosDaFicha(ficha, contas).find(x => x.id === 'canal_c'),
       k = b.dataset.v,
       cd = 8 + contas.pb + contas.m.sab,
-      tk = SESSAO ? tokenDaFichaAberta() : null;
+      token = SESSAO ? tokenDaFichaAberta() : null;
     let al = SESSAO ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean) : [];
     if (al.length > 1) {
       avisaNaMesa('A Centelha Divina vai em uma criatura só.');
       return;
     }
     const a = al[0];
-    if (a && tk && a.id !== tk.id && quadradosEntre(tk, a) * (+gradeDoMapa().m || 1.5) > 9) {
+    if (a && token && a.id !== token.id && quadradosEntre(token, a) * (+gradeDoMapa().m || 1.5) > 9) {
       avisaNaMesa(infoDoToken(a).nome + ' está a mais de 9 m.');
       return;
     }
@@ -341,11 +346,11 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res.canal_c = (+g.res.canal_c || 0) + 1;
     });
-    if (tk && idDoTurnoAtual(tk)) gastaAcao('ac', tk);
+    if (token && idDoTurnoAtual(token)) gastaAcao('ac', token);
     if (k === 'cura') {
       const r = rolaExpressao(R_.roll),
         v = Math.max(0, r.total);
-      if (SESSAO && (a || tk)) danoAplica((a || tk).id, v, '', ficha.nome, true);
+      if (SESSAO && (a || token)) danoAplica((a || token).id, v, '', ficha.nome, true);
       else
         mudaFicha(g => {
           g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + v);
@@ -363,7 +368,7 @@ Object.assign(act, {
       mostraRolagem({ label: '✨ Centelha Divina · ' + k, total: r.total, det: esc('Dano ' + k + '; CON CD ' + cd + ' reduz à metade.'), mudo: true });
       return;
     }
-    pedeSalvaguarda({ alvos: [a.id], at: 'con', cd, nome: 'Centelha Divina', dano: { expr: R_.roll, tipo: k, metade: true }, src: tk && tk.id });
+    pedeSalvaguarda({ alvos: [a.id], at: 'con', cd, nome: 'Centelha Divina', dano: { expr: R_.roll, tipo: k, metade: true }, src: token && token.id });
   },
   recuperaOk(botao) {
     const ficha = fichaAberta();
@@ -372,10 +377,10 @@ Object.assign(act, {
       R_ = recursosDaFicha(ficha, c).find(x => x.id === botao.dataset.r),
       Q = R_ && recargaDe(ficha, R_);
     if (!Q) return;
-    const L = [...document.querySelectorAll('[data-recl]')]
+    const lista = [...document.querySelectorAll('[data-recl]')]
         .map(x => [+x.dataset.recl, Math.max(0, Math.min(+x.max, Math.floor(+x.value || 0)))])
         .filter(([, q]) => q > 0),
-      tot = L.reduce((a, [lv, q]) => a + lv * q, 0);
+      tot = lista.reduce((a, [lv, q]) => a + lv * q, 0);
     if (!tot) {
       $('#rec-err').textContent = 'Escolha ao menos um espaço.';
       return;
@@ -386,7 +391,7 @@ Object.assign(act, {
     }
     fechaJanela();
     mudaFicha(g => {
-      L.forEach(([lv, q]) => {
+      lista.forEach(([lv, q]) => {
         g.slots[lv] = Math.max(0, (+g.slots[lv] || 0) - q);
       });
       g.res = g.res || {};
@@ -394,8 +399,8 @@ Object.assign(act, {
     });
     mostraRolagem({
       label: '✨ ' + R_.n,
-      total: '+' + L.reduce((a, [, q]) => a + q, 0),
-      det: esc('Recuperou ' + L.map(([lv, q]) => q + '× ' + lv + 'º').join(', ') + '.'),
+      total: '+' + lista.reduce((a, [, q]) => a + q, 0),
+      det: esc('Recuperou ' + lista.map(([lv, q]) => q + '× ' + lv + 'º').join(', ') + '.'),
       mudo: true
     });
   },
@@ -501,15 +506,15 @@ Object.assign(act, {
       x = ARMAS_DND[+$('#mw-b').value];
     fechaJanela();
     mudaFicha(ficha => {
-      const nm = d.arma ? `${x[0]} +${d.arma}` : `${d.n} (${x[0]})`;
+      const nome = d.arma ? `${x[0]} +${d.arma}` : `${d.n} (${x[0]})`;
       if (d.dano || d.cargas || d.cd) {
         adicionaItem(ficha, k);
-        ficha.itens[ficha.itens.length - 1].n = nm;
+        ficha.itens[ficha.itens.length - 1].n = nome;
       }
       ficha.armas.push({
         base: x[0],
         props: propriedadesDaArma(x[0]),
-        nome: nm,
+        nome: nome,
         dado: x[1],
         tipo: x[2],
         flag: x[3],
@@ -627,15 +632,15 @@ Object.assign(act, {
   },
   async rgxpok(botao) {
     const v = Math.trunc(+$('#rgx-v').value || 0),
-      L = [...document.querySelectorAll('[data-rgx]')].filter(x => x.checked).map(x => x.dataset.rgx);
-    if (!v || !L.length) {
+      lista = [...document.querySelectorAll('[data-rgx]')].filter(x => x.checked).map(x => x.dataset.rgx);
+    if (!v || !lista.length) {
       $('#rgx-v').focus();
       return;
     }
-    const q = $('#rgx-d').checked ? Math.trunc(v / L.length) : v;
+    const q = $('#rgx-d').checked ? Math.trunc(v / lista.length) : v;
     if (!q) return;
     const xp = { ...((SESSAO.tema || {}).xp || {}) };
-    L.forEach(u => (xp[u] = Math.max(0, xpDe(u) + q)));
+    lista.forEach(u => (xp[u] = Math.max(0, xpDe(u) + q)));
     botao.disabled = true;
     if (await gravaRegras({ xp })) {
       fechaJanela();
@@ -643,9 +648,9 @@ Object.assign(act, {
         label: '⭐ Experiência',
         total: (q > 0 ? '+' : '') + comMilhar(q) + ' XP',
         det:
-          L.length > 1
-            ? 'Para cada um de ' + L.length + ' personagens.'
-            : 'Para ' + ((membrosDaMesa.find(m => m.user_id === L[0]) || {}).nick || 'um jogador') + '.'
+          lista.length > 1
+            ? 'Para cada um de ' + lista.length + ' personagens.'
+            : 'Para ' + ((membrosDaMesa.find(m => m.user_id === lista[0]) || {}).nick || 'um jogador') + '.'
       });
     } else botao.disabled = false;
   },

@@ -1,11 +1,11 @@
-function monstroInvocado(k, forma, lv, st) {
+function monstroInvocado(k, forma, nivel, conta) {
   const D = MAGIAS_DE_INVOCAR[k],
     F_ = (D.formas || {})[forma] || {},
-    n = Math.max(D.nv, +lv || D.nv),
+    n = Math.max(D.nv, +nivel || D.nv),
     tdF = F_.td;
   const ac = (F_.ac || D.ac).map(a => ({
     n: a.n,
-    atk: st.atk,
+    atk: conta.atk,
     a: 'mag',
     al: a.al || 'alcance 1,5 m',
     dano: a.d + '+' + (a.k + n),
@@ -53,18 +53,18 @@ function monstroInvocado(k, forma, lv, st) {
     r: 'Magia ' + k.replace(/^./, c => c.toUpperCase()) + ' (' + n + 'º círculo)'
   };
 }
-function invocacaoFormaHTML(k, lv, nome) {
+function invocacaoFormaHTML(k, nivel, nome) {
   const D = MAGIAS_DE_INVOCAR[k];
   return (
-    `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${lv}º círculo). Ele aparece` +
+    `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${nivel}º círculo). Ele aparece` +
     ` ao seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p>` +
     (`<div class="grid" style="display:grid;gap:8px">` +
       Object.keys(D.formas)
         .map(fm => {
-          const m = monstroInvocado(k, fm, lv, { atk: 0 });
+          const m = monstroInvocado(k, fm, nivel, { atk: 0 });
           return (
             `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="invforma"` +
-            ` data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${lv}" data-n="${esc(nome)}">` +
+            ` data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${nivel}" data-n="${esc(nome)}">` +
             (`<b>${esc(fm)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">` +
               esc(m.ac.map(a => a.n + ' ' + a.dano + ' ' + a.td.toLowerCase()).join(' · ')) +
               `</small>`) +
@@ -75,22 +75,22 @@ function invocacaoFormaHTML(k, lv, nome) {
       `</div>`)
   );
 }
-async function criaInvocacao(ficha, lv, k, forma, nome) {
+async function criaInvocacao(ficha, nivel, k, forma, nome) {
   const eu = meuTokenNaCena(),
     D = MAGIAS_DE_INVOCAR[k];
   if (!SESSAO || !eu || !D || MAPA.v2 === false || mesaEhCyberpunk(SESSAO) || !$('#mapa')) return;
-  lv = Math.max(D.nv, +lv || D.nv);
+  nivel = Math.max(D.nv, +nivel || D.nv);
   if (!forma || !D.formas[forma]) {
-    setTimeout(() => abreJanela(invocacaoFormaHTML(k, lv, nome || k)), 80);
+    setTimeout(() => abreJanela(invocacaoFormaHTML(k, nivel, nome || k)), 80);
     return;
   }
-  let st = { atk: 0, dc: 10 };
+  let conta = { atk: 0, dc: 10 };
   try {
     const cc = calcula(ficha),
       sp = (ficha.magias || []).find(m => invocacaoChave(m.nome) === k) || {};
-    st = contaDaMagia(ficha, cc, sp);
+    conta = contaDaMagia(ficha, cc, sp);
   } catch (e) {}
-  const m = monstroInvocado(k, forma, lv, st),
+  const m = monstroInvocado(k, forma, nivel, conta),
     c = tamanhoDaCelula(),
     tam = TAMANHO_EM_QUADRADOS[m.tam] || 1,
     x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+eu.tam || 1)) / 2) * c)),
@@ -317,9 +317,9 @@ const OBJETOS_ANIMADOS = {
   grande: { n: 'Grande', tam: 'Grande', custo: 2, pv: 20, d: '2d6', soma: true, sobe: '1d6' },
   enorme: { n: 'Enorme', tam: 'Enorme', custo: 3, pv: 40, d: '2d12', soma: true, sobe: '1d12' }
 };
-function objetoAnimadoMonstro(tamanho, st, lv) {
+function objetoAnimadoMonstro(tamanho, st, nivel) {
   const D = OBJETOS_ANIMADOS[tamanho],
-    acima = Math.max(0, (+lv || 5) - 5),
+    acima = Math.max(0, (+nivel || 5) - 5),
     extra = acima ? '+' + acima + D.sobe.slice(1) : '',
     soma = 3 + (D.soma ? +st.md || 0 : 0);
   return {
@@ -340,14 +340,14 @@ function objetoAnimadoMonstro(tamanho, st, lv) {
     idi: 'entende os idiomas que você conhece',
     tr: [{ n: 'Sob comando', t: 'Age logo depois de você. Sem comando (sua ação bônus), só se esquiva.' }],
     ac: [{ n: 'Pancada', atk: +st.atk || 0, al: 'alcance 1,5 m', dano: D.d + extra + '+' + soma, td: 'Energia', t: 'Jogada de ataque corpo a corpo.' }],
-    r: 'Animar Objetos (' + (+lv || 5) + 'º círculo)'
+    r: 'Animar Objetos (' + (+nivel || 5) + 'º círculo)'
   };
 }
-function animarObjetosHTML(f, lv, nome) {
+function animarObjetosHTML(f, nivel, nome) {
   const st = dadosDoObjetoAnimado(f, nome),
     limite = Math.max(1, +st.md || 1);
   const linha = ([k, D]) => {
-    const m = objetoAnimadoMonstro(k, st, lv);
+    const m = objetoAnimadoMonstro(k, st, nivel);
     return (
       `<label class="row" style="justify-content:space-between;gap:10px"><span><b>${esc(D.n)}</b> (vale ${D.custo}) · ${m.pv} PV, CA 15<br>` +
       `<small class="mute">Pancada +${m.ac[0].atk} · ${esc(m.ac[0].dano)} de energia</small></span>` +
@@ -360,7 +360,7 @@ function animarObjetosHTML(f, lv, nome) {
     `(o seu modificador de conjuração). Eles aparecem ao seu lado e somem quando a concentração acaba.</p>` +
     `<div style="display:grid;gap:10px">${Object.entries(OBJETOS_ANIMADOS).map(linha).join('')}</div>` +
     `<p id="objAviso" class="mute" role="status" style="font-size:13px"></p>` +
-    `<button class="btn pri" data-a="objanima" data-l="${+lv || 5}" data-n="${esc(nome)}">Animar</button>`
+    `<button class="btn pri" data-a="objanima" data-l="${+nivel || 5}" data-n="${esc(nome)}">Animar</button>`
   );
 }
 function dadosDoObjetoAnimado(ficha, nome) {
@@ -371,7 +371,7 @@ function dadosDoObjetoAnimado(ficha, nome) {
     return { atk: 0, md: 1 };
   }
 }
-async function animarObjetosCria(ficha, lv, nome, quantos) {
+async function animarObjetosCria(ficha, nivel, nome, quantos) {
   const eu = meuTokenNaCena();
   if (!SESSAO || !eu || !$('#mapa')) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa.');
   const st = dadosDoObjetoAnimado(ficha, nome),
@@ -383,7 +383,7 @@ async function animarObjetosCria(ficha, lv, nome, quantos) {
   let i = 0;
   for (const [k, n] of Object.entries(quantos))
     for (let j = 0; j < n; j++) {
-      const m = objetoAnimadoMonstro(k, st, lv),
+      const m = objetoAnimadoMonstro(k, st, nivel),
         tam = TAMANHO_EM_QUADRADOS[m.tam] || 1,
         angulo = (i++ * Math.PI) / 3,
         q = { x: eu.x + Math.cos(angulo) * celula * (1 + tam / 2), y: eu.y + Math.sin(angulo) * celula * (1 + tam / 2), tam };

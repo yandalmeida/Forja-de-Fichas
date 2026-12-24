@@ -65,10 +65,10 @@ function transformacaoHTML(ficha, contas) {
           transformacao.atq
             .filter(a => a.n && a.dado)
             .map((a, j) => {
-              const k = contaDoAtaque(ficha, transformacaoArma(a), contas);
+              const ataque = contaDoAtaque(ficha, transformacaoArma(a), contas);
               return (
-                `<div class="wp"><div><b>${esc(a.n)}</b><small>${esc(a.dado)} ${esc(a.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}</small>` +
-                `</div><button class="btn sm pri" data-a="tfatk" data-v="${j}">${comSinal(k.hit)}</button><button class="btn sm" data-a="tfdmg" data-v="${j}">${esc(k.dmg)}</button>` +
+                `<div class="wp"><div><b>${esc(a.n)}</b><small>${esc(a.dado)} ${esc(a.tipo || '')} · ${SIGLA_DO_ATRIBUTO[ataque.a]}</small>` +
+                `</div><button class="btn sm pri" data-a="tfatk" data-v="${j}">${comSinal(ataque.hit)}</button><button class="btn sm" data-a="tfdmg" data-v="${j}">${esc(ataque.dmg)}</button>` +
                 `</div>`
               );
             })

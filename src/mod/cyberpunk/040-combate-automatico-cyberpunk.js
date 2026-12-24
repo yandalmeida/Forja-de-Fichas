@@ -533,19 +533,20 @@ Object.assign(act, {
       ]);
       return;
     }
-    const p = cpPericiaDe(k);
-    if (!p) return;
+    const pericia = cpPericiaDe(k);
+    if (!pericia) return;
     const nv = +ficha.cp.per[k] || 0,
       so = ficha.cp.papel === 'solo' ? ficha.cp.sol : {},
       ex = [];
     if (k === 'percepcao' && so.amea) ex.push(['Detecção de Ameaça', so.amea]);
     if (botao.dataset.atq && so.prec) ex.push(['Ataque de Precisão', so.prec]);
     if (typeof cpPericiaExtras === 'function') ex.push(...cpPericiaExtras(ficha, k));
-    cpMostraRolagem(botao.dataset.atq ? 'Ataque: ' + (botao.dataset.nome || p[1]) : p[1], contas.at[p[3]] + nv + ex.reduce((s, e) => s + e[1], 0), contas.mod, [
-      [p[3].toUpperCase(), contas.at[p[3]]],
-      ['nível', nv],
-      ...ex
-    ]);
+    cpMostraRolagem(
+      botao.dataset.atq ? 'Ataque: ' + (botao.dataset.nome || pericia[1]) : pericia[1],
+      contas.at[pericia[3]] + nv + ex.reduce((s, e) => s + e[1], 0),
+      contas.mod,
+      [[pericia[3].toUpperCase(), contas.at[pericia[3]]], ['nível', nv], ...ex]
+    );
   },
   cpDano(b) {
     const a = fichaAberta().cp.armas[+b.dataset.i];
@@ -662,14 +663,14 @@ Object.assign(act, {
       cpSalvaFicha(ficha);
       return;
     }
-    const p = cpPericiaDe(k);
-    if (!p) return;
+    const pericia = cpPericiaDe(k);
+    if (!pericia) return;
     const nv = +x.per[k] || 0,
-      cu = cpCustoDaPericia(nv + 1, p[4]);
+      cu = cpCustoDaPericia(nv + 1, pericia[4]);
     if (x.pm < cu || nv >= 10) return;
     x.pm -= cu;
     x.per[k] = nv + 1;
-    x.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: p[1] + ' → ' + (nv + 1) });
+    x.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: pericia[1] + ' → ' + (nv + 1) });
     cpSalvaFicha(ficha);
   },
   cpAdd(botao) {

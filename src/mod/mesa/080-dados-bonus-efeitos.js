@@ -266,16 +266,16 @@ async function zonaDisponivel(objeto, x, token, mult) {
     if (x.dano) {
       let e = x.dano.expr;
       if (mult > 1) e = Array(mult).fill(e).join('+');
-      let r;
+      let rolagem;
       try {
-        r = rolaExpressao(e);
+        rolagem = rolaExpressao(e);
       } catch (_) {
         return;
       }
-      avisaNaMesa('🌀 ' + z.n + ': ' + nomeVisto(token) + ' −' + r.total + (x.dano.tipo ? ' ' + x.dano.tipo : ''));
+      avisaNaMesa('🌀 ' + z.n + ': ' + nomeVisto(token) + ' −' + rolagem.total + (x.dano.tipo ? ' ' + x.dano.tipo : ''));
       if (!token.oculto)
-        publicaNaMesa({ label: '🌀 ' + z.n + ' · ' + nomeVisto(token), total: r.total, det: r.det + (x.dano.tipo ? ' ' + esc(x.dano.tipo) : '') });
-      await aplicaDanoDe(z.src, token.id, r.total, tipoDoDano(x.dano), z.n, false, true);
+        publicaNaMesa({ label: '🌀 ' + z.n + ' · ' + nomeVisto(token), total: rolagem.total, det: rolagem.det + (x.dano.tipo ? ' ' + esc(x.dano.tipo) : '') });
+      await aplicaDanoDe(z.src, token.id, rolagem.total, tipoDoDano(x.dano), z.n, false, true);
     }
     if (x.cond && x.cond.length) pedeCondicoes([token.id], x.cond, z.n, ef);
     return;
@@ -301,10 +301,10 @@ async function zonaDisponivel(objeto, x, token, mult) {
 }
 async function zonaGatilho(objeto, w, token) {
   if (!zonaPode(objeto, token) || (alturaDe(token) && alturaDe(token) - (+objeto.dados.z.alt || 0) > (+objeto.dados.z.m || 6))) return;
-  const L = (objeto.dados.z.tr || []).filter(x => x.w.includes(w));
-  if (!L.length) return;
+  const lista = (objeto.dados.z.tr || []).filter(x => x.w.includes(w));
+  if (!lista.length) return;
   zonaMarca(objeto, token);
-  for (const x of L) await zonaDisponivel(objeto, x, token);
+  for (const x of lista) await zonaDisponivel(objeto, x, token);
 }
 /* depois que um token andou: entrou em zonas? a emanação dele alcançou alguém? */
 const zonaAnda = async (t, S) => {
@@ -340,11 +340,11 @@ async function zonaAndou(token, x0, y0, x1 = token.x, y1 = token.y) {
     if (P && k && !(z.em && token.id === z.src)) await zonaDisponivel(o, P, token, k);
     if (en) await zonaGatilho(o, 'ent', token);
     if (!zonaAlcanca(geometria, token)) {
-      const L = efeitosDoToken(MAPA.toks.get(token.id) || token).filter(e => e.zn === o.id);
-      if (L.length)
+      const lista = efeitosDoToken(MAPA.toks.get(token.id) || token).filter(e => e.zn === o.id);
+      if (lista.length)
         tiraEfeito(
           token.id,
-          L.map(e => e.id)
+          lista.map(e => e.id)
         );
     }
   }
@@ -399,12 +399,12 @@ function zonaSalvaguardaResolve() {
         const rr = (respostasDaSalvaguarda(sv.id)[0] || r).dados,
           out = [];
         if (dados.dano) {
-          let x;
+          let rolagem;
           try {
-            x = rolaExpressao(dados.dano.expr);
+            rolagem = rolaExpressao(dados.dano.expr);
           } catch (e) {}
-          if (x) {
-            const v = danoDaSalvaguarda(dados, rr, x.total);
+          if (rolagem) {
+            const v = danoDaSalvaguarda(dados, rr, rolagem.total);
             if (v > 0) {
               await aplicaDanoDe(objeto && objeto.dados.z && objeto.dados.z.src, token.id, v, tipoDoDano(dados.dano), dados.nome, false, true);
               out.push('−' + v + (dados.dano.tipo ? ' ' + dados.dano.tipo : ''));
@@ -448,11 +448,11 @@ function zonaVigia() {
   }
   if (SESSAO.souMestre)
     for (const token of MAPA.toks.values()) {
-      const L = efeitosDoToken(token).filter(e => e.zn && !OBJETOS_DA_MESA.m.has(e.zn) && Date.now() - (+e.ts || 0) > 4000);
-      if (L.length)
+      const lista = efeitosDoToken(token).filter(e => e.zn && !OBJETOS_DA_MESA.m.has(e.zn) && Date.now() - (+e.ts || 0) > 4000);
+      if (lista.length)
         tiraEfeito(
           token.id,
-          L.map(e => e.id)
+          lista.map(e => e.id)
         );
     }
 }
@@ -766,14 +766,14 @@ function reacaoResolve(k) {
   const nome = infoDoToken(token).nome;
   reacaoPaga(token, o, r);
   reacaoPassa(r.cr0 ? semCritico(it) : it, r.v);
-  const tx =
+  const texto =
     o.depois !== undefined
       ? 'vai revidar'
       : (r.v <= 0 ? (o.cast || /erra$/.test(o.d) || /errou$/.test(r.tx) ? 'o ataque errou' : 'anulou o dano') : 'dano caiu de ' + it.v + ' para ' + r.v) +
         (r.tx ? ' · ' + r.tx : '');
-  if (r.v <= 0) mostraRolagem({ label: nome + ' · ' + o.n, total: '⚡', det: esc(tx) });
-  else avisaNaMesa('⚡ ' + nome + ' · ' + o.n + ': ' + tx);
-  if (!token.oculto) publicaNaMesa({ label: nome + ' · ⚡ ' + o.n, total: r.v <= 0 ? '0' : r.v, det: esc(tx) });
+  if (r.v <= 0) mostraRolagem({ label: nome + ' · ' + o.n, total: '⚡', det: esc(texto) });
+  else avisaNaMesa('⚡ ' + nome + ' · ' + o.n + ': ' + texto);
+  if (!token.oculto) publicaNaMesa({ label: nome + ' · ⚡ ' + o.n, total: r.v <= 0 ? '0' : r.v, det: esc(texto) });
   desenhaIniciativa();
   if (o.apos) setTimeout(() => o.apos(it), 500); // revide depois do dano (Ira da Tempestade)
   if (o.depois !== undefined) {

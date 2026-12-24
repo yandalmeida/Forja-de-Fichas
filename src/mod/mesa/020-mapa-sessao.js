@@ -50,26 +50,28 @@ const CORES_DAS_CONDICOES = {
 };
 function condicaoAneis(tid, cds, exa, sz) {
   if (!cds.length) return { h: '', ext: 0 };
-  const L = cds.slice(0, 4),
+  const lista = cds.slice(0, 4),
     w = 11,
     g = 1.5,
-    R = 50 + 2 + L.length * (w + g) + 1,
+    R = 50 + 2 + lista.length * (w + g) + 1,
     px = ((sz / 2) * R) / 50;
-  const rings = L.map((c, k) => {
-    const r = 50 + 2 + k * (w + g) + w / 2,
-      [bg, fg] = CORES_DAS_CONDICOES[c[0]] || ['#64748b', '#fff'],
-      nm = (c[2].split(' (')[0] + (c[0] === 'exausto' && exa ? ' ' + exa : '')).toUpperCase(),
-      id = `cr${String(tid).replace(/[^\w]/g, '')}_${k}`;
-    return (
-      `<circle r="${r}" fill="none" stroke="${bg}" stroke-width="${w}" stroke-opacity="${c[0] === 'invisivel' ? 0.55 : 0.92}"/>` +
-      `<circle r="${r + w / 2}" fill="none" stroke="rgb(0 0 0/.35)" stroke-width=".8"/><path id="${id}t" d="M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0" fill="none"/>` +
-      (`<path id="${id}b" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" fill="none"/><text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6"` +
-        ` font-family="system-ui,sans-serif" dominant-baseline="central">`) +
-      (`<textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text><text fill="${fg}" font-size="${w * 0.7}"` +
-        ` font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif" dominant-baseline="central">`) +
-      `<textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text>`
-    );
-  }).join('');
+  const rings = lista
+    .map((c, k) => {
+      const r = 50 + 2 + k * (w + g) + w / 2,
+        [bg, fg] = CORES_DAS_CONDICOES[c[0]] || ['#64748b', '#fff'],
+        nome = (c[2].split(' (')[0] + (c[0] === 'exausto' && exa ? ' ' + exa : '')).toUpperCase(),
+        id = `cr${String(tid).replace(/[^\w]/g, '')}_${k}`;
+      return (
+        `<circle r="${r}" fill="none" stroke="${bg}" stroke-width="${w}" stroke-opacity="${c[0] === 'invisivel' ? 0.55 : 0.92}"/>` +
+        `<circle r="${r + w / 2}" fill="none" stroke="rgb(0 0 0/.35)" stroke-width=".8"/><path id="${id}t" d="M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0" fill="none"/>` +
+        (`<path id="${id}b" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" fill="none"/><text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6"` +
+          ` font-family="system-ui,sans-serif" dominant-baseline="central">`) +
+        (`<textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(nome)}</textPath></text><text fill="${fg}" font-size="${w * 0.7}"` +
+          ` font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif" dominant-baseline="central">`) +
+        `<textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(nome)}</textPath></text>`
+      );
+    })
+    .join('');
   return {
     h:
       `<svg class="tkcr" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" style="width:${2 * px}px;height:${2 * px}px;left:${sz / 2 - px}px;top:${sz / 2 - px}px"` +

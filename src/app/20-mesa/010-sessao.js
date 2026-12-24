@@ -171,7 +171,7 @@ function leAlmanaque() {
   if (ALMANAQUE.L && ALMANAQUE.Lcp === cp) return ALMANAQUE.L;
   ALMANAQUE.Lcp = cp;
   ALMANAQUE.ab.clear();
-  const L = [];
+  const lista = [];
   let g = '',
     ic = '',
     e = null;
@@ -184,8 +184,8 @@ function leAlmanaque() {
       }
       if (l.startsWith('# ')) {
         const [n, k] = l.slice(2).split(' ~ ');
-        e = { i: L.length, n, k: k || '', g, ic, tx: [], ver: [] };
-        L.push(e);
+        e = { i: lista.length, n, k: k || '', g, ic, tx: [], ver: [] };
+        lista.push(e);
         return;
       }
       if (!e || !l.trim()) return;
@@ -199,7 +199,7 @@ function leAlmanaque() {
       const m = l.match(/^@(14|24) (.*)$/);
       e.tx.push(m ? [m[1], m[2]] : ['', l]);
     });
-  L.forEach(e => {
+  lista.forEach(e => {
     e.bn = tiraAcentos(e.n);
     e.bk = tiraAcentos(e.k);
     e.b24 = tiraAcentos(
@@ -216,22 +216,22 @@ function leAlmanaque() {
     );
     e.dif = e.tx.some(x => x[0]);
   });
-  return (ALMANAQUE.L = L);
+  return (ALMANAQUE.L = lista);
 }
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
 const negritoHTML = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 function almanaqueCorpo(e, edicao) {
-  const L = e.tx.filter(x => !x[0] || x[0] === edicao);
-  let h = '',
+  const lista = e.tx.filter(x => !x[0] || x[0] === edicao);
+  let html = '',
     ul = 0,
     tb = null;
   const fim = () => {
     if (ul) {
-      h += '</ul>';
+      html += '</ul>';
       ul = 0;
     }
     if (tb) {
-      h +=
+      html +=
         `<div class="almt"><table class="mdt">` +
         tb.map((r, i) => `<tr>${r.map(c => (i ? `<td>${negritoHTML(c)}</td>` : `<th>${negritoHTML(c)}</th>`)).join('')}</tr>`).join('') +
         `</table>` +
@@ -239,7 +239,7 @@ function almanaqueCorpo(e, edicao) {
       tb = null;
     }
   };
-  L.forEach(([q, l]) => {
+  lista.forEach(([q, l]) => {
     if (l.startsWith('|')) {
       if (ul) fim();
       const r = l
@@ -253,24 +253,24 @@ function almanaqueCorpo(e, edicao) {
     if (tb) fim();
     if (l.startsWith('- ')) {
       if (!ul) {
-        h += '<ul>';
+        html += '<ul>';
         ul = 1;
       }
-      h += `<li>${negritoHTML(l.slice(2))}</li>`;
+      html += `<li>${negritoHTML(l.slice(2))}</li>`;
       return;
     }
     fim();
-    h += `<p>${negritoHTML(l)}</p>`;
+    html += `<p>${negritoHTML(l)}</p>`;
   });
   fim();
   if (e.dif && !almanaqueEhSw5e())
-    h +=
+    html +=
       `<p class="almd">Texto das regras de 20${edicao}. <button class="almln" data-a="almed" data-v="${edicao === '24' ? '14' : '24'}">Ver como é em` +
       ` 20${edicao === '24' ? '14' : '24'}</button>` +
       `</p>`;
   if (e.ver.length)
-    h += `<p class="almv">Veja também: ${e.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ')}</p>`;
-  return h;
+    html += `<p class="almv">Veja também: ${e.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ')}</p>`;
+  return html;
 }
 /* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */
 let mesaImagemSemTitulo = false,

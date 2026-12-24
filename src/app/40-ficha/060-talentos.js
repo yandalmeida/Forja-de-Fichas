@@ -16,19 +16,19 @@ const recursosSemEdicao = (ficha, contas) =>
     swRecursosDeCombate(ficha), // dados de superioridade do SW5e (10-nucleo/026-sw5e-opcoes.js)
     (ficha.tfs || []).filter(x => +x.usos > 0).map(x => ({ id: 'tf_' + x.id, n: x.n + ' (transformação)', max: +x.usos, rest: x.rest || 'longo' })),
     (ficha.tl || [])
-      .map(t => {
-        const d = TALENTOS_E_ITENS.T[t.k];
+      .map(talento => {
+        const d = TALENTOS_E_ITENS.T[talento.k];
         if (!d || !d.fx || !d.fx.res) return [];
-        const lv = nivelDaFicha(ficha);
+        const nivel = nivelDaFicha(ficha);
         return []
           .concat(d.fx.res)
           .map((r, i) =>
-            (r.nv || 1) > lv
+            (r.nv || 1) > nivel
               ? null
               : {
-                  id: 'ft_' + t.k + (i ? '_' + i : ''),
+                  id: 'ft_' + talento.k + (i ? '_' + i : ''),
                   n: r.n,
-                  max: r.max === 'pb' ? contas.pb : r.max === 'atr' ? Math.max(1, contas.m[t.a] || 0) : r.max,
+                  max: r.max === 'pb' ? contas.pb : r.max === 'atr' ? Math.max(1, contas.m[talento.a] || 0) : r.max,
                   rest: r.rest,
                   roll: r.roll
                 }
@@ -43,26 +43,26 @@ function talentosHTML(ficha, c) {
   return (
     `<div class="card"><h3>Talentos <button class="btn sm pri" data-a="ftpick">+ Talento</button></h3>` +
     ((ficha.tl || [])
-      .map((t, i) => {
-        const d = TALENTOS_E_ITENS.T[t.k] || { n: t.n, r: '' };
+      .map((talento, i) => {
+        const d = TALENTOS_E_ITENS.T[talento.k] || { n: talento.n, r: '' };
         const info = [
           CATEGORIA_DE_TALENTO[d.cat],
-          t.src === 'bg' ? 'Antecedente' : t.src === 'nota' ? '' : t.src,
-          t.a ? '+1 ' + SIGLA_DO_ATRIBUTO[t.a] : '',
-          t.sk && t.sk.length ? t.sk.map(k => NOME_DA_PERICIA[k]).join(', ') : '',
-          t.ex ? 'Especialização: ' + NOME_DA_PERICIA[t.ex] : '',
-          t.ab ? 'Conjura com ' + NOME_DO_ATRIBUTO[t.ab] : ''
+          talento.src === 'bg' ? 'Antecedente' : talento.src === 'nota' ? '' : talento.src,
+          talento.a ? '+1 ' + SIGLA_DO_ATRIBUTO[talento.a] : '',
+          talento.sk && talento.sk.length ? talento.sk.map(k => NOME_DA_PERICIA[k]).join(', ') : '',
+          talento.ex ? 'Especialização: ' + NOME_DA_PERICIA[talento.ex] : '',
+          talento.ab ? 'Conjura com ' + NOME_DO_ATRIBUTO[talento.ab] : ''
         ]
           .filter(Boolean)
           .join(' · ');
         return (
           `<div class="ft"><span class="lv">${d.cat === 'epica' ? '★' : d.cat === 'estilo' ? '⚔' : d.cat === 'origem' ? '◆' : '●'}</span>` +
           (`<div><b data-a="togdesc">` +
-            esc(t.k && t.k.startsWith('hb_') && CRIACOES[t.k.slice(3)] ? CRIACOES[t.k.slice(3)].nome || d.n : d.n) +
-            `</b> ${seloDe(d.pk) === 'of' ? '' : seloHTML(d.pk) + ' '}<em>${esc(info)}${t.rx != null ? ' · texto editado' : ''}</em>`) +
-          (`<p>${esc(t.rx != null ? t.rx : d.r)}</p>` +
+            esc(talento.k && talento.k.startsWith('hb_') && CRIACOES[talento.k.slice(3)] ? CRIACOES[talento.k.slice(3)].nome || d.n : d.n) +
+            `</b> ${seloDe(d.pk) === 'of' ? '' : seloHTML(d.pk) + ' '}<em>${esc(info)}${talento.rx != null ? ' · texto editado' : ''}</em>`) +
+          (`<p>${esc(talento.rx != null ? talento.rx : d.r)}</p>` +
             (d.fx && d.fx.lista
-              ? `<button class="btn sm" data-a="catmag" data-l="${d.fx.lista}" data-ab="${t.ab || ''}" data-tag="${esc(d.n)}">Escolher magias</button>`
+              ? `<button class="btn sm" data-a="catmag" data-l="${d.fx.lista}" data-ab="${talento.ab || ''}" data-tag="${esc(d.n)}">Escolher magias</button>`
               : '') +
             talentoMagia(ficha, d)
               .map(m => `<button class="btn sm" data-a="talmag" data-v="${i}">Adicionar ${esc(m)} às magias</button>`)
@@ -251,12 +251,12 @@ function adicionaTalento(ficha, k, o) {
   if (nw > old) ficha.pv.atual += nw - old;
 }
 function tiraTalento(ficha, i) {
-  const t = ficha.tl[i];
-  if (!t) return;
-  if (t.a && !t.aSem) ficha.attr[t.a] = Math.max(1, ficha.attr[t.a] - 1);
-  if (t.sv) delete ficha.saves[t.sv];
-  if (t.ex && ficha.skills[t.ex] === 2) ficha.skills[t.ex] = 1;
-  (t.sk || []).forEach(x => {
+  const talento = ficha.tl[i];
+  if (!talento) return;
+  if (talento.a && !talento.aSem) ficha.attr[talento.a] = Math.max(1, ficha.attr[talento.a] - 1);
+  if (talento.sv) delete ficha.saves[talento.sv];
+  if (talento.ex && ficha.skills[talento.ex] === 2) ficha.skills[talento.ex] = 1;
+  (talento.sk || []).forEach(x => {
     if (ficha.skills[x] === 1) delete ficha.skills[x];
   });
   ficha.tl.splice(i, 1);

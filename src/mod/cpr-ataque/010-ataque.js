@@ -41,16 +41,16 @@ function cpEscolhaDaArmaHTML(pre, pnj, W0, armas) {
         return x && x[1];
       })();
   if (!A) return '';
-  const tp = pnj ? A.tp : cpArmaTipo(A),
-    M = cpModosDeDisparo(A, tp);
+  const tipo = pnj ? A.tp : cpArmaTipo(A),
+    M = cpModosDeDisparo(A, tipo);
   cpTemSupressao = M.some(m => m[0] === 'sup');
-  return cpEhArmaDeArea(tp)
+  return cpEhArmaDeArea(tipo)
     ? '<p class="cpnota">💥 Explosivo: acerta todos numa área de 10 × 10 m (5 × 5 quadrados) ' +
         'em volta do alvo. Dano rolado uma vez; quem tem REF 8 ou mais pode esquivar. Se errar, ' +
         'cai em outro ponto perto do alvo.' +
-        (tp === 'arremesso' ? ' Arremesso: DES + Atletismo, até 25 m.' : '') +
+        (tipo === 'arremesso' ? ' Arremesso: DES + Atletismo, até 25 m.' : '') +
         '</p>' +
-        (tp === 'granada' && !pnj ? cpGranSelecionadoHTML() : '')
+        (tipo === 'granada' && !pnj ? cpGranSelecionadoHTML() : '')
     : M.length
       ? `<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>` +
         M.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('') +
@@ -106,14 +106,14 @@ function cpJanelaDeAtaqueHTML(pre) {
           ]
         : [];
   const perto = t => quadradosEntre(src, t) <= 1,
-    dvTx = (tp, alvo) =>
-      CP_CORPO_A_CORPO[tp]
+    dvTx = (tipo, alvo) =>
+      CP_CORPO_A_CORPO[tipo]
         ? perto(alvo)
           ? 'Evasão'
           : 'longe'
-        : CP_DV_POR_ALCANCE[tp]
-          ? cpDvDoAlcance(tp, cpMetros(src, alvo))
-            ? 'DV ' + cpDvDoAlcance(tp, cpMetros(src, alvo))
+        : CP_DV_POR_ALCANCE[tipo]
+          ? cpDvDoAlcance(tipo, cpMetros(src, alvo))
+            ? 'DV ' + cpDvDoAlcance(tipo, cpMetros(src, alvo))
             : 'fora de alcance'
           : '',
     tps = [...new Set(armas.map(([i, a]) => cpArmaTipo(a)))],

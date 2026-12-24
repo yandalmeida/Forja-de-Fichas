@@ -82,7 +82,7 @@ function achaArma(nome, atk, dano, obs, ap) {
     b = +(nome.match(/\+(\d)\b/) || [])[1] || 0,
     w = m && ARMAS_DND.find(x => x[0] === m.k),
     dd = String(dano || '').match(/\d+d\d+/),
-    tp =
+    tipo =
       (/,| ou | or /.test(String(dano || '')) &&
         (tiraAcentos(String(dano)).match(/[a-z]{4,}/g) || [])
           .map(x => TIPOS_DE_DANO_EM_INGLES[x] || TIPOS_DE_DANO.find(t => tiraAcentos(t) === x) || TIPOS_DE_DANO_ABREVIADOS[x])
@@ -125,7 +125,7 @@ function achaArma(nome, atk, dano, obs, ap) {
   return {
     nome: /^unarmed strike$/.test(busca) ? 'Golpe desarmado' : nome,
     dado: dd ? dd[0] : '1',
-    tipo: tp ? tp.k : 'concussão',
+    tipo: tipo ? tipo.k : 'concussão',
     flag: X._f ? 'f' : '',
     prof: true,
     bonus: b,
@@ -227,7 +227,7 @@ function guardaCamposSemUso(C, us, O, ND, nt) {
 }
 function leTalentosDaFolha(C, O) {
   const K = Object.keys(C).filter(k => /feat|talento|trait|caracter/.test(k)),
-    L = K.flatMap(k => C[k].v.split(/\n|,/))
+    lista = K.flatMap(k => C[k].v.split(/\n|,/))
       .map(s =>
         tiraAcentos(s)
           .replace(/^[\s•*=\-–]+/, '')
@@ -255,7 +255,7 @@ function leTalentosDaFolha(C, O) {
   O.talN = {};
   O.tal = [
     ...new Set(
-      [...L0, ...L]
+      [...L0, ...lista]
         .map(s => {
           let k = V.get(s);
           if (!k) return '';
@@ -318,13 +318,13 @@ function leMagiasDaFolha(D, O) {
   (D.mag || []).forEach(m => {
     const n = piMagiaF(m.n, m.nv),
       g = n && MAGIAS_DND.porNome[n.toLowerCase()],
-      nm = g ? g.n : m.n;
-    if ((!g && m.nv == null) || O.magias.some(x => x.n === nm)) return;
+      nome = g ? g.n : m.n;
+    if ((!g && m.nv == null) || O.magias.some(x => x.n === nome)) return;
     const busca = tiraAcentos(m.s),
       classe = busca && O.classes.find(x => busca.length > 2 && tiraAcentos(CLASSES[x.c].n).startsWith(busca.slice(0, 3))),
       ini = /^(inm|mi|ini)/.test(busca);
     O.magias.push({
-      n: nm,
+      n: nome,
       nv: g ? g.nv : m.nv,
       p: true,
       x: g ? 0 : 1,
@@ -428,21 +428,21 @@ function leItemDaFolha(O, ap, addW, moLinha, s, q) {
     item.sint = item.sint || x.sint;
   } else if (O.itens.length < 150) O.itens.push(x);
 }
-function procuraSubclasseNoTexto(dv, O, tx, classe) {
+function procuraSubclasseNoTexto(dv, O, texto, classe) {
   if (classe.sk || classe.n < REGRAS_DND.subNv(classe.c, O.sis)) return;
   const F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
     K = Object.entries(REGRAS_DND.SUB[classe.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
-    nm = z =>
+    nome = z =>
       tiraAcentos(z)
         .replace(/^canalizar[^:]*:\s*/, '')
         .replace(/\(.*?\)/g, '')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim(),
-    qt = {};
+    quantidade = {};
   /* o nome da subclasse escrito na ficha ("Domínio da Luz") vem antes das características */ {
     const pn = K.filter(([k, v]) => {
-      const z = nm(v.n);
-      return / /.test(z) && tx.includes(' ' + z + ' ');
+      const z = nome(v.n);
+      return / /.test(z) && texto.includes(' ' + z + ' ');
     });
     if (pn.length === 1) {
       classe.sk = pn[0][0];
@@ -454,11 +454,11 @@ function procuraSubclasseNoTexto(dv, O, tx, classe) {
     const o = O.sis === '2014' ? null : (REGRAS_DND.SUB[classe.c] || {})[/_/.test(k) ? k.replace('_', '14_') : 'phb14_' + k];
     return [...v.f, ...((o && o.f) || [])];
   };
-  K.forEach(([k, v]) => new Set(fs(k, v).map(z => nm(z[1]))).forEach(z => (qt[z] = (qt[z] || 0) + 1)));
+  K.forEach(([k, v]) => new Set(fs(k, v).map(z => nome(z[1]))).forEach(z => (quantidade[z] = (quantidade[z] || 0) + 1)));
   let m = null;
   K.forEach(([k, v]) => {
     const q =
-      [...new Set(fs(k, v).map(z => nm(z[1])))].filter(z => / /.test(z) && qt[z] < 3 && tx.includes(' ' + z + ' ')).length +
+      [...new Set(fs(k, v).map(z => nome(z[1])))].filter(z => / /.test(z) && quantidade[z] < 3 && texto.includes(' ' + z + ' ')).length +
       (seloDe(v.pk) === 'of' ? 0.2 : 0) +
       (/_/.test(k) ? 0 : 0.1);
     if (q >= 1 && (!m || q > m.q)) m = { q, k };
@@ -526,11 +526,11 @@ function NOMES_DOS_BLOCOS() {
 function leFerramentasDaFolha(C, O) {
   {
     const K = Object.keys(C).filter(k => /^(tools?|toolproficienc|ferramenta|proficienc|otherprof|outrasprof)|proficienc|ferrament/.test(k)),
-      tx = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
+      texto = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
     O.ferr = [
       ...new Set(
         [...Object.entries(FERRAMENTAS_NO_PDF), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])]
-          .filter(([e]) => tx && temPalavra(tx, e))
+          .filter(([e]) => texto && temPalavra(texto, e))
           .map(x => x[1])
       )
     ].filter(k => PROFS.FN[k]);
@@ -1048,17 +1048,17 @@ function listasDaConferencia(O) {
     ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
   ].map;
 }
-function classeNaConferenciaHTML(O, F, au, op, x, i) {
+function classeNaConferenciaHTML(O, ficha, au, op, x, i) {
   return (
     `<div class="pig c"><div><label for="pi-c${i}">Classe${i ? ' ' + (i + 1) : ''}</label>` +
-    `${seletorDaConferencia('pi-c' + i, opcoesDeClasse(F, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
+    `${seletorDaConferencia('pi-c' + i, opcoesDeClasse(ficha, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
     `<div><label for="pi-n${i}">Nível</label><input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}">` +
     `</div><div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>${
       x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
         ? seletorDaConferencia(
             'pi-s' + i,
             op(
-              Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v)),
+              Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(ficha, v)),
               x.sk
             )
           )
@@ -1200,32 +1200,36 @@ function acertaArmasDaFolha(ficha, O, contas, outras) {
   ficha.armas.forEach((arma, i) => {
     const o = O.armas[i];
     if (!o || o._a == null) return;
-    let k = contaDoAtaque(ficha, arma, contas);
+    let ataque = contaDoAtaque(ficha, arma, contas);
     if (
       !arma.base &&
       !arma.flag &&
-      o._a !== k.hit &&
+      o._a !== ataque.hit &&
       contas.m.des > contas.m.for &&
       [0, 1, 2, 3].some(b => contas.m.des + contas.pb + (+arma.bonus || 0) + b === o._a)
     ) {
       arma.flag = 'f';
-      k = contaDoAtaque(ficha, arma, contas);
+      ataque = contaDoAtaque(ficha, arma, contas);
     }
-    if (!k.pr && [0, 1, 2, 3].some(b => k.hit + contas.pb + b === o._a)) {
+    if (!ataque.pr && [0, 1, 2, 3].some(b => ataque.hit + contas.pb + b === o._a)) {
       arma.profMan = true;
-      k = contaDoAtaque(ficha, arma, contas);
+      ataque = contaDoAtaque(ficha, arma, contas);
     }
-    let d = o._a - k.hit;
+    let d = o._a - ataque.hit;
     if (d) {
       const a = ATRIBUTOS.find(
-        a => a !== k.a && contas.m[a] !== contas.m[k.a] && contas.m[a] - contas.m[k.a] === d && (a === 'car' || a === 'sab' || a === 'int' || arma.flag !== 'r')
+        a =>
+          a !== ataque.a &&
+          contas.m[a] !== contas.m[ataque.a] &&
+          contas.m[a] - contas.m[ataque.a] === d &&
+          (a === 'car' || a === 'sab' || a === 'int' || arma.flag !== 'r')
       );
       if (a && !(d > 0 && d <= 3 && !['car', 'sab', 'int'].includes(a))) arma.attr = a;
       else if (d > 0 && d <= 3 && !+arma.bonus) arma.bonus = d;
-      k = contaDoAtaque(ficha, arma, contas);
+      ataque = contaDoAtaque(ficha, arma, contas);
     }
     if (o._d == null) return;
-    const mdn = (k.dmg.match(/d\d+([+-]\d+)?$/) || [])[1] || 0,
+    const mdn = (ataque.dmg.match(/d\d+([+-]\d+)?$/) || [])[1] || 0,
       e = o._d - mdn;
     if (!e || (!o._s && !outras) || (e === -2 && contas.ft.duelo) || Math.abs(e) > 12) return;
     arma.bdano = bonusDeDanoDe(arma) + e;
@@ -1267,7 +1271,7 @@ function poeCaracteristicasDaFolha(ficha, O) {
     const busca = tiraAcentos(x.t),
       m = busca.match(/(?:somar|acrescentar|adicionar|causar|causo|soma|adiciona|acrescenta)\s+(?:mais\s+)?\+?(\d*d\d+(?:\+\d+)?|\d+)\b[^.;]{0,40}\bdano/);
     if (m) {
-      const tp = TIPOS_DE_DANO.find(q =>
+      const tipo = TIPOS_DE_DANO.find(q =>
         new RegExp('dano (?:de |extra de |adicional de )?' + tiraAcentos(q) + '|' + tiraAcentos(q) + ' adicional').test(busca.slice(m.index))
       );
       (ficha.dmgCustom = ficha.dmgCustom || []).push({
@@ -1275,7 +1279,7 @@ function poeCaracteristicasDaFolha(ficha, O) {
         n: x.n.slice(0, 40),
         e: m[1],
         so: '',
-        q: (tp ? tp + ' · ' : '') + (/uma vez por turno|1x ?\/ ?turno/.test(busca) ? 'uma vez por turno' : 'do PDF')
+        q: (tipo ? tipo + ' · ' : '') + (/uma vez por turno|1x ?\/ ?turno/.test(busca) ? 'uma vez por turno' : 'do PDF')
       });
     }
     const rd = busca.match(/reduz\w*[^.;]{0,30}\bdano\b[^.;]{0,25}\bem\s+\+?(\d+)\s*(\(prof)?/);
@@ -1322,11 +1326,11 @@ function piAfina(ficha, O) {
 /* compara o que o PDF diz com o que a ficha calcula */
 function piCompara(ficha, O) {
   const contas = calcula(ficha),
-    L = [],
+    lista = [],
     au = +(((contas.auto || []).join('|').match(/Aura de Proteção \+(\d+)/) || [])[1] || 0),
     p = (k, n, a, b) => {
       if (a != null && a !== '')
-        L.push({
+        lista.push({
           k,
           n,
           a,
@@ -1360,7 +1364,7 @@ function piCompara(ficha, O) {
     p('at_' + i, arma.nome + ': acerto', o._a, k.hit);
     if (o._s) p('da_' + i, arma.nome + ': dano', o._d, +((k.dmg.match(/d\d+([+-]\d+)?$/) || [])[1] || 0));
   });
-  return L;
+  return lista;
 }
 function piConfereHTML() {
   const O = FOLHA_DO_PDF.R;

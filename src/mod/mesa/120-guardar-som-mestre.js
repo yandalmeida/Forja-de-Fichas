@@ -667,21 +667,23 @@ function ambienteJanelaHTML() {
 }
 /* tabelas aleatórias */
 function tabelaJanelaHTML() {
-  const L = Object.values(CRIACOES)
+  const lista = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === 'tab')
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   return (
     `<h3>📜 Tabelas aleatórias</h3>` +
-    (L.length
+    (lista.length
       ? `<div style="display:grid;gap:6px;max-height:55vh;overflow:auto">` +
-        L.map(criacao => {
-          const quantos = tabelaLinhas(criacao).length;
-          return (
-            `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
-            `<span style="flex:1;min-width:0"><b>${esc(criacao.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${quantos} resultado${quantos === 1 ? '' : 's'}</span>` +
-            `</span><button class="btn sm pri" data-a="tabrola" data-id="${esc(criacao.id)}">🎲 Rolar</button></div>`
-          );
-        }).join('') +
+        lista
+          .map(criacao => {
+            const quantos = tabelaLinhas(criacao).length;
+            return (
+              `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
+              `<span style="flex:1;min-width:0"><b>${esc(criacao.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${quantos} resultado${quantos === 1 ? '' : 's'}</span>` +
+              `</span><button class="btn sm pri" data-a="tabrola" data-id="${esc(criacao.id)}">🎲 Rolar</button></div>`
+            );
+          })
+          .join('') +
         `</div>`
       : '<p class="mute">Você ainda não tem tabelas.</p>') +
     `
@@ -788,41 +790,41 @@ function luzMask() {
   const elemento = document.createElement('canvas');
   elemento.width = W;
   elemento.height = H;
-  const mx = elemento.getContext('2d');
+  const maximo = elemento.getContext('2d');
   const T = document.createElement('canvas');
   T.width = W;
   T.height = H;
-  const tx = T.getContext('2d');
+  const texto = T.getContext('2d');
   const Ls = luzes().map(o => ({ x: +o.dados.x, y: +o.dados.y, r: (+o.dados.r || 6) * mpc, r2: (+o.dados.r2 || 0) * mpc }));
   const LP = Ls.map(l => linhaDeVisaoPoligono(l.x, l.y, S));
   luzMeus().forEach(token => {
     const P = linhaDeVisaoPoligono(token.x, token.y, S);
-    tx.globalCompositeOperation = 'source-over';
-    tx.clearRect(0, 0, W, H);
-    tx.fillStyle = '#000';
+    texto.globalCompositeOperation = 'source-over';
+    texto.clearRect(0, 0, W, H);
+    texto.fillStyle = '#000';
     if (cfg.amb === 'claro') {
-      tx.fillRect(0, 0, W, H);
+      texto.fillRect(0, 0, W, H);
     } else {
       const ve = visaoNoEscuro(token) * mpc,
         lz = Math.max(0, +(token.dados || {}).lz || 0) * mpc,
         R = Math.max(ve, lz, celula * 0.6);
-      tx.beginPath();
-      tx.arc(token.x * k, token.y * k, R * k, 0, 6.2832);
-      tx.fill();
+      texto.beginPath();
+      texto.arc(token.x * k, token.y * k, R * k, 0, 6.2832);
+      texto.fill();
       Ls.forEach((l, i) => {
-        tx.save();
-        luzPath(tx, LP[i], k);
-        tx.clip();
-        tx.beginPath();
-        tx.arc(l.x * k, l.y * k, (l.r + l.r2) * k, 0, 6.2832);
-        tx.fill();
-        tx.restore();
+        texto.save();
+        luzPath(texto, LP[i], k);
+        texto.clip();
+        texto.beginPath();
+        texto.arc(l.x * k, l.y * k, (l.r + l.r2) * k, 0, 6.2832);
+        texto.fill();
+        texto.restore();
       });
     }
-    tx.globalCompositeOperation = 'destination-in';
-    luzPath(tx, P, k);
-    tx.fill();
-    mx.drawImage(T, 0, 0);
+    texto.globalCompositeOperation = 'destination-in';
+    luzPath(texto, P, k);
+    texto.fill();
+    maximo.drawImage(T, 0, 0);
   });
   return { M: elemento, k, W, H };
 }
@@ -914,16 +916,16 @@ function desenhaMapaMuros() {
     if (dados.porta) {
       const a = P[0],
         b = P[P.length - 1],
-        mx = (a[0] + b[0]) / 2,
+        maximo = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
       o +=
         `<polyline points="${pts}" fill="none" stroke="${dados.aberta ? '#22c55e' : '#3b82f6'}" stroke-width="${(edita ? 6 : 4) / z}" stroke-linecap="round"` +
         `${dados.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
       if (souMestre)
         o +=
-          `<g class="porta" data-a="porta" data-v="${esc(m.id)}" style="pointer-events:auto;cursor:pointer"><circle cx="${mx}" cy="${my}" r="${13 / z}"` +
+          `<g class="porta" data-a="porta" data-v="${esc(m.id)}" style="pointer-events:auto;cursor:pointer"><circle cx="${maximo}" cy="${my}" r="${13 / z}"` +
           ` fill="${dados.aberta ? '#14532d' : '#1e3a8a'}" stroke="#fff" stroke-width="${2 / z}"/>` +
-          `<text x="${mx}" y="${my + 5 / z}" font-size="${13 / z}" text-anchor="middle">${dados.aberta ? '🔓' : '🚪'}</text>` +
+          `<text x="${maximo}" y="${my + 5 / z}" font-size="${13 / z}" text-anchor="middle">${dados.aberta ? '🔓' : '🚪'}</text>` +
           `</g>`;
     } else
       o +=
@@ -945,28 +947,33 @@ function desenhaMapaMuros() {
   }
   elemento.innerHTML = o;
 }
-function encaixaPonto(w) {
+function encaixaPonto(ponto) {
   const celula = tamanhoDaCelula(),
     g = gradeDoMapa(),
     ox = +g.ox || 0,
     oy = +g.oy || 0,
-    sx = Math.round((w.x - ox) / (celula / 2)) * (celula / 2) + ox,
-    sy = Math.round((w.y - oy) / (celula / 2)) * (celula / 2) + oy;
-  return Math.hypot(sx - w.x, sy - w.y) < celula * 0.22 ? [Math.round(sx), Math.round(sy)] : [Math.round(w.x), Math.round(w.y)];
+    sx = Math.round((ponto.x - ox) / (celula / 2)) * (celula / 2) + ox,
+    sy = Math.round((ponto.y - oy) / (celula / 2)) * (celula / 2) + oy;
+  return Math.hypot(sx - ponto.x, sy - ponto.y) < celula * 0.22 ? [Math.round(sx), Math.round(sy)] : [Math.round(ponto.x), Math.round(ponto.y)];
 }
-function muroAperta(w) {
+function muroAperta(ponto) {
   const f = MAPA.murF || 'parede';
   if (f === 'luz') {
     anotaDesfazer('luz', () =>
-      gravaObjeto({ id: 'lz' + uid(), tipo: 'luz', oculto: false, dados: { x: Math.round(w.x), y: Math.round(w.y), r: +MAPA.luzR || 6, r2: +MAPA.luzR2 || 6 } })
+      gravaObjeto({
+        id: 'lz' + uid(),
+        tipo: 'luz',
+        oculto: false,
+        dados: { x: Math.round(ponto.x), y: Math.round(ponto.y), r: +MAPA.luzR || 6, r2: +MAPA.luzR2 || 6 }
+      })
     );
     return;
   }
   if (f === 'apaga') {
-    muroApagaEm(w);
+    muroApagaEm(ponto);
     return;
   }
-  const p = encaixaPonto(w);
+  const p = encaixaPonto(ponto);
   MAPA.wd = { a: p, b: p };
 }
 function muroSolta() {
@@ -993,14 +1000,14 @@ function muroSolta() {
     anotaDesfazer('parede', () => gravaObjeto({ id, tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b] } }));
   } else anotaDesfazer('porta', () => gravaObjeto({ id: 'po' + uid(), tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b], porta: true, aberta: false } }));
 }
-function muroApagaEm(w) {
+function muroApagaEm(ponto) {
   const z = MAPA.vw.z || 1,
     th = 14 / z;
-  const L = luzes()
-    .filter(l => Math.hypot(l.dados.x - w.x, l.dados.y - w.y) < th + 4)
+  const lista = luzes()
+    .filter(l => Math.hypot(l.dados.x - ponto.x, l.dados.y - ponto.y) < th + 4)
     .map(o => o.id);
-  if (L.length) {
-    anotaDesfazer('luz apagada', () => apagaObjetos(L));
+  if (lista.length) {
+    anotaDesfazer('luz apagada', () => apagaObjetos(lista));
     return;
   }
   let best = null,
@@ -1008,7 +1015,7 @@ function muroApagaEm(w) {
   muros().forEach(m => {
     const P = m.dados.pts;
     for (let i = 1; i < P.length; i++) {
-      const dd = distanciaAoSegmento(w.x, w.y, P[i - 1], P[i]);
+      const dd = distanciaAoSegmento(ponto.x, ponto.y, P[i - 1], P[i]);
       if (dd < bd) {
         bd = dd;
         best = m;

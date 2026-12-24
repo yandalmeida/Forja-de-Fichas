@@ -33,15 +33,21 @@ function mercadoItens(f) {
   const C = window.CPR,
     fo = f.cp.fontes,
     ok = k => cpFonteLiberada(fo, k),
-    L = [];
+    lista = [];
   C.ARMAS.filter(a => ok(a[0])).forEach(a =>
-    L.push({ id: 'a:' + a[0], cat: 'armas', n: a[1], r: [a[2], a[3] ? 'pente ' + a[3] : '', 'CDT ' + a[4], a[9]].filter(Boolean).join(' · '), pr: +a[7] || 0 })
+    lista.push({
+      id: 'a:' + a[0],
+      cat: 'armas',
+      n: a[1],
+      r: [a[2], a[3] ? 'pente ' + a[3] : '', 'CDT ' + a[4], a[9]].filter(Boolean).join(' · '),
+      pr: +a[7] || 0
+    })
   );
   C.ARMAD.filter(a => ok(a[0])).forEach(a =>
-    L.push({ id: 'd:' + a[0], cat: 'armad', n: a[1], r: 'PB ' + a[2] + (a[3] ? ' · ' + a[3] + ' em REF, DES e MOV' : ''), pr: +a[4] || 0 })
+    lista.push({ id: 'd:' + a[0], cat: 'armad', n: a[1], r: 'PB ' + a[2] + (a[3] ? ' · ' + a[3] + ' em REF, DES e MOV' : ''), pr: +a[4] || 0 })
   );
   C.CYBER.filter(c => ok(c[0])).forEach(c =>
-    L.push({
+    lista.push({
       id: 'c:' + c[0],
       cat: 'cyber',
       n: c[1],
@@ -51,16 +57,16 @@ function mercadoItens(f) {
   );
   /* netrunning: programas e hardware vão para o cyberdeck */
   (C.PROGS || []).forEach(p =>
-    L.push({ id: 'p:' + p[0], cat: 'net', n: p[1], r: p[6] + (p[2].startsWith('bice') ? ' Black ICE: ocupa 2 espaços.' : ''), pr: p[7] })
+    lista.push({ id: 'p:' + p[0], cat: 'net', n: p[1], r: p[6] + (p[2].startsWith('bice') ? ' Black ICE: ocupa 2 espaços.' : ''), pr: p[7] })
   );
-  (C.HW || []).forEach(h => L.push({ id: 'h:' + h[0], cat: 'net', n: h[1] + ' (hardware)', r: h[4], pr: h[3] }));
+  (C.HW || []).forEach(h => lista.push({ id: 'h:' + h[0], cat: 'net', n: h[1] + ' (hardware)', r: h[4], pr: h[3] }));
   (C.VEICULOS || []).forEach(v =>
-    L.push({ id: 'v:' + v[0], cat: 'veic', n: v[1], r: v[8] + ' ' + v[3] + ' PDE · MOV ' + v[5] + ' · ' + v[4] + ' lugares · ' + v[6], pr: v[7] })
+    lista.push({ id: 'v:' + v[0], cat: 'veic', n: v[1], r: v[8] + ' ' + v[3] + ' PDE · MOV ' + v[5] + ' · ' + v[4] + ' lugares · ' + v[6], pr: v[7] })
   );
-  CP_GRANADAS.forEach(g => L.push({ id: 'g:' + g[0], cat: 'gran', n: 'Granada ' + g[1].toLowerCase(), r: (g[2] ? g[2] + ' · ' : '') + g[3], pr: g[4] }));
-  (C.MERCADO || []).forEach(m => L.push({ id: 'm:' + m[0], cat: m[3], n: m[1], r: m[4], pr: m[2] }));
-  (C.ITENS || []).filter(i => ok(i[0])).forEach(i => L.push({ id: 'i:' + i[0], cat: 'itens', n: i[1], r: i[3] || '', pr: +i[2] || 0 }));
-  return L;
+  CP_GRANADAS.forEach(g => lista.push({ id: 'g:' + g[0], cat: 'gran', n: 'Granada ' + g[1].toLowerCase(), r: (g[2] ? g[2] + ' · ' : '') + g[3], pr: g[4] }));
+  (C.MERCADO || []).forEach(m => lista.push({ id: 'm:' + m[0], cat: m[3], n: m[1], r: m[4], pr: m[2] }));
+  (C.ITENS || []).filter(i => ok(i[0])).forEach(i => lista.push({ id: 'i:' + i[0], cat: 'itens', n: i[1], r: i[3] || '', pr: +i[2] || 0 }));
+  return lista;
 }
 const mercadoAcha = (f, id) => mercadoItens(f).find(x => x.id === id);
 function mercadoFiltra(f) {
