@@ -998,6 +998,7 @@ Object.assign(act, {
       total: t,
       det: 'd20 (' + d + ') + CA ' + contas.ca + ' · ' + (d === 1 ? 'acerto crítico!' : t >= cd ? 'evitou o ataque' : 'foi atingido')
     });
+<<<<<<< HEAD
   },
   manadd(botao) {
     mudaFicha(f => {
@@ -2812,5 +2813,7 @@ Object.assign(act, {
   galhos() {
     const f = fichaAberta();
     if (f) galhosDaArvore(f);
+=======
+>>>>>>> 6864ede (Ações da mesa e da ficha em arquivos por assunto)
   }
 });

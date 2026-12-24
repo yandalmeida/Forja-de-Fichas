@@ -240,11 +240,12 @@ ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&
 - Carga (`construir.js`): quem já joga baixa tudo na hora; o visitante baixa o código só depois dos estilos. Medido com HTTP/2 e 4G lento: apresentação de 3,8 s para 1,1 s.
   Com o aparelho vazio, o início do D&D e do Cyberpunk fica ~0,4 s mais lento (caso raro: quem chega num aparelho novo passa pela apresentação).
 - As medidas de abertura da leva anterior usaram um servidor HTTP/1.1; com HTTP/2, como na Vercel, use os números daqui.
-- **Módulos em pedaços (24/12/2026, conta 1):** mesa (16 pedaços), ficha (4), Cyberpunk (3) e núcleo (2), feitos ao montar (`pedacosDoModulo`); nada muda no jeito de escrever
+- **Módulos em pedaços (24/12/2026, conta 1):** mesa (18 pedaços), ficha (5), Cyberpunk (3) e núcleo (2), feitos ao montar (`pedacosDoModulo`); nada muda no jeito de escrever
   em `src/mod/`. Simulado nas 21 últimas versões: o código desses módulos baixado de novo cai de 148 KB para 64 KB por versão (comprimido); a primeira visita baixa 26 KB a mais.
   `modulo()` pede todos os pedaços de uma vez (`window.MODULOS_JUNTOS`, `modulepreload`): carregar a mesa num celular com 4G lento foi de 4,6 s para 3,2 s.
 - As `999-ponte.js` perderam as listas de nomes (~1.200 linhas mantidas à mão, com ~170 funções faltando): o montador põe tudo no `window`.
-- Próximo: `mesa/900-acoes.js` (132 KB) e `ficha/900-acoes.js` (97 KB) são os maiores pedaços.
+- As ações da mesa (`900` sessão e preparar, `901` tokens, `902` combate, `903` mapa e som) e da ficha (`900` geral, `901` magias e formas, `902` loja e poderes) saíram em
+  arquivos por assunto; maior pedaço agora: 79 KB (`mesa/040`). Ação nova vai no arquivo do assunto.
 - **Letras no próprio site (O8, 24/12/2026):** `letras/*.woff2` (Manrope, Cinzel, Bricolage, Oxanium, Orbitron; licença em `letras/LICENCA.txt`), declaradas em
   `10-base/05-letras.css`; o `construir.js` grava com hash em `d/`. Abrir o site não pede mais nada ao Google. As letras opcionais de Personalizar continuam no Google
   (`carregaFonte`, quarto campo da lista). Letra nova do site: arquivo em `letras/`, uma linha no CSS e a lista sem o quarto campo.
