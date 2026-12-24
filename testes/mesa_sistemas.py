@@ -8,8 +8,8 @@ from playwright.sync_api import sync_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
-i = h.rindex('\nroute();\n}')
-h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
+i = h.rindex('\nabreRota();\n}')
+h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nabreRota();\n}'):]
 banco = open(os.path.join(AQUI, 'banco_falso.js'), encoding='utf8').read().replace('window.__lat||0', '(window.__lat??0)')
 h = h.replace('<script src="config.js" data-ext></script>', '<script>window.NUVEM={url:"http://x",chave:"k"};' + banco + '</script>')
 # cada aba (?u=nome) é uma pessoa: o localStorage dela é separado, menos o banco (DB) e a mesa guardada

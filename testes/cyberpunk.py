@@ -5,7 +5,7 @@ AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA
 F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:900]))
-h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nabreRota();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nabreRota();\n}'):]
 # uma ficha de D&D e uma de Cyberpunk, sem dono (sem conta)
 SEMEIA=r"""(()=>{const d=fichaDeExemplo('guerreiro',3,'','24',12);d.id='dnd1';d.nome='Aria do D&D';delete d.dono;fichas.dnd1=d;
  fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'V do Cyberpunk'});gravaNoAparelho();return Object.keys(fichas).join()})()"""

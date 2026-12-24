@@ -2,7 +2,7 @@
 import os,sys
 from playwright.sync_api import sync_playwright
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nabreRota();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nabreRota();\n}'):]
 JS=r"""(()=>{const F14={sis:'2014'},F24={sis:'2024'},r=[],ok=(n,c,x)=>r.push([n,!!c,x===undefined?'':String(x).slice(0,300)]);
 const X=window.MAGTX,ns=Object.keys(X),nomes=new Set(MAGIAS_DND.lista.map(s=>s.n));
 ok('toda descrição é de uma magia do catálogo',ns.every(n=>nomes.has(n)),ns.filter(n=>!nomes.has(n)));

@@ -17,6 +17,11 @@ const MAPA = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8
 const git = (...args) => execFileSync('git', args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 1 << 28 });
 let nomesNovos = {}; // o mapa de nomes, quando há um
 let naPonte = false;
+/* nomes que os módulos exportavam: usados como propriedade (modulo.nome), mudam junto com o mapa */
+const exportados = new Set();
+for (const arquivo of git('grep', '-lE', '^export \\{', COMMIT, '--', 'src/mod').split('\n').filter(Boolean)) {
+  for (const lista of git('show', arquivo).match(/^export \{[^}]*\}/gm)) for (const nome of lista.match(/[A-Za-z_$][\w$]*/g)) exportados.add(nome);
+}
 const SEM_VALOR = new Set(['start', 'end', 'raw', 'directive', 'shorthand']);
 
 /* um texto (aspas, crase ou soma dos dois) vira uma lista de pedaços: { texto } ou { conta }; null se não for texto */
@@ -68,7 +73,7 @@ function miolo(no) {
   /* { 'a': 1 } e { a: 1 } são a mesma chave */
   if (no.type === 'Property' && !no.computed) {
     const nome = String(no.key.name ?? no.key.value);
-    igual.key = naPonte && Object.hasOwn(nomesNovos, nome) ? nomesNovos[nome] : nome;
+    igual.key = (naPonte || (no.shorthand && exportados.has(nome))) && Object.hasOwn(nomesNovos, nome) ? nomesNovos[nome] : nome;
   }
   /* a lista do export (lida como void { ... }, ver ler()): os nomes exportados mudam junto */
   if (no.type === 'UnaryExpression' && no.operator === 'void' && no.argument.type === 'ObjectExpression') {
@@ -77,7 +82,7 @@ function miolo(no) {
   /* depois do ponto é propriedade: o nome não muda */
   if (no.type === 'MemberExpression' && !no.computed) {
     const nome = no.property.name;
-    igual.property = no.object.name === 'window' && Object.hasOwn(nomesNovos, nome) ? nomesNovos[nome] : nome;
+    igual.property = (no.object.name === 'window' || exportados.has(nome)) && Object.hasOwn(nomesNovos, nome) ? nomesNovos[nome] : nome;
   }
   return igual;
 }

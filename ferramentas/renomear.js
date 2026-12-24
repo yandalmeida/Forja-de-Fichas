@@ -2,8 +2,8 @@
 // propriedades nem em variáveis locais que por acaso tenham o mesmo nome: quem diz o que é global é a análise de escopo.
 // Uso: node ferramentas/renomear.js mapa.json [--so-conferir]      mapa.json: {"nomeVelho": "nomeNovo", ...}
 // Muda src/app, src/mod e os testes (nos .py, só dentro dos textos, onde fica o código mandado para a página).
-// Para antes de mexer em qualquer coisa se: o nome novo já existe, o velho é de dois módulos diferentes, ou é exportado e
-// alguém usa como propriedade (modulo.nome). Depois rode: npx prettier, node ferramentas/mesmo-codigo.js origin/main mapa.json,
+// Nome exportado que alguém usa como propriedade (modulo.nome) muda também ali. Para antes de mexer em qualquer coisa se: o nome
+// novo já existe, o velho é de dois módulos diferentes, ou também é chave de algum objeto. Depois rode: npx prettier, node ferramentas/mesmo-codigo.js origin/main mapa.json,
 // node testes/lint.js, node testes/ordem.js e python ferramentas/compara-telas.py. Anote os nomes em docs/nomes-antigos.md.
 'use strict';
 const { execFileSync } = require('child_process');
@@ -25,6 +25,9 @@ function arquivosJs(dir) {
     return e.name.endsWith('.js') ? [p] : [];
   });
 }
+
+/* nomes exportados por módulo que o resto do site usa como propriedade (modulo.nome): neles, a propriedade também muda */
+let propriedades = new Set();
 
 /* os identificadores que apontam para o topo de um arquivo (deste ou de outro): [{ nome, inicio, fim }] */
 function identificadoresGlobais(ast) {
@@ -55,11 +58,12 @@ function renomearCodigo(fonte, mapa, ponte = false) {
   walk.full(ast, no => {
     if (no.type === 'ObjectExpression' || no.type === 'ObjectPattern') {
       for (const p of no.properties) {
-        if (!p.shorthand || !trocas.has(p.start) || semChave.has(no)) continue;
+        if (!p.shorthand || !trocas.has(p.start) || semChave.has(no) || propriedades.has(p.key.name)) continue;
         troca(p.key.start, p.key.end, p.key.name + ': ' + mapa[p.key.name]);
       }
     }
-    if (no.type === 'MemberExpression' && !no.computed && no.object.name === 'window' && tem(mapa, no.property.name)) {
+    if (no.type !== 'MemberExpression' || no.computed || !tem(mapa, no.property.name)) return;
+    if (no.object.name === 'window' || propriedades.has(no.property.name)) {
       troca(no.property.start, no.property.end, mapa[no.property.name]);
     }
   });
@@ -140,13 +144,17 @@ function procuraProblemas(js, mapa) {
       for (const nome of lista.match(/[A-Za-z_$][\w$]*/g)) {
         if (!tem(mapa, nome)) continue;
         const usado = [...js, ...testes].some(a => new RegExp('(?<!window)\\.' + nome.replace(/\$/g, '\\$') + '(?![\\w$])').test(fs.readFileSync(a, 'utf8')));
-        if (usado) problemas.push(`${nome}: exportado e usado como propriedade (${onde})`);
+        if (usado) propriedades.add(nome);
       }
     }
   }
+  for (const nome of propriedades) {
+    const chave = new RegExp('(?<![\\w$?] )(?<![\\w$.])' + nome.replace(/\$/g, '\\$') + ':');
+    for (const arq of js) if (chave.test(fs.readFileSync(arq, 'utf8'))) problemas.push(`${nome}: também é chave de objeto (${path.relative(RAIZ, arq)})`);
+  }
   for (const velho of Object.keys(mapa)) {
     if (!donos[velho]) problemas.push(`${velho}: não achei onde é declarado`);
-    else if (donos[velho].size > 1) problemas.push(`${velho}: declarado em mais de uma parte (${[...donos[velho]].join(', ')})`);
+    else if (donos[velho].size > 1 && !propriedades.has(velho)) problemas.push(`${velho}: declarado em mais de uma parte (${[...donos[velho]].join(', ')})`);
   }
   return problemas;
 }
@@ -173,7 +181,7 @@ if (require.main === module) {
     fs.writeFileSync(arq, renomearCodigo(fs.readFileSync(arq, 'utf8'), mapa).novo);
   }
   console.log(`${total} trocas em src/`);
-  execFileSync('python3', [path.join(__dirname, 'renomear-testes.py'), process.argv[2]], { stdio: 'inherit' });
+  execFileSync('python3', [path.join(__dirname, 'renomear-testes.py'), process.argv[2], ...propriedades], { stdio: 'inherit' });
   execFileSync('python3', [path.join(__dirname, 'renomear-docs.py'), process.argv[2]], { stdio: 'inherit' });
 }
 module.exports = { renomearCodigo };

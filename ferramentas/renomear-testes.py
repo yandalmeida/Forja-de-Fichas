@@ -94,4 +94,13 @@ for nome in sorted(os.listdir(os.path.join(RAIZ, 'testes'))) + ['../ferramentas/
             fonte = fonte[:i] + novo + fonte[f:]
             total += 1
     open(caminho, 'w', encoding='utf8').write(fonte)
+if sys.argv[2:]:  # nomes que os módulos exportam: modulo.nome também muda
+    propriedade = re.compile(r'(?<=[\w)]\.)(' + '|'.join(map(re.escape, sys.argv[2:])) + r')(?![\w$])')
+    for nome in sorted(os.listdir(os.path.join(RAIZ, 'testes'))):
+        if nome.endswith('.py') and nome != 'pdfs.py':
+            caminho = os.path.join(RAIZ, 'testes', nome)
+            fonte = open(caminho, encoding='utf8').read()
+            novo = propriedade.sub(lambda m: MAPA[m[1]], fonte)
+            if novo != fonte:
+                open(caminho, 'w', encoding='utf8').write(novo)
 print(total, 'textos trocados nos testes')
