@@ -14,4 +14,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | sw5e | conta 3 · claude/sw5e-expandido · 23/12/2026 23:40 (conteúdo expandido; automação depois, mesa por último) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
 | design | conta 1 · claude/visual-otimizacao · 24/12/2026 00:20 (visual do site; regras em docs/guia-visual.md) |
-| modernizacao | conta 4 · claude/moderniza5 · 24/12/2026 01:53 (formatar e cortar linhas longas em `90-cyberpunk/` e `src/mod/net`; quem for mexer nessas pastas, combine antes) |
+| modernizacao | conta 4 · claude/moderniza5 · 24/12/2026 02:53 (publicando a versão 2026.12.26-w: usem -x em diante; mexo só em `90-cyberpunk/`, `src/mod/cyberpunk`, `src/mod/cpr-*` e `src/mod/net`, onde 65 nomes curtos mudaram: lista no fim de `docs/frentes/cyberpunk.md`) |
