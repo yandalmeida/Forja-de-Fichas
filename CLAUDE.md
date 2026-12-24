@@ -193,7 +193,9 @@ Cyberpunk, só nas pastas
 dele (`90-cyberpunk/`, `src/mod/cpr-*`, `src/mod/net`, `catalogos/cpr*.js`, `ferramentas/cpr/`). Precisou de algo na pasta da outra conta:
 anote em "Pedidos entre contas" no plano. Durante a etapa de módulos de mesa, ficha e núcleo, siga as regras da seção dela no plano.
 
-O dono trabalha com duas contas do Claude no mesmo repositório. Para não se atrapalharem:
+Desde 23/12/2026 há também uma **conta 3** (revisão visual, `docs/frentes/design.md`); as regras abaixo valem para as três.
+
+O dono trabalha com mais de uma conta do Claude no mesmo repositório. Para não se atrapalharem:
 - **Uma frente por conta.** A marcação fica no branch `coordenacao` (arquivo `ANDAMENTO.md`, uma linha por frente), que não publica nada.
   Ao começar: `git fetch origin coordenacao`, confira que a frente está livre, troque a linha para `<conta> · <branch> · <data hora>` e envie
   só esse branch (`git worktree` ou `git switch coordenacao`, commit e `git push origin coordenacao`; se recusar por estar atrasado,
@@ -213,7 +215,7 @@ O dono trabalha com duas contas do Claude no mesmo repositório. Para não se at
 - `cyberpunk.md`: Cyberpunk RED (ficha, criação, Oficina, importar, mesa, combate); falta cobertura, granada, PNJ na Oficina, netrunning, veículos.
 - `automacao-dnd.md`: automação das classes de D&D na mesa; depois subclasses e magias mais usadas.
 - `ficha.md`: repaginada da ficha de D&D.
-- `design.md`: revisão visual do site (conta 3).
+- `design.md`: revisão visual do site (conta 3). **Antes de mexer em qualquer tela, leia `docs/guia-visual.md`** (cor, botões, celular, teclado, medidas).
 - `conteudo-2014.md`: conferência do conteúdo de 2014 no wikidot (próximo: espécies).
 - `importar-pdf.md`: importar ficha de PDF.
 - `hub.md`: hub (página principal universal, amigos, mensagens, mesas abertas, sugestões/bugs, Painel do dev); módulo `src/mod/hub/`.

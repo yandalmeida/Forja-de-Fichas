@@ -3,6 +3,14 @@
 Pedido do dono (23/12/2026): revisar o visual do site inteiro (unslop, crítica de design e acessibilidade), aprovar por prévia e implementar.
 Conta 3, branch `claude/design-conta3`. O dono aprovou a prévia com antes e depois antes de o código mudar.
 
+Regras que valem para o site todo: `docs/guia-visual.md`.
+
+## Como a revisão foi feita
+- Cerca de 70 telas dos três sistemas (computador e celular, quase todas no escuro), com verificação automática de contraste e rótulos (axe-core).
+- Ferramentas: skills unslop, crítica de design, acessibilidade e frontend. Conclusão: polir, sem redesenhar.
+- Decisões do dono: aprovou a prévia; as animações continuam; a página principal troca as três luzes por uma só, na cor do sistema da mesa.
+- Descartado: aumentar as bolinhas de proficiência (o toque já era ampliado em `80-tela-pequena.css`).
+
 ## Feito
 - **Botões cheios:** `--accFundo` (10-base/20-fundamentos) é o fundo de `.btn.pri`, `.chip.on`, `.fab`, `.sisSel` e do d20 na paleta padrão do D&D: o vermelho
   do texto no escuro (`#e5475c`) só dava 3,9:1 com branco. Tema, ficha com cor própria, outros sistemas e hub usam a própria `--acc`.
@@ -24,6 +32,6 @@ Conta 3, branch `claude/design-conta3`. O dono aprovou a prévia com antes e dep
 - Testes: `testes/design.py` (grupo 4) e a gaveta em `testes/mesa.py`.
 
 ## Falta
-- Publicar: rebase no `main`, criar a versão e juntar (o dono pediu para ver antes).
+- Publicado com o ok do dono em 23/12/2026 (ver a versão "Visual mais claro e combate melhor no celular").
 - Escala de medidas: o CSS tem dezenas de tamanhos de letra, raios e espaços; ir juntando aos poucos, em cada arquivo mexido.
 - Conferir num celular de verdade e com leitor de tela.

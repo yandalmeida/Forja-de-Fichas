@@ -1,0 +1,18 @@
+{
+ "data": "2026-12-23",
+ "titulo": "Visual mais claro e combate melhor no celular",
+ "novo": [
+  "No celular, o combate usa uma gaveta só no pé do mapa: tocar num token troca o que ela mostra, e Mais ações abre o resto",
+  "O topo do site mostra o sistema em que você está e abre um menu para trocar"
+ ],
+ "melhor": [
+  "Ficha no celular com topo mais curto e o dado na barra de baixo; subir de nível fica no botão de três pontos",
+  "Página principal com a sua mesa primeiro e uma luz na cor do sistema dela",
+  "Ficha de Cyberpunk com as abas numa linha e os campos dos atributos no botão Editar",
+  "Botões e estados mais fáceis de distinguir no inventário e na Loja"
+ ],
+ "corrigido": [
+  "Títulos do Tomo não passam mais por cima dos números no celular",
+  "Com o teclado, o foco não passa mais por dados escondidos nem sai de uma janela aberta"
+ ]
+}

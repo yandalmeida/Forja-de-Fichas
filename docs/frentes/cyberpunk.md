@@ -367,3 +367,6 @@ que resume o livro básico; os dois livros, a wiki e esse guia são todas as fon
 Cyberpunk e recusa curto/longo nela). Agarramento: o token de quem agarra guarda `dados.agarra` (`cpMarcaAgarraNoToken`), `velDe` (20-mesa/050)
 zera o Movimento do agarrado, `cpAgarraVigia` (070, chamado pelo `cpCombProcessa`) faz o app do mestre arrastar o agarrado com o mesmo deslocamento,
 e `cpAgarrandoQuem` recupera o agarramento depois de recarregar.
+
+**Conta 3 (23/12/2026, versão 2026.12.26-n, revisão visual):** atributos com botão "Editar" (`cpEditandoAtributos`, `act.cpEditaAt`), abas numa linha, texto da
+habilidade só na aba Papel e dado na barra do pé. Detalhes em `design.md`.

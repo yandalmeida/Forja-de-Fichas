@@ -72,3 +72,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   Medido com 4G lento e banco a 150 ms: amigos de 1,1 s para 0,2 s; "Suas mesas" de ~12 s (servidor sem compressão) para 0,2 s.
 - 2026.12.26-m: perfil de amigo mostra o código dele (`codigo_do_amigo(p_outro)`, `banco/2026-12-23_codigo_do_amigo.sql`, teste
   `testes/banco_codigo_do_amigo.mjs`: só amigo aceito); `codigocopia` aceita `data-v`. Medalhas lendárias `gluglu` (🐟) e `critico` (🖌, ícone `brush` novo).
+
+## Revisão visual (conta 3, 2026.12.26-n)
+- A mesa em destaque vem antes dos mundos, com um só botão laranja, e o fundo tem uma luz na cor do sistema dela. Vale sobre o que está dito acima
+  sobre ordem, três luzes e cartões da apresentação. Detalhes em `design.md`.
