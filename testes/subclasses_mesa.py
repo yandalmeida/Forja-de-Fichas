@@ -360,6 +360,24 @@ with sync_playwright() as p:
       const n=arrumaFicha({...clone(fichas.feras),id:'nfa',sis:'2014',classes:[{c:'ladino',n:5,sk:'phb14_ladrao'}]});COMBATE.lamento=null;lamentoMarca(n,{id:'EU'},['A1']);const b=!!COMBATE.lamento;
       COMBATE.lamento=null;return JSON.stringify([!!rec,rec&&rec.max>0,a,b])})()"""))
     ok('Lamentos do Túmulo (Fantasma): depois do Furtivo fica disponível; outros ladinos não', r == [True, True, True, False], r)
+    r = json.loads(E("""(()=>{const guarda={i:infoDoToken,p:pedeCondicoes,a:avisaNaMesa,d:deslocamentoDe};const ped=[],avisos=[];
+      const mk=o=>arrumaFicha({...clone(fichas.feras),id:'vg'+Math.random(),...o});let f=null;
+      infoDoToken=()=>({f,nome:'Pal',cond:[]});pedeCondicoes=(ids,c,n,e)=>ped.push([ids,n,e.vel0]);avisaNaMesa=m=>avisos.push(m);deslocamentoDe=()=>({v:9});
+      f=mk({sis:'2024',classes:[{c:'paladino',n:7,sk:'vinganca'}]});vingadorImplacavel({id:'P',x:0,y:0,dados:{}},['O1']);
+      f=mk({sis:'2014',classes:[{c:'paladino',n:7,sk:'phb14_vinganca'}]});vingadorImplacavel({id:'P',x:0,y:0,dados:{}},['O1']);
+      f=mk({sis:'2024',classes:[{c:'paladino',n:6,sk:'vinganca'}]});vingadorImplacavel({id:'P',x:0,y:0,dados:{}},['O1']);
+      f=mk({sis:'2024',classes:[{c:'paladino',n:7,sk:'devocao'}]});vingadorImplacavel({id:'P',x:0,y:0,dados:{}},['O1']);
+      infoDoToken=guarda.i;pedeCondicoes=guarda.p;avisaNaMesa=guarda.a;deslocamentoDe=guarda.d;return JSON.stringify([ped,avisos])})()"""))
+    ok('Vingador Implacável (Vingança 7º): anda metade sem oportunidade; em 2024 o alvo fica com deslocamento 0',
+       r[0] == [[['O1'], 'Vingador Implacável', 1]] and len(r[1]) == 2 and all('4.5 m' in a for a in r[1]), r)
+    r = json.loads(E("""(()=>{const guarda={ad:aplicaDanoDe,mr:mostraRolagem,gr:gastaRecurso,id:idDaFichaAberta};const feitos=[];
+      MAPA.toks.set('A1',{id:'A1',x:0,y:0,dados:{}});MAPA.toks.set('A2',{id:'A2',x:70,y:0,dados:{}});const alvosAntes=new Set(MAPA.alvos);
+      aplicaDanoDe=(s,id)=>feitos.push(id);mostraRolagem=()=>{};gastaRecurso=()=>{};
+      const roda=n=>{const f=arrumaFicha({...clone(fichas.feras),id:'fm'+n,sis:'2014',classes:[{c:'ladino',n,sk:'tce14_fantasma'}],res:{}});fichas[f.id]=f;idDaFichaAberta=f.id;
+        COMBATE.lamento={src:'EU',primeiro:'A1',ts:Date.now()};MAPA.alvos=new Set(['A2']);lamentoDoTumulo();const r=feitos.splice(0);return r};
+      const a=roda(5),b=roda(17);idDaFichaAberta=guarda.id;delete fichas.fm5;delete fichas.fm17;aplicaDanoDe=guarda.ad;mostraRolagem=guarda.mr;gastaRecurso=guarda.gr;
+      MAPA.alvos=alvosAntes;MAPA.toks.delete('A1');MAPA.toks.delete('A2');return JSON.stringify([a,b])})()"""))
+    ok('Amigo da Morte (Fantasma 17º): os Lamentos do Túmulo ferem as duas criaturas', r == [['A2'], ['A2', 'A1']], r)
     r = json.loads(E("""(()=>{const mk=(o)=>arrumaFicha({...clone(fichas.feras),id:'xm'+Math.random(),...o});
       const bx=mk({sis:'2024',classes:[{c:'bruxo',n:5}],magias:[{nome:'Bruxaria',nv:1},{nome:'Rajada Mística',nv:0}],conc:'Bruxaria'});
       const gn=mk({sis:'2014',classes:[{c:'bruxo',n:5,sk:'tce14_genio'}],esc:{genio:['efreeti']}});

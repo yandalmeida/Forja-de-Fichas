@@ -433,8 +433,11 @@ function lamentoDoTumulo() {
   const rolagem = rolaExpressao(dados + 'd6');
   gastaRecurso(recursoPorNome(ficha, ['Lamentos do Túmulo']).id);
   COMBATE.lamento = null;
-  aplicaDanoDe(L.src, alvos[0].id, rolagem.total, 'necrótico', 'Lamentos do Túmulo');
-  mostraRolagem({ label: '👻 Lamentos do Túmulo', total: rolagem.total, det: esc(rolagem.det + ' necrótico em ' + nomeVisto(alvos[0])), mudo: true });
+  // Amigo da Morte (17º): o dano necrótico atinge as duas criaturas, a segunda e a primeira
+  const feridos = nivelNaClasse(ficha, 'ladino') >= 17 ? [alvos[0], primeiro] : [alvos[0]];
+  feridos.forEach(t => aplicaDanoDe(L.src, t.id, rolagem.total, 'necrótico', 'Lamentos do Túmulo'));
+  const nomes = feridos.map(t => nomeVisto(t)).join(' e ');
+  mostraRolagem({ label: '👻 Lamentos do Túmulo', total: rolagem.total, det: esc(rolagem.det + ' necrótico em ' + nomes), mudo: true });
 }
 
 /* Santuário Crepuscular (clérigo Crepúsculo, Canalizar Divindade, 2º): esfera de 9 m por 1 minuto; quem termina o turno nela ganha
@@ -670,3 +673,16 @@ Object.assign(act, {
   }
 });
 /* exported lamentoMarca, lamentoPode, pressagioEmOutro, pressagioDoToken, magiaDeGuerra, investidaArcana, golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspiracaoEmCombate, inspiracaoDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+
+/* Vingador Implacável (paladino Vingança, 7º): ao acertar um ataque de oportunidade, ele pode andar até metade do deslocamento
+   na mesma reação, sem provocar ataques de oportunidade. Em 2024 o alvo também fica com deslocamento 0 até o fim do turno.
+   Chamada por efeitosDeTerAtacado (10-nucleo/092) quando um ataque de oportunidade acerta. */
+function vingadorImplacavel(token, acertos) {
+  const ficha = infoDoToken(token).f;
+  if (!ficha || !temSubclasse(ficha, 'paladino', 'vinganca', 7, 7)) return;
+  if (ficha.sis !== '2014') pedeCondicoes(acertos, [], 'Vingador Implacável', { src: token.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
+  const metade = Math.floor(deslocamentoDe(token).v / 2 / 1.5) * 1.5;
+  avisaNaMesa(
+    '⚔ Vingador Implacável: ' + esc(nomeVisto(token)) + ' pode andar até ' + metade + ' m agora, sem provocar ataques de oportunidade (arraste o token).'
+  );
+}
