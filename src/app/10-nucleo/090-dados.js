@@ -410,6 +410,14 @@ function show(r) {
       d.innerHTML = `<button class="btn sm" data-a="bidano">✨ Somar Inspiração ao dano (${esc(bd.bi)})</button>`;
       el.appendChild(d);
     }
+    // Sintonia Totêmica do Lobo: depois de acertar em fúria, ação bônus para derrubar (40-ficha/192)
+    if (SES && r.aplica && typeof sintoniaDoLoboAlvos === 'function' && sintoniaDoLoboAlvos().length) {
+      const d = document.createElement('div');
+      d.className = 'row';
+      d.style.cssText = 'justify-content:center;margin-top:8px';
+      d.innerHTML = '<button class="btn sm" data-a="loboderruba">🐺 Derrubar (ação bônus)</button>';
+      el.appendChild(d);
+    }
   }
   if (typeof r.total === 'number' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const tt = $('#tt');
