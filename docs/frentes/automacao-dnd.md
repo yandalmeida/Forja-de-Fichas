@@ -154,3 +154,6 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   Auxílio (`auxilioAoConjurar` no doCast; `f.pv.auxilio` somado em calc e tirado no descanso longo; `aux` no efeito → `auxilioNoToken`
   no aparelho dono, em `poeEfeito`). Guardião da Fé: `ZON` (`ent ini`, só inimigos) + `AREA_FIX` 3 m; o limite de 60 de dano fica com o mestre.
   Falta: conferir no uso real (mesa com mestre e jogador) as de efeito: Bênção, Velocidade, Lentidão, Padrão Hipnótico, Polimorfia, Banimento.
+- Parte 9b: `testes/magias_mesa.py` (grupo 2): mestre e jogadora numa mesa simulada, em combate. Conjura Bênção, Velocidade (derruba a
+  concentração anterior), Lentidão, Padrão Hipnótico e Medo (área posta em cima do alvo), Banimento, Polimorfia e Auxílio; confere o efeito
+  ou a condição em quem falhou. Todas passaram sem mudar o código.
