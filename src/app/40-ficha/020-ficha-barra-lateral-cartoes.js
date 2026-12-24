@@ -344,6 +344,7 @@ function abaPersonagemHTML(ficha, contas) {
     ` classe.</p></div>\n  </div>\n  <div class="grid">` +
     (especieDe(ficha).nota ? `<div class="info">Espécie: ${esc(especieDe(ficha).nota)}.</div>` : '') +
     `\n\n  <div class="row"><button class="btn" data-a="exportar">Exportar ficha</button>` +
+    `<button class="btn" data-a="exportarPdf">Exportar PDF</button>` +
     `<button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button></div></div></div>`;
   return html;
 }

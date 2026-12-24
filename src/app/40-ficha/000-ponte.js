@@ -73,6 +73,7 @@ for (const a of [
   'estreladesliga',
   'estrelaliga',
   'exportar',
+  'exportarPdf',
   'expulsar',
   'fbmais',
   'fichamais',
