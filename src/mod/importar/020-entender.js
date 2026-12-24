@@ -804,6 +804,17 @@ function caixaDoGestaltHTML(O, cls) {
     ` ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span></label>`
   );
 }
+function listasDaConferenciaHTML(O) {
+  return listasDaConferencia(O)
+    .map(([k, n, L, t]) =>
+      L.length
+        ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
+          L.map((x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`).join('') +
+          `</div>`
+        : ''
+    )
+    .join('');
+}
 function pdfTela() {
   const O = FOLHA_DO_PDF.R,
     F = {
@@ -826,9 +837,8 @@ function pdfTela() {
       `<option value="2014"${O.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
       `<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>\n ` +
       cls.map((x, i) => classeNaConferenciaHTML(O, F, au, op, x, i) + `</div>`).join('') +
-      `\n ` +
-      (cls.length > 1 ? caixaDoGestaltHTML(O, cls) : '') +
-      `\n <div class="pig"><div class="${au('especie')}"><label for="pi-especie">Espécie</label>` +
+      `\n ${cls.length > 1 ? caixaDoGestaltHTML(O, cls) : ''}\n <div class="pig"><div class="${au('especie')}">` +
+      `<label for="pi-especie">Espécie</label>` +
       seletorDaConferencia(
         'pi-especie',
         op(Object.entries(S), O.especie) +
@@ -861,21 +871,8 @@ function pdfTela() {
           ['sem proficiência', 'proficiente', 'especialização'][O.skills[k] || 0] +
           `">${n}${O.skills[k] === 2 ? ' ×2' : ''}</button>`
       ).join('') +
-      `</div>\n ` +
-      listasDaConferencia(O)
-        .map(([k, n, L, t]) =>
-          L.length
-            ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
-              L.map((x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`).join(
-                ''
-              ) +
-              `</div>`
-            : ''
-        )
-        .join('') +
-      `\n ` +
-      (O.notas.length ? anotacoesDaConferenciaHTML(O) : '') +
-      `\n <div class="row pifim"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `</div>\n ${listasDaConferenciaHTML(O)}\n ${O.notas.length ? anotacoesDaConferenciaHTML(O) : ''}\n ` +
+      `<div class="row pifim"><button class="btn" data-a="fechamodal">Cancelar</button>` +
       `<button class="btn pri" data-a="picria"${O.classes.length && O.classes[0].c ? '' : ' disabled'}>Criar ficha</button>` +
       `</div></div>`
   );

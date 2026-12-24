@@ -67,9 +67,9 @@ function monstroEditorHTML(h, inp, tog) {
     (h.img ? 'Trocar imagem do token' : 'Imagem do token (opcional)') +
     `<input type="file" id="hb-img" accept="image/*" hidden></label>` +
     (h.img ? '<button class="btn sm ghost" data-a="hbset" data-k="img" data-v="">Tirar imagem</button>' : '') +
-    `</div><div class="mini">${sl('tam', 'Tamanho', TAMANHOS_DE_MONSTRO)}` +
-    (() => tipoDoMonstroHTML(h))() +
-    `${inp('ali', 'Alinhamento', { ph: 'Neutro e mau' })}${sl('nd', 'Nível de desafio', NIVEIS_DE_DESAFIO)}</div>\n ` +
+    `</div>` +
+    `<div class="mini">${sl('tam', 'Tamanho', TAMANHOS_DE_MONSTRO)}${tipoDoMonstroHTML(h)}${inp('ali', 'Alinhamento', { ph: 'Neutro e mau' })}${sl('nd', 'Nível de desafio', NIVEIS_DE_DESAFIO)}` +
+    `</div>\n ` +
     `<p class="mute" style="font-size:13px;margin:-4px 0 0">ND ${esc(h.nd)}: bônus de proficiência +${pb} ·` +
     ` ${(XP_POR_DESAFIO[h.nd] || 0).toLocaleString('pt-BR')} XP</p>\n ` +
     `<div class="mini">${inp('ca', 'CA', { n: 1 })}${inp('caN', 'Origem da CA', { ph: 'armadura natural' })}${inp('pvD', 'Dados de vida', { ph: '8d10+16' })}` +

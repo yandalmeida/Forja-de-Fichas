@@ -187,6 +187,51 @@ async function pedeSalvaguardaDaArea(A, L) {
         '. O dano rola no painel do mapa.'
     });
 }
+/* ataque de oportunidade (ou preparado): pela ficha de outro jogador, pela sua ou pelo monstro */
+function atacaComAReacao(token, o, k) {
+  const info = infoDoToken(token);
+  if (info.f && token.membro !== usuarioLogado.id) {
+    const f = info.f,
+      c = fichaDoMembro(token.membro).c || calcula(f),
+      arma = f.armas[k];
+    if (arma) {
+      const ataque = contaDoAtaque(f, arma, c);
+      rolaD20('Ataque · ' + arma.nome + ' (' + info.nome + ') · ⚡ reação', ataque.hit, {
+        cbOk: true,
+        ecoOk: true,
+        ataque: true,
+        alc: alcanceDaArma(arma),
+        tipo: arma.tipo || '',
+        crit: c.crit,
+        src: token.id,
+        after: { label: 'Dano · ' + arma.nome, expr: ataque.dmg }
+      });
+    }
+  } else if (info.f) {
+    const ficha = minhaFicha();
+    if (ficha) {
+      if (view === 'sessao') idDaFichaAberta = ficha.id;
+      if (o.mot && o.mot.res) {
+        ficha.res = ficha.res || {};
+        ficha.res[o.mot.res] = (+ficha.res[o.mot.res] || 0) + 1;
+        salvaFicha(ficha);
+      }
+      act.atk({ dataset: { v: String(k) } });
+      if (o.mot && o.mot.dado)
+        [COMBATE.pend, danoEsperando].forEach(p => {
+          if (p && !p.kind && p.expr && !p.rev) {
+            p.rev = 1;
+            p.partes = [...(p.partes || partesDoDano(p.expr, p.tipo)), [o.mot.dado, p.tipo || '']];
+            p.label += ' + ' + o.mot.n;
+            p.sit = (p.sit || []).filter(z => z.id !== 'manobra');
+          }
+        });
+    }
+  } else {
+    monstrosMostrados['tk_' + token.id] = { ...monstroVazio(), ...info.mon, id: 'tk_' + token.id, nome: info.nome };
+    act.monatk_({ dataset: { id: 'tk_' + token.id, g: 'ac', i: String(k) } });
+  }
+}
 /* ---- ações da mesa: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 /* gasta a ação (ou a ação bônus) do token e faz */
 function gastaEFaz(token, tipo, faz) {
@@ -2199,48 +2244,7 @@ Object.assign(act, {
     COMBATE.livre = true;
     COMBATE.viaReac = true;
     try {
-      const info = infoDoToken(token);
-      if (info.f && token.membro !== usuarioLogado.id) {
-        const f = info.f,
-          c = fichaDoMembro(token.membro).c || calcula(f),
-          arma = f.armas[k];
-        if (arma) {
-          const ataque = contaDoAtaque(f, arma, c);
-          rolaD20('Ataque · ' + arma.nome + ' (' + info.nome + ') · ⚡ reação', ataque.hit, {
-            cbOk: true,
-            ecoOk: true,
-            ataque: true,
-            alc: alcanceDaArma(arma),
-            tipo: arma.tipo || '',
-            crit: c.crit,
-            src: token.id,
-            after: { label: 'Dano · ' + arma.nome, expr: ataque.dmg }
-          });
-        }
-      } else if (info.f) {
-        const ficha = minhaFicha();
-        if (ficha) {
-          if (view === 'sessao') idDaFichaAberta = ficha.id;
-          if (o.mot && o.mot.res) {
-            ficha.res = ficha.res || {};
-            ficha.res[o.mot.res] = (+ficha.res[o.mot.res] || 0) + 1;
-            salvaFicha(ficha);
-          }
-          act.atk({ dataset: { v: String(k) } });
-          if (o.mot && o.mot.dado)
-            [COMBATE.pend, danoEsperando].forEach(p => {
-              if (p && !p.kind && p.expr && !p.rev) {
-                p.rev = 1;
-                p.partes = [...(p.partes || partesDoDano(p.expr, p.tipo)), [o.mot.dado, p.tipo || '']];
-                p.label += ' + ' + o.mot.n;
-                p.sit = (p.sit || []).filter(z => z.id !== 'manobra');
-              }
-            });
-        }
-      } else {
-        monstrosMostrados['tk_' + token.id] = { ...monstroVazio(), ...info.mon, id: 'tk_' + token.id, nome: info.nome };
-        act.monatk_({ dataset: { id: 'tk_' + token.id, g: 'ac', i: String(k) } });
-      }
+      atacaComAReacao(token, o, k);
     } finally {
       COMBATE.oa = COMBATE.passe = COMBATE.livre = COMBATE.viaReac = false;
     }

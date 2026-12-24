@@ -1,3 +1,72 @@
+function salvaEquipamentoDaOficina(h, fim) {
+  const o = {
+    ...(CRIACOES[h.id] ? clone(CRIACOES[h.id]) : {}),
+    ...(h.mundo ? { mundo: h.mundo } : {}), // criação da Oficina do SW5e
+    id: h.id,
+    nome: h.nome.trim(),
+    kg: Math.max(0, +h.kg || 0),
+    r: String(h.r || '').trim(),
+    updatedAt: Date.now()
+  };
+  if (h.tp === 'arma')
+    Object.assign(o, {
+      tipo: 'arma',
+      base: h.base,
+      dado: String(h.dado).trim(),
+      tipo2: equipamentoCelula(h),
+      flag: h.flag,
+      props: h.props.slice(),
+      bonus: +h.bt || 0,
+      bdano: +h.bd || 0,
+      sintReq: !!h.sint
+    });
+  else Object.assign(o, { tipo: 'armd', cat: h.cat, ca: +h.cab || 0 });
+  CRIACOES[o.id] = o;
+  gravaCriacoes();
+  enviaCriacao(o.id);
+  registraCriacoes();
+  fim();
+  if (view === 'oficina') desenhaOficina();
+}
+/* rola o dano para os alvos marcados e deixa pronto para aplicar */
+function rolaDanoNosAlvos(p) {
+  const mis = p.misto && p.misto.length,
+    PT = p.partes && p.partes.length ? p.partes : partesDoDano(p.expr, p.tipo),
+    rola1 = c => {
+      const q = rolaPartes(PT, c, p.fl, p.minArma);
+      if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = p.tipo || '';
+      return q;
+    },
+    rola = p.selvagem ? melhorDeDuas(rola1) : rola1, // Atacante Selvagem (40-ficha/065)
+    r = rola(p.crit && !mis),
+    rc = mis ? rola(true) : null,
+    vs = {},
+    tps = {};
+  if (rc)
+    p.misto.forEach(id => {
+      vs[id] = rc.total;
+      tps[id] = rc.tipo;
+    });
+  {
+    const rk = rc || (p.crit ? r : null);
+    if (rk && p.atq)
+      (mis ? p.misto : p.alvos).forEach(id => {
+        if (p.atq[id]) Object.assign(p.atq[id], { vn: rk.norm, vt: rk.total });
+      });
+  }
+  MAPA.dnPend = { alvos: p.alvos, atq: p.atq || null, v: r.total, vs, tps, cr: mis ? p.misto : !!p.crit, tipo: r.tipo, de: p.de || meuApelido() };
+  mostraRolagem({
+    label: p.label + (p.crit && !mis ? ' · crítico!' : ''),
+    total: r.total,
+    det:
+      r.det +
+      (rc ? `<br>Crítico em ` + p.misto.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') + `: <b>${rc.total}</b> · ${rc.det}` : '') +
+      (r.tipo ? ' · ' + esc(textoDoTipoDeDano(r.tipo)) : ''),
+    nat: r.nat,
+    critDmg: p.crit,
+    aplica: true
+  });
+}
 /* ---- ações do núcleo: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 Object.assign(act, {
   dado(b) {
@@ -46,42 +115,7 @@ Object.assign(act, {
     efeitoDanoMuda(p);
     if (SESSAO && p.alvos && p.alvos.length) {
       try {
-        const mis = p.misto && p.misto.length,
-          PT = p.partes && p.partes.length ? p.partes : partesDoDano(p.expr, p.tipo),
-          rola1 = c => {
-            const q = rolaPartes(PT, c, p.fl, p.minArma);
-            if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = p.tipo || '';
-            return q;
-          },
-          rola = p.selvagem ? melhorDeDuas(rola1) : rola1, // Atacante Selvagem (40-ficha/065)
-          r = rola(p.crit && !mis),
-          rc = mis ? rola(true) : null,
-          vs = {},
-          tps = {};
-        if (rc)
-          p.misto.forEach(id => {
-            vs[id] = rc.total;
-            tps[id] = rc.tipo;
-          });
-        {
-          const rk = rc || (p.crit ? r : null);
-          if (rk && p.atq)
-            (mis ? p.misto : p.alvos).forEach(id => {
-              if (p.atq[id]) Object.assign(p.atq[id], { vn: rk.norm, vt: rk.total });
-            });
-        }
-        MAPA.dnPend = { alvos: p.alvos, atq: p.atq || null, v: r.total, vs, tps, cr: mis ? p.misto : !!p.crit, tipo: r.tipo, de: p.de || meuApelido() };
-        mostraRolagem({
-          label: p.label + (p.crit && !mis ? ' · crítico!' : ''),
-          total: r.total,
-          det:
-            r.det +
-            (rc ? `<br>Crítico em ` + p.misto.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') + `: <b>${rc.total}</b> · ${rc.det}` : '') +
-            (r.tipo ? ' · ' + esc(textoDoTipoDeDano(r.tipo)) : ''),
-          nat: r.nat,
-          critDmg: p.crit,
-          aplica: true
-        });
+        rolaDanoNosAlvos(p);
       } catch (e) {
         rolaLivre(p.label, p.expr, p.crit);
       }
@@ -245,34 +279,7 @@ Object.assign(act, {
         fechaJanela();
       };
     if (h.modo === 'hb') {
-      const o = {
-        ...(CRIACOES[h.id] ? clone(CRIACOES[h.id]) : {}),
-        ...(h.mundo ? { mundo: h.mundo } : {}), // criação da Oficina do SW5e
-        id: h.id,
-        nome: h.nome.trim(),
-        kg: Math.max(0, +h.kg || 0),
-        r: String(h.r || '').trim(),
-        updatedAt: Date.now()
-      };
-      if (h.tp === 'arma')
-        Object.assign(o, {
-          tipo: 'arma',
-          base: h.base,
-          dado: String(h.dado).trim(),
-          tipo2: equipamentoCelula(h),
-          flag: h.flag,
-          props: h.props.slice(),
-          bonus: +h.bt || 0,
-          bdano: +h.bd || 0,
-          sintReq: !!h.sint
-        });
-      else Object.assign(o, { tipo: 'armd', cat: h.cat, ca: +h.cab || 0 });
-      CRIACOES[o.id] = o;
-      gravaCriacoes();
-      enviaCriacao(o.id);
-      registraCriacoes();
-      fim();
-      if (view === 'oficina') desenhaOficina();
+      salvaEquipamentoDaOficina(h, fim);
       return;
     }
     const f0 = fichaAberta(),

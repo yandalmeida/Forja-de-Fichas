@@ -708,6 +708,12 @@ function escolhasEMagiasHTML(k, C, op, gn, quantos) {
         `</div>`
     : '';
 }
+function seletorDeSubclasseHTML(F, SB, sk) {
+  return (
+    `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub>` +
+    `<option value="">Só a classe</option>${opcoesComSelo(SB, sk, F)}</select></div>`
+  );
+}
 function verbeteClasse(e, edicao) {
   const k = e.id,
     C = CLASSES[k],
@@ -771,22 +777,15 @@ function verbeteClasse(e, edicao) {
   return {
     fatos,
     h:
-      (SB.length
-        ? `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub>` +
-          `<option value="">Só a classe</option>${opcoesComSelo(SB, sk, F)}</select></div>`
-        : '') +
-      `${tri}\n ` +
+      `${SB.length ? seletorDeSubclasseHTML(F, SB, sk) : ''}${tri}\n ` +
       (tb.length ? `<h2>Evolução</h2>${tabelaHTML(cab, tb, 'ev')}` : '') +
       `<h2>Características</h2>` +
       (asi.length
         ? `<p class="mute">Aumento no Valor de Atributo no ${tomoLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>`
         : '') +
-      `${semAumentos.map(t => fatoHTML(t.nv, t.n, t.t, t.de)).join('')}\n ` +
-      escolhasEMagiasHTML(k, C, op, gn, quantos) +
-      `\n ` +
-      (SB.length ? subclassesDaClasseHTML(edicao, k, SB) : '') +
-      `\n ` +
-      (!pr && window.EPICO ? niveisEpicosHTML(edicao, k, sk) : '')
+      semAumentos.map(t => fatoHTML(t.nv, t.n, t.t, t.de)).join('') +
+      `\n ${escolhasEMagiasHTML(k, C, op, gn, quantos)}\n ${SB.length ? subclassesDaClasseHTML(edicao, k, SB) : ''}\n` +
+      ` ${!pr && window.EPICO ? niveisEpicosHTML(edicao, k, sk) : ''}`
   };
 }
 function verbeteSubclasse(e, edicao) {

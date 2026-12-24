@@ -147,6 +147,32 @@ function semAtacanteHTML() {
     `</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
+function armasDoPnjHTML(pre, WS, W0) {
+  return (
+    `<label class="cpatqw">Arma do PNJ<select id="cpq-w">` +
+    WS.map(
+      (w, i) =>
+        `<option value="${i}"${W0 === w ? ' selected' : ''}>${esc(w.n)} · ${esc(w.dano)} · base` +
+        ` ${w.base}${w.cap ? ' · ' + (+w.mun || 0) + '/' + w.cap : ''}</option>`
+    ).join('') +
+    `<option value="-1"${pre && pre.w === -1 ? ' selected' : ''}>Outra (preencher abaixo)</option></select></label>`
+  );
+}
+/* o que cada tipo de arma precisa tirar contra aquele alvo */
+function dvDoAlvoHTML(src, pnj, perto, tps, alvo) {
+  return pnj
+    ? `<span class="cpdvc">DV conforme o tipo</span>${perto(alvo) ? '<span class="cpdvc cc">Corpo a corpo: defensor rola Evasão</span>' : ''}`
+    : tps
+        .filter(tp => CP_DV_POR_ALCANCE[tp])
+        .map(tp => {
+          const dv = cpDvDoAlcance(tp, cpMetros(src, alvo));
+          return `<span class="cpdvc${dv ? '' : ' fora'}">${CP_DV_POR_ALCANCE[tp][0]} <b>${dv ? 'DV ' + dv : 'fora de alcance'}</b></span>`;
+        })
+        .join('') +
+        (tps.some(tp => CP_CORPO_A_CORPO[tp])
+          ? `<span class="cpdvc cc">${perto(alvo) ? 'Corpo a corpo: defensor rola Evasão' : 'Corpo a corpo: só a 2 m'}</span>`
+          : '');
+}
 function cpJanelaDeAtaqueHTML(pre) {
   cpTemSupressao = false;
   if (MAPA.cpFonte && (!pre || pre.i != null)) MAPA.cpFonte = null;
@@ -172,19 +198,7 @@ function cpJanelaDeAtaqueHTML(pre) {
     dvTx = (tipo, alvo) => dvContraOAlvo(src, perto, tipo, alvo),
     tps = [...new Set(armas.map(([i, a]) => cpArmaTipo(a)))],
     um = alvos.length === 1 ? alvos[0] : null;
-  const chips = alvo =>
-    pnj
-      ? `<span class="cpdvc">DV conforme o tipo</span>${perto(alvo) ? '<span class="cpdvc cc">Corpo a corpo: defensor rola Evasão</span>' : ''}`
-      : tps
-          .filter(tp => CP_DV_POR_ALCANCE[tp])
-          .map(tp => {
-            const dv = cpDvDoAlcance(tp, cpMetros(src, alvo));
-            return `<span class="cpdvc${dv ? '' : ' fora'}">${CP_DV_POR_ALCANCE[tp][0]} <b>${dv ? 'DV ' + dv : 'fora de alcance'}</b></span>`;
-          })
-          .join('') +
-        (tps.some(tp => CP_CORPO_A_CORPO[tp])
-          ? `<span class="cpdvc cc">${perto(alvo) ? 'Corpo a corpo: defensor rola Evasão' : 'Corpo a corpo: só a 2 m'}</span>`
-          : '');
+  const chips = alvo => dvDoAlvoHTML(src, pnj, perto, tps, alvo);
   const alvoTx = alvos.length
     ? alvos
         .map(alvo => {
@@ -198,26 +212,15 @@ function cpJanelaDeAtaqueHTML(pre) {
       ? `<div class="cpatqh">Alvo${alvos.length > 1 ? 's' : ''}</div><ul class="cpatqa">${alvoTx}</ul>`
       : '<div class="info" style="margin:0 0 10px">Marque o alvo no mapa primeiro: toque no token e use 🎯.</div>') +
     `\n ` +
-    (rede
-      ? cpRedeArmasHTML(src, WS, W0, ficha)
-      : pnj && WS.length
-        ? `<label class="cpatqw">Arma do PNJ<select id="cpq-w">` +
-          WS.map(
-            (w, i) =>
-              `<option value="${i}"${W0 === w ? ' selected' : ''}>${esc(w.n)} · ${esc(w.dano)} · base` +
-              ` ${w.base}${w.cap ? ' · ' + (+w.mun || 0) + '/' + w.cap : ''}</option>`
-          ).join('') +
-          `<option value="-1"${pre && pre.w === -1 ? ' selected' : ''}>Outra (preencher abaixo)</option></select></label>`
-        : '') +
+    (rede ? cpRedeArmasHTML(src, WS, W0, ficha) : pnj && WS.length ? armasDoPnjHTML(pre, WS, W0) : '') +
     `\n ` +
     (pnj
       ? armaDoPnjHTML(pre, src, rede, W0, dvTx, um)
       : armas.length
         ? armaDaFichaHTML(pre, armas, dvTx, um)
         : '<p>Escolha o seu personagem de Cyberpunk na aba Mesa.</p>') +
-    `\n ` +
-    gastarSorteHTML(ficha, pnj) +
-    `\n${(() => cpEscolhaDaArmaHTML(pre, pnj, W0, armas))()}${pnj ? cpGranSelecionadoHTML(true) : ''}\n ` +
+    `\n ${gastarSorteHTML(ficha, pnj)}` +
+    `\n${cpEscolhaDaArmaHTML(pre, pnj, W0, armas)}${pnj ? cpGranSelecionadoHTML(true) : ''}\n ` +
     (um && um.dados && um.dados.veic
       ? `<label class="cpchk cpatqc">` +
         `<input type="checkbox" id="cpq-cab"><span>Mirar num ponto fraco ` +

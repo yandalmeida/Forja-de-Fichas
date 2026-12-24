@@ -290,23 +290,18 @@ function retratoHTML(ficha) {
     `<p class="mute" style="font-size:13px;margin:8px 0 0">A imagem é reduzida automaticamente para ocupar pouco espaço.` +
     `</p><p class="mute" style="font-size:13px;margin:6px 0 0">` +
     (ficha.tokImg ? 'No mapa, o token usa uma imagem própria.' : 'No mapa, o retrato também vira o token.') +
-    ` ` +
-    `<button class="lnk" data-a="oftok">Editar o token na Oficina →</button></p>`
+    ` <button class="lnk" data-a="oftok">Editar o token na Oficina →</button></p>`
   );
 }
 /* aba Personagem */
 function abaPersonagemHTML(ficha, contas) {
   let html = '';
   html +=
-    `<div class="cols"><div class="grid"><div class="card"><h3>Retrato</h3>` +
-    retratoHTML(ficha) +
-    `</div>` +
-    `${temaHTML(ficha)}${compartilharHTML(ficha)}` +
-    regrasDaFichaHTML(ficha) +
-    `\n  <div class="card"><h3>Identidade</h3><div class="mini">\n  ` +
-    `<div><label for="p-n">Nome</label><input id="p-n" data-f="nome" data-h value="${esc(ficha.nome)}"></div>\n  ` +
-    `<div><label for="p-j">Jogador</label><input id="p-j" data-f="jogador" value="${esc(ficha.jogador)}"></div>\n  ` +
-    `<div><label for="p-e">Espécie</label>` +
+    `<div class="cols"><div class="grid"><div class="card">` +
+    `<h3>Retrato</h3>${retratoHTML(ficha)}</div>${temaHTML(ficha)}${compartilharHTML(ficha)}${regrasDaFichaHTML(ficha)}\n  ` +
+    `<div class="card"><h3>Identidade</h3><div class="mini">\n  <div><label for="p-n">Nome</label>` +
+    `<input id="p-n" data-f="nome" data-h value="${esc(ficha.nome)}"></div>\n  <div><label for="p-j">Jogador</label>` +
+    `<input id="p-j" data-f="jogador" value="${esc(ficha.jogador)}"></div>\n  <div><label for="p-e">Espécie</label>` +
     `<select id="p-e" data-f="especie" data-r>${opcoesDeMagia(ficha, ficha.especie)}</select></div>\n  ` +
     `<div><label for="p-b">Antecedente</label>` +
     `<select id="p-b" data-f="bg" data-r>${opcoesDeAntecedente(ficha, ficha.bg)}</select>` +
@@ -331,8 +326,7 @@ function abaPersonagemHTML(ficha, contas) {
           `<p style="margin:6px 0 0;font-size:15px">${esc(d[3])}. Símbolo: ${esc(d[4])}.</p>` +
           `<p class="mute" style="margin:6px 0 0;font-size:14px">Ensinamentos: ${esc(d[5])}</p></div>`)(window.DEUSES[ficha.deus])
       : '') +
-    `</div>` +
-    `\n  <div class="card">` +
+    `</div>\n  <div class="card">` +
     `<h3>Classes e nível ` +
     `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">nível ${contas.lvl}</span></h3>` +
     ficha.classes.map((classe, i) => linhaDaClasseHTML(ficha, classe, i)).join('') +
@@ -347,8 +341,7 @@ function abaPersonagemHTML(ficha, contas) {
     `</div>\n  ` +
     `<p class="mute" style="font-size:14px;margin-bottom:0">Use “Subir” e “Descer de nível” para o fluxo completo (PV,` +
     ` subclasse, aumentos de atributo, talentos). Editar o nível aqui só corrige números. Salvaguardas vêm da primeira` +
-    ` classe.</p></div>` +
-    `\n  </div>\n  <div class="grid">` +
+    ` classe.</p></div>\n  </div>\n  <div class="grid">` +
     (especieDe(ficha).nota ? `<div class="info">Espécie: ${esc(especieDe(ficha).nota)}.</div>` : '') +
     `\n\n  <div class="row"><button class="btn" data-a="exportar">Exportar ficha</button>` +
     `<button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button></div></div></div>`;
@@ -458,12 +451,10 @@ function abaInventarioHTML(ficha, contas) {
     `<div class="cols"><div class="grid"><div class="card">` +
     `<h3 class="row" style="justify-content:space-between;gap:8px">Inventário` +
     `<button class="btn sm" data-a="ljabre">💰 Loja</button></h3>\n  ` +
-    `<div class="mini" style="margin-bottom:12px">` +
-    cargaDoInventarioHTML(ficha, contas, peso, cap) +
+    `<div class="mini" style="margin-bottom:12px">${cargaDoInventarioHTML(ficha, contas, peso, cap)}` +
     `<div><small class="mute" style="font-weight:700">Sintonização</small>` +
     `<div style="font-family:var(--ff);font-size:26px;color:${ns > 3 ? 'var(--acc)' : 'inherit'}">${ns}/3</div></div>` +
-    `</div>` +
-    `\n  <div class="seg" style="margin:4px 0 12px" role="group" aria-label="Organização do inventário">` +
+    `</div>\n  <div class="seg" style="margin:4px 0 12px" role="group" aria-label="Organização do inventário">` +
     `<button data-a="invmodo" data-v="auto" class="${ficha.invModo !== 'manual' ? 'on' : ''}">Automático</button>` +
     `<button data-a="invmodo" data-v="manual" class="${ficha.invModo === 'manual' ? 'on' : ''}">Meus grupos</button>` +
     `</div>\n  ` +
@@ -474,13 +465,12 @@ function abaInventarioHTML(ficha, contas) {
       : '<h4 style="margin:4px 0 6px">Armas, armaduras e escudos</h4>' + equipamentoRowsHTML(ficha, contas)) +
     `\n  ${ehSw(ficha) ? swEquipAdicionaHTML(ficha) : ''}` +
     `<div class="expr" style="margin:8px 0 4px${ehSw(ficha) ? ';display:none' : ''}">` +
-    `<select id="${ehSw(ficha) ? 'eq-add-dnd' : 'eq-add'}" aria-label="Escolher arma, armadura ou escudo">` +
-    opcoesDeEquipamentoHTML(ficha) +
+    `<select id="${ehSw(ficha) ? 'eq-add-dnd' : 'eq-add'}"` +
+    ` aria-label="Escolher arma, armadura ou escudo">${opcoesDeEquipamentoHTML(ficha)}` +
     `<button class="btn" data-a="eqadd">Adicionar</button></div>\n  </div>` +
     (ficha.invModo === 'manual' ? '' : `<div class="card"><h3>Mochila e outros itens</h3>${invocacaoAutoHTML(ficha)}</div>`) +
-    adicionarItensHTML(ficha) +
-    `</div>` +
-    `\n  <div class="grid"><div class="card"><h3>${ehSw(ficha) ? 'Créditos' : 'Moedas'}</h3><div class="mini">` +
+    `${adicionarItensHTML(ficha)}</div>\n  <div class="grid"><div class="card">` +
+    `<h3>${ehSw(ficha) ? 'Créditos' : 'Moedas'}</h3><div class="mini">` +
     (ehSw(ficha)
       ? [['po', 'Créditos (cr)']]
       : [
@@ -497,8 +487,7 @@ function abaInventarioHTML(ficha, contas) {
           `</div>`
       )
       .join('') +
-    `</div></div>` +
-    `\n  <div class="card"><h3>Outras anotações de equipamento</h3>` +
+    `</div></div>\n  <div class="card"><h3>Outras anotações de equipamento</h3>` +
     `<textarea data-f="equip" aria-label="Equipamento">${esc(ficha.equip)}</textarea>` +
     `<p class="mute dica" style="font-size:13px;margin:6px 0 0">No Inventário você adiciona e edita armas, armaduras e` +
     ` escudos, escolhe a armadura vestida, o escudo e as armas ativas. Em “Meus grupos”, organize tudo em grupos e` +
@@ -836,8 +825,8 @@ function abaCombateHTML(ficha, contas) {
     `<button class="btn" data-a="hpd" style="color:var(--acc)">Dano</button>` +
     `<button class="btn" data-a="hpc" style="color:var(--sup)">Cura</button>` +
     `<button class="btn" data-a="hpt">Temp</button>` +
-    `</div>${temporarioFontesHTML(ficha, contas)}\n  ${defesaPainel(ficha)}\n ` +
-    ` ${(() => reducaoDeDanoHTML(ficha, contas))()}\n  <details class="pvmax" ${janelaDePvAberta ? 'open' : ''}>` +
+    `</div>${temporarioFontesHTML(ficha, contas)}\n  ${defesaPainel(ficha)}\n  ${reducaoDeDanoHTML(ficha, contas)}\n  ` +
+    `<details class="pvmax" ${janelaDePvAberta ? 'open' : ''}>` +
     `<summary>Alterar PV máximo <span class="mute">(${contas.pv}${+ficha.pv.bonus ? ` · ajustado` : ''})</span></summary>` +
     `<div class="row" style="gap:8px;margin-top:8px;align-items:end"><div><label for="p-pvmax">PV máximo</label>` +
     `<input id="p-pvmax" type="number" min="1" inputmode="numeric" data-pvmax value="${contas.pv}"` +

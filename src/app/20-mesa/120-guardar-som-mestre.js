@@ -221,6 +221,24 @@ function defesasNoTexto(tx) {
   }
   return O;
 }
+function defesasDasClasses(ficha, add, fur) {
+  (ficha.classes || []).forEach(classe => {
+    for (let i = 1; i <= Math.min(30, +classe.n || 0); i++) {
+      let Z;
+      try {
+        Z = doNivelF(ficha, classe, i);
+      } catch (e) {
+        break;
+      }
+      Z.forEach(z =>
+        defesasNoTexto(z.t).forEach((o, j) => {
+          const ehF = /^furia$/.test(tiraAcentos(z.n));
+          add(z.k + '.' + j, z.n, ehF && o.tp === 'res' ? { ...o, fur } : o);
+        })
+      );
+    }
+  });
+}
 /* todas as defesas da ficha, com a origem. f.defE guarda liga/desliga e tipos escolhidos; f.defM, as criadas à mão */
 function defesasDaFicha(ficha) {
   const lista = [],
@@ -264,22 +282,7 @@ function defesasDaFicha(ficha) {
       if (o.t.length && !(ja && o.t.every(n => ja.t.includes(n)))) add('tr.' + k + j, edicaoDaCaracteristica(ficha, k).n || x[0], o);
     });
   });
-  (ficha.classes || []).forEach(classe => {
-    for (let i = 1; i <= Math.min(30, +classe.n || 0); i++) {
-      let Z;
-      try {
-        Z = doNivelF(ficha, classe, i);
-      } catch (e) {
-        break;
-      }
-      Z.forEach(z =>
-        defesasNoTexto(z.t).forEach((o, j) => {
-          const ehF = /^furia$/.test(tiraAcentos(z.n));
-          add(z.k + '.' + j, z.n, ehF && o.tp === 'res' ? { ...o, fur } : o);
-        })
-      );
-    }
-  });
+  defesasDasClasses(ficha, add, fur);
   (ficha.feats || []).forEach((z, i) => {
     if (z && caracteristicaVale(ficha, z)) defesasNoTexto(z.t).forEach((o, j) => add('ft.' + tiraAcentos(z.n) + j, z.n, o));
   });

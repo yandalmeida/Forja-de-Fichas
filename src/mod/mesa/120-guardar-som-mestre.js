@@ -247,60 +247,66 @@ async function somAplica() {
   MUSICA.loop = !!dados.loop;
   const id = idDoYoutube(tr.src);
   if (id) {
-    try {
-      await ytApi();
-      if (MUSICA.cur !== key) return;
-      let box = $('#ytBox');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'ytBox';
-        box.setAttribute('aria-hidden', 'true');
-        box.style.cssText = 'position:fixed;left:-10000px;top:0;width:240px;height:140px;pointer-events:none';
-        box.innerHTML = '<div id="ytP"></div>';
-        document.body.appendChild(box);
-      }
-      if (!MUSICA.yt)
-        MUSICA.yt = new YT.Player('ytP', {
-          height: 140,
-          width: 240,
-          videoId: id,
-          playerVars: { autoplay: 1, start: Math.floor(pos), controls: 0, playsinline: 1 },
-          events: {
-            onReady: e => {
-              somVolumeAplica();
-              try {
-                e.target.seekTo(pos, true);
-                e.target.playVideo();
-              } catch (_) {}
-            },
-            onStateChange: e => {
-              if (e.data === 0 && MUSICA.loop) {
-                e.target.seekTo(0, true);
-                e.target.playVideo();
-              }
-            }
-          }
-        });
-      else {
-        MUSICA.yt.loadVideoById({ videoId: id, startSeconds: pos });
-        somVolumeAplica();
-      }
-    } catch (e) {
-      avisaNaMesa('Não foi possível tocar o vídeo do YouTube aqui (' + e.message + ').');
-    }
+    await tocaNoYoutube(id, key, pos);
     return;
   }
+  tocaArquivo(tr.src, !!dados.loop, pos);
+}
+async function tocaNoYoutube(id, key, pos) {
+  try {
+    await ytApi();
+    if (MUSICA.cur !== key) return;
+    let box = $('#ytBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ytBox';
+      box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:fixed;left:-10000px;top:0;width:240px;height:140px;pointer-events:none';
+      box.innerHTML = '<div id="ytP"></div>';
+      document.body.appendChild(box);
+    }
+    if (!MUSICA.yt)
+      MUSICA.yt = new YT.Player('ytP', {
+        height: 140,
+        width: 240,
+        videoId: id,
+        playerVars: { autoplay: 1, start: Math.floor(pos), controls: 0, playsinline: 1 },
+        events: {
+          onReady: e => {
+            somVolumeAplica();
+            try {
+              e.target.seekTo(pos, true);
+              e.target.playVideo();
+            } catch (_) {}
+          },
+          onStateChange: e => {
+            if (e.data === 0 && MUSICA.loop) {
+              e.target.seekTo(0, true);
+              e.target.playVideo();
+            }
+          }
+        }
+      });
+    else {
+      MUSICA.yt.loadVideoById({ videoId: id, startSeconds: pos });
+      somVolumeAplica();
+    }
+  } catch (e) {
+    avisaNaMesa('Não foi possível tocar o vídeo do YouTube aqui (' + e.message + ').');
+  }
+}
+function tocaArquivo(endereco, repete, pos) {
   const a = new Audio();
   MUSICA.a = a;
-  a.src = tr.src;
-  a.loop = !!dados.loop;
+  a.src = endereco;
+  a.loop = repete;
   a.preload = 'auto';
   somVolumeAplica();
   a.addEventListener(
     'loadedmetadata',
     () => {
       try {
-        a.currentTime = a.duration && isFinite(a.duration) ? (dados.loop ? pos % a.duration : Math.min(pos, a.duration)) : pos;
+        a.currentTime = a.duration && isFinite(a.duration) ? (repete ? pos % a.duration : Math.min(pos, a.duration)) : pos;
       } catch (e) {}
     },
     { once: true }

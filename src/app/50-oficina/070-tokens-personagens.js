@@ -112,9 +112,7 @@ function tokenDaFichaEditorHTML(id) {
       ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImgCorcel)}` +
         `<small class="mute" style="display:block">montaria</small></span>`
       : '') +
-    `</div>\n ` +
-    imagensDoTokenHTML(id, ficha) +
-    `</div>\n ` +
+    `</div>\n ${imagensDoTokenHTML(id, ficha)}</div>\n ` +
     `<label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, a.e)}\n ` +
     `<div class="mini" style="margin-top:8px"><div><label for="ftc-${esc(id)}">Cor principal</label>` +
     `<input id="ftc-${esc(id)}" type="color" data-ftokcor="${esc(id)}" value="${cor}" style="min-height:44px;padding:4px">` +

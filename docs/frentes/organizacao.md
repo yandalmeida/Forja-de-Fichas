@@ -280,3 +280,12 @@ perto de 92%: a base que toda tela usa não pode virar módulo, e as linhas long
 **Leva 10 (24/12/2026, branch `claude/moderniza11`):** `opcoesDeAjuda` virou a tabela `REGRAS_DE_AJUDA` (`20-mesa/091-ajudar-aliado.js`; 4.000 situações
 sorteadas, nenhuma diferença); `monstroMagiaVai` e `cpCombateResolve` em passos. Falta, sem pressa: os leitores de PDF (`piBloco` e `pdfEntende`,
 ~300 linhas cada; só rodam ao importar e têm 82 conferências em `testes/pdf.py`) e telas em HTML de 80 a 150 linhas.
+
+**Leva 11 (24/12/2026, branch `claude/moderniza12`):** os dois leitores de PDF foram reescritos em passos: `mod/importar/015-ler-bloco.js` (`piBloco`,
+folha em bloco de estatísticas) e `021-montar-resumo.js` (`pdfEntende`; a leitura fica num objeto `r` com `campo()`, `marca()`, `usados`, `duvidas`).
+Conferidos com 4.200 folhas alteradas ao acaso, lidas pelo código antigo e pelo novo: nenhuma diferença. As ~55 funções de 80 a 150 linhas foram
+divididas; só `calcula` passa de 80 (85, quase tudo a lista do que ela devolve). Mudaram de forma, além de divididas: `SINAIS_DA_MESA` (o que cada
+aviso entre telas faz, em `mod/mesa/020`), `EFEITOS_DO_ICE` (`mod/net/040`), `ACOES_DO_TURNO` (`mod/mesa/900-acoes.js`), `ACOES_DE_CLASSE_NO_TURNO`
+(`mod/mesa/050`), `BOTOES_DE_RECURSO` (`40-ficha/030`), `FIM_DOS_GESTOS` (`mod/mesa/030`), `danoNoToken`, `levarDaLoja`, `aplicaSubida` e
+`cpDanoAtaqueFicha`. O HTML montado no código passou por `ferramentas/arruma-html.js`: um pedaço por elemento da tela, sem somas aninhadas (linhas
+acima de 160 caracteres: de 670 para menos de 200). Comparadas também as telas da ficha, da Oficina, do Tomo e do Cyberpunk com fichas sorteadas.

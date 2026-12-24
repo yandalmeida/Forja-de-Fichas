@@ -131,10 +131,8 @@ function registraMagiaCriada(criacao, nm) {
     pk: pacoteDaCriacao(criacao)
   };
 }
-function registraCriacoes() {
-  if (typeof cpRegistraCriacoes === 'function') cpRegistraCriacoes(); /* no carregamento, 90-cyberpunk chama no fim */
-  if (typeof swLojaLimpa === 'function') swLojaLimpa(); /* a loja do SW5e (95-sw5e) remonta com as criações novas */
-
+/* limpa dos catálogos tudo o que veio da Oficina, para registrar de novo */
+function tiraCriacoesDosCatalogos() {
   for (const cl in REGRAS_DND.SUB) for (const k in REGRAS_DND.SUB[cl]) if (k.startsWith('hb_')) delete REGRAS_DND.SUB[cl][k];
   for (const k in TALENTOS_E_ITENS.T) if (k.startsWith('hb_')) delete TALENTOS_E_ITENS.T[k];
   for (const k in TALENTOS_E_ITENS.I) if (k.startsWith('hb_')) delete TALENTOS_E_ITENS.I[k];
@@ -155,6 +153,12 @@ function registraCriacoes() {
       delete MAGIAS_DND.porNome[MAGIAS_DND.lista[i].n.toLowerCase()];
       MAGIAS_DND.lista.splice(i, 1);
     }
+}
+function registraCriacoes() {
+  if (typeof cpRegistraCriacoes === 'function') cpRegistraCriacoes(); /* no carregamento, 90-cyberpunk chama no fim */
+  if (typeof swLojaLimpa === 'function') swLojaLimpa(); /* a loja do SW5e (95-sw5e) remonta com as criações novas */
+
+  tiraCriacoesDosCatalogos();
   // talentos primeiro: o antecedente da Oficina aponta para um talento que pode ter sido criado depois dele
   const primeiroTalentos = h => (h && h.tipo === 'tal' ? 0 : 1);
   Object.values(CRIACOES)

@@ -412,33 +412,8 @@ function poeAparar(ficha, contas, q, O, recursos) {
     }
   }
 }
-function reacaoFicha(ficha, contas, token, v, tipo, q, de) {
-  const O = [],
-    ev = b => q && q.n !== 20 && q.t < (q.ca ?? contas.ca) + b,
-    busca = tiraAcentos(tipo || ''),
-    ele = ELEM.some(e => busca.includes(e)),
-    ca = q ? (q.ca ?? contas.ca) : contas.ca;
-  const M = magiaMaisBarata(ficha, contas, 'escudo arcano');
-  if (M && (ev(5) || /mísseis mágicos/i.test(de || '')))
-    O.push({
-      n: 'Escudo Arcano',
-      d: q ? `CA ${ca + 5} contra ${q.t}: o ataque erra · gasta ${M.tx}` : 'anula os mísseis · gasta ' + M.tx,
-      fx: () => 0,
-      mag: M,
-      cast: 1,
-      ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
-    });
-  const opcoes = opcoesDeFeitico(ficha),
-    recursos = recursosDaFicha(ficha, contas),
-    vis = new Set(),
-    add = (x, d, fx, ac) => {
-      if (vis.has(x.n)) return;
-      const fe = edicaoDaCaracteristica(ficha, x.k),
-        recurso = recursos.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
-      if (recurso && recurso.max - (+(ficha.res || {})[recurso.id] || 0) < 1) return;
-      vis.add(x.n);
-      O.push({ n: x.n, d: d + (recurso ? ' · gasta 1 uso' : ''), fx, res: recurso && recurso.id, ...(ac ? { ac: 1 } : {}) });
-    };
+/* lê no texto da característica o que a reação faz: reduz, corta à metade, soma na CA ou faz errar */
+function reacaoDeCaracteristica(ficha, contas, v, q, ev, busca, ele, ca, opcoes, add) {
   opcoes.forEach(x => {
     const s = x.t;
     if (
@@ -473,6 +448,35 @@ function reacaoFicha(ficha, contas, token, v, tipo, q, de) {
       add(x, 'o ataque erra', () => 0, 1);
     }
   });
+}
+function reacaoFicha(ficha, contas, token, v, tipo, q, de) {
+  const O = [],
+    ev = b => q && q.n !== 20 && q.t < (q.ca ?? contas.ca) + b,
+    busca = tiraAcentos(tipo || ''),
+    ele = ELEM.some(e => busca.includes(e)),
+    ca = q ? (q.ca ?? contas.ca) : contas.ca;
+  const M = magiaMaisBarata(ficha, contas, 'escudo arcano');
+  if (M && (ev(5) || /mísseis mágicos/i.test(de || '')))
+    O.push({
+      n: 'Escudo Arcano',
+      d: q ? `CA ${ca + 5} contra ${q.t}: o ataque erra · gasta ${M.tx}` : 'anula os mísseis · gasta ' + M.tx,
+      fx: () => 0,
+      mag: M,
+      cast: 1,
+      ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
+    });
+  const opcoes = opcoesDeFeitico(ficha),
+    recursos = recursosDaFicha(ficha, contas),
+    vis = new Set(),
+    add = (x, d, fx, ac) => {
+      if (vis.has(x.n)) return;
+      const fe = edicaoDaCaracteristica(ficha, x.k),
+        recurso = recursos.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
+      if (recurso && recurso.max - (+(ficha.res || {})[recurso.id] || 0) < 1) return;
+      vis.add(x.n);
+      O.push({ n: x.n, d: d + (recurso ? ' · gasta 1 uso' : ''), fx, res: recurso && recurso.id, ...(ac ? { ac: 1 } : {}) });
+    };
+  reacaoDeCaracteristica(ficha, contas, v, q, ev, busca, ele, ca, opcoes, add);
   if (token) {
     const A_ = opcoesDeAjuda(token, token, { v, tipo, q, de });
     A_.forEach(o => {

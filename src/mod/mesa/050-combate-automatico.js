@@ -981,8 +981,7 @@ function economiaHTML() {
     ac = (+economia.acx || 0) + 1 - (+economia.ac || 0);
   const b = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(t.id)}" title="${tt}">${n}</button>`;
   return (
-    `<div class="ecob">` +
-    (GR.length > 1 ? grupoDaVezHTML(GR, t) : '') +
+    `<div class="ecob">${GR.length > 1 ? grupoDaVezHTML(GR, t) : ''}` +
     (souMestre || t.membro !== usuarioLogado.id
       ? `<div class="mute" style="font-size:12px;margin-bottom:4px">Ações de ${esc(infoDoToken(t).nome)}</div>`
       : '') +

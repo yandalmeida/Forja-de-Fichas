@@ -175,6 +175,8 @@ cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Ro
   `node ferramentas/mesmo-codigo.js HEAD mapa.json`, que tem de dar `nenhum`; para mudança só de formato, sem o mapa.
   `python ferramentas/compara-telas.py` desenha 27 telas com o código do `origin/main` e com o atual: tem de dar `diferentes: []`.
   **Achou um nome num registro antigo e ele não existe mais?** A tabela antes → agora está em `docs/nomes-antigos.md`.
+- **HTML montado no código:** escreva um pedaço por elemento, ligados por `+`. `node ferramentas/arruma-html.js <arquivo>` faz isso num arquivo
+  antigo (depois Prettier e `mesmo-codigo.js`, que tem de dar `nenhum`).
 - **Dividir função comprida:** `node ferramentas/extrai-funcao.js plano.json [--so-conferir]` tira um trecho e faz dele uma função com nome,
   recusando o que não dá para provar que fica igual. `node ferramentas/nomes-locais.js` dá nome a variáveis de uma letra; confira com
   `node ferramentas/mesmo-codigo.js HEAD --locais`.

@@ -158,8 +158,7 @@ function masmorraHTML(ficha, contas) {
     `<button class="btn sm" data-a="mcteste">Teste de estresse</button></div>\n ` +
     `<p class="mute" style="font-size:13px;margin:6px 0 0">Ganhos somam o modificador das condições` +
     ` (${sm >= 0 ? '+' : ''}${sm}). Ao passar de 100, 150 e 175 após um descanso longo, ganhe uma Aflição; em 200, qualquer` +
-    ` acerto é fatal.</p>\n ` +
-    `<h4 style="margin:14px 0 6px">Condições</h4>` +
+    ` acerto é fatal.</p>\n <h4 style="margin:14px 0 6px">Condições</h4>` +
     `<div class="mini" style="grid-template-columns:repeat(2,minmax(0,1fr))">` +
     `<div class="stat"><small>Saúde (automática)</small>` +
     `<b style="font-size:15px">${MASMORRAS_CRUEIS.cond[0][2][masmorraSaude(ficha, contas)]}</b></div>` +
@@ -176,17 +175,13 @@ function masmorraHTML(ficha, contas) {
           `</select></div>`
       )
       .join('') +
-    `</div>\n ` +
-    aflicoesDaMasmorraHTML(contas, masmorra) +
-    `</button></div>\n ` +
-    feridasDaMasmorraHTML(masmorra) +
+    `</div>\n ${aflicoesDaMasmorraHTML(contas, masmorra)}</button></div>\n ${feridasDaMasmorraHTML(masmorra)}` +
     (masmorra.les.length
       ? `<p style="margin:8px 0 0;font-size:14px"><b>Lesões:</b> ` +
         masmorra.les.map((x, i) => `${esc(x)} <button class="btn sm" data-a="mclesdel" data-v="${i}" aria-label="Remover lesão">✕</button>`).join(' ') +
         `</p>`
       : '') +
-    conteineresDaMasmorraHTML(masmorra, cont) +
-    `\n <h4 style="margin:14px 0 6px">Defesa ativa</h4><div class="expr">` +
+    `${conteineresDaMasmorraHTML(masmorra, cont)}\n <h4 style="margin:14px 0 6px">Defesa ativa</h4><div class="expr">` +
     `<input id="mc-atk" type="number" inputmode="numeric" placeholder="Bônus de ataque do inimigo"` +
     ` aria-label="Bônus de ataque do inimigo"><button class="btn" data-a="mcdef">Rolar defesa</button></div>` +
     `<p class="mute" style="font-size:13px;margin:6px 0 0">d20 + CA ${contas.ca} contra 22 + bônus do atacante. 1 natural é` +

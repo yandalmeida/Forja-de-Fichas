@@ -74,6 +74,36 @@ function descidaAplica(ficha, o) {
   }
   return contas;
 }
+function magiasPerdidasHTML(mg) {
+  return (
+    `<section><label class="row ldck">` +
+    `<input type="checkbox" data-ld="mag"${descidaDeNivel.mag ? ' checked' : ''}> ` +
+    `<span>Tirar ${mg.length === 1 ? 'a magia' : 'as ' + mg.length + ' magias'} de círculo que você não alcança mais ` +
+    `<small class="mute">(` +
+    esc(
+      mg
+        .slice(0, 6)
+        .map(x => x.nome)
+        .join(', ')
+    ) +
+    `${mg.length > 6 ? '…' : ''})</small></span></label></section>`
+  );
+}
+function aumentoPerdidoHTML(op) {
+  return (
+    `<section><label for="ld-as">Este nível dava aumento de atributo. O que você tinha escolhido?</label>` +
+    `<select id="ld-as" data-ld="as"><option value="">Não mexer nos atributos</option>` +
+    `<option value="2"${descidaDeNivel.as === '2' ? ' selected' : ''}>+2 em um atributo</option>` +
+    `<option value="11"${descidaDeNivel.as === '11' ? ' selected' : ''}>+1 em dois atributos</option></select>` +
+    (descidaDeNivel.as
+      ? `<div class="mini" style="margin-top:8px"><select data-ld="a1" aria-label="Atributo">${op(descidaDeNivel.a1)}</select>` +
+        (descidaDeNivel.as === '11' ? `<select data-ld="a2" aria-label="Segundo atributo">${op(descidaDeNivel.a2)}</select>` : '') +
+        `</div>`
+      : '') +
+    `<p class="mute" style="font-size:13px;margin:6px 0 0">Se foi um talento, remova-o depois na aba Características.</p>` +
+    `</section>`
+  );
+}
 function desenhaDescida() {
   const ficha = fichaAberta(),
     contas = calcula(ficha),
@@ -115,35 +145,8 @@ function desenhaDescida() {
           .join('') +
         `</section>`
       : '') +
-    `\n ` +
-    (perg
-      ? `<section><label for="ld-as">Este nível dava aumento de atributo. O que você tinha escolhido?</label>` +
-        `<select id="ld-as" data-ld="as"><option value="">Não mexer nos atributos</option>` +
-        `<option value="2"${descidaDeNivel.as === '2' ? ' selected' : ''}>+2 em um atributo</option>` +
-        `<option value="11"${descidaDeNivel.as === '11' ? ' selected' : ''}>+1 em dois atributos</option></select>` +
-        (descidaDeNivel.as
-          ? `<div class="mini" style="margin-top:8px"><select data-ld="a1" aria-label="Atributo">${op(descidaDeNivel.a1)}</select>` +
-            (descidaDeNivel.as === '11' ? `<select data-ld="a2" aria-label="Segundo atributo">${op(descidaDeNivel.a2)}</select>` : '') +
-            `</div>`
-          : '') +
-        `<p class="mute" style="font-size:13px;margin:6px 0 0">Se foi um talento, remova-o depois na aba Características.</p>` +
-        `</section>`
-      : '') +
-    `\n ` +
-    (mg.length
-      ? `<section><label class="row ldck">` +
-        `<input type="checkbox" data-ld="mag"${descidaDeNivel.mag ? ' checked' : ''}> ` +
-        `<span>Tirar ${mg.length === 1 ? 'a magia' : 'as ' + mg.length + ' magias'} de círculo que você não alcança mais ` +
-        `<small class="mute">(` +
-        esc(
-          mg
-            .slice(0, 6)
-            .map(x => x.nome)
-            .join(', ')
-        ) +
-        `${mg.length > 6 ? '…' : ''})</small></span></label></section>`
-      : '') +
-    `\n <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `\n ${perg ? aumentoPerdidoHTML(op) : ''}\n ${mg.length ? magiasPerdidasHTML(mg) : ''}\n ` +
+    `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
     `<button class="btn pri" data-a="ldok">Confirmar nível ${contas.lvl - 1}</button></div>`;
   const box = $('#modalroot .modal>div.lu');
   if (box) {

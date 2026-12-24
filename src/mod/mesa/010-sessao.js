@@ -743,6 +743,22 @@ function topoDaMesaHTML(minhas, eu, ddM, meuNome, compacto) {
         minhas.map(f => `<option value="${esc(f.id)}"${f.id === eu.ficha_id ? ' selected' : ''}>${esc(f.nome || 'Sem nome')}</option>`).join('') +
         `</select></div></div></div>`;
 }
+function mesaChatERolagensHTML(CPM) {
+  return (
+    `<div id="sesRg">${CPM ? '' : regraHTML()}</div><h3 style="margin:16px 0 8px">Na mesa</h3>` +
+    `<div class="sesmesa" id="sesMesa">${abaMesaHTML()}</div>\n ` +
+    `<div class="cols sescols" style="margin-top:16px;align-items:start"><div class="card" style="margin:0">` +
+    `<h3 style="margin:0 0 8px">Chat</h3>${chatCaixaHTML('sesChatL')}</div>\n <div class="card" style="margin:0">` +
+    `<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>` +
+    (SESSAO.souMestre ? '<button class="btn sm ghost" data-a="seslimpa">Limpar</button>' : '') +
+    `</div>\n  <label class="row" style="gap:8px;cursor:pointer;margin:8px 0">` +
+    `<input type="checkbox" data-a="sessec"${mesaSecreto ? ' checked' : ''}` +
+    ` style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>\n  ` +
+    `<p class="mute" style="font-size:13px;margin:0 0 8px">Role pela sua ficha ou pela bandeja de dados: tudo aparece aqui` +
+    ` e para a mesa. Atualiza a cada poucos segundos.</p>\n  ` +
+    `<div class="sesfeed" id="sesFeed">${mesaFeedHTML()}</div></div></div>`
+  );
+}
 function desenhaMesa(soft) {
   const el = $('#v-sessao');
   if (view === 'sessoes') {
@@ -788,10 +804,8 @@ function desenhaMesa(soft) {
     meuNome = (minhas.find(f => f.id === eu.ficha_id) || {}).nome;
   const compacto = abaDaSessao === 'mapa' && !MAPA.topoAb;
   el.innerHTML =
-    `${compacto ? '' : topo}` +
-    topoDaMesaHTML(minhas, eu, ddM, meuNome, compacto) +
-    `\n <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px">` +
-    botoesDasAbasHTML() +
+    `${compacto ? '' : topo}${topoDaMesaHTML(minhas, eu, ddM, meuNome, compacto)}\n ` +
+    `<div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px">${botoesDasAbasHTML()}` +
     (abaDaSessao === 'regras'
       ? `<div class="card" style="margin:12px 0 0"><h3>Almanaque de regras${CPM ? ' · Cyberpunk RED' : ''}</h3>${almanaqueHTML()}</div>`
       : abaDaSessao === 'diario'
@@ -800,18 +814,7 @@ function desenhaMesa(soft) {
           ? imagemAbaHTML()
           : abaDaSessao === 'mapa'
             ? mapaAbaHTML()
-            : `<div id="sesRg">${CPM ? '' : regraHTML()}</div><h3 style="margin:16px 0 8px">Na mesa</h3>` +
-              `<div class="sesmesa" id="sesMesa">${abaMesaHTML()}</div>\n ` +
-              `<div class="cols sescols" style="margin-top:16px;align-items:start"><div class="card" style="margin:0">` +
-              `<h3 style="margin:0 0 8px">Chat</h3>${chatCaixaHTML('sesChatL')}</div>\n <div class="card" style="margin:0">` +
-              `<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>` +
-              (SESSAO.souMestre ? '<button class="btn sm ghost" data-a="seslimpa">Limpar</button>' : '') +
-              `</div>\n  <label class="row" style="gap:8px;cursor:pointer;margin:8px 0">` +
-              `<input type="checkbox" data-a="sessec"${mesaSecreto ? ' checked' : ''}` +
-              ` style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>\n  ` +
-              `<p class="mute" style="font-size:13px;margin:0 0 8px">Role pela sua ficha ou pela bandeja de dados: tudo aparece aqui` +
-              ` e para a mesa. Atualiza a cada poucos segundos.</p>\n  ` +
-              `<div class="sesfeed" id="sesFeed">${mesaFeedHTML()}</div></div></div>`);
+            : mesaChatERolagensHTML(CPM));
   mesaAplica();
   if (abaDaSessao === 'imagens') mesaImagemNovas = 0;
   if (abaDaSessao === 'mapa') {

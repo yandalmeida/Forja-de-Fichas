@@ -702,8 +702,8 @@ function desenhaToken(box, cel, token) {
     cRing = condicaoAneis(token.id, cds, info.exa, sz),
     alv = alvoTem(token);
   const html =
-    `${aneisDoTokenHTML(cel, token, info, pv, ini, alv)}</div>${cRing.h}` +
-    barraDeVidaDoTokenHTML(info, soBarra, pv, pct, tipo) +
+    `${aneisDoTokenHTML(cel, token, info, pv, ini, alv)}` +
+    `</div>${cRing.h}${barraDeVidaDoTokenHTML(info, soBarra, pv, pct, tipo)}` +
     (ver && info.ca != null && !isNaN(info.ca) ? `<span class="tkca">${info.ca}</span>` : '') +
     (alturaDe(token) ? `<span class="tkalt" title="Altura">↑${textoEmMetros(alturaDe(token))}</span>` : '') +
     (info.mont && !info.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : '') +
@@ -1472,19 +1472,22 @@ function ferramentaAperta(e) {
   }
   return false;
 }
+function comecaAArrastarOMapa(e) {
+  e.preventDefault();
+  const elemento = $('#mapa');
+  try {
+    elemento.setPointerCapture(e.pointerId);
+  } catch (_) {}
+  MAPA.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+  MAPA.tap = null;
+  MAPA.pan = { x: MAPA.vw.x, y: MAPA.vw.y, cx: e.clientX, cy: e.clientY, forca: true };
+  elemento.classList.add('panforca');
+}
 function mapaAperta(e) {
   if (e.target.closest('.mpov')) return;
   const forca = e.button === 1 || (e.button === 0 && (e.ctrlKey || e.metaKey || MAPA.espaco));
   if (forca) {
-    e.preventDefault();
-    const elemento = $('#mapa');
-    try {
-      elemento.setPointerCapture(e.pointerId);
-    } catch (_) {}
-    MAPA.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
-    MAPA.tap = null;
-    MAPA.pan = { x: MAPA.vw.x, y: MAPA.vw.y, cx: e.clientX, cy: e.clientY, forca: true };
-    elemento.classList.add('panforca');
+    comecaAArrastarOMapa(e);
     return;
   }
   if (e.button > 0 || e.target.closest('.porta') || (e.target.closest('.nota') && !MAPA.desAb)) return;

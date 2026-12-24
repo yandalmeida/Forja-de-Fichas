@@ -289,15 +289,10 @@ function cpDesenhaFicha() {
     alvo = FRB || $('#v-ficha'),
     st0 = FRB ? FRB.scrollTop : 0;
   alvo.innerHTML =
-    `${topoDaFichaCpHTML(ficha, C, x, FRB)}  ` +
-    habilidadeDoPapelHTML(P, x) +
-    `</div>\n  ` +
+    `${topoDaFichaCpHTML(ficha, C, x, FRB)}  ${habilidadeDoPapelHTML(P, x)}</div>\n  ` +
     (P ? '' : '<p class="mute" style="margin:10px 0 0;font-size:14px">Escolha o papel para ver a Habilidade do Papel.</p>') +
-    `</div>\n  ` +
-    vidaCpHTML(contas, pv, maximo, fer) +
-    `</div>` +
-    `</section>\n ` +
-    (() => abasCpHTML(ficha, contas, at, perG, armas, armad, cyber, crit, FRB))() +
+    `</div>\n  ${vidaCpHTML(contas, pv, maximo, fer)}</div></section>\n ` +
+    abasCpHTML(ficha, contas, at, perG, armas, armad, cyber, crit, FRB) +
     `\n ` +
     (FRB
       ? ''

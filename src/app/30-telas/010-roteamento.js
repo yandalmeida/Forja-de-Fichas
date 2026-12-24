@@ -79,11 +79,7 @@ function abreRota() {
     h = permitida;
   }
   view =
-    h === 'ficha' && !(idDaFichaAberta && fichas[idDaFichaAberta] && !fichas[idDaFichaAberta].deleted)
-      ? 'inicio'
-      : TELAS_DO_SITE.includes(h)
-        ? h
-        : 'inicio';
+    h === 'ficha' && !(idDaFichaAberta && fichas[idDaFichaAberta] && !fichas[idDaFichaAberta].deleted) ? 'inicio' : TELAS_DO_SITE.includes(h) ? h : 'inicio';
   /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
   if (view === 'sessao' && SESSAO && mundoDaMesa(SESSAO) !== modoDoSite()) {
     PERFIL.sis = mundoDaMesa(SESSAO);

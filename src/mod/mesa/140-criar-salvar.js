@@ -343,9 +343,8 @@ function mapaTokenJanelaHTML() {
         : `<p class="mute" style="font-size:13px;margin:0 0 12px">Monstros que você criar na Oficina de Homebrew aparecem aqui.</p>`) +
     (!CPM && Object.keys(monstrosDoModo()).length ? bestiarioDoTokenHTML() : '') +
     (CPM ? tokenBibliotecaHTML() : tkGenHTML() + tokenBibliotecaHTML()) +
-    (sem.length ? personagensSemTokenHTML(sem) : '') +
-    `\n <label style="margin-top:4px">Criatura ou objeto</label>\n <div class="mini"><div><label for="tk-n">Nome</label>` +
-    `<input id="tk-n" placeholder="` +
+    `${sem.length ? personagensSemTokenHTML(sem) : ''}\n <label style="margin-top:4px">Criatura ou objeto</label>\n ` +
+    `<div class="mini"><div><label for="tk-n">Nome</label><input id="tk-n" placeholder="` +
     (CPM ? 'Ex.: Booster, Segurança corporativo, Drone' : 'Ex.: Goblin, Baú, Dragão') +
     `"></div><div><label for="tk-q">Quantidade</label>` +
     `<input id="tk-q" type="number" min="1" max="20" value="1" inputmode="numeric"></div><div class="tamg">` +

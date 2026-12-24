@@ -41,6 +41,39 @@ function campoResumo(o) {
     );
   return `${+o.custo || 0} eb${o.tx ? ' · ' + o.tx.slice(0, 60) : ''}`;
 }
+function camposDoPnjHTML(o, inp, armas, TP) {
+  return (
+    `<label>Nível<select id="cpo-nivel">` +
+    CAMPO_NIVEIS.map(([k, t]) => `<option value="${k}"${o.nivel === k ? ' selected' : ''}>${t}</option>`).join('') +
+    `</select></label>${inp('pv', 'PV', 'number')}${inp('pbc', 'PB da cabeça', 'number')}${inp('pb', 'PB do corpo', 'number')}` +
+    inp('ref', 'REF (iniciativa e esquiva de tiro com 8+)', 'number') +
+    `${inp('mov', 'MOV', 'number')}${inp('esq', 'Evasão (DES + Evasão)', 'number')}${inp('aut', 'Base da Automática (opcional)', 'number')}` +
+    `<div class="cpofull cpow"><b>Armas</b>` +
+    [0, 1, 2]
+      .map(i => {
+        const arma = armas[i] || {},
+          a = (k, n, t = 'text', ph = '') =>
+            `<label>${n}<input id="cpo-w${i}${k}" type="${t}" value="` +
+            esc(
+              arma[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]] == null
+                ? ''
+                : Array.isArray(arma.tags) && k === 'g'
+                  ? arma.tags.join(', ')
+                  : arma[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]]
+            ) +
+            `"${t === 'number' ? ' inputmode="numeric"' : ''}${ph ? ' placeholder="' + ph + '"' : ''}></label>`;
+        return (
+          `<div class="cpowl">${a('n', 'Arma ' + (i + 1), 'text', 'Nome (vazio = sem arma)')}<label>Tipo<select id="cpo-w${i}t">` +
+          TP.map(([k, v]) => `<option value="${k}"${(arma.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('') +
+          `</select></label>${a('d', 'Dano', 'text', '3d6')}${a('b', 'Base do ataque', 'number')}${a('c', 'Pente', 'number')}${a('r', 'CDT', 'number')}` +
+          a('g', 'Especial', 'text', 'Fogo automático (3), Fogo de supressão') +
+          `</div>`
+        );
+      })
+      .join('') +
+    `</div>`
+  );
+}
 function campoForm(o) {
   const v = k => esc(o[k] == null ? '' : o[k]),
     inp = (k, n, t = 'text', ex = '') =>
@@ -68,36 +101,7 @@ function campoForm(o) {
   if (o.tipo === 'cpr_pnj') {
     const armas = o.armas || [],
       TP = [...Object.entries(CP_DV_POR_ALCANCE), ...Object.entries(CP_CORPO_A_CORPO)];
-    c +=
-      `<label>Nível<select id="cpo-nivel">` +
-      CAMPO_NIVEIS.map(([k, t]) => `<option value="${k}"${o.nivel === k ? ' selected' : ''}>${t}</option>`).join('') +
-      `</select></label>${inp('pv', 'PV', 'number')}${inp('pbc', 'PB da cabeça', 'number')}${inp('pb', 'PB do corpo', 'number')}` +
-      inp('ref', 'REF (iniciativa e esquiva de tiro com 8+)', 'number') +
-      `${inp('mov', 'MOV', 'number')}${inp('esq', 'Evasão (DES + Evasão)', 'number')}${inp('aut', 'Base da Automática (opcional)', 'number')}` +
-      `<div class="cpofull cpow"><b>Armas</b>` +
-      [0, 1, 2]
-        .map(i => {
-          const arma = armas[i] || {},
-            a = (k, n, t = 'text', ph = '') =>
-              `<label>${n}<input id="cpo-w${i}${k}" type="${t}" value="` +
-              esc(
-                arma[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]] == null
-                  ? ''
-                  : Array.isArray(arma.tags) && k === 'g'
-                    ? arma.tags.join(', ')
-                    : arma[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]]
-              ) +
-              `"${t === 'number' ? ' inputmode="numeric"' : ''}${ph ? ' placeholder="' + ph + '"' : ''}></label>`;
-          return (
-            `<div class="cpowl">${a('n', 'Arma ' + (i + 1), 'text', 'Nome (vazio = sem arma)')}<label>Tipo<select id="cpo-w${i}t">` +
-            TP.map(([k, v]) => `<option value="${k}"${(arma.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('') +
-            `</select></label>${a('d', 'Dano', 'text', '3d6')}${a('b', 'Base do ataque', 'number')}${a('c', 'Pente', 'number')}${a('r', 'CDT', 'number')}` +
-            a('g', 'Especial', 'text', 'Fogo automático (3), Fogo de supressão') +
-            `</div>`
-          );
-        })
-        .join('') +
-      `</div>`;
+    c += camposDoPnjHTML(o, inp, armas, TP);
   }
   if (o.tipo === 'cpr_qh')
     c +=

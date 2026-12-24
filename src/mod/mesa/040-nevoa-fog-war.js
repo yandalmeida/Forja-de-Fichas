@@ -964,6 +964,17 @@ function podeAndar(t) {
   avisaNaMesa('⏳ Não é sua vez: seu token só anda no seu turno (agora é a vez de ' + nomeDeQuemEstaNaVez() + ').');
   return false;
 }
+async function voltaUmTurno(iniciativa, entradas, dados, i, r) {
+  i--;
+  if (i < 0) {
+    if (r > 1) {
+      r--;
+      i = entradas.length - 1;
+    } else i = 0;
+  }
+  await gravaObjeto({ ...iniciativa, dados: { ...dados, vez: entradas[i].id, vp: lugarNaFila(entradas[i]), r } });
+  return { i, r };
+}
 async function iniciativaAvanca(dir) {
   if (OBJETOS_DA_MESA.avz) return;
   OBJETOS_DA_MESA.avz = true;
@@ -989,14 +1000,7 @@ async function iniciativaAvanca(dir) {
       pula = [];
     /* tt = rodada do último turno começado; tf = do último turno encerrado: cada virada só conta uma vez */
     if (dir < 0) {
-      i--;
-      if (i < 0) {
-        if (r > 1) {
-          r--;
-          i = entradas.length - 1;
-        } else i = 0;
-      }
-      await gravaObjeto({ ...iniciativa, dados: { ...dados, vez: entradas[i].id, vp: lugarNaFila(entradas[i]), r } });
+      ({ i, r } = await voltaUmTurno(iniciativa, entradas, dados, i, r));
       return;
     }
     for (let k = 0; k < entradas.length; k++) {
