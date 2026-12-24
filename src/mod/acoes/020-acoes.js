@@ -31,6 +31,7 @@ Object.assign(act, {
     i < 0 ? w.packs.push(p) : w.packs.splice(i, 1);
     w.sk = '';
     renderWz();
+    if (faltaSw5e(w)) carregaSw5e().then(renderWz, avisaSemSw5e); // pacote opcional do SW5e que ainda não baixou
   },
   fpack(b) {
     upd(f => {
@@ -38,6 +39,7 @@ Object.assign(act, {
         i = f.packs.indexOf(p);
       i < 0 ? f.packs.push(p) : f.packs.splice(i, 1);
     });
+    if (faltaSw5e(F())) carregaSw5e().then(renderFicha, avisaSemSw5e);
   },
   fotorm() {
     FAJ = null;

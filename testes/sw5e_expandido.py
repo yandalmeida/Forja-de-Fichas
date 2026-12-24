@@ -89,6 +89,26 @@ with sync_playwright() as p:
     g.evaluate("location.hash='#tomo/talentos/weapon_supremacist_rifle'"); W(300)
     ok('Holocron: talento do Submundo','Supremacia em Rifles' in g.inner_text('#v-tomo') and 'Submundo' in g.inner_text('#v-tomo'))
 
+    # ---------- leva 3: arquétipos e opções de classe ----------
+    subs=lambda packs,cl:E(f"Object.entries(R.SUB['{cl}']).filter(([,a])=>okPk({{sis:'2014',mundo:'sw5e',packs:{packs}}},a)).length")
+    ok('arquétipos: 4 por classe no livro básico e 95 a mais com o pacote',sum(subs(['sw5e'],c) for c in E("Object.keys(SW5E.CLASSES)"))==40 and sum(subs(['sw5e','sw5e_ec'],c) for c in E("Object.keys(SW5E.CLASSES)"))==135)
+    ok('arquétipos: todos com resumo e habilidades em português',E(r"Object.values(SW5E.CLASSES).flatMap(c=>Object.values(c.sub)).filter(a=>a.pk).every(a=>a.n&&a.r&&a.f.length>3&&a.f.every(([nv,n,t])=>nv>=3&&n&&t.length>12&&!/\b(you|your|the|with|damage|saving)\b/i.test(n+' '+t)))"))
+    grupo=lambda cl,sk,n,gid,packs="['sw5e','sw5e_ec']":E(f"(f=>{{const g=escGrupos(f).find(x=>x.g.id==='{gid}');return g?[g.max,g.g.o.filter(o=>escOk(f,o)&&o[2]<={n}).length]:null}})({{sis:'2014',mundo:'sw5e',packs:{packs},classes:[{{c:'{cl}',n:{n},sk:'{sk}'}}],tl:[]}})")
+    x=grupo('sw_engenheiro','sw5e_ec_biotech_engineering',5,'sw_cl_engenheiro'); ok('engenheiro do expandido escolhe as modificações do arquétipo dele',x and x[0]==5 and x[1]>5,x)
+    x=grupo('sw_guerreiro','sw5e_ec_totem_specialist',10,'sw_totem_specialist'); ok('Especialista em Totens: 3 totens no 10º nível, entre 6',x==[3,6],x)
+    x=grupo('sw_guerreiro','sw5e_ec_enhancement_specialist',7,'sw_enhancement_specialist'); ok('aprimoramentos de munição: 3 no 7º nível, entre 7',x==[3,7],x)
+    x=grupo('sw_berserker','sw5e_ec_champion_approach',5,'sw_man_berserker'); ok('Campeão (berserker) aprende 4 manobras no 5º nível',x and x[0]==4,x)
+    ok('Campeão: 3 dados de superioridade d6 no 5º nível',E("(r=>[r.max,r.roll])(swRecursosDeCombate({mundo:'sw5e',sis:'2014',classes:[{c:'sw_berserker',n:5,sk:'sw5e_ec_champion_approach'}]})[0])")==[3,'1d6'])
+    ok('Especialista de Esquadrão: manobras no ritmo inteiro',E("swManobrasConhecidas({c:'sw_guerreiro',n:10,sk:'sw5e_ec_fireteam_specialist'})")==12)
+    ok('arquétipo que conjura (Abordagem Industrial) ganha pontos de tecnologia',E("swProgressao({c:'sw_berserker',n:3,sk:'sw5e_ec_industrial_approach'},'tec')")=='arch')
+    ok('forma com companheiro também escolhe forma de sabre',grupo('sw_guardiao','sw5e_ec_vonil_ishu_form_companion',3,'sw_formas') is not None)
+    E("w={...swNovoRascunho(),packs:['sw5e','sw5e_ec'],nivel:3,classe:'sw_guardiao'};location.hash='#nova';renderWz()"); W(500)
+    gr=g.locator('#v-nova optgroup[label="Conteúdo expandido"] option[value="sw5e_ec_ataru_form"]').count(); ok('criação: arquétipo do expandido na lista, em grupo próprio',gr==1,gr)
+    E("fichas.ec1.classes=[{c:'sw_guardiao',n:7,sk:'sw5e_ec_ataru_form'}];cur='ec1';tab='carac';location.hash='#ficha'"); W(500)
+    ok('ficha: habilidades do arquétipo novo','Salto em Recuo' in g.inner_text('#v-ficha') and 'Ataru' in g.inner_text('#v-ficha'),g.inner_text('#v-ficha')[:200])
+    g.evaluate("location.hash='#tomo/classes/sw_guardiao'"); W(400); ok('Holocron: 14 arquétipos no Guardião, com o livro marcado',g.locator('.hc-arq').count()==14 and 'Conteúdo expandido' in g.inner_text('.hc-arqs'))
+    g.locator('.hc-arq').nth(5).locator('summary').click(); g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_arquetipos.png'),full_page=True)
+
     # ---------- celular ----------
     g.set_viewport_size({'width':390,'height':800}); E("w=swNovoRascunho();location.hash='#nova'"); W(500); g.click(chave); W(300)
     ok('celular: o interruptor cabe na tela',g.evaluate("document.documentElement.scrollWidth<=innerWidth"))

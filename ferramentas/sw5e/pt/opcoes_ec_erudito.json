@@ -1,0 +1,341 @@
+{
+ "opcoes": {
+  "classe": {
+   "intelligence_core_override": {
+    "nome": "Sobrepor Núcleo de Inteligência",
+    "req": "",
+    "r": "Conjura Sobrepor Interface no 5º círculo sem gastar pontos de tecnologia. Uma vez por descanso longo."
+   },
+   "localized_survey": {
+    "nome": "Levantamento Local",
+    "req": "",
+    "r": "Ao gastar um uso da Análise Psicométrica, pode mirar os arredores (até um cubo de 15 m) e investigar por pelo menos 1 minuto. A cada minuto, tem visões de um acontecimento importante do lugar, começando pelo mais recente e voltando no máximo um número de dias igual ao nível de erudito. Pode investigar até um número de minutos igual ao nível de erudito, com concentração como a de um poder. Uma vez por descanso curto ou longo."
+   },
+   "making_this_up_as_you_go": {
+    "nome": "Improvisando no Caminho",
+    "req": "",
+    "r": "Pode conjurar poderes da Força no 4º círculo duas vezes entre descansos, em vez de uma."
+   },
+   "tomb_of_the_ancients": {
+    "nome": "Tumba dos Antigos",
+    "req": "",
+    "r": "Ao sofrer dano, pode usar a reação para se encerrar na Força até o fim do seu próximo turno: tem resistência ao dano que ativou a reação, ganha PV temporários iguais a 1d10 + mod. de conjuração universal da Força + nível de erudito (que já podem absorver o golpe), e seu deslocamento fica 0. Uma vez por descanso curto ou longo."
+   },
+   "it_belongs_in_a_museum": {
+    "nome": "Isso Pertence a um Museu",
+    "req": "",
+    "r": "Em testes de INT (Saber) ou com kit de arqueólogo, um resultado de 9 ou menos no dado pode contar como 10."
+   },
+   "telekinetic_ministrations": {
+    "nome": "Cuidados Telecinéticos",
+    "req": "",
+    "r": "Conjura Telecinese no 5º círculo sem gastar pontos de Força. Uma vez por descanso longo."
+   },
+   "archive_research": {
+    "nome": "Pesquisa em Arquivos",
+    "req": "",
+    "r": "Aprende três poderes da Força à vontade à escolha, que não contam no seu limite de poderes conhecidos."
+   },
+   "force_combat_knowledge": {
+    "nome": "Saber de Combate da Força",
+    "req": "",
+    "r": "Ganha proficiência com armas de luz simples e aprende uma forma de sabre de luz à escolha."
+   },
+   "the_years_and_the_mileage": {
+    "nome": "Muitos Anos de Estrada",
+    "req": "",
+    "r": "Enquanto for o alvo da própria Análise Crítica, pode usar o atributo de conjuração universal da Força em vez de SAB nos testes de Intuição e Sobrevivência."
+   },
+   "full_course": {
+    "nome": "Menu Completo",
+    "req": "Refeição Farta",
+    "r": "Num descanso curto ou longo, pode usar mais uma manobra diferente desta vocação (três no total)."
+   },
+   "banquet": {
+    "nome": "Banquete",
+    "req": "Menu Completo",
+    "r": "Num descanso curto ou longo, pode usar mais uma manobra diferente desta vocação (quatro no total)."
+   },
+   "filling_meal": {
+    "nome": "Refeição Farta",
+    "req": "",
+    "r": "Num descanso curto ou longo, pode usar até duas manobras diferentes desta vocação, em vez de uma."
+   },
+   "allergens": {
+    "nome": "Alergênicos",
+    "req": "",
+    "r": "Com uma ação bônus ao preparar ou tocar comida, pode gastar um dado de superioridade para pôr nela um alergênico. Quem a comer faz salvaguarda de CON no começo de cada turno; se falhar, subtrai metade do dado (mín. 1) do primeiro teste de atributo, ataque ou salvaguarda que fizer antes do começo do próximo turno. Dura até o fim do próximo descanso longo dele ou 24 horas. Não afeta droides nem constructos."
+   },
+   "alternative_fuel": {
+    "nome": "Combustível Alternativo",
+    "req": "",
+    "r": "Suas habilidades, manobras e descobertas de chef passam a afetar também droides e constructos."
+   },
+   "brain_food": {
+    "nome": "Comida para o Cérebro",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, pode gastar um dado de superioridade e escolher até um número de aliados igual ao mod. de manobra (mín. 1) que comeram a sua comida. Cada um ganha pontos de Força ou de tecnologia temporários (à escolha dele) iguais ao resultado do dado, gastos antes dos normais. Duram até acabarem ou até o próximo descanso curto ou longo dele, e só vale uma fonte desses pontos por vez. Não afeta droides nem constructos."
+   },
+   "debilitants": {
+    "nome": "Debilitantes",
+    "req": "",
+    "r": "Com uma ação bônus ao preparar ou tocar comida, pode gastar um dado de superioridade para pôr nela um veneno sutil. Quem a comer faz salvaguarda de CON; se falhar, seu máximo de PV diminui em 2 × o resultado do dado + o seu mod. de manobra. Dura até o fim do próximo descanso longo dele ou 24 horas. Não afeta droides nem constructos."
+   },
+   "energizers": {
+    "nome": "Energizantes",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, pode gastar um dado de superioridade e escolher até um número de aliados igual ao mod. de manobra (mín. 1) que comeram a sua comida. Cada um ganha +3 m de deslocamento de caminhada até o fim do próximo descanso curto ou longo dele. Não afeta droides nem constructos."
+   },
+   "enhancers": {
+    "nome": "Potencializadores",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, pode gastar um dado de superioridade e escolher até um número de aliados igual ao mod. de manobra (mín. 1) que comeram a sua comida. Uma vez, antes do fim do próximo descanso curto ou longo, cada um pode somar o resultado do dado a uma jogada de dano que afete só um alvo. Não afeta droides nem constructos."
+   },
+   "health_food": {
+    "nome": "Comida Saudável",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, pode gastar um dado de superioridade e escolher até um número de aliados igual ao mod. de manobra (mín. 1) que comeram a sua comida. Cada um ganha PV temporários iguais ao dobro do resultado do dado. Não afeta droides nem constructos."
+   },
+   "muscle_relaxants": {
+    "nome": "Relaxantes Musculares",
+    "req": "",
+    "r": "Com uma ação bônus ao preparar ou tocar comida, pode gastar um dado de superioridade para pôr nela um relaxante muscular. Quem a comer faz salvaguarda de CON no começo de cada turno; se falhar, subtrai o resultado do dado da primeira jogada de dano que fizer antes do começo do próximo turno. Dura até o fim do próximo descanso longo dele ou 24 horas. Não afeta droides nem constructos."
+   },
+   "on_the_rocks": {
+    "nome": "Com Gelo",
+    "req": "",
+    "r": "Quem come a comida que você prepara num descanso curto ou longo conta como adaptado ao clima quente até o fim do próximo descanso longo ou por 24 horas. Além disso, tem resistência ao primeiro dano de fogo que sofrer antes do fim do próximo descanso curto ou longo."
+   },
+   "secret_ingredient": {
+    "nome": "Ingrediente Secreto",
+    "req": "",
+    "r": "Quando você ou um aliado que comeu a sua comida no último descanso curto ou longo ganha PV temporários, ganha a mais o mod. do atributo da Análise Crítica."
+   },
+   "spice_of_life": {
+    "nome": "Tempero da Vida",
+    "req": "",
+    "r": "Quem come a comida que você prepara num descanso curto ou longo conta como adaptado ao clima frio até o fim do próximo descanso longo ou por 24 horas. Além disso, tem resistência ao primeiro dano de frio que sofrer antes do fim do próximo descanso curto ou longo."
+   },
+   "supplements": {
+    "nome": "Suplementos",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, pode gastar um dado de superioridade e escolher até um número de aliados igual ao mod. de manobra (mín. 1) que comeram a sua comida. Uma vez, antes do fim do próximo descanso curto ou longo, cada um pode somar o resultado do dado a um teste de atributo, ataque ou salvaguarda; pode decidir depois de ver o d20, mas antes de o mestre dizer se deu certo. Não afeta droides nem constructos."
+   },
+   "vitamins": {
+    "nome": "Vitaminas",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, pode gastar um dado de superioridade e escolher até um número de aliados igual ao mod. de manobra (mín. 1) que comeram a sua comida. Cada um ganha proficiência em salvaguardas de CON até o fim do próximo descanso curto ou longo; quem já a tinha ganha em outra salvaguarda à sua escolha. Não afeta droides nem constructos."
+   },
+   "unerring_eye": {
+    "nome": "Olho Infalível",
+    "req": "",
+    "r": "Vê a verdadeira forma de metamorfos e criaturas ocultas por ilusão que estejam a até 9 m e na sua linha de visão."
+   },
+   "brawler_adept": {
+    "nome": "Adepto da Briga",
+    "req": "",
+    "r": "O dano dos seus golpes desarmados sobe um passo (de 1 para d4, d4 para d6 ou d6 para d8), e eles contam como aprimorados para superar resistência e imunidade a ataques e dano não aprimorados."
+   },
+   "eye_for_attire": {
+    "nome": "Olho para Trajes",
+    "req": "",
+    "r": "Com uma ação, toca uma armadura que nenhuma criatura hostil vista ou carregue e a veste na hora, se não estiver usando armadura."
+   },
+   "scrapper_s_armor": {
+    "nome": "Armadura do Briguento",
+    "req": "",
+    "r": "Ganha proficiência em armaduras médias; se já a tiver, em armaduras pesadas."
+   },
+   "steady_eye": {
+    "nome": "Olhar Firme",
+    "req": "",
+    "r": "No seu turno, pode reduzir seu deslocamento à metade para ter vantagem em testes de SAB (Percepção) ou INT (Investigação) até o fim do turno. Não vale se já moveu mais da metade do deslocamento neste turno."
+   },
+   "athletic": {
+    "nome": "Atlético",
+    "req": "",
+    "r": "Ganha deslocamento de escalada, rastejo ou natação (à escolha) igual ao de caminhada."
+   },
+   "ear_for_deceit": {
+    "nome": "Ouvido para Mentiras",
+    "req": "",
+    "r": "Em testes de SAB (Intuição) para saber se alguém mente, um 7 ou menos no d20 conta como 8."
+   },
+   "eye_for_detail": {
+    "nome": "Olho para Detalhes",
+    "req": "",
+    "r": "Pode usar a ação Procurar como ação bônus."
+   },
+   "thirst_for_justice": {
+    "nome": "Sede de Justiça",
+    "req": "",
+    "r": "Ao reduzir uma criatura hostil a 0 PV sem matá-la, ganha PV temporários iguais ao nível de erudito por 1 minuto."
+   },
+   "cover_adept": {
+    "nome": "Adepto da Cobertura",
+    "req": "",
+    "r": "Um quarto de cobertura conta para você como meia, meia como três quartos, e três quartos como cobertura total. Enquanto estiver em cobertura, soma o mod. do atributo da Análise Crítica (mín. +1) aos testes de DES (Furtividade)."
+   },
+   "grappling_hunter": {
+    "nome": "Caçador Agarrador",
+    "req": "",
+    "r": "Tem vantagem nas jogadas de ataque contra criaturas que está agarrando."
+   },
+   "high_ground": {
+    "nome": "Terreno Elevado",
+    "req": "",
+    "r": "Uma vez por turno, quando você ou um aliado acerta um alvo da sua Análise Crítica, ele sofre dano extra igual a metade do mod. do atributo da Análise Crítica (mín. +1)."
+   },
+   "galactic_explorer": {
+    "nome": "Explorador Galáctico",
+    "req": "",
+    "r": "Em testes de INT (Pilotagem) em que soma a proficiência, um 9 ou menos no dado conta como 10."
+   },
+   "dungeon_explorer": {
+    "nome": "Explorador de Masmorras",
+    "req": "",
+    "r": "Tem vantagem em testes de SAB (Percepção) e INT (Investigação) para achar portas secretas ou armadilhas, e resistência ao dano de armadilhas. Pelo Conselho Sábio, com as mesmas regras, pode dar essa resistência a aliados."
+   },
+   "no_stone_left_unturned": {
+    "nome": "Pedra sobre Pedra",
+    "req": "",
+    "r": "Tem vantagem em testes de SAB (Percepção) ou INT (Investigação) para achar criaturas escondidas na área alvo da sua Análise Crítica."
+   },
+   "versatile_explorer": {
+    "nome": "Explorador Versátil",
+    "req": "",
+    "r": "Prende a respiração pelo dobro do tempo normal e sofre metade do dano de queda."
+   },
+   "adapted_hide": {
+    "nome": "Couro Adaptado",
+    "req": "",
+    "r": "Sem armadura, sua CA é 13 + mod. de DES. Também conta como adaptado ao clima quente ou ao frio (à escolha). Durante a Transformação Mutagênica, soma à CA o mod. do atributo da Análise Crítica inteiro, em vez de metade."
+   },
+   "atmospheric_adaptation": {
+    "nome": "Adaptação Atmosférica",
+    "req": "",
+    "r": "Respira ar e água. Durante a Transformação Mutagênica, não precisa respirar e sobrevive até 1 hora no vácuo do espaço."
+   },
+   "enhanced_musculature": {
+    "nome": "Musculatura Aprimorada",
+    "req": "",
+    "r": "Dobra sua capacidade de carga e o peso que empurra, arrasta ou levanta (triplica, se já dobrava). No salto em distância, cobre até 60 cm × o valor de FOR; no salto em altura, 90 cm + 60 cm × o mod. de FOR. Durante a Transformação Mutagênica, tem vantagem em testes e salvaguardas de FOR."
+   },
+   "icarian_mutation": {
+    "nome": "Mutação de Ícaro",
+    "req": "",
+    "r": "Ganha um par de braços alados e deslocamento de voo igual a metade do de caminhada. Só aproveita itens segurados por dois braços de cada vez e, uma vez por rodada, pode trocar quais são, sem gastar ação. Durante a Transformação Mutagênica, o voo fica igual ao deslocamento de caminhada inteiro, e pode usar Disparada como ação bônus."
+   },
+   "mutagenic_hardiness": {
+    "nome": "Vigor Mutagênico",
+    "req": "",
+    "r": "Seu máximo de PV aumenta em um valor igual ao seu nível, e em mais 1 a cada nível que ganhar. Ao se transformar com a Transformação Mutagênica e no começo de cada turno seu enquanto ela durar, ganha PV temporários iguais a metade do nível de erudito + mod. do atributo da Análise Crítica."
+   },
+   "predatory_senses": {
+    "nome": "Sentidos Predatórios",
+    "req": "",
+    "r": "Ganha visão no escuro de 18 m (ou +9 m, se já tiver) e consegue rastrear criaturas que deixaram cheiro nas últimas 24 horas. Durante a Transformação Mutagênica, tem vantagem em testes de SAB (Percepção) que dependem do olfato."
+   },
+   "underground_adaptation": {
+    "nome": "Adaptação Subterrânea",
+    "req": "",
+    "r": "Ganha deslocamento de escavação igual ao de caminhada, com as duas mãos livres, e atravessa rocha sólida a 30 cm por rodada. Durante a Transformação Mutagênica, tem sentido sísmico de 9 m: localiza a origem de vibrações se você e a fonte tocam o mesmo chão ou material (não detecta criaturas voadoras nem incorpóreas)."
+   },
+   "unnatural_weaponry": {
+    "nome": "Armamento Antinatural",
+    "req": "",
+    "r": "Ganha garras ou outra arma natural: os golpes desarmados causam 1d4 de dano cinético, com FOR, DES ou o atributo da Análise Crítica no ataque e no dano (o mesmo nos dois). Durante a Transformação Mutagênica, causam d6, contam como aprimorados e somam 1d4 de dano ácido, elétrico ou venenoso ao acertar."
+   },
+   "savage_sortilege": {
+    "nome": "Sortilégio Selvagem",
+    "req": "",
+    "r": "Ignora a resistência dos alvos a dano psíquico e tem resistência a dano psíquico."
+   },
+   "evil_eye": {
+    "nome": "Mau-Olhado",
+    "req": "",
+    "r": "Conjura Rogar Maldição e Remover Maldição sem gastar pontos de Força, com SAB ou CAR (à escolha) como atributo de conjuração. Cada um só pode ser conjurado assim uma vez por descanso longo."
+   },
+   "exsanguination": {
+    "nome": "Exsanguinação",
+    "req": "",
+    "r": "Quando uma criatura sob a sua Maldição de Objurgação cai a 0 PV, pode usar a reação e gastar um Dado de Vida para recuperar na hora um uso dessa maldição."
+   },
+   "arcane_membrane": {
+    "nome": "Membrana Arcana",
+    "req": "",
+    "r": "Tem vantagem em testes de INT (Saber) e INT (Natureza)."
+   },
+   "hexes_and_superstitions": {
+    "nome": "Feitiços e Superstições",
+    "req": "",
+    "r": "Ao tirar 13 num teste de atributo, o resultado conta como se tivesse tirado 20."
+   },
+   "natural_karma": {
+    "nome": "Carma Natural",
+    "req": "",
+    "r": "Antes de lançar uma maldição, com manobra ou poder, num alvo visível, pode fazer DES (Prestidigitação) contra SAB (Intuição) dele; se vencer, ele não percebe que foi você."
+   },
+   "supernatural_vigor": {
+    "nome": "Vigor Sobrenatural",
+    "req": "",
+    "r": "Ao fim de um descanso longo, escolha uma criatura visível a até 9 m (pode ser você): por 8 horas, o máximo de PV e os PV atuais dela aumentam no seu nível de erudito, e ela tem vantagem nas salvaguardas de CON contra exaustão."
+   },
+   "resource_appropriation": {
+    "nome": "Apropriação de Recursos",
+    "req": "",
+    "r": "Ao reduzir o alvo da Análise Crítica a 0 PV, pode ficar com os pontos de tecnologia que restavam a ele, sem passar do seu máximo. Uma vez por descanso curto ou longo."
+   },
+   "administrator_s_log": {
+    "nome": "Registro do Administrador",
+    "req": "",
+    "r": "Com pelo menos 10 minutos num computador ou terminal, obtém a lista de quem o acessou nas últimas 24 horas. Num descanso longo, pode então forjar uma identificação para se passar por uma dessas pessoas ao acessar máquinas."
+   },
+   "backdoor_egress": {
+    "nome": "Saída pelos Fundos",
+    "req": "",
+    "r": "Ao conjurar um poder de tecnologia de área com salvaguarda estando dentro dela, pode usar a reação para mover até metade do deslocamento sem provocar ataques de oportunidade. Se terminar fora da área, não precisa fazer a salvaguarda."
+   },
+   "skillful_casting": {
+    "nome": "Conjuração Habilidosa",
+    "req": "",
+    "r": "Ao acertar uma criatura com um poder de tecnologia à vontade que pede jogada de ataque, pode tratar essa jogada como ataque com arma para usar manobras."
+   },
+   "sleeper_program": {
+    "nome": "Programa Latente",
+    "req": "",
+    "r": "Ao conjurar um poder de tecnologia de 1 ação, pode adiar a ativação por até 1 minuto, mantendo-o com concentração, e ativá-lo quando quiser com a reação. Se perder a concentração antes, o poder se dissipa sem efeito. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso longo."
+   },
+   "neat_tricks": {
+    "nome": "Truques Bacanas",
+    "req": "",
+    "r": "A fera ganha proficiência numa perícia de FOR ou DES à sua escolha. Tem especialização nela se for Média ou maior e a perícia usar FOR, ou se for Pequena ou menor e a perícia usar DES."
+   },
+   "advantageous_companion": {
+    "nome": "Companhia Vantajosa",
+    "req": "",
+    "r": "Contra criaturas que veem a sua fera companheira, tem vantagem em testes de CAR (Intimidação) se ela for Média ou maior, ou de CAR (Persuasão) se for Pequena ou Miúda."
+   },
+   "holocam_attachment": {
+    "nome": "Holocâmera Acoplada",
+    "req": "",
+    "r": "Prende uma holocâmera na cabeça da fera. Aprende o poder de tecnologia Interface com Droide Rastreador, que passa a poder mirar a fera e, nela, não gasta pontos de tecnologia. Exige uma pulseira de dados."
+   },
+   "one_big_baddie": {
+    "nome": "Grandalhão",
+    "req": "Fera Média ou maior",
+    "r": "A fera causa o dobro do dano em estruturas; pode usar a ação Guardar como ação bônus, mas só para proteger você; pode gastar com ação bônus um dos Dados de Vida dela para recuperar PV; e cada Dado de Vida jogado para isso recupera no mínimo o dobro do mod. de CON dela (mín. 2)."
+   },
+   "protective_friend": {
+    "nome": "Amigo Protetor",
+    "req": "",
+    "r": "Quando alguém faz um ataque corpo a corpo contra você ou a sua fera, e ela está a até 1,5 m de você, pode usar a reação para impor desvantagem na jogada."
+   },
+   "the_more_the_merrier": {
+    "nome": "Quanto Mais, Melhor",
+    "req": "Fera Pequena ou menor",
+    "r": "No lugar de uma única fera, controla várias que agem como enxame. O tamanho efetivo sobe duas categorias (Miúda para Média, Pequena para Grande), e os PV aumentam em 2 × o nível dela + 2. Só pode ser montado por criaturas ao menos três categorias menores que ele. Ocupa o espaço de outras criaturas (e elas o dele) e passa por aberturas onde caiba uma criatura duas categorias menor. Acima de metade do máximo de PV, faz um ataque extra ao usar a ação Atacar, além do que o Ataque Extra já der."
+   }
+  }
+ }
+}

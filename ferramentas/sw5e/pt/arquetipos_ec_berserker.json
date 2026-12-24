@@ -1,0 +1,453 @@
+{
+ "sw_berserker/addicted_approach": {
+  "nome": "Abordagem do Vício",
+  "resumo": "Berserker que alimenta a fúria com substâncias e luta melhor quanto mais alterado estiver.",
+  "hab": [
+   [
+    3,
+    "Liberdade pela Escravidão",
+    "Em fúria ou sob o efeito (o \"barato\") de uma substância, tem vantagem em salvaguardas contra efeitos que o obriguem a agir contra a vontade, o deixem amedrontado ou o impeçam de atacar uma criatura. Com os dois ao mesmo tempo, fica imune a efeitos que controlem suas ações ou o impeçam de atacar."
+   ],
+   [
+    3,
+    "Malandragem de Traficante",
+    "Ganha proficiência em kit de cervejeiro ou kit de especiarias (à escolha) e tem vantagem em salvaguardas para evitar a ressaca ou o vício em substâncias. Consome substâncias com ação bônus e pode entrar em fúria nessa mesma ação bônus."
+   ],
+   [
+    6,
+    "Soltar a Fera",
+    "Em fúria ou sob o efeito de uma substância, ao acertar um ataque corpo a corpo com arma, pode gastar um Dado de Vida e somar o resultado ao dano. Com os dois ao mesmo tempo, soma também o mod. de CON."
+   ],
+   [
+    10,
+    "Enxergar o Som",
+    "Em fúria ou sob o efeito de uma substância, tem percepção às cegas de 3 m; com os dois ao mesmo tempo, de 9 m. Se já tiver percepção às cegas, em vez disso o alcance dela aumenta 1,5 m ou 4,5 m, respectivamente."
+   ],
+   [
+    14,
+    "Combustível da Carnificina",
+    "Em fúria e sob o efeito de uma substância ao mesmo tempo, não cai inconsciente ao chegar a 0 PV. Ainda faz salvaguardas contra a morte e sofre as consequências normais de levar dano com 0 PV, mas, se falhar em todas, só morre quando a fúria acabar, e apenas se ainda estiver com 0 PV."
+   ]
+  ]
+ },
+ "sw_berserker/armored_approach": {
+  "nome": "Abordagem Blindada",
+  "resumo": "Berserker que transforma a própria armadura em arma, cheia de espinhos e melhorias feitas sob medida.",
+  "hab": [
+   [
+    3,
+    "Armadura de Espinhos",
+    "Ganha proficiência em implementos de armormecânico e, num descanso longo com eles, transforma uma armadura leve ou média em armadura de espinhos (só uma por vez). Ela recebe a propriedade espinhosa (1d4) ou, se já a tiver, o dado sobe um passo (d4 para d6, d6 para d8); em fúria, soma o bônus de dano da fúria a esse dano ao iniciar ou manter um agarrão. Vestindo-a, pode usar CON no lugar de DES na CA e atacar com ela como arma improvisada em que é proficiente, usando o dano dos espinhos se for maior. Se fizer ao menos um desses ataques com a ação Atacar, pode fazer mais um com a armadura contra o mesmo alvo como ação bônus."
+   ],
+   [
+    6,
+    "Blindagem Ambiental",
+    "Escolha ácido, frio, fogo, elétrico ou sônico: vestindo a armadura de espinhos, tem resistência a esse tipo de dano. Pode trocar o tipo num descanso longo, com a armadura e os implementos de armormecânico em mãos. A armadura também dá vantagem em salvaguardas de CON contra exaustão por calor ou frio extremo."
+   ],
+   [
+    10,
+    "Armadura Personalizada",
+    "Escolhe uma das cinco melhorias abaixo para a armadura de espinhos (Campo Defensivo, Camada Defletora, Cabo de Captura, Sonar Integrado ou Interface Neural), que vale enquanto a veste. Pode trocar de melhoria num descanso longo, com a armadura e os implementos de armormecânico em mãos."
+   ],
+   [
+    10,
+    "Campo Defensivo",
+    "No seu turno, com uma ação bônus, ganha 1d12 + nível de berserker de PV temporários. Uma vez por descanso curto ou longo."
+   ],
+   [
+    10,
+    "Camada Defletora",
+    "Sua CA aumenta em 1."
+   ],
+   [
+    10,
+    "Cabo de Captura",
+    "Com uma ação bônus, lança um cabo numa criatura visível a até 4,5 m: ela passa numa salvaguarda de FOR (CD 8 + proficiência + mod. de FOR) ou é puxada até 3 m em linha reta na sua direção. Se parar a até 1,5 m de você, sofre dano cinético igual ao seu mod. de FOR."
+   ],
+   [
+    10,
+    "Sonar Integrado",
+    "Com uma ação, recebe os benefícios do poder da Força Visão Verdadeira por 1 hora. Uma vez por descanso curto ou longo."
+   ],
+   [
+    10,
+    "Interface Neural",
+    "É imune a qualquer efeito que o deixaria enfeitiçado ou amedrontado."
+   ],
+   [
+    14,
+    "Retaliação Espinhosa",
+    "Quando uma criatura a até 1,5 m o acerta com um ataque corpo a corpo, ela sofre dano cinético igual ao seu mod. de FOR (mais o bônus de dano da fúria, se estiver em fúria). Exige vestir a armadura de espinhos e não estar incapacitado."
+   ]
+  ]
+ },
+ "sw_berserker/beastmaster_approach_companion": {
+  "nome": "Abordagem do Mestre das Feras (Companheiro)",
+  "resumo": "Berserker que luta lado a lado com uma fera, dividindo com ela instintos e fúria.",
+  "hab": [
+   [
+    3,
+    "Companheiro Fera",
+    "Forma um vínculo com um companheiro fera, criado pelas regras de Companheiros do Conteúdo Expandido. Ele ganha dois traços adicionais (mais um no 11º nível); cada traço de fera acima do seu bônus de proficiência reduz em 1 os Dados de Vida que você pode gastar para recuperar PV. Vinculado e a até 3 m de você (9 m no 11º nível, 18 m no 17º), ele recebe os benefícios de um dos seus instintos; se o instinto depender de fúria, vale enquanto você estiver em fúria."
+   ],
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em Adestrar Animais."
+   ],
+   [
+    3,
+    "Tática de Matilha",
+    "Ao atacar com vantagem uma criatura que seu companheiro feriu desde o começo do seu último turno, você pode rolar de novo um dos dados, uma vez. O mesmo vale para o companheiro quando ataca com vantagem uma criatura que você feriu nesse período."
+   ],
+   [
+    6,
+    "Ímpeto Animal",
+    "Com a fera a até 3 m (9 m no 11º nível, 18 m no 17º), se só um dos dois tem deslocamento de escalada ou natação, o outro ganha o mesmo valor; se ambos têm, usam o maior, aumentado em 1,5 m. Além disso, quando ela causa dano no seu turno a uma criatura hostil que você vê, isso conta como ação hostil sua para manter a fúria."
+   ],
+   [
+    10,
+    "Lamber as Feridas",
+    "Em fúria, sempre que seu companheiro reduz uma criatura a 0 PV, ele ganha PV temporários iguais ao seu nível de berserker, que duram até a fúria acabar."
+   ],
+   [
+    14,
+    "Chamado do Caçador",
+    "Ao entrar em fúria, escolhe até 5 aliados visíveis a até 9 m e ganha 5 PV temporários por aliado escolhido. Enquanto a fúria durar, cada um deles pode, uma vez em cada turno próprio, somar o seu bônus de dano da fúria ao dano de um ataque com arma. 5 usos (6 no 17º nível) por descanso longo."
+   ]
+  ]
+ },
+ "sw_berserker/beastmaster_approach": {
+  "nome": "Abordagem do Mestre das Feras",
+  "resumo": "Berserker que desperta a fera dentro de si: marca uma presa, escala ou nada como um animal e caça em matilha.",
+  "hab": [
+   [
+    3,
+    "Fúria Bestial",
+    "Em fúria, tem vantagem em testes de SAB (Percepção) e SAB (Sobrevivência). Uma vez em cada turno seu em fúria, sem gastar ação, pode marcar uma criatura visível como presa até a fúria acabar (só uma por vez): uma vez por turno, seu ataque com arma causa a ela 1d4 a mais do mesmo tipo e, também uma vez por turno, o ataque com arma dela causa 1d4 a mais a você. O dado vira d6 no 5º nível, d8 no 9º, d10 no 13º e d12 no 17º."
+   ],
+   [
+    3,
+    "Tática de Matilha",
+    "Ao atacar com vantagem uma criatura que tenha outro inimigo dela a até 1,5 m, desde que ele não esteja incapacitado, pode rolar de novo um dos dados, uma vez."
+   ],
+   [
+    6,
+    "Ímpeto Animal",
+    "Ganha deslocamento de escalada ou de natação (à escolha) igual ao de caminhada. Com escalada, em fúria sobe superfícies difíceis e anda de cabeça para baixo no teto sem teste; com natação, em fúria pode usar Disparada ou Desengajar como ação bônus dentro da água."
+   ],
+   [
+    10,
+    "Lamber as Feridas",
+    "Em fúria, sempre que reduz uma criatura a 0 PV, ganha PV temporários iguais ao seu nível de berserker, que duram até a fúria acabar."
+   ],
+   [
+    14,
+    "Chamado do Caçador",
+    "Ao entrar em fúria, escolhe até 5 aliados visíveis a até 9 m e ganha 5 PV temporários por aliado escolhido. Enquanto a fúria durar, cada um deles pode, uma vez em cada turno próprio, somar o seu bônus de dano da fúria ao dano de um ataque com arma. 5 usos (6 no 17º nível) por descanso longo."
+   ]
+  ]
+ },
+ "sw_berserker/bloodstorm_approach": {
+  "nome": "Abordagem da Tempestade de Sangue",
+  "resumo": "Berserker de tradição wookiee que arremessa armas (e pessoas) com a mesma fúria do combate corpo a corpo.",
+  "hab": [
+   [
+    3,
+    "Arremesso Furioso",
+    "Ao arremessar uma arma em que é proficiente, aproveita as habilidades de classe que só valem para ataques corpo a corpo com arma, como Fúria e Ataque Descuidado."
+   ],
+   [
+    3,
+    "Ataques que Retornam",
+    "Ao atacar arremessando uma arma, pode fazê-la voltar à sua mão logo depois do ataque."
+   ],
+   [
+    6,
+    "Arremessar de Tudo",
+    "Qualquer arma de luz ou vibroarma em que é proficiente ganha a propriedade arremesso (alcance 6/18 m) enquanto você a empunha."
+   ],
+   [
+    10,
+    "Lançar Pessoas",
+    "Ao conseguir agarrar uma criatura, pode arremessá-la na mesma hora, com efeito diferente para aliados (Arremessar Amigo, até 18 m) e oponentes (Arremessar Inimigo, até 9 m)."
+   ],
+   [
+    10,
+    "Arremessar Inimigo",
+    "Com um oponente agarrado, arremessa-o num espaço desocupado a até 9 m; ele sofre dano igual ao seu mod. de FOR e fica caído."
+   ],
+   [
+    10,
+    "Arremessar Amigo",
+    "Com um aliado voluntário agarrado, arremessa-o num espaço desocupado a até 18 m. Ele pode usar a reação na hora para fazer um ataque corpo a corpo com arma, somando o seu mod. de FOR ao dano."
+   ],
+   [
+    14,
+    "Redemoinho Furioso",
+    "Uma vez por fúria, com uma ação, arremessa uma arma com a propriedade arremesso num ponto a até 18 m, onde ela gira numa esfera de 3 m de raio. Uma criatura que entra na área pela primeira vez num turno ou começa o turno nela sofre o dano da arma + mod. de FOR + bônus de dano da fúria. Acaba quando você chama a arma de volta (sem ação) ou quando a fúria termina."
+   ]
+  ]
+ },
+ "sw_berserker/brawling_approach": {
+  "nome": "Abordagem do Brigão",
+  "resumo": "Berserker que dispensa armas: punhos, móveis e até inimigos agarrados servem para bater.",
+  "hab": [
+   [
+    3,
+    "Golpe Firme",
+    "Opção de golpe descuidado: ganha PV temporários iguais ao bônus de dano da fúria, ou o dobro se o alvo estiver agarrado por você."
+   ],
+   [
+    3,
+    "Golpe Duplo",
+    "Uma vez em cada turno seu, em fúria, ao errar um ataque, faz na hora um ataque corpo a corpo com a arma da outra mão."
+   ],
+   [
+    3,
+    "Ambidestro",
+    "Ao lutar com duas armas, soma FOR ou DES (à escolha) ao dano do ataque da segunda arma, se ele ainda não tiver esse modificador."
+   ],
+   [
+    3,
+    "Punhos da Fúria",
+    "O dano do seu ataque desarmado sobe um passo (de 1 para d4, de d4 para d6 ou de d6 para d8)."
+   ],
+   [
+    3,
+    "Golpe Punitivo",
+    "Opção de golpe descuidado: o alvo faz salvaguarda de CON ou fica surdo até o começo do próximo turno dele. Se estiver agarrado por você, fica incapacitado em vez de surdo."
+   ],
+   [
+    3,
+    "Golpes Descuidados",
+    "Em fúria, sem armadura pesada nem escudo, ao acertar com ataque desarmado ou arma improvisada, pode abrir mão do dano da fúria para aplicar um golpe descuidado: Golpe Firme, Golpe Punitivo ou Golpe Desequilibrante. A CD é 8 + proficiência + mod. de FOR. Usos somados iguais ao bônus de proficiência por descanso curto ou longo."
+   ],
+   [
+    3,
+    "Golpe Desequilibrante",
+    "Opção de golpe descuidado: o alvo faz salvaguarda de FOR ou DES (à escolha dele) ou é empurrado 1,5 m. Se estiver agarrado por você, fica caído em vez de ser empurrado."
+   ],
+   [
+    6,
+    "Golpes Estilhaçantes",
+    "Em fúria, seus ataques desarmados e armas improvisadas contam como aprimorados para vencer resistência e imunidade a ataques e dano não aprimorados, e seus ataques desarmados causam dano dobrado a estruturas."
+   ],
+   [
+    6,
+    "Ventos Retorcidos",
+    "Soma FOR ou DES (à escolha) às salvaguardas e testes de atributo para evitar ser derrubado, empurrado, agarrado ou contido, se ainda não incluírem esse modificador."
+   ],
+   [
+    10,
+    "Salto Poderoso",
+    "A distância dos saltos dobra, e sair do alcance de um inimigo saltando não provoca ataques de oportunidade."
+   ],
+   [
+    10,
+    "Pare de Bater em Você Mesmo",
+    "Pode agarrar criaturas até dois tamanhos maiores que você, em vez de um. Também pode usar como arma improvisada uma criatura agarrada que seja ao menos um tamanho menor que você (em fúria, do seu tamanho ou menor); a cada ataque que acerta com ela, a criatura usada como arma sofre dano igual ao seu mod. de FOR."
+   ],
+   [
+    14,
+    "Capanga",
+    "Ao fazer com vantagem um ataque desarmado ou com arma improvisada, pode abrir mão da vantagem: a margem de crítico desse ataque aumenta em 1 e, se acertar, ele causa o dano máximo em vez de rolar."
+   ]
+  ]
+ },
+ "sw_berserker/champion_approach": {
+  "nome": "Abordagem do Campeão",
+  "resumo": "Berserker que vive pela emoção da luta e mistura manobras de combate à própria fúria.",
+  "hab": [
+   [
+    3,
+    "Superioridade do Campeão",
+    "Aprende manobras movidas a dados de superioridade: começa com 2 manobras e 2 dados d4 e ganha mais conforme o nível de berserker. Só pode usar uma manobra por ataque, e cada manobra uma vez por turno. Os dados gastos voltam num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Atributo de Manobra",
+    "Usa FOR, DES ou CON (à escolha) nas manobras físicas, INT, SAB ou CAR (à escolha) nas mentais e qualquer atributo nas gerais. CD das manobras = 8 + proficiência + modificador desse atributo."
+   ],
+   [
+    3,
+    "Manobras Conhecidas",
+    "Conhece 2 manobras à escolha; o total sobe para 4 no 5º nível, 5 no 7º, 6 no 9º, 7 no 11º, 9 no 13º, 10 no 15º, 11 no 17º e 12 no 19º. Só uma manobra por ataque, e cada uma só uma vez por turno. Sempre que aprende manobras novas, pode trocar uma das que já conhece."
+   ],
+   [
+    3,
+    "Manobras Descuidadas",
+    "Ao usar Ataque Descuidado, tem vantagem nas rolagens de dados de superioridade somados ao ataque ou ao dano dos ataques afetados."
+   ],
+   [
+    3,
+    "Dados de Superioridade",
+    "Tem 2 dados de superioridade d4, que viram 3d6 no 5º nível, 4d8 no 9º, 5d10 no 13º e 6d12 no 17º. Cada dado é gasto ao ser usado; todos voltam num descanso curto ou longo."
+   ],
+   [
+    6,
+    "A Emoção da Luta",
+    "Tem vantagem em testes de atributo e salvaguardas para não ficar enfeitiçado ou amedrontado, e as criaturas não podem ter vantagem para resistir quando esses efeitos vêm de você."
+   ],
+   [
+    10,
+    "Euforia da Batalha",
+    "Em fúria, recupera um dado de superioridade gasto ao conseguir um acerto crítico com ataque corpo a corpo com arma e também ao reduzir uma criatura hostil a 0 PV com um desses ataques."
+   ],
+   [
+    14,
+    "Influência Furiosa",
+    "Em fúria, tem resistência a dano psíquico e, ao afetar um aliado com uma manobra, dá a ele uma das suas resistências a dano até o começo do seu próximo turno."
+   ]
+  ]
+ },
+ "sw_berserker/frenzied_approach": {
+  "nome": "Abordagem Frenética",
+  "resumo": "Berserker que se entrega por inteiro à violência, sem ligar para o próprio corpo.",
+  "hab": [
+   [
+    3,
+    "Frenesi",
+    "Ao entrar em fúria, pode entrar em frenesi: até ela acabar, faz um ataque corpo a corpo com arma como ação bônus em cada um dos seus turnos seguintes. O primeiro uso é livre; cada uso a mais antes de um descanso longo causa um nível de exaustão no fim da fúria. O descanso longo remove 2 níveis de exaustão em vez de 1, e qualquer outro efeito que a remova tira 1 nível a mais."
+   ],
+   [
+    3,
+    "Fúria Maníaca",
+    "Em fúria, tem vantagem em testes de CAR (Intimidação)."
+   ],
+   [
+    6,
+    "Fúria Irracional",
+    "Em fúria, não pode ser enfeitiçado nem amedrontado. Se já estiver assim ao entrar em fúria, o efeito fica suspenso até ela acabar."
+   ],
+   [
+    10,
+    "Presença Intimidadora",
+    "Com uma ação, escolhe uma criatura visível a até 9 m que possa ver ou ouvir você: ela passa numa salvaguarda de SAB (CD 8 + proficiência + mod. de CAR; em fúria, a proficiência conta em dobro) ou fica amedrontada até o fim do seu próximo turno. Nos turnos seguintes, pode gastar a ação para prolongar o efeito até o fim do próximo turno; ele acaba se a criatura terminar o turno fora da sua linha de visão ou a mais de 18 m. Quem passa fica imune por 24 horas."
+   ],
+   [
+    14,
+    "Retaliação",
+    "Ao sofrer dano de uma criatura a até 1,5 m, pode usar a reação para fazer um ataque corpo a corpo com arma contra ela."
+   ]
+  ]
+ },
+ "sw_berserker/industrial_approach": {
+  "nome": "Abordagem Industrial",
+  "resumo": "Berserker que soma poderes de tecnologia e explosões elementais ao estrago da própria fúria.",
+  "hab": [
+   [
+    3,
+    "Tecnologia Industriosa",
+    "Pode conjurar poderes de tecnologia em fúria, se o tempo de conjuração for de no máximo 1 ação e não exigirem concentração. Em fúria, soma o dano da fúria a um dos alvos de poderes com ataque ou salvaguarda. Conjurá-los conta como atacar para manter a fúria, e o Ataque Descuidado pode dar vantagem em ataques com poder de tecnologia."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes de tecnologia, gastando mais pontos, até o nível máximo da tabela do arquétipo. Só conjura um poder de 4º círculo uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Pontos de Tecnologia",
+    "Tem pontos de tecnologia iguais a metade do nível de berserker (pela tabela do arquétipo) + mod. de INT, gastos para conjurar poderes de tecnologia. Todos voltam num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poderes de Tecnologia Conhecidos",
+    "Aprende 3 poderes de tecnologia à escolha e mais conforme a tabela do arquétipo, nunca acima do nível máximo de poder."
+   ],
+   [
+    3,
+    "Atributo de Conjuração",
+    "Usa INT nos poderes de tecnologia. CD = 8 + proficiência + mod. de INT; ataque com poder = proficiência + mod. de INT."
+   ],
+   [
+    3,
+    "Foco de Tecnologia",
+    "Usa uma pulseira de dados como foco para os poderes de tecnologia."
+   ],
+   [
+    3,
+    "Conjuração de Poderes de Tecnologia",
+    "Conjura poderes de tecnologia com uma pulseira de dados como foco: conhece 3 (mais pela tabela do arquétipo) e tem metade do nível de berserker + mod. de INT em pontos de tecnologia, recuperados num descanso curto ou longo. O atributo é INT (CD 8 + proficiência + INT). Pode sobrecarregá-los até o nível máximo da tabela; de 4º círculo, só um por descanso longo."
+   ],
+   [
+    6,
+    "Resiliência Explosiva",
+    "Uma vez por rodada, ao causar dano que inclua o dano da fúria, provoca uma explosão: cada criatura a até 1,5 m do alvo, menos você, sofre dano ácido, de frio, de fogo, de íon ou elétrico (à escolha) igual ao bônus de dano da fúria, e você ganha resistência a esse tipo até o fim do seu próximo turno. 3 usos (+1 no 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    10,
+    "Analgésico",
+    "Ao conjurar um poder de tecnologia de 1º círculo ou mais, ou causar dano com a Resiliência Explosiva, pode dar a uma criatura amigável visível a até 9 m PV temporários iguais a metade do nível de berserker + mod. de INT. Enquanto os tiver, ela tem vantagem em salvaguardas para não ficar amedrontada."
+   ],
+   [
+    14,
+    "Contagem Final",
+    "Ao cair a 0 PV sem morrer na hora, tendo ao menos 1 ponto de tecnologia, pode gastar todos os que restam (sem ação) para ficar com 1 PV. Cada criatura a até 9 m faz salvaguarda de DES contra a CD dos seus poderes de tecnologia: sofre 1d12 de dano ácido, de frio, de fogo, de íon ou elétrico (à escolha) por ponto gasto, ou metade se passar."
+   ]
+  ]
+ },
+ "sw_berserker/precision_approach": {
+  "nome": "Abordagem da Precisão",
+  "resumo": "Berserker ágil que afia a fúria até virar foco puro e luta com DES em vez de força bruta.",
+  "hab": [
+   [
+    3,
+    "Passos Cuidadosos",
+    "Ganha proficiência em Acrobacia ou Furtividade (à escolha) e, em fúria, tem vantagem nos testes da perícia escolhida."
+   ],
+   [
+    3,
+    "Fúria Concentrada",
+    "Em fúria, soma o dano da fúria aos ataques corpo a corpo com arma feitos com DES. O Ataque Descuidado também pode dar vantagem aos seus ataques corpo a corpo com DES no turno."
+   ],
+   [
+    6,
+    "Antecipação de Batalha",
+    "Em fúria, a margem de crítico dos seus ataques corpo a corpo com arma feitos com DES aumenta em 1."
+   ],
+   [
+    10,
+    "Sentido de Perigo Aprimorado",
+    "Em fúria, contra efeitos que consegue ver e que pedem salvaguarda de DES para sofrer metade do dano, conta como proficiente na salvaguarda, não sofre dano se passar e sofre só metade se falhar."
+   ],
+   [
+    14,
+    "Calma na Tempestade",
+    "Ao usar Ataque Descuidado, pode fazer ataques de oportunidade sem gastar a reação, até o seu bônus de proficiência em número. Além disso, quando uma criatura a até 1,5 m erra um ataque contra você, pode usar a reação para atacá-la corpo a corpo com arma usando DES. Só uma reação por turno."
+   ]
+  ]
+ },
+ "sw_berserker/warchief_approach": {
+  "nome": "Abordagem do Chefe de Guerra",
+  "resumo": "Berserker que lidera os seus: a fúria dele guia os golpes dos aliados e espanta o cansaço.",
+  "hab": [
+   [
+    3,
+    "Fúria de Comando",
+    "Em fúria, quando um aliado a até 3 m ataca um inimigo, pode usar a reação para dar vantagem a esse ataque e, se acertar, somar o seu bônus de dano da fúria ao dano. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    3,
+    "Diplomata Selvagem",
+    "Ganha proficiência em Persuasão ou Intimidação (à escolha) ou, no lugar dela, aprende um idioma."
+   ],
+   [
+    6,
+    "Presença Inspiradora",
+    "Ao entrar em fúria, escolhe até 3 aliados visíveis a até 9 m: cada um ganha PV temporários iguais a metade do seu nível de berserker + mod. de CAR (mínimo +1)."
+   ],
+   [
+    10,
+    "Planejar a Incursão",
+    "Durante um descanso longo, conta sagas, canta e discursa. No fim dele, até 5 criaturas que possam ouvir e entender você (você pode ser uma delas) somam o seu mod. de CAR (mínimo +1) à próxima iniciativa e ganham 3 m de deslocamento no primeiro turno do combate."
+   ],
+   [
+    14,
+    "Canto de Guerra",
+    "Ao entrar em fúria no seu turno, pode torná-la uma fúria de líder por 1 minuto, uma vez por descanso longo. Nesse turno e no começo de cada turno seu, recebe reações especiais iguais ao bônus de proficiência, que só servem para a Fúria de Comando e não gastam os usos dela; continua valendo o limite de uma reação por turno. Durante essa fúria, quando um inimigo a até 3 m ataca um aliado, pode usar a reação para reduzir a jogada de ataque no valor do seu mod. de CAR."
+   ]
+  ]
+ }
+}

@@ -1,0 +1,320 @@
+{
+ "sw_erudito/archaeologist_pursuit": {
+  "nome": "Vocação do Arqueólogo",
+  "resumo": "Eruditos que escavam civilizações antigas e, ao se ligar ao passado, despertam uma conexão com a Força.",
+  "hab": [
+   [
+    3,
+    "Diagnóstico Arcaico",
+    "Ao analisar uma criatura hostil, pode usar manobras que pedem um ataque com arma ao conjurar um poder da Força com ataque de Força, e manobras que pedem um acerto com arma quando uma criatura falha na salvaguarda contra um poder da Força seu."
+   ],
+   [
+    3,
+    "Pontos de Força",
+    "Pontos de Força = nível de erudito (tabela da Vocação do Arqueólogo) + mod. de INT, SAB ou CAR, à escolha; recupera todos num descanso longo."
+   ],
+   [
+    3,
+    "Poderes da Força Conhecidos",
+    "Conhece 4 poderes da Força à escolha e aprende mais conforme a tabela da Vocação do Arqueólogo, sem passar do círculo máximo de poder; pode aprender um poder junto com seu pré-requisito."
+   ],
+   [
+    3,
+    "Atributo de Conjuração",
+    "Usa INT ou SAB nos poderes da luz, INT ou CAR nos da sombra, e INT, SAB ou CAR nos universais (à escolha). CD da Força = 8 + bônus de proficiência + esse mod.; ataque de Força = bônus de proficiência + esse mod."
+   ],
+   [
+    3,
+    "Conjuração de Poderes da Força",
+    "Conjura poderes da Força. Conhece 4 e aprende mais pela tabela da Vocação do Arqueólogo, até o círculo máximo dela. Pontos de Força = nível de erudito + mod. de INT, SAB ou CAR, recuperados num descanso longo. Usa INT ou SAB (luz), INT ou CAR (sombra) ou qualquer um dos três (universais), com CD 8 + bônus de proficiência + mod. e ataque de proficiência + mod. O 4º círculo só pode ser conjurado uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode ampliar poderes da Força, gastando mais pontos, até o círculo máximo da tabela da Vocação do Arqueólogo. Só conjura no 4º círculo uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Escavador Estudioso",
+    "Ganha proficiência com kit de arqueólogo e na perícia Saber; nunca tem desvantagem em testes com eles."
+   ],
+   [
+    6,
+    "Esculpir a Força",
+    "Ao conjurar um poder da Força que afeta outras criaturas visíveis, escolha até 1 + o círculo do poder delas: passam automaticamente na salvaguarda e não sofrem dano se o sucesso o reduziria à metade."
+   ],
+   [
+    9,
+    "Análise Psicométrica",
+    "Pode usar a Análise Crítica num objeto visível no alcance, de tamanho Enorme ou menor, e descobre se é aprimorado, se é amaldiçoado e a idade dele. Pode encerrar a análise, sem gastar ação, para lhe fazer uma pergunta sobre o passado dele, respondida em geral por uma visão ou som; o mestre decide que objetos respondem e até que ponto. 4 usos (5 no 13º nível, 6 no 17º) por descanso longo."
+   ],
+   [
+    17,
+    "Conhecimento é Poder",
+    "Quando uma criatura hostil conjura um poder da Força que afeta um aliado no alcance da sua Análise Crítica, e você usa a reação para analisar esse aliado, pode obrigá-la a uma salvaguarda de SAB ou CAR (à sua escolha) contra sua CD universal da Força. Se falhar, o poder é anulado e, se for de 1º círculo ou maior e de um círculo que você conjura, você o rouba: por 8 horas, conhece o poder e o conjura com seus pontos de Força, e ela não pode conjurá-lo. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_erudito/chef_pursuit": {
+  "nome": "Vocação do Chef",
+  "resumo": "Eruditos que conhecem o poder da comida para fortalecer aliados e derrubar inimigos.",
+  "hab": [
+   [
+    3,
+    "Conhecimento Culinário",
+    "Ganha proficiência com kit de cozinheiro e em Natureza ou Sobrevivência (à escolha); nunca tem desvantagem em testes com eles."
+   ],
+   [
+    3,
+    "Suplementos de Emergência",
+    "Quando um aliado a até 1,5 m é o alvo da sua Análise Crítica, pode gastar um dado de superioridade para dar a ele, na hora, o benefício de qualquer descoberta exclusiva da Vocação do Chef que use dado de superioridade, mesmo que você não a tenha escolhido. Uma vez por descanso curto ou longo."
+   ],
+   [
+    6,
+    "Dieta Balanceada",
+    "As criaturas que você escolher e que comerem a sua comida têm vantagem nas salvaguardas de CON contra exaustão até o fim do próximo descanso longo delas."
+   ],
+   [
+    9,
+    "Comida Caseira",
+    "Você e os aliados que comeram a sua comida durante um descanso curto e recuperam PV com Dados de Vida no fim dele recuperam 1d8 PV extras (1d10 no 11º nível, 1d12 no 15º)."
+   ],
+   [
+    17,
+    "Banquete dos Heróis",
+    "Num descanso longo, gasta 1.000 cr em ingredientes raros para preparar um banquete que serve até o dobro do mod. do atributo da Análise Crítica em criaturas. Cada uma é curada de todos os venenos e doenças e fica imune a eles, tem vantagem nas salvaguardas de SAB para não ficar amedrontada, e ganha 2d10 no máximo de PV e nos PV atuais. Dura até o fim do próximo descanso longo dela ou 24 horas. Não afeta droides nem constructos."
+   ]
+  ]
+ },
+ "sw_erudito/detective_pursuit": {
+  "nome": "Vocação do Detetive",
+  "resumo": "Eruditos de instinto afiado que enxergam o que os outros deixam passar.",
+  "hab": [
+   [
+    3,
+    "Aplicações Inteligentes",
+    "Ao analisar uma criatura hostil com a Análise Crítica, pode usar o mod. do atributo da Análise Crítica com qualquer arma sem as propriedades pesada ou especial."
+   ],
+   [
+    3,
+    "Treinamento Marcial",
+    "Ganha proficiência com vibroarmas marciais e em Investigação; nunca tem desvantagem em testes dessa perícia."
+   ],
+   [
+    6,
+    "Ataque Extra",
+    "Ao usar a ação Atacar no seu turno, ataca duas vezes."
+   ],
+   [
+    9,
+    "Instintos Aguçados",
+    "Uma vez em cada turno seu, ao acertar o alvo da Análise Crítica com um ataque corpo a corpo com arma, pode fazer SAB (Intuição) contra CAR (Enganação) dele; se vencer, causa +1d8 de dano do tipo da arma (d10 no 13º nível, d12 no 17º)."
+   ],
+   [
+    17,
+    "Desnortear",
+    "Ao usar uma manobra de erudito numa criatura hostil, pode obrigá-la a uma salvaguarda de SAB contra sua CD de manobra; se falhar, fica atordoada por 1 minuto e repete a salvaguarda no fim de cada turno dela para se livrar. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_erudito/explorer_pursuit": {
+  "nome": "Vocação do Explorador",
+  "resumo": "Eruditos de mapas, marcos e plantas que guiam o grupo por planetas novos, ruínas e lugares proibidos.",
+  "hab": [
+   [
+    3,
+    "Navegador Focado",
+    "Ganha proficiência em duas perícias entre Percepção, Pilotagem, Sobrevivência e Acrobacia; nunca tem desvantagem em testes com elas."
+   ],
+   [
+    3,
+    "Área Mapeada",
+    "Pode usar a Análise Crítica num cubo de 4,5 m visível a até 18 m. Toda criatura dentro dele conta como alvo da sua Análise Crítica, e, quando uma encerra a análise sobre si, o efeito continua para as outras."
+   ],
+   [
+    6,
+    "Vantagem de Campo",
+    "Ao se mover pela sua Área Mapeada, você e os aliados que escolher ignoram terreno difícil não aprimorado, e os ataques de oportunidade contra vocês têm desvantagem."
+   ],
+   [
+    9,
+    "Aventureiro Imparável",
+    "Ganha deslocamento de natação e de escalada iguais ao de caminhada. Além disso, pelo Conselho Sábio pode ensinar aliados a nadar ou escalar, se tiver o deslocamento correspondente: os escolhidos ganham deslocamento de natação ou de escalada pela duração inteira."
+   ],
+   [
+    17,
+    "Mestre Cartógrafo",
+    "A Área Mapeada passa a ser um cubo de 9 m."
+   ]
+  ]
+ },
+ "sw_erudito/geneticist_pursuit": {
+  "nome": "Vocação do Geneticista",
+  "resumo": "Cientistas que alteram o próprio material genético para se tornar seres superiores, ou monstros.",
+  "hab": [
+   [
+    3,
+    "Métodos de Manipulação Genética",
+    "Ganha proficiência com implementos de geneticista e em Medicina ou Sobrevivência (à escolha); nunca tem desvantagem em testes com eles."
+   ],
+   [
+    3,
+    "Análise Mutagênica",
+    "Enquanto for o alvo da própria Análise Crítica, pode somar metade do mod. do atributo da Análise Crítica (mín. 1) às salvaguardas que ainda não incluem esse modificador."
+   ],
+   [
+    6,
+    "Transformação Mutagênica",
+    "Ao usar a Análise Crítica em si, pode se transformar por 1 hora: ataca duas vezes ao usar a ação Atacar no seu turno; sua FOR fica igual ao valor do atributo da Análise Crítica; e ganha na CA metade do modificador dele (mín. +1), se ela já não o incluir. Acaba se ficar incapacitado ou morrer, ou se encerrar com ação bônus no seu turno. 2 usos por descanso longo."
+   ],
+   [
+    9,
+    "Resiliência do Geneticista",
+    "Fica imune a venenos e doenças e tem resistência a dano venenoso."
+   ],
+   [
+    17,
+    "Aspecto do Rancor",
+    "Ganha proficiência em salvaguardas de FOR e CON e imunidade a amedrontado. Ao causar dano com arma ou golpe desarmado, pode causar +1d8 de dano do mesmo tipo."
+   ],
+   [
+    17,
+    "Aspecto do Terentatek",
+    "Ganha proficiência em salvaguardas de SAB e CAR e vantagem nas salvaguardas contra poderes da Força. Quando uma criatura a até 9 m conjura um poder da Força, pode usar a reação para mover até metade do deslocamento, terminando mais perto dela; se parar a até 1,5 m, pode fazer um ataque corpo a corpo contra ela, sem gastar ação."
+   ],
+   [
+    17,
+    "Aspecto do Varactyl",
+    "Ganha proficiência em salvaguardas de DES e INT e +3 m de deslocamento. Suas jogadas de ataque não têm desvantagem, ninguém tem vantagem em ataques contra você, e cada nível de lento só reduz seu deslocamento em 1,5 m, a menos que o reduzisse a 0."
+   ],
+   [
+    17,
+    "Adaptação Quimérica",
+    "Ao fim de um descanso curto ou longo, escolha um aspecto: Terentatek (contra usuários da Força), Rancor (resistência e dano) ou Varactyl (agilidade). Ganha os benefícios dele enquanto durar a Transformação Mutagênica. Só um por vez."
+   ]
+  ]
+ },
+ "sw_erudito/occultist_pursuit": {
+  "nome": "Vocação do Ocultista",
+  "resumo": "Eruditos que estudam bruxas, xamãs e feiticeiros e usam essas artes para amaldiçoar e confundir inimigos.",
+  "hab": [
+   [
+    3,
+    "Maldição de Objurgação",
+    "Ao usar a Análise Crítica numa criatura, pode escolher um atributo: enquanto ela vir você, tem desvantagem nos testes desse atributo. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso longo."
+   ],
+   [
+    3,
+    "Pesquisa Teúrgica",
+    "Ganha proficiência em Saber e Natureza; nunca tem desvantagem em testes com elas."
+   ],
+   [
+    6,
+    "Feitiço Intensificado",
+    "Com a Maldição de Objurgação ativa, cada vez que a criatura amaldiçoada causa dano a você ou a um aliado visível a até 1,5 m de você, ela sofre dano psíquico igual ao dobro do mod. do atributo da Análise Crítica (mín. 2)."
+   ],
+   [
+    9,
+    "Boneco de Vodu",
+    "Num ritual de 1 hora, que pode ser num descanso curto, faz a efígie de uma criatura no mesmo sistema que você já viu ou de quem ouviu falar. Ela faz salvaguarda de SAB contra sua CD de manobra, com modificador: só ouviu falar +5, já a encontrou 0, conhece bem −5; e imagem dela −2, Maldição de Objurgação −3, pertence ou roupa −4, parte do corpo −10. Se passar, fica imune ao ritual por 24 horas. Se falhar, surge um boneco Miúdo ligado a ela, que dura 24 horas ou 10 minutos após o primeiro uso, e você a vê e ouve por ele como se estivesse a 1,5 m. Com uma ação e um Dado de Vida, tendo o boneco, causa um tormento, que exige sua concentração e substitui o anterior: Queimar (SAB ou desvantagem em ataques com FOR ou DES por 1 hora), Dor (CON ou +1d4 de dano psíquico sempre que sofrer dano, por 1 hora) ou Espetar (DES ou caído e 2 níveis de lento por 1 hora). 2 usos por descanso longo."
+   ],
+   [
+    17,
+    "Labuta e Desgraça",
+    "Quando o alvo da Maldição de Objurgação falha na salvaguarda contra uma manobra sua, pode gastar quantos Dados de Vida quiser: ele sofre na hora 1d8 de dano psíquico por dado gasto. Além disso, quem tentar remover uma maldição sua com Remover Maldição ou efeito parecido faz um teste de SAB ou CAR (à escolha dele) contra sua CD de manobra; se falhar, a tentativa fracassa e os pontos de Força ou tecnologia se perdem."
+   ]
+  ]
+ },
+ "sw_erudito/slicer_pursuit": {
+  "nome": "Vocação do Slicer",
+  "resumo": "Hackers e infiltradores digitais que usam o intelecto na tecnologia, para o bem ou para o mal.",
+  "hab": [
+   [
+    3,
+    "Talento de Hacker",
+    "Ganha proficiência com kit de slicer e em Tecnologia; nunca tem desvantagem em testes com eles."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes de tecnologia, gastando mais pontos, até o círculo máximo da tabela da Vocação do Slicer. Só conjura no 4º círculo uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Sequestro de Sistemas",
+    "Se o alvo da Análise Crítica for droide ou constructo, ou vestir ou segurar um foco de tecnologia, pode ser alvo dos seus poderes de tecnologia de alcance toque mesmo à distância. Além disso, quando o alvo da análise conjura um poder de tecnologia, pode usar a reação para identificar o poder e o círculo."
+   ],
+   [
+    3,
+    "Pontos de Tecnologia",
+    "Pontos de tecnologia = metade do nível de erudito (tabela da Vocação do Slicer) + mod. de INT; recupera todos num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poderes de Tecnologia Conhecidos",
+    "Conhece 3 poderes de tecnologia à escolha e aprende mais conforme a tabela da Vocação do Slicer, sem passar do círculo máximo de poder."
+   ],
+   [
+    3,
+    "Atributo de Conjuração",
+    "Usa INT nos poderes de tecnologia. CD de tecnologia = 8 + bônus de proficiência + mod. de INT; ataque de tecnologia = bônus de proficiência + mod. de INT."
+   ],
+   [
+    3,
+    "Foco de Tecnologia",
+    "Usa uma pulseira de dados como foco de conjuração dos poderes de tecnologia."
+   ],
+   [
+    3,
+    "Conjuração de Poderes de Tecnologia",
+    "Conjura poderes de tecnologia com INT (CD 8 + bônus de proficiência + mod. de INT; ataque: proficiência + INT), usando uma pulseira de dados como foco. Conhece 3 poderes e aprende mais pela tabela da Vocação do Slicer, até o círculo máximo dela. Pontos de tecnologia = metade do nível de erudito + mod. de INT, recuperados num descanso curto ou longo. O 4º círculo só pode ser conjurado uma vez por descanso longo."
+   ],
+   [
+    6,
+    "Programação Potente",
+    "Quem passa na salvaguarda contra um poder de tecnologia à vontade seu que causa dano ainda sofre metade do dano, sem os outros efeitos."
+   ],
+   [
+    9,
+    "Redirecionar Erro",
+    "Quando o alvo da Análise Crítica conjura um poder de tecnologia de área, pode usar a reação para que ele afete, no lugar, uma esfera de 3 m de raio centrada no próprio conjurador. Uma vez por descanso longo."
+   ],
+   [
+    17,
+    "Anulação de Sistema",
+    "Conjura Atenuar Tecnologia e Anulação Tecnológica no 3º círculo sem gastar pontos de tecnologia; contra o alvo da Análise Crítica, tem vantagem no teste de conjuração deles. 3 usos por descanso longo."
+   ]
+  ]
+ },
+ "sw_erudito/zoologist_pursuit": {
+  "nome": "Vocação do Zoólogo",
+  "resumo": "Eruditos da fauna da galáxia que criam um laço forte com uma fera e lutam ao lado dela.",
+  "hab": [
+   [
+    3,
+    "Companheiro Fera",
+    "Cria uma fera companheira pelas regras de companheiros do conteúdo expandido. Vinculada a você, ela ganha 2 traços extras (3 no 11º nível); cada traço acima do seu bônus de proficiência reduz em 1 os Dados de Vida que você tem para recuperar PV. Enquanto estiver a até 3 m de você (9 m no 11º nível, 18 m no 17º), ela ganha metade do mod. do atributo da Análise Crítica (mín. +1) em testes de atributo, CA, ataques, dano e salvaguardas."
+   ],
+   [
+    3,
+    "Especialista em Vida Selvagem",
+    "Ganha proficiência em Adestrar Animais, tem vantagem nos testes de SAB (Adestrar Animais) e nunca tem desvantagem neles."
+   ],
+   [
+    6,
+    "Caçada Feroz",
+    "Os golpes da fera companheira contam como aprimorados para superar resistência e imunidade a ataques e dano não aprimorados. Quando ela faz um ataque, teste de atributo ou salvaguarda, pode gastar um dado de superioridade para aplicar uma manobra desta classe que você conheça, como se a ação fosse sua."
+   ],
+   [
+    9,
+    "Agilidade Bestial",
+    "Ao se mover no turno dela em combate, a fera pode dobrar o deslocamento até o fim do turno. Só pode repetir depois de passar um turno dela sem se mover (0 m)."
+   ],
+   [
+    17,
+    "Ferocidade Selvagem",
+    "Se a fera estiver a até 9 m e vir ou ouvir você, pode ordenar que entre em fúria por 1 minuto: vantagem em testes e salvaguardas de FOR (se for Média ou maior) ou de DES (se for Pequena ou menor), dano extra nos acertos igual ao mod. do atributo da Análise Crítica e resistência a dano cinético e de energia. Acaba se ela ficar inconsciente ou se você encerrar com ação bônus. Uma vez por descanso longo."
+   ]
+  ]
+ }
+}

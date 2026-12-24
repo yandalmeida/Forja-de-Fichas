@@ -1,0 +1,497 @@
+{
+ "sw_guardiao/aqinos_form": {
+  "nome": "Forma Aqinos",
+  "resumo": "Guardião da Forma da Adaptação, que une a tecnologia à Força e luta ao lado de um droide.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com implementos de astrotécnico e na perícia Tecnologia."
+   ],
+   [
+    3,
+    "Droide Companheiro",
+    "Com implementos de astrotécnico, cria um droide companheiro pelas regras de Companheiros do conteúdo expandido. Só pode ter um; para vincular outro, rompe o vínculo atual e gasta 8 horas num local adequado. Ele é alvo válido do poder Interface com Droide Rastreador e tem 2 traços adicionais (mais 1 no 11º nível); cada traço acima do seu bônus de proficiência reduz em 2 seu máximo de pontos de Força. Num descanso longo, você troca ou remove traços até metade do mod. de INT (mínimo 1). Vinculado e a até 3 m (9 m no 11º nível, 18 m no 17º), ele conjura os poderes de tecnologia que você conhece sem gastar pontos: 2 usos, mais um nos níveis 5, 9, 13 e 17, por descanso longo. Um poder do 2º círculo ou mais gasta usos iguais ao círculo; os à vontade só aumentam no 11º nível (em vez do 5º) e no 17º (em vez do 11º)."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Aqinos; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "Segredos da Conjuração Tecnológica",
+    "Escolhe 2 poderes de tecnologia até o seu círculo máximo de poder da tabela do guardião, que contam para você como poderes de tecnologia e como poderes da Força universais, sem ocupar o número de poderes conhecidos. Aprende mais 2 nos níveis 5, 9, 13 e 17 e, a cada nível de guardião, pode trocar um deles."
+   ],
+   [
+    7,
+    "Causar Dano",
+    "Sua opção Causar Dano pode causar dano de íon em vez de necrótico."
+   ],
+   [
+    7,
+    "Canalizar a Força",
+    "Aprende a opção Causar Dano ou Prestar Auxílio (à escolha) e melhora as duas: Causar Dano pode causar dano de íon em vez de necrótico, e Prestar Auxílio também funciona em droides e constructos."
+   ],
+   [
+    7,
+    "Prestar Auxílio",
+    "Sua opção Prestar Auxílio passa a funcionar também em droides e constructos."
+   ],
+   [
+    15,
+    "Calibração Adaptativa",
+    "Ao levar uma criatura hostil a 0 PV, ou curar um aliado que estava a 0 PV, com um poder de tecnologia, recupera um uso de Canalizar a Força e ganha pontos de Força temporários iguais ao círculo do poder."
+   ],
+   [
+    20,
+    "Mestre da Adaptação",
+    "CON e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano de íon e nenhuma desvantagem em salvaguardas contra dano de íon ou elétrico; seus ataques com poderes de tecnologia não têm desvantagem e os inimigos não têm vantagem nas salvaguardas contra esses poderes; e você soma o atributo de conjuração (mínimo +1) ao dano ou à cura deles, se ainda não estiver somado. O droide recebe o mesmo enquanto estiver a até 18 m e vocês dois estiverem conscientes. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/ataru_form": {
+  "nome": "Forma Ataru",
+  "resumo": "Guardião da Forma da Agressão, veloz e acrobático, que confunde o inimigo cruzando o campo de batalha aos saltos.",
+  "hab": [
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Salto em Recuo."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Ataru; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "Salto em Recuo",
+    "Quando uma criatura faz um ataque corpo a corpo contra você, gasta um uso de Canalizar a Força e a reação para saltar 3 m em qualquer direção, sem provocar ataques de oportunidade, e impor desvantagem ao ataque. Pode decidir depois da rolagem, mas antes de saber se acertou."
+   ],
+   [
+    3,
+    "O Caminho do Falcão-Morcego",
+    "Com ação bônus, assume uma postura agressiva por 1 minuto: nessa ação bônus e na de cada turno seu, conjura Pulo da Força no 1º círculo sem gastar pontos de Força. Ao conjurar esse poder, tem vantagem no primeiro ataque contra cada criatura a até 1,5 m de onde pousar. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Voo Rasante do Falcão-Morcego",
+    "Pode se mover por superfícies verticais sem cair durante o movimento; se terminar o turno no ar, cai na hora. Não sofre dano em quedas de altura até o seu deslocamento de caminhada."
+   ],
+   [
+    15,
+    "Ataque em Redemoinho",
+    "Com uma ação, faz ataques corpo a corpo contra qualquer número de criaturas a até 1,5 m, com uma jogada para cada."
+   ],
+   [
+    20,
+    "Mestre da Agressão",
+    "DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano cinético, de energia e de íon de armas; aliados a até 9 m que usam a ação Atacar fazem um ataque a mais nela; e, ao acertar um ataque com arma, você pode se mover até 3 m sem provocar ataques de oportunidade. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/jar_kai_form": {
+  "nome": "Forma Jar'Kai",
+  "resumo": "Guardião da Forma da Dominação, que usa duas armas para atacar por dois ângulos e subjugar o inimigo.",
+  "hab": [
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Golpe Gêmeo."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Jar'Kai; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "O Caminho do Acklay",
+    "Com ação bônus, assume uma postura destrutiva por 1 minuto: soma metade do mod. de FOR ou DES (à escolha, mínimo 1) ao dano corpo a corpo com arma que ainda não inclua esse modificador e, ao acertar um ataque corpo a corpo com arma, pode se mover até 1,5 m sem provocar ataques de oportunidade. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Golpe Gêmeo",
+    "Uma vez por turno, ao errar um ataque corpo a corpo com arma, gasta um uso de Canalizar a Força (sem ação) para fazer na hora outro ataque corpo a corpo com arma contra o mesmo alvo."
+   ],
+   [
+    7,
+    "Olho da Tempestade",
+    "Ao acertar um crítico corpo a corpo com arma, recupera um uso de Canalizar a Força."
+   ],
+   [
+    15,
+    "Redemoinho Crescente",
+    "Com uma ação, avança até 9 m para um espaço desocupado visível sem provocar ataques de oportunidade. Cada criatura a até 1,5 m do caminho faz salvaguarda de DES (CD 8 + bônus de ataque com a arma): dano normal da arma, metade se passar. Com uma arma de luz ou vibroarma em cada mão, ou uma arma dupla, sendo proficiente, elas têm desvantagem na salvaguarda e quem falha sofre também o mod. de FOR ou DES (à escolha, mínimo 1), se ainda não estiver no dano. Uma vez por descanso curto ou longo."
+   ],
+   [
+    20,
+    "Mestre da Dominação",
+    "FOR e DES sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano cinético, de energia e de íon de armas; ao acertar um ataque corpo a corpo com arma, tem vantagem no próximo ataque desse tipo contra a criatura e, até o fim do seu próximo turno, ela provoca seu ataque de oportunidade ao sair do alcance mesmo se Desengajar; e entrar no seu alcance também provoca ataque de oportunidade. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/juyo_vaapad_form": {
+  "nome": "Forma Juyo/Vaapad",
+  "resumo": "Guardião da Forma da Ferocidade, que despeja as emoções em golpes pesados e amplos.",
+  "hab": [
+   [
+    3,
+    "Defesa Assertiva (Vaapad)",
+    "Ao zerar o dano de um poder da Força com Reflexo do Sabre, empunhando uma arma de luz ou vibroarma, gasta um uso de Canalizar a Força para devolver o ataque a um alvo no alcance, qualquer que seja o tipo de dano."
+   ],
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em armadura pesada."
+   ],
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha uma opção de Canalizar a Força: Agressão Súbita, se seguir o Juyo, ou Defesa Assertiva, se seguir o Vaapad."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Juyo ou Vaapad (à escolha); se já conhecer a escolhida, pode pegar outra forma."
+   ],
+   [
+    3,
+    "Agressão Súbita (Juyo)",
+    "Se for surpreendido no começo do combate sem estar incapacitado, gasta um uso de Canalizar a Força para agir normalmente no primeiro turno."
+   ],
+   [
+    3,
+    "O Caminho do Vornskr",
+    "Com ação bônus, assume uma postura selvagem por 1 minuto e escolhe como presa uma criatura visível a até 3 m: tem vantagem nos ataques contra ela. Se a presa cair a 0 PV, usa a ação bônus num turno seguinte para marcar outra. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Fúria",
+    "Ganha uma característica: Implacável, se seguir o Juyo, ou Investida Punitiva, se seguir o Vaapad."
+   ],
+   [
+    7,
+    "Investida Punitiva (Vaapad)",
+    "Quando uma criatura hostil a até 9 m que você veja ou ouça conjura um poder da Força, usa a reação para se mover até metade do deslocamento, terminando mais perto dela. Se parar a até 1,5 m e o poder pedir ataque à distância, essa jogada tem desvantagem."
+   ],
+   [
+    7,
+    "Implacável (Juyo)",
+    "Tem vantagem em testes de iniciativa e +3 m de deslocamento no primeiro turno de combate."
+   ],
+   [
+    15,
+    "Crítico Devastador (Juyo)",
+    "Ao acertar um crítico corpo a corpo com arma, soma o nível de guardião ao dano."
+   ],
+   [
+    15,
+    "O Poder Deles, Minha Força (Vaapad)",
+    "Ao sofrer dano de um poder da Força, reduz esse dano no valor do seu nível de guardião, sem gastar ação. Cinco usos (seis no 17º nível) por descanso curto ou longo."
+   ],
+   [
+    15,
+    "Vingança",
+    "Ganha uma característica: Crítico Devastador, se seguir o Juyo, ou O Poder Deles, Minha Força, se seguir o Vaapad."
+   ],
+   [
+    20,
+    "Mestre da Ferocidade",
+    "FOR e DES sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a todo dano; um ataque a mais na ação Atacar no seu turno; e a margem de crítico com armas aumenta em 1. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/shii_cho_form": {
+  "nome": "Forma Shii-Cho",
+  "resumo": "Guardião da Forma da Determinação, de golpes que parecem aleatórios, mas desequilibram e desarmam o inimigo.",
+  "hab": [
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Corte Desarmante."
+   ],
+   [
+    3,
+    "Corte Desarmante",
+    "Ao acertar um ataque corpo a corpo com arma, gasta um uso de Canalizar a Força (sem ação) para tentar desarmar o alvo: salvaguarda de FOR contra sua CD de poderes universais ou larga um objeto que esteja segurando, à sua escolha. Se estiver a até 1,5 m e com a mão livre, você pode pegá-lo; senão, ele cai aos pés do alvo."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Shii-Cho; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "O Caminho do Sarlacc",
+    "Com ação bônus, assume uma postura frenética por 1 minuto. Na primeira vez no seu turno que acertar um ataque corpo a corpo com arma, o alvo tem desvantagem no próximo ataque corpo a corpo contra você até o começo do seu próximo turno e, se estiver a até 1,5 m, faz salvaguarda de FOR (CD 8 + proficiência + mod. de FOR ou DES). Se falhar, é empurrado 1,5 m e você pode ocupar o espaço que ele deixou sem provocar ataques de oportunidade. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Movimento Imprevisível",
+    "Empunhando uma arma de luz ou vibroarma, os ataques de oportunidade contra você têm desvantagem."
+   ],
+   [
+    15,
+    "Varredura do Sarlacc",
+    "Quando uma criatura chega a até 1,5 m de você, usa a reação para fazer um ataque corpo a corpo com arma contra ela. Se acertar, escolhe outra criatura a até 1,5 m do alvo e ao seu alcance: se a mesma jogada a atingiria, ela sofre dano igual ao mod. de FOR ou DES (à escolha), do mesmo tipo."
+   ],
+   [
+    20,
+    "Mestre da Determinação",
+    "FOR ou DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano cinético, de energia e de íon de armas; ataques contra você não têm vantagem; com mais de uma criatura a até 1,5 m, soma à CA o número delas, até o mod. de SAB ou CAR (à escolha, mínimo 1); e a Varredura do Sarlacc tem vantagem no ataque e aplica o dano extra a todas as criaturas a até 1,5 m de você. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/sokan_form": {
+  "nome": "Forma Sokan",
+  "resumo": "Guardião da Forma da Persistência, que usa o terreno para levar o inimigo a posições vulneráveis antes de derrotá-lo.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em armadura pesada."
+   ],
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Defesa do Terreno Elevado."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Sokan; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "Defesa do Terreno Elevado",
+    "Quando um oponente a até 1,5 m faz um ataque corpo a corpo contra você, gasta a reação e um uso de Canalizar a Força para ir a outro espaço a até 1,5 m dele, sem provocar ataques de oportunidade, e impor desvantagem ao ataque. Se ele errar, pode tentar empurrá-lo até 3 m na mesma reação."
+   ],
+   [
+    3,
+    "O Caminho do Varactyl",
+    "Com ação bônus, assume uma postura inflexível por 1 minuto: tem vantagem em testes e salvaguardas para empurrar, derrubar e não ser movido, e ignora terreno difícil. Uma vez por turno, ao acertar um ataque corpo a corpo com arma, pode tentar empurrar o alvo até 3 m, sem gastar ação. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Firmeza Inabalável",
+    "Ao falhar numa salvaguarda de FOR, DES ou CON, pode rolar de novo e fica com o novo resultado. Uma vez por descanso longo (duas a partir do 15º nível)."
+   ],
+   [
+    15,
+    "Investida Desimpedida",
+    "Ao se mover ao menos 3 m antes de um ataque corpo a corpo com arma, causa dano extra igual ao mod. de FOR."
+   ],
+   [
+    20,
+    "Mestre da Persistência",
+    "FOR e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano cinético, de energia e de íon de armas; ignora efeitos que reduziriam seu deslocamento; e, uma vez por turno, ao empurrar uma criatura, pode se mover até 3 m junto, sem provocar ataques de oportunidade, e, se terminar a até 1,5 m dela, fazer um ataque corpo a corpo com arma sem gastar ação. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/trakata_form": {
+  "nome": "Forma Trakata",
+  "resumo": "Guardião da Forma do Engano, que liga e desliga a lâmina no meio do golpe para confundir o oponente.",
+  "hab": [
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Bloqueio Desequilibrante."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Trakata; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "O Caminho do Macaco-Lagarto",
+    "Com ação bônus, assume uma postura desconcertante por 1 minuto. Nessa ação bônus e na de cada turno seu, se usar a ação Esquivar, faz um ataque corpo a corpo com arma contra uma criatura no alcance. Nesse ataque, pode girar a arma para distrair o alvo: se vencer com DES (Prestidigitação) o teste de SAB (Percepção) dele, ataca com vantagem. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Bloqueio Desequilibrante",
+    "Ao ser atingido por um ataque corpo a corpo com arma, empunhando uma arma de luz em que seja proficiente, gasta a reação e um uso de Canalizar a Força para somar o mod. de SAB ou CAR (à escolha, mínimo +1) à CA contra esse ataque, o que pode fazê-lo errar."
+   ],
+   [
+    7,
+    "Força Ardilosa",
+    "Soma o mod. de SAB ou CAR (à escolha, mínimo 1) aos testes de DES (Prestidigitação)."
+   ],
+   [
+    15,
+    "Passar a Lâmina",
+    "Quando uma criatura erra um ataque contra você, ganha PV temporários iguais ao mod. de SAB ou CAR (à escolha, mínimo 1) e soma esse modificador ao primeiro ataque corpo a corpo com arma, e ao dano dele, contra ela até o fim do seu próximo turno."
+   ],
+   [
+    20,
+    "Mestre do Engano",
+    "DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano cinético, de energia e de íon de armas; seus ataques não sofrem desvantagem; quem errar um ataque corpo a corpo contra você sofre 5 de dano de energia; e quem acertar sofre metade do dano que você receber do ataque. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/vonil_ishu_form_companion": {
+  "nome": "Forma Vonil/Ishu (Companheiro)",
+  "resumo": "Guardião da Forma da União, que forma um par de guerra com um parceiro e luta em sintonia com ele.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em Intimidação ou Persuasão (à escolha)."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Vonil ou Ishu (à escolha); se já conhecer a escolhida, pode pegar outra forma."
+   ],
+   [
+    3,
+    "Companheiro Humanoide",
+    "Ganha um companheiro humanoide, criado pelas regras de Companheiros do conteúdo expandido, com 2 traços adicionais (mais 1 no 11º nível). Cada traço acima do seu bônus de proficiência reduz em 2 seu máximo de pontos de Força. Vinculados e a até 3 m um do outro (9 m no 11º nível, 18 m no 17º), quando um dos dois sofre dano de um efeito externo, você pode dar a um de vocês resistência a esse dano; o outro sofre a mesma quantidade como dano verdadeiro."
+   ],
+   [
+    3,
+    "O Caminho da Hidra",
+    "Com ação bônus e o companheiro a até 3 m (9 m no 11º nível, 18 m no 17º), assume uma postura sincronizada por 1 minuto: uma vez por turno, quando um de vocês acerta um ataque, o outro tem vantagem no próximo ataque contra o mesmo alvo até o fim do seu próximo turno. Acaba se um dos dois ficar incapacitado ou morrer, ou se o companheiro sair dessa distância. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Canalizar a Força",
+    "Ganha uma opção de Canalizar a Força para usar com seu companheiro próximo: Golpe Fulminante, se seguir o Vonil (1d8 de dano extra por ponto de Força gasto), ou Escudo, se seguir o Ishu (reduz o dano em 1d10 + mod. de SAB ou CAR + nível de guardião)."
+   ],
+   [
+    7,
+    "Escudo (Ishu)",
+    "Quando seu companheiro a até 3 m de você (9 m no 11º nível, 18 m no 17º) é atingido por um ataque com arma, gasta a reação e um uso de Canalizar a Força para reduzir o dano que ele sofre em 1d10 + mod. de SAB ou CAR (à escolha) + nível de guardião."
+   ],
+   [
+    7,
+    "Golpe Fulminante (Vonil)",
+    "Uma vez por turno, quando seu companheiro a até 3 m de você (9 m no 11º nível, 18 m no 17º) acerta um ataque corpo a corpo com arma, gasta um uso de Canalizar a Força e pontos de Força para que ele cause 1d8 de dano extra por ponto, do tipo da arma, até o limite da coluna Golpes Focados da tabela do guardião."
+   ],
+   [
+    15,
+    "Réplica (Ishu)",
+    "Quando o companheiro usa a ação Ajudar em você, você ganha PV temporários iguais ao nível de guardião até o começo do seu próximo turno. Quando você o Ajuda, ele ganha o mesmo valor até o começo do próximo turno dele."
+   ],
+   [
+    15,
+    "Derrubada (Vonil)",
+    "Quando o companheiro usa a ação Ajudar em você, a vantagem vale para seus próximos dois testes de atributo ou ataques, em vez de um, até o começo do seu próximo turno. Quando você o Ajuda, vale o mesmo para ele, até o começo do próximo turno dele."
+   ],
+   [
+    15,
+    "Trabalho em Equipe",
+    "Ganha uma característica: Derrubada, se seguir o Vonil, ou Réplica, se seguir o Ishu."
+   ],
+   [
+    20,
+    "Mestre da União",
+    "FOR ou DES (à escolha) e CON sobem 2, e o máximo delas também. Com uma ação e o companheiro a até 18 m, por 1 minuto, os dois têm resistência a dano cinético e de energia, não sofrem desvantagem em ataques e aumentam em 1 a margem de crítico. Acaba se um dos dois ficar incapacitado ou morrer, ou se o companheiro passar de 18 m. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/vonil_ishu_form": {
+  "nome": "Forma Vonil/Ishu",
+  "resumo": "Guardião da Forma da União, que luta em conjunto com os aliados para golpear rápido e proteger uns aos outros.",
+  "hab": [
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha uma opção de Canalizar a Força para usar com um aliado próximo: Golpe Fulminante, se seguir o Vonil (1d8 de dano extra por ponto de Força gasto), ou Escudo, se seguir o Ishu (reduz o dano em 1d10 + mod. de SAB ou CAR + nível de guardião)."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Vonil ou Ishu (à escolha); se já conhecer a escolhida, pode pegar outra forma."
+   ],
+   [
+    3,
+    "Escudo (Ishu)",
+    "Quando um aliado a até 3 m de você (9 m no 11º nível, 18 m no 17º) é atingido por um ataque com arma, gasta a reação e um uso de Canalizar a Força para reduzir o dano que ele sofre em 1d10 + mod. de SAB ou CAR (à escolha) + nível de guardião."
+   ],
+   [
+    3,
+    "Golpe Fulminante (Vonil)",
+    "Uma vez por turno, quando um aliado a até 3 m de você (9 m no 11º nível, 18 m no 17º) acerta um ataque corpo a corpo com arma, gasta um uso de Canalizar a Força e pontos de Força para que ele cause 1d8 de dano extra por ponto, do tipo da arma, até o limite da coluna Golpes Focados da tabela do guardião."
+   ],
+   [
+    3,
+    "O Caminho da Hidra",
+    "Com ação bônus, assume uma postura sincronizada por 1 minuto com um aliado à escolha a até 3 m (9 m no 11º nível, 18 m no 17º): uma vez por turno, quando um de vocês acerta um ataque, o outro tem vantagem no próximo ataque contra o mesmo alvo até o fim do seu próximo turno. Acaba se um dos dois ficar incapacitado ou morrer, ou se o aliado sair dessa distância. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Auras Amplificadas",
+    "Uma vez em cada turno seu, escolhe um aliado a até 3 m (9 m no 11º nível, 18 m no 17º): enquanto ele estiver nessa distância, suas auras partem dele, como se você ocupasse o espaço dele. Quem estiver na área de mais de uma cópia das suas auras só é afetado uma vez."
+   ],
+   [
+    15,
+    "Réplica (Ishu)",
+    "Quando um aliado a até 9 m usa a ação Ajudar em você, você ganha PV temporários iguais ao nível de guardião até o começo do próximo turno dele. Quando você Ajuda um aliado a até 9 m, ele ganha o mesmo valor até o começo do seu próximo turno."
+   ],
+   [
+    15,
+    "Derrubada (Vonil)",
+    "Quando um aliado a até 9 m usa a ação Ajudar em você, a vantagem vale para seus próximos dois testes de atributo ou ataques, em vez de um, até o começo do próximo turno dele. Quando você Ajuda um aliado a até 9 m, vale o mesmo para ele, até o começo do seu próximo turno."
+   ],
+   [
+    15,
+    "Trabalho em Equipe",
+    "Ganha uma característica: Derrubada, se seguir o Vonil, ou Réplica, se seguir o Ishu."
+   ],
+   [
+    20,
+    "Mestre da União",
+    "FOR ou DES (à escolha) e CON sobem 2, e o máximo delas também. Com uma ação, escolhe um aliado a até 18 m: por 1 minuto, os dois têm resistência a dano cinético e de energia, não sofrem desvantagem em ataques e aumentam em 1 a margem de crítico. Acaba se um dos dois ficar incapacitado ou morrer, ou se o aliado passar de 18 m. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/ysannanite_form": {
+  "nome": "Forma Ysannanite",
+  "resumo": "Guardião da Forma Heterodoxa, que combina sabre de luz e blaster e é letal com os dois.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com blasters simples e com blasters marciais sem a propriedade duas mãos."
+   ],
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Disparos Fortalecidos pela Força, que soma 1d8 de dano por ponto de Força gasto a um ataque à distância com arma."
+   ],
+   [
+    3,
+    "Disparos Fortalecidos pela Força",
+    "Uma vez por turno, ao acertar um ataque à distância com arma, gasta um uso de Canalizar a Força e pontos de Força para causar 1d8 de dano extra por ponto, do tipo da arma, até o limite da coluna Golpes Focados da tabela do guardião."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Ysannanite; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "O Caminho do Yerdua",
+    "Com ação bônus, assume uma postura meditativa por 1 minuto: em cada turno, soma o mod. de SAB ou CAR (à escolha, mínimo +1) a uma jogada de ataque à distância com arma e ao dano dela, e ter uma criatura hostil a até 1,5 m não impõe desvantagem a esses ataques. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Disparos Fortalecidos Aprimorados",
+    "Uma vez em cada turno seu, sacar ou guardar um blaster não gasta sua interação com objeto, e você recarrega sem precisar de mão livre. No 11º nível, uma vez por turno, ao acertar um ataque à distância com arma, causa 1d8 de dano extra do tipo da arma, que se soma ao dos Disparos Fortalecidos pela Força."
+   ],
+   [
+    15,
+    "Tempestade de Fase",
+    "Com uma ação, corre até cada uma de até seis criaturas visíveis a até 9 m, sem provocar ataques de oportunidade, e volta ao espaço de origem. Cada uma faz salvaguarda de DES (CD 8 + bônus de ataque com a arma): dano normal da arma, metade se passar. Com uma arma em cada mão, sendo proficiente nas duas, elas têm desvantagem na salvaguarda e quem falha sofre também o mod. de SAB ou CAR (à escolha, mínimo 1), se ainda não estiver no dano. Uma vez por descanso curto ou longo."
+   ],
+   [
+    20,
+    "Mestre do Heterodoxo",
+    "DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano cinético, de energia e de íon de armas; acertar uma criatura à distância com arma dá vantagem no próximo ataque corpo a corpo com arma contra ela, e vice-versa; e um dado de dano que saia abaixo da metade do máximo pode contar como metade do máximo, em até metade do mod. de SAB ou CAR dados (à escolha, arredondado para cima, mínimo 1). Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ }
+}

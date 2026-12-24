@@ -1,0 +1,255 @@
+{
+ "sw_consular/way_of_confluence": {
+  "nome": "Caminho da Confluência",
+  "resumo": "Consular que manipula os laços da Força entre os seres vivos para sustentar uns e atormentar outros.",
+  "hab": [
+   [
+    3,
+    "Manipular a Força Vital",
+    "Ao reduzir uma criatura hostil a 0 PV com um poder da Força, ou curar com um deles uma criatura que estava com 0 PV, ganha PV temporários iguais a metade do nível de consular + mod. de SAB ou CAR (à escolha, mínimo 1)."
+   ],
+   [
+    6,
+    "Conexão Fortalecida",
+    "Enquanto tiver PV temporários, soma metade do mod. de SAB ou CAR (à escolha, mínimo 1) ao dano e à cura dos seus poderes da Força que ainda não incluam esse modificador."
+   ],
+   [
+    10,
+    "Vida Eterna",
+    "Ao cair a 0 PV sem morrer na hora, pode gastar 5 pontos de Força para ficar com 1 PV."
+   ],
+   [
+    14,
+    "Interligação",
+    "Ao conjurar um poder da Força de até 5º círculo que cause dano ou cure e tenha só um alvo, pode afetar duas criaturas dentro do alcance que estejam a até 1,5 m uma da outra. Usos iguais ao bônus de proficiência por descanso longo."
+   ],
+   [
+    18,
+    "Vínculo Dinâmico",
+    "Enquanto tiver PV temporários, tem resistência ao dano de poderes da Força, e os seus poderes da Força ignoram resistências."
+   ]
+  ]
+ },
+ "sw_consular/way_of_endurance": {
+  "nome": "Caminho da Resistência",
+  "resumo": "Consular que canaliza a Força no próprio corpo para suportar ferimentos terríveis e devolvê-los.",
+  "hab": [
+   [
+    3,
+    "Sustentado pela Força",
+    "Seu máximo de PV sobe 3, e mais 1 a cada novo nível de consular; sua CA base é 13 + mod. de CON; e, ao fazer um ataque corpo a corpo com arma como parte de um poder da Força, pode usar SAB ou CAR no lugar de FOR no ataque e no dano. Com uma ação, ganha resistência a dano cinético e de energia por 1 minuto, até encerrar com ação bônus, ficar incapacitado ou vestir armadura (escudo pode). 2 usos por descanso curto ou longo."
+   ],
+   [
+    6,
+    "Golpe de Revide",
+    "Ao causar dano com um poder da Força ou ataque corpo a corpo com arma, se sofreu dano desde o começo do seu último turno, causa 1d6 a mais do mesmo tipo. O dado vira 1d8 no 9º nível, 1d10 no 13º e 1d12 no 17º."
+   ],
+   [
+    10,
+    "Vitalidade sem Limites",
+    "Ao sofrer dano que não o deixaria com 0 PV, pode usar a reação e gastar 1 ponto de Força para recuperar 1d8 + mod. de SAB ou CAR (à escolha, mínimo 1) PV. O dado vira 1d10 no 13º nível e 1d12 no 17º."
+   ],
+   [
+    14,
+    "Resiliência Incansável",
+    "Ao usar Vitalidade sem Limites enquanto se concentra num poder da Força, pode somar o resultado da rolagem à salvaguarda de CON para manter a concentração. Além disso, com a resistência de Sustentado pela Força ativa, ao cair a 0 PV sem morrer na hora, pode ficar com 1 PV, uma vez por descanso longo."
+   ],
+   [
+    18,
+    "O Poder da Força Liberado",
+    "Com uma ação, escolhe um ponto a até 18 m: criaturas à sua escolha a até 9 m dele fazem salvaguarda de CON contra sua CD de poder universal, sofrendo 5d10 de dano de força e 1 nível de exaustão, ou só metade do dano se passarem. Para cada uma que falhar, uma criatura amigável a até 9 m dela pode recuperar PV iguais ao dano causado (cada aliado, só uma vez por turno). Usos iguais ao mod. de SAB ou CAR (à escolha, mínimo 1) por descanso longo."
+   ]
+  ]
+ },
+ "sw_consular/way_of_manipulation": {
+  "nome": "Caminho da Manipulação",
+  "resumo": "Consular que faz armas flutuarem e lutarem sozinhas, comandadas pela Força.",
+  "hab": [
+   [
+    3,
+    "Tempestade de Sabres",
+    "Com uma ação, faz levitar por 1 minuto uma arma de luz ou vibroarma a até 1,5 m que não esteja com outra criatura consciente. Ao ativar, e depois com uma ação em cada turno, move a arma até 3 m e faz um ataque corpo a corpo com a Força contra uma criatura a até 1,5 m dela: 1d8 + mod. do atributo de conjuração, do tipo de dano da arma; ela então volta para o seu lado. Com ao menos uma arma animada a até 1,5 m, soma SAB ou CAR (à escolha, mínimo +1) à CA, se ainda não incluir, e às salvaguardas de CON para manter a concentração. Controla 2 armas no 5º nível, 3 no 11º e 4 no 17º (um ataque por arma, contra o mesmo alvo ou alvos diferentes), e o movimento sobe para 6, 9 e 12 m nesses níveis. Acaba se ficar incapacitado ou quando você quiser, com a arma voltando à mão. 2 usos por descanso curto ou longo."
+   ],
+   [
+    6,
+    "Golpe Enganoso",
+    "Com a Tempestade de Sabres ativa, ao conjurar um poder da Força de toque, a arma animada pode se mover até o alcance dela e entregar o poder como se ela o tivesse conjurado."
+   ],
+   [
+    10,
+    "Arma Guardiã",
+    "Com a Tempestade de Sabres ativa, ao sofrer dano, pode usar a reação e gastar pontos de Força, até o bônus de proficiência, para a arma animada interceptar o golpe: o dano cai 5 por ponto gasto."
+   ],
+   [
+    14,
+    "Isolar",
+    "Com a Tempestade de Sabres ativa, se uma criatura que você feriu falha na salvaguarda de CON para manter a concentração num poder da Força, você rouba o poder: até o fim do seu próximo turno, você ou ela (à sua escolha) recebe os efeitos dele."
+   ],
+   [
+    18,
+    "Tempestade Drenante",
+    "Com a Tempestade de Sabres ativa, ao reduzir uma criatura hostil a 0 PV, ganha pontos de Força temporários iguais ao mod. de SAB ou CAR (à escolha, mínimo 1), que também é o máximo que pode acumular. Eles são gastos antes dos normais e somem quando a Tempestade de Sabres acaba."
+   ]
+  ]
+ },
+ "sw_consular/way_of_negation": {
+  "nome": "Caminho da Negação",
+  "resumo": "Consular mestre do tutaminis, a arte de absorver e anular a energia alheia.",
+  "hab": [
+   [
+    3,
+    "Deflexão da Força",
+    "Ao falhar numa salvaguarda, pode usar a reação para somar a ela o mod. de SAB ou CAR (à escolha, mínimo +1). 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso longo."
+   ],
+   [
+    6,
+    "Surto de Poder",
+    "Guarda surtos de poder, até o mod. de SAB ou CAR (à escolha, mínimo 1). Ganha um ao encerrar um poder da Força com outro poder, como Supressão da Força ou Cortar a Força, e ao evitar um ataque com o Escudo da Força ou passar numa salvaguarda graças à Deflexão da Força. Uma vez por turno, ao causar dano com um poder da Força a uma criatura ou objeto, gasta um surto para causar a mais, no mesmo tipo, metade do nível de consular. O descanso longo deixa você com exatamente um surto; o curto dá um se não tiver nenhum."
+   ],
+   [
+    10,
+    "Foco Duradouro",
+    "Enquanto se concentra num poder da Força, tem +2 na CA e em todas as salvaguardas. Também pode usar a Deflexão da Força em favor de uma criatura a até 1,5 m que falhe numa salvaguarda."
+   ],
+   [
+    14,
+    "Confluxo",
+    "Ao usar a Deflexão da Força, pode causar dano de força igual a metade do nível de consular a até três criaturas visíveis à sua escolha a até 18 m."
+   ],
+   [
+    18,
+    "Maestria em Tutaminis",
+    "Ao usar uma opção de Conjuração Fortalecida, pode gastar um surto de poder no lugar dos pontos de Força extras."
+   ]
+  ]
+ },
+ "sw_consular/way_of_technology": {
+  "nome": "Caminho da Tecnologia",
+  "resumo": "Consular que une a Força às máquinas, dobrando droides e imitando poderes de tecnologia.",
+  "hab": [
+   [
+    3,
+    "Fundamentos do Mechu-deru",
+    "Ganha proficiência em Tecnologia e em blasters simples. Ao conjurar um poder da Força que pede ataque corpo a corpo com arma empunhando um blaster em que é proficiente, pode fazer um ataque à distância com ele. Além disso, pode fazer um poder da Força que não afetaria droides ou constructos afetá-los: 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso longo, gastando mais um uso por alvo adicional."
+   ],
+   [
+    6,
+    "Segredos da Conjuração Tecnológica",
+    "Aprende dois poderes de tecnologia de 1º círculo, que para você são poderes universais da Força e não contam no total de poderes conhecidos. Aprende mais dois no 7º nível (1º ou 2º círculo), no 13º (1º a 3º) e no 17º (1º a 4º). A cada nível de consular, pode trocar um deles por outro do mesmo círculo."
+   ],
+   [
+    10,
+    "Trama Ionizada",
+    "Ao conjurar um poder da Força que causa dano e exige ataque ou salvaguarda, pode gastar pontos de Força iguais a metade do círculo do poder (arredondado para baixo, mínimo 1) para o dano ser de íon. Se pedir salvaguarda, ela passa a ser de DES."
+   ],
+   [
+    14,
+    "Circuitos da Força",
+    "Ao usar a ação para conjurar um poder da Força aplicando os Fundamentos do Mechu-deru, pode usar a ação bônus para conjurar um poder de tecnologia que conhece com tempo de conjuração de 1 ação ou ação bônus."
+   ],
+   [
+    18,
+    "Maestria do Mechu-deru",
+    "Conjura um poder de tecnologia de 5º círculo à escolha, no círculo básico, sem gastar pontos de Força; para você ele conta como poder universal. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_consular/way_of_telekinetics": {
+  "nome": "Caminho da Telecinese",
+  "resumo": "Consular que golpeia, empurra e puxa com rajadas de energia telecinética, contra alvos cada vez maiores.",
+  "hab": [
+   [
+    3,
+    "Estratagema Desequilibrante",
+    "Seus poderes da Força e habilidades deste caminho conseguem mover criaturas Grandes ou menores. Uma vez por turno, ao causar dano de força ou cinético a uma delas com um poder da Força ou habilidade de classe, pode empurrá-la para longe ou puxá-la para perto, até 3 m."
+   ],
+   [
+    6,
+    "Rajada Poderosa",
+    "Ao conjurar um poder da Força de 1º círculo ou mais que cause dano de força ou cinético, uma criatura ferida por ele, à sua escolha, faz salvaguarda de FOR contra sua CD de poder universal ou fica caída. Afeta duas criaturas no 11º nível e três no 17º."
+   ],
+   [
+    10,
+    "Tamanho Não Importa",
+    "Seus poderes da Força e habilidades deste caminho passam a mover criaturas Enormes ou menores. E, ao usar a ação para conjurar um poder da Força, pode voar até 3 m com a ação bônus sem provocar ataques de oportunidade."
+   ],
+   [
+    14,
+    "Onda Repulsora",
+    "Ao sofrer dano de uma criatura a até 1,5 m, pode usar a reação para causar a ela dano de força igual ao nível de consular + mod. de SAB ou CAR (à escolha, mínimo +1). Se ela for Enorme ou menor, também faz salvaguarda de FOR contra sua CD de poder universal ou é empurrada até 6 m em linha reta. Usos iguais ao bônus de proficiência por descanso curto ou longo."
+   ],
+   [
+    18,
+    "Minha Aliada É a Força",
+    "Seus poderes da Força e habilidades deste caminho passam a mover criaturas Imensas ou menores. E, quando um poder da Força seu empurra ou puxa uma criatura, pode aumentar a distância em 6 m."
+   ]
+  ]
+ },
+ "sw_consular/way_of_the_seer": {
+  "nome": "Caminho do Vidente",
+  "resumo": "Consular guiado por visões, que troca o acaso pelo que já viu acontecer.",
+  "hab": [
+   [
+    3,
+    "Visões da Força",
+    "Ao terminar um descanso longo, rola dois d20 e anota os resultados. Antes de uma jogada de ataque, salvaguarda ou teste de atributo seu ou de uma criatura que você vê, pode trocar a rolagem por um deles, no máximo uma vez por turno. Cada resultado serve uma vez, e os que sobram se perdem no próximo descanso longo."
+   ],
+   [
+    6,
+    "Mente Poderosa",
+    "Com uma ação, uma criatura visível a até 18 m faz salvaguarda de SAB contra sua CD de poder universal; se passar, só pode ser alvo de novo após seu descanso longo. Se falhar, por 1 minuto você lê os pensamentos superficiais dela enquanto estiver a até 18 m, e pode gastar sua ação para encerrar o efeito e conjurar nela Coagir Mente, no círculo básico e sem gastar pontos de Força, com falha automática na salvaguarda. 3 usos (+1 no 9º, 13º e 17º nível) por descanso longo."
+   ],
+   [
+    10,
+    "Visões do Passado",
+    "Uma vez por descanso curto ou longo, medita ao menos 1 minuto, com concentração como a de um poder, por até tantos minutos quanto o seu valor de SAB. Segurando um objeto, em 1 minuto descobre como o último dono o obteve e o perdeu e o evento marcante mais recente entre os dois; cada minuto a mais revela o mesmo de outro dono que o teve nos últimos dias (tantos quanto o valor de SAB). Ou lê o lugar ao redor (sala, rua, túnel; até um cubo de 15 m): cada minuto mostra um evento marcante, do mais recente para trás, dentro desse mesmo número de dias."
+   ],
+   [
+    14,
+    "Pensamentos Protegidos",
+    "Ninguém lê seus pensamentos, por telepatia ou outro meio, sem a sua permissão. Tem resistência a dano psíquico, e quem lhe causa dano psíquico sofre a mesma quantidade que você."
+   ],
+   [
+    18,
+    "Clareza da Visão",
+    "Passa a rolar três d20 nas Visões da Força, em vez de dois."
+   ]
+  ]
+ },
+ "sw_consular/way_of_tutelage": {
+  "nome": "Caminho da Tutela",
+  "resumo": "Consular que treina um aprendiz e luta ao lado dele como mestre.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em Intimidação ou Persuasão (à escolha)."
+   ],
+   [
+    3,
+    "Companheiro Humanoide",
+    "Ganha um aprendiz: um companheiro humanoide criado pelas regras de Companheiros do Conteúdo Expandido. Ele recebe dois traços adicionais (mais um no 11º nível); cada traço acima do seu bônus de proficiência reduz em 2 o seu máximo de pontos de Força. Quando ele é atingido por um ataque a até 3 m de você (9 m no 11º nível, 18 m no 17º), pode usar a reação e gastar um uso do Escudo da Força para que os dois tenham o benefício até o começo do seu próximo turno, inclusive contra esse ataque."
+   ],
+   [
+    6,
+    "A Força Dá Poder",
+    "Ao conjurar um poder que afeta só o companheiro, pode tratá-lo como conjurado no seu Nível Máximo de Poder. Usos iguais ao bônus de proficiência por descanso longo."
+   ],
+   [
+    10,
+    "Você Também Tem Esse Poder",
+    "Com o companheiro a até 3 m (9 m no 11º nível, 18 m no 17º), quando um de vocês conjura um poder da Força que afetaria só um dos dois, pode fazê-lo afetar ambos."
+   ],
+   [
+    14,
+    "Cuido da Sua Retaguarda",
+    "Uma vez por turno, com o companheiro a até 3 m (18 m no 17º nível), quando os dois precisam fazer salvaguarda contra o mesmo efeito, um pode aceitar desvantagem para dar vantagem ao outro. Pode decidir antes ou depois das rolagens, mas antes de o mestre dizer o resultado."
+   ],
+   [
+    18,
+    "Agora Eu Sou o Mestre",
+    "Com uma ação no turno dele, o companheiro assume a dianteira por 1 minuto: ganha PV temporários iguais ao dobro do nível dele, rola um dado a mais uma vez por turno ao causar dano ou curar e tem resistência a dano cinético e de energia. Acaba se ele ficar incapacitado ou morrer. Uma vez por descanso longo dele."
+   ]
+  ]
+ }
+}

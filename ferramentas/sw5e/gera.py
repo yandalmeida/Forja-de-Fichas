@@ -12,6 +12,8 @@ for f in sorted(glob.glob(os.path.join(AQUI,'pt','*.json'))):
         elif k in ('talentos','poderes','equipamento','inimigos') and k in pt:pt[k].update(v)   # vários lotes com a mesma chave de topo se somam
         else:pt[k]=v
 faltas=[]
+# conteúdo expandido: 'pk' diz o pacote opcional ('ec' vira 'sw5e_ec' no motor); o livro básico fica sem marca
+def pacote(x):return {'pk':x['livro'].lower()} if x.get('livro') else {}
 def texto(chave,quem):
     if chave not in pt:faltas.append(quem);return None
     return pt[chave]
@@ -36,7 +38,7 @@ for k,c in base['classes'].items():
         ah=A.get('hab') or [[nv,n,''] for nv,n in a['hab']]
         pc=a.get('poder') or {}
         prog={'forca':pc.get('force','none'),'tec':pc.get('tech','none')}
-        sub[ak]={'n':A.get('nome',a['nome']),'f':[[int(x[0]),x[1],x[2]] for x in ah],'r':A.get('resumo',''),**({'pc':prog} if any(v!='none' for v in prog.values()) else {})}
+        sub[ak]={**pacote(a),'n':A.get('nome',a['nome']),'f':[[int(x[0]),x[1],x[2]] for x in ah],'r':A.get('resumo',''),**({'pc':prog} if any(v!='none' for v in prog.values()) else {})}
     CLASSES[k]={'n':P.get('nome',c['nome']),'r':P.get('resumo',''),'d':c['dado'],'sv':c['sv'],'k':c['pericias']['n'],'sk':c['pericias']['de'],
         'asi':c['asi'],'forca':c['forca'],'tec':c['tec'],'f':[[int(x[0]),x[1],x[2]] for x in hab],'sub':sub,'armas':PROF_ARMAS[k]}
 def nome_pt(P,e,hab_en):
@@ -44,8 +46,6 @@ def nome_pt(P,e,hab_en):
     ordem=e.get('ordem_tr',[]);tr=P.get('tr',[])
     if hab_en in ordem and ordem.index(hab_en)<len(tr):return tr[ordem.index(hab_en)][0]
     return hab_en
-# conteúdo expandido: 'pk' diz o pacote opcional ('ec' vira 'sw5e_ec' no motor); o livro básico fica sem marca
-def pacote(x):return {'pk':x['livro'].lower()} if x.get('livro') else {}
 RACAS={}
 for k,e in base['especies'].items():
     P=texto(k,'espécie '+k) or {}
@@ -179,14 +179,34 @@ for k,m in base.get('inimigos',{}).items():
 INIMIGOS.sort(key=lambda x:x['nome'])
 if faltas and '--rascunho' not in sys.argv:
     print('Faltam textos em português:');[print('  -',x) for x in faltas];sys.exit(1)
-js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico e conteúdo expandido (pk ec). GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
+# dois arquivos: sw5e.js (livro básico, sempre) e sw5e_ec.js (tudo o que tem 'pk'; no site só chega para quem usa, 95-sw5e/050)
+def separa(tabela):return {k:v for k,v in tabela.items() if not v.get('pk')},{k:v for k,v in tabela.items() if v.get('pk')}
+BASICO,EXTRA={},{}
+for nome_,tab in (('RACAS',RACAS),('BGS',BGS),('TALENTOS',TALENTOS),('PODERES',PODERES)):BASICO[nome_],EXTRA[nome_]=separa(tab)
+BASICO['CLASSES'],EXTRA['CLASSES']={},{}
+for k,c in CLASSES.items():
+    b_,e_=separa(c['sub']);BASICO['CLASSES'][k]={**c,'sub':b_};EXTRA['CLASSES'][k]={'sub':e_}
+BASICO['OPCOES'],EXTRA['OPCOES']={},{}
+for g,itens in OPCOES.items():BASICO['OPCOES'][g],EXTRA['OPCOES'][g]=separa(itens)
+BASICO['EQUIP'],EXTRA['EQUIP']={},{}
+for g,tab in (('ARMAS',ARMAS),('ARMADURAS',ARMADURAS),('ITENS',ITENS)):BASICO['EQUIP'][g],EXTRA['EQUIP'][g]=separa(tab)
+# quanto cada pacote traz, para a tela dizer antes de baixar o arquivo
+CONTA={}
+for nome_,tab in (('espécies',EXTRA['RACAS']),('antecedentes',EXTRA['BGS']),('arquétipos',{k+a:x for k,c in EXTRA['CLASSES'].items() for a,x in c['sub'].items()}),('talentos',EXTRA['TALENTOS']),
+    ('poderes',EXTRA['PODERES']),('manobras',EXTRA['OPCOES'].get('manobras',{})),('opções de classe',EXTRA['OPCOES'].get('classe',{}))):
+    for x in tab.values():CONTA.setdefault(x['pk'],{}).setdefault(nome_,0);CONTA[x['pk']][nome_]+=1
+BASICO['EXTRAS']=CONTA
+compacto=lambda d:json.dumps(d,ensure_ascii=False,separators=(',',':'))
+js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico. GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
     '   Números e nomes vêm do sistema SW5e para Foundry VTT (licença GPL-3.0); os textos são resumos próprios em português. */\n'
-    'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS,'PODERES':PODERES,'EQUIP':{'ARMAS':ARMAS,'ARMADURAS':ARMADURAS,'ITENS':ITENS},'OPCOES':OPCOES},ensure_ascii=False,separators=(',',':'))+';\n')
-open(os.path.join(RAIZ,'src','catalogos','sw5e.js'),'w',encoding='utf8').write(js)
+    'window.SW5E='+compacto(BASICO)+';\n')
+js_ec=('/* sw5e_ec.js */\n/* SW5e: conteúdo expandido (pacotes opcionais, marca pk). GERADO por ferramentas/sw5e/gera.py; não edite à mão. */\n'
+    'window.SW5E_EC='+compacto(EXTRA)+';\n')
+for nome_,texto_ in (('sw5e.js',js),('sw5e_ec.js',js_ec)):open(os.path.join(RAIZ,'src','catalogos',nome_),'w',encoding='utf8').write(texto_)
 # o bestiário é um módulo à parte (baixado só no modo SW5e, ver carregaBestiarioSw em 50-oficina/080-monstros.js)
 os.makedirs(os.path.join(RAIZ,'src','mod','bestiario-sw5e'),exist_ok=True)
 open(os.path.join(RAIZ,'src','mod','bestiario-sw5e','010-inimigos.js'),'w',encoding='utf8').write(
     '/* Bestiário do SW5e. GERADO por ferramentas/sw5e/gera.py; não edite à mão. Mesmo formato dos monstros do SRD (SRDMON).\n'
     '   Números do sistema SW5e para Foundry VTT (GPL-3.0); nomes e resumos em português com palavras próprias. */\n'
     'const INIMIGOS = '+json.dumps(INIMIGOS,ensure_ascii=False,separators=(',',':'))+';\n\nexport { INIMIGOS };\n')
-print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {sum(len(v) for v in OPCOES.values())} opções de combate, {len(INIMIGOS)} inimigos, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))
+print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {sum(len(v) for v in OPCOES.values())} opções de combate, {len(INIMIGOS)} inimigos, {len(js)//1024} KB + {len(js_ec)//1024} KB do expandido'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))

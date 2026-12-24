@@ -1,0 +1,776 @@
+{
+ "opcoes": {
+  "classe": {
+   "intense_beam": {
+    "nome": "Feixe Intenso",
+    "req": "Queima Profunda",
+    "r": "A margem de crítico do sabre de luz modificado aumenta em 1."
+   },
+   "advanced_blastsaber": {
+    "nome": "Sabre-Blaster Avançado",
+    "req": "Sabre-Blaster Protótipo",
+    "r": "Com uma ação, você desliga um aparelho eletrônico a até 1,5 m que ninguém esteja usando ou segurando, até ele ser reiniciado. Além disso, ao ativar a conversão para mudar o dano do sabre, cria até o início do seu próximo turno uma barreira de íons numa esfera de 3 m de raio ao seu redor: ela é terreno difícil para criaturas hostis, causa 3d4 de dano de íon à que entrar nela ou começar o turno ali e desliga, até serem reiniciados, os eletrônicos que ninguém esteja usando ou segurando."
+   },
+   "advanced_brightsaber": {
+    "nome": "Sabre Brilhante Avançado",
+    "req": "Sabre Brilhante Protótipo",
+    "r": "Com o sabre de luz modificado ligado, a luz plena dele dissipa ilusões e revela criaturas invisíveis, como visão verdadeira. Além disso, ao ativar a conversão e usar a ação bônus para cegar o alvo, ele faz a salvaguarda com desvantagem."
+   },
+   "advanced_disruptorsaber": {
+    "nome": "Sabre Disruptor Avançado",
+    "req": "Sabre Disruptor Protótipo",
+    "r": "Com o sabre de luz modificado ligado, a área a até 1,5 m dele fica com escuridão leve (levemente obscurecida). Além disso, ao ativar a conversão e usar a ação bônus para tentar derrubar o alvo, você tem vantagem na próxima salvaguarda que fizer até o fim do seu próximo turno."
+   },
+   "adegan_crystal": {
+    "nome": "Cristal Adegan",
+    "req": "",
+    "r": "Bônus nas jogadas de dano com o sabre modificado: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "barrier": {
+    "nome": "Barreira",
+    "req": "",
+    "r": "No seu turno, ao atacar com o sabre de luz modificado, você pode abrir mão do bônus de proficiência na jogada. Se fizer isso, pode usar a reação para erguer uma barreira que dura até o início do seu próximo turno e soma seu bônus de proficiência à CA contra o primeiro ataque feito contra você."
+   },
+   "beam_gem_lens": {
+    "nome": "Lente de Gema",
+    "req": "",
+    "r": "Bônus nas jogadas de ataque com o sabre modificado: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "prototype_blastsaber": {
+    "nome": "Sabre-Blaster Protótipo",
+    "req": "Conversão em Sabre-Blaster",
+    "r": "Ao ativar a conversão para mudar o dano do sabre, você pode usar uma ação bônus para soltar uma onda de energia: cada criatura a até 1,5 m do alvo, exceto você, passa numa salvaguarda de DES ou sofre dano de íon igual ao seu mod. de INT."
+   },
+   "prototype_brightsaber": {
+    "nome": "Sabre Brilhante Protótipo",
+    "req": "Conversão em Sabre Brilhante",
+    "r": "Ao ativar a conversão para mudar o dano do sabre, você pode usar uma ação bônus para tentar cegar o alvo do ataque: ele passa numa salvaguarda de CON ou fica cego."
+   },
+   "prototype_disruptorsaber": {
+    "nome": "Sabre Disruptor Protótipo",
+    "req": "Conversão em Sabre Disruptor",
+    "r": "Ao ativar a conversão para mudar o dano do sabre, você pode usar uma ação bônus para tentar derrubar o alvo do ataque: ele passa numa salvaguarda de FOR ou fica caído."
+   },
+   "additonal_beam_port": {
+    "nome": "Emissor de Feixe Adicional",
+    "req": "",
+    "r": "O sabre de luz modificado ganha a propriedade dupla (1d8), que só vale quando você o empunha com as duas mãos."
+   },
+   "biometric_safety_measures": {
+    "nome": "Trava Biométrica",
+    "req": "",
+    "r": "Se outra criatura tentar ligar sua arma de luz, ela não liga e a criatura a larga. Ela também faz salvaguarda de CON: na falha, sofre dano elétrico igual ao seu nível de engenheiro e fica chocada até o início do próximo turno dela; no sucesso, sofre só metade do dano."
+   },
+   "blastsaber_conversion": {
+    "nome": "Conversão em Sabre-Blaster",
+    "req": "",
+    "r": "Sua arma de luz faz ataques à distância com arma (alcance 9/18 m) que causam 1d6 de dano de energia. Além disso, no primeiro ataque do seu turno, pode mudar o dano do sabre para íon até o início do seu próximo turno. Usos iguais ao mod. de INT (mínimo 1), recuperados no descanso curto ou longo. Incompatível com outras conversões."
+   },
+   "brightsaber_conversion": {
+    "nome": "Conversão em Sabre Brilhante",
+    "req": "",
+    "r": "Ligado, o sabre de luz modificado emite luz plena num raio de 6 m e penumbra por mais 6 m. Além disso, no primeiro ataque do seu turno, pode mudar o dano do sabre para fogo até o início do seu próximo turno. Usos iguais ao mod. de INT (mínimo 1), recuperados no descanso curto ou longo. Incompatível com outras conversões."
+   },
+   "burn_through": {
+    "nome": "Queima Profunda",
+    "req": "",
+    "r": "Ao conseguir um acerto crítico com o sabre de luz modificado, você tem vantagem na próxima jogada de ataque contra a mesma criatura."
+   },
+   "comfortable_handle": {
+    "nome": "Cabo Confortável",
+    "req": "",
+    "r": "O sabre de luz modificado ganha a propriedade acuidade."
+   },
+   "crossguard": {
+    "nome": "Guarda-Mão",
+    "req": "",
+    "r": "Empunhando o sabre de luz modificado, você tem +1 na CA contra ataques com armas corpo a corpo."
+   },
+   "disruptorsaber_conversion": {
+    "nome": "Conversão em Sabre Disruptor",
+    "req": "",
+    "r": "O sabre de luz modificado emite uma luz verde doentia e perde a propriedade luminosa. Além disso, no primeiro ataque do seu turno, pode mudar o dano do sabre para ácido até o início do seu próximo turno. Usos iguais ao mod. de INT (mínimo 1), recuperados no descanso curto ou longo. Incompatível com outras conversões."
+   },
+   "extended_beam": {
+    "nome": "Feixe Estendido",
+    "req": "",
+    "r": "O sabre de luz modificado ganha a propriedade alcance."
+   },
+   "greatsaber_array": {
+    "nome": "Matriz de Montante",
+    "req": "",
+    "r": "O sabre de luz modificado ganha a propriedade duas mãos, e o dado de dano dele sobe para 1d12."
+   },
+   "magnetic_lock_grip": {
+    "nome": "Empunhadura Magnética",
+    "req": "",
+    "r": "Empunhando o sabre de luz modificado, você tem vantagem em testes de atributo e salvaguardas para desarmar ou evitar ser desarmado."
+   },
+   "returning_weapon": {
+    "nome": "Arma Retornável",
+    "req": "",
+    "r": "Uma corrente retrátil dá ao sabre de luz modificado a propriedade arremesso (alcance 6/18 m), e ele volta à sua mão logo depois de arremessado."
+   },
+   "truelight_attachment": {
+    "nome": "Acessório de Luz Verdadeira",
+    "req": "Acessório de Lanterna",
+    "r": "Com uma ação bônus, por 1 minuto sua plataforma de guerra eletrônica dissipa ilusões e revela criaturas invisíveis, como visão verdadeira. Recarrega no descanso curto ou longo."
+   },
+   "advanced_grounding_system": {
+    "nome": "Aterramento Avançado",
+    "req": "Aterramento Protótipo",
+    "r": "Você tem resistência a dano elétrico."
+   },
+   "advanced_hardening": {
+    "nome": "Blindagem Iônica Avançada",
+    "req": "Blindagem Iônica",
+    "r": "Você tem resistência a dano de íon."
+   },
+   "advanced_ionizing_phased_array": {
+    "nome": "Matriz Faseada Ionizante Avançada",
+    "req": "Matriz Faseada Ionizante Protótipo",
+    "r": "Com o Campo Ionizante ativo, seus poderes de tecnologia e habilidades de classe ignoram a resistência a dano de íon das criaturas no alcance do campo e tratam a imunidade delas como resistência. Além disso, a Matriz Faseada Ionizante dispara uma quarta rajada."
+   },
+   "advanced_jamming_phased_array": {
+    "nome": "Matriz Faseada de Interferência Avançada",
+    "req": "Matriz Faseada de Interferência Protótipo",
+    "r": "Com o Campo de Interferência ativo, toda criatura hostil dentro dele que esteja concentrada num poder faz uma salvaguarda de CON ao fim de cada turno dela para manter a concentração."
+   },
+   "advanced_targeting_phased_array": {
+    "nome": "Matriz Faseada de Mira Avançada",
+    "req": "Matriz Faseada de Mira Protótipo",
+    "r": "Com o Campo de Mira ativo, você pode usar uma ação para permitir que aliados dentro dele, até seu mod. de INT (mínimo 1), usem a reação para fazer um ataque à distância com arma contra um único alvo que você veja. Recarrega no descanso curto ou longo."
+   },
+   "redundant_circuits": {
+    "nome": "Circuitos Redundantes",
+    "req": "",
+    "r": "Você pode manter dois campos ativos ao mesmo tempo."
+   },
+   "ai_amplifier": {
+    "nome": "Amplificador com IA",
+    "req": "",
+    "r": "Bônus em ataques de tecnologia corpo a corpo: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "ai_rangefinder": {
+    "nome": "Telêmetro com IA",
+    "req": "",
+    "r": "Bônus em ataques de tecnologia à distância: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "fadecasting_controller": {
+    "nome": "Controlador de Esvaecimento",
+    "req": "",
+    "r": "Bônus na CD de tecnologia dos seus poderes que pedem salvaguarda de FOR ou CON: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "ionizing_phased_array": {
+    "nome": "Matriz Faseada Ionizante",
+    "req": "",
+    "r": "Com o Campo Ionizante ativo, você pode usar uma ação para disparar duas rajadas contra alvos dentro dele, o mesmo ou diferentes. Cada uma é um ataque de tecnologia à distância separado e causa 1d6 de dano de íon."
+   },
+   "rendcasting_controller": {
+    "nome": "Controlador de Ruptura",
+    "req": "",
+    "r": "Bônus na CD de tecnologia dos seus poderes que pedem salvaguarda de DES ou INT: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "sensor_scramblers": {
+    "nome": "Embaralhadores de Sensores",
+    "req": "",
+    "r": "Por 10 minutos, todas as criaturas a até 3 m de você, com o que vestem e carregam, não são detectadas por sensores eletrônicos e câmeras. A visão comum ainda as enxerga. Uma vez por descanso longo."
+   },
+   "targeting_phased_array": {
+    "nome": "Matriz Faseada de Mira",
+    "req": "",
+    "r": "Com o Campo de Mira ativo, você pode usar uma ação para escolher criaturas visíveis a até 18 m, até seu mod. de INT (mínimo 1), que fazem salvaguarda de DES. Na falha, ataques com armas à distância feitos contra elas por aliados dentro do campo têm vantagem até o início do seu próximo turno."
+   },
+   "withercasting_controller": {
+    "nome": "Controlador de Definhamento",
+    "req": "",
+    "r": "Bônus na CD de tecnologia dos seus poderes que pedem salvaguarda de SAB ou CAR: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "x_ray_targeting": {
+    "nome": "Mira de Raio X",
+    "req": "",
+    "r": "Seus ataques com arma e poderes de tecnologia causam dano dobrado em constructos."
+   },
+   "prototype_ionizing_phased_array": {
+    "nome": "Matriz Faseada Ionizante Protótipo",
+    "req": "Matriz Faseada Ionizante",
+    "r": "Com o Campo Ionizante ativo, ao conjurar um poder de tecnologia ou usar uma habilidade de classe que afete outras criaturas dentro do campo, escolha até 1 + círculo do poder delas: passam automaticamente na salvaguarda e não sofrem dano se o sucesso o reduziria à metade. Além disso, a Matriz Faseada Ionizante dispara uma terceira rajada."
+   },
+   "prototype_jamming_phased_array": {
+    "nome": "Matriz Faseada de Interferência Protótipo",
+    "req": "Matriz Faseada de Interferência",
+    "r": "Com o Campo de Interferência ativo, quando uma criatura dentro dele tentar conjurar um poder de tecnologia, use a reação para conjurar Anulação Tecnológica no 3º círculo sem gastar pontos, somando seu bônus de proficiência ao teste de conjuração. Recarrega no descanso curto ou longo."
+   },
+   "prototype_targeting_phased_array": {
+    "nome": "Matriz Faseada de Mira Protótipo",
+    "req": "Matriz Faseada de Mira",
+    "r": "Com o Campo de Mira ativo, você pode usar uma ação para conjurar Embaralhar Interface no 3º círculo sem gastar pontos de tecnologia. Recarrega no descanso curto ou longo."
+   },
+   "prototype_transmitter": {
+    "nome": "Transmissor Protótipo",
+    "req": "",
+    "r": "Ao ativar um campo, você pode dobrar o raio dele. Uma vez por descanso longo."
+   },
+   "stealth_field_generator": {
+    "nome": "Gerador de Campo Furtivo",
+    "req": "",
+    "r": "Com uma ação bônus, você liga ou desliga uma camuflagem na plataforma de guerra eletrônica. Por 1 minuto, tem vantagem em testes de DES (Furtividade) que dependam da visão; acaba antes se você atacar ou conjurar um poder da Força ou de tecnologia. Recarrega no descanso curto ou longo."
+   },
+   "droid_restraints": {
+    "nome": "Contenção de Droides",
+    "req": "",
+    "r": "Você instala travas de contenção na metade do tempo. Nas que controlar, pode usar sua CD de tecnologia no lugar da CD do item, se for maior."
+   },
+   "flashlight_attachment": {
+    "nome": "Acessório de Lanterna",
+    "req": "",
+    "r": "Com uma ação bônus, você liga ou desliga uma lanterna na plataforma de guerra eletrônica, que ilumina com luz plena um cone de 18 m."
+   },
+   "grounding_system": {
+    "nome": "Sistema de Aterramento",
+    "req": "",
+    "r": "Você tem vantagem em salvaguardas contra dano elétrico."
+   },
+   "hacked_communications": {
+    "nome": "Comunicações Invadidas",
+    "req": "",
+    "r": "Com uma ação bônus, escolha quantas quiser entre as criaturas visíveis a até 18 m que tenham comunicadores ou aparelhos parecidos. Cada uma passa numa salvaguarda de CON ou sofre dano sônico igual ao seu mod. de INT (mínimo 1) e tem os aparelhos de comunicação desligados até serem reiniciados. Recarrega no descanso curto ou longo."
+   },
+   "hardening": {
+    "nome": "Blindagem Iônica",
+    "req": "",
+    "r": "Você tem vantagem em salvaguardas contra dano de íon."
+   },
+   "jamming_phased_array": {
+    "nome": "Matriz Faseada de Interferência",
+    "req": "",
+    "r": "Com o Campo de Interferência ativo, você pode usar uma ação para escolher criaturas concentradas em poderes dentro dele, até seu mod. de INT (mínimo 1), que fazem salvaguarda de concentração. Se ao menos uma perder a concentração, use a reação para causar a todas que a perderam dano de íon igual ao seu mod. de INT."
+   },
+   "miniaturized_repulsor_coils": {
+    "nome": "Bobinas Repulsoras Miniaturizadas",
+    "req": "",
+    "r": "Sua plataforma de guerra eletrônica guarda até 9 kg em no máximo 0,03 m³ (um cubo de 30 cm), que não contam na sua carga."
+   },
+   "song_flow": {
+    "nome": "Fluxo Musical",
+    "req": "",
+    "r": "Tocando uma canção aprimorada, você pode usar uma ação bônus para trocá-la por outra."
+   },
+   "enthralling_performance": {
+    "nome": "Apresentação Fascinante",
+    "req": "Melodia Hipnótica",
+    "r": "Durante uma canção aprimorada, a criatura que a ouça e tente atacar você pela primeira vez num turno faz salvaguarda de CAR. Na falha, não pode atacar você neste turno e precisa escolher outro alvo, ou perde o ataque. No sucesso, pode atacar, mas tem desvantagem nas salvaguardas contra seus poderes e habilidades no seu próximo turno. Uma vez por descanso longo."
+   },
+   "long_range_noise": {
+    "nome": "Som de Longo Alcance",
+    "req": "",
+    "r": "O raio das suas canções sobe para 36 m. Poderes de tecnologia conjurados com o instrumento modificado que causem dano sônico e tenham alcance de 3 m ou mais também passam a alcançar 36 m."
+   },
+   "advanced_battle_enhancement": {
+    "nome": "Aprimoramento de Batalha Avançado",
+    "req": "Aprimoramento de Batalha Protótipo",
+    "r": "Tocando a Canção de Batalha, seus poderes de tecnologia e habilidades de classe ignoram a resistência a dano sônico das criaturas que ouçam você no alcance da canção e tratam a imunidade delas como resistência. Além disso, o Aprimoramento da Canção de Batalha dispara uma quarta rajada."
+   },
+   "advanced_disruption_enhancement": {
+    "nome": "Aprimoramento de Disrupção Avançado",
+    "req": "Aprimoramento de Disrupção Protótipo",
+    "r": "Tocando a Canção de Disrupção, toda criatura hostil no alcance que ouça você e esteja concentrada num poder faz uma salvaguarda de CON ao fim de cada turno dela para manter a concentração."
+   },
+   "advanced_support_enhancement": {
+    "nome": "Aprimoramento de Apoio Avançado",
+    "req": "Aprimoramento de Apoio Protótipo",
+    "r": "Tocando a Canção de Apoio, aliados somam seu mod. de INT (mínimo +1) às salvaguardas contra a morte. Se o total chegar a 20 ou mais, a criatura recupera 1 PV."
+   },
+   "overwhelming_soundwaves": {
+    "nome": "Ondas Sonoras Avassaladoras",
+    "req": "",
+    "r": "Enquanto você toca, uma esfera de 4,5 m de raio ao seu redor é terreno difícil para as criaturas que escolher. Com uma ação, pode obrigar cada uma das afetadas a fazer salvaguarda de CON; na falha, sofre 3d8 de dano sônico."
+   },
+   "battle_song_enhancement": {
+    "nome": "Aprimoramento da Canção de Batalha",
+    "req": "",
+    "r": "Tocando a Canção de Batalha, você pode usar uma ação para disparar duas rajadas, contra o mesmo alvo ou alvos diferentes. Cada uma é um ataque de poder à distância separado, com alcance igual ao raio da canção, e causa 1d8 de dano sônico."
+   },
+   "disruption_song_enhancement": {
+    "nome": "Aprimoramento da Canção de Disrupção",
+    "req": "",
+    "r": "Tocando a Canção de Disrupção, você pode usar uma ação para escolher criaturas concentradas em poderes que ouçam você no alcance da canção, até seu mod. de INT (mínimo 1), que fazem salvaguarda de concentração. Se ao menos uma perder a concentração, use a reação para causar a todas que a perderam dano igual ao seu mod. de INT."
+   },
+   "magnifying_device": {
+    "nome": "Dispositivo Ampliador",
+    "req": "",
+    "r": "Usando o instrumento como foco tecnológico, bônus nas jogadas de ataque de tecnologia: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "shock_mount": {
+    "nome": "Suporte Antichoque",
+    "req": "",
+    "r": "Usando o instrumento como foco tecnológico, bônus na sua CD de tecnologia: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "support_song_enhancement": {
+    "nome": "Aprimoramento da Canção de Apoio",
+    "req": "",
+    "r": "Tocando a Canção de Apoio, seus poderes de tecnologia que restauram PV ou concedem PV temporários dão um extra igual ao seu mod. de INT (mínimo +1)."
+   },
+   "inaudible_casting": {
+    "nome": "Conjuração Inaudível",
+    "req": "Melodias Simples",
+    "r": "Ao conjurar um poder de tecnologia ou usar uma habilidade que exija tocar o instrumento modificado, você pode fazê-lo em silêncio: criaturas têm desvantagem em testes de INT (Investigação) e SAB (Percepção) baseados na audição para notar que você conjurou."
+   },
+   "prototype_battle_enhancement": {
+    "nome": "Aprimoramento de Batalha Protótipo",
+    "req": "Aprimoramento da Canção de Batalha",
+    "r": "Tocando a Canção de Batalha, ao conjurar um poder de tecnologia ou usar uma habilidade de classe que afete outras criaturas no raio da canção, escolha até 1 + círculo do poder delas: passam automaticamente na salvaguarda e não sofrem dano se o sucesso o reduziria à metade. Além disso, o Aprimoramento da Canção de Batalha dispara uma terceira rajada."
+   },
+   "prototype_disruption_enhancement": {
+    "nome": "Aprimoramento de Disrupção Protótipo",
+    "req": "Aprimoramento da Canção de Disrupção",
+    "r": "Tocando a Canção de Disrupção, quando uma criatura visível que ouça você tentar conjurar um poder, use a reação para conjurar Anulação Tecnológica no 3º círculo. Assim, ela funciona contra poderes de tecnologia e da Força, e você soma seu bônus de proficiência ao teste de conjuração. Recarrega no descanso curto ou longo."
+   },
+   "prototype_support_enhancement": {
+    "nome": "Aprimoramento de Apoio Protótipo",
+    "req": "Aprimoramento da Canção de Apoio",
+    "r": "Ao usar a Aptidão Potente da Canção de Apoio na salvaguarda de um aliado, ele não sofre dano se passar e sofre só metade se falhar."
+   },
+   "finding_my_way": {
+    "nome": "Achando o Caminho",
+    "req": "Embalo",
+    "r": "Tocando uma canção aprimorada, quando uma criatura for fazer um ataque corpo a corpo contra você, use a reação para se mover 1,5 m sem provocar ataques de oportunidade e impor desvantagem à jogada. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "hypnotic_melody": {
+    "nome": "Melodia Hipnótica",
+    "req": "",
+    "r": "Com uma ação e o instrumento modificado em mãos, você começa uma música hipnótica e escolhe criaturas até seu mod. de INT. As que a ouvirem por 1 minuto inteiro passam numa salvaguarda de SAB ou ficam enfeitiçadas por você por 1 minuto. Ninguém percebe a tentativa, nem quem passou, nem quem falhou depois que o efeito acaba. Recarrega no descanso curto ou longo."
+   },
+   "restful_melody": {
+    "nome": "Melodia Repousante",
+    "req": "",
+    "r": "Você toca durante um descanso curto. Você e cada aliado que ouvir e recuperar PV ao fim dele recuperam 1d6 PV a mais (1d8 no nível 9, 1d10 no 13 e 1d12 no 17)."
+   },
+   "rush": {
+    "nome": "Embalo",
+    "req": "",
+    "r": "Tocando uma canção aprimorada, seu deslocamento aumenta em 3 m e ataques de oportunidade contra você têm desvantagem."
+   },
+   "sharp_noise": {
+    "nome": "Ruído Agudo",
+    "req": "",
+    "r": "Com uma ação e o instrumento modificado em mãos, escolha uma criatura que você veja. Se ouvir você, ela passa numa salvaguarda de CON ou sofre 1d4 de dano sônico e tem desvantagem na próxima jogada de ataque até o fim do próximo turno dela. O dano sobe para 2d4 no nível 5, 3d4 no 11 e 4d4 no 17."
+   },
+   "simple_melodies": {
+    "nome": "Melodias Simples",
+    "req": "",
+    "r": "Segurando o instrumento modificado sem tocar uma canção, você pode conjurar um poder de tecnologia como se usasse a Amplitude Potente, trocando o dano por sônico, desde que ela pudesse alterar o dano dele. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "sonar_pulse": {
+    "nome": "Pulso de Sonar",
+    "req": "",
+    "r": "Com uma ação e o instrumento modificado em mãos, você solta uma onda sonora. Por 1 minuto, tem vantagem em testes de SAB (Percepção) e INT (Investigação) para achar portas ocultas, armadilhas ou criaturas invisíveis. Recarrega no descanso curto ou longo."
+   },
+   "piercing_gel": {
+    "nome": "Gel Penetrante",
+    "req": "Gel Luminoso",
+    "r": "O gel luminoso passa a dissipar ilusões e revelar criaturas invisíveis, como visão verdadeira."
+   },
+   "biochemist_s_amplifer": {
+    "nome": "Amplificador do Bioquímico",
+    "req": "",
+    "r": "Usando a mochila de bioquímico como foco tecnológico, bônus nas jogadas de ataque de tecnologia: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "biochemist_s_inhibitor": {
+    "nome": "Inibidor do Bioquímico",
+    "req": "",
+    "r": "Usando a mochila de bioquímico como foco tecnológico, bônus na sua CD de tecnologia: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "expanded_chemicals_combustibles": {
+    "nome": "Químicos Expandidos: Combustíveis",
+    "req": "",
+    "r": "Toque do Bioquímico e Misturas Potentes também funcionam quando você causa dano de fogo com um poder de tecnologia ou habilidade de classe. Além disso, quando uma criatura falhar na salvaguarda de DES contra a Mistura Corrosiva, você pode trocar o dano por fogo; se trocar, cada criatura a até 1,5 m do alvo sofre dano de fogo igual ao seu mod. de INT. Três usos dessa troca, mais um nos níveis 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "expanded_chemicals_cryogenics": {
+    "nome": "Químicos Expandidos: Criogênicos",
+    "req": "",
+    "r": "Toque do Bioquímico e Misturas Potentes também funcionam quando você causa dano de frio com um poder de tecnologia ou habilidade de classe. Além disso, quando uma criatura falhar na salvaguarda de CON contra a Mistura Nociva, você pode trocar o dano por frio; se trocar, ela ganha 1 nível de lento até o início do seu próximo turno. Três usos dessa troca, mais um nos níveis 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "expanded_chemicals_restorative": {
+    "nome": "Químicos Expandidos: Restauradores",
+    "req": "",
+    "r": "Toque do Bioquímico e Misturas Potentes também funcionam quando você restaura PV com um poder de tecnologia ou habilidade de classe. Além disso, ao conceder PV temporários com a Mistura Revigorante, você pode restaurar a mesma quantidade de PV da criatura. Três usos dessa cura, mais um nos níveis 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "persistent_chemicals": {
+    "nome": "Químicos Persistentes",
+    "req": "",
+    "r": "Ao usar o Toque do Bioquímico, escolha uma criatura que sofreu o dano. No início de cada turno dela, ela faz salvaguarda de CON: na falha, sofre dano do mesmo tipo igual ao seu mod. de INT e tem desvantagem em jogadas de ataque até o início do próximo turno dela; no sucesso, o efeito acaba e ela fica imune a ele por 1 dia. Recarrega no descanso curto ou longo."
+   },
+   "kolto_aerosol": {
+    "nome": "Kolto em Aerossol",
+    "req": "",
+    "r": "Criaturas que passarem um descanso longo inteiro a até 9 m de você recuperam todos os Dados de Vida gastos, em vez de metade, e são curadas de venenos e doenças."
+   },
+   "chemical_counteragents": {
+    "nome": "Contra-agentes Químicos",
+    "req": "",
+    "r": "Escolha um tipo de dano que se beneficie do Toque do Bioquímico e das Misturas Potentes: vestindo a mochila de bioquímico modificada, você tem resistência a ele. Pode ser escolhida várias vezes, com um tipo diferente a cada vez."
+   },
+   "countertoxin": {
+    "nome": "Contratoxina",
+    "req": "",
+    "r": "Quando você ou um aliado a até 9 m estiver envenenado, você pode usar a reação no seu turno para encerrar a condição; a criatura fica imune a ela por 1 minuto. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "detachable_distribution_system": {
+    "nome": "Distribuidor Destacável",
+    "req": "",
+    "r": "Com uma ação bônus, você arremessa um segundo distribuidor num ponto a até 9 m + 1,5 m × mod. de FOR. Ele funciona por 1 minuto e depois só volta a ser usado quando você o recolher com uma ação. Enquanto ele estiver a até 30 m, ao ativar seu distribuidor com uma ação, você pode afetar cada criatura a até 1,5 m do destacável. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "drone_distribution_system": {
+    "nome": "Distribuidor por Drone",
+    "req": "",
+    "r": "Ao ativar seu distribuidor com uma ação, você pode fazer o droide da sua Interface com Droide Rastreador entregar a mistura, se ele estiver a até 30 m de você; ele gasta a reação dele. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "expanded_mixtures_adhesive": {
+    "nome": "Misturas Expandidas: Adesiva",
+    "req": "",
+    "r": "Nova mistura do distribuidor: o alvo faz salvaguarda de FOR (com vantagem se for Grande ou maior) ou ganha 4 níveis de lento até o início do seu próximo turno. No turno dele, pode usar uma ação para repetir a salvaguarda e encerrar o efeito no sucesso."
+   },
+   "expanded_mixtures_blinding": {
+    "nome": "Misturas Expandidas: Cegante",
+    "req": "",
+    "r": "Nova mistura do distribuidor: o alvo faz salvaguarda de CON ou fica cego até o início do seu próximo turno."
+   },
+   "expanded_mixtures_hallucinogenic": {
+    "nome": "Misturas Expandidas: Alucinógena",
+    "req": "",
+    "r": "Nova mistura do distribuidor: o alvo faz salvaguarda de INT ou, até o fim do seu próximo turno, vê todas as criaturas como inimigas. Ele escolhe os alvos dos seus ataques, poderes e habilidades ao acaso entre as criaturas que vê no alcance, e faz ataque de oportunidade sempre que um inimigo o provocar, se puder. Repete a salvaguarda a cada dano sofrido, encerrando o efeito no sucesso. Não afeta droides nem constructos."
+   },
+   "explosive_distribution_system": {
+    "nome": "Distribuidor Explosivo",
+    "req": "",
+    "r": "Ao ativar seu distribuidor com uma ação, você pode afetar cada criatura numa esfera de 3 m de raio centrada num ponto visível a até 9 m. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "injection_apparatus": {
+    "nome": "Aparelho de Injeção",
+    "req": "",
+    "r": "A mochila ganha um injetor de pulso: vibroarma simples com acuidade e leve, que causa 1d4 de dano cinético. Ele não ocupa a mão, mas só pode ser usado com ela livre. Ao acertar com ele, você pode ativar o distribuidor e aplicar uma mistura no alvo, que tem desvantagem na salvaguarda contra ela."
+   },
+   "inoculation": {
+    "nome": "Inoculação",
+    "req": "",
+    "r": "Você fica imune à condição envenenado e a doenças."
+   },
+   "integrated_eva_functionality": {
+    "nome": "Traje Espacial Integrado",
+    "req": "",
+    "r": "Vestindo a mochila de bioquímico modificada, você fica protegido de ambientes perigosos como se usasse um traje espacial (EVA)."
+   },
+   "long_range_distribution_system": {
+    "nome": "Distribuidor de Longo Alcance",
+    "req": "",
+    "r": "Ao ativar seu distribuidor com uma ação, você pode aumentar o alcance para 18 m. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "luminous_gel": {
+    "nome": "Gel Luminoso",
+    "req": "",
+    "r": "Com uma ação, você cobre com gel um item, objeto ou área de até 1,5 m de lado. Por 1 hora, ele emite luz plena num raio de 3 m e penumbra por mais 3 m; você pode apagá-lo com uma ação bônus."
+   },
+   "oil_spill": {
+    "nome": "Derramar Óleo",
+    "req": "",
+    "r": "Com uma ação, você conjura Mancha de Óleo sem gastar pontos de tecnologia. Assim, o poder não exige concentração e dura todo o tempo previsto. Recarrega no descanso curto ou longo."
+   },
+   "self_injection_module": {
+    "nome": "Módulo de Autoinjeção",
+    "req": "",
+    "r": "Ao sofrer dano que não reduza você a 0 PV, use a reação e gaste um Dado de Vida para recuperar PV."
+   },
+   "smart_dispersal_system": {
+    "nome": "Dispersão Inteligente",
+    "req": "",
+    "r": "Ao ativar o distribuidor, escolha criaturas até seu mod. de INT: elas passam automaticamente nas salvaguardas contra suas misturas."
+   },
+   "spray_distribution_system": {
+    "nome": "Distribuidor em Jato",
+    "req": "",
+    "r": "Ao ativar seu distribuidor com uma ação, você pode afetar cada criatura num cone de 4,5 m. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso curto ou longo."
+   },
+   "active_camouflage_core": {
+    "nome": "Núcleo de Camuflagem Ativa",
+    "req": "",
+    "r": "Com uma ação, você conjura Infiltrar em si mesmo, usando INT como atributo de conjuração e sem precisar de concentração."
+   },
+   "skills_enhancement_package": {
+    "nome": "Pacote de Aprimoramento de Perícias",
+    "req": "",
+    "r": "Ao fazer um teste de atributo com uma perícia em que é proficiente, você pode rolar 1d4 e somar ao total."
+   },
+   "auto_defibrillator": {
+    "nome": "Autodesfibrilador",
+    "req": "Torso Resistente",
+    "r": "O valor de CON do seu Torso Resistente aumenta em 2. Além disso, se cair a 0 PV sem morrer na hora, você pode ficar com 1 PV. Isso funciona uma vez por descanso longo."
+   },
+   "fadecasting_inhibitor": {
+    "nome": "Inibidor de Esvaecimento",
+    "req": "",
+    "r": "Usando o corpo como foco tecnológico, bônus na CD de tecnologia dos poderes que pedem salvaguarda de FOR ou CON: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "integrated_subdermal_armor": {
+    "nome": "Armadura Subdérmica Integrada",
+    "req": "",
+    "r": "Sem armadura, sua CA é 13 + mod. de DES."
+   },
+   "mighty_prowess_enabler": {
+    "nome": "Potencializador de Força",
+    "req": "Braço Robusto",
+    "r": "O valor de FOR do seu Braço Robusto aumenta em 2, e você conta como proficiente com qualquer arma empunhada com ele. Se a arma exigir duas mãos e você já não for proficiente nela, soma só metade do bônus de proficiência ao ataque, a menos que a empunhe com dois desses braços. Pode ser escolhida várias vezes, uma por braço."
+   },
+   "rendcasting_inhibitor": {
+    "nome": "Inibidor de Ruptura",
+    "req": "",
+    "r": "Usando o corpo como foco tecnológico, bônus na CD de tecnologia dos poderes que pedem salvaguarda de DES ou INT: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "swift_gait_attuner": {
+    "nome": "Sintonizador de Passo Ágil",
+    "req": "Pernas Céleres",
+    "r": "O valor de DES das suas Pernas Céleres aumenta em 2, e você ganha proficiência em salvaguardas de DES."
+   },
+   "vector_amplifier": {
+    "nome": "Amplificador Vetorial",
+    "req": "",
+    "r": "Usando o corpo como foco tecnológico, bônus em ataques de tecnologia corpo a corpo: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "vector_rangefinder": {
+    "nome": "Telêmetro Vetorial",
+    "req": "",
+    "r": "Usando o corpo como foco tecnológico, bônus em ataques de tecnologia à distância: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "voice_synthesizer": {
+    "nome": "Sintetizador de Voz",
+    "req": "",
+    "r": "Substitui sua garganta. Você imita com perfeição qualquer voz ouvida no último mês e traduz conversas faladas entre até 5 idiomas, trocáveis ao se conectar a um droide de protocolo ou computador adequado. Além disso, pode somar o mod. de INT a testes de CAR (Enganação) para mentir a outra criatura."
+   },
+   "withercasting_inhibitor": {
+    "nome": "Inibidor de Definhamento",
+    "req": "",
+    "r": "Usando o corpo como foco tecnológico, bônus na CD de tecnologia dos poderes que pedem salvaguarda de SAB ou CAR: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "powered_harpoon_hand": {
+    "nome": "Mão-Arpão Energizada",
+    "req": "Mão-Arpão",
+    "r": "Com a mão-arpão lançada, ao conjurar um poder de tecnologia de alcance de toque, você pode fazer a mão entregar o poder como se ela o tivesse conjurado."
+   },
+   "survival_and_surveillance_implant": {
+    "nome": "Implante de Sobrevivência e Vigilância",
+    "req": "",
+    "r": "Substitui seus olhos e rosto. Com uma ação bônus, você ativa um modo, que desliga o anterior.\nComunicações: comunicador de cabeça com codificador, que cifra mensagens para um receptor escolhido; você não pode ser ensurdecido.\nInterceptador: bloqueador de comunicação, rastreador holográfico e codificador de bolso.\nRespirador: vantagem em salvaguardas para não ser envenenado e resistência a dano venenoso."
+   },
+   "anti_dazzle_ocular_implant": {
+    "nome": "Implante Ocular Antiofuscante",
+    "req": "",
+    "r": "Substitui seus olhos. Você é imune à condição cego, liga e desliga a visão quando quiser e tem um hologravador nos olhos: lembra com perfeição tudo o que viu nos últimos 7 dias."
+   },
+   "brawny_arm_prosthesis": {
+    "nome": "Braço Robusto",
+    "req": "",
+    "r": "Substitui um braço. Em testes, ataques e salvaguardas de FOR feitos só com ele, seu valor de FOR conta como 15; se usar mais do que esse braço, conta a média entre o valor dele e o seu. Pode ser escolhida várias vezes."
+   },
+   "celerity_leg_prosthesis": {
+    "nome": "Pernas Céleres",
+    "req": "",
+    "r": "Substitui as duas pernas. Para o bônus de DES na CA e nas salvaguardas, seu valor de DES conta como 15 (sem efeito se já for 15 ou mais). Você também pode usar esse valor em testes de atributo e ataques feitos com as pernas."
+   },
+   "detachable_eye": {
+    "nome": "Olho Destacável",
+    "req": "",
+    "r": "Substitui um olho. Com uma ação, você o tira ou recoloca. Solto, ele ganha oito perninhas e tem deslocamento 4,5 m, CA 10 e 1 PV; se for destruído, só volta após um descanso longo. Com uma ação no seu turno, você o move até o deslocamento dele, se estiver a até 9 m de você. Você vê pelos dois olhos ao mesmo tempo, ou usa uma ação para ver só por um. Pode ser escolhida várias vezes."
+   },
+   "detachable_hand": {
+    "nome": "Mão Destacável",
+    "req": "",
+    "r": "Substitui uma mão. Com uma ação, você a solta ou encaixa. Solta, ela tem deslocamento 4,5 m, CA 10 e 1 PV; se for destruída, só volta após um descanso longo. Com uma ação no seu turno, você a controla a até 9 m: ela se move até o deslocamento dela e pode manipular um objeto, abrir porta ou recipiente destrancado, guardar ou pegar um item num recipiente aberto ou despejar um conteúdo. Pode ser escolhida várias vezes."
+   },
+   "hardy_torso_prosthesis": {
+    "nome": "Torso Resistente",
+    "req": "",
+    "r": "Substitui seu torso. Seu valor de CON passa a ser 13, e você tem vantagem em salvaguardas contra veneno."
+   },
+   "harpoon_hand": {
+    "nome": "Mão-Arpão",
+    "req": "",
+    "r": "Substitui uma mão, que vira arpão: ataque à distância com arma (alcance 9/18 m) contra superfície, objeto ou criatura, com 1d6 de dano cinético. O arpão fica cravado no alvo, ligado a você por um cabo de 18 m; a criatura pode usar uma ação e um teste de FOR para tirá-lo. Com uma ação bônus, o carretel puxa você até um alvo maior que você ou traz até você um do seu tamanho ou menor; soltar o cabo não custa ação. Depois de usar, a mão só volta a funcionar quando você a recolher e encaixar com uma ação. Pode ser escolhida várias vezes."
+   },
+   "iridonian_grav_lev_hand": {
+    "nome": "Mão Gravitacional Iridoniana",
+    "req": "",
+    "r": "Substitui uma mão. Ataques desarmados com esse braço causam 1d4 de dano de íon, e sua capacidade de carga e o peso que empurra, arrasta ou ergue dobram. Seus ataques desarmados também causam dano dobrado em estruturas de energia. Pode ser escolhida várias vezes."
+   },
+   "magnetic_forearm_enhancement": {
+    "nome": "Antebraço Magnético",
+    "req": "",
+    "r": "Substitui um antebraço. Ataques desarmados com essa mão têm a propriedade alcance. Pode ser escolhida várias vezes."
+   },
+   "nighthawk_ocular_implant": {
+    "nome": "Implante Ocular Falcão Noturno",
+    "req": "",
+    "r": "Substitui seus olhos. Com uma ação bônus, você liga ou desliga o implante; ligado, dá visão no escuro de 36 m."
+   },
+   "sound_dampeners": {
+    "nome": "Abafadores de Som",
+    "req": "",
+    "r": "Substitui seus ouvidos. Você é imune à condição surdo, liga e desliga a audição quando quiser e tem um tradutor pessoal para entender (não falar) até 15 idiomas, trocáveis ao se conectar a um droide de protocolo ou computador adequado."
+   },
+   "surveillance_implant": {
+    "nome": "Implante de Vigilância",
+    "req": "",
+    "r": "Substitui seu rosto. Inclui um comunicador de cabeça com codificador, que cifra automaticamente as mensagens enviadas a um comunicador ou receptor escolhido."
+   },
+   "elemental_ingenuity": {
+    "nome": "Engenhosidade Elemental",
+    "req": "",
+    "r": "Ao conjurar um poder que cause dano de fogo, elétrico ou de frio, gaste 1 ponto de tecnologia a mais para trocar o tipo por outro desses três."
+   },
+   "elemental_shielding": {
+    "nome": "Proteção Elemental",
+    "req": "Amplificador Criogênico, Amplificador Explosivo ou Amplificador Elétrico",
+    "r": "Você tem resistência aos tipos de dano dos amplificadores que tiver instalados (frio, fogo ou elétrico)."
+   },
+   "cryo_amplifier_mk_iii": {
+    "nome": "Amplificador Criogênico, Mk III",
+    "req": "Amplificador Criogênico, Mk II",
+    "r": "Ao gastar um uso do Amplificador Criogênico, Mk II, a criatura que falhar numa salvaguarda de CON fica contida até o início do seu próximo turno, em vez do efeito normal."
+   },
+   "electrical_amplifier_mk_iii": {
+    "nome": "Amplificador Elétrico, Mk III",
+    "req": "Amplificador Elétrico, Mk II",
+    "r": "Ao gastar um uso do Amplificador Elétrico, Mk II, a criatura que falhar na salvaguarda de CON fica atordoada até o início do seu próximo turno, em vez de chocada."
+   },
+   "elemental_ingenuity_mk_ii": {
+    "nome": "Engenhosidade Elemental, Mk II",
+    "req": "Engenhosidade Elemental",
+    "r": "Ao conjurar um poder que cause dano ácido, de íon, venenoso ou sônico, gaste 1 ponto de tecnologia a mais para trocar o tipo por fogo, elétrico ou frio."
+   },
+   "explosive_amplifier_mk_iii": {
+    "nome": "Amplificador Explosivo, Mk III",
+    "req": "Amplificador Explosivo, Mk II",
+    "r": "Se a criatura que você pôs em chamas com um uso do Amplificador Explosivo, Mk II sofrer dano de fogo enquanto queima, ela tem desvantagem na próxima salvaguarda de DES que fizer antes do início do próximo turno dela."
+   },
+   "frailcasting_dynamics": {
+    "nome": "Dinâmica de Fragilidade",
+    "req": "",
+    "r": "Usando a pulseira de dados como foco tecnológico, bônus na CD de tecnologia dos poderes que pedem salvaguarda de FOR ou CON: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "heightened_subroutine": {
+    "nome": "Sub-rotina Intensificada",
+    "req": "",
+    "r": "Ao conjurar um poder que peça salvaguarda, gaste 2 pontos de tecnologia a mais para dar a um alvo desvantagem na primeira salvaguarda contra ele. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "lingering_subroutine": {
+    "nome": "Sub-rotina Persistente",
+    "req": "",
+    "r": "Ao conjurar um poder de concentração, gaste 3 pontos de tecnologia a mais: se perder a concentração, o poder só acaba no fim do seu próximo turno. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "long_range_comms": {
+    "nome": "Comunicação de Longo Alcance",
+    "req": "",
+    "r": "Você conjura Mensagem sem gastar pontos de tecnologia para uma criatura com a frequência salva na sua pulseira. Uma criatura voluntária usa a ação dela para registrar a frequência; cabem até seu bônus de proficiência, e você apaga uma com uma ação."
+   },
+   "quickened_subroutine": {
+    "nome": "Sub-rotina Acelerada",
+    "req": "",
+    "r": "Ao conjurar um poder com tempo de conjuração de 1 ação, gaste 2 pontos de tecnologia a mais para conjurá-lo com uma ação bônus. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "refocused_subroutine": {
+    "nome": "Sub-rotina de Refoco",
+    "req": "",
+    "r": "Quando precisar fazer uma salvaguarda de CON para manter a concentração num poder, use a reação e gaste 2 pontos de tecnologia para passar automaticamente. Pode ser somada a outra Sub-rotina na mesma conjuração."
+   },
+   "rendcasting_dynamics": {
+    "nome": "Dinâmica de Ruptura",
+    "req": "",
+    "r": "Usando a pulseira de dados como foco tecnológico, bônus na CD de tecnologia dos poderes que pedem salvaguarda de DES ou INT: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "seeking_subroutine": {
+    "nome": "Sub-rotina Rastreadora",
+    "req": "",
+    "r": "Ao errar o ataque de um poder de tecnologia, gaste 2 pontos de tecnologia para rolar de novo, ficando com o novo resultado. Pode ser somada a outra Sub-rotina na mesma conjuração."
+   },
+   "twinned_subroutine": {
+    "nome": "Sub-rotina Gêmea",
+    "req": "",
+    "r": "Ao conjurar um poder que só possa ter um alvo e não tenha alcance pessoal, gaste pontos de tecnologia a mais iguais ao círculo dele (1 se for à vontade) para escolher um segundo alvo no alcance. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "withercasting_dynamics": {
+    "nome": "Dinâmica de Definhamento",
+    "req": "",
+    "r": "Usando a pulseira de dados como foco tecnológico, bônus na CD de tecnologia dos poderes que pedem salvaguarda de SAB ou CAR: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "cryo_amplifier_mk_ii": {
+    "nome": "Amplificador Criogênico, Mk II",
+    "req": "Amplificador Criogênico",
+    "r": "Ao causar dano a uma criatura com este amplificador, ela ganha 1 nível de lento até o fim do seu próximo turno. Se o poder já impõe níveis de lento, impõe 1 a mais. Usos iguais ao mod. de INT (mínimo 1), recuperados no descanso longo."
+   },
+   "electrical_amplifier_mk_ii": {
+    "nome": "Amplificador Elétrico, Mk II",
+    "req": "Amplificador Elétrico",
+    "r": "Ao causar dano a uma criatura com este amplificador, ela passa numa salvaguarda de CON ou fica chocada até o fim do seu próximo turno. Usos iguais ao mod. de INT (mínimo 1), recuperados no descanso longo."
+   },
+   "explosive_amplifier_mk_ii": {
+    "nome": "Amplificador Explosivo, Mk II",
+    "req": "Amplificador Explosivo",
+    "r": "Ao causar dano a uma criatura com este amplificador, ela fica em chamas (dano igual ao seu mod. de conjuração de tecnologia) até o início do próximo turno dela. Usos iguais ao mod. de INT (mínimo 1), recuperados no descanso longo."
+   },
+   "careful_subroutine": {
+    "nome": "Sub-rotina Cuidadosa",
+    "req": "",
+    "r": "Ao conjurar um poder que peça salvaguarda de outras criaturas, gaste 1 ponto de tecnologia a mais e escolha delas até seu mod. de INT (mínimo 1). As escolhidas passam automaticamente. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "distant_subroutine": {
+    "nome": "Sub-rotina Distante",
+    "req": "",
+    "r": "Ao conjurar um poder, gaste 1 ponto de tecnologia a mais para dobrar o alcance dele, se for de 1,5 m ou mais, ou para mudar alcance de toque para 9 m. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "electrical_amplifier": {
+    "nome": "Amplificador Elétrico",
+    "req": "",
+    "r": "Quando uma criatura sofrer dano elétrico de um poder de tecnologia seu que peça ataque ou salvaguarda, cause dano elétrico extra igual ao mod. de INT (mínimo +1)."
+   },
+   "elemental_absorbtion": {
+    "nome": "Absorção Elemental",
+    "req": "",
+    "r": "Você conjura Absorver Energia uma vez sem gastar pontos de tecnologia. Recarrega no descanso curto ou longo."
+   },
+   "evaluation_scanner": {
+    "nome": "Escâner de Avaliação",
+    "req": "",
+    "r": "Você conjura Analisar sem gastar pontos de tecnologia. Se o usar num foco tecnológico, descobre quais poderes de tecnologia há nele, se houver."
+   },
+   "extended_subroutine": {
+    "nome": "Sub-rotina Estendida",
+    "req": "",
+    "r": "Ao conjurar um poder com duração de 1 minuto ou mais, gaste 1 ponto de tecnologia a mais para dobrar a duração, até o máximo de 24 horas. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "hasty_translation": {
+    "nome": "Tradução Apressada",
+    "req": "",
+    "r": "Você conjura Programa de Tradução uma vez sem gastar pontos de tecnologia. Recarrega no descanso curto ou longo."
+   },
+   "improved_subroutine": {
+    "nome": "Sub-rotina Aprimorada",
+    "req": "",
+    "r": "Ao rolar o dano de um poder, gaste 1 ponto de tecnologia a mais para rolar de novo dados de dano até seu mod. de INT (mínimo 1), ficando com os novos resultados. Pode ser somada a outra Sub-rotina na mesma conjuração."
+   },
+   "pinpoint_subroutine": {
+    "nome": "Sub-rotina Precisa",
+    "req": "",
+    "r": "Ao conjurar um poder que peça salvaguarda numa área, gaste 1 ponto de tecnologia para, em vez disso, fazer um ataque de tecnologia à distância contra um único alvo no alcance. No acerto, ele sofre os efeitos como se tivesse falhado na salvaguarda. Só uma modificação de Sub-rotina por conjuração, salvo indicação contrária."
+   },
+   "thermodynamic_conservation": {
+    "nome": "Conservação Termodinâmica",
+    "req": "",
+    "r": "Uma vez por rodada, ao sofrer dano de frio, fogo ou elétrico de um poder da Força ou de tecnologia, você ganha PV temporários iguais ao dobro do círculo dele (mínimo 1), que podem absorver esse dano e duram até o fim do seu próximo turno. Com a versão Mk II do amplificador desse tipo instalada, ganha mais PV temporários iguais ao mod. de INT (mínimo 1)."
+   },
+   "voltaic_screen": {
+    "nome": "Tela Voltaica",
+    "req": "",
+    "r": "Você conjura Blindagem Voltaica uma vez sem gastar pontos de tecnologia. Recarrega no descanso curto ou longo."
+   }
+  }
+ }
+}

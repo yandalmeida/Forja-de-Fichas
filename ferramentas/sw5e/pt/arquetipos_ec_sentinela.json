@@ -1,0 +1,346 @@
+{
+ "sw_sentinela/path_of_aggression": {
+  "nome": "Caminho da Agressão",
+  "resumo": "Sentinela que carrega a arma com relâmpagos do lado sombrio e os descarrega nos inimigos.",
+  "hab": [
+   [
+    3,
+    "Ímpeto Trovejante",
+    "É imune à condição chocado, e cada nível de lento só reduz seu deslocamento em 1,5 m, a menos que o reduza a 0."
+   ],
+   [
+    3,
+    "Corte Voltaico",
+    "Aprende o poder da Força Carga de Relâmpago, sem contar no total de poderes conhecidos, e pode usar SAB ou CAR para ele. O dano elétrico desse poder aumenta em metade do mod. de SAB ou CAR (à escolha, mínimo 1), se ainda não incluir esse modificador."
+   ],
+   [
+    7,
+    "Investida Entrópica",
+    "Se se mover ao menos metade do deslocamento antes de conjurar Carga de Relâmpago, tem vantagem no ataque. Ao acertar, o relâmpago pode saltar uma segunda vez, para uma terceira criatura ao alcance ou de volta à primeira."
+   ],
+   [
+    13,
+    "Corrente Viva",
+    "Na primeira vez que causa dano no seu turno, se sofreu dano desde o começo do seu último turno, pode causar dano elétrico extra igual ao dado de Combate Cinético + metade do dano sofrido. 5 usos (6 no 17º nível) por descanso curto ou longo."
+   ],
+   [
+    18,
+    "Golpe Retaliador",
+    "Quando uma criatura a até 1,5 m o acerta com um ataque, pode usar a reação para conjurar Carga de Relâmpago contra ela."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_communion": {
+  "nome": "Caminho da Comunhão",
+  "resumo": "Sentinela ligado a um fantasma da Força, que serve de olhos, mãos e conselheiro.",
+  "hab": [
+   [
+    3,
+    "Criar o Seu Espírito",
+    "Defina com o mestre quem é o espírito: um Jedi bondoso achado nas ruínas de um templo, um Sith preso a um artefato, uma Irmã da Noite, um mestre de uma ordem esquecida. Em combate, o espírito pode entregar um ataque corpo a corpo seu como se fosse ele o atacante: precisa estar a até 30 m de você e gastar a reação dele, e usa os seus modificadores no ataque e no dano. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    3,
+    "Conexão Mística",
+    "Aprende o poder da Força Retorno Psíquico, sem contar no total de poderes conhecidos, e pode usar SAB ou CAR para ele. Ao conjurá-lo como ação e o alvo falhar na salvaguarda, pode usar o Golpe Duplo do Corpo Fortalecido pela Força. O dano psíquico dele soma o mod. de SAB ou CAR (à escolha, mínimo 1), se ainda não somar."
+   ],
+   [
+    3,
+    "Espírito Simbionte",
+    "Num ritual de 1 hora, sintoniza-se com um fantasma da Força (só um por vez; sintonizar outro rompe o vínculo atual). Você sempre o vê e ouve; ele escolhe se os outros o percebem, mas quem tem visão verdadeira sempre o vê. Ele não toca o mundo físico, atravessa paredes e barreiras não aprimoradas, tem iniciativa e turno próprios, só obedece se quiser e não ataca, mas pode usar outras ações. A até 30 m, vocês conversam por telepatia; com uma ação, você percebe pelos olhos e ouvidos dele até o começo do seu próximo turno (cego e surdo no próprio corpo); e ele pode usar a reação para entregar um poder da Força de toque que você conjura, com o seu modificador de ataque. Também o espírito pode entregar um ataque corpo a corpo seu como se fosse ele o atacante: precisa estar a até 30 m de você e gastar a reação dele, e usa os seus modificadores no ataque e no dano. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    7,
+    "Presença Invasiva",
+    "Com uma ação, o espírito toca uma criatura a até 1,5 m dele, que faz salvaguarda de SAB contra sua CD de poder universal (com vantagem se você ou seus aliados estiverem lutando com ela). Se falhar, ele habita o corpo dela por 1 minuto, e ela tem desvantagem no primeiro ataque, teste de atributo ou salvaguarda de cada turno. Ela repete a salvaguarda no fim de cada turno próprio; ao passar, expulsa o espírito e fica imune por 24 horas. Uma vez por descanso longo."
+   ],
+   [
+    13,
+    "Visão Etérea",
+    "Com o espírito a até 30 m, vocês dois têm visão verdadeira de 18 m. E, ao usar a ação para perceber pelos sentidos dele, você não fica mais cego nem surdo: acompanha os dois pontos de vista ao mesmo tempo."
+   ],
+   [
+    18,
+    "Assumir o Controle",
+    "Quem falha na salvaguarda contra a Presença Invasiva fica enfeitiçado por você enquanto ela durar. A até 30 m dele, você e o espírito têm um elo telepático para dar ordens simples (sem ação, se você estiver consciente), que ele tenta cumprir; sem novas ordens, só se defende. Com sua ação, assume controle total até o fim do seu próximo turno: ele só faz o que você decidir, e para ele usar a reação você gasta a sua também."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_ethereality": {
+  "nome": "Caminho da Etereidade",
+  "resumo": "Sentinela agarrado por aspectos misteriosos da Força, que atravessa matéria e sai de sintonia com o universo.",
+  "hab": [
+   [
+    3,
+    "Resiliência Aberrante",
+    "Aprende o poder da Força Resistência, sem contar no total de poderes conhecidos. Ele não exige concentração quando você é o alvo."
+   ],
+   [
+    3,
+    "Cinese Fortalecida pela Força",
+    "Ao usar uma opção do Corpo Fortalecido pela Força, até o fim do turno atravessa criaturas e objetos como se fossem terreno difícil. Se parar dentro de um deles, é lançado para o espaço livre mais próximo e sofre 10 de dano verdadeiro por 1,5 m empurrado."
+   ],
+   [
+    7,
+    "Fora de Alcance",
+    "Com uma ação, sai de sintonia com o universo por 1 minuto: o deslocamento dobra, ganha voo igual ao de caminhada e atravessa criaturas e objetos, mas não os afeta nem é afetado por eles. No começo de cada turno seu, rola um d20: com 11 ou mais, fica invisível com tudo o que carrega; com 10 ou menos, é só um vulto borrado (visão verdadeira sempre o enxerga). Pode encerrar no seu turno sem ação; acaba se ficar incapacitado ou morrer. Se terminar dentro de algo sólido, é lançado para o espaço livre mais próximo e sofre 10 de dano de força por 1,5 m empurrado. Uma vez por descanso curto ou longo."
+   ],
+   [
+    13,
+    "Cascata de Eventos",
+    "Tem vantagem nos ataques contra criaturas que não feriu nem afetou com um poder da Força desde o começo do seu turno anterior."
+   ],
+   [
+    18,
+    "Ser Aberrante",
+    "Não sofre as fraquezas da velhice nem envelhece por meios anormais (ainda pode morrer de velhice) e não precisa mais comer, beber nem dormir. Na primeira vez que sofre dano em cada um dos seus turnos, pode rolar o dado de Combate Cinético e reduzir o dano nesse valor."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_iron": {
+  "nome": "Caminho de Ferro",
+  "resumo": "Sentinela que leva o corpo ao auge físico, aguenta castigo e aprimora as formas de sabre.",
+  "hab": [
+   [
+    3,
+    "Treino em Formas de Combate",
+    "Aprende uma forma de sabre à escolha e ganha proficiência em todas as armas de luz e vibroarmas marciais."
+   ],
+   [
+    3,
+    "Condicionamento Físico",
+    "Ganha proficiência em armadura média ou, se já a tiver, em pesada. Com armadura leve ou média, pode usar SAB ou CAR (à escolha) no lugar de DES na CA. Seu máximo de PV sobe 3, e mais 1 a cada novo nível de sentinela."
+   ],
+   [
+    7,
+    "Égide",
+    "Ao reforçar a Deflexão, se um ataque o acertar antes do começo do seu próximo turno, reduz o dano sofrido no valor rolado para a Deflexão."
+   ],
+   [
+    7,
+    "Trespassar",
+    "Ao reforçar o Golpe Duplo, outra criatura à escolha a até 1,5 m do alvo sofre dano do mesmo tipo igual ao resultado do dado do Golpe Duplo."
+   ],
+   [
+    7,
+    "Corpo Fortalecido Aprimorado",
+    "Ao usar uma opção do Corpo Fortalecido pela Força, pode reforçá-la com um efeito extra, uma vez por turno: Égide na Deflexão, Trespassar no Golpe Duplo ou Impulso no Tempo Lento. 3 usos somados (+1 no 9º, 13º e 17º nível) por descanso curto ou longo; sem usos, pode gastar 1 ponto de Força para reforçar."
+   ],
+   [
+    7,
+    "Impulso",
+    "Ao reforçar o Tempo Lento, até o fim do turno ignora terreno difícil e se move por superfícies verticais e sobre líquidos sem cair durante o movimento."
+   ],
+   [
+    13,
+    "Dar Sequência",
+    "Ao usar a ação Atacar no seu turno, pode gastar 2 pontos de Força e abrir mão de um dos ataques para conjurar um poder da Força à vontade que peça um ataque corpo a corpo com arma."
+   ],
+   [
+    18,
+    "Maestria Cinética",
+    "Escolhe uma forma de sabre que conhece: uma vez em cada turno seu, pode usá-la sem gastar a ação bônus. 6 usos por descanso longo; sem usos, pode gastar 1 ponto de Força para fazer isso."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_meditation": {
+  "nome": "Caminho da Meditação",
+  "resumo": "Sentinela que usa a antiga meditação de batalha para fortalecer aliados e atrapalhar inimigos.",
+  "hab": [
+   [
+    3,
+    "Deflexão",
+    "Por 1 ponto de Força, quando um aliado beneficiado por um poder seu é atingido por um ataque, usa a reação e soma um dado de Combate Cinético à CA dele, o que pode fazer o ataque errar."
+   ],
+   [
+    3,
+    "Golpe Duplo",
+    "Por 1 ponto de Força, quando um aliado beneficiado por um poder seu acerta um ataque, usa a reação e causa um dado de Combate Cinético de dano extra do mesmo tipo."
+   ],
+   [
+    3,
+    "Aliados Fortalecidos pela Força",
+    "Enquanto se concentra num poder que beneficia outra criatura amigável, pode usar a reação para aplicar Deflexão, Golpe Duplo ou Tempo Lento a uma criatura beneficiada por um poder seu. Cada opção custa 1 ponto de Força."
+   ],
+   [
+    3,
+    "Conselho do Sábio",
+    "Aprende o poder da Força Orientação, sem contar no total de poderes conhecidos, e o dado dele sobe um passo (d4 para d6, d6 para d8, d8 para d10 ou d10 para d12)."
+   ],
+   [
+    3,
+    "Tempo Lento",
+    "Por 1 ponto de Força, quando um aliado beneficiado por um poder seu se move no turno dele, usa a reação e rola um dado de Combate Cinético: o deslocamento dele aumenta 1,5 m × o resultado até o fim do turno."
+   ],
+   [
+    7,
+    "Foco Inquebrável",
+    "Uma vez por descanso longo, conjura Meditação de Combate no círculo básico sem gastar pontos de Força. Enquanto se concentra nela, o dado sobe um passo no começo de cada turno seu (de d4 até d12). Nas salvaguardas de CON para manter a concentração num poder da Força, trata 9 ou menos no d20 como 10."
+   ],
+   [
+    13,
+    "Presença Turbulenta",
+    "Uma vez por descanso longo, conjura Meditação de Batalha Aprimorada no círculo básico sem gastar pontos de Força. Enquanto se concentra nela, o dado sobe um passo no começo de cada turno seu (de d6 até d12). E, uma vez por rodada, quando uma criatura rola um dado de bônus ou penalidade de um efeito seu, pode fazê-la rolar esse dado com vantagem ou desvantagem (à escolha)."
+   ],
+   [
+    18,
+    "Meditação de Batalha Lendária",
+    "Uma vez por descanso longo, conjura Meditação de Batalha Mestra sem gastar pontos de Força. Enquanto se concentra nela, o dado sobe um passo no começo de cada turno seu (de d8 até d12). Também ganha uma segunda reação por rodada, só para Aliados Fortalecidos pela Força, mas continua limitado a uma reação por turno."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_synthesis": {
+  "nome": "Caminho da Síntese",
+  "resumo": "Sentinela que mistura Força e tecnologia em efeitos que nenhuma das duas faria sozinha.",
+  "hab": [
+   [
+    3,
+    "Compreensão Sintética",
+    "Ganha proficiência em Tecnologia ou numa ferramenta à escolha. Em testes de INT (Tecnologia) ou com ferramentas, pode usar SAB ou CAR (à escolha) no lugar de INT. O dano dos seus poderes de tecnologia e do Golpe Duplo do Corpo Fortalecido pela Força pode virar dano de íon."
+   ],
+   [
+    3,
+    "Segredos da Conjuração Tecnológica",
+    "Aprende dois poderes de tecnologia de até 1º círculo, que para você são poderes universais da Força e não contam no total de poderes conhecidos. Aprende mais dois no 7º nível (até 2º círculo), no 13º (até 3º) e no 17º (até 4º). A cada nível de sentinela, pode trocar um deles por outro dentro do limite de círculo atual."
+   ],
+   [
+    7,
+    "Pulso Disruptor",
+    "Com uma ação, solta um cone de 9 m de energia eletromagnética. Cada criatura nele que carregue ou empunhe uma arma com componentes elétricos faz salvaguarda de INT, uma por arma (com desvantagem se a arma estiver vestida no corpo); se falhar, o primeiro ataque que tentar com essa arma tem desvantagem."
+   ],
+   [
+    7,
+    "Tecnologia Fortalecida pela Força",
+    "Aprende três efeitos e escolhe um a cada uso: Pulso Disruptor, Sobreposição Forçada ou Leitura Tecnológica. 3 usos (+1 no 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    7,
+    "Sobreposição Forçada",
+    "Ao conjurar um poder de tecnologia que pede salvaguarda, impõe desvantagem nela, sem gastar ação."
+   ],
+   [
+    7,
+    "Leitura Tecnológica",
+    "Com uma ação, faz um teste de INT (Tecnologia) contra o INT (Tecnologia) de outra criatura. Se vencer, descobre o Nível Máximo de Poder dela em tecnologia e quais poderes de tecnologia a afetam no momento."
+   ],
+   [
+    13,
+    "Conservação de Energia",
+    "Ao reduzir uma criatura hostil a 0 PV com um poder de tecnologia, pode zerar o custo em pontos de Força desse poder, sem gastar ação."
+   ],
+   [
+    13,
+    "Síntese Harmônica",
+    "Ao usar a ação para conjurar um poder da Força, pode usar a ação bônus para ter resistência ao dano de poderes de tecnologia até o começo do seu próximo turno. Se conjurou um poder de tecnologia, a resistência é ao dano de poderes da Força."
+   ],
+   [
+    13,
+    "Tecnologia Fortalecida Aprimorada",
+    "Ganha mais dois efeitos para a Tecnologia Fortalecida pela Força: Síntese Harmônica e Conservação de Energia."
+   ],
+   [
+    18,
+    "Escudo Refletor",
+    "Ao usar a Tecnologia Fortalecida pela Força, fica envolto numa barreira de energia até o fim do seu próximo turno. Com ela, ao sofrer dano, pode usar a reação para ter resistência a esse dano; se a origem estiver a até 1,5 m, ela sofre metade do dano total causado como dano de íon."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_tenacity": {
+  "nome": "Caminho da Tenacidade",
+  "resumo": "Sentinela que atrai os golpes para si e protege os aliados como uma muralha.",
+  "hab": [
+   [
+    3,
+    "Proteção Cinética",
+    "Ao sofrer dano de um ataque corpo a corpo com arma, pode usar a reação para reduzi-lo em 1d10 + mod. de DES + nível de sentinela. Se chegar a 0 e tiver uma arma capaz disso, pode gastar 1 ponto de Força e, na mesma reação, atacar corpo a corpo um alvo a até 1,5 m, sempre com proficiência; o dano usa o dado de Combate Cinético. Com Guarda do Sabre ativa, esse ataque tem vantagem."
+   ],
+   [
+    3,
+    "Protetor",
+    "Aprende o poder da Força Guarda do Sabre, sem contar no total de poderes conhecidos. Ao conjurá-lo, pode gastar 2 pontos de Força para estender o benefício a criaturas à escolha a até 1,5 m enquanto o poder durar; quem se afasta mais que isso perde o benefício na hora."
+   ],
+   [
+    7,
+    "Baluarte Cinético",
+    "Pode usar a Proteção Cinética em favor de uma criatura a até 1,5 m atingida por um ataque corpo a corpo com arma. Se o dano não chegar a 0, ela sofre o que restar."
+   ],
+   [
+    13,
+    "Indomável",
+    "Tem vantagem em testes de atributo e salvaguardas para não ser agarrado nem movido. Se falhar, pode gastar 1 ponto de Força para rolar de novo um dos dados, uma vez, e fica com o novo resultado. Aliados a até 1,5 m que recebem o benefício da sua Guarda do Sabre também ganham esta habilidade."
+   ],
+   [
+    18,
+    "Bastião Cinético",
+    "Quando uma criatura a até 9 m é atingida por um ataque corpo a corpo com arma, pode usar a reação para se teleportar até ela e aplicar a Proteção Cinética; se o dano não chegar a 0, ela sofre o que restar. Usos iguais ao mod. de SAB ou CAR (à escolha, mínimo 1) por descanso longo."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_witchcraft_companion": {
+  "nome": "Caminho da Bruxaria (Companheiro)",
+  "resumo": "Sentinela que usa a Força para se unir a uma fera e chamar os elementos em seu auxílio.",
+  "hab": [
+   [
+    3,
+    "Companheiro Fera",
+    "Forma pela Força um vínculo com um companheiro fera, criado pelas regras de Companheiros do Conteúdo Expandido. Ele ganha dois traços adicionais (mais um no 11º nível); cada traço de fera acima do seu bônus de proficiência reduz em 2 o seu máximo de pontos de Força. A até 3 m de você (9 m no 11º nível, 18 m no 17º), vocês conversam por telepatia, em ideias simples da parte dele, e o bônus de deslocamento ou CA de uma opção do Corpo Fortalecido pela Força pode ir para ele em vez de você."
+   ],
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em Adestrar Animais."
+   ],
+   [
+    3,
+    "Poder Selvagem",
+    "Aprende o poder da Força Enfraquecer, sem contar no total de poderes conhecidos, e pode usar SAB ou CAR para ele. Ao conjurá-lo como ação e o alvo falhar na salvaguarda, pode usar o Golpe Duplo do Corpo Fortalecido pela Força. O dano dele soma o mod. de SAB ou CAR (à escolha, mínimo 1)."
+   ],
+   [
+    7,
+    "Vigor da Natureza",
+    "Após meditar ao menos 1 minuto na natureza, por 1 hora ignora terreno difícil natural, entende as plantas a até 9 m (elas transmitem ideias simples por telepatia, inclusive lembranças do último dia) e pode comandá-las, sem ação, para criar terreno difícil ou outras tarefas que o mestre permitir. Uma vez por descanso curto ou longo."
+   ],
+   [
+    13,
+    "Guardião das Feras",
+    "Com a fera a até 9 m (18 m no 17º nível), um poder da Força que tenha só você como alvo também pode afetá-la, se ela estiver no alcance. Se só um dos dois tem visão no escuro, o outro ganha o mesmo raio; se ambos têm, usam o maior, aumentado em 9 m. Se só um tem vantagem em testes de Percepção, o outro também ganha; se ambos têm, nesses testes com vantagem você pode rolar de novo um dos dados, uma vez."
+   ],
+   [
+    18,
+    "Invocador de Tempestades",
+    "Com uma ação, invoca por 1 minuto uma tempestade num raio de 9 m ao seu redor: ganha voo igual ao deslocamento de caminhada e resistência a dano de energia, elétrico e necrótico, e cada criatura hostil que entra na área pela primeira vez num turno ou começa o turno nela sofre 10 de dano elétrico. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_witchcraft": {
+  "nome": "Caminho da Bruxaria",
+  "resumo": "Sentinela que conjura familiares de icor esverdeado e comanda plantas e tempestades.",
+  "hab": [
+   [
+    3,
+    "Conjurar Icor",
+    "Uma vez em cada turno seu, ao conjurar um poder da Força e causar dano necrótico a uma criatura, pode criar a até 1,5 m dela, sem ação, um familiar de fumaça verde em forma de humanoide ou fera. Dura 1 minuto, até ser dispensado com ação bônus, até criar outro ou até você ficar incapacitado ou morrer. Familiar: seu tamanho, CA igual à sua CD de poder universal, 1 PV, imune a todas as condições, usa suas salvaguardas e ocupa o próprio espaço; no seu turno, move-se até 9 m por ordem mental (sem ação) e some se terminar seu turno a mais de 9 m de você. Com ele, pode: trocar de lugar por teleporte com ação bônus, gastando 4,5 m de movimento a qualquer distância; fazer cada ataque da ação Atacar a partir do seu espaço ou do dele; e usar a reação para um ataque de oportunidade, como se estivesse no lugar dele, contra uma criatura visível a até 1,5 m dele que se afaste ao menos 1,5 m. No 11º nível, pode criá-lo ao causar dano de qualquer tipo com um poder da Força ou ao usar uma opção do Corpo Fortalecido pela Força no seu turno."
+   ],
+   [
+    3,
+    "Poder Selvagem",
+    "Aprende o poder da Força Enfraquecer, sem contar no total de poderes conhecidos, e pode usar SAB ou CAR para ele. Ao conjurá-lo como ação e o alvo falhar na salvaguarda, pode usar o Golpe Duplo do Corpo Fortalecido pela Força. O dano dele soma o mod. de SAB ou CAR (à escolha, mínimo 1)."
+   ],
+   [
+    7,
+    "Vigor da Natureza",
+    "Após meditar ao menos 1 minuto na natureza, por 1 hora ignora terreno difícil natural, entende as plantas a até 9 m (elas transmitem ideias simples por telepatia, inclusive lembranças do último dia) e pode comandá-las, sem ação, para criar terreno difícil ou outras tarefas que o mestre permitir. Uma vez por descanso curto ou longo."
+   ],
+   [
+    13,
+    "Águas da Vida",
+    "Quando seu familiar é destruído por dano, pode dar 2d8 + mod. de SAB ou CAR (à escolha) de PV temporários a uma criatura amigável visível a até 9 m. Usos iguais ao bônus de proficiência por descanso longo."
+   ],
+   [
+    18,
+    "Invocador de Tempestades",
+    "Com uma ação, invoca por 1 minuto uma tempestade num raio de 9 m ao seu redor: ganha voo igual ao deslocamento de caminhada e resistência a dano de energia, elétrico e necrótico, e cada criatura hostil que entra na área pela primeira vez num turno ou começa o turno nela sofre 10 de dano elétrico. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ }
+}

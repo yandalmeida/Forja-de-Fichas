@@ -17,10 +17,12 @@ const depois=L.filter(x=>DEPOIS[x.nome]);if(depois.length!==Object.keys(DEPOIS).
 const mapaTeste=L.filter(x=>/importmap/.test(x.at));   // o mapa de módulos do index.html de teste (endereços data:) é trocado abaixo
 // os três catálogos do Cyberpunk (~130 KB) também viram um arquivo à parte: carregaCpr() (src/app/90-cyberpunk/001) baixa
 const CPR_CAT={'cpr.js':1,'cpr_inimigos.js':1,'almanaque_cpr.js':1};
-const ext=L.filter(x=>/src=/.test(x.at)),cat=L.filter(x=>x!==rota&&!partes.includes(x)&&!DEPOIS[x.nome]&&!ext.includes(x)&&!mapaTeste.includes(x)&&x.nome!=='sw5e.js'&&!CPR_CAT[x.nome]);
+const ext=L.filter(x=>/src=/.test(x.at)),cat=L.filter(x=>x!==rota&&!partes.includes(x)&&!DEPOIS[x.nome]&&!ext.includes(x)&&!mapaTeste.includes(x)&&x.nome!=='sw5e.js'&&x.nome!=='sw5e_ec.js'&&!CPR_CAT[x.nome]);
 // o catálogo do SW5e (528 KB) vira um arquivo à parte: a página só o baixa junto se o perfil já está no modo SW5e; senão,
 // carregaSw5e() (src/app/95-sw5e/030) baixa quando alguém troca para o SW5e ou abre uma ficha de SW5e
 const sw=L.find(x=>x.nome==='sw5e.js');if(!sw)falha('não achei o catálogo do SW5e (sw5e.js)');
+// o conteúdo expandido do SW5e é outro arquivo: baixado por quem tem ficha que o usa ou depois da primeira tela (95-sw5e/050)
+const swEc=L.find(x=>x.nome==='sw5e_ec.js');if(!swEc)falha('não achei o conteúdo expandido do SW5e (sw5e_ec.js)');
 const cpr=L.filter(x=>CPR_CAT[x.nome]);if(cpr.length!==3)falha('não achei os três catálogos do Cyberpunk');
 // módulos (src/mod/<nome>/): um arquivo com hash por módulo; o mapa de módulos diz ao navegador onde está cada um
 const MODS=MONTA.modulos(),uMod={};for(const M of MODS)uMod[M.nome]=grava('mod-'+M.nome,M.cod);
@@ -29,13 +31,13 @@ const mapa=MODS.length?MONTA.mapaModulos(MODS,M=>'./'+uMod[M.nome]):'';
 // cada catálogo fica em seu próprio bloco de linhas; a ordem é a mesma do index.html
 // cada pasta do aplicativo vira um arquivo: numa versão nova, o navegador só baixa de novo as pastas que mudaram
 const uApp=partes.map((x,i)=>grava('app-'+x.js.match(/^\/\* app:([\w-]+)/)[1],x.js+(i===partes.length-1?'\n'+rota.js:'')));
-const uSw=grava('sw5e',sw.js),uCpr=grava('cpr',cpr.map(x=>x.js).join('\n;\n')),uCat=grava('catalogos',cat.map(x=>x.js).join('\n;\n')),uDep=depois.map(x=>grava(x.nome.replace(/\.js$/,''),x.js)),uSupa=grava('supabase',le('lib/supabase.js'));
+const uSw=grava('sw5e',sw.js),uSwEc=grava('expandido-sw5e',swEc.js),uCpr=grava('cpr',cpr.map(x=>x.js).join('\n;\n')),uCat=grava('catalogos',cat.map(x=>x.js).join('\n;\n')),uDep=depois.map(x=>grava(x.nome.replace(/\.js$/,''),x.js)),uSupa=grava('supabase',le('lib/supabase.js'));
 // leitor de PDF: só é baixado por quem importa uma ficha em PDF
 const uPdf=[grava('pdf',le('lib/pdf.min.js')),grava('pdfleitor',le('lib/pdf.worker.min.js'))];
 // dados 3D (três.js + física): só é baixado por quem rola com os dados 3D ligados
 const uD3=grava('dados3d',le('lib/dados3d.js'));
 // único código dentro da página; o navegador só aceita este, pela impressão digital na CSP
-const dentro=`window.SW5E_URL=${JSON.stringify(uSw)};window.CPR_URL=${JSON.stringify(uCpr)};try{var s_=(JSON.parse(localStorage.getItem('forja.perfil')||'{}')||{}).sis,u_=s_==='sw5e'?window.SW5E_URL:s_==='cpr'?window.CPR_URL:'';if(u_)document.write('<script src="'+u_+'" defer><\\/script>')}catch(e){}window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};window.PDF_URL=${JSON.stringify(uPdf)};window.DADOS3D_URL=${JSON.stringify(uD3)};(function(){var l=document.querySelector('link[media=print]');if(l){l.onload=function(){l.media='all'};if(l.sheet)l.media='all'}
+const dentro=`window.SW5E_URL=${JSON.stringify(uSw)};window.SW5E_EC_URL=${JSON.stringify(uSwEc)};window.CPR_URL=${JSON.stringify(uCpr)};try{var s_=(JSON.parse(localStorage.getItem('forja.perfil')||'{}')||{}).sis,u_=s_==='sw5e'?window.SW5E_URL:s_==='cpr'?window.CPR_URL:'';if(u_)document.write('<script src="'+u_+'" defer><\\/script>')}catch(e){}window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};window.PDF_URL=${JSON.stringify(uPdf)};window.DADOS3D_URL=${JSON.stringify(uD3)};(function(){var l=document.querySelector('link[media=print]');if(l){l.onload=function(){l.media='all'};if(l.sheet)l.media='all'}
 window.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT'||!/(app-[a-z0-9-]+|catalogos)-[0-9a-f]+[.]js/.test(t.src)||document.getElementById('cargaE'))return;var d=document.createElement('div'),b=document.createElement('button');d.id='cargaE';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:auto 16px 16px;z-index:99;padding:16px;border-radius:12px;background:#1c1917;color:#fff;font:16px system-ui';d.textContent='O site não carregou por completo. Confira sua conexão. ';b.textContent='Tentar de novo';b.style.cssText='font:inherit;padding:8px 14px;margin-left:8px';b.onclick=function(){location.reload()};d.appendChild(b);(document.body||document.documentElement).appendChild(d)},true)})()`;
 try{new Function(dentro)}catch(e){falha('código da página: '+e.message)}
 const banco=(le('config.js').match(/https:\/\/[\w.-]+/)||[])[0];if(!banco)falha('não achei o endereço do banco no config.js');

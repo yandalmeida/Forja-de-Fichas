@@ -1,0 +1,71 @@
+{
+ "opcoes": {
+  "classe": {
+   "carbonite_shot": {
+    "nome": "Disparo de Carbonita",
+    "req": "",
+    "r": "O alvo atingido sofre 2d6 de dano de frio extra, recebe 1 nível de lento e sofre 2d6 de dano cinético na primeira vez em cada turno que se mover 30 cm ou mais sem se teleportar. Ele, ou quem o alcance, pode usar a ação para remover a carbonita com um teste de FOR (Atletismo) contra a CD da sua Munição Especial; senão, dura 1 minuto ou até você usar esta opção de novo. No 18º nível, os dois danos sobem para 4d6."
+   },
+   "coercing_shot": {
+    "nome": "Disparo Coercivo",
+    "req": "",
+    "r": "O alvo atingido sofre 2d6 de dano venenoso extra (4d6 no 18º nível). Escolha um aliado a até 9 m dele: o alvo faz salvaguarda de SAB ou fica enfeitiçado por esse aliado até o começo do seu próximo turno. Acaba antes se o aliado o atacar, causar dano a ele ou obrigá-lo a fazer uma salvaguarda."
+   },
+   "explosive_shot": {
+    "nome": "Disparo Explosivo",
+    "req": "",
+    "r": "Logo depois de acertar, o disparo explode: o alvo e todas as outras criaturas a até 3 m dele sofrem 2d6 de dano de fogo cada (4d6 no 18º nível)."
+   },
+   "hallucinogen_shot": {
+    "nome": "Disparo Alucinógeno",
+    "req": "",
+    "r": "O alvo atingido sofre 2d6 de dano psíquico extra (4d6 no 18º nível) e faz salvaguarda de SAB; se falhar, não enxerga nada além de 1,5 m até o começo do seu próximo turno."
+   },
+   "piercing_shot": {
+    "nome": "Disparo Perfurante",
+    "req": "",
+    "r": "Em vez de rolar ataque, dispara numa linha de 9 m de comprimento por 30 cm de largura, que atravessa objetos e ignora cobertura. Cada criatura na linha faz salvaguarda de DES: na falha, sofre o dano do disparo mais 1d6 do tipo da arma (2d6 no 18º nível); se passar, metade."
+   },
+   "quell_shot": {
+    "nome": "Disparo Debilitante",
+    "req": "",
+    "r": "O alvo atingido sofre 2d6 de dano venenoso extra (4d6 no 18º nível) e faz salvaguarda de CON; se falhar, os ataques com arma dele causam metade do dano até o começo do seu próximo turno."
+   },
+   "seeking_shot": {
+    "nome": "Disparo Rastreador",
+    "req": "",
+    "r": "Em vez de rolar ataque, escolha uma criatura que tenha visto no último minuto. O disparo contorna obstáculos e ignora meia cobertura e três quartos de cobertura; se ela estiver no alcance da arma e houver caminho livre, faz salvaguarda de DES. Na falha, sofre o dano do disparo mais 1d6 de dano cinético (2d6 no 18º nível) e você descobre onde ela está; se passar, sofre metade e a posição continua oculta. Sem alcance ou caminho, o disparo se perde."
+   },
+   "totem_of_the_acklay": {
+    "nome": "Totem do Acklay",
+    "req": "",
+    "r": "Você tem vantagem em testes de INT (Natureza) e CAR (Intimidação). Invocar (ação bônus): por 10 minutos, sua capacidade de carga e o peso que empurra, arrasta ou ergue dobram, e sua FOR aumenta em 2, podendo passar de 20."
+   },
+   "totem_of_the_hawk": {
+    "nome": "Totem do Falcão",
+    "req": "",
+    "r": "Você tem vantagem em testes de INT (Investigação) e visão no escuro de 18 m (ou +9 m, se já tinha). Invocar (reação, quando uma criatura visível termina o turno a até 9 m): um som poderoso a obriga a fazer salvaguarda de CON ou ficar enfeitiçada por 1 minuto, incapacitada e com deslocamento 0. Acaba se ela sofrer dano ou se alguém usar a ação para sacudi-la. Criaturas surdas passam automaticamente. Uma invocação por descanso curto ou longo."
+   },
+   "totem_of_the_loth_wolf": {
+    "nome": "Totem do Lobo-Loth",
+    "req": "",
+    "r": "Você tem vantagem em testes de DES (Prestidigitação) e CAR (Enganação). Invocar (reação, quando você ou uma criatura visível a até 9 m é atingida por um ataque): o ataque passa para outra criatura visível a até 9 m de você, que não seja o atacante, com a mesma jogada e sem depender do alcance do ataque."
+   },
+   "totem_of_the_rancor": {
+    "nome": "Totem do Rancor",
+    "req": "",
+    "r": "Você tem vantagem em salvaguardas para não ser envenenado e resistência a dano venenoso. Invocar (ação bônus): resistência a dano cinético e de energia por 1 minuto."
+   },
+   "totem_of_the_sarlacc": {
+    "nome": "Totem do Sarlacc",
+    "req": "",
+    "r": "Você ganha especialização (bônus de proficiência dobrado) numa ferramenta em que já seja proficiente. Invocar (ao acertar um ataque com arma): tentáculos prendem o alvo, que faz salvaguarda de FOR ou fica contido por 1 minuto, sofrendo 2d6 de dano ácido no começo de cada turno dele. Ele repete a salvaguarda no fim de cada turno e se solta se passar."
+   },
+   "totem_of_the_vornskr": {
+    "nome": "Totem do Vornskr",
+    "req": "",
+    "r": "Você tem vantagem em testes de SAB (Sobrevivência) e não pode ser surpreendido, a menos que esteja incapacitado. Invocar (ação bônus): por 1 minuto ou até ficar incapacitado, quando você ou uma criatura visível a até 18 m faz um ataque, salvaguarda ou teste de atributo, pode usar a reação para dar vantagem ou desvantagem à rolagem."
+   }
+  }
+ }
+}

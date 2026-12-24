@@ -65,7 +65,7 @@ function limpaTalentosDeTexto(f) {
 }
 function norm(f) {
   if (ehCpr(f)) return typeof cpNorm === 'function' ? cpNorm(f) : f; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
-  if (ehSw(f) && !window.SW5E && window.SW5E_URL) return f; /* SW5e sem o catálogo ainda: arruma quando ele chegar (swRegistraTudo) */
+  if (swEsperaCatalogo(f)) return f; /* SW5e sem o catálogo ainda: arruma quando ele chegar (swRegistraTudo) */
   seguro(f);
   fotoPosN(f);
   f.sis = f.sis || '2024';

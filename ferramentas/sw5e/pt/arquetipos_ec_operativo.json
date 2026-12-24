@@ -1,0 +1,558 @@
+{
+ "sw_operativo/bolstering_practice": {
+  "nome": "Prática do Incentivo",
+  "resumo": "Operativos que juntam golpes precisos e táticas de pequenos grupos para vencer pelo trabalho em equipe.",
+  "hab": [
+   [
+    3,
+    "Autoridade Articulada",
+    "Ao usar a Ação Ardilosa, até um número de aliados igual ao mod. de CAR, a até 9 m e que ouçam e entendam você, pode usar a reação para receber um efeito conforme a sua ação. Disparada: move até metade do deslocamento, terminando a até 9 m de você. Desengajar: move até 1,5 m, e ataques de oportunidade contra esse movimento têm desvantagem. Esconder: vantagem na primeira jogada de ataque, até o fim do próximo turno dele, contra uma criatura de quem você se escondeu. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    3,
+    "Golpe de Reforço",
+    "Manobra de esquadrão: escolha um aliado a até 18 m que veja ou ouça você. Uma vez, antes do começo do seu próximo turno, se ele acertar o mesmo alvo, causa dano extra igual ao valor máximo dos 2 dados de Ataque Furtivo que você abriu mão."
+   ],
+   [
+    3,
+    "Comandante de Esquadra",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para uma manobra de esquadrão, que beneficia um aliado a até 18 m que veja ou ouça você: Golpe Fortificante (PV temporários), Golpe Tranquilizador (encerra enfeitiçado ou amedrontado) ou Golpe de Reforço (dano extra contra o mesmo alvo)."
+   ],
+   [
+    3,
+    "Golpe Fortificante",
+    "Manobra de esquadrão: joga 2 dados de Ataque Furtivo, e um aliado a até 18 m que veja ou ouça você ganha na hora PV temporários iguais ao total."
+   ],
+   [
+    3,
+    "Golpe Tranquilizador",
+    "Manobra de esquadrão: escolha uma criatura a até 18 m que veja ou ouça você e esteja enfeitiçada ou amedrontada pelo alvo do seu Ataque Furtivo. A condição termina na hora."
+   ],
+   [
+    9,
+    "Abrir a Guarda",
+    "Uma vez por turno, ao usar a ação Atacar e acertar uma criatura sem aplicar o Ataque Furtivo, pode abrir mão dele neste turno e gastar a ação bônus para desequilibrá-la. O próximo aliado que a acertar antes do começo do seu próximo turno pode somar os seus dados de Ataque Furtivo ao dano."
+   ],
+   [
+    13,
+    "Táticas de Emboscada",
+    "Ao se mover furtivamente em grupo, escolha um número de criaturas igual ao mod. de CAR: enquanto estiverem a até 18 m de você, somam a proficiência aos testes de DES (Furtividade), se já não somarem. Além disso, cada aliado (menos você) que surpreender uma criatura e acertá-la com um ataque no primeiro turno dele no combate causa dano extra, do mesmo tipo, de 2 dados do tamanho do seu Ataque Furtivo."
+   ],
+   [
+    17,
+    "Todos por Um",
+    "Quando você sofre dano do ataque de um inimigo, um número de aliados igual ao mod. de CAR, a até 18 m e que vejam você, pode fazer na hora um ataque de oportunidade cada um contra esse inimigo, sem gastar ação. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_operativo/disabling_practice": {
+  "nome": "Prática da Imobilização",
+  "resumo": "Operativos que usam empurrões, puxões e chaves de articulação para arrastar o oponente pelo campo e tirá-lo da luta.",
+  "hab": [
+   [
+    3,
+    "Golpe no Clinche",
+    "Enquanto não usar armadura pesada nem escudo médio ou pesado: o dado de dano dos golpes desarmados e armas naturais sobe um passo (de 1 para d4, d4 para d6 ou d6 para d8), e o golpe desarmado aceita Ataque Furtivo mesmo sem acuidade; o Ataque Furtivo não exige vantagem contra uma criatura agarrada por você (as outras regras continuam valendo); e a ação bônus da Ação Ardilosa também serve para um golpe desarmado contra uma criatura que você está agarrando."
+   ],
+   [
+    3,
+    "Estrangular",
+    "Técnica de agarrão: o alvo faz salvaguarda de CON ou fica contido até o fim do seu próximo turno. Se você mantiver a técnica por 1 minuto, ele fica inconsciente por 1 hora (droides e constructos não ficam inconscientes assim)."
+   ],
+   [
+    3,
+    "Desarmar",
+    "Técnica de agarrão: o alvo faz salvaguarda de FOR ou larga a arma ou outro objeto que segura. Com uma mão livre, você pode pegá-lo; senão, cai aos seus pés."
+   ],
+   [
+    3,
+    "Arremesso de Quadril",
+    "Técnica de agarrão: o alvo faz salvaguarda de DES; se falhar, é empurrado 1,5 m, fica caído e fica atordoado até o começo do seu próximo turno. Isso encerra o agarrão."
+   ],
+   [
+    3,
+    "Lutador Habilidoso",
+    "Ao acertar com golpe desarmado uma criatura agarrada por você e causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para uma técnica de agarrão (CD 8 + bônus de proficiência + mod. de FOR): Estrangular (CON ou contido), Desarmar (FOR ou larga um objeto) ou Arremesso de Quadril (DES ou empurrado, caído e atordoado)."
+   ],
+   [
+    9,
+    "Escudo Humano",
+    "Mover uma criatura agarrada do seu tamanho ou menor não reduz mais seu deslocamento à metade, e quando ela lhe daria meia cobertura, dá três quartos de cobertura. Além disso, ao ser acertado por um ataque enquanto agarra uma criatura, pode usar a reação para fazer o ataque acertar a criatura agarrada."
+   ],
+   [
+    13,
+    "De Cara na Parede",
+    "Nos golpes desarmados contra uma criatura agarrada por você, cada 1 ou 2 nos dados de dano do Ataque Furtivo pode contar como 3."
+   ],
+   [
+    17,
+    "Quebrar o Pescoço",
+    "Com uma ação, uma criatura agarrada por você faz salvaguarda de CON. Se falhar, morre se tiver 100 PV ou menos; se tiver mais, sofre 10d10 de dano verdadeiro na hora. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_operativo/gunslinger_practice": {
+  "nome": "Prática do Pistoleiro",
+  "resumo": "Mestres dos tiros de efeito, que exploram com o blaster cada fraqueza e cada oportunidade.",
+  "hab": [
+   [
+    3,
+    "Tiro Cegante",
+    "Tiro de efeito: o alvo faz salvaguarda de CON ou fica cego até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Tiro Brutal",
+    "Tiro de efeito: o alvo faz salvaguarda de FOR ou fica caído."
+   ],
+   [
+    3,
+    "Mergulho na Cobertura",
+    "Uma vez por rodada, ao ser alvo de um ataque à distância ou de um efeito que permita salvaguarda de DES, pode mover até 3 m sem gastar ação, se houver cobertura a até 3 m; precisa terminar o movimento nela. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso longo."
+   ],
+   [
+    3,
+    "Tiro Debilitante",
+    "Tiro de efeito: o alvo faz salvaguarda de DES; se falhar, ganha 1 nível de lento e tem desvantagem em salvaguardas de DES até o fim do próximo turno dele."
+   ],
+   [
+    3,
+    "Atirador de Efeito",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um tiro de efeito (CD 8 + bônus de proficiência + mod. de DES): Tiro Cegante (CON ou cego), Tiro Brutal (FOR ou caído) ou Tiro Debilitante (DES ou lento)."
+   ],
+   [
+    9,
+    "Floreio Giratório",
+    "Com uma ação, faz um floreio com a arma: uma criatura a até 18 m faz salvaguarda de SAB (CD 8 + bônus de proficiência + mod. de DES) ou fica enfeitiçada ou amedrontada por você, à sua escolha, até o fim do seu próximo turno."
+   ],
+   [
+    13,
+    "Tiro de Ricochete",
+    "Uma vez por turno, ao usar a ação Atacar e errar um ataque à distância com arma, pode repetir o ataque, sem gastar ação, contra outro alvo a até 3 m do original."
+   ],
+   [
+    17,
+    "Saque Rápido",
+    "No seu primeiro turno do combate, se não estiver surpreso, pode usar a ação para fazer um ataque à distância com arma contra cada uma de até seis criaturas visíveis que ainda não agiram. Cada acerto causa o dano normal da arma e pode receber um único tiro de efeito. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_operativo/maverick_practice": {
+  "nome": "Prática do Imprevisível",
+  "resumo": "Operativos que vencem o perigo com métodos inesperados e um repertório enorme de habilidades.",
+  "hab": [
+   [
+    3,
+    "Saber um Pouco de Tudo",
+    "Soma metade do bônus de proficiência aos testes de atributo que ainda não o incluem."
+   ],
+   [
+    3,
+    "Atributo de Manobra",
+    "Manobras físicas usam FOR, DES ou CON; mentais, INT, SAB ou CAR; gerais, qualquer atributo (sempre à escolha). CD de manobra = 8 + bônus de proficiência + mod. desse atributo."
+   ],
+   [
+    3,
+    "Manobras Conhecidas",
+    "Conhece 2 manobras à escolha; o total sobe para 4 no 5º nível, 5 no 7º, 6 no 9º, 7 no 11º, 9 no 13º, 10 no 15º, 11 no 17º e 12 no 19º. Só uma manobra por ataque, e cada uma só uma vez por turno. Ao aprender novas, pode trocar uma que já conhece."
+   ],
+   [
+    3,
+    "Superioridade do Imprevisível",
+    "Aprende manobras movidas a dados de superioridade. Começa com 2 manobras e 2 dados d4, que voltam num descanso curto ou longo, e ambos crescem com o nível de operativo. Só uma manobra por ataque, e cada uma só uma vez por turno; ao aprender novas, pode trocar uma. O atributo é à escolha entre FOR, DES e CON (físicas), INT, SAB e CAR (mentais) ou qualquer um (gerais), com CD 8 + bônus de proficiência + mod. dele."
+   ],
+   [
+    3,
+    "Dados de Superioridade",
+    "Tem 2 dados de superioridade d4; passam a 3d6 no 5º nível, 4d8 no 9º, 5d10 no 13º e 6d12 no 17º. Cada dado é gasto ao usar, e todos voltam num descanso curto ou longo."
+   ],
+   [
+    9,
+    "Passar a Perna",
+    "Quando uma criatura falha numa salvaguarda ou teste de atributo contra você ou um efeito seu, até o fim do seu próximo turno: você não precisa de vantagem para usar o Ataque Furtivo, não tem desvantagem em ataques contra ela, e ela não tem vantagem em testes de atributo e salvaguardas contra efeitos seus."
+   ],
+   [
+    13,
+    "A Prática Leva à Perfeição",
+    "Num teste de atributo que faz parte de uma manobra sua ou é afetado por ela, pode subir um passo a sua proficiência nele (de treinado para proficiente, especialização, maestria, alta maestria e grande maestria). 5 usos (6 no 17º nível) por descanso longo."
+   ],
+   [
+    17,
+    "Estado de Fluxo",
+    "Com uma ação, concentra-se ao máximo por 1 minuto: uma vez em cada turno seu, ao usar uma manobra, pode usar um d4 em vez de gastar um dado de superioridade; não tem desvantagem em testes de atributo nem salvaguardas; e ninguém tem vantagem em ataques contra você. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_operativo/performance_practice": {
+  "nome": "Prática da Atuação",
+  "resumo": "Artistas da dança e da música que leem o ritmo dos golpes inimigos e são letais no combate de perto.",
+  "hab": [
+   [
+    3,
+    "Dançarino Artístico",
+    "Ganha proficiência em Atuação e num instrumento musical à escolha. Sem armadura e sem escudo médio ou pesado, pode somar metade do mod. de CAR à CA, se ela já não incluir esse modificador."
+   ],
+   [
+    3,
+    "Passos Deslumbrantes",
+    "Sem armadura média ou pesada nem escudo médio ou pesado, ao usar a ação Atacar no seu turno com arma leve ou de acuidade, ganha +3 m de deslocamento até o fim do turno e, se causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um passo deslumbrante (CD 8 + bônus de proficiência + mod. de CAR): Passo Defensivo (PV temporários), Passo Móvel (FOR ou é empurrado, e você toma o lugar) ou Passo Ofensivo (DES ou outra criatura sofre dano)."
+   ],
+   [
+    3,
+    "Passo Defensivo",
+    "Passo deslumbrante: joga 2 dados de Ataque Furtivo e ganha PV temporários iguais ao total até o começo do seu próximo turno."
+   ],
+   [
+    3,
+    "Passo Móvel",
+    "Passo deslumbrante: o alvo faz salvaguarda de FOR (Enorme ou maior passa automaticamente). Se falhar, é empurrado 1,5 m, e você pode ocupar na hora o espaço que ele deixou, sem provocar ataques de oportunidade."
+   ],
+   [
+    3,
+    "Passo Ofensivo",
+    "Passo deslumbrante: outra criatura visível ao seu alcance faz salvaguarda de DES; se falhar, sofre 2 dados de Ataque Furtivo de dano, do mesmo tipo da arma."
+   ],
+   [
+    9,
+    "Corpo Flexível",
+    "A ação bônus da Ação Ardilosa também serve para empurrar ou derrubar uma criatura, e pode usar DES (Acrobacia) em vez de FOR (Atletismo) nisso. Além disso, ignora terreno difícil, atravessa espaços ocupados por criaturas hostis e se espreme por espaços menores sem gastar movimento extra."
+   ],
+   [
+    13,
+    "Dança da Morte",
+    "Com uma ação, faz um ataque com arma contra cada criatura que quiser a até 1,5 m, com jogadas separadas. Pode aplicar o Ataque Furtivo em cada acerto, mas só com metade dos dados por criatura. Uma vez por descanso curto ou longo."
+   ],
+   [
+    17,
+    "Mestre da Dança",
+    "Soma o mod. de CAR à iniciativa. Além disso, quem falhar numa salvaguarda contra os seus Passos Deslumbrantes tem desvantagem no primeiro ataque de cada turno contra você, até o fim do seu próximo turno."
+   ]
+  ]
+ },
+ "sw_operativo/pugnacity_practice": {
+  "nome": "Prática da Combatividade",
+  "resumo": "Operativos versáteis que despacham inimigos tanto de longe quanto cara a cara.",
+  "hab": [
+   [
+    3,
+    "Ataque Relâmpago",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um ataque relâmpago (CD 8 + bônus de proficiência + mod. de FOR ou DES, à escolha): Ataque Desmoralizante (SAB ou amedrontado), Ataque Diversivo (reduz o próximo dano do alvo) ou Ataque do Belicista (reação para revidar)."
+   ],
+   [
+    3,
+    "Ataque Desmoralizante",
+    "Ataque relâmpago: o alvo faz salvaguarda de SAB ou fica amedrontado por você até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Ataque Diversivo",
+    "Ataque relâmpago: joga 2 dados de Ataque Furtivo; a primeira vez que o alvo causaria dano antes do começo do seu próximo turno, esse dano diminui no total obtido."
+   ],
+   [
+    3,
+    "Ferramentas do Ofício",
+    "Ganha proficiência com vibroarmas marciais e armaduras médias (pesadas, se já tiver a das médias). O Ataque Furtivo funciona com qualquer arma sem as propriedades pesada ou especial. Também não precisa de vantagem para usá-lo se o alvo estiver abaixo do máximo de PV e não houver outra criatura a até 1,5 m de você; as outras regras do Ataque Furtivo continuam valendo."
+   ],
+   [
+    3,
+    "Ataque do Belicista",
+    "Ataque relâmpago: se o alvo atacar você ou um aliado a até 1,5 m de você antes do começo do seu próximo turno, pode usar a reação para fazer um ataque corpo a corpo com arma contra ele."
+   ],
+   [
+    9,
+    "Ataque Extra",
+    "Ao usar a ação Atacar no seu turno, ataca duas vezes. Além disso, pode causar dano de Ataque Furtivo quantas vezes quiser no seu turno, repartindo os dados entre os ataques, sem passar do total de dados por turno."
+   ],
+   [
+    13,
+    "Avanço Implacável",
+    "Tem vantagem em testes de atributo e salvaguardas contra efeitos que o deixariam agarrado ou contido. Se já estiver assim e puder usar a ação para tentar se soltar, pode usar a ação bônus no lugar."
+   ],
+   [
+    17,
+    "Foco Afiado",
+    "Com uma ação bônus, entra em foco extremo por 1 minuto, com concentração como a de um poder. Cada vez que causar dano de Ataque Furtivo a uma criatura, ganha +2 dados de Ataque Furtivo, cumulativos, até o foco acabar. O primeiro uso é livre; cada uso seguinte antes de um descanso longo causa um nível de exaustão."
+   ]
+  ]
+ },
+ "sw_operativo/ruffian_practice": {
+  "nome": "Prática do Rufião",
+  "resumo": "Operativos de briga suja que espalham o caos e deixam o inimigo sempre desnorteado.",
+  "hab": [
+   [
+    3,
+    "Defesa com Lâmina",
+    "Passo ágil: joga 2 dados de Ataque Furtivo, e o alvo faz salvaguarda de CAR. Contra o primeiro ataque dele contra você antes do começo do seu próximo turno, sua CA aumenta no maior dos dois resultados se ele falhar, ou no menor se passar."
+   ],
+   [
+    3,
+    "Golpe que Desarma",
+    "Passo ágil: o alvo faz salvaguarda de FOR ou larga um item que esteja segurando, à sua escolha. Com uma mão livre, você pode pegá-lo; senão, cai aos seus pés."
+   ],
+   [
+    3,
+    "Jogo de Pés",
+    "Passo ágil: joga 2 dados de Ataque Furtivo; até o fim do turno atual, seu deslocamento aumenta em 1,5 m × o maior resultado, e você ignora terreno difícil."
+   ],
+   [
+    3,
+    "Passo Ágil",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um passo ágil (CD 8 + bônus de proficiência + mod. de DES): Defesa com Lâmina (CA maior contra o próximo ataque do alvo), Golpe que Desarma (FOR ou larga um item) ou Jogo de Pés (mais deslocamento)."
+   ],
+   [
+    3,
+    "Audácia Libertina",
+    "Soma o mod. de CAR à iniciativa. Não precisa de vantagem para o Ataque Furtivo se o alvo estiver a até 1,5 m de você e não houver outra criatura a até 1,5 m (as outras regras continuam valendo). Ao fazer um ataque corpo a corpo contra uma criatura no seu turno, ela não pode fazer ataques de oportunidade contra você até o fim dele."
+   ],
+   [
+    9,
+    "Panache",
+    "Com uma ação, faz CAR (Persuasão) contra SAB (Intuição) de uma criatura que ouça você e fale um idioma em comum. Se vencer e ela for hostil, por 1 minuto ela tem desvantagem em ataques contra outros alvos e não faz ataques de oportunidade contra eles; acaba antes se um companheiro seu a atacar ou afetar com um poder, ou se vocês ficarem a mais de 18 m. Se não for hostil, fica enfeitiçada por 1 minuto e trata você como um conhecido amigável, até você ou seus companheiros lhe fazerem algum mal."
+   ],
+   [
+    13,
+    "Manobra Elegante",
+    "Com uma ação bônus, ganha vantagem no próximo teste de DES (Acrobacia) ou FOR (Atletismo) que fizer no mesmo turno."
+   ],
+   [
+    17,
+    "Mestre Duelista",
+    "Ao errar uma jogada de ataque, pode jogá-la de novo com vantagem. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_operativo/saboteur_practice": {
+  "nome": "Prática do Sabotador",
+  "resumo": "Operativos que unem furtividade, poderes de tecnologia e um droide rastreador para sustentar ataques mais longos.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com implementos de astrotécnico."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes de tecnologia, gastando mais pontos, até o círculo máximo da tabela da Prática do Sabotador. Só conjura no 4º círculo uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Pontos de Tecnologia",
+    "Pontos de tecnologia = metade do nível de operativo (tabela da Prática do Sabotador) + mod. de INT; recupera todos num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poderes de Tecnologia Conhecidos",
+    "Conhece 3 poderes de tecnologia à escolha e aprende mais conforme a tabela da Prática do Sabotador, sem passar do círculo máximo de poder."
+   ],
+   [
+    3,
+    "Atributo de Conjuração",
+    "Usa INT nos poderes de tecnologia. CD de tecnologia = 8 + bônus de proficiência + mod. de INT; ataque de tecnologia = bônus de proficiência + mod. de INT."
+   ],
+   [
+    3,
+    "Foco de Tecnologia",
+    "Usa uma pulseira de dados como foco de conjuração dos poderes de tecnologia."
+   ],
+   [
+    3,
+    "Conjuração de Poderes de Tecnologia",
+    "Conjura poderes de tecnologia com INT (CD 8 + bônus de proficiência + mod. de INT; ataque: proficiência + INT), usando uma pulseira de dados como foco. Conhece 3 poderes e aprende mais pela tabela da Prática do Sabotador, até o círculo máximo dela. Pontos de tecnologia = metade do nível de operativo + mod. de INT, recuperados num descanso curto ou longo. O 4º círculo só pode ser conjurado uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Droide Rastreador Companheiro",
+    "Com implementos de astrotécnico, cria um droide rastreador companheiro pelas regras de companheiros do conteúdo expandido. Vinculado a você, ele ganha 2 traços extras (3 no 11º nível); cada traço acima do seu bônus de proficiência reduz em 1 o seu máximo de pontos de tecnologia. Num descanso longo, pode instalar, trocar ou remover traços até metade do mod. de INT (mín. 1). Quando você conjura um poder de tecnologia de 1º círculo ou maior que afete só um alvo, o droide vinculado a até 3 m de você ou do alvo (9 m no 11º nível, 18 m no 17º) pode usar a reação para subir o poder em 1 círculo, sem custo extra e mesmo acima do seu máximo. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso longo."
+   ],
+   [
+    9,
+    "Emboscada Energizada",
+    "Se estiver escondido de uma criatura ao conjurar um poder nela, ela tem desvantagem nas salvaguardas contra ele neste turno."
+   ],
+   [
+    13,
+    "Pulso Iônico",
+    "Com uma ação bônus, gasta um ou mais Dados de Vida do droide rastreador para ele emitir um pulso: cada criatura a até 1,5 m dele faz salvaguarda de CON contra sua CD de tecnologia e sofre dano de íon de 1 dado (do tamanho do Dado de Vida dele) por Dado de Vida gasto, ou metade se passar. Eletrônicos na área que ninguém veste ou carrega ficam desativados até serem reiniciados."
+   ],
+   [
+    17,
+    "Sabotagem",
+    "Quando uma criatura hostil conjura um poder de tecnologia que tem você como alvo ou na área, pode usar a reação para obrigá-la a uma salvaguarda de INT contra sua CD de tecnologia. Se passar, o poder funciona normalmente. Se falhar, ele é anulado, ela sofre 1d6 de dano elétrico por círculo do poder, e o foco usado fica sobrecarregado e não conjura poderes de tecnologia por 1 minuto; ela repete a salvaguarda no fim de cada turno dela para voltar a usá-lo. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_operativo/sawbones_practice": {
+  "nome": "Prática do Serra-Ossos",
+  "resumo": "Operativos que conhecem o corpo a fundo, tanto para consertar feridas quanto para deixá-las piores.",
+  "hab": [
+   [
+    3,
+    "Ferida Sangrenta",
+    "Golpe debilitante: o alvo faz salvaguarda de CON; se falhar, por 1 minuto, no começo de cada turno dele sofre dano verdadeiro igual a 1 dado de Ataque Furtivo e repete a salvaguarda, encerrando o efeito se passar."
+   ],
+   [
+    3,
+    "Dor Incapacitante",
+    "Golpe debilitante: o alvo faz salvaguarda de CON ou tem desvantagem nas jogadas de ataque até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Golpe Debilitante",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um golpe debilitante, se a criatura tiver a fisiologia adequada (CD 8 + bônus de proficiência + mod. de INT): Ferida Sangrenta (dano verdadeiro por turno), Dor Incapacitante (desvantagem em ataques) ou Tiro Debilitante (lento). Todos pedem salvaguarda de CON."
+   ],
+   [
+    3,
+    "Clínica Geral",
+    "Ganha proficiência em Medicina e pode usar INT em vez de SAB nesses testes. Num descanso curto, pode gastar um uso de kit de trauma: você e cada aliado a até 9 m que recuperarem PV com Dados de Vida no fim do descanso recuperam 1d6 PV extras (1d8 no 9º nível, 1d10 no 13º, 1d12 no 17º)."
+   ],
+   [
+    3,
+    "Tiro Debilitante",
+    "Golpe debilitante: o alvo faz salvaguarda de CON; se falhar, ganha 1 nível de lento e tem desvantagem em salvaguardas de DES até o fim do próximo turno dele."
+   ],
+   [
+    9,
+    "Cirurgia Rápida",
+    "Usa um kit de trauma ou aplica um medpac com ação bônus. Ao estabilizar uma criatura morrendo com o kit de trauma, ela também recupera PV iguais ao seu mod. de INT."
+   ],
+   [
+    13,
+    "Controle de Dosagem",
+    "Em 1 hora, que pode ser durante um descanso, divide as doses de um medpac ao alcance: ele passa a servir para 2 usos antes de acabar. A critério do mestre, pode valer para outros pacs, estimulantes ou adrenais, em geral com um teste de atributo."
+   ],
+   [
+    17,
+    "Autossustentação",
+    "Tem vantagem nas salvaguardas contra a morte. Além disso, ao ser estabilizado, recupera 1 PV, uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_operativo/scrapper_practice": {
+  "nome": "Prática do Briguento",
+  "resumo": "Operativos sem paciência para luta justa, que misturam blaster à queima-roupa e golpes baixos.",
+  "hab": [
+   [
+    3,
+    "Tiro à Queima-Roupa",
+    "Ganha proficiência com todos os blasters de rajada ou disparo rápido que não sejam de duas mãos. Quando uma criatura falha na salvaguarda contra uma dessas propriedades numa arma sua com que é proficiente, pode aplicar o Ataque Furtivo a uma criatura que sofreu esse dano, desde que ela não tivesse vantagem na salvaguarda. No 9º nível, se várias falharem contra a rajada, pode repartir os dados de Ataque Furtivo entre elas como quiser."
+   ],
+   [
+    3,
+    "Pancada Brutal",
+    "Golpe de vantagem: o alvo, a até 4,5 m de você, faz salvaguarda de FOR ou fica caído."
+   ],
+   [
+    3,
+    "Artes Sombrias",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para uma arte sombria (CD 8 + bônus de proficiência + mod. de INT): Arte Envenenada (CON ou envenenado), Arte Alucinatória (SAB ou cego) ou Arte do Sumiço (DES ou você se afasta sem ataque de oportunidade)."
+   ],
+   [
+    3,
+    "Arte Envenenada",
+    "Arte sombria: o alvo faz salvaguarda de CON ou fica envenenado até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Arte Alucinatória",
+    "Arte sombria: o alvo faz salvaguarda de SAB ou fica cego até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Golpe Baixo",
+    "Golpe de vantagem: o alvo, a até 4,5 m de você, faz salvaguarda de CON ou fica atordoado até o começo do próximo turno dele."
+   ],
+   [
+    3,
+    "Tiro na Canela",
+    "Golpe de vantagem: o alvo, a até 4,5 m de você, faz salvaguarda de DES; se falhar, ganha 1 nível de lento e tem desvantagem em salvaguardas de DES até o fim do próximo turno dele."
+   ],
+   [
+    3,
+    "Golpe de Vantagem",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um golpe de vantagem contra um alvo a até 4,5 m (CD 8 + bônus de proficiência + mod. de CAR): Pancada Brutal (FOR ou caído), Golpe Baixo (CON ou atordoado) ou Tiro na Canela (DES ou lento)."
+   ],
+   [
+    3,
+    "Arte do Sumiço",
+    "Arte sombria: o alvo faz salvaguarda de DES; se falhar, você pode mover até 3 m sem provocar ataques de oportunidade dele."
+   ],
+   [
+    3,
+    "Peçonhento",
+    "Ganha proficiência com kit de envenenador e aplica venenos com ação bônus. Num descanso curto ou longo, com o kit, prepara 2 doses especiais que só você usa e que valem até o fim do próximo descanso curto ou longo. Com uma ação, cobre com uma dose uma vibroarma, um cartucho de projéteis ou um dardo de lançador de pulso por 1 minuto: quem for acertado faz salvaguarda de CON (CD 8 + bônus de proficiência + mod. de INT) e sofre 1d4 + mod. de INT de dano venenoso, ou metade se passar. Doses e dano sobem para 3 e 2d4 no 5º nível, 4 e 3d4 no 9º, 5 e 4d4 no 13º, e 6 e 5d4 no 17º."
+   ],
+   [
+    9,
+    "Envenenador",
+    "Os alvos dos seus venenos não têm vantagem na salvaguarda contra eles, e você tem vantagem em DES (Prestidigitação) para disfarçar a aplicação. Cada aplicação vale para um acerto ou uma munição a mais, e, ao causar Ataque Furtivo num ataque que inclua dano venenoso, pode trocar o dano do Ataque Furtivo para venenoso."
+   ],
+   [
+    9,
+    "Pés Ligeiros",
+    "Quando uma criatura chega a até 1,5 m de você, pode usar a reação para mover até metade do deslocamento, afastando-se dela, sem provocar ataques de oportunidade. Precisa terminar mais longe dela do que começou."
+   ],
+   [
+    13,
+    "Negociações Hostis",
+    "Ganha proficiência em Intimidação ou Persuasão. Enquanto empunhar uma arma com que é proficiente, não tem desvantagem em testes de CAR (Intimidação) e CAR (Persuasão), e o alvo não tem vantagem no teste resistido, se houver."
+   ],
+   [
+    13,
+    "Um com a Escuridão",
+    "Com uma ação, fica invisível (efeito aprimorado), com tudo o que veste e carrega, por 1 hora ou até dispensar o efeito, sem gastar ação. Acaba logo depois que você causa dano a uma criatura ou a obriga a fazer uma salvaguarda. Uma vez por descanso longo; sem usos, pode gastar uma dose de Peçonhento para usar de novo, mas o seu máximo de doses cai em 1 até o fim do próximo descanso longo."
+   ],
+   [
+    17,
+    "Tiro Duplo",
+    "Pode causar dano de Ataque Furtivo duas vezes por turno, mas um mesmo alvo não sofre mais do que o seu total de dados de Ataque Furtivo por turno."
+   ]
+  ]
+ },
+ "sw_operativo/shadow_killer_practice": {
+  "nome": "Prática do Assassino Sombrio",
+  "resumo": "Mestres assassinos que somem da vista com ajuda mística e eliminam alvos com armas envenenadas.",
+  "hab": [
+   [
+    3,
+    "Artes Sombrias",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para uma arte sombria (CD 8 + bônus de proficiência + mod. de INT): Arte Envenenada (CON ou envenenado), Arte Alucinatória (SAB ou cego) ou Arte do Sumiço (DES ou você se afasta sem ataque de oportunidade)."
+   ],
+   [
+    3,
+    "Arte Envenenada",
+    "Arte sombria: o alvo faz salvaguarda de CON ou fica envenenado até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Arte Alucinatória",
+    "Arte sombria: o alvo faz salvaguarda de SAB ou fica cego até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Arte do Sumiço",
+    "Arte sombria: o alvo faz salvaguarda de DES; se falhar, você pode mover até 3 m sem provocar ataques de oportunidade dele."
+   ],
+   [
+    3,
+    "Peçonhento",
+    "Ganha proficiência com kit de envenenador e aplica venenos com ação bônus. Num descanso curto ou longo, com o kit, prepara 2 doses especiais que só você usa e que valem até o fim do próximo descanso curto ou longo. Com uma ação, cobre com uma dose uma vibroarma, um cartucho de projéteis ou um dardo de lançador de pulso por 1 minuto: quem for acertado faz salvaguarda de CON (CD 8 + bônus de proficiência + mod. de INT) e sofre 1d4 + mod. de INT de dano venenoso, ou metade se passar. Doses e dano sobem para 3 e 2d4 no 5º nível, 4 e 3d4 no 9º, 5 e 4d4 no 13º, e 6 e 5d4 no 17º."
+   ],
+   [
+    9,
+    "Envenenador",
+    "Os alvos dos seus venenos não têm vantagem na salvaguarda contra eles, e você tem vantagem em DES (Prestidigitação) para disfarçar a aplicação. Cada aplicação vale para um acerto ou uma munição a mais, e, ao causar Ataque Furtivo num ataque que inclua dano venenoso, pode trocar o dano do Ataque Furtivo para venenoso."
+   ],
+   [
+    13,
+    "Um com a Escuridão",
+    "Com uma ação, fica invisível (efeito aprimorado), com tudo o que veste e carrega, por 1 hora ou até dispensar o efeito, sem gastar ação. Acaba logo depois que você causa dano a uma criatura ou a obriga a fazer uma salvaguarda. Uma vez por descanso longo; sem usos, pode gastar uma dose de Peçonhento para usar de novo, mas o seu máximo de doses cai em 1 até o fim do próximo descanso longo."
+   ],
+   [
+    17,
+    "Sombras da Noite",
+    "A Evasão também vale para salvaguardas de CON. Além disso, ao criar veneno com Peçonhento, pode trocar o tipo de dano para ácido, de frio, de fogo, elétrico ou necrótico; ao causar Ataque Furtivo com uma arma coberta por ele, pode trocar também o dano do Ataque Furtivo para o tipo escolhido."
+   ]
+  ]
+ }
+}

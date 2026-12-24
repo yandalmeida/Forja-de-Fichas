@@ -144,9 +144,19 @@ poderes de Força/Tecnologia pagos com pontos.
   - Corrigido na extração, também no livro básico: 29 poderes com jogada de ataque (`rpak`/`mpak`, ex.: Choque) não rolavam ataque, e 77
     poderes de toque estavam sem alcance. `AJUSTE_POD` guarda os poucos poderes em que os campos da fonte não batem com o texto.
   - Só como texto: pré-requisitos, efeitos dos talentos, regras de companheiro, os ajustes "+1 a cada dois círculos".
-- **Falta (conteúdo), na ordem:** leva 3, 96 arquétipos (946 habilidades) e 257 opções de classe; leva 4, equipamento EC/WH, itens
-  aprimorados e modificações. Depois a automação; a mesa do SW5e por último (pedido do dono). O `sw5e.js` está com 715 KB (só quem usa
-  SW5e baixa): na leva 3, pôr o expandido num arquivo à parte.
+- **Conteúdo expandido, leva 3 ✅ (24/12, conta 3): 95 arquétipos (698 habilidades) e 234 opções de classe.**
+  - A fonte repete a mesma habilidade em cada nível em que ela cresce; `extrai.py` guarda só a primeira (o texto traz a escala). Ficou de fora
+    a versão antiga da Engenharia Cibertécnica ("depreciated"). Textos em `pt/arquetipos_ec_<classe>.json` e `pt/opcoes_ec_<classe>.json`.
+  - Chave na ficha: `sw5e_ec_<arquétipo>` (`swRegistraArquetipos`, `swChaveDoArquetipo` em `10-nucleo/025`).
+  - `10-nucleo/026`: Abordagem do Campeão, Prática do Imprevisível e Técnica do Olho Certeiro (`SW_COM_SUPERIORIDADE`) ganham manobras e dados pela metade; Especialista de Esquadrão, inteiros; Totens e
+    Aprimoramentos de Munição têm lista própria (`SW_LISTAS_DO_ARQUETIPO`); modificações valem para os engenheiros novos.
+  - **Expandido num arquivo à parte:** o gerador grava `catalogos/sw5e.js` (básico) e `catalogos/sw5e_ec.js` (tudo com `pk`, `window.SW5E_EC`).
+    No site, quem tem ficha que usa o pacote espera o arquivo antes da tela (`swEsperaCatalogo`, `faltaSw5e`); para os outros ele chega 3 s
+    depois da primeira tela (`swBuscaExpandidoDepois`), ou na hora em que ligam o pacote ou abrem o Holocron. `swJuntaExpandido` junta as tabelas e
+    `swRegistraTudo` pode rodar de novo sem repetir nada. As contagens do interruptor vêm de `SW5E.EXTRAS`. Teste em `construcao.py`.
+  - Só como texto: efeitos das habilidades, companheiros, droides e espíritos (fichas em texto corrido).
+- **Falta (conteúdo):** leva 4, equipamento EC/WH, itens aprimorados e modificações. Depois a automação; a mesa do SW5e por último
+  (pedido do dono).
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

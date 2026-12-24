@@ -102,6 +102,86 @@
     ]
    ],
    "arquetipos": {
+    "addicted_approach": {
+     "livro": "EC",
+     "nome": "Addicted Approach",
+     "hab": [
+      [
+       3,
+       "Freedom Through Slavery"
+      ],
+      [
+       3,
+       "Slythmonger Savvy"
+      ],
+      [
+       6,
+       "Release the Beast"
+      ],
+      [
+       10,
+       "Seeing Sound"
+      ],
+      [
+       14,
+       "Fuel the Rampage"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "armored_approach": {
+     "livro": "EC",
+     "nome": "Armored Approach",
+     "hab": [
+      [
+       3,
+       "Spiked Armor"
+      ],
+      [
+       6,
+       "Environmental Shielding"
+      ],
+      [
+       10,
+       "Customized Armor"
+      ],
+      [
+       10,
+       "Defensive Field"
+      ],
+      [
+       10,
+       "Deflective Layer"
+      ],
+      [
+       10,
+       "Grappling Line"
+      ],
+      [
+       10,
+       "Integrated Sonar"
+      ],
+      [
+       10,
+       "Neural Interface"
+      ],
+      [
+       14,
+       "Spiked Retribution"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "ballistic_approach": {
      "nome": "Ballistic Approach",
      "hab": [
@@ -137,6 +217,220 @@
       "techOverride": ""
      }
     },
+    "beastmaster_approach_companion": {
+     "livro": "EC",
+     "nome": "Beastmaster Approach (Companion)",
+     "hab": [
+      [
+       3,
+       "Beast Companion"
+      ],
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Pack Tactics"
+      ],
+      [
+       6,
+       "Animalistic Momentum"
+      ],
+      [
+       10,
+       "Lick Wounds"
+      ],
+      [
+       14,
+       "Hunter's Call"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "beastmaster_approach": {
+     "livro": "EC",
+     "nome": "Beastmaster Approach",
+     "hab": [
+      [
+       3,
+       "Bestial Fury"
+      ],
+      [
+       3,
+       "Pack Tactics"
+      ],
+      [
+       6,
+       "Animalistic Momentum"
+      ],
+      [
+       10,
+       "Lick Wounds"
+      ],
+      [
+       14,
+       "Hunter's Call"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "bloodstorm_approach": {
+     "livro": "EC",
+     "nome": "Bloodstorm Approach",
+     "hab": [
+      [
+       3,
+       "Furious Throw"
+      ],
+      [
+       3,
+       "Returning Attacks"
+      ],
+      [
+       6,
+       "Throw Anything"
+      ],
+      [
+       10,
+       "Fling People"
+      ],
+      [
+       10,
+       "Throw Foe"
+      ],
+      [
+       10,
+       "Throw Friend"
+      ],
+      [
+       14,
+       "Raging Whirlwind"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "brawling_approach": {
+     "livro": "EC",
+     "nome": "Brawling Approach",
+     "hab": [
+      [
+       3,
+       "Bracing Strike"
+      ],
+      [
+       3,
+       "Double Swing"
+      ],
+      [
+       3,
+       "Dual Wielder"
+      ],
+      [
+       3,
+       "Fists of Fury"
+      ],
+      [
+       3,
+       "Punishing Strike"
+      ],
+      [
+       3,
+       "Reckless Strikes"
+      ],
+      [
+       3,
+       "Staggering Strike"
+      ],
+      [
+       6,
+       "Shattering Strikes"
+      ],
+      [
+       6,
+       "Twisting Winds"
+      ],
+      [
+       10,
+       "Mighty Leap"
+      ],
+      [
+       10,
+       "Stop Hitting Each Other"
+      ],
+      [
+       14,
+       "Enforcer"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "champion_approach": {
+     "livro": "EC",
+     "nome": "Champion Approach",
+     "hab": [
+      [
+       3,
+       "Champion Superiority"
+      ],
+      [
+       3,
+       "Maneuver Ability"
+      ],
+      [
+       3,
+       "Maneuvers Known"
+      ],
+      [
+       3,
+       "Reckless Maneuvers"
+      ],
+      [
+       3,
+       "Superiority Dice"
+      ],
+      [
+       6,
+       "The Thrill"
+      ],
+      [
+       10,
+       "Battlefield Euphoria"
+      ],
+      [
+       14,
+       "Furious Influence"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": "",
+      "-=progression": null,
+      "-=ability": null
+     }
+    },
     "cyclone_approach": {
      "nome": "Cyclone Approach",
      "hab": [
@@ -165,6 +459,90 @@
       "force": "none",
       "forceOverride": "",
       "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "frenzied_approach": {
+     "livro": "EC",
+     "nome": "Frenzied Approach",
+     "hab": [
+      [
+       3,
+       "Frenzy"
+      ],
+      [
+       3,
+       "Maniacal Rage"
+      ],
+      [
+       6,
+       "Mindless Rage"
+      ],
+      [
+       10,
+       "Intimidating Presence"
+      ],
+      [
+       14,
+       "Retaliation"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "industrial_approach": {
+     "livro": "EC",
+     "nome": "Industrial Approach",
+     "hab": [
+      [
+       3,
+       "Industrious Tech"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       3,
+       "Tech Points"
+      ],
+      [
+       3,
+       "Tech Powers Known"
+      ],
+      [
+       3,
+       "Techcasting Ability"
+      ],
+      [
+       3,
+       "Techcasting Focus"
+      ],
+      [
+       3,
+       "Techcasting"
+      ],
+      [
+       6,
+       "Explosive Resilience"
+      ],
+      [
+       10,
+       "Painkiller"
+      ],
+      [
+       14,
+       "Final Countdown"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "arch",
       "techOverride": ""
      }
     },
@@ -241,6 +619,70 @@
      ],
      "poder": {
       "force": "arch",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "precision_approach": {
+     "livro": "EC",
+     "nome": "Precision Approach",
+     "hab": [
+      [
+       3,
+       "Careful Steps"
+      ],
+      [
+       3,
+       "Focused Rage"
+      ],
+      [
+       6,
+       "Battle Anticipation"
+      ],
+      [
+       10,
+       "Improved Danger Sense"
+      ],
+      [
+       14,
+       "Calm Within the Storm"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "warchief_approach": {
+     "livro": "EC",
+     "nome": "Warchief Approach",
+     "hab": [
+      [
+       3,
+       "Commanding Rage"
+      ],
+      [
+       3,
+       "Savage Diplomat"
+      ],
+      [
+       6,
+       "Inspiring Presence"
+      ],
+      [
+       10,
+       "Raid Planning"
+      ],
+      [
+       14,
+       "War Chant"
+      ]
+     ],
+     "poder": {
+      "force": "none",
       "forceOverride": "",
       "tech": "none",
       "techOverride": ""
@@ -390,6 +832,70 @@
       "techOverride": ""
      }
     },
+    "way_of_confluence": {
+     "livro": "EC",
+     "nome": "Way of Confluence",
+     "hab": [
+      [
+       3,
+       "Manipulate Life Force"
+      ],
+      [
+       6,
+       "Empowered Connection"
+      ],
+      [
+       10,
+       "Life Eternal"
+      ],
+      [
+       14,
+       "Interconnectedness"
+      ],
+      [
+       18,
+       "Dynamic Attachment"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_endurance": {
+     "livro": "EC",
+     "nome": "Way of Endurance",
+     "hab": [
+      [
+       3,
+       "Upheld by the Force"
+      ],
+      [
+       6,
+       "Retaliation Strike"
+      ],
+      [
+       10,
+       "Boundless Vitality"
+      ],
+      [
+       14,
+       "Unrelenting Resilience"
+      ],
+      [
+       18,
+       "The Force Unleashed"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "way_of_lightning": {
      "nome": "Way of Lightning",
      "hab": [
@@ -420,6 +926,70 @@
       [
        18,
        "Unlimited Power"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_manipulation": {
+     "livro": "EC",
+     "nome": "Way of Manipulation",
+     "hab": [
+      [
+       3,
+       "Saber Storm"
+      ],
+      [
+       6,
+       "Deceptive Strike"
+      ],
+      [
+       10,
+       "Guarding Weapon"
+      ],
+      [
+       14,
+       "Isolate"
+      ],
+      [
+       18,
+       "Sapping Storm"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_negation": {
+     "livro": "EC",
+     "nome": "Way of Negation",
+     "hab": [
+      [
+       3,
+       "Force Deflection"
+      ],
+      [
+       6,
+       "Power Surge"
+      ],
+      [
+       10,
+       "Enduring Focus"
+      ],
+      [
+       14,
+       "Conflux"
+      ],
+      [
+       18,
+       "Tutaminis Mastery"
       ]
      ],
      "poder": {
@@ -480,6 +1050,70 @@
       "techOverride": ""
      }
     },
+    "way_of_technology": {
+     "livro": "EC",
+     "nome": "Way of Technology",
+     "hab": [
+      [
+       3,
+       "Fundamentals of Mechu-deru"
+      ],
+      [
+       6,
+       "Techcasting Secrets"
+      ],
+      [
+       10,
+       "Ionized Weave"
+      ],
+      [
+       14,
+       "Force Circuitry"
+      ],
+      [
+       18,
+       "Mechu-Deru Mastery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_telekinetics": {
+     "livro": "EC",
+     "nome": "Way of Telekinetics",
+     "hab": [
+      [
+       3,
+       "Staggering Stratagem"
+      ],
+      [
+       6,
+       "Mighty Blast"
+      ],
+      [
+       10,
+       "Size Matters Not"
+      ],
+      [
+       14,
+       "Repulsing Wave"
+      ],
+      [
+       18,
+       "My Ally is the Force"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "way_of_the_sage": {
      "nome": "Way of the Sage",
      "hab": [
@@ -514,6 +1148,74 @@
       [
        18,
        "Supreme Healing"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_the_seer": {
+     "livro": "EC",
+     "nome": "Way of the Seer",
+     "hab": [
+      [
+       3,
+       "Force Visions"
+      ],
+      [
+       6,
+       "Powerful Mind"
+      ],
+      [
+       10,
+       "Visions of the Past"
+      ],
+      [
+       14,
+       "Shielded Thoughts"
+      ],
+      [
+       18,
+       "Clarity of Vision"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_tutelage": {
+     "livro": "EC",
+     "nome": "Way of Tutelage",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Humanoid Companion"
+      ],
+      [
+       6,
+       "Strength Flows from the Force"
+      ],
+      [
+       10,
+       "You Have That Power Too"
+      ],
+      [
+       14,
+       "Got Your Back"
+      ],
+      [
+       18,
+       "Now I Am The Master"
       ]
      ],
      "poder": {
@@ -680,6 +1382,394 @@
       [
        18,
        "Armstech's Salvo"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "artificer_engineering": {
+     "livro": "EC",
+     "nome": "Artificer Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Force Resonance"
+      ],
+      [
+       3,
+       "Modified Lightsaber"
+      ],
+      [
+       6,
+       "Forcecasting Secrets"
+      ],
+      [
+       14,
+       "Disruptive Resonance"
+      ],
+      [
+       18,
+       "Resonating Recovery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "astrotech_engineering_companion": {
+     "livro": "EC",
+     "nome": "Astrotech Engineering (Companion)",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Droid Companion"
+      ],
+      [
+       3,
+       "Potent Integration"
+      ],
+      [
+       6,
+       "Direct Controller"
+      ],
+      [
+       14,
+       "Coordinated Attack"
+      ],
+      [
+       18,
+       "Droid Defense"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "astrotech_engineering": {
+     "livro": "EC",
+     "nome": "Astrotech Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Electronic Warfare Platform"
+      ],
+      [
+       3,
+       "Ionizing Field"
+      ],
+      [
+       3,
+       "Jamming Field"
+      ],
+      [
+       3,
+       "Potent Electromagnetism"
+      ],
+      [
+       3,
+       "Targeting Field"
+      ],
+      [
+       6,
+       "Direct Controller"
+      ],
+      [
+       14,
+       "Systems Hijack"
+      ],
+      [
+       18,
+       "Electromagnetic Burst"
+      ],
+      [
+       18,
+       "Ionizing Burst"
+      ],
+      [
+       18,
+       "Jamming Burst"
+      ],
+      [
+       18,
+       "Targeting Burst"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "audiotech_engineering": {
+     "livro": "EC",
+     "nome": "Audiotech Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Modified Instrument"
+      ],
+      [
+       3,
+       "Potent Amplitude"
+      ],
+      [
+       3,
+       "Song of Battle"
+      ],
+      [
+       3,
+       "Song of Disruption"
+      ],
+      [
+       3,
+       "Song of Support"
+      ],
+      [
+       6,
+       "Concussive Blast"
+      ],
+      [
+       14,
+       "Smooth Rhythm"
+      ],
+      [
+       18,
+       "Battle Crescendo"
+      ],
+      [
+       18,
+       "Disruption Crescendo"
+      ],
+      [
+       18,
+       "Legendary Coda"
+      ],
+      [
+       18,
+       "Support Crescendo"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "biochem_engineering": {
+     "livro": "EC",
+     "nome": "Biochem Engineering",
+     "hab": [
+      [
+       3,
+       "Biochemist's Touch"
+      ],
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Corrosive Mixture"
+      ],
+      [
+       3,
+       "Invigorating Mixture"
+      ],
+      [
+       3,
+       "Modified Biochemist's Pack"
+      ],
+      [
+       3,
+       "Noxious Mixture"
+      ],
+      [
+       6,
+       "Potent Mixtures"
+      ],
+      [
+       14,
+       "Epicenter"
+      ],
+      [
+       18,
+       "Masterful Mixtures"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "biotech_engineering": {
+     "livro": "EC",
+     "nome": "Biotech Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Modified Self"
+      ],
+      [
+       3,
+       "Quick-Release Stimulant"
+      ],
+      [
+       6,
+       "Overclock Body"
+      ],
+      [
+       14,
+       "More Machine Than Man"
+      ],
+      [
+       18,
+       "Focused Augmentation"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "construction_engineering": {
+     "livro": "EC",
+     "nome": "Construction Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Bridge"
+      ],
+      [
+       3,
+       "Cage"
+      ],
+      [
+       3,
+       "Portable Structure"
+      ],
+      [
+       3,
+       "Potent Fortifications"
+      ],
+      [
+       3,
+       "Shelter"
+      ],
+      [
+       3,
+       "Tower"
+      ],
+      [
+       3,
+       "Wall"
+      ],
+      [
+       6,
+       "Build and Destroy"
+      ],
+      [
+       14,
+       "Structural Knowledge"
+      ],
+      [
+       18,
+       "Master Builder"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "cybertech_engineering": {
+     "livro": "EC",
+     "nome": "Cybertech Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Cyberpad"
+      ],
+      [
+       3,
+       "Cybertech Contraptions"
+      ],
+      [
+       3,
+       "Insightful Casting"
+      ],
+      [
+       3,
+       "Potent Techcasting"
+      ],
+      [
+       6,
+       "Adaptable Applications"
+      ],
+      [
+       6,
+       "Quickslice"
+      ],
+      [
+       14,
+       "Combat Contrivances"
+      ],
+      [
+       14,
+       "Severe Fallout"
+      ],
+      [
+       18,
+       "Maximum Output"
+      ],
+      [
+       18,
+       "Perfected Purposing"
       ]
      ],
      "poder": {
@@ -899,6 +1989,58 @@
     ]
    ],
    "arquetipos": {
+    "adept_specialist": {
+     "livro": "EC",
+     "nome": "Adept Specialist",
+     "hab": [
+      [
+       3,
+       "Force Points"
+      ],
+      [
+       3,
+       "Force Powers Known"
+      ],
+      [
+       3,
+       "Forcecasting Ability"
+      ],
+      [
+       3,
+       "Forcecasting"
+      ],
+      [
+       3,
+       "Growing Momentum"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       7,
+       "Whirling Weapons"
+      ],
+      [
+       10,
+       "Focused Breathing"
+      ],
+      [
+       15,
+       "Unstoppable Force"
+      ],
+      [
+       18,
+       "Instant Acceleration"
+      ]
+     ],
+     "poder": {
+      "force": "arch",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "assault_specialist": {
      "nome": "Assault Specialist",
      "hab": [
@@ -1025,6 +2167,334 @@
       "techOverride": ""
      }
     },
+    "demolitions_specialist": {
+     "livro": "EC",
+     "nome": "Demolitions Specialist",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Explosive Charge"
+      ],
+      [
+       7,
+       "Cause and Effect"
+      ],
+      [
+       10,
+       "Volatile Reflexes"
+      ],
+      [
+       15,
+       "Backup Plans"
+      ],
+      [
+       18,
+       "Bombard"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "enhancement_specialist": {
+     "livro": "EC",
+     "nome": "Enhancement Specialist",
+     "hab": [
+      [
+       3,
+       "Ammunition Enhancements"
+      ],
+      [
+       3,
+       "Amplified Shots"
+      ],
+      [
+       3,
+       "Saving Throws"
+      ],
+      [
+       3,
+       "Special Ammunition"
+      ],
+      [
+       3,
+       "Studied Shooter"
+      ],
+      [
+       7,
+       "Enhanced Shot"
+      ],
+      [
+       10,
+       "Redirected Shot"
+      ],
+      [
+       15,
+       "Ever-Ready Shot"
+      ],
+      [
+       18,
+       "Ammunition Upgrades"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "exhibition_specialist": {
+     "livro": "EC",
+     "nome": "Exhibition Specialist",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "In The Spotlight"
+      ],
+      [
+       3,
+       "Showoff"
+      ],
+      [
+       7,
+       "Glory Kill"
+      ],
+      [
+       10,
+       "Relentless Competitor"
+      ],
+      [
+       15,
+       "Glorious Defense"
+      ],
+      [
+       18,
+       "The Beauty of Violence"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "fireteam_specialist_companion": {
+     "livro": "EC",
+     "nome": "Fireteam Specialist (Companion)",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Humanoid Companion"
+      ],
+      [
+       3,
+       "Improved Combat Superiority"
+      ],
+      [
+       3,
+       "Improved Maneuvers"
+      ],
+      [
+       3,
+       "Improved Superiority Dice"
+      ],
+      [
+       7,
+       "Rally the Troops"
+      ],
+      [
+       10,
+       "On Your Six"
+      ],
+      [
+       15,
+       "Indomitable in Tandem"
+      ],
+      [
+       18,
+       "No Soldier Left Behind"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "fireteam_specialist": {
+     "livro": "EC",
+     "nome": "Fireteam Specialist",
+     "hab": [
+      [
+       3,
+       "Improved Combat Superiority"
+      ],
+      [
+       3,
+       "Improved Maneuvers"
+      ],
+      [
+       3,
+       "Improved Superiority Dice"
+      ],
+      [
+       3,
+       "Lead By Example"
+      ],
+      [
+       7,
+       "Rally the Troops"
+      ],
+      [
+       10,
+       "On Your Six"
+      ],
+      [
+       15,
+       "Tactical Advice"
+      ],
+      [
+       18,
+       "No Soldier Left Behind"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "heavy_weapons_specialist": {
+     "livro": "EC",
+     "nome": "Heavy Weapons Specialist",
+     "hab": [
+      [
+       3,
+       "My Little Friend Says Hello There"
+      ],
+      [
+       3,
+       "Rock Steady"
+      ],
+      [
+       7,
+       "Maximum Output"
+      ],
+      [
+       10,
+       "Straight Through"
+      ],
+      [
+       15,
+       "Overwhelm"
+      ],
+      [
+       18,
+       "Pure Performance"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "mounted_specialist": {
+     "livro": "EC",
+     "nome": "Mounted Specialist",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Born to the Saddle"
+      ],
+      [
+       3,
+       "Unwavering Mark"
+      ],
+      [
+       7,
+       "Warding Maneuver"
+      ],
+      [
+       10,
+       "Hold the Line"
+      ],
+      [
+       15,
+       "Ferocious Charger"
+      ],
+      [
+       18,
+       "Vigilant Defender"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "praetorian_specialist": {
+     "livro": "EC",
+     "nome": "Praetorian Specialist",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiency"
+      ],
+      [
+       3,
+       "Fighting Spirit"
+      ],
+      [
+       7,
+       "Resilient Retainer"
+      ],
+      [
+       10,
+       "Tireless Spirit"
+      ],
+      [
+       15,
+       "Rapid Strike"
+      ],
+      [
+       18,
+       "Strength Before Weakness"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "shield_specialist": {
      "nome": "Shield Specialist",
      "hab": [
@@ -1126,6 +2596,46 @@
       [
        18,
        "Maneuver Mastery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "totem_specialist": {
+     "livro": "EC",
+     "nome": "Totem Specialist",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Totem Creation"
+      ],
+      [
+       3,
+       "Totemic Might"
+      ],
+      [
+       7,
+       "Guardian Spirit"
+      ],
+      [
+       10,
+       "Primal Avatar"
+      ],
+      [
+       15,
+       "Spirit Guide"
+      ],
+      [
+       18,
+       "Blessing of the Tree of Light"
       ]
      ],
      "poder": {
@@ -1262,6 +2772,198 @@
     ]
    ],
    "arquetipos": {
+    "aqinos_form": {
+     "livro": "EC",
+     "nome": "Aqinos Form",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Droid Companion"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "Techcasting Secrets"
+      ],
+      [
+       7,
+       "Cause Harm"
+      ],
+      [
+       7,
+       "Channel the Force"
+      ],
+      [
+       7,
+       "Lend Aid"
+      ],
+      [
+       15,
+       "Adaptive Calibration"
+      ],
+      [
+       20,
+       "Master of Adaptation"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "ataru_form": {
+     "livro": "EC",
+     "nome": "Ataru Form",
+     "hab": [
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "Retreating Leap"
+      ],
+      [
+       3,
+       "The Way of the Hawk-Bat"
+      ],
+      [
+       7,
+       "Hawk-Bat Swoop"
+      ],
+      [
+       15,
+       "Whirlwind Attack"
+      ],
+      [
+       20,
+       "Master of Aggression"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "jar_kai_form": {
+     "livro": "EC",
+     "nome": "Jar'Kai Form",
+     "hab": [
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "The Way of the Acklay"
+      ],
+      [
+       3,
+       "Twin Strike"
+      ],
+      [
+       7,
+       "Eye of the Storm"
+      ],
+      [
+       15,
+       "Rising Whirlwind"
+      ],
+      [
+       20,
+       "Master of Domination"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "juyo_vaapad_form": {
+     "livro": "EC",
+     "nome": "Juyo/Vaapad Form",
+     "hab": [
+      [
+       3,
+       "Assertive Defense"
+      ],
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "Snap Aggression"
+      ],
+      [
+       3,
+       "The Way of the Vornskr"
+      ],
+      [
+       7,
+       "Fury"
+      ],
+      [
+       7,
+       "Punishing Charge"
+      ],
+      [
+       7,
+       "Relentless"
+      ],
+      [
+       15,
+       "Devastating Critical"
+      ],
+      [
+       15,
+       "Their Power, My Strength"
+      ],
+      [
+       15,
+       "Vengeance"
+      ],
+      [
+       20,
+       "Master of Ferocity"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "makashi_form": {
      "nome": "Makashi Form",
      "hab": [
@@ -1407,6 +3109,90 @@
       "techOverride": ""
      }
     },
+    "shii_cho_form": {
+     "livro": "EC",
+     "nome": "Shii-Cho Form",
+     "hab": [
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Disarming Slash"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "The Way of the Sarlaac"
+      ],
+      [
+       7,
+       "Unpredictable Motion"
+      ],
+      [
+       15,
+       "Sarlaac Sweep"
+      ],
+      [
+       20,
+       "Master of Determination"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "sokan_form": {
+     "livro": "EC",
+     "nome": "Sokan Form",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "High Ground Defense"
+      ],
+      [
+       3,
+       "The Way of the Varactyl"
+      ],
+      [
+       7,
+       "Unwavering Self"
+      ],
+      [
+       15,
+       "Unhindered Charge"
+      ],
+      [
+       20,
+       "Master of Persistence"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "soresu_form": {
      "nome": "Soresu Form",
      "hab": [
@@ -1453,6 +3239,198 @@
       [
        20,
        "Master of Resilience"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "trakata_form": {
+     "livro": "EC",
+     "nome": "Trakata Form",
+     "hab": [
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "The Way of the Monkey-Lizard"
+      ],
+      [
+       3,
+       "Unbalancing Block"
+      ],
+      [
+       7,
+       "Duplicitous Force"
+      ],
+      [
+       15,
+       "Pass the Blade"
+      ],
+      [
+       20,
+       "Master of Deception"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "vonil_ishu_form_companion": {
+     "livro": "EC",
+     "nome": "Vonil/Ishu Form (Companion)",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "Humanoid Companion"
+      ],
+      [
+       3,
+       "The Way of the Hydra"
+      ],
+      [
+       7,
+       "Channel the Force"
+      ],
+      [
+       7,
+       "Shield"
+      ],
+      [
+       7,
+       "Smite"
+      ],
+      [
+       15,
+       "Rebuttal"
+      ],
+      [
+       15,
+       "Takedown"
+      ],
+      [
+       15,
+       "Teamwork"
+      ],
+      [
+       20,
+       "Master of Unity"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "vonil_ishu_form": {
+     "livro": "EC",
+     "nome": "Vonil/Ishu Form",
+     "hab": [
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "Shield"
+      ],
+      [
+       3,
+       "Smite"
+      ],
+      [
+       3,
+       "The Way of the Hydra"
+      ],
+      [
+       7,
+       "Amplified Auras"
+      ],
+      [
+       15,
+       "Rebuttal"
+      ],
+      [
+       15,
+       "Takedown"
+      ],
+      [
+       15,
+       "Teamwork"
+      ],
+      [
+       20,
+       "Master of Unity"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "ysannanite_form": {
+     "livro": "EC",
+     "nome": "Ysannanite Form",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Force-Empowered Shots"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "The Way of the Yerdua"
+      ],
+      [
+       7,
+       "Improved Force-Empowered Shots"
+      ],
+      [
+       15,
+       "Phasestorm"
+      ],
+      [
+       20,
+       "Master of the Unorthodox"
       ]
      ],
      "poder": {
@@ -1623,6 +3601,50 @@
     ]
    ],
    "arquetipos": {
+    "aing_tii_order": {
+     "livro": "EC",
+     "nome": "Aing-Tii Order",
+     "hab": [
+      [
+       3,
+       "Force Points"
+      ],
+      [
+       3,
+       "Force Powers Known"
+      ],
+      [
+       3,
+       "Forcecasting Ability"
+      ],
+      [
+       3,
+       "Forcecasting"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       6,
+       "Flow-Walking"
+      ],
+      [
+       11,
+       "Prismatic Step"
+      ],
+      [
+       17,
+       "Iridescent Strikes"
+      ]
+     ],
+     "poder": {
+      "force": "arch",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "crimson_order": {
      "nome": "Crimson Order",
      "hab": [
@@ -1701,6 +3723,206 @@
       "techOverride": ""
      }
     },
+    "jal_shey_order": {
+     "livro": "EC",
+     "nome": "Jal Shey Order",
+     "hab": [
+      [
+       3,
+       "Mystical Erudition"
+      ],
+      [
+       6,
+       "Extort Truth"
+      ],
+      [
+       6,
+       "Preternatural Counter"
+      ],
+      [
+       11,
+       "Mercurial Mind"
+      ],
+      [
+       17,
+       "Debilitating Barrage"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "kage_order": {
+     "livro": "EC",
+     "nome": "Kage Order",
+     "hab": [
+      [
+       3,
+       "Darkness Charges"
+      ],
+      [
+       6,
+       "Disruptive Shock"
+      ],
+      [
+       11,
+       "One With Darkness"
+      ],
+      [
+       17,
+       "Opportunist"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "kro_var_order": {
+     "livro": "EC",
+     "nome": "Kro Var Order",
+     "hab": [
+      [
+       3,
+       "Air"
+      ],
+      [
+       3,
+       "Earth"
+      ],
+      [
+       3,
+       "Elemental Attunement"
+      ],
+      [
+       3,
+       "Fire"
+      ],
+      [
+       3,
+       "Water"
+      ],
+      [
+       6,
+       "Burning Ember Flourish"
+      ],
+      [
+       6,
+       "Crushing Hand of the Mountain"
+      ],
+      [
+       6,
+       "Curtain of Unyielding Wind"
+      ],
+      [
+       6,
+       "Elemental Adept"
+      ],
+      [
+       6,
+       "Hatchling's Flame"
+      ],
+      [
+       6,
+       "Patient Bantha Listens"
+      ],
+      [
+       6,
+       "Rush of the Shyrack"
+      ],
+      [
+       6,
+       "Shape the Raincloud"
+      ],
+      [
+       6,
+       "Swarming Ice Rabbit"
+      ],
+      [
+       11,
+       "Earth Reaches for Sky"
+      ],
+      [
+       11,
+       "Elemental Master"
+      ],
+      [
+       11,
+       "Ride the Wind"
+      ],
+      [
+       11,
+       "River of Hungry Flame"
+      ],
+      [
+       11,
+       "Shape the Flowing River"
+      ],
+      [
+       17,
+       "Archetype of Air"
+      ],
+      [
+       17,
+       "Avatar"
+      ],
+      [
+       17,
+       "Elemental Paragon"
+      ],
+      [
+       17,
+       "Embodiment of Earth"
+      ],
+      [
+       17,
+       "Figure of Flame"
+      ],
+      [
+       17,
+       "Icon of Ice"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "kyuzo_order": {
+     "livro": "EC",
+     "nome": "Kyuzo Order",
+     "hab": [
+      [
+       3,
+       "Intercept"
+      ],
+      [
+       6,
+       "Scattering Stance"
+      ],
+      [
+       11,
+       "Curved Throw"
+      ],
+      [
+       17,
+       "Relentless Assault"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "matukai_order": {
      "nome": "Matukai Order",
      "hab": [
@@ -1754,6 +3976,138 @@
       [
        17,
        "Spirit Blade Assault"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "rakatan_order": {
+     "livro": "EC",
+     "nome": "Rakatan Order",
+     "hab": [
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       3,
+       "Tech Points"
+      ],
+      [
+       3,
+       "Tech Powers Known"
+      ],
+      [
+       3,
+       "Techcasting Ability"
+      ],
+      [
+       3,
+       "Techcasting Focus"
+      ],
+      [
+       3,
+       "Techcasting"
+      ],
+      [
+       6,
+       "Focused Tech"
+      ],
+      [
+       11,
+       "Harmonious Rakatan"
+      ],
+      [
+       17,
+       "Tech Mastery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "arch",
+      "techOverride": ""
+     }
+    },
+    "teras_kasi_order": {
+     "livro": "EC",
+     "nome": "Teras Kasi Order",
+     "hab": [
+      [
+       3,
+       "Forredari Stance"
+      ],
+      [
+       6,
+       "Steel Hands Form"
+      ],
+      [
+       11,
+       "Matter Over Mind"
+      ],
+      [
+       17,
+       "Spitting Rawl"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "trickster_order": {
+     "livro": "EC",
+     "nome": "Trickster Order",
+     "hab": [
+      [
+       3,
+       "Bumbling Technique"
+      ],
+      [
+       6,
+       "Clumsy Sway"
+      ],
+      [
+       11,
+       "Luck of the Fool"
+      ],
+      [
+       17,
+       "Comic Frenzy"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "whills_order": {
+     "livro": "EC",
+     "nome": "Whills Order",
+     "hab": [
+      [
+       3,
+       "Flurry of Light"
+      ],
+      [
+       6,
+       "The Force is With You"
+      ],
+      [
+       11,
+       "One With the Force"
+      ],
+      [
+       17,
+       "Guided Strikes"
       ]
      ],
      "poder": {
@@ -1978,6 +4332,138 @@
       "techOverride": ""
      }
     },
+    "bolstering_practice": {
+     "livro": "EC",
+     "nome": "Bolstering Practice",
+     "hab": [
+      [
+       3,
+       "Articulate Authority"
+      ],
+      [
+       3,
+       "Bolstering Strike"
+      ],
+      [
+       3,
+       "Fireteam Commander"
+      ],
+      [
+       3,
+       "Fortifying Strike"
+      ],
+      [
+       3,
+       "Reaffirming Strike"
+      ],
+      [
+       9,
+       "Open Opportunity"
+      ],
+      [
+       13,
+       "Ambush Tactics"
+      ],
+      [
+       17,
+       "Squad Goals"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "disabling_practice": {
+     "livro": "EC",
+     "nome": "Disabling Practice",
+     "hab": [
+      [
+       3,
+       "Clinch Strike"
+      ],
+      [
+       3,
+       "Constrict"
+      ],
+      [
+       3,
+       "Disarm"
+      ],
+      [
+       3,
+       "Hip Toss"
+      ],
+      [
+       3,
+       "Skilled Grappler"
+      ],
+      [
+       9,
+       "Human Shield"
+      ],
+      [
+       13,
+       "Kiss the Wall"
+      ],
+      [
+       17,
+       "Neck Snap"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "gunslinger_practice": {
+     "livro": "EC",
+     "nome": "Gunslinger Practice",
+     "hab": [
+      [
+       3,
+       "Blinding Shot"
+      ],
+      [
+       3,
+       "Brutal Shot"
+      ],
+      [
+       3,
+       "Dive For Cover"
+      ],
+      [
+       3,
+       "Hampering Shot"
+      ],
+      [
+       3,
+       "Trick Shooter"
+      ],
+      [
+       9,
+       "Spinning Flourish"
+      ],
+      [
+       13,
+       "Ricochet Shot"
+      ],
+      [
+       17,
+       "Quickdraw"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "lethality_practice": {
      "nome": "Lethality Practice",
      "hab": [
@@ -2031,6 +4517,402 @@
       "forceOverride": "",
       "tech": "none",
       "techOverride": ""
+     }
+    },
+    "maverick_practice": {
+     "livro": "EC",
+     "nome": "Maverick Practice",
+     "hab": [
+      [
+       3,
+       "Know a Bit"
+      ],
+      [
+       3,
+       "Maneuver Ability"
+      ],
+      [
+       3,
+       "Maneuvers Known"
+      ],
+      [
+       3,
+       "Maverick Superiority"
+      ],
+      [
+       3,
+       "Superiority Dice"
+      ],
+      [
+       9,
+       "Outplayed"
+      ],
+      [
+       13,
+       "Practice Makes Perfect"
+      ],
+      [
+       17,
+       "Flow State"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": "",
+      "-=progression": null,
+      "-=ability": null
+     }
+    },
+    "performance_practice": {
+     "livro": "EC",
+     "nome": "Performance Practice",
+     "hab": [
+      [
+       3,
+       "Artful Dancer"
+      ],
+      [
+       3,
+       "Dazzling Steps"
+      ],
+      [
+       3,
+       "Defensive Step"
+      ],
+      [
+       3,
+       "Mobile Step"
+      ],
+      [
+       3,
+       "Offensive Step"
+      ],
+      [
+       9,
+       "Flexible Body"
+      ],
+      [
+       13,
+       "Dance of Death"
+      ],
+      [
+       17,
+       "Master of Dance"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "pugnacity_practice": {
+     "livro": "EC",
+     "nome": "Pugnacity Practice",
+     "hab": [
+      [
+       3,
+       "Blitz Attack"
+      ],
+      [
+       3,
+       "Demoralizing Attack"
+      ],
+      [
+       3,
+       "Diverting Attack"
+      ],
+      [
+       3,
+       "Tools of the Trade"
+      ],
+      [
+       3,
+       "Warmonger's Attack"
+      ],
+      [
+       9,
+       "Extra Attack"
+      ],
+      [
+       13,
+       "Unrelenting Advance"
+      ],
+      [
+       17,
+       "Razor Focus"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "ruffian_practice": {
+     "livro": "EC",
+     "nome": "Ruffian Practice",
+     "hab": [
+      [
+       3,
+       "Blade Defense"
+      ],
+      [
+       3,
+       "Disarming Strike"
+      ],
+      [
+       3,
+       "Fancy Footwork"
+      ],
+      [
+       3,
+       "Nimble Step"
+      ],
+      [
+       3,
+       "Rakish Audacity"
+      ],
+      [
+       9,
+       "Panache"
+      ],
+      [
+       13,
+       "Elegant Maneuver"
+      ],
+      [
+       17,
+       "Master Duelist"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "saboteur_practice": {
+     "livro": "EC",
+     "nome": "Saboteur Practice",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       3,
+       "Tech Points"
+      ],
+      [
+       3,
+       "Tech Powers Known"
+      ],
+      [
+       3,
+       "Techcasting Ability"
+      ],
+      [
+       3,
+       "Techcasting Focus"
+      ],
+      [
+       3,
+       "Techcasting"
+      ],
+      [
+       3,
+       "Tracker Droid Companion"
+      ],
+      [
+       9,
+       "Powered Ambush"
+      ],
+      [
+       13,
+       "Ion Pulse"
+      ],
+      [
+       17,
+       "Sabotage"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "arch",
+      "techOverride": ""
+     }
+    },
+    "sawbones_practice": {
+     "livro": "EC",
+     "nome": "Sawbones Practice",
+     "hab": [
+      [
+       3,
+       "Bleeding Wound"
+      ],
+      [
+       3,
+       "Crippling Pain"
+      ],
+      [
+       3,
+       "Debilitating Strike"
+      ],
+      [
+       3,
+       "General Practice"
+      ],
+      [
+       3,
+       "Hampering Shot"
+      ],
+      [
+       9,
+       "Swift Surgery"
+      ],
+      [
+       13,
+       "Dosage Control"
+      ],
+      [
+       17,
+       "Self-Sustain"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "scrapper_practice": {
+     "livro": "EC",
+     "nome": "Scrapper Practice",
+     "hab": [
+      [
+       3,
+       "Back Blast"
+      ],
+      [
+       3,
+       "Brutal Hit"
+      ],
+      [
+       3,
+       "Dark Arts"
+      ],
+      [
+       3,
+       "Envenomed Art"
+      ],
+      [
+       3,
+       "Hallucinatory Art"
+      ],
+      [
+       3,
+       "Low Blow"
+      ],
+      [
+       3,
+       "Shank Shot"
+      ],
+      [
+       3,
+       "Upper Hand"
+      ],
+      [
+       3,
+       "Vanishing Art"
+      ],
+      [
+       3,
+       "Venomous"
+      ],
+      [
+       9,
+       "Poisoner"
+      ],
+      [
+       9,
+       "Sleight of Foot"
+      ],
+      [
+       13,
+       "Hostile Negotiations"
+      ],
+      [
+       13,
+       "One With the Dark"
+      ],
+      [
+       17,
+       "Double Tap"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "shadow_killer_practice": {
+     "livro": "EC",
+     "nome": "Shadow Killer Practice",
+     "hab": [
+      [
+       3,
+       "Dark Arts"
+      ],
+      [
+       3,
+       "Envenomed Art"
+      ],
+      [
+       3,
+       "Hallucinatory Art"
+      ],
+      [
+       3,
+       "Vanishing Art"
+      ],
+      [
+       3,
+       "Venomous"
+      ],
+      [
+       9,
+       "Poisoner"
+      ],
+      [
+       13,
+       "One With the Dark"
+      ],
+      [
+       17,
+       "Shades of Night"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": "",
+      "-=progression": null,
+      "-=ability": null
      }
     },
     "sharpshooter_practice": {
@@ -2187,6 +5069,154 @@
     ]
    ],
    "arquetipos": {
+    "archaeologist_pursuit": {
+     "livro": "EC",
+     "nome": "Archaeologist Pursuit",
+     "hab": [
+      [
+       3,
+       "Archaic Diagnostics"
+      ],
+      [
+       3,
+       "Force Points"
+      ],
+      [
+       3,
+       "Force Powers Known"
+      ],
+      [
+       3,
+       "Forcecasting Ability"
+      ],
+      [
+       3,
+       "Forcecasting"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       3,
+       "Studious Excavator"
+      ],
+      [
+       6,
+       "Force Carving"
+      ],
+      [
+       9,
+       "Psychometric Analysis"
+      ],
+      [
+       17,
+       "Knowledge is Power"
+      ]
+     ],
+     "poder": {
+      "force": "arch",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "chef_pursuit": {
+     "livro": "EC",
+     "nome": "Chef Pursuit",
+     "hab": [
+      [
+       3,
+       "Culinary Knowledge"
+      ],
+      [
+       3,
+       "Emergency Supplements"
+      ],
+      [
+       6,
+       "Balanced Diet"
+      ],
+      [
+       9,
+       "Comfort Food"
+      ],
+      [
+       17,
+       "Heroes' Feast"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "detective_pursuit": {
+     "livro": "EC",
+     "nome": "Detective Pursuit",
+     "hab": [
+      [
+       3,
+       "Intelligent Applications"
+      ],
+      [
+       3,
+       "Martial Training"
+      ],
+      [
+       6,
+       "Extra Attack"
+      ],
+      [
+       9,
+       "Sharp Instincts"
+      ],
+      [
+       17,
+       "Discombobulate"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "explorer_pursuit": {
+     "livro": "EC",
+     "nome": "Explorer Pursuit",
+     "hab": [
+      [
+       3,
+       "Focused Navigator"
+      ],
+      [
+       3,
+       "Surveyed Area"
+      ],
+      [
+       6,
+       "Field Advantage"
+      ],
+      [
+       9,
+       "Unstoppable Adventurer"
+      ],
+      [
+       17,
+       "Survey Master"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "gambler_pursuit": {
      "nome": "Gambler Pursuit",
      "hab": [
@@ -2229,6 +5259,82 @@
       [
        17,
        "Tell Me the Odds"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "geneticist_pursuit": {
+     "livro": "EC",
+     "nome": "Geneticist Pursuit",
+     "hab": [
+      [
+       3,
+       "Genesplicer's Methods"
+      ],
+      [
+       3,
+       "Mutagenic Analysis"
+      ],
+      [
+       6,
+       "Mutagenic Transformation"
+      ],
+      [
+       9,
+       "Geneticist's Resilience"
+      ],
+      [
+       17,
+       "Aspect of the Rancor"
+      ],
+      [
+       17,
+       "Aspect of the Terentatek"
+      ],
+      [
+       17,
+       "Aspect of the Varactyl"
+      ],
+      [
+       17,
+       "Chimeric Adaptation"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "occultist_pursuit": {
+     "livro": "EC",
+     "nome": "Occultist Pursuit",
+     "hab": [
+      [
+       3,
+       "Curse of Objurgation"
+      ],
+      [
+       3,
+       "Theurgic Research"
+      ],
+      [
+       6,
+       "Heightened Hex"
+      ],
+      [
+       9,
+       "Voodoo Doll"
+      ],
+      [
+       17,
+       "Toil and Trouble"
       ]
      ],
      "poder": {
@@ -2304,6 +5410,62 @@
       "techOverride": ""
      }
     },
+    "slicer_pursuit": {
+     "livro": "EC",
+     "nome": "Slicer Pursuit",
+     "hab": [
+      [
+       3,
+       "Hacker's Disposition"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       3,
+       "Systems Hijack"
+      ],
+      [
+       3,
+       "Tech Points"
+      ],
+      [
+       3,
+       "Tech Powers Known"
+      ],
+      [
+       3,
+       "Techcasting Ability"
+      ],
+      [
+       3,
+       "Techcasting Focus"
+      ],
+      [
+       3,
+       "Techcasting"
+      ],
+      [
+       6,
+       "Potent Programming"
+      ],
+      [
+       9,
+       "Redirect Error"
+      ],
+      [
+       17,
+       "System Override"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "arch",
+      "techOverride": ""
+     }
+    },
     "tactician_pursuit": {
      "nome": "Tactician Pursuit",
      "hab": [
@@ -2326,6 +5488,38 @@
       [
        17,
        "All-Out Attack"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "zoologist_pursuit": {
+     "livro": "EC",
+     "nome": "Zoologist Pursuit",
+     "hab": [
+      [
+       3,
+       "Beast Companion"
+      ],
+      [
+       3,
+       "Wilderness Expert"
+      ],
+      [
+       6,
+       "Vicious Hunting"
+      ],
+      [
+       9,
+       "Bestial Agility"
+      ],
+      [
+       17,
+       "Feral Ferocity"
       ]
      ],
      "poder": {
@@ -2482,6 +5676,74 @@
     ]
    ],
    "arquetipos": {
+    "artillerist_technique_companion": {
+     "livro": "EC",
+     "nome": "Artillerist Technique (Companion)",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Mark of the Artillerist"
+      ],
+      [
+       3,
+       "Turret Companion"
+      ],
+      [
+       7,
+       "Crisis Management"
+      ],
+      [
+       11,
+       "Double Up"
+      ],
+      [
+       15,
+       "Battlefront"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "artillerist_technique": {
+     "livro": "EC",
+     "nome": "Artillerist Technique",
+     "hab": [
+      [
+       3,
+       "Mark of the Artillerist"
+      ],
+      [
+       3,
+       "Modular Munitions"
+      ],
+      [
+       7,
+       "Sundered Defenses"
+      ],
+      [
+       11,
+       "Target Masking"
+      ],
+      [
+       15,
+       "Master of Ordnance"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "bulwark_technique": {
      "nome": "Bulwark Technique",
      "hab": [
@@ -2552,6 +5814,50 @@
       [
        17,
        "Projected Wave"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "deadeye_technique": {
+     "livro": "EC",
+     "nome": "Deadeye Technique",
+     "hab": [
+      [
+       3,
+       "Deadeye Superiority"
+      ],
+      [
+       3,
+       "Maneuver Ability"
+      ],
+      [
+       3,
+       "Maneuvers Known"
+      ],
+      [
+       3,
+       "Mark of the Deadeye"
+      ],
+      [
+       3,
+       "Superiority Dice"
+      ],
+      [
+       7,
+       "Cover to Cover"
+      ],
+      [
+       11,
+       "Shoot First"
+      ],
+      [
+       15,
+       "Overwatch"
       ]
      ],
      "poder": {
@@ -2636,6 +5942,230 @@
       "techOverride": ""
      }
     },
+    "illusionist_technique": {
+     "livro": "EC",
+     "nome": "Illusionist Technique",
+     "hab": [
+      [
+       3,
+       "Holographic Decoy"
+      ],
+      [
+       3,
+       "Mark of the Illusionist"
+      ],
+      [
+       7,
+       "Charged Illusions"
+      ],
+      [
+       11,
+       "Quick Escape"
+      ],
+      [
+       15,
+       "Improved Decoys"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "inquisitor_technique": {
+     "livro": "EC",
+     "nome": "Inquisitor Technique",
+     "hab": [
+      [
+       3,
+       "Forcecasting Secrets"
+      ],
+      [
+       3,
+       "Mark of the Inquisitor"
+      ],
+      [
+       7,
+       "Sense Force"
+      ],
+      [
+       11,
+       "Force Resistance"
+      ],
+      [
+       15,
+       "Inquisitor's Wrath"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "mastermind_technique": {
+     "livro": "EC",
+     "nome": "Mastermind Technique",
+     "hab": [
+      [
+       3,
+       "Instinctive Combatant"
+      ],
+      [
+       3,
+       "Mark of the Meticulous"
+      ],
+      [
+       7,
+       "Adaptive Techie"
+      ],
+      [
+       11,
+       "Emergency Planning"
+      ],
+      [
+       15,
+       "Exploit Weakness"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "mechanist_technique_companion": {
+     "livro": "EC",
+     "nome": "Mechanist Technique (Companion)",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Improved Max Power Level"
+      ],
+      [
+       3,
+       "Improved Tech Points"
+      ],
+      [
+       3,
+       "Improved Tech Powers Known"
+      ],
+      [
+       3,
+       "Improved Techcasting"
+      ],
+      [
+       3,
+       "Tracker Droid Companion"
+      ],
+      [
+       7,
+       "Mark of the Mechanist"
+      ],
+      [
+       11,
+       "High Voltage"
+      ],
+      [
+       15,
+       "Command Droid"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "3/4",
+      "techOverride": ""
+     }
+    },
+    "mechanist_technique": {
+     "livro": "EC",
+     "nome": "Mechanist Technique",
+     "hab": [
+      [
+       3,
+       "Improved Max Power Level"
+      ],
+      [
+       3,
+       "Improved Tech Points"
+      ],
+      [
+       3,
+       "Improved Tech Powers Known"
+      ],
+      [
+       3,
+       "Improved Techcasting"
+      ],
+      [
+       3,
+       "Mark of the Mechanist"
+      ],
+      [
+       7,
+       "Potent Tech"
+      ],
+      [
+       11,
+       "High Voltage"
+      ],
+      [
+       15,
+       "Command Droid"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "3/4",
+      "techOverride": ""
+     }
+    },
+    "predator_technique": {
+     "livro": "EC",
+     "nome": "Predator Technique",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Hunting Party"
+      ],
+      [
+       3,
+       "Mark of the Predator"
+      ],
+      [
+       7,
+       "Predator's Resolve"
+      ],
+      [
+       11,
+       "Prey on the Weak"
+      ],
+      [
+       15,
+       "On the Hunt"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "slayer_technique": {
      "nome": "Slayer Technique",
      "hab": [
@@ -2705,6 +6235,74 @@
       [
        17,
        "Concealment"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "teleportation_technique": {
+     "livro": "EC",
+     "nome": "Teleportation Technique",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Mark of the Teleporter"
+      ],
+      [
+       3,
+       "Personal Teleporter"
+      ],
+      [
+       7,
+       "Residual Warp"
+      ],
+      [
+       11,
+       "Quantum Entanglement"
+      ],
+      [
+       15,
+       "Reprisal"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "triage_technique": {
+     "livro": "EC",
+     "nome": "Triage Technique",
+     "hab": [
+      [
+       3,
+       "Mark of Triage"
+      ],
+      [
+       3,
+       "Triage Training"
+      ],
+      [
+       7,
+       "Double Dose"
+      ],
+      [
+       11,
+       "Experimental Infusion"
+      ],
+      [
+       15,
+       "Cure-All"
       ]
      ],
      "poder": {
@@ -2841,6 +6439,106 @@
     ]
    ],
    "arquetipos": {
+    "path_of_aggression": {
+     "livro": "EC",
+     "nome": "Path of Aggression",
+     "hab": [
+      [
+       3,
+       "Thunderous Momentum"
+      ],
+      [
+       3,
+       "Voltaic Slash"
+      ],
+      [
+       7,
+       "Entropic Rush"
+      ],
+      [
+       13,
+       "Living Current"
+      ],
+      [
+       18,
+       "Retaliatory Strike"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_communion": {
+     "livro": "EC",
+     "nome": "Path of Communion",
+     "hab": [
+      [
+       3,
+       "Generating Your Spirit"
+      ],
+      [
+       3,
+       "Mystical Connection"
+      ],
+      [
+       3,
+       "Symbiot Spirit"
+      ],
+      [
+       7,
+       "Invasive Presence"
+      ],
+      [
+       13,
+       "Ethereal Vision"
+      ],
+      [
+       18,
+       "Assuming Direct Control"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_ethereality": {
+     "livro": "EC",
+     "nome": "Path of Ethereality",
+     "hab": [
+      [
+       3,
+       "Aberrant Resilience"
+      ],
+      [
+       3,
+       "Force-Empowered Kinesis"
+      ],
+      [
+       7,
+       "Out of Touch"
+      ],
+      [
+       13,
+       "Event Cascade"
+      ],
+      [
+       18,
+       "Aberrant Self"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "path_of_focus": {
      "nome": "Path of Focus",
      "hab": [
@@ -2872,6 +6570,96 @@
       "techOverride": ""
      }
     },
+    "path_of_iron": {
+     "livro": "EC",
+     "nome": "Path of Iron",
+     "hab": [
+      [
+       3,
+       "Form Combat Training"
+      ],
+      [
+       3,
+       "Physical Conditioning"
+      ],
+      [
+       7,
+       "Aegis"
+      ],
+      [
+       7,
+       "Cleave"
+      ],
+      [
+       7,
+       "Enhanced Force-Empowered Self"
+      ],
+      [
+       7,
+       "Momentum"
+      ],
+      [
+       13,
+       "Follow Through"
+      ],
+      [
+       18,
+       "Kinetic Mastery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": "",
+      "-=progression": null,
+      "-=ability": null
+     }
+    },
+    "path_of_meditation": {
+     "livro": "EC",
+     "nome": "Path of Meditation",
+     "hab": [
+      [
+       3,
+       "Deflection"
+      ],
+      [
+       3,
+       "Double Strike"
+      ],
+      [
+       3,
+       "Force-Empowered Allies"
+      ],
+      [
+       3,
+       "Sage Counsel"
+      ],
+      [
+       3,
+       "Slow Time"
+      ],
+      [
+       7,
+       "Unbreakable Focus"
+      ],
+      [
+       13,
+       "Turbulent Presence"
+      ],
+      [
+       18,
+       "Legendary Battle Meditation"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
     "path_of_shadows": {
      "nome": "Path of Shadows",
      "hab": [
@@ -2894,6 +6682,90 @@
       [
        18,
        "Shadow's Wrath"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_synthesis": {
+     "livro": "EC",
+     "nome": "Path of Synthesis",
+     "hab": [
+      [
+       3,
+       "Synthetic Understanding"
+      ],
+      [
+       3,
+       "Techcasting Secrets"
+      ],
+      [
+       7,
+       "Disruption Pulse"
+      ],
+      [
+       7,
+       "Force-Empowered Tech"
+      ],
+      [
+       7,
+       "Forced Override"
+      ],
+      [
+       7,
+       "Techcasting Insight"
+      ],
+      [
+       13,
+       "Conservation of Energy"
+      ],
+      [
+       13,
+       "Harmonic Synthesis"
+      ],
+      [
+       13,
+       "Improved Force-Empowered Tech"
+      ],
+      [
+       18,
+       "Reflective Shield"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_tenacity": {
+     "livro": "EC",
+     "nome": "Path of Tenacity",
+     "hab": [
+      [
+       3,
+       "Kinetic Ward"
+      ],
+      [
+       3,
+       "Protector"
+      ],
+      [
+       7,
+       "Kinetic Bulwark"
+      ],
+      [
+       13,
+       "Indomitable"
+      ],
+      [
+       18,
+       "Kinetic Bastion"
       ]
      ],
      "poder": {
@@ -3000,6 +6872,74 @@
       [
        18,
        "Forceblade Mastery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_witchcraft_companion": {
+     "livro": "EC",
+     "nome": "Path of Witchcraft (Companion)",
+     "hab": [
+      [
+       3,
+       "Beast Companion"
+      ],
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Wild Power"
+      ],
+      [
+       7,
+       "Nature's Vigor"
+      ],
+      [
+       13,
+       "Beastwarden"
+      ],
+      [
+       18,
+       "Stormcaller"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_witchcraft": {
+     "livro": "EC",
+     "nome": "Path of Witchcraft",
+     "hab": [
+      [
+       3,
+       "Ichor Conjuring"
+      ],
+      [
+       3,
+       "Wild Power"
+      ],
+      [
+       7,
+       "Nature's Vigor"
+      ],
+      [
+       13,
+       "Waters of Life"
+      ],
+      [
+       18,
+       "Stormcaller"
       ]
      ],
      "poder": {
@@ -21393,6 +25333,1129 @@
     "arq": "armstech_engineering",
     "req": "Vibroweapon"
    },
+   "intense_beam": {
+    "livro": "EC",
+    "nome": "Intense Beam",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "artificer_engineering",
+    "req": "Burn Through"
+   },
+   "advanced_blastsaber": {
+    "livro": "EC",
+    "nome": "Advanced Blastsaber",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "artificer_engineering",
+    "req": "Prototype Blastsaber"
+   },
+   "advanced_brightsaber": {
+    "livro": "EC",
+    "nome": "Advanced Brightsaber",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "artificer_engineering",
+    "req": "Prototype Brightsaber"
+   },
+   "advanced_disruptorsaber": {
+    "livro": "EC",
+    "nome": "Advanced Disruptorsaber",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "artificer_engineering",
+    "req": "Prototype Disruptorsaber"
+   },
+   "adegan_crystal": {
+    "livro": "EC",
+    "nome": "Adegan Crystal",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "artificer_engineering"
+   },
+   "barrier": {
+    "livro": "EC",
+    "nome": "Barrier",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "artificer_engineering"
+   },
+   "beam_gem_lens": {
+    "livro": "EC",
+    "nome": "Beam Gem Lens",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "artificer_engineering"
+   },
+   "prototype_blastsaber": {
+    "livro": "EC",
+    "nome": "Prototype Blastsaber",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "artificer_engineering",
+    "req": "Blastsaber Conversion"
+   },
+   "prototype_brightsaber": {
+    "livro": "EC",
+    "nome": "Prototype Brightsaber",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "artificer_engineering",
+    "req": "Brightsaber Conversion"
+   },
+   "prototype_disruptorsaber": {
+    "livro": "EC",
+    "nome": "Prototype Disruptorsaber",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "artificer_engineering",
+    "req": "Disruptorsaber Conversion"
+   },
+   "additonal_beam_port": {
+    "livro": "EC",
+    "nome": "Additonal Beam Port",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "biometric_safety_measures": {
+    "livro": "EC",
+    "nome": "Biometric Safety Measures",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "blastsaber_conversion": {
+    "livro": "EC",
+    "nome": "Blastsaber Conversion",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "brightsaber_conversion": {
+    "livro": "EC",
+    "nome": "Brightsaber Conversion",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "burn_through": {
+    "livro": "EC",
+    "nome": "Burn Through",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "comfortable_handle": {
+    "livro": "EC",
+    "nome": "Comfortable Handle",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "crossguard": {
+    "livro": "EC",
+    "nome": "Crossguard",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "disruptorsaber_conversion": {
+    "livro": "EC",
+    "nome": "Disruptorsaber Conversion",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "extended_beam": {
+    "livro": "EC",
+    "nome": "Extended Beam",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "greatsaber_array": {
+    "livro": "EC",
+    "nome": "Greatsaber Array",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "magnetic_lock_grip": {
+    "livro": "EC",
+    "nome": "Magnetic-Lock Grip",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "returning_weapon": {
+    "livro": "EC",
+    "nome": "Returning Weapon",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "artificer_engineering"
+   },
+   "truelight_attachment": {
+    "livro": "EC",
+    "nome": "Truelight Attachment",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "astrotech_engineering",
+    "req": "Flashlight Attachment"
+   },
+   "advanced_grounding_system": {
+    "livro": "EC",
+    "nome": "Advanced Grounding System",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "astrotech_engineering",
+    "req": "Prototype Grounding System"
+   },
+   "advanced_hardening": {
+    "livro": "EC",
+    "nome": "Advanced Hardening",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "astrotech_engineering",
+    "req": "Hardening"
+   },
+   "advanced_ionizing_phased_array": {
+    "livro": "EC",
+    "nome": "Advanced Ionizing Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "astrotech_engineering",
+    "req": "Prototype Pulsating Phased Array"
+   },
+   "advanced_jamming_phased_array": {
+    "livro": "EC",
+    "nome": "Advanced Jamming Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "astrotech_engineering",
+    "req": "Prototype Jamming Phased Array"
+   },
+   "advanced_targeting_phased_array": {
+    "livro": "EC",
+    "nome": "Advanced Targeting Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "astrotech_engineering",
+    "req": "Prototype Targeting Phased Array"
+   },
+   "redundant_circuits": {
+    "livro": "EC",
+    "nome": "Redundant Circuits",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "astrotech_engineering"
+   },
+   "ai_amplifier": {
+    "livro": "EC",
+    "nome": "AI Amplifier",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "ai_rangefinder": {
+    "livro": "EC",
+    "nome": "AI Rangefinder",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "fadecasting_controller": {
+    "livro": "EC",
+    "nome": "Fadecasting Controller",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "ionizing_phased_array": {
+    "livro": "EC",
+    "nome": "Ionizing Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "rendcasting_controller": {
+    "livro": "EC",
+    "nome": "Rendcasting Controller",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "sensor_scramblers": {
+    "livro": "EC",
+    "nome": "Sensor Scramblers",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "targeting_phased_array": {
+    "livro": "EC",
+    "nome": "Targeting Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "withercasting_controller": {
+    "livro": "EC",
+    "nome": "Withercasting Controller",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "x_ray_targeting": {
+    "livro": "EC",
+    "nome": "X-Ray Targeting",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "astrotech_engineering"
+   },
+   "prototype_ionizing_phased_array": {
+    "livro": "EC",
+    "nome": "Prototype Ionizing Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "astrotech_engineering",
+    "req": "Ionizing Phased Array"
+   },
+   "prototype_jamming_phased_array": {
+    "livro": "EC",
+    "nome": "Prototype Jamming Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "astrotech_engineering",
+    "req": "Jamming Phased Array"
+   },
+   "prototype_targeting_phased_array": {
+    "livro": "EC",
+    "nome": "Prototype Targeting Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "astrotech_engineering",
+    "req": "Target Marking Phased Array"
+   },
+   "prototype_transmitter": {
+    "livro": "EC",
+    "nome": "Prototype Transmitter",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "astrotech_engineering"
+   },
+   "stealth_field_generator": {
+    "livro": "EC",
+    "nome": "Stealth Field Generator",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "astrotech_engineering"
+   },
+   "intelligence_core_override": {
+    "livro": "EC",
+    "nome": "Intelligence Core Override",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "slicer_pursuit"
+   },
+   "droid_restraints": {
+    "livro": "EC",
+    "nome": "Droid Restraints",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "astrotech_engineering"
+   },
+   "flashlight_attachment": {
+    "livro": "EC",
+    "nome": "Flashlight Attachment",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "astrotech_engineering"
+   },
+   "grounding_system": {
+    "livro": "EC",
+    "nome": "Grounding System",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "astrotech_engineering"
+   },
+   "hacked_communications": {
+    "livro": "EC",
+    "nome": "Hacked Communications",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "astrotech_engineering"
+   },
+   "hardening": {
+    "livro": "EC",
+    "nome": "Hardening",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "astrotech_engineering"
+   },
+   "jamming_phased_array": {
+    "livro": "EC",
+    "nome": "Jamming Phased Array",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "astrotech_engineering"
+   },
+   "miniaturized_repulsor_coils": {
+    "livro": "EC",
+    "nome": "Miniaturized Repulsor Coils",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "astrotech_engineering"
+   },
+   "song_flow": {
+    "livro": "EC",
+    "nome": "Song Flow",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "audiotech_engineering"
+   },
+   "enthralling_performance": {
+    "livro": "EC",
+    "nome": "Enthralling Performance",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "audiotech_engineering",
+    "req": "Hypnotic Melody"
+   },
+   "long_range_noise": {
+    "livro": "EC",
+    "nome": "Long Range Noise",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "audiotech_engineering"
+   },
+   "advanced_battle_enhancement": {
+    "livro": "EC",
+    "nome": "Advanced Battle Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "audiotech_engineering",
+    "req": "Prototype Battle Enhancement"
+   },
+   "advanced_disruption_enhancement": {
+    "livro": "EC",
+    "nome": "Advanced Disruption Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "audiotech_engineering",
+    "req": "Prototype Disruption Enhancement"
+   },
+   "advanced_support_enhancement": {
+    "livro": "EC",
+    "nome": "Advanced Support Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "audiotech_engineering",
+    "req": "Prototype Support Enhancement"
+   },
+   "overwhelming_soundwaves": {
+    "livro": "EC",
+    "nome": "Overwhelming Soundwaves",
+    "cls": "sw_engenheiro",
+    "nv": 15,
+    "arq": "audiotech_engineering"
+   },
+   "battle_song_enhancement": {
+    "livro": "EC",
+    "nome": "Battle Song Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "audiotech_engineering"
+   },
+   "disruption_song_enhancement": {
+    "livro": "EC",
+    "nome": "Disruption Song Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "audiotech_engineering"
+   },
+   "magnifying_device": {
+    "livro": "EC",
+    "nome": "Magnifying Device",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "audiotech_engineering"
+   },
+   "shock_mount": {
+    "livro": "EC",
+    "nome": "Shock Mount",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "audiotech_engineering"
+   },
+   "support_song_enhancement": {
+    "livro": "EC",
+    "nome": "Support Song Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "audiotech_engineering"
+   },
+   "inaudible_casting": {
+    "livro": "EC",
+    "nome": "Inaudible Casting",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "audiotech_engineering",
+    "req": "Simple Melodies"
+   },
+   "prototype_battle_enhancement": {
+    "livro": "EC",
+    "nome": "Prototype Battle Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "audiotech_engineering",
+    "req": "Battle Song Enhancement"
+   },
+   "prototype_disruption_enhancement": {
+    "livro": "EC",
+    "nome": "Prototype Disruption Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "audiotech_engineering",
+    "req": "Disruption Song Enhancement"
+   },
+   "prototype_support_enhancement": {
+    "livro": "EC",
+    "nome": "Prototype Support Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "audiotech_engineering",
+    "req": "Support Song Enhancement"
+   },
+   "finding_my_way": {
+    "livro": "EC",
+    "nome": "Finding My Way",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "audiotech_engineering",
+    "req": "Rush"
+   },
+   "hypnotic_melody": {
+    "livro": "EC",
+    "nome": "Hypnotic Melody",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "audiotech_engineering"
+   },
+   "restful_melody": {
+    "livro": "EC",
+    "nome": "Restful Melody",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "audiotech_engineering"
+   },
+   "rush": {
+    "livro": "EC",
+    "nome": "Rush",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "audiotech_engineering"
+   },
+   "sharp_noise": {
+    "livro": "EC",
+    "nome": "Sharp Noise",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "audiotech_engineering"
+   },
+   "simple_melodies": {
+    "livro": "EC",
+    "nome": "Simple Melodies",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "audiotech_engineering"
+   },
+   "sonar_pulse": {
+    "livro": "EC",
+    "nome": "Sonar Pulse",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "audiotech_engineering"
+   },
+   "piercing_gel": {
+    "livro": "EC",
+    "nome": "Piercing Gel",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "biochem_engineering",
+    "req": "Luminous Gel"
+   },
+   "biochemist_s_amplifer": {
+    "livro": "EC",
+    "nome": "Biochemist's Amplifer",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biochem_engineering"
+   },
+   "biochemist_s_inhibitor": {
+    "livro": "EC",
+    "nome": "Biochemist's Inhibitor",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biochem_engineering"
+   },
+   "expanded_chemicals_combustibles": {
+    "livro": "EC",
+    "nome": "Expanded Chemicals: Combustibles",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biochem_engineering"
+   },
+   "expanded_chemicals_cryogenics": {
+    "livro": "EC",
+    "nome": "Expanded Chemicals: Cryogenics",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biochem_engineering"
+   },
+   "expanded_chemicals_restorative": {
+    "livro": "EC",
+    "nome": "Expanded Chemicals: Restorative",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biochem_engineering"
+   },
+   "persistent_chemicals": {
+    "livro": "EC",
+    "nome": "Persistent Chemicals",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "biochem_engineering"
+   },
+   "kolto_aerosol": {
+    "livro": "EC",
+    "nome": "Kolto Aerosol",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "biochem_engineering"
+   },
+   "chemical_counteragents": {
+    "livro": "EC",
+    "nome": "Chemical Counteragents",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "countertoxin": {
+    "livro": "EC",
+    "nome": "Countertoxin",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "detachable_distribution_system": {
+    "livro": "EC",
+    "nome": "Detachable Distribution System",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "drone_distribution_system": {
+    "livro": "EC",
+    "nome": "Drone Distribution System",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "expanded_mixtures_adhesive": {
+    "livro": "EC",
+    "nome": "Expanded Mixtures: Adhesive",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "expanded_mixtures_blinding": {
+    "livro": "EC",
+    "nome": "Expanded Mixtures: Blinding",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "expanded_mixtures_hallucinogenic": {
+    "livro": "EC",
+    "nome": "Expanded Mixtures: Hallucinogenic",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "explosive_distribution_system": {
+    "livro": "EC",
+    "nome": "Explosive Distribution System",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "injection_apparatus": {
+    "livro": "EC",
+    "nome": "Injection Apparatus",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "inoculation": {
+    "livro": "EC",
+    "nome": "Inoculation",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "integrated_eva_functionality": {
+    "livro": "EC",
+    "nome": "Integrated EVA Functionality",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "long_range_distribution_system": {
+    "livro": "EC",
+    "nome": "Long-Range Distribution System",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "luminous_gel": {
+    "livro": "EC",
+    "nome": "Luminous Gel",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "oil_spill": {
+    "livro": "EC",
+    "nome": "Oil Spill",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "self_injection_module": {
+    "livro": "EC",
+    "nome": "Self-Injection Module",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "smart_dispersal_system": {
+    "livro": "EC",
+    "nome": "Smart Dispersal System",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "spray_distribution_system": {
+    "livro": "EC",
+    "nome": "Spray Distribution System",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biochem_engineering"
+   },
+   "active_camouflage_core": {
+    "livro": "EC",
+    "nome": "Active Camouflage Core",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "biotech_engineering"
+   },
+   "skills_enhancement_package": {
+    "livro": "EC",
+    "nome": "Skills Enhancement Package",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "biotech_engineering"
+   },
+   "auto_defibrillator": {
+    "livro": "EC",
+    "nome": "Auto-Defibrillator",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering",
+    "req": "Hardy Torso Prothesis"
+   },
+   "fadecasting_inhibitor": {
+    "livro": "EC",
+    "nome": "Fadecasting Inhibitor",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering"
+   },
+   "integrated_subdermal_armor": {
+    "livro": "EC",
+    "nome": "Integrated Subdermal Armor",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering"
+   },
+   "mighty_prowess_enabler": {
+    "livro": "EC",
+    "nome": "Mighty Prowess Enabler",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering",
+    "req": "Brawny Arm Prothesis"
+   },
+   "rendcasting_inhibitor": {
+    "livro": "EC",
+    "nome": "Rendcasting Inhibitor",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering"
+   },
+   "swift_gait_attuner": {
+    "livro": "EC",
+    "nome": "Swift Gait Attuner",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering",
+    "req": "Celerity Leg Prothesis"
+   },
+   "vector_amplifier": {
+    "livro": "EC",
+    "nome": "Vector Amplifier",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering"
+   },
+   "vector_rangefinder": {
+    "livro": "EC",
+    "nome": "Vector Rangefinder",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering"
+   },
+   "voice_synthesizer": {
+    "livro": "EC",
+    "nome": "Voice Synthesizer",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering"
+   },
+   "withercasting_inhibitor": {
+    "livro": "EC",
+    "nome": "Withercasting Inhibitor",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "biotech_engineering"
+   },
+   "powered_harpoon_hand": {
+    "livro": "EC",
+    "nome": "Powered Harpoon Hand",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "biotech_engineering",
+    "req": "Harpoon Hand"
+   },
+   "survival_and_surveillance_implant": {
+    "livro": "EC",
+    "nome": "Survival and Surveillance Implant",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "biotech_engineering"
+   },
+   "anti_dazzle_ocular_implant": {
+    "livro": "EC",
+    "nome": "Anti-Dazzle Ocular Implant",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "brawny_arm_prosthesis": {
+    "livro": "EC",
+    "nome": "Brawny Arm Prosthesis",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "celerity_leg_prosthesis": {
+    "livro": "EC",
+    "nome": "Celerity Leg Prosthesis",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "detachable_eye": {
+    "livro": "EC",
+    "nome": "Detachable Eye",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "detachable_hand": {
+    "livro": "EC",
+    "nome": "Detachable Hand",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "hardy_torso_prosthesis": {
+    "livro": "EC",
+    "nome": "Hardy Torso Prosthesis",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "harpoon_hand": {
+    "livro": "EC",
+    "nome": "Harpoon Hand",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "iridonian_grav_lev_hand": {
+    "livro": "EC",
+    "nome": "Iridonian Grav-lev Hand",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "magnetic_forearm_enhancement": {
+    "livro": "EC",
+    "nome": "Magnetic Forearm Enhancement",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "nighthawk_ocular_implant": {
+    "livro": "EC",
+    "nome": "Nighthawk Ocular Implant",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "sound_dampeners": {
+    "livro": "EC",
+    "nome": "Sound Dampeners",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "surveillance_implant": {
+    "livro": "EC",
+    "nome": "Surveillance Implant",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "biotech_engineering"
+   },
+   "elemental_ingenuity": {
+    "livro": "EC",
+    "nome": "Elemental Ingenuity",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "cybertech_engineering"
+   },
+   "elemental_shielding": {
+    "livro": "EC",
+    "nome": "Elemental Shielding",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "cybertech_engineering",
+    "req": "Cryo Amplifier, Explosive Amplifier, or Electrical Amplifier"
+   },
+   "cryo_amplifier_mk_iii": {
+    "livro": "EC",
+    "nome": "Cryo Amplifier, Mk III",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "cybertech_engineering",
+    "req": "Cryo Amplifier, Mk II"
+   },
+   "electrical_amplifier_mk_iii": {
+    "livro": "EC",
+    "nome": "Electrical Amplifier, Mk III",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "cybertech_engineering",
+    "req": "Electrical Amplifier, Mk II"
+   },
+   "elemental_ingenuity_mk_ii": {
+    "livro": "EC",
+    "nome": "Elemental Ingenuity, Mk II",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "cybertech_engineering",
+    "req": "Elemental Ingenuity"
+   },
+   "explosive_amplifier_mk_iii": {
+    "livro": "EC",
+    "nome": "Explosive Amplifier, Mk III",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "cybertech_engineering",
+    "req": "Explosive Amplifier, Mk II"
+   },
+   "frailcasting_dynamics": {
+    "livro": "EC",
+    "nome": "Frailcasting Dynamics",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "heightened_subroutine": {
+    "livro": "EC",
+    "nome": "Heightened Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "lingering_subroutine": {
+    "livro": "EC",
+    "nome": "Lingering Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "long_range_comms": {
+    "livro": "EC",
+    "nome": "Long Range Comms",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "quickened_subroutine": {
+    "livro": "EC",
+    "nome": "Quickened Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "refocused_subroutine": {
+    "livro": "EC",
+    "nome": "Refocused Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "rendcasting_dynamics": {
+    "livro": "EC",
+    "nome": "Rendcasting Dynamics",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "seeking_subroutine": {
+    "livro": "EC",
+    "nome": "Seeking Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "twinned_subroutine": {
+    "livro": "EC",
+    "nome": "Twinned Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "withercasting_dynamics": {
+    "livro": "EC",
+    "nome": "Withercasting Dynamics",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "cybertech_engineering"
+   },
+   "cryo_amplifier_mk_ii": {
+    "livro": "EC",
+    "nome": "Cryo Amplifier, Mk II",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "cybertech_engineering",
+    "req": "Cryo Amplifier"
+   },
+   "electrical_amplifier_mk_ii": {
+    "livro": "EC",
+    "nome": "Electrical Amplifier, Mk II",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "cybertech_engineering",
+    "req": "Electrical Amplifier"
+   },
+   "explosive_amplifier_mk_ii": {
+    "livro": "EC",
+    "nome": "Explosive Amplifier, Mk II",
+    "cls": "sw_engenheiro",
+    "nv": 7,
+    "arq": "cybertech_engineering",
+    "req": "Explosive Amplifier"
+   },
+   "careful_subroutine": {
+    "livro": "EC",
+    "nome": "Careful Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "distant_subroutine": {
+    "livro": "EC",
+    "nome": "Distant Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "electrical_amplifier": {
+    "livro": "EC",
+    "nome": "Electrical Amplifier",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "elemental_absorbtion": {
+    "livro": "EC",
+    "nome": "Elemental Absorbtion",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "evaluation_scanner": {
+    "livro": "EC",
+    "nome": "Evaluation scanner",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "extended_subroutine": {
+    "livro": "EC",
+    "nome": "Extended Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "hasty_translation": {
+    "livro": "EC",
+    "nome": "Hasty Translation",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "improved_subroutine": {
+    "livro": "EC",
+    "nome": "Improved Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "pinpoint_subroutine": {
+    "livro": "EC",
+    "nome": "Pinpoint Subroutine",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "thermodynamic_conservation": {
+    "livro": "EC",
+    "nome": "Thermodynamic Conservation",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
+   "voltaic_screen": {
+    "livro": "EC",
+    "nome": "Voltaic Screen",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "cybertech_engineering"
+   },
    "truesight_goggles": {
     "nome": "Truesight Goggles",
     "cls": "sw_engenheiro",
@@ -21520,6 +26583,55 @@
     "nv": 1,
     "arq": "gadgeteer_engineering"
    },
+   "carbonite_shot": {
+    "livro": "EC",
+    "nome": "Carbonite Shot",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "enhancement_specialist"
+   },
+   "coercing_shot": {
+    "livro": "EC",
+    "nome": "Coercing Shot",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "enhancement_specialist"
+   },
+   "explosive_shot": {
+    "livro": "EC",
+    "nome": "Explosive Shot",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "enhancement_specialist"
+   },
+   "hallucinogen_shot": {
+    "livro": "EC",
+    "nome": "Hallucinogen Shot",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "enhancement_specialist"
+   },
+   "piercing_shot": {
+    "livro": "EC",
+    "nome": "Piercing Shot",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "enhancement_specialist"
+   },
+   "quell_shot": {
+    "livro": "EC",
+    "nome": "Quell Shot",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "enhancement_specialist"
+   },
+   "seeking_shot": {
+    "livro": "EC",
+    "nome": "Seeking Shot",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "enhancement_specialist"
+   },
    "cover_strategist": {
     "nome": "Cover Strategist",
     "cls": "sw_guerreiro",
@@ -21559,6 +26671,48 @@
     "nome": "Style Strategist",
     "cls": "sw_guerreiro",
     "nv": 1
+   },
+   "totem_of_the_acklay": {
+    "livro": "EC",
+    "nome": "Totem of the Acklay",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "totem_specialist"
+   },
+   "totem_of_the_hawk": {
+    "livro": "EC",
+    "nome": "Totem of the Hawk",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "totem_specialist"
+   },
+   "totem_of_the_loth_wolf": {
+    "livro": "EC",
+    "nome": "Totem of the Loth-wolf",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "totem_specialist"
+   },
+   "totem_of_the_rancor": {
+    "livro": "EC",
+    "nome": "Totem of the Rancor",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "totem_specialist"
+   },
+   "totem_of_the_sarlacc": {
+    "livro": "EC",
+    "nome": "Totem of the Sarlacc",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "totem_specialist"
+   },
+   "totem_of_the_vornskr": {
+    "livro": "EC",
+    "nome": "Totem of the Vornskr",
+    "cls": "sw_guerreiro",
+    "nv": 1,
+    "arq": "totem_specialist"
    },
    "aura_of_conquest": {
     "nome": "Aura of Conquest",
@@ -21740,6 +26894,288 @@
     "cls": "sw_operativo",
     "nv": 1
    },
+   "localized_survey": {
+    "livro": "EC",
+    "nome": "Localized Survey",
+    "cls": "sw_erudito",
+    "nv": 13,
+    "arq": "archaeologist_pursuit"
+   },
+   "making_this_up_as_you_go": {
+    "livro": "EC",
+    "nome": "Making This Up As You Go",
+    "cls": "sw_erudito",
+    "nv": 17,
+    "arq": "archaeologist_pursuit"
+   },
+   "tomb_of_the_ancients": {
+    "livro": "EC",
+    "nome": "Tomb of the Ancients",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "archaeologist_pursuit"
+   },
+   "it_belongs_in_a_museum": {
+    "livro": "EC",
+    "nome": "It Belongs in a Museum",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "archaeologist_pursuit"
+   },
+   "telekinetic_ministrations": {
+    "livro": "EC",
+    "nome": "Telekinetic Ministrations",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "archaeologist_pursuit"
+   },
+   "archive_research": {
+    "livro": "EC",
+    "nome": "Archive Research",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "archaeologist_pursuit"
+   },
+   "force_combat_knowledge": {
+    "livro": "EC",
+    "nome": "Force Combat Knowledge",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "archaeologist_pursuit"
+   },
+   "the_years_and_the_mileage": {
+    "livro": "EC",
+    "nome": "The Years and the Mileage",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "archaeologist_pursuit"
+   },
+   "full_course": {
+    "livro": "EC",
+    "nome": "Full Course",
+    "cls": "sw_erudito",
+    "nv": 12,
+    "arq": "chef_pursuit",
+    "req": "Filling Meal"
+   },
+   "banquet": {
+    "livro": "EC",
+    "nome": "Banquet",
+    "cls": "sw_erudito",
+    "nv": 17,
+    "arq": "chef_pursuit",
+    "req": "Full Course"
+   },
+   "filling_meal": {
+    "livro": "EC",
+    "nome": "Filling Meal",
+    "cls": "sw_erudito",
+    "nv": 7,
+    "arq": "chef_pursuit"
+   },
+   "allergens": {
+    "livro": "EC",
+    "nome": "Allergens",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "alternative_fuel": {
+    "livro": "EC",
+    "nome": "Alternative Fuel",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "brain_food": {
+    "livro": "EC",
+    "nome": "Brain Food",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "debilitants": {
+    "livro": "EC",
+    "nome": "Debilitants",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "energizers": {
+    "livro": "EC",
+    "nome": "Energizers",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "enhancers": {
+    "livro": "EC",
+    "nome": "Enhancers",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "health_food": {
+    "livro": "EC",
+    "nome": "Health Food",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "muscle_relaxants": {
+    "livro": "EC",
+    "nome": "Muscle Relaxants",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "on_the_rocks": {
+    "livro": "EC",
+    "nome": "On the Rocks",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "secret_ingredient": {
+    "livro": "EC",
+    "nome": "Secret Ingredient",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "spice_of_life": {
+    "livro": "EC",
+    "nome": "Spice of Life",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "supplements": {
+    "livro": "EC",
+    "nome": "Supplements",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "vitamins": {
+    "livro": "EC",
+    "nome": "Vitamins",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "chef_pursuit"
+   },
+   "unerring_eye": {
+    "livro": "EC",
+    "nome": "Unerring Eye",
+    "cls": "sw_erudito",
+    "nv": 15,
+    "arq": "detective_pursuit"
+   },
+   "brawler_adept": {
+    "livro": "EC",
+    "nome": "Brawler Adept",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "detective_pursuit"
+   },
+   "eye_for_attire": {
+    "livro": "EC",
+    "nome": "Eye for Attire",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "detective_pursuit"
+   },
+   "scrapper_s_armor": {
+    "livro": "EC",
+    "nome": "Scrapper's Armor",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "detective_pursuit"
+   },
+   "steady_eye": {
+    "livro": "EC",
+    "nome": "Steady Eye",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "detective_pursuit"
+   },
+   "athletic": {
+    "livro": "EC",
+    "nome": "Athletic",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "detective_pursuit"
+   },
+   "ear_for_deceit": {
+    "livro": "EC",
+    "nome": "Ear for Deceit",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "detective_pursuit"
+   },
+   "eye_for_detail": {
+    "livro": "EC",
+    "nome": "Eye for Detail",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "detective_pursuit"
+   },
+   "thirst_for_justice": {
+    "livro": "EC",
+    "nome": "Thirst for Justice",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "detective_pursuit"
+   },
+   "cover_adept": {
+    "livro": "EC",
+    "nome": "Cover Adept",
+    "cls": "sw_erudito",
+    "nv": 12,
+    "arq": "explorer_pursuit"
+   },
+   "grappling_hunter": {
+    "livro": "EC",
+    "nome": "Grappling Hunter",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "explorer_pursuit"
+   },
+   "high_ground": {
+    "livro": "EC",
+    "nome": "High Ground",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "explorer_pursuit"
+   },
+   "galactic_explorer": {
+    "livro": "EC",
+    "nome": "Galactic Explorer",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "explorer_pursuit"
+   },
+   "dungeon_explorer": {
+    "livro": "EC",
+    "nome": "Dungeon Explorer",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "explorer_pursuit"
+   },
+   "no_stone_left_unturned": {
+    "livro": "EC",
+    "nome": "No Stone Left Unturned",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "explorer_pursuit"
+   },
+   "versatile_explorer": {
+    "livro": "EC",
+    "nome": "Versatile Explorer",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "explorer_pursuit"
+   },
    "feeling_the_pressure": {
     "nome": "Feeling the Pressure",
     "cls": "sw_erudito",
@@ -21787,6 +27223,111 @@
     "cls": "sw_erudito",
     "nv": 1,
     "arq": "gambler_pursuit"
+   },
+   "adapted_hide": {
+    "livro": "EC",
+    "nome": "Adapted Hide",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "atmospheric_adaptation": {
+    "livro": "EC",
+    "nome": "Atmospheric Adaptation",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "enhanced_musculature": {
+    "livro": "EC",
+    "nome": "Enhanced Musculature",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "icarian_mutation": {
+    "livro": "EC",
+    "nome": "Icarian Mutation",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "mutagenic_hardiness": {
+    "livro": "EC",
+    "nome": "Mutagenic Hardiness",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "predatory_senses": {
+    "livro": "EC",
+    "nome": "Predatory Senses",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "underground_adaptation": {
+    "livro": "EC",
+    "nome": "Underground Adaptation",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "unnatural_weaponry": {
+    "livro": "EC",
+    "nome": "Unnatural Weaponry",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "geneticist_pursuit"
+   },
+   "savage_sortilege": {
+    "livro": "EC",
+    "nome": "Savage Sortilege",
+    "cls": "sw_erudito",
+    "nv": 13,
+    "arq": "occultist_pursuit"
+   },
+   "evil_eye": {
+    "livro": "EC",
+    "nome": "Evil Eye",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "occultist_pursuit"
+   },
+   "exsanguination": {
+    "livro": "EC",
+    "nome": "Exsanguination",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "occultist_pursuit"
+   },
+   "arcane_membrane": {
+    "livro": "EC",
+    "nome": "Arcane Membrane",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "occultist_pursuit"
+   },
+   "hexes_and_superstitions": {
+    "livro": "EC",
+    "nome": "Hexes and Superstitions",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "occultist_pursuit"
+   },
+   "natural_karma": {
+    "livro": "EC",
+    "nome": "Natural Karma",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "occultist_pursuit"
+   },
+   "supernatural_vigor": {
+    "livro": "EC",
+    "nome": "Supernatural Vigor",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "occultist_pursuit"
    },
    "advanced_remote_healer": {
     "nome": "Advanced Remote Healer",
@@ -21988,6 +27529,41 @@
     "cls": "sw_erudito",
     "nv": 1
    },
+   "resource_appropriation": {
+    "livro": "EC",
+    "nome": "Resource Appropriation",
+    "cls": "sw_erudito",
+    "nv": 11,
+    "arq": "slicer_pursuit"
+   },
+   "administrator_s_log": {
+    "livro": "EC",
+    "nome": "Administrator's Log",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "slicer_pursuit"
+   },
+   "backdoor_egress": {
+    "livro": "EC",
+    "nome": "Backdoor Egress",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "slicer_pursuit"
+   },
+   "skillful_casting": {
+    "livro": "EC",
+    "nome": "Skillful Casting",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "slicer_pursuit"
+   },
+   "sleeper_program": {
+    "livro": "EC",
+    "nome": "Sleeper Program",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "slicer_pursuit"
+   },
    "unbound_commander": {
     "nome": "Unbound Commander",
     "cls": "sw_erudito",
@@ -22035,6 +27611,50 @@
     "cls": "sw_erudito",
     "nv": 1,
     "arq": "tactician_pursuit"
+   },
+   "neat_tricks": {
+    "livro": "EC",
+    "nome": "Neat Tricks",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "zoologist_pursuit"
+   },
+   "advantageous_companion": {
+    "livro": "EC",
+    "nome": "Advantageous Companion",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "zoologist_pursuit"
+   },
+   "holocam_attachment": {
+    "livro": "EC",
+    "nome": "Holocam Attachment",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "zoologist_pursuit"
+   },
+   "one_big_baddie": {
+    "livro": "EC",
+    "nome": "One Big Baddie",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "zoologist_pursuit",
+    "req": "Size Medium or larger beast"
+   },
+   "protective_friend": {
+    "livro": "EC",
+    "nome": "Protective Friend",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "zoologist_pursuit"
+   },
+   "the_more_the_merrier": {
+    "livro": "EC",
+    "nome": "The More the Merrier",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "zoologist_pursuit",
+    "req": "Size Small or smaller beast"
    },
    "adaptability_routine": {
     "nome": "Adaptability Routine",
