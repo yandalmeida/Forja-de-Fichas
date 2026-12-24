@@ -5,7 +5,7 @@ import os, sys
 from playwright.sync_api import sync_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); SAIDA = os.path.join(AQUI, 'saida'); os.makedirs(SAIDA, exist_ok=True)
 h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
-i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
 F = [0, 0]
 def ok(n, c, x=''):
     F[0 if c else 1] += 1; print(('ok   ' if c else 'FALHA') + ' ' + n + ('' if c else '  >> ' + str(x)))
@@ -23,9 +23,9 @@ with sync_playwright() as p:
     # ficha, conjurar e descansar fora de uma mesa
     E("exemplo()"); W(300)
     fid = E("Object.keys(fichas)[0]")
-    E(f"openFicha('{fid}')"); W(500)
+    E(f"abreFicha('{fid}')"); W(500)
     ok('a ficha abre', E("!document.querySelector('#v-ficha').hidden"))
-    E("(()=>{const f=fichaAberta();f.magias=[{nome:'Mísseis Mágicos',nv:1,prep:true},{nome:'Curar Ferimentos',nv:1,prep:true}];f.classes=[{c:'mago',n:3}];save(f)})()")
+    E("(()=>{const f=fichaAberta();f.magias=[{nome:'Mísseis Mágicos',nv:1,prep:true},{nome:'Curar Ferimentos',nv:1,prep:true}];f.classes=[{c:'mago',n:3}];salvaFicha(f)})()")
     E("conjuraMagia(0,'slot',1)"); W(300); E("conjuraMagia(1,'slot',1)"); W(300)
     E("act.curto()"); W(200); E("act.longo()"); W(300)
     ok('conjurar e descansar fora da mesa não quebra', not erros, erros[:3])
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     E2("document.querySelector('[data-a=dado][data-v=\"20\"]').click()"); g2.wait_for_timeout(1200)
     ok('rolar um d20 na bandeja baixa o núcleo e rola', E2("!!window.nucleoCarregada") and g2.locator('#toast').inner_text().strip() != '', g2.locator('#toast').inner_text())
     E2("exemplo()"); g2.wait_for_timeout(300)
-    E2(f"openFicha(Object.keys(fichas)[0])"); g2.wait_for_timeout(1500)
+    E2(f"abreFicha(Object.keys(fichas)[0])"); g2.wait_for_timeout(1500)
     ok('a ficha abre já desenhada (a base da ficha vem com a página)', E2("document.querySelector('#v-ficha').innerText.length>200"))
     E2("document.querySelector('#v-ficha [data-a=curto]').click()"); g2.wait_for_timeout(1500)
     ok('um botão da ficha (Descanso curto) baixa o módulo e faz a ação', E2("!!window.fichaCarregada") and 'Descanso curto' in g2.locator('#toast').inner_text(), g2.locator('#toast').inner_text())
@@ -65,12 +65,12 @@ with sync_playwright() as p:
     E3 = lambda s: g3.evaluate('s=>window.__ev(s)', s)
     E3("poeModo('dnd');exemplo()"); g3.wait_for_timeout(500)
     ok('jogar D&D não baixa o módulo do Cyberpunk', not E3("!!window.cyberpunkCarregada"))
-    E3("(()=>{const f=norm({id:'cpd',sis:'cpr',nome:'Demora',cp:{papel:'solo',hab:4}});fichas.cpd=f;save(f);poeModo('cpr')})()"); g3.wait_for_timeout(300)
-    ok('a ficha de Cyberpunk avisa que está carregando', E3("(()=>{openFicha('cpd');renderFicha();return document.querySelector('#v-ficha').innerText})()").startswith('Carregando') or E3("!!window.cyberpunkCarregada"))
+    E3("(()=>{const f=norm({id:'cpd',sis:'cpr',nome:'Demora',cp:{papel:'solo',hab:4}});fichas.cpd=f;salvaFicha(f);poeModo('cpr')})()"); g3.wait_for_timeout(300)
+    ok('a ficha de Cyberpunk avisa que está carregando', E3("(()=>{abreFicha('cpd');renderFicha();return document.querySelector('#v-ficha').innerText})()").startswith('Carregando') or E3("!!window.cyberpunkCarregada"))
     g3.wait_for_function("!!document.querySelector('#v-ficha .cpmain')", timeout=8000)
     ok('e aparece quando o módulo chega', E3("!!window.cyberpunkCarregada") and E3("document.querySelector('#v-ficha').innerText.includes('Demora')||[...document.querySelectorAll('#v-ficha input')].some(x=>x.value==='Demora')"))
     ok('as provisórias viraram as de verdade', 'cyberpunkChama' not in E3("String(window.cpArmaTipo)"))
-    E3("document.querySelector('#v-ficha [data-a=cpRola]').click()"); g3.wait_for_timeout(600)
+    E3("document.querySelector('#v-ficha [data-a=cpRolaDado]').click()"); g3.wait_for_timeout(600)
     ok('rolar um atributo funciona', g3.locator('#toast').inner_text().strip() != '')
     # um módulo cpr-* pedido direto (sem passar pela ficha) espera o módulo de que depende
     g5 = cx.new_page(); g5.on('pageerror', lambda e: erros.append(str(e)))
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     g4 = cx.new_page(); g4.on('pageerror', lambda e: erros.append(str(e)))
     g4.goto('http://forja.test/?cyberpunk=depois'); g4.wait_for_timeout(800)
     E4 = lambda s: g4.evaluate('s=>window.__ev(s)', s)
-    E4("(()=>{const f=norm({id:'cpe',sis:'cpr',nome:'Fuga',cp:{papel:'solo',hab:4}});fichas.cpe=f;save(f);poeModo('cpr');openFicha('cpe');go('inicio');route()})()"); g4.wait_for_timeout(1500)
+    E4("(()=>{const f=norm({id:'cpe',sis:'cpr',nome:'Fuga',cp:{papel:'solo',hab:4}});fichas.cpe=f;salvaFicha(f);poeModo('cpr');abreFicha('cpe');vaiPara('inicio');abreRota()})()"); g4.wait_for_timeout(1500)
     ok('quem saiu da ficha continua na tela inicial', E4("!document.querySelector('#v-inicio').hidden&&document.querySelector('#v-ficha').hidden"))
     ok('Cyberpunk sob demanda sem erros', not erros, erros[:3])
     b.close()

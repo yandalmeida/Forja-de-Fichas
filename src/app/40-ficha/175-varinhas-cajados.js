@@ -1,7 +1,7 @@
 /* ---------- Varinhas e cajados: as magias deles entram na lista de magias e gastam cargas do item ----------
    Cada item conhecido (chave do catálogo em f.itens[].k) lista [magia, cargas por uso, CD fixa (0 = a sua)].
    magiasDosItens(f) põe na ficha uma magia por linha, com def.carga = nome do item e def.custo = cargas por uso,
-   e tira as de itens que saíram do inventário. O menu de conjurar já mostra "Usar carga" (castMenu, 160-magias). */
+   e tira as de itens que saíram do inventário. O menu de conjurar já mostra "Usar carga" (menuDeConjurar, 160-magias). */
 const MAGIAS_DE_ITEM = {
   m_varinha_mm: [['Mísseis Mágicos', 1, 0]],
   m_varinha_teia: [['Teia', 1, 15]],

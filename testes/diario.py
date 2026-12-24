@@ -3,7 +3,7 @@ import os,sys,json,time
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 h=h.replace('<script src="config.js" data-ext></script>','<script>window.NUVEM={url:"http://x",chave:"k"};'+open(os.path.join(AQUI,'banco_falso.js'),encoding='utf8').read().replace('window.__lat||0','(window.__lat??'+os.environ.get('ATRASO','0')+')')+'</script>')
 h=h.replace('<head>','<head><script>(()=>{const u=new URL(location.href).searchParams.get("u"),P=Storage.prototype,k=x=>x==="DB"||x==="forja.sessao"?x:u+":"+x;for(const m of ["getItem","setItem","removeItem"]){const o=P[m];P[m]=function(a,...r){return o.call(this,k(a),...r)}}})()</script>',1)
 F=[0,0]
@@ -38,14 +38,14 @@ with sync_playwright() as p:
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
     # combate: Lia 20, Orc 10, Goblin 5
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
-    W(700);E(G,"iniAvanca&&gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
+    W(700);E(G,"iniciativaAvanca&&gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
     # rolagens previsiveis: cada d20 sai de uma fila; o resto dos dados sai 3
     E(P,"window._fila=[];window._dado=crypto.getRandomValues.bind(crypto)");P.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
-    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
+    def vez(u,r):E(P,"fechaJanela();COMBATE.pend=null;MAPA.dnPend=null;danoEsperando=null");E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
     pode=lambda g,x:E(g,'(()=>{try{return '+x+'}catch(e){return "ERRO "+e}})()')
     # dados do mestre tambem previsiveis
     G.evaluate("()=>{window._fila=[];crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
-    dados=lambda g,i,d:(E(g,"mpDadosSalva(MAPA.toks.get('%s'),%s)"%(i,json.dumps(d))),W(350))
+    dados=lambda g,i,d:(E(g,"salvaDadosDoToken(MAPA.toks.get('%s'),%s)"%(i,json.dumps(d))),W(350))
     E(P,"idDaFichaAberta=minhaFicha().id")
     # diario
     for g in(G,P):E(g,"abaDaSessao='diario';renderSessao()")
@@ -63,10 +63,10 @@ with sync_playwright() as p:
     for g in(G,P):E(g,"abaDaSessao='mesa';renderSessao()")
     W(400);P.select_option('#v-sessao [data-chatpara]','gm');W(150);ok('campo avisa que e privada','privada para Mestre' in (P.locator('#v-sessao .chatf input').get_attribute('placeholder') or ''),P.locator('#v-sessao .chatf input').get_attribute('placeholder'));P.fill('#v-sessao .chatf input','eu roubei o anel');P.keyboard.press('Enter');W(600)
     m=[x for x in json.loads(P.evaluate("()=>localStorage.getItem('DB')"))['sessao_chat'] if x['texto']=='eu roubei o anel'];ok('vai com o destinatario',len(m)==1 and m[0].get('para')=='gm',m);ok('aparece marcada','privada para Mestre' in P.locator('#sesChatL').inner_text());P.screenshot(path=os.path.join(SAIDA,'chat.png'))
-    E(G,"sesPuxaChat()");W(500);ok('mestre ve o selo','só para você' in G.locator('#sesChatL').inner_text(),G.locator('#sesChatL').inner_text())
+    E(G,"puxaChat()");W(500);ok('mestre ve o selo','só para você' in G.locator('#sesChatL').inner_text(),G.locator('#sesChatL').inner_text())
     P.select_option('#v-sessao [data-chatpara]','');P.fill('#v-sessao .chatf input','oi gente');P.keyboard.press('Enter');W(600);m=[x for x in json.loads(P.evaluate("()=>localStorage.getItem('DB')"))['sessao_chat'] if x['texto']=='oi gente'];ok('para todos vai sem destinatario',len(m)==1 and 'para' not in m[0],m)
     # encontros
-    X=lambda s,p,l:json.loads(E(G,"JSON.stringify(encCalc('%s',%s,%s))"%(s,p,json.dumps(l))))
+    X=lambda s,p,l:json.loads(E(G,"JSON.stringify(encontroCalcula('%s',%s,%s))"%(s,p,json.dumps(l))))
     r=X('2014','[3,3,3,2]',[{'nd':'1/2','q':4}]);ok('2014: limites do exemplo do livro',r['lim']==[275,550,825,1400],r);ok('2014: 4 criaturas valem o dobro',r['xp']==400 and r['aj']==800 and r['nome']=='Média',r)
     r=X('2014','[5,5]',[{'nd':'5','q':1}]);ok('2014: grupo pequeno sobe o multiplicador',r['m']==1.5 and r['nome']=='Mortal',r);r=X('2014','[5,5,5,5,5,5]',[{'nd':'5','q':1}]);ok('2014: grupo grande desce',r['m']==.5 and r['aj']==900,r)
     r=X('2024','[5,5,5,5]',[{'nd':'5','q':1}]);ok('2024: sem multiplicador',r['aj']==1800 and r['lim']==[2000,3000,4400] and r['nome']=='Baixa',r);r=X('2024','[1,1,1,1]',[{'nd':'3','q':1}]);ok('2024: passa do orcamento',r['nome']=='Acima de alta',r)

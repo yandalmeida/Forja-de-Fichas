@@ -16,7 +16,7 @@ FICHAS = """()=>{exemplo();const lyra=F();lyra.id='fx';fichas.fx=lyra;
 
 
 def fotografa(pagina, sistema, ficha):
-    pagina.evaluate(f"poeModo('{sistema}');openFicha('{ficha}')")
+    pagina.evaluate(f"poeModo('{sistema}');abreFicha('{ficha}')")
     pagina.wait_for_timeout(1500)
     foto = Image.open(io.BytesIO(pagina.screenshot(clip=RECORTE))).convert('RGB').resize((800, 500), Image.LANCZOS)
     foto.save(os.path.join(RAIZ, 'imagens', f'ficha-{sistema}.webp'), quality=82, method=6)

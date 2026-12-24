@@ -22,8 +22,8 @@ function tiraCondicaoDoMedico(t) {
   const conds = ((t.dados || {}).cond || []).slice(),
     tira = CONDICOES_DO_MEDICO.find(k => conds.includes(k));
   if (!tira) return '';
-  if (podeMexerNoToken(t)) mpDadosSalva(t, { cond: conds.filter(k => k !== tira) });
-  else sesAvisoTxt('Toque do Médico: ' + infoDoToken(t).nome + ' perde a condição ' + nomeDaCondicao(tira) + ' (quem controla o token tira).');
+  if (podeMexerNoToken(t)) salvaDadosDoToken(t, { cond: conds.filter(k => k !== tira) });
+  else avisaNaMesa('Toque do Médico: ' + infoDoToken(t).nome + ' perde a condição ' + nomeDaCondicao(tira) + ' (quem controla o token tira).');
   return tira;
 }
 
@@ -65,13 +65,13 @@ function protecaoArcanaAoConjurar(f, c, def, circulo) {
   if (!f.protArc) {
     f.protArc = true;
     f.res.protecao = 0;
-    sesAvisoTxt('🛡 Proteção Arcana criada: ' + R_.max + ' PV. Ela recebe o dano no seu lugar até o próximo descanso longo.');
+    avisaNaMesa('🛡 Proteção Arcana criada: ' + R_.max + ' PV. Ela recebe o dano no seu lugar até o próximo descanso longo.');
     return;
   }
   const antes = R_.max - (+f.res.protecao || 0);
   f.res.protecao = Math.max(0, (+f.res.protecao || 0) - 2 * circulo);
   const depois = R_.max - f.res.protecao;
-  if (depois > antes) sesAvisoTxt('🛡 Proteção Arcana: +' + (depois - antes) + ' PV (' + depois + '/' + R_.max + ').');
+  if (depois > antes) avisaNaMesa('🛡 Proteção Arcana: +' + (depois - antes) + ' PV (' + depois + '/' + R_.max + ').');
 }
 /* devolve o dano que sobra para a pessoa depois de a proteção absorver o que puder */
 const dadoDaEstrela = f => (nivelNaClasse(f, 'druida') >= 10 ? '2d8' : '1d8');
@@ -119,31 +119,31 @@ function calice(f, c) {
   setTimeout(() => {
     const g = fichaAberta();
     if (!g) return;
-    curaNoAlvo(g, calc(g), SESSAO ? tokDaFicha() : null, v);
-    show({ label: '✨ Cálice (Forma Estrelada)', total: '+' + v, det: esc(r.det || '') + ' · em você', mudo: true });
+    curaNoAlvo(g, calcula(g), SESSAO ? tokenDaFichaAberta() : null, v);
+    mostraRolagem({ label: '✨ Cálice (Forma Estrelada)', total: '+' + v, det: esc(r.det || '') + ' · em você', mudo: true });
   }, 600);
 }
 
 /* ---------- bárbaros ao entrar em fúria ---------- */
 const bonusDeFuria = f => (nivelNaClasse(f, 'barbaro') >= 16 ? 4 : nivelNaClasse(f, 'barbaro') >= 9 ? 3 : 2);
 function forcaVital(f) {
-  const tk = SESSAO ? tokDaFicha() : null;
+  const tk = SESSAO ? tokenDaFichaAberta() : null;
   const marcados = tk ? [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id) : [];
-  if (tk && marcados.length !== 1) return sesAvisoTxt('Marque a criatura (a até 3 m) que recebe os PV temporários.');
+  if (tk && marcados.length !== 1) return avisaNaMesa('Marque a criatura (a até 3 m) que recebe os PV temporários.');
   const alvo = marcados[0];
-  if (alvo && tokMetros(tk, alvo) > 3.01) return sesAvisoTxt('Força Vital: precisa estar a até 3 m.');
+  if (alvo && metrosEntre(tk, alvo) > 3.01) return avisaNaMesa('Força Vital: precisa estar a até 3 m.');
   const r = rolaExpressao(bonusDeFuria(f) + 'd6'),
     v = Math.max(0, r.total);
   if (alvo) danoAplica(alvo.id, v, 'temp', 'Força Vital', true, true);
-  show({ label: '🌿 Força Vital' + (alvo ? ' · ' + infoDoToken(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
+  mostraRolagem({ label: '🌿 Força Vital' + (alvo ? ' · ' + infoDoToken(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
 }
 
 /* ---------- magias com ação bônus repetida enquanto durarem ----------
    Passo Distante: a cada turno, ação bônus para se teletransportar de novo até 18 m (o token se move à mão).
    Aljava Veloz: entra como ataque bônus de 2 ataques em ataquesPorAcao (20-mesa/050). */
 function passoDistante() {
-  const tk = SESSAO ? tokDaFicha() : null;
-  const aviso = () => sesAvisoTxt('🌀 Passo Distante: teletransporte-se até 18 m para um espaço desocupado que você vê (arraste o seu token).');
+  const tk = SESSAO ? tokenDaFichaAberta() : null;
+  const aviso = () => avisaNaMesa('🌀 Passo Distante: teletransporte-se até 18 m para um espaço desocupado que você vê (arraste o seu token).');
   if (!tk) return aviso();
   pedeAcao('bo', g => {
     gastaAcao(g, tk);
@@ -155,13 +155,13 @@ function passoDistante() {
    Reação em fúria, quando alguém que você vê começa o turno a até 9 m: FOR (CD 8 + FOR + proficiência) ou é puxado para perto de você
    (o token se move à mão) e fica com deslocamento 0 até o fim do turno dele. */
 function galhosDaArvore(f) {
-  const tk = SESSAO ? tokDaFicha() : null;
-  if (!tk) return sesAvisoTxt('Use na mesa, com o seu token no mapa.');
+  const tk = SESSAO ? tokenDaFichaAberta() : null;
+  if (!tk) return avisaNaMesa('Use na mesa, com o seu token no mapa.');
   const marcados = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id);
-  if (marcados.length !== 1) return sesAvisoTxt('Marque a criatura que começou o turno a até 9 m.');
+  if (marcados.length !== 1) return avisaNaMesa('Marque a criatura que começou o turno a até 9 m.');
   const alvo = marcados[0];
-  if (tokMetros(tk, alvo) > 9.01) return sesAvisoTxt('Galhos da Árvore: a criatura precisa estar a até 9 m.');
-  const c = calc(f),
+  if (metrosEntre(tk, alvo) > 9.01) return avisaNaMesa('Galhos da Árvore: a criatura precisa estar a até 9 m.');
+  const c = calcula(f),
     cd = 8 + c.m.for + c.pb;
   pedeAcao('re', g => {
     gastaAcao(g, tk);
@@ -174,6 +174,6 @@ function galhosDaArvore(f) {
       cond: [],
       ef: { src: tk.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo' }
     });
-    sesAvisoTxt('🌿 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, puxe o token dele para até 1,5 m de você; o deslocamento dele vira 0 neste turno.');
+    avisaNaMesa('🌿 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, puxe o token dele para até 1,5 m de você; o deslocamento dele vira 0 neste turno.');
   });
 }

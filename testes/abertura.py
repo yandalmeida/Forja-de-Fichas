@@ -69,7 +69,7 @@ with sync_playwright() as p:
     atraso['app'] = 2.5
     g = abre()
     g.wait_for_timeout(1300)
-    ok('visitante: a apresentação aparece sem o aplicativo', g.locator('#v-entrada h1').is_visible() and not g.evaluate("typeof route==='function'"))
+    ok('visitante: a apresentação aparece sem o aplicativo', g.locator('#v-entrada h1').is_visible() and not g.evaluate("typeof abreRota==='function'"))
     ok('visitante: o topo já nasce sem os botões dos sistemas', not g.locator('#sisBt').is_visible() and g.locator('#contaBtn').is_visible())
     primeiro_js = next((i for i, n in enumerate(pedidos) if n.startswith('d/app-')), 99)
     ok('visitante: os estilos vêm antes do código', all(i < primeiro_js for i, n in enumerate(pedidos) if n.endswith('.css')), pedidos[:12])
@@ -124,7 +124,7 @@ with sync_playwright() as p:
     g = abre('#inicio', {'forja.semconta': '1', 'forja.sessao': 'ABC', 'forja.perfil': '{"sis":"cpr"}'})
     g.wait_for_timeout(6500)
     ok('núcleo e mesa já chegaram', g.evaluate('!!window.nucleoCarregada && !!window.mesaCarregada'))
-    rolou = g.evaluate("()=>{let n=0;const o=cpRola;window.cpRola=(...a)=>{n++;return o(...a)};act.dado({dataset:{v:'10'}});window.cpRola=o;return n}")
+    rolou = g.evaluate("()=>{let n=0;const o=cpRolaDado;window.cpRolaDado=(...a)=>{n++;return o(...a)};act.dado({dataset:{v:'10'}});window.cpRolaDado=o;return n}")
     ok('Cyberpunk: o d10 da bandeja usa a regra do livro no site publicado', rolou == 1, rolou)
     regras = g.evaluate("['dado','ecoac','sqpega'].filter(a=>typeof (Object.getOwnPropertyDescriptor(act,a)||{}).set!=='function')")
     ok('Cyberpunk: bandeja, Ações Carnais e saque seguem embrulhados', not regras, regras)
@@ -137,7 +137,7 @@ with sync_playwright() as p:
     # topo da ficha de Cyberpunk no celular
     g = abre('#inicio', {'forja.semconta': '1', 'forja.perfil': '{"sis":"cpr"}'})
     g.wait_for_timeout(2500)
-    g.evaluate("()=>{fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});gravaNoAparelho();openFicha('cp1')}")
+    g.evaluate("()=>{fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});gravaNoAparelho();abreFicha('cp1')}")
     g.wait_for_timeout(1500)
     ok('Cyberpunk no celular: topo com menos de 130 px', g.locator('.cphead').bounding_box()['height'] < 130, g.locator('.cphead').bounding_box())
     g.click('[data-a=cpTopoMais]')

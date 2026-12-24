@@ -11,7 +11,7 @@ const grava=(nome,txt)=>{const h=cripto.createHash('sha256').update(txt).digest(
 const MONTA=require('./ferramentas/montar'),NOVS=MONTA.novidades();let html=MONTA.montar().html;const ini=html.indexOf('<script>/* tracos.js */');if(ini<0)falha('não achei o começo dos catálogos');
 const antes=html.slice(0,ini);let resto=html.slice(ini);const re=/<script([^>]*)>([\s\S]*?)<\/script>/g;
 const L=[];let m,ult=0,fora='';while(m=re.exec(resto)){fora+=resto.slice(ult,m.index);ult=re.lastIndex;L.push({at:m[1],js:m[2].replace(/^\n/,''),nome:(m[2].match(/^\/\* ([\w.]+) \*\//)||[])[1]||''})}fora+=resto.slice(ult);
-const rota=L[L.length-1];if(!/\nroute\(\);\n\}\s*$/.test(rota.js))falha('o último script não é o que abre a primeira tela');
+const rota=L[L.length-1];if(!/\nabreRota\(\);\n\}\s*$/.test(rota.js))falha('o último script não é o que abre a primeira tela');
 const partes=L.filter(x=>/^\/\* app:[\w-]+ \*\//.test(x.js));if(!partes.length)falha('não achei as pastas do aplicativo (/* app:... */)');
 const depois=L.filter(x=>DEPOIS[x.nome]);if(depois.length!==Object.keys(DEPOIS).length)falha('faltou um dos dados pesados');
 const mapaTeste=L.filter(x=>/importmap/.test(x.at));   // o mapa de módulos do index.html de teste (endereços data:) é trocado abaixo

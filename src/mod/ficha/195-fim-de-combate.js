@@ -2,13 +2,13 @@
    O que acaba sozinho quando o combate termina (o mestre encerra a iniciativa), num descanso curto ou num descanso longo:
    - recursos marcados "zera ao fim do combate" (ex.: Ritmo da Lâmina Wuju) voltam;
    - Fúria, Arma Sagrada e Voto de Inimizade desligam (duram no máximo 1 a 10 minutos e não passam de um combate para outro).
-   Cada aparelho cuida da própria ficha: iniRender (20-mesa) chama combateAcabouNaMinhaFicha quando vê a iniciativa sumir. */
+   Cada aparelho cuida da própria ficha: desenhaIniciativa (20-mesa) chama combateAcabouNaMinhaFicha quando vê a iniciativa sumir. */
 const EFEITOS_QUE_ACABAM_COM_O_COMBATE = ['furia', 'armasag', 'votoini', 'falcao', 'unicornio'];
 
 function fimDeCombateNaFicha(f) {
   let mudou = false;
   f.res = f.res || {};
-  recursosDaFicha(f, calc(f)).forEach(r => {
+  recursosDaFicha(f, calcula(f)).forEach(r => {
     if (r.rest === 'combate' && +f.res[r.id]) {
       f.res[r.id] = 0;
       mudou = true;
@@ -28,7 +28,7 @@ function fimDeCombateNaFicha(f) {
 let combateEmCurso = false;
 function combateAcabouNaMinhaFicha() {
   if (!SESSAO || MAPA.v2 === false) return;
-  const agora = iniLigada();
+  const agora = iniciativaLigada();
   if (agora) {
     combateEmCurso = true;
     return;
@@ -38,18 +38,18 @@ function combateAcabouNaMinhaFicha() {
   const f = minhaFicha();
   if (!f || ehCpr(f) || soLeitura) return;
   if (fimDeCombateNaFicha(f)) {
-    save(f);
+    salvaFicha(f);
     if (view === 'ficha' && fichaAberta() && fichaAberta().id === f.id) renderFicha();
-    sesAvisoTxt('🏁 Combate encerrado: Fúria e recursos de "fim do combate" da sua ficha foram renovados.');
+    avisaNaMesa('🏁 Combate encerrado: Fúria e recursos de "fim do combate" da sua ficha foram renovados.');
   }
 }
 
 // descanso longo na mesa: a exaustão do seu token cai 1 nível
 function exaustaoAposDescansoLongo() {
-  const t = SESSAO && typeof tokDaFicha === 'function' ? tokDaFicha() : null;
+  const t = SESSAO && typeof tokenDaFichaAberta === 'function' ? tokenDaFichaAberta() : null;
   if (!t || !podeMexerNoToken(t) || !(condicoesDe(t) || []).includes('exausto')) return;
   const nivel = Math.max(1, +(t.dados || {}).exa || 1);
-  if (nivel > 1) mpDadosSalva(t, { exa: nivel - 1 });
-  else mpDadosSalva(t, { exa: undefined, cond: condicoesDe(t).filter(c => c !== 'exausto') });
-  sesAvisoTxt('✨ Descanso longo: exaustão ' + (nivel > 1 ? 'agora no nível ' + (nivel - 1) : 'acabou') + '.');
+  if (nivel > 1) salvaDadosDoToken(t, { exa: nivel - 1 });
+  else salvaDadosDoToken(t, { exa: undefined, cond: condicoesDe(t).filter(c => c !== 'exausto') });
+  avisaNaMesa('✨ Descanso longo: exaustão ' + (nivel > 1 ? 'agora no nível ' + (nivel - 1) : 'acabou') + '.');
 }

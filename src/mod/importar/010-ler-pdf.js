@@ -90,7 +90,7 @@ const PI_SUB = {
     'walker=inverno',
   artifice: 'alchemist=alquimista|armorer=armeiro|artillerist=artilheiro|battle smith=ferreiro|cartographer=cartografo|reanimator=reanimador'
 };
-const PI_ESP =
+const PI_ESPECIE =
   'hill dwarf=anao_colina|mountain dwarf=anao_montanha|dwarf=anao|high elf=elfo_alto|wood ' +
   'elf=elfo_floresta|drow=elfo_drow|dark elf=elfo_drow|sea elf=elfo_marinho|shadar-kai=shadar_kai|astral ' +
   'elf=elfo_astral|half-elf=meio_elfo|half elf=meio_elfo|elf=elfo|lightfoot halfling=halfling_pesleves|lightfoot=halfling_pesleves|stout ' +
@@ -102,7 +102,7 @@ const PI_ESP =
   'genasi=genasi_ar|earth genasi=genasi_terra|fire genasi=genasi_fogo|water genasi=genasi_agua|hexblood=sangue_bruxo|reborn=renascido|fairy=fada|owlin=corujideo|satyr=satiro|leonin=leonino|tortle=tortuga|centaur=centauro|minotaur=minotauro|simic ' +
   'hybrid=hibrido_simic|changeling=metamorfo|warforged=forjado|beasthide=transmorfo_besta|longtooth=transmorfo_presas|swiftstride=transmorfo_passos|wildhunt=transmorfo_caca|wardforged=forjado|forjado ' +
   'belico=forjado|forjado=forjado|shifter=transmorfo_besta|custom lineage=linhagem|autognome=autognomo|plasmoid=plasmoide|thri-kreen=thrikreen';
-const PI_BG =
+const PI_ANTECEDENTE =
   'viajante=andarilho|acolyte=acolito|wayfarer=andarilho|guild artisan=artesao|artisan=artesao|entertainer=artista|charlatan=charlatao|criminal=criminoso|hermit=eremita|scribe=escriba|farmer=fazendeiro|guard=guarda|guide=guia|sailor=marinheiro|guild ' +
   'merchant=mercador_guilda|merchant=mercador|noble=nobre|sage=sabio|soldier=soldado|outlander=forasteiro|folk ' +
   'hero=heroi|urchin=orfao|spy=espiao|gladiator=gladiador|knight of the order=cavaleiro_ordem|knight=cavaleiro_bg|pirate=pirata_bg|city ' +
@@ -112,7 +112,7 @@ const PI_BG =
   'one=assombrado|investigator=investigador_bg|feylost=perdido_feerico|witchlight hand=circense|rune ' +
   'carver=entalhador_runas|giant foundling=criado_gigantes|failed merchant=mercador_falido|gambler=apostador|plaintiff=litigante|rival ' +
   'intern=estagiario|celebrity adventurer=filho_famoso|grinner=sorridente';
-const PI_WP = tabelaDeNomes(
+const PI_ARMA = tabelaDeNomes(
   'dagger=Adaga|javelin=Azagaia|quarterstaff=Bordão|greatclub=Clava grande|club=Clava|sickle=Foice ' +
     'curta|spear=Lança|mace=Maça|handaxe=Machadinha|light hammer=Martelo leve|dart=Dardo|crossbow, ' +
     'light=Besta leve|light crossbow=Besta leve|shortbow=Arco curto|sling=Funda|halberd=Alabarda|whip=Chicote|scimitar=Cimitarra|shortsword=Espada ' +
@@ -122,7 +122,7 @@ const PI_WP = tabelaDeNomes(
     'longo|crossbow, hand=Besta de mão|hand crossbow=Besta de mão|crossbow, heavy=Besta ' +
     'pesada|heavy crossbow=Besta pesada|pike=Pique|lance=Lança de montaria|blowgun=Zarabatana|musket=Mosquete|pistol=Pistola'
 );
-const PI_ARM = tabelaDeNomes(
+const PI_ARMADURA = tabelaDeNomes(
   'meia armadura=meia|armadura de placas=placas|cota de malha=malha|camisao de malha=camisao|studded ' +
     'leather=couro_batido|padded=acolchoada|leather=couro|hide armor=gibao|hide=gibao|chain ' +
     'shirt=camisao|scale mail=brunea|breastplate=peitoral|half plate=meia|half-plate=meia|ring ' +
@@ -148,7 +148,7 @@ const ITENS_NO_PDF = tabelaDeNomes(
     'of good luck=m_pedra|luckstone=m_pedra|brooch of shielding=m_broche_escudo|immovable ' +
     'rod=m_cajado_def|wand of magic missiles=m_varinha_mm|wand of web=m_varinha_teia'
 );
-const PI_TAL = tabelaDeNomes(
+const PI_TALENTO = tabelaDeNomes(
   'alert=alerta|crafter=artifice|healer=curandeiro|lucky=sortudo|musician=musico|savage ' +
     'attacker=atacante|skilled=habilidoso|tavern brawler=brigao|tough=vigoroso|actor=ator|athlete=atleta|charger=investida|chef=chef|crossbow ' +
     'expert=besteiro|crusher=esmagador|defensive duelist=duelista|dual wielder=duasarmas|durable=duravel|elemental ' +
@@ -225,7 +225,7 @@ const PI_TALP = tabelaDeNomes(
     'inspirador=lider|especialista em bestas=besteiro|tocado por fadas=fadas|tocado pela ' +
     'fada=fadas|tocado pelas sombras=sombras'
 );
-const PI_EST = [
+const PI_ESTILO = [
   ['arquearia', 'arquearia', 'arquearia|archery'],
   ['defesa', 'defesa', 'defesa|defense|defensivo|1 ca|1 na ca'],
   ['duelo', 'duelo', 'duelismo|dueling|duelling|duelo'],
@@ -484,7 +484,7 @@ const PI_MGP = tabelaDeNomes(
     'mark|passos largos=longstrider|bom fruto=goodberry|bons frutos=goodberry|curar ferimentos ' +
     'em massa=mass cure wounds'
 );
-function piDist(a, b) {
+function piDistancia(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 9;
   let p = [...Array(b.length + 1).keys()];
   for (let i = 1; i <= a.length; i++) {
@@ -516,7 +516,7 @@ function piMagiaF(s, nv) {
   let m = null;
   MAGIAS_DND.lista.forEach(g => {
     if (g.nv !== nv) return;
-    const d = piDist(q, z(g.n));
+    const d = piDistancia(q, z(g.n));
     if (d <= (q.length > 8 ? 2 : q.length > 5 ? 1 : 0) && (!m || d < m.d)) m = { d, n: g.n };
   });
   return m ? m.n : '';
@@ -713,7 +713,7 @@ function piBloco(D) {
     !C.race ||
     !achaNoTexto(
       C.race.v,
-      PI_ESP.split('|').map(x => x.split('='))
+      PI_ESPECIE.split('|').map(x => x.split('='))
     )
   ) {
     const x = pega('esp[eé]cie|ra[cç]a|race|species');
@@ -943,7 +943,7 @@ function piBloco(D) {
     const esSec =
       C.race &&
       z.t &&
-      piDist(
+      piDistancia(
         tiraAcentos(z.t).replace(/[^a-z]/g, ''),
         tiraAcentos(C.race.v)
           .split(' ')

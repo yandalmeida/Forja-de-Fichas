@@ -4,7 +4,7 @@ const OBJETOS_DA_MESA = { m: new Map(), off: false, last: 0 };
 const DIARIO = { q: '', id: '', ed: null, tx: new Map(), car: '' },
   ENCONTRO = { sis: '', pcs: null, L: [], q: '', id: '', nome: '' };
 let destinoDoChat = '';
-function mpReset() {
+function mapaReset() {
   MAPA.and = '';
   MAPA.fogB = '';
   andarNoDesfazer.clear();
@@ -72,7 +72,7 @@ const podeMexerNoToken = t => !!(SESSAO && (SESSAO.souMestre || t.dono === usuar
 const imagemSegura = u => (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '');
 const fichasEmCache = {};
 function fichaDoMembro(u) {
-  const m = sesMembros.find(x => x.user_id === u);
+  const m = membrosDaMesa.find(x => x.user_id === u);
   if (!m) return {};
   const loc = usuarioLogado && u === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id] && !fichas[m.ficha_id].deleted ? fichas[m.ficha_id] : null,
     src = loc || m.ficha;
@@ -85,10 +85,10 @@ function fichaDoMembro(u) {
     f = norm(clone(src));
     if (ehCpr(f) !== mesaEhCyberpunk(SESSAO)) f = null;
     else if (ehCpr(f)) {
-      c = cpCalc(f);
+      c = cpCalcula(f);
       const A = f.cp.armad;
       c.ca = A.corpo && A.corpo.k ? A.corpo.pbAt : 0;
-    } else c = calc(f);
+    } else c = calcula(f);
   } catch (e) {
     f = null;
   }
@@ -105,14 +105,14 @@ const cavaleiroDe = m => {
   for (const t of MAPA.toks.values()) if (t !== m && t.dados && t.dados.mont === m.id) return t;
   return null;
 };
-const montImgDe = r => {
+const montariaImagemDe = r => {
   const F_ = r && r.membro ? fichaDoMembro(r.membro) : {};
   return !!(F_.f && F_.f.tokImgMont && !(r.dados && r.dados.forma));
 };
-const montInfo = t => {
+const montariaInfo = t => {
   const m = montariaDe(t),
     c = cavaleiroDe(t);
-  return { mont: m ? m.id : null, cav: c ? c.id : null, imgMont: !!(m && montImgDe(t)) };
+  return { mont: m ? m.id : null, cav: c ? c.id : null, imgMont: !!(m && montariaImagemDe(t)) };
 };
 /* quem grava o cavaleiro: o dono da ficha; token sem ficha, quem o criou (ou o mestre) */
 function infoDoToken(t) {
@@ -123,7 +123,7 @@ function infoDoToken(t) {
     f2 = !!(d.forma && (MAPA.imgs2[t.id] || d.nome2 || (f && f.tokImg2)));
   const cd_ = (F_.m && F_.m.card) || {},
     nome0 = t.nome || (f && f.nome) || cd_.nome || (F_.m && F_.m.nick) || 'Token',
-    img0 = imagemSegura(t.membro ? (f && (tokPvEst(f, c) || {}).img) || (f && (f.tokImg || f.foto)) || MAPA.imgs[t.id] || cd_.foto : MAPA.imgs[t.id]);
+    img0 = imagemSegura(t.membro ? (f && (tokenPvEstilo(f, c) || {}).img) || (f && (f.tokImg || f.foto)) || MAPA.imgs[t.id] || cd_.foto : MAPA.imgs[t.id]);
   const cpv = !f && cd_.pv && +cd_.pv.m ? cd_.pv : null,
     pv =
       f && c
@@ -182,7 +182,7 @@ function infoDoToken(t) {
     exa: +d.exa || 0,
     forma: f2,
     mon: d.mon || null,
-    ...montInfo(t)
+    ...montariaInfo(t)
   };
 }
 const CONDICOES = [
@@ -201,12 +201,12 @@ const CONDICOES = [
   ['paralisado', '🧊', 'Paralisado'],
   ['petrificado', '🗿', 'Petrificado'],
   ['surdo', '🙉', 'Surdo'],
-  ['chocado', '⚡', 'Chocado'], // só no SW5e (condsDoSistema): metade do deslocamento e sem reações
+  ['chocado', '⚡', 'Chocado'], // só no SW5e (condicoesDoSistema): metade do deslocamento e sem reações
   ['concentrando', '🎯', 'Concentrando'],
   ['morto', '💀', 'Morto']
 ];
 /* condições que a mesa oferece: as do 5e, mais Chocado na mesa de SW5e */
-const condsDoSistema = () => CONDICOES.filter(c => c[0] !== 'chocado' || (SESSAO && mundoDaMesa(SESSAO) === 'sw5e'));
+const condicoesDoSistema = () => CONDICOES.filter(c => c[0] !== 'chocado' || (SESSAO && mundoDaMesa(SESSAO) === 'sw5e'));
 const TAMANHOS_DO_TOKEN = [
     [0.5, 'Miúdo'],
     [1, 'Pequeno/Médio'],
@@ -214,12 +214,12 @@ const TAMANHOS_DO_TOKEN = [
     [3, 'Enorme'],
     [4, 'Imenso']
   ],
-  TAM_MIN = 0.2,
-  TAM_MAX = 30;
+  TAMANHO_MIN = 0.2,
+  TAMANHO_MAX = 30;
 let tamanhoPersonalizado = null; // controle que está em "Personalizado" mesmo com valor igual a uma categoria
 const textoDoTamanho = v => String(Math.round(v * 100) / 100).replace('.', ',');
-const tamNome = v => (TAMANHOS_DO_TOKEN.find(x => x[0] === +v) || [0, 'Personalizado (' + textoDoTamanho(+v) + ')'])[1];
-const tamDica = v => {
+const tamanhoNome = v => (TAMANHOS_DO_TOKEN.find(x => x[0] === +v) || [0, 'Personalizado (' + textoDoTamanho(+v) + ')'])[1];
+const tamanhoDica = v => {
   const m = (SESSAO && MAPA.meta && +gradeDoMapa().m) || 1.5;
   return textoDoTamanho(v) + (v === 1 ? ' quadrado' : ' quadrados') + ' de lado · ' + textoDoTamanho(v * m) + ' m';
 };
@@ -240,9 +240,9 @@ function caixaDeTamanho(val, chave) {
   const v = +val || 1,
     cust = +val > 0 && (!TAMANHOS_DO_TOKEN.some(x => x[0] === v) || (!!chave && tamanhoPersonalizado === chave));
   return (
-    `<div class="tamx"${cust ? '' : ' hidden'}><input type="range" data-tamn min="${TAM_MIN}" max="${Math.max(8, Math.min(TAM_MAX, v))}"` +
+    `<div class="tamx"${cust ? '' : ' hidden'}><input type="range" data-tamn min="${TAMANHO_MIN}" max="${Math.max(8, Math.min(TAMANHO_MAX, v))}"` +
     ` step="0.1" value="${v}" aria-label="Tamanho livre">` +
-    `<input type="number" data-tamn min="${TAM_MIN}" max="${TAM_MAX}" step="0.1" inputmode="decimal" value="${v}" aria-label="Tamanho em quadrados">` +
-    `<small>${tamDica(v)}</small></div>`
+    `<input type="number" data-tamn min="${TAMANHO_MIN}" max="${TAMANHO_MAX}" step="0.1" inputmode="decimal" value="${v}" aria-label="Tamanho em quadrados">` +
+    `<small>${tamanhoDica(v)}</small></div>`
   );
 }

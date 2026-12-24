@@ -179,7 +179,7 @@ const propriedadesDaArma = n =>
   String(WPP[n] || '')
     .split(' ')
     .filter(k => PROPRIEDADES_DA_ARMA.some(p => p[0] === k));
-const wpOpts = sel =>
+const armaOpcoes = sel =>
   `<option value="">Nenhuma</option>${ARMAS_DND.slice()
     .sort((a, b) => a[0].localeCompare(b[0], 'pt'))
     .map(x => `<option value="${x[0]}"${sel === x[0] ? ' selected' : ''}>${x[0]} (${x[1]} ${x[2]})</option>`)
@@ -187,21 +187,21 @@ const wpOpts = sel =>
 /* ---- munição ligada à arma ----
    w.mun: undefined = ainda não escolheu · '' = não contar · id do item. item.mid = id, item.unp = unidades por pacote, item.mg = gastas */
 const FOGO = ['Mosquete', 'Pistola'];
-const usaMun = w => !!w && ((w.props || []).includes('municao') || (!(w.props || []).length && propriedadesDaArma(armaBase(w) || '').includes('municao')));
+const usaMunicao = w => !!w && ((w.props || []).includes('municao') || (!(w.props || []).length && propriedadesDaArma(armaBase(w) || '').includes('municao')));
 const itemDeMunicao = (f, w) => (w && w.mun ? (f.itens || []).find(x => x.mid === w.mun) || null : null);
-const munBon = (f, w) => {
+const municaoBonus = (f, w) => {
   const x = itemDeMunicao(f, w),
     m = x && String(x.n).match(/\+(\d)\b/);
   return m ? +m[1] : 0;
 };
-function munPode(f, w, go) {
+function municaoPode(f, w, go) {
   if (!w.mun) return true;
   const x = itemDeMunicao(f, w);
   if (!x || (+x.q || 0) > 0 || COMBATE.semMun) return true;
   const i = f.armas.indexOf(w),
-    trava = SESSAO && !SESSAO.souMestre && tokDaFicha() && economiaLigada(tokDaFicha()) && limiteDeAcoesLigado();
+    trava = SESSAO && !SESSAO.souMestre && tokenDaFichaAberta() && economiaLigada(tokenDaFichaAberta()) && limiteDeAcoesLigado();
   COMBATE.munGo = go;
-  modal(
+  abreJanela(
     `<h3>Sem munição</h3><p><b>${esc(w.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
       (`<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>` +
         (trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>') +
@@ -211,20 +211,20 @@ function munPode(f, w, go) {
   );
   return false;
 }
-function munGasta(f, w) {
+function municaoGasta(f, w) {
   if (!w.mun || (soLeitura && f.id === ID_SO_LEITURA)) return;
   const x = itemDeMunicao(f, w);
   if (!x || !((+x.q || 0) > 0)) return;
   x.q = +x.q - 1;
   x.mg = (+x.mg || 0) + 1;
-  save(f);
+  salvaFicha(f);
   const n = x.q;
-  if (n <= 5) setTimeout(() => sesAvisoTxt(n ? '🎯 ' + x.n + ': resta' + (n > 1 ? 'm ' : ' ') + n + '.' : '🎯 Acabou: ' + x.n + '.'), 500);
+  if (n <= 5) setTimeout(() => avisaNaMesa(n ? '🎯 ' + x.n + ': resta' + (n > 1 ? 'm ' : ' ') + n + '.' : '🎯 Acabou: ' + x.n + '.'), 500);
   if (view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) setTimeout(renderFicha, 0);
 }
 /* linha na lista de ataques */
-function munLinha(f, w, i) {
-  if (!usaMun(w) && !w.mun) return '';
+function municaoLinha(f, w, i) {
+  if (!usaMunicao(w) && !w.mun) return '';
   const x = itemDeMunicao(f, w),
     ro = soLeitura && f.id === ID_SO_LEITURA;
   if (!x)
@@ -248,14 +248,14 @@ function munLinha(f, w, i) {
       `</span>`)
   );
 }
-function wpInfoHTML(n, f) {
+function armaInfoHTML(n, f) {
   if (!n) return 'Escolha uma arma básica para copiar dano, propriedades, alcance, proficiência e maestria.';
   const M = PROFS.MPROP[PROFS.MAEST[n]],
     p = [
       ...((ARMAS_DND.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []),
       ...propriedadesDaArma(n).map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
     ],
-    r = ALC_D[n] || ALC_A[n],
+    r = ALCANCE_D[n] || ALCANCE_A[n],
     tem = f && M && !!maestriaDaArma(f, n, { nome: n, base: n });
   return [
     p.length ? '<b>Propriedades:</b> ' + esc(p.join(', ')) : '',
@@ -490,7 +490,7 @@ const especieLiberada = (o, v) =>
     : ehPacoteSw(v.pk)
       ? false
       : !v.pk || v.pk === 'hb' || (o && o.sis === 'hb') || ((o && o.packs) || []).includes(v.pk);
-const optsSp = (o, sel) =>
+const opcoesDeMagia = (o, sel) =>
   opcoesComSelo(
     Object.entries(especiesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
     sel,

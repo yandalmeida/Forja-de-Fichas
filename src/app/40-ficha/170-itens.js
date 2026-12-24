@@ -61,10 +61,10 @@ const pesoDaArma = a =>
     : PESO_DA_ARMA[a.nome] !== undefined
       ? PESO_DA_ARMA[a.nome]
       : (Object.entries(PESO_DA_ARMA).find(([n]) => new RegExp('^' + n, 'i').test(a.nome || '')) || [0, 0])[1];
-const combPeso = f =>
+const combatePeso = f =>
   (f.armas || []).reduce((s, a) => s + pesoDaArma(a), 0) +
   (f.defesa ? f.defesa.reduce((s, x) => s + (+x.kg || 0), 0) : (PESO_DA_ARMADURA[f.armadura] || 0) + (f.escudo ? 3 : 0));
-const invPeso = f => f.itens.reduce((s, x) => s + (+x.kg || 0) * (+x.q || 1), 0) + combPeso(f);
+const pesoDoInventario = f => f.itens.reduce((s, x) => s + (+x.kg || 0) * (+x.q || 1), 0) + combatePeso(f);
 
 /* ---------- Rede ----------
    Não causa dano. 2014: ataque à distância (1,5/4,5 m); se acertar, uma criatura Grande ou menor fica contida.
@@ -75,13 +75,13 @@ function redeAplica(R, src, alvos, acertos) {
   const escapar = ' Para escapar: ação com teste de FOR (Atletismo) CD 10, ou 5 de dano cortante na rede.';
   if (R.sis === '2014') {
     const presos = acertos.filter(grandeOuMenor);
-    if (presos.length) condPede(presos, ['contido'], 'Rede', null);
-    if (acertos.length > presos.length) sesAvisoTxt('A rede não prende criaturas maiores que Grande.');
-    if (presos.length) sesAvisoTxt('⛓ Rede: alvo contido.' + escapar);
+    if (presos.length) pedeCondicoes(presos, ['contido'], 'Rede', null);
+    if (acertos.length > presos.length) avisaNaMesa('A rede não prende criaturas maiores que Grande.');
+    if (presos.length) avisaNaMesa('⛓ Rede: alvo contido.' + escapar);
     return;
   }
   const ids = alvos.map(t => t.id).filter(grandeOuMenor);
-  if (!ids.length) return sesAvisoTxt('A rede não prende criaturas maiores que Grande.');
+  if (!ids.length) return avisaNaMesa('A rede não prende criaturas maiores que Grande.');
   pedeSalvaguarda({ alvos: ids, at: 'des', cd: R.cd, nome: 'Rede', cond: ['contido'], src: src.id });
-  sesAvisoTxt('⛓ Rede: salvaguarda de DES CD ' + R.cd + ' ou fica contido.' + escapar);
+  avisaNaMesa('⛓ Rede: salvaguarda de DES CD ' + R.cd + ' ou fica contido.' + escapar);
 }

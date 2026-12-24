@@ -1,8 +1,8 @@
 /* ================= OFICINA DO CYBERPUNK =================
    Tela da Oficina no modo Cyberpunk (armas, armaduras, cyberware, itens, quickhacks, tokens e PNJs). As criações ficam em CRIACOES
-   (tipos cpr_*) e entram no catálogo pelo cpHbInject, que continua no app porque roda ao carregar. Este módulo é baixado
+   (tipos cpr_*) e entram no catálogo pelo cpCriacaoInject, que continua no app porque roda ao carregar. Este módulo é baixado
    na primeira vez que a Oficina abre no modo Cyberpunk (no app fica cpOficina, que chama este módulo). */
-const CPO_TIPOS = {
+const CAMPO_TIPOS = {
   cpr_arma: ['Arma', 'Armas', '⚔', 'Dano, munição, cadência e a perícia usada. Aparece na ficha e na criação.'],
   cpr_armd: ['Armadura', 'Armaduras', '🛡', 'Poder de bloqueio (PB) e penalidade. Aparece na ficha e na criação.'],
   cpr_cyber: ['Cyberware', 'Cyberware', '⚡', 'Parte do corpo, custo e Humanidade perdida. Aparece no catálogo de cyberware.'],
@@ -21,27 +21,27 @@ const CPO_TIPOS = {
     'Inimigo ou aliado pronto para a mesa: PV, PB, REF, Evasão e até 3 armas. Aparece no Novo token das mesas de Cyberpunk, junto dos inimigos do livro.'
   ]
 };
-const CPO_NIVEIS = [
+const CAMPO_NIVEIS = [
   ['capanga', 'Capanga'],
   ['tenente', 'Tenente'],
   ['mini', 'Mini-chefe'],
   ['chefe', 'Chefe']
 ];
 const telaDaOficina = { t: 'cpr_arma', ed: null };
-const CPO_PER = ['armas_curtas', 'fuzil', 'automatica', 'armas_pesadas', 'arqueirismo', 'armas_brancas', 'briga', 'artes_marciais'];
-function cpoResumo(o) {
-  if (o.tipo === 'cpr_arma') return `${o.dano || '2d6'} · ${(cpPerDe(o.per) || [0, ''])[1]}${+o.cap ? ' · ' + o.cap + ' tiros' : ''} · ${+o.custo || 0} eb`;
+const CAMPO_PERICIA = ['armas_curtas', 'fuzil', 'automatica', 'armas_pesadas', 'arqueirismo', 'armas_brancas', 'briga', 'artes_marciais'];
+function campoResumo(o) {
+  if (o.tipo === 'cpr_arma') return `${o.dano || '2d6'} · ${(cpPericiaDe(o.per) || [0, ''])[1]}${+o.cap ? ' · ' + o.cap + ' tiros' : ''} · ${+o.custo || 0} eb`;
   if (o.tipo === 'cpr_armd') return `PB ${+o.pb || 0}${+o.pen ? ' · −' + Math.abs(+o.pen) + ' REF/DES/MOV' : ''} · ${+o.custo || 0} eb`;
   if (o.tipo === 'cpr_cyber') return `${o.parte || 'Outro'} · Hum. ${+o.hum || 0}${o.dado ? ' (' + o.dado + ')' : ''} · ${+o.custo || 0} eb`;
   if (o.tipo === 'cpr_qh') return `DV${+o.dv || 6}${o.tx ? ' · ' + o.tx.slice(0, 70) : ''}`;
   if (o.tipo === 'cpr_pnj')
     return (
-      `${(CPO_NIVEIS.find(x => x[0] === o.nivel) || CPO_NIVEIS[0])[1]} · PV ${+o.pv || 0} · PB ${+o.pbc || 0}/${+o.pb || 0} · REF ${+o.ref || 0}` +
+      `${(CAMPO_NIVEIS.find(x => x[0] === o.nivel) || CAMPO_NIVEIS[0])[1]} · PV ${+o.pv || 0} · PB ${+o.pbc || 0}/${+o.pb || 0} · REF ${+o.ref || 0}` +
       ((o.armas || []).length ? ' · ' + o.armas.map(w => w.n).join(', ') : '')
     );
   return `${+o.custo || 0} eb${o.tx ? ' · ' + o.tx.slice(0, 60) : ''}`;
 }
-function cpoForm(o) {
+function campoForm(o) {
   const v = k => esc(o[k] == null ? '' : o[k]),
     inp = (k, n, t = 'text', ex = '') =>
       `<label>${n}<input id="cpo-${k}" type="${t}" value="${v(k)}"${t === 'number' ? ' inputmode="numeric"' : ''}${ex}></label>`;
@@ -50,7 +50,7 @@ function cpoForm(o) {
     c +=
       inp('dano', 'Dano (ex.: 3d6)') +
       (`<label>Perícia<select id="cpo-per">` +
-        CPO_PER.map(k => `<option value="${k}"${o.per === k ? ' selected' : ''}>${esc(cpPerDe(k)[1])}</option>`).join('') +
+        CAMPO_PERICIA.map(k => `<option value="${k}"${o.per === k ? ' selected' : ''}>${esc(cpPericiaDe(k)[1])}</option>`).join('') +
         `</select></label>`) +
       inp('cap', 'Munição (pente)', 'number') +
       inp('cdt', 'Cadência (CDT)', 'number') +
@@ -76,7 +76,7 @@ function cpoForm(o) {
       TP = [...Object.entries(CP_DV_POR_ALCANCE), ...Object.entries(CP_CORPO_A_CORPO)];
     c +=
       `<label>Nível<select id="cpo-nivel">` +
-      CPO_NIVEIS.map(([k, t]) => `<option value="${k}"${o.nivel === k ? ' selected' : ''}>${t}</option>`).join('') +
+      CAMPO_NIVEIS.map(([k, t]) => `<option value="${k}"${o.nivel === k ? ' selected' : ''}>${t}</option>`).join('') +
       `</select></label>` +
       inp('pv', 'PV', 'number') +
       inp('pbc', 'PB da cabeça', 'number') +
@@ -122,14 +122,14 @@ function cpoForm(o) {
   return (
     `<div class="card cpoed"><h3>` +
     (o.id && CRIACOES[o.id] ? 'Editar' : o.tipo === 'cpr_item' || o.tipo === 'cpr_qh' || o.tipo === 'cpr_pnj' ? 'Novo' : 'Nova') +
-    ` ${o.tipo === 'cpr_pnj' ? 'PNJ' : CPO_TIPOS[o.tipo][0].toLowerCase()}</h3><div class="cpof">${c}</div><div class="row" style="gap:8px;margin-top:12px">` +
+    ` ${o.tipo === 'cpr_pnj' ? 'PNJ' : CAMPO_TIPOS[o.tipo][0].toLowerCase()}</h3><div class="cpof">${c}</div><div class="row" style="gap:8px;margin-top:12px">` +
     `<button class="btn pri" data-a="cpoSalva">Salvar</button><button class="btn ghost" data-a="cpoFecha">Cancelar</button>` +
     `</div></div>`
   );
 }
 function cpOficina() {
   const el = $('#v-oficina'),
-    T = CPO_TIPOS[telaDaOficina.t],
+    T = CAMPO_TIPOS[telaDaOficina.t],
     L = Object.values(CRIACOES)
       .filter(o => o && !o.deleted && o.tipo === telaDaOficina.t)
       .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))),
@@ -142,7 +142,7 @@ function cpOficina() {
     `</div><div class="row"><a class="btn" href="#inicio">← Início</a></div></section>
  <div class="ofg"><nav class="ofn" aria-label="O que` +
     ` criar">` +
-    Object.entries(CPO_TIPOS)
+    Object.entries(CAMPO_TIPOS)
       .map(
         ([k, t]) =>
           `<button data-a="cpoTipo" data-v="${k}" class="${telaDaOficina.t === k ? 'on' : ''}"${telaDaOficina.t === k ? ' aria-current="page"' : ''}>` +
@@ -151,12 +151,12 @@ function cpOficina() {
       .join('') +
     `</nav>
  <div><div class="ofs"><label for="cpo-s">O que você quer criar</label><select id="cpo-s" data-cpos>` +
-    Object.entries(CPO_TIPOS)
+    Object.entries(CAMPO_TIPOS)
       .map(([k, t]) => `<option value="${k}"${telaDaOficina.t === k ? ' selected' : ''}>${t[1]}${qt(k) ? ' (' + qt(k) + ')' : ''}</option>`)
       .join('') +
     `</select></div>
  ` +
-    `${telaDaOficina.t === 'cpr_tok' ? cpTokListaHTML() : telaDaOficina.ed ? cpoForm(telaDaOficina.ed) : `<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" data-a="cpoNovo">+ ` + (telaDaOficina.t === 'cpr_item' || telaDaOficina.t === 'cpr_qh' || telaDaOficina.t === 'cpr_pnj' ? 'Novo' : 'Nova') + ` ${telaDaOficina.t === 'cpr_pnj' ? 'PNJ' : T[0].toLowerCase()}</button></div>`}
+    `${telaDaOficina.t === 'cpr_tok' ? cpTokenListaHTML() : telaDaOficina.ed ? campoForm(telaDaOficina.ed) : `<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" data-a="cpoNovo">+ ` + (telaDaOficina.t === 'cpr_item' || telaDaOficina.t === 'cpr_qh' || telaDaOficina.t === 'cpr_pnj' ? 'Novo' : 'Nova') + ` ${telaDaOficina.t === 'cpr_pnj' ? 'PNJ' : T[0].toLowerCase()}</button></div>`}
 ` +
     ` ` +
     (telaDaOficina.t === 'cpr_tok'
@@ -165,7 +165,7 @@ function cpOficina() {
         ? `<div class="list cpol">` +
           L.map(
             o =>
-              `<div class="card cpoi"><div><b>${esc(o.nome || 'Sem nome')}</b><small class="mute">${esc(cpoResumo(o))}</small>` +
+              `<div class="card cpoi"><div><b>${esc(o.nome || 'Sem nome')}</b><small class="mute">${esc(campoResumo(o))}</small>` +
               `</div><div class="row" style="gap:6px"><button class="btn sm" data-a="cpoEdita" data-id="${esc(o.id)}">Editar</button>` +
               `<button class="btn sm ghost" data-a="cpoApaga" data-id="${esc(o.id)}" aria-label="Apagar ${esc(o.nome || '')}">✕</button>` +
               `</div></div>`
@@ -175,23 +175,23 @@ function cpOficina() {
           ? ''
           : `<div class="ofv"><p class="cpofi-vazio">bancada vazia · nenhum projeto em ${esc(T[1].toLowerCase())}</p><h2>${T[2]} ${T[1]}</h2><p>${T[3]}</p></div>`) +
     `</div></div></div>`;
-  telaDaOficina.foto = telaDaOficina.ed ? cpoValores() : '';
+  telaDaOficina.foto = telaDaOficina.ed ? campoValores() : '';
 }
 /* trocar de tipo com um formulário preenchido: pergunta antes de jogar fora o que foi digitado */
 /* "foto" dos campos quando o formulário abriu: só pergunta se algo mudou desde então (texto, número, lista ou caixa) */
-function cpoValores() {
+function campoValores() {
   return JSON.stringify([...document.querySelectorAll('#v-oficina .cpoed :is(input,select,textarea)')].map(i => (i.type === 'checkbox' ? i.checked : i.value)));
 }
 // pergunta num quadro do site antes de largar o formulário mudado; sem mudança, segue direto
-function cpoPodeLargar(seguir) {
-  if (!telaDaOficina.ed || cpoValores() === telaDaOficina.foto) return seguir();
+function campoPodeLargar(seguir) {
+  if (!telaDaOficina.ed || campoValores() === telaDaOficina.foto) return seguir();
   cpConfirma('Largar o que você estava criando? O que foi digitado e não salvo se perde.', seguir, 'Largar');
 }
 document.addEventListener('change', e => {
   if (e.target && e.target.dataset && e.target.dataset.cpos != null) {
     const novo = e.target.value;
     e.target.value = telaDaOficina.t;
-    cpoPodeLargar(() => {
+    campoPodeLargar(() => {
       telaDaOficina.t = novo;
       telaDaOficina.ed = null;
       cpOficina();
@@ -201,8 +201,8 @@ document.addEventListener('change', e => {
 
 Object.assign(act, {
   cpoTipo(b) {
-    if (CPO_TIPOS[b.dataset.v])
-      cpoPodeLargar(() => {
+    if (CAMPO_TIPOS[b.dataset.v])
+      campoPodeLargar(() => {
         telaDaOficina.t = b.dataset.v;
         telaDaOficina.ed = null;
         cpOficina();
@@ -217,7 +217,7 @@ Object.assign(act, {
   cpoEdita(b) {
     const o = CRIACOES[b.dataset.id];
     if (!o) return;
-    cpoPodeLargar(() => {
+    campoPodeLargar(() => {
       telaDaOficina.ed = clone(o);
       cpOficina();
       scrollTo(0, 0);
@@ -236,7 +236,7 @@ Object.assign(act, {
     };
     const nome = (g('nome') || '').trim();
     if (!nome) {
-      show({ label: 'Oficina', total: '✋', det: 'Dê um nome antes de salvar.' });
+      mostraRolagem({ label: 'Oficina', total: '✋', det: 'Dê um nome antes de salvar.' });
       return;
     }
     const id = o.id && CRIACOES[o.id] ? o.id : uid(),
@@ -283,12 +283,12 @@ Object.assign(act, {
         }))
         .filter(w => w.n);
     CRIACOES[id] = n;
-    persistHB();
+    gravaCriacoes();
     enviaCriacao(id);
     registraCriacoes();
     telaDaOficina.ed = null;
     cpOficina();
-    show({
+    mostraRolagem({
       label: 'Oficina',
       total: '✓',
       det: esc(nome) + (o.tipo === 'cpr_pnj' ? ' salvo. Já aparece no Novo token das mesas de Cyberpunk.' : ' salvo. Já aparece nas fichas.')
@@ -303,7 +303,7 @@ Object.assign(act, {
         o.deleted = true;
         o.updatedAt = Date.now();
         if (telaDaOficina.ed && telaDaOficina.ed.id === o.id) telaDaOficina.ed = null;
-        persistHB();
+        gravaCriacoes();
         enviaCriacao(o.id);
         registraCriacoes();
         cpOficina();

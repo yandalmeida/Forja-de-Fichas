@@ -6,23 +6,23 @@ Object.assign(act, {
   },
   hbnovo() {
     if (tipoNaOficina === 'tok' && personagensDoToken().length) {
-      modal(novoTokenHTML());
+      abreJanela(novoTokenHTML());
       return;
     }
     criacaoAberta = criacaoNova(tipoNaOficina);
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   ofexemplo(b) {
     const exemplo = exemploDaOficina(b.dataset.v);
     if (!exemplo) return;
     criacaoAberta = { ...criacaoNova(b.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   srdver(b) {
     const m = monstroDoSrd(b.dataset.id);
     if (!m) return;
     const naMesa = typeof SESSAO !== 'undefined' && SESSAO && MAPA && MAPA.toks;
-    modal(
+    abreJanela(
       fichaDoMonstroHTML(m) +
         creditoDoBestiario() +
         (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">` +
@@ -38,10 +38,10 @@ Object.assign(act, {
     const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoDoSite() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
     delete h.en;
     CRIACOES[h.id] = h;
-    persistHB();
+    gravaCriacoes();
     enviaCriacao(h.id);
-    closeModal();
-    show({
+    fechaJanela();
+    mostraRolagem({
       label: 'Oficina',
       total: '✓',
       det: m.nome + (modoDoSite() === 'sw5e' ? ' copiado para seus inimigos.' : ' copiado para seus monstros.') + ' Agora dá para editar à vontade.'
@@ -49,7 +49,7 @@ Object.assign(act, {
     if (view === 'oficina') renderOficina();
   },
   srdcat() {
-    modal(
+    abreJanela(
       `<h3>📖 ${nomeDoBestiario()}</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p>` +
         `<input id="of-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD">` +
         (`<span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">` +
@@ -92,11 +92,11 @@ Object.assign(act, {
       h.skP = h.skP.filter(x => x !== k);
       h.skE.push(k);
     } else h.skP.push(k);
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   hbset(b) {
     criacaoAberta[b.dataset.k] = b.dataset.v;
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   hbadd(b) {
     const k = b.dataset.k;
@@ -111,7 +111,7 @@ Object.assign(act, {
               ? { n: '', dado: '1d6', tipo: 'cortante', attr: 'auto' }
               : { n: '', max: '1', rest: 'longo', roll: '', nv: 1 }
       );
-      renderHbe();
+      desenhaEditorDeCriacao();
       return;
     }
     if (GRUPOS_DE_MONSTRO.some(g => g[0] === k)) {
@@ -119,7 +119,7 @@ Object.assign(act, {
       criacaoAberta[k].push(
         k === 'tr' ? { n: '', t: '' } : { n: '', atk: k === 're' || k === 'le' ? '' : 'auto', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
       );
-      renderHbe();
+      desenhaEditorDeCriacao();
       return;
     }
     criacaoAberta[k].push(
@@ -127,11 +127,11 @@ Object.assign(act, {
         ? { nv: criacaoAberta.feats.length ? criacaoAberta.feats[criacaoAberta.feats.length - 1].nv : 3, n: '', t: '' }
         : { n: '', max: '1', rest: 'longo', roll: '', nv: 3 }
     );
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   hbrm(b) {
     criacaoAberta[b.dataset.k].splice(+b.dataset.v, 1);
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   hbtog(b) {
     const k = b.dataset.k,
@@ -140,7 +140,7 @@ Object.assign(act, {
       const i = criacaoAberta[k].indexOf(v);
       i < 0 ? criacaoAberta[k].push(v) : criacaoAberta[k].splice(i, 1);
     } else criacaoAberta[k] = !criacaoAberta[k];
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   hbsave() {
     const h = criacaoAberta,
@@ -192,15 +192,15 @@ Object.assign(act, {
     h.nome = h.nome.trim();
     h.updatedAt = Date.now();
     CRIACOES[h.id] = clone(h);
-    persistHB();
+    gravaCriacoes();
     enviaCriacao(h.id);
     registraCriacoes();
-    closeModal();
+    fechaJanela();
     criacaoAberta = null;
     renderOficina();
   },
   ftokgen(b) {
-    modal(tokenGenericoHTML(b.dataset.id, b.dataset.alvo || ''));
+    abreJanela(tokenGenericoHTML(b.dataset.id, b.dataset.alvo || ''));
   },
   ftokpick(b) {
     const id = b.dataset.id;
@@ -214,7 +214,7 @@ Object.assign(act, {
     }
     if (!u) return;
     const al = b.dataset.alvo || '';
-    modal(ftokEdHTML(id));
+    abreJanela(tokenDaFichaEditorHTML(id));
     mudaTokenDaFicha(id, f => {
       if (al.startsWith('pv:')) {
         const x = (f.tokPv || [])[+al.slice(3)];
@@ -235,7 +235,7 @@ Object.assign(act, {
     });
   },
   ftoked(b) {
-    modal(ftokEdHTML(b.dataset.id));
+    abreJanela(tokenDaFichaEditorHTML(b.dataset.id));
   },
   ftokan(b) {
     mudaTokenDaFicha(b.dataset.id, f => {
@@ -244,9 +244,9 @@ Object.assign(act, {
     });
   },
   hbnovotok() {
-    closeModal();
+    fechaJanela();
     criacaoAberta = criacaoNova('tok');
-    renderHbe();
+    desenhaEditorDeCriacao();
   },
   ftokrm(b) {
     mudaTokenDaFicha(b.dataset.id, f => {
@@ -264,7 +264,7 @@ Object.assign(act, {
   },
   ofpnova(b) {
     const pai = b.dataset.v || '';
-    modal(
+    abreJanela(
       `<h3>📁 ` +
         (pai ? 'Nova pasta em ' + esc(pai.split('/').pop()) : 'Novo grupo') +
         `</h3><p class="mute" style="font-size:13px;margin:0">` +
@@ -277,7 +277,7 @@ Object.assign(act, {
   },
   ofpren(b) {
     const p = b.dataset.v;
-    modal(
+    abreJanela(
       `<h3>Renomear pasta</h3><input id="ofp-n" maxlength="60" value="${esc(p.split('/').pop())}" aria-label="Novo nome">` +
         `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
         `<button class="btn pri" data-a="ofprenok" data-v="${esc(p)}">Salvar</button></div>`
@@ -286,7 +286,7 @@ Object.assign(act, {
   ofpdel(b) {
     const p = b.dataset.v,
       n = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === tipoNaOficina && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
-    modal(
+    abreJanela(
       `<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>` +
         (n
           ? `As ${n} criação(ões) de dentro não são apagadas: voltam para ${p.includes('/') ? 'a pasta de cima' : 'fora das pastas'}.`
@@ -300,7 +300,7 @@ Object.assign(act, {
     const h = CRIACOES[b.dataset.id];
     if (!h) return;
     const P = pastasDoTipo(tipoNaOficina);
-    modal(
+    abreJanela(
       `<h3>📁 Mover “${esc(h.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto">` +
         (`<button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora` +
           (` das pastas</button>` +
@@ -319,18 +319,18 @@ Object.assign(act, {
     if (!h || !usuarioLogado) return;
     const cr = await modulo('compartilhar');
     if (!h.compartilhada) cr.crMarca(h.id, true);
-    modal(cr.crShareHTML(h.id));
+    abreJanela(cr.crShareHTML(h.id));
     if (view === 'oficina') renderOficina();
   },
   async crpara(b) {
     (await modulo('compartilhar')).crMarca(b.dataset.id, false);
-    closeModal();
+    fechaJanela();
     if (view === 'oficina') renderOficina();
-    show({ label: 'Compartilhamento', total: '✓', det: 'O link deixou de funcionar. Quem já guardou uma cópia continua com ela.' });
+    mostraRolagem({ label: 'Compartilhamento', total: '✓', det: 'O link deixou de funcionar. Quem já guardou uma cópia continua com ela.' });
   },
   crcopia() {
     const i = $('#cr-l'),
-      ok = () => show({ label: 'Link copiado', total: '✓', det: 'Mande para quem quiser.' });
+      ok = () => mostraRolagem({ label: 'Link copiado', total: '✓', det: 'Mande para quem quiser.' });
     const velho = () => {
       i.select();
       document.execCommand('copy');
@@ -361,7 +361,7 @@ Object.assign(act, {
     await (await modulo('compartilhar')).crGuarda(b.dataset.v === 'at');
   },
   tkgof() {
-    modal(
+    abreJanela(
       `<h3>🧩 Escolha um token genérico</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Ele vira a base: depois você troca nome,` +
         ` imagem, pasta, tamanho, PV e CA.</p>` +
         tkGenHTML()
@@ -375,7 +375,7 @@ Object.assign(act, {
   async mptoksrd(b) {
     const h = monstroDoSrd(b.dataset.id);
     if (!h) return;
-    return tokMonCria(b, h);
+    return tokenMonstroCria(b, h);
   },
   /* lixeira no cartão da Oficina: pede confirmação antes de apagar */
   ofapagar(b) {
@@ -385,7 +385,7 @@ Object.assign(act, {
       h.tipo === 'tok'
         ? 'Mesas que já têm este token no mapa continuam com ele; ele só sai da biblioteca.'
         : 'Fichas que já usam este item podem perder a referência a ele.';
-    modal(
+    abreJanela(
       `<h3>🗑 Apagar “${esc(h.nome || 'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
 ` +
         `     <div class="row" style="justify-content:flex-end;gap:8px">` +
@@ -397,7 +397,7 @@ Object.assign(act, {
   ftokapagar(b) {
     const f = fichas[b.dataset.id];
     if (!f) return;
-    modal(
+    abreJanela(
       `<h3>🗑 Apagar o token de ${esc(f.nome || 'personagem')}?</h3><p>A ficha não é apagada. O token perde a imagem própria, o anel, os estágios` +
         ` de vida e o tamanho escolhido, e as mesas voltam a mostrar o retrato da ficha.</p>` +
         `<p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
@@ -409,21 +409,21 @@ Object.assign(act, {
   ftokapagarok(b) {
     const f = fichas[b.dataset.id];
     if (!f) return;
-    mudaTokenDaFicha(f.id, ficha => TOK_CAMPOS.forEach(campo => delete ficha[campo]));
-    closeModal();
+    mudaTokenDaFicha(f.id, ficha => TOKEN_CAMPOS.forEach(campo => delete ficha[campo]));
+    fechaJanela();
     renderOficina();
-    show({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(f.nome || 'personagem') + ' voltou ao retrato da ficha.' });
+    mostraRolagem({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(f.nome || 'personagem') + ' voltou ao retrato da ficha.' });
   },
   ofapagarok(b) {
     const h = CRIACOES[b.dataset.id];
     if (!h) return;
     h.deleted = true;
     h.updatedAt = Date.now();
-    persistHB();
+    gravaCriacoes();
     enviaCriacao(h.id);
     registraCriacoes();
-    closeModal();
+    fechaJanela();
     renderOficina();
-    show({ label: 'Oficina', total: '🗑', det: esc(h.nome || 'Item') + ' foi apagado.' });
+    mostraRolagem({ label: 'Oficina', total: '🗑', det: esc(h.nome || 'Item') + ' foi apagado.' });
   }
 });

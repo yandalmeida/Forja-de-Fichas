@@ -14,7 +14,7 @@ def ok(nome, certo, extra=''):
 
 
 MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SUPABASE=SUPABASE||{};usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};
-  sesListaT=Date.now();minhasMesas=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}},{id:'BBB222',nome:'Bespin',souMestre:false,tema:{sis:'sw5e'}},
+  relogioDaLista=Date.now();minhasMesas=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}},{id:'BBB222',nome:'Bespin',souMestre:false,tema:{sis:'sw5e'}},
   {id:'CCC333',nome:'Watson',souMestre:false,tema:{sis:'cpr'}}];renderHub()}"""
 
 
@@ -41,7 +41,7 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
       minhas_conversas:[{user_id:'u2',nome:'Luana Prado',ultima:'Bora jogar sexta?',quando:new Date().toISOString(),minha:false,nao_lidas:2}]}[nome];
     return Promise.resolve({data:r===undefined?null:r,error:null})},
     channel:nome=>{const ch={on:(t,f,fn)=>{window.__ouvinte=fn;return ch},subscribe(){__chamadas.push(['canal',nome]);return ch}};return ch}};
-  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();minhasMesas=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}}];renderHub()}"""
+  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};relogioDaLista=Date.now();minhasMesas=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}}];renderHub()}"""
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()
@@ -114,7 +114,7 @@ with sync_playwright() as p:
     g.click('#novBt')
     g.wait_for_timeout(800)
     ok('Novidades aberta pelo hub fica no visual do hub', g.evaluate('document.body.dataset.forja') == '1' and g.locator('#hubFundo').is_visible())
-    g.evaluate("go('conta')")
+    g.evaluate("vaiPara('conta')")
     g.wait_for_timeout(800)
     ok('Conta aberta pelo hub mostra o "Visual do hub"', 'Visual do hub' in g.inner_text('#v-conta'))
     g.click('[data-a=pfhub][data-k=pal][data-v=oceano]')
@@ -122,7 +122,7 @@ with sync_playwright() as p:
     ok('escolher a paleta muda o destaque do hub', g.evaluate("getComputedStyle(document.body).getPropertyValue('--hubForja').trim()") == '#38bdf8')
     g.goto(URL + '#inicio')
     g.wait_for_timeout(800)
-    g.evaluate("go('conta')")
+    g.evaluate("vaiPara('conta')")
     g.wait_for_timeout(800)
     ok('Conta aberta por um sistema continua no visual do sistema', not g.evaluate('document.body.dataset.forja') and 'Visual do hub' not in g.inner_text('#v-conta'))
     g.close()
@@ -257,7 +257,7 @@ with sync_playwright() as p:
     salvo = g.evaluate("__chamadas.filter(c=>c[0]==='update'&&c[1]==='perfis').pop()")
     ok('editar perfil salva frase e sistemas', salvo and salvo[2]['frase'] == 'Mestre de sexta' and salvo[2]['sistemas'] == ['dnd', 'sw5e', 'cpr'], salvo)
     g.click('#modalroot [data-a=fechamodal]') if g.locator('#modalroot [data-a=fechamodal]').count() else None
-    g.evaluate("closeModal()")
+    g.evaluate("fechaJanela()")
     g.wait_for_timeout(300)
     ok('mensagens: botão com as não lidas', '2' in g.inner_text('#v-hub [data-a=dmabre]'), g.inner_text('#v-hub [data-a=dmabre]'))
     ok('mensagens: escuta as que chegam em tempo real', g.evaluate("__chamadas.some(c=>c[0]==='canal'&&c[1]==='dm-u1')"))
@@ -276,7 +276,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(300)
     ok('conversa: a que chega aparece na hora', 'Perfeito' in g.inner_text('#dmBolhas'))
     g.screenshot(path=os.path.join(SAIDA, 'hub_mensagens.png'))
-    g.evaluate("closeModal()")
+    g.evaluate("fechaJanela()")
     ok('vitrine: mostra as mesas abertas com vaga (sem a cheia), mesmo com um anúncio torto', g.locator('#v-hub .hubAberta').count() == 3 and 'Anúncio torto' in g.inner_text('#v-hub'), g.locator('#v-hub .hubAberta').count())
     ok('pedidos: o mestre vê quem pediu para entrar', 'Rafa' in g.inner_text('#v-hub .hubPedidos') and 'Jogo há 2 anos' in g.inner_text('#v-hub .hubPedidos'))
     g.click('#v-hub .hubPedidos [data-a=mesaresponde][data-ok="1"]')
@@ -302,7 +302,7 @@ with sync_playwright() as p:
     g.click('#modalroot [data-a=mesavaga]')
     ok('busca: sem "só com vaga" aparece a cheia', g.locator('#modalroot .hubAberta').count() == 4)
     g.screenshot(path=os.path.join(SAIDA, 'hub_busca.png'))
-    g.evaluate("closeModal()")
+    g.evaluate("fechaJanela()")
     g.click('#v-hub [data-a=mesaanuncio][data-v=AAA111]')
     g.wait_for_timeout(400)
     g.check('#an-pub')

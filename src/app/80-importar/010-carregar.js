@@ -8,12 +8,16 @@ document.addEventListener('change', e => {
   if (/\.pdf$/i.test(fl.name) || fl.type === 'application/pdf') {
     // SW5e ainda não lê PDF: antes criava uma ficha de D&D e trocava de modo sem avisar
     if (!sistemaAtual().pdf)
-      return show({ label: 'Importar PDF', total: '—', det: 'Ler PDF ainda não funciona para fichas de SW5e. Use um arquivo .json exportado da Forja.' });
+      return mostraRolagem({
+        label: 'Importar PDF',
+        total: '—',
+        det: 'Ler PDF ainda não funciona para fichas de SW5e. Use um arquivo .json exportado da Forja.'
+      });
     if (modoDoSite() === 'cpr') cpPdfAbre(fl);
     else
       modulo('importar').then(
         M => M.pdfAbre(fl),
-        () => show({ label: 'Importar PDF', total: '✗', det: 'Não consegui carregar o leitor de PDF. Confira a internet e tente de novo.' })
+        () => mostraRolagem({ label: 'Importar PDF', total: '✗', det: 'Não consegui carregar o leitor de PDF. Confira a internet e tente de novo.' })
       );
   } else
     fl.text().then(t => {

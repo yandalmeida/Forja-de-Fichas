@@ -24,7 +24,7 @@ código estão em `docs/frentes/design.md`; este arquivo diz **como decidir**.
 
 ## Teclado e leitor de tela
 - O que está escondido só por opacidade ou posição precisa de `inert` (ex.: `mostraBandeja`).
-- Janela: use `modal()` e `closeModal()`, que cuidam do foco. Menu pequeno: use `abreMenu(botao, itens)`.
+- Janela: use `abreJanela()` e `fechaJanela()`, que cuidam do foco. Menu pequeno: use `abreMenu(botao, itens)`.
 - Botão só com ícone e campo sem rótulo à vista precisam de `aria-label`.
 
 ## Medidas

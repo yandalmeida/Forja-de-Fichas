@@ -171,7 +171,7 @@ function itensDaLoja() {
           : '')
     })
   );
-  armDoModo(fichaAberta())
+  armaduraDoModo(fichaAberta())
     .filter(([k]) => k !== 'nenhuma')
     .forEach(([k, v]) =>
       L.push({
@@ -328,7 +328,7 @@ function cestaHTML(f) {
                       ARMAS_DND.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('') +
                       `</select>`
                     : l.base === 'a'
-                      ? `<select data-ljbase="${i}" aria-label="Armadura base">${armDoModo(fichaAberta())
+                      ? `<select data-ljbase="${i}" aria-label="Armadura base">${armaduraDoModo(fichaAberta())
                           .filter(([q]) => q !== 'nenhuma')
                           .map(([q, v]) => `<option value="${q}"${l.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
                           .join('')}</select>`

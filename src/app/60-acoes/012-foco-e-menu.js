@@ -10,7 +10,7 @@ function mostraBandeja(aberta) {
   bandeja.inert = !aberta;
 }
 
-/* ---- foco nas janelas (modal/closeModal, 010-modais) ---- */
+/* ---- foco nas janelas (modal/fechaJanela, 010-modais) ---- */
 let botaoQueAbriuJanela = null;
 
 function lembraFocoAntesDaJanela() {

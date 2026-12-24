@@ -10,7 +10,7 @@ const CW_METODOS = {
   edge: ['Edgerunners', 'Rola 1d10 para cada atributo e pega o valor da coluna dele no modelo do papel.'],
   pacote: ['Pacote Completo', '62 pontos para dividir entre os atributos (de 2 a 8), 86 pontos de perícia e 2.550 ' + 'eb para comprar o equipamento.']
 };
-function cpNovoRasc() {
+function cpNovoRascunho() {
   return {
     passo: 0,
     fontes: ['core'],
@@ -42,7 +42,7 @@ const CW_EXTRA = {
 };
 /* o resto do assistente (passos, contas, criar a ficha) fica no módulo src/mod/cpr-criacao, baixado na primeira vez que ele abre */
 let cpCriacaoMod = null;
-function cpWzRender() {
+function cpDesenhaCriacao() {
   if (cpCriacaoMod) {
     cpCriacaoMod.cpWzDesenha();
     return;
@@ -83,10 +83,10 @@ function cpDataPoolInvalida() {
 /* ---------- fundo animado do modo Cyberpunk: chuva neon sobre a cidade ----------
    Só na tela inicial, com a animação ligada e sem "movimento reduzido". chuvaNeon.ev: ''|'dez'|'um' (reação ao d10). */
 var chuvaNeon = { raf: 0, t: 0, ult: 0, w: 0, h: 0, k: 1, gotas: [], predios: [], fa: [], ev: '', evT: 0, gl: 0 };
-function cfPode() {
+function podeChuvaNeon() {
   return view === 'inicio' && modoDoSite() === 'cpr' && !document.hidden && !semAnimacao() && fundoLigado() && !$('#loginTela');
 }
-function cfMede() {
+function medeChuvaNeon() {
   const c = $('#cpfundo');
   chuvaNeon.k = Math.min(ESCALA_DO_FUNDO, devicePixelRatio || 1);
   chuvaNeon.w = innerWidth;
@@ -115,21 +115,21 @@ function cfGota(g, ini) {
   g.a = 0.12 + Math.random() * 0.25;
   return g;
 }
-function cfIni() {
+function iniciaChuvaNeon() {
   const c = $('#cpfundo');
   if (!c || !chuvaNeon) return;
-  if (!cfPode()) {
-    cfPara();
+  if (!podeChuvaNeon()) {
+    paraChuvaNeon();
     return;
   }
-  if (!chuvaNeon.gotas.length || chuvaNeon.w !== innerWidth || chuvaNeon.h !== innerHeight) cfMede();
+  if (!chuvaNeon.gotas.length || chuvaNeon.w !== innerWidth || chuvaNeon.h !== innerHeight) medeChuvaNeon();
   c.classList.add('on');
   if (!chuvaNeon.raf) {
     chuvaNeon.ult = performance.now();
     chuvaNeon.raf = requestAnimationFrame(cfPasso);
   }
 }
-function cfPara() {
+function paraChuvaNeon() {
   if (!chuvaNeon) return;
   if (chuvaNeon.raf) cancelAnimationFrame(chuvaNeon.raf);
   chuvaNeon.raf = 0;
@@ -138,8 +138,8 @@ function cfPara() {
 }
 var CF_COR = ['0,229,255', '255,51,85', '245,230,0'];
 function cfPasso(now) {
-  if (!cfPode()) {
-    cfPara();
+  if (!podeChuvaNeon()) {
+    paraChuvaNeon();
     return;
   }
   chuvaNeon.raf = requestAnimationFrame(cfPasso);
@@ -202,10 +202,10 @@ function cfPasso(now) {
   }
 }
 /* reação ao resultado do d10 da tela inicial */
-function cfEvento(n) {
+function eventoDaChuvaNeon(n) {
   const b = document.body,
     tipo = n === 10 ? 'dez' : n === 1 ? 'um' : '';
-  clearTimeout(cfEvento.t);
+  clearTimeout(eventoDaChuvaNeon.t);
   b.dataset.d10 = tipo;
   if (!tipo) return;
   chuvaNeon.ev = tipo;
@@ -220,7 +220,7 @@ function cfEvento(n) {
       chuvaNeon.fa.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, t: 0, d: 0.7 + Math.random() * 0.8 });
     }
   }
-  cfEvento.t = setTimeout(
+  eventoDaChuvaNeon.t = setTimeout(
     () => {
       b.dataset.d10 = '';
     },
@@ -230,7 +230,7 @@ function cfEvento(n) {
 addEventListener('resize', () => {
   if (chuvaNeon.raf) {
     chuvaNeon.gotas = [];
-    cfIni();
+    iniciaChuvaNeon();
   }
 });
 if (typeof view !== 'undefined' && view === 'inicio') iniciaFundo();

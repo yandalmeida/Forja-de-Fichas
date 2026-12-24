@@ -4,7 +4,7 @@ import os,sys
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     ok('nível 5: o aumento de atributo do 4º nível precisa de escolha',E("document.querySelector('[data-a=wnext]').disabled"))
     E("aumentosDeAtributo(rascunho);rascunho.asis.forEach(a=>{a.t='2';a.a1='int'});desenhaAssistente()"); W(150)
     g.click('[data-a=wnext]'); W(250)
-    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!bgPericias(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);desenhaAssistente()"); W(150)
+    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!periciasDoAntecedente(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);desenhaAssistente()"); W(150)
     g.click('[data-a=wnext]'); W(250)
     ok('equipamento: armaduras e armas do SW5e, sem o pacote do antecedente de D&D',all(v.startswith('sw_') for v in opcoes('#w-ar') if v!='nenhuma') and g.locator('[data-a=swwarma]').count()>40 and 'Equipamento do antecedente' not in g.inner_text('#v-nova'))
     g.click('[data-a=swwarma][data-v=vibroblade]'); W(120); g.fill('#w-cr','200'); g.locator('#w-cr').dispatch_event('change'); W(150)
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     sab0=E("fichaAberta().attr.sab")
     g.locator('#modalroot [data-a=ftsel][data-v=sw5e_empathic]').click(); W(250)
     g.locator('#modalroot [data-a=ftset]').first.click(); W(150); g.click('#modalroot [data-a=ftok]'); W(400)
-    ok('talento Empático: entra na ficha com +1 em SAB',E("fichaAberta().tl.some(t=>t.k==='sw5e_empathic')") and E("calc(fichaAberta()).at.sab")==sab0+1,[E("JSON.stringify(fichaAberta().tl)"),sab0,E("calc(fichaAberta()).at.sab")])
+    ok('talento Empático: entra na ficha com +1 em SAB',E("fichaAberta().tl.some(t=>t.k==='sw5e_empathic')") and E("calcula(fichaAberta()).at.sab")==sab0+1,[E("JSON.stringify(fichaAberta().tl)"),sab0,E("calcula(fichaAberta()).at.sab")])
     ok('Wookiee: visão no escuro de 18 m',E("TRACOS.wookiee.dv")==18)
     f=E("JSON.stringify((f=>({mundo:f.mundo,sis:f.sis,c:f.classes[0].c,sk:f.classes[0].sk,esp:f.especie,bg:f.bg,skills:f.skills,attr:f.attr,idi:f.idiomas}))(fichaAberta()))")
     import json as _j; f=_j.loads(f)
@@ -91,18 +91,18 @@ with sync_playwright() as p:
     ok('catálogo de poderes já filtrado no Guardião, sem magias de D&D','poderes de Guardião' in g.inner_text('#cmres') and 'Bola de Fogo' not in g.inner_text('#cmres'),g.locator('#cmres p').first.inner_text())
     g.fill('#cmq','Empurrão'); W(300)
     g.locator('#cmres [data-a=cmadd]').first.click(); W(300)
-    E("closeModal()"); W(200)
+    E("fechaJanela()"); W(200)
     ok('catálogo: o poder entra na ficha',E("fichaAberta().magias.length")>=1,E("JSON.stringify(fichaAberta().magias.map(m=>m.nome))"))
     E("mudaFicha(f=>{const s=MAGIAS_DND.lista.find(x=>x.pk==='sw5e'&&x.swTipo==='forca'&&x.nv===1);f.magias.push({nome:s.n,nv:1,prep:true})})"); W(300)
-    antes=E("calc(fichaAberta()).swp.forca.resta")
+    antes=E("calcula(fichaAberta()).swp.forca.resta")
     i1=E("fichaAberta().magias.findIndex(m=>+m.nv===1)")
-    E(f"castMenu({i1})"); W(300)
+    E(f"menuDeConjurar({i1})"); W(300)
     ok('conjurar: um botão por círculo até o máximo (1º custa 2, 2º custa 3)',g.locator('#modalroot [data-a=docast][data-k=pontos]').count()==2 and '2 pts' in g.inner_text('#modalroot') and '3 pts' in g.inner_text('#modalroot'))
-    g.locator('#modalroot [data-a=docast][data-k=pontos][data-l="2"]').click(); W(400); E("closeModal()")
-    ok('conjurar no 2º círculo gasta 3 pontos',E("calc(fichaAberta()).swp.forca.resta")==antes-3,[antes,E("calc(fichaAberta()).swp.forca.resta")])
+    g.locator('#modalroot [data-a=docast][data-k=pontos][data-l="2"]').click(); W(400); E("fechaJanela()")
+    ok('conjurar no 2º círculo gasta 3 pontos',E("calcula(fichaAberta()).swp.forca.resta")==antes-3,[antes,E("calcula(fichaAberta()).swp.forca.resta")])
     g.screenshot(path=os.path.join(SAIDA,'sw5e_poderes.png'))
     E("act.longo()"); W(300)
-    ok('descanso longo devolve os pontos',E("calc(fichaAberta()).swp.forca.resta")==antes)
+    ok('descanso longo devolve os pontos',E("calcula(fichaAberta()).swp.forca.resta")==antes)
     g.screenshot(path=os.path.join(SAIDA,'sw5e_ficha.png'))
     g.click('#v-ficha [data-a=tab][data-v=carac]'); W(300)
     ok('características: habilidades de classe e do arquétipo em português','Canalizar a Força' in g.inner_text('#v-ficha') and 'Soresu' in g.inner_text('#v-ficha'))
@@ -110,7 +110,7 @@ with sync_playwright() as p:
     ok('Wookiee: garras como arma natural, com botão para pôr na ficha','Ataques naturais' in g.inner_text('#v-ficha') and g.locator('#v-ficha [data-a=espnat]').count()>=1)
     g.locator('#v-ficha [data-a=espnat]').first.click(); W(300)
     ok('as garras entram nas armas (1d4 cinético)',E("fichaAberta().armas.some(w=>w.nome==='Garras'&&w.dado==='1d4'&&w.tipo==='cinético')"),E("JSON.stringify(fichaAberta().armas)"))
-    ok('Wookiee: CA 13 + DES sem armadura',E("calc(fichaAberta()).ca")==13+E("Math.floor((calc(fichaAberta()).at.des-10)/2)"))
+    ok('Wookiee: CA 13 + DES sem armadura',E("calcula(fichaAberta()).ca")==13+E("Math.floor((calcula(fichaAberta()).at.des-10)/2)"))
     g.click('#v-ficha [data-a=tab][data-v=inv]'); W(300)
     ok('inventário: créditos no lugar das moedas de D&D','Créditos (cr)' in g.inner_text('#v-ficha') and 'Ouro (PO)' not in g.inner_text('#v-ficha'))
     # equipamento do SW5e: adicionar na ficha, armaduras separadas das de D&D e loja em créditos
@@ -125,7 +125,7 @@ with sync_playwright() as p:
        E("[swProficiente({classes:[{c:'sw_consular'}]},SW_ARMAS.lightsaber),swProficiente({classes:[{c:'sw_consular'}]},SW_ARMAS.martial_lightsaber),swProficiente({classes:[{c:'sw_sentinela'}]},SW_ARMAS.shotosaber),swProficiente({classes:[{c:'sw_sentinela'}]},SW_ARMAS.martial_lightsaber),swProficiente({classes:[{c:'sw_engenheiro'}]},SW_ARMAS.lightsaber)].join()")=='true,false,true,false,false')
     g.select_option('#eq-add','Slight_physical_shield'); g.click('[data-a=eqadd]'); W(300)
     ok('escudo leve: +1 na CA',E("fichaAberta().defesa.some(d=>d.t==='escudo'&&d.base===1)"),E("JSON.stringify(fichaAberta().defesa)"))
-    ok('D&D não vê armaduras do SW5e',not any(k.startswith('sw_') for k,_ in E("armDoModo({sis:'2014'})")) and E("armDoModo({sis:'2014'}).some(([k])=>k==='couro')"))
+    ok('D&D não vê armaduras do SW5e',not any(k.startswith('sw_') for k,_ in E("armaduraDoModo({sis:'2014'})")) and E("armaduraDoModo({sis:'2014'}).some(([k])=>k==='couro')"))
     E("mudaFicha(f=>f.moedas.po=1000);act.ljabre()"); W(300)
     ok('loja: moedas em créditos','1000 cr' in g.inner_text('.lj-ouro') and ' po' not in g.inner_text('.lj-ouro'))
     ok('loja: sem poções e itens mágicos de D&D',g.locator('[data-a=ljcat]').all_inner_texts()==['Tudo','⚔ Armas','🛡 Armaduras e escudos','🎒 Equipamento'],g.locator('[data-a=ljcat]').all_inner_texts())
@@ -154,22 +154,22 @@ with sync_playwright() as p:
     E("location.hash='#inicio'"); W(300)
 
     # fichas separadas por sistema: uma de D&D e uma de SW5e (motor do D&D, regras de 2014, mundo sw5e)
-    E("""(()=>{exemplo();const a=fichaAberta();a.nome='Paladino de D&D';save(a);
-      const s=norm(clone(a));s.id='swteste';s.nome='Jedi de Teste';s.mundo='sw5e';s.sis='2014';s.ordem=0;fichas[s.id]=s;save(s)})()""");W(300)
+    E("""(()=>{exemplo();const a=fichaAberta();a.nome='Paladino de D&D';salvaFicha(a);
+      const s=norm(clone(a));s.id='swteste';s.nome='Jedi de Teste';s.mundo='sw5e';s.sis='2014';s.ordem=0;fichas[s.id]=s;salvaFicha(s)})()""");W(300)
     E("poeModo('sw5e');location.hash='#inicio'");W(500)
     nomes=lambda:[x.strip() for x in g.locator('#lista .fc h3').all_inner_texts()]
     ok('no SW5e a lista mostra só as fichas de SW5e',sorted(nomes())==['Chewie de Teste','Jedi de Teste'],nomes())
     ok('mundo de cada ficha',E("[mundoDe(fichas.swteste),mundoDe(Object.values(fichas).find(f=>f.nome==='Paladino de D&D')),mundoDe({sis:'cpr'})].join()")=='sw5e,dnd,cpr')
     g.click('.sisSel [data-v=dnd]'); W(400)
     ok('no D&D a lista não mostra a de SW5e',nomes()==['Paladino de D&D'],nomes())
-    E("openFicha('swteste')"); W(500)
+    E("abreFicha('swteste')"); W(500)
     ok('abrir a ficha de SW5e põe o site no modo SW5e',E("modoDoSite()")=='sw5e' and vis('#v-ficha'))
-    ok('a ficha de SW5e usa o motor do D&D (regras de 2014)',E("calc(fichas.swteste).pb")>=2 and E("fichas.swteste.sis")=='2014')
+    ok('a ficha de SW5e usa o motor do D&D (regras de 2014)',E("calcula(fichas.swteste).pb")>=2 and E("fichas.swteste.sis")=='2014')
     E("location.hash='#inicio'"); W(300)
 
     # opções de combate: manobras, estilos, formas e dados de superioridade
     E("""(()=>{const a=fichas.swteste;const s=norm(clone(a));s.id='swguer';s.nome='Guerreira de Teste';s.mundo='sw5e';s.sis='2014';
-      s.classes=[{c:'sw_guerreiro',n:3,sk:'sw5e_tactical_specialist'}];s.esc={};s.tl=[];fichas[s.id]=s;save(s)})()""")
+      s.classes=[{c:'sw_guerreiro',n:3,sk:'sw5e_tactical_specialist'}];s.esc={};s.tl=[];fichas[s.id]=s;salvaFicha(s)})()""")
     gr=E("escGrupos(fichas.swguer).map(x=>x.g.id+':'+x.max).join()")
     ok('guerreiro tático 3: 1 estilo e 4 manobras',gr=='sw_estG:1,sw_manG:4,sw_cl_guerreiro:1',gr)
     ok('guerreiro comum 3: 2 manobras; 2: 1; 1: nenhuma',E("[3,2,1].map(n=>escGrupos({...fichas.swguer,classes:[{c:'sw_guerreiro',n,sk:''}]}).filter(x=>x.g.id==='sw_manG').map(x=>x.max).join()||0).join()")=='2,1,0',E("[3,2,1].map(n=>escGrupos({...fichas.swguer,classes:[{c:'sw_guerreiro',n,sk:''}]}).map(x=>x.g.id+x.max).join()).join('|')"))
@@ -183,7 +183,7 @@ with sync_playwright() as p:
     ok('engenheiro armormecânico: 4 modificações, só as do seu arquétipo',eng=='4,true,true',eng)
     ok('engenheiro sem arquétipo de modificação não ganha o grupo',E("escGrupos({...fichas.swguer,classes:[{c:'sw_engenheiro',n:3,sk:'sw5e_unstable_engineering'}]}).every(x=>x.g.id!=='sw_cl_engenheiro')"))
     ok('nada disso numa ficha de D&D',E("escGrupos({sis:'2014',classes:[{c:'guerreiro',n:3,sk:'campeao'}],tl:[]}).every(x=>!x.g.sw)"))
-    E("openFicha('swguer')"); W(500); g.click('#v-ficha [data-a=tab][data-v=carac]'); W(300)
+    E("abreFicha('swguer')"); W(500); g.click('#v-ficha [data-a=tab][data-v=carac]'); W(300)
     g.click('[data-a=escpick][data-g=sw_manG]'); W(300)
     ok('lista de manobras com 100 opções em português',g.locator('#modalroot [data-a=escadd]').count()==100 and 'Prestar Socorro' in g.inner_text('#modalroot'),g.inner_text('#modalroot')[:200])
     g.screenshot(path=os.path.join(SAIDA,'sw5e_manobras.png'))

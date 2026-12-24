@@ -9,7 +9,7 @@ const opcoesDeSubclasse = (cl, sel, f) =>
   `<option value="custom"${sel === 'custom' ? ' selected' : ''}>Outra / homebrew…</option>`;
 const nomeDaSubclasse = (cl, sk, txt) =>
   sk && sk !== 'custom' && REGRAS_DND.SUB[cl] && REGRAS_DND.SUB[cl][sk] ? REGRAS_DND.SUB[cl][sk].n : sk === 'custom' ? txt || '' : '';
-const classLine = f => f.classes.map(c => `${CLASSES[c.c].n} ${c.n}`).join(' · ');
+const linhaDasClasses = f => f.classes.map(c => `${CLASSES[c.c].n} ${c.n}`).join(' · ');
 let fichaQ = '';
 const fichaOrd = () => {
   try {
@@ -57,7 +57,7 @@ function fdFim() {
     const f = fichas[c.dataset.id];
     if (f && f.ordem !== i) {
       f.ordem = i;
-      save(f);
+      salvaFicha(f);
     }
   });
 }
@@ -82,7 +82,7 @@ const CLCOR = {
 function corFicha(f) {
   return corDoTema(f) || (ehCpr(f) ? 'var(--acc)' : '') || CLCOR[((f.classes || [])[0] || {}).c] || 'var(--acc)';
 }
-function avFicha(f) {
+function avatarFicha(f) {
   return (
     `<span class="av" aria-hidden="true"${corDoAnel(f) ? ` style="border-color:${corDoAnel(f)}"` : ''}>` +
     (f.foto
@@ -99,7 +99,7 @@ function vidaHTML(f, c) {
   );
 }
 /* quem já tem ficha vê primeiro a última que usou e a mesa aberta, em vez da apresentação */
-function retPinta(L) {
+function desenhaContinuar(L) {
   const el = $('#retorno');
   if (!el) return;
   L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono)));
@@ -115,8 +115,8 @@ function retPinta(L) {
     return;
   }
   el.innerHTML =
-    `<div class="ret" style="--cf:${corFicha(f)}">${avFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p>` +
-    `<h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calc(f))}</div></div><div class="cta" style="margin-bottom:10px">` +
+    `<div class="ret" style="--cf:${corFicha(f)}">${avatarFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p>` +
+    `<h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calcula(f))}</div></div><div class="cta" style="margin-bottom:10px">` +
     (`<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>` +
       `${botaoDaMesa}</div>`);
 }
@@ -129,12 +129,13 @@ function renderHome() {
     q = tiraAcentos(fichaQ.trim()),
     ord = fichaOrd();
   const l = L0.filter(
-    f => !q || tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [classLine(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(q)
+    f =>
+      !q || tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [linhaDasClasses(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(q)
   ).sort(
     ord === 'nome'
       ? (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))
       : ord === 'nivel'
-        ? (a, b) => (ehCpr(b) ? 0 : calc(b).lvl) - (ehCpr(a) ? 0 : calc(a).lvl) || String(a.nome || '').localeCompare(String(b.nome || ''))
+        ? (a, b) => (ehCpr(b) ? 0 : calcula(b).lvl) - (ehCpr(a) ? 0 : calcula(a).lvl) || String(a.nome || '').localeCompare(String(b.nome || ''))
         : ord === 'recentes'
           ? (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
           : (a, b) => (a.ordem ?? -1) - (b.ordem ?? -1) || (b.updatedAt || 0) - (a.updatedAt || 0)
@@ -169,7 +170,7 @@ function renderHome() {
     const hr = $('#hero');
     if (hr) hr.classList.toggle('temfichas', L0.length > 0);
   }
-  retPinta(L0);
+  desenhaContinuar(L0);
   $('#nfichas').textContent = L0.length ? (q ? l.length + ' de ' : '') + L0.length + (L0.length > 1 ? ' personagens' : ' personagem') : '';
   $('#lista').innerHTML =
     L0.length && !l.length
@@ -177,7 +178,7 @@ function renderHome() {
       : l.length
         ? l
             .map(f => {
-              const c = ehCpr(f) ? null : calc(f);
+              const c = ehCpr(f) ? null : calcula(f);
               return (
                 `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:` +
                 `${corFicha(f)}">` +
@@ -186,10 +187,10 @@ function renderHome() {
                   : '') +
                 `<button` +
                 ` class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button>` +
-                (`<div class="fci">${avFicha(f)}<div><h3>${esc(f.nome || 'Sem nome')}</h3><div class="meta">` +
+                (`<div class="fci">${avatarFicha(f)}<div><h3>${esc(f.nome || 'Sem nome')}</h3><div class="meta">` +
                   (ehCpr(f)
                     ? esc(cpLinha(f))
-                    : esc(classLine(f)) + '<br>' + esc([(especieDe(f) || {}).n, (antecedenteDe(f) || {}).n].filter(Boolean).join(' · '))) +
+                    : esc(linhaDasClasses(f)) + '<br>' + esc([(especieDe(f) || {}).n, (antecedenteDe(f) || {}).n].filter(Boolean).join(' · '))) +
                   `</div>`) +
                 `</div></div>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, c)}</div>`
               );
@@ -210,7 +211,7 @@ function renderHome() {
             .map(
               f =>
                 `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)">` +
-                `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome || 'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small>` +
+                `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome || 'Sem nome')}</b><br><small class="mute">${esc(linhaDasClasses(f))}</small>` +
                 `</span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button>` +
                 `<button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`
             )

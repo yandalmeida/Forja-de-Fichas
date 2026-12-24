@@ -1,20 +1,20 @@
 /* ---- novidades ----
    novidades.json: a atualização mais nova vem primeiro; o teste do catálogo exige uma entrada para cada APP_VER */
-const NOV_T = [
+const NOVIDADE_T = [
   ['novo', '✨ Novo'],
   ['melhor', '⬆ Melhorias'],
   ['corrigido', '🔧 Correções']
 ];
 let novidadesLidas = null;
-const novVisto = () => {
+const novidadeVisto = () => {
   try {
     return localStorage.getItem('forja.nov') || '';
   } catch (e) {
     return '';
   }
 };
-function novPonto() {
-  const t = novVisto() < APP_VER;
+function novidadePonto() {
+  const t = novidadeVisto() < APP_VER;
   ['#novBt'].forEach(q => {
     const e = $(q);
     if (e) {
@@ -23,18 +23,18 @@ function novPonto() {
     }
   });
 }
-const novDia = d => {
+const novidadeDia = d => {
   const x = new Date(d + 'T12:00:00');
   return isNaN(x) ? '' : x.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 };
-async function renderNov() {
+async function desenhaNovidade() {
   const el = $('#v-novidades'),
     cab =
       '<section class="sum"><div><h1>Novidades</h1><div class="sub">O que mudou em cada ' +
       'atualização do site. Sua versão: ' +
       APP_VER +
       '</div></div></section>',
-    visto = novVisto();
+    visto = novidadeVisto();
   if (!novidadesLidas) {
     el.innerHTML = cab + '<p class="mute">Carregando…</p>';
     try {
@@ -58,13 +58,13 @@ async function renderNov() {
       .filter(x => x && x.v <= APP_VER)
       .map((x, i) => {
         const nova = visto && x.v > visto,
-          h = x.data !== dia ? `<h2 class="dia">${esc(novDia(x.data))}</h2>` : '';
+          h = x.data !== dia ? `<h2 class="dia">${esc(novidadeDia(x.data))}</h2>` : '';
         dia = x.data;
         return (
           h +
           (`<details${i < 3 || nova ? ' open' : ''}><summary><b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}<small` +
             ` class="mute">${esc(x.v)}</small>` +
-            `</summary><div class="corpo">${NOV_T.filter(([k]) => (x[k] || []).length)
+            `</summary><div class="corpo">${NOVIDADE_T.filter(([k]) => (x[k] || []).length)
               .map(([k, n]) => `<h3>${n}</h3><ul>${x[k].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)
               .join('')}</div>` +
             `</details>`)
@@ -74,9 +74,9 @@ async function renderNov() {
   try {
     localStorage.setItem('forja.nov', APP_VER);
   } catch (e) {}
-  novPonto();
+  novidadePonto();
 }
-novPonto();
+novidadePonto();
 /* ---- aviso de versão nova ----
    versao.json acompanha cada publicação; se for mais nova que esta página, oferece recarregar sem forçar */
 const VERSAO_NOVA = { novo: '', adia: 0, ult: 0, outros: new Map() };
@@ -109,7 +109,7 @@ function verMostra() {
   }
   b.innerHTML =
     `<span><b>✨ Versão nova${VERSAO_NOVA.tit ? ': ' + esc(VERSAO_NOVA.tit) : ' do site'}</b><br><small>` +
-    (SESSAO && iniLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.') +
+    (SESSAO && iniciativaLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.') +
     `</small>` +
     `</span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;
   requestAnimationFrame(() => b.classList.add('on'));
@@ -147,7 +147,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.__forja = {
   F: () => fichaAberta(),
-  calc: x => calc(x),
+  calc: x => calcula(x),
   get fichas() {
     return fichas;
   },
@@ -155,11 +155,11 @@ window.__forja = {
   MO: OBJETOS_DA_MESA,
   CB: COMBATE,
   danoAplica: (...a) => danoAplica(...a),
-  mpToksRender: () => mpToksRender(),
+  mpToksRender: () => desenhaMapaTokens(),
   fxPlay: e => mostraEfeitoVisual(e, true),
   mpCel: () => tamanhoDaCelula()
 };
-async function tokApagar(ids) {
+async function tokenApagar(ids) {
   const L = ids.map(id => MAPA.toks.get(id)).filter(t => t && podeMexerNoToken(t));
   if (!L.length) return;
   const back = L.map(t => ({ ...t, img: MAPA.imgs[t.id] || null, img2: MAPA.imgs2[t.id] || null }));
@@ -170,7 +170,7 @@ async function tokApagar(ids) {
       L.map(t => t.id)
     );
   if (r && r.error) {
-    sesAvisoTxt('Não foi possível remover: ' + r.error.message);
+    avisaNaMesa('Não foi possível remover: ' + r.error.message);
     return;
   }
   L.forEach(t => {
@@ -192,9 +192,9 @@ async function tokApagar(ids) {
     });
     if (fora.length) tiraDaIniciativa(fora);
   }
-  mpToksRender();
-  mpSelRender();
-  if (typeof mselRender === 'function') mselRender();
+  desenhaMapaTokens();
+  desenhaMapaSelecionado();
+  if (typeof desenhaSelecao === 'function') desenhaSelecao();
   renderSessaoBar();
   desfaz((L.length > 1 ? L.length + ' tokens removidos' : '“' + esc(infoDoToken(L[0]).nome || 'Token') + '” removido') + '.', async () => {
     const rows = back.map(t => {
@@ -205,7 +205,7 @@ async function tokApagar(ids) {
     });
     const q = await SUPABASE.from('sessao_tokens').insert(rows);
     if (q && q.error) {
-      sesAvisoTxt('Não foi possível restaurar: ' + q.error.message);
+      avisaNaMesa('Não foi possível restaurar: ' + q.error.message);
       return;
     }
     back.forEach(t => {
@@ -217,7 +217,7 @@ async function tokApagar(ids) {
       MAPA.toks.set(t.id, x);
     });
     entB.forEach(e => gravaObjeto(e));
-    mpToksRender();
+    desenhaMapaTokens();
     renderSessaoBar();
   });
 }
@@ -290,7 +290,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && (e.target.id === 'cx-e' || e.target.id === 'cx-s')) {
     e.preventDefault();
-    authSupa($('#loginTela') ? modoDoLogin === 'criar' : false);
+    authSupabase($('#loginTela') ? modoDoLogin === 'criar' : false);
     return;
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fc')) {
@@ -299,7 +299,7 @@ document.addEventListener('keydown', e => {
     if (fn) fn(e.target, e);
   }
   if (e.key === 'Escape') {
-    closeModal();
+    fechaJanela();
     fechaMenu();
     mostraBandeja(false);
     clearTimeout(relogioDoAviso);
@@ -316,7 +316,7 @@ function onField(e, commit) {
   const t = e.target;
   if (t.dataset.tfe !== undefined && transformacaoEditada) {
     transformacaoEditada[t.dataset.tfe] = t.value;
-    if (commit && t.tagName === 'SELECT' && t.dataset.tfe === 'caM') tfeRender();
+    if (commit && t.tagName === 'SELECT' && t.dataset.tfe === 'caM') desenhaEditorDeTransformacao();
     return;
   }
   if (t.dataset.tfea !== undefined && transformacaoEditada) {
@@ -401,19 +401,19 @@ function onField(e, commit) {
   if (t.dataset.hb !== undefined && criacaoAberta) {
     criacaoAberta[t.dataset.hb] = t.value;
     if (commit && (criacaoAberta.tipo === 'mon' || criacaoAberta.tipo === 'bg') && (t.tagName === 'SELECT' || ['pv', 'pvD', 'ini'].includes(t.dataset.hb)))
-      renderHbe();
+      desenhaEditorDeCriacao();
     return;
   }
   if (t.dataset.hbtipo !== undefined && criacaoAberta) {
     if (commit) {
       if (t.value === '__outro') {
         criacaoAberta.tipoOutro = true;
-        if (MON_TIPOS.includes(criacaoAberta.tipoM)) criacaoAberta.tipoM = '';
+        if (MONSTRO_TIPOS.includes(criacaoAberta.tipoM)) criacaoAberta.tipoM = '';
       } else {
         criacaoAberta.tipoOutro = false;
         criacaoAberta.tipoM = t.value;
       }
-      renderHbe();
+      desenhaEditorDeCriacao();
       const i = t.value === '__outro' && document.querySelector('[data-hb=tipoM]');
       if (i) i.focus();
     }
@@ -421,19 +421,19 @@ function onField(e, commit) {
   }
   if (t.dataset.hbat && criacaoAberta) {
     criacaoAberta.at[t.dataset.hbat] = t.value;
-    if (commit) renderHbe();
+    if (commit) desenhaEditorDeCriacao();
     return;
   }
   if (t.dataset.hbl && criacaoAberta) {
     const [ar, i, k] = t.dataset.hbl.split('.');
     if (criacaoAberta[ar] && criacaoAberta[ar][+i]) criacaoAberta[ar][+i][k] = t.value;
-    if (commit && criacaoAberta.tipo === 'mon' && t.tagName === 'SELECT') renderHbe();
+    if (commit && criacaoAberta.tipo === 'mon' && t.tagName === 'SELECT') desenhaEditorDeCriacao();
     return;
   }
   if (t.id === 'ftq' && escolhaDeTalento) {
     if (commit) return;
     escolhaDeTalento.q = t.value;
-    renderFtp();
+    desenhaEscolhaDeTalento();
     const q = $('#ftq');
     if (q) {
       q.focus();
@@ -444,21 +444,21 @@ function onField(e, commit) {
   if (t.id === 'ftc' && escolhaDeTalento) {
     if (commit) {
       escolhaDeTalento.cat = t.value;
-      renderFtp();
+      desenhaEscolhaDeTalento();
     }
     return;
   }
   if (t.id === 'cmq' && catalogoDeMagias) {
     if (!commit) {
       catalogoDeMagias.q = t.value;
-      renderCat();
+      desenhaCatalogo();
     }
     return;
   }
   if ((t.id === 'cmc' || t.id === 'cmn') && catalogoDeMagias) {
     if (commit) {
       catalogoDeMagias[t.id === 'cmc' ? 'cl' : 'nv'] = t.value;
-      renderCat();
+      desenhaCatalogo();
     }
     return;
   }
@@ -466,7 +466,7 @@ function onField(e, commit) {
     if (commit) {
       const f = fichaAberta();
       f.magias[+t.dataset.mcls].cls = t.value;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -489,7 +489,7 @@ function onField(e, commit) {
     if (commit) {
       const f = fichaAberta();
       masmorraDe(f).c[t.dataset.mcc] = +t.value;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -498,7 +498,7 @@ function onField(e, commit) {
     if (commit) {
       const f = fichaAberta();
       masmorraDe(f).usados = +t.value || 0;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -507,7 +507,7 @@ function onField(e, commit) {
     if (commit) {
       const f = fichaAberta();
       f.formaSel = t.value === '' ? null : +t.value;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -516,7 +516,7 @@ function onField(e, commit) {
     if (commit) {
       const f = fichaAberta();
       f.man.pre = t.value;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -525,7 +525,7 @@ function onField(e, commit) {
     if (commit) {
       const f = fichaAberta();
       f.psi.foco = t.value;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -535,7 +535,7 @@ function onField(e, commit) {
     const f = fichaAberta(),
       mx = +t.dataset.max;
     f.res[t.dataset.pool] = mx - Math.max(0, Math.min(mx, +t.value || 0));
-    save(f);
+    salvaFicha(f);
     renderFicha();
     return;
   }
@@ -560,7 +560,7 @@ function onField(e, commit) {
       if (t.dataset.nt !== undefined) n.t = t.value;
       else n.x = t.value;
     }
-    save(f);
+    salvaFicha(f);
     return;
   }
   if (t.dataset.west !== undefined && rascunho) {
@@ -586,7 +586,7 @@ function onField(e, commit) {
         a = f.armas[+t.dataset.wkg];
       if (a) {
         a.kg = t.value === '' ? '' : Math.max(0, +t.value || 0);
-        save(f);
+        salvaFicha(f);
         renderFicha();
       }
     }
@@ -641,9 +641,9 @@ function onField(e, commit) {
         m = f.magias[+t.dataset.mab];
       if (t.value) m.ab = t.value;
       else delete m.ab;
-      save(f);
+      salvaFicha(f);
       renderFicha();
-      infoMag(+t.dataset.mab);
+      infoMagia(+t.dataset.mab);
     }
     return;
   }
@@ -661,12 +661,12 @@ function onField(e, commit) {
   if (t.dataset.pvmax !== undefined && fichaAberta()) {
     if (commit) {
       const f = fichaAberta(),
-        c = calc(f),
+        c = calcula(f),
         v = Math.max(1, Math.round(+t.value || 0));
       f.pv.bonus = (+f.pv.bonus || 0) + (v - c.pv);
-      const c2 = calc(f);
+      const c2 = calcula(f);
       if (f.pv.atual > c2.pv) f.pv.atual = c2.pv;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -678,7 +678,7 @@ function onField(e, commit) {
           .update({ ficha_id: t.value || null, nick: meuApelido() })
           .eq('sessao', SESSAO.id)
           .eq('user_id', usuarioLogado.id)
-      ).then(() => sesPuxaMembros());
+      ).then(() => puxaMembros());
     }
     return;
   }
@@ -687,7 +687,7 @@ function onField(e, commit) {
       const f = fichaAberta();
       f[t.dataset.defsel === 'arm' ? 'defArm' : 'defEsc'] = t.value;
       sincronizaDefesa(f);
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -698,12 +698,12 @@ function onField(e, commit) {
         x = f.itens[+t.dataset.igrp];
       if (t.value === '__novo') {
         renderFicha();
-        novoGrupoInv('i:' + t.dataset.igrp);
+        novoGrupoInvocacao('i:' + t.dataset.igrp);
         return;
       }
       if (t.value) x.grupo = t.value;
       else delete x.grupo;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -716,12 +716,12 @@ function onField(e, commit) {
       if (!x) return;
       if (t.value === '__novo') {
         renderFicha();
-        novoGrupoInv(t.dataset.egrp);
+        novoGrupoInvocacao(t.dataset.egrp);
         return;
       }
       if (t.value) x.grupo = t.value;
       else delete x.grupo;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
     return;
@@ -732,21 +732,21 @@ function onField(e, commit) {
     if (t.hasAttribute('data-num')) v = +v || 0;
     if (t.hasAttribute('data-bool')) v = !!v;
     if (t.hasAttribute('data-r') && !commit) return;
-    const old = calc(f).pv;
+    const old = calcula(f).pv;
     setPath(f, t.dataset.f, v);
     if (t.dataset.f === 'bg' && f.sis !== '2014' && v !== 'custom') {
       const i = f.tl.findIndex(x => x.src === 'bg');
-      if (i >= 0) rmFeat(f, i);
+      if (i >= 0) tiraTalento(f, i);
       const k = TALENTOS_E_ITENS.BGTAL[v];
       if (k) adicionaTalento(f, k, { src: 'bg' });
     }
     if (t.hasAttribute('data-r')) {
-      const nw = calc(f).pv;
+      const nw = calcula(f).pv;
       if (nw > old) f.pv.atual += nw - old;
-      save(f);
+      salvaFicha(f);
       renderFicha();
     } else {
-      save(f);
+      salvaFicha(f);
       if (t.hasAttribute('data-h') && commit) renderFicha();
     }
     return;
@@ -754,10 +754,10 @@ function onField(e, commit) {
   if (t.dataset.cl && fichaAberta() && commit) {
     const f = fichaAberta(),
       i = +t.dataset.i,
-      old = calc(f).pv;
+      old = calcula(f).pv;
     let v = t.value;
     if (t.dataset.cl === 'n') {
-      const others = calc(f).lvl - f.classes[i].n;
+      const others = calcula(f).lvl - f.classes[i].n;
       v = Math.max(1, Math.min(nivelMaximo(f) - others, +v || 1));
     }
     const key = t.dataset.cl,
@@ -776,9 +776,9 @@ function onField(e, commit) {
       }
     }
     if (key === 'sk') x.sub = v === 'custom' ? '' : nomeDaSubclasse(x.c, v, '');
-    const nw = calc(f).pv;
+    const nw = calcula(f).pv;
     if (nw > old) f.pv.atual += nw - old;
-    save(f);
+    salvaFicha(f);
     renderFicha();
   }
 }
@@ -820,7 +820,7 @@ document.addEventListener('change', e => {
   }
   if (id === 'ed-us' && caracteristicaEditada && caracteristicaEditada.B) {
     const f = fichaAberta();
-    $('#ed-uf').innerHTML = edUsoHTML(f, e.target.value, edicaoDaCaracteristica(f, caracteristicaEditada.k), caracteristicaEditada.B);
+    $('#ed-uf').innerHTML = editorUsoHTML(f, e.target.value, edicaoDaCaracteristica(f, caracteristicaEditada.k), caracteristicaEditada.B);
     return;
   }
   if (id === 'ed-g') {
@@ -837,7 +837,7 @@ document.addEventListener('change', e => {
   }
   if (e.target && e.target.dataset && e.target.dataset.mplado) {
     const t = MAPA.toks.get(e.target.dataset.mplado);
-    if (t) mpDadosSalva(t, { lado: e.target.value || undefined });
+    if (t) salvaDadosDoToken(t, { lado: e.target.value || undefined });
     return;
   }
   if (e.target && e.target.id === 'tema-anel') {
@@ -859,10 +859,10 @@ document.addEventListener('change', e => {
   if (e.target && e.target.dataset && e.target.dataset.tfeimg != null && transformacaoEditada) {
     const fl = e.target.files && e.target.files[0];
     if (fl)
-      imgComprime(fl, 200, 0.85)
+      comprimeImagem(fl, 200, 0.85)
         .then(u => {
           transformacaoEditada.img = u;
-          tfeRender();
+          desenhaEditorDeTransformacao();
         })
         .catch(() => {});
     return;
@@ -877,13 +877,13 @@ document.addEventListener('change', e => {
       k = t.dataset.ftok != null ? 'tokImg' : t.dataset.ftok2 != null ? 'tokImg2' : t.dataset.ftokc != null ? 'tokImgCorcel' : 'tokImgMont',
       fl = t.files && t.files[0];
     if (fl)
-      imgComprime(fl, 200, 0.85)
+      comprimeImagem(fl, 200, 0.85)
         .then(u =>
           mudaTokenDaFicha(id, f => {
             f[k] = u;
           })
         )
-        .catch(() => show({ label: 'Token', total: '—', det: 'Não foi possível abrir essa imagem.' }));
+        .catch(() => mostraRolagem({ label: 'Token', total: '—', det: 'Não foi possível abrir essa imagem.' }));
     t.value = '';
     return;
   }
@@ -891,7 +891,7 @@ document.addEventListener('change', e => {
     const [id, k] = e.target.dataset.ftokpv.split('|'),
       fl = e.target.files && e.target.files[0];
     if (fl)
-      imgComprime(fl, 200, 0.85)
+      comprimeImagem(fl, 200, 0.85)
         .then(u =>
           mudaTokenDaFicha(id, f => {
             const x = (f.tokPv || [])[+k];
@@ -911,7 +911,7 @@ document.addEventListener('change', e => {
     if (x) {
       x.pct = v;
       e.target.value = v;
-      save(f);
+      salvaFicha(f);
     }
     return;
   }
@@ -952,7 +952,7 @@ document.addEventListener('change', e => {
     $('#mc-amw').hidden = at !== 'dist';
     $('#mc-asw').hidden = !af;
     $('#mc-aww').hidden = !(af === 'linha' || af === 'muralha');
-    $('#mc-asl').textContent = MC_ALAB[af] || 'Tamanho (m)';
+    $('#mc-asl').textContent = MASMORRA_ALAB[af] || 'Tamanho (m)';
     return;
   }
   if (e.target && e.target.dataset && e.target.dataset.agon != null) {
@@ -965,7 +965,7 @@ document.addEventListener('change', e => {
     return;
   }
   if (e.target && e.target.dataset && e.target.dataset.nimg != null) {
-    notaImgAdd(+e.target.dataset.nimg, +e.target.dataset.i, e.target.files);
+    notaImagemAdiciona(+e.target.dataset.nimg, +e.target.dataset.i, e.target.files);
     e.target.value = '';
     return;
   }
@@ -995,7 +995,7 @@ function estiloDaFoto(f, p) {
   if (!p) return '';
   return `object-position:${p.x}% ${p.y}%;` + (p.z > 1 ? `transform:scale(${p.z});transform-origin:${p.x}% ${p.y}%;` : '');
 }
-function fotoBgEst(f) {
+function fotoAntecedenteEstilo(f) {
   const p = enquadramentoDaFoto(f);
   if (!p) return '';
   return `;background-position:${p.x}% ${p.y}%;background-size:${p.z > 1 && p.r ? (p.r < 1 ? p.z * 100 + '% auto' : 'auto ' + p.z * 100 + '%') : 'cover'}`;
@@ -1013,7 +1013,7 @@ function imagemDaFoto(f, st, cls, alt, src) {
     `</span>`
   );
 }
-function fotoAjHTML(f) {
+function fotoAjudaHTML(f) {
   if (!f.foto || fotoEnquadrada !== f.id) return '';
   const p = enquadramentoDaFoto(f) || { x: 50, y: 50, z: 1 };
   return (
@@ -1026,7 +1026,7 @@ function fotoAjHTML(f) {
     `</div></div>`
   );
 }
-function fotoAjPos() {
+function fotoAjudaPos() {
   const f = fichaAberta();
   if (!f) return null;
   const p = (f.fotoPos = Object.assign({ x: 50, y: 50, z: 1 }, f.fotoPos || {})),
@@ -1034,13 +1034,13 @@ function fotoAjPos() {
   if (i && !p.r && i.naturalWidth) p.r = +(i.naturalWidth / i.naturalHeight).toFixed(3);
   return p;
 }
-function fotoAjVer(p) {
+function fotoAjudaVer(p) {
   const i = $('#fotoAjI');
   if (i) i.setAttribute('style', estiloDaFoto(null, { x: +p.x, y: +p.y, z: +p.z }));
   const n = $('#fotoAjN');
   if (n) n.textContent = (+p.z).toFixed(1) + '×';
 }
-function fotoAjSalva() {
+function fotoAjudaSalva() {
   const f = fichaAberta();
   if (!f) return;
   arrumaFotoPos(f);
@@ -1049,7 +1049,7 @@ function fotoAjSalva() {
 document.addEventListener('pointerdown', e => {
   const q = e.target.closest && e.target.closest('#fotoAj');
   if (!q) return;
-  const p = fotoAjPos();
+  const p = fotoAjudaPos();
   if (!p) return;
   e.preventDefault();
   try {
@@ -1070,27 +1070,27 @@ document.addEventListener('pointermove', e => {
     k = v => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
   p.x = k(d.px - ((e.clientX - d.x0) / ox) * 100);
   p.y = k(d.py - ((e.clientY - d.y0) / oy) * 100);
-  fotoAjVer(p);
+  fotoAjudaVer(p);
 });
-const fotoAjFim = e => {
+const fotoAjudaFim = e => {
   if (!arrasteDaFoto || e.pointerId !== arrasteDaFoto.id) return;
   const q = $('#fotoAj');
   if (q) q.classList.remove('arr');
   const mud = arrasteDaFoto.p.x !== arrasteDaFoto.px || arrasteDaFoto.p.y !== arrasteDaFoto.py;
   arrasteDaFoto = null;
-  if (mud) fotoAjSalva();
+  if (mud) fotoAjudaSalva();
 };
-document.addEventListener('pointerup', fotoAjFim);
-document.addEventListener('pointercancel', fotoAjFim);
+document.addEventListener('pointerup', fotoAjudaFim);
+document.addEventListener('pointercancel', fotoAjudaFim);
 document.addEventListener(
   'input',
   e => {
     if (e.target && e.target.id === 'fotoAjZ') {
       e.stopPropagation();
-      const p = fotoAjPos();
+      const p = fotoAjudaPos();
       if (!p) return;
       p.z = Math.min(3, Math.max(1, +e.target.value || 1));
-      fotoAjVer(p);
+      fotoAjudaVer(p);
     }
   },
   true
@@ -1100,7 +1100,7 @@ document.addEventListener(
   e => {
     if (e.target && e.target.id === 'fotoAjZ') {
       e.stopPropagation();
-      fotoAjSalva();
+      fotoAjudaSalva();
     }
   },
   true
@@ -1122,7 +1122,7 @@ function fotoCarregar(fl) {
         f.fotoPos = { x: 50, y: 50, z: 1, r: +(img.width / img.height).toFixed(3) };
       });
     };
-    img.onerror = () => show({ label: 'Foto', total: '—', det: 'Não foi possível abrir essa imagem.' });
+    img.onerror = () => mostraRolagem({ label: 'Foto', total: '—', det: 'Não foi possível abrir essa imagem.' });
     img.src = r.result;
   };
   r.readAsDataURL(fl);

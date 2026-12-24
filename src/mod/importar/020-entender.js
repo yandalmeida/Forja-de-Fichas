@@ -70,7 +70,7 @@ function piClasses(txt, nv, sub, sis) {
   });
   return o;
 }
-const listaDeArmasDoPdf = () => (PI.wl = PI.wl || [...Object.entries(PI_WP), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
+const listaDeArmasDoPdf = () => (PI.wl = PI.wl || [...Object.entries(PI_ARMA), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
 function achaArma(nome, atk, dano, obs, ap) {
   nome = String(nome || '')
     .replace(/\s+/g, ' ')
@@ -111,7 +111,7 @@ function achaArma(nome, atk, dano, obs, ap) {
   if (!w && !dd && !/unarmed|desarmad/.test(t)) return null;
   if (w)
     return {
-      nome: (z => (z === tiraAcentos(w[0]) || PI_WP[z] ? w[0] + (b ? ' +' + b : '') : nome))(t.replace(/,?\s*\+\d\b,?\s*/, ' ').trim()),
+      nome: (z => (z === tiraAcentos(w[0]) || PI_ARMA[z] ? w[0] + (b ? ' +' + b : '') : nome))(t.replace(/,?\s*\+\d\b,?\s*/, ' ').trim()),
       dado: danoBaseDaArma(w, PI.sis || '2024'),
       tipo: w[2],
       flag: w[3],
@@ -132,9 +132,10 @@ function achaArma(nome, atk, dano, obs, ap) {
     ...X
   };
 }
-let PI_MG = null;
+let PI_MAGIA = null;
 const piMagias = () =>
-  (PI_MG = PI_MG || new Map([...Object.entries(MAGIA_EM_INGLES).map(([p, e]) => [tiraAcentos(e), p]), ...MAGIAS_DND.lista.map(s => [tiraAcentos(s.n), s.n])]));
+  (PI_MAGIA =
+    PI_MAGIA || new Map([...Object.entries(MAGIA_EM_INGLES).map(([p, e]) => [tiraAcentos(e), p]), ...MAGIAS_DND.lista.map(s => [tiraAcentos(s.n), s.n])]));
 const achaMagia = s => {
   const t = tiraAcentos(s)
       .replace(/\s*[\[(](r|c|ritual|conc[a-z]*|\*)[\])]/g, '')
@@ -193,7 +194,7 @@ function piArmadura(s) {
   const t = tiraAcentos(s);
   if (/^(shield|escudo)\b/.test(t) && t.length < 14) return { esc: 1 };
   const m = achaNoTexto(s, [
-    ...Object.entries(PI_ARM),
+    ...Object.entries(PI_ARMADURA),
     ...Object.entries(ARMADURAS)
       .filter(x => x[0] !== 'nenhuma')
       .map(([k, a]) => [a[0], k])
@@ -309,7 +310,7 @@ function pdfEntende(D) {
     });
   }
   const LE = [
-      ...PI_ESP.split('|').map(x => x.split('=')),
+      ...PI_ESPECIE.split('|').map(x => x.split('=')),
       ...Object.entries(O.sis === '2014' ? PHB_2014.RACAS : ESPECIES).map(([k, v]) => [v.n.replace(/\s*\(.*\)$/, ''), k])
     ],
     S = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
@@ -333,7 +334,7 @@ function pdfEntende(D) {
   const B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES;
   O.bgTx = bg;
   {
-    const m = achaNoTexto(bg, [...PI_BG.split('|').map(x => x.split('=')), ...Object.entries(B).map(([k, v]) => [v.n, k])]);
+    const m = achaNoTexto(bg, [...PI_ANTECEDENTE.split('|').map(x => x.split('=')), ...Object.entries(B).map(([k, v]) => [v.n, k])]);
     O.bg = m && B[m.k] ? m.k : m && B[m.k + '24'] ? m.k + '24' : '';
   }
   {
@@ -791,7 +792,7 @@ function pdfEntende(D) {
         .map(x => x[1])
         .concat([...td.matchAll(/^[\s•*-]*([^\n(:]+?)\s*\((?:estilo de luta|fighting style)\)/gim)].map(x => x[1]))
         .map(z => tiraAcentos(z).trim()),
-      ac = PI_EST.filter(e => es.some(z => e[2].split('|').some(q => temPalavra(z.replace(/\+/g, ''), q))));
+      ac = PI_ESTILO.filter(e => es.some(z => e[2].split('|').some(q => temPalavra(z.replace(/\+/g, ''), q))));
     O.est = ac.map(x => x[O.sis === '2014' ? 1 : 0]);
     const mt = [
       ...td.matchAll(/(?:maestrias?(?: (?:em|de|com) armas?)?|weapon mastery|mastery)(?:\s*[:–—-]\s*|\s+(?=[A-ZÀ-Ú]))([^\n]+(?:\n(?![A-ZÀ-Ú])[^\n]+)?)/gi)
@@ -824,7 +825,7 @@ function pdfEntende(D) {
         .filter(s => s.length > 3 && s.length < 40),
       F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
       V = new Map([
-        ...Object.entries(PI_TAL),
+        ...Object.entries(PI_TALENTO),
         ...Object.entries(PI_TALP),
         ...Object.entries(TALENTOS_E_ITENS.T)
           .filter(([k, t]) => pacoteLiberado(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
@@ -940,7 +941,7 @@ async function pdfAbre(arq) {
     s.textContent = PI_CSS;
     document.head.appendChild(s);
   }
-  modal(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
+  abreJanela(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
   try {
     await dadosCarrega();
     const D = await pdfLe(arq);
@@ -986,7 +987,7 @@ function pdfTela() {
     sc = document.querySelector('#modalroot .pimp'),
     y = (sc && sc.scrollTop) || 0;
   const cls = O.classes.length ? O.classes : [{ c: '', n: 1, sk: '' }];
-  modal(
+  abreJanela(
     `<div class="pimp"><h3>Confira a ficha</h3><p class="mute">` +
       (O.fonte === 'campos'
         ? 'Li os campos preenchidos do PDF.'
@@ -1007,7 +1008,7 @@ function pdfTela() {
           : '') +
         `
 `) +
-      ` <div id="piconf">${piConfHTML()}</div>
+      ` <div id="piconf">${piConfereHTML()}</div>
  <div class="pig">` +
       (`<div class="pi2${O.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label><input id="pi-nome" data-pi="nome" value="${esc(O.nome)}" maxlength="80"` +
         ` placeholder="O PDF está sem nome">`) +
@@ -1176,7 +1177,7 @@ function piAfina(f, O) {
       const q = () => {
           const z = new Set();
           defesasDaFicha(f).forEach(d => d.on && d.t.forEach(k => z.add(d.tp + k)));
-          return z.size + Object.keys(condImuFicha({ ...f, id: uid() })).length;
+          return z.size + Object.keys(condicaoImunidadeFicha({ ...f, id: uid() })).length;
         },
         a = q();
       f.feats.push({ n: 'Defesas do PDF', t: x, nv: '' });
@@ -1186,7 +1187,7 @@ function piAfina(f, O) {
   if (O.ign && ignoraPorAdepto(f)) f.ignE = [O.ign];
   (O.usos || []).forEach(u => {
     const re = /metam|feiticaria/.test(u.t) ? /^pontos$/ : /canaliz|channel/.test(u.t) ? /^canal/ : null,
-      r = re && recursosDaFicha(f, calc(f)).find(x => re.test(x.id));
+      r = re && recursosDaFicha(f, calcula(f)).find(x => re.test(x.id));
     if (r && +r.max === u.b && u.a < u.b) f.res[r.id] = u.b - u.a;
   });
   escGrupos(f).forEach(({ g, max }) => {
@@ -1212,7 +1213,7 @@ function piAfina(f, O) {
       i.sint = false;
     } else (f._uso = f._uso || []).push(i.n);
   });
-  const c = calc(f),
+  const c = calcula(f),
     outras = O.armas.some(w => w._s);
   f.armas.forEach((w, i) => {
     const o = O.armas[i];
@@ -1244,7 +1245,7 @@ function piAfina(f, O) {
 }
 /* compara o que o PDF diz com o que a ficha calcula */
 function piCompara(f, O) {
-  const c = calc(f),
+  const c = calcula(f),
     L = [],
     au = +(((c.auto || []).join('|').match(/Aura de Proteção \+(\d+)/) || [])[1] || 0),
     p = (k, n, a, b) => {
@@ -1284,7 +1285,7 @@ function piCompara(f, O) {
   });
   return L;
 }
-function piConfHTML() {
+function piConfereHTML() {
   const O = PI.R;
   if (!O || !O.classes.some(x => x.c)) return '';
   let f, L;
@@ -1312,7 +1313,7 @@ function piConfHTML() {
           .map(
             x =>
               `<li>${esc(x.n)}: PDF <b>${num(x)(x.a)}</b>, na Forja <b>${num(x)(x.b)}</b>` +
-              (/^da_/.test(x.k) && x.b - x.a === 2 && calc(f).ft.duelo ? ' (Duelismo soma +2 no corpo a corpo)' : '') +
+              (/^da_/.test(x.k) && x.b - x.a === 2 && calcula(f).ft.duelo ? ' (Duelismo soma +2 no corpo a corpo)' : '') +
               `</li>`
           )
           .join('') +
@@ -1333,12 +1334,12 @@ function piConfHTML() {
     `</div>`
   );
 }
-const piConf = () => {
+const piConfere = () => {
   const e = document.getElementById('piconf');
-  if (e) e.innerHTML = piConfHTML();
+  if (e) e.innerHTML = piConfereHTML();
 };
 /* guarda na Oficina a espécie que só existe no PDF */
-function piEspNova(O) {
+function piEspecieNova(O) {
   const id = uid(),
     v = String(O.desl || '').replace(/(\d),(\d)/g, '$1.$2'),
     q = re => {
@@ -1361,7 +1362,7 @@ function piEspNova(O) {
       updatedAt: Date.now()
     };
   CRIACOES[id] = h;
-  persistHB();
+  gravaCriacoes();
   registraCriacoes();
   if (typeof enviaCriacao === 'function') enviaCriacao(id);
   return 'hb_' + id;
@@ -1438,7 +1439,7 @@ function pdfCria(O) {
     });
   });
   piAfina(f, O);
-  const c0 = calc(f);
+  const c0 = calcula(f);
   O.magias.forEach(m => {
     const s = MAGIAS_DND.porNome[m.n.toLowerCase()];
     if (!s && !m.x) return;
@@ -1446,10 +1447,10 @@ function pdfCria(O) {
       cls = m.cls && cs.includes(m.cls) ? m.cls : cs.find(c => ((s || {}).cl || []).includes(c)) || cs[0] || C0[0].c;
     f.magias.push({ nome: s ? s.n : m.n, nv: s ? s.nv : m.nv, dano: '', prep: m.p !== false, cls, ab: '', tag: m.tag || '', livre: !!m.livre });
   });
-  let c = calc(f);
+  let c = calcula(f);
   if (O.pvMax > 0) f.pv.bonus = O.pvMax - c.pv;
   if (O.ca != null && +O.ca > 0 && +O.ca !== c.ca) f.caX = [{ id: uid(), n: 'Ajuste do PDF', v: +O.ca - c.ca, on: true }];
-  c = calc(f);
+  c = calcula(f);
   f.pv.atual = Math.max(0, Math.min(c.pv, O.pvAt != null && O.pvAt >= 0 ? O.pvAt : c.pv));
   if (O.xp > 0) f.xp = O.xp;
   return f;
@@ -1487,7 +1488,7 @@ document.addEventListener('change', e => {
         Object.entries(F)
           .map(([a, b]) => [b.n, a])
           .concat(
-            PI_ESP.split('|')
+            PI_ESPECIE.split('|')
               .map(x => x.split('='))
               .filter(x => F[x[1]])
           )
@@ -1521,7 +1522,7 @@ document.addEventListener('change', e => {
     pdfTela();
     const n = document.getElementById(id);
     if (n) n.focus();
-  } else piConf();
+  } else piConfere();
 });
 Object.assign(act, {
   pisv(b) {
@@ -1530,7 +1531,7 @@ Object.assign(act, {
     O.saves[k] ? delete O.saves[k] : (O.saves[k] = 1);
     b.classList.toggle('on');
     b.setAttribute('aria-pressed', !!O.saves[k]);
-    piConf();
+    piConfere();
   },
   pisk(b) {
     const O = PI.R,
@@ -1542,7 +1543,7 @@ Object.assign(act, {
     b.classList.toggle('on', !!n);
     b.textContent = N + (n === 2 ? ' ×2' : '');
     b.setAttribute('aria-label', N + ': ' + ['sem proficiência', 'proficiente', 'especialização'][n]);
-    piConf();
+    piConfere();
   },
   pirm(b) {
     PI.R[b.dataset.k].splice(+b.dataset.v, 1);
@@ -1551,14 +1552,18 @@ Object.assign(act, {
   picria() {
     const O = PI.R;
     if (!O || !O.classes.some(x => x.c)) return;
-    if (O.especie === '__hb') O.especie = piEspNova(O);
+    if (O.especie === '__hb') O.especie = piEspecieNova(O);
     const f = pdfCria(O);
     delete f._uso;
     PI.R = null;
-    closeModal();
-    save(f);
-    openFicha(f.id);
-    show({ label: 'Importado do PDF', total: '✓', det: 'Confira equipamento, magias preparadas e escolhas de classe. O resto do texto está em Anotações.' });
+    fechaJanela();
+    salvaFicha(f);
+    abreFicha(f.id);
+    mostraRolagem({
+      label: 'Importado do PDF',
+      total: '✓',
+      det: 'Confira equipamento, magias preparadas e escolhas de classe. O resto do texto está em Anotações.'
+    });
   }
 });
 const PI_CSS =

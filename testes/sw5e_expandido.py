@@ -3,7 +3,7 @@ import os,sys
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     E("fichas.ec1.packs=['sw5e','sw5e_ec','sw5e_wh'];fichas.ec1.classes=[{c:'sw_consular',n:4,sk:''}];idDaFichaAberta='ec1';location.hash='#ficha'"); W(400)
     g.click('#v-ficha [data-a=tab][data-v=magias]'); W(300); g.click('#v-ficha [data-a=catmag]'); W(300); g.fill('#cmq','Pirocinese'); W(300)
     ok('catálogo de poderes da ficha mostra a Pirocinese','Pirocinese' in g.inner_text('#cmres'),g.inner_text('#cmres')[:200])
-    g.locator('#cmres [data-a=cmadd]').first.click(); W(300); E("closeModal()"); W(200)
+    g.locator('#cmres [data-a=cmadd]').first.click(); W(300); E("fechaJanela()"); W(200)
     ok('o poder entra na ficha',E("fichas.ec1.magias.length")==1)
     g.evaluate("location.hash='#tomo/poderes'"); W(400); g.select_option('#hc-liv','ec'); W(200)
     ok('Holocron: poderes filtrados por livro, com os outros filtros junto','66 verbetes' in g.inner_text('#v-tomo') and g.locator('#hc-esc').count()==1)
@@ -114,7 +114,7 @@ with sync_playwright() as p:
     ok('equipamento novo: nome e texto em português',E(r"['ARMAS','ARMADURAS','ITENS'].flatMap(t=>Object.values(SW5E.EQUIP[t])).filter(x=>x.pk).every(x=>x.n&&!/\b(you|your|the|with|damage|and|range|saving|kinetic|energy)\b|undefined|\{\}|True/i.test([x.n,x.ptxt,x.r].join(' ')))"))
     ok('arma sem dado de dano explica de onde ele vem',E("Object.values(SW5E.EQUIP.ARMAS).filter(a=>a.pk&&!a.dado).every(a=>a.r)"),E("Object.values(SW5E.EQUIP.ARMAS).filter(a=>a.pk&&!a.dado&&!a.r).map(a=>a.n)"))
     ok('toda propriedade de arma e armadura tem explicação',E("['ARMAS','ARMADURAS'].every(t=>Object.values(SW5E.EQUIP[t]).every(x=>(x.pp||[]).every(p=>['spc','rck'].includes(p)||SW5E.PROPS[t][p])))"),E("['ARMAS','ARMADURAS'].flatMap(t=>Object.values(SW5E.EQUIP[t]).flatMap(x=>(x.pp||[]).filter(p=>!SW5E.PROPS[t][p])))"))
-    tem=lambda packs,k:E(f"(f=>[swArmasDe(f).some(([x])=>x==='{k}'),armDoModo(f).some(([x])=>x==='sw_beskar_weave_armor'),swEscudosDe(f).some(([x])=>x==='quadanium_heavy_shield')])({{sis:'2014',mundo:'sw5e',packs:{packs}}})")
+    tem=lambda packs,k:E(f"(f=>[swArmasDe(f).some(([x])=>x==='{k}'),armaduraDoModo(f).some(([x])=>x==='sw_beskar_weave_armor'),swEscudosDe(f).some(([x])=>x==='quadanium_heavy_shield')])({{sis:'2014',mundo:'sw5e',packs:{packs}}})")
     ok('sem os pacotes, nada de novo nas listas',tem(['sw5e'],'bo_rifle')==[False]*3)
     ok('expandido libera a bo-rifle, mas não o que é do Submundo',tem(['sw5e','sw5e_ec'],'bo_rifle')==[True,False,False])
     ok('Submundo libera armaduras e escudos',tem(['sw5e','sw5e_wh'],'bo_rifle')==[False,True,True])

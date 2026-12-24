@@ -2,7 +2,7 @@
    Icosaedro de verdade girando em 3D e projetado em traço; para sempre na face da frente, igual ao desenho parado.
    1 gela a tela e apaga as brasas, 20 atiça o fogo. É brincadeira: não entra no histórico nem na mesa. */
 const D20_DA_TELA = { raf: 0, g: null };
-function d20Geo() {
+function d20Geometria() {
   if (D20_DA_TELA.g) return D20_DA_TELA.g;
   const V = [],
     an = (r, z, A_) => A_.forEach(a => V.push([r * Math.cos((a * Math.PI) / 180), -r * Math.sin((a * Math.PI) / 180), z]));
@@ -28,7 +28,7 @@ function d20Geo() {
   return (D20_DA_TELA.g = { V, E: E_, F: Fc });
 }
 function d20Traco(ax, ay, az) {
-  const G = d20Geo(),
+  const G = d20Geometria(),
     [cx, sx, cy, sy, cz, sz] = [Math.cos(ax), Math.sin(ax), Math.cos(ay), Math.sin(ay), Math.cos(az), Math.sin(az)];
   const P = G.V.map(([x, y, z]) => {
       let a = y * cx - z * sx,
@@ -84,7 +84,7 @@ function d20Fim(n) {
   else delete document.body.dataset.d20;
   $('#d20gelo').innerHTML = k === 'gelo' ? d20Geada() : '';
   $('#d20fala').textContent = 'Saiu ' + n + (k === 'fogo' ? '. A forja se acende!' : k === 'gelo' ? '. A forja congelou.' : '');
-  if (k === 'fogo') brSopro(34);
+  if (k === 'fogo') brasasSopro(34);
 }
 function d20Rola(n) {
   if (D20_DA_TELA.raf) return;

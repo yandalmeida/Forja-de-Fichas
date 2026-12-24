@@ -9,7 +9,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
 i = h.rindex('\nroute();\n}')
-h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
 banco = open(os.path.join(AQUI, 'banco_falso.js'), encoding='utf8').read().replace('window.__lat||0', '(window.__lat??0)')
 h = h.replace('<script src="config.js" data-ext></script>', '<script>window.NUVEM={url:"http://x",chave:"k"};' + banco + '</script>')
 # cada aba (?u=nome) é uma pessoa: o localStorage dela é separado, menos o banco (DB) e a mesa guardada
@@ -81,19 +81,19 @@ with sync_playwright() as p:
 
     # 3. regras: mesa de SW5e mostra SW5e e não acusa a ficha de SW5e
     ok('mesa de SW5e sem aviso de edição nem de homebrew na ficha de SW5e',
-       E(A, "rgAvisos(fichas.fS,calc(fichas.fS),'ana').length") == 0 and not E(A, 'rgHb(fichas.fS)'))
-    form = E(A, "rgForm({...RG0,sis:'sw5e'},'sw5e')")
+       E(A, "regraAvisos(fichas.fS,calcula(fichas.fS),'ana').length") == 0 and not E(A, 'usaConteudoProprio(fichas.fS)'))
+    form = E(A, "regraForm({...RG0,sis:'sw5e'},'sw5e')")
     ok('formulário de regras da mesa de SW5e só oferece a regra do SW5e', 'SW5e' in form and 'D&amp;D 2024' not in form and 'D&D 2024' not in form)
-    formDnd = E(A, 'rgForm(RG0)')
+    formDnd = E(A, 'regraForm(RG0)')
     ok('formulário de regras da mesa de D&D não oferece o SW5e', 'SW5e' not in formDnd)
 
     # 4. saque em créditos, só com itens do SW5e
     saque = E(A, 'saqueModalHTML()')
     ok('saque da mesa de SW5e em créditos', 'Créditos' in saque and 'Peças de ouro' not in saque)
-    ok('saque da mesa de SW5e só com itens do SW5e', E(A, "sqItensDoSistema().every(([,i])=>ehPacoteSw(i.pk))") and E(A, 'sqItensDoSistema().length') > 10)
+    ok('saque da mesa de SW5e só com itens do SW5e', E(A, "saqueItensDoSistema().every(([,i])=>ehPacoteSw(i.pk))") and E(A, 'saqueItensDoSistema().length') > 10)
 
     # 5. Preparar: poder de 1º círculo pago com pontos
-    pronto = E(A, "JSON.stringify(magPronta(fichas.fS,calc(fichas.fS),0))")
+    pronto = E(A, "JSON.stringify(magiaPronta(fichas.fS,calcula(fichas.fS),0))")
     ok('Preparar oferece o poder de 1º círculo pagando pontos', '"modo":"pontos"' in pronto, pronto)
 
     # 6. bestiário: no SW5e, os inimigos do SW5e (módulo); no D&D, os monstros do SRD
@@ -113,9 +113,9 @@ with sync_playwright() as p:
     ok('no D&D, os monstros do SRD', nd.endswith(',dnd,330,true'), nd)
     # ficha do Cyberpunk: a mesma faixa da ficha de D&D ("somente leitura · Voltar à sessão" / "Em sessão · Abrir sessão")
     faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:ID_SO_LEITURA,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[ID_SO_LEITURA];fichas[ID_SO_LEITURA]=f;idDaFichaAberta=ID_SO_LEITURA;const ro=[soLeitura,INFO_SO_LEITURA];"
-              "soLeitura=true;INFO_SO_LEITURA={dono:'Ana',volta:'sessao'};go('ficha');renderFicha();const t=$('#v-ficha').innerText;[soLeitura,INFO_SO_LEITURA]=ro;if(antes)fichas[ID_SO_LEITURA]=antes;else delete fichas[ID_SO_LEITURA];poeModo('dnd');return t})()")
+              "soLeitura=true;INFO_SO_LEITURA={dono:'Ana',volta:'sessao'};vaiPara('ficha');renderFicha();const t=$('#v-ficha').innerText;[soLeitura,INFO_SO_LEITURA]=ro;if(antes)fichas[ID_SO_LEITURA]=antes;else delete fichas[ID_SO_LEITURA];poeModo('dnd');return t})()")
     ok('ficha do Cyberpunk aberta pelo mestre: somente leitura com Voltar à sessão', 'somente leitura' in faixa and 'Voltar à sessão' in faixa, faixa[:200])
-    ok('mesa de SW5e oferece a condição Chocado', E(A, "(()=>{const s0=SESSAO;SESSAO={...(SESSAO||{}),tema:{sis:'sw5e'}};const r=condsDoSistema().some(c=>c[0]==='chocado');SESSAO=s0;return r})()"))
+    ok('mesa de SW5e oferece a condição Chocado', E(A, "(()=>{const s0=SESSAO;SESSAO={...(SESSAO||{}),tema:{sis:'sw5e'}};const r=condicoesDoSistema().some(c=>c[0]==='chocado');SESSAO=s0;return r})()"))
     tk = E(A, "(()=>{const t=[...MAPA.toks.values()][0];if(!t)return 'sem token';const c0=t.dados.cond;const v0=deslocamentoDe(t).v;t.dados.cond=[...(c0||[]),'chocado'];const r=[deslocamentoDe(t).v===v0/2,temReacaoLivre(t)];t.dados.cond=c0;return JSON.stringify(r)})()")
     ok('Chocado: metade do deslocamento e sem reação', tk == 'sem token' or tk == '[true,false]', tk)
     ok('nenhum erro na página', not erros, erros[:3])

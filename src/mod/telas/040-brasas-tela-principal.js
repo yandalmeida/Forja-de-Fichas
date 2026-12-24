@@ -1,4 +1,4 @@
-function brSopro(n) {
+function brasasSopro(n) {
   if (!BRASAS.raf) return;
   const d = $('#d20wrap').getBoundingClientRect();
   for (let i = 0; i < n; i++) {

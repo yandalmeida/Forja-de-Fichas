@@ -1,4 +1,4 @@
-/* exported cpVeicHTML, cpArmasDoVeiculo, cpVeicGastaMun, cpNomadeHTML */
+/* exported cpVeiculoHTML, cpArmasDoVeiculo, cpVeiculoGastaMunicao, cpNomadeHTML */
 /* ================= VEÍCULOS (Cyberpunk RED) =================
    Ficha: f.cp.veic = [{k, n, pde, max, nt}] (chave de CPR.VEICULOS, nome, pontos de dano estruturais atuais e máximos, notas).
    Mesa: veículo = token com dados.veic (chave), dados.cob = {m:'aco'} (serve de cobertura até ser destruído) e hp/max = PDE.
@@ -13,7 +13,7 @@ function veiculoDoCatalogo(chave) {
 }
 
 /* bloco do modal "Novo token" da mesa: os veículos da ficha (com os PDE atuais) e os do catálogo viram tokens com PDE e servem de cobertura */
-function cpVeicModalHTML() {
+function cpVeiculoJanelaHTML() {
   const ficha = typeof minhaFicha === 'function' ? minhaFicha() : null;
   const daFicha =
     ficha && ehCpr(ficha)
@@ -44,10 +44,10 @@ function cpVeicModalHTML() {
 }
 
 /* painel do token selecionado: entrar e sair de veículos usa o vínculo de montaria da mesa (dados.mont no motorista) */
-function cpVeicPainel(token, pode) {
-  return cpVeicPainelVeiculo(token, pode) + cpNetPainelHTML(token) + cpInimigoPainelHTML(token);
+function cpVeiculoPainel(token, pode) {
+  return cpVeiculoPainelVeiculo(token, pode) + cpNetPainelHTML(token) + cpInimigoPainelHTML(token);
 }
-function cpVeicPainelVeiculo(token, pode) {
+function cpVeiculoPainelVeiculo(token, pode) {
   if (MAPA.v2 === false) return '';
   const veiculo = montariaDe(token);
   const motorista = cavaleiroDe(token);

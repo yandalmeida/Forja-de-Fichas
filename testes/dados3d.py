@@ -4,7 +4,7 @@ import os, sys, json
 from playwright.sync_api import sync_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); SAIDA = os.path.join(AQUI, 'saida'); os.makedirs(SAIDA, exist_ok=True)
 h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
-i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
 lib = open(os.path.join(RAIZ, 'lib', 'dados3d.js'), encoding='utf8').read()
 F = [0, 0]
 def ok(n, c, x=''):
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     E("rolaLivre('Teste','1d20')"); W(1200)
     ok('desligado no perfil: não mostra', not E("document.querySelector('#dados3d.on')"))
     E("PERFIL.ef={...(PERFIL.ef||{}),dados3d:true}")
-    E("go('conta')"); W(400)
+    E("vaiPara('conta')"); W(400)
     ok('chave Dados 3D no perfil', E("!!document.querySelector('[data-a=pftog][data-k=dados3d]')"))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()

@@ -2,12 +2,12 @@ function abateRecebe(p) {
   try {
     const f = minhaFicha();
     if (!f || !p) return;
-    const c = calc(f),
-      src = tempFontes(f, c).find(x => x.k === 'sombrio');
+    const c = calcula(f),
+      src = temporarioFontes(f, c).find(x => x.k === 'sombrio');
     if (!src) return;
     let perto = p.u === usuarioLogado.id;
     if (!perto && f.sis !== '2014') {
-      const t = aoeMeuTok();
+      const t = meuTokenNaCena();
       if (t) {
         const mm = +gradeDoMapa().m || 1.5,
           cel = tamanhoDaCelula(),
@@ -16,12 +16,12 @@ function abateRecebe(p) {
       }
     }
     if (!perto) return;
-    const g = tempGanha(f, src.v, 'Bênção do Sombrio');
-    save(f);
-    const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+    const g = ganhaPvTemporario(f, src.v, 'Bênção do Sombrio');
+    salvaFicha(f);
+    const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m && m.ficha_id === f.id) m.ficha = clone(f);
     if (FICHA_RAPIDA.ab || view === 'ficha') renderFicha();
-    sesAvisoTxt('🜏 ' + (p.n ? esc(p.n) + ' caiu. ' : '') + g.txt);
+    avisaNaMesa('🜏 ' + (p.n ? esc(p.n) + ' caiu. ' : '') + g.txt);
   } catch (e) {}
 }
 function abateAvisa(p) {

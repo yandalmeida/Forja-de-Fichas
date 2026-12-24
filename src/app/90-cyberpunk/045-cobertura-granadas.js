@@ -1,10 +1,10 @@
-/* exported cpCoberturaEntre, cpGranadasComoArmas, cpGranSelHTML, cpQuadradosAte */
+/* exported cpCoberturaEntre, cpGranadasComoArmas, cpGranSelecionadoHTML, cpQuadradosAte */
 /* ===== Cobertura e granadas (mesa de Cyberpunk) =====
    Cobertura: token com dados.cob={m:material}, hp e max. Protege quem está colado nela (até 1 quadrado) do lado de
    quem ataca: ela precisa estar entre os dois, num ângulo de até 60°. Não esquiva e não tem PB; o dano tira PV dela.
    Tiro em quem está atrás acerta a cobertura (cpAtqVai); explosão só passa se o dano destruir a cobertura (cpDanoGrupo).
    Granadas: f.cp.gran={tipo:quantidade}; arremesso = DES + Atletismo até 25 m, com a tabela do lança-granadas. */
-const CP_COB_MAT = [
+const CP_COBERTURA_MAT = [
   ['aco', 'Aço', 50, 25],
   ['pedra', 'Pedra', 40, 20],
   ['vidro', 'Vidro blindado', 30, 15],
@@ -12,7 +12,7 @@ const CP_COB_MAT = [
   ['madeira', 'Madeira', 20, 5],
   ['gesso', 'Gesso, espuma ou plástico', 15, 0]
 ];
-const CP_COB_EX = [
+const CP_COBERTURA_EXEMPLOS = [
   ['Porta de cofre', 'aco', 50],
   ['Bloco de motor', 'aco', 50],
   ['Hidrante', 'aco', 50],
@@ -104,7 +104,7 @@ const CP_GRANADAS = [
 }
 const cpEhCobertura = t => !!(t && t.dados && t.dados.cob);
 /* dano numa cobertura: direto nos PV; em 0 ela some como proteção */
-function cpCobDano(t, v, de, q) {
+function cpCoberturaDano(t, v, de, q) {
   const d = t.dados || {},
     fraco = !!(d.veic && q && q.loc === 'cabeca'),
     pb = +d.pb || 0;
@@ -112,13 +112,13 @@ function cpCobDano(t, v, de, q) {
   /* chassis blindado: o PB tira primeiro; o ponto fraco dobra o que passa */ const hp0 = +d.hp || 0,
     hp = Math.max(0, hp0 - v),
     tira = Math.min(v, hp0);
-  mpDadosSalva(t, { hp });
+  salvaDadosDoToken(t, { hp });
   const tx = '−' + tira;
   numeroFlutuante(t.id, tx, '#9ca3af');
   mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#9ca3af' });
   const st = (hp ? hp + '/' + (+d.max || hp0) + (d.veic ? ' PDE' : ' PV') : d.veic ? 'destruído' : 'destruída') + (fraco ? ' · ponto fraco: dano ×2' : '');
-  sesAvisoTxt('🧱 ' + infoDoToken(t).nome + ': ' + tx + ' (' + st + ')' + (hp ? '' : '. Quem estava atrás dela fica exposto.'));
-  sesPublica({
+  avisaNaMesa('🧱 ' + infoDoToken(t).nome + ': ' + tx + ' (' + st + ')' + (hp ? '' : '. Quem estava atrás dela fica exposto.'));
+  publicaNaMesa({
     label: '🧱 ' + infoDoToken(t).nome + (hp ? ' levou dano' : ' foi destruída'),
     total: tira,
     det: esc(v + ' de dano' + (de ? ' de ' + de : '') + ' · ' + st),
@@ -126,16 +126,18 @@ function cpCobDano(t, v, de, q) {
   });
 }
 /* bloco do modal "Novo token" (só mestre, mesa de Cyberpunk) */
-function cpCobModalHTML() {
+function cpCoberturaJanelaHTML() {
   return (
     cpGeradorBotaoHTML() +
     (`<details class="cpcobm"><summary>🧱 Cobertura (objeto que para balas)</summary>
  <div class="row cpcobx">` +
-      CP_COB_EX.map((x, i) => `<button class="chip" data-a="cpCobPre" data-v="${i}">${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join('') +
+      CP_COBERTURA_EXEMPLOS.map((x, i) => `<button class="chip" data-a="cpCobPre" data-v="${i}">${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join(
+        ''
+      ) +
       `</div>
 ` +
       (` <div class="cpof"><label>Nome<input id="cb-n" value="Barricada de concreto" maxlength="40"></label><label>Material<select id="cb-m">` +
-        CP_COB_MAT.map(m => `<option value="${m[0]}"${m[0] === 'concreto' ? ' selected' : ''}>${m[1]}</option>`).join('') +
+        CP_COBERTURA_MAT.map(m => `<option value="${m[0]}"${m[0] === 'concreto' ? ' selected' : ''}>${m[1]}</option>`).join('') +
         `</select>`) +
       `</label>
  <label>Espessura<select id="cb-e"><option value="g">Grossa</option><option value="f">Fina</option>` +
@@ -152,6 +154,6 @@ function cpCobModalHTML() {
 document.addEventListener('change', e => {
   const id = e.target && e.target.id;
   if (id !== 'cb-m' && id !== 'cb-e') return;
-  const m = CP_COB_MAT.find(x => x[0] === $('#cb-m').value);
+  const m = CP_COBERTURA_MAT.find(x => x[0] === $('#cb-m').value);
   if (m) $('#cb-hp').value = $('#cb-e').value === 'f' ? m[3] : m[2];
 });

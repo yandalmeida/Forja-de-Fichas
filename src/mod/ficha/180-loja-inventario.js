@@ -51,7 +51,7 @@ function lojaHTML(f) {
 function desenhaLoja() {
   const f = fichaAberta();
   if (!f) return;
-  modal(lojaHTML(f));
+  abreJanela(lojaHTML(f));
 }
 function levarDaLoja(f, l) {
   const x = itensDaLoja().find(y => y.id === l.id);

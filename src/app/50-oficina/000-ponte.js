@@ -4,7 +4,7 @@
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem o módulo, a provisória carrega e chama a de verdade em seguida), as que não estão em
    OFICINA_SEMPRE não fazem nada. */
-const OFICINA_SEMPRE = new Set(['renderOficina', 'renderHbe', 'crAbre']);
+const OFICINA_SEMPRE = new Set(['renderOficina', 'desenhaEditorDeCriacao', 'crAbre']);
 let oficinaCarregando = null;
 function carregaOficina() {
   return oficinaCarregando || (oficinaCarregando = modulo('oficina').catch(e => ((oficinaCarregando = null), Promise.reject(e))));
@@ -74,7 +74,7 @@ function oficinaChama(nome, args) {
 function crAbre(...a) {
   return oficinaChama('crAbre', a);
 }
-function renderHbe(...a) {
-  return oficinaChama('renderHbe', a);
+function desenhaEditorDeCriacao(...a) {
+  return oficinaChama('desenhaEditorDeCriacao', a);
 }
-/* exported carregaOficina, crAbre, renderHbe */
+/* exported carregaOficina, crAbre, desenhaEditorDeCriacao */

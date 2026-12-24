@@ -78,13 +78,13 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 - Design: `docs/superpowers/specs/2026-12-19-cyberpunk-red-design.md`; plano da etapa 1:
   `docs/superpowers/plans/2026-12-19-cyberpunk-red-etapa1.md`.
-- Modo: `PF.sis` (`'dnd'` padrão ou `'cpr'`), lido por `modoSis()`, trocado por `poeModo(m)`; vira
+- Modo: `PF.sis` (`'dnd'` padrão ou `'cpr'`), lido por `modoDoSite()`, trocado por `poeModo(m)`; vira
   `data-sis` no `<html>`. CSS do tema em `:root[data-sis=cpr]`; elementos com `.so-dnd` / `.so-cpr` aparecem só num modo.
 - Estado e histórico da frente: `docs/frentes/cyberpunk.md`.
 - Fichas de Cyberpunk têm `sis:'cpr'` e os dados em `f.cp` (ver o comentário no começo da seção
   `/* ================= CYBERPUNK RED ================= */`, perto do fim do aplicativo). **`ehCpr(f)` protege o D&D**:
-  `norm` desvia para `cpNorm`, `renderFicha` para `cpRenderFicha`, `renderWz` para `cpWzRender`, `renderTomo` para
-  `cpTomo`; a lista, o "continuar com", a mesa (`sesFichas`, `ftokMeus`) e o menu da ficha filtram por sistema.
+  `norm` desvia para `cpNorm`, `renderFicha` para `cpRenderFicha`, `desenhaAssistente` para `cpDesenhaCriacao`, `renderTomo` para
+  `cpTomo`; a lista, o "continuar com", a mesa (`mesaFichas`, `ftokMeus`) e o menu da ficha filtram por sistema.
   Qualquer código novo do D&D que percorra `fichas` precisa filtrar `!ehCpr(f)` (ou usar `fichasDoModo`).
 - Catálogo: `src/catalogos/cpr.js` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
   o script; ele reescreve o arquivo). `src/catalogos/cpr_inimigos.js` vem de `ferramentas/cpr/inimigos.py`. O código do modo fica em `src/app/90-cyberpunk/` e, aos poucos, em módulos (`src/mod/net`, `src/mod/cpr-mercado`, `src/mod/cpr-abas`, `src/mod/cpr-datapool`: a consulta, chamada Data Pool; `src/mod/cpr-oficina`; `src/mod/cpr-importar`: PDF). `ferramentas/cpr/modelos.json` tem os modelos de atributos lidos do livro.
@@ -98,9 +98,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 - Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`; estado: `docs/frentes/sw5e.md`.
 - `SISTEMAS` (`10-nucleo/070-sistema-regras.js`) lista os modos (`dnd`, `sw5e`, `cpr`) com motor, ícone, próximo e fonte.
-  `modoSis()` devolve um dos três. Ficha de SW5e: `f.sis='2014'` + `f.mundo='sw5e'` (passa pelos cálculos do D&D).
-  `mundoDe(f)` e `sesMundo(s)` dizem a que modo pertence uma ficha ou mesa (`tema.sis='sw5e'`); a lista, a mesa e o
-  "continuar com" comparam com `modoSis()`. `modoSis()==='cpr'` continua sendo o teste do motor do Cyberpunk.
+  `modoDoSite()` devolve um dos três. Ficha de SW5e: `f.sis='2014'` + `f.mundo='sw5e'` (passa pelos cálculos do D&D).
+  `mundoDe(f)` e `mundoDaMesa(s)` dizem a que modo pertence uma ficha ou mesa (`tema.sis='sw5e'`); a lista, a mesa e o
+  "continuar com" comparam com `modoDoSite()`. `modoDoSite()==='cpr'` continua sendo o teste do motor do Cyberpunk.
 - **Cada modo novo precisa da sua tela temática** no padrão das que existem: selo, título e texto próprios, um dado-símbolo
   animado que reage ao 20 e ao 1, paleta e fonte em `:root[data-sis=...]`, fundo animado (liga com o botão de efeitos e
   respeita "menos movimento") e crédito no rodapé. Classes `.so-<modo>` mostram um elemento só naquele modo.
@@ -110,7 +110,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - O conteúdo entra no motor do D&D como pacote `pk:'sw5e'` (`10-nucleo/025-sw5e-conteudo.js`): classes `sw_<classe>`, arquétipos,
   espécies, antecedentes, talentos `sw5e_<k>`, poderes (pontos de Força/tecnologia em vez de espaços), armas `SW_ARMAS`, armaduras
   `ARM['sw_<k>']`, escudos `SW_ESCUDOS` e itens `TL.I['sw5e_<k>']`. `ehSw(f)` diz se a ficha é de SW5e; listas do D&D precisam deixar
-  o SW5e de fora (`allowedDnd`, `ehPacoteSw(pk)`, `armDoModo(f)`). Dinheiro em créditos, guardado em `f.moedas.po`.
+  o SW5e de fora (`allowedDnd`, `ehPacoteSw(pk)`, `armaduraDoModo(f)`). Dinheiro em créditos, guardado em `f.moedas.po`.
 - Tema, tela inicial e o que só o SW5e tem (poderes, equipamento): `src/estilo/35-sw5e.css` e `src/app/95-sw5e/`. Teste: `testes/sw5e.py`.
 
 ## Preferências do dono (como ele gosta de trabalhar)
@@ -227,6 +227,6 @@ O dono trabalha com mais de uma conta do Claude no mesmo repositório. Para não
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
   `banco/` estão aplicadas**, até `2026-12-23_codigo_do_amigo.sql` (as do hub, 23/12/2026: `sugestoes`, `perfis_amigos`, `mensagens`, `mesas_publicas`, `status` e
   `hub_ajustes`, aplicadas pelo conector com o ok do dono; a de sugestões leva o e-mail do dono no lugar de `EMAIL_DO_DONO`. Antes, em 21/12/2026: `objs_cyberpunk` libera `cpa`/`cpd`;
-  `pv_publico` põe `card.pv` = `data.pvPub` {a,m,t,ca} na `membros_sessao` para fichas privadas; `save(f)` grava `pvPub`, `mpInfo` usa `cd_.pv`).
+  `pv_publico` põe `card.pv` = `data.pvPub` {a,m,t,ca} na `membros_sessao` para fichas privadas; `salvaFicha(f)` grava `pvPub`, `infoDoToken` usa `cd_.pv`).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.

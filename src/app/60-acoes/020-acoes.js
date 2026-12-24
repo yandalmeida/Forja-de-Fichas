@@ -44,5 +44,5 @@ function desfaz(msg, fn, ms, bt) {
 }
 function mostraAviso(msg) {
   // o texto já diz do que se trata; antes todo aviso saía com o título "Descanso"
-  show({ label: '', total: '✓', det: esc(msg) });
+  mostraRolagem({ label: '', total: '✓', det: esc(msg) });
 }

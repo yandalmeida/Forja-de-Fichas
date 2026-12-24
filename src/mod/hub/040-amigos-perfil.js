@@ -299,7 +299,7 @@ async function abrePerfil(userId) {
       (desfazer ? `<button class="btn" data-a="amizadedesfaz" data-v="${userId}">${desfazer}</button>` : '') +
       `<button class="btn ghost" data-a="perfilbloqueia" data-v="${userId}">Bloquear</button>` +
       `<button class="btn ghost" data-a="perfildenuncia" data-v="${userId}">Denunciar</button>`;
-  modal(
+  abreJanela(
     `<div class="perfilTopo">${avatarHTML(pessoa, amizade && amizade.online, sou ? minhaFoto() : '')}<div><h3>${esc(pessoa.nome)}</h3>` +
       (`<p class="mute">${esc(PAPEL_TX[pessoa.papel] || '')}${pessoa.papel ? ' · ' : ''}na Forja desde ` +
         `${new Date(pessoa.criado).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</p></div></div>`) +
@@ -351,7 +351,7 @@ async function salvaPerfil() {
   const resposta = await SUPABASE.from('perfis').update(mudanca).eq('user_id', usuarioLogado.id);
   if (resposta.error) return ($('#pf-aviso').textContent = 'Não deu para salvar. Confira a conexão e tente de novo.');
   Object.assign(amigos.perfil, mudanca);
-  closeModal();
+  fechaJanela();
   avisoHub('Perfil salvo.');
   desenhaHub();
 }
@@ -370,14 +370,14 @@ async function pedeAmizade() {
   aviso.textContent = 'Procurando…';
   const resposta = await SUPABASE.rpc('pedir_amizade', { p_codigo: codigo });
   if (resposta.error) return (aviso.textContent = resposta.error.message || 'Não deu para enviar o pedido.');
-  closeModal();
+  fechaJanela();
   avisoHub(RESPOSTA_PEDIDO[resposta.data] || 'Pronto.');
   carregaAmigos();
 }
 
 Object.assign(act, {
   amigoadd() {
-    modal(
+    abreJanela(
       '<h3>Adicionar amigo</h3><p class="mute">Peça o código de amizade da pessoa (fica na página principal dela) e cole aqui.</p>' +
         '<label for="am-cod">Código de amizade</label><input id="am-cod" placeholder="FORJA-XXXXXX" autocomplete="off" autocapitalize="characters" ' +
         'style="text-transform:uppercase;letter-spacing:2px"><p id="am-aviso" class="mute" role="status"></p>' +
@@ -394,18 +394,18 @@ Object.assign(act, {
   },
   async amizadedesfaz(b) {
     await SUPABASE.rpc('desfazer_amizade', { p_outro: b.dataset.v });
-    closeModal();
+    fechaJanela();
     carregaAmigos();
   },
   perfilver(b) {
     abrePerfil(b.dataset.v);
   },
   medalhasminhas() {
-    modal(minhasMedalhasHTML());
+    abreJanela(minhasMedalhasHTML());
   },
   perfilmeu() {
     if (!amigos.perfil) return;
-    modal(editaPerfilHTML());
+    abreJanela(editaPerfilHTML());
   },
   perfilsalva() {
     salvaPerfil();
@@ -434,7 +434,7 @@ Object.assign(act, {
     }
   },
   perfilbloqueia(b) {
-    modal(
+    abreJanela(
       '<h3>Bloquear?</h3><p>A pessoa deixa de ser sua amiga, não vê mais o seu perfil e não consegue te mandar pedido nem mensagem. ' +
         'Ela não é avisada. Dá para desbloquear depois.</p><div class="row" style="gap:8px;justify-content:flex-end">' +
         (`<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="perfilbloqueiasim" data-v="` +
@@ -443,12 +443,12 @@ Object.assign(act, {
   },
   async perfilbloqueiasim(b) {
     await SUPABASE.rpc('bloquear', { p_outro: b.dataset.v });
-    closeModal();
+    fechaJanela();
     avisoHub('Bloqueado.');
     carregaAmigos();
   },
   perfildenuncia(b) {
-    modal(
+    abreJanela(
       '<h3>Denunciar perfil</h3><p class="mute">Conte o que aconteceu. Só o dono do site lê.</p>' +
         '<textarea id="dn-tx" rows="4" maxlength="1000"></textarea><p id="dn-aviso" class="mute" role="status"></p>' +
         '<div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost" data-a="fechamodal">Cancelar</button>' +
@@ -460,7 +460,7 @@ Object.assign(act, {
     if (motivo.length < 5) return ($('#dn-aviso').textContent = 'Escreva um pouco mais sobre o que aconteceu.');
     const resposta = await SUPABASE.from('denuncias').insert({ alvo: b.dataset.v, tipo: 'perfil', motivo });
     if (resposta.error) return ($('#dn-aviso').textContent = 'Não deu para enviar agora.');
-    closeModal();
+    fechaJanela();
     avisoHub('Denúncia enviada. Obrigado por avisar.');
   }
 });

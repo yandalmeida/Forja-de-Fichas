@@ -1,10 +1,10 @@
 let SESSAO = null,
-  sesMembros = [],
+  membrosDaMesa = [],
   rolagensDaMesa = [],
   ultimaRolagem = 0,
   relogioDaMesa = null,
-  sesTM = 0,
-  sesSecreto = false,
+  relogioDosMembros = 0,
+  mesaSecreto = false,
   codigoDoConvite = '',
   mensagemDaSessao = '';
 const CHAVE_DA_SESSAO = 'forja.sessao';
@@ -12,7 +12,7 @@ const CHAVE_DA_SESSAO = 'forja.sessao';
    Abre a mesa como quem só assiste: vê o que os jogadores veem, sem controles, e nunca grava nada. */
 const TV = location.hash === '#tv';
 const meuApelido = () => apelidoDe(usuarioLogado) || String((usuarioLogado && usuarioLogado.email) || 'Jogador').split('@')[0];
-function sesAvisoEl() {
+function elementoDoAviso() {
   let el = $('#sesAv');
   if (!el) {
     el = document.createElement('div');
@@ -23,15 +23,15 @@ function sesAvisoEl() {
   }
   return el;
 }
-function sesAvisoTxt(t) {
-  const el = sesAvisoEl();
+function avisaNaMesa(t) {
+  const el = elementoDoAviso();
   el.textContent = t;
   el.className = 'show';
   clearTimeout(el._t);
   el._t = setTimeout(() => (el.className = ''), 6000);
 }
 const RG0 = { sis: '2024', prog: 'marcos', nv: 1, pv: 'livre', atr: 'livre', hb: 'sim', txt: '' },
-  RG_OP = {
+  REGRA_OP = {
     sis: [
       'Regras',
       [
@@ -96,14 +96,14 @@ function nivelLiberado(u) {
   if (r.prog === 'xp') return Math.max(+r.nv || 1, xpNivel(xpDe(u)));
   return r.prog === 'marcos' ? Math.max(+r.nv || 1, +(SESSAO.tema.nvl || 0)) : null;
 }
-function rgMeuNivel(f) {
+function regraMeuNivel(f) {
   if (!SESSAO || !usuarioLogado || !f) return null;
-  const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+  const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   return m && m.ficha_id === f.id ? nivelLiberado(m.user_id) : null;
 }
 /* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
 let minhasMesas = null,
-  sesListaT = 0;
+  relogioDaLista = 0;
 /* a mesa virtual (o maior módulo) só baixa sozinha para quem tem alguma mesa ou abriu a Oficina (tokens e monstros usam
    funções dela); os outros baixam ao abrir Sessões */
 function precisaDaMesa() {
@@ -117,9 +117,9 @@ function precisaDaMesa() {
 /* as mesas da pessoa, em todos os sistemas (a página principal e a tela de Sessões usam).
    Fica na base para a página principal não precisar baixar o módulo da mesa inteiro só para listar as mesas.
    As mesas em que eu jogo e as que eu mestro são pedidas ao mesmo tempo. */
-async function sesListaPuxa() {
+async function mesaListaPuxa() {
   if (!SUPABASE || !usuarioLogado) return;
-  sesListaT = Date.now();
+  relogioDaLista = Date.now();
   const eu = usuarioLogado.id;
   // sem a coluna "tema" (banco antigo), pede de novo sem ela
   const comTema = async consulta => {
@@ -157,7 +157,7 @@ const ALMANAQUE = { q: '', ed: '', cat: '', ab: new Set(), L: null };
 const almanaqueEhCyberpunk = () => modoDoSite() === 'cpr';
 // no SW5e: as regras de 2014 do D&D sem o tema Magia (poderes usam pontos) e com o que o SW5e muda (almanaque_sw5e.js)
 const almanaqueEhSw5e = () => modoDoSite() === 'sw5e';
-function almTexto() {
+function almanaqueTexto() {
   if (almanaqueEhCyberpunk()) return window.ALMTX_CPR || '';
   const base = window.ALMTX || '';
   if (!almanaqueEhSw5e()) return base;
@@ -175,7 +175,7 @@ function leAlmanaque() {
   let g = '',
     ic = '',
     e = null;
-  almTexto()
+  almanaqueTexto()
     .split('\n')
     .forEach(l => {
       if (l.startsWith('## ')) {
@@ -220,7 +220,7 @@ function leAlmanaque() {
 }
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
 const negritoHTML = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-function almCorpo(e, ed) {
+function almanaqueCorpo(e, ed) {
   const L = e.tx.filter(x => !x[0] || x[0] === ed);
   let h = '',
     ul = 0,
@@ -273,16 +273,16 @@ function almCorpo(e, ed) {
   return h;
 }
 /* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */
-let sesImgSemTit = false,
-  imgQ = '',
+let mesaImagemSemTitulo = false,
+  imagemQ = '',
   imagensDaMesa = [],
-  sesImgLast = 0,
-  sesImgOff = false,
-  sesImgNovas = 0,
+  mesaImagemUltimo = 0,
+  mesaImagemDesligado = false,
+  mesaImagemNovas = 0,
   abaDaSessao = 'mesa',
   imagensAbertas = {},
   temaNovoDaMesa = {};
-function imgComprime(file, max, q) {
+function comprimeImagem(file, max, q) {
   return new Promise((ok, no) => {
     const r = new FileReader();
     r.onload = () => {

@@ -2,13 +2,13 @@
 lesões críticas, efeitos que passam, bases de perícia, d10 que explode e implode, dano contra a armadura e DV por alcance.
 Uso: python testes/calculos_cpr.py
 
-Como acrescentar um caso: C({...}) muda só o que importa em f.cp (atributos 6, sem armadura nem cyberware) e devolve o cpCalc.
+Como acrescentar um caso: C({...}) muda só o que importa em f.cp (atributos 6, sem armadura nem cyberware) e devolve o cpCalcula.
 Os valores esperados vêm da regra, não do código: use para provar que uma função reescrita dá o mesmo resultado."""
 import os,sys
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI)
 h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     g.goto('http://forja.test/'); g.wait_for_function('!!window.cyberpunkCarregada')
     J=lambda s,*a:g.evaluate('([s,a])=>JSON.parse(JSON.stringify(window.__ev(s)(...a)))',[s,list(a)])
     g.evaluate('s=>window.__ev(s)',BASE)
-    C=lambda cp,pv=None:J('(cp,pv)=>cpCalc(__cp(cp,pv))',cp,pv)
+    C=lambda cp,pv=None:J('(cp,pv)=>cpCalcula(__cp(cp,pv))',cp,pv)
 
     # PV = 10 + 5 × média de TCO e FVO, arredondada para cima; Gravemente Ferido na metade, para cima; Resistência à Morte = TCO
     for tco,fvo,pv,gf in [(6,6,40,20),(6,7,45,23),(5,5,35,18),(8,8,50,25),(2,2,20,10),(3,8,40,20)]:
@@ -59,10 +59,10 @@ with sync_playwright() as p:
     c=C({'efx':[{'n':'Agarrando','mod':-2}]}); ok('agarrando: −2 em tudo',c['mod']==-2,c['mod'])
 
     # a conta não estraga a ficha
-    ok('cpCalc não muda os atributos guardados',J("()=>{const f=__cp({efx:[{n:'x',at:{int:-2}}]},0);const a=JSON.stringify(f.cp);cpCalc(f);return JSON.stringify(f.cp)===a}"))
+    ok('cpCalcula não muda os atributos guardados',J("()=>{const f=__cp({efx:[{n:'x',at:{int:-2}}]},0);const a=JSON.stringify(f.cp);cpCalcula(f);return JSON.stringify(f.cp)===a}"))
 
     # d10: 10 soma mais um d10, 1 tira um d10, uma vez só
-    R=lambda dados,base=0,sem=False:J("(d,b,s)=>{const L=[...d];return cpRola(b,()=>(L.shift()-1)/10+0.01,s)}",dados,base,sem)
+    R=lambda dados,base=0,sem=False:J("(d,b,s)=>{const L=[...d];return cpRolaDado(b,()=>(L.shift()-1)/10+0.01,s)}",dados,base,sem)
     for d,t in [([5],15),([10,4],24),([10,10],30),([1,6],5),([1,1],10)]:
         r=R(d,10); ok(f'd10 {d} com base 10 = {t}',r['total']==t and len(r['d'])==len(d),r)
     r=R([1,6],10,True); ok('sem implodir (Solo): 1 fica 1',r['total']==11 and not r['implode'],r)

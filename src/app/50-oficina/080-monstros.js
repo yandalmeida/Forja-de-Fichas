@@ -49,7 +49,7 @@ const GRUPOS_DE_MONSTRO = [
   ['re', 'Reações', 'Reação'],
   ['le', 'Ações lendárias', 'Ação lendária']
 ];
-const MON_TIPOS = [
+const MONSTRO_TIPOS = [
   'Aberração',
   'Besta',
   'Celestial',
@@ -213,7 +213,7 @@ function partesDoAtaqueTexto(x) {
   });
   return o;
 }
-function monPartes(h, x) {
+function monstroPartes(h, x) {
   const P = partesDoAtaqueTexto(x),
     d = danoDoMonstro(h, x);
   if (!String(x.dano || '').trim()) return P;
@@ -277,7 +277,7 @@ function fichaDoMonstroHTML(h) {
           at = g !== 'tr' ? ataqueDoMonstro(h, t) : null,
           dn = g !== 'tr' ? danoDoMonstro(h, t) : '';
         return (
-          `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monSelo(h, g, i)}` +
+          `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monstroSelo(h, g, i)}` +
           (at != null
             ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${comSinal(at)} para` +
               ` acertar</button> `
@@ -289,7 +289,7 @@ function fichaDoMonstroHTML(h) {
           (dn
             ? `<button class="chip" data-a="mondmg" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> `
             : '') +
-          `${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monMgHTML(h) : ''}</div>`
+          `${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monstroMagiaHTML(h) : ''}</div>`
         );
       }).join('');
   });

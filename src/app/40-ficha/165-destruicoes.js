@@ -1,6 +1,6 @@
 /* ---------- Destruições em magia (Colérica, Cegante, Trovejante, Banidora, Resplandecente, Abrasadora, Atordoante) ----------
    Em 2024 a magia é conjurada com a ação bônus logo depois de acertar; em 2014 ela é conjurada antes e o próximo acerto leva o dano.
-   Na mesa as duas viram uma "oportunidade de dano" (sitOpcoes, 10-nucleo/080): ao acertar, a pessoa escolhe o espaço e o dano entra
+   Na mesa as duas viram uma "oportunidade de dano" (situacaoOpcoes, 10-nucleo/080): ao acertar, a pessoa escolhe o espaço e o dano entra
    no golpe junto com o efeito. Quem conjurou pela ficha antes (2014) fica com a magia guardada em f.destPend e o acerto não gasta outro espaço. */
 
 /* efeito de cada uma; `corpo`: só arma corpo a corpo (ou ataque desarmado) */
@@ -35,7 +35,7 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
       continue;
     }
     // em 2024 gasta a ação bônus, que precisa estar livre e ser a sua vez
-    if (!v14 && (!iniVezTok(src) || (economiaLigada(src) && economiaDe(src).bo))) continue;
+    if (!v14 && (!ehAVezDoToken(src) || (economiaLigada(src) && economiaDe(src).bo))) continue;
     const espacos = livres.map(l => ({ l, nivel: String(l)[0] === 'p' ? +String(l).slice(1) : +l })).filter(x => x.nivel >= +sp.nv);
     if (!espacos.length) continue;
     opcoes.push({
@@ -60,13 +60,13 @@ function destruicaoAplica(o, escolha, src, alvos) {
   if (escolha.v === 'j') delete f.destPend;
   else if (!v14 && src && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
   if (def.conc && f.conc !== o.n) {
-    if (f.conc) sesAvisoTxt('Concentração: ' + esc(f.conc) + ' acabou.');
+    if (f.conc) avisaNaMesa('Concentração: ' + esc(f.conc) + ' acabou.');
     f.conc = o.n;
   }
-  save(f);
+  salvaFicha(f);
   const preso = def.conc && src ? { conc: 1, mag: o.n } : {};
   const sp = (f.magias || []).find(m => m.nome === o.n) || {};
-  const cd = contaDaMagia(f, calc(f), sp).dc;
+  const cd = contaDaMagia(f, calcula(f), sp).dc;
   if (efeito.at && !(efeito.so2024 && v14)) {
     const empurra = efeito.empurra ? { emp: 1, mt: efeito.empurra } : {};
     setTimeout(
@@ -84,7 +84,7 @@ function destruicaoAplica(o, escolha, src, alvos) {
     );
     return;
   }
-  sesAvisoTxt('✦ ' + esc(o.n) + ': ' + efeito.aviso + '.');
+  avisaNaMesa('✦ ' + esc(o.n) + ': ' + efeito.aviso + '.');
 }
 
 /* conjurada pela ficha fora do golpe: não rola dano agora; o próximo acerto leva (sem gastar outro espaço) */

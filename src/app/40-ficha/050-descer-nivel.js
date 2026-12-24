@@ -1,13 +1,13 @@
 /* ================= DESCER DE NÍVEL =================
    Cada nível ganho deixa um registro em f.nvh: {c,n,L,hb,at,sk,bf,k,pe}. Com ele a volta é exata; sem ele a ficha pergunta o que o nível tinha dado. */
 let descidaDeNivel = null;
-const nvhDe = (f, c, n) => (f.nvh || []).filter(x => x.c === c && +x.n === +n).pop();
+const registroDoNivel = (f, c, n) => (f.nvh || []).filter(x => x.c === c && +x.n === +n).pop();
 /* valores antes das escolhas de perícia, para poder voltar */
-function ldInfo(f, ci) {
+function descidaInfo(f, ci) {
   const x = f.classes[ci],
     n = +x.n,
-    c = calc(f),
-    h = nvhDe(f, x.c, n),
+    c = calcula(f),
+    h = registroDoNivel(f, x.c, n),
     asi = REGRAS_DND.asiEm(x.c, n, f.sis) || (n === 19 && f.sis !== '2014'),
     L = h ? h.L : f.classes.length === 1 ? n : c.lvl;
   const src = new Set(h ? ['Nível ' + L] : [CLASSES[x.c].n + ' ' + n, ...(f.classes.length === 1 ? ['Nível ' + n] : [])]),
@@ -28,16 +28,16 @@ function ldInfo(f, ci) {
     fora: n === 1
   };
 }
-function ldAplica(f, o) {
-  const I = ldInfo(f, o.ci),
+function descidaAplica(f, o) {
+  const I = descidaInfo(f, o.ci),
     x = I.x,
-    c0 = calc(f),
+    c0 = calcula(f),
     cheio = +f.pv.atual >= c0.pv;
   I.tl
     .filter(q => !(o.fica || []).includes(q.i))
     .map(q => q.i)
     .sort((a, b) => b - a)
-    .forEach(i => rmFeat(f, i));
+    .forEach(i => tiraTalento(f, i));
   const at = o.at || I.at;
   for (const a in at) f.attr[a] = Math.max(1, (+f.attr[a] || 10) - (+at[a] || 0));
   if (I.h) {
@@ -63,24 +63,24 @@ function ldAplica(f, o) {
   }
   if (I.fora) f.hd = {};
   else if (+(f.hd || {})[o.ci] > x.n) f.hd[o.ci] = x.n;
-  const c = calc(f);
+  const c = calcula(f);
   f.pv.atual = cheio ? c.pv : Math.min(+f.pv.atual || 0, c.pv);
   for (const k in f.slots || {}) f.slots[k] = Math.min(+f.slots[k] || 0, (c.slots || [])[+k - 1] || 0);
   if (c.pact) f.pactUsed = Math.min(+f.pactUsed || 0, +c.pact.q || 0);
   else f.pactUsed = 0;
   if (o.mag) {
-    const m = circMax(f);
+    const m = maiorCirculo(f);
     f.magias = (f.magias || []).filter(sp => !(+sp.nv > m));
   }
   return c;
 }
-function renderLd() {
+function desenhaDescida() {
   const f = fichaAberta(),
-    c = calc(f),
-    I = ldInfo(f, descidaDeNivel.ci),
+    c = calcula(f),
+    I = descidaInfo(f, descidaDeNivel.ci),
     cp = JSON.parse(JSON.stringify(f));
-  const d = ldAplica(cp, { ...descidaDeNivel, mag: 0, at: ldAt(I) }),
-    mx = circMax(cp),
+  const d = descidaAplica(cp, { ...descidaDeNivel, mag: 0, at: descidaAt(I) }),
+    mx = maiorCirculo(cp),
     mg = (f.magias || []).filter(sp => +sp.nv > mx && +sp.nv > 0),
     perg = I.asi && !I.h && !I.tl.length,
     op = s => ATRIBUTOS.map(a => `<option value="${a}"${a === s ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${f.attr[a]})</option>`).join('');
@@ -160,11 +160,11 @@ function renderLd() {
     box.innerHTML = h;
     box.scrollTop = st;
   } else {
-    modal(h);
+    abreJanela(h);
     $('#modalroot .modal>div').classList.add('lu');
   }
 }
-const ldAt = I => {
+const descidaAt = I => {
   const o = { ...I.at };
   if (I.asi && !I.h && !I.tl.length && descidaDeNivel.as) {
     if (descidaDeNivel.as === '2') o[descidaDeNivel.a1] = (o[descidaDeNivel.a1] || 0) + 2;
@@ -178,7 +178,7 @@ document.addEventListener('change', e => {
   if (t.dataset.ldt !== undefined) {
     const i = +t.dataset.ldt;
     descidaDeNivel.fica = t.checked ? descidaDeNivel.fica.filter(x => x !== i) : [...descidaDeNivel.fica, i];
-    renderLd();
+    desenhaDescida();
   } else if (t.dataset.ld) {
     const k = t.dataset.ld;
     if (k === 'ci') {
@@ -187,6 +187,6 @@ document.addEventListener('change', e => {
       descidaDeNivel.as = '';
     } else if (k === 'mag') descidaDeNivel.mag = t.checked;
     else descidaDeNivel[k] = t.value;
-    renderLd();
+    desenhaDescida();
   }
 });

@@ -1,6 +1,6 @@
 /* ================= ASSISTENTE DE CRIAÇÃO DE FICHA DO CYBERPUNK RED =================
    Ratos de Rua, Edgerunners e Pacote Completo: papel, atributos, perícias, Fluxovida, equipamento e revisão. Módulo baixado na
-   primeira vez que o assistente abre (no app ficam o rascunho cw, cpNovoRasc, as linhas de perícia e cpWzRender, que chama este
+   primeira vez que o assistente abre (no app ficam o rascunho cw, cpNovoRascunho, as linhas de perícia e cpDesenhaCriacao, que chama este
    módulo). O rascunho cw é do app: este módulo lê e troca ele. */
 const cwD10 = () => 1 + Math.floor(Math.random() * 10);
 function cwRolaRato(n) {
@@ -14,7 +14,7 @@ function cwRolaEdge(ns) {
   rascunhoCyberpunk.rol = ns;
   CP_ATRIBUTOS.forEach((k, i) => (rascunhoCyberpunk.at[k] = CPR.MODELOS[rascunhoCyberpunk.papel][ns[i] - 1][i]));
 }
-function cwPerIni() {
+function cwPericiaIniciativa() {
   rascunhoCyberpunk.per = {};
   const P = cwPacoteDoPapel();
   if (rascunhoCyberpunk.metodo === 'rato' && P) {
@@ -191,7 +191,7 @@ function cpCria(d) {
       perE.push({ k: 'esp_local', d: esc[k] || 'Outro lugar', nv: v });
       continue;
     }
-    if (CP_MULTI.has(k)) {
+    if (CP_MULTIPLO.has(k)) {
       perE.push({ k, d: esc[k] || '(escolha)', nv: v });
     } else per[k] = v;
   }
@@ -206,7 +206,7 @@ function cpCria(d) {
   const pac = d.metodo !== 'pacote' && (CPR.PACOTES || {})[d.papel],
     armad = {};
   ['cabeca', 'corpo'].forEach(p => {
-    const a = cpArmadDe(pac ? 'armorjack_l' : d.armad[p]);
+    const a = cpArmaduraDe(pac ? 'armorjack_l' : d.armad[p]);
     armad[p] = a ? { k: a[0], n: a[1], pb: a[2], pbAt: a[2] } : {};
   });
   const cyber = [...K.cyber, ...(d.cyberX || [])].map(cpCyberDe).filter(Boolean).map(cpCyberItem);
@@ -239,7 +239,7 @@ function cpCria(d) {
       notas: d.metodo === 'pacote' ? 'Pacote Completo: 800 eb para moda e cibermoda.' : ''
     }
   });
-  f.pv.atual = cpCalc(f).pv;
+  f.pv.atual = cpCalcula(f).pv;
   return f;
 }
 /* o kit do Netrunner traz "Cyberdeck (7 encaixes)" e "Programa: X": viram o cyberdeck de verdade (o mesmo que o Mercado monta),
@@ -260,7 +260,7 @@ function cwCustoDe(d) {
   const pac = d.metodo !== 'pacote' && (CPR.PACOTES || {})[d.papel];
   return (
     d.armas.reduce((s, k) => s + ((CPR.ARMAS.find(a => a[0] === k) || [])[7] || 0), 0) +
-    (pac ? 0 : ['cabeca', 'corpo'].reduce((s, p) => s + ((cpArmadDe(d.armad[p]) || [])[4] || 0), 0)) +
+    (pac ? 0 : ['cabeca', 'corpo'].reduce((s, p) => s + ((cpArmaduraDe(d.armad[p]) || [])[4] || 0), 0)) +
     (d.cyberX || []).reduce((s, k) => s + ((cpCyberDe(k) || [])[4] || 0), 0)
   );
 }
@@ -405,7 +405,7 @@ function cpWzDesenha() {
         `</div>`
       );
     };
-    const grupo = k => (CW_EXTRA[k] ? 'edu' : (cpPerDe(k) || [])[2]);
+    const grupo = k => (CW_EXTRA[k] ? 'edu' : (cpPericiaDe(k) || [])[2]);
     c = `<h2>Perícias</h2><p class="mute">${txt}</p><p><span class="chip">Pontos: <b>${g}</b> / 86</span></p><div class="cpperg">${cpDivideEmColunas(
       Object.entries(CPR.G)
         .map(([gk, gn]) => {
@@ -583,7 +583,7 @@ function cpWzDesenha() {
   }
   if (p === 5) {
     const t = cpCria(rascunhoCyberpunk),
-      k = cpCalc(t),
+      k = cpCalcula(t),
       x = t.cp,
       top = Object.entries(x.per)
         .sort((a, b) => b[1] - a[1])
@@ -610,7 +610,7 @@ function cpWzDesenha() {
       CPR.AT.map(([q, s]) => `<span><small>${s}</small><b>${q === 'emp' ? k.emp : x.at[q]}</b></span>`).join('') +
       `</div></section>
   <section class="card"><h3>Melhores perícias</h3><ul class="cprevl">` +
-      top.map(([q, v]) => `<li>${esc((cpPerDe(q) || [0, q])[1])}<b>${v}</b></li>`).join('') +
+      top.map(([q, v]) => `<li>${esc((cpPericiaDe(q) || [0, q])[1])}<b>${v}</b></li>`).join('') +
       `</ul></section>
   <section class="card"><h3>Equipamento</h3><ul class="cprevl">` +
       x.armas.map(a => `<li>${esc(a.n)}<b>${esc(a.dano)}</b></li>`).join('') +
@@ -678,7 +678,7 @@ function cwRedesenhaDepois() {
     if (!rascunhoCyberpunk || view !== 'nova') return;
     const foco = document.activeElement,
       k = foco && foco.dataset && foco.dataset.cw;
-    cpWzRender();
+    cpDesenhaCriacao();
     if (k) {
       const n = document.querySelector(`#v-nova [data-cw="${CSS.escape(k)}"]`);
       if (n) n.focus();
@@ -724,18 +724,18 @@ Object.assign(act, {
         rascunhoCyberpunk.at.ref = 7;
       }
     }
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwRola() {
     if (rascunhoCyberpunk.metodo === 'rato') cwRolaRato();
     else cwRolaEdge();
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwAt(b) {
     const k = b.dataset.k,
       v = (+rascunhoCyberpunk.at[k] || 0) + +b.dataset.v;
     rascunhoCyberpunk.at[k] = Math.max(CPR.REGRAS.atrMin, Math.min(CPR.REGRAS.atrMax, v));
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwPer(b) {
     const k = b.dataset.k,
@@ -743,42 +743,42 @@ Object.assign(act, {
     if (!l || rascunhoCyberpunk.metodo === 'rato') return;
     const v = (+rascunhoCyberpunk.per[k] || 0) + +b.dataset.v;
     rascunhoCyberpunk.per[k] = Math.max(cwNivelMinimo(l), Math.min(6, v));
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwEsc(b) {
     const t = b.dataset.t;
     if (t !== 'kit' && t !== 'cyb') return;
     rascunhoCyberpunk[t][b.dataset.i] = +b.dataset.v;
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwCyber() {
     const k = ($('#cwCyber') || {}).value;
     if (cpCyberDe(k)) rascunhoCyberpunk.cyberX.push(k);
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwCyberDel(b) {
     rascunhoCyberpunk.cyberX.splice(+b.dataset.i, 1);
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwFluxo() {
     cwFluxoTudo();
     if (rascunhoCyberpunk.idioma && !cwIdiomas().includes(rascunhoCyberpunk.idioma)) rascunhoCyberpunk.idioma = '';
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwArma() {
     const k = ($('#cwArma') || {}).value;
     if (k) rascunhoCyberpunk.armas.push(k);
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwArmaDel(b) {
     rascunhoCyberpunk.armas.splice(+b.dataset.i, 1);
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwSegue() {
     if (cwErro(rascunhoCyberpunk.passo)) return;
     rascunhoCyberpunk.passo++;
-    if (rascunhoCyberpunk.passo === 2 && !Object.keys(rascunhoCyberpunk.per).length) cwPerIni();
-    cpWzRender();
+    if (rascunhoCyberpunk.passo === 2 && !Object.keys(rascunhoCyberpunk.per).length) cwPericiaIniciativa();
+    cpDesenhaCriacao();
     scrollTo(0, 0);
   },
   cwRelKit(b) {
@@ -788,7 +788,7 @@ Object.assign(act, {
       pessoa = t => T[t][d(6)] + ' Papel: ' + T.papel[d(10)] + '. Círculo: ' + T.circulo[d(10)] + '.';
     if (k === 'amor') {
       rascunhoCyberpunk.fluxo.amor = T.amor[d(6)];
-      cpWzRender();
+      cpDesenhaCriacao();
       return;
     }
     const n = 1 + d(6),
@@ -798,7 +798,7 @@ Object.assign(act, {
       : k === 'amigo'
         ? 'Nenhum amigo com quem contar.'
         : 'Nenhum inimigo. Ainda.';
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwNeuro() {},
   cwFonte(b) {
@@ -809,33 +809,33 @@ Object.assign(act, {
     rascunhoCyberpunk.fontes = ['core', ...[...s].filter(z => z !== 'core')];
     rascunhoCyberpunk.armas = rascunhoCyberpunk.armas.filter(a => cpFonteLiberada(rascunhoCyberpunk.fontes, a));
     rascunhoCyberpunk.cyberX = rascunhoCyberpunk.cyberX.filter(a => cpFonteLiberada(rascunhoCyberpunk.fontes, a));
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwNomeAle() {
     const r = L => L[Math.floor(Math.random() * L.length)];
     rascunhoCyberpunk.nome = r(CW_NOMES) + ' ' + r(CW_SOBRE);
     rascunhoCyberpunk.apelido = r(CW_APEL);
-    cpWzRender();
+    cpDesenhaCriacao();
   },
   cwIr(b) {
     const i = +b.dataset.v;
     if (i >= 0 && i < rascunhoCyberpunk.passo) {
       rascunhoCyberpunk.passo = i;
-      cpWzRender();
+      cpDesenhaCriacao();
       scrollTo(0, 0);
     }
   },
   cwVolta() {
     rascunhoCyberpunk.passo = Math.max(0, rascunhoCyberpunk.passo - 1);
-    cpWzRender();
+    cpDesenhaCriacao();
     scrollTo(0, 0);
   },
   cwCria() {
     const f = cpCria(rascunhoCyberpunk);
     fichas[f.id] = f;
-    save(f);
+    salvaFicha(f);
     cpRascunhoLimpa();
-    openFicha(f.id);
+    abreFicha(f.id);
   }
 });
 
@@ -846,7 +846,7 @@ export {
   cwErro,
   cwGasto,
   cwSobra,
-  cwPerIni,
+  cwPericiaIniciativa,
   cwRolaRato,
   cwRolaEdge,
   cwFluxoTudo,

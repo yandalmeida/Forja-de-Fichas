@@ -1,4 +1,4 @@
-function tabLinhas(h) {
+function tabelaLinhas(h) {
   const L = [];
   String(h.linhas || '')
     .split('\n')
@@ -14,12 +14,12 @@ function tabLinhas(h) {
 }
 const LUZ_DINAMICA = { exp: null, expK: '', raf: 0, key: '' };
 function minhaFicha() {
-  const fid = (sesMembros.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
+  const fid = (membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
   return fid && fichas[fid] ? fichas[fid] : null;
 }
 /* ---------- tipos de dano e defesas ----------
    O tipo viaja como texto: "fogo", "cortante=8+fogo=3" quando há mais de um, e ";m" mágico, ";ms" magia. */
-const TP_RX = [
+const PASSAGEM_REGEX = [
   ['cortante', /\bcortantes?\b|\bcorte\b/],
   ['perfurante', /\bperfurantes?\b|\bperfuracao\b/],
   ['concussão', /\bconcussao\b|\bcontundentes?\b|\bimpacto\b/],
@@ -49,7 +49,7 @@ function tiposDe(tx) {
   if (/\b(a )?todo (o )?dano\b|\btodos os (tipos|danos)\b|\bqualquer dano\b|^tod[oa]s?$/.test(s)) L = TIPOS_DE_DANO.slice();
   else {
     const o = [];
-    TP_RX.forEach(([n, r]) => {
+    PASSAGEM_REGEX.forEach(([n, r]) => {
       const m = r.exec(s);
       if (m) o.push([m.index, n]);
     });
@@ -88,7 +88,7 @@ const textoDoTipoDeDano = tipo => {
 const tipoFl = (tipo, fl) => (tipo && !/;/.test(tipo) ? tipo + ';' + fl : tipo);
 /* depois de "!" vão os tipos que ignoram resistência ("*" = todos); "^fogo" = 1 no dado de fogo vale 2 */
 const igPoe = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
-const IGN_EL = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
+const ELEMENTOS_DO_ADEPTO = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
   ignoraPorAdepto = f => (f.tl || []).filter(x => x.k === 'elemental' || x.k === 'elemental14').length;
 function defesasIgnoradas(f, o = {}) {
   if (!f) return '';
@@ -237,7 +237,7 @@ function defesasDaFicha(f) {
   const T = tracosDe(f) || {},
     sp = especieDe(f);
   {
-    const r = resEsp(f, T).flatMap(tiposDe),
+    const r = recursosDaEspecie(f, T).flatMap(tiposDe),
       i = [...(T.imu || []), ...((transformacaoAtiva(f) || {}).imu || [])].flatMap(tiposDe);
     if (r.length) add('esp.r', sp.n, { tp: 'res', t: [...new Set(r)] });
     if (i.length) add('esp.i', sp.n, { tp: 'imu', t: [...new Set(i)] });
@@ -309,7 +309,7 @@ function defesasDaFicha(f) {
   return L;
 }
 /* lista de monstro ou token: "fogo; concussão e cortante não mágicos" */
-const defLista = (tx, tp, n) =>
+const defesaLista = (tx, tp, n) =>
   String(tx || '')
     .split(/[;.]/)
     .filter(x => x.trim() && !/empunhad/i.test(x))
@@ -318,10 +318,10 @@ const defLista = (tx, tp, n) =>
 function defesasDoToken(t) {
   const i = infoDoToken(t),
     d = (t && t.dados) || {},
-    L = t && t.x != null ? auraDef(t) : [];
+    L = t && t.x != null ? auraDefesa(t) : [];
   if (i.f) L.push(...defesasDaFicha(i.f).filter(x => x.on));
-  else if (i.mon) ['res', 'imu', 'vul'].forEach(k => L.push(...defLista(i.mon[k], k, '')));
-  ['res', 'imu', 'vul'].forEach(k => L.push(...defLista(d[k], k, '')));
+  else if (i.mon) ['res', 'imu', 'vul'].forEach(k => L.push(...defesaLista(i.mon[k], k, '')));
+  ['res', 'imu', 'vul'].forEach(k => L.push(...defesaLista(d[k], k, '')));
   efeitosDoToken(t).forEach(e => {
     ['res', 'imu', 'vul'].forEach(k => {
       if (e[k]) L.push({ tp: k, t: tiposDe(e[k]), n: e.n, on: true });
@@ -387,7 +387,7 @@ const NOME_DA_DEFESA = { res: 'Resistência', imu: 'Imunidade', vul: 'Vulnerabil
       : DANOS_FISICOS.every(n => x.t.includes(n))
         ? ['dano físico', ...x.t.filter(n => !DANOS_FISICOS.includes(n))].join(', ')
         : x.t.join(', ');
-function defPainel(f) {
+function defesaPainel(f) {
   const L = defesasDaFicha(f),
     on = L.filter(x => x.on && x.t.length),
     ro = soLeitura && f.id === ID_SO_LEITURA,
@@ -429,20 +429,20 @@ function defPainel(f) {
       ).join('') || '<p class="mute" style="margin:0;font-size:13px">Nada encontrado nas características, ' + 'espécie, talentos e itens em uso.</p>') +
       `</div>` +
       `${(() => {
-        const t = !ro && tokDaFicha(),
-          A_ = t ? auraDef(t) : [];
+        const t = !ro && tokenDaFichaAberta(),
+          A_ = t ? auraDefesa(t) : [];
         return A_.length
           ? `<p style="margin:8px 0 0;font-size:14px">✨ <b>De auras por perto:</b> ` +
               A_.map(x => esc(NOME_DA_DEFESA[x.tp].toLowerCase() + ' a ' + textoDosTiposDeDano(x) + (x.sp ? ' (só de magias)' : '') + ' · ' + x.n)).join('; ') +
               `</p>`
           : '';
       })()}` +
-      `${ignPainel(f, ro)}` +
+      `${ignoraPainel(f, ro)}` +
       (ro ? '' : '<button class="btn sm" data-a="defnova2" style="margin-top:8px">+ Defesa</button>') +
       `</details>`)
   );
 }
-function ignPainel(f, ro) {
+function ignoraPainel(f, ro) {
   const n = ignoraPorAdepto(f),
     S = (f.ignE || []).slice(0, n),
     o = leTipoDeDano('x;' + defesasIgnoradas(f)).ig.filter(x => x[0] !== '^');
@@ -454,7 +454,7 @@ function ignPainel(f, ro) {
           : '<span style="color:var(--acc)">⚠ Escolha o tipo' + (n > 1 ? ' (' + n + ')' : '') + ' para o talento funcionar.</span>') +
         `</p>` +
         (`<div class="chips">` +
-          IGN_EL.map(
+          ELEMENTOS_DO_ADEPTO.map(
             t =>
               `<button class="chip${S.includes(t) ? ' on' : ''}" data-a="ignel" data-v="${t}" aria-pressed="${S.includes(t)}"${ro ? ' disabled' : ''}>${t}</button>`
           ).join('') +
@@ -466,19 +466,19 @@ function ignPainel(f, ro) {
       : '')
   );
 }
-const MAG_DEFESC = { 'proteção contra energia': ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'] },
-  TP_CAOS = ['ácido', 'frio', 'fogo', 'energia', 'elétrico', 'veneno', 'psíquico', 'trovejante'];
+const MAGIA_DEFESC = { 'proteção contra energia': ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'] },
+  PASSAGEM_CAOS = ['ácido', 'frio', 'fogo', 'energia', 'elétrico', 'veneno', 'psíquico', 'trovejante'];
 function tipoPergunta(d) {
   if (!d) return null;
-  const O_ = magOp(d);
+  const O_ = magiaOp(d);
   if (O_) return Object.keys(O_.op);
   const n = d.n.toLowerCase();
-  if (MAG_DEFESC[n]) return MAG_DEFESC[n];
+  if (MAGIA_DEFESC[n]) return MAGIA_DEFESC[n];
   if (d.dado && /escolhid/i.test(d.tipo || '')) {
     const L = tiposDe(d.res);
     return L.length > 1 ? L : ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante', 'veneno', 'radiante', 'necrótico', 'psíquico'];
   }
   return null;
 }
-const tipoSel = id =>
+const tipoSelecionado = id =>
   `<select id="${id}" aria-label="Tipo do dano"><option value="">Tipo: qualquer</option>${TIPOS_DE_DANO.map(t => `<option>${t}</option>`).join('')}</select>`;

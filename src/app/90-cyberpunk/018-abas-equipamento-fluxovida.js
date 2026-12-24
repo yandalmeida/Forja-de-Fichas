@@ -6,5 +6,5 @@ act.cmkAbre = function cmkAbreCarregando(...pedido) {
     .then(() => {
       if (act.cmkAbre !== estaAcao) act.cmkAbre(...pedido);
     })
-    .catch(() => show({ label: 'Mercado Noturno', total: '!', det: 'Não deu para abrir o Mercado Noturno. Confira a internet e tente de novo.' }));
+    .catch(() => mostraRolagem({ label: 'Mercado Noturno', total: '!', det: 'Não deu para abrir o Mercado Noturno. Confira a internet e tente de novo.' }));
 };

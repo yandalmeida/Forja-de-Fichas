@@ -1,7 +1,7 @@
 /* ================= ABAS PAPEL, PERSONAGEM E NOTAS DA FICHA DE CYBERPUNK =================
    A Habilidade do Papel (faixas de nível, regras, kit, quickhacks), a aba Personagem (aparência, visual, lista do papel)
    e o histórico de Pontos de Melhoria. Fazem parte do módulo cpr-abas; no app ficam as tabelas que o combate e a ficha
-   usam (CP_HABILIDADES_DO_SOLO, CP_ESPECIALIDADES, CP_DROGAS, CP_APARENCIA, CP_ATDESC, CP_FUNDOS) e o cartão da NET. O fundo Skyline (SVG grande) entra
+   usam (CP_HABILIDADES_DO_SOLO, CP_ESPECIALIDADES, CP_DROGAS, CP_APARENCIA, CP_DESCRICAO_DO_ATRIBUTO, CP_FUNDOS) e o cartão da NET. O fundo Skyline (SVG grande) entra
    quando o módulo carrega, que é quando uma ficha de Cyberpunk é desenhada. */
 const CP_DV_TEC = [
   ['Barato/Quotidiano', 9, '1 hora'],
@@ -434,7 +434,7 @@ function cpPapelHTML(f, c) {
     'bottom,0 0;background-repeat:repeat-x,no-repeat}';
   document.head.appendChild(st);
 }
-function cpPersoHTML(f) {
+function cpPersonagemHTML(f) {
   const x = f.cp,
     a = x.apar;
   return (
@@ -451,7 +451,7 @@ function cpPersoHTML(f) {
             (fotoEnquadrada === f.id ? ' aria-pressed="true"' : '') +
             '>Ajustar enquadramento</button><button class="btn ghost" data-a="fotorm" style="color:var(--acc)">Remover</button>'
           : '')) +
-    `</div></div>${soLeitura ? '' : fotoAjHTML(f)}<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece` +
+    `</div></div>${soLeitura ? '' : fotoAjudaHTML(f)}<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece` +
     ` no topo da ficha e na lista.</p></div>
  <div class="card cpbox"><h3>Identidade e aparência</h3><div class="cpapar">` +
     CP_APARENCIA.map(([k, n]) => `<label>${n}${cpCampoHTML('apar.' + k, a[k], { lab: n })}</label>`).join('') +
@@ -616,10 +616,10 @@ function precosDoCatalogo() {
 }
 function bancadaHTML(f) {
   const x = f.cp,
-    c = cpCalc(f);
+    c = cpCalcula(f);
   const preco = Math.max(0, Math.round(+bancada.preco) || 0);
   const linha = CP_DV_TEC[linhaDaTabela(preco)];
-  const pericia = cpPerDe(bancada.pericia);
+  const pericia = cpPericiaDe(bancada.pericia);
   const base = c.at.tec + (+x.per[bancada.pericia] || 0) + (+x.esp[bancada.trabalho] || 0) + c.mod;
   const opcoes = (lista, atual) => lista.map(([v, n]) => `<option value="${v}"${v === atual ? ' selected' : ''}>${esc(n)}</option>`).join('');
   const nomes = [...precosDoCatalogo().keys()];
@@ -634,7 +634,7 @@ function bancadaHTML(f) {
     (`<div class="mini"><div><label for="tb-t">Trabalho</label><select id="tb-t" data-tb="trabalho"${soLeitura ? ' disabled' : ''}>` +
       `${opcoes(TRABALHOS_DO_TECH, bancada.trabalho)}</select></div>`) +
     `<div><label for="tb-p">Perícia</label><select id="tb-p" data-tb="pericia"${soLeitura ? ' disabled' : ''}>${opcoes(
-      PERICIAS_DA_BANCADA.map(k => [k, (cpPerDe(k) || [k, k])[1]]),
+      PERICIAS_DA_BANCADA.map(k => [k, (cpPericiaDe(k) || [k, k])[1]]),
       bancada.pericia
     )}</select></div>` +
     (`<div><label for="tb-i">Item</label><input id="tb-i" data-tb="item" list="tecbanc-dl" value="${esc(bancada.item)}" placeholder="Ex.:` +
@@ -671,28 +671,28 @@ Object.assign(act, {
     if (soLeitura) return;
     const f = fichaAberta(),
       x = f.cp,
-      c = cpCalc(f);
+      c = cpCalcula(f);
     const preco = Math.max(0, Math.round(+bancada.preco) || 0);
     if (!preco) return;
     const [categoria, dv, tempo] = CP_DV_TEC[linhaDaTabela(preco)];
     const trabalho = (TRABALHOS_DO_TECH.find(t => t[0] === bancada.trabalho) || [0, 'Trabalho'])[1];
-    const pericia = cpPerDe(bancada.pericia);
+    const pericia = cpPericiaDe(bancada.pericia);
     const termos = [
       ['TEC', c.at.tec],
       [pericia ? pericia[1] : 'perícia', +x.per[bancada.pericia] || 0],
       [trabalho, +x.esp[bancada.trabalho] || 0],
       ...(c.mod ? [['ferimento', c.mod]] : [])
     ];
-    const rolagem = cpRola(termos.reduce((soma, [, v]) => soma + v, 0));
+    const rolagem = cpRolaDado(termos.reduce((soma, [, v]) => soma + v, 0));
     const deuCerto = rolagem.total >= dv;
     const item = bancada.item.trim() || 'item de ' + preco + ' eb';
     if (deuCerto) {
       const material = bancada.trabalho === 'fabric' ? ` · material ${materialDe(preco).toLocaleString('pt-BR')} eb` : '';
       x.lista = x.lista || [];
       x.lista.push({ n: item, t: trabalho, nt: `Pronto em ${tempo} (${categoria}, DV ${dv}, tirou ${rolagem.total})${material}` });
-      cpSalva(f);
+      cpSalvaFicha(f);
     }
-    show({
+    mostraRolagem({
       label: trabalho + ' · ' + item,
       total: rolagem.total,
       det:
@@ -704,4 +704,4 @@ Object.assign(act, {
   }
 });
 
-export { cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersoHTML, cpPmHTML, cpSaudeHTML };
+export { cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersonagemHTML, cpPmHTML, cpSaudeHTML };

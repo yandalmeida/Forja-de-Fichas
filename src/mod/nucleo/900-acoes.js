@@ -6,17 +6,17 @@ Object.assign(act, {
     else rolaLivre(/d/.test(v) ? v : 'd' + v, /d/.test(v) ? v : '1d' + v);
   },
   dano() {
-    const p = pendingDmg;
+    const p = danoEsperando;
     if (!p) return;
     if (p.espera && esperasDaReacao.has(p.espera)) {
       esperasDaReacao.get(p.espera).p = p;
-      sesAvisoTxt('⏳ O alvo pode reagir. O dano sai assim que ele responder.');
-      iniRender();
+      avisaNaMesa('⏳ O alvo pode reagir. O dano sai assim que ele responder.');
+      desenhaIniciativa();
       return;
     }
     if (p.sit && p.sit.length && !p.sitOk) {
       COMBATE.pend = p;
-      sitAbre(p);
+      situacaoAbre(p);
       return;
     }
     if (!p.kind) COMBATE.pend = null;
@@ -27,23 +27,23 @@ Object.assign(act, {
     }
     if (p.kind === 'heal') {
       mudaFicha(f => {
-        f.pv.atual = Math.min(calc(f).pv, f.pv.atual + p.v);
+        f.pv.atual = Math.min(calcula(f).pv, f.pv.atual + p.v);
         if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
       });
-      pendingDmg = null;
+      danoEsperando = null;
       $('#toast').classList.remove('show');
       return;
     }
     if (p.kind === 'conc') {
-      rollConc(p.dc);
+      rolaConcentracao(p.dc);
       return;
     }
     if (p.kind === 'sconc') {
-      pendingDmg = null;
-      sconcRola(p.dc, p.matador);
+      danoEsperando = null;
+      semConcentracaoRola(p.dc, p.matador);
       return;
     }
-    efDanoMuda(p);
+    efeitoDanoMuda(p);
     if (SESSAO && p.alvos && p.alvos.length) {
       try {
         const mis = p.misto && p.misto.length,
@@ -71,7 +71,7 @@ Object.assign(act, {
             });
         }
         MAPA.dnPend = { alvos: p.alvos, atq: p.atq || null, v: r.total, vs, tps, cr: mis ? p.misto : !!p.crit, tipo: r.tipo, de: p.de || meuApelido() };
-        show({
+        mostraRolagem({
           label: p.label + (p.crit && !mis ? ' · crítico!' : ''),
           total: r.total,
           det:
@@ -97,21 +97,21 @@ Object.assign(act, {
     const q = COMBATE.sit && COMBATE.sit.q[b.dataset.v];
     if (q) {
       q.on = !q.on;
-      sitDesenha();
+      situacaoDesenha();
     }
   },
   sitesp(b) {
     const q = COMBATE.sit && COMBATE.sit.q[b.dataset.v];
     if (q) {
       q.v = b.dataset.k;
-      sitDesenha();
+      situacaoDesenha();
     }
   },
   sitefx(b) {
     const q = COMBATE.sit && COMBATE.sit.q[b.dataset.v];
     if (!q) return;
     q.efx = q.efx === b.dataset.k ? '' : b.dataset.k;
-    sitDesenha();
+    situacaoDesenha();
   },
   sitman(b) {
     const S = COMBATE.sit,
@@ -119,7 +119,7 @@ Object.assign(act, {
       k = b.dataset.k;
     if (!q) return;
     q.mn = q.mn === k ? '' : k;
-    sitDesenha();
+    situacaoDesenha();
   },
   sitgol(b) {
     const S = COMBATE.sit,
@@ -129,23 +129,23 @@ Object.assign(act, {
     if (!q) return;
     if (q.g.includes(k)) q.g = q.g.filter(x => x !== k);
     else q.g = o.gmax === 1 ? [k] : [...q.g, k];
-    sitDesenha();
+    situacaoDesenha();
   },
   sitvai(b) {
     const S = COMBATE.sit;
     if (!S) return;
-    closeModal();
+    fechaJanela();
     COMBATE.pend = null;
     if (b.dataset.v === '0') Object.values(S.q).forEach(q => (q.on = false));
-    sitAplica(S.p, S.q);
-    iniRender();
+    situacaoAplica(S.p, S.q);
+    desenhaIniciativa();
   },
   siterro(b) {
     const E_ = COMBATE.sitE,
       x = E_ && E_.L.find(y => y.d.id === b.dataset.v);
     if (!x) return;
     COMBATE.sitE = null;
-    closeModal();
+    fechaJanela();
     gastaDanoExtra([{ res: x.d.gastaAtk }]);
     let v = x.d.hit || 0;
     if (x.d.hitD) v += rolaExpressao(x.d.hitD).total;
@@ -159,17 +159,17 @@ Object.assign(act, {
         mudaFicha(g => {
           g.marcaAlvo = al.length === 1 ? al[0] : null;
         });
-      if (al.length === 1) sesAvisoTxt('🎯 Marca do Caçador em ' + nomeVisto(MAPA.toks.get(al[0])) + ': o dado extra só entra contra ele.');
+      if (al.length === 1) avisaNaMesa('🎯 Marca do Caçador em ' + nomeVisto(MAPA.toks.get(al[0])) + ': o dado extra só entra contra ele.');
     }
     const f0 = fichaAberta(),
-      c0 = calc(f0),
+      c0 = calcula(f0),
       id = b.dataset.v,
       o = danosExtras(f0, c0).find(d => d.id === id);
     if (o && o.liga && !danoExtraLigado(f0, o)) {
       const R_ = recursosDaFicha(f0, c0).find(x => x.id === o.liga),
         livre = R_ ? R_.max - (+(f0.res || {})[o.liga] || 0) : 0;
       if (livre <= 0) {
-        show({ label: o.n, total: '✕', det: 'Sem usos de ' + (R_ ? R_.n : 'recurso') + ' sobrando. Eles voltam no descanso.' });
+        mostraRolagem({ label: o.n, total: '✕', det: 'Sem usos de ' + (R_ ? R_.n : 'recurso') + ' sobrando. Eles voltam no descanso.' });
         return;
       }
       mudaFicha(f => {
@@ -178,7 +178,7 @@ Object.assign(act, {
         f.res = f.res || {};
         f.res[o.liga] = (+f.res[o.liga] || 0) + 1;
       });
-      show({ label: o.n, total: '✓', det: 'Ligado. Gastou 1 ' + R_.n + ' (' + (livre - 1) + ' sobrando). Desligue quando o efeito acabar.' });
+      mostraRolagem({ label: o.n, total: '✓', det: 'Ligado. Gastou 1 ' + R_.n + ' (' + (livre - 1) + ' sobrando). Desligue quando o efeito acabar.' });
       if (id === 'furia' && typeof aoEntrarEmFuria === 'function') aoEntrarEmFuria(); // subclasses de bárbaro (40-ficha/190)
       return;
     }
@@ -201,7 +201,7 @@ Object.assign(act, {
     });
   },
   dxnovo() {
-    modal(
+    abreJanela(
       `<h2>Dano extra personalizado</h2><p class="mute" style="font-size:13px">Para habilidades de homebrew, itens ou magias que somam dano aos ataques com arma.</p>` +
         `<label for="dx-n">Nome</label><input id="dx-n" placeholder="Ex.: Lâmina Flamejante"><label for="dx-e">Dano a somar</label>` +
         `<input id="dx-e" placeholder="Ex.: 1d6 ou 2d8+2"><label for="dx-s">Vale para</label><select id="dx-s">` +
@@ -235,11 +235,11 @@ Object.assign(act, {
     previaDoItem();
   },
   eqsalva() {
-    if (!eqVale()) return;
+    if (!equipamentoVale()) return;
     const h = criacaoAberta,
       fim = () => {
         criacaoAberta = null;
-        closeModal();
+        fechaJanela();
       };
     if (h.modo === 'hb') {
       const o = {
@@ -256,7 +256,7 @@ Object.assign(act, {
           tipo: 'arma',
           base: h.base,
           dado: String(h.dado).trim(),
-          tipo2: eqTd(h),
+          tipo2: equipamentoCelula(h),
           flag: h.flag,
           props: h.props.slice(),
           bonus: +h.bt || 0,
@@ -265,7 +265,7 @@ Object.assign(act, {
         });
       else Object.assign(o, { tipo: 'armd', cat: h.cat, ca: +h.cab || 0 });
       CRIACOES[o.id] = o;
-      persistHB();
+      gravaCriacoes();
       enviaCriacao(o.id);
       registraCriacoes();
       fim();
@@ -273,10 +273,10 @@ Object.assign(act, {
       return;
     }
     const f0 = fichaAberta(),
-      old = h.modo === 'edit' ? eqIdx(f0) : null;
+      old = h.modo === 'edit' ? equipamentoIdx(f0) : null;
     if (h.modo === 'edit' && !old) return fim();
     if (h.tp === 'arma') {
-      const o = eqMonta(h, old),
+      const o = equipamentoMonta(h, old),
         wi = h.i;
       itemNoEditor = null;
       fim();
@@ -290,7 +290,7 @@ Object.assign(act, {
       const f = fichaAberta(),
         k = old ? wi : f.armas.length - 1,
         w = f.armas[k];
-      if (w && usaMun(w) && w.mun === undefined) modal(munModalHTML(f, k));
+      if (w && usaMunicao(w) && w.mun === undefined) abreJanela(municaoJanelaHTML(f, k));
       return;
     }
     const o = {
@@ -298,7 +298,7 @@ Object.assign(act, {
         bonus: +h.ca || 0,
         kg: Math.max(0, +h.kg || 0),
         sintReq: !!h.sint,
-        fx: eqFx(h, old.fx),
+        fx: equipamentoEfeitoVisual(h, old.fx),
         pw: h.pw,
         obs: h.r || ''
       },
@@ -319,7 +319,7 @@ Object.assign(act, {
     });
   },
   novafeat(b) {
-    edtModal('feat', -1, b.dataset.v || '');
+    janelaDeEditar('feat', -1, b.dataset.v || '');
   },
   rmfeat(b) {
     const n = (fichaAberta().feats[+b.dataset.v] || {}).n;
@@ -327,7 +327,7 @@ Object.assign(act, {
       f.feRem = f.feRem || [];
       f.feRem.push(...f.feats.splice(+b.dataset.v, 1));
     });
-    feAvisaRem(n);
+    caracteristicaAvisaRemove(n);
   },
   feapaga(b) {
     mudaFicha(f => {
@@ -336,16 +336,16 @@ Object.assign(act, {
   },
   feacervo(b) {
     const g = $('#ed-g');
-    feAcervoModal(g ? g.value : b.dataset.v || '');
+    caracteristicaAcervoJanela(g ? g.value : b.dataset.v || '');
   },
   feusa(b) {
     const x = filtroDoAcervo.L[+b.dataset.v],
       g = filtroDoAcervo.g;
-    edtModal('feat', -1, g, { n: x.n, t: x.t, ...(/^[cs]:/.test(g) ? {} : { nv: '' }), ...(g ? {} : { de: x.o }) });
+    janelaDeEditar('feat', -1, g, { n: x.n, t: x.t, ...(/^[cs]:/.test(g) ? {} : { nv: '' }), ...(g ? {} : { de: x.o }) });
   },
   resrem() {
     const e = caracteristicaEditada;
-    closeModal();
+    fechaJanela();
     mudaFicha(f => {
       f.rsx = f.rsx || {};
       f.rsx[e.id] = { ...(f.rsx[e.id] || {}), off: e.o.n };
@@ -355,10 +355,10 @@ Object.assign(act, {
     const h = CRIACOES[criacaoAberta.id];
     h.deleted = true;
     h.updatedAt = Date.now();
-    persistHB();
+    gravaCriacoes();
     enviaCriacao(h.id);
     registraCriacoes();
-    closeModal();
+    fechaJanela();
     criacaoAberta = null;
     renderOficina();
   },
@@ -412,14 +412,18 @@ Object.assign(act, {
     fecharLogin();
     // saiu do modo visitante: da apresentação, segue para o sistema escolhido (30-telas/015)
     marcaVisitante(false);
-    if (view === 'entrada') go('inicio');
-    show({ label: 'Sem conta', total: '✓', det: 'Suas fichas ficam salvas neste navegador. Use o botão Entrar no topo quando quiser criar uma conta.' });
+    if (view === 'entrada') vaiPara('inicio');
+    mostraRolagem({
+      label: 'Sem conta',
+      total: '✓',
+      det: 'Suas fichas ficam salvas neste navegador. Use o botão Entrar no topo quando quiser criar uma conta.'
+    });
   },
   entrarconta() {
-    authSupa(false);
+    authSupabase(false);
   },
   criarconta() {
-    authSupa(true);
+    authSupabase(true);
   },
   esquecisenha() {
     pedirNovaSenha();
@@ -441,8 +445,8 @@ Object.assign(act, {
     try {
       const r = await SUPABASE.auth.updateUser({ password: senha });
       if (r.error) throw r.error;
-      closeModal();
-      show({ label: 'Senha nova', total: '✓', det: 'Pronto. Use a senha nova da próxima vez que entrar.' });
+      fechaJanela();
+      mostraRolagem({ label: 'Senha nova', total: '✓', det: 'Pronto. Use a senha nova da próxima vez que entrar.' });
     } catch (e) {
       msg.textContent = /same|different/i.test(e.message || '')
         ? 'A senha nova precisa ser diferente da antiga.'
@@ -450,10 +454,10 @@ Object.assign(act, {
     }
   },
   sairconta() {
-    sairSupa();
+    sairSupabase();
   },
   biusa() {
-    const t = tokDaFicha(),
+    const t = tokenDaFichaAberta(),
       e = t && efeitosDoToken(t).find(x => x.bi);
     if (!e || !ultimaInspiracao) return;
     const r = rolaExpressao('1' + e.bi),
@@ -461,8 +465,8 @@ Object.assign(act, {
     ultimaInspiracao = null;
     tiraEfeito(t.id, [e.id]);
     const O = { label: U.l + ' + Inspiração de Bardo', total: U.t + r.total, det: esc('Era ' + U.t + '; somou ' + r.total + ' (' + e.bi + ').') };
-    show({ ...O, mudo: true });
-    sesPublica(O);
+    mostraRolagem({ ...O, mudo: true });
+    publicaNaMesa(O);
   },
   defuso(b) {
     mudaFicha(f => {
@@ -484,7 +488,7 @@ Object.assign(act, {
   defedit(b) {
     const f = fichaAberta(),
       x = f.defesa[+b.dataset.v];
-    if (x) abreEditorDeItem(eqDef(x, +b.dataset.v));
+    if (x) abreEditorDeItem(equipamentoDefesa(x, +b.dataset.v));
   },
   armativa(b) {
     mudaFicha(f => {
@@ -496,7 +500,7 @@ Object.assign(act, {
     const f = fichaAberta(),
       i = +b.dataset.v,
       w = f.armas[i];
-    if (w) abreEditorDeItem(eqArma(w, 'edit', i));
+    if (w) abreEditorDeItem(equipamentoArma(w, 'edit', i));
   },
   eqsint(b) {
     const f = fichaAberta(),
@@ -504,7 +508,7 @@ Object.assign(act, {
       x = arr[+b.dataset.v];
     if (!x) return;
     if (!x.sint && itensSintonizados(f) >= 3) {
-      show({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
+      mostraRolagem({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
       return;
     }
     mudaFicha(f => {
@@ -515,9 +519,9 @@ Object.assign(act, {
   iteq(b) {
     mudaFicha(f => {
       const x = f.itens[+b.dataset.v];
-      const old = calc(f).pv;
+      const old = calcula(f).pv;
       x.eq = !x.eq;
-      const nw = calc(f).pv;
+      const nw = calcula(f).pv;
       if (nw > old) f.pv.atual += nw - old;
     });
   },
@@ -525,14 +529,14 @@ Object.assign(act, {
     const f = fichaAberta(),
       x = f.itens[+b.dataset.v];
     if (!x.sint && itensSintonizados(f) >= 3) {
-      show({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
+      mostraRolagem({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
       return;
     }
     mudaFicha(f => {
-      const old = calc(f).pv;
+      const old = calcula(f).pv;
       x.sint = !x.sint;
       if (x.sint) x.eq = true;
-      const nw = calc(f).pv;
+      const nw = calcula(f).pv;
       if (nw > old) f.pv.atual += nw - old;
     });
   },
@@ -548,8 +552,8 @@ Object.assign(act, {
     const cd = d.cd ? ` · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[d.cd.split(' ')[0]]]} CD ${d.cd.split(' ')[1]}` : '';
     if (d.dano) {
       const r = rolaExpressao(d.dano);
-      show({ label: x.n + cd, total: r.total, det: r.det + (d.cd ? ` · metade: ${Math.floor(r.total / 2)}` : '') });
-    } else show({ label: x.n, total: d.cd ? 'CD ' + d.cd.split(' ')[1] : '✦', det: esc(d.r) });
+      mostraRolagem({ label: x.n + cd, total: r.total, det: r.det + (d.cd ? ` · metade: ${Math.floor(r.total / 2)}` : '') });
+    } else mostraRolagem({ label: x.n, total: d.cd ? 'CD ' + d.cd.split(' ')[1] : '✦', det: esc(d.r) });
   },
   itusar(b) {
     const f = fichaAberta(),
@@ -558,12 +562,12 @@ Object.assign(act, {
       d = TALENTOS_E_ITENS.I[x.k];
     const r = rolaExpressao(d.uso);
     mudaFicha(f => {
-      f.pv.atual = Math.min(calc(f).pv, f.pv.atual + r.total);
+      f.pv.atual = Math.min(calcula(f).pv, f.pv.atual + r.total);
       if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
       x.q = (+x.q || 1) - 1;
       if (x.q <= 0) f.itens.splice(i, 1);
     });
-    show({ label: x.n, total: '+' + r.total, det: r.det + ' · PV aplicados' });
+    mostraRolagem({ label: x.n, total: '+' + r.total, det: r.det + ' · PV aplicados' });
   },
   itq(b) {
     mudaFicha(f => {
@@ -574,18 +578,18 @@ Object.assign(act, {
     });
   },
   ipslot(b) {
-    closeModal();
-    pwUsa(b.dataset.v, b.dataset.k);
+    fechaJanela();
+    usaPoder(b.dataset.v, b.dataset.k);
   },
   pwadd() {
     poderesEditados.push({ id: uid(), n: '', ac: 'ac', ef: '', v: '', nv: 0, max: 1, rest: 'longo' });
-    pwRe();
+    redesenhaPoderes();
     const L = document.querySelectorAll('[data-pw$=".n"]');
     if (L.length) L[L.length - 1].focus();
   },
   pwrm(b) {
     poderesEditados.splice(+b.dataset.v, 1);
-    pwRe();
+    redesenhaPoderes();
   },
   itcg(b) {
     mudaFicha(f => {
@@ -596,7 +600,7 @@ Object.assign(act, {
   itrm(b) {
     mudaFicha(f => {
       f.itens.splice(+b.dataset.v, 1);
-      if (f.pv.atual > calc(f).pv) f.pv.atual = calc(f).pv;
+      if (f.pv.atual > calcula(f).pv) f.pv.atual = calcula(f).pv;
     });
   },
   gnovo() {
@@ -643,7 +647,7 @@ Object.assign(act, {
     const n = fichaAberta().grupos[+b.dataset.g].notas[+b.dataset.i],
       u = n && n.im && n.im[+b.dataset.k];
     if (!u) return;
-    modal(
+    abreJanela(
       `<h3>${esc(n.t || 'Anotação')}</h3><img src="${imagemSegura(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)">` +
         `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
         `</div>`
@@ -680,12 +684,12 @@ Object.assign(act, {
   },
   edesconde() {
     const e = caracteristicaEditada;
-    closeModal();
+    fechaJanela();
     act.ferem({ dataset: { k: e.k, n: edicaoDaCaracteristica(fichaAberta(), e.k).n || e.nome } });
   },
   resrest() {
     const e = caracteristicaEditada;
-    closeModal();
+    fechaJanela();
     mudaFicha(f => {
       if (f.rsx) delete f.rsx[e.id];
     });
@@ -695,7 +699,7 @@ Object.assign(act, {
       n = $('#ed-n').value.trim(),
       u = leUsos();
     if (!u) return;
-    closeModal();
+    fechaJanela();
     mudaFicha(f => {
       if (e.prop) {
         for (const k in f.fe || {})
@@ -709,12 +713,12 @@ Object.assign(act, {
             if (n) t.n = n;
           }
         });
-      } else rsxGrava(f, e.o, n || e.o.n, u);
+      } else gravaResumoEditado(f, e.o, n || e.o.n, u);
     });
   },
   edrestaura() {
     const e = caracteristicaEditada;
-    closeModal();
+    fechaJanela();
     mudaFicha(f => {
       if (e.tipo === 'txt') {
         if (f.txt) delete f.txt[e.k];
@@ -732,7 +736,7 @@ Object.assign(act, {
         v = $('#ed-us').value,
         u = v === 'nao' ? {} : leUsos();
       if (!u) return;
-      closeModal();
+      fechaJanela();
       mudaFicha(f => {
         f.txt = f.txt || {};
         if (txt === e.orig) delete f.txt[e.k];
@@ -750,7 +754,7 @@ Object.assign(act, {
           if (r) {
             if (!pad || pad.id !== r.id) x.rid = r.id;
             const mesmo = pad && pad.id === r.id;
-            rsxGrava(f, r, mesmo ? ((n || e.nome) === e.nome ? r.n : n) : ((f.rsx || {})[r.id] || {}).n || r.n, u);
+            gravaResumoEditado(f, r, mesmo ? ((n || e.nome) === e.nome ? r.n : n) : ((f.rsx || {})[r.id] || {}).n || r.n, u);
           }
         }
         if (Object.keys(x).length) f.fe[e.k] = x;
@@ -771,14 +775,20 @@ Object.assign(act, {
     }
     const cafx = $('#ed-ca') ? $('#ed-ca').value : 0;
     const ix = $('#ed-kg')
-      ? { kg: Math.max(0, +$('#ed-kg').value || 0), mx: Math.max(0, +$('#ed-cg').value || 0), sr: $('#ed-sr').checked, fx: fxLer('itx', null), pw: lePoderes() }
+      ? {
+          kg: Math.max(0, +$('#ed-kg').value || 0),
+          mx: Math.max(0, +$('#ed-cg').value || 0),
+          sr: $('#ed-sr').checked,
+          fx: lePreferenciaDeEfeitos('itx', null),
+          pw: lePoderes()
+        }
       : null;
     if (ix && !ix.pw) return;
     const e = caracteristicaEditada,
       txt = $('#ed-t').value,
       n = $('#ed-n') ? $('#ed-n').value.trim() : '',
       lv = $('#ed-l') ? $('#ed-l').value : '';
-    closeModal();
+    fechaJanela();
     if (e.tipo === 'tal') {
       const f = fichaAberta(),
         t = f.tl[e.i];
@@ -787,12 +797,12 @@ Object.assign(act, {
         if (n) h.nome = n;
         h.r = txt;
         h.updatedAt = Date.now();
-        persistHB();
+        gravaCriacoes();
         registraCriacoes();
         if (typeof enviaCriacao === 'function') enviaCriacao(h.id);
         if (n) t.n = n;
         delete t.rx;
-        save(f);
+        salvaFicha(f);
         renderFicha();
       } else
         mudaFicha(f => {
@@ -833,7 +843,7 @@ Object.assign(act, {
         const h = CRIACOES[x.k.slice(3)];
         h.r = txt;
         h.updatedAt = Date.now();
-        persistHB();
+        gravaCriacoes();
         registraCriacoes();
         if (typeof enviaCriacao === 'function') enviaCriacao(h.id);
       } else x.obs = txt;
@@ -860,7 +870,7 @@ Object.assign(act, {
           x.cg = Math.min(+x.cg || 0, mx) || mx;
         }
       }
-      save(f);
+      salvaFicha(f);
       renderFicha();
     }
   },
@@ -917,11 +927,11 @@ Object.assign(act, {
     const i = $('#comp-l');
     try {
       navigator.clipboard.writeText(i.value).then(
-        () => show({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' }),
+        () => mostraRolagem({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' }),
         () => {
           i.select();
           document.execCommand('copy');
-          show({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' });
+          mostraRolagem({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' });
         }
       );
     } catch (e) {
@@ -935,14 +945,14 @@ Object.assign(act, {
   munlig(b) {
     const f = fichaAberta(),
       i = +b.dataset.v;
-    if (f && f.armas[i]) modal(munModalHTML(f, i));
+    if (f && f.armas[i]) abreJanela(municaoJanelaHTML(f, i));
   },
   munok(b) {
     const i = +b.dataset.v,
       v = $('#mu-s').value,
       n = $('#mu-n').value.trim() || 'Munição',
       q = Math.max(0, Math.min(9999, Math.floor(+$('#mu-q').value || 0)));
-    closeModal();
+    fechaJanela();
     mudaFicha(f => {
       const w = f.armas[i];
       if (!w) return;
@@ -959,7 +969,7 @@ Object.assign(act, {
       } else {
         x = f.itens[+v.slice(1)];
         if (!x) return;
-        munPrepara(x);
+        municaoPrepara(x);
       }
       w.mun = x.mid;
     });
@@ -984,10 +994,10 @@ Object.assign(act, {
         x.mg = 0;
       }
     });
-    if (r) show({ label: nm, total: '+' + r, det: 'Metade do que foi disparado, recuperada.' });
+    if (r) mostraRolagem({ label: nm, total: '+' + r, det: 'Metade do que foi disparado, recuperada.' });
   },
   munsem() {
-    closeModal();
+    fechaJanela();
     const g = COMBATE.munGo;
     COMBATE.munGo = null;
     COMBATE.semMun = true;
@@ -1023,7 +1033,7 @@ Object.assign(act, {
       k = +b.dataset.k || 1;
     p.foi.push(...ids);
     if (p.alvos.every(id => p.foi.includes(id))) p.ok = 1;
-    setTimeout(iniRender, 0);
+    setTimeout(desenhaIniciativa, 0);
     ids.forEach(id =>
       danoAplica(
         id,
@@ -1038,11 +1048,11 @@ Object.assign(act, {
     );
     if (p.cura && +p.nv >= 1) vinculoVital(ids, p, k);
     if (p.cura && p.cv && !p.cvOk) {
-      const eu = tokDaFicha();
+      const eu = tokenDaFichaAberta();
       if (eu && ids.some(id => id !== eu.id)) {
         p.cvOk = 1;
         danoAplica(eu.id, p.cv, '', 'Curandeiro Abençoado', true);
-        sesAvisoTxt('✨ Curandeiro Abençoado: você recupera ' + p.cv + ' PV.');
+        avisaNaMesa('✨ Curandeiro Abençoado: você recupera ' + p.cv + ' PV.');
       }
     }
     b.disabled = true;
@@ -1082,7 +1092,7 @@ Object.assign(act, {
     if (criacaoAberta && criacaoAberta.tipo === 'eq') itemNoEditor = null;
     else refDoEditor = null;
     criacaoAberta = null;
-    closeModal();
+    fechaJanela();
   },
   ietipo(b) {
     criacaoAberta.tp = b.dataset.v;
@@ -1130,15 +1140,15 @@ Object.assign(act, {
   },
   iesalva() {
     const naF = criacaoAberta._f && !CRIACOES[criacaoAberta.id],
-      o = ieFecha();
+      o = efeitoDeItemFecha();
     if (!o) return;
     CRIACOES[o.id] = o;
-    persistHB();
+    gravaCriacoes();
     registraCriacoes();
     if (typeof enviaCriacao === 'function') enviaCriacao(o.id);
     refDoEditor = null;
     criacaoAberta = null;
-    closeModal();
+    fechaJanela();
     if (!naF) {
       if (view === 'oficina') renderOficina();
       return;
@@ -1147,7 +1157,7 @@ Object.assign(act, {
     mudaFicha(f => {
       if (eqT) {
         atualizaDefesas(f);
-        eqDeHB(f, CRIACOES[o.id]);
+        equipamentoDeCriacao(f, CRIACOES[o.id]);
         return;
       }
       adicionaItem(f, 'hb_' + o.id);
@@ -1159,7 +1169,7 @@ Object.assign(act, {
         } else if (it && !o.sint && (o.pw.length || (TALENTOS_E_ITENS.I['hb_' + o.id] || {}).fx)) it.eq = true;
       }
     });
-    show({
+    mostraRolagem({
       label: esc(o.nome),
       total: '✦',
       det:
@@ -1170,7 +1180,7 @@ Object.assign(act, {
   invgedit(b) {
     const f = fichaAberta(),
       g = f.invGrupos.find(x => x.id === b.dataset.v);
-    if (g) invgModal(f, g);
+    if (g) invgJanela(f, g);
   },
   invgok(b) {
     const n = $('#ig-n').value.trim().slice(0, 40);
@@ -1182,13 +1192,13 @@ Object.assign(act, {
       tipos = [...document.querySelectorAll('.igt:checked')].map(x => x.value),
       gid = b.dataset.g,
       mv = b.dataset.m;
-    closeModal();
+    fechaJanela();
     mudaFicha(f => {
       atualizaGruposDoInventario(f);
       let g = gid && f.invGrupos.find(x => x.id === gid);
       if (g) {
         g.n = n;
-        g.pai = gDesc(f, g.id).has(pai) ? g.pai : pai;
+        g.pai = gDescricao(f, g.id).has(pai) ? g.pai : pai;
         g.tipos = tipos;
       } else {
         g = { id: uid(), n, pai, tipos };

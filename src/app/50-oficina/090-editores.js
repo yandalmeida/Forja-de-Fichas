@@ -1,4 +1,4 @@
-/* Editores das criações: modelo de cada tipo, espécie e o editor geral (renderHbe) */
+/* Editores das criações: modelo de cada tipo, espécie e o editor geral (desenhaEditorDeCriacao) */
 function criacaoNova(t) {
   const sw = modoDoSite() === 'sw5e';
   const b = { id: uid(), tipo: t, nome: '', ...(sw && !TIPOS_DE_TODOS_OS_MUNDOS.includes(t) ? { mundo: 'sw5e' } : {}) };
@@ -40,6 +40,6 @@ function criacaoNova(t) {
   if (t === 'arma') Object.assign(b, { dado: '1d8', tipo2: 'cortante', flag: '', props: [], bonus: 0, bdano: 0, kg: 1, sintReq: false, r: '' });
   if (t === 'armd') Object.assign(b, { cat: 'm', ca: 14, kg: 10, r: '' });
   if (t === 'item') Object.assign(b, { kg: 0, sint: false, ca: 0, sv: 0, setA: '', setV: 0, uso: '', cargas: 0, r: '' });
-  if (sw) swNovoHB(b); // SW5e: regras de 2014, classe e escola do SW5e, Básico Galáctico, dano de energia
+  if (sw) swNovoCriacao(b); // SW5e: regras de 2014, classe e escola do SW5e, Básico Galáctico, dano de energia
   return b;
 }

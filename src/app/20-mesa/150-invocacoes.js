@@ -1,7 +1,7 @@
 /* ---- invocações: Invocar Fera, Fada, Morto-Vivo, Elemental, Celestial, Aberração, Constructo, Corruptor e Gerado das Sombras.
    Conjurar na mesa cria o token do espírito ao lado de quem conjurou, com a ficha montada no formato dos monstros (dados.mon):
    CA, PV, ataques e ataques múltiplos escalam com o círculo usado. O espírito some quando a concentração acaba ou quando
-   chega a 0 PV (concMinha). Dados do token: invDe (ficha), invMag (magia), invSrc (token de quem conjurou), ts.
+   chega a 0 PV (cuidaDaMinhaConcentracao). Dados do token: invDe (ficha), invMag (magia), invSrc (token de quem conjurou), ts.
    Fichas tiradas dos textos próprios do site (magtxt.js). ---- */
 const MAGIAS_DE_INVOCAR = {
   'invocar fera': {
@@ -278,7 +278,7 @@ const MAGIAS_DE_INVOCAR = {
     ac: [{ n: 'Rasgo Gélido', d: '1d12', k: 3, td: 'Frio' }]
   }
 };
-const INV_EN = {
+const INVOCACAO_EN = {
   'summon beast': 'invocar fera',
   'summon fey': 'invocar fada',
   'summon undead': 'invocar morto-vivo',
@@ -289,10 +289,10 @@ const INV_EN = {
   'summon fiend': 'invocar corruptor',
   'summon shadowspawn': 'invocar gerado das sombras'
 };
-const invChave = n => {
+const invocacaoChave = n => {
   n = String(n || '')
     .trim()
     .toLowerCase();
-  return MAGIAS_DE_INVOCAR[n] ? n : INV_EN[n] || null;
+  return MAGIAS_DE_INVOCAR[n] ? n : INVOCACAO_EN[n] || null;
 };
 /* ficha do espírito no formato dos monstros (o mesmo de srdmon.js), para o card e os ataques do token funcionarem como os de um monstro */

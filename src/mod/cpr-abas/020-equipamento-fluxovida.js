@@ -71,7 +71,7 @@ function cpEquipHTML(ficha, partes, seletor) {
     `${desativa}></label>
     <label>Moradia <input data-cp="casa" list="cpcasa-dl" value="${esc(dados.casa)}" aria-label="Moradia"` +
     `${desativa}></label></div>${custoDoMesHTML(dados)}</div>`;
-  return `${mercado}<div class="cpeq">${armas}${armadura}<div class="card cpbox cpeq-veic">${cpVeicHTML(ficha)}</div>
+  return `${mercado}<div class="cpeq">${armas}${armadura}<div class="card cpbox cpeq-veic">${cpVeiculoHTML(ficha)}</div>
     <div class="cpduas">${equipamento}${recursos}</div></div>`;
 }
 
@@ -157,8 +157,8 @@ Object.assign(act, {
       valor = +botao.dataset.v || 0;
     if (!valor) return;
     f.cp.eb = (+f.cp.eb || 0) - valor;
-    cpSalva(f);
-    show({
+    cpSalvaFicha(f);
+    mostraRolagem({
       label: 'Mês pago · ' + (f.nome || ''),
       total: '−' + valor.toLocaleString('pt-BR'),
       det: 'Moradia e comida do mês. Sobrou ' + f.cp.eb.toLocaleString('pt-BR') + ' eb.'
@@ -168,7 +168,7 @@ Object.assign(act, {
     if (soLeitura) return;
     const ficha = fichaAberta();
     ficha.cp.fluxo[botao.dataset.k] = cpFluxoSorteia(botao.dataset.k);
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   },
   /* rola de uma vez todos os campos vazios de um cartão */
   cpFluxoVazios(botao) {
@@ -181,7 +181,7 @@ Object.assign(act, {
       .forEach(chave => {
         ficha.cp.fluxo[chave] = cpFluxoSorteia(chave);
       });
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   }
 });
 

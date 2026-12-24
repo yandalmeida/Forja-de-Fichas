@@ -7,7 +7,7 @@ const TIPOS_DE_DESLOCAMENTO = [
   ['escal', 'Escalada'],
   ['cav', 'Escavação']
 ];
-function espInject(h, k) {
+function especieInject(h, k) {
   const nm = (h.nome || 'Espécie').trim(),
     mov = {};
   TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {

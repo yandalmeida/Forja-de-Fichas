@@ -29,7 +29,7 @@ const cpGranadasComoArmas = f =>
   CP_GRANADAS.map((x, j) => [-10 - j, x])
     .filter(([, x]) => (+(f.cp.gran || {})[x[0]] || 0) > 0)
     .map(([i, x]) => [i, { n: 'Arremessar granada: ' + x[1] + ' (' + f.cp.gran[x[0]] + ')', per: 'atletismo', tp: 'arremesso', gk: x[0], dano: x[2] }]);
-const cpGranSelHTML = pnj =>
+const cpGranSelecionadoHTML = pnj =>
   `<label class="cpatqw">` +
   (pnj ? 'Tipo de granada <small>se for lança-granadas ou arremesso</small>' : 'Granada carregada') +
   `<select id="cpq-g">` +
@@ -67,7 +67,7 @@ function cpGranHTML(f) {
 }
 Object.assign(act, {
   cpCobPre(b) {
-    const x = CP_COB_EX[+b.dataset.v];
+    const x = CP_COBERTURA_EXEMPLOS[+b.dataset.v];
     if (!x) return;
     $('#cb-n').value = x[0];
     $('#cb-m').value = x[1];
@@ -78,12 +78,12 @@ Object.assign(act, {
       hp = Math.round(+$('#cb-hp').value || 0),
       m = $('#cb-m').value;
     if (hp < 1) {
-      sesAvisoTxt('Isso não para uma bala: sem PV não é cobertura.');
+      avisaNaMesa('Isso não para uma bala: sem PV não é cobertura.');
       return;
     }
     b.disabled = true;
-    const ok = await mpNovoTok({ dono: usuarioLogado.id, nome: n, cor: '#6b7280', tam: +$('#cb-t').value || 1, dados: { cob: { m }, hp, max: hp, ca: 0 } });
-    if (ok) closeModal();
+    const ok = await novoToken({ dono: usuarioLogado.id, nome: n, cor: '#6b7280', tam: +$('#cb-t').value || 1, dados: { cob: { m }, hp, max: hp, ca: 0 } });
+    if (ok) fechaJanela();
     else b.disabled = false;
   },
   cpGran(b) {
@@ -92,7 +92,7 @@ Object.assign(act, {
       k = b.dataset.k;
     if (!CP_GRANADAS.some(x => x[0] === k)) return;
     f.cp.gran[k] = Math.max(0, Math.min(99, (+f.cp.gran[k] || 0) + (+b.dataset.d || 0)));
-    cpSalva(f);
+    cpSalvaFicha(f);
   },
   cpGranAdd() {
     if (soLeitura) return;
@@ -100,6 +100,6 @@ Object.assign(act, {
       k = ($('#cpGranSel') || {}).value;
     if (!CP_GRANADAS.some(x => x[0] === k)) return;
     f.cp.gran[k] = Math.min(99, (+f.cp.gran[k] || 0) + 1);
-    cpSalva(f);
+    cpSalvaFicha(f);
   }
 });

@@ -4,7 +4,7 @@ function cpNetCarnalNaRodada() {
 }
 function cpNetComecaAPor(pedido) {
   cpNetPondo = pedido;
-  closeModal();
+  fechaJanela();
   let aviso = $('#netpoe');
   if (!aviso) {
     aviso = document.createElement('div');
@@ -40,7 +40,7 @@ function cpPelaNet(fonte) {
 }
 function cpBaseRede(ficha, tipo, rajada) {
   const pericia = rajada ? 'automatica' : CP_PERICIA_DO_TIPO[tipo] || 'armas_curtas';
-  const calculo = cpCalc(ficha);
+  const calculo = cpCalcula(ficha);
   const nivel = +ficha.cp.per[pericia] || 0;
   const atributo = tipo === 'branca' || tipo === 'briga' || tipo === 'marcial' ? 'des' : 'ref';
   return {
@@ -48,28 +48,28 @@ function cpBaseRede(ficha, tipo, rajada) {
     mod: calculo.mod,
     termos: [
       [atributo.toUpperCase(), calculo.at[atributo]],
-      [(cpPerDe(pericia) || [0, pericia])[1], nivel]
+      [(cpPericiaDe(pericia) || [0, pericia])[1], nivel]
     ]
   };
 }
 /* munição gasta pela NET fica no estado do netrunner (o jogador não grava no token da torreta) */
-function cpNetMunUsada(idToken, indice) {
-  const meu = aoeMeuTok();
+function cpNetMunicaoUsada(idToken, indice) {
+  const meu = meuTokenNaCena();
   return (((meu && meu.dados && meu.dados.net) || {}).mun || {})[idToken + '-' + indice] || 0;
 }
-function cpNetMunGasta(idToken, indice, quantas) {
-  const meu = aoeMeuTok();
+function cpNetMunicaoGasta(idToken, indice, quantas) {
+  const meu = meuTokenNaCena();
   const estado = meu && meu.dados && meu.dados.net;
   if (!estado) return;
   const chave = idToken + '-' + indice;
-  mpDadosSalva(meu, { net: { ...estado, mun: { ...(estado.mun || {}), [chave]: ((estado.mun || {})[chave] || 0) + quantas } } });
+  salvaDadosDoToken(meu, { net: { ...estado, mun: { ...(estado.mun || {}), [chave]: ((estado.mun || {})[chave] || 0) + quantas } } });
 }
 function cpRedeArmasHTML(fonte, armas, escolhida, ficha) {
   if (!armas.length) return '<p class="mute">Esta defesa não tem arma cadastrada (o mestre põe no painel do PNJ).</p>';
   const opcoes = armas
     .map((arma, i) => {
       const conta = cpBaseRede(ficha, arma.tp);
-      const sobra = arma.cap ? Math.max(0, (+arma.mun || 0) - cpNetMunUsada(fonte.id, i)) + '/' + arma.cap : '';
+      const sobra = arma.cap ? Math.max(0, (+arma.mun || 0) - cpNetMunicaoUsada(fonte.id, i)) + '/' + arma.cap : '';
       return `<option value="${i}"${escolhida === arma ? ' selected' : ''}>${esc(arma.n)} · ${esc(arma.dano)} · sua base ${conta.base}${sobra ? ' · ' + sobra : ''}</option>`;
     })
     .join('');
@@ -83,12 +83,12 @@ function cpRedeResolve(fonte, rajada) {
   const indice = +($('#cpq-w') || {}).value;
   const arma = ((fonte.dados || {}).armas || [])[indice];
   if (!ficha || !ehCpr(ficha) || !arma) {
-    sesAvisoTxt('Escolha uma arma da defesa.');
+    avisaNaMesa('Escolha uma arma da defesa.');
     return null;
   }
-  const sobra = arma.cap ? (+arma.mun || 0) - cpNetMunUsada(fonte.id, indice) : null;
+  const sobra = arma.cap ? (+arma.mun || 0) - cpNetMunicaoUsada(fonte.id, indice) : null;
   if (arma.cap && sobra <= 0) {
-    sesAvisoTxt('Sem munição na ' + arma.n + '.');
+    avisaNaMesa('Sem munição na ' + arma.n + '.');
     return null;
   }
   const conta = cpBaseRede(ficha, arma.tp, rajada);
@@ -103,7 +103,7 @@ function cpRedeResolve(fonte, rajada) {
     },
     base: conta.base + conta.mod,
     termos: [...conta.termos, ...(conta.mod ? [['ferimento', conta.mod]] : [])],
-    gasta: arma.cap ? (quantas = 1) => cpNetMunGasta(fonte.id, indice, quantas) : null,
+    gasta: arma.cap ? (quantas = 1) => cpNetMunicaoGasta(fonte.id, indice, quantas) : null,
     mun: sobra
   };
 }
@@ -114,33 +114,33 @@ Object.assign(act, {
   },
   /* Scanner: Ação Carnal, Interface + 1d10; o app do mestre revela os pontos escondidos com DV abaixo do resultado */
   async cpNetScanner() {
-    const meu = aoeMeuTok();
+    const meu = meuTokenNaCena();
     const ficha = cpNetMinhaFicha();
     if (!meu || !cpNetEhNetrunner(ficha)) return;
-    if (cpNetChaveDaRodada() && !(typeof iniVezTok === 'function' && iniVezTok(meu))) {
-      sesAvisoTxt('Espere a sua vez na iniciativa.');
+    if (cpNetChaveDaRodada() && !(typeof ehAVezDoToken === 'function' && ehAVezDoToken(meu))) {
+      avisaNaMesa('Espere a sua vez na iniciativa.');
       return;
     }
     if (!cpNetPodeCarnal()) return;
-    const calculo = cpCalc(ficha);
-    const rolagem = cpRola(+ficha.cp.hab + calculo.mod);
+    const calculo = cpCalcula(ficha);
+    const rolagem = cpRolaDado(+ficha.cp.hab + calculo.mod);
     const termos = [['Interface', +ficha.cp.hab], ...(calculo.mod ? [['ferimento', calculo.mod]] : [])];
     /* só o mestre sabe onde ficam os pontos escondidos: o app dele revela no mapa o que este resultado alcança */
-    show({
+    mostraRolagem({
       label: '🔎 Scanner (Ação Carnal)',
       total: rolagem.total,
       det: cpConta(rolagem, termos) + '<br>Se houver um ponto escondido ao alcance deste resultado, ele aparece no mapa.',
       mudo: true
     });
-    sesPublica({ label: '🔎 Scanner de ' + ficha.nome, total: rolagem.total, det: 'Procurando pontos de acesso da NET.', mudo: false });
+    publicaNaMesa({ label: '🔎 Scanner de ' + ficha.nome, total: rolagem.total, det: 'Procurando pontos de acesso da NET.', mudo: false });
     const marca = Date.now();
-    await mpDadosSalva(meu, { scan: { t: marca, v: rolagem.total } });
+    await salvaDadosDoToken(meu, { scan: { t: marca, v: rolagem.total } });
     /* o mestre responde no registro; sem resposta, a mesa dele provavelmente está fechada */
     setTimeout(() => {
       const respondeu = (typeof rolagensDaMesa !== 'undefined' ? rolagensDaMesa : []).some(
         r => /Scanner de/.test(r.label || '') && /Achou|Nenhum ponto/.test(r.det || '') && (Date.parse(r.created_at || '') || marca) >= marca - 60000
       );
-      if (!respondeu) sesAvisoTxt('O Scanner precisa do mestre com a mesa aberta para revelar pontos escondidos. Peça para ele abrir a mesa.');
+      if (!respondeu) avisaNaMesa('O Scanner precisa do mestre com a mesa aberta para revelar pontos escondidos. Peça para ele abrir a mesa.');
     }, 20000);
   },
   cpNetApagaFogo() {
@@ -154,6 +154,6 @@ Object.assign(act, {
         cpNetModulo = net;
         net.conectarPeloMapa(botao.dataset.id);
       })
-      .catch(() => sesAvisoTxt('Não deu para carregar a NET. Recarregue a página.'));
+      .catch(() => avisaNaMesa('Não deu para carregar a NET. Recarregue a página.'));
   }
 });

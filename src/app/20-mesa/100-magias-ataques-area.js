@@ -85,7 +85,7 @@ const areaMarcaSozinha = () => {
   }
 };
 
-function aoeMeuTok() {
+function meuTokenNaCena() {
   return [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id) || null;
 }
-const RX_CANTO = /^(bola de fogo|chuva de meteoro)/i;
+const MAGIAS_QUE_DOBRAM_ESQUINAS = /^(bola de fogo|chuva de meteoro)/i;

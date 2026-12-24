@@ -7,19 +7,19 @@ function invocacaoDaEdicao(f, x) {
   if (f.sis === 'hb') return true;
   return pacoteLiberado(f, { pk: x.pk }, true) || pacoteLiberado(f, { pk: x.pk + '14' }, true);
 }
-function invOf(f) {
+function invocacaoOf(f) {
   const I = window.INV || {};
   return (f.inv || []).map(k => I[k.split('#')[0]]).filter(Boolean);
 }
 function pactoDe(f) {
   const s = new Set();
   if (f.pacto) s.add(f.pacto);
-  invOf(f).forEach(x => {
+  invocacaoOf(f).forEach(x => {
     if (x.pacto0) s.add(x.pacto0);
   });
   return s;
 }
-function invPorque(f, k, x, n) {
+function invocacaoPorque(f, k, x, n) {
   const ps = pactoDe(f),
     tem = (f.inv || []).map(z => z.split('#')[0]);
   if (x.lv > n) return 'nível ' + x.lv;
@@ -33,7 +33,7 @@ function invPorque(f, k, x, n) {
   if (!x.rep && tem.includes(k)) return 'já escolhida';
   return '';
 }
-function invHTML(f, c) {
+function invocacaoHTML(f, c) {
   const b = classeDeBruxo(f);
   if (!b) return '';
   const n = +b.n,
@@ -53,7 +53,7 @@ function invHTML(f, c) {
         +m.nv === 0 &&
         (() => {
           const d = MAGIAS_DND.porNome[String(m.nome).toLowerCase()] || (m.def ? { dado: m.def.dado } : null);
-          return d && (d.dado || LAMX[String(m.nome).toLowerCase()]);
+          return d && (d.dado || LAMINAS[String(m.nome).toLowerCase()]);
         })()
     )
     .map(m => m.nome);
@@ -62,7 +62,7 @@ function invHTML(f, c) {
       const x = I[k.split('#')[0]];
       if (!x) return '';
       const e = x.fx || {},
-        bad = invPorque({ ...f, inv: f.inv.filter((_, j) => j !== i) }, k.split('#')[0], x, n);
+        bad = invocacaoPorque({ ...f, inv: f.inv.filter((_, j) => j !== i) }, k.split('#')[0], x, n);
       return (
         `<div class="wp"><div><b>${esc(x.n)}</b>${x.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(NOME_DOS_PACOTES[x.pk] || x.pk)}</span>` : ''}<small` +
         (` class="mute" style="display:block">${esc(x.r)}</small>` +

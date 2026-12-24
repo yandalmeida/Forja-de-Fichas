@@ -10,7 +10,7 @@ function cpChaveCartao(cartao) {
   const titulo = cartao.querySelector(':scope>h3');
   if (!titulo) return '';
   const texto = ((titulo.childNodes[0] && titulo.childNodes[0].textContent) || titulo.textContent).trim();
-  return cpTab + '|' + texto.slice(0, 40);
+  return abaDoCyberpunk + '|' + texto.slice(0, 40);
 }
 function cpAlternaCartao(titulo) {
   const cartao = titulo.parentElement;

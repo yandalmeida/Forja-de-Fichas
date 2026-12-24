@@ -23,13 +23,13 @@ finally:
 PREP="()=>{exemplo();const f=fichaAberta();f.id='fx';fichas.fx=f;const s=norm(clone(f));s.id='sx';s.mundo='sw5e';s.sis='2014';s.packs=['sw5e'];s.especie='human';s.classes=[{c:'sw_consular',n:5,sk:''}];fichas.sx=s;}"
 PASSOS=[('inicio',"location.hash='#inicio'")]
 for t in ['combate','pericias','carac','magias','inv','perso','notas']:
-    PASSOS.append(('ficha_'+t,f"poeModo('dnd');openFicha('fx');const b=document.querySelector('#v-ficha [data-a=tab][data-v={t}]');b&&b.click()"))
+    PASSOS.append(('ficha_'+t,f"poeModo('dnd');abreFicha('fx');const b=document.querySelector('#v-ficha [data-a=tab][data-v={t}]');b&&b.click()"))
 PASSOS.append(('oficina_tok',"tipoNaOficina='tok';location.hash='#oficina'"))
 for k in ['mag','sub','arma','item','mon','tal']: PASSOS.append(('oficina_'+k,f"tipoNaOficina='{k}';renderOficina()"))
-for s in range(5): PASSOS.append((f'nova_{s}',f"rascunho=newDraft();rascunho.step={s};location.hash='#nova';desenhaAssistente()"))
-PASSOS+= [('loja',"openFicha('fx');act.ljabre()"),('almanaque',"closeModal();location.hash='#almanaque'"),('novidades',"location.hash='#novidades'")]
+for s in range(5): PASSOS.append((f'nova_{s}',f"rascunho=novoRascunho();rascunho.step={s};location.hash='#nova';desenhaAssistente()"))
+PASSOS+= [('loja',"abreFicha('fx');act.ljabre()"),('almanaque',"fechaJanela();location.hash='#almanaque'"),('novidades',"location.hash='#novidades'")]
 for t in ['combate','magias','inv','perso']:
-    PASSOS.append(('sw_'+t,f"poeModo('sw5e');openFicha('sx');const b=document.querySelector('#v-ficha [data-a=tab][data-v={t}]');b&&b.click()"))
+    PASSOS.append(('sw_'+t,f"poeModo('sw5e');abreFicha('sx');const b=document.querySelector('#v-ficha [data-a=tab][data-v={t}]');b&&b.click()"))
 def norm(s):
     s=re.sub(r'(id|for|data-id|aria-controls|aria-labelledby)="[^"]*"','',s)
     s=re.sub(r'\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{10,}\b','UID',s)

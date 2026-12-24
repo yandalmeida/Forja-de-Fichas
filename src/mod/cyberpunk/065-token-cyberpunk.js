@@ -1,11 +1,11 @@
-function cpTokMeus() {
+function cpMeusTokens() {
   return Object.values(fichas)
     .filter(f => !f.deleted && ehCpr(f) && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
 
-function cpTokListaHTML() {
-  const lista = cpTokMeus();
+function cpTokenListaHTML() {
+  const lista = cpMeusTokens();
   if (!lista.length) {
     return '<div class="ofv"><h2>👤 Tokens</h2><p>Crie um personagem de Cyberpunk para estilizar ' + 'o token dele na mesa.</p></div>';
   }
@@ -16,7 +16,7 @@ function cpTokListaHTML() {
       return (
         `<div class="card fc" data-a="cpTokEd" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">
 ` +
-        `      ${tokPrevHTML(f, 64)}<div style="min-width:0"><b>${esc(f.nome || 'Sem nome')}</b>
+        `      ${tokenPreviaHTML(f, 64)}<div style="min-width:0"><b>${esc(f.nome || 'Sem nome')}</b>
       <div class="mute" style="font-size:13px">${imagem} ·` +
         ` moldura ${esc(moldura.toLowerCase())}</div>
       <div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar` +
@@ -33,14 +33,14 @@ function cpTokListaHTML() {
 }
 
 /* um personagem novo de Cyberpunk começa com a moldura neon, a não ser que o jogador já tenha escolhido outra */
-function cpTokAbre(id) {
+function cpTokenAbre(id) {
   const f = fichas[id];
   if (!f) return;
   if (!f.tokAnel || !f.tokAnel.e) {
     f.tokAnel = { ...(f.tokAnel || {}), e: 'neon' };
-    save(f);
+    salvaFicha(f);
   }
-  modal(cpTokEdHTML(id));
+  abreJanela(cpTokenEditorHTML(id));
 }
 
 Object.assign(act, {
@@ -52,6 +52,6 @@ Object.assign(act, {
     });
   },
   cpTokEd(botao) {
-    cpTokAbre(botao.dataset.id);
+    cpTokenAbre(botao.dataset.id);
   }
 });

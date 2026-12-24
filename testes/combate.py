@@ -3,7 +3,7 @@ import os,sys,json,time
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 h=h.replace('<script src="config.js" data-ext></script>','<script>window.NUVEM={url:"http://x",chave:"k"};'+open(os.path.join(AQUI,'banco_falso.js'),encoding='utf8').read().replace('window.__lat||0','(window.__lat??'+os.environ.get('ATRASO','0')+')')+'</script>')
 h=h.replace('<head>','<head><script>(()=>{const u=new URL(location.href).searchParams.get("u"),P=Storage.prototype,k=x=>x==="DB"||x==="forja.sessao"?x:u+":"+x;for(const m of ["getItem","setItem","removeItem"]){const o=P[m];P[m]=function(a,...r){return o.call(this,k(a),...r)}}})()</script>',1)
 F=[0,0]
@@ -38,24 +38,24 @@ with sync_playwright() as p:
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
     # combate: Lia 20, Orc 10, Goblin 5
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
-    W(700);E(G,"iniAvanca&&gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
+    W(700);E(G,"iniciativaAvanca&&gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
     # rolagens previsiveis: cada d20 sai de uma fila; o resto dos dados sai 3
     E(P,"window._fila=[];window._dado=crypto.getRandomValues.bind(crypto)");P.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
-    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
+    def vez(u,r):E(P,"fechaJanela();COMBATE.pend=null;MAPA.dnPend=null;danoEsperando=null");E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
     pode=lambda g,x:E(g,'(()=>{try{return '+x+'}catch(e){return "ERRO "+e}})()')
     # dados do mestre tambem previsiveis
     G.evaluate("()=>{window._fila=[];crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
-    dados=lambda g,i,d:(E(g,"mpDadosSalva(MAPA.toks.get('%s'),%s)"%(i,json.dumps(d))),W(350))
+    dados=lambda g,i,d:(E(g,"salvaDadosDoToken(MAPA.toks.get('%s'),%s)"%(i,json.dumps(d))),W(350))
     # concentracao
     E(P,"idDaFichaAberta=minhaFicha().id")
     E(P,"mudaFicha(f=>{f.conc='Invisibilidade'})");W(300);dados(P,'tA',{'cond':['atordoado']});W(3500)
     ok('atordoado perde a concentracao',pode(P,"minhaFicha().conc")=='' ,pode(P,"minhaFicha().conc"));dados(P,'tA',{'cond':[]})
     dados(G,'tO',{'cond':['concentrando'],'hp':5});E(G,"window._fila=[20];danoAplica('tO',9,'cortante','x')");W(500)
     ok('monstro a 0 PV perde a concentracao sem teste','concentrando' not in pode(G,"MAPA.toks.get('tO').dados.cond"),pode(G,"MAPA.toks.get('tO').dados.cond"));dados(G,'tO',{'cond':[],'hp':60});E(G,"window._fila=[]")
-    ok('CD da concentracao: 30 no maximo em 2024',pode(G,"(()=>{const t={...MAPA.toks.get('tO'),dados:{...MAPA.toks.get('tO').dados,cond:['concentrando']}};return concTesta(t,90).dc})()")==30)
+    ok('CD da concentracao: 30 no maximo em 2024',pode(G,"(()=>{const t={...MAPA.toks.get('tO'),dados:{...MAPA.toks.get('tO').dados,cond:['concentrando']}};return concentracaoTesta(t,90).dc})()")==30)
     # rastejar em terreno dificil custa 3 por quadrado
     E(G,"gravaObjeto({id:'arT',tipo:'area',dados:{f:'circ',a:{x:315,y:700},b:{x:665,y:700},z:{n:'Lama',dif:1,tr:[]}}})");W(500)
-    d=pode(P,"(()=>{const t={...MAPA.toks.get('tA'),x:385,y:700,dados:{cond:['caido']}};return movDist(t,315,700)})()");ok('caido em terreno dificil: 4,5 m por quadrado',abs(d-4.5)<.01,d);E(G,"apagaObjetos('arT')");W(300)
+    d=pode(P,"(()=>{const t={...MAPA.toks.get('tA'),x:385,y:700,dados:{cond:['caido']}};return movimentoDistancia(t,315,700)})()");ok('caido em terreno dificil: 4,5 m por quadrado',abs(d-4.5)<.01,d);E(G,"apagaObjetos('arT')");W(300)
     # paredes
     E(G,"gravaObjeto({id:'mu1',tipo:'muro',dados:{pts:[[600,100],[600,600]]}})");W(400)
     A="MAPA.aoe={f:'circ',m:6,L:280,a:{x:500,y:315},b:{x:780,y:315},sv:'des',cd:15,nome:'Bola'%s};const r=alvosDaArea().map(t=>t.id).sort().join();MAPA.aoe=null;return r"
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     ok('cobertura nao entra em CON',pode(G,"ajusteDaSalvaguarda(vantagemNoTeste(MAPA.toks.get('tG'),'sv','con'),MAPA.toks.get('tG'),{dados:{at:'con',org:{x:500,y:315}}}).dd.length")==0);E(G,"apagaObjetos('mu1')");W(300)
     # surpresa
     E(G,"window._fila=[2];act.inisur({dataset:{v:'ie-tO'}})");W(500);ok('2024: surpreso fica com a menor iniciativa',pode(G,"OBJETOS_DA_MESA.m.get('ie-tO').dados.v")==2,pode(G,"JSON.stringify(OBJETOS_DA_MESA.m.get('ie-tO').dados)"))
-    E(G,"MAPA.iniAb=true;MAPA.iniTab='ordem';iniRender()");W(300);ok('mestre ve o botao de surpresa',G.locator('[data-a=inisur]').count()==3);G.screenshot(path=os.path.join(SAIDA,'combate3.png'))
+    E(G,"MAPA.iniAb=true;MAPA.iniTab='ordem';desenhaIniciativa()");W(300);ok('mestre ve o botao de surpresa',G.locator('[data-a=inisur]').count()==3);G.screenshot(path=os.path.join(SAIDA,'combate3.png'))
     E(G,"act.inisur({dataset:{v:'ie-tO'}})");W(500);ok('tirar devolve a iniciativa',pode(G,"OBJETOS_DA_MESA.m.get('ie-tO').dados.v")==10 and not pode(G,"!!OBJETOS_DA_MESA.m.get('ie-tO').dados.sur"))
     E(P,"mudaFicha(f=>{f.sis='2014'})");W(900);E(G,"act.inisur({dataset:{v:'ie-tO'}})");vez('ie-tO',1)
     ok('2014: surpreso nao anda nem reage',pode(G,"(()=>{const t=MAPA.toks.get('tO');return regraDe(t)+motivoDeNaoAgir(t)+deslocamentoDe(t).v+temReacaoLivre(t)})()")=='2014surpreso0false',pode(G,"(()=>{const t=MAPA.toks.get('tO');return regraDe(t)+motivoDeNaoAgir(t)+deslocamentoDe(t).v+temReacaoLivre(t)})()"))
@@ -77,12 +77,12 @@ with sync_playwright() as p:
     dados(P,'tA',{'cond':['enfeiticado'],'efs':[{'id':'e1','n':'Encanto','cond':['enfeiticado'],'src':'tO','livre':1}]})
     ok('enfeiticado nao ataca quem enfeiticou','enfeiti' in str(pode(P,"avisoDoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tO'),null)")) and not pode(P,"avisoDoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tG'),null)"));dados(P,'tA',{'cond':[],'efs':[]})
     # imunidade a condicao da ficha
-    C="(()=>{const f=norm(clone(minhaFicha()));f.id='z'+Math.random();f.sis='%s';f.classes=[%s];f.dmgX=%s;return Object.keys(condImuFicha(f)).sort().join()})()"
+    C="(()=>{const f=norm(clone(minhaFicha()));f.id='z'+Math.random();f.sis='%s';f.classes=[%s];f.dmgX=%s;return Object.keys(condicaoImunidadeFicha(f)).sort().join()})()"
     B=C%('2014',"{c:'barbaro',n:6,sk:'phb14_furioso'}",'%s')
     ok('Furia Irracional so em furia',pode(P,B%'{furia:1}')=='amedrontado,enfeiticado' and pode(P,B%'{}')=='',(pode(P,B%'{furia:1}'),pode(P,B%'{}')))
     ok('2014: Pureza Corporal',pode(P,C%('2014',"{c:'monge',n:10,sk:''}",'{}'))=='envenenado')
     ok('Palavras de Interrupcao nao da imunidade',pode(P,C%('2024',"{c:'bardo',n:3,sk:'conhecimento'}",'{}'))=='')
-    ok('quem nao tem imunidade segue sem',pode(P,"JSON.stringify(condImuFicha(minhaFicha()))")=='{}',pode(P,"JSON.stringify(condImuFicha(minhaFicha()))"))
+    ok('quem nao tem imunidade segue sem',pode(P,"JSON.stringify(condicaoImunidadeFicha(minhaFicha()))")=='{}',pode(P,"JSON.stringify(condicaoImunidadeFicha(minhaFicha()))"))
     # flanco: Lia 315, Orc 385, Beto 455, em linha
     V="vantagemNoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tO'),null,{t:'cac',n:1.5}).v.includes('Flanqueando')"
     ok('flanco comeca desligado',pode(P,V)==False);E(G,"act.cbopt({dataset:{v:'flq'}})");W(500);ok('flanco ligado da vantagem',pode(P,V)==True,pode(P,V))

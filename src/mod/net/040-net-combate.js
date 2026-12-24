@@ -44,7 +44,7 @@ function ferirPrograma(ficha, ice, pedido, dano) {
   if (!alvo) return 'Nenhum programa ativo no deck: o ' + esc(ice[1]) + ' não tem o que atacar.';
   const [item, indice] = alvo;
   const programa = programaDoCatalogo(item.k);
-  const rolagem = dano == null ? cpDanoRolaTx(cpLeDano(ice[8] || '1d6')) : { v: dano, tx: String(dano) };
+  const rolagem = dano == null ? cpDanoRolaTexto(cpLeDano(ice[8] || '1d6')) : { v: dano, tx: String(dano) };
   item.rez = Math.max(0, (+item.rez || 0) - rolagem.v);
   let linha = `${esc(programa[1])} perde <span class="cpconta">${rolagem.tx}</span> de REZ`;
   if (item.rez <= 0) {
@@ -58,14 +58,14 @@ function ferirPrograma(ficha, ice, pedido, dano) {
   } else {
     linha += ` (sobra ${item.rez})`;
   }
-  cpSalva(ficha);
+  cpSalvaFicha(ficha);
   return linha;
 }
 /* dano no cérebro: direto nos PV; o programa Armor ativo tira 4 */
 function danoNoCerebro(token, ficha, ice) {
   const dados = DANO_NO_CEREBRO[ice[0]];
   if (!dados) return null;
-  const rolagem = cpDanoRolaTx(cpLeDano(dados));
+  const rolagem = cpDanoRolaTexto(cpLeDano(dados));
   const armor = ficha && boosterAtivo(ficha, 'armor') ? 4 : 0;
   const dano = Math.max(0, rolagem.v - armor);
   if (dano) danoAplica(token.id, dano, '', ice[1]);
@@ -83,7 +83,7 @@ async function efeitoDoIce(token, ficha, ice, chave, { semDerrubar } = {}) {
       const alvo = sorteia(comuns);
       if (alvo) {
         ficha.cp.deck.progs.splice(alvo[1], 1);
-        cpSalva(ficha);
+        cpSalvaFicha(ficha);
         linhas.push(`<b>${esc((programaDoCatalogo(alvo[0].k) || [0, alvo[0].k])[1])}</b> foi destruído no seu deck`);
       } else linhas.push('Seu deck não tinha programa comum para destruir');
       break;
@@ -101,7 +101,7 @@ async function efeitoDoIce(token, ficha, ice, chave, { semDerrubar } = {}) {
       if (alvo) {
         const nome = (programaDoCatalogo(alvo[0].k) || [0, alvo[0].k])[1];
         ficha.cp.deck.progs.splice(alvo[1], 1);
-        cpSalva(ficha);
+        cpSalvaFicha(ficha);
         linhas.push(`<b>${esc(nome)}</b> foi destruído no seu deck`);
       } else linhas.push('Seu deck não tinha programas para destruir');
       break;
@@ -118,7 +118,7 @@ async function efeitoDoIce(token, ficha, ice, chave, { semDerrubar } = {}) {
       if (temHardware(ficha, 'insulated')) linhas.push('Fiação Isolada: nada pegou fogo');
       else {
         guardarEfeito(ficha, { n: 'Fogo', fogo: true, k: '' });
-        cpSalva(ficha);
+        cpSalvaFicha(ficha);
         linhas.push('🔥 <b>Deck e roupa pegando fogo</b>: 2 de dano por turno até gastar uma Ação Carnal para apagar');
       }
       break;
@@ -131,7 +131,7 @@ async function efeitoDoIce(token, ficha, ice, chave, { semDerrubar } = {}) {
     case 'liche': {
       const [a, b, c] = [d(6), d(6), d(6)];
       guardarEfeito(ficha, { n: nome, at: { int: -a, ref: -b, des: -c }, ate: Date.now() + UMA_HORA });
-      cpSalva(ficha);
+      cpSalvaFicha(ficha);
       linhas.push(`Por 1 hora: INT −${a}, REF −${b}, DES −${c} (mínimo 1)`);
       break;
     }
@@ -140,7 +140,7 @@ async function efeitoDoIce(token, ficha, ice, chave, { semDerrubar } = {}) {
       const alvo = sorteia(ligados);
       if (alvo) {
         alvo.on = false;
-        cpSalva(ficha);
+        cpSalvaFicha(ficha);
         linhas.push(`<b>${esc(programaDoCatalogo(alvo.k)[1])}</b> foi desligado`);
       }
       break;
@@ -148,7 +148,7 @@ async function efeitoDoIce(token, ficha, ice, chave, { semDerrubar } = {}) {
     case 'scorpion': {
       const queda = d(6);
       guardarEfeito(ficha, { n: 'Scorpion', at: { mov: -queda }, ate: Date.now() + UMA_HORA });
-      cpSalva(ficha);
+      cpSalvaFicha(ficha);
       linhas.push(`Por 1 hora: MOV −${queda} (mínimo 1)`);
       break;
     }
@@ -219,11 +219,11 @@ async function atacarComIce(token, chave) {
   const ice = arquitetura && iceDaChave(arquitetura, chave);
   if (!SESSAO.souMestre || !ice) return false;
   if (!ficha) {
-    sesAvisoTxt('Não dá para ver a ficha de ' + infoDoToken(token).nome + ': peça para ela ficar visível na mesa.');
+    avisaNaMesa('Não dá para ver a ficha de ' + infoDoToken(token).nome + ': peça para ela ficar visível na mesa.');
     return false;
   }
   const rotulo = ice[1] + ' ataca ' + infoDoToken(token).nome;
-  const ataque = cpRola(ice[3]);
+  const ataque = cpRolaDado(ice[3]);
   if (ice[2] === 'bice_prog') {
     /* antiprograma: mira um programa ativo ao acaso, ATK + 1d10 contra a DEF do programa + 1d10 */
     const alvo = alvoNoDeck(ficha);
@@ -232,10 +232,10 @@ async function atacarComIce(token, chave) {
       return true;
     }
     const programa = programaDoCatalogo(alvo[0].k);
-    const defesa = cpRola(programa[4]);
+    const defesa = cpRolaDado(programa[4]);
     let detalhe = `ATK ${ice[3]} + 1d10 = ${ataque.total} contra ${esc(programa[1])} (DEF ${programa[4]} + 1d10 = ${defesa.total})<br>`;
     if (ataque.total > defesa.total) {
-      const rolagem = cpDanoRolaTx(cpLeDano(ice[8] || '1d6'));
+      const rolagem = cpDanoRolaTexto(cpLeDano(ice[8] || '1d6'));
       detalhe += `Acertou: <span class="cpconta">${rolagem.tx}</span> de REZ em ${esc(programa[1])}`;
       await avisarAlvo(token, {
         rotulo: '⚠ ' + rotulo,
@@ -249,7 +249,7 @@ async function atacarComIce(token, chave) {
     anunciar(rotulo, ataque.total, detalhe);
     return true;
   }
-  const defesa = cpRola(interfaceDe(ficha) + cpCalc(ficha).mod);
+  const defesa = cpRolaDado(interfaceDe(ficha) + cpCalcula(ficha).mod);
   let detalhe = `ATK ${ice[3]} + 1d10 = ${ataque.total} contra Interface + 1d10 = ${defesa.total}<br>`;
   if (ataque.total > defesa.total) {
     const cerebro = danoNoCerebro(token, ficha, ice);
@@ -269,7 +269,7 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const dados = arquitetura && inimigoDoAndar(arquitetura.dados.andares[indiceDoAndar]);
   if (!SESSAO.souMestre || !dados) return false;
   if (!ficha) {
-    sesAvisoTxt('Não dá para ver a ficha de ' + infoDoToken(token).nome + ': peça para ela ficar visível na mesa.');
+    avisaNaMesa('Não dá para ver a ficha de ' + infoDoToken(token).nome + ': peça para ela ficar visível na mesa.');
     return false;
   }
   const programa = chaveDoPrograma && dados[0] === 'runner' && (dados[5] || []).includes(chaveDoPrograma) ? programaDoCatalogo(chaveDoPrograma) : null;
@@ -277,8 +277,8 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const rotulo = dados[1] + ' usa ' + nomeDoAtaque + ' em ' + infoDoToken(token).nome;
   const flak = programa && boosterAtivo(ficha, 'flak');
   const atk = programa && !flak ? +programa[3] || 0 : 0;
-  const ataque = cpRola(dados[3] + atk);
-  const defesa = cpRola(interfaceDe(ficha) + cpCalc(ficha).mod);
+  const ataque = cpRolaDado(dados[3] + atk);
+  const defesa = cpRolaDado(interfaceDe(ficha) + cpCalcula(ficha).mod);
   let detalhe = `Interface ${dados[3]}${programa ? ` + ATK ${atk}${flak ? ' (Flak)' : ''}` : ''} + 1d10 = ${ataque.total} contra Interface + 1d10 = ${defesa.total}<br>`;
   if (!(ataque.total > defesa.total)) {
     detalhe += 'Aguentou.';
@@ -288,7 +288,7 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const dadosDeDano = programa ? DANO_NO_CEREBRO[programa[0]] : '1d6';
   let shield = false;
   if (dadosDeDano) {
-    const rolagem = cpDanoRolaTx(cpLeDano(dadosDeDano));
+    const rolagem = cpDanoRolaTexto(cpLeDano(dadosDeDano));
     shield = boosterAtivo(ficha, 'shield');
     const armor = !shield && boosterAtivo(ficha, 'armor') ? 4 : 0;
     const dano = shield ? 0 : Math.max(0, rolagem.v - armor);
@@ -343,7 +343,7 @@ async function sincronizarIniciativa() {
       /* entra no topo: um número acima da maior iniciativa da fila */
       const topo = Math.max(0, ...entradasDaIniciativa().map(e => +e.dados.v || 0));
       await gravaObjeto({ id: novo.id, tipo: 'ie', dados: { n: novo.n, v: topo + 1, d: 0, tok: null, net: { a: novo.a, k: novo.k } } });
-      sesPublica({
+      publicaNaMesa({
         label: '⚡ ' + novo.n + ' entrou na iniciativa',
         total: topo + 1,
         det: 'No topo da fila (livro: Black ICE e demônios entram acima de todos).',
@@ -352,7 +352,7 @@ async function sincronizarIniciativa() {
     }
     if (sobram.length) {
       const vez = combateLigado().dados.vez;
-      if (sobram.some(e => e.id === vez) && typeof iniAvanca === 'function') await iniAvanca(1);
+      if (sobram.some(e => e.id === vez) && typeof iniciativaAvanca === 'function') await iniciativaAvanca(1);
       await apagaObjetos(sobram.map(e => e.id));
     }
   } finally {
@@ -434,7 +434,7 @@ async function revelarPeloScanner() {
     if (!scan || !scan.t || Date.now() - scan.t > 10 * 60000) continue;
     const marca = 'netscan-' + token.id + '-' + scan.t;
     if (feitos.has(marca)) continue;
-    dFeitoAdd(marca);
+    marcaResolvido(marca);
     /* acha o ponto escondido quem passar do DV dele e estiver dentro do alcance do Scanner daquela arquitetura */
     const achados = [...MAPA.toks.values()].filter(
       p => p.oculto && p.dados && p.dados.netp && scan.v > (+p.dados.netdv || DV_PADRAO_DO_PONTO) && cpMetros(token, p) <= alcanceDoScanner(p.dados.netp)
@@ -443,8 +443,8 @@ async function revelarPeloScanner() {
       const r = await gravaColunasDoToken(ponto.id, { oculto: false });
       if (!(r && r.error)) ponto.oculto = false;
     }
-    if (achados.length && typeof mpToksRender === 'function') mpToksRender();
-    sesPublica({
+    if (achados.length && typeof desenhaMapaTokens === 'function') desenhaMapaTokens();
+    publicaNaMesa({
       label: '🔎 Scanner de ' + infoDoToken(token).nome,
       total: scan.v,
       det: achados.length
@@ -463,7 +463,7 @@ async function receberGolpes() {
   for (const aviso of avisos) {
     const marca = 'neta-' + aviso.id;
     if (jaResolvidos().has(marca)) continue;
-    dFeitoAdd(marca);
+    marcaResolvido(marca);
     const dados = aviso.dados;
     const ficha = minhaFichaDeNetrunner();
     const ice = dados.ice && programaDoCatalogo(dados.ice);
@@ -472,7 +472,7 @@ async function receberGolpes() {
       const shield = ficha.cp.deck.progs.find(item => item.k === 'shield' && item.on);
       if (shield) {
         shield.on = false;
-        cpSalva(ficha);
+        cpSalvaFicha(ficha);
       }
     }
     if (ficha && ice && dados.prog) extra = [ferirPrograma(ficha, ice, dados.prog, dados.prog.dano)];
@@ -496,7 +496,7 @@ function queimar() {
   if (!meu || !fogo || !chave || fogo.k === chave) return;
   const primeiraVez = !fogo.k;
   fogo.k = chave;
-  cpSalva(ficha);
+  cpSalvaFicha(ficha);
   if (primeiraVez) return;
   danoAplica(meu.id, 2, '', 'Fogo');
   mostrarGolpe('🔥 Você está pegando fogo', 2, '2 de dano. Gaste uma Ação Carnal para apagar (botão 🔥 no painel da NET ou do seu token).');
@@ -506,8 +506,8 @@ function apagarFogo() {
   if (!ficha || !efeitosAtivos(ficha).some(e => e.fogo)) return false;
   if (typeof cpNetPodeCarnal === 'function' && !cpNetPodeCarnal()) return false;
   ficha.cp.efx = efeitosAtivos(ficha).filter(e => !e.fogo);
-  cpSalva(ficha);
-  sesPublica({ label: '🔥 ' + ficha.nome + ' apagou o fogo', total: '', det: 'Ação Carnal.', mudo: false });
+  cpSalvaFicha(ficha);
+  publicaNaMesa({ label: '🔥 ' + ficha.nome + ' apagou o fogo', total: '', det: 'Ação Carnal.', mudo: false });
   mesaRepinta(true);
   return true;
 }
@@ -667,7 +667,7 @@ Object.assign(act, {
     if (!entrada || !token) return;
     const { k } = entrada.dados.net;
     if (!k.endsWith('-d')) {
-      if (await atacarComIce(token, k)) await iniAvanca(1);
+      if (await atacarComIce(token, k)) await iniciativaAvanca(1);
       return;
     }
     const arquitetura = arquiteturaPorId(entrada.dados.net.a);
@@ -676,11 +676,11 @@ Object.assign(act, {
     if (!dados || !(await atacarComZap(token, +k.split('-')[0], botao.dataset.p || ''))) return;
     const usados = (usosNaVez.get(chaveDaVez) || 0) + 1;
     usosNaVez.set(chaveDaVez, usados);
-    if (usados >= dados[4]) await iniAvanca(1);
+    if (usados >= dados[4]) await iniciativaAvanca(1);
     else painelDaVez();
   },
   async netVezPassa() {
-    if (SESSAO.souMestre && inimigoDaVez()) await iniAvanca(1);
+    if (SESSAO.souMestre && inimigoDaVez()) await iniciativaAvanca(1);
   },
   netGolpeFecha() {
     const cartao = $('#netgolpecard');

@@ -4,7 +4,7 @@
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (sem SESSAO (fora de uma mesa) e sem TV), as que não estão em
    MESA_SEMPRE não fazem nada. */
-const MESA_SEMPRE = new Set(['renderSessoes', 'renderSessao', 'abreMesa', 'verMembro', 'ligaTv', 'sesPuxaMembros', 'desenhaArteDosTokens']);
+const MESA_SEMPRE = new Set(['renderSessoes', 'renderSessao', 'abreMesa', 'verMembro', 'ligaTv', 'puxaMembros', 'desenhaArteDosTokens']);
 let mesaCarregando = null;
 function carregaMesa() {
   return mesaCarregando || (mesaCarregando = modulo('mesa').catch(e => ((mesaCarregando = null), Promise.reject(e))));
@@ -344,8 +344,8 @@ function andares(...a) {
 function animarObjetosHTML(...a) {
   return mesaChama('animarObjetosHTML', a);
 }
-function aoeIniciar(...a) {
-  return mesaChama('aoeIniciar', a);
+function comecaArea(...a) {
+  return mesaChama('comecaArea', a);
 }
 function avisoDoAtaque(...a) {
   return mesaChama('avisoDoAtaque', a);
@@ -371,17 +371,17 @@ function publicaAuras(...a) {
 function raioDaAura(...a) {
   return mesaChama('raioDaAura', a);
 }
-function auraSvBonus(...a) {
-  return mesaChama('auraSvBonus', a);
+function auraSalvaguardaBonus(...a) {
+  return mesaChama('auraSalvaguardaBonus', a);
 }
 function gastaReacao(...a) {
   return mesaChama('gastaReacao', a);
 }
-function cbVezNome(...a) {
-  return mesaChama('cbVezNome', a);
+function nomeDeQuemEstaNaVez(...a) {
+  return mesaChama('nomeDeQuemEstaNaVez', a);
 }
-function cenasModalHTML(...a) {
-  return mesaChama('cenasModalHTML', a);
+function cenasJanelaHTML(...a) {
+  return mesaChama('cenasJanelaHTML', a);
 }
 function chatEnvia(...a) {
   return mesaChama('chatEnvia', a);
@@ -398,11 +398,11 @@ function companheiroCria(...a) {
 function companheiroHTML(...a) {
   return mesaChama('companheiroHTML', a);
 }
-function concMinha(...a) {
-  return mesaChama('concMinha', a);
+function cuidaDaMinhaConcentracao(...a) {
+  return mesaChama('cuidaDaMinhaConcentracao', a);
 }
-function conjReage(...a) {
-  return mesaChama('conjReage', a);
+function conjuracaoReage(...a) {
+  return mesaChama('conjuracaoReage', a);
 }
 function corcelCria(...a) {
   return mesaChama('corcelCria', a);
@@ -413,8 +413,8 @@ function cruzaMuro(...a) {
 function jaResolvidos(...a) {
   return mesaChama('jaResolvidos', a);
 }
-function dFeitoAdd(...a) {
-  return mesaChama('dFeitoAdd', a);
+function marcaResolvido(...a) {
+  return mesaChama('marcaResolvido', a);
 }
 function danoAplica(...a) {
   return mesaChama('danoAplica', a);
@@ -425,8 +425,8 @@ function aplicaDanoDe(...a) {
 function divideMoedas(...a) {
   return mesaChama('divideMoedas', a);
 }
-function dsfAplica(...a) {
-  return mesaChama('dsfAplica', a);
+function desfazerAplica(...a) {
+  return mesaChama('desfazerAplica', a);
 }
 function desenhaDesfazerDoMestre(...a) {
   return mesaChama('desenhaDesfazerDoMestre', a);
@@ -434,8 +434,8 @@ function desenhaDesfazerDoMestre(...a) {
 function temAcaoSobrando(...a) {
   return mesaChama('temAcaoSobrando', a);
 }
-function efDanoMuda(...a) {
-  return mesaChama('efDanoMuda', a);
+function efeitoDanoMuda(...a) {
+  return mesaChama('efeitoDanoMuda', a);
 }
 function imagemDesvia(...a) {
   return mesaChama('imagemDesvia', a);
@@ -464,20 +464,20 @@ function mostraEfeitoVisual(...a) {
 function tiraDoGrupo(...a) {
   return mesaChama('tiraDoGrupo', a);
 }
-function imgGradeHTML(...a) {
-  return mesaChama('imgGradeHTML', a);
+function imagemGradeHTML(...a) {
+  return mesaChama('imagemGradeHTML', a);
 }
 function abreImagem(...a) {
   return mesaChama('abreImagem', a);
 }
-function iniAvanca(...a) {
-  return mesaChama('iniAvanca', a);
+function iniciativaAvanca(...a) {
+  return mesaChama('iniciativaAvanca', a);
 }
 function iniciativaAberta(...a) {
   return mesaChama('iniciativaAberta', a);
 }
-function iniRender(...a) {
-  return mesaChama('iniRender', a);
+function desenhaIniciativa(...a) {
+  return mesaChama('desenhaIniciativa', a);
 }
 function tiraDaIniciativa(...a) {
   return mesaChama('tiraDaIniciativa', a);
@@ -515,38 +515,38 @@ function devolveUsoDoMonstro(...a) {
 function podeMontar(...a) {
   return mesaChama('podeMontar', a);
 }
-function mpCarregaMeta(...a) {
-  return mesaChama('mpCarregaMeta', a);
+function carregaMeta(...a) {
+  return mesaChama('carregaMeta', a);
 }
-function mpCarregaToks(...a) {
-  return mesaChama('mpCarregaToks', a);
+function carregaTokens(...a) {
+  return mesaChama('carregaTokens', a);
 }
 function centroDaTela(...a) {
   return mesaChama('centroDaTela', a);
 }
-function mpDadosSalva(...a) {
-  return mesaChama('mpDadosSalva', a);
+function salvaDadosDoToken(...a) {
+  return mesaChama('salvaDadosDoToken', a);
 }
-function mpFerrFecha(...a) {
-  return mesaChama('mpFerrFecha', a);
+function fechaFerramentas(...a) {
+  return mesaChama('fechaFerramentas', a);
 }
 function numeroFlutuante(...a) {
   return mesaChama('numeroFlutuante', a);
 }
-function mpFogTapa(...a) {
-  return mesaChama('mpFogTapa', a);
+function nevoaTapa(...a) {
+  return mesaChama('nevoaTapa', a);
 }
-function mpGradeBoxHTML(...a) {
-  return mesaChama('mpGradeBoxHTML', a);
+function mapaGradeCaixaHTML(...a) {
+  return mesaChama('mapaGradeCaixaHTML', a);
 }
-function mpMapaModalHTML(...a) {
-  return mesaChama('mpMapaModalHTML', a);
+function janelaDoMapaHTML(...a) {
+  return mesaChama('janelaDoMapaHTML', a);
 }
 function pontoNoMapa(...a) {
   return mesaChama('pontoNoMapa', a);
 }
-function mpNovoTok(...a) {
-  return mesaChama('mpNovoTok', a);
+function novoToken(...a) {
+  return mesaChama('novoToken', a);
 }
 function mostraPing(...a) {
   return mesaChama('mostraPing', a);
@@ -554,8 +554,8 @@ function mostraPing(...a) {
 function desenhaMapa(...a) {
   return mesaChama('desenhaMapa', a);
 }
-function mpSelRender(...a) {
-  return mesaChama('mpSelRender', a);
+function desenhaMapaSelecionado(...a) {
+  return mesaChama('desenhaMapaSelecionado', a);
 }
 function mandaParaMesa(...a) {
   return mesaChama('mandaParaMesa', a);
@@ -563,20 +563,20 @@ function mandaParaMesa(...a) {
 function encaixaNaGrade(...a) {
   return mesaChama('encaixaNaGrade', a);
 }
-function mpSubFecha(...a) {
-  return mesaChama('mpSubFecha', a);
+function fechaPaineis(...a) {
+  return mesaChama('fechaPaineis', a);
 }
-function mpToksRender(...a) {
-  return mesaChama('mpToksRender', a);
+function desenhaMapaTokens(...a) {
+  return mesaChama('desenhaMapaTokens', a);
 }
-function mpTrocaImg(...a) {
-  return mesaChama('mpTrocaImg', a);
+function trocaImagemDoToken(...a) {
+  return mesaChama('trocaImagemDoToken', a);
 }
 function desligaCanal(...a) {
   return mesaChama('desligaCanal', a);
 }
-function mselRender(...a) {
-  return mesaChama('mselRender', a);
+function desenhaSelecao(...a) {
+  return mesaChama('desenhaSelecao', a);
 }
 function textoEmMetros(...a) {
   return mesaChama('textoEmMetros', a);
@@ -635,26 +635,26 @@ function saqueModalHTML(...a) {
 function saques(...a) {
   return mesaChama('saques', a);
 }
-function sconcRola(...a) {
-  return mesaChama('sconcRola', a);
+function semConcentracaoRola(...a) {
+  return mesaChama('semConcentracaoRola', a);
 }
 function abreMesa(...a) {
   return mesaChama('abreMesa', a);
 }
-function sesCodigo(...a) {
-  return mesaChama('sesCodigo', a);
+function mesaCodigo(...a) {
+  return mesaChama('mesaCodigo', a);
 }
 function desenhaBotaoDaMesa(...a) {
   return mesaChama('desenhaBotaoDaMesa', a);
 }
-function sesFichasAtualiza(...a) {
-  return mesaChama('sesFichasAtualiza', a);
+function mesaFichasAtualiza(...a) {
+  return mesaChama('mesaFichasAtualiza', a);
 }
-function sesPublica(...a) {
-  return mesaChama('sesPublica', a);
+function publicaNaMesa(...a) {
+  return mesaChama('publicaNaMesa', a);
 }
-function sesPuxaMembros(...a) {
-  return mesaChama('sesPuxaMembros', a);
+function puxaMembros(...a) {
+  return mesaChama('puxaMembros', a);
 }
 function fechaSons(...a) {
   return mesaChama('fechaSons', a);
@@ -662,14 +662,14 @@ function fechaSons(...a) {
 function paraSons(...a) {
   return mesaChama('paraSons', a);
 }
-function sqItensTxt(...a) {
-  return mesaChama('sqItensTxt', a);
+function saqueItensTexto(...a) {
+  return mesaChama('saqueItensTexto', a);
 }
 function quemPegouSaque(...a) {
   return mesaChama('quemPegouSaque', a);
 }
-function sqRecebeModal(...a) {
-  return mesaChama('sqRecebeModal', a);
+function saqueRecebeJanela(...a) {
+  return mesaChama('saqueRecebeJanela', a);
 }
 function salvaguardaDeCon(...a) {
   return mesaChama('salvaguardaDeCon', a);
@@ -686,11 +686,11 @@ function desenhaArteDosTokens(...a) {
 function gravaColunasDoToken(...a) {
   return mesaChama('gravaColunasDoToken', a);
 }
-function tokMonCria(...a) {
-  return mesaChama('tokMonCria', a);
+function tokenMonstroCria(...a) {
+  return mesaChama('tokenMonstroCria', a);
 }
-function tpBoxHTML(...a) {
-  return mesaChama('tpBoxHTML', a);
+function passagemCaixaHTML(...a) {
+  return mesaChama('passagemCaixaHTML', a);
 }
 function desenhaPassagens(...a) {
   return mesaChama('desenhaPassagens', a);
@@ -716,4 +716,4 @@ function verMembro(...a) {
 function zonaVigia(...a) {
   return mesaChama('zonaVigia', a);
 }
-/* exported carregaMesa, esperaReacaoDeCa, quemReageACa, usaAjuda, marcaAlvos, gravaAndar, janelaDeAndares, andares, animarObjetosHTML, aoeIniciar, avisoDoAtaque, ataquesPorAcao, reacoesAoAtaque, auraDados, auraFontes, auraPerto, publicaAuras, raioDaAura, auraSvBonus, gastaReacao, cbVezNome, cenasModalHTML, chatEnvia, opcoesDeContramagica, podeContramagica, companheiroCria, companheiroHTML, concMinha, conjReage, corcelCria, cruzaMuro, jaResolvidos, dFeitoAdd, danoAplica, aplicaDanoDe, divideMoedas, dsfAplica, desenhaDesfazerDoMestre, temAcaoSobrando, efDanoMuda, imagemDesvia, poeEfeito, efeitoRevida, tiraEfeito, empurra, abreEncontro, coresDoEfeito, mostraEfeitoVisual, tiraDoGrupo, imgGradeHTML, abreImagem, iniAvanca, iniciativaAberta, iniRender, tiraDaIniciativa, criaInvocacao, mesaAplica, apagaObjetos, moCarrega, podeMexerNoObjeto, gravaObjeto, gravaVariosObjetos, antesDoAtaqueDoMonstro, ataquesDoMonstro, devolveUsoDoMonstro, podeMontar, mpCarregaMeta, mpCarregaToks, centroDaTela, mpDadosSalva, mpFerrFecha, numeroFlutuante, mpFogTapa, mpGradeBoxHTML, mpMapaModalHTML, pontoNoMapa, mpNovoTok, mostraPing, desenhaMapa, mpSelRender, mandaParaMesa, encaixaNaGrade, mpSubFecha, mpToksRender, mpTrocaImg, desligaCanal, mselRender, textoEmMetros, quantosAtaques, nickMembro, recebeOportunidade, desfazObjeto, motivoDeNaoAgir, marcaRecarga, renderSessao, renderSessaoBar, renderSessoes, gravaRegras, leRegrasDaTela, donoDaReacao, mandaReacao, pedeReacao, desfazNoResumo, registraNoResumo, saqueModalHTML, saques, sconcRola, abreMesa, sesCodigo, desenhaBotaoDaMesa, sesFichasAtualiza, sesPublica, sesPuxaMembros, fechaSons, paraSons, sqItensTxt, quemPegouSaque, sqRecebeModal, salvaguardaDeCon, pedeSalvaguarda, temRecarga, desenhaArteDosTokens, gravaColunasDoToken, tokMonCria, tpBoxHTML, desenhaPassagens, passagensDoMapa, ligaTv, mandaParaTv, usaEscudo, vantagemNoAtaque, verMembro, zonaVigia */
+/* exported carregaMesa, esperaReacaoDeCa, quemReageACa, usaAjuda, marcaAlvos, gravaAndar, janelaDeAndares, andares, animarObjetosHTML, comecaArea, avisoDoAtaque, ataquesPorAcao, reacoesAoAtaque, auraDados, auraFontes, auraPerto, publicaAuras, raioDaAura, auraSalvaguardaBonus, gastaReacao, nomeDeQuemEstaNaVez, cenasJanelaHTML, chatEnvia, opcoesDeContramagica, podeContramagica, companheiroCria, companheiroHTML, cuidaDaMinhaConcentracao, conjuracaoReage, corcelCria, cruzaMuro, jaResolvidos, marcaResolvido, danoAplica, aplicaDanoDe, divideMoedas, desfazerAplica, desenhaDesfazerDoMestre, temAcaoSobrando, efeitoDanoMuda, imagemDesvia, poeEfeito, efeitoRevida, tiraEfeito, empurra, abreEncontro, coresDoEfeito, mostraEfeitoVisual, tiraDoGrupo, imagemGradeHTML, abreImagem, iniciativaAvanca, iniciativaAberta, desenhaIniciativa, tiraDaIniciativa, criaInvocacao, mesaAplica, apagaObjetos, moCarrega, podeMexerNoObjeto, gravaObjeto, gravaVariosObjetos, antesDoAtaqueDoMonstro, ataquesDoMonstro, devolveUsoDoMonstro, podeMontar, carregaMeta, carregaTokens, centroDaTela, salvaDadosDoToken, fechaFerramentas, numeroFlutuante, nevoaTapa, mapaGradeCaixaHTML, janelaDoMapaHTML, pontoNoMapa, novoToken, mostraPing, desenhaMapa, desenhaMapaSelecionado, mandaParaMesa, encaixaNaGrade, fechaPaineis, desenhaMapaTokens, trocaImagemDoToken, desligaCanal, desenhaSelecao, textoEmMetros, quantosAtaques, nickMembro, recebeOportunidade, desfazObjeto, motivoDeNaoAgir, marcaRecarga, renderSessao, renderSessaoBar, renderSessoes, gravaRegras, leRegrasDaTela, donoDaReacao, mandaReacao, pedeReacao, desfazNoResumo, registraNoResumo, saqueModalHTML, saques, semConcentracaoRola, abreMesa, mesaCodigo, desenhaBotaoDaMesa, mesaFichasAtualiza, publicaNaMesa, puxaMembros, fechaSons, paraSons, saqueItensTexto, quemPegouSaque, saqueRecebeJanela, salvaguardaDeCon, pedeSalvaguarda, temRecarga, desenhaArteDosTokens, gravaColunasDoToken, tokenMonstroCria, passagemCaixaHTML, desenhaPassagens, passagensDoMapa, ligaTv, mandaParaTv, usaEscudo, vantagemNoAtaque, verMembro, zonaVigia */

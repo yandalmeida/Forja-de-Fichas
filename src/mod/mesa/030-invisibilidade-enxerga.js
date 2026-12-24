@@ -14,7 +14,7 @@ function andAuto() {
   if (!SESSAO.souMestre) {
     if (TV && MAPA.tvV && MAPA.tvV.an != null) a = MAPA.tvV.an;
     else {
-      const t = (TV ? null : aoeMeuTok()) || [...MAPA.toks.values()].find(t => (TV ? t.membro : tokenEhMeu(t)));
+      const t = (TV ? null : meuTokenNaCena()) || [...MAPA.toks.values()].find(t => (TV ? t.membro : tokenEhMeu(t)));
       a = t ? andarDe(t) : '';
     }
     if (a && !OBJETOS_DA_MESA.m.has(a)) a = '';
@@ -35,9 +35,9 @@ function vaiAoAndar(a) {
     const v = { ...MAPA.vw };
     desenhaMapa();
     MAPA.vw = v;
-    mpAplicaVista();
+    aplicaVista();
     notasRender();
-    mpMurosRender();
+    desenhaMapaMuros();
     desenhaPassagens();
     renderSessaoBar();
   }
@@ -64,7 +64,7 @@ async function baixaAndar(id) {
   if ((MAPA.and || '') === id && $('#mapa')) desenhaMapa();
   return i;
 }
-const andImg = () => {
+const andImagem = () => {
   if (!MAPA.and) return MAPA.img;
   const o = OBJETOS_DA_MESA.m.get(MAPA.and),
     c = andarNoDesfazer.get(MAPA.and);
@@ -125,10 +125,10 @@ function janelaDeAndares() {
     `</div>`
   );
 }
-async function andImgPrep(f) {
-  let u = await imgComprime(f, 2400, 0.82);
-  if (u.length > 3300000) u = await imgComprime(f, 1800, 0.72);
-  if (u.length > 3300000) u = await imgComprime(f, 1400, 0.65);
+async function andImagemPreparada(f) {
+  let u = await comprimeImagem(f, 2400, 0.82);
+  if (u.length > 3300000) u = await comprimeImagem(f, 1800, 0.72);
+  if (u.length > 3300000) u = await comprimeImagem(f, 1400, 0.65);
   return u;
 }
 document.addEventListener('change', async e => {
@@ -136,10 +136,10 @@ document.addEventListener('change', async e => {
   if (t.dataset && t.dataset.tkand !== undefined) {
     const k = MAPA.toks.get(t.dataset.tkand);
     if (k) {
-      await mpDadosSalva(k, { and: t.value || undefined });
+      await salvaDadosDoToken(k, { and: t.value || undefined });
       MAPA.sel = null;
-      mpToksRender();
-      sesAvisoTxt(infoDoToken(k).nome + ' foi para ' + nomeDoAndar(t.value) + '.');
+      desenhaMapaTokens();
+      avisaNaMesa(infoDoToken(k).nome + ' foi para ' + nomeDoAndar(t.value) + '.');
     }
     return;
   }
@@ -152,13 +152,13 @@ document.addEventListener('change', async e => {
     id = t.dataset.andimg;
   if (st) st.textContent = 'Preparando a imagem…';
   try {
-    const u = await andImgPrep(t.files[0]),
+    const u = await andImagemPreparada(t.files[0]),
       o = id && OBJETOS_DA_MESA.m.get(id),
       L = andares(),
       n = L.length + 1;
     if (await gravaAndar(o ? { id, dados: { ...o.dados, iv: Date.now() } } : { id: 'an' + uid(), dados: { n: n + 'º andar', ord: n, iv: Date.now() } }, u)) {
       if (!id) vaiAoAndar(andares().slice(-1)[0].id);
-      modal(janelaDeAndares());
+      abreJanela(janelaDeAndares());
       desenhaMapa();
     } else if (st) st.textContent = 'Não foi possível salvar o andar.';
   } catch (err) {
@@ -180,19 +180,19 @@ const AURA_PRE = [
 function publicaAuras() {
   if (SESSAO && mesaEhCyberpunk(SESSAO)) return;
   try {
-    const t = SESSAO && aoeMeuTok(),
-      m = SESSAO && sesMembros.find(x => x.user_id === usuarioLogado.id),
+    const t = SESSAO && meuTokenNaCena(),
+      m = SESSAO && membrosDaMesa.find(x => x.user_id === usuarioLogado.id),
       f = minhaFicha();
     if (!t || !m) return;
     let L = [];
     if (m.privada && f && !(t.dados || {}).auraAutoOff && +f.pv.atual > 0) {
-      const c = calc(f),
+      const c = calcula(f),
         n = nivelNaClasse(f, 'paladino');
       if (n >= 6)
         L.push({ n: 'Aura de ' + (n >= 10 ? 'Proteção e Coragem' : 'Proteção'), r: n >= 18 ? 9 : 3, cor: '#f5c542', sv: Math.max(1, c.m.car), auto: 1 });
       opcoesDeFeitico(f).forEach(x => {
         const tx = String(x.t || '');
-        if (AURA_COND.enfeiticado.test(x.n)) L.push({ n: x.n, r: raioDaAura(x) });
+        if (AURAS_CONTRA_CONDICAO.enfeiticado.test(x.n)) L.push({ n: x.n, r: raioDaAura(x) });
         if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx)) return;
         defesasNoTexto(tx)
           .filter(z => !z.sit && !z.esc && z.t.length)
@@ -200,7 +200,7 @@ function publicaAuras() {
       });
     }
     const a = (t.dados || {}).aup || [];
-    if (JSON.stringify(a) !== JSON.stringify(L)) mpDadosSalva(t, { aup: L.length ? L : undefined });
+    if (JSON.stringify(a) !== JSON.stringify(L)) salvaDadosDoToken(t, { aup: L.length ? L : undefined });
   } catch (e) {}
 }
 const auraDados = t => {
@@ -215,7 +215,7 @@ function aurasDoToken(t) {
     f = i.f;
   if (f && !d.auraAutoOff) {
     try {
-      const c = calc(f),
+      const c = calcula(f),
         n = nivelNaClasse(f, 'paladino');
       if (n >= 6) {
         const r = n >= 18 ? 9 : 3,
@@ -235,7 +235,7 @@ function aurasDoToken(t) {
     return L.filter(a => !a.auto && !/prote|coragem|devo/i.test(a.n));
   return L;
 }
-function auraSvBonus(alvo) {
+function auraSalvaguardaBonus(alvo) {
   if (!SESSAO || !alvo) return { v: 0, n: '' };
   const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
@@ -250,7 +250,7 @@ function auraSvBonus(alvo) {
           ? (() => {
               try {
                 const f = infoDoToken(src).f;
-                return f ? Math.max(1, calc(f).m.car) : 0;
+                return f ? Math.max(1, calcula(f).m.car) : 0;
               } catch (e) {
                 return 0;
               }
@@ -285,7 +285,7 @@ const raioDaAura = x => {
   return m ? +m[1].replace(',', '.') : x.c === 'paladino' && x.l >= 18 ? 9 : 3;
 };
 function auraImune(t, k) {
-  const rx = AURA_COND[k];
+  const rx = AURAS_CONTRA_CONDICAO[k];
   if (!rx) return '';
   try {
     for (const s of auraFontes(t)) {
@@ -353,9 +353,9 @@ function mostraEfeitoVisual(e, remoto) {
       o.ps.push({ x: (R() - 0.5) * e.r * 1.6, y: (R() - 0.2) * e.r, v: (0.6 + R()) * e.r, d: R() * 0.4, s: (0.04 + R() * 0.07) * cel, c: c[i % 3] });
   }
   EFEITOS_VISUAIS.L.push(o);
-  if (!EFEITOS_VISUAIS.raf) EFEITOS_VISUAIS.raf = requestAnimationFrame(fxTick);
+  if (!EFEITOS_VISUAIS.raf) EFEITOS_VISUAIS.raf = requestAnimationFrame(passoDosEfeitos);
 }
-function fxTick(now) {
+function passoDosEfeitos(now) {
   const cv = $('#mapaFx');
   if (!cv) {
     EFEITOS_VISUAIS.L = [];
@@ -380,11 +380,11 @@ function fxTick(now) {
   EFEITOS_VISUAIS.L = EFEITOS_VISUAIS.L.filter(o => {
     const t = Math.max(0, (now - o.t0) / o.dur);
     if (t >= 1) return false;
-    fxDraw(g, o, t, now, cel);
+    desenhaEfeitosVisuais(g, o, t, now, cel);
     return true;
   });
   g.globalCompositeOperation = 'source-over';
-  if (EFEITOS_VISUAIS.L.length) EFEITOS_VISUAIS.raf = requestAnimationFrame(fxTick);
+  if (EFEITOS_VISUAIS.L.length) EFEITOS_VISUAIS.raf = requestAnimationFrame(passoDosEfeitos);
   else {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, W, H);
@@ -403,7 +403,7 @@ function pontoDeLuz(g, x, y, s, c, a) {
   g.arc(x, y, s, 0, 6.283);
   g.fill();
 }
-function fxDraw(g, o, t, now, cel) {
+function desenhaEfeitosVisuais(g, o, t, now, cel) {
   const ez = 1 - Math.pow(1 - t, 3),
     c = o.cs;
   if (o.k === 'burst' || o.k === 'pulso') {
@@ -557,18 +557,18 @@ function fxArea(A, tipo) {
     mostraEfeitoVisual({ k: 'burst', x: (A.a.x + A.b.x) / 2, y: (A.a.y + A.b.y) / 2, r: L * 0.7, c });
   } else mostraEfeitoVisual({ k: 'burst', x: A.a.x, y: A.a.y, r: Math.max(cel * 0.6, Math.hypot(A.b.x - A.a.x, A.b.y - A.a.y)), c });
 }
-function mpToksRender() {
+function desenhaMapaTokens() {
   if (typeof cpNetMesaRepinta === 'function') cpNetMesaRepinta();
   const box = $('#mapaToks');
   if (!box) {
     return;
   }
   andAuto();
-  if (iniLigada() && !MAPA.iniAg) {
+  if (iniciativaLigada() && !MAPA.iniAg) {
     MAPA.iniAg = true;
     setTimeout(() => {
       MAPA.iniAg = false;
-      iniRender();
+      desenhaIniciativa();
       desenhaSalvaguardas();
     }, 0);
   }
@@ -585,12 +585,12 @@ function mpToksRender() {
             larguraDoMapa(),
             alturaDoMapa(),
             MAPA.meta && MAPA.meta.iv,
-            ...dinMeus().map(t => t.x + ',' + t.y + ',' + ((t.dados || {}).ve ?? '') + ',' + ((t.dados || {}).lz ?? ''))
+            ...luzMeus().map(t => t.x + ',' + t.y + ',' + ((t.dados || {}).ve ?? '') + ',' + ((t.dados || {}).lz ?? ''))
           ].join('|')
         : 'off' + OBJETOS_DA_MESA.ver;
     if (dk !== LUZ_DINAMICA.key) {
       LUZ_DINAMICA.key = dk;
-      dinAgenda();
+      luzAgenda();
     }
   }
   MAPA.toks.forEach(t => {
@@ -598,17 +598,17 @@ function mpToksRender() {
     const inv = tokenInvisivel(t),
       pvis = planoVisivel(t),
       pl = planoBase(t);
-    if ((inv && !SESSAO.souMestre && !podeVerInv(t)) || !pvis) {
+    if ((inv && !SESSAO.souMestre && !podeVerInvocacao(t)) || !pvis) {
       if (MAPA.sel === t.id) MAPA.sel = null;
       return;
     }
-    if (!SESSAO.souMestre && t.dono !== usuarioLogado.id && mpFogTapa(t.x, t.y)) return;
-    if (!SESSAO.souMestre && MAPA.dinVis && t.dono !== usuarioLogado.id && t.membro !== usuarioLogado.id && !dinVe_(t.x, t.y)) return;
+    if (!SESSAO.souMestre && t.dono !== usuarioLogado.id && nevoaTapa(t.x, t.y)) return;
+    if (!SESSAO.souMestre && MAPA.dinVis && t.dono !== usuarioLogado.id && t.membro !== usuarioLogado.id && !luzVe_(t.x, t.y)) return;
     vivos.add(t.id);
     let el = box.querySelector(`[data-tok="${CSS.escape(t.id)}"]`);
     {
       const m = montariaDe(t);
-      if (m) montSync(t, m);
+      if (m) montariaSincroniza(t, m);
     }
     const i = infoDoToken(t),
       tv = i.imgMont ? Math.max(+t.tam || 1, +(montariaDe(t) || {}).tam || 1) : +t.tam || 1,
@@ -634,7 +634,7 @@ function mpToksRender() {
         .slice(0, 2)
         .toUpperCase();
     const cds = i.cond.map(k => CONDICOES.find(c => c[0] === k)).filter(Boolean),
-      cRing = condAneis(t.id, cds, i.exa, sz),
+      cRing = condicaoAneis(t.id, cds, i.exa, sz),
       alv = alvoTem(t);
     const html =
       `${
@@ -645,10 +645,10 @@ function mpToksRender() {
               .join(',')}">` + `</span>`
           : ''
       }${alv ? `<span class="tkalvo${alv === 2 ? ' meu' : ''}"></span>` : ''}<div` +
-      ` class="tkr ${anelCls(i.anel)}" style="${anelVars(i.cor, i.anel)}">` +
+      ` class="tkr ${anelClasse(i.anel)}" style="${anelVariaveis(i.cor, i.anel)}">` +
       (`<div class="tki" style="` +
         (i.img
-          ? `background-image:url('${i.img}')${i.f && !i.f.tokImg && i.f.foto && i.img === imagemSegura(i.f.foto) ? fotoBgEst(i.f) : ''}`
+          ? `background-image:url('${i.img}')${i.f && !i.f.tokImg && i.f.foto && i.img === imagemSegura(i.f.foto) ? fotoAntecedenteEstilo(i.f) : ''}`
           : `background:${esc(i.cor)}`) +
         (i.cond.includes('morto') || (pv && pv[0] <= 0) ? ';filter:grayscale(1) brightness(.7)' : '') +
         `">${i.img ? '' : esc(ini)}</div>`) +
@@ -676,7 +676,7 @@ function mpToksRender() {
     }
     {
       const cv = i.cav && MAPA.toks.get(i.cav);
-      el.classList.toggle('montH', !!(cv && montImgDe(cv)));
+      el.classList.toggle('montH', !!(cv && montariaImagemDe(cv)));
     }
     el.style.fontSize = Math.max(9, cel * 0.2) + 'px';
     el.classList.toggle('oc', !!t.oculto);
@@ -704,7 +704,7 @@ function mpToksRender() {
     el.dataset.plano = pl;
     el.classList.toggle('outrop', pvis === 2);
     el.classList.toggle('hpb', !!pv);
-    el.classList.toggle('vez', iniVezTok(t));
+    el.classList.toggle('vez', ehAVezDoToken(t));
     el.classList.toggle('naarea', !!(MAPA.naArea && MAPA.naArea.has(t.id)));
     el.classList.toggle('sel', MAPA.sel === t.id);
     el.classList.toggle('msel', !!(MAPA.msel && MAPA.msel.has('tk:' + t.id)));
@@ -715,16 +715,16 @@ function mpToksRender() {
   box.querySelectorAll('.tok').forEach(el => {
     if (!vivos.has(el.dataset.tok)) el.remove();
   });
-  mpSelRender();
-  montVigia();
+  desenhaMapaSelecionado();
+  montariaVigia();
 }
 function posicionaToken(t, el) {
   {
     const m = montariaDe(t);
-    if (m) montSync(t, m);
+    if (m) montariaSincroniza(t, m);
     const r = cavaleiroDe(t);
     if (r && r !== m) {
-      montSync(r, t);
+      montariaSincroniza(r, t);
       posicionaToken(r);
     }
   }
@@ -745,7 +745,7 @@ function encaixaNaGrade(t) {
   t.x = ox + Math.round((t.x - ox - off) / c) * c + off;
   t.y = oy + Math.round((t.y - oy - off) / c) * c + off;
 }
-function mpReguaRender() {
+function desenhaMapaRegua() {
   const s = $('#mapaRegua');
   if (!s) return;
   const w = larguraDoMapa(),
@@ -794,7 +794,7 @@ function mpReguaRender() {
     );
   }).join('');
 }
-function mpSelExtra(t, i, pode) {
+function mapaSelecionadoExtra(t, i, pode) {
   const d = t.dados || {},
     m = SESSAO.souMestre,
     CPM = mesaEhCyberpunk(SESSAO);
@@ -812,7 +812,7 @@ function mpSelExtra(t, i, pode) {
         (cpPnjMod(d) ? ` Ferido: ${cpPnjMod(d)} em ataques e Evasão.` : '') +
         ((d.crit || []).length
           ? `<br>Lesões: <b>${d.crit.map(x => esc(x.n)).join(', ')}</b>${(() => {
-              const o = cpCritMods({ crit: d.crit });
+              const o = cpCriticoModificadores({ crit: d.crit });
               return (
                 (o.mov ? ` · MOV ${o.mov}` : '') +
                 (o.dist ? ` · ${o.dist} à distância` : '') +
@@ -863,7 +863,7 @@ function mpSelExtra(t, i, pode) {
       (`</div><div><label for="mpst-ca">CA</label><input id="mpst-ca" type="number" inputmode="numeric" data-mpst="ca" data-id="${esc(t.id)}"` +
         ` value="${esc(d.ca ?? '')}">`) +
       `</div></div>
-  <div style="margin-top:8px">${tipoSel('mp-qt')}</div><div class="expr" style="margin-top:8px">` +
+  <div style="margin-top:8px">${tipoSelecionado('mp-qt')}</div><div class="expr" style="margin-top:8px">` +
       `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
       `<button class="btn sm" data-a="mpdano" data-v="${esc(t.id)}" style="color:var(--acc)">− Dano</button>` +
       `<button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:var(--ok)">+ Cura</button></div>
@@ -881,8 +881,8 @@ function mpSelExtra(t, i, pode) {
       `<p class="mute" style="font-size:13px;margin:8px 0 0">` +
       (CPM ? 'PV e PB vêm da ficha do personagem.' : 'PV, PV temporário e CA vêm da ficha do personagem.') +
       `</p>`;
-  h += montPainel(t, pode);
-  const cds = CPM ? CONDICOES.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : condsDoSistema();
+  h += montariaPainel(t, pode);
+  const cds = CPM ? CONDICOES.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : condicoesDoSistema();
   if (pode)
     h +=
       (i.cond.length
@@ -942,7 +942,7 @@ function mpSelExtra(t, i, pode) {
           : '') +
         `</div>`);
   }
-  h += efCardHTML(t, pode);
+  h += efeitoCardHTML(t, pode);
   if (pode && configDaLuz().on)
     mx +=
       `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label><input id="mpst-ve" type="number" min="0"` +
@@ -978,7 +978,7 @@ function mpSelExtra(t, i, pode) {
         ((t.dados || {}).trava ? '🔒 Posição travada' : '🔓 Travar posição') +
         `</button>`) +
       `</div>`;
-  if (pode && mpTransf(t))
+  if (pode && mapaTransforma(t))
     mx +=
       `<label style="margin-top:10px">Segunda forma${i.ficha ? ' (transformação)' : ''}</label><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">` +
       (`<label class="btn sm" style="cursor:pointer">${MAPA.imgs2[t.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma'}<input type="file"` +
@@ -992,7 +992,7 @@ function mpSelExtra(t, i, pode) {
           `</div>`));
   return { main: h, mais: mx };
 }
-function mpSelRender() {
+function desenhaMapaSelecionado() {
   const box = $('#mapaSel');
   if (!box || MAPA.selIn) return;
   if (MAPA.tamMexe && MAPA.sel && box.querySelector('.tamx:not([hidden])')) {
@@ -1000,12 +1000,12 @@ function mpSelRender() {
     return;
   }
   const t = MAPA.sel && MAPA.toks.get(MAPA.sel);
-  if (t && MAPA.grp && !mpSubAb().length) {
+  if (t && MAPA.grp && !paineisAbertos().length) {
     MAPA.grp = null;
     renderSessaoBar();
   }
   let h = '';
-  if (!t && MAPA.selO && OBJETOS_DA_MESA.m.get(MAPA.selO)) h = mpAreaCard(OBJETOS_DA_MESA.m.get(MAPA.selO));
+  if (!t && MAPA.selO && OBJETOS_DA_MESA.m.get(MAPA.selO)) h = mapaAreaCard(OBJETOS_DA_MESA.m.get(MAPA.selO));
   if (t) {
     const i = infoDoToken(t),
       pode = podeMexerNoToken(t),
@@ -1022,7 +1022,7 @@ function mpSelRender() {
   <div class="mpsb"><button class="btn sm${MAPA.alvos.has(t.id) ? ' pri' : ''}" data-a="mpalvo" data-v="${esc(t.id)}" title="Marcar` +
         (` como alvo dos seus ataques e magias. Atalho: toque duas vezes no token.">🎯 Alvo</button>` +
           (pode
-            ? iniTokBt(t) +
+            ? iniciativaTokenBotao(t) +
               (!i.mon && !i.ficha && MAPA.v2 !== false
                 ? `<button class="btn sm" data-a="aqrab" data-v="${esc(t.id)}" title="Ataque para token sem ficha">🗡 Atacar</button>`
                 : '')
@@ -1103,7 +1103,7 @@ function mpSelRender() {
                 'forma nos tokens, rode o arquivo <b>supabase_mapa2.sql</b> no Supabase.</p>'
               : ''
           }
-        : mpSelExtra(t, i, pode);
+        : mapaSelecionadoExtra(t, i, pode);
     const AU = aurasDoToken(t),
       auH =
         pode && MAPA.v2 !== false && !mesaEhCyberpunk(SESSAO)
@@ -1133,7 +1133,7 @@ function mpSelRender() {
             `</select></div></div>`
           : '';
     const temMais = pode || m;
-    const voltaAoTurno = iniLigada() && MAPA.iniAb ? '<button class="soGaveta voltaTurno" data-a="mpdesel">Voltar ao turno</button>' : '';
+    const voltaAoTurno = iniciativaLigada() && MAPA.iniAb ? '<button class="soGaveta voltaTurno" data-a="mpdesel">Voltar ao turno</button>' : '';
     h =
       `<div class="card mpsel">${topo}${ex.main}` +
       (temMais ? `<details class="mpmais"${MAPA.selMais ? ' open' : ''}><summary>Mais opções</summary>${mais}${auH}${ex.mais}</details>` : '') +
@@ -1228,14 +1228,14 @@ function posicionaPainelDoToken() {
   box.style.top = Math.round(y) + 'px';
   box.style.visibility = 'visible';
 }
-function mpMontar() {
+function mapaMontar() {
   const mp = $('#mapa');
   if (!mp || mp._ok) return;
   mp._ok = 1;
-  mp.addEventListener('pointerdown', mpDown);
-  mp.addEventListener('pointermove', mpMove);
-  mp.addEventListener('pointerup', mpUp);
-  mp.addEventListener('pointercancel', mpUp);
+  mp.addEventListener('pointerdown', mapaAperta);
+  mp.addEventListener('pointermove', mapaMove);
+  mp.addEventListener('pointerup', mapaSolta);
+  mp.addEventListener('pointercancel', mapaSolta);
   mp.addEventListener('mousedown', e => {
     if (e.button === 1) e.preventDefault();
   });
@@ -1260,11 +1260,11 @@ function mpMontar() {
   if (!MAPA.carreg) {
     MAPA.carreg = true;
     MAPA.lastMeta = 0;
-    mpCarregaMeta();
-    mpCarregaToks();
+    carregaMeta();
+    carregaTokens();
   }
 }
-function mpDown(e) {
+function mapaAperta(e) {
   if (e.target.closest('.mpov')) return;
   const forca = e.button === 1 || (e.button === 0 && (e.ctrlKey || e.metaKey || MAPA.espaco));
   if (forca) {
@@ -1289,7 +1289,7 @@ function mpDown(e) {
     MAPA.pan = null;
     if (MAPA.fd) {
       MAPA.fd = null;
-      mpFogRender();
+      desenhaMapaNevoa();
     }
     return;
   }
@@ -1302,41 +1302,41 @@ function mpDown(e) {
   if (MAPA.ptr.size === 1 && (MAPA.selTool || e.shiftKey) && !MAPA.murAb && !MAPA.fogAb && !MAPA.areaAb && !MAPA.desAb && !MAPA.regua) {
     const w = pontoNoMapa(e.clientX, e.clientY),
       tk = e.target.closest('.tok'),
-      k = tk ? 'tk:' + tk.dataset.tok : mselObjEm(w);
+      k = tk ? 'tk:' + tk.dataset.tok : selecaoObjEm(w);
     if (e.shiftKey && k) {
-      mselTog(k);
+      selecaoTog(k);
       MAPA.ptr.delete(e.pointerId);
       return;
     }
     if (MAPA.selTool) {
       if (k && MAPA.msel.has(k)) {
-        MAPA.gd = { w0: w, moved: false, it: mselSnap() };
+        MAPA.gd = { w0: w, moved: false, it: selecaoEncaixe() };
         return;
       }
       if (k && !MAPA.msel.has(k)) {
         MAPA.msel = new Set([k]);
-        mselRender();
-        MAPA.gd = { w0: w, moved: false, it: mselSnap() };
+        desenhaSelecao();
+        MAPA.gd = { w0: w, moved: false, it: selecaoEncaixe() };
         return;
       }
       MAPA.sb = { a: w, b: w, add: e.shiftKey };
-      mselRender();
+      desenhaSelecao();
       return;
     }
   }
   if (MAPA.ptr.size === 1 && MAPA.gatAb && SESSAO.souMestre && !e.target.closest('.tok')) {
     MAPA.ptr.delete(e.pointerId);
-    gatDown(pontoNoMapa(e.clientX, e.clientY));
+    gatilhoAperta(pontoNoMapa(e.clientX, e.clientY));
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.tpAb && SESSAO.souMestre && !e.target.closest('.tok')) {
     MAPA.ptr.delete(e.pointerId);
-    tpDown(pontoNoMapa(e.clientX, e.clientY));
+    passagemAperta(pontoNoMapa(e.clientX, e.clientY));
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.murAb && SESSAO.souMestre) {
-    murDown(pontoNoMapa(e.clientX, e.clientY));
-    mpMurosRender();
+    muroAperta(pontoNoMapa(e.clientX, e.clientY));
+    desenhaMapaMuros();
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.notaAb && !e.target.closest('.nota')) {
@@ -1351,45 +1351,45 @@ function mpDown(e) {
       MAPA.dd = { bor: true };
       desApagaEm(w);
     } else MAPA.dd = { k: MAPA.desF || 'livre', pts: [[Math.round(w.x), Math.round(w.y)]], b: w };
-    mpObjsRender();
+    desenhaMapaObjetos();
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.areaAb && !MAPA.regua && !MAPA.fogAb) {
     const w = pontoNoMapa(e.clientX, e.clientY);
     MAPA.ad = { a: w, b: w };
-    mpObjsRender();
+    desenhaMapaObjetos();
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.fogAb && SESSAO.souMestre && !MAPA.regua) {
     const w = pontoNoMapa(e.clientX, e.clientY);
     MAPA.fd = { a: w, b: w, pin: MAPA.fogFer.f === 'pin' };
-    if (MAPA.fd.pin) mpFogPinta(w);
-    mpFogRender();
+    if (MAPA.fd.pin) mapaNevoaPinta(w);
+    desenhaMapaNevoa();
     return;
   }
   if (MAPA.ptr.size === 2) {
     clearTimeout(MAPA.lp);
     if (MAPA.wd) {
       MAPA.wd = null;
-      mpMurosRender();
+      desenhaMapaMuros();
     }
     if (MAPA.dd) {
       MAPA.dd = null;
-      mpObjsRender();
+      desenhaMapaObjetos();
     }
     if (MAPA.ad) {
       MAPA.ad = null;
-      mpObjsRender();
+      desenhaMapaObjetos();
     }
     if (MAPA.fd) {
       MAPA.fd = null;
-      mpFogRender();
+      desenhaMapaNevoa();
     }
-    if (MAPA.drag) mpDragFim(true);
+    if (MAPA.drag) mapaArrastaFim(true);
     MAPA.pan = null;
     if (MAPA.rg && !MAPA.rg.fim) {
       MAPA.rg = null;
-      mpReguaRender();
+      desenhaMapaRegua();
     }
     const [a, b] = [...MAPA.ptr.values()];
     MAPA.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) };
@@ -1401,7 +1401,7 @@ function mpDown(e) {
     const m = MAPA.toks.get(MAPA.feyStep);
     if (!m || (t && t.id === m.id)) {
       MAPA.feyStep = null;
-      if (m) sesAvisoTxt('Passo Feérico cancelado.');
+      if (m) avisaNaMesa('Passo Feérico cancelado.');
       return;
     }
     corcelFey(m, pontoNoMapa(e.clientX, e.clientY));
@@ -1421,7 +1421,7 @@ function mpDown(e) {
       MAPA.rg.pts.push(MAPA.rg.b);
       MAPA.rg.fim = false;
     } else MAPA.rg = { pts: [w], b: w };
-    mpReguaRender();
+    desenhaMapaRegua();
     return;
   }
   if (t && podeMexerNoToken(t) && !(t.dados && t.dados.trava)) {
@@ -1439,12 +1439,12 @@ function mpDown(e) {
       if (MAPA.pan && MAPA.tap !== null && MAPA.ptr.size === 1) {
         MAPA.pan = null;
         MAPA.tap = null;
-        mpPing(w);
+        mapaPing(w);
       }
     }, 600);
   }
 }
-function mpMove(e) {
+function mapaMove(e) {
   const p = MAPA.ptr.get(e.pointerId);
   if (!p) return;
   p.x = e.clientX;
@@ -1455,20 +1455,20 @@ function mpMove(e) {
   }
   if (MAPA.sb) {
     MAPA.sb.b = pontoNoMapa(e.clientX, e.clientY);
-    mselRender();
+    desenhaSelecao();
     return;
   }
   if (MAPA.gd) {
     const w = pontoNoMapa(e.clientX, e.clientY);
     if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 5) MAPA.gd.moved = true;
-    if (MAPA.gd.moved) mselArrasta(w.x - MAPA.gd.w0.x, w.y - MAPA.gd.w0.y);
+    if (MAPA.gd.moved) selecaoArrasta(w.x - MAPA.gd.w0.x, w.y - MAPA.gd.w0.y);
     return;
   }
   const longe = Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 5;
   if (longe) clearTimeout(MAPA.lp);
   if (MAPA.wd) {
-    MAPA.wd.b = snapP(pontoNoMapa(e.clientX, e.clientY));
-    mpMurosRender();
+    MAPA.wd.b = encaixaPonto(pontoNoMapa(e.clientX, e.clientY));
+    desenhaMapaMuros();
     return;
   }
   if (MAPA.dd) {
@@ -1478,19 +1478,19 @@ function mpMove(e) {
       const L = MAPA.dd.pts[MAPA.dd.pts.length - 1];
       if (Math.hypot(w.x - L[0], w.y - L[1]) > 4 / (MAPA.vw.z || 1) && MAPA.dd.pts.length < 1500) MAPA.dd.pts.push([Math.round(w.x), Math.round(w.y)]);
     } else MAPA.dd.b = w;
-    mpObjsRender();
+    desenhaMapaObjetos();
     return;
   }
   if (MAPA.ad) {
     MAPA.ad.b = pontoNoMapa(e.clientX, e.clientY);
-    mpObjsRender();
+    desenhaMapaObjetos();
     return;
   }
   if (MAPA.fd) {
     const w = pontoNoMapa(e.clientX, e.clientY);
-    if (MAPA.fd.pin) mpFogPinta(w, MAPA.fd.b);
+    if (MAPA.fd.pin) mapaNevoaPinta(w, MAPA.fd.b);
     MAPA.fd.b = w;
-    mpFogRender();
+    desenhaMapaNevoa();
     return;
   }
   if (MAPA.pinch && MAPA.ptr.size === 2 && !MAPA.trava) {
@@ -1514,7 +1514,7 @@ function mpMove(e) {
       if (R_ < 1) {
         MAPA.drag.bloq = true;
         const V = deslocamentoDe(t);
-        sesAvisoTxt(
+        avisaNaMesa(
           V.v
             ? '👣 Movimento esgotado neste turno.' +
                 (temAcaoSobrando(economiaDe(t)) ? ' Use 🏃 Disparada para andar mais.' : '') +
@@ -1534,17 +1534,17 @@ function mpMove(e) {
     t.y = w.y + MAPA.drag.dy;
     {
       const D = MAPA.drag;
-      if (D.P.length > 1 && Math.hypot(t.x - D.x0, t.y - D.y0) < tamanhoDaCelula() * 0.35) dragLimpa();
+      if (D.P.length > 1 && Math.hypot(t.x - D.x0, t.y - D.y0) < tamanhoDaCelula() * 0.35) arrastaLimpa();
       if (!D.q || Math.hypot(e.clientX - D.q[0], e.clientY - D.q[1]) > 6) {
         D.q = [e.clientX, e.clientY];
         clearTimeout(D.pt);
-        D.pt = setTimeout(dragPonto, 450);
+        D.pt = setTimeout(arrastaPonto, 450);
       }
       if (D.r !== undefined && isFinite(D.r)) {
         t.x = Math.max(D.sx - D.r, Math.min(D.sx + D.r, t.x));
         t.y = Math.max(D.sy - D.r, Math.min(D.sy + D.r, t.y));
         if (MAPA.difT) {
-          const P = difCorta(t, { x0: D.sx, y0: D.sy, r: D.r }, t.x, t.y);
+          const P = trechoDificil(t, { x0: D.sx, y0: D.sy, r: D.r }, t.x, t.y);
           t.x = P[0];
           t.y = P[1];
         }
@@ -1554,10 +1554,10 @@ function mpMove(e) {
         t.x = P[0];
         t.y = P[1];
       }
-      if (D.P.length > 1) mpReguaRender();
+      if (D.P.length > 1) desenhaMapaRegua();
     }
     posicionaToken(t);
-    if (zonas().some(o => o.dados.z.em && o.dados.z.src === t.id)) mpObjsRender();
+    if (zonas().some(o => o.dados.z.em && o.dados.z.src === t.id)) desenhaMapaObjetos();
     const n = Date.now();
     if (n - MAPA.drag.last > 60) {
       MAPA.drag.last = n;
@@ -1567,7 +1567,7 @@ function mpMove(e) {
   }
   if (MAPA.rg && !MAPA.rg.fim) {
     MAPA.rg.b = pontoNoMapa(e.clientX, e.clientY);
-    mpReguaRender();
+    desenhaMapaRegua();
     const n = Date.now();
     if (!MAPA.rg.t || n - MAPA.rg.t > 80) {
       MAPA.rg.t = n;
@@ -1581,10 +1581,10 @@ function mpMove(e) {
     MAPA.vw.x = MAPA.pan.x + e.clientX - MAPA.pan.cx;
     MAPA.vw.y = MAPA.pan.y + e.clientY - MAPA.pan.cy;
     MAPA.vw.ok = true;
-    mpAplicaVista();
+    aplicaVista();
   }
 }
-function mpUp(e) {
+function mapaSolta(e) {
   if (MAPA.pan && MAPA.pan.forca) {
     MAPA.ptr.delete(e.pointerId);
     MAPA.pan = null;
@@ -1603,56 +1603,56 @@ function mpUp(e) {
   if (MAPA.sb) {
     const sb = MAPA.sb;
     MAPA.sb = null;
-    if (e.type !== 'pointercancel') mselFecha(sb);
-    mselRender();
+    if (e.type !== 'pointercancel') selecaoFecha(sb);
+    desenhaSelecao();
     return;
   }
   if (MAPA.gd) {
     const g = MAPA.gd;
     MAPA.gd = null;
-    if (g.moved) mselSoltar(g, e.type === 'pointercancel');
+    if (g.moved) selecaoSoltar(g, e.type === 'pointercancel');
     return;
   }
   if (MAPA.fd) {
     const d = MAPA.fd;
     MAPA.fd = null;
     if (e.type !== 'pointercancel') {
-      if (!d.pin) mpFogRet(d.a, d.b);
-      mpFogSalva();
+      if (!d.pin) mapaNevoaRetangulo(d.a, d.b);
+      mapaNevoaSalva();
     }
-    mpFogRender();
-    mpToksRender();
+    desenhaMapaNevoa();
+    desenhaMapaTokens();
     return;
   }
   if (MAPA.drag) {
-    mpDragFim(e.type === 'pointercancel');
+    mapaArrastaFim(e.type === 'pointercancel');
     return;
   }
   clearTimeout(MAPA.lp);
   if (MAPA.wd) {
     if (e.type === 'pointercancel') {
       MAPA.wd = null;
-      mpMurosRender();
-    } else murUp();
+      desenhaMapaMuros();
+    } else muroSolta();
     return;
   }
   if (MAPA.dd) {
     const d = MAPA.dd;
     MAPA.dd = null;
     if (e.type !== 'pointercancel' && !d.bor) desCria(d);
-    mpObjsRender();
+    desenhaMapaObjetos();
     return;
   }
   if (MAPA.ad) {
     const d = MAPA.ad;
     MAPA.ad = null;
-    if (e.type !== 'pointercancel' && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) > tamanhoDaCelula() * 0.4) mpAreaCria(d);
-    mpObjsRender();
+    if (e.type !== 'pointercancel' && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) > tamanhoDaCelula() * 0.4) mapaAreaCria(d);
+    desenhaMapaObjetos();
     return;
   }
   if (MAPA.rg && !MAPA.rg.fim) {
     MAPA.rg.fim = true;
-    mpReguaRender();
+    desenhaMapaRegua();
     mandaParaMesa('rg', { u: usuarioLogado.id, n: meuApelido(), pts: MAPA.rg.pts, b: MAPA.rg.b });
     return;
   }
@@ -1664,9 +1664,9 @@ function mpUp(e) {
         return;
       }
       MAPA.sel = MAPA.tap || null;
-      MAPA.selO = MAPA.sel ? null : mpAreaEm(pontoNoMapa(e.clientX, e.clientY));
+      MAPA.selO = MAPA.sel ? null : mapaAreaEm(pontoNoMapa(e.clientX, e.clientY));
       MAPA.selH = '';
-      mpToksRender();
+      desenhaMapaTokens();
     }
     MAPA.tap = null;
   }
@@ -1685,8 +1685,8 @@ function alvoDuplo(id) {
     MAPA.sel = id;
     MAPA.selO = null;
     MAPA.selH = '';
-    mpToksRender();
-    mpSelRender();
+    desenhaMapaTokens();
+    desenhaMapaSelecionado();
     try {
       numeroFlutuante(id, on ? '🎯 Alvo' : '✕ Alvo', on ? '#f59e0b' : '#9ca3af');
     } catch (e) {}
@@ -1695,7 +1695,7 @@ function alvoDuplo(id) {
   MAPA.lastTap = { id, ts: now };
   return false;
 }
-async function mpDragFim(cancel) {
+async function mapaArrastaFim(cancel) {
   const d = MAPA.drag;
   MAPA.drag = null;
   caixaDeMovimento(null);
@@ -1704,7 +1704,7 @@ async function mpDragFim(cancel) {
   d.P = d.P || [[d.x0, d.y0]];
   d.sx ??= d.x0;
   d.sy ??= d.y0;
-  if (d.P.length > 1) mpReguaRender();
+  if (d.P.length > 1) desenhaMapaRegua();
   const t = MAPA.toks.get(d.id);
   document.querySelectorAll('.tok.arr').forEach(x => x.classList.remove('arr'));
   if (!t) return;
@@ -1712,7 +1712,7 @@ async function mpDragFim(cancel) {
     const q = d.o || t.id;
     if (alvoDuplo(q)) return;
     MAPA.sel = MAPA.sel === q ? null : q;
-    mpToksRender();
+    desenhaMapaTokens();
     return;
   }
   {
@@ -1723,9 +1723,9 @@ async function mpDragFim(cancel) {
       posicionaToken(t);
       mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
       if (!cancel) {
-        sesAvisoTxt('♞ ' + infoDoToken(t).nome + ' está montado: mova a montaria (' + nomeVisto(m) + ') ou desmonte.');
+        avisaNaMesa('♞ ' + infoDoToken(t).nome + ' está montado: mova a montaria (' + nomeVisto(m) + ') ou desmonte.');
         MAPA.sel = m.id;
-        mpToksRender();
+        desenhaMapaTokens();
       }
       return;
     }
@@ -1745,26 +1745,26 @@ async function mpDragFim(cancel) {
     t.x = q[0];
     t.y = q[1];
   }
-  const tg = tpDestino(t),
-    S_ = movSegs(t, d.x0, d.y0, d.P);
-  if (!movConta(t, d.x0, d.y0, d.P)) return;
+  const tg = passagemDestino(t),
+    S_ = movimentoSegundos(t, d.x0, d.y0, d.P);
+  if (!movimentoConta(t, d.x0, d.y0, d.P)) return;
   zonaAnda(t, S_);
   if (tg) {
     t.x = tg.x;
     t.y = tg.y;
     encaixaNaGrade(t);
-    if ((tg.and || '') !== andarDe(t)) mpDadosSalva(t, { and: tg.and || undefined });
+    if ((tg.and || '') !== andarDe(t)) salvaDadosDoToken(t, { and: tg.and || undefined });
   }
   posicionaToken(t);
   mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
   if (tg) {
     numeroFlutuante(t.id, '🌀 ' + (tg.n || 'Teleporte'), '#a855f7');
     mandaParaMesa('fx', { tok: t.id, txt: '🌀 ' + (tg.n || 'Teleporte'), cor: '#a855f7' });
-    if (MAPA.sel === t.id) mpSelRender();
+    if (MAPA.sel === t.id) desenhaMapaSelecionado();
   }
   const r = await gravaColunasDoToken(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() });
   if (r && r.error) {
-    sesAvisoTxt('Não foi possível mover o token: ' + r.error.message);
-    mpCarregaToks();
+    avisaNaMesa('Não foi possível mover o token: ' + r.error.message);
+    carregaTokens();
   }
 }

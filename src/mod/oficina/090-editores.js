@@ -1,4 +1,4 @@
-function espEditHTML(h, inp, tog) {
+function especieEditHTML(h, inp, tog) {
   const num = (k, lab, ph) =>
     `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
     `${esc(h[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
@@ -149,10 +149,10 @@ function espEditHTML(h, inp, tog) {
       ` de criação. Os traços, sentidos, resistências e recursos entram sozinhos na ficha.</p>`)
   );
 }
-function renderHbe() {
-  if (criacaoAberta.tipo === 'item') return ieAbre(criacaoAberta, false);
-  if (criacaoAberta.tipo === 'arma') return abreEditorDeItem({ ...eqArma(criacaoAberta, 'hb'), mundo: criacaoAberta.mundo });
-  if (criacaoAberta.tipo === 'armd') return abreEditorDeItem({ ...eqArmd(criacaoAberta), mundo: criacaoAberta.mundo });
+function desenhaEditorDeCriacao() {
+  if (criacaoAberta.tipo === 'item') return efeitoDeItemAbre(criacaoAberta, false);
+  if (criacaoAberta.tipo === 'arma') return abreEditorDeItem({ ...equipamentoArma(criacaoAberta, 'hb'), mundo: criacaoAberta.mundo });
+  if (criacaoAberta.tipo === 'armd') return abreEditorDeItem({ ...equipamentoArmd(criacaoAberta), mundo: criacaoAberta.mundo });
   tiposDoModo();
   const sw = ehCriacaoSw(criacaoAberta);
   const h = criacaoAberta,
@@ -209,7 +209,7 @@ function renderHbe() {
         ` um número, <b>pb</b> (bônus de proficiência), <b>lvl</b> (nível na classe) ou <b>mod:car</b> (modificador de um atributo: for, des,` +
         ` con, int, sab, car).</p>`);
   } else if (h.tipo === 'esp') {
-    x += espEditHTML(h, inp, tog);
+    x += especieEditHTML(h, inp, tog);
   } else if (h.tipo === 'tal') {
     x +=
       `<div><label for="hb-cat">Categoria</label><select id="hb-cat" data-hb="cat">${Object.entries(CATEGORIA_DE_TALENTO)
@@ -263,7 +263,7 @@ function renderHbe() {
       `<label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>${(() => {
         h.ef = h.ef || {};
         efeitoEditado = h.ef;
-        return efEdHTML(h.ef);
+        return efeitoEditorHTML(h.ef);
       })()}`;
   } else if (h.tipo === 'bg') {
     const ori = Object.entries(TALENTOS_E_ITENS.T)
@@ -322,7 +322,7 @@ function renderHbe() {
       `</div>
   <p class="mute" style="font-size:13px;margin:0">Aparece na lista de antecedentes ao criar ou editar fichas das regras escolhidas.</p>`;
   } else if (h.tipo === 'mon') {
-    x += monEdHTML(h, inp, tog);
+    x += monstroEditorHTML(h, inp, tog);
   } else if (h.tipo === 'tab') {
     x +=
       `<div><label for="hb-linhas">Resultados <span class="mute" style="font-weight:500">(um por linha; "3x Goblins" deixa um resultado 3 vezes mais provável)</span>` +
@@ -357,5 +357,5 @@ function renderHbe() {
     const st = box.scrollTop;
     box.innerHTML = x;
     box.scrollTop = st;
-  } else modal(x);
+  } else abreJanela(x);
 }

@@ -6,13 +6,14 @@ const ehTabelaFaltando = e => {
     !/row-level|policy|permission|42501/i.test(s + ' ' + ((e && e.code) || '')) && /sessao_mapa|sessao_tokens|relation|does not exist|schema cache/i.test(s)
   );
 }; /* recusa da RLS não é tabela faltando: não desliga o mapa */
-const montResp = r => !!(SESSAO && usuarioLogado && (r.membro ? r.membro === usuarioLogado.id : r.dono === usuarioLogado.id || (SESSAO.souMestre && !r.dono)));
+const montariaResponde = r =>
+  !!(SESSAO && usuarioLogado && (r.membro ? r.membro === usuarioLogado.id : r.dono === usuarioLogado.id || (SESSAO.souMestre && !r.dono)));
 /* o cavaleiro fica sempre em cima da montaria; quem responde por ele grava a posição */
-function montSync(r, m) {
+function montariaSincroniza(r, m) {
   if (r.x === m.x && r.y === m.y) return false;
   r.x = m.x;
   r.y = m.y;
-  if (montResp(r)) {
+  if (montariaResponde(r)) {
     MAPA.montT = MAPA.montT || {};
     clearTimeout(MAPA.montT[r.id]);
     MAPA.montT[r.id] = setTimeout(() => {
@@ -47,7 +48,7 @@ const CORES_DAS_CONDICOES = {
   concentrando: ['#06b6d4', '#fff'],
   morto: ['#111111', '#f5f5f5']
 };
-function condAneis(tid, cds, exa, sz) {
+function condicaoAneis(tid, cds, exa, sz) {
   if (!cds.length) return { h: '', ext: 0 };
   const L = cds.slice(0, 4),
     w = 11,
@@ -77,14 +78,14 @@ function condAneis(tid, cds, exa, sz) {
   };
 }
 /* ---- tamanho do token: categorias ou valor livre, em quadrados ---- */
-const tamLim = v => Math.max(TAM_MIN, Math.min(TAM_MAX, Math.round((+v || 1) * 100) / 100));
+const tamanhoLimite = v => Math.max(TAMANHO_MIN, Math.min(TAMANHO_MAX, Math.round((+v || 1) * 100) / 100));
 function sincronizaTamanho(cx, v, de) {
   cx.querySelectorAll('[data-tamn]').forEach(i => {
     if (i === de) return;
     if (i.type === 'range' && v > +i.max) i.max = v;
     i.value = v;
   });
-  cx.querySelector('small').textContent = tamDica(v);
+  cx.querySelector('small').textContent = tamanhoDica(v);
 }
 document.addEventListener(
   'change',
@@ -105,7 +106,7 @@ document.addEventListener(
       e.stopPropagation();
       const cx = t.closest('.tamx'),
         se = cx.closest('.tamg').querySelector('[data-tams]'),
-        v = tamLim(t.value);
+        v = tamanhoLimite(t.value);
       MAPA.tamMexe = false;
       se.querySelector('[data-cust]').value = v;
       se.querySelector('[data-cust]').selected = true;
@@ -125,7 +126,7 @@ document.addEventListener(
     if (!(+t.value > 0)) return;
     const cx = t.closest('.tamx'),
       se = cx.closest('.tamg').querySelector('[data-tams]'),
-      v = tamLim(t.value),
+      v = tamanhoLimite(t.value),
       o = se.querySelector('[data-cust]');
     o.value = v;
     o.selected = true;
@@ -135,7 +136,7 @@ document.addEventListener(
       tamanhoPersonalizado = se.dataset.tams;
       MAPA.tamMexe = true;
       tk.tam = v;
-      mpToksRender();
+      desenhaMapaTokens();
     }
   },
   true
@@ -148,20 +149,20 @@ document.addEventListener(
   true
 );
 const TAMANHO_EM_QUADRADOS = { Miúdo: 0.5, Pequeno: 1, Médio: 1, Grande: 2, Enorme: 3, Imenso: 4 };
-function podeTransf(f) {
+function podeTransforma(f) {
   if (!f) return false;
   if ((f.classes || []).some(x => x.c === 'druida' || ['besta', 'licantropo', 'mutante', 'mutavel'].includes(x.sk))) return true;
   if (/metamorf|shifter|mutav|licantrop|lobisom|transmorf/i.test(f.especie || '')) return true;
   if ((f.magias || []).some(m => /^metamorfose/i.test(m.nome || ''))) return true;
   return (f.inv || []).some(k => String(k).startsWith('escultor'));
 }
-const mpTransf = t => {
+const mapaTransforma = t => {
   const i = infoDoToken(t);
-  return !!(SESSAO && (SESSAO.souMestre || !t.membro || podeTransf(i.f) || MAPA.imgs2[t.id] || (i.f && i.f.tokImg2)));
+  return !!(SESSAO && (SESSAO.souMestre || !t.membro || podeTransforma(i.f) || MAPA.imgs2[t.id] || (i.f && i.f.tokImg2)));
 };
 /* ---- realtime ---- */
 /* canal privado: o banco só deixa entrar quem é da mesa. Sem ele, o app segue atualizando de tempos em tempos */
-async function mpSub() {
+async function mapaSub() {
   desligaCanal();
   if (!SESSAO || !SUPABASE || !SUPABASE.channel) return;
   const sid = SESSAO.id;
@@ -200,10 +201,10 @@ async function mpSub() {
           MAPA.imgs2[t.id] = t.img2 || '';
           delete t.img2;
         }
-        const tk = tokRecebe(t);
-        gatVe(tk, t.x, t.y);
+        const tk = tokenRecebe(t);
+        gatilhoVe(tk, t.x, t.y);
       }
-      mpToksRender();
+      desenhaMapaTokens();
     })
       .on('broadcast', { event: 'mv' }, ({ payload: p }) => {
         const t = p && MAPA.toks.get(p.id);
@@ -213,16 +214,16 @@ async function mpSub() {
         guardaComoEstava(p.id, { x: p.x, y: p.y });
         marcaGravacao(p.id, 'c', { x: p.x, y: p.y }, false);
         posicionaToken(t);
-        if (zonas().some(o => o.dados.z.em && o.dados.z.src === t.id)) mpObjsRender();
+        if (zonas().some(o => o.dados.z.em && o.dados.z.src === t.id)) desenhaMapaObjetos();
       })
       .on('broadcast', { event: 'rg' }, ({ payload: p }) => {
         if (!p) return;
         MAPA.rgOut[p.u] = (p.pts || p.a) && p.b && (p.an || '') === (MAPA.and || '') ? p : null;
-        mpReguaRender();
+        desenhaMapaRegua();
       })
       .on('broadcast', { event: 'mapa' }, () => {
         MAPA.lastMeta = 0;
-        mpCarregaMeta();
+        carregaMeta();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_objs', filter: 'sessao=eq.' + SESSAO.id }, p => {
         if (p.eventType === 'DELETE') {
@@ -255,24 +256,24 @@ async function mpSub() {
       .on('broadcast', { event: 'alvo' }, ({ payload: p }) => {
         if (p && p.u) {
           MAPA.alvosOut[p.u] = p;
-          mpToksRender();
+          desenhaMapaTokens();
         }
       })
       .on('broadcast', { event: 'fxa' }, ({ payload: p }) => {
         if (p) mostraEfeitoVisual(p, true);
       })
-      .on('broadcast', { event: 'sfx' }, ({ payload: p }) => sfxOuve(p))
-      .on('broadcast', { event: 'rs' }, ({ payload: p }) => rsPoe(p))
+      .on('broadcast', { event: 'sfx' }, ({ payload: p }) => somOuve(p))
+      .on('broadcast', { event: 'rs' }, ({ payload: p }) => resumoPoe(p))
       .on('broadcast', { event: 'rsm' }, ({ payload: p }) => {
         if (!p || !SESSAO || SESSAO.souMestre) return;
         if ($('#modalroot').innerHTML) {
-          sesAvisoTxt('🏁 O mestre mostrou o resumo do combate.');
+          avisaNaMesa('🏁 O mestre mostrou o resumo do combate.');
           return;
         }
-        modal(resumoHTML(p, false));
+        abreJanela(resumoHTML(p, false));
       })
       .on('broadcast', { event: 'fm' }, ({ payload: p }) => fichaOuve(p))
-      .on('broadcast', { event: 'rp' }, ({ payload: p }) => rpOuve(p))
+      .on('broadcast', { event: 'rp' }, ({ payload: p }) => ouveReacoesPedidas(p))
       .on('broadcast', { event: 'fx' }, ({ payload: p }) => {
         if (p) numeroFlutuante(p.tok, p.txt, p.cor);
       })
@@ -281,25 +282,25 @@ async function mpSub() {
           if (!p.an) MAPA.fogB = p.s;
           if ((p.an || '') !== (MAPA.and || '')) return;
           leNevoa(p.s);
-          mpFogRender();
-          mpToksRender();
+          desenhaMapaNevoa();
+          desenhaMapaTokens();
         }
       })
       .on('broadcast', { event: 'tv' }, ({ payload: p }) => tvOuve(p))
       .on('broadcast', { event: 'tv?' }, () => mandaParaTv())
-      .on('broadcast', { event: 'tema' }, () => mesaTemaChk())
+      .on('broadcast', { event: 'tema' }, () => mesaTemaMarca())
       .on('broadcast', { event: 'mb' }, () => {
         clearTimeout(MAPA.mbT);
-        MAPA.mbT = setTimeout(sesPuxaMembros, 300 + Math.random() * 900);
+        MAPA.mbT = setTimeout(puxaMembros, 300 + Math.random() * 900);
       })
       .on('broadcast', { event: 'abate' }, ({ payload: p }) => abateRecebe(p))
       .on('broadcast', { event: 'pvf' }, ({ payload: p }) => {
-        const m = p && sesMembros.find(x => x.user_id === p.u);
+        const m = p && membrosDaMesa.find(x => x.user_id === p.u);
         if (!m || !m.ficha) return;
-        pvfAplica(m.ficha, p);
-        PVR.set(p.u, { p, t: Date.now() });
+        pvForcadoAplica(m.ficha, p);
+        PV_REGISTRADO.set(p.u, { p, t: Date.now() });
         m.ficha.updatedAt = Date.now();
-        mpToksRender();
+        desenhaMapaTokens();
       })
       .on('broadcast', { event: 'dd' }, ({ payload: p }) => {
         const t = p && MAPA.toks.get(p.id);
@@ -312,7 +313,7 @@ async function mpSub() {
         } else if (p.i1 === undefined) t.dados = p.d || {};
         if (p.i2 !== undefined) MAPA.imgs2[t.id] = p.i2;
         if (p.i1 !== undefined) MAPA.imgs[t.id] = p.i1;
-        mpToksRender();
+        desenhaMapaTokens();
       });
     MAPA.ch = ch;
     ch.on('broadcast', { event: 'ver' }, ({ payload: p }) => verOuve(p)).on('broadcast', { event: 'ver?' }, () => verDiz());
@@ -350,7 +351,7 @@ function mandaParaMesa(ev, p) {
   }
 }
 /* ---- dados ---- */
-async function mpCarregaMeta() {
+async function carregaMeta() {
   if (!SESSAO || MAPA.off) return;
   if (MAPA.gradeAb && SESSAO.souMestre) return;
   let r;
@@ -399,8 +400,8 @@ async function mpCarregaMeta() {
       MAPA.fogB = d.fog;
       if (mudou && !MAPA.and && !(MAPA.fogAb && SESSAO.souMestre) && d.fog !== (MAPA.fogS || '')) {
         leNevoa(d.fog);
-        mpFogRender();
-        mpToksRender();
+        desenhaMapaNevoa();
+        desenhaMapaTokens();
       }
     }
     return;
@@ -421,7 +422,7 @@ async function mpCarregaMeta() {
   if (!(MAPA.fogAb && SESSAO.souMestre) && !MAPA.and) leNevoa(fg || '');
   desenhaMapa();
 }
-async function mpCarregaToks() {
+async function carregaTokens() {
   if (!SESSAO || MAPA.off) return;
   let r;
   const q = () =>
@@ -449,12 +450,12 @@ async function mpCarregaToks() {
   const vis = new Set();
   (r.data || []).forEach(t => {
     vis.add(t.id);
-    gatVe(tokRecebe(t), t.x, t.y);
+    gatilhoVe(tokenRecebe(t), t.x, t.y);
   });
   // o token do jogador acompanha o tamanho escolhido na ficha (40-ficha/195-tamanho-do-personagem.js):
   // ao abrir a mesa, se a ficha tem tamanho escolhido, e depois sempre que o tamanho da ficha mudar
   if (usuarioLogado) {
-    const minha = fichas[(sesMembros.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id];
+    const minha = fichas[(membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id];
     const escolhido = minha ? +minha.tokTam || 0 : 0;
     if (MAPA.tamConferido !== SESSAO.id) {
       MAPA.tamConferido = SESSAO.id;
@@ -483,12 +484,12 @@ async function mpCarregaToks() {
       });
     } catch (e) {}
   }
-  mpToksRender();
+  desenhaMapaTokens();
 }
-function mpTick() {
+function mapaPassa() {
   if (!SESSAO || MAPA.off || view !== 'sessao' || abaDaSessao !== 'mapa') return;
-  if (!MAPA.rt || Date.now() - MAPA.lastPoll > 10000) mpCarregaToks();
-  if (Date.now() - MAPA.lastMeta > (MAPA.rt ? 20000 : 6000)) mpCarregaMeta();
+  if (!MAPA.rt || Date.now() - MAPA.lastPoll > 10000) carregaTokens();
+  if (Date.now() - MAPA.lastMeta > (MAPA.rt ? 20000 : 6000)) carregaMeta();
 }
 /* ---- HTML ---- */
 function mapaAbaHTML() {
@@ -499,12 +500,12 @@ function mapaAbaHTML() {
     );
   const m = SESSAO.souMestre;
   return (
-    `<div id="mapaWrap" class="${MAPA.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mpBarHTML()}<div class="mppan">` +
-    `<div id="mpFly">${mpFlyHTML()}</div><div id="mpAoeBox">${aoeBoxHTML()}</div><div id="mpMselBox">${mselBoxHTML()}</div>` +
-    `<div id="mpGradeBox">${m && MAPA.gradeAb ? mpGradeBoxHTML() : ''}</div><div id="mpFogBox">${m && MAPA.fogAb ? mpFogBoxHTML() : ''}</div>` +
+    `<div id="mapaWrap" class="${MAPA.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mapaBarHTML()}<div class="mppan">` +
+    `<div id="mpFly">${mapaVooHTML()}</div><div id="mpAoeBox">${areaCaixaHTML()}</div><div id="mpMselBox">${selecaoCaixaHTML()}</div>` +
+    `<div id="mpGradeBox">${m && MAPA.gradeAb ? mapaGradeCaixaHTML() : ''}</div><div id="mpFogBox">${m && MAPA.fogAb ? mapaNevoaCaixaHTML() : ''}</div>` +
     (`<div id="mpAreaBox">` +
-      `${MAPA.areaAb ? mpAreaBoxHTML() : MAPA.desAb ? mpDesBoxHTML() : MAPA.notaAb ? mpNotaBoxHTML() : MAPA.murAb && m ? mpMurBoxHTML() : MAPA.tpAb && m ? tpBoxHTML() : MAPA.gatAb && m ? gatBoxHTML() : ''}</div>`) +
-    (`<div id="mpSvBox">${cbExtraHTML() + svPainelHTML()}</div></div>
+      `${MAPA.areaAb ? mapaAreaCaixaHTML() : MAPA.desAb ? mapaDesCaixaHTML() : MAPA.notaAb ? mapaNotaCaixaHTML() : MAPA.murAb && m ? mapaMuroCaixaHTML() : MAPA.tpAb && m ? passagemCaixaHTML() : MAPA.gatAb && m ? gatilhoCaixaHTML() : ''}</div>`) +
+    (`<div id="mpSvBox">${combateExtraHTML() + salvaguardaPainelHTML()}</div></div>
  <div class="mapa${MAPA.regua ? ' regua' : ''}${MAPA.selTool ? ' seltool' : ''}"` +
       ` id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom.">`) +
     `<canvas id="mapaFx" aria-hidden="true"></canvas><div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden>` +
@@ -513,11 +514,11 @@ function mapaAbaHTML() {
     `</div><div id="mapaNotas"></div><svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true">` +
     `</svg><svg id="mapaMsel" aria-hidden="true"></svg><div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true">` +
     (`</canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MAPA.iniAb ? '' : ' min'}" id="mpIni"` +
-      `${MAPA.iniAb || iniciativaAberta() ? '' : ' hidden'}>${iniHTML()}</div>`) +
+      `${MAPA.iniAb || iniciativaAberta() ? '' : ' hidden'}>${iniciativaHTML()}</div>`) +
     `</div><div id="mapaSel"></div></div></div>`
   );
 }
-function mpGrupos() {
+function mapaGrupos() {
   const m = SESSAO.souMestre,
     temMeu = [...MAPA.toks.values()].some(t => t.membro === usuarioLogado.id),
     sq = saquesPendentes().length;
@@ -576,7 +577,7 @@ function mpGrupos() {
         !mesaEhCyberpunk(SESSAO) && T('svnovo', '🛡', 'Pedir salvaguarda'),
         T('dsfvai', '↶', 'Desfazer a última mudança'),
         m && T('dsfhist', '🕘', 'Últimas mudanças'),
-        T('mpsec', '🤫', m ? 'Rolar escondido' : 'Rolar só p/ mestre', sesSecreto)
+        T('mpsec', '🤫', m ? 'Rolar escondido' : 'Rolar só p/ mestre', mesaSecreto)
       ]
     },
     {
@@ -595,8 +596,8 @@ function mpGrupos() {
     .filter(Boolean)
     .map(g => ({ ...g, t: g.t.filter(Boolean) }));
 }
-function mpBarHTML() {
-  const G = mpGrupos(),
+function mapaBarHTML() {
+  const G = mapaGrupos(),
     so = objetoDeAmbiente('som'),
     tocando = so && so.dados && so.dados.play,
     r = objetoDeAmbiente('rel'),
@@ -639,14 +640,14 @@ function mpBarHTML() {
       : '') +
     `${alvoBarHTML()}` +
     (on
-      ? `<span class="cbchip${cbMinhaVez() ? ' minha' : ''}">${cbMinhaVez() ? '⚔ Sua vez' : '⏳ Vez de ' + esc(cbVezNome())}</span>`
+      ? `<span class="cbchip${ehMinhaVez() ? ' minha' : ''}">${ehMinhaVez() ? '⚔ Sua vez' : '⏳ Vez de ' + esc(nomeDeQuemEstaNaVez())}</span>`
       : iniciativaAberta()
         ? '<span class="cbchip">🚩 Modo combate</span>'
         : '') +
-    (sesSecreto ? '<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>' : '') +
+    (mesaSecreto ? '<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>' : '') +
     (tocando
       ? `<button class="mpt" data-a="somver" title="Música">${MUSICA.ok ? (MUSICA.mudo ? '🔇' : '🎵') : '🔊 Ouvir'}</button>`
-      : sfxMesa().length || (!SESSAO.souMestre && SONS.rec.length)
+      : somMesa().length || (!SESSAO.souMestre && SONS.rec.length)
         ? '<button class="mpt" data-a="somver" title="Volume dos sons" aria-label="Volume dos sons">🔊</button>'
         : '') +
     (r ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(textoDoRelogio(r.dados))}</span>` : '');
@@ -678,13 +679,13 @@ const PAINEIS_DO_MAPA = {
   mpdes: 'desAb',
   mpnota: 'notaAb'
 };
-const mpSubAb = () => Object.keys(PAINEIS_DO_MAPA).filter(a => MAPA[PAINEIS_DO_MAPA[a]]);
-function mpSubFecha() {
-  mpSubAb().forEach(a => act[a] && act[a]({ dataset: {}, classList: { toggle() {} }, setAttribute() {} }));
+const paineisAbertos = () => Object.keys(PAINEIS_DO_MAPA).filter(a => MAPA[PAINEIS_DO_MAPA[a]]);
+function fechaPaineis() {
+  paineisAbertos().forEach(a => act[a] && act[a]({ dataset: {}, classList: { toggle() {} }, setAttribute() {} }));
 }
-function mpFlyHTML() {
+function mapaVooHTML() {
   if (!MAPA.grp) return '';
-  const g = mpGrupos().find(x => x.k === MAPA.grp);
+  const g = mapaGrupos().find(x => x.k === MAPA.grp);
   if (!g) return '';
   const ab = g.t.find(t => PAINEIS_DO_MAPA[t.a] && MAPA[PAINEIS_DO_MAPA[t.a]]);
   if (ab)
@@ -713,12 +714,12 @@ function gradeImantada() {
 document.addEventListener('change', e => {
   if (e.target.matches && e.target.matches('[data-aoealt]') && MAPA.aoe) {
     MAPA.aoe.alt = Math.max(0, Math.min(300, +e.target.value || 0));
-    aoeBoxRender();
-    mpObjsRender();
+    desenhaAreaCaixa();
+    desenhaMapaObjetos();
   }
 });
 addEventListener('keydown', e => {
-  if (MAPA.drag && MAPA.drag.moved && /^q$/i.test(e.key)) dragPonto();
+  if (MAPA.drag && MAPA.drag.moved && /^q$/i.test(e.key)) arrastaPonto();
   if (e.key === 'Alt') MAPA.altSnap = true;
   if (e.code === 'Space' && !e.repeat && $('#mapa') && !(e.target && e.target.closest && e.target.closest('input,textarea,select,button,[contenteditable]'))) {
     MAPA.espaco = true;
@@ -738,7 +739,7 @@ addEventListener('blur', () => {
   MAPA.altSnap = false;
   MAPA.espaco = false;
 });
-function mpGradeBoxHTML() {
+function mapaGradeCaixaHTML() {
   const g = gradeDoMapa();
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -772,16 +773,16 @@ function mpGradeBoxHTML() {
   );
 }
 /* ---- desenho ---- */
-function mpAplicaVista() {
+function aplicaVista() {
   mandaParaTv();
   const mu = $('#mundo');
   if (mu) mu.style.transform = `translate(${MAPA.vw.x}px,${MAPA.vw.y}px) scale(${MAPA.vw.z})`;
   if (MAPA.sel || MAPA.selO) posicionaPainelDoToken();
-  if (MAPA.rg || Object.values(MAPA.rgOut).some(Boolean)) mpReguaRender();
+  if (MAPA.rg || Object.values(MAPA.rgOut).some(Boolean)) desenhaMapaRegua();
   clearTimeout(MAPA.objT);
   MAPA.objT = setTimeout(() => {
-    if (MAPA.ad || [...OBJETOS_DA_MESA.m.values()].some(o => o.tipo === 'area' || o.tipo === 'nota')) mpObjsRender();
-    if (MAPA.murAb || [...OBJETOS_DA_MESA.m.values()].some(o => o.tipo === 'muro')) mpMurosRender();
+    if (MAPA.ad || [...OBJETOS_DA_MESA.m.values()].some(o => o.tipo === 'area' || o.tipo === 'nota')) desenhaMapaObjetos();
+    if (MAPA.murAb || [...OBJETOS_DA_MESA.m.values()].some(o => o.tipo === 'muro')) desenhaMapaMuros();
   }, 60);
 }
 function enquadraMapa() {
@@ -791,7 +792,7 @@ function enquadraMapa() {
   if (!r.width || !r.height) return;
   const z = Math.min(r.width / larguraDoMapa(), r.height / alturaDoMapa());
   MAPA.vw = { x: (r.width - larguraDoMapa() * z) / 2, y: (r.height - alturaDoMapa() * z) / 2, z, ok: true };
-  mpAplicaVista();
+  aplicaVista();
 }
 function zoomNoPonto(f, cx, cy) {
   const z0 = MAPA.vw.z,
@@ -800,7 +801,7 @@ function zoomNoPonto(f, cx, cy) {
   MAPA.vw.y = cy - ((cy - MAPA.vw.y) * z) / z0;
   MAPA.vw.z = z;
   MAPA.vw.ok = true;
-  mpAplicaVista();
+  aplicaVista();
 }
 function pontoNoMapa(cx, cy) {
   const r = $('#mapa').getBoundingClientRect();
@@ -822,7 +823,7 @@ function desenhaMapa() {
     im = $('#mapaImg');
   mu.style.width = w + 'px';
   mu.style.height = h + 'px';
-  const IM = andImg();
+  const IM = andImagem();
   if (IM) {
     if (im.getAttribute('src') !== IM) im.src = IM;
     im.hidden = false;
@@ -831,14 +832,14 @@ function desenhaMapa() {
     im.hidden = true;
   }
   mu.classList.toggle('branco', !IM);
-  mpGradeRender();
-  mpFogRender();
-  mpObjsRender();
+  desenhaMapaGrade();
+  desenhaMapaNevoa();
+  desenhaMapaObjetos();
   LUZ_DINAMICA.key = '';
-  mpToksRender();
-  mpReguaRender();
+  desenhaMapaTokens();
+  desenhaMapaRegua();
   if (!MAPA.vw.ok) enquadraMapa();
-  else mpAplicaVista();
+  else aplicaVista();
   const d = $('#mpDica');
   if (d) {
     d.textContent = !MAPA.meta
@@ -851,7 +852,7 @@ function desenhaMapa() {
     d.hidden = !d.textContent;
   }
 }
-function mpGradeRender() {
+function desenhaMapaGrade() {
   const s = $('#mapaGrade');
   if (!s) return;
   const g = gradeDoMapa(),

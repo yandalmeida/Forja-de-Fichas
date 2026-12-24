@@ -3,7 +3,7 @@ import os,sys,json,time
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 h=h.replace('<script src="config.js" data-ext></script>','<script>window.NUVEM={url:"http://x",chave:"k"};'+open(os.path.join(AQUI,'banco_falso.js'),encoding='utf8').read().replace('window.__lat||0','(window.__lat??'+os.environ.get('ATRASO','0')+')')+'</script>')
 h=h.replace('<head>','<head><script>(()=>{const u=new URL(location.href).searchParams.get("u"),P=Storage.prototype,k=x=>x==="DB"||x==="forja.sessao"?x:u+":"+x;for(const m of ["getItem","setItem","removeItem"]){const o=P[m];P[m]=function(a,...r){return o.call(this,k(a),...r)}}})()</script>',1)
 F=[0,0]
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # combate: Lia 20, Orc 10, Goblin 5
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
-    ok('vez da jogadora',E(P,'cbMinhaVez()')); E(P,"MAPA.iniAb=true;iniRender()"); E(G,"MAPA.iniAb=true;iniRender()")
+    ok('vez da jogadora',E(P,'ehMinhaVez()')); E(P,"MAPA.iniAb=true;desenhaIniciativa()"); E(G,"MAPA.iniAb=true;desenhaIniciativa()")
     ok('painel de acoes',P.locator('.ecob').count()==1 and G.locator('.ecob').count()==1)
     import time
     [g.evaluate('()=>{window.__lat=120}') for g in (G,P)]
@@ -52,23 +52,23 @@ with sync_playwright() as p:
     # (1) eco de dados com posicao antiga
     r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');const X=300+k*7;gravaEconomia(t,{mv:k});t.x=X;gravaMovimento(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MAPA.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)
     # (2) objeto orfao
-    r=E(P,"""(async()=>{let n=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');gravaMovimento(t);await new Promise(r=>setTimeout(r,350));mpDadosSalva(t,{zz:k});if((MAPA.toks.get('tA').dados||{}).zz!==k)n++;await new Promise(r=>setTimeout(r,350))}return n})()""");ok('mudanca logo apos outra nao se perde',r==0,r)
+    r=E(P,"""(async()=>{let n=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');gravaMovimento(t);await new Promise(r=>setTimeout(r,350));salvaDadosDoToken(t,{zz:k});if((MAPA.toks.get('tA').dados||{}).zz!==k)n++;await new Promise(r=>setTimeout(r,350))}return n})()""");ok('mudanca logo apos outra nao se perde',r==0,r)
     # (3) dois clientes mudam dados diferentes ao mesmo tempo
     n=0
     for k in range(20):
-        G.evaluate("k=>{window.__ev(`mpDadosSalva(MAPA.toks.get('tA'),{aG:${k}})`);return 0}",k);P.evaluate("k=>{window.__ev(`mpDadosSalva(MAPA.toks.get('tA'),{aP:${k}})`);return 0}",k);G.wait_for_timeout(500)
+        G.evaluate("k=>{window.__ev(`salvaDadosDoToken(MAPA.toks.get('tA'),{aG:${k}})`);return 0}",k);P.evaluate("k=>{window.__ev(`salvaDadosDoToken(MAPA.toks.get('tA'),{aP:${k}})`);return 0}",k);G.wait_for_timeout(500)
         d=G.evaluate("()=>JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tA').dados");n+=not(d.get('aG')==k and d.get('aP')==k)
     ok('duas pessoas ao mesmo tempo',n==0,n)
     n=0
     for k in range(20):
-        for g,q in((G,'aG'),(P,'aP')): g.evaluate("([q,k])=>{const t=Date.now();setTimeout(()=>window.__ev(`mpDadosSalva(MAPA.toks.get('tA'),{${q}:${k}})`),Math.ceil(t/200)*200+200-t);return 0}",[q,100+k])
+        for g,q in((G,'aG'),(P,'aP')): g.evaluate("([q,k])=>{const t=Date.now();setTimeout(()=>window.__ev(`salvaDadosDoToken(MAPA.toks.get('tA'),{${q}:${k}})`),Math.ceil(t/200)*200+200-t);return 0}",[q,100+k])
         G.wait_for_timeout(700)
         d=G.evaluate("()=>JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tA').dados");n+=not(d.get('aG')==100+k and d.get('aP')==100+k)
     ok('no mesmo instante',n==0,n)
     # a mesa busca as fichas quando alguem avisa que mudou, nao a cada 15 s
-    E(G,"window.__n=0;const o=sesPuxaMembros;sesPuxaMembros=function(){window.__n++;return o()};sesTM=Date.now()-5000");E(P,"(()=>{const f=minhaFicha();FAV.k[f.id]=null;f.notas='a';save(f)})()");P.wait_for_timeout(5000);E(G,"window.__n=0;sesTM=Date.now()-5000")
-    E(P,"(()=>{const f=minhaFicha();f.pv.atual=Math.max(1,f.pv.atual-1);save(f)})()");P.wait_for_timeout(5000);ok('PV nao faz a mesa baixar tudo',E(G,"window.__n")==0,E(G,"window.__n"))
-    E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';save(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos',E(G,"window.__n")==1 and E(G,"fichaDoMembro('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"fichaDoMembro('ana').f.nome")))
+    E(G,"window.__n=0;const o=puxaMembros;puxaMembros=function(){window.__n++;return o()};relogioDosMembros=Date.now()-5000");E(P,"(()=>{const f=minhaFicha();FAV.k[f.id]=null;f.notas='a';salvaFicha(f)})()");P.wait_for_timeout(5000);E(G,"window.__n=0;relogioDosMembros=Date.now()-5000")
+    E(P,"(()=>{const f=minhaFicha();f.pv.atual=Math.max(1,f.pv.atual-1);salvaFicha(f)})()");P.wait_for_timeout(5000);ok('PV nao faz a mesa baixar tudo',E(G,"window.__n")==0,E(G,"window.__n"))
+    E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';salvaFicha(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos',E(G,"window.__n")==1 and E(G,"fichaDoMembro('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"fichaDoMembro('ana').f.nome")))
     b.close()
 print(F)
 sys.exit(1 if F[1] else 0)

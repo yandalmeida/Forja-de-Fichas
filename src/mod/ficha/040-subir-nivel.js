@@ -1,6 +1,6 @@
 function desenhaSubida() {
   const f = fichaAberta(),
-    c = calc(f);
+    c = calcula(f);
   const novo = subidaDeNivel.ci < 0,
     cls = novo ? subidaDeNivel.nc : f.classes[subidaDeNivel.ci].c,
     cur0 = novo ? null : f.classes[subidaDeNivel.ci],
@@ -101,13 +101,13 @@ function desenhaSubida() {
     box.innerHTML = h;
     box.scrollTop = st;
   } else {
-    modal(h);
+    abreJanela(h);
     $('#modalroot .modal>div').classList.add('lu');
   }
 }
 function aplicaLu() {
   const f = fichaAberta(),
-    old = calc(f).pv;
+    old = calcula(f).pv;
   const novo = subidaDeNivel.ci < 0,
     cls = novo ? subidaDeNivel.nc : f.classes[subidaDeNivel.ci].c;
   const nv = novo ? 1 : +f.classes[subidaDeNivel.ci].n + 1,
@@ -164,7 +164,7 @@ function aplicaLu() {
     add('sab', 4, 25);
   }
   if (nv === 20 && cls === 'academico') add('int', 4, 24);
-  const c = calc(f);
+  const c = calcula(f);
   if (c.pv > old) f.pv.atual += c.pv - old;
   {
     const at = {};
@@ -176,28 +176,28 @@ function aplicaLu() {
   const gains = REGRAS_DND.doNivel(cls, nv, cl.sk, f.sis)
     .filter(t => !t.sub)
     .map(t => t.n);
-  save(f);
-  closeModal();
+  salvaFicha(f);
+  fechaJanela();
   subidaDeNivel = null;
   abaDaFicha = 'carac';
   renderFicha();
-  show({ label: `${CLASSES[cls].n} ${nv}`, total: 'Nível ' + c.lvl, det: esc(gains.join(' · ') || 'PV e bônus atualizados') });
+  mostraRolagem({ label: `${CLASSES[cls].n} ${nv}`, total: 'Nível ' + c.lvl, det: esc(gains.join(' · ') || 'PV e bônus atualizados') });
   const clx = f.classes.find(x => x.c === cls),
-    gsp = perGanhos(f.sis, cls, nv, clx && clx.sk, f.classes[0].c === cls);
+    gsp = periciasGanhas(f.sis, cls, nv, clx && clx.sk, f.classes[0].c === cls);
   const fpick = pick ? () => abreEscolhaDeTalento({ src: 'Nível ' + c.lvl, cats: pick }) : null;
-  if (gsp.length) perPick(gsp, fpick);
+  if (gsp.length) abreEscolhaDePericias(gsp, fpick);
   else if (fpick) fpick();
 }
-function perPick(gs, depois) {
+function abreEscolhaDePericias(gs, depois) {
   escolhaDePericias = { gs, sel: {}, depois };
-  renderPerp();
+  desenhaPericiasNovas();
 }
-function renderPerp() {
+function desenhaPericiasNovas() {
   const f = fichaAberta(),
     prof = new Set([...Object.keys(f.skills).filter(k => f.skills[k] >= 1), ...Object.keys(f.ferr || {}).map(k => 't:' + k)]);
-  modal(
+  abreJanela(
     `<h3>Perícias do novo nível</h3><p class="mute" style="margin-top:0;font-size:14px">Especialização dobra o bônus de proficiência em perícias` +
-      ` em que você já é proficiente.</p>${perChipsHTML(escolhaDePericias.gs, escolhaDePericias.sel, prof, 'pgp', [
+      ` em que você já é proficiente.</p>${periciasEmFichasHTML(escolhaDePericias.gs, escolhaDePericias.sel, prof, 'pgp', [
         ...Object.keys(f.skills).filter(k => f.skills[k] >= 2),
         ...Object.keys(f.ferr || {})
           .filter(k => f.ferr[k] >= 2)
@@ -212,7 +212,7 @@ function escSub(i) {
   const f = fichaAberta(),
     x = f.classes[i],
     subs = Object.fromEntries(Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([, v]) => pacoteLiberado(f, v)));
-  modal(
+  abreJanela(
     `<h3>${termoDoModo('subclasse', f)} de ${esc(CLASSES[x.c].n)}</h3>${Object.entries(subs)
       .map(
         ([k, s]) =>

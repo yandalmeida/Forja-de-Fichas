@@ -11,7 +11,7 @@ function recursosHTML(f, c) {
     fora = soLeitura && f.id === ID_SO_LEITURA ? [] : Object.keys(f.rsx || {}).filter(k => f.rsx[k].off),
     remH = fora.length
       ? `<div style="margin-top:10px"><small class="mute">Removidos (toque para trazer de volta)</small><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">` +
-        `${fora.map(k => feTagR('resvolta', k, f.rsx[k].off)).join('')}</div>` +
+        `${fora.map(k => caracteristicaTagR('resvolta', k, f.rsx[k].off)).join('')}</div>` +
         `</div>`
       : '';
   if (!rs.length && !remH) return '';
@@ -46,7 +46,7 @@ function recursosHTML(f, c) {
           (`</div><div class="ctl">${ctl}${botoesExtrasDoRecurso(f, r, left)}` +
             (r.roll
               ? `<button class="btn sm" data-a="resroll" data-k="${esc(r.roll)}" data-l="${esc(r.n)}" data-r="${esc(r.id)}"` +
-                `${RES_USA[r.id] && left <= 0 ? ' disabled' : ''}>${esc(r.roll)}</button>`
+                `${RECURSOS_DE_USAR[r.id] && left <= 0 ? ' disabled' : ''}>${esc(r.roll)}</button>`
               : '') +
             (r.id === 'interv' && f.sis === '2014' && !soLeitura
               ? `<button class="btn sm" data-a="interv14"${left > 0 ? '' : ' disabled'} title="Role d100: funciona se tirar até o seu nível de clérigo">Pedir</button>`
@@ -59,7 +59,7 @@ function recursosHTML(f, c) {
               ? `<button class="btn sm${f.inataOn ? ' pri' : ''}" data-a="inata"${f.inataOn || left > 0 ? '' : ' disabled'} title="1 minuto: +1 na CD` +
                 ` e vantagem nos ataques das suas magias de feiticeiro">${f.inataOn ? 'Ligada · desligar' : 'Ativar'}</button>`
               : '') +
-            (recDe(f, r) && !soLeitura
+            (recargaDe(f, r) && !soLeitura
               ? `<button class="btn sm" data-a="recupera" data-r="${esc(r.id)}"${left > 0 ? '' : ' disabled'}>Recuperar</button>`
               : '') +
             ((r.id === 'foco' || r.id === 'ki') && nivelNaClasse(f, 'monge') >= 5 && !soLeitura

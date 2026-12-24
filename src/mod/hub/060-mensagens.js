@@ -67,9 +67,9 @@ function listaConversasHTML() {
 }
 
 async function abreMensagens() {
-  modal('<h3>Mensagens</h3><p class="mute">Carregando…</p>');
+  abreJanela('<h3>Mensagens</h3><p class="mute">Carregando…</p>');
   await carregaConversas();
-  modal(`<h3>Mensagens</h3>${listaConversasHTML()}`);
+  abreJanela(`<h3>Mensagens</h3>${listaConversasHTML()}`);
 }
 
 function bolhasHTML() {
@@ -90,7 +90,7 @@ async function abreConversa(userId, nome) {
   conversa.com = userId;
   conversa.nomeCom = nome || ((conversa.lista || []).find(c => c.user_id === userId) || {}).nome || '';
   conversa.mensagens = [];
-  modal(
+  abreJanela(
     `<div id="dmConversa"><header class="dmTopo"><button class="btn sm ghost" data-a="dmabre" aria-label="Voltar às conversas">‹</button>` +
       `<b>${esc(conversa.nomeCom)}</b></header><div id="dmBolhas" class="dmBolhas" aria-live="polite"><p class="mute">Carregando…</p></div>` +
       '<div class="dmEscreve"><textarea id="dm-tx" rows="1" maxlength="2000" placeholder="Escreva uma mensagem"></textarea>' +

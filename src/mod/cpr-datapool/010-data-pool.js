@@ -5,7 +5,7 @@
 
 /* estado da tela: busca, diretório (categoria) e fonte */
 const CPT = { q: '', c: '', f: '' };
-const CPT_CAT = [
+const CPT_CATALOGO = [
   ['papeis', 'Papéis', '🎭'],
   ['pericias', 'Perícias', '🎯'],
   ['armas', 'Armas', '🔫'],
@@ -513,7 +513,7 @@ function cpTomo() {
   const L = cptVerbetes();
   const l = filtrados();
   const conta = c => (c === 'noturno' ? (CPR.NOTURNO || []).length : L.filter(e => e.c === c).length);
-  const diretorios = CPT_CAT.map(
+  const diretorios = CPT_CATALOGO.map(
     ([k, n, ic]) =>
       `<button class="dp-dir${CPT.c === k ? ' on' : ''}" data-a="cptCat" data-v="${CPT.c === k ? '' : k}" aria-pressed="${CPT.c === k}">` +
       `<span class="dp-ic" aria-hidden="true">${ic}</span><b>${n}</b><small>/${k} · ${conta(k)} ${k === 'noturno' ? 'linhas' : 'reg.'}</small></button>`
@@ -576,11 +576,11 @@ Object.assign(act, {
   },
   cptLink() {
     const url = location.href;
-    const avisa = () => show({ label: 'Link copiado', total: '🔗', det: 'Quem abrir vai direto a este registro do Data Pool.' });
+    const avisa = () => mostraRolagem({ label: 'Link copiado', total: '🔗', det: 'Quem abrir vai direto a este registro do Data Pool.' });
     try {
-      navigator.clipboard.writeText(url).then(avisa, () => show({ label: 'Link do registro', total: '🔗', det: esc(url) }));
+      navigator.clipboard.writeText(url).then(avisa, () => mostraRolagem({ label: 'Link do registro', total: '🔗', det: esc(url) }));
     } catch (e) {
-      show({ label: 'Link do registro', total: '🔗', det: esc(url) });
+      mostraRolagem({ label: 'Link do registro', total: '🔗', det: esc(url) });
     }
   },
   cptFonte(botao) {

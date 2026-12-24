@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 h = open(os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
 i = h.rindex('\nroute();\n}')
-h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
 F = [0, 0]
 def ok(n, c, x=''):
     F[0 if c else 1] += 1
@@ -24,10 +24,10 @@ with sync_playwright() as p:
         bt.click(); g.wait_for_timeout(200)
         ok('%d px: abre a escolha do tamanho' % largura, g.locator('#fichaTamEd select[data-ftoktam]').count() == 1)
         # simula a mesa aberta com o token deste personagem
-        E("usuarioLogado={id:'eu'};SESSAO={id:'M1',tema:{}};sesMembros.length=0;sesMembros.push({user_id:'eu',ficha_id:fichaAberta().id});MAPA.toks=new Map([['t1',{id:'t1',membro:'eu',tam:1,x:100,y:100}],['t2',{id:'t2',dono:'eu',tam:1,x:0,y:0}]]);window.__cols=[];window.gravaColunasDoToken=(id,c)=>(__cols.push([id,c]),Promise.resolve({}));window.encaixaNaGrade=()=>{};window.mpToksRender=()=>{};0")
+        E("usuarioLogado={id:'eu'};SESSAO={id:'M1',tema:{}};membrosDaMesa.length=0;membrosDaMesa.push({user_id:'eu',ficha_id:fichaAberta().id});MAPA.toks=new Map([['t1',{id:'t1',membro:'eu',tam:1,x:100,y:100}],['t2',{id:'t2',dono:'eu',tam:1,x:0,y:0}]]);window.__cols=[];window.gravaColunasDoToken=(id,c)=>(__cols.push([id,c]),Promise.resolve({}));window.encaixaNaGrade=()=>{};window.desenhaMapaTokens=()=>{};0")
         g.select_option('#fichaTamEd select[data-ftoktam]', '2'); g.wait_for_timeout(250)
         ok('%d px: a ficha guarda o tamanho' % largura, E("fichaAberta().tokTam") == 2 and 'Grande' in g.locator('[data-a=fichatam]:visible').first.inner_text())
-        E("tamanhoSegueNaMesa(fichaAberta())")  # a mesa faz isso sozinha ao puxar os tokens (mpCarregaToks)
+        E("tamanhoSegueNaMesa(fichaAberta())")  # a mesa faz isso sozinha ao puxar os tokens (carregaTokens)
         cols = E("__cols")
         ok('%d px: só o token do personagem cresce' % largura, cols == [['t1', {'tam': 2, 'x': 100, 'y': 100}]] and E("MAPA.toks.get('t2').tam") == 1, cols)
         g.select_option('#fichaTamEd select[data-ftoktam]', ''); g.wait_for_timeout(250)

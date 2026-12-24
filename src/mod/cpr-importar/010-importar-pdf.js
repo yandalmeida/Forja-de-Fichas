@@ -1,7 +1,7 @@
 /* ================= IMPORTAR FICHA DE CYBERPUNK RED DE PDF =================
    Campos preenchíveis ou texto impresso, em inglês ou português. Módulo baixado só quando alguém importa um PDF no modo
    Cyberpunk (no app fica cpPdfAbre, que chama este módulo). As funções de ler o PDF vêm do módulo importar. */
-const CPI_AT = {
+const CP_IMPORTA_AT = {
   int: ['int', 'inteligencia', 'intelligence'],
   ref: ['ref', 'reflexos', 'reflexes'],
   des: ['dex', 'des', 'destreza', 'dexterity'],
@@ -13,7 +13,7 @@ const CPI_AT = {
   tco: ['body', 'tco', 'tipo corporal', 'corpo'],
   emp: ['emp', 'empatia', 'empathy']
 };
-const CPI_PER = {
+const CP_IMPORTA_PERICIA = {
   concentracao: 'concentration',
   ocultar: 'conceal/reveal object|esconder/revelar objetos?|ocultar/revelar objeto',
   leitura_labial: 'lip reading',
@@ -81,7 +81,7 @@ const CPI_PER = {
   tec_maritimo: 'sea vehicle tech|tecnologia de veiculos? maritimos?',
   armeiro: 'weaponstech|tecnologia de armas'
 };
-const CPI_PAPEL = {
+const CP_IMPORTA_PAPEL = {
   rockerboy: 'rockerboy|impacto carismatico|charismatic impact',
   solo: 'solo|consciencia de combate|combat awareness',
   netrunner: 'netrunner|interface',
@@ -96,7 +96,7 @@ const CPI_PAPEL = {
 /* ---------- importar: folhas preenchíveis conhecidas, lidas pelos nomes dos campos ----------
    PT: "ficha preenchível" brasileira (perícias em NVL 1..72, na ordem da folha; cyberware por parte com DADOS 1..56).
    EN: folha oficial da R. Talsorian (LVL<perícia> <atributo>, Gear n, WEAPONRow n, Audio 1, R Arm 1...). */
-const CPI_PT_PER = [
+const CP_IMPORTA_PT_PERICIA = [
   'concentracao',
   'ocultar',
   'leitura_labial',
@@ -170,7 +170,7 @@ const CPI_PT_PER = [
   'tec_maritimo',
   'armeiro'
 ];
-const CPI_EN_PER = {
+const CP_IMPORTA_EN_PERICIA = {
   concentrationlevel: 'concentracao',
   concealreveallvl: 'ocultar',
   lvllipreadingint: 'leitura_labial',
@@ -246,7 +246,7 @@ const CPI_EN_PER = {
   lvl8: ['instrumento', 'Instrument 2']
 };
 /* nomes em inglês e apelidos comuns do catálogo, para casar o que a pessoa escreveu */
-const CPI_APELIDOS = {
+const CP_IMPORTA_APELIDOS = {
   cyber: {
     biomonitor: 'biomonitor',
     chemskin: 'chem ?skin',
@@ -379,7 +379,7 @@ const CPI_APELIDOS = {
   }
 };
 /* acha no catálogo L ([chave,nome,...]) o item que a pessoa escreveu: nome igual, apelido, ou o nome mais comprido que aparece no texto */
-function cpiAchaNoCatalogo(L, nome, ali) {
+function cpImportaAchaNoCatalogo(L, nome, ali) {
   const n = cpNomeSimples(nome)
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -401,7 +401,7 @@ function cpiAchaNoCatalogo(L, nome, ali) {
   }).sort((a, b) => lim(b[1]).length - lim(a[1]).length)[0];
   return r || null;
 }
-const cpiNum = v => {
+const cpImportaNumero = v => {
   const m = String(v || '')
     .replace(/\./g, '')
     .match(/-?\d+/);
@@ -451,20 +451,20 @@ function cpPdfCampos(D) {
   /* perícias */
   const per = (k, v, d) => {
     if (v == null || v <= 0) return;
-    if (CP_MULTI.has(k)) O.perE.push({ k, d: d || '', nv: v });
+    if (CP_MULTIPLO.has(k)) O.perE.push({ k, d: d || '', nv: v });
     else O.per[k] = v;
   };
   const spec = d => (d && d[0] === '=' ? d.slice(1) : d ? V(d) : '');
   if (pt)
-    CPI_PT_PER.forEach((e, i) => {
+    CP_IMPORTA_PT_PERICIA.forEach((e, i) => {
       const [k, d] = Array.isArray(e) ? e : [e];
       per(k, nv('NVL ' + (i + 1)), spec(d));
     });
   else {
-    for (const pk in CPI_EN_PER) {
+    for (const pk in CP_IMPORTA_EN_PERICIA) {
       const c = D.c[pk];
       if (!c) continue;
-      const e = CPI_EN_PER[pk],
+      const e = CP_IMPORTA_EN_PERICIA[pk],
         [k, d] = Array.isArray(e) ? e : [e];
       per(k, nv(c.n), spec(d));
     }
@@ -472,16 +472,16 @@ function cpPdfCampos(D) {
   /* identidade e papel */
   O.nome = V(pt ? 'NOME' : 'Handle');
   const papT = cpNomeSimples(V(pt ? 'PAPEL' : 'Role'));
-  O.papel = Object.keys(CPI_PAPEL).find(k => papT && new RegExp('^(' + CPI_PAPEL[k] + ')\\b').test(papT)) || '';
+  O.papel = Object.keys(CP_IMPORTA_PAPEL).find(k => papT && new RegExp('^(' + CP_IMPORTA_PAPEL[k] + ')\\b').test(papT)) || '';
   O.hab = nv(pt ? 'NIVEL' : 'Role Ability Rank');
   const hum = nv(pt ? 'HUMANIDADE' : 'Current Humanity'),
-    humV = cpiNum(V(pt ? 'HUMANIDADE' : 'Current Humanity'));
+    humV = cpImportaNumero(V(pt ? 'HUMANIDADE' : 'Current Humanity'));
   O.hum = hum != null ? hum : humV;
-  const pv = cpiNum(V(pt ? 'PONTOS DE VIDA' : 'Current HP'));
+  const pv = cpImportaNumero(V(pt ? 'PONTOS DE VIDA' : 'Current HP'));
   if (pv != null) O.pv = pv;
-  O.pm = cpiNum(V(pt ? 'PONTOS DE EXPERIÊNCIA' : 'Current IP')) || 0;
-  O.rep = cpiNum(V(pt ? 'REPUTAÇÃO' : 'Reputation')) || 0;
-  O.eb = cpiNum(pt ? V('NOTAS EQUIPAMENTOS 18') || V('DINHEIRO') : V('Cash')) || 0;
+  O.pm = cpImportaNumero(V(pt ? 'PONTOS DE EXPERIÊNCIA' : 'Current IP')) || 0;
+  O.rep = cpImportaNumero(V(pt ? 'REPUTAÇÃO' : 'Reputation')) || 0;
+  O.eb = cpImportaNumero(pt ? V('NOTAS EQUIPAMENTOS 18') || V('DINHEIRO') : V('Cash')) || 0;
   /* armas */
   O.armas = [];
   for (let i = 1; i <= 6; i++) {
@@ -491,11 +491,11 @@ function cpPdfCampos(D) {
         .replace(/\s+/g, '')
         .toLowerCase(),
       mt = V(pt ? 'MUNIÇÃO ' + i : 'AMMORow' + i),
-      cdt = cpiNum(V(pt ? 'CDT ' + i : 'ROFRow' + i)),
+      cdt = cpImportaNumero(V(pt ? 'CDT ' + i : 'ROFRow' + i)),
       nt = V(pt ? (i === 1 ? 'NOTAS 1 ' : 'NOTAS ' + i) : 'NOTESRow' + i);
-    const a = cpiAchaNoCatalogo(CPR.ARMAS, n, CPI_APELIDOS.armas),
+    const a = cpImportaAchaNoCatalogo(CPR.ARMAS, n, CP_IMPORTA_APELIDOS.armas),
       cap = a ? parseInt(a[3]) || 0 : 0,
-      mun = cpiNum(mt);
+      mun = cpImportaNumero(mt);
     O.armas.push({
       n: n.replace(/^\w/, x => x.toUpperCase()),
       k: a ? a[0] : '',
@@ -521,21 +521,21 @@ function cpPdfCampos(D) {
   O.armad = {};
   const poe = (p, n, pb) => {
     if (!n && !pb) return;
-    const a = cpiAchaNoCatalogo(CPR.ARMAD, n, CPI_APELIDOS.armad) || (pb ? CPR.ARMAD.find(x => x[2] === pb) : null);
+    const a = cpImportaAchaNoCatalogo(CPR.ARMAD, n, CP_IMPORTA_APELIDOS.armad) || (pb ? CPR.ARMAD.find(x => x[2] === pb) : null);
     O.armad[p] = { k: a ? a[0] : '', n: (n || (a ? a[1] : '')).replace(/^\w/, x => x.toUpperCase()), pb: pb || (a ? a[2] : 0), pbAt: pb || (a ? a[2] : 0) };
   };
   if (pt) {
     for (let i = 1; i <= 4; i++) {
       const n = V('ARMADURA ' + i),
-        pb = cpiNum(V('PB ' + i));
+        pb = cpImportaNumero(V('PB ' + i));
       if (!n && !pb) continue;
       const p = /cabe|head|capacete|elmo/.test(cpNomeSimples(n)) ? 'cabeca' : 'corpo';
       if (O.armad[p]) continue;
       poe(p, n, pb);
     }
   } else {
-    poe('cabeca', V('Head Armor'), cpiNum(V('SPHead')));
-    poe('corpo', V('Body Armor'), cpiNum(V('SPBody')));
+    poe('cabeca', V('Head Armor'), cpImportaNumero(V('SPHead')));
+    poe('corpo', V('Body Armor'), cpImportaNumero(V('SPBody')));
   }
   /* cyberware: cada parte da folha, com os dados do lado; a caixinha marcada da parte é a peça base (cyberolho, cyberbraço...) */
   const PARTES = pt
@@ -569,7 +569,7 @@ function cpPdfCampos(D) {
       ];
   O.cyber = [];
   const peca = (n, dados, parte, lado) => {
-    const c = cpiAchaNoCatalogo(CPR.CYBER, n, CPI_APELIDOS.cyber),
+    const c = cpImportaAchaNoCatalogo(CPR.CYBER, n, CP_IMPORTA_APELIDOS.cyber),
       np = c && c[0] === 'neuroport';
     O.cyber.push({
       n: c ? c[1] : n.replace(/^\w/, x => x.toUpperCase()),
@@ -593,7 +593,7 @@ function cpPdfCampos(D) {
       base &&
       marcada &&
       !L.some(([n]) => {
-        const k = (cpiAchaNoCatalogo(CPR.CYBER, n, CPI_APELIDOS.cyber) || [])[0];
+        const k = (cpImportaAchaNoCatalogo(CPR.CYBER, n, CP_IMPORTA_APELIDOS.cyber) || [])[0];
         return k === base || (base === 'link_neural' && k === 'neuroport');
       })
     )
@@ -714,7 +714,7 @@ function cpPdfEntende(D) {
     if (i >= 0) O.nome = L[i].replace(/^\s*(handle|apelido|nome|name)\s*[:\-]?\s*/i, '').trim();
   }
   /* atributos */
-  Object.entries(CPI_AT).forEach(([k, al]) => {
+  Object.entries(CP_IMPORTA_AT).forEach(([k, al]) => {
     for (const a of al) {
       const c = chuvaNeon.find(
         ([n, v]) => (n === a.replace(/ /g, '') || n === a.replace(/ /g, '') + 'stat' || n === 'stat' + a.replace(/ /g, '')) && num(v) != null
@@ -735,22 +735,22 @@ function cpPdfEntende(D) {
   });
   /* papel */
   const papF = cpNomeSimples(campo(/^(role|papel)$/));
-  let pap = Object.keys(CPI_PAPEL).find(k => papF && new RegExp('^(' + CPI_PAPEL[k] + ')$').test(papF));
+  let pap = Object.keys(CP_IMPORTA_PAPEL).find(k => papF && new RegExp('^(' + CP_IMPORTA_PAPEL[k] + ')$').test(papF));
   if (!pap) {
     const i = LN.findIndex(l => /^(role|papel)\s*[:\-]?\s*[a-z]/.test(l));
     if (i >= 0) {
       const v = LN[i].replace(/^(role|papel)\s*[:\-]?\s*/, '');
-      pap = Object.keys(CPI_PAPEL).find(k => new RegExp('^(' + CPI_PAPEL[k].split('|')[0] + ')\\b').test(v) || v.startsWith(k));
+      pap = Object.keys(CP_IMPORTA_PAPEL).find(k => new RegExp('^(' + CP_IMPORTA_PAPEL[k].split('|')[0] + ')\\b').test(v) || v.startsWith(k));
     }
   }
   if (!pap) {
     const tudo = LN.join('\n');
-    pap = Object.keys(CPI_PAPEL).find(k => new RegExp('(^|\\n)(' + CPI_PAPEL[k].split('|').slice(0, 2).join('|') + ')(\\s|$)').test(tudo));
+    pap = Object.keys(CP_IMPORTA_PAPEL).find(k => new RegExp('(^|\\n)(' + CP_IMPORTA_PAPEL[k].split('|').slice(0, 2).join('|') + ')(\\s|$)').test(tudo));
   }
   O.papel = pap || '';
   /* nível da Habilidade do Papel */
   if (pap) {
-    const al = CPI_PAPEL[pap].split('|').slice(2).concat(['role ability', 'habilidade de papel', 'rank']);
+    const al = CP_IMPORTA_PAPEL[pap].split('|').slice(2).concat(['role ability', 'habilidade de papel', 'rank']);
     const re = new RegExp('(?:' + al.join('|') + ')[^0-9]{0,30}?(\\d{1,2})(?![0-9])');
     for (const l of LN) {
       const m = l.match(re);
@@ -765,12 +765,12 @@ function cpPdfEntende(D) {
     }
   }
   /* perícias */
-  const ESTAT = new Set(Object.values(CPI_AT).flat());
-  Object.entries(CPI_PER).forEach(([k, al0]) => {
-    const p = cpPerDe(k);
+  const ESTAT = new Set(Object.values(CP_IMPORTA_AT).flat());
+  Object.entries(CP_IMPORTA_PERICIA).forEach(([k, al0]) => {
+    const p = cpPericiaDe(k);
     if (!p) return;
     const al = cpNomeSimples(p[1]).replace(/[.*+?^${}()[\]\\]/g, '\\$&') + '|' + al0;
-    const multi = CP_MULTI.has(k);
+    const multi = CP_MULTIPLO.has(k);
     const kn = al0.split('|')[0].replace(/[^a-z0-9]/g, '');
     const c = chuvaNeon.find(([n, v]) => {
       const r = n.replace(/^lvl/, '');
@@ -814,7 +814,7 @@ function cpPdfEntende(D) {
 }
 async function cpPdfAbre(arq) {
   telaDeImportar.R = null;
-  modal(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
+  abreJanela(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
   try {
     telaDeImportar.M = await modulo('importar');
     const D = await telaDeImportar.M.pdfLe(arq); /* as funções de leitura de PDF vêm do módulo src/mod/importar */
@@ -840,7 +840,7 @@ async function cpPdfAbre(arq) {
 const telaDeImportar = { R: null };
 /* o que mais a folha trouxe, e o que não bate com as regras */
 /* Fluxovida do papel escrita como um parágrafo: preenche cada pergunta só quando uma opção do livro ganha com folga */
-function cpiPapelFluxo(papel, tx) {
+function cpImportaPapelFluxo(papel, tx) {
   const T = (CPR.PAPFLUXO || {})[papel];
   if (!T || !tx) return {};
   const PARE = new Set(
@@ -867,7 +867,7 @@ function cpiPapelFluxo(papel, tx) {
   });
   return o;
 }
-function cpiAvisos(O) {
+function cpImportaAvisos(O) {
   const A = [],
     emp = O.at.emp;
   if (O.hum != null && emp) {
@@ -885,20 +885,20 @@ function cpiAvisos(O) {
   }
   const sem = O.cyber.filter(y => !y.k).map(y => y.n);
   if (sem.length) A.push('Cyberware fora do catálogo (entra sem perda de Humanidade, ajuste se precisar): ' + sem.join(', ') + '.');
-  const sn = O.perE.filter(e => !e.d && e.k !== 'artes_marciais').map(e => (cpPerDe(e.k) || [0, e.k])[1] + ' ' + e.nv);
+  const sn = O.perE.filter(e => !e.d && e.k !== 'artes_marciais').map(e => (cpPericiaDe(e.k) || [0, e.k])[1] + ' ' + e.nv);
   if (sn.length) A.push('Perícia sem nome na folha (escreva qual é na ficha): ' + sn.join(', ') + '.');
   const sa = O.armas.filter(a => !a.per).map(a => a.n);
   if (sa.length) A.push('Arma sem perícia reconhecida (escolha na aba Equipamento): ' + sa.join(', ') + '.');
   return A;
 }
-function cpiResumo(O) {
+function cpImportaResumo(O) {
   const li = (t, v) => (v ? `<li><b>${t}</b> ${v}</li>` : ''),
     arm = Object.entries(O.armad)
       .map(([p, a]) => (p === 'cabeca' ? 'cabeça: ' : 'corpo: ') + esc(a.n || '') + ' (PB ' + a.pb + ')')
       .join(' · '),
     nf = Object.keys(O.fluxo).length,
     ne = O.equip ? O.equip.split('\n').length : 0,
-    A = cpiAvisos(O);
+    A = cpImportaAvisos(O);
   return (
     `<ul class="cpiex">${li('Armas', O.armas.map(a => esc(a.n) + (a.dano ? ' ' + esc(a.dano) : '')).join(' · '))}${li('Armadura', arm)}` +
     `${li('Cyberware', O.cyber.map(y => esc(y.n)).join(' · '))}${li('Equipamento', ne ? ne + ' ite' + (ne === 1 ? 'm' : 'ns') : '')}
@@ -914,7 +914,7 @@ function cpPdfTela() {
   const O = telaDeImportar.R,
     faltaAt = CP_ATRIBUTOS.filter(k => O.at[k] == null),
     nP = Object.keys(O.per).length + O.perE.length;
-  modal(
+  abreJanela(
     `<div class="pimp"><h3>Conferir a ficha</h3><p class="mute" style="margin:0 0 10px">Confira o que o site leu. ` +
       (faltaAt.length ? 'Os atributos em destaque não foram achados: preencha.' : 'Todos os atributos foram achados.') +
       `</p>
@@ -934,12 +934,12 @@ function cpPdfTela() {
  <p style="margin:12px 0 4px"><b>${nP} perícia${nP === 1 ? '' : 's'} lida${nP === 1 ? '' : 's'}</b>` +
       `</p><p class="mute cpiper">` +
       ([
-        ...Object.entries(O.per).map(([k, v]) => (cpPerDe(k) || [0, k])[1] + ' ' + v),
-        ...O.perE.map(e => (cpPerDe(e.k) || [0, e.k])[1] + (e.d ? ' (' + esc(e.d) + ')' : '') + ' ' + e.nv)
+        ...Object.entries(O.per).map(([k, v]) => (cpPericiaDe(k) || [0, k])[1] + ' ' + v),
+        ...O.perE.map(e => (cpPericiaDe(e.k) || [0, e.k])[1] + (e.d ? ' (' + esc(e.d) + ')' : '') + ' ' + e.nv)
       ].join(' · ') || 'Nenhuma.') +
       `</p>
  ` +
-      `${O.molde ? cpiResumo(O) : O.notas ? '<p class="mute" style="font-size:13px">O resto do texto do PDF vai para as Notas da ficha.</p>' : ''}
+      `${O.molde ? cpImportaResumo(O) : O.notas ? '<p class="mute" style="font-size:13px">O resto do texto do PDF vai para as Notas da ficha.</p>' : ''}
 ` +
       ` <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
       `<button class="btn pri" data-a="cpiCria">Criar ficha</button></div></div>`
@@ -985,17 +985,17 @@ Object.assign(act, {
         sorUsada: O.sorUsada || 0
       });
       if ([...O.armas.map(a => a.k), ...O.cyber.map(y => y.k)].some(k => (CPR.SRC || {})[k] === 'cemk')) cp.fontes = ['core', 'cemk'];
-      cp.fluxo = { ...cpiPapelFluxo(cp.papel, O.papelNt), ...O.fluxo };
+      cp.fluxo = { ...cpImportaPapelFluxo(cp.papel, O.papelNt), ...O.fluxo };
     }
     const f = norm({ id: uid(), sis: 'cpr', nome: ($('#cpi-nome').value || '').trim() || 'Importado', cp });
     if (O.molde && O.hum != null) {
-      f.cp.humOutro = cpCalc(f).hum - O.hum;
+      f.cp.humOutro = cpCalcula(f).hum - O.hum;
       cpNorm(f);
     }
-    if (O.pv != null) f.pv.atual = Math.min(cpCalc(f).pv, O.pv);
-    closeModal();
-    save(f);
-    openFicha(f.id);
+    if (O.pv != null) f.pv.atual = Math.min(cpCalcula(f).pv, O.pv);
+    fechaJanela();
+    salvaFicha(f);
+    abreFicha(f.id);
   }
 });
 

@@ -1,13 +1,13 @@
-function manPick(tp) {
+function manobraEscolhe(tp) {
   const f = fichaAberta(),
-    c = calc(f),
-    P = manInfo(f, c);
+    c = calcula(f),
+    P = manobraInfo(f, c);
   if (!P) return;
   const tem = new Set(f.man.k);
   const L = MANOBRAS_DND.L.filter(x => P.disc.includes(x[1]) && x[2] <= P.max && (tp === 'p' ? x[3] === 'postura' : x[3] !== 'postura')).sort(
     (a, b) => a[2] - b[2] || a[0].localeCompare(b[0])
   );
-  modal(
+  abreJanela(
     `<h3>${tp === 'p' ? 'Posturas' : 'Manobras'} até o ${P.max}º nível</h3><p class="mute" style="margin-top:0;font-size:14px">Só as disciplinas da sua trilha.</p>` +
       (`<div class="grid">` +
         L.map(
@@ -26,10 +26,10 @@ function manPick(tp) {
       `</div>`
   );
 }
-function manUse(nm) {
+function usaManobra(nm) {
   const f = fichaAberta(),
-    c = calc(f),
-    P = manInfo(f, c),
+    c = calcula(f),
+    P = manobraInfo(f, c),
     x = MANOBRAS_DND.L.find(y => y[0] === nm);
   if (!x || !P) return;
   const r = recursosDaFicha(f, c),
@@ -44,14 +44,14 @@ function manUse(nm) {
     f.res.manpred = (+f.res.manpred || 0) + 1;
     usado = 'espaço da predileta';
   } else {
-    show({ label: x[0], total: '—', det: 'Sem espaços de manobra. Faça um descanso curto.' });
+    mostraRolagem({ label: x[0], total: '—', det: 'Sem espaços de manobra. Faça um descanso curto.' });
     return;
   }
-  save(f);
+  salvaFicha(f);
   renderFicha();
   const det = esc(x[4] || 'Veja a descrição no livro.') + ' · ' + usado + ' · CD ' + P.dc;
   if (x[5]) {
     const rr = rolaExpressao(x[5]);
-    show({ label: x[0] + ' · dano extra', total: rr.total, det: rr.det + ' · ' + det });
-  } else show({ label: x[0], total: '✦', det });
+    mostraRolagem({ label: x[0] + ' · dano extra', total: rr.total, det: rr.det + ' · ' + det });
+  } else mostraRolagem({ label: x[0], total: '✦', det });
 }

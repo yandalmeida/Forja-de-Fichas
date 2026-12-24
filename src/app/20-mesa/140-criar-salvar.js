@@ -156,7 +156,7 @@ const TOKENS_GENERICOS = [
   ['Marcadores', 'Bandeira', 'flying-flag', 0.5, '#d8483c', 'campo'],
   ['Marcadores', 'X', 'cross-mark', 0.5, '#e8503e', 'pedra']
 ];
-const TKGEN_CATS = [...new Set(TOKENS_GENERICOS.map(x => x[0]))];
+const TOKENS_PRONTOS_CATEGORIAS = [...new Set(TOKENS_GENERICOS.map(x => x[0]))];
 /* Arte dos tokens genéricos: cenário, luz e figura em relevo, desenhados na hora. As silhuetas são do game-icons.net (CC BY 3.0). */
 const misturaCores = (a, b, k) => {
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)),
@@ -172,7 +172,7 @@ const misturaCores = (a, b, k) => {
   );
 };
 /* acaso fixo por semente: o mesmo token sai sempre igual */
-const tkaSorte = s => {
+const arteDeTokenSorte = s => {
   let h = 2166136261;
   for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return () => {
@@ -182,7 +182,7 @@ const tkaSorte = s => {
     return (h >>> 0) / 4294967296;
   };
 };
-const TKA_CENA = {
+const ARTE_DE_TOKEN_CENA = {
   campo: ['#f2c879', '#7c5a6b', '#2c2a3f', '#14131f'],
   mata: ['#b9d08b', '#3f6a52', '#16302b', '#0a1513'],
   treva: ['#e0705a', '#5d2340', '#22101f', '#0d060d'],
@@ -194,8 +194,8 @@ const TKA_CENA = {
   neve: ['#eef5fb', '#7e9bb8', '#34465f', '#172131'],
   pedra: ['#d8cdbb', '#6d655b', '#2a2724', '#100f0e']
 };
-function tkaCena(g, k, R_) {
-  const [c0, c1, c2, c3] = TKA_CENA[k] || TKA_CENA.pedra,
+function arteDeTokenCena(g, k, R_) {
+  const [c0, c1, c2, c3] = ARTE_DE_TOKEN_CENA[k] || ARTE_DE_TOKEN_CENA.pedra,
     S = 256,
     lx = 88,
     ly = 78;
@@ -268,17 +268,17 @@ function tkaCena(g, k, R_) {
   }
   g.globalAlpha = 1;
 }
-function tkaDesenha(ic, cor, cena, S_ = 256) {
+function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
   const c = document.createElement('canvas');
   c.width = c.height = S_;
   const g = c.getContext('2d');
   g.scale(S_ / 256, S_ / 256);
-  const R_ = tkaSorte(ic + cor + cena);
+  const R_ = arteDeTokenSorte(ic + cor + cena);
   g.save();
   g.beginPath();
   g.arc(128, 128, 128, 0, 7);
   g.clip();
-  tkaCena(g, cena, R_);
+  arteDeTokenCena(g, cena, R_);
   const d = (window.TKA_P || {})[ic];
   if (d) {
     const P = new Path2D(d),
@@ -400,22 +400,22 @@ function tkaDesenha(ic, cor, cena, S_ = 256) {
   g.restore();
   return c;
 }
-const TKG_CACHE = {};
-function tkaURL(ic, cor, cena, S_ = 256) {
+const BANCO_DE_TOKENS_CACHE = {};
+function arteDeTokenURL(ic, cor, cena, S_ = 256) {
   const k = [ic, cor, cena, S_].join();
-  if (TKG_CACHE[k]) return TKG_CACHE[k];
+  if (BANCO_DE_TOKENS_CACHE[k]) return BANCO_DE_TOKENS_CACHE[k];
   try {
-    const u = tkaDesenha(ic, cor, cena, S_).toDataURL('image/webp', 0.88);
-    if (window.TKA_P) TKG_CACHE[k] = u;
+    const u = arteDeTokenDesenha(ic, cor, cena, S_).toDataURL('image/webp', 0.88);
+    if (window.TKA_P) BANCO_DE_TOKENS_CACHE[k] = u;
     return u;
   } catch (e) {
     return null;
   }
 }
-const imagemGenerica = (x, S_) => (x ? tkaURL(x[2], x[4], x[5], S_) : null),
-  tkGenN = n => TOKENS_GENERICOS.find(x => x[1] === n);
+const imagemGenerica = (x, S_) => (x ? arteDeTokenURL(x[2], x[4], x[5], S_) : null),
+  tokenGenericoN = n => TOKENS_GENERICOS.find(x => x[1] === n);
 /* monstros: primeiro pelo nome, depois pelo tipo; dragões saem na cor deles */
-const TKA_MON = [
+const ARTE_DE_TOKEN_MONSTRO = [
     [/esqueleto/, 'Esqueleto'],
     [/zumbi/, 'Zumbi'],
     [/pseudodrag|serpe|wyvern/, 'Serpe'],
@@ -530,7 +530,7 @@ const TKA_MON = [
     [/bardo/, 'Bardo'],
     [/ferreiro/, 'Ferreiro']
   ],
-  TKA_TIPO = {
+  ARTE_DE_TOKEN_TIPO = {
     Aberração: 'Olho flutuante',
     Besta: 'Lobo',
     Celestial: 'Anjo',
@@ -547,7 +547,7 @@ const TKA_MON = [
     Planta: 'Planta carnívora',
     Enxame: 'Formiga gigante'
   },
-  TKA_DRAG = [
+  ARTE_DE_TOKEN_ARRASTA = [
     [/negro/, '#6a6a7c', 'cripta'],
     [/azul/, '#4a86d8', 'campo'],
     [/verde/, '#4fa04e', 'mata'],
@@ -561,15 +561,15 @@ const TKA_MON = [
 function arteDoMonstro(m, S_) {
   const n = tiraAcentos(m.nome || ''),
     t = String(m.tipoM || ''),
-    q = TKA_MON.find(([r]) => r.test(n));
-  let x = q && tkGenN(q[1]);
+    q = ARTE_DE_TOKEN_MONSTRO.find(([r]) => r.test(n));
+  let x = q && tokenGenericoN(q[1]);
   if (x && x[1] === 'Dragão') {
-    const c = TKA_DRAG.find(([r]) => r.test(n));
-    return c ? tkaURL(x[2], c[1], c[2], S_) : imagemGenerica(x, S_);
+    const c = ARTE_DE_TOKEN_ARRASTA.find(([r]) => r.test(n));
+    return c ? arteDeTokenURL(x[2], c[1], c[2], S_) : imagemGenerica(x, S_);
   }
   if (!x) {
-    const k = Object.keys(TKA_TIPO).find(k => t.includes(k));
-    x = tkGenN(TKA_TIPO[k] || 'Homem-fera');
+    const k = Object.keys(ARTE_DE_TOKEN_TIPO).find(k => t.includes(k));
+    x = tokenGenericoN(ARTE_DE_TOKEN_TIPO[k] || 'Homem-fera');
   }
   return imagemGenerica(x, S_);
 }
@@ -578,7 +578,7 @@ function tkGenHTML() {
   return (
     `<details id="tk-gen" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">🧩 Tokens genéricos (${TOKENS_GENERICOS.length})</summary>` +
     (`<div style="margin-top:6px"><div class="chips" style="gap:4px;margin-bottom:6px"><button class="chip on" data-a="tkgcat" data-v="">Todos</button>` +
-      TKGEN_CATS.map(c => `<button class="chip" data-a="tkgcat" data-v="${esc(c)}">${esc(c)}</button>`).join('') +
+      TOKENS_PRONTOS_CATEGORIAS.map(c => `<button class="chip" data-a="tkgcat" data-v="${esc(c)}">${esc(c)}</button>`).join('') +
       `</div>`) +
     `<input id="tk-gq" type="search" placeholder="🔎 Procurar (ex.: cavalo, baú)" aria-label="Procurar token genérico" style="margin-bottom:6px">` +
     (`<div class="tkgrid" id="tk-gl">` +
@@ -594,7 +594,7 @@ function tkGenHTML() {
     `</div></details>`
   );
 }
-mpReset();
+mapaReset();
 /* ---------- diário da campanha ----------
    cada página é um objeto da sessão (tipo dia). O título fica em dados; o texto, na coluna grande, só é baixado ao abrir a página.
    oculto = só o mestre e quem escreveu leem, e quem garante isso é o banco */

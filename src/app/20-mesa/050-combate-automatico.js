@@ -12,24 +12,24 @@ const incapacitadoPor = t => {
   return SEM_ACAO.find(k => L.includes(k)) || '';
 };
 /* surpresa: 2024 rola a iniciativa com desvantagem; 2014 não age, não anda nem reage até o fim do primeiro turno */
-const surpDe = t => {
-  const I = iniLigada() && objetoDaIniciativa(),
+const surpresaDe = t => {
+  const I = iniciativaLigada() && objetoDaIniciativa(),
     e = I && entradaDoToken(t);
   return !!(e && e.dados.sur && !(+(I.dados.tf || {})[e.id] || 0) && regraDe(t) === '2014');
 };
-const exaDe = t => (condicoesDe(t).includes('exausto') ? Math.max(1, +(t.dados || {}).exa || 1) : 0);
+const exaustaoDe = t => (condicoesDe(t).includes('exausto') ? Math.max(1, +(t.dados || {}).exa || 1) : 0);
 function regraDe(t) {
   const f = t && infoDoToken(t).f;
   if (f) return f.sis === '2014' ? '2014' : '2024';
-  const L = sesMembros.map(m => fichaDoMembro(m.user_id).f).filter(Boolean);
+  const L = membrosDaMesa.map(m => fichaDoMembro(m.user_id).f).filter(Boolean);
   return L.length && L.every(x => x.sis === '2014') ? '2014' : '2024';
 }
 /* ataques bônus de característica que gastam um uso do recurso (o botão da ação bônus confere e gasta) */
-const tokDaFicha = () => {
+const tokenDaFichaAberta = () => {
   if (!SESSAO || !MAPA.toks) return null;
   const f = fichaAberta(),
     m = minhaFicha();
-  return f && m && f.id === m.id ? aoeMeuTok() : null;
+  return f && m && f.id === m.id ? meuTokenNaCena() : null;
 };
 
 /* ---- economia de ações ---- */
@@ -48,14 +48,14 @@ function economiaDe(t) {
 function gravaEconomia(t, p) {
   const k = idDoTurnoAtual(t);
   if (!k || !podeMexerNoToken(t)) return;
-  fhEco(t, (t.dados || {}).eco, { ...economiaDe(t), ...p, k });
-  return mpDadosSalva(t, { eco: { ...economiaDe(t), ...p, k } });
+  pvDaFichaEconomia(t, (t.dados || {}).eco, { ...economiaDe(t), ...p, k });
+  return salvaDadosDoToken(t, { eco: { ...economiaDe(t), ...p, k } });
 }
-const economiaLigada = t => !!(t && regraLigada('eco') && iniLigada() && idDoTurnoAtual(t));
+const economiaLigada = t => !!(t && regraLigada('eco') && iniciativaLigada() && idDoTurnoAtual(t));
 const limiteDeAcoesLigado = () => regraLigada('eco') && configDoCombate().lim !== false;
 /* lê na ficha quantos ataques a ação Atacar dá e de onde vêm os ataques de ação bônus */
 function gastaAcao(g, t) {
-  t = t || aoeMeuTok();
+  t = t || meuTokenNaCena();
   if (!g || !t || !idDoTurnoAtual(t)) return;
   const e = economiaDe(t);
   if (g.tp === 'atkc') {
@@ -73,17 +73,17 @@ function gastaAcao(g, t) {
   else if (g.tp === 're') gravaEconomia(t, { re: 1 });
 }
 /* regra de Recarga: eco.rcs = armas com Recarga já disparadas nesta ação */
-function recPode(f, w, go) {
-  const t = tokDaFicha();
+function recargaPode(f, w, go) {
+  const t = tokenDaFichaAberta();
   if (COMBATE.recJa) {
     COMBATE.recJa = false;
     return true;
   }
-  if (!combateTravado() || !regraMarcada('rec') || !economiaLigada(t) || !iniVezTok(t) || COMBATE.viaReac || !temRecarga(f, w)) return true;
+  if (!combateTravado() || !regraMarcada('rec') || !economiaLigada(t) || !ehAVezDoToken(t) || COMBATE.viaReac || !temRecarga(f, w)) return true;
   const e = economiaDe(t);
   if (!((+e.atq || 0) > 0) || (e.rcs || []).filter(n => n === w.nome).length < Math.max(1, +w.q || 1)) return true;
   COMBATE.rec = { go, t: t.id };
-  modal(
+  abreJanela(
     `<h3>🔫 ${esc(w.nome)} precisa recarregar</h3><p>Armas com Recarga disparam uma vez por ação. Você ainda tem ${+e.atq} ataque(s) nesta` +
       ` ação para usar com outra arma.</p>` +
       (`<div style="display:grid;gap:8px">` +
@@ -96,7 +96,7 @@ function recPode(f, w, go) {
   return false;
 }
 function pedeAcao(tp, cb, o = {}) {
-  const t = o.src || aoeMeuTok();
+  const t = o.src || meuTokenNaCena();
   if (COMBATE.livre) {
     COMBATE.livre = false;
     cb(null);
@@ -113,11 +113,11 @@ function pedeAcao(tp, cb, o = {}) {
       return;
     }
     if (SESSAO.souMestre || !limiteDeAcoesLigado()) {
-      sesAvisoTxt('⚠ ' + infoDoToken(t).nome + ' já usou a ação neste turno.');
+      avisaNaMesa('⚠ ' + infoDoToken(t).nome + ' já usou a ação neste turno.');
       cb(null);
       return;
     }
-    sesAvisoTxt('⏳ Você já usou a ação deste turno. Em Cyberpunk cada turno tem 1 ação e 1 movimento.');
+    avisaNaMesa('⏳ Você já usou a ação deste turno. Em Cyberpunk cada turno tem 1 ação e 1 movimento.');
     return;
   }
   const M = SESSAO.souMestre,
@@ -127,7 +127,7 @@ function pedeAcao(tp, cb, o = {}) {
     quem = i.nome,
     lim = limiteDeAcoesLigado(),
     meuT = t.membro === usuarioLogado.id,
-    fora = M && !iniVezTok(t) && tp !== 're';
+    fora = M && !ehAVezDoToken(t) && tp !== 're';
   if (fora) tp = 're'; /* mestre agindo fora da vez da criatura = reação */
   const temA = (+e.atq || 0) > 0,
     mm = !t.membro && i.mon ? ataquesDoMonstro(i.mon) : null;
@@ -154,12 +154,12 @@ function pedeAcao(tp, cb, o = {}) {
             ? null
             : { tp };
   if (g && !inc) {
-    if (fora) sesAvisoTxt('⚡ ' + quem + ' usou a reação.');
+    if (fora) avisaNaMesa('⚡ ' + quem + ' usou a reação.');
     cb(g);
     return;
   }
   if (!lim && M) {
-    sesAvisoTxt(
+    avisaNaMesa(
       inc
         ? '⚠ ' + quem + ' está ' + nomeDaCondicao(inc) + ' e não poderia agir.'
         : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tp] + ' neste turno.'
@@ -168,7 +168,7 @@ function pedeAcao(tp, cb, o = {}) {
     return;
   }
   const f = meuT ? minhaFicha() : i.f,
-    c = f && calc(f),
+    c = f && calcula(f),
     su = meuT && f && recursosDaFicha(f, c).find(x => x.id === 'surto'),
     sl = su ? su.max - (+(f.res || {}).surto || 0) : 0,
     acao = tp === 'atk' || tp === 'ac',
@@ -193,7 +193,7 @@ function pedeAcao(tp, cb, o = {}) {
         : 'Ela volta no começo do próximo turno.';
   const bt = (v, n, pri, k) =>
     `<button class="btn${pri ? ' pri' : ''}" data-a="ecoesc" data-v="${v}"${k !== undefined ? ` data-k="${k}"` : ''} style="width:100%">${n}</button>`;
-  modal(
+  abreJanela(
     `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">` +
       (!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : '') +
       `${!inc && acao && !e.bo && !bos.length ? bt('bo', tp === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}` +
@@ -238,7 +238,7 @@ function deslocamentoDe(t) {
     r14 = regraDe(t) === '2014',
     z = ['agarrado', 'contido', 'paralisado', 'petrificado', 'inconsciente', 'morto', ...(r14 ? ['atordoado'] : [])].find(k => L.includes(k));
   if (z) return { v: 0, mot: nomeDaCondicao(z) };
-  if (surpDe(t)) return { v: 0, mot: 'Surpreso' };
+  if (surpresaDe(t)) return { v: 0, mot: 'Surpreso' };
   for (const e of efeitosDoToken(t)) {
     if (e.vel0) return { v: 0, mot: e.n };
     if (e.vel) v *= +e.vel;
@@ -246,7 +246,7 @@ function deslocamentoDe(t) {
   }
   const chocado = L.includes('chocado'); // SW5e: metade do deslocamento
   if (chocado) v /= 2;
-  const x = exaDe(t);
+  const x = exaustaoDe(t);
   if (x) {
     if (r14) {
       if (x >= 5) return { v: 0, mot: 'Exausto ' + x };
@@ -266,7 +266,7 @@ function vinculoVital(ids, p, k) {
     const v = Math.floor(((p.vs || {})[id] ?? p.v) * (k || 1));
     if (v > 0) {
       danoAplica(S.id, v, '', 'Vínculo Vital', true);
-      sesAvisoTxt('♞ Vínculo Vital: ' + nomeVisto(S) + ' recupera ' + v + ' PV junto com ' + nomeVisto(T) + '.');
+      avisaNaMesa('♞ Vínculo Vital: ' + nomeVisto(S) + ' recupera ' + v + ' PV junto com ' + nomeVisto(T) + '.');
     }
   });
 }

@@ -6,7 +6,7 @@
           crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRANADAS), deck:{q,progs:[{k,rez,on}],hw:[k]} (cyberdeck, mod/net), veic:[{k,n,pde,max,nt,fam,up:[melhorias]}] (veículos; fam = da família do Nômade), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
           med:{cir,farm,crio,drogas:[]} (Medtech), papelNt, fontes:['core','cemk'?], lista:[{n,t,nt}] (equipe, veículos, contatos…), pmLog:[{d,v,m}], apar:{apelido,jogador,idade,altura,peso,olhos,cabelo,pele,desc}, equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
 const CP_ATRIBUTOS = ['int', 'ref', 'des', 'tec', 'cool', 'fvo', 'sor', 'mov', 'tco', 'emp'];
-const CP_MULTI = new Set(['idioma', 'esp_local', 'ciencia', 'artes_marciais', 'instrumento']);
+const CP_MULTIPLO = new Set(['idioma', 'esp_local', 'ciencia', 'artes_marciais', 'instrumento']);
 const CP_PARTES = ['Neural', 'Ciberóptico', 'Ciberáudio', 'Interno', 'Externo', 'Cibermoda', 'Ciberbraço', 'Ciberperna', 'Borgware', 'Outro'];
 const cpObjetoOuVazio = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}),
   cpListaDeObjetos = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
@@ -129,28 +129,28 @@ function cpNorm(f) {
   /* cyberware novo (fx 0): arma embutida e armadura subdérmica entram na ficha uma vez (019) */
   if (typeof cpCyberAplicaNovos === 'function') cpCyberAplicaNovos(c);
   f.pv = cpObjetoOuVazio(f.pv);
-  const pv = cpCalc(f).pv;
+  const pv = cpCalcula(f).pv;
   f.pv.atual = f.pv.atual === undefined || f.pv.atual === '' || !Number.isFinite(+f.pv.atual) ? pv : cpNumeroEntre(f.pv.atual, -99, pv);
   f.pv.temp = 0;
   if (+f.pv.atual >= 1) c.morteN = 0;
   return f;
 }
-const cpPerDe = k => (window.CPR && CPR.PER.find(p => p[0] === k)) || null;
+const cpPericiaDe = k => (window.CPR && CPR.PER.find(p => p[0] === k)) || null;
 const cpCyberDe = k => (window.CPR && k && CPR.CYBER.find(c => c[0] === k)) || null;
 /* peça de cyberware para a ficha: na criação a Humanidade perdida é o valor fixo; depois, rola-se o dado da nota */
 const cpCyberItem = c => ({ n: c[1], parte: c[2], hum: c[5], custo: c[4], nt: c[7] + (c[6] ? ' (depois da criação: ' + c[6] + ' de Humanidade)' : ''), fx: 0 });
-const cpArmadDe = k => (window.CPR && CPR.ARMAD.find(a => a[0] === k)) || (typeof cpArmadSubDe === 'function' ? cpArmadSubDe(k) : null);
+const cpArmaduraDe = k => (window.CPR && CPR.ARMAD.find(a => a[0] === k)) || (typeof cpArmaduraSubDe === 'function' ? cpArmaduraSubDe(k) : null);
 /* TCO com o cyberware (Enxerto Muscular, Frame Linear: 019); PV, Gravemente Ferido e Resistência à Morte usam essa TCO */
 /* As contas da ficha (casos em testes/calculos_cpr.py). Devolve pv (máximo), gf (Gravemente Ferido), rm (Resistência à Morte),
    pen (penalidade da armadura), at (atributos valendo agora), hum, emp, ferido, mod (somado a toda rolagem) e lz (lesões). */
-function cpCalc(f) {
+function cpCalcula(f) {
   const base = { ...f.cp.at, tco: typeof cpCyberTco === 'function' ? cpCyberTco(f) : f.cp.at.tco };
   const pv = 10 + 5 * Math.ceil((base.tco + base.fvo) / 2);
   const gf = Math.ceil(pv / 2);
   const pen = cpPenalidadeDaArmadura(f.cp);
   const hum = cpHumanidade(f.cp);
   const ferido = cpFerimento(+(f.pv || {}).atual, pv, gf);
-  const lesoes = cpCritMods(f.cp);
+  const lesoes = cpCriticoModificadores(f.cp);
 
   const at = { ...base };
   for (const k of ['ref', 'des', 'mov']) at[k] = Math.max(0, base[k] + pen);
@@ -166,7 +166,7 @@ function cpCalc(f) {
 function cpPenalidadeDaArmadura(cp) {
   const penalidades = ['cabeca', 'corpo'].map(local => {
     const vestida = (cp.armad || {})[local];
-    const doCatalogo = vestida && cpArmadDe(vestida.k);
+    const doCatalogo = vestida && cpArmaduraDe(vestida.k);
     return doCatalogo ? doCatalogo[3] : 0;
   });
   return Math.min(0, ...penalidades);
@@ -201,7 +201,7 @@ function cpModDoFerimento(f, ferido) {
 /* efx.mod soma em toda rolagem: agarramento (−2, 070) */
 const cpModDosEfeitos = cp => (cp.efx || []).reduce((soma, efeito) => soma + (+efeito.mod || 0), 0);
 /* efeitos das lesões críticas que mexem nas rolagens: MOVIMENTOS, todas as ações, ataques à distância, corpo a corpo, esquiva */
-const CP_CRIT_FX = {
+const CP_CRITICO_EFEITO_VISUAL = {
   'Pulmão Colapsado': { mov: -2 },
   'Perna Quebrada': { mov: -4 },
   'Perna Desmembrada': { mov: -6, semEsq: 1 },
@@ -211,10 +211,10 @@ const CP_CRIT_FX = {
   'Lesão Cerebral': { todas: -2 },
   Concussão: { todas: -2 }
 };
-function cpCritMods(c) {
+function cpCriticoModificadores(c) {
   const o = { mov: 0, todas: 0, dist: 0, cc: 0, semEsq: 0, tx: [] };
   (c.crit || []).forEach(x => {
-    const e = CP_CRIT_FX[x.n];
+    const e = CP_CRITICO_EFEITO_VISUAL[x.n];
     if (!e) return;
     for (const k in e) o[k] += e[k];
     o.tx.push(x.n);
@@ -222,7 +222,7 @@ function cpCritMods(c) {
   return o;
 }
 /* d10: 10 rola mais um e soma; 1 rola mais um e subtrai (uma vez só) */
-function cpRola(base, rnd = Math.random, semImp = false) {
+function cpRolaDado(base, rnd = Math.random, semImp = false) {
   const d = () => 1 + Math.min(9, Math.floor(rnd() * 10)),
     a = d(),
     o = { d: [a], explode: a === 10, implode: a === 1 && !semImp };
@@ -263,7 +263,7 @@ function cpLinha(f) {
   return n ? n + ' · ' + ((CPR.PAPEIS[f.cp.papel] || {}).hab || 'Habilidade') + ' ' + f.cp.hab : 'Cyberpunk RED';
 }
 function cpVidaHTML(f) {
-  const c = cpCalc(f),
+  const c = cpCalcula(f),
     at = +f.pv.atual || 0,
     p = Math.max(0, Math.min(100, c.pv ? (at / c.pv) * 100 : 0));
   return (
@@ -286,13 +286,13 @@ function cpD10(n) {
   $('#d10n').textContent = n;
   if (n === 10) b.classList.add('dez');
   if (n === 1) b.classList.add('um');
-  cfEvento(n);
+  eventoDaChuvaNeon(n);
   const fa = $('#d20fala');
   if (fa) fa.textContent = 'd10: ' + n + (n === 10 ? ', explode' : n === 1 ? ', implode' : '');
 }
-let cpTab = 'geral',
+let abaDoCyberpunk = 'geral',
   cpEditandoAtributos = false; /* os campos dos atributos só aparecem no "Editar": antes cada valor saía duas vezes */
-function cpIniBonus(f) {
+function cpIniciativaBonus(f) {
   return (f.cp.cyber || []).some(y => /kerenzikov/i.test(y.n)) ? 2 : 0;
 }
 /* busca de perícia na ficha */

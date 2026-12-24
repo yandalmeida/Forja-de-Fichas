@@ -5,7 +5,7 @@
    - Medalhas: dar uma medalha especial a alguém pelo código de amizade, ou tirar. */
 
 const painel = { aba: 'sugestoes' };
-const DENUNCIA_TX = { nova: 'Nova', vista: 'Vista', resolvida: 'Resolvida' };
+const DENUNCIA_TEXTO = { nova: 'Nova', vista: 'Vista', resolvida: 'Resolvida' };
 
 /* nome de cada pessoa a partir do id (uma consulta para a lista inteira) */
 async function nomesDe(ids) {
@@ -28,11 +28,13 @@ async function abaDenuncias() {
         d =>
           `<article class="faleItem" data-estado="${d.estado === 'resolvida' ? 'feita' : d.estado}"><header><b>${nome(d.alvo)}</b>` +
           `<small>${dataCurta(d.criada)} · ${esc(d.tipo)} · denunciado por ${nome(d.de)}</small>` +
-          `<span class="faleEstado">${DENUNCIA_TX[d.estado]}</span></header><p>${esc(d.motivo)}</p>` +
+          `<span class="faleEstado">${DENUNCIA_TEXTO[d.estado]}</span></header><p>${esc(d.motivo)}</p>` +
           '<div class="row" style="gap:6px;flex-wrap:wrap">' +
           `<button class="btn sm" data-a="perfilver" data-v="${d.alvo}">Ver perfil</button>` +
           ['vista', 'resolvida']
-            .map(e => `<button class="btn sm${d.estado === e ? ' pri' : ''}" data-a="denunciaestado" data-v="${d.id}" data-k="${e}">${DENUNCIA_TX[e]}</button>`)
+            .map(
+              e => `<button class="btn sm${d.estado === e ? ' pri' : ''}" data-a="denunciaestado" data-v="${d.id}" data-k="${e}">${DENUNCIA_TEXTO[e]}</button>`
+            )
             .join('') +
           '</div></article>'
       )
@@ -82,9 +84,9 @@ async function abrePainelDev() {
     .map(([k, [nome]]) => `<button data-a="painelaba" data-v="${k}" class="${painel.aba === k ? 'on' : ''}">${nome}</button>`)
     .join('');
   const topo = `<h3>Painel do dev</h3><div class="seg" role="tablist" aria-label="Painel">${abas}</div>`;
-  modal(topo + '<p class="mute">Carregando…</p>');
+  abreJanela(topo + '<p class="mute">Carregando…</p>');
   const corpo = await ABAS[painel.aba][1]();
-  modal(topo + `<div class="painelCorpo">${corpo}</div>`);
+  abreJanela(topo + `<div class="painelCorpo">${corpo}</div>`);
 }
 
 async function daMedalha() {

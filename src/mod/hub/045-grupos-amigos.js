@@ -85,7 +85,7 @@ function organizaGruposHTML() {
 }
 
 function abreOrganizaGrupos() {
-  modal(organizaGruposHTML());
+  abreJanela(organizaGruposHTML());
   const raiz = $('#modalroot');
   raiz.querySelectorAll('select[data-amigo]').forEach(sel =>
     sel.addEventListener('change', () => {
@@ -128,7 +128,7 @@ Object.assign(act, {
     abreOrganizaGrupos();
   },
   gruposfecha() {
-    closeModal();
+    fechaJanela();
     if (view === 'hub') desenhaHub();
   },
   grupoabre(b) {

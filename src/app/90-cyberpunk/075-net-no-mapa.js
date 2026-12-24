@@ -38,7 +38,7 @@ function cpNetBotaoDoMapa() {
   if (!SESSAO || typeof mesaEhCyberpunk !== 'function' || !mesaEhCyberpunk(SESSAO)) return '';
   /* a mesa de Cyberpunk abriu: já baixa a janela de ataque, para o primeiro tiro não esperar a rede */
   if (!cpAtaqueMod) cpAtaqueCarrega().catch(() => {});
-  const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+  const meu = typeof meuTokenNaCena === 'function' ? meuTokenNaCena() : null;
   const conectado = !!(meu && meu.dados && meu.dados.net);
   const publica = cpNetArquiteturas().some(o => o.dados.pub);
   const dica = SESSAO.souMestre ? 'NET: montar arquiteturas e pôr pontos de acesso' : conectado ? 'NET: você está conectado' : 'NET: invasões da rede';
@@ -52,7 +52,7 @@ function cpNetBotaoDoMapa() {
 function cpNetBotaoAtualiza() {
   const botao = document.querySelector('.mprail [data-a=cpNetMesa]');
   if (!botao || !SESSAO) return;
-  const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+  const meu = typeof meuTokenNaCena === 'function' ? meuTokenNaCena() : null;
   botao.classList.toggle('on', !!(meu && meu.dados && meu.dados.net));
   botao.classList.toggle('tem', !SESSAO.souMestre && cpNetArquiteturas().some(o => o.dados.pub));
 }
@@ -64,7 +64,7 @@ function cpNetChaveDaRodada() {
   return iniciativa && iniciativa.dados && iniciativa.dados.on ? 'r' + (iniciativa.dados.r || 1) + '@' + (iniciativa.dados.cid || '') : '';
 }
 function cpNetUsouNetNaRodada() {
-  const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+  const meu = typeof meuTokenNaCena === 'function' ? meuTokenNaCena() : null;
   const turno = meu && meu.dados && meu.dados.net && meu.dados.net.ac;
   const chave = cpNetChaveDaRodada();
   return !!(chave && turno && turno.k === chave && turno.n > 0);
@@ -74,7 +74,7 @@ function cpNetPodeCarnal() {
   const chave = cpNetChaveDaRodada();
   if (!chave) return true;
   if (cpNetUsouNetNaRodada()) {
-    sesAvisoTxt('Você usou Ações na NET neste turno: a Ação Carnal fica para o próximo.');
+    avisaNaMesa('Você usou Ações na NET neste turno: a Ação Carnal fica para o próximo.');
     return false;
   }
   cpNetCarnal = chave;
@@ -87,7 +87,7 @@ const CP_ACOES_CARNAIS_DO_TURNO = new Set(['dash', 'estab', 'rec', 'lev']);
 aoIniciar(() => {
   embrulhaAcao('ecoac', (acaoDoPainel, botao, evento) => {
     if (SESSAO && mesaEhCyberpunk(SESSAO) && CP_ACOES_CARNAIS_DO_TURNO.has(botao.dataset.v)) {
-      const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+      const meu = typeof meuTokenNaCena === 'function' ? meuTokenNaCena() : null;
       if (meu && meu.id === botao.dataset.id && !cpNetPodeCarnal()) return;
     }
     return acaoDoPainel(botao, evento);
@@ -113,7 +113,7 @@ document.addEventListener(
     cpNetParaDePor();
     const ponto = pontoNoMapa(evento.clientX, evento.clientY);
     const celula = tamanhoDaCelula();
-    mpNovoTok({
+    novoToken({
       nome: 'Ponto de acesso: ' + pedido.nome,
       cor: '#06b6d4',
       img: cpNetIcone(),
@@ -124,7 +124,7 @@ document.addEventListener(
       dados: { netp: pedido.a, netdv: pedido.dv }
     }).then(ok => {
       if (!ok) return;
-      sesAvisoTxt(pedido.oculto ? 'Ponto de acesso escondido no mapa (só você vê). O Scanner dos netrunners pode revelar.' : 'Ponto de acesso no mapa.');
+      avisaNaMesa(pedido.oculto ? 'Ponto de acesso escondido no mapa (só você vê). O Scanner dos netrunners pode revelar.' : 'Ponto de acesso no mapa.');
       act.cpNetMesa();
     });
   },
@@ -167,7 +167,7 @@ function cpNetIcone() {
 /* bloco do painel do token: conectar, estar conectado ou só ver o ponto de acesso */
 function cpNetPainelHTML(token) {
   if (!SESSAO || !mesaEhCyberpunk(SESSAO) || !token || !token.dados) return '';
-  const meu = aoeMeuTok();
+  const meu = meuTokenNaCena();
   if (!meu) {
     if (!token.dados.netp || !SESSAO.souMestre) return '';
     const arquitetura = OBJETOS_DA_MESA.m.get(token.dados.netp);
@@ -230,7 +230,7 @@ let cpNetCarregando = false;
 function cpNetVigia() {
   if (!SESSAO || typeof mesaEhCyberpunk !== 'function' || !mesaEhCyberpunk(SESSAO)) return;
   cpNetBotaoAtualiza();
-  const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+  const meu = typeof meuTokenNaCena === 'function' ? meuTokenNaCena() : null;
   const ficha = cpNetMinhaFicha();
   const temAlgo =
     (meu && meu.dados && meu.dados.net) ||
@@ -265,7 +265,7 @@ function cpNetIconesVelhos() {
     gravaColunasDoToken(token.id, { img }).then(r => {
       if (!(r && r.error)) {
         token.img = img;
-        if (typeof mpToksRender === 'function') mpToksRender();
+        if (typeof desenhaMapaTokens === 'function') desenhaMapaTokens();
       }
     });
   }

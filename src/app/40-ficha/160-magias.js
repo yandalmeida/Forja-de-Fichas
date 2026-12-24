@@ -1,6 +1,6 @@
 /* ================= MAGIAS ================= */
 const classeQueConjura = (f, c) => (c.casters[0] || {}).c || '';
-function limMag(f, c, x) {
+function limiteMagia(f, c, x) {
   if (x.third) return null;
   const lv = x.lv,
     md = c.m[x.a];
@@ -17,7 +17,7 @@ function limMag(f, c, x) {
 }
 function contaDaMagia(f, c, sp) {
   {
-    const sw = ehSw(f) ? swStats(f, c, sp) : null;
+    const sw = ehSw(f) ? swAtributos(f, c, sp) : null;
     if (sw) return sw;
   } /* SW5e: atributo pela escola do poder (95-sw5e) */
   const x = c.casters.find(k => k.c === (sp.cls || classeQueConjura(f, c)));
@@ -537,7 +537,7 @@ const MAGIA_EM_INGLES = {
   'Murchar Horrendo de Abi-Dalzim': "Abi-Dalzim's Horrid Wilting",
   'Palavra de Poder: Dor': 'Power Word Pain'
 };
-const LAMX = {
+const LAMINAS = {
   'lâmina trovejante': { tp: 'trovejante', d: 8, cc: 1, mov: 1 },
   'lâmina de chama verde': { tp: 'fogo', d: 8, cc: 1, salto: 1 },
   'golpe certeiro': { tp: 'radiante', d: 6, ab: 1 }
@@ -603,24 +603,24 @@ const textoDaMagia = (f, n) => {
     r: 'Descrição escrita para o site.'
   };
 };
-const magTxtHTML = (f, n) => {
+const magiaTextoHTML = (f, n) => {
   const x = textoDaMagia(f, n);
   return x
     ? `${x.c ? `<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>` : ''}<div class="mdmag">${x.h}</div>` +
         `<p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`
     : '';
 };
-function spTexto(f, d) {
-  return magTxtHTML(f, d.n) || `<p style="margin:0">${esc(d.res)}</p>`;
+function textoDaMagiaDaFicha(f, d) {
+  return magiaTextoHTML(f, d.n) || `<p style="margin:0">${esc(d.res)}</p>`;
 }
 /* ---- efeitos extras de magias (condições, ver invisível, plano…) ---- */
 let efeitoEditado = null;
-function efEdHTML(ef) {
+function efeitoEditorHTML(ef) {
   ef = ef || {};
   const C = ef.cond || [],
     E = ef.condEu || [];
   const ch = (k, arr) =>
-    condsDoSistema()
+    condicoesDoSistema()
       .filter(c => c[0] !== 'morto' && c[0] !== 'concentrando')
       .map(
         ([key, ic, n]) =>
@@ -672,7 +672,7 @@ function textoDoEfeito(ef) {
   if (ef.plano) p.push('Você vai para: ' + planoN(ef.plano)[1]);
   return p.join(' · ');
 }
-function condPede(tids, conds, de, M) {
+function pedeCondicoes(tids, conds, de, M) {
   conds = conds || [];
   if (!SESSAO || (!conds.length && !M)) return;
   tids.forEach(tid => {
@@ -687,7 +687,7 @@ function condPede(tids, conds, de, M) {
       });
   });
 }
-const MC_AREAS = [
+const MASMORRA_AREAS = [
     ['', 'Nenhuma (alvo único)'],
     ['cone', 'Cone'],
     ['linha', 'Linha'],
@@ -698,7 +698,7 @@ const MC_AREAS = [
     ['muralha', 'Muralha'],
     ['quadrado', 'Quadrado no chão']
   ],
-  MC_ALAB = {
+  MASMORRA_ALAB = {
     cone: 'Comprimento (m)',
     linha: 'Comprimento (m)',
     esfera: 'Raio (m)',
@@ -708,14 +708,14 @@ const MC_AREAS = [
     muralha: 'Comprimento (m)',
     quadrado: 'Lado (m)'
   };
-function infoMag(i) {
+function infoMagia(i) {
   const f = fichaAberta(),
-    c = calc(f),
+    c = calcula(f),
     sp = f.magias[i],
     d = magiaDoCatalogo(f, sp.nome),
     st = contaDaMagia(f, c, sp);
   const dm = danoDaMagia(sp, d, c, st, +sp.nv);
-  modal(
+  abreJanela(
     `<h3>${esc(sp.nome)}` +
       (sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
       `</h3>` +
@@ -725,7 +725,7 @@ function infoMag(i) {
           ` <div class="mini">` +
           (`<div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>` +
             `${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div>`) +
-          `</div>${spTexto(f, d)}`
+          `</div>${textoDaMagiaDaFicha(f, d)}`
         : `<p class="mute" style="margin:0">${ehSw(f) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`) +
       `
 ` +
@@ -783,9 +783,9 @@ function conjuradorDeGuerra(f, V) {
   if (f.conc && f.concEstendida === f.conc && !V.v.includes('Magia Estendida')) V.v.push('Magia Estendida');
   return V;
 }
-function rollConc(dc) {
+function rolaConcentracao(dc) {
   const f = fichaAberta(),
-    c = calc(f),
+    c = calcula(f),
     vm = juntaVantagem(conjuradorDeGuerra(f, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
     a = sorteiaFace(20),
     b = vm ? sorteiaFace(20) : null,
@@ -795,10 +795,10 @@ function rollConc(dc) {
   const nome = f.conc;
   if (!ok) {
     f.conc = '';
-    save(f);
+    salvaFicha(f);
     renderFicha();
   }
-  show({
+  mostraRolagem({
     label: `Concentração (CD ${dc})`,
     total: t,
     det: `d20[${a}${b ? ',' + b : ''}] ${comSinal(c.sv.con)} · ` + (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)),

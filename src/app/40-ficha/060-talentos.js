@@ -9,10 +9,10 @@ const CATEGORIA_DE_TALENTO = {
   marca: 'Marca do Dragão',
   pacto: 'Pacto Planar'
 };
-const recursosDaFicha = (f, c) => resEdita(f, c, recursosSemEdicao(f, c));
+const recursosDaFicha = (f, c) => recursoEdita(f, c, recursosSemEdicao(f, c));
 const recursosSemEdicao = (f, c) =>
   REGRAS_DND.recursos(f, c).concat(
-    escRes(f, c),
+    recursosDasEscolhas(f, c),
     swRecursosDeCombate(f), // dados de superioridade do SW5e (10-nucleo/026-sw5e-opcoes.js)
     (f.tfs || []).filter(x => +x.usos > 0).map(x => ({ id: 'tf_' + x.id, n: x.n + ' (transformação)', max: +x.usos, rest: x.rest || 'longo' })),
     (f.tl || [])
@@ -37,7 +37,7 @@ const recursosSemEdicao = (f, c) =>
       })
       .flat()
   );
-const talMag = (f, d) =>
+const talentoMagia = (f, d) =>
   ((d.mag || {})[1] || []).filter(m => MAGIAS_DND.porNome[m.toLowerCase()] && !f.magias.some(x => String(x.nome).toLowerCase() === m.toLowerCase()));
 function talentosHTML(f, c) {
   return (
@@ -64,7 +64,7 @@ function talentosHTML(f, c) {
             (d.fx && d.fx.lista
               ? `<button class="btn sm" data-a="catmag" data-l="${d.fx.lista}" data-ab="${t.ab || ''}" data-tag="${esc(d.n)}">Escolher magias</button>`
               : '') +
-            talMag(f, d)
+            talentoMagia(f, d)
               .map(m => `<button class="btn sm" data-a="talmag" data-v="${i}">Adicionar ${esc(m)} às magias</button>`)
               .join(' ') +
             `</div>`) +
@@ -93,10 +93,10 @@ function abreEscolhaDeTalento(o) {
     ex: '',
     ab: 'int'
   };
-  renderFtp();
+  desenhaEscolhaDeTalento();
 }
 let talentoNovo = null;
-function renderFtp() {
+function desenhaEscolhaDeTalento() {
   const f = fichaAberta();
   let h;
   if (!escolhaDeTalento.k) {
@@ -212,7 +212,7 @@ function renderFtp() {
   }
   const box = $('#modalroot .modal>div');
   if (box) box.innerHTML = h;
-  else modal(h);
+  else abreJanela(h);
 }
 function adicionaTalento(f, k, o) {
   const d = TALENTOS_E_ITENS.T[k];
@@ -239,12 +239,12 @@ function adicionaTalento(f, k, o) {
     t.ex = o.ex;
   }
   if (d.esc && d.esc.conj) t.ab = o.ab || 'int';
-  const old = calc(f).pv;
+  const old = calcula(f).pv;
   f.tl.push(t);
-  const nw = calc(f).pv;
+  const nw = calcula(f).pv;
   if (nw > old) f.pv.atual += nw - old;
 }
-function rmFeat(f, i) {
+function tiraTalento(f, i) {
   const t = f.tl[i];
   if (!t) return;
   if (t.a && !t.aSem) f.attr[t.a] = Math.max(1, f.attr[t.a] - 1);

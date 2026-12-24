@@ -6,151 +6,151 @@ Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só
 guerreiro, monge, ladino, bardo, feiticeiro, patrulheiro, bruxo, mago; Maestria em Armas). Crítico Brutal, Sentido Divino e Vínculo Vital ✅ (2026.12.23-f); depois **subclasses e magias mais usadas** (invocar criaturas, buffs/debuffs com duração, controle de área).
 
 **2026.12.23-f — pendências de classe fechadas:**
-- Dado "só no crítico": `1d12c` no `parse`/`rollExpr` (`soCrit`: só entra com crit, sem dobrar; fora do `norm`). Serve para qualquer dado extra de crítico.
-- Crítico Brutal (bárbaro 2014: 1/2/3 dados no 9º/13º/17º) + Ataques Selvagens (meio-orc 2014, `f.especie` termina em `meio_orc`): `xtraDe` põe `o.cx`
+- Dado "só no crítico": `1d12c` no `parse`/`rolaExpressao` (`soCrit`: só entra com crit, sem dobrar; fora do `norm`). Serve para qualquer dado extra de crítico.
+- Crítico Brutal (bárbaro 2014: 1/2/3 dados no 9º/13º/17º) + Ataques Selvagens (meio-orc 2014, `f.especie` termina em `meio_orc`): `extrasDoAtaque` põe `o.cx`
   (corpo a corpo), `act.atk` soma em `expr` e na primeira parte de `partes`. O botão de dano solto (`act.dmg`) não tem crítico.
 - Sentido Divino: `act.sentido` (2014: recurso `sentido`, ação; 2024: `canal_p`, ação bônus, paladino 3º+). Na mesa lista tokens com `dados.mon.tipoM`
-  celestial/corruptor/morto-vivo a até 18 m (`tokMetros`) e pisca cada um (`mpPingFx`, só local). Cobertura total fica com o mestre. Botões em `recursosHTML`.
-- Vínculo Vital: `MP.dnPend.nv` (círculo da magia de cura, em `doCast`); `act.aplicadano` chama `vinculoVital` (20-mesa/050): corcel de 2024
+  celestial/corruptor/morto-vivo a até 18 m (`metrosEntre`) e pisca cada um (`mostraPing`, só local). Cobertura total fica com o mestre. Botões em `recursosHTML`.
+- Vínculo Vital: `MP.dnPend.nv` (círculo da magia de cura, em `conjuraMagia`); `act.aplicadano` chama `vinculoVital` (20-mesa/050): corcel de 2024
   (`dados.corTipo`, `corcelDe` = ficha do alvo) a até 1,5 m recupera o mesmo.
 - Testes em `testes/montaria.py`.
 
-**2026.12.23-g — invocações (pedido: "invocar criaturas"):** `src/app/20-mesa/150-invocacoes.js`. `INV_MAG` (9 magias de 2024, fichas dos textos próprios
-de `magtxt.js`; `INV_EN` para nomes em inglês; `invChave`), `invMon` (ficha no formato de `srdmon.js` em `dados.mon`: CA/PV/dano escalam com o círculo, ataque com
-`spStats().atk` de quem conjurou, "Ataques Múltiplos" = metade do círculo), `invFormaHTML` + `act.invforma` (escolha da forma), `invCria` (token ao lado; conjurar
-de novo troca o espírito), `invVigia` em `concMinha` (some sem a concentração ou com 0 PV). Gancho em `doCast` junto do `corcelCria`. Testes em `montaria.py`.
+**2026.12.23-g — invocações (pedido: "invocar criaturas"):** `src/app/20-mesa/150-invocacoes.js`. `MAGIAS_DE_INVOCAR` (9 magias de 2024, fichas dos textos próprios
+de `magtxt.js`; `INVOCACAO_EN` para nomes em inglês; `invocacaoChave`), `monstroInvocado` (ficha no formato de `srdmon.js` em `dados.mon`: CA/PV/dano escalam com o círculo, ataque com
+`contaDaMagia().atk` de quem conjurou, "Ataques Múltiplos" = metade do círculo), `invocacaoFormaHTML` + `act.invforma` (escolha da forma), `criaInvocacao` (token ao lado; conjurar
+de novo troca o espírito), `invocacaoVigia` em `cuidaDaMinhaConcentracao` (some sem a concentração ou com 0 PV). Gancho em `conjuraMagia` junto do `corcelCria`. Testes em `montaria.py`.
 Ainda não: pôr o espírito na iniciativa logo depois de quem conjurou (hoje é pelo botão "Pôr na iniciativa"); Toque Curativo/Grito Pavoroso (1/dia) só em texto;
 Invocar Dragão (SRD) e Animar Objetos.
 
-**Lacunas que sobraram nas magias com duração (levantamento de 21/12):** quase todas as de combate já têm efeito (`EF_MAG`, `MAG_OP`, `ZON`, `DMGX`).
+**Lacunas que sobraram nas magias com duração (levantamento de 21/12):** quase todas as de combate já têm efeito (`EFEITO_MAGIA`, `MAGIA_OP`, `ZON`, `DMGX`).
 Sem automação: Orientação, Escuridão (zona de visão), Piscar, Passo Distante, Aljava Veloz, Círculo de Poder, Muralha de Força/Pedra, Animar Objetos.
 Subclasses: ainda não auditadas na mesa (próximo passo da frente).
 
 **Auditoria das 48 subclasses de 2024 (21/12, agente auditor):** ~22 características de combate (níveis 3–11) automatizadas, ~25 parciais, ~60 não.
-Achado geral: quase todos os recursos `sb_*`/`luzcura`/`deuses`/`sacerdote` só rolam o dado; gastar e aplicar só acontece para ids em `RES_USA`.
+Achado geral: quase todos os recursos `sb_*`/`luzcura`/`deuses`/`sacerdote` só rolam o dado; gastar e aplicar só acontece para ids em `RECURSOS_DE_USAR`.
 **2026.12.23-i ✅:** Golpes Temíveis (`temiveis` no DMGX + `SIT`), Golpe Terrível 2024 com `gasta:'sb_terr'`, Radiância da Aurora (`act.radiancia`, botão no `canal_c`),
-Ira da Natureza (`act.iranat`, botão no `canal_p`), Discípulo da Vida e Curandeiro Abençoado (`doCast` soma 2+círculo; `MP.dnPend.cv` → `act.aplicadano`), Integridade do Corpo
-(`RES_USA.sb_int`), invocação na iniciativa (`invIni`), Assassinar (`rodada1`/`naoAgiu` em 060-altura + `vanAtk`; Furtivo +nível na 1ª rodada no DMGX),
-Técnica da Mão Aberta (`maoab` em `ecoClasseHTML`/`ecoClasse` + `act.maoab`; Empurrar não move o token sozinho). Testes em `montaria.py`.
-**2026.12.23-j ✅:** manobras com salvaguarda do Mestre de Batalha: `MAN_SV` (derrubar, empurrar, ameacar, provocar, desarme; filtradas por `f.esc.manobras`),
-`o.mn`/`o.cdm` em `sitOpcoes`, chips `sitman` em `sitDesenha` (`act.sitman`), `svPedir` em `sitAplica` (Grande ou menor para derrubar/empurrar; empurrar não move sozinho).
+Ira da Natureza (`act.iranat`, botão no `canal_p`), Discípulo da Vida e Curandeiro Abençoado (`conjuraMagia` soma 2+círculo; `MP.dnPend.cv` → `act.aplicadano`), Integridade do Corpo
+(`RECURSOS_DE_USAR.sb_int`), invocação na iniciativa (`iniciativaDaInvocacao`), Assassinar (`rodada1`/`naoAgiu` em 060-altura + `vantagemNoAtaque`; Furtivo +nível na 1ª rodada no DMGX),
+Técnica da Mão Aberta (`maoab` em `economiaClasseHTML`/`economiaClasse` + `act.maoab`; Empurrar não move o token sozinho). Testes em `montaria.py`.
+**2026.12.23-j ✅:** manobras com salvaguarda do Mestre de Batalha: `MANOBRAS_COM_SALVAGUARDA` (derrubar, empurrar, ameacar, provocar, desarme; filtradas por `f.esc.manobras`),
+`o.mn`/`o.cdm` em `situacaoOpcoes`, chips `sitman` em `situacaoDesenha` (`act.sitman`), `pedeSalvaguarda` em `situacaoAplica` (Grande ou menor para derrubar/empurrar; empurrar não move sozinho).
 **2026.12.24-s ✅ (`src/app/40-ficha/190-subclasses-mesa.js`, teste `testes/subclasses_mesa.py`):**
 - Guerreiro da Misericórdia (2024 e Tasha): Mão do Dano no DMGX (`maodano`, dado de Artes Marciais `dadoArtesMarciais` + SAB, gasta foco/ki
-  `pontoDoMonge`; no 6º `medico` → `sitAplica` põe envenenado até o fim do próximo turno de quem bateu); Mão da Cura (`act.maocura`, botão no recurso
+  `pontoDoMonge`; no 6º `medico` → `situacaoAplica` põe envenenado até o fim do próximo turno de quem bateu); Mão da Cura (`act.maocura`, botão no recurso
   de foco/ki via `botoesDeSubclasseHTML`, cura o token marcado ou a si; no 6º `tiraCondicaoDoMedico` tira atordoado/cego/envenenado/paralisado/surdo).
 - Luz Curativa e Guerreiro dos Deuses: `RESERVAS_DE_CURA` + `act.dadoscura`/`dadoscurafaz` (modal para escolher quantos dados; Luz Curativa até CAR
   por vez e em quem estiver marcado; Deuses só em si).
-- Proteção Arcana: `protecaoArcanaAoConjurar` (em `doCast`, abjuração com espaço cria `f.protArc` cheia ou recupera 2 × círculo) e
+- Proteção Arcana: `protecaoArcanaAoConjurar` (em `conjuraMagia`, abjuração com espaço cria `f.protArc` cheia ou recupera 2 × círculo) e
   `protecaoArcanaAbsorve` (em `danoNaFicha` e no botão Dano da ficha, antes dos PV temporários); some no descanso longo.
-- Sacerdote da Guerra: o ataque bônus gasta o uso (`RES_DO_ATAQUE_BONUS` em 20-mesa/050).
-- Magias grátis de subclasse: `RES_MAG` aceita lista e `resDaMagiaGratis` (Passo Nebuloso por Passos Feéricos/Andarilho Nebuloso/Passo do Luar,
+- Sacerdote da Guerra: o ataque bônus gasta o uso (`RECURSOS_DO_ATAQUE_BONUS` em 20-mesa/050).
+- Magias grátis de subclasse: `RECURSO_MAGIA` aceita lista e `recursoDaMagiaGratis` (Passo Nebuloso por Passos Feéricos/Andarilho Nebuloso/Passo do Luar,
   Raio Guiador, Invocar Dragão, Telecinésia, Invocar Fada/Fera).
 **2026.12.24-w ✅ (mesmos arquivos + `testes/subclasses_mesa.py`):**
 - Rajada do Perseguidor (Vigia Sombrio 2024, 11º): `efx:'rajada'` no Golpe Terrível do DMGX; `EFEITOS_EXTRAS` + `efeitoExtraHTML` (chips `sitefx`)
   e `efeitoExtraAplica` (Golpe Súbito avisa; Medo em Massa pede SAB a quem estiver a até 3 m do alvo, amedrontado até o começo do seu turno).
-- Clarão Protetor Aprimorado (Luz 2024, 6º): na reação (`ajOpc`, 20-mesa/090), o alvo ganha 2d6 + SAB PV temporários.
+- Clarão Protetor Aprimorado (Luz 2024, 6º): na reação (`opcoesDeAjuda`, 20-mesa/090), o alvo ganha 2d6 + SAB PV temporários.
 - Forma Estrelada: botão na Forma Selvagem (`CONSTELACOES`, `poeConstelacao`, ações `estrela`/`estrelaliga`/`estreladesliga`). Arqueiro vira arma
-  temporária (attr SAB, radiante, `w.estrela`); Cálice em `doCast` (`calice`); Dragão só como lembrete; troca no 10º; some no descanso longo.
+  temporária (attr SAB, radiante, `w.estrela`); Cálice em `conjuraMagia` (`calice`); Dragão só como lembrete; troca no 10º; some no descanso longo.
 - Bárbaros 2024 (`aoEntrarEmFuria`, chamado em `dxtog` ao ligar a Fúria): Árvore do Mundo ganha PV temporários = nível e botão Força Vital
   (`forcaVital`, d6 × bônus de fúria em quem estiver marcado a até 3 m); Coração Selvagem escolhe Águia/Lobo/Urso (`f.feraFuria`; Urso nas
-  resistências de `defFicha` com a fúria ligada).
-- Companheiro Primitivo (Mestre das Feras 2024): `COMPANHEIROS`, `companheiroMon`, `companheiroCria` em 20-mesa/150 (token com `dados.mon`,
+  resistências de `defesasDaFicha` com a fúria ligada).
+- Companheiro Primitivo (Mestre das Feras 2024): `COMPANHEIROS`, `companheiroMonstro`, `companheiroCria` em 20-mesa/150 (token com `dados.mon`,
   `compSrc`); botão na linha da Marca do Caçador.
-**2026.12.24-x ✅:** Dragão da Forma Estrelada (`minimoDoDragao` → `extra.min` em `rollD20`, d20 mínimo 10 em testes de INT/SAB, ferramentas e na
-concentração de `concTeste`, 20-mesa/130); Rajada de Cura e Dano (botão Mão da Cura na linha `sb_raj`, sem Foco); Orientação (`EF_MAG['orientação']`
-com `dk:'1d4'`, novo campo de efeito lido por `vanTeste` nos testes); Escuridão, Muralha de Força e Muralha de Pedra como zonas (`ZON`; a Escuridão
-já entra na regra de visão por `NEV_RX`).
+**2026.12.24-x ✅:** Dragão da Forma Estrelada (`minimoDoDragao` → `extra.min` em `rolaD20`, d20 mínimo 10 em testes de INT/SAB, ferramentas e na
+concentração de `concTeste`, 20-mesa/130); Rajada de Cura e Dano (botão Mão da Cura na linha `sb_raj`, sem Foco); Orientação (`EFEITO_MAGIA['orientação']`
+com `dk:'1d4'`, novo campo de efeito lido por `vantagemNoTeste` nos testes); Escuridão, Muralha de Força e Muralha de Pedra como zonas (`ZON`; a Escuridão
+já entra na regra de visão por `NEV_REGEX`).
 **2026.12.24-z ✅:** Galhos da Árvore (bárbaro da Árvore do Mundo 6º, botão em fúria → `galhosDaArvore`: reação, alvo marcado a até 9 m, FOR
 CD 8+FOR+prof, quem falha fica com `vel0` até o fim do turno; o puxão é à mão); Passo Distante (`botaoDaMagiaAtivaHTML` na faixa "Concentrando em",
-`passoDistante` gasta a ação bônus e avisa); Aljava Veloz (`atkInfo` ganha o ataque bônus de 2 com arco/besta enquanto concentra; a chave do
+`passoDistante` gasta a ação bônus e avisa); Aljava Veloz (`ataquesPorAcao` ganha o ataque bônus de 2 com arco/besta enquanto concentra; a chave do
 cache `ATQI` agora inclui `f.conc`).
 **Dados 3D (2026.12.25-b) ✅:** `lib/dados3d.js` = @3d-dice/dice-box-threejs 0.0.12 minificado (three.js + cannon-es, MIT;
 licenças em `lib/LICENCAS-dados3d.txt`), publicado com hash por `construir.js` (`window.DADOS3D_URL`) e baixado só na primeira rolagem.
 `src/mod/dados3d/`: `gruposDoDetalhe(det)` lê o detalhe da rolagem ("2d20[14,7]"), `notacao` monta "2d20+3d8@14,7,..." (resultado fixo:
 o sorteio continua sendo o `rnd()` do site; só d4–d20, até 20 dados), `rolar` põe na fila, cor = `--acc`/`--accInk` resolvidas.
-`10-nucleo/095-dados-3d.js`: `dados3dMostra(det)` chamado em `show()` e em `sesPuxaRol` (rolagens dos outros na mesa, menos as secretas);
+`10-nucleo/095-dados-3d.js`: `dados3dMostra(det)` chamado em `show()` e em `puxaRolagens` (rolagens dos outros na mesa, menos as secretas);
 liga/desliga em `PF.ef.dados3d` (perfil → Efeitos, ligado por padrão) e respeita "menos movimento". Teste `testes/dados3d.py` (SwiftShader).
 Cyberpunk ainda não: o detalhe das rolagens dele não tem o formato `NdX[...]` (fica para a conta do Cyberpunk, se quiser).
 **Leva seguinte ✅:** comandar o Companheiro Primitivo (`companheiroComanda`, botão Comandar na linha da Marca: gasta a ação bônus e abre o Golpe
-da fera por `abreAtaqueDoToken`); Fúria Bestial (11º: "Ataques Múltiplos" nos traços da fera; `monMulti` agora lê também `mon.tr`, o que conserta
-o número de ataques das invocações); Animar Objetos 2024 (`OBJETOS_ANIMADOS`, `objetoAnimadoMon`, `animarObjetosHTML` ao conjurar na mesa,
+da fera por `abreAtaqueDoToken`); Fúria Bestial (11º: "Ataques Múltiplos" nos traços da fera; `ataquesDoMonstro` agora lê também `mon.tr`, o que conserta
+o número de ataques das invocações); Animar Objetos 2024 (`OBJETOS_ANIMADOS`, `objetoAnimadoMonstro`, `animarObjetosHTML` ao conjurar na mesa,
 `act.objanima` → `animarObjetosCria`, tokens com `invMag` somem com a concentração; botão "Comandar objetos" em `botaoDaMagiaAtivaHTML`);
-Círculo de Poder (`ZON['círculo de poder']` com `em`+`cp`, `circuloDePoderProtege(t)`: vantagem em `svExtra` contra magia e `cp` no resultado,
-que zera o dano em `svDanoDe` quando passa numa salvaguarda de meio dano). Animar Objetos de 2014 (tabela antiga) ainda sem automação.
+Círculo de Poder (`ZON['círculo de poder']` com `em`+`cp`, `circuloDePoderProtege(t)`: vantagem em `ajusteDaSalvaguarda` contra magia e `cp` no resultado,
+que zera o dano em `danoDaSalvaguarda` quando passa numa salvaguarda de meio dano). Animar Objetos de 2014 (tabela antiga) ainda sem automação.
 **2026.12.25-g ✅ (leva 1 do plano de padronização):** `40-ficha/195-fim-de-combate.js`: `fimDeCombateNaFicha` (recursos `rest:'combate'` voltam;
-`dmgX` furia/armasag/votoini desligam), chamada por `combateAcabouNaMinhaFicha` (de `iniRender`, quando a iniciativa some) e no descanso longo;
-o descanso curto também zera `rest:'combate'`; `exaustaoAposDescansoLongo` tira 1 nível do token. `conjuradorDeGuerra` (vantagem em `sconcRola` e
-`rollConc`); Atirador de Elite e Atirador Mágico ignoram três quartos de cobertura (`cobertura`, 20-mesa/080).
+`dmgX` furia/armasag/votoini desligam), chamada por `combateAcabouNaMinhaFicha` (de `desenhaIniciativa`, quando a iniciativa some) e no descanso longo;
+o descanso curto também zera `rest:'combate'`; `exaustaoAposDescansoLongo` tira 1 nível do token. `conjuradorDeGuerra` (vantagem em `semConcentracaoRola` e
+`rolaConcentracao`); Atirador de Elite e Atirador Mágico ignoram três quartos de cobertura (`cobertura`, 20-mesa/080).
 **Fila:** Animar Objetos de 2014, outras magias de duração sem automação (ver auditoria), subclasses restantes da auditoria.
 **Leva 4, parte 1 (2026.12.25-p, publicada pela conta 2):** dano extra preso à concentração (Marca do Caçador, Bruxaria e Favor Divino de 2014:
-`o.conc` em `DMGX` + `dxOn`, 10-nucleo/080; `doCast` limpa o desligado ao conjurar); Bênção fora do `DMGX` na mesa (o efeito do token já soma);
+`o.conc` em `DMGX` + `dxOn`, 10-nucleo/080; `conjuraMagia` limpa o desligado ao conjurar); Bênção fora do `DMGX` na mesa (o efeito do token já soma);
 empurrões automáticos (Mão Aberta e manobra Empurrão `ef:{emp,mt:4.5}`; Explosão Repulsiva `explosaoRepulsiva` em 40-ficha/160; Onda Trovejante
-em `EF_MAG` com `emp`/`mt` em `efMolde` e `efNum`); aviso de `empurra` com a distância certa. Testes em `testes/subclasses_mesa.py`.
-Junto, na mesma versão: **A6** Sortudo e Matador de Magos de 2024 (`svOpc`: Sortudo nas duas edições, `Mente Protegida` com `passa`; `feridoPorMatadorDeMagos`
-→ `after.matador` → `sconcRola(dc, matador)` com desvantagem); **A7** Destruições em magia (`40-ficha/165-destruicoes.js`: `DESTRUICOES`, `destruicoesNoAcerto`
-entra no fim de `sitOpcoes` com ids `dm_*`, `destruicaoAplica` pede a salvaguarda e prende à concentração, `destruicaoConjurada` guarda `f.destPend` e o acerto
-usa a opção `v:'j'` sem gastar espaço); **A10** Golpe Atordoante de 2024 (`efOk` no `svPedir`, aplicado por `efeitoDeQuemPassou` em `svcond`/`svdano`;
-moldes com `rot` para não se substituírem), `criticoDoAssassino` (2014), Metamagia Elevada (`CB.metaElevada` → `dados.elev` → `svExtra`) e Estendida de
+em `EFEITO_MAGIA` com `emp`/`mt` em `efeitoMolde` e `efeitoTemNumero`); aviso de `empurra` com a distância certa. Testes em `testes/subclasses_mesa.py`.
+Junto, na mesma versão: **A6** Sortudo e Matador de Magos de 2024 (`salvaguardaOpcoes`: Sortudo nas duas edições, `Mente Protegida` com `passa`; `feridoPorMatadorDeMagos`
+→ `after.matador` → `semConcentracaoRola(dc, matador)` com desvantagem); **A7** Destruições em magia (`40-ficha/165-destruicoes.js`: `DESTRUICOES`, `destruicoesNoAcerto`
+entra no fim de `situacaoOpcoes` com ids `dm_*`, `destruicaoAplica` pede a salvaguarda e prende à concentração, `destruicaoConjurada` guarda `f.destPend` e o acerto
+usa a opção `v:'j'` sem gastar espaço); **A10** Golpe Atordoante de 2024 (`efOk` no `pedeSalvaguarda`, aplicado por `efeitoDeQuemPassou` em `svcond`/`svdano`;
+moldes com `rot` para não se substituírem), `criticoDoAssassino` (2014), Metamagia Elevada (`CB.metaElevada` → `dados.elev` → `ajusteDaSalvaguarda`) e Estendida de
 2024 (`f.concEstendida` → `conjuradorDeGuerra`). Testes em `testes/subclasses_mesa.py` (62); `montaria.py` concentra na Marca antes de testar.
 **Leva 4, parte 2 (2026.12.25-r):** **A11** "Usar de novo" (`40-ficha/166-magia-de-novo.js`: `MAGIA_DE_NOVO` com a ação por edição e o que muda,
-`botaoMagiaDeNovoHTML` na faixa de concentração via `botaoDaMagiaAtivaHTML`, `usarMagiaDeNovo` → `ecoPede` → `doCast(i,'free',f.concNv)` com `CB.deNovo`;
-doCast com `deNovo` não chama `conjReage`, não invoca, não cria zona, não recomeça a concentração; `f.concNv` guarda o círculo). **A12** truques em `EF_MAG`
-(Toque Chocante `sr` → `reaLivre`; Raio de Gelo `vp:-3`; Toque Arrepiante `scura` → `danoAplica` recusa cura; Chicote `emp` com `mt:-3`: `empurra` com metros
+`botaoMagiaDeNovoHTML` na faixa de concentração via `botaoDaMagiaAtivaHTML`, `usarMagiaDeNovo` → `pedeAcao` → `conjuraMagia(i,'free',f.concNv)` com `CB.deNovo`;
+doCast com `deNovo` não chama `conjuracaoReage`, não invoca, não cria zona, não recomeça a concentração; `f.concNv` guarda o círculo). **A12** truques em `EFEITO_MAGIA`
+(Toque Chocante `sr` → `temReacaoLivre`; Raio de Gelo `vp:-3`; Toque Arrepiante `scura` → `danoAplica` recusa cura; Chicote `emp` com `mt:-3`: `empurra` com metros
 negativos puxa, sem passar de quem puxou; Lasca Mental `ds:'-1d4'`). **A13** em parte: `40-ficha/167-dissipar-reviver.js` (`dissiparMagia`: efeitos com nome de
 magia do catálogo, até o círculo do espaço saem, acima teste contra 10 + círculo; `revivificar`: cura 1 com o nome da magia, que passa por `curaMorto`);
-Liberdade de Movimento e Recuo Acelerado em `EF_MAG` (texto no token).
-**Leva 4, parte 3 (2026.12.25-s):** **A16** em parte: `40-ficha/065-talentos-de-golpe.js` (`TALENTOS_DE_GOLPE`, `talentosDeGolpe` no fim de `sitOpcoes`,
-`talentoDeGolpeAplica` em `sitAplica`; `tipoDaArma` lê `w.tipo` ou a tabela `WP`): Atacante Selvagem (`p.selvagem` → `melhorDeDuas` em `act.dano`, rola o dano
+Liberdade de Movimento e Recuo Acelerado em `EFEITO_MAGIA` (texto no token).
+**Leva 4, parte 3 (2026.12.25-s):** **A16** em parte: `40-ficha/065-talentos-de-golpe.js` (`TALENTOS_DE_GOLPE`, `talentosDeGolpe` no fim de `situacaoOpcoes`,
+`talentoDeGolpeAplica` em `situacaoAplica`; `tipoDaArma` lê `w.tipo` ou a tabela `WP`): Atacante Selvagem (`p.selvagem` → `melhorDeDuas` em `act.dano`, rola o dano
 inteiro duas vezes), Esmagador (empurra 1,5 m; crítico `ac:1`; sem conferir o tamanho), Perfurador (só o dado a mais no crítico; a rerrolagem de um dado não),
-Retalhador (`vp:-3`; crítico `aa:-1`), Mestre de Escudo (derrubar ou empurrar, `svPedir` FOR). Combate com Armas Grandes de 2024: `minimoDaArma` → `after.minArma`
+Retalhador (`vp:-3`; crítico `aa:-1`), Mestre de Escudo (derrubar ou empurrar, `pedeSalvaguarda` FOR). Combate com Armas Grandes de 2024: `minimoDaArma` → `after.minArma`
 (090-dados) → `rolaPartes(..., minArma)` só na primeira parte. O de 2014 (rerrolar 1 e 2) ainda não.
-**Leva 4, parte 4 (2026.12.25-u):** Investida (`investida`/`investidaemp`, grupo por turno em `TALENTOS_DE_GOLPE`), Agarrador (`vanAtk`: vantagem contra
-quem tem efeito `agarrado` com `src` = você), Curandeiro (piso 2 no `rollExpr` da cura em doCast), Líder Inspirador (`liderInspirador` no fim de
-`curto`/`longo`: `danoDe(..., 'temp')` para até 6 aliados a 9 m). **A17** em parte: `40-ficha/175-varinhas-cajados.js` (`MAGIAS_DE_ITEM` por chave do
+**Leva 4, parte 4 (2026.12.25-u):** Investida (`investida`/`investidaemp`, grupo por turno em `TALENTOS_DE_GOLPE`), Agarrador (`vantagemNoAtaque`: vantagem contra
+quem tem efeito `agarrado` com `src` = você), Curandeiro (piso 2 no `rolaExpressao` da cura em doCast), Líder Inspirador (`liderInspirador` no fim de
+`curto`/`longo`: `aplicaDanoDe(..., 'temp')` para até 6 aliados a 9 m). **A17** em parte: `40-ficha/175-varinhas-cajados.js` (`MAGIAS_DE_ITEM` por chave do
 catálogo, `magiasDosItens` em `norm` e `renderFicha` cria magias `tag:'item'` com `def.carga`/`def.custo`/`def.cd`; `custoDaCarga` no doCast, no estorno e
 no menu). Falta: poções com efeito e armas especiais (Espada Flamejante, Ladra de Vidas), mais cajados (Poder, Magos, Florestas).
 **A18** em parte, na mesma versão: `veFonteDoMedo` (060: amedrontado só dá desvantagem com a fonte à vista: mesmo andar, sem parede, invisível só com
 visão do invisível); `efeitosPassamTempo` (060, chamado por `relmais` e pelo descanso do grupo: desconta 10 rodadas por minuto de `e.rest` e tira os
 vencidos); descanso do grupo (`descansoDoGrupo` em 120 grava `dados.desc` no objeto `rel` do relógio, sem tipo novo no banco; `descansoDoGrupoConfere` em
-`relAtualiza` mostra o pedido uma vez por id, guardado em `localStorage`; `act.grupodescaplica` roda `act.curto`/`act.longo` na ficha da mesa).
+`atualizaCalendario` mostra o pedido uma vez por id, guardado em `localStorage`; `act.grupodescaplica` roda `act.curto`/`act.longo` na ficha da mesa).
 **Fila da leva 4:** Combatente Montado; Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
 varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.
 **Leva 4, parte 5 (2026.12.25-x): subclasses mais jogadas (A14/A15, em parte).** `40-ficha/192-subclasses-mais-jogadas.js` (base):
-`ehSub(f, classe, chave, nível2014, nível2024)`, `recursoPorNome` (em 2014 vários recursos vêm do texto da subclasse com id `sub_<classe>_<chave>_N`).
-Esculpir Magias (`esculpirMagias` no começo de `svPedir`: até 1 + círculo aliados saem da salvaguarda de evocação); Presságio/Prodígio
-(`pressagioRola` no `act.longo`, `f.pressagio`; opção no `svOpc`, aplicada com `o.pressagio`; recurso `pressagio` em 2024 com os valores);
+`temSubclasse(f, classe, chave, nível2014, nível2024)`, `recursoPorNome` (em 2014 vários recursos vêm do texto da subclasse com id `sub_<classe>_<chave>_N`).
+Esculpir Magias (`esculpirMagias` no começo de `pedeSalvaguarda`: até 1 + círculo aliados saem da salvaguarda de evocação); Presságio/Prodígio
+(`pressagioRola` no `act.longo`, `f.pressagio`; opção no `salvaguardaOpcoes`, aplicada com `o.pressagio`; recurso `pressagio` em 2024 com os valores);
 Preservar a Vida e Santuário Crepuscular (botões no Canalizar Divindade); Manto de Inspiração (botão na Inspiração de Bardo);
 Espírito Guerreiro do Samurai (efeito `aa:1` + PV temporários); Ira do Mar (2024, botão na Forma Selvagem: CON, SAB d6 de frio, empurra 4,5 m);
 Surto de Magia Selvagem (`surtoSelvagem` depois de conjurar com espaço: d20, e d100 no surto); Ira da Tempestade (reação ao dano em
-`reacFicha` com `apos`, que `reacResolve` chama depois do dano; recurso `iratemp` em 2024). Botões: `botoesExtrasDoRecurso` em `recursosHTML`.
+`reacaoFicha` com `apos`, que `reacaoResolve` chama depois do dano; recurso `iratemp` em 2024). Botões: `botoesExtrasDoRecurso` em `recursosHTML`.
 Falta: Totêmico (o animal não fica guardado na ficha), Cavaleiro, Pastor, Inspiração em Combate, Ajuda da Terra, Afinidade Elemental (falta
 escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio para rolagens dos outros.
 
 
-- Parte 5b: escolhas `totem` e `dragao` (`escolhas.js`); `escolhaDe(f,grupo)`, `afinidadeElemental` (no `dm` de `160-magias`) e `totemDoLoboAjuda` (em `vanAtk`), em `40-ficha/192`. `totemDaAguiaProtege` (desvantagem em oportunidade). Falta: Urso (resistências já vêm do texto?), Alce, Tigre.
-- Parte 6 (2026.12.25-z): Totem do Urso em `defFicha` (`totem.urso`); Inspiração em Combate: `inspEmCombate` + botão `bidano` no `show` (soma ao `MP.dnPend`, `tipoSomaPrimeiro`) e `inspDefesaOpcao` em `reacFicha`; `ajudaDaTerra` (forma, 2024) e `espiritoDoUrso` (Pastor 2014, sk `xge14_pastor`). Falta: Sintonia Totêmica (14º), Falcão/Unicórnio do Pastor, Cavaleiro Arcano, tabela da Magia Selvagem.
+- Parte 5b: escolhas `totem` e `dragao` (`escolhas.js`); `escolhaDe(f,grupo)`, `afinidadeElemental` (no `dm` de `160-magias`) e `totemDoLoboAjuda` (em `vantagemNoAtaque`), em `40-ficha/192`. `totemDaAguiaProtege` (desvantagem em oportunidade). Falta: Urso (resistências já vêm do texto?), Alce, Tigre.
+- Parte 6 (2026.12.25-z): Totem do Urso em `defesasDaFicha` (`totem.urso`); Inspiração em Combate: `inspiracaoEmCombate` + botão `bidano` no `show` (soma ao `MP.dnPend`, `tipoSomaPrimeiro`) e `inspiracaoDefesaOpcao` em `reacaoFicha`; `ajudaDaTerra` (forma, 2024) e `espiritoDoUrso` (Pastor 2014, sk `xge14_pastor`). Falta: Sintonia Totêmica (14º), Falcão/Unicórnio do Pastor, Cavaleiro Arcano, tabela da Magia Selvagem.
 - Parte 7a: Sintonia Totêmica (bárbaro Totêmico de 2014, 14º, escolha `totem14`: `urso14`/`aguia14`/`lobo14`) em `40-ficha/192`:
-  `sintoniaTotemica(f, animal)`; Urso → `sintoniaDoUrsoAtrapalha` (desvantagem em `vanAtk` de quem ataca outro estando a 1,5 m do bárbaro);
-  Águia → `sintoniaDaAguiaVoa` (voo = deslocamento em `movDe`); Lobo → `sintoniaDoLoboAlvos` + botão "Derrubar (ação bônus)" no `show`
-  do dano (`act.loboderruba`: `condPede` caído e gasta a ação bônus). Ícone 🐺 (`paw`).
+  `sintoniaTotemica(f, animal)`; Urso → `sintoniaDoUrsoAtrapalha` (desvantagem em `vantagemNoAtaque` de quem ataca outro estando a 1,5 m do bárbaro);
+  Águia → `sintoniaDaAguiaVoa` (voo = deslocamento em `movimentoDe`); Lobo → `sintoniaDoLoboAlvos` + botão "Derrubar (ação bônus)" no `show`
+  do dano (`act.loboderruba`: `pedeCondicoes` caído e gasta a ação bônus). Ícone 🐺 (`paw`).
 - Parte 7b: Pastor (2014) `espiritoDoPastor('falcao'|'unicornio')` (botões no Espírito Totêmico; `f.dmgX.falcao/unicornio`, desligam no
-  fim do combate) e `curaDoUnicornio(f, jaCurados)` (chamada junto do Cálice no `doCast`: nível de druida para aliados feridos a 9 m).
+  fim do combate) e `curaDoUnicornio(f, jaCurados)` (chamada junto do Cálice no `conjuraMagia`: nível de druida para aliados feridos a 9 m).
   Falcão só avisa (a reação do druida para dar vantagem fica com quem joga). Cavaleiro Arcano: `golpeMisticoMarca` (na rolagem de
-  ataque com arma, 090-dados) põe efeito `gm` (novo no `efMonta`) até o fim do próximo turno; `golpeMisticoVale` em `svExtra` dá
+  ataque com arma, 090-dados) põe efeito `gm` (novo no `efeitoMonta`) até o fim do próximo turno; `golpeMisticoVale` em `ajusteDaSalvaguarda` dá
   desvantagem contra magia (`mg`) de quem marcou (não some na primeira salvaguarda, só no fim do prazo). Tabela `SURTO_SELVAGEM`
   (50 faixas, palavras nossas) e `efeitoDoSurto(d100)` no aviso do surto.
   Magia de Guerra (2014: `magiaDeGuerra(f, círculo)` no doCast) e Investida Arcana (`investidaArcana(f)` no Surto de Ação) só avisam.
-  Presságio em outros (2026.12.26-q): `pressagioEmOutro(valor)` (botões 🔮 no recurso, alvo marcado) põe efeito `pres` (novo no `efMonta`);
-  `pressagioDoToken(t)` troca o d20 da próxima salvaguarda em `svRolaMon` (criaturas do mestre) e na salvaguarda do jogador (mod/mesa/900) e tira o efeito.
+  Presságio em outros (2026.12.26-q): `pressagioEmOutro(valor)` (botões 🔮 no recurso, alvo marcado) põe efeito `pres` (novo no `efeitoMonta`);
+  `pressagioDoToken(t)` troca o d20 da próxima salvaguarda em `salvaguardaRolaMonstro` (criaturas do mestre) e na salvaguarda do jogador (mod/mesa/900) e tira o efeito.
   Falta: Presságio em ataques e testes de outras criaturas (só salvaguardas por enquanto).
-- Parte 8 (2026.12.26-t): Presságio também no ataque (`pressagioDoToken(src)` em `rollD20`, 090-dados; testes testes/mesa.py).
+- Parte 8 (2026.12.26-t): Presságio também no ataque (`pressagioDoToken(src)` em `rolaD20`, 090-dados; testes testes/mesa.py).
   Ira do Gênio: escolha `genio` (dao/djinni/efreeti/marid) em escolhas.js e entrada `genio` no `DMGX` (+ proficiência, `tp` do gênio,
   1×/turno em `SIT`); só ataques com arma (magias de ataque ficam de fora por enquanto). Lamentos do Túmulo (ladino Fantasma):
-  `lamentoMarca` em `sitAplica` quando o Furtivo entra, `lamentoPode`/`lamentoDoTumulo` + botão 👻 no dano (outra criatura marcada a até
+  `lamentoMarca` em `situacaoAplica` quando o Furtivo entra, `lamentoPode`/`lamentoDoTumulo` + botão 👻 no dano (outra criatura marcada a até
   9 m do primeiro alvo, metade dos dados do Furtivo, necrótico, gasta o recurso).
   Falta: Ira do Gênio em ataques mágicos; Amigo da Morte (17º); Vingador Implacável (aviso); testes de atributo com Presságio.
 - Parte 9 (magias mais usadas, 2026.12.26-v): levantamento de ~80 magias populares (script de auditoria: MG.porNome + EF_MAG, ZON, MAG_OP,
   INV_MAG, MAGIA_DE_NOVO, DESTRUICOES, RES_MAG). Quase todas já estavam cobertas. Novas em `40-ficha/196-magias-mais-usadas.js`:
   Auxílio (`auxilioAoConjurar` no doCast; `f.pv.auxilio` somado em calc e tirado no descanso longo; `aux` no efeito → `auxilioNoToken`
-  no aparelho dono, em `efPoe`). Guardião da Fé: `ZON` (`ent ini`, só inimigos) + `AREA_FIX` 3 m; o limite de 60 de dano fica com o mestre.
+  no aparelho dono, em `poeEfeito`). Guardião da Fé: `ZON` (`ent ini`, só inimigos) + `AREA_FIX` 3 m; o limite de 60 de dano fica com o mestre.
   Falta: conferir no uso real (mesa com mestre e jogador) as de efeito: Bênção, Velocidade, Lentidão, Padrão Hipnótico, Polimorfia, Banimento.

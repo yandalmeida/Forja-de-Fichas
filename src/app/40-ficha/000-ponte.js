@@ -4,7 +4,16 @@
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem a ficha baixada, a provisória carrega o módulo e chama a de verdade em seguida), as que não estão em
    FICHA_SEMPRE não fazem nada. */
-const FICHA_SEMPRE = new Set(['renderFicha', 'abreFichaRapida', 'desenhaSubida', 'renderCat', 'renderFtp', 'renderPerp', 'tfeRender', 'edicaoDasInvocacoes']);
+const FICHA_SEMPRE = new Set([
+  'renderFicha',
+  'abreFichaRapida',
+  'desenhaSubida',
+  'desenhaCatalogo',
+  'desenhaEscolhaDeTalento',
+  'desenhaPericiasNovas',
+  'desenhaEditorDeTransformacao',
+  'edicaoDasInvocacoes'
+]);
 let fichaCarregando = null;
 function carregaFicha() {
   return fichaCarregando || (fichaCarregando = modulo('ficha').catch(e => ((fichaCarregando = null), Promise.reject(e))));
@@ -244,14 +253,14 @@ function abateRecebe(...a) {
 function areaDaMagia(...a) {
   return fichaChama('areaDaMagia', a);
 }
-function castMenu(...a) {
-  return fichaChama('castMenu', a);
+function menuDeConjurar(...a) {
+  return fichaChama('menuDeConjurar', a);
 }
 function combateAcabouNaMinhaFicha(...a) {
   return fichaChama('combateAcabouNaMinhaFicha', a);
 }
-function condProcessa(...a) {
-  return fichaChama('condProcessa', a);
+function condicaoResolve(...a) {
+  return fichaChama('condicaoResolve', a);
 }
 function conjuraMagia(...a) {
   return fichaChama('conjuraMagia', a);
@@ -265,16 +274,16 @@ function abreFichaRapida(...a) {
 function edicaoDasInvocacoes(...a) {
   return fichaChama('edicaoDasInvocacoes', a);
 }
-function renderCat(...a) {
-  return fichaChama('renderCat', a);
+function desenhaCatalogo(...a) {
+  return fichaChama('desenhaCatalogo', a);
 }
 function desenhaSubida(...a) {
   return fichaChama('desenhaSubida', a);
 }
-function renderPerp(...a) {
-  return fichaChama('renderPerp', a);
+function desenhaPericiasNovas(...a) {
+  return fichaChama('desenhaPericiasNovas', a);
 }
-function tfeRender(...a) {
-  return fichaChama('tfeRender', a);
+function desenhaEditorDeTransformacao(...a) {
+  return fichaChama('desenhaEditorDeTransformacao', a);
 }
-/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, castMenu, combateAcabouNaMinhaFicha, condProcessa, conjuraMagia, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, renderCat, desenhaSubida, renderPerp, tfeRender */
+/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogo, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

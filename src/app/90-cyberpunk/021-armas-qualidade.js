@@ -11,7 +11,7 @@ function cpTemEscudo(ficha) {
   const x = ficha.cp;
   return cpEscudoEmbutido(ficha) || /escudo/i.test(x.equip || '') || !!(x.escudo && x.escudo.on);
 }
-/* chamada no cpDanoAtqFicha: o escudo erguido leva o ataque inteiro; devolve o texto ou '' se não havia escudo */
+/* chamada no cpDanoAtaqueFicha: o escudo erguido leva o ataque inteiro; devolve o texto ou '' se não havia escudo */
 function cpEscudoLevaDano(ficha, valor) {
   if (!cpEscudoAtivo(ficha)) return '';
   const e = ficha.cp.escudo;

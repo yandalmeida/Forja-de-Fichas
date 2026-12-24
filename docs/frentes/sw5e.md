@@ -6,12 +6,12 @@ Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`. SW5e usa o motor de
 poderes de Força/Tecnologia pagos com pontos.
 
 - **E0 ✅ (21/12, versão 2026.12.23-m)**: `SISTEMAS` em `10-nucleo/070-sistema-regras.js` (motor, ícone, próximo, `temaFixo`, fonte);
-  `modoSis()` devolve `dnd|sw5e|cpr`; `ehSw(f)`, `mundoDe(f)`, `sesMundo(s)` (o `sesCpr` agora usa `sesMundo`). Trocadas as comparações
-  "ficha/mesa do mesmo sistema" (abrir ficha, ficha só para ver, entrar/listar mesas, `sesFichas`, `sesMesaLista`, `sesDock`, rota da sessão).
+  `modoDoSite()` devolve `dnd|sw5e|cpr`; `ehSw(f)`, `mundoDe(f)`, `mundoDaMesa(s)` (o `mesaEhCyberpunk` agora usa `mundoDaMesa`). Trocadas as comparações
+  "ficha/mesa do mesmo sistema" (abrir ficha, ficha só para ver, entrar/listar mesas, `mesaFichas`, `listaDaAbaMesa`, `desenhaBotaoDaMesa`, rota da sessão).
   Mesa criada no modo SW5e: `tema={rg, sis:'sw5e'}`. Botão do cabeçalho (`#sisBt`) passa D&D → SW5e → Cyberpunk.
   Tela inicial: 3º botão no seletor, texto próprio, aviso "Em construção", atalhos (sessões, oficina, tomo, notícias), d20 holográfico
   (`#swholo`, `holoRola`, `act.d20sw`: 20 = âmbar + salto para o hiperespaço; 1 = falha do holograma), céu animado (`#swfundo`, `CEU`,
-  `ceuIni/ceuPara/ceuSalta`, ligado por `brIni` como as brasas e a chuva), crédito no rodapé. Tema em `src/estilo/35-sw5e.css`
+  `iniciaCeu/ceuPara/ceuSalta`, ligado por `iniciaFundo` como as brasas e a chuva), crédito no rodapé. Tema em `src/estilo/35-sw5e.css`
   (fundo #04060d, painéis azul-escuros, `--acc` âmbar #ffb627, `--sup` azul holograma #5ccfff, fonte Oxanium).
   Nova ficha, Oficina e Tomo no modo SW5e mostram "em construção" (`SW_OBRAS`, `swObrasHTML`, `swObrasModal` em `95-sw5e/010-tela-inicial.js`).
   Teste: `testes/sw5e.py` (26 verificações, grupo 3).
@@ -25,13 +25,13 @@ poderes de Força/Tecnologia pagos com pontos.
   - Motor: `10-nucleo/025-sw5e-conteudo.js` (`swRegistraConteudo`) põe o catálogo nas tabelas do D&D 2014 como pacote `pk:'sw5e'`
     (CL, R.FEAT/P14.FEAT, P14.ASI, P14.SUBNV=3, loadPack → R.SUB[classe]['sw5e_<arq>'], P14.RACAS, TRACOS, P14.BGS, PROFS.BGX). Chaves das
     classes: sw_berserker, sw_consular, sw_engenheiro, sw_guerreiro, sw_guardiao, sw_monge, sw_operativo, sw_erudito, sw_batedor, sw_sentinela.
-  - Filtro por mundo: `allowed`, `okPk` (010) e `spOk` (020): ficha de SW5e só vê pacotes `sw5e*`; ficha de D&D nunca vê. `optsSelo` sem
+  - Filtro por mundo: `pacotesDaFicha`, `okPk` (010) e `spOk` (020): ficha de SW5e só vê pacotes `sw5e*`; ficha de D&D nunca vê. `opcoesComSelo` sem
     grupos nem nome de livro e `seloHTML` sem selo para o SW5e.
   - Perícias: `SW_PERICIAS` (070): Arcanismo→Tecnologia, História→Saber, Religião→Piedade (SAB); `periciasDoModo()` troca os nomes (e a lista de
     idiomas, `SW_IDIOMAS` em 025) no modo SW5e; `calc` usa o atributo do SW5e quando `ehSw(f)`.
   - Assistente (060): `swNovoRascunho()` (95-sw5e) cria o rascunho com `mundo:'sw5e'`, `sis:'2014'`, `packs:['sw5e']`; sem escolha de edição nem
     de livros; "Espécie e antecedente"; escolha de atributo restrita (`esc.de`, ex. droides "SAB ou CAR"); antecedente com escolha de perícias
-    (`skQ`, `bgPericias(d)`, `act.wbgsk`; não avança sem escolher); idiomas sem o Comum. `draftF`/`criar` gravam `f.mundo`.
+    (`skQ`, `periciasDoAntecedente(d)`, `act.wbgsk`; não avança sem escolher); idiomas sem o Comum. `fichaDoRascunho`/`criar` gravam `f.mundo`.
   - Ficha: o padrão da de D&D; aba Magias escondida nas fichas de SW5e (poderes na E2).
   - Testes: `testes/sw5e.py` (40), `testes/calculos.py` (+6 contas do SW5e).
 - **E1b ✅ (22/12): talentos e traços de espécie.**
@@ -39,7 +39,7 @@ poderes de Força/Tecnologia pagos com pontos.
     com o +1 de atributo dos meios talentos (`a`) e efeitos automáticos só onde o texto do SW5e bate com o motor (`FX_TAL` em gera.py:
     Durável +2 PV/nível, Observador +5 passiva, Móvel +3 m, Resiliente salvaguarda). Atenção: no SW5e o Alerta dá proficiência em
     iniciativa (não +5) e o Robusto não dá PV; não copie efeitos do D&D pelo nome.
-  - Antecedentes oferecem 8 talentos (`P14.BGS[k].talentos`); ao terminar a criação de SW5e abre `ftPick({src, so})` com a lista
+  - Antecedentes oferecem 8 talentos (`P14.BGS[k].talentos`); ao terminar a criação de SW5e abre `abreEscolhaDeTalento({src, so})` com a lista
     (`so` filtra por chave; sem filtro de categoria nem nome de livro na ficha de SW5e).
   - Espécies: visão no escuro (`dv`) e resistências (`res`) vão para `TRACOS` (o cálculo e a mesa já usam).
 - **E1c ✅ (22/12):** armadura natural (`caBase`: Wookiee e Weequay 13, Nautolano e Trandoshano 12) e armas naturais (`nat`: garras,
@@ -50,14 +50,14 @@ poderes de Força/Tecnologia pagos com pontos.
     "poderes"); mecânica da fonte (círculo, escola luz/sombra/universal/tecnologia, tempo, alcance, duração, concentração, salvaguarda,
     dano, aumento por círculo). Entram em `MG.lista` com `pk:'sw5e'` e `swTipo` (forca/tec); nome igual a magia de D&D ganha sufixo
     "(Força)"/"(Tecnologia)" (ex.: Curar (Força)).
-  - Regras: `SW_PODER` e `swPoderesCalc` em `10-nucleo/025` (tabelas de `module/config.mjs` do SW5e para Foundry: conhecidos, pontos por
+  - Regras: `SW_PODER` e `swPoderesCalcula` em `10-nucleo/025` (tabelas de `module/config.mjs` do SW5e para Foundry: conhecidos, pontos por
     nível full 4 / 3/4 3 / half 2 / arch 1, círculo máximo, limite de uma vez por descanso longo; multiclasse como `actor.mjs`: pontos
     somam, Tecnologia pela metade, círculo pelo nível de conjurador combinado). `calc(f).swp` = {forca, tec}: max, usados, resta,
     conhecidos, circuloMax, limite, escolas (CD/ataque por escola), altos. Arquétipos que conjuram (`sub[..].pc`): Saqueador, Enganador,
     Especialista em Escudo.
   - Ficha (`95-sw5e/020-poderes.js` + ganchos): aba "Poderes" com o quadro de pontos (`swPontosHTML`, ajuste −/+ `act.swpts`, atributo dos
     universais `f.swUni` e dos pontos `f.swAtr`); conjurar = um botão por círculo até o máximo, custo círculo + 1 (`swOpcoesPontos`,
-    `doCast` modo `pontos` → `swGastaPontos`); CD/ataque pela escola (`spStats` → `swStats`); descanso longo devolve tudo, o curto os de
+    `conjuraMagia` modo `pontos` → `swGastaPontos`); CD/ataque pela escola (`contaDaMagia` → `swAtributos`); descanso longo devolve tudo, o curto os de
     Tecnologia (`swDescanso`); catálogo abre filtrado na classe conjuradora (`swClasseConjuradora`). Na ficha: `f.swPts`, `f.swAlto`.
   - Testes: `testes/calculos.py` (+8 contas de pontos), `testes/sw5e.py` (aba, catálogo, conjurar, descanso).
 - **Falta nos poderes:** opções que mexem nos poderes (Conjuração Fortalecida do Consular etc.) só como texto; pré-requisitos não são
@@ -66,10 +66,10 @@ poderes de Força/Tecnologia pagos com pontos.
   - Dados: `extrai.py` → `base.json['equipamento']`; textos em `pt/equipamento.json`; `gera.py` → `SW5E.EQUIP` {ARMAS, ARMADURAS, ITENS}
     (props com rótulo em português `ptxt` e no motor `props`: leve, pesada, duas, versatil, alcance, arremesso, municao, recarga).
   - Motor (`10-nucleo/025`, `swRegistraEquipamento`): armaduras em `ARM['sw_<k>']` (a CA usa o cálculo de sempre); escudos em
-    `SW_ESCUDOS` (+1/+2/+3); armas em `SW_ARMAS`; itens em `TL.I['sw5e_<k>']`. `armDoModo(f)` separa as armaduras de D&D e do SW5e
+    `SW_ESCUDOS` (+1/+2/+3); armas em `SW_ARMAS`; itens em `TL.I['sw5e_<k>']`. `armaduraDoModo(f)` separa as armaduras de D&D e do SW5e
     (Tomo, Oficina e armadura mágica usam); `ehArmaduraSw(k)`.
   - Ficha (`95-sw5e/030-equipamento.js`): "Adicionar" do inventário com Blasters / Vibroarmas / Sabres de luz / Armaduras / Escudos
-    (`swEquipAddHTML`, valores `s<k>` arma e `S<k>` escudo → `swEqAdd`); loja em créditos (`swLojaItens`, `swLojaLeva`, `swCreditos`;
+    (`swEquipAdicionaHTML`, valores `s<k>` arma e `S<k>` escudo → `swEquipamentoAdiciona`); loja em créditos (`swLojaItens`, `swLojaLeva`, `swCreditos`;
     `ljItens`/`ljLeva`/`ljPo`/`ljHTML` desviam para a ficha de SW5e; dinheiro em `f.moedas.po`); assistente: armadura, escudo,
     armas (sem exóticas) e créditos iniciais (`swWizardEquipHTML`, `act.swwarma`, `swCriarEquip`), sem o pacote de antecedente do D&D.
   - Testes: `sw5e.py` (+10: assistente, adicionar, escudo, D&D sem armaduras do SW5e, loja) e `calculos.py` (+3 CA com armadura).
@@ -103,13 +103,13 @@ poderes de Força/Tecnologia pagos com pontos.
   e do `sw5e.js`); a "Conjuração Inata" ganha os nomes dos poderes em português. `srdm()` (50-oficina/080) devolve o bestiário do modo
   (`carregaBestiarioSw`, baixado ao entrar no SW5e por `poeModo` e `aoIniciar`); `nomeDoBestiario`/`creditoDoBestiario` trocam título e
   crédito. Na mesa de SW5e o "Novo token" lista os inimigos e cria o token como os do SRD (ataques e salvaguardas automáticos). Holocron
-  ganhou a seção Bestiário (`monHTML`). Teste em `mesa_sistemas.py` e `sw5e.py`.
+  ganhou a seção Bestiário (`fichaDoMonstroHTML`). Teste em `mesa_sistemas.py` e `sw5e.py`.
   Falta: Oficina do SW5e (monstros próprios e cópia do bestiário), tipos de dano do SW5e nas resistências dos personagens, poderes dos
   inimigos clicáveis na mesa.
 - **Oficina do SW5e ✅ (2026.12.24-q):** a Oficina do D&D serve os dois modos. Criação feita no modo SW5e ganha `mundo:'sw5e'`
-  (`novoHB` + `swNovoHB` em 95-sw5e/040) e entra nos catálogos com `pk:'sw5e_hb'` (`pkHb` em `injectHB`), que só as fichas de SW5e
-  aceitam (`allowed` inclui `sw5e_hb`; `okHb` continua só para o `hb` do D&D). Arma, escudo e armadura vão para `SW_ARMAS`,
-  `SW_ESCUDOS` e `ARM['sw_hb_...']` (`equipamentoHbSw`), aparecem em Adicionar ("Da Oficina") e na loja. `hbDoModo(h)` filtra a lista
+  (`criacaoNova` + `swNovoCriacao` em 95-sw5e/040) e entra nos catálogos com `pk:'sw5e_hb'` (`pkHb` em `registraCriacoes`), que só as fichas de SW5e
+  aceitam (`pacotesDaFicha` inclui `sw5e_hb`; `okHb` continua só para o `hb` do D&D). Arma, escudo e armadura vão para `SW_ARMAS`,
+  `SW_ESCUDOS` e `ARM['sw_hb_...']` (`equipamentoCriacaoSw`), aparecem em Adicionar ("Da Oficina") e na loja. `criacaoDoModo(h)` filtra a lista
   da Oficina, os inimigos da mesa e as armas homebrew da ficha de D&D; tokens e tabelas valem nos dois modos. `tiposDoModo()` troca
   nomes e textos (Arquétipo, Poder, Inimigo...); editor de poder com tipo (universal/luz/sombra/tecnologia) e classes do SW5e;
   espécie e antecedente sempre de 2014. "Copiar" do bestiário cria inimigo do SW5e. As telas "em construção" do SW5e saíram.
@@ -117,7 +117,7 @@ poderes de Força/Tecnologia pagos com pontos.
 - **Opções de classe ✅ (2026.12.24-q):** as 220 "invocations" do livro básico (`extrai.py` → `opcoes.classe`, com classe, arquétipo
   exigido e nível do requisito "Classe (Arquétipo) nível, item"; textos em `pt/opcoes_classe1|2.json`). `opcoesDeClasseSw()` em
   `10-nucleo/026` cria um grupo por classe (`SW_OPCOES_DE_CLASSE`, quantidades das tabelas do Foundry); as do engenheiro só para
-  Armormecânico, Armeiro e Engenhoqueiro (`sub`), e cada opção de arquétipo só para ele (`fx.sub`, via `escOk`). Holocron: entram em
+  Armormecânico, Armeiro e Engenhoqueiro (`sub`), e cada opção de arquétipo só para ele (`fx.sub`, via `escolhaServe`). Holocron: entram em
   Combate (ids `c_`, "Quem usa" pela classe/arquétipo/nível). Itens que faltavam do livro básico (explosivos, jogos, implementos,
   instrumentos: 24, `pt/equipamento2.json`).
 - **Conteúdo do livro básico completo.** Fora do livro básico (fica para "conteúdo expandido", se um dia): Expanded Content (EC),
@@ -126,7 +126,7 @@ poderes de Força/Tecnologia pagos com pontos.
   - Pacote opcional por ficha: `f.packs` com `sw5e_ec`. `SW_PACOTES` e `pkSw(x)` em `10-nucleo/025`; no catálogo a entrada leva `pk:'ec'`
     (livro novo = mais uma linha em `SW_PACOTES`). Desligado por padrão. O interruptor é `swPacotesHTML(packs, 'wpack'|'fpack')`
     (`95-sw5e/050-conteudo-expandido.js`), no passo 1 da criação e no cartão Regras da aba Personagem. Desligar não apaga o que a ficha usa.
-    Com ele ligado, `optsSelo` separa a lista em "Livro básico e suas criações" e "Conteúdo expandido".
+    Com ele ligado, `opcoesComSelo` separa a lista em "Livro básico e suas criações" e "Conteúdo expandido".
   - `extrai.py`: `EXPANDIDO` diz que livros entram em cada tipo; `marca_livro` guarda `livro`. Só no expandido, `pericias_fixas` e
     `idiomas_do_texto` leem frases mais variadas. Textos em `pt/especies_ec.json` e `pt/antecedentes_ec.json`.
   - Três traços vêm cortados na fonte (Adaptação do nikto, Herança Kiffar, Mutação do theelin): as opções foram conferidas no EC 02 do GM Binder.
@@ -166,7 +166,7 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - `extrai.py`: arma que só existe na fonte como modo "(Burst)"/"(Rapid)" entra com o nome sem o modo (dado do Rapid pela metade); `completa_props` busca no texto
     os números que o campo traz só como "sim". O alcance das armas de projéteis do livro básico, que vinha pela metade, foi corrigido do mesmo jeito.
   - Arma modular (`modos`: bo-rifle, IWS, bastão-sabre) entra na ficha com uma linha por modo (`swArmasDaFicha`). Arma sem dado usa o dano da munição (`swDanoTxt`).
-  - Listas por pacote: `swDoPacote`, `swArmasDe(f)`, `swEscudosDe(f)` e `armDoModo(f)` (`10-nucleo/025`); a loja refaz a lista quando os pacotes mudam (`SW_LOJA_DE`).
+  - Listas por pacote: `swDoPacote`, `swArmasDe(f)`, `swEscudosDe(f)` e `armaduraDoModo(f)` (`10-nucleo/025`); a loja refaz a lista quando os pacotes mudam (`SW_LOJA_DE`).
   - Lacunas da fonte: "imprudente" (reckless) não tem regra escrita, então aparece só o nome; trajes especiais e torpedos não têm números ("combine com o mestre");
     agarra-homens, boleadeira e blaster de ombro não dizem a FOR/DES mínima.
   - Só como texto: efeitos das propriedades (salvaguardas ao acertar, brutal, afiada...), das munições e dos consumíveis.

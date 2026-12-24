@@ -4,7 +4,7 @@ import os, sys, json
 from playwright.sync_api import sync_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); SAIDA = os.path.join(AQUI, 'saida'); os.makedirs(SAIDA, exist_ok=True)
 h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
-i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
 F = [0, 0]
 def ok(n, c, x=''):
     F[0 if c else 1] += 1; print(('ok   ' if c else 'FALHA') + ' ' + n + ('' if c else '  >> ' + str(x)))
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     g = cx.new_page(); g.on('pageerror', lambda e: erros.append(str(e)))
     g.goto('http://forja.test/'); g.wait_for_timeout(500)
     E = lambda s: g.evaluate('s=>window.__ev(s)', s); W = lambda n=300: g.wait_for_timeout(n)
-    E("exemplo();openFicha(Object.keys(fichas)[0])"); W(400)
+    E("exemplo();abreFicha(Object.keys(fichas)[0])"); W(400)
     L = E("(()=>{LOJA.lista=null;return itensDaLoja().map(x=>({n:x.n,cat:x.cat,en:x.en||'',pr:x.pr,kind:x.kind}))})()")
     nomes = {x['n'] for x in L}
     ok('Rede na loja, como arma', any(x['n'] == 'Rede' and x['cat'] == 'armas' and x['en'] == 'Net' for x in L))

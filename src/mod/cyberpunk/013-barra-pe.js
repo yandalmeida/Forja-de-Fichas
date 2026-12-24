@@ -21,9 +21,9 @@ function cpBarraPeHTML(f, c) {
     pct = Math.max(0, Math.min(100, (pv / max) * 100)),
     corpo = f.cp.armad && f.cp.armad.corpo,
     pb = corpo && corpo.k ? +corpo.pbAt || 0 : 0,
-    extra = CP_BARRA_MAIS.find(x => x[0] === cpTab);
+    extra = CP_BARRA_MAIS.find(x => x[0] === abaDoCyberpunk);
   const botao = ([k, ic, n]) =>
-    `<button data-a="cpAba" data-v="${k}" class="${cpTab === k ? 'on' : ''}"${cpTab === k ? ' aria-current="page"' : ''}><span class="ic">${ic}</span>${n}</button>`;
+    `<button data-a="cpAba" data-v="${k}" class="${abaDoCyberpunk === k ? 'on' : ''}"${abaDoCyberpunk === k ? ' aria-current="page"' : ''}><span class="ic">${ic}</span>${n}</button>`;
   return (
     `<div class="fbar"><div class="fbmais" hidden>${CP_BARRA_MAIS.map(botao).join('')}</div>` +
     `<div class="fbtopo"><button class="fbpv" data-a="cpAba" data-v="combate" aria-label="Pontos de Vida ${pv} de ${max}. Abrir Combate">` +

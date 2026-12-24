@@ -22,7 +22,7 @@ function cpCyberBonusPericia(ficha, pericia) {
 }
 /* Chip de Perícia: a anotação do chip diz qual perícia; ela conta como nível 3 se for menor */
 function cpCyberChipDePericia(ficha, pericia) {
-  const p = cpPerDe(pericia);
+  const p = cpPericiaDe(pericia);
   if (!p) return null;
   const nomeDaPericia = tiraAcentos(p[1].toLowerCase());
   const temChip = (ficha.cp.cyber || []).some(
@@ -31,16 +31,16 @@ function cpCyberChipDePericia(ficha, pericia) {
   const nivel = +ficha.cp.per[pericia] || 0;
   return temChip && nivel < 3 ? ['Chip de Perícia', 3 - nivel] : null;
 }
-function cpArmadSubDisponiveis(ficha) {
+function cpArmaduraSubDisponiveis(ficha) {
   const tem = cpCyberContagem(ficha);
-  return CP_ARMAD_SUB.filter(a => tem[a[0]]);
+  return CP_ARMADURA_SUB.filter(a => tem[a[0]]);
 }
 
 /* ================= TIPOS DE MUNIÇÃO (C2 da análise) =================
    A arma guarda o tipo carregado em armas[].mt (vazio = básica). O tipo vai junto do ataque e muda o dano:
    anti-blindagem gasta 2 de PB, borracha não fere de verdade, incendiária põe fogo, expansiva dobra o Objeto Estranho.
    As de flecha (venenosa, biotoxina, sonífera) e a inteligente mostram o efeito para o mestre aplicar. */
-const CP_MUN_TIPOS = [
+const CP_MUNICAO_TIPOS = [
   ['', 'Básica', 'mun_basica'],
   ['ap', 'Anti-blindagem', 'mun_ap'],
   ['exp', 'Expansiva', 'mun_exp'],
@@ -51,19 +51,19 @@ const CP_MUN_TIPOS = [
   ['bio', 'Biotoxina', 'mun_bio', 'flecha'],
   ['sono', 'Sonífera', 'mun_sono', 'flecha']
 ];
-const cpTipoDeMunicao = chave => CP_MUN_TIPOS.find(m => m[0] === chave) || CP_MUN_TIPOS[0];
-const cpMunTexto = chave => ((window.CPR && CPR.MERCADO.find(m => m[0] === cpTipoDeMunicao(chave)[2])) || [])[4] || '';
+const cpTipoDeMunicao = chave => CP_MUNICAO_TIPOS.find(m => m[0] === chave) || CP_MUNICAO_TIPOS[0];
+const cpMunicaoTexto = chave => ((window.CPR && CPR.MERCADO.find(m => m[0] === cpTipoDeMunicao(chave)[2])) || [])[4] || '';
 /* tipos que cabem na arma: flechas só no arco; anti-blindagem não existe em cartucho de escopeta */
-function cpMunTiposDaArma(arma) {
+function cpMunicaoTiposDaArma(arma) {
   const arco = arma.k === 'arco' || arma.per === 'arqueirismo';
-  return CP_MUN_TIPOS.filter(m => {
+  return CP_MUNICAO_TIPOS.filter(m => {
     if (m[3] === 'flecha') return arco;
     if (m[0] === 'ap' && arma.k === 'escopeta') return false;
     return true;
   });
 }
-/* o que a munição põe no ataque (lido em cpDanoMesa / cpDanoAtqFicha / cpDanoAtqTok) */
-function cpMunNoAtaque(arma) {
+/* o que a munição põe no ataque (lido em cpDanoMesa / cpDanoAtaqueFicha / cpDanoAtaqueToken) */
+function cpEfeitoDaMunicao(arma) {
   const tipo = cpTipoDeMunicao(arma.mt || '');
   if (!tipo[0]) return {};
   const efeitos = { ap: { ap: 1 }, borracha: { bor: 1 }, inc: { inc: 1 }, exp: { expm: 1 } };
@@ -72,17 +72,17 @@ function cpMunNoAtaque(arma) {
     mt: tipo[0],
     mtn: tipo[1],
     ...(efeitos[tipo[0]] || {}),
-    ...(soTexto ? { efe: 'Munição ' + tipo[1].toLowerCase() + ': ' + cpMunTexto(tipo[0]) } : {})
+    ...(soTexto ? { efe: 'Munição ' + tipo[1].toLowerCase() + ': ' + cpMunicaoTexto(tipo[0]) } : {})
   };
 }
-function cpMunSelectHTML(arma, i) {
+function cpMunicaoSelectHTML(arma, i) {
   if (!arma.cap || CP_CORPO_A_CORPO[cpArmaTipo(arma)]) return '';
-  const opcoes = cpMunTiposDaArma(arma)
+  const opcoes = cpMunicaoTiposDaArma(arma)
     .map(m => `<option value="${m[0]}"${(arma.mt || '') === m[0] ? ' selected' : ''}>${m[1]}</option>`)
     .join('');
   return (
     `<select class="cpmunt" data-cp="armas.${i}.mt" aria-label="Munição carregada em ${esc(arma.n || 'arma')}" title="` +
-    `${esc(cpMunTexto(arma.mt || ''))}"${soLeitura ? ' disabled' : ''}>${opcoes}</select>`
+    `${esc(cpMunicaoTexto(arma.mt || ''))}"${soLeitura ? ' disabled' : ''}>${opcoes}</select>`
   );
 }
 /* o que as drogas e os vícios mudam nas perícias (lido pelo app em cpPericiaExtras) */

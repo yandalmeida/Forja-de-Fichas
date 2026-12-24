@@ -87,7 +87,7 @@ function cpArmaExtrasAtaque(ficha, arma, { rajada, metros }) {
 function cpArmaEncrava(ficha, arma, rolagem) {
   if (arma.q !== 'ruim' || !rolagem.implode) return '';
   arma.enc = 1;
-  save(ficha);
+  salvaFicha(ficha);
   return 'A arma de qualidade ruim encravou: gaste uma Ação para desencravar antes de atirar de novo.';
 }
 
@@ -114,7 +114,7 @@ Object.assign(act, {
       arma.cap = nova;
       arma.mun = Math.min(+arma.mun || 0, nova);
     }
-    cpSalva(f);
+    cpSalvaFicha(f);
   },
   cpDesencrava(botao) {
     if (soLeitura) return;
@@ -122,8 +122,8 @@ Object.assign(act, {
       arma = f.cp.armas[+botao.dataset.i];
     if (!arma) return;
     delete arma.enc;
-    cpSalva(f);
-    show({ label: (arma.n || 'Arma') + ' desencravada', total: '✓', det: 'Gastou uma Ação.' });
+    cpSalvaFicha(f);
+    mostraRolagem({ label: (arma.n || 'Arma') + ' desencravada', total: '✓', det: 'Gastou uma Ação.' });
   }
 });
 
@@ -160,6 +160,6 @@ Object.assign(act, {
     if (pedido === 'erguer') x.escudo.on = true;
     else if (pedido === 'soltar') x.escudo.on = false;
     else if (pedido === 'consertar') x.escudo.pv = x.escudo.max;
-    cpSalva(f);
+    cpSalvaFicha(f);
   }
 });

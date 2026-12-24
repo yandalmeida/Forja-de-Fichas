@@ -1,7 +1,7 @@
 /* ---- guardar um som do mestre ---- */
-const SFX_MAX = 500000;
+const SOM_MAX = 500000;
 let somNovo = null;
-function sfxWav(b, ini, dur) {
+function somWav(b, ini, dur) {
   const sr = 22050,
     n = Math.max(1, Math.floor(dur * sr)),
     o = new ArrayBuffer(44 + n * 2),
@@ -40,13 +40,13 @@ function sfxWav(b, ini, dur) {
   }
   return o;
 }
-const sfxParaB64 = ab => {
+const paraBase64 = ab => {
   const a = new Uint8Array(ab);
   let s = '';
   for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192));
   return btoa(s);
 };
-const SFX_MIME = {
+const SOM_MIME = {
   mp3: 'audio/mpeg',
   ogg: 'audio/ogg',
   oga: 'audio/ogg',
@@ -57,7 +57,7 @@ const SFX_MIME = {
   webm: 'audio/webm',
   flac: 'audio/flac'
 };
-async function sfxArquivo(f) {
+async function somArquivo(f) {
   somNovo.b = null;
   somNovo.ab = null;
   somNovo.err = '';
@@ -69,11 +69,11 @@ async function sfxArquivo(f) {
   try {
     const ab = await f.arrayBuffer(),
       ex = (f.name.split('.').pop() || '').toLowerCase();
-    somNovo.mime = SFX_MIME[ex] || (/^audio\/[a-z0-9.+-]+$/.test(f.type) ? f.type : 'audio/mpeg');
+    somNovo.mime = SOM_MIME[ex] || (/^audio\/[a-z0-9.+-]+$/.test(f.type) ? f.type : 'audio/mpeg');
     somNovo.ab = ab;
-    somNovo.b = await sfxDecodifica(ab.slice(0));
+    somNovo.b = await somDecodifica(ab.slice(0));
     somNovo.ini = 0;
-    somNovo.dur = Math.min(somNovo.b.duration, f.size <= SFX_MAX ? somNovo.b.duration : 10);
+    somNovo.dur = Math.min(somNovo.b.duration, f.size <= SOM_MAX ? somNovo.b.duration : 10);
     if (!somNovo.nome)
       somNovo.nome = f.name
         .replace(/\.[^.]+$/, '')
@@ -84,12 +84,12 @@ async function sfxArquivo(f) {
     somNovo.err = 'Este aparelho não conseguiu ler o arquivo. Tente MP3, OGG ou WAV.';
   }
 }
-const sfxInteiro = () => somNovo.ab && somNovo.ab.byteLength <= SFX_MAX && somNovo.ini < 0.01 && somNovo.dur >= somNovo.b.duration - 0.05,
-  sfxS = x => String(Math.round(x * 10) / 10).replace('.', ',');
-function sfxNovoHTML() {
+const somInteiro = () => somNovo.ab && somNovo.ab.byteLength <= SOM_MAX && somNovo.ini < 0.01 && somNovo.dur >= somNovo.b.duration - 0.05,
+  sonsDaMesa = x => String(Math.round(x * 10) / 10).replace('.', ',');
+function somNovoHTML() {
   const N = somNovo,
     e = N.id,
-    gs = [...new Set([...(SONS.L || []).map(x => x.grupo).filter(Boolean), ...SFXG.slice(0, 5)])];
+    gs = [...new Set([...(SONS.L || []).map(x => x.grupo).filter(Boolean), ...GRUPOS_DE_SOM.slice(0, 5)])];
   return (
     `<h3>${e ? 'Editar som' : 'Adicionar som'}</h3>
  ` +
@@ -100,8 +100,8 @@ function sfxNovoHTML() {
         ` type="file" id="sx-f" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.flac" hidden>` +
         (`</label>` +
           (N.b
-            ? `<p class="mute" style="margin:0;font-size:14px">${sfxS(N.b.duration)} s no total. ` +
-              (sfxInteiro() ? 'Será guardado inteiro.' : 'Será guardado o trecho abaixo, de até 10 s.') +
+            ? `<p class="mute" style="margin:0;font-size:14px">${sonsDaMesa(N.b.duration)} s no total. ` +
+              (somInteiro() ? 'Será guardado inteiro.' : 'Será guardado o trecho abaixo, de até 10 s.') +
               `</p>` +
               (`<div class="mini"><div><label for="sx-i">Começa em (s)</label><input id="sx-i" type="number" inputmode="decimal" min="0" max="` +
                 `${Math.max(0, N.b.duration - 0.1).toFixed(1)}"` +
@@ -146,7 +146,7 @@ function leFormularioDeSom() {
       d = n(v('#sx-d'));
     somNovo.ini = Math.max(0, Math.min(D - 0.05, isFinite(i) ? i : 0));
     somNovo.dur = Math.max(0.05, Math.min(D - somNovo.ini, isFinite(d) ? d : 10));
-    if (!sfxInteiro()) somNovo.dur = Math.min(10, somNovo.dur);
+    if (!somInteiro()) somNovo.dur = Math.min(10, somNovo.dur);
   }
 }
 document.addEventListener('change', async e => {
@@ -156,11 +156,11 @@ document.addEventListener('change', async e => {
     leFormularioDeSom();
     const f = t.files[0],
       N = somNovo;
-    await sfxArquivo(f);
-    if (somNovo === N && $('#sx-n')) modal(sfxNovoHTML());
+    await somArquivo(f);
+    if (somNovo === N && $('#sx-n')) abreJanela(somNovoHTML());
   } else if (t.id === 'sx-i' || t.id === 'sx-d') {
     leFormularioDeSom();
-    modal(sfxNovoHTML());
+    abreJanela(somNovoHTML());
   }
 });
 document.addEventListener('input', e => {
@@ -170,7 +170,7 @@ document.addEventListener('input', e => {
     desenhaSons();
   } else if (t.id === 'sfx-v') {
     SONS.vol = +t.value;
-    sfxGrava('sfxVol', SONS.vol);
+    somGrava('sfxVol', SONS.vol);
     sfxVolAplica();
   }
 });
@@ -229,7 +229,7 @@ function somPara() {
     if (MUSICA.yt && MUSICA.yt.stopVideo) MUSICA.yt.stopVideo();
   } catch (e) {}
 }
-function somVolAplica() {
+function somVolumeAplica() {
   const v = MUSICA.mudo ? 0 : MUSICA.vol;
   try {
     if (MUSICA.a) MUSICA.a.volume = v / 100;
@@ -274,7 +274,7 @@ async function somAplica() {
           playerVars: { autoplay: 1, start: Math.floor(pos), controls: 0, playsinline: 1 },
           events: {
             onReady: e => {
-              somVolAplica();
+              somVolumeAplica();
               try {
                 e.target.seekTo(pos, true);
                 e.target.playVideo();
@@ -290,10 +290,10 @@ async function somAplica() {
         });
       else {
         MUSICA.yt.loadVideoById({ videoId: id, startSeconds: pos });
-        somVolAplica();
+        somVolumeAplica();
       }
     } catch (e) {
-      sesAvisoTxt('Não foi possível tocar o vídeo do YouTube aqui (' + e.message + ').');
+      avisaNaMesa('Não foi possível tocar o vídeo do YouTube aqui (' + e.message + ').');
     }
     return;
   }
@@ -302,7 +302,7 @@ async function somAplica() {
   a.src = tr.src;
   a.loop = !!d.loop;
   a.preload = 'auto';
-  somVolAplica();
+  somVolumeAplica();
   a.addEventListener(
     'loadedmetadata',
     () => {
@@ -320,7 +320,7 @@ async function somAplica() {
     }
   });
   a.onerror = () => {
-    if (MUSICA.a === a) sesAvisoTxt('Não foi possível tocar essa música. Use um link direto de MP3/OGG ou do YouTube.');
+    if (MUSICA.a === a) avisaNaMesa('Não foi possível tocar essa música. Use um link direto de MP3/OGG ou do YouTube.');
   };
 }
 function somHTML() {
@@ -396,14 +396,14 @@ function textoDoRelogio(d) {
   const ic = h >= 5 && h < 7 ? '🌅' : h >= 7 && h < 17 ? '☀' : h >= 17 && h < 19 ? '🌇' : '🌙';
   return `${ic} ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')} · ${(dia % dm) + 1} de ${ms[mes] || 'Mês ' + (mes + 1)}, ${ano}`;
 }
-function relAtualiza() {
+function atualizaCalendario() {
   descansoDoGrupoConfere();
   const c = $('#relChip'),
     r = objetoDeAmbiente('rel');
   if (c && r) c.textContent = textoDoRelogio(r.dados);
   else if (!!c !== !!r && view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
 }
-function relHTML() {
+function calendarioHTML() {
   const r = objetoDeAmbiente('rel'),
     d = (r && r.dados) || { min: 8 * 60, meses: MESES_PAD, dm: 30, ano: 1 };
   return (
@@ -435,7 +435,7 @@ function relHTML() {
     `</div><p class="mute" style="font-size:12px;margin:6px 0 0">A hora aparece na barra do mapa para toda a mesa.</p>`
   );
 }
-function relGrava(min, extra) {
+function gravaCalendario(min, extra) {
   const r = objetoDeAmbiente('rel'),
     d = { ...((r && r.dados) || { meses: MESES_PAD, dm: 30, ano: 1 }), min: Math.max(0, min), ...(extra || {}) };
   return gravaObjeto({ id: 'rel-' + SESSAO.id, tipo: 'rel', dados: d });
@@ -456,9 +456,9 @@ const MINUTOS_DO_DESCANSO = { curto: 60, longo: 480, dia: 1440 };
 function descansoDoGrupo(tipo) {
   const r = objetoDeAmbiente('rel');
   const minutos = MINUTOS_DO_DESCANSO[tipo] || 60;
-  relGrava(((r && +r.dados.min) || 480) + minutos, { desc: { t: tipo, id: uid(), ts: Date.now() } }).then(() => modal(ambModalHTML()));
+  gravaCalendario(((r && +r.dados.min) || 480) + minutos, { desc: { t: tipo, id: uid(), ts: Date.now() } }).then(() => abreJanela(ambienteJanelaHTML()));
   efeitosPassamTempo(minutos);
-  sesAvisoTxt('🌙 Descanso ' + NOME_DO_DESCANSO[tipo] + ' do grupo pedido: cada jogador confirma na própria ficha.');
+  avisaNaMesa('🌙 Descanso ' + NOME_DO_DESCANSO[tipo] + ' do grupo pedido: cada jogador confirma na própria ficha.');
 }
 function descansoDoGrupoConfere() {
   const r = objetoDeAmbiente('rel');
@@ -476,7 +476,7 @@ function descansoDoGrupoConfere() {
   const tipo = NOME_DO_DESCANSO[pedido.t] ? pedido.t : 'curto';
   /* descanso de outro sistema (uma mesa antiga, por exemplo) não vale para esta ficha */
   if ((tipo === 'dia') !== ehCpr(minhaFicha())) return;
-  modal(
+  abreJanela(
     `<h3>🌙 Descanso ${NOME_DO_DESCANSO[tipo]}</h3><p>O mestre encerrou um descanso ${NOME_DO_DESCANSO[tipo]} do grupo. ` +
       `Aplicar na sua ficha?</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Agora não</button>` +
       `<button class="btn pri" data-a="grupodescaplica" data-v="${tipo}">Aplicar</button></div>`
@@ -648,7 +648,7 @@ function climaHTML() {
     `<p class="mute" style="font-size:12px;margin:6px 0 0">Aparece por cima do mapa para toda a mesa.</p>`
   );
 }
-function ambModalHTML() {
+function ambienteJanelaHTML() {
   const tb = MAPA.ambTab || 'som';
   return (
     `<h3>🎭 Ambiente</h3><div class="seg" style="margin-bottom:12px">` +
@@ -660,13 +660,13 @@ function ambModalHTML() {
       .map(([k, n]) => `<button data-a="ambtab" data-v="${k}" class="${tb === k ? 'on' : ''}">${n}</button>`)
       .join('') +
     `</div>` +
-    `${OBJETOS_DA_MESA.off ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>' : tb === 'som' ? somHTML() : tb === 'rel' ? relHTML() : climaHTML()}<div` +
+    `${OBJETOS_DA_MESA.off ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>' : tb === 'som' ? somHTML() : tb === 'rel' ? calendarioHTML() : climaHTML()}<div` +
     ` class="row" style="justify-content:flex-end;margin-top:12px">` +
     `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 /* tabelas aleatórias */
-function tabModalHTML() {
+function tabelaJanelaHTML() {
   const L = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === 'tab')
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
@@ -675,7 +675,7 @@ function tabModalHTML() {
     (L.length
       ? `<div style="display:grid;gap:6px;max-height:55vh;overflow:auto">` +
         L.map(h => {
-          const n = tabLinhas(h).length;
+          const n = tabelaLinhas(h).length;
           return (
             `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
             `<span style="flex:1;min-width:0"><b>${esc(h.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${n} resultado${n === 1 ? '' : 's'}</span>` +
@@ -705,7 +705,7 @@ const muros = (a = MAPA.and || '') =>
     o => o.tipo === 'muro' && ((o.dados && o.dados.and) || '') === a && o.dados && Array.isArray(o.dados.pts) && o.dados.pts.length > 1
   );
 const luzes = (a = MAPA.and || '') => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'luz' && o.dados && (o.dados.and || '') === a);
-function dinSegs(a) {
+function luzSegundos(a) {
   const S = [];
   muros(a).forEach(o => {
     const d = o.dados;
@@ -717,7 +717,7 @@ function dinSegs(a) {
   S.push([0, 0, w, 0], [w, 0, w, h], [w, h, 0, h], [0, h, 0, 0]);
   return S;
 }
-function losPoly(ox, oy, S) {
+function linhaDeVisaoPoligono(ox, oy, S) {
   const ang = [];
   S.forEach(s => {
     [
@@ -747,7 +747,7 @@ function losPoly(ox, oy, S) {
   }
   return P;
 }
-function dinPath(x, P, k) {
+function luzPath(x, P, k) {
   x.beginPath();
   P.forEach((p, i) => (i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)));
   x.closePath();
@@ -767,7 +767,7 @@ function visaoNoEscuro(t) {
   }
   return 0;
 }
-function dinMeus() {
+function luzMeus() {
   if (!SESSAO) return [];
   if (TV) return [...MAPA.toks.values()].filter(t => !!t.membro && andarDe(t) === (MAPA.and || ''));
   const M = SESSAO.souMestre;
@@ -775,14 +775,14 @@ function dinMeus() {
     t => andarDe(t) === (MAPA.and || '') && (M ? MAPA.dinVerJog && !!t.membro : t.dono === usuarioLogado.id || t.membro === usuarioLogado.id)
   );
 }
-function dinMask() {
+function luzMask() {
   const w = larguraDoMapa(),
     h = alturaDoMapa(),
     k = Math.min(1, 2048 / Math.max(w, h)),
     W = Math.ceil(w * k),
     H = Math.ceil(h * k),
     cfg = configDaLuz(),
-    S = dinSegs(),
+    S = luzSegundos(),
     c = tamanhoDaCelula(),
     mpc = c / (+gradeDoMapa().m || 1.5);
   const M = document.createElement('canvas');
@@ -794,9 +794,9 @@ function dinMask() {
   T.height = H;
   const tx = T.getContext('2d');
   const Ls = luzes().map(o => ({ x: +o.dados.x, y: +o.dados.y, r: (+o.dados.r || 6) * mpc, r2: (+o.dados.r2 || 0) * mpc }));
-  const LP = Ls.map(l => losPoly(l.x, l.y, S));
-  dinMeus().forEach(t => {
-    const P = losPoly(t.x, t.y, S);
+  const LP = Ls.map(l => linhaDeVisaoPoligono(l.x, l.y, S));
+  luzMeus().forEach(t => {
+    const P = linhaDeVisaoPoligono(t.x, t.y, S);
     tx.globalCompositeOperation = 'source-over';
     tx.clearRect(0, 0, W, H);
     tx.fillStyle = '#000';
@@ -811,7 +811,7 @@ function dinMask() {
       tx.fill();
       Ls.forEach((l, i) => {
         tx.save();
-        dinPath(tx, LP[i], k);
+        luzPath(tx, LP[i], k);
         tx.clip();
         tx.beginPath();
         tx.arc(l.x * k, l.y * k, (l.r + l.r2) * k, 0, 6.2832);
@@ -820,13 +820,13 @@ function dinMask() {
       });
     }
     tx.globalCompositeOperation = 'destination-in';
-    dinPath(tx, P, k);
+    luzPath(tx, P, k);
     tx.fill();
     mx.drawImage(T, 0, 0);
   });
   return { M, k, W, H };
 }
-function dinRender() {
+function desenhaLuz() {
   const cv = $('#mapaDin');
   if (!cv) return;
   const cfg = configDaLuz(),
@@ -837,10 +837,10 @@ function dinRender() {
   if (!on) {
     cv.hidden = true;
     MAPA.dinVis = null;
-    mpMurosRender();
+    desenhaMapaMuros();
     return;
   }
-  const { M: mask, k, W, H } = dinMask();
+  const { M: mask, k, W, H } = luzMask();
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
   cv.style.width = w + 'px';
@@ -872,9 +872,9 @@ function dinRender() {
   x.drawImage(mask, 0, 0);
   x.globalCompositeOperation = 'source-over';
   MAPA.dinVis = { x: mask.getContext('2d'), k };
-  mpMurosRender();
+  desenhaMapaMuros();
 }
-function dinVe_(px, py) {
+function luzVe_(px, py) {
   const V = MAPA.dinVis;
   if (!V) return true;
   try {
@@ -883,18 +883,18 @@ function dinVe_(px, py) {
     return true;
   }
 }
-function dinAgenda() {
+function luzAgenda() {
   cancelAnimationFrame(LUZ_DINAMICA.raf);
   LUZ_DINAMICA.raf = requestAnimationFrame(() => {
     LUZ_DINAMICA.raf = 0;
     if (view === 'sessao' && abaDaSessao === 'mapa') {
       const a = MAPA.dinVis;
-      dinRender();
-      if (!!a !== !!MAPA.dinVis || MAPA.dinVis) mpToksRender(true);
+      desenhaLuz();
+      if (!!a !== !!MAPA.dinVis || MAPA.dinVis) desenhaMapaTokens(true);
     }
   });
 }
-function mpMurosRender() {
+function desenhaMapaMuros() {
   const s = $('#mapaMuros');
   if (!s) return;
   const M = SESSAO && SESSAO.souMestre,
@@ -945,7 +945,7 @@ function mpMurosRender() {
   }
   s.innerHTML = o;
 }
-function snapP(w) {
+function encaixaPonto(w) {
   const c = tamanhoDaCelula(),
     g = gradeDoMapa(),
     ox = +g.ox || 0,
@@ -954,7 +954,7 @@ function snapP(w) {
     sy = Math.round((w.y - oy) / (c / 2)) * (c / 2) + oy;
   return Math.hypot(sx - w.x, sy - w.y) < c * 0.22 ? [Math.round(sx), Math.round(sy)] : [Math.round(w.x), Math.round(w.y)];
 }
-function murDown(w) {
+function muroAperta(w) {
   const f = MAPA.murF || 'parede';
   if (f === 'luz') {
     anotaDesfazer('luz', () =>
@@ -963,17 +963,17 @@ function murDown(w) {
     return;
   }
   if (f === 'apaga') {
-    murApagaEm(w);
+    muroApagaEm(w);
     return;
   }
-  const p = snapP(w);
+  const p = encaixaPonto(w);
   MAPA.wd = { a: p, b: p };
 }
-function murUp() {
+function muroSolta() {
   const d = MAPA.wd;
   MAPA.wd = null;
   if (!d || Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) < 6) {
-    mpMurosRender();
+    desenhaMapaMuros();
     return;
   }
   const f = MAPA.murF || 'parede';
@@ -993,7 +993,7 @@ function murUp() {
     anotaDesfazer('parede', () => gravaObjeto({ id, tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b] } }));
   } else anotaDesfazer('porta', () => gravaObjeto({ id: 'po' + uid(), tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b], porta: true, aberta: false } }));
 }
-function murApagaEm(w) {
+function muroApagaEm(w) {
   const z = MAPA.vw.z || 1,
     th = 14 / z;
   const L = luzes()
@@ -1017,7 +1017,7 @@ function murApagaEm(w) {
   });
   if (best) anotaDesfazer(best.dados.porta ? 'porta apagada' : 'parede apagada', () => apagaObjetos(best.id));
 }
-function mpMurBoxHTML() {
+function mapaMuroCaixaHTML() {
   const f = MAPA.murF || 'parede',
     cfg = configDaLuz();
   return (
@@ -1067,19 +1067,19 @@ function mpMurBoxHTML() {
 /* ---- alvos, acerto automático, aplicar dano, salvaguardas e concentração ---- */
 MAPA.alvos = MAPA.alvos || new Set();
 MAPA.alvosOut = MAPA.alvosOut || {};
-const DFK = () => 'forja.dfeito.' + (SESSAO ? SESSAO.id : '');
+const chaveDosResolvidos = () => 'forja.dfeito.' + (SESSAO ? SESSAO.id : '');
 function jaResolvidos() {
   try {
-    return new Set(JSON.parse(localStorage.getItem(DFK()) || '[]'));
+    return new Set(JSON.parse(localStorage.getItem(chaveDosResolvidos()) || '[]'));
   } catch (e) {
     return new Set();
   }
 }
-function dFeitoAdd(id) {
+function marcaResolvido(id) {
   const s = jaResolvidos();
   s.add(id);
   try {
-    localStorage.setItem(DFK(), JSON.stringify([...s].slice(-300)));
+    localStorage.setItem(chaveDosResolvidos(), JSON.stringify([...s].slice(-300)));
   } catch (e) {}
 }
 function alvoNomes() {
@@ -1091,7 +1091,7 @@ function alvoNomes() {
 function marcaAlvos(ids) {
   MAPA.alvos = new Set(ids.filter(id => MAPA.toks.has(id)));
   mandaParaMesa('alvo', { u: usuarioLogado.id, n: meuApelido(), ids: [...MAPA.alvos] });
-  mpToksRender();
+  desenhaMapaTokens();
   renderSessaoBar();
 }
 function alvoTem(t) {
@@ -1104,7 +1104,7 @@ const tipoDoDano = o => {
 };
 /* o que esta ficha ignora: talentos, características, itens em uso e a arma usada */
 let defesaNova = null;
-function defNovaHTML() {
+function defesaNovaHTML() {
   const d = defesaNova;
   return (
     `<h3>🛡 ` +
@@ -1136,7 +1136,7 @@ function defNovaHTML() {
     `</div>`
   );
 }
-const defGuarda = () => {
+const defesaGuarda = () => {
   if (defesaNova && $('#dn-n')) defesaNova.n = $('#dn-n').value;
 };
 /* magias com tipo à escolha: pergunta antes de gastar; as aleatórias sorteiam */
@@ -1151,7 +1151,7 @@ function numeroFlutuante(tid, txt, cor) {
   fx.appendChild(el);
   setTimeout(() => el.remove(), 1800);
 }
-function concTesta(t, dano) {
+function concentracaoTesta(t, dano) {
   const d = t.dados || {};
   if (!(d.cond || []).includes('concentrando') || dano <= 0) return null;
   const dc = Math.min(regraDe(t) === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));

@@ -38,7 +38,7 @@ const urlDoTomo = (c, id, ed) => '#tomo/' + c + (id ? '/' + encodeURIComponent(i
 const fichaDaEdicao = ed => ({ sis: '20' + ed, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) });
 const numeroComVirgula = n => String(n).replace('.', ','),
   metrosNoTomo = n => numeroComVirgula(n) + ' m',
-  tmLista = L => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1]);
+  tomoLista = L => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1]);
 const atributosDe = a => (Array.isArray(a) ? a.filter(x => SIGLA_DO_ATRIBUTO[x]) : SIGLA_DO_ATRIBUTO[a] ? [a] : a ? ATRIBUTOS.slice() : []);
 const nomeDaPericia = k => (PERICIAS.find(x => x[0] === k) || [undefined, k])[1];
 /* nome do livro de onde veio o verbete */
@@ -555,11 +555,11 @@ function evolucaoDaClasse(c, sk, ed, max) {
     K = new Map();
   try {
     for (let n = 1; n <= max; n++) {
-      const f = tmFicha(c, n, sk, ed, 10),
-        g = tmFicha(c, n, sk, ed, 18),
-        cf = calc(f),
+      const f = fichaDeExemplo(c, n, sk, ed, 10),
+        g = fichaDeExemplo(c, n, sk, ed, 18),
+        cf = calcula(f),
         rf = recursosDaFicha(f, cf),
-        rg = recursosDaFicha(g, calc(g));
+        rg = recursosDaFicha(g, calcula(g));
       const o = { pb: cf.pb, slots: (cf.slots || []).slice(), pact: cf.pact, r: {} };
       rf.forEach((r, i) => {
         const z = rg.find(x => x.id === r.id);
@@ -578,7 +578,7 @@ function evolucaoDaClasse(c, sk, ed, max) {
   return { N, K: col, mx: Math.max(0, ...N.map(o => o.slots.length)), pact: N.some(o => o.pact) };
 }
 const TREINO_DE_ARMAS = { s: 'simples', m: 'marciais', fl: 'marciais com Acuidade ou Leve', L: 'marciais leves' },
-  TM_AR = { l: 'leves', m: 'médias', p: 'pesadas', e: 'escudos' };
+  NOMES_DAS_ARMADURAS = { l: 'leves', m: 'médias', p: 'pesadas', e: 'escudos' };
 function verbeteClasse(e, ed) {
   const k = e.id,
     C = CLASSES[k],
@@ -604,7 +604,7 @@ function verbeteClasse(e, ed) {
         ? 'armaduras ' +
           T[1]
             .split(',')
-            .map(x => TM_AR[x])
+            .map(x => NOMES_DAS_ARMADURAS[x])
             .join(', ')
         : 'nenhuma armadura'
     ];
@@ -629,7 +629,7 @@ function verbeteClasse(e, ed) {
               : '')
     ]);
   if (!pr && SB.length && sn <= 20) fatos.push(['Subclasse', 'no ' + sn + 'º nível']);
-  const mq = MC_REQ[k];
+  const mq = MASMORRA_REQ[k];
   if (mq)
     fatos.push([
       'Para multiclasse',
@@ -690,7 +690,7 @@ function verbeteClasse(e, ed) {
         (tb.length ? `<h2>Evolução</h2>${tabelaHTML(cab, tb, 'ev')}` : '') +
         `<h2>Características</h2>` +
         (asi.length
-          ? `<p class="mute">Aumento no Valor de Atributo no ${tmLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>`
+          ? `<p class="mute">Aumento no Valor de Atributo no ${tomoLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>`
           : '') +
         `${L.map(t => fatoHTML(t.nv, t.n, t.t, t.de)).join('')}
 `) +
@@ -746,7 +746,7 @@ function verbeteSubclasse(e, ed) {
   return {
     fatos: [
       ['Classe', linkDoTomo('classes', c, ed)],
-      ['Características no', tmLista([...new Set(L.map(x => x.nv + 'º'))]) + ' nível']
+      ['Características no', tomoLista([...new Set(L.map(x => x.nv + 'º'))]) + ' nível']
     ],
     h:
       `${trilhaDeNiveis(L, Math.min(30, max))}<h2>Características</h2>${L.map(t => fatoHTML(t.nv, t.n, t.t)).join('')}
@@ -967,7 +967,7 @@ function verbeteEquipamento(e, ed) {
   let h;
   if (e.w) {
     const w = e.w,
-      al = ALC_D[w[0]],
+      al = ALCANCE_D[w[0]],
       pr = propriedadesDaArma(w[0]),
       m = PROFS.MAEST[w[0]];
     fa.push(
@@ -1002,7 +1002,7 @@ function verbeteEquipamento(e, ed) {
   } else if (e.a) {
     const a = e.a;
     fa.push(['Classe de Armadura', a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. +2)' : '')], ['Categoria', ARMCAT[a[2]]]);
-    if (ARM_FOR[e.k]) fa.push(['Força mínima', ARM_FOR[e.k]]);
+    if (ARMADURA_FOR[e.k]) fa.push(['Força mínima', ARMADURA_FOR[e.k]]);
     fa.push(['Furtividade', ARMADURAS_BARULHENTAS.includes(e.k) ? 'desvantagem' : 'normal']);
     if (PESO_DA_ARMADURA[e.k]) fa.push(['Peso', numeroComVirgula(PESO_DA_ARMADURA[e.k]) + ' kg']);
     h =
@@ -1071,7 +1071,7 @@ function corpoDoVerbete(e, ed) {
     }
     case 'regras': {
       const d = document.createElement('div');
-      d.innerHTML = almCorpo(e.al, ed);
+      d.innerHTML = almanaqueCorpo(e.al, ed);
       d.querySelectorAll('.almd,.almv').forEach(x => x.remove());
       return {
         fatos: [['Tema', esc(e.gr)]],
@@ -1646,7 +1646,7 @@ Object.assign(act, {
     pintaTomo();
   },
   tmlink(b) {
-    const ok = () => show({ label: 'Tomo das Brasas', total: '✓', det: 'Link copiado.' }),
+    const ok = () => mostraRolagem({ label: 'Tomo das Brasas', total: '✓', det: 'Link copiado.' }),
       u = location.href;
     navigator.clipboard && navigator.clipboard.writeText
       ? navigator.clipboard.writeText(u).then(ok, () => prompt('Copie o link:', u))

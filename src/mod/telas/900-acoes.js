@@ -7,7 +7,7 @@ Object.assign(act, {
       andamento =
         m === 'cpr' ? rascunhoCyberpunk && rascunhoCyberpunk.passo > 0 : rascunho && rascunho.step > 0 && (m === 'sw5e') === (rascunho.mundo === 'sw5e');
     if (!andamento) return act.novazero();
-    modal(
+    abreJanela(
       `<h3>Continuar a ficha?</h3><p class="mute" style="margin:0 0 12px">Você saiu do assistente no meio de uma ficha${
         (m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome) ? ' (<b>' + esc(m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome) + '</b>)' : ''
       }. Quer continuar de onde parou?</p>` +
@@ -16,24 +16,24 @@ Object.assign(act, {
     );
   },
   novacont() {
-    closeModal();
-    go('nova');
+    fechaJanela();
+    vaiPara('nova');
   },
   novazero() {
-    closeModal();
+    fechaJanela();
     const m = modoDoSite();
-    if (m === 'cpr') rascunhoCyberpunk = cpNovoRasc();
-    else rascunho = m === 'sw5e' ? swNovoRascunho() : newDraft();
-    go('nova');
+    if (m === 'cpr') rascunhoCyberpunk = cpNovoRascunho();
+    else rascunho = m === 'sw5e' ? swNovoRascunho() : novoRascunho();
+    vaiPara('nova');
   },
   abrir(b) {
-    openFicha(b.dataset.id);
+    abreFicha(b.dataset.id);
   },
   foraenv(b) {
     const f = fichas[b.dataset.id];
     if (!f || !meuId) return;
     f.dono = meuId;
-    save(f);
+    salvaFicha(f);
     renderHome();
   },
   foradel(b) {
@@ -59,7 +59,7 @@ Object.assign(act, {
   },
   limparhist() {
     historicoDeRolagens.length = 0;
-    renderHist();
+    desenhaHistorico();
   },
   wbgca(b) {
     const c = rascunho.bgc,
@@ -93,7 +93,7 @@ Object.assign(act, {
   },
   wbgsk(b) {
     const k = b.dataset.v;
-    rascunho.bgSk = bgPericias(rascunho).slice();
+    rascunho.bgSk = periciasDoAntecedente(rascunho).slice();
     const i = rascunho.bgSk.indexOf(k);
     i < 0 ? rascunho.bgSk.push(k) : rascunho.bgSk.splice(i, 1);
     desenhaAssistente();
@@ -227,7 +227,7 @@ Object.assign(act, {
     guardaPerfil();
   },
   importar() {
-    modal(
+    abreJanela(
       `<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label><input id="impf" type="file" accept="` +
         `${sistemaAtual().pdf ? '.pdf,application/pdf,' : ''}.json,application/json,text/plain">` +
         (`<p class="mute" style="font-size:14px;margin:8px 0 0">` +

@@ -1,6 +1,6 @@
 /* ================= SW5e: EQUIPAMENTO NA FICHA =================
    Usa as mesmas armas, armaduras e inventário da ficha de D&D, com o equipamento do SW5e (registrado em 10-nucleo/025):
-   - "Adicionar" da aba Combate oferece blasters, vibroarmas, sabres de luz, armaduras e escudos do SW5e (swEquipAddHTML/swEqAdd);
+   - "Adicionar" da aba Combate oferece blasters, vibroarmas, sabres de luz, armaduras e escudos do SW5e (swEquipAdicionaHTML/swEquipamentoAdiciona);
    - a loja vende o equipamento do SW5e em créditos (swLojaItens; o dinheiro fica em f.moedas.po);
    - o assistente de criação escolhe armadura, escudo e armas do SW5e e os créditos iniciais (swWizardEquipHTML/swCriarEquip). */
 
@@ -127,7 +127,7 @@ function swEscudoDaFicha(f, e) {
 }
 
 /* lista "Adicionar" da aba Combate (mesmo id e botão da de D&D) */
-function swEquipAddHTML(f) {
+function swEquipAdicionaHTML(f) {
   const minhas = swArmasDe(f);
   const armas = Object.entries(SW_GRUPO_ARMA)
     .filter(([g]) => minhas.some(([, a]) => a.grupo === g)) // "Da Oficina" só aparece se houver arma criada
@@ -140,7 +140,7 @@ function swEquipAddHTML(f) {
           .join('')}</optgroup>`
     )
     .join('');
-  const armaduras = armDoModo(f)
+  const armaduras = armaduraDoModo(f)
     .map(([k, v]) => `<option value="a${k}">${esc(v[0])} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : ''})</option>`)
     .join('');
   const escudos = swEscudosDe(f)
@@ -155,7 +155,7 @@ function swEquipAddHTML(f) {
   );
 }
 /* "s" = arma do SW5e, "S" = escudo do SW5e (as armaduras usam o caminho normal, "a" + chave) */
-function swEqAdd(v) {
+function swEquipamentoAdiciona(v) {
   const chave = v.slice(1);
   if (v[0] === 's') {
     const a = SW_ARMAS[chave];
@@ -177,7 +177,7 @@ function swLojaItens() {
   const L = [];
   for (const [k, a] of swArmasDe(f))
     L.push({ id: 's' + k, kind: 'sw', k, n: a.n, cat: 'armas', ic: '⚔', pr: a.preco, kg: a.kg, r: swDanoTxt(a) + (a.ptxt ? ' · ' + a.ptxt : '') });
-  for (const [k, v] of armDoModo(f && ehSw(f) ? f : { mundo: 'sw5e' }))
+  for (const [k, v] of armaduraDoModo(f && ehSw(f) ? f : { mundo: 'sw5e' }))
     L.push({
       id: 'a' + k,
       kind: 'a',
@@ -214,7 +214,7 @@ const swCreditos = v => String(Math.round(v)).replace(/(\d)(?=(\d{3})+(?!\d))/g,
 
 /* ---------- assistente de criação ---------- */
 function swWizardEquipHTML(d) {
-  const ar = armDoModo(d);
+  const ar = armaduraDoModo(d);
   d.swArmas = d.swArmas || [];
   return (
     `<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r><option value="nenhuma">Sem armadura` +

@@ -9,7 +9,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
 i = h.rindex('\nroute();\n}')
-h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
 F = [0, 0]
 
 
@@ -35,26 +35,26 @@ with sync_playwright() as p:
     W(300)
     g.select_option('#w-cl', 'paladino')
     W(100)
-    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!bgPericias(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);rascunho.step=4;desenhaAssistente()")
+    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!periciasDoAntecedente(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);rascunho.step=4;desenhaAssistente()")
     W(200)
     g.click('#v-nova [data-a=criar]')
     W(600)
-    E('closeModal()')
-    r = json.loads(E("JSON.stringify({arm:fichaAberta().armadura,esc:fichaAberta().escudo,ca:calc(fichaAberta()).ca})"))
+    E('fechaJanela()')
+    r = json.loads(E("JSON.stringify({arm:fichaAberta().armadura,esc:fichaAberta().escudo,ca:calcula(fichaAberta()).ca})"))
     ok('pacote do Paladino 2024: cota de malha e escudo, CA 18', r['ca'] == 18 and r['esc'] and r['arm'] != 'nenhuma', r)
 
     # 2. com 0 PV, o cartão de PV abre e mostra os testes contra a morte (tela larga, onde ele começa recolhido)
     E("mudaFicha(f=>{f.pv.atual=0});FICHA_RAPIDA.ab=null;const b=document.querySelector('#v-ficha [data-a=tab][data-v=combate]');b&&b.click()")
     W(300)
     ok('0 PV: os testes contra a morte ficam à vista', g.locator('#v-ficha [data-a=rmorte]').first.is_visible())
-    E('mudaFicha(f=>{f.pv.atual=calc(f).pv})')
+    E('mudaFicha(f=>{f.pv.atual=calcula(f).pv})')
 
     # 3. talento com +1 num atributo que já estava em 20: tirar o talento não baixa o atributo
     r = (E("""(()=>{const f=clone(fichaAberta());f.tl=[];f.attr.des=20;adicionaTalento(f,Object.keys(TALENTOS_E_ITENS.T).find(k=>{const t=TALENTOS_E_ITENS.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
-      const meio=f.attr.des;rmFeat(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
+      const meio=f.attr.des;tiraTalento(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
     ok('talento no atributo 20: continua 20 depois de tirar', r == {'meio': 20, 'fim': 20}, r)
     r = (E("""(()=>{const f=clone(fichaAberta());f.tl=[];f.attr.des=15;adicionaTalento(f,Object.keys(TALENTOS_E_ITENS.T).find(k=>{const t=TALENTOS_E_ITENS.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
-      const meio=f.attr.des;rmFeat(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
+      const meio=f.attr.des;tiraTalento(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
     ok('talento no atributo 15: sobe para 16 e volta para 15', r == {'meio': 16, 'fim': 15}, r)
 
     # 4. assistente: aumento de atributo sem escolha não deixa seguir
@@ -78,9 +78,9 @@ with sync_playwright() as p:
     ok('descanso longo: 2014 devolve 3 de 6 dados, 1 de 1; 2024 devolve todos', json.loads(r) == [{'0': 3}, {}, {}], r)
 
     # 6. dano: com 0 PV conta uma falha; o que passa de 0 e chega ao máximo mata na hora
-    E("openFicha(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)).id)")
+    E("abreFicha(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)).id)")
     W(300)
-    E("mudaFicha(f=>{f.pv.atual=calc(f).pv;f.pv.temp=0;f.morte={s:0,f:0}});valorDePvForcado=999;act.hpd();valorDePvForcado=null")
+    E("mudaFicha(f=>{f.pv.atual=calcula(f).pv;f.pv.temp=0;f.morte={s:0,f:0}});valorDePvForcado=999;act.hpd();valorDePvForcado=null")
     W(200)
     ok('dano massivo: morte instantânea (3 falhas)', E('fichaAberta().morte.f') == 3, E('JSON.stringify(fichaAberta().morte)'))
     E("mudaFicha(f=>{f.pv.atual=0;f.morte={s:0,f:0}});valorDePvForcado=3;act.hpd();valorDePvForcado=null")
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     ok('dano com 0 PV: uma falha', E('fichaAberta().morte.f') == 1, E('JSON.stringify(fichaAberta().morte)'))
 
     # 7. Oficina: a arma criada guarda o tipo de dano (não vira "arma") e reabrir não troca
-    r = E("(()=>{const e=eqArma({id:'w1',tipo:'arma',tipo2:'necrótico',nome:'Foice'},'hb');return e.td+'|'+(e.tdo||'')})()")
+    r = E("(()=>{const e=equipamentoArma({id:'w1',tipo:'arma',tipo2:'necrótico',nome:'Foice'},'hb');return e.td+'|'+(e.tdo||'')})()")
     ok('Oficina, arma: reabrir mantém o tipo de dano', r.startswith('necrótico'), r)
 
     # 8. antecedente da Oficina com talento criado depois dele
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     ok('Oficina: antecedente pega o talento criado depois dele', r in ('hb_talx', 'Tal Teste'), r)
 
     # 9. duplicar não copia o compartilhamento
-    r = E("""(()=>{const f=fichaAberta();f.compartilhada=true;f.donoNick='eu';save(f);const antes=Object.keys(fichas);act.fcdup({dataset:{id:f.id}});
+    r = E("""(()=>{const f=fichaAberta();f.compartilhada=true;f.donoNick='eu';salvaFicha(f);const antes=Object.keys(fichas);act.fcdup({dataset:{id:f.id}});
       const n=Object.values(fichas).find(x=>!antes.includes(x.id));return JSON.stringify([!!n,n&&!!n.compartilhada,n&&n.donoNick||''])})()""")
     ok('duplicar: a cópia nasce sem link de compartilhamento', r == '[true,false,""]', r)
 

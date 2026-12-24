@@ -1,7 +1,7 @@
 /* ================= FORMA SELVAGEM (Guia de Bestas) ================= */
 const textoDoDesafio = n => (n === 0.125 ? '1/8' : n === 0.25 ? '1/4' : n === 0.5 ? '1/2' : String(n));
 /* Forma Selvagem no mapa: o token ganha o nome e o tamanho da fera (usa o mesmo caminho das transformações) */
-function formaLim(f) {
+function formaLimite(f) {
   const cl = f.classes.find(x => x.c === 'druida');
   if (!cl || +cl.n < 2) return null;
   const n = +cl.n,
@@ -13,7 +13,7 @@ function formaLim(f) {
   return { n, lua, nd, voo, nat, temp: v14 ? 0 : lua ? 3 * n : n };
 }
 function formaHTML(f, c) {
-  const L = formaLim(f);
+  const L = formaLimite(f);
   if (!L) return '';
   const B = window.BESTAS,
     ok = b => b[2] <= L.nd && (L.voo || !b[7]) && (L.nat || !b[8]);

@@ -1,5 +1,5 @@
 const TAMANHOS_DE_MONSTRO = ['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso'];
-function monEdHTML(h, inp, tog) {
+function monstroEditorHTML(h, inp, tog) {
   const sl = (k, lab, L) =>
     `<div><label for="hb-${k}">${lab}</label><select id="hb-${k}" data-hb="${k}">` +
     L.map(v => `<option${String(h[k]) === v ? ' selected' : ''}>${v}</option>`).join('') +
@@ -15,10 +15,10 @@ function monEdHTML(h, inp, tog) {
     `</label>${h.img ? '<button class="btn sm ghost" data-a="hbset" data-k="img" data-v="">Tirar imagem</button>' : ''}</div>` +
     (`<div class="mini">${sl('tam', 'Tamanho', TAMANHOS_DE_MONSTRO)}` +
       `${(() => {
-        const out = h.tipoOutro || (h.tipoM && !MON_TIPOS.includes(h.tipoM));
+        const out = h.tipoOutro || (h.tipoM && !MONSTRO_TIPOS.includes(h.tipoM));
         return (
           `<div><label for="hb-tipoS">Tipo</label><select id="hb-tipoS" data-hbtipo>` +
-          MON_TIPOS.map(t => `<option${!out && h.tipoM === t ? ' selected' : ''}>${t}</option>`).join('') +
+          MONSTRO_TIPOS.map(t => `<option${!out && h.tipoM === t ? ' selected' : ''}>${t}</option>`).join('') +
           `<option` +
           ` value="__outro"${out ? ' selected' : ''}>Outro…</option>` +
           (`</select>` +

@@ -5,7 +5,7 @@ function personagensDoToken() {
     .filter(f => !f.deleted && mundoDe(f) === modoDoSite() && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
-function ftokHTML(semBiblioteca) {
+function tokenDaFichaHTML(semBiblioteca) {
   const L = personagensDoToken();
   if (!L.length) return '';
   return (
@@ -15,7 +15,7 @@ function ftokHTML(semBiblioteca) {
       L.map(
         f =>
           `<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">` +
-          `${tokPrevHTML(f, 64)}${f.tokImg2 ? tokPrevHTML(f, 40, f.tokImg2) : ''}<div` +
+          `${tokenPreviaHTML(f, 64)}${f.tokImg2 ? tokenPreviaHTML(f, 40, f.tokImg2) : ''}<div` +
           ` style="min-width:0">` +
           (`<b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(especieDe(f).n || '')} · ` +
             (f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem') +
@@ -25,7 +25,7 @@ function ftokHTML(semBiblioteca) {
               : '') +
             `</div>`) +
           (`<div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div>` +
-            (ftokTemEstilo(f)
+            (tokenDaFichaTemEstilo(f)
               ? `<button class="fcmenu ofdel so" data-a="ftokapagar" data-id="${esc(f.id)}" title="Apagar o token" aria-label="Apagar o token de ` +
                 `${esc(f.nome || '')}">🗑</button>`
               : '') +
@@ -36,16 +36,16 @@ function ftokHTML(semBiblioteca) {
   );
 }
 /* o personagem tem algo próprio no token (imagem, anel, estágios de vida, tamanho)? só então dá para apagar */
-const TOK_CAMPOS = ['tokImg', 'tokImg2', 'tokImgMont', 'tokImgCorcel', 'tokAnel', 'tokPv', 'tokTam'];
-function ftokTemEstilo(f) {
-  return TOK_CAMPOS.some(campo => {
+const TOKEN_CAMPOS = ['tokImg', 'tokImg2', 'tokImgMont', 'tokImgCorcel', 'tokAnel', 'tokPv', 'tokTam'];
+function tokenDaFichaTemEstilo(f) {
+  return TOKEN_CAMPOS.some(campo => {
     const valor = f[campo];
     if (Array.isArray(valor)) return valor.length > 0;
     if (valor && typeof valor === 'object') return Object.keys(valor).length > 0;
     return !!valor;
   });
 }
-function ftokEdHTML(id) {
+function tokenDaFichaEditorHTML(id) {
   const f = fichas[id];
   if (!f) return '';
   const a = f.tokAnel || {},
@@ -60,13 +60,15 @@ function ftokEdHTML(id) {
   return (
     `<div id="ftokEd"><h3>Token de ${esc(f.nome || 'personagem')}</h3>
  <div class="row" style="gap:18px;align-items:center;justify-content:center;padding:14px;margin-bottom:10px;border-radius:12px;background:repeating-conic-gradient(#d6d3cd` +
-    (` 0 25%,#e7e5e0 0 50%) 0 0/24px 24px">${tokPrevHTML(f, 110)}` +
-      (f.tokImg2 ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImg2)}<small class="mute" style="display:block">2ª forma</small></span>` : '') +
+    (` 0 25%,#e7e5e0 0 50%) 0 0/24px 24px">${tokenPreviaHTML(f, 110)}` +
+      (f.tokImg2
+        ? `<span style="text-align:center">${tokenPreviaHTML(f, 70, f.tokImg2)}<small class="mute" style="display:block">2ª forma</small></span>`
+        : '') +
       (f.tokImgMont
-        ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImgMont)}<small class="mute" style="display:block">montado</small></span>`
+        ? `<span style="text-align:center">${tokenPreviaHTML(f, 70, f.tokImgMont)}<small class="mute" style="display:block">montado</small></span>`
         : '') +
       (f.tokImgCorcel
-        ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImgCorcel)}<small class="mute" style="display:block">montaria</small></span>`
+        ? `<span style="text-align:center">${tokenPreviaHTML(f, 70, f.tokImgCorcel)}<small class="mute" style="display:block">montaria</small></span>`
         : '') +
       `</div>
 `) +
@@ -114,7 +116,7 @@ function ftokEdHTML(id) {
           .map(
             (x, k) =>
               `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">` +
-              `${tokPrevHTML(f, 48, x.img || undefined)}<label` +
+              `${tokenPreviaHTML(f, 48, x.img || undefined)}<label` +
               ` class="row" style="gap:6px;margin:0;font-size:14px">Com <input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}"` +
               ` value="${+x.pct || 50}" style="width:70px" aria-label="Porcentagem de vida"> % da vida ou menos</label>` +
               (`<span class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar' : 'Imagem'}<input` +
@@ -142,10 +144,10 @@ function mudaTokenDaFicha(id, fn) {
   const f = fichas[id];
   if (!f) return;
   fn(f);
-  save(f);
+  salvaFicha(f);
   if (view === 'oficina') renderOficina();
-  if ($('#ftokEd')) modal(ftokEdHTML(id));
-  else if ($('#cpTokEd')) modal(cpTokEdHTML(id));
-  else if ($('#fichaTamEd')) modal(tamanhoDoPersonagemHTML(id));
+  if ($('#ftokEd')) abreJanela(tokenDaFichaEditorHTML(id));
+  else if ($('#cpTokEd')) abreJanela(cpTokenEditorHTML(id));
+  else if ($('#fichaTamEd')) abreJanela(tamanhoDoPersonagemHTML(id));
   if (view === 'ficha' && fichaAberta() === f) renderFicha();
 }

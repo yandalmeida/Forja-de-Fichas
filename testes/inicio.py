@@ -2,7 +2,7 @@
 import os,re,sys
 from playwright.sync_api import sync_playwright
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SAIDA=os.environ.get('SAIDA') or os.path.join(RAIZ,'testes','saida');os.makedirs(SAIDA,exist_ok=True)
-h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 ruim=0
 def ok(n,c,x=''):
     global ruim;print('ok   ' if c else 'FALHA',n,x);ruim+=not c
@@ -52,16 +52,16 @@ with sync_playwright() as p:
             ok('celular: dado não cobre a barra',ev("$('.fab').getBoundingClientRect().bottom<=$('.fbar').getBoundingClientRect().top+1"))
             pg.focus('#v-ficha textarea, #v-ficha input[type=search]');ok('celular: barra some ao digitar',ev("getComputedStyle($('.fbar')).display==='none'"));ev('document.activeElement.blur()')
         else:ok('computador: sem barra no pé',ev("!$('#v-ficha .fbar')&&$('#v-ficha .tabs').offsetHeight>20"))
-        ev("go('oficina')");pg.wait_for_timeout(250)
+        ev("vaiPara('oficina')");pg.wait_for_timeout(250)
         for k in('sub','tal','esp','bg','mag','arma','armd','item','mon','tok','tab'):
             ev("act.oftipo({dataset:{v:'%s'}})"%k)
             if not ev("!!$('.ofv h2')&&!!$('.ofv [data-a=hbnovo]')&&document.documentElement.scrollWidth<=innerWidth&&$('%s').offsetHeight>20"%('.ofn' if w>860 else '#of-s')):ok(nome+': oficina vazia em '+k,False)
-        ok(nome+': oficina orienta em todos os tipos',ev("Object.keys(TIPOS).every(k=>TEXTOS_DOS_TIPOS[k]&&GRUPOS_DA_OFICINA.some(g=>g[1].includes(k)))"));ev("go('ficha')");pg.wait_for_timeout(250)
+        ok(nome+': oficina orienta em todos os tipos',ev("Object.keys(TIPOS).every(k=>TEXTOS_DOS_TIPOS[k]&&GRUPOS_DA_OFICINA.some(g=>g[1].includes(k)))"));ev("vaiPara('ficha')");pg.wait_for_timeout(250)
         if w<860:ev("abaDaFicha='combate';renderFicha()");ok('celular: ataques logo depois dos PV',ev("(()=>{const y=q=>$('#v-ficha '+q).getBoundingClientRect().top,a=y('.atq');return y('.hp')<a&&[...document.querySelectorAll('#v-ficha .cbt .card:not(.hp):not(.atq)')].every(e=>e.getBoundingClientRect().top>a)})()"));ok('celular: PV é o primeiro número',ev("$('.stpv').getBoundingClientRect().left<=$('.stats').getBoundingClientRect().left+2"))
-        ev("go('inicio')");pg.wait_for_timeout(300);ok(nome+': continuar com a última ficha',ev("!$('#retorno').hidden&&$('#retorno h1').textContent===fichaAberta().nome&&$('.apres').offsetHeight===0"))
+        ev("vaiPara('inicio')");pg.wait_for_timeout(300);ok(nome+': continuar com a última ficha',ev("!$('#retorno').hidden&&$('#retorno h1').textContent===fichaAberta().nome&&$('.apres').offsetHeight===0"))
         # conta com nome comprido e mesa aberta: nada vaza nem se sobrepõe
-        ev("usuarioLogado={id:'x',user_metadata:{nick:'Yan, o Desenvolvedor'}};SESSAO={id:'S',nome:'A Queda da Cidade de Vidro'};$('#contaBtn').hidden=false;typeof contaPinta==='function'?contaPinta():$('#contaBtn').textContent='👤 Yan, o Desenvolvedor';retPinta()");pg.wait_for_timeout(150)
-        ok(nome+': nada vaza no topo e nos botões',ev("(()=>{const V=[...document.querySelectorAll('#retorno .btn,.top>*:not([hidden])')].map(e=>[e,e.getBoundingClientRect()]).filter(x=>x[1].width);return V.every(([e,r])=>r.left>=0&&r.right<=innerWidth+1&&r.height<70)&&V.every(([a,x],i)=>V.every(([b,y],j)=>i>=j||x.right<=y.left+1||y.right<=x.left+1||x.bottom<=y.top+1||y.bottom<=x.top+1))&&[...document.querySelectorAll('#retorno .btn')].every(b=>b.scrollWidth<=b.clientWidth+1)})()"));pg.screenshot(path=os.path.join(SAIDA,'inicio_conta_%s.png'%nome));ev("SESSAO=null;usuarioLogado=null;$('#contaBtn').hidden=true;retPinta()")
+        ev("usuarioLogado={id:'x',user_metadata:{nick:'Yan, o Desenvolvedor'}};SESSAO={id:'S',nome:'A Queda da Cidade de Vidro'};$('#contaBtn').hidden=false;typeof contaPinta==='function'?contaPinta():$('#contaBtn').textContent='👤 Yan, o Desenvolvedor';desenhaContinuar()");pg.wait_for_timeout(150)
+        ok(nome+': nada vaza no topo e nos botões',ev("(()=>{const V=[...document.querySelectorAll('#retorno .btn,.top>*:not([hidden])')].map(e=>[e,e.getBoundingClientRect()]).filter(x=>x[1].width);return V.every(([e,r])=>r.left>=0&&r.right<=innerWidth+1&&r.height<70)&&V.every(([a,x],i)=>V.every(([b,y],j)=>i>=j||x.right<=y.left+1||y.right<=x.left+1||x.bottom<=y.top+1||y.bottom<=x.top+1))&&[...document.querySelectorAll('#retorno .btn')].every(b=>b.scrollWidth<=b.clientWidth+1)})()"));pg.screenshot(path=os.path.join(SAIDA,'inicio_conta_%s.png'%nome));ev("SESSAO=null;usuarioLogado=null;$('#contaBtn').hidden=true;desenhaContinuar()")
         pg.click('#retorno [data-a=abrir]');pg.wait_for_timeout(300);ok(nome+': botão abre a ficha',ev("view==='ficha'"))
         ev("act.nova()");pg.wait_for_timeout(300);ok(nome+': criação começa pelo nome, livros recolhidos',ev("$('#w-nome').getBoundingClientRect().top<$('#livrosAbertosNoAssistente').getBoundingClientRect().top&&!$('#livrosAbertosNoAssistente').open"))
         pg.click('#wzLiv>summary');pg.wait_for_timeout(100);ev('desenhaAssistente()');ok(nome+': livros continuam abertos ao mudar algo',ev("$('#livrosAbertosNoAssistente').open"))

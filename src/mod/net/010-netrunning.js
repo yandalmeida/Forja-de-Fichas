@@ -179,8 +179,8 @@ function fichaNet() {
 function rolarDado(texto, rotulo) {
   const leitura = cpLeDano(texto);
   if (!leitura) return;
-  const rolagem = cpDanoRolaTx(leitura);
-  show({ label: rotulo, total: rolagem.v, det: `<span class="cpconta">${rolagem.tx}</span>` });
+  const rolagem = cpDanoRolaTexto(leitura);
+  mostraRolagem({ label: rotulo, total: rolagem.v, det: `<span class="cpconta">${rolagem.tx}</span>` });
 }
 
 /* escolher um programa ou hardware na lista já instala (como o cyberware na ficha) */
@@ -200,7 +200,7 @@ Object.assign(act, {
     const partes = [['Interface', nivel]];
     if (booster && boosterAtivo(ficha, booster)) partes.push([programaDoCatalogo(booster)[1], 2]);
     const base = partes.reduce((soma, parte) => soma + parte[1], 0);
-    cpMostraRolagem(nome, base, cpCalc(ficha).mod, partes);
+    cpMostraRolagem(nome, base, cpCalcula(ficha).mod, partes);
   },
   netZapDano() {
     rolarDado('1d6', 'Zap: dano no REZ do programa ou no cérebro do netrunner');
@@ -209,28 +209,28 @@ Object.assign(act, {
     const ficha = fichaNet();
     if (!ficha || soLeitura) return;
     ficha.cp.deck.q = botao.dataset.v;
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   },
   netProgAdd() {
     const ficha = fichaNet();
     const programa = programaDoCatalogo(($('#net-prog') || {}).value || '');
     if (!ficha || !programa || soLeitura) return;
     ficha.cp.deck.progs.push({ k: programa[0], rez: programa[5], on: false });
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   },
   netHwAdd() {
     const ficha = fichaNet();
     const peca = hardwareDoCatalogo(($('#net-hw') || {}).value || '');
     if (!ficha || !peca || soLeitura) return;
     ficha.cp.deck.hw.push(peca[0]);
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   },
   netTira(botao) {
     const ficha = fichaNet();
     if (!ficha || soLeitura) return;
     const lista = ficha.cp.deck[botao.dataset.t];
     if (Array.isArray(lista)) lista.splice(+botao.dataset.i, 1);
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   },
   /* ligar devolve o REZ cheio: o livro manda desligar e ligar de novo para recuperar um programa derrubado */
   async netLiga(botao) {
@@ -243,7 +243,7 @@ Object.assign(act, {
     item.on = !item.on;
     const programa = programaDoCatalogo(item.k);
     if (item.on && programa) item.rez = programa[5];
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   },
   netRez(botao) {
     const ficha = fichaNet();
@@ -252,7 +252,7 @@ Object.assign(act, {
     if (!programa || soLeitura) return;
     item.rez = Math.max(0, Math.min(programa[5], item.rez + +botao.dataset.d));
     if (item.rez === 0) item.on = false;
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   },
   /* ataque de programa: Interface + ATK + 1d10; Black ICE próprio ataca só com o ATK dele + 1d10 */
   netAtaca(botao) {
@@ -267,7 +267,7 @@ Object.assign(act, {
           ['ATK', programa[3]]
         ];
     const base = partes.reduce((soma, parte) => soma + parte[1], 0);
-    cpMostraRolagem(programa[1] + ' (contra Interface ou DEF + 1d10)', base, ehBlackIce(programa) ? 0 : cpCalc(ficha).mod, partes);
+    cpMostraRolagem(programa[1] + ' (contra Interface ou DEF + 1d10)', base, ehBlackIce(programa) ? 0 : cpCalcula(ficha).mod, partes);
   },
   netDano(botao) {
     const ficha = fichaNet();

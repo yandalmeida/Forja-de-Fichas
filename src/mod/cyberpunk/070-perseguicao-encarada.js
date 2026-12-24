@@ -8,11 +8,11 @@
 
 /* rola contra um DV e diz se passou: no Cyberpunk é preciso superar o DV (empatar não basta) */
 function cpTesteContraDV(rotulo, base, modificador, partes, dv, seFalhar) {
-  const rolagem = cpRola(base + modificador);
+  const rolagem = cpRolaDado(base + modificador);
   const termos = [...partes, ...(modificador ? [[modificador < 0 ? 'ferimento' : 'modificador', modificador]] : [])];
   const passou = rolagem.total > dv;
   const resultado = passou ? '<br><b>Passou.</b>' : `<br><b>Falhou${seFalhar ? ': ' + esc(seFalhar) : '.'}</b>`;
-  show({
+  mostraRolagem({
     label: rotulo + ' (DV ' + dv + ')',
     total: rolagem.total,
     det: cpConta(rolagem, termos) + resultado,
@@ -25,7 +25,7 @@ function cpTesteContraDV(rotulo, base, modificador, partes, dv, seFalhar) {
 
 /* ---------- Encarada ---------- */
 function cpEncaradaDaFicha(ficha) {
-  const calculo = cpCalc(ficha);
+  const calculo = cpCalcula(ficha);
   return {
     nome: ficha.nome || 'Você',
     base: calculo.at.cool + (+ficha.cp.rep || 0),
@@ -40,7 +40,7 @@ function cpEncaradaDaFicha(ficha) {
 function cpEncaradaDoAlvo() {
   if (!SESSAO || !MAPA.alvos || MAPA.alvos.size !== 1) return null;
   const alvo = MAPA.toks.get([...MAPA.alvos][0]);
-  const inimigo = alvo && alvo.dados && alvo.dados.ini && typeof cpIniDe === 'function' ? cpIniDe(alvo.dados.ini) : null;
+  const inimigo = alvo && alvo.dados && alvo.dados.ini && typeof cpIniciativaDe === 'function' ? cpIniciativaDe(alvo.dados.ini) : null;
   if (!inimigo || inimigo.at.fri == null) return null;
   return { nome: nomeVisto(alvo), base: inimigo.at.fri, modificador: 0, partes: [['FRI', inimigo.at.fri]] };
 }
@@ -50,23 +50,23 @@ function cpEncarada() {
   if (!ficha || !ehCpr(ficha)) return;
   const meu = cpEncaradaDaFicha(ficha);
   const outro = cpEncaradaDoAlvo();
-  const minha = cpRola(meu.base + meu.modificador);
+  const minha = cpRolaDado(meu.base + meu.modificador);
   const linhaMinha = `<b>${esc(meu.nome)}</b>: ${cpConta(minha, meu.partes)}`;
   if (!outro) {
-    show({
+    mostraRolagem({
       label: 'Encarada',
       total: minha.total,
       det: linhaMinha + '<br>O outro lado rola FRI + Reputação + 1d10; quem tirar menos recua ou fica com −2 contra o vencedor.'
     });
     return;
   }
-  const dele = cpRola(outro.base + outro.modificador);
+  const dele = cpRolaDado(outro.base + outro.modificador);
   const linhaDele = `<b>${esc(outro.nome)}</b>: ${cpConta(dele, outro.partes)}`;
   const desfecho =
     minha.total === dele.total
       ? 'Empate: os dois ficam inseguros e nada acontece.'
       : (minha.total > dele.total ? esc(outro.nome) : esc(meu.nome)) + ' perdeu: recua, ou fica com −2 em tudo contra quem venceu até derrotá-lo uma vez.';
-  show({ label: 'Encarada', total: minha.total + ' × ' + dele.total, det: `${linhaMinha}<br>${linhaDele}<br><b>${desfecho}</b>` });
+  mostraRolagem({ label: 'Encarada', total: minha.total + ' × ' + dele.total, det: `${linhaMinha}<br>${linhaDele}<br><b>${desfecho}</b>` });
 }
 
 /* ---------- Agarramento, Estrangular e Derrubar (livro p. 177) ----------
@@ -79,7 +79,7 @@ function cpEncarada() {
 const CP_EFEITO_AGARRANDO = 'Agarrando';
 
 function cpMeuTokenNaMesa() {
-  return typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+  return typeof meuTokenNaCena === 'function' ? meuTokenNaCena() : null;
 }
 function cpAgarrandoQuem() {
   /* depois de recarregar a página, o agarramento volta pelo token (dados.agarra) */
@@ -93,13 +93,13 @@ function cpAgarrandoQuem() {
 /* marca no meu token quem eu agarro (null = ninguém) */
 function cpMarcaAgarraNoToken(alvoId) {
   const meu = cpMeuTokenNaMesa();
-  if (meu && typeof mpDadosSalva === 'function') mpDadosSalva(meu, { agarra: alvoId || null });
+  if (meu && typeof salvaDadosDoToken === 'function') salvaDadosDoToken(meu, { agarra: alvoId || null });
 }
 
 function cpPoeEfeitoAgarrando(ficha, liga) {
   ficha.cp.efx = (ficha.cp.efx || []).filter(e => e.n !== CP_EFEITO_AGARRANDO);
   if (liga) ficha.cp.efx.push({ n: CP_EFEITO_AGARRANDO, mod: -2, k: 'agarra' });
-  cpSalva(ficha);
+  cpSalvaFicha(ficha);
 }
 
 function cpAgarrar() {
@@ -107,19 +107,19 @@ function cpAgarrar() {
   if (!ficha || !ehCpr(ficha) || !MAPA.alvos || MAPA.alvos.size !== 1) return;
   const alvo = MAPA.toks.get([...MAPA.alvos][0]);
   if (!alvo) return;
-  const calculo = cpCalc(ficha);
-  const meu = cpRola(cpBaseDaPericia(ficha, 'briga', calculo) + calculo.mod);
+  const calculo = cpCalcula(ficha);
+  const meu = cpRolaDado(cpBaseDaPericia(ficha, 'briga', calculo) + calculo.mod);
   const partes = [['DES + Briga', cpBaseDaPericia(ficha, 'briga', calculo)]];
   if (calculo.mod) partes.push(['penalidade', calculo.mod]);
   const nome = nomeVisto(alvo);
-  closeModal();
+  fechaJanela();
   /* inimigo pronto do catálogo: o lado dele rola sozinho (DES + Briga do livro) */
-  const inimigo = alvo.dados && alvo.dados.ini && typeof cpIniDe === 'function' ? cpIniDe(alvo.dados.ini) : null;
+  const inimigo = alvo.dados && alvo.dados.ini && typeof cpIniciativaDe === 'function' ? cpIniciativaDe(alvo.dados.ini) : null;
   if (inimigo && inimigo.briga) {
-    const dele = cpRola(inimigo.briga);
+    const dele = cpRolaDado(inimigo.briga);
     const ganhei = meu.total > dele.total;
     const linhas = `<b>${esc(ficha.nome)}</b>: ${cpConta(meu, partes)}<br><b>${esc(nome)}</b>: ${cpConta(dele, [['DES + Briga', inimigo.briga]])}`;
-    show({
+    mostraRolagem({
       label: 'Agarrar ' + nome,
       total: meu.total + ' × ' + dele.total,
       det: linhas + '<br><b>' + (ganhei ? 'Agarrou.' : 'Não conseguiu agarrar.') + '</b>'
@@ -132,8 +132,8 @@ function cpAgarrar() {
     ` (ou toma um objeto da mão dele).
   <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" data-a="cpAgarraGanhou"` +
     ` data-v="${esc(alvo.id)}">Ganhei: agarrei</button></div>`;
-  show({ label: 'Agarrar ' + nome, total: meu.total, det, fica: true });
-  sesPublica({
+  mostraRolagem({ label: 'Agarrar ' + nome, total: meu.total, det, fica: true });
+  publicaNaMesa({
     label: ficha.nome + ' tenta agarrar ' + nome,
     total: meu.total,
     det: esc(nome + ' rola DES + Briga + 1d10 contra ' + meu.total + ' para não ser agarrado.'),
@@ -148,7 +148,7 @@ function cpAgarraComeca(alvoId) {
   MAPA.cpAgarra = { alvo: alvoId, rodadas: 0, rodada: '' };
   cpPoeEfeitoAgarrando(ficha, true);
   cpMarcaAgarraNoToken(alvoId);
-  sesPublica({
+  publicaNaMesa({
     label: ficha.nome + ' agarrou ' + nomeVisto(alvo),
     total: '−2',
     det: esc('Os dois ficam com −2 em tudo; ' + nomeVisto(alvo) + ' não usa o Movimento e é arrastado. Para escapar: Ação de Agarrar e vencer DES + Briga.'),
@@ -162,7 +162,7 @@ function cpAgarraSolta(aviso) {
   MAPA.cpAgarra = null;
   if (ficha && ehCpr(ficha)) cpPoeEfeitoAgarrando(ficha, false);
   cpMarcaAgarraNoToken(null);
-  if (aviso && agarra) sesAvisoTxt('Soltou ' + nomeVisto(MAPA.toks.get(agarra.alvo)) + '.');
+  if (aviso && agarra) avisaNaMesa('Soltou ' + nomeVisto(MAPA.toks.get(agarra.alvo)) + '.');
 }
 
 /* Estrangular ou Derrubar: dano igual à TCO direto nos PV, sem armadura (o alvo resolve no aparelho dele, como todo dano) */
@@ -170,11 +170,11 @@ function cpAgarraGolpe(tipo) {
   const ficha = minhaFicha();
   const agarra = cpAgarrandoQuem();
   if (!ficha || !agarra) return;
-  const tco = cpCalc(ficha).at.tco;
+  const tco = cpCalcula(ficha).at.tco;
   const alvo = MAPA.toks.get(agarra.alvo);
   const fonte = MAPA.toks.get(ficha.id) || [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id);
   if (fonte && typeof cpGastaAtaque === 'function' && !cpGastaAtaque(fonte, 1)) return;
-  closeModal();
+  fechaJanela();
   const rodadaAgora = typeof cpRodada === 'function' ? cpRodada() : '';
   if (tipo === 'estrangula') agarra.rodadas = rodadaAgora && agarra.rodada && agarra.rodada !== rodadaAgora ? agarra.rodadas + 1 : 1;
   agarra.rodada = rodadaAgora;
@@ -190,7 +190,7 @@ Object.assign(act, {
   },
   cpAgarraGanhou(botao) {
     cpAgarraComeca(botao.dataset.v);
-    closeModal();
+    fechaJanela();
   },
   cpEstrangular() {
     cpAgarraGolpe('estrangula');
@@ -199,7 +199,7 @@ Object.assign(act, {
     cpAgarraGolpe('derruba');
   },
   cpAgarraSoltar() {
-    closeModal();
+    fechaJanela();
     cpAgarraSolta(true);
   },
   cpConduz(botao) {

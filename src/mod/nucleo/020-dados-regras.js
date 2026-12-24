@@ -1,4 +1,4 @@
-const munNome = w => {
+const municaoNome = w => {
   const b = armaBase(w) || '';
   return /arco/i.test(b)
     ? ['Flechas', 20]
@@ -12,9 +12,9 @@ const munNome = w => {
             ? ['Balas', 10]
             : ['Munição', 20];
 };
-const munPareceItem = x => /flecha|virote|bala|muni[çc]|agulha|cartucho|proj[ée]til|dardo|seta/i.test(x.n || '') && !/escudo|luvas/i.test(x.n || '');
+const municaoPareceItem = x => /flecha|virote|bala|muni[çc]|agulha|cartucho|proj[ée]til|dardo|seta/i.test(x.n || '') && !/escudo|luvas/i.test(x.n || '');
 /* transforma "Flechas (20)" ×2 em 40 flechas e dá um id ao item */
-function munPrepara(x) {
+function municaoPrepara(x) {
   if (!x.mid) x.mid = uid();
   const m = String(x.n).match(/^(.*?)\s*\((\d+)\)\s*$/);
   if (m && !x.unp) {
@@ -27,13 +27,13 @@ function munPrepara(x) {
   return x;
 }
 /* aviso quando acabou; true = pode atirar */
-function munModalHTML(f, i) {
+function municaoJanelaHTML(f, i) {
   const w = f.armas[i],
     cur_ = itemDeMunicao(f, w),
-    [nm, qt] = munNome(w),
+    [nm, qt] = municaoNome(w),
     I = (f.itens || []).map((x, k) => [x, k]),
-    A_ = I.filter(([x]) => munPareceItem(x)),
-    B_ = I.filter(([x]) => !munPareceItem(x)),
+    A_ = I.filter(([x]) => municaoPareceItem(x)),
+    B_ = I.filter(([x]) => !municaoPareceItem(x)),
     op = ([x, k]) => `<option value="i${k}"${cur_ === x ? ' selected' : ''}>${esc(x.n)} (×${+x.q || 1})</option>`,
     sel = cur_ ? '' : A_.length ? '' : 'novo';
   return (

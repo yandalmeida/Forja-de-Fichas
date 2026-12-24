@@ -10,7 +10,7 @@ const quadradosEntre = (a, b) => {
   if (A_ === B_) return h;
   return Math.max(h, Math.ceil(Math.abs(A_ - B_) / (+gradeDoMapa().m || 1.5) - 0.01) - Math.max(1, +(A_ < B_ ? a : b).tam || 1) + 1);
 };
-const tokMetros = (a, b) => quadradosEntre(a, b) * (+gradeDoMapa().m || 1.5);
+const metrosEntre = (a, b) => quadradosEntre(a, b) * (+gradeDoMapa().m || 1.5);
 function rodada1() {
   const I = objetoDaIniciativa();
   return !!(I && I.dados && I.dados.on && (+I.dados.r || 1) === 1);
@@ -29,7 +29,7 @@ function vantagemNoTeste(t, tipo, at) {
   if (!regraLigada('van')) return o;
   const L = condicoesDe(t),
     r14 = regraDe(t) === '2014',
-    x = exaDe(t);
+    x = exaustaoDe(t);
   if (x) {
     if (!r14) o.pen -= 2 * x;
     else if (tipo === 'sv' ? x >= 3 : x >= 1) o.d.push('Exausto ' + x);
@@ -134,14 +134,14 @@ const efeitoTemNumero = e =>
         e.scura ||
         e.bi)
     ),
-  efTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efeitoTemNumero(e)));
-const efSalva0 = t => (t && regraLigada('efx') ? efeitosDoToken(t).find(e => e.dw) : null),
-  efSalvou = (t, e) => {
+  efeitoTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efeitoTemNumero(e)));
+const efeitoSalva0 = t => (t && regraLigada('efx') ? efeitosDoToken(t).find(e => e.dw) : null),
+  efeitoSalvou = (t, e) => {
     setTimeout(() => tiraEfeito(t.id, [e.id]), 0);
-    sesAvisoTxt('🛡 ' + esc(e.n) + ': ' + esc(infoDoToken(t).nome) + ' fica com 1 PV.');
+    avisaNaMesa('🛡 ' + esc(e.n) + ': ' + esc(infoDoToken(t).nome) + ' fica com 1 PV.');
   };
 /* frases de características e traços como "Imune a enfeitiçado". Só valem as que não dependem de ativar algo; "em fúria" vale com a fúria ligada */
-const CI_RX = {
+const CI_REGEX = {
   amedrontado: /amedrontad/,
   agarrado: /agarrad/,
   atordoado: /atordoad/,
@@ -156,7 +156,7 @@ const CI_RX = {
   petrificado: /petrificad/,
   surdo: /\bsurd/
 };
-function condImuTx(n, tx, fur) {
+function condicaoImunidadeTexto(n, tx, fur) {
   const T = tiraAcentos(tx || ''),
     O = [];
   if (/forma selvagem|\bassume|se transforma|transformad|\bvira\b|invoca|\bao usar\b|\bescolha uma\b|petiscos/.test(T)) return O;
@@ -168,12 +168,12 @@ function condImuTx(n, tx, fur) {
       (/\bem furia\b/.test(s) && !fur)
     )
       return;
-    for (const k in CI_RX) if (CI_RX[k].test(m[1])) O.push([k, n]);
+    for (const k in CI_REGEX) if (CI_REGEX[k].test(m[1])) O.push([k, n]);
   });
   return O;
 }
 const imunidadesEmCache = {};
-function condImuFicha(f) {
+function condicaoImunidadeFicha(f) {
   const fur = !!(f.dmgX || {}).furia,
     lv = nivelDaFicha(f),
     k = (f.updatedAt || 0) + '|' + lv + '|' + f.especie + fur + (f.tl || []).length + (f.feats || []).length;
@@ -185,12 +185,12 @@ function condImuFicha(f) {
       });
   try {
     ((tracosDe(f) || {}).tr || []).forEach(x => {
-      if (!(x[2] > lv) && !edicaoDaCaracteristica(f, 'e:' + f.especie + ':' + x[0]).off) p(condImuTx(x[0], x[1], fur));
+      if (!(x[2] > lv) && !edicaoDaCaracteristica(f, 'e:' + f.especie + ':' + x[0]).off) p(condicaoImunidadeTexto(x[0], x[1], fur));
     });
-    opcoesDeFeitico(f).forEach(x => p(condImuTx(x.n, x.t, fur)));
+    opcoesDeFeitico(f).forEach(x => p(condicaoImunidadeTexto(x.n, x.t, fur)));
     (f.tl || []).forEach(x => {
       const d = TALENTOS_E_ITENS.T[x.k] || {};
-      p(condImuTx(d.n || x.n, d.r, fur));
+      p(condicaoImunidadeTexto(d.n || x.n, d.r, fur));
     });
   } catch (e) {}
   imunidadesEmCache[f.id] = { k, v };
@@ -205,7 +205,7 @@ function efeitosDeQuemAtacou(a, alvos, mag) {
         a.id,
         s.map(e => e.id)
       );
-      sesAvisoTxt('⏱ ' + s.map(e => e.n).join(', ') + ' acabou em ' + infoDoToken(a).nome + '.');
+      avisaNaMesa('⏱ ' + s.map(e => e.n).join(', ') + ' acabou em ' + infoDoToken(a).nome + '.');
     }
   }
   (alvos || []).forEach(t => {
@@ -220,7 +220,7 @@ function efeitosDeQuemAtacou(a, alvos, mag) {
 /* magias conhecidas que impõem condição: preenche o que a ficha não diz */
 const ATE_O_TURNO_DE_QUEM_FEZ = { n: 1, q: 'fim', anc: 'src' },
   ATE_O_TURNO_DO_ALVO = { n: 1, q: 'fim', anc: 'alvo' };
-const EF_MAG = {
+const EFEITO_MAGIA = {
   santuário: { cond: [], quando: 'sempre', eu: 1, san: 1, atk: 2 },
   'duelo compelido': { cond: [], due: 1 },
   comando: { cond: [], dur: ATE_O_TURNO_DO_ALVO },
@@ -334,7 +334,7 @@ const EF_MAG = {
   lentidão: { cond: [], ca: -2, vel: 0.5, rep: 1 },
   'proteção de lâminas': { cond: [], quando: 'sempre', eu: 2, dc: '-1d4', v24: 1 }
 };
-const MAG_OP = {
+const MAGIA_OP = {
   comando: {
     q: 'Qual é a ordem?',
     op: {
@@ -376,12 +376,12 @@ const MAG_OP = {
     }
   }
 };
-const magOp = d => (SESSAO && regraLigada('efx') && d ? MAG_OP[String(d.n || '').toLowerCase()] : null);
-function efMagia(f, d, sp) {
+const magiaOp = d => (SESSAO && regraLigada('efx') && d ? MAGIA_OP[String(d.n || '').toLowerCase()] : null);
+function efeitoMagia(f, d, sp) {
   if (d && d.ef && (d.ef.cond || []).length) return d.ef;
   if (!SESSAO || !regraLigada('efx')) return d && d.ef;
-  const p0 = EF_MAG[String((d && d.n) || sp.nome || '').toLowerCase()],
-    O_ = MAG_OP[String((d && d.n) || sp.nome || '').toLowerCase()],
+  const p0 = EFEITO_MAGIA[String((d && d.n) || sp.nome || '').toLowerCase()],
+    O_ = MAGIA_OP[String((d && d.n) || sp.nome || '').toLowerCase()],
     o_ = O_ && (O_.op[d && d.tpE] || Object.values(O_.op)[0]),
     p1 = p0 && o_ ? { ...p0, ...o_ } : p0,
     p = p1 && f.sis === '2014' && p1.v14 ? { ...p1, ...p1.v14 } : p1;
@@ -394,9 +394,9 @@ function duracaoDoEfeito(s) {
   if (!m) return null;
   return { n: +m[1] * { r: 1, m: 10, h: 600 }[m[2][0].toLowerCase()], q: 'ini', anc: 'src' };
 }
-function efMolde(ef, d, sp, st, kind) {
+function efeitoMolde(ef, d, sp, st, kind) {
   if (!ef || !regraLigada('efx')) return null;
-  const mt = aoeMeuTok(),
+  const mt = meuTokenNaCena(),
     M = { src: mt ? mt.id : null, ...(ef.dur || duracaoDoEfeito(d && d.dur) || {}) };
   if (d && d.conc && !ef.semConc && !ef.dur) {
     M.conc = 1;

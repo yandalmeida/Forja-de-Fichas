@@ -4,7 +4,7 @@ import os, sys
 from playwright.sync_api import sync_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); SAIDA = os.path.join(AQUI, 'saida'); os.makedirs(SAIDA, exist_ok=True)
 h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
-i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nroute();\n}'):]
 F = [0, 0]
 def ok(n, c, x=''):
     F[0 if c else 1] += 1; print(('ok   ' if c else 'FALHA') + ' ' + n + ('' if c else '  >> ' + str(x)))
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         swSub:cria('sw5e','sub',{feats:[{nv:3,n:'Golpe Próprio',t:'x'}]}),swEsp:cria('sw5e','esp'),swBg:cria('sw5e','bg',{sk:['perc']}),
         swArma:cria('sw5e','arma',{dado:'1d10'}),swEsc:cria('sw5e','armd',{cat:'e',ca:2}),swArmd:cria('sw5e','armd',{cat:'m',ca:15}),
         swItem:cria('sw5e','item'),swMon:cria('sw5e','mon'),dndMon:cria('dnd','mon'),tab:cria('sw5e','tab'),dndArma:cria('dnd','arma')};
-      persistHB();registraCriacoes();poeModo('dnd')})()""")
+      gravaCriacoes();registraCriacoes();poeModo('dnd')})()""")
     I = E('__ids')
     ok('criação do SW5e marcada com o mundo; token e tabela valem nos dois', E("CRIACOES[__ids.swTal].mundo") == 'sw5e' and not E("CRIACOES[__ids.dndTal].mundo") and not E("CRIACOES[__ids.tab].mundo"))
     ok('padrões do SW5e: arquétipo de classe do SW5e, poder universal, espécie de 2014, arma de energia',
@@ -39,9 +39,9 @@ with sync_playwright() as p:
     ok('poder do SW5e no catálogo do SW5e e fora do D&D', E(f"(()=>{{const s=MAGIAS_DND.porNome['sw mag'];return [s.pk,pacoteLiberado({sw},s,1),pacoteLiberado({dnd},s,1)].join()}})()") == 'sw5e_hb,true,false')
     ok('arquétipo do SW5e na classe do SW5e', E("REGRAS_DND.SUB.sw_guerreiro['hb_'+__ids.swSub].pk") == 'sw5e_hb')
     ok('espécie e antecedente do SW5e (regras de 2014)', E("[PHB_2014.RACAS['hb_'+__ids.swEsp].pk,PHB_2014.BGS['hb_'+__ids.swBg].pk,!!ESPECIES['hb_'+__ids.swEsp]].join()") == 'sw5e_hb,sw5e_hb,false')
-    ok('espécie do SW5e na lista de espécies da ficha de SW5e e não na do D&D', 'SW esp' in E(f"optsSp({sw},'')") and 'SW esp' not in E(f"optsSp({dnd},'')"))
+    ok('espécie do SW5e na lista de espécies da ficha de SW5e e não na do D&D', 'SW esp' in E(f"opcoesDeMagia({sw},'')") and 'SW esp' not in E(f"opcoesDeMagia({dnd},'')"))
     ok('arma, escudo e armadura do SW5e nas listas do SW5e', E("[!!SW_ARMAS['hb_'+__ids.swArma],!!SW_ESCUDOS['hb_'+__ids.swEsc],!!ARMADURAS['sw_hb_'+__ids.swArmd],!ARMADURAS['hb_'+__ids.swArmd]].join()") == 'true,true,true,true')
-    add = E(f"swEquipAddHTML({{...{sw},armas:[],defesa:[]}})")
+    add = E(f"swEquipAdicionaHTML({{...{sw},armas:[],defesa:[]}})")
     ok('Adicionar da ficha de SW5e mostra a arma, o escudo e a armadura da Oficina', 'SW arma' in add and 'SW armd' in add and 'Da Oficina' in add, add[-400:])
     ok('arma da Oficina sem regra de proficiência da classe', E(f"swProficiente({sw},SW_ARMAS['hb_'+__ids.swArma])"))
     ok('item do SW5e na loja do SW5e', any(x['n'] == 'SW item' for x in E("swLojaItens()")))

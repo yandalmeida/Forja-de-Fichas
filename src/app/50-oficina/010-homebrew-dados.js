@@ -7,26 +7,26 @@ try {
 } catch (e) {
   CRIACOES = {};
 }
-const persistHB = () => {
+const gravaCriacoes = () => {
   try {
     localStorage.setItem(HK, JSON.stringify(CRIACOES));
   } catch (e) {}
 };
-const hbBusy = {},
-  hbPend = {};
+const criacoesEnviando = {},
+  criacoesPendentes = {};
 function enviaCriacao(id) {
   if (!nuvemDasFichas || !CRIACOES[id]) return;
-  if (hbBusy[id]) {
-    hbPend[id] = 1;
+  if (criacoesEnviando[id]) {
+    criacoesPendentes[id] = 1;
     return;
   }
-  hbBusy[id] = 1;
+  criacoesEnviando[id] = 1;
   Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/lists/hb/' + id).set(clone(CRIACOES[id])))
     .catch(() => mostraSincronia('erro'))
     .finally(() => {
-      hbBusy[id] = 0;
-      if (hbPend[id]) {
-        hbPend[id] = 0;
+      criacoesEnviando[id] = 0;
+      if (criacoesPendentes[id]) {
+        criacoesPendentes[id] = 0;
         enviaCriacao(id);
       }
     });
@@ -51,7 +51,7 @@ const TIPOS_DE_TODOS_OS_MUNDOS = ['tok', 'tab'];
 const criacaoDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoDoSite() === 'sw5e'));
 const MAXOK = v => v === 'pb' || v === 'lvl' || v === '1+lvl' || /^mod:(for|des|con|int|sab|car)$/.test(v);
 function registraCriacoes() {
-  if (typeof cpHbInject === 'function') cpHbInject(); /* no carregamento, 90-cyberpunk chama no fim */
+  if (typeof cpCriacaoInject === 'function') cpCriacaoInject(); /* no carregamento, 90-cyberpunk chama no fim */
   if (typeof swLojaLimpa === 'function') swLojaLimpa(); /* a loja do SW5e (95-sw5e) remonta com as criações novas */
 
   for (const cl in REGRAS_DND.SUB) for (const k in REGRAS_DND.SUB[cl]) if (k.startsWith('hb_')) delete REGRAS_DND.SUB[cl][k];
@@ -100,7 +100,7 @@ function registraCriacoes() {
           };
         }
         if (ehCriacaoSw(h) && (h.tipo === 'arma' || h.tipo === 'armd')) {
-          equipamentoHbSw(h);
+          equipamentoCriacaoSw(h);
           return;
         }
         if (h.tipo === 'armd' && h.cat !== 'e') {
@@ -142,7 +142,7 @@ function registraCriacoes() {
           MAGIAS_DND.lista.push(s);
           MAGIAS_DND.porNome[nm.toLowerCase()] = s;
         }
-        if (h.tipo === 'esp') espInject(h, k);
+        if (h.tipo === 'esp') especieInject(h, k);
         if (h.tipo === 'bg') {
           const sk = (h.sk || []).slice(0, 2),
             a = (h.a || []).length === 3 ? h.a : ['for', 'des', 'con'],
@@ -200,7 +200,7 @@ function registraCriacoes() {
 
 /* arma, armadura e escudo da Oficina do SW5e: entram nas listas do SW5e (SW_ARMAS, armaduras "sw_", SW_ESCUDOS), que são as
    que a ficha de SW5e mostra em "Adicionar" e na loja */
-function equipamentoHbSw(h) {
+function equipamentoCriacaoSw(h) {
   const k = 'hb_' + h.id;
   if (h.tipo === 'arma') {
     SW_ARMAS[k] = {

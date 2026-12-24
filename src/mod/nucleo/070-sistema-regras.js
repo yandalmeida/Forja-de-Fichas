@@ -20,7 +20,7 @@ function leUsos() {
   if (m === 'fixo') q.v = Math.max(0, v);
   return { q, rest: $('#us-r').value, roll };
 }
-function rsxGrava(f, o, nome, u) {
+function gravaResumoEditado(f, o, nome, u) {
   const e = {};
   if (nome && nome !== o.n) e.n = nome;
   if (u.q.m !== 'auto') e.q = u.q;
@@ -32,7 +32,7 @@ function rsxGrava(f, o, nome, u) {
 }
 /* características adicionadas pelo jogador: t.g = 'c:classe' | 's:classe' (subclasse) | 'e:espécie' | '' (solta) */
 /* nível do personagem: a soma das classes ou, com classes em paralelo (gestalt), a maior delas */
-function feAcervo(f) {
+function caracteristicaAcervo(f) {
   const L = [],
     ja = new Set(),
     add = (o, n, t, nv, q) => {
@@ -56,7 +56,7 @@ function feAcervo(f) {
   return L;
 }
 let filtroDoAcervo = null;
-function feAcervoLista() {
+function caracteristicaAcervoLista() {
   const q = tiraAcentos($('#fac-q').value.trim()).split(/\s+/).filter(Boolean),
     L = filtroDoAcervo.L.map((x, i) => [x, i]).filter(([x]) => q.every(w => x.q.includes(w))),
     m = L.slice(0, 60);
@@ -75,16 +75,16 @@ function feAcervoLista() {
         ? ''
         : '<p class="mute">Nada encontrado.</p>');
 }
-function feAcervoModal(g) {
+function caracteristicaAcervoJanela(g) {
   const f = fichaAberta();
-  filtroDoAcervo = { g, L: feAcervo(f) };
-  modal(
+  filtroDoAcervo = { g, L: caracteristicaAcervo(f) };
+  abreJanela(
     `<h3>📖 Copiar do acervo</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Escolha uma característica de qualquer classe, subclasse` +
       ` ou espécie. Você pode mudar tudo antes de salvar.</p>` +
       `<label for="fac-q">Buscar</label><input id="fac-q" placeholder="Nome, classe ou espécie" autocomplete="off">` +
       `<div id="fac-l" class="cfgl" style="max-height:50vh;overflow:auto"></div><div class="row" style="justify-content:flex-end;margin-top:12px">` +
       `<button class="btn" data-a="novafeat" data-v="${esc(g)}">Voltar</button></div>`
   );
-  feAcervoLista();
-  $('#fac-q').addEventListener('input', feAcervoLista);
+  caracteristicaAcervoLista();
+  $('#fac-q').addEventListener('input', caracteristicaAcervoLista);
 }

@@ -3,7 +3,7 @@
    e chama desenhaHub(). Desenho: docs/superpowers/specs/2026-12-23-hub-design.md */
 
 /* aviso rápido no canto (o toast2 antigo diz "Descanso" no título) */
-const avisoHub = texto => show({ label: 'A Forja', total: '✓', det: esc(texto) });
+const avisoHub = texto => mostraRolagem({ label: 'A Forja', total: '✓', det: esc(texto) });
 
 /* símbolo de cada sistema (traço, herda a cor de --cor): d20 do D&D, holocron do SW5e, d10 do Cyberpunk */
 const HUB_SIMBOLO = {
@@ -19,7 +19,7 @@ const HUB_SIMBOLO = {
     '<path d="M6 26 32 34 58 26M32 34v26" stroke-opacity=".6"/><path d="M32 4 20 30M32 4l12 26" stroke-opacity=".35"/></svg>'
 };
 
-/* as mesas de todos os sistemas (sesListaPuxa, na base da mesa) */
+/* as mesas de todos os sistemas (mesaListaPuxa, na base da mesa) */
 function hubSemMesas() {
   if (!window.NUVEM || !window.NUVEM.url) return 'As mesas funcionam no site com contas. Esta versão não tem banco conectado.';
   if (!SUPABASE || !usuarioLogado) return 'entrar';
@@ -109,9 +109,9 @@ function hubNovidadeHTML() {
 }
 
 function desenhaHub() {
-  // sesListaPuxa fica na base (20-mesa/010-sessao.js): não precisa baixar o módulo da mesa só para listar
-  if (SUPABASE && usuarioLogado && Date.now() - sesListaT > (minhasMesas === null ? 1500 : 60000)) {
-    sesListaPuxa().then(() => view === 'hub' && desenhaHub());
+  // mesaListaPuxa fica na base (20-mesa/010-sessao.js): não precisa baixar o módulo da mesa só para listar
+  if (SUPABASE && usuarioLogado && Date.now() - relogioDaLista > (minhasMesas === null ? 1500 : 60000)) {
+    mesaListaPuxa().then(() => view === 'hub' && desenhaHub());
   }
   const nome = usuarioLogado ? meuApelido() : '';
   const continua = hubContinuaHTML();
@@ -156,7 +156,7 @@ async function hubPuxaNovidades() {
 
 /* criar mesa: escolhe o sistema numa caixa e vai para as mesas daquele sistema */
 function hubEscolheSistema(depois) {
-  modal(
+  abreJanela(
     '<h3>Em qual sistema?</h3><p class="mute">A mesa nasce nele e só aceita personagens dele.</p><div class="hubMundos">' +
       ['dnd', 'sw5e', 'cpr']
         .map(
@@ -173,11 +173,11 @@ Object.assign(act, {
   /* criar mesa: escolhe o sistema numa caixa e vai para as mesas daquele sistema */
   hubcriar(b) {
     if (!b.dataset.v) return hubEscolheSistema('hubcriar');
-    closeModal();
+    fechaJanela();
     poeModo(b.dataset.v);
-    go('sessoes');
+    vaiPara('sessoes');
   },
   hubcodigo() {
-    go('sessoes');
+    vaiPara('sessoes');
   }
 });

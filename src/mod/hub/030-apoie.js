@@ -95,7 +95,7 @@ Object.assign(act, {
       botao.textContent = 'Código copiado!';
       avisoHub('Código Pix copiado. No app do banco, escolha "Pix Copia e Cola" e cole.');
     } catch (e) {
-      modal(
+      abreJanela(
         '<h3>Código Pix</h3><p class="mute">Copie o código abaixo e cole no app do banco, em "Pix Copia e Cola".</p>' +
           `<textarea readonly rows="4">${esc(PIX_CODIGO)}</textarea>`
       );

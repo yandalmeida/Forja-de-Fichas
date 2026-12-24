@@ -85,14 +85,14 @@ function geradorHTML() {
         `<button class="chip${gerador.tipo === k ? ' on' : ''}" data-a="cpgTipo" data-v="${k}" aria-pressed="${gerador.tipo === k}">${esc(n)}</button>`
     )
     .join('');
-  const escolhido = gerador.tipo && cpIniDe(gerador.tipo);
+  const escolhido = gerador.tipo && cpIniciativaDe(gerador.tipo);
   return (
     `<div class="cpger"><h3>🎲 Gerar inimigos</h3><p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro, dos` +
     ` criados pela Forja no mesmo formato (◆) e dos PNJs da sua Oficina (✦).` +
     ` Cada um ganha um apelido. Depois, toque num token e use <b>Editar inimigo</b> para ajustar.</p>` +
     `<label>Encontro pronto</label><div class="chips">${encontrosHTML()}</div>` +
     `<label>Nível</label><div class="chips">${niveis}</div><label style="margin-top:10px">Tipo</label><div class="chips cpgtipos">${tipos}</div>` +
-    `<p class="mute cpgres">${escolhido ? cpIniResumo(escolhido.k) : lista.length + ' tipos nesse nível: cada token sorteia um.'}</p>` +
+    `<p class="mute cpgres">${escolhido ? cpIniciativaResumo(escolhido.k) : lista.length + ' tipos nesse nível: cada token sorteia um.'}</p>` +
     `<div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label>Quantos<input id="cpg-q" type="number" min="1" max="12" value="${gerador.quantos}"` +
     (` inputmode="numeric" style="width:90px"></label><label class="row" style="gap:6px;align-items:center">` +
       `<input type="checkbox" id="cpg-oc"${gerador.escondidos ? ' checked' : ''}>`) +
@@ -103,7 +103,7 @@ function geradorHTML() {
 }
 function abrirGerador() {
   if (!SESSAO || !SESSAO.souMestre) return;
-  modal(geradorHTML());
+  abreJanela(geradorHTML());
 }
 /* encontros prontos: grupos que fazem sentido em Night City, com os inimigos do livro e os da Forja */
 const ENCONTROS = [
@@ -146,9 +146,9 @@ const ENCONTROS = [
   ['psico', 'Ciberpsicose solta', [['ciberpsicopata', 1]]]
 ];
 function encontrosHTML() {
-  return ENCONTROS.filter(([, , grupo]) => grupo.every(([k]) => cpIniDe(k)))
+  return ENCONTROS.filter(([, , grupo]) => grupo.every(([k]) => cpIniciativaDe(k)))
     .map(([k, nome, grupo]) => {
-      const quem = grupo.map(([m, n]) => n + '× ' + cpIniDe(m).n).join(', ');
+      const quem = grupo.map(([m, n]) => n + '× ' + cpIniciativaDe(m).n).join(', ');
       return `<button class="chip" data-a="cpgEncontro" data-v="${k}" title="${esc(quem)}">${esc(nome)}</button>`;
     })
     .join('');
@@ -161,7 +161,7 @@ async function porNoMapa(modelosParaPor, escondidos) {
   let feitos = 0;
   for (let i = 0; i < modelosParaPor.length; i++) {
     const modelo = modelosParaPor[i];
-    const ok = await mpNovoTok({
+    const ok = await novoToken({
       dono: usuarioLogado.id,
       nome: (modelo.n + ' · ' + apelidos[i % apelidos.length]).slice(0, 40),
       cor: '#ff3355',
@@ -173,20 +173,20 @@ async function porNoMapa(modelosParaPor, escondidos) {
     });
     if (ok) feitos++;
   }
-  closeModal();
-  sesAvisoTxt(feitos + (feitos === 1 ? ' inimigo posto' : ' inimigos postos') + ' no mapa. Toque num deles e use Editar inimigo para ajustar.');
+  fechaJanela();
+  avisaNaMesa(feitos + (feitos === 1 ? ' inimigo posto' : ' inimigos postos') + ' no mapa. Toque num deles e use Editar inimigo para ajustar.');
 }
 async function gerarEncontro(chave) {
   const encontro = ENCONTROS.find(x => x[0] === chave);
   if (!encontro) return;
-  const modelosParaPor = encontro[2].flatMap(([k, n]) => Array(n).fill(cpIniDe(k))).filter(Boolean);
+  const modelosParaPor = encontro[2].flatMap(([k, n]) => Array(n).fill(cpIniciativaDe(k))).filter(Boolean);
   await porNoMapa(modelosParaPor, !!($('#cpg-oc') || {}).checked);
 }
 async function gerar() {
   const quantos = Math.max(1, Math.min(12, Math.round(+($('#cpg-q') || {}).value || gerador.quantos)));
   gerador.quantos = quantos;
   gerador.escondidos = !!($('#cpg-oc') || {}).checked;
-  const lista = gerador.tipo ? [cpIniDe(gerador.tipo)].filter(Boolean) : modelosDoNivel(gerador.nivel);
+  const lista = gerador.tipo ? [cpIniciativaDe(gerador.tipo)].filter(Boolean) : modelosDoNivel(gerador.nivel);
   if (!lista.length) return;
   await porNoMapa(
     Array.from({ length: quantos }, () => sorteia(lista)),
@@ -211,7 +211,7 @@ function armaHTML(arma, i) {
 }
 function editorHTML(token) {
   const dados = token.dados || {};
-  const nivelAtual = (cpIniDe(dados.ini) || {}).nivel || 'capanga';
+  const nivelAtual = (cpIniciativaDe(dados.ini) || {}).nivel || 'capanga';
   const armas = [...(dados.armas || [])];
   while (armas.length < MAXIMO_DE_ARMAS) armas.push({});
   const niveis = NIVEIS.map(([k, n]) => `<option value="${k}"${nivelAtual === k ? ' selected' : ''}>${n}</option>`).join('');
@@ -231,7 +231,7 @@ function editorHTML(token) {
 function abrirEditor(idDoToken) {
   const token = MAPA.toks.get(idDoToken);
   if (!token || !SESSAO || !SESSAO.souMestre) return;
-  modal(editorHTML(token));
+  abreJanela(editorHTML(token));
 }
 /* lê o formulário; número vazio fica de fora (não apaga o que o token tinha) */
 function lerEditor() {
@@ -296,18 +296,18 @@ async function salvarToken(idDoToken) {
   ['hp', 'max', 'ca', 'cab', 'ref', 'esq', 'mov', 'tco'].forEach(k => {
     if (valores[k] !== undefined) mudanca[k] = valores[k];
   });
-  await mpDadosSalva(token, mudanca);
+  await salvaDadosDoToken(token, mudanca);
   if (valores.nome && valores.nome !== token.nome) {
     const r = await gravaColunasDoToken(token.id, { nome: valores.nome });
     if (!(r && r.error)) token.nome = valores.nome;
-    if (typeof mpToksRender === 'function') mpToksRender();
+    if (typeof desenhaMapaTokens === 'function') desenhaMapaTokens();
   }
   return valores;
 }
 /* PB sem o desgaste: a guardada na criação, a do modelo do livro ou, por último, a atual */
 function pbInteira(dados) {
   if (dados.pb0) return dados.pb0;
-  const modelo = typeof cpIniDe === 'function' && dados.ini ? cpIniDe(dados.ini) : null;
+  const modelo = typeof cpIniciativaDe === 'function' && dados.ini ? cpIniciativaDe(dados.ini) : null;
   if (modelo) return { ca: modelo.pb.corpo, cab: modelo.pb.cab };
   return { ca: dados.ca, cab: dados.cab };
 }
@@ -330,7 +330,7 @@ async function duplicar(idDoToken) {
   const usados = new Set([...MAPA.toks.values()].map(t => String(t.nome || '')));
   const apelido = [...APELIDOS].sort(() => Math.random() - 0.5).find(a => !usados.has(base + ' · ' + a)) || String(usados.size);
   const celula = tamanhoDaCelula();
-  const ok = await mpNovoTok({
+  const ok = await novoToken({
     dono: usuarioLogado.id,
     nome: (base + ' · ' + apelido).slice(0, 40),
     cor: token.cor || '#ff3355',
@@ -342,7 +342,7 @@ async function duplicar(idDoToken) {
     y: token.y,
     dados
   });
-  if (ok) sesAvisoTxt('Cópia de ' + base + ' posta ao lado.');
+  if (ok) avisaNaMesa('Cópia de ' + base + ' posta ao lado.');
 }
 
 /* guarda como PNJ da Oficina (tipo cpr_pnj): volta no gerador e no Novo token com ✦ */
@@ -373,7 +373,7 @@ function guardarNaOficina(valores, dadosDoToken) {
     })),
     updatedAt: Date.now()
   };
-  persistHB();
+  gravaCriacoes();
   enviaCriacao(id);
   registraCriacoes();
 }
@@ -382,11 +382,11 @@ Object.assign(act, {
   cpgNivel(botao) {
     gerador.nivel = botao.dataset.v;
     gerador.tipo = '';
-    modal(geradorHTML());
+    abreJanela(geradorHTML());
   },
   cpgTipo(botao) {
     gerador.tipo = botao.dataset.v;
-    modal(geradorHTML());
+    abreJanela(geradorHTML());
   },
   async cpgGera(botao) {
     botao.disabled = true;
@@ -398,8 +398,8 @@ Object.assign(act, {
   },
   async cpeSalva(botao) {
     if (await salvarToken(botao.dataset.v)) {
-      closeModal();
-      sesAvisoTxt('Inimigo atualizado.');
+      fechaJanela();
+      avisaNaMesa('Inimigo atualizado.');
     }
   },
   async cpeOficina(botao) {
@@ -409,8 +409,8 @@ Object.assign(act, {
     const dados = (token && token.dados) || {};
     /* as armas já gravadas no token têm as etiquetas que o formulário não mostra */
     guardarNaOficina({ ...valores, armas: dados.armas && dados.armas.length ? dados.armas : valores.armas }, dados);
-    closeModal();
-    sesAvisoTxt('“' + String(valores.nome || 'Inimigo').split(' · ')[0] + '” guardado na Oficina como PNJ: aparece no gerador e no Novo token com ✦.');
+    fechaJanela();
+    avisaNaMesa('“' + String(valores.nome || 'Inimigo').split(' · ')[0] + '” guardado na Oficina como PNJ: aparece no gerador e no Novo token com ✦.');
   }
 });
 

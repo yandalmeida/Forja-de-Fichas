@@ -1,7 +1,7 @@
 /* ================= DADOS ================= */
 let modoDoD20 = 0;
 const historicoDeRolagens = [];
-let pvOpen = false;
+let janelaDePvAberta = false;
 document.addEventListener(
   'toggle',
   e => {
@@ -11,7 +11,7 @@ document.addEventListener(
     }
     if (e.target.classList && e.target.classList.contains('pvmax')) {
       if (e.target.hasAttribute('data-cg')) cargaOpen = e.target.open;
-      else pvOpen = e.target.open;
+      else janelaDePvAberta = e.target.open;
     }
   },
   true
@@ -80,10 +80,10 @@ function rolaD20(label, bonus, extra) {
   extra = extra || {};
   if (extra.ataque && COMBATE.oa && !extra.oa) extra = { ...extra, oa: true };
   if (extra.ataque && SESSAO && extra.src === undefined) {
-    const t = MAPA.atkTok || ((extra.eco === undefined && tokDaFicha()) || {}).id;
+    const t = MAPA.atkTok || ((extra.eco === undefined && tokenDaFichaAberta()) || {}).id;
     if (t) extra = { ...extra, src: t };
   }
-  if (extra.ataque && !extra.cbOk && !podeAgir(() => rolaD20(label + (SESSAO && !cbMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
+  if (extra.ataque && !extra.cbOk && !podeAgir(() => rolaD20(label + (SESSAO && !ehMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
   if (extra.ataque && !extra.ecoOk && SESSAO) {
     const tk = extra.src && MAPA.toks.get(extra.src);
     pedeAcao(
@@ -139,7 +139,7 @@ function rolaD20(label, bonus, extra) {
       ATQ = {};
     const aT = MAPA.atkTok;
     if (src && !src.membro) MAPA.atkTok = src.id;
-    const pA = planoAtk();
+    const pA = planoAtaque();
     try {
       fxAtaque(alv, extra.tipo, !!extra.fxMag);
     } catch (e) {}
@@ -161,7 +161,7 @@ function rolaD20(label, bonus, extra) {
           a,
           ca: desc ? null : ca,
           s: src ? src.id : null,
-          c: extra.alc ? extra.alc.t === 'cac' && !(src && !extra.oa && tokMetros(src, t) > extra.alc.n + 0.01) : src ? tokMetros(src, t) <= 3 : null
+          c: extra.alc ? extra.alc.t === 'cac' && !(src && !extra.oa && metrosEntre(src, t) > extra.alc.n + 0.01) : src ? metrosEntre(src, t) <= 3 : null
         };
         let dup = '';
         if (n !== 1 && (hit || desc) && regraLigada('efx')) dup = imagemDesvia(t, src, tot);
@@ -187,13 +187,13 @@ function rolaD20(label, bonus, extra) {
       })
       .join('<br>');
     setTimeout(() => {
-      if (src && economiaLigada(src) && iniVezTok(src) && jogoDePes(infoDoToken(src).f)) {
-        const L = alv.filter(t => tokMetros(src, t) <= alcDe(src) + 0.01).map(t => t.id);
+      if (src && economiaLigada(src) && ehAVezDoToken(src) && jogoDePes(infoDoToken(src).f)) {
+        const L = alv.filter(t => metrosEntre(src, t) <= alcDe(src) + 0.01).map(t => t.id);
         if (L.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...L])] });
       }
       efeitosDeQuemAtacou(src, alv, false);
       if (extra.oa && src && hits.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14']))
-        condPede(hits, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
+        pedeCondicoes(hits, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
     }, 0);
     /* o que vem com o acerto espera a janela de reação */
     const depois = fora => {
@@ -202,7 +202,7 @@ function rolaD20(label, bonus, extra) {
         const t = MAPA.toks.get(id);
         if (t) efeitoRevida(t, src, ATQ[id].c);
       });
-      if ((extra.cond || extra.ef) && H.length) condPede(H, extra.cond || [], extra.efn || label, extra.ef);
+      if ((extra.cond || extra.ef) && H.length) pedeCondicoes(H, extra.cond || [], extra.efn || label, extra.ef);
       if (src)
         alv.forEach(t => {
           if (!H.includes(t.id) && ATQ[t.id] && ATQ[t.id].c && ATQ[t.id].ca != null && (t.membro === usuarioLogado.id || (t.membro && MAPA.rt)))
@@ -211,7 +211,7 @@ function rolaD20(label, bonus, extra) {
       if (src && extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alv, H);
       if (src && extra.mst)
         try {
-          mstAplica(extra.mst, src, alv, H);
+          aplicaMaestria(extra.mst, src, alv, H);
         } catch (e) {}
       if (src)
         reacoesAoAtaque(
@@ -255,7 +255,7 @@ function rolaD20(label, bonus, extra) {
     if (after && extra.sitW && src && fichas[extra.sitF]) {
       const fS = fichas[extra.sitF];
       if (hits.length) {
-        const O = sitOpcoes(fS, extra.sitW, src, hits, id => ms[alv.findIndex(t => t.id === id)] || 0);
+        const O = situacaoOpcoes(fS, extra.sitW, src, hits, id => ms[alv.findIndex(t => t.id === id)] || 0);
         if (O.length) {
           after.sit = O;
           after.sitSrc = src.id;
@@ -266,18 +266,18 @@ function rolaD20(label, bonus, extra) {
         if (ca_ != null && ca_ > tt_)
           setTimeout(
             () =>
-              sitErro(fS, extra.sitW, src, alv[0], ca_ - tt_, (v, tx) => {
+              situacaoErro(fS, extra.sitW, src, alv[0], ca_ - tt_, (v, tx) => {
                 const T2 = tt_ + v,
                   ok = T2 >= ca_,
                   af = ok ? { ...after, errou: false, alvos: [alv[0].id] } : undefined;
                 if (af) {
-                  const O = sitOpcoes(fS, extra.sitW, src, af.alvos, () => ms[0] || 0);
+                  const O = situacaoOpcoes(fS, extra.sitW, src, af.alvos, () => ms[0] || 0);
                   if (O.length) {
                     af.sit = O;
                     af.sitSrc = src.id;
                   }
                 }
-                show({
+                mostraRolagem({
                   label: label + ' + ' + tx,
                   total: T2,
                   det:
@@ -297,7 +297,7 @@ function rolaD20(label, bonus, extra) {
       }
     }
   } else if (src) setTimeout(() => efeitosDeQuemAtacou(src, [], false), 0);
-  show({
+  mostraRolagem({
     label: label + (mix ? '' : m === 1 ? ' · vantagem' : m === -1 ? ' · desvantagem' : '') + (extra.disMotivo && m === -1 ? ' (' + extra.disMotivo + ')' : ''),
     total: nat + bonus,
     det: det + (exp ? '<br>' + exp : '') + (altxt ? '<br>' + altxt : ''),
@@ -310,13 +310,13 @@ function rolaD20(label, bonus, extra) {
 function rolaLivre(label, expr, crit) {
   try {
     const r = rolaExpressao(expr, crit);
-    show({ label: label + (crit ? ' · crítico!' : ''), total: r.total, det: r.det, nat: r.nat, critDmg: crit });
+    mostraRolagem({ label: label + (crit ? ' · crítico!' : ''), total: r.total, det: r.det, nat: r.nat, critDmg: crit });
   } catch (e) {
-    show({ label: 'Expressão inválida', total: '?', det: 'Use algo como 2d6+3, d20-1 ou 4d6kh3' });
+    mostraRolagem({ label: 'Expressão inválida', total: '?', det: 'Use algo como 2d6+3, d20-1 ou 4d6kh3' });
   }
 }
 let relogioDoAviso;
-const livrosDaEdicao = sis => (sis === '2014' ? OPC.filter(p => p !== 'yan' && !PACOTES_2024.includes(p)) : OPC);
+const livrosDaEdicao = sis => (sis === '2014' ? NOMES_DE_PACOTES_OPCIONAIS.filter(p => p !== 'yan' && !PACOTES_2024.includes(p)) : NOMES_DE_PACOTES_OPCIONAIS);
 const livrosAbertos = {};
 document.addEventListener(
   'toggle',
@@ -355,21 +355,21 @@ function allBtn(packs, sis, a) {
 /* Inspiração de Bardo: o bardo dá o dado a um aliado (efeito com bi no token); o aliado soma depois de uma rolagem de d20 */
 let ultimaInspiracao = null;
 function biMeu() {
-  const t = typeof tokDaFicha === 'function' && tokDaFicha();
+  const t = typeof tokenDaFichaAberta === 'function' && tokenDaFichaAberta();
   return (t && efeitosDoToken(t).find(e => e.bi)) || null;
 }
 /* avisos do site (salvou, copiou, falta escolher...) usam estes sinais no lugar de um número: saem num cartão pequeno e não entram
    no Histórico, que é só de rolagens */
 const SINAIS_DE_AVISO = new Set(['✓', '—', '✗', '✕', '!', '❗', '🔗']);
-function show(r) {
+function mostraRolagem(r) {
   const aviso = SINAIS_DE_AVISO.has(r.total);
   if (SESSAO) {
     if (r.after && !r.after.kind) {
       COMBATE.pend = r.after.alvos && r.after.alvos.length ? { ...r.after, crit: r.nat === 20 || r.isCrit } : null;
-      setTimeout(iniRender, 0);
+      setTimeout(desenhaIniciativa, 0);
     } else if (r.aplica) {
       COMBATE.pend = null;
-      setTimeout(iniRender, 0);
+      setTimeout(desenhaIniciativa, 0);
     }
   }
   const el = $('#toast');
@@ -400,7 +400,7 @@ function show(r) {
             ` resistência</button>${podeNL(MAPA.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MAPA.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`)
         : ''
     }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
-  pendingDmg = r.after ? { ...r.after, crit: cr } : null;
+  danoEsperando = r.after ? { ...r.after, crit: cr } : null;
   {
     const bi = SESSAO && r.nat != null && typeof r.total === 'number' && biMeu();
     if (bi) {
@@ -412,7 +412,7 @@ function show(r) {
       el.appendChild(d);
     }
     // Inspiração em Combate (Colégio da Bravura): o dado também soma a uma rolagem de dano (40-ficha/192)
-    const bd = SESSAO && r.aplica && MAPA.dnPend && !MAPA.dnPend.cura && typeof inspEmCombate === 'function' && inspEmCombate();
+    const bd = SESSAO && r.aplica && MAPA.dnPend && !MAPA.dnPend.cura && typeof inspiracaoEmCombate === 'function' && inspiracaoEmCombate();
     if (bd) {
       const d = document.createElement('div');
       d.className = 'row';
@@ -448,15 +448,15 @@ function show(r) {
   if (!aviso) {
     historicoDeRolagens.unshift({ l: r.label, t: r.total, d: r.det, c: cr ? 20 : r.nat });
     historicoDeRolagens.length = Math.min(historicoDeRolagens.length, 50);
-    renderHist();
+    desenhaHistorico();
   }
   dados3dMostra(r.det);
-  if (SESSAO && typeof r.total === 'number' && !r.mudo) sesPublica(r);
+  if (SESSAO && typeof r.total === 'number' && !r.mudo) publicaNaMesa(r);
   clearTimeout(relogioDoAviso);
   relogioDoAviso = setTimeout(() => el.classList.remove('show'), r.after || r.aplica || r.fica ? 12000 : 4500);
 }
-let pendingDmg = null;
-function renderHist() {
+let danoEsperando = null;
+function desenhaHistorico() {
   $('#hist').innerHTML = historicoDeRolagens.length
     ? historicoDeRolagens
         .map(

@@ -5,7 +5,7 @@ function visaoDoInvisivel(t) {
   const v = t && (t.dados || {}).vinv;
   return v && v.on ? v : null;
 }
-function podeVerInv(t) {
+function podeVerInvocacao(t) {
   if (!SESSAO || SESSAO.souMestre || tokenEhMeu(t)) return true;
   const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
@@ -17,7 +17,7 @@ function podeVerInv(t) {
     return (Math.hypot(o.x - t.x, o.y - t.y) / cel) * m <= +v.r + 0.01;
   });
 }
-const tokenVisivel = t => !tokenInvisivel(t) || podeVerInv(t);
+const tokenVisivel = t => !tokenInvisivel(t) || podeVerInvocacao(t);
 const nomeVisto = t => (t ? (tokenVisivel(t) && planoVisivel(t) ? infoDoToken(t).nome : 'Criatura não vista') : '?');
 /* ---- planos de existência ---- */
 const PLANOS = [
@@ -66,7 +66,7 @@ function vinvAlcance(t) {
   });
 }
 /* ---- auras (paladino, Guardiões Espirituais…) ---- */
-function auraDef(t) {
+function auraDefesa(t) {
   const L = [];
   try {
     auraFontes(t).forEach(s => {
@@ -102,10 +102,10 @@ function auraDef(t) {
   return L;
 }
 const AURA_TX = /\b(na|dentro da) aura\b|aliados (na aura|a até|a \d|num raio)/i,
-  AURA_COND = { amedrontado: /^Aura de Coragem|^Aura de Proteção e Coragem/i, enfeiticado: /^Aura de Devoção/i };
+  AURAS_CONTRA_CONDICAO = { amedrontado: /^Aura de Coragem|^Aura de Proteção e Coragem/i, enfeiticado: /^Aura de Devoção/i };
 function auraMinha() {
-  const t = aoeMeuTok();
-  return t ? auraSvBonus(t) : { v: 0, n: '' };
+  const t = meuTokenNaCena();
+  return t ? auraSalvaguardaBonus(t) : { v: 0, n: '' };
 }
 /* ---- efeitos animados de magias e ataques ---- */
 const EFEITOS_VISUAIS = { L: [], raf: 0 };
@@ -119,7 +119,7 @@ function efeitosVisuaisLigados() {
   }
 }
 function fxAtaque(alvos, tipo, mag) {
-  const src = (MAPA.atkTok && MAPA.toks.get(MAPA.atkTok)) || (!SESSAO.souMestre ? aoeMeuTok() : null);
+  const src = (MAPA.atkTok && MAPA.toks.get(MAPA.atkTok)) || (!SESSAO.souMestre ? meuTokenNaCena() : null);
   const cel = tamanhoDaCelula();
   alvos.forEach(t => {
     if (!t) return;
@@ -129,7 +129,7 @@ function fxAtaque(alvos, tipo, mag) {
     else mostraEfeitoVisual({ k: 'slash', x: t.x, y: t.y, c: 'fis' });
   });
 }
-function planoAtk() {
+function planoAtaque() {
   const a = MAPA.atkTok && MAPA.toks.get(MAPA.atkTok);
   if (a) return planoDe(a);
   if (SESSAO && !SESSAO.souMestre) return meuPlano();

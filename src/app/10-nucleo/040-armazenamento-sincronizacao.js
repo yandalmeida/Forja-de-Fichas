@@ -122,7 +122,7 @@ for (const id in fichas) {
 const FAV = { k: {} };
 function fichaAvisa(id) {
   if (!SESSAO || !usuarioLogado) return;
-  const m = sesMembros.find(x => x.user_id === usuarioLogado.id),
+  const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id),
     f = fichas[id];
   if (!m || m.ficha_id !== id || !f) return;
   if (m.privada) {
@@ -141,7 +141,7 @@ const fmP = {};
 function fichaOuve(p) {
   if (!p || !SESSAO || p.u === (usuarioLogado || {}).id) return;
   {
-    const m = sesMembros.find(x => x.user_id === p.u);
+    const m = membrosDaMesa.find(x => x.user_id === p.u);
     if (m && m.privada) {
       if (!SESSAO.souMestre) return;
       /* ficha privada não manda os PV pelo canal da mesa: o mestre busca só ela */ clearTimeout(fmP[p.u]);
@@ -150,7 +150,7 @@ function fichaOuve(p) {
         try {
           const r = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: p.u });
           if (!r || r.error || !r.data || SESSAO !== S) return;
-          const n = sesMembros.find(x => x.user_id === p.u);
+          const n = membrosDaMesa.find(x => x.user_id === p.u);
           if (n && n.privada) {
             n.ficha = r.data;
             delete fichasEmCache[p.u];
@@ -164,9 +164,9 @@ function fichaOuve(p) {
   clearTimeout(fmT);
   fmT = setTimeout(
     () => {
-      if (SESSAO) sesPuxaMembros();
+      if (SESSAO) puxaMembros();
     },
-    Math.max(250, 3000 - (Date.now() - sesTM)) + Math.random() * 400
+    Math.max(250, 3000 - (Date.now() - relogioDosMembros)) + Math.random() * 400
   );
 }
 function enviaFicha(id) {
@@ -196,7 +196,7 @@ function enviaFicha(id) {
 /* ---- desfazer da própria ficha: PV, espaços, usos, itens gastos e concentração ----
    guarda como a ficha estava na gravação anterior. Dano que outra pessoa aplicou não entra: isso é com o mestre */
 const HISTORICO_DA_FICHA = { L: [], u: {}, mudo: 0 },
-  fhK = o => {
+  soNumerosEMarcas = o => {
     const r = {};
     Object.entries(o || {}).forEach(([k, v]) => {
       if (typeof v === 'number' && v) r[k] = v;
@@ -209,17 +209,17 @@ const retratoDaFicha = f => ({
   mo: JSON.stringify(f.morte || { s: 0, f: 0 }),
   co: f.conc || '',
   pu: +f.pactUsed || 0,
-  sl: fhK(f.slots),
-  rs: fhK(f.res),
-  hd: fhK(f.hd),
+  sl: soNumerosEMarcas(f.slots),
+  rs: soNumerosEMarcas(f.res),
+  hd: soNumerosEMarcas(f.hd),
   it: (f.itens || []).map(x => [x.n, +x.q || 0, +x.cg || 0]),
   mu: (f.magias || []).map(x => [x.nome, +(x.usos || {}).u || 0]),
   nv: (f.classes || []).reduce((a, x) => a + (+x.n || 0), 0),
   // Cyberpunk: o desfazer também volta a munição de cada arma (f.cp.armas[].mun)
   cm: ehCpr(f) ? ((f.cp || {}).armas || []).map(x => [x.n, +x.mun || 0]) : []
 });
-// PV máximo para o desfazer: o Cyberpunk tem conta própria (cpCalc)
-const fhPvMax = f => (ehCpr(f) && typeof cpCalc === 'function' ? cpCalc(f).pv : calc(f).pv);
+// PV máximo para o desfazer: o Cyberpunk tem conta própria (cpCalcula)
+const pvDaFichaPvMax = f => (ehCpr(f) && typeof cpCalcula === 'function' ? cpCalcula(f).pv : calcula(f).pv);
 const mesmoConteudo = (a, b) => JSON.stringify(a) === JSON.stringify(b),
   mesmosNomes = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
 function guardaParaDesfazer(f) {
@@ -256,7 +256,7 @@ function textoDaMudanca(E_) {
   if (R_.length) {
     let L = [];
     try {
-      L = recursosDaFicha(f, calc(f));
+      L = recursosDaFicha(f, calcula(f));
     } catch (e) {}
     R_.forEach(k => P.push((L.find(x => x.id === k) || {}).n || 'uso'));
   }
@@ -277,14 +277,14 @@ function textoDaMudanca(E_) {
   if (a.mo !== d.mo && !P.length) P.push('teste contra a morte');
   return P.slice(0, 3).join(', ') + (P.length > 3 ? ' e mais ' + (P.length - 3) : '') || 'mudança';
 }
-function fhAplica(E_, volta) {
+function pvDaFichaAplica(E_, volta) {
   const f = fichas[E_.id];
   if (!f || f.deleted) return;
   const a = volta ? E_.a : E_.d,
     d = volta ? E_.d : E_.a,
     n = (cur, x, y) => Math.max(0, (+cur || 0) + x - y);
   f.pv = f.pv || {};
-  f.pv.atual = Math.min(fhPvMax(f), n(f.pv.atual, a.at, d.at));
+  f.pv.atual = Math.min(pvDaFichaPvMax(f), n(f.pv.atual, a.at, d.at));
   {
     const armas = (f.cp || {}).armas || [];
     if (
@@ -333,7 +333,7 @@ function fhAplica(E_, volta) {
   if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
   HISTORICO_DA_FICHA.mudo++;
   try {
-    save(f);
+    salvaFicha(f);
   } finally {
     HISTORICO_DA_FICHA.mudo--;
   }
@@ -341,13 +341,13 @@ function fhAplica(E_, volta) {
     const t = MAPA.toks.get(E_.eco.t),
       x = volta ? E_.eco.a : E_.eco.d,
       y = volta ? E_.eco.d : E_.eco.a;
-    if (t && mesmoConteudo((t.dados || {}).eco, y)) mpDadosSalva(t, { eco: copiaFunda(x) });
+    if (t && mesmoConteudo((t.dados || {}).eco, y)) salvaDadosDoToken(t, { eco: copiaFunda(x) });
   }
   if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
-  if (SESSAO && view === 'sessao') mpToksRender();
+  if (SESSAO && view === 'sessao') desenhaMapaTokens();
 }
 /* a ação gasta junto volta junto */
-function fhEco(t, a, d) {
+function pvDaFichaEconomia(t, a, d) {
   if (!SESSAO || SESSAO.souMestre || !t || t.membro !== usuarioLogado.id) return;
   const fi = minhaFicha(),
     k = () => {
@@ -367,12 +367,12 @@ function desfazNaFicha(id) {
   const E_ = ultimaMudanca(id);
   if (!E_) return false;
   HISTORICO_DA_FICHA.L = HISTORICO_DA_FICHA.L.filter(x => x !== E_);
-  fhAplica(E_, true);
+  pvDaFichaAplica(E_, true);
   desenhaDesfazer();
   desfaz(
     '↶ Desfeito: ' + esc(textoDaMudanca(E_)),
     () => {
-      fhAplica(E_, false);
+      pvDaFichaAplica(E_, false);
       E_.t = Date.now();
       HISTORICO_DA_FICHA.L.push(E_);
       desenhaDesfazer();
@@ -383,7 +383,7 @@ function desfazNaFicha(id) {
   );
   return true;
 }
-const fhBt = f => {
+const pvDaFichaBotao = f => {
   if (soLeitura && f.id === ID_SO_LEITURA) return '';
   const u = ultimaMudanca(f.id);
   return u
@@ -393,37 +393,37 @@ const fhBt = f => {
     : '';
 };
 /* o mais recente entre mestre, mapa e ficha */
-function hzUlt() {
+function horizonteUltimo() {
   if (!SESSAO) return null;
   const L = [],
-    d = dsfUlt(),
+    d = desfazerUltimo(),
     o = objetosParaDesfazer(),
     f = !SESSAO.souMestre && minhaFicha(),
     u = f && ultimaMudanca(f.id);
-  if (d) L.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: dsfTx(d), fn: () => dsfVolta(1) });
+  if (d) L.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: desfazerTexto(d), fn: () => desfazerVolta(1) });
   if (o.length) L.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: desfazObjeto });
   if (u) L.push({ t: u.t, tx: textoDaMudanca(u), fn: () => desfazNaFicha(f.id) });
   return L.sort((a, b) => b.t - a.t)[0] || null;
 }
-let hzT = 0;
+let relogioDoHistorico = 0;
 function desenhaDesfazer() {
-  clearTimeout(hzT);
-  hzT = setTimeout(() => {
+  clearTimeout(relogioDoHistorico);
+  relogioDoHistorico = setTimeout(() => {
     document.querySelectorAll('[data-a=obvolta]').forEach(b => (b.disabled = !objetosParaDesfazer().length));
-    if (SESSAO && view === 'sessao' && abaDaSessao === 'mapa') iniRender();
+    if (SESSAO && view === 'sessao' && abaDaSessao === 'mapa') desenhaIniciativa();
   }, 80);
 }
-function save(f) {
+function salvaFicha(f) {
   if (soLeitura && f.id === ID_SO_LEITURA) return;
   try {
     guardaParaDesfazer(f);
   } catch (e) {}
   try {
     if (SESSAO && usuarioLogado) {
-      const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+      const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
       if (m && m.ficha_id === f.id) {
-        clearTimeout(save._pv);
-        save._pv = setTimeout(() => {
+        clearTimeout(salvaFicha._pv);
+        salvaFicha._pv = setTimeout(() => {
           try {
             if (!m.privada)
               mandaParaMesa('pvf', {
@@ -437,7 +437,7 @@ function save(f) {
                 pu: +f.pactUsed || 0,
                 rs: f.res || {}
               });
-            if (view === 'sessao' && abaDaSessao === 'mapa') mpToksRender();
+            if (view === 'sessao' && abaDaSessao === 'mapa') desenhaMapaTokens();
           } catch (e) {}
         }, 200);
       }
@@ -445,11 +445,11 @@ function save(f) {
   } catch (e) {}
   /* resumo de vida e defesa: o que os colegas veem quando a ficha é privada (banco/2026-12-21_pv_publico.sql) */ try {
     if (ehCpr(f)) {
-      const c = cpCalc(f),
+      const c = cpCalcula(f),
         A = f.cp.armad;
       f.pvPub = { a: Math.max(0, +f.pv.atual || 0), m: c.pv, t: 0, ca: A.corpo && A.corpo.k ? +A.corpo.pbAt || 0 : 0 };
     } else {
-      const c = calc(f);
+      const c = calcula(f);
       f.pvPub = { a: Math.max(0, +f.pv.atual || 0), m: c.pv, t: Math.max(0, +f.pv.temp || 0), ca: c.ca };
     }
   } catch (e) {}
@@ -463,7 +463,7 @@ function save(f) {
   gravaNoAparelho();
   clearTimeout(relogiosDeEnvio[f.id]);
   relogiosDeEnvio[f.id] = setTimeout(() => enviaFicha(f.id), 700);
-  if (SESSAO) concMudou(f);
+  if (SESSAO) concentracaoMudou(f);
 }
 aoIniciar(async () => {
   try {
@@ -487,11 +487,11 @@ aoIniciar(async () => {
   }
 });
 /* biblioteca do banco: vem junto com o site; se falhar, usa a CDN */
-let supaP = null;
-function supaLib() {
+let supabaseP = null;
+function supabaseLib() {
   if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
-  return (supaP =
-    supaP ||
+  return (supabaseP =
+    supabaseP ||
     scriptPoe(window.SUPA_URL || 'lib/supabase.js')
       .then(() => {
         if (!window.supabase || !window.supabase.createClient) throw 0;
@@ -499,7 +499,7 @@ function supaLib() {
       })
       .catch(() => import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'))
       .catch(e => {
-        supaP = null;
+        supabaseP = null;
         throw e;
       }));
 }
@@ -596,18 +596,18 @@ function dadosEspera(a, fn) {
    todo dado do banco e do canal ao vivo passa por aqui antes de entrar no app. Texto livre (nome, notas,
    descrições) fica como está, porque as telas já o protegem com esc(). Números, identificadores, cores e
    imagens não podem trazer aspas nem sinais de HTML. O teste injecao.py cobre cada campo */
-const SEG_TIRA = new Set(
+const CAMPOS_NUMERICOS_SEGUROS = new Set(
     (
       'id x y x0 y0 x1 y1 r r2 r3 cd dc v w h sv ca ac q cg cgm max min atual temp hp tam ' +
       'alt ex exa insp p u k lv nv ts larg rest iv tema_v esc cel ox oy m int nat secreta ' +
       'oculto'
     ).split(' ')
   ),
-  SEG_SUB = new Set('attr fx pv pts slots res usos grade a b morte moedas hd'.split(' ')),
-  SEG_IMG = new Set('img img2 mini foto fundo retrato'.split(' '));
-const segTira = v => (typeof v === 'string' ? v.replace(/[<>"'`]/g, '') : v),
-  segImg = v => (typeof v === 'string' && /[<>"'`\\\n]/.test(v) ? '' : v),
-  segCor = v => (typeof v === 'string' && !/^[#\w(),.% \/-]*$/.test(v) ? '' : v);
+  SUBCAMPOS_NUMERICOS_SEGUROS = new Set('attr fx pv pts slots res usos grade a b morte moedas hd'.split(' ')),
+  CAMPOS_DE_IMAGEM_SEGUROS = new Set('img img2 mini foto fundo retrato'.split(' '));
+const textoSeguro = v => (typeof v === 'string' ? v.replace(/[<>"'`]/g, '') : v),
+  soImagemSegura = v => (typeof v === 'string' && /[<>"'`\\\n]/.test(v) ? '' : v),
+  soCorSegura = v => (typeof v === 'string' && !/^[#\w(),.% \/-]*$/.test(v) ? '' : v);
 function seguro(o, sub, n = 0) {
   if (!o || typeof o !== 'object' || n > 14) return o;
   for (const k in o) {
@@ -615,13 +615,13 @@ function seguro(o, sub, n = 0) {
     if (v && typeof v === 'object') {
       if (k === 'classes' && Array.isArray(v))
         v.forEach(c => {
-          if (c && typeof c === 'object') c.n = segTira(c.n);
+          if (c && typeof c === 'object') c.n = textoSeguro(c.n);
         });
-      seguro(v, sub || SEG_SUB.has(k), n + 1);
+      seguro(v, sub || SUBCAMPOS_NUMERICOS_SEGUROS.has(k), n + 1);
     } else if (typeof v === 'string') {
-      if (SEG_IMG.has(k)) o[k] = segImg(v);
-      else if (k === 'cor') o[k] = segCor(v);
-      else if (sub || SEG_TIRA.has(k)) o[k] = segTira(v);
+      if (CAMPOS_DE_IMAGEM_SEGUROS.has(k)) o[k] = soImagemSegura(v);
+      else if (k === 'cor') o[k] = soCorSegura(v);
+      else if (sub || CAMPOS_NUMERICOS_SEGUROS.has(k)) o[k] = textoSeguro(v);
     }
   }
   return o;
@@ -702,7 +702,7 @@ function ligarNuvem(db, me) {
         gravaNoAparelho();
         if (view === 'inicio') renderHome();
         else if (view === 'ficha' && curCh && Date.now() - ultimaEdicao > 4000) renderFicha();
-        else if ((view === 'sessoes' || view === 'sessao') && typeof sesFichasAtualiza === 'function') sesFichasAtualiza();
+        else if ((view === 'sessoes' || view === 'sessao') && typeof mesaFichasAtualiza === 'function') mesaFichasAtualiza();
       }
     },
     () => mostraSincronia('erro')
@@ -725,7 +725,7 @@ function ligarNuvem(db, me) {
       if (!(snap.metadata && snap.metadata.fromCache))
         for (const id in CRIACOES) if (!(id in seen) || (CRIACOES[id].updatedAt || 0) > seen[id]) enviaCriacao(id);
       if (ch) {
-        persistHB();
+        gravaCriacoes();
         registraCriacoes();
         if (view === 'oficina') renderOficina();
       }
@@ -736,7 +736,7 @@ function ligarNuvem(db, me) {
 /* ---------- Nuvem própria (Supabase), ativada pelo config.js ---------- */
 let SUPABASE = null,
   usuarioLogado = null;
-function supaDB(sb, uid) {
+function bancoDaConta(sb, uid) {
   const kindOf = p => (p.includes('/lists/hb') ? 'hb' : 'ficha');
   return {
     doc(p) {
@@ -812,7 +812,7 @@ const RECUPERACAO_DE_SENHA = (() => {
   return '';
 })();
 function senhaNovaModal() {
-  modal(
+  abreJanela(
     '<h3>Crie uma senha nova</h3><p class="mute" style="margin-top:0">Você entrou pelo link do e-mail. Escolha a senha que vai usar daqui em diante.</p>' +
       '<label for="rs-s1">Nova senha</label><input id="rs-s1" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">' +
       '<label for="rs-s2" style="margin-top:8px">Repita a nova senha</label><input id="rs-s2" type="password" autocomplete="new-password">' +
@@ -830,12 +830,12 @@ function limparEnderecoDaRecuperacao() {
   if (/access_token|type=recovery|error_code/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#inicio');
 }
 /* manda o e-mail com o link para criar senha nova (mesma resposta exista ou não a conta, para não revelar quem tem cadastro) */
-async function iniciarSupa() {
+async function iniciaSupabase() {
   const N = window.NUVEM;
   if (!N || !N.url || !N.chave || (window.claude && claude.use)) return marcaVisitante(false);
   $('#contaBtn').hidden = false;
   try {
-    const lib = window.__supaMock || (await supaLib());
+    const lib = window.__supaMock || (await supabaseLib());
     SUPABASE = sbLimpo(
       lib.createClient(
         String(N.url)
@@ -848,7 +848,7 @@ async function iniciarSupa() {
     if (typeof viradaDoHub === 'function') await viradaDoHub(); // 30-telas/015: uma saída geral no lançamento do hub
     const { data } = await SUPABASE.auth.getSession();
     if (data && data.session) {
-      entrouSupa(data.session.user);
+      entrouSupabase(data.session.user);
       if (RECUPERACAO_DE_SENHA === 'trocar') {
         limparEnderecoDaRecuperacao();
         senhaNovaModal();
@@ -866,9 +866,9 @@ async function iniciarSupa() {
       } catch (e) {}
       // visitante novo vê a apresentação da Forja (30-telas/015-hub); a caixa de entrar abre pelo "Começar a forjar"
       if (!sc) marcaVisitante(true); // 30-telas/015: fica na apresentação até entrar ou seguir sem conta
-      if (!sc && !location.hash.slice(1)) go('entrada');
+      if (!sc && !location.hash.slice(1)) vaiPara('entrada');
       else if (!sc && !location.hash.startsWith('#ver/') && telaDoVisitante(location.hash.slice(1).split('/')[0]) !== location.hash.slice(1).split('/')[0])
-        route();
+        abreRota();
       else if (!sc && !location.hash.startsWith('#ver/') && location.hash !== '#entrada') loginTela();
     }
   } catch (e) {
@@ -878,7 +878,7 @@ async function iniciarSupa() {
   }
 }
 const apelidoDe = u => (u && u.user_metadata && u.user_metadata.nick) || '';
-function entrouSupa(u) {
+function entrouSupabase(u) {
   if (TV) {
     ligaTv(u);
     return;
@@ -891,7 +891,7 @@ function entrouSupa(u) {
     }, 600);
   contaPinta();
   PFpuxa();
-  ligarNuvem(supaDB(SUPABASE, u.id), u.id);
+  ligarNuvem(bancoDaConta(SUPABASE, u.id), u.id);
   let sid = null;
   try {
     sid = localStorage.getItem(CHAVE_DA_SESSAO);
@@ -902,7 +902,7 @@ function entrouSupa(u) {
     });
   else if (view === 'sessao' || view === 'sessoes') renderSessao();
   // quem tem conta começa na página principal da Forja (30-telas/015-hub), a menos que o endereço peça outra tela
-  if (!location.hash.slice(1) || view === 'entrada') go('hub');
+  if (!location.hash.slice(1) || view === 'entrada') vaiPara('hub');
   else if (view === 'hub') renderHub();
 }
 let modoDoLogin = 'entrar'; /* APP_VER fica em src/app/00-versao/010-versao.js */
@@ -953,16 +953,16 @@ function fecharLogin() {
 }
 function contaModal() {
   if (!SUPABASE) {
-    show({ label: 'Conta', total: '—', det: 'Sem conexão com o servidor. Verifique a internet.' });
+    mostraRolagem({ label: 'Conta', total: '—', det: 'Sem conexão com o servidor. Verifique a internet.' });
     return;
   }
   if (usuarioLogado) {
-    go('conta');
+    vaiPara('conta');
     return;
   }
   // na apresentação só existe uma caixa de entrar, a do visual dela
   if (visitante) return loginTela('entrar');
-  modal(
+  abreJanela(
     `<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho.` +
       ` As fichas que já estão neste navegador vão para a sua conta.</p>
  <div>` +
@@ -977,7 +977,7 @@ function contaModal() {
       `<button class="btn ghost sm" data-a="esquecisenha" style="margin-top:8px">Esqueci minha senha</button>`
   );
 }
-async function authSupa(novo) {
+async function authSupabase(novo) {
   const e = $('#cx-e').value.trim().toLowerCase(),
     pw = $('#cx-s').value,
     msg = $('#cx-msg');
@@ -1023,12 +1023,12 @@ async function authSupa(novo) {
         : 'Não foi possível entrar.';
       return;
     }
-    closeModal();
+    fechaJanela();
     fecharLogin();
-    entrouSupa(r.data.session.user);
-    show({ label: 'Conta', total: '✓', det: 'Conectado. Suas fichas agora ficam salvas na nuvem.' });
+    entrouSupabase(r.data.session.user);
+    mostraRolagem({ label: 'Conta', total: '✓', det: 'Conectado. Suas fichas agora ficam salvas na nuvem.' });
   } catch (err) {
     msg.textContent = 'Não foi possível conectar. Verifique a internet.';
   }
 }
-aoIniciar(() => iniciarSupa().finally(soltaCliqueGuardado));
+aoIniciar(() => iniciaSupabase().finally(soltaCliqueGuardado));

@@ -1,8 +1,8 @@
 const modoDaReacao = (f, n) => ((f && f.reaM) || {})[String(n).replace(/ (no ataque|no dano|com espaço.*|sem espaço)$/, '')] || '';
-const REA_PERG = /^(Retaliação|Contra-ataque|Sentinela|Ataque Reativo|Matador de Magos)$/;
-const reaSel = (n, v) =>
+const REACAO_PERG = /^(Retaliação|Contra-ataque|Sentinela|Ataque Reativo|Matador de Magos)$/;
+const reacaoSelecionado = (n, v) =>
   `<select data-ream="${esc(n)}" aria-label="Próximas vezes: ${esc(n)}">` +
-  [['', 'Perguntar'], ...(REA_PERG.test(n) ? [] : [['s', 'Usar sempre']]), ['n', 'Não oferecer']]
+  [['', 'Perguntar'], ...(REACAO_PERG.test(n) ? [] : [['s', 'Usar sempre']]), ['n', 'Não oferecer']]
     .map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`)
     .join('') +
   `</select>`;
@@ -19,7 +19,7 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
     go();
     return;
   }
-  closeModal();
+  fechaJanela();
   const R = await pedeReacao('cm', { a: t.id, n: nome, nv: +nv, prof, raiz: raiz || t.id }, L, 'Conjurando ' + nome + '…');
   if (!SESSAO) return;
   if (!R) {
@@ -50,14 +50,14 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
     det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${comSinal(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+r.dc}`;
   }
   const tx = (parou ? nome + ' foi interrompida' : nome + ' segue normalmente') + (parou && r.sis !== '2014' ? ' e o espaço de magia não foi gasto' : '');
-  sesPublica({ label: quem + ' · ⚡ Contramágica contra ' + nome, total: tot, det: esc(det + ' · ' + tx) });
+  publicaNaMesa({ label: quem + ' · ⚡ Contramágica contra ' + nome, total: tot, det: esc(det + ' · ' + tx) });
   if (!parou) {
-    sesAvisoTxt('✦ ' + quem + ' tentou Contramágica: ' + tx + '.');
+    avisaNaMesa('✦ ' + quem + ' tentou Contramágica: ' + tx + '.');
     go();
     return;
   }
   perde(r.sis !== '2014');
-  show({ label: '⚡ Contramágica de ' + quem, total: tot, det: esc(det) + '<br><b>' + esc(tx) + '.</b>', mudo: 1 });
+  mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: esc(det) + '<br><b>' + esc(tx) + '.</b>', mudo: 1 });
 }
 const esperasDaReacao = new Map();
 function opcoesDeAjuda(E, t, it) {
@@ -66,7 +66,7 @@ function opcoesDeAjuda(E, t, it) {
     c = K.c;
   if (!f || !c || !(it.v > 0)) return [];
   const eu = E.id === t.id,
-    d = eu ? 0 : tokMetros(E, t),
+    d = eu ? 0 : metrosEntre(E, t),
     q = it.q,
     ca = q && q.ca != null ? +q.ca : null,
     S = q && q.s && MAPA.toks.get(q.s),
@@ -135,7 +135,7 @@ function opcoesDeAjuda(E, t, it) {
     else if (!eu && /^Escudo Espiritual$/i.test(n) && (f.dmgX || {}).furia) {
       const e = (l >= 14 ? 4 : l >= 10 ? 3 : 2) + 'd6';
       poe(n, 9, 'reduz ' + e, red(e));
-    } else if (/^Palavras (Cortantes|de Interrupção)$/i.test(n) && S && opostos(S, E) && tokMetros(E, S) <= 18.01) {
+    } else if (/^Palavras (Cortantes|de Interrupção)$/i.test(n) && S && opostos(S, E) && metrosEntre(E, S) <= 18.01) {
       const g = res(/^Inspiração de Bardo/i),
         m = g && String(g.r.roll || '').match(/1d(\d+)/);
       if (m && g.sobra > 0 && !vis.has(n)) {
@@ -203,14 +203,14 @@ function opcoesDeAjuda(E, t, it) {
   });
   return O.filter(o => modoDaReacao(f, o.n) !== 'n');
 }
-const MMC = new Map();
-function monMagias(m) {
+const MODELOS_DE_MONSTRO = new Map();
+function monstroMagias(m) {
   if (!m) return null;
   for (const g of ['ac', 'tr', 'bo', 're'])
     for (const x of m[g] || []) {
       if (!/conjura/i.test(x.n || '') || !/:/.test(x.t || '')) continue;
       const s = String(x.t).replace(/<[^>]+>/g, ' ');
-      if (MMC.has(s)) return MMC.get(s);
+      if (MODELOS_DE_MONSTRO.has(s)) return MODELOS_DE_MONSTRO.get(s);
       const cd = +(s.match(/CD[^\d.;:]{0,60}(\d+)/i) || [])[1] || 0,
         ak = +(s.match(/\+\s?(\d+)[^.;:)]{0,20}(?:acertar|ataque|atingir)/i) || [])[1] || (cd ? cd - 8 : 0),
         L = [];
@@ -245,24 +245,24 @@ function monMagias(m) {
       });
       if (!L.length) continue;
       const R_ = { cd, ak, L };
-      MMC.set(s, R_);
+      MODELOS_DE_MONSTRO.set(s, R_);
       return R_;
     }
   return null;
 }
-const monMgUso = (t, x) => +(usosDoToken(t).dia || {})['mg.' + x.k] || 0,
-  monMgLivre = (t, x) => !x.max || monMgUso(t, x) < x.max;
-function monMgHTML(h) {
+const monstroMagiaUso = (t, x) => +(usosDoToken(t).dia || {})['mg.' + x.k] || 0,
+  monstroMagiaLivre = (t, x) => !x.max || monstroMagiaUso(t, x) < x.max;
+function monstroMagiaHTML(h) {
   const t = tokenDoMonstro(h.id);
   if (!t || !podeMexerNoToken(t)) return '';
-  const G = monMagias(h);
+  const G = monstroMagias(h);
   if (!G || !G.L.length) return '';
   return (
     `<div class="chips" style="margin:6px 0">` +
     G.L.map(
       (x, i) =>
-        `<button class="chip" data-a="moncast" data-id="${esc(t.id)}" data-v="${i}"${monMgLivre(t, x) ? '' : ' style="opacity:.5"'} title="${esc(x.ob)}">✦` +
-        ` ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}${x.max ? ' <small>' + (x.max - monMgUso(t, x)) + '/' + x.max + '</small>' : ''}</button>`
+        `<button class="chip" data-a="moncast" data-id="${esc(t.id)}" data-v="${i}"${monstroMagiaLivre(t, x) ? '' : ' style="opacity:.5"'} title="${esc(x.ob)}">✦` +
+        ` ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}${x.max ? ' <small>' + (x.max - monstroMagiaUso(t, x)) + '/' + x.max + '</small>' : ''}</button>`
     ).join('') +
     `</div>`
   );

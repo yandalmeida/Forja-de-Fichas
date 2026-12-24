@@ -1,13 +1,13 @@
-function aoeIniciar(o) {
+function comecaArea(o) {
   if (!SESSAO || !$('#mapa') || !o || !o.m) return false;
   const mm = +gradeDoMapa().m || 1.5,
     L = (o.m / mm) * tamanhoDaCelula();
-  const t = o.livre || o.muro ? null : o.tok ? MAPA.toks.get(o.tok) : aoeMeuTok();
+  const t = o.livre || o.muro ? null : o.tok ? MAPA.toks.get(o.tok) : meuTokenNaCena();
   MAPA.areaAb = MAPA.desAb = MAPA.notaAb = MAPA.regua = false;
   MAPA.murAb = false;
   MAPA.tpAb = false;
   MAPA.tpA = null;
-  closeModal();
+  fechaJanela();
   const volta = { fr: FICHA_RAPIDA.ab || !!o.frEra, ini: MAPA.iniAb };
   if (FICHA_RAPIDA.ab) fechaFichaRapida(true);
   MAPA.sel = null;
@@ -15,9 +15,9 @@ function aoeIniciar(o) {
   MAPA.selH = '';
   if (MAPA.msel) MAPA.msel = new Set();
   MAPA.iniAb = false;
-  mpSelRender();
-  if (typeof mselRender === 'function') mselRender();
-  iniRender();
+  desenhaMapaSelecionado();
+  if (typeof desenhaSelecao === 'function') desenhaSelecao();
+  desenhaIniciativa();
   MAPA.selTool = false;
   MAPA.grp = null;
   MAPA.aoe = {
@@ -45,8 +45,8 @@ function aoeIniciar(o) {
   }
   if ((A.f === 'cone' || A.f === 'linha') && t) posicionaArea({ x: c.x + L, y: c.y });
   renderSessaoBar();
-  aoeBoxRender();
-  mpObjsRender();
+  desenhaAreaCaixa();
+  desenhaMapaObjetos();
   const el = $('#mapa');
   if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   return true;
@@ -94,19 +94,19 @@ function posicionaArea(w) {
     A.a = { x: w.x, y: w.y };
     A.b = { x: w.x + L, y: w.y };
   }
-  mpObjsRender();
-  aoeBoxRender();
+  desenhaMapaObjetos();
+  desenhaAreaCaixa();
 }
 /* de onde a área sai: paredes protegem quem está atrás. Muralhas, cubos soltos, áreas que ficam no mapa e magias que contornam cantos não usam */
 const areaTemOrigem = A =>
   A && A.a && regraLigada('alc') && !A.muro && !A.livre && !A.z && !A.zmov && !A.canto && ['circ', 'cone', 'linha'].includes(A.f)
     ? { id: '_org', x: A.a.x, y: A.a.y, tam: 0.1 }
     : null;
-const aoeTapa = t => {
+const areaTapa = t => {
   const o = areaTemOrigem(MAPA.aoe);
   return !!o && cobertura(o, t, 1) === 9;
 };
-const svCobre = (t, sv) => {
+const salvaguardaCobre = (t, sv) => {
   const o = sv && sv.dados.org;
   return sv && sv.dados.at === 'des' && o && regraLigada('alc') ? cobertura({ id: '_org', x: +o.x, y: +o.y, tam: 0.1 }, t, 1) % 9 : 0;
 };
@@ -131,10 +131,10 @@ function alvosDaArea(todos) {
       }
       return false;
     })
-    .filter(t => A.zmov || !altFora(A, t))
-    .filter(t => todos || !aoeTapa(t));
+    .filter(t => A.zmov || !alturaFora(A, t))
+    .filter(t => todos || !areaTapa(t));
 }
-function aoeBoxHTML() {
+function areaCaixaHTML() {
   const A = MAPA.aoe;
   if (!A) return '';
   const L = alvosDaArea(),
@@ -191,17 +191,17 @@ function devolveArea(A, cancel) {
   if (!A || !A.volta) return;
   if (A.volta.ini) {
     MAPA.iniAb = true;
-    iniRender();
+    desenhaIniciativa();
   }
   if (cancel && A.volta.fr && !FICHA_RAPIDA.ab) abreFichaRapida();
 }
-function aoeBoxRender() {
+function desenhaAreaCaixa() {
   const b = $('#mpAoeBox');
-  if (b) b.innerHTML = aoeBoxHTML();
+  if (b) b.innerHTML = areaCaixaHTML();
 }
 /* ---- seleção múltipla ---- */
 MAPA.msel = new Set();
-const mselObjs = () =>
+const selecaoObjetos = () =>
   [...OBJETOS_DA_MESA.m.values()].filter(
     o =>
       o.dados &&
@@ -234,20 +234,20 @@ function caixaDoObjeto(o) {
   }
   return { x0, y0, x1, y1 };
 }
-function mselObjEm(w) {
-  const L = mselObjs().filter(o => {
+function selecaoObjEm(w) {
+  const L = selecaoObjetos().filter(o => {
     const b = caixaDoObjeto(o),
       m = 8 / (MAPA.vw.z || 1);
     return w.x >= b.x0 - m && w.x <= b.x1 + m && w.y >= b.y0 - m && w.y <= b.y1 + m;
   });
   return L.length ? 'ob:' + L[L.length - 1].id : null;
 }
-function mselTog(k) {
+function selecaoTog(k) {
   if (MAPA.msel.has(k)) MAPA.msel.delete(k);
   else MAPA.msel.add(k);
-  mselRender();
+  desenhaSelecao();
 }
-function mselFecha(sb) {
+function selecaoFecha(sb) {
   const x0 = Math.min(sb.a.x, sb.b.x),
     x1 = Math.max(sb.a.x, sb.b.x),
     y0 = Math.min(sb.a.y, sb.b.y),
@@ -261,7 +261,7 @@ function mselFecha(sb) {
     const t = MAPA.toks.get(el.dataset.tok);
     if (t && t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1) S.add('tk:' + t.id);
   });
-  mselObjs().forEach(o => {
+  selecaoObjetos().forEach(o => {
     const b = caixaDoObjeto(o),
       cx = (b.x0 + b.x1) / 2,
       cy = (b.y0 + b.y1) / 2;
@@ -269,7 +269,7 @@ function mselFecha(sb) {
   });
   MAPA.msel = S;
 }
-function mselItens() {
+function selecaoItens() {
   const T = [],
     O = [];
   MAPA.msel.forEach(k => {
@@ -284,14 +284,14 @@ function mselItens() {
   });
   return { T, O };
 }
-function mselSnap() {
-  const { T, O } = mselItens();
+function selecaoEncaixe() {
+  const { T, O } = selecaoItens();
   return {
     T: T.filter(t => podeMexerNoToken(t) && !(t.dados && t.dados.trava) && podeAndar(t)).map(t => ({ id: t.id, x: t.x, y: t.y })),
     O: O.filter(podeMexerNoObjeto).map(o => ({ id: o.id, d: clone(o.dados) }))
   };
 }
-function mselMove(d, dx, dy) {
+function selecaoMove(d, dx, dy) {
   const n = clone(d);
   if (n.a) n.a = { x: n.a.x + dx, y: n.a.y + dy };
   if (n.b) n.b = { x: n.b.x + dx, y: n.b.y + dy };
@@ -302,7 +302,7 @@ function mselMove(d, dx, dy) {
   }
   return n;
 }
-function mselArrasta(dx, dy) {
+function selecaoArrasta(dx, dy) {
   const g = MAPA.gd;
   if (!g) return;
   g.it.T.forEach(s => {
@@ -315,17 +315,17 @@ function mselArrasta(dx, dy) {
   });
   g.it.O.forEach(s => {
     const o = OBJETOS_DA_MESA.m.get(s.id);
-    if (o) o.dados = mselMove(s.d, dx, dy);
+    if (o) o.dados = selecaoMove(s.d, dx, dy);
   });
   g.dx = dx;
   g.dy = dy;
-  mpObjsRender();
+  desenhaMapaObjetos();
   if (typeof notasRender === 'function') notasRender();
-  mselRender();
+  desenhaSelecao();
 }
-async function mselSoltar(g, cancel) {
+async function selecaoSoltar(g, cancel) {
   if (cancel) {
-    mselArrasta(0, 0);
+    selecaoArrasta(0, 0);
     return;
   }
   for (const s of g.it.T) {
@@ -334,21 +334,21 @@ async function mselSoltar(g, cancel) {
     t.x = Math.max(0, Math.min(larguraDoMapa(), t.x));
     t.y = Math.max(0, Math.min(alturaDoMapa(), t.y));
     encaixaNaGrade(t);
-    if (!movConta(t, s.x, s.y)) continue;
+    if (!movimentoConta(t, s.x, s.y)) continue;
     zonaAndou(t, s.x, s.y);
     posicionaToken(t);
     mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
     gravaColunasDoToken(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() }).then(r => {
-      if (r && r.error) sesAvisoTxt('Não foi possível mover: ' + r.error.message);
+      if (r && r.error) avisaNaMesa('Não foi possível mover: ' + r.error.message);
     });
   }
   for (const s of g.it.O) {
     const o = OBJETOS_DA_MESA.m.get(s.id);
-    if (o) gravaObjeto({ ...o, dados: mselMove(s.d, g.dx || 0, g.dy || 0) });
+    if (o) gravaObjeto({ ...o, dados: selecaoMove(s.d, g.dx || 0, g.dy || 0) });
   }
-  mselRender();
+  desenhaSelecao();
 }
-function mselRender() {
+function desenhaSelecao() {
   const s = $('#mapaMsel');
   if (s) {
     const w = larguraDoMapa(),
@@ -358,7 +358,7 @@ function mselRender() {
     s.setAttribute('height', h);
     s.setAttribute('viewBox', `0 0 ${w} ${h}`);
     let x = '';
-    mselItens().O.forEach(o => {
+    selecaoItens().O.forEach(o => {
       const b = caixaDoObjeto(o);
       x +=
         `<rect x="${b.x0 - 6}" y="${b.y0 - 6}" width="${b.x1 - b.x0 + 12}" height="${b.y1 - b.y0 + 12}" fill="none" stroke="#22d3ee" stroke-width="${2 / z}"` +
@@ -375,11 +375,11 @@ function mselRender() {
   }
   document.querySelectorAll('#mapaToks .tok').forEach(el => el.classList.toggle('msel', MAPA.msel.has('tk:' + el.dataset.tok)));
   const bx = $('#mpMselBox');
-  if (bx) bx.innerHTML = mselBoxHTML();
+  if (bx) bx.innerHTML = selecaoCaixaHTML();
 }
-function mselBoxHTML() {
+function selecaoCaixaHTML() {
   if (!MAPA.msel || !MAPA.msel.size || !SESSAO) return '';
-  const { T, O } = mselItens(),
+  const { T, O } = selecaoItens(),
     M = SESSAO.souMestre,
     podeT = T.filter(podeMexerNoToken),
     podeO = O.filter(podeMexerNoObjeto);
@@ -419,7 +419,7 @@ function mselBoxHTML() {
     `</div>`
   );
 }
-function mpAreaCria(d) {
+function mapaAreaCria(d) {
   const o = {
     id: 'ar' + uid(),
     tipo: 'area',
@@ -433,7 +433,7 @@ function mpAreaCria(d) {
   };
   anotaDesfazer('área', () => gravaObjeto(o));
 }
-function mpAreaCard(o) {
+function mapaAreaCard(o) {
   const G = geometriaDaArea(o.dados),
     alv = [...MAPA.toks.values()].filter(t => (SESSAO.souMestre || !t.oculto) && areaContem(G, t.x, t.y)).map(t => infoDoToken(t).nome);
   return (
@@ -450,14 +450,14 @@ function mpAreaCard(o) {
         : '') +
       `<button` +
       ` class="x" data-a="mpdesel" aria-label="Fechar">×</button>`) +
-    (`</div>${o.dados.z ? `<p style="margin:8px 0 0;font-size:13px">🌀 <b>${esc(o.dados.z.n || '')}</b> ${esc(zonaTxt(o.dados.z))}</p>` : ''}<p` +
+    (`</div>${o.dados.z ? `<p style="margin:8px 0 0;font-size:13px">🌀 <b>${esc(o.dados.z.n || '')}</b> ${esc(zonaTexto(o.dados.z))}</p>` : ''}<p` +
       (` style="margin:8px 0 0;font-size:14px">` +
         (alv.length ? '<b>Dentro da área:</b> ' + alv.map(esc).join(', ') : '<span class="mute">Nenhum token dentro.</span>') +
         `</p>`)) +
     `</div>`
   );
 }
-function mpAreaBoxHTML() {
+function mapaAreaCaixaHTML() {
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">` +
     (`<div class="seg" style="width:auto">` +
@@ -547,7 +547,7 @@ function distanciaAoSegmento(px, py, a, b) {
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
 }
-function desDist(d, x, y) {
+function desDistancia(d, x, y) {
   const P = d.pts || [];
   if (d.k === 'livre') {
     let m = 1e9;
@@ -574,11 +574,11 @@ function desDist(d, x, y) {
 function desApagaEm(w) {
   const z = MAPA.vw.z || 1,
     L = [...OBJETOS_DA_MESA.m.values()].filter(
-      o => o.tipo === 'des' && noAndarAtual(o) && podeMexerNoObjeto(o) && desDist(o.dados, w.x, w.y) <= (+o.dados.w || 6) / 2 + 10 / z
+      o => o.tipo === 'des' && noAndarAtual(o) && podeMexerNoObjeto(o) && desDistancia(o.dados, w.x, w.y) <= (+o.dados.w || 6) / 2 + 10 / z
     );
   if (L.length) anotaDesfazer('borracha', () => apagaObjetos(L.map(o => o.id)), true);
 }
-function mpDesBoxHTML() {
+function mapaDesCaixaHTML() {
   const f = MAPA.desF || 'livre';
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">` +
@@ -629,7 +629,7 @@ const gatilhoPega = (d, x, y) => {
   const r = (tamanhoDaCelula() * (+d.q || 1)) / 2;
   return Math.abs(x - d.x) < r && Math.abs(y - d.y) < r;
 };
-function gatVe(t0, x, y) {
+function gatilhoVe(t0, x, y) {
   if (!SESSAO || !SESSAO.souMestre || !t0 || !isFinite(x) || !isFinite(y)) return;
   const t = { x, y },
     a = gatilhosPisados.get(t0.id),
@@ -641,7 +641,7 @@ function gatVe(t0, x, y) {
   let pri = null;
   for (const o of L) {
     const d = o.dados;
-    if ((d.quem !== 'todos' && !t0.membro) || (alturaDe(t0) > 0 && !d.voo) || !gatPlano(o, t0) || gatilhoPega(d, a[0], a[1])) continue;
+    if ((d.quem !== 'todos' && !t0.membro) || (alturaDe(t0) > 0 && !d.voo) || !gatilhoPlano(o, t0) || gatilhoPega(d, a[0], a[1])) continue;
     for (let k = pulo ? n : 1; k <= n; k++)
       if (gatilhoPega(d, a[0] + ((t.x - a[0]) * k) / n, a[1] + ((t.y - a[1]) * k) / n)) {
         if (!pri || k < pri.k) pri = { k, o };
@@ -660,7 +660,7 @@ function gatVe(t0, x, y) {
   if (d.perg) {
     COMBATE.gat = { o: pri.o.id, t: t0.id };
     if (!$('#modalroot').innerHTML) {
-      modal(
+      abreJanela(
         `<h3>${esc(infoDoToken(t0).nome)} pisou em ${esc(d.n)}</h3>${d.tx ? `<p>${esc(d.tx)}</p>` : ''}<div style="display:grid;gap:8px">` +
           `<button class="btn pri" data-a="gatvai">Disparar</button><button class="btn" data-a="fechamodal">Ignorar desta vez</button>` +
           `</div>`
@@ -668,16 +668,16 @@ function gatVe(t0, x, y) {
       return;
     }
   }
-  gatDispara(pri.o, t0);
+  gatilhoDispara(pri.o, t0);
 }
-const gatPlano = (o, t) => planoBase(t) === 'material' && andarDe(t) === andarDoObjeto(o);
-async function gatDispara(o, t) {
+const gatilhoPlano = (o, t) => planoBase(t) === 'material' && andarDe(t) === andarDoObjeto(o);
+async function gatilhoDispara(o, t) {
   const d = o.dados;
-  mpPing({ x: d.x, y: d.y });
+  mapaPing({ x: d.x, y: d.y });
   const nm = infoDoToken(t).nome,
     O = { label: d.n || 'Armadilha', total: '❗', det: esc(nm) + (d.tx ? ': ' + esc(d.tx) : ' ativou algo.') };
-  show(O);
-  sesPublica(O);
+  mostraRolagem(O);
+  publicaNaMesa(O);
   if (d.uma) await gravaObjeto({ ...o, dados: { ...d, off: 1 } });
   const cond = d.cond ? [d.cond] : null;
   if (d.sv)
@@ -697,11 +697,11 @@ async function gatDispara(o, t) {
         danoAplica(t.id, r.total, d.tp || '', d.n || 'Armadilha');
       } catch (e) {}
     }
-    if (cond) condPede([t.id], cond, d.n || 'Armadilha', { livre: 1 });
+    if (cond) pedeCondicoes([t.id], cond, d.n || 'Armadilha', { livre: 1 });
   }
   desenhaPassagens();
 }
-function gatModal(o) {
+function gatilhoJanela(o) {
   const d = o.dados,
     novo = !OBJETOS_DA_MESA.m.has(o.id);
   COMBATE.gatE = o;
@@ -727,7 +727,7 @@ function gatModal(o) {
     `</div><div><label for="ga-p">Tipo</label><select id="ga-p">${op('', '—', !d.tp) + TIPOS_DE_DANO.map(x => op(x, x, d.tp === x)).join('')}</select>` +
     `</div><div><label for="ga-k">Condição</label><select id="ga-k">${
       op('', 'Nenhuma', !d.cond) +
-      condsDoSistema()
+      condicoesDoSistema()
         .filter(c => !['morto', 'concentrando'].includes(c[0]))
         .map(c => op(c[0], c[2].split(' (')[0], d.cond === c[0]))
         .join('')
@@ -756,18 +756,18 @@ function gatModal(o) {
     `<button class="btn pri" data-a="gatsalva">Salvar</button></span></div>`
   );
 }
-const gatBoxHTML = () =>
+const gatilhoCaixaHTML = () =>
   `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">` +
   `<span style="flex:1"><b>Toque num quadrado</b> para pôr uma armadilha, ou numa que já existe para editar.</span>` +
   `<button class="btn sm pri" data-a="mpgat">Pronto</button></div></div>`;
-function gatDown(w) {
-  const p = tpCel(w),
+function gatilhoAperta(w) {
+  const p = passagemCelula(w),
     o = gatilhosDoMapa().find(x => noAndarAtual(x) && gatilhoPega(x.dados, w.x, w.y));
-  modal(gatModal(o || { id: 'gat' + uid(), tipo: 'gat', oculto: true, dados: { x: p.x, y: p.y, q: 1, para: 1, uma: 1 } }));
+  abreJanela(gatilhoJanela(o || { id: 'gat' + uid(), tipo: 'gat', oculto: true, dados: { x: p.x, y: p.y, q: 1, para: 1, uma: 1 } }));
 }
 /* ---- teleportes ---- */
 const passagensDoMapa = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'tp' && o.dados && o.dados.a && o.dados.b);
-function tpCel(w) {
+function passagemCelula(w) {
   const g = gradeDoMapa(),
     c = tamanhoDaCelula(),
     ox = +g.ox || 0,
@@ -776,7 +776,7 @@ function tpCel(w) {
 }
 const andarDeEntrada = d => d.and || '',
   andarDeSaida = d => d.b.and ?? andarDeEntrada(d);
-function tpDestino(t) {
+function passagemDestino(t) {
   const lim = tamanhoDaCelula() * 0.5 * Math.max(1, +t.tam || 1),
     e = andarDe(t);
   for (const p of passagensDoMapa()) {
@@ -845,7 +845,7 @@ function desenhaPassagens() {
   if (ed && MAPA.tpA && (MAPA.tpA.and || '') === (MAPA.and || '')) o += circ(MAPA.tpA, '#a855f7', '🌀', false) + lab(MAPA.tpA, 'entrada');
   s.innerHTML = o;
 }
-function tpBoxHTML() {
+function passagemCaixaHTML() {
   const L = passagensDoMapa(),
     ck = (p, k, t) =>
       `<label class="row" style="gap:6px;margin:0;cursor:pointer;font-size:14px"><input type="checkbox" data-a="tpset" data-k="${k}" data-v="` +
@@ -877,10 +877,10 @@ function tpBoxHTML() {
 }
 function desenhaCaixaDePassagens() {
   const bx = $('#mpAreaBox');
-  if (bx && MAPA.tpAb) bx.innerHTML = tpBoxHTML();
+  if (bx && MAPA.tpAb) bx.innerHTML = passagemCaixaHTML();
 }
-function tpDown(w) {
-  const p = tpCel(w);
+function passagemAperta(w) {
+  const p = passagemCelula(w);
   if (!MAPA.tpA) {
     MAPA.tpA = { ...p, and: MAPA.and || '' };
     desenhaPassagens();

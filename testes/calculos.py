@@ -3,13 +3,13 @@ e espaços de magia, nas regras de 2014 e de 2024. Abre o site uma vez só e con
 Uso: python testes/calculos.py
 
 Como acrescentar um caso: escreva a ficha com fichaAberta({...}) (só o que importa; o resto vem de uma ficha vazia) e compare um campo
-de calc(f): m (modificadores), pb, pv, ca, ini, pas, sv{for,des...}, sk{perc,furt...}, slots [espaços por nível], pact {q,lv}.
+de calcula(f): m (modificadores), pb, pv, ca, ini, pas, sv{for,des...}, sk{perc,furt...}, slots [espaços por nível], pact {q,lv}.
 Use este teste para provar que uma função reescrita continua dando o mesmo resultado."""
 import os,json
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI)
 h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
@@ -18,7 +18,7 @@ def ok(n,c,x=''):
 BASE='''window.__F=o=>{exemplo();const f=clone(Object.values(fichas)[0]);
   Object.assign(f,{especie:'humano',bg:'',feats:[],tl:[],magias:[],inv:[],saves:{},skills:{},armadura:'',escudo:false,caBonus:0,
     defesa:[],defArm:'',defEsc:'',itens:[],equipAuto:[],attr:{for:10,des:10,con:10,int:10,sab:10,car:10},sis:'2024'},o);
-  return calc(norm(f))};'''
+  return calcula(norm(f))};'''
 
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(); erros=[]

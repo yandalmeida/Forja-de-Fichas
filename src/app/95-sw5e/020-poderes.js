@@ -3,8 +3,8 @@
    - no lugar dos espaços de magia, o quadro de pontos de Força e de Tecnologia (swPontosHTML);
    - conjurar gasta círculo + 1 pontos e permite potencializar até o círculo máximo (swOpcoesPontos, swGastaPontos);
    - CD e ataque saem do atributo da escola do poder: SAB na luz, CAR na sombra, SAB ou CAR nos universais, INT na
-     tecnologia (swStats).
-   Os números vêm de swPoderesCalc (10-nucleo/025-sw5e-conteudo.js), que fica em calc(f).swp.
+     tecnologia (swAtributos).
+   Os números vêm de swPoderesCalcula (10-nucleo/025-sw5e-conteudo.js), que fica em calc(f).swp.
    Na ficha: f.swPts {forca, tec} = pontos gastos; f.swAlto {forca:[círculos], tec:[...]} = círculos altos já usados desde o
    descanso longo; f.swUni = atributo dos poderes universais; f.swAtr = atributo que soma nos pontos de Força. */
 
@@ -17,7 +17,7 @@ function swTipoDoPoder(f, sp) {
 }
 
 /* CD e ataque de um poder; devolve null se a ficha não conjura esse tipo (aí vale o cálculo normal do motor) */
-function swStats(f, c, sp) {
+function swAtributos(f, c, sp) {
   const P = c.swp;
   if (!P) return null;
   const d = magiaDoCatalogo(f, sp.nome),
@@ -133,7 +133,7 @@ function swOpcoesPontos(f, c, i, nv) {
 
 /* gasta os pontos ao conjurar; devolve false se não der (sem pontos ou círculo alto já usado) */
 /* para a mesa (Preparar, magia no lugar do ataque de oportunidade): o círculo mais baixo que os pontos ainda pagam, como
-   magBarata faz com os espaços de magia no D&D */
+   magiaMaisBarata faz com os espaços de magia no D&D */
 function swPoderBarato(f, c, i, nv) {
   const sp = f.magias[i],
     tipo = swTipoDoPoder(f, sp),
@@ -153,11 +153,11 @@ function swGastaPontos(f, c, sp, lv) {
   if (!T) return false;
   const custo = lv + 1;
   if (T.resta < custo) {
-    show({ label: sp.nome, total: '—', det: `Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${T.resta}.` });
+    mostraRolagem({ label: sp.nome, total: '—', det: `Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${T.resta}.` });
     return false;
   }
   if (lv >= T.limite && T.altos.includes(lv)) {
-    show({ label: sp.nome, total: '—', det: `O ${lv}º círculo só pode ser usado uma vez por descanso longo.` });
+    mostraRolagem({ label: sp.nome, total: '—', det: `O ${lv}º círculo só pode ser usado uma vez por descanso longo.` });
     return false;
   }
   f.swPts = { ...(f.swPts || {}), [tipo]: T.usados + custo };
@@ -190,7 +190,7 @@ Object.assign(act, {
     const tipo = b.dataset.k,
       d = +b.dataset.v;
     mudaFicha(f => {
-      const T = (calc(f).swp || {})[tipo];
+      const T = (calcula(f).swp || {})[tipo];
       if (!T) return;
       f.swPts = { ...(f.swPts || {}), [tipo]: Math.max(0, Math.min(T.max, T.usados + d)) };
     });

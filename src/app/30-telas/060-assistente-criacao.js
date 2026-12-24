@@ -1,6 +1,6 @@
 /* ================= ASSISTENTE DE CRIAÇÃO ================= */
 let rascunho = null;
-function newDraft() {
+function novoRascunho() {
   return {
     sis: '2024',
     packs: ['xge'],
@@ -39,7 +39,7 @@ function atributosBase(d) {
   );
   return o;
 }
-function bonusBg(d) {
+function bonusAntecedente(d) {
   const b = {};
   const bg = antecedenteDe(d);
   if (d.bgModo === '111') bg.a.forEach(a => (b[a] = 1));
@@ -50,7 +50,7 @@ function bonusBg(d) {
   return b;
 }
 /* perícias que o antecedente dá: todas as da lista, ou as escolhidas (d.bgSk) quando ele manda escolher algumas (skQ, no SW5e) */
-function bgPericias(d) {
+function periciasDoAntecedente(d) {
   const bg = antecedenteDe(d);
   if (!bg.skQ || bg.skQ >= bg.sk.length) return bg.sk;
   d.bgSk = (d.bgSk || []).filter(k => bg.sk.includes(k)).slice(0, bg.skQ);
@@ -62,17 +62,17 @@ function bonusRaca(d) {
   if (rc.esc) (d.re || []).slice(0, rc.esc.n).forEach((a, i) => (o[a] = (o[a] || 0) + ((rc.esc.vs || [])[i] || rc.esc.v || 1)));
   return o;
 }
-function finalAttr(d) {
+function atributosFinais(d) {
   const b = atributosBase(d),
-    bb = d.sis === '2014' ? bonusRaca(d) : bonusBg(d),
+    bb = d.sis === '2014' ? bonusRaca(d) : bonusAntecedente(d),
     o = {};
   ATRIBUTOS.forEach(a => (o[a] = Math.min(20, b[a] + (bb[a] || 0))));
   return o;
 }
 const STEPS = ['Conceito', 'Origem', 'Atributos', 'Perícias', 'Equipamento'];
-const mcSoma = d => (d.mc || []).reduce((s, x) => s + (+x.n || 0), 0);
-const nivelPrincipal = d => Math.max(1, +d.nivel - mcSoma(d));
-const tOrig = d => (d.sis === '2014' ? null : talentoDaOrigem(d, 'bg'));
+const masmorraSoma = d => (d.mc || []).reduce((s, x) => s + (+x.n || 0), 0);
+const nivelPrincipal = d => Math.max(1, +d.nivel - masmorraSoma(d));
+const talentoDeOrigem = d => (d.sis === '2014' ? null : talentoDaOrigem(d, 'bg'));
 /* Equipamento inicial (opção A da classe) e ouro alternativo */
 const KITS = {
   barbaro: { arm: 'nenhuma', esc: 0, armas: ['Machado grande', 'Machadinha'], ex: [['Machadinha (extra)', 3, 1]], it: ['pac_explorador'], po: 15, ouro: 75 },
@@ -217,7 +217,7 @@ function equipHTML(d) {
 }
 /* Perícias e especializações ganhas por classe e subclasse */
 const SABER = ['arca', 'hist', 'natu', 'reli'];
-function perGanhos(sis, c, n, sk, primeira) {
+function periciasGanhas(sis, c, n, sk, primeira) {
   const g = [],
     v14 = sis === '2014',
     e = (q, of, src) => g.push({ t: 'exp', q, of, src }),
@@ -246,19 +246,19 @@ function perGanhos(sis, c, n, sk, primeira) {
   }
   return g;
 }
-function perGanhosAte(d) {
+function periciasGanhasAte(d) {
   const out = [];
   const ms = nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '';
-  for (let n = 1; n <= nivelPrincipal(d); n++) perGanhos(d.sis, d.classe, n, ms, true).forEach(x => out.push(x));
+  for (let n = 1; n <= nivelPrincipal(d); n++) periciasGanhas(d.sis, d.classe, n, ms, true).forEach(x => out.push(x));
   (d.mc || []).forEach(m => {
     if (!m.c) return;
     const s2 = +m.n >= REGRAS_DND.subNv(m.c, d.sis) ? m.sk : '';
-    for (let n = 1; n <= +m.n; n++) perGanhos(d.sis, m.c, n, s2, false).forEach(x => out.push(x));
+    for (let n = 1; n <= +m.n; n++) periciasGanhas(d.sis, m.c, n, s2, false).forEach(x => out.push(x));
   });
   out.sort((a, b) => (a.t === 'exp') - (b.t === 'exp'));
   return out;
 }
-function perChipsHTML(gs, sel, prof, act, exps) {
+function periciasEmFichasHTML(gs, sel, prof, act, exps) {
   const usados = new Set(exps || []),
     out = [];
   let profs = new Set(prof);
@@ -289,32 +289,32 @@ function perChipsHTML(gs, sel, prof, act, exps) {
   return out.join('');
 }
 const ferramentasDoGrupo = de => PROFS.FER.filter(x => de.split('|').includes(x[3]));
-function ferFixos(d) {
+function ferramentaFixos(d) {
   const C = PROFS.CLS[d.classe] || {},
     B = PROFS.bgx(d.sis, d.bg) || {};
   return [...new Set([...(C.fixo || []), ...(B.fixo || [])])];
 }
-function ferWz(d) {
-  return [...new Set([...ferFixos(d), ...(d.ferC || []), ...(d.ferB || [])])];
+function ferramentaAssistente(d) {
+  return [...new Set([...ferramentaFixos(d), ...(d.ferC || []), ...(d.ferB || [])])];
 }
-function idiFixos(d) {
+function idiomaFixos(d) {
   const C = PROFS.CLS[d.classe] || {},
     S = especiesDaEdicao(d)[d.especie] || {};
   return [...new Set([...(ehSw(d) ? [] : ['Comum']), ...(C.idi || []), ...(S.idi || [])])];
 }
-function idiQ(d) {
+function idiomaQ(d) {
   const C = PROFS.CLS[d.classe] || {},
     B = PROFS.bgx(d.sis, d.bg) || {},
     S = especiesDaEdicao(d)[d.especie] || {};
   return (d.sis === '2014' ? B.idi || 0 : 2 + (C.idiQ || 0)) + (+S.idiX || 0);
 }
-function idiFerHTML(d) {
+function idiomaFerramentaHTML(d) {
   d.idi = d.idi || [];
   const C = PROFS.CLS[d.classe] || {},
     B = PROFS.bgx(d.sis, d.bg) || {},
-    fx = idiFixos(d),
-    qI = idiQ(d),
-    fixT = ferFixos(d);
+    fx = idiomaFixos(d),
+    qI = idiomaQ(d),
+    fixT = ferramentaFixos(d);
   d.ferC = (d.ferC || []).filter(k => C.de && ferramentasDoGrupo(C.de).some(x => x[0] === k) && !fixT.includes(k)).slice(0, C.q || 0);
   d.ferB = (d.ferB || [])
     .filter(k => B.esc && ferramentasDoGrupo(B.esc.de).some(x => x[0] === k) && !fixT.includes(k) && !d.ferC.includes(k))
@@ -381,7 +381,7 @@ function idiFerHTML(d) {
     `<p class="mute" style="font-size:13px;margin:8px 0 0">Outras proficiências (de talentos ou combinadas com o mestre) podem ser adicionadas na ficha.</p>`
   );
 }
-function draftF(d) {
+function fichaDoRascunho(d) {
   return {
     sis: d.sis,
     mundo: d.mundo,
@@ -398,7 +398,7 @@ function draftF(d) {
     attr: {}
   };
 }
-function estSlots(d) {
+function espacosDeEstilo(d) {
   if (d.sis === '2014') return [];
   const out = [];
   [{ c: d.classe, n: nivelPrincipal(d) }, ...(d.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
@@ -407,10 +407,10 @@ function estSlots(d) {
   d.estilos = (d.estilos || []).slice(0, out.length);
   return out;
 }
-function escWzHTML(d) {
-  const df = draftF(d);
+function escAssistenteHTML(d) {
+  const df = fichaDoRascunho(d);
   let h = '';
-  const es = estSlots(d);
+  const es = espacosDeEstilo(d);
   if (es.length) {
     const ops = Object.entries(TALENTOS_E_ITENS.T)
       .filter(([k, t]) => t.cat === 'estilo' && (homebrewLiberado(d, t) || pacoteLiberado(d, t, true)))
@@ -472,10 +472,10 @@ function escWzHTML(d) {
     if (max) {
       d.inv = d.inv.filter(k => {
         const x = window.INV[k];
-        return x && !invPorque({ ...df, inv: d.inv.filter(z => z !== k) }, k, x, n);
+        return x && !invocacaoPorque({ ...df, inv: d.inv.filter(z => z !== k) }, k, x, n);
       });
       const ops = Object.entries(window.INV)
-        .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(df, x) && (d.inv.includes(k) || !invPorque(df, k, x, n)))
+        .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(df, x) && (d.inv.includes(k) || !invocacaoPorque(df, k, x, n)))
         .sort((a, b) => a[1].n.localeCompare(b[1].n));
       h +=
         `<label style="margin-top:14px">Invocações Místicas (${d.inv.length}/${max})</label><p class="mute" style="font-size:13px;margin:0 0` +
@@ -495,11 +495,12 @@ function escWzHTML(d) {
   }
   return h ? `<h3 style="margin:22px 0 0">Escolhas de classe</h3>` + h : '';
 }
-function profWz(d) {
+function proficienciaAssistente(d) {
   const sp = especieDe(d),
-    s = new Set([...bgPericias(d), ...d.skC, ...d.skE, ...(d.sis === '2014' && sp.sk ? sp.sk : [])]);
-  if (d.sis !== '2014' && (tOrig(d) === 'habilidoso' || (ehHumanoDe2024(d) && talentoDaOrigem(d, 'hum') === 'habilidoso'))) d.skH.forEach(k => s.add(k));
-  ferWz(d).forEach(t => s.add('t:' + t));
+    s = new Set([...periciasDoAntecedente(d), ...d.skC, ...d.skE, ...(d.sis === '2014' && sp.sk ? sp.sk : [])]);
+  if (d.sis !== '2014' && (talentoDeOrigem(d) === 'habilidoso' || (ehHumanoDe2024(d) && talentoDaOrigem(d, 'hum') === 'habilidoso')))
+    d.skH.forEach(k => s.add(k));
+  ferramentaAssistente(d).forEach(t => s.add('t:' + t));
   ['tob', 'hob'].forEach(b => {
     const T = d[b];
     if (!T) return;
@@ -508,7 +509,7 @@ function profWz(d) {
   });
   return s;
 }
-function bgEqHTML(d) {
+function antecedenteEquipamentoHTML(d) {
   const B = PROFS.bgx(d.sis, d.bg),
     m = d.bgEq || 'pac',
     bn = antecedenteDe(d).n,
@@ -545,7 +546,7 @@ function aumentosDeAtributo(d) {
   d.asis.length = out.length;
   return out;
 }
-function asiAplicar(d, o) {
+function aumentoAplicar(d, o) {
   const sl = aumentosDeAtributo(d);
   sl.forEach((x, i) => {
     const e = d.asis[i];
@@ -580,10 +581,10 @@ function asiAplicar(d, o) {
   });
   return o;
 }
-function asiHTML(d) {
+function aumentoHTML(d) {
   const sl = aumentosDeAtributo(d);
   if (!sl.length) return '';
-  const pre = finalAttr(d);
+  const pre = atributosFinais(d);
   const feats = ep =>
     Object.entries(TALENTOS_E_ITENS.T)
       .filter(
@@ -664,7 +665,7 @@ function asiHTML(d) {
     `</div>`
   );
 }
-const MC_REQ = {
+const MASMORRA_REQ = {
   barbaro: ['for'],
   bardo: ['car'],
   bruxo: ['car'],
@@ -682,11 +683,11 @@ const MC_REQ = {
   cozinheiro: ['con'],
   academico: ['int']
 };
-function mcReqFalta(d) {
-  const fa = finalAttr(d),
+function masmorraReqFalta(d) {
+  const fa = atributosFinais(d),
     out = [];
   [d.classe, ...(d.mc || []).map(x => x.c)].forEach(c => {
-    (MC_REQ[c] || []).forEach(r => {
+    (MASMORRA_REQ[c] || []).forEach(r => {
       const ok = r.split('|').some(a => fa[a] >= 13);
       if (!ok)
         out.push(
@@ -702,19 +703,19 @@ function mcReqFalta(d) {
   });
   return out;
 }
-function mcHTMLwz(d) {
+function masmorraHTMLwz(d) {
   if (+d.nivel < 2) {
     d.mc = [];
     return '';
   }
   d.mc = d.mc || [];
-  while (d.mc.length && mcSoma(d) > +d.nivel - 1) {
+  while (d.mc.length && masmorraSoma(d) > +d.nivel - 1) {
     const l = d.mc[d.mc.length - 1];
     if (+l.n > 1) l.n--;
     else d.mc.pop();
   }
   const ml = nivelPrincipal(d),
-    livre = +d.nivel - 1 - mcSoma(d);
+    livre = +d.nivel - 1 - masmorraSoma(d);
   return (
     `<div class="card" style="margin-top:14px"><h3>Multiclasse <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">nível` +
     ` total ${d.nivel}</span>` +
@@ -757,18 +758,18 @@ function mcHTMLwz(d) {
       ` ${livre > 0 ? `<button class="btn sm" data-a="mcadd">+ Adicionar classe</button>` : ''}</div>`)
   );
 }
-const ORIG_SLOTS = { bg: { m: 'tOrig', o: 'tOutro', b: 'tob', def: 'bg' }, hum: { m: 'hOrig', o: 'hOutro', b: 'hob', def: 'outro' } };
+const ESCOLHAS_DA_ORIGEM = { bg: { m: 'tOrig', o: 'tOutro', b: 'tob', def: 'bg' }, hum: { m: 'hOrig', o: 'hOutro', b: 'hob', def: 'outro' } };
 const ehHumanoDe2024 = d => d.sis !== '2014' && d.especie === 'humano';
 function talentoDaOrigem(d, sl) {
-  const S = ORIG_SLOTS[sl];
+  const S = ESCOLHAS_DA_ORIGEM[sl];
   let m = d[S.m] || S.def;
   if (sl === 'bg' && d.bg === 'custom' && m === 'bg') m = 'outro';
   if (m === 'hb') return 'hb';
   if (m === 'outro') return d[S.o] || null;
   return sl === 'bg' ? TALENTOS_E_ITENS.BGTAL[d.bg] : null;
 }
-function origSlotHTML(d, sl, titulo) {
-  const S = ORIG_SLOTS[sl],
+function escolhaDaOrigemHTML(d, sl, titulo) {
+  const S = ESCOLHAS_DA_ORIGEM[sl],
     bg = antecedenteDe(d);
   let m = d[S.m] || S.def;
   if (sl === 'bg' && d.bg === 'custom' && m === 'bg') m = 'outro';
@@ -903,9 +904,9 @@ function bgcHTML(d) {
     `</div>`
   );
 }
-function tOrigHTML(d) {
+function talentoDeOrigemHTML(d) {
   if (d.sis === '2014') return '';
-  return origSlotHTML(d, 'bg', 'Talento de origem') + (ehHumanoDe2024(d) ? origSlotHTML(d, 'hum', 'Talento extra do Humano (Versátil)') : '');
+  return escolhaDaOrigemHTML(d, 'bg', 'Talento de origem') + (ehHumanoDe2024(d) ? escolhaDaOrigemHTML(d, 'hum', 'Talento extra do Humano (Versátil)') : '');
 }
 
 let livrosAbertosNoAssistente = false;
@@ -918,11 +919,11 @@ document.addEventListener(
 );
 function desenhaAssistente() {
   if (modoDoSite() === 'cpr') {
-    if (!rascunhoCyberpunk) rascunhoCyberpunk = cpNovoRasc(); // #nova aberto direto no Cyberpunk: começa um rascunho do Cyberpunk, nunca o de D&D
-    return cpWzRender();
+    if (!rascunhoCyberpunk) rascunhoCyberpunk = cpNovoRascunho(); // #nova aberto direto no Cyberpunk: começa um rascunho do Cyberpunk, nunca o de D&D
+    return cpDesenhaCriacao();
   }
   // o rascunho precisa ser do sistema aberto (link direto, recarregar ou "voltar" depois de trocar de sistema)
-  if (!rascunho || mundoDe(rascunho) !== modoDoSite()) rascunho = modoDoSite() === 'sw5e' ? swNovoRascunho() : newDraft();
+  if (!rascunho || mundoDe(rascunho) !== modoDoSite()) rascunho = modoDoSite() === 'sw5e' ? swNovoRascunho() : novoRascunho();
   const d = rascunho,
     cl = CLASSES[d.classe],
     bg = antecedenteDe(d),
@@ -979,7 +980,7 @@ function desenhaAssistente() {
         `</select>`) +
       (`</div>
   <div><label for="w-sp">${d.sis === '2014' && !ehSw(d) ? 'Raça' : 'Espécie'}</label><select id="w-sp" data-w="especie" data-r>` +
-        `${optsSp(d, d.especie)}</select>`) +
+        `${opcoesDeMagia(d, d.especie)}</select>`) +
       (`</div>${(t =>
         t && t.esc
           ? `<div><label for="w-esp2">${t.esc.lab}</label><select id="w-esp2" data-w="espEsc" data-r><option value="">— escolher —</option>${Object.entries(
@@ -989,7 +990,7 @@ function desenhaAssistente() {
               .join('')}</select>` + `</div>`
           : '')(tracosDe(d))}</div>
 ` +
-        `  ${mcHTMLwz(d)}
+        `  ${masmorraHTMLwz(d)}
   <div class="info">`) +
       (`<b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a => NOME_DO_ATRIBUTO[a]).join(' e ')} · escolhe ${cl.k} perícias` +
         `${cl.cast ? ` · conjurador (${NOME_DO_ATRIBUTO[cl.ca]})` : ''}.<br>`) +
@@ -1041,13 +1042,13 @@ function desenhaAssistente() {
       (`</div></div>${bgcHTML(d)}
   ` +
         (bg.skQ && bg.skQ < bg.sk.length
-          ? `<label style="margin-top:12px">Perícias do antecedente: escolha ${bg.skQ} (${bgPericias(d).length}/${bg.skQ})</label>` +
+          ? `<label style="margin-top:12px">Perícias do antecedente: escolha ${bg.skQ} (${periciasDoAntecedente(d).length}/${bg.skQ})</label>` +
             (`<div class="chips">` +
               bg.sk
                 .map(
                   k =>
-                    `<button class="chip ${bgPericias(d).includes(k) ? 'on' : ''}" data-a="wbgsk" data-v="${k}" aria-pressed="${bgPericias(d).includes(k)}"` +
-                    ` ${!bgPericias(d).includes(k) && bgPericias(d).length >= bg.skQ ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
+                    `<button class="chip ${periciasDoAntecedente(d).includes(k) ? 'on' : ''}" data-a="wbgsk" data-v="${k}" aria-pressed="${periciasDoAntecedente(d).includes(k)}"` +
+                    ` ${!periciasDoAntecedente(d).includes(k) && periciasDoAntecedente(d).length >= bg.skQ ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
                 )
                 .join('') +
               `</div>`)
@@ -1090,11 +1091,11 @@ function desenhaAssistente() {
               `</div>`) +
             `</div></div>`
           : '')) +
-      tOrigHTML(d);
+      talentoDeOrigemHTML(d);
   } else if (d.step === 2) {
-    const fin = asiAplicar(d, finalAttr(d)),
-      pre = finalAttr(d),
-      bb = d.sis === '2014' ? bonusRaca(d) : bonusBg(d),
+    const fin = aumentoAplicar(d, atributosFinais(d)),
+      pre = atributosFinais(d),
+      bb = d.sis === '2014' ? bonusRaca(d) : bonusAntecedente(d),
       orig = d.sis === '2014' ? 'raça' : 'antecedente';
     const spent = ATRIBUTOS.reduce((s, a) => s + PB_COST[d.pb[a]], 0);
     h += `<h2>Valores de atributo</h2><div class="seg" style="margin:14px 0">${[
@@ -1136,16 +1137,16 @@ function desenhaAssistente() {
         );
       }).join('') +
       `</div>` +
-      asiHTML(d);
+      aumentoHTML(d);
   } else if (d.step === 3) {
-    const fixed = new Set([...bgPericias(d), ...(d.sis === '2014' && sp.sk ? sp.sk : [])]);
+    const fixed = new Set([...periciasDoAntecedente(d), ...(d.sis === '2014' && sp.sk ? sp.sk : [])]);
     d.skC = d.skC.filter(k => cl.sk.includes(k) && !fixed.has(k));
     d.skE = d.skE.filter(k => !fixed.has(k) && !d.skC.includes(k));
     h +=
       `<h2>Perícias</h2><p class="mute">As do antecedente já vêm marcadas. Escolha as da classe${sp.ex ? ' e da espécie' : ''}.</p>
   <label>Antecedente` +
       ` (${esc(bg.n)})</label>` +
-      (`<div class="chips" style="margin-bottom:18px">${bgPericias(d)
+      (`<div class="chips" style="margin-bottom:18px">${periciasDoAntecedente(d)
         .map(k => `<span class="chip lock" style="display:inline-flex;align-items:center">${NOME_DA_PERICIA[k]}</span>`)
         .join('')}</div>
 ` +
@@ -1176,7 +1177,7 @@ function desenhaAssistente() {
           .join('') +
         `</div>`;
     }
-    if (d.sis !== '2014' && (tOrig(d) === 'habilidoso' || (ehHumanoDe2024(d) && talentoDaOrigem(d, 'hum') === 'habilidoso'))) {
+    if (d.sis !== '2014' && (talentoDeOrigem(d) === 'habilidoso' || (ehHumanoDe2024(d) && talentoDaOrigem(d, 'hum') === 'habilidoso'))) {
       d.skH = d.skH.filter(k => !fixed.has(k) && !d.skC.includes(k) && !d.skE.includes(k));
       h +=
         `<label style="margin-top:18px">Talento Habilidoso: escolha 3 (${d.skH.length}/3)</label><div class="chips">` +
@@ -1188,15 +1189,15 @@ function desenhaAssistente() {
         ).join('') +
         `</div>`;
     }
-    h += idiFerHTML(d) + escWzHTML(d);
+    h += idiomaFerramentaHTML(d) + escAssistenteHTML(d);
     {
-      const gs = perGanhosAte(d);
+      const gs = periciasGanhasAte(d);
       d.gp = d.gp || {};
       if (gs.length) {
         h +=
           `<h3 style="margin:22px 0 0">Perícias e especializações da classe</h3><p class="mute" style="font-size:14px;margin:4px 0 0">Especialização` +
           ` dobra o bônus de proficiência; só vale para perícias em que você já é proficiente.</p>` +
-          perChipsHTML(gs, d.gp, profWz(d), 'wgp');
+          periciasEmFichasHTML(gs, d.gp, proficienciaAssistente(d), 'wgp');
       }
     }
   } else {
@@ -1225,10 +1226,10 @@ function desenhaAssistente() {
                 `</div>`)
       }
 ` +
-      (`  ${ehSw(d) ? '' : bgEqHTML(d)}
+      (`  ${ehSw(d) ? '' : antecedenteEquipamentoHTML(d)}
   ` +
-        ((d.mc || []).length && mcReqFalta(d).length
-          ? `<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(mcReqFalta(d).join('; '))}.` +
+        ((d.mc || []).length && masmorraReqFalta(d).length
+          ? `<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(masmorraReqFalta(d).join('; '))}.` +
             ` A ficha será criada mesmo assim.</div>`
           : '') +
         `
@@ -1236,7 +1237,7 @@ function desenhaAssistente() {
       `  <div class="info" style="margin-top:18px">Tudo pode ser ajustado depois na ficha: atributos, perícias, nível, multiclasse, armas e` +
       ` ${ehSw(d) ? 'poderes' : 'magias'}.</div>`;
   }
-  const bgFalta = d.step === 1 && bg.skQ && bg.skQ < bg.sk.length && bgPericias(d).length < bg.skQ;
+  const bgFalta = d.step === 1 && bg.skQ && bg.skQ < bg.sk.length && periciasDoAntecedente(d).length < bg.skQ;
   // aumento de atributo sem escolha (nível 4+): não deixa forjar a ficha sem o +2 ou o talento
   const asiFalta =
     d.step === 2 &&
@@ -1290,7 +1291,7 @@ function criar() {
     ],
     res: {},
     feats: [],
-    attr: asiAplicar(d, finalAttr(d)),
+    attr: aumentoAplicar(d, atributosFinais(d)),
     saves: {},
     skills: {},
     armadura: d.armadura,
@@ -1318,14 +1319,16 @@ function criar() {
     moedas: { pc: 0, pp: 0, po: 0 }
   };
   cl.sv.forEach(a => (f.saves[a] = 1));
-  [...bgPericias(d), ...d.skC, ...d.skE, ...((d.sis === '2014' && especieDe(d).sk) || []), ...(especieDe(d).skF || [])].forEach(k => (f.skills[k] = 1));
+  [...periciasDoAntecedente(d), ...d.skC, ...d.skE, ...((d.sis === '2014' && especieDe(d).sk) || []), ...(especieDe(d).skF || [])].forEach(
+    k => (f.skills[k] = 1)
+  );
   f.tl = [];
   f.itens = [];
   f.conc = '';
   f.talentos = '';
   const addOrig = (sl, src) => {
     let bk = talentoDaOrigem(d, sl);
-    const T = d[ORIG_SLOTS[sl].b] || {};
+    const T = d[ESCOLHAS_DA_ORIGEM[sl].b] || {};
     if (bk === 'hb') {
       const id = uid();
       CRIACOES[id] = {
@@ -1343,7 +1346,7 @@ function criar() {
         r: T.r || '',
         updatedAt: Date.now()
       };
-      persistHB();
+      gravaCriacoes();
       registraCriacoes();
       bk = 'hb_' + id;
       adicionaTalento(f, bk, { src, a: T.a || undefined, sk: T.sk || [] });
@@ -1405,23 +1408,23 @@ function criar() {
       f.moedas.po += B.po;
     }
   }
-  estSlots(d).forEach((c, i) => {
+  espacosDeEstilo(d).forEach((c, i) => {
     const k = (d.estilos || [])[i];
     if (k && TALENTOS_E_ITENS.T[k]) adicionaTalento(f, k, { src: 'Estilo de Luta (' + CLASSES[c].n + ')' });
   });
   {
-    const df = draftF(d),
+    const df = fichaDoRascunho(d),
       gids = new Set(escGrupos(df).map(x => x.g.id));
     f.esc = {};
     for (const g in d.esc) if (gids.has(g) && d.esc[g].length) f.esc[g] = d.esc[g].slice();
     f.inv = (d.inv || []).slice();
     if (d.pacto) f.pacto = d.pacto;
   }
-  f.idiomas = [...new Set([...idiFixos(d), ...(d.idi || [])])];
+  f.idiomas = [...new Set([...idiomaFixos(d), ...(d.idi || [])])];
   f.ferr = {};
-  ferWz(d).forEach(t => (f.ferr[t] = 1));
+  ferramentaAssistente(d).forEach(t => (f.ferr[t] = 1));
   {
-    const gs = perGanhosAte(d),
+    const gs = periciasGanhasAte(d),
       sel = d.gp || {};
     gs.forEach((g, i) =>
       (sel[i] || []).slice(0, g.q).forEach(k => {
@@ -1449,26 +1452,26 @@ function criar() {
   {
     const t = tracosDe({ ...f, espEsc: '' });
     if (t && t.esc && d.espEsc && t.esc.op[d.espEsc]) f.espEsc = d.espEsc;
-    const c = calc(f);
+    const c = calcula(f);
     f.magias = f.magias || [];
     ((tracosDe(f) || {}).mag || []).forEach(m => {
       if (c.lvl < m.nv || f.magias.some(x => x.nome === m.n)) return;
-      const o = espMag(f, m, c);
+      const o = especieMagia(f, m, c);
       if (o) f.magias.push(o);
     });
   }
   delete f.defesa;
-  f.pv.atual = calc(f).pv;
+  f.pv.atual = calcula(f).pv;
   if (ehSw(d)) swCriarEquip(f, d); /* SW5e: armas, armadura, escudo e créditos do assistente */
-  save(f);
+  salvaFicha(f);
   if (d.mesa && SESSAO && SESSAO.id === d.mesa)
     Promise.resolve(
       SUPABASE.from('sessao_membros').update({ ficha_id: f.id, nick: meuApelido() }).eq('sessao', SESSAO.id).eq('user_id', usuarioLogado.id)
-    ).then(() => setTimeout(sesPuxaMembros, 1500));
+    ).then(() => setTimeout(puxaMembros, 1500));
   const vt = d.sis === '2014' && especieDe(d).talento && especieDe(d).n,
     bgTal = ehSw(d) && (bg.talentos || []).length ? bg : null;
   rascunho = null;
-  openFicha(f.id);
+  abreFicha(f.id);
   if (vt) abreEscolhaDeTalento({ src: vt, cats: ['geral'] });
   else if (bgTal) abreEscolhaDeTalento({ src: bgTal.n, so: bgTal.talentos });
 }
@@ -1518,11 +1521,11 @@ function exemplo() {
   f.talentos = '';
   ['p_cura', 'p_cura', 'mochila', 'ladrao', 'corda', 'manto'].forEach(k => adicionaItem(f, k));
   f.itens.find(x => x.k === 'manto').sint = true;
-  f.pv.atual = calc(f).pv;
-  save(f);
-  openFicha(f.id);
+  f.pv.atual = calcula(f).pv;
+  salvaFicha(f);
+  abreFicha(f.id);
 }
-function openFicha(id) {
+function abreFicha(id) {
   {
     const f = fichas[id];
     if (f && mundoDe(f) !== modoDoSite()) {
@@ -1535,5 +1538,5 @@ function openFicha(id) {
     sessionStorage.setItem('forja.cur', id);
   } catch (e) {}
   abaDaFicha = 'geral';
-  go('ficha');
+  vaiPara('ficha');
 }

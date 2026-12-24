@@ -1,6 +1,6 @@
 /* ================= MODAIS ================= */
 const clampAbertos = new Set(),
-  descMostra = new Set();
+  descricaoMostra = new Set();
 let quadroDosResumos = 0;
 function chaveTxt(t) {
   let h = 0;
@@ -10,7 +10,7 @@ function chaveTxt(t) {
 function ajustaClamps() {
   quadroDosResumos = 0;
   document.querySelectorAll('.semdesc .ft p').forEach(p => {
-    const m = descMostra.has(chaveTxt(p.textContent));
+    const m = descricaoMostra.has(chaveTxt(p.textContent));
     if (p.classList.contains('mostra') !== m) p.classList.toggle('mostra', m);
   });
   document.querySelectorAll('.ft p, .rs small, .clampme').forEach(el => {
@@ -39,14 +39,14 @@ new MutationObserver(() => {
 addEventListener('resize', () => {
   if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaClamps);
 });
-function modal(html) {
+function abreJanela(html) {
   lembraFocoAntesDaJanela();
   if (html.includes('data-tka=')) requestAnimationFrame(desenhaArteDosTokens);
   $('#modalroot').innerHTML = `<div class="modal" data-a="fechamodal"><div role="dialog" aria-modal="true">${html}</div></div>`;
   const i = $('#modalroot input,#modalroot textarea');
   if (i) i.focus();
 }
-const closeModal = () => {
+const fechaJanela = () => {
   $('#modalroot').innerHTML = '';
   devolveFocoDaJanela();
 };

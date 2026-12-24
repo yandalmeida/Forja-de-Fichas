@@ -17,7 +17,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 - Etapa 3 (**SQL aplicado em 23/12/2026**; os gatilhos de limite tiveram o EXECUTE revogado, aviso do Supabase): `src/mod/hub/040-amigos-perfil.js` (perfil criado na 1ª visita, amigos com
   online por `marca_visto` a cada 2 min, pedir/aceitar/recusar/desfazer, perfil com medalhas, editar, bloquear, denunciar).
   Banco: `banco/2026-12-23_perfis_amigos.sql` + `testes/banco_perfis_amigos.mjs` (59 ok). Mundos viraram uma faixa abaixo da grade.
-  `avisoHub()` no lugar do `toast2` (que diz "Descanso").
+  `avisoHub()` no lugar do `mostraAviso` (que diz "Descanso").
 
 - Painel do dev com abas: Sugestões, Denúncias (marcar vista/resolvida, ver perfil) e Medalhas (dar por código, tirar): `050-painel-dev.js`.
 - Etapa 4 (**SQL aplicado em 23/12/2026**): `060-mensagens.js` (conversas, não lidas no botão, conversa com Enter
@@ -46,7 +46,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   sai do modo visitante e abre o sistema escolhido. Novidades do visitante no visual da apresentação (`body[data-visitante]`).
 
 - Selo da apresentação: as linhas do dado ficam dentro do núcleo (`clipPath #hubMiolo`) e param atrás do triângulo (`mask #hubForaDoTriangulo`); a borda de metal é desenhada por cima; a luz do núcleo respira (`.hubSeloRespira`, para em "menos movimento").
-- Virada do lançamento (`viradaDoHub`, `VIRADA_DO_HUB = '2026.12.26-f'` em `015-hub.js`, chamada em `iniciarSupa` antes do
+- Virada do lançamento (`viradaDoHub`, `VIRADA_DO_HUB = '2026.12.26-f'` em `015-hub.js`, chamada em `iniciaSupabase` antes do
   `getSession`): uma vez por aparelho sai da conta só ali (`signOut({scope:'local'})`, fichas ficam), esquece o "sem conta" e a mesa
   aberta e mostra `#entrada`. Não roda em file:, forja.test, 127.0.0.1 nem com link de senha nova. Para repetir numa versão futura, troque a constante.
 
@@ -57,7 +57,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 ## Ajustes depois do lançamento (2026.12.26-g)
 - Mundos saíram do pé da página para o topo (`section.hubMundosTopo` em `desenhaHub`, antes da `.hubGrade`), com cartões maiores na cor
   do sistema e um "Abrir" (`::before`); no celular ficam compactos. Contagem passou a dizer "personagens".
-- `avatarHTML(pessoa, presenca, foto)`: o meu cartão e o meu perfil usam `pfFoto()` (a foto da conta, a mesma do topo); amigos seguem com iniciais.
+- `avatarHTML(pessoa, presenca, foto)`: o meu cartão e o meu perfil usam `minhaFoto()` (a foto da conta, a mesma do topo); amigos seguem com iniciais.
 - Grupos de amigos (`src/mod/hub/045-grupos-amigos.js`): `PF.gruposAmigos=[{id,nome,membros,fechado}]` (vai para a conta com o perfil,
   sem banco); `PF.outrosFechado` para "Outros amigos". `listaAgrupadaHTML` monta os blocos; caixa "Grupos" (`gruposorganiza`) cria,
   renomeia, apaga e escolhe o grupo de cada amigo (um grupo por amigo, até 12 grupos).
@@ -66,7 +66,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   com `como`); `NIVEIS` ordena. O Painel mostra uma grade por nível (`medalhaescolhe` → `#md-chave`), sem banco novo: `dar_medalha` aceita
   qualquer chave. Meu cartão mostra até 4 (`minhasMedalhasCartaoHTML`, de `amigos.minhasMedalhas` = `medalhas_de(eu)`), e "Ver todas"
   (`medalhasminhas`) abre as ganhas com a data e as automáticas que faltam. Medalha nova = uma linha em `MEDALHAS` (ícone de `icones.py`).
-- Velocidade (2026.12.26-j): `sesListaPuxa` saiu do módulo da mesa para a base (`src/app/20-mesa/010-sessao.js`), e o hub não chama mais
+- Velocidade (2026.12.26-j): `mesaListaPuxa` saiu do módulo da mesa para a base (`src/app/20-mesa/010-sessao.js`), e o hub não chama mais
   `carregaMesa()` só para listar as mesas (eram ~750 KB de código). As mesas mestradas e as de membro são pedidas juntas. `carregaPerfil`
   pede perfil, código, status, medalhas, amigos, conversas e mesas abertas num `Promise.all` (antes eram 7 pedidos em fila).
   Medido com 4G lento e banco a 150 ms: amigos de 1,1 s para 0,2 s; "Suas mesas" de ~12 s (servidor sem compressão) para 0,2 s.

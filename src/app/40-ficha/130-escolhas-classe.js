@@ -30,7 +30,7 @@ function escolhaServe(f, o) {
   if (f.sis === 'hb') return true;
   return pacoteLiberado(f, { pk: o[5] }, true) || pacoteLiberado(f, { pk: o[5] + '14' }, true);
 }
-function escOpts(f) {
+function escOpcoes(f) {
   const r = [];
   escGrupos(f).forEach(({ g, n }) => {
     ((f.esc || {})[g.id] || []).forEach(k => {
@@ -40,8 +40,8 @@ function escOpts(f) {
   });
   return r;
 }
-function escRes(f, c) {
-  return escOpts(f)
+function recursosDasEscolhas(f, c) {
+  return escOpcoes(f)
     .filter(([o]) => o[4] && o[4].rs)
     .map(([o, g]) => {
       const r = o[4].rs;

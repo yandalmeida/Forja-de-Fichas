@@ -14,7 +14,7 @@ function cpEstadoVida(calculo) {
 
 /* valor base de uma perícia (atributo + nível + modificadores de ferimento) */
 function cpBasePericia(ficha, calculo, chave) {
-  const pericia = cpPerDe(chave);
+  const pericia = cpPericiaDe(chave);
   return pericia ? calculo.at[pericia[3]] + (+ficha.cp.per[chave] || 0) + calculo.mod : 0;
 }
 
@@ -64,7 +64,7 @@ function cpLadoNumerosHTML(ficha, calculo) {
     const armadura = ficha.cp.armad[parte];
     return armadura && armadura.k ? armadura.pbAt : 0;
   };
-  const bonusIniciativa = cpIniBonus(ficha) + (ficha.cp.papel === 'solo' ? ficha.cp.sol.ini || 0 : 0);
+  const bonusIniciativa = cpIniciativaBonus(ficha) + (ficha.cp.papel === 'solo' ? ficha.cp.sol.ini || 0 : 0);
   return (
     `<div class="fl-st cplv-st">
     <button data-a="cpIni" title="Rolar iniciativa"><small>Inic.</small><b>${calculo.at.ref + bonusIniciativa}</b>` +
@@ -153,7 +153,7 @@ Object.assign(act, {
     const ativos = (ficha.cp.efx || []).filter(e => !e.ate || e.ate > Date.now());
     ativos.splice(+botao.dataset.i, 1);
     ficha.cp.efx = ativos;
-    cpSalva(ficha);
+    cpSalvaFicha(ficha);
   }
 });
 
@@ -209,8 +209,8 @@ function cpAplicaDano(ficha, valor, local, armaBranca) {
       (desgasta ? '; a armadura perde 1' : '');
   }
   ficha.pv.atual = Math.max(-99, (+ficha.pv.atual || 0) - passou);
-  cpSalva(ficha);
-  show({ label: 'Dano recebido', total: '−' + passou, det: esc(texto) });
+  cpSalvaFicha(ficha);
+  mostraRolagem({ label: 'Dano recebido', total: '−' + passou, det: esc(texto) });
 }
 
 Object.assign(act, {
@@ -221,8 +221,8 @@ Object.assign(act, {
     if (!valor) return;
     const ficha = fichaAberta();
     if (botao.dataset.v === 'c') {
-      ficha.pv.atual = Math.min(cpCalc(ficha).pv, (+ficha.pv.atual || 0) + valor);
-      cpSalva(ficha);
+      ficha.pv.atual = Math.min(cpCalcula(ficha).pv, (+ficha.pv.atual || 0) + valor);
+      cpSalvaFicha(ficha);
       return;
     }
     cpAplicaDano(ficha, valor, (lado.querySelector('.cplv-l') || {}).value || 'corpo', false);
@@ -230,6 +230,6 @@ Object.assign(act, {
   cpLadoAbre() {
     const ficha = fichaAberta();
     if (!ficha || !ehCpr(ficha)) return;
-    modal(cpLadoHTML(ficha, cpCalc(ficha)));
+    abreJanela(cpLadoHTML(ficha, cpCalcula(ficha)));
   }
 });

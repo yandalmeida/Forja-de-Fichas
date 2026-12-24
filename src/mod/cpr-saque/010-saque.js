@@ -26,7 +26,7 @@ const saquesDoCyberpunk = () => saques().filter(o => o.dados && o.dados.sis === 
 const ebDoSaque = dados => (dados.itens || []).reduce((soma, item) => soma + (+item.eb || 0), 0);
 
 function janelaHTML(nomes) {
-  const membros = sesMembros.filter(m => m.user_id !== usuarioLogado.id);
+  const membros = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id);
   const opcao = (valor, texto) => `<option value="${esc(valor)}"${saque.para === valor ? ' selected' : ''}>${esc(texto)}</option>`;
   const destinos =
     opcao('todos', 'Qualquer jogador (o primeiro que pegar)') +
@@ -45,7 +45,7 @@ function janelaHTML(nomes) {
       return (
         `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
         `<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
-        `${o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))}<br><span class="mute">${esc(sqItensTxt(o.dados))}</span><br>` +
+        `${o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))}<br><span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
         `${pegos.length ? '✅ Pego por ' + pegos.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>'}</span>` +
         `<button class="x" data-a="csqApaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
       );
@@ -72,7 +72,7 @@ async function abrir() {
   if (!SESSAO || !SESSAO.souMestre) return;
   if (!OBJETOS_DA_MESA.last && typeof moCarrega === 'function') moCarrega();
   const { itens } = await catalogo();
-  modal(janelaHTML(itens.map(item => item.n)));
+  abreJanela(janelaHTML(itens.map(item => item.n)));
 }
 
 /* guarda o que já foi digitado antes de redesenhar a janela */
@@ -109,7 +109,7 @@ async function enviar(botao) {
   let objetos;
   if (saque.para === 'div') {
     /* um pedaço dos eurodólares para cada jogador com personagem; cada item fica com quem pegar primeiro */
-    const jogadores = sesMembros.filter(m => m.user_id !== usuarioLogado.id && m.ficha_id);
+    const jogadores = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id && m.ficha_id);
     if (eb && !jogadores.length) {
       if (status) status.textContent = 'Nenhum jogador com personagem na mesa para dividir os eurodólares.';
       return;
@@ -135,7 +135,7 @@ async function enviar(botao) {
   }
   Object.assign(saque, { nome: '', para: 'todos', eb: '', itens: [{ n: '', q: 1 }] });
   await abrir();
-  show({ label: 'Saque', total: '🎁', det: 'Saque enviado.' });
+  mostraRolagem({ label: 'Saque', total: '🎁', det: 'Saque enviado.' });
 }
 
 /* jogador aceitou um saque do Cyberpunk: eurodólares para cp.eb, itens do Mercado como dados, o resto como linhas do equipamento */
@@ -161,14 +161,14 @@ async function pegar(botao, ficha, objeto) {
     ficha.cp.equip = (ficha.cp.equip ? ficha.cp.equip.replace(/\s+$/, '') + '\n' : '') + linhas.join('\n');
   }
   ficha.cp.eb = (+ficha.cp.eb || 0) + ebDoSaque(objeto.dados);
-  cpSalva(ficha);
-  show({
+  cpSalvaFicha(ficha);
+  mostraRolagem({
     label: 'Saque · ' + (ficha.nome || ''),
     total: '🎁',
-    det: esc('Foi para a ficha: ' + sqItensTxt(objeto.dados) + '.' + (avisos.length ? ' ' + avisos.join(' ') : '')),
+    det: esc('Foi para a ficha: ' + saqueItensTexto(objeto.dados) + '.' + (avisos.length ? ' ' + avisos.join(' ') : '')),
     fica: !!avisos.length
   });
-  setTimeout(sqRecebeModal, 400);
+  setTimeout(saqueRecebeJanela, 400);
 }
 
 Object.assign(act, {

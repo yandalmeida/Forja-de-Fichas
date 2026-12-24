@@ -1,8 +1,8 @@
-/* exported cpTokListaHTML */
+/* exported cpTokenListaHTML */
 /* ================= TOKEN DE CYBERPUNK =================
    Mesmo modelo do token do D&D (f.tokImg, f.tokAnel {e: estilo, w: espessura, g: efeito, c2: segunda cor}, cor principal em f.tema.anel),
    então a mesa já desenha o token igual em qualquer sistema. Aqui só mudam o editor (Oficina de Cyberpunk e aba Personagem)
-   e as molduras, com cara de Cyberpunk: viram as classes an-<estilo> do anel (anelCls), como as do D&D. */
+   e as molduras, com cara de Cyberpunk: viram as classes an-<estilo> do anel (anelClasse), como as do D&D. */
 
 const CP_MOLDURAS = [
   ['neon', 'Neon'],
@@ -60,7 +60,7 @@ const CP_MOLDURA_EFEITOS = [
   document.head.appendChild(estilo);
 }
 
-function cpTokEdHTML(id) {
+function cpTokenEditorHTML(id) {
   const f = fichas[id];
   if (!f) return '';
   const anel = f.tokAnel || {};
@@ -78,7 +78,7 @@ function cpTokEdHTML(id) {
     (f.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : '');
   return (
     `<div id="cpTokEd"><h3>Token de ${esc(f.nome || 'personagem')}</h3>
-    <div class="cptokprev">${tokPrevHTML(f, 110)}${tokPrevHTML(f, 56)}</div>
+    <div class="cptokprev">${tokenPreviaHTML(f, 110)}${tokenPreviaHTML(f, 56)}</div>
 ` +
     `    <label>Imagem</label><div class="row" style="gap:6px;flex-wrap:wrap">${imagem}</div>
     <label style="margin-top:12px">Moldura</label>${botoes('e', CP_MOLDURAS, anel.e || 'neon')}
@@ -93,7 +93,7 @@ function cpTokEdHTML(id) {
     <label style="margin-top:8px">Espessura</label>${botoes('w', ANEL_W, anel.w || 'normal')}
 ` +
     `    <label style="margin-top:8px">Efeito</label>${botoes('g', CP_MOLDURA_EFEITOS, anel.g)}
-    ${cpTokVeiculoHTML(f)}${cpTokVidaHTML(f)}
+    ${cpTokenVeiculoHTML(f)}${cpTokenVidaHTML(f)}
 ` +
     `    <div class="mini" style="margin-top:12px"><div><label for="cptt-${esc(id)}">Tamanho no mapa</label>
       <select id="cptt-${esc(id)}"` +
@@ -113,7 +113,7 @@ function cpTokEdHTML(id) {
 }
 
 /* imagem dirigindo: a mesa troca o token por ela enquanto o personagem está num veículo (é a imagem "montado" do D&D) */
-function cpTokVeiculoHTML(f) {
+function cpTokenVeiculoHTML(f) {
   const id = esc(f.id);
   const trocar =
     `<label class="btn sm ghost" style="cursor:pointer">${f.tokImgMont ? 'Trocar imagem' : '+ Imagem'}<input type="file" accept="image/*"` +
@@ -123,18 +123,18 @@ function cpTokVeiculoHTML(f) {
     `<label style="margin-top:12px">Dirigindo um veículo</label>
     <p class="mute" style="font-size:13px;margin:0 0 6px">Aparece no lugar` +
     ` do token, do tamanho do veículo, enquanto você estiver dentro de um carro, moto ou aerodyne na mesa.</p>
-    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">${f.tokImgMont ? tokPrevHTML(f, 56, f.tokImgMont) : ''}${trocar}${tirar}</div>`
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">${f.tokImgMont ? tokenPreviaHTML(f, 56, f.tokImgMont) : ''}${trocar}${tirar}</div>`
   );
 }
 
 /* etapas de vida: o token troca sozinho quando os PV chegam na porcentagem; atalhos para os estados de ferimento do Cyberpunk */
-function cpTokVidaHTML(f) {
+function cpTokenVidaHTML(f) {
   const id = esc(f.id);
   const etapas = (f.tokPv || [])
     .map(
       (etapa, k) =>
         `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">
-    ${tokPrevHTML(f, 48, etapa.img || undefined)}
+    ${tokenPreviaHTML(f, 48, etapa.img || undefined)}
 ` +
         `    <label class="row" style="gap:6px;margin:0;font-size:14px">Com <input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${id}|${k}"
 ` +

@@ -174,5 +174,6 @@ if (require.main === module) {
   }
   console.log(`${total} trocas em src/`);
   execFileSync('python3', [path.join(__dirname, 'renomear-testes.py'), process.argv[2]], { stdio: 'inherit' });
+  execFileSync('python3', [path.join(__dirname, 'renomear-docs.py'), process.argv[2]], { stdio: 'inherit' });
 }
 module.exports = { renomearCodigo };

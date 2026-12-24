@@ -38,7 +38,7 @@ function crMarca(id, v) {
     delete h.deps;
   }
   h.updatedAt = Date.now();
-  persistHB();
+  gravaCriacoes();
   enviaCriacao(id);
 }
 function crShareHTML(id) {
@@ -113,7 +113,7 @@ function crVerHTML(h) {
   (h.etr || []).forEach(x => L.push(t(x.n || '', x.t || ' ')));
   if (h.tipo === 'tab')
     L.push(
-      `<ol style="margin:8px 0 0;padding-left:22px">${tabLinhas(h)
+      `<ol style="margin:8px 0 0;padding-left:22px">${tabelaLinhas(h)
         .slice(0, 100)
         .map(x => `<li>${esc(typeof x === 'string' ? x : x.t || x.n || x[1] || '')}</li>`)
         .join('')}</ol>`
@@ -138,7 +138,7 @@ async function crAbre(u, i) {
   if (!usuarioLogado) {
     setTimeout(() => {
       if (!usuarioLogado && criacaoPendente && !$('#loginTela'))
-        modal(
+        abreJanela(
           '<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p><div ' +
             'class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="fechamodal">Agora ' +
             'não</button><button class="btn pri" data-a="conta">Entrar</button></div>'
@@ -148,14 +148,14 @@ async function crAbre(u, i) {
   }
   crGuardaPendente(null);
   if (u === usuarioLogado.id && CRIACOES[i] && !CRIACOES[i].deleted) {
-    modal(
+    abreJanela(
       crVerHTML({ ...(CRIACOES[i].tipo === 'mon' ? MON0() : {}), ...CRIACOES[i] }) +
         ('<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button ' +
           'class="btn pri" data-a="fechamodal">Fechar</button></div>')
     );
     return;
   }
-  modal('<p class="mute">Carregando a criação…</p>');
+  abreJanela('<p class="mute">Carregando a criação…</p>');
   try {
     const d = await crBusca(u, i),
       h = limpaCriacaoRecebida(d);
@@ -164,7 +164,7 @@ async function crAbre(u, i) {
     const c = crCopia(u, i),
       novo = c && (+d.updatedAt || 0) > (+c.origem.v || 0),
       at = d.autor ? String(d.autor).slice(0, 30) : '';
-    modal(
+    abreJanela(
       crVerHTML(h) +
         (`<p class="mute" style="margin:14px 0 0">${at ? 'Criação de <b>' + esc(at) + '</b>. ' : ''}<span class="selo s-hb">Homebrew</span>` +
           (c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : '') +
@@ -176,7 +176,7 @@ async function crAbre(u, i) {
           `</div>`)
     );
   } catch (e) {
-    modal(
+    abreJanela(
       '<h3>Criação não encontrada</h3><p>O link pode estar errado, ou quem criou parou de ' +
         'compartilhar.</p><div class="row" style="justify-content:flex-end"><button class="btn ' +
         'pri" data-a="fechamodal">Fechar</button></div>'
@@ -207,13 +207,13 @@ async function crGuarda(at) {
       return h;
     };
   const h = await poe(X.u, X.i, X.d, 0);
-  persistHB();
+  gravaCriacoes();
   registraCriacoes();
-  closeModal();
+  fechaJanela();
   if (!h) return;
   ofTipoMuda(h.tipo);
   if (view === 'oficina') renderOficina();
-  show({ label: at ? 'Cópia atualizada' : 'Guardado na Oficina', total: '✓', det: esc(h.nome) + ' está em ' + TIPOS[h.tipo][1] + '.' });
+  mostraRolagem({ label: at ? 'Cópia atualizada' : 'Guardado na Oficina', total: '✓', det: esc(h.nome) + ' está em ' + TIPOS[h.tipo][1] + '.' });
 }
 
 export { crLink, crMarca, crShareHTML, crAbre, crGuarda, limpaCriacaoRecebida, crVerHTML }; // limpaCriacaoRecebida e crVerHTML: os testes conferem dados de fora

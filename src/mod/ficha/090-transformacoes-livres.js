@@ -1,10 +1,10 @@
-const TF_CA = [
+const TRANSFORMACAO_CA = [
   ['nao', 'Não muda'],
   ['bonus', 'Bônus'],
   ['fixo', 'Fixa'],
   ['fixodes', 'Base + DES']
 ];
-function tfeNova() {
+function editorDeTransformacaoNova() {
   return {
     id: uid(),
     n: '',
@@ -32,7 +32,7 @@ function tfeNova() {
     efx: ''
   };
 }
-function tfEdHTML() {
+function transformacaoEditorHTML() {
   const x = transformacaoEditada,
     f = fichaAberta(),
     num = (k, lab, ph) =>
@@ -48,7 +48,7 @@ function tfEdHTML() {
 ` +
     ` <label>Aparência do token nesta forma</label>` +
     (`<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:12px;background:repeating-conic-gradient(#d6d3cd` +
-      ` 0 25%,#e7e5e0 0 50%) 0 0/20px 20px">${tokPrevHTML(f, 72, x.img || undefined)}<div class="row" style="gap:6px;flex-wrap:wrap">`) +
+      ` 0 25%,#e7e5e0 0 50%) 0 0/20px 20px">${tokenPreviaHTML(f, 72, x.img || undefined)}<div class="row" style="gap:6px;flex-wrap:wrap">`) +
     `<label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar imagem' : 'Enviar imagem'}<input type="file" accept="image/*" hidden data-tfeimg="1">` +
     (`</label><button class="btn sm ghost" data-a="tfegen">🧩 Genérico</button>` +
       (x.img ? '<button class="btn sm ghost" data-a="tfesemimg">Usar a imagem normal</button>' : '') +
@@ -74,7 +74,7 @@ function tfEdHTML() {
       ` style="font-weight:500">(em branco = igual ao normal)</span>`) +
     (`</label>
  <div class="mini"><div><label for="tfe-caM">CA</label><select id="tfe-caM" data-tfe="caM">` +
-      TF_CA.map(([v, n]) => `<option value="${v}"${(x.caM || 'nao') === v ? ' selected' : ''}>${n}</option>`).join('') +
+      TRANSFORMACAO_CA.map(([v, n]) => `<option value="${v}"${(x.caM || 'nao') === v ? ' selected' : ''}>${n}</option>`).join('') +
       `</select>`) +
     (`</div>` +
       `${x.caM && x.caM !== 'nao' ? num('ca', x.caM === 'bonus' ? 'Bônus de CA' : x.caM === 'fixo' ? 'CA fixa' : 'Base (soma DES)', x.caM === 'fixodes' ? '13' : '2') : ''}` +
@@ -123,12 +123,12 @@ function tfEdHTML() {
     `</span></div></div>`
   );
 }
-function tfeRender() {
-  modal(tfEdHTML());
+function desenhaEditorDeTransformacao() {
+  abreJanela(transformacaoEditorHTML());
 }
 async function transformacaoNoToken(f, on, x) {
-  if (!SESSAO || typeof aoeMeuTok !== 'function') return;
-  const t = aoeMeuTok();
+  if (!SESSAO || typeof meuTokenNaCena !== 'function') return;
+  const t = meuTokenNaCena();
   if (!t) return;
   const d = t.dados || {};
   if (on) {
@@ -141,9 +141,9 @@ async function transformacaoNoToken(f, on, x) {
       await gravaColunasDoToken(t.id, { tam: t.tam, x: t.x, y: t.y });
     }
     if (x.img) MAPA.imgs2[t.id] = x.img;
-    await mpDadosSalva(t, patch, x.img ? { i2: x.img } : undefined);
+    await salvaDadosDoToken(t, patch, x.img ? { i2: x.img } : undefined);
     t.tam = +x.tam || t.tam;
-    mpToksRender();
+    desenhaMapaTokens();
   } else {
     const patch = { forma: undefined, tf: undefined, nome2: d.nome2o, nome2o: undefined, tamo: undefined };
     if (d.tamo) {
@@ -151,6 +151,6 @@ async function transformacaoNoToken(f, on, x) {
       encaixaNaGrade(t);
       await gravaColunasDoToken(t.id, { tam: t.tam, x: t.x, y: t.y });
     }
-    await mpDadosSalva(t, patch);
+    await salvaDadosDoToken(t, patch);
   }
 }

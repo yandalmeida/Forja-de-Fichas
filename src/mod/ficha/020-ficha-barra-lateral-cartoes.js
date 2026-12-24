@@ -7,22 +7,22 @@ const leValorDePv = () => (valorDePvForcado != null ? valorDePvForcado : ($('#hp
 function abreFichaRapida() {
   const f = minhaFicha();
   if (!f) {
-    sesAvisoTxt('Escolha seu personagem no topo da sessão para abrir a ficha aqui.');
+    avisaNaMesa('Escolha seu personagem no topo da sessão para abrir a ficha aqui.');
     return;
   }
   idDaFichaAberta = f.id;
-  if (ehCpr(f) && !FICHA_RAPIDA.ab) cpTab = 'combate';
+  if (ehCpr(f) && !FICHA_RAPIDA.ab) abaDoCyberpunk = 'combate';
   if (!FICHA_RAPIDA.ab && !['combate', 'magias', 'geral', 'carac', 'inv'].includes(abaDaFicha)) abaDaFicha = 'combate';
   if (!FICHA_RAPIDA.ab && abaDaFicha === 'geral') abaDaFicha = 'combate';
   FICHA_RAPIDA.ab = true;
-  mpSubFecha();
+  fechaPaineis();
   MAPA.grp = null;
   if (MAPA.sel || MAPA.selO) {
     MAPA.sel = null;
     MAPA.selO = null;
     MAPA.selH = '';
-    mpSelRender();
-    if ($('#mapaToks')) mpToksRender();
+    desenhaMapaSelecionado();
+    if ($('#mapaToks')) desenhaMapaTokens();
   }
   let el = $('#fichaRap');
   if (!el) {

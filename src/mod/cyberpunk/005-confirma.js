@@ -5,7 +5,7 @@
 let cpConfirmaFn = null;
 function cpConfirma(texto, aoConfirmar, rotuloSim = 'Sim') {
   cpConfirmaFn = aoConfirmar;
-  modal(
+  abreJanela(
     `<h3>Confirmar</h3><p style="margin:0 0 14px">${esc(texto)}</p>` +
       `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
       `<button class="btn pri" data-a="cpConfirmaSim">${esc(rotuloSim)}</button></div>`
@@ -15,7 +15,7 @@ Object.assign(act, {
   cpConfirmaSim() {
     const fn = cpConfirmaFn;
     cpConfirmaFn = null;
-    closeModal();
+    fechaJanela();
     if (fn) fn();
   }
 });

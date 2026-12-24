@@ -7,7 +7,7 @@
      durante uma semana; armadura subdérmica recupera 1 PB por dia.
    - Drogas de rua: o efeito primário vale até acabar; quando acaba, VON + Resistência à Tortura/Drogas + 1d10 contra o DV do
      efeito secundário; falhou, vicia (e o vício pesa enquanto o efeito primário não está ativo).
-   Os efeitos ficam em f.cp.efx (o cpCalc já aplica atributo); vícios em f.cp.vicio (lista de chaves). */
+   Os efeitos ficam em f.cp.efx (o cpCalcula já aplica atributo); vícios em f.cp.vicio (lista de chaves). */
 
 const TERAPIAS = [
   ['padrao', 'Perda Padrão de Humanidade', 15, '2d6', '500 eb (material 100 eb)'],
@@ -69,8 +69,8 @@ function cpSaudeHTML(f, c) {
 }
 
 function salvaEMostra(ficha, rotulo, total, detalhe) {
-  cpSalva(ficha);
-  show({ label: rotulo + ' · ' + (ficha.nome || ''), total, det: detalhe });
+  cpSalvaFicha(ficha);
+  mostraRolagem({ label: rotulo + ' · ' + (ficha.nome || ''), total, det: detalhe });
 }
 function guardaEfeito(ficha, efeito) {
   ficha.cp.efx = [...efeitos(ficha).filter(e => e.n !== efeito.n), efeito];
@@ -80,11 +80,11 @@ Object.assign(act, {
   cpsDescanso() {
     if (soLeitura) return;
     const f = fichaAberta(),
-      c = cpCalc(f),
+      c = cpCalcula(f),
       x = f.cp;
     const atual = +f.pv.atual || 0;
     if (atual < 1) {
-      show({
+      mostraRolagem({
         label: 'Descanso',
         total: '—',
         det: 'Sem estabilizar não há cura natural: alguém precisa estabilizar antes (Primeiros Socorros ou Medicamentos).'
@@ -118,7 +118,7 @@ Object.assign(act, {
     if (k === 'vicio') {
       const tirado = (x.vicio || [])[0];
       if (!tirado) {
-        show({ label: 'Terapia', total: '—', det: 'Nenhum vício para tratar.' });
+        mostraRolagem({ label: 'Terapia', total: '—', det: 'Nenhum vício para tratar.' });
         return;
       }
       x.vicio = x.vicio.slice(1);
@@ -130,7 +130,7 @@ Object.assign(act, {
       );
       return;
     }
-    const c = cpCalc(f);
+    const c = cpCalcula(f);
     const lances = rolarDados(+dados[0], 6);
     const maxima = humanidadeMaxima(f);
     const nova = Math.min(maxima, c.hum + somaDe(lances));
@@ -186,9 +186,9 @@ Object.assign(act, {
     const efeito = efeitos(f).find(e => e.droga === k);
     if (!d || !efeito) return;
     x.efx = efeitos(f).filter(e => e !== efeito);
-    const c = cpCalc(f);
+    const c = cpCalcula(f);
     const nivel = +x.per.res_tortura || 0;
-    const rolagem = cpRola(c.at.fvo + nivel + c.mod);
+    const rolagem = cpRolaDado(c.at.fvo + nivel + c.mod);
     const termos = [['VON', c.at.fvo], ['Resistência à Tortura/Drogas', nivel], ...(c.mod ? [['ferimento', c.mod]] : [])];
     const passou = rolagem.total >= d.dv;
     let resultado;
@@ -199,14 +199,14 @@ Object.assign(act, {
       x.vicio = [...new Set([...(x.vicio || []), k])];
       resultado = `<b>viciou em ${esc(d.n)}</b>` + (efeito.humDose ? `, e os ${efeito.humDose} de Humanidade não voltam` : '') + '.';
     }
-    cpSalva(f);
-    show({ label: 'Efeito secundário · ' + d.n, total: rolagem.total, det: cpConta(rolagem, termos) + `<br>DV ${d.dv}: ${resultado}` });
+    cpSalvaFicha(f);
+    mostraRolagem({ label: 'Efeito secundário · ' + d.n, total: rolagem.total, det: cpConta(rolagem, termos) + `<br>DV ${d.dv}: ${resultado}` });
   },
   cpsFimEfeito(botao) {
     if (soLeitura) return;
     const f = fichaAberta();
     f.cp.efx = efeitos(f).filter(e => e.n !== botao.dataset.k);
-    cpSalva(f);
+    cpSalvaFicha(f);
   },
   cpsFarmaco(botao) {
     if (soLeitura) return;
@@ -214,11 +214,11 @@ Object.assign(act, {
       x = f.cp,
       k = botao.dataset.k;
     const nome = ((CP_DROGAS || []).find(d => d[0] === k) || [k, k])[1];
-    const c = cpCalc(f);
+    const c = cpCalcula(f);
     let detalhe;
     if (k === 'speedheal') {
       if (c.ferido === 'mortal') {
-        show({ label: nome, total: '—', det: 'Não funciona em quem está mortalmente ferido.' });
+        mostraRolagem({ label: nome, total: '—', det: 'Não funciona em quem está mortalmente ferido.' });
         return;
       }
       const antes = +f.pv.atual || 0;

@@ -45,7 +45,7 @@ fundos animados podem ser mais leves no celular.
 - **Aviso de versão nova** no canto de baixo no computador.
 
 ### Avisos e telas vazias (conta 1, 24/12/2026)
-- **Avisos:** `show()` trata como aviso os sinais de `SINAIS_DE_AVISO` (✓, —, ✗, !...): cartão pequeno (`.toast.aviso`) e nada no Histórico. `toast2` sem título.
+- **Avisos:** `show()` trata como aviso os sinais de `SINAIS_DE_AVISO` (✓, —, ✗, !...): cartão pequeno (`.toast.aviso`) e nada no Histórico. `mostraAviso` sem título.
 - **Nova ficha:** nome e jogador numa linha (`.wzNome`); classe, subclasse, nível e espécie na outra (`.wzEscolhas`).
 - **Oficina vazia:** exemplo pronto por tipo (`50-oficina/045-exemplos.js`, `EXEMPLOS_DA_OFICINA`, `act.ofexemplo`); abre no editor e só salva se a pessoa salvar.
   Só no D&D; as tabelas valem para o D&D e o SW5e.

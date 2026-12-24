@@ -61,7 +61,7 @@ function pedacos(itens,tamanho=a=>fs.statSync(a).size){
   return grupos}
 
 // Devolve {html, partes:[{arq,ini,fim}]}; partes diz de que arquivo veio cada trecho do html (para mensagens de erro).
-const ROTA='\n{\nsetTimeout(()=>{for(const f of INICIO.splice(0))f()},0);\nroute();\n}\n';   // última peça: abre a primeira tela e solta o que esperava em aoIniciar
+const ROTA='\n{\nsetTimeout(()=>{for(const f of INICIO.splice(0))f()},0);\nabreRota();\n}\n';   // última peça: abre a primeira tela e solta o que esperava em aoIniciar
 function montar(src=SRC,op={}){
   const pag=fs.readFileSync(path.join(src,'pagina.html'),'utf8');
   let html='',ult=0,m;const partes=[];
@@ -74,7 +74,7 @@ function montar(src=SRC,op={}){
     const lista=arquivos(abs);if(!lista.length)throw new Error(`a pasta src/${rel} está vazia`);
     const tag=tipo==='style'?'style':'script';
     if(tipo==='app'&&op.umBloco){                        // formato antigo (um bloco só), usado por dividir.js para conferir
-      poe('<script>\n{\n','pagina.html');for(const a of lista)poe(fs.readFileSync(a,'utf8'),path.relative(src,a));poe('route();\n}\n</script>','pagina.html');continue;
+      poe('<script>\n{\n','pagina.html');for(const a of lista)poe(fs.readFileSync(a,'utf8'),path.relative(src,a));poe('abreRota();\n}\n</script>','pagina.html');continue;
     }
     if(tipo==='app'){
       const nv=novidades();if(!nv.length)throw new Error('a pasta novidades/ está vazia');

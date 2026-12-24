@@ -20,7 +20,7 @@ function notaModal(o, novo) {
   const d = o.dados,
     pode = novo || podeMexerNoObjeto(o),
     M = SESSAO.souMestre;
-  modal(
+  abreJanela(
     `<h3>${novo ? 'Nova nota' : 'Nota'}</h3>` +
       (pode
         ? `<label for="nt-t">Texto</label><textarea id="nt-t" maxlength="2000" style="min-height:110px" placeholder="Ex.: Armadilha de fosso (CD` +
@@ -50,7 +50,7 @@ function notaNova(w) {
     true
   );
 }
-function mpNotaBoxHTML() {
+function mapaNotaCaixaHTML() {
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">` +
     `<b>📌 Toque no mapa para colocar uma nota.</b><span class="mute" style="font-size:13px;flex:1">Tocar numa nota abre para ler ou editar.</span>` +
@@ -69,7 +69,7 @@ function leFormularioDeSaque() {
     if (x) x[el.dataset.k] = el.dataset.k === 'q' ? +el.value || 1 : el.value;
   });
 }
-function mpFerrFecha(exceto) {
+function fechaFerramentas(exceto) {
   if (exceto !== 'regua' && MAPA.regua) act.mpregua();
   if (exceto !== 'fog' && MAPA.fogAb) act.mpfog();
   ['areaAb', 'desAb', 'notaAb', 'murAb', 'tpAb', 'gatAb'].forEach(k => {
@@ -80,19 +80,19 @@ function mpFerrFecha(exceto) {
   const bx = $('#mpAreaBox');
   if (bx)
     bx.innerHTML = MAPA.areaAb
-      ? mpAreaBoxHTML()
+      ? mapaAreaCaixaHTML()
       : MAPA.desAb
-        ? mpDesBoxHTML()
+        ? mapaDesCaixaHTML()
         : MAPA.notaAb
-          ? mpNotaBoxHTML()
+          ? mapaNotaCaixaHTML()
           : MAPA.murAb
-            ? mpMurBoxHTML()
+            ? mapaMuroCaixaHTML()
             : MAPA.tpAb
-              ? tpBoxHTML()
+              ? passagemCaixaHTML()
               : MAPA.gatAb
-                ? gatBoxHTML()
+                ? gatilhoCaixaHTML()
                 : '';
-  mpMurosRender();
+  desenhaMapaMuros();
   desenhaPassagens();
 }
 
@@ -162,9 +162,9 @@ async function vttPoe(file, diz) {
     [cab, b64] = V.img.split(','),
     b = new Blob([Uint8Array.from(atob(b64), ch => ch.charCodeAt(0))], { type: cab.slice(5).split(';')[0] });
   diz('Preparando a imagem…');
-  let u = await imgComprime(b, 2400, 0.82);
-  if (u.length > 3300000) u = await imgComprime(b, 1800, 0.72);
-  if (u.length > 3300000) u = await imgComprime(b, 1400, 0.65);
+  let u = await comprimeImagem(b, 2400, 0.82);
+  if (u.length > 3300000) u = await comprimeImagem(b, 1800, 0.72);
+  if (u.length > 3300000) u = await comprimeImagem(b, 1400, 0.65);
   const im = await new Promise((ok, no) => {
       const i = new Image();
       i.onload = () => ok(i);
@@ -174,7 +174,7 @@ async function vttPoe(file, diz) {
     c = MAPA.and ? larguraDoMapa() / V.W : im.naturalWidth / V.W;
   diz('Enviando o mapa…');
   const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => ['muro', 'luz'].includes(o.tipo) && noAndarAtual(o)).map(o => o.id);
-  await mpSalvaMapa(u, { ...gradeDoMapa(), cel: Math.round(c * 1000) / 1000, ox: 0, oy: 0 });
+  await salvaMapa(u, { ...gradeDoMapa(), cel: Math.round(c * 1000) / 1000, ox: 0, oy: 0 });
   if (velhos.length) await apagaObjetos(velhos);
   const px = P => ptsEnxuga(P.map(p => [Math.round(p[0] * c), Math.round(p[1] * c)])),
     m = +gradeDoMapa().m || 1.5;
@@ -257,7 +257,7 @@ async function cenaSalva(nome, id) {
     aviso = ' As imagens dos tokens ficaram de fora porque a cena ficou grande demais.';
   }
   if (G.length > 4400000) {
-    sesAvisoTxt('A imagem do mapa é grande demais para salvar como cena.');
+    avisaNaMesa('A imagem do mapa é grande demais para salvar como cena.');
     return false;
   }
   const dados = {
@@ -265,7 +265,7 @@ async function cenaSalva(nome, id) {
     din: configDaLuz(),
     nome: nome || 'Cena',
     ts: Date.now(),
-    meta: { w: larguraDoMapa(), h: alturaDoMapa(), grade: gradeDoMapa(), fog: MAPA.and ? MAPA.fogB || '' : MAPA.fog ? mpFogStr() : '' },
+    meta: { w: larguraDoMapa(), h: alturaDoMapa(), grade: gradeDoMapa(), fog: MAPA.and ? MAPA.fogB || '' : MAPA.fog ? mapaNevoaTexto() : '' },
     memb,
     objs,
     nt: toks.length,
@@ -278,29 +278,29 @@ async function cenaSalva(nome, id) {
     ? await SUPABASE.from('sessao_objs').update({ dados, grande: G, atualizado: new Date().toISOString() }).eq('id', oid)
     : await SUPABASE.from('sessao_objs').insert({ id: oid, sessao: SESSAO.id, tipo: 'cena', dono: usuarioLogado.id, oculto: true, dados, grande: G });
   if (r && r.error) {
-    if (/grande|column/i.test(r.error.message || '')) sesAvisoTxt('Rode de novo o arquivo supabase_mesa2.sql no Supabase (ele ganhou a parte das cenas).');
+    if (/grande|column/i.test(r.error.message || '')) avisaNaMesa('Rode de novo o arquivo supabase_mesa2.sql no Supabase (ele ganhou a parte das cenas).');
     else erroNoObjeto(r.error);
     return false;
   }
-  await cenaAnds(oid, dados.ands);
+  await cenaAndares(oid, dados.ands);
   OBJETOS_DA_MESA.m.set(oid, { id: oid, sessao: SESSAO.id, tipo: 'cena', dono: usuarioLogado.id, oculto: true, dados });
   MAPA.cenaId = oid;
-  show({ label: 'Cenas', total: '✓', det: 'Cena "' + dados.nome + '" salva.' + aviso });
+  mostraRolagem({ label: 'Cenas', total: '✓', det: 'Cena "' + dados.nome + '" salva.' + aviso });
   return true;
 }
 /* cópia da imagem de cada andar, guardada junto da cena */
-async function cenaAnds(cid, L) {
+async function cenaAndares(cid, L) {
   const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'cand' && o.dados.c === cid).map(o => o.id);
   if (velhos.length) await apagaObjetos(velhos);
   for (const a of L) {
     const i = await baixaAndar(a.id),
       o = { id: 'cand' + uid(), sessao: SESSAO.id, tipo: 'cand', dono: usuarioLogado.id, oculto: true, dados: { c: cid, a: a.id } };
     const r = await SUPABASE.from('sessao_objs').insert({ ...o, grande: i || null });
-    if (r && r.error) sesAvisoTxt('A imagem de ' + a.d.n + ' não entrou na cena: ' + r.error.message);
+    if (r && r.error) avisaNaMesa('A imagem de ' + a.d.n + ' não entrou na cena: ' + r.error.message);
     else OBJETOS_DA_MESA.m.set(o.id, o);
   }
 }
-async function cenaPoeAnds(cid, L) {
+async function cenaPoeAndares(cid, L) {
   vaiAoAndar('');
   const v = andares().map(o => o.id);
   if (v.length) await apagaObjetos(v);
@@ -351,7 +351,7 @@ async function cenaCarrega(id) {
   MAPA.fogB = M.fog || '';
   if (!MAPA.and) leNevoa(M.fog || '');
   MAPA.vw.ok = false;
-  const AM = await cenaPoeAnds(id, D.ands || []),
+  const AM = await cenaPoeAndares(id, D.ands || []),
     an = d => {
       if (!d) return d;
       const q = { ...d };
@@ -373,7 +373,7 @@ async function cenaCarrega(id) {
       t.tam = m.tam;
       await gravaColunasDoToken(t.id, { x: m.x, y: m.y, tam: m.tam });
       const q = an({ and: m.and || '' }).and || '';
-      if (q !== andarDe(t)) await mpDadosSalva(t, { and: q || undefined });
+      if (q !== andarDe(t)) await salvaDadosDoToken(t, { and: q || undefined });
     }
   }
   const rows = (G.toks || []).map(t => {
@@ -398,7 +398,7 @@ async function cenaCarrega(id) {
   });
   if (rows.length) {
     const ri = await SUPABASE.from('sessao_tokens').insert(rows);
-    if (ri && ri.error) sesAvisoTxt('Alguns tokens da cena não puderam ser criados: ' + ri.error.message);
+    if (ri && ri.error) avisaNaMesa('Alguns tokens da cena não puderam ser criados: ' + ri.error.message);
     else
       rows.forEach(t => {
         MAPA.imgs[t.id] = t.img || '';
@@ -421,13 +421,13 @@ async function cenaCarrega(id) {
   );
   if (D.din) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: D.din });
   MAPA.cenaId = id;
-  closeModal();
+  fechaJanela();
   desenhaMapa();
   mandaParaMesa('mapa', {});
   mandaParaMesa('fog', { s: M.fog || '' });
-  show({ label: 'Cenas', total: '🎬', det: 'Cena "' + (D.nome || '') + '" carregada.' });
+  mostraRolagem({ label: 'Cenas', total: '🎬', det: 'Cena "' + (D.nome || '') + '" carregada.' });
 }
-function cenasModalHTML() {
+function cenasJanelaHTML() {
   const L = cenas();
   return (
     `<h3>🎬 Cenas</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Uma cena guarda o mapa, a grade, a névoa, os tokens (menos os` +
@@ -482,17 +482,17 @@ function saquesPendentes() {
 }
 /* o saque segue o sistema da mesa: só itens dele no catálogo e, no SW5e, créditos no lugar das peças de ouro (guardados em po) */
 const saqueEhSw5e = () => mundoDaMesa(SESSAO) === 'sw5e';
-const sqItensDoSistema = () => Object.entries(TALENTOS_E_ITENS.I).filter(([, item]) => item && item.n && ehPacoteSw(item.pk) === saqueEhSw5e());
-const sqMoeda = () => (saqueEhSw5e() ? 'cr' : 'PO');
-function sqItensTxt(d) {
-  return [...(d.itens || []).map(x => (+x.q > 1 ? x.q + '× ' : '') + x.n), ...(+d.po ? [d.po + ' ' + sqMoeda()] : [])].join(', ') || 'nada';
+const saqueItensDoSistema = () => Object.entries(TALENTOS_E_ITENS.I).filter(([, item]) => item && item.n && ehPacoteSw(item.pk) === saqueEhSw5e());
+const saqueMoeda = () => (saqueEhSw5e() ? 'cr' : 'PO');
+function saqueItensTexto(d) {
+  return [...(d.itens || []).map(x => (+x.q > 1 ? x.q + '× ' : '') + x.n), ...(+d.po ? [d.po + ' ' + saqueMoeda()] : [])].join(', ') || 'nada';
 }
 function saqueModalHTML() {
   const L = saques(),
-    mem = sesMembros.filter(m => m.user_id !== usuarioLogado.id);
+    mem = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id);
   MAPA.sqItens = MAPA.sqItens || [{ n: '', q: 1 }];
   return (
-    `<h3>🎁 Saque</h3><datalist id="sq-dl">${sqItensDoSistema()
+    `<h3>🎁 Saque</h3><datalist id="sq-dl">${saqueItensDoSistema()
       .slice(0, 1500)
       .map(([, i]) => `<option value="${esc(i.n)}">`)
       .join('')}</datalist>
@@ -545,7 +545,7 @@ function saqueModalHTML() {
               (`<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
                 (o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))) +
                 `<br>`) +
-              (`<span class="mute">${esc(sqItensTxt(o.dados))}</span><br>` +
+              (`<span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
                 (pg.length ? '✅ Pego por ' + pg.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>') +
                 `</span>`) +
               `<button class="x" data-a="sqapaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
@@ -564,20 +564,20 @@ function saqueModalHTML() {
     `</div>`
   );
 }
-function sqRecebeModal() {
+function saqueRecebeJanela() {
   const L = saquesPendentes();
   if (!L.length) {
-    closeModal();
+    fechaJanela();
     return;
   }
-  modal(
+  abreJanela(
     `<h3>🎁 Você recebeu um saque!</h3>` +
       L.map(
         o =>
           `<div class="card" style="margin:8px 0 0;padding:10px"><b>${esc(o.dados.nome || 'Saque')}</b>` +
           (o.dados.para === 'todos' ? ' <span class="mute">(para quem pegar primeiro)</span>' : '') +
           `<p` +
-          ` style="margin:6px 0">${esc(sqItensTxt(o.dados))}</p>` +
+          ` style="margin:6px 0">${esc(saqueItensTexto(o.dados))}</p>` +
           `<button class="btn sm pri" data-a="sqpega" data-v="${esc(o.id)}">Colocar no inventário</button></div>`
       ).join('') +
       `<div` +
@@ -585,23 +585,23 @@ function sqRecebeModal() {
       `<button class="btn" data-a="fechamodal">Depois</button></div>`
   );
 }
-function sqChecaNovo() {
+function saqueChecaNovo() {
   if (!SESSAO || SESSAO.souMestre) return;
   OBJETOS_DA_MESA.sqV = OBJETOS_DA_MESA.sqV || new Set();
   const novos = saquesPendentes().filter(o => !OBJETOS_DA_MESA.sqV.has(o.id));
   novos.forEach(o => OBJETOS_DA_MESA.sqV.add(o.id));
   if (novos.length) {
-    if (!$('#modalroot').innerHTML) sqRecebeModal();
-    else sesAvisoTxt('🎁 Você recebeu um saque! Toque em 🎁 no mapa para ver.');
+    if (!$('#modalroot').innerHTML) saqueRecebeJanela();
+    else avisaNaMesa('🎁 Você recebeu um saque! Toque em 🎁 no mapa para ver.');
   }
   if (view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
 }
 
 /* ---- efeitos sonoros ----
    Os prontos são desenhados aqui, em código (nenhum arquivo de terceiros). Os do mestre ficam na tabela "sons". */
-const SFXG = ['Combate', 'Magia', 'Cenário', 'Criaturas', 'Momentos', 'Contínuos'];
+const GRUPOS_DE_SOM = ['Combate', 'Magia', 'Cenário', 'Criaturas', 'Momentos', 'Contínuos'];
 /* r = ruído filtrado, s = tom, m = vários tons de metal; tempos em segundos */
-const sfxKit = (c, o, rnd) => {
+const somKit = (c, o, rnd) => {
   const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate),
     nd = nb.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = rnd() * 2 - 1;
@@ -1221,7 +1221,7 @@ document.addEventListener(
   true
 );
 /* desenha o efeito uma vez, iguala o volume e guarda; os contínuos emendam o fim no começo */
-async function sfxDesenha(k) {
+async function somDesenha(k) {
   if (SONS.buf.has(k)) return SONS.buf.get(k);
   const D = SONS_PRONTOS[k];
   if (!D) throw new Error('som desconhecido');
@@ -1233,7 +1233,7 @@ async function sfxDesenha(k) {
       let x = 0;
       for (const ch of k) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
       D[4](
-        sfxKit(c, c.destination, () => {
+        somKit(c, c.destination, () => {
           x = (x * 1664525 + 1013904223) >>> 0;
           return x / 4294967296;
         })
@@ -1259,19 +1259,19 @@ async function sfxDesenha(k) {
   pr.catch(() => SONS.buf.delete(k));
   return pr;
 }
-const sfxB64 = u => {
+const somEmBase64 = u => {
   const b = atob(u.slice(u.indexOf(',') + 1)),
     a = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
   return a.buffer;
 };
-const sfxDecodifica = ab =>
+const somDecodifica = ab =>
   new Promise((ok, no) => {
     const p = contextoDeAudio().decodeAudioData(ab, ok, no);
     if (p && p.catch) p.catch(no);
   });
 /* som guardado pelo mestre: cada aparelho baixa uma vez */
-async function sfxBaixa(id) {
+async function somBaixa(id) {
   if (SONS.buf.has(id)) return SONS.buf.get(id);
   const sid = SESSAO.id,
     pr = (async () => {
@@ -1281,26 +1281,26 @@ async function sfxBaixa(id) {
       if (typeof d !== 'string' || !d) throw new Error('som não encontrado');
       if (/^https:\/\//.test(d)) return { link: d };
       if (!/^data:audio\//.test(d)) throw new Error('formato inválido');
-      return sfxDecodifica(sfxB64(d));
+      return somDecodifica(somEmBase64(d));
     })();
   SONS.buf.set(id, pr);
   pr.catch(() => SONS.buf.delete(id));
   return pr;
 }
-async function sfxSoa(k, v) {
+async function somSoa(k, v) {
   if (window.__soa) window.__soa.push([k, v]); // testes: registra cada som que tocou
   const c = contextoDeAudio();
   if (!c) return;
   if (c.state !== 'running') {
     await Promise.race([c.resume().catch(() => {}), new Promise(r => setTimeout(r, 350))]);
     if (c.state !== 'running') {
-      sesAvisoTxt('🔊 Toque na tela para ouvir os efeitos sonoros da mesa.');
+      avisaNaMesa('🔊 Toque na tela para ouvir os efeitos sonoros da mesa.');
       return;
     }
   }
   const ep = SONS.ep || 0;
   try {
-    const b = k.startsWith('u:') ? await sfxBaixa(k.slice(2)) : await sfxDesenha(k);
+    const b = k.startsWith('u:') ? await somBaixa(k.slice(2)) : await somDesenha(k);
     if ((SONS.ep || 0) !== ep) return;
     const vv = Math.max(0, Math.min(100, v == null ? 100 : +v || 0)) / 100;
     if (b.link) {
@@ -1312,7 +1312,7 @@ async function sfxSoa(k, v) {
       await a.play();
       return;
     }
-    if (SONS.ativos.size > 15) sfxCala(SONS.ativos.values().next().value);
+    if (SONS.ativos.size > 15) somCala(SONS.ativos.values().next().value);
     const n = c.createBufferSource(),
       g = c.createGain();
     n.buffer = b;
@@ -1323,10 +1323,10 @@ async function sfxSoa(k, v) {
     n.onended = () => SONS.ativos.delete(n);
     n.start();
   } catch (e) {
-    if (SESSAO && SESSAO.souMestre) sesAvisoTxt('Não foi possível tocar esse som' + (e && e.message ? ': ' + e.message : '') + '.');
+    if (SESSAO && SESSAO.souMestre) avisaNaMesa('Não foi possível tocar esse som' + (e && e.message ? ': ' + e.message : '') + '.');
   }
 }
-const sfxCala = n => {
+const somCala = n => {
   SONS.ativos.delete(n);
   try {
     n.pause ? n.pause() : n.stop();
@@ -1334,7 +1334,7 @@ const sfxCala = n => {
 };
 function paraSons(tudo) {
   SONS.ep = (SONS.ep || 0) + 1;
-  [...SONS.ativos].forEach(sfxCala);
+  [...SONS.ativos].forEach(somCala);
   if (tudo) {
     SONS.loops.forEach(l => l.para());
     SONS.loops.clear();
@@ -1348,7 +1348,7 @@ function sfxVolAplica() {
   });
 }
 /* contínuos: ficam no estado da mesa, para quem entra depois também ouvir */
-const sfxMesa = () => {
+const somMesa = () => {
   const o = objetoDeAmbiente('som'),
     L = o && o.dados && o.dados.fx;
   return Array.isArray(L) ? L.filter(k => SONS_PRONTOS[k] && SONS_PRONTOS[k][1] === 'Contínuos').slice(0, 4) : [];
@@ -1358,7 +1358,7 @@ async function tocaContinuos() {
     paraSons(true);
     return;
   }
-  const L = new Set([...sfxMesa(), ...(SONS.prev || [])]);
+  const L = new Set([...somMesa(), ...(SONS.prev || [])]);
   SONS.loops.forEach((l, k) => {
     if (!L.has(k)) {
       l.para();
@@ -1385,7 +1385,7 @@ async function tocaContinuos() {
       };
     SONS.loops.set(k, l);
     try {
-      const b = await sfxDesenha(k);
+      const b = await somDesenha(k);
       if (l.fim) continue;
       const n = c.createBufferSource();
       n.buffer = b;
@@ -1402,7 +1402,7 @@ async function tocaContinuos() {
   }
 }
 /* chega do mestre */
-function sfxOuve(p) {
+function somOuve(p) {
   if (!p || !SESSAO || SESSAO.souMestre) return;
   if (p.k === 'para') {
     paraSons();
@@ -1414,7 +1414,7 @@ function sfxOuve(p) {
   SONS.rec = SONS.rec.filter(x => t - x < 2000);
   if (SONS.rec.length >= 12) return;
   SONS.rec.push(t);
-  sfxSoa(k, p.v);
+  somSoa(k, p.v);
 }
 async function puxaSons() {
   if (!SESSAO || !SESSAO.souMestre) return;
@@ -1429,24 +1429,24 @@ async function puxaSons() {
   }
   desenhaSons();
 }
-const sfxTodos = () => [
+const somTodos = () => [
   ...(SONS.L || []).map(x => ({ k: 'u:' + x.id, n: x.nome, g: x.grupo || 'Meus sons', v: x.vol, meu: 1, b: '' })),
   ...Object.entries(SONS_PRONTOS).map(([k, d]) => ({ k, n: d[0], g: d[1], b: d[3], v: 100 }))
 ];
-function sfxGruposL() {
-  const m = [...new Set((SONS.L || []).map(x => x.grupo || 'Meus sons'))].filter(g => !SFXG.includes(g)).sort((a, b) => a.localeCompare(b));
-  return ['Favoritos', ...m, ...(m.includes('Meus sons') ? [] : ['Meus sons']), ...SFXG];
+function somGruposL() {
+  const m = [...new Set((SONS.L || []).map(x => x.grupo || 'Meus sons'))].filter(g => !GRUPOS_DE_SOM.includes(g)).sort((a, b) => a.localeCompare(b));
+  return ['Favoritos', ...m, ...(m.includes('Meus sons') ? [] : ['Meus sons']), ...GRUPOS_DE_SOM];
 }
-function sfxListaHTML() {
+function somListaHTML() {
   const q = tiraAcentos(SONS.q).trim(),
-    T = sfxTodos(),
+    T = somTodos(),
     g = SONS.g0 || 'Favoritos',
     L = q
       ? T.filter(x => tiraAcentos(x.n + ' ' + x.b + ' ' + x.g).includes(q))
       : g === 'Favoritos'
         ? T.filter(x => SONS.fav.has(x.k))
         : T.filter(x => x.g === g || (g === 'Meus sons' && x.meu)),
-    on = new Set([...sfxMesa(), ...(SONS.prev || [])]);
+    on = new Set([...somMesa(), ...(SONS.prev || [])]);
   return (
     (SONS.err ? `<p class="mute sfxv">${esc(SONS.err)}</p>` : '') +
     (L.map(
@@ -1469,17 +1469,17 @@ function sfxListaHTML() {
         `</p>`)
   );
 }
-const sfxChips = () =>
-  sfxGruposL()
+const somChips = () =>
+  somGruposL()
     .map(g => `<button class="${!SONS.q && (SONS.g0 || 'Favoritos') === g ? 'on' : ''}" data-a="sfxgrupo" data-v="${esc(g)}">${esc(g)}</button>`)
     .join('');
 function desenhaSons() {
   const p = $('#sfxP');
   if (!p) return;
-  p.querySelector('.sfxl').innerHTML = sfxListaHTML();
-  p.querySelector('.sfxg').innerHTML = sfxChips();
+  p.querySelector('.sfxl').innerHTML = somListaHTML();
+  p.querySelector('.sfxg').innerHTML = somChips();
 }
-function sfxAbre() {
+function somAbre() {
   if (!SESSAO || !SESSAO.souMestre) return;
   fechaSons();
   const el = document.createElement('aside');
@@ -1489,7 +1489,7 @@ function sfxAbre() {
     `<div class="sfxh"><b>🔊 Efeitos sonoros</b><button class="btn sm ghost" data-a="sfxpara" title="Silencia tudo para a mesa inteira">⏹ Parar</button>` +
     (`<button class="x" data-a="sfxfecha" aria-label="Fechar efeitos">×</button></div><input type="search" id="sfx-q" value="${esc(SONS.q)}"` +
       ` placeholder="Buscar um som" aria-label="Buscar um som" autocomplete="off">`) +
-    (`<div class="sfxg">${sfxChips()}</div><div class="sfxl">${sfxListaHTML()}</div><div class="sfxf"><button class="btn sm" data-a="sfxnovo">+` +
+    (`<div class="sfxg">${somChips()}</div><div class="sfxl">${somListaHTML()}</div><div class="sfxf"><button class="btn sm" data-a="sfxnovo">+` +
       ` Adicionar som</button>`) +
     `<label class="row" title="Testa sem a mesa ouvir"><input type="checkbox" data-a="sfxso"${SONS.so ? ' checked' : ''}> Só eu ouço</label>` +
     `<input type="range" id="sfx-v" min="0" max="100" value="${SONS.vol}" aria-label="Volume dos efeitos no seu aparelho" title="Volume no seu aparelho">` +

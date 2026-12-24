@@ -1,4 +1,4 @@
-function nvhPer(f, k) {
+function periciasDoNivel(f, k) {
   const L = f.nvh || [],
     h = L[L.length - 1];
   if (!h || h.L !== nivelDaFicha(f)) return;

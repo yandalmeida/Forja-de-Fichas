@@ -19,20 +19,20 @@ function cpNetPinta() {
 }
 Object.assign(act, {
   async cpNetMesa() {
-    /* aberta pela aba Mesa, os tokens do mapa ainda podem não ter chegado */ if (SESSAO && !MAPA.toks.size && typeof mpCarregaToks === 'function')
-      await mpCarregaToks();
+    /* aberta pela aba Mesa, os tokens do mapa ainda podem não ter chegado */ if (SESSAO && !MAPA.toks.size && typeof carregaTokens === 'function')
+      await carregaTokens();
     moduloCpr('net')
       .then(net => {
         cpNetModulo = net;
         net.mesaAbre();
       })
-      .catch(() => sesAvisoTxt('Não deu para carregar a NET. Recarregue a página.'));
+      .catch(() => avisaNaMesa('Não deu para carregar a NET. Recarregue a página.'));
   }
 });
 function cpPontosGastosDoSolo(s) {
   return CP_HABILIDADES_DO_SOLO.reduce((t, o) => t + (+s[o[0]] || 0) * o[2], 0);
 }
-const CP_ATDESC = {
+const CP_DESCRICAO_DO_ATRIBUTO = {
   int: 'Inteligência: raciocínio, memória e percepção.',
   ref: 'Reflexos: tempo de reação e pontaria com armas à distância.',
   des: 'Destreza: agilidade, equilíbrio e combate corpo a corpo.',

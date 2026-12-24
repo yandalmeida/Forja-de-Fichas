@@ -88,8 +88,8 @@ function aoEntrarEmFuria() {
   const sub = subclasseDe(f, 'barbaro');
   if (sub === 'arvore') {
     const v = nivelNaClasse(f, 'barbaro');
-    mudaFicha(g => tempGanha(g, v, 'Vitalidade da Árvore'));
-    sesAvisoTxt('🌿 Vitalidade da Árvore: +' + v + ' PV temporários. No começo de cada turno em fúria, use Força Vital em alguém a até 3 m.');
+    mudaFicha(g => ganhaPvTemporario(g, v, 'Vitalidade da Árvore'));
+    avisaNaMesa('🌿 Vitalidade da Árvore: +' + v + ' PV temporários. No começo de cada turno em fúria, use Força Vital em alguém a até 3 m.');
   }
   if (sub === 'coracao') {
     const botoes = Object.entries(FERAS_DA_FURIA)
@@ -98,7 +98,7 @@ function aoEntrarEmFuria() {
           `<button class="btn" style="text-align:left;width:100%" data-a="ferafuria" data-v="${k}"><b>${x.n}</b><br><small class="mute">${esc(x.t)}</small></button>`
       )
       .join('');
-    modal(
+    abreJanela(
       `<h3>Fúria do Selvagem</h3><p class="mute" style="margin:0 0 10px">Escolha o espírito desta fúria.</p><div style="display:grid;gap:8px">${botoes}</div>`
     );
   }

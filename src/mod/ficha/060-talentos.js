@@ -1,6 +1,6 @@
-function renderHbt() {
+function desenhaTalentoNovo() {
   const T = talentoNovo;
-  modal(
+  abreJanela(
     `<h3>Novo talento homebrew</h3><div class="f2" style="margin:0 0 10px"><div><label for="hbt-n">Nome</label>` +
       `<input id="hbt-n" data-hbt="nome" value="${esc(T.nome)}" placeholder="Ex.: Mestre das Sombras"></div>
  <div>` +

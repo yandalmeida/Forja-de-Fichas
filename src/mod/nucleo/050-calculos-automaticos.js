@@ -13,7 +13,7 @@ function lePoderes() {
   }
   return poderesEditados.map(p => ({ ...p, id: p.id || uid(), max: Math.max(0, +p.max || 0), nv: +p.nv || 0 }));
 }
-function fxLer(p, old) {
+function lePreferenciaDeEfeitos(p, old) {
   const v = id => {
       const el = $('#' + p + '-' + id);
       return el ? Math.max(0, +el.value || 0) : 0;
@@ -47,7 +47,7 @@ function erroNoEditor(sel, tx) {
   }
 }
 /* confere e devolve o registro pronto para salvar; null = problema já apontado na tela */
-function ieFecha() {
+function efeitoDeItemFecha() {
   const h = criacaoAberta,
     bom = x => {
       try {
@@ -70,7 +70,7 @@ function ieFecha() {
   const pw = lePoderes();
   if (!pw) return (($('#hberr').textContent = 'Falta um dado válido em uma habilidade, como 2d4+2.'), null);
   const o = clone(h),
-    eq = ieEq(h),
+    eq = efeitoDeItemEquipamento(h),
     vis = new Set(bonusDoTipo(h).map(x => x[0]));
   delete o._f;
   delete o._xd;
@@ -80,7 +80,7 @@ function ieFecha() {
   o.nome = h.nome.trim();
   o.r = String(h.r || '').trim();
   o.sub = eq ? h.tp : '';
-  IE_BON.forEach(([k]) => {
+  EFEITO_DE_ITEM_BONUS.forEach(([k]) => {
     if (!vis.has(k)) return;
     const tx = ['dres', 'dimu', 'setA'].includes(k);
     o[k] = bonusAbertos.has(k) ? (tx ? h[k] || '' : +h[k] || 0) : tx ? '' : 0;
@@ -98,8 +98,8 @@ function ieFecha() {
   return o;
 }
 /* Arma, armadura e escudo no mesmo editor. modo: 'add' (nova na ficha), 'edit' (posição i da ficha), 'hb' (registro da Oficina) */
-const eqIdx = f => (criacaoAberta.tp === 'arma' ? f.armas[criacaoAberta.i] : f.defesa[criacaoAberta.i]);
-const eqDef = (x, i) => ({
+const equipamentoIdx = f => (criacaoAberta.tp === 'arma' ? f.armas[criacaoAberta.i] : f.defesa[criacaoAberta.i]);
+const equipamentoDefesa = (x, i) => ({
   tipo: 'eq',
   tp: x.t === 'armadura' ? 'armadura' : 'escudo',
   modo: 'edit',
@@ -112,10 +112,10 @@ const eqDef = (x, i) => ({
   kg: +x.kg || 0,
   r: x.obs || '',
   pw: clone(x.pw || []),
-  ...eqDeFx(x.fx),
+  ...equipamentoDeEfeitoVisual(x.fx),
   ca: +x.bonus || 0
 });
-function eqVale() {
+function equipamentoVale() {
   const h = criacaoAberta;
   $('#hberr').textContent = '';
   document.querySelectorAll('.ieer').forEach(e => e.classList.remove('ieer'));

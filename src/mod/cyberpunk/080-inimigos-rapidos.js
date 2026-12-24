@@ -1,6 +1,6 @@
 const cpInimigosModulo = () =>
   moduloCpr('cpr-inimigos').catch(() => {
-    sesAvisoTxt('Não deu para abrir o gerador de inimigos. Confira a internet.');
+    avisaNaMesa('Não deu para abrir o gerador de inimigos. Confira a internet.');
     return null;
   });
 Object.assign(act, {

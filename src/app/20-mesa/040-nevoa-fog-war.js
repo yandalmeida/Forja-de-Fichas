@@ -1,7 +1,7 @@
 const DESFAZER_DO_MESTRE = { L: [], g: null, mudo: 0, com: new Map(), vi: new Set(), sid: null, rt: 0 },
-  DSF_MAX = 40;
+  DESFAZER_MAX = 40;
 const copiaFunda = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
-const DSF_K = {
+const DESFAZER_K = {
   eco: 'ação ou movimento',
   exa: 'exaustão',
   plano: 'plano',
@@ -13,7 +13,7 @@ const DSF_K = {
   max: 'PV máximos',
   ca: 'CA'
 };
-function dsfTx(E_) {
+function desfazerTexto(E_) {
   const P = [];
   if (E_.ini) P.push('Turno: ' + E_.ini.de + ' → ' + E_.ini.pa);
   const ids = [...new Set(E_.it.map(i => i.id))];
@@ -51,7 +51,7 @@ function dsfTx(E_) {
     if (g('tam')) q.push('tamanho');
     if (g('oculto')) q.push(g('oculto').d ? 'ocultou' : 'mostrou');
     if (!q.length) {
-      const o = [...new Set(L.map(i => DSF_K[i.k] || 'alteração'))];
+      const o = [...new Set(L.map(i => DESFAZER_K[i.k] || 'alteração'))];
       if (!E_.ini) q.push(o.slice(0, 2).join(', '));
     }
     if (q.length) P.push(L[0].nm + ': ' + q.slice(0, 3).join(', '));
@@ -59,27 +59,28 @@ function dsfTx(E_) {
   E_.pc.forEach(x => P.push(x.nm + ': ' + (x.cura ? '+' : '−') + x.v + ' PV'));
   return P.slice(0, 3).join(' · ') + (P.length > 3 ? ' · mais ' + (P.length - 3) : '') || 'Alteração';
 }
-const dsfUlt = () => (SESSAO && SESSAO.souMestre && DESFAZER_DO_MESTRE.sid === SESSAO.id ? DESFAZER_DO_MESTRE.L[DESFAZER_DO_MESTRE.L.length - 1] : null);
-function dsfVolta(n) {
+const desfazerUltimo = () =>
+  SESSAO && SESSAO.souMestre && DESFAZER_DO_MESTRE.sid === SESSAO.id ? DESFAZER_DO_MESTRE.L[DESFAZER_DO_MESTRE.L.length - 1] : null;
+function desfazerVolta(n) {
   if (!SESSAO || !SESSAO.souMestre || OBJETOS_DA_MESA.avz) return;
   const F_ = [];
   let perd = [];
   for (let i = 0; i < (n || 1); i++) {
-    const E_ = dsfUlt();
+    const E_ = desfazerUltimo();
     if (!E_ || (DESFAZER_DO_MESTRE.g && DESFAZER_DO_MESTRE.g === E_)) break;
     DESFAZER_DO_MESTRE.L.pop();
-    perd = perd.concat(dsfAplica(E_, true));
+    perd = perd.concat(desfazerAplica(E_, true));
     desfazNoResumo(E_);
     F_.push(E_);
   }
   if (!F_.length) {
-    sesAvisoTxt('↶ Nada para desfazer.');
+    avisaNaMesa('↶ Nada para desfazer.');
     return;
   }
   desenhaDesfazerDoMestre();
   const tx =
       '↶ Desfeito: ' +
-      esc(F_.length > 1 ? F_.length + ' mudanças' : dsfTx(F_[0])) +
+      esc(F_.length > 1 ? F_.length + ' mudanças' : desfazerTexto(F_[0])) +
       (perd.length ? ' <small>(não deu: ' + esc([...new Set(perd)].join(', ')) + ')</small>' : ''),
     pode = F_.every(E_ => !E_.pc.length && !E_.objs.length);
   desfaz(
@@ -87,12 +88,12 @@ function dsfVolta(n) {
     () => {
       if (!pode) return;
       [...F_].reverse().forEach(E_ => {
-        dsfAplica(E_, false);
+        desfazerAplica(E_, false);
         E_.t = 0;
         DESFAZER_DO_MESTRE.L.push(E_);
       });
       desenhaDesfazerDoMestre();
-      sesAvisoTxt('↷ Refeito.');
+      avisaNaMesa('↷ Refeito.');
     },
     9000,
     pode ? 'Refazer' : ''
@@ -108,21 +109,21 @@ const DESFAZER_OBJETOS = { L: [], g: null, sid: null },
     return DESFAZER_OBJETOS.L;
   };
 const objetoDaIniciativa = () => SESSAO && OBJETOS_DA_MESA.m.get('ini-' + SESSAO.id);
-const iniLigada = () => !!(objetoDaIniciativa() && objetoDaIniciativa().dados && objetoDaIniciativa().dados.on);
+const iniciativaLigada = () => !!(objetoDaIniciativa() && objetoDaIniciativa().dados && objetoDaIniciativa().dados.on);
 const COMBATE = { reac: false, go: null, passe: false };
 const configDoCombate = () => {
   const o = SESSAO && OBJETOS_DA_MESA.m.get('cfg-' + SESSAO.id);
   return (o && o.dados) || {};
 };
 const combateTravado = () => !!SESSAO && !OBJETOS_DA_MESA.off && configDoCombate().trava !== false;
-const cbMeuTok = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
-function cbMinhaVez() {
+const meuTokenNoCombate = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
+function ehMinhaVez() {
   const I = objetoDaIniciativa();
   if (!I || !I.dados || !I.dados.on) return false;
   const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
   if (!e || !e.dados) return false;
   if (e.dados.u === usuarioLogado.id) return true;
-  return [e.dados.tok, ...(e.dados.toks || [])].some(id => cbMeuTok(id && MAPA.toks.get(id)));
+  return [e.dados.tok, ...(e.dados.toks || [])].some(id => meuTokenNoCombate(id && MAPA.toks.get(id)));
 }
 function podeAgir(go) {
   if (COMBATE.passe) {
@@ -142,7 +143,7 @@ function podeAgir(go) {
   if (!I || !I.dados || !I.dados.on) {
     const prep = iniciativaAberta(),
       semIni = prep && !entradasDaIniciativa().some(e => e.dados.u === usuarioLogado.id) && !!fichaDoMembro(usuarioLogado.id).c;
-    modal(
+    abreJanela(
       `<h3>⚔ Fora de combate</h3><p>` +
         (prep
           ? 'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.'
@@ -154,28 +155,28 @@ function podeAgir(go) {
     );
     return false;
   }
-  if (cbMinhaVez()) return true;
+  if (ehMinhaVez()) return true;
   COMBATE.go = go;
   if (SESSAO && mesaEhCyberpunk(SESSAO)) {
-    modal(
-      `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
+    abreJanela(
+      `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(nomeDeQuemEstaNaVez())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
         `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button>` +
         `</div>`
     );
     return false;
   }
-  modal(
-    `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como` +
+  abreJanela(
+    `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(nomeDeQuemEstaNaVez())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como` +
       ` um ataque de oportunidade.</p>` +
       (`<p class="mute" style="margin:0 0 10px">` +
-        (incapacitadoPor(aoeMeuTok())
-          ? '🚫 Você está ' + nomeDaCondicao(incapacitadoPor(aoeMeuTok())) + ' e não pode usar reações.'
+        (incapacitadoPor(meuTokenNaCena())
+          ? '🚫 Você está ' + nomeDaCondicao(incapacitadoPor(meuTokenNaCena())) + ' e não pode usar reações.'
           : gastaReacao()
             ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.'
             : '⚡ Reação disponível.') +
         `</p>`) +
       (`<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-        (gastaReacao() || incapacitadoPor(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>') +
+        (gastaReacao() || incapacitadoPor(meuTokenNaCena()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>') +
         `</div>`)
   );
   return false;
@@ -189,7 +190,7 @@ const entradasDaIniciativa = () =>
 /* uma entrada pode valer por um grupo: dados.toks */
 const entradaTemToken = (e, t) =>
   !!(e && e.dados && t) && (e.dados.tok === t.id || (e.dados.toks || []).includes(t.id) || (!!e.dados.u && t.membro === e.dados.u));
-function iniVezTok(t) {
+function ehAVezDoToken(t) {
   const I = objetoDaIniciativa();
   if (!I || !I.dados.on) return false;
   const e = OBJETOS_DA_MESA.m.get(I.dados.vez);

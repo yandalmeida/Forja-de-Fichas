@@ -1,5 +1,5 @@
 /* ---- criar / salvar ---- */
-async function mpNovoTok(o, n) {
+async function novoToken(o, n) {
   const c = centroDaTela(),
     cel = tamanhoDaCelula(),
     rows = [];
@@ -29,13 +29,13 @@ async function mpNovoTok(o, n) {
     if (/dados/i.test(r.error.message || '')) {
       MAPA.v2 = false;
       rows.forEach(t => delete t.dados);
-      return mpNovoTok({ ...o, dados: null }, n);
+      return novoToken({ ...o, dados: null }, n);
     }
     if (ehTabelaFaltando(r.error)) {
       MAPA.off = true;
       renderSessao();
     } else
-      sesAvisoTxt(
+      avisaNaMesa(
         /row-level|policy|permission/i.test(r.error.message || '') && !SESSAO.souMestre
           ? 'Para jogadores criarem invocações, o mestre precisa rodar o arquivo supabase_mapa2.sql no Supabase.'
           : 'Não foi possível criar o token: ' + r.error.message
@@ -50,7 +50,7 @@ async function mpNovoTok(o, n) {
     delete x.img2;
     MAPA.toks.set(t.id, x);
   });
-  mpToksRender();
+  desenhaMapaTokens();
   renderSessaoBar();
   return true;
 }
@@ -59,13 +59,13 @@ function renderSessaoBar() {
   if (fr) fr.classList.toggle('cheio', !!MAPA.cheio);
   if (view === 'sessao' && abaDaSessao === 'mapa' && $('.mapabar')) {
     const tmp = document.createElement('div');
-    tmp.innerHTML = mpBarHTML();
+    tmp.innerHTML = mapaBarHTML();
     $('.mapabar').replaceWith(tmp.firstElementChild);
     const f = $('#mpFly');
-    if (f) f.innerHTML = mpFlyHTML();
+    if (f) f.innerHTML = mapaVooHTML();
   }
 }
-async function mpSalvaMapa(img, g = gradeDoMapa()) {
+async function salvaMapa(img, g = gradeDoMapa()) {
   const now = Date.now();
   if (MAPA.and) {
     const o = OBJETOS_DA_MESA.m.get(MAPA.and);
@@ -94,7 +94,7 @@ async function mpSalvaMapa(img, g = gradeDoMapa()) {
   desenhaMapa();
   mandaParaMesa('mapa', {});
 }
-function mpMapaModalHTML() {
+function janelaDoMapaHTML() {
   return (
     `<h3>${MAPA.and ? 'Imagem de ' + esc(nomeDoAndar(MAPA.and)) : 'Mapa da sessão'}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Os` +
     ` tokens continuam onde estão. Depois ajuste a grade em <b>▦ Grade</b>.</p>
@@ -149,7 +149,7 @@ document.addEventListener(
   true
 );
 /* h = monstro da Oficina ou do SRD. Fora de act: o clique manda o evento como segundo argumento */
-async function tokMonCria(b, h) {
+async function tokenMonstroCria(b, h) {
   const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } },
     snap = clone(m);
   delete snap.img;
@@ -158,7 +158,7 @@ async function tokMonCria(b, h) {
     pv = pvDoMonstro(m);
   b.disabled = true;
   if (
-    await mpNovoTok(
+    await novoToken(
       {
         dono: usuarioLogado.id,
         nome: m.nome,
@@ -171,10 +171,10 @@ async function tokMonCria(b, h) {
       q
     )
   )
-    closeModal();
+    fechaJanela();
   else b.disabled = false;
 }
-function tkBibHTML() {
+function tokenBibliotecaHTML() {
   const L = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === 'tok')
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
@@ -212,13 +212,13 @@ function tkBibHTML() {
     `</div></details>`
   );
 }
-function tkgFiltra() {
+function bancoDeTokensFiltra() {
   const q = tiraAcentos(($('#tk-gq') || {}).value || '').trim(),
     cb = document.querySelector('#tk-gen [data-a=tkgcat].on'),
     c = cb ? cb.dataset.v : '';
   document.querySelectorAll('#tk-gl .tkg').forEach(x => (x.hidden = (!!c && x.dataset.c !== c) || (!!q && !x.dataset.n.includes(q))));
 }
-function tkBibEdHTML(id) {
+function tokenBibliotecaEditorHTML(id) {
   const h = id ? CRIACOES[id] : null,
     P = [
       ...new Set(
@@ -257,10 +257,10 @@ function tkBibEdHTML(id) {
   );
 }
 let imagemDoTokenNovo = null;
-function mpTokModalHTML() {
+function mapaTokenJanelaHTML() {
   const M = SESSAO.souMestre,
     CPM = mesaEhCyberpunk(SESSAO),
-    sem = M ? sesMembros.filter(m => ![...MAPA.toks.values()].some(t => t.membro === m.user_id)) : [];
+    sem = M ? membrosDaMesa.filter(m => ![...MAPA.toks.values()].some(t => t.membro === m.user_id)) : [];
   const mons = CPM
     ? []
     : Object.values(CRIACOES)
@@ -279,9 +279,9 @@ function mpTokModalHTML() {
         ).join('') +
         `</div>` +
         (`<div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">` +
-          `${MAPA.tkIni ? cpIniResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>`)
+          `${MAPA.tkIni ? cpIniciativaResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>`)
       : '') +
-    `${CPM ? (M ? cpCobModalHTML() : '') + cpVeicModalHTML() : ''}` +
+    `${CPM ? (M ? cpCoberturaJanelaHTML() : '') + cpVeiculoJanelaHTML() : ''}` +
     (CPM
       ? ''
       : mons.length
@@ -319,7 +319,7 @@ function mpTokModalHTML() {
           `${creditoDoBestiario()}</div>`) +
         `</details>`
       : '') +
-    `${CPM ? tkBibHTML() : tkGenHTML() + tkBibHTML()}` +
+    `${CPM ? tokenBibliotecaHTML() : tkGenHTML() + tokenBibliotecaHTML()}` +
     (sem.length
       ? `<label>Personagens da mesa</label><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">` +
         sem
@@ -365,8 +365,8 @@ function mpTokModalHTML() {
 }
 let imagemDoToken = null;
 document.addEventListener('change', e => {
-  if (e.target.id === 'cpq-w') modal(cpAtqModalHTML({ w: +e.target.value }));
-  else if (e.target.id === 'cpq-i') modal(cpAtqModalHTML({ i: +e.target.value }));
+  if (e.target.id === 'cpq-w') abreJanela(cpAtqModalHTML({ w: +e.target.value }));
+  else if (e.target.id === 'cpq-i') abreJanela(cpAtqModalHTML({ i: +e.target.value }));
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.mpg;
@@ -391,8 +391,8 @@ document.addEventListener('input', e => {
       }
     });
   }
-  mpGradeRender();
-  mpToksRender();
+  desenhaMapaGrade();
+  desenhaMapaTokens();
 });
 document.addEventListener('change', async e => {
   const t = e.target;
@@ -400,19 +400,19 @@ document.addEventListener('change', async e => {
     const st = $('#mp-st');
     try {
       if (st) st.textContent = 'Preparando o mapa…';
-      let u = await imgComprime(t.files[0], 2400, 0.82);
-      if (u.length > 3300000) u = await imgComprime(t.files[0], 1800, 0.72);
-      if (u.length > 3300000) u = await imgComprime(t.files[0], 1400, 0.65);
+      let u = await comprimeImagem(t.files[0], 2400, 0.82);
+      if (u.length > 3300000) u = await comprimeImagem(t.files[0], 1800, 0.72);
+      if (u.length > 3300000) u = await comprimeImagem(t.files[0], 1400, 0.65);
       if (st) st.textContent = 'Enviando…';
-      await mpSalvaMapa(u);
-      closeModal();
+      await salvaMapa(u);
+      fechaJanela();
     } catch (err) {
       if (st) st.textContent = 'Não foi possível usar essa imagem. ' + ((err && err.message) || '');
     }
   }
   if (t.id === 'tkb-f' && t.files && t.files[0]) {
     try {
-      imagemDoTokenNovo = await imgComprime(t.files[0], 160, 0.8);
+      imagemDoTokenNovo = await comprimeImagem(t.files[0], 160, 0.8);
       const p = $('#tkb-prev');
       if (p) p.innerHTML = `<img src="${imagemDoTokenNovo}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`;
     } catch (err) {}
@@ -422,16 +422,16 @@ document.addEventListener('change', async e => {
     const tk = MAPA.toks.get(t.dataset.mpimg1);
     if (!tk) return;
     try {
-      const u = await imgComprime(t.files[0], 160, 0.8);
-      mpTrocaImg(tk, u);
+      const u = await comprimeImagem(t.files[0], 160, 0.8);
+      trocaImagemDoToken(tk, u);
     } catch (err) {
-      sesAvisoTxt('Não foi possível abrir essa imagem.');
+      avisaNaMesa('Não foi possível abrir essa imagem.');
     }
     return;
   }
   if (t.id === 'tk-f' && t.files && t.files[0]) {
     try {
-      imagemDoToken = await imgComprime(t.files[0], 160, 0.8);
+      imagemDoToken = await comprimeImagem(t.files[0], 160, 0.8);
       const s = $('#tk-fs');
       if (s) s.textContent = 'Imagem pronta.';
     } catch (err) {
@@ -443,11 +443,11 @@ document.addEventListener('change', async e => {
     const tk = MAPA.toks.get(t.dataset.mpimg2);
     if (!tk) return;
     try {
-      const u = await imgComprime(t.files[0], 160, 0.8);
+      const u = await comprimeImagem(t.files[0], 160, 0.8);
       MAPA.imgs2[tk.id] = u;
-      mpDadosSalva(tk, {}, { i2: u });
+      salvaDadosDoToken(tk, {}, { i2: u });
     } catch (err) {
-      sesAvisoTxt('Não foi possível abrir essa imagem.');
+      avisaNaMesa('Não foi possível abrir essa imagem.');
     }
     return;
   }
@@ -471,18 +471,18 @@ document.addEventListener('change', async e => {
       v = k === 'nome2' ? t.value.trim().slice(0, 40) || undefined : t.value === '' ? undefined : Math.max(0, +t.value || 0);
     const p = { [k]: v };
     if (k === 'max' && v !== undefined && (tk.dados || {}).hp === undefined) p.hp = v;
-    mpDadosSalva(tk, p);
+    salvaDadosDoToken(tk, p);
     return;
   }
   if (t.dataset && t.dataset.mppub) {
     const tk = MAPA.toks.get(t.dataset.mppub);
-    if (tk) mpDadosSalva(tk, { pub: t.checked ? 1 : undefined });
+    if (tk) salvaDadosDoToken(tk, { pub: t.checked ? 1 : undefined });
     return;
   }
   if (t.id === 'hb-img' && t.files && t.files[0] && criacaoAberta) {
     try {
-      criacaoAberta.img = await imgComprime(t.files[0], 160, 0.8);
-      renderHbe();
+      criacaoAberta.img = await comprimeImagem(t.files[0], 160, 0.8);
+      desenhaEditorDeCriacao();
     } catch (err) {}
     return;
   }
@@ -499,9 +499,9 @@ document.addEventListener('change', async e => {
   }
   if (t.dataset && t.dataset.mselplano !== undefined && t.value) {
     const v = t.value;
-    mselItens()
+    selecaoItens()
       .T.filter(podeMexerNoToken)
-      .forEach(tk => mpDadosSalva(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined }));
+      .forEach(tk => salvaDadosDoToken(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined }));
     t.value = '';
     return;
   }
@@ -509,7 +509,7 @@ document.addEventListener('change', async e => {
     const tk = MAPA.toks.get(t.dataset.mpplano);
     if (!tk) return;
     const v = t.value;
-    mpDadosSalva(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined });
+    salvaDadosDoToken(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined });
     return;
   }
   if (t.dataset && t.dataset.aurapre && t.value) {
@@ -518,7 +518,7 @@ document.addEventListener('change', async e => {
     const v = t.value;
     t.value = '';
     if (v === 'custom') {
-      modal(
+      abreJanela(
         `<h3>✨ Aura personalizada</h3><div class="mini"><div style="grid-column:span 2"><label for="au-n">Nome</label>` +
           `<input id="au-n" maxlength="40" placeholder="Ex.: Aura de Gelo"></div><div><label for="au-r">Raio (m)</label>` +
           `<input id="au-r" type="number" min="0.5" step="0.5" value="3"></div></div><div class="mini"><div><label for="au-c">Cor</label>` +
@@ -536,19 +536,19 @@ document.addEventListener('change', async e => {
     if (!p) return;
     const L = [...((tk.dados || {}).auras || [])];
     L.push({ n: p[0], r: p[1], cor: p[2], sv: p[3] || 0 });
-    mpDadosSalva(tk, { auras: L });
+    salvaDadosDoToken(tk, { auras: L });
     return;
   }
   if (t.dataset && t.dataset.mpbarra) {
     const tk = MAPA.toks.get(t.dataset.mpbarra);
-    if (tk) mpDadosSalva(tk, { barra: t.checked ? true : undefined });
+    if (tk) salvaDadosDoToken(tk, { barra: t.checked ? true : undefined });
     return;
   }
   if (t.dataset && t.dataset.mpvinv) {
     const tk = MAPA.toks.get(t.dataset.mpvinv);
     if (!tk) return;
     const v = t.value;
-    mpDadosSalva(tk, { vinv: v === '' ? undefined : { on: true, r: +v || 0 } });
+    salvaDadosDoToken(tk, { vinv: v === '' ? undefined : { on: true, r: +v || 0 } });
     return;
   }
   if (t.dataset && t.dataset.mptam) {
@@ -556,13 +556,13 @@ document.addEventListener('change', async e => {
     if (!tk) return;
     tk.tam = +t.value || 1;
     encaixaNaGrade(tk);
-    mpToksRender();
+    desenhaMapaTokens();
     const r = await gravaColunasDoToken(tk.id, { tam: tk.tam, x: tk.x, y: tk.y });
-    if (r && r.error) sesAvisoTxt('Não foi possível mudar o tamanho: ' + r.error.message);
+    if (r && r.error) avisaNaMesa('Não foi possível mudar o tamanho: ' + r.error.message);
   }
 });
 
-const DIA_CAT = ['Sessões', 'Missões', 'Personagens', 'Lugares', 'Mundo', 'Outros'];
+const CATEGORIAS_DO_DIARIO = ['Sessões', 'Missões', 'Personagens', 'Lugares', 'Mundo', 'Outros'];
 const paginasDoDiario = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'dia' && o.dados).sort((a, b) => (+b.dados.ts || 0) - (+a.dados.ts || 0));
 function diaMd(t) {
   const il = s =>
@@ -592,7 +592,7 @@ function diaMd(t) {
 function diaListaHTML() {
   const q = tiraAcentos(DIARIO.q).trim(),
     L = paginasDoDiario().filter(o => !q || tiraAcentos(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
-    G = [...DIA_CAT, ...new Set(L.map(o => o.dados.c).filter(c => !DIA_CAT.includes(c)))];
+    G = [...CATEGORIAS_DO_DIARIO, ...new Set(L.map(o => o.dados.c).filter(c => !CATEGORIAS_DO_DIARIO.includes(c)))];
   return L.length
     ? G.map(c => {
         const X = L.filter(o => (o.dados.c || 'Outros') === c);
@@ -612,14 +612,14 @@ function diaListaHTML() {
           : 'Nenhuma página ainda. Escreva o resumo da última sessão, um personagem que a mesa ' + 'conheceu ou um segredo só seu.') +
         `</p>`;
 }
-function diaPagHTML() {
+function diaPaginaHTML() {
   const M = SESSAO.souMestre;
   if (DIARIO.ed) {
     const d = DIARIO.ed;
     return (
       `<div class="diaed"><label for="dia-t">Título</label><input id="dia-t" maxlength="100" value="${esc(d.t)}" placeholder="Ex.: Sessão 4, a ponte de Valdoro">` +
       (`<div class="mini" style="margin-top:8px"><div><label for="dia-c">Seção</label><select id="dia-c">` +
-        [...new Set([...DIA_CAT, d.c])].map(c => `<option${c === d.c ? ' selected' : ''}>${esc(c)}</option>`).join('') +
+        [...new Set([...CATEGORIAS_DO_DIARIO, d.c])].map(c => `<option${c === d.c ? ' selected' : ''}>${esc(c)}</option>`).join('') +
         `</select>`) +
       `</div><div><label for="dia-o">Quem lê</label><select id="dia-o"><option value=""${d.o ? '' : ' selected'}>A mesa toda</option>` +
       `<option value="1"${d.o ? ' selected' : ''}>${M ? 'Só o mestre' : 'Só eu e o mestre'}</option></select>` +
@@ -659,7 +659,7 @@ function diaHTML() {
     `<div class="diag${DIARIO.id || DIARIO.ed ? ' lendo' : ''}" id="dia"><aside class="dial"><div class="row" style="gap:8px;flex-wrap:nowrap">` +
     `<input type="search" id="dia-q" value="${esc(DIARIO.q)}" placeholder="Buscar" aria-label="Buscar no diário">` +
     `<button class="btn pri" data-a="dianova">Nova página</button></div><div id="diaL">${diaListaHTML()}</div>` +
-    `</aside><section class="card diac" id="diaP" aria-live="polite">${diaPagHTML()}</section></div>`
+    `</aside><section class="card diac" id="diaP" aria-live="polite">${diaPaginaHTML()}</section></div>`
   );
 }
 /* repinta sem mexer no que está sendo escrito */
@@ -680,7 +680,7 @@ function desenhaDiario(tudo) {
     const o = DIARIO.id && OBJETOS_DA_MESA.m.get(DIARIO.id),
       c = o && DIARIO.tx.get(o.id);
     if (o && !DIARIO.ed && (!c || c.v !== o.dados.ts) && DIARIO.car !== o.id + o.dados.ts && DIARIO.car !== 'erro') diaBaixa(o);
-    const x = diaPagHTML();
+    const x = diaPaginaHTML();
     if (tudo || p._h !== x) {
       p.innerHTML = x;
       p._h = x;
@@ -759,36 +759,36 @@ document.addEventListener('input', e => {
   }
 });
 /* ---------- chat da sessão ---------- */
-async function sesPuxaChat(ini) {
-  if (!SESSAO || sesChatOff) return;
+async function puxaChat(ini) {
+  if (!SESSAO || mesaChatDesligado) return;
   const q = SUPABASE.from('sessao_chat').select('*').eq('sessao', SESSAO.id);
   let r;
   try {
-    r = ini ? await q.order('id', { ascending: false }).limit(60) : await q.gt('id', sesChatLast).order('id', { ascending: true }).limit(60);
+    r = ini ? await q.order('id', { ascending: false }).limit(60) : await q.gt('id', mesaChatUltimo).order('id', { ascending: true }).limit(60);
   } catch (e) {
     return;
   }
   if (!r || !SESSAO) return;
   if (r.error) {
     if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
-      sesChatOff = true;
+      mesaChatDesligado = true;
       chatRender();
     }
     return;
   }
-  const L = (r.data || []).filter(x => +x.id > sesChatLast).sort((a, b) => a.id - b.id);
+  const L = (r.data || []).filter(x => +x.id > mesaChatUltimo).sort((a, b) => a.id - b.id);
   if (!L.length) return;
   L.forEach(x => {
-    sesChatLast = Math.max(sesChatLast, +x.id);
+    mesaChatUltimo = Math.max(mesaChatUltimo, +x.id);
     mensagensDaMesa.push(x);
   });
   mensagensDaMesa = mensagensDaMesa.slice(-150);
   if (!ini) {
     const out = L.filter(x => x.user_id !== usuarioLogado.id);
     if (out.length && view !== 'sessao' && !chatAberto) {
-      sesNaoLidas += out.length;
+      mesaNaoLidas += out.length;
       const m = out[out.length - 1];
-      const el = sesAvisoEl();
+      const el = elementoDoAviso();
       el.innerHTML = `💬 <b>${esc(m.nick || 'Jogador')}</b>${m.para ? ' (privada)' : ''}: ${esc(String(m.texto).slice(0, 140))}`;
       el.className = 'show';
       clearTimeout(el._t);
@@ -797,8 +797,8 @@ async function sesPuxaChat(ini) {
   }
   chatRender();
 }
-function chatMsgsHTML() {
-  if (sesChatOff)
+function chatMensagensHTML() {
+  if (mesaChatDesligado)
     return (
       '<p class="mute" style="margin:0;font-size:14px">O chat ainda não foi ativado no banco. ' +
       'Peça para quem cuida do Supabase rodar o arquivo <b>supabase_chat.sql</b>.</p>'
@@ -829,7 +829,7 @@ function chatMsgsHTML() {
 /* para quem vai a próxima mensagem: '' = todos */
 const nomeNoChat = u => (u === SESSAO.mestre ? 'Mestre' : nickMembro(u));
 function chatParaHTML() {
-  const L = sesMembros.filter(m => m.user_id !== usuarioLogado.id);
+  const L = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id);
   if (destinoDoChat && !L.some(m => m.user_id === destinoDoChat)) destinoDoChat = '';
   return L.length
     ? `<label class="cpara${destinoDoChat ? ' on' : ''}">Para <select data-chatpara aria-label="Para quem vai a mensagem">` +
@@ -844,15 +844,15 @@ document.addEventListener('change', e => {
   document.querySelectorAll('.cpara').forEach(x => {
     x.outerHTML = chatParaHTML();
   });
-  document.querySelectorAll('.chatf input').forEach(i => (i.placeholder = chatPh()));
+  document.querySelectorAll('.chatf input').forEach(i => (i.placeholder = chatSemFoto()));
 });
-const chatPh = () => (destinoDoChat ? 'Mensagem privada para ' + nomeNoChat(destinoDoChat) + '…' : 'Mensagem para a mesa…');
-function chatBoxHTML(id) {
+const chatSemFoto = () => (destinoDoChat ? 'Mensagem privada para ' + nomeNoChat(destinoDoChat) + '…' : 'Mensagem para a mesa…');
+function chatCaixaHTML(id) {
   return (
-    `<div class="chatbox"><div class="clist" id="${id}" aria-live="polite">${chatMsgsHTML()}</div>` +
-    (sesChatOff
+    `<div class="chatbox"><div class="clist" id="${id}" aria-live="polite">${chatMensagensHTML()}</div>` +
+    (mesaChatDesligado
       ? ''
-      : `${chatParaHTML()}<form class="chatf" autocomplete="off"><input name="m" maxlength="1000" placeholder="${esc(chatPh())}" aria-label="Mensagem">` +
+      : `${chatParaHTML()}<form class="chatf" autocomplete="off"><input name="m" maxlength="1000" placeholder="${esc(chatSemFoto())}" aria-label="Mensagem">` +
         `<button class="btn pri" type="submit">Enviar</button></form>`) +
     `</div>`
   );
@@ -862,7 +862,7 @@ function chatRender() {
     const el = $('#' + id);
     if (!el) return;
     const perto = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-    el.innerHTML = chatMsgsHTML();
+    el.innerHTML = chatMensagensHTML();
     if (perto || el.dataset.ini !== '1') {
       el.scrollTop = el.scrollHeight;
       el.dataset.ini = '1';
@@ -874,8 +874,8 @@ async function chatEnvia(txt, para) {
   txt = String(txt || '')
     .trim()
     .slice(0, 1000);
-  if (!txt || !SESSAO || sesChatOff) return;
-  const mf = (sesMembros.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
+  if (!txt || !SESSAO || mesaChatDesligado) return;
+  const mf = (membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
   const r = await SUPABASE.from('sessao_chat').insert({
     sessao: SESSAO.id,
     user_id: usuarioLogado.id,
@@ -886,21 +886,21 @@ async function chatEnvia(txt, para) {
   });
   if (r && r.error) {
     if (para) {
-      sesAvisoTxt(
+      avisaNaMesa(
         'Mensagem privada não enviada: ' + (/row-level|policy/i.test(r.error.message || '') ? 'essa pessoa não está mais na mesa.' : esc(r.error.message || ''))
       );
       return;
     }
     if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
-      sesChatOff = true;
+      mesaChatDesligado = true;
       chatRender();
-    } else sesAvisoTxt('Mensagem não enviada: ' + r.error.message);
+    } else avisaNaMesa('Mensagem não enviada: ' + r.error.message);
     return;
   }
-  sesPuxaChat();
+  puxaChat();
 }
 function desenhaBotaoDaMesa() {
-  if (view === 'inicio') retPinta();
+  if (view === 'inicio') desenhaContinuar();
   let fab = $('#chatFab'),
     dock = $('#chatDock');
   const on = !!(SESSAO && usuarioLogado && view !== 'sessao' && mundoDaMesa(SESSAO) === modoDoSite());
@@ -918,8 +918,8 @@ function desenhaBotaoDaMesa() {
   }
   document.body.classList.add('comchat');
   fab.hidden = false;
-  fab.setAttribute('aria-label', 'Chat da sessão' + (sesNaoLidas ? `, ${sesNaoLidas} novas` : ''));
-  fab.innerHTML = `💬${sesNaoLidas ? `<span>${sesNaoLidas > 9 ? '9+' : sesNaoLidas}</span>` : ''}`;
+  fab.setAttribute('aria-label', 'Chat da sessão' + (mesaNaoLidas ? `, ${mesaNaoLidas} novas` : ''));
+  fab.innerHTML = `💬${mesaNaoLidas ? `<span>${mesaNaoLidas > 9 ? '9+' : mesaNaoLidas}</span>` : ''}`;
   if (!chatAberto) {
     if (dock) dock.hidden = true;
     return;
@@ -935,7 +935,7 @@ function desenhaBotaoDaMesa() {
     dock.innerHTML =
       `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="min-width:0;overflow-wrap:anywhere">💬` +
       ` ${esc(SESSAO.nome)}</b>` +
-      `<button class="x" data-a="chatdock" aria-label="Fechar chat">×</button></div>${chatBoxHTML('dockChatL')}`;
+      `<button class="x" data-a="chatdock" aria-label="Fechar chat">×</button></div>${chatCaixaHTML('dockChatL')}`;
     dock.hidden = false;
     const l = $('#dockChatL');
     if (l) {
@@ -954,8 +954,8 @@ document.addEventListener('change', async e => {
   t.disabled = true;
   try {
     const V = await vttPoe(t.files[0], diz);
-    closeModal();
-    show({
+    fechaJanela();
+    mostraRolagem({
       label: 'Mapa importado',
       total: V.W + ' × ' + V.H,
       det:
@@ -988,9 +988,9 @@ async function verMembro(u) {
     location.hash = 'sessao';
     return;
   }
-  const m = sesMembros.find(x => x.user_id === u) || {};
+  const m = membrosDaMesa.find(x => x.user_id === u) || {};
   if (u === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id]) {
-    openFicha(m.ficha_id);
+    abreFicha(m.ficha_id);
     return;
   }
   view = 'ficha';

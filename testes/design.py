@@ -19,7 +19,7 @@ CONTRASTE = """seletor=>{const e=document.querySelector(seletor),c=document.crea
   const luz=cor=>{c.fillStyle=cor;c.fillRect(0,0,1,1);const [r,g,b]=[...c.getImageData(0,0,1,1).data].map(x=>x/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
   const s=getComputedStyle(e),[a,b]=[luz(s.color),luz(s.backgroundColor)].sort((x,y)=>y-x);return (a+.05)/(b+.05)}"""
 FICHA_CPR = """()=>{fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});
-  gravaNoAparelho();poeModo('cpr');openFicha('cp1')}"""
+  gravaNoAparelho();poeModo('cpr');abreFicha('cp1')}"""
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     c.close()
     # avisos, Nova ficha, Oficina e Sessões vazias (conta 1, 24/12/2026)
     a = abre(1040, 800)
-    a.evaluate("show({label:'Sem conta',total:'✓',det:'Salvo aqui.'})")
+    a.evaluate("mostraRolagem({label:'Sem conta',total:'✓',det:'Salvo aqui.'})")
     ok('aviso: cartão pequeno, fora do Histórico', a.locator('#toast.aviso.show').count() == 1 and a.evaluate('historicoDeRolagens.length') == 0)
     a.evaluate("rolaLivre('1d20','1d20')")
     ok('rolagem: continua com o número grande e no Histórico', a.locator('#toast.aviso').count() == 0 and a.evaluate('historicoDeRolagens.length') == 1)
@@ -136,7 +136,7 @@ with sync_playwright() as p:
         nome, certo = a.evaluate("[criacaoAberta&&criacaoAberta.nome,!!document.querySelector('#modalroot input')&&(criacaoAberta.sk||[]).every(k=>NOME_DA_PERICIA[k])]")
         if nome != a.evaluate(f"EXEMPLOS_DA_OFICINA.{tipo}.nome") or not certo or a.evaluate('Object.keys(CRIACOES).length'):
             ruins.append(tipo)
-        a.evaluate('closeModal()')
+        a.evaluate('fechaJanela()')
     ok('Oficina: todo exemplo abre preenchido e nada é salvo sozinho', not ruins, ruins)
     a.evaluate("poeModo('sw5e')")
     a.wait_for_timeout(500)

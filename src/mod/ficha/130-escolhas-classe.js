@@ -1,4 +1,4 @@
-function escPick(gid) {
+function abreEscolha(gid) {
   const f = fichaAberta(),
     it = escGrupos(f).find(x => x.g.id === gid);
   if (!it) return;
@@ -15,7 +15,7 @@ function escPick(gid) {
       return [o, why];
     })
     .sort((a, b) => !!a[1] - !!b[1] || a[0][2] - b[0][2]);
-  modal(
+  abreJanela(
     `<h3>${esc(g.n)}</h3><p class="mute" style="margin-top:0;font-size:14px">` +
       (g.opc ? 'Só as que o mestre permitir. ' + tem.length + ' em uso' : tem.length + '/' + max + ' escolhidas') +
       `${g.umPor ? ' · uma por patamar de nível' : ''}.</p>` +

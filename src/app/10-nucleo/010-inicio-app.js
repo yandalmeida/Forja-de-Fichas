@@ -303,7 +303,7 @@ const tracosDe = o => {
     })
   );
 };
-const espMag = (f, m, c) => {
+const especieMagia = (f, m, c) => {
   const d = MAGIAS_DND.porNome[m.n.toLowerCase()];
   if (!d) return null;
   const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: classeQueConjura(f, c), tag: especieDe(f).n, livre: true };
@@ -312,8 +312,8 @@ const espMag = (f, m, c) => {
   return o;
 };
 const especieDe = o => especiesDaEdicao(o)[o.especie] || { n: '?', m: 9 },
-  antecedenteDe = o => (o.bg === 'custom' ? bgCus(o) : antecedentesDaEdicao(o)[o.bg] || { n: '?', sk: [] });
-function bgCus(o) {
+  antecedenteDe = o => (o.bg === 'custom' ? antecedenteProprio(o) : antecedentesDaEdicao(o)[o.bg] || { n: '?', sk: [] });
+function antecedenteProprio(o) {
   const c = o.bgc || {};
   return {
     n: String(c.n || '').trim() || 'Antecedente personalizado',
@@ -329,7 +329,7 @@ const opcoesDeAntecedente = (o, sel) =>
     sel,
     o
   ) + `<option value="custom"${sel === 'custom' ? ' selected' : ''}>✎ Personalizado</option>`;
-const OPC = [
+const NOMES_DE_PACOTES_OPCIONAIS = [
   ...PACOTES_2024,
   ...PACOTES_2014,
   'uat',

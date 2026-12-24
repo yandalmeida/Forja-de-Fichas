@@ -92,8 +92,8 @@ function cpChamaReforco() {
   const atende = 1 + Math.floor(Math.random() * 10);
   if (atende > nivel) {
     const det = esc('d10 ' + atende + ' contra nível ' + nivel + ': ninguém atendeu. Dá para chamar de novo no próximo turno.');
-    show({ label: 'Reforço', total: 'Ninguém', det });
-    if (SESSAO && typeof sesPublica === 'function') sesPublica({ label: ficha.nome + ' chama reforço', total: 'Ninguém', det, mudo: false });
+    mostraRolagem({ label: 'Reforço', total: 'Ninguém', det });
+    if (SESSAO && typeof publicaNaMesa === 'function') publicaNaMesa({ label: ficha.nome + ' chama reforço', total: 'Ninguém', det, mudo: false });
     return;
   }
   const rodadas = 1 + Math.floor(Math.random() * 6);
@@ -123,15 +123,15 @@ function cpChamaReforco() {
   const botaoMestre =
     `<div class="row" style="margin-top:6px"><button class="btn sm" data-a="cpReforcoPoe" data-v="${faixa}" data-n="${grupos}">` +
     'Pôr o reforço no mapa (mestre)</button></div>';
-  show({ label: 'Reforço', total: rodadas + (rodadas === 1 ? ' rodada' : ' rodadas'), det: esc(texto) });
-  if (SESSAO && typeof sesPublica === 'function')
-    sesPublica({ label: ficha.nome + ' chama reforço', total: 'Vem!', det: esc(texto) + botaoMestre, mudo: false });
+  mostraRolagem({ label: 'Reforço', total: rodadas + (rodadas === 1 ? ' rodada' : ' rodadas'), det: esc(texto) });
+  if (SESSAO && typeof publicaNaMesa === 'function')
+    publicaNaMesa({ label: ficha.nome + ' chama reforço', total: 'Vem!', det: esc(texto) + botaoMestre, mudo: false });
 }
 
 /* o mestre põe os tokens do reforço no centro da tela, com os números da faixa */
 async function cpPoeReforco(faixa, grupos) {
   if (!SESSAO || !SESSAO.souMestre) {
-    sesAvisoTxt('Só o mestre põe o reforço no mapa.');
+    avisaNaMesa('Só o mestre põe o reforço no mapa.');
     return;
   }
   const dados = CP_REFORCOS[faixa];
@@ -141,7 +141,7 @@ async function cpPoeReforco(faixa, grupos) {
   const celula = tamanhoDaCelula();
   const total = quantos * Math.max(1, grupos);
   for (let i = 0; i < total; i++) {
-    await mpNovoTok({
+    await novoToken({
       dono: usuarioLogado.id,
       nome: (nome + ' ' + (i + 1)).slice(0, 40),
       cor: '#2fa8ff',
@@ -168,7 +168,7 @@ async function cpPoeReforco(faixa, grupos) {
       }
     });
   }
-  sesAvisoTxt(total + (total === 1 ? ' token do reforço posto' : ' tokens do reforço postos') + ' no mapa.');
+  avisaNaMesa(total + (total === 1 ? ' token do reforço posto' : ' tokens do reforço postos') + ' no mapa.');
 }
 
 Object.assign(act, {

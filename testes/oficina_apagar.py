@@ -3,7 +3,7 @@ import os,sys
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     g.goto('http://forja.test/'); g.wait_for_timeout(400)
     E=lambda s:g.evaluate('s=>window.__ev(s)',s); W=lambda n=300:g.wait_for_timeout(n)
     E("""(()=>{const t=Date.now();CRIACOES.tk1={id:'tk1',tipo:'tok',nome:'Orc de teste',pv:15,ca:13,tam:1,updatedAt:t};CRIACOES.tk2={id:'tk2',tipo:'tok',nome:'Goblin de teste',pv:7,ca:15,tam:1,updatedAt:t};
-      CRIACOES.mg1={id:'mg1',tipo:'mag',nome:'Raio de teste',nv:1,esc:'Evocação',cl:['mago'],updatedAt:t};persistHB();registraCriacoes()})()""")
+      CRIACOES.mg1={id:'mg1',tipo:'mag',nome:'Raio de teste',nv:1,esc:'Evocação',cl:['mago'],updatedAt:t};gravaCriacoes();registraCriacoes()})()""")
     E("tipoNaOficina='tok';location.hash='#oficina'"); W(400)
     ok('cada cartão de token tem a lixeira',g.locator('#v-oficina .card.fc [data-a=ofapagar]').count()==2)
     g.screenshot(path=os.path.join(SAIDA,'oficina_apagar.png'))

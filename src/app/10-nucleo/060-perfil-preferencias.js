@@ -8,10 +8,10 @@ try {
 } catch (e) {}
 if (typeof PERFIL !== 'object' || Array.isArray(PERFIL)) PERFIL = {};
 let pfT = 0;
-const PF_TAM = [
+const PF_TAMANHO = [
   ['.9', 'Pequeno'],
   ['', 'Normal'],
   ['1.1', 'Grande'],
   ['1.2', 'Maior']
 ];
-const semAnimacao = () => brCalmo.matches || document.documentElement.classList.contains('calmo');
+const semAnimacao = () => brasasCalmo.matches || document.documentElement.classList.contains('calmo');

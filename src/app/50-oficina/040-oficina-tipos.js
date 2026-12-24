@@ -77,7 +77,7 @@ const descricaoDaCriacao = h =>
             : h.tipo === 'mon'
               ? [h.tam, h.tipoM, 'ND ' + (h.nd || '0'), 'CA ' + (h.ca || 10), 'PV ' + pvDoMonstro(h)].filter(Boolean).join(' · ')
               : h.tipo === 'tab'
-                ? tabLinhas(h).length + ' resultados'
+                ? tabelaLinhas(h).length + ' resultados'
                 : h.tipo === 'arma'
                   ? [h.dado, h.tipo2, (h.props || []).map(k => (PROPRIEDADES_DA_ARMA.find(p => p[0] === k) || [undefined, k])[1]).join(', ')]
                       .filter(Boolean)

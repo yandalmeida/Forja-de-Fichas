@@ -1,7 +1,7 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
 const tokensDaEntrada = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)) : []);
 let CONCA = null;
-function concMudou(f) {
+function concentracaoMudou(f) {
   if (!SESSAO || !f || ehCpr(f)) return;
   const m = minhaFicha();
   if (!m || m.id !== f.id) return;
@@ -11,7 +11,7 @@ function concMudou(f) {
   [60, 1700].forEach(ms =>
     setTimeout(() => {
       if (SESSAO) {
-        concMinha();
+        cuidaDaMinhaConcentracao();
         zonaVigia();
       }
     }, ms)
@@ -40,10 +40,11 @@ const opostos = (a, b) => {
     y = ladoDe(b);
   return x !== y && x !== 'neu' && y !== 'neu';
 };
-const ARM_ALC = /^(alabarda|glaive|chicote|pique|lança de montaria)/i;
+const ARMADURA_ALCANCE = /^(alabarda|glaive|chicote|pique|lança de montaria)/i;
 function alcDe(t) {
   const i = infoDoToken(t);
-  if (i.f) return (i.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARM_ALC.test(w.base || w.nome || ''))) ? 3 : 1.5;
+  if (i.f)
+    return (i.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || ''))) ? 3 : 1.5;
   if (i.mon)
     return Math.max(
       1.5,
@@ -75,7 +76,7 @@ function usosDoMonstro(x) {
     d = n.match(/(\d+)\s*\/\s*dia/i);
   return { rec: r ? +r[1] : 0, dia: d ? +d[1] : /recarrega após/i.test(n) ? 1 : 0 };
 }
-function monSelo(h, g, i) {
+function monstroSelo(h, g, i) {
   const t = tokenDoMonstro(h.id);
   if (!t || !podeMexerNoToken(t)) return '';
   const x = (h[g] || [])[i],

@@ -1,5 +1,5 @@
 /* linhas que pedem especialização: as perícias múltiplas e os idiomas e lugares a mais */
-const cwPedeEspecialidade = k => CP_MULTI.has(k) || /^(idioma|local)\d$/.test(k);
+const cwPedeEspecialidade = k => CP_MULTIPLO.has(k) || /^(idioma|local)\d$/.test(k);
 const cwPacoteDoPapel = () => (CPR.PACOTES || {})[rascunhoCyberpunk.papel] || null;
 /* linhas de perícia da etapa atual: [chave, nome, atributo, ×2, básica] */
 function cwLinhaDaPericia(k) {
@@ -7,7 +7,7 @@ function cwLinhaDaPericia(k) {
     const e = CW_EXTRA[k];
     return [k, e[0], e[1], e[2], e[3]];
   }
-  const p = cpPerDe(k);
+  const p = cpPericiaDe(k);
   return p ? [k, p[1], p[3], p[4], p[5]] : null;
 }
 function cwLinhasDePericia() {

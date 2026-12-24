@@ -19,5 +19,5 @@ Ideias seguintes, se o dono pedir: Inventário e Personagem no mesmo estilo; a m
 ## Tamanho do personagem (2026.12.26-m)
 - `src/app/40-ficha/195-tamanho-do-personagem.js`: botão "Tam." na barra lateral e "Tamanho: …" no cartão de deslocamento (`act.fichatam`)
   abrem `tamanhoDoPersonagemHTML` (o mesmo `data-ftoktam`/`f.tokTam` da aparência do token). `tamanhoSegueNaMesa(f)` muda o token do
-  jogador (`membro` = eu) na mesa aberta; `mpCarregaToks` faz o mesmo uma vez ao abrir a mesa e a cada vez que `f.tokTam` muda (sem chamada a partir da tela da ficha: com ela, o teste de movimento da mesa falhava). Token transformado
+  jogador (`membro` = eu) na mesa aberta; `carregaTokens` faz o mesmo uma vez ao abrir a mesa e a cada vez que `f.tokTam` muda (sem chamada a partir da tela da ficha: com ela, o teste de movimento da mesa falhava). Token transformado
   (`dados.tamo`) fica como está. Teste: `testes/tamanho_personagem.py` (grupo 4).

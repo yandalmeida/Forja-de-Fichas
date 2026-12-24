@@ -1,7 +1,7 @@
 /* ================= TAMANHO DO PERSONAGEM =================
    Na ficha dá para escolher o tamanho do personagem (Miúdo a Imenso, ou um valor livre em quadrados).
    O valor fica em f.tokTam (o mesmo da aparência do token, 50-oficina/070-tokens-personagens.js); sem ele vale o da espécie (tamanhoDoToken).
-   O token de quem joga com a ficha acompanha: a mesa confere ao puxar os tokens (mpCarregaToks) e muda quando o tamanho da ficha muda. */
+   O token de quem joga com a ficha acompanha: a mesa confere ao puxar os tokens (carregaTokens) e muda quando o tamanho da ficha muda. */
 
 /* o nome que aparece na ficha: o escolhido, ou o da espécie */
 function tamanhoDoPersonagemTx(f) {
@@ -33,7 +33,7 @@ function tamanhoDoPersonagemHTML(id) {
 function tamanhoSegueNaMesa(f) {
   const mesa = window;
   if (!f || !SESSAO || !usuarioLogado || !MAPA.toks || typeof mesa.tokCols !== 'function') return;
-  const eu = sesMembros.find(m => m.user_id === usuarioLogado.id);
+  const eu = membrosDaMesa.find(m => m.user_id === usuarioLogado.id);
   if (!eu || eu.ficha_id !== f.id) return;
   const tam = tamanhoDoToken(f);
   let mudou = false;
@@ -51,6 +51,6 @@ function tamanhoSegueNaMesa(f) {
 Object.assign(act, {
   fichatam() {
     const f = fichaAberta();
-    if (f) modal(tamanhoDoPersonagemHTML(f.id));
+    if (f) abreJanela(tamanhoDoPersonagemHTML(f.id));
   }
 });

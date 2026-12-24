@@ -7,7 +7,7 @@
 const swClasses = () => Object.fromEntries(Object.entries(CLASSES).filter(([, classe]) => classe.pk === 'sw5e'));
 
 /* valores iniciais de uma criação do SW5e (completa o que criacaoNova já pôs) */
-function swNovoHB(b) {
+function swNovoCriacao(b) {
   if (b.tipo === 'sub') b.classe = 'sw_guerreiro';
   if (b.tipo === 'mag') b.esc = 'Universal';
   if (b.tipo === 'bg' || b.tipo === 'esp') b.sis = '2014'; // o SW5e usa as regras de 2014

@@ -76,7 +76,7 @@ function moverParaPasta(id, p) {
   if (p) h.pasta = p;
   else delete h.pasta;
   h.updatedAt = Date.now();
-  persistHB();
+  gravaCriacoes();
   enviaCriacao(id);
 }
 function nomeDePasta(n) {
@@ -138,7 +138,7 @@ function renderOficina() {
       ` <div>`) +
     `<div class="ofs"><label for="of-s">O que você quer criar</label><select id="of-s" data-ofs>${OK_.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}"${tipoNaOficina === k ? ' selected' : ''}>${TIPOS[k][1]}${qt(k) ? ' (' + qt(k) + ')' : ''}</option>`).join('')}</optgroup>`).join('')}</select>` +
     (`</div>
- ${l.length || pastasDoTipo(tipoNaOficina).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${cria}<button class="btn" data-a="ofpnova" data-v="">📁 Novo grupo</button></div>` : ''}${tipoNaOficina === 'tok' ? ftokHTML() : ''}
+ ${l.length || pastasDoTipo(tipoNaOficina).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${cria}<button class="btn" data-a="ofpnova" data-v="">📁 Novo grupo</button></div>` : ''}${tipoNaOficina === 'tok' ? tokenDaFichaHTML() : ''}
 ` +
       ` ${l.length || pastasDoTipo(tipoNaOficina).length ? arvoreDaOficinaHTML(l) : `<div class="ofVazio"><div class="ofv"><h2>${TEXTOS_DOS_TIPOS[tipoNaOficina][1]}</h2><p>${TEXTOS_DOS_TIPOS[tipoNaOficina][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>${exemploDaOficinaHTML(tipoNaOficina)}</div>`}</div>`) +
     (sw

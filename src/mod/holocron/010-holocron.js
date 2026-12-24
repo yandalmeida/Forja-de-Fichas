@@ -418,11 +418,11 @@ Object.assign(act, {
   },
   hclink() {
     const url = location.href,
-      ok = () => show({ label: 'Link copiado', total: '🔗', det: 'Quem abrir vai direto a este verbete do Holocron.' });
+      ok = () => mostraRolagem({ label: 'Link copiado', total: '🔗', det: 'Quem abrir vai direto a este verbete do Holocron.' });
     try {
-      navigator.clipboard.writeText(url).then(ok, () => show({ label: 'Link do verbete', total: '🔗', det: esc(url) }));
+      navigator.clipboard.writeText(url).then(ok, () => mostraRolagem({ label: 'Link do verbete', total: '🔗', det: esc(url) }));
     } catch (e) {
-      show({ label: 'Link do verbete', total: '🔗', det: esc(url) });
+      mostraRolagem({ label: 'Link do verbete', total: '🔗', det: esc(url) });
     }
   }
 });

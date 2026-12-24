@@ -27,7 +27,7 @@ async function pedirNovaSenha() {
     msg.textContent = 'Não foi possível conectar. Verifique a internet.';
   }
 }
-async function sairSupa() {
+async function sairSupabase() {
   clearTimeout(pfT);
   await PFenvia().catch(() => {});
   try {
@@ -45,9 +45,9 @@ async function sairSupa() {
   fichas = {};
   CRIACOES = {};
   gravaNoAparelho();
-  persistHB();
+  gravaCriacoes();
   registraCriacoes();
-  closeModal();
+  fechaJanela();
   // quem sai da conta volta à apresentação da Forja (30-telas/015)
   history.replaceState(null, '', location.pathname + location.search + '#entrada');
   location.reload();

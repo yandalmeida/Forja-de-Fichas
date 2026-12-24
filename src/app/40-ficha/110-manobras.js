@@ -1,7 +1,7 @@
 /* ================= MANOBRAS (Adepto Marcial) ================= */
 const MANOBRAS_DND = window.MANOBRAS,
   MT = window.LIVROS7.TAB;
-function manInfo(f, c) {
+function manobraInfo(f, c) {
   const I = window.LIVROS8.INIC(f);
   if (!I.n) return null;
   const cl = f.classes.find(x => x.c === 'adepto') || {},
@@ -22,8 +22,8 @@ function manInfo(f, c) {
     dc: 8 + c.pb + c.m[ch]
   };
 }
-function manHTML(f, c) {
-  const P = manInfo(f, c);
+function manobraHTML(f, c) {
+  const P = manobraInfo(f, c);
   if (!P) return '';
   f.man = f.man || { k: [], pre: '', post: '' };
   const mm = f.man,

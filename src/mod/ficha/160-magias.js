@@ -1,11 +1,11 @@
-const magBate = (s, q) => !q || tiraAcentos(s.n).includes(q) || tiraAcentos(MAGIA_EM_INGLES[s.n]).includes(q);
+const magiaBate = (s, q) => !q || tiraAcentos(s.n).includes(q) || tiraAcentos(MAGIA_EM_INGLES[s.n]).includes(q);
 /* truques de arma: atacam com a arma escolhida */
 let laminaEscolhida = null;
 function lamEscolhe(f, c, X, lab, ab, aviso, nome) {
   const W = (f.armas || []).map((w, i) => ({ w, i })).filter(o => !X.cc || o.w.flag !== 'r');
   laminaEscolhida = { X, lab, ab, aviso, nome };
   if (!W.length) {
-    show({
+    mostraRolagem({
       label: lab,
       total: '⚔',
       det: X.cc
@@ -18,7 +18,7 @@ function lamEscolhe(f, c, X, lab, ab, aviso, nome) {
     act.lamatk({ dataset: { v: W[0].i } });
     return;
   }
-  modal(
+  abreJanela(
     `<h3>${esc(lab)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Escolha a arma do ataque.</p>` +
       `<div class="grid" style="gap:8px">${W.map(({ w, i }) => {
         const k = contaDoAtaque(f, w, c);
@@ -31,8 +31,8 @@ function lamEscolhe(f, c, X, lab, ab, aviso, nome) {
       `</div>`
   );
 }
-function catMag(o) {
-  const dc0 = ehSw(fichaAberta()) ? swClasseConjuradora(fichaAberta()) : classeQueConjura(fichaAberta(), calc(fichaAberta()));
+function catalogoMagia(o) {
+  const dc0 = ehSw(fichaAberta()) ? swClasseConjuradora(fichaAberta()) : classeQueConjura(fichaAberta(), calcula(fichaAberta()));
   catalogoDeMagias = {
     q: '',
     cl: o.l || (o.livre && o.tag ? '' : dc0 === 'cacador' ? 'bruxo' : dc0) || '',
@@ -41,7 +41,7 @@ function catMag(o) {
     tag: o.tag || '',
     livre: !!o.livre
   };
-  modal(
+  abreJanela(
     `<h3>${ehSw(fichaAberta()) ? 'Catálogo de poderes' : 'Catálogo de magias'}` +
       (catalogoDeMagias.tag ? ` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(catalogoDeMagias.tag)}</span>` : '') +
       `</h3>
@@ -65,9 +65,9 @@ function catMag(o) {
  <div id="cmres" class="grid" style="gap:8px"></div><div class="row" style="justify-content:flex-end">` +
       `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
-  renderCat();
+  desenhaCatalogo();
 }
-function renderCat() {
+function desenhaCatalogo() {
   const f = fichaAberta(),
     q = tiraAcentos(catalogoDeMagias.q.trim()),
     tem = new Set(f.magias.map(m => String(m.nome).toLowerCase()));
@@ -76,7 +76,7 @@ function renderCat() {
       pacoteLiberado(f, s, 1) &&
       (!catalogoDeMagias.cl || s.cl.includes(catalogoDeMagias.cl)) &&
       (catalogoDeMagias.nv === '' || s.nv === +catalogoDeMagias.nv) &&
-      magBate(s, q)
+      magiaBate(s, q)
   );
   $('#cmres').innerHTML =
     `<p class="mute" style="margin:0;font-size:14px">${l.length} ${ehSw(f) ? 'poder' : 'magia'}` +
@@ -114,7 +114,7 @@ function renderCat() {
     (() => {
       if (!q) return '';
       // magias em livros desligados desta ficha (os poderes do SW5e e as magias do D&D nunca se misturam: não dá para ligar)
-      const fora = MAGIAS_DND.lista.filter(s => !pacoteLiberado(f, s, 1) && ehPacoteSw(s.pk) === ehSw(f) && magBate(s, q));
+      const fora = MAGIAS_DND.lista.filter(s => !pacoteLiberado(f, s, 1) && ehPacoteSw(s.pk) === ehSw(f) && magiaBate(s, q));
       const pks = [...new Set(fora.map(s => s.pk).filter(p => p && NOME_DOS_PACOTES[p] && livrosDaEdicao(f.sis).includes(p)))];
       return fora.length
         ? `<div class="info">${fora
@@ -139,7 +139,7 @@ const srdTxt = (f, n) => {
   return (S && !(f && f.sis === '2014') && S.t[n]) || '';
 };
 /* descrição completa: texto livre do SRD ou, nas demais, o texto escrito para o site */
-function condProcessa() {
+function condicaoResolve() {
   if (!SESSAO || OBJETOS_DA_MESA.off) return;
   const M = SESSAO.souMestre,
     fe = jaResolvidos(),
@@ -156,13 +156,13 @@ function condProcessa() {
       if (!t || fe.has(o.id)) return;
       const meu = t.membro ? t.membro === usuarioLogado.id : M;
       if (d.oa && M && !meu) {
-        dFeitoAdd(o.id);
+        marcaResolvido(o.id);
         if (agora - (+d.ts || 0) < 180000)
           recebeOportunidade({ id: o.id, e: d.tok, a: d.oa.a, ts: +d.ts, ...(d.oa.mot && typeof d.oa.mot === 'object' ? { mot: d.oa.mot } : {}) });
         return;
       }
       if (!meu) return;
-      dFeitoAdd(o.id);
+      marcaResolvido(o.id);
       if (d.oa) {
         if (agora - (+d.ts || 0) < 180000)
           recebeOportunidade({ id: o.id, e: d.tok, a: d.oa.a, ts: +d.ts, ...(d.oa.mot && typeof d.oa.mot === 'object' ? { mot: d.oa.mot } : {}) });
@@ -170,7 +170,7 @@ function condProcessa() {
         return;
       }
       if (d.img) {
-        mpDadosSalva(t, { efs: efeitosDoToken(t).map(x => (x.id === d.img[0] ? { ...x, img: +d.img[1] || 0 } : x)) });
+        salvaDadosDoToken(t, { efs: efeitosDoToken(t).map(x => (x.id === d.img[0] ? { ...x, img: +d.img[1] || 0 } : x)) });
         if (M && !t.membro) apagaObjetos(o.id);
         return;
       }
@@ -180,22 +180,22 @@ function condProcessa() {
         return;
       }
       const po = poeEfeito(t, d.add || [], d.de, d.ef);
-      if (po.length || d.ef) sesAvisoTxt('🎭 ' + infoDoToken(t).nome + ': ' + [po.map(nomeDaCondicao).join(', '), d.de].filter(Boolean).join(' · '));
+      if (po.length || d.ef) avisaNaMesa('🎭 ' + infoDoToken(t).nome + ': ' + [po.map(nomeDaCondicao).join(', '), d.de].filter(Boolean).join(' · '));
       if (M && !t.membro) apagaObjetos(o.id);
     });
 }
-function efEu(ef, nome) {
+function efeitoEu(ef, nome) {
   if (!SESSAO || !ef) return;
-  const mt = aoeMeuTok();
+  const mt = meuTokenNaCena();
   if (!mt) return;
   const pat = {};
   if (ef.condEu && ef.condEu.length) pat.cond = [...new Set([...((mt.dados || {}).cond || []), ...ef.condEu])];
   if (ef.vinv != null && ef.vinv !== '') pat.vinv = { on: true, r: +ef.vinv || 0, de: nome };
   if (ef.plano) pat.plano = ef.plano === 'material' ? undefined : ef.plano;
-  if (Object.keys(pat).length) mpDadosSalva(mt, pat);
+  if (Object.keys(pat).length) salvaDadosDoToken(mt, pat);
 }
 /* modal de magia personalizada na ficha */
-function mcAlcGuess(d) {
+function masmorraAlcanceGuess(d) {
   const a = String(d.a || ''),
     o = { t: 'pessoal', m: '', f: '', as: '', aw: '' };
   if (d.alc) {
@@ -221,7 +221,7 @@ function mcAlcGuess(d) {
   }
   return o;
 }
-function areaDeDef(ar) {
+function areaDaDefesa(ar) {
   if (!ar || !ar.f || !(+ar.m > 0)) return null;
   const m = +ar.m,
     w = +ar.w || 0,
@@ -241,10 +241,10 @@ function areaDeDef(ar) {
 }
 function areaDaMagia(f, d, sp) {
   return d && d.ar && d.ar.f
-    ? areaDeDef(d.ar)
+    ? areaDaDefesa(d.ar)
     : areaDe(srdTxt(f, (d && d.n) || (sp && sp.nome)) || (d && d.res) || (sp && sp.desc) || '', (d && d.n) || (sp && sp.nome));
 }
-function magCustomHTML(i) {
+function magiaPropriaHTML(i) {
   const f = fichaAberta(),
     sp = i != null ? f.magias[i] : null,
     d = (sp && sp.def) || {};
@@ -267,7 +267,7 @@ function magCustomHTML(i) {
     (`</div></div>
  ` +
       `${(() => {
-        const g = mcAlcGuess(d),
+        const g = masmorraAlcanceGuess(d),
           it = (f.itens || []).filter(x => +x.max > 0);
         return (
           `<div class="mini"><div><label for="mc-at">Alcance</label><select id="mc-at" data-mcal>${[
@@ -283,9 +283,9 @@ function magCustomHTML(i) {
             ` step="1.5" min="0" value="${esc(g.m || '')}" placeholder="18">`) +
           (`</div></div>
  <div class="mini"><div><label for="mc-af">Área</label><select id="mc-af" data-mcal>` +
-            MC_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('') +
+            MASMORRA_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('') +
             `</select>`) +
-          `</div><div id="mc-asw"${g.f ? '' : ' hidden'}><label for="mc-as" id="mc-asl">${MC_ALAB[g.f] || 'Tamanho (m)'}</label>` +
+          `</div><div id="mc-asw"${g.f ? '' : ' hidden'}><label for="mc-as" id="mc-asl">${MASMORRA_ALAB[g.f] || 'Tamanho (m)'}</label>` +
           `<input id="mc-as" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.as || '')}" placeholder="6">` +
           `</div><div id="mc-aww"${g.f === 'linha' || g.f === 'muralha' ? '' : ' hidden'}><label for="mc-aw">Largura (m)</label>` +
           `<input id="mc-aw" type="number" inputmode="decimal" step="0.3" min="0" value="${esc(g.aw || '')}" placeholder="${g.f === 'muralha' ? '0,3' : '1,5'}">` +
@@ -330,7 +330,7 @@ function magCustomHTML(i) {
     (`<textarea id="mc-r" style="min-height:90px" placeholder="O que a magia faz. Se for em área, escreva o formato e o tamanho (ex.: “Esfera` +
       ` de 6 m de raio”) que a mesa usa para mirar.">${esc(d.res || '')}</textarea>`) +
     (`</div>
- ${efEdHTML(efeitoEditado)}
+ ${efeitoEditorHTML(efeitoEditado)}
  <p class="mute" style="font-size:12px;margin:8px 0 0" id="mc-err"></p>
  <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">` +
       (ed ? `<button class="btn ghost" data-a="mgrm" data-v="${i}" style="color:var(--acc)">Tirar da ficha</button>` : '<span></span>') +
@@ -360,7 +360,7 @@ function metaHTML(f, sp) {
   const L = metaDe(f);
   if (!L.length || !nivelNaClasse(f, 'feiticeiro')) return '';
   COMBATE.meta = new Set();
-  const c = calc(f),
+  const c = calcula(f),
     R_ = recursosDaFicha(f, c).find(x => x.id === 'pontos'),
     liv = R_ ? R_.max - (+(f.res || {}).pontos || 0) : 0;
   return (
@@ -379,13 +379,13 @@ function metaGasta(f, nv) {
   const S = COMBATE.meta;
   COMBATE.meta = null;
   if (!S || !S.size) return null;
-  const c = calc(f),
+  const c = calcula(f),
     R_ = recursosDaFicha(f, c).find(x => x.id === 'pontos'),
     liv = R_ ? R_.max - (+(f.res || {}).pontos || 0) : 0,
     L = [...S],
     tot = L.reduce((a, k) => a + META_CUSTO(k, f, nv), 0);
   if (tot > liv) {
-    sesAvisoTxt('Pontos de Feitiçaria insuficientes para ' + L.map(k => METAL().find(x => x[0] === k)[1]).join(' + ') + ' (' + tot + ' de ' + liv + ').');
+    avisaNaMesa('Pontos de Feitiçaria insuficientes para ' + L.map(k => METAL().find(x => x[0] === k)[1]).join(' + ') + ' (' + tot + ' de ' + liv + ').');
     return false;
   }
   f.res = f.res || {};
@@ -394,7 +394,7 @@ function metaGasta(f, nv) {
   // Elevada: a próxima salvaguarda pedida (pedeSalvaguarda) dá desvantagem ao alvo; Estendida (2024): vantagem para manter esta concentração (conjuraMagia)
   COMBATE.metaElevada = S.has('elevada') ? Date.now() : 0;
   COMBATE.metaEstendida = S.has('estendida') && f.sis !== '2014';
-  sesAvisoTxt(
+  avisaNaMesa(
     '✨ Metamagia: ' +
       L.map(k => METAL().find(x => x[0] === k)[1]).join(' + ') +
       ' (−' +
@@ -410,9 +410,9 @@ function metaGasta(f, nv) {
   );
   return true;
 }
-function castMenu(i, pronto) {
+function menuDeConjurar(i, pronto) {
   const f = fichaAberta(),
-    c = calc(f),
+    c = calcula(f),
     sp = f.magias[i],
     nv = +sp.nv,
     d = magiaDoCatalogo(f, sp.nome);
@@ -420,8 +420,8 @@ function castMenu(i, pronto) {
     const Q = tipoPergunta(d);
     if (Q && !(COMBATE.tpE && COMBATE.tpE.i === i && COMBATE.tpE.ok)) {
       COMBATE.tpE = null;
-      modal(
-        `<h3>✦ ${esc(sp.nome)}</h3><p>${magOp(d) ? magOp(d).q : MAG_DEFESC[d.n.toLowerCase()] ? 'Proteger contra qual tipo?' : 'Qual tipo de dano?'}</p>` +
+      abreJanela(
+        `<h3>✦ ${esc(sp.nome)}</h3><p>${magiaOp(d) ? magiaOp(d).q : MAGIA_DEFESC[d.n.toLowerCase()] ? 'Proteger contra qual tipo?' : 'Qual tipo de dano?'}</p>` +
           `<div class="chips">${Q.map(t => `<button class="chip" data-a="magtipo" data-v="${i}" data-k="${t}">${t}</button>`).join('')}</div>` +
           `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
           `</div>`
@@ -431,9 +431,9 @@ function castMenu(i, pronto) {
     if (!Q) COMBATE.tpE = null;
   }
   {
-    const tk = tokDaFicha(),
+    const tk = tokenDaFichaAberta(),
       e = economiaLigada(tk) ? economiaDe(tk) : {};
-    if (e.rai && e.rai.q > 0 && e.rai.n === sp.nome && (iniVezTok(tk) || SESSAO.souMestre)) {
+    if (e.rai && e.rai.q > 0 && e.rai.n === sp.nome && (ehAVezDoToken(tk) || SESSAO.souMestre)) {
       COMBATE.mag = null;
       COMBATE.rai = e.rai;
       conjuraMagia(i, 'free', e.rai.lv);
@@ -441,20 +441,21 @@ function castMenu(i, pronto) {
     }
   }
   if (!pronto) {
-    const tk = tokDaFicha(),
+    const tk = tokenDaFichaAberta(),
       lig = economiaLigada(tk),
       tp = tipoDeAcaoDaMagia(d),
       of = (d && (d.kind === 'ATQ' || ATRIBUTO_DA_SIGLA[d.kind])) || (!d && sp.dano);
-    if (!(lig && tp === 're' && !cbMinhaVez() && iniLigada()) && (of || (lig && tp)) && !podeAgir(() => castMenu(i))) return;
+    if (!(lig && tp === 're' && !ehMinhaVez() && iniciativaLigada()) && (of || (lig && tp)) && !podeAgir(() => menuDeConjurar(i))) return;
     if (
-      !(lig && tp === 're' && !cbMinhaVez() && iniLigada()) &&
+      !(lig && tp === 're' && !ehMinhaVez() && iniciativaLigada()) &&
       tk &&
       d &&
       (d.kind === 'ATQ' ||
-        ((ATRIBUTO_DA_SIGLA[d.kind] || (d.kind === 'AUTO' && d.dado && !MAG_EXTRA.has(d.n.toLowerCase()) && !LAMX[d.n.toLowerCase()] && !destruicaoDe(d.n))) &&
+        ((ATRIBUTO_DA_SIGLA[d.kind] ||
+          (d.kind === 'AUTO' && d.dado && !MAGIA_EXTRA.has(d.n.toLowerCase()) && !LAMINAS[d.n.toLowerCase()] && !destruicaoDe(d.n))) &&
           !areaDaMagia(f, d, sp) &&
           !zonaDe(d, sp))) &&
-      !confirmaAtaque(d.kind === 'ATQ' || MAPA.alvos.size ? alcMagia(d) : null, tk, () => castMenu(i), { varios: d.kind !== 'ATQ' })
+      !confirmaAtaque(d.kind === 'ATQ' || MAPA.alvos.size ? alcanceMagia(d) : null, tk, () => menuDeConjurar(i), { varios: d.kind !== 'ATQ' })
     )
       return;
     const seg = g => {
@@ -462,7 +463,7 @@ function castMenu(i, pronto) {
       const e = lig ? economiaDe(tk) : {},
         v14 = f.sis === '2014';
       const av =
-        !lig || !g || g.tp === 're' || !cbMinhaVez()
+        !lig || !g || g.tp === 're' || !ehMinhaVez()
           ? ''
           : !v14 && nv && e.mgs
             ? 'Você já gastou um espaço de magia neste turno. Na regra 2024, só dá para conjurar ' +
@@ -471,14 +472,14 @@ function castMenu(i, pronto) {
               ? 'Quem conjura uma magia de ação bônus só pode conjurar, no mesmo turno, truques com tempo de 1 ação.'
               : '';
       if (av) {
-        modal(
+        abreJanela(
           `<h3>✦ Segunda magia no turno</h3><p>${av}</p><div class="row" style="justify-content:flex-end;gap:8px">` +
             `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="castja" data-v="${i}">Conjurar mesmo assim</button>` +
             `</div>`
         );
         return;
       }
-      castMenu(i, true);
+      menuDeConjurar(i, true);
     };
     pedeAcao(lig ? tp : null, seg, { src: tk || undefined });
     return;
@@ -512,7 +513,7 @@ function castMenu(i, pronto) {
   {
     const rk =
         f.sis !== '2014' &&
-        (resDaMagiaGratis(f, c, sp.nome) ||
+        (recursoDaMagiaGratis(f, c, sp.nome) ||
           ((sp.cls || classeQueConjura(f, c)) === 'clerigo' && +sp.nv >= 1 && +sp.nv <= 5 && recursosDaFicha(f, c).some(x => x.id === 'interv')
             ? 'interv'
             : null)),
@@ -532,7 +533,7 @@ function castMenu(i, pronto) {
         `</button>`
     );
   }
-  modal(
+  abreJanela(
     `<h3>Conjurar ${esc(sp.nome)}</h3><p class="mute" style="margin:0">` +
       (d && d.up
         ? `Em círculo maior: +${esc(d.up)} por círculo acima do ${nv}º.`
@@ -557,7 +558,7 @@ function castMenu(i, pronto) {
   );
 }
 /* Explosão Repulsiva: o acerto empurra o alvo 3 m (2014: cada raio da Rajada Mística; 2024: truque de bruxo com ataque).
-   Vira o efeito do acerto (extra.ef em rolaD20 → condPede → empurra). */
+   Vira o efeito do acerto (extra.ef em rolaD20 → pedeCondicoes → empurra). */
 function explosaoRepulsiva(f, sp, tk) {
   if (!SESSAO || !tk) return null;
   const inv = (f.inv || []).map(k => k.split('#')[0]),
@@ -570,7 +571,7 @@ function conjuraMagia(i, modo, lv) {
   const cmA = COMBATE.cmA != null ? COMBATE.cmA : $('#cm-area') ? $('#cm-area').checked : null;
   COMBATE.cmA = null;
   const f = fichaAberta(),
-    c = calc(f),
+    c = calcula(f),
     sp = f.magias[i],
     // "Usar de novo" enquanto concentra (166-magia-de-novo): sem contramágica, invocação, zona nem nova concentração
     deNovo = COMBATE.deNovo && COMBATE.deNovo.nome === sp.nome ? COMBATE.deNovo : null,
@@ -581,7 +582,7 @@ function conjuraMagia(i, modo, lv) {
       COMBATE.tpE = null;
       if (!q) return q;
       if (e) return { ...q, tipo: e, tpE: e };
-      if (/aleat/i.test(q.tipo || '')) return { ...q, tipo: TP_CAOS[sorteiaFace(8) - 1] };
+      if (/aleat/i.test(q.tipo || '')) return { ...q, tipo: PASSAGEM_CAOS[sorteiaFace(8) - 1] };
       if (/proj[ée]til/i.test(q.tipo || '')) return { ...q, tipo: 'perfurante' };
       return q;
     })(),
@@ -598,13 +599,13 @@ function conjuraMagia(i, modo, lv) {
   const cgX = modo === 'carga' && sp.def && sp.def.carga ? (f.itens || []).find(x => x.n === sp.def.carga) : null;
   if (modo === 'carga') {
     if (!cgX || !(+cgX.cg >= custoDaCarga(sp))) {
-      show({ label: sp.nome, total: '—', det: 'Sem cargas.' });
+      mostraRolagem({ label: sp.nome, total: '—', det: 'Sem cargas.' });
       return;
     }
     cgX.cg = +cgX.cg - custoDaCarga(sp);
   }
-  if (!COMBATE.semConj && SESSAO && !deNovo) conjReage(tokDaFicha());
-  const tkE = tokDaFicha(),
+  if (!COMBATE.semConj && SESSAO && !deNovo) conjuracaoReage(tokenDaFichaAberta());
+  const tkE = tokenDaFichaAberta(),
     gE = COMBATE.mag && COMBATE.mag.i === i ? COMBATE.mag.g : null,
     raC = COMBATE.rai,
     ecoAnt = tkE && idDoTurnoAtual(tkE) ? economiaDe(tkE) : null;
@@ -625,10 +626,10 @@ function conjuraMagia(i, modo, lv) {
   if (!deNovo) {
     const vn = String(sp.nome || '').toLowerCase();
     if (SESSAO && /forma et[ée]rea|etereidade|etherealness/.test(vn)) {
-      const mt = aoeMeuTok();
+      const mt = meuTokenNaCena();
       if (mt)
-        mpDadosSalva(mt, { plano: 'etereo' }).then(() =>
-          sesAvisoTxt(
+        salvaDadosDoToken(mt, { plano: 'etereo' }).then(() =>
+          avisaNaMesa(
             '👻 Você está no Plano Etéreo: vê o Plano Material desbotado e só criaturas etéreas ' +
               '(ou quem enxerga o invisível) te veem. Volte em seu token → 🌀 Plano.'
           )
@@ -637,14 +638,14 @@ function conjuraMagia(i, modo, lv) {
     if (SESSAO && /^encontrar montaria$|^find steed$/.test(vn)) corcelCria(f, lv);
     if (SESSAO && /^dissipar magia$|^dispel magic$/.test(vn)) dissiparMagia(f, c, sp, lv); // 167-dissipar-reviver
     if (SESSAO && /^revivificar$|^revivify$/.test(vn)) revivificar(sp);
-    if (SESSAO && invChave(vn)) criaInvocacao(f, lv, invChave(vn), null, sp.nome);
+    if (SESSAO && invocacaoChave(vn)) criaInvocacao(f, lv, invocacaoChave(vn), null, sp.nome);
     if (SESSAO && /^animar objetos$|^animate objects$/.test(vn) && f.sis !== '2014' && $('#mapa'))
-      setTimeout(() => modal(animarObjetosHTML(f, lv, sp.nome)), 80);
+      setTimeout(() => abreJanela(animarObjetosHTML(f, lv, sp.nome)), 80);
     if (SESSAO && /^piscar$|^blink$/.test(vn)) {
-      const mt = aoeMeuTok();
+      const mt = meuTokenNaCena();
       if (mt)
-        mpDadosSalva(mt, { piscar: { on: true, sis: f.sis === '2014' ? '2014' : '2024' } }).then(() =>
-          sesAvisoTxt(
+        salvaDadosDoToken(mt, { piscar: { on: true, sis: f.sis === '2014' ? '2014' : '2024' } }).then(() =>
+          avisaNaMesa(
             '👻 Piscar ativo: no fim de cada turno seu o app rola ' +
               (f.sis === '2014' ? '1d6 (4+)' : '1d20 (11+)') +
               ' para ver se você some para o Plano Etéreo até o seu próximo turno. Desligue no seu token.'
@@ -652,10 +653,10 @@ function conjuraMagia(i, modo, lv) {
         );
     }
     if (SESSAO && /ver o invis|enxergar (o )?invis|see invis|vis[ãa]o da verdade|true seeing/.test(vn)) {
-      const mt = aoeMeuTok();
+      const mt = meuTokenNaCena();
       if (mt)
-        mpDadosSalva(mt, { vinv: { on: true, r: /verdade|true/.test(vn) ? 36 : 0, de: sp.nome } }).then(() =>
-          sesAvisoTxt(
+        salvaDadosDoToken(mt, { vinv: { on: true, r: /verdade|true/.test(vn) ? 36 : 0, de: sp.nome } }).then(() =>
+          avisaNaMesa(
             '👁 ' +
               sp.nome +
               ': você agora enxerga criaturas invisíveis' +
@@ -665,10 +666,10 @@ function conjuraMagia(i, modo, lv) {
         );
     }
   }
-  const ef = efMagia(f, d, sp),
-    efC = efTemX(ef) ? ef.cond || [] : null,
+  const ef = efeitoMagia(f, d, sp),
+    efC = efeitoTemX(ef) ? ef.cond || [] : null,
     efQ = (ef && ef.quando) || 'falha';
-  efEu(ef, sp.nome);
+  efeitoEu(ef, sp.nome);
   let aviso = '';
   if (ef && textoDoEfeito(ef)) aviso += ' · 🎭 ' + textoDoEfeito(ef);
   if (d && d.conc && !deNovo) {
@@ -683,7 +684,7 @@ function conjuraMagia(i, modo, lv) {
     });
   }
   const st = contaDaMagia(f, c, sp),
-    efM = efC ? efMolde(ef, d, sp, st, d ? d.kind : '') : null;
+    efM = efC ? efeitoMolde(ef, d, sp, st, d ? d.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
   if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +lv || 1));
   const dm = afinidadeElemental(f, c, d, danoDaMagia(sp, d, c, st, lv)), // Afinidade Elemental (40-ficha/192)
@@ -691,21 +692,21 @@ function conjuraMagia(i, modo, lv) {
   const kind = ef && ef.kd != null ? ef.kd : d ? d.kind : sp.dano ? 'AUTO' : '';
   if (kind === 'TEMP' && dm) {
     const r = rolaExpressao(dm),
-      g = tempGanha(f, r.total, sp.nome);
-    save(f);
-    if (efC && ef.eu && SESSAO && tkE) condPede([tkE.id], efC, sp.nome, efM);
-    closeModal();
+      g = ganhaPvTemporario(f, r.total, sp.nome);
+    salvaFicha(f);
+    if (efC && ef.eu && SESSAO && tkE) pedeCondicoes([tkE.id], efC, sp.nome, efM);
+    fechaJanela();
     renderFicha();
-    show({ label: lab + ' · PV temporários', total: g.ok ? '+' + r.total : r.total, det: r.det + ' · ' + g.txt + aviso });
+    mostraRolagem({ label: lab + ' · PV temporários', total: g.ok ? '+' + r.total : r.total, det: r.det + ' · ' + g.txt + aviso });
     return;
   }
-  save(f);
-  closeModal();
+  salvaFicha(f);
+  fechaJanela();
   const frEra = SESSAO && FICHA_RAPIDA.ab && view === 'sessao';
   if (frEra) fechaFichaRapida();
   renderFicha();
   {
-    const LX = LAMX[String((d && d.n) || sp.nome).toLowerCase()];
+    const LX = LAMINAS[String((d && d.n) || sp.nome).toLowerCase()];
     if (LX) {
       lamEscolhe(f, c, LX, lab, st.ab, aviso, (d && d.n) || sp.nome);
       return;
@@ -718,13 +719,13 @@ function conjuraMagia(i, modo, lv) {
     gravaEconomia(tkE, { rai: q > 0 ? { n: sp.nome, q, lv } : undefined });
     if (q > 0)
       setTimeout(
-        () => sesAvisoTxt('✨ ' + sp.nome + ': falta' + (q > 1 ? 'm ' : ' ') + q + ' raio(s). Toque na magia de novo para o próximo, sem gastar nada.'),
+        () => avisaNaMesa('✨ ' + sp.nome + ': falta' + (q > 1 ? 'm ' : ' ') + q + ' raio(s). Toque na magia de novo para o próximo, sem gastar nada.'),
         300
       );
   }
   if (kind === 'ATQ') {
     const XM = danosExtras(f, c).filter(o => o.mag && danoExtraLigado(f, o)),
-      BM = bonAtk({ pA: XM }),
+      BM = bonusAtaque({ pA: XM }),
       repulsiva = explosaoRepulsiva(f, sp, tkE);
     rolaD20('Ataque mágico · ' + lab + (nRai > 1 ? ` (raio ${iRai} de ${nRai})` : '') + (BM.txt ? ' (' + BM.txt + ')' : ''), st.atk + BM.v, {
       ...(st.adv ? { adv: true } : {}),
@@ -738,10 +739,10 @@ function conjuraMagia(i, modo, lv) {
       cond: efC && efQ !== 'sempre' ? efC : repulsiva ? [] : null,
       ef: efM || repulsiva,
       efn: sp.nome,
-      alc: { ...alcMagia(d), mag: 1 },
+      alc: { ...alcanceMagia(d), mag: 1 },
       after: dm ? { label: 'Dano · ' + lab, expr: dm, tipo: (d && d.tipo) || '', fl: 'ms' + defesasIgnoradas(f, { mag: 1 }) } : null
     });
-    if (efC && efQ === 'sempre' && SESSAO && MAPA.alvos && MAPA.alvos.size) condPede([...MAPA.alvos], efC, sp.nome, efM);
+    if (efC && efQ === 'sempre' && SESSAO && MAPA.alvos && MAPA.alvos.size) pedeCondicoes([...MAPA.alvos], efC, sp.nome, efM);
     return;
   }
   if (kind === 'CURA' && dm) {
@@ -757,8 +758,8 @@ function conjuraMagia(i, modo, lv) {
       if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) curaDoUnicornio(f, A_); // Pastor (40-ficha/192)
       if (A_.length) {
         MAPA.dnPend = { alvos: A_, v: tot, cura: 1, tipo: '', de: sp.nome, nv: lv, ...(cv ? { cv: 2 + +lv } : {}) };
-        show({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, aplica: true });
-      } else show({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, after: { kind: 'heal', v: tot } });
+        mostraRolagem({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, aplica: true });
+      } else mostraRolagem({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, after: { kind: 'heal', v: tot } });
     } catch (e) {}
     return;
   }
@@ -771,10 +772,10 @@ function conjuraMagia(i, modo, lv) {
               return t && ladoDe(t) === (tkE ? ladoDe(tkE) : 'ali');
             }),
       me = tkE ? [tkE.id] : [];
-    condPede(al.length ? al : me, efC, sp.nome, efM);
+    pedeCondicoes(al.length ? al : me, efC, sp.nome, efM);
     if (al.length) marcaAlvos([...MAPA.alvos].filter(id => !al.includes(id)));
   } else if (efC && (efQ === 'sempre' || !ATRIBUTO_DA_SIGLA[kind]) && kind !== 'ATQ' && SESSAO && MAPA.alvos && MAPA.alvos.size) {
-    condPede([...MAPA.alvos], efC, sp.nome, efM);
+    pedeCondicoes([...MAPA.alvos], efC, sp.nome, efM);
   }
   const svC = efC && efQ === 'falha' && ATRIBUTO_DA_SIGLA[kind] ? efC : null;
   const usaAr = cmA !== null ? cmA : areaMarcaSozinha(),
@@ -783,11 +784,11 @@ function conjuraMagia(i, modo, lv) {
   const ar = usaAr && (ATRIBUTO_DA_SIGLA[kind] || zT) && SESSAO && $('#mapa') ? areaDaMagia(f, d, sp) : null;
   if (
     ar &&
-    aoeIniciar({
+    comecaArea({
       ...ar,
       mg: 1,
       frEra,
-      canto: f.sis === '2014' && RX_CANTO.test((d && d.n) || sp.nome),
+      canto: f.sis === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test((d && d.n) || sp.nome),
       nome: lab,
       z: zM,
       sv: ATRIBUTO_DA_SIGLA[kind],
@@ -797,7 +798,7 @@ function conjuraMagia(i, modo, lv) {
       dano: dm ? { expr: dm, tipo: (d && d.tipo) || '', metade: metadeNoSucesso(nv, d && d.n, d), mg: 1, ig: defesasIgnoradas(f, { mag: 1 }) } : null,
       inst: /instant/i.test((d && d.dur) || ''),
       estorna: () => {
-        if (tkE && ecoAnt && ecoAnt.k === idDoTurnoAtual(tkE)) mpDadosSalva(tkE, { eco: ecoAnt });
+        if (tkE && ecoAnt && ecoAnt.k === idDoTurnoAtual(tkE)) salvaDadosDoToken(tkE, { eco: ecoAnt });
         const g = fichaAberta();
         if (!g) return;
         if (modo === 'slot') g.slots[lv] = Math.max(0, (+g.slots[lv] || 0) - 1);
@@ -806,12 +807,12 @@ function conjuraMagia(i, modo, lv) {
           const y = (g.itens || []).find(x => x.n === sp.def.carga);
           if (y) y.cg = Math.min(+y.max, (+y.cg || 0) + custoDaCarga(sp));
         }
-        save(g);
+        salvaFicha(g);
         if (FICHA_RAPIDA.ab || view === 'ficha') renderFicha();
       }
     })
   ) {
-    if (aviso) sesAvisoTxt(aviso.replace(/^ · /, ''));
+    if (aviso) avisaNaMesa(aviso.replace(/^ · /, ''));
     return;
   }
   if (ATRIBUTO_DA_SIGLA[kind] && SESSAO && MAPA.alvos && MAPA.alvos.size) {
@@ -825,7 +826,7 @@ function conjuraMagia(i, modo, lv) {
       dano: dm ? { expr: dm, tipo: (d && d.tipo) || '', metade: metadeNoSucesso(nv, d && d.n, d), mg: 1, ig: defesasIgnoradas(f, { mag: 1 }) } : null
     }).then(ok => {
       if (ok)
-        show({
+        mostraRolagem({
           label: lab,
           total: '🛡',
           det:
@@ -848,25 +849,25 @@ function conjuraMagia(i, modo, lv) {
     if (dm) {
       try {
         const r = rolaExpressao(dm);
-        show({
+        mostraRolagem({
           label: lab + ' · ' + s,
           total: r.total,
           det: r.det + (metadeNoSucesso(nv, d && d.n, d) === true ? ` · metade: ${Math.floor(r.total / 2)}` : '') + aviso
         });
       } catch (e) {}
-    } else show({ label: lab, total: 'CD ' + st.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]] + aviso });
+    } else mostraRolagem({ label: lab, total: 'CD ' + st.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]] + aviso });
     return;
   }
   if (dm && d && destruicaoConjurada(f, sp, lv)) {
-    show({
+    mostraRolagem({
       label: 'Conjurou ' + lab,
       total: '✦',
       det: 'O próximo acerto corpo a corpo leva +' + esc(dm) + (d.tipo ? ' de ' + esc(d.tipo) : '') + ' e o efeito.' + aviso
     });
     return;
   }
-  if (dm && d && MAG_EXTRA.has(d.n.toLowerCase())) {
-    show({
+  if (dm && d && MAGIA_EXTRA.has(d.n.toLowerCase())) {
+    mostraRolagem({
       label: 'Conjurou ' + lab,
       total: '✦',
       det: '+' + esc(dm) + (d.tipo ? ' de ' + esc(d.tipo) : '') + ' nos seus acertos: ligue em Bônus de combate, na aba Combate.' + aviso
@@ -893,12 +894,12 @@ function conjuraMagia(i, modo, lv) {
         r = { total: tot, det: nd + ' dardos [' + L.join(', ') + '] divididos entre os alvos' };
       } else r = rolaExpressao(dm);
       if (al.length) MAPA.dnPend = { alvos: al, v: r.total, vs, tipo: tipoFl((d && d.tipo) || '', 'ms' + defesasIgnoradas(f, { mag: 1 })), de: sp.nome };
-      show({ label: lab + (d && d.tipo ? ' · ' + d.tipo : ''), total: r.total, det: r.det + aviso, aplica: al.length > 0 });
+      mostraRolagem({ label: lab + (d && d.tipo ? ' · ' + d.tipo : ''), total: r.total, det: r.det + aviso, aplica: al.length > 0 });
     } catch (e) {
-      show({ label: lab, total: '✦', det: 'Conjurada' + aviso });
+      mostraRolagem({ label: lab, total: '✦', det: 'Conjurada' + aviso });
     }
     return;
   }
-  show({ label: 'Conjurou', total: '✦', det: esc(lab) + (modo === 'slot' || modo === 'pact' ? ` · espaço de ${lv}º gasto` : '') + aviso });
+  mostraRolagem({ label: 'Conjurou', total: '✦', det: esc(lab) + (modo === 'slot' || modo === 'pact' ? ` · espaço de ${lv}º gasto` : '') + aviso });
 }
 /* Conjurador de Guerra (2014 e 2024): vantagem nas salvaguardas de CON para manter a concentração */

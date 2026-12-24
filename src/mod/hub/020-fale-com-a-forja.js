@@ -81,7 +81,7 @@ async function enviaRelato() {
     return;
   }
   fale.minhas = null;
-  closeModal();
+  fechaJanela();
   avisoHub(tipo === 'bug' ? 'Bug enviado. Obrigado por avisar!' : 'Sugestão enviada. Obrigado!');
 }
 
@@ -111,11 +111,11 @@ function relatoHTML(relato, doDev) {
 }
 
 async function abreMinhas() {
-  modal('<h3>O que eu enviei</h3><p class="mute">Carregando…</p>');
+  abreJanela('<h3>O que eu enviei</h3><p class="mute">Carregando…</p>');
   const resposta = await SUPABASE.from('sugestoes').select('*').eq('user_id', usuarioLogado.id).order('criada', { ascending: false }).limit(50);
   fale.minhas = resposta.data || [];
   const lista = fale.minhas.length ? fale.minhas.map(r => relatoHTML(r, false)).join('') : '<p class="mute">Você ainda não enviou nada.</p>';
-  modal(`<h3>O que eu enviei</h3><div class="faleLista">${lista}</div>`);
+  abreJanela(`<h3>O que eu enviei</h3><div class="faleLista">${lista}</div>`);
 }
 
 /* aba "Sugestões" do Painel do dev (as outras abas ficam em 050-painel-dev.js) */
@@ -145,7 +145,7 @@ Object.assign(act, {
   falenova(b) {
     if (!$('#fale-tx')) fale.telaAnterior = view;
     const texto = $('#fale-tx') ? $('#fale-tx').value : '';
-    modal(formularioHTML(b.dataset.v));
+    abreJanela(formularioHTML(b.dataset.v));
     $('#fale-tx').value = texto;
   },
   faleenvia() {

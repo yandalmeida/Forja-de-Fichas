@@ -1,20 +1,20 @@
-const sitTx = (o, q) =>
+const situacaoTexto = (o, q) =>
   o.op
     ? (o.op.find(x => x.v === q.v) || o.op[0]).e
     : o.id === 'furtivo' && o.dados
-      ? Math.max(0, o.dados - (q.g || []).reduce((a, k) => a + SIT_GOLPES.find(x => x.k === k).d, 0)) + 'd6'
+      ? Math.max(0, o.dados - (q.g || []).reduce((a, k) => a + GOLPES_ASTUTOS.find(x => x.k === k).d, 0)) + 'd6'
       : o.e;
-function sitAbre(p) {
+function situacaoAbre(p) {
   const q = {};
   p.sit.forEach(o => {
     q[o.id] = { on: o.modo === 's' || (o.livre && !o.modo), v: o.op ? o.op[0].v : '', g: [] };
   });
   if (!p.sit.some(o => !o.modo)) {
-    sitAplica(p, q);
+    situacaoAplica(p, q);
     return;
   }
   COMBATE.sit = { p, q };
-  sitDesenha();
+  situacaoDesenha();
 }
 /* efeitos à escolha que vêm junto com um dado extra (hoje: Rajada do Perseguidor do Vigia Sombrio de 2024, no Golpe Terrível) */
 function efeitoExtraHTML(o, q) {
@@ -26,7 +26,7 @@ function efeitoExtraHTML(o, q) {
 }
 function efeitoExtraAplica(o, k, src, alvos) {
   if (k === 'subito') {
-    sesAvisoTxt('⚔ Golpe Súbito: faça outro ataque com a mesma arma contra uma criatura a até 1,5 m do alvo.');
+    avisaNaMesa('⚔ Golpe Súbito: faça outro ataque com a mesma arma contra uma criatura a até 1,5 m do alvo.');
     return;
   }
   if (k === 'medo') {
@@ -35,7 +35,7 @@ function efeitoExtraAplica(o, k, src, alvos) {
       const alvo = MAPA.toks.get(id);
       if (!alvo) return;
       MAPA.toks.forEach(t => {
-        if (t.id !== src.id && !t.dados?.morto && tokMetros(alvo, t) <= 3.01) perto.add(t.id);
+        if (t.id !== src.id && !t.dados?.morto && metrosEntre(alvo, t) <= 3.01) perto.add(t.id);
       });
     });
     setTimeout(
@@ -53,20 +53,20 @@ function efeitoExtraAplica(o, k, src, alvos) {
     );
   }
 }
-function sitDesenha() {
+function situacaoDesenha() {
   const S = COMBATE.sit;
   if (!S) return;
   const tt = $('#toast');
   if (tt) tt.classList.remove('show');
   const al = S.p.alvos.map(id => nomeVisto(MAPA.toks.get(id))).join(', ');
-  modal(
+  abreJanela(
     `<h3>🎯 O que entra no dano?</h3><p class="mute" style="margin:0 0 10px">Você acertou <b>${esc(al)}</b>${S.p.crit ? ' com um <b style="color:var(--gold)">crítico</b>: os dados extras também dobram' : ''}.</p>` +
       (`<div class="sitl">${S.p.sit
         .map(o => {
           const q = S.q[o.id];
           return (
             `<div class="sito${q.on ? ' on' : ''}"><button class="sitb" data-a="sitliga" data-v="${o.id}" aria-pressed="${q.on}">` +
-            `<i class="sitc">${q.on ? '✓' : ''}</i><span><b>${esc(o.n)}</b><small>${esc(o.mot)}</small></span><em>+${esc(sitTx(o, q))}</em>` +
+            `<i class="sitc">${q.on ? '✓' : ''}</i><span><b>${esc(o.n)}</b><small>${esc(o.mot)}</small></span><em>+${esc(situacaoTexto(o, q))}</em>` +
             (`</button>${q.on && o.op && o.op.length > 1 ? `<div class="chips">${o.op.map(x => `<button class="chip${q.v === x.v ? ' on' : ''}" data-a="sitesp" data-v="${o.id}" data-k="${x.v}">${esc(x.n)} · ${x.e}</button>`).join('')}</div>` : ''}${
               q.on && o.mn && o.mn.length
                 ? `<div class="sitg"><small>Manobra junto com o dado (CD ${o.cdm}, opcional)</small><div class="chips">${o.mn
@@ -81,17 +81,17 @@ function sitDesenha() {
                 ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${o.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small>` +
                   `<div class="chips">${o.gol
                     .map(k => {
-                      const g = SIT_GOLPES.find(x => x.k === k),
+                      const g = GOLPES_ASTUTOS.find(x => x.k === k),
                         on = q.g.includes(k),
-                        usado = q.g.reduce((a, z) => a + SIT_GOLPES.find(x => x.k === z).d, 0);
+                        usado = q.g.reduce((a, z) => a + GOLPES_ASTUTOS.find(x => x.k === z).d, 0);
                       return `<button class="chip${on ? ' on' : ''}" data-a="sitgol" data-k="${k}" title="${esc(g.t)}"${!on && ((q.g.length >= o.gmax && o.gmax > 1) || (usado + g.d > o.dados && o.gmax > 1) || g.d > o.dados) ? ' disabled' : ''}>${esc(g.n)} −${g.d}d6</button>`;
                     })
                     .join(
                       ''
-                    )}</div>${q.g.map(k => `<small>${esc(SIT_GOLPES.find(x => x.k === k).n)}: ${esc(SIT_GOLPES.find(x => x.k === k).t)} (CD ${o.cd})</small>`).join('')}</div>`
+                    )}</div>${q.g.map(k => `<small>${esc(GOLPES_ASTUTOS.find(x => x.k === k).n)}: ${esc(GOLPES_ASTUTOS.find(x => x.k === k).t)} (CD ${o.cd})</small>`).join('')}</div>`
                 : ''
             }<label` +
-              ` class="sitm">Da próxima vez <select data-sitm="${o.id}">${sitSel(o.modo)}</select>`) +
+              ` class="sitm">Da próxima vez <select data-sitm="${o.id}">${situacaoSelecionado(o.modo)}</select>`) +
             `</label></div>`
           );
         })
@@ -102,7 +102,7 @@ function sitDesenha() {
       `</div>`
   );
 }
-function sitAplica(p, q) {
+function situacaoAplica(p, q) {
   const src = MAPA.toks.get(p.sitSrc),
     L = p.sit.filter(o => q[o.id] && q[o.id].on),
     f = fichaAberta();
@@ -112,7 +112,7 @@ function sitAplica(p, q) {
     nm = [];
   L.forEach(o => {
     const z = q[o.id],
-      e = TALENTOS_DE_GOLPE.some(x => x.id === o.id) ? talentoDeGolpeAplica(p, o, src) : sitTx(o, z);
+      e = TALENTOS_DE_GOLPE.some(x => x.id === o.id) ? talentoDeGolpeAplica(p, o, src) : situacaoTexto(o, z);
     if (e && !/^0d/.test(e)) {
       ex.push(e);
       p.partes = [...(p.partes || partesDoDano(p.expr, p.tipo)), [e, o.tp || ((p.partes || [])[0] || [])[1] || p.tipo || '']];
@@ -122,12 +122,12 @@ function sitAplica(p, q) {
     else if (o.gasta) g.push(o.gasta === 'pacto' ? { pacto: 1 } : { res: o.gasta });
     if (/^dm_/.test(o.id)) destruicaoAplica(o, z, src, p.alvos);
     if (src && OPORTUNIDADES_DE_DANO[o.id] && (OPORTUNIDADES_DE_DANO[o.id].t || o.id === 'smite')) {
-      sitMarca(src, o.id);
+      situacaoMarca(src, o.id);
       if (o.id === 'smite' && f && f.sis !== '2014' && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
     }
     if (o.efx && z.efx && src) efeitoExtraAplica(o, z.efx, src, p.alvos.slice());
     if (o.id === 'maodano' && o.medico && src && p.alvos.length)
-      condPede(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
+      pedeCondicoes(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
     if (o.id === 'furtivo') lamentoMarca(f, src, p.alvos); // Lamentos do Túmulo (40-ficha/192)
     if (o.id === 'manobra' && z.mn) {
       const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === z.mn),
@@ -135,7 +135,7 @@ function sitAplica(p, q) {
           const t = MAPA.toks.get(id);
           return M.tam && t && (+t.tam || 1) > M.tam;
         });
-      if (gr.length) sesAvisoTxt('Manobra ' + M.n + ': só funciona em criaturas Grandes ou menores.');
+      if (gr.length) avisaNaMesa('Manobra ' + M.n + ': só funciona em criaturas Grandes ou menores.');
       const al = p.alvos.filter(id => !gr.includes(id));
       if (al.length)
         setTimeout(() => {
@@ -149,25 +149,25 @@ function sitAplica(p, q) {
             // Empurrão: quem falhar é empurrado 4,5 m sozinho (empurra, 20-mesa/060)
             ef: M.push ? { src: src ? src.id : null, emp: 1, mt: 4.5 } : M.ef ? { src: src ? src.id : null, ...M.ef } : null
           });
-          if (M.k === 'desarme') sesAvisoTxt('Desarmante: quem falhar larga aos pés um item que você escolher.');
+          if (M.k === 'desarme') avisaNaMesa('Desarmante: quem falhar larga aos pés um item que você escolher.');
         }, 500);
     }
     if (o.id === 'furtivo')
       (z.g || []).forEach((k, i) => {
-        const G = SIT_GOLPES.find(x => x.k === k);
+        const G = GOLPES_ASTUTOS.find(x => x.k === k);
         if (G.k === 'recua') {
           if (src && idDoTurnoAtual(src)) gravaEconomia(src, { des: 1 });
-          sesAvisoTxt('💨 Recuar: ande metade do deslocamento sem provocar ataques de oportunidade.');
+          avisaNaMesa('💨 Recuar: ande metade do deslocamento sem provocar ataques de oportunidade.');
           return;
         }
         if (G.ca && src) {
           const v = sorteiaFace(6);
-          condPede([src.id], [], 'Postura de Aparo', { src: src.id, ca: v, n: 1, q: 'ini', anc: 'alvo' });
-          sesAvisoTxt('🛡 Postura de Aparo: +' + v + ' na CA até o começo do seu próximo turno.');
+          pedeCondicoes([src.id], [], 'Postura de Aparo', { src: src.id, ca: v, n: 1, q: 'ini', anc: 'alvo' });
+          avisaNaMesa('🛡 Postura de Aparo: +' + v + ' na CA até o começo do seu próximo turno.');
           return;
         }
         if (!G.at) {
-          sesAvisoTxt('🎯 ' + G.n + ': ' + G.t + '.');
+          avisaNaMesa('🎯 ' + G.n + ': ' + G.t + '.');
           return;
         }
         setTimeout(
@@ -198,7 +198,7 @@ function sitAplica(p, q) {
   }
   p.gasta = g.length ? g : null;
   COMBATE.sit = null;
-  pendingDmg = p;
+  danoEsperando = p;
   act.dano();
 }
 /* errou por pouco: oferece o que soma no ataque (Ataque Preciso, Golpe Guiado) */

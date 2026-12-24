@@ -6,7 +6,7 @@ function contaDosPetiscos(f) {
     sk = (cl.sk || '').replace(/^cz(14)?_/, '');
   return { n, sk, known: window.COZ.KNOWN[Math.min(20, n) - 1] };
 }
-function petHTML(f, c) {
+function petiscoHTML(f, c) {
   const P = contaDosPetiscos(f);
   if (!P) return '';
   f.pet = f.pet || [];
@@ -71,11 +71,11 @@ function faceHTML(f, c) {
 
 /* magias que vêm de talentos: um toque adiciona à lista, já com o atributo de conjuração */
 /* maior círculo de espaço que a ficha tem, contando o espaço de pacto */
-function circMax(f) {
-  const c = calc(f);
+function maiorCirculo(f) {
+  const c = calcula(f);
   return Math.max(0, c.pact && c.pact.q ? +c.pact.lv || 0 : 0, ...(c.slots || []).map((q, i) => (q > 0 ? i + 1 : 0)));
 }
-function talMagHTML(f) {
+function talentoMagiaHTML(f) {
   const lv = nivelDaFicha(f),
     L = (f.tl || []).map(t => [t, TALENTOS_E_ITENS.T[t.k]]).filter(([t, d]) => d && d.mag);
   if (!L.length) return '';
@@ -85,7 +85,7 @@ function talMagHTML(f) {
     L.map(([t, d]) => {
       const ab = d.magAb || t.ab || (['int', 'sab', 'car'].includes(t.a) ? t.a : mel),
         ms = Object.entries(d.mag)
-          .filter(([l]) => (d.magCirc ? circMax(f) : lv) >= +l)
+          .filter(([l]) => (d.magCirc ? maiorCirculo(f) : lv) >= +l)
           .flatMap(x => x[1]);
       return (
         `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">` +

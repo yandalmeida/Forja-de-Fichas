@@ -193,7 +193,7 @@ function gerarAndares(dificuldade) {
 
 /* ---------- quem está na NET ---------- */
 function meuTokenNaMesa() {
-  return typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+  return typeof meuTokenNaCena === 'function' ? meuTokenNaCena() : null;
 }
 function estadoDo(token) {
   return (token && token.dados && token.dados.net) || null;
@@ -202,7 +202,7 @@ function netrunnersEm(idArquitetura) {
   return [...MAPA.toks.values()].filter(t => estadoDo(t) && estadoDo(t).a === idArquitetura);
 }
 async function gravarEstado(token, estado) {
-  await mpDadosSalva(token, { net: estado });
+  await salvaDadosDoToken(token, { net: estado });
 }
 function iceVivo(estado, andar, n) {
   const arquitetura = arquiteturaPorId(estado.a);
@@ -537,7 +537,7 @@ function mesaRepinta(forcar) {
   if (focado && $('#' + focado)) $('#' + focado).focus();
 }
 function mesaAbre() {
-  modal('<canvas class="netfundo" aria-hidden="true"></canvas>' + mesaNetHTML());
+  abreJanela('<canvas class="netfundo" aria-hidden="true"></canvas>' + mesaNetHTML());
   ligarFundo();
   /* o modal foca o primeiro campo; sem tirar o foco, a repintura automática ficaria parada */
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -551,8 +551,8 @@ function minhaFichaDeNetrunner() {
 }
 function rolar(rotulo, partes, ficha) {
   const base = partes.reduce((soma, parte) => soma + parte[1], 0);
-  const modificador = ficha ? cpCalc(ficha).mod : 0;
-  const rolagem = cpRola(base + modificador);
+  const modificador = ficha ? cpCalcula(ficha).mod : 0;
+  const rolagem = cpRolaDado(base + modificador);
   const termos = modificador ? [...partes, ['ferimento', modificador]] : partes;
   return { total: rolagem.total, conta: cpConta(rolagem, termos) };
 }
@@ -563,8 +563,8 @@ function partesDaHabilidade(ficha, habilidade) {
   return partes;
 }
 function anunciar(rotulo, total, detalhe) {
-  show({ label: rotulo, total, det: detalhe, mudo: true, fica: true });
-  sesPublica({ label: rotulo, total, det: detalhe, mudo: false });
+  mostraRolagem({ label: rotulo, total, det: detalhe, mudo: true, fica: true });
+  publicaNaMesa({ label: rotulo, total, det: detalhe, mudo: false });
 }
 
 /* ---------- ações ---------- */
@@ -594,7 +594,7 @@ async function deslizar(chave, ficha, estado, objeto) {
   if (!(await usarAcao(ficha, { slide: true }))) return;
   const skunks = skunksVivos(estado);
   const minha = rolar('Slide', [...partesDaHabilidade(ficha, 'Slide'), ...(skunks ? [['Skunk', -2 * skunks]] : [])], ficha);
-  const dele = cpRola(programa[9]);
+  const dele = cpRolaDado(programa[9]);
   const escapou = minha.total > dele.total;
   if (escapou) await mudarEstado(e => ({ perse: (e.perse || []).filter(k => k !== chave) }));
   anunciar(
@@ -608,7 +608,7 @@ async function deslizar(chave, ficha, estado, objeto) {
 function confirmarMudanca(objeto) {
   const dentro = objeto ? netrunnersEm(objeto.id) : [];
   if (!dentro.length) return true;
-  sesAvisoTxt(dentro.map(t => infoDoToken(t).nome).join(', ') + ' está nesta arquitetura: espere desconectar para mudar ou apagar os andares.');
+  avisaNaMesa(dentro.map(t => infoDoToken(t).nome).join(', ') + ' está nesta arquitetura: espere desconectar para mudar ou apagar os andares.');
   return false;
 }
 
@@ -660,11 +660,11 @@ Object.assign(act, {
     const ficha = minhaFichaDeNetrunner();
     const motivo = motivoParaNaoConectar(ficha, token, botao.dataset.id);
     if (motivo) {
-      sesAvisoTxt(motivo);
+      avisaNaMesa(motivo);
       return;
     }
-    if (combateLigado() && !(typeof iniVezTok === 'function' && iniVezTok(token))) {
-      sesAvisoTxt('Espere a sua vez na iniciativa para conectar.');
+    if (combateLigado() && !(typeof ehAVezDoToken === 'function' && ehAVezDoToken(token))) {
+      avisaNaMesa('Espere a sua vez na iniciativa para conectar.');
       return;
     }
     if (estadoDo(token)) return;
@@ -672,7 +672,7 @@ Object.assign(act, {
     await gravarEstado(token, { a: botao.dataset.id, andar: -1, vis: 0, vt: [], passou: [], arq: [], ctl: [], ice: {}, perse: [], ac: turno });
     /* o turno conta a partir de agora (a conexão gastou 1 Ação na NET) */
     await mudarEstado(e => ({ ac: { ...turno, k: chaveDoTurno(e) } }));
-    sesPublica({
+    publicaNaMesa({
       label: '⚡ ' + infoDoToken(token).nome + ' conectou na NET',
       total: '',
       det: esc((arquiteturaPorId(botao.dataset.id) || { dados: { nome: '' } }).dados.nome),
@@ -704,7 +704,7 @@ Object.assign(act, {
     }
     if (ficha && arquiteturaPorId(estado.a) && !(await usarAcao(ficha))) return;
     await gravarEstado(token, null);
-    sesPublica({ label: '⚡ ' + infoDoToken(token).nome + ' desconectou', total: '', det: '', mudo: false });
+    publicaNaMesa({ label: '⚡ ' + infoDoToken(token).nome + ' desconectou', total: '', det: '', mudo: false });
     mesaRepinta(true);
   },
   /* descer: abre a próxima porta; Black ICE à espera disputa a Velocidade e, se ganhar, acerta na hora */
@@ -730,7 +730,7 @@ Object.assign(act, {
     const bloqueado = atual && atual.t === 'senha' && !(estado.passou || []).includes(estado.andar);
     if (!andar || bloqueado) return;
     if (travado(estado)) {
-      sesAvisoTxt(estado.trava.n + ': até o fim do seu próximo turno você não desce na arquitetura.');
+      avisaNaMesa(estado.trava.n + ': até o fim do seu próximo turno você não desce na arquitetura.');
       return;
     }
     /* andares já visitados ficam à mostra (vt); estados antigos sem vt contam os andares até o atual */
@@ -748,7 +748,7 @@ Object.assign(act, {
       novos.push(chave);
       await mudarEstado(e => ({ perse: [...new Set([...(e.perse || []), chave])] }));
       const minha = rolar('Velocidade', [['Interface', interfaceDe(ficha)], ...(boosterAtivo(ficha, 'speedy') ? [['Speedy Gonzalvez', 2]] : [])], null);
-      const dele = cpRola(programa[10]);
+      const dele = cpRolaDado(programa[10]);
       const pegou = dele.total > minha.total;
       pegouAlgum = pegouAlgum || pegou;
       linhas.push(
@@ -764,8 +764,8 @@ Object.assign(act, {
           ? '<br><small>O ICE agora persegue você e entra na iniciativa.</small>'
           : '<br><small>O ICE agora persegue você: fora de combate, o mestre rola o ataque dele a cada turno.</small>');
       if (pegouAlgum) mostrarGolpe(rotulo, '', detalhe);
-      else show({ label: rotulo, total: '', det: detalhe, mudo: true, fica: true });
-      sesPublica({ label: rotulo, total: '', det: detalhe, mudo: false });
+      else mostraRolagem({ label: rotulo, total: '', det: detalhe, mudo: true, fica: true });
+      publicaNaMesa({ label: rotulo, total: '', det: detalhe, mudo: false });
     }
   },
   /* Backdoor, Eye-Dee, Control, Slide e Pathfinder contra o que está no andar */
@@ -821,12 +821,12 @@ Object.assign(act, {
     if (!(await usarAcao(ficha, { programa: arma ? arma[0] : null }))) return;
     const partes = [['Interface', interfaceDe(ficha)], ...(arma ? [['ATK ' + arma[1], arma[3]]] : [])];
     const minha = rolar(arma ? arma[1] : 'Zap', partes, ficha);
-    const defesa = cpRola(alvo[4]);
+    const defesa = cpRolaDado(alvo[4]);
     let detalhe = minha.conta + `<br>Defesa do ${esc(alvo[1])}: ${defesa.total}`;
     if (minha.total > defesa.total) {
       /* Sword tira 3d6 de Black ICE; Banhammer, 2d6; sem programa, o Zap tira 1d6 */
       const dados = !arma ? '1d6' : arma[0] === 'sword' ? '3d6' : '2d6';
-      const rolagem = cpDanoRolaTx(cpLeDano(dados));
+      const rolagem = cpDanoRolaTexto(cpLeDano(dados));
       const resta = Math.max(0, rezCompartilhado(objeto.id, chave, alvo[5]) - rolagem.v);
       await mudarEstado(e => ({ ice: { ...(e.ice || {}), [chave]: resta } }));
       detalhe += `<br>Acertou: <span class="cpconta">${rolagem.tx}</span> de REZ → ${resta ? resta + ' de REZ' : '<b>derrubado</b>'}`;
@@ -842,7 +842,7 @@ Object.assign(act, {
     if (!MAPA.toks.get(botao.dataset.v) || !ficha || !estado) return;
     if (!(await usarAcao(ficha, { no: estado.andar }))) return;
     MAPA.cpFonte = botao.dataset.v;
-    modal(cpAtqModalHTML({ rede: true }));
+    abreJanela(cpAtqModalHTML({ rede: true }));
   },
   /* demônio: defende com Interface + 1d10 (não tem DEF); Sword tira 3d6, Banhammer 2d6, Zap 1d6 */
   async netContraDemonio(botao) {
@@ -865,11 +865,11 @@ Object.assign(act, {
       [['Interface', interfaceDe(ficha)], ...(arma ? [['ATK ' + arma[1] + (flak ? ' (Flak)' : ''), flak ? 0 : arma[3]]] : [])],
       ficha
     );
-    const defesa = cpRola(dados[3]);
+    const defesa = cpRolaDado(dados[3]);
     let detalhe = minha.conta + `<br>Defesa do ${esc(dados[1])} (Interface ${dados[3]} + 1d10): ${defesa.total}`;
     if (minha.total > defesa.total) {
       const dadosDeDano = !arma ? '1d6' : contraPessoa ? arma[8] || '1d6' : arma[0] === 'sword' ? '3d6' : '2d6';
-      const rolagem = cpDanoRolaTx(cpLeDano(dadosDeDano));
+      const rolagem = cpDanoRolaTexto(cpLeDano(dadosDeDano));
       const armor = contraPessoa && (dados[5] || []).includes('armor') ? 4 : 0;
       if (armor) rolagem.tx += ' − 4 (Armor)';
       const chave = indice + '-d';
@@ -889,14 +889,14 @@ Object.assign(act, {
     const texto = (($('#net-virus') || {}).value || '').trim();
     if (!ficha) return;
     if (!texto) {
-      sesAvisoTxt('Escreva o que o vírus faz antes de rolar.');
+      avisaNaMesa('Escreva o que o vírus faz antes de rolar.');
       return;
     }
     const estado = estadoDo(meuTokenNaMesa());
     const objeto = estado && arquiteturaPorId(estado.a);
     if (!objeto || estado.andar !== ultimoAndar(objeto.dados.andares)) return;
     if (iceAtras(objeto, estado).length) {
-      sesAvisoTxt('Com Black ICE atrás de você não dá para deixar o vírus: derrube ou despiste antes.');
+      avisaNaMesa('Com Black ICE atrás de você não dá para deixar o vírus: derrube ou despiste antes.');
       return;
     }
     if (!(await usarAcao(ficha))) return;
@@ -919,7 +919,7 @@ document.addEventListener('change', evento => {
   /* DV de um ponto já posto: grava ao sair do campo, sem botão */
   if (campo === 'pontoDv') {
     const ponto = MAPA.toks.get(evento.target.dataset.v);
-    if (ponto) mpDadosSalva(ponto, { netdv: Math.max(1, Math.min(40, Math.round(+evento.target.value) || 13)) });
+    if (ponto) salvaDadosDoToken(ponto, { netdv: Math.max(1, Math.min(40, Math.round(+evento.target.value) || 13)) });
     return;
   }
   const objeto = arquiteturaPorId(evento.target.dataset.id);
@@ -978,7 +978,7 @@ document.addEventListener('change', evento => {
       .filter(Boolean);
     const invalidos = nomes.filter(x => !blackIce(x) || !blackIce(x)[2].startsWith('bice'));
     if (invalidos.length)
-      sesAvisoTxt(
+      avisaNaMesa(
         'Black ICE desconhecido: ' +
           invalidos.join(', ') +
           '. Use: asp, giant, hellhound, kraken, liche, raven, scorpion, skunk, wisp, dragon, killer, sabertooth.'

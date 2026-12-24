@@ -3,7 +3,7 @@ import os,sys,json,time
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read()
-i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 h=h.replace('<script src="config.js" data-ext></script>','<script>window.NUVEM={url:"http://x",chave:"k"};'+open(os.path.join(AQUI,'banco_falso.js'),encoding='utf8').read().replace('window.__lat||0','(window.__lat??'+os.environ.get('ATRASO','0')+')')+'</script>')
 h=h.replace('<head>','<head><script>(()=>{const u=new URL(location.href).searchParams.get("u"),P=Storage.prototype,k=x=>x==="DB"||x==="forja.sessao"?x:u+":"+x;for(const m of ["getItem","setItem","removeItem"]){const o=P[m];P[m]=function(a,...r){return o.call(this,k(a),...r)}}})()</script>',1)
 F=[0,0]
@@ -42,13 +42,13 @@ with sync_playwright() as p:
     ok('foto aparece no topo e na pagina',E(P,"!!$('#contaBtn .ctav img')&&!!$('.cfoto img')"));ft=(perfil('ana') or {}).get('foto','');ok('foto pequena e na conta',ft.startswith('data:image/jpeg') and len(ft)<60000,len(ft))
     E(P,"localStorage.removeItem('forja.perfil')");P.reload();P.wait_for_timeout(1500);ok('outro aparelho recebe foto e tema',E(P,"!!$('#contaBtn .ctav img')&&PERFIL.tema.fundo==='noite'&&PERFIL.tam==='1.2'"))
     E(P,"PERFIL.dono='gm';localStorage.setItem('forja.perfil',JSON.stringify({...PERFIL,dono:'gm',foto:'data:image/png;base64,AAAA',updatedAt:Date.now()+1e6}))");P.reload();P.wait_for_timeout(1500);ok('perfil de outra pessoa no aparelho e descartado',E(P,"PERFIL.dono==='ana'&&PERFIL.foto!=='data:image/png;base64,AAAA'") and perfil('ana')['foto']==ft)
-    E(P,"abreF=Object.keys(fichas)[0];fichas[abreF].tema={cor:'verde'};idDaFichaAberta=abreF;abaDaFicha='geral';go('ficha')");W(500);ok('ficha usa a propria cor sobre o tema do site',E(P,"getComputedStyle(document.documentElement).getPropertyValue('--acc').includes('#2f8a3e')&&getComputedStyle(document.documentElement).getPropertyValue('--bg').includes('0b0f1e')"))
-    E(P,"fichas[abreF].tema={};go('conta')");W(400);P.fill('#ac-nick','Ana, a Brava');P.click('[data-a=salvanick]');W(400);ok('apelido muda no topo',P.locator('#contaBtn').inner_text().strip()=='Ana, a Brava' and 'salvo' in P.locator('#ac-mn').inner_text(),P.locator('#contaBtn').inner_text())
+    E(P,"abreF=Object.keys(fichas)[0];fichas[abreF].tema={cor:'verde'};idDaFichaAberta=abreF;abaDaFicha='geral';vaiPara('ficha')");W(500);ok('ficha usa a propria cor sobre o tema do site',E(P,"getComputedStyle(document.documentElement).getPropertyValue('--acc').includes('#2f8a3e')&&getComputedStyle(document.documentElement).getPropertyValue('--bg').includes('0b0f1e')"))
+    E(P,"fichas[abreF].tema={};vaiPara('conta')");W(400);P.fill('#ac-nick','Ana, a Brava');P.click('[data-a=salvanick]');W(400);ok('apelido muda no topo',P.locator('#contaBtn').inner_text().strip()=='Ana, a Brava' and 'salvo' in P.locator('#ac-mn').inner_text(),P.locator('#contaBtn').inner_text())
     P.click('[data-a=pftog][data-k=brasas]');W(100);ok('chave desliga as brasas',E(P,"!fundoLigado()&&PERFIL.ef.brasas===false"));P.click('[data-a=pftog][data-k=calmo]');W(100);ok('menos movimento',E(P,"document.documentElement.classList.contains('calmo')&&semAnimacao()"))
     P.click('[data-a=pfreset]');W(200);ok('volta ao padrao',E(P,"getComputedStyle(document.body).backgroundColor")==base)
     E(P,"PERFIL.tema={cor:'custom',hex:'#fff;}*{display:none'};aplicaPerfil()");ok('cor estranha nao quebra a pagina',E(P,"getComputedStyle(document.body).display")!='none')
     for w_ in(1560,1100,390,340):
         P.set_viewport_size({'width':w_,'height':844});E(P,"PERFIL={dono:'ana'};aplicaPerfil();renderConta()");W(150);ok('sem rolagem lateral em %d'%w_,E(P,'document.documentElement.scrollWidth')<=w_,E(P,'document.documentElement.scrollWidth'))
-    P.screenshot(path=os.path.join(SAIDA,'conta.png'),full_page=True);G.set_viewport_size({'width':1400,'height':900});E(G,"go('conta')");W(400);G.screenshot(path=os.path.join(SAIDA,'conta_pc.png'),full_page=True)
+    P.screenshot(path=os.path.join(SAIDA,'conta.png'),full_page=True);G.set_viewport_size({'width':1400,'height':900});E(G,"vaiPara('conta')");W(400);G.screenshot(path=os.path.join(SAIDA,'conta_pc.png'),full_page=True)
     ok('sem erros de pagina',not errs,errs);print(F);b.close()
 sys.exit(1 if F[1] else 0)

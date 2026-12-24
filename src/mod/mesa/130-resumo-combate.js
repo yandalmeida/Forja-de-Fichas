@@ -17,7 +17,7 @@ const gravaResumo = () => {
     localStorage.setItem(chaveDoResumo(), JSON.stringify(resumoDoCombate));
   } catch (e) {}
 };
-function rsGarante() {
+function resumoGarante() {
   const I = objetoDaIniciativa(),
     cid = I && I.dados && I.dados.on && I.dados.cid;
   if (!cid) return null;
@@ -29,12 +29,12 @@ function rsGarante() {
   return resumoDoCombate;
 }
 function registraNoResumo(o) {
-  if (!SESSAO || !iniLigada() || !(o.v > 0)) return;
-  if (SESSAO.souMestre) rsPoe(o);
+  if (!SESSAO || !iniciativaLigada() || !(o.v > 0)) return;
+  if (SESSAO.souMestre) resumoPoe(o);
   else mandaParaMesa('rs', o);
 }
-function rsPoe(o) {
-  if (!SESSAO || !SESSAO.souMestre || !o || !rsGarante() || resumoDoCombate.ev.length > 3000) return;
+function resumoPoe(o) {
+  if (!SESSAO || !SESSAO.souMestre || !o || !resumoGarante() || resumoDoCombate.ev.length > 3000) return;
   const t = MAPA.toks.get(o.tok),
     f = o.s && MAPA.toks.get(o.s),
     i = t && infoDoToken(t);
@@ -120,7 +120,7 @@ function resumoHTML(R_, M) {
     `</div>`
   );
 }
-function rsFecha() {
+function resumoFecha() {
   const I = objetoDaIniciativa();
   if (!leResumo() || !I || !I.dados || resumoDoCombate.cid !== I.dados.cid || !resumoDoCombate.ev.length) return false;
   resumoDoCombate.fim = Date.now();
@@ -136,10 +136,10 @@ function rsFecha() {
 /* quem está agindo, quando o dano não diz */
 function danoAutor() {
   if (!SESSAO.souMestre) {
-    const t = aoeMeuTok();
+    const t = meuTokenNaCena();
     return t ? t.id : null;
   }
-  const L = iniLigada() ? [...MAPA.toks.values()].filter(t => iniVezTok(t) && !t.membro) : [],
+  const L = iniciativaLigada() ? [...MAPA.toks.values()].filter(t => ehAVezDoToken(t) && !t.membro) : [],
     t = L.find(x => x.id === MAPA.vezTok) || L.find(estaDePe);
   return t ? t.id : null;
 }
@@ -158,7 +158,7 @@ async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
   if (!t || !v) return;
   // Toque Arrepiante (efeito scura): não recupera PV enquanto durar
   if (cura && efeitosDoToken(t).some(e => e.scura)) {
-    sesAvisoTxt('💀 ' + esc(infoDoToken(t).nome) + ' não pode recuperar PV agora (Toque Arrepiante).');
+    avisaNaMesa('💀 ' + esc(infoDoToken(t).nome) + ' não pode recuperar PV agora (Toque Arrepiante).');
     return;
   }
   if (cura)
@@ -199,7 +199,7 @@ async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
     }
   });
   if (!mudo)
-    show({
+    mostraRolagem({
       label: cura ? 'Cura enviada' : 'Dano enviado',
       total: (cura ? '+' : '−') + v,
       det:
@@ -212,38 +212,38 @@ async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
 function curaMorto(t, de) {
   if (SESSAO.souMestre || COMBATE.quem === SESSAO.mestre || /reviv|reviver|ressur|reencarn|toque da vida/i.test(de || '')) return false;
   const tx = '💀 ' + infoDoToken(t).nome + ' está morto: cura comum não funciona. Use uma magia de ressurreição.';
-  sesAvisoTxt(esc(tx));
-  sesPublica({ label: infoDoToken(t).nome, total: '💀', det: 'Está morto: a cura não teve efeito.' });
+  avisaNaMesa(esc(tx));
+  publicaNaMesa({ label: infoDoToken(t).nome, total: '💀', det: 'Está morto: a cura não teve efeito.' });
   return true;
 }
 function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
-  if (!cura && q && q.cp && SESSAO && mesaEhCyberpunk(SESSAO)) return cpDanoAtqTok(t, v, de, q.cp);
+  if (!cura && q && q.cp && SESSAO && mesaEhCyberpunk(SESSAO)) return cpDanoAtaqueToken(t, v, de, q.cp);
   if (SESSAO && mesaEhCyberpunk(SESSAO)) {
     if (cura && tipo === 'temp') return;
     const d = t.dados || {},
       hp0 = +d.hp || 0,
       hp = cura ? Math.min(+d.max || 9999, hp0 + v) : hp0 - v;
-    mpDadosSalva(t, { hp });
+    salvaDadosDoToken(t, { hp });
     registraNoResumo({ tok: t.id, v: cura ? hp - hp0 : v, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp <= 0 });
     const tx = (cura ? '+' : '−') + v;
     numeroFlutuante(t.id, tx, cura ? '#22c55e' : '#ef4444');
     mandaParaMesa('fx', { tok: t.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
     const st = +d.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+d.max / 2) ? ' · Gravemente ferido' : '') : '';
-    sesAvisoTxt(infoDoToken(t).nome + ': ' + tx + ' PV' + (de ? ' · de ' + de : '') + st);
+    avisaNaMesa(infoDoToken(t).nome + ': ' + tx + ' PV' + (de ? ' · de ' + de : '') + st);
     return;
   }
   if (cura && condicoesDe(t).includes('morto') && uAtk !== SESSAO.mestre && !/reviv|ressur|reencarn/i.test(de || '')) {
-    sesAvisoTxt('💀 ' + esc(infoDoToken(t).nome) + ' está morto: a cura não teve efeito.');
+    avisaNaMesa('💀 ' + esc(infoDoToken(t).nome) + ' está morto: a cura não teve efeito.');
     return;
   }
   if (cura && tipo === 'temp') {
     if (v > (+(t.dados || {}).temp || 0)) {
-      mpDadosSalva(t, { temp: v });
+      salvaDadosDoToken(t, { temp: v });
       numeroFlutuante(t.id, '+' + v + ' temp.', '#60a5fa');
     }
     return;
   }
-  if (!cura && q && reacSegura(t, v, tipo, de, 0, q, uAtk)) return;
+  if (!cura && q && reacaoSegura(t, v, tipo, de, 0, q, uAtk)) return;
   const d = t.dados || {},
     hp0 = +d.hp || 0;
   const R_ = cura ? { v, txt: '' } : danoDepoisDasDefesas(defesasDoToken(t), tipo, v),
@@ -261,10 +261,10 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
     tmp -= u;
     hp = Math.max(0, hp - (val - u));
     {
-      const S0 = hp === 0 && hp0 > 0 && efSalva0(t);
+      const S0 = hp === 0 && hp0 > 0 && efeitoSalva0(t);
       if (S0) {
         hp = 1;
-        efSalvou(t, S0);
+        efeitoSalvou(t, S0);
       } else if (
         hp === 0 &&
         hp0 > 0 &&
@@ -290,7 +290,7 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
     const C =
       (hp === 0 || (q && q.nl && cond.includes('inconsciente'))) && hp0 > 0 && cond.includes('concentrando')
         ? { ok: false, txt: 'perdeu a concentração' }
-        : concTesta(t, val);
+        : concentracaoTesta(t, val);
     if (C) {
       extra += ' · ' + C.txt;
       if (!C.ok) {
@@ -299,17 +299,17 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
       }
     }
   }
-  mpDadosSalva(t, { hp, temp: tmp, cond });
+  salvaDadosDoToken(t, { hp, temp: tmp, cond });
   registraNoResumo({ tok: t.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
   if (!cura && hp0 > 0 && hp === 0 && !t.membro)
     setTimeout(() => abateAvisa({ tok: t.id, x: t.x, y: t.y, tam: +t.tam || 1, u: uAtk || null, n: infoDoToken(t).nome }), 0);
   const tx = (cura ? '+' : '−') + val;
   numeroFlutuante(t.id, tx, cura ? '#22c55e' : '#ef4444');
   mandaParaMesa('fx', { tok: t.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
-  sesAvisoTxt(`${esc(infoDoToken(t).nome)}: ${tx} PV${R_.txt ? ' (' + esc(R_.txt) + ')' : ''}${de ? ' · de ' + esc(de) : ''}${extra}`);
+  avisaNaMesa(`${esc(infoDoToken(t).nome)}: ${tx} PV${R_.txt ? ' (' + esc(R_.txt) + ')' : ''}${de ? ' · de ' + esc(de) : ''}${extra}`);
 }
 /* Conjuração Focada (2014): dano não quebra a concentração em magias de conjuração */
-const concFoca = f => {
+const concentracaoFoca = f => {
   const d = MAGIAS_DND.porNome[String(f.conc || '').toLowerCase()];
   return !!d && /^conj|^con$/i.test(d.e || d.esc || '') && opcoesDeFeitico(f).some(x => /^Conjuração Focada$/i.test(x.n));
 };
@@ -336,7 +336,7 @@ function quedaSegura(f, c) {
   return null;
 }
 function cpDanoNaFicha(t, f, v, de, cura) {
-  const c0 = cpCalc(f),
+  const c0 = cpCalcula(f),
     a0 = +f.pv.atual || 0;
   f.pv.atual = cura ? Math.min(c0.pv, a0 + v) : a0 - v;
   f.pv.temp = 0;
@@ -344,13 +344,13 @@ function cpDanoNaFicha(t, f, v, de, cura) {
     f.cp.morteN = 0;
     f.cp.morto = false;
   }
-  save(f);
-  const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+  salvaFicha(f);
+  const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
-  mpToksRender();
+  desenhaMapaTokens();
   const tx = (cura ? '+' : '−') + v,
-    c = cpCalc(f);
+    c = cpCalcula(f);
   numeroFlutuante(t.id, tx, cura ? '#22c55e' : '#ef4444');
   mandaParaMesa('fx', { tok: t.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
   registraNoResumo({
@@ -367,7 +367,7 @@ function cpDanoNaFicha(t, f, v, de, cura) {
       : c.ferido === 'grave'
         ? ' · Gravemente ferido: −2 em tudo'
         : '';
-  show({
+  mostraRolagem({
     label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
     total: tx,
     det: `${esc(f.nome || '')}: ${f.pv.atual}/${c.pv} PV${fer}`
@@ -376,7 +376,7 @@ function cpDanoNaFicha(t, f, v, de, cura) {
 function danoNaFicha(t, v, tipo, de, cura, cr, q) {
   {
     const f0 = minhaFicha();
-    if (f0 && ehCpr(f0)) return !cura && q && q.cp ? cpDanoAtqFicha(t, f0, v, de, q.cp) : cpDanoNaFicha(t, f0, v, de, cura);
+    if (f0 && ehCpr(f0)) return !cura && q && q.cp ? cpDanoAtaqueFicha(t, f0, v, de, q.cp) : cpDanoNaFicha(t, f0, v, de, cura);
   }
   {
     /* Forma Selvagem de 2014: a fera tem PV próprios; o que sobra passa para o druida */ const f0 = minhaFicha(),
@@ -385,23 +385,27 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
       const p0 = +f0.forma.pv || 0;
       if (v < p0) {
         f0.forma.pv = p0 - v;
-        save(f0);
-        const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+        salvaFicha(f0);
+        const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
         if (m) m.ficha = clone(f0);
         if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f0.id) renderFicha();
-        mpToksRender();
+        desenhaMapaTokens();
         numeroFlutuante(t.id, '−' + v, '#ef4444');
         mandaParaMesa('fx', { tok: t.id, txt: '−' + v, cor: '#ef4444' });
-        show({ label: 'Dano na forma de ' + WB[0] + (de ? ' · de ' + de : ''), total: '−' + v, det: esc(WB[0] + ': ' + f0.forma.pv + '/' + WB[4] + ' PV') });
+        mostraRolagem({
+          label: 'Dano na forma de ' + WB[0] + (de ? ' · de ' + de : ''),
+          total: '−' + v,
+          det: esc(WB[0] + ': ' + f0.forma.pv + '/' + WB[4] + ' PV')
+        });
         return;
       }
       v -= p0;
       f0.forma = null;
-      save(f0);
+      salvaFicha(f0);
       formaNoToken(f0, null);
-      sesAvisoTxt('A forma de ' + WB[0] + ' caiu a 0 PV: você volta ao normal' + (v > 0 ? ' e o resto do dano (' + v + ') passa para você.' : '.'));
+      avisaNaMesa('A forma de ' + WB[0] + ' caiu a 0 PV: você volta ao normal' + (v > 0 ? ' e o resto do dano (' + v + ') passa para você.' : '.'));
       if (v <= 0) {
-        mpToksRender();
+        desenhaMapaTokens();
         return;
       }
     }
@@ -409,27 +413,27 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
   if (cura && tipo === 'temp') {
     const f = minhaFicha();
     if (!f) return;
-    f.pv = f.pv || { atual: calc(f).pv, temp: 0 };
-    const g = tempGanha(f, v, de);
+    f.pv = f.pv || { atual: calcula(f).pv, temp: 0 };
+    const g = ganhaPvTemporario(f, v, de);
     if (!g.ok) return;
-    save(f);
-    const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+    salvaFicha(f);
+    const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(f);
     if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
-    mpToksRender();
+    desenhaMapaTokens();
     numeroFlutuante(t.id, '+' + v + ' temp.', '#60a5fa');
     return;
   }
-  if (!cura && reacSegura(t, v, tipo, de, cr, q)) return;
+  if (!cura && reacaoSegura(t, v, tipo, de, cr, q)) return;
   const f = minhaFicha();
   if (f && cura && (f.morte || {}).f >= 3 && curaMorto(t, de)) {
     return;
   }
   if (!f) {
-    sesAvisoTxt('Recebeu ' + v + ' de ' + (cura ? 'cura' : 'dano') + ', mas escolha seu personagem na sessão para aplicar.');
+    avisaNaMesa('Recebeu ' + v + ' de ' + (cura ? 'cura' : 'dano') + ', mas escolha seu personagem na sessão para aplicar.');
     return;
   }
-  const c = calc(f);
+  const c = calcula(f);
   const rd = cura ? 0 : Math.min(v, reducaoDeDano(f, c) + redPesada(f, c, tipo)),
     R_ = cura ? { v, txt: '' } : protecaoArcanaAbsorve(f, c, danoDepoisDasDefesas(defesasDoToken(MAPA.toks.get(t.id) || t), tipo, Math.max(0, v - rd))),
     val = R_.v;
@@ -442,14 +446,14 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     f.pv.atual = Math.min(c.pv, (+f.pv.atual || 0) + val);
     if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
     if (rs0 === 1 && ((t.dados || {}).cond || []).includes('inconsciente') && podeMexerNoToken(t))
-      mpDadosSalva(t, { cond: t.dados.cond.filter(k => k !== 'inconsciente') });
+      salvaDadosDoToken(t, { cond: t.dados.cond.filter(k => k !== 'inconsciente') });
   } else {
     const u = Math.min(+f.pv.temp || 0, val),
       pv0 = +f.pv.atual || 0,
       M_ = (f.morte = f.morte || { s: 0, f: 0 }),
-      S0 = pv0 > 0 && val - u >= pv0 && efSalva0(t),
+      S0 = pv0 > 0 && val - u >= pv0 && efeitoSalva0(t),
       S1 = !S0 && pv0 > 0 && val - u >= pv0 && val - u - pv0 < c.pv ? quedaSegura(f, c) : null;
-    if (S0) efSalvou(t, S0);
+    if (S0) efeitoSalvou(t, S0);
     if (S1) R_.txt = (R_.txt ? R_.txt + ' · ' : '') + esc(S1.tx);
     if (val - u > 0 && !S0) {
       if (val - u - pv0 >= c.pv) {
@@ -467,13 +471,13 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
       if (f.sis === '2014') M_.s = 3;
       else {
         f.pv.atual = 1;
-        mpDadosSalva(MAPA.toks.get(t.id) || t, { cond: [...new Set([...((t.dados || {}).cond || []), 'inconsciente'])] });
+        salvaDadosDoToken(MAPA.toks.get(t.id) || t, { cond: [...new Set([...((t.dados || {}).cond || []), 'inconsciente'])] });
       }
       if (f.conc) f.conc = '';
       R_.txt = (R_.txt ? R_.txt + ' · ' : '') + 'desacordado, dano não letal';
     }
     if (f.pv.atual === 0 && f.conc) f.conc = '';
-    revFerido(t, q, val - u);
+    respostaAoFerimento(t, q, val - u);
   }
   registraNoResumo({
     tok: t.id,
@@ -483,19 +487,21 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     ko: !cura && rs0 > 0 && !(+f.pv.atual > 0),
     oid: COMBATE.ref || null
   });
-  if (COMBATE.ref) dnlGuarda(COMBATE.ref, ft0, fichaFoto(f));
+  if (COMBATE.ref) guardaDesenhosDoMestre(COMBATE.ref, ft0, fichaFoto(f));
   else if (SESSAO.souMestre) anotaDanoNoPersonagem({ own: { a: ft0, d: fichaFoto(f) }, nm: f.nome || 'Você', v: val, cura: !!cura });
-  save(f);
-  const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+  salvaFicha(f);
+  const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
-  mpToksRender();
+  desenhaMapaTokens();
   const tx = (cura ? '+' : '−') + val;
   numeroFlutuante(t.id, tx, cura ? '#22c55e' : '#ef4444');
   mandaParaMesa('fx', { tok: t.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
   const conc =
-    !cura && val > 0 && f.conc && !temTalento(f, ['de_ferro']) && !concFoca(f) ? Math.min(f.sis === '2014' ? 999 : 30, Math.max(10, Math.floor(val / 2))) : 0;
-  show({
+    !cura && val > 0 && f.conc && !temTalento(f, ['de_ferro']) && !concentracaoFoca(f)
+      ? Math.min(f.sis === '2014' ? 999 : 30, Math.max(10, Math.floor(val / 2)))
+      : 0;
+  mostraRolagem({
     label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
     total: tx,
     det:
@@ -510,12 +516,12 @@ function feridoPorMatadorDeMagos() {
   const atacante = fonte ? infoDoToken(fonte).f : null;
   return !!atacante && temTalento(atacante, ['matamagos', 'matamagos14']);
 }
-function sconcRola(dc, matador) {
+function semConcentracaoRola(dc, matador) {
   const f = minhaFicha();
   if (!f) return;
-  const c = calc(f),
+  const c = calcula(f),
     AB = auraMinha(),
-    V0 = conjuradorDeGuerra(f, vantagemNoTeste(aoeMeuTok(), 'sv', 'con')),
+    V0 = conjuradorDeGuerra(f, vantagemNoTeste(meuTokenNaCena(), 'sv', 'con')),
     V = matador ? { ...V0, d: [...V0.d, 'Matador de Magos'] } : V0,
     DD = rolaDadosExtras(V.dd),
     vm = juntaVantagem(V, modoDoD20 === 1, modoDoD20 === -1),
@@ -528,12 +534,12 @@ function sconcRola(dc, matador) {
     nome = f.conc;
   if (!ok) {
     f.conc = '';
-    save(f);
-    const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
+    salvaFicha(f);
+    const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(f);
-    mpToksRender();
+    desenhaMapaTokens();
   }
-  show({
+  mostraRolagem({
     label: `Concentração (CD ${dc})`,
     total: t,
     det:
@@ -544,7 +550,7 @@ function sconcRola(dc, matador) {
   });
 }
 /* processa pedidos de dano dos outros */
-function danoProcessa() {
+function danoResolve() {
   if (!SESSAO || OBJETOS_DA_MESA.off) return;
   const M = SESSAO.souMestre,
     fe = jaResolvidos(),
@@ -566,7 +572,7 @@ function danoProcessa() {
         anotaDanoNoPersonagem({ oid: o.id, tok: t.id, mb: t.membro, nm: infoDoToken(t).nome, v: +d.v || 0, cura: !!d.cura });
       if (!meu) return;
       if (t.membro && !minhaFicha()) return;
-      dFeitoAdd(o.id);
+      marcaResolvido(o.id);
       COMBATE.fonte = d.s || null;
       try {
         if (t.membro) {
@@ -595,14 +601,14 @@ async function pedeSalvaguarda(p) {
   let alvos = (p.alvos || [...MAPA.alvos]).filter(id => MAPA.toks.has(id));
   alvos = esculpirMagias(p, alvos); // Esculpir Magias (40-ficha/192): aliados na área ficam de fora
   if (!alvos.length) {
-    sesAvisoTxt('Marque os alvos primeiro (🎯 no card do token ou na área).');
+    avisaNaMesa('Marque os alvos primeiro (🎯 no card do token ou na área).');
     return false;
   }
   // Magia Elevada escolhida há pouco (metaGasta): vale para esta salvaguarda
   const elevada = Date.now() - (+COMBATE.metaElevada || 0) < 120000;
   if (elevada) {
     COMBATE.metaElevada = 0;
-    if (alvos.length > 1) sesAvisoTxt('✨ Magia Elevada: com vários alvos, combine com o mestre qual deles tem desvantagem.');
+    if (alvos.length > 1) avisaNaMesa('✨ Magia Elevada: com vários alvos, combine com o mestre qual deles tem desvantagem.');
   }
   const ok = await gravaObjeto({
     id: 'sv' + uid(),
@@ -641,7 +647,7 @@ async function pedeSalvaguarda(p) {
   return ok;
 }
 /* vantagens que dependem de contra o quê é a salvaguarda */
-const SV_COND = { enfeiticado: /enfeiti|encant/, amedrontado: /amedront/, envenenado: /venen/, paralisado: /paralis/ };
+const SALVAGUARDA_CONDICAO = { enfeiticado: /enfeiti|encant/, amedrontado: /amedront/, envenenado: /venen/, paralisado: /paralis/ };
 function ajusteDaSalvaguarda(V, t, sv) {
   try {
     const d = sv.dados,
@@ -670,7 +676,7 @@ function ajusteDaSalvaguarda(V, t, sv) {
         if (
           !c ||
           (/magia/.test(c) && mg) ||
-          C.some(k => SV_COND[k] && SV_COND[k].test(c)) ||
+          C.some(k => SALVAGUARDA_CONDICAO[k] && SALVAGUARDA_CONDICAO[k].test(c)) ||
           (/venen/.test(c) && d.dano && /veneno/.test(String(d.dano.tipo || '')))
         )
           vv(especieDe(f).n);
@@ -683,7 +689,7 @@ function ajusteDaSalvaguarda(V, t, sv) {
       }
     }
     if (mg && circuloDePoderProtege(t)) vv('Círculo de Poder');
-    const cb = svCobre(t, sv);
+    const cb = salvaguardaCobre(t, sv);
     if (cb) {
       V.cobS = cb;
       V.dd.push([String(cb), cb === 5 ? 'três quartos de cobertura' : 'meia cobertura']);
@@ -692,20 +698,21 @@ function ajusteDaSalvaguarda(V, t, sv) {
   return V;
 }
 /* Evasão: quem passa não sofre nada, quem falha sofre metade */
-function svEvasao(t, sv) {
+function salvaguardaEvasao(t, sv) {
   const d = sv.dados;
   if (d.at !== 'des' || !d.dano || !d.dano.metade || d.dano.metade === 2 || incapacitadoPor(t)) return false;
   const i = infoDoToken(t);
   return i.f ? opcoesDeFeitico(i.f).some(x => /^Evasão$/i.test(x.n)) : !!(i.mon && (i.mon.tr || []).some(x => /^evas[ãa]o/i.test(x.n || '')));
 }
-const danoDaSalvaguarda = (d, r, tot) => (r && r.cp && r.ok ? 0 : r && r.ev ? (r.ok ? 0 : Math.floor(tot / 2)) : r && r.ok ? svParte(d.dano, tot) : tot);
+const danoDaSalvaguarda = (d, r, tot) =>
+  r && r.cp && r.ok ? 0 : r && r.ev ? (r.ok ? 0 : Math.floor(tot / 2)) : r && r.ok ? salvaguardaParte(d.dano, tot) : tot;
 /* o que a própria pessoa pode usar depois de falhar */
 function ajudasNaSalvaguarda(E, t, d) {
   const K = E.membro ? fichaDoMembro(E.membro) : {},
     f = K.f,
     c = K.c,
     O = [];
-  if (!f || !c || (E.id !== t.id && tokMetros(E, t) > 9.01) || (+f.pv.atual || 0) <= 0) return O;
+  if (!f || !c || (E.id !== t.id && metrosEntre(E, t) > 9.01) || (+f.pv.atual || 0) <= 0) return O;
   const r = recursosDaFicha(f, c).find(z => /^Lampejo de Genialidade/i.test(z.n)),
     n = r ? r.max - (+(f.res || {})[r.id] || 0) : 0,
     b = Math.max(1, c.m.int);
@@ -715,7 +722,7 @@ function ajudasNaSalvaguarda(E, t, d) {
     O.push({ n: 'Contraencanto', d: 'rola de novo, com vantagem', van: 1 });
   return O.filter(o => modoDaReacao(f, o.n) !== 'n');
 }
-function svAjUsa(x, o, resp) {
+function salvaguardaAjudaUsa(x, o, resp) {
   const E = MAPA.toks.get(x.e),
     f = minhaFicha();
   if (!f) {
@@ -728,18 +735,18 @@ function svAjUsa(x, o, resp) {
     f.res = f.res || {};
     f.res[o.res] = (+f.res[o.res] || 0) + 1;
   }
-  save(f);
+  salvaFicha(f);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
-  sesPublica({
+  publicaNaMesa({
     label: infoDoToken(E).nome + ' · 🤝 ' + o.n,
     total: o.soma ? '+' + o.soma : '▲',
     det: esc('na salvaguarda de ' + nomeVisto(MAPA.toks.get(x.ds.t)))
   });
-  iniRender();
+  desenhaIniciativa();
   resp({ n: o.n, soma: o.soma || 0, van: o.van ? 1 : 0 });
 }
 /* falhou: oferece o que ainda pode virar o resultado */
-async function svResgata(f, c, t, sv, r) {
+async function salvaguardaResgata(f, c, t, sv, r) {
   const ja = new Set(),
     d = sv.dados,
     tx = [],
@@ -753,9 +760,9 @@ async function svResgata(f, c, t, sv, r) {
       tx.push('novo d20[' + a + (van ? ',' + x : '') + ']' + (b ? ' +' + b : '') + ' = ' + r.tot);
     };
   for (let i = 0; i < 6 && r.tot < r.cd; i++) {
-    const O = svOpc(f, c, d.at, r, ja);
+    const O = salvaguardaOpcoes(f, c, d.at, r, ja);
     if (!O.length) break;
-    const k = await reaEscolhe(
+    const k = await reacaoEscolhe(
       '⚡ A salvaguarda falhou',
       `Salvaguarda de ${NOME_DO_ATRIBUTO[d.at]}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${r.tot}</b> contra CD <b>${r.cd}</b>. Quer usar algo?`,
       O,
@@ -772,7 +779,7 @@ async function svResgata(f, c, t, sv, r) {
     if (o.rx) g.rx = { ...(g.rx || {}), [o.rx[0]]: o.rx[1] };
     if (o.insp) g.insp = false;
     if (o.pressagio) pressagioGasta(g, o.pressagio);
-    save(g);
+    salvaFicha(g);
     f = g;
     tx.push(o.n);
     if (o.passa) r.tot = Math.max(r.tot, r.cd);
@@ -794,7 +801,7 @@ async function svResgata(f, c, t, sv, r) {
       L = [...MAPA.toks.values()].filter(E => {
         try {
           return (
-            (E.id === t.id ? temReacaoLivre(E) && alcancaODono(E) : podeAjudar(E, t) && tokMetros(E, t) <= 9.01) &&
+            (E.id === t.id ? temReacaoLivre(E) && alcancaODono(E) : podeAjudar(E, t) && metrosEntre(E, t) <= 9.01) &&
             (fichaEscondida(E) || ajudasNaSalvaguarda(E, t, ds).length)
           );
         } catch (e) {
@@ -816,7 +823,7 @@ async function svResgata(f, c, t, sv, r) {
   r.tx = tx.join(' · ');
   return r;
 }
-function svRolaMon(sv, t) {
+function salvaguardaRolaMonstro(sv, t) {
   const d = t.dados || {},
     mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
     V = ajusteDaSalvaguarda(vantagemNoTeste(t, 'sv', sv.dados.at), t, sv),
@@ -838,8 +845,8 @@ function svRolaMon(sv, t) {
       t: tot,
       n,
       ok: !V.falha && tot >= sv.dados.cd,
-      ...(svEvasao(t, sv) ? { ev: 1 } : {}),
-      ...(svCirculo(t, sv) ? { cp: 1 } : {}),
+      ...(salvaguardaEvasao(t, sv) ? { ev: 1 } : {}),
+      ...(salvaguardaCirculo(t, sv) ? { cp: 1 } : {}),
       ...(textoDaVantagem(V) || V.falha ? { vt: V.falha ? 'falha automática: ' + V.falha : textoDaVantagem(V).replace(/&[^;]+;/g, '') } : {})
     }
   });
@@ -849,31 +856,32 @@ function efeitoDeQuemPassou(d, porT) {
   if (!d.efOk) return;
   const passaram = (d.alvos || []).filter(tid => (porT.get(tid) || {}).ok);
   if (!passaram.length) return;
-  // nomes diferentes: dois efeitos com o mesmo nome e a mesma origem se substituem (condPede)
-  for (const molde of [].concat(d.efOk)) condPede(passaram, [], d.nome + (molde.rot ? ': ' + molde.rot : ' (passou)'), molde);
+  // nomes diferentes: dois efeitos com o mesmo nome e a mesma origem se substituem (pedeCondicoes)
+  for (const molde of [].concat(d.efOk)) pedeCondicoes(passaram, [], d.nome + (molde.rot ? ': ' + molde.rot : ' (passou)'), molde);
 }
-const SVC = new Set(); /* condições sem dano entram sozinhas depois que todos rolam */
-function svAutoCond() {
+const condicoesJaPostas = new Set(); /* condições sem dano entram sozinhas depois que todos rolam */
+function salvaguardaAutoCondicao() {
   if (!regraLigada('sva')) return;
   salvaguardasPedidas().forEach(sv => {
     const d = sv.dados;
-    if (!d.cond || d.dano || d.efx || SVC.has(sv.id) || !(sv.dono === usuarioLogado.id || (SESSAO.souMestre && Date.now() - (+d.ts || 0) > 4000))) return;
+    if (!d.cond || d.dano || d.efx || condicoesJaPostas.has(sv.id) || !(sv.dono === usuarioLogado.id || (SESSAO.souMestre && Date.now() - (+d.ts || 0) > 4000)))
+      return;
     const A_ = (d.alvos || []).filter(id => MAPA.toks.has(id)),
       R_ = respostasDaSalvaguarda(sv.id);
     if (!A_.length || !A_.every(id => R_.some(x => x.dados.tok === id))) return;
     if (R_.some(x => !x.dados.ok && MAPA.toks.get(x.dados.tok) && !MAPA.toks.get(x.dados.tok).membro && resistenciasLendarias(MAPA.toks.get(x.dados.tok))))
       return;
-    SVC.add(sv.id);
+    condicoesJaPostas.add(sv.id);
     setTimeout(() => {
       if (SESSAO && OBJETOS_DA_MESA.m.has(sv.id)) act.svcond({ dataset: { v: sv.id } });
     }, 1400);
   });
 }
-function svProcessa() {
+function salvaguardaResolve() {
   if (!SESSAO || OBJETOS_DA_MESA.off) return;
   const M = SESSAO.souMestre,
     fe = jaResolvidos();
-  svAutoCond();
+  salvaguardaAutoCondicao();
   /* pedido respondido pelo mestre ou cancelado: fecha a janela do jogador */
   if (
     MAPA.svPrompt &&
@@ -883,7 +891,7 @@ function svProcessa() {
     )
   ) {
     MAPA.svPrompt = null;
-    closeModal();
+    fechaJanela();
   }
 
   salvaguardasPedidas().forEach(sv => {
@@ -894,19 +902,19 @@ function svProcessa() {
       const k = 'svp-' + sv.id + '-' + tid;
       if (!t.membro && M) {
         if (fe.has(k)) return;
-        dFeitoAdd(k);
-        svRolaMon(sv, t);
+        marcaResolvido(k);
+        salvaguardaRolaMonstro(sv, t);
         return;
       }
       if (t.membro === usuarioLogado.id) {
         if (fe.has(k) || MAPA.svPrompt === k) return;
         MAPA.svPrompt = k;
-        svPrompt(sv, t);
+        salvaguardaPrompt(sv, t);
       }
     });
   });
 }
-function svPrompt(sv, t) {
+function salvaguardaPrompt(sv, t) {
   const d = sv.dados,
     f = minhaFicha();
   if ($('#modalroot').innerHTML && !$('#svpm')) {
@@ -915,7 +923,7 @@ function svPrompt(sv, t) {
     }, 2500);
     return;
   }
-  modal(
+  abreJanela(
     `<div id="svpm"><h3>🛡 Salvaguarda de ${NOME_DO_ATRIBUTO[d.at]}</h3><p style="font-size:17px;margin:0 0 6px"><b>CD ${d.cd}</b>${d.nome ? ' · ' + esc(d.nome) : ''}</p>` +
       (`<p class="mute" style="margin:0 0 12px">Pedida por ${esc(d.de || '?')} para ${esc(infoDoToken(t).nome)}.` +
         (d.dano ? ` Em falha: ${esc(d.dano.expr)} ${esc(d.dano.tipo || '')}${metadeTx(d.dano.metade)}.` : '') +
@@ -932,12 +940,12 @@ function svPrompt(sv, t) {
                     ? `<p style="font-size:13px">${x}</p>`
                     : '';
               })()}<button` +
-              ` class="btn pri" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="width:100%">🎲 Rolar salvaguarda (${comSinal(calc(f).sv[d.at])})</button>`
+              ` class="btn pri" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="width:100%">🎲 Rolar salvaguarda (${comSinal(calcula(f).sv[d.at])})</button>`
             : '<p>Escolha seu personagem na sessão para rolar.</p>') +
           `</div>`))
   );
 }
-function svPainelHTML() {
+function salvaguardaPainelHTML() {
   const M = SESSAO.souMestre,
     L = salvaguardasPedidas().filter(o => M || o.dono === usuarioLogado.id);
   if (!L.length) return '';
@@ -990,13 +998,13 @@ function svPainelHTML() {
 function desenhaSalvaguardas() {
   const b = $('#mpSvBox');
   if (!b) return;
-  const h = cbExtraHTML() + svPainelHTML();
+  const h = combateExtraHTML() + salvaguardaPainelHTML();
   if (b._h !== h || !b.innerHTML) {
     b._h = h;
     b.innerHTML = h;
   }
 }
-function svModalHTML(p) {
+function salvaguardaJanelaHTML(p) {
   p = p || {};
   const nm = alvoNomes();
   return (
@@ -1035,7 +1043,7 @@ function alvoBarHTML() {
   );
 }
 /* ---- ping ---- */
-function mpPing(w) {
+function mapaPing(w) {
   const p = { x: w.x, y: w.y, n: meuApelido(), c: '#f5c542' };
   mostraPing(p);
   mandaParaMesa('ping', p);

@@ -35,7 +35,7 @@ function ceuMede() {
   CEU.estrelas = Array.from({ length: quantas }, () => ceuEstrela(false));
 }
 
-function ceuIni() {
+function iniciaCeu() {
   const tela = $('#swfundo');
   if (!tela) return;
   if (!ceuPode()) {
@@ -126,7 +126,7 @@ function ceuSalta() {
 addEventListener('resize', () => {
   if (CEU.quadro) {
     CEU.estrelas = [];
-    ceuIni();
+    iniciaCeu();
   }
 });
 
@@ -177,7 +177,7 @@ function holoRola() {
 /* ---------- criação de ficha ---------- */
 /* o rascunho do assistente de criação do D&D, já no mundo SW5e (regras de 2014, só o pacote sw5e) */
 function swNovoRascunho() {
-  return { ...newDraft(), sis: '2014', mundo: 'sw5e', packs: ['sw5e'], classe: 'sw_guerreiro', sk: '', especie: 'human', bg: 'soldier', re: [], bgSk: [] };
+  return { ...novoRascunho(), sis: '2014', mundo: 'sw5e', packs: ['sw5e'], classe: 'sw_guerreiro', sk: '', especie: 'human', bg: 'soldier', re: [], bgSk: [] };
 }
 
 /* quem já abre o site no modo SW5e já baixa o bestiário (para a mesa ter os inimigos na hora) */

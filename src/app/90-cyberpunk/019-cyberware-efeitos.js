@@ -1,9 +1,9 @@
-/* exported cpMunNoAtaque */
+/* exported cpEfeitoDaMunicao */
 /* ================= EFEITOS DO CYBERWARE (C1 da análise) =================
    O cyberware da ficha fica guardado pelo nome (f.cp.cyber[].n). Aqui o nome vira a chave do catálogo (CPR.CYBER) e cada chave
    vira efeito de verdade:
    - TCO: Enxerto Muscular e Malha Óssea (+2 cada, até 10) e Frame Linear Sigma/Beta (TCO 12/14), com PV, Gravemente Ferido e
-     Resistência à Morte acompanhando (cpCalc);
+     Resistência à Morte acompanhando (cpCalcula);
    - perícias: bônus somados na rolagem e na base da perícia (o maior de cada perícia; bônus de cyberware não se somam entre si);
      Chip de Perícia leva a perícia escrita na anotação dele ao nível 3;
    - Editor de Dor: sem a penalidade de Gravemente Ferido;
@@ -49,11 +49,11 @@ function cpCyberTco(ficha) {
 const cpCyberSemDorGrave = ficha => !!cpCyberContagem(ficha).editor_dor || (ficha.cp.efx || []).some(e => e.semGrave);
 
 /* ---------- armadura subdérmica: escolhas a mais no seletor de armadura ---------- */
-const CP_ARMAD_SUB = [
+const CP_ARMADURA_SUB = [
   ['malha_sub', 'Malha Subdérmica (cyberware)', 7, 0, 0],
   ['armadura_sub', 'Armadura Subdérmica (cyberware)', 11, 0, 0]
 ];
-const cpArmadSubDe = chave => CP_ARMAD_SUB.find(a => a[0] === chave) || null;
+const cpArmaduraSubDe = chave => CP_ARMADURA_SUB.find(a => a[0] === chave) || null;
 
 /* ---------- armas embutidas ---------- */
 /* chave do cyberware → arma do catálogo (CPR.ARMAS) e, se for de um tiro, a capacidade */
@@ -101,7 +101,7 @@ function cpCyberAplicaNovos(cp) {
     item.fx = 1;
     const arma = cpCyberArmaDoItem(item);
     if (arma) cp.armas.push(arma);
-    const sub = cpArmadSubDe(chave);
+    const sub = cpArmaduraSubDe(chave);
     if (sub) {
       ['cabeca', 'corpo'].forEach(local => {
         const vestida = cp.armad[local];
@@ -113,7 +113,7 @@ function cpCyberAplicaNovos(cp) {
 }
 
 /* ================= DROGAS DE RUA E VÍCIOS (C7–C9; o cartão fica no módulo cpr-abas, 025-saude-mente) =================
-   efx: o que vale enquanto o efeito primário dura (o cpCalc aplica at; semGrave e per são lidos abaixo); vicio: o que pesa viciado,
+   efx: o que vale enquanto o efeito primário dura (o cpCalcula aplica at; semGrave e per são lidos abaixo); vicio: o que pesa viciado,
    quando a droga não está fazendo efeito. */
 const CP_DROGAS_RUA = {
   blacklace: { n: 'Black Lace', dv: 17, efx: { semGrave: 1 }, hum: '2d6', vicio: { at: { ref: -2 } }, tx: 'ignora Gravemente Ferido' },

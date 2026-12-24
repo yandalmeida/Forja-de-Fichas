@@ -1,6 +1,6 @@
 /* ---------- Talentos de 2024 que mexem no golpe: Atacante Selvagem, Esmagador, Perfurador, Retalhador ----------
-   Entram no quadro de oportunidades de dano ao acertar (sitOpcoes, 10-nucleo/080), uma vez por turno cada,
-   e são aplicados por sitAplica (talentoDeGolpeAplica). */
+   Entram no quadro de oportunidades de dano ao acertar (situacaoOpcoes, 10-nucleo/080), uma vez por turno cada,
+   e são aplicados por situacaoAplica (talentoDeGolpeAplica). */
 
 /* tipo de dano da arma: o da ficha ou, se faltar, o da tabela de armas (ARMAS_DND) */
 function tipoDaArma(w) {
@@ -27,7 +27,7 @@ function talentosDeGolpe(f, w, src) {
   const tipo = tipoDaArma(w);
   const corpo = w.flag !== 'r';
   // opções do mesmo grupo (as duas do Mestre de Escudo, as duas da Investida) valem uma vez por turno, juntas
-  const usou = x => sitUsou(src, x.id) || (!!x.grupo && TALENTOS_DE_GOLPE.some(y => y.grupo === x.grupo && sitUsou(src, y.id)));
+  const usou = x => situacaoUsou(src, x.id) || (!!x.grupo && TALENTOS_DE_GOLPE.some(y => y.grupo === x.grupo && situacaoUsou(src, y.id)));
   const vale = x => (!x.tipo || x.tipo === tipo) && (!x.escudo || (f.escudo && corpo)) && (!x.corpo || corpo);
   return TALENTOS_DE_GOLPE.filter(x => temTalento(f, x.tal) && vale(x) && modoDaOportunidade(f, x.id) !== 'n' && !usou(x)).map(x => ({
     id: x.id,
@@ -42,7 +42,7 @@ function talentosDeGolpe(f, w, src) {
 const dadoDaArma = expr => (String(expr || '').match(/\d*d(\d+)/) || [])[1];
 
 function talentoDeGolpeAplica(p, o, src) {
-  if (src) sitMarca(src, o.id);
+  if (src) situacaoMarca(src, o.id);
   const ate = src ? { src: src.id, n: 1, q: 'ini', anc: 'src' } : null;
   if (o.id === 'selvagem') p.selvagem = 1;
   if (o.id === 'investida') return '1d8';
@@ -50,15 +50,15 @@ function talentoDeGolpeAplica(p, o, src) {
   if (o.id === 'perfurador' && p.crit && dadoDaArma(p.expr)) return '1d' + dadoDaArma(p.expr);
   if (o.id === 'esmagador' && src) {
     p.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 1.5));
-    if (p.crit) condPede(p.alvos.slice(), [], 'Esmagador', { ...ate, ac: 1 });
+    if (p.crit) pedeCondicoes(p.alvos.slice(), [], 'Esmagador', { ...ate, ac: 1 });
   }
   if (o.id === 'retalhador' && ate) {
-    condPede(p.alvos.slice(), [], 'Retalhador', { ...ate, vp: -3 });
-    if (p.crit) condPede(p.alvos.slice(), [], 'Retalhador: crítico', { ...ate, aa: -1 });
+    pedeCondicoes(p.alvos.slice(), [], 'Retalhador', { ...ate, vp: -3 });
+    if (p.crit) pedeCondicoes(p.alvos.slice(), [], 'Retalhador: crítico', { ...ate, aa: -1 });
   }
   if ((o.id === 'escudo' || o.id === 'escudoemp') && src) {
     const f = fichaAberta();
-    const c = f ? calc(f) : null;
+    const c = f ? calcula(f) : null;
     const cd = c ? 8 + c.m.for + c.pb : 10;
     const empurrar = o.id === 'escudoemp';
     setTimeout(

@@ -1,5 +1,5 @@
 /* ---------- Oficina de Cyberpunk: criações guardadas em CRIACOES (tipos cpr_*), injetadas no catálogo CPR com chave hb_<id> ---------- */
-function cpHbInject() {
+function cpCriacaoInject() {
   if (!window.CPR) return;
   /* roda no carregamento, antes das constantes desta seção: só listas locais aqui */ const PER = [
       'armas_curtas',
@@ -114,6 +114,6 @@ async function cpPdfAbre(arq) {
     const m = await moduloCpr('cpr-importar');
     return m.cpPdfAbre(arq);
   } catch (e) {
-    show({ label: 'Importar', total: '!', det: 'Não deu para abrir o leitor de PDF. Confira a internet e tente de novo.' });
+    mostraRolagem({ label: 'Importar', total: '!', det: 'Não deu para abrir o leitor de PDF. Confira a internet e tente de novo.' });
   }
 }

@@ -1,5 +1,5 @@
 /* ================= PV TEMPORÁRIOS ================= */
-function tempGanha(f, v, fonte) {
+function ganhaPvTemporario(f, v, fonte) {
   v = Math.max(0, Math.floor(+v || 0));
   const a = +f.pv.temp || 0;
   if (v > a) {
@@ -20,7 +20,7 @@ const maxExpr = e => {
     return 0;
   }
 };
-function tempFontes(f, c) {
+function temporarioFontes(f, c) {
   const o = [],
     nb = (f.classes.find(x => x.c === 'bruxo') || {}).n || 0,
     v14 = f.sis === '2014';
@@ -45,8 +45,8 @@ function tempFontes(f, c) {
   });
   return o;
 }
-function tempFontesHTML(f, c) {
-  const L = tempFontes(f, c);
+function temporarioFontesHTML(f, c) {
+  const L = temporarioFontes(f, c);
   if (!L.length) return '';
   return (
     `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px">Ganhar PV` +

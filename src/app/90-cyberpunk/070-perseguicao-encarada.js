@@ -2,10 +2,10 @@
 function cpBaseConducao(ficha, chaveDoVeiculo) {
   const veiculo = veiculoDoCatalogo(chaveDoVeiculo);
   const pericia = PERICIA_DO_VEICULO[veiculo ? veiculo[2] : 'terra'];
-  const calculo = cpCalc(ficha);
+  const calculo = cpCalcula(ficha);
   const nivel = +ficha.cp.per[pericia] || 0;
   const moto = ficha.cp.papel === 'nomade' ? ficha.cp.hab : 0;
-  const nomePericia = (cpPerDe(pericia) || [0, 'Condução'])[1];
+  const nomePericia = (cpPericiaDe(pericia) || [0, 'Condução'])[1];
   return {
     base: calculo.at.ref + nivel + moto,
     modificador: calculo.mod,
@@ -64,6 +64,6 @@ function cpAgarraVigia() {
     alvo.x = x;
     alvo.y = y;
     gravaColunasDoToken(alvo.id, { x, y });
-    if (typeof mpToksRender === 'function') mpToksRender();
+    if (typeof desenhaMapaTokens === 'function') desenhaMapaTokens();
   }
 }

@@ -105,7 +105,7 @@ function travado(estado) {
 }
 function motivoParaNaoAgir(ficha, estado, { programa, no, slide } = {}) {
   const token = meuTokenNaMesa();
-  if (combateLigado() && !(typeof iniVezTok === 'function' && iniVezTok(token))) return 'Espere a sua vez na iniciativa.';
+  if (combateLigado() && !(typeof ehAVezDoToken === 'function' && ehAVezDoToken(token))) return 'Espere a sua vez na iniciativa.';
   /* livro: no turno, ou uma Ação Carnal ou as Ações na NET (o movimento vale nos dois casos) */
   if (combateLigado() && typeof cpNetCarnalNaRodada === 'function' && cpNetCarnalNaRodada()) {
     return 'Você já fez uma Ação Carnal neste turno: as Ações na NET voltam no próximo.';
@@ -123,7 +123,7 @@ async function usarAcao(ficha, extra = {}) {
   if (!estado) return false;
   const motivo = motivoParaNaoAgir(ficha, estado, extra);
   if (motivo) {
-    sesAvisoTxt(motivo);
+    avisaNaMesa(motivo);
     return false;
   }
   const turno = turnoDo(estado);
@@ -141,7 +141,7 @@ function turnoHTML(ficha, estado) {
   const turno = turnoDo(estado);
   const total = acoesDoTurno(ficha, estado);
   const emCombate = !!combateLigado();
-  const vez = !emCombate || (typeof iniVezTok === 'function' && iniVezTok(meuTokenNaMesa()));
+  const vez = !emCombate || (typeof ehAVezDoToken === 'function' && ehAVezDoToken(meuTokenNaMesa()));
   const novo = emCombate ? '' : '<button class="btn sm ghost" data-a="netNovoTurno" title="Fora de combate: começa ' + 'outro turno">⟳ Novo turno</button>';
   return (
     `<div class="row netturno"><span class="chip${turno.n >= total ? ' cpruim' : ''}">Ações na NET <b>${total - turno.n}</b> / ${total}</span>
@@ -320,7 +320,7 @@ Object.assign(act, {
     if (!SESSAO.souMestre || !ponto) return;
     const r = await gravaColunasDoToken(ponto.id, { oculto: !ponto.oculto });
     if (!(r && r.error)) ponto.oculto = !ponto.oculto;
-    if (typeof mpToksRender === 'function') mpToksRender();
+    if (typeof desenhaMapaTokens === 'function') desenhaMapaTokens();
     mesaRepinta(true);
   }
 });

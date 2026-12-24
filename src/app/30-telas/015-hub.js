@@ -62,7 +62,7 @@ async function viradaDoHub() {
   } catch (e) {}
   if (/^#(ver|sessao|mesa|criacao)\//.test(location.hash)) return;
   history.replaceState(null, '', location.pathname + location.search + '#entrada');
-  route(); // a primeira tela já tinha sido desenhada com o endereço antigo
+  abreRota(); // a primeira tela já tinha sido desenhada com o endereço antigo
 }
 
 /* a página principal é um módulo (src/mod/hub/): a base só desenha o esqueleto e pede o módulo */
@@ -86,30 +86,30 @@ Object.assign(act, {
   relatar() {
     modulo('hub').then(
       () => act.falenova({ dataset: { v: 'bug' } }),
-      () => show({ label: 'A Forja', total: '!', det: 'Não deu para abrir o formulário. Confira a conexão e tente de novo.' })
+      () => mostraRolagem({ label: 'A Forja', total: '!', det: 'Não deu para abrir o formulário. Confira a conexão e tente de novo.' })
     );
   },
   /* "Começar a forjar": quem tem conta vai à página principal; quem não tem vê a caixa de entrar/criar conta */
   forjar() {
-    if (usuarioLogado) return go('hub');
+    if (usuarioLogado) return vaiPara('hub');
     // já escolheu "continuar sem conta": segue para o sistema, sem a caixa de entrar de novo
     let semConta = null;
     try {
       semConta = localStorage.getItem('forja.semconta');
     } catch (e) {}
-    if (semConta) return go('inicio');
+    if (semConta) return vaiPara('inicio');
     if (SUPABASE) return loginTela('criar'); // quem começa agora ainda não tem conta
-    go('hub');
+    vaiPara('hub');
   },
   /* fecha a caixa de entrar e fica na apresentação (ou onde estava) */
   lgfecha() {
     fecharLogin();
   },
   hubsis(b) {
-    closeModal();
+    fechaJanela();
     poeModo(b.dataset.v);
     // visitante: guarda o sistema escolhido e pede para entrar (ou seguir sem conta) antes de abrir
-    if (visitante) return SUPABASE ? loginTela('criar') : go('inicio');
-    go('inicio');
+    if (visitante) return SUPABASE ? loginTela('criar') : vaiPara('inicio');
+    vaiPara('inicio');
   }
 });

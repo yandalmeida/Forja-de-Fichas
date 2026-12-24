@@ -29,7 +29,7 @@ function poeCartaoNaGaveta(caixa) {
   const tapado = token.getBoundingClientRect().bottom + 12 - caixa.getBoundingClientRect().top;
   if (tapado <= 0) return;
   MAPA.vw.y -= tapado;
-  mpAplicaVista();
+  aplicaVista();
 }
 function largaCartaoDaGaveta() {
   tokenJaMostrado = null;
@@ -51,6 +51,6 @@ function faixaSuaVez(rodada) {
 }
 TELA_DE_GAVETA.addEventListener('change', () => {
   if (!SESSAO || !$('#mapa')) return;
-  iniRender();
-  mpSelRender();
+  desenhaIniciativa();
+  desenhaMapaSelecionado();
 });

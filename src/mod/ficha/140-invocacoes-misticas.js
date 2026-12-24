@@ -1,7 +1,7 @@
 function edicaoDasInvocacoes(f) {
   return f.sis === '2014' ? '14' : f.sis === '2024' ? '24' : '*';
 }
-function invPick() {
+function invocacaoEscolhe() {
   const f = fichaAberta(),
     b = classeDeBruxo(f);
   if (!b) return;
@@ -10,10 +10,10 @@ function invPick() {
     I = window.INV;
   const all = Object.entries(I)
     .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(f, x))
-    .map(([k, x]) => [k, x, invPorque(f, k, x, n)])
+    .map(([k, x]) => [k, x, invocacaoPorque(f, k, x, n)])
     .sort((a, b) => !!a[2] - !!b[2] || a[1].n.localeCompare(b[1].n));
   const max = window.INV_N(f.sis, n);
-  modal(
+  abreJanela(
     `<h3>Invocações Místicas</h3><p class="mute" style="margin-top:0;font-size:14px">Bruxo ${n} · ${(f.inv || []).length}/${max} escolhidas.` +
       ` Opções indisponíveis aparecem esmaecidas com o motivo.</p>` +
       (`<div class="grid">` +

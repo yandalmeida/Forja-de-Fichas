@@ -4,13 +4,13 @@ from playwright.sync_api import sync_playwright
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:500]))
-h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nroute();\n}'):]
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':1280,'height':900});er=[];g.on('pageerror',lambda e:er.append(str(e)))
     g.add_init_script("localStorage.setItem('forja.semconta','1')")
     g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('#')[0]=='http://forja.test/' else r.abort());g.goto('http://forja.test/');g.wait_for_timeout(900)
     E=lambda s:g.evaluate('s=>window.__ev(s)',s);W=lambda t=200:g.wait_for_timeout(t)
-    E("(()=>{['Goblin','Lobo','Orc'].forEach((n,i)=>{const id='m'+i;CRIACOES[id]={...MON0(),id,tipo:'mon',nome:n,updatedAt:Date.now()}});persistHB();tipoNaOficina='mon';location.hash='#oficina';})()");W(500)
+    E("(()=>{['Goblin','Lobo','Orc'].forEach((n,i)=>{const id='m'+i;CRIACOES[id]={...MON0(),id,tipo:'mon',nome:n,updatedAt:Date.now()}});gravaCriacoes();tipoNaOficina='mon';location.hash='#oficina';})()");W(500)
     E("renderOficina()");W()
     g.click('[data-a=ofpnova][data-v=""]');g.fill('#ofp-n','Mesa do Dragão');g.click('[data-a=ofpnovaok]');W()
     ok('grupo criado aparece vazio',g.locator('.ofpa[data-ofp="Mesa do Dragão"]').count()==1 and 'vazia' in g.locator('.ofpa').inner_text())
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     g.click('.ofpa[data-ofp="Mesa 1"] > .ofph [data-a=ofpto]');W()
     ok('fechar o grupo esconde o conteúdo',g.locator('[data-ofid=m0]').count()==0)
     g.click('.ofpa[data-ofp="Mesa 1"] > .ofph [data-a=ofpto]');W()
-    ok('filtro de pasta na mesa',E("(()=>{SESSAO={souMestre:true,tema:{}};const s=mpTokModalHTML();SESSAO=null;return s.includes('id=\"tk-mp\"')&&s.includes('data-p=\"Mesa 1/Goblins\"')})()"))
+    ok('filtro de pasta na mesa',E("(()=>{SESSAO={souMestre:true,tema:{}};const s=mapaTokenJanelaHTML();SESSAO=null;return s.includes('id=\"tk-mp\"')&&s.includes('data-p=\"Mesa 1/Goblins\"')})()"))
     g.click('.ofpa[data-ofp="Mesa 1/Goblins"] [data-a=ofpdel]');g.click('[data-a=ofpdelok]');W()
     ok('apagar a pasta devolve para a de cima',E("CRIACOES.m0.pasta")=='Mesa 1' and not E("pastasDoTipo('mon').includes('Mesa 1/Goblins')"))
     g.screenshot(path=os.path.join(RAIZ,'testes','saida','pastas.png'))

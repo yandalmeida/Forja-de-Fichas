@@ -5,11 +5,11 @@ let view = 'inicio',
 try {
   idDaFichaAberta = sessionStorage.getItem('forja.cur');
 } catch (e) {}
-function go(v) {
+function vaiPara(v) {
   if (location.hash !== '#' + v) location.hash = v;
-  else route();
+  else abreRota();
 }
-function route() {
+function abreRota() {
   if (TV) {
     document.body.classList.add('tv');
     return;
@@ -68,7 +68,7 @@ function route() {
     carregaSw5e().then(
       () => {
         delete document.body.dataset.carregando;
-        route();
+        abreRota();
       },
       () => {
         delete document.body.dataset.carregando;
@@ -83,7 +83,7 @@ function route() {
     carregaCpr().then(
       () => {
         delete document.body.dataset.carregando;
-        route();
+        abreRota();
       },
       () => {
         delete document.body.dataset.carregando;
@@ -107,19 +107,19 @@ function route() {
   else if (view === 'tomo') renderTomo();
   else if (view === 'sessoes') renderSessoes();
   else if (view === 'sessao') renderSessao();
-  else if (view === 'novidades') renderNov();
+  else if (view === 'novidades') desenhaNovidade();
   else if (view === 'conta') renderConta();
   else renderFicha();
   if (view !== 'sessao' && FICHA_RAPIDA.ab) fechaFichaRapida(true);
   scrollTo(0, 0);
   if (cr_) crAbre(...cr_);
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', abreRota);
 document.addEventListener('paste', e => {
   const ta = e.target && e.target.closest && e.target.closest('textarea[data-nx]');
   if (!ta) return;
   const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter(x => /^image\//.test(x.type));
   if (!fs.length) return;
   e.preventDefault();
-  notaImgAdd(+ta.dataset.nx, +ta.dataset.i, fs);
+  notaImagemAdiciona(+ta.dataset.nx, +ta.dataset.i, fs);
 });

@@ -219,7 +219,7 @@ async function salvaAnuncio() {
   const mudanca = { publica: $('#an-pub').checked, vagas: valor('#an-vagas') ? +valor('#an-vagas') : null, entrada: valor('#an-entrada'), anuncio };
   const resposta = await SUPABASE.from('sessoes').update(mudanca).eq('id', valor('#an-id'));
   if (resposta.error) return ($('#an-aviso').textContent = 'Não deu para salvar o anúncio.');
-  closeModal();
+  fechaJanela();
   avisoHub(mudanca.publica ? 'Mesa anunciada! Ela aparece em "Mesas abertas".' : 'Anúncio salvo. A mesa continua privada.');
   vitrine.lista = null;
   desenhaHub();
@@ -233,11 +233,11 @@ async function entraNaMesa(anuncioId) {
   if (resposta.error) return ($('#ms-aviso').textContent = resposta.error.message || 'Não deu para pedir agora.');
   if (resposta.data.estado === 'pedido') {
     if (mesa) mesa.meu_pedido = 'pedido';
-    closeModal();
+    fechaJanela();
     avisoHub('Pedido enviado. Você entra quando o mestre aceitar.');
     return desenhaHub();
   }
-  closeModal();
+  fechaJanela();
   minhasMesas = null; // a mesa nova entra na lista de Suas mesas
   await carregaMesa();
   act.sesvolta({ dataset: { v: resposta.data.id } });
@@ -246,26 +246,26 @@ async function entraNaMesa(anuncioId) {
 Object.assign(act, {
   mesaver(b) {
     const mesa = (vitrine.lista || []).find(m => m.anuncio_id === b.dataset.v);
-    if (mesa) modal(detalheHTML(mesa));
+    if (mesa) abreJanela(detalheHTML(mesa));
   },
   mesabusca() {
-    modal(buscaHTML());
+    abreJanela(buscaHTML());
   },
   mesafiltro(b) {
     vitrine.filtro.sistema = b.dataset.v;
-    modal(buscaHTML());
+    abreJanela(buscaHTML());
   },
   mesadia(b) {
     vitrine.filtro.dia = b.dataset.v;
-    modal(buscaHTML());
+    abreJanela(buscaHTML());
   },
   mesainiciante(b) {
     vitrine.filtro.iniciantes = b.checked;
-    modal(buscaHTML());
+    abreJanela(buscaHTML());
   },
   mesavaga(b) {
     vitrine.filtro.comVaga = b.checked;
-    modal(buscaHTML());
+    abreJanela(buscaHTML());
   },
   mesaentra(b) {
     entraNaMesa(b.dataset.v);
@@ -274,7 +274,7 @@ Object.assign(act, {
     const mesa = (vitrine.lista || []).find(m => m.anuncio_id === b.dataset.v);
     await SUPABASE.rpc('desistir_mesa', { p_anuncio: b.dataset.v });
     if (mesa) mesa.meu_pedido = null;
-    closeModal();
+    fechaJanela();
     desenhaHub();
   },
   async mesaresponde(b) {
@@ -284,8 +284,8 @@ Object.assign(act, {
     desenhaHub();
   },
   async mesaanuncio(b) {
-    modal('<p class="mute">Carregando…</p>');
-    modal(await anuncioHTML(b.dataset.v));
+    abreJanela('<p class="mute">Carregando…</p>');
+    abreJanela(await anuncioHTML(b.dataset.v));
   },
   anunciosalva() {
     salvaAnuncio();

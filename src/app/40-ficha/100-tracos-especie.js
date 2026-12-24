@@ -1,15 +1,15 @@
 /* ================= TRAÇOS DE ESPÉCIE ================= */
-function resEsp(f, t) {
+function recursosDaEspecie(f, t) {
   const r = [...(t.res || []), ...((transformacaoAtiva(f) || {}).res || [])];
   if (t.esc && f.espEsc && t.esc.op[f.espEsc] && t.esc.op[f.espEsc][1]) r.push(t.esc.op[f.espEsc][1]);
-  return feTiraRes(f, r);
+  return caracteristicaTiraRecurso(f, r);
 }
-function defEspHTML(f) {
+function defesaEspecieHTML(f) {
   const t = tracosDe(f) || {};
   const it = [];
-  const rr = resEsp(f, t),
+  const rr = recursosDaEspecie(f, t),
     sp = especieDe(f),
-    mv = movDe(f),
+    mv = movimentoDe(f),
     TF = transformacaoAtiva(f);
   if (TF) it.push(['Forma atual', TF.n]);
   if (ehPacoteDaOficina(sp.pk) && sp.tam) it.push(['Tamanho', sp.tam]);
@@ -42,14 +42,14 @@ function especieHTML(f, c) {
   if (!t)
     return sp && sp.n
       ? `<div class="card"><h3>Traços de ${esc(sp.n)} ${sp.pk ? seloHTML(sp.pk) : ''}</h3>` +
-          `${sp.nota ? `<p style="margin:0">${esc(sp.nota)}</p>` : ''}${feLista(f, 'e')}${feBotEsp(f)}${feRemHTML(f, 'e')}</div>`
+          `${sp.nota ? `<p style="margin:0">${esc(sp.nota)}</p>` : ''}${caracteristicaLista(f, 'e')}${caracteristicaBotaoEspecie(f)}${caracteristicasRemovidasHTML(f, 'e')}</div>`
       : '';
   const ER = nivelMaximo(f) > 20 && window.EPICO.RACA[f.especie + (f.sis === '2014' && window.EPICO.RACA[f.especie + '_14'] ? '_14' : '')],
     tt = ER ? [...(t.tr || []), [ER[0] + ' (épico)', ER[1], 25]] : t.tr || [],
     lv = c.lvl,
     on = tt.filter(x => !x[2] || lv >= x[2]),
     pr = tt.filter(x => x[2] && lv < x[2]);
-  const rr = resEsp(f, t),
+  const rr = recursosDaEspecie(f, t),
     sen = [
       t.dv ? 'Visão no escuro ' + t.dv + ' m' : '',
       rr.length ? 'Resistência: ' + rr.join(', ') : '',
@@ -93,10 +93,10 @@ function especieHTML(f, c) {
         .join('') +
       (pr.length ? `<p class="mute" style="font-size:14px;margin:10px 0 0">${pr.map(x => 'No nível ' + x[2] + ': ' + x[0]).join(' · ')}.</p>` : '') +
       ((t.rs || []).length ? '<p class="mute" style="font-size:14px;margin:10px 0 0">Usos ficam em Recursos, na aba Combate.</p>' : '') +
-      `${feLista(f, 'e')}${feBotEsp(f)}${feRemHTML(f, 'e')}${espExtrasHTML(f, c, t, sp)}</div>`)
+      `${caracteristicaLista(f, 'e')}${caracteristicaBotaoEspecie(f)}${caracteristicasRemovidasHTML(f, 'e')}${especieExtrasHTML(f, c, t, sp)}</div>`)
   );
 }
-function espExtrasHTML(f, c, t, sp) {
+function especieExtrasHTML(f, c, t, sp) {
   let o = '';
   const lv = c.lvl;
   if ((t.mag || []).length)

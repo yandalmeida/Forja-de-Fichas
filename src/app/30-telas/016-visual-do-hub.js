@@ -48,14 +48,14 @@ function escolhaVisualDoHub() {
   return escolha && typeof escolha === 'object' ? escolha : {};
 }
 
-const VARS_DO_HUB = ['--hubForja', '--acc', '--accInk', '--luz1', '--hubBg', '--bg', '--hubTit', '--ff'];
+const VARIAVEIS_DO_HUB = ['--hubForja', '--acc', '--accInk', '--luz1', '--hubBg', '--bg', '--hubTit', '--ff'];
 
 /* põe no <body> as cores, o fundo e as letras escolhidos (ou tira, fora do hub) */
 function aplicaVisualDoHub() {
   const corpo = document.body;
   const estilo = corpo.style;
   if (!corpo.dataset.forja) {
-    VARS_DO_HUB.forEach(v => estilo.removeProperty(v));
+    VARIAVEIS_DO_HUB.forEach(v => estilo.removeProperty(v));
     delete corpo.dataset.hubf;
     delete corpo.dataset.hubparado;
     return;

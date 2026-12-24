@@ -2,7 +2,7 @@
 function transformacaoAtiva(f) {
   return (f && f.tfAtiva && (f.tfs || []).find(x => x.id === f.tfAtiva)) || null;
 }
-function movDe(f) {
+function movimentoDe(f) {
   const mv = { ...(especieDe(f).mov || {}) },
     TF = transformacaoAtiva(f);
   {
@@ -23,7 +23,7 @@ function movDe(f) {
   }
   return mv;
 }
-function tfHTML(f, c) {
+function transformacaoHTML(f, c) {
   const L = f.tfs || [],
     A_ = transformacaoAtiva(f);
   return (
@@ -44,8 +44,8 @@ function tfHTML(f, c) {
         return (
           `<div class="wp" style="grid-template-columns:auto minmax(0,1fr) auto;gap:10px;` +
           (on ? 'background:rgb(245 197 66/.12);border-radius:10px;padding:8px' : '') +
-          `">${tokPrevHTML(f, 44, x.img || undefined)}<div>` +
-          (`<b>${esc(x.n || 'Forma')}</b><small class="mute" style="display:block">${esc(tfResumo(x))}` +
+          `">${tokenPreviaHTML(f, 44, x.img || undefined)}<div>` +
+          (`<b>${esc(x.n || 'Forma')}</b><small class="mute" style="display:block">${esc(transformacaoResumo(x))}` +
             (us != null ? ` · ${us}/${x.usos} uso${+x.usos > 1 ? 's' : ''}` : '') +
             `</small>`) +
           (`</div><div class="row" style="gap:6px;flex-wrap:nowrap">` +
@@ -65,7 +65,7 @@ function tfHTML(f, c) {
           A_.atq
             .filter(a => a.n && a.dado)
             .map((a, j) => {
-              const k = contaDoAtaque(f, tfArma(a), c);
+              const k = contaDoAtaque(f, transformacaoArma(a), c);
               return (
                 `<div class="wp"><div><b>${esc(a.n)}</b><small>${esc(a.dado)} ${esc(a.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}</small>` +
                 `</div><button class="btn sm pri" data-a="tfatk" data-v="${j}">${comSinal(k.hit)}</button><button class="btn sm" data-a="tfdmg" data-v="${j}">${esc(k.dmg)}</button>` +
@@ -83,7 +83,7 @@ function tfHTML(f, c) {
     `</div>`
   );
 }
-function tfResumo(x) {
+function transformacaoResumo(x) {
   const mv = TIPOS_DE_DESLOCAMENTO.filter(([q]) => +x[q] > 0).map(([q, n]) => n.toLowerCase() + ' ' + String(+x[q]).replace('.', ',') + ' m');
   return [
     x.acao || 'Ação',
@@ -91,12 +91,12 @@ function tfResumo(x) {
     +x.desl > 0 ? 'a pé ' + String(+x.desl).replace('.', ',') + ' m' : '',
     ...mv,
     x.caM && x.caM !== 'nao' ? 'CA ' + (x.caM === 'bonus' ? comSinal(+x.ca || 0) : x.caM === 'fixo' ? +x.ca || 0 : (+x.ca || 10) + '+DES') : '',
-    x.tam ? (+x.tam === 1 ? 'Médio' : tamNome(x.tam)) : ''
+    x.tam ? (+x.tam === 1 ? 'Médio' : tamanhoNome(x.tam)) : ''
   ]
     .filter(Boolean)
     .join(' · ');
 }
-const tfArma = a => ({
+const transformacaoArma = a => ({
   nome: a.n,
   dado: a.dado,
   tipo: a.tipo || 'concussão',

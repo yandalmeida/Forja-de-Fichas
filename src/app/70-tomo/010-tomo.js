@@ -23,12 +23,12 @@ function renderTomo() {
   });
 }
 
-/* exported tmFicha */
+/* exported fichaDeExemplo */
 /* ficha de um personagem só com classe, nível e atributos iguais: usada para mostrar a evolução da classe no Tomo e nos testes */
-function tmFicha(c, n, sk, ed, v) {
+function fichaDeExemplo(c, n, sk, ed, v) {
   const a = Object.fromEntries(ATRIBUTOS.map(k => [k, v]));
   const f = norm({
-    ...draftF({ ...newDraft(), sis: '20' + ed }),
+    ...fichaDoRascunho({ ...novoRascunho(), sis: '20' + ed }),
     id: '_tm',
     especie: 'humano',
     packs: Object.keys(NOME_DOS_PACOTES),

@@ -382,9 +382,9 @@ function cpPapelSocialHTML(f, c) {
 
 /* mostra uma rolagem d10 contra um DV, com a conta por extenso */
 function cpMostraContraDV(rotulo, base, partes, dv) {
-  const r = cpRola(base);
+  const r = cpRolaDado(base);
   const passou = r.total >= dv;
-  show({
+  mostraRolagem({
     label: rotulo + ' · DV' + dv,
     total: r.total,
     det: cpConta(r, partes) + '<br><b>' + (passou ? 'Conseguiu' : 'Falhou') + '</b>',
@@ -413,7 +413,7 @@ Object.assign(act, {
     const chance = Math.min(10, cpMidiaChance(f.cp.hab) + prova[2]);
     const dado = 1 + Math.floor(Math.random() * 10);
     const acreditam = dado <= chance;
-    show({
+    mostraRolagem({
       label: 'Credibilidade',
       total: acreditam ? 'Acreditam' : 'Não colou',
       det: esc('d10 ' + dado + ' contra ' + chance + ' ou menos (nível ' + f.cp.hab + (prova[2] ? ', provas +' + prova[2] : '') + ')')
@@ -425,7 +425,7 @@ Object.assign(act, {
   },
   cpFixerPechincha() {
     const f = fichaAberta();
-    const c = cpCalc(f);
+    const c = cpCalcula(f);
     const negociacao = cpBaseDaPericia(f, 'negociacao', c);
     cpMostraRolagem('Pechincha', negociacao + f.cp.hab, c.mod, [
       ['FRI + Negociação', negociacao],
@@ -438,7 +438,7 @@ Object.assign(act, {
     /* membro novo: 1d6+1 de Lealdade; substituto de quem se perdeu: 1 */
     const lealdade = +b.dataset.v || 2 + Math.floor(Math.random() * 6);
     f.cp.equipe.push({ n: '', cargo: '', oculto: '', leal: lealdade });
-    save(f);
+    salvaFicha(f);
     renderFicha();
   },
   cpExecGera() {
@@ -450,7 +450,7 @@ Object.assign(act, {
     const linha = 1 + Math.floor(Math.random() * 6);
     const lealdade = 2 + Math.floor(Math.random() * 6);
     f.cp.equipe.push({ n: '', cargo: cargo.fachada.split(',')[0], oculto: cargo.n, leal: lealdade, k: chave, l: linha });
-    save(f);
+    salvaFicha(f);
     renderFicha();
   },
   cpExecTira(b) {
@@ -462,7 +462,7 @@ Object.assign(act, {
       'Tirar ' + nome + ' da equipe?',
       () => {
         f.cp.equipe.splice(i, 1);
-        save(f);
+        salvaFicha(f);
         renderFicha();
       },
       'Tirar'
@@ -473,7 +473,7 @@ Object.assign(act, {
     const membro = f && f.cp.equipe[+b.dataset.i];
     if (!membro) return;
     membro.leal = Math.max(-20, Math.min(30, membro.leal + (+b.dataset.v || 0)));
-    save(f);
+    salvaFicha(f);
     renderFicha();
   },
   cpExecPedido(b) {
@@ -482,7 +482,7 @@ Object.assign(act, {
     if (!membro) return;
     const dado = 1 + Math.floor(Math.random() * 6);
     const topa = dado <= membro.leal;
-    show({
+    mostraRolagem({
       label: 'Pedido a ' + (membro.n || 'membro da equipe'),
       total: topa ? 'Topa' : 'Recusa',
       det: esc('d6 ' + dado + ' contra Lealdade ' + membro.leal + ' (o mestre pode somar ou tirar conforme o pedido)')

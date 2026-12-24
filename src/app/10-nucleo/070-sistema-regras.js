@@ -121,7 +121,7 @@ function poeModo(m) {
   if (mudou && SISTEMAS[m].motor === '5e' && SISTEMAS[antes].motor !== '5e' && typeof dadosCarrega === 'function') dadosCarrega();
   /* o bestiário do SW5e é um módulo: já começa a baixar ao entrar no modo (50-oficina/080-monstros.js) */
   if (m === 'sw5e' && typeof carregaBestiarioSw === 'function') carregaBestiarioSw();
-  if (mudou && typeof route === 'function' && view !== 'ficha') route();
+  if (mudou && typeof abreRota === 'function' && view !== 'ficha') abreRota();
 }
 function aplicaPerfil() {
   document.documentElement.classList.toggle('dicas', !!PERFIL.dicas);
@@ -132,7 +132,7 @@ function aplicaPerfil() {
     carregaFonte(t);
     r.style.setProperty('--fb', t[2]);
   } else r.style.removeProperty('--fb');
-  if (PF_TAM.some(x => x[0] && x[0] === PERFIL.tam)) r.style.setProperty('--zt', PERFIL.tam);
+  if (PF_TAMANHO.some(x => x[0] && x[0] === PERFIL.tam)) r.style.setProperty('--zt', PERFIL.tam);
   else r.style.removeProperty('--zt');
   r.classList.toggle('calmo', !!e.calmo);
   r.dataset.sis = modoDoSite();
@@ -350,7 +350,7 @@ function renderConta() {
       ` <label class="csep">Textos</label>`) +
     (`<div class="chips">${TEXTOS.map(([k, n, ff]) => chip('texto', k, n, '', `font-family:${ff.replace(/"/g, "'")}`)).join('')}</div>
  <label` +
-      ` class="csep">Tamanho</label>${seg('tam', PF_TAM)}<p class="mute" style="font-size:13px;margin:6px 0 0">O mapa da mesa tem zoom próprio` +
+      ` class="csep">Tamanho</label>${seg('tam', PF_TAMANHO)}<p class="mute" style="font-size:13px;margin:6px 0 0">O mapa da mesa tem zoom próprio` +
       ` e não muda de tamanho.</p>`) +
     (`</section>
  <section class="card"><h3>Efeitos</h3><div class="cfgl sw" style="margin:0">` +
@@ -365,7 +365,7 @@ function renderConta() {
     const t = TEMAS[+b.dataset.tm][1];
     b.style.colorScheme = t.modo || 'light dark';
     ['--acc', '--accInk', '--bg', '--panel', '--panel2', '--line'].forEach(v => b.style.setProperty(v, TEMA0[v]));
-    temaVars(b.style, t);
+    temaVariaveis(b.style, t);
   });
   // aberta pelo hub: o visual do hub no lugar dos temas do sistema (30-telas/016)
   if (document.body.dataset.forja && typeof visualDoHubNaConta === 'function') {
@@ -393,7 +393,7 @@ document.addEventListener('change', async e => {
     const st = $('#pf-st');
     try {
       st.textContent = 'Preparando a foto…';
-      let u = await imgQuadrada(e.target.files[0], 192);
+      let u = await imagemQuadrada(e.target.files[0], 192);
       PERFIL.foto = u;
       guardaPerfil();
       renderConta();
@@ -403,8 +403,8 @@ document.addEventListener('change', async e => {
   }
 });
 /* corta no meio e reduz: a foto inteira ocupa uns 10 KB */
-async function imgQuadrada(file, t) {
-  const u = await imgComprime(file, 900, 0.9),
+async function imagemQuadrada(file, t) {
+  const u = await comprimeImagem(file, 900, 0.9),
     im = await new Promise((ok, no) => {
       const i = new Image();
       i.onload = () => ok(i);
@@ -431,7 +431,7 @@ function aplicaTema(f) {
   r.removeAttribute('data-theme');
   document.body.style.removeProperty('background-image');
   if (T.modo) r.setAttribute('data-theme', T.modo);
-  temaVars(st, T);
+  temaVariaveis(st, T);
   if (T.fundo === 'noite')
     document.body.style.backgroundImage =
       'radial-gradient(1px 1px at 20% 30%,rgb(255 255 255/.35),transparent),radial-gradient(1px ' +
@@ -447,7 +447,7 @@ function aplicaTema(f) {
     st.setProperty('--ff', 'Ic,' + fo[2]);
   }
 }
-function temaVars(st, T) {
+function temaVariaveis(st, T) {
   const c = T.cor === 'custom' ? T.hex : (CORES.find(x => x[0] === T.cor) || [])[2];
   if (c && T.cor) {
     corPoe(st, c);
@@ -612,26 +612,26 @@ function notaImgsHTML(n, gi) {
     `</div>`
   );
 }
-async function notaImgAdd(gi, ni, files) {
+async function notaImagemAdiciona(gi, ni, files) {
   const f = fichaAberta();
   const n = f && f.grupos && f.grupos[gi] && f.grupos[gi].notas[ni];
   if (!n) return;
   const L = [...files].filter(x => /^image\//.test(x.type)).slice(0, 8 - (n.im || []).length);
   if (!L.length) {
-    show({ label: 'Anotação', total: '🖼', det: 'Cada anotação guarda até 8 imagens.' });
+    mostraRolagem({ label: 'Anotação', total: '🖼', det: 'Cada anotação guarda até 8 imagens.' });
     return;
   }
   try {
     for (const fl of L) {
-      const u = await imgComprime(fl, 1000, 0.72);
+      const u = await comprimeImagem(fl, 1000, 0.72);
       n.im = n.im || [];
       n.im.push(u);
     }
-    save(f);
+    salvaFicha(f);
     renderFicha();
-    show({ label: 'Anotação', total: '🖼 +' + L.length, det: 'Imagem adicionada à anotação.' });
+    mostraRolagem({ label: 'Anotação', total: '🖼 +' + L.length, det: 'Imagem adicionada à anotação.' });
   } catch (e) {
-    show({ label: 'Anotação', total: '—', det: esc(e.message || 'Não foi possível abrir essa imagem.') });
+    mostraRolagem({ label: 'Anotação', total: '—', det: esc(e.message || 'Não foi possível abrir essa imagem.') });
   }
 }
 let caracteristicaEditada = null;
@@ -643,14 +643,14 @@ const chaveDaCaracteristica = (c, t) => 'c:' + c + ':' + t.nv + ':' + t.n;
 /* características opcionais de Tasha (2014): as escolhidas podem tirar da ficha a que substituem */
 const temOpcionalDeClasse = (f, c, k) => f.sis !== '2024' && ((f.esc || {})['opc_' + c] || []).includes(k),
   explHab = f => (temOpcionalDeClasse(f, 'patrulheiro', 'explhabil') ? nivelNaClasse(f, 'patrulheiro') : 0);
-const opcTira = (f, c) => {
+const opcionaisTirados = (f, c) => {
   const L = f.sis !== '2024' && (f.esc || {})['opc_' + c],
     g = L && L.length && window.ESC && ESC.G.find(x => x.id === 'opc_' + c);
   return g ? g.o.filter(o => L.includes(o[0]) && o[4] && o[4].tira && nivelNaClasse(f, c) >= o[2]).map(o => o[4].tira) : [];
 };
 const doNivelO = (f, x, l) => {
   const L = REGRAS_DND.doNivel(x.c, l, x.sk, f.sis) || [],
-    T = opcTira(f, x.c);
+    T = opcionaisTirados(f, x.c);
   return T.length ? L.filter(t => !T.some(re => re.test(t.n))) : L;
 };
 const doNivelF = (f, x, l) =>
@@ -681,9 +681,9 @@ function usoQtd(f, c, q, base) {
                 : base;
   return Math.max(0, Math.min(999, n || 0));
 }
-function resEdita(f, c, L) {
+function recursoEdita(f, c, L) {
   const X = f.rsx || {};
-  L = feResFora(f, L).map(r => {
+  L = caracteristicaRecursoFora(f, L).map(r => {
     const e = X[r.id];
     if (!e) return { ...r, _o: r };
     const o = { ...r, _o: r };
@@ -708,12 +708,12 @@ function resEdita(f, c, L) {
   (f.feats || []).forEach(t => {
     if (t && t.u && caracteristicaVale(f, t)) cria(t.u.id, t.n, t.u);
   });
-  itPwRes(f).forEach(r => L.push(r));
+  recursosDosPoderesDoItem(f).forEach(r => L.push(r));
   return L;
 }
-const feBases = f => {
+const caracteristicaBases = f => {
   const g = { ...f, fe: {}, rsx: {}, feats: [] };
-  return recursosDaFicha(g, calc(g)).filter(r => !r.ipw);
+  return recursosDaFicha(g, calcula(g)).filter(r => !r.ipw);
 };
 const usoLab = [
   ['longo', 'Descanso longo'],
@@ -750,16 +750,16 @@ function formularioDeUsos(f, u, auto) {
   );
 }
 /* lê o formulário; null = dado inválido (já avisado) */
-const usoDeRes = (f, r) => {
+const usoDeRecurso = (f, r) => {
   const e = (f.rsx || {})[r.id] || {};
   return { q: e.q || { m: 'auto' }, rest: e.rest || r.rest || 'longo', roll: e.roll !== undefined ? e.roll : r.roll || '' };
 };
 /* editor de uma característica de classe, subclasse ou espécie */
-function edtTxt(k, orig, nome) {
+function textoDeEditar(k, orig, nome) {
   const f = fichaAberta(),
     e = edicaoDaCaracteristica(f, k),
     cur = (f.txt || {})[k],
-    B = feBases(f),
+    B = caracteristicaBases(f),
     lig = e.u
       ? 'novo'
       : e.rid !== undefined
@@ -770,7 +770,7 @@ function edtTxt(k, orig, nome) {
           ? 'r:' + B.find(r => tiraAcentos(r.n) === tiraAcentos(nome)).id
           : 'nao';
   caracteristicaEditada = { tipo: 'txt', k, orig, nome, B };
-  modal(
+  abreJanela(
     `<h3>Editar característica</h3><p class="mute" style="font-size:13px;margin:0 0 8px">As mudanças valem só para esta ficha.</p>
  <label for="ed-n">Nome</label>` +
       `<input id="ed-n" maxlength="80" value="${esc(e.n || nome)}">
@@ -790,7 +790,7 @@ function edtTxt(k, orig, nome) {
             `</optgroup>`
           : '') +
         `</select>`) +
-      (`<div id="ed-uf" style="margin-top:8px">${edUsoHTML(f, lig, e, B)}</div></div>
+      (`<div id="ed-uf" style="margin-top:8px">${editorUsoHTML(f, lig, e, B)}</div></div>
  <p class="mute" id="ed-st" style="font-size:13px;margin:8px` +
         ` 0 0">O contador aparece em Recursos, na aba Combate.</p>
  <div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">`) +
@@ -802,26 +802,26 @@ function edtTxt(k, orig, nome) {
       `</div></div>`
   );
 }
-function edUsoHTML(f, lig, e, B) {
+function editorUsoHTML(f, lig, e, B) {
   if (lig === 'nao') return '';
   if (lig === 'novo') return formularioDeUsos(f, e.u);
   const r = B.find(x => 'r:' + x.id === lig);
-  return r ? formularioDeUsos(f, usoDeRes(f, r), r.max) : '';
+  return r ? formularioDeUsos(f, usoDeRecurso(f, r), r.max) : '';
 }
 /* editor de um recurso da aba Combate */
-function resModal(id) {
+function recursoJanela(id) {
   const f = fichaAberta(),
-    c = calc(f),
+    c = calcula(f),
     r = recursosDaFicha(f, c).find(x => x.id === id);
   if (!r) return;
   const e = (f.rsx || {})[id] || {},
     o = r._o || r;
   caracteristicaEditada = { tipo: 'res', id, prop: !!r.prop, o };
   const own = r.prop ? Object.values(f.fe || {}).find(x => x && x.u && x.u.id === id) || (f.feats || []).find(x => x && x.u && x.u.id === id) : null;
-  modal(
+  abreJanela(
     `<h3>Editar recurso</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Vale só para esta ficha.</p>` +
       (`<label for="ed-n">Nome</label><input id="ed-n" maxlength="80" value="${esc(r.n)}"><div style="margin-top:8px">` +
-        `${own ? formularioDeUsos(f, own.u) : formularioDeUsos(f, usoDeRes(f, o), o.max)}</div>`) +
+        `${own ? formularioDeUsos(f, own.u) : formularioDeUsos(f, usoDeRecurso(f, o), o.max)}</div>`) +
       (`<div class="row" style="justify-content:space-between;margin-top:12px">` +
         (!r.prop
           ? `<span class="row" style="gap:8px">${Object.keys(e).length ? '<button class="btn ghost" data-a="resrest">Restaurar original</button>' : ''}<button` +
@@ -852,7 +852,7 @@ function caracteristicaTemDono(f, t) {
 function caracteristicaVale(f, t) {
   return !!t && !(t.g && !caracteristicaTemDono(f, t)) && !(+t.nv > nivelParaCaracteristica(f, t));
 }
-function feGrupos(f, g) {
+function caracteristicaGrupos(f, g) {
   const L = [];
   (f.classes || []).forEach(x => {
     const n = (CLASSES[x.c] || {}).n || x.c;
@@ -864,7 +864,7 @@ function feGrupos(f, g) {
   if (g && !L.some(x => x[0] === g)) L.unshift([g, 'Origem atual (fora da ficha)']);
   return L;
 }
-function feLinha(f, t, i) {
+function caracteristicaLinha(f, t, i) {
   const vale = caracteristicaVale(f, t),
     D = caracteristicaTemDono(f, t),
     g = String(t.g || ''),
@@ -888,16 +888,16 @@ function feLinha(f, t, i) {
     `<button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover ${esc(t.n)}">×</button></div></div>`
   );
 }
-const feLista = (f, dono) => (f.feats || []).map((t, i) => (caracteristicaTemDono(f, t) === dono ? feLinha(f, t, i) : '')).join('');
+const caracteristicaLista = (f, dono) => (f.feats || []).map((t, i) => (caracteristicaTemDono(f, t) === dono ? caracteristicaLinha(f, t, i) : '')).join('');
 const botaoNovaCaracteristica = (g, txt) => `<button class="btn sm" data-a="novafeat" data-v="${esc(g)}">+ ${txt}</button>`;
-const feBotClasse = x =>
+const caracteristicaBotaoClasse = x =>
   `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${botaoNovaCaracteristica('c:' + x.c, 'Característica de classe')}` +
   `${botaoNovaCaracteristica('s:' + x.c, 'Característica de subclasse')}</div>`;
-const feBotEsp = f => `<div style="margin-top:10px">${botaoNovaCaracteristica('e:' + f.especie, 'Traço de espécie')}</div>`;
+const caracteristicaBotaoEspecie = f => `<div style="margin-top:10px">${botaoNovaCaracteristica('e:' + f.especie, 'Traço de espécie')}</div>`;
 /* ---- remoção: a característica sai da lista e leva junto o contador e o bônus automático ---- */
 const caracteristicasRemovidas = f => Object.keys(f.fe || {}).filter(k => f.fe[k] && f.fe[k].off);
 /* true = a classe tinha uma característica com esse nome, foi removida e não sobrou outra igual. cls '' = qualquer classe; nv = só a desse nível */
-function feSem(f, cls, re, nv) {
+function caracteristicaSem(f, cls, re, nv) {
   if (!f.fe || !caracteristicasRemovidas(f).length) return false;
   let tirou = false;
   for (const x of f.classes || []) {
@@ -922,7 +922,7 @@ const nomeSemUsos = n =>
     .replace(/\s*\(.*?\)/g, '')
     .trim();
 /* recursos que saem por causa das características removidas */
-function feResFora(f, L) {
+function caracteristicaRecursoFora(f, L) {
   const rem = caracteristicasRemovidas(f),
     X = f.rsx || {};
   if (!rem.length) return L.filter(r => !(X[r.id] && X[r.id].off));
@@ -952,7 +952,7 @@ function feResFora(f, L) {
   });
 }
 /* resistências da espécie que vieram de um traço removido */
-function feTiraRes(f, L) {
+function caracteristicaTiraRecurso(f, L) {
   const rem = tracosRemovidos(f);
   if (!rem.length) return L;
   const tx = ((tracosDe(f) || {}).tr || [])
@@ -961,14 +961,14 @@ function feTiraRes(f, L) {
     .filter(x => /resist/.test(x));
   return tx.length ? L.filter(d => !tx.some(x => x.includes(tiraAcentos(d)) || /linhagem|ancestral|heranca/.test(x))) : L;
 }
-const feTagR = (a, v, n) => `<button class="btn sm ghost" data-a="${a}" data-v="${esc(v)}" title="Trazer de volta">↩ ${esc(n)}</button>`;
+const caracteristicaTagR = (a, v, n) => `<button class="btn sm ghost" data-a="${a}" data-v="${esc(v)}" title="Trazer de volta">↩ ${esc(n)}</button>`;
 /* lista de removidas de um cartão: 'c:classe', 'e' ou '' */
-function feRemHTML(f, dono) {
+function caracteristicasRemovidasHTML(f, dono) {
   const ro = soLeitura && f.id === ID_SO_LEITURA,
     pre = dono === 'e' ? 'e:' + f.especie + ':' : dono ? dono + ':' : null,
     h = (pre ? caracteristicasRemovidas(f).filter(k => k.startsWith(pre)) : [])
       .map(k =>
-        feTagR(
+        caracteristicaTagR(
           'fevolta',
           k,
           f.fe[k].n ||
@@ -981,7 +981,7 @@ function feRemHTML(f, dono) {
       .concat(
         (f.feRem || []).map((t, i) =>
           caracteristicaTemDono(f, t) === dono
-            ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${feTagR('fevoltaad', i, t.n)}<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar` +
+            ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${caracteristicaTagR('fevoltaad', i, t.n)}<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar` +
               ` ${esc(t.n)} de vez" title="Apagar de vez">×</button>` +
               `</span>`
             : ''
@@ -994,10 +994,14 @@ function feRemHTML(f, dono) {
         `</div>`
     : '';
 }
-const feAvisaRem = n =>
-  show({ label: 'Característica removida', total: '✓', det: esc(n) + ' saiu da ficha. Para trazer de volta, toque no nome em “Removidas”, no fim do cartão.' });
+const caracteristicaAvisaRemove = n =>
+  mostraRolagem({
+    label: 'Característica removida',
+    total: '✓',
+    det: esc(n) + ' saiu da ficha. Para trazer de volta, toque no nome em “Removidas”, no fim do cartão.'
+  });
 /* acervo: características de qualquer classe, subclasse ou espécie liberada na ficha */
-function edtModal(tipo, i, g, pre) {
+function janelaDeEditar(tipo, i, g, pre) {
   const f = fichaAberta(),
     ft =
       tipo === 'feat' ? (i < 0 ? { g, n: '', t: '', nv: /^[cs]:/.test(g) ? nivelParaCaracteristica(f, { g }) || 1 : '', ...(pre || {}) } : f.feats[i]) : null;
@@ -1025,7 +1029,7 @@ function edtModal(tipo, i, g, pre) {
   }
   if (tipo === 'feat')
     var extraF =
-      `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">${feGrupos(f, ft.g)
+      `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">${caracteristicaGrupos(f, ft.g)
         .map(([k, n]) => `<option value="${esc(k)}"${(ft.g || '') === k ? ' selected' : ''}>${esc(n)}</option>`)
         .join('')}</select>` +
       (`</div><div id="ed-dw"${ft.g ? ' hidden' : ''}><label for="ed-o">Origem (opcional)</label><input id="ed-o" value="${esc(ft.de || '')}"` +
@@ -1048,10 +1052,10 @@ function edtModal(tipo, i, g, pre) {
       `</div><div><label for="ed-cg">Cargas máximas</label><input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+x.max || 0}">` +
       (`</div></div><label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" id="ed-sr" style="width:20px;min-height:20px"` +
         `${pedeSintonia(x) ? ' checked' : ''}>` +
-        ` Requer sintonização</label>${fxForm('itx', efeitosDoItem(x))}${pwForm(poderesDoItem(x))}`);
+        ` Requer sintonização</label>${fxForm('itx', efeitosDoItem(x))}${poderForm(poderesDoItem(x))}`);
   }
   caracteristicaEditada = { tipo, i, hb, orig };
-  modal(
+  abreJanela(
     `<h3>` +
       (tipo === 'item' ? 'Editar item' : tipo === 'feat' ? (i < 0 ? 'Nova característica' : 'Editar característica') : 'Editar texto') +
       `</h3>` +
