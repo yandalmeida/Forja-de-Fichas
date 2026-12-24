@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-24",
+ "titulo": "Atualizações mais leves e tela inicial mais limpa",
+ "melhor": [
+  "Quando sai uma versão nova, o site baixa bem menos coisa de novo, e a mesa carrega mais rápido na primeira vez.",
+  "Tela inicial: quem já tem fichas vê uma troca de sistema só, a do topo.",
+  "Letras miúdas ficaram maiores em todo o site, principalmente no Cyberpunk.",
+  "As letras do site agora vêm da própria Forja, sem depender do Google."
+ ],
+ "corrigido": [
+  "Teclado e leitor de tela: o nome da ficha agora é um botão de verdade, separado dos botões de mover e de opções."
+ ]
+}

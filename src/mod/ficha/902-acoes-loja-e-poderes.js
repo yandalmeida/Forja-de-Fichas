@@ -436,6 +436,12 @@ Object.assign(act, {
   endconc() {
     mudaFicha(f => (f.conc = ''));
   },
+  fimmagiaativa() {
+    mudaFicha(f => {
+      delete f.magiaAtiva;
+      delete f.magiaAtivaNv;
+    });
+  },
   rconc() {
     rolaConcentracao(10);
   },
