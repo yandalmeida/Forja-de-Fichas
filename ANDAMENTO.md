@@ -12,7 +12,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-D-magias | conta 1 (agente) · claude/dnd-magias-altas · 24/12 18:45 |
 | dnd-E-sub14-a | conta 1 (agente) · claude/dnd-sub14-a · 24/12 18:45 |
 | dnd-F-sub14-b | conta 1 (agente) · claude/dnd-sub14-b · 24/12 18:45 |
-| dnd-G-artifice | livre |
+| dnd-G-artifice | conta 5 · claude/dnd-artifice · 24/12 18:52 |
 | dnd-H-homebrew-1 | livre |
 | dnd-I-homebrew-2 | livre |
 | dnd-J-warcraft | livre |
