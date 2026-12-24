@@ -362,6 +362,24 @@ function golpeMisticoMarca(f, src, acertados) {
 }
 const golpeMisticoVale = (t, srcId) => !!srcId && efsDe(t).some(e => e.gm && e.src === srcId);
 
+/* Magia de Guerra (Cavaleiro Arcano de 2014): depois de conjurar um truque com a ação (7º), ou qualquer magia (18º, Aprimorada),
+   pode atacar com arma como ação bônus. Só avisa: o ataque fica com quem joga. Chamada por doCast (mod/ficha/160-magias). */
+function magiaDeGuerra(f, circulo) {
+  if (!f || f.sis !== '2014' || !ehSub(f, 'guerreiro', 'cavaleiro', 7, 99)) return;
+  const aprimorada = nvCl(f, 'guerreiro') >= 18;
+  if (+circulo > 0 && !aprimorada) return;
+  toast2('Magia de Guerra' + (aprimorada ? ' Aprimorada' : '') + ': você pode atacar com arma como ação bônus.');
+}
+
+/* Investida Arcana (Cavaleiro Arcano, 15º): ao usar o Surto de Ação, teletransporte até 9 m para um espaço que veja, antes ou depois
+   da ação extra. Só avisa; o token é movido à mão. Chamada pelo Surto de Ação da mesa (mod/mesa/900-acoes, ecoesc). */
+function investidaArcana(f) {
+  if (!f || !ehSub(f, 'guerreiro', 'cavaleiro', 15, 15)) return;
+  const tx = 'Investida Arcana: ' + (f.nome || 'o guerreiro') + ' pode se teletransportar até 9 m, antes ou depois da ação extra.';
+  toast2(tx);
+  if (SES) sesAvisoTxt('✨ ' + esc(tx));
+}
+
 /* Santuário Crepuscular (clérigo Crepúsculo, Canalizar Divindade, 2º): esfera de 9 m por 1 minuto; quem termina o turno nela ganha
    1d6 + nível de clérigo de PV temporários (ou encerra amedrontado/enfeitiçado). Aqui: aplica na hora aos aliados a até 9 m;
    nos turnos seguintes, toque de novo (sem gastar) pelo botão "Usar de novo" do santuário. */
@@ -573,4 +591,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported magiaDeGuerra, investidaArcana, golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

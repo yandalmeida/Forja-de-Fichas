@@ -139,4 +139,5 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   ataque com arma, 090-dados) põe efeito `gm` (novo no `efMonta`) até o fim do próximo turno; `golpeMisticoVale` em `svExtra` dá
   desvantagem contra magia (`mg`) de quem marcou (não some na primeira salvaguarda, só no fim do prazo). Tabela `SURTO_SELVAGEM`
   (50 faixas, palavras nossas) e `efeitoDoSurto(d100)` no aviso do surto.
-  Falta: Magia de Guerra (ataque bônus depois do truque), Investida Arcana, Presságio para rolagens dos outros.
+  Magia de Guerra (2014: `magiaDeGuerra(f, círculo)` no doCast) e Investida Arcana (`investidaArcana(f)` no Surto de Ação) só avisam.
+  Falta: Presságio para rolagens dos outros (precisa de pedido entre aparelhos).

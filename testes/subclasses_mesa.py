@@ -341,6 +341,10 @@ with sync_playwright() as p:
     ok('Golpe Místico (Cavaleiro Arcano 10º): marca quem foi acertado; só vale contra magia de quem marcou', r[0] == [[['O1'], 'Golpe Místico', 1, 'EK']] and r[1] == [True, False], r)
     r = json.loads(E("JSON.stringify([SURTO_SELVAGEM.length,efeitoDoSurto(1)===SURTO_SELVAGEM[0],efeitoDoSurto(2)===SURTO_SELVAGEM[0],efeitoDoSurto(3)===SURTO_SELVAGEM[1],efeitoDoSurto(100)===SURTO_SELVAGEM[49]])"))
     ok('Tabela do Surto de Magia Selvagem: 50 faixas de 2 no d100', r == [50, True, True, True, True], r)
+    r = json.loads(E("""(()=>{const t2=toast2,msgs=[];toast2=m=>msgs.push(m);const ek=n=>({sis:'2014',nome:'Ek',classes:[{c:'guerreiro',n,sk:'phb14_cavaleiro'}]});
+      magiaDeGuerra(ek(7),0);magiaDeGuerra(ek(7),1);magiaDeGuerra(ek(18),2);magiaDeGuerra(ek(6),0);investidaArcana(ek(15));investidaArcana(ek(14));
+      toast2=t2;return JSON.stringify(msgs)})()"""))
+    ok('Magia de Guerra (7º: truque; 18º: qualquer magia) e Investida Arcana (15º) avisam', len(r) == 3 and 'Aprimorada' in r[1] and 'Investida' in r[2], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

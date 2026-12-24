@@ -519,6 +519,7 @@ function doCast(i, modo, lv) {
   lv = +lv || nv;
   if (modo === 'slot') f.slots[lv] = (+f.slots[lv] || 0) + 1;
   if ((modo === 'slot' || modo === 'pact') && +lv >= 1) setTimeout(() => surtoSelvagem(f), 600); // Magia Selvagem (40-ficha/192)
+  setTimeout(() => magiaDeGuerra(f, lv), 650); // Cavaleiro Arcano (40-ficha/192)
   if (modo === 'pact') f.pactUsed = (+f.pactUsed || 0) + 1;
   if (modo === 'pontos' && !swGastaPontos(f, c, sp, lv)) return; /* SW5e */
   if (modo === 'slot' || modo === 'pact') protecaoArcanaAoConjurar(f, c, spDef(f, sp.nome), lv); /* Abjurador (190-subclasses-mesa) */

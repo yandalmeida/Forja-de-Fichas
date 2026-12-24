@@ -2209,6 +2209,7 @@ Object.assign(act, {
         f.res.surto = (+f.res.surto || 0) + 1;
         save(f);
         if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
+        investidaArcana(f); // Cavaleiro Arcano (40-ficha/192)
       }
     }
     ecoSet(t, { acx: (+e.acx || 0) + 1 });
