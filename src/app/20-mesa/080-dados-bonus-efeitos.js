@@ -329,6 +329,8 @@ function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
   ['em', 'op', 'dif', 'mov', 'cp'].forEach(k => {
     if (doLivro[k]) zona[k] = 1;
   });
+  if (doLivro.am) zona.am = 1; // Campo Antimagia (barreiraContraMagia) · bloco L
+  if (doLivro.gi) zona.gi = +doLivro.gi; // Globo de Invulnerabilidade; num círculo maior, miraAreaDaMagia sobe · bloco L
   const w = String((ficha.sis === '2014' && doLivro.w14) || doLivro.w)
     .split(' ')
     .filter(Boolean);

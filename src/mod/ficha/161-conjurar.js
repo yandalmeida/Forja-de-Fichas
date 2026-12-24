@@ -247,6 +247,7 @@ function danoComSalvaguarda({ nv, ficha, d, dm }) {
 function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
   const { ficha, magia, d: doLivro, deNovo, st, efM, dm, lab, kind } = conj;
   const molde = deNovo ? null : zonaMolde(ficha, doLivro, magia, st, kind, dm);
+  if (molde && molde.gi) molde.gi = Math.max(molde.gi, (+conj.lv || 0) - 1); // Globo num círculo maior barra até lv−1 · bloco L
   const deixaZona = !deNovo && zonaDe(doLivro, magia) && regraLigada('zon');
   if (!marcada || !(atributo || deixaZona) || !SESSAO || !$('#mapa')) return false;
   const area = areaDaMagia(ficha, doLivro, magia);
@@ -397,6 +398,9 @@ function conjuraMagia(i, modo, nivel) {
   const nome = (doLivro && doLivro.n) || magia.nome;
   const lamina = LAMINAS[String(nome).toLowerCase()];
   if (lamina) return escolheLamina(ficha, contas, lamina, lab, st.ab, aviso, nome);
+  // Globo de Invulnerabilidade e Campo Antimagia barram também ataque mágico e dano direto, não só salvaguarda (mod/mesa/130) · bloco L
+  if (SESSAO && MAPA.alvos.size && typeof window.foraDasBarreiras === 'function')
+    marcaAlvos(window.foraDasBarreiras({ nome: magia.nome, nv: conj.lv, src: token && token.id }, [...MAPA.alvos]));
   const textoDoRaio = contaRaios(conj);
   if (kind === 'ATQ') return ataqueDaMagia(conj, textoDoRaio);
   if (kind === 'CURA' && dm) return rolaCuraDaMagia(conj);
