@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'mago','n':9}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
-    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2)]]
+    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2),('Escuridão',2),('Convocar Relâmpagos',3),('Rajada Mística',0),('Bruxaria',1)]]
     T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=1,oculto=False,dados=k.get('dados',{}))
     mon={'desl':'9 m','at':{'for':16,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'1','ac':[{'n':'Garra','atk':'auto','a':'for','dano':'1d6+mod','td':'cortante','t':''}],'imuC':'Envenenado','pv':'60','ca':'12'}
     db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
@@ -126,6 +126,22 @@ with sync_playwright() as p:
             W(200);pedido=E(P,"(salvaguardasPedidas().filter(x=>(x.dados.alvos||[]).includes('tO')).slice(-1)[0]||{}).id")
             if pedido: break
         ok('Esfera Flamejante: levar a esfera até o orc pede a salvaguarda dele',bool(pedido),E(P,"JSON.stringify(salvaguardasPedidas().map(x=>x.dados.alvos))"))
+    # Escuridão: a área tapa a visão de quem está dentro
+    limpa('tO');E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false,luz:true}})");W(400);r=lancar('Escuridão',['tO'])
+    ok('Escuridão: vira uma área no mapa',not r and E(P,"[...OBJETOS_DA_MESA.m.values()].some(o=>o.tipo==='area'&&/escurid/i.test(o.dados.n||''))"),r)
+    ok('Escuridão: a jogadora deixa de ver o orc lá dentro',E(P,"motivoDeNaoVer(MAPA.toks.get('tA'),MAPA.toks.get('tO'))")!='',E(P,"motivoDeNaoVer(MAPA.toks.get('tA'),MAPA.toks.get('tO'))"))
+    E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");E(P,"apagaObjetos(...[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='area').map(o=>o.id))");W(500)
+    # Convocar Relâmpagos: o raio pede a salvaguarda de quem está no ponto escolhido, e dá para chamar outro raio depois
+    limpa('tO');r=lancar('Convocar Relâmpagos',['tO']);sid=falha('tO')
+    ok('Convocar Relâmpagos: pede a salvaguarda de quem está no raio',not r and bool(sid) and not str(sid).startswith('sem'),(r,sid))
+    ok('Convocar Relâmpagos: oferece chamar outro raio (ação)',(E(P,"(magiaDeNovoDe(fichaAberta())||{}).acao") or '')=='ac',E(P,"JSON.stringify(magiaDeNovoDe(fichaAberta()))"))
+    # Rajada Mística com Bruxaria: o dano do raio já vem com o 1d6 necrótico
+    limpa('tO');E(P,"window.__depois=null;const _r=rolaD20;rolaD20=function(l,b,x){if(x&&x.ataque)__depois=x.after;return _r.apply(this,arguments)}")
+    E(P,"mudaFicha(f=>{f.conc='Bruxaria'})");W(200)
+    E(P,"gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,mgs:0,mgb:undefined});fechaJanela();marcaAlvos(['tO']);menuDeConjurar(fichaAberta().magias.findIndex(m=>m.nome==='Rajada Mística'))");W(250)
+    bt=P.locator('[data-a=docast]');bt.first.click() if bt.count() else None;W(700)
+    d=E(P,"__depois")
+    ok('Rajada Mística com Bruxaria: o dano soma 1d6 necrótico',bool(d) and 'Bruxaria' in d.get('label','') and ['1d6','necrótico'] in d.get('partes',[]),d)
     P.screenshot(path=os.path.join(SAIDA,'magias_mesa.png'))
     ok('sem erros de pagina',not errs,errs)
     b.close()

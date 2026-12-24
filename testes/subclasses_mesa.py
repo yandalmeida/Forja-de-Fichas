@@ -360,6 +360,13 @@ with sync_playwright() as p:
       const n=arrumaFicha({...clone(fichas.feras),id:'nfa',sis:'2014',classes:[{c:'ladino',n:5,sk:'phb14_ladrao'}]});COMBATE.lamento=null;lamentoMarca(n,{id:'EU'},['A1']);const b=!!COMBATE.lamento;
       COMBATE.lamento=null;return JSON.stringify([!!rec,rec&&rec.max>0,a,b])})()"""))
     ok('Lamentos do Túmulo (Fantasma): depois do Furtivo fica disponível; outros ladinos não', r == [True, True, True, False], r)
+    r = json.loads(E("""(()=>{const mk=(o)=>arrumaFicha({...clone(fichas.feras),id:'xm'+Math.random(),...o});
+      const bx=mk({sis:'2024',classes:[{c:'bruxo',n:5}],magias:[{nome:'Bruxaria',nv:1},{nome:'Rajada Mística',nv:0}],conc:'Bruxaria'});
+      const gn=mk({sis:'2014',classes:[{c:'bruxo',n:5,sk:'tce14_genio'}],esc:{genio:['efreeti']}});
+      const m14=mk({sis:'2014',classes:[{c:'patrulheiro',n:5}],magias:[{nome:'Marca do Caçador',nv:1}],conc:'Marca do Caçador'});
+      const m24=mk({sis:'2024',classes:[{c:'patrulheiro',n:5}],magias:[{nome:'Marca do Caçador',nv:1}],conc:'Marca do Caçador'});
+      const p=f=>extrasDoAtaqueMagico(f,calcula(f)).partes;return JSON.stringify([p(bx),p(gn),p(m14),p(m24)])})()"""))
+    ok('Magias de ataque somam Bruxaria, Ira do Gênio e Marca do Caçador (só 2024)', r[0] == [['1d6', 'necrótico']] and r[1] == [['3', 'fogo']] and r[2] == [] and r[3] and r[3][0][0] == '1d6', r)
     r = json.loads(E("""(()=>{const f=arrumaFicha({...clone(fichas.feras),id:'aux',sis:'2024'});const m0=calcula(f).pv;f.pv.atual=m0-3;
       const a=auxilioNaFicha(f,5),m1=calcula(f).pv,p1=f.pv.atual,b=auxilioNaFicha(f,5),c=auxilioNaFicha(f,10),m2=calcula(f).pv;
       const sv=salvaDadosDoToken,pat=[];salvaDadosDoToken=(t,x)=>pat.push(x);auxilioNoToken({id:'M',dados:{hp:4,max:10}},5);auxilioNoToken({id:'M',dados:{hp:4,max:15,aux:5}},10);salvaDadosDoToken=sv;

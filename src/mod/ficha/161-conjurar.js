@@ -149,6 +149,19 @@ function contaRaios({ lv: nivel, contas, magia, d, token, kind, raios }) {
 
 const temAlvosMarcados = () => !!(SESSAO && MAPA.alvos && MAPA.alvos.size);
 
+/* o dano de uma magia de ataque, com Bruxaria, Marca do Caçador (2024), Maldição da Lâmina e Ira do Gênio (10-nucleo/081) */
+function danoDoAtaqueMagico(ficha, contas, lab, dm, tipo) {
+  const extras = extrasDoAtaqueMagico(ficha, contas);
+  const dano = { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + defesasIgnoradas(ficha, { mag: 1 }) };
+  if (!extras.partes.length) return dano;
+  return {
+    ...dano,
+    label: dano.label + ' + ' + extras.nomes.join(' + '),
+    expr: [dm, ...extras.partes.map(p => p[0])].join('+'),
+    partes: [...partesDoDano(dm, tipo), ...extras.partes]
+  };
+}
+
 function ataqueDaMagia(conj, textoDoRaio) {
   const { ficha, contas, magia, d: dano, token, st, efC, efQ, efM, dm, lab } = conj;
   const bonus = bonusAtaque({ pA: danosExtras(ficha, contas).filter(o => o.mag && danoExtraLigado(ficha, o)) });
@@ -167,7 +180,7 @@ function ataqueDaMagia(conj, textoDoRaio) {
     ef: efM || repulsiva,
     efn: magia.nome,
     alc: { ...alcanceMagia(dano), mag: 1 },
-    after: dm ? { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + defesasIgnoradas(ficha, { mag: 1 }) } : null
+    after: dm ? danoDoAtaqueMagico(ficha, contas, lab, dm, tipo) : null
   });
   if (efC && efQ === 'sempre' && temAlvosMarcados()) pedeCondicoes([...MAPA.alvos], efC, magia.nome, efM);
 }
