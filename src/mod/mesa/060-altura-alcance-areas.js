@@ -450,6 +450,7 @@ function vantagemPorTracos(atacante, alvo, pt, conta) {
       conta.v.push('Agarrador');
     if (alvo && totemDoLoboAjuda(atacante, alvo)) conta.v.push('Totem do Lobo'); // 40-ficha/192
     if (totemDaAguiaProtege(alvo, pt)) conta.d.push('Totem da Águia');
+    if (escaparDaHorda(alvo, pt)) conta.d.push('Escapar da Horda'); // 40-ficha/198
     if (sintoniaDoUrsoAtrapalha(atacante, alvo)) conta.d.push('Sintonia do Urso');
   }
 }

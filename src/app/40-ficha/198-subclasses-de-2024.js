@@ -138,6 +138,15 @@ function resilienciaCelestial() {
   avisaNaMesa('✨ Resiliência Celestial: ' + meu + ' PV temporários para você e ' + deles + ' para ' + Math.max(0, grupo.length - 1) + ' aliado(s).');
 }
 
+/* Escapar da Horda (patrulheiro Caçador, 7º, Táticas Defensivas): ataques de oportunidade contra ele têm desvantagem.
+   Chamada por vantagemNoAtaque (mod/mesa/060) com o alvo e oa = é ataque de oportunidade. */
+function escaparDaHorda(alvo, oa) {
+  const ficha = oa && alvo && infoDoToken(alvo).f;
+  if (!ficha) return false;
+  const escolhas = ficha.esc || {};
+  return [...(escolhas.cacador14 || []), ...(escolhas.cacador24 || [])].includes('escapar');
+}
+
 /* botões destas características nos recursos (botoesExtrasDoRecurso, 40-ficha/192) */
 function botoesDaSubclasseNoRecurso(ficha, recurso, desligado) {
   if (recurso.id === 'ki' && temSubclasse(ficha, 'monge', 'sombra', 6, 6))
@@ -161,4 +170,4 @@ Object.assign(act, {
   }
 });
 
-/* exported resilienciaCelestial, truquePotente, danoDaSubclasseNaMagia, caDasFormasDoCirculo, sincronizaLaminasPsiquicas, botoesDaSubclasseNoRecurso */
+/* exported escaparDaHorda, resilienciaCelestial, truquePotente, danoDaSubclasseNaMagia, caDasFormasDoCirculo, sincronizaLaminasPsiquicas, botoesDaSubclasseNoRecurso */

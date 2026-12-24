@@ -416,6 +416,10 @@ with sync_playwright() as p:
     r = json.loads(E("""(()=>{const f=arrumaFicha({...clone(fichas.feras),id:'cel10',sis:'2024',classes:[{c:'bruxo',n:10,sk:'celestial'}]});f.attr.car=16;f.pv.temp=0;fichas.cel10=f;
       const antes=idDaFichaAberta;idDaFichaAberta='cel10';const s=SESSAO;SESSAO=null;resilienciaCelestial();SESSAO=s;const t=fichas.cel10.pv.temp;idDaFichaAberta=antes;delete fichas.cel10;return JSON.stringify([t])})()"""))
     ok('Resiliência Celestial (10º): nível + CAR em PV temporários no descanso', r[0] == 13, r)
+    r = json.loads(E("""(()=>{const g=infoDoToken;const mk=o=>arrumaFicha({...clone(fichas.feras),id:'ca'+Math.random(),...o});let f=null;infoDoToken=()=>({f});
+      f=mk({sis:'2024',classes:[{c:'patrulheiro',n:7,sk:'cacador'}],esc:{cacador24:['colossos','escapar']}});const a=[escaparDaHorda({id:'x'},true),escaparDaHorda({id:'x'},false)];
+      f=mk({sis:'2024',classes:[{c:'patrulheiro',n:7,sk:'cacador'}],esc:{cacador24:['multi']}});const b=escaparDaHorda({id:'x'},true);infoDoToken=g;return JSON.stringify([a,b])})()"""))
+    ok('Escapar da Horda (Caçador 7º): desvantagem só em ataques de oportunidade contra ele', r == [[True, False], False], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

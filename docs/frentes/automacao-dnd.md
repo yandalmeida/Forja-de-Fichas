@@ -212,6 +212,7 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   com `aa` e `sm` até o seu próximo turno). Resiliência Celestial (`resilienciaCelestial`, no fim de `act.curto`/`act.longo`).
   Botões: `botoesDaSubclasseNoRecurso`, chamada no fim de `botoesExtrasDoRecurso` (192). A Aura de Proteção Natural dos Anciões já
   funcionava pelo texto (`publicaAuras` + `defesasNoTexto`). Testes em subclasses_mesa.
+  Escapar da Horda (Caçador 7º): `escaparDaHorda` em `vantagemNoAtaque` (mod/mesa/060), lido de `ficha.esc.cacador14/cacador24`.
   Ainda da leva 3: Campo Protetor (Guerreiro Psíquico), Sintonia Elemental e Explosão Elemental (Elementos), Restaurar Equilíbrio e
   Bastião da Lei (Mecânico), Invocar Duplicidade (Enganação), Dança, Táticas Defensivas e Presa Superior (Caçador), Raízes Golpeadoras
   (Árvore do Mundo), Fuga Nebulosa (Arquifada), Combatente Clarividente (Grande Antigo), Dobrar a Sorte (Selvagem).
