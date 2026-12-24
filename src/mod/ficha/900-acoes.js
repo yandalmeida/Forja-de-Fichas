@@ -230,13 +230,13 @@ Object.assign(act, {
           ataque: true,
           alc: alcanceDaArma(arma),
           tipo: arma.tipo || '',
-          crit: contas.crit,
+          crit: ataque.crit,
           mst: maestriaAplicavel(ficha, arma, ataque, contas),
           after: {
             label: 'Dano · ' + arma.nome + (extras.labs.length ? ' + ' + extras.labs.join(' + ') : ''),
-            expr: juntaDano(ataque.dmg, extras.e.concat(extras.cx ? [extras.cx] : [])),
+            expr: juntaDano(ataque.rola, extras.e.concat(extras.cx ? [extras.cx] : [])),
             partes: [
-              ...partesDoDano(extras.cx ? ataque.dmg + '+' + extras.cx : ataque.dmg, arma.tipo),
+              ...partesDoDano(extras.cx ? ataque.rola + '+' + extras.cx : ataque.rola, arma.tipo),
               ...extras.e.map((e, q) => [String(e).replace(/^\+/, ''), extras.et[q] || tiposDe(arma.tipo)[0] || arma.tipo || ''])
             ],
             fl: (itemFunciona(arma) && (+arma.bonus || bonusDeDanoDe(arma) || arma.fx) ? 'm' : '') + defesasIgnoradas(ficha, { w: arma }),
@@ -256,7 +256,7 @@ Object.assign(act, {
       arma = ficha.armas[+botao.dataset.v],
       k = contaDoAtaque(ficha, arma, contas),
       extras = extrasDoAtaque(ficha, contas, arma, k);
-    rolaLivre('Dano · ' + arma.nome + (extras.labs.length ? ' + ' + extras.labs.join(' + ') : ''), juntaDano(k.dmg, extras.e));
+    rolaLivre('Dano · ' + arma.nome + (extras.labs.length ? ' + ' + extras.labs.join(' + ') : ''), juntaDano(k.rola, extras.e));
     gastaDanoExtra(extras.gasta);
     desligaDanoExtra(extras.off);
   },

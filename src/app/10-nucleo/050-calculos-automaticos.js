@@ -10,6 +10,7 @@ function atualizaDefesas(ficha) {
   ficha.armas = ficha.armas || [];
   ficha.armas.forEach(a => {
     if (a.ativa === undefined) a.ativa = true;
+    if (ehSw(ficha)) swReconheceArma(a);
   });
   if (ficha.defesa) {
     defesaItens(ficha);
@@ -312,6 +313,7 @@ function fontesFx(ficha) {
   defesasEmUso(ficha).forEach(d => {
     if (d.fx && itemFunciona(d)) o.push([d.n, d.fx]);
   });
+  o.push(...swFontesDasModificacoes(ficha));
   return o;
 }
 function textoDosEfeitos(efeito) {
@@ -327,6 +329,7 @@ function textoDosEfeitos(efeito) {
   }
   if (efeito.sk) for (const k in efeito.sk) partes.push(comSinal(+efeito.sk[k]) + ' ' + (PERICIAS.find(x => x[0] === k) || [k, k])[1]);
   if (efeito.set) for (const a in efeito.set) partes.push(SIGLA_DO_ATRIBUTO[a] + ' ' + efeito.set[a]);
+  if (efeito.mais) for (const a in efeito.mais) partes.push(comSinal(efeito.mais[a][0]) + ' ' + SIGLA_DO_ATRIBUTO[a]);
   ['res', 'imu'].forEach(k => {
     if (efeito[k]) partes.push(NOME_DA_DEFESA[k].toLowerCase() + ' a ' + textoDosTiposDeDano({ t: tiposDe(efeito[k]) }));
   });
@@ -746,6 +749,7 @@ function defesaLinhaHTML(ficha, defesa, i) {
       .join(' · ') +
     `</small></div><div class="ctl">` +
     grupoSelecionadoHTML(ficha, defesa.grupo, `data-egrp="d:${i}"`, defesa.n) +
+    swBotaoModificar(ficha, defesa, 'd', i) +
     `<button class="chip ${uso ? 'on' : ''}" data-a="defuso" data-v="${i}">` +
     (uso ? (arm ? 'Vestida' : 'Empunhado') : arm ? 'Vestir' : 'Empunhar') +
     `</button>` +
@@ -774,6 +778,7 @@ function armaduraLinhaHTML(ficha, arma, i, c) {
       .join(' · ') +
     `</small></div><div class="ctl">` +
     grupoSelecionadoHTML(ficha, arma.grupo, `data-egrp="w:${i}"`, arma.nome) +
+    swBotaoModificar(ficha, arma, 'w', i) +
     `<button class="chip ${on ? 'on' : ''}" data-a="armativa" data-v="${i}"` +
     ` title="Armas ativas aparecem em Combate">${on ? 'Ativa' : 'Guardada'}</button>` +
     (arma.sintReq

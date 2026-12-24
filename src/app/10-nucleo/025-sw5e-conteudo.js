@@ -313,6 +313,7 @@ function swRegistraFamilias(familias, prefixo, categoria, comeco) {
         kg: 0,
         sint: familia.sint || 0,
         fx: (Array.isArray(familia.fx) ? familia.fx[grau] : familia.fx) || null,
+        ef: (Array.isArray(familia.ef) ? familia.ef[grau] : familia.ef) || null,
         r: comeco(familia) + swTextoDoGrau(familia.r, grau) + swExplicaPropriedades(familia),
         swGrupo: familia.grupo
       };

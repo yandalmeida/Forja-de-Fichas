@@ -30,11 +30,12 @@ const ALCANCE_D = {
 const alcanceDaArma = w => {
   const b = armaBase(w) || '',
     P = w.props || [];
-  if (w.flag === 'r') return { t: 'dist', r: ALCANCE_D[b] || null };
+  const doSw5e = w.swk ? swAlcanceDaArma(w) : null;
+  if (w.flag === 'r') return { t: 'dist', r: doSw5e || ALCANCE_D[b] || null };
   return {
     t: 'cac',
     n: P.includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || '') ? 3 : 1.5,
-    arr: ALCANCE_A[b] || (P.includes('arremesso') ? [6, 18] : null)
+    arr: doSw5e || ALCANCE_A[b] || (P.includes('arremesso') ? [6, 18] : null)
   };
 };
 const numeroDoAlcance = s => +String(s).replace(',', '.');

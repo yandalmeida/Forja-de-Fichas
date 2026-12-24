@@ -104,7 +104,21 @@ function swProficiente(f, a) {
 function swArmaDaFicha(a, f) {
   const prof = swProficiente(f, a),
     obs = [a.cat[0].toUpperCase() + a.cat.slice(1), a.ptxt, a.alc && 'alcance ' + a.alc, !prof && 'sem proficiência', a.r].filter(Boolean).join(' · ');
-  return { nome: a.n, dado: a.dado, tipo: a.tipo, flag: a.flag, props: a.props.slice(), prof, bonus: 0, attr: 'auto', kg: a.kg, obs, ativa: true };
+  const swk = swChaveDaArma(a.n); // modelo do catálogo: vale mesmo se a pessoa mudar o nome
+  return {
+    ...(swk ? { swk } : {}),
+    nome: a.n,
+    dado: a.dado,
+    tipo: a.tipo,
+    flag: a.flag,
+    props: a.props.slice(),
+    prof,
+    bonus: 0,
+    attr: 'auto',
+    kg: a.kg,
+    obs,
+    ativa: true
+  };
 }
 /* arma modular (bo-rifle, bastão-sabre...): entra na ficha uma linha para cada modo, com o peso só na primeira */
 function swArmasDaFicha(a, ficha) {

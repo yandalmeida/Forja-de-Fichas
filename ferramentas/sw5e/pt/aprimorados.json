@@ -1683,6 +1683,50 @@
      "armaduras",
      "Agile"
     ]
+   ],
+   "ef": [
+    {
+     "fx": {
+      "set": {
+       "des": 11
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "des": 13
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "des": 15
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "des": 17
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "des": 19
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "des": 21
+      }
+     }
+    }
    ]
   },
   "powered_armoring": {
@@ -1693,6 +1737,50 @@
      "armaduras",
      "Powered"
     ]
+   ],
+   "ef": [
+    {
+     "fx": {
+      "set": {
+       "for": 11
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "for": 13
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "for": 15
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "for": 17
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "for": 19
+      }
+     }
+    },
+    {
+     "fx": {
+      "set": {
+       "for": 21
+      }
+     }
+    }
    ]
   },
   "barbed_armoring": {
@@ -1877,11 +1965,21 @@
   },
   "inconspicuous_shielding": {
    "nome": "Escudo discreto",
-   "r": "Só em escudo. Perde a propriedade chamativa."
+   "r": "Só em escudo. Perde a propriedade chamativa.",
+   "ef": {
+    "sem": [
+     "Obtrusive"
+    ]
+   }
   },
   "manageability_armoring": {
    "nome": "Blindagem compacta",
-   "r": "Só em armadura. Perde a propriedade volumosa."
+   "r": "Só em armadura. Perde a propriedade volumosa.",
+   "ef": {
+    "sem": [
+     "Bulky"
+    ]
+   }
   },
   "hydraulic_equalizer": {
    "nome": "Equalizador hidráulico",
@@ -2113,11 +2211,81 @@
   },
   "strength_augment": {
    "nome": "Aprimoramento de Força",
-   "r": "A Força aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+   "r": "A Força aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}.",
+   "ef": [
+    {
+     "fx": {
+      "mais": {
+       "for": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "for": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "for": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "for": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "for": [
+        2,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "for": [
+        2,
+        2
+       ]
+      }
+     }
+    }
+   ]
   },
   "strength_enhancement": {
    "nome": "Implante de Força",
-   "r": "Pede Força 11. A Força aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Força 11. A Força aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "for": [
+      1,
+      0
+     ]
+    }
+   }
   },
   "dexterity_weave": {
    "nome": "Trama de Destreza",
@@ -2125,11 +2293,81 @@
   },
   "dexterity_augment": {
    "nome": "Aprimoramento de Destreza",
-   "r": "A Destreza aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+   "r": "A Destreza aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}.",
+   "ef": [
+    {
+     "fx": {
+      "mais": {
+       "des": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "des": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "des": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "des": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "des": [
+        2,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "des": [
+        2,
+        2
+       ]
+      }
+     }
+    }
+   ]
   },
   "dexterity_enhancement": {
    "nome": "Implante de Destreza",
-   "r": "Pede Destreza 11. A Destreza aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Destreza 11. A Destreza aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "des": [
+      1,
+      0
+     ]
+    }
+   }
   },
   "constitution_weave": {
    "nome": "Trama de Constituição",
@@ -2137,11 +2375,81 @@
   },
   "constitution_augment": {
    "nome": "Aprimoramento de Constituição",
-   "r": "A Constituição aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+   "r": "A Constituição aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}.",
+   "ef": [
+    {
+     "fx": {
+      "mais": {
+       "con": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "con": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "con": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "con": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "con": [
+        2,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "con": [
+        2,
+        2
+       ]
+      }
+     }
+    }
+   ]
   },
   "constitution_enhancement": {
    "nome": "Implante de Constituição",
-   "r": "Pede Constituição 11. A Constituição aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Constituição 11. A Constituição aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "con": [
+      1,
+      0
+     ]
+    }
+   }
   },
   "intelligence_weave": {
    "nome": "Trama de Inteligência",
@@ -2149,11 +2457,81 @@
   },
   "intelligence_augment": {
    "nome": "Aprimoramento de Inteligência",
-   "r": "A Inteligência aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+   "r": "A Inteligência aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}.",
+   "ef": [
+    {
+     "fx": {
+      "mais": {
+       "int": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "int": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "int": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "int": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "int": [
+        2,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "int": [
+        2,
+        2
+       ]
+      }
+     }
+    }
+   ]
   },
   "intelligence_enhancement": {
    "nome": "Implante de Inteligência",
-   "r": "Pede Inteligência 11. A Inteligência aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Inteligência 11. A Inteligência aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "int": [
+      1,
+      0
+     ]
+    }
+   }
   },
   "wisdom_weave": {
    "nome": "Trama de Sabedoria",
@@ -2161,11 +2539,81 @@
   },
   "wisdom_augment": {
    "nome": "Aprimoramento de Sabedoria",
-   "r": "A Sabedoria aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+   "r": "A Sabedoria aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}.",
+   "ef": [
+    {
+     "fx": {
+      "mais": {
+       "sab": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "sab": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "sab": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "sab": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "sab": [
+        2,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "sab": [
+        2,
+        2
+       ]
+      }
+     }
+    }
+   ]
   },
   "wisdom_enhancement": {
    "nome": "Implante de Sabedoria",
-   "r": "Pede Sabedoria 11. A Sabedoria aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Sabedoria 11. A Sabedoria aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "sab": [
+      1,
+      0
+     ]
+    }
+   }
   },
   "charisma_weave": {
    "nome": "Trama de Carisma",
@@ -2173,11 +2621,81 @@
   },
   "charisma_augment": {
    "nome": "Aprimoramento de Carisma",
-   "r": "O Carisma aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+   "r": "O Carisma aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}.",
+   "ef": [
+    {
+     "fx": {
+      "mais": {
+       "car": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "car": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "car": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "car": [
+        1,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "car": [
+        2,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "fx": {
+      "mais": {
+       "car": [
+        2,
+        2
+       ]
+      }
+     }
+    }
+   ]
   },
   "charisma_enhancement": {
    "nome": "Implante de Carisma",
-   "r": "Pede Carisma 11. O Carisma aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Carisma 11. O Carisma aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "car": [
+      1,
+      0
+     ]
+    }
+   }
   },
   "clandestine_stitching": {
    "nome": "Costura clandestina",
@@ -2191,6 +2709,35 @@
      "armas",
      "bru"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "bru": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "bru": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "bru": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "brutal_cell": {
@@ -2201,6 +2748,35 @@
      "armas",
      "bru"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "bru": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "bru": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "bru": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "brutal_oscillator": {
@@ -2211,6 +2787,35 @@
      "armas",
      "bru"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "bru": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "bru": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "bru": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "keen_core": {
@@ -2221,6 +2826,35 @@
      "armas",
      "ken"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "ken": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "ken": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "ken": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "keen_beam": {
@@ -2231,6 +2865,35 @@
      "armas",
      "ken"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "ken": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "ken": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "ken": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "keen_oscillator": {
@@ -2241,6 +2904,35 @@
      "armas",
      "ken"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "ken": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "ken": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "ken": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "piercing_core": {
@@ -2251,6 +2943,35 @@
      "armas",
      "pic"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "pic": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "pic": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "pic": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "piercing_cell": {
@@ -2261,6 +2982,35 @@
      "armas",
      "pic"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "pic": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "pic": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "pic": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "piercing_oscillator": {
@@ -2271,6 +3021,35 @@
      "armas",
      "pic"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "pic": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "pic": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "pic": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "dire_scope": {
@@ -2281,6 +3060,35 @@
      "armas",
      "dir"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "dir": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "dir": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "dir": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "dire_hilt": {
@@ -2291,6 +3099,35 @@
      "armas",
      "dir"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "dir": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "dir": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "dir": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "dire_guard": {
@@ -2301,6 +3138,35 @@
      "armas",
      "dir"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "dir": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "dir": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "dir": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "vicious_core": {
@@ -2311,6 +3177,35 @@
      "armas",
      "vic"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "vic": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "vic": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "vic": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "vicious_hilt": {
@@ -2321,6 +3216,35 @@
      "armas",
      "vic"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "vic": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "vic": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "vic": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "vicious_guard": {
@@ -2331,6 +3255,35 @@
      "armas",
      "vic"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "vic": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "vic": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "vic": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "crossguard_hilt": {
@@ -2341,6 +3294,35 @@
      "armas",
      "def"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "def": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "def": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "def": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "defensive_guard": {
@@ -2351,6 +3333,35 @@
      "armas",
      "def"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "def": [
+       1,
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "def": [
+       2,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "p": {
+      "def": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
    ]
   },
   "disintegration_core": {
@@ -2361,6 +3372,62 @@
      "armas",
      "dis"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "dis": [
+       13,
+       1,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "dis": [
+       14,
+       2,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "dis": [
+       15,
+       3,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "dis": [
+       16,
+       4,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "dis": [
+       17,
+       5,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "dis": [
+       18,
+       6,
+       18
+      ]
+     }
+    }
    ]
   },
   "biting_crystal": {
@@ -2371,6 +3438,62 @@
      "armas",
      "bit"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "bit": [
+       13,
+       1,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bit": [
+       14,
+       2,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bit": [
+       15,
+       3,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bit": [
+       16,
+       4,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bit": [
+       17,
+       5,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bit": [
+       18,
+       6,
+       18
+      ]
+     }
+    }
    ]
   },
   "bright_crystal": {
@@ -2381,6 +3504,62 @@
      "armas",
      "bri"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "bri": [
+       13,
+       1,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bri": [
+       14,
+       2,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bri": [
+       15,
+       3,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bri": [
+       16,
+       4,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bri": [
+       17,
+       5,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "bri": [
+       18,
+       6,
+       18
+      ]
+     }
+    }
    ]
   },
   "corruption_crystal": {
@@ -2391,6 +3570,62 @@
      "armas",
      "cor"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "cor": [
+       13,
+       1,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "cor": [
+       14,
+       2,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "cor": [
+       15,
+       3,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "cor": [
+       16,
+       4,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "cor": [
+       17,
+       5,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "cor": [
+       18,
+       6,
+       18
+      ]
+     }
+    }
    ]
   },
   "neuralizing_oscillator": {
@@ -2401,6 +3636,62 @@
      "armas",
      "neu"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "neu": [
+       13,
+       1,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "neu": [
+       14,
+       2,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "neu": [
+       15,
+       3,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "neu": [
+       16,
+       4,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "neu": [
+       17,
+       5,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "neu": [
+       18,
+       6,
+       18
+      ]
+     }
+    }
    ]
   },
   "shocking_oscillator": {
@@ -2411,6 +3702,62 @@
      "armas",
      "shk"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "shk": [
+       13,
+       1,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "shk": [
+       14,
+       2,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "shk": [
+       15,
+       3,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "shk": [
+       16,
+       4,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "shk": [
+       17,
+       5,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "shk": [
+       18,
+       6,
+       18
+      ]
+     }
+    }
    ]
   },
   "sonorous_oscillator": {
@@ -2421,6 +3768,62 @@
      "armas",
      "son"
     ]
+   ],
+   "ef": [
+    {
+     "p": {
+      "son": [
+       13,
+       1,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "son": [
+       14,
+       2,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "son": [
+       15,
+       3,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "son": [
+       16,
+       4,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "son": [
+       17,
+       5,
+       18
+      ]
+     }
+    },
+    {
+     "p": {
+      "son": [
+       18,
+       6,
+       18
+      ]
+     }
+    }
    ]
   },
   "collapsible_stock": {
@@ -2431,7 +3834,12 @@
      "armas",
      "hid"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "hid"
+    ]
+   }
   },
   "collapsible_hilt": {
    "nome": "Empunhadura dobrável",
@@ -2441,7 +3849,12 @@
      "armas",
      "hid"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "hid"
+    ]
+   }
   },
   "collapsible_frame": {
    "nome": "Armação dobrável",
@@ -2451,7 +3864,12 @@
      "armas",
      "hid"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "hid"
+    ]
+   }
   },
   "disguised_stock": {
    "nome": "Coronha disfarçada",
@@ -2461,7 +3879,12 @@
      "armas",
      "dgd"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dgd"
+    ]
+   }
   },
   "disguised_hilt": {
    "nome": "Empunhadura disfarçada",
@@ -2471,7 +3894,12 @@
      "armas",
      "dgd"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dgd"
+    ]
+   }
   },
   "disguised_guard": {
    "nome": "Guarda disfarçada",
@@ -2481,7 +3909,12 @@
      "armas",
      "dgd"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dgd"
+    ]
+   }
   },
   "disruption_core": {
    "nome": "Núcleo disruptivo",
@@ -2491,7 +3924,12 @@
      "armas",
      "dpt"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dpt"
+    ]
+   }
   },
   "disruption_cell": {
    "nome": "Célula disruptiva",
@@ -2501,7 +3939,12 @@
      "armas",
      "dpt"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dpt"
+    ]
+   }
   },
   "disruption_oscillator": {
    "nome": "Oscilador disruptivo",
@@ -2511,7 +3954,12 @@
      "armas",
      "dpt"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dpt"
+    ]
+   }
   },
   "light_core": {
    "nome": "Núcleo leve",
@@ -2521,7 +3969,12 @@
      "armas",
      "lgt"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "lgt"
+    ]
+   }
   },
   "light_cell": {
    "nome": "Célula leve",
@@ -2531,7 +3984,12 @@
      "armas",
      "lgt"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "lgt"
+    ]
+   }
   },
   "light_oscillator": {
    "nome": "Oscilador leve",
@@ -2541,7 +3999,12 @@
      "armas",
      "lgt"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "lgt"
+    ]
+   }
   },
   "heavy_cell": {
    "nome": "Célula pesada",
@@ -2551,7 +4014,12 @@
      "armas",
      "hvy"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "hvy"
+    ]
+   }
   },
   "heavy_oscillator": {
    "nome": "Oscilador pesado",
@@ -2561,7 +4029,12 @@
      "armas",
      "hvy"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "hvy"
+    ]
+   }
   },
   "silencer": {
    "nome": "Silenciador",
@@ -2571,7 +4044,12 @@
      "armas",
      "sil"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "sil"
+    ]
+   }
   },
   "wrist_mount_attachment": {
    "nome": "Suporte de pulso para blaster",
@@ -2581,7 +4059,12 @@
      "armas",
      "fix"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "fix"
+    ]
+   }
   },
   "wrist_mount_hilt": {
    "nome": "Suporte de pulso para arma de luz",
@@ -2591,7 +4074,12 @@
      "armas",
      "fix"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "fix"
+    ]
+   }
   },
   "wrist_mount_guard": {
    "nome": "Suporte de pulso para vibroarma",
@@ -2601,7 +4089,12 @@
      "armas",
      "fix"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "fix"
+    ]
+   }
   },
   "disarming_cell": {
    "nome": "Célula desarmante",
@@ -2611,7 +4104,12 @@
      "armas",
      "drm"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "drm"
+    ]
+   }
   },
   "disarming_oscillator": {
    "nome": "Oscilador desarmante",
@@ -2621,7 +4119,12 @@
      "armas",
      "drm"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "drm"
+    ]
+   }
   },
   "extended_beam": {
    "nome": "Feixe estendido",
@@ -2631,7 +4134,12 @@
      "armas",
      "rch"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "rch"
+    ]
+   }
   },
   "rz_3_extender_frame": {
    "nome": "Armação extensora RZ-3",
@@ -2641,7 +4149,12 @@
      "armas",
      "rch"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "rch"
+    ]
+   }
   },
   "mighty_core": {
    "nome": "Núcleo potente",
@@ -2651,7 +4164,12 @@
      "armas",
      "mig"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "mig"
+    ]
+   }
   },
   "comfortable_handle": {
    "nome": "Cabo confortável",
@@ -2661,7 +4179,12 @@
      "armas",
      "fin"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "fin"
+    ]
+   }
   },
   "finesse_oscillator": {
    "nome": "Oscilador de acuidade",
@@ -2671,7 +4194,12 @@
      "armas",
      "fin"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "fin"
+    ]
+   }
   },
   "returning_weapon_hilt": {
    "nome": "Empunhadura de retorno",
@@ -2681,7 +4209,12 @@
      "armas",
      "ret"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "ret"
+    ]
+   }
   },
   "returning_weapon_guard": {
    "nome": "Guarda de retorno",
@@ -2691,7 +4224,12 @@
      "armas",
      "ret"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "ret"
+    ]
+   }
   },
   "double_hilt": {
    "nome": "Empunhadura dupla",
@@ -2701,7 +4239,12 @@
      "armas",
      "dou"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dou"
+    ]
+   }
   },
   "double_guard": {
    "nome": "Guarda dupla",
@@ -2711,7 +4254,12 @@
      "armas",
      "dou"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "dou"
+    ]
+   }
   },
   "versatile_handle": {
    "nome": "Cabo versátil",
@@ -2721,7 +4269,12 @@
      "armas",
      "ver"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "ver"
+    ]
+   }
   },
   "versatile_frame": {
    "nome": "Armação versátil",
@@ -2731,7 +4284,12 @@
      "armas",
      "ver"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "ver"
+    ]
+   }
   },
   "throwing_weapon_hilt": {
    "nome": "Empunhadura de arremesso",
@@ -2741,7 +4299,12 @@
      "armas",
      "thr"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "thr"
+    ]
+   }
   },
   "throwing_weapon_guard": {
    "nome": "Guarda de arremesso",
@@ -2751,27 +4314,57 @@
      "armas",
      "thr"
     ]
-   ]
+   ],
+   "ef": {
+    "com": [
+     "thr"
+    ]
+   }
   },
   "compensating_attachment": {
    "nome": "Compensador",
-   "r": "Perde a propriedade duas mãos."
+   "r": "Perde a propriedade duas mãos.",
+   "ef": {
+    "sem": [
+     "two"
+    ]
+   }
   },
   "lightweight_stabilizer_frame": {
    "nome": "Armação estabilizadora leve",
-   "r": "Perde a propriedade duas mãos."
+   "r": "Perde a propriedade duas mãos.",
+   "ef": {
+    "sem": [
+     "two"
+    ]
+   }
   },
   "fiber_alloy_guard": {
    "nome": "Guarda de liga de fibra",
-   "r": "Perde a propriedade duas mãos."
+   "r": "Perde a propriedade duas mãos.",
+   "ef": {
+    "sem": [
+     "two"
+    ]
+   }
   },
   "semiauto_core": {
    "nome": "Núcleo semiautomático",
-   "r": "Perde a propriedade automática."
+   "r": "Perde a propriedade automática.",
+   "ef": {
+    "sem": [
+     "aut"
+    ]
+   }
   },
   "gloom_cell": {
    "nome": "Célula sombria",
-   "r": "Perde a propriedade luminosa."
+   "r": "Perde a propriedade luminosa.",
+   "ef": {
+    "sem": [
+     "lum"
+    ]
+   }
   },
   "recoil_dampener": {
    "nome": "Amortecedor de recuo",
@@ -2787,51 +4380,216 @@
   },
   "accuracy_focus": {
    "nome": "Foco de precisão",
-   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}."
+   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}.",
+   "ef": [
+    {
+     "at": 1,
+     "dn": -1
+    },
+    {
+     "at": 1
+    },
+    {
+     "at": 2
+    },
+    {
+     "at": 3
+    }
+   ]
   },
   "ossus_lens": {
    "nome": "Lente de Ossus",
-   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}."
+   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}.",
+   "ef": [
+    {
+     "at": 1,
+     "dn": -1
+    },
+    {
+     "at": 1
+    },
+    {
+     "at": 2
+    },
+    {
+     "at": 3
+    }
+   ]
   },
   "contoured_grip": {
    "nome": "Cabo anatômico",
-   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}."
+   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}.",
+   "ef": [
+    {
+     "at": 1,
+     "dn": -1
+    },
+    {
+     "at": 1
+    },
+    {
+     "at": 2
+    },
+    {
+     "at": 3
+    }
+   ]
   },
   "amplifying_barrel": {
    "nome": "Cano amplificador",
-   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}."
+   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}.",
+   "ef": [
+    {
+     "dn": 1,
+     "at": -1
+    },
+    {
+     "dn": 1
+    },
+    {
+     "dn": 2
+    },
+    {
+     "dn": 3
+    }
+   ]
   },
   "adegan_crystal": {
    "nome": "Cristal Adegan",
-   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}."
+   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}.",
+   "ef": [
+    {
+     "dn": 1,
+     "at": -1
+    },
+    {
+     "dn": 1
+    },
+    {
+     "dn": 2
+    },
+    {
+     "dn": 3
+    }
+   ]
   },
   "neutronium_edge": {
    "nome": "Fio de neutrônio",
-   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}."
+   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}.",
+   "ef": [
+    {
+     "dn": 1,
+     "at": -1
+    },
+    {
+     "dn": 1
+    },
+    {
+     "dn": 2
+    },
+    {
+     "dn": 3
+    }
+   ]
   },
   "ostrine_splitter": {
    "nome": "Divisor de ostrina",
-   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (ácido, frio, fogo, elétrico, venenoso ou sônico)."
+   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (ácido, frio, fogo, elétrico, venenoso ou sônico).",
+   "ef": [
+    {
+     "dd": "1d4"
+    },
+    {
+     "dd": "1d6"
+    },
+    {
+     "dd": "1d8"
+    }
+   ]
   },
   "ostrine_edge": {
    "nome": "Fio de ostrina",
-   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (ácido, frio, fogo, elétrico, venenoso ou sônico)."
+   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (ácido, frio, fogo, elétrico, venenoso ou sônico).",
+   "ef": [
+    {
+     "dd": "1d4"
+    },
+    {
+     "dd": "1d6"
+    },
+    {
+     "dd": "1d8"
+    }
+   ]
   },
   "ostrine_crystal": {
    "nome": "Cristal de ostrina",
-   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (da Força, elétrico, necrótico, venenoso, psíquico ou sônico)."
+   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (da Força, elétrico, necrótico, venenoso, psíquico ou sônico).",
+   "ef": [
+    {
+     "dd": "1d4"
+    },
+    {
+     "dd": "1d6"
+    },
+    {
+     "dd": "1d8"
+    }
+   ]
   },
   "quantum_splitter": {
    "nome": "Divisor quântico",
-   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano."
+   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano.",
+   "ef": [
+    {
+     "dd": "1d4"
+    },
+    {
+     "dd": "1d6"
+    },
+    {
+     "dd": "1d8"
+    },
+    {
+     "dd": "1d10"
+    }
+   ]
   },
   "damind_crystal": {
    "nome": "Cristal Damind",
-   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano."
+   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano.",
+   "ef": [
+    {
+     "dd": "1d4"
+    },
+    {
+     "dd": "1d6"
+    },
+    {
+     "dd": "1d8"
+    },
+    {
+     "dd": "1d10"
+    }
+   ]
   },
   "serrated_edge": {
    "nome": "Fio serrilhado",
-   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano."
+   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano.",
+   "ef": [
+    {
+     "dd": "1d4"
+    },
+    {
+     "dd": "1d6"
+    },
+    {
+     "dd": "1d8"
+    },
+    {
+     "dd": "1d10"
+    }
+   ]
   },
   "aratech_recycler_core": {
    "nome": "Núcleo reciclador Aratech",
@@ -2899,11 +4657,52 @@
   },
   "multispectral_optics": {
    "nome": "Óptica multiespectral",
-   "r": "Pela mira, você tem visão verdadeira até o alcance longo da arma e enxerga quem está obscurecido. Também dá +2 no ataque."
+   "r": "Pela mira, você tem visão verdadeira até o alcance longo da arma e enxerga quem está obscurecido. Também dá +2 no ataque.",
+   "ef": {
+    "at": 2
+   }
   },
   "precision_chamber": {
    "nome": "Câmara de precisão",
-   "r": "O alcance da arma aumenta {3/12|6/24|9/36|12/48|15/60|18/72} m."
+   "r": "O alcance da arma aumenta {3/12|6/24|9/36|12/48|15/60|18/72} m.",
+   "ef": [
+    {
+     "al": [
+      3,
+      12
+     ]
+    },
+    {
+     "al": [
+      6,
+      24
+     ]
+    },
+    {
+     "al": [
+      9,
+      36
+     ]
+    },
+    {
+     "al": [
+      12,
+      48
+     ]
+    },
+    {
+     "al": [
+      15,
+      60
+     ]
+    },
+    {
+     "al": [
+      18,
+      72
+     ]
+    }
+   ]
   },
   "rylith_power_core": {
    "nome": "Núcleo de energia de rylith",
@@ -2937,7 +4736,13 @@
   },
   "ghostfire_crystal": {
    "nome": "Cristal de fogo-fantasma",
-   "r": "Lâmina quase invisível e silenciosa: perde a propriedade luminosa e dá +2 no dano. Quem você ataca com ela não pode usar reações até o fim do turno."
+   "r": "Lâmina quase invisível e silenciosa: perde a propriedade luminosa e dá +2 no dano. Quem você ataca com ela não pode usar reações até o fim do turno.",
+   "ef": {
+    "dn": 2,
+    "sem": [
+     "lum"
+    ]
+   }
   },
   "helisaber_attachment": {
    "nome": "Acessório helissabre",
@@ -2949,7 +4754,18 @@
   },
   "krayt_dragon_pearl": {
    "nome": "Pérola de dragão krayt",
-   "r": "{+1|+2|+3} no dano com a arma e com os poderes da Força que a usam como foco (num só alvo, se o poder atingir vários)."
+   "r": "{+1|+2|+3} no dano com a arma e com os poderes da Força que a usam como foco (num só alvo, se o poder atingir vários).",
+   "ef": [
+    {
+     "dn": 1
+    },
+    {
+     "dn": 2
+    },
+    {
+     "dn": 3
+    }
+   ]
   },
   "magnetic_lock_grip": {
    "nome": "Cabo de trava magnética",
@@ -3009,27 +4825,75 @@
   },
   "mighty_athlete_package": {
    "nome": "Pacote do atleta",
-   "r": "Pede Força 15. A Força e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Força. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Força 15. A Força e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Força. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "for": [
+      1,
+      1
+     ]
+    }
+   }
   },
   "daring_acrobat_package": {
    "nome": "Pacote do acrobata",
-   "r": "Pede Destreza 15. A Destreza e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Destreza. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Destreza 15. A Destreza e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Destreza. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "des": [
+      1,
+      1
+     ]
+    }
+   }
   },
   "indomitable_fortress_package": {
    "nome": "Pacote da fortaleza",
-   "r": "Pede Constituição 15. A Constituição e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Constituição. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Constituição 15. A Constituição e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Constituição. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "con": [
+      1,
+      1
+     ]
+    }
+   }
   },
   "quick_savant_package": {
    "nome": "Pacote do gênio",
-   "r": "Pede Inteligência 15. A Inteligência e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Inteligência. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Inteligência 15. A Inteligência e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Inteligência. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "int": [
+      1,
+      1
+     ]
+    }
+   }
   },
   "wise_sage_package": {
    "nome": "Pacote do sábio",
-   "r": "Pede Sabedoria 15. A Sabedoria e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Sabedoria. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Sabedoria 15. A Sabedoria e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Sabedoria. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "sab": [
+      1,
+      1
+     ]
+    }
+   }
   },
   "charming_noble_package": {
    "nome": "Pacote do nobre",
-   "r": "Pede Carisma 15. O Carisma e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Carisma. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+   "r": "Pede Carisma 15. O Carisma e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Carisma. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1.",
+   "fx": {
+    "mais": {
+     "car": [
+      1,
+      1
+     ]
+    }
+   }
   },
   "czerka_variable_claw_hand_multitool": {
    "nome": "Mão-garra multiferramenta Czerka",
@@ -3069,7 +4933,12 @@
   },
   "hardy_torso_prosthesis": {
    "nome": "Torso protético resistente",
-   "r": "Substitui o torso. A CON passa a ser 13, se for menor, e você tem vantagem nas salvaguardas contra veneno. Efeito colateral: um 1 natural na salvaguarda de CON contra exaustão dá 2 níveis, e não 1."
+   "r": "Substitui o torso. A CON passa a ser 13, se for menor, e você tem vantagem nas salvaguardas contra veneno. Efeito colateral: um 1 natural na salvaguarda de CON contra exaustão dá 2 níveis, e não 1.",
+   "fx": {
+    "set": {
+     "con": 13
+    }
+   }
   },
   "hawkeye_ocular_package": {
    "nome": "Pacote ocular olho de águia",
@@ -3097,7 +4966,12 @@
   },
   "intuitive_facial_prosthesis": {
    "nome": "Prótese facial intuitiva",
-   "r": "Substitui o rosto. A INT passa a ser 13, se for menor, e você soma metade da proficiência aos testes de INT que ainda não a usam. Efeito colateral: um 1 natural numa salvaguarda de INT tira a proficiência dos seus testes até o começo do seu próximo turno."
+   "r": "Substitui o rosto. A INT passa a ser 13, se for menor, e você soma metade da proficiência aos testes de INT que ainda não a usam. Efeito colateral: um 1 natural numa salvaguarda de INT tira a proficiência dos seus testes até o começo do seu próximo turno.",
+   "fx": {
+    "set": {
+     "int": 13
+    }
+   }
   },
   "iridonian_grav_lev_arm": {
    "nome": "Braço gravitacional iridoniano",

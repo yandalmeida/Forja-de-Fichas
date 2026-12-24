@@ -396,6 +396,7 @@ function treinoDe(ficha) {
 function armaBase(nome) {
   if (nome && typeof nome === 'object') {
     if (nome.base) return nome.base;
+    if (nome.swk) return null; // arma do SW5e: "Pistola blaster" não é a Pistola do D&D
     nome = nome.nome;
   }
   return (
@@ -407,6 +408,7 @@ function armaBase(nome) {
 function profArma(ficha, contas, w) {
   if (w.profMan !== undefined && w.profMan !== '') return !!w.profMan;
   if (w.profMan === undefined && w.prof === false) return false;
+  if (w.swk) return true; // arma do SW5e: a proficiência já foi decidida pela classe (swProficiente)
   const treino = (contas && contas.tr) || treinoDe(ficha),
     base = armaBase(w);
   if (!base) return true;
@@ -1084,16 +1086,29 @@ function danosExtrasHTML(ficha, contas) {
     `</div>`
   );
 }
+/* { a: atributo, pr: proficiente, hit, dmg: dano para mostrar, rola: dano para os dados, crit: margem de crítico, notas } */
 function contaDoAtaque(ficha, w, contas) {
-  const fl = w.flag,
-    a = w.attr && w.attr !== 'auto' ? w.attr : fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
+  const fl = w.flag;
+  const automatico = fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
+  const a = w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || automatico;
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? contas.ft.duelo : 0,
     bA = itemFunciona(w) ? +w.bonus || 0 : 0,
     bD = itemFunciona(w) ? bonusDeDanoDe(w) : 0,
     db = contas.m[a] + bD + duo + (fl === 'f' ? contas.wuju : 0);
+  const sw = swContaDaArma(ficha, w, a, contas); // modificações e propriedades do SW5e (zerado nas outras fichas)
   const pr = profArma(ficha, contas, w),
     mb = municaoBonus(ficha, w),
-    dT = db + mb;
-  return { a, pr, hit: contas.m[a] + (pr ? contas.pb : 0) + bA + mb + (dist ? contas.ft.atkDist : 0), dmg: w.dado + (dT ? comSinal(dT) : '') };
+    dT = db + mb + sw.dn;
+  const resto = sw.dados.map(d => '+' + d).join('') + (dT ? comSinal(dT) : '');
+  const crit = Math.max(2, (contas.crit || 20) - sw.afiada);
+  return {
+    a,
+    pr,
+    hit: contas.m[a] + (pr ? contas.pb : 0) + bA + mb + sw.at + (dist ? contas.ft.atkDist : 0),
+    dmg: w.dado + resto,
+    rola: swDadoDaArma(w.dado, sw) + resto,
+    crit,
+    notas: swNotasDaArma(sw, crit)
+  };
 }

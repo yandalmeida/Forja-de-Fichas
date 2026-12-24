@@ -1,0 +1,1 @@
+- 2026-12-24 — SW5e, automação, leva 1 (conta 3): instalar modificações em armas, armaduras e escudos; ataque, dano, crítico, alcance e atributos somados na ficha; brutal, afiada, viciosa, pesada e potente valem nas rolagens; armas do SW5e não são mais confundidas com as de nome parecido do D&D.
