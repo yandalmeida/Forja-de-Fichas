@@ -13,5 +13,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | organizacao | livre (publicado até 2026.12.27-e). Aviso às contas 2 e 3: `mod/mesa/900-acoes.js` e `mod/ficha/900-acoes.js` agora são 900 a 903, por assunto; a `999-ponte.js` não tem mais lista de nomes; rode também `node testes/modulos.js` |
 | sw5e | conta 3 · claude/sw5e-expandido · 2026-12-24 11h (itens aprimorados e modificações) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
-| design | conta 1 · claude/visual-otimizacao · 24/12/2026 (**na fila com a 2026.12.27-f**; a próxima é a -g). O CSS agora tem escala de medidas: `docs/guia-visual.md` e `node testes/medidas.js` |
+| design | livre (publicado até 2026.12.27-f). O CSS agora tem escala de medidas: `docs/guia-visual.md` e `node testes/medidas.js` |
 | modernizacao | livre |
