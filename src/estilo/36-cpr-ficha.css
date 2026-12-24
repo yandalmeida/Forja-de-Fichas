@@ -15,7 +15,7 @@
 .cpflay{margin-top:4px}.cpmain{min-width:0}.cpmain>.tabs{margin-top:0}
 /* cartões que recolhem tocando no título */
 .card.cprcl{position:relative}.card.cprcl>h3{cursor:pointer;user-select:none;padding-right:26px}
-.card.cprcl>h3::after{content:'';position:absolute;right:20px;top:22px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;opacity:.6}
+.card.cprcl>h3::after{content:'';position:absolute;right:4px;top:calc(50% - 6px);width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;opacity:.6}
 .card.cprcl>h3:hover::after{opacity:1}.card.cprcl.min>h3::after{transform:rotate(-45deg)}
 .card.cprcl>h3:focus-visible{outline:2px solid var(--sup);outline-offset:3px;border-radius:8px}
 .cplado .fl-st.cplv-st{grid-template-columns:repeat(3,1fr)}

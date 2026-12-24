@@ -1,0 +1,1 @@
+- 24/12/2026 (conta 1): avaliação com a conta do dono; corrigidos títulos borrados, aba Magias, nomes de tokens de longe, aba ao trocar de mesa e hub no celular.

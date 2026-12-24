@@ -75,6 +75,7 @@ body[data-forja] #hubFundo{display:block}
 .hubSecao{padding:22px}
 .hubSecao+.hubSecao{margin-top:24px}
 .hubSecao h2{font-size:22px;font-weight:700;margin:0 0 4px}
+.hubSecao h2:not(:has(+p)){margin-bottom:14px}
 .hubSecao>p{color:var(--hubMudo);margin:0 0 16px}
 
 /* destaque: a mesa para continuar */
@@ -92,7 +93,7 @@ body[data-forja] #hubFundo{display:block}
 .hubMesaLinha{display:flex;align-items:center;gap:8px;border-top:1px solid var(--hubLinha)}
 .hubMesaLinha:first-child{border-top:0}
 .hubMesaLinha .hubMesa{flex:1;border-top:0}
-.hubMesaAnuncio{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;color:var(--hubMudo);border:1px dashed var(--hubLinha)}
+.hubMesaAnuncio{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;color:inherit;border:1px solid var(--hubLinha)}
 .hubMesaAnuncio:hover,.hubMesaAnuncio:focus-visible{color:var(--hubForja);border-color:var(--hubForja)}
 .hubMesa{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:14px;align-items:center;
   padding:14px 6px;border-top:1px solid var(--hubLinha)}
@@ -368,7 +369,7 @@ label.grupoAmigo .hubAv{display:grid;place-items:center;line-height:1}
 .meuMedalhas:hover,.meuMedalhas:focus-visible{border-color:var(--hubForja)}
 .meuMedalhas>span{display:flex;align-items:center}
 .meuMedalhas>span>small{margin-left:6px;color:var(--hubMudo);font-weight:700}
-.meuMedalhas b{font-size:14px}
+.meuMedalhas b,.meuMedalhas em,.meuMedalhas small{white-space:nowrap}.meuMedalhas b{font-size:14px}
 .meuMedalhas em{font-style:normal;margin-left:auto;font-size:13px;font-weight:700;color:var(--hubForja)}
 .medalhaMini{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#15132d;border:2px solid var(--hubCartao,#1d1a38);margin-left:-6px}
 .medalhaMini:first-child{margin-left:0}
@@ -390,3 +391,4 @@ label.grupoAmigo .hubAv{display:grid;place-items:center;line-height:1}
 .medalhaEscolha[aria-pressed=true] .medalha{border-color:var(--hubForja,var(--acc));box-shadow:0 0 0 2px var(--hubForja,var(--acc))}
 .medalhaPainel{max-height:46vh;overflow:auto;padding:2px}
 .hubBt[aria-busy=true],#contaBtn[aria-busy=true],.hubPorta[aria-busy=true]{opacity:.7;cursor:progress}
+@media (max-width:420px){.meuStatus{flex-wrap:nowrap}.meuStatus button{flex:1 1 auto;justify-content:center;gap:6px;padding:6px 8px;white-space:nowrap}.meuMedalhas{gap:8px;padding:8px 10px}}

@@ -58,6 +58,15 @@ fundos animados podem ser mais leves no celular.
 - **Medidas do CSS:** de 50 tamanhos de letra para 14, de 30 cantos para 7, sombras comuns em 3 (`--sombra1..3`). Escala em `docs/guia-visual.md`, conferida por
   `testes/medidas.js`. Conferido antes e depois em 35 telas, em 1366, 390 e 360 px, sem corte novo.
 - Painel do token no celular: botões numa linha só ("Ficha" no lugar de "Minha ficha").
+### Avaliação com a conta do dono (conta 1, 24/12/2026)
+Só leitura, na versão 2026.12.27-f: página principal, mesas de D&D e de Cyberpunk em que ele é mestre, ficha de paladino 8. Corrigido:
+- **Letras sem negrito** (Bebas, Audiowide, Medieval...) eram engrossadas pelo navegador e borravam: `font-synthesis-weight:none` no `:root`.
+- **Aba Magias** (`.cols.magias`): a coluna da CD e dos espaços acompanha a lista. O aviso de armadura sem treino entrou nessa coluna.
+- **Tokens de longe:** abaixo de 7 px o nome some (`#mundo.longe`, `ajustaNomesDeLonge`) e aparece legível no selecionado, no da vez e sob o mouse.
+- **Trocar de mesa** abre na aba Mesa (`ultimaMesaAberta`); antes abria na última aba da outra mesa.
+- Ficha: Descanso longo, Beber e Usar sem cor cheia; seta de recolher na altura do título. Hub no celular: status e medalhas em uma linha.
+- **Mesa cheia** (CPU 4x mais lenta): com 100 tokens, arrastar a 60 quadros por segundo e zoom a ~30. Não precisa mexer.
+- **Para o dono decidir:** topo curto da mesa (o da aba Mapa) em todas as abas.
 - Falta: as larguras em que a tela muda (28 valores; mexe no layout, fazer tela a tela) e os estilos escritos no JavaScript.
 
 ## Falta

@@ -136,6 +136,8 @@ function mesaFechaLocal() {
 }
 /* trocarModo: abrir a mesa leva o site para o sistema dela. Ao recarregar a página com uma mesa guardada, só troca se a pessoa
    estiver na tela da mesa; na tela inicial o sistema escolhido por ela continua valendo */
+/* trocar de mesa começa na aba Mesa; voltar para a mesma continua onde a pessoa estava */
+let ultimaMesaAberta = '';
 async function abreMesa(id, trocarModo = true) {
   try {
     let resposta = await SUPABASE.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id', id).maybeSingle();
@@ -146,6 +148,8 @@ async function abreMesa(id, trocarModo = true) {
     }
     if (resposta.error || !resposta.data) throw 0;
     SESSAO = { ...resposta.data, souMestre: resposta.data.mestre === usuarioLogado.id, semTema, fundo: null };
+    if (ultimaMesaAberta && ultimaMesaAberta !== SESSAO.id) abaDaSessao = 'mesa';
+    ultimaMesaAberta = SESSAO.id;
     if (trocarModo && mundoDaMesa(SESSAO) !== modoDoSite()) {
       PERFIL.sis = mundoDaMesa(SESSAO);
       guardaPerfil();

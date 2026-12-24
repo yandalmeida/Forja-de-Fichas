@@ -622,14 +622,14 @@ function abaMagiasHTML(ficha, contas) {
       `<div class="info" style="margin-bottom:12px">Nenhuma classe conjuradora nesta ficha. Magias de talentos (como Iniciado` +
       ` em Magia) podem ser adicionadas pela aba Características ou pelo catálogo.</div>`;
   html +=
-    `<div class="cols"><div class="grid">` +
-    contas.casters.map(x => cartaoDoConjuradorHTML(ficha, contas, dc0, x)).join('') +
-    `\n  ${espacosDeMagiaHTML(ficha, contas)}\n  ${magiaDePactoHTML(ficha, contas)}</div>\n  ` +
+    `<div class="cols magias"><div class="grid">` +
     (contas.penFD
       ? `<div class="info" style="border-left:4px solid var(--acc);margin-bottom:12px">⚠ Você está usando` +
         ` armadura${contas.trEsc && !contas.trArm ? ' (escudo)' : ''} sem treino e não pode conjurar magias enquanto estiver` +
         ` com ela.</div>`
       : '') +
+    contas.casters.map(x => cartaoDoConjuradorHTML(ficha, contas, dc0, x)).join('') +
+    `\n  ${espacosDeMagiaHTML(ficha, contas)}\n  ${magiaDePactoHTML(ficha, contas)}</div>\n  ` +
     `\n  <div class="card"><h3>${ehSw(ficha) ? 'Poderes conhecidos' : 'Lista de magias'} ` +
     `<button class="btn sm pri" data-a="catmag">+ Catálogo</button></h3><div class="mgbar">` +
     `<input id="mg-q" type="search" placeholder="${ehSw(ficha) ? 'Procurar poder' : 'Procurar magia'}"` +
@@ -839,7 +839,7 @@ function abaCombateHTML(ficha, contas) {
     ` continuam sendo somados a partir dele.</p></details>\n  ${testesDeMorteHTML(ficha)}\n  ` +
     `<div><label>Dados de vida</label><div class="grid" style="gap:6px">${hds}</div></div>\n  <div class="row">` +
     `<button class="btn" data-a="curto">Descanso curto</button>` +
-    `<button class="btn pri" data-a="longo">Descanso longo</button></div>` +
+    `<button class="btn" data-a="longo">Descanso longo</button></div>` +
     `</div>\n  ${recursosHTML(ficha, contas)}\n  ${formaHTML(ficha, contas)}\n  ${transformacaoHTML(ficha, contas)}\n ` +
     ` ${petiscoHTML(ficha, contas)}\n  ${masmorraHTML(ficha, contas)}\n  ${defesaEspecieHTML(ficha)}\n  <div class="card">` +
     `<h3>Defesa</h3><div class="mini"><div><label for="f-ar">Armadura vestida</label><select id="f-ar" data-defsel="arm">` +

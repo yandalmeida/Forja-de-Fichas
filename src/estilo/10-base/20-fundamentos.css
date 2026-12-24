@@ -2,6 +2,8 @@
 :root{--sombra1:0 1px 3px rgb(0 0 0/.5);--sombra2:0 8px 24px light-dark(rgb(0 0 0/.2),rgb(0 0 0/.4));--sombra3:0 18px 50px light-dark(rgb(0 0 0/.25),rgb(0 0 0/.5))}
 :root{color-scheme:light dark;--bg:light-dark(#f3ece2,#16100e);--panel:light-dark(#fffaf3,#211816);--panel2:light-dark(#ebe0d1,#2c201d);--ink:light-dark(#1f1715,#f2e8dd);--mute:light-dark(#6b5b53,#b09d93);--line:light-dark(#dccdbb,#3b2c28);--acc:light-dark(#b0172d,#ea5567);--ok:light-dark(#1b7048,#35a874);--accInk:#fff;--sup:light-dark(#1c6c66,#55b9ad);--gold:light-dark(#9a6a08,#ecbc52);--r:14px;--ff:Ic,'Cinzel',Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* letra sem negrito próprio (Bebas, Audiowide, Medieval...) fica no peso dela: engrossada pelo navegador, borrava os títulos */
+:root{font-synthesis-weight:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Ic,var(--fb,Manrope),system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:var(--ff);line-height:1.1;margin:0;font-weight:700}

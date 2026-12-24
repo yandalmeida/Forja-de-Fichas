@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-24",
+ "titulo": "Magias, mapa e página principal mais fáceis de usar",
+ "melhor": [
+  "Aba Magias: a CD e os espaços de magia continuam na tela enquanto você desce a lista.",
+  "Mapa visto de longe: os nomes miúdos somem, e o do token selecionado ou da vez aparece em tamanho legível.",
+  "Página principal no celular: status e medalhas cabem em uma linha.",
+  "Ficha: o botão Descanso longo não chama mais atenção do que os ataques."
+ ],
+ "corrigido": [
+  "Algumas letras de título, como a Pichação da Rua, apareciam borradas.",
+  "Entrar em outra mesa abria na última aba usada na mesa anterior."
+ ]
+}

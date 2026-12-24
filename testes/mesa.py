@@ -595,6 +595,8 @@ with sync_playwright() as p:
     ok('removido: some da mesa e aparece na lista',E(G,'membrosDaMesa.length')==1 and G.locator('[data-a=seslibera]').count()==1,G.locator('#sesMesa').inner_text());G.screenshot(path=os.path.join(SAIDA,'7.png'))
     E(P,'puxaMembros()');W(400);ok('app do removido fecha a mesa',E(P,'SESSAO===null'))
     G.click('[data-a=seslibera]');W(500);ok('liberar tira da lista',G.locator('[data-a=seslibera]').count()==0 and len(G.evaluate('()=>JSON.parse(localStorage.DB).sessao_bloqueios'))==0)
+    r=G.evaluate("(async()=>{const id=SESSAO.id;abaDaSessao='imagens';await abreMesa(id);const mesma=abaDaSessao;ultimaMesaAberta='outra';await abreMesa(id);return [mesma,abaDaSessao]})()");ok('voltar para a mesma mesa mantém a aba; mesa diferente abre na Mesa',r==['imagens','mesa'],r)
+    r=G.evaluate("(async()=>{act.sesaba({dataset:{v:'mapa'}});const l=async z=>{MAPA.vw.z=z;aplicaVista();await new Promise(r=>setTimeout(r,150));return document.querySelector('#mundo').classList.contains('longe')};return [await l(1),await l(.3)]})()");ok('mapa de longe: nomes miúdos somem',r==[False,True],r)
     ok('sem erros de pagina',not errs,errs);b.close()
 print(F)
 sys.exit(1 if F[1] or F[0]<400 else 0)

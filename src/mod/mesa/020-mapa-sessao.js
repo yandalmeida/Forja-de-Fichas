@@ -835,6 +835,14 @@ function mapaGradeCaixaHTML() {
   );
 }
 /* ---- desenho ---- */
+/* Mapa visto de longe: o nome dos tokens ficaria com 4 ou 5 px, só um risco preto. Abaixo de 7 px ele some, e aparece em tamanho legível
+   no token selecionado, no da vez e naquele sob o mouse (60-telas.css, #mundo.longe). */
+function ajustaNomesDeLonge(mundo) {
+  const letra = Math.max(9, tamanhoDaCelula() * 0.2) * MAPA.vw.z;
+  const longe = letra < 7;
+  mundo.classList.toggle('longe', longe);
+  if (longe) mundo.style.setProperty('--nomeDeLonge', (12 / MAPA.vw.z).toFixed(1) + 'px');
+}
 function aplicaVista() {
   mandaParaTv();
   const mu = $('#mundo');
@@ -843,6 +851,7 @@ function aplicaVista() {
   if (MAPA.rg || Object.values(MAPA.rgOut).some(Boolean)) desenhaMapaRegua();
   clearTimeout(MAPA.objT);
   MAPA.objT = setTimeout(() => {
+    if (mu) ajustaNomesDeLonge(mu);
     if (MAPA.ad || [...OBJETOS_DA_MESA.m.values()].some(o => o.tipo === 'area' || o.tipo === 'nota')) desenhaMapaObjetos();
     if (MAPA.murAb || [...OBJETOS_DA_MESA.m.values()].some(o => o.tipo === 'muro')) desenhaMapaMuros();
   }, 60);

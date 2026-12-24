@@ -471,9 +471,9 @@ function itemLinhaHTML(ficha, item, i) {
       : '') +
     (rq ? `<button class="chip ${item.sint ? 'on' : ''}" data-a="itsint" data-v="${i}">${item.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : '') +
     (doCatalogo.uso
-      ? `<button class="btn sm pri" data-a="itusar" data-v="${i}">Beber</button>`
+      ? `<button class="btn sm" data-a="itusar" data-v="${i}">Beber</button>`
       : doCatalogo.dano || doCatalogo.cd
-        ? `<button class="btn sm pri" data-a="italq" data-v="${i}">Usar</button>`
+        ? `<button class="btn sm" data-a="italq" data-v="${i}">Usar</button>`
         : '') +
     (item.max
       ? `<div class="step">` +

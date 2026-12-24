@@ -158,6 +158,15 @@ with sync_playwright() as p:
     a.locator('#lista .vida').click()
     a.wait_for_timeout(600)
     ok('cartão: clicar em qualquer parte continua abrindo', a.evaluate('location.hash').startswith('#ficha'), a.evaluate('location.hash'))
+    # aba Magias: a CD e os espaços acompanham a lista comprida
+    a.evaluate("()=>{const f=arrumaFicha(fichaDeExemplo('paladino',8,'','14',17));f.id='zpal';f.nome='Yan';for(let i=0;i<30;i++)f.magias.push({n:'M'+i,nv:1,prep:false,cls:'paladino'});fichas.zpal=f;abreFicha('zpal')}")
+    a.wait_for_timeout(900)
+    a.evaluate("document.querySelector('#v-ficha [data-a=tab][data-v=magias]').click()")
+    a.wait_for_timeout(400)
+    a.evaluate('scrollTo(0,1200)')
+    a.wait_for_timeout(400)
+    ok('Magias: os espaços continuam à vista ao descer a lista', a.evaluate("(r=>r.top>=0&&r.bottom<=innerHeight)(document.querySelector('.cols.magias .pips').getBoundingClientRect())"))
+    ok('títulos: letra sem negrito não é engrossada pelo navegador', a.evaluate("getComputedStyle(document.querySelector('h3')).fontSynthesis").find('weight') < 0)
     ok('avisos, Nova ficha, Oficina e Sessões: sem erros', not a.erros, a.erros)
     navegador.close()
 

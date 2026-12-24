@@ -56,6 +56,7 @@ body.semrolar{overflow:hidden}
 .tok .tkca{position:absolute;right:-10%;bottom:30%;width:1.7em;height:1.7em;border-radius:50%;background:#3b5ba9;border:2px solid #fff;color:#fff;font-weight:800;font-size:.85em;display:grid;place-items:center;pointer-events:none;box-shadow:var(--sombra1)}
 .tok .tkcd{position:absolute;left:50%;top:-10%;transform:translateX(-50%);display:flex;gap:1px;pointer-events:none;white-space:nowrap}.tok .tkcd i{font-style:normal;background:rgb(0 0 0/.7);border-radius:50%;width:1.5em;height:1.5em;display:grid;place-items:center;font-size:.85em;position:relative}.tok .tkcd sub{position:absolute;right:-2px;bottom:-2px;font-size:.7em;color:#fff;font-weight:800}
 .tok.hpb .tkn{margin-top:calc(.7em + 2px)}
+#mundo.longe .tkn{display:none}#mundo.longe .tok:is(.sel,.vez,:hover) .tkn{display:block;font-size:var(--nomeDeLonge);max-width:none;z-index:9}
 #mapaFog{position:absolute;left:0;top:0;pointer-events:none}
 .tok.sel .tkr{outline:3px solid #f5c542;outline-offset:2px}.tok.arr{z-index:5!important;filter:drop-shadow(0 8px 10px rgb(0 0 0/.5))}
 .mpdica{position:absolute;left:50%;transform:translateX(-50%);top:10px;width:fit-content;text-align:center;max-width:calc(100% - 20px);background:rgb(0 0 0/.7);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none}
