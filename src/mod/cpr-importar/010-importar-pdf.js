@@ -407,6 +407,96 @@ const cpImportaNumero = v => {
     .match(/-?\d+/);
   return m ? +m[0] : null;
 };
+function rotulosDoFluxovida(pt) {
+  return pt
+    ? {
+        origem: 'ORIGENS CULTURAIS',
+        personalidade: 'PERSONALIDADE',
+        roupa: 'ESTILO DAS ROUPAS',
+        cabelo: 'ESTILO DO CABELO',
+        valoriza: 'O QUE VOCÊ MAIS VALORIZA?',
+        pessoas: 'QUAL A SUA OPINIAO EM RELAÇÃO A MAIORIA DAS PESSOAS?',
+        pessoa: 'PESSOA QUE MAIS VALORIZA',
+        posse: 'OBJETO QUE MAIS VALORIZA',
+        familia: 'ANTECENDENTE FAMILIAR',
+        ambiente: 'AMBIENTE DA SUA INFÂNCIA',
+        crise: 'TRAGÉDIA FAMILIAR',
+        objetivo: 'OBJETIVO DE VIDA'
+      }
+    : {
+        origem: 'Cultural Origins',
+        personalidade: 'Personality',
+        roupa: 'Clothing Style',
+        cabelo: 'Hairstyle',
+        valoriza: 'What Value Most',
+        pessoas: 'Feelings About People',
+        pessoa: 'Who Value Most',
+        posse: 'Valued Possession',
+        familia: 'Family Background',
+        ambiente: 'Childhood Env',
+        crise: 'Family Crisis',
+        objetivo: 'Life Goals'
+      };
+}
+function pecaDaFolhaCp(O, n, dados, parte, lado) {
+  const c = cpImportaAchaNoCatalogo(CPR.CYBER, n, CP_IMPORTA_APELIDOS.cyber),
+    np = c && c[0] === 'neuroport';
+  O.cyber.push({
+    n: c ? c[1] : n.replace(/^\w/, x => x.toUpperCase()),
+    k: c ? c[0] : '',
+    parte,
+    lado: lado || '',
+    hum: np ? 0 : c ? c[5] : 0,
+    custo: c ? c[4] : 0,
+    nt: [c && cpNomeSimples(c[1]) !== cpNomeSimples(n) ? 'Na folha: ' + n : '', dados].filter(Boolean).join(' · ') || (c ? c[7] : '')
+  });
+}
+function partesDoCorpoNaFolha(pt) {
+  return pt
+    ? [
+        ['CIBERÁUDIO', 3, 1, 'Ciberáudio', 'cyberaudio', 1],
+        ['CIBERÓPTICO', 3, 4, 'Ciberóptico', 'cyberolho', 2],
+        ['CIBERBRAÇO ESQUERDO', 4, 7, 'Ciberbraço', 'cyberbraco', 3],
+        ['CIBERPERNA ESQUERDA', 3, 11, 'Ciberperna', 'cyberperna', 4],
+        ['EQUIPAMENTO NEURAL', 5, 14, 'Neural', 'link_neural', 8],
+        ['CIBERÓPTICO DIREITO', 3, 19, 'Ciberóptico', 'cyberolho', 7],
+        ['CIBERBRAÇO DIREITO', 4, 22, 'Ciberbraço', 'cyberbraco', 6],
+        ['CIBERPERNA DIREITA', 3, 26, 'Ciberperna', 'cyberperna', 5],
+        ['CYBERWARE INTERNO', 7, 29, 'Interno'],
+        ['CYBERWARE EXTERNO', 7, 36, 'Externo'],
+        ['CIBERMODA', 7, 43, 'Cibermoda'],
+        ['BORGWARE', 7, 50, 'Borgware']
+      ]
+    : [
+        ['Audio', 3, 'A Data', 'Ciberáudio', 'cyberaudio', 'Audio Box'],
+        ['L Eye', 3, 'LE Data', 'Ciberóptico', 'cyberolho', 'L Eye Box'],
+        ['R Eye', 3, 'RE Data', 'Ciberóptico', 'cyberolho', 'R Eye Box'],
+        ['L Arm', 4, 'LArm Data', 'Ciberbraço', 'cyberbraco', 'L Arm Box'],
+        ['R Arm', 4, 'RArm Data', 'Ciberbraço', 'cyberbraco', 'R Arm Box'],
+        ['NLink', 5, 'NLink Data', 'Neural', 'link_neural', 'Link Box'],
+        ['L Leg', 3, 'L Leg Data', 'Ciberperna', 'cyberperna', 'L Leg Box'],
+        ['R Leg', 3, 'R Leg Data', 'Ciberperna', 'cyberperna', 'R Leg Box'],
+        ['IC', 7, 'ICD', 'Interno'],
+        ['EC', 7, 'ECD', 'Externo'],
+        ['FW', 7, 'FWD', 'Cibermoda'],
+        ['Borg', 7, 'BorgD', 'Borgware']
+      ];
+}
+function armadurasDaFolhaCp(V, pt, O, poe) {
+  if (pt) {
+    for (let i = 1; i <= 4; i++) {
+      const n = V('ARMADURA ' + i),
+        pb = cpImportaNumero(V('PB ' + i));
+      if (!n && !pb) continue;
+      const p = /cabe|head|capacete|elmo/.test(cpNomeSimples(n)) ? 'cabeca' : 'corpo';
+      if (O.armad[p]) continue;
+      poe(p, n, pb);
+    }
+  } else {
+    poe('cabeca', V('Head Armor'), cpImportaNumero(V('SPHead')));
+    poe('corpo', V('Body Armor'), cpImportaNumero(V('SPBody')));
+  }
+}
 function cpPdfCampos(D) {
   const V = n => {
       const c = D.c[telaDeImportar.M.soLetrasENumeros(n)];
@@ -524,63 +614,11 @@ function cpPdfCampos(D) {
     const a = cpImportaAchaNoCatalogo(CPR.ARMAD, n, CP_IMPORTA_APELIDOS.armad) || (pb ? CPR.ARMAD.find(x => x[2] === pb) : null);
     O.armad[p] = { k: a ? a[0] : '', n: (n || (a ? a[1] : '')).replace(/^\w/, x => x.toUpperCase()), pb: pb || (a ? a[2] : 0), pbAt: pb || (a ? a[2] : 0) };
   };
-  if (pt) {
-    for (let i = 1; i <= 4; i++) {
-      const n = V('ARMADURA ' + i),
-        pb = cpImportaNumero(V('PB ' + i));
-      if (!n && !pb) continue;
-      const p = /cabe|head|capacete|elmo/.test(cpNomeSimples(n)) ? 'cabeca' : 'corpo';
-      if (O.armad[p]) continue;
-      poe(p, n, pb);
-    }
-  } else {
-    poe('cabeca', V('Head Armor'), cpImportaNumero(V('SPHead')));
-    poe('corpo', V('Body Armor'), cpImportaNumero(V('SPBody')));
-  }
+  armadurasDaFolhaCp(V, pt, O, poe);
   /* cyberware: cada parte da folha, com os dados do lado; a caixinha marcada da parte é a peça base (cyberolho, cyberbraço...) */
-  const PARTES = pt
-    ? [
-        ['CIBERÁUDIO', 3, 1, 'Ciberáudio', 'cyberaudio', 1],
-        ['CIBERÓPTICO', 3, 4, 'Ciberóptico', 'cyberolho', 2],
-        ['CIBERBRAÇO ESQUERDO', 4, 7, 'Ciberbraço', 'cyberbraco', 3],
-        ['CIBERPERNA ESQUERDA', 3, 11, 'Ciberperna', 'cyberperna', 4],
-        ['EQUIPAMENTO NEURAL', 5, 14, 'Neural', 'link_neural', 8],
-        ['CIBERÓPTICO DIREITO', 3, 19, 'Ciberóptico', 'cyberolho', 7],
-        ['CIBERBRAÇO DIREITO', 4, 22, 'Ciberbraço', 'cyberbraco', 6],
-        ['CIBERPERNA DIREITA', 3, 26, 'Ciberperna', 'cyberperna', 5],
-        ['CYBERWARE INTERNO', 7, 29, 'Interno'],
-        ['CYBERWARE EXTERNO', 7, 36, 'Externo'],
-        ['CIBERMODA', 7, 43, 'Cibermoda'],
-        ['BORGWARE', 7, 50, 'Borgware']
-      ]
-    : [
-        ['Audio', 3, 'A Data', 'Ciberáudio', 'cyberaudio', 'Audio Box'],
-        ['L Eye', 3, 'LE Data', 'Ciberóptico', 'cyberolho', 'L Eye Box'],
-        ['R Eye', 3, 'RE Data', 'Ciberóptico', 'cyberolho', 'R Eye Box'],
-        ['L Arm', 4, 'LArm Data', 'Ciberbraço', 'cyberbraco', 'L Arm Box'],
-        ['R Arm', 4, 'RArm Data', 'Ciberbraço', 'cyberbraco', 'R Arm Box'],
-        ['NLink', 5, 'NLink Data', 'Neural', 'link_neural', 'Link Box'],
-        ['L Leg', 3, 'L Leg Data', 'Ciberperna', 'cyberperna', 'L Leg Box'],
-        ['R Leg', 3, 'R Leg Data', 'Ciberperna', 'cyberperna', 'R Leg Box'],
-        ['IC', 7, 'ICD', 'Interno'],
-        ['EC', 7, 'ECD', 'Externo'],
-        ['FW', 7, 'FWD', 'Cibermoda'],
-        ['Borg', 7, 'BorgD', 'Borgware']
-      ];
+  const PARTES = partesDoCorpoNaFolha(pt);
   O.cyber = [];
-  const peca = (n, dados, parte, lado) => {
-    const c = cpImportaAchaNoCatalogo(CPR.CYBER, n, CP_IMPORTA_APELIDOS.cyber),
-      np = c && c[0] === 'neuroport';
-    O.cyber.push({
-      n: c ? c[1] : n.replace(/^\w/, x => x.toUpperCase()),
-      k: c ? c[0] : '',
-      parte,
-      lado: lado || '',
-      hum: np ? 0 : c ? c[5] : 0,
-      custo: c ? c[4] : 0,
-      nt: [c && cpNomeSimples(c[1]) !== cpNomeSimples(n) ? 'Na folha: ' + n : '', dados].filter(Boolean).join(' · ') || (c ? c[7] : '')
-    });
-  };
+  const peca = (n, dados, parte, lado) => pecaDaFolhaCp(O, n, dados, parte, lado);
   PARTES.forEach(([b, q, d, parte, base, caixa]) => {
     const lado = /ESQUER|^L /.test(b) || b === 'CIBERÓPTICO' ? 'esq' : /DIREIT|^R /.test(b) ? 'dir' : '',
       L = [];
@@ -614,35 +652,7 @@ function cpPdfCampos(D) {
   if (mu && mu !== '0') linhas.push('Munição: ' + mu);
   O.equip = linhas.join('\n');
   /* Fluxovida, moradia e o resto */
-  const FL = pt
-    ? {
-        origem: 'ORIGENS CULTURAIS',
-        personalidade: 'PERSONALIDADE',
-        roupa: 'ESTILO DAS ROUPAS',
-        cabelo: 'ESTILO DO CABELO',
-        valoriza: 'O QUE VOCÊ MAIS VALORIZA?',
-        pessoas: 'QUAL A SUA OPINIAO EM RELAÇÃO A MAIORIA DAS PESSOAS?',
-        pessoa: 'PESSOA QUE MAIS VALORIZA',
-        posse: 'OBJETO QUE MAIS VALORIZA',
-        familia: 'ANTECENDENTE FAMILIAR',
-        ambiente: 'AMBIENTE DA SUA INFÂNCIA',
-        crise: 'TRAGÉDIA FAMILIAR',
-        objetivo: 'OBJETIVO DE VIDA'
-      }
-    : {
-        origem: 'Cultural Origins',
-        personalidade: 'Personality',
-        roupa: 'Clothing Style',
-        cabelo: 'Hairstyle',
-        valoriza: 'What Value Most',
-        pessoas: 'Feelings About People',
-        pessoa: 'Who Value Most',
-        posse: 'Valued Possession',
-        familia: 'Family Background',
-        ambiente: 'Childhood Env',
-        crise: 'Family Crisis',
-        objetivo: 'Life Goals'
-      };
+  const FL = rotulosDoFluxovida(pt);
   O.fluxo = {};
   for (const k in FL) {
     const v = V(FL[k]);

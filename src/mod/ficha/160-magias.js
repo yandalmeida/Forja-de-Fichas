@@ -584,6 +584,74 @@ function explosaoRepulsiva(f, magia, token) {
   const vale = (inv.includes('repuls') && rajada) || (inv.includes('repuls24') && +magia.nv === 0 && (magia.cls === 'bruxo' || rajada));
   return vale ? { src: token.id, emp: 1, mt: 3 } : null;
 }
+function rolaDanoDaMagia(lv, ficha, magia, d, aviso, dm, lab) {
+  try {
+    const al = SESSAO ? [...MAPA.alvos].filter(id => MAPA.toks.has(id)) : [],
+      mis = /^mísseis mágicos/i.test((d && d.n) || magia.nome) && al.length > 1;
+    let r,
+      vs = {};
+    if (mis) {
+      const nd = 2 + lv,
+        L = [];
+      let tot = 0;
+      for (let k = 0; k < nd; k++) {
+        const q = rolaExpressao('1d4+1');
+        L.push(q.total);
+        tot += q.total;
+        const id = al[k % al.length];
+        vs[id] = (vs[id] || 0) + q.total;
+      }
+      r = { total: tot, det: nd + ' dardos [' + L.join(', ') + '] divididos entre os alvos' };
+    } else r = rolaExpressao(dm);
+    if (al.length)
+      MAPA.dnPend = { alvos: al, v: r.total, vs, tipo: comMarcaNoTipo((d && d.tipo) || '', 'ms' + defesasIgnoradas(ficha, { mag: 1 })), de: magia.nome };
+    mostraRolagem({ label: lab + (d && d.tipo ? ' · ' + d.tipo : ''), total: r.total, det: r.det + aviso, aplica: al.length > 0 });
+  } catch (e) {
+    mostraRolagem({ label: lab, total: '✦', det: 'Conjurada' + aviso });
+  }
+}
+function anunciaCdDaMagia(d, nv, aviso, st, dm, lab, kind) {
+  const s = `CD ${st.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]]}`;
+  if (dm) {
+    try {
+      const r = rolaExpressao(dm);
+      mostraRolagem({
+        label: lab + ' · ' + s,
+        total: r.total,
+        det: r.det + (metadeNoSucesso(nv, d && d.n, d) === true ? ` · metade: ${Math.floor(r.total / 2)}` : '') + aviso
+      });
+    } catch (e) {}
+  } else mostraRolagem({ label: lab, total: 'CD ' + st.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]] + aviso });
+}
+function poeEfeitoDaMagia(magia, tkE, ef, efC, efM) {
+  const al =
+      ef.eu === 2
+        ? []
+        : [...MAPA.alvos].filter(id => {
+            const t = MAPA.toks.get(id);
+            return t && ladoDe(t) === (tkE ? ladoDe(tkE) : 'ali');
+          }),
+    me = tkE ? [tkE.id] : [];
+  pedeCondicoes(al.length ? al : me, efC, magia.nome, efM);
+  if (al.length) marcaAlvos([...MAPA.alvos].filter(id => !al.includes(id)));
+}
+function rolaCuraDaMagia(modo, lv, ficha, contas, magia, aviso, dm, lab) {
+  try {
+    // Curandeiro (2024): 1 nos dados de cura vira 2 (rola de novo, aqui como piso)
+    const r = rolaExpressao(dm, false, ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0),
+      vd = subclasseDe(ficha, 'clerigo') === 'vida' && nivelNaClasse(ficha, 'clerigo') >= (ficha.sis === '2014' ? 1 : 3) && +lv >= 1 ? 2 + +lv : 0,
+      cv = vd && nivelNaClasse(ficha, 'clerigo') >= 6,
+      tot = r.total + vd,
+      dv = vd ? ' +' + vd + ' (Discípulo da Vida)' : '';
+    const A_ = curaAlvos();
+    if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) calice(ficha, contas); // Forma Estrelada (190-subclasses-mesa)
+    if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) curaDoUnicornio(ficha, A_); // Pastor (40-ficha/192)
+    if (A_.length) {
+      MAPA.dnPend = { alvos: A_, v: tot, cura: 1, tipo: '', de: magia.nome, nv: lv, ...(cv ? { cv: 2 + +lv } : {}) };
+      mostraRolagem({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, aplica: true });
+    } else mostraRolagem({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, after: { kind: 'heal', v: tot } });
+  } catch (e) {}
+}
 function conjuraMagia(i, modo, lv) {
   const cmA = COMBATE.cmA != null ? COMBATE.cmA : $('#cm-area') ? $('#cm-area').checked : null;
   COMBATE.cmA = null;
@@ -763,34 +831,11 @@ function conjuraMagia(i, modo, lv) {
     return;
   }
   if (kind === 'CURA' && dm) {
-    try {
-      // Curandeiro (2024): 1 nos dados de cura vira 2 (rola de novo, aqui como piso)
-      const r = rolaExpressao(dm, false, ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0),
-        vd = subclasseDe(ficha, 'clerigo') === 'vida' && nivelNaClasse(ficha, 'clerigo') >= (ficha.sis === '2014' ? 1 : 3) && +lv >= 1 ? 2 + +lv : 0,
-        cv = vd && nivelNaClasse(ficha, 'clerigo') >= 6,
-        tot = r.total + vd,
-        dv = vd ? ' +' + vd + ' (Discípulo da Vida)' : '';
-      const A_ = curaAlvos();
-      if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) calice(ficha, contas); // Forma Estrelada (190-subclasses-mesa)
-      if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) curaDoUnicornio(ficha, A_); // Pastor (40-ficha/192)
-      if (A_.length) {
-        MAPA.dnPend = { alvos: A_, v: tot, cura: 1, tipo: '', de: magia.nome, nv: lv, ...(cv ? { cv: 2 + +lv } : {}) };
-        mostraRolagem({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, aplica: true });
-      } else mostraRolagem({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, after: { kind: 'heal', v: tot } });
-    } catch (e) {}
+    rolaCuraDaMagia(modo, lv, ficha, contas, magia, aviso, dm, lab);
     return;
   }
   if (efC && ef.eu && SESSAO) {
-    const al =
-        ef.eu === 2
-          ? []
-          : [...MAPA.alvos].filter(id => {
-              const t = MAPA.toks.get(id);
-              return t && ladoDe(t) === (tkE ? ladoDe(tkE) : 'ali');
-            }),
-      me = tkE ? [tkE.id] : [];
-    pedeCondicoes(al.length ? al : me, efC, magia.nome, efM);
-    if (al.length) marcaAlvos([...MAPA.alvos].filter(id => !al.includes(id)));
+    poeEfeitoDaMagia(magia, tkE, ef, efC, efM);
   } else if (efC && (efQ === 'sempre' || !ATRIBUTO_DA_SIGLA[kind]) && kind !== 'ATQ' && SESSAO && MAPA.alvos && MAPA.alvos.size) {
     pedeCondicoes([...MAPA.alvos], efC, magia.nome, efM);
   }
@@ -862,17 +907,7 @@ function conjuraMagia(i, modo, lv) {
     return;
   }
   if (ATRIBUTO_DA_SIGLA[kind]) {
-    const s = `CD ${st.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]]}`;
-    if (dm) {
-      try {
-        const r = rolaExpressao(dm);
-        mostraRolagem({
-          label: lab + ' · ' + s,
-          total: r.total,
-          det: r.det + (metadeNoSucesso(nv, d && d.n, d) === true ? ` · metade: ${Math.floor(r.total / 2)}` : '') + aviso
-        });
-      } catch (e) {}
-    } else mostraRolagem({ label: lab, total: 'CD ' + st.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]] + aviso });
+    anunciaCdDaMagia(d, nv, aviso, st, dm, lab, kind);
     return;
   }
   if (dm && d && destruicaoConjurada(ficha, magia, lv)) {
@@ -892,30 +927,7 @@ function conjuraMagia(i, modo, lv) {
     return;
   }
   if (dm) {
-    try {
-      const al = SESSAO ? [...MAPA.alvos].filter(id => MAPA.toks.has(id)) : [],
-        mis = /^mísseis mágicos/i.test((d && d.n) || magia.nome) && al.length > 1;
-      let r,
-        vs = {};
-      if (mis) {
-        const nd = 2 + lv,
-          L = [];
-        let tot = 0;
-        for (let k = 0; k < nd; k++) {
-          const q = rolaExpressao('1d4+1');
-          L.push(q.total);
-          tot += q.total;
-          const id = al[k % al.length];
-          vs[id] = (vs[id] || 0) + q.total;
-        }
-        r = { total: tot, det: nd + ' dardos [' + L.join(', ') + '] divididos entre os alvos' };
-      } else r = rolaExpressao(dm);
-      if (al.length)
-        MAPA.dnPend = { alvos: al, v: r.total, vs, tipo: comMarcaNoTipo((d && d.tipo) || '', 'ms' + defesasIgnoradas(ficha, { mag: 1 })), de: magia.nome };
-      mostraRolagem({ label: lab + (d && d.tipo ? ' · ' + d.tipo : ''), total: r.total, det: r.det + aviso, aplica: al.length > 0 });
-    } catch (e) {
-      mostraRolagem({ label: lab, total: '✦', det: 'Conjurada' + aviso });
-    }
+    rolaDanoDaMagia(lv, ficha, magia, d, aviso, dm, lab);
     return;
   }
   mostraRolagem({ label: 'Conjurou', total: '✦', det: esc(lab) + (modo === 'slot' || modo === 'pact' ? ` · espaço de ${lv}º gasto` : '') + aviso });

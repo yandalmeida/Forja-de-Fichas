@@ -521,6 +521,96 @@ function piMagiaF(s, nv) {
   });
   return m ? m.n : '';
 }
+function leLinhaDeTraco(D, rot, q) {
+  const x = rot(q.t, q.rot).match(/^([^:\n]{3,60}): ([\s\S]{12,})$/);
+  if (x && /^(sentidos?|senses?)$/i.test(x[1]) && !x[2].replace(/(percep[cç][aã]o passiva|passive perception)\W*\d*\W*/i, '').trim()) return false;
+  if (!x || /^(sentidos?|senses?|desafio|challenge)/i.test(x[1])) return true;
+  (D.car = D.car || []).push({
+    n: x[1].trim(),
+    t: x[2]
+      .replace(/ · /g, ' ')
+      .replace(/\bresit/gi, m => m[0] + 'esist')
+      .replace(/(\bimun[^.;]*?),?\s+e\s+(?=(?:sou |tenho )?resist)/gi, '$1; ')
+      .trim()
+  });
+  return false;
+}
+function leCaixaMarcada(D, ca, put, PK) {
+  D.t.forEach(i => {
+    if (i.p !== ca.q.p || !PK(i.s)) return;
+    const m = i.x + i.w / 2,
+      v = D.t
+        .filter(
+          z =>
+            z.p === i.p &&
+            i.y - z.y > 2 &&
+            i.y - z.y < i.h * 2.2 &&
+            Math.abs(z.x + z.w / 2 - m) < Math.max(14, i.w / 2) &&
+            /^(1?d20)?\s*[+−–-]\s?\d+$/.test(z.s)
+        )
+        .sort((p, q) => Math.abs(p.x + p.w / 2 - m) - Math.abs(q.x + q.w / 2 - m))[0];
+    if (v)
+      put(
+        soLetrasENumeros(i.s),
+        v.s
+          .replace(/^1?d20/, '')
+          .replace(/[−–]/g, '-')
+          .replace(/\s/g, ''),
+        i.s
+      );
+  });
+}
+function leAtributoDaTabela(put, TK, AL) {
+  AL.forEach(({ i, a }) => {
+    const prox = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 92),
+      N = TK.filter(
+        z => i.y - z.y > 2 && i.y - z.y < i.h * 2.6 && z.x >= i.x - 12 && z.x < prox - 5 && /^\(?[+−–-]?\d{1,2}\)?(\s*\([+−–-]?\d+\))?$/.test(z.s)
+      ).sort((p, q) => p.x - q.x);
+    const y0 = N.length ? Math.max(...N.map(z => z.y)) : 0,
+      V = N.filter(z => y0 - z.y < 3).map(z => z.s.replace(/[−–]/g, '-'));
+    if (!V.length) return;
+    const v = V[0].match(/^(\d+)\s*\(([+-]\d+)\)/);
+    put(a, v ? v[1] : V[0]);
+    put(a + 'mod', v ? v[2] : V[1]);
+    if (!v && V[2]) put(a + 'save', V[2]);
+  });
+}
+function numerosDaLinha(i) {
+  const W = i.s.split(/\s+/);
+  if (
+    W.length < 2 ||
+    !(
+      W.every(w => /^[+−–-]?\d{1,2}$/.test(w)) ||
+      W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || ATRIBUTOS.some(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(w))))
+    )
+  )
+    return [i];
+  let q = 0;
+  return W.map(w => {
+    const j = i.s.indexOf(w, q);
+    q = j + w.length;
+    return { ...i, s: w, x: i.x + (i.w * j) / i.s.length, w: (i.w * w.length) / i.s.length };
+  });
+}
+function achaClasseNoBloco(S, todos, pega, cls) {
+  if (!cls) {
+    const N = [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
+      T = S.flatMap(z => [z.t, ...z.L.map(q => q.t)]).join(' '),
+      K = {};
+    for (const m of T.matchAll(/n[ií]vel de ([A-Za-zÀ-ú]+)/gi)) {
+      const a = achaNoTexto(m[1], N);
+      if (a) K[a.k] = (K[a.k] || 0) + 1;
+    }
+    const ks = Object.keys(K);
+    if (ks.length === 1) {
+      const nd = pega('n[ií]vel de desafio|nd|challenge(?: rating)?|cr'),
+        pb = primeiroNumero((todos.find(o => /profici/i.test(o.q.t)) || { q: { t: '' } }).q.t.replace(/^\D+/, '')),
+        n = nd && primeiroNumero(nd.v) >= 1 && primeiroNumero(nd.v) <= 20 ? primeiroNumero(nd.v) : pb ? (pb - 2) * 4 + 1 : 1;
+      cls = CLASSES[ks[0]].n + ' ' + n;
+    }
+  }
+  return cls;
+}
 /* ficha escrita como bloco de estatísticas (Homebrewery, GM Binder, documento próprio): "Rótulo. valor", tabela de atributos e seções com título */
 function piBloco(D) {
   if (!D.t.length) return false;
@@ -604,22 +694,7 @@ function piBloco(D) {
       tsub = L[0].t;
     }
   } /* ficha sem a classe escrita: tira de "nível de <classe>" nos textos (uma classe só), nível pelo ND ou pelo bônus de proficiência */
-  if (!cls) {
-    const N = [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
-      T = S.flatMap(z => [z.t, ...z.L.map(q => q.t)]).join(' '),
-      K = {};
-    for (const m of T.matchAll(/n[ií]vel de ([A-Za-zÀ-ú]+)/gi)) {
-      const a = achaNoTexto(m[1], N);
-      if (a) K[a.k] = (K[a.k] || 0) + 1;
-    }
-    const ks = Object.keys(K);
-    if (ks.length === 1) {
-      const nd = pega('n[ií]vel de desafio|nd|challenge(?: rating)?|cr'),
-        pb = primeiroNumero((todos.find(o => /profici/i.test(o.q.t)) || { q: { t: '' } }).q.t.replace(/^\D+/, '')),
-        n = nd && primeiroNumero(nd.v) >= 1 && primeiroNumero(nd.v) <= 20 ? primeiroNumero(nd.v) : pb ? (pb - 2) * 4 + 1 : 1;
-      cls = CLASSES[ks[0]].n + ' ' + n;
-    }
-  }
+  cls = achaClasseNoBloco(S, todos, pega, cls);
   if (!cls) return false;
   const C = {},
     put = (k, v, n) => {
@@ -628,44 +703,14 @@ function piBloco(D) {
     };
   /* atributos: o valor fica embaixo do nome; ao lado dele, modificador e salvaguarda */
   {
-    const TK = D.t
-        .filter(i => i.p === ca.q.p)
-        .flatMap(i => {
-          const W = i.s.split(/\s+/);
-          if (
-            W.length < 2 ||
-            !(
-              W.every(w => /^[+−–-]?\d{1,2}$/.test(w)) ||
-              W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || ATRIBUTOS.some(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(w))))
-            )
-          )
-            return [i];
-          let q = 0;
-          return W.map(w => {
-            const j = i.s.indexOf(w, q);
-            q = j + w.length;
-            return { ...i, s: w, x: i.x + (i.w * j) / i.s.length, w: (i.w * w.length) / i.s.length };
-          });
-        }),
+    const TK = D.t.filter(i => i.p === ca.q.p).flatMap(i => numerosDaLinha(i)),
       AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
     if (TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && AL.some(x => Math.abs(x.i.y - z.y) < 3)))
       AL.forEach(({ i, a }) => {
         const px = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 60);
         D.marca[a + 'saveprof'] = TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && Math.abs(z.y - i.y) < 3 && z.x > i.x && z.x < px) ? 1 : 0;
       });
-    AL.forEach(({ i, a }) => {
-      const prox = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 92),
-        N = TK.filter(
-          z => i.y - z.y > 2 && i.y - z.y < i.h * 2.6 && z.x >= i.x - 12 && z.x < prox - 5 && /^\(?[+−–-]?\d{1,2}\)?(\s*\([+−–-]?\d+\))?$/.test(z.s)
-        ).sort((p, q) => p.x - q.x);
-      const y0 = N.length ? Math.max(...N.map(z => z.y)) : 0,
-        V = N.filter(z => y0 - z.y < 3).map(z => z.s.replace(/[−–]/g, '-'));
-      if (!V.length) return;
-      const v = V[0].match(/^(\d+)\s*\(([+-]\d+)\)/);
-      put(a, v ? v[1] : V[0]);
-      put(a + 'mod', v ? v[2] : V[1]);
-      if (!v && V[2]) put(a + 'save', V[2]);
-    });
+    leAtributoDaTabela(put, TK, AL);
   }
   if (ATRIBUTOS.filter(a => C[a]).length < 4) return false;
   const nome =
@@ -749,29 +794,7 @@ function piBloco(D) {
   }
   {
     const PK = x => PERICIAS_NO_PDF[soLetrasENumeros(x)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(x).trim()) || [])[0];
-    D.t.forEach(i => {
-      if (i.p !== ca.q.p || !PK(i.s)) return;
-      const m = i.x + i.w / 2,
-        v = D.t
-          .filter(
-            z =>
-              z.p === i.p &&
-              i.y - z.y > 2 &&
-              i.y - z.y < i.h * 2.2 &&
-              Math.abs(z.x + z.w / 2 - m) < Math.max(14, i.w / 2) &&
-              /^(1?d20)?\s*[+−–-]\s?\d+$/.test(z.s)
-          )
-          .sort((p, q) => Math.abs(p.x + p.w / 2 - m) - Math.abs(q.x + q.w / 2 - m))[0];
-      if (v)
-        put(
-          soLetrasENumeros(i.s),
-          v.s
-            .replace(/^1?d20/, '')
-            .replace(/[−–]/g, '-')
-            .replace(/\s/g, ''),
-          i.s
-        );
-    });
+    leCaixaMarcada(D, ca, put, PK);
   }
   const sv = pega('salvaguardas|testes de resist[eê]ncia|resist[eê]ncias? \\(saves?\\)|saving throws|saves');
   if (sv)
@@ -950,21 +973,7 @@ function piBloco(D) {
           .pop()
           .replace(/[^a-z]/g, '')
       ) < 3;
-    if (z === ca.z || esSec || /^(tracos|caracteristicas|habilidades)( d[aeo]s? .*)?$/.test(busca))
-      L = L.filter(q => {
-        const x = rot(q.t, q.rot).match(/^([^:\n]{3,60}): ([\s\S]{12,})$/);
-        if (x && /^(sentidos?|senses?)$/i.test(x[1]) && !x[2].replace(/(percep[cç][aã]o passiva|passive perception)\W*\d*\W*/i, '').trim()) return false;
-        if (!x || /^(sentidos?|senses?|desafio|challenge)/i.test(x[1])) return true;
-        (D.car = D.car || []).push({
-          n: x[1].trim(),
-          t: x[2]
-            .replace(/ · /g, ' ')
-            .replace(/\bresit/gi, m => m[0] + 'esist')
-            .replace(/(\bimun[^.;]*?),?\s+e\s+(?=(?:sou |tenho )?resist)/gi, '$1; ')
-            .trim()
-        });
-        return false;
-      });
+    if (z === ca.z || esSec || /^(tracos|caracteristicas|habilidades)( d[aeo]s? .*)?$/.test(busca)) L = L.filter(q => leLinhaDeTraco(D, rot, q));
     if (!L.length) return;
     const tx = L.map(q => rot(q.t, q.rot)).join('\n');
     if (/^(talentos?|feats?)$/.test(busca)) put('talentos', tx, z.t);

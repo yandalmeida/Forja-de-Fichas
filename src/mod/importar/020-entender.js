@@ -208,6 +208,282 @@ function piArmadura(s) {
     : null;
 }
 
+function guardaCamposSemUso(C, us, O, ND, nt) {
+  Object.keys(C).forEach(k => {
+    if (
+      us.has(k) ||
+      (k === 'race' && O.especie && 0) ||
+      (/^(size|tamanho)$/.test(k) && /^(m[eé]dio|medium|pequeno|small)$/i.test(C[k].v)) ||
+      /^(charactername|classlevel|race|especie)\d$/.test(k) ||
+      (/^(st|checkbox|slots|total|hd|hit|eqw|eqq|image|characterimage|encumb|lift|push|weightc)/.test(k) && C[k].v.length < 40) ||
+      (/^[+-]?[\d\s.,/]*$/.test(C[k].v) && !/^(age|height|weight|idade|altura|peso)$/.test(k)) ||
+      C[k].v.length < 2
+    )
+      return;
+    const b = k.replace(/\d+$/, ''),
+      n = ND[b] || ND[k] || { featurestraits: 'Características e traços' }[b] || C[k].n.replace(/([a-z])([A-Z])/g, '$1 $2');
+    nt.set(n, (nt.has(n) ? nt.get(n) + '\n' : '') + C[k].v);
+  });
+}
+function leTalentosDaFolha(C, O) {
+  const K = Object.keys(C).filter(k => /feat|talento|trait|caracter/.test(k)),
+    L = K.flatMap(k => C[k].v.split(/\n|,/))
+      .map(s =>
+        tiraAcentos(s)
+          .replace(/^[\s•*=\-–]+/, '')
+          .replace(/[\s•*=:.\-–]+$/, '')
+          .replace(/\s*[•·(|].*$/, '')
+          .trim()
+      )
+      .filter(s => s.length > 3 && s.length < 40),
+    F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
+    V = new Map([
+      ...Object.entries(PI_TALENTO),
+      ...Object.entries(TALENTOS_EM_PORTUGUES),
+      ...Object.entries(TALENTOS_E_ITENS.T)
+        .filter(([k, t]) => pacoteLiberado(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
+        .map(([k, t]) => [tiraAcentos(t.n), k])
+    ]);
+  const L0 = K.flatMap(k => C[k].v.split('\n'))
+    .map(s =>
+      tiraAcentos(s)
+        .split(/[:.]\s|\s*=\s*|\s[-–]\s/)[0]
+        .replace(/^[\s•*\-–]+/, '')
+        .trim()
+    )
+    .filter(s => s.length > 3 && s.length < 50);
+  O.talN = {};
+  O.tal = [
+    ...new Set(
+      [...L0, ...L]
+        .map(s => {
+          let k = V.get(s);
+          if (!k) return '';
+          const k0 = k;
+          if (O.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k);
+          else if (/14$/.test(k)) k = '';
+          if (!TALENTOS_E_ITENS.T[k] || !pacoteLiberado(F, TALENTOS_E_ITENS.T[k])) return '';
+          if (TALENTOS_EM_PORTUGUES[s] === k0 && tiraAcentos(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
+          return k;
+        })
+        .filter(Boolean)
+    )
+  ];
+  if (O.sis !== '2014')
+    O.est.forEach(k => {
+      if (TALENTOS_E_ITENS.T[k] && !O.tal.includes(k)) O.tal.push(k);
+    });
+}
+function leIdiomasDoBloco(D, O, lg) {
+  if (D.bloco)
+    lg.split(/[,;\n]|\se\s|\sand\s/)
+      .map(x =>
+        x
+          .replace(/\(.*?\)/g, '')
+          .replace(/[.\s]+$/, '')
+          .trim()
+      )
+      .forEach(x => {
+        const busca = tiraAcentos(x);
+        if (
+          busca.length < 3 ||
+          busca.length > 24 ||
+          /\d|escolha|choice|telepat|alcance/.test(busca) ||
+          IDIOMAS_NO_PDF[busca] ||
+          O.idiomas.some(y => tiraAcentos(y) === busca || busca.includes(tiraAcentos(y)))
+        )
+          return;
+        O.idiomas.push(x[0].toUpperCase() + x.slice(1));
+      });
+}
+function metamagiasNoTexto(O, busca) {
+  O.meta = !busca
+    ? []
+    : [
+        ['acelerad|rapid|quicken', 'acelerad'],
+        ['duplicad|gemea|gemeo|twin', 'duplicad|gemea|gemin'],
+        ['sutil|subit|subtle', 'sutil'],
+        ['elevad|heighten|intensific', 'elevad'],
+        ['cuidados|careful', 'cuidados'],
+        ['distant', 'distant'],
+        ['potenc|empower', 'potenc'],
+        ['estendid|prolongad|extend', 'estendid'],
+        ['buscador|guiad|seeking', 'buscador'],
+        ['transmut', 'transmut']
+      ]
+        .filter(x => new RegExp('^\\W*(?:(?:feitico|magia|metamagia)\\s+)?(?:' + x[0] + ')', 'm').test(busca))
+        .map(x => x[1]);
+}
+function leMagiasDaFolha(D, O) {
+  (D.mag || []).forEach(m => {
+    const n = piMagiaF(m.n, m.nv),
+      g = n && MAGIAS_DND.porNome[n.toLowerCase()],
+      nm = g ? g.n : m.n;
+    if ((!g && m.nv == null) || O.magias.some(x => x.n === nm)) return;
+    const busca = tiraAcentos(m.s),
+      classe = busca && O.classes.find(x => busca.length > 2 && tiraAcentos(CLASSES[x.c].n).startsWith(busca.slice(0, 3))),
+      ini = /^(inm|mi|ini)/.test(busca);
+    O.magias.push({
+      n: nm,
+      nv: g ? g.nv : m.nv,
+      p: true,
+      x: g ? 0 : 1,
+      cls: classe ? classe.c : '',
+      livre: ini || (!!classe && busca.length > 3),
+      tag: ini ? 'Iniciado em Magia' : classe && busca.length > 3 ? 'Sempre preparada' : '',
+      o: g && tiraAcentos(g.n) !== tiraAcentos(m.n) ? m.n : ''
+    });
+  });
+}
+/* folha sem campos de formulário: cada linha pode ser magia, item ou arma */
+function leLinhasSoltas(campos, P, mgP, addW) {
+  if (!campos) {
+    const G = P.G;
+    G.forEach((g, i) => {
+      const s = g.s;
+      if (/ /.test(s) && s.length < 40) mgP(s);
+      else if (
+        s.length < 24 &&
+        s.length > 4 &&
+        !/^(luz|light|shield|escudo|web|sleep|command|friends|message)$/i.test(s) &&
+        G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && achaMagia(z.s)).length > 2
+      )
+        mgP(s);
+      const w = achaNoTexto(s, listaDeArmasDoPdf());
+      if (
+        w &&
+        s.length < 30 &&
+        w.n >=
+          tiraAcentos(s)
+            .replace(/,?\s*\+\d/g, '')
+            .trim().length -
+            2
+      ) {
+        const ln = G.filter(z => z.p === g.p && Math.abs(z.y - g.y) < 7 && z.x > g.x)
+          .map(z => z.s)
+          .join(' ');
+        if (/\d+d\d+/.test(ln)) addW(achaArma(s, (ln.match(/[+-]\d+/) || [''])[0], ln));
+      }
+    });
+  }
+}
+function leItensSintonizados(C, M, us, O) {
+  Object.keys(C)
+    .filter(k => /^(attune|attuned|attunement|sintonizado|itemsintonizado)\d*$/.test(k))
+    .forEach(k => {
+      const mk = M['check' + k];
+      us.add(k);
+      if (mk === 0) return;
+      C[k].v.split('\n').forEach(l => {
+        const x = piItem(l);
+        if (!x) return;
+        const b = z =>
+          tiraAcentos(z)
+            .replace(/\(.*?\)/g, '')
+            .trim();
+        let j = O.itens.find(z => z.n === x.n || b(z.n) === b(x.n));
+        if (!j) O.itens.push((j = x));
+        j.sint = 1;
+      });
+    });
+}
+function leItemDaFolha(O, ap, addW, moLinha, s, q) {
+  if (moLinha(s)) return;
+  const a = piArmadura(s);
+  if (a) {
+    if (a.esc) O.escudo = true;
+    else if (O.armadura === 'nenhuma') {
+      O.armadura = a.arm;
+      O.armB = a.b;
+    }
+    return;
+  }
+  const nq = s.trim().match(/^(\d{1,3})\s*x?\s+(.+)$/i),
+    sn = nq ? nq[2] : s.trim(),
+    s1 = nq && +nq[1] > 1 ? sn.replace(/([aeou])s\b/gi, '$1') : sn,
+    w = achaNoTexto(s1, listaDeArmasDoPdf());
+  if (
+    w &&
+    w.n >=
+      tiraAcentos(s1)
+        .replace(/,?\s*\+\d|\(.*\)/g, '')
+        .trim().length -
+        3
+  ) {
+    const x = achaArma(s1, '', '', '', ap);
+    if (x) {
+      const N = nq ? +nq[1] : q || 1,
+        j = O.armas.find(z => z.nome === x.nome) || O.armas.find(z => z.base === x.base && z.bonus === x.bonus);
+      if (!j) addW(x);
+      const y = j || x;
+      if (N > 1 && !/Quantidade:/.test(y.obs || '')) y.obs = [y.obs, 'Quantidade: ' + N].filter(Boolean).join(' · ');
+      return;
+    }
+  }
+  const x = piItem(s, q);
+  if (!x) return;
+  const item = O.itens.find(z => z.n === x.n);
+  if (item) {
+    item.q += x.q;
+    item.sint = item.sint || x.sint;
+  } else if (O.itens.length < 150) O.itens.push(x);
+}
+function procuraSubclasseNoTexto(dv, O, tx, classe) {
+  if (classe.sk || classe.n < REGRAS_DND.subNv(classe.c, O.sis)) return;
+  const F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
+    K = Object.entries(REGRAS_DND.SUB[classe.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
+    nm = z =>
+      tiraAcentos(z)
+        .replace(/^canalizar[^:]*:\s*/, '')
+        .replace(/\(.*?\)/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim(),
+    qt = {};
+  /* o nome da subclasse escrito na ficha ("Domínio da Luz") vem antes das características */ {
+    const pn = K.filter(([k, v]) => {
+      const z = nm(v.n);
+      return / /.test(z) && tx.includes(' ' + z + ' ');
+    });
+    if (pn.length === 1) {
+      classe.sk = pn[0][0];
+      dv.add('sub');
+      return;
+    }
+  }
+  /* em 2024, os nomes da mesma subclasse em 2014 também valem (fichas que misturam) */ const fs = (k, v) => {
+    const o = O.sis === '2014' ? null : (REGRAS_DND.SUB[classe.c] || {})[/_/.test(k) ? k.replace('_', '14_') : 'phb14_' + k];
+    return [...v.f, ...((o && o.f) || [])];
+  };
+  K.forEach(([k, v]) => new Set(fs(k, v).map(z => nm(z[1]))).forEach(z => (qt[z] = (qt[z] || 0) + 1)));
+  let m = null;
+  K.forEach(([k, v]) => {
+    const q =
+      [...new Set(fs(k, v).map(z => nm(z[1])))].filter(z => / /.test(z) && qt[z] < 3 && tx.includes(' ' + z + ' ')).length +
+      (seloDe(v.pk) === 'of' ? 0.2 : 0) +
+      (/_/.test(k) ? 0 : 0.1);
+    if (q >= 1 && (!m || q > m.q)) m = { q, k };
+  });
+  if (m) {
+    classe.sk = m.k;
+    dv.add('sub');
+  }
+}
+function completaSubclassePeloCampo(C, dv, O, classe) {
+  if (!classe.sk && classe.n >= REGRAS_DND.subNv(classe.c, O.sis)) {
+    classe.sk = achaSubclasse(
+      classe.c,
+      Object.keys(C)
+        .filter(k => /feature|trait|caracter|subclas/.test(k))
+        .map(k => C[k].v)
+        .join('\n')
+        .split('\n')
+        .filter(l => l.length < 70)
+        .join('\n'),
+      O.sis
+    );
+    if (classe.sk) dv.add('sub');
+  }
+}
 function pdfEntende(D) {
   if (!Object.keys(D.c).length) piMolde(D) || piBloco(D);
   const C = D.c,
@@ -251,63 +527,13 @@ function pdfEntende(D) {
   O.clsTx = cls;
   O.classes = piClasses(cls, nv, sub, O.sis);
   O.classes.forEach(classe => {
-    if (!classe.sk && classe.n >= REGRAS_DND.subNv(classe.c, O.sis)) {
-      classe.sk = achaSubclasse(
-        classe.c,
-        Object.keys(C)
-          .filter(k => /feature|trait|caracter|subclas/.test(k))
-          .map(k => C[k].v)
-          .join('\n')
-          .split('\n')
-          .filter(l => l.length < 70)
-          .join('\n'),
-        O.sis
-      );
-      if (classe.sk) dv.add('sub');
-    }
+    completaSubclassePeloCampo(C, dv, O, classe);
   });
   /* subclasse pelos nomes das características que só ela tem */
   {
     const tx = ' ' + tiraAcentos(tudo).replace(/[^a-z0-9]+/g, ' ') + ' ';
     O.classes.forEach(classe => {
-      if (classe.sk || classe.n < REGRAS_DND.subNv(classe.c, O.sis)) return;
-      const F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
-        K = Object.entries(REGRAS_DND.SUB[classe.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
-        nm = z =>
-          tiraAcentos(z)
-            .replace(/^canalizar[^:]*:\s*/, '')
-            .replace(/\(.*?\)/g, '')
-            .replace(/[^a-z0-9]+/g, ' ')
-            .trim(),
-        qt = {};
-      /* o nome da subclasse escrito na ficha ("Domínio da Luz") vem antes das características */ {
-        const pn = K.filter(([k, v]) => {
-          const z = nm(v.n);
-          return / /.test(z) && tx.includes(' ' + z + ' ');
-        });
-        if (pn.length === 1) {
-          classe.sk = pn[0][0];
-          dv.add('sub');
-          return;
-        }
-      }
-      /* em 2024, os nomes da mesma subclasse em 2014 também valem (fichas que misturam) */ const fs = (k, v) => {
-        const o = O.sis === '2014' ? null : (REGRAS_DND.SUB[classe.c] || {})[/_/.test(k) ? k.replace('_', '14_') : 'phb14_' + k];
-        return [...v.f, ...((o && o.f) || [])];
-      };
-      K.forEach(([k, v]) => new Set(fs(k, v).map(z => nm(z[1]))).forEach(z => (qt[z] = (qt[z] || 0) + 1)));
-      let m = null;
-      K.forEach(([k, v]) => {
-        const q =
-          [...new Set(fs(k, v).map(z => nm(z[1])))].filter(z => / /.test(z) && qt[z] < 3 && tx.includes(' ' + z + ' ')).length +
-          (seloDe(v.pk) === 'of' ? 0.2 : 0) +
-          (/_/.test(k) ? 0 : 0.1);
-        if (q >= 1 && (!m || q > m.q)) m = { q, k };
-      });
-      if (m) {
-        classe.sk = m.k;
-        dv.add('sub');
-      }
+      return procuraSubclasseNoTexto(dv, O, tx, classe);
     });
   }
   const LE = [
@@ -539,47 +765,7 @@ function pdfEntende(D) {
     (O.moedaTx = O.moedaTx || {})[u] = (O.moedaTx[u] || 0) + (parseInt(m[1].replace(/[.,]/g, '')) || 0);
     return true;
   };
-  const it = (s, q) => {
-    if (moLinha(s)) return;
-    const a = piArmadura(s);
-    if (a) {
-      if (a.esc) O.escudo = true;
-      else if (O.armadura === 'nenhuma') {
-        O.armadura = a.arm;
-        O.armB = a.b;
-      }
-      return;
-    }
-    const nq = s.trim().match(/^(\d{1,3})\s*x?\s+(.+)$/i),
-      sn = nq ? nq[2] : s.trim(),
-      s1 = nq && +nq[1] > 1 ? sn.replace(/([aeou])s\b/gi, '$1') : sn,
-      w = achaNoTexto(s1, listaDeArmasDoPdf());
-    if (
-      w &&
-      w.n >=
-        tiraAcentos(s1)
-          .replace(/,?\s*\+\d|\(.*\)/g, '')
-          .trim().length -
-          3
-    ) {
-      const x = achaArma(s1, '', '', '', ap);
-      if (x) {
-        const N = nq ? +nq[1] : q || 1,
-          j = O.armas.find(z => z.nome === x.nome) || O.armas.find(z => z.base === x.base && z.bonus === x.bonus);
-        if (!j) addW(x);
-        const y = j || x;
-        if (N > 1 && !/Quantidade:/.test(y.obs || '')) y.obs = [y.obs, 'Quantidade: ' + N].filter(Boolean).join(' · ');
-        return;
-      }
-    }
-    const x = piItem(s, q);
-    if (!x) return;
-    const item = O.itens.find(z => z.n === x.n);
-    if (item) {
-      item.q += x.q;
-      item.sint = item.sint || x.sint;
-    } else if (O.itens.length < 150) O.itens.push(x);
-  };
+  const it = (s, q) => leItemDaFolha(O, ap, addW, moLinha, s, q);
   /* magias e itens em campos próprios, depois as listas em caixas de texto */
   Object.keys(C).forEach(k => {
     const v = C[k].v;
@@ -622,72 +808,9 @@ function pdfEntende(D) {
   Object.keys(C)
     .filter(k => /^(spell|magia|sslots?)/.test(k))
     .forEach(k => us.add(k));
-  Object.keys(C)
-    .filter(k => /^(attune|attuned|attunement|sintonizado|itemsintonizado)\d*$/.test(k))
-    .forEach(k => {
-      const mk = M['check' + k];
-      us.add(k);
-      if (mk === 0) return;
-      C[k].v.split('\n').forEach(l => {
-        const x = piItem(l);
-        if (!x) return;
-        const b = z =>
-          tiraAcentos(z)
-            .replace(/\(.*?\)/g, '')
-            .trim();
-        let j = O.itens.find(z => z.n === x.n || b(z.n) === b(x.n));
-        if (!j) O.itens.push((j = x));
-        j.sint = 1;
-      });
-    });
-  if (!campos) {
-    const G = P.G;
-    G.forEach((g, i) => {
-      const s = g.s;
-      if (/ /.test(s) && s.length < 40) mgP(s);
-      else if (
-        s.length < 24 &&
-        s.length > 4 &&
-        !/^(luz|light|shield|escudo|web|sleep|command|friends|message)$/i.test(s) &&
-        G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && achaMagia(z.s)).length > 2
-      )
-        mgP(s);
-      const w = achaNoTexto(s, listaDeArmasDoPdf());
-      if (
-        w &&
-        s.length < 30 &&
-        w.n >=
-          tiraAcentos(s)
-            .replace(/,?\s*\+\d/g, '')
-            .trim().length -
-            2
-      ) {
-        const ln = G.filter(z => z.p === g.p && Math.abs(z.y - g.y) < 7 && z.x > g.x)
-          .map(z => z.s)
-          .join(' ');
-        if (/\d+d\d+/.test(ln)) addW(achaArma(s, (ln.match(/[+-]\d+/) || [''])[0], ln));
-      }
-    });
-  }
-  (D.mag || []).forEach(m => {
-    const n = piMagiaF(m.n, m.nv),
-      g = n && MAGIAS_DND.porNome[n.toLowerCase()],
-      nm = g ? g.n : m.n;
-    if ((!g && m.nv == null) || O.magias.some(x => x.n === nm)) return;
-    const busca = tiraAcentos(m.s),
-      classe = busca && O.classes.find(x => busca.length > 2 && tiraAcentos(CLASSES[x.c].n).startsWith(busca.slice(0, 3))),
-      ini = /^(inm|mi|ini)/.test(busca);
-    O.magias.push({
-      n: nm,
-      nv: g ? g.nv : m.nv,
-      p: true,
-      x: g ? 0 : 1,
-      cls: classe ? classe.c : '',
-      livre: ini || (!!classe && busca.length > 3),
-      tag: ini ? 'Iniciado em Magia' : classe && busca.length > 3 ? 'Sempre preparada' : '',
-      o: g && tiraAcentos(g.n) !== tiraAcentos(m.n) ? m.n : ''
-    });
-  });
+  leItensSintonizados(C, M, us, O);
+  leLinhasSoltas(campos, P, mgP, addW);
+  leMagiasDaFolha(D, O);
   (O.car || []).forEach(x => {
     const m = tiraAcentos(x.t).match(/(?:conhece|conheco|aprende|aprendo|ganha|ganho|knows?)\s+(?:os? )?(?:truques?|cantrips?)\s+([^.;]+)/);
     if (m)
@@ -714,22 +837,7 @@ function pdfEntende(D) {
         .map(x => x.v)
         .join('\n')
     );
-    O.meta = !busca
-      ? []
-      : [
-          ['acelerad|rapid|quicken', 'acelerad'],
-          ['duplicad|gemea|gemeo|twin', 'duplicad|gemea|gemin'],
-          ['sutil|subit|subtle', 'sutil'],
-          ['elevad|heighten|intensific', 'elevad'],
-          ['cuidados|careful', 'cuidados'],
-          ['distant', 'distant'],
-          ['potenc|empower', 'potenc'],
-          ['estendid|prolongad|extend', 'estendid'],
-          ['buscador|guiad|seeking', 'buscador'],
-          ['transmut', 'transmut']
-        ]
-          .filter(x => new RegExp('^\\W*(?:(?:feitico|magia|metamagia)\\s+)?(?:' + x[0] + ')', 'm').test(busca))
-          .map(x => x[1]);
+    metamagiasNoTexto(O, busca);
   }
   /* dinheiro: peças de electro e platina viram prata e ouro */
   {
@@ -755,26 +863,7 @@ function pdfEntende(D) {
         .filter(x => typeof x === 'string' && x.length > 3 && temPalavra(tiraAcentos(lg), tiraAcentos(x)))
     ])
   ].filter(x => !/^(comuns|raros)$/.test(x));
-  if (D.bloco)
-    lg.split(/[,;\n]|\se\s|\sand\s/)
-      .map(x =>
-        x
-          .replace(/\(.*?\)/g, '')
-          .replace(/[.\s]+$/, '')
-          .trim()
-      )
-      .forEach(x => {
-        const busca = tiraAcentos(x);
-        if (
-          busca.length < 3 ||
-          busca.length > 24 ||
-          /\d|escolha|choice|telepat|alcance/.test(busca) ||
-          IDIOMAS_NO_PDF[busca] ||
-          O.idiomas.some(y => tiraAcentos(y) === busca || busca.includes(tiraAcentos(y)))
-        )
-          return;
-        O.idiomas.push(x[0].toUpperCase() + x.slice(1));
-      });
+  leIdiomasDoBloco(D, O, lg);
   if (D.bloco) us.add('languages');
   /* ferramentas, estilo de luta e maestrias escritos por extenso */
   {
@@ -816,53 +905,7 @@ function pdfEntende(D) {
   }
   /* talentos: só linhas que são o nome, para não confundir com o texto */
   {
-    const K = Object.keys(C).filter(k => /feat|talento|trait|caracter/.test(k)),
-      L = K.flatMap(k => C[k].v.split(/\n|,/))
-        .map(s =>
-          tiraAcentos(s)
-            .replace(/^[\s•*=\-–]+/, '')
-            .replace(/[\s•*=:.\-–]+$/, '')
-            .replace(/\s*[•·(|].*$/, '')
-            .trim()
-        )
-        .filter(s => s.length > 3 && s.length < 40),
-      F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
-      V = new Map([
-        ...Object.entries(PI_TALENTO),
-        ...Object.entries(TALENTOS_EM_PORTUGUES),
-        ...Object.entries(TALENTOS_E_ITENS.T)
-          .filter(([k, t]) => pacoteLiberado(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
-          .map(([k, t]) => [tiraAcentos(t.n), k])
-      ]);
-    const L0 = K.flatMap(k => C[k].v.split('\n'))
-      .map(s =>
-        tiraAcentos(s)
-          .split(/[:.]\s|\s*=\s*|\s[-–]\s/)[0]
-          .replace(/^[\s•*\-–]+/, '')
-          .trim()
-      )
-      .filter(s => s.length > 3 && s.length < 50);
-    O.talN = {};
-    O.tal = [
-      ...new Set(
-        [...L0, ...L]
-          .map(s => {
-            let k = V.get(s);
-            if (!k) return '';
-            const k0 = k;
-            if (O.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k);
-            else if (/14$/.test(k)) k = '';
-            if (!TALENTOS_E_ITENS.T[k] || !pacoteLiberado(F, TALENTOS_E_ITENS.T[k])) return '';
-            if (TALENTOS_EM_PORTUGUES[s] === k0 && tiraAcentos(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
-            return k;
-          })
-          .filter(Boolean)
-      )
-    ];
-    if (O.sis !== '2014')
-      O.est.forEach(k => {
-        if (TALENTOS_E_ITENS.T[k] && !O.tal.includes(k)) O.tal.push(k);
-      });
+    leTalentosDaFolha(C, O);
   }
   /* o que sobrou com texto vai para as anotações, com o nome do campo */
   const ND = {
@@ -903,21 +946,7 @@ function pdfEntende(D) {
     actions: 'Ações'
   };
   const nt = new Map();
-  Object.keys(C).forEach(k => {
-    if (
-      us.has(k) ||
-      (k === 'race' && O.especie && 0) ||
-      (/^(size|tamanho)$/.test(k) && /^(m[eé]dio|medium|pequeno|small)$/i.test(C[k].v)) ||
-      /^(charactername|classlevel|race|especie)\d$/.test(k) ||
-      (/^(st|checkbox|slots|total|hd|hit|eqw|eqq|image|characterimage|encumb|lift|push|weightc)/.test(k) && C[k].v.length < 40) ||
-      (/^[+-]?[\d\s.,/]*$/.test(C[k].v) && !/^(age|height|weight|idade|altura|peso)$/.test(k)) ||
-      C[k].v.length < 2
-    )
-      return;
-    const b = k.replace(/\d+$/, ''),
-      n = ND[b] || ND[k] || { featurestraits: 'Características e traços' }[b] || C[k].n.replace(/([a-z])([A-Z])/g, '$1 $2');
-    nt.set(n, (nt.has(n) ? nt.get(n) + '\n' : '') + C[k].v);
-  });
+  guardaCamposSemUso(C, us, O, ND, nt);
   if (!campos) {
     const x = linhasDoPdf(D.t)
       .map(g => g.s)

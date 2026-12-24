@@ -925,6 +925,233 @@ document.addEventListener(
   },
   true
 );
+/* passo 3 */
+function passoAtributosHTML(d) {
+  let h = '';
+  const fin = aumentoAplicar(d, atributosFinais(d)),
+    pre = atributosFinais(d),
+    bb = d.sis === '2014' ? bonusRaca(d) : bonusAntecedente(d),
+    orig = d.sis === '2014' ? 'raça' : 'antecedente';
+  const spent = ATRIBUTOS.reduce((s, a) => s + PB_COST[d.pb[a]], 0);
+  h += `<h2>Valores de atributo</h2><div class="seg" style="margin:14px 0">${[
+    ['padrao', 'Arranjo padrão'],
+    ['compra', 'Compra de pontos'],
+    ['rolagem', 'Rolar 4d6'],
+    ['manual', 'Manual']
+  ]
+    .map(([k, n]) => `<button data-a="wset" data-k="metodo" data-v="${k}" class="${d.metodo === k ? 'on' : ''}">${n}</button>`)
+    .join('')}</div>`;
+  if (d.metodo === 'compra')
+    h += `<div class="info">Pontos gastos: <b>${spent}/27</b>${spent > 27 ? ' <span style="color:var(--acc)">— passou do limite</span>' : ''}</div>`;
+  if (d.metodo === 'rolagem')
+    h +=
+      `<div class="row" style="margin-top:4px"><button class="btn pri" data-a="rolarattr">${d.rolls ? 'Rolar de novo' : 'Rolar 6 vezes 4d6'}</button>` +
+      (d.rolls ? `<span class="mute">Resultados: <b>${d.rolls.join(', ')}</b></span>` : '') +
+      `</div>`;
+  h +=
+    `<div class="attrs">` +
+    ATRIBUTOS.map(a => {
+      let ctl;
+      if (d.metodo === 'padrao' || (d.metodo === 'rolagem' && d.rolls)) {
+        const pool = d.metodo === 'padrao' ? d.pool : d.rolls;
+        ctl =
+          `<select data-a2="asg" data-k="${a}" aria-label="Valor de ${NOME_DO_ATRIBUTO[a]}">` +
+          pool.map((v, i) => `<option value="${i}"${d.asg[a] === i ? ' selected' : ''}>${v}</option>`).join('') +
+          `</select>`;
+      } else if (d.metodo === 'compra')
+        ctl =
+          `<div class="step"><button data-a="pb" data-k="${a}" data-v="-1" aria-label="Diminuir">−</button><b>${d.pb[a]}</b>` +
+          `<button data-a="pb" data-k="${a}" data-v="1" aria-label="Aumentar">+</button></div>`;
+      else if (d.metodo === 'manual')
+        ctl = `<input type="number" min="1" max="20" inputmode="numeric" value="${d.man[a]}" data-a2="man" data-k="${a}" aria-label="Valor de ${NOME_DO_ATRIBUTO[a]}">`;
+      else ctl = '<span class="mute">—</span>';
+      return (
+        `<div class="card ab"><div class="ttl">${NOME_DO_ATRIBUTO[a]}</div>${ctl}<div class="big">${fin[a]}</div><div class="sm">mod ${comSinal(modDoValor(fin[a]))}` +
+        `${bb[a] ? ` · +${bb[a]} ${orig}` : ''}${fin[a] > pre[a] ? ` · +${fin[a] - pre[a]} níveis` : ''}</div>` +
+        `</div>`
+      );
+    }).join('') +
+    `</div>` +
+    aumentoHTML(d);
+  return h;
+}
+/* passo 2 nas regras de 2024 */
+function passoOrigem2024HTML(d, antecedente) {
+  let h = '';
+  if (d.bgModo === '21') {
+    if (!antecedente.a.includes(d.p2)) d.p2 = antecedente.a[0];
+    if (!antecedente.a.includes(d.p1) || d.p1 === d.p2) d.p1 = antecedente.a.find(a => a !== d.p2);
+  }
+  h +=
+    `<h2>Antecedente</h2><p class="mute">Nas regras 2024 os aumentos de atributo vêm do antecedente.</p><div class="f2">` +
+    `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
+    (`</div></div>${antecedenteProprioHTML(d)}
+  <div class="info" style="margin-bottom:16px">Perícias: <b>${antecedente.sk.map(k => NOME_DA_PERICIA[k]).join(', ')}</b>${antecedente.r ? '<br>' + esc(antecedente.r) : ''}</div>
+` +
+      `  <label>Distribuição dos aumentos (${antecedente.a.map(a => SIGLA_DO_ATRIBUTO[a]).join(', ')})</label>
+  <div class="seg" style="max-width:420px">`) +
+    `<button data-a="wset" data-k="bgModo" data-v="21" class="${d.bgModo === '21' ? 'on' : ''}">+2 e +1</button>` +
+    `<button data-a="wset" data-k="bgModo" data-v="111" class="${d.bgModo === '111' ? 'on' : ''}">+1 em cada</button>` +
+    (`</div>
+  ` +
+      (d.bgModo === '21'
+        ? `<div class="f2"><div><label>+2 em</label><div class="chips">` +
+          antecedente.a
+            .map(a => `<button class="chip ${d.p2 === a ? 'on' : ''}" data-a="wset" data-k="p2" data-v="${a}">${NOME_DO_ATRIBUTO[a]}</button>`)
+            .join('') +
+          `</div>` +
+          (`</div><div><label>+1 em</label><div class="chips">` +
+            antecedente.a
+              .map(
+                a =>
+                  `<button class="chip ${d.p1 === a ? 'on' : ''}" data-a="wset" data-k="p1" data-v="${a}" ${a === d.p2 ? 'disabled' : ''}>${NOME_DO_ATRIBUTO[a]}</button>`
+              )
+              .join('') +
+            `</div>`) +
+          `</div></div>`
+        : '')) +
+    talentoDeOrigemHTML(d);
+  return h;
+}
+/* passo 2 nas regras de 2014 */
+function passoOrigem2014HTML(d, antecedente, especie) {
+  let h = '';
+  const rb = bonusRaca(d);
+  d.re = d.re || [];
+  h += ehSw(d)
+    ? `<h2>Espécie e antecedente</h2><p class="mute">No SW5e os aumentos de atributo vêm da espécie; o antecedente dá perícias.</p>`
+    : `<h2>Raça e antecedente</h2><p class="mute">No 5e (2014) os aumentos de atributo vêm da raça; o antecedente dá perícias.</p>`;
+  h +=
+    `
+  <div class="info" style="margin:14px 0">${esc(especie.n)}: <b>${
+    Object.entries(rb)
+      .filter(([, v]) => v)
+      .map(([a, v]) => '+' + v + ' ' + SIGLA_DO_ATRIBUTO[a])
+      .join(', ') || 'escolha abaixo'
+  }</b>${especie.nota ? ' · ' + esc(especie.nota) : ''}</div>
+` +
+    (`  ` +
+      (especie.esc
+        ? `<label>` +
+          (especie.esc.vs
+            ? especie.esc.vs.map((v, i) => `+${v} no ${i + 1}º`).join(' e ') + ' atributo escolhido'
+            : `+${especie.esc.v || 1} em ${especie.esc.n} atributo${especie.esc.n > 1 ? 's' : ''} à escolha`) +
+          ` (${d.re.length}/${especie.esc.n})</label>` +
+          (`<div class="chips" style="margin-bottom:16px">` +
+            ATRIBUTOS.filter(a => (especie.esc.de ? especie.esc.de.includes(a) : !(especie.esc.not || []).includes(a)))
+              .map(
+                a =>
+                  `<button class="chip ${d.re.includes(a) ? 'on' : ''}" data-a="wre" data-v="${a}" ` +
+                  (!d.re.includes(a) && d.re.length >= especie.esc.n ? 'disabled' : '') +
+                  `>${NOME_DO_ATRIBUTO[a]}</button>`
+              )
+              .join('') +
+            `</div>`)
+        : '') +
+      `
+`) +
+    `  <div class="f2">` +
+    `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
+    (`</div></div>${antecedenteProprioHTML(d)}
+  ` +
+      (antecedente.skQ && antecedente.skQ < antecedente.sk.length
+        ? `<label style="margin-top:12px">Perícias do antecedente: escolha ${antecedente.skQ} (${periciasDoAntecedente(d).length}/${antecedente.skQ})</label>` +
+          (`<div class="chips">` +
+            antecedente.sk
+              .map(
+                k =>
+                  `<button class="chip ${periciasDoAntecedente(d).includes(k) ? 'on' : ''}" data-a="wbgsk" data-v="${k}" aria-pressed="${periciasDoAntecedente(d).includes(k)}"` +
+                  ` ${!periciasDoAntecedente(d).includes(k) && periciasDoAntecedente(d).length >= antecedente.skQ ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
+              )
+              .join('') +
+            `</div>`)
+        : '') +
+      `
+` +
+      (`  <div class="info">` +
+        (antecedente.skQ && antecedente.skQ < antecedente.sk.length
+          ? ''
+          : `Perícias do antecedente: <b>${antecedente.sk.map(k => NOME_DA_PERICIA[k]).join(', ')}</b>`) +
+        (antecedente.r ? (antecedente.skQ && antecedente.skQ < antecedente.sk.length ? '' : '<br>') + esc(antecedente.r) : '') +
+        (especie.talento ? ' · Você escolhe um talento ao terminar a ficha.' : '') +
+        `</div>`));
+  return h;
+}
+/* passo 1 da criação */
+function passoConceitoHTML(d, cl, especie) {
+  let h = '';
+  h +=
+    `<h2>Quem é o seu personagem?</h2>` +
+    (d.mesa && SESSAO && SESSAO.id === d.mesa
+      ? `<p class="mute" style="margin:8px 0 0">Para a mesa <b>${esc(SESSAO.nome)}</b>: as regras dela já estão marcadas, e o personagem entra nela` +
+        ` quando ficar pronto.</p>`
+      : '') +
+    `
+` +
+    (`  ` +
+      (ehSw(d) ? '<p class="mute" style="margin:8px 0 0">SW5e usa as regras do 5e (2014) com o conteúdo de Star Wars.</p>' : '') +
+      `<div style="margin-top:14px${ehSw(d) ? ';display:none' : ''}">`) +
+    (`<label>Sistema de regras</label><div class="seg" style="max-width:560px"><button data-a="wset" data-k="sis" data-v="2024" class="` +
+      `${d.sis === '2024' ? 'on' : ''}">D&amp;D` +
+      ` 2024</button>`) +
+    `<button data-a="wset" data-k="sis" data-v="2014" class="${d.sis === '2014' ? 'on' : ''}">D&amp;D 5e (2014)</button>` +
+    `<button data-a="wset" data-k="sis" data-v="hb" class="${d.sis === 'hb' ? 'on' : ''}">Homebrew</button>` +
+    (`</div>
+  ` +
+      (d.sis === 'hb'
+        ? `<p class="mute" style="font-size:14px;margin:8px 0 0">Todos os livros liberados, mais as suas criações da Oficina de Homebrew.</p>`
+        : '') +
+      `</div>
+` +
+      `  <div class="f2 wzNome">
+  <div>`) +
+    `<label for="w-nome">Nome do personagem</label><div class="expr"><input id="w-nome" data-w="nome" value="${esc(d.nome)}" placeholder="Ex.: Lyra Ventoleste">` +
+    `<button class="btn" data-a="wnomesorte" title="Sortear um nome">🎲 Sortear</button></div>` +
+    `</div>
+  <div><label for="w-jog">Jogador</label><input id="w-jog" data-w="jogador" value="${esc(d.jogador)}">` +
+    `</div></div>
+  <div class="f2 wzEscolhas">
+  <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${opcoesDeClasse(d, d.classe, 1)}</select>` +
+    (`</div>
+  <div><label for="w-sk">${termoDoModo('subclasse')}</label>` +
+      (nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis)
+        ? `<select id="w-sk" data-w="sk" data-r>${opcoesDeSubclasse(d.classe, d.sk, d)}</select>` +
+          (d.sk === 'custom'
+            ? `<input data-w="sub" value="${esc(d.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">`
+            : '')
+        : `<div class="info" style="min-height:44px">Escolhida no nível ${REGRAS_DND.subNv(d.classe, d.sis)}</div>`) +
+      `</div>
+` +
+      `  <div>`) +
+    (`<label for="w-nv">Nível</label><select id="w-nv" data-w="nivel" data-r>` +
+      Array.from({ length: nivelMaximo(d) }, (_, i) => `<option${i + 1 == d.nivel ? ' selected' : ''}>${i + 1}</option>`).join('') +
+      `</select>`) +
+    (`</div>
+  <div><label for="w-sp">${d.sis === '2014' && !ehSw(d) ? 'Raça' : 'Espécie'}</label><select id="w-sp" data-w="especie" data-r>` +
+      `${opcoesDeMagia(d, d.especie)}</select>`) +
+    (`</div>${(t =>
+      t && t.esc
+        ? `<div><label for="w-esp2">${t.esc.lab}</label><select id="w-esp2" data-w="espEsc" data-r><option value="">— escolher —</option>${Object.entries(
+            t.esc.op
+          )
+            .map(([k, v]) => `<option value="${k}"${d.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
+            .join('')}</select>` + `</div>`
+        : '')(tracosDe(d))}</div>
+` +
+      `  ${masmorraHTMLwz(d)}
+  <div class="info">`) +
+    (`<b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a => NOME_DO_ATRIBUTO[a]).join(' e ')} · escolhe ${cl.k} perícias` +
+      `${cl.cast ? ` · conjurador (${NOME_DO_ATRIBUTO[cl.ca]})` : ''}.<br>`) +
+    (`<b>${esc(especie.n)}</b>: deslocamento ${String(especie.m).replace('.', ',')} m${especie.nota ? ' · ' + esc(especie.nota.replace(/\.$/, '')) : ''}.</div>` +
+      (d.sis !== 'hb' && !ehSw(d)
+        ? `<details class="card wzliv" id="wzLiv"${livrosAbertosNoAssistente ? ' open' : ''}><summary><b>📚 Livros e homebrew</b> <span class="mute">` +
+          (d.packs.length ? d.packs.length + (d.packs.length > 1 ? ' livros extras liberados' : ' livro extra liberado') : 'só o Livro do Jogador') +
+          `</span>` +
+          `</summary>${packChips(d.packs, d.sis, 'wpack')}</details>`
+        : '') +
+      `${ehSw(d) ? swPacotesHTML(d.packs, 'wpack') : ''}`);
+  return h;
+}
 function desenhaAssistente() {
   if (modoDoSite() === 'cpr') {
     if (!rascunhoCyberpunk) rascunhoCyberpunk = cpNovoRascunho(); // #nova aberto direto no Cyberpunk: começa um rascunho do Cyberpunk, nunca o de D&D
@@ -940,216 +1167,13 @@ function desenhaAssistente() {
     `<div class="steps">${PASSOS_DA_CRIACAO.map((s, i) => `<span class="${i <= d.step ? 'on' : ''}"></span>`).join('')}</div>` +
     `<div class="mute" style="font-weight:700">Passo ${d.step + 1} de 5 · ${PASSOS_DA_CRIACAO[d.step]}</div>`;
   if (d.step === 0) {
-    h +=
-      `<h2>Quem é o seu personagem?</h2>` +
-      (d.mesa && SESSAO && SESSAO.id === d.mesa
-        ? `<p class="mute" style="margin:8px 0 0">Para a mesa <b>${esc(SESSAO.nome)}</b>: as regras dela já estão marcadas, e o personagem entra nela` +
-          ` quando ficar pronto.</p>`
-        : '') +
-      `
-` +
-      (`  ` +
-        (ehSw(d) ? '<p class="mute" style="margin:8px 0 0">SW5e usa as regras do 5e (2014) com o conteúdo de Star Wars.</p>' : '') +
-        `<div style="margin-top:14px${ehSw(d) ? ';display:none' : ''}">`) +
-      (`<label>Sistema de regras</label><div class="seg" style="max-width:560px"><button data-a="wset" data-k="sis" data-v="2024" class="` +
-        `${d.sis === '2024' ? 'on' : ''}">D&amp;D` +
-        ` 2024</button>`) +
-      `<button data-a="wset" data-k="sis" data-v="2014" class="${d.sis === '2014' ? 'on' : ''}">D&amp;D 5e (2014)</button>` +
-      `<button data-a="wset" data-k="sis" data-v="hb" class="${d.sis === 'hb' ? 'on' : ''}">Homebrew</button>` +
-      (`</div>
-  ` +
-        (d.sis === 'hb'
-          ? `<p class="mute" style="font-size:14px;margin:8px 0 0">Todos os livros liberados, mais as suas criações da Oficina de Homebrew.</p>`
-          : '') +
-        `</div>
-` +
-        `  <div class="f2 wzNome">
-  <div>`) +
-      `<label for="w-nome">Nome do personagem</label><div class="expr"><input id="w-nome" data-w="nome" value="${esc(d.nome)}" placeholder="Ex.: Lyra Ventoleste">` +
-      `<button class="btn" data-a="wnomesorte" title="Sortear um nome">🎲 Sortear</button></div>` +
-      `</div>
-  <div><label for="w-jog">Jogador</label><input id="w-jog" data-w="jogador" value="${esc(d.jogador)}">` +
-      `</div></div>
-  <div class="f2 wzEscolhas">
-  <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${opcoesDeClasse(d, d.classe, 1)}</select>` +
-      (`</div>
-  <div><label for="w-sk">${termoDoModo('subclasse')}</label>` +
-        (nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis)
-          ? `<select id="w-sk" data-w="sk" data-r>${opcoesDeSubclasse(d.classe, d.sk, d)}</select>` +
-            (d.sk === 'custom'
-              ? `<input data-w="sub" value="${esc(d.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">`
-              : '')
-          : `<div class="info" style="min-height:44px">Escolhida no nível ${REGRAS_DND.subNv(d.classe, d.sis)}</div>`) +
-        `</div>
-` +
-        `  <div>`) +
-      (`<label for="w-nv">Nível</label><select id="w-nv" data-w="nivel" data-r>` +
-        Array.from({ length: nivelMaximo(d) }, (_, i) => `<option${i + 1 == d.nivel ? ' selected' : ''}>${i + 1}</option>`).join('') +
-        `</select>`) +
-      (`</div>
-  <div><label for="w-sp">${d.sis === '2014' && !ehSw(d) ? 'Raça' : 'Espécie'}</label><select id="w-sp" data-w="especie" data-r>` +
-        `${opcoesDeMagia(d, d.especie)}</select>`) +
-      (`</div>${(t =>
-        t && t.esc
-          ? `<div><label for="w-esp2">${t.esc.lab}</label><select id="w-esp2" data-w="espEsc" data-r><option value="">— escolher —</option>${Object.entries(
-              t.esc.op
-            )
-              .map(([k, v]) => `<option value="${k}"${d.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
-              .join('')}</select>` + `</div>`
-          : '')(tracosDe(d))}</div>
-` +
-        `  ${masmorraHTMLwz(d)}
-  <div class="info">`) +
-      (`<b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a => NOME_DO_ATRIBUTO[a]).join(' e ')} · escolhe ${cl.k} perícias` +
-        `${cl.cast ? ` · conjurador (${NOME_DO_ATRIBUTO[cl.ca]})` : ''}.<br>`) +
-      (`<b>${esc(especie.n)}</b>: deslocamento ${String(especie.m).replace('.', ',')} m${especie.nota ? ' · ' + esc(especie.nota.replace(/\.$/, '')) : ''}.</div>` +
-        (d.sis !== 'hb' && !ehSw(d)
-          ? `<details class="card wzliv" id="wzLiv"${livrosAbertosNoAssistente ? ' open' : ''}><summary><b>📚 Livros e homebrew</b> <span class="mute">` +
-            (d.packs.length ? d.packs.length + (d.packs.length > 1 ? ' livros extras liberados' : ' livro extra liberado') : 'só o Livro do Jogador') +
-            `</span>` +
-            `</summary>${packChips(d.packs, d.sis, 'wpack')}</details>`
-          : '') +
-        `${ehSw(d) ? swPacotesHTML(d.packs, 'wpack') : ''}`);
+    h += passoConceitoHTML(d, cl, especie);
   } else if (d.step === 1 && d.sis === '2014') {
-    const rb = bonusRaca(d);
-    d.re = d.re || [];
-    h += ehSw(d)
-      ? `<h2>Espécie e antecedente</h2><p class="mute">No SW5e os aumentos de atributo vêm da espécie; o antecedente dá perícias.</p>`
-      : `<h2>Raça e antecedente</h2><p class="mute">No 5e (2014) os aumentos de atributo vêm da raça; o antecedente dá perícias.</p>`;
-    h +=
-      `
-  <div class="info" style="margin:14px 0">${esc(especie.n)}: <b>${
-    Object.entries(rb)
-      .filter(([, v]) => v)
-      .map(([a, v]) => '+' + v + ' ' + SIGLA_DO_ATRIBUTO[a])
-      .join(', ') || 'escolha abaixo'
-  }</b>${especie.nota ? ' · ' + esc(especie.nota) : ''}</div>
-` +
-      (`  ` +
-        (especie.esc
-          ? `<label>` +
-            (especie.esc.vs
-              ? especie.esc.vs.map((v, i) => `+${v} no ${i + 1}º`).join(' e ') + ' atributo escolhido'
-              : `+${especie.esc.v || 1} em ${especie.esc.n} atributo${especie.esc.n > 1 ? 's' : ''} à escolha`) +
-            ` (${d.re.length}/${especie.esc.n})</label>` +
-            (`<div class="chips" style="margin-bottom:16px">` +
-              ATRIBUTOS.filter(a => (especie.esc.de ? especie.esc.de.includes(a) : !(especie.esc.not || []).includes(a)))
-                .map(
-                  a =>
-                    `<button class="chip ${d.re.includes(a) ? 'on' : ''}" data-a="wre" data-v="${a}" ` +
-                    (!d.re.includes(a) && d.re.length >= especie.esc.n ? 'disabled' : '') +
-                    `>${NOME_DO_ATRIBUTO[a]}</button>`
-                )
-                .join('') +
-              `</div>`)
-          : '') +
-        `
-`) +
-      `  <div class="f2">` +
-      `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
-      (`</div></div>${antecedenteProprioHTML(d)}
-  ` +
-        (antecedente.skQ && antecedente.skQ < antecedente.sk.length
-          ? `<label style="margin-top:12px">Perícias do antecedente: escolha ${antecedente.skQ} (${periciasDoAntecedente(d).length}/${antecedente.skQ})</label>` +
-            (`<div class="chips">` +
-              antecedente.sk
-                .map(
-                  k =>
-                    `<button class="chip ${periciasDoAntecedente(d).includes(k) ? 'on' : ''}" data-a="wbgsk" data-v="${k}" aria-pressed="${periciasDoAntecedente(d).includes(k)}"` +
-                    ` ${!periciasDoAntecedente(d).includes(k) && periciasDoAntecedente(d).length >= antecedente.skQ ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
-                )
-                .join('') +
-              `</div>`)
-          : '') +
-        `
-` +
-        (`  <div class="info">` +
-          (antecedente.skQ && antecedente.skQ < antecedente.sk.length
-            ? ''
-            : `Perícias do antecedente: <b>${antecedente.sk.map(k => NOME_DA_PERICIA[k]).join(', ')}</b>`) +
-          (antecedente.r ? (antecedente.skQ && antecedente.skQ < antecedente.sk.length ? '' : '<br>') + esc(antecedente.r) : '') +
-          (especie.talento ? ' · Você escolhe um talento ao terminar a ficha.' : '') +
-          `</div>`));
+    h += passoOrigem2014HTML(d, antecedente, especie);
   } else if (d.step === 1) {
-    if (d.bgModo === '21') {
-      if (!antecedente.a.includes(d.p2)) d.p2 = antecedente.a[0];
-      if (!antecedente.a.includes(d.p1) || d.p1 === d.p2) d.p1 = antecedente.a.find(a => a !== d.p2);
-    }
-    h +=
-      `<h2>Antecedente</h2><p class="mute">Nas regras 2024 os aumentos de atributo vêm do antecedente.</p><div class="f2">` +
-      `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
-      (`</div></div>${antecedenteProprioHTML(d)}
-  <div class="info" style="margin-bottom:16px">Perícias: <b>${antecedente.sk.map(k => NOME_DA_PERICIA[k]).join(', ')}</b>${antecedente.r ? '<br>' + esc(antecedente.r) : ''}</div>
-` +
-        `  <label>Distribuição dos aumentos (${antecedente.a.map(a => SIGLA_DO_ATRIBUTO[a]).join(', ')})</label>
-  <div class="seg" style="max-width:420px">`) +
-      `<button data-a="wset" data-k="bgModo" data-v="21" class="${d.bgModo === '21' ? 'on' : ''}">+2 e +1</button>` +
-      `<button data-a="wset" data-k="bgModo" data-v="111" class="${d.bgModo === '111' ? 'on' : ''}">+1 em cada</button>` +
-      (`</div>
-  ` +
-        (d.bgModo === '21'
-          ? `<div class="f2"><div><label>+2 em</label><div class="chips">` +
-            antecedente.a
-              .map(a => `<button class="chip ${d.p2 === a ? 'on' : ''}" data-a="wset" data-k="p2" data-v="${a}">${NOME_DO_ATRIBUTO[a]}</button>`)
-              .join('') +
-            `</div>` +
-            (`</div><div><label>+1 em</label><div class="chips">` +
-              antecedente.a
-                .map(
-                  a =>
-                    `<button class="chip ${d.p1 === a ? 'on' : ''}" data-a="wset" data-k="p1" data-v="${a}" ${a === d.p2 ? 'disabled' : ''}>${NOME_DO_ATRIBUTO[a]}</button>`
-                )
-                .join('') +
-              `</div>`) +
-            `</div></div>`
-          : '')) +
-      talentoDeOrigemHTML(d);
+    h += passoOrigem2024HTML(d, antecedente);
   } else if (d.step === 2) {
-    const fin = aumentoAplicar(d, atributosFinais(d)),
-      pre = atributosFinais(d),
-      bb = d.sis === '2014' ? bonusRaca(d) : bonusAntecedente(d),
-      orig = d.sis === '2014' ? 'raça' : 'antecedente';
-    const spent = ATRIBUTOS.reduce((s, a) => s + PB_COST[d.pb[a]], 0);
-    h += `<h2>Valores de atributo</h2><div class="seg" style="margin:14px 0">${[
-      ['padrao', 'Arranjo padrão'],
-      ['compra', 'Compra de pontos'],
-      ['rolagem', 'Rolar 4d6'],
-      ['manual', 'Manual']
-    ]
-      .map(([k, n]) => `<button data-a="wset" data-k="metodo" data-v="${k}" class="${d.metodo === k ? 'on' : ''}">${n}</button>`)
-      .join('')}</div>`;
-    if (d.metodo === 'compra')
-      h += `<div class="info">Pontos gastos: <b>${spent}/27</b>${spent > 27 ? ' <span style="color:var(--acc)">— passou do limite</span>' : ''}</div>`;
-    if (d.metodo === 'rolagem')
-      h +=
-        `<div class="row" style="margin-top:4px"><button class="btn pri" data-a="rolarattr">${d.rolls ? 'Rolar de novo' : 'Rolar 6 vezes 4d6'}</button>` +
-        (d.rolls ? `<span class="mute">Resultados: <b>${d.rolls.join(', ')}</b></span>` : '') +
-        `</div>`;
-    h +=
-      `<div class="attrs">` +
-      ATRIBUTOS.map(a => {
-        let ctl;
-        if (d.metodo === 'padrao' || (d.metodo === 'rolagem' && d.rolls)) {
-          const pool = d.metodo === 'padrao' ? d.pool : d.rolls;
-          ctl =
-            `<select data-a2="asg" data-k="${a}" aria-label="Valor de ${NOME_DO_ATRIBUTO[a]}">` +
-            pool.map((v, i) => `<option value="${i}"${d.asg[a] === i ? ' selected' : ''}>${v}</option>`).join('') +
-            `</select>`;
-        } else if (d.metodo === 'compra')
-          ctl =
-            `<div class="step"><button data-a="pb" data-k="${a}" data-v="-1" aria-label="Diminuir">−</button><b>${d.pb[a]}</b>` +
-            `<button data-a="pb" data-k="${a}" data-v="1" aria-label="Aumentar">+</button></div>`;
-        else if (d.metodo === 'manual')
-          ctl = `<input type="number" min="1" max="20" inputmode="numeric" value="${d.man[a]}" data-a2="man" data-k="${a}" aria-label="Valor de ${NOME_DO_ATRIBUTO[a]}">`;
-        else ctl = '<span class="mute">—</span>';
-        return (
-          `<div class="card ab"><div class="ttl">${NOME_DO_ATRIBUTO[a]}</div>${ctl}<div class="big">${fin[a]}</div><div class="sm">mod ${comSinal(modDoValor(fin[a]))}` +
-          `${bb[a] ? ` · +${bb[a]} ${orig}` : ''}${fin[a] > pre[a] ? ` · +${fin[a] - pre[a]} níveis` : ''}</div>` +
-          `</div>`
-        );
-      }).join('') +
-      `</div>` +
-      aumentoHTML(d);
+    h += passoAtributosHTML(d);
   } else if (d.step === 3) {
     const fixed = new Set([...periciasDoAntecedente(d), ...(d.sis === '2014' && especie.sk ? especie.sk : [])]);
     d.skC = d.skC.filter(k => cl.sk.includes(k) && !fixed.has(k));

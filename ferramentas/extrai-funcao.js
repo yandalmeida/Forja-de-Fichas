@@ -43,7 +43,19 @@ function achaTrecho(ast, de, ate) {
   if (unica && unica.length === 1 && unica[0].id.type === 'Identifier' && unica[0].init && !ehFuncao(unica[0].init)) {
     return { tipo: 'expressao', nos: [unica[0].init], pais: [...achado.pais, achado.nos[0]] };
   }
-  if (achado) return achado;
+  /* const linha = item => { ... }: sai o corpo, e a função nova recebe também o que usava de fora */
+  if (unica && unica.length === 1 && unica[0].init && unica[0].init.type === 'ArrowFunctionExpression') {
+    const no = unica[0].init;
+    const pais = [...achado.pais, achado.nos[0], no];
+    if (no.body.type === 'BlockStatement') return { tipo: 'corpo', nos: no.body.body, lista: no.body.body, pais, troca: no.body };
+    return { tipo: 'expressao', nos: [no.body], pais };
+  }
+  if (achado) {
+    /* o return; do fim fica onde está: a função nova só faz o que vem antes */
+    const ultimo = achado.nos[achado.nos.length - 1];
+    if (achado.nos.length > 1 && ultimo.type === 'ReturnStatement' && !ultimo.argument) achado.nos.pop();
+    return achado;
+  }
   /* item => { ... }: o corpo da função passada para map, forEach... vira a função nova, que recebe também o que usava de fora */
   walk.fullAncestor(ast, (no, _estado, pais) => {
     if (no.type !== 'ArrowFunctionExpression' || no.loc.start.line !== de || no.loc.end.line !== ate) return;
@@ -54,10 +66,12 @@ function achaTrecho(ast, de, ate) {
   if (achado) return achado;
   walk.fullAncestor(ast, (no, _estado, pais) => {
     if (!/Expression$|Literal$/.test(no.type) || ehFuncao(no)) return;
-    if (no.loc.start.line === de && no.loc.end.line === ate && (!achado || no.end - no.start > achado.nos[0].end - achado.nos[0].start)) {
+    if (no.loc.start.line === de && no.loc.end.line === ate && (!achado || no.end - no.start > achado.inteira.end - achado.inteira.start)) {
       const pai = pais[pais.length - 2];
       if (pai && pai.type === 'Property' && pai.key === no) return;
-      achado = { tipo: 'expressao', nos: [no], pais: pais.slice(0, -1) };
+      /* x = <conta>: o que sai é a conta */
+      const troca = no.type === 'AssignmentExpression' && no.operator === '=';
+      achado = { tipo: 'expressao', nos: [troca ? no.right : no], pais: pais.slice(0, -1), inteira: no };
     }
   });
   if (achado) return achado;
@@ -204,9 +218,19 @@ function assinatura(ast, trecho) {
     parametros: listaDeParametros(parametros),
     devolve: criados.size ? [...criados.keys()] : devolveMudados,
     criados: criados.size > 0,
+    muda: mudados.size > 0,
+    usosDoDevolvido: devolveMudados.length === 1 && mudados.get(devolveMudados[0]).references.filter(r => dentroDe(r.identifier, alcance)).length,
     reatribuidos: [...criados.values()].some(v => v.references.some(r => r.isWrite() && !r.init && !dentroDe(r.identifier, alcance))),
     nomesDoTopo: nomesDoTopo(gerente)
   };
+}
+
+/* o trecho termina em x = <conta> e só ali usa x: a função nova devolve a conta */
+function contaFinal(trecho, nome, usos) {
+  const ultimo = trecho.nos[trecho.nos.length - 1];
+  const troca = trecho.tipo === 'instrucoes' && ultimo.type === 'ExpressionStatement' && ultimo.expression;
+  if (!troca || troca.type !== 'AssignmentExpression' || troca.operator !== '=' || troca.left.name !== nome) return null;
+  return usos === 1 ? troca.right : null;
 }
 
 /* { novaFuncao, chamada, posicao }: o texto da função nova e o que fica no lugar do trecho */
@@ -226,9 +250,18 @@ function extrai(fonte, ast, pedido) {
   const args = a.parametros.join(', ');
   const chamada = `${saidas.espera ? 'await ' : ''}${pedido.nome}(${args})`;
   const cabeca = `${pedido.nota ? `/* ${pedido.nota} */\n` : ''}${saidas.espera ? 'async ' : ''}function ${pedido.nome}(${args}) {\n`;
+  if (trecho.tipo === 'expressao' && a.muda) recusa('a expressão muda uma variável de fora');
   if (trecho.tipo === 'expressao') {
     /* o que vier entre parênteses em volta do trecho fica de fora */
     return { ...a, novaFuncao: `${cabeca}return (${texto});\n}\n`, chamada };
+  }
+  const conta = !a.criados && a.devolve.length === 1 && contaFinal(trecho, a.devolve[0], a.usosDoDevolvido);
+  if (conta) {
+    const antes = fonte.slice(a.alcance.inicio, trecho.nos[trecho.nos.length - 1].start);
+    const semAlvo = lista => lista.filter(x => x !== a.devolve[0]).join(', ');
+    const nova = cabeca.replace(`(${args})`, `(${semAlvo(a.parametros)})`);
+    const chamadaNova = chamada.replace(`(${args})`, `(${semAlvo(a.parametros)})`);
+    return { ...a, novaFuncao: `${nova}${antes}return (${fonte.slice(conta.start, conta.end)});\n}\n`, chamada: `${a.devolve[0]} = ${chamadaNova};` };
   }
   if (trecho.tipo === 'corpo') {
     a.alcance = { inicio: trecho.troca.start, fim: trecho.troca.end };

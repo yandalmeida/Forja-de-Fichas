@@ -80,6 +80,231 @@ const usosEmTexto = rs =>
       ];
     });
 
+function poeRegras(edicao, add) {
+  leAlmanaque().forEach(e =>
+    add('regras', pedacoDeEndereco(e.n), e.n, {
+      pk: 'phb' + edicao,
+      gr: e.g,
+      go: e.i,
+      m: e.g,
+      r: e.tx
+        .filter(x => !x[0] || x[0] === edicao)
+        .map(x => x[1])
+        .filter(x => !/^\|/.test(x))
+        .join(' ')
+        .replace(/\*\*|^- /g, ''),
+      en: e.k,
+      al: e
+    })
+  );
+}
+function poeCriaturas(add) {
+  (typeof SRDMON !== 'undefined' ? SRDMON : []).concat(Object.values(CRIACOES || {}).filter(h => h && h.tipo === 'mon' && !h.deleted)).forEach(h =>
+    add('criaturas', h.id, h.nome, {
+      pk: h.tipo === 'mon' ? 'hb' : '',
+      en: h.en || '',
+      gr: 'ND ' + h.nd,
+      go: NIVEIS_DE_DESAFIO.indexOf(String(h.nd)),
+      m: [h.tipoM, h.tam, 'CA ' + h.ca, 'PV ' + h.pv].filter(Boolean).join(' · '),
+      r: [...(h.tr || []), ...(h.ac || [])]
+        .map(x => x.n)
+        .slice(0, 6)
+        .join(', '),
+      h,
+      b: () =>
+        ['tr', 'ac', 'bo', 're', 'le']
+          .flatMap(g => h[g] || [])
+          .map(x => x.n + ' ' + x.t)
+          .join(' ')
+    })
+  );
+}
+function poeItens(add, RO_) {
+  Object.entries(TALENTOS_E_ITENS.I).forEach(([k, v]) => {
+    if (v.oculto) return;
+    const mg = v.cat === 'Mágico';
+    add(mg ? 'itens' : 'equipamento', k, v.n, {
+      pk: v.pk,
+      gr: mg ? (v.rar ? v.rar[0].toUpperCase() + v.rar.slice(1) : 'Sem raridade') : v.cat || 'Equipamento',
+      go: mg ? (RO_.indexOf(v.rar) + 9) % 9 : 10,
+      m: [mg ? v.rar : v.cat, v.kg ? numeroComVirgula(v.kg) + ' kg' : '', v.sint ? 'exige sintonia' : ''].filter(Boolean).join(' · '),
+      r: v.r || '',
+      it: v
+    });
+  });
+}
+function poeArmasEArmaduras(F, add) {
+  ARMAS_DND.forEach((w, i) =>
+    add('equipamento', 'arma-' + pedacoDeEndereco(w[0]), w[0], {
+      gr: i < 13 ? 'Armas simples' : 'Armas marciais',
+      go: i < 13 ? 0 : 1,
+      m: danoBaseDaArma(w, F.sis) + ' ' + w[2],
+      r: propriedadesDaArma(w[0])
+        .map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
+        .concat(w[3] === 'f' ? ['Acuidade'] : [])
+        .join(', '),
+      w,
+      i
+    })
+  );
+  Object.entries(ARMADURAS).forEach(([k, a]) => {
+    if (k === 'nenhuma' || ehArmaduraSw(k)) return;
+    add('equipamento', 'armadura-' + k, a[0], {
+      gr: 'Armaduras',
+      go: 2,
+      m: 'Armadura ' + CATEGORIA_DA_ARMADURA[a[2]] + ' · CA ' + a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. 2)' : ''),
+      r: k === 'traje_pirata' ? 'Homebrew' : '',
+      a,
+      k,
+      pk: k === 'traje_pirata' ? 'pi' : ''
+    });
+  });
+}
+function poeMagias(edicao, F, add) {
+  MAGIAS_DND.lista.forEach(s => {
+    if ((edicao === '14' && MAGIAS_SO_DE_2024.has(s.n)) || !s.n) return;
+    const x = magiaDaEdicao(s, edicao);
+    add('magias', pedacoDeEndereco(s.n), s.n, {
+      pk: s.pk,
+      en: MAGIA_EM_INGLES[s.n] || '',
+      nv: s.nv,
+      cls: s.cl || [],
+      esc_: s.esc,
+      gr: s.nv ? s.nv + 'º círculo' : 'Truques',
+      go: s.nv,
+      m: [s.esc, x.t, x.a, x.conc ? 'concentração' : '', s.rit ? 'ritual' : ''].filter(Boolean).join(' · '),
+      r: x.res,
+      b: () => {
+        const t = textoDaMagia(F, s.n);
+        return t ? t.h.replace(/<[^>]+>/g, ' ') : '';
+      }
+    });
+  });
+}
+function poeManobras(add) {
+  if (window.MANOBRAS)
+    MANOBRAS.L.forEach(m => {
+      const d = (MANOBRAS.DISC[m[1]] || [m[1]])[0];
+      add('opcoes', 'tb.' + pedacoDeEndereco(d + ' ' + m[0]), m[0], {
+        pk: 'tb',
+        gr: 'Manobras do Tomo de Batalha',
+        go: 'Manobras do Tomo de Batalha',
+        cls: ['adepto'],
+        cl: 'adepto',
+        m: d + ' · ' + m[2] + 'º nível · ' + m[3],
+        r: m[4] || 'Sem descrição no material de origem.'
+      });
+    });
+}
+function poePsionicos(add, opa) {
+  if (window.PSI) {
+    Object.entries(PSI.D).forEach(([k, d]) =>
+      add('opcoes', 'psi.' + k, d.n, {
+        pk: 'mi',
+        gr: 'Disciplinas psiônicas',
+        go: 'Disciplinas psiônicas',
+        cls: ['mistico'],
+        cl: 'mistico',
+        m: 'Místico · ' + (PSI.ORD[d.o] || ''),
+        r: 'Foco: ' + d.foco,
+        op: d.op,
+        b: () => d.op.map(x => x[0] + ' ' + x[6]).join(' ')
+      })
+    );
+    Object.entries(PSI.T).forEach(([k, t]) =>
+      opa(
+        'tpsi.' + k,
+        t[0],
+        'Talentos psiônicos',
+        'mistico',
+        1,
+        t[3] + (t[1] ? ' Salvaguarda de ' + t[1] + '.' : '') + (t[2] ? ' Dano ' + t[2] + '.' : ''),
+        'mi'
+      )
+    );
+  }
+}
+function poeTalentos(ok, add, CT) {
+  Object.entries(TALENTOS_E_ITENS.T).forEach(([k, v]) => {
+    if (!ok(v)) return;
+    add('talentos', k, v.n, {
+      pk: v.pk,
+      gr: CATEGORIA_DE_TALENTO[v.cat] || v.cat,
+      go: CT.indexOf(v.cat),
+      m:
+        (CATEGORIA_DE_TALENTO[v.cat] || '') +
+        (atributosDe(v.a).length
+          ? ' · +1 ' +
+            (atributosDe(v.a).length > 5
+              ? 'em um atributo'
+              : atributosDe(v.a)
+                  .map(a => SIGLA_DO_ATRIBUTO[a])
+                  .join(' ou '))
+          : ''),
+      r: v.r
+    });
+  });
+}
+function poeEspecies(F, add) {
+  Object.entries(especiesDaEdicao(F)).forEach(([k, v]) => {
+    const tracos = tracosDe({ sis: F.sis, especie: k });
+    add('especies', k, v.n, {
+      pk: v.pk,
+      gr: tiraAcentos(v.n)[0].toUpperCase(),
+      go: tiraAcentos(v.n)[0],
+      m: metrosNoTomo(v.m || 9) + (tracos && tracos.dv ? ' · visão no escuro ' + metrosNoTomo(tracos.dv) : ''),
+      r: tracos && tracos.tr && tracos.tr.length ? tracos.tr.map(x => x[0]).join(', ') : v.nota || '',
+      b: () => (v.nota || '') + ' ' + ((tracos && tracos.tr) || []).map(x => x[0] + ' ' + x[1]).join(' ')
+    });
+  });
+}
+function poeSubclasses(edicao, ok, add) {
+  Object.entries(REGRAS_DND.SUB).forEach(([c, S]) => {
+    if (!CLASSES[c]) return;
+    Object.entries(S).forEach(([k, v]) => {
+      if (
+        !ok(v) ||
+        (v.pk === 'hb' && CRIACOES[k.slice(3)] && CRIACOES[k.slice(3)].sis && CRIACOES[k.slice(3)].sis !== 'hb' && CRIACOES[k.slice(3)].sis !== '20' + edicao)
+      )
+        return;
+      const f = v.f || [];
+      add('subclasses', c + '.' + k, v.n, {
+        pk: v.pk,
+        cl: c,
+        gr: CLASSES[c].n,
+        go: CLASSES[c].n,
+        m: nomeDoLivro(v.pk, edicao),
+        r: [...new Set(f.map(x => x[1]))].slice(0, 5).join(', '),
+        b: () => CLASSES[c].n + ' ' + f.map(x => x[1] + ' ' + x[2]).join(' ')
+      });
+    });
+  });
+}
+function poeClasses(edicao, add) {
+  Object.entries(CLASSES).forEach(([k, v]) => {
+    const b = !v.pk || (v.pk === 'tce' && k === 'artifice'),
+      s = seloDe(v.pk);
+    add('classes', k, v.n, {
+      pk: v.pk,
+      gr: v.prest
+        ? 'Classes de prestígio'
+        : b
+          ? 'Classes oficiais'
+          : s === 'of'
+            ? 'Classes oficiais'
+            : s === 'ua'
+              ? 'Em teste (Unearthed Arcana)'
+              : 'Classes homebrew',
+      go: v.prest ? 3 : s === 'of' ? 0 : s === 'ua' ? 1 : 2,
+      m: 'Dado de vida d' + v.d + (v.cast ? ' · conjura com ' + (SIGLA_DO_ATRIBUTO[v.ca || 'int'] || '') : ''),
+      r: textoDaClasse(k, edicao),
+      b: () =>
+        caracteristicasPorNivel(k, '', edicao)
+          .map(x => x.n + ' ' + x.t)
+          .join(' ')
+    });
+  });
+}
 /* ---------- índice ---------- */
 function indiceDoTomo(edicao) {
   const st =
@@ -106,60 +331,9 @@ function indiceDoTomo(edicao) {
     t = String(t || '');
     return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '…' : t;
   };
-  Object.entries(CLASSES).forEach(([k, v]) => {
-    const b = !v.pk || (v.pk === 'tce' && k === 'artifice'),
-      s = seloDe(v.pk);
-    add('classes', k, v.n, {
-      pk: v.pk,
-      gr: v.prest
-        ? 'Classes de prestígio'
-        : b
-          ? 'Classes oficiais'
-          : s === 'of'
-            ? 'Classes oficiais'
-            : s === 'ua'
-              ? 'Em teste (Unearthed Arcana)'
-              : 'Classes homebrew',
-      go: v.prest ? 3 : s === 'of' ? 0 : s === 'ua' ? 1 : 2,
-      m: 'Dado de vida d' + v.d + (v.cast ? ' · conjura com ' + (SIGLA_DO_ATRIBUTO[v.ca || 'int'] || '') : ''),
-      r: textoDaClasse(k, edicao),
-      b: () =>
-        caracteristicasPorNivel(k, '', edicao)
-          .map(x => x.n + ' ' + x.t)
-          .join(' ')
-    });
-  });
-  Object.entries(REGRAS_DND.SUB).forEach(([c, S]) => {
-    if (!CLASSES[c]) return;
-    Object.entries(S).forEach(([k, v]) => {
-      if (
-        !ok(v) ||
-        (v.pk === 'hb' && CRIACOES[k.slice(3)] && CRIACOES[k.slice(3)].sis && CRIACOES[k.slice(3)].sis !== 'hb' && CRIACOES[k.slice(3)].sis !== '20' + edicao)
-      )
-        return;
-      const f = v.f || [];
-      add('subclasses', c + '.' + k, v.n, {
-        pk: v.pk,
-        cl: c,
-        gr: CLASSES[c].n,
-        go: CLASSES[c].n,
-        m: nomeDoLivro(v.pk, edicao),
-        r: [...new Set(f.map(x => x[1]))].slice(0, 5).join(', '),
-        b: () => CLASSES[c].n + ' ' + f.map(x => x[1] + ' ' + x[2]).join(' ')
-      });
-    });
-  });
-  Object.entries(especiesDaEdicao(F)).forEach(([k, v]) => {
-    const tracos = tracosDe({ sis: F.sis, especie: k });
-    add('especies', k, v.n, {
-      pk: v.pk,
-      gr: tiraAcentos(v.n)[0].toUpperCase(),
-      go: tiraAcentos(v.n)[0],
-      m: metrosNoTomo(v.m || 9) + (tracos && tracos.dv ? ' · visão no escuro ' + metrosNoTomo(tracos.dv) : ''),
-      r: tracos && tracos.tr && tracos.tr.length ? tracos.tr.map(x => x[0]).join(', ') : v.nota || '',
-      b: () => (v.nota || '') + ' ' + ((tracos && tracos.tr) || []).map(x => x[0] + ' ' + x[1]).join(' ')
-    });
-  });
+  poeClasses(edicao, add);
+  poeSubclasses(edicao, ok, add);
+  poeEspecies(F, add);
   Object.entries(antecedentesDaEdicao(F)).forEach(([k, v]) =>
     add('antecedentes', k, v.n, {
       pk: v.pk,
@@ -170,25 +344,7 @@ function indiceDoTomo(edicao) {
     })
   );
   const CT = Object.keys(CATEGORIA_DE_TALENTO);
-  Object.entries(TALENTOS_E_ITENS.T).forEach(([k, v]) => {
-    if (!ok(v)) return;
-    add('talentos', k, v.n, {
-      pk: v.pk,
-      gr: CATEGORIA_DE_TALENTO[v.cat] || v.cat,
-      go: CT.indexOf(v.cat),
-      m:
-        (CATEGORIA_DE_TALENTO[v.cat] || '') +
-        (atributosDe(v.a).length
-          ? ' · +1 ' +
-            (atributosDe(v.a).length > 5
-              ? 'em um atributo'
-              : atributosDe(v.a)
-                  .map(a => SIGLA_DO_ATRIBUTO[a])
-                  .join(' ou '))
-          : ''),
-      r: v.r
-    });
-  });
+  poeTalentos(ok, add, CT);
   const OPV = v => v === '*' || !v || v === edicao,
     opa = (id, n, gr, cls, nv, r, pk, fx) => {
       const j = L.find(e => e.c === 'opcoes' && e.n === n && e.gr === gr && e.r === r);
@@ -217,144 +373,21 @@ function indiceDoTomo(edicao) {
     if (!OPV(v.v)) return;
     opa('inv.' + k, v.n, 'Invocações Místicas', 'bruxo', v.lv, v.r, v.pk === 'phb' ? 'phb' + edicao : v.pk, { ...v.fx, pac: v.pacto, rq: v.rq, rep: v.rep });
   });
-  if (window.PSI) {
-    Object.entries(PSI.D).forEach(([k, d]) =>
-      add('opcoes', 'psi.' + k, d.n, {
-        pk: 'mi',
-        gr: 'Disciplinas psiônicas',
-        go: 'Disciplinas psiônicas',
-        cls: ['mistico'],
-        cl: 'mistico',
-        m: 'Místico · ' + (PSI.ORD[d.o] || ''),
-        r: 'Foco: ' + d.foco,
-        op: d.op,
-        b: () => d.op.map(x => x[0] + ' ' + x[6]).join(' ')
-      })
-    );
-    Object.entries(PSI.T).forEach(([k, t]) =>
-      opa(
-        'tpsi.' + k,
-        t[0],
-        'Talentos psiônicos',
-        'mistico',
-        1,
-        t[3] + (t[1] ? ' Salvaguarda de ' + t[1] + '.' : '') + (t[2] ? ' Dano ' + t[2] + '.' : ''),
-        'mi'
-      )
-    );
-  }
-  if (window.MANOBRAS)
-    MANOBRAS.L.forEach(m => {
-      const d = (MANOBRAS.DISC[m[1]] || [m[1]])[0];
-      add('opcoes', 'tb.' + pedacoDeEndereco(d + ' ' + m[0]), m[0], {
-        pk: 'tb',
-        gr: 'Manobras do Tomo de Batalha',
-        go: 'Manobras do Tomo de Batalha',
-        cls: ['adepto'],
-        cl: 'adepto',
-        m: d + ' · ' + m[2] + 'º nível · ' + m[3],
-        r: m[4] || 'Sem descrição no material de origem.'
-      });
-    });
+  poePsionicos(add, opa);
+  poeManobras(add);
   if (window.COZ) COZ.PET.forEach(p => opa('pet.' + pedacoDeEndereco(p[0]), p[0], 'Petiscos', 'cozinheiro', p[1], p[3], 'cz'));
-  MAGIAS_DND.lista.forEach(s => {
-    if ((edicao === '14' && MAGIAS_SO_DE_2024.has(s.n)) || !s.n) return;
-    const x = magiaDaEdicao(s, edicao);
-    add('magias', pedacoDeEndereco(s.n), s.n, {
-      pk: s.pk,
-      en: MAGIA_EM_INGLES[s.n] || '',
-      nv: s.nv,
-      cls: s.cl || [],
-      esc_: s.esc,
-      gr: s.nv ? s.nv + 'º círculo' : 'Truques',
-      go: s.nv,
-      m: [s.esc, x.t, x.a, x.conc ? 'concentração' : '', s.rit ? 'ritual' : ''].filter(Boolean).join(' · '),
-      r: x.res,
-      b: () => {
-        const t = textoDaMagia(F, s.n);
-        return t ? t.h.replace(/<[^>]+>/g, ' ') : '';
-      }
-    });
-  });
-  ARMAS_DND.forEach((w, i) =>
-    add('equipamento', 'arma-' + pedacoDeEndereco(w[0]), w[0], {
-      gr: i < 13 ? 'Armas simples' : 'Armas marciais',
-      go: i < 13 ? 0 : 1,
-      m: danoBaseDaArma(w, F.sis) + ' ' + w[2],
-      r: propriedadesDaArma(w[0])
-        .map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
-        .concat(w[3] === 'f' ? ['Acuidade'] : [])
-        .join(', '),
-      w,
-      i
-    })
-  );
-  Object.entries(ARMADURAS).forEach(([k, a]) => {
-    if (k === 'nenhuma' || ehArmaduraSw(k)) return;
-    add('equipamento', 'armadura-' + k, a[0], {
-      gr: 'Armaduras',
-      go: 2,
-      m: 'Armadura ' + CATEGORIA_DA_ARMADURA[a[2]] + ' · CA ' + a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. 2)' : ''),
-      r: k === 'traje_pirata' ? 'Homebrew' : '',
-      a,
-      k,
-      pk: k === 'traje_pirata' ? 'pi' : ''
-    });
-  });
+  poeMagias(edicao, F, add);
+  poeArmasEArmaduras(F, add);
   add('equipamento', 'armadura-escudo', 'Escudo', { gr: 'Armaduras', go: 2, m: '+2 na CA', r: 'Ocupa uma mão. Exige treinamento com escudos.' });
   if (edicao === '24')
     Object.entries(PROFS.MPROP).forEach(([k, p]) =>
       add('equipamento', 'maestria-' + k, p[0], { gr: 'Propriedades de maestria', go: 3, m: 'Maestria em armas', r: p[1], mp: k })
     );
   const RO_ = ['comum', 'incomum', 'raro', 'muito raro', 'lendário', 'artefato'];
-  Object.entries(TALENTOS_E_ITENS.I).forEach(([k, v]) => {
-    if (v.oculto) return;
-    const mg = v.cat === 'Mágico';
-    add(mg ? 'itens' : 'equipamento', k, v.n, {
-      pk: v.pk,
-      gr: mg ? (v.rar ? v.rar[0].toUpperCase() + v.rar.slice(1) : 'Sem raridade') : v.cat || 'Equipamento',
-      go: mg ? (RO_.indexOf(v.rar) + 9) % 9 : 10,
-      m: [mg ? v.rar : v.cat, v.kg ? numeroComVirgula(v.kg) + ' kg' : '', v.sint ? 'exige sintonia' : ''].filter(Boolean).join(' · '),
-      r: v.r || '',
-      it: v
-    });
-  });
-  (typeof SRDMON !== 'undefined' ? SRDMON : []).concat(Object.values(CRIACOES || {}).filter(h => h && h.tipo === 'mon' && !h.deleted)).forEach(h =>
-    add('criaturas', h.id, h.nome, {
-      pk: h.tipo === 'mon' ? 'hb' : '',
-      en: h.en || '',
-      gr: 'ND ' + h.nd,
-      go: NIVEIS_DE_DESAFIO.indexOf(String(h.nd)),
-      m: [h.tipoM, h.tam, 'CA ' + h.ca, 'PV ' + h.pv].filter(Boolean).join(' · '),
-      r: [...(h.tr || []), ...(h.ac || [])]
-        .map(x => x.n)
-        .slice(0, 6)
-        .join(', '),
-      h,
-      b: () =>
-        ['tr', 'ac', 'bo', 're', 'le']
-          .flatMap(g => h[g] || [])
-          .map(x => x.n + ' ' + x.t)
-          .join(' ')
-    })
-  );
+  poeItens(add, RO_);
+  poeCriaturas(add);
   Object.entries(window.DEUSES || {}).forEach(([k, d]) => add('divindades', k, d[0], { pk: 'fe', gr: 'Divindades', m: d[1] + ' · ' + d[2], r: d[3], d }));
-  leAlmanaque().forEach(e =>
-    add('regras', pedacoDeEndereco(e.n), e.n, {
-      pk: 'phb' + edicao,
-      gr: e.g,
-      go: e.i,
-      m: e.g,
-      r: e.tx
-        .filter(x => !x[0] || x[0] === edicao)
-        .map(x => x[1])
-        .filter(x => !/^\|/.test(x))
-        .join(' ')
-        .replace(/\*\*|^- /g, ''),
-      en: e.k,
-      al: e
-    })
-  );
+  poeRegras(edicao, add);
   L.forEach(e => {
     e.r = String(e.r || '');
     e.bn = tiraAcentos(e.n);
