@@ -16,6 +16,10 @@ function movimentoDe(ficha) {
   if (transformacao && transformacao.paira && mv.voo) mv.paira = true;
   // Sintonia Totêmica da Águia (bárbaro de 2014, 14º): em fúria, voa no deslocamento normal (40-ficha/192)
   if (!transformacao && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(ficha)) mv.voo = Math.max(+mv.voo || 0, +especieDe(ficha).m || 9);
+  // itens com voo, natação ou escalada (fx voo/nado/escal; 'desl' = igual ao deslocamento a pé)
+  const doItem = somaDosItens(fontesFx(ficha)).mov;
+  const aPe = +especieDe(ficha).m || 9;
+  for (const q in doItem) mv[q] = Math.max(+mv[q] || 0, doItem[q] === 'desl' ? aPe : +doItem[q] || 0);
   // Poção de Voo (40-ficha/197)
   if (typeof pocaoDeVooAtiva === 'function' && pocaoDeVooAtiva(ficha)) mv.voo = Math.max(+mv.voo || 0, +especieDe(ficha).m || 9);
   if (!transformacao && ehExploradorHabil(ficha) >= 6) {

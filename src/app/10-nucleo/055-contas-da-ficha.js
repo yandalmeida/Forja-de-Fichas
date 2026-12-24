@@ -6,7 +6,7 @@
 
 /* o que os itens ativos (equipados e, se pedirem, sintonizados) somam */
 function somaDosItens(fontes) {
-  const it = { ca: 0, sv: 0, caSem: 0, chk: 0, atkMag: 0, cd: 0, set: {}, mais: {}, cl: {}, sk: {} };
+  const it = { ca: 0, sv: 0, caSem: 0, chk: 0, atkMag: 0, cd: 0, set: {}, mais: {}, cl: {}, sk: {}, desl: 0, deslMin: 0, mov: {}, skv: {}, iniVant: false };
   fontes.forEach(([, efeito]) => {
     ['ca', 'sv', 'caSem', 'chk', 'atkMag', 'cd'].forEach(k => {
       if (!efeito[k]) return;
@@ -16,6 +16,15 @@ function somaDosItens(fontes) {
       } else it[k] += efeito[k];
     });
     if (efeito.sk) for (const k in efeito.sk) it.sk[k] = (it.sk[k] || 0) + (+efeito.sk[k] || 0);
+    /* deslocamento de itens: desl soma, deslMin é o mínimo (Botas do Salto e Pulo); voo/nado/escal em metros ou 'desl' (igual ao
+       deslocamento, lido em movimentoDe); skv = vantagem em perícias; iniVant = vantagem na iniciativa */
+    if (efeito.desl) it.desl += +efeito.desl || 0;
+    if (efeito.deslMin) it.deslMin = Math.max(it.deslMin, +efeito.deslMin || 0);
+    ['voo', 'nado', 'escal'].forEach(q => {
+      if (efeito[q]) it.mov[q] = efeito[q] === 'desl' || it.mov[q] === 'desl' ? 'desl' : Math.max(+it.mov[q] || 0, +efeito[q] || 0);
+    });
+    if (efeito.skv) Object.assign(it.skv, efeito.skv);
+    if (efeito.iniVant) it.iniVant = true;
     if (efeito.set) for (const a in efeito.set) it.set[a] = Math.max(it.set[a] || 0, efeito.set[a]);
     /* mais: { for: [quanto, quanto sobe o máximo] } */
     if (efeito.mais)
@@ -352,7 +361,8 @@ function deslocamentoNaConta(conta, vestida, daSubclasse) {
   if (!v14 && nivel('patrulheiro') >= 6 && !pesada && !sem('patrulheiro', /^andarilho/i)) desl += 3;
   if (nivel('cacador') >= 10 && !pesada && !sem('cacador', /^velocidade sombria/i)) desl += 3;
   if (nivel('pirata') >= 3 && !sem('pirata', /^pernas firmes/i)) desl += 1.5;
-  desl += ft.desl + daSubclasse;
+  desl += ft.desl + daSubclasse + (conta.it.desl || 0);
+  if (conta.it.deslMin) desl = Math.max(desl, conta.it.deslMin); // Botas do Salto e Pulo
   return vestida.forBaixa ? desl - 3 : desl;
 }
 
@@ -531,7 +541,7 @@ function calcula(ficha) {
     agon: conta.invocacoes.some(x => x.fx && x.fx.agon) ? modificadores.car : null,
     agonL: conta.agonL,
     tf: conta.transformacao,
-    iniVant: bonus.iniVant,
+    iniVant: bonus.iniVant || it.iniVant, // it.iniVant: Escudo Sentinela, Arma de Alerta
     wuju: bonus.wuju && leveSemEscudo ? bonus.wuju : 0,
     lvl,
     pb,

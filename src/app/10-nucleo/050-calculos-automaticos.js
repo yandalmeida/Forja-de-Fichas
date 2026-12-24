@@ -330,6 +330,18 @@ function textoDosEfeitos(efeito) {
   }
   if (efeito.sk) for (const k in efeito.sk) partes.push(comSinal(+efeito.sk[k]) + ' ' + (PERICIAS.find(x => x[0] === k) || [k, k])[1]);
   if (efeito.set) for (const a in efeito.set) partes.push(SIGLA_DO_ATRIBUTO[a] + ' ' + efeito.set[a]);
+  if (efeito.desl) partes.push(comSinal(+efeito.desl) + ' m de deslocamento');
+  if (efeito.deslMin) partes.push('deslocamento ' + efeito.deslMin + ' m');
+  const MOVIMENTOS = { voo: 'voo', nado: 'natação', escal: 'escalada' };
+  for (const q in MOVIMENTOS) if (efeito[q]) partes.push(MOVIMENTOS[q] + ' ' + (efeito[q] === 'desl' ? 'igual ao deslocamento' : efeito[q] + ' m'));
+  if (efeito.skv)
+    partes.push(
+      'vantagem em ' +
+        Object.keys(efeito.skv)
+          .map(k => NOME_DA_PERICIA[k] || k)
+          .join(' e ')
+    );
+  if (efeito.iniVant) partes.push('vantagem na iniciativa');
   if (efeito.mais) for (const a in efeito.mais) partes.push(comSinal(efeito.mais[a][0]) + ' ' + SIGLA_DO_ATRIBUTO[a]);
   ['res', 'imu'].forEach(k => {
     if (efeito[k]) partes.push(NOME_DA_DEFESA[k].toLowerCase() + ' a ' + textoDosTiposDeDano({ t: tiposDe(efeito[k]) }));
@@ -467,6 +479,7 @@ function itemLinhaHTML(ficha, item, i) {
       .join(' · ') +
     `</small></div>\n   <div class="ctl">` +
     grupoSelecionadoHTML(ficha, item.grupo, `data-igrp="${i}"`, item.n) +
+    (typeof botaoDoTipoDeResistenciaHTML === 'function' ? botaoDoTipoDeResistenciaHTML(item, i) : '') + // 40-ficha/197
     (fxI || poderesDoItem(item).length || itemDefesa(item)
       ? `<button class="chip ${item.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${item.eq ? 'Equipado' : 'Guardado'}</button>`
       : '') +

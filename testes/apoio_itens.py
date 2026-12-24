@@ -89,6 +89,22 @@ with sync_playwright() as p:
       const f=fichaAberta();f.attr.car=14;COMBATE.metaPotencializada=Date.now();const a=magiaPotencializada(f),b=magiaPotencializada(f);
       return JSON.stringify([v,tr,cont.n,a,b])})()""")
     ok('Magia Potencializada: rerrola os menores (abaixo da média), até CAR dados, uma vez', r[0] == [6, 5, 6, 6] and r[1] == [0, 2] and r[2] == 0 and r[3] == {'rr': 2} and r[4] == {}, r)
+    # ---- itens com deslocamento, vantagem, resistência escolhida e outros
+    r = J("""(()=>{const f=fichaAberta();f.sis='2024';const m=k=>({k:'m_'+k,n:TALENTOS_E_ITENS.I['m_'+k].n,q:1,eq:true,sint:true});
+      f.itens=[m('botas_aladas'),m('anel_nadar'),m('escudo_sentinela'),m('capa_elfica'),m('botas_saltar'),m('cint_anao')];f.attr.con=14;salvaFicha(f);
+      const c=calcula(f),mv=movimentoDe(f);const txt=textoDosEfeitos(TALENTOS_E_ITENS.I.m_botas_aladas.fx);
+      f.itens=[m('arm_resist')];const html=itemLinhaHTML(f,f.itens[0],0);salvaFicha(f);act.itrestipo({dataset:{v:'0',t:'fogo'}});const obs=fichaAberta().itens[0].obs;
+      return JSON.stringify([mv.voo,mv.nado,c.iniVant,!!c.it.skv.furt,!!c.it.skv.perc,c.desl>=9,c.at.con,txt,html.includes('itrestipo'),obs])})()""")
+    ok('Botas Aladas e Anel da Natação dão voo e natação', r[0] >= 9 and r[1] == 12, r)
+    ok('Escudo Sentinela e Capa Élfica: vantagem na iniciativa, Percepção e Furtividade', r[2] is True and r[3] and r[4], r)
+    ok('Cinturão Anão +2 CON; texto do item mostra o voo', r[6] == 16 and 'voo' in r[7], r)
+    ok('Armadura de Resistência: escolhe o tipo no inventário', r[8] and r[9] == 'Resistência a fogo.', r)
+    r = J("""(()=>{const f=fichaAberta();const c=calcula(f);f.itens=[{k:'m_luvas_arqueiro',n:'Braçadeiras do Arqueiro',q:1,sint:true}];
+      const arco={nome:'Arco longo',dado:'1d8',tipo:'perfurante',flag:'r',attr:'des'},espada={nome:'Espada longa',dado:'1d8',tipo:'cortante',flag:'',attr:'for'};
+      const a=extrasDoAtaque(f,c,arco,contaDoAtaque(f,arco,c)).labs,b=extrasDoAtaque(f,c,espada,contaDoAtaque(f,espada,c)).labs;
+      const g=infoDoToken;infoDoToken=()=>({f:{...f,itens:[{k:'m_arm_adamante',n:'Armadura de Adamante',q:1}]}});const d=criticoViraNormal({id:'x'});infoDoToken=()=>({f:{...f,itens:[]}});const e=criticoViraNormal({id:'x'});infoDoToken=g;
+      return JSON.stringify([a.includes('Braçadeiras do Arqueiro'),b.includes('Braçadeiras do Arqueiro'),d,e])})()""")
+    ok('Braçadeiras do Arqueiro +2 só com arco; Armadura de Adamante anula o crítico', r == [True, False, True, False], r)
     g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()

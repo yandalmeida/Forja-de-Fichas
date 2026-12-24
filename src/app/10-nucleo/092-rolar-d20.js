@@ -115,7 +115,8 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
   const podeAcertar = dado !== 1 && (passou || semCa);
   const imagem = podeAcertar && regraLigada('efx') ? imagemDesvia(token, src, total) : '';
   const acertou = podeAcertar && !imagem;
-  const foiCritico = acertou && (dado >= critico || porAlvo[chave].crit);
+  // Armadura de Adamante (40-ficha/197): crítico contra quem a veste vira acerto normal
+  const foiCritico = acertou && (dado >= critico || porAlvo[chave].crit) && !(typeof criticoViraNormal === 'function' && criticoViraNormal(token));
   if (acertou) ataque.acertos.push(token.id);
   if (foiCritico) ataque.criticos.push(token.id);
   if (foiCritico && dado < critico) ataque.critTxt = 'alvo ' + (condicoesDe(token).includes('paralisado') ? 'Paralisado' : 'Inconsciente') + ' e perto';

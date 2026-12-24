@@ -116,7 +116,8 @@ const ARMAS_ESPECIAIS = {
   esp_vida: { nome: 'Ladra de Vidas', crit: ['3d6c', 'necrótico'] },
   esp_afiada: { nome: 'Espada Afiada', crit: ['4d6c', 'cortante'] },
   matadora_dragoes: { nome: 'Matadora de Dragões', contra: [/drag/i, '3d6'] },
-  matadora_gigantes: { nome: 'Matadora de Gigantes', contra: [/gigante/i, '2d6'] }
+  matadora_gigantes: { nome: 'Matadora de Gigantes', contra: [/gigante/i, '2d6'] },
+  marca_gelo: { nome: 'Marca do Gelo', sempre: ['1d6', 'frio'] }
 };
 /* chave da arma especial: arma.mk, ou o nome do catálogo no nome da arma (fichas de antes) */
 function chaveDaArmaEspecial(arma) {
@@ -135,6 +136,12 @@ function alvosDoTipo(tipo) {
 }
 /* soma o dano da arma especial aos extras do ataque (extrasDoAtaque, 10-nucleo/080) */
 function extrasDaArmaEspecial(ficha, arma, extras) {
+  // Braçadeiras do Arqueiro (vestidas e sintonizadas): +2 no dano com arcos
+  if (/^arco/i.test(String(armaBase(arma) || arma.nome || '')) && itemVestido(ficha, 'luvas_arqueiro')) {
+    extras.e.push('2');
+    (extras.et = extras.et || []).push('');
+    extras.labs.push('Braçadeiras do Arqueiro');
+  }
   const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
   if (!especial || !itemFunciona(arma)) return;
   const soma = (expressao, tipo, rotulo) => {
@@ -144,6 +151,7 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
   };
   if (especial.acende && arma.acesa) soma('2d6', 'fogo', 'chamas');
   if (especial.crit) soma(especial.crit[0], especial.crit[1], especial.nome + ' (no crítico)');
+  if (especial.sempre) soma(especial.sempre[0], especial.sempre[1], especial.nome);
   if (especial.contra && alvosDoTipo(especial.contra[0])) soma(especial.contra[1], arma.tipo || '', especial.nome);
 }
 /* botão de acender a Espada Flamejante, ao lado do ataque */
@@ -154,5 +162,37 @@ function botaoDaArmaEspecialHTML(ficha, arma, indice) {
     `<div style="margin-top:4px"><button class="chip ${arma.acesa ? 'on' : ''}" data-a="acendearma" data-v="${indice}">` +
     `${arma.acesa ? '🔥 Acesa' : 'Acender'}</button></div>`
   );
+}
+/* Armadura e Anel de Resistência: o tipo de dano é escolhido no inventário e fica no texto do item (obs), que itemDefesa lê */
+const ITENS_DE_RESISTENCIA_ESCOLHIDA = ['arm_resist', 'anel_resist'];
+function botaoDoTipoDeResistenciaHTML(item, indice) {
+  if (!ITENS_DE_RESISTENCIA_ESCOLHIDA.includes(semPrefixo(item.k))) return '';
+  const tipo = (String(item.obs || '').match(/Resistência a ([^.]+)/) || [])[1];
+  return `<button class="chip${tipo ? ' on' : ''}" data-a="itrestipo" data-v="${indice}">${tipo ? 'Resiste a ' + esc(tipo) : 'Escolher o tipo'}</button>`;
+}
+function escolheTipoDeResistencia(indice, tipo) {
+  if (!tipo)
+    return abreJanela(
+      '<h3>Resistência a qual tipo?</h3><div class="row">' +
+        TIPOS_DA_RESISTENCIA.map(t => `<button class="btn sm" data-a="itrestipo" data-v="${indice}" data-t="${t}">${t}</button>`).join('') +
+        '</div>'
+    );
+  fechaJanela();
+  mudaFicha(f => {
+    const item = f.itens[indice];
+    if (item) item.obs = 'Resistência a ' + tipo + '.';
+  });
+}
+Object.assign(act, {
+  itrestipo(b) {
+    escolheTipoDeResistencia(+b.dataset.v, b.dataset.t);
+  }
+});
+/* a ficha tem o item do catálogo (chave sem m_) e, se ele pedir, está sintonizado */
+const itemVestido = (ficha, chave) => !!((ficha && ficha.itens) || []).find(x => semPrefixo(x.k) === chave && !(pedeSintonia(x) && !x.sint));
+/* Armadura de Adamante: chamada por resultadoNoAlvo (10-nucleo/092) com o token atingido */
+function criticoViraNormal(token) {
+  const ficha = token && infoDoToken(token).f;
+  return !!ficha && (itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')));
 }
 /* exported bebePocao, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */
