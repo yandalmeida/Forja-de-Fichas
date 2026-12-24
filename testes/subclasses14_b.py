@@ -130,8 +130,8 @@ with sync_playwright() as p:
     # ---- Paladino 20 e Repreensão Vigilante
     E("abreFicha('vig')"); W(400)
     r = J("""(()=>{const f=fichaAberta();const R=recursosDaFicha(f,calcula(f));const bm=R.find(x=>x.n==='Baluarte Mortal'),rv=R.find(x=>x.n==='Repreensão Vigilante');
-      const b=[bm&&botoesExtrasDoRecurso(f,bm,1).includes('paladino20'),rv&&botoesExtrasDoRecurso(f,rv,0).includes('repreensaovig')];
-      act.paladino20({dataset:{v:'vigilantes'}});return JSON.stringify([b,bm?+fichaAberta().res[bm.id]:-1])})()""")
+      const b=[bm&&botoesExtrasDoRecurso(f,bm,1).includes('pal20de14'),rv&&botoesExtrasDoRecurso(f,rv,0).includes('repreensaovig')];
+      act.pal20de14({dataset:{v:'vigilantes'}});return JSON.stringify([b,bm?+fichaAberta().res[bm.id]:-1])})()""")
     ok('Vigilantes: Baluarte Mortal e Repreensão Vigilante com botão; usar gasta', r[0] == [True, True] and r[1] == 1, r)
 
     E("abreFicha('cav')"); W(300)

@@ -616,7 +616,10 @@ function botoesExtrasDoRecurso(ficha, recurso, restam) {
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
   const de2014 = typeof botoesDeSubclasses14b === 'function' ? botoesDeSubclasses14b(ficha, recurso, desligado) : ''; // 40-ficha/203
   if (de2014) return de2014;
-  return botoesDaSubclasseNoRecurso(ficha, recurso, desligado); // 40-ficha/198
+  return (
+    botoesDaSubclasseNoRecurso(ficha, recurso, desligado) ||
+    (typeof botoesDasClassesAltas === 'function' ? botoesDasClassesAltas(ficha, recurso, desligado) : '')
+  ); // 40-ficha/198 e 201
 }
 
 Object.assign(act, {

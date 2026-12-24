@@ -29,6 +29,7 @@ function efeitoExtraHTML(o, q) {
   );
 }
 function efeitoExtraAplica(extra, k, src, alvos) {
+  if (golpeBrutalAplica(k, src, alvos)) return; // Golpe Brutal (40-ficha/201)
   if (k === 'subito') {
     avisaNaMesa('⚔ Golpe Súbito: faça outro ataque com a mesma arma contra uma criatura a até 1,5 m do alvo.');
     return;

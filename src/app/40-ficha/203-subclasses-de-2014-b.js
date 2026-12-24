@@ -451,7 +451,7 @@ function botoesDeSubclasses14b(ficha, recurso, desligado) {
   if (recurso.n === 'Espírito Protetor' && temSub14(ficha, 'paladino', 'xge', 'redencao', 15))
     return `<button class="btn sm" data-a="espprotetor" title="Fim do seu turno, abaixo da metade dos PV: 1d6 + metade do nível">Curar</button>`;
   const supremo = { 'Conquistador Invencível': ['xge', 'conquista'], 'Baluarte Mortal': ['tce', 'vigilantes'] }[recurso.n];
-  if (supremo && temSub14(ficha, 'paladino', supremo[0], supremo[1], 20)) return botao('paladino20', 'Usar', recurso.n, ` data-v="${supremo[1]}"`);
+  if (supremo && temSub14(ficha, 'paladino', supremo[0], supremo[1], 20)) return botao('pal20de14', 'Usar', recurso.n, ` data-v="${supremo[1]}"`);
   return '';
 }
 
@@ -602,7 +602,7 @@ const PALADINOS_20 = {
     'bo'
   ]
 };
-function paladino20(chave) {
+function supremoDoPaladino14(chave) {
   const ficha = fichaAberta();
   const [nome, efeito, acao] = PALADINOS_20[chave] || [];
   if (!ficha || !nome) return;
@@ -658,8 +658,8 @@ Object.assign(act, {
   espprotetor() {
     espiritoProtetor();
   },
-  paladino20(b) {
-    paladino20(b.dataset.v);
+  pal20de14(b) {
+    supremoDoPaladino14(b.dataset.v);
   }
 });
 
