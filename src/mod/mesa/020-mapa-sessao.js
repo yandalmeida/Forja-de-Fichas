@@ -1,5 +1,5 @@
-const larguraDoMapa = () => (MAPA.meta && +MAPA.meta.w) || MAPA_PADRAO.w,
-  alturaDoMapa = () => (MAPA.meta && +MAPA.meta.h) || MAPA_PADRAO.h;
+const larguraDoMapa = () => (MAPA.meta && +MAPA.meta.w) || MAPA_PADRAO.w;
+const alturaDoMapa = () => (MAPA.meta && +MAPA.meta.h) || MAPA_PADRAO.h;
 const ehTabelaFaltando = e => {
   const s = (e && e.message) || '';
   return (

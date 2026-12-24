@@ -84,8 +84,8 @@ async function somArquivo(arquivo) {
     somNovo.err = 'Este aparelho não conseguiu ler o arquivo. Tente MP3, OGG ou WAV.';
   }
 }
-const somInteiro = () => somNovo.ab && somNovo.ab.byteLength <= SOM_MAX && somNovo.ini < 0.01 && somNovo.dur >= somNovo.b.duration - 0.05,
-  sonsDaMesa = x => String(Math.round(x * 10) / 10).replace('.', ',');
+const somInteiro = () => somNovo.ab && somNovo.ab.byteLength <= SOM_MAX && somNovo.ini < 0.01 && somNovo.dur >= somNovo.b.duration - 0.05;
+const sonsDaMesa = x => String(Math.round(x * 10) / 10).replace('.', ',');
 function somNovoHTML() {
   const novo = somNovo,
     editando = novo.id,

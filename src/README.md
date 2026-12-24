@@ -81,6 +81,11 @@ Desde a leva 8b, seis pastas do app foram partidas por `node ferramentas/separa-
 - **Editar:** mexa no arquivo de `src/app/<pasta>/` ou `src/mod/<modulo>/` onde a função está (`grep -rn` acha). Uma função nova da
   base que chama algo do módulo funciona pela ponte, mas fora de uso (sem mesa, por exemplo) a provisória não devolve nada: se a
   base precisa da resposta, a função chamada também tem de ficar na base. Novo nome do módulo usado de fora: a provisória falta;
-  rode `node testes/lint.js` (acusa o nome sem definição) e acrescente-o à ponte (`000-ponte.js` e `999-ponte.js`, no mesmo formato).
+  rode `node testes/lint.js` (acusa o nome sem definição) e acrescente-o à `000-ponte.js` da base, no mesmo formato. A `999-ponte.js` não tem mais lista:
+  o montador põe no `window` tudo o que o módulo declara (`poeNoWindow`).
+- **Módulo grande sai em pedaços** (`pedacosDoModulo`, `ferramentas/montar.js`): `mod-mesa-p1`, `p2`..., com os arquivos seguidos que cabem em 60 KB; uma versão nova só faz
+  baixar de novo os pedaços que mudaram. Um pedaço usa os nomes do outro pelo `window`. Por isso, nesses módulos: **um nome por `const`/`let`**, na primeira
+  coluna; nada de nome igual ao do navegador (`status`, `name`); e código que roda ao carregar só usa nomes de arquivos anteriores.
+  `node testes/modulos.js` confere tudo isso.
 - Na página de teste (`forja.test`) os módulos carregam junto; `?mesa=depois&ficha=depois...` testa o carregamento sob demanda
   (`testes/mesa_preguicosa.py`). Para os testes simularem um aparelho fora do ar: `CB.foraDoAr = true`.

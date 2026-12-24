@@ -240,7 +240,11 @@ ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&
 - Carga (`construir.js`): quem já joga baixa tudo na hora; o visitante baixa o código só depois dos estilos. Medido com HTTP/2 e 4G lento: apresentação de 3,8 s para 1,1 s.
   Com o aparelho vazio, o início do D&D e do Cyberpunk fica ~0,4 s mais lento (caso raro: quem chega num aparelho novo passa pela apresentação).
 - As medidas de abertura da leva anterior usaram um servidor HTTP/1.1; com HTTP/2, como na Vercel, use os números daqui.
-- Próximo: dividir `mod-mesa` (755 KB; precisa de importações entre os pedaços), letras no próprio site, Cyberpunk fora da carga do D&D.
+- **Módulos em pedaços (24/12/2026, conta 1):** mesa (16 pedaços), ficha (4), Cyberpunk (3) e núcleo (2), feitos ao montar (`pedacosDoModulo`); nada muda no jeito de escrever
+  em `src/mod/`. Simulado nas 21 últimas versões: o código desses módulos baixado de novo cai de 148 KB para 64 KB por versão (comprimido); a primeira visita baixa 26 KB a mais.
+  `modulo()` pede todos os pedaços de uma vez (`window.MODULOS_JUNTOS`, `modulepreload`): carregar a mesa num celular com 4G lento foi de 4,6 s para 3,2 s.
+- As `999-ponte.js` perderam as listas de nomes (~1.200 linhas mantidas à mão, com ~170 funções faltando): o montador põe tudo no `window`.
+- Próximo: `mesa/900-acoes.js` (132 KB) e `ficha/900-acoes.js` (97 KB) são os maiores pedaços; letras no próprio site.
 
 **Leva 6 (24/12/2026, conta 4):** 65 nomes curtos do Cyberpunk trocados (lista em `cyberpunk.md`); `renomear.js --cyberpunk` mexe só na área dele e
 `mesmo-codigo.js <commit> mapa.json` prova que só os nomes mudaram. `testes/calculos_cpr.py` (42 contas pela regra, grupo 1) e `cpCalcula` em funções

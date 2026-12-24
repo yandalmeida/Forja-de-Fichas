@@ -6,7 +6,19 @@
    e também permite que um módulo use outro com  import {x} from 'mod/outro'.
    Um módulo enxerga os nomes globais do site (act, fichas, calc...), mas o código antigo só alcança o módulo por modulo(). */
 const modulosPedidos = {};
+/* Módulo grande sai em pedaços (ferramentas/montar.js). Na versão publicada, window.MODULOS_JUNTOS diz os arquivos de cada um: pedir todos
+   de uma vez poupa as idas e voltas de descobrir um arquivo dentro do outro. É só um adiantamento: se falhar, o import baixa do mesmo jeito. */
+function adiantaPedacos(nome) {
+  for (const endereco of (window.MODULOS_JUNTOS || {})[nome] || []) {
+    if (document.querySelector(`link[rel=modulepreload][href="${endereco}"]`)) continue;
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = endereco;
+    document.head.appendChild(link);
+  }
+}
 function modulo(nome) {
+  if (!modulosPedidos[nome]) adiantaPedacos(nome);
   return (
     modulosPedidos[nome] ||
     (modulosPedidos[nome] = import('mod/' + nome).catch(e => {

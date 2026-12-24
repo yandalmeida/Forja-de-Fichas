@@ -88,10 +88,10 @@ function reacaoEscolhe(tit, txt, opcoes, ficha, seg = 45) {
 // Chocado (SW5e) e Toque Chocante (efeito sr): sem reações
 const temReacaoLivre = t =>
   !(economiaLigada(t) && economiaDe(t).re) && !motivoDeNaoAgir(t) && !condicoesDe(t).includes('chocado') && !efeitosDoToken(t).some(e => e.sr);
-const TEMPO_DO_PEDIDO = 25000,
-  REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null };
-const donoDaReacao = t => t.membro || (SESSAO && SESSAO.mestre),
-  alcancaODono = t => donoDaReacao(t) === usuarioLogado.id || MAPA.rt;
+const TEMPO_DO_PEDIDO = 25000;
+const REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null };
+const donoDaReacao = t => t.membro || (SESSAO && SESSAO.mestre);
+const alcancaODono = t => donoDaReacao(t) === usuarioLogado.id || MAPA.rt;
 const mandaReacao = (p, u) => {
   if (u === usuarioLogado.id) setTimeout(() => ouveReacoesPedidas({ ...p, u, de: u }), 0);
   else mandaParaMesa('rp', { ...p, u, de: usuarioLogado.id });
@@ -647,20 +647,20 @@ function ajudaUsa(x, opcao, resp) {
   desenhaIniciativa();
 }
 /* dano esperando a resposta dos aliados: fica guardado para não se perder se a página fechar */
-const chaveDasAjudas = () => 'forja.aj.' + (SESSAO ? SESSAO.id : ''),
-  ajudasVistas = new Set();
+const chaveDasAjudas = () => 'forja.aj.' + (SESSAO ? SESSAO.id : '');
+const ajudasVistas = new Set();
 const ajudaLe = () => {
-    try {
-      return JSON.parse(localStorage.getItem(chaveDasAjudas()) || '[]') || [];
-    } catch (e) {
-      return [];
-    }
-  },
-  ajudaGrava = L => {
-    try {
-      L.length ? localStorage.setItem(chaveDasAjudas(), JSON.stringify(L)) : localStorage.removeItem(chaveDasAjudas());
-    } catch (e) {}
-  };
+  try {
+    return JSON.parse(localStorage.getItem(chaveDasAjudas()) || '[]') || [];
+  } catch (e) {
+    return [];
+  }
+};
+const ajudaGrava = L => {
+  try {
+    L.length ? localStorage.setItem(chaveDasAjudas(), JSON.stringify(L)) : localStorage.removeItem(chaveDasAjudas());
+  } catch (e) {}
+};
 const fichaEscondida = E => !!E.membro && !fichaDoMembro(E.membro).f;
 const ajudaSo = (L, q) => (q && q.ac ? L.filter(o => !o.ac) : L);
 function ajudaSegura(token, it) {

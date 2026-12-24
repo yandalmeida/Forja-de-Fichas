@@ -131,7 +131,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 2. Edite os arquivos de `src/` (e o que mais precisar). Nunca o `index.html`, `novidades.json` ou `versao.json` da raiz.
 3. **Mudança visível = versão nova**, feita só no fim (passo 6): `node ferramentas/versao.js "Título" --novo "..." --melhor "..." --corrigido "..."`
    cria `novidades/<próxima versão>.json` (textos para quem joga, simples, sem jargão). Formato `AAAA.MM.DD-letra`; depois de `-z` a data sobe.
-4. Rode `node testes/sintaxe.js`, `node testes/ordem.js`, `node testes/lint.js` (precisam de `npm i --no-save acorn eslint @eslint/js globals`),
+4. Rode `node testes/sintaxe.js`, `node testes/ordem.js`, `node testes/modulos.js`, `node testes/lint.js` (precisam de `npm i --no-save acorn eslint @eslint/js globals`),
    `node ferramentas/montar.js` e os testes
    Python da área mexida (`pip install playwright reportlab && playwright install chromium`). Mudança no banco: crie
    `banco/AAAA-MM-DD_assunto.sql` + `testes/banco_assunto.mjs` e adicione ao workflow.

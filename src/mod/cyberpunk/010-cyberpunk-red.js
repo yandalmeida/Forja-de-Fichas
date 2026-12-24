@@ -40,8 +40,8 @@ function cpDanoRola(arma) {
     critTxt: seis ? 'lesão crítica' : ''
   });
 }
-const cpCustoDaPericia = (nv, x2) => nv * 20 * (x2 ? 2 : 1),
-  cpCustoDaHabilidade = nv => nv * 60;
+const cpCustoDaPericia = (nv, x2) => nv * 20 * (x2 ? 2 : 1);
+const cpCustoDaHabilidade = nv => nv * 60;
 /* ---------- tela da ficha ---------- */
 const cpCampoHTML = (path, v, o = {}) =>
   `<input data-cp="${path}" value="${esc(v)}` +

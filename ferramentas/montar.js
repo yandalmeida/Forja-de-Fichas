@@ -19,7 +19,7 @@
 // Módulos: cada pasta src/mod/<nome>/ é um módulo de JavaScript (com import/export; os arquivos dela são juntados em ordem).
 // Eles não entram como <script>: antes do app vai um <script type="importmap"> que diz onde está cada 'mod/<nome>'.
 // Aqui (index.html de teste) o módulo vai dentro do próprio mapa, como endereço data:; o construir.js grava um arquivo
-// com hash por módulo. O site baixa o módulo só quando o código chama modulo('<nome>') (src/app/10-nucleo/006-modulos.js).
+// com hash por módulo (os grandes, em pedaços: pedacosDoModulo). O site baixa o módulo só quando o código chama modulo('<nome>') (src/app/10-nucleo/006-modulos.js).
 'use strict';
 const fs=require('fs'),path=require('path');
 const RAIZ=path.join(__dirname,'..'),SRC=path.join(RAIZ,'src'),NOV=path.join(RAIZ,'novidades');
@@ -44,7 +44,9 @@ function modulos(src=SRC){
     for(const a of arquivos(path.join(dir,nome))){const t=fs.readFileSync(a,'utf8');partes.push({arq:path.relative(src,a),ini:cod.length,fim:cod.length+t.length});cod+=t}
     if(!cod)throw new Error(`a pasta src/mod/${nome} está vazia`);
     if(!/^[a-z0-9-]+$/.test(nome))throw new Error(`src/mod/${nome}: use só letras minúsculas, números e hífen no nome do módulo`);
-    return {nome,cod,partes}});
+    const temPonte=/999-ponte\.js$/.test(partes[partes.length-1].arq);
+    if(temPonte)cod+=poeNoWindow(cod.slice(0,partes[partes.length-1].ini));
+    return {nome,cod,partes,temPonte}});
 }
 // mapa de módulos: {"imports":{"mod/nome": endereço}}; url(m) diz o endereço de cada um
 const mapaModulos=(ms,url)=>JSON.stringify({imports:Object.fromEntries(ms.map(m=>['mod/'+m.nome,url(m)]))});
@@ -59,6 +61,27 @@ function pedacos(itens,tamanho=a=>fs.statSync(a).size){
   for(const item of itens){const t=tamanho(item);if(atual.length&&soma+t>LIMITE_DO_PEDACO){grupos.push(atual);atual=[];soma=0}atual.push(item);soma+=t}
   if(atual.length)grupos.push(atual);
   return grupos}
+
+// Pastas partidas em base + módulo (as que têm 999-ponte.js: mesa, ficha, núcleo...): os nomes do módulo vão para o window, onde o resto do site
+// (e os outros pedaços do mesmo módulo) os acha. Funções e constantes são copiadas; variáveis (let) podem ser lidas e trocadas dos dois lados.
+// O código está no formato do Prettier: declaração de topo começa na primeira coluna, uma por linha (testes/modulos.js confere).
+const DECLARACAO_DE_TOPO=/^(?:(?:async )?function\*? ?|class |(const|let) )([\w$]+)/gm;
+function poeNoWindow(cod){
+  const fixos=[],variaveis=[];for(const [,tipo,nome] of cod.matchAll(DECLARACAO_DE_TOPO))(tipo==='let'?variaveis:fixos).push(nome);
+  return `/* os nomes daqui no window (ferramentas/montar.js) */\nObject.assign(window,{${fixos.join(',')}});\n`+
+    variaveis.map(n=>`Object.defineProperty(window,'${n}',{get:()=>${n},set:v=>{${n}=v},configurable:true});\n`).join('')}
+
+// O que é publicado: módulo grande com ponte sai em pedaços (mod/mesa-p1, mod/mesa-p2...), cada um com os arquivos seguidos que cabem em 60 KB.
+// O principal (mod/mesa) só importa os pedaços, em ordem. O navegador baixa todos antes de rodar o primeiro: nunca fica pela metade.
+function pedacosDoModulo(M){
+  if(!M.temPonte||M.cod.length<=LIMITE_DO_PEDACO)return [M];
+  const codigo=p=>M.cod.slice(p.ini,p.fim),ponte=M.partes[M.partes.length-1],fimDaPonte=codigo(ponte);
+  const filhos=pedacos(M.partes.slice(0,-1),p=>Buffer.byteLength(codigo(p))).map((grupo,i)=>{
+    const cod=grupo.map(codigo).join('');return {nome:`${M.nome}-p${i+1}`,cod:cod+poeNoWindow(cod),partes:grupo,de:M.nome}});
+  const importa=/^import .*\n/gm;
+  return [...filhos,{nome:M.nome,cod:(fimDaPonte.match(importa)||[]).join('')+filhos.map(f=>`import 'mod/${f.nome}';\n`).join('')+fimDaPonte.replace(importa,''),
+    partes:[ponte],pedacos:filhos.map(f=>f.nome)}]}
+const modulosPublicados=(src=SRC)=>modulos(src).flatMap(pedacosDoModulo);
 
 // Devolve {html, partes:[{arq,ini,fim}]}; partes diz de que arquivo veio cada trecho do html (para mensagens de erro).
 const ROTA='\n{\nsetTimeout(()=>{for(const f of INICIO.splice(0))f()},0);\nabreRota();\n}\n';   // última peça: abre a primeira tela e solta o que esperava em aoIniciar
@@ -78,7 +101,7 @@ function montar(src=SRC,op={}){
     }
     if(tipo==='app'){
       const nv=novidades();if(!nv.length)throw new Error('a pasta novidades/ está vazia');
-      const ms=modulos(src);if(ms.length)poe(`<script type="importmap">${mapaModulos(ms,dataUrl)}</script>\n`,'src/mod/');
+      const ms=modulosPublicados(src);if(ms.length)poe(`<script type="importmap">${mapaModulos(ms,dataUrl)}</script>\n`,'src/mod/');
       poe(`<script>/* app:00-versao */\nconst APP_VER=${JSON.stringify(nv[0].v)};\n</script>\n`,'novidades/');
       const pastas=fs.readdirSync(abs,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort();
       if(lista.some(a=>path.dirname(a)===abs))throw new Error(`src/${rel}: todo arquivo do aplicativo fica numa pasta (10-nucleo, 20-mesa...)`);
@@ -110,7 +133,7 @@ function grava(dest=RAIZ){const r=montar(),nv=novidades();
   fs.writeFileSync(path.join(dest,'novidades.json'),JSON.stringify(nv,null,1)+'\n');
   fs.writeFileSync(path.join(dest,'versao.json'),JSON.stringify({v:nv[0].v,t:nv[0].titulo})+'\n');
   return {r,nv}}
-module.exports={montar,onde,novidades,grava,modulos,pedacos,arquivos,mapaModulos,SRC,RAIZ};
+module.exports={montar,onde,novidades,grava,modulos,modulosPublicados,pedacos,arquivos,mapaModulos,SRC,RAIZ};
 
 if(require.main===module){
   const r=montar(),alvo=path.join(RAIZ,'index.html');

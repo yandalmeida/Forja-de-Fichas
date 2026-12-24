@@ -260,18 +260,8 @@ ${chama}${ponte.map(x => `function ${x}(...a) {\n  return ${n}Chama('${x}', a);\
 );
 fs.writeFileSync(
   path.join(DESTINO, '999-ponte.js'),
-  `${(cfg.importa || []).map(m => `import 'mod/${m}'; // precisa deste módulo carregado antes\n`).join('')}/* GERADO por ferramentas/separa-pasta.js ${qual}: troca as funções provisórias da ponte (src/app/${cfg.pasta}/000-ponte.js) pelas de verdade.
-   As outras funções e constantes do módulo também ficam no window, com o mesmo nome, e as variáveis (let) podem ser lidas e trocadas:
-   os testes e o console chamam qualquer uma (etapa de transição). */
-Object.assign(window, { ${[...doModulo].filter(x => instr[declaradoEm.get(x)].funcao || ehConst(x)).sort().join(', ')} });
-${[...doModulo]
-  .filter(x => {
-    const st = instr[declaradoEm.get(x)].st;
-    return st.type === 'VariableDeclaration' && st.kind !== 'const' && !instr[declaradoEm.get(x)].funcao;
-  })
-  .sort()
-  .map(x => `Object.defineProperty(window, '${x}', { get: () => ${x}, set: v => {\n    ${x} = v;\n  }, configurable: true });`)
-  .join('\n')}
+  `${(cfg.importa || []).map(m => `import 'mod/${m}'; // precisa deste módulo carregado antes\n`).join('')}/* Último arquivo do módulo. Não precisa listar nome nenhum: ao montar, tudo o que este módulo declara vai para o window
+   (poeNoWindow, ferramentas/montar.js) e toma o lugar das funções provisórias de src/app/${cfg.pasta}/${PONTE}. */
 window.${n}Carregada = true;
 export const pronta = true;
 `

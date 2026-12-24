@@ -2,7 +2,7 @@
 // Cada pasta de src/app/ vira um ou mais <script> (pedaços de até 60 KB, ferramentas/montar.js). Uma função só existe depois que o script da pasta dela rodou;
 // então o código que roda no carregamento (fora de funções, e o que ele chama) não pode chamar uma função de uma
 // pasta posterior. Para isso existe aoIniciar(fn) (src/app/10-nucleo/001-inicio.js), ou a guarda
-// `if(typeof nome==='function')nome()` quando a pasta posterior refaz o trabalho ao carregar.
+// `if(typeof nome==='function')nome()` quando a pasta posterior refaz o trabalho ao carregar. Os módulos (src/mod/) são conferidos em testes/modulos.js.
 'use strict';
 const fs=require('fs'),path=require('path');
 let acorn;try{acorn=require('acorn')}catch(e){console.error('Falta o acorn: npm i --no-save --no-package-lock acorn');process.exit(1)}

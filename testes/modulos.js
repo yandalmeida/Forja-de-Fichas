@@ -1,0 +1,109 @@
+// Confere os módulos com ponte (src/mod/mesa, ficha, núcleo...), que são publicados em pedaços e usam os nomes uns dos outros pelo window
+// (pedacosDoModulo, ferramentas/montar.js). Uso: node testes/modulos.js  (precisa de: npm i --no-save acorn eslint globals)
+// O que daria errado sem ninguém notar:
+//   - declaração que o montador não acha (duas numa linha só, ou recuada): o nome não chega aos outros pedaços;
+//   - nome igual ao de uma variável do site ou do navegador (status, name...): um pedaço leria a outra coisa;
+//   - código que, ao carregar, usa um nome de um pedaço que vem depois;
+//   - função do módulo trocada com `nome = ...`: a troca não chegaria ao pedaço em que ela nasceu.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const acorn = require('acorn');
+const escopos = require('eslint-scope');
+const globals = require('globals');
+const { modulos, modulosPublicados, arquivos, SRC } = require('../ferramentas/montar');
+
+const erros = [];
+const arvore = cod => acorn.parse(cod, { ecmaVersion: 'latest', sourceType: 'module', ranges: true });
+const ehFuncao = no => /Function/.test(no.type);
+
+/* nomes declarados no topo: nome → 'let', 'const' ou 'function' */
+function nomesDeTopo(corpo) {
+  const nomes = new Map();
+  for (const parte of corpo) {
+    if (parte.id) nomes.set(parte.id.name, 'function');
+    for (const d of parte.declarations || []) nomes.set(d.id.name || '(desestruturado)', parte.kind);
+  }
+  return nomes;
+}
+
+/* nomes que não são funções da base do site: um nome igual num módulo com ponte taparia (ou seria tapado por) ele */
+const doSite = new Map();
+for (const arquivo of arquivos(path.join(SRC, 'app'))) {
+  for (const [nome, tipo] of nomesDeTopo(arvore(fs.readFileSync(arquivo, 'utf8')).body)) if (tipo !== 'function') doSite.set(nome, path.relative(SRC, arquivo));
+}
+
+/* O que o código usa já no carregamento: `lidos` são os nomes fora de funções (o valor é pego na hora, mesmo que só para guardar num ouvinte);
+   `chamados`, os que rodam na hora. Função dentro de addEventListener, setTimeout ou guardada roda depois: não conta. */
+const RODAM_NA_HORA = /^(map|forEach|filter|some|every|find|findIndex|flatMap|reduce|sort)$/;
+function usadosAgora(no, sai) {
+  if (!no || typeof no.type !== 'string' || ehFuncao(no)) return;
+  if (no.type === 'Identifier') sai.lidos.add(no.name);
+  if (no.type === 'CallExpression' || no.type === 'NewExpression') {
+    const metodo = no.callee.property && no.callee.property.name;
+    const rodam = [no.callee, ...(RODAM_NA_HORA.test(metodo) ? no.arguments : [])];
+    for (const f of rodam) {
+      if (f.type === 'Identifier') sai.chamados.add(f.name);
+      else if (ehFuncao(f)) usadosAgora(f.body, sai);
+    }
+  }
+  for (const chave in no) {
+    if ((chave === 'property' || chave === 'key') && !no.computed) continue;
+    for (const filho of [no[chave]].flat()) usadosAgora(filho, sai);
+  }
+}
+
+const publicados = modulosPublicados();
+for (const modulo of modulos().filter(m => m.temPonte)) {
+  const pedacos = publicados.filter(p => p.de === modulo.nome);
+  if (!pedacos.length) pedacos.push(publicados.find(p => p.nome === modulo.nome));
+  const lidos = pedacos.map(p => ({ ...p, ast: arvore(p.cod) }));
+  const dono = new Map(); // nome → { pedaço, tipo, corpo }
+  lidos.forEach((p, i) => {
+    const postos = new Set([...p.cod.matchAll(/^Object\.assign\(window,\{(.*)\}\);$/gm)].flatMap(m => m[1].split(',').filter(Boolean)));
+    for (const m of p.cod.matchAll(/^Object\.defineProperty\(window,'([^']+)',\{get:/gm)) postos.add(m[1]);
+    const topo = nomesDeTopo(p.ast.body);
+    for (const [nome, tipo] of topo) {
+      if (!postos.has(nome)) erros.push(`${p.nome}: ${nome} não chega ao window (declare um nome por linha, na primeira coluna)`);
+      if (dono.has(nome)) erros.push(`${p.nome}: ${nome} também é declarado em ${lidos[dono.get(nome).i].nome}`);
+      if (doSite.has(nome)) erros.push(`${p.nome}: ${nome} é também uma variável de src/${doSite.get(nome)}`);
+      if (nome in globals.browser) erros.push(`${p.nome}: ${nome} já é um nome do navegador (window.${nome})`);
+      dono.set(nome, { i, tipo });
+    }
+    for (const nome of postos) if (!topo.has(nome)) erros.push(`${p.nome}: o montador achou ${nome}, que não é uma declaração (texto na primeira coluna?)`);
+    for (const parte of p.ast.body) {
+      if (parte.id) dono.get(parte.id.name).corpo = parte.body;
+      for (const d of parte.declarations || []) if (d.init && ehFuncao(d.init)) dono.get(d.id.name).corpo = d.init.body;
+    }
+  });
+  lidos.forEach((p, i) => {
+    for (const parte of p.ast.body) {
+      if (ehFuncao(parte)) continue;
+      const fila = [[parte, '']];
+      const vistos = new Set();
+      while (fila.length) {
+        const [no, caminho] = fila.shift();
+        const usados = { lidos: new Set(), chamados: new Set() };
+        usadosAgora(no, usados);
+        for (const nome of new Set([...usados.lidos, ...usados.chamados])) {
+          const alvo = dono.get(nome);
+          if (!alvo || vistos.has(nome)) continue;
+          vistos.add(nome);
+          if (alvo.i > i) erros.push(`${p.nome}: ao carregar, usa ${caminho}${nome}, que só chega em ${lidos[alvo.i].nome}`);
+          else if (alvo.corpo && usados.chamados.has(nome)) fila.push([alvo.corpo, `${caminho}${nome} → `]);
+        }
+      }
+    }
+    const alcances = escopos.analyze(p.ast, { ecmaVersion: 2022, sourceType: 'module' });
+    const doModulo = alcances.globalScope.childScopes[0];
+    const trocas = [...alcances.globalScope.through, ...doModulo.variables.flatMap(v => v.references.filter(r => !r.init))].filter(r => r.isWrite());
+    for (const { identifier } of trocas) {
+      const alvo = dono.get(identifier.name);
+      if (alvo && alvo.tipo !== 'let') erros.push(`${p.nome}: troca ${identifier.name}, que não é let (linha ${p.cod.slice(0, identifier.start).split('\n').length})`);
+    }
+  });
+  console.log(`${modulo.nome}: ${lidos.length} pedaço(s), ${dono.size} nomes no window`);
+}
+erros.forEach(e => console.log('FALHA ' + e));
+console.log(erros.length ? `${erros.length} problema(s)` : 'módulos em pedaços ok');
+process.exit(erros.length ? 1 : 0);

@@ -200,8 +200,8 @@ async function trocaImagemDoToken(token, u) {
 /* ---- sincronia dos tokens ----
    GRAVACOES_PENDENTES guarda, por um instante, o que acabou de mudar (aqui ou por aviso de outra pessoa). O eco do banco pode ser mais velho que isso e não pode desfazer.
    c = colunas (x, y, tam…), d = chaves de dados; n = gravações em andamento, t = hora da última mudança */
-const GRAVACOES_PENDENTES = new Map(),
-  ESPERA_DA_GRAVACAO = 1500;
+const GRAVACOES_PENDENTES = new Map();
+const ESPERA_DA_GRAVACAO = 1500;
 const gravacoesDe = id => {
   let o = GRAVACOES_PENDENTES.get(id);
   if (!o) GRAVACOES_PENDENTES.set(id, (o = { c: {}, d: {} }));
@@ -502,14 +502,14 @@ function desfazerJanela() {
   );
 }
 /* no app do jogador: guarda como a ficha estava em volta de cada dano recebido, para poder voltar */
-const chaveDosDesenhosDoMestre = () => 'forja.dnl.' + (SESSAO ? SESSAO.id : ''),
-  leDesenhosDoMestre = () => {
-    try {
-      return JSON.parse(localStorage.getItem(chaveDosDesenhosDoMestre()) || '[]') || [];
-    } catch (e) {
-      return [];
-    }
-  };
+const chaveDosDesenhosDoMestre = () => 'forja.dnl.' + (SESSAO ? SESSAO.id : '');
+const leDesenhosDoMestre = () => {
+  try {
+    return JSON.parse(localStorage.getItem(chaveDosDesenhosDoMestre()) || '[]') || [];
+  } catch (e) {
+    return [];
+  }
+};
 const fichaFoto = f => ({ at: +(f.pv || {}).atual || 0, te: +(f.pv || {}).temp || 0, mo: copiaFunda(f.morte || { s: 0, f: 0 }), co: f.conc || '' });
 function guardaDesenhosDoMestre(ref, a, d) {
   try {
@@ -770,21 +770,21 @@ function erroNoObjeto(erro) {
   } else avisaNaMesa('Não foi possível salvar: ' + ((erro && erro.message) || erro));
 }
 /* mesmo cuidado com os objetos: o eco atrasado do que eu acabei de gravar não volta a versão antiga */
-const MOVIMENTOS = new Map(),
-  movimentoVale = id => gravacaoRecente(MOVIMENTOS.get(id)),
-  marcaMovimento = (id, meu) => {
-    const e = MOVIMENTOS.get(id) || { n: 0 };
+const MOVIMENTOS = new Map();
+const movimentoVale = id => gravacaoRecente(MOVIMENTOS.get(id));
+const marcaMovimento = (id, meu) => {
+  const e = MOVIMENTOS.get(id) || { n: 0 };
+  e.t = Date.now();
+  if (meu) e.n++;
+  MOVIMENTOS.set(id, e);
+};
+const movimentoSolta = id => {
+  const e = MOVIMENTOS.get(id);
+  if (e) {
+    e.n = Math.max(0, e.n - 1);
     e.t = Date.now();
-    if (meu) e.n++;
-    MOVIMENTOS.set(id, e);
-  },
-  movimentoSolta = id => {
-    const e = MOVIMENTOS.get(id);
-    if (e) {
-      e.n = Math.max(0, e.n - 1);
-      e.t = Date.now();
-    }
-  };
+  }
+};
 let relogioDosMovimentos = 0;
 const movimentoConfere = () => {
   clearTimeout(relogioDosMovimentos);
@@ -921,14 +921,14 @@ async function gravaObjeto(dados) {
   }
   return true;
 }
-const OBJETOS_APAGADOS = new Set(),
-  objetoApagado = id => OBJETOS_APAGADOS.has(id),
-  marcaApagado = id => {
-    if (/^(sv|cn|dn|fimt-)/.test(String(id))) {
-      OBJETOS_APAGADOS.add(id);
-      if (OBJETOS_APAGADOS.size > 800) OBJETOS_APAGADOS.delete(OBJETOS_APAGADOS.values().next().value);
-    }
-  };
+const OBJETOS_APAGADOS = new Set();
+const objetoApagado = id => OBJETOS_APAGADOS.has(id);
+const marcaApagado = id => {
+  if (/^(sv|cn|dn|fimt-)/.test(String(id))) {
+    OBJETOS_APAGADOS.add(id);
+    if (OBJETOS_APAGADOS.size > 800) OBJETOS_APAGADOS.delete(OBJETOS_APAGADOS.values().next().value);
+  }
+};
 async function apagaObjetos(ids) {
   ids = [].concat(ids).filter(Boolean);
   if (!ids.length) return;
@@ -1407,8 +1407,8 @@ function iniciativaHTML() {
   );
 }
 /* ---- ações de covil: iniciativa 20, perdem empates. A lista fica num objeto oculto, só do mestre ---- */
-const objetoDoCovil = () => SESSAO && OBJETOS_DA_MESA.m.get('cov-' + SESSAO.id),
-  idDoCovil = () => 'ie-cov-' + SESSAO.id;
+const objetoDoCovil = () => SESSAO && OBJETOS_DA_MESA.m.get('cov-' + SESSAO.id);
+const idDoCovil = () => 'ie-cov-' + SESSAO.id;
 function covilHTML() {
   const iniciativa = objetoDaIniciativa(),
     o = objetoDoCovil();

@@ -1,9 +1,9 @@
 /* ================= SESSÃO (mesa compartilhada) ================= */
-let mensagensDaMesa = [],
-  mesaChatUltimo = 0,
-  mesaChatDesligado = false,
-  mesaNaoLidas = 0,
-  chatAberto = false;
+let mensagensDaMesa = [];
+let mesaChatUltimo = 0;
+let mesaChatDesligado = false;
+let mesaNaoLidas = 0;
+let chatAberto = false;
 function ligaTv(u) {
   document.body.classList.add('tv');
   const nada = () => {

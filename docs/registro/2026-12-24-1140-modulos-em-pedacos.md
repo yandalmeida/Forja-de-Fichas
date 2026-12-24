@@ -1,0 +1,1 @@
+- 24/12/2026 (conta 1): mesa, ficha, núcleo e Cyberpunk publicados em pedaços (versão nova baixa ~64 KB desses módulos em vez de ~148); pontes sem listas à mão; `testes/modulos.js`.

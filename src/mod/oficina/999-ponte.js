@@ -1,15 +1,5 @@
-/* GERADO por ferramentas/separa-pasta.js oficina: troca as funções provisórias da ponte (src/app/50-oficina/000-ponte.js) pelas de verdade.
-   As outras funções e constantes do módulo também ficam no window, com o mesmo nome, e as variáveis (let) podem ser lidas e trocadas:
-   os testes e o console chamam qualquer uma (etapa de transição). */
-Object.assign(window, {
-  TAMANHOS_DE_MONSTRO,
-  abreCriacaoRecebida,
-  especieEditHTML,
-  monstroEditorHTML,
-  novoTokenHTML,
-  desenhaEditorDeCriacao,
-  tokenGenericoHTML
-});
+/* Último arquivo do módulo. Não precisa listar nome nenhum: ao montar, tudo o que este módulo declara vai para o window
+   (poeNoWindow, ferramentas/montar.js) e toma o lugar das funções provisórias de src/app/50-oficina/000-ponte.js. */
 
 window.oficinaCarregada = true;
 export const pronta = true;

@@ -1,7 +1,5 @@
-/* GERADO por ferramentas/separa-pasta.js acoes: troca as funções provisórias da ponte (src/app/60-acoes/000-ponte.js) pelas de verdade.
-   As outras funções e constantes do módulo também ficam no window, com o mesmo nome, e as variáveis (let) podem ser lidas e trocadas:
-   os testes e o console chamam qualquer uma (etapa de transição). */
-Object.assign(window, {});
+/* Último arquivo do módulo. Não precisa listar nome nenhum: ao montar, tudo o que este módulo declara vai para o window
+   (poeNoWindow, ferramentas/montar.js) e toma o lugar das funções provisórias de src/app/60-acoes/000-ponte.js. */
 
 window.acoesCarregada = true;
 export const pronta = true;

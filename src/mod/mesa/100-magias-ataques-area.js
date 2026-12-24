@@ -487,8 +487,8 @@ function mapaAreaCaixaHTML() {
 }
 
 /* ---- desenho ---- */
-const CORES_DE_DESENHO = ['#111111', '#ffffff', '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'],
-  GROSSURAS_DO_DESENHO = [3, 7, 14];
+const CORES_DE_DESENHO = ['#111111', '#ffffff', '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
+const GROSSURAS_DO_DESENHO = [3, 7, 14];
 const ANEL_COR = [
   ['#ef4444', 'vermelho'],
   ['#f59e0b', 'laranja'],
@@ -619,8 +619,8 @@ function mapaDesCaixaHTML() {
 }
 
 /* ---- armadilhas e gatilhos: ocultos no banco; o app do mestre percebe quem pisou ---- */
-const gatilhosDoMapa = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'gat' && o.dados),
-  gatilhosPisados = new Map();
+const gatilhosDoMapa = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'gat' && o.dados);
+const gatilhosPisados = new Map();
 const gatilhoPega = (d, x, y) => {
   const r = (tamanhoDaCelula() * (+d.q || 1)) / 2;
   return Math.abs(x - d.x) < r && Math.abs(y - d.y) < r;
@@ -769,8 +769,8 @@ function passagemCelula(ponto) {
     y: Math.round(oy + Math.floor((ponto.y - oy) / celula) * celula + celula / 2)
   };
 }
-const andarDeEntrada = d => d.and || '',
-  andarDeSaida = d => d.b.and ?? andarDeEntrada(d);
+const andarDeEntrada = d => d.and || '';
+const andarDeSaida = d => d.b.and ?? andarDeEntrada(d);
 function passagemDestino(token) {
   const lim = tamanhoDaCelula() * 0.5 * Math.max(1, +token.tam || 1),
     e = andarDe(token);

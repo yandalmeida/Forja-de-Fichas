@@ -108,8 +108,8 @@ function efeitoSalvaguardaResolve() {
 /* concentração perdida encerra os efeitos ligados a ela */
 const concentracoesVistas = new Set();
 /* o app de quem conjurou sabe na hora que a concentração mudou */
-const avisosDeQueda = new Set(),
-  concentracoesSoltas = new Map(); /* efeito que já mandei tirar; tenta de novo depois de 5 s se ainda estiver lá */
+const avisosDeQueda = new Set();
+const concentracoesSoltas = new Map(); /* efeito que já mandei tirar; tenta de novo depois de 5 s se ainda estiver lá */
 function cuidaDaMinhaConcentracao() {
   if (SESSAO && mesaEhCyberpunk(SESSAO)) return;
   if (!SESSAO || !MAPA.toks || !regraLigada('efx')) return;
@@ -386,10 +386,10 @@ const quemReage = token =>
       podeVer(E, token)
   );
 const acaoPreparadaDe = E => {
-    const p = economiaLigada(E) && economiaDe(E).prep;
-    return p && p.r ? p : null;
-  },
-  preparadaMiraEm = (p, t) => !p.alv || p.alv === t.id;
+  const p = economiaLigada(E) && economiaDe(E).prep;
+  return p && p.r ? p : null;
+};
+const preparadaMiraEm = (p, t) => !p.alv || p.alv === t.id;
 const avisaPreparada = (E, t, tx) => avisaOportunidade(t, [E], { n: 'Ação preparada', prep: 1, tx });
 function movimentoReage(token, x0, y0, x1, y1) {
   try {
@@ -565,13 +565,13 @@ function oportunidadeMagia(token, alvo, i) {
 /* ---- ação Preparar ----
    Fica em eco.prep e some sozinha no começo do próximo turno, como na regra. Magia preparada gasta o espaço e a concentração na hora. */
 const GATILHOS_DA_PREPARADA = [
-    ['perto', 'Um inimigo chegar perto'],
-    ['mexe', 'Um inimigo se mover'],
-    ['ataca', 'Um inimigo atacar'],
-    ['conjura', 'Um inimigo conjurar'],
-    ['mao', 'Outro gatilho: eu solto na hora']
-  ],
-  ETIQUETA_DE_PREPARADA = ' (preparada)';
+  ['perto', 'Um inimigo chegar perto'],
+  ['mexe', 'Um inimigo se mover'],
+  ['ataca', 'Um inimigo atacar'],
+  ['conjura', 'Um inimigo conjurar'],
+  ['mao', 'Outro gatilho: eu solto na hora']
+];
+const ETIQUETA_DE_PREPARADA = ' (preparada)';
 const preparadaTexto = p => {
   const a = p.alv && MAPA.toks.get(p.alv),
     q = a ? nomeVisto(a) : 'um inimigo';

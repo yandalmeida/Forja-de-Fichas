@@ -204,8 +204,8 @@ function pedeSalvaguardaDeMorte() {
       `<button class="btn pri" data-a="morterola" style="width:100%">🎲 Rolar</button>`
   );
 }
-const salvaguardaParte = (d, tot) => (d.metade === 2 ? tot : d.metade ? Math.floor(tot / 2) : 0),
-  metadeTx = m => (m === 2 ? ' (o mesmo se passar)' : m ? ' (metade se passar)' : '');
+const salvaguardaParte = (d, tot) => (d.metade === 2 ? tot : d.metade ? Math.floor(tot / 2) : 0);
+const metadeTx = m => (m === 2 ? ' (o mesmo se passar)' : m ? ' (metade se passar)' : '');
 const zonas = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'area' && o.dados && o.dados.a && o.dados.b && o.dados.z);
 const areaPos = d => {
   if (d && d.z && d.z.em) {

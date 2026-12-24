@@ -127,10 +127,10 @@ function marcaRecarga(g, ficha, w) {
 const limiteDeMovimento = t => deslocamentoDe(t).v * (1 + (+economiaDe(t).dx || 0));
 /* quanto custa cada quadrado: rastejar e arrastar alguém somam 1 cada */
 const tamanhoPos = t => {
-    const x = +t.tam || 1;
-    return x < 1 ? 0 : x < 2 ? 1 : x < 3 ? 2 : x < 4 ? 3 : 4;
-  },
-  arrastaAlguem = t => quemEstaPresoPor(t).some(x => tamanhoPos(t) - tamanhoPos(x) < 2);
+  const x = +t.tam || 1;
+  return x < 1 ? 0 : x < 2 ? 1 : x < 3 ? 2 : x < 4 ? 3 : 4;
+};
+const arrastaAlguem = t => quemEstaPresoPor(t).some(x => tamanhoPos(t) - tamanhoPos(x) < 2);
 const custoDoPasso = t => 1 + (condicoesDe(t).includes('caido') ? 1 : 0) + (arrastaAlguem(t) ? 1 : 0);
 /* trechos do caminho: P = pontos já marcados, do começo até a última curva */
 const movimentoSegundos = (token, x0, y0, P) => {
