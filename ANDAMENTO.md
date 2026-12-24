@@ -13,3 +13,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | organizacao | livre (catálogo do Cyberpunk sob demanda publicado: 2026.12.26-b) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
 | hub | conta 2 · claude/hub · 23/12/2026 18:25 (ajustes depois do lançamento) |
+| design | conta 3 · claude/design-conta3 · 23/12/2026 22:40 (revisão visual aprovada pelo dono: topo do site, topo e barra da ficha no celular, chips do inventário, Loja, combate no celular, ficha de Cyberpunk, `25-hub.css` e `010-principal.js` do hub) |
