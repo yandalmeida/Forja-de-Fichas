@@ -478,6 +478,7 @@ const respostasDaSalvaguarda = id => [...OBJETOS_DA_MESA.m.values()].filter(o =>
 async function pedeSalvaguarda(pedido) {
   let alvos = (pedido.alvos || [...MAPA.alvos]).filter(id => MAPA.toks.has(id));
   alvos = esculpirMagias(pedido, alvos); // Esculpir Magias (40-ficha/192): aliados na área ficam de fora
+  alvos = magiaCuidadosa(pedido, alvos); // Magia Cuidadosa (40-ficha/198)
   if (!alvos.length) {
     avisaNaMesa('Marque os alvos primeiro (🎯 no card do token ou na área).');
     return false;

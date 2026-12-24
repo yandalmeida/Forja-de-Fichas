@@ -146,7 +146,9 @@ function partesDoDano(expr, tipo) {
 function rolaPartes(P, crit, fl, minArma) {
   const um = leTipoDeDano('x;' + (fl || '')).ig,
     rolagens = P.map(([e, tipo], i) => {
-      const r = rolaExpressao(e, crit, Math.max(um.includes('^' + (tiposDe(tipo)[0] || '')) ? 2 : 0, i === 0 ? +minArma || 0 : 0));
+      const pisoDoTipo = um.includes('^' + (tiposDe(tipo)[0] || '')) ? 2 : 0;
+      const daArma = i === 0 ? +minArma || 0 : 0; // negativo: rerrola (estilo de 2014, sorteiaComPiso)
+      const r = rolaExpressao(e, crit, daArma > 0 ? Math.max(pisoDoTipo, daArma) : pisoDoTipo || daArma);
       if (r.total < 0) r.total = 0;
       return { r, n: tipo };
     }),

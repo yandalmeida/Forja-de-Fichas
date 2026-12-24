@@ -420,6 +420,21 @@ with sync_playwright() as p:
       f=mk({sis:'2024',classes:[{c:'patrulheiro',n:7,sk:'cacador'}],esc:{cacador24:['colossos','escapar']}});const a=[escaparDaHorda({id:'x'},true),escaparDaHorda({id:'x'},false)];
       f=mk({sis:'2024',classes:[{c:'patrulheiro',n:7,sk:'cacador'}],esc:{cacador24:['multi']}});const b=escaparDaHorda({id:'x'},true);infoDoToken=g;return JSON.stringify([a,b])})()"""))
     ok('Escapar da Horda (Caçador 7º): desvantagem só em ataques de oportunidade contra ele', r == [[True, False], False], r)
+    r = json.loads(E("""(()=>{const mk=o=>arrumaFicha({...clone(fichas.feras),id:'rs'+Math.random(),...o});
+      const fa=mk({sis:'2024',classes:[{c:'bruxo',n:6,sk:'arquifada'}],magias:[{nome:'Passo Nebuloso',nv:2,prep:true}],res:{},slots:{}});
+      const ps=mk({sis:'2024',classes:[{c:'guerreiro',n:3,sk:'psiquico'}],res:{}});ps.attr.int=16;
+      const nada=mk({sis:'2024',classes:[{c:'guerreiro',n:3,sk:'campeao'}],res:{}});
+      const a=reacoesDaSubclasse(fa,calcula(fa)).map(o=>[o.n,!!o.cast]),p=reacoesDaSubclasse(ps,calcula(ps));const cp=p.find(o=>o.n==='Campo Protetor');
+      const reduz=cp?cp.fx(20):null;const mo=mk({sis:'2024',classes:[{c:'monge',n:6,sk:'elementos'}]});
+      return JSON.stringify([a,!!cp,cp&&cp.res,reduz,reacoesDaSubclasse(nada,calcula(nada)).length,botoesDaSubclasseNoRecurso(mo,{id:'ki'},'').includes('explosaoel')])})()"""))
+    ok('Fuga Nebulosa (Arquifada 6º): Passo Nebuloso como reação ao sofrer dano', r[0] == [['Fuga Nebulosa', True]], r)
+    ok('Campo Protetor (Psíquico 3º): gasta dado psiônico e reduz dado + INT', r[1] and r[2] == 'psi' and 11 <= r[3] <= 16 and r[4] == 0, r)
+    ok('Explosão Elemental: botão no Foco do monge dos Elementos (6º)', r[5], r)
+    r = json.loads(E("""(()=>{const g=infoDoToken;const f=arrumaFicha({...clone(fichas.feras),id:'cu',sis:'2024',classes:[{c:'feiticeiro',n:3}]});f.attr.car=12;
+      ['QA','QB','QC'].forEach((id,i)=>MAPA.toks.set(id,{id,x:i*70,y:0,membro:i<2?'u'+i:null,dados:{}}));infoDoToken=t=>t.id==='QA'?{f,nome:'A',cond:[]}:g(t);
+      COMBATE.metaCuidadosa=Date.now();const a=magiaCuidadosa({src:'QA'},['QB','QC']);const b=magiaCuidadosa({src:'QA'},['QB','QC']);
+      infoDoToken=g;['QA','QB','QC'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b])})()"""))
+    ok('Magia Cuidadosa: o aliado sai da salvaguarda; só vale uma vez', r == [['QC'], ['QB', 'QC']], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

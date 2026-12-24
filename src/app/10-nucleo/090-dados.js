@@ -44,6 +44,13 @@ function leExpressao(expr) {
   }
   return termos;
 }
+/* um dado: min > 0 = piso (Combate com Armas Grandes de 2024: 1 e 2 viram 3);
+   min < 0 = rola de novo, uma vez, o que sair até -min (o mesmo estilo em 2014: rerrola 1 e 2) */
+function sorteiaComPiso(faces, min) {
+  if (min > 0) return Math.max(Math.min(min, faces), sorteiaFace(faces));
+  const valor = sorteiaFace(faces);
+  return min < 0 && valor <= -min ? sorteiaFace(faces) : valor;
+}
 function rolaExpressao(expr, crit, min) {
   const t = leExpressao(expr);
   let total = 0,
@@ -59,7 +66,7 @@ function rolaExpressao(expr, crit, min) {
     }
     if (termo.soCrit && !crit) return;
     const n = crit && !termo.soCrit ? termo.n * 2 : termo.n;
-    const r = Array.from({ length: n }, () => (min ? Math.max(Math.min(min, termo.f), sorteiaFace(termo.f)) : sorteiaFace(termo.f)));
+    const r = Array.from({ length: n }, () => sorteiaComPiso(termo.f, min));
     let keep = r.map((v, i) => i);
     if (termo.kh) {
       keep = [...keep].sort((i, j) => (termo.kh === 'h' ? r[j] - r[i] : r[i] - r[j])).slice(0, termo.kn);

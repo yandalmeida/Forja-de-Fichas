@@ -71,6 +71,12 @@ with sync_playwright() as p:
     ok('Restauração Menor e Maior reconhecidas', r[3] == 'menor' and r[4] == 'maior', r)
     ok('Reviver os Mortos volta com 1 PV; Ressurreição com todos', r[5] == 1 and r[6] == 9999 and r[7] is False, r)
 
+    # ---- Combate com Armas Grandes de 2014: rerrola 1 e 2 uma vez
+    r = J("""(()=>{const f=fichaAberta();const sv=f.sis,se=f.esc;f.sis='2014';f.esc={estG:['grandes']};const espada={nome:'Espada grande',dado:'2d6',flag:''},arco={nome:'Arco longo',dado:'1d8',flag:'r'};
+      const a=[minimoDaArma(f,espada),minimoDaArma(f,arco)];f.esc={};const b=minimoDaArma(f,espada);f.sis=sv;f.esc=se;
+      const orig=crypto.getRandomValues.bind(crypto);let seq=[1,5];crypto.getRandomValues=a=>{a[0]=seq.shift()-1;return a};const c=sorteiaComPiso(6,-2);seq=[3];const d=sorteiaComPiso(6,-2);seq=[1];const e=sorteiaComPiso(6,3);crypto.getRandomValues=orig;
+      return JSON.stringify([a,b,c,d,e])})()""")
+    ok('Armas Grandes de 2014: arma de duas mãos rerrola 1 e 2 (uma vez); à distância não', r[0] == [-2, 0] and r[1] == 0 and r[2] == 5 and r[3] == 3 and r[4] == 3, r)
     g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()

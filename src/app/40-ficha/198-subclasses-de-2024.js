@@ -147,18 +147,89 @@ function escaparDaHorda(alvo, oa) {
   return [...(escolhas.cacador14 || []), ...(escolhas.cacador24 || [])].includes('escapar');
 }
 
+/* reações ao sofrer dano (reacaoFicha, 20-mesa/080):
+   - Fuga Nebulosa (bruxo Arquifada, 6º): conjura Passo Nebuloso como reação (o uso grátis dos Passos Feéricos ou um espaço);
+     o teleporte vem do toque no mapa (teleporteDaMagia, mod/ficha/161);
+   - Campo Protetor (guerreiro Psíquico, 3º): gasta um dado de Energia Psiônica e reduz o dano em dado + INT. */
+function reacoesDaSubclasse(ficha, contas) {
+  const opcoes = [];
+  if (temSubclasse(ficha, 'bruxo', 'arquifada', 6, 6)) {
+    const passo = magiaMaisBarata(ficha, contas, 'passo nebuloso');
+    if (passo)
+      opcoes.push({ n: 'Fuga Nebulosa', d: 'sofre o dano e se teleporta até 9 m (Passo Nebuloso) · gasta ' + passo.tx, fx: y => y, mag: passo, cast: 1 });
+  }
+  const psi = temSubclasse(ficha, 'guerreiro', 'psiquico', 3, 3) && recursosDaFicha(ficha, contas).find(r => r.id === 'psi');
+  if (psi && psi.max - (+(ficha.res || {}).psi || 0) > 0) {
+    const reduz = () => Math.max(1, rolaExpressao(psi.roll).total + contas.m.int);
+    opcoes.push({ n: 'Campo Protetor', d: 'reduz o dano em ' + psi.roll + ' + INT · gasta 1 dado psiônico', res: 'psi', fx: y => Math.max(0, y - reduz()) });
+  }
+  return opcoes;
+}
+
+/* Explosão Elemental (monge dos Elementos de 2024, 6º): 2 Focos, esfera de 6 m; os inimigos marcados fazem DES contra a CD do Foco
+   e sofrem três dados de Artes Marciais do tipo escolhido (metade se passarem). */
+const TIPOS_ELEMENTAIS = ['ácido', 'elétrico', 'fogo', 'frio', 'trovão'];
+function explosaoElemental(tipo) {
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'monge', 'elementos', 99, 6)) return;
+  const contas = calcula(ficha);
+  const ki = recursosDaFicha(ficha, contas).find(r => r.id === 'ki');
+  if (!ki || ki.max - (+(ficha.res || {}).ki || 0) < 2) return mostraAviso('Explosão Elemental: precisa de 2 Focos.');
+  if (!tipo)
+    return abreJanela(
+      '<h3>Explosão Elemental</h3><p>Qual elemento?</p><div class="row">' +
+        TIPOS_ELEMENTAIS.map(t => `<button class="btn sm" data-a="explosaoel" data-t="${t}">${t}</button>`).join('') +
+        '</div>'
+    );
+  fechaJanela();
+  const eu = SESSAO && tokenDaFichaAberta();
+  const alvos = eu ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(t => t && opostos(t, eu)) : [];
+  if (eu && !alvos.length) return mostraAviso('Explosão Elemental: marque (🎯) as criaturas dentro da esfera de 6 m.');
+  mudaFicha(f => {
+    f.res = f.res || {};
+    f.res.ki = (+f.res.ki || 0) + 2;
+  });
+  const nivel = nivelNaClasse(ficha, 'monge');
+  const dados = '3d' + (nivel >= 17 ? 12 : nivel >= 11 ? 10 : nivel >= 5 ? 8 : 6);
+  const cd = 8 + contas.pb + contas.m.sab;
+  if (!eu) return mostraAviso('Explosão Elemental: ' + dados + ' de ' + tipo + ', DES CD ' + cd + ' (metade se passar), esfera de 6 m.');
+  pedeSalvaguarda({ alvos: alvos.map(t => t.id), at: 'des', cd, nome: 'Explosão Elemental', dano: { expr: dados, tipo, metade: true }, cond: [], src: eu.id });
+}
+
+/* Magia Cuidadosa (metamagia, escolhida há pouco em metaGasta): até CAR aliados (mínimo 1) entre os alvos passam sozinhos.
+   Em 2024 também não sofrem dano; em 2014 passam, mas sofrem a metade de uma magia de meio dano (fica com quem joga). */
+function magiaCuidadosa(pedido, alvos) {
+  if (!(Date.now() - (+COMBATE.metaCuidadosa || 0) < 120000)) return alvos;
+  COMBATE.metaCuidadosa = 0;
+  const fonte = pedido.src && MAPA.toks.get(pedido.src);
+  const ficha = fonte && infoDoToken(fonte).f;
+  if (!ficha) return alvos;
+  const limite = Math.max(1, calcula(ficha).m.car);
+  const aliados = alvos.filter(id => !opostos(fonte, MAPA.toks.get(id))).slice(0, limite);
+  if (!aliados.length) return alvos;
+  const nomes = aliados.map(id => nomeVisto(MAPA.toks.get(id))).join(', ');
+  const nota = ficha.sis === '2014' && pedido.dano && pedido.dano.metade ? ' (em 2014, sofrem metade do dano: aplique à mão)' : '';
+  avisaNaMesa('✨ Magia Cuidadosa: ' + esc(nomes) + ' passam na salvaguarda' + nota + '.');
+  return alvos.filter(id => !aliados.includes(id));
+}
+
 /* botões destas características nos recursos (botoesExtrasDoRecurso, 40-ficha/192) */
 function botoesDaSubclasseNoRecurso(ficha, recurso, desligado) {
   if (recurso.id === 'ki' && temSubclasse(ficha, 'monge', 'sombra', 6, 6))
     return `<button class="btn sm" data-a="passosombras" title="Ação bônus: teletransporte de até 18 m e vantagem no próximo ataque">Passo das Sombras</button>`;
   if (recurso.id === 'canal_p' && ficha.sis !== '2014' && temSubclasse(ficha, 'paladino', 'gloria', 3, 3))
     return `<button class="btn sm" data-a="destinspira"${desligado} title="Depois da Destruição Divina: 2d8 + nível em PV temporários para o grupo">Destruição Inspiradora</button>`;
+  if (recurso.id === 'ki' && ficha.sis !== '2014' && temSubclasse(ficha, 'monge', 'elementos', 99, 6))
+    return `<button class="btn sm" data-a="explosaoel"${desligado} title="2 Focos: esfera de 6 m, DES ou 3 dados de Artes Marciais">Explosão Elemental</button>`;
   if (recurso.id === 'sb_zel')
     return `<button class="btn sm" data-a="presencazelosa"${desligado} title="Vantagem em ataques e salvaguardas para até 10 aliados">Usar</button>`;
   return '';
 }
 
 Object.assign(act, {
+  explosaoel(b) {
+    explosaoElemental(b.dataset.t);
+  },
   presencazelosa() {
     presencaZelosa();
   },
@@ -170,4 +241,4 @@ Object.assign(act, {
   }
 });
 
-/* exported escaparDaHorda, resilienciaCelestial, truquePotente, danoDaSubclasseNaMagia, caDasFormasDoCirculo, sincronizaLaminasPsiquicas, botoesDaSubclasseNoRecurso */
+/* exported magiaCuidadosa, reacoesDaSubclasse, escaparDaHorda, resilienciaCelestial, truquePotente, danoDaSubclasseNaMagia, caDasFormasDoCirculo, sincronizaLaminasPsiquicas, botoesDaSubclasseNoRecurso */

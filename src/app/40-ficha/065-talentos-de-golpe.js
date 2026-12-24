@@ -90,11 +90,17 @@ function melhorDeDuas(rola) {
 const ARMAS_DUAS_MAOS = ['alabarda', 'espada grande', 'glaive', 'machado grande', 'malho', 'pique', 'lanca de montaria'];
 const ARMAS_VERSATEIS = ['bordao', 'lanca', 'tridente', 'espada longa', 'machado de batalha', 'martelo de guerra'];
 function minimoDaArma(f, nome) {
+  // 2014: o estilo de luta Combate com Armas Grandes (escolha 'grandes') rerrola 1 e 2 uma vez: devolve -2 (sorteiaComPiso, 090-dados)
+  const estilo2014 = f.sis === '2014' && Object.values(f.esc || {}).some(lista => Array.isArray(lista) && lista.includes('grandes'));
+  if (estilo2014 && nome.flag !== 'r') return armaGrandeOuVersatil(nome) ? -2 : 0;
   if (f.sis === '2014' || !temTalento(f, ['armasduas']) || nome.flag === 'r') return 0;
+  return armaGrandeOuVersatil(nome) ? 3 : 0;
+}
+function armaGrandeOuVersatil(nome) {
   const base = tiraAcentos(String(armaBase(nome) || nome.nome || '')).toLowerCase();
   const props = (nome.props || []).map(x => tiraAcentos(String(x)).toLowerCase());
   const grande = ARMAS_DUAS_MAOS.includes(base) || ARMAS_VERSATEIS.includes(base) || props.some(x => /duas maos|versatil/.test(x));
-  return grande ? 3 : 0;
+  return grande;
 }
 /* Líder Inspirador (2024): ao terminar um descanso, até 6 aliados a até 9 m (você incluído) ganham PV temporários
    iguais ao nível + o maior entre SAB e CAR (o atributo que o talento aumenta) */

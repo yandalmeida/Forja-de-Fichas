@@ -213,6 +213,12 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   Botões: `botoesDaSubclasseNoRecurso`, chamada no fim de `botoesExtrasDoRecurso` (192). A Aura de Proteção Natural dos Anciões já
   funcionava pelo texto (`publicaAuras` + `defesasNoTexto`). Testes em subclasses_mesa.
   Escapar da Horda (Caçador 7º): `escaparDaHorda` em `vantagemNoAtaque` (mod/mesa/060), lido de `ficha.esc.cacador14/cacador24`.
-  Ainda da leva 3: Campo Protetor (Guerreiro Psíquico), Sintonia Elemental e Explosão Elemental (Elementos), Restaurar Equilíbrio e
+- Leva 3, parte 2 (2026.12.27-n): `reacoesDaSubclasse` (40-ficha/198, no fim de `reacaoFicha`): Fuga Nebulosa (Arquifada 6º,
+  Passo Nebuloso como reação com `mag`/`cast`, o toque vem de `teleporteDaMagia`) e Campo Protetor (Psíquico 3º, só em você; gasta `psi`,
+  reduz dado + INT). Explosão Elemental (Elementos 2024, 6º: `explosaoElemental`, 2 Focos, escolha do tipo, `pedeSalvaguarda` nos inimigos
+  marcados). Leva 4 adiantada: Combate com Armas Grandes de 2014 (`minimoDaArma` devolve -2 com a escolha `grandes`; `sorteiaComPiso` em
+  090-dados rerrola uma vez o que sair até 2; `rolaPartes` passa o negativo) e Magia Cuidadosa (`COMBATE.metaCuidadosa` em `metaGasta`,
+  `magiaCuidadosa` em `pedeSalvaguarda`: até CAR aliados saem; em 2014 avisa a metade do dano).
+  Ainda da leva 3: Campo Protetor em aliados, Sintonia Elemental (Elementos), Restaurar Equilíbrio e
   Bastião da Lei (Mecânico), Invocar Duplicidade (Enganação), Dança, Táticas Defensivas e Presa Superior (Caçador), Raízes Golpeadoras
   (Árvore do Mundo), Fuga Nebulosa (Arquifada), Combatente Clarividente (Grande Antigo), Dobrar a Sorte (Selvagem).
