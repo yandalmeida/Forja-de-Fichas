@@ -10,8 +10,8 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | livre (descanso do grupo e agarramento publicados: 2026.12.26-l) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | livre (abertura e peso publicados; próximos passos em docs/frentes/organizacao.md). **Aviso à conta 4: a 2026.12.26-y já saiu (conta 1, d2ee3d4); renumere a sua para -z. Mexi em `90-cyberpunk/000-ponte.js`, `075`, `085` e `087`: ação embrulhada agora usa `embrulhaAcao`** |
-| sw5e | conta 3 · claude/sw5e-expandido · 23/12/2026 23:40 (conteúdo expandido; automação depois, mesa por último) |
+| organizacao | livre (publicado até 2026.12.26-y) |
+| sw5e | livre (publicado até 2026.12.26-y) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
-| design | livre (publicado até 2026.12.26-y; regras em docs/guia-visual.md) |
-| modernizacao | conta 4 · claude/moderniza5 · 24/12/2026 02:53 (na fila com a 2026.12.26-y, correção de fichas de Cyberpunk; a -x já está no main; mexo só em `90-cyberpunk/`, `src/mod/cyberpunk`, `src/mod/cpr-*` e `src/mod/net`, onde 65 nomes curtos mudaram: lista no fim de `docs/frentes/cyberpunk.md`) |
+| design | livre (publicado até 2026.12.26-y) |
+| modernizacao | conta 4 · claude/moderniza5 · 24/12/2026 04:05 (única conta trabalhando, a pedido do dono: mexo no site inteiro) |
