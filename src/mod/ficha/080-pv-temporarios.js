@@ -2,6 +2,7 @@ function abateRecebe(aviso) {
   try {
     const ficha = minhaFicha();
     if (!ficha || !aviso) return;
+    abateDosLivros(ficha, calcula(ficha), aviso); // Toque da Morte (40-ficha/208)
     const c = calcula(ficha),
       src = temporarioFontes(ficha, c).find(x => x.k === 'sombrio');
     if (!src) return;

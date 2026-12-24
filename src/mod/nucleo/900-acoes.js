@@ -77,6 +77,7 @@ function rolaDanoNosAlvos(pendente) {
     critDmg: pendente.crit,
     aplica: true
   });
+  depoisDoDanoDosLivros(pendente); // Forma do Pavor (40-ficha/208)
 }
 /* ---- ações do núcleo: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 Object.assign(act, {
@@ -225,12 +226,14 @@ Object.assign(act, {
       });
       mostraRolagem({ label: extra.n, total: '✓', det: 'Ligado. Gastou 1 ' + recurso.n + ' (' + (livre - 1) + ' sobrando). Desligue quando o efeito acabar.' });
       if (id === 'furia' && typeof aoEntrarEmFuria === 'function') aoEntrarEmFuria(); // subclasses de bárbaro (40-ficha/190)
+      aoLigarDanoDosLivros(id); // 40-ficha/208
       return;
     }
     mudaFicha(f => {
       f.dmgX = f.dmgX || {};
       f.dmgX[id] = extra ? !danoExtraLigado(f, extra) : !f.dmgX[id];
     });
+    aoLigarDanoDosLivros(id); // 40-ficha/208
   },
   dxslot(botao) {
     mudaFicha(f => {

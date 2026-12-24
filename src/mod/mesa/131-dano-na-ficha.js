@@ -54,11 +54,12 @@ function recebePvTemporario(token, v, de) {
 
 /* o que sobra do dano depois de reduções, resistências e Proteção Arcana: { v, notas } */
 function danoQuePassa(token, ficha, contas, v, tipo) {
-  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo));
+  const doHeroi = reducaoDosLivros(ficha, tipo); // Vigor do Herói (40-ficha/208)
+  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo) + doHeroi);
   const defesas = defesasDoToken(MAPA.toks.get(token.id) || token);
   const resultado = protecaoArcanaAbsorve(ficha, contas, danoDepoisDasDefesas(defesas, tipo, Math.max(0, v - reducao)));
   const notas = resultado.txt ? [esc(resultado.txt)] : [];
-  if (reducao) notas.push(esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : 'Armadura pesada') + ' −' + reducao);
+  if (reducao) notas.push(esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : doHeroi ? 'Vigor do Herói' : 'Armadura pesada') + ' −' + reducao);
   return { v: resultado.v, notas };
 }
 

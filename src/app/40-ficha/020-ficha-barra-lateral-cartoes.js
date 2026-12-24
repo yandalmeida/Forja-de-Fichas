@@ -840,7 +840,7 @@ function abaCombateHTML(ficha, contas) {
     `<div><label>Dados de vida</label><div class="grid" style="gap:6px">${hds}</div></div>\n  <div class="row">` +
     `<button class="btn" data-a="curto">Descanso curto</button>` +
     `<button class="btn" data-a="longo">Descanso longo</button></div>` +
-    `</div>\n  ${recursosHTML(ficha, contas)}\n  ${formaHTML(ficha, contas)}\n  ${transformacaoHTML(ficha, contas)}\n ` +
+    `</div>\n  ${recursosHTML(ficha, contas)}${acoesDosLivrosHTML(ficha)}\n  ${formaHTML(ficha, contas)}\n  ${transformacaoHTML(ficha, contas)}\n ` +
     ` ${petiscoHTML(ficha, contas)}\n  ${masmorraHTML(ficha, contas)}\n  ${defesaEspecieHTML(ficha)}\n  <div class="card">` +
     `<h3>Defesa</h3><div class="mini"><div><label for="f-ar">Armadura vestida</label><select id="f-ar" data-defsel="arm">` +
     `<option value="">Nenhuma</option>` +
@@ -1071,6 +1071,7 @@ function desenhaFicha() {
   }
   aplicaTema(ficha);
   sincronizaLaminasPsiquicas(ficha); // Lâmina da Alma (40-ficha/198)
+  sincronizaEspinhos(ficha); // Armadura de Batalha (40-ficha/208)
   const contas = calcula(ficha);
   if (ficha.pv.atual > contas.pv) ficha.pv.atual = contas.pv;
   if (!HISTORICO_DA_FICHA.u[ficha.id] || Date.now() - ultimaEdicao > 1500) HISTORICO_DA_FICHA.u[ficha.id] = retratoDaFicha(ficha);

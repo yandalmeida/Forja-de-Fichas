@@ -640,6 +640,7 @@ Object.assign(act, {
         ganhaPvTemporario(g, valor, recurso.n);
       });
     }
+    aoUsarRecursoDosLivros(id, ficha); // Grito de Batalha (40-ficha/208)
     mostraRolagem({
       label: (ac.ic || '') + ' ' + recurso.n,
       total: ac.k === 'temp' ? '+' + valor + ' temp.' : '+' + valor,

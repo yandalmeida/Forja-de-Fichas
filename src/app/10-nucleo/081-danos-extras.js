@@ -17,7 +17,7 @@ function danosDoLadino({ ficha, v14 }, add) {
 function danosDoBarbaro({ ficha, v14 }, add) {
   const nivel = nivelNaClasse(ficha, 'barbaro');
   if (!nivel) return;
-  const bonus = nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2;
+  const bonus = (nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2) * (typeof furiaDobrada === 'function' && furiaDobrada(ficha) ? 2 : 1); // Ira Sangrenta (208)
   const subclasse = subclasseDe(ficha, 'barbaro');
   add({
     id: 'furia',
@@ -283,7 +283,8 @@ const FONTES_DE_DANO_EXTRA = [
   danosDeTalentos,
   bonusDeAtaqueDeClasse,
   bonusDeAtaqueDeDados,
-  danosCriados
+  danosCriados,
+  (conta, add) => typeof danosDosLivrosExtras === 'function' && danosDosLivrosExtras(conta, add) // bloco K (40-ficha/208)
 ];
 function danosExtras(ficha, contas) {
   const conta = {
