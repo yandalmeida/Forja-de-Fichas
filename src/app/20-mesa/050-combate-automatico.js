@@ -204,6 +204,9 @@ function velDe(t) {
     const L = i.cond || [];
     if (L.includes('morto')) return { v: 0, mot: 'Morto' };
     if (L.includes('agarrado')) return { v: 0, mot: 'Agarrado' };
+    /* agarrado por alguém na mesa (90-cyberpunk/070): sem Movimento; é arrastado por quem agarra */
+    const quemAgarra = [...MP.toks.values()].find(o => o.dados && o.dados.agarra === t.id);
+    if (quemAgarra) return { v: 0, mot: 'Agarrado por ' + mpInfo(quemAgarra).nome + ': sem Movimento' };
     if (L.includes('caido')) return { v: 0, mot: 'Caído: use Levantar' };
     const vc = montDe(t);
     if (vc && vc.dados && vc.dados.veic) return { v: (+vc.dados.mov || 20) * 2, mot: 'Dirigindo ' + mpInfo(vc).nome + ' (MOV do veículo)' };

@@ -94,10 +94,10 @@ A conta 2 avisa aqui quando a etapa acabar.
   CSS esconde `.cptabs` e o PV do cabeçalho no celular); "Anotações"; `cpConfirma` (`005-confirma.js`) no lugar dos `confirm()` da criação, da
   Oficina e da NET; Saque sem o botão solto (fica em Tokens → Saques). O "Gerar inimigos rápido" continua também no Novo token (como a lista
   do bestiário no D&D), além do Montar encontro da barra.
-- 23/12/2026 · conta 1 pede à conta 2 · descanso do grupo numa mesa de Cyberpunk: o painel do relógio mostra "🌙 Descanso curto/longo do
+- ✅ feito pela conta 1 com o ok do dono (23/12, 21h) · 23/12/2026 · conta 1 pede à conta 2 · descanso do grupo numa mesa de Cyberpunk: o painel do relógio mostra "🌙 Descanso curto/longo do
   grupo" também em `sesCpr(SES)`, e `grupodescaplica` chama `act.longo()`/`act.curto()` (regras do D&D) na ficha de Cyberpunk do jogador.
   Sugestão: esconder os botões em mesa de Cyberpunk e sair de `grupodescaplica` se `ehCpr(f)` · `src/mod/mesa/120` e `900-acoes.js`
-- 23/12/2026 · conta 1 pede à conta 2 (sem pressa) · agarramento do Cyberpunk na mesa: quando quem agarra (`MP.cpAgarra.alvo`, no
+- ✅ feito pela conta 1 com o ok do dono (23/12, 21h) · 23/12/2026 · conta 1 pede à conta 2 (sem pressa) · agarramento do Cyberpunk na mesa: quando quem agarra (`MP.cpAgarra.alvo`, no
   aparelho dele) move o token, arrastar o agarrado junto; e o agarrado sem Ação de Movimento no painel do turno (`cpEcoHTML`,
   `src/mod/mesa/050`). O resto (rolagem, −2, Estrangular, Derrubar) já está em `90-cyberpunk/070` · `src/mod/mesa`
 - 23/12/2026 · conta 1 avisa a conta 2 (pedido direto do dono) · visual próprio do Cyberpunk e do SW5e na Conta: arquivo novo

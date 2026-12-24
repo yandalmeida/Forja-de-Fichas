@@ -365,8 +365,7 @@ function relHTML() {
  ]
    .map(([v, n]) => `<button class="btn sm" data-a="relmais" data-v="${v}">${n}</button>`)
    .join('')}</div>
- <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>` +
-    `<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${botoesDeDescansoDoGrupo()}</div>
 ` +
     ` <div class="mini" style="margin-top:10px">` +
     `<div><label for="rel-h">Hora (HH:MM)</label><input id="rel-h" value="${String(Math.floor((d.min % 1440) / 60)).padStart(2, '0')}:${String(d.min % 60).padStart(2, '0')}">` +
@@ -388,12 +387,23 @@ function relGrava(min, extra) {
 }
 /* Descanso do grupo: o mestre adianta o relógio (1 h ou 8 h) e deixa um pedido no próprio relógio (dados.desc);
    cada jogador vê o pedido uma vez e escolhe aplicar o descanso na ficha (descansoDoGrupoConfere, a cada atualização) */
+/* o descanso do grupo segue as regras do sistema da mesa: no Cyberpunk não há descanso curto ou longo, e sim dias de descanso
+   (cura PV igual à TCO por dia, cpsDescanso em cpr-abas/025); no D&D e no SW5e, curto e longo */
+function botoesDeDescansoDoGrupo() {
+  if (sesCpr(SES)) return '<button class="btn sm" data-a="grupodesc" data-v="dia">🌙 Um dia de descanso do grupo</button>';
+  return (
+    '<button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>' +
+    '<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button>'
+  );
+}
+const NOME_DO_DESCANSO = { curto: 'curto', longo: 'longo', dia: 'de um dia' };
+const MINUTOS_DO_DESCANSO = { curto: 60, longo: 480, dia: 1440 };
 function descansoDoGrupo(tipo) {
   const r = ambO('rel');
-  const minutos = tipo === 'longo' ? 480 : 60;
+  const minutos = MINUTOS_DO_DESCANSO[tipo] || 60;
   relGrava(((r && +r.dados.min) || 480) + minutos, { desc: { t: tipo, id: uid(), ts: Date.now() } }).then(() => modal(ambModalHTML()));
   efeitosPassamTempo(minutos);
-  sesAvisoTxt('🌙 Descanso ' + tipo + ' do grupo pedido: cada jogador confirma na própria ficha.');
+  sesAvisoTxt('🌙 Descanso ' + NOME_DO_DESCANSO[tipo] + ' do grupo pedido: cada jogador confirma na própria ficha.');
 }
 function descansoDoGrupoConfere() {
   const r = ambO('rel');
@@ -408,10 +418,13 @@ function descansoDoGrupoConfere() {
   try {
     localStorage.setItem(chave, pedido.id);
   } catch (e) {}
+  const tipo = NOME_DO_DESCANSO[pedido.t] ? pedido.t : 'curto';
+  /* descanso de outro sistema (uma mesa antiga, por exemplo) não vale para esta ficha */
+  if ((tipo === 'dia') !== ehCpr(minhaFicha())) return;
   modal(
-    `<h3>🌙 Descanso ${pedido.t === 'longo' ? 'longo' : 'curto'}</h3><p>O mestre encerrou um descanso ${pedido.t === 'longo' ? 'longo' : 'curto'} do grupo. ` +
+    `<h3>🌙 Descanso ${NOME_DO_DESCANSO[tipo]}</h3><p>O mestre encerrou um descanso ${NOME_DO_DESCANSO[tipo]} do grupo. ` +
       `Aplicar na sua ficha?</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Agora não</button>` +
-      `<button class="btn pri" data-a="grupodescaplica" data-v="${pedido.t === 'longo' ? 'longo' : 'curto'}">Aplicar</button></div>`
+      `<button class="btn pri" data-a="grupodescaplica" data-v="${tipo}">Aplicar</button></div>`
   );
 }
 /* clima */

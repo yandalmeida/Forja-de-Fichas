@@ -1,11 +1,10 @@
 {
  "data": "2026-12-23",
- "titulo": "Tamanho do personagem e código dos amigos",
- "novo": [
-  "Na ficha, o tamanho do personagem agora pode ser mudado (perto do deslocamento). Na mesa, o token acompanha."
+ "titulo": "Descanso e agarramento na mesa de Cyberpunk",
+ "corrigido": [
+  "Numa mesa de Cyberpunk, o descanso do grupo agora é um dia de descanso (cura PV igual à TCO), e não mais o descanso curto ou longo do D&D"
  ],
  "melhor": [
-  "No perfil de um amigo aparece o código de amizade dele, para copiar.",
-  "Duas medalhas lendárias novas: Gluglu e O Crítico."
+  "Quem é agarrado fica sem Movimento no turno e é arrastado junto quando quem agarra anda"
  ]
 }
