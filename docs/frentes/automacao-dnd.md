@@ -156,4 +156,5 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   Falta: conferir no uso real (mesa com mestre e jogador) as de efeito: Bênção, Velocidade, Lentidão, Padrão Hipnótico, Polimorfia, Banimento.
 - Parte 9b: `testes/magias_mesa.py` (grupo 2): mestre e jogadora numa mesa simulada, em combate. Conjura Bênção, Velocidade (derruba a
   concentração anterior), Lentidão, Padrão Hipnótico e Medo (área posta em cima do alvo), Banimento, Polimorfia e Auxílio; confere o efeito
-  ou a condição em quem falhou. Todas passaram sem mudar o código.
+  ou a condição em quem falhou. Todas passaram sem mudar o código. 24/12: + Escudo da Fé, Imobilizar Monstro, Sono, Fogo das Fadas e
+  Raio Guiador (com CA 1 para acertar; o efeito chega ao mestre em até ~2 s, o teste espera). Os nomes seguem a renomeação da leva 11.
