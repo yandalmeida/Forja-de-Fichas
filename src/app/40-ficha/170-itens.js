@@ -70,10 +70,10 @@ const pesoDoInventario = f => f.itens.reduce((s, x) => s + (+x.kg || 0) * (+x.q 
    Não causa dano. 2014: ataque à distância (1,5/4,5 m); se acertar, uma criatura Grande ou menor fica contida.
    2024: troca um ataque; o alvo faz salvaguarda de DES (CD 8 + DES + proficiência) ou fica contido.
    Nos dois casos, escapar é uma ação com teste de FOR (Atletismo) CD 10, ou 5 de dano cortante na rede (CA 10). */
-function redeAplica(R, src, alvos, acertos) {
+function redeAplica(reacao, src, alvos, acertos) {
   const grandeOuMenor = id => (+(MAPA.toks.get(id) || {}).tam || 1) <= 2;
   const escapar = ' Para escapar: ação com teste de FOR (Atletismo) CD 10, ou 5 de dano cortante na rede.';
-  if (R.sis === '2014') {
+  if (reacao.sis === '2014') {
     const presos = acertos.filter(grandeOuMenor);
     if (presos.length) pedeCondicoes(presos, ['contido'], 'Rede', null);
     if (acertos.length > presos.length) avisaNaMesa('A rede não prende criaturas maiores que Grande.');
@@ -82,6 +82,6 @@ function redeAplica(R, src, alvos, acertos) {
   }
   const ids = alvos.map(t => t.id).filter(grandeOuMenor);
   if (!ids.length) return avisaNaMesa('A rede não prende criaturas maiores que Grande.');
-  pedeSalvaguarda({ alvos: ids, at: 'des', cd: R.cd, nome: 'Rede', cond: ['contido'], src: src.id });
-  avisaNaMesa('⛓ Rede: salvaguarda de DES CD ' + R.cd + ' ou fica contido.' + escapar);
+  pedeSalvaguarda({ alvos: ids, at: 'des', cd: reacao.cd, nome: 'Rede', cond: ['contido'], src: src.id });
+  avisaNaMesa('⛓ Rede: salvaguarda de DES CD ' + reacao.cd + ' ou fica contido.' + escapar);
 }

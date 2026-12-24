@@ -36,10 +36,10 @@ function swRegistraArquetipos(chaveDaClasse, arquetipos) {
 }
 /* chave do arquétipo no catálogo a partir da chave na ficha */
 const swChaveDoArquetipo = sk => String(sk || '').replace(/^sw5e_(ec_|wh_)?/, '');
-function swRegistraConteudo(S) {
+function swRegistraConteudo(catalogo) {
   NOME_DOS_PACOTES.sw5e = 'SW5e (livro básico)';
   for (const [pk, nome] of Object.entries(SW_PACOTES)) NOME_DOS_PACOTES[pk] = 'SW5e (' + nome.toLowerCase() + ')';
-  for (const [chave, classe] of Object.entries(S.CLASSES)) {
+  for (const [chave, classe] of Object.entries(catalogo.CLASSES)) {
     CLASSES[chave] = {
       n: classe.n,
       d: classe.d,
@@ -57,7 +57,7 @@ function swRegistraConteudo(S) {
     PHB_2014.ASI[chave] = classe.asi;
     swRegistraArquetipos(chave, classe.sub);
   }
-  for (const [chave, especie] of Object.entries(S.RACAS)) {
+  for (const [chave, especie] of Object.entries(catalogo.RACAS)) {
     PHB_2014.RACAS[chave] = {
       n: especie.n,
       m: especie.m,
@@ -81,7 +81,7 @@ function swRegistraConteudo(S) {
     };
   }
   /* talentos: chave 'sw5e_<talento>' em TALENTOS_E_ITENS.T, categoria geral (servem no aumento de atributo e no antecedente) */
-  for (const [chave, t] of Object.entries(S.TALENTOS || {})) {
+  for (const [chave, t] of Object.entries(catalogo.TALENTOS || {})) {
     TALENTOS_E_ITENS.T['sw5e_' + chave] = {
       n: t.n,
       cat: 'geral',
@@ -91,10 +91,10 @@ function swRegistraConteudo(S) {
       ...(t.fx ? { fx: t.fx } : {})
     };
   }
-  for (const [chave, ant] of Object.entries(S.BGS)) {
+  for (const [chave, ant] of Object.entries(catalogo.BGS)) {
     const caracteristica = ant.caract ? 'Característica: ' + ant.caract + (ant.caract_txt ? '. ' + ant.caract_txt : '') + ' ' : '';
-    const talentos = (ant.talentos || []).map(k => 'sw5e_' + k).filter(k => S.TALENTOS && S.TALENTOS[k.slice(5)]);
-    const nomesTal = talentos.map(k => S.TALENTOS[k.slice(5)].n).join(', ');
+    const talentos = (ant.talentos || []).map(k => 'sw5e_' + k).filter(k => catalogo.TALENTOS && catalogo.TALENTOS[k.slice(5)]);
+    const nomesTal = talentos.map(k => catalogo.TALENTOS[k.slice(5)].n).join(', ');
     PHB_2014.BGS[chave] = {
       n: ant.n,
       sk: ant.sk,
@@ -160,7 +160,7 @@ function swProgressao(classe, tipo) {
 }
 
 /* pontos, poderes conhecidos, círculo máximo, limite, CD e ataque de cada tipo (forca, tec) da ficha */
-function swPoderesCalcula(ficha, m, pb, it) {
+function swPoderesCalcula(ficha, modificadores, pb, it) {
   const out = {};
   for (const tipo of ['forca', 'tec']) {
     let classes = 0,
@@ -188,12 +188,13 @@ function swPoderesCalcula(ficha, m, pb, it) {
     nivelConjurador = Math.min(20, Math.round(nivelConjurador));
     const circuloMax = classes === 1 ? SW_PODER.circuloMaximo[progMaior][Math.min(20, maiorNivel)] : SW_PODER.circuloMaximo.full[nivelConjurador];
     /* bônus nos pontos: SAB ou CAR (escolha) na Força, INT na Tecnologia */
-    const atrPontos = tipo === 'tec' ? 'int' : ficha.swAtr === 'sab' || ficha.swAtr === 'car' ? ficha.swAtr : m.sab >= m.car ? 'sab' : 'car';
-    const max = Math.max(0, Math.round(pontos) + m[atrPontos]);
+    const atrPontos =
+      tipo === 'tec' ? 'int' : ficha.swAtr === 'sab' || ficha.swAtr === 'car' ? ficha.swAtr : modificadores.sab >= modificadores.car ? 'sab' : 'car';
+    const max = Math.max(0, Math.round(pontos) + modificadores[atrPontos]);
     const usados = Math.min(max, +(ficha.swPts || {})[tipo] || 0);
     /* CD e ataque: Força usa SAB na luz, CAR na sombra e o escolhido (ou o maior) nos universais; Tecnologia usa INT */
-    const atrUni = ficha.swUni === 'sab' || ficha.swUni === 'car' ? ficha.swUni : m.sab >= m.car ? 'sab' : 'car';
-    const por = atr => ({ atr, cd: 8 + pb + m[atr] + ((it && it.cd) || 0), atk: pb + m[atr] + ((it && it.atkMag) || 0) });
+    const atrUni = ficha.swUni === 'sab' || ficha.swUni === 'car' ? ficha.swUni : modificadores.sab >= modificadores.car ? 'sab' : 'car';
+    const por = atr => ({ atr, cd: 8 + pb + modificadores[atr] + ((it && it.cd) || 0), atk: pb + modificadores[atr] + ((it && it.atkMag) || 0) });
     out[tipo] = {
       max,
       usados,
@@ -221,39 +222,39 @@ function swRegistraPoderes(S) {
       if (a.pc && a.pc.tec !== 'none') conjuradores.tec.add(chave);
     }
   }
-  for (const [chave, p] of Object.entries(S.PODERES)) {
-    const tipo = SW_TIPO_DE_ESCOLA(p.esc);
+  for (const [chave, poder] of Object.entries(S.PODERES)) {
+    const tipo = SW_TIPO_DE_ESCOLA(poder.esc);
     const jaRegistrado = MAGIAS_DND.byId && MAGIAS_DND.byId['sw_' + chave];
     if (jaRegistrado) {
       jaRegistrado.cl = [...conjuradores[tipo]]; // o expandido pode trazer arquétipos que conjuram
       continue;
     }
     /* um poder com o mesmo nome de uma magia de D&D ganha um sufixo (a ficha acha a definição pelo nome) */
-    let nome = p.n;
+    let nome = poder.n;
     if (MAGIAS_DND.porNome[nome.toLowerCase()]) nome += tipo === 'tec' ? ' (Tecnologia)' : ' (Força)';
-    const s = {
+    const magiaNova = {
       id: 'sw_' + chave,
-      pk: pacoteSw(p),
+      pk: pacoteSw(poder),
       n: nome,
-      nv: p.nv,
-      esc: p.esc,
+      nv: poder.nv,
+      esc: poder.esc,
       cl: [...conjuradores[tipo]],
-      t: p.t,
-      a: p.a,
-      dur: p.dur,
-      conc: !!p.conc,
+      t: poder.t,
+      a: poder.a,
+      dur: poder.dur,
+      conc: !!poder.conc,
       rit: false,
       raios: false,
-      kind: p.kind || '',
-      dado: p.dado || '',
-      tipo: p.tipo || '',
-      up: p.up || '',
-      res: p.res + (p.req ? ' (Pré-requisito: ' + p.req + '.)' : ''),
+      kind: poder.kind || '',
+      dado: poder.dado || '',
+      tipo: poder.tipo || '',
+      up: poder.up || '',
+      res: poder.res + (poder.req ? ' (Pré-requisito: ' + poder.req + '.)' : ''),
       swTipo: tipo
     };
-    MAGIAS_DND.lista.push(s);
-    MAGIAS_DND.porNome[nome.toLowerCase()] = s;
-    if (MAGIAS_DND.byId) MAGIAS_DND.byId[s.id] = s;
+    MAGIAS_DND.lista.push(magiaNova);
+    MAGIAS_DND.porNome[nome.toLowerCase()] = magiaNova;
+    if (MAGIAS_DND.byId) MAGIAS_DND.byId[magiaNova.id] = magiaNova;
   }
 }
 if (window.SW5E) swRegistraPoderes(window.SW5E);

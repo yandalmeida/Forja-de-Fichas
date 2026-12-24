@@ -194,222 +194,222 @@ const ARTE_DE_TOKEN_CENA = {
   neve: ['#eef5fb', '#7e9bb8', '#34465f', '#172131'],
   pedra: ['#d8cdbb', '#6d655b', '#2a2724', '#100f0e']
 };
-function arteDeTokenCena(g, k, R_) {
-  const [c0, c1, c2, c3] = ARTE_DE_TOKEN_CENA[k] || ARTE_DE_TOKEN_CENA.pedra,
-    S = 256,
+function arteDeTokenCena(pincel, cenario, sorteio) {
+  const [corDoCeu, corDoMeio, corDoFundo, corDaFrente] = ARTE_DE_TOKEN_CENA[cenario] || ARTE_DE_TOKEN_CENA.pedra,
+    tamanho = 256,
     lx = 88,
     ly = 78;
-  let q = g.createRadialGradient(lx, ly, 4, lx + 20, ly + 36, 200);
-  q.addColorStop(0, c0);
-  q.addColorStop(0.3, misturaCores(c0, c1, 0.62));
-  q.addColorStop(0.62, c1);
-  q.addColorStop(1, c2);
-  g.fillStyle = q;
-  g.fillRect(0, 0, S, S);
+  let q = pincel.createRadialGradient(lx, ly, 4, lx + 20, ly + 36, 200);
+  q.addColorStop(0, corDoCeu);
+  q.addColorStop(0.3, misturaCores(corDoCeu, corDoMeio, 0.62));
+  q.addColorStop(0.62, corDoMeio);
+  q.addColorStop(1, corDoFundo);
+  pincel.fillStyle = q;
+  pincel.fillRect(0, 0, tamanho, tamanho);
   /* raios de luz */
-  g.save();
-  g.translate(lx, ly);
-  g.globalAlpha = 0.1;
-  g.fillStyle = '#fff';
+  pincel.save();
+  pincel.translate(lx, ly);
+  pincel.globalAlpha = 0.1;
+  pincel.fillStyle = '#fff';
   for (let i = 0; i < 11; i++) {
-    const a = i * 0.571 + R_() * 0.3,
-      w = 0.05 + R_() * 0.09;
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(Math.cos(a - w) * 300, Math.sin(a - w) * 300);
-    g.lineTo(Math.cos(a + w) * 300, Math.sin(a + w) * 300);
-    g.fill();
+    const a = i * 0.571 + sorteio() * 0.3,
+      w = 0.05 + sorteio() * 0.09;
+    pincel.beginPath();
+    pincel.moveTo(0, 0);
+    pincel.lineTo(Math.cos(a - w) * 300, Math.sin(a - w) * 300);
+    pincel.lineTo(Math.cos(a + w) * 300, Math.sin(a + w) * 300);
+    pincel.fill();
   }
-  g.restore();
+  pincel.restore();
   /* relevo ao fundo, três camadas cada vez mais escuras */
   const serra = (y, amp, n, cor, tipo) => {
-    g.fillStyle = cor;
-    g.beginPath();
-    g.moveTo(0, S);
-    g.lineTo(0, y);
-    const d = S / n;
+    pincel.fillStyle = cor;
+    pincel.beginPath();
+    pincel.moveTo(0, tamanho);
+    pincel.lineTo(0, y);
+    const passo = tamanho / n;
     for (let i = 0; i <= n; i++) {
-      const x = i * d,
-        h = y - R_() * amp;
+      const x = i * passo,
+        h = y - sorteio() * amp;
       if (tipo === 'pinho') {
-        g.lineTo(x - d * 0.5, y + 6);
-        g.lineTo(x - d * 0.28, h + amp * 0.55);
-        g.lineTo(x - d * 0.36, h + amp * 0.55);
-        g.lineTo(x - d * 0.12, h);
-        g.lineTo(x + d * 0.12, h + amp * 0.55);
-        g.lineTo(x + d * 0.04, h + amp * 0.55);
-        g.lineTo(x + d * 0.28, y + 6);
-      } else if (tipo === 'onda') g.quadraticCurveTo(x - d * 0.5, h - amp * 0.7, x, y);
+        pincel.lineTo(x - passo * 0.5, y + 6);
+        pincel.lineTo(x - passo * 0.28, h + amp * 0.55);
+        pincel.lineTo(x - passo * 0.36, h + amp * 0.55);
+        pincel.lineTo(x - passo * 0.12, h);
+        pincel.lineTo(x + passo * 0.12, h + amp * 0.55);
+        pincel.lineTo(x + passo * 0.04, h + amp * 0.55);
+        pincel.lineTo(x + passo * 0.28, y + 6);
+      } else if (tipo === 'onda') pincel.quadraticCurveTo(x - passo * 0.5, h - amp * 0.7, x, y);
       else if (tipo === 'arco') {
-        g.lineTo(x - d * 0.36, y);
-        g.lineTo(x - d * 0.36, y - amp * 0.8);
-        g.arc(x, y - amp * 0.8, d * 0.3, Math.PI, 0, true);
-        g.lineTo(x + d * 0.36, y);
-      } else g.lineTo(x - d * R_() * 0.3, h);
+        pincel.lineTo(x - passo * 0.36, y);
+        pincel.lineTo(x - passo * 0.36, y - amp * 0.8);
+        pincel.arc(x, y - amp * 0.8, passo * 0.3, Math.PI, 0, true);
+        pincel.lineTo(x + passo * 0.36, y);
+      } else pincel.lineTo(x - passo * sorteio() * 0.3, h);
     }
-    g.lineTo(S, S);
-    g.fill();
+    pincel.lineTo(tamanho, tamanho);
+    pincel.fill();
   };
-  const T = { mata: 'pinho', neve: 'pinho', mar: 'onda', cripta: 'arco', salao: 'arco' }[k] || '';
-  g.globalAlpha = 0.5;
-  serra(150, T ? 46 : 62, T === 'arco' ? 4 : T === 'pinho' ? 8 : 6, misturaCores(c1, c2, 0.55), T);
-  g.globalAlpha = 0.72;
-  serra(182, T ? 40 : 44, T === 'arco' ? 3 : T === 'pinho' ? 6 : 5, c2, T);
-  g.globalAlpha = 0.95;
-  serra(220, T === 'arco' ? 0 : 20, T === 'pinho' ? 9 : 5, c3, T === 'arco' ? '' : T);
+  const T = { mata: 'pinho', neve: 'pinho', mar: 'onda', cripta: 'arco', salao: 'arco' }[cenario] || '';
+  pincel.globalAlpha = 0.5;
+  serra(150, T ? 46 : 62, T === 'arco' ? 4 : T === 'pinho' ? 8 : 6, misturaCores(corDoMeio, corDoFundo, 0.55), T);
+  pincel.globalAlpha = 0.72;
+  serra(182, T ? 40 : 44, T === 'arco' ? 3 : T === 'pinho' ? 6 : 5, corDoFundo, T);
+  pincel.globalAlpha = 0.95;
+  serra(220, T === 'arco' ? 0 : 20, T === 'pinho' ? 9 : 5, corDaFrente, T === 'arco' ? '' : T);
   /* poeira, brasas ou neve no ar */
   for (let i = 0; i < 46; i++) {
-    g.globalAlpha = 0.12 + R_() * 0.4;
-    g.fillStyle = c0;
-    const r = 0.5 + R_() * R_() * 2.6;
-    g.beginPath();
-    g.arc(R_() * S, R_() * S, r, 0, 7);
-    g.fill();
+    pincel.globalAlpha = 0.12 + sorteio() * 0.4;
+    pincel.fillStyle = corDoCeu;
+    const r = 0.5 + sorteio() * sorteio() * 2.6;
+    pincel.beginPath();
+    pincel.arc(sorteio() * tamanho, sorteio() * tamanho, r, 0, 7);
+    pincel.fill();
   }
-  g.globalAlpha = 1;
+  pincel.globalAlpha = 1;
 }
 /* um degradê com as cores de cada ponto: [[0, cor], [1, cor]] */
 function degrade(gradiente, paradas) {
   paradas.forEach(([ponto, cor]) => gradiente.addColorStop(ponto, cor));
   return gradiente;
 }
-function pintaSombraEHalo(g) {
-  g.fillStyle = degrade(g.createRadialGradient(128, 222, 4, 128, 222, 84), [
+function pintaSombraEHalo(pincel) {
+  pincel.fillStyle = degrade(pincel.createRadialGradient(128, 222, 4, 128, 222, 84), [
     [0, 'rgba(0,0,0,.6)'],
     [1, 'rgba(0,0,0,0)']
   ]);
-  g.save();
-  g.translate(0, 155);
-  g.scale(1, 0.3);
-  g.fillRect(0, 0, 256, 512);
-  g.restore();
-  g.fillStyle = degrade(g.createRadialGradient(124, 118, 20, 124, 122, 112), [
+  pincel.save();
+  pincel.translate(0, 155);
+  pincel.scale(1, 0.3);
+  pincel.fillRect(0, 0, 256, 512);
+  pincel.restore();
+  pincel.fillStyle = degrade(pincel.createRadialGradient(124, 118, 20, 124, 122, 112), [
     [0, 'rgba(255,240,210,.34)'],
     [1, 'rgba(255,240,210,0)']
   ]);
-  g.fillRect(0, 0, 256, 256);
+  pincel.fillRect(0, 0, 256, 256);
 }
 /* textura de pelo, metal ou pedra conforme o acaso da figura */
-function pintaPinceladas(g, R_) {
-  g.globalAlpha = 0.16;
-  g.lineCap = 'round';
+function pintaPinceladas(pincel, R_) {
+  pincel.globalAlpha = 0.16;
+  pincel.lineCap = 'round';
   for (let i = 0; i < 150; i++) {
     const x = R_() * 512,
       y = R_() * 512,
       l = 14 + R_() * 44,
       a = 0.9 + R_() * 0.7;
-    g.strokeStyle = R_() < 0.5 ? '#fff3d6' : '#12070a';
-    g.lineWidth = 1 + R_() * 3.4;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 6, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
-    g.stroke();
+    pincel.strokeStyle = R_() < 0.5 ? '#fff3d6' : '#12070a';
+    pincel.lineWidth = 1 + R_() * 3.4;
+    pincel.beginPath();
+    pincel.moveTo(x, y);
+    pincel.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 6, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
+    pincel.stroke();
   }
-  g.globalAlpha = 1;
+  pincel.globalAlpha = 1;
 }
-function pintaArteDoToken(cor, S_, g, R_, d) {
+function pintaArteDoToken(cor, tamanho, pincel, sorteio, d) {
   if (!d) return;
-  const P = new Path2D(d),
+  const figura = new Path2D(d),
     e = 186 / 512,
     o = 35,
     poe = (dx, dy) => {
-      g.save();
-      g.translate(o + dx, o + 4 + dy);
-      g.scale(e, e);
+      pincel.save();
+      pincel.translate(o + dx, o + 4 + dy);
+      pincel.scale(e, e);
     };
   const claro = misturaCores(cor, '#fff4dc', 0.74),
     meio = misturaCores(cor, '#ffffff', 0.2),
     fundo = misturaCores(cor, '#0b0710', 0.5);
-  pintaSombraEHalo(g);
+  pintaSombraEHalo(pincel);
   /* contorno escuro com sombra projetada */
   poe(0, 0);
-  g.shadowColor = 'rgba(0,0,0,.75)';
-  g.shadowBlur = (14 * S_) / 256;
-  g.shadowOffsetX = (4 * S_) / 256;
-  g.shadowOffsetY = (7 * S_) / 256;
-  g.lineJoin = 'round';
-  g.strokeStyle = '#0b0608';
-  g.lineWidth = 19;
-  g.stroke(P);
-  g.restore();
+  pincel.shadowColor = 'rgba(0,0,0,.75)';
+  pincel.shadowBlur = (14 * tamanho) / 256;
+  pincel.shadowOffsetX = (4 * tamanho) / 256;
+  pincel.shadowOffsetY = (7 * tamanho) / 256;
+  pincel.lineJoin = 'round';
+  pincel.strokeStyle = '#0b0608';
+  pincel.lineWidth = 19;
+  pincel.stroke(figura);
+  pincel.restore();
   /* espessura */
   poe(2.6, 3.6);
-  g.fillStyle = '#0b0608';
-  g.fill(P);
-  g.restore();
+  pincel.fillStyle = '#0b0608';
+  pincel.fill(figura);
+  pincel.restore();
   poe(1.3, 1.8);
-  g.fillStyle = fundo;
-  g.fill(P);
-  g.restore();
+  pincel.fillStyle = fundo;
+  pincel.fill(figura);
+  pincel.restore();
   /* corpo com luz de cima */
   poe(0, 0);
-  g.fillStyle = degrade(g.createLinearGradient(90, 10, 330, 510), [
+  pincel.fillStyle = degrade(pincel.createLinearGradient(90, 10, 330, 510), [
     [0, claro],
     [0.38, meio],
     [0.72, cor],
     [1, fundo]
   ]);
-  g.fill(P);
-  g.clip(P);
-  g.fillStyle = degrade(g.createRadialGradient(150, 110, 10, 170, 150, 300), [
+  pincel.fill(figura);
+  pincel.clip(figura);
+  pincel.fillStyle = degrade(pincel.createRadialGradient(150, 110, 10, 170, 150, 300), [
     [0, 'rgba(255,250,235,.62)'],
     [0.5, 'rgba(255,240,210,.12)'],
     [1, 'rgba(0,0,0,.18)']
   ]);
-  g.fillRect(0, 0, 512, 512);
-  pintaPinceladas(g, R_);
+  pincel.fillRect(0, 0, 512, 512);
+  pintaPinceladas(pincel, sorteio);
   /* fio de luz na borda */
-  g.strokeStyle = 'rgba(255,248,228,.8)';
-  g.lineWidth = 5;
-  g.translate(-3.5, -4.5);
-  g.stroke(P);
-  g.translate(7, 9);
-  g.strokeStyle = 'rgba(10,4,8,.5)';
-  g.lineWidth = 7;
-  g.stroke(P);
-  g.restore();
+  pincel.strokeStyle = 'rgba(255,248,228,.8)';
+  pincel.lineWidth = 5;
+  pincel.translate(-3.5, -4.5);
+  pincel.stroke(figura);
+  pincel.translate(7, 9);
+  pincel.strokeStyle = 'rgba(10,4,8,.5)';
+  pincel.lineWidth = 7;
+  pincel.stroke(figura);
+  pincel.restore();
 }
-function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
+function arteDeTokenDesenha(ic, cor, cena, tamanho = 256) {
   const elemento = document.createElement('canvas');
-  elemento.width = elemento.height = S_;
-  const g = elemento.getContext('2d');
-  g.scale(S_ / 256, S_ / 256);
+  elemento.width = elemento.height = tamanho;
+  const pincel = elemento.getContext('2d');
+  pincel.scale(tamanho / 256, tamanho / 256);
   const R_ = arteDeTokenSorte(ic + cor + cena);
-  g.save();
-  g.beginPath();
-  g.arc(128, 128, 128, 0, 7);
-  g.clip();
-  arteDeTokenCena(g, cena, R_);
+  pincel.save();
+  pincel.beginPath();
+  pincel.arc(128, 128, 128, 0, 7);
+  pincel.clip();
+  arteDeTokenCena(pincel, cena, R_);
   const d = (window.TKA_P || {})[ic];
-  pintaArteDoToken(cor, S_, g, R_, d);
+  pintaArteDoToken(cor, tamanho, pincel, R_, d);
   /* vinheta e aro gravado */
-  let v = g.createRadialGradient(128, 120, 78, 128, 128, 130);
+  let v = pincel.createRadialGradient(128, 120, 78, 128, 128, 130);
   v.addColorStop(0, 'rgba(0,0,0,0)');
   v.addColorStop(1, 'rgba(0,0,0,.62)');
-  g.fillStyle = v;
-  g.fillRect(0, 0, 256, 256);
-  const aro = g.createLinearGradient(30, 20, 220, 240);
+  pincel.fillStyle = v;
+  pincel.fillRect(0, 0, 256, 256);
+  const aro = pincel.createLinearGradient(30, 20, 220, 240);
   aro.addColorStop(0, '#f6dfa8');
   aro.addColorStop(0.3, '#8d6a32');
   aro.addColorStop(0.52, '#e9cb85');
   aro.addColorStop(0.78, '#5b3f1c');
   aro.addColorStop(1, '#c79f55');
-  g.strokeStyle = '#0a0605';
-  g.lineWidth = 11;
-  g.beginPath();
-  g.arc(128, 128, 122.5, 0, 7);
-  g.stroke();
-  g.strokeStyle = aro;
-  g.lineWidth = 6.5;
-  g.beginPath();
-  g.arc(128, 128, 123, 0, 7);
-  g.stroke();
-  g.strokeStyle = 'rgba(255,246,220,.5)';
-  g.lineWidth = 1;
-  g.beginPath();
-  g.arc(128, 128, 119.4, 0, 7);
-  g.stroke();
-  g.restore();
+  pincel.strokeStyle = '#0a0605';
+  pincel.lineWidth = 11;
+  pincel.beginPath();
+  pincel.arc(128, 128, 122.5, 0, 7);
+  pincel.stroke();
+  pincel.strokeStyle = aro;
+  pincel.lineWidth = 6.5;
+  pincel.beginPath();
+  pincel.arc(128, 128, 123, 0, 7);
+  pincel.stroke();
+  pincel.strokeStyle = 'rgba(255,246,220,.5)';
+  pincel.lineWidth = 1;
+  pincel.beginPath();
+  pincel.arc(128, 128, 119.4, 0, 7);
+  pincel.stroke();
+  pincel.restore();
   return elemento;
 }
 const BANCO_DE_TOKENS_CACHE = {};
@@ -570,20 +570,20 @@ const ARTE_DE_TOKEN_MONSTRO = [
     [/dourado|ouro/, '#f0c040', 'salao'],
     [/prata/, '#c4ced8', 'neve']
   ];
-function arteDoMonstro(m, S_) {
+function arteDoMonstro(m, tamanho) {
   const busca = tiraAcentos(m.nome || ''),
     t = String(m.tipoM || ''),
     q = ARTE_DE_TOKEN_MONSTRO.find(([r]) => r.test(busca));
   let x = q && tokenGenericoN(q[1]);
   if (x && x[1] === 'Dragão') {
     const c = ARTE_DE_TOKEN_ARRASTA.find(([r]) => r.test(busca));
-    return c ? arteDeTokenURL(x[2], c[1], c[2], S_) : imagemGenerica(x, S_);
+    return c ? arteDeTokenURL(x[2], c[1], c[2], tamanho) : imagemGenerica(x, tamanho);
   }
   if (!x) {
     const k = Object.keys(ARTE_DE_TOKEN_TIPO).find(k => t.includes(k));
     x = tokenGenericoN(ARTE_DE_TOKEN_TIPO[k] || 'Homem-fera');
   }
-  return imagemGenerica(x, S_);
+  return imagemGenerica(x, tamanho);
 }
 /* as miniaturas são desenhadas aos poucos, só quando a grade está aberta */
 function tkGenHTML() {

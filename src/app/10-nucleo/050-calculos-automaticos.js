@@ -33,10 +33,10 @@ function atualizaDefesas(ficha) {
 /* escudo ou armadura mágica no inventário vira (ou melhora) o da defesa: "Escudo +1" = escudo de +2 com +1 */
 function defesaItens(ficha) {
   (ficha.itens || []).slice().forEach(item => {
-    const d = TALENTOS_E_ITENS.I[item.k] || {},
-      e = item.fx || d.fx;
-    if (!e || !+e.ca || !item.eq) return;
-    const nome = String(item.n || d.n || ''),
+    const doCatalogo = TALENTOS_E_ITENS.I[item.k] || {},
+      efeito = item.fx || doCatalogo.fx;
+    if (!efeito || !+efeito.ca || !item.eq) return;
+    const nome = String(item.n || doCatalogo.n || ''),
       hb = !!(item.k && item.k.startsWith('hb_'));
     const ehEsc = EH_ESCUDO_ANTIGO.test(item.k) || (hb && /escudo/i.test(nome)),
       ehArm = !ehEsc && (EH_ARMADURA_ANTIGA.test(item.k) || (hb && /armadura|cota|couro|placa|brunea|gib[aã]o|camis[aã]o|meia/i.test(nome)));
@@ -48,16 +48,16 @@ function defesaItens(ficha) {
     }
     const alvo = ehEsc ? ficha.defesa.find(y => y.id === ficha.defEsc) : ehArm ? ficha.defesa.find(y => y.id === ficha.defArm) : null;
     if (!alvo) return;
-    alvo.bonus = (+alvo.bonus || 0) + +e.ca;
-    alvo.n = EH_ARMADURA_ANTIGA.test(item.k) ? alvo.n + ' +' + e.ca : nome;
-    const rest = { ...e };
+    alvo.bonus = (+alvo.bonus || 0) + +efeito.ca;
+    alvo.n = EH_ARMADURA_ANTIGA.test(item.k) ? alvo.n + ' +' + efeito.ca : nome;
+    const rest = { ...efeito };
     delete rest.ca;
     if (Object.keys(rest).length) alvo.fx = rest;
-    if (d.sint) {
+    if (doCatalogo.sint) {
       alvo.sintReq = true;
       alvo.sint = !!item.sint;
     }
-    const ob = item.obs || (hb ? d.r : '') || '';
+    const ob = item.obs || (hb ? doCatalogo.r : '') || '';
     if (ob) alvo.obs = ob;
     ficha.itens.splice(ficha.itens.indexOf(item), 1);
   });
@@ -179,25 +179,25 @@ function poderEditorHTML() {
   return (
     poderesEditados
       .map(
-        (p, i) =>
+        (poder, i) =>
           `<div class="card" style="padding:10px;margin-bottom:8px">` +
           `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-          `<input data-pw="${i}.n" value="${esc(p.n || '')}" maxlength="60" placeholder="Nome. Ex.: Recuperar espaço"` +
+          `<input data-pw="${i}.n" value="${esc(poder.n || '')}" maxlength="60" placeholder="Nome. Ex.: Recuperar espaço"` +
           ` aria-label="Nome da habilidade">` +
           `<button class="x" data-a="pwrm" data-v="${i}" aria-label="Remover habilidade">×</button></div>\n <div class="mini">` +
-          `<div><label>O que faz</label><select data-pw="${i}.ef">${op(PODER_EFEITO, p.ef)}</select></div>` +
-          `<div><label>Custa</label><select data-pw="${i}.ac">${op(PODER_ACAO, p.ac)}</select></div></div>\n <div class="mini">` +
-          (p.ef === 'slot'
+          `<div><label>O que faz</label><select data-pw="${i}.ef">${op(PODER_EFEITO, poder.ef)}</select></div>` +
+          `<div><label>Custa</label><select data-pw="${i}.ac">${op(PODER_ACAO, poder.ac)}</select></div></div>\n <div class="mini">` +
+          (poder.ef === 'slot'
             ? `<div><label>Até o círculo</label><select data-pw="${i}.nv"><option value="0">Qualquer</option>` +
-              [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${+p.nv === n ? ' selected' : ''}>${n}º</option>`).join('') +
+              [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${+poder.nv === n ? ' selected' : ''}>${n}º</option>`).join('') +
               `</select></div>`
-            : p.ef
-              ? `<div><label>Dado</label><input data-pw="${i}.v" value="${esc(p.v || '')}" placeholder="Ex.: 2d4+2"></div>`
+            : poder.ef
+              ? `<div><label>Dado</label><input data-pw="${i}.v" value="${esc(poder.v || '')}" placeholder="Ex.: 2d4+2"></div>`
               : '') +
           `<div><label>Usos (0 = à vontade)</label>` +
-          `<input type="number" min="0" max="99" inputmode="numeric" data-pw="${i}.max" value="${+p.max || 0}"></div>` +
+          `<input type="number" min="0" max="99" inputmode="numeric" data-pw="${i}.max" value="${+poder.max || 0}"></div>` +
           `<div><label>Recupera em</label>` +
-          `<select data-pw="${i}.rest">${op(PODER_RE, p.rest || 'longo')}</select></div></div></div>`
+          `<select data-pw="${i}.rest">${op(PODER_RE, poder.rest || 'longo')}</select></div></div></div>`
       )
       .join('') + `<button class="btn sm" data-a="pwadd">+ Habilidade</button>`
   );
@@ -209,7 +209,7 @@ const redesenhaPoderes = () => {
 };
 /* confere e devolve a lista; null = dado inválido, já apontado na tela */
 {
-  const h = e => {
+  const aoMudar = e => {
     const k = e.target && e.target.dataset && e.target.dataset.pw;
     if (k === undefined) return;
     e.stopPropagation();
@@ -220,28 +220,28 @@ const redesenhaPoderes = () => {
     if (q === 'ef' && e.type === 'change') redesenhaPoderes();
     previaDoItem();
   };
-  document.addEventListener('input', h, true);
-  document.addEventListener('change', h, true);
+  document.addEventListener('input', aoMudar, true);
+  document.addEventListener('change', aoMudar, true);
 }
 /* uso: confere vez e ação, escolhe o espaço e só então gasta */
 function usaPoder(id, esp) {
   const ficha = fichaAberta(),
     O = ficha && poderesDosItens(ficha).find(o => o.p.id === id);
   if (!O) return;
-  const p = O.p,
-    nome = p.n || O.nome,
-    k = 'ip_' + id,
+  const poder = O.p,
+    nome = poder.n || O.nome,
+    recurso = 'ip_' + id,
     nada = d => mostraRolagem({ label: nome, total: '—', det: d });
   if (!O.on) return nada('Para usar, ' + O.falta + ' o item ' + esc(O.nome) + '.');
-  if (+p.max && (+(ficha.res || {})[k] || 0) >= +p.max) return nada('Sem usos: ' + TEXTO_DA_RECARGA[p.rest || 'longo'] + '.');
-  if (p.ef === 'slot' && esp === undefined) {
+  if (+poder.max && (+(ficha.res || {})[recurso] || 0) >= +poder.max) return nada('Sem usos: ' + TEXTO_DA_RECARGA[poder.rest || 'longo'] + '.');
+  if (poder.ef === 'slot' && esp === undefined) {
     const contas = calcula(ficha),
       lista = [];
     (contas.slots || []).forEach((q, j) => {
       const u = Math.min(q, +ficha.slots[j + 1] || 0);
-      if (u > 0 && (!+p.nv || j + 1 <= +p.nv)) lista.push([String(j + 1), j + 1 + 'º círculo', u]);
+      if (u > 0 && (!+poder.nv || j + 1 <= +poder.nv)) lista.push([String(j + 1), j + 1 + 'º círculo', u]);
     });
-    if (contas.pact && Math.min(contas.pact.q, +ficha.pactUsed || 0) > 0 && (!+p.nv || contas.pact.lv <= +p.nv))
+    if (contas.pact && Math.min(contas.pact.q, +ficha.pactUsed || 0) > 0 && (!+poder.nv || contas.pact.lv <= +poder.nv))
       lista.push(['p', 'Pacto, ' + contas.pact.lv + 'º círculo', Math.min(contas.pact.q, +ficha.pactUsed)]);
     if (!lista.length) return nada('Nenhum espaço de magia gasto para recuperar.');
     if (lista.length > 1) {
@@ -261,15 +261,15 @@ function usaPoder(id, esp) {
     esp = lista[0][0];
   }
   const token = tokenDaFichaAberta();
-  if (token && iniciativaLigada() && p.ac && p.ac !== 're' && !podeAgir(() => usaPoder(id, esp))) return;
+  if (token && iniciativaLigada() && poder.ac && poder.ac !== 're' && !podeAgir(() => usaPoder(id, esp))) return;
   const vai = g => {
     if (g) gastaAcao(g, token);
     let total = '✓',
       det = '';
     mudaFicha(ficha => {
       ficha.res = ficha.res || {};
-      if (+p.max) ficha.res[k] = (+ficha.res[k] || 0) + 1;
-      if (p.ef === 'slot') {
+      if (+poder.max) ficha.res[recurso] = (+ficha.res[recurso] || 0) + 1;
+      if (poder.ef === 'slot') {
         if (esp === 'p') {
           ficha.pactUsed = Math.max(0, (+ficha.pactUsed || 0) - 1);
           det = 'Espaço de pacto recuperado';
@@ -277,27 +277,27 @@ function usaPoder(id, esp) {
           ficha.slots[esp] = Math.max(0, (+ficha.slots[esp] || 0) - 1);
           det = 'Espaço de ' + esp + 'º círculo recuperado';
         }
-      } else if (p.ef === 'cura') {
-        const rolagem = rolaExpressao(p.v);
+      } else if (poder.ef === 'cura') {
+        const rolagem = rolaExpressao(poder.v);
         ficha.pv.atual = Math.min(calcula(ficha).pv, (+ficha.pv.atual || 0) + Math.max(0, rolagem.total));
         if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
         total = '+' + rolagem.total;
         det = rolagem.det + ' · PV aplicados';
-      } else if (p.ef === 'temp') {
-        const rolagem = rolaExpressao(p.v),
+      } else if (poder.ef === 'temp') {
+        const rolagem = rolaExpressao(poder.v),
           q = ganhaPvTemporario(ficha, Math.max(0, rolagem.total), nome);
         total = q.ok ? '+' + rolagem.total : '=' + q.a;
         det = rolagem.det + ' · ' + q.txt;
-      } else if (p.ef === 'rola') {
-        const r = rolaExpressao(p.v);
+      } else if (poder.ef === 'rola') {
+        const r = rolaExpressao(poder.v);
         total = r.total;
         det = r.det;
       }
-      if (+p.max) det += (det ? ' · ' : '') + 'Restam ' + Math.max(0, +p.max - ficha.res[k]) + ' de ' + p.max;
+      if (+poder.max) det += (det ? ' · ' : '') + 'Restam ' + Math.max(0, +poder.max - ficha.res[recurso]) + ' de ' + poder.max;
     });
     mostraRolagem({ label: nome, total, det });
   };
-  if (token && p.ac && economiaLigada(token)) pedeAcao(p.ac, vai, { src: token, nome });
+  if (token && poder.ac && economiaLigada(token)) pedeAcao(poder.ac, vai, { src: token, nome });
   else vai(null);
 }
 function fontesFx(ficha) {
@@ -314,23 +314,23 @@ function fontesFx(ficha) {
   });
   return o;
 }
-function textoDosEfeitos(e) {
-  if (!e) return '';
-  const p = [];
-  if (e.ca) p.push(comSinal(+e.ca) + ' CA');
-  if (e.sv) p.push(comSinal(+e.sv) + ' salvaguardas');
-  if (e.chk) p.push(comSinal(+e.chk) + ' testes');
+function textoDosEfeitos(efeito) {
+  if (!efeito) return '';
+  const partes = [];
+  if (efeito.ca) partes.push(comSinal(+efeito.ca) + ' CA');
+  if (efeito.sv) partes.push(comSinal(+efeito.sv) + ' salvaguardas');
+  if (efeito.chk) partes.push(comSinal(+efeito.chk) + ' testes');
   {
-    const de = e.mcl ? ' (' + ((CLASSES[e.mcl] || {}).n || e.mcl) + ')' : '';
-    if (e.atkMag) p.push(comSinal(+e.atkMag) + ' ataque mágico' + de);
-    if (e.cd) p.push(comSinal(+e.cd) + ' CD de magia' + de);
+    const de = efeito.mcl ? ' (' + ((CLASSES[efeito.mcl] || {}).n || efeito.mcl) + ')' : '';
+    if (efeito.atkMag) partes.push(comSinal(+efeito.atkMag) + ' ataque mágico' + de);
+    if (efeito.cd) partes.push(comSinal(+efeito.cd) + ' CD de magia' + de);
   }
-  if (e.sk) for (const k in e.sk) p.push(comSinal(+e.sk[k]) + ' ' + (PERICIAS.find(x => x[0] === k) || [k, k])[1]);
-  if (e.set) for (const a in e.set) p.push(SIGLA_DO_ATRIBUTO[a] + ' ' + e.set[a]);
+  if (efeito.sk) for (const k in efeito.sk) partes.push(comSinal(+efeito.sk[k]) + ' ' + (PERICIAS.find(x => x[0] === k) || [k, k])[1]);
+  if (efeito.set) for (const a in efeito.set) partes.push(SIGLA_DO_ATRIBUTO[a] + ' ' + efeito.set[a]);
   ['res', 'imu'].forEach(k => {
-    if (e[k]) p.push(NOME_DA_DEFESA[k].toLowerCase() + ' a ' + textoDosTiposDeDano({ t: tiposDe(e[k]) }));
+    if (efeito[k]) partes.push(NOME_DA_DEFESA[k].toLowerCase() + ' a ' + textoDosTiposDeDano({ t: tiposDe(efeito[k]) }));
   });
-  return p.join(', ');
+  return partes.join(', ');
 }
 const defesaOpcoes = v =>
   `<option value="">—</option>` +
@@ -346,19 +346,19 @@ const maestriaOpcoes = v =>
     .sort((a, b) => a[1].n.localeCompare(b[1].n, 'pt'))
     .map(([k, x]) => `<option value="${k}"${v === k ? ' selected' : ''}>Só de ${esc(x.n)}</option>`)
     .join('');
-function fxForm(p, e, noCa) {
+function fxForm(prefixo, e, noCa) {
   e = e || {};
   const sa = e.set ? Object.keys(e.set)[0] : '',
     sv = sa ? e.set[sa] : 0,
     n = (id, l, v) =>
-      `<div><label for="${p}-${id}">${l}</label><input id="${p}-${id}" type="number" min="0" max="30" inputmode="numeric" value="${+v || 0}"></div>`;
+      `<div><label for="${prefixo}-${id}">${l}</label><input id="${prefixo}-${id}" type="number" min="0" max="30" inputmode="numeric" value="${+v || 0}"></div>`;
   return (
     `<label style="margin-top:8px">Outros bônus automáticos (enquanto em uso/sintonizado)</label>` +
     `<div class="mini">${noCa ? '' : n('ca', '+ CA', e.ca)}${n('sv', '+ salvaguardas', e.sv)}${n('chk', '+ testes de atributo', e.chk)}${n('am', '+ ataque mágico', e.atkMag)}${n('cd', '+ CD de magia', e.cd)}` +
-    `<div><label for="${p}-mcl">Ataque e CD valem para</label><select id="${p}-mcl">${maestriaOpcoes(e.mcl)}</select></div>` +
-    `<div><label for="${p}-res">Resistência a</label><select id="${p}-res">${defesaOpcoes(e.res)}</select></div>` +
-    `<div><label for="${p}-imu">Imunidade a</label><select id="${p}-imu">${defesaOpcoes(e.imu)}</select></div>` +
-    `<div><label for="${p}-sa">Fixa atributo em</label><select id="${p}-sa"><option value="">—</option>` +
+    `<div><label for="${prefixo}-mcl">Ataque e CD valem para</label><select id="${prefixo}-mcl">${maestriaOpcoes(e.mcl)}</select></div>` +
+    `<div><label for="${prefixo}-res">Resistência a</label><select id="${prefixo}-res">${defesaOpcoes(e.res)}</select></div>` +
+    `<div><label for="${prefixo}-imu">Imunidade a</label><select id="${prefixo}-imu">${defesaOpcoes(e.imu)}</select></div>` +
+    `<div><label for="${prefixo}-sa">Fixa atributo em</label><select id="${prefixo}-sa"><option value="">—</option>` +
     ATRIBUTOS.map(a => `<option value="${a}"${a === sa ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
     `</select></div>${n('sv2', 'Valor do atributo', sv)}</div>`
   );
@@ -378,21 +378,21 @@ function equipamentoDeCriacao(ficha, criacao) {
     ob = criacao.r || '',
     id = uid();
   if (criacao.sub === 'arma') {
-    const x = ARMAS_DND[+criacao.wb] || ARMAS_DND[0],
+    const arma = ARMAS_DND[+criacao.wb] || ARMAS_DND[0],
       m = String(criacao.ex || '').match(/^(\d*d\d+)\s*(.*)$/);
     if (+criacao.ca) fx.ca = +criacao.ca;
     ficha.armas.push({
-      base: x[0],
-      props: propriedadesDaArma(x[0]),
+      base: arma[0],
+      props: propriedadesDaArma(arma[0]),
       nome: criacao.nome,
-      dado: x[1] + (m ? '+' + m[1] : ''),
-      tipo: x[2] + (m && m[2] ? ' + ' + m[2] : ''),
-      flag: x[3],
+      dado: arma[1] + (m ? '+' + m[1] : ''),
+      tipo: arma[2] + (m && m[2] ? ' + ' + m[2] : ''),
+      flag: arma[3],
       prof: true,
       bonus: +criacao.bt || 0,
       bdano: criacao.bd !== undefined ? +criacao.bd || 0 : +criacao.bt || 0,
       attr: 'auto',
-      kg: PESO_DA_ARMA[x[0]] || 0,
+      kg: PESO_DA_ARMA[arma[0]] || 0,
       ativa: true,
       fx: Object.keys(fx).length ? fx : null,
       pw: copiaPoderes(criacao.pw),
@@ -402,7 +402,7 @@ function equipamentoDeCriacao(ficha, criacao) {
     });
     return;
   }
-  const FX = Object.keys(fx).length ? fx : null;
+  const efeitos = Object.keys(fx).length ? fx : null;
   if (criacao.sub === 'armadura') {
     const k = ARMADURAS[criacao.ab] && criacao.ab !== 'nenhuma' ? criacao.ab : 'couro';
     ficha.defesa.push({
@@ -412,7 +412,7 @@ function equipamentoDeCriacao(ficha, criacao) {
       n: criacao.nome,
       bonus: +criacao.ca || 0,
       kg: PESO_DA_ARMADURA[k] || 0,
-      fx: FX,
+      fx: efeitos,
       pw: copiaPoderes(criacao.pw),
       sintReq: sr,
       sint,
@@ -427,7 +427,7 @@ function equipamentoDeCriacao(ficha, criacao) {
       base: criacao.eb !== undefined && criacao.eb !== '' ? +criacao.eb || 0 : 2,
       bonus: +criacao.ca || 0,
       kg: 3,
-      fx: FX,
+      fx: efeitos,
       pw: copiaPoderes(criacao.pw),
       sintReq: sr,
       sint,
@@ -443,13 +443,13 @@ const itemDescricao = (...L) => {
   return T.length ? `<div class="itd"><p class="clampme">${esc(T.join('\n'))}</p></div>` : '';
 };
 function itemLinhaHTML(ficha, item, i) {
-  const d = TALENTOS_E_ITENS.I[item.k] || {},
+  const doCatalogo = TALENTOS_E_ITENS.I[item.k] || {},
     fxI = efeitosDoItem(item),
     rq = pedeSintonia(item);
   return (
     `<div class="rs"><div><b>${esc(item.n)}</b>${+item.q > 1 ? ` <span class="mute">×${item.q}</span>` : ''}<small>` +
     [
-      d.rar ? 'mágico ' + d.rar + (rq ? ', sintonização' : '') : rq ? 'requer sintonização' : d.cat,
+      doCatalogo.rar ? 'mágico ' + doCatalogo.rar + (rq ? ', sintonização' : '') : rq ? 'requer sintonização' : doCatalogo.cat,
       textoDosEfeitos(fxI),
       fxI && ((rq && !item.sint) || !item.eq) ? '⚠ bônus inativos: ' + (rq && !item.sint ? 'sintonize' : 'equipe') + ' para valer' : '',
       item.kg ? String(item.kg).replace('.', ',') + ' kg' : ''
@@ -463,9 +463,9 @@ function itemLinhaHTML(ficha, item, i) {
       ? `<button class="chip ${item.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${item.eq ? 'Equipado' : 'Guardado'}</button>`
       : '') +
     (rq ? `<button class="chip ${item.sint ? 'on' : ''}" data-a="itsint" data-v="${i}">${item.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : '') +
-    (d.uso
+    (doCatalogo.uso
       ? `<button class="btn sm pri" data-a="itusar" data-v="${i}">Beber</button>`
-      : d.dano || d.cd
+      : doCatalogo.dano || doCatalogo.cd
         ? `<button class="btn sm pri" data-a="italq" data-v="${i}">Usar</button>`
         : '') +
     (item.max
@@ -477,7 +477,7 @@ function itemLinhaHTML(ficha, item, i) {
     `<button class="x" data-a="edtx" data-t="item" data-v="${i}" aria-label="Editar ${esc(item.n)}"` +
     ` title="Editar item">✎</button>` +
     `<button class="x" data-a="itrm" data-v="${i}" aria-label="Remover">×</button>` +
-    `</div>${poderLinhas(ficha, item)}${itemDescricao(item.obs, d.r)}</div>`
+    `</div>${poderLinhas(ficha, item)}${itemDescricao(item.obs, doCatalogo.r)}</div>`
   );
 }
 const TIPOS_INVOCACAO = [
@@ -625,32 +625,32 @@ function invocacaoManualHTML(ficha, contas) {
       });
     return [quantos, kg];
   };
-  const bloco = (g, d) => {
-    const fech = gruposFechados.has('inv:' + g.id),
-      [n, kg] = tot(g, 0),
-      tipo = (g.tipos || []).map(t => (TIPOS_INVOCACAO.find(y => y[0] === t) || [0, t])[1]);
+  const bloco = (grupo, nivel) => {
+    const fech = gruposFechados.has('inv:' + grupo.id),
+      [n, kg] = tot(grupo, 0),
+      tipo = (grupo.tipos || []).map(t => (TIPOS_INVOCACAO.find(y => y[0] === t) || [0, t])[1]);
     return (
       `<div class="invg"` +
-      (d ? ' style="margin-left:10px;padding-left:10px;border-left:2px solid var(--line)"' : '') +
+      (nivel ? ' style="margin-left:10px;padding-left:10px;border-left:2px solid var(--line)"' : '') +
       `>` +
       cabecalhoDoGrupo(
-        g.id,
-        g.n,
+        grupo.id,
+        grupo.n,
         n,
         kg,
         fech,
-        `<button class="x" data-a="invgedit" data-v="${g.id}" aria-label="Editar grupo ${esc(g.n)}"` +
+        `<button class="x" data-a="invgedit" data-v="${grupo.id}" aria-label="Editar grupo ${esc(grupo.n)}"` +
           ` title="Editar grupo">✎</button>` +
-          `<button class="x" data-a="invgrm" data-v="${g.id}" aria-label="Remover grupo ${esc(g.n)}"` +
+          `<button class="x" data-a="invgrm" data-v="${grupo.id}" aria-label="Remover grupo ${esc(grupo.n)}"` +
           ` title="Remover grupo">×</button>`
       ) +
       (tipo.length ? `<p class="mute" style="font-size:12px;margin:-2px 0 4px 42px">Entra sozinho: ${esc(tipo.join(', '))}</p>` : '') +
       (fech
         ? ''
-        : (por[g.id] || []).map(row).join('') +
-          (d < 6
-            ? filhos(g.id)
-                .map(h => bloco(h, d + 1))
+        : (por[grupo.id] || []).map(row).join('') +
+          (nivel < 6
+            ? filhos(grupo.id)
+                .map(h => bloco(h, nivel + 1))
                 .join('')
             : '')) +
       `</div>`
@@ -690,22 +690,22 @@ function gruposDentro(ficha, id) {
   }
   return o;
 }
-function janelaDoGrupo(ficha, g, mover) {
-  const proib = g ? gruposDentro(ficha, g.id) : new Set();
+function janelaDoGrupo(ficha, grupo, mover) {
+  const proib = grupo ? gruposDentro(ficha, grupo.id) : new Set();
   abreJanela(
-    `<h3>${g ? 'Editar grupo' : 'Novo grupo'}</h3><div><label for="ig-n">Nome do grupo</label>` +
-      `<input id="ig-n" placeholder="Ex.: Armas, Mochila do cavalo, Tesouro" value="${g ? esc(g.n) : ''}"></div>\n ` +
+    `<h3>${grupo ? 'Editar grupo' : 'Novo grupo'}</h3><div><label for="ig-n">Nome do grupo</label>` +
+      `<input id="ig-n" placeholder="Ex.: Armas, Mochila do cavalo, Tesouro" value="${grupo ? esc(grupo.n) : ''}"></div>\n ` +
       `<div><label for="ig-p">Dentro de</label><select id="ig-p"><option value="">Nenhum (grupo principal)</option>` +
       ficha.invGrupos
         .filter(x => !proib.has(x.id))
-        .map(x => `<option value="${x.id}"${g && g.pai === x.id ? ' selected' : ''}>${esc(caminhoDoGrupo(ficha, x))}</option>`)
+        .map(x => `<option value="${x.id}"${grupo && grupo.pai === x.id ? ' selected' : ''}>${esc(caminhoDoGrupo(ficha, x))}</option>`)
         .join('') +
       `</select></div>\n <label style="margin-top:8px">Que tipos de item entram sozinhos neste grupo</label>` +
       `<div class="chips">` +
       TIPOS_INVOCACAO.map(
         ([k, n]) =>
-          `<label class="chip${g && (g.tipos || []).includes(k) ? ' on' : ''}" style="cursor:pointer">` +
-          `<input type="checkbox" class="igt" value="${k}"${g && (g.tipos || []).includes(k) ? ' checked' : ''}` +
+          `<label class="chip${grupo && (grupo.tipos || []).includes(k) ? ' on' : ''}" style="cursor:pointer">` +
+          `<input type="checkbox" class="igt" value="${k}"${grupo && (grupo.tipos || []).includes(k) ? ' checked' : ''}` +
           ` style="width:16px;min-height:16px;margin:0 6px 0 0">${n}</label>`
       ).join('') +
       `</div>\n ` +
@@ -713,67 +713,71 @@ function janelaDoGrupo(ficha, g, mover) {
       ` entram aqui automaticamente. Se um tipo estiver em mais de um grupo, vale o subgrupo mais específico. Você ainda pode` +
       ` mover um item à mão pelo seletor dele.</p>\n <div class="row" style="justify-content:flex-end;margin-top:12px">` +
       `<button class="btn" data-a="fechamodal">Cancelar</button>` +
-      `<button class="btn pri" data-a="invgok" data-g="${g ? g.id : ''}"` +
-      ` data-m="${mover || ''}">${g ? 'Salvar' : mover ? 'Criar e mover' : 'Criar'}</button></div>`
+      `<button class="btn pri" data-a="invgok" data-g="${grupo ? grupo.id : ''}"` +
+      ` data-m="${mover || ''}">${grupo ? 'Salvar' : mover ? 'Criar e mover' : 'Criar'}</button></div>`
   );
   setTimeout(() => {
     const e = $('#ig-n');
-    if (e && !g) e.focus();
+    if (e && !grupo) e.focus();
   }, 50);
 }
 function novoGrupoInvocacao(mv) {
   janelaDoGrupo(fichaAberta(), null, mv);
 }
-function defesaLinhaHTML(ficha, x, i) {
-  const arm = x.t === 'armadura',
-    uso = arm ? x.id === ficha.defArm : x.id === ficha.defEsc;
+function defesaLinhaHTML(ficha, defesa, i) {
+  const arm = defesa.t === 'armadura',
+    uso = arm ? defesa.id === ficha.defArm : defesa.id === ficha.defEsc;
   return (
-    `<div class="rs"><div><b>${esc(x.n)}</b><small>` +
+    `<div class="rs"><div><b>${esc(defesa.n)}</b><small>` +
     [
       arm
-        ? `Armadura · CA ${(ARMADURAS[x.k] || [0, 0])[1]}${+x.bonus ? ' +' + x.bonus + ' mágico' : ''}`
-        : `Escudo · +${bonusDoEscudo(x)} CA${+x.bonus ? ' +' + x.bonus + ' mágico = +' + (bonusDoEscudo(x) + (+x.bonus || 0)) : ''}`,
-      textoDosEfeitos(x.fx),
-      x.sintReq && !x.sint ? '⚠ sintonize para valer o bônus' : '',
-      kgTxt(x.kg)
+        ? `Armadura · CA ${(ARMADURAS[defesa.k] || [0, 0])[1]}${+defesa.bonus ? ' +' + defesa.bonus + ' mágico' : ''}`
+        : `Escudo · +${bonusDoEscudo(defesa)} CA${+defesa.bonus ? ' +' + defesa.bonus + ' mágico = +' + (bonusDoEscudo(defesa) + (+defesa.bonus || 0)) : ''}`,
+      textoDosEfeitos(defesa.fx),
+      defesa.sintReq && !defesa.sint ? '⚠ sintonize para valer o bônus' : '',
+      kgTxt(defesa.kg)
     ]
       .filter(Boolean)
       .map(esc)
       .join(' · ') +
     `</small></div><div class="ctl">` +
-    grupoSelecionadoHTML(ficha, x.grupo, `data-egrp="d:${i}"`, x.n) +
+    grupoSelecionadoHTML(ficha, defesa.grupo, `data-egrp="d:${i}"`, defesa.n) +
     `<button class="chip ${uso ? 'on' : ''}" data-a="defuso" data-v="${i}">` +
     (uso ? (arm ? 'Vestida' : 'Empunhado') : arm ? 'Vestir' : 'Empunhar') +
     `</button>` +
-    (x.sintReq ? `<button class="chip ${x.sint ? 'on' : ''}" data-a="eqsint" data-t="d" data-v="${i}">${x.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : '') +
-    `<button class="x" data-a="defedit" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button>` +
-    `<button class="x" data-a="defrm" data-v="${i}" aria-label="Remover ${esc(x.n)}">×</button>` +
-    `</div>${poderLinhas(ficha, x)}${itemDescricao(x.obs)}</div>`
+    (defesa.sintReq
+      ? `<button class="chip ${defesa.sint ? 'on' : ''}" data-a="eqsint" data-t="d" data-v="${i}">${defesa.sint ? 'Sintonizado' : 'Sintonizar'}</button>`
+      : '') +
+    `<button class="x" data-a="defedit" data-v="${i}" aria-label="Editar ${esc(defesa.n)}" title="Editar">✎</button>` +
+    `<button class="x" data-a="defrm" data-v="${i}" aria-label="Remover ${esc(defesa.n)}">×</button>` +
+    `</div>${poderLinhas(ficha, defesa)}${itemDescricao(defesa.obs)}</div>`
   );
 }
-function armaduraLinhaHTML(ficha, a, i, c) {
-  const on = a.ativa !== false,
-    ataque = contaDoAtaque(ficha, a, c);
+function armaduraLinhaHTML(ficha, arma, i, c) {
+  const on = arma.ativa !== false,
+    ataque = contaDoAtaque(ficha, arma, c);
   return (
-    `<div class="rs"><div><b>${esc(a.nome)}</b><small>` +
+    `<div class="rs"><div><b>${esc(arma.nome)}</b><small>` +
     [
-      `Arma · ${a.dado || ''} ${a.tipo || ''} · acerto ${comSinal(ataque.hit)} · dano ${ataque.dmg}`,
-      +a.bonus || bonusDeDanoDe(a) ? `mágica: +${+a.bonus || 0} acerto, +${bonusDeDanoDe(a)} dano` : '',
-      textoDosEfeitos(a.fx),
-      a.sintReq && !a.sint ? '⚠ sintonize para valer o bônus' : '',
-      kgTxt(pesoDaArma(a))
+      `Arma · ${arma.dado || ''} ${arma.tipo || ''} · acerto ${comSinal(ataque.hit)} · dano ${ataque.dmg}`,
+      +arma.bonus || bonusDeDanoDe(arma) ? `mágica: +${+arma.bonus || 0} acerto, +${bonusDeDanoDe(arma)} dano` : '',
+      textoDosEfeitos(arma.fx),
+      arma.sintReq && !arma.sint ? '⚠ sintonize para valer o bônus' : '',
+      kgTxt(pesoDaArma(arma))
     ]
       .filter(Boolean)
       .map(esc)
       .join(' · ') +
     `</small></div><div class="ctl">` +
-    grupoSelecionadoHTML(ficha, a.grupo, `data-egrp="w:${i}"`, a.nome) +
+    grupoSelecionadoHTML(ficha, arma.grupo, `data-egrp="w:${i}"`, arma.nome) +
     `<button class="chip ${on ? 'on' : ''}" data-a="armativa" data-v="${i}"` +
     ` title="Armas ativas aparecem em Combate">${on ? 'Ativa' : 'Guardada'}</button>` +
-    (a.sintReq ? `<button class="chip ${a.sint ? 'on' : ''}" data-a="eqsint" data-t="w" data-v="${i}">${a.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : '') +
-    `<button class="x" data-a="armedit" data-v="${i}" aria-label="Editar ${esc(a.nome)}" title="Editar">✎</button>` +
-    `<button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(a.nome)}">×</button>` +
-    `</div>${poderLinhas(ficha, a)}${itemDescricao(a.obs)}</div>`
+    (arma.sintReq
+      ? `<button class="chip ${arma.sint ? 'on' : ''}" data-a="eqsint" data-t="w" data-v="${i}">${arma.sint ? 'Sintonizado' : 'Sintonizar'}</button>`
+      : '') +
+    `<button class="x" data-a="armedit" data-v="${i}" aria-label="Editar ${esc(arma.nome)}" title="Editar">✎</button>` +
+    `<button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(arma.nome)}">×</button>` +
+    `</div>${poderLinhas(ficha, arma)}${itemDescricao(arma.obs)}</div>`
   );
 }
 function equipamentoRowsHTML(f, c) {
@@ -818,21 +822,23 @@ let bonusAbertos = new Set(),
 const efeitoDeItemEquipamento = h => ['arma', 'armadura', 'escudo'].includes(h.tp),
   efeitoDeItemSvg = t => `<svg class="iesv" viewBox="0 0 24 24" aria-hidden="true">${EFEITO_DE_ITEM_ICONES[t] || EFEITO_DE_ITEM_ICONES.maravilhoso}</svg>`;
 const bonusDoTipo = h => EFEITO_DE_ITEM_BONUS.filter(([k]) => !(k === 'ca' && (h.tp === 'armadura' || h.tp === 'escudo')));
-function efeitoDeItemAbre(h, naFicha) {
-  criacaoAberta = h;
-  h._f = !!naFicha;
-  h.tp = EFEITO_DE_ITEM_ICONES[h.tp] ? h.tp : h.sub || (h.uso ? 'pocao' : 'maravilhoso');
-  h.rar = h.rar || 'incomum';
-  h.pw = h.pw || [];
-  h.wb = +h.wb || 0;
-  h.ab = ARMADURAS[h.ab] && h.ab !== 'nenhuma' ? h.ab : 'couro';
-  if (h.eb === undefined || h.eb === '') h.eb = 2;
-  if (h.bd === undefined) h.bd = +h.bt || 0;
-  const m = String(h.ex || '').match(/^(\S+)\s*(.*)$/);
-  h._xd = m ? m[1] : '';
-  h._xt = (m && m[2]) || 'fogo';
-  bonusAbertos = new Set(EFEITO_DE_ITEM_BONUS.map(x => x[0]).filter(k => (k === 'setA' ? h.setA && +h.setV : ['dres', 'dimu'].includes(k) ? h[k] : +h[k])));
-  poderesEditados = h.pw;
+function efeitoDeItemAbre(item, naFicha) {
+  criacaoAberta = item;
+  item._f = !!naFicha;
+  item.tp = EFEITO_DE_ITEM_ICONES[item.tp] ? item.tp : item.sub || (item.uso ? 'pocao' : 'maravilhoso');
+  item.rar = item.rar || 'incomum';
+  item.pw = item.pw || [];
+  item.wb = +item.wb || 0;
+  item.ab = ARMADURAS[item.ab] && item.ab !== 'nenhuma' ? item.ab : 'couro';
+  if (item.eb === undefined || item.eb === '') item.eb = 2;
+  if (item.bd === undefined) item.bd = +item.bt || 0;
+  const m = String(item.ex || '').match(/^(\S+)\s*(.*)$/);
+  item._xd = m ? m[1] : '';
+  item._xt = (m && m[2]) || 'fogo';
+  bonusAbertos = new Set(
+    EFEITO_DE_ITEM_BONUS.map(x => x[0]).filter(k => (k === 'setA' ? item.setA && +item.setV : ['dres', 'dimu'].includes(k) ? item[k] : +item[k]))
+  );
+  poderesEditados = item.pw;
   abreJanela(efeitoDeItemHTML());
   const M = $('#modalroot .modal');
   M.removeAttribute('data-a');
@@ -869,17 +875,17 @@ const campoComBotoes = (k, rot, min, max) =>
   `<input id="ie-${k}" data-ien="${k}" type="number" inputmode="numeric" min="${min}" max="${max}"` +
   ` value="${+criacaoAberta[k] || 0}" aria-label="${rot}">` +
   `<button data-a="iemais" data-k="${k}" data-d="1" aria-label="Aumentar: ${rot}">+</button></span>`;
-function efeitoDeItemBonusSec(h, eq) {
-  const B = bonusDoTipo(h),
+function efeitoDeItemBonusSec(item, eq) {
+  const B = bonusDoTipo(item),
     on = B.filter(x => bonusAbertos.has(x[0])),
     off = B.filter(x => !bonusAbertos.has(x[0]));
   const linha = ([k, n, d]) =>
     `<div class="iebo${k === 'setA' ? ' dois' : ''}"><span>${n}<small>${d}</small></span>` +
     (k === 'dres' || k === 'dimu'
-      ? `<select id="ie-${k}" data-ie="${k}" aria-label="${n} a qual dano">${defesaOpcoes(h[k]).replace('>—<', '>Escolha o dano<')}</select>`
+      ? `<select id="ie-${k}" data-ie="${k}" aria-label="${n} a qual dano">${defesaOpcoes(item[k]).replace('>—<', '>Escolha o dano<')}</select>`
       : k === 'setA'
         ? `<select id="ie-setA" data-ie="setA" aria-label="Qual atributo" style="min-width:0">` +
-          ATRIBUTOS.map(a => `<option value="${a}"${h.setA === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+          ATRIBUTOS.map(a => `<option value="${a}"${item.setA === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
           `</select>${campoComBotoes('setV', 'Valor do atributo', 1, 30)}`
         : campoComBotoes(k, n, -5, 10)) +
     `<button class="x" data-a="iebrm" data-k="${k}" aria-label="Remover ${n}">×</button></div>`;
@@ -890,7 +896,7 @@ function efeitoDeItemBonusSec(h, eq) {
       ? `<div class="iel">${on.map(linha).join('')}` +
         (bonusAbertos.has('atkMag') || bonusAbertos.has('cdM')
           ? `<div class="iebo"><span>Ataque mágico e CD valem para</span>` +
-            `<select id="ie-mcl" data-ie="mcl" aria-label="Ataque mágico e CD valem para">${maestriaOpcoes(h.mcl)}</select></div>`
+            `<select id="ie-mcl" data-ie="mcl" aria-label="Ataque mágico e CD valem para">${maestriaOpcoes(item.mcl)}</select></div>`
           : '') +
         `</div>`
       : '') +
@@ -915,27 +921,27 @@ const efeitoDeItemVantagem = h =>
     ? `<div class="iel"><div class="iebo"><span>Acerto</span>${campoComBotoes('bt', 'Bônus de acerto', -5, 10)}</div>` +
       `<div class="iebo"><span>Dano</span>${campoComBotoes('bd', 'Bônus de dano', -5, 10)}</div></div>`
     : `<button class="lermais" data-a="iesep" style="justify-self:start">Usar valores diferentes para acerto e dano</button>`;
-function propriedadesDoItemHTML(h, arma, sel, mag) {
+function propriedadesDoItemHTML(item, arma, sel, mag) {
   return arma
     ? `<div class="ie2">` +
         sel(
           'wb',
           'Arma base',
           ARMAS_DND.map((x, i) => [i, x[0] + ' (' + x[1] + ')']),
-          h.wb
+          item.wb
         ) +
         `<div class="ie2 par"><div><label for="ie-xd">Dano extra</label>` +
-        `<input id="ie-xd" data-ie="_xd" value="${esc(h._xd || '')}" placeholder="1d6" autocomplete="off"></div>` +
+        `<input id="ie-xd" data-ie="_xd" value="${esc(item._xd || '')}" placeholder="1d6" autocomplete="off"></div>` +
         sel(
           '_xt',
           'Tipo',
-          [...TIPOS_DE_DANO, ...(TIPOS_DE_DANO.includes(h._xt) ? [] : [h._xt])].map(t => [t, t]),
-          h._xt
+          [...TIPOS_DE_DANO, ...(TIPOS_DE_DANO.includes(item._xt) ? [] : [item._xt])].map(t => [t, t]),
+          item._xt
         ) +
         `</div>` +
-        mag('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
-        `</div>${efeitoDeItemVantagem(h)}`
-    : h.tp === 'armadura'
+        mag('bt', +item.bt === +item.bd ? +item.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
+        `</div>${efeitoDeItemVantagem(item)}`
+    : item.tp === 'armadura'
       ? `<div class="ie2">` +
         sel(
           'ab',
@@ -943,49 +949,51 @@ function propriedadesDoItemHTML(h, arma, sel, mag) {
           armaduraDoModo(null)
             .filter(([k]) => k !== 'nenhuma')
             .map(([k, v]) => [k, v[0] + ' (CA ' + v[1] + ')']),
-          h.ab
+          item.ab
         ) +
-        `${mag('ca', +h.ca || 0, 'Bônus mágico na CA')}</div>`
-      : h.tp === 'escudo'
+        `${mag('ca', +item.ca || 0, 'Bônus mágico na CA')}</div>`
+      : item.tp === 'escudo'
         ? `<div class="iel">` +
           `<div class="iebo">` +
           `<span>CA do escudo<small>Sem contar o bônus mágico</small></span>${campoComBotoes('eb', 'CA do escudo', 0, 10)}</div>` +
-          `</div><div class="ie2">${mag('ca', +h.ca || 0, 'Bônus mágico na CA')}</div>`
-        : h.tp === 'pocao'
+          `</div><div class="ie2">${mag('ca', +item.ca || 0, 'Bônus mágico na CA')}</div>`
+        : item.tp === 'pocao'
           ? `<div><label for="ie-uso">Cura ao beber</label>` +
-            `<input id="ie-uso" data-ie="uso" value="${esc(h.uso || '')}" placeholder="Ex.: 4d4+4" autocomplete="off"></div>`
+            `<input id="ie-uso" data-ie="uso" value="${esc(item.uso || '')}" placeholder="Ex.: 4d4+4" autocomplete="off"></div>`
           : '';
 }
 function efeitoDeItemHTML() {
   if (criacaoAberta.tipo === 'eq') return equipamentoHTML();
-  const h = criacaoAberta,
-    novo = !CRIACOES[h.id],
-    eq = efeitoDeItemEquipamento(h),
-    arma = h.tp === 'arma',
+  const item = criacaoAberta,
+    novo = !CRIACOES[item.id],
+    eq = efeitoDeItemEquipamento(item),
+    arma = item.tp === 'arma',
     sel = seletorDoEditor,
     mag = efeitoDeItemMagia;
-  const prop = propriedadesDoItemHTML(h, arma, sel, mag);
+  const prop = propriedadesDoItemHTML(item, arma, sel, mag);
   return (
-    `<div class="ie" data-rar="${esc(h.rar)}"><div class="ieh"><h3>${novo ? 'Criar item mágico' : 'Editar item'}</h3>` +
+    `<div class="ie" data-rar="${esc(item.rar)}"><div class="ieh"><h3>${novo ? 'Criar item mágico' : 'Editar item'}</h3>` +
     `<button class="x" data-a="iefecha" aria-label="Fechar">×</button></div>\n <div class="ieb">` +
     `<div class="ief">\n <fieldset class="ies"><legend>O que é?</legend><div class="iet">` +
     TIPOS_DE_ITEM_MAGICO.map(
       ([k, n]) =>
-        `<button data-a="ietipo" data-v="${k}" class="${h.tp === k ? 'on' : ''}"` +
-        ` aria-pressed="${h.tp === k}">${efeitoDeItemSvg(k)}${EFEITO_DE_ITEM_TN[k] || n}</button>`
+        `<button data-a="ietipo" data-v="${k}" class="${item.tp === k ? 'on' : ''}"` +
+        ` aria-pressed="${item.tp === k}">${efeitoDeItemSvg(k)}${EFEITO_DE_ITEM_TN[k] || n}</button>`
     ).join('') +
     `</div>\n <div><label for="ie-nome">Nome</label>` +
-    `<input id="ie-nome" data-ie="nome" value="${esc(h.nome || '')}" maxlength="80" placeholder="Ex.: Amuleto do Corvo"` +
+    `<input id="ie-nome" data-ie="nome" value="${esc(item.nome || '')}" maxlength="80" placeholder="Ex.: Amuleto do Corvo"` +
     ` autocomplete="off"></div>\n <div><label>Raridade</label><div class="ier" role="group" aria-label="Raridade">` +
     RARS.map(
       r =>
-        `<button class="ie${h.rar === r ? ' on' : ''}" style="display:inline-flex;height:auto" data-rar="${r}" data-a="ierar"` +
-        ` data-v="${r}" aria-pressed="${h.rar === r}"><i></i>${r[0].toUpperCase() + r.slice(1)}</button>`
+        `<button class="ie${item.rar === r ? ' on' : ''}" style="display:inline-flex;height:auto" data-rar="${r}" data-a="ierar"` +
+        ` data-v="${r}" aria-pressed="${item.rar === r}"><i></i>${r[0].toUpperCase() + r.slice(1)}</button>`
     ).join('') +
     `</div></div></fieldset>\n ` +
-    (prop ? `<section class="ies"><h4>${{ arma: 'A arma', armadura: 'A armadura', escudo: 'O escudo', pocao: 'A poção' }[h.tp]}</h4>${prop}</section>` : '') +
-    `\n ${efeitoDeItemBonusSec(h, eq)}\n <section class="ies"><h4>Habilidades</h4>` +
-    `<p>O que o item faz quando você o ativa. Cada uma ganha um botão Usar na ficha.</p>${poderForm(null, h.pw)}` +
+    (prop
+      ? `<section class="ies"><h4>${{ arma: 'A arma', armadura: 'A armadura', escudo: 'O escudo', pocao: 'A poção' }[item.tp]}</h4>${prop}</section>`
+      : '') +
+    `\n ${efeitoDeItemBonusSec(item, eq)}\n <section class="ies"><h4>Habilidades</h4>` +
+    `<p>O que o item faz quando você o ativa. Cada uma ganha um botão Usar na ficha.</p>${poderForm(null, item.pw)}` +
     (eq
       ? ''
       : `<div class="iel">` +
@@ -994,26 +1002,26 @@ function efeitoDeItemHTML() {
         `</span>${campoComBotoes('cargas', 'Cargas', 0, 99)}</div></div>`) +
     `</section>\n <section class="ies"><h4>Detalhes</h4>` +
     `<label class="iesw"><span>Requer sintonização<small>Os bônus só valem com o item sintonizado</small></span>` +
-    `<input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>\n ` +
+    `<input type="checkbox" id="ie-sint" data-ie="sint"${item.sint ? ' checked' : ''}></label>\n ` +
     (eq
       ? ''
       : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label>` +
-        `<input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg ?? 0)}"></div>`) +
+        `<input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(item.kg ?? 0)}"></div>`) +
     `\n <div><label for="ie-r">Descrição</label>` +
     `<textarea id="ie-r" data-ie="r" style="min-height:110px"` +
-    ` placeholder="Aparência, história e o que mais ele faz">${esc(h.r || '')}</textarea></div></section>\n </div>` +
+    ` placeholder="Aparência, história e o que mais ele faz">${esc(item.r || '')}</textarea></div></section>\n </div>` +
     `<aside class="iep" aria-label="Como o item fica"><div class="iepc" id="iePrev"></div></aside></div>\n ` +
     `<div class="iefo"><p id="hberr" role="alert"></p>` +
     (novo ? '' : '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>') +
     `<button class="btn" data-a="iefecha">Cancelar</button><button class="btn pri" data-a="iesalva">` +
-    (novo ? (h._f ? 'Criar e adicionar' : 'Criar item') : 'Salvar') +
+    (novo ? (item._f ? 'Criar e adicionar' : 'Criar item') : 'Salvar') +
     `</button></div></div>`
   );
 }
-function efeitoDeItemPreviaBonus(h, L) {
-  const n = k => +h[k] || 0,
-    ok = k => bonusAbertos.has(k) && bonusDoTipo(h).some(x => x[0] === k);
-  const de = h.mcl ? ' (' + esc((CLASSES[h.mcl] || {}).n || h.mcl) + ')' : '';
+function efeitoDeItemPreviaBonus(item, linhas) {
+  const numero = k => +item[k] || 0,
+    ok = k => bonusAbertos.has(k) && bonusDoTipo(item).some(x => x[0] === k);
+  const de = item.mcl ? ' (' + esc((CLASSES[item.mcl] || {}).n || item.mcl) + ')' : '';
   [
     ['ca', 'CA'],
     ['sv', 'nas salvaguardas'],
@@ -1021,13 +1029,13 @@ function efeitoDeItemPreviaBonus(h, L) {
     ['atkMag', 'no ataque mágico' + de],
     ['cdM', 'na CD de magia' + de]
   ].forEach(([k, t]) => {
-    if (ok(k) && n(k)) L.push(`<b>${comSinal(n(k))}</b> ${t}`);
+    if (ok(k) && numero(k)) linhas.push(`<b>${comSinal(numero(k))}</b> ${t}`);
   });
-  if (ok('dres') && h.dres) L.push('<b>Resistência</b> a ' + esc(h.dres));
-  if (ok('dimu') && h.dimu) L.push('<b>Imunidade</b> a ' + esc(h.dimu));
-  if (ok('setA') && h.setA && n('setV')) L.push(`<b>${NOME_DO_ATRIBUTO[h.setA]}</b> passa a ser ${n('setV')}`);
-  (h.pw || []).forEach(p =>
-    L.push(
+  if (ok('dres') && item.dres) linhas.push('<b>Resistência</b> a ' + esc(item.dres));
+  if (ok('dimu') && item.dimu) linhas.push('<b>Imunidade</b> a ' + esc(item.dimu));
+  if (ok('setA') && item.setA && numero('setV')) linhas.push(`<b>${NOME_DO_ATRIBUTO[item.setA]}</b> passa a ser ${numero('setV')}`);
+  (item.pw || []).forEach(p =>
+    linhas.push(
       `<b>${esc(p.n || 'Habilidade')}</b> ` +
         esc(
           [
@@ -1046,48 +1054,50 @@ function efeitoDeItemPreviaBonus(h, L) {
 function previaDoItem() {
   if (criacaoAberta && criacaoAberta.tipo === 'eq') return equipamentoPrevia();
   const el = $('#iePrev'),
-    h = criacaoAberta;
-  if (!el || !h || h.tipo !== 'item') return;
-  if (h._f && !CRIACOES[h.id]) refDoEditor = h;
+    item = criacaoAberta;
+  if (!el || !item || item.tipo !== 'item') return;
+  if (item._f && !CRIACOES[item.id]) refDoEditor = item;
   const lista = [],
-    nt = (TIPOS_DE_ITEM_MAGICO.find(x => x[0] === h.tp) || [])[1],
-    n = k => +h[k] || 0;
+    nt = (TIPOS_DE_ITEM_MAGICO.find(x => x[0] === item.tp) || [])[1],
+    numero = k => +item[k] || 0;
   let base = '';
-  if (h.tp === 'arma') {
-    const x = ARMAS_DND[h.wb] || ARMAS_DND[0];
+  if (item.tp === 'arma') {
+    const x = ARMAS_DND[item.wb] || ARMAS_DND[0];
     base = x[0];
-    lista.push(`<b>Dano</b> ${esc(x[1])}${n('bd') ? comSinal(n('bd')) : ''} ${esc(x[2])}${h._xd ? ' + ' + esc(h._xd) + ' ' + esc(h._xt) : ''}`);
-    if (n('bt')) lista.push(`<b>Acerto</b> ${comSinal(n('bt'))}`);
-  } else if (h.tp === 'armadura') {
-    const a = ARMADURAS[h.ab] || ARMADURAS.couro;
+    lista.push(
+      `<b>Dano</b> ${esc(x[1])}${numero('bd') ? comSinal(numero('bd')) : ''} ${esc(x[2])}${item._xd ? ' + ' + esc(item._xd) + ' ' + esc(item._xt) : ''}`
+    );
+    if (numero('bt')) lista.push(`<b>Acerto</b> ${comSinal(numero('bt'))}`);
+  } else if (item.tp === 'armadura') {
+    const a = ARMADURAS[item.ab] || ARMADURAS.couro;
     base = a[0];
     lista.push(
-      `<b>CA</b> ${a[1] + n('ca')}` +
+      `<b>CA</b> ${a[1] + numero('ca')}` +
         (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (até 2)' : '') +
-        (n('ca') ? ` <span class="mute">(${comSinal(n('ca'))} mágico)</span>` : '')
+        (numero('ca') ? ` <span class="mute">(${comSinal(numero('ca'))} mágico)</span>` : '')
     );
-  } else if (h.tp === 'escudo')
-    lista.push(`<b>CA</b> ${comSinal(n('eb') + n('ca'))}${n('ca') ? ` <span class="mute">(${comSinal(n('ca'))} mágico)</span>` : ''}`);
-  else if (h.tp === 'pocao' && h.uso) lista.push(`<b>Ao beber</b> cura ${esc(h.uso)}`);
-  efeitoDeItemPreviaBonus(h, lista);
-  if (!efeitoDeItemEquipamento(h) && n('cargas')) lista.push(`<b>${n('cargas')}</b> carga${n('cargas') > 1 ? 's' : ''}`);
+  } else if (item.tp === 'escudo')
+    lista.push(`<b>CA</b> ${comSinal(numero('eb') + numero('ca'))}${numero('ca') ? ` <span class="mute">(${comSinal(numero('ca'))} mágico)</span>` : ''}`);
+  else if (item.tp === 'pocao' && item.uso) lista.push(`<b>Ao beber</b> cura ${esc(item.uso)}`);
+  efeitoDeItemPreviaBonus(item, lista);
+  if (!efeitoDeItemEquipamento(item) && numero('cargas')) lista.push(`<b>${numero('cargas')}</b> carga${numero('cargas') > 1 ? 's' : ''}`);
   const onde =
-    h.tp === 'arma'
+    item.tp === 'arma'
       ? 'Entra em Combate, já ativa.'
-      : h.tp === 'armadura'
+      : item.tp === 'armadura'
         ? 'Entra no inventário, já vestida.'
-        : h.tp === 'escudo'
+        : item.tp === 'escudo'
           ? 'Entra no inventário, já empunhado.'
           : 'Entra no inventário da ficha.';
   el.innerHTML =
-    `<div class="iept"><span class="ieic">${efeitoDeItemSvg(h.tp)}</span>` +
-    `<div><b>${esc(String(h.nome || '').trim() || 'Item sem nome')}</b><small>` +
-    esc([EFEITO_DE_ITEM_TN[h.tp] || nt, base.toLowerCase(), h.rar, h.sint ? 'sintonização' : ''].filter(Boolean).join(', ')) +
+    `<div class="iept"><span class="ieic">${efeitoDeItemSvg(item.tp)}</span>` +
+    `<div><b>${esc(String(item.nome || '').trim() || 'Item sem nome')}</b><small>` +
+    esc([EFEITO_DE_ITEM_TN[item.tp] || nt, base.toLowerCase(), item.rar, item.sint ? 'sintonização' : ''].filter(Boolean).join(', ')) +
     `</small></div></div>` +
     (lista.length ? `<ul class="iepl">${lista.map(x => `<li>${x}</li>`).join('')}</ul>` : '') +
-    (String(h.r || '').trim() ? `<p class="iepd">${esc(h.r)}</p>` : '') +
+    (String(item.r || '').trim() ? `<p class="iepd">${esc(item.r)}</p>` : '') +
     `<p class="iepo">` +
-    (h._f && !CRIACOES[h.id]
+    (item._f && !CRIACOES[item.id]
       ? onde + ' Também fica salvo na Oficina, para usar em outras fichas.'
       : 'Fica na Oficina. Adicione a uma ficha pelo inventário, em Homebrew.') +
     `</p>`;
@@ -1104,35 +1114,35 @@ const FORMAS_DE_ATACAR = [
     ['p', 'Pesada', 'CA fixa'],
     ['e', 'Escudo', 'Soma na CA']
   ];
-function equipamentoArma(w, modo, i) {
-  w = w || {};
+function equipamentoArma(arma, modo, i) {
+  arma = arma || {};
   // na Oficina, "tipo" é o tipo da criação ('arma') e o dano fica em tipo2: troca antes de ler o tipo de dano
-  if (modo === 'hb') w = { ...w, tipo: w.tipo2 };
+  if (modo === 'hb') arma = { ...arma, tipo: arma.tipo2 };
   const edicao = modo !== 'add',
-    tipo = w.tipo || w.tipo2 || 'cortante',
-    b = w.base || (edicao ? armaBase(w) || '' : '');
+    tipo = arma.tipo || arma.tipo2 || 'cortante',
+    base = arma.base || (edicao ? armaBase(arma) || '' : '');
   return {
     tipo: 'eq',
     tp: 'arma',
     modo,
     i,
-    id: modo === 'hb' ? w.id : '',
-    nome: w.nome || '',
-    base: b,
-    dado: w.dado || '1d8',
+    id: modo === 'hb' ? arma.id : '',
+    nome: arma.nome || '',
+    base: base,
+    dado: arma.dado || '1d8',
     td: TIPOS_DE_DANO.includes(tipo) ? tipo : 'outro',
     tdo: TIPOS_DE_DANO.includes(tipo) ? '' : tipo,
-    flag: w.flag || '',
-    attr: w.attr || 'auto',
-    bt: +w.bonus || 0,
-    bd: edicao ? bonusDeDanoDe(modo === 'hb' ? { bonus: w.bonus, bdano: w.bdano } : w) : 0,
-    props: w.props ? w.props.slice() : propriedadesDaArma(b),
-    pm: w.profMan === true ? '1' : w.profMan === false || ((w.profMan === undefined || w.profMan === '') && w.prof === false) ? '0' : '',
-    sint: !!w.sintReq,
-    kg: modo === 'edit' ? pesoDaArma(w) : (w.kg ?? 1),
-    r: (modo === 'hb' ? w.r : w.obs) || '',
-    pw: clone(w.pw || []),
-    ...equipamentoDeEfeitoVisual(w.fx)
+    flag: arma.flag || '',
+    attr: arma.attr || 'auto',
+    bt: +arma.bonus || 0,
+    bd: edicao ? bonusDeDanoDe(modo === 'hb' ? { bonus: arma.bonus, bdano: arma.bdano } : arma) : 0,
+    props: arma.props ? arma.props.slice() : propriedadesDaArma(base),
+    pm: arma.profMan === true ? '1' : arma.profMan === false || ((arma.profMan === undefined || arma.profMan === '') && arma.prof === false) ? '0' : '',
+    sint: !!arma.sintReq,
+    kg: modo === 'edit' ? pesoDaArma(arma) : (arma.kg ?? 1),
+    r: (modo === 'hb' ? arma.r : arma.obs) || '',
+    pw: clone(arma.pw || []),
+    ...equipamentoDeEfeitoVisual(arma.fx)
   };
 }
 const equipamentoArmd = h => ({
@@ -1147,26 +1157,26 @@ const equipamentoArmd = h => ({
   r: h.r || '',
   pw: []
 });
-function equipamentoDeEfeitoVisual(e) {
-  e = e || {};
-  const a = e.set ? Object.keys(e.set)[0] : '';
+function equipamentoDeEfeitoVisual(efeito) {
+  efeito = efeito || {};
+  const a = efeito.set ? Object.keys(efeito.set)[0] : '';
   return {
-    ca: +e.ca || 0,
-    sv: +e.sv || 0,
-    chk: +e.chk || 0,
-    atkMag: +e.atkMag || 0,
-    cdM: +e.cd || 0,
-    mcl: e.mcl || '',
-    dres: e.res || '',
-    dimu: e.imu || '',
+    ca: +efeito.ca || 0,
+    sv: +efeito.sv || 0,
+    chk: +efeito.chk || 0,
+    atkMag: +efeito.atkMag || 0,
+    cdM: +efeito.cd || 0,
+    mcl: efeito.mcl || '',
+    dres: efeito.res || '',
+    dimu: efeito.imu || '',
     setA: a,
-    setV: a ? +e.set[a] : 0
+    setV: a ? +efeito.set[a] : 0
   };
 }
-function equipamentoEfeitoVisual(h, old) {
-  const o = {},
-    t = k => bonusAbertos.has(k) && bonusDoTipo(h).some(x => x[0] === k);
-  for (const k in old || {}) if (!['ca', 'sv', 'chk', 'atkMag', 'cd', 'set', 'mcl', 'res', 'imu'].includes(k)) o[k] = old[k];
+function equipamentoEfeitoVisual(item, old) {
+  const efeito = {},
+    aberto = k => bonusAbertos.has(k) && bonusDoTipo(item).some(x => x[0] === k);
+  for (const k in old || {}) if (!['ca', 'sv', 'chk', 'atkMag', 'cd', 'set', 'mcl', 'res', 'imu'].includes(k)) efeito[k] = old[k];
   [
     ['ca', 'ca'],
     ['sv', 'sv'],
@@ -1174,13 +1184,13 @@ function equipamentoEfeitoVisual(h, old) {
     ['atkMag', 'atkMag'],
     ['cdM', 'cd']
   ].forEach(([a, b]) => {
-    if (t(a) && +h[a]) o[b] = +h[a];
+    if (aberto(a) && +item[a]) efeito[b] = +item[a];
   });
-  if (h.mcl && (o.cd || o.atkMag)) o.mcl = h.mcl;
-  if (t('dres') && h.dres) o.res = h.dres;
-  if (t('dimu') && h.dimu) o.imu = h.dimu;
-  if (t('setA') && h.setA && +h.setV) o.set = { [h.setA]: +h.setV };
-  return Object.keys(o).length ? o : null;
+  if (item.mcl && (efeito.cd || efeito.atkMag)) efeito.mcl = item.mcl;
+  if (aberto('dres') && item.dres) efeito.res = item.dres;
+  if (aberto('dimu') && item.dimu) efeito.imu = item.dimu;
+  if (aberto('setA') && item.setA && +item.setV) efeito.set = { [item.setA]: +item.setV };
+  return Object.keys(efeito).length ? efeito : null;
 }
 function abreEditorDeItem(h) {
   criacaoAberta = h;
@@ -1198,25 +1208,25 @@ function abreEditorDeItem(h) {
 }
 const equipamentoCelula = h => (h.td === 'outro' ? String(h.tdo || '').trim() || 'outro' : h.td);
 /* a arma como ela vai para a ficha */
-const equipamentoMonta = (h, old) => ({
-  base: h.base,
-  nome: String(h.nome || '').trim() || h.base || 'Arma',
-  dado: String(h.dado || '').trim(),
-  tipo: equipamentoCelula(h),
-  flag: h.flag,
-  props: h.props.slice(),
-  profMan: h.pm === '' ? '' : h.pm === '1',
+const equipamentoMonta = (arma, old) => ({
+  base: arma.base,
+  nome: String(arma.nome || '').trim() || arma.base || 'Arma',
+  dado: String(arma.dado || '').trim(),
+  tipo: equipamentoCelula(arma),
+  flag: arma.flag,
+  props: arma.props.slice(),
+  profMan: arma.pm === '' ? '' : arma.pm === '1',
   prof: undefined,
-  bonus: +h.bt || 0,
-  bdano: +h.bd || 0,
-  attr: h.attr,
-  kg: Math.max(0, +h.kg || 0),
-  sintReq: !!h.sint,
-  fx: equipamentoEfeitoVisual(h, old && old.fx),
-  pw: h.pw,
-  obs: h.r || ''
+  bonus: +arma.bt || 0,
+  bdano: +arma.bd || 0,
+  attr: arma.attr,
+  kg: Math.max(0, +arma.kg || 0),
+  sintReq: !!arma.sint,
+  fx: equipamentoEfeitoVisual(arma, old && old.fx),
+  pw: arma.pw,
+  obs: arma.r || ''
 });
-function detalhesDoEquipamentoHTML(h, arma, hb, segs) {
+function detalhesDoEquipamentoHTML(item, arma, hb, segs) {
   return (
     `<section class="ies"><h4>Detalhes</h4>` +
     (arma && !hb
@@ -1228,55 +1238,55 @@ function detalhesDoEquipamentoHTML(h, arma, hb, segs) {
             ['1', 'Sim'],
             ['0', 'Não']
           ],
-          h.pm,
+          item.pm,
           'Sou proficiente com ela?'
         ) +
-        seletorDoEditor('attr', 'Atributo do ataque', [['auto', 'Pelo tipo de ataque'], ...ATRIBUTOS.map(a => [a, NOME_DO_ATRIBUTO[a]])], h.attr) +
+        seletorDoEditor('attr', 'Atributo do ataque', [['auto', 'Pelo tipo de ataque'], ...ATRIBUTOS.map(a => [a, NOME_DO_ATRIBUTO[a]])], item.attr) +
         `<div><label for="ie-kg">Peso (kg)</label>` +
-        `<input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}"></div></div>`
+        `<input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(item.kg)}"></div></div>`
       : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label>` +
-        `<input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}"></div>`) +
+        `<input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(item.kg)}"></div>`) +
     `\n ` +
     (hb && !arma
       ? ''
       : `<label class="iesw">` +
         `<span>Requer sintonização<small>O bônus mágico e os outros só valem com ela sintonizada</small></span>` +
-        `<input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>`) +
+        `<input type="checkbox" id="ie-sint" data-ie="sint"${item.sint ? ' checked' : ''}></label>`) +
     `\n`
   );
 }
 /* modelo, dano, alcance, bônus mágico e propriedades */
-function camposDaArmaHTML(h, segs, nome) {
+function camposDaArmaHTML(arma, segs, nome) {
   return (
     `<section class="ies"><div><label for="ie-base">Arma modelo</label>` +
-    `<select id="ie-base" data-ie="base">${armaOpcoes(h.base)}</select>` +
+    `<select id="ie-base" data-ie="base">${armaOpcoes(arma.base)}</select>` +
     `<p class="mute" id="ie-bi" style="font-size:14px;line-height:1.5;margin:8px 0 0">` +
-    (h.base
+    (arma.base
       ? 'Dano, tipo, propriedades e peso vieram do modelo. Mude o que for diferente.'
       : 'Escolha uma arma parecida para preencher quase tudo sozinho, ou monte do zero.') +
     `</p></div>${nome}</section>\n <section class="ies"><h4>Ataque</h4>` +
-    `<div class="ie2">${segs('flag', FORMAS_DE_ATACAR, h.flag, 'Como ela ataca')}<div><label for="ie-dado">Dano</label>` +
-    `<input id="ie-dado" data-ie="dado" value="${esc(h.dado)}" placeholder="1d8" autocomplete="off"></div>` +
-    seletorDoEditor('td', 'Tipo de dano', [...TIPOS_DE_DANO.map(t => [t, t]), ['outro', 'outro…']], h.td) +
-    (h.td === 'outro'
+    `<div class="ie2">${segs('flag', FORMAS_DE_ATACAR, arma.flag, 'Como ela ataca')}<div><label for="ie-dado">Dano</label>` +
+    `<input id="ie-dado" data-ie="dado" value="${esc(arma.dado)}" placeholder="1d8" autocomplete="off"></div>` +
+    seletorDoEditor('td', 'Tipo de dano', [...TIPOS_DE_DANO.map(t => [t, t]), ['outro', 'outro…']], arma.td) +
+    (arma.td === 'outro'
       ? `<div class="tudo"><label for="ie-tdo">Qual tipo?</label>` +
-        `<input id="ie-tdo" data-ie="tdo" value="${esc(h.tdo || '')}" placeholder="Ex.: sangue, ou cortante + fogo"` +
+        `<input id="ie-tdo" data-ie="tdo" value="${esc(arma.tdo || '')}" placeholder="Ex.: sangue, ou cortante + fogo"` +
         ` autocomplete="off"></div>`
       : '') +
-    efeitoDeItemMagia('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
-    `</div>${efeitoDeItemVantagem(h)}\n <div><label>Propriedades</label>` +
+    efeitoDeItemMagia('bt', +arma.bt === +arma.bd ? +arma.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
+    `</div>${efeitoDeItemVantagem(arma)}\n <div><label>Propriedades</label>` +
     `<div class="iepr" role="group" aria-label="Propriedades">` +
     PROPRIEDADES_DA_ARMA.map(
-      ([k, n]) => `<button data-a="eqprop" data-v="${k}" class="${h.props.includes(k) ? 'on' : ''}" aria-pressed="${h.props.includes(k)}">${n}</button>`
+      ([k, n]) => `<button data-a="eqprop" data-v="${k}" class="${arma.props.includes(k) ? 'on' : ''}" aria-pressed="${arma.props.includes(k)}">${n}</button>`
     ).join('') +
     `</div></div></section>`
   );
 }
 function equipamentoHTML() {
-  const h = criacaoAberta,
-    arma = h.tp === 'arma',
-    hb = h.modo === 'hb',
-    novo = h.modo === 'add' || (hb && !CRIACOES[h.id]),
+  const item = criacaoAberta,
+    arma = item.tp === 'arma',
+    hb = item.modo === 'hb',
+    novo = item.modo === 'add' || (hb && !CRIACOES[item.id]),
     segs = (k, L, v, rot) =>
       `<div class="tudo"><label>${rot}</label><div class="seg ieal" role="group" aria-label="${rot}">` +
       L.map(
@@ -1295,46 +1305,46 @@ function equipamentoHTML() {
       ? novo
         ? 'Criar armadura ou escudo'
         : 'Editar armadura ou escudo'
-      : h.tp === 'armadura'
+      : item.tp === 'armadura'
         ? 'Editar armadura'
         : 'Editar escudo';
   const nome =
     `<div><label for="ie-nome">Nome</label>` +
-    `<input id="ie-nome" data-ie="nome" value="${esc(h.nome)}" maxlength="80" placeholder="` +
-    (arma ? 'Ex.: Lâmina Wuju' : h.tp === 'escudo' ? 'Ex.: Broquel do Javali' : 'Ex.: Cota de Escamas Negras') +
+    `<input id="ie-nome" data-ie="nome" value="${esc(item.nome)}" maxlength="80" placeholder="` +
+    (arma ? 'Ex.: Lâmina Wuju' : item.tp === 'escudo' ? 'Ex.: Broquel do Javali' : 'Ex.: Cota de Escamas Negras') +
     `" autocomplete="off"></div>`;
   const corpo = arma
-    ? camposDaArmaHTML(h, segs, nome)
+    ? camposDaArmaHTML(item, segs, nome)
     : hb
-      ? `<section class="ies">${nome}<div class="ie2">${segs('cat', EQUIPAMENTO_CATALOGO, h.cat, 'Tipo')}</div>` +
-        `<div class="iel"><div class="iebo"><span>${h.cat === 'e' ? 'Bônus de CA' : 'CA base'}<small>` +
-        (h.cat === 'e' ? 'Um escudo comum dá +2' : 'Couro é 11, cota de malha é 16') +
+      ? `<section class="ies">${nome}<div class="ie2">${segs('cat', EQUIPAMENTO_CATALOGO, item.cat, 'Tipo')}</div>` +
+        `<div class="iel"><div class="iebo"><span>${item.cat === 'e' ? 'Bônus de CA' : 'CA base'}<small>` +
+        (item.cat === 'e' ? 'Um escudo comum dá +2' : 'Couro é 11, cota de malha é 16') +
         `</small></span>` +
-        campoComBotoes('cab', h.cat === 'e' ? 'Bônus de CA' : 'CA base', 0, 30) +
+        campoComBotoes('cab', item.cat === 'e' ? 'Bônus de CA' : 'CA base', 0, 30) +
         `</div></div></section>`
       : `<section class="ies">${nome}` +
-        (h.tp === 'escudo'
+        (item.tp === 'escudo'
           ? `<div class="iel">` +
             `<div class="iebo">` +
             `<span>CA do escudo<small>Sem contar o bônus mágico</small></span>${campoComBotoes('eb', 'CA do escudo', 0, 10)}</div>` +
             `</div>`
           : '') +
         `<div class="ie2">` +
-        (h.tp === 'armadura'
+        (item.tp === 'armadura'
           ? seletorDoEditor(
               'ab',
               'Armadura base',
               armaduraDoModo(null)
                 .filter(([k]) => k !== 'nenhuma')
                 .map(([k, v]) => [k, v[0] + ' (CA ' + v[1] + ')']),
-              h.ab
+              item.ab
             )
           : '') +
-        `${efeitoDeItemMagia('ca', +h.ca || 0, 'Bônus mágico na CA')}</div></section>`;
+        `${efeitoDeItemMagia('ca', +item.ca || 0, 'Bônus mágico na CA')}</div></section>`;
   const det =
-    `${detalhesDoEquipamentoHTML(h, arma, hb, segs)} <div><label for="ie-r">${hb ? 'Descrição' : 'Anotação'}</label>` +
+    `${detalhesDoEquipamentoHTML(item, arma, hb, segs)} <div><label for="ie-r">${hb ? 'Descrição' : 'Anotação'}</label>` +
     `<textarea id="ie-r" data-ie="r" style="min-height:90px"` +
-    ` placeholder="Aparência, história e o que mais ela faz">${esc(h.r)}</textarea></div>` +
+    ` placeholder="Aparência, história e o que mais ela faz">${esc(item.r)}</textarea></div>` +
     (hb ? `<p>Para ter raridade, bônus e habilidades, crie na aba Itens, escolhendo o tipo ${arma ? 'Arma' : 'Armadura ou Escudo'}.</p>` : '') +
     `</section>`;
   return (
@@ -1342,8 +1352,8 @@ function equipamentoHTML() {
     `<button class="x" data-a="iefecha" aria-label="Fechar">×</button></div><div class="ieb"><div class="ief">${corpo}` +
     (hb
       ? ''
-      : `${efeitoDeItemBonusSec(h, true)}<section class="ies"><h4>Habilidades</h4>` +
-        `<p>O que ela faz quando você a ativa. Cada uma ganha um botão Usar na ficha.</p>${poderForm(null, h.pw)}</section>`) +
+      : `${efeitoDeItemBonusSec(item, true)}<section class="ies"><h4>Habilidades</h4>` +
+        `<p>O que ela faz quando você a ativa. Cada uma ganha um botão Usar na ficha.</p>${poderForm(null, item.pw)}</section>`) +
     `${det}</div><aside class="iep" aria-label="Como fica"><div class="iepc" id="iePrev"></div></aside></div>\n ` +
     `<div class="iefo"><p id="hberr" role="alert"></p>` +
     (hb && !novo ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '') +
@@ -1353,62 +1363,67 @@ function equipamentoHTML() {
 }
 function equipamentoPrevia() {
   const el = $('#iePrev'),
-    h = criacaoAberta;
+    item = criacaoAberta;
   if (!el) return;
-  if (h.modo === 'add') itemNoEditor = h;
+  if (item.modo === 'add') itemNoEditor = item;
   const lista = [],
-    n = k => +h[k] || 0;
+    numero = k => +item[k] || 0;
   let sub,
-    ic = h.tp,
+    ic = item.tp,
     pe = '';
-  if (h.tp === 'arma') {
-    sub = ['Arma', h.base ? h.base.toLowerCase() : ''].filter(Boolean).join(', ');
-    lista.push(`<b>Dano</b> ${esc(h.dado || '?')}${n('bd') ? comSinal(n('bd')) : ''} ${esc(equipamentoCelula(h))}`);
-    if (n('bt')) lista.push(`<b>Acerto</b> ${comSinal(n('bt'))}`);
-    const ficha = h.modo !== 'hb' && fichaAberta();
+  if (item.tp === 'arma') {
+    sub = ['Arma', item.base ? item.base.toLowerCase() : ''].filter(Boolean).join(', ');
+    lista.push(`<b>Dano</b> ${esc(item.dado || '?')}${numero('bd') ? comSinal(numero('bd')) : ''} ${esc(equipamentoCelula(item))}`);
+    if (numero('bt')) lista.push(`<b>Acerto</b> ${comSinal(numero('bt'))}`);
+    const ficha = item.modo !== 'hb' && fichaAberta();
     if (ficha) {
       try {
-        leExpressao(String(h.dado));
-        const a = equipamentoMonta(h),
+        leExpressao(String(item.dado));
+        const a = equipamentoMonta(item),
           k = contaDoAtaque(ficha, { ...a, ativa: true, sint: true }, calcula(ficha));
         lista.push(`<b>Com ${esc(ficha.nome || 'esta ficha')}</b> ${comSinal(k.hit)} para acertar, ${esc(k.dmg)} de dano`);
       } catch (e) {}
     }
-    const pr = [...(h.flag === 'f' ? ['Acuidade'] : []), ...h.props.map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])];
+    const pr = [...(item.flag === 'f' ? ['Acuidade'] : []), ...item.props.map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])];
     if (pr.length) lista.push(`<b>Propriedades</b> ${esc(pr.join(', ').toLowerCase())}`);
-    if (h.base) {
-      const inf = armaInfoHTML(h.base, ficha || null)
+    if (item.base) {
+      const inf = armaInfoHTML(item.base, ficha || null)
         .split('<br>')
         .filter(x => !/^<b>Propriedades/.test(x));
       inf.forEach(x => lista.push(x.replace(/:<\/b>/, '</b>')));
     }
-    pe = h.modo === 'add' ? 'Entra em Combate, já ativa.' : h.modo === 'hb' ? 'Aparece em qualquer ficha, no inventário, em Adicionar, no grupo Homebrew.' : '';
-  } else if (h.modo === 'hb') {
-    const e = h.cat === 'e';
+    pe =
+      item.modo === 'add'
+        ? 'Entra em Combate, já ativa.'
+        : item.modo === 'hb'
+          ? 'Aparece em qualquer ficha, no inventário, em Adicionar, no grupo Homebrew.'
+          : '';
+  } else if (item.modo === 'hb') {
+    const e = item.cat === 'e';
     ic = e ? 'escudo' : 'armadura';
-    sub = e ? 'Escudo' : 'Armadura ' + (EQUIPAMENTO_CATALOGO.find(x => x[0] === h.cat) || [undefined, ''])[1].toLowerCase();
-    lista.push(`<b>CA</b> ${e ? comSinal(n('cab')) : n('cab') + (h.cat === 'l' ? ' + DES' : h.cat === 'm' ? ' + DES (até 2)' : '')}`);
+    sub = e ? 'Escudo' : 'Armadura ' + (EQUIPAMENTO_CATALOGO.find(x => x[0] === item.cat) || [undefined, ''])[1].toLowerCase();
+    lista.push(`<b>CA</b> ${e ? comSinal(numero('cab')) : numero('cab') + (item.cat === 'l' ? ' + DES' : item.cat === 'm' ? ' + DES (até 2)' : '')}`);
     pe = 'Aparece em qualquer ficha, no inventário, em Adicionar.';
-  } else if (h.tp === 'armadura') {
-    const a = ARMADURAS[h.ab] || ARMADURAS.couro;
+  } else if (item.tp === 'armadura') {
+    const a = ARMADURAS[item.ab] || ARMADURAS.couro;
     sub = 'Armadura, ' + a[0].toLowerCase();
     lista.push(
-      `<b>CA</b> ${a[1] + n('ca')}` +
+      `<b>CA</b> ${a[1] + numero('ca')}` +
         (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (até 2)' : '') +
-        (n('ca') ? ` <span class="mute">(${comSinal(n('ca'))} mágico)</span>` : '')
+        (numero('ca') ? ` <span class="mute">(${comSinal(numero('ca'))} mágico)</span>` : '')
     );
   } else {
     sub = 'Escudo';
-    lista.push(`<b>CA</b> ${comSinal(n('eb') + n('ca'))}${n('ca') ? ` <span class="mute">(${comSinal(n('ca'))} mágico)</span>` : ''}`);
+    lista.push(`<b>CA</b> ${comSinal(numero('eb') + numero('ca'))}${numero('ca') ? ` <span class="mute">(${comSinal(numero('ca'))} mágico)</span>` : ''}`);
   }
-  if (h.modo !== 'hb') efeitoDeItemPreviaBonus(h, lista);
-  if (n('kg')) lista.push(`<b>Peso</b> ${String(n('kg')).replace('.', ',')} kg`);
+  if (item.modo !== 'hb') efeitoDeItemPreviaBonus(item, lista);
+  if (numero('kg')) lista.push(`<b>Peso</b> ${String(numero('kg')).replace('.', ',')} kg`);
   el.innerHTML =
     `<div class="iept"><span class="ieic">${efeitoDeItemSvg(ic)}</span>` +
-    `<div><b>${esc(String(h.nome || '').trim() || h.base || 'Sem nome')}</b>` +
-    `<small>${esc(sub + (h.sint ? ', sintonização' : ''))}</small></div></div>` +
+    `<div><b>${esc(String(item.nome || '').trim() || item.base || 'Sem nome')}</b>` +
+    `<small>${esc(sub + (item.sint ? ', sintonização' : ''))}</small></div></div>` +
     `<ul class="iepl">${lista.map(x => `<li>${x}</li>`).join('')}</ul>` +
-    (String(h.r || '').trim() ? `<p class="iepd">${esc(h.r)}</p>` : '') +
+    (String(item.r || '').trim() ? `<p class="iepd">${esc(item.r)}</p>` : '') +
     `${pe ? `<p class="iepo">${pe}</p>` : ''}`;
 }
 /* confere o que é comum; false = problema já apontado na tela */

@@ -1,44 +1,44 @@
 /* ---- guardar um som do mestre ---- */
 const SOM_MAX = 500000;
 let somNovo = null;
-function somWav(b, ini, dur) {
+function somWav(gravacao, ini, dur) {
   const sr = 22050,
-    n = Math.max(1, Math.floor(dur * sr)),
-    o = new ArrayBuffer(44 + n * 2),
-    d = new DataView(o),
-    w = (p, t) => {
-      for (let i = 0; i < t.length; i++) d.setUint8(p + i, t.charCodeAt(i));
+    amostras = Math.max(1, Math.floor(dur * sr)),
+    bytes = new ArrayBuffer(44 + amostras * 2),
+    escrita = new DataView(bytes),
+    escreve = (p, t) => {
+      for (let i = 0; i < t.length; i++) escrita.setUint8(p + i, t.charCodeAt(i));
     };
-  w(0, 'RIFF');
-  d.setUint32(4, 36 + n * 2, true);
-  w(8, 'WAVEfmt ');
-  d.setUint32(16, 16, true);
-  d.setUint16(20, 1, true);
-  d.setUint16(22, 1, true);
-  d.setUint32(24, sr, true);
-  d.setUint32(28, sr * 2, true);
-  d.setUint16(32, 2, true);
-  d.setUint16(34, 16, true);
-  w(36, 'data');
-  d.setUint32(40, n * 2, true);
-  const C = Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)),
-    r = b.sampleRate / sr,
-    p0 = ini * b.sampleRate,
-    fz = Math.min(n, Math.floor(sr * 0.03));
-  for (let i = 0; i < n; i++) {
+  escreve(0, 'RIFF');
+  escrita.setUint32(4, 36 + amostras * 2, true);
+  escreve(8, 'WAVEfmt ');
+  escrita.setUint32(16, 16, true);
+  escrita.setUint16(20, 1, true);
+  escrita.setUint16(22, 1, true);
+  escrita.setUint32(24, sr, true);
+  escrita.setUint32(28, sr * 2, true);
+  escrita.setUint16(32, 2, true);
+  escrita.setUint16(34, 16, true);
+  escreve(36, 'data');
+  escrita.setUint32(40, amostras * 2, true);
+  const C = Array.from({ length: gravacao.numberOfChannels }, (_, i) => gravacao.getChannelData(i)),
+    r = gravacao.sampleRate / sr,
+    p0 = ini * gravacao.sampleRate,
+    fz = Math.min(amostras, Math.floor(sr * 0.03));
+  for (let i = 0; i < amostras; i++) {
     const a = Math.floor(p0 + i * r),
       z = Math.max(a + 1, Math.floor(p0 + (i + 1) * r));
     let s = 0,
       q = 0;
-    for (let j = a; j < z && j < b.length; j++) {
+    for (let j = a; j < z && j < gravacao.length; j++) {
       for (const c of C) s += c[j];
       q += C.length;
     }
     let v = q ? s / q : 0;
-    if (i > n - fz) v *= (n - i) / fz;
-    d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
+    if (i > amostras - fz) v *= (amostras - i) / fz;
+    escrita.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
   }
-  return o;
+  return bytes;
 }
 const paraBase64 = ab => {
   const a = new Uint8Array(ab);
@@ -57,25 +57,25 @@ const SOM_MIME = {
   webm: 'audio/webm',
   flac: 'audio/flac'
 };
-async function somArquivo(f) {
+async function somArquivo(arquivo) {
   somNovo.b = null;
   somNovo.ab = null;
   somNovo.err = '';
-  if (!f) return;
-  if (f.size > 25000000) {
+  if (!arquivo) return;
+  if (arquivo.size > 25000000) {
     somNovo.err = 'Arquivo grande demais. Use um de até 25 MB; só um trecho curto é guardado.';
     return;
   }
   try {
-    const ab = await f.arrayBuffer(),
-      ex = (f.name.split('.').pop() || '').toLowerCase();
-    somNovo.mime = SOM_MIME[ex] || (/^audio\/[a-z0-9.+-]+$/.test(f.type) ? f.type : 'audio/mpeg');
+    const ab = await arquivo.arrayBuffer(),
+      ex = (arquivo.name.split('.').pop() || '').toLowerCase();
+    somNovo.mime = SOM_MIME[ex] || (/^audio\/[a-z0-9.+-]+$/.test(arquivo.type) ? arquivo.type : 'audio/mpeg');
     somNovo.ab = ab;
     somNovo.b = await somDecodifica(ab.slice(0));
     somNovo.ini = 0;
-    somNovo.dur = Math.min(somNovo.b.duration, f.size <= SOM_MAX ? somNovo.b.duration : 10);
+    somNovo.dur = Math.min(somNovo.b.duration, arquivo.size <= SOM_MAX ? somNovo.b.duration : 10);
     if (!somNovo.nome)
-      somNovo.nome = f.name
+      somNovo.nome = arquivo.name
         .replace(/\.[^.]+$/, '')
         .replace(/[_-]+/g, ' ')
         .slice(0, 40);
@@ -87,56 +87,56 @@ async function somArquivo(f) {
 const somInteiro = () => somNovo.ab && somNovo.ab.byteLength <= SOM_MAX && somNovo.ini < 0.01 && somNovo.dur >= somNovo.b.duration - 0.05,
   sonsDaMesa = x => String(Math.round(x * 10) / 10).replace('.', ',');
 function somNovoHTML() {
-  const N = somNovo,
-    e = N.id,
+  const novo = somNovo,
+    editando = novo.id,
     gs = [...new Set([...(SONS.L || []).map(x => x.grupo).filter(Boolean), ...GRUPOS_DE_SOM.slice(0, 5)])];
   return (
-    `<h3>${e ? 'Editar som' : 'Adicionar som'}</h3>\n ` +
-    (e
+    `<h3>${editando ? 'Editar som' : 'Adicionar som'}</h3>\n ` +
+    (editando
       ? ''
       : `<label for="sx-f">Arquivo de áudio</label>` +
-        `<label class="btn" style="cursor:pointer;justify-content:center">${N.b ? 'Trocar arquivo' : 'Escolher arquivo'}` +
+        `<label class="btn" style="cursor:pointer;justify-content:center">${novo.b ? 'Trocar arquivo' : 'Escolher arquivo'}` +
         `<input type="file" id="sx-f" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.flac" hidden></label>` +
-        (N.b
-          ? `<p class="mute" style="margin:0;font-size:14px">${sonsDaMesa(N.b.duration)} s no total. ` +
+        (novo.b
+          ? `<p class="mute" style="margin:0;font-size:14px">${sonsDaMesa(novo.b.duration)} s no total. ` +
             (somInteiro() ? 'Será guardado inteiro.' : 'Será guardado o trecho abaixo, de até 10 s.') +
             `</p><div class="mini"><div><label for="sx-i">Começa em (s)</label>` +
-            `<input id="sx-i" type="number" inputmode="decimal" min="0" max="${Math.max(0, N.b.duration - 0.1).toFixed(1)}"` +
-            ` step="0.1" value="${(+N.ini).toFixed(1)}"></div><div><label for="sx-d">Duração (s)</label>` +
-            `<input id="sx-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="${(+N.dur).toFixed(1)}"></div></div>`
+            `<input id="sx-i" type="number" inputmode="decimal" min="0" max="${Math.max(0, novo.b.duration - 0.1).toFixed(1)}"` +
+            ` step="0.1" value="${(+novo.ini).toFixed(1)}"></div><div><label for="sx-d">Duração (s)</label>` +
+            `<input id="sx-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="${(+novo.dur).toFixed(1)}"></div></div>`
           : `<label for="sx-u">Ou um link direto</label>` +
-            `<input id="sx-u" value="${esc(N.url || '')}" placeholder="https://… .mp3 ou .ogg" inputmode="url">`)) +
+            `<input id="sx-u" value="${esc(novo.url || '')}" placeholder="https://… .mp3 ou .ogg" inputmode="url">`)) +
     `\n <div class="mini"><div><label for="sx-n">Nome</label>` +
-    `<input id="sx-n" maxlength="40" value="${esc(N.nome || '')}" placeholder="Ex.: Grito do lich"></div>` +
+    `<input id="sx-n" maxlength="40" value="${esc(novo.nome || '')}" placeholder="Ex.: Grito do lich"></div>` +
     `<div><label for="sx-g">Grupo</label>` +
-    `<input id="sx-g" maxlength="30" value="${esc(N.grupo || '')}" list="sx-gl" placeholder="Ex.: Campanha">` +
+    `<input id="sx-g" maxlength="30" value="${esc(novo.grupo || '')}" list="sx-gl" placeholder="Ex.: Campanha">` +
     `<datalist id="sx-gl">${gs.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div></div>\n ` +
-    `<label for="sx-v">Volume do som</label><input id="sx-v" type="range" min="10" max="100" value="${N.vol}">` +
-    (N.err ? `<p style="color:var(--acc);margin:0" role="alert">${esc(N.err)}</p>` : '') +
+    `<label for="sx-v">Volume do som</label><input id="sx-v" type="range" min="10" max="100" value="${novo.vol}">` +
+    (novo.err ? `<p style="color:var(--acc);margin:0" role="alert">${esc(novo.err)}</p>` : '') +
     `\n <div class="row" style="justify-content:space-between;gap:8px">` +
-    (e
+    (editando
       ? '<button class="btn ghost" data-a="sfxapaga" style="color:var(--acc)">Apagar</button>'
-      : `<button class="btn ghost" data-a="sfxprova"${N.b ? '' : ' disabled'}>▶ Ouvir</button>`) +
+      : `<button class="btn ghost" data-a="sfxprova"${novo.b ? '' : ' disabled'}>▶ Ouvir</button>`) +
     `<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
     `<button class="btn pri" data-a="sfxsalva">Guardar</button></span></div>`
   );
 }
 function leFormularioDeSom() {
-  const v = i => {
+  const valorDe = i => {
       const e = $(i);
       return e ? e.value : undefined;
     },
     n = x => parseFloat(String(x).replace(',', '.'));
-  if (v('#sx-n') !== undefined) {
-    somNovo.nome = v('#sx-n').trim();
-    somNovo.grupo = v('#sx-g').trim();
-    somNovo.vol = +v('#sx-v');
+  if (valorDe('#sx-n') !== undefined) {
+    somNovo.nome = valorDe('#sx-n').trim();
+    somNovo.grupo = valorDe('#sx-g').trim();
+    somNovo.vol = +valorDe('#sx-v');
   }
-  if (v('#sx-u') !== undefined) somNovo.url = v('#sx-u').trim();
-  if (somNovo.b && v('#sx-i') !== undefined) {
+  if (valorDe('#sx-u') !== undefined) somNovo.url = valorDe('#sx-u').trim();
+  if (somNovo.b && valorDe('#sx-i') !== undefined) {
     const D = somNovo.b.duration,
-      i = n(v('#sx-i')),
-      d = n(v('#sx-d'));
+      i = n(valorDe('#sx-i')),
+      d = n(valorDe('#sx-d'));
     somNovo.ini = Math.max(0, Math.min(D - 0.05, isFinite(i) ? i : 0));
     somNovo.dur = Math.max(0.05, Math.min(D - somNovo.ini, isFinite(d) ? d : 10));
     if (!somInteiro()) somNovo.dur = Math.min(10, somNovo.dur);
@@ -296,30 +296,30 @@ async function tocaNoYoutube(id, key, pos) {
   }
 }
 function tocaArquivo(endereco, repete, pos) {
-  const a = new Audio();
-  MUSICA.a = a;
-  a.src = endereco;
-  a.loop = repete;
-  a.preload = 'auto';
+  const musica = new Audio();
+  MUSICA.a = musica;
+  musica.src = endereco;
+  musica.loop = repete;
+  musica.preload = 'auto';
   somVolumeAplica();
-  a.addEventListener(
+  musica.addEventListener(
     'loadedmetadata',
     () => {
       try {
-        a.currentTime = a.duration && isFinite(a.duration) ? (repete ? pos % a.duration : Math.min(pos, a.duration)) : pos;
+        musica.currentTime = musica.duration && isFinite(musica.duration) ? (repete ? pos % musica.duration : Math.min(pos, musica.duration)) : pos;
       } catch (e) {}
     },
     { once: true }
   );
-  a.play().catch(() => {
-    if (MUSICA.a === a) {
+  musica.play().catch(() => {
+    if (MUSICA.a === musica) {
       MUSICA.ok = false;
       MUSICA.cur = null;
       desenhaBarraDaMesa();
     }
   });
-  a.onerror = () => {
-    if (MUSICA.a === a) avisaNaMesa('Não foi possível tocar essa música. Use um link direto de MP3/OGG ou do YouTube.');
+  musica.onerror = () => {
+    if (MUSICA.a === musica) avisaNaMesa('Não foi possível tocar essa música. Use um link direto de MP3/OGG ou do YouTube.');
   };
 }
 function somHTML() {
@@ -373,21 +373,21 @@ function somHTML() {
 }
 /* relógio */
 const MESES_PADRAO = 'Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro';
-function textoDoRelogio(d) {
-  d = d || {};
-  const min = Math.max(0, +d.min || 0),
+function textoDoRelogio(relogio) {
+  relogio = relogio || {};
+  const min = Math.max(0, +relogio.min || 0),
     dia = Math.floor(min / 1440),
     hm = min % 1440,
     h = Math.floor(hm / 60),
     mi = hm % 60,
-    ms = String(d.meses || MESES_PADRAO)
+    ms = String(relogio.meses || MESES_PADRAO)
       .split(',')
       .map(x => x.trim())
       .filter(Boolean),
-    dm = Math.max(1, +d.dm || 30),
+    dm = Math.max(1, +relogio.dm || 30),
     nm = ms.length || 12,
     mes = Math.floor(dia / dm) % nm,
-    ano = (+d.ano || 1) + Math.floor(dia / (dm * nm));
+    ano = (+relogio.ano || 1) + Math.floor(dia / (dm * nm));
   const ic = h >= 5 && h < 7 ? '🌅' : h >= 7 && h < 17 ? '☀' : h >= 17 && h < 19 ? '🌇' : '🌙';
   return `${ic} ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')} · ${(dia % dm) + 1} de ${ms[mes] || 'Mês ' + (mes + 1)}, ${ano}`;
 }
@@ -399,8 +399,8 @@ function atualizaCalendario() {
   else if (!!elemento !== !!r && view === 'sessao' && abaDaSessao === 'mapa') desenhaBarraDaMesa();
 }
 function calendarioHTML() {
-  const r = objetoDeAmbiente('rel'),
-    dados = (r && r.dados) || { min: 8 * 60, meses: MESES_PADRAO, dm: 30, ano: 1 };
+  const relogio = objetoDeAmbiente('rel'),
+    dados = (relogio && relogio.dados) || { min: 8 * 60, meses: MESES_PADRAO, dm: 30, ano: 1 };
   return (
     `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(textoDoRelogio(dados))}</p>\n ` +
     `<div class="row" style="gap:6px;flex-wrap:wrap">` +
@@ -424,7 +424,7 @@ function calendarioHTML() {
     `<label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label>` +
     `<input id="rel-m" value="${esc(dados.meses || MESES_PADRAO)}">\n ` +
     `<div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">` +
-    (r ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>') +
+    (relogio ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>') +
     `<button class="btn sm pri" data-a="relsalva">Salvar</button></div>` +
     `<p class="mute" style="font-size:12px;margin:6px 0 0">A hora aparece na barra do mapa para toda a mesa.</p>`
   );
@@ -509,49 +509,49 @@ function climaAplica() {
   }
   if (dados.t !== 'nenhum') CLIMA.raf = requestAnimationFrame(desenhaClima);
 }
-function desenhaFolhas(W, H, x) {
-  CLIMA.ps.forEach(p => {
+function desenhaFolhas(largura, altura, x) {
+  CLIMA.ps.forEach(folha => {
     x.save();
-    x.translate(p.x, p.y);
-    x.rotate(p.a);
-    x.fillStyle = ['#c2410c', '#d97706', '#a16207', '#9a3412'][Math.floor(p.r * 4)];
+    x.translate(folha.x, folha.y);
+    x.rotate(folha.a);
+    x.fillStyle = ['#c2410c', '#d97706', '#a16207', '#9a3412'][Math.floor(folha.r * 4)];
     x.beginPath();
     x.ellipse(0, 0, 6, 3, 0, 0, 6.28);
     x.fill();
     x.restore();
-    p.y += 0.7 + p.v * 0.7;
-    p.x += 1.2 + Math.sin(p.a) * 0.8;
-    p.a += 0.03;
-    if (p.y > H + 10 || p.x > W + 10) {
-      p.y = -10;
-      p.x = Math.random() * W - 60;
+    folha.y += 0.7 + folha.v * 0.7;
+    folha.x += 1.2 + Math.sin(folha.a) * 0.8;
+    folha.a += 0.03;
+    if (folha.y > altura + 10 || folha.x > largura + 10) {
+      folha.y = -10;
+      folha.x = Math.random() * largura - 60;
     }
   });
 }
-function desenhaChuva(W, H, x, t, I, red) {
-  x.strokeStyle = t === 'tempestade' ? 'rgba(200,215,255,.55)' : 'rgba(190,210,255,.45)';
-  x.lineWidth = 1.2;
-  x.beginPath();
-  const sp = t === 'tempestade' ? 22 : 15,
-    vx = t === 'tempestade' ? -5 : -2;
+function desenhaChuva(largura, altura, pincel, tempo, intensidade, red) {
+  pincel.strokeStyle = tempo === 'tempestade' ? 'rgba(200,215,255,.55)' : 'rgba(190,210,255,.45)';
+  pincel.lineWidth = 1.2;
+  pincel.beginPath();
+  const sp = tempo === 'tempestade' ? 22 : 15,
+    vx = tempo === 'tempestade' ? -5 : -2;
   CLIMA.ps.forEach(p => {
-    x.moveTo(p.x, p.y);
-    x.lineTo(p.x + vx * 1.4, p.y + sp * 1.1);
+    pincel.moveTo(p.x, p.y);
+    pincel.lineTo(p.x + vx * 1.4, p.y + sp * 1.1);
     p.y += sp * p.v;
     p.x += vx * p.v;
-    if (p.y > H) {
+    if (p.y > altura) {
       p.y = -20;
-      p.x = Math.random() * (W + 60);
+      p.x = Math.random() * (largura + 60);
     }
-    if (p.x < -30) p.x = W + 20;
+    if (p.x < -30) p.x = largura + 20;
   });
-  x.stroke();
-  if (t === 'tempestade') {
+  pincel.stroke();
+  if (tempo === 'tempestade') {
     if (CLIMA.fl > 0) {
-      x.fillStyle = `rgba(255,255,255,${CLIMA.fl / 30})`;
-      x.fillRect(0, 0, W, H);
+      pincel.fillStyle = `rgba(255,255,255,${CLIMA.fl / 30})`;
+      pincel.fillRect(0, 0, largura, altura);
       CLIMA.fl--;
-    } else if (!red && Math.random() < 0.004 * I) CLIMA.fl = 12;
+    } else if (!red && Math.random() < 0.004 * intensidade) CLIMA.fl = 12;
   }
 }
 function desenhaClima() {
@@ -565,72 +565,72 @@ function desenhaClima() {
     CLIMA.raf = requestAnimationFrame(desenhaClima);
     return;
   }
-  const W = elemento.clientWidth,
-    H = elemento.clientHeight;
-  if (!W || !H) {
+  const largura = elemento.clientWidth,
+    altura = elemento.clientHeight;
+  if (!largura || !altura) {
     CLIMA.raf = requestAnimationFrame(desenhaClima);
     return;
   }
-  if (elemento.width !== W) elemento.width = W;
-  if (elemento.height !== H) elemento.height = H;
-  const x = elemento.getContext('2d'),
-    t = CLIMA.t,
-    I = CLIMA.i,
+  if (elemento.width !== largura) elemento.width = largura;
+  if (elemento.height !== altura) elemento.height = altura;
+  const pincel = elemento.getContext('2d'),
+    tempo = CLIMA.t,
+    intensidade = CLIMA.i,
     red = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  x.clearRect(0, 0, W, H);
+  pincel.clearRect(0, 0, largura, altura);
   const alvo = Math.round(
-    (t === 'chuva' ? 110 : t === 'tempestade' ? 260 : t === 'neve' ? 70 : t === 'brasas' ? 45 : t === 'folhas' ? 22 : 6) *
-      I *
+    (tempo === 'chuva' ? 110 : tempo === 'tempestade' ? 260 : tempo === 'neve' ? 70 : tempo === 'brasas' ? 45 : tempo === 'folhas' ? 22 : 6) *
+      intensidade *
       (red ? 0.3 : 1) *
-      Math.min(2, (W * H) / 600000 + 0.4)
+      Math.min(2, (largura * altura) / 600000 + 0.4)
   );
   while (CLIMA.ps.length < alvo)
-    CLIMA.ps.push({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random(), r: Math.random(), a: Math.random() * 6.28 });
+    CLIMA.ps.push({ x: Math.random() * largura, y: Math.random() * altura, v: 0.6 + Math.random(), r: Math.random(), a: Math.random() * 6.28 });
   if (CLIMA.ps.length > alvo) CLIMA.ps.length = alvo;
-  if (t === 'chuva' || t === 'tempestade') {
-    desenhaChuva(W, H, x, t, I, red);
-  } else if (t === 'neve') {
-    x.fillStyle = 'rgba(255,255,255,.85)';
+  if (tempo === 'chuva' || tempo === 'tempestade') {
+    desenhaChuva(largura, altura, pincel, tempo, intensidade, red);
+  } else if (tempo === 'neve') {
+    pincel.fillStyle = 'rgba(255,255,255,.85)';
     CLIMA.ps.forEach(p => {
-      x.beginPath();
-      x.arc(p.x, p.y, 1 + p.r * 2.4, 0, 6.28);
-      x.fill();
+      pincel.beginPath();
+      pincel.arc(p.x, p.y, 1 + p.r * 2.4, 0, 6.28);
+      pincel.fill();
       p.y += 0.6 + p.v * 0.9;
       p.a += 0.02;
       p.x += Math.sin(p.a) * 0.6;
-      if (p.y > H + 5) {
+      if (p.y > altura + 5) {
         p.y = -5;
-        p.x = Math.random() * W;
+        p.x = Math.random() * largura;
       }
     });
-  } else if (t === 'neblina') {
+  } else if (tempo === 'neblina') {
     CLIMA.ps.forEach((p, k) => {
-      const r = Math.max(W, H) * (0.25 + p.r * 0.25);
-      const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-      g.addColorStop(0, `rgba(225,225,230,${0.1 * I})`);
+      const r = Math.max(largura, altura) * (0.25 + p.r * 0.25);
+      const g = pincel.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0, `rgba(225,225,230,${0.1 * intensidade})`);
       g.addColorStop(1, 'rgba(225,225,230,0)');
-      x.fillStyle = g;
-      x.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+      pincel.fillStyle = g;
+      pincel.fillRect(p.x - r, p.y - r, r * 2, r * 2);
       p.x += (0.15 + p.v * 0.2) * (k % 2 ? 1 : -1);
-      if (p.x < -r) p.x = W + r;
-      if (p.x > W + r) p.x = -r;
+      if (p.x < -r) p.x = largura + r;
+      if (p.x > largura + r) p.x = -r;
     });
-  } else if (t === 'brasas') {
+  } else if (tempo === 'brasas') {
     CLIMA.ps.forEach(p => {
-      x.fillStyle = `rgba(255,${120 + Math.round(p.r * 90)},40,${0.5 + 0.5 * Math.sin(p.a)})`;
-      x.beginPath();
-      x.arc(p.x, p.y, 1 + p.r * 1.8, 0, 6.28);
-      x.fill();
+      pincel.fillStyle = `rgba(255,${120 + Math.round(p.r * 90)},40,${0.5 + 0.5 * Math.sin(p.a)})`;
+      pincel.beginPath();
+      pincel.arc(p.x, p.y, 1 + p.r * 1.8, 0, 6.28);
+      pincel.fill();
       p.y -= 0.5 + p.v * 0.8;
       p.a += 0.08;
       p.x += Math.sin(p.a * 0.5) * 0.5;
       if (p.y < -5) {
-        p.y = H + 5;
-        p.x = Math.random() * W;
+        p.y = altura + 5;
+        p.x = Math.random() * largura;
       }
     });
-  } else if (t === 'folhas') {
-    desenhaFolhas(W, H, x);
+  } else if (tempo === 'folhas') {
+    desenhaFolhas(largura, altura, pincel);
   }
   CLIMA.raf = requestAnimationFrame(desenhaClima);
 }
@@ -723,9 +723,9 @@ function luzSegundos(a) {
   S.push([0, 0, w, 0], [w, 0, w, h], [w, h, 0, h], [0, h, 0, 0]);
   return S;
 }
-function linhaDeVisaoPoligono(ox, oy, S) {
+function linhaDeVisaoPoligono(ox, oy, segmentos) {
   const ang = [];
-  S.forEach(s => {
+  segmentos.forEach(s => {
     [
       [s[0], s[1]],
       [s[2], s[3]]
@@ -735,12 +735,12 @@ function linhaDeVisaoPoligono(ox, oy, S) {
     });
   });
   ang.sort((a, b) => a - b);
-  const P = [];
+  const pontos = [];
   for (const a of ang) {
     const dx = Math.cos(a),
       dy = Math.sin(a);
     let best = Infinity;
-    for (const s of S) {
+    for (const s of segmentos) {
       const sx = s[2] - s[0],
         sy = s[3] - s[1],
         den = dx * sy - dy * sx;
@@ -749,9 +749,9 @@ function linhaDeVisaoPoligono(ox, oy, S) {
         u = ((s[0] - ox) * dy - (s[1] - oy) * dx) / den;
       if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6 && t < best) best = t;
     }
-    if (best < Infinity) P.push([ox + dx * best, oy + dy * best]);
+    if (best < Infinity) pontos.push([ox + dx * best, oy + dy * best]);
   }
-  return P;
+  return pontos;
 }
 function luzPath(x, P, k) {
   x.beginPath();
@@ -784,53 +784,53 @@ function luzMeus() {
 function luzMask() {
   const largura = larguraDoMapa(),
     altura = alturaDoMapa(),
-    k = Math.min(1, 2048 / Math.max(largura, altura)),
-    W = Math.ceil(largura * k),
-    H = Math.ceil(altura * k),
+    escala = Math.min(1, 2048 / Math.max(largura, altura)),
+    largurinha = Math.ceil(largura * escala),
+    alturinha = Math.ceil(altura * escala),
     cfg = configDaLuz(),
-    S = luzSegundos(),
+    segmentos = luzSegundos(),
     celula = tamanhoDaCelula(),
     mpc = celula / (+gradeDoMapa().m || 1.5);
   const elemento = document.createElement('canvas');
-  elemento.width = W;
-  elemento.height = H;
+  elemento.width = largurinha;
+  elemento.height = alturinha;
   const maximo = elemento.getContext('2d');
-  const T = document.createElement('canvas');
-  T.width = W;
-  T.height = H;
-  const texto = T.getContext('2d');
+  const mascara = document.createElement('canvas');
+  mascara.width = largurinha;
+  mascara.height = alturinha;
+  const texto = mascara.getContext('2d');
   const Ls = luzes().map(o => ({ x: +o.dados.x, y: +o.dados.y, r: (+o.dados.r || 6) * mpc, r2: (+o.dados.r2 || 0) * mpc }));
-  const LP = Ls.map(l => linhaDeVisaoPoligono(l.x, l.y, S));
+  const visaoDasLuzes = Ls.map(l => linhaDeVisaoPoligono(l.x, l.y, segmentos));
   luzMeus().forEach(token => {
-    const P = linhaDeVisaoPoligono(token.x, token.y, S);
+    const visao = linhaDeVisaoPoligono(token.x, token.y, segmentos);
     texto.globalCompositeOperation = 'source-over';
-    texto.clearRect(0, 0, W, H);
+    texto.clearRect(0, 0, largurinha, alturinha);
     texto.fillStyle = '#000';
     if (cfg.amb === 'claro') {
-      texto.fillRect(0, 0, W, H);
+      texto.fillRect(0, 0, largurinha, alturinha);
     } else {
       const ve = visaoNoEscuro(token) * mpc,
         lz = Math.max(0, +(token.dados || {}).lz || 0) * mpc,
         R = Math.max(ve, lz, celula * 0.6);
       texto.beginPath();
-      texto.arc(token.x * k, token.y * k, R * k, 0, 6.2832);
+      texto.arc(token.x * escala, token.y * escala, R * escala, 0, 6.2832);
       texto.fill();
       Ls.forEach((l, i) => {
         texto.save();
-        luzPath(texto, LP[i], k);
+        luzPath(texto, visaoDasLuzes[i], escala);
         texto.clip();
         texto.beginPath();
-        texto.arc(l.x * k, l.y * k, (l.r + l.r2) * k, 0, 6.2832);
+        texto.arc(l.x * escala, l.y * escala, (l.r + l.r2) * escala, 0, 6.2832);
         texto.fill();
         texto.restore();
       });
     }
     texto.globalCompositeOperation = 'destination-in';
-    luzPath(texto, P, k);
+    luzPath(texto, visao, escala);
     texto.fill();
-    maximo.drawImage(T, 0, 0);
+    maximo.drawImage(mascara, 0, 0);
   });
-  return { M: elemento, k, W, H };
+  return { M: elemento, k: escala, W: largurinha, H: alturinha };
 }
 function desenhaLuz() {
   const elemento = $('#mapaDin');
@@ -846,13 +846,13 @@ function desenhaLuz() {
     desenhaMapaMuros();
     return;
   }
-  const { M: mask, k, W, H } = luzMask();
+  const { M: mask, k: escala, W, H } = luzMask();
   if (elemento.width !== W) elemento.width = W;
   if (elemento.height !== H) elemento.height = H;
   elemento.style.width = largura + 'px';
   elemento.style.height = altura + 'px';
   elemento.hidden = false;
-  const x = elemento.getContext('2d');
+  const pincel = elemento.getContext('2d');
   const ek = SESSAO.id + '|' + W + 'x' + H + '|' + (MAPA.meta && MAPA.meta.iv) + '|' + (MAPA.and || '');
   if (LUZ_DINAMICA.expK !== ek) {
     LUZ_DINAMICA.expK = ek;
@@ -867,17 +867,17 @@ function desenhaLuz() {
     }
   }
   LUZ_DINAMICA.exp.getContext('2d').drawImage(mask, 0, 0);
-  x.globalCompositeOperation = 'source-over';
-  x.clearRect(0, 0, W, H);
-  x.fillStyle = souMestre ? 'rgba(10,8,14,.72)' : '#09080b';
-  x.fillRect(0, 0, W, H);
-  x.globalCompositeOperation = 'destination-out';
-  x.globalAlpha = 0.42;
-  x.drawImage(LUZ_DINAMICA.exp, 0, 0);
-  x.globalAlpha = 1;
-  x.drawImage(mask, 0, 0);
-  x.globalCompositeOperation = 'source-over';
-  MAPA.dinVis = { x: mask.getContext('2d'), k };
+  pincel.globalCompositeOperation = 'source-over';
+  pincel.clearRect(0, 0, W, H);
+  pincel.fillStyle = souMestre ? 'rgba(10,8,14,.72)' : '#09080b';
+  pincel.fillRect(0, 0, W, H);
+  pincel.globalCompositeOperation = 'destination-out';
+  pincel.globalAlpha = 0.42;
+  pincel.drawImage(LUZ_DINAMICA.exp, 0, 0);
+  pincel.globalAlpha = 1;
+  pincel.drawImage(mask, 0, 0);
+  pincel.globalCompositeOperation = 'source-over';
+  MAPA.dinVis = { x: mask.getContext('2d'), k: escala };
   desenhaMapaMuros();
 }
 function luzVeNoPonto(px, py) {
@@ -904,55 +904,55 @@ function desenhaMapaMuros() {
   const elemento = $('#mapaMuros');
   if (!elemento) return;
   const souMestre = SESSAO && SESSAO.souMestre,
-    z = MAPA.vw.z || 1,
+    zoom = MAPA.vw.z || 1,
     largura = larguraDoMapa(),
     altura = alturaDoMapa();
   elemento.setAttribute('width', largura);
   elemento.setAttribute('height', altura);
   elemento.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
   const edita = souMestre && MAPA.murAb;
-  let o = '';
-  muros().forEach(m => {
-    const dados = m.dados,
-      P = dados.pts;
+  let html = '';
+  muros().forEach(muro => {
+    const dados = muro.dados,
+      pontos = dados.pts;
     if (!dados.porta && !edita) return;
-    const pts = P.map(p => p.join(',')).join(' ');
+    const pts = pontos.map(p => p.join(',')).join(' ');
     if (dados.porta) {
-      const a = P[0],
-        b = P[P.length - 1],
+      const a = pontos[0],
+        b = pontos[pontos.length - 1],
         maximo = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
-      o +=
+      html +=
         `<polyline points="${pts}" fill="none" stroke="${dados.aberta ? '#22c55e' : '#3b82f6'}"` +
-        ` stroke-width="${(edita ? 6 : 4) / z}"` +
-        ` stroke-linecap="round"${dados.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
+        ` stroke-width="${(edita ? 6 : 4) / zoom}"` +
+        ` stroke-linecap="round"${dados.aberta ? ` stroke-dasharray="${8 / zoom} ${6 / zoom}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
       if (souMestre)
-        o +=
-          `<g class="porta" data-a="porta" data-v="${esc(m.id)}" style="pointer-events:auto;cursor:pointer">` +
-          `<circle cx="${maximo}" cy="${my}" r="${13 / z}" fill="${dados.aberta ? '#14532d' : '#1e3a8a'}" stroke="#fff"` +
-          ` stroke-width="${2 / z}"/>` +
-          `<text x="${maximo}" y="${my + 5 / z}" font-size="${13 / z}" text-anchor="middle">${dados.aberta ? '🔓' : '🚪'}</text>` +
+        html +=
+          `<g class="porta" data-a="porta" data-v="${esc(muro.id)}" style="pointer-events:auto;cursor:pointer">` +
+          `<circle cx="${maximo}" cy="${my}" r="${13 / zoom}" fill="${dados.aberta ? '#14532d' : '#1e3a8a'}" stroke="#fff"` +
+          ` stroke-width="${2 / zoom}"/>` +
+          `<text x="${maximo}" y="${my + 5 / zoom}" font-size="${13 / zoom}" text-anchor="middle">${dados.aberta ? '🔓' : '🚪'}</text>` +
           `</g>`;
     } else
-      o +=
-        `<polyline points="${pts}" fill="none" stroke="#f97316" stroke-width="${5 / z}" stroke-linecap="round"` +
+      html +=
+        `<polyline points="${pts}" fill="none" stroke="#f97316" stroke-width="${5 / zoom}" stroke-linecap="round"` +
         ` stroke-linejoin="round"/>` +
-        P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${4 / z}" fill="#f97316"/>`).join('');
+        pontos.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${4 / zoom}" fill="#f97316"/>`).join('');
   });
   if (edita)
     luzes().forEach(l => {
-      o +=
-        `<circle cx="${l.dados.x}" cy="${l.dados.y}" r="${15 / z}" fill="#facc15" stroke="#000" stroke-width="${2 / z}"/>` +
-        `<text x="${l.dados.x}" y="${+l.dados.y + 5 / z}" font-size="${14 / z}" text-anchor="middle">💡</text>`;
+      html +=
+        `<circle cx="${l.dados.x}" cy="${l.dados.y}" r="${15 / zoom}" fill="#facc15" stroke="#000" stroke-width="${2 / zoom}"/>` +
+        `<text x="${l.dados.x}" y="${+l.dados.y + 5 / zoom}" font-size="${14 / zoom}" text-anchor="middle">💡</text>`;
     });
   if (MAPA.wd) {
     const a = MAPA.wd.a,
       b = MAPA.wd.b;
-    o +=
+    html +=
       `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${MAPA.murF === 'porta' ? '#3b82f6' : '#f97316'}"` +
-      ` stroke-width="${5 / z}" stroke-dasharray="${8 / z} ${5 / z}" stroke-linecap="round"/>`;
+      ` stroke-width="${5 / zoom}" stroke-dasharray="${8 / zoom} ${5 / zoom}" stroke-linecap="round"/>`;
   }
-  elemento.innerHTML = o;
+  elemento.innerHTML = html;
 }
 function encaixaPonto(ponto) {
   const celula = tamanhoDaCelula(),
@@ -964,8 +964,8 @@ function encaixaPonto(ponto) {
   return Math.hypot(sx - ponto.x, sy - ponto.y) < celula * 0.22 ? [Math.round(sx), Math.round(sy)] : [Math.round(ponto.x), Math.round(ponto.y)];
 }
 function muroAperta(ponto) {
-  const f = MAPA.murF || 'parede';
-  if (f === 'luz') {
+  const ferramenta = MAPA.murF || 'parede';
+  if (ferramenta === 'luz') {
     anotaDesfazer('luz', () =>
       gravaObjeto({
         id: 'lz' + uid(),
@@ -976,7 +976,7 @@ function muroAperta(ponto) {
     );
     return;
   }
-  if (f === 'apaga') {
+  if (ferramenta === 'apaga') {
     muroApagaEm(ponto);
     return;
   }
@@ -984,9 +984,9 @@ function muroAperta(ponto) {
   MAPA.wd = { a: p, b: p };
 }
 function muroSolta() {
-  const d = MAPA.wd;
+  const desenho = MAPA.wd;
   MAPA.wd = null;
-  if (!d || Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) < 6) {
+  if (!desenho || Math.hypot(desenho.b[0] - desenho.a[0], desenho.b[1] - desenho.a[1]) < 6) {
     desenhaMapaMuros();
     return;
   }
@@ -997,15 +997,18 @@ function muroSolta() {
     if (last && !last.dados.porta) {
       const P = last.dados.pts,
         e = P[P.length - 1];
-      if (Math.hypot(e[0] - d.a[0], e[1] - d.a[1]) < celula * 0.3) {
-        anotaDesfazer('parede', () => gravaObjeto({ ...last, dados: { ...last.dados, pts: [...P, d.b] } }));
+      if (Math.hypot(e[0] - desenho.a[0], e[1] - desenho.a[1]) < celula * 0.3) {
+        anotaDesfazer('parede', () => gravaObjeto({ ...last, dados: { ...last.dados, pts: [...P, desenho.b] } }));
         return;
       }
     }
     const id = 'mu' + uid();
     MAPA.murLast = id;
-    anotaDesfazer('parede', () => gravaObjeto({ id, tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b] } }));
-  } else anotaDesfazer('porta', () => gravaObjeto({ id: 'po' + uid(), tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b], porta: true, aberta: false } }));
+    anotaDesfazer('parede', () => gravaObjeto({ id, tipo: 'muro', oculto: false, dados: { pts: [desenho.a, desenho.b] } }));
+  } else
+    anotaDesfazer('porta', () =>
+      gravaObjeto({ id: 'po' + uid(), tipo: 'muro', oculto: false, dados: { pts: [desenho.a, desenho.b], porta: true, aberta: false } })
+    );
 }
 function muroApagaEm(ponto) {
   const z = MAPA.vw.z || 1,
@@ -1032,7 +1035,7 @@ function muroApagaEm(ponto) {
   if (best) anotaDesfazer(best.dados.porta ? 'porta apagada' : 'parede apagada', () => apagaObjetos(best.id));
 }
 function mapaMuroCaixaHTML() {
-  const f = MAPA.murF || 'parede',
+  const ferramenta = MAPA.murF || 'parede',
     cfg = configDaLuz();
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">\n ` +
@@ -1052,10 +1055,10 @@ function mapaMuroCaixaHTML() {
       ['luz', '💡 Luz'],
       ['apaga', '🧽 Apagar']
     ]
-      .map(([k, n]) => `<button data-a="murf" data-v="${k}" class="${f === k ? 'on' : ''}">${n}</button>`)
+      .map(([k, n]) => `<button data-a="murf" data-v="${k}" class="${ferramenta === k ? 'on' : ''}">${n}</button>`)
       .join('') +
     `</div>\n ` +
-    (f === 'luz'
+    (ferramenta === 'luz'
       ? `<span class="row" style="gap:6px;align-items:center;font-size:13px">Luz forte ` +
         `<input type="number" min="0" step="1.5" value="${esc(MAPA.luzR || 6)}" data-luz="r"` +
         ` style="width:64px;min-height:34px"> m + penumbra ` +
@@ -1119,28 +1122,28 @@ const tipoDoDano = o => {
 /* o que esta ficha ignora: talentos, características, itens em uso e a arma usada */
 let defesaNova = null;
 function defesaNovaHTML() {
-  const d = defesaNova;
+  const nova = defesaNova;
   return (
     `<h3>🛡 ` +
-    (d.tok ? 'Defesas de ' + esc(infoDoToken(MAPA.toks.get(d.tok)).nome) : 'Nova defesa') +
+    (nova.tok ? 'Defesas de ' + esc(infoDoToken(MAPA.toks.get(nova.tok)).nome) : 'Nova defesa') +
     `</h3>` +
-    (d.tok ? '' : `<label for="dn-n">De onde vem</label><input id="dn-n" maxlength="60" value="${esc(d.n)}" placeholder="Ex.: Bênção do templo">`) +
-    (d.tok ? ['res', 'imu', 'vul'] : ['x'])
+    (nova.tok ? '' : `<label for="dn-n">De onde vem</label><input id="dn-n" maxlength="60" value="${esc(nova.n)}" placeholder="Ex.: Bênção do templo">`) +
+    (nova.tok ? ['res', 'imu', 'vul'] : ['x'])
       .map(
-        k =>
-          (d.tok
-            ? `<label style="margin-top:10px">${NOME_DA_DEFESA[k]}</label>`
+        tipoDaDefesa =>
+          (nova.tok
+            ? `<label style="margin-top:10px">${NOME_DA_DEFESA[tipoDaDefesa]}</label>`
             : `<div class="seg" style="margin:10px 0 6px">` +
               Object.keys(NOME_DA_DEFESA)
-                .map(q => `<button data-a="dntp" data-v="${q}" class="${d.tp === q ? 'on' : ''}">${NOME_DA_DEFESA[q]}</button>`)
+                .map(q => `<button data-a="dntp" data-v="${q}" class="${nova.tp === q ? 'on' : ''}">${NOME_DA_DEFESA[q]}</button>`)
                 .join('') +
               `</div>`) +
           `<div class="chips">` +
           [...TIPOS_DE_DANO, 'todos']
             .map(n => {
-              const L = d.tok ? d[k] : d.t,
+              const L = nova.tok ? nova[tipoDaDefesa] : nova.t,
                 on = n === 'todos' ? L.length === TIPOS_DE_DANO.length : L.includes(n);
-              return `<button class="chip${on ? ' on' : ''}" data-a="dnt" data-k="${k}" data-v="${n}">${n}</button>`;
+              return `<button class="chip${on ? ' on' : ''}" data-a="dnt" data-k="${tipoDaDefesa}" data-v="${n}">${n}</button>`;
             })
             .join('') +
           `</div>`

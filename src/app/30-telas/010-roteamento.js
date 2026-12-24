@@ -43,18 +43,18 @@ function abreRota() {
     document.body.classList.add('tv');
     return;
   }
-  let h = location.hash.slice(1) || 'inicio';
+  let endereco = location.hash.slice(1) || 'inicio';
   let cr_ = null;
-  if (h.startsWith('criacao/')) {
-    const [, u, i] = h.split('/');
+  if (endereco.startsWith('criacao/')) {
+    const [, u, i] = endereco.split('/');
     try {
       cr_ = [u, decodeURIComponent(i || '')];
     } catch (e) {}
     history.replaceState(null, '', '#oficina');
-    h = 'oficina';
+    endereco = 'oficina';
   }
-  if (h.startsWith('ver/')) {
-    const [, u, i] = h.split('/');
+  if (endereco.startsWith('ver/')) {
+    const [, u, i] = endereco.split('/');
     verFicha(u, i);
     return;
   }
@@ -63,23 +63,27 @@ function abreRota() {
     delete fichas[ID_SO_LEITURA];
     document.body.classList.remove('ro');
   }
-  if (h.startsWith('mesa/')) {
-    verMembro(h.split('/')[1]);
+  if (endereco.startsWith('mesa/')) {
+    verMembro(endereco.split('/')[1]);
     return;
   }
-  if (h.startsWith('sessao/')) {
-    codigoDoConvite = (h.split('/')[1] || '').toUpperCase();
-    h = SESSAO && SESSAO.id === codigoDoConvite ? 'sessao' : 'sessoes';
-    if (h === 'sessao') codigoDoConvite = '';
+  if (endereco.startsWith('sessao/')) {
+    codigoDoConvite = (endereco.split('/')[1] || '').toUpperCase();
+    endereco = SESSAO && SESSAO.id === codigoDoConvite ? 'sessao' : 'sessoes';
+    if (endereco === 'sessao') codigoDoConvite = '';
   }
-  if (h.startsWith('tomo/')) h = 'tomo';
-  const permitida = telaDoVisitante(h); // visitante fica na apresentação (015)
-  if (permitida !== h) {
+  if (endereco.startsWith('tomo/')) endereco = 'tomo';
+  const permitida = telaDoVisitante(endereco); // visitante fica na apresentação (015)
+  if (permitida !== endereco) {
     history.replaceState(null, '', '#' + permitida);
-    h = permitida;
+    endereco = permitida;
   }
   view =
-    h === 'ficha' && !(idDaFichaAberta && fichas[idDaFichaAberta] && !fichas[idDaFichaAberta].deleted) ? 'inicio' : TELAS_DO_SITE.includes(h) ? h : 'inicio';
+    endereco === 'ficha' && !(idDaFichaAberta && fichas[idDaFichaAberta] && !fichas[idDaFichaAberta].deleted)
+      ? 'inicio'
+      : TELAS_DO_SITE.includes(endereco)
+        ? endereco
+        : 'inicio';
   /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
   if (view === 'sessao' && SESSAO && mundoDaMesa(SESSAO) !== modoDoSite()) {
     PERFIL.sis = mundoDaMesa(SESSAO);

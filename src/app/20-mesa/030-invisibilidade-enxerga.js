@@ -69,33 +69,33 @@ function alcanceDaVisao(token) {
 function auraDefesa(token) {
   const lista = [];
   try {
-    auraFontes(token).forEach(s => {
-      const de = ' de ' + infoDoToken(s).nome,
-        f = infoDoToken(s).f;
-      auraDados(s).forEach(a => {
-        if (a && a.on !== false && a.res && auraPerto(s, token, a.r))
-          lista.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === token.id ? '' : de), on: true });
+    auraFontes(token).forEach(fonte => {
+      const de = ' de ' + infoDoToken(fonte).nome,
+        ficha = infoDoToken(fonte).f;
+      auraDados(fonte).forEach(a => {
+        if (a && a.on !== false && a.res && auraPerto(fonte, token, a.r))
+          lista.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (fonte.id === token.id ? '' : de), on: true });
       });
-      if (!f || s.id === token.id || (s.dados || {}).auraAutoOff) return;
-      opcoesDeFeitico(f).forEach(x => {
-        const texto = String(x.t || '');
-        if (/^Tempestade Protetora$/i.test(x.n)) {
-          if ((f.dmgX || {}).furia && auraPerto(s, token, 3)) {
+      if (!ficha || fonte.id === token.id || (fonte.dados || {}).auraAutoOff) return;
+      opcoesDeFeitico(ficha).forEach(opcao => {
+        const texto = String(opcao.t || '');
+        if (/^Tempestade Protetora$/i.test(opcao.n)) {
+          if ((ficha.dmgX || {}).furia && auraPerto(fonte, token, 3)) {
             const T = [
               ...new Set(
-                defesasDaFicha(f)
+                defesasDaFicha(ficha)
                   .filter(z => /^Alma da Tempestade/i.test(z.n) && z.tp === 'res')
                   .flatMap(z => z.t)
               )
             ];
-            if (T.length) lista.push({ tp: 'res', t: T, n: x.n + de, on: true });
+            if (T.length) lista.push({ tp: 'res', t: T, n: opcao.n + de, on: true });
           }
           return;
         }
-        if (!AURA_TX.test(texto) || !/resist|imun/i.test(texto) || !auraPerto(s, token, raioDaAura(x))) return;
+        if (!AURA_TX.test(texto) || !/resist|imun/i.test(texto) || !auraPerto(fonte, token, raioDaAura(opcao))) return;
         defesasNoTexto(texto)
           .filter(z => !z.sit && !z.esc && z.t.length)
-          .forEach(z => lista.push({ ...z, n: x.n + de, on: true }));
+          .forEach(z => lista.push({ ...z, n: opcao.n + de, on: true }));
       });
     });
   } catch (e) {}

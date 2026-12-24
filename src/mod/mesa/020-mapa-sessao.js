@@ -51,26 +51,26 @@ const CORES_DAS_CONDICOES = {
 function condicaoAneis(tid, cds, exa, sz) {
   if (!cds.length) return { h: '', ext: 0 };
   const lista = cds.slice(0, 4),
-    w = 11,
+    grossura = 11,
     g = 1.5,
-    R = 50 + 2 + lista.length * (w + g) + 1,
-    px = ((sz / 2) * R) / 50;
+    raio = 50 + 2 + lista.length * (grossura + g) + 1,
+    px = ((sz / 2) * raio) / 50;
   const rings = lista
     .map((c, k) => {
-      const r = 50 + 2 + k * (w + g) + w / 2,
+      const r = 50 + 2 + k * (grossura + g) + grossura / 2,
         [bg, fg] = CORES_DAS_CONDICOES[c[0]] || ['#64748b', '#fff'],
         nome = (c[2].split(' (')[0] + (c[0] === 'exausto' && exa ? ' ' + exa : '')).toUpperCase(),
         id = `cr${String(tid).replace(/[^\w]/g, '')}_${k}`;
       return (
-        `<circle r="${r}" fill="none" stroke="${bg}" stroke-width="${w}"` +
+        `<circle r="${r}" fill="none" stroke="${bg}" stroke-width="${grossura}"` +
         ` stroke-opacity="${c[0] === 'invisivel' ? 0.55 : 0.92}"/>` +
-        `<circle r="${r + w / 2}" fill="none" stroke="rgb(0 0 0/.35)" stroke-width=".8"/>` +
+        `<circle r="${r + grossura / 2}" fill="none" stroke="rgb(0 0 0/.35)" stroke-width=".8"/>` +
         `<path id="${id}t" d="M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0" fill="none"/>` +
         `<path id="${id}b" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" fill="none"/>` +
-        `<text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif"` +
+        `<text fill="${fg}" font-size="${grossura * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif"` +
         ` dominant-baseline="central">` +
         `<textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(nome)}</textPath></text>` +
-        `<text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif"` +
+        `<text fill="${fg}" font-size="${grossura * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif"` +
         ` dominant-baseline="central">` +
         `<textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(nome)}</textPath></text>`
       );
@@ -78,7 +78,7 @@ function condicaoAneis(tid, cds, exa, sz) {
     .join('');
   return {
     h:
-      `<svg class="tkcr" viewBox="${-R} ${-R} ${2 * R} ${2 * R}"` +
+      `<svg class="tkcr" viewBox="${-raio} ${-raio} ${2 * raio} ${2 * raio}"` +
       ` style="width:${2 * px}px;height:${2 * px}px;left:${sz / 2 - px}px;top:${sz / 2 - px}px"` +
       ` aria-hidden="true">${rings}</svg>` +
       (cds.length > 4 ? `<span class="tkcmais">+${cds.length - 4}</span>` : ''),
@@ -395,38 +395,38 @@ function mandaParaMesa(ev, p) {
 async function carregaMeta() {
   if (!SESSAO || MAPA.off) return;
   if (MAPA.gradeAb && SESSAO.souMestre) return;
-  let r;
-  const q = () =>
+  let resposta;
+  const consulta = () =>
     SUPABASE.from('sessao_mapa')
       .select('v,iv,w,h,grade' + (MAPA.v2 === false ? '' : ',fog'))
       .eq('sessao', SESSAO.id)
       .maybeSingle();
   try {
-    r = await q();
+    resposta = await consulta();
     if (
-      r &&
-      r.error &&
+      resposta &&
+      resposta.error &&
       MAPA.v2 !== false &&
-      /fog|dados|img2|column/i.test(r.error.message || '') &&
-      !/relation|sessao_mapa" does not exist/i.test(r.error.message || '')
+      /fog|dados|img2|column/i.test(resposta.error.message || '') &&
+      !/relation|sessao_mapa" does not exist/i.test(resposta.error.message || '')
     ) {
       MAPA.v2 = false;
-      r = await q();
+      resposta = await consulta();
     }
   } catch (e) {
     return;
   }
   MAPA.lastMeta = Date.now();
   if (!SESSAO) return;
-  if (r.error) {
-    if (ehTabelaFaltando(r.error)) {
+  if (resposta.error) {
+    if (ehTabelaFaltando(resposta.error)) {
       MAPA.off = true;
       if (view === 'sessao' && abaDaSessao === 'mapa') desenhaMesa();
     }
     return;
   }
-  const d = r.data;
-  if (!d) {
+  const mapa = resposta.data;
+  if (!mapa) {
     if (MAPA.meta && !MAPA.meta.local) {
       MAPA.meta = null;
       MAPA.img = null;
@@ -434,13 +434,13 @@ async function carregaMeta() {
     }
     return;
   }
-  const mudouImg = !MAPA.meta || +MAPA.meta.iv !== +d.iv;
-  if (MAPA.meta && !MAPA.meta.local && +MAPA.meta.v === +d.v && !mudouImg) {
-    if (typeof d.fog === 'string') {
-      const mudou = d.fog !== (MAPA.fogB ?? '');
-      MAPA.fogB = d.fog;
-      if (mudou && !MAPA.and && !(MAPA.fogAb && SESSAO.souMestre) && d.fog !== (MAPA.fogS || '')) {
-        leNevoa(d.fog);
+  const mudouImg = !MAPA.meta || +MAPA.meta.iv !== +mapa.iv;
+  if (MAPA.meta && !MAPA.meta.local && +MAPA.meta.v === +mapa.v && !mudouImg) {
+    if (typeof mapa.fog === 'string') {
+      const mudou = mapa.fog !== (MAPA.fogB ?? '');
+      MAPA.fogB = mapa.fog;
+      if (mudou && !MAPA.and && !(MAPA.fogAb && SESSAO.souMestre) && mapa.fog !== (MAPA.fogS || '')) {
+        leNevoa(mapa.fog);
         desenhaMapaNevoa();
         desenhaMapaTokens();
       }
@@ -448,7 +448,7 @@ async function carregaMeta() {
     return;
   }
   if (mudouImg) {
-    if (+d.iv) {
+    if (+mapa.iv) {
       try {
         const ri = await SUPABASE.from('sessao_mapa').select('img').eq('sessao', SESSAO.id).maybeSingle();
         MAPA.img = imagemSegura(ri.data && ri.data.img) || null;
@@ -456,9 +456,9 @@ async function carregaMeta() {
     } else MAPA.img = null;
     MAPA.vw.ok = false;
   }
-  const fg = d.fog;
-  delete d.fog;
-  MAPA.meta = { ...d, grade: { ...MAPA_PADRAO.grade, ...(d.grade || {}) } };
+  const fg = mapa.fog;
+  delete mapa.fog;
+  MAPA.meta = { ...mapa, grade: { ...MAPA_PADRAO.grade, ...(mapa.grade || {}) } };
   MAPA.fogB = fg || '';
   if (!(MAPA.fogAb && SESSAO.souMestre) && !MAPA.and) leNevoa(fg || '');
   desenhaMapa();
@@ -579,22 +579,22 @@ function mapaGrupos() {
   const souMestre = SESSAO.souMestre,
     temMeu = [...MAPA.toks.values()].some(t => t.membro === usuarioLogado.id),
     quantos = saquesPendentes().length;
-  const T = (a, ic, lb, on, x) => ({ a, ic, lb, on: !!on, x: x || '' });
+  const ferramenta = (a, ic, lb, on, x) => ({ a, ic, lb, on: !!on, x: x || '' });
   return [
     souMestre && {
       k: 'cena',
       ic: '🗺',
       lb: 'Cena',
       t: [
-        T('mpmapa', '🗺', 'Imagem do mapa'),
-        T('mpgrade', '▦', 'Grade', MAPA.gradeAb),
-        T('mpfog', '🌫', 'Névoa', MAPA.fogAb),
-        T('mpmur', '🧱', 'Paredes e luz', MAPA.murAb),
-        T('mptp', '🌀', 'Teleportes', MAPA.tpAb),
-        T('mpgat', '⛔', 'Armadilhas', MAPA.gatAb),
-        T('mpcenas', '🎬', 'Cenas'),
-        T('andabre', '🧱', 'Andares'),
-        T('mpamb', '🎭', 'Ambiente')
+        ferramenta('mpmapa', '🗺', 'Imagem do mapa'),
+        ferramenta('mpgrade', '▦', 'Grade', MAPA.gradeAb),
+        ferramenta('mpfog', '🌫', 'Névoa', MAPA.fogAb),
+        ferramenta('mpmur', '🧱', 'Paredes e luz', MAPA.murAb),
+        ferramenta('mptp', '🌀', 'Teleportes', MAPA.tpAb),
+        ferramenta('mpgat', '⛔', 'Armadilhas', MAPA.gatAb),
+        ferramenta('mpcenas', '🎬', 'Cenas'),
+        ferramenta('andabre', '🧱', 'Andares'),
+        ferramenta('mpamb', '🎭', 'Ambiente')
       ]
     },
     {
@@ -602,11 +602,11 @@ function mapaGrupos() {
       ic: '♟',
       lb: 'Tokens',
       t: [
-        T('mptoknovo', '＋', souMestre ? 'Novo token' : 'Invocação'),
-        !temMeu && T('mpmeu', '🧍', 'Meu token'),
-        souMestre && T('mpsaque', '🎁', 'Saques'),
-        !souMestre && quantos && T('sqver', '🎁', 'Saque recebido (' + quantos + ')', true),
-        T('snaptog', '🧲', gradeImantada() ? 'Encaixar na grade: ligado' : 'Encaixar na grade: desligado', gradeImantada())
+        ferramenta('mptoknovo', '＋', souMestre ? 'Novo token' : 'Invocação'),
+        !temMeu && ferramenta('mpmeu', '🧍', 'Meu token'),
+        souMestre && ferramenta('mpsaque', '🎁', 'Saques'),
+        !souMestre && quantos && ferramenta('sqver', '🎁', 'Saque recebido (' + quantos + ')', true),
+        ferramenta('snaptog', '🧲', gradeImantada() ? 'Encaixar na grade: ligado' : 'Encaixar na grade: desligado', gradeImantada())
       ]
     },
     {
@@ -614,10 +614,10 @@ function mapaGrupos() {
       ic: '📏',
       lb: 'Medir e marcar',
       t: [
-        T('mpregua', '📏', 'Régua', MAPA.regua),
-        T('mparea', '◭', 'Área de efeito', MAPA.areaAb),
-        T('mpdes', '✏', 'Desenho', MAPA.desAb),
-        T('mpnota', '📌', 'Nota', MAPA.notaAb)
+        ferramenta('mpregua', '📏', 'Régua', MAPA.regua),
+        ferramenta('mparea', '◭', 'Área de efeito', MAPA.areaAb),
+        ferramenta('mpdes', '✏', 'Desenho', MAPA.desAb),
+        ferramenta('mpnota', '📌', 'Nota', MAPA.notaAb)
       ]
     },
     {
@@ -625,16 +625,16 @@ function mapaGrupos() {
       ic: '⚔',
       lb: 'Combate',
       t: [
-        T('mpini', '⚔', 'Iniciativa', MAPA.iniAb),
-        souMestre && T('cbtrava', '🤖', combateTravado() ? 'Combate automático: ligado' : 'Combate automático: desligado', combateTravado()),
-        souMestre && !iniciativaAberta() && T('inimodo', '🚩', 'Ativar modo combate'),
-        mesaEhCyberpunk(SESSAO) && T('cpatq', '🎯', 'Atacar'),
+        ferramenta('mpini', '⚔', 'Iniciativa', MAPA.iniAb),
+        souMestre && ferramenta('cbtrava', '🤖', combateTravado() ? 'Combate automático: ligado' : 'Combate automático: desligado', combateTravado()),
+        souMestre && !iniciativaAberta() && ferramenta('inimodo', '🚩', 'Ativar modo combate'),
+        mesaEhCyberpunk(SESSAO) && ferramenta('cpatq', '🎯', 'Atacar'),
         // mesmo botão nos três sistemas: no Cyberpunk, montar encontro abre o gerador de inimigos do livro
-        souMestre && T(mesaEhCyberpunk(SESSAO) ? 'cpGerador' : 'encabrir', '👥', 'Montar encontro'),
-        !mesaEhCyberpunk(SESSAO) && T('svnovo', '🛡', 'Pedir salvaguarda'),
-        T('dsfvai', '↶', 'Desfazer a última mudança'),
-        souMestre && T('dsfhist', '🕘', 'Últimas mudanças'),
-        T('mpsec', '🤫', souMestre ? 'Rolar escondido' : 'Rolar só p/ mestre', mesaSecreto)
+        souMestre && ferramenta(mesaEhCyberpunk(SESSAO) ? 'cpGerador' : 'encabrir', '👥', 'Montar encontro'),
+        !mesaEhCyberpunk(SESSAO) && ferramenta('svnovo', '🛡', 'Pedir salvaguarda'),
+        ferramenta('dsfvai', '↶', 'Desfazer a última mudança'),
+        souMestre && ferramenta('dsfhist', '🕘', 'Últimas mudanças'),
+        ferramenta('mpsec', '🤫', souMestre ? 'Rolar escondido' : 'Rolar só p/ mestre', mesaSecreto)
       ]
     },
     {
@@ -642,11 +642,11 @@ function mapaGrupos() {
       ic: '📜',
       lb: 'Mesa',
       t: [
-        T('mptab', '📜', 'Tabelas aleatórias'),
-        souMestre && T('tvabre', '🖼', 'Tela para TV'),
-        souMestre && T('tvsegue', '👁', MAPA.tvS ? 'TV segue minha visão: ligado' : 'TV segue minha visão: desligado', MAPA.tvS),
-        T('fxtog', '✨', efeitosVisuaisLigados() ? 'Efeitos animados: ligados' : 'Efeitos animados: desligados', efeitosVisuaisLigados()),
-        T('areatog', '🎯', areaMarcaSozinha() ? 'Mirar áreas: automático' : 'Mirar áreas: desligado', areaMarcaSozinha())
+        ferramenta('mptab', '📜', 'Tabelas aleatórias'),
+        souMestre && ferramenta('tvabre', '🖼', 'Tela para TV'),
+        souMestre && ferramenta('tvsegue', '👁', MAPA.tvS ? 'TV segue minha visão: ligado' : 'TV segue minha visão: desligado', MAPA.tvS),
+        ferramenta('fxtog', '✨', efeitosVisuaisLigados() ? 'Efeitos animados: ligados' : 'Efeitos animados: desligados', efeitosVisuaisLigados()),
+        ferramenta('areatog', '🎯', areaMarcaSozinha() ? 'Mirar áreas: automático' : 'Mirar áreas: desligado', areaMarcaSozinha())
       ]
     }
   ]
@@ -654,10 +654,10 @@ function mapaGrupos() {
     .map(g => ({ ...g, t: g.t.filter(Boolean) }));
 }
 function mapaBarHTML() {
-  const G = mapaGrupos(),
+  const grupos = mapaGrupos(),
     so = objetoDeAmbiente('som'),
     tocando = so && so.dados && so.dados.play,
-    r = objetoDeAmbiente('rel'),
+    relogio = objetoDeAmbiente('rel'),
     I = objetoDaIniciativa(),
     on = !!(I && I.dados && I.dados.on);
   const mf = !!minhaFicha();
@@ -678,11 +678,13 @@ function mapaBarHTML() {
     ` aria-pressed="${!!MAPA.selTool}"><span class="ic">⬚</span></button>` +
     /* Cyberpunk: botão da NET (arquiteturas, pontos de acesso, quem está conectado) */
     (typeof cpNetBotaoDoMapa === 'function' ? cpNetBotaoDoMapa() : '') +
-    G.map(
-      g =>
-        `<button class="mpt${MAPA.grp === g.k ? ' on' : ''}${g.t.some(t => t.on) ? ' tem' : ''}" data-a="mpgrp" data-v="${g.k}"` +
-        ` data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MAPA.grp === g.k}"><span class="ic">${g.ic}</span></button>`
-    ).join('');
+    grupos
+      .map(
+        g =>
+          `<button class="mpt${MAPA.grp === g.k ? ' on' : ''}${g.t.some(t => t.on) ? ' tem' : ''}" data-a="mpgrp" data-v="${g.k}"` +
+          ` data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MAPA.grp === g.k}"><span class="ic">${g.ic}</span></button>`
+      )
+      .join('');
   const chips =
     (andares().length
       ? SESSAO.souMestre
@@ -708,7 +710,7 @@ function mapaBarHTML() {
       : somMesa().length || (!SESSAO.souMestre && SONS.rec.length)
         ? '<button class="mpt" data-a="somver" title="Volume dos sons" aria-label="Volume dos sons">🔊</button>'
         : '') +
-    (r ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(textoDoRelogio(r.dados))}</span>` : '');
+    (relogio ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(textoDoRelogio(relogio.dados))}</span>` : '');
   return (
     `<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav>` +
     `<div class="mpdock">${chips.trim() ? `<div class="grp chips">${chips}</div>` : ''}<div class="grp">` +

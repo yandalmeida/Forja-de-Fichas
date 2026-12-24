@@ -38,31 +38,31 @@ function secoesDoBloco(D) {
   const secoes = [secao];
   let anterior = null;
   let paragrafo = null;
-  linhas.forEach(g => {
-    const texto = g.s.trim();
-    const mesmaColuna = !!anterior && anterior.p === g.p && anterior.c === g.c;
-    if (g.h >= alturaComum * 1.2 && texto.length < 70) {
-      const tituloEmDuasLinhas = mesmaColuna && anterior.tit && Math.abs(anterior.h - g.h) < 1 && anterior.y - g.y < g.h * 1.4 && !secao.L.length;
+  linhas.forEach(linha => {
+    const texto = linha.s.trim();
+    const mesmaColuna = !!anterior && anterior.p === linha.p && anterior.c === linha.c;
+    if (linha.h >= alturaComum * 1.2 && texto.length < 70) {
+      const tituloEmDuasLinhas = mesmaColuna && anterior.tit && Math.abs(anterior.h - linha.h) < 1 && anterior.y - linha.y < linha.h * 1.4 && !secao.L.length;
       if (tituloEmDuasLinhas) secao.t += ' ' + texto;
-      else secoes.push((secao = { t: texto, L: [], h: g.h, p: g.p }));
+      else secoes.push((secao = { t: texto, L: [], h: linha.h, p: linha.p }));
       paragrafo = null;
-      anterior = { ...g, tit: 1 };
+      anterior = { ...linha, tit: 1 };
       return;
     }
-    const rotulo = g.rot && g.rot.length < 49 ? g.rot : '';
+    const rotulo = linha.rot && linha.rot.length < 49 ? linha.rot : '';
     const coluna = anterior ? anterior.p + '|' + anterior.c : '';
-    const primeiraPalavra = g.w * (texto.split(' ')[0].length / texto.length);
+    const primeiraPalavra = linha.w * (texto.split(' ')[0].length / texto.length);
     /* linha cheia: a primeira palavra desta não caberia no fim da anterior */
     const cheia = !!anterior && !anterior.tit && anterior.x + anterior.w + primeiraPalavra > (bordas[coluna] || 0) - 12;
     const frasePronta = !paragrafo || /[.!?:;)]$/.test(paragrafo.t);
     const comecaOutro = !!rotulo && ((/[.:]$/.test(rotulo) && frasePronta) || !cheia);
-    if (mesmaColuna && !anterior.tit && Math.abs(anterior.y - g.y) < 3 && paragrafo && !g.rot) paragrafo.t += '\t' + texto;
-    else if (continuaParagrafo(paragrafo, anterior, g, { mesmaColuna, cheia, comecaOutro })) {
+    if (mesmaColuna && !anterior.tit && Math.abs(anterior.y - linha.y) < 3 && paragrafo && !linha.rot) paragrafo.t += '\t' + texto;
+    else if (continuaParagrafo(paragrafo, anterior, linha, { mesmaColuna, cheia, comecaOutro })) {
       const linhaCurta = anterior.w < (larguras[coluna] || 0) * 0.45;
       paragrafo.t += (linhaCurta ? '\n' : ' ') + texto;
-      if (!mesmaColuna) paragrafo.x = g.x;
-    } else secao.L.push((paragrafo = { t: texto, x: g.x, y: g.y, p: g.p, rot: rotulo }));
-    anterior = g;
+      if (!mesmaColuna) paragrafo.x = linha.x;
+    } else secao.L.push((paragrafo = { t: texto, x: linha.x, y: linha.y, p: linha.p, rot: rotulo }));
+    anterior = linha;
   });
   return secoes;
 }
@@ -134,7 +134,7 @@ const paresDeBonus = texto =>
   [...String(texto).matchAll(/([A-Za-zÀ-ú][A-Za-zÀ-ú' ]*?)\s*\(?([+−–-]\s?\d+)\)?/g)].map(m => [m[1].trim(), m[2].replace(/[−–]/g, '-').replace(/\s/g, '')]);
 const periciaPeloNome = nome => PERICIAS_NO_PDF[soLetrasENumeros(nome)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(nome).trim()) || [])[0];
 
-function leProficienciasDoBloco({ D, secoes, principal, put, pega, achadoDaCa }) {
+function leProficienciasDoBloco({ D: folha, secoes, principal, put, pega, achadoDaCa }) {
   const pericias = pega('per[ií]cias|habilidades|skills');
   paresDeBonus(pericias ? pericias.v : '').forEach(([nome, bonus]) => {
     const limpo = nome.replace(/^(e|and)\s+/i, '');
@@ -142,14 +142,14 @@ function leProficienciasDoBloco({ D, secoes, principal, put, pega, achadoDaCa })
   });
   put('tools', (pega('ferramentas?|tools?') || {}).v);
   leMoedasNaOrdem(secoes, put);
-  leCaixaMarcada(D, achadoDaCa, put, periciaPeloNome);
+  leCaixaMarcada(folha, achadoDaCa, put, periciaPeloNome);
   const salvaguardas = pega('salvaguardas|testes de resist[eê]ncia|resist[eê]ncias? \\(saves?\\)|saving throws|saves');
   paresDeBonus(salvaguardas ? salvaguardas.v : '').forEach(([nome, bonus]) => {
     const atributo = ATRIBUTOS.find(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(nome)));
     if (atributo) put(atributo + 'save', bonus);
   });
   const naPrincipal = rotulo => (pega(rotulo, principal) || {}).v || '';
-  D.def = {
+  folha.def = {
     res: naPrincipal('resist[eê]ncias?(?: a dano)?|damage resistances?|resistances?'),
     imu: ['imunidades?(?: a (?:dano|condi[cç][oõ]es))?', '(?:damage|condition) immunit(?:y|ies)', 'immunities'].map(naPrincipal).filter(Boolean).join(', ')
   };
@@ -185,21 +185,21 @@ function leLinhaDeDinheiro({ put }, q) {
 }
 
 /* título que é a própria arma: "Rapieira. 1d8 + 4 (DES) de dano perfurante". true = a seção era isso */
-function leArmaNoTitulo(b, secao, linhas) {
+function leArmaNoTitulo(bloco, secao, linhas) {
   const dano = [...secao.t.matchAll(/(\d*d\d+)((?:\s*\+\s*\d+(?:\s*\([^)]*\))?)*)/g)].pop();
-  if (!dano || secao === b.principal || !/\bdano\b|damage|cortante|perfurante|contundente/i.test(secao.t)) return false;
+  if (!dano || secao === bloco.principal || !/\bdano\b|damage|cortante|perfurante|contundente/i.test(secao.t)) return false;
   const nome = secao.t.split(/[.:]\s|\s\d*d\d/)[0].trim();
   const parcelas = [...dano[2].matchAll(/\+\s*(\d+)(?:\s*\(([^)]*)\))?/g)];
   const doAtributo = parcelas.find(x => x[2]);
   const magico = parcelas.length > 1 ? soma(parcelas.filter(x => x !== doAtributo).map(x => +x[1])) : 0;
   const itens = linhas.filter(q => /^\d{1,3}\s*x?\s+\S.{2,45}$/.test(q.t));
   const notas = linhas.filter(q => !itens.includes(q) && /[a-z]/i.test(q.t)).map(q => q.t);
-  poeArmaDoBloco(b, {
+  poeArmaDoBloco(bloco, {
     name: nome + (magico && magico < 4 && !/\+\d/.test(nome) ? ' +' + magico : ''),
     damage: dano[1] + (parcelas.length ? '+' + soma(parcelas.map(x => +x[1])) : '') + ' ' + secao.t.slice(dano.index + dano[0].length),
     notes: (doAtributo && /des|dex/i.test(doAtributo[2]) ? 'Acuidade. ' : '') + notas.join(' ') + ' Dano: ' + secao.t.slice(nome.length).replace(/^[\s.:]+/, '')
   });
-  itens.forEach(q => poeItemDoBloco(b, q.t));
+  itens.forEach(q => poeItemDoBloco(bloco, q.t));
   return true;
 }
 
@@ -214,15 +214,15 @@ const ehInventario = (titulo, linhas) =>
   (/\t/.test(linhas[0].t) && COLUNA_DE_QUANTIDADE.test(linhas[0].t));
 
 /* tabela "Item / Quantidade" (colunas separadas por tab) ou uma lista simples */
-function leInventarioDoBloco(b, linhas) {
-  const { put } = b;
+function leInventarioDoBloco(bloco, linhas) {
+  const { put } = bloco;
   const cabecalho = linhas.findIndex(q => COLUNA_DE_QUANTIDADE.test(q.t) && /\t/.test(q.t));
   const titulos = cabecalho >= 0 ? linhas[cabecalho].t.split('\t') : [];
   const coluna = titulos.findIndex(x => /quantidade|qtd|qty|quantity/i.test(x));
   linhas.forEach((q, j) => {
     if (j === cabecalho) return;
     if (!(coluna > 0)) {
-      q.t.split(/\n/).forEach(x => poeItemDoBloco(b, x.replace(/\t/g, ' ')));
+      q.t.split(/\n/).forEach(x => poeItemDoBloco(bloco, x.replace(/\t/g, ' ')));
       return;
     }
     const celulas = q.t.split('\t');
@@ -245,18 +245,19 @@ function leInventarioDoBloco(b, linhas) {
     }
     const moeda = siglaDaMoeda(nome);
     if (moeda) put(moeda, quantidade);
-    else poeItemDoBloco(b, celulas[0], /\d/.test(quantidade) ? quantidade : '1');
+    else poeItemDoBloco(bloco, celulas[0], /\d/.test(quantidade) ? quantidade : '1');
   });
 }
 
 /* "Arco longo. +7 para acertar, 1d8+4+2 perfurante"; false = a linha não é um ataque */
-function leAtaqueDoBloco(b, q) {
-  const acerto = q.t.match(/([+−-]\d+)\s*(?:para\s+(?:acertar|atingir)|de acerto|no ataque|to hit)/i) || q.t.match(/(?:acerto|ataque|hit)\W{0,3}(\+\d+)/i);
-  const dano = q.t.match(/\d+d\d+(?:\s*[+−-]\s*\d+)?[^.;\n]*/);
+function leAtaqueDoBloco(b, linha) {
+  const acerto =
+    linha.t.match(/([+−-]\d+)\s*(?:para\s+(?:acertar|atingir)|de acerto|no ataque|to hit)/i) || linha.t.match(/(?:acerto|ataque|hit)\W{0,3}(\+\d+)/i);
+  const dano = linha.t.match(/\d+d\d+(?:\s*[+−-]\s*\d+)?[^.;\n]*/);
   if (!acerto || !dano) return false;
-  const comeco = q.t.split(/[.:]\s/)[0];
+  const comeco = linha.t.split(/[.:]\s/)[0];
   const propriedades = comeco.match(/\(([^)]*)\)/);
-  const nome = (q.rot || comeco).split(/\s+(?:ataque|acerto|dano|hit|attack)\b|,/i)[0].replace(/[.:\s]+$/, '');
+  const nome = (linha.rot || comeco).split(/\s+(?:ataque|acerto|dano|hit|attack)\b|,/i)[0].replace(/[.:\s]+$/, '');
   /* dano com vários bônus (1d8+4+2+2) vira um só (1d8+8) */
   const partes = dano[0].match(/^(\d+d\d+)((?:\s*[+−-]\s*\d+(?![d\d]))*)/);
   const bonus = partes ? soma([...partes[2].matchAll(/([+−-])\s*(\d+)/g)].map(m => (m[1] === '+' ? 1 : -1) * +m[2])) : 0;
@@ -264,29 +265,29 @@ function leAtaqueDoBloco(b, q) {
     name: nome.replace(/\s*\([^)]*\)/, ''),
     atkbonus: acerto[1].replace('−', '-'),
     damage: partes ? partes[1] + (bonus ? (bonus > 0 ? '+' : '') + bonus : '') : dano[0],
-    notes: (propriedades ? propriedades[1] + '. ' : '') + q.t.slice(comeco.length + 2).trim()
+    notes: (propriedades ? propriedades[1] + '. ' : '') + linha.t.slice(comeco.length + 2).trim()
   });
   return true;
 }
 
-function leSecaoDoBloco(b, secao, i) {
-  const { D, C, put, principal } = b;
+function leSecaoDoBloco(bloco, secao, i) {
+  const { D: folha, C: campos, put, principal } = bloco;
   const titulo = tiraAcentos(secao.t);
   const usos = secao.t.match(/(\d+)\s*\/\s*(\d+)/);
-  if (usos) D.usos.push({ t: titulo, a: +usos[1], b: +usos[2] });
-  let linhas = linhasQueSobraram(b.usadas, b.achadoDaCa, secao).filter(q => !leLinhaDeDinheiro(b, q));
-  if (leArmaNoTitulo(b, secao, linhas) || !linhas.length) return;
+  if (usos) folha.usos.push({ t: titulo, a: +usos[1], b: +usos[2] });
+  let linhas = linhasQueSobraram(bloco.usadas, bloco.achadoDaCa, secao).filter(q => !leLinhaDeDinheiro(bloco, q));
+  if (leArmaNoTitulo(bloco, secao, linhas) || !linhas.length) return;
   if (ehSecaoDeMagias(titulo, linhas)) {
-    leMagiasDaSecao(D, ORDINAIS, titulo, linhas);
+    leMagiasDaSecao(folha, ORDINAIS, titulo, linhas);
     return;
   }
   if (ehInventario(titulo, linhas)) {
-    leInventarioDoBloco(b, linhas);
+    leInventarioDoBloco(bloco, linhas);
     return;
   }
-  if (/^(acoes|acao|actions?|ataques?|attacks?|armas|weapons)( e .*)?$/.test(titulo)) linhas = linhas.filter(q => !leAtaqueDoBloco(b, q));
-  const deTracos = secao === principal || tituloEhAEspecie(C, secao) || /^(tracos|caracteristicas|habilidades)( d[aeo]s? .*)?$/.test(titulo);
-  if (deTracos) linhas = linhas.filter(q => leLinhaDeTraco(D, rotuloETexto, q));
+  if (/^(acoes|acao|actions?|ataques?|attacks?|armas|weapons)( e .*)?$/.test(titulo)) linhas = linhas.filter(q => !leAtaqueDoBloco(bloco, q));
+  const deTracos = secao === principal || tituloEhAEspecie(campos, secao) || /^(tracos|caracteristicas|habilidades)( d[aeo]s? .*)?$/.test(titulo);
+  if (deTracos) linhas = linhas.filter(q => leLinhaDeTraco(folha, rotuloETexto, q));
   if (!linhas.length) return;
   const texto = linhas.map(q => rotuloETexto(q.t, q.rot)).join('\n');
   if (/^(talentos?|feats?)$/.test(titulo)) put('talentos', texto, secao.t);
@@ -294,41 +295,41 @@ function leSecaoDoBloco(b, secao, i) {
 }
 
 /* lê a folha em bloco para D.c (os mesmos campos de um formulário); false = não parece uma ficha */
-function piBloco(D) {
-  if (!D.t.length) return false;
-  const secoes = secoesDoBloco(D);
+function piBloco(folha) {
+  if (!folha.t.length) return false;
+  const secoes = secoesDoBloco(folha);
   const linhas = secoes.flatMap(z => z.L.map(q => ({ z, q })));
   const usadas = new Set();
   const pega = (rotulo, so) => procuraRotuloNoBloco(linhas, usadas, rotulo, so);
   const ca = pega('classe de armadura|armou?r class|c\\.?a\\.?|ac');
   const pv = ca && pega('pontos de vida(?: m[aá]ximos)?|pv(?: m[aá]ximos?)?|(?:max(?:imum)? )?hit points|hp');
   if (!ca || !pv) return false;
-  const C = {};
+  const campos = {};
   /* o primeiro valor achado para um campo é o que vale */
   const put = (campo, valor, nome) => {
     const texto = String(valor == null ? '' : valor).trim();
-    if (texto && !C[campo]) C[campo] = { n: nome || campo, v: texto, r: '' };
+    if (texto && !campos[campo]) campos[campo] = { n: nome || campo, v: texto, r: '' };
   };
-  const b = { D, secoes, linhas, usadas, pega, put, C, principal: ca.z, achadoDaCa: ca, armas: 0, itens: 0 };
+  const bloco = { D: folha, secoes, linhas, usadas, pega, put, C: campos, principal: ca.z, achadoDaCa: ca, armas: 0, itens: 0 };
   const antes = ca.z.L.slice(0, ca.z.L.indexOf(ca.q)).filter(q => !/^\W*$/.test(q.t));
-  const { classe, subclasse } = classeDoBloco(b, antes);
+  const { classe, subclasse } = classeDoBloco(bloco, antes);
   if (!classe) return false;
   /* atributos: o valor fica embaixo do nome; ao lado dele, modificador e salvaguarda */
-  leTabelaDeAtributosDoBloco(D, ca, put);
-  if (ATRIBUTOS.filter(a => C[a]).length < 4) return false;
-  put('charactername', nomeNoBloco(b).replace(/\s+/g, ' '));
-  leEspecieETendencia(b, antes);
+  leTabelaDeAtributosDoBloco(folha, ca, put);
+  if (ATRIBUTOS.filter(a => campos[a]).length < 4) return false;
+  put('charactername', nomeNoBloco(bloco).replace(/\s+/g, ' '));
+  leEspecieETendencia(bloco, antes);
   put('class', classe);
   put('subclass', subclasse);
   put('ac', ca.v);
   put('hpmax', pv.v);
-  leRotulosDoBloco(b);
-  leProficienciasDoBloco(b);
-  leCdDeMagia(b);
-  D.mag = [];
-  D.usos = [];
-  secoes.forEach((secao, i) => leSecaoDoBloco(b, secao, i));
-  D.c = C;
-  D.bloco = 1;
+  leRotulosDoBloco(bloco);
+  leProficienciasDoBloco(bloco);
+  leCdDeMagia(bloco);
+  folha.mag = [];
+  folha.usos = [];
+  secoes.forEach((secao, i) => leSecaoDoBloco(bloco, secao, i));
+  folha.c = campos;
+  folha.bloco = 1;
   return true;
 }

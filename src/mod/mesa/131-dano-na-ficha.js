@@ -16,24 +16,24 @@ function numeroParaTodos(token, txt, cor) {
 }
 
 /* Forma Selvagem de 2014: a fera tem PV próprios. Devolve o dano que passa para o druida (null = a forma aguentou tudo) */
-function danoNaFormaSelvagem(token, v, de) {
+function danoNaFormaSelvagem(token, dano, de) {
   const ficha = minhaFicha();
   const fera = ficha && ficha.sis === '2014' && ficha.forma && window.BESTAS && window.BESTAS[ficha.forma.i];
-  if (!fera || !(v > 0)) return v;
+  if (!fera || !(dano > 0)) return dano;
   const [nome, , , , pvMaximo] = fera;
   const pvDaForma = +ficha.forma.pv || 0;
-  if (v < pvDaForma) {
-    ficha.forma.pv = pvDaForma - v;
+  if (dano < pvDaForma) {
+    ficha.forma.pv = pvDaForma - dano;
     fichaMudouNaMesa(ficha);
-    numeroParaTodos(token, '−' + v, '#ef4444');
+    numeroParaTodos(token, '−' + dano, '#ef4444');
     mostraRolagem({
       label: 'Dano na forma de ' + nome + (de ? ' · de ' + de : ''),
-      total: '−' + v,
+      total: '−' + dano,
       det: esc(nome + ': ' + ficha.forma.pv + '/' + pvMaximo + ' PV')
     });
     return null;
   }
-  const resto = v - pvDaForma;
+  const resto = dano - pvDaForma;
   ficha.forma = null;
   salvaFicha(ficha);
   formaNoToken(ficha, null);
@@ -117,24 +117,24 @@ function cdDaConcentracao(ficha, dano) {
 }
 
 /* dano (ou cura) v do tipo dado na minha ficha. critico: veio de um crítico · ataque: dados de quem atacou (nl: não letal) */
-function danoNaFicha(token, v, tipo, de, cura, critico, ataque) {
+function danoNaFicha(token, dano, tipo, de, cura, critico, ataque) {
   const doCyberpunk = minhaFicha();
   if (doCyberpunk && ehCpr(doCyberpunk)) {
-    if (!cura && ataque && ataque.cp) return cpDanoAtaqueFicha(token, doCyberpunk, v, de, ataque.cp);
-    return cpDanoNaFicha(token, doCyberpunk, v, de, cura);
+    if (!cura && ataque && ataque.cp) return cpDanoAtaqueFicha(token, doCyberpunk, dano, de, ataque.cp);
+    return cpDanoNaFicha(token, doCyberpunk, dano, de, cura);
   }
-  if (!cura) v = danoNaFormaSelvagem(token, v, de);
-  if (v === null) return;
-  if (cura && tipo === 'temp') return recebePvTemporario(token, v, de);
-  if (!cura && reacaoSegura(token, v, tipo, de, critico, ataque)) return;
+  if (!cura) dano = danoNaFormaSelvagem(token, dano, de);
+  if (dano === null) return;
+  if (cura && tipo === 'temp') return recebePvTemporario(token, dano, de);
+  if (!cura && reacaoSegura(token, dano, tipo, de, critico, ataque)) return;
   const ficha = minhaFicha();
   if (ficha && cura && (ficha.morte || {}).f >= 3 && curaMorto(token, de)) return;
   if (!ficha) {
-    avisaNaMesa('Recebeu ' + v + ' de ' + (cura ? 'cura' : 'dano') + ', mas escolha seu personagem na sessão para aplicar.');
+    avisaNaMesa('Recebeu ' + dano + ' de ' + (cura ? 'cura' : 'dano') + ', mas escolha seu personagem na sessão para aplicar.');
     return;
   }
   const contas = calcula(ficha);
-  const { v: valor, notas } = cura ? { v, notas: [] } : danoQuePassa(token, ficha, contas, v, tipo);
+  const { v: valor, notas } = cura ? { v: dano, notas: [] } : danoQuePassa(token, ficha, contas, dano, tipo);
   ficha.pv = ficha.pv || { atual: contas.pv, temp: 0 };
   const fotoDeAntes = fichaFoto(ficha);
   const pvDeAntes = +ficha.pv.atual || 0;

@@ -15,12 +15,19 @@ function danosDoLadino({ ficha, v14 }, add) {
 }
 
 function danosDoBarbaro({ ficha, v14 }, add) {
-  const n = nivelNaClasse(ficha, 'barbaro');
-  if (!n) return;
-  const b = n >= 16 ? 4 : n >= 9 ? 3 : 2;
-  const s = subclasseDe(ficha, 'barbaro');
-  add({ id: 'furia', n: 'Fúria', e: String(b), w: W => W.forca, liga: 'furia', q: 'enquanto estiver em fúria · ataques com Força · gasta 1 Fúria ao ligar' });
-  if (n >= 2)
+  const nivel = nivelNaClasse(ficha, 'barbaro');
+  if (!nivel) return;
+  const bonus = nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2;
+  const subclasse = subclasseDe(ficha, 'barbaro');
+  add({
+    id: 'furia',
+    n: 'Fúria',
+    e: String(bonus),
+    w: W => W.forca,
+    liga: 'furia',
+    q: 'enquanto estiver em fúria · ataques com Força · gasta 1 Fúria ao ligar'
+  });
+  if (nivel >= 2)
     add({
       id: 'descuid',
       n: 'Ataque Descuidado',
@@ -29,11 +36,12 @@ function danosDoBarbaro({ ficha, v14 }, add) {
       w: W => W.forca,
       q: 'no seu turno · vantagem nos ataques com Força; ataques contra você têm vantagem até o seu próximo turno'
     });
-  if (!v14 && s === 'furioso' && n >= 3) add({ id: 'frenesi', n: 'Frenesi', e: b + 'd6', w: W => W.forca, q: '1×/turno, em fúria e usando Ataque Descuidado' });
-  if (s === 'fanatico' && n >= 3)
-    add({ id: 'fanatico', n: 'Fúria Divina', e: '1d6+' + Math.floor(n / 2), q: 'primeiro acerto do turno em fúria · necrótico ou radiante' });
-  if (!v14 && n >= 9)
-    add({ id: 'brutal', n: 'Golpe Brutal', e: (n >= 17 ? 2 : 1) + 'd10', w: W => W.forca, q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno' });
+  if (!v14 && subclasse === 'furioso' && nivel >= 3)
+    add({ id: 'frenesi', n: 'Frenesi', e: bonus + 'd6', w: W => W.forca, q: '1×/turno, em fúria e usando Ataque Descuidado' });
+  if (subclasse === 'fanatico' && nivel >= 3)
+    add({ id: 'fanatico', n: 'Fúria Divina', e: '1d6+' + Math.floor(nivel / 2), q: 'primeiro acerto do turno em fúria · necrótico ou radiante' });
+  if (!v14 && nivel >= 9)
+    add({ id: 'brutal', n: 'Golpe Brutal', e: (nivel >= 17 ? 2 : 1) + 'd10', w: W => W.forca, q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno' });
 }
 
 function danosDoPaladino({ ficha, v14, tem }, add) {
@@ -92,34 +100,35 @@ function danosDoClerigoEDoDruida({ ficha, v14 }, add) {
 }
 
 function danosDoPatrulheiro({ ficha, v14 }, add) {
-  const n = nivelNaClasse(ficha, 'patrulheiro');
-  const s = subclasseDe(ficha, 'patrulheiro');
-  if (n && temOpcionalDeClasse(ficha, 'patrulheiro', 'inimfav'))
+  const nivel = nivelNaClasse(ficha, 'patrulheiro');
+  const subclasse = subclasseDe(ficha, 'patrulheiro');
+  if (nivel && temOpcionalDeClasse(ficha, 'patrulheiro', 'inimfav'))
     add({
       id: 'inimfav',
       n: 'Inimigo Favorecido',
-      e: n >= 14 ? '1d8' : n >= 6 ? '1d6' : '1d4',
+      e: nivel >= 14 ? '1d8' : nivel >= 6 ? '1d6' : '1d4',
       q: '1×/turno contra o alvo marcado · gaste um uso em Recursos ao marcar'
     });
-  if (n < 3) return;
-  if (s === 'cacador' && (!v14 || ((ficha.esc || {}).cacador14 || []).includes('colossos')))
+  if (nivel < 3) return;
+  if (subclasse === 'cacador' && (!v14 || ((ficha.esc || {}).cacador14 || []).includes('colossos')))
     add({ id: 'colosso', n: 'Matador de Colossos', e: '1d8', q: '1×/turno, alvo já ferido' });
-  if (s === 'sombrio')
+  if (subclasse === 'sombrio')
     add(
       v14
-        ? { id: 'terrivel', n: 'Golpe Terrível', e: n >= 11 ? '2d8' : '2d6', q: '1×/turno · psíquico · gaste um uso em Recursos' }
+        ? { id: 'terrivel', n: 'Golpe Terrível', e: nivel >= 11 ? '2d8' : '2d6', q: '1×/turno · psíquico · gaste um uso em Recursos' }
         : {
             id: 'terrivel',
             n: 'Golpe Terrível',
-            e: n >= 11 ? '2d8' : '2d6',
+            e: nivel >= 11 ? '2d8' : '2d6',
             gasta: 'sb_terr',
-            efx: n >= 11 ? 'rajada' : '', // Rajada do Perseguidor (11º): Golpe Súbito ou Medo em Massa
+            efx: nivel >= 11 ? 'rajada' : '', // Rajada do Perseguidor (11º): Golpe Súbito ou Medo em Massa
             q: '1×/turno · psíquico · gasta 1 uso ao rolar o dano e desliga sozinho'
           }
     );
-  if (!v14 && s === 'feerico') add({ id: 'temiveis', n: 'Golpes Temíveis', e: n >= 11 ? '1d6' : '1d4', q: '1×/turno, ao acertar com arma · psíquico' });
-  if (s === 'exterminador') add({ id: 'presa', n: 'Presa do Exterminador', e: '1d6', q: '1×/turno contra a presa' });
-  if (s === 'horizonte') add({ id: 'planar', n: 'Guerreiro Planar', e: (n >= 11 ? 2 : 1) + 'd8', q: '1×/turno · energia' });
+  if (!v14 && subclasse === 'feerico')
+    add({ id: 'temiveis', n: 'Golpes Temíveis', e: nivel >= 11 ? '1d6' : '1d4', q: '1×/turno, ao acertar com arma · psíquico' });
+  if (subclasse === 'exterminador') add({ id: 'presa', n: 'Presa do Exterminador', e: '1d6', q: '1×/turno contra a presa' });
+  if (subclasse === 'horizonte') add({ id: 'planar', n: 'Guerreiro Planar', e: (nivel >= 11 ? 2 : 1) + 'd8', q: '1×/turno · energia' });
 }
 
 /* Mão do Dano do Guerreiro da Misericórdia (monge 3º; 2014 no Tasha): 1 ponto, dado de Artes Marciais + SAB necrótico.
@@ -190,9 +199,9 @@ function danosDeTalentos({ contas, feat }, add) {
 
 /* bônus no ataque / vantagem (Canalizar Divindade e afins) */
 function bonusDeAtaqueDeClasse({ ficha, contas, v14 }, add) {
-  const n = nivelNaClasse(ficha, 'paladino');
-  const s = subclasseDe(ficha, 'paladino');
-  if (n >= 3 && s === 'devocao')
+  const nivel = nivelNaClasse(ficha, 'paladino');
+  const subclasse = subclasseDe(ficha, 'paladino');
+  if (nivel >= 3 && subclasse === 'devocao')
     add({
       id: 'armasag',
       n: 'Arma Sagrada',
@@ -206,7 +215,7 @@ function bonusDeAtaqueDeClasse({ ficha, contas, v14 }, add) {
         comSinal(Math.max(1, contas.m.car)) +
         ') no acerto · gasta 1 Canalizar Divindade ao ligar · a arma pode causar dano radiante'
     });
-  if (n >= 3 && s === 'vinganca')
+  if (nivel >= 3 && subclasse === 'vinganca')
     add({
       id: 'votoini',
       n: 'Voto de Inimizade',
@@ -215,7 +224,7 @@ function bonusDeAtaqueDeClasse({ ficha, contas, v14 }, add) {
       liga: 'canal_p',
       q: '1 minuto · vantagem nos ataques contra o alvo do voto · gasta 1 Canalizar Divindade ao ligar'
     });
-  if (n >= 3 && s === 'conquista')
+  if (nivel >= 3 && subclasse === 'conquista')
     add({
       id: 'golpecq',
       n: 'Golpe Guiado',

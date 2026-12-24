@@ -13,8 +13,8 @@ function redNome(f) {
   return (f.redD && f.redD.n) || 'Redução de dano';
 }
 /* ao cair a 0 sem morrer na hora: Resistência Implacável e Fúria Implacável */
-function salvaguardaOpcoes(ficha, contas, at, r, ja) {
-  const O = [],
+function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
+  const opcoes = [],
     v14 = ficha.sis === '2014',
     recursos = recursosDaFicha(ficha, contas),
     L = opcoesDeFeitico(ficha),
@@ -25,19 +25,23 @@ function salvaguardaOpcoes(ficha, contas, at, r, ja) {
       return z && z.max - (+(ficha.res || {})[z.id] || 0) > 0 ? z : null;
     },
     de = (n, d, o) => {
-      if (!ja.has(n) && modoDaReacao(ficha, n) !== 'n') O.push({ n, d, ...o });
+      if (!ja.has(n) && modoDaReacao(ficha, n) !== 'n') opcoes.push({ n, d, ...o });
     };
-  let z;
-  if ((z = res(/^Indomável/i))) {
+  let recurso;
+  if ((recurso = res(/^Indomável/i))) {
     const b = v14 ? 0 : nivelNaClasse(ficha, 'guerreiro');
-    de('Indomável', 'rola de novo' + (b ? ' e soma ' + b : '') + ' · vale o novo resultado · ' + (z.max - (+(ficha.res || {})[z.id] || 0)) + ' uso(s)', {
-      res: z.id,
-      de_novo: 1,
-      b
-    });
+    de(
+      'Indomável',
+      'rola de novo' + (b ? ' e soma ' + b : '') + ' · vale o novo resultado · ' + (recurso.max - (+(ficha.res || {})[recurso.id] || 0)) + ' uso(s)',
+      {
+        res: recurso.id,
+        de_novo: 1,
+        b
+      }
+    );
   }
-  if ((v14 ? tem(/^Alma de Diamante$/i) : tem(/^Sobrevivente Disciplinado$/i)) && (z = res(/^Pontos de (Ki|Foco)/i)))
-    de(v14 ? 'Alma de Diamante' : 'Sobrevivente Disciplinado', 'rola de novo · gasta 1 ponto · vale o novo resultado', { res: z.id, de_novo: 1 });
+  if ((v14 ? tem(/^Alma de Diamante$/i) : tem(/^Sobrevivente Disciplinado$/i)) && (recurso = res(/^Pontos de (Ki|Foco)/i)))
+    de(v14 ? 'Alma de Diamante' : 'Sobrevivente Disciplinado', 'rola de novo · gasta 1 ponto · vale o novo resultado', { res: recurso.id, de_novo: 1 });
   if ((ficha.dmgX || {}).furia && tem(/^Foco Fanático$/i) && rx.fanat !== (+(ficha.res || {}).furia || 0))
     de(
       'Foco Fanático',
@@ -48,18 +52,18 @@ function salvaguardaOpcoes(ficha, contas, at, r, ja) {
         b: v14 ? 0 : nivelNaClasse(ficha, 'barbaro') >= 16 ? 4 : nivelNaClasse(ficha, 'barbaro') >= 9 ? 3 : 2
       }
     );
-  if (tem(/^Sorte do (Sombrio|Próprio Obscuro)$/i) && (+rx.sombrio || 0) < (v14 ? 1 : Math.max(1, contas.m.car)) && r.tot + 10 >= r.cd)
-    de('Sorte do Sombrio', 'soma 1d10 ao total ' + r.tot, { rx: ['sombrio', (+rx.sombrio || 0) + 1], soma: '1d10' });
+  if (tem(/^Sorte do (Sombrio|Próprio Obscuro)$/i) && (+rx.sombrio || 0) < (v14 ? 1 : Math.max(1, contas.m.car)) && teste.tot + 10 >= teste.cd)
+    de('Sorte do Sombrio', 'soma 1d10 ao total ' + teste.tot, { rx: ['sombrio', (+rx.sombrio || 0) + 1], soma: '1d10' });
   // Sortudo: em 2014 rola mais um d20 depois de ver; em 2024 dá vantagem (na prática, o mesmo: mais um d20, vale o maior)
-  if (temTalento(ficha, v14 ? ['sortudo14'] : ['sortudo']) && (z = res(/^Pontos de Sorte/i)))
-    de('Sortudo', 'rola mais um d20 · vale o maior · gasta 1 ponto de sorte', { res: z.id, de_novo: 1, maior: 1 });
+  if (temTalento(ficha, v14 ? ['sortudo14'] : ['sortudo']) && (recurso = res(/^Pontos de Sorte/i)))
+    de('Sortudo', 'rola mais um d20 · vale o maior · gasta 1 ponto de sorte', { res: recurso.id, de_novo: 1, maior: 1 });
   // Presságio (Adivinhação): troca o d20 por um valor guardado no descanso longo
-  for (const v of [...new Set(pressagioLivres(ficha))]) if (v > r.n) de(nomeDoPressagio(ficha) + ' (' + v + ')', 'o d20 vira ' + v, { pressagio: v });
+  for (const v of [...new Set(pressagioLivres(ficha))]) if (v > teste.n) de(nomeDoPressagio(ficha) + ' (' + v + ')', 'o d20 vira ' + v, { pressagio: v });
   // Matador de Magos (2024), Mente Protegida: transforma uma falha de Inteligência, Sabedoria ou Carisma em sucesso
-  if (!v14 && ['int', 'sab', 'car'].includes(at) && temTalento(ficha, ['matamagos']) && (z = res(/^Mente Protegida/i)))
-    de('Mente Protegida', 'passa na salvaguarda · 1× por descanso', { res: z.id, passa: 1 });
+  if (!v14 && ['int', 'sab', 'car'].includes(at) && temTalento(ficha, ['matamagos']) && (recurso = res(/^Mente Protegida/i)))
+    de('Mente Protegida', 'passa na salvaguarda · 1× por descanso', { res: recurso.id, passa: 1 });
   if (!v14 && ficha.insp) de('Inspiração Heroica', 'rola o d20 de novo · vale o novo resultado', { insp: 1, de_novo: 1 });
-  if (!v14 && tem(/^Golpe de Sorte$/i) && !rx.golpe && 20 + r.b >= r.cd) de('Golpe de Sorte', 'o d20 vira 20', { rx: ['golpe', 1], vinte: 1 });
-  return O;
+  if (!v14 && tem(/^Golpe de Sorte$/i) && !rx.golpe && 20 + teste.b >= teste.cd) de('Golpe de Sorte', 'o d20 vira 20', { rx: ['golpe', 1], vinte: 1 });
+  return opcoes;
 }
 /* aliados: Lampejo de Genialidade e Contraencanto */

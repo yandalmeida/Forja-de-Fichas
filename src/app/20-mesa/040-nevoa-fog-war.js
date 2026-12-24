@@ -13,57 +13,57 @@ const DESFAZER_K = {
   max: 'PV máximos',
   ca: 'CA'
 };
-function desfazerTexto(E_) {
-  const P = [];
-  if (E_.ini) P.push('Turno: ' + E_.ini.de + ' → ' + E_.ini.pa);
-  const ids = [...new Set(E_.it.map(i => i.id))];
+function desfazerTexto(registro) {
+  const partes = [];
+  if (registro.ini) partes.push('Turno: ' + registro.ini.de + ' → ' + registro.ini.pa);
+  const ids = [...new Set(registro.it.map(i => i.id))];
   ids.forEach(id => {
-    const lista = E_.it.filter(i => i.id === id),
-      q = [],
-      g = k => lista.find(i => i.k === k);
-    const hp = g('hp'),
-      te = g('temp'),
-      co = g('cond'),
-      ef = g('efs');
+    const lista = registro.it.filter(i => i.id === id),
+      pvs = [],
+      doTipo = k => lista.find(i => i.k === k);
+    const hp = doTipo('hp'),
+      te = doTipo('temp'),
+      co = doTipo('cond'),
+      ef = doTipo('efs');
     if (hp) {
       const v = (+hp.d || 0) - (+hp.a || 0);
-      q.push(hp.a === undefined ? 'PV definidos' : (v < 0 ? '−' + -v : '+' + v) + ' PV');
+      pvs.push(hp.a === undefined ? 'PV definidos' : (v < 0 ? '−' + -v : '+' + v) + ' PV');
     }
     if (te && !hp) {
       const v = (+te.d || 0) - (+te.a || 0);
-      q.push((v < 0 ? '−' + -v : '+' + v) + ' PV temp.');
+      pvs.push((v < 0 ? '−' + -v : '+' + v) + ' PV temp.');
     }
     if (co) {
       const a = co.a || [],
         d = co.d || [];
-      d.filter(k => !a.includes(k)).forEach(k => q.push('+ ' + nomeDaCondicao(k)));
-      a.filter(k => !d.includes(k)).forEach(k => q.push('− ' + nomeDaCondicao(k)));
+      d.filter(k => !a.includes(k)).forEach(k => pvs.push('+ ' + nomeDaCondicao(k)));
+      a.filter(k => !d.includes(k)).forEach(k => pvs.push('− ' + nomeDaCondicao(k)));
     } else if (ef) {
       const a = ef.a || [],
         d = ef.d || [],
         n = d.filter(e => !a.some(x => x.id === e.id)),
         s_ = a.filter(e => !d.some(x => x.id === e.id));
-      n.forEach(e => q.push('+ ' + e.n));
-      s_.forEach(e => q.push('− ' + e.n));
-      if (!n.length && !s_.length && !E_.ini) q.push('efeitos');
+      n.forEach(e => pvs.push('+ ' + e.n));
+      s_.forEach(e => pvs.push('− ' + e.n));
+      if (!n.length && !s_.length && !registro.ini) pvs.push('efeitos');
     }
-    if (g('x') || g('y')) q.push('moveu');
-    if (g('tam')) q.push('tamanho');
-    if (g('oculto')) q.push(g('oculto').d ? 'ocultou' : 'mostrou');
-    if (!q.length) {
+    if (doTipo('x') || doTipo('y')) pvs.push('moveu');
+    if (doTipo('tam')) pvs.push('tamanho');
+    if (doTipo('oculto')) pvs.push(doTipo('oculto').d ? 'ocultou' : 'mostrou');
+    if (!pvs.length) {
       const o = [...new Set(lista.map(i => DESFAZER_K[i.k] || 'alteração'))];
-      if (!E_.ini) q.push(o.slice(0, 2).join(', '));
+      if (!registro.ini) pvs.push(o.slice(0, 2).join(', '));
     }
-    if (q.length) P.push(lista[0].nm + ': ' + q.slice(0, 3).join(', '));
+    if (pvs.length) partes.push(lista[0].nm + ': ' + pvs.slice(0, 3).join(', '));
   });
-  E_.pc.forEach(x => P.push(x.nm + ': ' + (x.cura ? '+' : '−') + x.v + ' PV'));
-  return P.slice(0, 3).join(' · ') + (P.length > 3 ? ' · mais ' + (P.length - 3) : '') || 'Alteração';
+  registro.pc.forEach(x => partes.push(x.nm + ': ' + (x.cura ? '+' : '−') + x.v + ' PV'));
+  return partes.slice(0, 3).join(' · ') + (partes.length > 3 ? ' · mais ' + (partes.length - 3) : '') || 'Alteração';
 }
 const desfazerUltimo = () =>
   SESSAO && SESSAO.souMestre && DESFAZER_DO_MESTRE.sid === SESSAO.id ? DESFAZER_DO_MESTRE.L[DESFAZER_DO_MESTRE.L.length - 1] : null;
 function desfazerVolta(n) {
   if (!SESSAO || !SESSAO.souMestre || OBJETOS_DA_MESA.avz) return;
-  const F_ = [];
+  const falhas = [];
   let perd = [];
   for (let i = 0; i < (n || 1); i++) {
     const E_ = desfazerUltimo();
@@ -71,23 +71,23 @@ function desfazerVolta(n) {
     DESFAZER_DO_MESTRE.L.pop();
     perd = perd.concat(desfazerAplica(E_, true));
     desfazNoResumo(E_);
-    F_.push(E_);
+    falhas.push(E_);
   }
-  if (!F_.length) {
+  if (!falhas.length) {
     avisaNaMesa('↶ Nada para desfazer.');
     return;
   }
   desenhaDesfazerDoMestre();
   const texto =
       '↶ Desfeito: ' +
-      esc(F_.length > 1 ? F_.length + ' mudanças' : desfazerTexto(F_[0])) +
+      esc(falhas.length > 1 ? falhas.length + ' mudanças' : desfazerTexto(falhas[0])) +
       (perd.length ? ` <small>(não deu: ${esc([...new Set(perd)].join(', '))})</small>` : ''),
-    pode = F_.every(E_ => !E_.pc.length && !E_.objs.length);
+    pode = falhas.every(E_ => !E_.pc.length && !E_.objs.length);
   desfaz(
     texto,
     () => {
       if (!pode) return;
-      [...F_].reverse().forEach(E_ => {
+      [...falhas].reverse().forEach(E_ => {
         desfazerAplica(E_, false);
         E_.t = 0;
         DESFAZER_DO_MESTRE.L.push(E_);

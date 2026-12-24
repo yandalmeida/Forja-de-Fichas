@@ -205,19 +205,19 @@ const opcoesComSelo = (L, sel, ficha) => {
       .map(([nome, lista]) => `<optgroup label="${nome}">${opcoes(lista)}</optgroup>`)
       .join('');
   }
-  const G = { of: [], ua: [], hb: [], meu: [] };
-  L.forEach(([k, v]) => G[v.pk === 'hb' ? 'meu' : seloDe(v.pk)].push([k, v]));
+  const grupos = { of: [], ua: [], hb: [], meu: [] };
+  L.forEach(([k, v]) => grupos[v.pk === 'hb' ? 'meu' : seloDe(v.pk)].push([k, v]));
   return [
     ['of', 'Oficial'],
     ['ua', 'Teste (Unearthed Arcana e Plane Shift)'],
     ['hb', 'Homebrew (não oficial)'],
     ['meu', 'Suas criações']
   ]
-    .filter(([g]) => G[g].length)
+    .filter(([g]) => grupos[g].length)
     .map(
       ([g, n]) =>
         `<optgroup label="${n}">` +
-        G[g]
+        grupos[g]
           .map(
             ([k, v]) =>
               `<option value="${k}"${k === sel ? ' selected' : ''}>` +
@@ -371,29 +371,29 @@ const NOMES_DE_PACOTES_OPCIONAIS = [
   'mc',
   'yan'
 ]; // pacotes opcionais no sistema 2024
-function carregaPacote(P) {
-  if (!P) return;
-  const ad = P.nativo2024 ? l => l : l => (l < 3 ? 3 : l);
-  for (const cl in P.sub) {
+function carregaPacote(pacote) {
+  if (!pacote) return;
+  const ad = pacote.nativo2024 ? l => l : l => (l < 3 ? 3 : l);
+  for (const cl in pacote.sub) {
     REGRAS_DND.SUB[cl] = REGRAS_DND.SUB[cl] || {};
-    for (const k in P.sub[cl]) {
-      const s = P.sub[cl][k];
-      const fx = s.fx ? JSON.parse(JSON.stringify(s.fx)) : null;
+    for (const k in pacote.sub[cl]) {
+      const subclasse = pacote.sub[cl][k];
+      const fx = subclasse.fx ? JSON.parse(JSON.stringify(subclasse.fx)) : null;
       if (fx) for (const q in fx) if (Array.isArray(fx[q])) fx[q][0] = ad(fx[q][0]);
-      REGRAS_DND.SUB[cl][P.id + '_' + k] = {
-        n: s.n,
-        pk: P.id,
+      REGRAS_DND.SUB[cl][pacote.id + '_' + k] = {
+        n: subclasse.n,
+        pk: pacote.id,
         fx,
-        f: s.f.filter(x => P.nativo2024 || !(cl === 'clerigo' && x[0] === 8)).map(x => [ad(x[0]), x[1], x[2]]),
-        mag: s.mag
-          ? Object.entries(s.mag).reduce((M, [l, v]) => {
+        f: subclasse.f.filter(x => pacote.nativo2024 || !(cl === 'clerigo' && x[0] === 8)).map(x => [ad(x[0]), x[1], x[2]]),
+        mag: subclasse.mag
+          ? Object.entries(subclasse.mag).reduce((M, [l, v]) => {
               const q = ad(+l);
               M[q] = [...(M[q] || []), ...v];
               return M;
             }, {})
           : undefined,
-        ...(s.terr ? { terr: s.terr } : {}),
-        rs: (s.rs || []).map(r => ({ ...r, nv: ad(r.nv || 3) }))
+        ...(subclasse.terr ? { terr: subclasse.terr } : {}),
+        rs: (subclasse.rs || []).map(r => ({ ...r, nv: ad(r.nv || 3) }))
       };
     }
   }
@@ -406,9 +406,9 @@ carregaPacote({ id: 'phb14', nativo2024: true, sub: PHB_2014.SUB });
 for (const k in PHB_2014.TAL) TALENTOS_E_ITENS.T[k] = { ...PHB_2014.TAL[k], pk: 'phb14' };
 const magiaDoCatalogo = (ficha, n) => {
   const k = String(n).toLowerCase(),
-    d = MAGIAS_DND.porNome[k],
-    o = ficha && ficha.sis === '2014' && PHB_2014.MAG[k];
-  if (!d && ficha && ficha.magias) {
+    oficial = MAGIAS_DND.porNome[k],
+    de2014 = ficha && ficha.sis === '2014' && PHB_2014.MAG[k];
+  if (!oficial && ficha && ficha.magias) {
     const magia = ficha.magias.find(x => x.def && String(x.nome).toLowerCase() === k);
     if (magia)
       return {
@@ -425,7 +425,7 @@ const magiaDoCatalogo = (ficha, n) => {
         dado: magia.def.dado || magia.dano || ''
       };
   }
-  return d && o ? { ...d, ...o } : d;
+  return oficial && de2014 ? { ...oficial, ...de2014 } : oficial;
 };
 /* pacotes do SW5e (pk 'sw5e...') só valem em fichas de SW5e (f.mundo==='sw5e'), e só eles valem nelas (ehSw em 070-sistema-regras) */
 const ehPacoteSw = pk => /^sw5e/.test(pk || '');

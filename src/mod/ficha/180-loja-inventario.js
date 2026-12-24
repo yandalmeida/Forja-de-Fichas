@@ -11,7 +11,7 @@ const CATEGORIAS_DA_LOJA = [
 ];
 const RARIDADES_DA_LOJA = ['comum', 'incomum', 'raro', 'muito raro', 'lendário'];
 function lojaHTML(ficha) {
-  const M = moedasDaFicha(ficha);
+  const moedas = moedasDaFicha(ficha);
   return (
     `<div class="loja"><div class="lj-top">` +
     `<div><h3>💰 Loja</h3><small class="mute">${esc(ficha.nome || 'Personagem')}</small></div>` +
@@ -24,7 +24,7 @@ function lojaHTML(ficha) {
           ['pc', '#c47a3d']
         ]
     )
-      .map(([k, c, rot]) => `<span class="lj-moeda" style="--c:${c}"><i></i>${M[k]} ${rot || k}</span>`)
+      .map(([k, c, rot]) => `<span class="lj-moeda" style="--c:${c}"><i></i>${moedas[k]} ${rot || k}</span>`)
       .join('') +
     `</div><button class="x" data-a="fechamodal" aria-label="Fechar a loja">✕</button></div>\n <div class="lj-filt">` +
     `<input id="lj-q" type="search" placeholder="` +

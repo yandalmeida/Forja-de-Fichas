@@ -26,17 +26,17 @@ async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
     go();
     return;
   }
-  const r = R.r,
+  const resposta = R.r,
     E = MAPA.toks.get(R.e),
     quem = E ? nomeVisto(E) : '?',
     nm = infoDoToken(token).nome;
   let parou,
     tot = '✖',
     det;
-  if (r.sis === '2014') {
-    parou = !!r.ok;
-    det = r.det;
-    if (r.t != null) tot = r.t;
+  if (resposta.sis === '2014') {
+    parou = !!resposta.ok;
+    det = resposta.det;
+    if (resposta.t != null) tot = resposta.t;
   } else {
     const V = vantagemNoTeste(token, 'sv', 'con'),
       D = rolaDadosExtras(V.dd),
@@ -46,17 +46,18 @@ async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
       n = m > 0 ? Math.max(a, b) : Math.min(a, b),
       md = salvaguardaDeCon(token) + V.pen;
     tot = n + md + D.v;
-    parou = !(tot >= +r.dc);
-    det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${comSinal(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+r.dc}`;
+    parou = !(tot >= +resposta.dc);
+    det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${comSinal(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+resposta.dc}`;
   }
-  const texto = (parou ? nome + ' foi interrompida' : nome + ' segue normalmente') + (parou && r.sis !== '2014' ? ' e o espaço de magia não foi gasto' : '');
+  const texto =
+    (parou ? nome + ' foi interrompida' : nome + ' segue normalmente') + (parou && resposta.sis !== '2014' ? ' e o espaço de magia não foi gasto' : '');
   publicaNaMesa({ label: quem + ' · ⚡ Contramágica contra ' + nome, total: tot, det: esc(det + ' · ' + texto) });
   if (!parou) {
     avisaNaMesa('✦ ' + quem + ' tentou Contramágica: ' + texto + '.');
     go();
     return;
   }
-  perde(r.sis !== '2014');
+  perde(resposta.sis !== '2014');
   mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: `${esc(det)}<br><b>${esc(texto)}.</b>`, mudo: 1 });
 }
 const esperasDaReacao = new Map();
@@ -66,15 +67,15 @@ function monstroMagias(m) {
   for (const g of ['ac', 'tr', 'bo', 're'])
     for (const x of m[g] || []) {
       if (!/conjura/i.test(x.n || '') || !/:/.test(x.t || '')) continue;
-      const s = String(x.t).replace(/<[^>]+>/g, ' ');
-      if (MODELOS_DE_MONSTRO.has(s)) return MODELOS_DE_MONSTRO.get(s);
-      const cd = +(s.match(/CD[^\d.;:]{0,60}(\d+)/i) || [])[1] || 0,
-        ak = +(s.match(/\+\s?(\d+)[^.;:)]{0,20}(?:acertar|ataque|atingir)/i) || [])[1] || (cd ? cd - 8 : 0),
+      const texto = String(x.t).replace(/<[^>]+>/g, ' ');
+      if (MODELOS_DE_MONSTRO.has(texto)) return MODELOS_DE_MONSTRO.get(texto);
+      const cd = +(texto.match(/CD[^\d.;:]{0,60}(\d+)/i) || [])[1] || 0,
+        ak = +(texto.match(/\+\s?(\d+)[^.;:)]{0,20}(?:acertar|ataque|atingir)/i) || [])[1] || (cd ? cd - 8 : 0),
         lista = [];
       const re = /(à vontade|(\d+)\s*\/\s*dia(?:\s*cada)?|(\d)º\s*(?:nível|círculo)\s*(?:\((\d+) espaços?\))?)[^:—•\n]{0,30}:/gi,
-        M = [...s.matchAll(re)];
-      M.forEach((k, j) => {
-        const tr = s.slice(k.index + k[0].length, j + 1 < M.length ? M[j + 1].index : undefined).split(/\n|•|\.\s+[A-ZÁÉÍÓÚ]/)[0];
+        M = [...texto.matchAll(re)];
+      M.forEach((trecho, j) => {
+        const tr = texto.slice(trecho.index + trecho[0].length, j + 1 < M.length ? M[j + 1].index : undefined).split(/\n|•|\.\s+[A-ZÁÉÍÓÚ]/)[0];
         tr.replace(/\(([^)]*)\)/g, (_, q) => '(' + q.replace(/[,;]/g, '‚') + ')')
           .split(/,|;/)
           .forEach(z => {
@@ -83,26 +84,26 @@ function monstroMagias(m) {
               .replace(/[.*_]/g, '')
               .trim();
             const ob = (z.match(/\(([^)]*)\)/) || [])[1] || '',
-              n = z
+              nome = z
                 .replace(/\([^)]*\)/g, '')
                 .trim()
                 .replace(/^e /, '');
-            if (!n || n.length > 50) return;
-            const d = MAGIAS_DND.porNome[n.toLowerCase()],
-              nv = d ? +d.nv || 0 : +k[3] || 1;
+            if (!nome || nome.length > 50) return;
+            const d = MAGIAS_DND.porNome[nome.toLowerCase()],
+              nv = d ? +d.nv || 0 : +trecho[3] || 1;
             lista.push({
-              n,
+              n: nome,
               nv,
-              lv: Math.max(nv, +(ob.match(/(?:nível|círculo) (\d)/i) || ob.match(/(\d)º/) || [])[1] || 0, +k[3] || 0),
-              max: +k[2] || +k[4] || 0,
-              k: k[3] && k[4] ? 's' + k[3] : n.toLowerCase(),
+              lv: Math.max(nv, +(ob.match(/(?:nível|círculo) (\d)/i) || ob.match(/(\d)º/) || [])[1] || 0, +trecho[3] || 0),
+              max: +trecho[2] || +trecho[4] || 0,
+              k: trecho[3] && trecho[4] ? 's' + trecho[3] : nome.toLowerCase(),
               ob: ob.replace(/‚/g, ',')
             });
           });
       });
       if (!lista.length) continue;
       const R_ = { cd, ak, L: lista };
-      MODELOS_DE_MONSTRO.set(s, R_);
+      MODELOS_DE_MONSTRO.set(texto, R_);
       return R_;
     }
   return null;

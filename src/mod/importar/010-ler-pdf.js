@@ -295,7 +295,7 @@ async function pdfLe(arq) {
     throw { m: 'Não consegui carregar o leitor de PDF. Confira sua conexão e tente de novo.' };
   }
   let doc;
-  const t = lib.getDocument({
+  const tarefa = lib.getDocument({
     data: new Uint8Array(await arq.arrayBuffer()),
     isEvalSupported: false,
     disableFontFace: true,
@@ -303,7 +303,7 @@ async function pdfLe(arq) {
     verbosity: 0
   });
   try {
-    doc = await t.promise;
+    doc = await tarefa.promise;
   } catch (e) {
     throw {
       m:
@@ -312,46 +312,60 @@ async function pdfLe(arq) {
           : 'Esse arquivo não abriu como PDF. Ele pode estar incompleto ou com defeito.'
     };
   }
-  const D = { c: {}, marca: {}, t: [], n: doc.numPages };
+  const folha = { c: {}, marca: {}, t: [], n: doc.numPages };
   try {
-    for (let p = 1; p <= Math.min(doc.numPages, 16); p++) {
-      const g = await doc.getPage(p);
-      (D.w = D.w || {})[p] = g.view[2] - g.view[0];
-      (await g.getAnnotations()).forEach(a => {
-        if (a.subtype !== 'Widget' || !a.fieldName) return;
-        let v = a.fieldValue;
-        if (a.fieldType === 'Btn') {
-          if (a.pushButton) return;
-          const on = a.radioButton ? v != null && v === a.buttonValue : v && v !== 'Off' && (!a.exportValue || v === a.exportValue || a.checkBox);
-          if (on) D.marca[soLetrasENumeros(a.fieldName)] = 1;
-          else if (!(soLetrasENumeros(a.fieldName) in D.marca)) D.marca[soLetrasENumeros(a.fieldName)] = 0;
+    for (let pagina = 1; pagina <= Math.min(doc.numPages, 16); pagina++) {
+      const paginaLida = await doc.getPage(pagina);
+      (folha.w = folha.w || {})[pagina] = paginaLida.view[2] - paginaLida.view[0];
+      (await paginaLida.getAnnotations()).forEach(anotacao => {
+        if (anotacao.subtype !== 'Widget' || !anotacao.fieldName) return;
+        let valor = anotacao.fieldValue;
+        if (anotacao.fieldType === 'Btn') {
+          if (anotacao.pushButton) return;
+          const on = anotacao.radioButton
+            ? valor != null && valor === anotacao.buttonValue
+            : valor && valor !== 'Off' && (!anotacao.exportValue || valor === anotacao.exportValue || anotacao.checkBox);
+          if (on) folha.marca[soLetrasENumeros(anotacao.fieldName)] = 1;
+          else if (!(soLetrasENumeros(anotacao.fieldName) in folha.marca)) folha.marca[soLetrasENumeros(anotacao.fieldName)] = 0;
           return;
         }
-        if (Array.isArray(v)) v = v.join(', ');
-        v = String(v == null ? '' : v)
+        if (Array.isArray(valor)) valor = valor.join(', ');
+        valor = String(valor == null ? '' : valor)
           .replace(/\r\n?/g, '\n')
           .replaceAll('\u0000', '')
           .trim()
           .slice(0, 12000);
-        const k = soLetrasENumeros(a.fieldName) || soLetrasENumeros(a.alternativeText);
+        const k = soLetrasENumeros(anotacao.fieldName) || soLetrasENumeros(anotacao.alternativeText);
         if (!k) return;
-        if (v && !D.c[k]) D.c[k] = { n: a.fieldName.trim(), v, r: a.alternativeText || '' };
+        if (valor && !folha.c[k]) folha.c[k] = { n: anotacao.fieldName.trim(), v: valor, r: anotacao.alternativeText || '' };
       });
-      (await g.getTextContent()).items.forEach(i => {
+      (await paginaLida.getTextContent()).items.forEach(i => {
         const s = String(i.str || '')
           .replace(/[\ue000-\uf8ff]+/g, '◆')
           .normalize('NFC')
           .trim();
-        if (s && D.t.length < 6000 && !D.t.some(z => z.p === p && z.s === s && Math.abs(z.x - i.transform[4]) < 2 && Math.abs(z.y - i.transform[5]) < 2))
-          D.t.push({ p, s, x: i.transform[4], y: i.transform[5], w: i.width || 0, h: Math.abs(i.transform[3]) || i.height || 8, f: i.fontName || '' });
+        if (
+          s &&
+          folha.t.length < 6000 &&
+          !folha.t.some(z => z.p === pagina && z.s === s && Math.abs(z.x - i.transform[4]) < 2 && Math.abs(z.y - i.transform[5]) < 2)
+        )
+          folha.t.push({
+            p: pagina,
+            s,
+            x: i.transform[4],
+            y: i.transform[5],
+            w: i.width || 0,
+            h: Math.abs(i.transform[3]) || i.height || 8,
+            f: i.fontName || ''
+          });
       });
     }
   } finally {
     try {
-      t.destroy();
+      tarefa.destroy();
     } catch (e) {}
   }
-  return D;
+  return folha;
 }
 /* linhas do texto, de cima para baixo, juntando os pedaços vizinhos */
 function linhasDoPdf(T) {
@@ -363,7 +377,7 @@ function linhasDoPdf(T) {
       if (!l) lista.push((l = { p: i.p, y: i.y, i: [] }));
       l.i.push(i);
     });
-  const o = [];
+  const linhas = [];
   lista.forEach(l => {
     l.i.sort((a, b) => a.x - b.x);
     let g = null;
@@ -372,10 +386,10 @@ function linhasDoPdf(T) {
         if (!g.rot && i.f !== g.f && /[a-zà-ú\d◆]/i.test(i.s)) g.rot = g.s.trim();
         g.s += (i.x - (g.x + g.w) > i.h * 0.12 ? ' ' : '') + i.s;
         g.w = i.x + i.w - g.x;
-      } else o.push((g = { ...i }));
+      } else linhas.push((g = { ...i }));
     });
   });
-  return o.filter(g => {
+  return linhas.filter(g => {
     if (!g.s.includes('◆')) return true;
     g.s = g.s
       .replace(/\s*◆\s*/g, ' ')
@@ -389,68 +403,68 @@ function linhasDoPdf(T) {
    nome,página,x,y,largura,altura (* = marcação); as 28 linhas de magia ficam a 21 pontos uma da outra */
 const PI_MOLDE =
   'charactername,1,29,751,212,16|background,1,29,727,115,16|class,1,151,727,86,16|race,1,29,704,116,16|subclass,1,151,704,86,16|level,1,249,733,33,27|xp,1,251,710,29,16|ac,1,311,721,27,26|hpcurrent,1,361,704,53,18|hptemp,1,423,735,48,14|hpmax,1,423,704,48,15|hd,1,480,735,44,15|hdtotal,1,480,704,44,15|profbonus,1,57,624,28,21|strbonus,1,45,549,25,22|strscore,1,79,552,17,13|dexbonus,1,45,430,25,22|dexscore,1,80,433,17,13|conbonus,1,44,281,25,22|conscore,1,79,285,17,13|intbonus,1,145,625,25,22|intscore,1,180,629,17,13|wisbonus,1,145,452,25,22|wisscore,1,181,456,17,13|chabonus,1,145,276,25,22|chascore,1,180,279,17,13|strsaveprof*,1,31,514,7,7|dexsaveprof*,1,31,395,7,7|consaveprof*,1,31,247,7,7|intsaveprof*,1,131,591,7,7|wissaveprof*,1,131,417,7,7|chasaveprof*,1,131,242,7,7|strsave,1,40,513,20,12|dexsave,1,40,394,20,12|consave,1,40,247,20,12|intsave,1,140,590,20,12|wissave,1,140,417,20,12|chasave,1,140,241,20,12|athprof*,1,31,491,7,7|acroprof*,1,31,373,7,7|sohprof*,1,31,358,7,7|stealthprof*,1,31,344,7,7|arcanaprof*,1,131,568,7,7|histprof*,1,131,553,7,7|investprof*,1,131,540,7,7|natureprof*,1,131,525,7,7|religprof*,1,131,511,7,7|anhanprof*,1,131,395,7,7|insightprof*,1,131,380,7,7|medprof*,1,131,366,7,7|perprof*,1,131,352,7,7|survprof*,1,131,337,7,7|decepprof*,1,131,219,7,7|intimprof*,1,131,204,7,7|perfprof*,1,131,190,7,7|persprof*,1,131,175,7,7|acrobatics,1,40,374,20,12|athletics,1,40,493,20,12|arcana,1,140,570,20,12|deception,1,140,221,20,12|history,1,140,555,20,12|performance,1,140,192,20,12|intimidation,1,140,206,20,12|investigation,1,140,541,20,12|sleightofhand,1,40,359,20,12|medicine,1,140,368,20,12|nature,1,140,527,20,12|perception,1,140,353,20,12|insight,1,140,382,20,12|persuasion,1,140,177,20,12|religion,1,140,512,20,12|stealth,1,40,345,20,12|survival,1,140,339,20,12|anhan,1,140,397,20,12|inspiration*,1,66,188,11,11|initiative,1,230,636,74,16|speed,1,320,636,73,16|size,1,410,636,73,16|wpn1name,1,232,576,104,14|wpn1atkbonus,1,341,576,55,14|wpn1damage,1,400,576,72,14|wpn1notes,1,477,576,103,14|wpn2name,1,232,554,104,14|wpn2atkbonus,1,341,554,55,14|wpn2damage,1,400,554,72,14|wpn2notes,1,477,554,103,14|wpn3name,1,232,534,104,14|wpn3atkbonus,1,341,534,55,14|wpn3damage,1,400,534,72,14|wpn3notes,1,477,534,103,14|wpn4name,1,232,512,104,14|wpn4atkbonus,1,341,512,55,14|wpn4damage,1,400,512,72,14|wpn4notes,1,477,512,103,14|wpn5name,1,232,492,104,14|wpn5atkbonus,1,341,492,55,14|wpn5damage,1,400,492,72,14|wpn5notes,1,477,492,103,14|wpn6name,1,232,471,104,14|wpn6atkbonus,1,341,471,55,14|wpn6damage,1,400,471,72,14|wpn6notes,1,477,471,103,14|classfeatures,1,228,221,357,220|weapons,1,27,68,190,41|tools,1,27,27,190,39|speciestraits,1,227,27,173,169|feats,1,412,27,173,169|passiveperception,1,505,636,73,16|arcanaexp*,1,133,575,6,6|histexp*,1,133,559,6,6|investexp*,1,133,546,6,6|natureexp*,1,133,531,6,6|religexp*,1,133,517,6,6|anhanexp*,1,133,401,6,6|insightexp*,1,133,386,6,6|medexp*,1,133,372,6,6|perexp*,1,133,358,6,6|survexp*,1,133,343,6,6|decepexp*,1,133,225,6,6|intimexp*,1,133,210,6,6|perfexp*,1,133,196,6,6|persexp*,1,133,182,6,6|stealthexp*,1,33,350,6,6|sohexp*,1,33,364,6,6|acroexp*,1,33,379,6,6|athexp*,1,33,498,6,6|spellcastingability,2,29,749,99,14|spellcastingmod,2,28,714,32,21|spellsavedc,2,28,690,32,21|spellattackbonus,2,28,666,32,21|appearance,2,410,673,173,77|backstoryandpersonality,2,410,510,173,136|alignment,2,410,484,173,15|languajes,2,410,409,173,46|equipment,2,410,214,173,170|checkattune1*,2,420,193,9,9|attune1,2,430,189,150,14|checkattune2*,2,420,173,9,9|attune2,2,430,169,150,14|checkattune3*,2,420,154,9,9|attune3,2,430,150,150,14|cp,2,414,87,29,18|sp,2,448,87,29,18|ep,2,482,87,29,18|gp,2,517,87,29,18|pp,2,551,87,29,18';
-function piMolde(D) {
-  const G = linhasDoPdf(D.t),
-    ac = (p, re) => D.t.find(g => g.p === p && re.test(g.s)) || G.find(g => g.p === p && re.test(g.s.trim()));
+function piMolde(folha) {
+  const G = linhasDoPdf(folha.t),
+    ac = (p, re) => folha.t.find(g => g.p === p && re.test(g.s)) || G.find(g => g.p === p && re.test(g.s.trim()));
   let P0 = 0,
     a,
     b;
-  for (let p = 1; p <= D.n && !P0; p++) {
+  for (let p = 1; p <= folha.n && !P0; p++) {
     a = ac(p, /^INITIATIVE$/);
     b = ac(p, /^TOOLS$/);
     if (a && b && ac(p, /WEAPONS & DAMAGE CANTRIPS/) && ac(p, /PASSIVE PERCEPTION/)) P0 = p;
   }
   if (!P0) return false;
-  const e = (a.y - b.y) / 607;
-  if (!(e > 0.4 && e < 2.5)) return false;
-  const O = { 1: { x: a.x - 249 * e, y: a.y - 662 * e } },
+  const escala = (a.y - b.y) / 607;
+  if (!(escala > 0.4 && escala < 2.5)) return false;
+  const O = { 1: { x: a.x - 249 * escala, y: a.y - 662 * escala } },
     c = ac(P0 + 1, /^COINS$/);
-  if (c) O[2] = { x: c.x - 487 * e, y: c.y - 125 * e };
+  if (c) O[2] = { x: c.x - 487 * escala, y: c.y - 125 * escala };
   const lista = PI_MOLDE.split('|').map(z => {
     const [n, p, x, y, w, h] = z.split(',');
     return { n: n.replace('*', ''), m: /\*/.test(n), p: +p, x: +x, y: +y, w: +w, h: +h };
   });
   for (let i = 0; i < 28; i++) lista.push({ n: 'spellname' + String(i + 1).padStart(2, '0'), p: 2, x: 61, y: 608 - 21 * i, w: 99, h: 16 });
   const ch = [];
-  D.t.forEach(i => {
+  folha.t.forEach(i => {
     const q = i.p - P0 + 1,
       o = O[q];
     if (!o || /^(TOOLS|Alignment|E|P)$/.test(i.s)) return;
-    ch.push({ p: q, s: i.s, w: i.w / e, x: (i.x - o.x) / e, y: (i.y - o.y) / e, h: i.h / e });
+    ch.push({ p: q, s: i.s, w: i.w / escala, x: (i.x - o.x) / escala, y: (i.y - o.y) / escala, h: i.h / escala });
   });
-  const C = {},
-    M = {};
-  lista.forEach(z => {
-    const d = z.m ? 2 : 1,
-      I = ch.filter(
+  const campos = {},
+    marcas = {};
+  lista.forEach(lugar => {
+    const d = lugar.m ? 2 : 1,
+      dentro = ch.filter(
         i =>
-          i.p === z.p &&
-          i.x >= z.x - d &&
-          i.x < z.x + z.w &&
-          i.y >= z.y - (z.m ? 3 : 2) &&
-          i.y < z.y + z.h - (z.m ? 0 : 1) &&
-          (!z.m || (i.s.length < 3 && !/[a-z0-9]{2}/i.test(i.s)))
+          i.p === lugar.p &&
+          i.x >= lugar.x - d &&
+          i.x < lugar.x + lugar.w &&
+          i.y >= lugar.y - (lugar.m ? 3 : 2) &&
+          i.y < lugar.y + lugar.h - (lugar.m ? 0 : 1) &&
+          (!lugar.m || (i.s.length < 3 && !/[a-z0-9]{2}/i.test(i.s)))
       );
-    if (z.m) {
-      M[z.n] = I.length ? 1 : 0;
+    if (lugar.m) {
+      marcas[lugar.n] = dentro.length ? 1 : 0;
       return;
     }
-    if (!I.length) return;
+    if (!dentro.length) return;
     let t = '',
       ab = 0;
-    linhasDoPdf(I.map(i => ({ ...i })))
+    linhasDoPdf(dentro.map(i => ({ ...i })))
       .sort((p, q) => q.y - p.y || p.x - q.x)
       .forEach((g, k) => {
         const s = g.s.trim();
         t += !k ? s : (ab > 0 || (/^[a-zà-ú(]/.test(s) && !/[.:;]$/.test(t)) ? ' ' : '\n') + s;
         ab = (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
       });
-    C[z.n] = { n: z.n, v: t, r: '' };
+    campos[lugar.n] = { n: lugar.n, v: t, r: '' };
   });
-  if (Object.keys(C).length < 12) return false;
-  D.c = C;
-  D.marca = M;
-  D.molde = 1;
+  if (Object.keys(campos).length < 12) return false;
+  folha.c = campos;
+  folha.marca = marcas;
+  folha.molde = 1;
   return true;
 }
 /* nomes de magia que aparecem em outras traduções → nome em inglês */
@@ -495,15 +509,15 @@ function piDistancia(a, b) {
   return p[b.length];
 }
 /* acha a magia mesmo com outro nome em português, sem acento, no singular ou com uma letra trocada */
-function piMagiaF(s, nv) {
-  const t = tiraAcentos(s).replace(/[’']/g, "'").trim(),
+function piMagiaF(nome, nv) {
+  const t = tiraAcentos(nome).replace(/[’']/g, "'").trim(),
     ok = n => {
       const g = n && MAGIAS_DND.porNome[n.toLowerCase()];
       return g && (nv == null || g.nv === nv) ? g.n : '';
     },
     a = MAGIAS_EM_PORTUGUES[t] && ok(achaMagia(MAGIAS_EM_PORTUGUES[t]));
-  if (nv == null) return achaMagia(s) || a || '';
-  const e = ok(achaMagia(s)) || a;
+  if (nv == null) return achaMagia(nome) || a || '';
+  const e = ok(achaMagia(nome)) || a;
   if (e) return e;
   const z = x =>
       tiraAcentos(x)
@@ -512,7 +526,7 @@ function piMagiaF(s, nv) {
         .filter(w => !/^(d[aoe]s?|em|contra|a|o)$/.test(w))
         .map(w => w.replace(/s$/, ''))
         .join(''),
-    q = z(s);
+    q = z(nome);
   let m = null;
   MAGIAS_DND.lista.forEach(g => {
     if (g.nv !== nv) return;
@@ -539,7 +553,7 @@ function leCaixaMarcada(D, ca, put, PK) {
   D.t.forEach(i => {
     if (i.p !== ca.q.p || !PK(i.s)) return;
     const m = i.x + i.w / 2,
-      v = D.t
+      marcada = D.t
         .filter(
           z =>
             z.p === i.p &&
@@ -549,10 +563,10 @@ function leCaixaMarcada(D, ca, put, PK) {
             /^(1?d20)?\s*[+−–-]\s?\d+$/.test(z.s)
         )
         .sort((p, q) => Math.abs(p.x + p.w / 2 - m) - Math.abs(q.x + q.w / 2 - m))[0];
-    if (v)
+    if (marcada)
       put(
         soLetrasENumeros(i.s),
-        v.s
+        marcada.s
           .replace(/^1?d20/, '')
           .replace(/[−–]/g, '-')
           .replace(/\s/g, ''),
@@ -704,9 +718,9 @@ function procuraRotuloNoBloco(todos, usa, re, so) {
   }
   return null;
 }
-function leAtributosPorPerto(G, C, nz) {
+function leAtributosPorPerto(G, campos, nz) {
   {
-    const K = [];
+    const achados = [];
     ATRIBUTOS.forEach(a =>
       G.forEach(r => {
         if (!NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(nz(r.s))) return;
@@ -717,97 +731,97 @@ function leAtributosPorPerto(G, C, nz) {
           if (/^[+-]/.test(x.s) || +x.s < 3 || +x.s > 30) return;
           const md = Math.floor((+x.s - 10) / 2),
             par = N.some(y => y !== x && +y.s === md && Math.hypot(y.dx - x.dx, y.dy - x.dy) < 50);
-          K.push({ a, r, v: x.s, dx: x.dx, dy: x.dy, par });
+          achados.push({ a, r, v: x.s, dx: x.dx, dy: x.dy, par });
         });
       })
     );
     let m = null;
-    K.forEach(k => {
-      const V = K.filter(z => Math.abs(z.dx - k.dx) < 9 && Math.abs(z.dy - k.dy) < 7),
+    achados.forEach(k => {
+      const V = achados.filter(z => Math.abs(z.dx - k.dx) < 9 && Math.abs(z.dy - k.dy) < 7),
         q = new Set(V.map(z => z.a)).size * 10 + V.filter(z => z.par).length * 3 - Math.hypot(k.dx, k.dy) / 40;
       if (!m || q > m.q) m = { q, V };
     });
     if (m)
       m.V.forEach(z => {
-        if (!C['at_' + z.a]) C['at_' + z.a] = z.v;
+        if (!campos['at_' + z.a]) campos['at_' + z.a] = z.v;
       });
   }
 }
-function leRotulosComDoisPontos(G, C, perto) {
-  G.forEach(r => {
-    const m = r.s.match(/^([^:]{2,40}):\s*(.+)$/),
-      l = (m ? m[1] : r.s)
+function leRotulosComDoisPontos(G, campos, perto) {
+  G.forEach(linha => {
+    const m = linha.s.match(/^([^:]{2,40}):\s*(.+)$/),
+      l = (m ? m[1] : linha.s)
         .toLowerCase()
         .trim()
         .replace(/[:*]+$/, '')
         .trim();
     ROTULOS_DA_FICHA.forEach(([k, re]) => {
-      if (C[k] || !re.test(l)) return;
+      if (campos[k] || !re.test(l)) return;
       const num = ['ca', 'pvmax', 'pvatual', 'pb', 'nivel'].includes(k);
       if (m) {
-        C[k] = m[2];
+        campos[k] = m[2];
         return;
       }
-      const v = perto(r, s => (num ? /^[+]?\d{1,3}$/.test(s) : /[a-zà-ú]/i.test(s) || (k === 'desl' && /\d/.test(s))));
-      if (v) C[k] = v.s;
+      const v = perto(linha, s => (num ? /^[+]?\d{1,3}$/.test(s) : /[a-zà-ú]/i.test(s) || (k === 'desl' && /\d/.test(s))));
+      if (v) campos[k] = v.s;
     });
   });
 }
 function rotuloMaisPerto(G, ehRot, r, ok, rx, ry) {
-  let m = null,
-    d = 1e9;
-  G.forEach(g => {
-    if (g === r || g.p !== r.p || !ok(g.s)) return;
-    if (ehRot(g)) return;
-    const dy = g.y - r.y,
-      ov = Math.min(g.x + g.w, r.x + Math.max(r.w, 30)) - Math.max(g.x, r.x),
-      dx = g.x - (r.x + r.w);
+  let melhor = null,
+    distancia = 1e9;
+  G.forEach(rotulo => {
+    if (rotulo === r || rotulo.p !== r.p || !ok(rotulo.s)) return;
+    if (ehRot(rotulo)) return;
+    const dy = rotulo.y - r.y,
+      ov = Math.min(rotulo.x + rotulo.w, r.x + Math.max(r.w, 30)) - Math.max(rotulo.x, r.x),
+      dx = rotulo.x - (r.x + r.w);
     let c;
     if (Math.abs(dy) < 6 && dx > -3 && dx < rx) c = dx;
     else if (Math.abs(dy) <= ry && ov > -14) c = Math.abs(dy) * 1.6 + (dy < 0 ? 3 : 0);
     else return;
-    if (c < d) {
-      d = c;
-      m = g;
+    if (c < distancia) {
+      distancia = c;
+      melhor = rotulo;
     }
   });
-  return m;
+  return melhor;
 }
 /* PDF sem campos: acha o rótulo impresso e o valor mais perto dele */
 function piRotulos(D) {
-  const G = linhasDoPdf(D.t),
-    C = {},
+  const linhas = linhasDoPdf(D.t),
+    campos = {},
     nz = s =>
       tiraAcentos(s)
         .replace(/[:*]+$/, '')
         .replace(/\s+/g, ' ')
         .trim(),
-    ehRot = g =>
+    ehRot = linha =>
       ROTULOS_DA_FICHA.some(r =>
         r[1].test(
-          g.s
+          linha.s
             .toLowerCase()
             .replace(/[:*]+$/, '')
             .trim()
         )
       ) ||
-      Object.values(NOMES_DOS_ATRIBUTOS_NO_PDF).some(a => a.includes(nz(g.s))) ||
-      PERICIAS_NO_PDF[soLetrasENumeros(g.s)] ||
+      Object.values(NOMES_DOS_ATRIBUTOS_NO_PDF).some(a => a.includes(nz(linha.s))) ||
+      PERICIAS_NO_PDF[soLetrasENumeros(linha.s)] ||
       /^(saving throws|skills|salvaguardas|per[ií]cias|equipment|equipamento|inspiration|inspira[cç][aã]o|initiative|iniciativa|experience points|pontos de experi[eê]ncia|personality traits|ideals|bonds|flaws)$/i.test(
-        g.s
+        linha.s
       );
-  const perto = (r, ok, rx = 170, ry = 34) => rotuloMaisPerto(G, ehRot, r, ok, rx, ry);
-  leRotulosComDoisPontos(G, C, perto);
+  const perto = (r, ok, rx = 170, ry = 34) => rotuloMaisPerto(linhas, ehRot, r, ok, rx, ry);
+  leRotulosComDoisPontos(linhas, campos, perto);
   /* atributos: em cada folha o valor fica sempre na mesma posição em relação ao rótulo; vale a posição que serve para mais atributos */
-  leAtributosPorPerto(G, C, nz);
-  G.forEach(r => {
+  leAtributosPorPerto(linhas, campos, nz);
+  linhas.forEach(r => {
     const k =
       PERICIAS_NO_PDF[soLetrasENumeros(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => tiraAcentos(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
-    if (!k || C['sk_' + k]) return;
-    const v = G.filter(g => g.p === r.p && Math.abs(g.y - r.y) < 4 && /^[+−-]\d{1,2}$/.test(g.s) && Math.abs(g.x - r.x) < 120).sort(
-      (a, b) => Math.abs(a.x - r.x) - Math.abs(b.x - r.x)
-    )[0];
-    if (v) C['sk_' + k] = v.s.replace('−', '-');
+    if (!k || campos['sk_' + k]) return;
+    const v = linhas
+      .filter(g => g.p === r.p && Math.abs(g.y - r.y) < 4 && /^[+−-]\d{1,2}$/.test(g.s) && Math.abs(g.x - r.x) < 120)
+      .sort((a, b) => Math.abs(a.x - r.x) - Math.abs(b.x - r.x))[0];
+    if (v) campos['sk_' + k] = v.s.replace('−', '-');
   });
-  return { C, G };
+  return { C: campos, G: linhas };
 }

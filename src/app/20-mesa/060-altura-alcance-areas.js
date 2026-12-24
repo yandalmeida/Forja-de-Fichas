@@ -16,52 +16,52 @@ function rodada1() {
   return !!(I && I.dados && I.dados.on && (+I.dados.r || 1) === 1);
 }
 function vantagemNoTeste(token, tipo, at) {
-  const o = { v: [], d: [], pen: 0, falha: '', dd: [] };
-  if (!SESSAO || !token) return o;
+  const conta = { v: [], d: [], pen: 0, falha: '', dd: [] };
+  if (!SESSAO || !token) return conta;
   if (tipo === 'sv')
     efeitosDoToken(token).forEach(e => {
-      if (e.ds) o.dd.push([e.ds, e.n]);
+      if (e.ds) conta.dd.push([e.ds, e.n]);
     });
   if (tipo === 'chk')
     efeitosDoToken(token).forEach(e => {
-      if (e.dk) o.dd.push([e.dk, e.n]); // dado nos testes (Orientação)
+      if (e.dk) conta.dd.push([e.dk, e.n]); // dado nos testes (Orientação)
     });
-  if (!regraLigada('van')) return o;
+  if (!regraLigada('van')) return conta;
   const condicoes = condicoesDe(token),
     r14 = regraDe(token) === '2014',
     x = exaustaoDe(token);
   if (x) {
-    if (!r14) o.pen -= 2 * x;
-    else if (tipo === 'sv' ? x >= 3 : x >= 1) o.d.push('Exausto ' + x);
+    if (!r14) conta.pen -= 2 * x;
+    else if (tipo === 'sv' ? x >= 3 : x >= 1) conta.d.push('Exausto ' + x);
   }
   if (tipo === 'sv') {
     if (at === 'for' || at === 'des') {
       const k = ['atordoado', 'paralisado', 'petrificado', 'inconsciente'].find(k => condicoes.includes(k));
-      if (k) o.falha = nomeDaCondicao(k);
+      if (k) conta.falha = nomeDaCondicao(k);
     }
     if (at === 'des') {
-      if (condicoes.includes('contido')) o.d.push('Contido');
-      if (idDoTurnoAtual(token) && economiaDe(token).esq && !incapacitadoPor(token) && deslocamentoDe(token).v > 0) o.v.push('Esquivando');
+      if (condicoes.includes('contido')) conta.d.push('Contido');
+      if (idDoTurnoAtual(token) && economiaDe(token).esq && !incapacitadoPor(token) && deslocamentoDe(token).v > 0) conta.v.push('Esquivando');
     }
     efeitosDoToken(token).forEach(e => {
-      if (+e.sm > 0 || e.tps === at || e.tp === at) o.v.push(e.n);
-      if (+e.sm < 0 || e.tn === at) o.d.push(e.n);
+      if (+e.sm > 0 || e.tps === at || e.tp === at) conta.v.push(e.n);
+      if (+e.sm < 0 || e.tn === at) conta.d.push(e.n);
     });
   } else {
     ['amedrontado', 'envenenado'].forEach(k => {
-      if (condicoes.includes(k)) o.d.push(nomeDaCondicao(k));
+      if (condicoes.includes(k)) conta.d.push(nomeDaCondicao(k));
     });
     if (tipo === 'chk' && at)
       efeitosDoToken(token).forEach(e => {
-        if (e.tp === at) o.v.push(e.n);
-        if (e.tn === at) o.d.push(e.n);
+        if (e.tp === at) conta.v.push(e.n);
+        if (e.tn === at) conta.d.push(e.n);
       });
     if (tipo === 'ini' && !r14) {
-      if (condicoes.includes('invisivel')) o.v.push('Invisível');
-      if (incapacitadoPor(token)) o.d.push(nomeDaCondicao(incapacitadoPor(token)));
+      if (condicoes.includes('invisivel')) conta.v.push('Invisível');
+      if (incapacitadoPor(token)) conta.d.push(nomeDaCondicao(incapacitadoPor(token)));
     }
   }
-  return o;
+  return conta;
 }
 const juntaVantagem = (A_, adv, dis) => {
   const a = adv || A_.v.length > 0,
@@ -96,42 +96,42 @@ function comVantagem(t, tipo, at, base) {
 
 /* ---- efeitos com duração ---- */
 /* efs: {id,n,cond[],rest,q:'ini'|'fim',anc:token,src:token,conc,mag,per:{q,e,tp,cura},rep:{at,cd,q,falha},aa,ac,sm,atk,uma,pre[]} */
-const efeitoTemNumero = e =>
+const efeitoTemNumero = efeito =>
     !!(
-      e &&
-      (e.dw ||
-        e.cm ||
-        e.vv ||
-        e.pz ||
-        e.tp ||
-        e.tps ||
-        e.tn ||
-        e.dm ||
-        e.hx ||
-        e.dsrc ||
-        e.ic ||
-        e.nt ||
-        e.pp ||
-        e.due ||
-        e.san ||
-        e.vp ||
-        e.img ||
-        e.ret ||
-        e.da ||
-        e.ds ||
-        e.dk ||
-        e.dc ||
-        e.ca ||
-        e.vel ||
-        e.vel0 ||
-        e.res ||
-        e.imu ||
-        e.vul ||
-        e.vx ||
-        e.emp ||
-        e.sr ||
-        e.scura ||
-        e.bi)
+      efeito &&
+      (efeito.dw ||
+        efeito.cm ||
+        efeito.vv ||
+        efeito.pz ||
+        efeito.tp ||
+        efeito.tps ||
+        efeito.tn ||
+        efeito.dm ||
+        efeito.hx ||
+        efeito.dsrc ||
+        efeito.ic ||
+        efeito.nt ||
+        efeito.pp ||
+        efeito.due ||
+        efeito.san ||
+        efeito.vp ||
+        efeito.img ||
+        efeito.ret ||
+        efeito.da ||
+        efeito.ds ||
+        efeito.dk ||
+        efeito.dc ||
+        efeito.ca ||
+        efeito.vel ||
+        efeito.vel0 ||
+        efeito.res ||
+        efeito.imu ||
+        efeito.vul ||
+        efeito.vx ||
+        efeito.emp ||
+        efeito.sr ||
+        efeito.scura ||
+        efeito.bi)
     ),
   efeitoTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efeitoTemNumero(e)));
 const efeitoSalva0 = t => (t && regraLigada('efx') ? efeitosDoToken(t).find(e => e.dw) : null),
@@ -155,10 +155,10 @@ const CONDICOES_NO_TEXTO = {
   petrificado: /petrificad/,
   surdo: /\bsurd/
 };
-function condicaoImunidadeTexto(n, tx, fur) {
+function condicaoImunidadeTexto(nome, tx, fur) {
   const busca = tiraAcentos(tx || ''),
-    O = [];
-  if (/forma selvagem|\bassume|se transforma|transformad|\bvira\b|invoca|\bao usar\b|\bescolha uma\b|petiscos/.test(busca)) return O;
+    achadas = [];
+  if (/forma selvagem|\bassume|se transforma|transformad|\bvira\b|invoca|\bao usar\b|\bescolha uma\b|petiscos/.test(busca)) return achadas;
   busca.split(/[.;]/).forEach(s => {
     const m = s.match(/\bimunes? (?:a|ao|aos|as) (.*)/) || s.match(/^(?:\s*em furia,?)?\s*(?:voce )?nao pode (?:ser|ficar) (.*)/);
     if (
@@ -167,20 +167,20 @@ function condicaoImunidadeTexto(n, tx, fur) {
       (/\bem furia\b/.test(s) && !fur)
     )
       return;
-    for (const k in CONDICOES_NO_TEXTO) if (CONDICOES_NO_TEXTO[k].test(m[1])) O.push([k, n]);
+    for (const k in CONDICOES_NO_TEXTO) if (CONDICOES_NO_TEXTO[k].test(m[1])) achadas.push([k, nome]);
   });
-  return O;
+  return achadas;
 }
 const imunidadesEmCache = {};
 function condicaoImunidadeFicha(ficha) {
   const fur = !!(ficha.dmgX || {}).furia,
     nivel = nivelDaFicha(ficha),
-    k = (ficha.updatedAt || 0) + '|' + nivel + '|' + ficha.especie + fur + (ficha.tl || []).length + (ficha.feats || []).length;
-  if (imunidadesEmCache[ficha.id] && imunidadesEmCache[ficha.id].k === k) return imunidadesEmCache[ficha.id].v;
-  const v = {},
+    chave = (ficha.updatedAt || 0) + '|' + nivel + '|' + ficha.especie + fur + (ficha.tl || []).length + (ficha.feats || []).length;
+  if (imunidadesEmCache[ficha.id] && imunidadesEmCache[ficha.id].k === chave) return imunidadesEmCache[ficha.id].v;
+  const imunidades = {},
     p = L =>
       L.forEach(([c, n]) => {
-        if (!v[c]) v[c] = n;
+        if (!imunidades[c]) imunidades[c] = n;
       });
   try {
     ((tracosDe(ficha) || {}).tr || []).forEach(x => {
@@ -192,8 +192,8 @@ function condicaoImunidadeFicha(ficha) {
       p(condicaoImunidadeTexto(d.n || x.n, d.r, fur));
     });
   } catch (e) {}
-  imunidadesEmCache[ficha.id] = { k, v };
-  return v;
+  imunidadesEmCache[ficha.id] = { k: chave, v: imunidades };
+  return imunidades;
 }
 function efeitosDeQuemAtacou(token, alvos, mag) {
   if (!SESSAO || !regraLigada('efx')) return;
@@ -396,10 +396,10 @@ function duracaoDoEfeito(s) {
 function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
   if (!ef || !regraLigada('efx')) return null;
   const mt = meuTokenNaCena(),
-    M = { src: mt ? mt.id : null, ...(ef.dur || duracaoDoEfeito(magiaDoLivro && magiaDoLivro.dur) || {}) };
+    molde = { src: mt ? mt.id : null, ...(ef.dur || duracaoDoEfeito(magiaDoLivro && magiaDoLivro.dur) || {}) };
   if (magiaDoLivro && magiaDoLivro.conc && !ef.semConc && !ef.dur) {
-    M.conc = 1;
-    M.mag = magia.nome;
+    molde.conc = 1;
+    molde.mag = magia.nome;
   }
   [
     'aa',
@@ -437,11 +437,11 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'emp', // empurrão: quem falhar é movido mt metros para longe (empurra)
     'mt'
   ].forEach(k => {
-    if (ef[k]) M[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];
+    if (ef[k]) molde[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];
   });
-  if (ef.san) M.san = conta.dc;
-  if (ef.per) M.per = ef.per.md ? { ...ef.per, e: String(Math.max(1, +conta.md || 1)) } : ef.per;
+  if (ef.san) molde.san = conta.dc;
+  if (ef.per) molde.per = ef.per.md ? { ...ef.per, e: String(Math.max(1, +conta.md || 1)) } : ef.per;
   if (ef.rep && (ef.repAt || ATRIBUTO_DA_SIGLA[kind]))
-    M.rep = { at: ef.repAt || ATRIBUTO_DA_SIGLA[kind], cd: conta.dc, q: 'fim', ...(ef.falha ? { falha: ef.falha } : {}) };
-  return M;
+    molde.rep = { at: ef.repAt || ATRIBUTO_DA_SIGLA[kind], cd: conta.dc, q: 'fim', ...(ef.falha ? { falha: ef.falha } : {}) };
+  return molde;
 }

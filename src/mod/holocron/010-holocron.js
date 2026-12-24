@@ -40,9 +40,9 @@ const normal = t =>
 
 /* ---------- os verbetes: cada seção vira uma lista de {sec, id, n, sub (linha de baixo), texto (para a busca), corpo()} ---------- */
 function verbetes() {
-  const S = window.SW5E;
+  const catalogo = window.SW5E;
   const lista = [];
-  for (const [id, c] of Object.entries(S.CLASSES)) {
+  for (const [id, c] of Object.entries(catalogo.CLASSES)) {
     lista.push({
       sec: 'classes',
       id,
@@ -52,16 +52,16 @@ function verbetes() {
       corpo: () => classeHTML(id, c)
     });
   }
-  for (const [id, e] of Object.entries(S.RACAS)) {
+  for (const [id, e] of Object.entries(catalogo.RACAS)) {
     lista.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, livro: e.pk, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
   }
-  for (const [id, b] of Object.entries(S.BGS)) {
+  for (const [id, b] of Object.entries(catalogo.BGS)) {
     lista.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, livro: b.pk, texto: b.r, corpo: () => antecedenteHTML(b) });
   }
-  for (const [id, t] of Object.entries(S.TALENTOS)) {
+  for (const [id, t] of Object.entries(catalogo.TALENTOS)) {
     lista.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', livro: t.pk, texto: t.r, corpo: () => talentoHTML(t) });
   }
-  for (const [id, p] of Object.entries(S.PODERES)) {
+  for (const [id, p] of Object.entries(catalogo.PODERES)) {
     lista.push({
       sec: 'poderes',
       id,
@@ -75,13 +75,13 @@ function verbetes() {
   }
   /* opções de combate: chave com prefixo do grupo (m_ manobra, f_ forma, e_ estilo, x_ maestria) */
   for (const [grupo, prefixo, nome] of OPCOES_DE_COMBATE) {
-    for (const [id, o] of Object.entries((S.OPCOES || {})[grupo] || {})) {
+    for (const [id, o] of Object.entries((catalogo.OPCOES || {})[grupo] || {})) {
       const sub = o.cls ? quemUsaOpcao(o) : [nome + (o.tipo ? ' ' + o.tipo : ''), o.ativ].filter(Boolean).join(' · ');
       lista.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, livro: o.pk, texto: o.r, corpo: () => opcaoHTML(o, nome) });
     }
   }
-  const E = S.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
-  for (const [id, a] of Object.entries(E.ARMAS)) {
+  const equipamento = catalogo.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
+  for (const [id, a] of Object.entries(equipamento.ARMAS)) {
     lista.push({
       sec: 'equipamento',
       id: 'a_' + id,
@@ -92,11 +92,11 @@ function verbetes() {
       corpo: () => armaHTML(a)
     });
   }
-  for (const [id, a] of Object.entries(E.ARMADURAS)) {
+  for (const [id, a] of Object.entries(equipamento.ARMADURAS)) {
     const sub = a.tipo === 'e' ? `Escudo · +${a.ca} na CA` : `Armadura ${TIPO_ARMADURA[a.tipo]} · CA ${a.ca}`;
     lista.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, livro: a.pk, texto: a.ptxt || '', corpo: () => armaduraHTML(a) });
   }
-  for (const [id, it] of Object.entries(E.ITENS)) {
+  for (const [id, it] of Object.entries(equipamento.ITENS)) {
     lista.push({
       sec: 'equipamento',
       id: 'i_' + id,
@@ -139,20 +139,22 @@ const caracteristicas = (L, de) =>
   ).join('');
 const link = (sec, id, n) => `<a href="#tomo/${sec}/${encodeURIComponent(id)}">${esc(n)}</a>`;
 
-function classeHTML(id, c) {
-  const conjura = [c.forca !== 'none' && 'Força: ' + PROGRESSAO[c.forca], c.tec !== 'none' && 'Tecnologia: ' + PROGRESSAO[c.tec]].filter(Boolean).join(' · ');
-  const arquetipos = Object.entries(c.sub || {});
+function classeHTML(id, classe) {
+  const conjura = [classe.forca !== 'none' && 'Força: ' + PROGRESSAO[classe.forca], classe.tec !== 'none' && 'Tecnologia: ' + PROGRESSAO[classe.tec]]
+    .filter(Boolean)
+    .join(' · ');
+  const arquetipos = Object.entries(classe.sub || {});
   return (
-    `<p class="hc-lead">${esc(c.r)}</p>` +
+    `<p class="hc-lead">${esc(classe.r)}</p>` +
     fatos([
-      ['Dado de vida', 'd' + c.d],
-      ['Salvaguardas', c.sv.map(NOME_ATRIBUTO).join(', ')],
-      ['Perícias', `${c.k} entre ${c.sk.map(NOME_PERICIA).join(', ')}`],
-      ['Armas', (c.armas || []).map(armaRegraTexto).join('; ')],
+      ['Dado de vida', 'd' + classe.d],
+      ['Salvaguardas', classe.sv.map(NOME_ATRIBUTO).join(', ')],
+      ['Perícias', `${classe.k} entre ${classe.sk.map(NOME_PERICIA).join(', ')}`],
+      ['Armas', (classe.armas || []).map(armaRegraTexto).join('; ')],
       ['Poderes', conjura || 'Não conjura (alguns arquétipos sim)'],
-      ['Aumentos de atributo', c.asi.map(n => n + 'º').join(', ')]
+      ['Aumentos de atributo', classe.asi.map(n => n + 'º').join(', ')]
     ]) +
-    `<h2>Características</h2>${caracteristicas(c.f)}<h2>Arquétipos</h2><div class="hc-arqs">` +
+    `<h2>Características</h2>${caracteristicas(classe.f)}<h2>Arquétipos</h2><div class="hc-arqs">` +
     arquetipos
       .map(
         ([ak, a]) =>

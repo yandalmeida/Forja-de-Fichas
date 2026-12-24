@@ -539,20 +539,20 @@ function inspiracaoEmCombate() {
 }
 
 /* Inspiração em Combate, defesa: ao ser acertado, reação que rola o dado e soma à CA contra esse ataque (pode fazer errar) */
-function inspiracaoDefesaOpcao(token, contas, q) {
-  if (!token || !q || q.t == null || q.n === 20) return null;
+function inspiracaoDefesaOpcao(token, contas, ataque) {
+  if (!token || !ataque || ataque.t == null || ataque.n === 20) return null;
   const e = efeitosDoToken(token).find(x => x.bi);
   const bardo = e && e.src && MAPA.toks.get(e.src);
   const fb = bardo && infoDoToken(bardo).f;
   if (!fb || !temSubclasse(fb, 'bardo', 'bravura', 3, 3)) return null;
-  const ca = q.ca ?? contas.ca;
+  const ca = ataque.ca ?? contas.ca;
   return {
     n: 'Inspiração em Combate',
-    d: `rola ${e.bi} e soma à CA ${ca} contra ${q.t} · gasta a Inspiração`,
+    d: `rola ${e.bi} e soma à CA ${ca} contra ${ataque.t} · gasta a Inspiração`,
     fx: v => {
       const n = rolaExpressao('1' + e.bi).total;
       tiraEfeito(token.id, [e.id]);
-      return q.t < ca + n ? { v: 0, tx: `CA ${ca + n}: o ataque errou` } : { v, tx: `somou ${n} à CA, mas não bastou` };
+      return ataque.t < ca + n ? { v: 0, tx: `CA ${ca + n}: o ataque errou` } : { v, tx: `somou ${n} à CA, mas não bastou` };
     },
     ac: 1
   };

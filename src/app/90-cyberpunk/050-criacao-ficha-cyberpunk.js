@@ -147,39 +147,39 @@ function passoDaChuvaNeon(now) {
   const dt = Math.min(0.1, (now - chuvaNeon.ult) / 1000);
   chuvaNeon.ult = now;
   chuvaNeon.t += dt;
-  const x = $('#cpfundo').getContext('2d'),
-    W = chuvaNeon.w,
-    H = chuvaNeon.h,
+  const pincel = $('#cpfundo').getContext('2d'),
+    largura = chuvaNeon.w,
+    altura = chuvaNeon.h,
     ev = chuvaNeon.ev && now < chuvaNeon.evT ? chuvaNeon.ev : '';
   if (!ev) chuvaNeon.ev = '';
-  x.setTransform(chuvaNeon.k, 0, 0, chuvaNeon.k, 0, 0);
-  x.clearRect(0, 0, W, H);
+  pincel.setTransform(chuvaNeon.k, 0, 0, chuvaNeon.k, 0, 0);
+  pincel.clearRect(0, 0, largura, altura);
   /* chuva: ciano; dourada e rápida no 10; vermelha, lenta e tremida no 1 */
   const cor = ev === 'dez' ? '245,230,0' : ev === 'um' ? '255,51,85' : '0,229,255',
     vel = ev === 'dez' ? 2.2 : ev === 'um' ? 0.35 : 1;
-  x.lineWidth = 1.2;
+  pincel.lineWidth = 1.2;
   for (const g of chuvaNeon.gotas) {
     g.y += g.v * vel * dt;
-    if (g.y - g.l > H) gotaDaChuvaNeon(g);
+    if (g.y - g.l > altura) gotaDaChuvaNeon(g);
     const jx = ev === 'um' ? (Math.random() - 0.5) * 6 : 0;
-    x.strokeStyle = `rgba(${cor},${g.a})`;
-    x.beginPath();
-    x.moveTo(g.x + jx, g.y - g.l);
-    x.lineTo(g.x + jx, g.y);
-    x.stroke();
+    pincel.strokeStyle = `rgba(${cor},${g.a})`;
+    pincel.beginPath();
+    pincel.moveTo(g.x + jx, g.y - g.l);
+    pincel.lineTo(g.x + jx, g.y);
+    pincel.stroke();
   }
   /* cidade: silhuetas com janelas que piscam; todas acesas no 10, apagadas no 1 */
   for (const p of chuvaNeon.predios) {
-    const y0 = H - p.h;
-    x.fillStyle = 'rgba(8,10,18,.92)';
-    x.fillRect(p.x, y0, p.w, p.h);
-    x.strokeStyle = 'rgba(0,229,255,.18)';
-    x.strokeRect(p.x + 0.5, y0 + 0.5, p.w - 1, p.h);
+    const y0 = altura - p.h;
+    pincel.fillStyle = 'rgba(8,10,18,.92)';
+    pincel.fillRect(p.x, y0, p.w, p.h);
+    pincel.strokeStyle = 'rgba(0,229,255,.18)';
+    pincel.strokeRect(p.x + 0.5, y0 + 0.5, p.w - 1, p.h);
     for (const j of p.jan) {
       let a = ev === 'um' ? 0.03 : ev === 'dez' ? 0.85 : 0.25 + 0.35 * Math.max(0, Math.sin(chuvaNeon.t * (0.6 + j[3]) + j[3] * 40));
       if (!ev && j[3] < 0.04 && Math.random() < 0.08) a = 0;
-      x.fillStyle = `rgba(${ev === 'dez' ? CORES_DA_CHUVA_NEON[2] : CORES_DA_CHUVA_NEON[j[2]]},${a})`;
-      x.fillRect(p.x + j[0], y0 + j[1], 5, 6);
+      pincel.fillStyle = `rgba(${ev === 'dez' ? CORES_DA_CHUVA_NEON[2] : CORES_DA_CHUVA_NEON[j[2]]},${a})`;
+      pincel.fillRect(p.x + j[0], y0 + j[1], 5, 6);
     }
   }
   /* faíscas do 10 */
@@ -188,25 +188,25 @@ function passoDaChuvaNeon(now) {
     f.x += f.vx * dt;
     f.y += f.vy * dt;
     f.vy += 380 * dt;
-    x.fillStyle = `rgba(245,230,0,${1 - f.t / f.d})`;
-    x.fillRect(f.x, f.y, 2.4, 2.4);
+    pincel.fillStyle = `rgba(245,230,0,${1 - f.t / f.d})`;
+    pincel.fillRect(f.x, f.y, 2.4, 2.4);
   }
   /* faixa de glitch de vez em quando (sempre no 1) */
   if (ev === 'um' || Math.random() < 0.006) chuvaNeon.gl = 0.12;
   if (chuvaNeon.gl > 0) {
     chuvaNeon.gl -= dt;
-    const y = Math.random() * H,
+    const y = Math.random() * altura,
       hh = 2 + Math.random() * 10;
-    x.fillStyle = `rgba(${ev === 'um' ? '255,51,85' : '0,229,255'},.13)`;
-    x.fillRect(0, y, W, hh);
+    pincel.fillStyle = `rgba(${ev === 'um' ? '255,51,85' : '0,229,255'},.13)`;
+    pincel.fillRect(0, y, largura, hh);
   }
 }
 /* reação ao resultado do d10 da tela inicial */
 function eventoDaChuvaNeon(n) {
-  const b = document.body,
+  const corpo = document.body,
     tipo = n === 10 ? 'dez' : n === 1 ? 'um' : '';
   clearTimeout(eventoDaChuvaNeon.t);
-  b.dataset.d10 = tipo;
+  corpo.dataset.d10 = tipo;
   if (!tipo) return;
   chuvaNeon.ev = tipo;
   chuvaNeon.evT = performance.now() + (tipo === 'dez' ? 1800 : 1600);
@@ -222,7 +222,7 @@ function eventoDaChuvaNeon(n) {
   }
   eventoDaChuvaNeon.t = setTimeout(
     () => {
-      b.dataset.d10 = '';
+      corpo.dataset.d10 = '';
     },
     tipo === 'dez' ? 1800 : 1600
   );

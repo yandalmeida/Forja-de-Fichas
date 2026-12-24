@@ -46,19 +46,19 @@ function tokenDaFichaTemEstilo(f) {
   });
 }
 /* imagem que entra quando os PV caem abaixo da porcentagem */
-function estagioDeVidaHTML(id, ficha, x, k) {
+function estagioDeVidaHTML(id, ficha, estagio, k) {
   return (
     `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid` +
-    ` var(--line)">${tokenPreviaHTML(ficha, 48, x.img || undefined)}` +
+    ` var(--line)">${tokenPreviaHTML(ficha, 48, estagio.img || undefined)}` +
     `<label class="row" style="gap:6px;margin:0;font-size:14px">Com ` +
-    `<input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}" value="${+x.pct || 50}"` +
+    `<input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}" value="${+estagio.pct || 50}"` +
     ` style="width:70px" aria-label="Porcentagem de vida"> % da vida ou menos</label>` +
     `<span class="row" style="gap:6px;flex-wrap:wrap">` +
-    `<label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar' : 'Imagem'}` +
+    `<label class="btn sm" style="cursor:pointer">🖼 ${estagio.img ? 'Trocar' : 'Imagem'}` +
     `<input type="file" accept="image/*" hidden data-ftokpv="${esc(id)}|${k}"></label>` +
     `<button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}" data-alvo="pv:${k}">🧩 Genérico</button>` +
     `<button class="x" data-a="ftokpvrm" data-id="${esc(id)}" data-v="${k}" aria-label="Remover estágio">×</button></span>` +
-    (x.img ? '' : '<small style="color:var(--acc);flex-basis:100%">Escolha uma imagem para este estágio valer.</small>') +
+    (estagio.img ? '' : '<small style="color:var(--acc);flex-basis:100%">Escolha uma imagem para este estágio valer.</small>') +
     `</div>`
   );
 }
@@ -88,7 +88,7 @@ function imagensDoTokenHTML(id, ficha) {
 function tokenDaFichaEditorHTML(id) {
   const ficha = fichas[id];
   if (!ficha) return '';
-  const a = ficha.tokAnel || {},
+  const anel = ficha.tokAnel || {},
     cor = corSegura(corDoAnel(ficha) || corDoTema(ficha), '#b3263a'),
     seg = (k, L, cur) =>
       `<div class="seg" style="width:auto;flex-wrap:wrap">` +
@@ -113,15 +113,17 @@ function tokenDaFichaEditorHTML(id) {
         `<small class="mute" style="display:block">montaria</small></span>`
       : '') +
     `</div>\n ${imagensDoTokenHTML(id, ficha)}</div>\n ` +
-    `<label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, a.e)}\n ` +
+    `<label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, anel.e)}\n ` +
     `<div class="mini" style="margin-top:8px"><div><label for="ftc-${esc(id)}">Cor principal</label>` +
     `<input id="ftc-${esc(id)}" type="color" data-ftokcor="${esc(id)}" value="${cor}" style="min-height:44px;padding:4px">` +
     `</div><div><label for="ftc2-${esc(id)}">Segunda cor</label>` +
-    `<input id="ftc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${corSegura(a.c2, '#f5c542')}"` +
+    `<input id="ftc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${corSegura(anel.c2, '#f5c542')}"` +
     ` style="min-height:44px;padding:4px"` +
-    (['duplo', 'grad', 'conico', 'tracejado', 'gira'].includes(a.e) ? '' : ' disabled title="Usada nos estilos Duplo, Degradê, Prisma, Tracejado e Girando"') +
-    `></div></div>\n <label style="margin-top:8px">Espessura</label>${seg('w', GROSSURAS_DO_ANEL, a.w || 'normal')}\n ` +
-    `<label style="margin-top:8px">Efeito</label>${seg('g', ANEL_G, a.g)}\n ` +
+    (['duplo', 'grad', 'conico', 'tracejado', 'gira'].includes(anel.e)
+      ? ''
+      : ' disabled title="Usada nos estilos Duplo, Degradê, Prisma, Tracejado e Girando"') +
+    `></div></div>\n <label style="margin-top:8px">Espessura</label>${seg('w', GROSSURAS_DO_ANEL, anel.w || 'normal')}\n ` +
+    `<label style="margin-top:8px">Efeito</label>${seg('g', ANEL_G, anel.g)}\n ` +
     `<label style="margin-top:12px">Aparência ao perder vida</label>` +
     `<p class="mute" style="font-size:13px;margin:0 0 6px">O token troca sozinho na mesa quando os PV chegam na porcentagem` +
     ` escolhida. Dá para ter vários estágios (ex.: ferido em 50%, quase caindo em 20%).</p>\n ` +

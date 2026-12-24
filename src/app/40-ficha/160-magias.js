@@ -1,19 +1,19 @@
 /* ================= MAGIAS ================= */
 const classeQueConjura = (f, c) => (c.casters[0] || {}).c || '';
-function limiteMagia(ficha, contas, x) {
-  if (x.third) return null;
-  const nivel = x.lv,
-    md = contas.m[x.a];
-  if (window.LIVROS3.KNOWN[x.c]) return { lab: 'Conhecidas', n: window.LIVROS3.KNOWN[x.c][nivel - 1] };
-  if (x.c === 'artifice') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(nivel / 2)) };
-  if (x.c === 'cacador') return nivel >= 3 ? { lab: 'Conhecidas', n: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11][nivel - 3] } : null;
+function limiteMagia(ficha, contas, conjurador) {
+  if (conjurador.third) return null;
+  const nivel = conjurador.lv,
+    md = contas.m[conjurador.a];
+  if (window.LIVROS3.KNOWN[conjurador.c]) return { lab: 'Conhecidas', n: window.LIVROS3.KNOWN[conjurador.c][nivel - 1] };
+  if (conjurador.c === 'artifice') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(nivel / 2)) };
+  if (conjurador.c === 'cacador') return nivel >= 3 ? { lab: 'Conhecidas', n: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11][nivel - 3] } : null;
   if (ficha.sis === '2014') {
-    if (PHB_2014.KNOWN[x.c]) return { lab: 'Conhecidas', n: PHB_2014.KNOWN[x.c][nivel - 1] };
-    if (['clerigo', 'druida', 'mago'].includes(x.c)) return { lab: 'Preparadas', n: Math.max(1, md + nivel) };
-    if (x.c === 'paladino') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(nivel / 2)) };
+    if (PHB_2014.KNOWN[conjurador.c]) return { lab: 'Conhecidas', n: PHB_2014.KNOWN[conjurador.c][nivel - 1] };
+    if (['clerigo', 'druida', 'mago'].includes(conjurador.c)) return { lab: 'Preparadas', n: Math.max(1, md + nivel) };
+    if (conjurador.c === 'paladino') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(nivel / 2)) };
     return null;
   }
-  return MAGIAS_PREPARADAS[x.c] ? { lab: 'Preparadas', n: MAGIAS_PREPARADAS[x.c][nivel - 1] } : null;
+  return MAGIAS_PREPARADAS[conjurador.c] ? { lab: 'Preparadas', n: MAGIAS_PREPARADAS[conjurador.c][nivel - 1] } : null;
 }
 function contaDaMagia(ficha, contas, magia) {
   {
@@ -36,20 +36,20 @@ function contaDaMagia(ficha, contas, magia) {
 const degrauDoTruque = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 const multiplicaDados = (e, k) => e.replace(/(\d*)d(\d+)/g, (_, n, d) => +(n || 1) * k + 'd' + d);
 function danoDaMagia(magia, magiaDoLivro, contas, conta, nivel) {
-  let e = (magiaDoLivro && magiaDoLivro.dado) || magia.dano || '';
-  if (!e) return '';
-  e = e.replace(/\+?mod/g, conta.md ? comSinal(conta.md) : '');
+  let expressao = (magiaDoLivro && magiaDoLivro.dado) || magia.dano || '';
+  if (!expressao) return '';
+  expressao = expressao.replace(/\+?mod/g, conta.md ? comSinal(conta.md) : '');
   const nv = +magia.nv;
-  if (nv === 0 && magiaDoLivro && !magiaDoLivro.raios) e = multiplicaDados(e, degrauDoTruque(contas.lvl));
+  if (nv === 0 && magiaDoLivro && !magiaDoLivro.raios) expressao = multiplicaDados(expressao, degrauDoTruque(contas.lvl));
   if (nv === 0 && magiaDoLivro && contas.agonL && contas.agonL.includes(magiaDoLivro.n) && contas.agon != null)
-    e += (magiaDoLivro.raios ? '' : '') + comSinal(contas.agon);
+    expressao += (magiaDoLivro.raios ? '' : '') + comSinal(contas.agon);
   if (nv > 0 && magiaDoLivro && magiaDoLivro.up && nivel > nv)
-    e +=
+    expressao +=
       '+' +
       Array(nivel - nv)
         .fill(magiaDoLivro.up)
         .join('+');
-  return e;
+  return expressao;
 }
 const MAGIA_EM_INGLES = {
   'Caldeirão Borbulhante': "Tasha's Bubbling Cauldron",
@@ -551,54 +551,56 @@ const LAMINAS = {
 };
 let catalogoDeMagias = null;
 function textoDaMagiaHTML(t) {
-  const e = x =>
+  const formata = x =>
     esc(x)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|[\s(“"])_(.+?)_(?=[\s.,;:)”"]|$)/g, '$1<i>$2</i>');
   return String(t)
     .split(/\n\n+/)
     .map(b => {
-      const L = b.split('\n');
-      if (L.every(l => /^\|.*\|$/.test(l.trim())))
+      const linhas = b.split('\n');
+      if (linhas.every(l => /^\|.*\|$/.test(l.trim())))
         return (
           `<div style="overflow-x:auto"><table class="mdt">` +
-          L.map(
-            (l, i) =>
-              `<tr>` +
-              l
-                .trim()
-                .slice(1, -1)
-                .split('|')
-                .map(c => (i === 0 && L.length > 1 ? `<th>${e(c.trim())}</th>` : `<td>${e(c.trim())}</td>`))
-                .join('') +
-              `</tr>`
-          ).join('') +
+          linhas
+            .map(
+              (l, i) =>
+                `<tr>` +
+                l
+                  .trim()
+                  .slice(1, -1)
+                  .split('|')
+                  .map(c => (i === 0 && linhas.length > 1 ? `<th>${formata(c.trim())}</th>` : `<td>${formata(c.trim())}</td>`))
+                  .join('') +
+                `</tr>`
+            )
+            .join('') +
           `</table></div>`
         );
-      if (L.every(l => /^- /.test(l))) return `<ul>${L.map(l => `<li>${e(l.slice(2))}</li>`).join('')}</ul>`;
-      return `<p>${L.map(e).join('<br>')}</p>`;
+      if (linhas.every(l => /^- /.test(l))) return `<ul>${linhas.map(l => `<li>${formata(l.slice(2))}</li>`).join('')}</ul>`;
+      return `<p>${linhas.map(formata).join('<br>')}</p>`;
     })
     .join('');
 }
 const MAGIAS_SO_DE_2024 = new Set(['Explosão Arcana', 'Lampejo Estelar', 'Elementalismo']),
   AVISO_TEXTO_DE_2024 = '<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no que não foi citado acima.</p>';
-const textoDaMagia = (ficha, n) => {
-  const S = window.SRD52,
-    s = S && S.t[n];
-  if (s) {
+const textoDaMagia = (ficha, nome) => {
+  const textos = window.SRD52,
+    doLivro = textos && textos.t[nome];
+  if (doLivro) {
     const v14 = ficha && ficha.sis === '2014',
-      m = v14 && window.MAG14 && MAG14[n];
+      m = v14 && window.MAG14 && MAG14[nome];
     if (m && m[0] === '§') return { c: '', h: textoDaMagiaHTML(m.slice(1)), r: 'Texto do SRD 5.1 (CC-BY-4.0), traduzido.' };
     const av = !v14
       ? ''
       : m
         ? textoDaMagiaHTML('**Nas regras de 2014:** ' + m) + AVISO_TEXTO_DE_2024
-        : MAGIAS_SO_DE_2024.has(n)
+        : MAGIAS_SO_DE_2024.has(nome)
           ? textoDaMagiaHTML('Esta magia é nova de 2024 e não existe nas regras de 2014.')
           : '<p class="mute" style="font-size:13px">Sem mudança importante nas regras de 2014.</p>';
-    return { c: S.comp[n] || '', h: av + textoDaMagiaHTML(s), r: 'Texto do SRD 5.2.1 (CC-BY-4.0), traduzido.' };
+    return { c: textos.comp[nome] || '', h: av + textoDaMagiaHTML(doLivro), r: 'Texto do SRD 5.2.1 (CC-BY-4.0), traduzido.' };
   }
-  const x = window.MAGTX && window.MAGTX[n];
+  const x = window.MAGTX && window.MAGTX[nome];
   if (!x) return null;
   return {
     c: x.c || '',
@@ -624,8 +626,8 @@ function textoDaMagiaDaFicha(f, d) {
 let efeitoEditado = null;
 function efeitoEditorHTML(ef) {
   ef = ef || {};
-  const C = ef.cond || [],
-    E = ef.condEu || [];
+  const condicoes = ef.cond || [],
+    minhasCondicoes = ef.condEu || [];
   const ch = (k, arr) =>
     condicoesDoSistema()
       .filter(c => c[0] !== 'morto' && c[0] !== 'concentrando')
@@ -636,10 +638,10 @@ function efeitoEditorHTML(ef) {
       )
       .join('');
   return (
-    `<details class="efed"${C.length || E.length || ef.vinv || ef.plano ? ' open' : ''}>` +
+    `<details class="efed"${condicoes.length || minhasCondicoes.length || ef.vinv || ef.plano ? ' open' : ''}>` +
     `<summary><b>Outros efeitos</b> ` +
     `<span class="mute" style="font-size:13px">(condições, ver invisível, plano…)</span></summary>\n ` +
-    `<label style="margin-top:8px">Condições nos alvos</label><div class="chips">${ch('cond', C)}</div>\n ` +
+    `<label style="margin-top:8px">Condições nos alvos</label><div class="chips">${ch('cond', condicoes)}</div>\n ` +
     `<div><label for="ef-q">Quando os alvos recebem</label><select id="ef-q" data-ef="quando">` +
     `<option value="falha"${(ef.quando || 'falha') === 'falha' ? ' selected' : ''}>Se falharem na salvaguarda</option>` +
     `<option value="acerto"${ef.quando === 'acerto' ? ' selected' : ''}>Se o ataque acertar</option>` +
@@ -647,7 +649,7 @@ function efeitoEditorHTML(ef) {
     `</div>\n <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0">` +
     `<input type="checkbox" data-a="efrep"${ef.rep ? ' checked' : ''}` +
     ` style="width:20px;min-height:20px"> Repete a salvaguarda no fim de cada turno</label>\n ` +
-    `<label style="margin-top:8px">Condições em você (quem conjura)</label><div class="chips">${ch('condEu', E)}</div>\n ` +
+    `<label style="margin-top:8px">Condições em você (quem conjura)</label><div class="chips">${ch('condEu', minhasCondicoes)}</div>\n ` +
     `<div class="mini"><div><label for="ef-vi">Você passa a ver invisível</label><select id="ef-vi" data-ef="vinv">` +
     `<option value="">Não</option><option value="0"${ef.vinv === '0' ? ' selected' : ''}>Sim, sem limite</option>` +
     [3, 9, 18, 36].map(r => `<option value="${r}"${ef.vinv === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') +
@@ -785,9 +787,9 @@ function rolaConcentracao(dc) {
   const ficha = fichaAberta(),
     contas = calcula(ficha),
     vm = juntaVantagem(conjuradorDeGuerra(ficha, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
-    a = sorteiaFace(20),
-    b = vm ? sorteiaFace(20) : null,
-    nat = vm === 1 ? Math.max(a, b) : vm === -1 ? Math.min(a, b) : a,
+    primeiro = sorteiaFace(20),
+    segundo = vm ? sorteiaFace(20) : null,
+    nat = vm === 1 ? Math.max(primeiro, segundo) : vm === -1 ? Math.min(primeiro, segundo) : primeiro,
     t = nat + contas.sv.con,
     ok = t >= dc;
   const nome = ficha.conc;
@@ -799,7 +801,7 @@ function rolaConcentracao(dc) {
   mostraRolagem({
     label: `Concentração (CD ${dc})`,
     total: t,
-    det: `d20[${a}${b ? ',' + b : ''}] ${comSinal(contas.sv.con)} · ` + (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)),
+    det: `d20[${primeiro}${segundo ? ',' + segundo : ''}] ${comSinal(contas.sv.con)} · ` + (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)),
     nat
   });
 }

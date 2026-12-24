@@ -36,12 +36,12 @@ function invocacaoPorque(ficha, k, x, n) {
 function invocacaoHTML(ficha, c) {
   const b = classeDeBruxo(ficha);
   if (!b) return '';
-  const n = +b.n,
-    max = window.INV_N(ficha.sis, n);
+  const nivel = +b.n,
+    max = window.INV_N(ficha.sis, nivel);
   ficha.inv = ficha.inv || [];
-  const I = window.INV;
+  const catalogo = window.INV;
   const pac =
-    ficha.sis !== '2024' && n >= 3
+    ficha.sis !== '2024' && nivel >= 3
       ? `<div style="margin-bottom:10px"><label>Dádiva do Pacto</label><div class="chips">` +
         ['lamina', 'corrente', 'tomo']
           .concat(invocacaoDaEdicao(ficha, { pk: 'tce' }) ? ['talisma'] : [])
@@ -60,32 +60,32 @@ function invocacaoHTML(ficha, c) {
     )
     .map(m => m.nome);
   const lst = ficha.inv
-    .map((k, i) => {
-      const x = I[k.split('#')[0]];
-      if (!x) return '';
-      const e = x.fx || {},
-        bad = invocacaoPorque({ ...ficha, inv: ficha.inv.filter((_, j) => j !== i) }, k.split('#')[0], x, n);
+    .map((chave, i) => {
+      const invocacao = catalogo[chave.split('#')[0]];
+      if (!invocacao) return '';
+      const efeito = invocacao.fx || {},
+        bad = invocacaoPorque({ ...ficha, inv: ficha.inv.filter((_, j) => j !== i) }, chave.split('#')[0], invocacao, nivel);
       return (
-        `<div class="wp"><div><b>${esc(x.n)}</b>` +
-        (x.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(NOME_DOS_PACOTES[x.pk] || x.pk)}</span>` : '') +
-        `<small class="mute" style="display:block">${esc(x.r)}</small>` +
-        (e.mag
+        `<div class="wp"><div><b>${esc(invocacao.n)}</b>` +
+        (invocacao.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(NOME_DOS_PACOTES[invocacao.pk] || invocacao.pk)}</span>` : '') +
+        `<small class="mute" style="display:block">${esc(invocacao.r)}</small>` +
+        (efeito.mag
           ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px">` +
             `<small style="color:var(--sup)">À vontade:</small>` +
-            e.mag.map(n => `<button class="chip" data-a="invmag" data-v="${esc(n)}" data-k="${esc(k)}">✨ ${esc(n)}</button>`).join('') +
+            efeito.mag.map(n => `<button class="chip" data-a="invmag" data-v="${esc(n)}" data-k="${esc(chave)}">✨ ${esc(n)}</button>`).join('') +
             `</div>`
           : '') +
-        (e.rs ? `<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>` : '') +
-        (e.agon
+        (efeito.rs ? `<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>` : '') +
+        (efeito.agon
           ? `<label class="row" style="gap:6px;margin:6px 0 0;font-size:14px;flex-wrap:wrap">Truque: ` +
-            `<select data-agon="${esc(k)}" style="width:auto;min-height:36px">` +
+            `<select data-agon="${esc(chave)}" style="width:auto;min-height:36px">` +
             [...new Set(['Rajada Mística', ...agC])]
-              .map(n => `<option${((ficha.agonE || {})[k] || 'Rajada Mística') === n ? ' selected' : ''}>${esc(n)}</option>`)
+              .map(n => `<option${((ficha.agonE || {})[chave] || 'Rajada Mística') === n ? ' selected' : ''}>${esc(n)}</option>`)
               .join('') +
             `</select></label>`
           : '') +
         (bad ? `<small style="display:block;color:var(--acc)">Requisito não cumprido: ${esc(bad)}</small>` : '') +
-        `</div><button class="btn sm" data-a="invdel" data-v="${i}" aria-label="Remover ${esc(x.n)}">✕</button></div>`
+        `</div><button class="btn sm" data-a="invdel" data-v="${i}" aria-label="Remover ${esc(invocacao.n)}">✕</button></div>`
       );
     })
     .join('');

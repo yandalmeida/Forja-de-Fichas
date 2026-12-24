@@ -7,7 +7,7 @@ const TIPOS_DE_DESLOCAMENTO = [
   ['escal', 'Escalada'],
   ['cav', 'Escavação']
 ];
-function registraEspecies(criacao, k) {
+function registraEspecies(criacao, chave) {
   const nome = (criacao.nome || 'Espécie').trim(),
     mov = {};
   TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {
@@ -41,19 +41,19 @@ function registraEspecies(criacao, k) {
     skHB: sk,
     nota
   };
-  if (criacao.sis !== '2014') ESPECIES[k] = { ...base };
+  if (criacao.sis !== '2014') ESPECIES[chave] = { ...base };
   if (criacao.sis !== '2024') {
     const a = {};
     ATRIBUTOS.forEach(x => {
       if (+(criacao.asi || {})[x]) a[x] = +(criacao.asi || {})[x];
     });
-    PHB_2014.RACAS[k] = { ...base, a, sk };
+    PHB_2014.RACAS[chave] = { ...base, a, sk };
   }
   const maximo = v => {
     v = String(v || '1').trim();
     return v === 'pb' || /^mod:(for|des|con|int|sab|car)$/.test(v) ? v : Math.max(1, +v || 1);
   };
-  (window.TRACOS = window.TRACOS || {})[k] = {
+  (window.TRACOS = window.TRACOS || {})[chave] = {
     hb: criacao.id,
     dv: Math.max(0, +criacao.dv || 0),
     vcega: Math.max(0, +criacao.vcega || 0),

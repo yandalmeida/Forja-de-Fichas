@@ -61,19 +61,19 @@ function arrumaArmadurasCp(c) {
   });
 }
 function arrumaArmasCp(c) {
-  c.armas = cpListaDeObjetos(c.armas).map(x => ({
-    n: cpTextoCurto(x.n),
-    k: cpTextoCurto(x.k),
-    dano: cpTextoCurto(x.dano),
-    mun: cpNumeroEntre(x.mun, 0, 999),
-    cap: cpNumeroEntre(x.cap, 0, 999),
-    cdt: cpNumeroEntre(x.cdt, 0, 9, 1),
-    per: cpTextoCurto(x.per),
-    nt: cpTextoCurto(x.nt),
-    ...(['ap', 'exp', 'inc', 'borracha', 'smart', 'ven', 'bio', 'sono'].includes(x.mt) ? { mt: x.mt } : {}),
-    ...(x.q === 'ruim' || x.q === 'exc' ? { q: x.q } : {}),
-    ...(Array.isArray(x.ac) && x.ac.length ? { ac: x.ac.filter(k => /^aces_[a-z]+$/.test(k)).slice(0, 4) } : {}),
-    ...(x.enc ? { enc: 1 } : {})
+  c.armas = cpListaDeObjetos(c.armas).map(arma => ({
+    n: cpTextoCurto(arma.n),
+    k: cpTextoCurto(arma.k),
+    dano: cpTextoCurto(arma.dano),
+    mun: cpNumeroEntre(arma.mun, 0, 999),
+    cap: cpNumeroEntre(arma.cap, 0, 999),
+    cdt: cpNumeroEntre(arma.cdt, 0, 9, 1),
+    per: cpTextoCurto(arma.per),
+    nt: cpTextoCurto(arma.nt),
+    ...(['ap', 'exp', 'inc', 'borracha', 'smart', 'ven', 'bio', 'sono'].includes(arma.mt) ? { mt: arma.mt } : {}),
+    ...(arma.q === 'ruim' || arma.q === 'exc' ? { q: arma.q } : {}),
+    ...(Array.isArray(arma.ac) && arma.ac.length ? { ac: arma.ac.filter(k => /^aces_[a-z]+$/.test(k)).slice(0, 4) } : {}),
+    ...(arma.enc ? { enc: 1 } : {})
   }));
 }
 function cpArrumaFicha(ficha) {
@@ -82,43 +82,43 @@ function cpArrumaFicha(ficha) {
   arrumaFotoPos(ficha);
   ficha.sis = 'cpr';
   ficha.cp = cpObjetoOuVazio(ficha.cp);
-  const c = ficha.cp;
-  c.efx = Array.isArray(c.efx) ? c.efx.filter(e => e && typeof e === 'object' && (!e.ate || e.ate > Date.now())).slice(0, 8) : [];
+  const cp = ficha.cp;
+  cp.efx = Array.isArray(cp.efx) ? cp.efx.filter(e => e && typeof e === 'object' && (!e.ate || e.ate > Date.now())).slice(0, 8) : [];
   ficha.nome = cpTextoCurto(ficha.nome);
   ficha.tema = cpObjetoOuVazio(ficha.tema);
-  c.at = cpObjetoOuVazio(c.at);
-  CP_ATRIBUTOS.forEach(k => (c.at[k] = cpNumeroEntre(c.at[k], 1, 20, 5)));
-  c.papel = window.CPR && !CPR.PAPEIS[c.papel] ? '' : cpTextoCurto(c.papel);
-  c.hab = cpNumeroEntre(c.hab, 0, 10, 4);
-  c.per = cpObjetoOuVazio(c.per);
-  for (const k in c.per) c.per[k] = cpNumeroEntre(c.per[k], 0, 10);
-  c.perE = cpListaDeObjetos(c.perE).map(x => ({ k: cpTextoCurto(x.k), d: cpTextoCurto(x.d), nv: cpNumeroEntre(x.nv, 0, 10) }));
-  if (!c.perE.length)
-    c.perE = [
+  cp.at = cpObjetoOuVazio(cp.at);
+  CP_ATRIBUTOS.forEach(k => (cp.at[k] = cpNumeroEntre(cp.at[k], 1, 20, 5)));
+  cp.papel = window.CPR && !CPR.PAPEIS[cp.papel] ? '' : cpTextoCurto(cp.papel);
+  cp.hab = cpNumeroEntre(cp.hab, 0, 10, 4);
+  cp.per = cpObjetoOuVazio(cp.per);
+  for (const k in cp.per) cp.per[k] = cpNumeroEntre(cp.per[k], 0, 10);
+  cp.perE = cpListaDeObjetos(cp.perE).map(x => ({ k: cpTextoCurto(x.k), d: cpTextoCurto(x.d), nv: cpNumeroEntre(x.nv, 0, 10) }));
+  if (!cp.perE.length)
+    cp.perE = [
       { k: 'idioma', d: 'Linguagem das Ruas', nv: 2 },
       { k: 'esp_local', d: 'Sua casa', nv: 2 }
     ];
-  arrumaArmasCp(c);
-  arrumaArmadurasCp(c);
-  arrumaImplantesCp(c);
-  arrumaHabilidadesDoPapelCp(c);
-  c.papelNt = c.papelNt == null ? '' : String(c.papelNt).slice(0, 4000);
-  if (typeof cpArrumaEquipe === 'function') cpArrumaEquipe(c);
-  c.fontes = ['core', ...(Array.isArray(c.fontes) && c.fontes.includes('cemk') ? ['cemk'] : [])];
-  c.lista = cpListaDeObjetos(c.lista)
+  arrumaArmasCp(cp);
+  arrumaArmadurasCp(cp);
+  arrumaImplantesCp(cp);
+  arrumaHabilidadesDoPapelCp(cp);
+  cp.papelNt = cp.papelNt == null ? '' : String(cp.papelNt).slice(0, 4000);
+  if (typeof cpArrumaEquipe === 'function') cpArrumaEquipe(cp);
+  cp.fontes = ['core', ...(Array.isArray(cp.fontes) && cp.fontes.includes('cemk') ? ['cemk'] : [])];
+  cp.lista = cpListaDeObjetos(cp.lista)
     .slice(0, 60)
     .map(y => ({ n: cpTextoCurto(y.n), t: cpTextoCurto(y.t), nt: cpTextoCurto(y.nt) }));
-  c.pmLog = cpListaDeObjetos(c.pmLog)
+  cp.pmLog = cpListaDeObjetos(cp.pmLog)
     .slice(-200)
     .map(y => ({ d: cpTextoCurto(y.d), v: cpNumeroEntre(y.v, -99999, 99999), m: cpTextoCurto(y.m) }));
-  c.apar = cpObjetoOuVazio(c.apar);
-  CP_APARENCIA.forEach(([k]) => (c.apar[k] = cpTextoCurto(c.apar[k])));
-  c.apar.desc = c.apar.desc == null ? '' : String(c.apar.desc).slice(0, 4000);
-  c.crit = cpListaDeObjetos(c.crit).map(x => ({ n: cpTextoCurto(x.n), tx: cpTextoCurto(x.tx) }));
+  cp.apar = cpObjetoOuVazio(cp.apar);
+  CP_APARENCIA.forEach(([k]) => (cp.apar[k] = cpTextoCurto(cp.apar[k])));
+  cp.apar.desc = cp.apar.desc == null ? '' : String(cp.apar.desc).slice(0, 4000);
+  cp.crit = cpListaDeObjetos(cp.crit).map(x => ({ n: cpTextoCurto(x.n), tx: cpTextoCurto(x.tx) }));
   /* cyberdeck: qualidade (espaços), programas pela chave de CPR.PROGS (REZ atual, ativo) e hardware pela chave de CPR.HW */
-  arrumaDeckEVeiculosCp(c);
-  c.deck.hw = (Array.isArray(c.deck.hw) ? c.deck.hw : []).filter(k => typeof k === 'string').slice(0, 12);
-  c.veic = cpListaDeObjetos(c.veic)
+  arrumaDeckEVeiculosCp(cp);
+  cp.deck.hw = (Array.isArray(cp.deck.hw) ? cp.deck.hw : []).filter(k => typeof k === 'string').slice(0, 12);
+  cp.veic = cpListaDeObjetos(cp.veic)
     .slice(0, 20)
     .map(v => ({
       k: cpTextoCurto(v.k),
@@ -129,30 +129,30 @@ function cpArrumaFicha(ficha) {
       ...(v.fam ? { fam: true } : {}),
       up: (Array.isArray(v.up) ? v.up : []).filter(u => typeof u === 'string').slice(0, 30)
     }));
-  arrumaGranadasCp(c);
-  ['vicios', 'vida', 'casa'].forEach(k => (c[k] = cpTextoCurto(c[k])));
-  ['notas', 'equip'].forEach(k => (c[k] = c[k] == null ? '' : String(c[k]).slice(0, 4000)));
-  c.eb = cpNumeroEntre(c.eb, -9999999, 99999999);
-  c.rep = cpNumeroEntre(c.rep, 0, 10);
-  c.pm = cpNumeroEntre(c.pm, 0, 99999);
-  c.humOutro = cpNumeroEntre(c.humOutro, -999, 999);
-  if (c.escudo && typeof c.escudo === 'object')
-    c.escudo = { on: !!c.escudo.on, pv: cpNumeroEntre(c.escudo.pv, 0, 99), max: cpNumeroEntre(c.escudo.max, 1, 99, 10) };
-  else delete c.escudo;
-  c.vicio = (Array.isArray(c.vicio) ? c.vicio : []).filter(k => typeof CP_DROGAS_RUA === 'undefined' || CP_DROGAS_RUA[k]).slice(0, 5);
-  c.sorUsada = cpNumeroEntre(c.sorUsada, 0, 20);
-  c.morteN = cpNumeroEntre(c.morteN, 0, 30);
-  c.morto = !!c.morto;
-  c.morteVez = String(c.morteVez || '').slice(0, 80);
-  c.fluxo = cpObjetoOuVazio(c.fluxo);
-  for (const k in c.fluxo) c.fluxo[k] = cpTextoCurto(c.fluxo[k]);
+  arrumaGranadasCp(cp);
+  ['vicios', 'vida', 'casa'].forEach(k => (cp[k] = cpTextoCurto(cp[k])));
+  ['notas', 'equip'].forEach(k => (cp[k] = cp[k] == null ? '' : String(cp[k]).slice(0, 4000)));
+  cp.eb = cpNumeroEntre(cp.eb, -9999999, 99999999);
+  cp.rep = cpNumeroEntre(cp.rep, 0, 10);
+  cp.pm = cpNumeroEntre(cp.pm, 0, 99999);
+  cp.humOutro = cpNumeroEntre(cp.humOutro, -999, 999);
+  if (cp.escudo && typeof cp.escudo === 'object')
+    cp.escudo = { on: !!cp.escudo.on, pv: cpNumeroEntre(cp.escudo.pv, 0, 99), max: cpNumeroEntre(cp.escudo.max, 1, 99, 10) };
+  else delete cp.escudo;
+  cp.vicio = (Array.isArray(cp.vicio) ? cp.vicio : []).filter(k => typeof CP_DROGAS_RUA === 'undefined' || CP_DROGAS_RUA[k]).slice(0, 5);
+  cp.sorUsada = cpNumeroEntre(cp.sorUsada, 0, 20);
+  cp.morteN = cpNumeroEntre(cp.morteN, 0, 30);
+  cp.morto = !!cp.morto;
+  cp.morteVez = String(cp.morteVez || '').slice(0, 80);
+  cp.fluxo = cpObjetoOuVazio(cp.fluxo);
+  for (const k in cp.fluxo) cp.fluxo[k] = cpTextoCurto(cp.fluxo[k]);
   /* cyberware novo (fx 0): arma embutida e armadura subdérmica entram na ficha uma vez (019) */
-  if (typeof cpCyberAplicaNovos === 'function') cpCyberAplicaNovos(c);
+  if (typeof cpCyberAplicaNovos === 'function') cpCyberAplicaNovos(cp);
   ficha.pv = cpObjetoOuVazio(ficha.pv);
   const pv = cpCalcula(ficha).pv;
   ficha.pv.atual = ficha.pv.atual === undefined || ficha.pv.atual === '' || !Number.isFinite(+ficha.pv.atual) ? pv : cpNumeroEntre(ficha.pv.atual, -99, pv);
   ficha.pv.temp = 0;
-  if (+ficha.pv.atual >= 1) c.morteN = 0;
+  if (+ficha.pv.atual >= 1) cp.morteN = 0;
   return ficha;
 }
 const cpPericiaDe = k => (window.CPR && CPR.PER.find(p => p[0] === k)) || null;
@@ -245,19 +245,19 @@ function cpCriticoModificadores(c) {
 function cpRolaDado(base, rnd = Math.random, semImp = false) {
   const d = () => 1 + Math.min(9, Math.floor(rnd() * 10)),
     a = d(),
-    o = { d: [a], explode: a === 10, implode: a === 1 && !semImp };
+    rolagem = { d: [a], explode: a === 10, implode: a === 1 && !semImp };
   let t = a;
   if (a === 10) {
     const b = d();
-    o.d.push(b);
+    rolagem.d.push(b);
     t += b;
   } else if (a === 1 && !semImp) {
     const b = d();
-    o.d.push(b);
+    rolagem.d.push(b);
     t -= b;
   }
-  o.total = t + (+base || 0);
-  return o;
+  rolagem.total = t + (+base || 0);
+  return rolagem;
 }
 /* marca invisível "1d10[6,3]" para os dados 3D (o núcleo lê esse formato no detalhe da rolagem); quem lê a tela não vê */
 const cpDadosMarca = (faces, valores) => (valores.length ? `<span hidden>${valores.length}d${faces}[${valores.join(',')}]</span>` : '');

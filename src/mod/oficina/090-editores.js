@@ -1,45 +1,45 @@
 function armaNaturalHTML(criacao) {
   return (criacao.nat || [])
     .map(
-      (t, i) =>
+      (ataque, i) =>
         `<div class="card" style="padding:10px">` +
         `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-        `<input data-hbl="nat.${i}.n" value="${esc(t.n)}" placeholder="Ex.: Garras" aria-label="Nome do ataque">` +
+        `<input data-hbl="nat.${i}.n" value="${esc(ataque.n)}" placeholder="Ex.: Garras" aria-label="Nome do ataque">` +
         `<button class="x" data-a="hbrm" data-k="nat" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-        `<div><label>Dano</label><input data-hbl="nat.${i}.dado" value="${esc(t.dado)}" placeholder="1d6"></div>` +
+        `<div><label>Dano</label><input data-hbl="nat.${i}.dado" value="${esc(ataque.dado)}" placeholder="1d6"></div>` +
         `<div><label>Tipo</label><select data-hbl="nat.${i}.tipo">` +
-        TIPOS_DE_DANO.map(d => `<option${t.tipo === d ? ' selected' : ''}>${d}</option>`).join('') +
+        TIPOS_DE_DANO.map(d => `<option${ataque.tipo === d ? ' selected' : ''}>${d}</option>`).join('') +
         `</select></div><div><label>Atributo</label><select data-hbl="nat.${i}.attr">` +
         [
           ['auto', 'Força'],
           ['des', 'Destreza'],
           ['f', 'Maior entre FOR e DES']
         ]
-          .map(([k, n]) => `<option value="${k}"${t.attr === k ? ' selected' : ''}>${n}</option>`)
+          .map(([k, n]) => `<option value="${k}"${ataque.attr === k ? ' selected' : ''}>${n}</option>`)
           .join('') +
         `</select></div></div></div>`
     )
     .join('');
 }
-function magiaDaEspecieHTML(t, i) {
+function magiaDaEspecieHTML(magia, i) {
   return (
     `<div class="card" style="padding:10px">` +
     `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-    `<input data-hbl="emag.${i}.n" list="hb-maglist" value="${esc(t.n)}"` +
+    `<input data-hbl="emag.${i}.n" list="hb-maglist" value="${esc(magia.n)}"` +
     ` placeholder="Nome da magia (do catálogo ou homebrew)" aria-label="Magia">` +
     `<button class="x" data-a="hbrm" data-k="emag" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
     `<div><label>A partir do nível</label>` +
-    `<input type="number" min="1" max="20" data-hbl="emag.${i}.nv" value="${esc(t.nv)}"></div><div><label>Uso</label>` +
+    `<input type="number" min="1" max="20" data-hbl="emag.${i}.nv" value="${esc(magia.nv)}"></div><div><label>Uso</label>` +
     `<select data-hbl="emag.${i}.u">` +
     [
       ['vontade', 'À vontade / normal'],
       ['longo', '1× por descanso longo'],
       ['curto', '1× por descanso curto']
     ]
-      .map(([k, n]) => `<option value="${k}"${t.u === k ? ' selected' : ''}>${n}</option>`)
+      .map(([k, n]) => `<option value="${k}"${magia.u === k ? ' selected' : ''}>${n}</option>`)
       .join('') +
     `</select></div><div><label>Atributo</label><select data-hbl="emag.${i}.ab"><option value="">Da classe</option>` +
-    ['int', 'sab', 'car'].map(a => `<option value="${a}"${t.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+    ['int', 'sab', 'car'].map(a => `<option value="${a}"${magia.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
     `</select></div></div></div>`
   );
 }
@@ -100,24 +100,24 @@ function regrasDaEspecieHTML(criacao, num) {
     `</div>\n <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>`
   );
 }
-function resistenciaEditadaHTML(r, i) {
+function resistenciaEditadaHTML(recurso, i) {
   return (
     `<div class="card" style="padding:10px;display:grid;gap:8px">` +
     `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
-    `<input data-hbl="rs.${i}.n" value="${esc(r.n)}" placeholder="Nome (ex.: Sopro Gélido)" aria-label="Nome do recurso">` +
+    `<input data-hbl="rs.${i}.n" value="${esc(recurso.n)}" placeholder="Nome (ex.: Sopro Gélido)" aria-label="Nome do recurso">` +
     `<button class="x" data-a="hbrm" data-k="rs" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-    `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(r.max)}" placeholder="1, pb, mod:con"></div>` +
+    `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(recurso.max)}" placeholder="1, pb, mod:con"></div>` +
     `<div><label>Recupera</label><select data-hbl="rs.${i}.rest">` +
     [
       ['curto', 'Descanso curto'],
       ['curto1', '1 no curto, todos no longo'],
       ['longo', 'Descanso longo']
     ]
-      .map(([k, n]) => `<option value="${k}"${r.rest === k ? ' selected' : ''}>${n}</option>`)
+      .map(([k, n]) => `<option value="${k}"${recurso.rest === k ? ' selected' : ''}>${n}</option>`)
       .join('') +
     `</select></div><div><label>Dado (opcional)</label>` +
-    `<input data-hbl="rs.${i}.roll" value="${esc(r.roll)}" placeholder="2d6"></div><div><label>A partir do nível</label>` +
-    `<input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(r.nv)}"></div></div></div>`
+    `<input data-hbl="rs.${i}.roll" value="${esc(recurso.roll)}" placeholder="2d6"></div><div><label>A partir do nível</label>` +
+    `<input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(recurso.nv)}"></div></div></div>`
   );
 }
 function especieEditHTML(criacao, inp, tog) {
@@ -179,7 +179,7 @@ function aumentoDoTalentoHTML(h, ori) {
         `</select></div>`
     : '';
 }
-function efeitoDaMagiaHTML(h) {
+function efeitoDaMagiaHTML(magia) {
   return (
     `<div><label for="hb-kind">Efeito</label><select id="hb-kind" data-hb="kind">` +
     [
@@ -195,48 +195,48 @@ function efeitoDaMagiaHTML(h) {
       ['CURA', 'Cura'],
       ['TEMP', 'PV temporários']
     ]
-      .map(([k, n]) => `<option value="${k}"${h.kind === k ? ' selected' : ''}>${n}</option>`)
+      .map(([k, n]) => `<option value="${k}"${magia.kind === k ? ' selected' : ''}>${n}</option>`)
       .join('') +
     `</select>`
   );
 }
-function circuloDaMagiaHTML(sw, h, inp, tog) {
+function circuloDaMagiaHTML(sw, magia, inp, tog) {
   return (
     `<div class="mini"><div><label for="hb-nv">Círculo</label><select id="hb-nv" data-hb="nv">` +
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-      .map(n => `<option value="${n}"${+h.nv === n ? ' selected' : ''}>${n ? n + 'º' : sw ? 'À vontade' : 'Truque'}</option>`)
+      .map(n => `<option value="${n}"${+magia.nv === n ? ' selected' : ''}>${n ? n + 'º' : sw ? 'À vontade' : 'Truque'}</option>`)
       .join('') +
     `</select></div>` +
-    (sw ? swEscolaHTML(h) : inp('esc', 'Escola', { ph: 'Evocação' })) +
+    (sw ? swEscolaHTML(magia) : inp('esc', 'Escola', { ph: 'Evocação' })) +
     `${inp('t', 'Tempo', { ph: 'Ação' })}${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}` +
     `</div>\n  <div><label>Classes que têm ${sw ? 'o poder' : 'a magia'}</label><div class="chips">` +
     Object.entries(sw ? swClasses() : classesDnd())
       .filter(([, v]) => v.cast || v.listaMag)
-      .map(([k, v]) => tog('cl', k, v.n, h.cl.includes(k)))
+      .map(([k, v]) => tog('cl', k, v.n, magia.cl.includes(k)))
       .join('') +
     `</div></div>\n  ` +
-    `<div class="chips">${tog('conc', null, 'Concentração', h.conc)}${sw ? '' : tog('rit', null, 'Ritual', h.rit)}` +
+    `<div class="chips">${tog('conc', null, 'Concentração', magia.conc)}${sw ? '' : tog('rit', null, 'Ritual', magia.rit)}` +
     `</div>\n  <div class="mini">`
   );
 }
-function recursoDaSubclasseHTML(r, i) {
+function recursoDaSubclasseHTML(recurso, i) {
   return (
     `<div class="card" style="padding:10px;display:grid;gap:8px">` +
     `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
-    `<input data-hbl="rs.${i}.n" value="${esc(r.n)}" placeholder="Nome (ex.: Golpe Alfa)" aria-label="Nome do recurso">` +
+    `<input data-hbl="rs.${i}.n" value="${esc(recurso.n)}" placeholder="Nome (ex.: Golpe Alfa)" aria-label="Nome do recurso">` +
     `<button class="x" data-a="hbrm" data-k="rs" data-v="${i}" aria-label="Remover">×</button></div>\n   <div class="mini">` +
-    `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(r.max)}" placeholder="2, pb, lvl, mod:car"></div>` +
+    `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(recurso.max)}" placeholder="2, pb, lvl, mod:car"></div>` +
     `<div><label>Recupera</label><select data-hbl="rs.${i}.rest">` +
     [
       ['curto', 'Descanso curto'],
       ['curto1', '1 no curto, todos no longo'],
       ['longo', 'Descanso longo']
     ]
-      .map(([k, n]) => `<option value="${k}"${r.rest === k ? ' selected' : ''}>${n}</option>`)
+      .map(([k, n]) => `<option value="${k}"${recurso.rest === k ? ' selected' : ''}>${n}</option>`)
       .join('') +
     `</select></div><div><label>Dado (opcional)</label>` +
-    `<input data-hbl="rs.${i}.roll" value="${esc(r.roll)}" placeholder="1d8"></div><div><label>A partir do nível</label>` +
-    `<input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(r.nv)}"></div></div></div>`
+    `<input data-hbl="rs.${i}.roll" value="${esc(recurso.roll)}" placeholder="1d8"></div><div><label>A partir do nível</label>` +
+    `<input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(recurso.nv)}"></div></div></div>`
   );
 }
 function classeDaSubclasseHTML(sw, h) {
@@ -320,7 +320,7 @@ function subclasseEditorHTML(sw, h) {
     `<b>lvl</b> (nível na classe) ou <b>mod:car</b> (modificador de um atributo: for, des, con, int, sab, car).</p>`
   );
 }
-function antecedenteEditorHTML(sw, h, inp, ori) {
+function antecedenteEditorHTML(sw, antecedente, inp, ori) {
   return (
     (sw
       ? ''
@@ -330,26 +330,26 @@ function antecedenteEditorHTML(sw, h, inp, ori) {
           ['2024', 'Só 2024'],
           ['2014', 'Só 2014']
         ]
-          .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${h.sis === k ? 'on' : ''}">${n}</button>`)
+          .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${antecedente.sis === k ? 'on' : ''}">${n}</button>`)
           .join('') +
         `</div></div>`) +
-    `\n  ${aumentoDoTalentoHTML(h, ori)}\n  <div><label>Perícias (${h.sk.length}/2)</label><div class="chips">` +
+    `\n  ${aumentoDoTalentoHTML(antecedente, ori)}\n  <div><label>Perícias (${antecedente.sk.length}/2)</label><div class="chips">` +
     TODAS_AS_PERICIAS.map(
       k =>
-        `<button class="chip ${h.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk"` +
-        ` data-v="${k}" ${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
+        `<button class="chip ${antecedente.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk"` +
+        ` data-v="${k}" ${!antecedente.sk.includes(k) && antecedente.sk.length >= 2 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
     ).join('') +
     `</div></div>\n  <div class="mini"><div><label for="hb-fer">Ferramenta</label><select id="hb-fer" data-hb="fer">` +
     `<option value="">— nenhuma —</option>` +
-    PROFS.FER.map(t => `<option value="${esc(t[0])}"${h.fer === t[0] ? ' selected' : ''}>${esc(t[1])}</option>`).join('') +
+    PROFS.FER.map(t => `<option value="${esc(t[0])}"${antecedente.fer === t[0] ? ' selected' : ''}>${esc(t[1])}</option>`).join('') +
     `</select></div>` +
-    (h.sis !== '2024' ? inp('idi', 'Idiomas (2014)', { n: 1 }) : '') +
+    (antecedente.sis !== '2024' ? inp('idi', 'Idiomas (2014)', { n: 1 }) : '') +
     `${inp('po', sw ? 'Créditos' : 'Peças de ouro', { n: 1 })}</div>\n  ` +
     `<div><label for="hb-it">Equipamento inicial ` +
     `<span class="mute" style="font-weight:500">(um item por linha)</span></label>` +
     `<textarea id="hb-it" data-hb="it" style="min-height:70px"` +
-    ` placeholder="Corda de cânhamo&#10;Roupas de viajante">${esc(h.it || '')}</textarea></div>\n  ` +
-    `<div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>\n  ` +
+    ` placeholder="Corda de cânhamo&#10;Roupas de viajante">${esc(antecedente.it || '')}</textarea></div>\n  ` +
+    `<div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(antecedente.r)}</textarea></div>\n  ` +
     `<p class="mute" style="font-size:13px;margin:0">Aparece na lista de antecedentes ao criar ou editar fichas das regras` +
     ` escolhidas.</p>`
   );
@@ -360,43 +360,43 @@ function desenhaEditorDeCriacao() {
   if (criacaoAberta.tipo === 'armd') return abreEditorDeItem({ ...equipamentoArmd(criacaoAberta), mundo: criacaoAberta.mundo });
   tiposDoModo();
   const sw = ehCriacaoSw(criacaoAberta);
-  const h = criacaoAberta,
+  const criacao = criacaoAberta,
     inp = (k, lab, o = {}) =>
       `<div><label for="hb-${k}">${lab}</label>` +
       `<input id="hb-${k}" data-hb="${k}"` +
-      ` value="${esc(h[k] ?? '')}` +
+      ` value="${esc(criacao[k] ?? '')}` +
       `"${o.n ? ' type="number" inputmode="numeric"' : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}></div>`;
   const tog = (k, v, lab, on) => `<button class="chip ${on ? 'on' : ''}" data-a="hbtog" data-k="${k}"${v !== null ? ` data-v="${v}"` : ''}>${lab}</button>`;
-  let x = `<h3>${CRIACOES[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
-  if (h.tipo === 'sub') {
-    x += subclasseEditorHTML(sw, h);
-  } else if (h.tipo === 'esp') {
-    x += especieEditHTML(h, inp, tog);
-  } else if (h.tipo === 'tal') {
-    x += talentoEditorHTML(h, inp, tog);
-  } else if (h.tipo === 'mag') {
-    x += magiaEditorHTML(sw, h, inp, tog);
-  } else if (h.tipo === 'bg') {
+  let html = `<h3>${CRIACOES[criacao.id] ? 'Editar' : 'Criar'} ${TIPOS[criacao.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
+  if (criacao.tipo === 'sub') {
+    html += subclasseEditorHTML(sw, criacao);
+  } else if (criacao.tipo === 'esp') {
+    html += especieEditHTML(criacao, inp, tog);
+  } else if (criacao.tipo === 'tal') {
+    html += talentoEditorHTML(criacao, inp, tog);
+  } else if (criacao.tipo === 'mag') {
+    html += magiaEditorHTML(sw, criacao, inp, tog);
+  } else if (criacao.tipo === 'bg') {
     const ori = Object.entries(TALENTOS_E_ITENS.T)
       .filter(([k, t]) => t.cat === 'origem')
       .sort((a, b) => a[1].n.localeCompare(b[1].n));
-    x += antecedenteEditorHTML(sw, h, inp, ori);
-  } else if (h.tipo === 'mon') {
-    x += monstroEditorHTML(h, inp, tog);
-  } else if (h.tipo === 'tab') {
-    x += tabelaEditorHTML(h);
-  } else if (h.tipo === 'tok') {
-    x += tokenEditorHTML(h, inp);
+    html += antecedenteEditorHTML(sw, criacao, inp, ori);
+  } else if (criacao.tipo === 'mon') {
+    html += monstroEditorHTML(criacao, inp, tog);
+  } else if (criacao.tipo === 'tab') {
+    html += tabelaEditorHTML(criacao);
+  } else if (criacao.tipo === 'tok') {
+    html += tokenEditorHTML(criacao, inp);
   }
-  x +=
+  html +=
     `<p id="hberr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:space-between">` +
-    (CRIACOES[h.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
+    (CRIACOES[criacao.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
     `<span class="row"><button class="btn" data-a="fechamodal">Cancelar</button>` +
     `<button class="btn pri" data-a="hbsave">Salvar</button></span></div>`;
   const box = $('#modalroot .modal>div');
   if (box) {
     const st = box.scrollTop;
-    box.innerHTML = x;
+    box.innerHTML = html;
     box.scrollTop = st;
-  } else abreJanela(x);
+  } else abreJanela(html);
 }

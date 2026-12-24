@@ -225,23 +225,23 @@ function municaoGasta(ficha, w) {
 /* linha na lista de ataques */
 function municaoLinha(ficha, w, i) {
   if (!usaMunicao(w) && !w.mun) return '';
-  const x = itemDeMunicao(ficha, w),
+  const municao = itemDeMunicao(ficha, w),
     ro = soLeitura && ficha.id === ID_SO_LEITURA;
-  if (!x)
+  if (!municao)
     return w.mun === '' || ro
       ? ''
       : `<span style="display:block;margin-top:4px"><button class="btn sm ghost" data-a="munlig" data-v="${i}">🎯 Ligar munição</button></span>`;
-  const q = +x.q || 0,
-    rec = !FOGO.includes(armaBase(w)) && (+x.mg || 0) > 1 ? Math.floor(x.mg / 2) : 0;
+  const q = +municao.q || 0,
+    rec = !FOGO.includes(armaBase(w)) && (+municao.mg || 0) > 1 ? Math.floor(municao.mg / 2) : 0;
   return (
-    `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(x.n)}: <b>${q}</b></span>` +
+    `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(municao.n)}: <b>${q}</b></span>` +
     (ro
       ? ''
-      : `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="-1" aria-label="Tirar uma">−</button>` +
-        `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="1" aria-label="Somar uma">+</button>` +
+      : `<button class="x" data-a="munq" data-v="${esc(municao.mid)}" data-k="-1" aria-label="Tirar uma">−</button>` +
+        `<button class="x" data-a="munq" data-v="${esc(municao.mid)}" data-k="1" aria-label="Somar uma">+</button>` +
         `<button class="x" data-a="munlig" data-v="${i}" aria-label="Mudar a munição" title="Mudar a munição">✎</button>` +
         (rec
-          ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(x.mid)}"` +
+          ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(municao.mid)}"` +
             ` title="Depois do combate, dá para recuperar metade do que foi disparado">↩ Recuperar ${rec}</button>`
           : '')) +
     `</span>`
@@ -311,7 +311,7 @@ for (const k in LIVROS_DND.ESP) {
 }
 MAGIAS_DND.add(LIVROS_DND.MAG);
 {
-  const N = {
+  const NOMES_DAS_OPCOES = {
     genasi_ar: ['10,5 m, resistência a elétrico, Toque Chocante, Queda Suave e Levitação', 'Respiração infinita e Levitação inata'],
     genasi_terra: ['Ignora terreno difícil no chão, Proteção de Lâminas e Passos sem Rastro', 'Ignora terreno difícil de pedra e Passos sem Rastro inato'],
     genasi_fogo: ['Visão no escuro, resistência a fogo e magias de fogo', 'Visão no escuro, resistência a fogo e Produzir Chamas inato'],
@@ -329,9 +329,9 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
       'Natação 9 m, resistência a frio, Névoa Obscurecente, Lufada de Vento e Muralha de Água'
     ]
   };
-  for (const k in N) {
-    ESPECIES[k].nota = N[k][0];
-    PHB_2014.RACAS[k].nota = N[k][1];
+  for (const k in NOMES_DAS_OPCOES) {
+    ESPECIES[k].nota = NOMES_DAS_OPCOES[k][0];
+    PHB_2014.RACAS[k].nota = NOMES_DAS_OPCOES[k][1];
   }
   ESPECIES.genasi_ar.m = 10.5;
   ['genasi_agua', 'tritao'].forEach(k => {
@@ -377,28 +377,28 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
       ...window.ARTIF.CLASSES
     };
   for (const k in CLS2) {
-    const c = CLS2[k];
+    const classe = CLS2[k];
     CLASSES[k] = {
-      n: c.n,
-      d: c.d,
-      sv: c.sv,
-      k: c.k,
-      sk: c.sk,
-      pk: c.pk,
-      cast: c.cast,
-      ca: c.ca,
-      listaMag: c.listaMag,
-      psi: c.psi,
-      manobras: c.manobras,
-      prest: c.prest,
-      max: c.max
+      n: classe.n,
+      d: classe.d,
+      sv: classe.sv,
+      k: classe.k,
+      sk: classe.sk,
+      pk: classe.pk,
+      cast: classe.cast,
+      ca: classe.ca,
+      listaMag: classe.listaMag,
+      psi: classe.psi,
+      manobras: classe.manobras,
+      prest: classe.prest,
+      max: classe.max
     };
     PHB_2014.SUBNV[k] = (window.SUBNV_X || {})[k] || 3;
-    REGRAS_DND.FEAT[k] = c.f;
-    PHB_2014.FEAT[k] = c.f;
-    if (c.sub) {
-      carregaPacote({ id: c.pk, nativo2024: true, sub: { [k]: c.sub } });
-      carregaPacote({ id: c.pk + '14', nativo2024: true, sub: { [k]: c.sub } });
+    REGRAS_DND.FEAT[k] = classe.f;
+    PHB_2014.FEAT[k] = classe.f;
+    if (classe.sub) {
+      carregaPacote({ id: classe.pk, nativo2024: true, sub: { [k]: classe.sub } });
+      carregaPacote({ id: classe.pk + '14', nativo2024: true, sub: { [k]: classe.sub } });
     }
   }
   MAGIAS_DND.add(L3.MAG);
@@ -421,40 +421,44 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
   }
 }
 {
-  const C = window.CONT,
-    LT = { f: 'for', d: 'des', c: 'con', i: 'int', s: 'sab', r: 'car' },
+  const conteudo = window.CONT,
+    LETRA_DO_ATRIBUTO = { f: 'for', d: 'des', c: 'con', i: 'int', s: 'sab', r: 'car' },
     DG = window.TRACOS.draconato.esc.op,
     so = L => Object.fromEntries(L.map(k => [k, DG[k]])),
-    TP = { cromatico: so(['azul', 'branco', 'negro', 'verde', 'vermelho']), metalico: so(['bronze', 'cobre', 'latao', 'ouro', 'prata']), gema: C.GEMAS };
-  for (const id in C.SUB) {
-    const P = C.SUB[id];
+    TIPOS_DO_DRAGAO = {
+      cromatico: so(['azul', 'branco', 'negro', 'verde', 'vermelho']),
+      metalico: so(['bronze', 'cobre', 'latao', 'ouro', 'prata']),
+      gema: conteudo.GEMAS
+    };
+  for (const id in conteudo.SUB) {
+    const P = conteudo.SUB[id];
     if (P.v === '24') carregaPacote({ id, nativo2024: true, sub: P.sub });
     else {
       if (P.v === '*') carregaPacote({ id, sub: P.sub });
       carregaPacote({ id: P.v === '14' ? id : id + '14', nativo2024: true, sub: P.sub });
     }
   }
-  for (const k in C.RACAS) {
-    const e = C.RACAS[k],
+  for (const k in conteudo.RACAS) {
+    const e = conteudo.RACAS[k],
       b = { n: e.n, m: e.m, nota: e.nota, pk: e.pk, mov: e.mov, ...(e.skF ? { skF: e.skF } : {}) };
     if (e.v !== '24') PHB_2014.RACAS[k] = { ...b, a: e.a || {}, esc: e.esc, sk: e.sk, ex: e.ex, talento: e.talento };
     if (e.v !== '14') ESPECIES[k] = { ...b, ex: e.ex || (e.sk ? { k: e.sk.length, of: e.sk } : undefined) };
-    window.TRACOS[k] = typeof e.t.esc === 'string' ? { ...e.t, esc: { lab: 'Ancestral dracônico', op: TP[e.t.esc] } } : e.t;
+    window.TRACOS[k] = typeof e.t.esc === 'string' ? { ...e.t, esc: { lab: 'Ancestral dracônico', op: TIPOS_DO_DRAGAO[e.t.esc] } } : e.t;
   }
-  for (const k in C.TAL) {
-    const [n, cat, pk, a, r, x] = C.TAL[k],
-      t = { n, cat, pk, r, ...(a ? { a: a === '*' ? 'todos' : [...a].map(q => LT[q]) } : {}), ...x };
+  for (const k in conteudo.TAL) {
+    const [n, cat, pk, a, r, x] = conteudo.TAL[k],
+      t = { n, cat, pk, r, ...(a ? { a: a === '*' ? 'todos' : [...a].map(q => LETRA_DO_ATRIBUTO[q]) } : {}), ...x };
     TALENTOS_E_ITENS.T[k] = t;
     if (!PACOTES_2024.includes(pk)) TALENTOS_E_ITENS.T[k + '_14'] = { ...t, pk: pk + '14' };
   }
-  for (const k in C.BG24) {
-    const [n, pk, a, sk, tk, fe, armas, it, po, nt] = C.BG24[k];
+  for (const k in conteudo.BG24) {
+    const [n, pk, a, sk, tk, fe, armas, it, po, nt] = conteudo.BG24[k];
     ANTECEDENTES[k] = { n, a, sk, t: TALENTOS_E_ITENS.T[tk].n + (nt ? '. ' + nt : ''), pk };
     TALENTOS_E_ITENS.BGTAL[k] = tk;
     PROFS.BGX['2024'][k] = { ...(/^[A-Z]/.test(fe) ? { esc: { q: 1, de: fe } } : { fixo: [fe] }), armas, it, po };
   }
-  for (const k in C.BG14) {
-    const [n, pk, sk, x, c, o] = C.BG14[k];
+  for (const k in conteudo.BG14) {
+    const [n, pk, sk, x, c, o] = conteudo.BG14[k];
     PHB_2014.BGS[k] = { n, sk, pk: pk === 'phb14' ? undefined : pk, r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c + '. ') + (o || '') };
     PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: 1, de: x.esc } : undefined, it: [['Roupas comuns', 1, 1.5]], po: x.po };
   }

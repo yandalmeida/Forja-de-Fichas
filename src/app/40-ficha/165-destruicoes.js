@@ -51,21 +51,21 @@ function destruicoesNoAcerto(ficha, contas, arma, src, livres) {
 }
 
 /* depois de escolhida: concentração, ação bônus e o efeito nos alvos */
-function destruicaoAplica(o, escolha, src, alvos) {
+function destruicaoAplica(pendente, escolha, src, alvos) {
   const ficha = fichaAberta();
-  const efeito = destruicaoDe(o.n);
+  const efeito = destruicaoDe(pendente.n);
   if (!ficha || !efeito) return;
-  const def = magiaDoCatalogo(ficha, o.n) || {};
+  const def = magiaDoCatalogo(ficha, pendente.n) || {};
   const v14 = ficha.sis === '2014';
   if (escolha.v === 'j') delete ficha.destPend;
   else if (!v14 && src && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
-  if (def.conc && ficha.conc !== o.n) {
+  if (def.conc && ficha.conc !== pendente.n) {
     if (ficha.conc) avisaNaMesa('Concentração: ' + esc(ficha.conc) + ' acabou.');
-    ficha.conc = o.n;
+    ficha.conc = pendente.n;
   }
   salvaFicha(ficha);
-  const preso = def.conc && src ? { conc: 1, mag: o.n } : {};
-  const sp = (ficha.magias || []).find(m => m.nome === o.n) || {};
+  const preso = def.conc && src ? { conc: 1, mag: pendente.n } : {};
+  const sp = (ficha.magias || []).find(m => m.nome === pendente.n) || {};
   const cd = contaDaMagia(ficha, calcula(ficha), sp).dc;
   if (efeito.at && !(efeito.so2024 && v14)) {
     const empurra = efeito.empurra ? { emp: 1, mt: efeito.empurra } : {};
@@ -75,7 +75,7 @@ function destruicaoAplica(o, escolha, src, alvos) {
           alvos: alvos.slice(),
           at: efeito.at,
           cd,
-          nome: o.n,
+          nome: pendente.n,
           cond: efeito.cond,
           src: src ? src.id : undefined,
           ef: src ? { src: src.id, ...empurra, ...(efeito.so2024 ? { n: 1, q: 'fim', anc: 'alvo' } : preso) } : null
@@ -84,7 +84,7 @@ function destruicaoAplica(o, escolha, src, alvos) {
     );
     return;
   }
-  avisaNaMesa('✦ ' + esc(o.n) + ': ' + efeito.aviso + '.');
+  avisaNaMesa('✦ ' + esc(pendente.n) + ': ' + efeito.aviso + '.');
 }
 
 /* conjurada pela ficha fora do golpe: não rola dano agora; o próximo acerto leva (sem gastar outro espaço) */

@@ -1,35 +1,35 @@
 /* ---- criar / salvar ---- */
-async function novoToken(o, n) {
-  const c = centroDaTela(),
+async function novoToken(dadosDoToken, indice) {
+  const centro = centroDaTela(),
     cel = tamanhoDaCelula(),
     rows = [];
-  for (let i = 0; i < (n || 1); i++) {
-    const t = {
+  for (let i = 0; i < (indice || 1); i++) {
+    const token = {
       id: uid(),
       sessao: SESSAO.id,
-      dono: o.dono || null,
-      membro: o.membro || null,
-      nome: o.nome || null,
-      cor: o.cor || null,
-      img: o.img || null,
-      x: o.x != null ? o.x + i * cel * (+o.tam || 1) : c.x + i * cel * (+o.tam || 1),
-      y: o.y != null ? o.y : c.y + (+o.oy || 0),
-      tam: +o.tam || 1,
-      oculto: !!o.oculto && !!SESSAO.souMestre
+      dono: dadosDoToken.dono || null,
+      membro: dadosDoToken.membro || null,
+      nome: dadosDoToken.nome || null,
+      cor: dadosDoToken.cor || null,
+      img: dadosDoToken.img || null,
+      x: dadosDoToken.x != null ? dadosDoToken.x + i * cel * (+dadosDoToken.tam || 1) : centro.x + i * cel * (+dadosDoToken.tam || 1),
+      y: dadosDoToken.y != null ? dadosDoToken.y : centro.y + (+dadosDoToken.oy || 0),
+      tam: +dadosDoToken.tam || 1,
+      oculto: !!dadosDoToken.oculto && !!SESSAO.souMestre
     };
-    if (o.dados && MAPA.v2 !== false) t.dados = clone(o.dados);
-    if (MAPA.and && MAPA.v2 !== false) t.dados = { ...(t.dados || {}), and: MAPA.and };
-    if (o.img2 && MAPA.v2 !== false) t.img2 = o.img2;
-    if (n > 1 && o.nome) t.nome = o.nome + ' ' + (i + 1);
-    encaixaNaGrade(t);
-    rows.push(t);
+    if (dadosDoToken.dados && MAPA.v2 !== false) token.dados = clone(dadosDoToken.dados);
+    if (MAPA.and && MAPA.v2 !== false) token.dados = { ...(token.dados || {}), and: MAPA.and };
+    if (dadosDoToken.img2 && MAPA.v2 !== false) token.img2 = dadosDoToken.img2;
+    if (indice > 1 && dadosDoToken.nome) token.nome = dadosDoToken.nome + ' ' + (i + 1);
+    encaixaNaGrade(token);
+    rows.push(token);
   }
   const resposta = await SUPABASE.from('sessao_tokens').insert(rows);
   if (resposta && resposta.error) {
     if (/dados/i.test(resposta.error.message || '')) {
       MAPA.v2 = false;
       rows.forEach(t => delete t.dados);
-      return novoToken({ ...o, dados: null }, n);
+      return novoToken({ ...dadosDoToken, dados: null }, indice);
     }
     if (ehTabelaFaltando(resposta.error)) {
       MAPA.off = true;
@@ -65,7 +65,7 @@ function desenhaBarraDaMesa() {
     if (f) f.innerHTML = mapaVooHTML();
   }
 }
-async function salvaMapa(img, g = gradeDoMapa()) {
+async function salvaMapa(img, grade = gradeDoMapa()) {
   const now = Date.now();
   if (MAPA.and) {
     const o = OBJETOS_DA_MESA.m.get(MAPA.and);
@@ -73,8 +73,8 @@ async function salvaMapa(img, g = gradeDoMapa()) {
     desenhaMapa();
     return;
   }
-  let w = MAPA_PADRAO.w,
-    h = MAPA_PADRAO.h;
+  let larguraDoMapaNovo = MAPA_PADRAO.w,
+    alturaDoMapaNovo = MAPA_PADRAO.h;
   if (img) {
     const im = await new Promise((ok, no) => {
       const i = new Image();
@@ -82,13 +82,13 @@ async function salvaMapa(img, g = gradeDoMapa()) {
       i.onerror = () => no(new Error('Imagem inválida'));
       i.src = img;
     });
-    w = im.naturalWidth;
-    h = im.naturalHeight;
+    larguraDoMapaNovo = im.naturalWidth;
+    alturaDoMapaNovo = im.naturalHeight;
   }
-  const o = { sessao: SESSAO.id, img: img || null, w, h, grade: g, v: now, iv: img ? now : 0 };
+  const o = { sessao: SESSAO.id, img: img || null, w: larguraDoMapaNovo, h: alturaDoMapaNovo, grade: grade, v: now, iv: img ? now : 0 };
   const r = await SUPABASE.from('sessao_mapa').upsert(o);
   if (r && r.error) throw r.error;
-  MAPA.meta = { v: now, iv: o.iv, w, h, grade: g };
+  MAPA.meta = { v: now, iv: o.iv, w: larguraDoMapaNovo, h: alturaDoMapaNovo, grade: grade };
   MAPA.img = img || null;
   MAPA.vw.ok = false;
   desenhaMapa();
@@ -148,25 +148,25 @@ document.addEventListener(
 );
 /* h = monstro da Oficina ou do SRD. Fora de act: o clique manda o evento como segundo argumento */
 async function tokenMonstroCria(botao, h) {
-  const m = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } },
-    snap = clone(m);
+  const monstro = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } },
+    snap = clone(monstro);
   delete snap.img;
   delete snap.updatedAt;
-  const q = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1)),
-    pv = pvDoMonstro(m);
+  const quantos = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1)),
+    pv = pvDoMonstro(monstro);
   botao.disabled = true;
   if (
     await novoToken(
       {
         dono: usuarioLogado.id,
-        nome: m.nome,
+        nome: monstro.nome,
         cor: $('#tk-c') ? $('#tk-c').value : null,
-        img: imagemSegura(m.img) || imagemDoToken || arteDoMonstro(m),
-        tam: TAMANHO_EM_QUADRADOS[m.tam] || 1,
+        img: imagemSegura(monstro.img) || imagemDoToken || arteDoMonstro(monstro),
+        tam: TAMANHO_EM_QUADRADOS[monstro.tam] || 1,
         oculto: !!($('#tk-o') && $('#tk-o').checked),
-        dados: { mon: snap, hp: pv, max: pv, ca: +m.ca || 10, temp: 0, cond: [], pub: !SESSAO.souMestre }
+        dados: { mon: snap, hp: pv, max: pv, ca: +monstro.ca || 10, temp: 0, cond: [], pub: !SESSAO.souMestre }
       },
-      q
+      quantos
     )
   )
     fechaJanela();
@@ -216,17 +216,17 @@ function bancoDeTokensFiltra() {
   document.querySelectorAll('#tk-gl .tkg').forEach(x => (x.hidden = (!!c && x.dataset.c !== c) || (!!q && !x.dataset.n.includes(q))));
 }
 function tokenBibliotecaEditorHTML(id) {
-  const h = id ? CRIACOES[id] : null,
-    P = [
+  const criacao = id ? CRIACOES[id] : null,
+    pastas = [
       ...new Set(
         Object.values(CRIACOES)
           .filter(x => x && !x.deleted && x.tipo === 'tok')
           .map(x => x.pasta || 'Geral')
       )
     ];
-  imagemDoTokenNovo = h ? h.img || null : null;
+  imagemDoTokenNovo = criacao ? criacao.img || null : null;
   return (
-    `<h3>${h ? 'Editar token' : 'Novo token na biblioteca'}</h3>` +
+    `<h3>${criacao ? 'Editar token' : 'Novo token na biblioteca'}</h3>` +
     `<div class="row" style="gap:10px;align-items:center;margin-bottom:8px"><span id="tkb-prev">` +
     (imagemDoTokenNovo
       ? `<img src="${imagemSegura(imagemDoTokenNovo)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`
@@ -235,22 +235,22 @@ function tokenBibliotecaEditorHTML(id) {
     `<input type="file" id="tkb-f" accept="image/*" hidden></label>` +
     (imagemDoTokenNovo ? '<button class="btn sm ghost" data-a="tkbsemimg">Sem imagem</button>' : '') +
     `</div>\n <div class="mini"><div style="grid-column:span 2"><label for="tkb-n">Nome</label>` +
-    `<input id="tkb-n" maxlength="40" value="${esc(h ? h.nome : '')}"></div><div><label for="tkb-p">Pasta</label>` +
-    `<input id="tkb-p" maxlength="30" list="tkb-pl" value="${esc(h ? h.pasta || 'Geral' : 'Geral')}">` +
-    `<datalist id="tkb-pl">${P.map(p => `<option value="${esc(p)}">`).join('')}<option value="Montarias">` +
+    `<input id="tkb-n" maxlength="40" value="${esc(criacao ? criacao.nome : '')}"></div><div><label for="tkb-p">Pasta</label>` +
+    `<input id="tkb-p" maxlength="30" list="tkb-pl" value="${esc(criacao ? criacao.pasta || 'Geral' : 'Geral')}">` +
+    `<datalist id="tkb-pl">${pastas.map(p => `<option value="${esc(p)}">`).join('')}<option value="Montarias">` +
     `<option value="Invocações"><option value="Monstros"><option value="Aliados">` +
     `<option value="Objetos"></datalist></div></div>\n <div class="mini"><div class="tamg">` +
     `<label for="tkb-t">Tamanho` +
-    `</label>${seletorDeTamanho('id="tkb-t"', h ? +h.tam || 1 : 1)}${caixaDeTamanho(h ? +h.tam || 1 : 1)}</div>` +
-    `<div><label for="tkb-pv">PV</label><input id="tkb-pv" type="number" min="0" value="${esc(h ? h.pv || '' : '')}"></div>` +
+    `</label>${seletorDeTamanho('id="tkb-t"', criacao ? +criacao.tam || 1 : 1)}${caixaDeTamanho(criacao ? +criacao.tam || 1 : 1)}</div>` +
+    `<div><label for="tkb-pv">PV</label><input id="tkb-pv" type="number" min="0" value="${esc(criacao ? criacao.pv || '' : '')}"></div>` +
     `<div><label for="tkb-ca">CA</label>` +
-    `<input id="tkb-ca" type="number" min="0" value="${esc(h && h.ca != null ? h.ca : '')}"></div>` +
+    `<input id="tkb-ca" type="number" min="0" value="${esc(criacao && criacao.ca != null ? criacao.ca : '')}"></div>` +
     `<div><label for="tkb-c">Cor</label>` +
-    `<input id="tkb-c" type="color" value="${esc((h && h.cor) || '#b3263a')}" style="min-height:40px"></div></div>\n ` +
+    `<input id="tkb-c" type="color" value="${esc((criacao && criacao.cor) || '#b3263a')}" style="min-height:40px"></div></div>\n ` +
     `<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
-    (h ? `<button class="btn ghost" data-a="tkbrm" data-id="${esc(h.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
+    (criacao ? `<button class="btn ghost" data-a="tkbrm" data-id="${esc(criacao.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
     `<span class="row" style="gap:8px"><button class="btn" data-a="mptoknovo">Voltar</button>` +
-    `<button class="btn pri" data-a="tkbsalva" data-id="${esc(h ? h.id : '')}">Salvar</button></span></div>`
+    `<button class="btn pri" data-a="tkbsalva" data-id="${esc(criacao ? criacao.id : '')}">Salvar</button></span></div>`
   );
 }
 let imagemDoTokenNovo = null;
@@ -382,20 +382,20 @@ document.addEventListener('input', evento => {
   const k = evento.target.dataset && evento.target.dataset.mpg;
   if (!k || !SESSAO || !SESSAO.souMestre) return;
   if (!MAPA.meta) MAPA.meta = { w: MAPA_PADRAO.w, h: MAPA_PADRAO.h, grade: { ...MAPA_PADRAO.grade }, v: 0, iv: 0, local: true };
-  const g = (MAPA.meta.grade = gradeDoMapa());
-  if (k === 'on') g.on = evento.target.checked;
-  else if (k === 'cor') g.cor = evento.target.value;
-  else g[k] = Math.max(0, +evento.target.value || 0);
+  const grade = (MAPA.meta.grade = gradeDoMapa());
+  if (k === 'on') grade.on = evento.target.checked;
+  else if (k === 'cor') grade.cor = evento.target.value;
+  else grade[k] = Math.max(0, +evento.target.value || 0);
   if (k === 'cel') {
-    g.cel = Math.max(15, g.cel);
+    grade.cel = Math.max(15, grade.cel);
     const v = $('#mpg-celv');
-    if (v) v.textContent = g.cel;
+    if (v) v.textContent = grade.cel;
     ['ox', 'oy'].forEach(q => {
       const el = $('#mpg-' + q);
       if (el) {
-        el.max = g.cel;
-        if (g[q] > g.cel) {
-          g[q] = 0;
+        el.max = grade.cel;
+        if (grade[q] > grade.cel) {
+          grade[q] = 0;
           el.value = 0;
         }
       }
@@ -586,8 +586,8 @@ function textoDoDiarioHTML(t) {
     li = 0;
   String(t || '')
     .split('\n')
-    .forEach(l => {
-      const m = l.match(/^\s*[-•]\s+(.*)/);
+    .forEach(linha => {
+      const m = linha.match(/^\s*[-•]\s+(.*)/);
       if (m) {
         html += `${li ? '' : '<ul>'}<li>${il(m[1])}</li>`;
         li = 1;
@@ -597,14 +597,14 @@ function textoDoDiarioHTML(t) {
         html += '</ul>';
         li = 0;
       }
-      const c = l.match(/^#{1,3}\s+(.*)/);
-      html += c ? `<h4>${il(c[1])}</h4>` : l.trim() ? `<p>${il(l)}</p>` : '';
+      const c = linha.match(/^#{1,3}\s+(.*)/);
+      html += c ? `<h4>${il(c[1])}</h4>` : linha.trim() ? `<p>${il(linha)}</p>` : '';
     });
   return html + (li ? '</ul>' : '');
 }
 function diaListaHTML() {
-  const q = tiraAcentos(DIARIO.q).trim(),
-    lista = paginasDoDiario().filter(o => !q || tiraAcentos(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
+  const busca = tiraAcentos(DIARIO.q).trim(),
+    lista = paginasDoDiario().filter(o => !busca || tiraAcentos(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(busca)),
     G = [...CATEGORIAS_DO_DIARIO, ...new Set(lista.map(o => o.dados.c).filter(c => !CATEGORIAS_DO_DIARIO.includes(c)))];
   return lista.length
     ? G.map(c => {
@@ -621,27 +621,29 @@ function diaListaHTML() {
           : '';
       }).join('')
     : `<p class="mute" style="font-size:14px;margin:8px 4px">` +
-        (q ? 'Nenhuma página com isso.' : 'Nenhuma página ainda. Escreva o resumo da última sessão, um personagem que a mesa conheceu ou um segredo só seu.') +
+        (busca
+          ? 'Nenhuma página com isso.'
+          : 'Nenhuma página ainda. Escreva o resumo da última sessão, um personagem que a mesa conheceu ou um segredo só seu.') +
         `</p>`;
 }
 function diaPaginaHTML() {
   const souMestre = SESSAO.souMestre;
   if (DIARIO.ed) {
-    const d = DIARIO.ed;
+    const edicao = DIARIO.ed;
     return (
       `<div class="diaed"><label for="dia-t">Título</label>` +
-      `<input id="dia-t" maxlength="100" value="${esc(d.t)}" placeholder="Ex.: Sessão 4, a ponte de Valdoro">` +
+      `<input id="dia-t" maxlength="100" value="${esc(edicao.t)}" placeholder="Ex.: Sessão 4, a ponte de Valdoro">` +
       `<div class="mini" style="margin-top:8px"><div><label for="dia-c">Seção</label><select id="dia-c">` +
-      [...new Set([...CATEGORIAS_DO_DIARIO, d.c])].map(c => `<option${c === d.c ? ' selected' : ''}>${esc(c)}</option>`).join('') +
+      [...new Set([...CATEGORIAS_DO_DIARIO, edicao.c])].map(c => `<option${c === edicao.c ? ' selected' : ''}>${esc(c)}</option>`).join('') +
       `</select></div><div><label for="dia-o">Quem lê</label><select id="dia-o">` +
-      `<option value=""${d.o ? '' : ' selected'}>A mesa toda</option>` +
-      `<option value="1"${d.o ? ' selected' : ''}>${souMestre ? 'Só o mestre' : 'Só eu e o mestre'}</option></select></div>` +
+      `<option value=""${edicao.o ? '' : ' selected'}>A mesa toda</option>` +
+      `<option value="1"${edicao.o ? ' selected' : ''}>${souMestre ? 'Só o mestre' : 'Só eu e o mestre'}</option></select></div>` +
       `</div><label for="dia-x" style="margin-top:8px">Texto</label>` +
       `<textarea id="dia-x" maxlength="60000"` +
-      ` placeholder="Escreva à vontade. # vira título, - vira lista, **negrito** e _itálico_.">${esc(d.x)}</textarea>` +
+      ` placeholder="Escreva à vontade. # vira título, - vira lista, **negrito** e _itálico_.">${esc(edicao.x)}</textarea>` +
       `<p class="mute" id="dia-st" role="status" style="font-size:13px;margin:6px 0 0"></p>` +
       `<div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">` +
-      (d.id ? `<button class="btn ghost" data-a="diaapaga" data-v="${esc(d.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
+      (edicao.id ? `<button class="btn ghost" data-a="diaapaga" data-v="${esc(edicao.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
       `<span class="row" style="gap:8px"><button class="btn" data-a="diacancela">Cancelar</button>` +
       `<button class="btn pri" data-a="diasalva">Salvar</button></span></div></div>`
     );
@@ -649,8 +651,8 @@ function diaPaginaHTML() {
   const objeto = DIARIO.id && OBJETOS_DA_MESA.m.get(DIARIO.id);
   if (!objeto) return `<div class="diavz"><p>Escolha uma página para ler${paginasDoDiario().length ? '' : ' ou comece a primeira'}.</p></div>`;
   const dados = objeto.dados,
-    c = DIARIO.tx.get(objeto.id),
-    ok = c && c.v === dados.ts;
+    conteudo = DIARIO.tx.get(objeto.id),
+    ok = conteudo && conteudo.v === dados.ts;
   return (
     `<article class="diap"><button class="btn sm ghost diavolta" data-a="diafecha">‹ Páginas</button>` +
     `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap">` +
@@ -666,7 +668,7 @@ function diaPaginaHTML() {
       : '') +
     `</p><div class="diatx">` +
     (ok
-      ? textoDoDiarioHTML(c.x) || '<p class="mute">Página em branco.</p>'
+      ? textoDoDiarioHTML(conteudo.x) || '<p class="mute">Página em branco.</p>'
       : DIARIO.car === 'erro'
         ? `<p>Não foi possível abrir a página. ` + `<button class="btn sm" data-a="diaabre" data-v="${esc(objeto.id)}">Tentar de novo</button></p>`
         : '<p class="mute">Abrindo…</p>') +
@@ -688,9 +690,9 @@ function diaHTML() {
 function desenhaDiario(tudo) {
   if (view !== 'sessao' || abaDaSessao !== 'diario') return;
   const elemento = $('#diaL'),
-    p = $('#diaP'),
+    pagina = $('#diaP'),
     g = $('#dia');
-  if (!elemento || !p) return;
+  if (!elemento || !pagina) return;
   const h = diaListaHTML();
   if (elemento._h !== h) {
     elemento.innerHTML = h;
@@ -703,16 +705,16 @@ function desenhaDiario(tudo) {
       c = o && DIARIO.tx.get(o.id);
     if (o && !DIARIO.ed && (!c || c.v !== o.dados.ts) && DIARIO.car !== o.id + o.dados.ts && DIARIO.car !== 'erro') diaBaixa(o);
     const x = diaPaginaHTML();
-    if (tudo || p._h !== x) {
-      p.innerHTML = x;
-      p._h = x;
+    if (tudo || pagina._h !== x) {
+      pagina.innerHTML = x;
+      pagina._h = x;
     }
   }
 }
 async function diaBaixa(objeto) {
-  const k = objeto.id + objeto.dados.ts,
+  const chave = objeto.id + objeto.dados.ts,
     v = objeto.dados.ts;
-  DIARIO.car = k;
+  DIARIO.car = chave;
   let r;
   try {
     r = await SUPABASE.from('sessao_objs').select('grande').eq('id', objeto.id).maybeSingle();
@@ -723,49 +725,49 @@ async function diaBaixa(objeto) {
   if (!r || r.error || !r.data) DIARIO.car = 'erro';
   else {
     DIARIO.tx.set(objeto.id, { v, x: r.data.grande || '' });
-    if (DIARIO.car === k) DIARIO.car = '';
+    if (DIARIO.car === chave) DIARIO.car = '';
   }
   desenhaDiario();
 }
 async function diaGrava() {
-  const d = DIARIO.ed,
-    t = $('#dia-t').value.trim(),
+  const edicao = DIARIO.ed,
+    titulo = $('#dia-t').value.trim(),
     valor = $('#dia-x').value,
-    c = $('#dia-c').value,
+    conteudo = $('#dia-c').value,
     oc = !!$('#dia-o').value,
     elemento = $('#dia-st');
-  if (!t) {
+  if (!titulo) {
     elemento.textContent = 'Dê um título para a página.';
     $('#dia-t').focus();
     return;
   }
-  const b = $('[data-a=diasalva]');
-  b.disabled = true;
+  const botao = $('[data-a=diasalva]');
+  botao.disabled = true;
   elemento.textContent = 'Salvando…';
-  const objeto = d.id && OBJETOS_DA_MESA.m.get(d.id),
-    id = d.id || 'dia-' + uid(),
+  const objeto = edicao.id && OBJETOS_DA_MESA.m.get(edicao.id),
+    id = edicao.id || 'dia-' + uid(),
     ts = Date.now(),
-    dados = { t, c, ts, r: valor.replace(/[#*_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) },
-    o = { id, sessao: SESSAO.id, tipo: 'dia', dono: objeto ? objeto.dono : usuarioLogado.id, oculto: oc, dados };
+    dados = { t: titulo, c: conteudo, ts, r: valor.replace(/[#*_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) },
+    pagina = { id, sessao: SESSAO.id, tipo: 'dia', dono: objeto ? objeto.dono : usuarioLogado.id, oculto: oc, dados };
   let r;
   try {
     r = objeto
       ? await SUPABASE.from('sessao_objs').update({ dados, oculto: oc, grande: valor, atualizado: new Date().toISOString() }).eq('id', id)
-      : await SUPABASE.from('sessao_objs').insert({ ...o, grande: valor });
+      : await SUPABASE.from('sessao_objs').insert({ ...pagina, grande: valor });
   } catch (e) {
     r = { error: e };
   }
   if (r && r.error) {
-    b.disabled = false;
+    botao.disabled = false;
     elemento.textContent = 'Não foi possível salvar: ' + (r.error.message || r.error) + '. O texto continua aqui.';
     return;
   }
-  OBJETOS_DA_MESA.m.set(id, o);
+  OBJETOS_DA_MESA.m.set(id, pagina);
   marcaMovimento(id);
   DIARIO.tx.set(id, { v: ts, x: valor });
   DIARIO.ed = null;
   DIARIO.id = id;
-  if (!oc) mandaParaMesa('obj', { o });
+  if (!oc) mandaParaMesa('obj', { o: pagina });
   else if (objeto && !objeto.oculto) mandaParaMesa('objdel', { id });
   desenhaObjetos();
   desenhaDiario(true);
@@ -784,21 +786,21 @@ document.addEventListener('input', e => {
 async function puxaChat(ini) {
   if (!SESSAO || mesaChatDesligado) return;
   const q = SUPABASE.from('sessao_chat').select('*').eq('sessao', SESSAO.id);
-  let r;
+  let resposta;
   try {
-    r = ini ? await q.order('id', { ascending: false }).limit(60) : await q.gt('id', mesaChatUltimo).order('id', { ascending: true }).limit(60);
+    resposta = ini ? await q.order('id', { ascending: false }).limit(60) : await q.gt('id', mesaChatUltimo).order('id', { ascending: true }).limit(60);
   } catch (e) {
     return;
   }
-  if (!r || !SESSAO) return;
-  if (r.error) {
-    if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
+  if (!resposta || !SESSAO) return;
+  if (resposta.error) {
+    if (/sessao_chat|relation|does not exist|schema cache/i.test(resposta.error.message || '')) {
       mesaChatDesligado = true;
       desenhaChat();
     }
     return;
   }
-  const lista = (r.data || []).filter(x => +x.id > mesaChatUltimo).sort((a, b) => a.id - b.id);
+  const lista = (resposta.data || []).filter(x => +x.id > mesaChatUltimo).sort((a, b) => a.id - b.id);
   if (!lista.length) return;
   lista.forEach(x => {
     mesaChatUltimo = Math.max(mesaChatUltimo, +x.id);
@@ -828,20 +830,20 @@ function chatMensagensHTML() {
   if (!mensagensDaMesa.length) return '<p class="mute" style="margin:0;font-size:14px">Nenhuma mensagem ainda. Diga oi para a mesa!</p>';
   let ant = '';
   return mensagensDaMesa
-    .map(x => {
-      const eu = x.user_id === usuarioLogado.id,
-        mesmo = ant === x.user_id + (x.para || '');
-      ant = x.user_id + (x.para || '');
-      const mestre = SESSAO && x.user_id === SESSAO.mestre;
+    .map(mensagem => {
+      const eu = mensagem.user_id === usuarioLogado.id,
+        mesmo = ant === mensagem.user_id + (mensagem.para || '');
+      ant = mensagem.user_id + (mensagem.para || '');
+      const mestre = SESSAO && mensagem.user_id === SESSAO.mestre;
       return (
-        `<div class="cmsg${eu ? ' eu' : ''}${mesmo ? ' seq' : ''}${x.para ? ' priv' : ''}">` +
+        `<div class="cmsg${eu ? ' eu' : ''}${mesmo ? ' seq' : ''}${mensagem.para ? ' priv' : ''}">` +
         (mesmo
           ? ''
           : `<div class="cq">` +
-            `<b>${mestre ? '👑 ' : ''}${esc(x.nick || 'Jogador')}</b>${x.personagem ? ` <span>${esc(x.personagem)}</span>` : ''}` +
-            (x.para ? ` <span class="cpv">${eu ? 'privada para ' + esc(nomeNoChat(x.para)) : 'só para você'}</span>` : '') +
-            ` <time>${horaDaMesa(x.criada)}</time></div>`) +
-        `<div class="cb">${chatTx(x.texto)}</div></div>`
+            `<b>${mestre ? '👑 ' : ''}${esc(mensagem.nick || 'Jogador')}</b>${mensagem.personagem ? ` <span>${esc(mensagem.personagem)}</span>` : ''}` +
+            (mensagem.para ? ` <span class="cpv">${eu ? 'privada para ' + esc(nomeNoChat(mensagem.para)) : 'só para você'}</span>` : '') +
+            ` <time>${horaDaMesa(mensagem.criada)}</time></div>`) +
+        `<div class="cb">${chatTx(mensagem.texto)}</div></div>`
       );
     })
     .join('');
@@ -975,19 +977,19 @@ document.addEventListener('change', async e => {
     };
   alvoDoClique.disabled = true;
   try {
-    const V = await vttPoe(alvoDoClique.files[0], diz);
+    const vtt = await vttPoe(alvoDoClique.files[0], diz);
     fechaJanela();
     mostraRolagem({
       label: 'Mapa importado',
-      total: V.W + ' × ' + V.H,
+      total: vtt.W + ' × ' + vtt.H,
       det:
-        V.paredes.length +
+        vtt.paredes.length +
         ' paredes, ' +
-        V.portas.length +
+        vtt.portas.length +
         ' portas e ' +
-        V.luzes.length +
+        vtt.luzes.length +
         ' luzes.' +
-        (V.paredes.length ? ' A visão dinâmica foi ligada.' : '')
+        (vtt.paredes.length ? ' A visão dinâmica foi ligada.' : '')
     });
   } catch (err) {
     diz('Não foi possível importar: ' + (err instanceof SyntaxError ? 'não é um arquivo Universal VTT' : err.message || err) + '.');
@@ -1005,13 +1007,13 @@ document.addEventListener('submit', evento => {
   chatEnvia(t, destinoDoChat);
   i.focus();
 });
-async function verMembro(u) {
+async function verMembro(usuario) {
   if (!SESSAO || !SUPABASE) {
     location.hash = 'sessao';
     return;
   }
-  const membro = membrosDaMesa.find(x => x.user_id === u) || {};
-  if (u === usuarioLogado.id && membro.ficha_id && fichas[membro.ficha_id]) {
+  const membro = membrosDaMesa.find(x => x.user_id === usuario) || {};
+  if (usuario === usuarioLogado.id && membro.ficha_id && fichas[membro.ficha_id]) {
     abreFicha(membro.ficha_id);
     return;
   }
@@ -1020,7 +1022,7 @@ async function verMembro(u) {
   document.body.dataset.view = 'ficha';
   $('#v-ficha').innerHTML = '<div class="info" style="margin-top:20px">Carregando ficha…</div>';
   try {
-    const r = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: SESSAO.id, p_user: u });
+    const r = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: SESSAO.id, p_user: usuario });
     if (r.error) throw r.error;
     const d = r.data;
     if (!d || d.deleted) throw 0;

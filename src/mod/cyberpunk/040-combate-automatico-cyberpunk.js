@@ -62,20 +62,20 @@ const CP_TIPO_DA_ARMA = {
 function cpArmaTipo(a) {
   const k = a.k || '',
     per = a.per || '',
-    n = cpNomeSimples(a.n || '');
+    nome = cpNomeSimples(a.n || '');
   if (a.tp === 'arremesso') return 'arremesso';
   if (per === 'armas_brancas') return 'branca';
   if (per === 'briga') return 'briga';
   if (per === 'artes_marciais') return 'marcial';
   if (CP_TIPO_DA_ARMA[k]) return CP_TIPO_DA_ARMA[k];
-  if (/espingard|escopeta|shotgun/.test(n)) return 'escopeta';
-  if (/precisao|sniper/.test(n)) return 'sniper';
-  if (/missil|foguete|rocket/.test(n)) return 'missil';
-  if (/granada|grenade/.test(n)) return 'granada';
-  if (/submetralhadora|smg/.test(n) || per === 'automatica') return 'smg';
-  if (per === 'arqueirismo' || /\barco\b|besta|bow/.test(n)) return 'arco';
+  if (/espingard|escopeta|shotgun/.test(nome)) return 'escopeta';
+  if (/precisao|sniper/.test(nome)) return 'sniper';
+  if (/missil|foguete|rocket/.test(nome)) return 'missil';
+  if (/granada|grenade/.test(nome)) return 'granada';
+  if (/submetralhadora|smg/.test(nome) || per === 'automatica') return 'smg';
+  if (per === 'arqueirismo' || /\barco\b|besta|bow/.test(nome)) return 'arco';
   if (per === 'armas_pesadas') return 'granada';
-  if (per === 'fuzil' || /rifle|fuzil/.test(n)) return 'rifle';
+  if (per === 'fuzil' || /rifle|fuzil/.test(nome)) return 'rifle';
   return 'pistola';
 }
 function cpDvDoAlcance(tp, m) {
@@ -142,26 +142,26 @@ function cpLeDano(tx) {
   });
   return { T, x: +(m[2] || 1) };
 }
-function cpDanoRolaTexto(P) {
-  let v = 0,
+function cpDanoRolaTexto(dados) {
+  let total = 0,
     seis = 0;
-  const p = [],
+  const partes = [],
     marcas = [];
-  P.T.forEach((t, i) => {
+  dados.T.forEach((t, i) => {
     const sn = i ? (t.g < 0 ? ' − ' : ' + ') : t.g < 0 ? '−' : '';
     if (t.b != null) {
-      v += t.g * t.b;
-      p.push(sn + t.b);
+      total += t.g * t.b;
+      partes.push(sn + t.b);
       return;
     }
     const L = Array.from({ length: t.n }, () => 1 + Math.floor(Math.random() * t.s));
     if (t.s === 6) seis += L.filter(x => x === 6).length;
-    v += t.g * L.reduce((a, b) => a + b, 0);
-    p.push(sn + t.n + 'd' + t.s + ' (' + L.map(x => `<b>${x}</b>`).join(' + ') + ')');
+    total += t.g * L.reduce((a, b) => a + b, 0);
+    partes.push(sn + t.n + 'd' + t.s + ' (' + L.map(x => `<b>${x}</b>`).join(' + ') + ')');
     marcas.push(cpDadosMarca(t.s, L));
   });
-  const tot = Math.max(0, v * P.x);
-  return { v: tot, cr: seis >= 2, tx: `${p.join('')}${P.x > 1 ? ' × ' + P.x : ''} = <b>${tot}</b>${marcas.join('')}` };
+  const tot = Math.max(0, total * dados.x);
+  return { v: tot, cr: seis >= 2, tx: `${partes.join('')}${dados.x > 1 ? ' × ' + dados.x : ''} = <b>${tot}</b>${marcas.join('')}` };
 }
 function cpDanoMesa(id) {
   const objeto = OBJETOS_DA_MESA.m.get(id);
@@ -173,17 +173,17 @@ function cpDanoMesa(id) {
     return;
   }
   if (dados.arma.amax) P.x = Math.max(1, Math.min(dados.arma.amax, dados.tot - dados.res.def));
-  const R_ = cpDanoRolaTexto(P),
-    cr = R_.cr;
-  let v = R_.v;
+  const rolagem = cpDanoRolaTexto(P),
+    cr = rolagem.cr;
+  let valor = rolagem.v;
   {
     const st = MAPA.toks.get(dados.src),
       f = st && st.membro === usuarioLogado.id ? minhaFicha() : null,
       fr = f && ehCpr(f) && f.cp.papel === 'solo' ? +(f.cp.sol || {}).fraco || 0 : 0,
       rd = cpRodada();
     if (fr && (!rd || f.cp.fracoR !== rd)) {
-      v += fr;
-      R_.tx += ` + Ponto Fraco ${fr} = <b>${v}</b>`;
+      valor += fr;
+      rolagem.tx += ` + Ponto Fraco ${fr} = <b>${valor}</b>`;
       if (rd) {
         f.cp.fracoR = rd;
         salvaFicha(f);
@@ -194,26 +194,26 @@ function cpDanoMesa(id) {
   if (dados.g) {
     const G = cpAtaquesNaMesa().filter(x => x.dados.g === dados.g && x.dados.res && x.dados.res.hit && !x.dados.dn && x.id !== objeto.id);
     for (const x of G) {
-      gravaObjeto({ ...x, dados: { ...x.dados, dn: v, dnc: cr } });
-      cpDanoGrupo(x.dados, v, cr);
+      gravaObjeto({ ...x, dados: { ...x.dados, dn: valor, dnc: cr } });
+      cpDanoGrupo(x.dados, valor, cr);
     }
-    if (G.length) avisaNaMesa('💥 O mesmo dano (' + v + ') vai em ' + [dados.an, ...G.map(x => x.dados.an)].join(', ') + '.');
+    if (G.length) avisaNaMesa('💥 O mesmo dano (' + valor + ') vai em ' + [dados.an, ...G.map(x => x.dados.an)].join(', ') + '.');
   }
-  gravaObjeto({ ...objeto, dados: { ...dados, dn: v, dnc: cr } });
+  gravaObjeto({ ...objeto, dados: { ...dados, dn: valor, dnc: cr } });
   mostraRolagem({
     label: 'Dano · ' + dados.arma.n + ' em ' + dados.an,
-    total: v,
+    total: valor,
     det:
-      `<span class="cpconta">${R_.tx}</span>` +
+      `<span class="cpconta">${rolagem.tx}</span>` +
       (dados.cab ? '<small class="cpnota cpnl">Na cabeça: o que passar do PB dobra.</small>' : '') +
       (cr ? '<div class="cpres crit"><span>Dois 6: lesão crítica e +5 direto nos PV.</span></div>' : ''),
     isCrit: cr,
     critTxt: cr ? 'lesão crítica' : '',
     fica: true
   });
-  if (dados.g) cpDanoGrupo(dados, v, cr);
+  if (dados.g) cpDanoGrupo(dados, valor, cr);
   else
-    danoAplica(dados.alvo, v, '', dados.de, false, true, false, {
+    danoAplica(dados.alvo, valor, '', dados.de, false, true, false, {
       cp: { loc: dados.cab ? 'cabeca' : 'corpo', meio: !!dados.arma.meio, cr, mira: dados.mira || '', ...cpMarcasDaMunicao(dados.arma) }
     });
 }
@@ -259,20 +259,20 @@ Object.assign(act, {
   cpHumAj(botao) {
     if (soLeitura) return;
     const ficha = fichaAberta(),
-      v = Math.round(Math.abs(+($('#cpHumV') || {}).value || 0)),
-      m = (($('#cpHumM') || {}).value || '').trim(),
+      valor = Math.round(Math.abs(+($('#cpHumV') || {}).value || 0)),
+      motivo = (($('#cpHumM') || {}).value || '').trim(),
       ganho = botao.dataset.g === '1';
-    if (!v) {
+    if (!valor) {
       mostraRolagem({ label: 'Humanidade', total: '✋', det: 'Escreva quantos pontos antes de confirmar.' });
       return;
     }
     const antes = cpCalcula(ficha).hum;
-    ficha.cp.humOutro = (+ficha.cp.humOutro || 0) + (ganho ? -v : v);
+    ficha.cp.humOutro = (+ficha.cp.humOutro || 0) + (ganho ? -valor : valor);
     cpSalvaFicha(ficha);
     mostraRolagem({
       label: (ganho ? 'Ganho' : 'Perda') + ' de Humanidade',
-      total: (ganho ? '+' : '−') + v,
-      det: esc((m ? m + ' · ' : '') + 'Humanidade ' + antes + ' → ' + cpCalcula(fichaAberta()).hum)
+      total: (ganho ? '+' : '−') + valor,
+      det: esc((motivo ? motivo + ' · ' : '') + 'Humanidade ' + antes + ' → ' + cpCalcula(fichaAberta()).hum)
     });
   },
   cpCyAbre(b) {
@@ -376,22 +376,22 @@ Object.assign(act, {
   cpSol(botao) {
     if (soLeitura) return;
     const ficha = fichaAberta(),
-      s = ficha.cp.sol,
-      k = botao.dataset.k;
-    if (k === '@zero') {
-      CP_HABILIDADES_DO_SOLO.forEach(o => (s[o[0]] = 0));
+      solo = ficha.cp.sol,
+      chave = botao.dataset.k;
+    if (chave === '@zero') {
+      CP_HABILIDADES_DO_SOLO.forEach(o => (solo[o[0]] = 0));
       cpSalvaFicha(ficha);
       return;
     }
-    const o = CP_HABILIDADES_DO_SOLO.find(z => z[0] === k);
+    const o = CP_HABILIDADES_DO_SOLO.find(z => z[0] === chave);
     if (!o) return;
-    const v = (s[k] || 0) + +botao.dataset.v;
+    const v = (solo[chave] || 0) + +botao.dataset.v;
     if (v < 0 || v > o[3]) return;
-    if (+botao.dataset.v > 0 && cpPontosGastosDoSolo(s) + o[2] > ficha.cp.hab) {
+    if (+botao.dataset.v > 0 && cpPontosGastosDoSolo(solo) + o[2] > ficha.cp.hab) {
       mostraRolagem({ label: 'Consciência de Combate', total: '✋', det: 'Sem pontos livres: você tem ' + ficha.cp.hab + '.' });
       return;
     }
-    s[k] = v;
+    solo[chave] = v;
     cpSalvaFicha(ficha);
   },
   cpEsp(botao) {
@@ -512,20 +512,20 @@ Object.assign(act, {
     }
     const ficha = fichaAberta(),
       contas = cpCalcula(ficha),
-      k = botao.dataset.k;
-    if (k === '@hab') {
+      chave = botao.dataset.k;
+    if (chave === '@hab') {
       const P = CPR.PAPEIS[ficha.cp.papel];
       cpMostraRolagem(P.hab, ficha.cp.hab, contas.mod, [[P.hab, ficha.cp.hab]]);
       return;
     }
-    if (k[0] === '@') {
-      const a = k.slice(1),
+    if (chave[0] === '@') {
+      const a = chave.slice(1),
         A = CPR.AT.find(x => x[0] === a);
       cpMostraRolagem(A[2], contas.at[a], contas.mod, [[A[1], contas.at[a]]]);
       return;
     }
-    if (k[0] === '#') {
-      const e = ficha.cp.perE[+k.slice(1)],
+    if (chave[0] === '#') {
+      const e = ficha.cp.perE[+chave.slice(1)],
         p = cpPericiaDe(e.k);
       cpMostraRolagem(p[1] + (e.d ? ' (' + e.d + ')' : ''), contas.at[p[3]] + e.nv, contas.mod, [
         [p[3].toUpperCase(), contas.at[p[3]]],
@@ -533,14 +533,14 @@ Object.assign(act, {
       ]);
       return;
     }
-    const pericia = cpPericiaDe(k);
+    const pericia = cpPericiaDe(chave);
     if (!pericia) return;
-    const nv = +ficha.cp.per[k] || 0,
+    const nv = +ficha.cp.per[chave] || 0,
       so = ficha.cp.papel === 'solo' ? ficha.cp.sol : {},
       ex = [];
-    if (k === 'percepcao' && so.amea) ex.push(['Detecção de Ameaça', so.amea]);
+    if (chave === 'percepcao' && so.amea) ex.push(['Detecção de Ameaça', so.amea]);
     if (botao.dataset.atq && so.prec) ex.push(['Ataque de Precisão', so.prec]);
-    if (typeof cpPericiaExtras === 'function') ex.push(...cpPericiaExtras(ficha, k));
+    if (typeof cpPericiaExtras === 'function') ex.push(...cpPericiaExtras(ficha, chave));
     cpMostraRolagem(
       botao.dataset.atq ? 'Ataque: ' + (botao.dataset.nome || pericia[1]) : pericia[1],
       contas.at[pericia[3]] + nv + ex.reduce((s, e) => s + e[1], 0),
@@ -615,9 +615,9 @@ Object.assign(act, {
     const quantos = (ficha.cp.crit || []).filter(x => /Resistência à Morte/.test(x.tx)).length,
       acc = +ficha.cp.morteN || 0,
       pen = quantos + acc,
-      d = 1 + Math.floor(Math.random() * 10),
-      t = d + pen,
-      vive = d < 10 && t < ficha.cp.at.tco;
+      dado = 1 + Math.floor(Math.random() * 10),
+      total = dado + pen,
+      vive = dado < 10 && total < ficha.cp.at.tco;
     ficha.cp.morteN = acc + 1;
     if (!vive) ficha.cp.morto = true;
     salvaFicha(ficha);
@@ -633,14 +633,14 @@ Object.assign(act, {
       det:
         esc(
           'd10 ' +
-            d +
+            dado +
             (quantos ? ' + lesões ' + quantos : '') +
             (acc ? ' + testes anteriores ' + acc : '') +
             ' = ' +
-            t +
+            total +
             ' contra TCO ' +
             ficha.cp.at.tco +
-            (d === 10 ? ' · 10 sempre falha' : vive ? ' · menor que a TCO: continua vivo' : ' · não ficou abaixo da TCO')
+            (dado === 10 ? ' · 10 sempre falha' : vive ? ' · menor que a TCO: continua vivo' : ' · não ficou abaixo da TCO')
         ) + (vive ? `<br>O próximo teste terá +${pen + 1}.` : ''),
       nat: vive ? undefined : 1
     });
@@ -652,56 +652,56 @@ Object.assign(act, {
   },
   cpPM(botao) {
     const ficha = fichaAberta(),
-      x = ficha.cp,
-      k = botao.dataset.k;
-    if (k === '@hab') {
-      const cu = cpCustoDaHabilidade(x.hab + 1);
-      if (x.pm < cu || x.hab >= 10) return;
-      x.pm -= cu;
-      x.hab++;
-      x.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: (CPR.PAPEIS[x.papel] || { hab: 'Habilidade' }).hab + ' → ' + x.hab });
+      cp = ficha.cp,
+      chave = botao.dataset.k;
+    if (chave === '@hab') {
+      const cu = cpCustoDaHabilidade(cp.hab + 1);
+      if (cp.pm < cu || cp.hab >= 10) return;
+      cp.pm -= cu;
+      cp.hab++;
+      cp.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: (CPR.PAPEIS[cp.papel] || { hab: 'Habilidade' }).hab + ' → ' + cp.hab });
       cpSalvaFicha(ficha);
       return;
     }
-    const pericia = cpPericiaDe(k);
+    const pericia = cpPericiaDe(chave);
     if (!pericia) return;
-    const nv = +x.per[k] || 0,
+    const nv = +cp.per[chave] || 0,
       cu = cpCustoDaPericia(nv + 1, pericia[4]);
-    if (x.pm < cu || nv >= 10) return;
-    x.pm -= cu;
-    x.per[k] = nv + 1;
-    x.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: pericia[1] + ' → ' + (nv + 1) });
+    if (cp.pm < cu || nv >= 10) return;
+    cp.pm -= cu;
+    cp.per[chave] = nv + 1;
+    cp.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: pericia[1] + ' → ' + (nv + 1) });
     cpSalvaFicha(ficha);
   },
   cpAdd(botao) {
     const ficha = fichaAberta(),
-      x = ficha.cp,
-      t = botao.dataset.t;
-    if (t === 'perE') x.perE.push({ k: botao.dataset.k, d: '', nv: 0 });
-    else if (t === 'lista') x.lista.push({ n: '', t: '', nt: '' });
-    else if (t === 'item') {
+      cp = ficha.cp,
+      tipo = botao.dataset.t;
+    if (tipo === 'perE') cp.perE.push({ k: botao.dataset.k, d: '', nv: 0 });
+    else if (tipo === 'lista') cp.lista.push({ n: '', t: '', nt: '' });
+    else if (tipo === 'item') {
       const i = (CPR.ITENS || []).find(z => z[0] === (($('#cpItemSel') || {}).value || ''));
       if (!i) return;
-      x.equip = (x.equip ? x.equip.replace(/\s+$/, '') + '\n' : '') + i[1].replace(/ ✦$/, '');
-    } else if (t === 'cyber') {
+      cp.equip = (cp.equip ? cp.equip.replace(/\s+$/, '') + '\n' : '') + i[1].replace(/ ✦$/, '');
+    } else if (tipo === 'cyber') {
       const c = cpCyberDe(botao.dataset.k || ($('#cpCyberSel') || {}).value || '');
-      x.cyber.push(c ? cpCyberItem(c) : { n: '', parte: '', hum: 0, custo: 0, nt: '' });
-      telaDoCyberware.ab = c ? -1 : x.cyber.length - 1;
-    } else if (t === 'arma') {
+      cp.cyber.push(c ? cpCyberItem(c) : { n: '', parte: '', hum: 0, custo: 0, nt: '' });
+      telaDoCyberware.ab = c ? -1 : cp.cyber.length - 1;
+    } else if (tipo === 'arma') {
       const k = botao.dataset.k || ($('#cpArmaSel') || {}).value || '',
         a = CPR.ARMAS.find(y => y[0] === k);
-      x.armas.push(
+      cp.armas.push(
         a
           ? { n: a[1].replace(/ \(.*\)$/, ''), k, dano: a[2], mun: parseInt(a[3]) || 0, cap: parseInt(a[3]) || 0, cdt: a[4], per: a[8], nt: a[9] }
           : { n: '', k: '', dano: '', mun: 0, cap: 0, cdt: 1, per: '', nt: '' }
       );
-    } else if (t === 'crit') {
+    } else if (tipo === 'crit') {
       const k = botao.dataset.k || ($('#cpCritSel') || {}).value || '';
       if (!k) return;
       const [l, i] = k.split('.'),
         c = (CPR.CRIT[l] || [])[+i];
       if (!c) return;
-      x.crit.push({ n: c[0], tx: (l === 'cabeca' ? 'Cabeça: ' : 'Corpo: ') + c[1] });
+      cp.crit.push({ n: c[0], tx: (l === 'cabeca' ? 'Cabeça: ' : 'Corpo: ') + c[1] });
     }
     cpSalvaFicha(ficha);
   },

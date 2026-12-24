@@ -1,17 +1,17 @@
-function abateRecebe(p) {
+function abateRecebe(aviso) {
   try {
     const ficha = minhaFicha();
-    if (!ficha || !p) return;
+    if (!ficha || !aviso) return;
     const c = calcula(ficha),
       src = temporarioFontes(ficha, c).find(x => x.k === 'sombrio');
     if (!src) return;
-    let perto = p.u === usuarioLogado.id;
+    let perto = aviso.u === usuarioLogado.id;
     if (!perto && ficha.sis !== '2014') {
       const token = meuTokenNaCena();
       if (token) {
         const mm = +gradeDoMapa().m || 1.5,
           cel = tamanhoDaCelula(),
-          d = (Math.hypot(token.x - p.x, token.y - p.y) / cel) * mm - (((+token.tam || 1) + (+p.tam || 1) - 2) * mm) / 2;
+          d = (Math.hypot(token.x - aviso.x, token.y - aviso.y) / cel) * mm - (((+token.tam || 1) + (+aviso.tam || 1) - 2) * mm) / 2;
         perto = d <= 3.01;
       }
     }
@@ -21,7 +21,7 @@ function abateRecebe(p) {
     const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m && m.ficha_id === ficha.id) m.ficha = clone(ficha);
     if (FICHA_RAPIDA.ab || view === 'ficha') desenhaFicha();
-    avisaNaMesa('🜏 ' + (p.n ? esc(p.n) + ' caiu. ' : '') + g.txt);
+    avisaNaMesa('🜏 ' + (aviso.n ? esc(aviso.n) + ' caiu. ' : '') + g.txt);
   } catch (e) {}
 }
 function abateAvisa(p) {

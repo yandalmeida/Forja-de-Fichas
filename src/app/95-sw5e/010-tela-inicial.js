@@ -88,30 +88,30 @@ function ceuPasso(agora) {
   ctx.clearRect(0, 0, largura, altura);
   /* sem salto, o céu quase não anda (só se afasta do centro bem devagar); no salto, as estrelas viram riscos */
   const velocidade = 0.000012 + salto * 0.0032;
-  for (const e of CEU.estrelas) {
-    const antesX = e.x,
-      antesY = e.y;
-    const fator = 1 + velocidade * dt * e.z * (salto ? 3 : 1);
-    e.x *= fator;
-    e.y *= fator;
-    if (Math.abs(e.x) > 1.15 || Math.abs(e.y) > 1.15) Object.assign(e, ceuEstrela(salto > 0));
-    const px = cx + e.x * cx,
-      py = cy + e.y * cy;
+  for (const estrela of CEU.estrelas) {
+    const antesX = estrela.x,
+      antesY = estrela.y;
+    const fator = 1 + velocidade * dt * estrela.z * (salto ? 3 : 1);
+    estrela.x *= fator;
+    estrela.y *= fator;
+    if (Math.abs(estrela.x) > 1.15 || Math.abs(estrela.y) > 1.15) Object.assign(estrela, ceuEstrela(salto > 0));
+    const px = cx + estrela.x * cx,
+      py = cy + estrela.y * cy;
     if (salto > 0.05) {
       const qx = cx + antesX * cx,
         qy = cy + antesY * cy,
         rastro = 1 + salto * 14;
-      ctx.strokeStyle = `rgba(200,235,255,${0.35 + 0.5 * e.z})`;
-      ctx.lineWidth = e.z * 1.6;
+      ctx.strokeStyle = `rgba(200,235,255,${0.35 + 0.5 * estrela.z})`;
+      ctx.lineWidth = estrela.z * 1.6;
       ctx.beginPath();
       ctx.moveTo(px - (px - qx) * rastro, py - (py - qy) * rastro);
       ctx.lineTo(px, py);
       ctx.stroke();
     } else {
-      const brilho = 0.35 + 0.65 * Math.abs(Math.sin((agora / 1000) * e.ritmo + e.fase));
-      ctx.fillStyle = `rgba(230,240,255,${brilho * e.z})`;
+      const brilho = 0.35 + 0.65 * Math.abs(Math.sin((agora / 1000) * estrela.ritmo + estrela.fase));
+      ctx.fillStyle = `rgba(230,240,255,${brilho * estrela.z})`;
       ctx.beginPath();
-      ctx.arc(px, py, 0.5 + e.z * 1.1, 0, 6.3);
+      ctx.arc(px, py, 0.5 + estrela.z * 1.1, 0, 6.3);
       ctx.fill();
     }
   }

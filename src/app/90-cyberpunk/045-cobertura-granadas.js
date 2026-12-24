@@ -104,14 +104,14 @@ const CP_GRANADAS = [
 }
 const cpEhCobertura = t => !!(t && t.dados && t.dados.cob);
 /* dano numa cobertura: direto nos PV; em 0 ela some como proteção */
-function cpCoberturaDano(token, v, de, q) {
+function cpCoberturaDano(token, dano, de, q) {
   const dados = token.dados || {},
     fraco = !!(dados.veic && q && q.loc === 'cabeca'),
     pb = +dados.pb || 0;
-  v = Math.max(0, v - pb) * (fraco ? 2 : 1);
+  dano = Math.max(0, dano - pb) * (fraco ? 2 : 1);
   /* chassis blindado: o PB tira primeiro; o ponto fraco dobra o que passa */ const hp0 = +dados.hp || 0,
-    hp = Math.max(0, hp0 - v),
-    tira = Math.min(v, hp0);
+    hp = Math.max(0, hp0 - dano),
+    tira = Math.min(dano, hp0);
   salvaDadosDoToken(token, { hp });
   const texto = '−' + tira;
   numeroFlutuante(token.id, texto, '#9ca3af');
@@ -122,7 +122,7 @@ function cpCoberturaDano(token, v, de, q) {
   publicaNaMesa({
     label: '🧱 ' + infoDoToken(token).nome + (hp ? ' levou dano' : ' foi destruída'),
     total: tira,
-    det: esc(v + ' de dano' + (de ? ' de ' + de : '') + ' · ' + st),
+    det: esc(dano + ' de dano' + (de ? ' de ' + de : '') + ' · ' + st),
     mudo: false
   });
 }

@@ -144,7 +144,7 @@ function cpQuickhacksHTML(f) {
     `</div>`
   );
 }
-function papelMedtechHTML(c, rk, m, t, cir, tm) {
+function papelMedtechHTML(contas, rk, med, t, cir, tm) {
   return (
     `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center">` +
     `<h3>Especialidades de Medicina</h3><span class="chip${t > rk ? ' cpruim' : ''}">Pontos ` +
@@ -158,29 +158,29 @@ function papelMedtechHTML(c, rk, m, t, cir, tm) {
         ([k, n, tx]) =>
           `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
           cpBotaoHTML('cpMed', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost') +
-          `<b>${m[k]}</b>` +
+          `<b>${med[k]}</b>` +
           cpBotaoHTML('cpMed', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost') +
           `</div></div>`
       )
       .join('') +
     `\n  <div class="row" style="gap:6px;flex-wrap:wrap">` +
-    cpBotaoHTML('cpRolaX', '🎲 Cirurgia (' + (c.at.tec + cir) + ')', 'data-n="Cirurgia" data-v="' + cir + '"', 'btn sm') +
-    cpBotaoHTML('cpRolaX', '🎲 Tecnologia Médica (' + (c.at.tec + tm) + ')', 'data-n="Tecnologia Médica" data-v="' + tm + '"', 'btn sm') +
-    `</div></div>\n  <div class="card cpbox"><h3>Fármacos (${m.drogas.length} de ${m.farm})</h3>` +
+    cpBotaoHTML('cpRolaX', '🎲 Cirurgia (' + (contas.at.tec + cir) + ')', 'data-n="Cirurgia" data-v="' + cir + '"', 'btn sm') +
+    cpBotaoHTML('cpRolaX', '🎲 Tecnologia Médica (' + (contas.at.tec + tm) + ')', 'data-n="Tecnologia Médica" data-v="' + tm + '"', 'btn sm') +
+    `</div></div>\n  <div class="card cpbox"><h3>Fármacos (${med.drogas.length} de ${med.farm})</h3>` +
     `<p class="mute" style="margin:0;font-size:13px">Sintetiza com Tecnologia Médica contra DV13. Aplicar uma dose custa` +
     ` uma Ação.</p>` +
     CP_DROGAS.map(([k, n, texto]) => {
-      const on = m.drogas.includes(k);
+      const on = med.drogas.includes(k);
       return (
         `<label class="cpchk cpdrog"><input type="checkbox" data-a="cpDroga" data-k="${k}"${on ? ' checked' : ''}` +
-        ((!on && m.drogas.length >= m.farm) || soLeitura ? ' disabled' : '') +
+        ((!on && med.drogas.length >= med.farm) || soLeitura ? ' disabled' : '') +
         `><span><b>${n}</b> ${texto}</span></label>`
       );
     }).join('') +
     `</div>\n  ` +
-    (m.crio
+    (med.crio
       ? `<div class="card cpbox"><h3>Criossistemas</h3><ul class="cprevl">` +
-        CP_CRIO.slice(0, m.crio)
+        CP_CRIO.slice(0, med.crio)
           .map((t, i) => `<li><span>${t}</span><b>${i + 1}</b></li>`)
           .join('') +
         `</ul></div>`
@@ -232,33 +232,33 @@ function papelSoloHTML(x, rk, g) {
     ` entram sozinhos nas`
   );
 }
-function cpPapelHTML(ficha, c) {
-  const x = ficha.cp,
-    P = CPR.PAPEIS[x.papel],
-    rk = x.hab;
-  if (!P) return '<p class="mute" style="margin-top:16px">Escolha o papel no topo da ficha.</p>';
-  const fx = (CP_FAIXAS[x.papel] || []).filter(z => z[0] <= Math.max(1, rk)).pop();
+function cpPapelHTML(ficha, contas) {
+  const cp = ficha.cp,
+    papel = CPR.PAPEIS[cp.papel],
+    rk = cp.hab;
+  if (!papel) return '<p class="mute" style="margin-top:16px">Escolha o papel no topo da ficha.</p>';
+  const fx = (CP_FAIXAS[cp.papel] || []).filter(z => z[0] <= Math.max(1, rk)).pop();
   let corpo = '';
-  if (x.papel === 'solo') {
-    const g = cpPontosGastosDoSolo(x.sol);
-    corpo = papelSoloHTML(x, rk, g) + ` rolagens da ficha.</p></div>`;
+  if (cp.papel === 'solo') {
+    const g = cpPontosGastosDoSolo(cp.sol);
+    corpo = papelSoloHTML(cp, rk, g) + ` rolagens da ficha.</p></div>`;
   }
-  if (x.papel === 'tech') {
-    const t = CP_ESPECIALIDADES.reduce((s, o) => s + (x.esp[o[0]] || 0), 0);
-    corpo = papelTechHTML(ficha, x, rk, t) + `</table></div>`;
+  if (cp.papel === 'tech') {
+    const t = CP_ESPECIALIDADES.reduce((s, o) => s + (cp.esp[o[0]] || 0), 0);
+    corpo = papelTechHTML(ficha, cp, rk, t) + `</table></div>`;
   }
-  if (x.papel === 'medtech') {
-    const m = x.med,
+  if (cp.papel === 'medtech') {
+    const m = cp.med,
       t = m.cir + m.farm + m.crio,
       cir = Math.min(10, m.cir * 2),
       tm = Math.min(10, m.farm + m.crio);
-    corpo = papelMedtechHTML(c, rk, m, t, cir, tm);
+    corpo = papelMedtechHTML(contas, rk, m, t, cir, tm);
   }
-  if (x.papel === 'netrunner') corpo = cpNetCaixa(ficha);
-  if (x.papel === 'nomade') corpo = cpNomadeHTML(ficha);
-  if (!corpo) corpo = cpPapelSocialHTML(ficha, c);
-  if (cpTemKit(ficha) && (x.papel === 'netrunner' || x.cyber.some(y => /neuroport/i.test(y.n)))) corpo += cpQuickhacksHTML(ficha);
-  if (x.papel === 'policial')
+  if (cp.papel === 'netrunner') corpo = cpNetCaixa(ficha);
+  if (cp.papel === 'nomade') corpo = cpNomadeHTML(ficha);
+  if (!corpo) corpo = cpPapelSocialHTML(ficha, contas);
+  if (cpTemKit(ficha) && (cp.papel === 'netrunner' || cp.cyber.some(y => /neuroport/i.test(y.n)))) corpo += cpQuickhacksHTML(ficha);
+  if (cp.papel === 'policial')
     corpo =
       `<div class="card cpbox"><h3>Chamar reforço</h3>` +
       `<p class="mute" style="margin:0;font-size:13px">Uma Ação: 1d10 até ${rk}, alguém atende.\n      Depois, 1d6 diz em` +
@@ -266,21 +266,21 @@ function cpPapelHTML(ficha, c) {
       `</p>\n      ${cpBotaoHTML('cpReforco', '🎲 Chamar reforço', '', 'btn pri')}${cpReforcoTabelaHTML(rk)}</div>`;
   return (
     `<div class="cols cpcbt"><div class="grid">` +
-    `<div class="card cpbox cppapel"><span class="mute">Habilidade do Papel · ${esc(P.n)}</span>` +
+    `<div class="card cpbox cppapel"><span class="mute">Habilidade do Papel · ${esc(papel.n)}</span>` +
     `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">` +
-    `<h3 class="cpph">${esc(P.hab)} <b>${rk}</b></h3><span class="row" style="gap:6px">` +
+    `<h3 class="cpph">${esc(papel.hab)} <b>${rk}</b></h3><span class="row" style="gap:6px">` +
     cpBotaoHTML('cpRola', '🎲 Rolar', 'data-k="@hab"', 'btn sm pri') +
     `<button class="btn sm ghost" data-a="cpPM" data-k="@hab"` +
     ` title="Subir para ${rk + 1} por ${cpCustoDaHabilidade(rk + 1)} PM"` +
-    (x.pm < cpCustoDaHabilidade(rk + 1) || rk >= 10 || soLeitura ? ' disabled' : '') +
-    `>↑ ${cpCustoDaHabilidade(rk + 1)} PM</button></span></div>\n  <p>${esc(P.habTx)}</p>` +
-    `<p class="mute" style="font-size:14px;margin:0">${esc(CP_PAPEL_REGRA[x.papel] || '')}</p>` +
-    (cpTemKit(ficha) && CP_KIT_PAPEL[x.papel] ? `<p class="cpkitp">${CP_KIT_TAG} ${esc(CP_KIT_PAPEL[x.papel])}</p>` : '') +
+    (cp.pm < cpCustoDaHabilidade(rk + 1) || rk >= 10 || soLeitura ? ' disabled' : '') +
+    `>↑ ${cpCustoDaHabilidade(rk + 1)} PM</button></span></div>\n  <p>${esc(papel.habTx)}</p>` +
+    `<p class="mute" style="font-size:14px;margin:0">${esc(CP_PAPEL_REGRA[cp.papel] || '')}</p>` +
+    (cpTemKit(ficha) && CP_KIT_PAPEL[cp.papel] ? `<p class="cpkitp">${CP_KIT_TAG} ${esc(CP_KIT_PAPEL[cp.papel])}</p>` : '') +
     (fx ? `<div class="cpwinfo"><b>No nível ${rk}:</b> ${esc(fx[1])}</div>` : '') +
     `</div>\n  ${cpListaHTML(ficha)}<label class="cpfx"><span>Anotações do papel</span>` +
-    `<textarea data-cp="papelNt" style="min-height:140px"${soLeitura ? ' disabled' : ''}>${esc(x.papelNt)}</textarea>` +
+    `<textarea data-cp="papelNt" style="min-height:140px"${soLeitura ? ' disabled' : ''}>${esc(cp.papelNt)}</textarea>` +
     `</label></div>\n  <div class="grid">` +
-    (corpo || `<div class="card cpbox"><h3>${esc(P.n)}</h3><p class="mute" style="margin:0">${esc(P.tx)}</p></div>`) +
+    (corpo || `<div class="card cpbox"><h3>${esc(papel.n)}</h3><p class="mute" style="margin:0">${esc(papel.tx)}</p></div>`) +
     `</div></div>`
   );
 }
@@ -454,8 +454,8 @@ function cpPapelHTML(ficha, c) {
   document.head.appendChild(elemento);
 }
 function cpPersonagemHTML(ficha) {
-  const x = ficha.cp,
-    a = x.apar;
+  const cp = ficha.cp,
+    aparencia = cp.apar;
   return (
     `<div class="cols cpcbt"><div class="grid">\n <div class="card cpbox"><h3>Retrato</h3>` +
     `<div class="row" style="gap:16px;align-items:center">` +
@@ -473,19 +473,19 @@ function cpPersonagemHTML(ficha) {
     `</div></div>${soLeitura ? '' : fotoAjudaHTML(ficha)}` +
     `<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece no topo da ficha e na` +
     ` lista.</p></div>\n <div class="card cpbox"><h3>Identidade e aparência</h3><div class="cpapar">` +
-    CP_APARENCIA.map(([k, n]) => `<label>${n}${cpCampoHTML('apar.' + k, a[k], { lab: n })}</label>`).join('') +
+    CP_APARENCIA.map(([k, n]) => `<label>${n}${cpCampoHTML('apar.' + k, aparencia[k], { lab: n })}</label>`).join('') +
     `</div>\n  <label class="cpfx"><span>Descrição física, estilo e marcas</span>` +
     `<textarea data-cp="apar.desc" style="min-height:140px"` +
     ` placeholder="Como os outros te veem na Rua: roupas, implantes à mostra, tatuagens, cicatrizes, jeito de` +
-    ` andar…"${soLeitura ? ' disabled' : ''}>${esc(a.desc)}</textarea></label></div></div>\n <div class="grid">` +
+    ` andar…"${soLeitura ? ' disabled' : ''}>${esc(aparencia.desc)}</textarea></label></div></div>\n <div class="grid">` +
     `<div class="card cpbox"><h3>Fontes</h3>` +
     `<p class="mute" style="font-size:13px;margin:0">Os catálogos da ficha mostram só o conteúdo das fontes ligadas.</p>` +
     `<div class="chips">` +
     Object.entries(CPR.FONTES)
       .map(
         ([k, n]) =>
-          `<button class="chip${x.fontes.includes(k) ? ' on' : ''}" data-a="cpFonte" data-v="${k}"` +
-          ` aria-pressed="${x.fontes.includes(k)}"${k === 'core' || soLeitura ? ' disabled' : ''}>${n}</button>`
+          `<button class="chip${cp.fontes.includes(k) ? ' on' : ''}" data-a="cpFonte" data-v="${k}"` +
+          ` aria-pressed="${cp.fontes.includes(k)}"${k === 'core' || soLeitura ? ' disabled' : ''}>${n}</button>`
       )
       .join('') +
     `</div></div>\n  ${visualDaFichaHTML(ficha)}</div></div>`
@@ -542,21 +542,21 @@ const CP_LISTA = {
 };
 function cpListaHTML(f) {
   const x = f.cp,
-    L = CP_LISTA[x.papel];
-  if (!L) return '';
+    sugestoes = CP_LISTA[x.papel];
+  if (!sugestoes) return '';
   return (
-    `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>${L[0]}</h3>` +
+    `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>${sugestoes[0]}</h3>` +
     cpBotaoHTML('cpAdd', '+ Adicionar', 'data-t="lista"', 'btn sm') +
     `</div>` +
-    (L[4] ? `<p class="mute" style="margin:0;font-size:13px">${L[4]}</p>` : '') +
+    (sugestoes[4] ? `<p class="mute" style="margin:0;font-size:13px">${sugestoes[4]}</p>` : '') +
     `\n ` +
     (x.lista
       .map(
         (y, i) =>
           `<div class="cplis"><div class="cplisl">` +
-          cpCampoHTML('lista.' + i + '.n', y.n, { ph: L[1], lab: L[1] }) +
-          `<select data-cp="lista.${i}.t" aria-label="${L[2]}"${soLeitura ? ' disabled' : ''}><option value="">${L[2]}</option>` +
-          L[3].map(o => `<option${y.t === o ? ' selected' : ''}>${o}</option>`).join('') +
+          cpCampoHTML('lista.' + i + '.n', y.n, { ph: sugestoes[1], lab: sugestoes[1] }) +
+          `<select data-cp="lista.${i}.t" aria-label="${sugestoes[2]}"${soLeitura ? ' disabled' : ''}><option value="">${sugestoes[2]}</option>` +
+          sugestoes[3].map(o => `<option${y.t === o ? ' selected' : ''}>${o}</option>`).join('') +
           `</select>` +
           cpBotaoHTML('cpDel', '✕', 'data-t="lista" data-i="' + i + '" aria-label="Tirar"', 'btn sm ghost') +
           `</div>` +
@@ -569,12 +569,12 @@ function cpListaHTML(f) {
 }
 /* histórico de Pontos de Melhoria */
 function cpPontosDeMelhoriaHTML(f) {
-  const x = f.cp,
-    L = x.pmLog.slice().reverse(),
-    ganho = x.pmLog.filter(y => y.v > 0).reduce((s, y) => s + y.v, 0);
+  const cp = f.cp,
+    registro = cp.pmLog.slice().reverse(),
+    ganho = cp.pmLog.filter(y => y.v > 0).reduce((s, y) => s + y.v, 0);
   return (
     `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center">` +
-    `<h3>Pontos de Melhoria</h3><span class="chip">Agora <b>${x.pm}</b></span></div>\n ` +
+    `<h3>Pontos de Melhoria</h3><span class="chip">Agora <b>${cp.pm}</b></span></div>\n ` +
     `<p class="mute" style="margin:0;font-size:13px">O mestre dá PM no fim de cada sessão. Gaste subindo perícias (nível` +
     ` novo × 20, ou × 40 nas ×2) e a Habilidade do Papel (nível novo × 60) com os botões ↑.</p>\n ` +
     (soLeitura
@@ -585,9 +585,10 @@ function cpPontosDeMelhoriaHTML(f) {
         `<button class="btn sm pri" data-a="cpPmGanha">+ Ganhar</button>` +
         `<button class="btn sm" data-a="cpPmTira">− Tirar</button></div>`) +
     `\n ` +
-    (L.length
+    (registro.length
       ? `<ul class="cprevl cppml">` +
-        L.slice(0, 30)
+        registro
+          .slice(0, 30)
           .map(
             y =>
               `<li><span>${esc(y.m || '—')} <small class="mute">${esc(y.d)}</small></span>` +
@@ -595,7 +596,7 @@ function cpPontosDeMelhoriaHTML(f) {
           )
           .join('') +
         `</ul><p class="mute" style="margin:0;font-size:12px">Total ganho: ${ganho} PM` +
-        (x.pmLog.some(y => y.v < 0) ? ' · tirados: ' + x.pmLog.filter(y => y.v < 0).reduce((s, y) => s - y.v, 0) + ' PM' : '') +
+        (cp.pmLog.some(y => y.v < 0) ? ' · tirados: ' + cp.pmLog.filter(y => y.v < 0).reduce((s, y) => s - y.v, 0) + ' PM' : '') +
         `.</p>`
       : '') +
     `</div>`
@@ -639,12 +640,12 @@ function precosDoCatalogo() {
   return new Map(lista.filter(([, preco]) => +preco > 0).map(([nome, preco]) => [nome, +preco]));
 }
 function bancadaHTML(f) {
-  const x = f.cp,
+  const cp = f.cp,
     contas = cpCalcula(f);
   const preco = Math.max(0, Math.round(+bancada.preco) || 0);
   const linha = CP_DV_TEC[linhaDaTabela(preco)];
   const pericia = cpPericiaDe(bancada.pericia);
-  const base = contas.at.tec + (+x.per[bancada.pericia] || 0) + (+x.esp[bancada.trabalho] || 0) + contas.mod;
+  const base = contas.at.tec + (+cp.per[bancada.pericia] || 0) + (+cp.esp[bancada.trabalho] || 0) + contas.mod;
   const opcoes = (lista, atual) => lista.map(([v, n]) => `<option value="${v}"${v === atual ? ' selected' : ''}>${esc(n)}</option>`).join('');
   const nomes = [...precosDoCatalogo().keys()];
   const resumo = preco
@@ -672,8 +673,8 @@ function bancadaHTML(f) {
     ` value="${esc(bancada.preco)}"${soLeitura ? ' disabled' : ''}></div></div>` +
     `<p id="tb-res" style="margin:8px 0">${resumo}</p>` +
     `<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="mute">Base do teste: ` +
-    `<b>${base}</b> (TEC ${contas.at.tec} + ${esc(pericia ? pericia[1] : '')} ${+x.per[bancada.pericia] || 0} +` +
-    ` especialidade ${+x.esp[bancada.trabalho] || 0}${contas.mod ? ' ' + contas.mod : ''})</span>` +
+    `<b>${base}</b> (TEC ${contas.at.tec} + ${esc(pericia ? pericia[1] : '')} ${+cp.per[bancada.pericia] || 0} +` +
+    ` especialidade ${+cp.esp[bancada.trabalho] || 0}${contas.mod ? ' ' + contas.mod : ''})</span>` +
     (soLeitura ? '' : cpBotaoHTML('tecRola', '🎲 Rolar', preco ? '' : 'disabled', 'btn pri')) +
     `</div>`
   );
@@ -700,7 +701,7 @@ Object.assign(act, {
   tecRola() {
     if (soLeitura) return;
     const ficha = fichaAberta(),
-      x = ficha.cp,
+      cp = ficha.cp,
       contas = cpCalcula(ficha);
     const preco = Math.max(0, Math.round(+bancada.preco) || 0);
     if (!preco) return;
@@ -709,8 +710,8 @@ Object.assign(act, {
     const pericia = cpPericiaDe(bancada.pericia);
     const termos = [
       ['TEC', contas.at.tec],
-      [pericia ? pericia[1] : 'perícia', +x.per[bancada.pericia] || 0],
-      [trabalho, +x.esp[bancada.trabalho] || 0],
+      [pericia ? pericia[1] : 'perícia', +cp.per[bancada.pericia] || 0],
+      [trabalho, +cp.esp[bancada.trabalho] || 0],
       ...(contas.mod ? [['ferimento', contas.mod]] : [])
     ];
     const rolagem = cpRolaDado(termos.reduce((soma, [, v]) => soma + v, 0));
@@ -718,8 +719,8 @@ Object.assign(act, {
     const item = bancada.item.trim() || 'item de ' + preco + ' eb';
     if (deuCerto) {
       const material = bancada.trabalho === 'fabric' ? ` · material ${materialDe(preco).toLocaleString('pt-BR')} eb` : '';
-      x.lista = x.lista || [];
-      x.lista.push({ n: item, t: trabalho, nt: `Pronto em ${tempo} (${categoria}, DV ${dv}, tirou ${rolagem.total})${material}` });
+      cp.lista = cp.lista || [];
+      cp.lista.push({ n: item, t: trabalho, nt: `Pronto em ${tempo} (${categoria}, DV ${dv}, tirou ${rolagem.total})${material}` });
       cpSalvaFicha(ficha);
     }
     mostraRolagem({

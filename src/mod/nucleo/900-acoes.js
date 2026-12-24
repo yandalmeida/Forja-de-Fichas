@@ -1,69 +1,78 @@
-function salvaEquipamentoDaOficina(h, fim) {
-  const o = {
-    ...(CRIACOES[h.id] ? clone(CRIACOES[h.id]) : {}),
-    ...(h.mundo ? { mundo: h.mundo } : {}), // criação da Oficina do SW5e
-    id: h.id,
-    nome: h.nome.trim(),
-    kg: Math.max(0, +h.kg || 0),
-    r: String(h.r || '').trim(),
+function salvaEquipamentoDaOficina(item, fim) {
+  const criacao = {
+    ...(CRIACOES[item.id] ? clone(CRIACOES[item.id]) : {}),
+    ...(item.mundo ? { mundo: item.mundo } : {}), // criação da Oficina do SW5e
+    id: item.id,
+    nome: item.nome.trim(),
+    kg: Math.max(0, +item.kg || 0),
+    r: String(item.r || '').trim(),
     updatedAt: Date.now()
   };
-  if (h.tp === 'arma')
-    Object.assign(o, {
+  if (item.tp === 'arma')
+    Object.assign(criacao, {
       tipo: 'arma',
-      base: h.base,
-      dado: String(h.dado).trim(),
-      tipo2: equipamentoCelula(h),
-      flag: h.flag,
-      props: h.props.slice(),
-      bonus: +h.bt || 0,
-      bdano: +h.bd || 0,
-      sintReq: !!h.sint
+      base: item.base,
+      dado: String(item.dado).trim(),
+      tipo2: equipamentoCelula(item),
+      flag: item.flag,
+      props: item.props.slice(),
+      bonus: +item.bt || 0,
+      bdano: +item.bd || 0,
+      sintReq: !!item.sint
     });
-  else Object.assign(o, { tipo: 'armd', cat: h.cat, ca: +h.cab || 0 });
-  CRIACOES[o.id] = o;
+  else Object.assign(criacao, { tipo: 'armd', cat: item.cat, ca: +item.cab || 0 });
+  CRIACOES[criacao.id] = criacao;
   gravaCriacoes();
-  enviaCriacao(o.id);
+  enviaCriacao(criacao.id);
   registraCriacoes();
   fim();
   if (view === 'oficina') desenhaOficina();
 }
 /* rola o dano para os alvos marcados e deixa pronto para aplicar */
-function rolaDanoNosAlvos(p) {
-  const mis = p.misto && p.misto.length,
-    PT = p.partes && p.partes.length ? p.partes : partesDoDano(p.expr, p.tipo),
+function rolaDanoNosAlvos(pendente) {
+  const mis = pendente.misto && pendente.misto.length,
+    PT = pendente.partes && pendente.partes.length ? pendente.partes : partesDoDano(pendente.expr, pendente.tipo),
     rola1 = c => {
-      const q = rolaPartes(PT, c, p.fl, p.minArma);
-      if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = p.tipo || '';
+      const q = rolaPartes(PT, c, pendente.fl, pendente.minArma);
+      if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = pendente.tipo || '';
       return q;
     },
-    rola = p.selvagem ? melhorDeDuas(rola1) : rola1, // Atacante Selvagem (40-ficha/065)
-    r = rola(p.crit && !mis),
+    rola = pendente.selvagem ? melhorDeDuas(rola1) : rola1, // Atacante Selvagem (40-ficha/065)
+    rolagem = rola(pendente.crit && !mis),
     rc = mis ? rola(true) : null,
     vs = {},
     tps = {};
   if (rc)
-    p.misto.forEach(id => {
+    pendente.misto.forEach(id => {
       vs[id] = rc.total;
       tps[id] = rc.tipo;
     });
   {
-    const rk = rc || (p.crit ? r : null);
-    if (rk && p.atq)
-      (mis ? p.misto : p.alvos).forEach(id => {
-        if (p.atq[id]) Object.assign(p.atq[id], { vn: rk.norm, vt: rk.total });
+    const rk = rc || (pendente.crit ? rolagem : null);
+    if (rk && pendente.atq)
+      (mis ? pendente.misto : pendente.alvos).forEach(id => {
+        if (pendente.atq[id]) Object.assign(pendente.atq[id], { vn: rk.norm, vt: rk.total });
       });
   }
-  MAPA.dnPend = { alvos: p.alvos, atq: p.atq || null, v: r.total, vs, tps, cr: mis ? p.misto : !!p.crit, tipo: r.tipo, de: p.de || meuApelido() };
+  MAPA.dnPend = {
+    alvos: pendente.alvos,
+    atq: pendente.atq || null,
+    v: rolagem.total,
+    vs,
+    tps,
+    cr: mis ? pendente.misto : !!pendente.crit,
+    tipo: rolagem.tipo,
+    de: pendente.de || meuApelido()
+  };
   mostraRolagem({
-    label: p.label + (p.crit && !mis ? ' · crítico!' : ''),
-    total: r.total,
+    label: pendente.label + (pendente.crit && !mis ? ' · crítico!' : ''),
+    total: rolagem.total,
     det:
-      r.det +
-      (rc ? `<br>Crítico em ` + p.misto.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') + `: <b>${rc.total}</b> · ${rc.det}` : '') +
-      (r.tipo ? ' · ' + esc(textoDoTipoDeDano(r.tipo)) : ''),
-    nat: r.nat,
-    critDmg: p.crit,
+      rolagem.det +
+      (rc ? `<br>Crítico em ` + pendente.misto.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') + `: <b>${rc.total}</b> · ${rc.det}` : '') +
+      (rolagem.tipo ? ' · ' + esc(textoDoTipoDeDano(rolagem.tipo)) : ''),
+    nat: rolagem.nat,
+    critDmg: pendente.crit,
     aplica: true
   });
 }
@@ -75,53 +84,53 @@ Object.assign(act, {
     else rolaLivre(/d/.test(v) ? v : 'd' + v, /d/.test(v) ? v : '1d' + v);
   },
   dano() {
-    const p = danoEsperando;
-    if (!p) return;
-    if (p.espera && esperasDaReacao.has(p.espera)) {
-      esperasDaReacao.get(p.espera).p = p;
+    const pendente = danoEsperando;
+    if (!pendente) return;
+    if (pendente.espera && esperasDaReacao.has(pendente.espera)) {
+      esperasDaReacao.get(pendente.espera).p = pendente;
       avisaNaMesa('⏳ O alvo pode reagir. O dano sai assim que ele responder.');
       desenhaIniciativa();
       return;
     }
-    if (p.sit && p.sit.length && !p.sitOk) {
-      COMBATE.pend = p;
-      situacaoAbre(p);
+    if (pendente.sit && pendente.sit.length && !pendente.sitOk) {
+      COMBATE.pend = pendente;
+      situacaoAbre(pendente);
       return;
     }
-    if (!p.kind) COMBATE.pend = null;
-    if (p.gasta || p.off) {
-      gastaDanoExtra(p.gasta);
-      desligaDanoExtra(p.off);
-      p.gasta = p.off = null;
+    if (!pendente.kind) COMBATE.pend = null;
+    if (pendente.gasta || pendente.off) {
+      gastaDanoExtra(pendente.gasta);
+      desligaDanoExtra(pendente.off);
+      pendente.gasta = pendente.off = null;
     }
-    if (p.kind === 'heal') {
+    if (pendente.kind === 'heal') {
       mudaFicha(f => {
-        f.pv.atual = Math.min(calcula(f).pv, f.pv.atual + p.v);
+        f.pv.atual = Math.min(calcula(f).pv, f.pv.atual + pendente.v);
         if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
       });
       danoEsperando = null;
       $('#toast').classList.remove('show');
       return;
     }
-    if (p.kind === 'conc') {
-      rolaConcentracao(p.dc);
+    if (pendente.kind === 'conc') {
+      rolaConcentracao(pendente.dc);
       return;
     }
-    if (p.kind === 'sconc') {
+    if (pendente.kind === 'sconc') {
       danoEsperando = null;
-      semConcentracaoRola(p.dc, p.matador);
+      semConcentracaoRola(pendente.dc, pendente.matador);
       return;
     }
-    efeitoDanoMuda(p);
-    if (SESSAO && p.alvos && p.alvos.length) {
+    efeitoDanoMuda(pendente);
+    if (SESSAO && pendente.alvos && pendente.alvos.length) {
       try {
-        rolaDanoNosAlvos(p);
+        rolaDanoNosAlvos(pendente);
       } catch (e) {
-        rolaLivre(p.label, p.expr, p.crit);
+        rolaLivre(pendente.label, pendente.expr, pendente.crit);
       }
       return;
     }
-    rolaLivre(p.label, p.expr, p.crit);
+    rolaLivre(pendente.label, pendente.expr, pendente.crit);
   },
   fechatoast() {
     clearTimeout(relogioDoAviso);
@@ -198,27 +207,27 @@ Object.assign(act, {
     const ficha = fichaAberta(),
       contas = calcula(ficha),
       id = botao.dataset.v,
-      o = danosExtras(ficha, contas).find(d => d.id === id);
-    if (o && o.liga && !danoExtraLigado(ficha, o)) {
-      const R_ = recursosDaFicha(ficha, contas).find(x => x.id === o.liga),
-        livre = R_ ? R_.max - (+(ficha.res || {})[o.liga] || 0) : 0;
+      extra = danosExtras(ficha, contas).find(d => d.id === id);
+    if (extra && extra.liga && !danoExtraLigado(ficha, extra)) {
+      const recurso = recursosDaFicha(ficha, contas).find(x => x.id === extra.liga),
+        livre = recurso ? recurso.max - (+(ficha.res || {})[extra.liga] || 0) : 0;
       if (livre <= 0) {
-        mostraRolagem({ label: o.n, total: '✕', det: 'Sem usos de ' + (R_ ? R_.n : 'recurso') + ' sobrando. Eles voltam no descanso.' });
+        mostraRolagem({ label: extra.n, total: '✕', det: 'Sem usos de ' + (recurso ? recurso.n : 'recurso') + ' sobrando. Eles voltam no descanso.' });
         return;
       }
       mudaFicha(f => {
         f.dmgX = f.dmgX || {};
         f.dmgX[id] = true;
         f.res = f.res || {};
-        f.res[o.liga] = (+f.res[o.liga] || 0) + 1;
+        f.res[extra.liga] = (+f.res[extra.liga] || 0) + 1;
       });
-      mostraRolagem({ label: o.n, total: '✓', det: 'Ligado. Gastou 1 ' + R_.n + ' (' + (livre - 1) + ' sobrando). Desligue quando o efeito acabar.' });
+      mostraRolagem({ label: extra.n, total: '✓', det: 'Ligado. Gastou 1 ' + recurso.n + ' (' + (livre - 1) + ' sobrando). Desligue quando o efeito acabar.' });
       if (id === 'furia' && typeof aoEntrarEmFuria === 'function') aoEntrarEmFuria(); // subclasses de bárbaro (40-ficha/190)
       return;
     }
     mudaFicha(f => {
       f.dmgX = f.dmgX || {};
-      f.dmgX[id] = o ? !danoExtraLigado(f, o) : !f.dmgX[id];
+      f.dmgX[id] = extra ? !danoExtraLigado(f, extra) : !f.dmgX[id];
     });
   },
   dxslot(botao) {
@@ -273,21 +282,21 @@ Object.assign(act, {
   },
   eqsalva() {
     if (!equipamentoVale()) return;
-    const h = criacaoAberta,
+    const item = criacaoAberta,
       fim = () => {
         criacaoAberta = null;
         fechaJanela();
       };
-    if (h.modo === 'hb') {
-      salvaEquipamentoDaOficina(h, fim);
+    if (item.modo === 'hb') {
+      salvaEquipamentoDaOficina(item, fim);
       return;
     }
     const f0 = fichaAberta(),
-      old = h.modo === 'edit' ? equipamentoIdx(f0) : null;
-    if (h.modo === 'edit' && !old) return fim();
-    if (h.tp === 'arma') {
-      const o = equipamentoMonta(h, old),
-        wi = h.i;
+      old = item.modo === 'edit' ? equipamentoIdx(f0) : null;
+    if (item.modo === 'edit' && !old) return fim();
+    if (item.tp === 'arma') {
+      const o = equipamentoMonta(item, old),
+        wi = item.i;
       itemNoEditor = null;
       fim();
       mudaFicha(f => {
@@ -303,27 +312,27 @@ Object.assign(act, {
       if (w && usaMunicao(w) && w.mun === undefined) abreJanela(municaoJanelaHTML(ficha, k));
       return;
     }
-    const o = {
-        n: String(h.nome || '').trim() || old.n,
-        bonus: +h.ca || 0,
-        kg: Math.max(0, +h.kg || 0),
-        sintReq: !!h.sint,
-        fx: equipamentoEfeitoVisual(h, old.fx),
-        pw: h.pw,
-        obs: h.r || ''
+    const novo = {
+        n: String(item.nome || '').trim() || old.n,
+        bonus: +item.ca || 0,
+        kg: Math.max(0, +item.kg || 0),
+        sintReq: !!item.sint,
+        fx: equipamentoEfeitoVisual(item, old.fx),
+        pw: item.pw,
+        obs: item.r || ''
       },
-      i = h.i;
+      i = item.i;
     if (old.t === 'armadura') {
-      o.k = h.ab;
-      if (o.n === old.n && ARMADURAS[old.k] && old.n === ARMADURAS[old.k][0] && h.ab !== old.k) {
-        o.n = ARMADURAS[h.ab][0];
-        if (o.kg === (PESO_DA_ARMADURA[old.k] || 0)) o.kg = PESO_DA_ARMADURA[h.ab] || 0;
+      novo.k = item.ab;
+      if (novo.n === old.n && ARMADURAS[old.k] && old.n === ARMADURAS[old.k][0] && item.ab !== old.k) {
+        novo.n = ARMADURAS[item.ab][0];
+        if (novo.kg === (PESO_DA_ARMADURA[old.k] || 0)) novo.kg = PESO_DA_ARMADURA[item.ab] || 0;
       }
-    } else o.base = Math.max(0, +h.eb || 0);
+    } else novo.base = Math.max(0, +item.eb || 0);
     fim();
     mudaFicha(ficha => {
       const x = ficha.defesa[i];
-      Object.assign(x, o);
+      Object.assign(x, novo);
       if (!x.sintReq) x.sint = false;
       sincronizaDefesa(ficha);
     });
@@ -707,25 +716,25 @@ Object.assign(act, {
     });
   },
   ressalva() {
-    const e = caracteristicaEditada,
-      n = $('#ed-n').value.trim(),
-      u = leUsos();
-    if (!u) return;
+    const edicao = caracteristicaEditada,
+      nome = $('#ed-n').value.trim(),
+      usos = leUsos();
+    if (!usos) return;
     fechaJanela();
-    mudaFicha(f => {
-      if (e.prop) {
-        for (const k in f.fe || {})
-          if (f.fe[k].u && f.fe[k].u.id === e.id) {
-            f.fe[k].u = { ...u, id: e.id };
-            if (n) f.fe[k].n = n;
+    mudaFicha(ficha => {
+      if (edicao.prop) {
+        for (const k in ficha.fe || {})
+          if (ficha.fe[k].u && ficha.fe[k].u.id === edicao.id) {
+            ficha.fe[k].u = { ...usos, id: edicao.id };
+            if (nome) ficha.fe[k].n = nome;
           }
-        (f.feats || []).forEach(caracteristica => {
-          if (caracteristica.u && caracteristica.u.id === e.id) {
-            caracteristica.u = { ...u, id: e.id };
-            if (n) caracteristica.n = n;
+        (ficha.feats || []).forEach(caracteristica => {
+          if (caracteristica.u && caracteristica.u.id === edicao.id) {
+            caracteristica.u = { ...usos, id: edicao.id };
+            if (nome) caracteristica.n = nome;
           }
         });
-      } else gravaResumoEditado(f, e.o, n || e.o.n, u);
+      } else gravaResumoEditado(ficha, edicao.o, nome || edicao.o.n, usos);
     });
   },
   edrestaura() {
@@ -820,11 +829,11 @@ Object.assign(act, {
   munok(b) {
     const i = +b.dataset.v,
       valor = $('#mu-s').value,
-      n = $('#mu-n').value.trim() || 'Munição',
+      nome = $('#mu-n').value.trim() || 'Munição',
       q = Math.max(0, Math.min(9999, Math.floor(+$('#mu-q').value || 0)));
     fechaJanela();
-    mudaFicha(f => {
-      const arma = f.armas[i];
+    mudaFicha(ficha => {
+      const arma = ficha.armas[i];
       if (!arma) return;
       if (valor === 'nao') {
         arma.mun = '';
@@ -832,12 +841,12 @@ Object.assign(act, {
       }
       let x;
       if (valor === 'novo') {
-        x = { k: '', n, q, kg: 0, eq: false, sint: false, max: 0, cg: 0 };
-        f.itens.push(x);
+        x = { k: '', n: nome, q, kg: 0, eq: false, sint: false, max: 0, cg: 0 };
+        ficha.itens.push(x);
         x.mid = uid();
         x.unp = 1;
       } else {
-        x = f.itens[+valor.slice(1)];
+        x = ficha.itens[+valor.slice(1)];
         if (!x) return;
         municaoPrepara(x);
       }
@@ -896,33 +905,33 @@ Object.assign(act, {
     relogioDoAviso = setTimeout(() => $('#toast').classList.remove('show'), 12000);
   },
   aplicadano(botao) {
-    const p = MAPA.dnPend;
-    if (!p) return;
-    p.foi = p.foi || [];
-    const ids = (botao.dataset.v === 'todos' ? p.alvos : [botao.dataset.v]).filter(id => !p.foi.includes(id)),
-      k = +botao.dataset.k || 1;
-    p.foi.push(...ids);
-    if (p.alvos.every(id => p.foi.includes(id))) p.ok = 1;
+    const pendente = MAPA.dnPend;
+    if (!pendente) return;
+    pendente.foi = pendente.foi || [];
+    const ids = (botao.dataset.v === 'todos' ? pendente.alvos : [botao.dataset.v]).filter(id => !pendente.foi.includes(id)),
+      multiplo = +botao.dataset.k || 1;
+    pendente.foi.push(...ids);
+    if (pendente.alvos.every(id => pendente.foi.includes(id))) pendente.ok = 1;
     setTimeout(desenhaIniciativa, 0);
     ids.forEach(id =>
       danoAplica(
         id,
-        Math.floor(((p.vs || {})[id] ?? p.v) * k),
-        comIgnoradosNoTipo((p.tps || {})[id] ?? p.tipo, p.ig),
-        p.de,
-        !!p.cura,
+        Math.floor(((pendente.vs || {})[id] ?? pendente.v) * multiplo),
+        comIgnoradosNoTipo((pendente.tps || {})[id] ?? pendente.tipo, pendente.ig),
+        pendente.de,
+        !!pendente.cura,
         false,
-        p.cr === true || (Array.isArray(p.cr) && p.cr.includes(id)),
-        p.nl ? { ...((p.atq || {})[id] || {}), nl: 1 } : (p.atq || {})[id] || null
+        pendente.cr === true || (Array.isArray(pendente.cr) && pendente.cr.includes(id)),
+        pendente.nl ? { ...((pendente.atq || {})[id] || {}), nl: 1 } : (pendente.atq || {})[id] || null
       )
     );
-    if (p.cura && +p.nv >= 1) vinculoVital(ids, p, k);
-    if (p.cura && p.cv && !p.cvOk) {
+    if (pendente.cura && +pendente.nv >= 1) vinculoVital(ids, pendente, multiplo);
+    if (pendente.cura && pendente.cv && !pendente.cvOk) {
       const eu = tokenDaFichaAberta();
       if (eu && ids.some(id => id !== eu.id)) {
-        p.cvOk = 1;
-        danoAplica(eu.id, p.cv, '', 'Curandeiro Abençoado', true);
-        avisaNaMesa('✨ Curandeiro Abençoado: você recupera ' + p.cv + ' PV.');
+        pendente.cvOk = 1;
+        danoAplica(eu.id, pendente.cv, '', 'Curandeiro Abençoado', true);
+        avisaNaMesa('✨ Curandeiro Abençoado: você recupera ' + pendente.cv + ' PV.');
       }
     }
     botao.disabled = true;
@@ -1053,8 +1062,8 @@ Object.assign(act, {
     if (g) janelaDoGrupo(f, g);
   },
   invgok(botao) {
-    const n = $('#ig-n').value.trim().slice(0, 40);
-    if (!n) {
+    const nome = $('#ig-n').value.trim().slice(0, 40);
+    if (!nome) {
       $('#ig-n').focus();
       return;
     }
@@ -1065,20 +1074,20 @@ Object.assign(act, {
     fechaJanela();
     mudaFicha(ficha => {
       atualizaGruposDoInventario(ficha);
-      let g = gid && ficha.invGrupos.find(x => x.id === gid);
-      if (g) {
-        g.n = n;
-        g.pai = gruposDentro(ficha, g.id).has(pai) ? g.pai : pai;
-        g.tipos = tipos;
+      let grupo = gid && ficha.invGrupos.find(x => x.id === gid);
+      if (grupo) {
+        grupo.n = nome;
+        grupo.pai = gruposDentro(ficha, grupo.id).has(pai) ? grupo.pai : pai;
+        grupo.tipos = tipos;
       } else {
-        g = { id: uid(), n, pai, tipos };
-        ficha.invGrupos.push(g);
+        grupo = { id: uid(), n: nome, pai, tipos };
+        ficha.invGrupos.push(grupo);
       }
       if (mv) {
         const [k, ix] = mv.split(':'),
           arr = k === 'w' ? ficha.armas : k === 'd' ? ficha.defesa : ficha.itens,
           o = arr[+ix];
-        if (o) o.grupo = g.id;
+        if (o) o.grupo = grupo.id;
       }
     });
   },

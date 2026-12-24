@@ -41,30 +41,30 @@ function talentosDeGolpe(ficha, nome, src) {
 /* primeiro dado da expressão de dano ('1d8+3' → 'd8') */
 const dadoDaArma = expr => (String(expr || '').match(/\d*d(\d+)/) || [])[1];
 
-function talentoDeGolpeAplica(p, o, src) {
-  if (src) situacaoMarca(src, o.id);
+function talentoDeGolpeAplica(pendente, opcao, src) {
+  if (src) situacaoMarca(src, opcao.id);
   const ate = src ? { src: src.id, n: 1, q: 'ini', anc: 'src' } : null;
-  if (o.id === 'selvagem') p.selvagem = 1;
-  if (o.id === 'investida') return '1d8';
-  if (o.id === 'investidaemp' && src) p.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 3));
-  if (o.id === 'perfurador' && p.crit && dadoDaArma(p.expr)) return '1d' + dadoDaArma(p.expr);
-  if (o.id === 'esmagador' && src) {
-    p.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 1.5));
-    if (p.crit) pedeCondicoes(p.alvos.slice(), [], 'Esmagador', { ...ate, ac: 1 });
+  if (opcao.id === 'selvagem') pendente.selvagem = 1;
+  if (opcao.id === 'investida') return '1d8';
+  if (opcao.id === 'investidaemp' && src) pendente.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 3));
+  if (opcao.id === 'perfurador' && pendente.crit && dadoDaArma(pendente.expr)) return '1d' + dadoDaArma(pendente.expr);
+  if (opcao.id === 'esmagador' && src) {
+    pendente.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 1.5));
+    if (pendente.crit) pedeCondicoes(pendente.alvos.slice(), [], 'Esmagador', { ...ate, ac: 1 });
   }
-  if (o.id === 'retalhador' && ate) {
-    pedeCondicoes(p.alvos.slice(), [], 'Retalhador', { ...ate, vp: -3 });
-    if (p.crit) pedeCondicoes(p.alvos.slice(), [], 'Retalhador: crítico', { ...ate, aa: -1 });
+  if (opcao.id === 'retalhador' && ate) {
+    pedeCondicoes(pendente.alvos.slice(), [], 'Retalhador', { ...ate, vp: -3 });
+    if (pendente.crit) pedeCondicoes(pendente.alvos.slice(), [], 'Retalhador: crítico', { ...ate, aa: -1 });
   }
-  if ((o.id === 'escudo' || o.id === 'escudoemp') && src) {
+  if ((opcao.id === 'escudo' || opcao.id === 'escudoemp') && src) {
     const f = fichaAberta();
     const c = f ? calcula(f) : null;
     const cd = c ? 8 + c.m.for + c.pb : 10;
-    const empurrar = o.id === 'escudoemp';
+    const empurrar = opcao.id === 'escudoemp';
     setTimeout(
       () =>
         pedeSalvaguarda({
-          alvos: p.alvos.slice(),
+          alvos: pendente.alvos.slice(),
           at: 'for',
           cd,
           nome: 'Mestre de Escudo',

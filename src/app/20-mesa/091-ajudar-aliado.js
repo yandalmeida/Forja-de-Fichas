@@ -24,28 +24,28 @@ function atacanteRolaDeNovo({ q, ca }, pior = true) {
 /* dá para fazer o atacante rolar com desvantagem? */
 const cabeDesvantagem = s => !!s.q && s.ca != null && s.q.m !== -1;
 
-function palavrasCortantes(s) {
-  const { q, ca, nome } = s;
-  const inspiracao = s.recurso(/^Inspiração de Bardo/i);
+function palavrasCortantes(situacao) {
+  const { q: ataque, ca, nome } = situacao;
+  const inspiracao = situacao.recurso(/^Inspiração de Bardo/i);
   const dado = inspiracao && String(inspiracao.r.roll || '').match(/1d(\d+)/);
-  if (!dado || !(inspiracao.sobra > 0) || s.oferecidas.has(nome)) return;
-  s.oferecidas.add(nome);
+  if (!dado || !(inspiracao.sobra > 0) || situacao.oferecidas.has(nome)) return;
+  situacao.oferecidas.add(nome);
   const faces = +dado[1];
   const gasto = ' · gasta 1 Inspiração (' + inspiracao.sobra + ')';
-  if (q && ca != null && q.n !== 20 && q.t - faces < ca)
-    s.opcoes.push({
+  if (ataque && ca != null && ataque.n !== 20 && ataque.t - faces < ca)
+    situacao.opcoes.push({
       n: nome + ' no ataque',
       ac: 1,
-      d: '−1d' + faces + ' no total ' + q.t + ' contra CA ' + ca + gasto,
+      d: '−1d' + faces + ' no total ' + ataque.t + ' contra CA ' + ca + gasto,
       res: inspiracao.id,
       fx: v => {
         const tirou = sorteiaFace(faces);
-        const total = q.t - tirou;
+        const total = ataque.t - tirou;
         const errou = total < ca;
         return { v: errou ? 0 : v, tx: '−' + tirou + ' (total ' + total + '): ' + (errou ? 'o ataque errou' : 'ainda acerta') };
       }
     });
-  s.opcoes.push({ n: nome + ' no dano', d: '−1d' + faces + ' no dano' + gasto, res: inspiracao.id, fx: reduzDano('1d' + faces) });
+  situacao.opcoes.push({ n: nome + ' no dano', d: '−1d' + faces + ' no dano' + gasto, res: inspiracao.id, fx: reduzDano('1d' + faces) });
 }
 
 function claraoProtetor(s) {
@@ -174,15 +174,15 @@ function caracteristicasQueAjudam(f, nivel) {
 
 /* o que "token" pode fazer por "alvo" com a reação, para o dano { v, q, cr } */
 function opcoesDeAjuda(token, alvo, dano) {
-  const { f, c: contas } = token.membro ? fichaDoMembro(token.membro) : {};
-  if (!f || !contas || !(dano.v > 0)) return [];
-  const recursos = recursosDaFicha(f, contas);
+  const { f: ficha, c: contas } = token.membro ? fichaDoMembro(token.membro) : {};
+  if (!ficha || !contas || !(dano.v > 0)) return [];
+  const recursos = recursosDaFicha(ficha, contas);
   const eu = token.id === alvo.id;
   const { q } = dano;
-  const s = {
+  const situacao = {
     token,
     alvo,
-    f,
+    f: ficha,
     contas,
     eu,
     dano,
@@ -194,15 +194,15 @@ function opcoesDeAjuda(token, alvo, dano) {
     oferecidas: new Set(),
     recurso(nome) {
       const r = recursos.find(z => nome.test(z.n) && +z.max > 0);
-      return r ? { id: r.id, r, sobra: r.max - (+(f.res || {})[r.id] || 0) } : null;
+      return r ? { id: r.id, r, sobra: r.max - (+(ficha.res || {})[r.id] || 0) } : null;
     },
     /* alcance em metros · gasta: nome do recurso usado · mais: marcas para quem aplica a reação */
-    oferece(alcance, texto, efeito, { nome = s.nome, gasta, mais } = {}) {
-      if (s.distancia > alcance + 0.01 || s.oferecidas.has(nome)) return;
-      s.oferecidas.add(nome);
-      const recurso = gasta ? s.recurso(gasta) : null;
+    oferece(alcance, texto, efeito, { nome = situacao.nome, gasta, mais } = {}) {
+      if (situacao.distancia > alcance + 0.01 || situacao.oferecidas.has(nome)) return;
+      situacao.oferecidas.add(nome);
+      const recurso = gasta ? situacao.recurso(gasta) : null;
       if (recurso && recurso.sobra < 1) return;
-      s.opcoes.push({
+      situacao.opcoes.push({
         n: nome,
         d: texto + (recurso ? ' · gasta 1 uso (' + recurso.sobra + ')' : ''),
         fx: efeito,
@@ -212,10 +212,10 @@ function opcoesDeAjuda(token, alvo, dano) {
       });
     }
   };
-  caracteristicasQueAjudam(f, contas.lvl).forEach(x => {
-    Object.assign(s, { nome: String(x.n || ''), texto: x.t, nivel: +x.l || 1 });
-    const regra = REGRAS_DE_AJUDA.find(r => r.nome.test(s.nome) && r.vale(s));
-    if (regra) regra.ajuda(s);
+  caracteristicasQueAjudam(ficha, contas.lvl).forEach(x => {
+    Object.assign(situacao, { nome: String(x.n || ''), texto: x.t, nivel: +x.l || 1 });
+    const regra = REGRAS_DE_AJUDA.find(r => r.nome.test(situacao.nome) && r.vale(situacao));
+    if (regra) regra.ajuda(situacao);
   });
-  return s.opcoes.filter(o => modoDaReacao(f, o.n) !== 'n');
+  return situacao.opcoes.filter(o => modoDaReacao(ficha, o.n) !== 'n');
 }

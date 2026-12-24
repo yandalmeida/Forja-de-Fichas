@@ -150,10 +150,10 @@ function contaRaios({ lv: nivel, contas, magia, d, token, kind, raios }) {
 const temAlvosMarcados = () => !!(SESSAO && MAPA.alvos && MAPA.alvos.size);
 
 function ataqueDaMagia(conj, textoDoRaio) {
-  const { ficha, contas, magia, d, token, st, efC, efQ, efM, dm, lab } = conj;
+  const { ficha, contas, magia, d: dano, token, st, efC, efQ, efM, dm, lab } = conj;
   const bonus = bonusAtaque({ pA: danosExtras(ficha, contas).filter(o => o.mag && danoExtraLigado(ficha, o)) });
   const repulsiva = explosaoRepulsiva(ficha, magia, token);
-  const tipo = (d && d.tipo) || '';
+  const tipo = (dano && dano.tipo) || '';
   rolaD20('Ataque mágico · ' + lab + textoDoRaio + (bonus.txt ? ' (' + bonus.txt + ')' : ''), st.atk + bonus.v, {
     ...(st.adv ? { adv: true } : {}),
     ataque: true,
@@ -166,7 +166,7 @@ function ataqueDaMagia(conj, textoDoRaio) {
     cond: efC && efQ !== 'sempre' ? efC : repulsiva ? [] : null,
     ef: efM || repulsiva,
     efn: magia.nome,
-    alc: { ...alcanceMagia(d), mag: 1 },
+    alc: { ...alcanceMagia(dano), mag: 1 },
     after: dm ? { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + defesasIgnoradas(ficha, { mag: 1 }) } : null
   });
   if (efC && efQ === 'sempre' && temAlvosMarcados()) pedeCondicoes([...MAPA.alvos], efC, magia.nome, efM);
@@ -211,18 +211,18 @@ function danoComSalvaguarda({ nv, ficha, d, dm }) {
 
 /* magia de área com o mapa aberto: começa a mira. true = a área cuida do resto */
 function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
-  const { ficha, magia, d, deNovo, st, efM, dm, lab, kind } = conj;
-  const molde = deNovo ? null : zonaMolde(ficha, d, magia, st, kind, dm);
-  const deixaZona = !deNovo && zonaDe(d, magia) && regraLigada('zon');
+  const { ficha, magia, d: doLivro, deNovo, st, efM, dm, lab, kind } = conj;
+  const molde = deNovo ? null : zonaMolde(ficha, doLivro, magia, st, kind, dm);
+  const deixaZona = !deNovo && zonaDe(doLivro, magia) && regraLigada('zon');
   if (!marcada || !(atributo || deixaZona) || !SESSAO || !$('#mapa')) return false;
-  const area = areaDaMagia(ficha, d, magia);
+  const area = areaDaMagia(ficha, doLivro, magia);
   return (
     !!area &&
     comecaArea({
       ...area,
       mg: 1,
       frEra: fechouFicha,
-      canto: ficha.sis === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test((d && d.n) || magia.nome),
+      canto: ficha.sis === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test((doLivro && doLivro.n) || magia.nome),
       nome: lab,
       z: molde,
       sv: atributo,
@@ -230,7 +230,7 @@ function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
       cond: condicoes,
       ef: condicoes ? efM : null,
       dano: danoComSalvaguarda(conj),
-      inst: /instant/i.test((d && d.dur) || ''),
+      inst: /instant/i.test((doLivro && doLivro.dur) || ''),
       estorna: () => estornaMagia(conj)
     })
   );
@@ -238,7 +238,7 @@ function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
 
 /* salvaguarda contra a magia: pede aos alvos marcados ou, sem alvos, só anuncia a CD */
 function salvaguardaContraMagia(conj, atributo, condicoes) {
-  const { nv, d, aviso, st, efM, dm, lab } = conj;
+  const { nv, d: doLivro, aviso, st, efM, dm, lab } = conj;
   const nome = NOME_DO_ATRIBUTO[atributo];
   if (temAlvosMarcados()) {
     const pedido = { mg: 1, at: atributo, cd: st.dc, nome: lab, cond: condicoes, ef: condicoes ? efM : null, dano: danoComSalvaguarda(conj) };
@@ -255,7 +255,7 @@ function salvaguardaContraMagia(conj, atributo, condicoes) {
   }
   try {
     const rolagem = rolaExpressao(dm);
-    const metade = metadeNoSucesso(nv, d && d.n, d) === true ? ` · metade: ${Math.floor(rolagem.total / 2)}` : '';
+    const metade = metadeNoSucesso(nv, doLivro && doLivro.n, doLivro) === true ? ` · metade: ${Math.floor(rolagem.total / 2)}` : '';
     mostraRolagem({ label: `${lab} · CD ${st.dc} · salvaguarda de ${nome}`, total: rolagem.total, det: rolagem.det + metade + aviso });
   } catch (e) {}
 }
@@ -300,14 +300,14 @@ function resolveMagiaSimples(conj) {
 
 /* o efeito da magia, a CD, o dano e o texto dos avisos */
 function preparaEfeitoDaMagia(conj) {
-  const { lv: nivel, nv, ficha, contas, magia, d, deNovo } = conj;
-  const ef = efeitoMagia(ficha, d, magia);
+  const { lv: nivel, nv, ficha, contas, magia, d: doLivro, deNovo } = conj;
+  const ef = efeitoMagia(ficha, doLivro, magia);
   const efC = efeitoTemX(ef) ? ef.cond || [] : null;
   efeitoEu(ef, magia.nome);
   conj.aviso = ef && textoDoEfeito(ef) ? ' · 🎭 ' + textoDoEfeito(ef) : '';
-  if (d && d.conc && !deNovo) conj.aviso = comecaConcentracao(conj) || conj.aviso;
+  if (doLivro && doLivro.conc && !deNovo) conj.aviso = comecaConcentracao(conj) || conj.aviso;
   const conta = contaDaMagia(ficha, contas, magia);
-  const efM = efC ? efeitoMolde(ef, d, magia, conta, d ? d.kind : '') : null;
+  const efM = efC ? efeitoMolde(ef, doLivro, magia, conta, doLivro ? doLivro.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
   if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +nivel || 1));
   return Object.assign(conj, {
@@ -316,9 +316,9 @@ function preparaEfeitoDaMagia(conj) {
     efQ: (ef && ef.quando) || 'falha',
     st: conta,
     efM,
-    dm: afinidadeElemental(ficha, contas, d, danoDaMagia(magia, d, contas, conta, nivel)), // Afinidade Elemental (40-ficha/192)
+    dm: afinidadeElemental(ficha, contas, doLivro, danoDaMagia(magia, doLivro, contas, conta, nivel)), // Afinidade Elemental (40-ficha/192)
     lab: magia.nome + (nv && nivel > nv ? ` (${nivel}º)` : ''),
-    kind: ef && ef.kd != null ? ef.kd : d ? d.kind : magia.dano ? 'AUTO' : ''
+    kind: ef && ef.kd != null ? ef.kd : doLivro ? doLivro.kind : magia.dano ? 'AUTO' : ''
   });
 }
 
@@ -331,10 +331,10 @@ function conjuraMagia(i, modo, nivel) {
   const magia = ficha.magias[i];
   // "Usar de novo" enquanto concentra (166-magia-de-novo): sem contramágica, invocação, zona nem nova concentração
   const deNovo = COMBATE.deNovo && COMBATE.deNovo.nome === magia.nome ? COMBATE.deNovo : null;
-  const d = magiaComTipo(i, ficha, magia, deNovo);
+  const doLivro = magiaComTipo(i, ficha, magia, deNovo);
   COMBATE.deNovo = null;
   const nv = +magia.nv;
-  const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d, deNovo };
+  const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d: doLivro, deNovo };
   if (!pagaMagia(conj)) return;
   if (!COMBATE.semConj && SESSAO && !deNovo) conjuracaoReage(tokenDaFichaAberta());
   const token = tokenDaFichaAberta();
@@ -355,7 +355,7 @@ function conjuraMagia(i, modo, nivel) {
   const fechouFicha = SESSAO && FICHA_RAPIDA.ab && view === 'sessao';
   if (fechouFicha) fechaFichaRapida();
   desenhaFicha();
-  const nome = (d && d.n) || magia.nome;
+  const nome = (doLivro && doLivro.n) || magia.nome;
   const lamina = LAMINAS[String(nome).toLowerCase()];
   if (lamina) return escolheLamina(ficha, contas, lamina, lab, st.ab, aviso, nome);
   const textoDoRaio = contaRaios(conj);

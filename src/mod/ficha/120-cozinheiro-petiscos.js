@@ -26,20 +26,20 @@ function usaPetisco(nome) {
   const ficha = fichaAberta(),
     contas = calcula(ficha),
     petiscos = contaDosPetiscos(ficha),
-    x = window.COZ.PET.find(y => y[0] === nome);
-  if (!x || !petiscos) return;
+    petisco = window.COZ.PET.find(y => y[0] === nome);
+  if (!petisco || !petiscos) return;
   const r = recursosDaFicha(ficha, contas).find(y => y.id === 'petiscos');
   if (!r || (+ficha.res.petiscos || 0) >= r.max) {
-    mostraRolagem({ label: x[0], total: '—', det: 'A bolsa está vazia. Cozinhe num descanso curto ou longo.' });
+    mostraRolagem({ label: petisco[0], total: '—', det: 'A bolsa está vazia. Cozinhe num descanso curto ou longo.' });
     return;
   }
   ficha.res.petiscos = (+ficha.res.petiscos || 0) + 1;
   salvaFicha(ficha);
   desenhaFicha();
   const dc = 8 + contas.pb + contas.m.con,
-    det = esc(x[3]) + (x[5] ? ' · ' + NOME_DO_ATRIBUTO[x[5]] + ' CD ' + dc : '');
-  if (x[4]) {
-    const rr = rolaExpressao(window.COZ.roll(x[4], petiscos.n));
-    mostraRolagem({ label: x[0], total: rr.total, det: rr.det + ' · ' + det });
-  } else mostraRolagem({ label: x[0], total: '🍲', det });
+    det = esc(petisco[3]) + (petisco[5] ? ' · ' + NOME_DO_ATRIBUTO[petisco[5]] + ' CD ' + dc : '');
+  if (petisco[4]) {
+    const rr = rolaExpressao(window.COZ.roll(petisco[4], petiscos.n));
+    mostraRolagem({ label: petisco[0], total: rr.total, det: rr.det + ' · ' + det });
+  } else mostraRolagem({ label: petisco[0], total: '🍲', det });
 }

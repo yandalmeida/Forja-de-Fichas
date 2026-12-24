@@ -106,22 +106,22 @@ function desenhaContinuar(L) {
   const el = $('#retorno');
   if (!el) return;
   L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono)));
-  const f = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+  const ficha = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
   const mesaAberta = SESSAO && usuarioLogado && mundoDaMesa(SESSAO) === modoDoSite();
   const botaoDaMesa = mesaAberta ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SESSAO.nome || '')}</span></a>` : '';
-  el.hidden = !f && !mesaAberta;
+  el.hidden = !ficha && !mesaAberta;
   /* sem ficha neste sistema (o caso comum do mestre), a mesa aberta ainda ganha o botão de voltar */
-  if (!f) {
+  if (!ficha) {
     el.innerHTML = mesaAberta
       ? `<div class="cta" style="margin-bottom:10px">${botaoDaMesa}<button class="btn big" data-a="nova">+ Nova ficha</button></div>`
       : '';
     return;
   }
   el.innerHTML =
-    `<div class="ret" style="--cf:${corFicha(f)}">${avatarFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p>` +
-    `<h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calcula(f))}</div></div>` +
+    `<div class="ret" style="--cf:${corFicha(ficha)}">${avatarFicha(ficha)}<div style="flex:1"><p class="mute">Continuar com</p>` +
+    `<h1>${esc(ficha.nome || 'Sem nome')}</h1>${ehCpr(ficha) ? cpVidaHTML(ficha) : vidaHTML(ficha, calcula(ficha))}</div></div>` +
     `<div class="cta" style="margin-bottom:10px">` +
-    `<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button>` +
+    `<button class="btn pri big" data-a="abrir" data-id="${esc(ficha.id)}">Abrir ficha</button>` +
     `<button class="btn big" data-a="nova">+ Nova ficha</button>${botaoDaMesa}</div>`;
 }
 function avisaFichasDeOutrosModos(fora) {
@@ -147,7 +147,7 @@ function avisaFichasDeOutrosModos(fora) {
 function cartoesDasFichasHTML(l, podeArr) {
   return l
     .map(ficha => {
-      const c = ehCpr(ficha) ? null : calcula(ficha);
+      const contas = ehCpr(ficha) ? null : calcula(ficha);
       return (
         `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(ficha.id)}" role="button" tabindex="0"` +
         ` style="--cf:${corFicha(ficha)}">` +
@@ -161,7 +161,7 @@ function cartoesDasFichasHTML(l, podeArr) {
         (ehCpr(ficha)
           ? esc(cpLinha(ficha))
           : `${esc(linhaDasClasses(ficha))}<br>` + esc([(especieDe(ficha) || {}).n, (antecedenteDe(ficha) || {}).n].filter(Boolean).join(' · '))) +
-        `</div></div></div>${ehCpr(ficha) ? cpVidaHTML(ficha) : vidaHTML(ficha, c)}</div>`
+        `</div></div></div>${ehCpr(ficha) ? cpVidaHTML(ficha) : vidaHTML(ficha, contas)}</div>`
       );
     })
     .join('');
@@ -195,7 +195,7 @@ function desenhaListaDeFichas() {
   const L0 = todas.filter(meu),
     busca = tiraAcentos(buscaDeFicha.trim()),
     ord = ordemDasFichas();
-  const l = L0.filter(
+  const lista = L0.filter(
     f =>
       !busca ||
       tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [linhaDasClasses(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(busca)
@@ -208,7 +208,7 @@ function desenhaListaDeFichas() {
           ? (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
           : (a, b) => (a.ordem ?? -1) - (b.ordem ?? -1) || (b.updatedAt || 0) - (a.updatedAt || 0)
   );
-  const podeArr = ord === 'manual' && !busca && l.length > 1;
+  const podeArr = ord === 'manual' && !busca && lista.length > 1;
   {
     const elemento = $('#fichaCtl');
     if (elemento) {
@@ -221,12 +221,12 @@ function desenhaListaDeFichas() {
     if (hr) hr.classList.toggle('temfichas', L0.length > 0);
   }
   desenhaContinuar(L0);
-  $('#nfichas').textContent = L0.length ? (busca ? l.length + ' de ' : '') + L0.length + (L0.length > 1 ? ' personagens' : ' personagem') : '';
+  $('#nfichas').textContent = L0.length ? (busca ? lista.length + ' de ' : '') + L0.length + (L0.length > 1 ? ' personagens' : ' personagem') : '';
   $('#lista').innerHTML =
-    L0.length && !l.length
+    L0.length && !lista.length
       ? '<div class="info">Nenhuma ficha encontrada para essa busca.</div>'
-      : l.length
-        ? cartoesDasFichasHTML(l, podeArr)
+      : lista.length
+        ? cartoesDasFichasHTML(lista, podeArr)
         : modoDoSite() === 'sw5e'
           ? '<div class="info">Nenhuma ficha de SW5e ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro herói da galáxia.</div>'
           : modoDoSite() === 'cpr'

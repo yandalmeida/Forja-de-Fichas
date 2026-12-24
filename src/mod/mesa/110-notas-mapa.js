@@ -120,28 +120,28 @@ async function gravaVariosObjetos(L) {
 function vttLe(txt) {
   const j = JSON.parse(txt),
     r = j.resolution || {},
-    W = +(r.map_size || {}).x,
-    H = +(r.map_size || {}).y;
-  if (!(W > 0 && H > 0 && W <= 500 && H <= 500)) throw new Error('o arquivo não diz o tamanho do mapa');
+    largura = +(r.map_size || {}).x,
+    altura = +(r.map_size || {}).y;
+  if (!(largura > 0 && altura > 0 && largura <= 500 && altura <= 500)) throw new Error('o arquivo não diz o tamanho do mapa');
   let img = String(j.image || '').replace(/\s/g, '');
   if (!img) throw new Error('o arquivo não tem a imagem do mapa');
   if (!/^data:/.test(img)) img = 'data:image/' + (img.startsWith('/9j/') ? 'jpeg' : img.startsWith('UklG') ? 'webp' : 'png') + ';base64,' + img;
   const o = r.map_origin || {},
     ox = +o.x || 0,
     oy = +o.y || 0,
-    P = p => (p && isFinite(p.x) && isFinite(p.y) ? [+p.x - ox, +p.y - oy] : null),
-    lin = L => (Array.isArray(L) ? L : []).map(l => (Array.isArray(l) ? l : []).map(P).filter(Boolean)).filter(l => l.length > 1);
+    ponto = p => (p && isFinite(p.x) && isFinite(p.y) ? [+p.x - ox, +p.y - oy] : null),
+    lin = L => (Array.isArray(L) ? L : []).map(l => (Array.isArray(l) ? l : []).map(ponto).filter(Boolean)).filter(l => l.length > 1);
   return {
-    W,
-    H,
+    W: largura,
+    H: altura,
     img,
     paredes: [...lin(j.line_of_sight), ...lin(j.objects_line_of_sight)].slice(0, 4000),
     portas: (Array.isArray(j.portals) ? j.portals : [])
-      .map(p => ({ pts: (p.bounds || []).map(P).filter(Boolean), aberta: p.closed === false }))
+      .map(p => ({ pts: (p.bounds || []).map(ponto).filter(Boolean), aberta: p.closed === false }))
       .filter(p => p.pts.length > 1)
       .slice(0, 500),
     luzes: (Array.isArray(j.lights) ? j.lights : [])
-      .map(l => ({ p: P(l.position), r: Math.max(0, Math.min(60, +l.range || 0)) }))
+      .map(l => ({ p: ponto(l.position), r: Math.max(0, Math.min(60, +l.range || 0)) }))
       .filter(l => l.p && l.r)
       .slice(0, 300)
   };
@@ -157,34 +157,39 @@ const enxugaPontos = P =>
 async function vttPoe(file, diz) {
   diz('Lendo o arquivo…');
   if (file.size > 80e6) throw new Error('arquivo grande demais (máximo de 80 MB)');
-  const V = vttLe(await file.text()),
-    [cab, b64] = V.img.split(','),
+  const vtt = vttLe(await file.text()),
+    [cab, b64] = vtt.img.split(','),
     b = new Blob([Uint8Array.from(atob(b64), ch => ch.charCodeAt(0))], { type: cab.slice(5).split(';')[0] });
   diz('Preparando a imagem…');
-  let u = await comprimeImagem(b, 2400, 0.82);
-  if (u.length > 3300000) u = await comprimeImagem(b, 1800, 0.72);
-  if (u.length > 3300000) u = await comprimeImagem(b, 1400, 0.65);
+  let imagem = await comprimeImagem(b, 2400, 0.82);
+  if (imagem.length > 3300000) imagem = await comprimeImagem(b, 1800, 0.72);
+  if (imagem.length > 3300000) imagem = await comprimeImagem(b, 1400, 0.65);
   const im = await new Promise((ok, no) => {
       const i = new Image();
       i.onload = () => ok(i);
       i.onerror = () => no(new Error('a imagem do arquivo não abriu'));
-      i.src = u;
+      i.src = imagem;
     }),
-    c = MAPA.and ? larguraDoMapa() / V.W : im.naturalWidth / V.W;
+    escala = MAPA.and ? larguraDoMapa() / vtt.W : im.naturalWidth / vtt.W;
   diz('Enviando o mapa…');
   const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => ['muro', 'luz'].includes(o.tipo) && noAndarAtual(o)).map(o => o.id);
-  await salvaMapa(u, { ...gradeDoMapa(), cel: Math.round(c * 1000) / 1000, ox: 0, oy: 0 });
+  await salvaMapa(imagem, { ...gradeDoMapa(), cel: Math.round(escala * 1000) / 1000, ox: 0, oy: 0 });
   if (velhos.length) await apagaObjetos(velhos);
-  const px = P => enxugaPontos(P.map(p => [Math.round(p[0] * c), Math.round(p[1] * c)])),
+  const px = P => enxugaPontos(P.map(p => [Math.round(p[0] * escala), Math.round(p[1] * escala)])),
     m = +gradeDoMapa().m || 1.5;
   diz('Enviando paredes e luzes…');
   const ok = await gravaVariosObjetos([
-    ...V.paredes.map(P => ({ id: 'mu' + uid(), tipo: 'muro', dados: { pts: px(P) } })),
-    ...V.portas.map(p => ({ id: 'po' + uid(), tipo: 'muro', dados: { pts: px(p.pts), porta: true, aberta: p.aberta } })),
-    ...V.luzes.map(l => ({
+    ...vtt.paredes.map(P => ({ id: 'mu' + uid(), tipo: 'muro', dados: { pts: px(P) } })),
+    ...vtt.portas.map(p => ({ id: 'po' + uid(), tipo: 'muro', dados: { pts: px(p.pts), porta: true, aberta: p.aberta } })),
+    ...vtt.luzes.map(l => ({
       id: 'lz' + uid(),
       tipo: 'luz',
-      dados: { x: Math.round(l.p[0] * c), y: Math.round(l.p[1] * c), r: Math.round(((l.r * m) / 2) * 10) / 10, r2: Math.round(((l.r * m) / 2) * 10) / 10 }
+      dados: {
+        x: Math.round(l.p[0] * escala),
+        y: Math.round(l.p[1] * escala),
+        r: Math.round(((l.r * m) / 2) * 10) / 10,
+        r2: Math.round(((l.r * m) / 2) * 10) / 10
+      }
     }))
   ]);
   if (!ok) throw new Error('o mapa entrou, mas as paredes não');
@@ -192,15 +197,15 @@ async function vttPoe(file, diz) {
     let k = 0;
     for (const token of MAPA.toks.values())
       if (token.x > larguraDoMapa() || token.y > alturaDoMapa()) {
-        token.x = Math.min(larguraDoMapa() - c / 2, larguraDoMapa() / 2 + ((k % 6) - 2.5) * c);
-        token.y = Math.min(alturaDoMapa() - c / 2, alturaDoMapa() / 2 + Math.floor(k / 6) * c);
+        token.x = Math.min(larguraDoMapa() - escala / 2, larguraDoMapa() / 2 + ((k % 6) - 2.5) * escala);
+        token.y = Math.min(alturaDoMapa() - escala / 2, alturaDoMapa() / 2 + Math.floor(k / 6) * escala);
         k++;
         encaixaNaGrade(token);
         await gravaMovimento(token);
       }
   }
-  if (V.paredes.length) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: { ...configDaLuz(), on: true } });
-  return V;
+  if (vtt.paredes.length) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: { ...configDaLuz(), on: true } });
+  return vtt;
 }
 function miniDe(src, max) {
   return new Promise(ok => {
@@ -249,13 +254,13 @@ async function cenaSalva(nome, id) {
   const objs = [...OBJETOS_DA_MESA.m.values()]
     .filter(o => TIPOS_DA_CENA.includes(o.tipo))
     .map(o => ({ tipo: o.tipo, dono: o.dono, oculto: !!o.oculto, dados: o.dados }));
-  let G = JSON.stringify({ img: MAPA.img || null, toks }),
+  let grande = JSON.stringify({ img: MAPA.img || null, toks }),
     aviso = '';
-  if (G.length > 4400000) {
-    G = JSON.stringify({ img: MAPA.img || null, toks: toks.map(t => ({ ...t, img: null, img2: null })) });
+  if (grande.length > 4400000) {
+    grande = JSON.stringify({ img: MAPA.img || null, toks: toks.map(t => ({ ...t, img: null, img2: null })) });
     aviso = ' As imagens dos tokens ficaram de fora porque a cena ficou grande demais.';
   }
-  if (G.length > 4400000) {
+  if (grande.length > 4400000) {
     avisaNaMesa('A imagem do mapa é grande demais para salvar como cena.');
     return false;
   }
@@ -274,8 +279,8 @@ async function cenaSalva(nome, id) {
     oid = id || 'cn' + uid();
   dados.ands = andares().map(o => ({ id: o.id, d: o.dados }));
   const r = objeto
-    ? await SUPABASE.from('sessao_objs').update({ dados, grande: G, atualizado: new Date().toISOString() }).eq('id', oid)
-    : await SUPABASE.from('sessao_objs').insert({ id: oid, sessao: SESSAO.id, tipo: 'cena', dono: usuarioLogado.id, oculto: true, dados, grande: G });
+    ? await SUPABASE.from('sessao_objs').update({ dados, grande: grande, atualizado: new Date().toISOString() }).eq('id', oid)
+    : await SUPABASE.from('sessao_objs').insert({ id: oid, sessao: SESSAO.id, tipo: 'cena', dono: usuarioLogado.id, oculto: true, dados, grande: grande });
   if (r && r.error) {
     if (/grande|column/i.test(r.error.message || '')) avisaNaMesa('Rode de novo o arquivo supabase_mesa2.sql no Supabase (ele ganhou a parte das cenas).');
     else erroNoObjeto(r.error);
@@ -319,7 +324,7 @@ async function cenaPoeAndares(cid, L) {
 }
 function linhasDeTokensDaCena(G, an) {
   return (G.toks || []).map(token => {
-    const o = {
+    const linha = {
       id: uid(),
       sessao: SESSAO.id,
       dono: usuarioLogado.id,
@@ -333,10 +338,10 @@ function linhasDeTokensDaCena(G, an) {
       oculto: !!token.oculto
     };
     if (MAPA.v2 !== false) {
-      if (token.dados) o.dados = an(token.dados);
-      if (imagemSegura(token.img2)) o.img2 = token.img2;
+      if (token.dados) linha.dados = an(token.dados);
+      if (imagemSegura(token.img2)) linha.img2 = token.img2;
     }
-    return o;
+    return linha;
   });
 }
 async function cenaCriaTokens(rows) {
@@ -386,15 +391,23 @@ async function cenaCarrega(id) {
     return;
   }
   const dados = r.data.dados || {},
-    M = dados.meta || {};
-  let G = {};
+    meta = dados.meta || {};
+  let grande = {};
   try {
-    G = seguro(JSON.parse(r.data.grande || '{}'));
+    grande = seguro(JSON.parse(r.data.grande || '{}'));
   } catch (e) {}
   const now = Date.now(),
-    img = imagemSegura(G.img) || null,
-    row = { sessao: SESSAO.id, img, w: +M.w || MAPA_PADRAO.w, h: +M.h || MAPA_PADRAO.h, grade: M.grade || MAPA_PADRAO.grade, v: now, iv: img ? now : 0 };
-  let resposta = await SUPABASE.from('sessao_mapa').upsert(MAPA.v2 === false ? row : { ...row, fog: M.fog || '' });
+    img = imagemSegura(grande.img) || null,
+    row = {
+      sessao: SESSAO.id,
+      img,
+      w: +meta.w || MAPA_PADRAO.w,
+      h: +meta.h || MAPA_PADRAO.h,
+      grade: meta.grade || MAPA_PADRAO.grade,
+      v: now,
+      iv: img ? now : 0
+    };
+  let resposta = await SUPABASE.from('sessao_mapa').upsert(MAPA.v2 === false ? row : { ...row, fog: meta.fog || '' });
   if (resposta && resposta.error && /fog/i.test(resposta.error.message || '')) resposta = await SUPABASE.from('sessao_mapa').upsert(row);
   if (resposta && resposta.error) {
     if (elemento) elemento.textContent = 'Não foi possível trocar o mapa: ' + resposta.error.message;
@@ -402,8 +415,8 @@ async function cenaCarrega(id) {
   }
   MAPA.meta = { v: now, iv: row.iv, w: row.w, h: row.h, grade: { ...MAPA_PADRAO.grade, ...(row.grade || {}) } };
   MAPA.img = img;
-  MAPA.fogB = M.fog || '';
-  if (!MAPA.and) leNevoa(M.fog || '');
+  MAPA.fogB = meta.fog || '';
+  if (!MAPA.and) leNevoa(meta.fog || '');
   MAPA.vw.ok = false;
   const AM = await cenaPoeAndares(id, dados.ands || []),
     an = d => {
@@ -418,7 +431,7 @@ async function cenaCarrega(id) {
     };
   await cenaTiraTokensAntigos();
   await cenaPosicionaPersonagens(dados, an);
-  const rows = linhasDeTokensDaCena(G, an);
+  const rows = linhasDeTokensDaCena(grande, an);
   await cenaCriaTokens(rows);
   /* cenas antigas não tinham paredes: nelas, as paredes atuais ficam */
   const ob = dados.objs || [],
@@ -435,7 +448,7 @@ async function cenaCarrega(id) {
   fechaJanela();
   desenhaMapa();
   mandaParaMesa('mapa', {});
-  mandaParaMesa('fog', { s: M.fog || '' });
+  mandaParaMesa('fog', { s: meta.fog || '' });
   mostraRolagem({ label: 'Cenas', total: '🎬', det: 'Cena "' + (dados.nome || '') + '" carregada.' });
 }
 function cenasJanelaHTML() {
@@ -449,19 +462,19 @@ function cenasJanelaHTML() {
     `<button class="btn pri" data-a="cenanova">Salvar o mapa atual</button></div>\n ` +
     `<div style="display:grid;gap:8px;margin-top:12px;max-height:55vh;overflow:auto">` +
     (L.map(
-      o =>
+      cena =>
         `<div class="card" style="margin:0;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">` +
-        (o.dados.mini
-          ? `<img src="${imagemSegura(o.dados.mini)}" alt="" style="width:84px;height:56px;object-fit:cover;border-radius:6px">`
+        (cena.dados.mini
+          ? `<img src="${imagemSegura(cena.dados.mini)}" alt="" style="width:84px;height:56px;object-fit:cover;border-radius:6px">`
           : '<div style="width:84px;height:56px;border-radius:6px;background:#ebe4d6"></div>') +
-        `<div style="flex:1;min-width:120px"><b>${esc(o.dados.nome || 'Cena')}</b>` +
-        (MAPA.cenaId === o.id ? ' <span class="mute">(atual)</span>' : '') +
-        `<div class="mute" style="font-size:12px">${+o.dados.nt || 0} tokens · ${(o.dados.objs || []).length}` +
+        `<div style="flex:1;min-width:120px"><b>${esc(cena.dados.nome || 'Cena')}</b>` +
+        (MAPA.cenaId === cena.id ? ' <span class="mute">(atual)</span>' : '') +
+        `<div class="mute" style="font-size:12px">${+cena.dados.nt || 0} tokens · ${(cena.dados.objs || []).length}` +
         ` desenhos/notas/áreas</div></div><div class="row" style="gap:6px;flex-wrap:wrap">` +
-        `<button class="btn sm pri" data-a="cenacarrega" data-v="${esc(o.id)}">Carregar</button>` +
-        `<button class="btn sm" data-a="cenaatualiza" data-v="${esc(o.id)}"` +
+        `<button class="btn sm pri" data-a="cenacarrega" data-v="${esc(cena.id)}">Carregar</button>` +
+        `<button class="btn sm" data-a="cenaatualiza" data-v="${esc(cena.id)}"` +
         ` title="Substitui esta cena pelo mapa atual">Atualizar</button>` +
-        `<button class="btn sm ghost" data-a="cenarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button></div>` +
+        `<button class="btn sm ghost" data-a="cenarm" data-v="${esc(cena.id)}" style="color:var(--acc)">Apagar</button></div>` +
         `</div>`
     ).join('') || '<p class="mute" style="margin:0">Nenhuma cena salva ainda.</p>') +
     `</div>\n <p class="mute" id="cn-st" style="font-size:13px;margin:8px 0 0">` +
@@ -495,7 +508,7 @@ function saqueItensTexto(d) {
   return [...(d.itens || []).map(x => (+x.q > 1 ? x.q + '× ' : '') + x.n), ...(+d.po ? [d.po + ' ' + saqueMoeda()] : [])].join(', ') || 'nada';
 }
 function saqueModalHTML() {
-  const L = saques(),
+  const lista = saques(),
     mem = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id);
   MAPA.sqItens = MAPA.sqItens || [{ n: '', q: 1 }];
   return (
@@ -540,19 +553,21 @@ function saqueModalHTML() {
     `</div>\n <div class="row" style="justify-content:space-between;margin-top:8px;gap:8px">` +
     `<button class="btn sm" data-a="sqadd">+ Item</button>` +
     `<button class="btn pri" data-a="sqenvia">Enviar saque</button></div>\n ` +
-    (L.length
+    (lista.length
       ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">` +
-        L.map(o => {
-          const pg = quemPegouSaque(o.id);
-          return (
-            `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
-            `<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
-            (o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))) +
-            `<br><span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
-            (pg.length ? '✅ Pego por ' + pg.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>') +
-            `</span><button class="x" data-a="sqapaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
-          );
-        }).join('') +
+        lista
+          .map(o => {
+            const pg = quemPegouSaque(o.id);
+            return (
+              `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
+              `<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
+              (o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))) +
+              `<br><span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
+              (pg.length ? '✅ Pego por ' + pg.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>') +
+              `</span><button class="x" data-a="sqapaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
+            );
+          })
+          .join('') +
         `</div>`
       : '') +
     `\n <p class="mute" id="sq-st" style="font-size:13px;margin:8px 0 0">` +
@@ -597,122 +612,122 @@ function saqueChecaNovo() {
 /* ---- efeitos sonoros ----
    Os prontos são desenhados aqui, em código (nenhum arquivo de terceiros). Os do mestre ficam na tabela "sons". */
 const GRUPOS_DE_SOM = ['Combate', 'Magia', 'Cenário', 'Criaturas', 'Momentos', 'Contínuos'];
-function ruidoDoKit(c, o, nb, x) {
-  const { f = 1000, q = 0.7, tp: tipo = 'lowpass', v = 0.3, lfo } = x,
-    n = c.createBufferSource(),
-    b = c.createBiquadFilter(),
-    g = c.createGain();
-  n.buffer = nb;
-  n.loop = true;
-  b.type = tipo;
-  b.frequency.value = f;
-  b.Q.value = q;
-  g.gain.value = v;
+function ruidoDoKit(audio, saida, nb, x) {
+  const { f = 1000, q = 0.7, tp: tipo = 'lowpass', v: volume = 0.3, lfo } = x,
+    ruido = audio.createBufferSource(),
+    filtro = audio.createBiquadFilter(),
+    ganho = audio.createGain();
+  ruido.buffer = nb;
+  ruido.loop = true;
+  filtro.type = tipo;
+  filtro.frequency.value = f;
+  filtro.Q.value = q;
+  ganho.gain.value = volume;
   if (lfo) {
-    const l = c.createOscillator(),
-      lg = c.createGain();
+    const l = audio.createOscillator(),
+      lg = audio.createGain();
     l.frequency.value = lfo[0];
-    lg.gain.value = v * lfo[1];
+    lg.gain.value = volume * lfo[1];
     l.connect(lg);
-    lg.connect(g.gain);
+    lg.connect(ganho.gain);
     l.start();
     if (lfo[2]) {
-      const fg = c.createGain();
+      const fg = audio.createGain();
       fg.gain.value = lfo[2];
       l.connect(fg);
-      fg.connect(b.frequency);
+      fg.connect(filtro.frequency);
     }
   }
-  n.connect(b);
-  b.connect(g);
-  g.connect(o);
-  n.start(0);
+  ruido.connect(filtro);
+  filtro.connect(ganho);
+  ganho.connect(saida);
+  ruido.start(0);
 }
-function tomDoKit(c, env, t, d, x) {
+function tomDoKit(audio, env, quando, duracao, x) {
   const { w = 'sine', f = 440, f2, v = 0.5, a = 0.005, h = 0, lp, vib, trem } = x || {},
-    n = c.createOscillator();
-  n.type = w;
-  n.frequency.setValueAtTime(f, t);
-  [].concat(f2 || []).forEach((y, i, L) => n.frequency.exponentialRampToValueAtTime(y, t + (d * (i + 1)) / L.length));
-  let sai = env(t, d, v, a, h);
+    oscilador = audio.createOscillator();
+  oscilador.type = w;
+  oscilador.frequency.setValueAtTime(f, quando);
+  [].concat(f2 || []).forEach((y, i, L) => oscilador.frequency.exponentialRampToValueAtTime(y, quando + (duracao * (i + 1)) / L.length));
+  let sai = env(quando, duracao, v, a, h);
   if (trem) {
-    const g = c.createGain(),
-      l = c.createOscillator(),
-      lg = c.createGain();
+    const g = audio.createGain(),
+      l = audio.createOscillator(),
+      lg = audio.createGain();
     g.gain.value = 1 - trem[1] / 2;
     l.frequency.value = trem[0];
     lg.gain.value = trem[1] / 2;
     l.connect(lg);
     lg.connect(g.gain);
-    l.start(t);
-    l.stop(t + d);
+    l.start(quando);
+    l.stop(quando + duracao);
     g.connect(sai);
     sai = g;
   }
   if (lp) {
-    const b = c.createBiquadFilter();
+    const b = audio.createBiquadFilter();
     b.type = 'lowpass';
     b.frequency.value = lp;
     b.connect(sai);
     sai = b;
   }
   if (vib) {
-    const l = c.createOscillator(),
-      lg = c.createGain();
+    const l = audio.createOscillator(),
+      lg = audio.createGain();
     l.frequency.value = vib[0];
     lg.gain.value = vib[1];
     l.connect(lg);
-    lg.connect(n.frequency);
-    l.start(t);
-    l.stop(t + d);
+    lg.connect(oscilador.frequency);
+    l.start(quando);
+    l.stop(quando + duracao);
   }
-  n.connect(sai);
-  n.start(t);
-  n.stop(t + d + 0.02);
+  oscilador.connect(sai);
+  oscilador.start(quando);
+  oscilador.stop(quando + duracao + 0.02);
 }
 /* r = ruído filtrado, s = tom, m = vários tons de metal; tempos em segundos */
-const somKit = (c, o, rnd) => {
-  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate),
+const somKit = (audio, saida, rnd) => {
+  const nb = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate),
     nd = nb.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = rnd() * 2 - 1;
   const env = (t, d, v, a, h) => {
-    const g = c.createGain();
+    const g = audio.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(v, t + a);
     if (h) g.gain.setValueAtTime(v, t + a + h);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    g.connect(o);
+    g.connect(saida);
     return g;
   };
-  const K = {
+  const sons = {
     rnd,
-    r(t, d, x) {
+    r(quando, duracao, x) {
       const { f = 1000, f2, q = 1, tp: tipo = 'bandpass', v = 1, a = 0.004, h = 0 } = x || {},
-        n = c.createBufferSource(),
-        b = c.createBiquadFilter();
+        n = audio.createBufferSource(),
+        b = audio.createBiquadFilter();
       n.buffer = nb;
       n.loop = true;
       b.type = tipo;
       b.Q.value = q;
-      b.frequency.setValueAtTime(f, t);
-      if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d);
+      b.frequency.setValueAtTime(f, quando);
+      if (f2) b.frequency.exponentialRampToValueAtTime(f2, quando + duracao);
       n.connect(b);
-      b.connect(env(t, d, v, a, h));
-      n.start(t, rnd() * 1.5);
-      n.stop(t + d + 0.02);
+      b.connect(env(quando, duracao, v, a, h));
+      n.start(quando, rnd() * 1.5);
+      n.stop(quando + duracao + 0.02);
     },
     s(t, d, x) {
-      tomDoKit(c, env, t, d, x);
+      tomDoKit(audio, env, t, d, x);
     },
     m(t, d, L, v, w) {
-      L.forEach((f, i) => K.s(t, d * (1 - i * 0.09), { w: w || 'triangle', f, v: (v || 0.3) / (1 + i * 0.35) }));
+      L.forEach((f, i) => sons.s(t, d * (1 - i * 0.09), { w: w || 'triangle', f, v: (v || 0.3) / (1 + i * 0.35) }));
     },
     /* ruído contínuo, com ondulação lenta */
     n(d, x) {
-      ruidoDoKit(c, o, nb, x);
+      ruidoDoKit(audio, saida, nb, x);
     }
   };
-  return K;
+  return sons;
 };
 /* chave:[nome,grupo,duração,busca,desenho] */
 const SONS_PRONTOS = {
@@ -1224,42 +1239,42 @@ document.addEventListener(
   true
 );
 /* desenha o efeito uma vez, iguala o volume e guarda; os contínuos emendam o fim no começo */
-async function somDesenha(k) {
-  if (SONS.buf.has(k)) return SONS.buf.get(k);
-  const D = SONS_PRONTOS[k];
-  if (!D) throw new Error('som desconhecido');
+async function somDesenha(chave) {
+  if (SONS.buf.has(chave)) return SONS.buf.get(chave);
+  const somPronto = SONS_PRONTOS[chave];
+  if (!somPronto) throw new Error('som desconhecido');
   const O = window.OfflineAudioContext || window.webkitOfflineAudioContext,
     sr = 32000,
-    n = Math.ceil(D[2] * sr),
+    amostras = Math.ceil(somPronto[2] * sr),
     pr = (async () => {
-      const c = new O(1, n, sr);
+      const gravador = new O(1, amostras, sr);
       let x = 0;
-      for (const ch of k) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
-      D[4](
-        somKit(c, c.destination, () => {
+      for (const ch of chave) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
+      somPronto[4](
+        somKit(gravador, gravador.destination, () => {
           x = (x * 1664525 + 1013904223) >>> 0;
           return x / 4294967296;
         })
       );
-      const b = await c.startRendering(),
+      const b = await gravador.startRendering(),
         a = b.getChannelData(0);
       let out = b;
-      if (D[1] === 'Contínuos') {
+      if (somPronto[1] === 'Contínuos') {
         const f = sr,
-          L = n - f;
-        out = c.createBuffer(1, L, sr);
+          L = amostras - f;
+        out = gravador.createBuffer(1, L, sr);
         const y = out.getChannelData(0);
         for (let i = 0; i < L; i++) y[i] = i < f ? a[i] * Math.sqrt(i / f) + a[i + L] * Math.sqrt(1 - i / f) : a[i];
       }
       const y = out.getChannelData(0);
       let p = 0;
       for (let i = 0; i < y.length; i++) p = Math.max(p, Math.abs(y[i]));
-      const g = p ? (D[1] === 'Contínuos' ? 0.5 : 0.85) / p : 1;
+      const g = p ? (somPronto[1] === 'Contínuos' ? 0.5 : 0.85) / p : 1;
       for (let i = 0; i < y.length; i++) y[i] *= g;
       return out;
     })();
-  SONS.buf.set(k, pr);
-  pr.catch(() => SONS.buf.delete(k));
+  SONS.buf.set(chave, pr);
+  pr.catch(() => SONS.buf.delete(chave));
   return pr;
 }
 const somEmBase64 = u => {
@@ -1290,24 +1305,24 @@ async function somBaixa(id) {
   pr.catch(() => SONS.buf.delete(id));
   return pr;
 }
-async function somSoa(k, v) {
-  if (window.__soa) window.__soa.push([k, v]); // testes: registra cada som que tocou
-  const c = contextoDeAudio();
-  if (!c) return;
-  if (c.state !== 'running') {
-    await Promise.race([c.resume().catch(() => {}), new Promise(r => setTimeout(r, 350))]);
-    if (c.state !== 'running') {
+async function somSoa(chave, volume) {
+  if (window.__soa) window.__soa.push([chave, volume]); // testes: registra cada som que tocou
+  const audio = contextoDeAudio();
+  if (!audio) return;
+  if (audio.state !== 'running') {
+    await Promise.race([audio.resume().catch(() => {}), new Promise(r => setTimeout(r, 350))]);
+    if (audio.state !== 'running') {
       avisaNaMesa('🔊 Toque na tela para ouvir os efeitos sonoros da mesa.');
       return;
     }
   }
   const ep = SONS.ep || 0;
   try {
-    const b = k.startsWith('u:') ? await somBaixa(k.slice(2)) : await somDesenha(k);
+    const amostra = chave.startsWith('u:') ? await somBaixa(chave.slice(2)) : await somDesenha(chave);
     if ((SONS.ep || 0) !== ep) return;
-    const vv = Math.max(0, Math.min(100, v == null ? 100 : +v || 0)) / 100;
-    if (b.link) {
-      const a = new Audio(b.link);
+    const vv = Math.max(0, Math.min(100, volume == null ? 100 : +volume || 0)) / 100;
+    if (amostra.link) {
+      const a = new Audio(amostra.link);
       a.volume = Math.min(1, volumeReal() * vv);
       a._v = vv;
       SONS.ativos.add(a);
@@ -1316,9 +1331,9 @@ async function somSoa(k, v) {
       return;
     }
     if (SONS.ativos.size > 15) somCala(SONS.ativos.values().next().value);
-    const n = c.createBufferSource(),
-      g = c.createGain();
-    n.buffer = b;
+    const n = audio.createBufferSource(),
+      g = audio.createGain();
+    n.buffer = amostra;
     g.gain.value = vv;
     n.connect(g);
     g.connect(SONS.g);
@@ -1368,56 +1383,56 @@ async function tocaContinuos() {
       SONS.loops.delete(k);
     }
   });
-  for (const k of L) {
-    if (SONS.loops.has(k)) continue;
-    const c = contextoDeAudio();
-    if (!c) return;
-    const g = c.createGain(),
-      l = {
+  for (const chave of L) {
+    if (SONS.loops.has(chave)) continue;
+    const audio = contextoDeAudio();
+    if (!audio) return;
+    const ganho = audio.createGain(),
+      continuo = {
         n: null,
         fim: false,
         para() {
-          l.fim = true;
+          continuo.fim = true;
           try {
-            g.gain.cancelScheduledValues(0);
-            g.gain.setValueAtTime(g.gain.value, c.currentTime);
-            g.gain.linearRampToValueAtTime(0, c.currentTime + 0.6);
-            if (l.n) l.n.stop(c.currentTime + 0.65);
+            ganho.gain.cancelScheduledValues(0);
+            ganho.gain.setValueAtTime(ganho.gain.value, audio.currentTime);
+            ganho.gain.linearRampToValueAtTime(0, audio.currentTime + 0.6);
+            if (continuo.n) continuo.n.stop(audio.currentTime + 0.65);
           } catch (e) {}
         }
       };
-    SONS.loops.set(k, l);
+    SONS.loops.set(chave, continuo);
     try {
-      const b = await somDesenha(k);
-      if (l.fim) continue;
-      const n = c.createBufferSource();
+      const b = await somDesenha(chave);
+      if (continuo.fim) continue;
+      const n = audio.createBufferSource();
       n.buffer = b;
       n.loop = true;
-      g.gain.setValueAtTime(0, c.currentTime);
-      g.gain.linearRampToValueAtTime(1, c.currentTime + 1.2);
-      n.connect(g);
-      g.connect(SONS.g);
+      ganho.gain.setValueAtTime(0, audio.currentTime);
+      ganho.gain.linearRampToValueAtTime(1, audio.currentTime + 1.2);
+      n.connect(ganho);
+      ganho.connect(SONS.g);
       n.start();
-      l.n = n;
+      continuo.n = n;
     } catch (e) {
-      SONS.loops.delete(k);
+      SONS.loops.delete(chave);
     }
   }
 }
 /* chega do mestre */
-function somOuve(p) {
-  if (!p || !SESSAO || SESSAO.souMestre) return;
-  if (p.k === 'para') {
+function somOuve(recado) {
+  if (!recado || !SESSAO || SESSAO.souMestre) return;
+  if (recado.k === 'para') {
     paraSons();
     return;
   }
-  const k = String(p.k || '');
+  const k = String(recado.k || '');
   if (!SONS_PRONTOS[k] && !/^u:[0-9a-f-]{36}$/.test(k)) return;
   const t = Date.now();
   SONS.rec = SONS.rec.filter(x => t - x < 2000);
   if (SONS.rec.length >= 12) return;
   SONS.rec.push(t);
-  somSoa(k, p.v);
+  somSoa(k, recado.v);
 }
 async function puxaSons() {
   if (!SESSAO || !SESSAO.souMestre) return;
@@ -1441,14 +1456,14 @@ function gruposDeSom() {
   return ['Favoritos', ...m, ...(m.includes('Meus sons') ? [] : ['Meus sons']), ...GRUPOS_DE_SOM];
 }
 function somListaHTML() {
-  const q = tiraAcentos(SONS.q).trim(),
+  const busca = tiraAcentos(SONS.q).trim(),
     T = somTodos(),
-    g = SONS.g0 || 'Favoritos',
-    L = q
-      ? T.filter(x => tiraAcentos(x.n + ' ' + x.b + ' ' + x.g).includes(q))
-      : g === 'Favoritos'
+    grupo = SONS.g0 || 'Favoritos',
+    L = busca
+      ? T.filter(x => tiraAcentos(x.n + ' ' + x.b + ' ' + x.g).includes(busca))
+      : grupo === 'Favoritos'
         ? T.filter(x => SONS.fav.has(x.k))
-        : T.filter(x => x.g === g || (g === 'Meus sons' && x.meu)),
+        : T.filter(x => x.g === grupo || (grupo === 'Meus sons' && x.meu)),
     on = new Set([...somMesa(), ...(SONS.prev || [])]);
   return (
     (SONS.err ? `<p class="mute sfxv">${esc(SONS.err)}</p>` : '') +
@@ -1462,9 +1477,9 @@ function somListaHTML() {
         ` aria-pressed="${SONS.fav.has(x.k)}" aria-label="Favoritar ${esc(x.n)}" title="Favorito">★</button></div>`
     ).join('') ||
       `<p class="mute sfxv">` +
-        (q
+        (busca
           ? 'Nenhum som com esse nome.'
-          : g === 'Favoritos'
+          : grupo === 'Favoritos'
             ? 'Toque na estrela de um som para guardá-lo aqui.'
             : 'Você ainda não guardou nenhum som. Envie um arquivo ou cole um link.') +
         `</p>`)

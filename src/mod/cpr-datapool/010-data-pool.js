@@ -59,23 +59,23 @@ let verbetesGuardados = null;
 function invalidar() {
   verbetesGuardados = null;
 }
-function poeQuickhacksNaConsulta(C, L) {
-  if (C.QH_REGRA) {
-    L.push({
+function poeQuickhacksNaConsulta(catalogo, lista) {
+  if (catalogo.QH_REGRA) {
+    lista.push({
       c: 'regras',
       src: 'cemk',
       n: 'Quickhacks pelo Neuroport',
-      tx: C.QH_REGRA,
+      tx: catalogo.QH_REGRA,
       fx: [],
-      lista: C.QUICKHACKS.map(q => q[0] + ' (DV' + q[1] + '): ' + q[2])
+      lista: catalogo.QUICKHACKS.map(q => q[0] + ' (DV' + q[1] + '): ' + q[2])
     });
-    L.push({
+    lista.push({
       c: 'regras',
       src: 'cemk',
       n: 'Perda e ganho de Humanidade',
-      tx: C.HUM_REGRA,
+      tx: catalogo.HUM_REGRA,
       fx: [],
-      lista: [...C.HUM_PERDA.map(([d, t]) => 'Perda ' + d + ': ' + t), ...C.HUM_GANHO.map(([d, t]) => 'Ganho ' + d + ': ' + t)]
+      lista: [...catalogo.HUM_PERDA.map(([d, t]) => 'Perda ' + d + ': ' + t), ...catalogo.HUM_GANHO.map(([d, t]) => 'Ganho ' + d + ': ' + t)]
     });
     [
       ['amigo', 'Amigos: quem são'],
@@ -83,11 +83,13 @@ function poeQuickhacksNaConsulta(C, L) {
       ['papel', 'Amigos e inimigos: papel'],
       ['circulo', 'Amigos e inimigos: círculo'],
       ['amor', 'Amor trágico: o que aconteceu']
-    ].forEach(([k, n]) => L.push({ c: 'fluxovida', src: 'cemk', n, tx: 'Role 1d' + C.REL_CEMK[k].length + ' ou escolha.', lista: C.REL_CEMK[k] }));
+    ].forEach(([k, n]) =>
+      lista.push({ c: 'fluxovida', src: 'cemk', n, tx: 'Role 1d' + catalogo.REL_CEMK[k].length + ' ou escolha.', lista: catalogo.REL_CEMK[k] })
+    );
   }
 }
 function poePacotesNaConsulta(C, L) {
-  Object.entries(C.PACOTES || {}).forEach(([k, P]) => {
+  Object.entries(C.PACOTES || {}).forEach(([k, pacote]) => {
     const nome = q => (cwLinhaDaPericia(q) || [0, q])[1];
     L.push({
       c: 'pacotes',
@@ -96,14 +98,17 @@ function poePacotesNaConsulta(C, L) {
       fx: [
         [
           'Perícias',
-          Object.entries(P.per)
+          Object.entries(pacote.per)
             .map(([q, v]) => nome(q) + ' ' + v)
             .join(', ')
         ],
         ['Armadura', 'Armorjack Leve na cabeça e no corpo'],
-        ['Humanidade perdida', String(P.hum)]
+        ['Humanidade perdida', String(pacote.hum)]
       ],
-      lista: [...P.kit.map(g => g.map(cwNomeDaOpcao).join(' ou ')), ...P.cyber.map(g => g.map(q => (cpCyberDe(q) || [0, q])[1]).join(' ou ') + ' (cyberware)')]
+      lista: [
+        ...pacote.kit.map(g => g.map(cwNomeDaOpcao).join(' ou ')),
+        ...pacote.cyber.map(g => g.map(q => (cpCyberDe(q) || [0, q])[1]).join(' ou ') + ' (cyberware)')
+      ]
     });
   });
 }
@@ -144,30 +149,30 @@ function poeArmadurasNaConsulta(C, L) {
   );
 }
 function poeArmasNaConsulta(C, L, nomePericia) {
-  C.ARMAS.forEach(a =>
+  C.ARMAS.forEach(arma =>
     L.push({
       c: 'armas',
-      src: (C.SRC || {})[a[0]],
-      n: a[1],
-      tx: a[9] || '',
+      src: (C.SRC || {})[arma[0]],
+      n: arma[1],
+      tx: arma[9] || '',
       fx: [
-        ['Dano', a[2]],
-        ...(a[3] ? [['Munição', a[3]]] : []),
-        ['CDT', String(a[4])],
-        ['Mãos', String(a[5])],
-        ['Ocultável', a[6] ? 'sim' : 'não'],
-        ['Custo', a[7] + ' eb'],
-        ['Perícia', nomePericia(a[8])]
+        ['Dano', arma[2]],
+        ...(arma[3] ? [['Munição', arma[3]]] : []),
+        ['CDT', String(arma[4])],
+        ['Mãos', String(arma[5])],
+        ['Ocultável', arma[6] ? 'sim' : 'não'],
+        ['Custo', arma[7] + ' eb'],
+        ['Perícia', nomePericia(arma[8])]
       ]
     })
   );
 }
 function verbetesDaConsulta() {
   if (verbetesGuardados) return verbetesGuardados;
-  const C = CPR;
+  const catalogo = CPR;
   const lista = [];
-  const nomePericia = k => (C.PER.find(p => p[0] === k) || [])[1] || '';
-  Object.values(C.PAPEIS).forEach(p =>
+  const nomePericia = k => (catalogo.PER.find(p => p[0] === k) || [])[1] || '';
+  Object.values(catalogo.PAPEIS).forEach(p =>
     lista.push({
       c: 'papeis',
       n: p.n,
@@ -178,16 +183,16 @@ function verbetesDaConsulta() {
       ]
     })
   );
-  C.PER.forEach(p =>
+  catalogo.PER.forEach(p =>
     lista.push({
       c: 'pericias',
       n: p[1],
       tx: p[6],
-      fx: [['Grupo', C.G[p[2]]], ['Atributo', p[3].toUpperCase()], ...(p[4] ? [['Custo', '×2']] : []), ...(p[5] ? [['Básica', 'começa no 2']] : [])]
+      fx: [['Grupo', catalogo.G[p[2]]], ['Atributo', p[3].toUpperCase()], ...(p[4] ? [['Custo', '×2']] : []), ...(p[5] ? [['Básica', 'começa no 2']] : [])]
     })
   );
-  poeArmasNaConsulta(C, lista, nomePericia);
-  C.ARMAD.forEach(a =>
+  poeArmasNaConsulta(catalogo, lista, nomePericia);
+  catalogo.ARMAD.forEach(a =>
     lista.push({
       c: 'armaduras',
       n: a[1],
@@ -199,24 +204,24 @@ function verbetesDaConsulta() {
       ]
     })
   );
-  poeArmadurasNaConsulta(C, lista);
-  poeCyberwareNaConsulta(C, lista);
-  poePacotesNaConsulta(C, lista);
-  C.FLUXO.forEach(t => lista.push({ c: 'fluxovida', n: t[1], tx: 'Role 1d10 ou escolha.', lista: t[3] }));
-  Object.entries(C.PAPFLUXO).forEach(([k, T]) =>
+  poeArmadurasNaConsulta(catalogo, lista);
+  poeCyberwareNaConsulta(catalogo, lista);
+  poePacotesNaConsulta(catalogo, lista);
+  catalogo.FLUXO.forEach(t => lista.push({ c: 'fluxovida', n: t[1], tx: 'Role 1d10 ou escolha.', lista: t[3] }));
+  Object.entries(catalogo.PAPFLUXO).forEach(([k, T]) =>
     T.forEach(t =>
-      lista.push({ c: 'fluxovida', n: C.PAPEIS[k].n + ': ' + t[0], tx: t[1] === 'esc' ? 'Escolha um.' : 'Role 1' + t[1] + ' ou escolha.', lista: t[2] })
+      lista.push({ c: 'fluxovida', n: catalogo.PAPEIS[k].n + ': ' + t[0], tx: t[1] === 'esc' ? 'Escolha um.' : 'Role 1' + t[1] + ' ou escolha.', lista: t[2] })
     )
   );
   REGRAS_DA_CONSULTA.forEach(([n, tx]) => lista.push({ c: 'regras', n, tx, fx: [] }));
   /* equipamento: tudo o que o Mercado Noturno vende (com a categoria) e os itens do kit de missão que não estão nele */
-  const categoria = k => ((C.MERCADO_CAT || []).find(c => c[0] === k) || [k, k])[1];
+  const categoria = k => ((catalogo.MERCADO_CAT || []).find(c => c[0] === k) || [k, k])[1];
   const noMercado = new Set();
-  (C.MERCADO || []).forEach(m => {
+  (catalogo.MERCADO || []).forEach(m => {
     noMercado.add(tiraAcentos(m[1]));
     lista.push({
       c: 'equip',
-      src: (C.SRC || {})[m[0]],
+      src: (catalogo.SRC || {})[m[0]],
       n: m[1],
       tx: m[4] || '',
       fx: [
@@ -225,13 +230,13 @@ function verbetesDaConsulta() {
       ]
     });
   });
-  (C.ITENS0 || [])
+  (catalogo.ITENS0 || [])
     .filter(i => !noMercado.has(tiraAcentos(i[1])))
     .forEach(i => lista.push({ c: 'equip', src: 'cemk', n: i[1], tx: i[3], fx: [['Custo', i[2] + ' eb']] }));
-  netrunning(C, lista);
-  veiculos(C, lista);
+  netrunning(catalogo, lista);
+  veiculos(catalogo, lista);
   inimigos(lista);
-  poeQuickhacksNaConsulta(C, lista);
+  poeQuickhacksNaConsulta(catalogo, lista);
   /* número de registro fixo, para dar cara de banco de dados */
   lista.forEach((e, i) => (e.reg = 'REG-' + String(i + 1).padStart(4, '0')));
   verbetesGuardados = lista;
@@ -247,31 +252,31 @@ const TIPO_DE_PROGRAMA = {
   bice_pes: 'Black ICE (contra netrunners)',
   bice_prog: 'Black ICE (contra programas)'
 };
-function netrunning(C, L) {
-  (C.PROGS || []).forEach(p => {
-    const ehIce = /^bice/.test(p[2]);
-    L.push({
+function netrunning(catalogo, lista) {
+  (catalogo.PROGS || []).forEach(programa => {
+    const ehIce = /^bice/.test(programa[2]);
+    lista.push({
       c: 'net',
-      n: p[1],
-      tx: p[6],
+      n: programa[1],
+      tx: programa[6],
       fx: [
-        ['Tipo', TIPO_DE_PROGRAMA[p[2]] || p[2]],
-        ['ATK', String(p[3])],
-        ['DEF', String(p[4])],
-        ['REZ', String(p[5])],
+        ['Tipo', TIPO_DE_PROGRAMA[programa[2]] || programa[2]],
+        ['ATK', String(programa[3])],
+        ['DEF', String(programa[4])],
+        ['REZ', String(programa[5])],
         ...(ehIce
           ? [
-              ['PER', String(p[9])],
-              ['VEL', String(p[10])]
+              ['PER', String(programa[9])],
+              ['VEL', String(programa[10])]
             ]
           : []),
-        ...(p[8] ? [['Dano', p[8]]] : []),
-        ['Custo', p[7] + ' eb']
+        ...(programa[8] ? [['Dano', programa[8]]] : []),
+        ['Custo', programa[7] + ' eb']
       ]
     });
   });
-  (C.HW || []).forEach(h =>
-    L.push({
+  (catalogo.HW || []).forEach(h =>
+    lista.push({
       c: 'net',
       n: h[1],
       tx: h[4],
@@ -282,8 +287,8 @@ function netrunning(C, L) {
       ]
     })
   );
-  (C.DEMONIOS || []).forEach(d =>
-    L.push({
+  (catalogo.DEMONIOS || []).forEach(d =>
+    lista.push({
       c: 'net',
       n: d[1],
       tx: 'Demônio: programa que vigia a arquitetura e controla os nós dela (câmeras, torretas, portas) no lugar do netrunner.',
@@ -296,8 +301,8 @@ function netrunning(C, L) {
       ]
     })
   );
-  (C.QUICKHACKS || []).forEach(q =>
-    L.push({
+  (catalogo.QUICKHACKS || []).forEach(q =>
+    lista.push({
       c: 'net',
       src: 'cemk',
       n: q[0],
@@ -320,9 +325,9 @@ const ONDE_VALE = {
   carros: 'carros',
   aloj: 'com espaço para morar (aerozepelim, AV-4, lancha com cabine, carros, iate)'
 };
-function veiculos(C, L) {
-  (C.VEICULOS || []).forEach(v =>
-    L.push({
+function veiculos(catalogo, lista) {
+  (catalogo.VEICULOS || []).forEach(v =>
+    lista.push({
       c: 'veiculos',
       n: v[1],
       tx: v[8] || '',
@@ -336,8 +341,8 @@ function veiculos(C, L) {
       ]
     })
   );
-  (C.UPGRADES || []).forEach(u =>
-    L.push({
+  (catalogo.UPGRADES || []).forEach(u =>
+    lista.push({
       c: 'veiculos',
       n: u[1],
       tx: u[4],
@@ -349,13 +354,13 @@ function veiculos(C, L) {
       ]
     })
   );
-  if ((C.MANOBRAS || []).length)
-    L.push({
+  if ((catalogo.MANOBRAS || []).length)
+    lista.push({
       c: 'veiculos',
       n: 'Manobras',
       tx: 'Dirigir em situação de risco pede um teste da perícia de direção do veículo contra a DV da manobra.',
       fx: [],
-      lista: C.MANOBRAS.map(([n, dv]) => n + ': DV ' + dv)
+      lista: catalogo.MANOBRAS.map(([n, dv]) => n + ': DV ' + dv)
     });
 }
 /* inimigos criados pela Forja no formato do livro (ferramentas/cpr/inimigos_forja.json) */
@@ -365,20 +370,20 @@ const ETIQUETA_DA_FORJA =
   `title="Criado pela Forja no formato do livro, não é do livro oficial">FORJA</span>`;
 const NIVEL_DE_INIMIGO = { capanga: 'Capanga', tenente: 'Tenente', mini: 'Mini-chefe', chefe: 'Chefe' };
 function inimigos(L) {
-  (window.CPR_INI || []).forEach(m => {
-    const at = m.at || {};
+  (window.CPR_INI || []).forEach(inimigo => {
+    const at = inimigo.at || {};
     L.push({
       c: 'inimigos',
-      src: m.hb ? 'oficina' : m.forja ? 'forja' : undefined,
-      n: m.n,
-      tx: m.nota || '',
+      src: inimigo.hb ? 'oficina' : inimigo.forja ? 'forja' : undefined,
+      n: inimigo.n,
+      tx: inimigo.nota || '',
       fx: [
-        ['Nível', NIVEL_DE_INIMIGO[m.nivel] || m.nivel || '—'],
-        ['PV', String(m.pv)],
-        ['PB', m.pb ? m.pb.cab + ' cabeça · ' + m.pb.corpo + ' corpo' : '—'],
-        ['REF · MOV · Evasão', [at.ref, at.mov, m.esq].map(x => (x == null ? '—' : x)).join(' · ')]
+        ['Nível', NIVEL_DE_INIMIGO[inimigo.nivel] || inimigo.nivel || '—'],
+        ['PV', String(inimigo.pv)],
+        ['PB', inimigo.pb ? inimigo.pb.cab + ' cabeça · ' + inimigo.pb.corpo + ' corpo' : '—'],
+        ['REF · MOV · Evasão', [at.ref, at.mov, inimigo.esq].map(x => (x == null ? '—' : x)).join(' · ')]
       ],
-      lista: [...(m.armas || []).map(a => a.n + ' (' + a.dano + ')'), ...(m.cyber || []), ...(m.equip || [])]
+      lista: [...(inimigo.armas || []).map(a => a.n + ' (' + a.dano + ')'), ...(inimigo.cyber || []), ...(inimigo.equip || [])]
     });
   });
 }
@@ -389,7 +394,7 @@ function inimigos(L) {
 let mercadoSorteado = null;
 const rolarDado = lados => 1 + Math.floor(Math.random() * lados);
 function sortearMercado() {
-  const C = CPR;
+  const catalogo = CPR;
   const categorias = [];
   while (categorias.length < 2) {
     const d6 = rolarDado(6);
@@ -404,13 +409,13 @@ function sortearMercado() {
       if (!linhas.some(l => l.linha === linha)) linhas.push({ d100, linha });
     }
     linhas.sort((a, b) => a.linha - b.linha);
-    const [, nome, descricao] = C.NOTURNO_CAT[coluna];
-    return { d6, quantos, nome, descricao, itens: linhas.map(l => ({ d100: l.d100, n: C.NOTURNO[l.linha][coluna] })) };
+    const [, nome, descricao] = catalogo.NOTURNO_CAT[coluna];
+    return { d6, quantos, nome, descricao, itens: linhas.map(l => ({ d100: l.d100, n: catalogo.NOTURNO[l.linha][coluna] })) };
   });
 }
 function geradorHTML() {
-  const C = CPR;
-  if (!C.NOTURNO) return '<p class="dp-vazio">As tabelas do gerador não chegaram. Recarregue a página.</p>';
+  const catalogo = CPR;
+  if (!catalogo.NOTURNO) return '<p class="dp-vazio">As tabelas do gerador não chegaram. Recarregue a página.</p>';
   const resultado = mercadoSorteado
     ? mercadoSorteado
         .map(
@@ -431,7 +436,7 @@ function geradorHTML() {
     ` bancas. Os preços valem no Mercado Noturno da ficha.</p>` +
     `<button class="btn pri" data-a="cptSorteia">🎲 Sortear o mercado de hoje</button>` +
     `<div class="cptl" style="margin-top:12px">${resultado}</div>` +
-    `<p class="mute" style="font-size:13.5px">${esc(C.NOTURNO_MEIANOITE || '')}</p></div>`
+    `<p class="mute" style="font-size:13.5px">${esc(catalogo.NOTURNO_MEIANOITE || '')}</p></div>`
   );
 }
 
@@ -534,9 +539,9 @@ function inicioHTML(L) {
 function cpTomo() {
   const el = $('#v-tomo');
   if (!el) return;
-  const L = verbetesDaConsulta();
-  const l = filtrados();
-  const conta = c => (c === 'noturno' ? (CPR.NOTURNO || []).length : L.filter(e => e.c === c).length);
+  const lista = verbetesDaConsulta();
+  const achados = filtrados();
+  const conta = c => (c === 'noturno' ? (CPR.NOTURNO || []).length : lista.filter(e => e.c === c).length);
   const diretorios = CATEGORIAS_DA_CONSULTA.map(
     ([k, n, ic]) =>
       `<button class="dp-dir${filtroDaConsulta.c === k ? ' on' : ''}" data-a="cptCat"` +
@@ -554,16 +559,16 @@ function cpTomo() {
     : filtroDaConsulta.c === 'noturno' && !filtroDaConsulta.q.trim()
       ? geradorHTML()
       : emInicio
-        ? inicioHTML(L)
-        : `<p class="dp-n" id="cptn">&gt; ${l.length}` +
-          ` ${l.length === 1 ? 'registro' : 'registros'}${filtroDaConsulta.c ? ' em /' + filtroDaConsulta.c : ''}` +
+        ? inicioHTML(lista)
+        : `<p class="dp-n" id="cptn">&gt; ${achados.length}` +
+          ` ${achados.length === 1 ? 'registro' : 'registros'}${filtroDaConsulta.c ? ' em /' + filtroDaConsulta.c : ''}` +
           (filtroDaConsulta.q.trim() ? ' para “' + esc(filtroDaConsulta.q.trim()) + '”' : '') +
           `</p><div class="cptl">` +
-          (l.map(registroHTML).join('') || '<p class="dp-vazio">Nada no Data Pool com isso. Tente outra palavra.</p>') +
+          (achados.map(registroHTML).join('') || '<p class="dp-vazio">Nada no Data Pool com isso. Tente outra palavra.</p>') +
           `</div>`;
   el.innerHTML =
     `<div class="dp"><header class="dp-top">` +
-    `<div><p class="dp-boot">NCDP://data-pool.nightcity · conexão anônima · ${L.length} registros</p>` +
+    `<div><p class="dp-boot">NCDP://data-pool.nightcity · conexão anônima · ${lista.length} registros</p>` +
     `<h1 class="dp-tit" data-t="DATA POOL">DATA POOL</h1>` +
     `<p class="dp-sub">A rede pública de Night City: papéis, perícias, equipamento e regras que a ficha usa.</p></div>` +
     `<a class="btn" href="#inicio">← Início</a></header><label class="dp-cmd"><span aria-hidden="true">&gt;</span>` +

@@ -47,8 +47,8 @@ function rolaDados20(label, bonus, extra) {
   if (presagio) tiraEfeito(src.id, [presagio.id]);
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
   const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, sorteiaFace(20)) : sorteiaFace(20));
-  const a = rola();
-  const b = modo !== 0 || misto ? rola() : null;
+  const primeira = rola();
+  const segunda = modo !== 0 || misto ? rola() : null;
   const bonusFixo = bonus + (+extra.pen || 0) + (semAlvo.pen || 0);
   return {
     label,
@@ -63,12 +63,12 @@ function rolaDados20(label, bonus, extra) {
     modo,
     misto,
     presagio,
-    a,
-    b,
+    a: primeira,
+    b: segunda,
     bonusFixo,
     bonus: bonusFixo + dadosDeTodos.v,
     critico: extra.crit || 20,
-    dadoNoModo: x => (x === 1 ? Math.max(a, b) : x === -1 ? Math.min(a, b) : a)
+    dadoNoModo: x => (x === 1 ? Math.max(primeira, segunda) : x === -1 ? Math.min(primeira, segunda) : primeira)
   };
 }
 
@@ -89,13 +89,13 @@ function ataqueCorpoACorpo({ extra, src }, token) {
 }
 
 /* compara a rolagem com a CA de um alvo; guarda o resultado em ataque (acertos, criticos, ATQ) e devolve a linha para a tela */
-function resultadoNoAlvo(rolagem, ataque, token, k) {
+function resultadoNoAlvo(rolagem, ataque, token, chave) {
   const { src, porAlvo, dadosDoAlvo, modos, misto, bonus, critico, a } = rolagem;
   const info = infoDoToken(token);
   const ver = info.pub || podeMexerNoToken(token);
-  const dado = rolagem.dadoNoModo(modos[k]);
-  const total = dado + bonus + dadosDoAlvo[k].v;
-  const ca = info.ca == null ? info.ca : info.ca + (porAlvo[k].cob || 0);
+  const dado = rolagem.dadoNoModo(modos[chave]);
+  const total = dado + bonus + dadosDoAlvo[chave].v;
+  const ca = info.ca == null ? info.ca : info.ca + (porAlvo[chave].cob || 0);
   const semCa = ca == null || isNaN(ca);
   const passou = dado >= critico || (dado !== 1 && !semCa && total >= ca);
   if (ataque.plano && planoDe(token) !== ataque.plano) {
@@ -104,7 +104,7 @@ function resultadoNoAlvo(rolagem, ataque, token, k) {
   ataque.ATQ[token.id] = {
     t: total,
     n: dado,
-    m: modos[k],
+    m: modos[chave],
     a,
     ca: semCa ? null : ca,
     s: src ? src.id : null,
@@ -113,16 +113,16 @@ function resultadoNoAlvo(rolagem, ataque, token, k) {
   const podeAcertar = dado !== 1 && (passou || semCa);
   const imagem = podeAcertar && regraLigada('efx') ? imagemDesvia(token, src, total) : '';
   const acertou = podeAcertar && !imagem;
-  const foiCritico = acertou && (dado >= critico || porAlvo[k].crit);
+  const foiCritico = acertou && (dado >= critico || porAlvo[chave].crit);
   if (acertou) ataque.acertos.push(token.id);
   if (foiCritico) ataque.criticos.push(token.id);
   if (foiCritico && dado < critico) ataque.critTxt = 'alvo ' + (condicoesDe(token).includes('paralisado') ? 'Paralisado' : 'Inconsciente') + ' e perto';
   const errou = '<b style="color:var(--acc)">ERROU</b>';
   const acerto = '<b style="color:#2f9e6a">ACERTOU</b>' + (foiCritico ? ' <b style="color:var(--gold)">crítico</b>' : '');
   const resultado = dado === 1 ? errou : imagem || (semCa ? 'CA desconhecida' : passou ? acerto : errou);
-  const motivos = [misto || k > 0 ? textoDaVantagem(porAlvo[k]) : '', dadosDoAlvo[k].txt].filter(Boolean).join(' · ');
+  const motivos = [misto || chave > 0 ? textoDaVantagem(porAlvo[chave]) : '', dadosDoAlvo[chave].txt].filter(Boolean).join(' · ');
   return (
-    `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !semCa ? ' (CA ' + ca + ')' : ''}: ${misto || dadosDoAlvo[k].v ? `<b>${total}</b> ` : ''}` +
+    `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !semCa ? ' (CA ' + ca + ')' : ''}: ${misto || dadosDoAlvo[chave].v ? `<b>${total}</b> ` : ''}` +
     resultado +
     (motivos ? ` <small>${motivos}</small>` : '')
   );

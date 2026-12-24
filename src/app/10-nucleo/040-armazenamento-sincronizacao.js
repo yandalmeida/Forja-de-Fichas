@@ -139,22 +139,22 @@ function fichaAvisa(id) {
 }
 let relogioDasFichas = 0;
 const fmP = {};
-function fichaOuve(p) {
-  if (!p || !SESSAO || p.u === (usuarioLogado || {}).id) return;
+function fichaOuve(recado) {
+  if (!recado || !SESSAO || recado.u === (usuarioLogado || {}).id) return;
   {
-    const m = membrosDaMesa.find(x => x.user_id === p.u);
+    const m = membrosDaMesa.find(x => x.user_id === recado.u);
     if (m && m.privada) {
       if (!SESSAO.souMestre) return;
-      /* ficha privada não manda os PV pelo canal da mesa: o mestre busca só ela */ clearTimeout(fmP[p.u]);
-      fmP[p.u] = setTimeout(async () => {
+      /* ficha privada não manda os PV pelo canal da mesa: o mestre busca só ela */ clearTimeout(fmP[recado.u]);
+      fmP[recado.u] = setTimeout(async () => {
         const S = SESSAO;
         try {
-          const resposta = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: p.u });
+          const resposta = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: recado.u });
           if (!resposta || resposta.error || !resposta.data || SESSAO !== S) return;
-          const n = membrosDaMesa.find(x => x.user_id === p.u);
+          const n = membrosDaMesa.find(x => x.user_id === recado.u);
           if (n && n.privada) {
             n.ficha = resposta.data;
-            delete fichasEmCache[p.u];
+            delete fichasEmCache[recado.u];
             if (view === 'sessao') desenhaMesa(true);
           }
         } catch (e) {}
@@ -224,113 +224,113 @@ const pvDaFichaPvMax = f => (ehCpr(f) && typeof cpCalcula === 'function' ? cpCal
 const mesmoConteudo = (a, b) => JSON.stringify(a) === JSON.stringify(b),
   mesmosNomes = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
 function guardaParaDesfazer(ficha) {
-  const n = retratoDaFicha(ficha),
-    a = HISTORICO_DA_FICHA.u[ficha.id];
-  HISTORICO_DA_FICHA.u[ficha.id] = n;
-  if (!a || HISTORICO_DA_FICHA.mudo || COMBATE.ref || a.nv !== n.nv || mesmoConteudo(a, n)) return;
+  const agora = retratoDaFicha(ficha),
+    anterior = HISTORICO_DA_FICHA.u[ficha.id];
+  HISTORICO_DA_FICHA.u[ficha.id] = agora;
+  if (!anterior || HISTORICO_DA_FICHA.mudo || COMBATE.ref || anterior.nv !== agora.nv || mesmoConteudo(anterior, agora)) return;
   const m = (x, y) => mesmosNomes(x, y) || mesmoConteudo(x, y);
-  if (!m(a.it, n.it) && mesmoConteudo({ ...a, it: 0 }, { ...n, it: 0 })) return;
-  if (!m(a.cm || [], n.cm || []) && mesmoConteudo({ ...a, cm: 0 }, { ...n, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
+  if (!m(anterior.it, agora.it) && mesmoConteudo({ ...anterior, it: 0 }, { ...agora, it: 0 })) return;
+  if (!m(anterior.cm || [], agora.cm || []) && mesmoConteudo({ ...anterior, cm: 0 }, { ...agora, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
   const t = Date.now(),
     u = HISTORICO_DA_FICHA.L[HISTORICO_DA_FICHA.L.length - 1];
   if (u && u.id === ficha.id && t - u.t < 500) {
-    u.d = n;
+    u.d = agora;
     u.t = t;
     if (mesmoConteudo(u.a, u.d)) HISTORICO_DA_FICHA.L.pop();
   } else {
-    HISTORICO_DA_FICHA.L.push({ id: ficha.id, t, a, d: n });
+    HISTORICO_DA_FICHA.L.push({ id: ficha.id, t, a: anterior, d: agora });
     if (HISTORICO_DA_FICHA.L.length > 30) HISTORICO_DA_FICHA.L.shift();
   }
   if (typeof desenhaDesfazer === 'function') desenhaDesfazer();
 }
 function textoDaMudanca(E_) {
-  const { a, d } = E_,
-    P = [],
+  const { a: antes, d: depois } = E_,
+    partes = [],
     ficha = fichas[E_.id],
     sg_ = v => (v > 0 ? '+' : '−') + Math.abs(v);
-  if (a.at !== d.at) P.push(sg_(d.at - a.at) + ' PV');
-  if (a.te !== d.te) P.push(sg_(d.te - a.te) + ' PV temp.');
+  if (antes.at !== depois.at) partes.push(sg_(depois.at - antes.at) + ' PV');
+  if (antes.te !== depois.te) partes.push(sg_(depois.te - antes.te) + ' PV temp.');
   const ks = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => (x[k] || 0) !== (y[k] || 0));
-  ks(a.sl, d.sl).forEach(k => P.push('espaço de ' + k + 'º'));
-  if (a.pu !== d.pu) P.push('espaço de pacto');
-  const R_ = ks(a.rs, d.rs);
+  ks(antes.sl, depois.sl).forEach(k => partes.push('espaço de ' + k + 'º'));
+  if (antes.pu !== depois.pu) partes.push('espaço de pacto');
+  const R_ = ks(antes.rs, depois.rs);
   if (R_.length) {
     let recursos = [];
     try {
       recursos = recursosDaFicha(ficha, calcula(ficha));
     } catch (e) {}
-    R_.forEach(k => P.push((recursos.find(x => x.id === k) || {}).n || 'uso'));
+    R_.forEach(k => partes.push((recursos.find(x => x.id === k) || {}).n || 'uso'));
   }
-  if (ks(a.hd, d.hd).length) P.push('dado de vida');
-  if (mesmosNomes(a.it, d.it))
-    a.it.forEach((x, i) => {
-      if (!mesmoConteudo(x, d.it[i])) P.push(x[0]);
+  if (ks(antes.hd, depois.hd).length) partes.push('dado de vida');
+  if (mesmosNomes(antes.it, depois.it))
+    antes.it.forEach((x, i) => {
+      if (!mesmoConteudo(x, depois.it[i])) partes.push(x[0]);
     });
-  if (mesmosNomes(a.mu, d.mu))
-    a.mu.forEach((x, i) => {
-      if (!mesmoConteudo(x, d.mu[i])) P.push(x[0]);
+  if (mesmosNomes(antes.mu, depois.mu))
+    antes.mu.forEach((x, i) => {
+      if (!mesmoConteudo(x, depois.mu[i])) partes.push(x[0]);
     });
-  if (mesmosNomes(a.cm || [], d.cm || []))
-    (a.cm || []).forEach((x, i) => {
-      if (x[1] !== d.cm[i][1]) P.push('munição de ' + x[0]);
+  if (mesmosNomes(antes.cm || [], depois.cm || []))
+    (antes.cm || []).forEach((x, i) => {
+      if (x[1] !== depois.cm[i][1]) partes.push('munição de ' + x[0]);
     });
-  if (a.co !== d.co) P.push(d.co ? 'concentração em ' + d.co : 'fim da concentração');
-  if (a.mo !== d.mo && !P.length) P.push('teste contra a morte');
-  return P.slice(0, 3).join(', ') + (P.length > 3 ? ' e mais ' + (P.length - 3) : '') || 'mudança';
+  if (antes.co !== depois.co) partes.push(depois.co ? 'concentração em ' + depois.co : 'fim da concentração');
+  if (antes.mo !== depois.mo && !partes.length) partes.push('teste contra a morte');
+  return partes.slice(0, 3).join(', ') + (partes.length > 3 ? ' e mais ' + (partes.length - 3) : '') || 'mudança';
 }
-function pvDaFichaAplica(E_, volta) {
-  const ficha = fichas[E_.id];
+function pvDaFichaAplica(registro, volta) {
+  const ficha = fichas[registro.id];
   if (!ficha || ficha.deleted) return;
-  const a = volta ? E_.a : E_.d,
-    d = volta ? E_.d : E_.a,
-    n = (cur, x, y) => Math.max(0, (+cur || 0) + x - y);
+  const para = volta ? registro.a : registro.d,
+    deOnde = volta ? registro.d : registro.a,
+    ajusta = (cur, x, y) => Math.max(0, (+cur || 0) + x - y);
   ficha.pv = ficha.pv || {};
-  ficha.pv.atual = Math.min(pvDaFichaPvMax(ficha), n(ficha.pv.atual, a.at, d.at));
+  ficha.pv.atual = Math.min(pvDaFichaPvMax(ficha), ajusta(ficha.pv.atual, para.at, deOnde.at));
   {
     const armas = (ficha.cp || {}).armas || [];
     if (
       ehCpr(ficha) &&
-      mesmosNomes(a.cm || [], d.cm || []) &&
+      mesmosNomes(para.cm || [], deOnde.cm || []) &&
       mesmosNomes(
-        a.cm || [],
+        para.cm || [],
         armas.map(x => [x.n])
       )
     )
-      a.cm.forEach((x, i) => {
-        if (x[1] !== d.cm[i][1]) armas[i].mun = n(armas[i].mun, x[1], d.cm[i][1]);
+      para.cm.forEach((x, i) => {
+        if (x[1] !== deOnde.cm[i][1]) armas[i].mun = ajusta(armas[i].mun, x[1], deOnde.cm[i][1]);
       });
   }
-  ficha.pv.temp = n(ficha.pv.temp, a.te, d.te);
-  ficha.pactUsed = n(ficha.pactUsed, a.pu, d.pu);
+  ficha.pv.temp = ajusta(ficha.pv.temp, para.te, deOnde.te);
+  ficha.pactUsed = ajusta(ficha.pactUsed, para.pu, deOnde.pu);
   [
     ['slots', 'sl'],
     ['res', 'rs'],
     ['hd', 'hd']
   ].forEach(([k, q]) => {
     const o = (ficha[k] = ficha[k] || {});
-    new Set([...Object.keys(a[q]), ...Object.keys(d[q])]).forEach(i => {
-      const x = a[q][i] || 0,
-        y = d[q][i] || 0;
-      if (x !== y) o[i] = n(o[i], x, y);
+    new Set([...Object.keys(para[q]), ...Object.keys(deOnde[q])]).forEach(i => {
+      const x = para[q][i] || 0,
+        y = deOnde[q][i] || 0;
+      if (x !== y) o[i] = ajusta(o[i], x, y);
     });
   });
   const it = (ficha.itens || []).map(x => [x.n]);
-  if (mesmosNomes(a.it, d.it) && mesmosNomes(a.it, it))
-    a.it.forEach((x, i) => {
-      const y = d.it[i],
+  if (mesmosNomes(para.it, deOnde.it) && mesmosNomes(para.it, it))
+    para.it.forEach((x, i) => {
+      const y = deOnde.it[i],
         z = ficha.itens[i];
-      if (x[1] !== y[1]) z.q = n(z.q, x[1], y[1]);
-      if (x[2] !== y[2]) z.cg = n(z.cg, x[2], y[2]);
+      if (x[1] !== y[1]) z.q = ajusta(z.q, x[1], y[1]);
+      if (x[2] !== y[2]) z.cg = ajusta(z.cg, x[2], y[2]);
     });
   const mu = (ficha.magias || []).map(x => [x.nome]);
-  if (mesmosNomes(a.mu, d.mu) && mesmosNomes(a.mu, mu))
-    a.mu.forEach((x, i) => {
-      const y = d.mu[i],
+  if (mesmosNomes(para.mu, deOnde.mu) && mesmosNomes(para.mu, mu))
+    para.mu.forEach((x, i) => {
+      const y = deOnde.mu[i],
         z = ficha.magias[i];
-      if (x[1] !== y[1] && z.usos) z.usos.u = n(z.usos.u, x[1], y[1]);
+      if (x[1] !== y[1] && z.usos) z.usos.u = ajusta(z.usos.u, x[1], y[1]);
     });
-  if (mesmoConteudo(ficha.conc || '', d.co)) ficha.conc = a.co;
-  if (JSON.stringify(ficha.morte || { s: 0, f: 0 }) === d.mo) ficha.morte = JSON.parse(a.mo);
+  if (mesmoConteudo(ficha.conc || '', deOnde.co)) ficha.conc = para.co;
+  if (JSON.stringify(ficha.morte || { s: 0, f: 0 }) === deOnde.mo) ficha.morte = JSON.parse(para.mo);
   if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
   HISTORICO_DA_FICHA.mudo++;
   try {
@@ -338,10 +338,10 @@ function pvDaFichaAplica(E_, volta) {
   } finally {
     HISTORICO_DA_FICHA.mudo--;
   }
-  if (E_.eco && SESSAO) {
-    const token = MAPA.toks.get(E_.eco.t),
-      x = volta ? E_.eco.a : E_.eco.d,
-      y = volta ? E_.eco.d : E_.eco.a;
+  if (registro.eco && SESSAO) {
+    const token = MAPA.toks.get(registro.eco.t),
+      x = volta ? registro.eco.a : registro.eco.d,
+      y = volta ? registro.eco.d : registro.eco.a;
     if (token && mesmoConteudo((token.dados || {}).eco, y)) salvaDadosDoToken(token, { eco: copiaFunda(x) });
   }
   if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
@@ -627,15 +627,15 @@ function seguro(ficha, sub, n = 0) {
   return ficha;
 }
 function supabaseComRepeticao(sb) {
-  const P = o =>
+  const embrulha = o =>
     new Proxy(o, {
-      get(t, k) {
-        const v = t[k];
-        if (typeof v !== 'function') return v;
+      get(alvo, k) {
+        const valor = alvo[k];
+        if (typeof valor !== 'function') return valor;
         if (k === 'then')
           return (a, b) =>
-            v.call(
-              t,
+            valor.call(
+              alvo,
               r => {
                 if (r && r.data) seguro(r.data);
                 return a ? a(r) : r;
@@ -643,15 +643,15 @@ function supabaseComRepeticao(sb) {
               b
             );
         return (...x) => {
-          const y = v.apply(t, x);
-          return y && typeof y === 'object' && !(y instanceof Promise) ? P(y) : y;
+          const y = valor.apply(alvo, x);
+          return y && typeof y === 'object' && !(y instanceof Promise) ? embrulha(y) : y;
         };
       }
     });
   return new Proxy(sb, {
     get(t, k) {
       const v = t[k];
-      if (k === 'from' || k === 'rpc') return (...x) => P(v.apply(t, x));
+      if (k === 'from' || k === 'rpc') return (...x) => embrulha(v.apply(t, x));
       return typeof v === 'function' ? v.bind(t) : v;
     }
   });
@@ -757,11 +757,11 @@ function bancoDaConta(sb, uid) {
       return {
         onSnapshot(cb, err) {
           /* guarda o que já veio; depois só baixa o que mudou */
-          const M = new Map();
+          const guardados = new Map();
           let cheio = false,
             ocup = false;
-          const q = c => sb.from('registros').select(c).eq('user_id', uid).eq('kind', kind),
-            poe = L => L.forEach(x => M.set(x.id, x)),
+          const consulta = c => sb.from('registros').select(c).eq('user_id', uid).eq('kind', kind),
+            poe = L => L.forEach(x => guardados.set(x.id, x)),
             ck = r => {
               if (r.error) throw r.error;
               return r.data || [];
@@ -771,18 +771,18 @@ function bancoDaConta(sb, uid) {
             ocup = true;
             try {
               if (!cheio) {
-                poe(ck(await q('id,data,updated_at')));
+                poe(ck(await consulta('id,data,updated_at')));
                 cheio = true;
               } else {
-                const I = ck(await q('id,updated_at')),
+                const I = ck(await consulta('id,updated_at')),
                   ids = new Set(I.map(x => x.id)),
-                  mud = I.filter(x => !M.has(x.id) || M.get(x.id).updated_at !== x.updated_at).map(x => x.id);
-                [...M.keys()].forEach(k => {
-                  if (!ids.has(k)) M.delete(k);
+                  mud = I.filter(x => !guardados.has(x.id) || guardados.get(x.id).updated_at !== x.updated_at).map(x => x.id);
+                [...guardados.keys()].forEach(k => {
+                  if (!ids.has(k)) guardados.delete(k);
                 });
-                if (mud.length) poe(ck(mud.length > 40 ? await q('id,data,updated_at') : await q('id,data,updated_at').in('id', mud)));
+                if (mud.length) poe(ck(mud.length > 40 ? await consulta('id,data,updated_at') : await consulta('id,data,updated_at').in('id', mud)));
               }
-              cb({ docs: [...M.values()].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
+              cb({ docs: [...guardados.values()].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
             } catch (e) {
               err && err(e);
             } finally {
@@ -881,12 +881,12 @@ async function iniciaSupabase() {
   }
 }
 const apelidoDe = u => (u && u.user_metadata && u.user_metadata.nick) || '';
-function entrouSupabase(u) {
+function entrouSupabase(usuario) {
   if (TV) {
-    ligaTv(u);
+    ligaTv(usuario);
     return;
   }
-  usuarioLogado = u;
+  usuarioLogado = usuario;
   if (typeof marcaVisitante === 'function') marcaVisitante(false);
   if (criacaoPendente)
     setTimeout(() => {
@@ -894,7 +894,7 @@ function entrouSupabase(u) {
     }, 600);
   contaPinta();
   PFpuxa();
-  ligarNuvem(bancoDaConta(SUPABASE, u.id), u.id);
+  ligarNuvem(bancoDaConta(SUPABASE, usuario.id), usuario.id);
   let sid = null;
   try {
     sid = localStorage.getItem(CHAVE_DA_SESSAO);
@@ -981,44 +981,44 @@ function contaModal() {
   );
 }
 async function authSupabase(novo) {
-  const e = $('#cx-e').value.trim().toLowerCase(),
+  const email = $('#cx-e').value.trim().toLowerCase(),
     valor = $('#cx-s').value,
     msg = $('#cx-msg');
-  if (!e || valor.length < 6) {
+  if (!email || valor.length < 6) {
     msg.textContent = 'Preencha o e-mail e uma senha de pelo menos 6 caracteres.';
     return;
   }
   msg.textContent = novo ? 'Criando conta…' : 'Entrando…';
   try {
     const nk = ($('#cx-n') && $('#cx-n').value.trim().slice(0, 30)) || '';
-    const r = novo
-      ? await SUPABASE.auth.signUp(nk ? { email: e, password: valor, options: { data: { nick: nk } } } : { email: e, password: valor })
-      : await SUPABASE.auth.signInWithPassword({ email: e, password: valor });
-    if (r.error) {
-      const m = String(r.error.message || r.error.msg || r.error.code || 'erro');
+    const resposta = novo
+      ? await SUPABASE.auth.signUp(nk ? { email: email, password: valor, options: { data: { nick: nk } } } : { email: email, password: valor })
+      : await SUPABASE.auth.signInWithPassword({ email: email, password: valor });
+    if (resposta.error) {
+      const mensagem = String(resposta.error.message || resposta.error.msg || resposta.error.code || 'erro');
       msg.textContent =
-        (/invalid login credentials/i.test(m)
+        (/invalid login credentials/i.test(mensagem)
           ? novo
             ? 'Não foi possível criar a conta.'
             : 'E-mail ou senha incorretos (ou a conta ainda não existe: use Criar conta).'
-          : /api key|apikey|jwt|unauthorized|no api/i.test(m)
+          : /api key|apikey|jwt|unauthorized|no api/i.test(mensagem)
             ? 'A chave do config.js está errada ou incompleta. Confira a Publishable key no Supabase.'
-            : /not confirmed/i.test(m)
+            : /not confirmed/i.test(mensagem)
               ? 'Confirme seu e-mail pelo link enviado e tente entrar de novo.'
-              : /already/i.test(m)
+              : /already/i.test(mensagem)
                 ? 'Esse e-mail já tem conta. Use Entrar.'
-                : /email/i.test(m) && /invalid/i.test(m)
+                : /email/i.test(mensagem) && /invalid/i.test(mensagem)
                   ? 'O Supabase recusou esse e-mail.'
-                  : /signups? not allowed|disabled/i.test(m)
+                  : /signups? not allowed|disabled/i.test(mensagem)
                     ? 'O cadastro está desativado no Supabase (Authentication → Sign In / Providers → Allow new users to sign up).'
-                    : /password/i.test(m)
+                    : /password/i.test(mensagem)
                       ? 'Senha recusada pelo Supabase: use uma senha mais forte.'
                       : 'Não foi possível concluir.') +
         ' Detalhe: ' +
-        m;
+        mensagem;
       return;
     }
-    if (!r.data.session) {
+    if (!resposta.data.session) {
       msg.textContent = novo
         ? 'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já ' +
           'foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no ' +
@@ -1028,7 +1028,7 @@ async function authSupabase(novo) {
     }
     fechaJanela();
     fecharLogin();
-    entrouSupabase(r.data.session.user);
+    entrouSupabase(resposta.data.session.user);
     mostraRolagem({ label: 'Conta', total: '✓', det: 'Conectado. Suas fichas agora ficam salvas na nuvem.' });
   } catch (err) {
     msg.textContent = 'Não foi possível conectar. Verifique a internet.';

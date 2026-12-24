@@ -17,27 +17,28 @@ function achaNoTexto(txt, L) {
   });
   return m;
 }
-function achaSubclasse(c, txt, sis) {
-  if (!txt || !c) return '';
+function achaSubclasse(classe, txt, sis) {
+  if (!txt || !classe) return '';
   const f = { sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
-    K = Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[c][k])),
+    K = Object.keys(REGRAS_DND.SUB[classe] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[classe][k])),
     base = k => k.replace(/^[a-z]+\d*_/, '').replace(/24$/, ''),
-    b = achaNoTexto(
+    achada = achaNoTexto(
       txt,
-      (PI_SUB[c] || '')
+      (PI_SUB[classe] || '')
         .split('|')
         .filter(Boolean)
         .map(x => x.split('='))
     );
   const of = K.sort(
     (x, y) =>
-      (seloDe(REGRAS_DND.SUB[c][x].pk) === 'of' ? 0 : 1) - (seloDe(REGRAS_DND.SUB[c][y].pk) === 'of' ? 0 : 1) || (/_/.test(x) ? 1 : 0) - (/_/.test(y) ? 1 : 0)
+      (seloDe(REGRAS_DND.SUB[classe][x].pk) === 'of' ? 0 : 1) - (seloDe(REGRAS_DND.SUB[classe][y].pk) === 'of' ? 0 : 1) ||
+      (/_/.test(x) ? 1 : 0) - (/_/.test(y) ? 1 : 0)
   );
-  if (b) {
-    const todas = (PI_SUB[c] || '')
+  if (achada) {
+    const todas = (PI_SUB[classe] || '')
       .split('|')
       .map(x => x.split('='))
-      .filter(x => x[0].length === b.n && temPalavra(tiraAcentos(txt), x[0]))
+      .filter(x => x[0].length === achada.n && temPalavra(tiraAcentos(txt), x[0]))
       .map(x => x[1]);
     const k = of.find(k => todas.includes(base(k)));
     if (k) return k;
@@ -48,27 +49,29 @@ function achaSubclasse(c, txt, sis) {
         .replace(/^(caminho|colegio|dominio|circulo|juramento|escola|patrono|guerreiro|estilo|ordem|feiticaria)\s+(d[aoe]s?\s+)?/, ''),
     p = achaNoTexto(
       txt,
-      of.map(k => [REGRAS_DND.SUB[c][k].n.replace(/\s*\(.*\)$/, ''), k]).concat(of.map(k => [curto(REGRAS_DND.SUB[c][k].n), k]).filter(x => x[0].length > 4))
+      of
+        .map(k => [REGRAS_DND.SUB[classe][k].n.replace(/\s*\(.*\)$/, ''), k])
+        .concat(of.map(k => [curto(REGRAS_DND.SUB[classe][k].n), k]).filter(x => x[0].length > 4))
     );
   return p ? p.k : '';
 }
 function piClasses(txt, nv, sub, sis) {
   const N = [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
-    o = [];
+    classes = [];
   String(txt || '')
     .split(/\s*(?:[\/,;&+|\n]|\band\b|\be\b)\s*/i)
     .forEach(p => {
       const m = achaNoTexto(p, N);
-      if (!m || o.some(x => x.c === m.k)) return;
+      if (!m || classes.some(x => x.c === m.k)) return;
       const n = primeiroNumero(p);
-      o.push({ c: m.k, n: n && Math.abs(n) < 31 ? Math.abs(n) : 0, tx: p });
+      classes.push({ c: m.k, n: n && Math.abs(n) < 31 ? Math.abs(n) : 0, tx: p });
     });
-  if (o.length === 1 && !o[0].n) o[0].n = nv || 1;
-  o.forEach(x => {
+  if (classes.length === 1 && !classes[0].n) classes[0].n = nv || 1;
+  classes.forEach(x => {
     x.n = x.n || 1;
     x.sk = x.n >= REGRAS_DND.subNv(x.c, sis) ? achaSubclasse(x.c, x.tx, sis) || achaSubclasse(x.c, sub, sis) : '';
   });
-  return o;
+  return classes;
 }
 const listaDeArmasDoPdf = () =>
   (FOLHA_DO_PDF.wl = FOLHA_DO_PDF.wl || [...Object.entries(PI_ARMA), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
@@ -79,8 +82,8 @@ function achaArma(nome, atk, dano, obs, ap) {
   if (!nome) return null;
   const busca = tiraAcentos(nome),
     m = achaNoTexto(nome, listaDeArmasDoPdf()) || (ap || []).filter(x => temPalavra(busca, x[0])).map(x => ({ k: x[1], n: x[0].length, ex: false }))[0] || null,
-    b = +(nome.match(/\+(\d)\b/) || [])[1] || 0,
-    w = m && ARMAS_DND.find(x => x[0] === m.k),
+    bonus = +(nome.match(/\+(\d)\b/) || [])[1] || 0,
+    arma = m && ARMAS_DND.find(x => x[0] === m.k),
     dd = String(dano || '').match(/\d+d\d+/),
     tipo =
       (/,| ou | or /.test(String(dano || '')) &&
@@ -102,35 +105,35 @@ function achaArma(nome, atk, dano, obs, ap) {
       .replace(/\d+d\d+\s*([+−-]\s*\d+)?/, '')
       .replace(/^[\s;,./]+/, '')
       .trim(),
-    X = {
+    naFolha = {
       _a: primeiroNumero(atk),
       _d: dm ? (dm[2] ? (dm[1] === '+' ? 1 : -1) * dm[2] : 0) : null,
       _s: !!(dm && dm[2]),
       _f: /acuidade|finesse/i.test(obs || ''),
       obs: [String(obs || '').trim(), /\d/.test(sob) ? 'Dano: ' + String(dano).trim() : ''].filter(Boolean).join(' · ').slice(0, 300)
     };
-  if (!w && !dd && !/unarmed|desarmad/.test(busca)) return null;
-  if (w)
+  if (!arma && !dd && !/unarmed|desarmad/.test(busca)) return null;
+  if (arma)
     return {
-      nome: (z => (z === tiraAcentos(w[0]) || PI_ARMA[z] ? w[0] + (b ? ' +' + b : '') : nome))(busca.replace(/,?\s*\+\d\b,?\s*/, ' ').trim()),
-      dado: danoBaseDaArma(w, FOLHA_DO_PDF.sis || '2024'),
-      tipo: w[2],
-      flag: w[3],
+      nome: (z => (z === tiraAcentos(arma[0]) || PI_ARMA[z] ? arma[0] + (bonus ? ' +' + bonus : '') : nome))(busca.replace(/,?\s*\+\d\b,?\s*/, ' ').trim()),
+      dado: danoBaseDaArma(arma, FOLHA_DO_PDF.sis || '2024'),
+      tipo: arma[2],
+      flag: arma[3],
       prof: true,
-      bonus: b,
+      bonus: bonus,
       attr: 'auto',
-      base: w[0],
-      ...X
+      base: arma[0],
+      ...naFolha
     };
   return {
     nome: /^unarmed strike$/.test(busca) ? 'Golpe desarmado' : nome,
     dado: dd ? dd[0] : '1',
     tipo: tipo ? tipo.k : 'concussão',
-    flag: X._f ? 'f' : '',
+    flag: naFolha._f ? 'f' : '',
     prof: true,
-    bonus: b,
+    bonus: bonus,
     attr: 'auto',
-    ...X
+    ...naFolha
   };
 }
 let PI_MAGIA = null;
@@ -146,50 +149,50 @@ const achaMagia = s => {
     M = piMagias();
   return t.length > 2 ? M.get(t) || M.get(t.replace(/'/g, '’')) || '' : '';
 };
-function piItem(s, q) {
-  s = String(s || '')
+function piItem(nome, quantos) {
+  nome = String(nome || '')
     .replace(/^[\s•*\-–]+/, '')
     .replace(/\s*[-–]\s*\d+(?:[.,]\d+)?\s*kg\b.*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!s || s.length < 2 || s.length > 90) return null;
-  const m = s.match(/^(\d{1,3})\s*(?:x|×)?\s+(.+)$/i) || s.match(/^(.+?)\s*(?:x|×|\()\s*(\d{1,3})\)?$/i);
+  if (!nome || nome.length < 2 || nome.length > 90) return null;
+  const m = nome.match(/^(\d{1,3})\s*(?:x|×)?\s+(.+)$/i) || nome.match(/^(.+?)\s*(?:x|×|\()\s*(\d{1,3})\)?$/i);
   if (m) {
     const a = /^\d/.test(m[1]) ? [m[1], m[2]] : [m[2], m[1]];
-    q = q || +a[0];
-    s = a[1].trim();
+    quantos = quantos || +a[0];
+    nome = a[1].trim();
   }
   const sg_ = z => z.replace(/\b(torch)es\b/g, '$1').replace(/([a-z]{3,}[^s])s\b/g, '$1'),
-    t = tiraAcentos(s).replace(/’/g, "'"),
-    t1 = sg_(t);
-  let k = '';
+    busca = tiraAcentos(nome).replace(/’/g, "'"),
+    noSingular = sg_(busca);
+  let chave = '';
   const lm = z =>
       z
         .replace(/-/g, ' ')
         .replace(/\(.*?\)/g, ' ')
         .replace(/\s+/g, ' ')
         .trim(),
-    tb = lm(t),
-    par = (t.match(/\(([^)]*)\)/) || [])[1] || '',
+    tb = lm(busca),
+    par = (busca.match(/\(([^)]*)\)/) || [])[1] || '',
     ex =
-      Object.entries(TALENTOS_E_ITENS.I).find(([z, v]) => !v.oculto && tiraAcentos(v.n) === t) ||
+      Object.entries(TALENTOS_E_ITENS.I).find(([z, v]) => !v.oculto && tiraAcentos(v.n) === busca) ||
       (tb.length > 2 &&
         Object.entries(TALENTOS_E_ITENS.I)
           .filter(([z, v]) => !v.oculto && lm(tiraAcentos(v.n)) === tb)
           .sort((a, b) => /^m_/.test(b[0]) - /^m_/.test(a[0]))[0]);
-  if (ex) k = ex[0];
-  else if (PACOTES_NO_PDF[tb] || PACOTES_NO_PDF[sg_(tb)]) k = PACOTES_NO_PDF[tb] || PACOTES_NO_PDF[sg_(tb)];
-  else if (par && Object.keys(ITENS_NO_PDF).some(e => e === par || e === par + ' pack')) k = ITENS_NO_PDF[par] || ITENS_NO_PDF[par + ' pack'];
+  if (ex) chave = ex[0];
+  else if (PACOTES_NO_PDF[tb] || PACOTES_NO_PDF[sg_(tb)]) chave = PACOTES_NO_PDF[tb] || PACOTES_NO_PDF[sg_(tb)];
+  else if (par && Object.keys(ITENS_NO_PDF).some(e => e === par || e === par + ' pack')) chave = ITENS_NO_PDF[par] || ITENS_NO_PDF[par + ' pack'];
   else
     for (const [e, z] of Object.entries(ITENS_NO_PDF))
-      if (t === e || t.startsWith(e + ' (') || t.startsWith(e + ',') || t1 === sg_(e)) {
-        k = z;
+      if (busca === e || busca.startsWith(e + ' (') || busca.startsWith(e + ',') || noSingular === sg_(e)) {
+        chave = z;
         break;
       }
-  if (k && !TALENTOS_E_ITENS.I[k]) k = '';
-  q = Math.max(1, Math.min(999, q || 1));
-  if (!k && q > 1 && /^[^\s]+[aeo]s$/i.test(s)) s = s.slice(0, -1);
-  return { k, n: k ? TALENTOS_E_ITENS.I[k].n : s, q, sint: /sintoniz|attuned/i.test(par) ? 1 : 0 };
+  if (chave && !TALENTOS_E_ITENS.I[chave]) chave = '';
+  quantos = Math.max(1, Math.min(999, quantos || 1));
+  if (!chave && quantos > 1 && /^[^\s]+[aeo]s$/i.test(nome)) nome = nome.slice(0, -1);
+  return { k: chave, n: chave ? TALENTOS_E_ITENS.I[chave].n : nome, q: quantos, sint: /sintoniz|attuned/i.test(par) ? 1 : 0 };
 }
 function piArmadura(s) {
   const busca = tiraAcentos(s);
@@ -208,26 +211,27 @@ function piArmadura(s) {
     : null;
 }
 
-function guardaCamposSemUso(C, us, O, ND, nt) {
-  Object.keys(C).forEach(k => {
+function guardaCamposSemUso(campos, us, O, NOMES, nt) {
+  Object.keys(campos).forEach(chave => {
     if (
-      us.has(k) ||
-      (k === 'race' && O.especie && 0) ||
-      (/^(size|tamanho)$/.test(k) && /^(m[eé]dio|medium|pequeno|small)$/i.test(C[k].v)) ||
-      /^(charactername|classlevel|race|especie)\d$/.test(k) ||
-      (/^(st|checkbox|slots|total|hd|hit|eqw|eqq|image|characterimage|encumb|lift|push|weightc)/.test(k) && C[k].v.length < 40) ||
-      (/^[+-]?[\d\s.,/]*$/.test(C[k].v) && !/^(age|height|weight|idade|altura|peso)$/.test(k)) ||
-      C[k].v.length < 2
+      us.has(chave) ||
+      (chave === 'race' && O.especie && 0) ||
+      (/^(size|tamanho)$/.test(chave) && /^(m[eé]dio|medium|pequeno|small)$/i.test(campos[chave].v)) ||
+      /^(charactername|classlevel|race|especie)\d$/.test(chave) ||
+      (/^(st|checkbox|slots|total|hd|hit|eqw|eqq|image|characterimage|encumb|lift|push|weightc)/.test(chave) && campos[chave].v.length < 40) ||
+      (/^[+-]?[\d\s.,/]*$/.test(campos[chave].v) && !/^(age|height|weight|idade|altura|peso)$/.test(chave)) ||
+      campos[chave].v.length < 2
     )
       return;
-    const b = k.replace(/\d+$/, ''),
-      n = ND[b] || ND[k] || { featurestraits: 'Características e traços' }[b] || C[k].n.replace(/([a-z])([A-Z])/g, '$1 $2');
-    nt.set(n, (nt.has(n) ? nt.get(n) + '\n' : '') + C[k].v);
+    const b = chave.replace(/\d+$/, ''),
+      n = NOMES[b] || NOMES[chave] || { featurestraits: 'Características e traços' }[b] || campos[chave].n.replace(/([a-z])([A-Z])/g, '$1 $2');
+    nt.set(n, (nt.has(n) ? nt.get(n) + '\n' : '') + campos[chave].v);
   });
 }
-function leTalentosDaFolha(C, O) {
-  const K = Object.keys(C).filter(k => /feat|talento|trait|caracter/.test(k)),
-    lista = K.flatMap(k => C[k].v.split(/\n|,/))
+function leTalentosDaFolha(campos, resumo) {
+  const chaves = Object.keys(campos).filter(k => /feat|talento|trait|caracter/.test(k)),
+    lista = chaves
+      .flatMap(k => campos[k].v.split(/\n|,/))
       .map(s =>
         tiraAcentos(s)
           .replace(/^[\s•*=\-–]+/, '')
@@ -236,15 +240,16 @@ function leTalentosDaFolha(C, O) {
           .trim()
       )
       .filter(s => s.length > 3 && s.length < 40),
-    F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
-    V = new Map([
+    daEdicao = { sis: resumo.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
+    nomes = new Map([
       ...Object.entries(PI_TALENTO),
       ...Object.entries(TALENTOS_EM_PORTUGUES),
       ...Object.entries(TALENTOS_E_ITENS.T)
-        .filter(([k, t]) => pacoteLiberado(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
+        .filter(([k, t]) => pacoteLiberado(daEdicao, t) && !(resumo.sis !== '2014' && /14$/.test(k)))
         .map(([k, t]) => [tiraAcentos(t.n), k])
     ]);
-  const L0 = K.flatMap(k => C[k].v.split('\n'))
+  const L0 = chaves
+    .flatMap(k => campos[k].v.split('\n'))
     .map(s =>
       tiraAcentos(s)
         .split(/[:.]\s|\s*=\s*|\s[-–]\s/)[0]
@@ -252,29 +257,29 @@ function leTalentosDaFolha(C, O) {
         .trim()
     )
     .filter(s => s.length > 3 && s.length < 50);
-  O.talN = {};
-  O.tal = [
+  resumo.talN = {};
+  resumo.tal = [
     ...new Set(
       [...L0, ...lista]
         .map(s => {
-          let k = V.get(s);
+          let k = nomes.get(s);
           if (!k) return '';
           const k0 = k;
-          if (O.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k);
+          if (resumo.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k);
           else if (/14$/.test(k)) k = '';
-          if (!TALENTOS_E_ITENS.T[k] || !pacoteLiberado(F, TALENTOS_E_ITENS.T[k])) return '';
-          if (TALENTOS_EM_PORTUGUES[s] === k0 && tiraAcentos(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
+          if (!TALENTOS_E_ITENS.T[k] || !pacoteLiberado(daEdicao, TALENTOS_E_ITENS.T[k])) return '';
+          if (TALENTOS_EM_PORTUGUES[s] === k0 && tiraAcentos(TALENTOS_E_ITENS.T[k].n) !== s) resumo.talN[k] = s[0].toUpperCase() + s.slice(1);
           return k;
         })
         .filter(Boolean)
     )
   ];
-  if (O.sis !== '2014')
-    O.est.forEach(k => {
-      if (TALENTOS_E_ITENS.T[k] && !O.tal.includes(k)) O.tal.push(k);
+  if (resumo.sis !== '2014')
+    resumo.est.forEach(k => {
+      if (TALENTOS_E_ITENS.T[k] && !resumo.tal.includes(k)) resumo.tal.push(k);
     });
 }
-function leIdiomasDoBloco(D, O, lg) {
+function leIdiomasDoBloco(D, resumo, lg) {
   if (D.bloco)
     lg.split(/[,;\n]|\se\s|\sand\s/)
       .map(x =>
@@ -290,10 +295,10 @@ function leIdiomasDoBloco(D, O, lg) {
           busca.length > 24 ||
           /\d|escolha|choice|telepat|alcance/.test(busca) ||
           IDIOMAS_NO_PDF[busca] ||
-          O.idiomas.some(y => tiraAcentos(y) === busca || busca.includes(tiraAcentos(y)))
+          resumo.idiomas.some(y => tiraAcentos(y) === busca || busca.includes(tiraAcentos(y)))
         )
           return;
-        O.idiomas.push(x[0].toUpperCase() + x.slice(1));
+        resumo.idiomas.push(x[0].toUpperCase() + x.slice(1));
       });
 }
 function metamagiasNoTexto(O, busca) {
@@ -315,57 +320,58 @@ function metamagiasNoTexto(O, busca) {
         .map(x => x[1]);
 }
 function leMagiasDaFolha(D, O) {
-  (D.mag || []).forEach(m => {
-    const n = piMagiaF(m.n, m.nv),
-      g = n && MAGIAS_DND.porNome[n.toLowerCase()],
-      nome = g ? g.n : m.n;
-    if ((!g && m.nv == null) || O.magias.some(x => x.n === nome)) return;
-    const busca = tiraAcentos(m.s),
+  (D.mag || []).forEach(lida => {
+    const n = piMagiaF(lida.n, lida.nv),
+      magia = n && MAGIAS_DND.porNome[n.toLowerCase()],
+      nome = magia ? magia.n : lida.n;
+    if ((!magia && lida.nv == null) || O.magias.some(x => x.n === nome)) return;
+    const busca = tiraAcentos(lida.s),
       classe = busca && O.classes.find(x => busca.length > 2 && tiraAcentos(CLASSES[x.c].n).startsWith(busca.slice(0, 3))),
       ini = /^(inm|mi|ini)/.test(busca);
     O.magias.push({
       n: nome,
-      nv: g ? g.nv : m.nv,
+      nv: magia ? magia.nv : lida.nv,
       p: true,
-      x: g ? 0 : 1,
+      x: magia ? 0 : 1,
       cls: classe ? classe.c : '',
       livre: ini || (!!classe && busca.length > 3),
       tag: ini ? 'Iniciado em Magia' : classe && busca.length > 3 ? 'Sempre preparada' : '',
-      o: g && tiraAcentos(g.n) !== tiraAcentos(m.n) ? m.n : ''
+      o: magia && tiraAcentos(magia.n) !== tiraAcentos(lida.n) ? lida.n : ''
     });
   });
 }
 /* folha sem campos de formulário: cada linha pode ser magia, item ou arma */
 function leLinhasSoltas(P, mgP, addW) {
-  const G = P.G;
-  G.forEach((g, i) => {
-    const s = g.s;
-    if (/ /.test(s) && s.length < 40) mgP(s);
+  const linhas = P.G;
+  linhas.forEach((linha, i) => {
+    const texto = linha.s;
+    if (/ /.test(texto) && texto.length < 40) mgP(texto);
     else if (
-      s.length < 24 &&
-      s.length > 4 &&
-      !/^(luz|light|shield|escudo|web|sleep|command|friends|message)$/i.test(s) &&
-      G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && achaMagia(z.s)).length > 2
+      texto.length < 24 &&
+      texto.length > 4 &&
+      !/^(luz|light|shield|escudo|web|sleep|command|friends|message)$/i.test(texto) &&
+      linhas.filter(z => z.p === linha.p && Math.abs(z.x - linha.x) < 4 && achaMagia(z.s)).length > 2
     )
-      mgP(s);
-    const w = achaNoTexto(s, listaDeArmasDoPdf());
+      mgP(texto);
+    const w = achaNoTexto(texto, listaDeArmasDoPdf());
     if (
       w &&
-      s.length < 30 &&
+      texto.length < 30 &&
       w.n >=
-        tiraAcentos(s)
+        tiraAcentos(texto)
           .replace(/,?\s*\+\d/g, '')
           .trim().length -
           2
     ) {
-      const ln = G.filter(z => z.p === g.p && Math.abs(z.y - g.y) < 7 && z.x > g.x)
+      const ln = linhas
+        .filter(z => z.p === linha.p && Math.abs(z.y - linha.y) < 7 && z.x > linha.x)
         .map(z => z.s)
         .join(' ');
-      if (/\d+d\d+/.test(ln)) addW(achaArma(s, (ln.match(/[+-]\d+/) || [''])[0], ln));
+      if (/\d+d\d+/.test(ln)) addW(achaArma(texto, (ln.match(/[+-]\d+/) || [''])[0], ln));
     }
   });
 }
-function leItensSintonizados(C, M, us, O) {
+function leItensSintonizados(C, M, us, resumo) {
   Object.keys(C)
     .filter(k => /^(attune|attuned|attunement|sintonizado|itemsintonizado)\d*$/.test(k))
     .forEach(k => {
@@ -379,25 +385,25 @@ function leItensSintonizados(C, M, us, O) {
           tiraAcentos(z)
             .replace(/\(.*?\)/g, '')
             .trim();
-        let j = O.itens.find(z => z.n === x.n || b(z.n) === b(x.n));
-        if (!j) O.itens.push((j = x));
+        let j = resumo.itens.find(z => z.n === x.n || b(z.n) === b(x.n));
+        if (!j) resumo.itens.push((j = x));
         j.sint = 1;
       });
     });
 }
-function leItemDaFolha(O, ap, addW, moLinha, s, q) {
-  if (moLinha(s)) return;
-  const a = piArmadura(s);
+function leItemDaFolha(resumo, ap, addW, moLinha, nome, quantos) {
+  if (moLinha(nome)) return;
+  const a = piArmadura(nome);
   if (a) {
-    if (a.esc) O.escudo = true;
-    else if (O.armadura === 'nenhuma') {
-      O.armadura = a.arm;
-      O.armB = a.b;
+    if (a.esc) resumo.escudo = true;
+    else if (resumo.armadura === 'nenhuma') {
+      resumo.armadura = a.arm;
+      resumo.armB = a.b;
     }
     return;
   }
-  const nq = s.trim().match(/^(\d{1,3})\s*x?\s+(.+)$/i),
-    sn = nq ? nq[2] : s.trim(),
+  const nq = nome.trim().match(/^(\d{1,3})\s*x?\s+(.+)$/i),
+    sn = nq ? nq[2] : nome.trim(),
     s1 = nq && +nq[1] > 1 ? sn.replace(/([aeou])s\b/gi, '$1') : sn,
     w = achaNoTexto(s1, listaDeArmasDoPdf());
   if (
@@ -410,26 +416,26 @@ function leItemDaFolha(O, ap, addW, moLinha, s, q) {
   ) {
     const x = achaArma(s1, '', '', '', ap);
     if (x) {
-      const N = nq ? +nq[1] : q || 1,
-        j = O.armas.find(z => z.nome === x.nome) || O.armas.find(z => z.base === x.base && z.bonus === x.bonus);
+      const N = nq ? +nq[1] : quantos || 1,
+        j = resumo.armas.find(z => z.nome === x.nome) || resumo.armas.find(z => z.base === x.base && z.bonus === x.bonus);
       if (!j) addW(x);
       const y = j || x;
       if (N > 1 && !/Quantidade:/.test(y.obs || '')) y.obs = [y.obs, 'Quantidade: ' + N].filter(Boolean).join(' · ');
       return;
     }
   }
-  const x = piItem(s, q);
+  const x = piItem(nome, quantos);
   if (!x) return;
-  const item = O.itens.find(z => z.n === x.n);
+  const item = resumo.itens.find(z => z.n === x.n);
   if (item) {
     item.q += x.q;
     item.sint = item.sint || x.sint;
-  } else if (O.itens.length < 150) O.itens.push(x);
+  } else if (resumo.itens.length < 150) resumo.itens.push(x);
 }
-function procuraSubclasseNoTexto(dv, O, texto, classe) {
-  if (classe.sk || classe.n < REGRAS_DND.subNv(classe.c, O.sis)) return;
-  const F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
-    K = Object.entries(REGRAS_DND.SUB[classe.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
+function procuraSubclasseNoTexto(dv, resumo, texto, classe) {
+  if (classe.sk || classe.n < REGRAS_DND.subNv(classe.c, resumo.sis)) return;
+  const F = { sis: resumo.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
+    subclasses = Object.entries(REGRAS_DND.SUB[classe.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
     nome = z =>
       tiraAcentos(z)
         .replace(/^canalizar[^:]*:\s*/, '')
@@ -438,7 +444,7 @@ function procuraSubclasseNoTexto(dv, O, texto, classe) {
         .trim(),
     quantidade = {};
   /* o nome da subclasse escrito na ficha ("Domínio da Luz") vem antes das características */ {
-    const pn = K.filter(([k, v]) => {
+    const pn = subclasses.filter(([k, v]) => {
       const z = nome(v.n);
       return / /.test(z) && texto.includes(' ' + z + ' ');
     });
@@ -449,12 +455,12 @@ function procuraSubclasseNoTexto(dv, O, texto, classe) {
     }
   }
   /* em 2024, os nomes da mesma subclasse em 2014 também valem (fichas que misturam) */ const fs = (k, v) => {
-    const o = O.sis === '2014' ? null : (REGRAS_DND.SUB[classe.c] || {})[/_/.test(k) ? k.replace('_', '14_') : 'phb14_' + k];
+    const o = resumo.sis === '2014' ? null : (REGRAS_DND.SUB[classe.c] || {})[/_/.test(k) ? k.replace('_', '14_') : 'phb14_' + k];
     return [...v.f, ...((o && o.f) || [])];
   };
-  K.forEach(([k, v]) => new Set(fs(k, v).map(z => nome(z[1]))).forEach(z => (quantidade[z] = (quantidade[z] || 0) + 1)));
+  subclasses.forEach(([k, v]) => new Set(fs(k, v).map(z => nome(z[1]))).forEach(z => (quantidade[z] = (quantidade[z] || 0) + 1)));
   let m = null;
-  K.forEach(([k, v]) => {
+  subclasses.forEach(([k, v]) => {
     const q =
       [...new Set(fs(k, v).map(z => nome(z[1])))].filter(z => / /.test(z) && quantidade[z] < 3 && texto.includes(' ' + z + ' ')).length +
       (seloDe(v.pk) === 'of' ? 0.2 : 0) +
@@ -521,33 +527,33 @@ function NOMES_DOS_BLOCOS() {
     actions: 'Ações'
   };
 }
-function leFerramentasDaFolha(C, O) {
+function leFerramentasDaFolha(campos, resumo) {
   {
-    const K = Object.keys(C).filter(k => /^(tools?|toolproficienc|ferramenta|proficienc|otherprof|outrasprof)|proficienc|ferrament/.test(k)),
-      texto = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
-    O.ferr = [
+    const K = Object.keys(campos).filter(k => /^(tools?|toolproficienc|ferramenta|proficienc|otherprof|outrasprof)|proficienc|ferrament/.test(k)),
+      texto = tiraAcentos(K.map(k => campos[k].v).join('\n')).replace(/’/g, "'");
+    resumo.ferr = [
       ...new Set(
         [...Object.entries(FERRAMENTAS_NO_PDF), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])]
           .filter(([e]) => texto && temPalavra(texto, e))
           .map(x => x[1])
       )
     ].filter(k => PROFS.FN[k]);
-    const td = Object.keys(C)
+    const td = Object.keys(campos)
       .filter(k => /feature|trait|feat|talento|caracter|classe|habilidade/.test(k))
-      .map(k => C[k].v)
+      .map(k => campos[k].v)
       .join('\n');
     const es = [...td.matchAll(/(?:estilos? de luta|fighting styles?)\s*[:–—-]\s*([^\n(.;]+)/gi)]
         .map(x => x[1])
         .concat([...td.matchAll(/^[\s•*-]*([^\n(:]+?)\s*\((?:estilo de luta|fighting style)\)/gim)].map(x => x[1]))
         .map(z => tiraAcentos(z).trim()),
       ac = PI_ESTILO.filter(e => es.some(z => e[2].split('|').some(q => temPalavra(z.replace(/\+/g, ''), q))));
-    O.est = ac.map(x => x[O.sis === '2014' ? 1 : 0]);
+    resumo.est = ac.map(x => x[resumo.sis === '2014' ? 1 : 0]);
     const mt = [
       ...td.matchAll(/(?:maestrias?(?: (?:em|de|com) armas?)?|weapon mastery|mastery)(?:\s*[:–—-]\s*|\s+(?=[A-ZÀ-Ú]))([^\n]+(?:\n(?![A-ZÀ-Ú])[^\n]+)?)/gi)
     ]
       .map(x => x[1])
       .join(', ');
-    O.maest = [
+    resumo.maest = [
       ...new Set(
         mt
           .split(/,|;|\/|\be\b|\band\b/)
@@ -560,9 +566,9 @@ function leFerramentasDaFolha(C, O) {
     ];
   }
 }
-function leSalvaguardasDaFolha(pg, O, mar, sv_, temRB) {
-  ATRIBUTOS.forEach((a, i) => {
-    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a],
+function leSalvaguardasDaFolha(pg, resumo, mar, sv_, temRB) {
+  ATRIBUTOS.forEach((atributo, i) => {
+    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[atributo],
       v = primeiroNumero(
         z.map(n => pg('', new RegExp('^(st|save|savingthrow|salva|salvaguarda|res)' + n + '$|^' + n + '(save|st|savingthrow|salvaguarda)$'))).find(Boolean)
       ),
@@ -572,38 +578,39 @@ function leSalvaguardasDaFolha(pg, O, mar, sv_, temRB) {
       ]
         .map(mar)
         .find(x => x != null);
-    sv_.push([a, v, c]);
-    if (v != null) (O.ls = O.ls || {})[a] = v;
+    sv_.push([atributo, v, c]);
+    if (v != null) (resumo.ls = resumo.ls || {})[atributo] = v;
   });
 }
-function leAtributosDaFolha(P, pg, dv, O) {
-  ATRIBUTOS.forEach(a => {
-    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a].join('|'),
+function leAtributosDaFolha(P, pg, dv, resumo) {
+  ATRIBUTOS.forEach(atributo => {
+    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[atributo].join('|'),
       v1 = pg('', new RegExp('^(' + z + ')(score|valor|total|value)?$')) || pg('', new RegExp('^(score|valor)(' + z + ')$')),
       v2 = pg('', new RegExp('^(' + z + ')(mod|modifier|modificador|bonus)$')) || pg('', new RegExp('^(mod|modificador)(' + z + ')$')),
-      n = [v1, v2, P.C['at_' + a]]
+      n = [v1, v2, P.C['at_' + atributo]]
         .filter(x => x !== '' && x != null)
         .map(x => ({ s: /^\s*[+-]/.test(x), n: primeiroNumero(x) }))
         .filter(x => x.n != null);
-    let v = null;
-    for (const x of n) for (const y of n) if (x !== y && !x.s && x.n >= 3 && x.n <= 30 && Math.floor((x.n - 10) / 2) === y.n && (v == null || x.n > v)) v = x.n;
-    if (v == null) {
+    let valor = null;
+    for (const x of n)
+      for (const y of n) if (x !== y && !x.s && x.n >= 3 && x.n <= 30 && Math.floor((x.n - 10) / 2) === y.n && (valor == null || x.n > valor)) valor = x.n;
+    if (valor == null) {
       const x = n.find(x => !x.s && x.n >= 6 && x.n <= 30);
-      if (x) v = x.n;
+      if (x) valor = x.n;
     }
-    if (v == null && n.length) {
+    if (valor == null && n.length) {
       const x = n.find(x => x.n >= -5 && x.n <= 10);
       if (x) {
-        v = 10 + 2 * x.n;
-        dv.add(a);
+        valor = 10 + 2 * x.n;
+        dv.add(atributo);
       }
     }
-    if (v == null) {
-      v = 10;
-      dv.add(a);
-      O.semAt = (O.semAt || 0) + 1;
+    if (valor == null) {
+      valor = 10;
+      dv.add(atributo);
+      resumo.semAt = (resumo.semAt || 0) + 1;
     }
-    O.attr[a] = v;
+    resumo.attr[atributo] = valor;
   });
 }
 function idiomasDaFolha(O, lg) {
@@ -704,20 +711,20 @@ async function pdfAbre(arq) {
   abreJanela(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
   try {
     await dadosCarrega();
-    const D = await pdfLe(arq);
-    if (!Object.keys(D.c).length && D.t.length < 12)
+    const folha = await pdfLe(arq);
+    if (!Object.keys(folha.c).length && folha.t.length < 12)
       throw {
         m:
           'Esse PDF não tem texto: é uma foto ou um escaneamento da ficha, e o site não lê imagens. ' +
           'Use o arquivo original (o PDF preenchido no computador ou exportado do D&D Beyond), ' +
           'ou crie a ficha pelo passo a passo.'
       };
-    const O = pdfEntende(D);
+    const O = pdfEntende(folha);
     if (O.lido < 3)
       throw {
         m:
           'Abri o PDF, mas não reconheci uma ficha de D&D nele. ' +
-          (Object.keys(D.c).length ? 'Os campos têm nomes que o site não conhece.' : 'Pode ser outro documento, ou uma folha em branco.')
+          (Object.keys(folha.c).length ? 'Os campos têm nomes que o site não conhece.' : 'Pode ser outro documento, ou uma folha em branco.')
       };
     FOLHA_DO_PDF.R = O;
     FOLHA_DO_PDF.arq = arq.name;
@@ -747,43 +754,43 @@ function listasDaConferencia(O) {
     ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
   ];
 }
-function classeNaConferenciaHTML(O, ficha, au, op, x, i) {
+function classeNaConferenciaHTML(resumo, ficha, au, op, classe, i) {
   return (
     `<div class="pig c"><div><label for="pi-c${i}">Classe${i ? ' ' + (i + 1) : ''}</label>` +
-    seletorDaConferencia('pi-c' + i, opcoesDeClasse(ficha, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>') +
+    seletorDaConferencia('pi-c' + i, opcoesDeClasse(ficha, classe.c || ''), classe.c, classe.c ? '' : '<option value="" selected>— escolher —</option>') +
     `</div><div><label for="pi-n${i}">Nível</label>` +
-    `<input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}"></div>` +
+    `<input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+classe.n || 1}"></div>` +
     `<div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>` +
-    (x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
+    (classe.c && +classe.n >= REGRAS_DND.subNv(classe.c, resumo.sis)
       ? seletorDaConferencia(
           'pi-s' + i,
           op(
-            Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(ficha, v)),
-            x.sk
+            Object.entries(REGRAS_DND.SUB[classe.c] || {}).filter(([k, v]) => pacoteLiberado(ficha, v)),
+            classe.sk
           )
         )
-      : `<p class="mute" style="margin:10px 0">no ${x.c ? REGRAS_DND.subNv(x.c, O.sis) : 3}º nível</p>`) +
+      : `<p class="mute" style="margin:10px 0">no ${classe.c ? REGRAS_DND.subNv(classe.c, resumo.sis) : 3}º nível</p>`) +
     `</div>`
   );
 }
-function topoDaConferenciaHTML(O, falta) {
+function topoDaConferenciaHTML(resumo, falta) {
   return (
     `<div class="pimp"><h3>Confira a ficha</h3><p class="mute">` +
-    (O.fonte === 'campos'
+    (resumo.fonte === 'campos'
       ? 'Li os campos preenchidos do PDF.'
-      : O.fonte === 'bloco'
+      : resumo.fonte === 'bloco'
         ? 'Li esse PDF como um bloco de estatísticas: cada rótulo, a tabela de atributos e as seções.'
-        : O.fonte === 'molde'
+        : resumo.fonte === 'molde'
           ? 'Esse PDF foi impresso, mas reconheci o modelo da folha e li cada caixa no lugar dela.'
           : 'Esse PDF não tem campos, então li o texto impresso. Confira com mais atenção.') +
     ` Corrija o que precisar; o resto você ajusta depois na ficha.` +
-    (O.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : '') +
+    (resumo.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : '') +
     `</p>\n ` +
     (falta.length
       ? `<div class="info piav">Não reconheci ${falta.join(' nem ')}` +
-        (!O.classes.length && O.clsTx ? ` (no PDF: “${esc(O.clsTx)}”)` : '') +
-        `${!O.especie && O.espTx ? ` (no PDF: “${esc(O.espTx)}”)` : ''}. Escolha abaixo` +
-        (!O.especie && O.espNova ? ' ou crie “' + esc(O.espNova) + '” como espécie sua, com o deslocamento do PDF' : '') +
+        (!resumo.classes.length && resumo.clsTx ? ` (no PDF: “${esc(resumo.clsTx)}”)` : '') +
+        `${!resumo.especie && resumo.espTx ? ` (no PDF: “${esc(resumo.espTx)}”)` : ''}. Escolha abaixo` +
+        (!resumo.especie && resumo.espNova ? ' ou crie “' + esc(resumo.espNova) + '” como espécie sua, com o deslocamento do PDF' : '') +
         `.</div>`
       : '') +
     `\n`
@@ -816,64 +823,67 @@ function listasDaConferenciaHTML(O) {
     .join('');
 }
 function pdfTela() {
-  const O = FOLHA_DO_PDF.R,
-    F = {
-      sis: O.sis,
-      packs: O.sis === '2014' ? Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) : Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k))
+  const resumo = FOLHA_DO_PDF.R,
+    daEdicao = {
+      sis: resumo.sis,
+      packs: resumo.sis === '2014' ? Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) : Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k))
     },
-    au = k => (O.dv.has(k) ? ' piq' : ''),
-    S = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
-    B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES,
-    op = (L, v) => `<option value="">— escolher —</option>` + opcoesComSelo(L, v, F),
-    falta = [!O.classes.length && 'a classe', !O.especie && 'a espécie'].filter(Boolean),
+    au = k => (resumo.dv.has(k) ? ' piq' : ''),
+    especies = resumo.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
+    antecedentes = resumo.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES,
+    op = (L, v) => `<option value="">— escolher —</option>` + opcoesComSelo(L, v, daEdicao),
+    falta = [!resumo.classes.length && 'a classe', !resumo.especie && 'a espécie'].filter(Boolean),
     sc = document.querySelector('#modalroot .pimp'),
     y = (sc && sc.scrollTop) || 0;
-  const cls = O.classes.length ? O.classes : [{ c: '', n: 1, sk: '' }];
+  const cls = resumo.classes.length ? resumo.classes : [{ c: '', n: 1, sk: '' }];
   abreJanela(
-    `${topoDaConferenciaHTML(O, falta)} <div id="piconf">${piConfereHTML()}</div>\n <div class="pig">` +
-      `<div class="pi2${O.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label>` +
-      `<input id="pi-nome" data-pi="nome" value="${esc(O.nome)}" maxlength="80" placeholder="O PDF está sem nome"></div>` +
+    `${topoDaConferenciaHTML(resumo, falta)} <div id="piconf">${piConfereHTML()}</div>\n <div class="pig">` +
+      `<div class="pi2${resumo.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label>` +
+      `<input id="pi-nome" data-pi="nome" value="${esc(resumo.nome)}" maxlength="80" placeholder="O PDF está sem nome"></div>` +
       `<div><label for="pi-sis">Regras</label><select id="pi-sis" data-pi="sis">` +
-      `<option value="2014"${O.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
-      `<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>\n ` +
-      cls.map((x, i) => classeNaConferenciaHTML(O, F, au, op, x, i) + `</div>`).join('') +
-      `\n ${cls.length > 1 ? caixaDoGestaltHTML(O, cls) : ''}\n <div class="pig"><div class="${au('especie')}">` +
+      `<option value="2014"${resumo.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
+      `<option value="2024"${resumo.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>\n ` +
+      cls.map((x, i) => classeNaConferenciaHTML(resumo, daEdicao, au, op, x, i) + `</div>`).join('') +
+      `\n ${cls.length > 1 ? caixaDoGestaltHTML(resumo, cls) : ''}\n <div class="pig"><div class="${au('especie')}">` +
       `<label for="pi-especie">Espécie</label>` +
       seletorDaConferencia(
         'pi-especie',
-        op(Object.entries(S), O.especie) +
-          (O.espNova ? `<option value="__hb"${O.especie === '__hb' ? ' selected' : ''}>Criar “${esc(O.espNova)}” na Oficina</option>` : '')
+        op(Object.entries(especies), resumo.especie) +
+          (resumo.espNova ? `<option value="__hb"${resumo.especie === '__hb' ? ' selected' : ''}>Criar “${esc(resumo.espNova)}” na Oficina</option>` : '')
       ) +
-      `</div><div><label for="pi-bg">Antecedente</label>${seletorDaConferencia('pi-bg', op(Object.entries(B), O.bg))}` +
-      (!O.bg && O.bgTx ? `<small class="mute">No PDF: “${esc(O.bgTx.slice(0, 60))}”. Sem escolha, entra como antecedente próprio.</small>` : '') +
+      `</div><div><label for="pi-bg">Antecedente</label>${seletorDaConferencia('pi-bg', op(Object.entries(antecedentes), resumo.bg))}` +
+      (!resumo.bg && resumo.bgTx
+        ? `<small class="mute">No PDF: “${esc(resumo.bgTx.slice(0, 60))}”. Sem escolha, entra como antecedente próprio.</small>`
+        : '') +
       `</div></div>\n <div class="piat">` +
       ATRIBUTOS.map(
         a =>
           `<div class="${au(a)}"><label for="pi-a${a}">${SIGLA_DO_ATRIBUTO[a]}</label>` +
-          `<input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric" value="${+O.attr[a]}"></div>`
+          `<input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric" value="${+resumo.attr[a]}"></div>`
       ).join('') +
       `</div>\n <div class="piat tr"><div><label for="pi-ca">CA</label>` +
-      `<input id="pi-ca" data-pi="ca" type="number" inputmode="numeric" value="${O.ca == null ? '' : O.ca}"` +
+      `<input id="pi-ca" data-pi="ca" type="number" inputmode="numeric" value="${resumo.ca == null ? '' : resumo.ca}"` +
       ` placeholder="auto"></div><div><label for="pi-pvMax">PV máximos</label>` +
-      `<input id="pi-pvMax" data-pi="pvMax" type="number" inputmode="numeric" value="${O.pvMax == null ? '' : O.pvMax}"` +
+      `<input id="pi-pvMax" data-pi="pvMax" type="number" inputmode="numeric" value="${resumo.pvMax == null ? '' : resumo.pvMax}"` +
       ` placeholder="auto"></div><div><label for="pi-arm">Armadura</label><select id="pi-arm" data-pi="armadura">` +
       Object.entries(ARMADURAS)
-        .map(([k, v]) => `<option value="${k}"${k === O.armadura ? ' selected' : ''}>${esc(v[0])}</option>`)
+        .map(([k, v]) => `<option value="${k}"${k === resumo.armadura ? ' selected' : ''}>${esc(v[0])}</option>`)
         .join('') +
       `</select></div></div>\n <h4>Salvaguardas</h4><div class="chips">` +
       ATRIBUTOS.map(
-        a => `<button class="chip${O.saves[a] ? ' on' : ''}" data-a="pisv" data-v="${a}" aria-pressed="${!!O.saves[a]}">${NOME_DO_ATRIBUTO[a]}</button>`
+        a =>
+          `<button class="chip${resumo.saves[a] ? ' on' : ''}" data-a="pisv" data-v="${a}" aria-pressed="${!!resumo.saves[a]}">${NOME_DO_ATRIBUTO[a]}</button>`
       ).join('') +
       `</div>\n <h4>Perícias <small class="mute">toque de novo para especialização</small></h4><div class="chips">` +
       PERICIAS.map(
         ([k, n]) =>
-          `<button class="chip${O.skills[k] ? ' on' : ''}" data-a="pisk" data-v="${k}" aria-label="${n}: ` +
-          ['sem proficiência', 'proficiente', 'especialização'][O.skills[k] || 0] +
-          `">${n}${O.skills[k] === 2 ? ' ×2' : ''}</button>`
+          `<button class="chip${resumo.skills[k] ? ' on' : ''}" data-a="pisk" data-v="${k}" aria-label="${n}: ` +
+          ['sem proficiência', 'proficiente', 'especialização'][resumo.skills[k] || 0] +
+          `">${n}${resumo.skills[k] === 2 ? ' ×2' : ''}</button>`
       ).join('') +
-      `</div>\n ${listasDaConferenciaHTML(O)}\n ${O.notas.length ? anotacoesDaConferenciaHTML(O) : ''}\n ` +
+      `</div>\n ${listasDaConferenciaHTML(resumo)}\n ${resumo.notas.length ? anotacoesDaConferenciaHTML(resumo) : ''}\n ` +
       `<div class="row pifim"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-      `<button class="btn pri" data-a="picria"${O.classes.length && O.classes[0].c ? '' : ' disabled'}>Criar ficha</button>` +
+      `<button class="btn pri" data-a="picria"${resumo.classes.length && resumo.classes[0].c ? '' : ' disabled'}>Criar ficha</button>` +
       `</div></div>`
   );
   const nv = document.querySelector('#modalroot .pimp');
@@ -922,9 +932,9 @@ function acertaArmasDaFolha(ficha, O, contas, outras) {
     arma.bdano = bonusDeDanoDe(arma) + e;
   });
 }
-function poeDefesasDaFolha(ficha, O) {
-  if (O.def) {
-    const t = (x, r) =>
+function poeDefesasDaFolha(ficha, resumo) {
+  if (resumo.def) {
+    const escreve = (x, r) =>
         x
           ? r +
             ' a ' +
@@ -939,7 +949,7 @@ function poeDefesasDaFolha(ficha, O) {
               .replace(/,\s*$/, '') +
             '.'
           : '',
-      x = [t(O.def.res, 'Resistência'), t(O.def.imu, 'Imune')].filter(Boolean).join(' ');
+      x = [escreve(resumo.def.res, 'Resistência'), escreve(resumo.def.imu, 'Imune')].filter(Boolean).join(' ');
     if (x) {
       const q = () => {
           const z = new Set();
@@ -953,9 +963,9 @@ function poeDefesasDaFolha(ficha, O) {
   }
 }
 function poeCaracteristicasDaFolha(ficha, O) {
-  (O.car || []).forEach(x => {
-    ficha.feats.push({ n: x.n.slice(0, 80), t: x.t.slice(0, 3000), nv: '' });
-    const busca = tiraAcentos(x.t),
+  (O.car || []).forEach(caracteristica => {
+    ficha.feats.push({ n: caracteristica.n.slice(0, 80), t: caracteristica.t.slice(0, 3000), nv: '' });
+    const busca = tiraAcentos(caracteristica.t),
       m = busca.match(/(?:somar|acrescentar|adicionar|causar|causo|soma|adiciona|acrescenta)\s+(?:mais\s+)?\+?(\d*d\d+(?:\+\d+)?|\d+)\b[^.;]{0,40}\bdano/);
     if (m) {
       const tipo = TIPOS_DE_DANO.find(q =>
@@ -963,38 +973,39 @@ function poeCaracteristicasDaFolha(ficha, O) {
       );
       (ficha.dmgCustom = ficha.dmgCustom || []).push({
         id: 'cx' + uid(),
-        n: x.n.slice(0, 40),
+        n: caracteristica.n.slice(0, 40),
         e: m[1],
         so: '',
         q: (tipo ? tipo + ' · ' : '') + (/uma vez por turno|1x ?\/ ?turno/.test(busca) ? 'uma vez por turno' : 'do PDF')
       });
     }
     const rd = busca.match(/reduz\w*[^.;]{0,30}\bdano\b[^.;]{0,25}\bem\s+\+?(\d+)\s*(\(prof)?/);
-    if (rd && !ficha.redD) ficha.redD = rd[2] ? { on: true, n: x.n.slice(0, 40), m: 'pb' } : { on: true, n: x.n.slice(0, 40), m: 'fixo', v: +rd[1] };
+    if (rd && !ficha.redD)
+      ficha.redD = rd[2] ? { on: true, n: caracteristica.n.slice(0, 40), m: 'pb' } : { on: true, n: caracteristica.n.slice(0, 40), m: 'fixo', v: +rd[1] };
   });
 }
 /* liga o que explica os números do PDF: itens em uso, estilo, maestrias, atributo e bônus de cada arma */
-function piAfina(ficha, O) {
-  poeCaracteristicasDaFolha(ficha, O);
-  poeDefesasDaFolha(ficha, O);
-  if (O.ign && ignoraPorAdepto(ficha)) ficha.ignE = [O.ign];
-  (O.usos || []).forEach(u => {
+function piAfina(ficha, resumo) {
+  poeCaracteristicasDaFolha(ficha, resumo);
+  poeDefesasDaFolha(ficha, resumo);
+  if (resumo.ign && ignoraPorAdepto(ficha)) ficha.ignE = [resumo.ign];
+  (resumo.usos || []).forEach(u => {
     const re = /metam|feiticaria/.test(u.t) ? /^pontos$/ : /canaliz|channel/.test(u.t) ? /^canal/ : null,
       r = re && recursosDaFicha(ficha, calcula(ficha)).find(x => re.test(x.id));
     if (r && +r.max === u.b && u.a < u.b) ficha.res[r.id] = u.b - u.a;
   });
   escGrupos(ficha).forEach(({ g, max }) => {
     const v = /^metamagia/.test(g.id)
-        ? (O.meta || []).map(q => (g.o.find(o => new RegExp(q).test(tiraAcentos(o[0] + ' ' + o[1]))) || [])[0]).filter(Boolean)
+        ? (resumo.meta || []).map(q => (g.o.find(o => new RegExp(q).test(tiraAcentos(o[0] + ' ' + o[1]))) || [])[0]).filter(Boolean)
         : /^maest/.test(g.id)
-          ? (O.maest || []).map(x => 'w:' + x)
+          ? (resumo.maest || []).map(x => 'w:' + x)
           : /^est[A-Z]$/.test(g.id)
-            ? O.est || []
+            ? resumo.est || []
             : [],
       ok = v.filter(k => g.o.some(o => o[0] === k)).slice(0, max);
     if (ok.length) (ficha.esc = ficha.esc || {})[g.id] = ok;
   });
-  const erro = () => piCompara(ficha, O).filter(x => !x.ok && /^(ca|sv|sk)/.test(x.k)).length;
+  const erro = () => piCompara(ficha, resumo).filter(x => !x.ok && /^(ca|sv|sk)/.test(x.k)).length;
   ficha.itens.forEach(item => {
     const q = pedeSintonia(item);
     if (item.eq || !efeitosDoItem(item) || (q && ficha.itens.filter(x => x.sint).length > 2)) return;
@@ -1007,15 +1018,15 @@ function piAfina(ficha, O) {
     } else (ficha._uso = ficha._uso || []).push(item.n);
   });
   const contas = calcula(ficha),
-    outras = O.armas.some(w => w._s);
-  acertaArmasDaFolha(ficha, O, contas, outras);
+    outras = resumo.armas.some(w => w._s);
+  acertaArmasDaFolha(ficha, resumo, contas, outras);
 }
 /* compara o que o PDF diz com o que a ficha calcula */
-function piCompara(ficha, O) {
+function piCompara(ficha, resumo) {
   const contas = calcula(ficha),
     lista = [],
     au = +(((contas.auto || []).join('|').match(/Aura de Proteção \+(\d+)/) || [])[1] || 0),
-    p = (k, n, a, b) => {
+    compara = (k, n, a, b) => {
       if (a != null && a !== '')
         lista.push({
           k,
@@ -1026,54 +1037,56 @@ function piCompara(ficha, O) {
           aura: a !== b && !!au && k.startsWith('sv_') && b - au === a ? au : 0
         });
     };
-  p('ca', 'CA', O.ca, contas.ca);
-  p('pv', 'PV máximos', O.pvMax, contas.pv);
-  p('ini', 'Iniciativa', O.ini, contas.ini);
-  p('pas', 'Percepção passiva', O.pas, contas.pas);
+  compara('ca', 'CA', resumo.ca, contas.ca);
+  compara('pv', 'PV máximos', resumo.pvMax, contas.pv);
+  compara('ini', 'Iniciativa', resumo.ini, contas.ini);
+  compara('pas', 'Percepção passiva', resumo.pas, contas.pas);
   if (contas.casters.length) {
     const z = k =>
-      contas.casters.some(x => x[k] === O[k === 'dc' ? 'cdM' : 'atM']) ? O[k === 'dc' ? 'cdM' : 'atM'] : Math.max(...contas.casters.map(x => x[k]));
-    p('cdm', 'CD das magias', O.cdM, z('dc'));
-    p('atm', 'Ataque com magia', O.atM, z('atk'));
+      contas.casters.some(x => x[k] === resumo[k === 'dc' ? 'cdM' : 'atM']) ? resumo[k === 'dc' ? 'cdM' : 'atM'] : Math.max(...contas.casters.map(x => x[k]));
+    compara('cdm', 'CD das magias', resumo.cdM, z('dc'));
+    compara('atm', 'Ataque com magia', resumo.atM, z('atk'));
   }
   {
-    const t = String(O.desl || '').replace(',', '.'),
+    const t = String(resumo.desl || '').replace(',', '.'),
       m = t.match(/([\d.]+)\s*m\b/i),
       n = parseFloat((t.match(/[\d.]+/) || [])[0]);
-    if (n > 0 && n < 200) p('desl', 'Deslocamento (m)', m ? +m[1] : n >= 15 ? Math.round(n * 3) / 10 : n, Math.round(contas.desl * 10) / 10);
+    if (n > 0 && n < 200) compara('desl', 'Deslocamento (m)', m ? +m[1] : n >= 15 ? Math.round(n * 3) / 10 : n, Math.round(contas.desl * 10) / 10);
   }
-  ATRIBUTOS.forEach(a => p('sv_' + a, 'Salvaguarda de ' + NOME_DO_ATRIBUTO[a], (O.ls || {})[a], contas.sv[a]));
-  PERICIAS.forEach(([k, n]) => p('sk_' + k, n, (O.lk || {})[k], contas.sk[k]));
+  ATRIBUTOS.forEach(a => compara('sv_' + a, 'Salvaguarda de ' + NOME_DO_ATRIBUTO[a], (resumo.ls || {})[a], contas.sv[a]));
+  PERICIAS.forEach(([k, n]) => compara('sk_' + k, n, (resumo.lk || {})[k], contas.sk[k]));
   ficha.armas.forEach((arma, i) => {
-    const o = O.armas[i];
+    const o = resumo.armas[i];
     if (!o || o._a == null) return;
     const k = contaDoAtaque(ficha, arma, contas);
-    p('at_' + i, arma.nome + ': acerto', o._a, k.hit);
-    if (o._s) p('da_' + i, arma.nome + ': dano', o._d, +((k.dmg.match(/d\d+([+-]\d+)?$/) || [])[1] || 0));
+    compara('at_' + i, arma.nome + ': acerto', o._a, k.hit);
+    if (o._s) compara('da_' + i, arma.nome + ': dano', o._d, +((k.dmg.match(/d\d+([+-]\d+)?$/) || [])[1] || 0));
   });
   return lista;
 }
 function piConfereHTML() {
-  const O = FOLHA_DO_PDF.R;
-  if (!O || !O.classes.some(x => x.c)) return '';
-  let f, L;
+  const resumo = FOLHA_DO_PDF.R;
+  if (!resumo || !resumo.classes.some(x => x.c)) return '';
+  let ficha, diferencas;
   try {
-    f = pdfCria(JSON.parse(JSON.stringify({ ...O, dv: 0 })));
-    L = piCompara(f, O);
+    ficha = pdfCria(JSON.parse(JSON.stringify({ ...resumo, dv: 0 })));
+    diferencas = piCompara(ficha, resumo);
   } catch (e) {
     console.warn('PDF', e);
     return '';
   }
-  if (!L.length) return '';
-  const er = L.filter(x => !x.ok),
+  if (!diferencas.length) return '';
+  const er = diferencas.filter(x => !x.ok),
     aj = [];
-  (f.caX || []).forEach(x => aj.push('CA ' + comSinal(x.v)));
-  if (f.pv.bonus) aj.push('PV ' + comSinal(f.pv.bonus));
-  const us = f._uso || [];
+  (ficha.caX || []).forEach(x => aj.push('CA ' + comSinal(x.v)));
+  if (ficha.pv.bonus) aj.push('PV ' + comSinal(ficha.pv.bonus));
+  const us = ficha._uso || [];
   const num = x => (/^(ca|pv|pas|desl|cdm)/.test(x.k) ? v => String(v).replace('.', ',') : comSinal);
   return (
     `<div class="info picf${er.length ? '' : ' ok'}"><b>` +
-    (er.length ? `${L.length - er.length} de ${L.length} números batem com o PDF` : `Os ${L.length} números conferidos batem com o PDF`) +
+    (er.length
+      ? `${diferencas.length - er.length} de ${diferencas.length} números batem com o PDF`
+      : `Os ${diferencas.length} números conferidos batem com o PDF`) +
     `</b>` +
     (er.length
       ? `<ul>` +
@@ -1081,19 +1094,19 @@ function piConfereHTML() {
           .map(
             x =>
               `<li>${esc(x.n)}: PDF <b>${num(x)(x.a)}</b>, na Forja <b>${num(x)(x.b)}</b>` +
-              (/^da_/.test(x.k) && x.b - x.a === 2 && calcula(f).ft.duelo ? ' (Duelismo soma +2 no corpo a corpo)' : '') +
+              (/^da_/.test(x.k) && x.b - x.a === 2 && calcula(ficha).ft.duelo ? ' (Duelismo soma +2 no corpo a corpo)' : '') +
               `</li>`
           )
           .join('') +
         `</ul>`
       : '') +
-    (L.some(x => x.aura)
-      ? `<p class="mute">As salvaguardas do PDF estão sem a Aura de Proteção; na Forja, ela já entra (+${L.find(x => x.aura).aura}).</p>`
+    (diferencas.some(x => x.aura)
+      ? `<p class="mute">As salvaguardas do PDF estão sem a Aura de Proteção; na Forja, ela já entra (+${diferencas.find(x => x.aura).aura}).</p>`
       : '') +
-    (O.skA
+    (resumo.skA
       ? `<p class="mute">Pelo bônus do PDF, usam outro atributo: ` +
         esc(
-          Object.entries(O.skA)
+          Object.entries(resumo.skA)
             .map(([k, a]) => PERICIAS.find(x => x[0] === k)[1] + ' (' + SIGLA_DO_ATRIBUTO[a] + ')')
             .join(', ')
         ) +
@@ -1109,29 +1122,29 @@ const piConfere = () => {
   if (e) e.innerHTML = piConfereHTML();
 };
 /* guarda na Oficina a espécie que só existe no PDF */
-function piEspecieNova(O) {
+function piEspecieNova(resumo) {
   const id = uid(),
-    v = String(O.desl || '').replace(/(\d),(\d)/g, '$1.$2'),
-    q = re => {
+    v = String(resumo.desl || '').replace(/(\d),(\d)/g, '$1.$2'),
+    metrosDe = re => {
       const m =
         v.match(new RegExp('([\\d.]+)\\s*(?:m|ft|p[eé]s)?\\.?\\s*(?:de\\s+)?(?:' + re + ')', 'i')) || v.match(new RegExp('(?:' + re + ')\\s*([\\d.]+)', 'i'));
       return m ? (/ft|p[eé]s/i.test(v) ? Math.round(+m[1] * 3) / 10 : +m[1]) : 0;
     },
-    L = piCompara(pdfCria({ ...O, especie: '', car: [] }), O).find(x => x.k === 'desl'),
+    L = piCompara(pdfCria({ ...resumo, especie: '', car: [] }), resumo).find(x => x.k === 'desl'),
     m = L ? Math.max(0, Math.round((9 + L.a - L.b) * 10) / 10) : 9,
-    h = {
+    criacao = {
       id,
       tipo: 'esp',
-      nome: O.espNova,
-      sis: O.sis,
+      nome: resumo.espNova,
+      sis: resumo.sis,
       m,
-      voo: q('v[oôó]o|fly'),
-      nado: q('nata[cç][aã]o|swim'),
-      escal: q('escalada|climb'),
+      voo: metrosDe('v[oôó]o|fly'),
+      nado: metrosDe('nata[cç][aã]o|swim'),
+      escal: metrosDe('escalada|climb'),
       etr: [],
       updatedAt: Date.now()
     };
-  CRIACOES[id] = h;
+  CRIACOES[id] = criacao;
   gravaCriacoes();
   registraCriacoes();
   if (typeof enviaCriacao === 'function') enviaCriacao(id);
@@ -1155,121 +1168,121 @@ function poeMagiasDaFolha(O, C0, f, contas) {
     });
   });
 }
-function fichaNovaDaFolha(O, C0, bg0) {
+function fichaNovaDaFolha(resumo, C0, bg0) {
   return {
     id: uid(),
     v: 1,
-    ...(O.gest && C0.length > 1 ? { gest: 1 } : {}),
-    sis: O.sis,
+    ...(resumo.gest && C0.length > 1 ? { gest: 1 } : {}),
+    sis: resumo.sis,
     packs: [
       ...new Set(
         [
           ...C0.map(x => (REGRAS_DND.SUB[x.c][x.sk] || {}).pk),
           ...C0.map(x => CLASSES[x.c].pk),
-          ((O.sis === '2014' ? PHB_2014.RACAS : ESPECIES)[O.especie] || {}).pk,
+          ((resumo.sis === '2014' ? PHB_2014.RACAS : ESPECIES)[resumo.especie] || {}).pk,
           (bg0 || {}).pk,
-          ...O.magias.map(m => (MAGIAS_DND.porNome[m.n.toLowerCase()] || {}).pk),
-          ...O.tal.map(k => TALENTOS_E_ITENS.T[k].pk)
+          ...resumo.magias.map(m => (MAGIAS_DND.porNome[m.n.toLowerCase()] || {}).pk),
+          ...resumo.tal.map(k => TALENTOS_E_ITENS.T[k].pk)
         ]
           .filter(p => p && p !== 'hb' && p !== 'phb14' && p !== 'dmg')
           .map(baseP)
       )
     ],
-    nome: (O.nome || '').trim().slice(0, 80) || 'Ficha do PDF',
-    jogador: String(O.jogador || '').slice(0, 80),
-    especie: O.especie === '__hb' ? 'humano' : O.especie || 'humano',
-    bg: O.bg || 'custom',
-    bgc: O.bg ? undefined : { n: String(O.bgTx || '').slice(0, 80) || 'Antecedente próprio', sk: [] },
-    alinhamento: O.alin || '',
+    nome: (resumo.nome || '').trim().slice(0, 80) || 'Ficha do PDF',
+    jogador: String(resumo.jogador || '').slice(0, 80),
+    especie: resumo.especie === '__hb' ? 'humano' : resumo.especie || 'humano',
+    bg: resumo.bg || 'custom',
+    bgc: resumo.bg ? undefined : { n: String(resumo.bgTx || '').slice(0, 80) || 'Antecedente próprio', sk: [] },
+    alinhamento: resumo.alin || '',
     classes: C0.map(x => ({ c: x.c, n: Math.max(1, Math.min(20, +x.n || 1)), sk: x.sk || '', sub: x.sk ? nomeDaSubclasse(x.c, x.sk, '') : '' })),
     res: {},
     feats: [],
-    attr: { ...O.attr },
-    saves: { ...O.saves },
-    skills: { ...O.skills },
-    ...(O.skA ? { skA: { ...O.skA } } : {}),
-    armadura: O.armadura || 'nenhuma',
-    escudo: !!O.escudo,
+    attr: { ...resumo.attr },
+    saves: { ...resumo.saves },
+    skills: { ...resumo.skills },
+    ...(resumo.skA ? { skA: { ...resumo.skA } } : {}),
+    armadura: resumo.armadura || 'nenhuma',
+    escudo: !!resumo.escudo,
     caBonus: 0,
-    pv: { atual: 0, temp: Math.max(0, +O.pvTp || 0), bonus: 0 },
+    pv: { atual: 0, temp: Math.max(0, +resumo.pvTp || 0), bonus: 0 },
     hd: {},
     morte: { s: 0, f: 0 },
-    insp: !!O.insp,
-    armas: O.armas.map(({ _a, _d, _s, _f, ...w }) => ({ ...w })),
+    insp: !!resumo.insp,
+    armas: resumo.armas.map(({ _a, _d, _s, _f, ...w }) => ({ ...w })),
     slots: {},
     pactUsed: 0,
     magias: [],
     talentos: '',
     equip: '',
     notas: '',
-    moedas: { ...O.moedas },
-    idiomas: O.idiomas.slice(),
-    ferr: Object.fromEntries((O.ferr || []).map(k => [k, 1])),
+    moedas: { ...resumo.moedas },
+    idiomas: resumo.idiomas.slice(),
+    ferr: Object.fromEntries((resumo.ferr || []).map(k => [k, 1])),
     itens: [],
     conc: '',
     inv: [],
     esc: {},
-    tl: O.tal.map(k => ({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'PDF' })),
-    grupos: [{ id: uid(), n: 'Do PDF', notas: O.notas.map(x => ({ id: uid(), t: x.t, x: x.x })) }]
+    tl: resumo.tal.map(k => ({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'PDF' })),
+    grupos: [{ id: uid(), n: 'Do PDF', notas: resumo.notas.map(x => ({ id: uid(), t: x.t, x: x.x })) }]
   };
 }
 /* monta a ficha e acerta CA e PV para baterem com o PDF */
-function pdfCria(O) {
-  const C0 = O.classes.filter(x => x.c),
-    bg0 = (O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES)[O.bg],
-    f = fichaNovaDaFolha(O, C0, bg0);
-  arrumaFicha(f);
-  O.itens.forEach(item => {
-    const quantos = f.itens.length;
+function pdfCria(resumo) {
+  const C0 = resumo.classes.filter(x => x.c),
+    bg0 = (resumo.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES)[resumo.bg],
+    ficha = fichaNovaDaFolha(resumo, C0, bg0);
+  arrumaFicha(ficha);
+  resumo.itens.forEach(item => {
+    const quantos = ficha.itens.length;
     if (item.k) {
-      for (let i = 0; i < (TALENTOS_E_ITENS.I[item.k].cat === 'Mágico' ? 1 : item.q) && i < 99; i++) adicionaItem(f, item.k);
-    } else f.itens.push({ k: '', n: item.n, q: item.q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
-    f.itens.slice(quantos).forEach(i => {
+      for (let i = 0; i < (TALENTOS_E_ITENS.I[item.k].cat === 'Mágico' ? 1 : item.q) && i < 99; i++) adicionaItem(ficha, item.k);
+    } else ficha.itens.push({ k: '', n: item.n, q: item.q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
+    ficha.itens.slice(quantos).forEach(i => {
       i.eq = !!item.sint;
       i.sint = !!item.sint;
     });
   });
-  piAfina(f, O);
-  const contas = calcula(f);
-  poeMagiasDaFolha(O, C0, f, contas);
-  let c = calcula(f);
-  if (O.pvMax > 0) f.pv.bonus = O.pvMax - c.pv;
-  if (O.ca != null && +O.ca > 0 && +O.ca !== c.ca) f.caX = [{ id: uid(), n: 'Ajuste do PDF', v: +O.ca - c.ca, on: true }];
-  c = calcula(f);
-  f.pv.atual = Math.max(0, Math.min(c.pv, O.pvAt != null && O.pvAt >= 0 ? O.pvAt : c.pv));
-  if (O.xp > 0) f.xp = O.xp;
-  return f;
+  piAfina(ficha, resumo);
+  const contas = calcula(ficha);
+  poeMagiasDaFolha(resumo, C0, ficha, contas);
+  let c = calcula(ficha);
+  if (resumo.pvMax > 0) ficha.pv.bonus = resumo.pvMax - c.pv;
+  if (resumo.ca != null && +resumo.ca > 0 && +resumo.ca !== c.ca) ficha.caX = [{ id: uid(), n: 'Ajuste do PDF', v: +resumo.ca - c.ca, on: true }];
+  c = calcula(ficha);
+  ficha.pv.atual = Math.max(0, Math.min(c.pv, resumo.pvAt != null && resumo.pvAt >= 0 ? resumo.pvAt : c.pv));
+  if (resumo.xp > 0) ficha.xp = resumo.xp;
+  return ficha;
 }
 document.addEventListener('change', evento => {
-  const k = evento.target.dataset && evento.target.dataset.pi,
-    O = FOLHA_DO_PDF.R;
-  if (!k || !O) return;
+  const campo = evento.target.dataset && evento.target.dataset.pi,
+    resumo = FOLHA_DO_PDF.R;
+  if (!campo || !resumo) return;
   const valor = evento.target.value;
   let re = 0;
-  if (/^[cns]\d$/.test(k) && k !== 'ca') {
-    const i = +k[1];
-    if (!O.classes[i]) O.classes[i] = { c: '', n: 1, sk: '' };
-    const classe = O.classes[i];
-    if (k[0] === 'c') {
+  if (/^[cns]\d$/.test(campo) && campo !== 'ca') {
+    const i = +campo[1];
+    if (!resumo.classes[i]) resumo.classes[i] = { c: '', n: 1, sk: '' };
+    const classe = resumo.classes[i];
+    if (campo[0] === 'c') {
       classe.c = valor;
       classe.sk = '';
-    } else if (k[0] === 'n') classe.n = Math.max(1, Math.min(20, +valor || 1));
+    } else if (campo[0] === 'n') classe.n = Math.max(1, Math.min(20, +valor || 1));
     else classe.sk = valor;
-    O.dv.delete('sub');
+    resumo.dv.delete('sub');
     re = 1;
-  } else if (/^a(for|des|con|int|sab|car)$/.test(k)) {
-    O.attr[k.slice(1)] = Math.max(1, Math.min(30, +valor || 10));
-    O.dv.delete(k.slice(1));
+  } else if (/^a(for|des|con|int|sab|car)$/.test(campo)) {
+    resumo.attr[campo.slice(1)] = Math.max(1, Math.min(30, +valor || 10));
+    resumo.dv.delete(campo.slice(1));
     evento.target.parentElement.classList.remove('piq');
-  } else if (k === 'gest') O.gest = evento.target.checked ? 1 : 0;
-  else if (k === 'ca' || k === 'pvMax') O[k] = valor === '' ? null : +valor;
-  else if (k === 'sis') {
-    O.sis = valor;
+  } else if (campo === 'gest') resumo.gest = evento.target.checked ? 1 : 0;
+  else if (campo === 'ca' || campo === 'pvMax') resumo[campo] = valor === '' ? null : +valor;
+  else if (campo === 'sis') {
+    resumo.sis = valor;
     FOLHA_DO_PDF.sis = valor;
-    const F = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES;
-    if (!F[O.especie]) {
+    const F = resumo.sis === '2014' ? PHB_2014.RACAS : ESPECIES;
+    if (!F[resumo.especie]) {
       const m = achaNoTexto(
-        O.espTx || '',
+        resumo.espTx || '',
         Object.entries(F)
           .map(([a, b]) => [b.n, a])
           .concat(
@@ -1278,10 +1291,10 @@ document.addEventListener('change', evento => {
               .filter(x => F[x[1]])
           )
       );
-      O.especie = m ? m.k : '';
+      resumo.especie = m ? m.k : '';
     }
-    if (!(valor === '2014' ? PHB_2014.BGS : ANTECEDENTES)[O.bg]) O.bg = '';
-    O.classes.forEach(classe => {
+    if (!(valor === '2014' ? PHB_2014.BGS : ANTECEDENTES)[resumo.bg]) resumo.bg = '';
+    resumo.classes.forEach(classe => {
       const b = classe.sk && subclasseSemPacote(classe.sk, valor !== '2014');
       classe.sk = b
         ? Object.keys(REGRAS_DND.SUB[classe.c]).find(
@@ -1291,14 +1304,14 @@ document.addEventListener('change', evento => {
           ) || achaSubclasse(classe.c, classe.tx || '', valor)
         : achaSubclasse(classe.c, classe.tx || '', valor);
     });
-    O.tal = O.tal.map(k =>
+    resumo.tal = resumo.tal.map(k =>
       valor === '2014' ? (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k) : TALENTOS_E_ITENS.T[k.replace(/14$/, '')] ? k.replace(/14$/, '') : k
     );
     re = 1;
   } else {
-    O[k] = valor;
-    if (k === 'especie') {
-      O.dv.delete(k);
+    resumo[campo] = valor;
+    if (campo === 'especie') {
+      resumo.dv.delete(campo);
       re = 1;
     }
   }

@@ -44,9 +44,9 @@ function talentosHTML(ficha, c) {
     `<div class="card"><h3>Talentos <button class="btn sm pri" data-a="ftpick">+ Talento</button></h3>` +
     ((ficha.tl || [])
       .map((talento, i) => {
-        const d = TALENTOS_E_ITENS.T[talento.k] || { n: talento.n, r: '' };
+        const doCatalogo = TALENTOS_E_ITENS.T[talento.k] || { n: talento.n, r: '' };
         const info = [
-          CATEGORIA_DE_TALENTO[d.cat],
+          CATEGORIA_DE_TALENTO[doCatalogo.cat],
           talento.src === 'bg' ? 'Antecedente' : talento.src === 'nota' ? '' : talento.src,
           talento.a ? '+1 ' + SIGLA_DO_ATRIBUTO[talento.a] : '',
           talento.sk && talento.sk.length ? talento.sk.map(k => NOME_DA_PERICIA[k]).join(', ') : '',
@@ -57,22 +57,22 @@ function talentosHTML(ficha, c) {
           .join(' · ');
         return (
           `<div class="ft"><span class="lv">` +
-          (d.cat === 'epica' ? '★' : d.cat === 'estilo' ? '⚔' : d.cat === 'origem' ? '◆' : '●') +
+          (doCatalogo.cat === 'epica' ? '★' : doCatalogo.cat === 'estilo' ? '⚔' : doCatalogo.cat === 'origem' ? '◆' : '●') +
           `</span><div><b data-a="togdesc">` +
-          esc(talento.k && talento.k.startsWith('hb_') && CRIACOES[talento.k.slice(3)] ? CRIACOES[talento.k.slice(3)].nome || d.n : d.n) +
-          `</b> ${seloDe(d.pk) === 'of' ? '' : seloHTML(d.pk) + ' '}` +
+          esc(talento.k && talento.k.startsWith('hb_') && CRIACOES[talento.k.slice(3)] ? CRIACOES[talento.k.slice(3)].nome || doCatalogo.n : doCatalogo.n) +
+          `</b> ${seloDe(doCatalogo.pk) === 'of' ? '' : seloHTML(doCatalogo.pk) + ' '}` +
           `<em>${esc(info)}${talento.rx != null ? ' · texto editado' : ''}</em>` +
-          `<p>${esc(talento.rx != null ? talento.rx : d.r)}</p>` +
-          (d.fx && d.fx.lista
-            ? `<button class="btn sm" data-a="catmag" data-l="${d.fx.lista}" data-ab="${talento.ab || ''}" data-tag="${esc(d.n)}">Escolher magias</button>`
+          `<p>${esc(talento.rx != null ? talento.rx : doCatalogo.r)}</p>` +
+          (doCatalogo.fx && doCatalogo.fx.lista
+            ? `<button class="btn sm" data-a="catmag" data-l="${doCatalogo.fx.lista}" data-ab="${talento.ab || ''}" data-tag="${esc(doCatalogo.n)}">Escolher magias</button>`
             : '') +
-          talentoMagia(ficha, d)
+          talentoMagia(ficha, doCatalogo)
             .map(m => `<button class="btn sm" data-a="talmag" data-v="${i}">Adicionar ${esc(m)} às magias</button>`)
             .join(' ') +
           `</div><div class="col-x">` +
-          `<button class="x" data-a="edtx" data-t="tal" data-v="${i}" aria-label="Editar texto de ${esc(d.n)}"` +
+          `<button class="x" data-a="edtx" data-t="tal" data-v="${i}" aria-label="Editar texto de ${esc(doCatalogo.n)}"` +
           ` title="Editar texto">✎</button>` +
-          `<button class="x" data-a="ftrm" data-v="${i}" aria-label="Remover ${esc(d.n)}">×</button></div></div>`
+          `<button class="x" data-a="ftrm" data-v="${i}" aria-label="Remover ${esc(doCatalogo.n)}">×</button></div></div>`
         );
       })
       .join('') || '<p class="mute">Nenhum talento.</p>') +
@@ -98,41 +98,41 @@ function abreEscolhaDeTalento(o) {
 }
 let talentoNovo = null;
 function talentoEscolhidoHTML(ficha) {
-  const d = TALENTOS_E_ITENS.T[escolhaDeTalento.k],
-    as = d.a === 'todos' ? ATRIBUTOS : d.a || [];
+  const talento = TALENTOS_E_ITENS.T[escolhaDeTalento.k],
+    as = talento.a === 'todos' ? ATRIBUTOS : talento.a || [];
   if (as.length && !as.includes(escolhaDeTalento.a))
     escolhaDeTalento.a = as.reduce((b, a) => (ficha.attr[a] < 20 && (!b || ficha.attr[a] > ficha.attr[b]) ? a : b), '') || as[0];
-  const e = d.esc || {};
+  const escolhas = talento.esc || {};
   return (
-    `<h3>${esc(d.n)}</h3><p class="mute" style="margin:0">${esc(d.r)}</p>\n  ` +
+    `<h3>${esc(talento.n)}</h3><p class="mute" style="margin:0">${esc(talento.r)}</p>\n  ` +
     (as.length
       ? `<div><label>+1 em</label><div class="chips">` +
         as
           .map(
             a =>
               `<button class="chip ${escolhaDeTalento.a === a ? 'on' : ''}" data-a="ftset" data-k="a" data-v="${a}" ` +
-              (ficha.attr[a] >= (d.cat === 'epica' ? 30 : 20) ? 'disabled' : '') +
+              (ficha.attr[a] >= (talento.cat === 'epica' ? 30 : 20) ? 'disabled' : '') +
               `>${NOME_DO_ATRIBUTO[a]} (${ficha.attr[a]})</button>`
           )
           .join('') +
         `</div></div>`
       : '') +
     `\n  ` +
-    (e.pericias
+    (escolhas.pericias
       ? `<div>` +
-        `<label>Proficiência em ${e.pericias} perícia${e.pericias > 1 ? 's' : ''} (${escolhaDeTalento.sk.length}/${e.pericias})` +
+        `<label>Proficiência em ${escolhas.pericias} perícia${escolhas.pericias > 1 ? 's' : ''} (${escolhaDeTalento.sk.length}/${escolhas.pericias})` +
         `</label><div class="chips">` +
         PERICIAS.map(([k, n]) =>
           ficha.skills[k]
             ? ''
             : `<button class="chip ${escolhaDeTalento.sk.includes(k) ? 'on' : ''}" data-a="ftsk" data-v="${k}" ` +
-              (!escolhaDeTalento.sk.includes(k) && escolhaDeTalento.sk.length >= e.pericias ? 'disabled' : '') +
+              (!escolhaDeTalento.sk.includes(k) && escolhaDeTalento.sk.length >= escolhas.pericias ? 'disabled' : '') +
               `>${n}</button>`
         ).join('') +
         `</div></div>`
       : '') +
     `\n  ` +
-    (e.espec
+    (escolhas.espec
       ? `<div><label>Especialização em</label><div class="chips">` +
         PERICIAS.map(([k, n]) =>
           ficha.skills[k] === 1 || escolhaDeTalento.sk.includes(k)
@@ -142,7 +142,7 @@ function talentoEscolhidoHTML(ficha) {
         `</div></div>`
       : '') +
     `\n  ` +
-    (e.conj
+    (escolhas.conj
       ? `<div><label>Atributo de conjuração dessas magias</label><div class="chips">` +
         ['int', 'sab', 'car']
           .map(a => `<button class="chip ${escolhaDeTalento.ab === a ? 'on' : ''}" data-a="ftset" data-k="ab" data-v="${a}">${NOME_DO_ATRIBUTO[a]}</button>`)
@@ -151,7 +151,7 @@ function talentoEscolhidoHTML(ficha) {
       : '') +
     `\n  <div class="row" style="justify-content:flex-end"><button class="btn" data-a="ftback">Voltar</button>` +
     `<button class="btn pri" data-a="ftok" ` +
-    (e.pericias && escolhaDeTalento.sk.length < e.pericias ? 'disabled style="opacity:.5"' : '') +
+    (escolhas.pericias && escolhaDeTalento.sk.length < escolhas.pericias ? 'disabled style="opacity:.5"' : '') +
     `>Adicionar</button></div>`
   );
 }
@@ -206,33 +206,33 @@ function desenhaEscolhaDeTalento() {
   if (box) box.innerHTML = h;
   else abreJanela(h);
 }
-function adicionaTalento(ficha, k, o) {
-  const d = TALENTOS_E_ITENS.T[k];
-  if (!d) return;
-  const t = { k, n: d.n, src: o.src || '' };
-  if (o.a && d.a) {
-    t.a = o.a;
-    const teto = d.cat === 'epica' ? 30 : 20;
-    if (ficha.attr[o.a] >= teto) t.aSem = true; // já estava no teto: o talento não somou nada, e tirá-lo não pode baixar
-    ficha.attr[o.a] = Math.min(teto, ficha.attr[o.a] + 1);
+function adicionaTalento(ficha, k, opcoes) {
+  const doCatalogo = TALENTOS_E_ITENS.T[k];
+  if (!doCatalogo) return;
+  const talento = { k, n: doCatalogo.n, src: opcoes.src || '' };
+  if (opcoes.a && doCatalogo.a) {
+    talento.a = opcoes.a;
+    const teto = doCatalogo.cat === 'epica' ? 30 : 20;
+    if (ficha.attr[opcoes.a] >= teto) talento.aSem = true; // já estava no teto: o talento não somou nada, e tirá-lo não pode baixar
+    ficha.attr[opcoes.a] = Math.min(teto, ficha.attr[opcoes.a] + 1);
   }
-  if (d.fx && d.fx.saveAttr && o.a && !ficha.saves[o.a]) {
-    ficha.saves[o.a] = 1;
-    t.sv = o.a;
+  if (doCatalogo.fx && doCatalogo.fx.saveAttr && opcoes.a && !ficha.saves[opcoes.a]) {
+    ficha.saves[opcoes.a] = 1;
+    talento.sv = opcoes.a;
   }
-  if (d.skFix && d.skFix.length) o = { ...o, sk: [...new Set([...(o.sk || []), ...d.skFix])] };
-  if (o.sk && o.sk.length) {
-    t.sk = o.sk.filter(x => !ficha.skills[x]);
-    t.sk.forEach(x => (ficha.skills[x] = 1));
+  if (doCatalogo.skFix && doCatalogo.skFix.length) opcoes = { ...opcoes, sk: [...new Set([...(opcoes.sk || []), ...doCatalogo.skFix])] };
+  if (opcoes.sk && opcoes.sk.length) {
+    talento.sk = opcoes.sk.filter(x => !ficha.skills[x]);
+    talento.sk.forEach(x => (ficha.skills[x] = 1));
   }
-  if (d.exFix && !o.ex) o = { ...o, ex: d.exFix };
-  if (o.ex && ficha.skills[o.ex] === 1) {
-    ficha.skills[o.ex] = 2;
-    t.ex = o.ex;
+  if (doCatalogo.exFix && !opcoes.ex) opcoes = { ...opcoes, ex: doCatalogo.exFix };
+  if (opcoes.ex && ficha.skills[opcoes.ex] === 1) {
+    ficha.skills[opcoes.ex] = 2;
+    talento.ex = opcoes.ex;
   }
-  if (d.esc && d.esc.conj) t.ab = o.ab || 'int';
+  if (doCatalogo.esc && doCatalogo.esc.conj) talento.ab = opcoes.ab || 'int';
   const old = calcula(ficha).pv;
-  ficha.tl.push(t);
+  ficha.tl.push(talento);
   const nw = calcula(ficha).pv;
   if (nw > old) ficha.pv.atual += nw - old;
 }

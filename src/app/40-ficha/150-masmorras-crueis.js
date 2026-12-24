@@ -201,20 +201,20 @@ document.addEventListener(
 function contaDoPsionico(ficha, contas) {
   const classe = ficha.classes.find(x => x.c === 'mistico');
   if (!classe) return null;
-  const n = +classe.n,
+  const nivel = +classe.n,
     s = REGRAS_DND.subDe(classe);
   const r = recursosDaFicha(ficha, contas).find(x => x.id === 'psi'),
     max = r ? r.max : 0,
     left = max - Math.min(max, +(ficha.res.psi || 0));
   return {
-    n,
-    lim: PSIONICA_DND.LIM[n - 1],
+    n: nivel,
+    lim: PSIONICA_DND.LIM[nivel - 1],
     max,
     left,
     dc: 8 + contas.pb + contas.m.int,
     atk: contas.pb + contas.m.int,
-    nd: PSIONICA_DND.ND[n - 1] + (s && !s.semBonus ? 2 : 0),
-    nt: PSIONICA_DND.NT[n - 1],
+    nd: PSIONICA_DND.ND[nivel - 1] + (s && !s.semBonus ? 2 : 0),
+    nt: PSIONICA_DND.NT[nivel - 1],
     ord: classe.sk
   };
 }
@@ -261,32 +261,32 @@ function psionicoHTML(ficha, c) {
     `<span class="mute" style="font-size:14px">${disc.length}/${psionico.nd}</span> ` +
     `<button class="btn sm" data-a="psipick" data-v="d">+ Disciplina</button></h4>\n ` +
     (disc
-      .map(k => {
-        const d = PSIONICA_DND.D[k];
+      .map(disciplina => {
+        const d = PSIONICA_DND.D[disciplina];
         return (
           `<details class="card" style="padding:10px;margin-bottom:8px"` +
-          ` data-psid="${k}"${psionicosAbertos.has(k) ? ' open' : ''}>` +
+          ` data-psid="${disciplina}"${psionicosAbertos.has(disciplina) ? ' open' : ''}>` +
           `<summary style="cursor:pointer"><b>${esc(d.n)}</b> ` +
           `<span class="mute" style="font-size:13px">${esc(PSIONICA_DND.ORD[d.o])}</span> ` +
-          `<button class="x" data-a="psirm" data-k="disc" data-v="${k}" aria-label="Remover" style="float:right">×</button>` +
+          `<button class="x" data-a="psirm" data-k="disc" data-v="${disciplina}" aria-label="Remover" style="float:right">×</button>` +
           `</summary>\n  <p class="mute" style="font-size:14px;margin:6px 0">Foco: ${esc(d.foco)}</p>\n  ` +
           d.op
-            .map((o, j) => {
-              const rg = Array.isArray(o[1]),
-                mn = rg ? o[1][0] : o[1],
-                maximo = rg ? Math.min(o[1][1], psionico.lim) : mn,
+            .map((opcao, j) => {
+              const rg = Array.isArray(opcao[1]),
+                mn = rg ? opcao[1][0] : opcao[1],
+                maximo = rg ? Math.min(opcao[1][1], psionico.lim) : mn,
                 ok = mn <= psionico.lim;
               return (
                 `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto auto">` +
-                `<div><b>${esc(o[0])}</b> ` +
-                `<span class="mute" style="font-size:13px">${rg ? o[1][0] + '–' + o[1][1] : o[1]} psi ·` +
-                ` ${esc(o[2])}${o[3] ? ' · ' + esc(o[3]) : ''}${ATRIBUTO_DA_SIGLA[o[4]] ? ' · ' + o[4] : ''}</span>` +
-                `<small class="mute" style="display:block">${esc(o[6])}</small></div>` +
+                `<div><b>${esc(opcao[0])}</b> ` +
+                `<span class="mute" style="font-size:13px">${rg ? opcao[1][0] + '–' + opcao[1][1] : opcao[1]} psi ·` +
+                ` ${esc(opcao[2])}${opcao[3] ? ' · ' + esc(opcao[3]) : ''}${ATRIBUTO_DA_SIGLA[opcao[4]] ? ' · ' + opcao[4] : ''}</span>` +
+                `<small class="mute" style="display:block">${esc(opcao[6])}</small></div>` +
                 (rg && ok
-                  ? `<input type="number" min="${mn}" max="${maximo}" value="${mn}" id="psc-${k}-${j}" inputmode="numeric"` +
-                    ` style="width:60px;min-height:36px;padding:4px;text-align:center" aria-label="Pontos psi para ${esc(o[0])}">`
+                  ? `<input type="number" min="${mn}" max="${maximo}" value="${mn}" id="psc-${disciplina}-${j}" inputmode="numeric"` +
+                    ` style="width:60px;min-height:36px;padding:4px;text-align:center" aria-label="Pontos psi para ${esc(opcao[0])}">`
                   : '<span></span>') +
-                `<button class="btn sm pri" data-a="psiuse" data-k="${k}"` +
+                `<button class="btn sm pri" data-a="psiuse" data-k="${disciplina}"` +
                 ` data-v="${j}"${ok ? '' : ' disabled title="Acima do seu limite psi"'}>Usar</button></div>`
               );
             })

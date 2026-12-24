@@ -30,11 +30,11 @@ const mercadoCategorias = () => [
   ['itens', 'Outros itens']
 ];
 function mercadoItens(f) {
-  const C = window.CPR,
+  const catalogo = window.CPR,
     fo = f.cp.fontes,
     ok = k => cpFonteLiberada(fo, k),
     lista = [];
-  C.ARMAS.filter(a => ok(a[0])).forEach(a =>
+  catalogo.ARMAS.filter(a => ok(a[0])).forEach(a =>
     lista.push({
       id: 'a:' + a[0],
       cat: 'armas',
@@ -43,10 +43,10 @@ function mercadoItens(f) {
       pr: +a[7] || 0
     })
   );
-  C.ARMAD.filter(a => ok(a[0])).forEach(a =>
+  catalogo.ARMAD.filter(a => ok(a[0])).forEach(a =>
     lista.push({ id: 'd:' + a[0], cat: 'armad', n: a[1], r: 'PB ' + a[2] + (a[3] ? ' · ' + a[3] + ' em REF, DES e MOV' : ''), pr: +a[4] || 0 })
   );
-  C.CYBER.filter(c => ok(c[0])).forEach(c =>
+  catalogo.CYBER.filter(c => ok(c[0])).forEach(c =>
     lista.push({
       id: 'c:' + c[0],
       cat: 'cyber',
@@ -56,16 +56,16 @@ function mercadoItens(f) {
     })
   );
   /* netrunning: programas e hardware vão para o cyberdeck */
-  (C.PROGS || []).forEach(p =>
+  (catalogo.PROGS || []).forEach(p =>
     lista.push({ id: 'p:' + p[0], cat: 'net', n: p[1], r: p[6] + (p[2].startsWith('bice') ? ' Black ICE: ocupa 2 espaços.' : ''), pr: p[7] })
   );
-  (C.HW || []).forEach(h => lista.push({ id: 'h:' + h[0], cat: 'net', n: h[1] + ' (hardware)', r: h[4], pr: h[3] }));
-  (C.VEICULOS || []).forEach(v =>
+  (catalogo.HW || []).forEach(h => lista.push({ id: 'h:' + h[0], cat: 'net', n: h[1] + ' (hardware)', r: h[4], pr: h[3] }));
+  (catalogo.VEICULOS || []).forEach(v =>
     lista.push({ id: 'v:' + v[0], cat: 'veic', n: v[1], r: v[8] + ' ' + v[3] + ' PDE · MOV ' + v[5] + ' · ' + v[4] + ' lugares · ' + v[6], pr: v[7] })
   );
   CP_GRANADAS.forEach(g => lista.push({ id: 'g:' + g[0], cat: 'gran', n: 'Granada ' + g[1].toLowerCase(), r: (g[2] ? g[2] + ' · ' : '') + g[3], pr: g[4] }));
-  (C.MERCADO || []).forEach(m => lista.push({ id: 'm:' + m[0], cat: m[3], n: m[1], r: m[4], pr: m[2] }));
-  (C.ITENS || []).filter(i => ok(i[0])).forEach(i => lista.push({ id: 'i:' + i[0], cat: 'itens', n: i[1], r: i[3] || '', pr: +i[2] || 0 }));
+  (catalogo.MERCADO || []).forEach(m => lista.push({ id: 'm:' + m[0], cat: m[3], n: m[1], r: m[4], pr: m[2] }));
+  (catalogo.ITENS || []).filter(i => ok(i[0])).forEach(i => lista.push({ id: 'i:' + i[0], cat: 'itens', n: i[1], r: i[3] || '', pr: +i[2] || 0 }));
   return lista;
 }
 const mercadoAcha = (f, id) => mercadoItens(f).find(x => x.id === id);
@@ -75,10 +75,11 @@ function mercadoFiltra(f) {
 }
 const precoEmEb = v => (+v || 0).toLocaleString('pt-BR') + ' eb';
 function mercadoGradeHTML(f) {
-  const L = mercadoFiltra(f),
+  const lista = mercadoFiltra(f),
     M = 180;
-  return L.length
-    ? L.slice(0, M)
+  return lista.length
+    ? lista
+        .slice(0, M)
         .map(
           x =>
             `<div class="lj-it"><div class="lj-ic" aria-hidden="true">${MERCADO_ICONES[x.cat] || '🎒'}</div>` +
@@ -87,7 +88,7 @@ function mercadoGradeHTML(f) {
             ` aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`
         )
         .join('') +
-        (L.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>` : '')
+        (lista.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${lista.length}. Pesquise pelo nome para achar o resto.</p>` : '')
     : '<p class="lj-vazio" style="grid-column:1/-1">Nada encontrado.</p>';
 }
 const mercadoTotal = () => telaDoMercado.cesta.reduce((s, l) => s + l.pr * l.q, 0);
@@ -105,20 +106,20 @@ function mercadoCestaHTML(f) {
     (telaDoMercado.cesta.length
       ? telaDoMercado.cesta
           .map(
-            (l, i) =>
-              `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
-              `<button class="x" data-a="cmkDel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>\n  ` +
-              (l.id.startsWith('d:') && l.id !== 'd:bodyweight'
+            (linha, i) =>
+              `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(linha.n)}</b>` +
+              `<button class="x" data-a="cmkDel" data-v="${i}" aria-label="Tirar ${esc(linha.n)} da cesta">✕</button></div>\n  ` +
+              (linha.id.startsWith('d:') && linha.id !== 'd:bodyweight'
                 ? `<select data-cmkloc="${i}" aria-label="Onde vestir">` +
-                  `<option value="corpo"${l.loc !== 'cabeca' ? ' selected' : ''}>Vestir no corpo</option>` +
-                  `<option value="cabeca"${l.loc === 'cabeca' ? ' selected' : ''}>Vestir na cabeça</option></select>`
+                  `<option value="corpo"${linha.loc !== 'cabeca' ? ' selected' : ''}>Vestir no corpo</option>` +
+                  `<option value="cabeca"${linha.loc === 'cabeca' ? ' selected' : ''}>Vestir na cabeça</option></select>`
                 : '') +
               `\n  <div class="row" style="justify-content:space-between"><span class="lj-q">` +
-              `<button data-a="cmkQ" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span>` +
+              `<button data-a="cmkQ" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${linha.q}</span>` +
               `<button data-a="cmkQ" data-v="${i}" data-k="1" aria-label="Mais">+</button></span>` +
               `<label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)">` +
-              `<input type="number" min="0" inputmode="numeric" data-cmkpr="${i}" value="${+l.pr || 0}"` +
-              ` aria-label="Preço de ${esc(l.n)} em eb"> eb</label></div></div>`
+              `<input type="number" min="0" inputmode="numeric" data-cmkpr="${i}" value="${+linha.pr || 0}"` +
+              ` aria-label="Preço de ${esc(linha.n)} em eb"> eb</label></div></div>`
           )
           .join('')
       : '<p class="lj-vazio">Toque em “+ Cesta” no que quer levar. Dá para mudar o preço de cada um aqui (pechincha com o Fixer).</p>') +
@@ -213,21 +214,21 @@ document.addEventListener('change', e => {
 /* põe na ficha o que veio da cesta (ou de um saque do mestre): cada linha {id:'tipo:chave', n, q, loc}. Armas, armaduras, cyberware,
    granadas, programas, veículos e o cyberdeck viram dados de verdade; o resto vira linha do equipamento. Devolve os avisos (trocas, Humanidade) */
 function entregar(f, cesta) {
-  const x = f.cp,
-    C = window.CPR;
+  const cp = f.cp,
+    catalogo = window.CPR;
   const linhas = [],
     nota = [];
-  for (const l of cesta) {
-    const i = l.id.indexOf(':'),
-      t = l.id.slice(0, i),
-      k = l.id.slice(i + 1);
-    for (let n = 0; n < l.q; n++) {
-      if (t === 'a') {
-        const a = C.ARMAS.find(y => y[0] === k);
+  for (const linha of cesta) {
+    const i = linha.id.indexOf(':'),
+      tipo = linha.id.slice(0, i),
+      chave = linha.id.slice(i + 1);
+    for (let n = 0; n < linha.q; n++) {
+      if (tipo === 'a') {
+        const a = catalogo.ARMAS.find(y => y[0] === chave);
         if (a)
-          x.armas.push({
+          cp.armas.push({
             n: a[1].replace(/ \(.*\)$/, ''),
-            k,
+            k: chave,
             dano: a[2],
             mun: parseInt(a[3]) || 0,
             cap: parseInt(a[3]) || 0,
@@ -235,38 +236,38 @@ function entregar(f, cesta) {
             per: a[8],
             nt: a[9]
           });
-      } else if (t === 'd') {
-        const a = C.ARMAD.find(y => y[0] === k);
+      } else if (tipo === 'd') {
+        const a = catalogo.ARMAD.find(y => y[0] === chave);
         if (!a) continue;
-        (k === 'bodyweight' ? ['corpo', 'cabeca'] : [l.loc === 'cabeca' ? 'cabeca' : 'corpo']).forEach(q => {
-          const v = x.armad[q];
+        (chave === 'bodyweight' ? ['corpo', 'cabeca'] : [linha.loc === 'cabeca' ? 'cabeca' : 'corpo']).forEach(q => {
+          const v = cp.armad[q];
           if (v && v.k) nota.push((q === 'cabeca' ? 'Cabeça' : 'Corpo') + ': ' + v.n + ' trocado por ' + a[1] + '.');
-          x.armad[q] = { k, n: a[1], pb: a[2], pbAt: a[2] };
+          cp.armad[q] = { k: chave, n: a[1], pb: a[2], pbAt: a[2] };
         });
-      } else if (t === 'c') {
-        const c = C.CYBER.find(y => y[0] === k);
+      } else if (tipo === 'c') {
+        const c = catalogo.CYBER.find(y => y[0] === chave);
         if (!c) continue;
         const h = mercadoHum(c),
           it = cpCyberItem(c);
         it.hum = h.v;
         it.nt = (c[7] || '') + (h.tx ? ' Comprado no Mercado Noturno: perdeu ' + h.tx + ' de Humanidade.' : '');
-        x.cyber.push(it);
+        cp.cyber.push(it);
         if (h.tx) nota.push(c[1] + ': −' + h.v + ' de Humanidade (' + h.tx + ').');
-      } else if (t === 'g') {
-        x.gran[k] = Math.min(99, (+x.gran[k] || 0) + 1);
-      } else if (t === 'p') {
-        const p = (C.PROGS || []).find(y => y[0] === k);
-        if (p) x.deck.progs.push({ k, rez: p[5], on: false });
-      } else if (t === 'v') {
-        const v = (C.VEICULOS || []).find(y => y[0] === k);
-        if (v) x.veic.push({ k, n: v[1], pde: v[3], max: v[3], nt: '' });
-      } else if (t === 'h') {
-        if ((C.HW || []).some(y => y[0] === k)) x.deck.hw.push(k);
-      } else if (t === 'm' && /^deck_/.test(k)) x.deck.q = { deck_ruim: 'ruim', deck_padrao: 'padrao', deck_exc: 'exc' }[k];
+      } else if (tipo === 'g') {
+        cp.gran[chave] = Math.min(99, (+cp.gran[chave] || 0) + 1);
+      } else if (tipo === 'p') {
+        const p = (catalogo.PROGS || []).find(y => y[0] === chave);
+        if (p) cp.deck.progs.push({ k: chave, rez: p[5], on: false });
+      } else if (tipo === 'v') {
+        const v = (catalogo.VEICULOS || []).find(y => y[0] === chave);
+        if (v) cp.veic.push({ k: chave, n: v[1], pde: v[3], max: v[3], nt: '' });
+      } else if (tipo === 'h') {
+        if ((catalogo.HW || []).some(y => y[0] === chave)) cp.deck.hw.push(chave);
+      } else if (tipo === 'm' && /^deck_/.test(chave)) cp.deck.q = { deck_ruim: 'ruim', deck_padrao: 'padrao', deck_exc: 'exc' }[chave];
     }
-    if (t === 'm' || t === 'i') linhas.push(l.n.replace(/ ✦$/, '') + (l.q > 1 ? ' ×' + l.q : ''));
+    if (tipo === 'm' || tipo === 'i') linhas.push(linha.n.replace(/ ✦$/, '') + (linha.q > 1 ? ' ×' + linha.q : ''));
   }
-  if (linhas.length) x.equip = (x.equip ? x.equip.replace(/\s+$/, '') + '\n' : '') + linhas.join('\n');
+  if (linhas.length) cp.equip = (cp.equip ? cp.equip.replace(/\s+$/, '') + '\n' : '') + linhas.join('\n');
   return nota;
 }
 
@@ -318,14 +319,14 @@ Object.assign(act, {
     if (soLeitura) return;
     const ficha = fichaAberta();
     if (!ficha || !ehCpr(ficha) || !telaDoMercado.cesta.length) return;
-    const x = ficha.cp,
+    const cp = ficha.cp,
       tot = mercadoTotal();
-    if (telaDoMercado.pagar && tot > (+x.eb || 0)) {
-      mostraRolagem({ label: 'Mercado Noturno', total: '✋', det: 'Faltam ' + precoEmEb(tot - (+x.eb || 0)) + '.' });
+    if (telaDoMercado.pagar && tot > (+cp.eb || 0)) {
+      mostraRolagem({ label: 'Mercado Noturno', total: '✋', det: 'Faltam ' + precoEmEb(tot - (+cp.eb || 0)) + '.' });
       return;
     }
     const nota = entregar(ficha, telaDoMercado.cesta);
-    if (telaDoMercado.pagar) x.eb = (+x.eb || 0) - tot;
+    if (telaDoMercado.pagar) cp.eb = (+cp.eb || 0) - tot;
     const n = telaDoMercado.cesta.reduce((a, l) => a + l.q, 0);
     telaDoMercado.cesta = [];
     fechaJanela();
@@ -337,7 +338,7 @@ Object.assign(act, {
         n +
           (n > 1 ? ' itens levados' : ' item levado') +
           ' para a ficha.' +
-          (telaDoMercado.pagar ? ' Sobraram ' + precoEmEb(x.eb) + '.' : '') +
+          (telaDoMercado.pagar ? ' Sobraram ' + precoEmEb(cp.eb) + '.' : '') +
           (nota.length ? ' ' + nota.join(' ') : '')
       ),
       fica: !!nota.length

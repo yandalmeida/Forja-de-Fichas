@@ -118,19 +118,19 @@ export function rolar(grupos) {
 }
 
 async function rolarAgora(texto) {
-  const c = await preparaCaixa();
+  const caixa = await preparaCaixa();
   const cores = coresDoTema();
   if (cores.background !== corAtual) {
     corAtual = cores.background;
-    await c.updateConfig({ theme_customColorset: cores });
+    await caixa.updateConfig({ theme_customColorset: cores });
   }
   clearTimeout(tempoDeSumir);
   const el = palco();
   el.classList.add('on');
-  const resultado = await c.roll(texto);
+  const resultado = await caixa.roll(texto);
   tempoDeSumir = setTimeout(() => {
     el.classList.remove('on');
-    setTimeout(() => c.clearDice(), 400);
+    setTimeout(() => caixa.clearDice(), 400);
   }, TEMPO_NA_TELA);
   return resultado;
 }

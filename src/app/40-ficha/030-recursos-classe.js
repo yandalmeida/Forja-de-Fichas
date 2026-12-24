@@ -7,7 +7,7 @@ const TEXTO_DA_RECARGA = {
   nunca: 'não volta sozinho'
 };
 /* bolinhas, passo a passo ou campo, conforme o tamanho do recurso */
-function controleDoRecurso(recurso, u, left) {
+function controleDoRecurso(recurso, usados, left) {
   let ctl = '';
   if (recurso.pool)
     ctl =
@@ -27,7 +27,8 @@ function controleDoRecurso(recurso, u, left) {
       Array.from(
         { length: recurso.max },
         (_, j) =>
-          `<button class="pip ${j < u ? 'used' : ''}" data-a="res" data-k="${recurso.id}" data-v="${j}"` + ` aria-label="${esc(recurso.n)} ${j + 1}"></button>`
+          `<button class="pip ${j < usados ? 'used' : ''}" data-a="res" data-k="${recurso.id}" data-v="${j}"` +
+          ` aria-label="${esc(recurso.n)} ${j + 1}"></button>`
       ).join('') +
       `</div>`;
   return ctl;

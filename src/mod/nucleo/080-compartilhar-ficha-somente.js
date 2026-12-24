@@ -28,7 +28,7 @@ function efeitoExtraHTML(o, q) {
     `</div>${ativo ? `<small class="mute">${esc(ativo.t)}</small>` : ''}</div>`
   );
 }
-function efeitoExtraAplica(o, k, src, alvos) {
+function efeitoExtraAplica(extra, k, src, alvos) {
   if (k === 'subito') {
     avisaNaMesa('⚔ Golpe Súbito: faça outro ataque com a mesma arma contra uma criatura a até 1,5 m do alvo.');
     return;
@@ -47,7 +47,7 @@ function efeitoExtraAplica(o, k, src, alvos) {
         pedeSalvaguarda({
           alvos: [...perto],
           at: 'sab',
-          cd: o.cdx,
+          cd: extra.cdx,
           nome: 'Medo em Massa',
           cond: ['amedrontado'],
           src: src.id,
@@ -68,54 +68,59 @@ function situacaoDesenha() {
       (S.p.crit ? ' com um <b style="color:var(--gold)">crítico</b>: os dados extras também dobram' : '') +
       `.</p><div class="sitl">` +
       S.p.sit
-        .map(o => {
-          const q = S.q[o.id];
+        .map(extra => {
+          const escolhido = S.q[extra.id];
           return (
-            `<div class="sito${q.on ? ' on' : ''}">` +
-            `<button class="sitb" data-a="sitliga" data-v="${o.id}" aria-pressed="${q.on}"><i class="sitc">${q.on ? '✓' : ''}</i>` +
-            `<span><b>${esc(o.n)}</b><small>${esc(o.mot)}</small></span><em>+${esc(situacaoTexto(o, q))}</em></button>` +
-            (q.on && o.op && o.op.length > 1
+            `<div class="sito${escolhido.on ? ' on' : ''}">` +
+            `<button class="sitb" data-a="sitliga" data-v="${extra.id}" aria-pressed="${escolhido.on}"><i class="sitc">${escolhido.on ? '✓' : ''}</i>` +
+            `<span><b>${esc(extra.n)}</b><small>${esc(extra.mot)}</small></span><em>+${esc(situacaoTexto(extra, escolhido))}</em></button>` +
+            (escolhido.on && extra.op && extra.op.length > 1
               ? `<div class="chips">` +
-                o.op
-                  .map(x => `<button class="chip${q.v === x.v ? ' on' : ''}" data-a="sitesp" data-v="${o.id}" data-k="${x.v}">${esc(x.n)} · ${x.e}</button>`)
+                extra.op
+                  .map(
+                    x =>
+                      `<button class="chip${escolhido.v === x.v ? ' on' : ''}" data-a="sitesp" data-v="${extra.id}" data-k="${x.v}">${esc(x.n)} · ${x.e}</button>`
+                  )
                   .join('') +
                 `</div>`
               : '') +
-            (q.on && o.mn && o.mn.length
-              ? `<div class="sitg"><small>Manobra junto com o dado (CD ${o.cdm}, opcional)</small><div class="chips">` +
-                o.mn
+            (escolhido.on && extra.mn && extra.mn.length
+              ? `<div class="sitg"><small>Manobra junto com o dado (CD ${extra.cdm}, opcional)</small><div class="chips">` +
+                extra.mn
                   .map(k => {
                     const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === k);
-                    return `<button class="chip${q.mn === k ? ' on' : ''}" data-a="sitman" data-k="${k}" title="${esc(M.t)}">${esc(M.n)}</button>`;
+                    return `<button class="chip${escolhido.mn === k ? ' on' : ''}" data-a="sitman" data-k="${k}" title="${esc(M.t)}">${esc(M.n)}</button>`;
                   })
                   .join('') +
                 `</div>` +
-                (q.mn ? `<small class="mute">${esc(MANOBRAS_COM_SALVAGUARDA.find(x => x.k === q.mn).t)}</small>` : '') +
+                (escolhido.mn ? `<small class="mute">${esc(MANOBRAS_COM_SALVAGUARDA.find(x => x.k === escolhido.mn).t)}</small>` : '') +
                 `</div>`
               : '') +
-            (q.on && o.efx ? efeitoExtraHTML(o, q) : '') +
-            (q.on && o.gol && o.gol.length
-              ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${o.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small>` +
+            (escolhido.on && extra.efx ? efeitoExtraHTML(extra, escolhido) : '') +
+            (escolhido.on && extra.gol && extra.gol.length
+              ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${extra.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small>` +
                 `<div class="chips">` +
-                o.gol
+                extra.gol
                   .map(k => {
                     const g = GOLPES_ASTUTOS.find(x => x.k === k),
-                      on = q.g.includes(k),
-                      usado = q.g.reduce((a, z) => a + GOLPES_ASTUTOS.find(x => x.k === z).d, 0);
+                      on = escolhido.g.includes(k),
+                      usado = escolhido.g.reduce((a, z) => a + GOLPES_ASTUTOS.find(x => x.k === z).d, 0);
                     return (
                       `<button class="chip${on ? ' on' : ''}" data-a="sitgol" data-k="${k}" title="${esc(g.t)}"` +
-                      (!on && ((q.g.length >= o.gmax && o.gmax > 1) || (usado + g.d > o.dados && o.gmax > 1) || g.d > o.dados) ? ' disabled' : '') +
+                      (!on && ((escolhido.g.length >= extra.gmax && extra.gmax > 1) || (usado + g.d > extra.dados && extra.gmax > 1) || g.d > extra.dados)
+                        ? ' disabled'
+                        : '') +
                       `>${esc(g.n)} −${g.d}d6</button>`
                     );
                   })
                   .join('') +
                 `</div>` +
-                q.g
-                  .map(k => `<small>${esc(GOLPES_ASTUTOS.find(x => x.k === k).n)}: ${esc(GOLPES_ASTUTOS.find(x => x.k === k).t)} (CD ${o.cd})</small>`)
+                escolhido.g
+                  .map(k => `<small>${esc(GOLPES_ASTUTOS.find(x => x.k === k).n)}: ${esc(GOLPES_ASTUTOS.find(x => x.k === k).t)} (CD ${extra.cd})</small>`)
                   .join('') +
                 `</div>`
               : '') +
-            `<label class="sitm">Da próxima vez <select data-sitm="${o.id}">${situacaoSelecionado(o.modo)}</select></label></div>`
+            `<label class="sitm">Da próxima vez <select data-sitm="${extra.id}">${situacaoSelecionado(extra.modo)}</select></label></div>`
           );
         })
         .join('') +
@@ -124,40 +129,40 @@ function situacaoDesenha() {
       `<button class="btn pri" data-a="sitvai" data-v="1">Rolar dano</button></div>`
   );
 }
-function aplicaGolpeAstuto(p, src, o, z) {
-  if (o.id === 'furtivo')
+function aplicaGolpeAstuto(pendente, src, extra, z) {
+  if (extra.id === 'furtivo')
     (z.g || []).forEach((k, i) => {
-      const G = GOLPES_ASTUTOS.find(x => x.k === k);
-      if (G.k === 'recua') {
+      const golpe = GOLPES_ASTUTOS.find(x => x.k === k);
+      if (golpe.k === 'recua') {
         if (src && idDoTurnoAtual(src)) gravaEconomia(src, { des: 1 });
         avisaNaMesa('💨 Recuar: ande metade do deslocamento sem provocar ataques de oportunidade.');
         return;
       }
-      if (G.ca && src) {
+      if (golpe.ca && src) {
         const v = sorteiaFace(6);
         pedeCondicoes([src.id], [], 'Postura de Aparo', { src: src.id, ca: v, n: 1, q: 'ini', anc: 'alvo' });
         avisaNaMesa('🛡 Postura de Aparo: +' + v + ' na CA até o começo do seu próximo turno.');
         return;
       }
-      if (!G.at) {
-        avisaNaMesa('🎯 ' + G.n + ': ' + G.t + '.');
+      if (!golpe.at) {
+        avisaNaMesa('🎯 ' + golpe.n + ': ' + golpe.t + '.');
         return;
       }
       setTimeout(
         () =>
           pedeSalvaguarda({
-            alvos: p.alvos.slice(),
-            at: G.at,
-            cd: o.cd,
-            nome: 'Golpe Astuto: ' + G.n,
-            cond: G.cond.length ? G.cond : null,
+            alvos: pendente.alvos.slice(),
+            at: golpe.at,
+            cd: extra.cd,
+            nome: 'Golpe Astuto: ' + golpe.n,
+            cond: golpe.cond.length ? golpe.cond : null,
             src: src ? src.id : undefined,
             ef:
-              (G.cond.length || G.due) && G.k !== 'derruba'
+              (golpe.cond.length || golpe.due) && golpe.k !== 'derruba'
                 ? {
                     src: src ? src.id : null,
-                    ...(G.due ? { due: 1 } : {}),
-                    ...(G.min ? { ...duracaoDoEfeito('1 minuto'), rep: { at: G.at, cd: o.cd, q: 'fim' } } : { n: 1, q: 'fim', anc: 'alvo' })
+                    ...(golpe.due ? { due: 1 } : {}),
+                    ...(golpe.min ? { ...duracaoDoEfeito('1 minuto'), rep: { at: golpe.at, cd: extra.cd, q: 'fim' } } : { n: 1, q: 'fim', anc: 'alvo' })
                   }
                 : null
           }),
@@ -165,68 +170,71 @@ function aplicaGolpeAstuto(p, src, o, z) {
       );
     });
 }
-function aplicaManobra(p, src, o, z) {
-  if (o.id === 'manobra' && z.mn) {
-    const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === z.mn),
+function aplicaManobra(p, src, extra, z) {
+  if (extra.id === 'manobra' && z.mn) {
+    const manobra = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === z.mn),
       gr = p.alvos.filter(id => {
         const t = MAPA.toks.get(id);
-        return M.tam && t && (+t.tam || 1) > M.tam;
+        return manobra.tam && t && (+t.tam || 1) > manobra.tam;
       });
-    if (gr.length) avisaNaMesa('Manobra ' + M.n + ': só funciona em criaturas Grandes ou menores.');
+    if (gr.length) avisaNaMesa('Manobra ' + manobra.n + ': só funciona em criaturas Grandes ou menores.');
     const al = p.alvos.filter(id => !gr.includes(id));
     if (al.length)
       setTimeout(() => {
         pedeSalvaguarda({
           alvos: al,
-          at: M.at,
-          cd: o.cdm,
-          nome: 'Manobra: ' + M.n,
-          cond: M.cond || (M.push ? [] : null),
+          at: manobra.at,
+          cd: extra.cdm,
+          nome: 'Manobra: ' + manobra.n,
+          cond: manobra.cond || (manobra.push ? [] : null),
           src: src ? src.id : undefined,
           // Empurrão: quem falhar é empurrado 4,5 m sozinho (empurra, 20-mesa/060)
-          ef: M.push ? { src: src ? src.id : null, emp: 1, mt: 4.5 } : M.ef ? { src: src ? src.id : null, ...M.ef } : null
+          ef: manobra.push ? { src: src ? src.id : null, emp: 1, mt: 4.5 } : manobra.ef ? { src: src ? src.id : null, ...manobra.ef } : null
         });
-        if (M.k === 'desarme') avisaNaMesa('Desarmante: quem falhar larga aos pés um item que você escolher.');
+        if (manobra.k === 'desarme') avisaNaMesa('Desarmante: quem falhar larga aos pés um item que você escolher.');
       }, 500);
   }
 }
-function situacaoAplica(p, q) {
-  const src = MAPA.toks.get(p.sitSrc),
-    lista = p.sit.filter(o => q[o.id] && q[o.id].on),
+function situacaoAplica(pendente, q) {
+  const src = MAPA.toks.get(pendente.sitSrc),
+    lista = pendente.sit.filter(o => q[o.id] && q[o.id].on),
     ficha = fichaAberta();
-  p.sitOk = 1;
-  const g = [...(p.gasta || [])],
+  pendente.sitOk = 1;
+  const gastos = [...(pendente.gasta || [])],
     ex = [],
     nome = [];
-  lista.forEach(o => {
-    const z = q[o.id],
-      e = TALENTOS_DE_GOLPE.some(x => x.id === o.id) ? talentoDeGolpeAplica(p, o, src) : situacaoTexto(o, z);
+  lista.forEach(extra => {
+    const escolhido = q[extra.id],
+      e = TALENTOS_DE_GOLPE.some(x => x.id === extra.id) ? talentoDeGolpeAplica(pendente, extra, src) : situacaoTexto(extra, escolhido);
     if (e && !/^0d/.test(e)) {
       ex.push(e);
-      p.partes = [...(p.partes || partesDoDano(p.expr, p.tipo)), [e, o.tp || ((p.partes || [])[0] || [])[1] || p.tipo || '']];
+      pendente.partes = [
+        ...(pendente.partes || partesDoDano(pendente.expr, pendente.tipo)),
+        [e, extra.tp || ((pendente.partes || [])[0] || [])[1] || pendente.tipo || '']
+      ];
     }
-    nome.push(o.n);
-    if (o.op && z.v !== 'j') g.push(z.v === 'g' ? { res: 'destgr' } : z.v[0] === 'p' ? { pacto: 1 } : { slot: +z.v });
-    else if (o.gasta) g.push(o.gasta === 'pacto' ? { pacto: 1 } : { res: o.gasta });
-    if (/^dm_/.test(o.id)) destruicaoAplica(o, z, src, p.alvos);
-    if (src && OPORTUNIDADES_DE_DANO[o.id] && (OPORTUNIDADES_DE_DANO[o.id].t || o.id === 'smite')) {
-      situacaoMarca(src, o.id);
-      if (o.id === 'smite' && ficha && ficha.sis !== '2014' && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
+    nome.push(extra.n);
+    if (extra.op && escolhido.v !== 'j') gastos.push(escolhido.v === 'g' ? { res: 'destgr' } : escolhido.v[0] === 'p' ? { pacto: 1 } : { slot: +escolhido.v });
+    else if (extra.gasta) gastos.push(extra.gasta === 'pacto' ? { pacto: 1 } : { res: extra.gasta });
+    if (/^dm_/.test(extra.id)) destruicaoAplica(extra, escolhido, src, pendente.alvos);
+    if (src && OPORTUNIDADES_DE_DANO[extra.id] && (OPORTUNIDADES_DE_DANO[extra.id].t || extra.id === 'smite')) {
+      situacaoMarca(src, extra.id);
+      if (extra.id === 'smite' && ficha && ficha.sis !== '2014' && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
     }
-    if (o.efx && z.efx && src) efeitoExtraAplica(o, z.efx, src, p.alvos.slice());
-    if (o.id === 'maodano' && o.medico && src && p.alvos.length)
-      pedeCondicoes(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
-    if (o.id === 'furtivo') lamentoMarca(ficha, src, p.alvos); // Lamentos do Túmulo (40-ficha/192)
-    aplicaManobra(p, src, o, z);
-    aplicaGolpeAstuto(p, src, o, z);
+    if (extra.efx && escolhido.efx && src) efeitoExtraAplica(extra, escolhido.efx, src, pendente.alvos.slice());
+    if (extra.id === 'maodano' && extra.medico && src && pendente.alvos.length)
+      pedeCondicoes(pendente.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
+    if (extra.id === 'furtivo') lamentoMarca(ficha, src, pendente.alvos); // Lamentos do Túmulo (40-ficha/192)
+    aplicaManobra(pendente, src, extra, escolhido);
+    aplicaGolpeAstuto(pendente, src, extra, escolhido);
   });
   if (ex.length) {
-    p.expr = juntaDano(p.expr, ex);
-    p.label += ' + ' + nome.join(' + ');
+    pendente.expr = juntaDano(pendente.expr, ex);
+    pendente.label += ' + ' + nome.join(' + ');
   }
-  p.gasta = g.length ? g : null;
+  pendente.gasta = gastos.length ? gastos : null;
   COMBATE.sit = null;
-  danoEsperando = p;
+  danoEsperando = pendente;
   act.dano();
 }
 /* errou por pouco: oferece o que soma no ataque (Ataque Preciso, Golpe Guiado) */

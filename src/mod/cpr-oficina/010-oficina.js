@@ -41,7 +41,7 @@ function campoResumo(o) {
     );
   return `${+o.custo || 0} eb${o.tx ? ' · ' + o.tx.slice(0, 60) : ''}`;
 }
-function camposDoPnjHTML(o, inp, armas, TP) {
+function camposDoPnjHTML(o, inp, armas, tiposDeArma) {
   return (
     `<label>Nível<select id="cpo-nivel">` +
     CAMPO_NIVEIS.map(([k, t]) => `<option value="${k}"${o.nivel === k ? ' selected' : ''}>${t}</option>`).join('') +
@@ -52,7 +52,7 @@ function camposDoPnjHTML(o, inp, armas, TP) {
     [0, 1, 2]
       .map(i => {
         const arma = armas[i] || {},
-          a = (k, n, t = 'text', ph = '') =>
+          campo = (k, n, t = 'text', ph = '') =>
             `<label>${n}<input id="cpo-w${i}${k}" type="${t}" value="` +
             esc(
               arma[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]] == null
@@ -63,10 +63,10 @@ function camposDoPnjHTML(o, inp, armas, TP) {
             ) +
             `"${t === 'number' ? ' inputmode="numeric"' : ''}${ph ? ' placeholder="' + ph + '"' : ''}></label>`;
         return (
-          `<div class="cpowl">${a('n', 'Arma ' + (i + 1), 'text', 'Nome (vazio = sem arma)')}<label>Tipo<select id="cpo-w${i}t">` +
-          TP.map(([k, v]) => `<option value="${k}"${(arma.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('') +
-          `</select></label>${a('d', 'Dano', 'text', '3d6')}${a('b', 'Base do ataque', 'number')}${a('c', 'Pente', 'number')}${a('r', 'CDT', 'number')}` +
-          a('g', 'Especial', 'text', 'Fogo automático (3), Fogo de supressão') +
+          `<div class="cpowl">${campo('n', 'Arma ' + (i + 1), 'text', 'Nome (vazio = sem arma)')}<label>Tipo<select id="cpo-w${i}t">` +
+          tiposDeArma.map(([k, v]) => `<option value="${k}"${(arma.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('') +
+          `</select></label>${campo('d', 'Dano', 'text', '3d6')}${campo('b', 'Base do ataque', 'number')}${campo('c', 'Pente', 'number')}${campo('r', 'CDT', 'number')}` +
+          campo('g', 'Especial', 'text', 'Fogo automático (3), Fogo de supressão') +
           `</div>`
         );
       })
@@ -74,37 +74,37 @@ function camposDoPnjHTML(o, inp, armas, TP) {
     `</div>`
   );
 }
-function campoForm(o) {
-  const v = k => esc(o[k] == null ? '' : o[k]),
+function campoForm(criacao) {
+  const valor = k => esc(criacao[k] == null ? '' : criacao[k]),
     inp = (k, n, t = 'text', ex = '') =>
-      `<label>${n}<input id="cpo-${k}" type="${t}" value="${v(k)}"${t === 'number' ? ' inputmode="numeric"' : ''}${ex}></label>`;
-  let c = inp('nome', 'Nome');
-  if (o.tipo === 'cpr_arma')
-    c +=
+      `<label>${n}<input id="cpo-${k}" type="${t}" value="${valor(k)}"${t === 'number' ? ' inputmode="numeric"' : ''}${ex}></label>`;
+  let campos = inp('nome', 'Nome');
+  if (criacao.tipo === 'cpr_arma')
+    campos +=
       `${inp('dano', 'Dano (ex.: 3d6)')}<label>Perícia<select id="cpo-per">` +
-      CAMPO_PERICIA.map(k => `<option value="${k}"${o.per === k ? ' selected' : ''}>${esc(cpPericiaDe(k)[1])}</option>`).join('') +
+      CAMPO_PERICIA.map(k => `<option value="${k}"${criacao.per === k ? ' selected' : ''}>${esc(cpPericiaDe(k)[1])}</option>`).join('') +
       `</select></label>${inp('cap', 'Munição (pente)', 'number')}${inp('cdt', 'Cadência (CDT)', 'number')}<label>Mãos` +
       `<select id="cpo-maos"><option value="1">Uma</option>` +
-      `<option value="2"${+o.maos === 2 ? ' selected' : ''}>Duas</option></select></label><label class="cpchk">` +
-      `<input type="checkbox" id="cpo-oc"${o.oc ? ' checked' : ''}> Dá para esconder` +
+      `<option value="2"${+criacao.maos === 2 ? ' selected' : ''}>Duas</option></select></label><label class="cpchk">` +
+      `<input type="checkbox" id="cpo-oc"${criacao.oc ? ' checked' : ''}> Dá para esconder` +
       `</label>${inp('custo', 'Custo (eb)', 'number')}${inp('esp', 'Especial (fogo automático, explosivo…)')}`;
-  if (o.tipo === 'cpr_armd')
-    c += inp('pb', 'Poder de bloqueio (PB)', 'number') + inp('pen', 'Penalidade em REF, DES e MOV', 'number') + inp('custo', 'Custo (eb)', 'number');
-  if (o.tipo === 'cpr_cyber')
-    c +=
+  if (criacao.tipo === 'cpr_armd')
+    campos += inp('pb', 'Poder de bloqueio (PB)', 'number') + inp('pen', 'Penalidade em REF, DES e MOV', 'number') + inp('custo', 'Custo (eb)', 'number');
+  if (criacao.tipo === 'cpr_cyber')
+    campos +=
       `<label>Parte<select id="cpo-parte">` +
-      CP_PARTES.map(q => `<option${o.parte === q ? ' selected' : ''}>${q}</option>`).join('') +
+      CP_PARTES.map(q => `<option${criacao.parte === q ? ' selected' : ''}>${q}</option>`).join('') +
       `</select></label><label>Instalação<select id="cpo-inst">` +
-      ['Loja', 'Clínica', 'Hospital'].map(q => `<option${(o.inst || 'Clínica') === q ? ' selected' : ''}>${q}</option>`).join('') +
+      ['Loja', 'Clínica', 'Hospital'].map(q => `<option${(criacao.inst || 'Clínica') === q ? ' selected' : ''}>${q}</option>`).join('') +
       `</select></label>${inp('custo', 'Custo (eb)', 'number')}${inp('hum', 'Humanidade perdida (na criação)', 'number')}${inp('dado', 'Dado depois da criação (ex.: 2d6)')}`;
-  if (o.tipo === 'cpr_item') c += inp('custo', 'Custo (eb)', 'number');
-  if (o.tipo === 'cpr_pnj') {
-    const armas = o.armas || [],
+  if (criacao.tipo === 'cpr_item') campos += inp('custo', 'Custo (eb)', 'number');
+  if (criacao.tipo === 'cpr_pnj') {
+    const armas = criacao.armas || [],
       TP = [...Object.entries(CP_DV_POR_ALCANCE), ...Object.entries(CP_CORPO_A_CORPO)];
-    c += camposDoPnjHTML(o, inp, armas, TP);
+    campos += camposDoPnjHTML(criacao, inp, armas, TP);
   }
-  if (o.tipo === 'cpr_qh')
-    c +=
+  if (criacao.tipo === 'cpr_qh')
+    campos +=
       `<label>Dificuldade<select id="cpo-dv">` +
       [
         [6, 'Simples'],
@@ -112,23 +112,23 @@ function campoForm(o) {
         [10, 'Difícil'],
         [12, 'Avançado']
       ]
-        .map(([d, t]) => `<option value="${d}"${+(o.dv || 6) === d ? ' selected' : ''} title="Pede Interface ${d / 2 - 2}">DV${d} · ${t}</option>`)
+        .map(([d, t]) => `<option value="${d}"${+(criacao.dv || 6) === d ? ' selected' : ''} title="Pede Interface ${d / 2 - 2}">DV${d} · ${t}</option>`)
         .join('') +
       `</select></label>`;
-  if (o.tipo !== 'cpr_armd') c += `<label class="cpofull">Descrição<textarea id="cpo-tx" style="min-height:90px">${v('tx')}</textarea></label>`;
+  if (criacao.tipo !== 'cpr_armd') campos += `<label class="cpofull">Descrição<textarea id="cpo-tx" style="min-height:90px">${valor('tx')}</textarea></label>`;
   return (
     `<div class="card cpoed"><h3>` +
-    (o.id && CRIACOES[o.id] ? 'Editar' : o.tipo === 'cpr_item' || o.tipo === 'cpr_qh' || o.tipo === 'cpr_pnj' ? 'Novo' : 'Nova') +
+    (criacao.id && CRIACOES[criacao.id] ? 'Editar' : criacao.tipo === 'cpr_item' || criacao.tipo === 'cpr_qh' || criacao.tipo === 'cpr_pnj' ? 'Novo' : 'Nova') +
     ` ` +
-    (o.tipo === 'cpr_pnj' ? 'PNJ' : CAMPO_TIPOS[o.tipo][0].toLowerCase()) +
-    `</h3><div class="cpof">${c}</div><div class="row" style="gap:8px;margin-top:12px">` +
+    (criacao.tipo === 'cpr_pnj' ? 'PNJ' : CAMPO_TIPOS[criacao.tipo][0].toLowerCase()) +
+    `</h3><div class="cpof">${campos}</div><div class="row" style="gap:8px;margin-top:12px">` +
     `<button class="btn pri" data-a="cpoSalva">Salvar</button>` +
     `<button class="btn ghost" data-a="cpoFecha">Cancelar</button></div></div>`
   );
 }
 function cpOficina() {
   const el = $('#v-oficina'),
-    T = CAMPO_TIPOS[telaDaOficina.t],
+    tipo = CAMPO_TIPOS[telaDaOficina.t],
     lista = Object.values(CRIACOES)
       .filter(o => o && !o.deleted && o.tipo === telaDaOficina.t)
       .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))),
@@ -159,7 +159,7 @@ function cpOficina() {
         ? campoForm(telaDaOficina.ed)
         : `<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" data-a="cpoNovo">+ ` +
           (telaDaOficina.t === 'cpr_item' || telaDaOficina.t === 'cpr_qh' || telaDaOficina.t === 'cpr_pnj' ? 'Novo' : 'Nova') +
-          ` ${telaDaOficina.t === 'cpr_pnj' ? 'PNJ' : T[0].toLowerCase()}</button></div>`) +
+          ` ${telaDaOficina.t === 'cpr_pnj' ? 'PNJ' : tipo[0].toLowerCase()}</button></div>`) +
     `\n ` +
     (telaDaOficina.t === 'cpr_tok'
       ? ''
@@ -178,8 +178,8 @@ function cpOficina() {
           `</div>`
         : telaDaOficina.ed
           ? ''
-          : `<div class="ofv"><p class="cpofi-vazio">bancada vazia · nenhum projeto em ${esc(T[1].toLowerCase())}</p>` +
-            `<h2>${T[2]} ${T[1]}</h2><p>${T[3]}</p></div>`) +
+          : `<div class="ofv"><p class="cpofi-vazio">bancada vazia · nenhum projeto em ${esc(tipo[1].toLowerCase())}</p>` +
+            `<h2>${tipo[2]} ${tipo[1]}</h2><p>${tipo[3]}</p></div>`) +
     `</div></div></div>`;
   telaDaOficina.foto = telaDaOficina.ed ? campoValores() : '';
 }
@@ -234,20 +234,20 @@ Object.assign(act, {
     cpOficina();
   },
   cpoSalva() {
-    const o = telaDaOficina.ed;
-    if (!o) return;
-    const g = k => {
+    const criacao = telaDaOficina.ed;
+    if (!criacao) return;
+    const valorDe = k => {
       const i = $('#cpo-' + k);
       return i ? (i.type === 'checkbox' ? i.checked : i.value) : undefined;
     };
-    const nome = (g('nome') || '').trim();
+    const nome = (valorDe('nome') || '').trim();
     if (!nome) {
       mostraRolagem({ label: 'Oficina', total: '✋', det: 'Dê um nome antes de salvar.' });
       return;
     }
-    const id = o.id && CRIACOES[o.id] ? o.id : uid(),
-      n = { ...(CRIACOES[id] || {}), id, tipo: o.tipo, nome, updatedAt: Date.now() };
-    delete n.deleted;
+    const id = criacao.id && CRIACOES[criacao.id] ? criacao.id : uid(),
+      nova = { ...(CRIACOES[id] || {}), id, tipo: criacao.tipo, nome, updatedAt: Date.now() };
+    delete nova.deleted;
     [
       'dano',
       'per',
@@ -273,22 +273,22 @@ Object.assign(act, {
       'esq',
       'aut'
     ].forEach(k => {
-      const v = g(k);
-      if (v !== undefined) n[k] = typeof v === 'string' ? v.trim().slice(0, 600) : v;
+      const v = valorDe(k);
+      if (v !== undefined) nova[k] = typeof v === 'string' ? v.trim().slice(0, 600) : v;
     });
-    if (o.tipo === 'cpr_pnj')
-      n.armas = [0, 1, 2]
+    if (criacao.tipo === 'cpr_pnj')
+      nova.armas = [0, 1, 2]
         .map(i => ({
-          n: (g('w' + i + 'n') || '').trim().slice(0, 60),
-          tp: g('w' + i + 't') || 'pistola',
-          dano: (g('w' + i + 'd') || '').trim().slice(0, 20) || '2d6',
-          base: +g('w' + i + 'b') || 0,
-          cap: +g('w' + i + 'c') || 0,
-          cdt: +g('w' + i + 'r') || 1,
-          tags: (g('w' + i + 'g') || '').trim().slice(0, 200)
+          n: (valorDe('w' + i + 'n') || '').trim().slice(0, 60),
+          tp: valorDe('w' + i + 't') || 'pistola',
+          dano: (valorDe('w' + i + 'd') || '').trim().slice(0, 20) || '2d6',
+          base: +valorDe('w' + i + 'b') || 0,
+          cap: +valorDe('w' + i + 'c') || 0,
+          cdt: +valorDe('w' + i + 'r') || 1,
+          tags: (valorDe('w' + i + 'g') || '').trim().slice(0, 200)
         }))
         .filter(w => w.n);
-    CRIACOES[id] = n;
+    CRIACOES[id] = nova;
     gravaCriacoes();
     enviaCriacao(id);
     registraCriacoes();
@@ -297,7 +297,7 @@ Object.assign(act, {
     mostraRolagem({
       label: 'Oficina',
       total: '✓',
-      det: esc(nome) + (o.tipo === 'cpr_pnj' ? ' salvo. Já aparece no Novo token das mesas de Cyberpunk.' : ' salvo. Já aparece nas fichas.')
+      det: esc(nome) + (criacao.tipo === 'cpr_pnj' ? ' salvo. Já aparece no Novo token das mesas de Cyberpunk.' : ' salvo. Já aparece nas fichas.')
     });
   },
   cpoApaga(b) {

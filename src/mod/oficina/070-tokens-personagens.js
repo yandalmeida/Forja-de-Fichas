@@ -1,6 +1,6 @@
 function novoTokenHTML() {
-  const L = personagensDoToken(),
-    sem = L.filter(f => !f.tokImg);
+  const lista = personagensDoToken(),
+    sem = lista.filter(f => !f.tokImg);
   return (
     `<h3>Novo token</h3>` +
     (sem.length
@@ -17,7 +17,7 @@ function novoTokenHTML() {
           )
           .join('') +
         `</div>`
-      : L.length
+      : lista.length
         ? `<p class="mute" style="margin:0 0 8px">Todos os seus personagens já têm token próprio. Para mudar um, toque nele em` +
           ` “Tokens dos meus personagens”.</p>`
         : '') +

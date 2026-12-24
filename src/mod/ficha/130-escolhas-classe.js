@@ -2,23 +2,23 @@ function abreEscolha(gid) {
   const ficha = fichaAberta(),
     it = escGrupos(ficha).find(x => x.g.id === gid);
   if (!it) return;
-  const { g, n, max } = it,
+  const { g: grupo, n, max } = it,
     tem = (ficha.esc || {})[gid] || [];
-  const tiers = new Set(tem.map(k => (g.o.find(x => x[0] === k) || [])[2]));
-  const lista = g.o
+  const tiers = new Set(tem.map(k => (grupo.o.find(x => x[0] === k) || [])[2]));
+  const lista = grupo.o
     .filter(o => escolhaServe(ficha, o))
     .map(o => {
       let why = '';
       if (tem.includes(o[0])) why = 'já escolhida';
       else if (o[2] > n) why = 'nível ' + o[2];
-      else if (g.umPor && tiers.has(o[2])) why = 'já escolheu neste patamar';
+      else if (grupo.umPor && tiers.has(o[2])) why = 'já escolheu neste patamar';
       return [o, why];
     })
     .sort((a, b) => !!a[1] - !!b[1] || a[0][2] - b[0][2]);
   abreJanela(
-    `<h3>${esc(g.n)}</h3><p class="mute" style="margin-top:0;font-size:14px">` +
-      (g.opc ? 'Só as que o mestre permitir. ' + tem.length + ' em uso' : tem.length + '/' + max + ' escolhidas') +
-      `${g.umPor ? ' · uma por patamar de nível' : ''}.</p><div class="grid">` +
+    `<h3>${esc(grupo.n)}</h3><p class="mute" style="margin-top:0;font-size:14px">` +
+      (grupo.opc ? 'Só as que o mestre permitir. ' + tem.length + ' em uso' : tem.length + '/' + max + ' escolhidas') +
+      `${grupo.umPor ? ' · uma por patamar de nível' : ''}.</p><div class="grid">` +
       lista
         .map(
           ([o, why]) =>

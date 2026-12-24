@@ -20,36 +20,36 @@ function edicaoDaFolha({ D, C, tudo }) {
 }
 
 /* abre a leitura: decide se há campos de formulário ou só texto e como procurar cada valor */
-function abreLeitura(D) {
-  if (!Object.keys(D.c).length) piMolde(D) || piBloco(D);
-  const C = D.c;
-  const temCampos = Object.keys(C).length > 0;
-  const rotulos = piRotulos(temCampos ? { t: [] } : D);
+function abreLeitura(folha) {
+  if (!Object.keys(folha.c).length) piMolde(folha) || piBloco(folha);
+  const campos = folha.c;
+  const temCampos = Object.keys(campos).length > 0;
+  const rotulos = piRotulos(temCampos ? { t: [] } : folha);
   const usados = new Set();
-  const textos = [...Object.values(C).map(x => x.v)].join('\n') + '\n' + D.t.map(i => i.s).join('\n');
+  const textos = [...Object.values(campos).map(x => x.v)].join('\n') + '\n' + folha.t.map(i => i.s).join('\n');
   return {
-    D,
-    C,
+    D: folha,
+    C: campos,
     temCampos,
     rotulos,
     usados,
     duvidas: new Set(),
     tudo: textos,
-    O: { fonte: D.bloco ? 'bloco' : D.molde ? 'molde' : temCampos ? 'campos' : 'texto', n: D.n },
+    O: { fonte: folha.bloco ? 'bloco' : folha.molde ? 'molde' : temCampos ? 'campos' : 'texto', n: folha.n },
     /* o valor do primeiro campo com um desses nomes; sem campos, o que estava perto do rótulo no texto */
     campo(rotulo, nomes) {
-      const achado = Object.keys(C).find(k => nomes.test(k));
+      const achado = Object.keys(campos).find(k => nomes.test(k));
       if (achado === undefined) return rotulos.C[rotulo] || '';
       usados.add(achado);
-      return C[achado].v;
+      return campos[achado].v;
     },
     /* caixinha: 2 especialista, 1 marcada, 0 vazia, null não existe */
     marca(nome) {
-      if (nome in D.marca) return D.marca[nome];
-      if (!(nome in C)) return null;
+      if (nome in folha.marca) return folha.marca[nome];
+      if (!(nome in campos)) return null;
       usados.add(nome);
-      if (/^(p|x|1|yes|sim|•|●|o|v|✓|✔)$/i.test(C[nome].v)) return 1;
-      return /^(e|2)$/i.test(C[nome].v) ? 2 : 0;
+      if (/^(p|x|1|yes|sim|•|●|o|v|✓|✔)$/i.test(campos[nome].v)) return 1;
+      return /^(e|2)$/i.test(campos[nome].v) ? 2 : 0;
     }
   };
 }
@@ -66,20 +66,20 @@ function leClassesDaFolha({ C, O, campo, duvidas, tudo }) {
 }
 
 const nomesDoPdf = lista => lista.split('|').map(x => x.split('='));
-function leEspecieEAntecedente({ D, O, duvidas }, especie, antecedente) {
-  const especies = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES;
-  const antecedentes = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES;
-  O.car = D.car || [];
-  O.espTx = especie;
+function leEspecieEAntecedente({ D, O: resumo, duvidas }, especie, antecedente) {
+  const especies = resumo.sis === '2014' ? PHB_2014.RACAS : ESPECIES;
+  const antecedentes = resumo.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES;
+  resumo.car = D.car || [];
+  resumo.espTx = especie;
   const nomesDeEspecie = Object.entries(especies).map(([k, v]) => [v.n.replace(/\s*\(.*\)$/, ''), k]);
   const achada = achaNoTexto(especie, [...nomesDoPdf(PI_ESPECIE), ...nomesDeEspecie]);
-  O.especie = achada ? especieNaEdicao(O, especies, achada.k) : '';
-  if (!O.especie && especie && especie.length < 40) O.espNova = especie.replace(/\s+/g, ' ').trim();
-  if (achada && O.especie !== achada.k) duvidas.add('especie');
-  O.bgTx = antecedente;
+  resumo.especie = achada ? especieNaEdicao(resumo, especies, achada.k) : '';
+  if (!resumo.especie && especie && especie.length < 40) resumo.espNova = especie.replace(/\s+/g, ' ').trim();
+  if (achada && resumo.especie !== achada.k) duvidas.add('especie');
+  resumo.bgTx = antecedente;
   const nomesDeAntecedente = Object.entries(antecedentes).map(([k, v]) => [v.n, k]);
   const { k } = achaNoTexto(antecedente, [...nomesDoPdf(PI_ANTECEDENTE), ...nomesDeAntecedente]) || {};
-  O.bg = [k, k + '24'].find(chave => antecedentes[chave]) || '';
+  resumo.bg = [k, k + '24'].find(chave => antecedentes[chave]) || '';
 }
 
 function tendenciaPorExtenso(escrita) {
@@ -129,9 +129,9 @@ function outroAtributoDaPericia({ O }, pericia, modificador, folhaDizEspecialist
   return batem.sort((a, b) => (b === 'sab') - (a === 'sab'))[0] || '';
 }
 function lePericiasDaFolha(r, modificador, semCaixasNumeradas) {
-  const { D, O } = r;
-  O.skills = {};
-  O.lk = {};
+  const { D, O: resumo } = r;
+  resumo.skills = {};
+  resumo.lk = {};
   const lidas = PERICIAS.map(pericia => lePericiaDaFolha(r, pericia, modificador, semCaixasNumeradas));
   const folhaDizEspecialista = lidas.some(x => x.temEspecialista);
   const temMarcas = lidas.some(x => x.marca > 0);
@@ -140,31 +140,31 @@ function lePericiasDaFolha(r, modificador, semCaixasNumeradas) {
     if (temMarcas && !marca && !especialista) return;
     const outro = D.bloco && outroAtributoDaPericia(r, pericia, modificador, folhaDizEspecialista);
     if (outro) {
-      O.skills[k] = 1;
-      (O.skA = O.skA || {})[k] = outro;
-    } else if (especialista || marca === 2 || (!folhaDizEspecialista && sobra != null && sobra >= 2 * O.pb)) O.skills[k] = 2;
-    else if (marca || (sobra != null && sobra >= O.pb)) O.skills[k] = 1;
+      resumo.skills[k] = 1;
+      (resumo.skA = resumo.skA || {})[k] = outro;
+    } else if (especialista || marca === 2 || (!folhaDizEspecialista && sobra != null && sobra >= 2 * resumo.pb)) resumo.skills[k] = 2;
+    else if (marca || (sobra != null && sobra >= resumo.pb)) resumo.skills[k] = 1;
   });
 }
 
-function lePvECa({ D, O, campo }) {
+function lePvECa({ D: folha, O: resumo, campo }) {
   const ate = (valor, minimo, maximo) => (valor > minimo && valor < maximo ? valor : null);
-  O.ca = ate(primeiroNumero(campo('ca', /^(ac|armorclass|armourclass|ca|classedearmadura)$/)), 4, 41);
+  resumo.ca = ate(primeiroNumero(campo('ca', /^(ac|armorclass|armourclass|ca|classedearmadura)$/)), 4, 41);
   const nomesDoMaximo = /^(hpmax|maxhp|hitpointmaximum|hitpointsmax|maxhitpoints|pvmax|pvmaximo|pontosdevidamaximos|maximodepontosdevida|maximumhp)$/;
   const maximo = primeiroNumero(campo('pvmax', nomesDoMaximo));
-  O.pvAt = primeiroNumero(campo('pvatual', /^(hpcurrent|currenthp|currenthitpoints|pvatual|pvatuais|pontosdevidaatuais|pontosdevida|hp|pv)$/));
-  O.pvTp = primeiroNumero(campo('', /^(hptemp|temphp|temporaryhitpoints|pvtemp|pvtemporarios|pontosdevidatemporarios)$/)) || 0;
-  O.pvMax = ate(maximo, 0, 2000) || ate(O.pvAt, 0, 2000);
+  resumo.pvAt = primeiroNumero(campo('pvatual', /^(hpcurrent|currenthp|currenthitpoints|pvatual|pvatuais|pontosdevidaatuais|pontosdevida|hp|pv)$/));
+  resumo.pvTp = primeiroNumero(campo('', /^(hptemp|temphp|temporaryhitpoints|pvtemp|pvtemporarios|pontosdevidatemporarios)$/)) || 0;
+  resumo.pvMax = ate(maximo, 0, 2000) || ate(resumo.pvAt, 0, 2000);
   /* bloco com atual acima do máximo: a diferença são PV temporários */
-  if (D.bloco && O.pvMax && O.pvAt > O.pvMax && !O.pvTp) {
-    O.pvTp = O.pvAt - O.pvMax;
-    O.pvAt = O.pvMax;
+  if (folha.bloco && resumo.pvMax && resumo.pvAt > resumo.pvMax && !resumo.pvTp) {
+    resumo.pvTp = resumo.pvAt - resumo.pvMax;
+    resumo.pvAt = resumo.pvMax;
   }
-  O.desl = campo('desl', /^(speed|deslocamento|walkingspeed|walkspeed)$/);
-  O.ini = primeiroNumero(campo('', /^(initiative|init|iniciativa)$/));
-  O.pas = primeiroNumero(campo('', /^(passive\d?|passiveperception|percepcaopassiva)$/));
+  resumo.desl = campo('desl', /^(speed|deslocamento|walkingspeed|walkspeed)$/);
+  resumo.ini = primeiroNumero(campo('', /^(initiative|init|iniciativa)$/));
+  resumo.pas = primeiroNumero(campo('', /^(passive\d?|passiveperception|percepcaopassiva)$/));
   campo('', /^(hd|hdtotal|size|tamanho)$/); // o site calcula: só marca como aproveitado
-  O.insp = !!(D.marca.inspiration || D.marca.heroicinspiration || D.marca.inspiracao);
+  resumo.insp = !!(folha.marca.inspiration || folha.marca.heroicinspiration || folha.marca.inspiracao);
 }
 
 /* nome, ataque e dano em campos separados: { número: { n, a, d, t, x } } */
@@ -193,22 +193,22 @@ function apelidosDeArma(armas) {
 }
 
 /* onde armas, magias e itens entram: { magia, arma, item, dinheiro } */
-function coletores({ O }, apelidos) {
+function coletores({ O: resumo }, apelidos) {
   const arma = w => {
-    if (w && !O.armas.some(x => x.nome === w.nome) && O.armas.length < 20) O.armas.push(w);
+    if (w && !resumo.armas.some(x => x.nome === w.nome) && resumo.armas.length < 20) resumo.armas.push(w);
   };
-  const dinheiro = linha => leMoedaSolta(O, linha);
+  const dinheiro = linha => leMoedaSolta(resumo, linha);
   return {
     arma,
     dinheiro,
     /* devolve o nome da magia se o texto for uma; preparada 0 = na lista, mas não preparada */
     magia(texto, preparada) {
       const nome = achaMagia(texto) || (/[-–=(]/.test(texto) ? achaMagia(String(texto).split(/\s*[-–=(]\s*/)[0]) : '');
-      const magia = nome && !O.magias.some(x => x.n === nome) && MAGIAS_DND.porNome[nome.toLowerCase()];
-      if (magia) O.magias.push({ n: magia.n, nv: magia.nv, p: preparada !== 0 });
+      const magia = nome && !resumo.magias.some(x => x.n === nome) && MAGIAS_DND.porNome[nome.toLowerCase()];
+      if (magia) resumo.magias.push({ n: magia.n, nv: magia.nv, p: preparada !== 0 });
       return nome;
     },
-    item: (texto, quantidade) => leItemDaFolha(O, apelidos, arma, dinheiro, texto, quantidade)
+    item: (texto, quantidade) => leItemDaFolha(resumo, apelidos, arma, dinheiro, texto, quantidade)
   };
 }
 
@@ -254,13 +254,13 @@ function leCaixaDeAtaques({ C }, { arma, magia, item, dinheiro }, k) {
 }
 
 /* armas, magias, itens e armadura, de todos os lugares em que a folha pode trazer */
-function leEquipamentoEMagias(r) {
-  const { D, C, O, usados, campo, rotulos, temCampos } = r;
-  Object.assign(O, { armas: [], magias: [], itens: [], armadura: 'nenhuma', escudo: false });
-  const armas = camposDeArma(r);
-  leArmaduraEscritaNaCa(campo, O);
+function leEquipamentoEMagias(leitura) {
+  const { D: folha, C: campos, O: resumo, usados, campo, rotulos, temCampos } = leitura;
+  Object.assign(resumo, { armas: [], magias: [], itens: [], armadura: 'nenhuma', escudo: false });
+  const armas = camposDeArma(leitura);
+  leArmaduraEscritaNaCa(campo, resumo);
   const apelidos = apelidosDeArma(armas);
-  const coleta = coletores(r, apelidos);
+  const coleta = coletores(leitura, apelidos);
   Object.keys(armas)
     .sort((a, b) => a - b)
     .map(i => armas[i])
@@ -269,7 +269,7 @@ function leEquipamentoEMagias(r) {
       if (!coleta.magia(w.n)) coleta.arma(achaArma(w.n, w.a, (w.d || '') + ' ' + (w.t || ''), w.x, apelidos));
     });
   /* magias e itens em campos próprios, depois as listas em caixas de texto */
-  Object.keys(C).forEach(k => {
+  Object.keys(campos).forEach(k => {
     const numerado = k.match(/^(?:eq|equip|item|inventory|inventario|gear)(?:name|nome)?(\d+)(?:name|nome)?$/);
     let le = null;
     if (/^(spellname|spells?|magias?|truques?|turques?|cantrips?|spell\d+name)\d*$/.test(k) && !/slots|total|save/.test(k)) le = leCampoDeMagias;
@@ -278,19 +278,19 @@ function leEquipamentoEMagias(r) {
     else if (/^(attacksspellcasting|attacks|ataques|ataquesemagias)$/.test(k)) le = leCaixaDeAtaques;
     if (!le) return;
     usados.add(k);
-    le(r, coleta, k, numerado && numerado[1]);
+    le(leitura, coleta, k, numerado && numerado[1]);
   });
-  Object.keys(C)
+  Object.keys(campos)
     .filter(k => /^(spell|magia|sslots?)/.test(k))
     .forEach(k => usados.add(k));
-  leItensSintonizados(C, D.marca, usados, O);
+  leItensSintonizados(campos, folha.marca, usados, resumo);
   if (!temCampos) leLinhasSoltas(rotulos, coleta.magia, coleta.arma);
-  leMagiasDaFolha(D, O);
-  leTruquesNosTracos(O);
-  O.cdM = primeiroNumero(campo('', /^spellsavedc\d?$/));
-  O.atM = primeiroNumero(campo('', /^(spellattackbonus|spellatkbonus|spellattack)\d?$/));
+  leMagiasDaFolha(folha, resumo);
+  leTruquesNosTracos(resumo);
+  resumo.cdM = primeiroNumero(campo('', /^spellsavedc\d?$/));
+  resumo.atM = primeiroNumero(campo('', /^(spellattackbonus|spellatkbonus|spellattack)\d?$/));
   /* pacote já contado ("Flechas (20)" com 20) não multiplica de novo */
-  O.itens.forEach(x => {
+  resumo.itens.forEach(x => {
     const m = String(x.n || '').match(/\((\d+)\)\s*$/);
     if (m && +m[1] === +x.q) x.q = 1;
   });
@@ -329,42 +329,42 @@ function guardaNotas({ D, C, O, usados, temCampos }) {
   O.notas = [...notas].map(([t, x]) => ({ t: t.slice(0, 60), x: x.slice(0, 9000) }));
 }
 
-function pdfEntende(D) {
-  const r = abreLeitura(D);
-  const { C, O, campo, duvidas, tudo } = r;
-  O.nome = campo('nome', /^(charactername|nomedopersonagem|charname|nome|name|personagem)\d?$/);
-  O.jogador = campo('jogador', /^(playername|nomedojogador|jogador|player)$/);
+function pdfEntende(folha) {
+  const leitura = abreLeitura(folha);
+  const { C: campos, O: resumo, campo, duvidas, tudo } = leitura;
+  resumo.nome = campo('nome', /^(charactername|nomedopersonagem|charname|nome|name|personagem)\d?$/);
+  resumo.jogador = campo('jogador', /^(playername|nomedojogador|jogador|player)$/);
   const especie = campo('especie', /^(race|species|raca|especie|racename|speciesname)$/);
   const antecedente = campo('bg', /^(background|antecedente)$/);
-  O.sis = edicaoDaFolha(r);
-  FOLHA_DO_PDF.sis = O.sis;
-  leClassesDaFolha(r);
-  leEspecieEAntecedente(r, especie, antecedente);
-  O.alin = tendenciaPorExtenso(campo('alin', /^(alignment|alinhamento|tendencia)$/));
-  Object.assign(O, { attr: {}, mod: {}, saves: {} });
-  leAtributosDaFolha(r.rotulos, campo, duvidas, O);
-  leProficiencia(r);
-  const modificador = a => Math.floor((O.attr[a] - 10) / 2);
-  const semCaixasNumeradas = Object.keys(C).some(k => /^rb[a-z]/.test(k));
+  resumo.sis = edicaoDaFolha(leitura);
+  FOLHA_DO_PDF.sis = resumo.sis;
+  leClassesDaFolha(leitura);
+  leEspecieEAntecedente(leitura, especie, antecedente);
+  resumo.alin = tendenciaPorExtenso(campo('alin', /^(alignment|alinhamento|tendencia)$/));
+  Object.assign(resumo, { attr: {}, mod: {}, saves: {} });
+  leAtributosDaFolha(leitura.rotulos, campo, duvidas, resumo);
+  leProficiencia(leitura);
+  const modificador = a => Math.floor((resumo.attr[a] - 10) / 2);
+  const semCaixasNumeradas = Object.keys(campos).some(k => /^rb[a-z]/.test(k));
   const salvaguardas = [];
-  leSalvaguardasDaFolha(campo, O, r.marca, salvaguardas, semCaixasNumeradas);
-  marcaSalvaguardas(O, O.pb, modificador, salvaguardas);
-  lePericiasDaFolha(r, modificador, semCaixasNumeradas);
-  lePvECa(r);
-  leEquipamentoEMagias(r);
-  O.def = D.def;
-  O.usos = D.usos || [];
+  leSalvaguardasDaFolha(campo, resumo, leitura.marca, salvaguardas, semCaixasNumeradas);
+  marcaSalvaguardas(resumo, resumo.pb, modificador, salvaguardas);
+  lePericiasDaFolha(leitura, modificador, semCaixasNumeradas);
+  lePvECa(leitura);
+  leEquipamentoEMagias(leitura);
+  resumo.def = folha.def;
+  resumo.usos = folha.usos || [];
   const adepto = tudo.match(/(?:elemental adept|adepto elemental)\s*\(([^)]+)\)/i);
-  O.ign = (adepto && TIPOS_DE_DANO.find(x => tiraAcentos(adepto[1]).includes(tiraAcentos(x)))) || '';
-  const metamagias = Object.values(C).filter(x => /metam/i.test(x.n));
-  metamagiasNoTexto(O, tiraAcentos(metamagias.map(x => x.v).join('\n')));
-  leDinheiro(r);
-  O.xp = primeiroNumero(campo('', /^(xp|experiencepoints|pontosdeexperiencia|experience)$/)) || 0;
-  leIdiomasDaFolha(r);
-  leFerramentasDaFolha(C, O); // ferramentas, estilo de luta e maestrias escritos por extenso
-  leTalentosDaFolha(C, O); // só linhas que são o nome, para não confundir com o texto
-  guardaNotas(r);
-  O.dv = duvidas;
-  O.lido = [O.nome, O.classes.length, O.especie, O.bg, O.semAt === 6 ? '' : 1, O.ca, O.pvMax].filter(Boolean).length;
-  return O;
+  resumo.ign = (adepto && TIPOS_DE_DANO.find(x => tiraAcentos(adepto[1]).includes(tiraAcentos(x)))) || '';
+  const metamagias = Object.values(campos).filter(x => /metam/i.test(x.n));
+  metamagiasNoTexto(resumo, tiraAcentos(metamagias.map(x => x.v).join('\n')));
+  leDinheiro(leitura);
+  resumo.xp = primeiroNumero(campo('', /^(xp|experiencepoints|pontosdeexperiencia|experience)$/)) || 0;
+  leIdiomasDaFolha(leitura);
+  leFerramentasDaFolha(campos, resumo); // ferramentas, estilo de luta e maestrias escritos por extenso
+  leTalentosDaFolha(campos, resumo); // só linhas que são o nome, para não confundir com o texto
+  guardaNotas(leitura);
+  resumo.dv = duvidas;
+  resumo.lido = [resumo.nome, resumo.classes.length, resumo.especie, resumo.bg, resumo.semAt === 6 ? '' : 1, resumo.ca, resumo.pvMax].filter(Boolean).length;
+  return resumo;
 }

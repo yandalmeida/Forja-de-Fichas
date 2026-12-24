@@ -3,8 +3,8 @@
 const linkDaCriacao = (u, i) => location.origin + location.pathname + '#criacao/' + u + '/' + encodeURIComponent(i);
 /* o que a criação usa de outra criação: talento do antecedente e magias próprias da espécie */
 function dependenciasDaCriacao(criacao) {
-  const o = [];
-  if (criacao.tipo === 'bg' && String(criacao.tal || '').startsWith('hb_')) o.push(criacao.tal.slice(3));
+  const achadas = [];
+  if (criacao.tipo === 'bg' && String(criacao.tal || '').startsWith('hb_')) achadas.push(criacao.tal.slice(3));
   if (criacao.tipo === 'esp')
     (criacao.emag || []).forEach(x => {
       const criacao = Object.values(CRIACOES).find(
@@ -18,9 +18,9 @@ function dependenciasDaCriacao(criacao) {
             .trim()
             .toLowerCase() === String(x.n).trim().toLowerCase()
       );
-      if (criacao) o.push(criacao.id);
+      if (criacao) achadas.push(criacao.id);
     });
-  return [...new Set(o)].filter(i => CRIACOES[i] && !CRIACOES[i].deleted);
+  return [...new Set(achadas)].filter(i => CRIACOES[i] && !CRIACOES[i].deleted);
 }
 function marcaCriacao(id, v) {
   const criacao = CRIACOES[id];
@@ -62,32 +62,32 @@ function compartilharCriacaoHTML(id) {
   );
 }
 /* só passa o que a ficha daquele tipo conhece, com o formato certo: dados de outra pessoa não podem quebrar o site */
-function limpaCriacaoRecebida(d) {
-  if (!d || typeof d !== 'object' || !TIPOS[d.tipo]) return null;
-  const M = { ...(d.tipo === 'mon' ? monstroVazio() : {}), ...criacaoNova(d.tipo) },
+function limpaCriacaoRecebida(recebida) {
+  if (!recebida || typeof recebida !== 'object' || !TIPOS[recebida.tipo]) return null;
+  const modelo = { ...(recebida.tipo === 'mon' ? monstroVazio() : {}), ...criacaoNova(recebida.tipo) },
     lista = new Set(['feats', 'rs', 'cl', 'a', 'sk', 'props', 'pw', 'etr', 'nat', 'emag', 'res', 'imu', 'tr', 'ac', 'bo', 're', 'le', 'svP', 'skP', 'skE']),
-    o = { tipo: d.tipo };
-  for (const k in d) {
-    if (['id', 'deleted', 'compartilhada', 'autor', 'deps', 'origem', 'updatedAt', 'user_id'].includes(k) || k.startsWith('__')) continue;
-    const v = d[k],
-      m = M[k];
+    limpa = { tipo: recebida.tipo };
+  for (const chave in recebida) {
+    if (['id', 'deleted', 'compartilhada', 'autor', 'deps', 'origem', 'updatedAt', 'user_id'].includes(chave) || chave.startsWith('__')) continue;
+    const v = recebida[chave],
+      m = modelo[chave];
     if (v == null) continue;
     if (Array.isArray(m) || (m === undefined && Array.isArray(v))) {
-      if (Array.isArray(v)) o[k] = v.slice(0, 200).filter(x => x != null);
+      if (Array.isArray(v)) limpa[chave] = v.slice(0, 200).filter(x => x != null);
     } else if (m && typeof m === 'object') {
-      if (typeof v === 'object' && !Array.isArray(v)) o[k] = v;
+      if (typeof v === 'object' && !Array.isArray(v)) limpa[chave] = v;
     } else if (typeof v === 'object') {
-      if (k === 'dados' || k === 'ef' || (m === undefined && !lista.has(k))) o[k] = v;
-    } else if (typeof v === 'string') o[k] = /^(img|img2|foto)$/.test(k) ? imagemSegura(v) : v.slice(0, 40000);
-    else if (typeof v === 'number' || typeof v === 'boolean') o[k] = v;
+      if (chave === 'dados' || chave === 'ef' || (m === undefined && !lista.has(chave))) limpa[chave] = v;
+    } else if (typeof v === 'string') limpa[chave] = /^(img|img2|foto)$/.test(chave) ? imagemSegura(v) : v.slice(0, 40000);
+    else if (typeof v === 'number' || typeof v === 'boolean') limpa[chave] = v;
   }
-  for (const k of lista) if (o[k] !== undefined && !Array.isArray(o[k]) && Array.isArray(M[k])) delete o[k];
+  for (const k of lista) if (limpa[k] !== undefined && !Array.isArray(limpa[k]) && Array.isArray(modelo[k])) delete limpa[k];
   ['feats', 'rs', 'etr', 'nat', 'emag', 'tr', 'bo', 're', 'le', 'pw'].forEach(k => {
-    if (Array.isArray(o[k])) o[k] = o[k].filter(x => typeof x === 'object');
+    if (Array.isArray(limpa[k])) limpa[k] = limpa[k].filter(x => typeof x === 'object');
   });
-  if (d.tipo === 'mon' && Array.isArray(o.ac)) o.ac = o.ac.filter(x => typeof x === 'object');
-  o.nome = String(o.nome || 'Sem nome').slice(0, 120);
-  return seguro(clone(o));
+  if (recebida.tipo === 'mon' && Array.isArray(limpa.ac)) limpa.ac = limpa.ac.filter(x => typeof x === 'object');
+  limpa.nome = String(limpa.nome || 'Sem nome').slice(0, 120);
+  return seguro(clone(limpa));
 }
 async function crBusca(u, i) {
   const r = await SUPABASE.rpc('criacao_compartilhada', { p_user: u, p_id: i });
@@ -98,7 +98,7 @@ async function crBusca(u, i) {
 }
 const crCopia = (u, i) => Object.values(CRIACOES).find(h => h && !h.deleted && h.origem && h.origem.u === u && h.origem.i === i);
 function verCriacaoHTML(criacao) {
-  const t = (a, b) => (b ? `<p style="margin:8px 0 0"><b>${esc(a)}.</b> ${esc(b)}</p>` : ''),
+  const linha = (a, b) => (b ? `<p style="margin:8px 0 0"><b>${esc(a)}.</b> ${esc(b)}</p>` : ''),
     lista = [];
   if (criacao.tipo === 'mon') {
     const m = { ...monstroVazio(), ...criacao, id: 'cr', at: { ...monstroVazio().at, ...(criacao.at || {}) } };
@@ -106,8 +106,8 @@ function verCriacaoHTML(criacao) {
     return fichaDoMonstroHTML(m);
   }
   if (criacao.img) lista.push(`<img src="${imagemSegura(criacao.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
-  (criacao.feats || []).forEach(x => lista.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
-  (criacao.etr || []).forEach(x => lista.push(t(x.n || '', x.t || ' ')));
+  (criacao.feats || []).forEach(x => lista.push(linha((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
+  (criacao.etr || []).forEach(x => lista.push(linha(x.n || '', x.t || ' ')));
   if (criacao.tipo === 'tab')
     lista.push(
       `<ol style="margin:8px 0 0;padding-left:22px">` +
@@ -118,7 +118,7 @@ function verCriacaoHTML(criacao) {
         `</ol>`
     );
   if (criacao.r) lista.push(`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(criacao.r)}</p>`);
-  if (criacao.uso) lista.push(t('Uso', criacao.uso));
+  if (criacao.uso) lista.push(linha('Uso', criacao.uso));
   return (
     `<div class="cabecr"><h3 style="margin:0">${esc(criacao.nome)}</h3>` +
     `<p class="mute" style="margin:2px 0 0">${esc(TIPOS[criacao.tipo][0])} · ` +
@@ -134,8 +134,8 @@ function verCriacaoHTML(criacao) {
     `</p></div>${lista.join('')}`
   );
 }
-async function abreCriacaoRecebida(u, i) {
-  guardaCriacaoPendente([u, i]);
+async function abreCriacaoRecebida(usuario, i) {
+  guardaCriacaoPendente([usuario, i]);
   if (!window.NUVEM || !window.NUVEM.url) return;
   if (!usuarioLogado) {
     setTimeout(() => {
@@ -150,7 +150,7 @@ async function abreCriacaoRecebida(u, i) {
     return;
   }
   guardaCriacaoPendente(null);
-  if (u === usuarioLogado.id && CRIACOES[i] && !CRIACOES[i].deleted) {
+  if (usuario === usuarioLogado.id && CRIACOES[i] && !CRIACOES[i].deleted) {
     abreJanela(
       verCriacaoHTML({ ...(CRIACOES[i].tipo === 'mon' ? monstroVazio() : {}), ...CRIACOES[i] }) +
         `<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p>` +
@@ -161,23 +161,23 @@ async function abreCriacaoRecebida(u, i) {
   }
   abreJanela('<p class="mute">Carregando a criação…</p>');
   try {
-    const d = await crBusca(u, i),
+    const d = await crBusca(usuario, i),
       h = limpaCriacaoRecebida(d);
     if (!h) throw 0;
-    COMBATE.cr = { u, i, d };
-    const c = crCopia(u, i),
-      novo = c && (+d.updatedAt || 0) > (+c.origem.v || 0),
+    COMBATE.cr = { u: usuario, i, d };
+    const copia = crCopia(usuario, i),
+      novo = copia && (+d.updatedAt || 0) > (+copia.origem.v || 0),
       at = d.autor ? String(d.autor).slice(0, 30) : '';
     abreJanela(
       `${verCriacaoHTML(h)}` +
         `<p class="mute" style="margin:14px 0 0">${at ? `Criação de <b>${esc(at)}</b>. ` : ''}` +
         `<span class="selo s-hb">Homebrew</span>` +
-        (c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : '') +
+        (copia ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : '') +
         `</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px">` +
         `<button class="btn ghost" data-a="fechamodal">Fechar</button>` +
-        (c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : '') +
-        `<button class="btn${c ? '' : ' pri'}"` +
-        ` data-a="crguarda">${c ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button></div>`
+        (copia && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : '') +
+        `<button class="btn${copia ? '' : ' pri'}"` +
+        ` data-a="crguarda">${copia ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button></div>`
     );
   } catch (e) {
     abreJanela(
@@ -187,16 +187,16 @@ async function abreCriacaoRecebida(u, i) {
   }
 }
 async function guardaCriacao(at) {
-  const X = COMBATE.cr;
-  if (!X) return;
+  const recebida = COMBATE.cr;
+  if (!recebida) return;
   const mapa = {},
     poe = async (u, i, d, n) => {
-      const h = limpaCriacaoRecebida(d);
-      if (!h) return null;
+      const limpa = limpaCriacaoRecebida(d);
+      if (!limpa) return null;
       const c = at || n ? crCopia(u, i) : null,
         id = c ? c.id : uid();
       mapa[i] = id;
-      Object.assign(h, { id, updatedAt: Date.now(), origem: { u, i, v: +d.updatedAt || 0, n: String(d.autor || '').slice(0, 30) } });
+      Object.assign(limpa, { id, updatedAt: Date.now(), origem: { u, i, v: +d.updatedAt || 0, n: String(d.autor || '').slice(0, 30) } });
       if (n < 2)
         for (const k of (Array.isArray(d.deps) ? d.deps : []).slice(0, 10)) {
           if (typeof k !== 'string' || mapa[k]) continue;
@@ -204,12 +204,12 @@ async function guardaCriacao(at) {
             await poe(u, k, await crBusca(u, k), n + 1);
           } catch (e) {}
         }
-      if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) h.tal = mapa[h.tal.slice(3)] ? 'hb_' + mapa[h.tal.slice(3)] : '';
-      CRIACOES[id] = h;
+      if (limpa.tipo === 'bg' && String(limpa.tal || '').startsWith('hb_')) limpa.tal = mapa[limpa.tal.slice(3)] ? 'hb_' + mapa[limpa.tal.slice(3)] : '';
+      CRIACOES[id] = limpa;
       enviaCriacao(id);
-      return h;
+      return limpa;
     };
-  const h = await poe(X.u, X.i, X.d, 0);
+  const h = await poe(recebida.u, recebida.i, recebida.d, 0);
   gravaCriacoes();
   registraCriacoes();
   fechaJanela();

@@ -1,4 +1,4 @@
-function escolhasDoNivelHTML(ficha, contas, novo, d, avg, livres) {
+function escolhasDoNivelHTML(ficha, contas, novo, dado, avg, livres) {
   return (
     `<h3>Subir para o nível ${contas.lvl + 1}</h3>\n <div><label for="lu-ci">Em qual classe?</label>` +
     `<select id="lu-ci" data-lu="ci" data-r>` +
@@ -26,11 +26,11 @@ function escolhasDoNivelHTML(ficha, contas, novo, d, avg, livres) {
         `<p class="mute" style="font-size:13px;margin:4px 0 0">Multiclasse exige 13 no atributo principal das duas classes` +
         ` (regra opcional do mestre).</p>`
       : '') +
-    `</div>\n <section><label>Pontos de Vida (d${d} ${comSinal(contas.m.con)} CON)</label><div class="seg">` +
+    `</div>\n <section><label>Pontos de Vida (d${dado} ${comSinal(contas.m.con)} CON)</label><div class="seg">` +
     `<button data-a="luset" data-k="hp" data-v="media"` +
     ` class="${subidaDeNivel.hp === 'media' ? 'on' : ''}">Média: +${Math.max(1, avg + contas.m.con)}</button>` +
     `<button data-a="luset" data-k="hp" data-v="rolar"` +
-    ` class="${subidaDeNivel.hp === 'rolar' ? 'on' : ''}">Rolar d${d}</button>`
+    ` class="${subidaDeNivel.hp === 'rolar' ? 'on' : ''}">Rolar d${dado}</button>`
   );
 }
 function desenhaSubida() {
@@ -42,8 +42,8 @@ function desenhaSubida() {
     nv = novo ? 1 : +cur0.n + 1;
   const needSub = !novo && nv >= REGRAS_DND.subNv(cls, ficha.sis) && !cur0.sk,
     sk = needSub ? subidaDeNivel.sk : cur0 ? cur0.sk : '';
-  const d = CLASSES[cls].d,
-    avg = d / 2 + 1,
+  const dado = CLASSES[cls].d,
+    avg = dado / 2 + 1,
     asi = REGRAS_DND.asiEm(cls, nv, ficha.sis),
     epic = nv === 19 && ficha.sis !== '2014';
   const gains = REGRAS_DND.doNivel(cls, nv, sk, ficha.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
@@ -51,10 +51,10 @@ function desenhaSubida() {
   if (livres.length && !livres.includes(subidaDeNivel.nc)) subidaDeNivel.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
   const attrOpts = sel => ATRIBUTOS.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${ficha.attr[a]})</option>`).join('');
   let html =
-    `${escolhasDoNivelHTML(ficha, contas, novo, d, avg, livres)}</div>\n ` +
+    `${escolhasDoNivelHTML(ficha, contas, novo, dado, avg, livres)}</div>\n ` +
     (subidaDeNivel.hp === 'rolar'
       ? `<div class="row" style="margin-top:8px">` +
-        `<button class="btn sm" data-a="luroll" data-v="${d}">${subidaDeNivel.roll ? 'Rolar de novo' : 'Rolar'}</button>` +
+        `<button class="btn sm" data-a="luroll" data-v="${dado}">${subidaDeNivel.roll ? 'Rolar de novo' : 'Rolar'}</button>` +
         (subidaDeNivel.roll
           ? `<span>Resultado <b>${subidaDeNivel.roll}</b> ${comSinal(contas.m.con)} = <b>+${Math.max(1, subidaDeNivel.roll + contas.m.con)} PV</b></span>`
           : '') +

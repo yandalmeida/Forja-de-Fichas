@@ -10,11 +10,11 @@ function petiscoHTML(ficha, contas) {
   const petiscos = contaDosPetiscos(ficha);
   if (!petiscos) return '';
   ficha.pet = ficha.pet || [];
-  const C = window.COZ,
+  const cozinheiro = window.COZ,
     dc = 8 + contas.pb + contas.m.con,
     r = recursosDaFicha(ficha, contas).find(x => x.id === 'petiscos'),
     left = r ? r.max - Math.min(r.max, +(ficha.res.petiscos || 0)) : 0;
-  const kn = ficha.pet.map(n => C.PET.find(x => x[0] === n)).filter(Boolean);
+  const kn = ficha.pet.map(n => cozinheiro.PET.find(x => x[0] === n)).filter(Boolean);
   return (
     `<div class="card">` +
     `<h3>Petiscos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">CD ${dc}</span></h3>` +
@@ -23,7 +23,7 @@ function petiscoHTML(ficha, contas) {
     `<div style="margin-top:10px">` +
     (kn
       .map(x => {
-        const rl = x[4] ? C.roll(x[4], petiscos.n) : '';
+        const rl = x[4] ? cozinheiro.roll(x[4], petiscos.n) : '';
         return (
           `<div class="wp"><div><b>${esc(x[0])}</b>` +
           (x[2] ? ` <span class="mute" style="font-size:13px">${esc(window.COZ.CLASSES.cozinheiro.sub[x[2]].n)}</span>` : '') +
@@ -40,8 +40,8 @@ function petiscoHTML(ficha, contas) {
 function faceHTML(ficha, c) {
   const cl = ficha.classes.find(x => x.c === 'bruxo' && /^br(14)?_rainha$/.test(x.sk || ''));
   if (!cl) return '';
-  const n = +cl.n,
-    maximo = n >= 9 ? 5 : Math.ceil(n / 2),
+  const nivel = +cl.n,
+    maximo = nivel >= 9 ? 5 : Math.ceil(nivel / 2),
     F2 = window.FACES,
     fc = ficha.face || 'donzela',
     L = F2[fc][1];
@@ -51,7 +51,7 @@ function faceHTML(ficha, c) {
       .map(([k, v]) => `<button class="chip ${fc === k ? 'on' : ''}" data-a="setface" data-v="${k}">${v[0]}</button>`)
       .join('') +
     `</div>\n <p class="mute" style="font-size:14px;margin:8px 0 6px">Magias conhecidas enquanto veste a face` +
-    (n >= 10 ? ' (troca com ação bônus)' : ' (troca ao fim de um descanso)') +
+    (nivel >= 10 ? ' (troca com ação bônus)' : ' (troca ao fim de um descanso)') +
     `:</p>` +
     L.map((m, i) =>
       i > maximo
@@ -61,7 +61,7 @@ function faceHTML(ficha, c) {
     ).join('') +
     `\n ` +
     `<p class="mute" style="font-size:13px;margin:8px 0 0">Doses da Infusão:` +
-    ` ${2 * (n >= 17 ? 4 : n >= 11 ? 3 : n >= 2 ? 2 : 1)} (veja Recursos).</p></div>`
+    ` ${2 * (nivel >= 17 ? 4 : nivel >= 11 ? 3 : nivel >= 2 ? 2 : 1)} (veja Recursos).</p></div>`
   );
 }
 
@@ -108,8 +108,8 @@ function artificeHTML(ficha, c) {
       const a = classe.c === 'artifice' && window.ARTIF.CLASSES.artifice.sub[(classe.sk || '').replace(/^tce(14)?_/, '')],
         S0 = a || REGRAS_DND.subDe(classe),
         tr = S0 && S0.terr,
-        T_ = tr && (tr[ficha.terr] ? ficha.terr : Object.keys(tr)[0]),
-        S = tr ? { n: S0.n, mag: tr[T_] } : S0;
+        terreno = tr && (tr[ficha.terr] ? ficha.terr : Object.keys(tr)[0]),
+        S = tr ? { n: S0.n, mag: tr[terreno] } : S0;
       if (!S || !S.mag) return '';
       const n = +classe.n;
       const rows = Object.entries(S.mag).filter(([l]) => n >= +l);
@@ -137,7 +137,7 @@ function artificeHTML(ficha, c) {
         (tr
           ? `<span class="chips" style="margin-bottom:8px">` +
             Object.keys(tr)
-              .map(t => `<button class="chip ${t === T_ ? 'on' : ''}" data-a="setterr" data-v="${t}">${t}</button>`)
+              .map(t => `<button class="chip ${t === terreno ? 'on' : ''}" data-a="setterr" data-v="${t}">${t}</button>`)
               .join('') +
             `</span>`
           : '') +

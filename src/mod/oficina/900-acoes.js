@@ -100,31 +100,33 @@ Object.assign(act, {
     desenhaEditorDeCriacao();
   },
   hbadd(b) {
-    const k = b.dataset.k;
-    if (criacaoAberta.tipo === 'esp' && ['etr', 'emag', 'nat', 'rs'].includes(k)) {
-      criacaoAberta[k] = criacaoAberta[k] || [];
-      criacaoAberta[k].push(
-        k === 'etr'
+    const chave = b.dataset.k;
+    if (criacaoAberta.tipo === 'esp' && ['etr', 'emag', 'nat', 'rs'].includes(chave)) {
+      criacaoAberta[chave] = criacaoAberta[chave] || [];
+      criacaoAberta[chave].push(
+        chave === 'etr'
           ? { nv: 1, n: '', t: '' }
-          : k === 'emag'
+          : chave === 'emag'
             ? { n: '', nv: 1, u: 'longo', ab: '' }
-            : k === 'nat'
+            : chave === 'nat'
               ? { n: '', dado: '1d6', tipo: 'cortante', attr: 'auto' }
               : { n: '', max: '1', rest: 'longo', roll: '', nv: 1 }
       );
       desenhaEditorDeCriacao();
       return;
     }
-    if (GRUPOS_DE_MONSTRO.some(g => g[0] === k)) {
-      criacaoAberta[k] = criacaoAberta[k] || [];
-      criacaoAberta[k].push(
-        k === 'tr' ? { n: '', t: '' } : { n: '', atk: k === 're' || k === 'le' ? '' : 'auto', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
+    if (GRUPOS_DE_MONSTRO.some(g => g[0] === chave)) {
+      criacaoAberta[chave] = criacaoAberta[chave] || [];
+      criacaoAberta[chave].push(
+        chave === 'tr'
+          ? { n: '', t: '' }
+          : { n: '', atk: chave === 're' || chave === 'le' ? '' : 'auto', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
       );
       desenhaEditorDeCriacao();
       return;
     }
-    criacaoAberta[k].push(
-      k === 'feats'
+    criacaoAberta[chave].push(
+      chave === 'feats'
         ? { nv: criacaoAberta.feats.length ? criacaoAberta.feats[criacaoAberta.feats.length - 1].nv : 3, n: '', t: '' }
         : { n: '', max: '1', rest: 'longo', roll: '', nv: 3 }
     );
@@ -144,22 +146,22 @@ Object.assign(act, {
     desenhaEditorDeCriacao();
   },
   hbsave() {
-    const h = criacaoAberta,
+    const criacao = criacaoAberta,
       err = m => {
         $('#hberr').textContent = m;
       };
-    if (!String(h.nome || '').trim()) return err('Dê um nome.');
-    for (const e of [h.dado, h.up, h.uso].filter(Boolean)) {
+    if (!String(criacao.nome || '').trim()) return err('Dê um nome.');
+    for (const e of [criacao.dado, criacao.up, criacao.uso].filter(Boolean)) {
       try {
         leExpressao(String(e).replace(/\+?mod/g, '+0'));
       } catch (x) {
         return err('Dados inválidos: ' + e);
       }
     }
-    if (h.tipo === 'mon') {
+    if (criacao.tipo === 'mon') {
       for (const g of GRUPOS_DE_MONSTRO) {
-        for (const t of h[g[0]] || []) {
-          const d = danoDoMonstro(h, t);
+        for (const t of criacao[g[0]] || []) {
+          const d = danoDoMonstro(criacao, t);
           if (d) {
             try {
               leExpressao(d);
@@ -171,12 +173,12 @@ Object.assign(act, {
         }
       }
       try {
-        leExpressao(h.pvD || '1');
+        leExpressao(criacao.pvD || '1');
       } catch (x) {
-        return err('Dados de vida inválidos: ' + h.pvD);
+        return err('Dados de vida inválidos: ' + criacao.pvD);
       }
     }
-    for (const r of h.rs || []) {
+    for (const r of criacao.rs || []) {
       if (r.roll) {
         try {
           leExpressao(r.roll);
@@ -185,16 +187,16 @@ Object.assign(act, {
         }
       }
     }
-    if (h.tipo === 'mag') {
-      const o = MAGIAS_DND.porNome[h.nome.trim().toLowerCase()];
-      if (o && !(o.pk === 'hb' && CRIACOES[h.id] && CRIACOES[h.id].nome.trim().toLowerCase() === h.nome.trim().toLowerCase()))
+    if (criacao.tipo === 'mag') {
+      const o = MAGIAS_DND.porNome[criacao.nome.trim().toLowerCase()];
+      if (o && !(o.pk === 'hb' && CRIACOES[criacao.id] && CRIACOES[criacao.id].nome.trim().toLowerCase() === criacao.nome.trim().toLowerCase()))
         return err('Já existe uma magia com esse nome.');
     }
-    h.nome = h.nome.trim();
-    h.updatedAt = Date.now();
-    CRIACOES[h.id] = clone(h);
+    criacao.nome = criacao.nome.trim();
+    criacao.updatedAt = Date.now();
+    CRIACOES[criacao.id] = clone(criacao);
     gravaCriacoes();
-    enviaCriacao(h.id);
+    enviaCriacao(criacao.id);
     registraCriacoes();
     fechaJanela();
     criacaoAberta = null;
@@ -205,22 +207,22 @@ Object.assign(act, {
   },
   ftokpick(botao) {
     const id = botao.dataset.id;
-    let u = '';
+    let endereco = '';
     if (botao.dataset.h) {
       const h = CRIACOES[botao.dataset.h];
-      u = (h && h.img) || '';
+      endereco = (h && h.img) || '';
     } else {
       const x = TOKENS_GENERICOS[+botao.dataset.g];
-      if (x) u = imagemGenerica(x);
+      if (x) endereco = imagemGenerica(x);
     }
-    if (!u) return;
+    if (!endereco) return;
     const al = botao.dataset.alvo || '';
     abreJanela(tokenDaFichaEditorHTML(id));
     mudaTokenDaFicha(id, f => {
       if (al.startsWith('pv:')) {
         const x = (f.tokPv || [])[+al.slice(3)];
-        if (x) x.img = u;
-      } else f.tokImg = u;
+        if (x) x.img = endereco;
+      } else f.tokImg = endereco;
     });
   },
   ftokpvadd(b) {

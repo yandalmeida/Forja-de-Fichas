@@ -1,6 +1,6 @@
 function cpRegistraPnj(criacao, k, n) {
   if (criacao.tipo === 'cpr_pnj' && window.CPR_INI) {
-    const N = (v, a, b, d) => {
+    const entre = (v, a, b, d) => {
       v = Math.round(+v);
       return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
     };
@@ -8,18 +8,18 @@ function cpRegistraPnj(criacao, k, n) {
       k,
       n,
       nivel: ['capanga', 'tenente', 'mini', 'chefe'].includes(criacao.nivel) ? criacao.nivel : 'capanga',
-      pv: N(criacao.pv, 1, 999, 20),
-      pb: { cab: N(criacao.pbc, 0, 30, 0), corpo: N(criacao.pb, 0, 30, 0) },
-      at: { ref: N(criacao.ref, 0, 20, 6), mov: N(criacao.mov, 0, 20, 4) },
-      esq: N(criacao.esq, 0, 40, 0),
-      ...(+criacao.aut > 0 ? { aut: N(criacao.aut, 0, 40, 0) } : {}),
+      pv: entre(criacao.pv, 1, 999, 20),
+      pb: { cab: entre(criacao.pbc, 0, 30, 0), corpo: entre(criacao.pb, 0, 30, 0) },
+      at: { ref: entre(criacao.ref, 0, 20, 6), mov: entre(criacao.mov, 0, 20, 4) },
+      esq: entre(criacao.esq, 0, 40, 0),
+      ...(+criacao.aut > 0 ? { aut: entre(criacao.aut, 0, 40, 0) } : {}),
       armas: (Array.isArray(criacao.armas) ? criacao.armas : []).slice(0, 4).map(w => ({
         n: String(w.n || 'Arma').slice(0, 60),
         tp: String(w.tp || 'pistola'),
         dano: String(w.dano || '2d6').slice(0, 20),
-        base: N(w.base, 0, 40, 10),
-        cdt: N(w.cdt, 1, 9, 1),
-        ...(+w.cap > 0 ? { cap: N(w.cap, 1, 999, 1), mun: N(w.cap, 1, 999, 1) } : {}),
+        base: entre(w.base, 0, 40, 10),
+        cdt: entre(w.cdt, 1, 9, 1),
+        ...(+w.cap > 0 ? { cap: entre(w.cap, 1, 999, 1), mun: entre(w.cap, 1, 999, 1) } : {}),
         ...(w.tags
           ? {
               tags: String(w.tags)
@@ -60,12 +60,12 @@ function cpRegistraCriacoes() {
   CPR.QUICKHACKS = CPR.QH0.slice();
   Object.values(CRIACOES).forEach(criacao => {
     if (!criacao || criacao.deleted || !String(criacao.tipo).startsWith('cpr_')) return;
-    const k = 'hb_' + criacao.id,
-      n = (criacao.nome || 'Sem nome').trim() + ' ✦';
+    const chave = 'hb_' + criacao.id,
+      nome = (criacao.nome || 'Sem nome').trim() + ' ✦';
     if (criacao.tipo === 'cpr_arma')
       CPR.ARMAS.push([
-        k,
-        n,
+        chave,
+        nome,
         criacao.dano || '2d6',
         +criacao.cap ? String(+criacao.cap) : '',
         Math.max(1, +criacao.cdt || 1),
@@ -76,11 +76,11 @@ function cpRegistraCriacoes() {
         criacao.esp || ''
       ]);
     if (criacao.tipo === 'cpr_armd')
-      CPR.ARMAD.push([k, n, Math.max(0, Math.min(30, +criacao.pb || 0)), -Math.abs(+criacao.pen || 0), Math.max(0, +criacao.custo || 0)]);
+      CPR.ARMAD.push([chave, nome, Math.max(0, Math.min(30, +criacao.pb || 0)), -Math.abs(+criacao.pen || 0), Math.max(0, +criacao.custo || 0)]);
     if (criacao.tipo === 'cpr_cyber')
       CPR.CYBER.push([
-        k,
-        n,
+        chave,
+        nome,
         PARTES.includes(criacao.parte) ? criacao.parte : 'Outro',
         criacao.inst || 'Clínica',
         Math.max(0, +criacao.custo || 0),
@@ -88,9 +88,9 @@ function cpRegistraCriacoes() {
         criacao.dado || '',
         criacao.tx || ''
       ]);
-    if (criacao.tipo === 'cpr_item') CPR.ITENS.push([k, n, Math.max(0, +criacao.custo || 0), criacao.tx || '']);
-    if (criacao.tipo === 'cpr_qh') CPR.QUICKHACKS.push([n, [6, 8, 10, 12].includes(+criacao.dv) ? +criacao.dv : 6, criacao.tx || '', k]);
-    cpRegistraPnj(criacao, k, n);
+    if (criacao.tipo === 'cpr_item') CPR.ITENS.push([chave, nome, Math.max(0, +criacao.custo || 0), criacao.tx || '']);
+    if (criacao.tipo === 'cpr_qh') CPR.QUICKHACKS.push([nome, [6, 8, 10, 12].includes(+criacao.dv) ? +criacao.dv : 6, criacao.tx || '', chave]);
+    cpRegistraPnj(criacao, chave, nome);
   });
   if (typeof cpDataPoolInvalida === 'function') cpDataPoolInvalida();
 }

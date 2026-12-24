@@ -21,11 +21,11 @@ const maximoDaExpressao = e => {
   }
 };
 function temporarioFontes(ficha, contas) {
-  const o = [],
+  const fontes = [],
     nb = (ficha.classes.find(x => x.c === 'bruxo') || {}).n || 0,
     v14 = ficha.sis === '2014';
   if (+nb >= 3 && ficha.classes.some(x => x.c === 'bruxo' && /corruptor$/.test(x.sk || '')))
-    o.push({
+    fontes.push({
       k: 'sombrio',
       n: 'Bênção do Sombrio',
       v: Math.max(1, contas.m.car + +nb),
@@ -39,11 +39,11 @@ function temporarioFontes(ficha, contas) {
       const d = MAGIAS_DND.porNome[n.toLowerCase()];
       if (d && d.kind === 'TEMP' && d.dado) {
         const mx = !!x.fx.magMax;
-        o.push({ k: 'inv_' + n, n: n + ' (' + x.n + ')', v: mx ? maximoDaExpressao(d.dado) : null, e: mx ? null : d.dado, ic: '🛡' });
+        fontes.push({ k: 'inv_' + n, n: n + ' (' + x.n + ')', v: mx ? maximoDaExpressao(d.dado) : null, e: mx ? null : d.dado, ic: '🛡' });
       }
     });
   });
-  return o;
+  return fontes;
 }
 function temporarioFontesHTML(f, c) {
   const L = temporarioFontes(f, c);

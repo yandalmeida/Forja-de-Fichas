@@ -3,7 +3,7 @@ let relogioDeDesfazer = null,
 let refazerPendente = null;
 function desfaz(msg, fn, ms, bt) {
   if (bt === 'Refazer' && SESSAO) {
-    const f0 = fn;
+    const muda = fn;
     refazerPendente = {
       t: Date.now(),
       sid: SESSAO.id,
@@ -17,7 +17,7 @@ function desfaz(msg, fn, ms, bt) {
         .replace(/&amp;/g, '&'),
       fn: () => {
         refazerPendente = null;
-        f0();
+        muda();
       }
     };
     fn = refazerPendente.fn;

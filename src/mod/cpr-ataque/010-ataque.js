@@ -182,8 +182,8 @@ function cpJanelaDeAtaqueHTML(pre) {
   if (!src) return semAtacanteHTML();
   const rede = cpPelaNet(src),
     pnj = !src.membro,
-    WS = pnj ? (src.dados || {}).armas || [] : [],
-    W0 = WS[pre && pre.w != null ? pre.w : 0] || null,
+    armasDoPnj = pnj ? (src.dados || {}).armas || [] : [],
+    W0 = armasDoPnj[pre && pre.w != null ? pre.w : 0] || null,
     armas = pnj
       ? []
       : ficha && ehCpr(ficha)
@@ -212,7 +212,7 @@ function cpJanelaDeAtaqueHTML(pre) {
       ? `<div class="cpatqh">Alvo${alvos.length > 1 ? 's' : ''}</div><ul class="cpatqa">${alvoTx}</ul>`
       : '<div class="info" style="margin:0 0 10px">Marque o alvo no mapa primeiro: toque no token e use 🎯.</div>') +
     `\n ` +
-    (rede ? cpRedeArmasHTML(src, WS, W0, ficha) : pnj && WS.length ? armasDoPnjHTML(pre, WS, W0) : '') +
+    (rede ? cpRedeArmasHTML(src, armasDoPnj, W0, ficha) : pnj && armasDoPnj.length ? armasDoPnjHTML(pre, armasDoPnj, W0) : '') +
     `\n ` +
     (pnj
       ? armaDoPnjHTML(pre, src, rede, W0, dvTx, um)
@@ -242,10 +242,10 @@ function cpJanelaDeAtaqueHTML(pre) {
   );
 }
 function cpAlvoNoAlcance(src, modo, arma, dvDe, alvo) {
-  const m = cpMetros(src, alvo),
+  const metros = cpMetros(src, alvo),
     cc = !!CP_CORPO_A_CORPO[arma.tp];
   if (cc && quadradosEntre(src, alvo) > 1) {
-    avisaNaMesa(infoDoToken(alvo).nome + ' está a ' + m + ' m: corpo a corpo só alcança 2 m.');
+    avisaNaMesa(infoDoToken(alvo).nome + ' está a ' + metros + ' m: corpo a corpo só alcança 2 m.');
     return false;
   }
   if (!cc && !dvDe(alvo)) {
@@ -260,7 +260,7 @@ function cpAlvoNoAlcance(src, modo, arma, dvDe, alvo) {
               ? ' do arremesso (25 m)'
               : ' da ' + arma.n) +
         ' (' +
-        m +
+        metros +
         ' m).'
     );
     return false;

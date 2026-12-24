@@ -34,19 +34,19 @@ function barraDoCelularHTML(ficha, contas) {
   if (!telaPequena.matches) return '';
   const p = Math.max(0, Math.min(100, contas.pv ? (ficha.pv.atual / contas.pv) * 100 : 0)),
     ex = BOTOES_DO_CELULAR.find(x => x[0] === abaDaFicha),
-    b = (k, ic, n) =>
+    botao = (k, ic, n) =>
       `<button data-a="tab" data-v="${k}"` +
       ` class="${abaDaFicha === k ? 'on' : ''}"${abaDaFicha === k ? ' aria-current="page"' : ''}>` +
       `<span class="ic">${ic}</span>${n}</button>`;
   return (
-    `<div class="fbar"><div class="fbmais" hidden>${BOTOES_DO_CELULAR.map(x => b(...x)).join('')}</div><div class="fbtopo">` +
+    `<div class="fbar"><div class="fbmais" hidden>${BOTOES_DO_CELULAR.map(x => botao(...x)).join('')}</div><div class="fbtopo">` +
     `<button class="fbpv" data-a="tab" data-v="combate"` +
     ` aria-label="Pontos de Vida ${ficha.pv.atual} de ${contas.pv}. Abrir Combate">` +
     `<b>PV ${ficha.pv.atual}/${contas.pv}${+ficha.pv.temp ? ` <em>+${+ficha.pv.temp}</em>` : ''}</b><i>` +
     `<u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%"></u></i>` +
     `<b>CA ${contas.ca}</b></button>${dadoDaBarraHTML()}</div>` +
     `<nav aria-label="Partes da` +
-    ` ficha">${b('geral', '🎲', 'Atributos')}${b('combate', '⚔', 'Combate')}${b('magias', '✨', termoDoModo('magias', ficha))}${b('inv', '🎒', 'Inventário')}` +
+    ` ficha">${botao('geral', '🎲', 'Atributos')}${botao('combate', '⚔', 'Combate')}${botao('magias', '✨', termoDoModo('magias', ficha))}${botao('inv', '🎒', 'Inventário')}` +
     `<button data-a="fbmais" class="${ex ? 'on' : ''}" aria-expanded="false">` +
     `<span class="ic">${ex ? ex[1] : '☰'}</span>${ex ? (ex[0] === 'carac' ? 'Caract.' : ex[2]) : 'Mais'}</button></nav>` +
     `</div>`
@@ -66,9 +66,9 @@ document.addEventListener('click', evento => {
 const colunasEquilibradas = {};
 function equilibra(raiz) {
   if (!raiz) return;
-  raiz.querySelectorAll('.cols:not(.cols1)').forEach(C => {
-    if (C.children.length !== 2 || getComputedStyle(C).gridTemplateColumns.split(' ').length < 2) return;
-    [...C.children].forEach(x => {
+  raiz.querySelectorAll('.cols:not(.cols1)').forEach(colunas => {
+    if (colunas.children.length !== 2 || getComputedStyle(colunas).gridTemplateColumns.split(' ').length < 2) return;
+    [...colunas.children].forEach(x => {
       if (x.classList.contains('card')) {
         const elemento = document.createElement('div');
         elemento.className = 'grid';
@@ -76,23 +76,23 @@ function equilibra(raiz) {
         elemento.append(x);
       }
     });
-    const [a, b] = C.children,
+    const [esquerda, direita] = colunas.children,
       nome = x => {
         const t = x.querySelector('h3');
         return (t ? t.textContent : x.textContent).trim().slice(0, 24);
       },
       alt = x => x.offsetHeight;
     const k = view + '|' + idDaFichaAberta + '|' + abaDaFicha,
-      ass = [...a.children].map(nome).join('~') + '#' + [...b.children].map(nome).join('~');
-    let m = colunasEquilibradas[k];
-    if (!m || m.ass !== ass) {
-      m = colunasEquilibradas[k] = { ass, de: alt(a) >= alt(b) ? 0 : 1, q: [] };
-      const D = C.children[m.de],
-        P = C.children[1 - m.de],
+      ass = [...esquerda.children].map(nome).join('~') + '#' + [...direita.children].map(nome).join('~');
+    let guardado = colunasEquilibradas[k];
+    if (!guardado || guardado.ass !== ass) {
+      guardado = colunasEquilibradas[k] = { ass, de: alt(esquerda) >= alt(direita) ? 0 : 1, q: [] };
+      const D = colunas.children[guardado.de],
+        outra = colunas.children[1 - guardado.de],
         ord = [...D.children];
       for (let v = 0; v < 12; v++) {
         const hd = alt(D),
-          hp = alt(P);
+          hp = alt(outra);
         let mel = null,
           mh = hd - 40;
         [...D.children].slice(1).forEach(x => {
@@ -104,20 +104,20 @@ function equilibra(raiz) {
           }
         });
         if (!mel) break;
-        m.q.push(ord.indexOf(mel));
-        poeCol(P, mel, ord, m.q);
+        guardado.q.push(ord.indexOf(mel));
+        poeCol(outra, mel, ord, guardado.q);
       }
     } else {
-      const D = C.children[m.de],
-        P = C.children[1 - m.de],
+      const D = colunas.children[guardado.de],
+        P = colunas.children[1 - guardado.de],
         ord = [...D.children];
-      m.q.forEach((i, j) => ord[i] && poeCol(P, ord[i], ord, m.q.slice(0, j + 1)));
+      guardado.q.forEach((i, j) => ord[i] && poeCol(P, ord[i], ord, guardado.q.slice(0, j + 1)));
     }
     /* sobra pequena: o último bloco da coluna mais curta estica e as duas terminam na mesma linha */
-    const ha = alt(a),
-      hb = alt(b),
+    const ha = alt(esquerda),
+      hb = alt(direita),
       d = Math.abs(ha - hb),
-      u = (ha < hb ? a : b).lastElementChild;
+      u = (ha < hb ? esquerda : direita).lastElementChild;
     if (d > 1 && d < 260 && u && u.classList.contains('card')) u.style.minHeight = u.offsetHeight + d + 'px';
   });
 }

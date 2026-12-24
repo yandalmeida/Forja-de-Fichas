@@ -1,32 +1,32 @@
 function desenhaTalentoNovo() {
-  const T = talentoNovo;
+  const talento = talentoNovo;
   abreJanela(
     `<h3>Novo talento homebrew</h3><div class="f2" style="margin:0 0 10px"><div><label for="hbt-n">Nome</label>` +
-      `<input id="hbt-n" data-hbt="nome" value="${esc(T.nome)}" placeholder="Ex.: Mestre das Sombras"></div>\n ` +
+      `<input id="hbt-n" data-hbt="nome" value="${esc(talento.nome)}" placeholder="Ex.: Mestre das Sombras"></div>\n ` +
       `<div><label for="hbt-c">Categoria</label><select id="hbt-c" data-hbt="cat">` +
       Object.entries(CATEGORIA_DE_TALENTO)
         .filter(([k]) => !['sombria', 'marca', 'pacto'].includes(k))
-        .map(([k, n]) => `<option value="${k}"${T.cat === k ? ' selected' : ''}>${n}</option>`)
+        .map(([k, n]) => `<option value="${k}"${talento.cat === k ? ' selected' : ''}>${n}</option>`)
         .join('') +
       `</select></div>\n <div><label for="hbt-a">+1 em atributo</label><select id="hbt-a" data-hbt="a">` +
       `<option value="">Nenhum</option>` +
-      `<option value="todos"${T.a === 'todos' ? ' selected' : ''}>À escolha (qualquer)</option>` +
-      ATRIBUTOS.map(a => `<option value="${a}"${T.a === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+      `<option value="todos"${talento.a === 'todos' ? ' selected' : ''}>À escolha (qualquer)</option>` +
+      ATRIBUTOS.map(a => `<option value="${a}"${talento.a === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
       `</select></div></div>\n <label for="hbt-r">Descrição</label>` +
-      `<textarea id="hbt-r" data-hbt="r" style="min-height:80px" placeholder="O que o talento faz">${esc(T.r)}</textarea>\n ` +
-      `<label style="margin-top:12px">Proficiência em perícias (${T.sk.length}/3)</label><div class="chips">` +
+      `<textarea id="hbt-r" data-hbt="r" style="min-height:80px" placeholder="O que o talento faz">${esc(talento.r)}</textarea>\n ` +
+      `<label style="margin-top:12px">Proficiência em perícias (${talento.sk.length}/3)</label><div class="chips">` +
       TODAS_AS_PERICIAS.map(
         k =>
-          `<button class="chip ${T.sk.includes(k) ? 'on' : ''}" data-a="hbtsk"` +
-          ` data-v="${k}" ${!T.sk.includes(k) && T.sk.length >= 3 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
+          `<button class="chip ${talento.sk.includes(k) ? 'on' : ''}" data-a="hbtsk"` +
+          ` data-v="${k}" ${!talento.sk.includes(k) && talento.sk.length >= 3 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
       ).join('') +
       `</div>\n <label style="margin-top:12px">Bônus automáticos</label><div class="chips">` +
-      `<button class="chip ${T.ini ? 'on' : ''}" data-a="hbtset" data-k="ini"` +
-      ` data-v="${T.ini ? '' : '1'}">+PB na iniciativa</button>\n ` +
+      `<button class="chip ${talento.ini ? 'on' : ''}" data-a="hbtset" data-k="ini"` +
+      ` data-v="${talento.ini ? '' : '1'}">+PB na iniciativa</button>\n ` +
       [0, 1, 2]
         .map(
           v =>
-            `<button class="chip ${+T.pvn === v ? 'on' : ''}" data-a="hbtset" data-k="pvn"` +
+            `<button class="chip ${+talento.pvn === v ? 'on' : ''}" data-a="hbtset" data-k="pvn"` +
             ` data-v="${v}">${v ? '+' + v + ' PV por nível' : 'Sem PV extra'}</button>`
         )
         .join('') +
@@ -34,20 +34,20 @@ function desenhaTalentoNovo() {
       [0, 1.5, 3]
         .map(
           v =>
-            `<button class="chip ${+T.desl === v ? 'on' : ''}" data-a="hbtset" data-k="desl" data-v="${v}">` +
+            `<button class="chip ${+talento.desl === v ? 'on' : ''}" data-a="hbtset" data-k="desl" data-v="${v}">` +
             (v ? '+' + String(v).replace('.', ',') + ' m' : 'Deslocamento normal') +
             `</button>`
         )
         .join('') +
       `\n ` +
       [0, 1]
-        .map(v => `<button class="chip ${+T.ca === v ? 'on' : ''}" data-a="hbtset" data-k="ca" data-v="${v}">${v ? '+1 CA' : 'Sem CA extra'}</button>`)
+        .map(v => `<button class="chip ${+talento.ca === v ? 'on' : ''}" data-a="hbtset" data-k="ca" data-v="${v}">${v ? '+1 CA' : 'Sem CA extra'}</button>`)
         .join('') +
       `\n ` +
       [0, 5]
         .map(
           v =>
-            `<button class="chip ${+T.pas === v ? 'on' : ''}" data-a="hbtset" data-k="pas"` +
+            `<button class="chip ${+talento.pas === v ? 'on' : ''}" data-a="hbtset" data-k="pas"` +
             ` data-v="${v}">${v ? '+5 Percepção passiva' : 'Passiva normal'}</button>`
         )
         .join('') +

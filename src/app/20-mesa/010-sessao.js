@@ -172,32 +172,32 @@ function leAlmanaque() {
   ALMANAQUE.Lcp = cp;
   ALMANAQUE.ab.clear();
   const lista = [];
-  let g = '',
+  let grupo = '',
     ic = '',
-    e = null;
+    entrada = null;
   almanaqueTexto()
     .split('\n')
-    .forEach(l => {
-      if (l.startsWith('## ')) {
-        [g, ic] = l.slice(3).split('|');
+    .forEach(linha => {
+      if (linha.startsWith('## ')) {
+        [grupo, ic] = linha.slice(3).split('|');
         return;
       }
-      if (l.startsWith('# ')) {
-        const [n, k] = l.slice(2).split(' ~ ');
-        e = { i: lista.length, n, k: k || '', g, ic, tx: [], ver: [] };
-        lista.push(e);
+      if (linha.startsWith('# ')) {
+        const [n, k] = linha.slice(2).split(' ~ ');
+        entrada = { i: lista.length, n, k: k || '', g: grupo, ic, tx: [], ver: [] };
+        lista.push(entrada);
         return;
       }
-      if (!e || !l.trim()) return;
-      if (l.startsWith('> ')) {
-        e.ver = l
+      if (!entrada || !linha.trim()) return;
+      if (linha.startsWith('> ')) {
+        entrada.ver = linha
           .slice(2)
           .split(';')
           .map(x => x.trim());
         return;
       }
-      const m = l.match(/^@(14|24) (.*)$/);
-      e.tx.push(m ? [m[1], m[2]] : ['', l]);
+      const m = linha.match(/^@(14|24) (.*)$/);
+      entrada.tx.push(m ? [m[1], m[2]] : ['', linha]);
     });
   lista.forEach(e => {
     e.bn = tiraAcentos(e.n);
@@ -220,8 +220,8 @@ function leAlmanaque() {
 }
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
 const negritoHTML = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-function almanaqueCorpo(e, edicao) {
-  const lista = e.tx.filter(x => !x[0] || x[0] === edicao);
+function almanaqueCorpo(entrada, edicao) {
+  const lista = entrada.tx.filter(x => !x[0] || x[0] === edicao);
   let html = '',
     ul = 0,
     tb = null;
@@ -238,10 +238,10 @@ function almanaqueCorpo(e, edicao) {
       tb = null;
     }
   };
-  lista.forEach(([q, l]) => {
-    if (l.startsWith('|')) {
+  lista.forEach(([q, linha]) => {
+    if (linha.startsWith('|')) {
       if (ul) fim();
-      const r = l
+      const r = linha
         .split('|')
         .slice(1, -1)
         .map(x => x.trim());
@@ -250,25 +250,26 @@ function almanaqueCorpo(e, edicao) {
       return;
     }
     if (tb) fim();
-    if (l.startsWith('- ')) {
+    if (linha.startsWith('- ')) {
       if (!ul) {
         html += '<ul>';
         ul = 1;
       }
-      html += `<li>${negritoHTML(l.slice(2))}</li>`;
+      html += `<li>${negritoHTML(linha.slice(2))}</li>`;
       return;
     }
     fim();
-    html += `<p>${negritoHTML(l)}</p>`;
+    html += `<p>${negritoHTML(linha)}</p>`;
   });
   fim();
-  if (e.dif && !almanaqueEhSw5e())
+  if (entrada.dif && !almanaqueEhSw5e())
     html +=
       `<p class="almd">Texto das regras de 20${edicao}. ` +
       `<button class="almln" data-a="almed"` +
       ` data-v="${edicao === '24' ? '14' : '24'}">Ver como é em 20${edicao === '24' ? '14' : '24'}</button></p>`;
-  if (e.ver.length)
-    html += `<p class="almv">Veja também: ` + e.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ') + `</p>`;
+  if (entrada.ver.length)
+    html +=
+      `<p class="almv">Veja também: ` + entrada.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ') + `</p>`;
   return html;
 }
 /* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */
@@ -281,10 +282,10 @@ let mesaImagemSemTitulo = false,
   abaDaSessao = 'mesa',
   imagensAbertas = {},
   temaNovoDaMesa = {};
-function comprimeImagem(file, max, q) {
+function comprimeImagem(file, max, qualidade) {
   return new Promise((ok, no) => {
-    const r = new FileReader();
-    r.onload = () => {
+    const leitor = new FileReader();
+    leitor.onload = () => {
       const im = new Image();
       im.onload = () => {
         const sc = Math.min(1, max / Math.max(im.width, im.height)),
@@ -295,13 +296,13 @@ function comprimeImagem(file, max, q) {
         cx.fillStyle = '#fff';
         cx.fillRect(0, 0, elemento.width, elemento.height);
         cx.drawImage(im, 0, 0, elemento.width, elemento.height);
-        ok(elemento.toDataURL('image/jpeg', q));
+        ok(elemento.toDataURL('image/jpeg', qualidade));
       };
       im.onerror = () => no(new Error('Não foi possível abrir essa imagem.'));
-      im.src = r.result;
+      im.src = leitor.result;
     };
-    r.onerror = () => no(r.error);
-    r.readAsDataURL(file);
+    leitor.onerror = () => no(leitor.error);
+    leitor.readAsDataURL(file);
   });
 }
 const tiraAcentos = t =>

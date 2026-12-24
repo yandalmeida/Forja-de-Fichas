@@ -250,8 +250,8 @@ async function puxaMembros() {
       if (g && !g.pvPub && !soLeitura) salvaFicha(g);
     } catch (e) {}
   }, 50); /* ficha sem o resumo de PV: grava uma vez para os colegas verem a barra */
-  const L = Array.isArray(resposta.data) ? resposta.data : [];
-  if (!TV && !L.some(m => m.user_id === usuarioLogado.id)) {
+  const linhas = Array.isArray(resposta.data) ? resposta.data : [];
+  if (!TV && !linhas.some(m => m.user_id === usuarioLogado.id)) {
     const n = SESSAO.nome;
     mesaFechaLocal();
     avisaNaMesa('A sessão “' + n + '” foi encerrada ou você saiu dela.');
@@ -259,23 +259,23 @@ async function puxaMembros() {
     return;
   }
   /* a ficha do banco pode ser mais velha que o último aviso de PV e concentração */
-  L.forEach(m => {
+  linhas.forEach(m => {
     const x = PV_REGISTRADO.get(m.user_id);
     if (x && m.ficha && Date.now() - x.t < 4000) {
       pvForcadoAplica(m.ficha, x.p);
       delete fichasEmCache[m.user_id];
     }
   });
-  membrosDaMesa = L;
+  membrosDaMesa = linhas;
   if (view === 'sessao') desenhaMesa(true);
   setTimeout(publicaAuras, 0);
 }
-function publicaNaMesa(r) {
+function publicaNaMesa(rolagem) {
   if (!SESSAO || !usuarioLogado || soLeitura) return;
   const f = view === 'ficha' && fichaAberta() ? fichaAberta() : null,
     mf = (membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id,
     pn = f ? f.nome : (fichas[mf] && fichas[mf].nome) || '';
-  const det = String(r.det || '')
+  const det = String(rolagem.det || '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
@@ -287,10 +287,10 @@ function publicaNaMesa(r) {
       user_id: usuarioLogado.id,
       nick: meuApelido(),
       personagem: pn,
-      label: String(r.label || '').slice(0, 120),
-      total: String(r.total),
+      label: String(rolagem.label || '').slice(0, 120),
+      total: String(rolagem.total),
       det,
-      nat: r.nat === 20 || r.isCrit ? 20 : r.nat === 1 ? 1 : null,
+      nat: rolagem.nat === 20 || rolagem.isCrit ? 20 : rolagem.nat === 1 ? 1 : null,
       secreta: !!mesaSecreto
     })
   )
@@ -356,13 +356,13 @@ function mesaBloqueioHTML() {
     : '';
 }
 /* cartão de um jogador de Cyberpunk na aba Mesa */
-function cpMesaCard(membro, ficha, c) {
+function cpMesaCard(membro, ficha, contas) {
   const eu = membro.user_id === usuarioLogado.id,
     mestre = membro.user_id === SESSAO.mestre,
     pv = +ficha.pv.atual || 0,
     A = ficha.cp.armad,
     pb = p => (A[p] && A[p].k ? A[p].pbAt : 0),
-    fer = c.ferido === 'mortal' ? 'Mortalmente ferido' : c.ferido === 'grave' ? 'Gravemente ferido' : '';
+    fer = contas.ferido === 'mortal' ? 'Mortalmente ferido' : contas.ferido === 'grave' ? 'Gravemente ferido' : '';
   return (
     `<div class="card" style="margin:0;` +
     (corDoTema(ficha) ? 'border-left:4px solid ' + corDoTema(ficha) : '') +
@@ -379,11 +379,11 @@ function cpMesaCard(membro, ficha, c) {
         `</div>`
       : '') +
     `\n <div class="meta" style="margin-top:6px">${esc(cpLinha(ficha))}</div>` +
-    `<div class="cpmcs"><span class="pv">PV ${pv}/${c.pv}</span>` +
+    `<div class="cpmcs"><span class="pv">PV ${pv}/${contas.pv}</span>` +
     `<span title="Poder de bloqueio da armadura (cabeça/corpo)">PB ${pb('cabeca')}/${pb('corpo')}</span>` +
-    `<span>REF ${c.at.ref}</span><span>Hum. ${c.hum}</span></div>\n ` +
+    `<span>REF ${contas.at.ref}</span><span>Hum. ${contas.hum}</span></div>\n ` +
     `<div class="hpbar" style="margin:6px 0 0">` +
-    `<i style="width:${Math.max(0, Math.min(100, (pv / Math.max(1, c.pv)) * 100))}` +
+    `<i style="width:${Math.max(0, Math.min(100, (pv / Math.max(1, contas.pv)) * 100))}` +
     `%;background:${fer ? 'var(--acc)' : 'var(--sup)'}"></i></div>` +
     (fer ? `<div class="meta" style="margin-top:6px;color:var(--acc);font-weight:700">${fer}</div>` : '') +
     `\n <div class="row" style="gap:6px;margin-top:8px">` +
@@ -401,68 +401,68 @@ function abaMesaHTML() {
   return listaDaAbaMesa() + (mesaEhCyberpunk(SESSAO) ? cpNetMesaCard() : '') + mesaBloqueioHTML();
 }
 function listaDaAbaMesa() {
-  const RG_ = regrasDaMesa();
+  const regras = regrasDaMesa();
   return membrosDaMesa
     .map(membro => {
-      let f = null,
-        c = null;
+      let ficha = null,
+        contas = null;
       try {
         if (membro.ficha && !membro.ficha.deleted) {
-          f = arrumaFicha(clone(membro.ficha));
-          if (mundoDe(f) !== mundoDaMesa(SESSAO)) f = null;
-          else c = ehCpr(f) ? cpCalcula(f) : calcula(f);
+          ficha = arrumaFicha(clone(membro.ficha));
+          if (mundoDe(ficha) !== mundoDaMesa(SESSAO)) ficha = null;
+          else contas = ehCpr(ficha) ? cpCalcula(ficha) : calcula(ficha);
         }
       } catch (e) {
-        f = null;
+        ficha = null;
       }
-      if (f && ehCpr(f)) return cpMesaCard(membro, f, c);
+      if (ficha && ehCpr(ficha)) return cpMesaCard(membro, ficha, contas);
       const eu = membro.user_id === usuarioLogado.id,
         mestre = membro.user_id === SESSAO.mestre,
-        pv = c ? Math.max(0, +f.pv.atual || 0) : 0,
+        pv = contas ? Math.max(0, +ficha.pv.atual || 0) : 0,
         cd = membro.card || {},
-        foto = f ? f.foto : imagemSegura(cd.foto),
-        av = c && RG_ && (eu || SESSAO.souMestre) ? regraAvisos(f, c, membro.user_id) : [],
-        alvo = c ? nivelLiberado(membro.user_id) : null;
+        foto = ficha ? ficha.foto : imagemSegura(cd.foto),
+        av = contas && regras && (eu || SESSAO.souMestre) ? regraAvisos(ficha, contas, membro.user_id) : [],
+        alvo = contas ? nivelLiberado(membro.user_id) : null;
       return (
         `<div class="card" style="margin:0;` +
-        (f && corDoTema(f) ? 'border-left:4px solid ' + corDoTema(f) : '') +
+        (ficha && corDoTema(ficha) ? 'border-left:4px solid ' + corDoTema(ficha) : '') +
         `"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">` +
         (foto
           ? imagemDaFoto(
-              f || {},
-              `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${(f && corDoAnel(f)) || 'transparent'}`,
+              ficha || {},
+              `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${(ficha && corDoAnel(ficha)) || 'transparent'}`,
               '',
               '',
               foto
             )
           : '') +
         `<div style="min-width:0;flex:1"><b style="overflow-wrap:anywhere">` +
-        (f ? esc(f.nome || 'Sem nome') : membro.privada && cd.nome ? esc(cd.nome) : '<span class="mute">Sem personagem</span>') +
+        (ficha ? esc(ficha.nome || 'Sem nome') : membro.privada && cd.nome ? esc(cd.nome) : '<span class="mute">Sem personagem</span>') +
         `</b>` +
         `<small class="mute" style="display:block">${mestre ? '👑 ' : ''}${esc(membro.nick || 'Jogador')}${eu ? ' (você)' : ''}${mestre ? ' · mestre' : ''}` +
         `</small></div></div>\n   ` +
         (membro.privada
           ? `<div class="meta" style="margin-top:6px">🔒 Ficha privada` +
-            (f ? (eu ? (mestre ? ': só você vê' : ': só você e o mestre veem') : ': só o jogador e você veem') : '') +
+            (ficha ? (eu ? (mestre ? ': só você vê' : ': só você e o mestre veem') : ': só o jogador e você veem') : '') +
             `</div>`
           : '') +
         `\n   ` +
-        (f
-          ? `<div class="meta" style="margin-top:6px">${esc(linhaDasClasses(f))} · ${esc((especieDe(f) || {}).n || '')}</div>` +
-            `<div class="st" style="margin-top:4px"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span>` +
-            `<span>PV ${pv}/${c.pv}${+f.pv.temp ? ' +' + f.pv.temp : ''}</span></div>` +
+        (ficha
+          ? `<div class="meta" style="margin-top:6px">${esc(linhaDasClasses(ficha))} · ${esc((especieDe(ficha) || {}).n || '')}</div>` +
+            `<div class="st" style="margin-top:4px"><span>Nível ${contas.lvl}</span><span>CA ${contas.ca}</span>` +
+            `<span>PV ${pv}/${contas.pv}${+ficha.pv.temp ? ' +' + ficha.pv.temp : ''}</span></div>` +
             `<div class="hpbar" style="margin:6px 0 0">` +
-            `<i style="width:${Math.min(100, (pv / Math.max(1, c.pv)) * 100)}` +
-            `%;background:${pv <= c.pv / 4 ? 'var(--acc)' : 'var(--sup)'}"></i></div>`
+            `<i style="width:${Math.min(100, (pv / Math.max(1, contas.pv)) * 100)}` +
+            `%;background:${pv <= contas.pv / 4 ? 'var(--acc)' : 'var(--sup)'}"></i></div>`
           : '') +
         `\n   ` +
-        (RG_ && RG_.prog === 'xp' && !mestre ? `<div class="meta" style="margin-top:6px">${regraXpTexto(membro.user_id)}</div>` : '') +
+        (regras && regras.prog === 'xp' && !mestre ? `<div class="meta" style="margin-top:6px">${regraXpTexto(membro.user_id)}</div>` : '') +
         `\n   ` +
-        (alvo && c.lvl < alvo ? `<div class="meta" style="margin-top:6px;color:var(--gold);font-weight:700">Pode subir para o nível ${alvo}</div>` : '') +
+        (alvo && contas.lvl < alvo ? `<div class="meta" style="margin-top:6px;color:var(--gold);font-weight:700">Pode subir para o nível ${alvo}</div>` : '') +
         (av.length ? `<div class="meta" style="margin-top:6px">⚠ ${av.join(' · ')}</div>` : '') +
         `\n   <div class="row" style="gap:6px;margin-top:8px">` +
-        (f ? `<button class="btn sm" data-a="sesver" data-u="${esc(membro.user_id)}">${eu ? 'Abrir minha ficha' : 'Ver ficha'}</button>` : '') +
-        (eu && f
+        (ficha ? `<button class="btn sm" data-a="sesver" data-u="${esc(membro.user_id)}">${eu ? 'Abrir minha ficha' : 'Ver ficha'}</button>` : '') +
+        (eu && ficha
           ? `<button class="btn sm ghost" data-a="sespriv"` +
             ` aria-pressed="${!!membro.privada}">${membro.privada ? 'Abrir para a mesa' : '🔒 Deixar privada'}</button>`
           : '') +
@@ -574,22 +574,22 @@ async function gravaRegras(p) {
   return true;
 }
 /* o que mudou para mim desde a última leitura */
-function regraMudou(a) {
+function regraMudou(campo) {
   if (!SESSAO || !usuarioLogado || SESSAO.souMestre) return;
   const u = usuarioLogado.id,
     r = regrasDaMesa();
   if (!r) return;
-  const d = r.prog === 'xp' ? xpDe(u) - a.x : 0,
+  const d = r.prog === 'xp' ? xpDe(u) - campo.x : 0,
     n = nivelLiberado(u);
   if (d)
     avisaNaMesa(
       '⭐ ' +
         (d > 0 ? 'Você ganhou ' + comMilhar(d) : 'O mestre tirou ' + comMilhar(-d)) +
         ' XP.' +
-        (a.n && n > a.n ? ' Já pode subir para o nível ' + n + '!' : '')
+        (campo.n && n > campo.n ? ' Já pode subir para o nível ' + n + '!' : '')
     );
-  else if (a.n && n > a.n) avisaNaMesa('⭐ O mestre liberou o nível ' + n + '.');
-  if ((d || n !== a.n) && view === 'ficha' && fichaAberta() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))
+  else if (campo.n && n > campo.n) avisaNaMesa('⭐ O mestre liberou o nível ' + n + '.');
+  if ((d || n !== campo.n) && view === 'ficha' && fichaAberta() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))
     desenhaFicha();
 }
 function mesaFichasAtualiza() {
@@ -841,24 +841,24 @@ function edicaoDoAlmanaque() {
   const n = SESSAO ? membrosDaMesa.filter(m => (m.ficha || {}).sis === '2014').length : 0;
   return n && n * 2 > membrosDaMesa.filter(m => m.ficha).length ? '14' : '24';
 }
-function almanaqueBusca(q, edicao) {
-  const P = tiraAcentos(q)
+function almanaqueBusca(procura, edicao) {
+  const palavras = tiraAcentos(procura)
     .split(/[^a-z0-9']+/)
     .filter(x => x && !/^(de|da|do|das|dos|e|o|a|os|as|em|no|na|um|uma|com|como|que|para|pra|por|eu|ao|posso|funciona)$/.test(x))
     .map(x => (x.length > 4 ? x.replace(/(oes|aes)$/, '').replace(/s$/, '') : x));
-  if (!P.length) return null;
+  if (!palavras.length) return null;
   const ini = (t, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[^a-z0-9]/g, '.')).test(t);
   return leAlmanaque()
     .map(e => {
       let p = 0;
       const b = edicao === '14' ? e.b14 : e.b24;
-      for (const w of P) {
+      for (const w of palavras) {
         const v = ini(e.bn, w) ? 12 : ini(e.bk, w) ? 7 : ini(b, w) ? 2 : w.length > 3 && (e.bn + ' ' + e.bk).includes(w) ? 1 : 0;
         if (!v) return null;
         p += v;
       }
-      if (e.bn === tiraAcentos(q).trim()) p += 20;
-      else if (e.bn.startsWith(P[0])) p += 3;
+      if (e.bn === tiraAcentos(procura).trim()) p += 20;
+      else if (e.bn.startsWith(palavras[0])) p += 3;
       return { e, p };
     })
     .filter(Boolean)
@@ -1060,22 +1060,22 @@ async function puxaImagens(ini) {
       .eq('sessao', SESSAO.id);
     return ini ? q.order('id', { ascending: false }).limit(60) : q.gt('id', mesaImagemUltimo).order('id', { ascending: true }).limit(30);
   };
-  let r;
+  let resposta;
   try {
-    r = await mk();
-    if (r && r.error && !mesaImagemSemTitulo && /titulo/i.test(r.error.message || '')) {
+    resposta = await mk();
+    if (resposta && resposta.error && !mesaImagemSemTitulo && /titulo/i.test(resposta.error.message || '')) {
       mesaImagemSemTitulo = true;
-      r = await mk();
+      resposta = await mk();
     }
   } catch (e) {
     return;
   }
-  if (!r || !SESSAO) return;
-  if (r.error) {
-    if (/sessao_imagens|relation|does not exist|schema cache/i.test(r.error.message || '')) mesaImagemDesligado = true;
+  if (!resposta || !SESSAO) return;
+  if (resposta.error) {
+    if (/sessao_imagens|relation|does not exist|schema cache/i.test(resposta.error.message || '')) mesaImagemDesligado = true;
     return;
   }
-  const lista = (r.data || []).filter(x => +x.id > mesaImagemUltimo).sort((a, b) => a.id - b.id);
+  const lista = (resposta.data || []).filter(x => +x.id > mesaImagemUltimo).sort((a, b) => a.id - b.id);
   if (!lista.length) return;
   lista.forEach(x => {
     mesaImagemUltimo = Math.max(mesaImagemUltimo, +x.id);
@@ -1226,32 +1226,32 @@ async function imagemEnvia(files) {
   await puxaImagens();
 }
 async function abreImagem(id) {
-  const x = imagensDaMesa.find(y => +y.id === +id);
-  if (!x) return;
+  const imagem = imagensDaMesa.find(y => +y.id === +id);
+  if (!imagem) return;
   abreJanela(
-    `<div id="iv-h"><h3 style="overflow-wrap:anywhere;margin-bottom:2px">${esc(x.titulo || x.legenda || 'Imagem')}</h3>` +
-      (x.titulo && x.legenda ? `<p style="margin:0 0 4px;overflow-wrap:anywhere">${esc(x.legenda)}</p>` : '') +
+    `<div id="iv-h"><h3 style="overflow-wrap:anywhere;margin-bottom:2px">${esc(imagem.titulo || imagem.legenda || 'Imagem')}</h3>` +
+      (imagem.titulo && imagem.legenda ? `<p style="margin:0 0 4px;overflow-wrap:anywhere">${esc(imagem.legenda)}</p>` : '') +
       `</div>` +
       `<p class="mute" style="font-size:13px;margin:0 0 8px">Enviada por ` +
-      `<b>${esc(x.nick || 'Jogador')}</b> · ${horaDaMesa(x.criada)}</p>` +
+      `<b>${esc(imagem.nick || 'Jogador')}</b> · ${horaDaMesa(imagem.criada)}</p>` +
       `<div id="iv-c" style="display:grid;place-items:center;min-height:160px">` +
-      `<img src="${x.mini}" alt="${esc(x.legenda || 'Imagem da sessão')}"` +
+      `<img src="${imagem.mini}" alt="${esc(imagem.legenda || 'Imagem da sessão')}"` +
       ` style="max-width:100%;max-height:70vh;border-radius:10px;filter:blur(2px)"></div>\n  ` +
       `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap">` +
-      (x.user_id === usuarioLogado.id || SESSAO.souMestre
-        ? `<button class="btn ghost" data-a="imgdel" data-v="${x.id}" style="color:var(--acc)">Apagar</button>` +
-          `<button class="btn ghost" data-a="imged" data-v="${x.id}">✎ Editar título e legenda</button>`
+      (imagem.user_id === usuarioLogado.id || SESSAO.souMestre
+        ? `<button class="btn ghost" data-a="imgdel" data-v="${imagem.id}" style="color:var(--acc)">Apagar</button>` +
+          `<button class="btn ghost" data-a="imged" data-v="${imagem.id}">✎ Editar título e legenda</button>`
         : '') +
-      (SESSAO.souMestre && !SESSAO.semTema ? `<button class="btn ghost" data-a="imgfundo" data-v="${x.id}">Usar como fundo da mesa</button>` : '') +
-      `<a class="btn" id="iv-d" download="imagem-sessao-${x.id}.jpg" hidden>Baixar</a>` +
+      (SESSAO.souMestre && !SESSAO.semTema ? `<button class="btn ghost" data-a="imgfundo" data-v="${imagem.id}">Usar como fundo da mesa</button>` : '') +
+      `<a class="btn" id="iv-d" download="imagem-sessao-${imagem.id}.jpg" hidden>Baixar</a>` +
       `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
   );
-  let u = imagensAbertas[id];
-  if (!u) {
+  let endereco = imagensAbertas[id];
+  if (!endereco) {
     try {
       const r = await SUPABASE.from('sessao_imagens').select('img').eq('id', +id).maybeSingle();
       if (r.error || !r.data) throw 0;
-      u = imagensAbertas[id] = r.data.img;
+      endereco = imagensAbertas[id] = r.data.img;
     } catch (e) {
       const c = $('#iv-c');
       if (c) c.insertAdjacentHTML('beforeend', '<p class="mute">Não foi possível carregar a imagem completa.</p>');
@@ -1260,12 +1260,12 @@ async function abreImagem(id) {
   }
   const elemento = $('#iv-c img');
   if (elemento) {
-    elemento.src = u;
+    elemento.src = endereco;
     elemento.style.filter = '';
   }
   const d = $('#iv-d');
   if (d) {
-    d.href = u;
+    d.href = endereco;
     d.hidden = false;
   }
 }

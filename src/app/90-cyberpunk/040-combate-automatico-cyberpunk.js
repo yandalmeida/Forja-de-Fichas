@@ -13,10 +13,10 @@ const CP_CORPO_A_CORPO = { branca: ['Arma branca (metade do PB)', 1], briga: ['B
 const CP_TEMPO_PARA_DEFENDER = 25000;
 const cpMetros = (a, b) => Math.round(quadradosEntre(a, b) * (+gradeDoMapa().m || 2) * 10) / 10;
 /* quem defende: dados para rolar a Evasão (ficha do jogador ou o PNJ) */
-function cpDefesaDe(t) {
-  if (cpEhCobertura(t)) return { ref: 0, semEsq: true, base: null, cob: true, txt: 'Cobertura (não esquiva)' };
-  if (t.membro) {
-    const dadosDoMembro = fichaDoMembro(t.membro);
+function cpDefesaDe(token) {
+  if (cpEhCobertura(token)) return { ref: 0, semEsq: true, base: null, cob: true, txt: 'Cobertura (não esquiva)' };
+  if (token.membro) {
+    const dadosDoMembro = fichaDoMembro(token.membro);
     if (!dadosDoMembro.f || !ehCpr(dadosDoMembro.f)) return null;
     const c = dadosDoMembro.c,
       ev = +dadosDoMembro.f.cp.per.evasao || 0;
@@ -29,7 +29,7 @@ function cpDefesaDe(t) {
       txt: 'DES ' + c.at.des + ' + Evasão ' + ev + (c.mod ? ' − ferimento e lesões ' + -c.mod : '')
     };
   }
-  const dados = t.dados || {},
+  const dados = token.dados || {},
     pm = cpPnjMod(dados);
   return {
     ref: +dados.ref || 0,
@@ -68,23 +68,23 @@ function cpJanelaDeAtaqueHTML(pre) {
 function cpAtaqueMostra(objeto) {
   if (!objeto) return;
   const dados = objeto.dados,
-    R_ = dados.res;
+    resultado = dados.res;
   mostraRolagem({
     label: 'Ataque em ' + dados.an + (dados.mira ? ' (' + (CP_MIRA_ROTULO[dados.mira] || 'mirado') + ')' : dados.cab ? ' (cabeça)' : ''),
     total: dados.tot,
     det:
       dados.det +
-      (R_
-        ? `<div class="cpres${R_.hit ? ' hit' : ''}"><span>${esc(R_.dtx)}</span><b>${R_.hit ? 'acertou!' : 'errou'}</b></div>` +
-          (R_.hit && dados.arma.efe ? `<div class="cpres esp"><span>${esc(dados.arma.efe)}</span></div>` : '') +
-          (R_.hit && dados.cob
+      (resultado
+        ? `<div class="cpres${resultado.hit ? ' hit' : ''}"><span>${esc(resultado.dtx)}</span><b>${resultado.hit ? 'acertou!' : 'errou'}</b></div>` +
+          (resultado.hit && dados.arma.efe ? `<div class="cpres esp"><span>${esc(dados.arma.efe)}</span></div>` : '') +
+          (resultado.hit && dados.cob
             ? `<small class="cpnota cpnl">🧱 Atrás de ${esc(dados.cob.n)}: ` +
               (dados.arma.dano
                 ? 'só leva o dano se a explosão passar de ' + dados.cob.hp + ' PV.'
                 : 'a cobertura fica inteira; o mestre decide se o efeito passa por ela.') +
               `</small>`
             : '') +
-          (R_.hit && dados.arma.dano
+          (resultado.hit && dados.arma.dano
             ? `<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(objeto.id)}">💥 Rolar dano (${esc(dados.arma.dano)})</button>`
             : '')
         : `<div class="cpres esp"><span>${esc(dados.an)} vai ${dados.cc ? 'rolar a Evasão' : 'decidir se esquiva'}. Espere a resposta.</span></div>`),
@@ -96,9 +96,9 @@ function cpAtaqueMostra(objeto) {
 function cpPedeDefesa(objeto) {
   const dados = objeto.dados,
     t = MAPA.toks.get(dados.alvo),
-    D = t && cpDefesaDe(t);
-  if (!D) return;
-  if (!dados.cc && (D.ref < 8 || D.semEsq)) {
+    defesa = t && cpDefesaDe(t);
+  if (!defesa) return;
+  if (!dados.cc && (defesa.ref < 8 || defesa.semEsq)) {
     if (!jaResolvidos().has('cpns-' + objeto.id)) {
       marcaResolvido('cpns-' + objeto.id);
       cpGravaDefesa(objeto, false);
@@ -113,7 +113,7 @@ function cpPedeDefesa(objeto) {
             ' m contra o DV ' +
             dados.dv +
             ' da distância. ' +
-            (D.semEsq ? 'Sem a perna, você não pode esquivar.' : 'Esquivar de tiros exige REF 8 ou mais (o seu é ' + D.ref + ').')
+            (defesa.semEsq ? 'Sem a perna, você não pode esquivar.' : 'Esquivar de tiros exige REF 8 ou mais (o seu é ' + defesa.ref + ').')
         ),
         mudo: true,
         fica: true
@@ -142,13 +142,13 @@ function cpPedeDefesa(objeto) {
       `<span>${dados.cc ? 'Corpo a corpo' : dados.m + ' m'}${dados.cab ? ' · mirando na <b>cabeça</b>' : ''}</span></div>` +
       `</div>\n ` +
       (dados.cc
-        ? `<p class="cpdeft">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p>` +
+        ? `<p class="cpdeft">Corpo a corpo: role <b>${esc(defesa.txt)}</b> + 1d10. Empate é seu.</p>` +
           `<button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}" data-e="1"` +
-          ` style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
+          ` style="width:100%">🎲 Rolar Evasão (${defesa.base})</button>`
         : `<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: ` +
-          `<b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${dados.dv} do alcance. Empate é seu.</p><div class="cpdefo">` +
+          `<b>${esc(defesa.txt)}</b> + 1d10 no lugar do DV ${dados.dv} do alcance. Empate é seu.</p><div class="cpdefo">` +
           `<button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}"` +
-          ` data-e="1">🎲 Esquivar (${D.base})</button>` +
+          ` data-e="1">🎲 Esquivar (${defesa.base})</button>` +
           `<button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}"` +
           ` data-e="0">${dados.desv ? 'Não esquivar' : 'Ficar com o DV ' + dados.dv}</button></div>`) +
       `\n <p class="cpdefz">Sem resposta em ${CP_TEMPO_PARA_DEFENDER / 1000} segundos, o site rola por você.</p></div>`
@@ -158,13 +158,13 @@ async function cpGravaDefesa(objeto, esq, auto) {
   const dados = objeto.dados,
     token = MAPA.toks.get(dados.alvo),
     D = token && cpDefesaDe(token);
-  let v, texto;
+  let valor, texto;
   /* corpo a corpo não tem DV: o defensor sempre rola; PNJ sem Evasão no painel rola só o d10 */
   if (dados.cc || (esq && D && D.base != null) || (dados.dv == null && !(auto && !D && token && token.membro))) {
     const sem = !D || D.base == null,
       b = sem ? 0 : D.base,
       rolagem = cpRolaDado(b);
-    v = rolagem.total;
+    valor = rolagem.total;
     texto =
       (dados.cc ? 'Evasão' : 'Esquiva') +
       ': ' +
@@ -174,19 +174,19 @@ async function cpGravaDefesa(objeto, esq, auto) {
         .replace(/<[^>]+>/g, '') +
       (sem ? (token && token.membro ? ' (ficha privada e sem resposta: só o d10)' : ' (sem Evasão no painel do token: só o d10)') : '');
   } else {
-    v = dados.dv == null ? 10 : dados.dv;
-    texto = 'Ficou com o DV ' + v;
+    valor = dados.dv == null ? 10 : dados.dv;
+    texto = 'Ficou com o DV ' + valor;
   }
   await gravaObjeto({
     id: 'cpd-' + objeto.id + (auto ? '-x' : '-d'),
     tipo: 'cpd',
-    dados: { a: objeto.id, v, tx: texto, esq: !!esq, auto: !!auto, ts: Date.now() }
+    dados: { a: objeto.id, v: valor, tx: texto, esq: !!esq, auto: !!auto, ts: Date.now() }
   });
 }
 /* tiro em quem tem REF abaixo de 8: o livro não deixa esquivar; avisa o jogador em vez de ficar em silêncio */
 function cpAvisaTiroRecebido(objeto, dados, token) {
   marcaResolvido('cpav-' + objeto.id);
-  const D = cpDefesaDe(token);
+  const defesa = cpDefesaDe(token);
   mostraRolagem({
     label: '⚠ ' + dados.de + (dados.modo === 'area' ? ' explodiu perto de você' : ' atirou em você'),
     total: dados.res.hit ? 'acertou' : 'errou',
@@ -206,9 +206,9 @@ function cpAvisaTiroRecebido(objeto, dados, token) {
             ' contra o DV ' +
             dados.dv +
             ' da distância. ' +
-            (D && D.semEsq
+            (defesa && defesa.semEsq
               ? 'Sem a perna, você não pode esquivar.'
-              : 'Esquivar de tiros exige REF 8 ou mais' + (D ? ' (o seu é ' + D.ref + ')' : '') + '; corpo a corpo você sempre rola Evasão.')
+              : 'Esquivar de tiros exige REF 8 ou mais' + (defesa ? ' (o seu é ' + defesa.ref + ')' : '') + '; corpo a corpo você sempre rola Evasão.')
     ),
     mudo: true,
     fica: true
@@ -413,47 +413,47 @@ function lesaoCriticaNaFicha(cp, local, q) {
   return q.expm && primeira === 'Objeto Estranho' ? texto + ' e ' + sorteia() + ' (munição expansiva)' : texto;
 }
 /* dano de ataque numa ficha de Cyberpunk (no app do dono) */
-function cpDanoAtaqueFicha(token, ficha, v, de, q) {
+function cpDanoAtaqueFicha(token, ficha, v, de, ataque) {
   if (escudoSeguraOAtaque(token, ficha, v, de)) return;
-  const x = ficha.cp,
-    L = q.loc === 'cabeca' ? 'cabeca' : 'corpo',
-    a = x.armad[L],
-    pb = a && a.k && !q.direto ? +a.pbAt || 0 : 0,
-    P = cpPassa(pb, v, q),
-    a0 = +ficha.pv.atual || 0,
+  const cp = ficha.cp,
+    local = ataque.loc === 'cabeca' ? 'cabeca' : 'corpo',
+    a = cp.armad[local],
+    pb = a && a.k && !ataque.direto ? +a.pbAt || 0 : 0,
+    passou = cpPassa(pb, v, ataque),
+    pvAntes = +ficha.pv.atual || 0,
     mortal = cpCalcula(ficha).ferido === 'mortal';
-  if (P.abl && a && a.k) a.pbAt = Math.max(0, pb - P.abl);
-  const deflexao = deflexaoDoSolo(x, P.pass);
+  if (passou.abl && a && a.k) a.pbAt = Math.max(0, pb - passou.abl);
+  const deflexao = deflexaoDoSolo(cp, passou.pass);
   const dfl = deflexao.txt;
-  let tot = P.pass - deflexao.menos,
+  let tot = passou.pass - deflexao.menos,
     cr = '';
-  if (!q.bor && !q.direto && (q.cr || (mortal && P.pass > 0))) {
+  if (!ataque.bor && !ataque.direto && (ataque.cr || (mortal && passou.pass > 0))) {
     tot += 5;
-    cr = lesaoCriticaNaFicha(x, L, q);
+    cr = lesaoCriticaNaFicha(cp, local, ataque);
   }
   const mira = cpMiraEfeito(
-    q,
-    P.pass,
-    x.crit.map(y => y.n)
+    ataque,
+    passou.pass,
+    cp.crit.map(y => y.n)
   );
   if (mira.lesao) {
     anotaLesao(
-      x,
+      cp,
       'corpo',
       CPR.CRIT.corpo.find(y => y[0] === mira.lesao)
     );
     tot += 5;
   }
   cr += mira.txt;
-  ficha.pv.atual = q.bor && a0 >= 1 ? Math.max(1, a0 - tot) : a0 - tot;
-  const agarrao = cpAgarraNoDano(q, a0, ficha.pv.atual);
+  ficha.pv.atual = ataque.bor && pvAntes >= 1 ? Math.max(1, pvAntes - tot) : pvAntes - tot;
+  const agarrao = cpAgarraNoDano(ataque, pvAntes, ficha.pv.atual);
   ficha.pv.atual = agarrao.pv;
   cr += agarrao.txt;
-  if (q.inc && tot > 0 && !(x.efx || []).some(e => e.fogo)) {
-    x.efx = [...(x.efx || []), { n: 'Fogo', fogo: true, k: '' }];
+  if (ataque.inc && tot > 0 && !(cp.efx || []).some(e => e.fogo)) {
+    cp.efx = [...(cp.efx || []), { n: 'Fogo', fogo: true, k: '' }];
     cr += ' · 🔥 pegando fogo: 2 por turno até gastar uma Ação para apagar';
   }
-  if (q.bor) cr += ' · munição de borracha: sem lesão e sem gastar armadura';
+  if (ataque.bor) cr += ' · munição de borracha: sem lesão e sem gastar armadura';
   salvaFicha(ficha);
   const m = membrosDaMesa.find(y => y.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(ficha);
@@ -463,44 +463,44 @@ function cpDanoAtaqueFicha(token, ficha, v, de, q) {
     contas = cpCalcula(ficha);
   numeroFlutuante(token.id, texto, '#ef4444');
   mandaParaMesa('fx', { tok: token.id, txt: texto, cor: '#ef4444' });
-  registraNoResumo({ tok: token.id, v: tot, cura: false, s: COMBATE.fonte, ko: a0 > 0 && ficha.pv.atual <= 0, oid: COMBATE.ref || null });
+  registraNoResumo({ tok: token.id, v: tot, cura: false, s: COMBATE.fonte, ko: pvAntes > 0 && ficha.pv.atual <= 0, oid: COMBATE.ref || null });
   const fer = contas.ferido === 'mortal' ? ' · 💀 Mortalmente ferido' : contas.ferido === 'grave' ? ' · Gravemente ferido (−2)' : '';
   mostraRolagem({
     label: 'Dano recebido' + (de ? ' · de ' + de : ''),
     total: texto,
-    det: esc(ficha.nome + ': ' + P.txt + dfl + cr + ' · ' + ficha.pv.atual + '/' + contas.pv + ' PV' + fer)
+    det: esc(ficha.nome + ': ' + passou.txt + dfl + cr + ' · ' + ficha.pv.atual + '/' + contas.pv + ' PV' + fer)
   });
-  publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(P.txt + dfl + cr + fer), mudo: false });
+  publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(passou.txt + dfl + cr + fer), mudo: false });
 }
 /* dano de ataque num PNJ (no app do mestre ou do dono): o PB fica em dados.ca */
-function cpDanoAtaqueToken(token, v, de, q) {
-  if (cpEhCobertura(token)) return cpCoberturaDano(token, v, de, q);
+function cpDanoAtaqueToken(token, v, de, ataque) {
+  if (cpEhCobertura(token)) return cpCoberturaDano(token, v, de, ataque);
   const dados = token.dados || {},
-    cb = q.loc === 'cabeca',
+    cb = ataque.loc === 'cabeca',
     semCab = cb && (dados.cab == null || dados.cab === ''),
     kc = cb ? 'cab' : 'ca',
-    pb = semCab || q.direto ? 0 : +dados[kc] || 0,
-    P = cpPassa(pb, v, q),
+    pb = semCab || ataque.direto ? 0 : +dados[kc] || 0,
+    passou = cpPassa(pb, v, ataque),
     hp0 = +dados.hp || 0;
-  let tot = P.pass,
+  let tot = passou.pass,
     cr = '';
   const mortal = +dados.max && hp0 < 1;
   let crit = Array.isArray(dados.crit) ? dados.crit : null;
-  if (!q.bor && !q.direto && (q.cr || (mortal && P.pass > 0))) {
-    const [, z] = cpCriticoSorteia(q.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set((dados.crit || []).map(x => x.n)));
+  if (!ataque.bor && !ataque.direto && (ataque.cr || (mortal && passou.pass > 0))) {
+    const [, z] = cpCriticoSorteia(ataque.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set((dados.crit || []).map(x => x.n)));
     tot += 5;
     cr = ' · lesão crítica: ' + z[0] + ' (+5)';
     crit = [...(dados.crit || []), { n: z[0] }];
   }
-  if (q.expm && crit && /lesão crítica: Objeto Estranho/.test(cr)) {
-    const [, z2] = cpCriticoSorteia(q.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set(crit.map(x => x.n)));
+  if (ataque.expm && crit && /lesão crítica: Objeto Estranho/.test(cr)) {
+    const [, z2] = cpCriticoSorteia(ataque.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set(crit.map(x => x.n)));
     crit = [...crit, { n: z2[0] }];
     cr += ' e ' + z2[0] + ' (munição expansiva)';
   }
   {
     const m = cpMiraEfeito(
-      q,
-      P.pass,
+      ataque,
+      passou.pass,
       (crit || dados.crit || []).map(x => x.n)
     );
     if (m.lesao) {
@@ -509,20 +509,20 @@ function cpDanoAtaqueToken(token, v, de, q) {
     }
     cr += m.txt;
   }
-  if (q.bor) cr += ' · munição de borracha: sem lesão e sem gastar armadura';
-  if (q.inc && tot > 0) cr += ' · 🔥 pegando fogo: 2 de dano no fim de cada turno até gastar uma Ação para apagar';
-  const g = cpAgarraNoDano(q, hp0, q.bor && hp0 >= 1 ? Math.max(1, hp0 - tot) : hp0 - tot);
+  if (ataque.bor) cr += ' · munição de borracha: sem lesão e sem gastar armadura';
+  if (ataque.inc && tot > 0) cr += ' · 🔥 pegando fogo: 2 de dano no fim de cada turno até gastar uma Ação para apagar';
+  const g = cpAgarraNoDano(ataque, hp0, ataque.bor && hp0 >= 1 ? Math.max(1, hp0 - tot) : hp0 - tot);
   cr += g.txt;
   const hp = g.pv,
     cond = [...(dados.cond || [])];
-  salvaDadosDoToken(token, { hp, ...(crit ? { crit } : {}), ...(semCab ? {} : { [kc]: P.abl ? Math.max(0, pb - P.abl) : dados[kc] }), cond });
+  salvaDadosDoToken(token, { hp, ...(crit ? { crit } : {}), ...(semCab ? {} : { [kc]: passou.abl ? Math.max(0, pb - passou.abl) : dados[kc] }), cond });
   const texto = '−' + tot;
   numeroFlutuante(token.id, texto, '#ef4444');
   mandaParaMesa('fx', { tok: token.id, txt: texto, cor: '#ef4444' });
   registraNoResumo({ tok: token.id, v: tot, cura: false, s: COMBATE.fonte, ko: hp0 > 0 && hp <= 0 });
   const st = +dados.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+dados.max / 2) ? ' · Gravemente ferido' : '') : '';
-  avisaNaMesa(infoDoToken(token).nome + ': ' + texto + ' PV (' + P.txt + cr + ')' + st);
-  publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(P.txt + cr + st), mudo: false });
+  avisaNaMesa(infoDoToken(token).nome + ': ' + texto + ' PV (' + passou.txt + cr + ')' + st);
+  publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(passou.txt + cr + st), mudo: false });
 }
 /* o que a munição (ou a granada incendiária) muda no dano: anti-blindagem, borracha, fogo, expansiva */
 function cpMarcasDaMunicao(a) {
@@ -582,27 +582,30 @@ function cpMorteVez() {
 }
 const CP_KIT_TAG = '<span class="cpemk" title="Edgerunners Mission Kit">EMK</span>';
 function cpSet(ficha, path, valor) {
-  const L = path.split('.');
-  let o = ficha.cp;
-  if (L[0] === 'nome') {
+  const partes = path.split('.');
+  let alvo = ficha.cp;
+  if (partes[0] === 'nome') {
     ficha.nome = cpTextoCurto(valor);
     return;
   }
-  if (L[0] === 'pvd') return;
-  for (let i = 0; i < L.length - 1; i++) {
-    o = o[L[i]];
-    if (o == null || typeof o !== 'object') return;
+  if (partes[0] === 'pvd') return;
+  for (let i = 0; i < partes.length - 1; i++) {
+    alvo = alvo[partes[i]];
+    if (alvo == null || typeof alvo !== 'object') return;
   }
-  const k = L[L.length - 1];
-  o[k] =
-    typeof o[k] === 'number' || /^(at|per)$/.test(L[0]) || /\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path) || ['eb', 'rep', 'pm', 'humOutro'].includes(path)
+  const k = partes[partes.length - 1];
+  alvo[k] =
+    typeof alvo[k] === 'number' ||
+    /^(at|per)$/.test(partes[0]) ||
+    /\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path) ||
+    ['eb', 'rep', 'pm', 'humOutro'].includes(path)
       ? +valor || 0
       : valor;
-  if (L[0] === 'armad' && k === 'k') {
+  if (partes[0] === 'armad' && k === 'k') {
     const d = cpArmaduraDe(valor);
-    o.n = d ? d[1] : '';
-    o.pb = d ? d[2] : 0;
-    o.pbAt = o.pb;
+    alvo.n = d ? d[1] : '';
+    alvo.pb = d ? d[2] : 0;
+    alvo.pbAt = alvo.pb;
   }
 }
 function cpSalvaFicha(f) {

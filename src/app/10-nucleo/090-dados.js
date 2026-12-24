@@ -25,7 +25,7 @@ function leExpressao(expr) {
   const s = String(expr).toLowerCase().replace(/\s+/g, '');
   if (!s) throw 0;
   const re = /([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?(c)?|(\d+))/y; /* 1d12c: dado que só entra no crítico, sem dobrar (Crítico Brutal) */
-  const t = [];
+  const termos = [];
   let p = 0;
   while (p < s.length) {
     re.lastIndex = p;
@@ -33,15 +33,15 @@ function leExpressao(expr) {
     if (!x || (p > 0 && !x[1])) throw 0;
     p = re.lastIndex;
     const sgn = x[1] === '-' ? -1 : 1;
-    if (x[7] !== undefined) t.push({ sgn, k: +x[7] });
+    if (x[7] !== undefined) termos.push({ sgn, k: +x[7] });
     else {
       const n = +(x[2] || 1),
         f = +x[3];
       if (n < 1 || n > 200 || f < 1 || f > 1000) throw 0;
-      t.push({ sgn, n, f, kh: x[4], kn: +(x[5] || 0), soCrit: !!x[6] });
+      termos.push({ sgn, n, f, kh: x[4], kn: +(x[5] || 0), soCrit: !!x[6] });
     }
   }
-  return t;
+  return termos;
 }
 function rolaExpressao(expr, crit, min) {
   const t = leExpressao(expr);
@@ -49,25 +49,25 @@ function rolaExpressao(expr, crit, min) {
     norm = 0;
   const det = [];
   let nat = null;
-  t.forEach(x => {
-    if (x.k !== undefined) {
-      total += x.sgn * x.k;
-      norm += x.sgn * x.k;
-      det.push((x.sgn < 0 ? '−' : '+') + x.k);
+  t.forEach(termo => {
+    if (termo.k !== undefined) {
+      total += termo.sgn * termo.k;
+      norm += termo.sgn * termo.k;
+      det.push((termo.sgn < 0 ? '−' : '+') + termo.k);
       return;
     }
-    if (x.soCrit && !crit) return;
-    const n = crit && !x.soCrit ? x.n * 2 : x.n;
-    const r = Array.from({ length: n }, () => (min ? Math.max(Math.min(min, x.f), sorteiaFace(x.f)) : sorteiaFace(x.f)));
+    if (termo.soCrit && !crit) return;
+    const n = crit && !termo.soCrit ? termo.n * 2 : termo.n;
+    const r = Array.from({ length: n }, () => (min ? Math.max(Math.min(min, termo.f), sorteiaFace(termo.f)) : sorteiaFace(termo.f)));
     let keep = r.map((v, i) => i);
-    if (x.kh) {
-      keep = [...keep].sort((i, j) => (x.kh === 'h' ? r[j] - r[i] : r[i] - r[j])).slice(0, x.kn);
+    if (termo.kh) {
+      keep = [...keep].sort((i, j) => (termo.kh === 'h' ? r[j] - r[i] : r[i] - r[j])).slice(0, termo.kn);
     }
     const sum = keep.reduce((s, i) => s + r[i], 0);
-    total += x.sgn * sum;
-    norm += x.soCrit ? 0 : x.sgn * (crit && !x.kh ? r.slice(0, x.n).reduce((a, v) => a + v, 0) : sum);
-    if (x.f === 20 && x.n === 1 && !crit) nat = r[0];
-    det.push((x.sgn < 0 ? '−' : det.length ? '+' : '') + `${n}d${x.f}[${r.map((v, i) => (keep.includes(i) ? v : `<s>${v}</s>`)).join(',')}]`);
+    total += termo.sgn * sum;
+    norm += termo.soCrit ? 0 : termo.sgn * (crit && !termo.kh ? r.slice(0, termo.n).reduce((a, v) => a + v, 0) : sum);
+    if (termo.f === 20 && termo.n === 1 && !crit) nat = r[0];
+    det.push((termo.sgn < 0 ? '−' : det.length ? '+' : '') + `${n}d${termo.f}[${r.map((v, i) => (keep.includes(i) ? v : `<s>${v}</s>`)).join(',')}]`);
   });
   return { total, norm, det: det.join(' '), nat };
 }
@@ -96,9 +96,9 @@ document.addEventListener(
   true
 );
 const packTodos = (v, sis) => (v === '1' ? [...livrosDaEdicao(sis)] : v === 'of' ? livrosDaEdicao(sis).filter(p => seloDe(p) === 'of') : []);
-function packChips(packs, sis, a) {
+function packChips(packs, sis, acao) {
   const L = livrosDaEdicao(sis),
-    G = [
+    grupos = [
       ...(sis === '2014' ? [] : [['Oficiais de 2024', PACOTES_2024]]),
       [sis === '2014' ? 'Oficiais' : 'Oficiais de 2014 (adaptados)', PACOTES_2014],
       ['Teste (Unearthed Arcana e Plane Shift)', PACOTES_DE_TESTE],
@@ -107,22 +107,24 @@ function packChips(packs, sis, a) {
   return (
     `<div class="packs">` +
     `<div class="row" style="gap:8px">` +
-    `<span class="mute" style="font-size:14px">Livros extras:</span>${botaoDeTodos(packs, sis, a + 'all')}` +
-    `<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button>` +
+    `<span class="mute" style="font-size:14px">Livros extras:</span>${botaoDeTodos(packs, sis, acao + 'all')}` +
+    `<button class="chip" style="font-weight:800;border-style:dashed" data-a="${acao}all" data-v="of">Só os oficiais</button>` +
     `</div>` +
-    G.map(([n, P], i) => {
-      const q = P.filter(p => packs.includes(p)).length;
-      return (
-        `<details data-pko="${i}${sis}"${livrosAbertos[i + sis] ? ' open' : ''}>` +
-        `<summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span></summary><div class="row" style="gap:8px">` +
-        P.map(
-          p =>
-            `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}"` +
-            ` aria-pressed="${packs.includes(p)}">${esc(nomeDoPacote(p))}</button>`
-        ).join('') +
-        `</div></details>`
-      );
-    }).join('') +
+    grupos
+      .map(([n, P], i) => {
+        const q = P.filter(p => packs.includes(p)).length;
+        return (
+          `<details data-pko="${i}${sis}"${livrosAbertos[i + sis] ? ' open' : ''}>` +
+          `<summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span></summary><div class="row" style="gap:8px">` +
+          P.map(
+            p =>
+              `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${acao}" data-v="${p}"` +
+              ` aria-pressed="${packs.includes(p)}">${esc(nomeDoPacote(p))}</button>`
+          ).join('') +
+          `</div></details>`
+        );
+      })
+      .join('') +
     `</div>`
   );
 }
@@ -142,11 +144,11 @@ function inspiracaoDeBardo() {
 /* avisos do site (salvou, copiou, falta escolher...) usam estes sinais no lugar de um número: saem num cartão pequeno e não entram
    no Histórico, que é só de rolagens */
 const SINAIS_DE_AVISO = new Set(['✓', '—', '✗', '✕', '!', '❗', '🔗']);
-function ofereceDepoisDoD20(r, el) {
+function ofereceDepoisDoD20(rolagem, el) {
   {
-    const bi = SESSAO && r.nat != null && typeof r.total === 'number' && inspiracaoDeBardo();
+    const bi = SESSAO && rolagem.nat != null && typeof rolagem.total === 'number' && inspiracaoDeBardo();
     if (bi) {
-      ultimaInspiracao = { l: r.label, t: r.total };
+      ultimaInspiracao = { l: rolagem.label, t: rolagem.total };
       const elemento = document.createElement('div');
       elemento.className = 'row';
       elemento.style.cssText = 'justify-content:center;margin-top:8px';
@@ -154,7 +156,7 @@ function ofereceDepoisDoD20(r, el) {
       el.appendChild(elemento);
     }
     // Inspiração em Combate (Colégio da Bravura): o dado também soma a uma rolagem de dano (40-ficha/192)
-    const bd = SESSAO && r.aplica && MAPA.dnPend && !MAPA.dnPend.cura && typeof inspiracaoEmCombate === 'function' && inspiracaoEmCombate();
+    const bd = SESSAO && rolagem.aplica && MAPA.dnPend && !MAPA.dnPend.cura && typeof inspiracaoEmCombate === 'function' && inspiracaoEmCombate();
     if (bd) {
       const elemento = document.createElement('div');
       elemento.className = 'row';
@@ -163,7 +165,7 @@ function ofereceDepoisDoD20(r, el) {
       el.appendChild(elemento);
     }
     // Lamentos do Túmulo (ladino Fantasma): depois do Ataque Furtivo, dano necrótico em outra criatura perto (40-ficha/192)
-    if (SESSAO && r.aplica && typeof lamentoPode === 'function' && lamentoPode()) {
+    if (SESSAO && rolagem.aplica && typeof lamentoPode === 'function' && lamentoPode()) {
       const elemento = document.createElement('div');
       elemento.className = 'row';
       elemento.style.cssText = 'justify-content:center;margin-top:8px';
@@ -171,7 +173,7 @@ function ofereceDepoisDoD20(r, el) {
       el.appendChild(elemento);
     }
     // Sintonia Totêmica do Lobo: depois de acertar em fúria, ação bônus para derrubar (40-ficha/192)
-    if (SESSAO && r.aplica && typeof sintoniaDoLoboAlvos === 'function' && sintoniaDoLoboAlvos().length) {
+    if (SESSAO && rolagem.aplica && typeof sintoniaDoLoboAlvos === 'function' && sintoniaDoLoboAlvos().length) {
       const elemento = document.createElement('div');
       elemento.className = 'row';
       elemento.style.cssText = 'justify-content:center;margin-top:8px';
@@ -180,11 +182,11 @@ function ofereceDepoisDoD20(r, el) {
     }
   }
 }
-function desenhaAvisoDaRolagem(r, el, cr, tag) {
+function desenhaAvisoDaRolagem(rolagem, el, cr, tag) {
   el.innerHTML =
     `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button>` +
-    `<div class="l">${esc(r.label)}</div><div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>` +
-    (r.aplica && MAPA.dnPend
+    `<div class="l">${esc(rolagem.label)}</div><div class="t" id="tt">${esc(rolagem.total)}</div>${tag}<div class="d">${rolagem.det}</div>` +
+    (rolagem.aplica && MAPA.dnPend
       ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">` +
         MAPA.dnPend.alvos
           .map(id => {
@@ -207,61 +209,61 @@ function desenhaAvisoDaRolagem(r, el, cr, tag) {
           : '') +
         `</div>`
       : '') +
-    (r.after
+    (rolagem.after
       ? `<div class="row" style="justify-content:center;margin-top:10px">` +
-        `<button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">` +
-        (r.after.kind === 'heal'
+        `<button class="btn sm${rolagem.after.errou ? ' ghost' : ' pri'}" data-a="dano">` +
+        (rolagem.after.kind === 'heal'
           ? 'Aplicar em mim'
-          : r.after.kind === 'conc' || r.after.kind === 'sconc'
-            ? `Teste de concentração (CD ${r.after.dc})`
-            : r.after.errou
+          : rolagem.after.kind === 'conc' || rolagem.after.kind === 'sconc'
+            ? `Teste de concentração (CD ${rolagem.after.dc})`
+            : rolagem.after.errou
               ? 'Rolar dano mesmo assim'
               : 'Rolar dano' + (cr ? ' (crítico)' : '')) +
         `</button></div>`
       : '');
 }
-function mostraRolagem(r) {
-  const aviso = SINAIS_DE_AVISO.has(r.total);
+function mostraRolagem(rolagem) {
+  const aviso = SINAIS_DE_AVISO.has(rolagem.total);
   if (SESSAO) {
-    if (r.after && !r.after.kind) {
-      COMBATE.pend = r.after.alvos && r.after.alvos.length ? { ...r.after, crit: r.nat === 20 || r.isCrit } : null;
+    if (rolagem.after && !rolagem.after.kind) {
+      COMBATE.pend = rolagem.after.alvos && rolagem.after.alvos.length ? { ...rolagem.after, crit: rolagem.nat === 20 || rolagem.isCrit } : null;
       setTimeout(desenhaIniciativa, 0);
-    } else if (r.aplica) {
+    } else if (rolagem.aplica) {
       COMBATE.pend = null;
       setTimeout(desenhaIniciativa, 0);
     }
   }
   const el = $('#toast');
-  const cr = r.nat === 20 || r.isCrit;
-  el.className = 'toast show' + (aviso ? ' aviso' : cr ? ' crit' : r.nat === 1 ? ' fail' : '');
+  const cr = rolagem.nat === 20 || rolagem.isCrit;
+  el.className = 'toast show' + (aviso ? ' aviso' : cr ? ' crit' : rolagem.nat === 1 ? ' fail' : '');
   const tag =
-    r.nat === 20
+    rolagem.nat === 20
       ? '<div class="tag" style="color:var(--gold)">20 NATURAL!</div>'
       : cr
-        ? `<div class="tag" style="color:var(--gold)">CRÍTICO${r.critTxt ? ' (' + esc(r.critTxt) + ')' : ' (' + r.nat + ' natural)'}</div>`
-        : r.nat === 1
+        ? `<div class="tag" style="color:var(--gold)">CRÍTICO${rolagem.critTxt ? ' (' + esc(rolagem.critTxt) + ')' : ' (' + rolagem.nat + ' natural)'}</div>`
+        : rolagem.nat === 1
           ? '<div class="tag" style="color:var(--acc)">1 natural</div>'
           : '';
-  desenhaAvisoDaRolagem(r, el, cr, tag);
-  danoEsperando = r.after ? { ...r.after, crit: cr } : null;
-  ofereceDepoisDoD20(r, el);
-  if (typeof r.total === 'number' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  desenhaAvisoDaRolagem(rolagem, el, cr, tag);
+  danoEsperando = rolagem.after ? { ...rolagem.after, crit: cr } : null;
+  ofereceDepoisDoD20(rolagem, el);
+  if (typeof rolagem.total === 'number' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const elemento = $('#tt');
     let i = 0;
     const iv = setInterval(() => {
-      elemento.textContent = ++i > 8 ? r.total : sorteiaFace(20);
+      elemento.textContent = ++i > 8 ? rolagem.total : sorteiaFace(20);
       if (i > 8) clearInterval(iv);
     }, 35);
   }
   if (!aviso) {
-    historicoDeRolagens.unshift({ l: r.label, t: r.total, d: r.det, c: cr ? 20 : r.nat });
+    historicoDeRolagens.unshift({ l: rolagem.label, t: rolagem.total, d: rolagem.det, c: cr ? 20 : rolagem.nat });
     historicoDeRolagens.length = Math.min(historicoDeRolagens.length, 50);
     desenhaHistorico();
   }
-  dados3dMostra(r.det);
-  if (SESSAO && typeof r.total === 'number' && !r.mudo) publicaNaMesa(r);
+  dados3dMostra(rolagem.det);
+  if (SESSAO && typeof rolagem.total === 'number' && !rolagem.mudo) publicaNaMesa(rolagem);
   clearTimeout(relogioDoAviso);
-  relogioDoAviso = setTimeout(() => el.classList.remove('show'), r.after || r.aplica || r.fica ? 12000 : 4500);
+  relogioDoAviso = setTimeout(() => el.classList.remove('show'), rolagem.after || rolagem.aplica || rolagem.fica ? 12000 : 4500);
 }
 let danoEsperando = null;
 function desenhaHistorico() {

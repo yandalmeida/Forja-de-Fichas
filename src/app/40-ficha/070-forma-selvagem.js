@@ -13,26 +13,26 @@ function formaLimite(ficha) {
   return { n, lua, nd, voo, nat, temp: v14 ? 0 : lua ? 3 * n : n };
 }
 function formaHTML(ficha, c) {
-  const L = formaLimite(ficha);
-  if (!L) return '';
-  const B = window.BESTAS,
-    ok = b => b[2] <= L.nd && (L.voo || !b[7]) && (L.nat || !b[8]);
-  const fm = ficha.forma && B[ficha.forma.i];
+  const limite = formaLimite(ficha);
+  if (!limite) return '';
+  const bestas = window.BESTAS,
+    ok = b => b[2] <= limite.nd && (limite.voo || !b[7]) && (limite.nat || !b[8]);
+  const fm = ficha.forma && bestas[ficha.forma.i];
   const sel = ficha.formaSel != null ? +ficha.formaSel : fm ? ficha.forma.i : -1,
-    b = B[sel];
+    besta = bestas[sel];
   const mod = v => comSinal(Math.floor((v - 10) / 2));
-  const bloco = b
-    ? `<div class="card" style="padding:12px;margin-top:10px"><b>${esc(b[0])}</b> ` +
-      `<span class="mute" style="font-size:14px">${b[1]} · ND ${textoDoDesafio(b[2])}</span>\n  ` +
-      `<div class="mini" style="margin-top:8px"><div class="stat"><small>CA</small><b>${b[3]}</b></div>` +
-      `<div class="stat"><small>PV</small><b>${b[4]}</b></div>` +
-      `<div class="stat"><small>FOR</small><b>${b[10]} (${mod(b[10])})</b></div>` +
-      `<div class="stat"><small>DES</small><b>${b[11]} (${mod(b[11])})</b></div>` +
-      `<div class="stat"><small>CON</small><b>${b[12]} (${mod(b[12])})</b></div></div>\n  ` +
-      `<p class="mute" style="font-size:14px;margin:8px 0 0">Deslocamento ${b[6]}` +
-      ` m${b[7] ? ' · voo ' + b[7] + ' m' : ''}${b[8] ? ' · natação ' + b[8] + ' m' : ''}${b[9] ? ' · ' + b[9] + ' m' : ''}${b[13] ? '' : ''}` +
+  const bloco = besta
+    ? `<div class="card" style="padding:12px;margin-top:10px"><b>${esc(besta[0])}</b> ` +
+      `<span class="mute" style="font-size:14px">${besta[1]} · ND ${textoDoDesafio(besta[2])}</span>\n  ` +
+      `<div class="mini" style="margin-top:8px"><div class="stat"><small>CA</small><b>${besta[3]}</b></div>` +
+      `<div class="stat"><small>PV</small><b>${besta[4]}</b></div>` +
+      `<div class="stat"><small>FOR</small><b>${besta[10]} (${mod(besta[10])})</b></div>` +
+      `<div class="stat"><small>DES</small><b>${besta[11]} (${mod(besta[11])})</b></div>` +
+      `<div class="stat"><small>CON</small><b>${besta[12]} (${mod(besta[12])})</b></div></div>\n  ` +
+      `<p class="mute" style="font-size:14px;margin:8px 0 0">Deslocamento ${besta[6]}` +
+      ` m${besta[7] ? ' · voo ' + besta[7] + ' m' : ''}${besta[8] ? ' · natação ' + besta[8] + ' m' : ''}${besta[9] ? ' · ' + besta[9] + ' m' : ''}${besta[13] ? '' : ''}` +
       `</p>\n  ` +
-      b[13]
+      besta[13]
         .map((a, j) => {
           const [nm, bo, dm] = a.split('|');
           return (
@@ -43,7 +43,7 @@ function formaHTML(ficha, c) {
         })
         .join('') +
       `\n  ` +
-      (b[14] ? `<p style="font-size:14px;margin:8px 0 0">${esc(b[14])}</p>` : '') +
+      (besta[14] ? `<p style="font-size:14px;margin:8px 0 0">${esc(besta[14])}</p>` : '') +
       `\n  <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">` +
       (fm && ficha.forma.i === sel
         ? `<button class="btn" data-a="formasair">Voltar à forma normal</button>`
@@ -55,11 +55,11 @@ function formaHTML(ficha, c) {
     (fm ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(fm[0])}</span>` : '') +
     `</h3>\n ` +
     `<p class="mute" style="font-size:14px;margin-top:0">Até ND` +
-    ` ${textoDoDesafio(L.nd)}${L.voo ? '' : ', sem voo'}${L.nat ? '' : ', sem natação'}${L.lua ? ' (Círculo da Lua)' : ''}.` +
+    ` ${textoDoDesafio(limite.nd)}${limite.voo ? '' : ', sem voo'}${limite.nat ? '' : ', sem natação'}${limite.lua ? ' (Círculo da Lua)' : ''}.` +
     ` ` +
     (ficha.sis === '2014'
       ? 'Você usa os PV da besta; ao zerar, volta com o dano restante.'
-      : 'Você mantém seus PV e ganha ' + L.temp + ' PV temporários ao se transformar.') +
+      : 'Você mantém seus PV e ganha ' + limite.temp + ' PV temporários ao se transformar.') +
     `</p>\n ` +
     (fm && ficha.sis === '2014'
       ? `<div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><span>PV da forma</span>` +
@@ -68,12 +68,14 @@ function formaHTML(ficha, c) {
       : '') +
     `\n <label for="formasel">Escolher besta</label><select id="formasel" data-formasel>` +
     `<option value="">— escolher —</option>` +
-    B.map((x, i) =>
-      ok(x)
-        ? `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(x[0])} · ND` +
-          ` ${textoDoDesafio(x[2])}${x[7] ? ' · voo' : ''}${x[8] ? ' · natação' : ''}</option>`
-        : ''
-    ).join('') +
+    bestas
+      .map((x, i) =>
+        ok(x)
+          ? `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(x[0])} · ND` +
+            ` ${textoDoDesafio(x[2])}${x[7] ? ' · voo' : ''}${x[8] ? ' · natação' : ''}</option>`
+          : ''
+      )
+      .join('') +
     `</select>${bloco}</div>`
   );
 }

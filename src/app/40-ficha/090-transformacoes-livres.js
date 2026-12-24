@@ -35,21 +35,21 @@ function transformacaoHTML(ficha, contas) {
       : `<p class="mute dica" style="font-size:14px;margin-top:0">Para formas que não vêm da classe nem da raça: fruta do` +
         ` diabo, licantropia, maldições, dádivas do mestre…</p>`) +
     `\n ` +
-    L.map((x, i) => {
-      const on = ficha.tfAtiva === x.id,
-        rid = 'tf_' + x.id,
-        us = +x.usos > 0 ? Math.max(0, +x.usos - (+(ficha.res || {})[rid] || 0)) : null;
+    L.map((transformacao, i) => {
+      const on = ficha.tfAtiva === transformacao.id,
+        rid = 'tf_' + transformacao.id,
+        us = +transformacao.usos > 0 ? Math.max(0, +transformacao.usos - (+(ficha.res || {})[rid] || 0)) : null;
       return (
         `<div class="wp" style="grid-template-columns:auto minmax(0,1fr) auto;gap:10px;` +
         (on ? 'background:rgb(245 197 66/.12);border-radius:10px;padding:8px' : '') +
-        `">${tokenPreviaHTML(ficha, 44, x.img || undefined)}` +
-        `<div><b>${esc(x.n || 'Forma')}</b><small class="mute" style="display:block">${esc(transformacaoResumo(x))}` +
-        (us != null ? ` · ${us}/${x.usos} uso${+x.usos > 1 ? 's' : ''}` : '') +
+        `">${tokenPreviaHTML(ficha, 44, transformacao.img || undefined)}` +
+        `<div><b>${esc(transformacao.n || 'Forma')}</b><small class="mute" style="display:block">${esc(transformacaoResumo(transformacao))}` +
+        (us != null ? ` · ${us}/${transformacao.usos} uso${+transformacao.usos > 1 ? 's' : ''}` : '') +
         `</small></div><div class="row" style="gap:6px;flex-wrap:nowrap">` +
         (on
           ? `<button class="btn sm" data-a="tfsai">↩ Voltar</button>`
           : `<button class="btn sm pri" data-a="tfentra" data-v="${i}"${us === 0 ? ' disabled title="Sem usos até o descanso"' : ''}>Transformar</button>`) +
-        `<button class="x" data-a="tfed" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button></div></div>`
+        `<button class="x" data-a="tfed" data-v="${i}" aria-label="Editar ${esc(transformacao.n)}" title="Editar">✎</button></div></div>`
       );
     }).join('') +
     `\n ` +

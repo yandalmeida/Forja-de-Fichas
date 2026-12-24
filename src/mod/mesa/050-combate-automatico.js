@@ -21,13 +21,13 @@ function contaAtaque(n, t, nivel) {
 }
 const ataquesEmCache = {};
 function ataquesPorAcao(ficha) {
-  const k = ficha.id + '|' + (ficha.updatedAt || 0) + '|' + (ficha.nAtk || '') + '|' + (ficha.armas || []).length + '|' + (ficha.conc || ''); // a concentração muda os ataques bônus (Aljava Veloz)
-  if (ataquesEmCache[ficha.id] && ataquesEmCache[ficha.id].k === k) return ataquesEmCache[ficha.id].v;
+  const chave = ficha.id + '|' + (ficha.updatedAt || 0) + '|' + (ficha.nAtk || '') + '|' + (ficha.armas || []).length + '|' + (ficha.conc || ''); // a concentração muda os ataques bônus (Aljava Veloz)
+  if (ataquesEmCache[ficha.id] && ataquesEmCache[ficha.id].k === chave) return ataquesEmCache[ficha.id].v;
   const v14 = ficha.sis === '2014',
     lvT = nivelDaFicha(ficha),
     lista = [],
     bo = [];
-  let n = 1,
+  let quantos = 1,
     de = '',
     mais = 0;
   (ficha.classes || []).forEach(classe => {
@@ -51,22 +51,22 @@ function ataquesPorAcao(ficha) {
     const T = TALENTOS_E_ITENS.T[z.k];
     if (T) lista.push([T.n, T.r, lvT]);
   });
-  lista.forEach(([a, t, l]) => {
-    const q = contaAtaque(a, t, l);
-    if (q > n) {
-      n = q;
-      de = a;
+  lista.forEach(([ataque, t, l]) => {
+    const q = contaAtaque(ataque, t, l);
+    if (q > quantos) {
+      quantos = q;
+      de = ataque;
     }
     if (/um ataque a mais[^.]*ação (de Ataque|Atacar)/i.test(t || '')) mais = 1;
     if (
       /ataque[^.;]{0,60}(como|com (a|sua)?) ?ação bônus|ação bônus:?,? (faz )?(um )?ataque\b/i.test(t || '') &&
       !/fera|familiar|dragão (faz|ataca|para)|provocar ataques/i.test(t || '') &&
-      !bo.some(b => b.n === a) &&
-      !/^Artes Marciais$/i.test(a)
+      !bo.some(b => b.n === ataque) &&
+      !/^Artes Marciais$/i.test(ataque)
     )
-      bo.push({ n: a, q: 1, ...(RECURSOS_DO_ATAQUE_BONUS[a] ? { res: RECURSOS_DO_ATAQUE_BONUS[a] } : {}) });
+      bo.push({ n: ataque, q: 1, ...(RECURSOS_DO_ATAQUE_BONUS[ataque] ? { res: RECURSOS_DO_ATAQUE_BONUS[ataque] } : {}) });
   });
-  n += mais;
+  quantos += mais;
   const b = w => armaBase(w) || '',
     leve = w => (w.props || []).includes('leve') || ARMAS_LEVES.includes(b(w)),
     Lv = (ficha.armas || []).filter(w => leve(w) && (!v14 || w.flag !== 'r')),
@@ -77,7 +77,7 @@ function ataquesPorAcao(ficha) {
       ta = !v14 && Lv.some(w => /talho/i.test(JSON.stringify(maestriaDaArma(ficha, w.nome, w) || '')));
     } catch (e) {}
     if (ta) {
-      n++;
+      quantos++;
       de = [de, 'Talho'].filter(Boolean).join(' + ');
     } else bo.unshift({ n: 'Segunda arma leve', q: 1 });
   }
@@ -90,11 +90,11 @@ function ataquesPorAcao(ficha) {
     if (+classe.n >= 2) bo.unshift({ n: 'Rajada de Golpes', q: !v14 && +classe.n >= 10 ? 3 : 2, res: ['foco', 'ki'] });
   }
   if (+ficha.nAtk > 0) {
-    n = Math.min(20, +ficha.nAtk);
+    quantos = Math.min(20, +ficha.nAtk);
     de = 'ajustado na ficha';
   }
-  const v = { n, de, bo: bo.slice(0, 5) };
-  ataquesEmCache[ficha.id] = { k, v };
+  const v = { n: quantos, de, bo: bo.slice(0, 5) };
+  ataquesEmCache[ficha.id] = { k: chave, v };
   return v;
 }
 const quantosAtaques = f => ataquesPorAcao(f).n;
@@ -162,21 +162,21 @@ function paredeCorta(token, sx, sy, x, y) {
 }
 /* curva: parar um instante com o token (ou tecla Q) prende o trecho; voltar ao começo limpa */
 function arrastaPonto() {
-  const D = MAPA.drag,
-    token = D && MAPA.toks.get(D.id);
-  if (!token || !D.moved) return;
+  const arrasto = MAPA.drag,
+    token = arrasto && MAPA.toks.get(arrasto.id);
+  if (!token || !arrasto.moved) return;
   const q = { x: token.x, y: token.y, tam: token.tam };
   encaixaNaGrade(q);
-  const S = D.P[D.P.length - 1];
+  const S = arrasto.P[arrasto.P.length - 1];
   if (Math.hypot(q.x - S[0], q.y - S[1]) < tamanhoDaCelula() * 0.5) return;
   if (muroSegura(token) && cruzaMuro(S[0], S[1], q.x, q.y)) return;
-  D.gasto = (D.gasto || 0) + movimentoDistancia(token, S[0], S[1], q.x, q.y);
-  D.P.push([q.x, q.y]);
-  D.sx = q.x;
-  D.sy = q.y;
-  if (D.r !== undefined && isFinite(D.r)) {
-    D.r = alcanceDoMovimento(token, D.gasto);
-    caixaDeMovimento({ r: D.r, x0: D.sx, y0: D.sy }, token);
+  arrasto.gasto = (arrasto.gasto || 0) + movimentoDistancia(token, S[0], S[1], q.x, q.y);
+  arrasto.P.push([q.x, q.y]);
+  arrasto.sx = q.x;
+  arrasto.sy = q.y;
+  if (arrasto.r !== undefined && isFinite(arrasto.r)) {
+    arrasto.r = alcanceDoMovimento(token, arrasto.gasto);
+    caixaDeMovimento({ r: arrasto.r, x0: arrasto.sx, y0: arrasto.sy }, token);
   }
   if (navigator.vibrate)
     try {
@@ -215,20 +215,21 @@ function segue(token, dx, dy) {
   zonaAndou(token, x0, y0);
 }
 /* ---- montar e desmontar ---- */
-function podeMontar(token, m) {
-  if (!token || !m || token === m || montariaDe(m) || montariaDe(token) || cavaleiroDe(token) || andarDe(token) !== andarDe(m)) return false;
-  const c = cavaleiroDe(m);
+function podeMontar(token, montaria) {
+  if (!token || !montaria || token === montaria || montariaDe(montaria) || montariaDe(token) || cavaleiroDe(token) || andarDe(token) !== andarDe(montaria))
+    return false;
+  const c = cavaleiroDe(montaria);
   if (c && c !== token) return false;
-  const tm = +m.tam || 1,
+  const tm = +montaria.tam || 1,
     tr = +token.tam || 1,
-    veic = !!(m.dados && m.dados.veic);
+    veic = !!(montaria.dados && montaria.dados.veic);
   /* no Cyberpunk a "montaria" é um veículo, de qualquer tamanho */ if (SESSAO && mesaEhCyberpunk(SESSAO) && !veic) return false;
   if (!veic && (tm < 2 || tm <= tr)) return false;
-  const pv = infoDoToken(m).pv;
+  const pv = infoDoToken(montaria).pv;
   if (pv && pv[1] > 0 && pv[0] <= 0) return false;
   const F_ = token.membro ? fichaDoMembro(token.membro) : {};
-  if (!(SESSAO.souMestre || podeMexerNoToken(m) || (F_.f && m.dados && m.dados.corcelDe === F_.f.id))) return false;
-  return Math.max(Math.abs(token.x - m.x), Math.abs(token.y - m.y)) / tamanhoDaCelula() - (tm + tr) / 2 <= 0.3;
+  if (!(SESSAO.souMestre || podeMexerNoToken(montaria) || (F_.f && montaria.dados && montaria.dados.corcelDe === F_.f.id))) return false;
+  return Math.max(Math.abs(token.x - montaria.x), Math.abs(token.y - montaria.y)) / tamanhoDaCelula() - (tm + tr) / 2 <= 0.3;
 }
 /* custo de montar/desmontar no turno: metade do deslocamento; -1 = não sobra */
 function montariaCusto(token) {
@@ -269,10 +270,10 @@ function montariaLivre(token, montaria) {
     );
   return lista.find(q => !ocup(q) && !cruzaMuro(montaria.x, montaria.y, q.x, q.y, andarDe(token))) || lista.find(q => !ocup(q)) || lista[0];
 }
-async function montar(token, m) {
-  if (!token || !m || !podeMexerNoToken(token)) return;
-  if (!podeMontar(token, m)) {
-    avisaNaMesa('♞ ' + nomeVisto(m) + ' precisa estar ao lado, livre e ser maior que o cavaleiro.');
+async function montar(token, montaria) {
+  if (!token || !montaria || !podeMexerNoToken(token)) return;
+  if (!podeMontar(token, montaria)) {
+    avisaNaMesa('♞ ' + nomeVisto(montaria) + ' precisa estar ao lado, livre e ser maior que o cavaleiro.');
     return;
   }
   const h = montariaCusto(token);
@@ -281,17 +282,17 @@ async function montar(token, m) {
     return;
   }
   if (h) gravaEconomia(token, { mv: (+economiaDe(token).mv || 0) + h });
-  token.x = m.x;
-  token.y = m.y;
-  const p = salvaDadosDoToken(token, { mont: m.id });
+  token.x = montaria.x;
+  token.y = montaria.y;
+  const p = salvaDadosDoToken(token, { mont: montaria.id });
   gravaMovimento(token);
   numeroFlutuante(token.id, '♞ Montou', '#f5d7a8');
   await p;
 }
-async function desmontar(token, o = {}) {
+async function desmontar(token, opcoes = {}) {
   if (!token || !podeMexerNoToken(token)) return;
   const montaria = montariaDe(token);
-  if (!o.cai) {
+  if (!opcoes.cai) {
     const h = montariaCusto(token);
     if (h < 0) {
       avisaNaMesa('♞ Desmontar custa metade do deslocamento (' + textoEmMetros(deslocamentoDe(token).v / 2) + ') e não sobra o bastante neste turno.');
@@ -302,7 +303,7 @@ async function desmontar(token, o = {}) {
   const q = montaria ? montariaLivre(token, montaria) : { x: token.x, y: token.y },
     p = { mont: undefined },
     cd = [...((token.dados || {}).cond || [])];
-  if (o.cai && !cd.includes('caido')) {
+  if (opcoes.cai && !cd.includes('caido')) {
     cd.push('caido');
     p.cond = cd;
   }
@@ -310,7 +311,7 @@ async function desmontar(token, o = {}) {
   token.y = q.y;
   const pr = salvaDadosDoToken(token, p);
   gravaMovimento(token);
-  if (!o.cai) numeroFlutuante(token.id, '♞ Desmontou', '#f5d7a8');
+  if (!opcoes.cai) numeroFlutuante(token.id, '♞ Desmontou', '#f5d7a8');
   await pr;
 }
 async function montariaCai(token, m) {
@@ -506,41 +507,41 @@ function cavaleiroDoCorcel(token) {
 }
 async function corcelAcao(token) {
   const dados = token.dados || {},
-    k = dados.corTipo,
-    x = TIPOS_DE_CORCEL[k];
+    tipo = dados.corTipo,
+    x = TIPOS_DE_CORCEL[tipo];
   if (!x || dados.corUso) return;
   const nivel = +dados.corLv || 2,
     al = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(a => a && a.id !== token.id),
     cav = cavaleiroDoCorcel(token),
-    m2 = +gradeDoMapa().m || 1.5;
-  if (k === 'cel') {
-    const a = al.length === 1 ? al[0] : cav;
-    if (!a) {
+    metros = +gradeDoMapa().m || 1.5;
+  if (tipo === 'cel') {
+    const alvo = al.length === 1 ? al[0] : cav;
+    if (!alvo) {
       avisaNaMesa('Marque quem o corcel vai curar (a até 1,5 m).');
       return;
     }
-    if (a !== cavaleiroDe(token) && quadradosEntre(token, a) > 1) {
-      avisaNaMesa(infoDoToken(a).nome + ' está longe: o Toque Curativo alcança 1,5 m do corcel.');
+    if (alvo !== cavaleiroDe(token) && quadradosEntre(token, alvo) > 1) {
+      avisaNaMesa(infoDoToken(alvo).nome + ' está longe: o Toque Curativo alcança 1,5 m do corcel.');
       return;
     }
     const rolagem = rolaExpressao('2d8+' + nivel);
     await salvaDadosDoToken(token, { corUso: 1 });
-    danoAplica(a.id, rolagem.total, '', nomeVisto(token), true);
+    danoAplica(alvo.id, rolagem.total, '', nomeVisto(token), true);
     mostraRolagem({
       label: '✨ Toque Curativo',
       total: '+' + rolagem.total,
-      det: esc(infoDoToken(a).nome + ' recupera ' + rolagem.total + ' PV (2d8+' + nivel + ').'),
+      det: esc(infoDoToken(alvo).nome + ' recupera ' + rolagem.total + ' PV (2d8+' + nivel + ').'),
       mudo: true
     });
     return;
   }
-  if (k === 'dem') {
+  if (tipo === 'dem') {
     if (al.length !== 1) {
       avisaNaMesa('Marque um alvo para o Olhar Funesto (a até 18 m).');
       return;
     }
     const a = al[0];
-    if (quadradosEntre(token, a) * m2 > 18) {
+    if (quadradosEntre(token, a) * metros > 18) {
       avisaNaMesa(infoDoToken(a).nome + ' está a mais de 18 m do corcel.');
       return;
     }
@@ -621,9 +622,9 @@ function alcanceDoMovimento(token, ja = 0) {
   const q = Math.max(0, limiteDeMovimento(token) - (+economiaDe(token).mv || 0) - ja) / (+gradeDoMapa().m || 1.5) / custoDoPasso(token);
   return (gradeDoMapa().on && gradeImantada() ? Math.floor(q + 0.02) : q) * tamanhoDaCelula();
 }
-function caixaDeMovimento(d, token) {
+function caixaDeMovimento(arrasto, token) {
   let elemento = $('#movBox');
-  if (!d || !isFinite(d.r)) {
+  if (!arrasto || !isFinite(arrasto.r)) {
     if (elemento) elemento.remove();
     return;
   }
@@ -635,8 +636,8 @@ function caixaDeMovimento(d, token) {
     elemento.className = 'movbox';
     box.prepend(elemento);
   }
-  const R_ = d.r + (tamanhoDaCelula() * Math.max(1, +token.tam || 1)) / 2;
-  elemento.style.cssText = `left:${d.x0 - R_}px;top:${d.y0 - R_}px;width:${2 * R_}px;height:${2 * R_}px`;
+  const R_ = arrasto.r + (tamanhoDaCelula() * Math.max(1, +token.tam || 1)) / 2;
+  elemento.style.cssText = `left:${arrasto.x0 - R_}px;top:${arrasto.y0 - R_}px;width:${2 * R_}px;height:${2 * R_}px`;
 }
 function perguntaMovimentoInsuficiente(token, limite, lim, ja, V, dash) {
   abreJanela(
@@ -662,12 +663,12 @@ function perguntaMovimentoInsuficiente(token, limite, lim, ja, V, dash) {
 /* depois de soltar o token: conta o movimento; false = segurou e perguntou */
 function movimentoConta(token, x0, y0, P) {
   if (!economiaLigada(token) || !ehAVezDoToken(token)) return true;
-  const S = movimentoSegundos(token, x0, y0, P),
+  const segmentos = movimentoSegundos(token, x0, y0, P),
     alheio = SESSAO.souMestre && !!token.membro && token.membro !== usuarioLogado.id,
-    d = S.reduce((a, s) => a + movimentoDistancia(token, ...s), 0);
-  if (d < 0.05) return true;
+    distancia = segmentos.reduce((a, s) => a + movimentoDistancia(token, ...s), 0);
+  if (distancia < 0.05) return true;
   if (!alheio && regraLigada('efx')) {
-    const s = medoDe(token, S);
+    const s = medoDe(token, segmentos);
     if (s) {
       const tx = '😨 ' + esc(nomeVisto(token)) + ' está amedrontado por ' + esc(nomeVisto(s)) + ' e não pode se aproximar.';
       avisaNaMesa(tx);
@@ -684,12 +685,12 @@ function movimentoConta(token, x0, y0, P) {
     lim = limiteDeMovimento(token),
     ja = +economia.mv || 0,
     ini = economia.x0 == null ? { x0, y0 } : {};
-  const oaL = [...new Set(S.flatMap(s => quemTemOportunidade(token, ...s)))],
+  const oaL = [...new Set(segmentos.flatMap(s => quemTemOportunidade(token, ...s)))],
     cabe =
       alheio ||
       (SESSAO.souMestre && !limiteDeAcoesLigado()) ||
-      ja + d <= lim + 0.05 ||
-      (limiteDeAcoesLigado() && lim - ja > 0.05 && ja + d <= lim + (+gradeDoMapa().m || 1.5) * 0.6);
+      ja + distancia <= lim + 0.05 ||
+      (limiteDeAcoesLigado() && lim - ja > 0.05 && ja + distancia <= lim + (+gradeDoMapa().m || 1.5) * 0.6);
   if (cabe && oaL.length && (!SESSAO.souMestre || token.membro === usuarioLogado.id)) {
     const x = token.x,
       y = token.y;
@@ -697,7 +698,7 @@ function movimentoConta(token, x0, y0, P) {
     token.y = y0;
     posicionaToken(token);
     mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
-    COMBATE.mov = { t: token.id, x, y, x0, y0, S, d: limiteDeAcoesLigado() ? Math.min(d, lim - ja) : d };
+    COMBATE.mov = { t: token.id, x, y, x0, y0, S: segmentos, d: limiteDeAcoesLigado() ? Math.min(distancia, lim - ja) : distancia };
     abreJanela(
       `<h3>⚡ Isso provoca ataque de oportunidade</h3>` +
         `<p>Você sai do alcance de <b>${oaL.map(E => esc(nomeVisto(E))).join(', ')}</b>, que pode atacar com a reação.</p>` +
@@ -712,37 +713,37 @@ function movimentoConta(token, x0, y0, P) {
   if (
     alheio ||
     (SESSAO.souMestre && !limiteDeAcoesLigado()) ||
-    ja + d <= lim + 0.05 ||
-    (limiteDeAcoesLigado() && lim - ja > 0.05 && ja + d <= lim + (+gradeDoMapa().m || 1.5) * 0.6)
+    ja + distancia <= lim + 0.05 ||
+    (limiteDeAcoesLigado() && lim - ja > 0.05 && ja + distancia <= lim + (+gradeDoMapa().m || 1.5) * 0.6)
   ) {
-    const u = limiteDeAcoesLigado() ? Math.min(lim, ja + d) : ja + d;
+    const u = limiteDeAcoesLigado() ? Math.min(lim, ja + distancia) : ja + distancia;
     gravaEconomia(token, { mv: u, ...ini });
-    numeroFlutuante(token.id, '👣 ' + textoEmMetros(u) + ' de ' + textoEmMetros(lim), ja + d > lim + 0.05 ? '#f87171' : '#7dd3fc');
+    numeroFlutuante(token.id, '👣 ' + textoEmMetros(u) + ' de ' + textoEmMetros(lim), ja + distancia > lim + 0.05 ? '#f87171' : '#7dd3fc');
     if (oaL.length) {
       avisaOportunidade(token, oaL);
       gravaEconomia(token, { x0: token.x, y0: token.y, mb: u });
     }
-    S.forEach(s => movimentoReage(token, ...s));
+    segmentos.forEach(s => movimentoReage(token, ...s));
     levaPreso(token, token.x - x0, token.y - y0);
     return true;
   }
   const V = deslocamentoDe(token),
     x = token.x,
     y = token.y,
-    dash = V.v > 0 && (temAcaoSobrando(economia) || caRapida(token, 'dash') === 'bo') && !incapacitadoPor(token) && ja + d <= lim + V.v + 0.05;
+    dash = V.v > 0 && (temAcaoSobrando(economia) || caRapida(token, 'dash') === 'bo') && !incapacitadoPor(token) && ja + distancia <= lim + V.v + 0.05;
   token.x = x0;
   token.y = y0;
   posicionaToken(token);
   mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
-  COMBATE.mov = { t: token.id, x, y, x0, y0, S, d };
-  perguntaMovimentoInsuficiente(token, d, lim, ja, V, dash);
+  COMBATE.mov = { t: token.id, x, y, x0, y0, S: segmentos, d: distancia };
+  perguntaMovimentoInsuficiente(token, distancia, lim, ja, V, dash);
   return false;
 }
 function ataqueLinha(t, economia) {
   const i = infoDoToken(t),
-    A_ = i.f ? ataquesPorAcao(i.f) : null,
-    mm = !A_ && i.mon ? ataquesDoMonstro(i.mon) : null,
-    n = A_ ? A_.n : mm ? mm.n : 0;
+    ataques = i.f ? ataquesPorAcao(i.f) : null,
+    mm = !ataques && i.mon ? ataquesDoMonstro(i.mon) : null,
+    n = ataques ? ataques.n : mm ? mm.n : 0;
   if (!n || n > 20) return '';
   const r = (+economia.atq || 0) + (temAcaoSobrando(economia) ? n : 0),
     tot = Math.max(n, r),
@@ -754,9 +755,9 @@ function ataqueLinha(t, economia) {
       ? `<button class="x" data-a="natk" title="Corrigir a quantidade de ataques" aria-label="Corrigir a quantidade de ataques"` +
         ` style="font-size:12px">✎</button>`
       : '') +
-    (A_ && A_.de ? `<small class="mute">${esc(A_.de)}</small>` : '') +
-    (A_ && A_.bo.length && !economia.bo
-      ? `<small class="mute">✦ Com a ação bônus: ${esc(A_.bo.map(b => b.n + (b.q > 1 ? ' (' + b.q + ')' : '')).join(', '))}</small>`
+    (ataques && ataques.de ? `<small class="mute">${esc(ataques.de)}</small>` : '') +
+    (ataques && ataques.bo.length && !economia.bo
+      ? `<small class="mute">✦ Com a ação bônus: ${esc(ataques.bo.map(b => b.n + (b.q > 1 ? ' (' + b.q + ')' : '')).join(', '))}</small>`
       : '') +
     (economia.rai && economia.rai.q > 0 ? `<small>✨ ${esc(economia.rai.n)}: ${economia.rai.q} raio(s) restante(s)</small>` : '') +
     `</div>`
@@ -776,11 +777,11 @@ function cpEcoHTML(token, souMestre) {
   const mv = ehAVezDoToken(token),
     economia = economiaDe(token),
     lim = limiteDeMovimento(token),
-    V = deslocamentoDe(token),
+    deslocamento = deslocamentoDe(token),
     resta = Math.max(0, lim - (+economia.mv || 0)),
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
     acOk = temAcaoSobrando(economia);
-  const b = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(token.id)}" title="${tt}">${n}</button>`;
+  const botao = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(token.id)}" title="${tt}">${n}</button>`;
   return (
     `<div class="ecob cpeco">` +
     (souMestre || token.membro !== usuarioLogado.id ? `<div class="cpecot">Turno de ${esc(infoDoToken(token).nome)}</div>` : '') +
@@ -793,42 +794,49 @@ function cpEcoHTML(token, souMestre) {
     ` data-a="cpatq"${acOk || +economia.atq > 0 ? '' : ' disabled'}>🎯` +
     ` Atacar${+economia.atq > 0 ? ' (mais ' + economia.atq + ')' : ''}</button></div>\n ` +
     (mv
-      ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
+      ? `<div class="ecom" title="${esc(deslocamento.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
         `<b style="width:${pct}%"></b></i></div>` +
-        (V.mot ? `<div class="cpecot" style="margin:4px 0 0">${esc(V.mot)}</div>` : '') +
+        (deslocamento.mot ? `<div class="cpecot" style="margin:4px 0 0">${esc(deslocamento.mot)}</div>` : '') +
         `\n <div class="ecog">` +
-        (acOk ? b('dash', '🏃 Correr', 'Gasta a ação para ter mais uma ação de movimento') : '') +
+        (acOk ? botao('dash', '🏃 Correr', 'Gasta a ação para ter mais uma ação de movimento') : '') +
         (acOk && token.membro === usuarioLogado.id
-          ? b('estab', '➕ Estabilizar', 'Gasta a ação: TEC + Primeiros Socorros (ou Medicamentos) contra DV 10, 13 ou 15, num alvo marcado a 2 m ou em você')
+          ? botao(
+              'estab',
+              '➕ Estabilizar',
+              'Gasta a ação: TEC + Primeiros Socorros (ou Medicamentos) contra DV 10, 13 ou 15, num alvo marcado a 2 m ou em você'
+            )
           : '') +
         (acOk && token.membro === usuarioLogado.id && cpRecargaArma(token)
-          ? b('rec', '🎒 Recarregar', 'Gasta a ação para recarregar ' + esc(cpRecargaArma(token).n || 'a arma'))
+          ? botao('rec', '🎒 Recarregar', 'Gasta a ação para recarregar ' + esc(cpRecargaArma(token).n || 'a arma'))
           : '') +
-        (condicoesDe(token).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta a ação para se levantar') : '') +
-        ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
+        (condicoesDe(token).includes('caido') ? botao('lev', '⬆ Levantar', 'Gasta a ação para se levantar') : '') +
+        ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? botao('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
         `</div>`
       : '') +
     `</div>`
   );
 }
 /* ações bônus de classe no painel do turno: Mira Firme (ladino 3), Defesa Paciente e Passo do Vento (monge 2) */
-function economiaClasseHTML(t, b) {
-  const f = infoDoToken(t).f;
-  if (!f || mesaEhCyberpunk(SESSAO)) return '';
-  let s = '';
-  if (f.sis !== '2014' && nivelNaClasse(f, 'ladino') >= 5)
-    s += b('ardil', '🎯 Golpe Ardiloso', 'Depois de acertar com o Ataque Furtivo: troque 1d6 do dano por Veneno, Derrubar ou Recuar');
-  if (nivelNaClasse(f, 'ladino') >= 3)
-    s += b('mira', '🎯 Mira Firme', 'Ação bônus, sem ter se movido: vantagem no próximo ataque deste turno; deslocamento 0 até o fim do turno');
-  if (nivelNaClasse(f, 'monge') >= 2) {
-    const k = f.sis === '2014' ? 'ki' : 'foco';
-    s +=
-      b('paci', '🛡 Defesa Paciente', 'Ação bônus, 1 ponto de ' + (k === 'ki' ? 'ki' : 'foco') + ': Esquivar' + (f.sis === '2014' ? '' : ' e Desengajar')) +
-      b('vento', '💨 Passo do Vento', 'Ação bônus, 1 ponto de ' + (k === 'ki' ? 'ki' : 'foco') + ': Disparada e Desengajar, salto dobrado');
-    if (/mao$/.test(subclasseDe(f, 'monge')) && nivelNaClasse(f, 'monge') >= 3)
-      s += b('maoab', '✋ Mão Aberta', 'Depois de acertar com a Rajada de Golpes: Empurrar, Derrubar ou Confundir');
+function economiaClasseHTML(t, botao) {
+  const ficha = infoDoToken(t).f;
+  if (!ficha || mesaEhCyberpunk(SESSAO)) return '';
+  let html = '';
+  if (ficha.sis !== '2014' && nivelNaClasse(ficha, 'ladino') >= 5)
+    html += botao('ardil', '🎯 Golpe Ardiloso', 'Depois de acertar com o Ataque Furtivo: troque 1d6 do dano por Veneno, Derrubar ou Recuar');
+  if (nivelNaClasse(ficha, 'ladino') >= 3)
+    html += botao('mira', '🎯 Mira Firme', 'Ação bônus, sem ter se movido: vantagem no próximo ataque deste turno; deslocamento 0 até o fim do turno');
+  if (nivelNaClasse(ficha, 'monge') >= 2) {
+    const k = ficha.sis === '2014' ? 'ki' : 'foco';
+    html +=
+      botao(
+        'paci',
+        '🛡 Defesa Paciente',
+        'Ação bônus, 1 ponto de ' + (k === 'ki' ? 'ki' : 'foco') + ': Esquivar' + (ficha.sis === '2014' ? '' : ' e Desengajar')
+      ) + botao('vento', '💨 Passo do Vento', 'Ação bônus, 1 ponto de ' + (k === 'ki' ? 'ki' : 'foco') + ': Disparada e Desengajar, salto dobrado');
+    if (/mao$/.test(subclasseDe(ficha, 'monge')) && nivelNaClasse(ficha, 'monge') >= 3)
+      html += botao('maoab', '✋ Mão Aberta', 'Depois de acertar com a Rajada de Golpes: Empurrar, Derrubar ou Confundir');
   }
-  return s;
+  return html;
 }
 /* o único alvo marcado, ou o pedido para marcar */
 function fraseDoAlvoMarcado(token) {
@@ -921,22 +929,22 @@ function economiaClasse(token, acao) {
   return true;
 }
 /* quanto ainda anda e as ações do turno */
-function movimentoEAcoesHTML(t, economia, lim, V, resta, pct, b) {
+function movimentoEAcoesHTML(token, economia, lim, V, resta, pct, botao) {
   return (
     `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
     `<b style="width:${pct}%"></b></i></div>` +
     (V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : '') +
-    `\n <div class="ecog">${b('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}` +
-    b('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno') +
-    b('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno') +
-    b('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer') +
-    b('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque') +
-    b('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem') +
-    b('esc', '🙈 Esconder', 'Rola Furtividade para sumir da vista dos inimigos') +
-    economiaClasseHTML(t, b) +
-    (condicoesDe(t).includes('agarrado') ? b('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : '') +
-    (condicoesDe(t).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : '') +
-    ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
+    `\n <div class="ecog">${botao('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}` +
+    botao('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno') +
+    botao('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno') +
+    botao('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer') +
+    botao('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque') +
+    botao('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem') +
+    botao('esc', '🙈 Esconder', 'Rola Furtividade para sumir da vista dos inimigos') +
+    economiaClasseHTML(token, botao) +
+    (condicoesDe(token).includes('agarrado') ? botao('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : '') +
+    (condicoesDe(token).includes('caido') ? botao('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : '') +
+    ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? botao('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
     `</div>`
   );
 }
@@ -960,42 +968,42 @@ function economiaHTML() {
   const souMestre = SESSAO.souMestre,
     I = objetoDaIniciativa(),
     ev = OBJETOS_DA_MESA.m.get(I.dados.vez);
-  const GR = souMestre && ev ? tokensDaEntrada(ev) : [],
-    t = souMestre
-      ? GR.find(x => x.id === MAPA.vezTok && estaDePe(x)) || GR.find(estaDePe) || GR[0]
+  const grupo = souMestre && ev ? tokensDaEntrada(ev) : [],
+    token = souMestre
+      ? grupo.find(x => x.id === MAPA.vezTok && estaDePe(x)) || grupo.find(estaDePe) || grupo[0]
       : [...MAPA.toks.values()].find(x => ehAVezDoToken(x) && x.dono === usuarioLogado.id) || meuTokenNaCena();
-  if (!t || !idDoTurnoAtual(t)) return '';
-  if (mesaEhCyberpunk(SESSAO)) return cpEcoHTML(t, souMestre);
-  const mv = ehAVezDoToken(t),
-    economia = economiaDe(t),
-    lim = limiteDeMovimento(t),
-    inc = motivoDeNaoAgir(t),
-    V = deslocamentoDe(t);
+  if (!token || !idDoTurnoAtual(token)) return '';
+  if (mesaEhCyberpunk(SESSAO)) return cpEcoHTML(token, souMestre);
+  const mv = ehAVezDoToken(token),
+    economia = economiaDe(token),
+    lim = limiteDeMovimento(token),
+    inc = motivoDeNaoAgir(token),
+    deslocamento = deslocamentoDe(token);
   const ch = (k, ic, n, us) =>
-    `<button class="ecoc${us ? ' us' : ''}" data-a="ecotog" data-v="${k}" data-id="${esc(t.id)}"` +
+    `<button class="ecoc${us ? ' us' : ''}" data-a="ecotog" data-v="${k}" data-id="${esc(token.id)}"` +
     ` aria-pressed="${us ? 'true' : 'false'}" title="` +
     (us ? 'Usada. Toque para devolver' : 'Disponível. Toque para marcar como usada') +
     `">${ic} ${n}</button>`;
   const resta = Math.max(0, lim - (+economia.mv || 0)),
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
     ac = (+economia.acx || 0) + 1 - (+economia.ac || 0);
-  const b = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(t.id)}" title="${tt}">${n}</button>`;
+  const botao = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(token.id)}" title="${tt}">${n}</button>`;
   return (
-    `<div class="ecob">${GR.length > 1 ? grupoDaVezHTML(GR, t) : ''}` +
-    (souMestre || t.membro !== usuarioLogado.id
-      ? `<div class="mute" style="font-size:12px;margin-bottom:4px">Ações de ${esc(infoDoToken(t).nome)}</div>`
+    `<div class="ecob">${grupo.length > 1 ? grupoDaVezHTML(grupo, token) : ''}` +
+    (souMestre || token.membro !== usuarioLogado.id
+      ? `<div class="mute" style="font-size:12px;margin-bottom:4px">Ações de ${esc(infoDoToken(token).nome)}</div>`
       : '') +
     (inc ? `<div style="font-size:13px;color:#f87171;margin-bottom:4px">🚫 ${nomeDaCondicao(inc)}: não pode agir.</div>` : '') +
     `\n ` +
     `<div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}${ch('re', '⚡', 'Reação', !!economia.re)}` +
-    `</div>\n ${mv ? ataqueLinha(t, economia) : ''}${souMestre && mv ? monstroEspecieHTML(t) : ''}\n ` +
-    (mv ? movimentoEAcoesHTML(t, economia, lim, V, resta, pct, b) : '') +
+    `</div>\n ${mv ? ataqueLinha(token, economia) : ''}${souMestre && mv ? monstroEspecieHTML(token) : ''}\n ` +
+    (mv ? movimentoEAcoesHTML(token, economia, lim, deslocamento, resta, pct, botao) : '') +
     `\n ` +
-    (economia.prep && economia.prep.r && podeMexerNoToken(t)
+    (economia.prep && economia.prep.r && podeMexerNoToken(token)
       ? `<div class="prepl"><span>⏳ <b>Preparado:</b> ${esc(preparadaTexto(economia.prep))}</span>` +
         `<span class="row" style="gap:6px">` +
-        (economia.re ? '' : b('solta', '⚡ Soltar agora', 'Use quando o gatilho acontecer e o site não perceber')) +
-        `${b('prepx', 'Desistir', 'Perde a ação preparada')}</span></div>`
+        (economia.re ? '' : botao('solta', '⚡ Soltar agora', 'Use quando o gatilho acontecer e o site não perceber')) +
+        `${botao('prepx', 'Desistir', 'Perde a ação preparada')}</span></div>`
       : '') +
     `\n ` +
     (economia.esq || economia.des || economia.dx
@@ -1004,9 +1012,9 @@ function economiaHTML() {
         `</div>`
       : '') +
     `\n ` +
-    (efeitosDoToken(t).length
+    (efeitosDoToken(token).length
       ? `<div style="font-size:12px;margin-top:5px">` +
-        efeitosDoToken(t)
+        efeitosDoToken(token)
           .map(x => `⏱ ${esc(x.n)} <span class="mute">(${esc(efeitoResta(x))})</span>`)
           .join('<br>') +
         `</div>`

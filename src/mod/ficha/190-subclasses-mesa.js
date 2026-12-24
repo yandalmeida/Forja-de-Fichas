@@ -60,19 +60,19 @@ function reservaDeCuraHTML(ficha, contas, id) {
 /* botões extras nas linhas de recurso (030-recursos-classe) */
 function protecaoArcanaAoConjurar(ficha, c, def, circulo) {
   if (!def || def.esc !== 'Abjuração' || !(circulo >= 1)) return;
-  const R_ = recursosDaFicha(ficha, c).find(x => x.id === 'protecao');
-  if (!R_) return;
+  const recurso = recursosDaFicha(ficha, c).find(x => x.id === 'protecao');
+  if (!recurso) return;
   ficha.res = ficha.res || {};
   if (!ficha.protArc) {
     ficha.protArc = true;
     ficha.res.protecao = 0;
-    avisaNaMesa('🛡 Proteção Arcana criada: ' + R_.max + ' PV. Ela recebe o dano no seu lugar até o próximo descanso longo.');
+    avisaNaMesa('🛡 Proteção Arcana criada: ' + recurso.max + ' PV. Ela recebe o dano no seu lugar até o próximo descanso longo.');
     return;
   }
-  const antes = R_.max - (+ficha.res.protecao || 0);
+  const antes = recurso.max - (+ficha.res.protecao || 0);
   ficha.res.protecao = Math.max(0, (+ficha.res.protecao || 0) - 2 * circulo);
-  const depois = R_.max - ficha.res.protecao;
-  if (depois > antes) avisaNaMesa('🛡 Proteção Arcana: +' + (depois - antes) + ' PV (' + depois + '/' + R_.max + ').');
+  const depois = recurso.max - ficha.res.protecao;
+  if (depois > antes) avisaNaMesa('🛡 Proteção Arcana: +' + (depois - antes) + ' PV (' + depois + '/' + recurso.max + ').');
 }
 /* devolve o dano que sobra para a pessoa depois de a proteção absorver o que puder */
 const dadoDaEstrela = f => (nivelNaClasse(f, 'druida') >= 10 ? '2d8' : '1d8');

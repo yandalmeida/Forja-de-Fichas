@@ -54,23 +54,23 @@ function gravaEconomia(token, p) {
 const economiaLigada = t => !!(t && regraLigada('eco') && iniciativaLigada() && idDoTurnoAtual(t));
 const limiteDeAcoesLigado = () => regraLigada('eco') && configDoCombate().lim !== false;
 /* lê na ficha quantos ataques a ação Atacar dá e de onde vêm os ataques de ação bônus */
-function gastaAcao(g, t) {
-  t = t || meuTokenNaCena();
-  if (!g || !t || !idDoTurnoAtual(t)) return;
-  const economia = economiaDe(t);
-  if (g.tp === 'atkc') {
-    gravaEconomia(t, { atq: Math.max(0, (+economia.atq || 0) - 1) });
+function gastaAcao(gasto, token) {
+  token = token || meuTokenNaCena();
+  if (!gasto || !token || !idDoTurnoAtual(token)) return;
+  const economia = economiaDe(token);
+  if (gasto.tp === 'atkc') {
+    gravaEconomia(token, { atq: Math.max(0, (+economia.atq || 0) - 1) });
     return;
   }
-  if (g.tp === 'atk') {
-    const i = infoDoToken(t);
-    gravaEconomia(t, { ac: (+economia.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? quantosAtaques(i.f) : i.mon ? ataquesDoMonstro(i.mon).n : 100) - 1 });
+  if (gasto.tp === 'atk') {
+    const i = infoDoToken(token);
+    gravaEconomia(token, { ac: (+economia.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? quantosAtaques(i.f) : i.mon ? ataquesDoMonstro(i.mon).n : 100) - 1 });
     return;
   }
-  if (g.tp === 'ac') gravaEconomia(t, { ac: (+economia.ac || 0) + 1 });
-  else if (g.tp === 'bo') gravaEconomia(t, { bo: 1, ...(g.q > 1 ? { atq: (+economia.atq || 0) + g.q - 1 } : {}) });
-  else if (g.tp === 'usa') gravaEconomia(t, { mu: 1 });
-  else if (g.tp === 're') gravaEconomia(t, { re: 1 });
+  if (gasto.tp === 'ac') gravaEconomia(token, { ac: (+economia.ac || 0) + 1 });
+  else if (gasto.tp === 'bo') gravaEconomia(token, { bo: 1, ...(gasto.q > 1 ? { atq: (+economia.atq || 0) + gasto.q - 1 } : {}) });
+  else if (gasto.tp === 'usa') gravaEconomia(token, { mu: 1 });
+  else if (gasto.tp === 're') gravaEconomia(token, { re: 1 });
 }
 /* regra de Recarga: eco.rcs = armas com Recarga já disparadas nesta ação */
 function recargaPode(ficha, w, go) {
@@ -155,24 +155,24 @@ function gastoPossivel(tipo, economia, temA, mm) {
           : { tp: tipo };
 }
 function pedeAcao(tipo, cb, o = {}) {
-  const t = o.src || meuTokenNaCena();
+  const token = o.src || meuTokenNaCena();
   if (COMBATE.livre) {
     COMBATE.livre = false;
     cb(null);
     return;
   }
-  if (!tipo || !economiaLigada(t)) {
+  if (!tipo || !economiaLigada(token)) {
     cb(null);
     return;
   }
   if (mesaEhCyberpunk(SESSAO)) {
-    const e = economiaDe(t);
+    const e = economiaDe(token);
     if (temAcaoSobrando(e)) {
       cb({ tp: 'ac' });
       return;
     }
     if (SESSAO.souMestre || !limiteDeAcoesLigado()) {
-      avisaNaMesa('⚠ ' + infoDoToken(t).nome + ' já usou a ação neste turno.');
+      avisaNaMesa('⚠ ' + infoDoToken(token).nome + ' já usou a ação neste turno.');
       cb(null);
       return;
     }
@@ -180,20 +180,20 @@ function pedeAcao(tipo, cb, o = {}) {
     return;
   }
   const souMestre = SESSAO.souMestre,
-    economia = economiaDe(t),
-    inc = motivoDeNaoAgir(t),
-    info = infoDoToken(t),
+    economia = economiaDe(token),
+    inc = motivoDeNaoAgir(token),
+    info = infoDoToken(token),
     quem = info.nome,
     lim = limiteDeAcoesLigado(),
-    meuT = t.membro === usuarioLogado.id,
-    fora = souMestre && !ehAVezDoToken(t) && tipo !== 're';
+    meuT = token.membro === usuarioLogado.id,
+    fora = souMestre && !ehAVezDoToken(token) && tipo !== 're';
   if (fora) tipo = 're'; /* mestre agindo fora da vez da criatura = reação */
   const temA = (+economia.atq || 0) > 0,
-    mm = !t.membro && info.mon ? ataquesDoMonstro(info.mon) : null;
-  const g = gastoPossivel(tipo, economia, temA, mm);
-  if (g && !inc) {
+    mm = !token.membro && info.mon ? ataquesDoMonstro(info.mon) : null;
+  const gasto = gastoPossivel(tipo, economia, temA, mm);
+  if (gasto && !inc) {
     if (fora) avisaNaMesa('⚡ ' + quem + ' usou a reação.');
-    cb(g);
+    cb(gasto);
     return;
   }
   if (!lim && souMestre) {
@@ -202,7 +202,7 @@ function pedeAcao(tipo, cb, o = {}) {
         ? '⚠ ' + quem + ' está ' + nomeDaCondicao(inc) + ' e não poderia agir.'
         : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tipo] + ' neste turno.'
     );
-    cb(g);
+    cb(gasto);
     return;
   }
   const f = meuT ? minhaFicha() : info.f,
@@ -212,7 +212,7 @@ function pedeAcao(tipo, cb, o = {}) {
     acao = tipo === 'atk' || tipo === 'ac',
     A_ = f ? ataquesPorAcao(f) : { bo: [] },
     bos = tipo === 'atk' && !economia.bo ? A_.bo : [];
-  COMBATE.eco = { cb, tp: tipo, t: t.id, bos };
+  COMBATE.eco = { cb, tp: tipo, t: token.id, bos };
   const tit = tituloDoBloqueio(tipo, souMestre, inc, quem, acao);
   const txt = motivoDoBloqueio(tipo, inc, acao);
   const bt = (v, n, pri, k) =>
@@ -227,8 +227,8 @@ const tipoDeAcaoDaMagia = d => {
 /* deslocamento que vale agora */
 function deslocamentoDe(token) {
   const info = infoDoToken(token),
-    c = token.membro ? fichaDoMembro(token.membro).c : null;
-  let v = 0;
+    contas = token.membro ? fichaDoMembro(token.membro).c : null;
+  let velocidade = 0;
   if (SESSAO && mesaEhCyberpunk(SESSAO)) {
     const L = info.cond || [];
     if (L.includes('morto')) return { v: 0, mot: 'Morto' };
@@ -239,15 +239,15 @@ function deslocamentoDe(token) {
     if (L.includes('caido')) return { v: 0, mot: 'Caído: use Levantar' };
     const vc = montariaDe(token);
     if (vc && vc.dados && vc.dados.veic) return { v: (+vc.dados.mov || 20) * 2, mot: 'Dirigindo ' + infoDoToken(vc).nome + ' (MOV do veículo)' };
-    const mv = c && c.at ? c.at.mov : +(token.dados || {}).mov || 5;
-    return { v: mv * 2, mot: c && c.ferido === 'mortal' ? 'Mortalmente ferido (−6 MOV)' : '' };
+    const mv = contas && contas.at ? contas.at.mov : +(token.dados || {}).mov || 5;
+    return { v: mv * 2, mot: contas && contas.ferido === 'mortal' ? 'Mortalmente ferido (−6 MOV)' : '' };
   }
-  if (c) v = Math.max(+c.desl || 0, +c.voo || 0);
-  else if (info.mon) v = Math.max(0, ...(String(info.mon.desl || '').match(/\d+(?:[.,]\d+)?/g) || []).map(x => +x.replace(',', '.')));
-  if (!v && +(token.dados || {}).desl) v = +token.dados.desl;
-  if (!v) v = 9;
+  if (contas) velocidade = Math.max(+contas.desl || 0, +contas.voo || 0);
+  else if (info.mon) velocidade = Math.max(0, ...(String(info.mon.desl || '').match(/\d+(?:[.,]\d+)?/g) || []).map(x => +x.replace(',', '.')));
+  if (!velocidade && +(token.dados || {}).desl) velocidade = +token.dados.desl;
+  if (!velocidade) velocidade = 9;
   efeitosDoToken(token).forEach(e => {
-    if (+e.vv) v = Math.max(v, +e.vv);
+    if (+e.vv) velocidade = Math.max(velocidade, +e.vv);
   });
   const L = info.cond,
     r14 = regraDe(token) === '2014',
@@ -256,19 +256,19 @@ function deslocamentoDe(token) {
   if (surpresaDe(token)) return { v: 0, mot: 'Surpreso' };
   for (const e of efeitosDoToken(token)) {
     if (e.vel0) return { v: 0, mot: e.n };
-    if (e.vel) v *= +e.vel;
-    if (+e.vp) v += +e.vp;
+    if (e.vel) velocidade *= +e.vel;
+    if (+e.vp) velocidade += +e.vp;
   }
   const chocado = L.includes('chocado'); // SW5e: metade do deslocamento
-  if (chocado) v /= 2;
+  if (chocado) velocidade /= 2;
   const x = exaustaoDe(token);
   if (x) {
     if (r14) {
       if (x >= 5) return { v: 0, mot: 'Exausto ' + x };
-      if (x >= 2) return { v: v / 2, mot: 'Exausto ' + x };
-    } else return { v: Math.max(0, v - 1.5 * x), mot: 'Exausto ' + x };
+      if (x >= 2) return { v: velocidade / 2, mot: 'Exausto ' + x };
+    } else return { v: Math.max(0, velocidade - 1.5 * x), mot: 'Exausto ' + x };
   }
-  return { v, mot: chocado ? 'Chocado' : '' };
+  return { v: velocidade, mot: chocado ? 'Chocado' : '' };
 }
 function vinculoVital(ids, p, k) {
   if (!SESSAO || !MAPA.toks) return;

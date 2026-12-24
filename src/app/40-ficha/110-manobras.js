@@ -2,23 +2,23 @@
 const MANOBRAS_DND = window.MANOBRAS,
   TABELA_DE_MANOBRAS = window.LIVROS7.TAB;
 function manobraInfo(ficha, contas) {
-  const I = window.LIVROS8.INIC(ficha);
-  if (!I.n) return null;
+  const iniciativas = window.LIVROS8.INIC(ficha);
+  if (!iniciativas.n) return null;
   const classe = ficha.classes.find(x => x.c === 'adepto') || {},
-    n = Math.min(20, I.n),
+    quantas = Math.min(20, iniciativas.n),
     tr = (classe.sk || '').replace(/^tb(14)?_/, ''),
     s = classe.c ? REGRAS_DND.subDe(classe) : null,
     ch = (s && s.fx && s.fx.chave) || 'car',
     ALL = Object.keys(MANOBRAS_DND.DISC);
   return {
-    n,
+    n: quantas,
     tr,
     ch,
-    disc: I.todas || !classe.c ? ALL : MANOBRAS_DND.TRILHA[tr] || [],
-    max: Math.min(9, Math.ceil(n / 2)),
-    known: TABELA_DE_MANOBRAS.known[n - 1],
-    post: TABELA_DE_MANOBRAS.post[n - 1],
-    prep: Math.max(1, contas.m[ch] + Math.floor(n / 2)),
+    disc: iniciativas.todas || !classe.c ? ALL : MANOBRAS_DND.TRILHA[tr] || [],
+    max: Math.min(9, Math.ceil(quantas / 2)),
+    known: TABELA_DE_MANOBRAS.known[quantas - 1],
+    post: TABELA_DE_MANOBRAS.post[quantas - 1],
+    prep: Math.max(1, contas.m[ch] + Math.floor(quantas / 2)),
     dc: 8 + contas.pb + contas.m[ch]
   };
 }

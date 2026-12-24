@@ -75,24 +75,24 @@ function especieHTML(ficha, contas) {
       : '') +
     (sen.length ? `<p class="mute" style="font-size:14px;margin-top:0">${esc(sen.join(' · '))}</p>` : '') +
     on
-      .map(x => {
-        const kk = 'e:' + ficha.especie + ':' + x[0],
+      .map(traco => {
+        const kk = 'e:' + ficha.especie + ':' + traco[0],
           ov = (ficha.txt || {})[kk],
           fe = edicaoDaCaracteristica(ficha, kk);
         if (fe.off) return '';
         return (
-          `<div class="ft"><span class="lv">${x[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || x[0])}</b>` +
+          `<div class="ft"><span class="lv">${traco[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || traco[0])}</b>` +
           (ov != null || (ficha.fe && ficha.fe[kk]) ? ' <em>· editada</em>' : '') +
-          `<p>${esc(ov != null ? ov : x[1])}</p>` +
-          (/truque|magias\b|conjura/i.test(x[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(x[0])
-            ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(x[1]) ? 'mago' : ''}" data-tag="${esc(especie.n)}"` +
+          `<p>${esc(ov != null ? ov : traco[1])}</p>` +
+          (/truque|magias\b|conjura/i.test(traco[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(traco[0])
+            ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(traco[1]) ? 'mago' : ''}" data-tag="${esc(especie.n)}"` +
               ` data-livre="1">✨ Escolher magia da espécie</button>`
             : '') +
           `</div><div class="col-x">` +
-          `<button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(x[1])}" data-n="${esc(x[0])}"` +
-          ` aria-label="Editar ${esc(x[0])}" title="Editar nome, texto e usos">✎</button>` +
-          `<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || x[0])}"` +
-          ` aria-label="Remover ${esc(fe.n || x[0])}" title="Remover da ficha">×</button></div></div>`
+          `<button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(traco[1])}" data-n="${esc(traco[0])}"` +
+          ` aria-label="Editar ${esc(traco[0])}" title="Editar nome, texto e usos">✎</button>` +
+          `<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || traco[0])}"` +
+          ` aria-label="Remover ${esc(fe.n || traco[0])}" title="Remover da ficha">×</button></div></div>`
         );
       })
       .join('') +
@@ -103,10 +103,10 @@ function especieHTML(ficha, contas) {
   );
 }
 function especieExtrasHTML(ficha, contas, tracos, sp) {
-  let o = '';
+  let html = '';
   const nivel = contas.lvl;
   if ((tracos.mag || []).length)
-    o +=
+    html +=
       `<div style="margin-top:10px"><b style="font-size:14px">Magias da espécie</b>` +
       tracos.mag
         .map((m, i) => {
@@ -125,7 +125,7 @@ function especieExtrasHTML(ficha, contas, tracos, sp) {
         .join('') +
       `</div>`;
   if ((tracos.nat || []).length)
-    o +=
+    html +=
       `<div style="margin-top:10px"><b style="font-size:14px">Ataques naturais</b>` +
       tracos.nat
         .map((a, i) => {
@@ -140,5 +140,5 @@ function especieExtrasHTML(ficha, contas, tracos, sp) {
         })
         .join('') +
       `</div>`;
-  return o;
+  return html;
 }

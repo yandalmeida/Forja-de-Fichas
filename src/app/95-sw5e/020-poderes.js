@@ -31,9 +31,9 @@ function swAtributos(ficha, contas, magia) {
 
 /* quadro de pontos da aba Poderes */
 function swPontosHTML(ficha, c) {
-  const P = c.swp;
-  if (!P) return '';
-  const tipos = Object.keys(P);
+  const poderes = c.swp;
+  if (!poderes) return '';
+  const tipos = Object.keys(poderes);
   if (!tipos.length)
     return (
       `<div class="info" style="margin-bottom:12px">Esta ficha não conjura poderes ainda. Consulares, Guardiões e Sentinelas` +
@@ -48,17 +48,17 @@ function swPontosHTML(ficha, c) {
     `<div class="cols swpts">` +
     tipos
       .map(tipo => {
-        const T = P[tipo],
+        const conta = poderes[tipo],
           nome = SW_NOME_TIPO[tipo],
           nk = conhecidos(tipo);
-        const escolas = Object.entries(T.escolas)
+        const escolas = Object.entries(conta.escolas)
           .map(([e, x]) => `<div class="stat"><small>${e} · ${SIGLA_DO_ATRIBUTO[x.atr]}</small><b>CD ${x.cd} · ${x.atk >= 0 ? '+' : ''}${x.atk}</b></div>`)
           .join('');
         const altos = [];
-        for (let n = T.limite; n <= T.circuloMax; n++)
+        for (let n = conta.limite; n <= conta.circuloMax; n++)
           altos.push(
-            `<span class="chip${T.altos.includes(n) ? ' on' : ''}" title="` +
-              (T.altos.includes(n) ? 'Já usado: volta no descanso longo' : 'Disponível') +
+            `<span class="chip${conta.altos.includes(n) ? ' on' : ''}" title="` +
+              (conta.altos.includes(n) ? 'Já usado: volta no descanso longo' : 'Disponível') +
               `">${n}º</span>`
           );
         return (
@@ -66,14 +66,14 @@ function swPontosHTML(ficha, c) {
           `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">\n        ` +
           `<button class="btn sm" data-a="swpts" data-k="${tipo}" data-v="1"` +
           ` aria-label="Gastar 1 ponto de ${nome}">−</button>\n        ` +
-          `<b class="swptsn" style="font-size:28px;min-width:90px;text-align:center">${T.resta}` +
-          `<span class="mute" style="font-size:16px">/${T.max}</span></b>\n        ` +
+          `<b class="swptsn" style="font-size:28px;min-width:90px;text-align:center">${conta.resta}` +
+          `<span class="mute" style="font-size:16px">/${conta.max}</span></b>\n        ` +
           `<button class="btn sm" data-a="swpts" data-k="${tipo}" data-v="-1"` +
           ` aria-label="Recuperar 1 ponto de ${nome}">+</button>\n        ` +
           `<span class="mute" style="font-size:14px">volta no descanso ${tipo === 'tec' ? 'curto ou longo' : 'longo'}</span>` +
           `</div>\n      <div class="mini" style="margin-top:10px">${escolas}</div>\n      ` +
-          `<p style="margin:10px 0 0;font-size:14px">Círculo máximo <b>${T.circuloMax}º</b> · conhecidos ` +
-          `<b style="color:${nk > T.conhecidos ? 'var(--acc)' : 'inherit'}">${nk}/${T.conhecidos}` +
+          `<p style="margin:10px 0 0;font-size:14px">Círculo máximo <b>${conta.circuloMax}º</b> · conhecidos ` +
+          `<b style="color:${nk > conta.conhecidos ? 'var(--acc)' : 'inherit'}">${nk}/${conta.conhecidos}` +
           `</b> · um poder de círculo N custa N + 1 pontos</p>\n      ` +
           (altos.length
             ? `<p style="margin:6px 0 0;font-size:14px">Uma vez por descanso longo: ` +
@@ -84,10 +84,10 @@ function swPontosHTML(ficha, c) {
             ? `<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px">\n        ` +
               `<label class="row" style="gap:6px;margin:0">Universais com ` +
               `<select data-swset="swUni" style="width:auto;min-height:36px">` +
-              ['sab', 'car'].map(a => `<option value="${a}"${T.escolas.Universal.atr === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+              ['sab', 'car'].map(a => `<option value="${a}"${conta.escolas.Universal.atr === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
               `</select></label>\n        <label class="row" style="gap:6px;margin:0">Pontos somam ` +
               `<select data-swset="swAtr" style="width:auto;min-height:36px">` +
-              ['sab', 'car'].map(a => `<option value="${a}"${T.atrPontos === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+              ['sab', 'car'].map(a => `<option value="${a}"${conta.atrPontos === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
               `</select></label></div>`
             : '') +
           `\n    </div>`
@@ -104,13 +104,13 @@ function swOpcoesPontos(ficha, c, i, nv) {
   if (!P) return [];
   const sp = ficha.magias[i],
     tipo = swTipoDoPoder(ficha, sp),
-    T = P[tipo];
-  if (!T) return [`<span class="mute">Esta ficha não conjura poderes de ${SW_NOME_TIPO[tipo]}.</span>`];
+    conta = P[tipo];
+  if (!conta) return [`<span class="mute">Esta ficha não conjura poderes de ${SW_NOME_TIPO[tipo]}.</span>`];
   const op = [];
-  for (let n = nv; n <= T.circuloMax; n++) {
+  for (let n = nv; n <= conta.circuloMax; n++) {
     const custo = n + 1,
-      usado = n >= T.limite && T.altos.includes(n),
-      pode = T.resta >= custo && !usado;
+      usado = n >= conta.limite && conta.altos.includes(n),
+      pode = conta.resta >= custo && !usado;
     op.push(
       `<button class="btn${n === nv ? ' pri' : ''}" data-a="docast" data-v="${i}" data-k="pontos"` +
         ` data-l="${n}" ${pode ? '' : 'disabled'} title="` +
@@ -118,7 +118,7 @@ function swOpcoesPontos(ficha, c, i, nv) {
         `">${n}º círculo <span style="opacity:.8">(${custo} pts)</span></button>`
     );
   }
-  if (nv > T.circuloMax) op.push(`<span class="mute">Acima do seu círculo máximo (${T.circuloMax}º).</span>`);
+  if (nv > conta.circuloMax) op.push(`<span class="mute">Acima do seu círculo máximo (${conta.circuloMax}º).</span>`);
   return op;
 }
 
@@ -140,19 +140,19 @@ function swPoderBarato(f, contas, i, nv) {
 function swGastaPontos(ficha, c, magia, nivel) {
   const P = c.swp,
     tipo = swTipoDoPoder(ficha, magia),
-    T = P && P[tipo];
-  if (!T) return false;
+    conta = P && P[tipo];
+  if (!conta) return false;
   const custo = nivel + 1;
-  if (T.resta < custo) {
-    mostraRolagem({ label: magia.nome, total: '—', det: `Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${T.resta}.` });
+  if (conta.resta < custo) {
+    mostraRolagem({ label: magia.nome, total: '—', det: `Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${conta.resta}.` });
     return false;
   }
-  if (nivel >= T.limite && T.altos.includes(nivel)) {
+  if (nivel >= conta.limite && conta.altos.includes(nivel)) {
     mostraRolagem({ label: magia.nome, total: '—', det: `O ${nivel}º círculo só pode ser usado uma vez por descanso longo.` });
     return false;
   }
-  ficha.swPts = { ...(ficha.swPts || {}), [tipo]: T.usados + custo };
-  if (nivel >= T.limite) ficha.swAlto = { ...(ficha.swAlto || {}), [tipo]: [...T.altos, nivel] };
+  ficha.swPts = { ...(ficha.swPts || {}), [tipo]: conta.usados + custo };
+  if (nivel >= conta.limite) ficha.swAlto = { ...(ficha.swAlto || {}), [tipo]: [...conta.altos, nivel] };
   return true;
 }
 

@@ -128,7 +128,7 @@ function bonusDeClasse(conta) {
 
 /* conta na ficha o que as escolhas de classe e as invocações já somaram */
 function anotaEscolhas(conta, wuju) {
-  const { m, auto, escolhas, invocacoes, agonL } = conta;
+  const { m: modificadores, auto, escolhas, invocacoes, agonL } = conta;
   escolhas.forEach(([opcao, grupo]) => {
     const efeito = opcao[4] || {};
     const nome = grupo.n + ' ' + opcao[1];
@@ -144,7 +144,7 @@ function anotaEscolhas(conta, wuju) {
     if (efeito.sent) auto.push(efeito.sent);
     if (efeito.sk) auto.push(invocacao.n + ': proficiência em ' + efeito.sk.map(k => NOME_DA_PERICIA[k]).join(' e '));
   });
-  const carisma = (m.car >= 0 ? '+' : '') + m.car;
+  const carisma = (modificadores.car >= 0 ? '+' : '') + modificadores.car;
   agonL.forEach(n => auto.push('Explosão Agonizante: ' + carisma + ' (CAR) no dano de ' + n + (n === 'Rajada Mística' ? ' (cada raio)' : '')));
   if (wuju) auto.push('Estilo Wuju: +' + wuju + ' de dano em armas de Acuidade (sem armadura média ou pesada nem escudo)');
 }
@@ -172,7 +172,7 @@ function glamourSobrenatural({ ficha, m, sem }) {
 
 /* jack: metade da proficiência nas perícias sem proficiência (Pau para Toda Obra) */
 function periciasNaConta(conta, jack) {
-  const { ficha, pb, especie, it, ft, m, auto, escolhas, invocacoes } = conta;
+  const { ficha, pb, especie, it, ft, m: modificadores, auto, escolhas, invocacoes } = conta;
   const glamour = glamourSobrenatural(conta);
   if (glamour) auto.push('Glamour Sobrenatural: +' + glamour + ' nas perícias de Carisma');
   const daEspecie = new Set(especie.skHB || []);
@@ -181,16 +181,16 @@ function periciasNaConta(conta, jack) {
   PERICIAS.forEach(([k, , atributoPadrao]) => {
     const atributo = (ficha.skA || {})[k] || (ehSw(ficha) && SW_PERICIAS[k] ? SW_PERICIAS[k][1] : atributoPadrao);
     const treino = Math.max(ficha.skills[k] || 0, ft.todas || dasInvocacoes.has(k) || daEspecie.has(k) ? 1 : 0);
-    sk[k] = m[atributo] + (treino ? treino * pb : jack) + it.chk + (it.sk[k] || 0) + (atributo === 'car' ? glamour : 0);
+    sk[k] = modificadores[atributo] + (treino ? treino * pb : jack) + it.chk + (it.sk[k] || 0) + (atributo === 'car' ? glamour : 0);
     const extra = (ficha.skX || {})[k];
     if (extra && (extra.a || +extra.b)) {
-      sk[k] += (extra.a && m[extra.a] != null ? m[extra.a] : 0) + (+extra.b || 0);
+      sk[k] += (extra.a && modificadores[extra.a] != null ? modificadores[extra.a] : 0) + (+extra.b || 0);
       auto.push(NOME_DA_PERICIA[k] + ': ' + extraDaPericia(extra) + ' (bônus próprio)');
     }
   });
   escolhas.forEach(([opcao]) => {
     const efeito = opcao[4] || {};
-    if (efeito.skAdd) for (const k in efeito.skAdd) sk[k] += Math.max(1, m[efeito.skAdd[k]]);
+    if (efeito.skAdd) for (const k in efeito.skAdd) sk[k] += Math.max(1, modificadores[efeito.skAdd[k]]);
   });
   return sk;
 }
@@ -218,30 +218,30 @@ function armaduraNaConta({ ficha, v14, at }) {
 }
 
 /* a maior CA entre as defesas de quem está sem armadura (classes, invocações, traços, talentos) */
-function caSemArmadura({ ficha, m, auto, nivel, sem, invocacoes }, ca) {
+function caSemArmadura({ ficha, m: modificadores, auto, nivel, sem, invocacoes }, ca) {
   const defesaDaClasse = (classe, texto, valor) => {
     if (nivel(classe) && !sem(classe, texto)) ca = Math.max(ca, valor);
   };
-  defesaDaClasse('barbaro', /^defesa sem armadura/i, 10 + m.des + m.con);
-  if (!ficha.escudo) defesaDaClasse('monge', /^defesa sem armadura/i, 10 + m.des + m.sab);
-  defesaDaClasse('ninja', /^esquiva ninja/i, 10 + m.des + m.int);
+  defesaDaClasse('barbaro', /^defesa sem armadura/i, 10 + modificadores.des + modificadores.con);
+  if (!ficha.escudo) defesaDaClasse('monge', /^defesa sem armadura/i, 10 + modificadores.des + modificadores.sab);
+  defesaDaClasse('ninja', /^esquiva ninja/i, 10 + modificadores.des + modificadores.int);
   // SW5e: as classes se chamam sw_berserker e sw_monge (Defesa sem Armadura do livro do SW5e; o monge escolhe SAB ou CAR)
-  defesaDaClasse('sw_berserker', /^defesa sem armadura/i, 10 + m.des + m.con);
-  if (!ficha.escudo) defesaDaClasse('sw_monge', /^defesa sem armadura/i, 10 + m.des + Math.max(m.sab, m.car));
-  if (invocacoes.some(x => x.fx && x.fx.ca13) && 13 + m.des > ca) {
-    ca = 13 + m.des;
+  defesaDaClasse('sw_berserker', /^defesa sem armadura/i, 10 + modificadores.des + modificadores.con);
+  if (!ficha.escudo) defesaDaClasse('sw_monge', /^defesa sem armadura/i, 10 + modificadores.des + Math.max(modificadores.sab, modificadores.car));
+  if (invocacoes.some(x => x.fx && x.fx.ca13) && 13 + modificadores.des > ca) {
+    ca = 13 + modificadores.des;
     auto.push('Armadura das Sombras: CA 13 + DES (Armadura Arcana)');
   }
   const tracos = tracosDe(ficha);
   if (tracos && !tracosRemovidos(ficha).some(n => /natural|carapaça/i.test(n))) {
-    if (tracos.caBase) ca = Math.max(ca, tracos.caBase + m.des);
-    if (tracos.caCon) ca = Math.max(ca, tracos.caCon + m.con);
+    if (tracos.caBase) ca = Math.max(ca, tracos.caBase + modificadores.des);
+    if (tracos.caCon) ca = Math.max(ca, tracos.caCon + modificadores.con);
     if (tracos.caFixa) ca = Math.max(ca, tracos.caFixa);
   }
   if (ficha.escudo) return ca;
   (ficha.tl || []).forEach(t => {
     const talento = TALENTOS_E_ITENS.T[t.k];
-    if (talento && talento.fx && talento.fx.caAtr && t.a) ca = Math.max(ca, 10 + m.des + m[t.a]);
+    if (talento && talento.fx && talento.fx.caAtr && t.a) ca = Math.max(ca, 10 + modificadores.des + modificadores[t.a]);
   });
   return ca;
 }
@@ -415,13 +415,13 @@ function nivelDeConjurador(tipo, n, v14, sozinha) {
   return n < 2 ? 0 : Math.ceil(n / 2);
 }
 function conjuradoresNaConta(conta) {
-  const { ficha, pb, v14, m, it, nivel, sem } = conta;
+  const { ficha, pb, v14, m: modificadores, it, nivel, sem } = conta;
   const casters = [];
   const daTabela = []; // [tipo, nível] das classes que somam na tabela de espaços
   let pact = null;
   let tabela = null;
   ficha.classes.forEach(classe => {
-    const n = +classe.n;
+    const nivel = +classe.n;
     const conjuracao = conjuracaoDaClasse(ficha, classe);
     const tipo = conjuracao.tipo;
     if (conjuracao.tabela) tabela = conjuracao.tabela;
@@ -433,13 +433,13 @@ function conjuradoresNaConta(conta) {
       padrao: CLASSES[classe.c].ca || atributo,
       n: CLASSES[classe.c].n + (tipo === 'third' ? ' (' + REGRAS_DND.subDe(classe).n + ')' : ''),
       a: atributo,
-      dc: 8 + pb + m[atributo] + it.cd + (doItem.cd || 0),
-      atk: pb + m[atributo] + it.atkMag + (doItem.atkMag || 0),
+      dc: 8 + pb + modificadores[atributo] + it.cd + (doItem.cd || 0),
+      atk: pb + modificadores[atributo] + it.atkMag + (doItem.atkMag || 0),
       third: tipo === 'third',
-      lv: n
+      lv: nivel
     });
-    if (tipo === 'pact' || tipo === 'pactAlma') pact = pactoNoNivel(tipo, n);
-    else daTabela.push([tipo === 'tab' ? 'third' : tipo, n]);
+    if (tipo === 'pact' || tipo === 'pactAlma') pact = pactoNoNivel(tipo, nivel);
+    else daTabela.push([tipo === 'tab' ? 'third' : tipo, nivel]);
   });
   const sozinha = daTabela.length === 1;
   const total = daTabela.reduce((soma, [tipo, n]) => soma + nivelDeConjurador(tipo, n, v14, sozinha), 0);
@@ -469,8 +469,8 @@ function calcula(ficha) {
   const fontes = fontesFx(ficha);
   const it = somaDosItens(fontes);
   const at = atributosNaConta(ficha, it);
-  const m = {};
-  ATRIBUTOS.forEach(a => (m[a] = modDoValor(at[a])));
+  const modificadores = {};
+  ATRIBUTOS.forEach(a => (modificadores[a] = modDoValor(at[a])));
   const escolhas = escOpcoes(ficha);
   const ft = somaDosTalentos(ficha, pb, escolhas);
   const auto = [];
@@ -487,7 +487,7 @@ function calcula(ficha) {
     it,
     ft,
     at,
-    m,
+    m: modificadores,
     auto,
     escolhas,
     invocacoes: invocacaoOf(ficha),
@@ -515,14 +515,14 @@ function calcula(ficha) {
     forBaixa,
     forReq,
     furtDes,
-    agon: conta.invocacoes.some(x => x.fx && x.fx.agon) ? m.car : null,
+    agon: conta.invocacoes.some(x => x.fx && x.fx.agon) ? modificadores.car : null,
     agonL: conta.agonL,
     tf: conta.transformacao,
     iniVant: bonus.iniVant,
     wuju: bonus.wuju && leveSemEscudo ? bonus.wuju : 0,
     lvl,
     pb,
-    m,
+    m: modificadores,
     at,
     it,
     ft,
@@ -531,7 +531,7 @@ function calcula(ficha) {
     sk,
     ca,
     pv: pvNaConta(conta),
-    ini: m[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini,
+    ini: modificadores[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini,
     desl,
     pas: 10 + sk.perc + ft.pas,
     casters,
@@ -542,6 +542,6 @@ function calcula(ficha) {
     crit: criticoNaConta(ficha),
     jack,
     auto,
-    swp: ehSw(ficha) ? swPoderesCalcula(ficha, m, pb, it) : null // pontos e poderes do SW5e (025)
+    swp: ehSw(ficha) ? swPoderesCalcula(ficha, modificadores, pb, it) : null // pontos e poderes do SW5e (025)
   };
 }

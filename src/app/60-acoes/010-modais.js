@@ -15,10 +15,10 @@ function ajustaResumos() {
   });
   document.querySelectorAll('.ft p, .rs small, .clampme').forEach(el => {
     if (!el.textContent.trim()) return;
-    const k = chaveTxt(el.textContent);
-    el.dataset.ck = k;
+    const chave = chaveTxt(el.textContent);
+    el.dataset.ck = chave;
     el.classList.add('clampable');
-    el.classList.toggle('open', resumosAbertos.has(k));
+    el.classList.toggle('open', resumosAbertos.has(chave));
     let elemento = el.nextElementSibling;
     if (!(elemento && elemento.classList.contains('lermais'))) {
       elemento = document.createElement('button');
@@ -27,9 +27,9 @@ function ajustaResumos() {
       elemento.dataset.a = 'lermais';
       el.after(elemento);
     }
-    const precisa = resumosAbertos.has(k) || el.scrollHeight > el.clientHeight + parseFloat(getComputedStyle(el).fontSize) * 0.6;
+    const precisa = resumosAbertos.has(chave) || el.scrollHeight > el.clientHeight + parseFloat(getComputedStyle(el).fontSize) * 0.6;
     if (elemento.hidden !== !precisa) elemento.hidden = !precisa;
-    const tx = resumosAbertos.has(k) ? 'Ler menos' : 'Ler mais…';
+    const tx = resumosAbertos.has(chave) ? 'Ler menos' : 'Ler mais…';
     if (elemento.textContent !== tx) elemento.textContent = tx;
   });
 }

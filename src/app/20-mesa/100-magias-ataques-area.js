@@ -24,57 +24,57 @@ function areaDe(txt, nome) {
   const fx = nome && AREA_FIX[String(nome).toLowerCase()];
   if (fx) return { ...fx };
   txt = String(txt || '').replace(/<[^>]+>|[_*]/g, ' ');
-  const N = x => +String(x).replace(',', '.');
-  let m;
-  if ((m = txt.match(/(muralha|parede)[^.]{0,160}?(\d+(?:[.,]\d+)?)\s*m de comprimento/i))) {
+  const numero = x => +String(x).replace(',', '.');
+  let achado;
+  if ((achado = txt.match(/(muralha|parede)[^.]{0,160}?(\d+(?:[.,]\d+)?)\s*m de comprimento/i))) {
     const e = txt.match(/(\d+(?:[.,]\d+)?)\s*(m|cm) de espessura/i),
       an = txt.match(/anel[^.]{0,40}?(\d+(?:[.,]\d+)?)\s*m de diâmetro/i);
-    let w = e ? (e[2] === 'cm' ? N(e[1]) / 100 : N(e[1])) : 1.5;
+    let w = e ? (e[2] === 'cm' ? numero(e[1]) / 100 : numero(e[1])) : 1.5;
     return {
       f: 'linha',
-      m: N(m[2]),
+      m: numero(achado[2]),
       w: Math.max(0.3, w),
       livre: 1,
       muro: 1,
-      anel: an ? N(an[1]) / 2 : 0,
-      lab: 'Muralha de ' + m[2] + ' m' + (an ? ' (ou anel de ' + an[1] + ' m)' : '')
+      anel: an ? numero(an[1]) / 2 : 0,
+      lab: 'Muralha de ' + achado[2] + ' m' + (an ? ' (ou anel de ' + an[1] + ' m)' : '')
     };
   }
-  if (/^muralha|^parede/i.test(String(nome || '')) && (m = txt.match(/(\d+(?:[.,]\d+)?)\s*m de comprimento/i))) {
+  if (/^muralha|^parede/i.test(String(nome || '')) && (achado = txt.match(/(\d+(?:[.,]\d+)?)\s*m de comprimento/i))) {
     const e = txt.match(/(\d+(?:[.,]\d+)?)\s*(m|cm) de espessura/i),
       an = txt.match(/(?:anel|c[íi]rculo)[^.]{0,40}?(\d+(?:[.,]\d+)?)\s*m de di[âa]metro/i);
     return {
       f: 'linha',
-      m: N(m[1]),
-      w: e ? Math.max(0.3, e[2] === 'cm' ? N(e[1]) / 100 : N(e[1])) : 1.5,
+      m: numero(achado[1]),
+      w: e ? Math.max(0.3, e[2] === 'cm' ? numero(e[1]) / 100 : numero(e[1])) : 1.5,
       livre: 1,
       muro: 1,
-      anel: an ? N(an[1]) / 2 : 0,
-      lab: 'Muralha de ' + m[1] + ' m' + (an ? ' (ou anel de ' + an[1] + ' m)' : '')
+      anel: an ? numero(an[1]) / 2 : 0,
+      lab: 'Muralha de ' + achado[1] + ' m' + (an ? ' (ou anel de ' + an[1] + ' m)' : '')
     };
   }
-  if ((m = txt.match(/(?:cada|todas as)\s+(?:outra\s+)?criaturas?[^.]{0,50}?a até (\d+(?:[.,]\d+)?)\s*m de você/i)))
-    return { f: 'circ', m: N(m[1]), em: true, lab: 'Emanação de ' + m[1] + ' m' };
-  if ((m = txt.match(/linha[^.]{0,60}?(\d+(?:[.,]\d+)?)\s*m de comprimento e (\d+(?:[.,]\d+)?)\s*m de largura/i)))
-    return { f: 'linha', m: N(m[1]), w: N(m[2]), lab: 'Linha de ' + m[1] + ' m × ' + m[2] + ' m' };
-  if ((m = txt.match(/(esfera|cilindro|c[íi]rculo|emana[çc][ãa]o)[^.]{0,60}?(\d+(?:[.,]\d+)?)\s*m de raio/i))) {
-    const em = /^emana/i.test(m[1]);
-    return { f: 'circ', m: N(m[2]), em, lab: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + ' de ' + m[2] + ' m de raio' };
+  if ((achado = txt.match(/(?:cada|todas as)\s+(?:outra\s+)?criaturas?[^.]{0,50}?a até (\d+(?:[.,]\d+)?)\s*m de você/i)))
+    return { f: 'circ', m: numero(achado[1]), em: true, lab: 'Emanação de ' + achado[1] + ' m' };
+  if ((achado = txt.match(/linha[^.]{0,60}?(\d+(?:[.,]\d+)?)\s*m de comprimento e (\d+(?:[.,]\d+)?)\s*m de largura/i)))
+    return { f: 'linha', m: numero(achado[1]), w: numero(achado[2]), lab: 'Linha de ' + achado[1] + ' m × ' + achado[2] + ' m' };
+  if ((achado = txt.match(/(esfera|cilindro|c[íi]rculo|emana[çc][ãa]o)[^.]{0,60}?(\d+(?:[.,]\d+)?)\s*m de raio/i))) {
+    const em = /^emana/i.test(achado[1]);
+    return { f: 'circ', m: numero(achado[2]), em, lab: achado[1][0].toUpperCase() + achado[1].slice(1).toLowerCase() + ' de ' + achado[2] + ' m de raio' };
   }
-  if ((m = txt.match(/(esfera|cilindro|emana[çc][ãa]o|cone|cubo|linha)\s+(?:de|com)\s+(\d+(?:[.,]\d+)?)\s*m\b/i))) {
-    const k = m[1].toLowerCase(),
-      v = N(m[2]);
+  if ((achado = txt.match(/(esfera|cilindro|emana[çc][ãa]o|cone|cubo|linha)\s+(?:de|com)\s+(\d+(?:[.,]\d+)?)\s*m\b/i))) {
+    const k = achado[1].toLowerCase(),
+      v = numero(achado[2]);
     if (!v) return null;
     return {
       f: k.startsWith('cone') ? 'cone' : k.startsWith('cubo') ? 'cubo' : k.startsWith('linha') ? 'linha' : 'circ',
       m: v,
       em: k.startsWith('emana'),
-      lab: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + ' de ' + m[2] + ' m' + (/^(esfera|cilindro|emana)/i.test(k) ? ' de raio' : '')
+      lab: achado[1][0].toUpperCase() + achado[1].slice(1).toLowerCase() + ' de ' + achado[2] + ' m' + (/^(esfera|cilindro|emana)/i.test(k) ? ' de raio' : '')
     };
   }
-  if ((m = txt.match(/quadrado de (\d+(?:[.,]\d+)?)\s*m/i))) return { f: 'cubo', m: N(m[1]), livre: 1, lab: 'Quadrado de ' + m[1] + ' m' };
-  if ((m = txt.match(/cubos? de (\d+(?:[.,]\d+)?)\s*m/i))) return { f: 'cubo', m: N(m[1]), livre: 1, lab: 'Cubo de ' + m[1] + ' m' };
-  if ((m = txt.match(/raio de (\d+(?:[.,]\d+)?)\s*m\b/i))) return { f: 'circ', m: N(m[1]), lab: 'Raio de ' + m[1] + ' m' };
+  if ((achado = txt.match(/quadrado de (\d+(?:[.,]\d+)?)\s*m/i))) return { f: 'cubo', m: numero(achado[1]), livre: 1, lab: 'Quadrado de ' + achado[1] + ' m' };
+  if ((achado = txt.match(/cubos? de (\d+(?:[.,]\d+)?)\s*m/i))) return { f: 'cubo', m: numero(achado[1]), livre: 1, lab: 'Cubo de ' + achado[1] + ' m' };
+  if ((achado = txt.match(/raio de (\d+(?:[.,]\d+)?)\s*m\b/i))) return { f: 'circ', m: numero(achado[1]), lab: 'Raio de ' + achado[1] + ' m' };
   return null;
 }
 const areaMarcaSozinha = () => {

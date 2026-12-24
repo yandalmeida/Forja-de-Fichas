@@ -90,8 +90,8 @@ function desenhaMapaNevoa() {
   if (elemento.height !== altura) elemento.height = altura;
   elemento.style.width = largura + 'px';
   elemento.style.height = altura + 'px';
-  const x = elemento.getContext('2d');
-  x.clearRect(0, 0, largura, altura);
+  const pincel = elemento.getContext('2d');
+  pincel.clearRect(0, 0, largura, altura);
   const F = MAPA.fog;
   if (!F || !F.on) {
     elemento.hidden = true;
@@ -99,17 +99,17 @@ function desenhaMapaNevoa() {
   }
   elemento.hidden = false;
   const souMestre = SESSAO && SESSAO.souMestre;
-  x.fillStyle = souMestre ? 'rgba(20,16,30,.55)' : '#0b0a0d';
-  x.fillRect(0, 0, largura, altura);
-  for (let j = 0; j < F.rows; j++) for (let i = 0; i < F.cols; i++) if (F.bits[j * F.cols + i]) x.clearRect(F.x0 + i * F.c, F.y0 + j * F.c, F.c, F.c);
+  pincel.fillStyle = souMestre ? 'rgba(20,16,30,.55)' : '#0b0a0d';
+  pincel.fillRect(0, 0, largura, altura);
+  for (let j = 0; j < F.rows; j++) for (let i = 0; i < F.cols; i++) if (F.bits[j * F.cols + i]) pincel.clearRect(F.x0 + i * F.c, F.y0 + j * F.c, F.c, F.c);
   if (souMestre && MAPA.fd && !MAPA.fd.pin) {
     const A = MAPA.fd.a,
       B = MAPA.fd.b;
-    x.strokeStyle = MAPA.fogFer.m === 'rev' ? '#f5c542' : '#7dd3fc';
-    x.lineWidth = 3 / (MAPA.vw.z || 1);
-    x.setLineDash([10, 6]);
-    x.strokeRect(Math.min(A.x, B.x), Math.min(A.y, B.y), Math.abs(B.x - A.x), Math.abs(B.y - A.y));
-    x.setLineDash([]);
+    pincel.strokeStyle = MAPA.fogFer.m === 'rev' ? '#f5c542' : '#7dd3fc';
+    pincel.lineWidth = 3 / (MAPA.vw.z || 1);
+    pincel.setLineDash([10, 6]);
+    pincel.strokeRect(Math.min(A.x, B.x), Math.min(A.y, B.y), Math.abs(B.x - A.x), Math.abs(B.y - A.y));
+    pincel.setLineDash([]);
   }
 }
 let relogioDaNevoa = null;
@@ -117,18 +117,18 @@ function mapaNevoaSalva() {
   clearTimeout(relogioDaNevoa);
   relogioDaNevoa = setTimeout(async () => {
     if (!SESSAO || !SESSAO.souMestre) return;
-    const s = mapaNevoaTexto(),
+    const nevoa = mapaNevoaTexto(),
       now = Date.now();
-    MAPA.fogS = s;
-    mandaParaMesa('fog', { s });
+    MAPA.fogS = nevoa;
+    mandaParaMesa('fog', { s: nevoa });
     if (MAPA.and) {
       const o = OBJETOS_DA_MESA.m.get(MAPA.and);
-      if (o) await gravaAndar({ id: o.id, dados: { ...o.dados, fog: s } });
+      if (o) await gravaAndar({ id: o.id, dados: { ...o.dados, fog: nevoa } });
       return;
     }
-    MAPA.fogB = s;
+    MAPA.fogB = nevoa;
     let resposta;
-    if (MAPA.meta && !MAPA.meta.local) resposta = await SUPABASE.from('sessao_mapa').update({ fog: s, v: now }).eq('sessao', SESSAO.id);
+    if (MAPA.meta && !MAPA.meta.local) resposta = await SUPABASE.from('sessao_mapa').update({ fog: nevoa, v: now }).eq('sessao', SESSAO.id);
     else {
       resposta = await SUPABASE.from('sessao_mapa').upsert({
         sessao: SESSAO.id,
@@ -138,7 +138,7 @@ function mapaNevoaSalva() {
         grade: gradeDoMapa(),
         v: now,
         iv: 0,
-        fog: s
+        fog: nevoa
       });
       if (resposta && !resposta.error) {
         MAPA.meta = { ...(MAPA.meta || {}), w: larguraDoMapa(), h: alturaDoMapa(), grade: gradeDoMapa(), v: now, iv: 0 };
@@ -157,24 +157,24 @@ function mapaNevoaSalva() {
 }
 function mapaNevoaCaixaHTML() {
   const F = MAPA.fog,
-    f = MAPA.fogFer;
+    ferramenta = MAPA.fogFer;
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">\n ` +
     `<label class="row" style="gap:8px;cursor:pointer;margin:0">` +
     `<input type="checkbox" data-a="mpfogon"${F && F.on ? ' checked' : ''} style="width:20px;min-height:20px"> ` +
     `<b>Névoa ativa</b></label>\n <div class="seg" style="width:auto">` +
-    `<button data-a="mpfogf" data-k="m" data-v="rev" class="${f.m === 'rev' ? 'on' : ''}">Revelar</button>` +
-    `<button data-a="mpfogf" data-k="m" data-v="esc" class="${f.m === 'esc' ? 'on' : ''}">Esconder</button></div>\n ` +
+    `<button data-a="mpfogf" data-k="m" data-v="rev" class="${ferramenta.m === 'rev' ? 'on' : ''}">Revelar</button>` +
+    `<button data-a="mpfogf" data-k="m" data-v="esc" class="${ferramenta.m === 'esc' ? 'on' : ''}">Esconder</button></div>\n ` +
     `<div class="seg" style="width:auto">` +
-    `<button data-a="mpfogf" data-k="f" data-v="pin" class="${f.f === 'pin' ? 'on' : ''}">Pincel</button>` +
-    `<button data-a="mpfogf" data-k="f" data-v="ret" class="${f.f === 'ret' ? 'on' : ''}">Retângulo</button></div>\n ` +
-    (f.f === 'pin'
+    `<button data-a="mpfogf" data-k="f" data-v="pin" class="${ferramenta.f === 'pin' ? 'on' : ''}">Pincel</button>` +
+    `<button data-a="mpfogf" data-k="f" data-v="ret" class="${ferramenta.f === 'ret' ? 'on' : ''}">Retângulo</button></div>\n ` +
+    (ferramenta.f === 'pin'
       ? `<div class="seg" style="width:auto" aria-label="Tamanho do pincel">` +
         [1, 2, 3]
           .map(
             n =>
               `<button data-a="mpfogf" data-k="r" data-v="${n}"` +
-              ` class="${+f.r === n ? 'on' : ''}">${n === 1 ? '1 quadrado' : n === 2 ? '3×3' : '5×5'}</button>`
+              ` class="${+ferramenta.r === n ? 'on' : ''}">${n === 1 ? '1 quadrado' : n === 2 ? '3×3' : '5×5'}</button>`
           )
           .join('') +
         `</div>`
@@ -238,12 +238,12 @@ const iguaisEmJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b
 /* junta uma linha do banco no token, sempre no mesmo objeto, para ninguém ficar com uma cópia velha na mão */
 function tokenRecebe(row) {
   const token = MAPA.toks.get(row.id) || {},
-    O = GRAVACOES_PENDENTES.get(row.id),
+    pendente = GRAVACOES_PENDENTES.get(row.id),
     arr = MAPA.drag && MAPA.drag.id === row.id;
   let dif = false;
   for (const k in row) {
     if (k === 'dados') continue;
-    const e = O && O.c[k];
+    const e = pendente && pendente.c[k];
     if (arr && (k === 'x' || k === 'y')) continue;
     if (gravacaoRecente(e)) {
       if (e.v !== row[k]) dif = true;
@@ -254,9 +254,9 @@ function tokenRecebe(row) {
   }
   if (row.dados !== undefined) {
     const d = { ...(row.dados || {}) };
-    if (O)
-      for (const k in O.d) {
-        const e = O.d[k];
+    if (pendente)
+      for (const k in pendente.d) {
+        const e = pendente.d[k];
         if (!gravacaoRecente(e)) continue;
         if (!iguaisEmJson(e.v, d[k])) dif = true;
         if (e.v === undefined) delete d[k];
@@ -291,8 +291,8 @@ function mudaDadosDoToken(token, p) {
 }
 /* grava só as chaves mudadas: com a função token_dados no banco, duas pessoas mudando o mesmo token não se apagam. Sem ela, grava o conjunto todo, como antes */
 async function tokenGravaDados(token, patch, extra) {
-  const q = c => SUPABASE.from('sessao_tokens').update(c).eq('id', token.id),
-    i2 = extra && extra.i2 !== undefined ? { img2: extra.i2 } : null;
+  const grava = c => SUPABASE.from('sessao_tokens').update(c).eq('id', token.id),
+    segundaImagem = extra && extra.i2 !== undefined ? { img2: extra.i2 } : null;
   if (!MAPA.semRpc) {
     const p = {},
       rm = [];
@@ -301,11 +301,11 @@ async function tokenGravaDados(token, patch, extra) {
       else p[k] = patch[k];
     }
     const r = await SUPABASE.rpc('token_dados', { p_id: token.id, p_patch: p, p_tira: rm });
-    if (!r.error) return i2 ? q(i2) : r;
+    if (!r.error) return segundaImagem ? grava(segundaImagem) : r;
     if (!/token_dados|PGRST202|schema cache/i.test((r.error.code || '') + ' ' + (r.error.message || ''))) return r;
     MAPA.semRpc = true;
   }
-  return q({ dados: token.dados, ...(i2 || {}) });
+  return grava({ dados: token.dados, ...(segundaImagem || {}) });
 }
 async function salvaDadosDoToken(token, patch, extra) {
   const id = token.id,
@@ -401,12 +401,12 @@ function anotaDanoNoPersonagem(p) {
   entradaDeDesfazer().pc.push(p);
 }
 /* valor a gravar quando outra pessoa já mexeu de novo: PV por diferença, listas por item; o resto fica como está */
-function desfazerTres(k, alvo, de, cur, max) {
+function desfazerTres(chave, alvo, de, cur, max) {
   if (iguaisEmJson(cur, de)) return [true, alvo];
-  if ((k === 'hp' || k === 'temp') && [alvo, de, cur].every(v => v === undefined || isFinite(v)))
-    return [true, Math.max(0, Math.min(k === 'hp' && +max ? +max : 99999, (+cur || 0) + (+alvo || 0) - (+de || 0)))];
-  if (k === 'cond' || k === 'efs') {
-    const K = v => (k === 'efs' ? v.id : v),
+  if ((chave === 'hp' || chave === 'temp') && [alvo, de, cur].every(v => v === undefined || isFinite(v)))
+    return [true, Math.max(0, Math.min(chave === 'hp' && +max ? +max : 99999, (+cur || 0) + (+alvo || 0) - (+de || 0)))];
+  if (chave === 'cond' || chave === 'efs') {
+    const K = v => (chave === 'efs' ? v.id : v),
       A_ = alvo || [],
       dados = de || [],
       C_ = cur || [],
@@ -417,61 +417,61 @@ function desfazerTres(k, alvo, de, cur, max) {
     A_.forEach(v => {
       if (!kd.includes(K(v)) && !kl.includes(K(v))) lista.push(v);
     });
-    return [true, lista.length || k === 'cond' ? lista : undefined];
+    return [true, lista.length || chave === 'cond' ? lista : undefined];
   }
   return [false];
 }
 /* volta = true desfaz, false refaz; devolve o que não deu para mexer */
-function desfazerAplica(E_, volta) {
+function desfazerAplica(registro, volta) {
   const perd = new Set();
   DESFAZER_DO_MESTRE.mudo++;
   try {
-    const ids = [...new Set(E_.it.map(i => i.id))];
+    const ids = [...new Set(registro.it.map(i => i.id))];
     ids.forEach(id => {
       const token = MAPA.toks.get(id),
-        lista = E_.it.filter(i => i.id === id);
+        lista = registro.it.filter(i => i.id === id);
       if (!token) {
         perd.add(lista[0].nm);
         return;
       }
-      const p = {},
-        c = {};
+      const gravados = {},
+        colunas = {};
       lista.forEach(i => {
         const alvo = copiaFunda(volta ? i.a : i.d),
           de = volta ? i.d : i.a;
         if (i.g === 'd') {
           const r = desfazerTres(i.k, alvo, de, (token.dados || {})[i.k], (token.dados || {}).max);
-          if (r[0]) p[i.k] = r[1];
+          if (r[0]) gravados[i.k] = r[1];
         } else {
           const cur = token[i.k];
-          if (typeof cur === 'number' ? Math.abs(cur - de) < 1 : cur === de) c[i.k] = alvo;
+          if (typeof cur === 'number' ? Math.abs(cur - de) < 1 : cur === de) colunas[i.k] = alvo;
           else perd.add(i.nm + ' (mudou depois)');
         }
       });
-      if ('x' in c !== 'y' in c && lista.some(i => i.g === 'c' && i.k === ('x' in c ? 'y' : 'x'))) {
-        delete c.x;
-        delete c.y;
+      if ('x' in colunas !== 'y' in colunas && lista.some(i => i.g === 'c' && i.k === ('x' in colunas ? 'y' : 'x'))) {
+        delete colunas.x;
+        delete colunas.y;
       }
-      if (Object.keys(c).length) {
-        Object.assign(token, c);
-        gravaColunasDoToken(id, { ...c, atualizado: new Date().toISOString() });
-        if ('x' in c || 'y' in c) {
+      if (Object.keys(colunas).length) {
+        Object.assign(token, colunas);
+        gravaColunasDoToken(id, { ...colunas, atualizado: new Date().toISOString() });
+        if ('x' in colunas || 'y' in colunas) {
           posicionaToken(token);
           mandaParaMesa('mv', { id, x: token.x, y: token.y });
         }
       }
-      if (Object.keys(p).length) salvaDadosDoToken(token, p);
+      if (Object.keys(gravados).length) salvaDadosDoToken(token, gravados);
     });
-    if (E_.ini && objetoDaIniciativa()) {
+    if (registro.ini && objetoDaIniciativa()) {
       const I = objetoDaIniciativa(),
-        v = volta ? E_.ini.a : E_.ini.d;
+        v = volta ? registro.ini.a : registro.ini.d;
       if (v && I.dados.on && I.dados.cid === v.cid) gravaObjeto({ ...I, dados: copiaFunda(v) });
       else perd.add('turno');
     }
     if (volta) {
-      const vivos = E_.objs.filter(id => OBJETOS_DA_MESA.m.has(id));
+      const vivos = registro.objs.filter(id => OBJETOS_DA_MESA.m.has(id));
       if (vivos.length) apagaObjetos(vivos);
-      E_.pc.forEach(x => {
+      registro.pc.forEach(x => {
         if (x.own) desfazerFicha(x.own);
         else {
           apagaObjetos(x.oid);
@@ -527,11 +527,11 @@ function desfazerFicha(S_) {
 function desfazerFicha0(S_) {
   const ficha = minhaFicha();
   if (!ficha) return;
-  const { a, d } = S_;
+  const { a: antes, d: depois } = S_;
   if (ehCpr(ficha)) {
     const mx = cpCalcula(ficha).pv;
     ficha.pv = ficha.pv || { atual: mx, temp: 0 };
-    ficha.pv.atual = Math.min(mx, (+ficha.pv.atual || 0) + a.at - d.at);
+    ficha.pv.atual = Math.min(mx, (+ficha.pv.atual || 0) + antes.at - depois.at);
     salvaFicha(ficha);
     const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(ficha);
@@ -542,11 +542,11 @@ function desfazerFicha0(S_) {
   const contas = calcula(ficha);
   ficha.pv = ficha.pv || { atual: contas.pv, temp: 0 };
   const p0 = +ficha.pv.atual || 0;
-  ficha.pv.atual = Math.max(0, Math.min(contas.pv, p0 + a.at - d.at));
-  ficha.pv.temp = Math.max(0, (+ficha.pv.temp || 0) + a.te - d.te);
+  ficha.pv.atual = Math.max(0, Math.min(contas.pv, p0 + antes.at - depois.at));
+  ficha.pv.temp = Math.max(0, (+ficha.pv.temp || 0) + antes.te - depois.te);
   if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
-  else if (iguaisEmJson(ficha.morte, d.mo)) ficha.morte = copiaFunda(a.mo);
-  if ((ficha.conc || '') === d.co) ficha.conc = a.co;
+  else if (iguaisEmJson(ficha.morte, depois.mo)) ficha.morte = copiaFunda(antes.mo);
+  if ((ficha.conc || '') === depois.co) ficha.conc = antes.co;
   salvaFicha(ficha);
   const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(ficha);
@@ -682,10 +682,10 @@ async function carregaObjetosDaMesa() {
   OBJETOS_DA_MESA.busy = true;
   const sid = SESSAO.id,
     leve = MAPA.rt && OBJETOS_DA_MESA.fullS === sid && Date.now() - (OBJETOS_DA_MESA.full || 0) < 300000;
-  let r;
+  let resposta;
   try {
     const q = SUPABASE.from('sessao_objs').select('id,sessao,tipo,dono,oculto,dados').eq('sessao', sid);
-    r = await (leve ? q.not('tipo', 'in', '(' + TIPOS_QUE_FICAM.join(',') + ')') : q);
+    resposta = await (leve ? q.not('tipo', 'in', '(' + TIPOS_QUE_FICAM.join(',') + ')') : q);
   } catch (e) {
     OBJETOS_DA_MESA.busy = false;
     return;
@@ -693,15 +693,15 @@ async function carregaObjetosDaMesa() {
   OBJETOS_DA_MESA.busy = false;
   OBJETOS_DA_MESA.last = Date.now();
   if (!SESSAO) return;
-  if (r.error) {
-    if (/sessao_objs|relation|does not exist|schema cache/i.test(r.error.message || '')) {
+  if (resposta.error) {
+    if (/sessao_objs|relation|does not exist|schema cache/i.test(resposta.error.message || '')) {
       OBJETOS_DA_MESA.off = true;
       desenhaObjetos();
     }
     return;
   }
   const vis = new Set();
-  (r.data || []).forEach(o => {
+  (resposta.data || []).forEach(o => {
     if (objetoApagado(o.id)) return;
     vis.add(o.id);
     recebeObjetoDaMesa(o);
@@ -753,10 +753,10 @@ function desenhaObjetos() {
   iniciativaAnuncia();
   combateAnuncia();
 }
-function erroNoObjeto(e) {
-  const ms = (e && e.message) || '';
+function erroNoObjeto(erro) {
+  const ms = (erro && erro.message) || '';
   /* recusa de permissão (RLS) não é tabela faltando: não desliga a mesa */
-  if ((e && e.code === '42501') || /row-level security|permission denied/i.test(ms)) {
+  if ((erro && erro.code === '42501') || /row-level security|permission denied/i.test(ms)) {
     avisaNaMesa(
       '⚠ O banco não deixou gravar isso (permissão). ' +
         (SESSAO && SESSAO.souMestre ? '' : 'Peça ao mestre para conferir se o site está atualizado no Supabase.')
@@ -767,7 +767,7 @@ function erroNoObjeto(e) {
     OBJETOS_DA_MESA.off = true;
     avisaNaMesa('Rode o arquivo supabase_mesa2.sql no Supabase para usar iniciativa, áreas e os outros recursos novos da mesa.');
     desenhaObjetos();
-  } else avisaNaMesa('Não foi possível salvar: ' + ((e && e.message) || e));
+  } else avisaNaMesa('Não foi possível salvar: ' + ((erro && erro.message) || erro));
 }
 /* mesmo cuidado com os objetos: o eco atrasado do que eu acabei de gravar não volta a versão antiga */
 const MOVIMENTOS = new Map(),
@@ -807,25 +807,25 @@ function recebeObjetoDaMesa(o) {
 /* ---- desfazer do que a pessoa pôs, mudou ou apagou no mapa ----
    só entra o que ela fez por uma ferramenta: anotaDesfazer(rótulo, ação) */
 function anotaDesfazer(rot, fn, junta) {
-  const L = objetosParaDesfazer(),
-    u = L[L.length - 1],
+  const registros = objetosParaDesfazer(),
+    u = registros[registros.length - 1],
     E_ = junta && u && u.rot === rot && Date.now() - u.t < 1200 ? u : { rot, t: Date.now(), it: new Map() };
   DESFAZER_OBJETOS.g = E_;
-  let r;
+  let retorno;
   try {
-    r = fn();
+    retorno = fn();
   } finally {
     DESFAZER_OBJETOS.g = null;
   }
   if (E_.it.size) {
     E_.t = Date.now();
     if (E_ !== u) {
-      L.push(E_);
-      if (L.length > 40) L.shift();
+      registros.push(E_);
+      if (registros.length > 40) registros.shift();
     }
     desenhaDesfazer();
   }
-  return r;
+  return retorno;
 }
 function anotaObjeto(id, dep) {
   if (!DESFAZER_OBJETOS.g) return;
@@ -900,9 +900,9 @@ async function gravaObjeto(dados) {
   if (!ex && DESFAZER_DO_MESTRE.g && dados.tipo === 'sv' && desfazerDoMestreLigado()) DESFAZER_DO_MESTRE.g.objs.push(dados.id);
   desenhaObjetos();
   if (!dados.oculto) mandaParaMesa('obj', { o: dados });
-  let r;
+  let resposta;
   try {
-    r = ex
+    resposta = ex
       ? await SUPABASE.from('sessao_objs').update({ dados: dados.dados, oculto: !!dados.oculto, atualizado: new Date().toISOString() }).eq('id', dados.id)
       : await SUPABASE.from('sessao_objs').insert({
           id: dados.id,
@@ -915,8 +915,8 @@ async function gravaObjeto(dados) {
   } finally {
     movimentoSolta(dados.id);
   }
-  if (r && r.error) {
-    erroNoObjeto(r.error);
+  if (resposta && resposta.error) {
+    erroNoObjeto(resposta.error);
     return false;
   }
   return true;
@@ -992,7 +992,7 @@ async function iniciativaAvanca(dir) {
       );
     }
     let i = entradas.findIndex(e => e.id === dados.vez),
-      r = +dados.r || 1;
+      rodada = +dados.r || 1;
     /* quem estava na vez saiu da lista: continua de onde ele estava */ if (i < 0 && dados.vp)
       i = entradas.filter(e => posAntes(lugarNaFila(e), dados.vp)).length - 1;
     const titulo = { ...(dados.tt || {}) },
@@ -1000,38 +1000,38 @@ async function iniciativaAvanca(dir) {
       pula = [];
     /* tt = rodada do último turno começado; tf = do último turno encerrado: cada virada só conta uma vez */
     if (dir < 0) {
-      ({ i, r } = await voltaUmTurno(iniciativa, entradas, dados, i, r));
+      ({ i, r: rodada } = await voltaUmTurno(iniciativa, entradas, dados, i, rodada));
       return;
     }
-    for (let k = 0; k < entradas.length; k++) {
+    for (let passo = 0; passo < entradas.length; passo++) {
       const at = i >= 0 ? entradas[i] : null;
-      if (at && (+tf[at.id] || 0) < r) {
-        tf[at.id] = r;
+      if (at && (+tf[at.id] || 0) < rodada) {
+        tf[at.id] = rodada;
         await efeitosNoTurno(at, 'fim', false);
       }
       let volta = false;
       i++;
       if (i >= entradas.length) {
         i = 0;
-        r++;
+        rodada++;
         volta = true;
       }
       const pr = entradas[i],
-        novo = (+titulo[pr.id] || 0) < r;
-      if (novo) titulo[pr.id] = r;
+        novo = (+titulo[pr.id] || 0) < rodada;
+      if (novo) titulo[pr.id] = rodada;
       const T = tokensDaEntrada(pr),
         morto =
           regraLigada('efx') &&
           T.length &&
           T.every(t => personagemMorto(t) || (!t.membro && (condicoesDe(t).includes('morto') || (+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0))));
-      if (morto && k < entradas.length - 1) {
+      if (morto && passo < entradas.length - 1) {
         if (novo) await efeitosNoTurno(pr, 'ini', volta);
         pula.push(pr.dados.n);
         continue;
       }
       const J = objetoDaIniciativa();
       if (!J) return;
-      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r, tt: titulo, tf, pvp: pvpPelosLados() } });
+      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r: rodada, tt: titulo, tf, pvp: pvpPelosLados() } });
       if (novo) {
         monstroInicio(pr);
         await efeitosNoTurno(pr, 'ini', volta);
@@ -1255,7 +1255,7 @@ function grupoDeRegrasHTML(g, ks0) {
 }
 function linhaDaIniciativaHTML(iniciativa, on, souMestre, vez, objeto) {
   const pode = podeMexerNoObjeto(objeto),
-    X = iniciativaInfo(objeto);
+    info = iniciativaInfo(objeto);
   return (
     `<div class="inil${objeto.id === vez ? ' on' : ''}${objeto.oculto ? ' oc' : ''}"><span class="iniv">` +
     (pode && souMestre
@@ -1264,7 +1264,7 @@ function linhaDaIniciativaHTML(iniciativa, on, souMestre, vez, objeto) {
       : esc(objeto.dados.v)) +
     `</span>` +
     `<button class="iniq" data-a="inifoca"` +
-    ` data-id="${X.t ? esc(X.t.id) : ''}"${X.t ? ' title="Mostrar no mapa"' : ' disabled'}` +
+    ` data-id="${info.t ? esc(info.t.id) : ''}"${info.t ? ' title="Mostrar no mapa"' : ' disabled'}` +
     `>${objeto.id === vez ? '▶ ' : ''}${esc(objeto.dados.n || '?')}${objeto.oculto ? ' <span class="mute">(oculto)</span>' : ''}` +
     (objeto.dados.sur && (!on || (+iniciativa.dados.r || 1) === 1) ? ' <small class="surp">surpreso</small>' : '') +
     (() => {
@@ -1274,8 +1274,8 @@ function linhaDaIniciativaHTML(iniciativa, on, souMestre, vez, objeto) {
       const m = f.morte || {};
       return m.f >= 3 ? ' 💀' : m.s >= 3 ? ' <small class="mute">💤 estável</small>' : ` <small class="mute">💤 ✓${+m.s || 0} ✗${+m.f || 0}</small>`;
     })() +
-    `${X.re}${X.hp}</button><span class="inix">` +
-    (souMestre && (!on || (+iniciativa.dados.r || 1) === 1) && X.t
+    `${info.re}${info.hp}</button><span class="inix">` +
+    (souMestre && (!on || (+iniciativa.dados.r || 1) === 1) && info.t
       ? `<button class="x surb${objeto.dados.sur ? ' on' : ''}" data-a="inisur" data-v="${esc(objeto.id)}"` +
         ` aria-pressed="${!!objeto.dados.sur}" title="` +
         (objeto.dados.sur ? 'Está surpreso. Toque para tirar' : 'Marcar como surpreso') +
@@ -1501,36 +1501,36 @@ const ENCONTRO_XP = {
 };
 /* pcs = níveis; L = [{nd,q}] */
 function encontroCalcula(sis, pcs, L) {
-  const T = ENCONTRO_XP[sis],
-    n = L.reduce((a, x) => a + x.q, 0),
+  const tabela = ENCONTRO_XP[sis],
+    quantos = L.reduce((a, x) => a + x.q, 0),
     xp = L.reduce((a, x) => a + (XP_POR_DESAFIO[x.nd] || 0) * x.q, 0),
-    lim = T.n.map((_, i) => pcs.reduce((a, l) => a + T.t[Math.max(1, Math.min(20, l)) - 1][i], 0));
-  let m = 1;
-  if (sis === '2014' && n) {
+    lim = tabela.n.map((_, i) => pcs.reduce((a, l) => a + tabela.t[Math.max(1, Math.min(20, l)) - 1][i], 0));
+  let multiplicador = 1;
+  if (sis === '2014' && quantos) {
     const E = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
-    let k = n === 1 ? 1 : n === 2 ? 2 : n <= 6 ? 3 : n <= 10 ? 4 : n <= 14 ? 5 : 6;
+    let k = quantos === 1 ? 1 : quantos === 2 ? 2 : quantos <= 6 ? 3 : quantos <= 10 ? 4 : quantos <= 14 ? 5 : 6;
     if (pcs.length < 3) k++;
     else if (pcs.length >= 6) k--;
-    m = E[k];
+    multiplicador = E[k];
   }
-  const aj = Math.round(xp * m);
-  let d = -1;
+  const aj = Math.round(xp * multiplicador);
+  let dificuldade = -1;
   if (sis === '2014')
     lim.forEach((v, i) => {
-      if (aj >= v) d = i;
+      if (aj >= v) dificuldade = i;
     });
   else if (xp) {
-    d = lim.findIndex(v => xp <= v);
-    if (d < 0) d = 3;
+    dificuldade = lim.findIndex(v => xp <= v);
+    if (dificuldade < 0) dificuldade = 3;
   }
   return {
-    n,
+    n: quantos,
     xp,
-    m,
+    m: multiplicador,
     aj,
     lim,
-    d,
-    nome: !n ? '' : sis === '2014' ? (d < 0 ? 'Trivial' : T.n[d]) : d === 3 ? 'Acima de alta' : T.n[d],
+    d: dificuldade,
+    nome: !quantos ? '' : sis === '2014' ? (dificuldade < 0 ? 'Trivial' : tabela.n[dificuldade]) : dificuldade === 3 ? 'Acima de alta' : tabela.n[dificuldade],
     cada: pcs.length ? Math.floor(xp / pcs.length) : 0
   };
 }
@@ -1553,23 +1553,23 @@ function encontroTodos() {
 }
 const desafioEmNumero = x => (String(x).includes('/') ? 1 / +String(x).split('/')[1] : +x || 0);
 function encontroBuscaHTML() {
-  const q = tiraAcentos(ENCONTRO.q).trim(),
-    m = q.match(/\bnd\s*(\d+(?:\/\d)?)/),
-    t = q.replace(/\bnd\s*\S*/, '').trim(),
+  const busca = tiraAcentos(ENCONTRO.q).trim(),
+    m = busca.match(/\bnd\s*(\d+(?:\/\d)?)/),
+    texto = busca.replace(/\bnd\s*\S*/, '').trim(),
     nv = ENCONTRO.pcs.length ? ENCONTRO.pcs.reduce((a, b) => a + b, 0) / ENCONTRO.pcs.length : 1;
-  const ini = h => ((' ' + tiraAcentos(h.nome)).includes(' ' + t) ? 1 : 0),
+  const ini = h => ((' ' + tiraAcentos(h.nome)).includes(' ' + texto) ? 1 : 0),
     lista = encontroTodos()
       .filter(
         ([, h]) =>
           (!m || String(h.nd) === m[1]) &&
-          (!t || tiraAcentos(h.nome + ' ' + (h.en || '') + ' ' + (h.tipoM || '')).includes(t)) &&
-          (q || desafioEmNumero(h.nd) <= nv)
+          (!texto || tiraAcentos(h.nome + ' ' + (h.en || '') + ' ' + (h.tipoM || '')).includes(texto)) &&
+          (busca || desafioEmNumero(h.nd) <= nv)
       )
       .sort(
         (a, b) =>
           b[2] - a[2] ||
-          (t ? ini(b[1]) - ini(a[1]) : 0) ||
-          (q ? 0 : desafioEmNumero(b[1].nd) - desafioEmNumero(a[1].nd)) ||
+          (texto ? ini(b[1]) - ini(a[1]) : 0) ||
+          (busca ? 0 : desafioEmNumero(b[1].nd) - desafioEmNumero(a[1].nd)) ||
           a[1].nome.localeCompare(b[1].nome, 'pt')
       )
       .slice(0, 40);
@@ -1586,23 +1586,23 @@ function encontroBuscaHTML() {
 }
 function encontroRecursoHTML() {
   const L = ENCONTRO.L.map(x => ({ nd: (monstroDoEncontro(x.k) || {}).nd, q: x.q })),
-    C = encontroCalcula(ENCONTRO.sis, ENCONTRO.pcs, L),
+    conta = encontroCalcula(ENCONTRO.sis, ENCONTRO.pcs, L),
     T = ENCONTRO_XP[ENCONTRO.sis],
-    maximo = Math.max(C.lim[C.lim.length - 1] * 1.15, C.aj) || 1,
+    maximo = Math.max(conta.lim[conta.lim.length - 1] * 1.15, conta.aj) || 1,
     fx = v => v.toLocaleString('pt-BR');
   return (
     `<div class="encr"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><b class="encd d` +
-    (C.n ? Math.max(0, C.d) + (ENCONTRO.sis === '2014' ? 0 : 1) : 'n') +
-    `">${C.nome || 'Sem criaturas'}</b><span class="mute">` +
-    (C.n ? fx(C.aj) + ' XP' + (C.m !== 1 ? ' (×' + String(C.m).replace('.', ',') + ')' : '') : '') +
-    `</span></div><div class="encb"><i style="width:${Math.min(100, (C.aj / maximo) * 100)}%"></i>` +
-    C.lim.map((v, i) => `<u style="left:${(v / maximo) * 100}%" title="${T.n[i]}: ${fx(v)} XP"></u>`).join('') +
+    (conta.n ? Math.max(0, conta.d) + (ENCONTRO.sis === '2014' ? 0 : 1) : 'n') +
+    `">${conta.nome || 'Sem criaturas'}</b><span class="mute">` +
+    (conta.n ? fx(conta.aj) + ' XP' + (conta.m !== 1 ? ' (×' + String(conta.m).replace('.', ',') + ')' : '') : '') +
+    `</span></div><div class="encb"><i style="width:${Math.min(100, (conta.aj / maximo) * 100)}%"></i>` +
+    conta.lim.map((v, i) => `<u style="left:${(v / maximo) * 100}%" title="${T.n[i]}: ${fx(v)} XP"></u>`).join('') +
     `</div><div class="encl">` +
-    C.lim.map((v, i) => `<span>${T.n[i]} <b>${fx(v)}</b></span>`).join('') +
+    conta.lim.map((v, i) => `<span>${T.n[i]} <b>${fx(v)}</b></span>`).join('') +
     `</div>` +
-    (C.n
-      ? `<p class="mute" style="font-size:13px;margin:6px 0 0">${C.n} criatura${C.n > 1 ? 's' : ''}. Cada personagem ganha` +
-        ` ${fx(C.cada)} XP na vitória.</p>`
+    (conta.n
+      ? `<p class="mute" style="font-size:13px;margin:6px 0 0">${conta.n} criatura${conta.n > 1 ? 's' : ''}. Cada personagem ganha` +
+        ` ${fx(conta.cada)} XP na vitória.</p>`
       : '') +
     `</div>`
   );
@@ -1630,7 +1630,7 @@ function encontroHTML() {
         ? '2014'
         : '2024';
   if (!ENCONTRO.pcs) ENCONTRO.pcs = encontroPcs();
-  const S = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'enc' && o.dados).sort((a, b) => String(a.dados.n).localeCompare(String(b.dados.n)));
+  const salvos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'enc' && o.dados).sort((a, b) => String(a.dados.n).localeCompare(String(b.dados.n)));
   return (
     `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap">` +
     `<h3 style="margin:0">Montar encontro</h3><button class="x" data-a="fechamodal" aria-label="Fechar">×</button></div>\n ` +
@@ -1642,9 +1642,9 @@ function encontroHTML() {
       .map(s => `<button data-a="encsis" data-v="${s}" class="${ENCONTRO.sis === s ? 'on' : ''}" aria-pressed="${ENCONTRO.sis === s}">${s}</button>`)
       .join('') +
     `</div></div>\n ` +
-    (S.length
+    (salvos.length
       ? `<div class="chips" style="margin-bottom:10px">` +
-        S.map(o => `<button class="chip${ENCONTRO.id === o.id ? ' on' : ''}" data-a="encabre" data-v="${esc(o.id)}">${esc(o.dados.n)}</button>`).join('') +
+        salvos.map(o => `<button class="chip${ENCONTRO.id === o.id ? ' on' : ''}" data-a="encabre" data-v="${esc(o.id)}">${esc(o.dados.n)}</button>`).join('') +
         `</div>`
       : '') +
     `\n <div class="encg">` +
@@ -1681,19 +1681,19 @@ document.addEventListener('input', evento => {
 /* ---- iniciativa pelo menu do token ---- */
 function iniciativaTokenBotao(token) {
   if (OBJETOS_DA_MESA.off) return '';
-  const e = entradaDoToken(token);
-  if (!e)
+  const entrada = entradaDoToken(token);
+  if (!entrada)
     return (
       `<button class="btn sm" data-a="initok" data-v="${esc(token.id)}"` +
       ` title="Rola a iniciativa deste token e põe na ordem">⚔ ` +
       (token.membro === usuarioLogado.id ? 'Entrar na iniciativa' : 'Pôr na iniciativa') +
       `</button>`
     );
-  const sai = podeMexerNoObjeto(e) && (SESSAO.souMestre || !iniciativaLigada());
+  const sai = podeMexerNoObjeto(entrada) && (SESSAO.souMestre || !iniciativaLigada());
   return sai
     ? `<button class="btn sm" data-a="initoksai" data-v="${esc(token.id)}" title="Está na iniciativa. Toque para tirar"` +
-        ` aria-label="Iniciativa ${esc(e.dados.v)}. Tirar da iniciativa">⚔ Iniciativa ${esc(e.dados.v)} ×</button>`
-    : `<span class="mpsv" title="Este token já está na iniciativa"><b>⚔</b> Iniciativa ${esc(e.dados.v)}</span>`;
+        ` aria-label="Iniciativa ${esc(entrada.dados.v)}. Tirar da iniciativa">⚔ Iniciativa ${esc(entrada.dados.v)} ×</button>`
+    : `<span class="mpsv" title="Este token já está na iniciativa"><b>⚔</b> Iniciativa ${esc(entrada.dados.v)}</span>`;
 }
 /* a entrada sem estas criaturas; null = não sobra ninguém */
 function tiraDoGrupo(e, ids) {
@@ -1715,8 +1715,8 @@ function cpIniciativaToken(token) {
     b = cpIniciativaBonus(dadosDoMembro.f);
     s = dadosDoMembro.f.cp.papel === 'solo' ? +dadosDoMembro.f.cp.sol.ini || 0 : 0;
   }
-  const n = 1 + Math.floor(Math.random() * 10),
-    v = n + ref + b + s,
+  const dado = 1 + Math.floor(Math.random() * 10),
+    v = dado + ref + b + s,
     T = [['REF', ref], ...(b ? [['Kerenzikov', b]] : []), ...(s ? [['Reação de Iniciativa', s]] : [])];
   return {
     o: token.membro
@@ -1727,7 +1727,7 @@ function cpIniciativaToken(token) {
           dados: { n: infoDoToken(token).nome, v, d: ref, tok: token.id, u: token.membro }
         }
       : { id: 'ie-' + token.id, tipo: 'ie', oculto: !!token.oculto, dados: { n: infoDoToken(token).nome, v, d: ref, tok: token.id } },
-    R_: { v, det: cpConta({ d: [n], total: v }, T) }
+    R_: { v, det: cpConta({ d: [dado], total: v }, T) }
   };
 }
 function iniciativaDoToken(token) {
@@ -1790,15 +1790,15 @@ function minhasCondicoesNaVez() {
 }
 function iniciativaAnuncia() {
   const iniciativa = objetoDaIniciativa(),
-    v = iniciativa && iniciativa.dados.on ? iniciativa.dados.vez + '|' + (iniciativa.dados.r || 1) : null;
+    vez = iniciativa && iniciativa.dados.on ? iniciativa.dados.vez + '|' + (iniciativa.dados.r || 1) : null;
   if (OBJETOS_DA_MESA.vez === undefined) {
-    OBJETOS_DA_MESA.vez = v;
+    OBJETOS_DA_MESA.vez = vez;
     return;
   }
-  if (v === OBJETOS_DA_MESA.vez) return;
-  if (v && !MAPA.toks.size) carregaTokens();
+  if (vez === OBJETOS_DA_MESA.vez) return;
+  if (vez && !MAPA.toks.size) carregaTokens();
   const vAnt = OBJETOS_DA_MESA.vez;
-  OBJETOS_DA_MESA.vez = v;
+  OBJETOS_DA_MESA.vez = vez;
   MAPA.iniTab = 'turno';
   COMBATE.pend = null;
   if (MAPA.dnPend) MAPA.dnPend.ok = 1;
@@ -1806,7 +1806,7 @@ function iniciativaAnuncia() {
   desenhaBarraDaMesa();
   setTimeout(limpaPreparada, 600);
   piscarPassa(vAnt ? String(vAnt).split('|')[0] : null, iniciativa && iniciativa.dados.on ? iniciativa.dados.vez : null);
-  if (!v || !SESSAO) return;
+  if (!vez || !SESSAO) return;
   const objeto = OBJETOS_DA_MESA.m.get(iniciativa.dados.vez),
     nome = objeto ? objeto.dados.n : 'um inimigo';
   if (ehMinhaVez()) COMBATE.reac = false;

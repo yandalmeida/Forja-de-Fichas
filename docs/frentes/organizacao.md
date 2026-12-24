@@ -289,3 +289,7 @@ aviso entre telas faz, em `mod/mesa/020`), `EFEITOS_DO_ICE` (`mod/net/040`), `AC
 (`mod/mesa/050`), `BOTOES_DE_RECURSO` (`40-ficha/030`), `FIM_DOS_GESTOS` (`mod/mesa/030`), `danoNoToken`, `levarDaLoja`, `aplicaSubida` e
 `cpDanoAtaqueFicha`. O HTML montado no código passou por `ferramentas/arruma-html.js`: um pedaço por elemento da tela, sem somas aninhadas (linhas
 acima de 160 caracteres: de 670 para menos de 200). Comparadas também as telas da ficha, da Oficina, do Tomo e do Cyberpunk com fichas sorteadas.
+
+**Leva 12 (24/12/2026, branch `claude/moderniza13`):** 1.483 variáveis de uma ou duas letras que atravessavam 12 linhas ou mais ganharam nome
+(`mesmo-codigo.js HEAD --locais`: nenhuma diferença). As que sobraram são de trechos curtos (`x => x.nome`), coordenadas (`x`, `y`) e contadores (`i`).
+O checador agora também trata `(() => conta)()` como a própria conta. O que ainda daria ganho: diminuir a base da ficha e do núcleo (módulos em 63%).

@@ -88,8 +88,8 @@ const STATUS_DICA = {
 
 /* o seu cartão no topo do bloco de amigos: como os amigos te veem, o status e o atalho para configurar */
 function meuCartaoHTML() {
-  const p = amigos.perfil;
-  const status = p.status || 'online';
+  const perfil = amigos.perfil;
+  const status = perfil.status || 'online';
   const botoes = Object.entries(STATUS_TX)
     .map(
       ([k, t]) =>
@@ -97,11 +97,11 @@ function meuCartaoHTML() {
         `<i data-st="${k}"></i>${t}</button>`
     )
     .join('');
-  const sistemas = (p.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
+  const sistemas = (perfil.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
   return (
     `<div class="meuCartao"><div class="meuTopo">` +
-    avatarHTML(p, status === 'invisivel' ? '' : status, minhaFoto()) +
-    `<div><b>${esc(p.nome)}</b><small>${esc(p.frase || PAPEL_TX[p.papel] || 'Sem frase ainda')}</small></div>` +
+    avatarHTML(perfil, status === 'invisivel' ? '' : status, minhaFoto()) +
+    `<div><b>${esc(perfil.nome)}</b><small>${esc(perfil.frase || PAPEL_TX[perfil.papel] || 'Sem frase ainda')}</small></div>` +
     `<button class="btn sm hubSec" data-a="perfilmeu">Configurar</button>` +
     `</div>${sistemas ? `<div class="hubTags">${sistemas}</div>` : ''}` +
     `<div class="meuStatus" role="group" aria-label="Seu status">${botoes}</div>` +
@@ -320,21 +320,21 @@ async function abrePerfil(userId) {
 }
 
 function editaPerfilHTML() {
-  const p = amigos.perfil;
-  const marca = s => ((p.sistemas || []).includes(s) ? ' checked' : '');
+  const perfil = amigos.perfil;
+  const marca = s => ((perfil.sistemas || []).includes(s) ? ' checked' : '');
   return (
-    `<h3>Meu perfil</h3><label for="pf-nome">Nome</label><input id="pf-nome" maxlength="40" value="${esc(p.nome)}">` +
+    `<h3>Meu perfil</h3><label for="pf-nome">Nome</label><input id="pf-nome" maxlength="40" value="${esc(perfil.nome)}">` +
     `<label for="pf-frase">Uma frase sobre você</label>` +
-    `<input id="pf-frase" maxlength="160" value="${esc(p.frase || '')}" placeholder="Ex.: Mestre de terror nas sextas.">` +
+    `<input id="pf-frase" maxlength="160" value="${esc(perfil.frase || '')}" placeholder="Ex.: Mestre de terror nas sextas.">` +
     `<p class="mute" style="margin:12px 0 4px">Sistemas que você joga</p><div class="row" style="gap:12px;flex-wrap:wrap">` +
     ['dnd', 'sw5e', 'cpr'].map(s => `<label class="hubCheck"><input type="checkbox" data-sis="${s}"${marca(s)}> ${SIGLA[s]}</label>`).join('') +
     `</div><label for="pf-papel">Você é mais…</label><select id="pf-papel"><option value="">Prefiro não dizer</option>` +
     Object.entries(PAPEL_TX)
-      .map(([k, t]) => `<option value="${k}"${p.papel === k ? ' selected' : ''}>${t}</option>`)
+      .map(([k, t]) => `<option value="${k}"${perfil.papel === k ? ' selected' : ''}>${t}</option>`)
       .join('') +
     `</select><label for="pf-msg">Quem pode te mandar mensagem</label><select id="pf-msg">` +
-    `<option value="amigos"${p.msg_de === 'amigos' ? ' selected' : ''}>Só amigos</option>` +
-    `<option value="todos"${p.msg_de === 'todos' ? ' selected' : ''}>Qualquer pessoa com conta</option></select>` +
+    `<option value="amigos"${perfil.msg_de === 'amigos' ? ' selected' : ''}>Só amigos</option>` +
+    `<option value="todos"${perfil.msg_de === 'todos' ? ' selected' : ''}>Qualquer pessoa com conta</option></select>` +
     `<p id="pf-aviso" class="mute" role="status"></p><div class="row" style="gap:8px;justify-content:flex-end">` +
     `<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
     `<button class="btn pri" data-a="perfilsalva">Salvar</button></div>`

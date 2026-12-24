@@ -53,7 +53,7 @@ function cwSobra() {
   return cwDinheiroInicial() - cwCusto();
 }
 function cwErroDoPasso(passo) {
-  const R = CPR.REGRAS;
+  const regras = CPR.REGRAS;
   if (passo === 0) {
     if (!CW_METODOS[rascunhoCyberpunk.metodo]) return 'Escolha como criar.';
     if (!CPR.PAPEIS[rascunhoCyberpunk.papel]) return 'Escolha o papel.';
@@ -63,9 +63,9 @@ function cwErroDoPasso(passo) {
     if (!CP_ATRIBUTOS.every(k => +rascunhoCyberpunk.at[k] > 0)) return rascunhoCyberpunk.metodo === 'pacote' ? 'Distribua os pontos.' : 'Role os atributos.';
     if (rascunhoCyberpunk.metodo === 'pacote') {
       const t = CP_ATRIBUTOS.reduce((s, k) => s + rascunhoCyberpunk.at[k], 0);
-      if (CP_ATRIBUTOS.some(k => rascunhoCyberpunk.at[k] < R.atrMin || rascunhoCyberpunk.at[k] > R.atrMax))
-        return 'Cada atributo vai de ' + R.atrMin + ' a ' + R.atrMax + '.';
-      if (t !== R.ptsAtr) return 'Use exatamente ' + R.ptsAtr + ' pontos (agora: ' + t + ').';
+      if (CP_ATRIBUTOS.some(k => rascunhoCyberpunk.at[k] < regras.atrMin || rascunhoCyberpunk.at[k] > regras.atrMax))
+        return 'Cada atributo vai de ' + regras.atrMin + ' a ' + regras.atrMax + '.';
+      if (t !== regras.ptsAtr) return 'Use exatamente ' + regras.ptsAtr + ' pontos (agora: ' + t + ').';
     }
     return '';
   }
@@ -74,7 +74,7 @@ function cwErroDoPasso(passo) {
     const L = cwLinhasDePericia();
     const semEsp = L.find(l => cwPedeEspecialidade(l[0]) && (+rascunhoCyberpunk.per[l[0]] || 0) > 0 && !(rascunhoCyberpunk.espc[l[0]] || '').trim());
     if (semEsp) return 'Diga qual é a especialização de ' + semEsp[1] + '.';
-    if (L.some(l => (+rascunhoCyberpunk.per[l[0]] || 0) > R.perMax)) return 'Nenhuma perícia passa de ' + R.perMax + ' na criação.';
+    if (L.some(l => (+rascunhoCyberpunk.per[l[0]] || 0) > regras.perMax)) return 'Nenhuma perícia passa de ' + regras.perMax + ' na criação.';
     if (L.some(l => (+rascunhoCyberpunk.per[l[0]] || 0) < cwNivelMinimo(l)))
       return rascunhoCyberpunk.metodo === 'edge' ? 'As perícias do pacote ficam entre 2 e 6.' : 'As perícias básicas ficam pelo menos no 2.';
     const g = cwGasto();
@@ -173,44 +173,47 @@ const CW_NOMES = [
     'Glitch',
     'Fumaça'
   ];
-function cpCria(d) {
+function cpCria(rascunho) {
   const at = {};
-  CP_ATRIBUTOS.forEach(k => (at[k] = +d.at[k] || 5));
+  CP_ATRIBUTOS.forEach(k => (at[k] = +rascunho.at[k] || 5));
   const per = {},
     perE = [],
-    esc = d.espc || {};
-  perE.push({ k: 'idioma', d: 'Linguagem das Ruas', nv: +(d.per || {}).rua || 2 }, { k: 'esp_local', d: 'Sua casa', nv: +(d.per || {}).casa || 2 });
-  for (const k in d.per) {
-    const v = +d.per[k];
-    if (!v || k === 'rua' || k === 'casa') continue;
-    if (/^idioma\d$/.test(k)) {
-      perE.push({ k: 'idioma', d: esc[k] || 'Outro idioma', nv: v });
+    esc = rascunho.espc || {};
+  perE.push(
+    { k: 'idioma', d: 'Linguagem das Ruas', nv: +(rascunho.per || {}).rua || 2 },
+    { k: 'esp_local', d: 'Sua casa', nv: +(rascunho.per || {}).casa || 2 }
+  );
+  for (const chave in rascunho.per) {
+    const nivel = +rascunho.per[chave];
+    if (!nivel || chave === 'rua' || chave === 'casa') continue;
+    if (/^idioma\d$/.test(chave)) {
+      perE.push({ k: 'idioma', d: esc[chave] || 'Outro idioma', nv: nivel });
       continue;
     }
-    if (k === 'local2') {
-      perE.push({ k: 'esp_local', d: esc[k] || 'Outro lugar', nv: v });
+    if (chave === 'local2') {
+      perE.push({ k: 'esp_local', d: esc[chave] || 'Outro lugar', nv: nivel });
       continue;
     }
-    if (CP_MULTIPLO.has(k)) {
-      perE.push({ k, d: esc[k] || '(escolha)', nv: v });
-    } else per[k] = v;
+    if (CP_MULTIPLO.has(chave)) {
+      perE.push({ k: chave, d: esc[chave] || '(escolha)', nv: nivel });
+    } else per[chave] = nivel;
   }
-  const idi = d.idioma || cwIdiomas()[0] || 'Idioma nativo';
+  const idi = rascunho.idioma || cwIdiomas()[0] || 'Idioma nativo';
   perE.push({ k: 'idioma', d: idi[0].toUpperCase() + idi.slice(1), nv: 4 });
-  const K = cwKitEsc(d),
+  const kit = cwKitEsc(rascunho),
     arma = a => ({ n: a[1].replace(/ \(.*\)$/, ''), k: a[0], dano: a[2], mun: parseInt(a[3]) || 0, cap: parseInt(a[3]) || 0, cdt: a[4], per: a[8], nt: a[9] });
-  const armas = [...K.armas, ...d.armas]
+  const armas = [...kit.armas, ...rascunho.armas]
     .map(k => CPR.ARMAS.find(a => a[0] === k))
     .filter(Boolean)
     .map(arma);
-  const pac = d.metodo !== 'pacote' && (CPR.PACOTES || {})[d.papel],
+  const pac = rascunho.metodo !== 'pacote' && (CPR.PACOTES || {})[rascunho.papel],
     armad = {};
   ['cabeca', 'corpo'].forEach(p => {
-    const a = cpArmaduraDe(pac ? 'armorjack_l' : d.armad[p]);
+    const a = cpArmaduraDe(pac ? 'armorjack_l' : rascunho.armad[p]);
     armad[p] = a ? { k: a[0], n: a[1], pb: a[2], pbAt: a[2] } : {};
   });
-  const cyber = [...K.cyber, ...(d.cyberX || [])].map(cpCyberDe).filter(Boolean).map(cpCyberItem);
-  if ((d.fontes || []).includes('cemk') && d.neuro !== false && cpCyberDe('neuroport') && !cyber.some(y => /^Neuroport$/.test(y.n)))
+  const cyber = [...kit.cyber, ...(rascunho.cyberX || [])].map(cpCyberDe).filter(Boolean).map(cpCyberItem);
+  if ((rascunho.fontes || []).includes('cemk') && rascunho.neuro !== false && cpCyberDe('neuroport') && !cyber.some(y => /^Neuroport$/.test(y.n)))
     cyber.unshift({
       ...cpCyberItem(cpCyberDe('neuroport')),
       hum: 0,
@@ -220,23 +223,23 @@ function cpCria(d) {
   const ficha = arrumaFicha({
     id: uid(),
     sis: 'cpr',
-    nome: d.nome || 'Sem nome',
+    nome: rascunho.nome || 'Sem nome',
     cp: {
-      fontes: d.fontes || ['core'],
-      apar: { apelido: d.apelido || '' },
+      fontes: rascunho.fontes || ['core'],
+      apar: { apelido: rascunho.apelido || '' },
       at,
-      papel: d.papel,
+      papel: rascunho.papel,
       hab: CPR.REGRAS.habIni,
       per,
       perE,
       armas,
       armad,
       cyber,
-      equip: deckDoKit(K.itens).resto.join('\n'),
-      deck: deckDoKit(K.itens).deck,
-      fluxo: { ...d.fluxo },
-      eb: Math.max(0, cwDinheiroInicial(d) - cwCustoDe(d)),
-      notas: d.metodo === 'pacote' ? 'Pacote Completo: 800 eb para moda e cibermoda.' : ''
+      equip: deckDoKit(kit.itens).resto.join('\n'),
+      deck: deckDoKit(kit.itens).deck,
+      fluxo: { ...rascunho.fluxo },
+      eb: Math.max(0, cwDinheiroInicial(rascunho) - cwCustoDe(rascunho)),
+      notas: rascunho.metodo === 'pacote' ? 'Pacote Completo: 800 eb para moda e cibermoda.' : ''
     }
   });
   ficha.pv.atual = cpCalcula(ficha).pv;
@@ -287,11 +290,11 @@ function resumoLateralHTML(passo, P) {
         `</aside>`
     : '';
 }
-function passoRevisaoCpHTML(P) {
+function passoRevisaoCpHTML(papel) {
   const t = cpCria(rascunhoCyberpunk),
     contas = cpCalcula(t),
-    x = t.cp,
-    top = Object.entries(x.per)
+    cp = t.cp,
+    top = Object.entries(cp.per)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8);
   return (
@@ -301,32 +304,32 @@ function passoRevisaoCpHTML(P) {
       ? `<h3>${esc(rascunhoCyberpunk.nome)}</h3>`
       : `<input data-cw="nome" placeholder="Dê um nome antes de criar" aria-label="Nome" style="margin:4px 0">`) +
     (rascunhoCyberpunk.apelido ? `<p class="cpalias">“${esc(rascunhoCyberpunk.apelido)}”</p>` : '') +
-    `<p>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</p></div>\n   <div class="cpder">` +
+    `<p>${esc(papel.n)} · ${esc(papel.hab)} ${CPR.REGRAS.habIni}</p></div>\n   <div class="cpder">` +
     [
       ['PV', contas.pv],
       ['Grav. ferido', contas.gf],
       ['Humanidade', contas.hum],
-      ['Dinheiro', x.eb + ' eb']
+      ['Dinheiro', cp.eb + ' eb']
     ]
       .map(([n, v]) => `<div class="card"><span class="mute">${n}</span><b>${v}</b></div>`)
       .join('') +
     `</div></section>\n  <section class="card"><h3>Atributos</h3><div class="cprevat">` +
-    CPR.AT.map(([q, s]) => `<span><small>${s}</small><b>${q === 'emp' ? contas.emp : x.at[q]}</b></span>`).join('') +
+    CPR.AT.map(([q, s]) => `<span><small>${s}</small><b>${q === 'emp' ? contas.emp : cp.at[q]}</b></span>`).join('') +
     `</div></section>\n  <section class="card"><h3>Melhores perícias</h3><ul class="cprevl">` +
     top.map(([q, v]) => `<li>${esc((cpPericiaDe(q) || [0, q])[1])}<b>${v}</b></li>`).join('') +
     `</ul></section>\n  <section class="card"><h3>Equipamento</h3><ul class="cprevl">` +
-    x.armas.map(a => `<li>${esc(a.n)}<b>${esc(a.dano)}</b></li>`).join('') +
+    cp.armas.map(a => `<li>${esc(a.n)}<b>${esc(a.dano)}</b></li>`).join('') +
     ['cabeca', 'corpo']
-      .filter(q => x.armad[q].k)
-      .map(q => `<li>${esc(x.armad[q].n)} (${q === 'cabeca' ? 'cabeça' : 'corpo'})<b>PB ${x.armad[q].pb}</b></li>`)
+      .filter(q => cp.armad[q].k)
+      .map(q => `<li>${esc(cp.armad[q].n)} (${q === 'cabeca' ? 'cabeça' : 'corpo'})<b>PB ${cp.armad[q].pb}</b></li>`)
       .join('') +
-    x.cyber.map(y => `<li>${esc(y.n)}<b>Hum. ${y.hum}</b></li>`).join('') +
+    cp.cyber.map(y => `<li>${esc(y.n)}<b>Hum. ${y.hum}</b></li>`).join('') +
     `</ul></section>\n  </div>`
   );
 }
-function comprasHTML(P) {
+function comprasHTML(papel) {
   return (
-    `<h3 style="margin-top:14px">${P ? 'Comprar mais armas' : 'Armas'}</h3>` +
+    `<h3 style="margin-top:14px">${papel ? 'Comprar mais armas' : 'Armas'}</h3>` +
     rascunhoCyberpunk.armas
       .map((k, i) => {
         const a = CPR.ARMAS.find(x => x[0] === k);
@@ -341,7 +344,7 @@ function comprasHTML(P) {
       .map(a => `<option value="${a[0]}">${esc(a[1])} · ${a[2]} · ${a[7]} eb</option>`)
       .join('') +
     `</select><button class="btn sm" data-a="cwArma">+ Arma</button></div>\n   ` +
-    (P
+    (papel
       ? ''
       : `<h3 style="margin-top:14px">Armadura</h3><div class="grid cp2">` +
         [
@@ -358,7 +361,7 @@ function comprasHTML(P) {
           )
           .join('') +
         `</div>`) +
-    `\n   <h3 style="margin-top:14px">${P ? 'Comprar mais cyberware' : 'Cyberware'}</h3>` +
+    `\n   <h3 style="margin-top:14px">${papel ? 'Comprar mais cyberware' : 'Cyberware'}</h3>` +
     rascunhoCyberpunk.cyberX
       .map((k, i) => {
         const y = cpCyberDe(k);
@@ -379,10 +382,10 @@ function comprasHTML(P) {
     `</select><button class="btn sm" data-a="cwCyber">+ Cyberware</button></div>`
   );
 }
-function passoFluxovidaHTML(P) {
+function passoFluxovidaHTML(papel) {
   const pf = CPR.PAPFLUXO[rascunhoCyberpunk.papel] || [],
     idi = cwIdiomas(),
-    T = Object.fromEntries(CPR.FLUXO.map(t => [t[0], t[1]]));
+    rotulos = Object.fromEntries(CPR.FLUXO.map(t => [t[0], t[1]]));
   const campo = (k, t) =>
     `<label class="cpfx"><span>${esc(t)}</span>` + `<textarea rows="1" data-cw="fluxo.${k}">${esc(rascunhoCyberpunk.fluxo[k] || '')}</textarea></label>`;
   const grupo = (n, L) => `<section class="card cpfg"><h3>${n}</h3>${L.join('')}</section>`;
@@ -398,8 +401,8 @@ function passoFluxovidaHTML(P) {
     G.map(([n, L]) =>
       grupo(
         n,
-        L.filter(k => T[k])
-          .map(k => campo(k, T[k]))
+        L.filter(k => rotulos[k])
+          .map(k => campo(k, rotulos[k]))
           .concat(
             n === 'Origem'
               ? [
@@ -445,48 +448,48 @@ function passoFluxovidaHTML(P) {
     `\n  ` +
     (pf.length
       ? grupo(
-          'Do ' + esc(P.n),
+          'Do ' + esc(papel.n),
           pf.map((t, i) => campo(rascunhoCyberpunk.papel + '.' + i, t[0]))
         )
       : '') +
     `</div>`
   );
 }
-function linhaDePericiaCpHTML(rato, l) {
-  const v = +rascunhoCyberpunk.per[l[0]] || 0,
-    m = cwNivelMinimo(l),
+function linhaDePericiaCpHTML(rato, linha) {
+  const nivel = +rascunhoCyberpunk.per[linha[0]] || 0,
+    minimo = cwNivelMinimo(linha),
     esp =
-      cwPedeEspecialidade(l[0]) && v > 0
-        ? `<input class="cpesp" data-cw="espc.${l[0]}" value="${esc(rascunhoCyberpunk.espc[l[0]] || '')}" placeholder="` +
-          (l[0] === 'instrumento'
+      cwPedeEspecialidade(linha[0]) && nivel > 0
+        ? `<input class="cpesp" data-cw="espc.${linha[0]}" value="${esc(rascunhoCyberpunk.espc[linha[0]] || '')}" placeholder="` +
+          (linha[0] === 'instrumento'
             ? 'Qual instrumento?'
-            : l[0] === 'ciencia'
+            : linha[0] === 'ciencia'
               ? 'Qual ciência?'
-              : /^idioma/.test(l[0])
+              : /^idioma/.test(linha[0])
                 ? 'Qual idioma?'
-                : l[0] === 'local2'
+                : linha[0] === 'local2'
                   ? 'Qual lugar?'
                   : 'Qual estilo?') +
-          `" aria-label="Especialização de ${esc(l[1])}">`
+          `" aria-label="Especialização de ${esc(linha[1])}">`
         : '';
   return (
-    `<div class="cpl"><span class="cpn">${esc(l[1])} ` +
-    `<small class="mute">${l[2].toUpperCase()}${l[3] ? ' ×2' : ''}</small>${esp}</span>` +
+    `<div class="cpl"><span class="cpn">${esc(linha[1])} ` +
+    `<small class="mute">${linha[2].toUpperCase()}${linha[3] ? ' ×2' : ''}</small>${esp}</span>` +
     (rato
       ? ''
-      : `<button class="btn sm ghost" data-a="cwPer" data-k="${l[0]}" data-v="-1"` +
-        ` aria-label="Tirar 1 de ${esc(l[1])}"${v <= m ? ' disabled' : ''}>−</button>`) +
-    `<b class="cpb">${v}</b>` +
+      : `<button class="btn sm ghost" data-a="cwPer" data-k="${linha[0]}" data-v="-1"` +
+        ` aria-label="Tirar 1 de ${esc(linha[1])}"${nivel <= minimo ? ' disabled' : ''}>−</button>`) +
+    `<b class="cpb">${nivel}</b>` +
     (rato
       ? ''
-      : `<button class="btn sm ghost" data-a="cwPer" data-k="${l[0]}" data-v="1"` +
-        ` aria-label="Pôr 1 em ${esc(l[1])}"${v >= 6 ? ' disabled' : ''}>+</button>`) +
+      : `<button class="btn sm ghost" data-a="cwPer" data-k="${linha[0]}" data-v="1"` +
+        ` aria-label="Pôr 1 em ${esc(linha[1])}"${nivel >= 6 ? ' disabled' : ''}>+</button>`) +
     `</div>`
   );
 }
 function passoPericiasCpHTML() {
   const g = cwGasto(),
-    L = cwLinhasDePericia(),
+    linhas = cwLinhasDePericia(),
     rato = rascunhoCyberpunk.metodo === 'rato';
   const txt = rato
     ? 'No Ratos de Rua as perícias vêm prontas do pacote do papel. O idioma nativo entra no 4 de graça.'
@@ -501,7 +504,7 @@ function passoPericiasCpHTML() {
     cpDivideEmColunas(
       Object.entries(CPR.G)
         .map(([gk, gn]) => {
-          const G = L.filter(l => grupo(l[0]) === gk);
+          const G = linhas.filter(l => grupo(l[0]) === gk);
           return [G.length + 1, G.length ? `<div class="card cpper"><h3>${gn}</h3>${G.map(linha).join('')}</div>` : ''];
         })
         .filter(b => b[1])
@@ -554,7 +557,7 @@ function passoAtributosCpHTML() {
       : '')
   );
 }
-function passoQuemEVoceHTML(P) {
+function passoQuemEVoceHTML(papel) {
   return (
     `<h2>Quem é você na Rua?</h2>\n  <section class="cpwsec cpwnome"><div><label class="cpwl" for="cwNome">Nome</label>` +
     `<input id="cwNome" data-cw="nome" value="${esc(rascunhoCyberpunk.nome)}" placeholder="Ex.: Johnny Silva"></div>` +
@@ -597,12 +600,12 @@ function passoQuemEVoceHTML(P) {
       )
       .join('') +
     `</div>` +
-    (P ? `<p class="cpwinfo"><b>${esc(P.hab)}:</b> ${esc(P.habTx)}</p>` : '') +
+    (papel ? `<p class="cpwinfo"><b>${esc(papel.hab)}:</b> ${esc(papel.habTx)}</p>` : '') +
     `</section>`
   );
 }
 function passoEquipamentoCpHTML() {
-  const P = rascunhoCyberpunk.metodo !== 'pacote' && cwPacoteDoPapel();
+  const pacote = rascunhoCyberpunk.metodo !== 'pacote' && cwPacoteDoPapel();
   const grupos = (L, tipo, nome) =>
     L.map((g, i) =>
       g.length < 2
@@ -621,14 +624,14 @@ function passoEquipamentoCpHTML() {
     const c = cpCyberDe(k);
     return c ? c[1] + ' (Hum. ' + c[5] + ')' : k;
   };
-  const kit = P
+  const kit = pacote
     ? `<h3>Pacote do ${esc(CPR.PAPEIS[rascunhoCyberpunk.papel].n)}</h3>` +
       `<p class="mute">Vem de graça. Onde houver “ou”, escolha um.</p>` +
-      `<ul class="cpkit">${grupos(P.kit, 'kit', cwNomeDaOpcao)}<li>Armorjack Leve na cabeça e no corpo (PB 11)</li></ul>\n   ` +
-      `<h3 style="margin-top:14px">Cyberware do pacote</h3><ul class="cpkit">${grupos(P.cyber, 'cyb', cyNome)}</ul>` +
-      `<p class="mute">Humanidade perdida: ${P.hum} (já descontada na ficha).</p>`
+      `<ul class="cpkit">${grupos(pacote.kit, 'kit', cwNomeDaOpcao)}<li>Armorjack Leve na cabeça e no corpo (PB 11)</li></ul>\n   ` +
+      `<h3 style="margin-top:14px">Cyberware do pacote</h3><ul class="cpkit">${grupos(pacote.cyber, 'cyb', cyNome)}</ul>` +
+      `<p class="mute">Humanidade perdida: ${pacote.hum} (já descontada na ficha).</p>`
     : '';
-  const compras = comprasHTML(P);
+  const compras = comprasHTML(pacote);
   const neuro = (rascunhoCyberpunk.fontes || []).includes('cemk')
     ? `<div class="card cpbox cpneuro"><label class="cpchk">` +
       `<input type="checkbox" data-a="cwNeuro"${rascunhoCyberpunk.neuro !== false ? ' checked' : ''}> <span>` +
@@ -648,7 +651,7 @@ function passoEquipamentoCpHTML() {
 function cpDesenhaPassoDaCriacao() {
   const el = $('#v-nova'),
     passo = rascunhoCyberpunk.passo,
-    P = CPR.PAPEIS[rascunhoCyberpunk.papel],
+    papel = CPR.PAPEIS[rascunhoCyberpunk.papel],
     err = cwErroDoPasso(passo);
   const passos =
     `<ol class="cpstep" aria-label="Passos">` +
@@ -661,26 +664,26 @@ function cpDesenhaPassoDaCriacao() {
         `</li>`
     ).join('') +
     `</ol>`;
-  let c = '';
-  if (passo === 0) c = passoQuemEVoceHTML(P);
+  let html = '';
+  if (passo === 0) html = passoQuemEVoceHTML(papel);
   if (passo === 1) {
-    c = passoAtributosCpHTML();
+    html = passoAtributosCpHTML();
   }
   if (passo === 2) {
-    c = passoPericiasCpHTML();
+    html = passoPericiasCpHTML();
   }
   if (passo === 3) {
-    c = passoFluxovidaHTML(P);
+    html = passoFluxovidaHTML(papel);
   }
   if (passo === 4) {
-    c = passoEquipamentoCpHTML();
+    html = passoEquipamentoCpHTML();
   }
   if (passo === 5) {
-    c = passoRevisaoCpHTML(P);
+    html = passoRevisaoCpHTML(papel);
   }
-  const res = resumoLateralHTML(passo, P);
+  const res = resumoLateralHTML(passo, papel);
   el.innerHTML =
-    `<div class="cpwz${res ? ' comres' : ''}">${passos}<div class="cpwcorpo"><div>${c}</div>${res}</div></div>` +
+    `<div class="cpwz${res ? ' comres' : ''}">${passos}<div class="cpwcorpo"><div>${html}</div>${res}</div></div>` +
     (err ? `<p class="info" role="status" style="margin-top:12px">${esc(err)}</p>` : '') +
     `<div class="nav">` +
     `<button class="btn" data-a="${passo ? 'cwVolta' : 'cancelar'}">${passo ? '← Voltar' : 'Cancelar'}</button>` +
@@ -724,28 +727,28 @@ document.addEventListener('input', e => {
 });
 Object.assign(act, {
   cwSet(botao) {
-    const k = botao.dataset.k,
-      v = botao.dataset.v,
-      muda = rascunhoCyberpunk[k] !== v;
+    const chave = botao.dataset.k,
+      valor = botao.dataset.v,
+      muda = rascunhoCyberpunk[chave] !== valor;
     if (
       muda &&
       !botao.dataset.ok &&
-      (k === 'papel' || k === 'metodo') &&
+      (chave === 'papel' || chave === 'metodo') &&
       (rascunhoCyberpunk.rol ||
         Object.keys(rascunhoCyberpunk.per).length ||
         Object.keys(rascunhoCyberpunk.kit).length ||
         Object.keys(rascunhoCyberpunk.cyb).length)
     ) {
       cpConfirma(
-        'Trocar ' + (k === 'papel' ? 'o papel' : 'o jeito de criar') + ' recomeça atributos, perícias e escolhas do pacote. Trocar mesmo?',
+        'Trocar ' + (chave === 'papel' ? 'o papel' : 'o jeito de criar') + ' recomeça atributos, perícias e escolhas do pacote. Trocar mesmo?',
         () => act.cwSet({ dataset: { ...botao.dataset, ok: '1' } }),
         'Trocar'
       );
       return;
     }
-    rascunhoCyberpunk[k] = v;
+    rascunhoCyberpunk[chave] = valor;
     /* trocar papel ou método recomeça os atributos; o Pacote Completo começa com 6 em tudo e 7 em INT e REF (62) */
-    if (muda && (k === 'papel' || k === 'metodo')) {
+    if (muda && (chave === 'papel' || chave === 'metodo')) {
       rascunhoCyberpunk.at = {};
       rascunhoCyberpunk.rol = null;
       rascunhoCyberpunk.per = {};
@@ -816,19 +819,19 @@ Object.assign(act, {
   },
   cwRelKit(b) {
     const T = CPR.REL_CEMK,
-      k = b.dataset.k,
+      chave = b.dataset.k,
       d = n => Math.floor(Math.random() * n),
       pessoa = t => T[t][d(6)] + ' Papel: ' + T.papel[d(10)] + '. Círculo: ' + T.circulo[d(10)] + '.';
-    if (k === 'amor') {
+    if (chave === 'amor') {
       rascunhoCyberpunk.fluxo.amor = T.amor[d(6)];
       cpDesenhaCriacao();
       return;
     }
     const n = 1 + d(6),
       q = n === 1 ? 0 : n === 6 ? 2 : 1;
-    rascunhoCyberpunk.fluxo[k] = q
-      ? Array.from({ length: q }, () => pessoa(k)).join(' / ')
-      : k === 'amigo'
+    rascunhoCyberpunk.fluxo[chave] = q
+      ? Array.from({ length: q }, () => pessoa(chave)).join(' / ')
+      : chave === 'amigo'
         ? 'Nenhum amigo com quem contar.'
         : 'Nenhum inimigo. Ainda.';
     cpDesenhaCriacao();

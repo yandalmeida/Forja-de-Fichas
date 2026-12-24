@@ -348,16 +348,16 @@ const REGRAS_DOS_CAMPOS = [
     quando: campo => campo.dataset.sat && fichaAberta(),
     muda(campo, commit) {
       if (commit) {
-        const [tipo, k] = campo.dataset.sat.split(':'),
+        const [tipo, chave] = campo.dataset.sat.split(':'),
           valor = campo.value;
-        mudaFicha(f => {
+        mudaFicha(ficha => {
           if (tipo === 'w') {
-            f.armas[+k].attr = valor || 'auto';
+            ficha.armas[+chave].attr = valor || 'auto';
             return;
           }
           if (tipo === 'skx' || tipo === 'skb') {
-            const o = (f.skX = f.skX || {}),
-              x = (o[k] = o[k] || {});
+            const o = (ficha.skX = ficha.skX || {}),
+              x = (o[chave] = o[chave] || {});
             if (tipo === 'skx') {
               if (valor) x.a = valor;
               else delete x.a;
@@ -366,16 +366,16 @@ const REGRAS_DOS_CAMPOS = [
               if (n) x.b = Math.max(-20, Math.min(20, n));
               else delete x.b;
             }
-            if (!x.a && !x.b) delete o[k];
-            if (!Object.keys(o).length) delete f.skX;
+            if (!x.a && !x.b) delete o[chave];
+            if (!Object.keys(o).length) delete ficha.skX;
             return;
           }
-          const o = tipo === 'ini' ? null : (f[tipo === 'sk' ? 'skA' : 'ferA'] = f[tipo === 'sk' ? 'skA' : 'ferA'] || {});
+          const o = tipo === 'ini' ? null : (ficha[tipo === 'sk' ? 'skA' : 'ferA'] = ficha[tipo === 'sk' ? 'skA' : 'ferA'] || {});
           if (tipo === 'ini') {
-            if (valor) f.iniA = valor;
-            else delete f.iniA;
-          } else if (valor) o[k] = valor;
-          else delete o[k];
+            if (valor) ficha.iniA = valor;
+            else delete ficha.iniA;
+          } else if (valor) o[chave] = valor;
+          else delete o[chave];
         });
       }
     }
@@ -865,14 +865,14 @@ const REGRAS_DOS_CAMPOS = [
       const ficha = fichaAberta(),
         i = +campo.dataset.i,
         old = calcula(ficha).pv;
-      let v = campo.value;
+      let valor = campo.value;
       if (campo.dataset.cl === 'n') {
         const others = calcula(ficha).lvl - ficha.classes[i].n;
-        v = Math.max(1, Math.min(nivelMaximo(ficha) - others, +v || 1));
+        valor = Math.max(1, Math.min(nivelMaximo(ficha) - others, +valor || 1));
       }
       const key = campo.dataset.cl,
         classe = ficha.classes[i];
-      classe[key] = v;
+      classe[key] = valor;
       if (key === 'c') {
         classe.sk = '';
         classe.sub = '';
@@ -885,7 +885,7 @@ const REGRAS_DOS_CAMPOS = [
           classe.sub = '';
         }
       }
-      if (key === 'sk') classe.sub = v === 'custom' ? '' : nomeDaSubclasse(classe.c, v, '');
+      if (key === 'sk') classe.sub = valor === 'custom' ? '' : nomeDaSubclasse(classe.c, valor, '');
       const nw = calcula(ficha).pv;
       if (nw > old) ficha.pv.atual += nw - old;
       salvaFicha(ficha);
@@ -900,16 +900,16 @@ function campoMudou(evento, commit) {
 }
 document.addEventListener('input', evento => {
   if (evento.target && evento.target.id === 'it-q') {
-    const q = evento.target.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''),
+    const busca = evento.target.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''),
       sel = $('#it-k');
-    let n = 0,
+    let achados = 0,
       first = null;
     sel.querySelectorAll('option').forEach(o => {
-      const ok = !q || o.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
+      const ok = !busca || o.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(busca);
       o.hidden = !ok;
       o.disabled = !ok;
       if (ok) {
-        n++;
+        achados++;
         if (!first) first = o;
       }
     });
@@ -918,8 +918,8 @@ document.addEventListener('input', evento => {
     });
     if (first) sel.value = first.value;
     const p = $('#it-n');
-    p.hidden = !q;
-    p.textContent = n ? n + (n > 1 ? ' itens encontrados' : ' item encontrado') : 'Nenhum item encontrado';
+    p.hidden = !busca;
+    p.textContent = achados ? achados + (achados > 1 ? ' itens encontrados' : ' item encontrado') : 'Nenhum item encontrado';
     return;
   }
   campoMudou(evento, false);
@@ -990,7 +990,7 @@ document.addEventListener('change', evento => {
   ) {
     const alvoDoClique = evento.target,
       id = alvoDoClique.dataset.ftok || alvoDoClique.dataset.ftok2 || alvoDoClique.dataset.ftokm || alvoDoClique.dataset.ftokc,
-      k =
+      campo =
         alvoDoClique.dataset.ftok != null
           ? 'tokImg'
           : alvoDoClique.dataset.ftok2 != null
@@ -1003,7 +1003,7 @@ document.addEventListener('change', evento => {
       comprimeImagem(fl, 200, 0.85)
         .then(u =>
           mudaTokenDaFicha(id, f => {
-            f[k] = u;
+            f[campo] = u;
           })
         )
         .catch(() => mostraRolagem({ label: 'Token', total: '—', det: 'Não foi possível abrir essa imagem.' }));
@@ -1234,8 +1234,8 @@ document.addEventListener(
   true
 );
 function fotoCarregar(fl) {
-  const r = new FileReader();
-  r.onload = () => {
+  const leitor = new FileReader();
+  leitor.onload = () => {
     const img = new Image();
     img.onload = () => {
       const M = 320,
@@ -1251,7 +1251,7 @@ function fotoCarregar(fl) {
       });
     };
     img.onerror = () => mostraRolagem({ label: 'Foto', total: '—', det: 'Não foi possível abrir essa imagem.' });
-    img.src = r.result;
+    img.src = leitor.result;
   };
-  r.readAsDataURL(fl);
+  leitor.readAsDataURL(fl);
 }

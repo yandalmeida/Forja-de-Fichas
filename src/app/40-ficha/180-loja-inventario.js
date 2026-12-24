@@ -145,33 +145,33 @@ function categoriaNaLoja(d, k) {
   return 'homebrew';
 }
 function poeItensNaLoja(lista) {
-  Object.entries(TALENTOS_E_ITENS.I).forEach(([k, d]) => {
-    if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
-    const cat = categoriaNaLoja(d, k),
-      nb = EH_ARMADURA_ANTIGA.test(k) || EH_ESCUDO_ANTIGO.test(k) ? +String(k).slice(-1) : +d.arma || 0,
+  Object.entries(TALENTOS_E_ITENS.I).forEach(([chave, doCatalogo]) => {
+    if (!doCatalogo || !doCatalogo.n || ehPacoteSw(doCatalogo.pk)) return; // itens do SW5e só na loja das fichas de SW5e
+    const cat = categoriaNaLoja(doCatalogo, chave),
+      nb = EH_ARMADURA_ANTIGA.test(chave) || EH_ESCUDO_ANTIGO.test(chave) ? +String(chave).slice(-1) : +doCatalogo.arma || 0,
       rar =
-        cat === 'magicos' || (cat === 'pocoes' && d.cat === 'Mágico')
-          ? nb && !d.rar
-            ? (EH_ARMADURA_ANTIGA.test(k) ? ['raro', 'muito raro', 'lendário'] : ['incomum', 'raro', 'muito raro'])[nb - 1]
-            : d.rar || 'incomum'
+        cat === 'magicos' || (cat === 'pocoes' && doCatalogo.cat === 'Mágico')
+          ? nb && !doCatalogo.rar
+            ? (EH_ARMADURA_ANTIGA.test(chave) ? ['raro', 'muito raro', 'lendário'] : ['incomum', 'raro', 'muito raro'])[nb - 1]
+            : doCatalogo.rar || 'incomum'
           : '',
-      meia = d.uso || (d.cargas && !d.fx);
-    let pr = PRECO_EQUIPAMENTO[k];
-    if (pr == null && d.preco != null) pr = +d.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
+      meia = doCatalogo.uso || (doCatalogo.cargas && !doCatalogo.fx);
+    let pr = PRECO_EQUIPAMENTO[chave];
+    if (pr == null && doCatalogo.preco != null) pr = +doCatalogo.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
     if (pr == null) pr = rar ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
-    const base = EH_ARMADURA_ANTIGA.test(k) ? 'a' : d.arma !== undefined ? 'w' : EH_ESCUDO_ANTIGO.test(k) ? '' : '';
+    const base = EH_ARMADURA_ANTIGA.test(chave) ? 'a' : doCatalogo.arma !== undefined ? 'w' : EH_ESCUDO_ANTIGO.test(chave) ? '' : '';
     lista.push({
-      id: 'i' + k,
+      id: 'i' + chave,
       kind: 'i',
-      k,
-      n: d.n,
+      k: chave,
+      n: doCatalogo.n,
       cat,
       rar,
       ic:
         cat === 'magicos'
-          ? EH_ESCUDO_ANTIGO.test(k) || EH_ARMADURA_ANTIGA.test(k)
+          ? EH_ESCUDO_ANTIGO.test(chave) || EH_ARMADURA_ANTIGA.test(chave)
             ? '🛡'
-            : d.arma !== undefined
+            : doCatalogo.arma !== undefined
               ? '🗡'
               : '✨'
           : cat === 'pocoes' || cat === 'alquimia'
@@ -180,9 +180,9 @@ function poeItensNaLoja(lista) {
               ? '📜'
               : '🎒',
       pr,
-      kg: +d.kg || 0,
-      r: d.r || '',
-      en: nomeEmIngles('item', k),
+      kg: +doCatalogo.kg || 0,
+      r: doCatalogo.r || '',
+      en: nomeEmIngles('item', chave),
       base
     });
   });
@@ -190,12 +190,12 @@ function poeItensNaLoja(lista) {
 function poeArmadurasNaLoja(lista) {
   armaduraDoModo(fichaAberta())
     .filter(([k]) => k !== 'nenhuma')
-    .forEach(([k, v]) =>
+    .forEach(([k, armadura]) =>
       lista.push({
         id: 'a' + k,
         kind: 'a',
         k,
-        n: v[0],
+        n: armadura[0],
         cat: 'armad',
         ic: '🛡',
         pr: PRECO_ARMADURAS[k] ?? 10,
@@ -203,32 +203,32 @@ function poeArmadurasNaLoja(lista) {
         kg: PESO_DA_ARMADURA[k] || 0,
         r:
           'CA ' +
-          v[1] +
-          (v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES (máx. 2)' : '') +
+          armadura[1] +
+          (armadura[2] === 'l' ? ' + DES' : armadura[2] === 'm' ? ' + DES (máx. 2)' : '') +
           ' · armadura ' +
-          ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
+          ({ l: 'leve', m: 'média', p: 'pesada' }[armadura[2]] || '')
       })
     );
 }
 function poeArmasNaLoja(lista) {
-  ARMAS_DND.forEach((x, i) =>
+  ARMAS_DND.forEach((arma, i) =>
     lista.push({
       id: 'w' + i,
       kind: 'w',
       k: i,
-      n: x[0],
+      n: arma[0],
       cat: 'armas',
       ic: '⚔',
-      pr: PRECO_ARMAS[x[0]] ?? 1,
-      en: nomeEmIngles('arma', x[0]),
-      kg: PESO_DA_ARMA[x[0]] || 0,
+      pr: PRECO_ARMAS[arma[0]] ?? 1,
+      en: nomeEmIngles('arma', arma[0]),
+      kg: PESO_DA_ARMA[arma[0]] || 0,
       r:
-        x[1] +
+        arma[1] +
         ' ' +
-        x[2] +
-        (propriedadesDaArma(x[0]).length
+        arma[2] +
+        (propriedadesDaArma(arma[0]).length
           ? ' · ' +
-            propriedadesDaArma(x[0])
+            propriedadesDaArma(arma[0])
               .map(p => (PROPRIEDADES_DA_ARMA.find(q => q[0] === p) || [p, p])[1])
               .join(', ')
           : '')
@@ -267,30 +267,30 @@ function moedasDaFicha(f) {
   return { po: +m.po || 0, pp: +m.pp || 0, pc: +m.pc || 0 };
 }
 const totalEmCobre = M => M.po * 100 + M.pp * 10 + M.pc;
-function pagarComMoedas(M, pc) {
-  M = { ...M };
+function pagarComMoedas(moedas, pc) {
+  moedas = { ...moedas };
   let need = Math.round(pc),
     g = 0;
   while (need > 0 && g++ < 1e5) {
-    let k = Math.min(M.po, Math.floor(need / 100));
-    M.po -= k;
+    let k = Math.min(moedas.po, Math.floor(need / 100));
+    moedas.po -= k;
     need -= k * 100;
-    k = Math.min(M.pp, Math.floor(need / 10));
-    M.pp -= k;
+    k = Math.min(moedas.pp, Math.floor(need / 10));
+    moedas.pp -= k;
     need -= k * 10;
-    k = Math.min(M.pc, need);
-    M.pc -= k;
+    k = Math.min(moedas.pc, need);
+    moedas.pc -= k;
     need -= k;
     if (need <= 0) break;
-    if (M.pp > 0) {
-      M.pp--;
-      M.pc += 10;
-    } else if (M.po > 0) {
-      M.po--;
-      M.pp += 10;
+    if (moedas.pp > 0) {
+      moedas.pp--;
+      moedas.pc += 10;
+    } else if (moedas.po > 0) {
+      moedas.po--;
+      moedas.pp += 10;
     } else return null;
   }
-  return M;
+  return moedas;
 }
 function totalDaCesta() {
   return LOJA.cesta.reduce((a, l) => a + (+l.pr || 0) * l.q, 0);
@@ -331,27 +331,27 @@ function cestaHTML(ficha) {
     (LOJA.cesta.length
       ? LOJA.cesta
           .map(
-            (l, i) =>
-              `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
-              `<button class="x" data-a="ljdel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>` +
-              (l.base === 'w'
+            (linha, i) =>
+              `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(linha.n)}</b>` +
+              `<button class="x" data-a="ljdel" data-v="${i}" aria-label="Tirar ${esc(linha.n)} da cesta">✕</button></div>` +
+              (linha.base === 'w'
                 ? `<select data-ljbase="${i}" aria-label="Arma base">` +
-                  ARMAS_DND.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('') +
+                  ARMAS_DND.map((x, j) => `<option value="${j}"${+linha.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('') +
                   `</select>`
-                : l.base === 'a'
+                : linha.base === 'a'
                   ? `<select data-ljbase="${i}" aria-label="Armadura base">` +
                     armaduraDoModo(fichaAberta())
                       .filter(([q]) => q !== 'nenhuma')
-                      .map(([q, v]) => `<option value="${q}"${l.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
+                      .map(([q, v]) => `<option value="${q}"${linha.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
                       .join('') +
                     `</select>`
                   : '') +
               `<div class="row" style="justify-content:space-between"><span class="lj-q">` +
-              `<button data-a="ljq" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span>` +
+              `<button data-a="ljq" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${linha.q}</span>` +
               `<button data-a="ljq" data-v="${i}" data-k="1" aria-label="Mais">+</button></span>` +
               `<label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)">` +
-              `<input type="number" min="0" step="0.01" inputmode="decimal" data-ljpr="${i}" value="${+l.pr || 0}"` +
-              ` aria-label="Preço de ${esc(l.n)} em ${ehSw(ficha) ? 'créditos' : 'PO'}"> ${ehSw(ficha) ? 'cr' : 'po'}</label></div>` +
+              `<input type="number" min="0" step="0.01" inputmode="decimal" data-ljpr="${i}" value="${+linha.pr || 0}"` +
+              ` aria-label="Preço de ${esc(linha.n)} em ${ehSw(ficha) ? 'créditos' : 'PO'}"> ${ehSw(ficha) ? 'cr' : 'po'}</label></div>` +
               `</div>`
           )
           .join('')
@@ -413,22 +413,23 @@ document.addEventListener('change', e => {
   }
 });
 function adicionaItem(ficha, valor) {
-  const d = TALENTOS_E_ITENS.I[valor];
-  if (!d) return;
-  const ex = !d.fx && !d.pw && !d.cargas && d.arma === undefined && !d.sint && ficha.itens.find(x => x.k === valor);
+  const doCatalogo = TALENTOS_E_ITENS.I[valor];
+  if (!doCatalogo) return;
+  const ex =
+    !doCatalogo.fx && !doCatalogo.pw && !doCatalogo.cargas && doCatalogo.arma === undefined && !doCatalogo.sint && ficha.itens.find(x => x.k === valor);
   if (ex) {
     ex.q = (+ex.q || (ex.unp ? 0 : 1)) + (+ex.unp || 1);
     return;
   }
   ficha.itens.push({
     k: valor,
-    n: d.n,
+    n: doCatalogo.n,
     q: 1,
-    kg: d.kg || 0,
-    eq: !!(d.fx || d.pw),
+    kg: doCatalogo.kg || 0,
+    eq: !!(doCatalogo.fx || doCatalogo.pw),
     sint: false,
-    max: d.cargas || 0,
-    cg: d.cargas || 0,
-    ...(d.pw ? { pw: copiaPoderes(d.pw) } : {})
+    max: doCatalogo.cargas || 0,
+    cg: doCatalogo.cargas || 0,
+    ...(doCatalogo.pw ? { pw: copiaPoderes(doCatalogo.pw) } : {})
   });
 }

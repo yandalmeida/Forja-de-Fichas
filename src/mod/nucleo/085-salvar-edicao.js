@@ -4,42 +4,42 @@
 const textoDoCampo = seletor => ($(seletor) ? $(seletor).value : '');
 
 /* característica do livro: nome, texto e usos próprios; os campos vazios voltam ao que o livro diz */
-function salvaCaracteristicaDoLivro(e) {
+function salvaCaracteristicaDoLivro(edicao) {
   const nome = $('#ed-n').value.trim();
   const texto = $('#ed-t').value;
   const escolha = $('#ed-us').value; // 'novo' = usos próprios, 'nao' = sem usos, 'r:<id>' = usa um recurso que já existe
   const usos = escolha === 'nao' ? {} : leUsos();
   if (!usos) return;
   fechaJanela();
-  mudaFicha(f => {
-    f.txt = f.txt || {};
-    if (texto === e.orig) delete f.txt[e.k];
-    else f.txt[e.k] = texto;
-    f.fe = f.fe || {};
-    const antes = f.fe[e.k] || {};
+  mudaFicha(ficha => {
+    ficha.txt = ficha.txt || {};
+    if (texto === edicao.orig) delete ficha.txt[edicao.k];
+    else ficha.txt[edicao.k] = texto;
+    ficha.fe = ficha.fe || {};
+    const antes = ficha.fe[edicao.k] || {};
     const mudanca = {};
-    if (nome && nome !== e.nome) mudanca.n = nome;
-    const recursoPadrao = e.B.find(r => tiraAcentos(r.n) === tiraAcentos(e.nome));
+    if (nome && nome !== edicao.nome) mudanca.n = nome;
+    const recursoPadrao = edicao.B.find(r => tiraAcentos(r.n) === tiraAcentos(edicao.nome));
     if (escolha === 'novo') mudanca.u = { ...usos, id: (antes.u && antes.u.id) || 'fe_' + uid() };
     else if (escolha === 'nao') {
       if (recursoPadrao) mudanca.rid = '';
     } else {
-      const recurso = e.B.find(z => 'r:' + z.id === escolha);
+      const recurso = edicao.B.find(z => 'r:' + z.id === escolha);
       if (recurso) {
         const mesmo = recursoPadrao && recursoPadrao.id === recurso.id;
         if (!mesmo) mudanca.rid = recurso.id;
-        const nomeDeOutro = ((f.rsx || {})[recurso.id] || {}).n || recurso.n;
-        const nomeDoMesmo = (nome || e.nome) === e.nome ? recurso.n : nome;
-        gravaResumoEditado(f, recurso, mesmo ? nomeDoMesmo : nomeDeOutro, usos);
+        const nomeDeOutro = ((ficha.rsx || {})[recurso.id] || {}).n || recurso.n;
+        const nomeDoMesmo = (nome || edicao.nome) === edicao.nome ? recurso.n : nome;
+        gravaResumoEditado(ficha, recurso, mesmo ? nomeDoMesmo : nomeDeOutro, usos);
       }
     }
-    if (Object.keys(mudanca).length) f.fe[e.k] = mudanca;
-    else delete f.fe[e.k];
+    if (Object.keys(mudanca).length) ficha.fe[edicao.k] = mudanca;
+    else delete ficha.fe[edicao.k];
   });
 }
 
 /* característica criada pelo jogador */
-function salvaCaracteristicaCriada(e) {
+function salvaCaracteristicaCriada(edicao) {
   const nome = $('#ed-n').value.trim();
   if (!nome) {
     $('#ed-n').style.borderColor = 'var(--acc)';
@@ -54,9 +54,9 @@ function salvaCaracteristicaCriada(e) {
   const nivel = +textoDoCampo('#ed-l') || '';
   const ca = +textoDoCampo('#ed-ca') || 0;
   fechaJanela();
-  mudaFicha(f => {
-    const caracteristica = e.i < 0 ? {} : f.feats[e.i];
-    if (e.i < 0) f.feats.push(caracteristica);
+  mudaFicha(ficha => {
+    const caracteristica = edicao.i < 0 ? {} : ficha.feats[edicao.i];
+    if (edicao.i < 0) ficha.feats.push(caracteristica);
     const poe = (campo, valor) => {
       if (valor) caracteristica[campo] = valor;
       else delete caracteristica[campo];
@@ -68,7 +68,7 @@ function salvaCaracteristicaCriada(e) {
     poe('de', origem);
     poe('ca', ca);
     poe('u', usos && { ...usos, id: (caracteristica.u && caracteristica.u.id) || 'fe_' + uid() });
-    f.feats.sort((a, b) => (+a.nv || 0) - (+b.nv || 0));
+    ficha.feats.sort((a, b) => (+a.nv || 0) - (+b.nv || 0));
   });
 }
 
@@ -81,19 +81,19 @@ function mudaCriacao(id, dados) {
   if (typeof enviaCriacao === 'function') enviaCriacao(criacao.id);
 }
 
-function salvaTalentoEditado(e) {
+function salvaTalentoEditado(edicao) {
   const nome = textoDoCampo('#ed-n').trim();
   const texto = $('#ed-t').value;
   fechaJanela();
-  if (!e.hb) {
+  if (!edicao.hb) {
     mudaFicha(f => {
-      if (texto === e.orig) delete f.tl[e.i].rx;
-      else f.tl[e.i].rx = texto;
+      if (texto === edicao.orig) delete f.tl[edicao.i].rx;
+      else f.tl[edicao.i].rx = texto;
     });
     return;
   }
   const ficha = fichaAberta();
-  const talento = ficha.tl[e.i];
+  const talento = ficha.tl[edicao.i];
   mudaCriacao(talento.k.slice(3), { r: texto, ...(nome ? { nome } : {}) });
   if (nome) talento.n = nome;
   delete talento.rx;

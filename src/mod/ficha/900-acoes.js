@@ -4,12 +4,12 @@ Object.assign(act, {
     mudaFicha(f => (f.sis = b.dataset.v));
   },
   perpok(botao) {
-    const p = escolhaDePericias;
+    const escolha = escolhaDePericias;
     escolhaDePericias = null;
     if (botao.dataset.v === '1') {
       const ficha = fichaAberta();
-      p.gs.forEach((g, i) =>
-        (p.sel[i] || []).slice(0, g.q).forEach(k => {
+      escolha.gs.forEach((g, i) =>
+        (escolha.sel[i] || []).slice(0, g.q).forEach(k => {
           periciasDoNivel(ficha, k);
           if (k.startsWith('t:')) {
             ficha.ferr = ficha.ferr || {};
@@ -21,7 +21,7 @@ Object.assign(act, {
       desenhaFicha();
     }
     fechaJanela();
-    if (p.depois) p.depois();
+    if (escolha.depois) escolha.depois();
   },
   hbtalnovo() {
     talentoNovo = {
@@ -54,8 +54,8 @@ Object.assign(act, {
     desenhaEscolhaDeTalento();
   },
   hbtsalvar() {
-    const T = talentoNovo;
-    if (!T.nome.trim()) {
+    const talento = talentoNovo;
+    if (!talento.nome.trim()) {
       const i = $('#hbt-n');
       i.style.borderColor = 'var(--acc)';
       i.focus();
@@ -65,16 +65,16 @@ Object.assign(act, {
     CRIACOES[id] = {
       id,
       tipo: 'tal',
-      nome: T.nome.trim(),
-      cat: T.cat,
-      a: T.a === 'todos' ? ['for', 'des', 'con', 'int', 'sab', 'car'] : T.a ? [T.a] : [],
-      ini: !!T.ini,
-      pvn: +T.pvn || 0,
-      desl: +T.desl || 0,
-      ca: +T.ca || 0,
-      pas: +T.pas || 0,
-      sk: T.sk.slice(),
-      r: T.r,
+      nome: talento.nome.trim(),
+      cat: talento.cat,
+      a: talento.a === 'todos' ? ['for', 'des', 'con', 'int', 'sab', 'car'] : talento.a ? [talento.a] : [],
+      ini: !!talento.ini,
+      pvn: +talento.pvn || 0,
+      desl: +talento.desl || 0,
+      ca: +talento.ca || 0,
+      pas: +talento.pas || 0,
+      sk: talento.sk.slice(),
+      r: talento.r,
       updatedAt: Date.now()
     };
     gravaCriacoes();
@@ -316,38 +316,38 @@ Object.assign(act, {
       tp0 = ($('#hpvt') || {}).value || '',
       rd = Math.min(v0, reducaoDeDano(ficha, contas) + (tp0 ? redPesada(ficha, contas, tp0) : 0)),
       tk0 = tokenDaFichaAberta(),
-      RC_ = danoDepoisDasDefesas(tk0 ? defesasDoToken(tk0) : defesasDaFicha(ficha).filter(x => x.on), tp0, v0 - rd),
-      v = RC_.v,
+      reduzido = danoDepoisDasDefesas(tk0 ? defesasDoToken(tk0) : defesasDaFicha(ficha).filter(x => x.on), tp0, v0 - rd),
+      valor = reduzido.v,
       tx0 = [
         v0 + (tp0 ? ' de ' + tp0 : ''),
         rd ? '− ' + rd + ' (' + esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : 'Armadura pesada') + ')' : '',
-        RC_.txt ? esc(RC_.txt) + ' → ' + v : ''
+        reduzido.txt ? esc(reduzido.txt) + ' → ' + valor : ''
       ]
         .filter(Boolean)
         .join(' · ');
-    if (rd || RC_.txt)
+    if (rd || reduzido.txt)
       setTimeout(() => {
-        if (!ficha.conc || !v) mostraRolagem({ label: 'Dano sofrido', total: '−' + v, det: tx0 });
+        if (!ficha.conc || !valor) mostraRolagem({ label: 'Dano sofrido', total: '−' + valor, det: tx0 });
       }, 0);
-    if (!v) return;
+    if (!valor) return;
     let avisoMorte = '';
     mudaFicha(ficha => {
-      let d = v;
+      let resta = valor;
       if (ficha.protArc) {
-        const P = protecaoArcanaAbsorve(ficha, calcula(ficha), { v: d, txt: '' });
+        const P = protecaoArcanaAbsorve(ficha, calcula(ficha), { v: resta, txt: '' });
         if (P.txt) setTimeout(() => avisaNaMesa('🛡 ' + P.txt + '.'), 0);
-        d = P.v;
+        resta = P.v;
       }
-      const t = Math.min(+ficha.pv.temp || 0, d);
+      const t = Math.min(+ficha.pv.temp || 0, resta);
       ficha.pv.temp = (+ficha.pv.temp || 0) - t;
-      d -= t;
+      resta -= t;
       const jaCaido = ficha.pv.atual <= 0,
-        S0 = SESSAO && ficha.pv.atual > 0 && d >= ficha.pv.atual && efeitoSalva0(tk0);
+        S0 = SESSAO && ficha.pv.atual > 0 && resta >= ficha.pv.atual && efeitoSalva0(tk0);
       if (S0) efeitoSalvou(tk0, S0);
-      const sobra = d - ficha.pv.atual; // o que passa de 0 PV
-      ficha.pv.atual = Math.max(S0 ? 1 : 0, ficha.pv.atual - d);
+      const sobra = resta - ficha.pv.atual; // o que passa de 0 PV
+      ficha.pv.atual = Math.max(S0 ? 1 : 0, ficha.pv.atual - resta);
       if (ficha.pv.atual === 0 && ficha.conc) ficha.conc = '';
-      if (!d || S0 || ehCpr(ficha)) return;
+      if (!resta || S0 || ehCpr(ficha)) return;
       ficha.morte = ficha.morte || { s: 0, f: 0 };
       // regras de dano com 0 PV: o que sobra igual ou maior que o máximo de PV mata na hora; dano já caído conta uma falha
       if (!jaCaido && sobra >= calcula(ficha).pv) {
@@ -358,14 +358,14 @@ Object.assign(act, {
         avisoMorte = 'Dano com 0 PV conta uma falha no teste contra a morte (um acerto crítico conta duas).';
       }
     });
-    if (avisoMorte) setTimeout(() => mostraRolagem({ label: 'Dano sofrido', total: '−' + v, det: avisoMorte }), 0);
+    if (avisoMorte) setTimeout(() => mostraRolagem({ label: 'Dano sofrido', total: '−' + valor, det: avisoMorte }), 0);
     const f = fichaAberta();
     if (f.conc && !temTalento(f, ['de_ferro'])) {
-      const dc = Math.min(30, Math.max(10, Math.floor(v / 2)));
+      const dc = Math.min(30, Math.max(10, Math.floor(valor / 2)));
       mostraRolagem({
         label: 'Dano sofrido',
-        total: '−' + v,
-        det: (rd || RC_.txt ? tx0 + ' · ' : '') + 'Concentrando em ' + esc(f.conc),
+        total: '−' + valor,
+        det: (rd || reduzido.txt ? tx0 + ' · ' : '') + 'Concentrando em ' + esc(f.conc),
         after: { kind: 'conc', dc }
       });
     }
@@ -401,20 +401,20 @@ Object.assign(act, {
     }
     const mv = juntaVantagem(vantagemDaEspecie(fichaAberta(), { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
       r1 = sorteiaFace(20),
-      r = mv ? Math[mv > 0 ? 'max' : 'min'](r1, sorteiaFace(20)) : r1;
+      natural = mv ? Math[mv > 0 ? 'max' : 'min'](r1, sorteiaFace(20)) : r1;
     mudaFicha(f => {
-      if (r === 20) {
+      if (natural === 20) {
         f.pv.atual = 1;
         f.morte = { s: 0, f: 0 };
-      } else if (r === 1) f.morte.f = Math.min(3, f.morte.f + 2);
-      else if (r >= 10) f.morte.s = Math.min(3, f.morte.s + 1);
+      } else if (natural === 1) f.morte.f = Math.min(3, f.morte.f + 2);
+      else if (natural >= 10) f.morte.s = Math.min(3, f.morte.s + 1);
       else f.morte.f = Math.min(3, f.morte.f + 1);
     });
     mostraRolagem({
       label: 'Teste contra a morte',
-      total: r,
-      det: r === 20 ? 'Recupera 1 PV!' : r === 1 ? 'Duas falhas' : r >= 10 ? 'Sucesso' : 'Falha',
-      nat: r
+      total: natural,
+      det: natural === 20 ? 'Recupera 1 PV!' : natural === 1 ? 'Duas falhas' : natural >= 10 ? 'Sucesso' : 'Falha',
+      nat: natural
     });
   },
   hd(b) {
@@ -608,13 +608,13 @@ Object.assign(act, {
       return;
     }
     const contas = calcula(ficha),
-      R_ = recursosDaFicha(ficha, contas).find(x => x.id === id);
-    if (!R_ || R_.max - (+(ficha.res || {})[id] || 0) <= 0) {
-      avisaNaMesa('Sem usos de ' + (R_ ? R_.n : 'recurso') + ' até o descanso.');
+      recurso = recursosDaFicha(ficha, contas).find(x => x.id === id);
+    if (!recurso || recurso.max - (+(ficha.res || {})[id] || 0) <= 0) {
+      avisaNaMesa('Sem usos de ' + (recurso ? recurso.n : 'recurso') + ' até o descanso.');
       return;
     }
     const rolagem = rolaExpressao(botao.dataset.k),
-      v = Math.max(0, rolagem.total),
+      valor = Math.max(0, rolagem.total),
       token = SESSAO ? tokenDaFichaAberta() : null;
     mudaFicha(g => {
       g.res = g.res || {};
@@ -622,19 +622,19 @@ Object.assign(act, {
     });
     if (token && ac.eco && idDoTurnoAtual(token)) gastaAcao(ac.eco, token);
     if (ac.k === 'cura') {
-      if (token) danoAplica(token.id, v, '', ficha.nome, true);
+      if (token) danoAplica(token.id, valor, '', ficha.nome, true);
       else
         mudaFicha(g => {
-          g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + v);
+          g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + valor);
         });
     } else if (ac.k === 'temp') {
       mudaFicha(g => {
-        ganhaPvTemporario(g, v, R_.n);
+        ganhaPvTemporario(g, valor, recurso.n);
       });
     }
     mostraRolagem({
-      label: (ac.ic || '') + ' ' + R_.n,
-      total: ac.k === 'temp' ? '+' + v + ' temp.' : '+' + v,
+      label: (ac.ic || '') + ' ' + recurso.n,
+      total: ac.k === 'temp' ? '+' + valor + ' temp.' : '+' + valor,
       det: esc(rolagem.det || botao.dataset.k) + (ac.tx ? ' · ' + esc(ac.tx(ficha)) : ''),
       mudo: true
     });
@@ -686,9 +686,9 @@ Object.assign(act, {
   },
   formaentrar(b) {
     const i = +b.dataset.v,
-      B = window.BESTAS[i],
+      besta = window.BESTAS[i],
       ficha = fichaAberta();
-    if (!ficha || !B) return;
+    if (!ficha || !besta) return;
     const R_ = recursosDaFicha(ficha, calcula(ficha)).find(x => x.id === 'forma'),
       ja = !!ficha.forma;
     if (!ja && R_ && R_.max - (+(ficha.res || {}).forma || 0) <= 0) {
@@ -697,18 +697,18 @@ Object.assign(act, {
     }
     mudaFicha(ficha => {
       const L = formaLimite(ficha);
-      ficha.forma = { i, pv: B[4] };
+      ficha.forma = { i, pv: besta[4] };
       if (!ja) {
         ficha.res = ficha.res || {};
         ficha.res.forma = (+ficha.res.forma || 0) + 1;
         if (L && L.temp) ganhaPvTemporario(ficha, L.temp, 'Forma Selvagem');
       }
     });
-    formaNoToken(fichaAberta(), B);
+    formaNoToken(fichaAberta(), besta);
     mostraRolagem({
       label: 'Forma Selvagem',
       total: '✓',
-      det: 'Agora em forma de ' + esc(B[0]) + ' (CA ' + B[3] + (fichaAberta().sis === '2014' ? ', ' + B[4] + ' PV da fera' : '') + ').'
+      det: 'Agora em forma de ' + esc(besta[0]) + ' (CA ' + besta[3] + (fichaAberta().sis === '2014' ? ', ' + besta[4] + ' PV da fera' : '') + ').'
     });
   },
   formasair(b) {
@@ -878,24 +878,24 @@ Object.assign(act, {
     if (masmorra.afl.length >= 3) {
       mostraRolagem({ label: 'Surto mental', total: '!', det: 'Mais de 3 aflições: o personagem fica catatônico.' });
     }
-    let d,
-      a,
+    let dado,
+      aflicao,
       i = 0;
     do {
-      d = 1 + Math.floor(Math.random() * 100);
-      a = MASMORRAS_CRUEIS.afl.find(x => d <= x[0]);
+      dado = 1 + Math.floor(Math.random() * 100);
+      aflicao = MASMORRAS_CRUEIS.afl.find(x => dado <= x[0]);
       i++;
-    } while (masmorra.afl.includes(a[1]) && i < 50);
-    masmorra.afl.push(a[1]);
+    } while (masmorra.afl.includes(aflicao[1]) && i < 50);
+    masmorra.afl.push(aflicao[1]);
     salvaFicha(ficha);
     desenhaFicha();
     mostraRolagem({
       label: 'Aflição',
-      total: d,
+      total: dado,
       det:
-        a[1] +
+        aflicao[1] +
         ' · ' +
-        Object.entries(a[2])
+        Object.entries(aflicao[2])
           .map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + SIGLA_DO_ATRIBUTO[k])
           .join(', ')
     });
@@ -910,12 +910,12 @@ Object.assign(act, {
   mccura() {
     const ficha = fichaAberta(),
       masmorra = masmorraDe(ficha),
-      d = 1 + Math.floor(Math.random() * 20);
+      dado = 1 + Math.floor(Math.random() * 20);
     let det;
-    if (d === 1) {
+    if (dado === 1) {
       det = 'Falha crítica: ganhe uma nova aflição.';
-    } else if (d < 10) det = 'Falha: a aflição continua.';
-    else if (d < 20) {
+    } else if (dado < 10) det = 'Falha: a aflição continua.';
+    else if (dado < 20) {
       masmorra.afl.pop();
       det = 'Sucesso: a última aflição foi curada.';
     } else {
@@ -925,7 +925,7 @@ Object.assign(act, {
     }
     salvaFicha(ficha);
     desenhaFicha();
-    mostraRolagem({ label: 'Remoção de aflição', total: d, det: det + ' · 1 tentativa por semana' });
+    mostraRolagem({ label: 'Remoção de aflição', total: dado, det: det + ' · 1 tentativa por semana' });
   },
   mcfer() {
     const ficha = fichaAberta(),
@@ -952,20 +952,20 @@ Object.assign(act, {
       contas = calcula(ficha),
       masmorra = masmorraDe(ficha),
       i = +botao.dataset.v,
-      w = masmorra.fer[i],
-      dc = 10 + 5 * w.s,
+      ferida = masmorra.fer[i],
+      dc = 10 + 5 * ferida.s,
       rolagem = rolaExpressao('1d20' + (contas.m.con >= 0 ? '+' : '') + contas.m.con),
       ok = rolagem.total >= dc;
     if (ok) {
-      if (w.s === 0) masmorra.fer.splice(i, 1);
+      if (ferida.s === 0) masmorra.fer.splice(i, 1);
       else {
-        w.s--;
+        ferida.s--;
       }
     }
     salvaFicha(ficha);
     desenhaFicha();
     mostraRolagem({
-      label: 'Cicatrizar (' + MASMORRAS_CRUEIS.fer[w.a][0] + ')',
+      label: 'Cicatrizar (' + MASMORRAS_CRUEIS.fer[ferida.a][0] + ')',
       total: rolagem.total,
       det: rolagem.det + ' · CD ' + dc + (ok ? ' · melhora um passo' : ' · sem melhora')
     });
@@ -1057,8 +1057,8 @@ Object.assign(act, {
     catalogoMagia({ l: b.dataset.l || '', ab: b.dataset.ab || '', tag: b.dataset.tag || '', livre: b.dataset.livre === '1' });
   },
   lamatk(botao) {
-    const L = laminaEscolhida;
-    if (!L) return;
+    const lamina = laminaEscolhida;
+    if (!lamina) return;
     fechaJanela();
     const ficha = fichaAberta(),
       contas = calcula(ficha),
@@ -1066,24 +1066,24 @@ Object.assign(act, {
     if (!arma) return;
     const ataque = contaDoAtaque(ficha, arma, contas),
       extras = extrasDoAtaque(ficha, contas, arma, ataque),
-      BD = bonusAtaque(extras);
+      bonus = bonusAtaque(extras);
     if (extras.gAtk.length)
       setTimeout(() => {
         gastaDanoExtra(extras.gAtk);
         desligaDanoExtra(extras.offAtk);
       }, 0);
-    const T = degrauDoTruque(contas.lvl),
-      X = L.X,
-      dif = X.ab ? contas.m[L.ab] - contas.m[ataque.a] : 0,
-      ag = contas.agonL && contas.agonL.includes(L.nome) && contas.agon ? contas.agon : 0,
-      ex = [T > 1 ? T - 1 + 'd' + X.d : '', ag ? String(ag) : ''].filter(Boolean).join('+'),
+    const degrau = degrauDoTruque(contas.lvl),
+      regra = lamina.X,
+      dif = regra.ab ? contas.m[lamina.ab] - contas.m[ataque.a] : 0,
+      ag = contas.agonL && contas.agonL.includes(lamina.nome) && contas.agon ? contas.agon : 0,
+      ex = [degrau > 1 ? degrau - 1 + 'd' + regra.d : '', ag ? String(ag) : ''].filter(Boolean).join('+'),
       lb = [...extras.labs];
-    if (T > 1) lb.push(T - 1 + 'd' + X.d + ' ' + X.tp);
+    if (degrau > 1) lb.push(degrau - 1 + 'd' + regra.d + ' ' + regra.tp);
     if (ag) lb.push('Agonizante ' + comSinal(ag));
     let nota = '';
-    if (X.mov) nota = ` · se o alvo se mover por vontade própria antes do seu próximo turno: ${T}d8 trovejante`;
-    if (X.salto) nota = ` · outra criatura a 1,5 m do alvo: ${contas.m[L.ab] || 0}${T > 1 ? '+' + (T - 1) + 'd8' : ''} de fogo`;
-    rolaD20('Ataque · ' + L.lab + ' com ' + arma.nome + (BD.txt ? ' (' + BD.txt + ')' : ''), ataque.hit + dif + extras.hit + BD.v, {
+    if (regra.mov) nota = ` · se o alvo se mover por vontade própria antes do seu próximo turno: ${degrau}d8 trovejante`;
+    if (regra.salto) nota = ` · outra criatura a 1,5 m do alvo: ${contas.m[lamina.ab] || 0}${degrau > 1 ? '+' + (degrau - 1) + 'd8' : ''} de fogo`;
+    rolaD20('Ataque · ' + lamina.lab + ' com ' + arma.nome + (bonus.txt ? ' (' + bonus.txt + ')' : ''), ataque.hit + dif + extras.hit + bonus.v, {
       cbOk: true,
       ecoOk: true,
       src: (tokenDaFichaAberta() || {}).id,
@@ -1091,7 +1091,7 @@ Object.assign(act, {
       ataque: true,
       alc: alcanceDaArma(arma),
       fxMag: true,
-      tipo: X.ab ? arma.tipo || '' : X.tp,
+      tipo: regra.ab ? arma.tipo || '' : regra.tp,
       crit: contas.crit,
       after: {
         label: 'Dano · ' + arma.nome + (lb.length ? ' + ' + lb.join(' + ') : '') + nota,
@@ -1102,14 +1102,14 @@ Object.assign(act, {
       },
       ...desvantagemDaArmadura(contas, ataque.a)
     });
-    if (X.mov && SESSAO && MAPA.alvos && MAPA.alvos.size)
+    if (regra.mov && SESSAO && MAPA.alvos && MAPA.alvos.size)
       setTimeout(
         () =>
           avisaNaMesa(
             '⚡ Lâmina Trovejante: se o alvo se mover por vontade própria antes do seu próximo turno, ele sofre ' +
-              T +
+              degrau +
               'd8 de dano trovejante. Role pelo dado livre (' +
-              T +
+              degrau +
               'd8) se acontecer.'
           ),
         400
@@ -1153,19 +1153,19 @@ Object.assign(act, {
   espnat(b) {
     const f = fichaAberta(),
       t = tracosDe(f),
-      a = t && t.nat && t.nat[+b.dataset.v];
-    if (!a) return;
+      arma = t && t.nat && t.nat[+b.dataset.v];
+    if (!arma) return;
     mudaFicha(g => {
       atualizaDefesas(g);
       g.armas.push({
-        nome: a.n,
-        dado: a.dado,
-        tipo: a.tipo,
-        flag: a.attr === 'f' ? 'f' : '',
+        nome: arma.n,
+        dado: arma.dado,
+        tipo: arma.tipo,
+        flag: arma.attr === 'f' ? 'f' : '',
         prof: true,
         profMan: true,
         bonus: 0,
-        attr: a.attr === 'des' ? 'des' : a.attr === 'f' ? 'auto' : 'for',
+        attr: arma.attr === 'des' ? 'des' : arma.attr === 'f' ? 'auto' : 'for',
         ativa: true,
         obs: 'Ataque natural da espécie.'
       });
@@ -1232,20 +1232,20 @@ Object.assign(act, {
     );
   },
   tfesalva() {
-    const x = transformacaoEditada;
-    if (!String(x.n || '').trim()) {
+    const transformacao = transformacaoEditada;
+    if (!String(transformacao.n || '').trim()) {
       $('#tfeerr').textContent = 'Dê um nome à forma.';
       return;
     }
-    if (x.pvt) {
+    if (transformacao.pvt) {
       try {
-        leExpressao(String(x.pvt));
+        leExpressao(String(transformacao.pvt));
       } catch (e) {
         $('#tfeerr').textContent = 'PV temporários inválidos (ex.: 2d8+5).';
         return;
       }
     }
-    for (const a of x.atq || []) {
+    for (const a of transformacao.atq || []) {
       if (a.n && a.dado) {
         try {
           leExpressao(a.dado);
@@ -1255,18 +1255,18 @@ Object.assign(act, {
         }
       }
     }
-    x.n = x.n.trim();
-    x.atq = (x.atq || []).filter(a => a.n && a.dado);
+    transformacao.n = transformacao.n.trim();
+    transformacao.atq = (transformacao.atq || []).filter(a => a.n && a.dado);
     fechaJanela();
     const f = fichaAberta(),
-      on = f.tfAtiva === x.id;
+      on = f.tfAtiva === transformacao.id;
     mudaFicha(g => {
       g.tfs = g.tfs || [];
-      const i = g.tfs.findIndex(y => y.id === x.id);
-      if (i >= 0) g.tfs[i] = clone(x);
-      else g.tfs.push(clone(x));
+      const i = g.tfs.findIndex(y => y.id === transformacao.id);
+      if (i >= 0) g.tfs[i] = clone(transformacao);
+      else g.tfs.push(clone(transformacao));
     });
-    if (on) transformacaoNoToken(fichaAberta(), true, x);
+    if (on) transformacaoNoToken(fichaAberta(), true, transformacao);
     transformacaoEditada = null;
   },
   tfedel() {
@@ -1283,30 +1283,34 @@ Object.assign(act, {
   },
   tfentra(b) {
     const ficha = fichaAberta(),
-      x = (ficha.tfs || [])[+b.dataset.v];
-    if (!x) return;
-    const rid = 'tf_' + x.id;
-    if (+x.usos > 0 && (+(ficha.res || {})[rid] || 0) >= +x.usos) return;
+      transformacao = (ficha.tfs || [])[+b.dataset.v];
+    if (!transformacao) return;
+    const rid = 'tf_' + transformacao.id;
+    if (+transformacao.usos > 0 && (+(ficha.res || {})[rid] || 0) >= +transformacao.usos) return;
     let pv = null;
-    if (x.pvt) {
+    if (transformacao.pvt) {
       try {
-        pv = rolaExpressao(String(x.pvt));
+        pv = rolaExpressao(String(transformacao.pvt));
       } catch (e) {}
     }
     mudaFicha(ficha => {
-      ficha.tfAtiva = x.id;
-      if (+x.usos > 0) {
+      ficha.tfAtiva = transformacao.id;
+      if (+transformacao.usos > 0) {
         ficha.res = ficha.res || {};
         ficha.res[rid] = (+ficha.res[rid] || 0) + 1;
       }
-      if (pv) pv.g = ganhaPvTemporario(ficha, pv.total, x.n);
+      if (pv) pv.g = ganhaPvTemporario(ficha, pv.total, transformacao.n);
     });
-    transformacaoNoToken(fichaAberta(), true, x);
-    const det = [x.acao || '', pv ? (pv.g ? pv.g.txt : 'PV temporários: ' + pv.total) + ' [' + pv.det + ']' : '', x.efx ? esc(x.efx) : '']
+    transformacaoNoToken(fichaAberta(), true, transformacao);
+    const det = [
+      transformacao.acao || '',
+      pv ? (pv.g ? pv.g.txt : 'PV temporários: ' + pv.total) + ' [' + pv.det + ']' : '',
+      transformacao.efx ? esc(transformacao.efx) : ''
+    ]
       .filter(Boolean)
       .join(' · ');
-    mostraRolagem({ label: 'Transformação', total: '✓', det: 'Agora em ' + esc(x.n) + (det ? '. ' + det : '') });
-    if (SESSAO && typeof publicaNaMesa === 'function') publicaNaMesa({ label: ficha.nome + ' se transforma', total: '✓', det: esc(x.n) });
+    mostraRolagem({ label: 'Transformação', total: '✓', det: 'Agora em ' + esc(transformacao.n) + (det ? '. ' + det : '') });
+    if (SESSAO && typeof publicaNaMesa === 'function') publicaNaMesa({ label: ficha.nome + ' se transforma', total: '✓', det: esc(transformacao.n) });
   },
   tfsai() {
     const f = fichaAberta(),
@@ -1343,14 +1347,14 @@ Object.assign(act, {
   tempf(botao) {
     const f = fichaAberta(),
       c = calcula(f),
-      x = temporarioFontes(f, c)[+botao.dataset.v];
-    if (!x) return;
-    let v = x.v,
+      fonte = temporarioFontes(f, c)[+botao.dataset.v];
+    if (!fonte) return;
+    let valor = fonte.v,
       det = '';
-    if (x.v == null) {
+    if (fonte.v == null) {
       try {
-        const r = rolaExpressao(x.e);
-        v = r.total;
+        const r = rolaExpressao(fonte.e);
+        valor = r.total;
         det = r.det + ' · ';
       } catch (e) {
         return;
@@ -1358,43 +1362,43 @@ Object.assign(act, {
     }
     let g;
     mudaFicha(h => {
-      g = ganhaPvTemporario(h, v, x.n);
+      g = ganhaPvTemporario(h, valor, fonte.n);
     });
-    mostraRolagem({ label: x.n, total: g.ok ? '+' + v : '=' + g.a, det: det + g.txt });
+    mostraRolagem({ label: fonte.n, total: g.ok ? '+' + valor : '=' + g.a, det: det + g.txt });
   },
   invmag(botao) {
     const ficha = fichaAberta(),
       n = botao.dataset.v,
-      d = MAGIAS_DND.porNome[n.toLowerCase()],
+      doLivro = MAGIAS_DND.porNome[n.toLowerCase()],
       inv = (window.INV || {})[String(botao.dataset.k).split('#')[0]] || {},
       maximo = inv.fx && inv.fx.magMax;
-    if (!d) {
+    if (!doLivro) {
       mostraRolagem({ label: n, total: '✨', det: 'Conjurada à vontade, sem gastar espaço.' });
       return;
     }
-    if (d.kind === 'TEMP' && d.dado) {
-      let v, det;
+    if (doLivro.kind === 'TEMP' && doLivro.dado) {
+      let valor, det;
       if (maximo) {
-        v = maximoDaExpressao(d.dado);
-        det = d.dado + ' no máximo = ' + v;
+        valor = maximoDaExpressao(doLivro.dado);
+        det = doLivro.dado + ' no máximo = ' + valor;
       } else {
-        const r = rolaExpressao(d.dado);
-        v = r.total;
+        const r = rolaExpressao(doLivro.dado);
+        valor = r.total;
         det = r.det;
       }
       let g;
       mudaFicha(h => {
-        g = ganhaPvTemporario(h, v, d.n);
+        g = ganhaPvTemporario(h, valor, doLivro.n);
       });
-      mostraRolagem({ label: d.n + ' · ' + (inv.n || 'à vontade'), total: g.ok ? '+' + v : '=' + g.a, det: det + ' · ' + g.txt });
+      mostraRolagem({ label: doLivro.n + ' · ' + (inv.n || 'à vontade'), total: g.ok ? '+' + valor : '=' + g.a, det: det + ' · ' + g.txt });
       return;
     }
-    const i = ficha.magias.findIndex(m => String(m.nome).toLowerCase() === d.n.toLowerCase());
+    const i = ficha.magias.findIndex(m => String(m.nome).toLowerCase() === doLivro.n.toLowerCase());
     if (i >= 0) {
-      conjuraMagia(i, 'free', +d.nv || 0);
+      conjuraMagia(i, 'free', +doLivro.nv || 0);
       return;
     }
-    mostraRolagem({ label: d.n + ' · à vontade', total: '✨', det: 'Conjurada sem gastar espaço. ' + esc(d.res || '') });
+    mostraRolagem({ label: doLivro.n + ' · à vontade', total: '✨', det: 'Conjurada sem gastar espaço. ' + esc(doLivro.res || '') });
   },
   cmpack(botao) {
     mudaFicha(f => {
@@ -1494,9 +1498,9 @@ Object.assign(act, {
   interv14() {
     const f = fichaAberta();
     if (!f) return;
-    const n = nivelNaClasse(f, 'clerigo'),
+    const nivel = nivelNaClasse(f, 'clerigo'),
       rolagem = rolaExpressao('1d100'),
-      ok = n >= 20 || rolagem.total <= n;
+      ok = nivel >= 20 || rolagem.total <= nivel;
     mudaFicha(g => {
       if (ok) {
         g.res = g.res || {};
@@ -1505,13 +1509,13 @@ Object.assign(act, {
     });
     mostraRolagem({
       label: '✨ Intervenção Divina',
-      total: n >= 20 ? '✓' : rolagem.total,
+      total: nivel >= 20 ? '✓' : rolagem.total,
       det: esc(
-        n >= 20
+        nivel >= 20
           ? 'No 20º nível o pedido funciona sempre.'
           : ok
-            ? 'Funcionou (até ' + n + '): a divindade intervém. Você só pode pedir de novo em 7 dias.'
-            : 'Não funcionou (precisava de até ' + n + '). Pode tentar de novo depois de um descanso longo.'
+            ? 'Funcionou (até ' + nivel + '): a divindade intervém. Você só pode pedir de novo em 7 dias.'
+            : 'Não funcionou (precisava de até ' + nivel + '). Pode tentar de novo depois de um descanso longo.'
       ),
       mudo: false
     });
@@ -1520,9 +1524,9 @@ Object.assign(act, {
     const ficha = fichaAberta();
     if (!ficha) return;
     const contas = calcula(ficha),
-      R_ = recursosDaFicha(ficha, contas).find(x => x.id === 'pontos');
-    if (!R_) return;
-    const liv = R_.max - (+(ficha.res || {}).pontos || 0),
+      recurso = recursosDaFicha(ficha, contas).find(x => x.id === 'pontos');
+    if (!recurso) return;
+    const liv = recurso.max - (+(ficha.res || {}).pontos || 0),
       n = nivelNaClasse(ficha, 'feiticeiro'),
       CU = { 1: [2, 2], 2: [3, 3], 3: [5, 5], 4: [6, 7], 5: [7, 9] };
     const cria = Object.entries(CU)
@@ -1539,7 +1543,7 @@ Object.assign(act, {
         .join('');
     abreJanela(
       `<h3>✨ Fonte de Magia</h3>` +
-        `<p class="mute" style="font-size:13px;margin:0 0 8px">${liv} de ${R_.max} pontos. Espaços criados somem no descanso` +
+        `<p class="mute" style="font-size:13px;margin:0 0 8px">${liv} de ${recurso.max} pontos. Espaços criados somem no descanso` +
         ` longo.</p><b style="font-size:14px">Criar espaço (ação bônus)</b>` +
         `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 12px">${cria || '<span class="mute">—</span>'}</div>` +
         `<b style="font-size:14px">Transformar espaço em pontos</b>` +
@@ -1564,15 +1568,15 @@ Object.assign(act, {
       }
     }
     const i = +botao.dataset.v,
-      k = botao.dataset.k,
-      l = +botao.dataset.l,
+      circulo = botao.dataset.k,
+      indice = +botao.dataset.l,
       f = fichaAberta(),
       id = f.id,
       magia = f.magias[i],
       token = botao.dataset.rit ? null : tokenDaFichaAberta(),
       g = COMBATE.mag,
-      tE = COMBATE.tpE,
-      cA = $('#cm-area') ? $('#cm-area').checked : null;
+      tipoEscolhido = COMBATE.tpE,
+      marcarArea = $('#cm-area') ? $('#cm-area').checked : null;
     const em = fn => {
         const c0 = idDaFichaAberta;
         idDaFichaAberta = id;
@@ -1583,7 +1587,7 @@ Object.assign(act, {
         }
       },
       uso = (ficha, m) => {
-        if (k === 'res') {
+        if (circulo === 'res') {
           ficha.res = ficha.res || {};
           ficha.res[botao.dataset.r] = (+ficha.res[botao.dataset.r] || 0) + 1;
           salvaFicha(ficha);
@@ -1595,24 +1599,24 @@ Object.assign(act, {
     esperaContramagica(
       token,
       magia.nome,
-      +magia.nv ? l || +magia.nv : 0,
+      +magia.nv ? indice || +magia.nv : 0,
       () =>
         em((f, m) => {
-          if (k === 'uso' || k === 'res') uso(f, m);
+          if (circulo === 'uso' || circulo === 'res') uso(f, m);
           COMBATE.mag = g;
-          COMBATE.tpE = tE;
-          COMBATE.cmA = cA;
-          conjuraMagia(i, k === 'uso' || k === 'res' ? 'free' : k, l);
+          COMBATE.tpE = tipoEscolhido;
+          COMBATE.cmA = marcarArea;
+          conjuraMagia(i, circulo === 'uso' || circulo === 'res' ? 'free' : circulo, indice);
         }),
       dev =>
         em((ficha, magia) => {
           COMBATE.mag = COMBATE.tpE = null;
-          if (k === 'uso' || k === 'res') uso(ficha, magia);
+          if (circulo === 'uso' || circulo === 'res') uso(ficha, magia);
           if (!dev) {
-            if (k === 'slot') ficha.slots[l] = (+ficha.slots[l] || 0) + 1;
-            if (k === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;
+            if (circulo === 'slot') ficha.slots[indice] = (+ficha.slots[indice] || 0) + 1;
+            if (circulo === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;
           }
-          if (k === 'carga' && magia.def) {
+          if (circulo === 'carga' && magia.def) {
             const y = (ficha.itens || []).find(x => x.n === magia.def.carga);
             if (y) y.cg = Math.max(0, (+y.cg || 0) - custoDaCarga(magia));
           }
@@ -1706,14 +1710,14 @@ Object.assign(act, {
     const ficha = fichaAberta();
     if (!ficha) return;
     const contas = calcula(ficha),
-      R_ = recursosDaFicha(ficha, contas).find(x => x.id === botao.dataset.r),
-      Q = R_ && recargaDe(ficha, R_);
-    if (!Q) return;
-    if (R_.max - (+(ficha.res || {})[R_.id] || 0) <= 0) {
+      recurso = recursosDaFicha(ficha, contas).find(x => x.id === botao.dataset.r),
+      recarga = recurso && recargaDe(ficha, recurso);
+    if (!recarga) return;
+    if (recurso.max - (+(ficha.res || {})[recurso.id] || 0) <= 0) {
       avisaNaMesa('Já usado: volta no descanso longo.');
       return;
     }
-    if (Q.pact) {
+    if (recarga.pact) {
       const P = contas.pact;
       if (!P || !(+ficha.pactUsed > 0)) {
         avisaNaMesa('Nenhum espaço de pacto gasto.');
@@ -1723,20 +1727,20 @@ Object.assign(act, {
       mudaFicha(g => {
         g.pactUsed = Math.max(0, (+g.pactUsed || 0) - v);
         g.res = g.res || {};
-        g.res[R_.id] = (+g.res[R_.id] || 0) + 1;
+        g.res[recurso.id] = (+g.res[recurso.id] || 0) + 1;
       });
-      mostraRolagem({ label: '✨ ' + R_.n, total: '+' + v, det: esc('Recuperou ' + v + ' espaço(s) de pacto.'), mudo: true });
+      mostraRolagem({ label: '✨ ' + recurso.n, total: '+' + v, det: esc('Recuperou ' + v + ' espaço(s) de pacto.'), mudo: true });
       return;
     }
-    const gas = (contas.slots || []).map((q, j) => [j + 1, Math.min(q, +ficha.slots[j + 1] || 0)]).filter(([lv, u]) => u > 0 && lv <= Q.max);
+    const gas = (contas.slots || []).map((q, j) => [j + 1, Math.min(q, +ficha.slots[j + 1] || 0)]).filter(([lv, u]) => u > 0 && lv <= recarga.max);
     if (!gas.length) {
-      avisaNaMesa('Nenhum espaço gasto até o ' + Q.max + 'º círculo.');
+      avisaNaMesa('Nenhum espaço gasto até o ' + recarga.max + 'º círculo.');
       return;
     }
     abreJanela(
-      `<h3>${esc(R_.n)}</h3>` +
-        `<p class="mute" style="font-size:13px;margin:0 0 10px">Escolha espaços gastos que somem até ${Q.orc} em círculos` +
-        ` (nenhum acima do ${Q.max}º).</p>` +
+      `<h3>${esc(recurso.n)}</h3>` +
+        `<p class="mute" style="font-size:13px;margin:0 0 10px">Escolha espaços gastos que somem até ${recarga.orc} em círculos` +
+        ` (nenhum acima do ${recarga.max}º).</p>` +
         gas
           .map(
             ([lv, u]) =>
@@ -1748,7 +1752,7 @@ Object.assign(act, {
         `<p id="rec-err" style="color:var(--acc);margin:6px 0 0"></p>` +
         `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">` +
         `<button class="btn" data-a="fechamodal">Cancelar</button>` +
-        `<button class="btn pri" data-a="recuperaOk" data-r="${esc(R_.id)}">Recuperar</button></div>`
+        `<button class="btn pri" data-a="recuperaOk" data-r="${esc(recurso.id)}">Recuperar</button></div>`
     );
   },
   inata() {
@@ -1782,8 +1786,8 @@ Object.assign(act, {
     const ficha = fichaAberta();
     if (!ficha) return;
     const c = calcula(ficha),
-      R_ = recursosDaFicha(ficha, c).find(x => x.id === 'insp');
-    if (!R_ || R_.max - (+(ficha.res || {}).insp || 0) <= 0) {
+      recurso = recursosDaFicha(ficha, c).find(x => x.id === 'insp');
+    if (!recurso || recurso.max - (+(ficha.res || {}).insp || 0) <= 0) {
       avisaNaMesa('Sem Inspiração de Bardo.');
       return;
     }
@@ -1795,8 +1799,8 @@ Object.assign(act, {
       });
       mostraRolagem({
         label: '✨ Inspiração de Bardo',
-        total: R_.info,
-        det: 'Diga ao aliado: ele soma ' + R_.info + ' a um teste, ataque ou salvaguarda que fizer em breve.',
+        total: recurso.info,
+        det: 'Diga ao aliado: ele soma ' + recurso.info + ' a um teste, ataque ou salvaguarda que fizer em breve.',
         mudo: true
       });
       return;
@@ -1817,10 +1821,10 @@ Object.assign(act, {
       });
       pedeCondicoes([al[0].id], [], 'Inspiração de Bardo', {
         src: token.id,
-        bi: R_.info,
+        bi: recurso.info,
         ...(duracaoDoEfeito(ficha.sis === '2014' ? '10 minutos' : '1 hora') || {})
       });
-      avisaNaMesa('✨ ' + infoDoToken(al[0]).nome + ' recebeu Inspiração de Bardo (' + R_.info + ').');
+      avisaNaMesa('✨ ' + infoDoToken(al[0]).nome + ' recebeu Inspiração de Bardo (' + recurso.info + ').');
     };
     if (idDoTurnoAtual(token))
       pedeAcao(
@@ -1851,19 +1855,19 @@ Object.assign(act, {
     desenhaLoja();
   },
   ljadd(botao) {
-    const x = itensDaLoja().find(y => y.id === botao.dataset.v);
-    if (!x) return;
-    const L = LOJA.cesta.find(l => l.id === x.id && !x.base);
+    const produto = itensDaLoja().find(y => y.id === botao.dataset.v);
+    if (!produto) return;
+    const L = LOJA.cesta.find(l => l.id === produto.id && !produto.base);
     if (L) L.q++;
     else {
-      const bw = x.base === 'w' ? 17 : x.base === 'a' ? 'malha' : null;
+      const bw = produto.base === 'w' ? 17 : produto.base === 'a' ? 'malha' : null;
       LOJA.cesta.push({
-        id: x.id,
-        n: x.n,
+        id: produto.id,
+        n: produto.n,
         q: 1,
-        base: x.base || '',
+        base: produto.base || '',
         b: bw,
-        pr: x.pr + (x.base === 'w' ? PRECO_ARMAS[ARMAS_DND[17][0]] || 0 : x.base === 'a' ? PRECO_ARMADURAS.malha || 0 : 0)
+        pr: produto.pr + (produto.base === 'w' ? PRECO_ARMAS[ARMAS_DND[17][0]] || 0 : produto.base === 'a' ? PRECO_ARMADURAS.malha || 0 : 0)
       });
     }
     desenhaCesta();
@@ -1897,23 +1901,23 @@ Object.assign(act, {
     const ficha = fichaAberta();
     if (!ficha || !LOJA.cesta.length) return;
     const tot = totalDaCesta();
-    let M = null;
+    let moedas = null;
     if (LOJA.pagar) {
-      M = pagarComMoedas(moedasDaFicha(ficha), tot * 100);
-      if (!M) {
+      moedas = pagarComMoedas(moedasDaFicha(ficha), tot * 100);
+      if (!moedas) {
         avisaNaMesa('Moedas insuficientes.');
         return;
       }
     }
-    const C = LOJA.cesta.slice(),
-      nItens = C.reduce((a, l) => a + l.q, 0);
+    const cesta = LOJA.cesta.slice(),
+      nItens = cesta.reduce((a, l) => a + l.q, 0);
     mudaFicha(ficha => {
-      C.forEach(l => levarDaLoja(ficha, l));
-      if (M) {
+      cesta.forEach(l => levarDaLoja(ficha, l));
+      if (moedas) {
         ficha.moedas = ficha.moedas || {};
-        ficha.moedas.po = M.po;
-        ficha.moedas.pp = M.pp;
-        ficha.moedas.pc = M.pc;
+        ficha.moedas.po = moedas.po;
+        ficha.moedas.pp = moedas.pp;
+        ficha.moedas.pc = moedas.pc;
       }
     });
     LOJA.cesta = [];
@@ -1921,7 +1925,7 @@ Object.assign(act, {
     mostraRolagem({
       label: '💰 Compra feita',
       total: nItens + (nItens > 1 ? ' itens' : ' item'),
-      det: esc(C.map(l => (l.q > 1 ? l.q + '× ' : '') + l.n).join(', ')) + (LOJA.pagar ? ' · pagou ' + esc(precoTexto(tot)) : ' · sem custo'),
+      det: esc(cesta.map(l => (l.q > 1 ? l.q + '× ' : '') + l.n).join(', ')) + (LOJA.pagar ? ' · pagou ' + esc(precoTexto(tot)) : ' · sem custo'),
       mudo: true
     });
   },
@@ -2274,28 +2278,28 @@ Object.assign(act, {
   },
   itadd() {
     const valor = $('#it-k').value,
-      d = TALENTOS_E_ITENS.I[valor];
-    if (d && d.eqt && CRIACOES[valor.slice(3)]) {
+      doCatalogo = TALENTOS_E_ITENS.I[valor];
+    if (doCatalogo && doCatalogo.eqt && CRIACOES[valor.slice(3)]) {
       mudaFicha(f => {
         atualizaDefesas(f);
         equipamentoDeCriacao(f, CRIACOES[valor.slice(3)]);
       });
-      mostraRolagem({ label: d.n, total: '✓', det: 'Adicionado em Armas, armaduras e escudos.' });
+      mostraRolagem({ label: doCatalogo.n, total: '✓', det: 'Adicionado em Armas, armaduras e escudos.' });
       return;
     }
-    if (d && EH_ESCUDO_ANTIGO.test(valor)) {
+    if (doCatalogo && EH_ESCUDO_ANTIGO.test(valor)) {
       mudaFicha(ficha => {
         atualizaDefesas(ficha);
         const id = uid();
-        ficha.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
+        ficha.defesa.push({ id, t: 'escudo', n: doCatalogo.n, base: 2, bonus: +doCatalogo.fx.ca || 0, kg: 3, sintReq: !!doCatalogo.sint, sint: false });
         ficha.defEsc = id;
         sincronizaDefesa(ficha);
       });
       return;
     }
-    if (d && EH_ARMADURA_ANTIGA.test(valor)) {
+    if (doCatalogo && EH_ARMADURA_ANTIGA.test(valor)) {
       abreJanela(
-        `<h3>${esc(d.n)}</h3><div><label for="ma-b">Armadura base</label><select id="ma-b">` +
+        `<h3>${esc(doCatalogo.n)}</h3><div><label for="ma-b">Armadura base</label><select id="ma-b">` +
           armaduraDoModo(fichaAberta())
             .filter(([q]) => q !== 'nenhuma')
             .map(([q, v]) => `<option value="${q}">${v[0]} (CA ${v[1]})</option>`)
@@ -2306,9 +2310,9 @@ Object.assign(act, {
       );
       return;
     }
-    if (d && d.arma !== undefined) {
+    if (doCatalogo && doCatalogo.arma !== undefined) {
       abreJanela(
-        `<h3>${esc(d.n)}</h3><p class="mute" style="margin:0">${esc(d.r || '')}</p><div><label for="mw-b">Arma base</label>` +
+        `<h3>${esc(doCatalogo.n)}</h3><p class="mute" style="margin:0">${esc(doCatalogo.r || '')}</p><div><label for="mw-b">Arma base</label>` +
           `<select id="mw-b">` +
           ARMAS_DND.map((x, i) => `<option value="${i}">${x[0]} (${x[1]})</option>`).join('') +
           `</select></div><div class="row" style="justify-content:flex-end">` +
@@ -2476,9 +2480,9 @@ Object.assign(act, {
     botao.setAttribute('aria-pressed', i < 0);
   },
   mcsalva(botao) {
-    const n = $('#mc-n').value.trim(),
+    const nome = $('#mc-n').value.trim(),
       elemento = $('#mc-err');
-    if (!n) {
+    if (!nome) {
       $('#mc-n').focus();
       elemento.textContent = 'Dê um nome à magia.';
       return;
@@ -2533,11 +2537,11 @@ Object.assign(act, {
     };
     const i = botao.dataset.v != null ? +botao.dataset.v : null,
       f0 = fichaAberta();
-    if (f0.magias.some((m, k) => k !== i && String(m.nome).toLowerCase() === n.toLowerCase())) {
+    if (f0.magias.some((m, k) => k !== i && String(m.nome).toLowerCase() === nome.toLowerCase())) {
       elemento.textContent = 'Já existe uma magia com esse nome na ficha.';
       return;
     }
-    if (i == null && MAGIAS_DND.porNome[n.toLowerCase()]) {
+    if (i == null && MAGIAS_DND.porNome[nome.toLowerCase()]) {
       elemento.textContent = 'Já existe uma magia do livro com esse nome. Use outro nome ou adicione pelo catálogo.';
       return;
     }
@@ -2546,11 +2550,11 @@ Object.assign(act, {
     mudaFicha(ficha => {
       if (i != null) {
         const magia = ficha.magias[i];
-        magia.nome = n;
+        magia.nome = nome;
         magia.nv = nv;
         magia.dano = dado;
         magia.def = def;
-      } else ficha.magias.push({ nome: n, nv, dano: dado, prep: true, cls: classeQueConjura(ficha, calcula(ficha)), def });
+      } else ficha.magias.push({ nome: nome, nv, dano: dado, prep: true, cls: classeQueConjura(ficha, calcula(ficha)), def });
     });
   },
   mgrm(b) {
@@ -2727,21 +2731,21 @@ Object.assign(act, {
     const contas = calcula(ficha),
       id = botao.dataset.r,
       cfg = RESERVAS_DE_CURA[id],
-      { R_, resta } = usosRestantes(ficha, contas, id),
-      q = Math.min(+botao.dataset.v || 1, resta, cfg ? cfg.maxPorUso(ficha, contas) : 0);
-    if (!cfg || !R_ || q <= 0) return;
+      { R_: recurso, resta } = usosRestantes(ficha, contas, id),
+      quantos = Math.min(+botao.dataset.v || 1, resta, cfg ? cfg.maxPorUso(ficha, contas) : 0);
+    if (!cfg || !recurso || quantos <= 0) return;
     const token = SESSAO ? tokenDaFichaAberta() : null,
       { alvo, erro } = token ? (cfg.outros ? alvoDaCura(token) : { alvo: token }) : {};
     if (erro) return avisaNaMesa(erro);
-    const rolagem = rolaExpressao(q + 'd' + cfg.lado),
+    const rolagem = rolaExpressao(quantos + 'd' + cfg.lado),
       v = Math.max(0, rolagem.total);
     fechaJanela();
-    gastaUsos(id, q);
+    gastaUsos(id, quantos);
     curaNoAlvo(ficha, contas, alvo, v);
     mostraRolagem({
-      label: '✨ ' + R_.n.replace(/ \(d\d+\)$/, '') + (alvo && alvo !== token ? ' · ' + infoDoToken(alvo).nome : ''),
+      label: '✨ ' + recurso.n.replace(/ \(d\d+\)$/, '') + (alvo && alvo !== token ? ' · ' + infoDoToken(alvo).nome : ''),
       total: '+' + v,
-      det: esc(rolagem.det || q + 'd' + cfg.lado) + ' · restam ' + (resta - q),
+      det: esc(rolagem.det || quantos + 'd' + cfg.lado) + ' · restam ' + (resta - quantos),
       mudo: true
     });
   },

@@ -127,14 +127,14 @@ function aplicaPerfil() {
   document.documentElement.classList.toggle('dicas', !!PERFIL.dicas);
   const r = document.documentElement,
     t = TEXTOS.find(x => x[0] === PERFIL.texto),
-    e = PERFIL.ef || {};
+    efeitos = PERFIL.ef || {};
   if (t && PERFIL.texto) {
     carregaFonte(t);
     r.style.setProperty('--fb', t[2]);
   } else r.style.removeProperty('--fb');
   if (TAMANHOS_DE_LETRA.some(x => x[0] && x[0] === PERFIL.tam)) r.style.setProperty('--zt', PERFIL.tam);
   else r.style.removeProperty('--zt');
-  r.classList.toggle('calmo', !!e.calmo);
+  r.classList.toggle('calmo', !!efeitos.calmo);
   r.dataset.sis = modoDoSite();
   periciasDoModo();
   telasDoModo();
@@ -152,8 +152,8 @@ function aplicaPerfil() {
     }
   }
   try {
-    if (e.brasas !== undefined) localStorage.brasasOff = e.brasas ? '0' : '1';
-    if (e.fx !== undefined) localStorage.fxOff = e.fx ? '0' : '1';
+    if (efeitos.brasas !== undefined) localStorage.brasasOff = efeitos.brasas ? '0' : '1';
+    if (efeitos.fx !== undefined) localStorage.fxOff = efeitos.fx ? '0' : '1';
   } catch (x) {}
   aplicaTema(view === 'ficha' ? fichaAberta() : null);
   contaPinta();
@@ -185,21 +185,21 @@ async function enviaPerfil() {
 }
 async function PFpuxa() {
   if (!SUPABASE || !usuarioLogado) return;
-  const u = usuarioLogado.id;
-  if (PERFIL.dono && PERFIL.dono !== u) PERFIL = {};
+  const usuario = usuarioLogado.id;
+  if (PERFIL.dono && PERFIL.dono !== usuario) PERFIL = {};
   try {
-    const r = await SUPABASE.from('registros').select('data').eq('user_id', u).eq('kind', 'perfil').eq('id', 'perfil').maybeSingle();
-    if (r.error || !usuarioLogado || usuarioLogado.id !== u) return;
+    const r = await SUPABASE.from('registros').select('data').eq('user_id', usuario).eq('kind', 'perfil').eq('id', 'perfil').maybeSingle();
+    if (r.error || !usuarioLogado || usuarioLogado.id !== usuario) return;
     const d = r.data && r.data.data;
     if (d && (+d.updatedAt || 0) >= (+PERFIL.updatedAt || 0)) {
       PERFIL = clone(d);
-      PERFIL.dono = u;
+      PERFIL.dono = usuario;
       try {
         localStorage.setItem(CHAVE_DO_PERFIL, JSON.stringify(PERFIL));
       } catch (e) {}
     } else if (PERFIL.updatedAt) {
       if (!PERFIL.dono && d && d.foto) PERFIL.foto = d.foto;
-      PERFIL.dono = u;
+      PERFIL.dono = usuario;
       enviaPerfil();
     }
     aplicaPerfil();
@@ -295,7 +295,7 @@ function apelidoNaContaHTML(on, nk) {
 function desenhaConta() {
   const el = $('#v-conta'),
     tema = PERFIL.tema || {},
-    e = PERFIL.ef || {},
+    efeitos = PERFIL.ef || {},
     on = !!usuarioLogado,
     ft = on && minhaFoto(),
     nk = on ? apelidoDe(usuarioLogado) : '';
@@ -351,7 +351,7 @@ function desenhaConta() {
     chave('brasas', 'Brasas na tela principal', 'As fagulhas que sobem no fundo', fundoLigado()) +
     chave('fx', 'Efeitos no mapa', 'Magias, clima e golpes animados na mesa', efeitosVisuaisLigados()) +
     chave('dados3d', 'Dados 3D', 'Os dados caem na tela quando alguém rola', (PERFIL.ef || {}).dados3d !== false) +
-    chave('calmo', 'Menos movimento', 'Desliga as animações do site inteiro', !!e.calmo) +
+    chave('calmo', 'Menos movimento', 'Desliga as animações do site inteiro', !!efeitos.calmo) +
     `</div></section></div></div>\n <figure class="frase" aria-hidden="true">` +
     `<blockquote>“Você pode ser melhor ou você pode ser perfeito…”</blockquote>` +
     `<figcaption>Nyckollas, O crítico</figcaption></figure>` +
@@ -414,60 +414,60 @@ async function imagemQuadrada(file, t) {
 }
 /* o tema do site vale em tudo; numa ficha, o que ela tiver de próprio passa na frente */
 function aplicaTema(ficha) {
-  const r = document.documentElement,
-    st = r.style,
+  const raiz = document.documentElement,
+    st = raiz.style,
     cp = !!SISTEMAS[modoDoSite()].temaFixo,
-    T = {
+    tema = {
       ...(cp ? {} : PERFIL.tema || {}),
       ...Object.fromEntries(Object.entries((ficha && ficha.tema) || {}).filter(x => x[1] && !(cp && ['modo', 'fundo', 'fonte'].includes(x[0]))))
     };
   ['--acc', '--accInk', '--bg', '--panel', '--panel2', '--line', '--ff', '--gold', '--sup'].forEach(v => st.removeProperty(v));
-  delete r.dataset.swf;
-  r.removeAttribute('data-theme');
+  delete raiz.dataset.swf;
+  raiz.removeAttribute('data-theme');
   document.body.style.removeProperty('background-image');
-  if (T.modo) r.setAttribute('data-theme', T.modo);
-  temaVariaveis(st, T);
-  if (T.fundo === 'noite')
+  if (tema.modo) raiz.setAttribute('data-theme', tema.modo);
+  temaVariaveis(st, tema);
+  if (tema.fundo === 'noite')
     document.body.style.backgroundImage =
       'radial-gradient(1px 1px at 20% 30%,rgb(255 255 255/.35),transparent),radial-gradient(1px ' +
       '1px at 70% 80%,rgb(255 255 255/.25),transparent),radial-gradient(1.5px 1.5px at 40% ' +
       '60%,rgb(255 255 255/.2),transparent)';
-  if (modoDoSite() === 'cpr' && T.cpf && CP_FUNDOS.some(z => z[0] === T.cpf)) r.dataset.cpf = T.cpf;
-  else delete r.dataset.cpf;
+  if (modoDoSite() === 'cpr' && tema.cpf && CP_FUNDOS.some(z => z[0] === tema.cpf)) raiz.dataset.cpf = tema.cpf;
+  else delete raiz.dataset.cpf;
   /* Cyberpunk e SW5e: paleta, fundo e letras escolhidos na Conta (068); a cor e o fundo da ficha vencem */
-  if (cp) aplicaVisualDoModo(r, st, T);
-  const fo = FONTES.find(x => x[0] === T.fonte);
-  if (fo && T.fonte) {
+  if (cp) aplicaVisualDoModo(raiz, st, tema);
+  const fo = FONTES.find(x => x[0] === tema.fonte);
+  if (fo && tema.fonte) {
     carregaFonte(fo);
     st.setProperty('--ff', 'Ic,' + fo[2]);
   }
 }
-function temaVariaveis(st, T) {
-  const c = T.cor === 'custom' ? T.hex : (CORES.find(x => x[0] === T.cor) || [])[2];
-  if (c && T.cor) {
+function temaVariaveis(st, tema) {
+  const c = tema.cor === 'custom' ? tema.hex : (CORES.find(x => x[0] === tema.cor) || [])[2];
+  if (c && tema.cor) {
     corPoe(st, c);
     st.setProperty('--gold', `light-dark(color-mix(in srgb,${c} 55%,#9a6a08),color-mix(in srgb,${c} 45%,#ecbc52))`);
   }
   const cc = c || '#b0172d';
-  if (T.fundo === 'tinge') {
+  if (tema.fundo === 'tinge') {
     st.setProperty('--bg', `light-dark(color-mix(in srgb,${cc} 10%,#f3ece2),color-mix(in srgb,${cc} 14%,#16100e))`);
     st.setProperty('--panel', `light-dark(color-mix(in srgb,${cc} 4%,#fffaf3),color-mix(in srgb,${cc} 9%,#211816))`);
     st.setProperty('--panel2', `light-dark(color-mix(in srgb,${cc} 12%,#ebe0d1),color-mix(in srgb,${cc} 16%,#2c201d))`);
     st.setProperty('--line', `light-dark(color-mix(in srgb,${cc} 18%,#dccdbb),color-mix(in srgb,${cc} 22%,#3b2c28))`);
   }
-  if (T.fundo === 'pergaminho') {
+  if (tema.fundo === 'pergaminho') {
     st.setProperty('--bg', 'light-dark(#e9dcc0,#1d170f)');
     st.setProperty('--panel', 'light-dark(#f6ecd6,#262014)');
     st.setProperty('--panel2', 'light-dark(#e2d2b2,#30281a)');
     st.setProperty('--line', 'light-dark(#cdb88f,#4a3d26)');
   }
-  if (T.fundo === 'noite') {
+  if (tema.fundo === 'noite') {
     st.setProperty('--bg', 'light-dark(#e6e9f2,#0b0f1e)');
     st.setProperty('--panel', 'light-dark(#f7f8fc,#131a2e)');
     st.setProperty('--panel2', 'light-dark(#dde2ef,#1b2440)');
     st.setProperty('--line', 'light-dark(#c7cde0,#28324f)');
   }
-  if (T.fundo === 'floresta') {
+  if (tema.fundo === 'floresta') {
     st.setProperty('--bg', 'light-dark(#e3ecdf,#0f1a12)');
     st.setProperty('--panel', 'light-dark(#f4f8f1,#16241a)');
     st.setProperty('--panel2', 'light-dark(#d6e3d0,#1e3023)');
@@ -529,13 +529,13 @@ function temaHTMLCompleto(ficha) {
 let notaBusca = '';
 const gruposFechados = new Set();
 function notasHTML(f) {
-  const q = notaBusca.trim().toLowerCase(),
-    G = f.grupos || [];
+  const busca = notaBusca.trim().toLowerCase(),
+    grupos = f.grupos || [];
   const bate = x =>
-    !q ||
+    !busca ||
     String(x || '')
       .toLowerCase()
-      .includes(q);
+      .includes(busca);
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Anotações ` +
     `<button class="btn sm pri" data-a="gnovo">+ Novo grupo</button></h3>` +
@@ -543,59 +543,61 @@ function notasHTML(f) {
     ` crie quantas anotações quiser dentro de cada um. Tudo salva sozinho.</p>\n ` +
     `<input type="search" id="nota-q" placeholder="Buscar nas anotações" value="${esc(notaBusca)}"` +
     ` aria-label="Buscar nas anotações"></div>\n ` +
-    (G.length
-      ? G.map((g, gi) => {
-          const ns = g.notas.map((n, ni) => ({ ...n, ni })).filter(n => bate(g.n) || bate(n.t) || bate(n.x));
-          if (q && !ns.length && !bate(g.n)) return '';
-          const fech = gruposFechados.has(g.id) && !q;
-          return (
-            `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:center">` +
-            `<button class="btn sm ghost" data-a="gtoggle" data-v="${g.id}" aria-expanded="${!fech}"` +
-            ` aria-label="${fech ? 'Abrir' : 'Fechar'} grupo" style="width:40px;padding:0">${fech ? '▸' : '▾'}</button>` +
-            `<input data-gn="${gi}" value="${esc(g.n)}" aria-label="Nome do grupo"` +
-            ` style="font-family:var(--ff);font-weight:700;font-size:18px;flex:1;min-width:0">` +
-            `<span class="mute" style="font-size:13px;white-space:nowrap">${g.notas.length} nota${g.notas.length === 1 ? '' : 's'}` +
-            `</span><button class="x" data-a="gdel" data-v="${gi}" aria-label="Apagar grupo ${esc(g.n)}">×</button></div>\n  ` +
-            (fech
-              ? ''
-              : `<div class="grid" style="gap:10px;margin-top:10px">` +
-                ns
-                  .map(
-                    n =>
-                      `<div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2)">` +
-                      `<div class="row" style="gap:8px;flex-wrap:nowrap">` +
-                      `<input data-nt="${gi}" data-i="${n.ni}" value="${esc(n.t)}" placeholder="Título" aria-label="Título da anotação"` +
-                      ` style="font-weight:700;flex:1;min-width:0">` +
-                      `<button class="x" data-a="ndel" data-g="${gi}" data-v="${n.ni}" aria-label="Apagar anotação">×</button></div>` +
-                      `<textarea data-nx="${gi}" data-i="${n.ni}" placeholder="Escreva aqui… (dá para colar imagens com Ctrl+V)"` +
-                      ` aria-label="Texto da anotação"` +
-                      ` style="margin-top:6px;min-height:90px;white-space:pre-wrap">${esc(n.x)}</textarea>${notaImgsHTML(n, gi)}</div>`
-                  )
-                  .join('') +
-                `\n  <button class="btn sm" data-a="nnova" data-v="${gi}">+ Anotação neste grupo</button></div>`) +
-            `</div>`
-          );
-        }).join('')
+    (grupos.length
+      ? grupos
+          .map((g, gi) => {
+            const ns = g.notas.map((n, ni) => ({ ...n, ni })).filter(n => bate(g.n) || bate(n.t) || bate(n.x));
+            if (busca && !ns.length && !bate(g.n)) return '';
+            const fech = gruposFechados.has(g.id) && !busca;
+            return (
+              `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:center">` +
+              `<button class="btn sm ghost" data-a="gtoggle" data-v="${g.id}" aria-expanded="${!fech}"` +
+              ` aria-label="${fech ? 'Abrir' : 'Fechar'} grupo" style="width:40px;padding:0">${fech ? '▸' : '▾'}</button>` +
+              `<input data-gn="${gi}" value="${esc(g.n)}" aria-label="Nome do grupo"` +
+              ` style="font-family:var(--ff);font-weight:700;font-size:18px;flex:1;min-width:0">` +
+              `<span class="mute" style="font-size:13px;white-space:nowrap">${g.notas.length} nota${g.notas.length === 1 ? '' : 's'}` +
+              `</span><button class="x" data-a="gdel" data-v="${gi}" aria-label="Apagar grupo ${esc(g.n)}">×</button></div>\n  ` +
+              (fech
+                ? ''
+                : `<div class="grid" style="gap:10px;margin-top:10px">` +
+                  ns
+                    .map(
+                      n =>
+                        `<div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2)">` +
+                        `<div class="row" style="gap:8px;flex-wrap:nowrap">` +
+                        `<input data-nt="${gi}" data-i="${n.ni}" value="${esc(n.t)}" placeholder="Título" aria-label="Título da anotação"` +
+                        ` style="font-weight:700;flex:1;min-width:0">` +
+                        `<button class="x" data-a="ndel" data-g="${gi}" data-v="${n.ni}" aria-label="Apagar anotação">×</button></div>` +
+                        `<textarea data-nx="${gi}" data-i="${n.ni}" placeholder="Escreva aqui… (dá para colar imagens com Ctrl+V)"` +
+                        ` aria-label="Texto da anotação"` +
+                        ` style="margin-top:6px;min-height:90px;white-space:pre-wrap">${esc(n.x)}</textarea>${notaImgsHTML(n, gi)}</div>`
+                    )
+                    .join('') +
+                  `\n  <button class="btn sm" data-a="nnova" data-v="${gi}">+ Anotação neste grupo</button></div>`) +
+              `</div>`
+            );
+          })
+          .join('')
       : '<div class="info">Nenhum grupo ainda. Toque em <b>+ Novo grupo</b> para começar.</div>')
   );
 }
-function notaImgsHTML(n, gi) {
-  const im = n.im || [];
+function notaImgsHTML(nota, gi) {
+  const im = nota.im || [];
   return (
     `<div class="nimgs">` +
     im
       .map(
         (u, k) =>
           `<span class="nimg">` +
-          `<button data-a="nimgver" data-g="${gi}" data-i="${n.ni}" data-k="${k}" aria-label="Ver imagem ${k + 1}">` +
+          `<button data-a="nimgver" data-g="${gi}" data-i="${nota.ni}" data-k="${k}" aria-label="Ver imagem ${k + 1}">` +
           `<img src="${imagemSegura(u)}" alt=""></button>` +
-          `<button class="x" data-a="nimgrm" data-g="${gi}" data-i="${n.ni}" data-k="${k}"` +
+          `<button class="x" data-a="nimgrm" data-g="${gi}" data-i="${nota.ni}" data-k="${k}"` +
           ` aria-label="Remover imagem ${k + 1}">×</button></span>`
       )
       .join('') +
     (im.length < 8
       ? `<label class="btn sm ghost" style="cursor:pointer">🖼 ${im.length ? 'Mais imagens' : 'Adicionar imagem'}` +
-        `<input type="file" accept="image/*" multiple hidden data-nimg="${gi}" data-i="${n.ni}"></label>`
+        `<input type="file" accept="image/*" multiple hidden data-nimg="${gi}" data-i="${nota.ni}"></label>`
       : '') +
     `</div>`
   );
@@ -650,28 +652,28 @@ const doNivelF = (ficha, classe, l) =>
       return { ...t, k, off: !!e.off, n: e.n || t.n, t: tx != null ? tx : t.t };
     })
     .filter(t => !t.off);
-function quantidadeDeUsos(ficha, contas, q, base) {
-  q = q || { m: 'auto' };
-  const v = Math.floor(+q.v || 0);
-  let n =
-    q.m === 'auto'
+function quantidadeDeUsos(ficha, contas, uso, base) {
+  uso = uso || { m: 'auto' };
+  const valor = Math.floor(+uso.v || 0);
+  let total =
+    uso.m === 'auto'
       ? base
-      : q.m === 'fixo'
-        ? v
-        : q.m === 'pb'
-          ? contas.pb + v
-          : q.m === 'lv'
-            ? contas.lvl + v
-            : q.m === 'cl'
-              ? (+((ficha.classes || []).find(x => x.c === q.c) || {}).n || 0) + v
-              : contas.m[q.m] !== undefined
-                ? Math.max(1, contas.m[q.m] + v)
+      : uso.m === 'fixo'
+        ? valor
+        : uso.m === 'pb'
+          ? contas.pb + valor
+          : uso.m === 'lv'
+            ? contas.lvl + valor
+            : uso.m === 'cl'
+              ? (+((ficha.classes || []).find(x => x.c === uso.c) || {}).n || 0) + valor
+              : contas.m[uso.m] !== undefined
+                ? Math.max(1, contas.m[uso.m] + valor)
                 : base;
-  return Math.max(0, Math.min(999, n || 0));
+  return Math.max(0, Math.min(999, total || 0));
 }
-function recursoEdita(ficha, contas, L) {
+function recursoEdita(ficha, contas, recursos) {
   const X = ficha.rsx || {};
-  L = caracteristicaRecursoFora(ficha, L).map(r => {
+  recursos = caracteristicaRecursoFora(ficha, recursos).map(r => {
     const e = X[r.id];
     if (!e) return { ...r, _o: r };
     const o = { ...r, _o: r };
@@ -684,7 +686,8 @@ function recursoEdita(ficha, contas, L) {
     }
     return o;
   });
-  const cria = (id, n, u) => L.push({ id, n, max: quantidadeDeUsos(ficha, contas, u.q, 0), rest: u.rest || 'longo', roll: u.roll || undefined, prop: 1 });
+  const cria = (id, n, u) =>
+    recursos.push({ id, n, max: quantidadeDeUsos(ficha, contas, u.q, 0), rest: u.rest || 'longo', roll: u.roll || undefined, prop: 1 });
   for (const k in ficha.fe || {}) {
     const e = ficha.fe[k];
     if (!e || !e.u || e.off) continue;
@@ -696,8 +699,8 @@ function recursoEdita(ficha, contas, L) {
   (ficha.feats || []).forEach(t => {
     if (t && t.u && caracteristicaVale(ficha, t)) cria(t.u.id, t.n, t.u);
   });
-  recursosDosPoderesDoItem(ficha).forEach(r => L.push(r));
-  return L;
+  recursosDosPoderesDoItem(ficha).forEach(r => recursos.push(r));
+  return recursos;
 }
 const caracteristicaBases = f => {
   const g = { ...f, fe: {}, rsx: {}, feats: [] };
@@ -710,11 +713,11 @@ const NOMES_DOS_DESCANSOS = [
   ['combate', 'Fim do combate'],
   ['nunca', 'Não volta sozinho']
 ];
-function formularioDeUsos(ficha, u, auto) {
-  u = u || {};
-  const q = u.q || { m: auto !== undefined ? 'auto' : 'fixo', v: 1 },
+function formularioDeUsos(ficha, usos, auto) {
+  usos = usos || {};
+  const quantidade = usos.q || { m: auto !== undefined ? 'auto' : 'fixo', v: 1 },
     cl = (ficha.classes || []).map(x => [`cl:${x.c}`, 'Nível de ' + ((CLASSES[x.c] || {}).n || x.c)]);
-  const cur_ = q.m === 'cl' ? 'cl:' + q.c : q.m;
+  const cur_ = quantidade.m === 'cl' ? 'cl:' + quantidade.c : quantidade.m;
   return (
     `<div class="mini"><div><label for="us-m">Quantidade</label><select id="us-m">` +
     (auto !== undefined ? `<option value="auto"${cur_ === 'auto' ? ' selected' : ''}>Automática (${auto})</option>` : '') +
@@ -726,10 +729,10 @@ function formularioDeUsos(ficha, u, auto) {
     `</select></div><div id="us-vw"${cur_ === 'auto' ? ' hidden' : ''}>` +
     `<label for="us-v" id="us-vl">${cur_ === 'fixo' ? 'Usos' : 'Somar (opcional)'}</label>` +
     `<input id="us-v" type="number" min="-20" max="999" inputmode="numeric"` +
-    ` value="${esc(q.v ?? (cur_ === 'fixo' ? 1 : 0))}"></div><div><label for="us-r">Recupera em</label><select id="us-r">` +
-    NOMES_DOS_DESCANSOS.map(([k, n]) => `<option value="${k}"${(u.rest || 'longo') === k ? ' selected' : ''}>${n}</option>`).join('') +
+    ` value="${esc(quantidade.v ?? (cur_ === 'fixo' ? 1 : 0))}"></div><div><label for="us-r">Recupera em</label><select id="us-r">` +
+    NOMES_DOS_DESCANSOS.map(([k, n]) => `<option value="${k}"${(usos.rest || 'longo') === k ? ' selected' : ''}>${n}</option>`).join('') +
     `</select></div></div>\n <div style="margin-top:8px"><label for="us-d">Dado para rolar (opcional)</label>` +
-    `<input id="us-d" value="${esc(u.roll || '')}" placeholder="Ex.: 1d10+5"></div>`
+    `<input id="us-d" value="${esc(usos.roll || '')}" placeholder="Ex.: 1d10+5"></div>`
   );
 }
 /* lê o formulário; null = dado inválido (já avisado) */
@@ -738,45 +741,47 @@ const usoDeRecurso = (f, r) => {
   return { q: e.q || { m: 'auto' }, rest: e.rest || r.rest || 'longo', roll: e.roll !== undefined ? e.roll : r.roll || '' };
 };
 /* editor de uma característica de classe, subclasse ou espécie */
-function textoDeEditar(k, orig, nome) {
+function textoDeEditar(chave, orig, nome) {
   const ficha = fichaAberta(),
-    e = edicaoDaCaracteristica(ficha, k),
-    cur = (ficha.txt || {})[k],
-    B = caracteristicaBases(ficha),
-    lig = e.u
+    edicao = edicaoDaCaracteristica(ficha, chave),
+    cur = (ficha.txt || {})[chave],
+    bases = caracteristicaBases(ficha),
+    lig = edicao.u
       ? 'novo'
-      : e.rid !== undefined
-        ? e.rid
-          ? 'r:' + e.rid
+      : edicao.rid !== undefined
+        ? edicao.rid
+          ? 'r:' + edicao.rid
           : 'nao'
-        : (B.find(r => tiraAcentos(r.n) === tiraAcentos(nome)) || {}).id
-          ? 'r:' + B.find(r => tiraAcentos(r.n) === tiraAcentos(nome)).id
+        : (bases.find(r => tiraAcentos(r.n) === tiraAcentos(nome)) || {}).id
+          ? 'r:' + bases.find(r => tiraAcentos(r.n) === tiraAcentos(nome)).id
           : 'nao';
-  caracteristicaEditada = { tipo: 'txt', k, orig, nome, B };
+  caracteristicaEditada = { tipo: 'txt', k: chave, orig, nome, B: bases };
   abreJanela(
     `<h3>Editar característica</h3>` +
       `<p class="mute" style="font-size:13px;margin:0 0 8px">As mudanças valem só para esta ficha.</p>\n ` +
-      `<label for="ed-n">Nome</label><input id="ed-n" maxlength="80" value="${esc(e.n || nome)}">\n ` +
+      `<label for="ed-n">Nome</label><input id="ed-n" maxlength="80" value="${esc(edicao.n || nome)}">\n ` +
       `<label for="ed-t" style="margin-top:8px">Texto</label>` +
       `<textarea id="ed-t" style="min-height:150px;white-space:pre-wrap">${esc(cur != null ? cur : orig)}</textarea>\n ` +
       `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><label for="ed-us">Usos</label>` +
       `<select id="ed-us"><option value="nao"${lig === 'nao' ? ' selected' : ''}>Sem contador</option>` +
       `<option value="novo"${lig === 'novo' ? ' selected' : ''}>Criar contador para ela</option>` +
-      (B.length
+      (bases.length
         ? `<optgroup label="Usar um recurso que já existe">` +
-          B.map(
-            r =>
-              `<option value="r:${esc(r.id)}"${lig === 'r:' + r.id ? ' selected' : ''}` +
-              `>${esc(((ficha.rsx || {})[r.id] || {}).n || r.n)}${r.max ? ' (' + r.max + ')' : ''}</option>`
-          ).join('') +
+          bases
+            .map(
+              r =>
+                `<option value="r:${esc(r.id)}"${lig === 'r:' + r.id ? ' selected' : ''}` +
+                `>${esc(((ficha.rsx || {})[r.id] || {}).n || r.n)}${r.max ? ' (' + r.max + ')' : ''}</option>`
+            )
+            .join('') +
           `</optgroup>`
         : '') +
-      `</select><div id="ed-uf" style="margin-top:8px">${editorUsoHTML(ficha, lig, e, B)}</div></div>\n ` +
+      `</select><div id="ed-uf" style="margin-top:8px">${editorUsoHTML(ficha, lig, edicao, bases)}</div></div>\n ` +
       `<p class="mute" id="ed-st"` +
       ` style="font-size:13px;margin:8px 0 0">O contador aparece em Recursos, na aba Combate.</p>\n ` +
       `<div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">` +
       `<span class="row" style="gap:8px">` +
-      (cur != null || (ficha.fe && ficha.fe[k]) ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '') +
+      (cur != null || (ficha.fe && ficha.fe[chave]) ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '') +
       `<button class="btn ghost" data-a="edesconde" style="color:var(--acc)">Remover</button></span><div class="row">` +
       `<button class="btn" data-a="fechamodal">Cancelar</button>` +
       `<button class="btn pri" data-a="edsalva">Salvar</button></div></div>`
@@ -844,25 +849,27 @@ function caracteristicaGrupos(ficha, g) {
 }
 function caracteristicaLinha(ficha, caracteristica, i) {
   const vale = caracteristicaVale(ficha, caracteristica),
-    D = caracteristicaTemDono(ficha, caracteristica),
-    g = String(caracteristica.g || ''),
-    classe = (ficha.classes || []).find(x => x.c === g.slice(2)),
+    temDono = caracteristicaTemDono(ficha, caracteristica),
+    grupo = String(caracteristica.g || ''),
+    classe = (ficha.classes || []).find(x => x.c === grupo.slice(2)),
     de = caracteristica.g
-      ? D
-        ? g[0] === 's'
+      ? temDono
+        ? grupo[0] === 's'
           ? (classe && classe.sub) || 'Subclasse'
           : ''
         : 'era de ' +
-          (g[0] === 'e' ? (especieDe({ ...ficha, especie: g.slice(2) }) || {}).n || g.slice(2) : (CLASSES[g.slice(2)] || {}).n || g.slice(2)) +
+          (grupo[0] === 'e'
+            ? (especieDe({ ...ficha, especie: grupo.slice(2) }) || {}).n || grupo.slice(2)
+            : (CLASSES[grupo.slice(2)] || {}).n || grupo.slice(2)) +
           ', fora da ficha'
       : caracteristica.de;
   return (
-    `<div class="ft${g[0] === 's' ? ' sb' : ''}"${caracteristica.g && !vale ? ' style="opacity:.55"' : ''}>` +
+    `<div class="ft${grupo[0] === 's' ? ' sb' : ''}"${caracteristica.g && !vale ? ' style="opacity:.55"' : ''}>` +
     `<span class="lv">${caracteristica.nv ? esc(caracteristica.nv) : '•'}</span>` +
     `<div>` +
     `<b data-a="togdesc">${esc(caracteristica.n)}` +
-    `</b>${de ? ` <em>${esc(de)}</em>` : ''}${D ? ' <em>· adicionada</em>' : ''}` +
-    (D && !vale ? ` <em>· a partir do nível ${esc(caracteristica.nv)}</em>` : '') +
+    `</b>${de ? ` <em>${esc(de)}</em>` : ''}${temDono ? ' <em>· adicionada</em>' : ''}` +
+    (temDono && !vale ? ` <em>· a partir do nível ${esc(caracteristica.nv)}</em>` : '') +
     (+caracteristica.ca ? ` <em style="color:var(--sup)">· ${comSinal(+caracteristica.ca)} CA</em>` : '') +
     `<p>${esc(caracteristica.t)}</p></div><div class="col-x">` +
     `<button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(caracteristica.n)}"` +
@@ -906,10 +913,10 @@ const nomeSemUsos = n =>
     .replace(/\s*\(.*?\)/g, '')
     .trim();
 /* recursos que saem por causa das características removidas */
-function caracteristicaRecursoFora(ficha, L) {
+function caracteristicaRecursoFora(ficha, recursos) {
   const rem = caracteristicasRemovidas(ficha),
-    X = ficha.rsx || {};
-  if (!rem.length) return L.filter(r => !(X[r.id] && X[r.id].off));
+    edicoes = ficha.rsx || {};
+  if (!rem.length) return recursos.filter(r => !(edicoes[r.id] && edicoes[r.id].off));
   const nomes = [],
     ids = new Set(),
     vivas = new Set();
@@ -925,8 +932,8 @@ function caracteristicaRecursoFora(ficha, L) {
   });
   tracosRemovidos(ficha).forEach(n => nomes.push('e|' + nomeSemUsos(n)));
   const LIG = { foco: /^foco do monge$/, ki: /^ki$/, pontos: /^fonte de magia$/ };
-  return L.filter(r => {
-    if ((X[r.id] && X[r.id].off) || ids.has(r.id)) return false;
+  return recursos.filter(r => {
+    if ((edicoes[r.id] && edicoes[r.id].off) || ids.has(r.id)) return false;
     const n = nomeSemUsos(r.n),
       esp = /^esp_/.test(r.id);
     return !nomes.some(q => {
@@ -950,7 +957,7 @@ const caracteristicaTagR = (a, v, n) => `<button class="btn sm ghost" data-a="${
 function caracteristicasRemovidasHTML(ficha, dono) {
   const ro = soLeitura && ficha.id === ID_SO_LEITURA,
     pre = dono === 'e' ? 'e:' + ficha.especie + ':' : dono ? dono + ':' : null,
-    h = (pre ? caracteristicasRemovidas(ficha).filter(k => k.startsWith(pre)) : [])
+    removidas = (pre ? caracteristicasRemovidas(ficha).filter(k => k.startsWith(pre)) : [])
       .map(k =>
         caracteristicaTagR(
           'fevolta',
@@ -972,9 +979,9 @@ function caracteristicasRemovidasHTML(ficha, dono) {
         )
       )
       .filter(Boolean);
-  return h.length && !ro
+  return removidas.length && !ro
     ? `<div style="margin-top:10px"><small class="mute">Removidas (toque para trazer de volta)</small>` +
-        `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${h.join('')}</div></div>`
+        `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${removidas.join('')}</div></div>`
     : '';
 }
 const caracteristicaAvisaRemove = n =>
