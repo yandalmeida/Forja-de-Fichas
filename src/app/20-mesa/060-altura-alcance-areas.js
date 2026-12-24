@@ -335,7 +335,51 @@ const EFEITO_MAGIA = {
   'escudo arcano': { cond: [], quando: 'sempre', eu: 2, ca: 5 },
   velocidade: { cond: [], quando: 'sempre', eu: 1, ca: 2, vel: 2 },
   lentidão: { cond: [], ca: -2, vel: 0.5, rep: 1 },
-  'proteção de lâminas': { cond: [], quando: 'sempre', eu: 2, dc: '-1d4', v24: 1 }
+  'proteção de lâminas': { cond: [], quando: 'sempre', eu: 2, dc: '-1d4', v24: 1 },
+  // magias que faltavam (1º a 9º; o que precisa de conta própria fica em 20-mesa/061-magias-que-faltavam.js)
+  'braços de hadar': { cond: [], sr: 1, dur: { n: 1, q: 'ini', anc: 'alvo' } },
+  'sussurros dissonantes': { cond: [], sr: 1, dur: { n: 1, q: 'ini', anc: 'alvo' }, nt: 'gasta a reação fugindo de quem conjurou' },
+  'chicote mental de tasha': { cond: [], sr: 1, dur: ATE_O_TURNO_DO_ALVO, nt: 'no próximo turno, só se move, ou usa uma ação, ou uma ação bônus' },
+  'prender à terra': { cond: [], nt: 'deslocamento de voo 0; no ar, desce 18 m por rodada sem se ferir' },
+  levitação: { cond: [], vel0: 1, nt: 'flutua até 6 m do chão; só se move empurrando ou puxando algo firme' },
+  'ponta mental': { cond: [], nt: 'não se esconde de quem conjurou nem fica invisível para ele' },
+  'vinha agarradora': { cond: ['agarrado'], quando: 'acerto', nt: 'puxado até 9 m na direção da vinha; escapa contra a CD da magia', v24: 1 },
+  'esfera vitriólica': { cond: [], per: { q: 'fim', e: '5d4', tp: 'ácido' }, dur: ATE_O_TURNO_DO_ALVO },
+  'assassino fantasmagórico': {
+    cond: [],
+    aa: -1,
+    rep: 1,
+    nt: 'desvantagem em testes de atributo; falhar na salvaguarda do fim do turno causa o dano de novo',
+    v14: { cond: ['amedrontado'], aa: 0, nt: 'falhar na salvaguarda do fim do turno causa 4d10 psíquico' }
+  },
+  imolação: { cond: [], rep: 1, nt: 'em chamas: falhar na salvaguarda do fim do turno causa 4d6 de fogo' },
+  'estática sináptica': {
+    cond: [],
+    da: '-1d6',
+    dk: '-1d6',
+    rep: 1,
+    dur: { n: 10, q: 'ini', anc: 'src' },
+    nt: '−1d6 nas salvaguardas de CON para manter Concentração'
+  },
+  'dissipar o bem e o mal': { cond: [], quando: 'sempre', eu: 2, pz: 1, nt: 'pode encerrar um encanto ou banir um extraplanar com um toque' },
+  despistar: { cond: ['invisivel'], quando: 'sempre', eu: 2, atk: 2, nt: 'um duplo ilusório fica no seu lugar' },
+  'palavra de poder: dor': {
+    cond: [],
+    quando: 'sempre',
+    pp: 'dor',
+    aa: -1,
+    rep: 1,
+    repAt: 'con',
+    nt: 'deslocamento máximo de 3 m; desvantagem em testes e salvaguardas, menos de CON; CON antes de conjurar ou a magia falha'
+  },
+  labirinto: { cond: ['incapacitado'], quando: 'sempre', nt: 'banido para um labirinto; sai com teste de INT CD 20 (ação)' },
+  'debilitar mente': {
+    cond: [],
+    dur: { n: 432000, q: 'ini', anc: 'alvo' },
+    nt: 'não conjura magias nem usa a ação Magia; repete a salvaguarda a cada 30 dias',
+    v14: { nt: 'Inteligência e Carisma viram 1; não conjura nem entende idiomas; repete a salvaguarda a cada 30 dias' }
+  },
+  esquecimento: { cond: ['amedrontado'], rep: 1, nt: 'falhar na salvaguarda do fim do turno causa o dano de novo' }
 };
 const MAGIAS_COM_ESCOLHA = {
   /* Aprimorar Atributo: vantagem nos testes do atributo escolhido em quem você toca (o extra de cada forma de 2014 vai no texto) */
@@ -452,7 +496,11 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'imu',
     'vul',
     'emp', // empurrão: quem falhar é movido mt metros para longe (empurra)
-    'mt'
+    'mt',
+    'sr', // sem reações (Toque Chocante, Braços de Hadar)
+    'scura',
+    'vel0',
+    'dk'
   ].forEach(k => {
     if (ef[k]) molde[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];
   });
