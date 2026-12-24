@@ -92,7 +92,10 @@ function efeitoSalvaguardaResolve() {
               efs: efeitosDoToken(token).map(x => (x.id === efeito.id ? { ...x, cond: [k], rep: undefined } : x))
             });
             avisaNaMesa('❌ ' + nome + ' falhou (' + resposta.dados.t + ') e ficou ' + nomeDaCondicao(k) + '.');
-          } else avisaNaMesa('❌ ' + nome + ' falhou (' + resposta.dados.t + ') e continua com ' + efeito.n + '.');
+          } else {
+            avisaNaMesa('❌ ' + nome + ' falhou (' + resposta.dados.t + ') e continua com ' + efeito.n + '.');
+            danoNaFalhaRepetida(token, efeito); // Assassino Fantasmagórico, Imolação... (20-mesa/061)
+          }
           if (!token.oculto)
             publicaNaMesa({
               label: nome + ' · ' + efeito.n + ' (repetir salvaguarda)',

@@ -663,6 +663,8 @@ function resolvePericiaPassiva(token, de, molde) {
       avisaNaMesa('🎭 ' + de + ': ' + esc(info.nome) + ' ' + x);
       return null;
     };
+  const outra = palavraDePoderQueFaltava(chave, token, de, novoMolde, hp); // Palavra de Poder: Dor (20-mesa/061)
+  if (outra !== undefined) return outra;
   if (chave === 'atordoar') {
     if (hp <= 150) return { c: ['atordoado'], M: novoMolde };
     return r14 ? nada('tem PV demais. Sem efeito.') : { c: [], M: so({ vel0: 1, n: 1, q: 'ini', anc: 'src' }) };

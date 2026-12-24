@@ -269,6 +269,9 @@ function condicaoResolve(...a) {
 function conjuraMagia(...a) {
   return fichaChama('conjuraMagia', a);
 }
+function restauraCondicao(...a) {
+  return fichaChama('restauraCondicao', a);
+}
 function formaNoToken(...a) {
   return fichaChama('formaNoToken', a);
 }
@@ -290,4 +293,4 @@ function desenhaPericiasNovas(...a) {
 function desenhaEditorDeTransformacao(...a) {
   return fichaChama('desenhaEditorDeTransformacao', a);
 }
-/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

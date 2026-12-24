@@ -184,6 +184,7 @@ function danoDoAtaqueMagico(ficha, contas, lab, dm, tipo, token) {
 
 function ataqueDaMagia(conj, textoDoRaio) {
   const { ficha, contas, magia, d: dano, token, st, efC, efQ, efM, dm, lab } = conj;
+  if (ataqueMagicoBarrado(conj)) return; // Globo de Invulnerabilidade e Campo Antimagia (20-mesa/061)
   const bonus = bonusAtaque({ pA: danosExtras(ficha, contas).filter(o => o.mag && danoExtraLigado(ficha, o)) });
   const repulsiva = explosaoRepulsiva(ficha, magia, token);
   const tipo = (dano && dano.tipo) || '';
@@ -395,6 +396,7 @@ function conjuraMagia(i, modo, nivel) {
   if (fechouFicha) fechaFichaRapida();
   desenhaFicha();
   const nome = (doLivro && doLivro.n) || magia.nome;
+  if (resolveMagiaQueFaltava(conj)) return; // Transferência de Vida, Palavra de Poder: Curar... (20-mesa/061)
   const lamina = LAMINAS[String(nome).toLowerCase()];
   if (lamina) return escolheLamina(ficha, contas, lamina, lab, st.ab, aviso, nome);
   const textoDoRaio = contaRaios(conj);

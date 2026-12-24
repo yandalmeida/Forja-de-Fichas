@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'mago','n':9}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
-    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Restauração Menor',2),('Lufada de Vento',2),('Aprimorar Atributo',2),('Passo Nebuloso',2),('Porta Dimensional',4),('Animar Mortos',3),('Invocar Dragão',5),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2),('Escuridão',2),('Convocar Relâmpagos',3),('Rajada Mística',0),('Bruxaria',1)]]
+    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Restauração Menor',2),('Lufada de Vento',2),('Aprimorar Atributo',2),('Passo Nebuloso',2),('Porta Dimensional',4),('Animar Mortos',3),('Invocar Dragão',5),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2),('Escuridão',2),('Convocar Relâmpagos',3),('Rajada Mística',0),('Bruxaria',1),('Braços de Hadar',1),('Assassino Fantasmagórico',4),('Transferência de Vida',3)]]
     T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=1,oculto=False,dados=k.get('dados',{}))
     mon={'desl':'9 m','at':{'for':16,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'1','ac':[{'n':'Garra','atk':'auto','a':'for','dano':'1d6+mod','td':'cortante','t':''}],'imuC':'Envenenado','pv':'60','ca':'12'}
     db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
@@ -196,6 +196,31 @@ with sync_playwright() as p:
     d=E(P,"JSON.stringify(([...MAPA.toks.values()].find(t=>(t.dados||{}).invMag==='Invocar Dragão')||{dados:{}}).dados.mon||null)")
     m=json.loads(d) or {}
     ok('Invocar Dragão: Espírito Dracônico com Dilacerar e sopro de fogo',not r and m.get('ca')==19 and any(a.get('sv')=='des' and a.get('td')=='Fogo' for a in m.get('ac',[])),(r,{k:m.get(k) for k in ('nome','ca','pv')},M2(P)[:150]))
+    # ---- magias que faltavam (20-mesa/061-magias-que-faltavam.js)
+    # Braços de Hadar: quem falha fica sem reações até o começo do próprio turno
+    E(P,"fechaJanela();apagaObjetos(salvaguardasPedidas().map(x=>x.id))");W(400)
+    E(P,"mudaFicha(f=>{f.conc=''})");limpa('tO');E(G,"(()=>{const t=MAPA.toks.get('tO'),a=MAPA.toks.get('tA');t.x=a.x+70;t.y=a.y;gravaMovimento(t)})()");W(500)
+    r=lancar('Braços de Hadar',['tO']);sid=falha('tO');e=efs(G,'tO')
+    ok('Braços de Hadar: quem falha fica sem reações',not r and any(x.get('n')=='Braços de Hadar' and x.get('sr') for x in e),(r,sid,e))
+    # Assassino Fantasmagórico: a falha na salvaguarda repetida causa o dano de novo
+    limpa('tO');r=lancar('Assassino Fantasmagórico',['tO']);sid=falha('tO');e=[x for x in efs(G,'tO') if x.get('n')=='Assassino Fantasmagórico']
+    ok('Assassino Fantasmagórico: desvantagem, repete SAB e guarda o dano repetido',not r and e and e[0].get('aa')==-1 and (e[0].get('rep') or {}).get('dn',{}).get('e')=='4d10',(r,sid,e))
+    if e:
+        E(G,"salvaDadosDoToken(MAPA.toks.get('tO'),{hp:60})");W(300)
+        E(G,"danoNaFalhaRepetida(MAPA.toks.get('tO'),efeitosDoToken(MAPA.toks.get('tO')).find(x=>x.n==='Assassino Fantasmagórico'))");W(700)
+        ok('Assassino Fantasmagórico: falhar de novo tira 4d10 psíquico',4<=60-E(G,"MAPA.toks.get('tO').dados.hp")<=40,E(G,"MAPA.toks.get('tO').dados.hp"))
+    # Transferência de Vida: Lia sofre o dano necrótico e o goblin recupera o dobro
+    E(P,"mudaFicha(f=>{f.conc='';f.pv.atual=calcula(f).pv})");E(G,"(()=>{const t=MAPA.toks.get('tG'),a=MAPA.toks.get('tA');t.x=a.x+140;t.y=a.y;gravaMovimento(t);salvaDadosDoToken(t,{hp:1,max:200,efs:undefined})})()");W(600)
+    pv0=E(P,"fichaAberta().pv.atual");r=lancar('Transferência de Vida',['tG']);W(900)
+    perdeu=pv0-E(P,"fichaAberta().pv.atual");ganhou=E(G,"MAPA.toks.get('tG').dados.hp")-1
+    ok('Transferência de Vida: você sofre o dano e o alvo recupera o dobro',not r and perdeu>=4 and ganhou==2*perdeu,(r,pv0,perdeu,ganhou))
+    # Globo de Invulnerabilidade: um ataque mágico contra quem está protegido nem é rolado
+    E(P,"window.__barra=barreiraContraMagia;barreiraContraMagia=t=>t&&t.id==='tO'?'Globo de Invulnerabilidade':'';window.__rolou=0;const _r2=rolaD20;rolaD20=function(l,b,x){if(x&&x.ataque)__rolou++;return _r2.apply(this,arguments)}")
+    limpa('tO');r=lancar('Raio Guiador',['tO']);W(300)
+    ok('Globo de Invulnerabilidade: o ataque mágico não atinge quem está dentro',not r and E(P,"__rolou")==0,(r,E(P,"__rolou"),M2(P)[:150]))
+    r=lancar('Raio Guiador',['tO','tG']);W(300)
+    ok('Globo de Invulnerabilidade: com outro alvo, o ataque segue só contra ele',not r and E(P,"__rolou")==1 and E(P,"[...MAPA.alvos]")==['tG'],(r,E(P,"__rolou"),E(P,"[...MAPA.alvos]")))
+    E(P,"barreiraContraMagia=__barra");W(200)
     P.screenshot(path=os.path.join(SAIDA,'magias_mesa.png'))
     ok('sem erros de pagina',not errs,errs)
     b.close()
