@@ -27,7 +27,7 @@ function cpLadoPvHTML(ficha, calculo) {
     const armadura = ficha.cp.armad[parte];
     return armadura && armadura.k ? armadura.pbAt : 0;
   };
-  const editar = RO
+  const editar = soLeitura
     ? ''
     : `<div class="fl-hp cplv-hp">
       <input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor` +
@@ -100,9 +100,9 @@ function cpLadoRecursosHTML(ficha, calculo) {
   const sorte = dados.at.sor - dados.sorUsada;
   const linhaSorte =
     `<div class="fl-rs"><span>Sorte</span><span class="fl-n">
-      ${RO ? '' : `<button data-a="cpSor" data-v="1" aria-label="Gastar 1 de Sorte">−</button>`}<b>${sorte}<i>/${dados.at.sor}</i>` +
+      ${soLeitura ? '' : `<button data-a="cpSor" data-v="1" aria-label="Gastar 1 de Sorte">−</button>`}<b>${sorte}<i>/${dados.at.sor}</i>` +
     `</b>
-      ${RO ? '' : `<button data-a="cpSor" data-v="0" aria-label="Repor a Sorte" title="Repor no começo da sessão">↺</button>`}</span>` +
+      ${soLeitura ? '' : `<button data-a="cpSor" data-v="0" aria-label="Repor a Sorte" title="Repor no começo da sessão">↺</button>`}</span>` +
     `</div>`;
   const linhaPapel = papel
     ? `<div class="fl-rs"><span title="${esc(papel.habTx)}">${esc(papel.hab)}</span>
@@ -140,7 +140,7 @@ function cpLadoEfeitosHTML(ficha) {
         .join(', ');
       const tempo = efeito.ate ? ` · ${Math.max(1, Math.round((efeito.ate - Date.now()) / 60000))} min` : '';
       const texto = efeito.fogo ? '🔥 Pegando fogo: 2 de dano por turno' : `${esc(efeito.n)}: ${mudancas}${tempo}`;
-      const tirar = RO ? '' : `<button class="x" data-a="cpEfeitoTira" data-i="${i}" aria-label="Tirar o efeito ${esc(efeito.n)}">✕</button>`;
+      const tirar = soLeitura ? '' : `<button class="x" data-a="cpEfeitoTira" data-i="${i}" aria-label="Tirar o efeito ${esc(efeito.n)}">✕</button>`;
       return `<div class="cpefx">${texto}${tirar}</div>`;
     })
     .join('');
@@ -148,8 +148,8 @@ function cpLadoEfeitosHTML(ficha) {
 }
 Object.assign(act, {
   cpEfeitoTira(botao) {
-    const ficha = F();
-    if (!ficha || !ehCpr(ficha) || RO) return;
+    const ficha = fichaAberta();
+    if (!ficha || !ehCpr(ficha) || soLeitura) return;
     const ativos = (ficha.cp.efx || []).filter(e => !e.ate || e.ate > Date.now());
     ativos.splice(+botao.dataset.i, 1);
     ficha.cp.efx = ativos;
@@ -160,7 +160,7 @@ Object.assign(act, {
 /* perícias em 2 colunas quando a barra lateral ocupa a esquerda (ou em tela média); 3 só quando sobra largura */
 function cpColunasDePericia() {
   /* no painel da ficha ao lado do mapa (estreito), uma coluna só */
-  if (typeof FR !== 'undefined' && FR.ab && view === 'sessao' && $('#fichaRapB')) return 1;
+  if (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab && view === 'sessao' && $('#fichaRapB')) return 1;
   const comBarra = matchMedia('(min-width:1180px)').matches;
   const media = matchMedia('(max-width:1000px)').matches;
   return comBarra || media ? 2 : 3;
@@ -215,11 +215,11 @@ function cpAplicaDano(ficha, valor, local, armaBranca) {
 
 Object.assign(act, {
   cpLadoPv(botao) {
-    if (RO) return;
+    if (soLeitura) return;
     const lado = botao.closest('.cplado');
     const valor = Math.max(0, +((lado && lado.querySelector('.fl-v')) || {}).value || 0);
     if (!valor) return;
-    const ficha = F();
+    const ficha = fichaAberta();
     if (botao.dataset.v === 'c') {
       ficha.pv.atual = Math.min(cpCalc(ficha).pv, (+ficha.pv.atual || 0) + valor);
       cpSalva(ficha);
@@ -228,7 +228,7 @@ Object.assign(act, {
     cpAplicaDano(ficha, valor, (lado.querySelector('.cplv-l') || {}).value || 'corpo', false);
   },
   cpLadoAbre() {
-    const ficha = F();
+    const ficha = fichaAberta();
     if (!ficha || !ehCpr(ficha)) return;
     modal(cpLadoHTML(ficha, cpCalc(ficha)));
   }

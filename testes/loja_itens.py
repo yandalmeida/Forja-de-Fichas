@@ -20,7 +20,7 @@ with sync_playwright() as p:
     L = E("(()=>{LOJA.lista=null;return itensDaLoja().map(x=>({n:x.n,cat:x.cat,en:x.en||'',pr:x.pr,kind:x.kind}))})()")
     nomes = {x['n'] for x in L}
     ok('Rede na loja, como arma', any(x['n'] == 'Rede' and x['cat'] == 'armas' and x['en'] == 'Net' for x in L))
-    ok('Rede na lista de armas para adicionar', E("WP.some(w=>w[0]==='Rede')"))
+    ok('Rede na lista de armas para adicionar', E("ARMAS_DND.some(w=>w[0]==='Rede')"))
     for n in ['Pá', 'Cavalo de montaria', 'Ferramentas de carpinteiro', 'Escada (3 m)', 'Lamparina', 'Pacote de Assaltante']:
         ok('loja tem: ' + n, any(n.lower() in x['n'].lower() for x in L), sorted(x['n'] for x in L if n.split()[0].lower() in x['n'].lower())[:6])
     eqs = [x for x in L if x['cat'] in ('equip', 'montarias')]

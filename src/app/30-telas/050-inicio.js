@@ -2,13 +2,14 @@
 const subOpts = (cl, sel, f) =>
   `<option value="">— escolher —</option>` +
   optsSelo(
-    Object.entries(R.SUB[cl] || {}).filter(([k, v]) => okPk(f, v) || k === sel),
+    Object.entries(REGRAS_DND.SUB[cl] || {}).filter(([k, v]) => pacoteLiberado(f, v) || k === sel),
     sel,
     f
   ) +
   `<option value="custom"${sel === 'custom' ? ' selected' : ''}>Outra / homebrew…</option>`;
-const subNome = (cl, sk, txt) => (sk && sk !== 'custom' && R.SUB[cl] && R.SUB[cl][sk] ? R.SUB[cl][sk].n : sk === 'custom' ? txt || '' : '');
-const classLine = f => f.classes.map(c => `${CL[c.c].n} ${c.n}`).join(' · ');
+const subNome = (cl, sk, txt) =>
+  sk && sk !== 'custom' && REGRAS_DND.SUB[cl] && REGRAS_DND.SUB[cl][sk] ? REGRAS_DND.SUB[cl][sk].n : sk === 'custom' ? txt || '' : '';
+const classLine = f => f.classes.map(c => `${CLASSES[c.c].n} ${c.n}`).join(' · ');
 let fichaQ = '';
 const fichaOrd = () => {
   try {
@@ -99,10 +100,10 @@ function vidaHTML(f, c) {
 function retPinta(L) {
   const el = $('#retorno');
   if (!el) return;
-  L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID && (ME ? f.dono === ME : !f.dono)));
+  L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID && (meuId ? f.dono === meuId : !f.dono)));
   const f = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
-  const mesaAberta = SES && SBuser && sesMundo(SES) === modoSis();
-  const botaoDaMesa = mesaAberta ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome || '')}</span></a>` : '';
+  const mesaAberta = SESSAO && usuarioLogado && sesMundo(SESSAO) === modoSis();
+  const botaoDaMesa = mesaAberta ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SESSAO.nome || '')}</span></a>` : '';
   el.hidden = !f && !mesaAberta;
   /* sem ficha neste sistema (o caso comum do mestre), a mesa aberta ainda ganha o botão de voltar */
   if (!f) {
@@ -120,13 +121,13 @@ function retPinta(L) {
 function renderHome() {
   brIni();
   const todas = fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID)),
-    meu = f => (ME ? f.dono === ME : !f.dono),
-    fora = ME && nuvemOk ? todas.filter(f => !f.dono) : [];
+    meu = f => (meuId ? f.dono === meuId : !f.dono),
+    fora = meuId && nuvemOk ? todas.filter(f => !f.dono) : [];
   const L0 = todas.filter(meu),
     q = semAc(fichaQ.trim()),
     ord = fichaOrd();
   const l = L0.filter(
-    f => !q || semAc([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [classLine(f), (spOf(f) || {}).n, (bgOf(f) || {}).n])].join(' ')).includes(q)
+    f => !q || semAc([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [classLine(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(q)
   ).sort(
     ord === 'nome'
       ? (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))
@@ -184,7 +185,9 @@ function renderHome() {
                 `<button` +
                 ` class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button>` +
                 (`<div class="fci">${avFicha(f)}<div><h3>${esc(f.nome || 'Sem nome')}</h3><div class="meta">` +
-                  (ehCpr(f) ? esc(cpLinha(f)) : esc(classLine(f)) + '<br>' + esc([(spOf(f) || {}).n, (bgOf(f) || {}).n].filter(Boolean).join(' · '))) +
+                  (ehCpr(f)
+                    ? esc(cpLinha(f))
+                    : esc(classLine(f)) + '<br>' + esc([(especieDe(f) || {}).n, (antecedenteDe(f) || {}).n].filter(Boolean).join(' · '))) +
                   `</div>`) +
                 `</div></div>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, c)}</div>`
               );

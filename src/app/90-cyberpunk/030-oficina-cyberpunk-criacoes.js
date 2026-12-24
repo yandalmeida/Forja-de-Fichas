@@ -1,4 +1,4 @@
-/* ---------- Oficina de Cyberpunk: criações guardadas em HB (tipos cpr_*), injetadas no catálogo CPR com chave hb_<id> ---------- */
+/* ---------- Oficina de Cyberpunk: criações guardadas em CRIACOES (tipos cpr_*), injetadas no catálogo CPR com chave hb_<id> ---------- */
 function cpHbInject() {
   if (!window.CPR) return;
   /* roda no carregamento, antes das constantes desta seção: só listas locais aqui */ const PER = [
@@ -19,7 +19,7 @@ function cpHbInject() {
   CPR.ITENS = (CPR.ITENS0 || []).slice();
   if (!CPR.QH0) CPR.QH0 = (CPR.QUICKHACKS || []).slice();
   CPR.QUICKHACKS = CPR.QH0.slice();
-  Object.values(HB).forEach(o => {
+  Object.values(CRIACOES).forEach(o => {
     if (!o || o.deleted || !String(o.tipo).startsWith('cpr_')) return;
     const k = 'hb_' + o.id,
       n = (o.nome || 'Sem nome').trim() + ' ✦';

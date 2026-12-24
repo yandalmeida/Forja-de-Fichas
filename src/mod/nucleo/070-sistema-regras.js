@@ -41,16 +41,16 @@ function feAcervo(f) {
       ja.add(k);
       L.push({ o, n, t, nv, q: semAc(o + ' ' + n) });
     };
-  for (const c in CL)
-    for (const k of ['', ...Object.keys(R.SUB[c] || {}).filter(k => okPk(f, R.SUB[c][k]))])
+  for (const c in CLASSES)
+    for (const k of ['', ...Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[c][k]))])
       for (let l = 1; l <= 20; l++)
-        (R.doNivel(c, l, k, f.sis) || []).forEach(t => {
+        (REGRAS_DND.doNivel(c, l, k, f.sis) || []).forEach(t => {
           if (t.sub || /^Aumento no Valor|^Dádiva Épica/.test(t.n) || (k && !t.de)) return;
-          add(CL[c].n + (t.de ? ' · ' + t.de : ''), t.n, t.t, l);
+          add(CLASSES[c].n + (t.de ? ' · ' + t.de : ''), t.n, t.t, l);
         });
-  const S = SPT(f);
+  const S = especiesDaEdicao(f);
   for (const e in S) {
-    const t = trOf({ ...f, especie: e });
+    const t = tracosDe({ ...f, especie: e });
     ((t && t.tr) || []).forEach(x => add('Espécie · ' + S[e].n, x[0], x[1], x[2] || ''));
   }
   return L;
@@ -76,7 +76,7 @@ function feAcervoLista() {
         : '<p class="mute">Nada encontrado.</p>');
 }
 function feAcervoModal(g) {
-  const f = F();
+  const f = fichaAberta();
   FAC = { g, L: feAcervo(f) };
   modal(
     `<h3>📖 Copiar do acervo</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Escolha uma característica de qualquer classe, subclasse` +

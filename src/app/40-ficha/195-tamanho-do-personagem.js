@@ -7,7 +7,7 @@
 function tamanhoDoPersonagemTx(f) {
   const escolhido = +f.tokTam;
   if (!escolhido) {
-    const especie = spOf(f);
+    const especie = especieDe(f);
     return (especie && especie.tam) || 'Médio';
   }
   const categoria = TAM_OP.find(([valor]) => valor === escolhido);
@@ -32,14 +32,14 @@ function tamanhoDoPersonagemHTML(id) {
 /* leva o tamanho da ficha para o token do jogador na mesa aberta (o mestre ainda pode mudar o token à mão) */
 function tamanhoSegueNaMesa(f) {
   const mesa = window;
-  if (!f || !SES || !SBuser || !MP.toks || typeof mesa.tokCols !== 'function') return;
-  const eu = sesMembros.find(m => m.user_id === SBuser.id);
+  if (!f || !SESSAO || !usuarioLogado || !MAPA.toks || typeof mesa.tokCols !== 'function') return;
+  const eu = sesMembros.find(m => m.user_id === usuarioLogado.id);
   if (!eu || eu.ficha_id !== f.id) return;
   const tam = tamTok(f);
   let mudou = false;
-  for (const t of MP.toks.values()) {
+  for (const t of MAPA.toks.values()) {
     // só o token do personagem; transformado (forma selvagem, Aumentar) guarda o tamanho de antes em dados.tamo
-    if (t.membro !== SBuser.id || +t.tam === tam || (t.dados && t.dados.tamo)) continue;
+    if (t.membro !== usuarioLogado.id || +t.tam === tam || (t.dados && t.dados.tamo)) continue;
     t.tam = tam;
     if (typeof mesa.mpSnap === 'function') mesa.mpSnap(t);
     mesa.tokCols(t.id, { tam, x: t.x, y: t.y });
@@ -50,7 +50,7 @@ function tamanhoSegueNaMesa(f) {
 
 Object.assign(act, {
   fichatam() {
-    const f = F();
+    const f = fichaAberta();
     if (f) modal(tamanhoDoPersonagemHTML(f.id));
   }
 });

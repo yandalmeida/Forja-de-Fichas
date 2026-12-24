@@ -39,7 +39,7 @@ function espEditHTML(h, inp, tog) {
     (`</div>${num('m', 'Deslocamento (m)')}${num('pv', 'PV extra por nível', '0')}${num('caBase', 'CA natural (base + DES)', '0 = não tem')}</div>
 ` +
       ` <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>`) +
-    (`</label><div class="mini">${MOVN.map(([k, n]) => num(k, n, '0')).join('')}</div>
+    (`</label><div class="mini">${TIPOS_DE_DESLOCAMENTO.map(([k, n]) => num(k, n, '0')).join('')}</div>
  <div class="chips" style="margin:6px 0">${tog('paira', null, '🪶 Pode pairar no ar', h.paira)}</div>
 ` +
       ` <label>Sentidos</label>`) +
@@ -54,15 +54,15 @@ function espEditHTML(h, inp, tog) {
     `<label for="hb-van">Vantagens fixas <span class="mute" style="font-weight:500">(uma por linha)</span>` +
     `</label><textarea id="hb-van" data-hb="van" style="min-height:60px" placeholder="salvaguardas contra amedrontado">${esc(h.van || '')}</textarea>` +
     (`</div>
- <label>Proficiência em perícias</label><div class="chips">${SK.map(([k, n]) => tog('sk', k, n, (h.sk || []).includes(k))).join('')}</div>
+ <label>Proficiência em perícias</label><div class="chips">${PERICIAS.map(([k, n]) => tog('sk', k, n, (h.sk || []).includes(k))).join('')}</div>
 ` +
       (` ` +
         (h.sis !== '2024'
           ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` +
             (`</label><div class="mini">` +
-              A.map(
+              ATRIBUTOS.map(
                 a =>
-                  `<div><label for="hb-asi-${a}">${AB[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` +
+                  `<div><label for="hb-asi-${a}">${SIGLA_DO_ATRIBUTO[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` +
                   ` value="${+(h.asi || {})[a] || 0}">` +
                   `</div>`
               ).join('') +
@@ -102,14 +102,14 @@ function espEditHTML(h, inp, tog) {
                 .map(([k, n]) => `<option value="${k}"${t.u === k ? ' selected' : ''}>${n}</option>`)
                 .join('')}</select>` +
               (`</div><div><label>Atributo</label><select data-hbl="emag.${i}.ab"><option value="">Da classe</option>` +
-                ['int', 'sab', 'car'].map(a => `<option value="${a}"${t.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+                ['int', 'sab', 'car'].map(a => `<option value="${a}"${t.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
                 `</select>`) +
               `</div></div></div>`
           )
           .join('') +
         `
 `) +
-      ` <datalist id="hb-maglist">${MG.lista
+      ` <datalist id="hb-maglist">${MAGIAS_DND.lista
         .slice(0, 600)
         .map(x => `<option value="${esc(x.n)}">`)
         .join('')}</datalist>
@@ -150,18 +150,18 @@ function espEditHTML(h, inp, tog) {
   );
 }
 function renderHbe() {
-  if (hbe.tipo === 'item') return ieAbre(hbe, false);
-  if (hbe.tipo === 'arma') return eqAbre({ ...eqArma(hbe, 'hb'), mundo: hbe.mundo });
-  if (hbe.tipo === 'armd') return eqAbre({ ...eqArmd(hbe), mundo: hbe.mundo });
+  if (criacaoAberta.tipo === 'item') return ieAbre(criacaoAberta, false);
+  if (criacaoAberta.tipo === 'arma') return eqAbre({ ...eqArma(criacaoAberta, 'hb'), mundo: criacaoAberta.mundo });
+  if (criacaoAberta.tipo === 'armd') return eqAbre({ ...eqArmd(criacaoAberta), mundo: criacaoAberta.mundo });
   tiposDoModo();
-  const sw = ehHbSw(hbe);
-  const h = hbe,
+  const sw = ehHbSw(criacaoAberta);
+  const h = criacaoAberta,
     inp = (k, lab, o = {}) =>
       `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" value="${esc(h[k] ?? '')}"` +
       `${o.n ? ' type="number" inputmode="numeric"' : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>` +
       `</div>`;
   const tog = (k, v, lab, on) => `<button class="chip ${on ? 'on' : ''}" data-a="hbtog" data-k="${k}"${v !== null ? ` data-v="${v}"` : ''}>${lab}</button>`;
-  let x = `<h3>${HB[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
+  let x = `<h3>${CRIACOES[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
   if (h.tipo === 'sub') {
     x +=
       `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opts(sw ? swClasses() : classesDnd(), h.classe)}</select>` +
@@ -212,11 +212,11 @@ function renderHbe() {
     x += espEditHTML(h, inp, tog);
   } else if (h.tipo === 'tal') {
     x +=
-      `<div><label for="hb-cat">Categoria</label><select id="hb-cat" data-hb="cat">${Object.entries(CATN)
+      `<div><label for="hb-cat">Categoria</label><select id="hb-cat" data-hb="cat">${Object.entries(CATEGORIA_DE_TALENTO)
         .map(([k, n]) => `<option value="${k}"${h.cat === k ? ' selected' : ''}>${n}</option>`)
         .join('')}</select>` +
       `</div>
-  <div><label>Dá +1 em (o jogador escolhe um)</label><div class="chips">${A.map(a => tog('a', a, AN[a], h.a.includes(a))).join('')}</div>` +
+  <div><label>Dá +1 em (o jogador escolhe um)</label><div class="chips">${ATRIBUTOS.map(a => tog('a', a, NOME_DO_ATRIBUTO[a], h.a.includes(a))).join('')}</div>` +
       `</div>
   <div><label>Efeitos automáticos</label><div class="chips">${tog('ini', null, 'Soma proficiência na iniciativa', h.ini)}</div>` +
       (`</div>
@@ -262,11 +262,11 @@ function renderHbe() {
         `  <div>`) +
       `<label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>${(() => {
         h.ef = h.ef || {};
-        EFT = h.ef;
+        efeitoEditado = h.ef;
         return efEdHTML(h.ef);
       })()}`;
   } else if (h.tipo === 'bg') {
-    const ori = Object.entries(TL.T)
+    const ori = Object.entries(TALENTOS_E_ITENS.T)
       .filter(([k, t]) => t.cat === 'origem')
       .sort((a, b) => a[1].n.localeCompare(b[1].n));
     x +=
@@ -283,10 +283,10 @@ function renderHbe() {
   ` +
         (h.sis !== '2014'
           ? `<div><label>Atributos que ele aumenta no 2024 (${h.a.length}/3)</label><div class="chips">` +
-            A.map(
+            ATRIBUTOS.map(
               a =>
                 `<button class="chip ${h.a.includes(a) ? 'on' : ''}" data-a="hbtog" data-k="a" data-v="${a}" ` +
-                `${!h.a.includes(a) && h.a.length >= 3 ? 'disabled' : ''}>${AN[a]}</button>`
+                `${!h.a.includes(a) && h.a.length >= 3 ? 'disabled' : ''}>${NOME_DO_ATRIBUTO[a]}</button>`
             ).join('') +
             `</div>` +
             (`</div>
@@ -302,10 +302,10 @@ function renderHbe() {
 ` +
         `  <div>`) +
       (`<label>Perícias (${h.sk.length}/2)</label><div class="chips">` +
-        ALLSK.map(
+        TODAS_AS_PERICIAS.map(
           k =>
             `<button class="chip ${h.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk" data-v="${k}" ` +
-            `${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${SKN[k]}</button>`
+            `${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
         ).join('') +
         `</div>`) +
       `</div>
@@ -347,7 +347,7 @@ function renderHbe() {
   }
   x +=
     `<p id="hberr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:space-between">` +
-    (HB[h.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
+    (CRIACOES[h.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
     `<span` +
     ` class="row">` +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="hbsave">Salvar</button>` +

@@ -10,8 +10,8 @@ const DIAS = { dom: 'Dom', seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 
 const FONTES_TX = { oficiais: 'Só fontes oficiais', todas: 'Todas as fontes, com conteúdo da Oficina' };
 
 async function carregaVitrine() {
-  if (!SB || !SBuser) return;
-  const [mesas, pedidos] = await Promise.all([SB.rpc('mesas_publicas'), SB.rpc('pedidos_das_minhas_mesas')]);
+  if (!SUPABASE || !usuarioLogado) return;
+  const [mesas, pedidos] = await Promise.all([SUPABASE.rpc('mesas_publicas'), SUPABASE.rpc('pedidos_das_minhas_mesas')]);
   vitrine.lista = mesas.error ? [] : mesas.data || [];
   vitrine.pedidos = pedidos.error ? [] : pedidos.data || [];
 }
@@ -76,7 +76,7 @@ function filtraMesas(lista, filtro) {
 
 /* bloco da página principal: até 6 mesas com vaga */
 function mesasAbertasHTML() {
-  if (!SB || !SBuser) return '';
+  if (!SUPABASE || !usuarioLogado) return '';
   if (vitrine.lista === null) {
     carregaVitrine().then(() => view === 'hub' && !$('#modalroot .modal') && desenhaHub());
     return '';
@@ -169,7 +169,7 @@ function detalheHTML(m) {
 }
 
 async function anuncioHTML(sessaoId) {
-  const resposta = await SB.from('sessoes').select('id,nome,publica,vagas,entrada,anuncio').eq('id', sessaoId).maybeSingle();
+  const resposta = await SUPABASE.from('sessoes').select('id,nome,publica,vagas,entrada,anuncio').eq('id', sessaoId).maybeSingle();
   const s = resposta.data;
   if (!s) return '<p>Não deu para abrir o anúncio desta mesa.</p>';
   const a = anuncioDe(s);
@@ -217,7 +217,7 @@ async function salvaAnuncio() {
     descricao: valor('#an-desc') || undefined
   };
   const mudanca = { publica: $('#an-pub').checked, vagas: valor('#an-vagas') ? +valor('#an-vagas') : null, entrada: valor('#an-entrada'), anuncio };
-  const resposta = await SB.from('sessoes').update(mudanca).eq('id', valor('#an-id'));
+  const resposta = await SUPABASE.from('sessoes').update(mudanca).eq('id', valor('#an-id'));
   if (resposta.error) return ($('#an-aviso').textContent = 'Não deu para salvar o anúncio.');
   closeModal();
   avisoHub(mudanca.publica ? 'Mesa anunciada! Ela aparece em "Mesas abertas".' : 'Anúncio salvo. A mesa continua privada.');
@@ -229,7 +229,7 @@ async function salvaAnuncio() {
 async function entraNaMesa(anuncioId) {
   const mesa = (vitrine.lista || []).find(m => m.anuncio_id === anuncioId);
   const mensagem = $('#ms-msg') ? $('#ms-msg').value : null;
-  const resposta = await SB.rpc('pedir_mesa', { p_anuncio: anuncioId, p_mensagem: mensagem });
+  const resposta = await SUPABASE.rpc('pedir_mesa', { p_anuncio: anuncioId, p_mensagem: mensagem });
   if (resposta.error) return ($('#ms-aviso').textContent = resposta.error.message || 'Não deu para pedir agora.');
   if (resposta.data.estado === 'pedido') {
     if (mesa) mesa.meu_pedido = 'pedido';
@@ -272,13 +272,13 @@ Object.assign(act, {
   },
   async mesadesiste(b) {
     const mesa = (vitrine.lista || []).find(m => m.anuncio_id === b.dataset.v);
-    await SB.rpc('desistir_mesa', { p_anuncio: b.dataset.v });
+    await SUPABASE.rpc('desistir_mesa', { p_anuncio: b.dataset.v });
     if (mesa) mesa.meu_pedido = null;
     closeModal();
     desenhaHub();
   },
   async mesaresponde(b) {
-    const resposta = await SB.rpc('responder_pedido_mesa', { p_sessao: b.dataset.v, p_user: b.dataset.k, p_aceita: b.dataset.ok === '1' });
+    const resposta = await SUPABASE.rpc('responder_pedido_mesa', { p_sessao: b.dataset.v, p_user: b.dataset.k, p_aceita: b.dataset.ok === '1' });
     if (resposta.error) avisoHub(resposta.error.message || 'Não deu para responder.');
     await carregaVitrine();
     desenhaHub();

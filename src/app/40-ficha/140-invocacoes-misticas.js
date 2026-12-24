@@ -5,7 +5,7 @@ function invBruxo(f) {
 function invPk(f, x) {
   if (x.pk === 'phb') return true;
   if (f.sis === 'hb') return true;
-  return okPk(f, { pk: x.pk }, true) || okPk(f, { pk: x.pk + '14' }, true);
+  return pacoteLiberado(f, { pk: x.pk }, true) || pacoteLiberado(f, { pk: x.pk + '14' }, true);
 }
 function invOf(f) {
   const I = window.INV || {};
@@ -52,7 +52,7 @@ function invHTML(f, c) {
       m =>
         +m.nv === 0 &&
         (() => {
-          const d = MG.porNome[String(m.nome).toLowerCase()] || (m.def ? { dado: m.def.dado } : null);
+          const d = MAGIAS_DND.porNome[String(m.nome).toLowerCase()] || (m.def ? { dado: m.def.dado } : null);
           return d && (d.dado || LAMX[String(m.nome).toLowerCase()]);
         })()
     )

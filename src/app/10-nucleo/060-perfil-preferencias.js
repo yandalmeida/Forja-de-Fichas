@@ -2,11 +2,11 @@
    {tema:{modo,cor,hex,fundo,fonte}, texto, tam, ef:{brasas,fx,calmo}, foto, dono, updatedAt}
    Fica no aparelho e, com conta, num registro próprio de cada usuário (kind 'perfil'), lido só por ele. */
 const PF_K = 'forja.perfil';
-let PF = {};
+let PERFIL = {};
 try {
-  PF = JSON.parse(localStorage.getItem(PF_K)) || {};
+  PERFIL = JSON.parse(localStorage.getItem(PF_K)) || {};
 } catch (e) {}
-if (typeof PF !== 'object' || Array.isArray(PF)) PF = {};
+if (typeof PERFIL !== 'object' || Array.isArray(PERFIL)) PERFIL = {};
 let pfT = 0;
 const PF_TAM = [
   ['.9', 'Pequeno'],

@@ -14,7 +14,7 @@ function tabLinhas(h) {
 }
 const DIN = { exp: null, expK: '', raf: 0, key: '' };
 function minhaFicha() {
-  const fid = (sesMembros.find(m => m.user_id === SBuser.id) || {}).ficha_id;
+  const fid = (sesMembros.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
   return fid && fichas[fid] ? fichas[fid] : null;
 }
 /* ---------- tipos de dano e defesas ----------
@@ -108,7 +108,7 @@ function ignDe(f, o = {}) {
       S.add('^' + n);
     });
   (f.tl || []).forEach(x => {
-    const d = TL.T[x.k] || {},
+    const d = TALENTOS_E_ITENS.T[x.k] || {},
       n = d.n || x.n || '';
     if (/^Adepto Elemental/i.test(n)) return;
     if (/^Envenenador/i.test(n)) S.add('veneno');
@@ -119,9 +119,9 @@ function ignDe(f, o = {}) {
     feitosDe(f).forEach(x => le(x.t));
   } catch (e) {}
   (f.itens || []).forEach(x => {
-    if (x.eq && !(itReq(x) && !x.sint)) le([x.obs, (TL.I[x.k] || {}).r].filter(Boolean).join('. '));
+    if (x.eq && !(itReq(x) && !x.sint)) le([x.obs, (TALENTOS_E_ITENS.I[x.k] || {}).r].filter(Boolean).join('. '));
   });
-  if (o.w) le([o.w.obs, (TL.I[o.w.k] || {}).r].filter(Boolean).join('. '));
+  if (o.w) le([o.w.obs, (TALENTOS_E_ITENS.I[o.w.k] || {}).r].filter(Boolean).join('. '));
   return S.size ? '!' + [...S].join(',') : '';
 }
 /* separa uma expressão por tipo: "1d8+1d6+3" com "cortante e fogo" → [[1d8+3,cortante],[1d6,fogo]] */
@@ -234,15 +234,15 @@ function defFicha(f) {
       vis.add(ch);
       L.push({ ...o, k, n, t, on: o.fur !== undefined ? o.fur : e.on !== undefined ? !!e.on : !o.sit });
     };
-  const T = trOf(f) || {},
-    sp = spOf(f);
+  const T = tracosDe(f) || {},
+    sp = especieDe(f);
   {
     const r = resEsp(f, T).flatMap(tiposDe),
       i = [...(T.imu || []), ...((tfAtiva(f) || {}).imu || [])].flatMap(tiposDe);
     if (r.length) add('esp.r', sp.n, { tp: 'res', t: [...new Set(r)] });
     if (i.length) add('esp.i', sp.n, { tp: 'imu', t: [...new Set(i)] });
   }
-  const lv = nvF(f),
+  const lv = nivelDaFicha(f),
     fur = !!(f.dmgX || {}).furia;
   // Fúria do Selvagem, Urso (bárbaro do Coração Selvagem): resistência a tudo menos energia, necrótico, psíquico e radiante
   if (fur && f.feraFuria === 'urso')
@@ -257,11 +257,11 @@ function defFicha(f) {
   (T.tr || []).forEach(x => {
     if (x[2] > lv) return;
     const k = 'e:' + f.especie + ':' + x[0];
-    if (feDe(f, k).off) return;
+    if (edicaoDaCaracteristica(f, k).off) return;
     const tx = (f.txt || {})[k];
     defTexto(tx != null ? tx : x[1]).forEach((o, j) => {
       const ja = L.find(z => z.k === (o.tp === 'res' ? 'esp.r' : 'esp.i'));
-      if (o.t.length && !(ja && o.t.every(n => ja.t.includes(n)))) add('tr.' + k + j, feDe(f, k).n || x[0], o);
+      if (o.t.length && !(ja && o.t.every(n => ja.t.includes(n)))) add('tr.' + k + j, edicaoDaCaracteristica(f, k).n || x[0], o);
     });
   });
   (f.classes || []).forEach(x => {
@@ -284,7 +284,7 @@ function defFicha(f) {
     if (z && feVale(f, z)) defTexto(z.t).forEach((o, j) => add('ft.' + semAc(z.n) + j, z.n, o));
   });
   (f.tl || []).forEach(t => {
-    const d = TL.T[t.k];
+    const d = TALENTOS_E_ITENS.T[t.k];
     defTexto(t.rx != null ? t.rx : d && d.r).forEach((o, j) => add('tl.' + t.k + j, (d && d.n) || t.n, o));
   });
   const item = (x, n, fx, tx, k) => {
@@ -295,14 +295,14 @@ function defFicha(f) {
     defTexto(tx).forEach((o, j) => add(k + j, n, o));
   };
   (f.itens || []).forEach(x => {
-    const d = TL.I[x.k] || {};
-    if (x.eq && !(itReq(x) && !x.sint)) item(x, x.n, itFx(x), [x.obs, d.r].filter(Boolean).join('. '), 'it.' + semAc(x.n));
+    const d = TALENTOS_E_ITENS.I[x.k] || {};
+    if (x.eq && !(itReq(x) && !x.sint)) item(x, x.n, efeitosDoItem(x), [x.obs, d.r].filter(Boolean).join('. '), 'it.' + semAc(x.n));
   });
   (f.armas || []).forEach(a => {
-    if (a.ativa !== false && sOk(a)) item(a, a.nome, a.fx, a.obs, 'ar.' + semAc(a.nome));
+    if (a.ativa !== false && itemFunciona(a)) item(a, a.nome, a.fx, a.obs, 'ar.' + semAc(a.nome));
   });
   defUso(f).forEach(d => {
-    if (sOk(d)) item(d, d.n, d.fx, d.obs, 'df.' + semAc(d.n));
+    if (itemFunciona(d)) item(d, d.n, d.fx, d.obs, 'df.' + semAc(d.n));
   });
   if (f.resX) add('resx', 'Anotadas na ficha', { tp: 'res', t: tiposDe(f.resX) });
   (f.defM || []).forEach(o => add('m.' + o.id, o.n || 'Criada por você', { tp: o.tp, t: o.t || [], nm: o.nm, man: o.id }));
@@ -372,7 +372,7 @@ function danoCalc(L, tipo, v) {
 }
 /* Mestre em Armadura Pesada: só dano físico, vestindo armadura pesada */
 function redPesada(f, c, tipo) {
-  const a = ARM[f.armadura];
+  const a = ARMADURAS[f.armadura];
   if (!a || a[2] !== 'p') return 0;
   const q = tipoLe(tipo);
   if (!q.p.length || !q.p.every(x => TP_FIS.includes(x[0]))) return 0;
@@ -390,7 +390,7 @@ const DEF_N = { res: 'Resistência', imu: 'Imunidade', vul: 'Vulnerabilidade' },
 function defPainel(f) {
   const L = defFicha(f),
     on = L.filter(x => x.on && x.t.length),
-    ro = RO && f.id === RO_ID,
+    ro = soLeitura && f.id === RO_ID,
     res = k => [...new Set(on.filter(x => x.tp === k).map(x => defTp(x) + (x.nm ? ' não mágico' : '') + (x.sp ? ' de magias' : '')))].join(', ');
   const resumo = ['res', 'imu', 'vul']
     .filter(res)

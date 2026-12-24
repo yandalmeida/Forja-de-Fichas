@@ -102,7 +102,7 @@ function geradorHTML() {
   );
 }
 function abrirGerador() {
-  if (!SES || !SES.souMestre) return;
+  if (!SESSAO || !SESSAO.souMestre) return;
   modal(geradorHTML());
 }
 /* encontros prontos: grupos que fazem sentido em Night City, com os inimigos do livro e os da Forja */
@@ -162,7 +162,7 @@ async function porNoMapa(modelosParaPor, escondidos) {
   for (let i = 0; i < modelosParaPor.length; i++) {
     const modelo = modelosParaPor[i];
     const ok = await mpNovoTok({
-      dono: SBuser.id,
+      dono: usuarioLogado.id,
       nome: (modelo.n + ' · ' + apelidos[i % apelidos.length]).slice(0, 40),
       cor: '#ff3355',
       tam: 1,
@@ -229,8 +229,8 @@ function editorHTML(token) {
   );
 }
 function abrirEditor(idDoToken) {
-  const token = MP.toks.get(idDoToken);
-  if (!token || !SES || !SES.souMestre) return;
+  const token = MAPA.toks.get(idDoToken);
+  if (!token || !SESSAO || !SESSAO.souMestre) return;
   modal(editorHTML(token));
 }
 /* lê o formulário; número vazio fica de fora (não apaga o que o token tinha) */
@@ -273,7 +273,7 @@ function lerEditor() {
   return valores;
 }
 async function salvarToken(idDoToken) {
-  const token = MP.toks.get(idDoToken);
+  const token = MAPA.toks.get(idDoToken);
   if (!token) return null;
   const valores = lerEditor();
   const antes = token.dados || {};
@@ -314,8 +314,8 @@ function pbInteira(dados) {
 
 /* cópia do inimigo ao lado dele, com PV cheio, munição cheia e outro apelido (as mudanças feitas no editor vão junto) */
 async function duplicar(idDoToken) {
-  const token = MP.toks.get(idDoToken);
-  if (!token || !SES || !SES.souMestre) return;
+  const token = MAPA.toks.get(idDoToken);
+  if (!token || !SESSAO || !SESSAO.souMestre) return;
   const dados = clone(token.dados || {});
   if (dados.max) dados.hp = dados.max;
   dados.temp = 0;
@@ -327,15 +327,15 @@ async function duplicar(idDoToken) {
   ['crit', 'efs', 'mont', 'net', 'forma'].forEach(chave => delete dados[chave]);
   dados.armas = (dados.armas || []).map(arma => (arma.cap ? { ...arma, mun: arma.cap } : arma));
   const base = String(mpInfo(token).nome || 'Inimigo').split(' · ')[0];
-  const usados = new Set([...MP.toks.values()].map(t => String(t.nome || '')));
+  const usados = new Set([...MAPA.toks.values()].map(t => String(t.nome || '')));
   const apelido = [...APELIDOS].sort(() => Math.random() - 0.5).find(a => !usados.has(base + ' · ' + a)) || String(usados.size);
   const celula = mpCel();
   const ok = await mpNovoTok({
-    dono: SBuser.id,
+    dono: usuarioLogado.id,
     nome: (base + ' · ' + apelido).slice(0, 40),
     cor: token.cor || '#ff3355',
-    img: token.img || (MP.imgs && MP.imgs[token.id]) || null,
-    img2: token.img2 || (MP.imgs2 && MP.imgs2[token.id]) || null,
+    img: token.img || (MAPA.imgs && MAPA.imgs[token.id]) || null,
+    img2: token.img2 || (MAPA.imgs2 && MAPA.imgs2[token.id]) || null,
     tam: +token.tam || 1,
     oculto: !!token.oculto,
     x: token.x + celula * (+token.tam || 1),
@@ -349,7 +349,7 @@ async function duplicar(idDoToken) {
 function guardarNaOficina(valores, dadosDoToken) {
   const id = uid();
   const pb = pbInteira({ ...(dadosDoToken || {}), ca: valores.ca, cab: valores.cab });
-  HB[id] = {
+  CRIACOES[id] = {
     id,
     tipo: 'cpr_pnj',
     nome: String(valores.nome || 'Inimigo').split(' · ')[0],
@@ -405,7 +405,7 @@ Object.assign(act, {
   async cpeOficina(botao) {
     const valores = await salvarToken(botao.dataset.v);
     if (!valores) return;
-    const token = MP.toks.get(botao.dataset.v);
+    const token = MAPA.toks.get(botao.dataset.v);
     const dados = (token && token.dados) || {};
     /* as armas já gravadas no token têm as etiquetas que o formulário não mostra */
     guardarNaOficina({ ...valores, armas: dados.armas && dados.armas.length ? dados.armas : valores.armas }, dados);

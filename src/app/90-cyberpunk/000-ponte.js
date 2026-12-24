@@ -116,11 +116,11 @@ function cyberpunkChama(nome, args) {
 }
 /* a ficha avisa que está carregando e só se desenha se a pessoa ainda estiver nela quando o módulo chegar */
 function cpRenderFicha() {
-  const alvo = FR.ab ? $('#fichaRapB') : $('#v-ficha');
+  const alvo = FICHA_RAPIDA.ab ? $('#fichaRapB') : $('#v-ficha');
   const aviso = texto => {
     if (alvo) alvo.innerHTML = `<div class="card"><p class="mute" style="margin:0">${texto}</p></div>`;
   };
-  const aindaNaFicha = () => (view === 'ficha' || FR.ab) && F() && ehCpr(F());
+  const aindaNaFicha = () => (view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && ehCpr(fichaAberta());
   aviso('Carregando o conteúdo do Cyberpunk…');
   carregaCyberpunk().then(
     () => aindaNaFicha() && renderFicha(),

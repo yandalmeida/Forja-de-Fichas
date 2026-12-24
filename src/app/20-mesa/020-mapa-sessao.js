@@ -1,29 +1,29 @@
 /* ================= MAPA DA SESSÃO ================= */
-const MP = {};
-const MO = { m: new Map(), off: false, last: 0 };
-const DIA = { q: '', id: '', ed: null, tx: new Map(), car: '' },
-  ENC = { sis: '', pcs: null, L: [], q: '', id: '', nome: '' };
+const MAPA = {};
+const OBJETOS_DA_MESA = { m: new Map(), off: false, last: 0 };
+const DIARIO = { q: '', id: '', ed: null, tx: new Map(), car: '' },
+  ENCONTRO = { sis: '', pcs: null, L: [], q: '', id: '', nome: '' };
 let chatPara = '';
 function mpReset() {
-  MP.and = '';
-  MP.fogB = '';
+  MAPA.and = '';
+  MAPA.fogB = '';
   ANDI.clear();
   DIN.mem && DIN.mem.clear();
-  Object.assign(DIA, { q: '', id: '', ed: null, car: '' });
-  DIA.tx.clear();
-  Object.assign(ENC, { sis: '', pcs: null, L: [], q: '', id: '', nome: '' });
+  Object.assign(DIARIO, { q: '', id: '', ed: null, car: '' });
+  DIARIO.tx.clear();
+  Object.assign(ENCONTRO, { sis: '', pcs: null, L: [], q: '', id: '', nome: '' });
   chatPara = '';
   sfxFecha();
   sfxPara(true);
-  SFX.prev = [];
-  SFX.L = null;
-  MP.rq = null;
+  SONS.prev = [];
+  SONS.L = null;
+  MAPA.rq = null;
   mpUnsub();
-  MO.m = new Map();
-  MO.off = false;
-  MO.last = 0;
-  MO.vez = undefined;
-  Object.assign(MP, {
+  OBJETOS_DA_MESA.m = new Map();
+  OBJETOS_DA_MESA.off = false;
+  OBJETOS_DA_MESA.last = 0;
+  OBJETOS_DA_MESA.vez = undefined;
+  Object.assign(MAPA, {
     meta: null,
     img: null,
     toks: new Map(),
@@ -51,7 +51,7 @@ function mpReset() {
     fogAb: false,
     fogFer: { m: 'rev', f: 'pin', r: 1 },
     fd: null,
-    v2: MP.v2,
+    v2: MAPA.v2,
     trava: (() => {
       try {
         return localStorage.mpTrava === '1';
@@ -62,19 +62,19 @@ function mpReset() {
   });
 }
 const MP_DEF = { w: 1500, h: 1050, grade: { on: true, cel: 70, ox: 0, oy: 0, m: 1.5, cor: 'escura' } };
-const mpG = () => {
-  const g = { ...MP_DEF.grade, ...((MP.meta && MP.meta.grade) || {}) };
-  if (SES && sesCpr(SES) && +g.m === 1.5) g.m = 2;
+const gradeDoMapa = () => {
+  const g = { ...MP_DEF.grade, ...((MAPA.meta && MAPA.meta.grade) || {}) };
+  if (SESSAO && sesCpr(SESSAO) && +g.m === 1.5) g.m = 2;
   return g;
 };
-const mpCel = () => Math.max(5, +mpG().cel || 70);
-const mpPode = t => !!(SES && (SES.souMestre || t.dono === SBuser.id));
+const mpCel = () => Math.max(5, +gradeDoMapa().cel || 70);
+const mpPode = t => !!(SESSAO && (SESSAO.souMestre || t.dono === usuarioLogado.id));
 const okImg = u => (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '');
 const mpFC = {};
 function mpFicha(u) {
   const m = sesMembros.find(x => x.user_id === u);
   if (!m) return {};
-  const loc = SBuser && u === SBuser.id && m.ficha_id && fichas[m.ficha_id] && !fichas[m.ficha_id].deleted ? fichas[m.ficha_id] : null,
+  const loc = usuarioLogado && u === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id] && !fichas[m.ficha_id].deleted ? fichas[m.ficha_id] : null,
     src = loc || m.ficha;
   if (!src) return { m };
   const k = (loc ? 'L' : '') + (src.updatedAt || 0) + ':' + (src.id || '');
@@ -83,7 +83,7 @@ function mpFicha(u) {
     c = null;
   try {
     f = norm(clone(src));
-    if (ehCpr(f) !== sesCpr(SES)) f = null;
+    if (ehCpr(f) !== sesCpr(SESSAO)) f = null;
     else if (ehCpr(f)) {
       c = cpCalc(f);
       const A = f.cp.armad;
@@ -97,12 +97,12 @@ function mpFicha(u) {
 /* ---- montaria: o vínculo fica só no cavaleiro (dados.mont = id da montaria); o lado da montaria é deduzido ---- */
 const montDe = t => {
   const id = t && t.dados && t.dados.mont,
-    m = id && MP.toks.get(id);
+    m = id && MAPA.toks.get(id);
   return m && m !== t ? m : null;
 };
 const cavDe = m => {
   if (!m) return null;
-  for (const t of MP.toks.values()) if (t !== m && t.dados && t.dados.mont === m.id) return t;
+  for (const t of MAPA.toks.values()) if (t !== m && t.dados && t.dados.mont === m.id) return t;
   return null;
 };
 const montImgDe = r => {
@@ -120,10 +120,10 @@ function mpInfo(t) {
     f = F_.f,
     c = F_.c,
     d = t.dados || {},
-    f2 = !!(d.forma && (MP.imgs2[t.id] || d.nome2 || (f && f.tokImg2)));
+    f2 = !!(d.forma && (MAPA.imgs2[t.id] || d.nome2 || (f && f.tokImg2)));
   const cd_ = (F_.m && F_.m.card) || {},
     nome0 = t.nome || (f && f.nome) || cd_.nome || (F_.m && F_.m.nick) || 'Token',
-    img0 = okImg(t.membro ? (f && (tokPvEst(f, c) || {}).img) || (f && (f.tokImg || f.foto)) || MP.imgs[t.id] || cd_.foto : MP.imgs[t.id]);
+    img0 = okImg(t.membro ? (f && (tokPvEst(f, c) || {}).img) || (f && (f.tokImg || f.foto)) || MAPA.imgs[t.id] || cd_.foto : MAPA.imgs[t.id]);
   const cpv = !f && cd_.pv && +cd_.pv.m ? cd_.pv : null,
     pv =
       f && c
@@ -161,7 +161,7 @@ function mpInfo(t) {
   return {
     nome: f2 && d.nome2 ? d.nome2 : nome0,
     nome0,
-    img: imgM || (f2 && (MP.imgs2[t.id] || (f && f.tokImg2)) ? okImg(MP.imgs2[t.id] || f.tokImg2) : img0),
+    img: imgM || (f2 && (MAPA.imgs2[t.id] || (f && f.tokImg2)) ? okImg(MAPA.imgs2[t.id] || f.tokImg2) : img0),
     cor: t.cor || (f && (anelCor(f) || temaCor(f))) || '#b3263a',
     anel: (f && f.tokAnel) || null,
     pv,
@@ -206,7 +206,7 @@ const MP_COND = [
   ['morto', '💀', 'Morto']
 ];
 /* condições que a mesa oferece: as do 5e, mais Chocado na mesa de SW5e */
-const condsDoSistema = () => MP_COND.filter(c => c[0] !== 'chocado' || (SES && sesMundo(SES) === 'sw5e'));
+const condsDoSistema = () => MP_COND.filter(c => c[0] !== 'chocado' || (SESSAO && sesMundo(SESSAO) === 'sw5e'));
 const TAM_OP = [
     [0.5, 'Miúdo'],
     [1, 'Pequeno/Médio'],
@@ -220,7 +220,7 @@ let TAMX = null; // controle que está em "Personalizado" mesmo com valor igual 
 const tamFmt = v => String(Math.round(v * 100) / 100).replace('.', ',');
 const tamNome = v => (TAM_OP.find(x => x[0] === +v) || [0, 'Personalizado (' + tamFmt(+v) + ')'])[1];
 const tamDica = v => {
-  const m = (SES && MP.meta && +mpG().m) || 1.5;
+  const m = (SESSAO && MAPA.meta && +gradeDoMapa().m) || 1.5;
   return tamFmt(v) + (v === 1 ? ' quadrado' : ' quadrados') + ' de lado · ' + tamFmt(v * m) + ' m';
 };
 /* pre = opção vazia do começo ([valor, rótulo]); chave = lembra a escolha quando a tela é refeita */

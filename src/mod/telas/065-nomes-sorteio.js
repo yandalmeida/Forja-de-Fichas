@@ -119,6 +119,6 @@ const NOMES_PARA_SORTEAR = {
 };
 function nomeSorteado(modo) {
   const L = NOMES_PARA_SORTEAR[modo] || NOMES_PARA_SORTEAR.dnd,
-    um = lista => lista[rnd(lista.length) - 1];
+    um = lista => lista[sorteiaFace(lista.length) - 1];
   return um(L.nomes) + ' ' + um(L.sobrenomes);
 }

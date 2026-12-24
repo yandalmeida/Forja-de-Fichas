@@ -27,7 +27,7 @@ function cpVeicModalHTML() {
       : '';
   const chips =
     daFicha +
-    (SES && SES.souMestre
+    (SESSAO && SESSAO.souMestre
       ? (CPR.VEICULOS || [])
           .map(v => `<button class="chip" data-a="cpVeicToken" data-v="${v[0]}">${esc(v[1])} <span class="mute">${v[3]} PDE</span></button>`)
           .join('')
@@ -48,7 +48,7 @@ function cpVeicPainel(token, pode) {
   return cpVeicPainelVeiculo(token, pode) + cpNetPainelHTML(token) + cpInimigoPainelHTML(token);
 }
 function cpVeicPainelVeiculo(token, pode) {
-  if (MP.v2 === false) return '';
+  if (MAPA.v2 === false) return '';
   const veiculo = montDe(token);
   const motorista = cavDe(token);
   if (veiculo) {
@@ -72,7 +72,7 @@ function cpVeicPainelVeiculo(token, pode) {
     );
   }
   if (!pode) return '';
-  const perto = [...MP.toks.values()].filter(x => (!x.oculto || SES.souMestre) && montPode(token, x));
+  const perto = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && montPode(token, x));
   return (
     recarregar +
     (perto.length

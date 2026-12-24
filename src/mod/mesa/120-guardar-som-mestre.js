@@ -1,6 +1,6 @@
 /* ---- guardar um som do mestre ---- */
 const SFX_MAX = 500000;
-let sfxN = null;
+let somNovo = null;
 function sfxWav(b, ini, dur) {
   const sr = 22050,
     n = Math.max(1, Math.floor(dur * sr)),
@@ -58,38 +58,38 @@ const SFX_MIME = {
   flac: 'audio/flac'
 };
 async function sfxArquivo(f) {
-  sfxN.b = null;
-  sfxN.ab = null;
-  sfxN.err = '';
+  somNovo.b = null;
+  somNovo.ab = null;
+  somNovo.err = '';
   if (!f) return;
   if (f.size > 25000000) {
-    sfxN.err = 'Arquivo grande demais. Use um de até 25 MB; só um trecho curto é guardado.';
+    somNovo.err = 'Arquivo grande demais. Use um de até 25 MB; só um trecho curto é guardado.';
     return;
   }
   try {
     const ab = await f.arrayBuffer(),
       ex = (f.name.split('.').pop() || '').toLowerCase();
-    sfxN.mime = SFX_MIME[ex] || (/^audio\/[a-z0-9.+-]+$/.test(f.type) ? f.type : 'audio/mpeg');
-    sfxN.ab = ab;
-    sfxN.b = await sfxDecodifica(ab.slice(0));
-    sfxN.ini = 0;
-    sfxN.dur = Math.min(sfxN.b.duration, f.size <= SFX_MAX ? sfxN.b.duration : 10);
-    if (!sfxN.nome)
-      sfxN.nome = f.name
+    somNovo.mime = SFX_MIME[ex] || (/^audio\/[a-z0-9.+-]+$/.test(f.type) ? f.type : 'audio/mpeg');
+    somNovo.ab = ab;
+    somNovo.b = await sfxDecodifica(ab.slice(0));
+    somNovo.ini = 0;
+    somNovo.dur = Math.min(somNovo.b.duration, f.size <= SFX_MAX ? somNovo.b.duration : 10);
+    if (!somNovo.nome)
+      somNovo.nome = f.name
         .replace(/\.[^.]+$/, '')
         .replace(/[_-]+/g, ' ')
         .slice(0, 40);
   } catch (e) {
-    sfxN.ab = null;
-    sfxN.err = 'Este aparelho não conseguiu ler o arquivo. Tente MP3, OGG ou WAV.';
+    somNovo.ab = null;
+    somNovo.err = 'Este aparelho não conseguiu ler o arquivo. Tente MP3, OGG ou WAV.';
   }
 }
-const sfxInteiro = () => sfxN.ab && sfxN.ab.byteLength <= SFX_MAX && sfxN.ini < 0.01 && sfxN.dur >= sfxN.b.duration - 0.05,
+const sfxInteiro = () => somNovo.ab && somNovo.ab.byteLength <= SFX_MAX && somNovo.ini < 0.01 && somNovo.dur >= somNovo.b.duration - 0.05,
   sfxS = x => String(Math.round(x * 10) / 10).replace('.', ',');
 function sfxNovoHTML() {
-  const N = sfxN,
+  const N = somNovo,
     e = N.id,
-    gs = [...new Set([...(SFX.L || []).map(x => x.grupo).filter(Boolean), ...SFXG.slice(0, 5)])];
+    gs = [...new Set([...(SONS.L || []).map(x => x.grupo).filter(Boolean), ...SFXG.slice(0, 5)])];
   return (
     `<h3>${e ? 'Editar som' : 'Adicionar som'}</h3>
  ` +
@@ -135,29 +135,29 @@ function sfxForm() {
     },
     n = x => parseFloat(String(x).replace(',', '.'));
   if (v('#sx-n') !== undefined) {
-    sfxN.nome = v('#sx-n').trim();
-    sfxN.grupo = v('#sx-g').trim();
-    sfxN.vol = +v('#sx-v');
+    somNovo.nome = v('#sx-n').trim();
+    somNovo.grupo = v('#sx-g').trim();
+    somNovo.vol = +v('#sx-v');
   }
-  if (v('#sx-u') !== undefined) sfxN.url = v('#sx-u').trim();
-  if (sfxN.b && v('#sx-i') !== undefined) {
-    const D = sfxN.b.duration,
+  if (v('#sx-u') !== undefined) somNovo.url = v('#sx-u').trim();
+  if (somNovo.b && v('#sx-i') !== undefined) {
+    const D = somNovo.b.duration,
       i = n(v('#sx-i')),
       d = n(v('#sx-d'));
-    sfxN.ini = Math.max(0, Math.min(D - 0.05, isFinite(i) ? i : 0));
-    sfxN.dur = Math.max(0.05, Math.min(D - sfxN.ini, isFinite(d) ? d : 10));
-    if (!sfxInteiro()) sfxN.dur = Math.min(10, sfxN.dur);
+    somNovo.ini = Math.max(0, Math.min(D - 0.05, isFinite(i) ? i : 0));
+    somNovo.dur = Math.max(0.05, Math.min(D - somNovo.ini, isFinite(d) ? d : 10));
+    if (!sfxInteiro()) somNovo.dur = Math.min(10, somNovo.dur);
   }
 }
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (!sfxN || !t) return;
+  if (!somNovo || !t) return;
   if (t.id === 'sx-f') {
     sfxForm();
     const f = t.files[0],
-      N = sfxN;
+      N = somNovo;
     await sfxArquivo(f);
-    if (sfxN === N && $('#sx-n')) modal(sfxNovoHTML());
+    if (somNovo === N && $('#sx-n')) modal(sfxNovoHTML());
   } else if (t.id === 'sx-i' || t.id === 'sx-d') {
     sfxForm();
     modal(sfxNovoHTML());
@@ -166,19 +166,19 @@ document.addEventListener('change', async e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'sfx-q') {
-    SFX.q = t.value;
+    SONS.q = t.value;
     sfxPinta();
   } else if (t.id === 'sfx-v') {
-    SFX.vol = +t.value;
-    sfxGrava('sfxVol', SFX.vol);
+    SONS.vol = +t.value;
+    sfxGrava('sfxVol', SONS.vol);
     sfxVolAplica();
   }
 });
 
 /* ---- ambiente: música, relógio, clima ---- */
-const ambO = k => SES && MO.m.get(k + '-' + SES.id);
+const objetoDeAmbiente = k => SESSAO && OBJETOS_DA_MESA.m.get(k + '-' + SESSAO.id);
 /* música */
-const SOM = {
+const MUSICA = {
   a: null,
   yt: null,
   ok: false,
@@ -219,44 +219,44 @@ function ytApi() {
 }
 function somPara() {
   try {
-    if (SOM.a) {
-      SOM.a.pause();
-      SOM.a.removeAttribute('src');
+    if (MUSICA.a) {
+      MUSICA.a.pause();
+      MUSICA.a.removeAttribute('src');
     }
   } catch (e) {}
-  SOM.a = null;
+  MUSICA.a = null;
   try {
-    if (SOM.yt && SOM.yt.stopVideo) SOM.yt.stopVideo();
+    if (MUSICA.yt && MUSICA.yt.stopVideo) MUSICA.yt.stopVideo();
   } catch (e) {}
 }
 function somVolAplica() {
-  const v = SOM.mudo ? 0 : SOM.vol;
+  const v = MUSICA.mudo ? 0 : MUSICA.vol;
   try {
-    if (SOM.a) SOM.a.volume = v / 100;
+    if (MUSICA.a) MUSICA.a.volume = v / 100;
   } catch (e) {}
   try {
-    if (SOM.yt && SOM.yt.setVolume) SOM.yt.setVolume(v);
+    if (MUSICA.yt && MUSICA.yt.setVolume) MUSICA.yt.setVolume(v);
   } catch (e) {}
 }
 async function somAplica() {
   sfxLoops();
-  const o = ambO('som'),
+  const o = objetoDeAmbiente('som'),
     d = o && o.dados,
     tr = d && d.play && (d.lista || [])[+d.i || 0],
     key = tr ? tr.src + '|' + d.t0 + '|' + (+d.pos || 0) + '|' + (d.loop ? 1 : 0) : null;
-  if (key === SOM.cur) return;
-  const muda = !!SOM.cur !== !!key;
-  SOM.cur = key;
+  if (key === MUSICA.cur) return;
+  const muda = !!MUSICA.cur !== !!key;
+  MUSICA.cur = key;
   somPara();
   if (muda && view === 'sessao' && sesAba === 'mapa') renderSessaoBar();
-  if (!key || !SOM.ok) return;
+  if (!key || !MUSICA.ok) return;
   const pos = (+d.pos || 0) + Math.max(0, (Date.now() - (+d.t0 || Date.now())) / 1000);
-  SOM.loop = !!d.loop;
+  MUSICA.loop = !!d.loop;
   const id = ytId(tr.src);
   if (id) {
     try {
       await ytApi();
-      if (SOM.cur !== key) return;
+      if (MUSICA.cur !== key) return;
       let box = $('#ytBox');
       if (!box) {
         box = document.createElement('div');
@@ -266,8 +266,8 @@ async function somAplica() {
         box.innerHTML = '<div id="ytP"></div>';
         document.body.appendChild(box);
       }
-      if (!SOM.yt)
-        SOM.yt = new YT.Player('ytP', {
+      if (!MUSICA.yt)
+        MUSICA.yt = new YT.Player('ytP', {
           height: 140,
           width: 240,
           videoId: id,
@@ -281,7 +281,7 @@ async function somAplica() {
               } catch (_) {}
             },
             onStateChange: e => {
-              if (e.data === 0 && SOM.loop) {
+              if (e.data === 0 && MUSICA.loop) {
                 e.target.seekTo(0, true);
                 e.target.playVideo();
               }
@@ -289,7 +289,7 @@ async function somAplica() {
           }
         });
       else {
-        SOM.yt.loadVideoById({ videoId: id, startSeconds: pos });
+        MUSICA.yt.loadVideoById({ videoId: id, startSeconds: pos });
         somVolAplica();
       }
     } catch (e) {
@@ -298,7 +298,7 @@ async function somAplica() {
     return;
   }
   const a = new Audio();
-  SOM.a = a;
+  MUSICA.a = a;
   a.src = tr.src;
   a.loop = !!d.loop;
   a.preload = 'auto';
@@ -313,20 +313,20 @@ async function somAplica() {
     { once: true }
   );
   a.play().catch(() => {
-    if (SOM.a === a) {
-      SOM.ok = false;
-      SOM.cur = null;
+    if (MUSICA.a === a) {
+      MUSICA.ok = false;
+      MUSICA.cur = null;
       renderSessaoBar();
     }
   });
   a.onerror = () => {
-    if (SOM.a === a) sesAvisoTxt('Não foi possível tocar essa música. Use um link direto de MP3/OGG ou do YouTube.');
+    if (MUSICA.a === a) sesAvisoTxt('Não foi possível tocar essa música. Use um link direto de MP3/OGG ou do YouTube.');
   };
 }
 function somHTML() {
-  const o = ambO('som'),
+  const o = objetoDeAmbiente('som'),
     d = (o && o.dados) || { lista: [] },
-    M = SES.souMestre,
+    M = SESSAO.souMestre,
     L = d.lista || [];
   return (
     (M
@@ -365,15 +365,15 @@ function somHTML() {
       `
 `) +
     ` <label style="margin-top:12px" for="som-v">Seu volume (só no seu aparelho)</label>` +
-    `<div class="row" style="gap:8px;align-items:center"><input id="som-v" type="range" min="0" max="100" value="${SOM.vol}" style="flex:1">` +
-    (`<button class="btn sm" data-a="sommudo">${SOM.mudo ? '🔇 Mudo' : '🔊'}</button></div>
+    `<div class="row" style="gap:8px;align-items:center"><input id="som-v" type="range" min="0" max="100" value="${MUSICA.vol}" style="flex:1">` +
+    (`<button class="btn sm" data-a="sommudo">${MUSICA.mudo ? '🔇 Mudo' : '🔊'}</button></div>
  <label style="margin-top:12px" for="sfx-v">Volume` +
       ` dos efeitos sonoros</label>`) +
-    (`<input id="sfx-v" type="range" min="0" max="100" value="${SFX.vol}" style="width:100%">` +
+    (`<input id="sfx-v" type="range" min="0" max="100" value="${SONS.vol}" style="width:100%">` +
       (M ? '<button class="btn sm" data-a="sfxdomodal" style="margin-top:10px">🔊 Abrir efeitos sonoros</button>' : '') +
       `
 ` +
-      ` ${!SOM.ok && d.play ? '<button class="btn pri" data-a="somok" style="width:100%;margin-top:10px">🔊 Ouvir a música da mesa</button>' : ''}`)
+      ` ${!MUSICA.ok && d.play ? '<button class="btn pri" data-a="somok" style="width:100%;margin-top:10px">🔊 Ouvir a música da mesa</button>' : ''}`)
   );
 }
 /* relógio */
@@ -399,12 +399,12 @@ function relTxt(d) {
 function relAtualiza() {
   descansoDoGrupoConfere();
   const c = $('#relChip'),
-    r = ambO('rel');
+    r = objetoDeAmbiente('rel');
   if (c && r) c.textContent = relTxt(r.dados);
   else if (!!c !== !!r && view === 'sessao' && sesAba === 'mapa') renderSessaoBar();
 }
 function relHTML() {
-  const r = ambO('rel'),
+  const r = objetoDeAmbiente('rel'),
     d = (r && r.dados) || { min: 8 * 60, meses: MESES_PAD, dm: 30, ano: 1 };
   return (
     `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(relTxt(d))}</p>
@@ -436,16 +436,16 @@ function relHTML() {
   );
 }
 function relGrava(min, extra) {
-  const r = ambO('rel'),
+  const r = objetoDeAmbiente('rel'),
     d = { ...((r && r.dados) || { meses: MESES_PAD, dm: 30, ano: 1 }), min: Math.max(0, min), ...(extra || {}) };
-  return moSalva({ id: 'rel-' + SES.id, tipo: 'rel', dados: d });
+  return moSalva({ id: 'rel-' + SESSAO.id, tipo: 'rel', dados: d });
 }
 /* Descanso do grupo: o mestre adianta o relógio (1 h ou 8 h) e deixa um pedido no próprio relógio (dados.desc);
    cada jogador vê o pedido uma vez e escolhe aplicar o descanso na ficha (descansoDoGrupoConfere, a cada atualização) */
 /* o descanso do grupo segue as regras do sistema da mesa: no Cyberpunk não há descanso curto ou longo, e sim dias de descanso
    (cura PV igual à TCO por dia, cpsDescanso em cpr-abas/025); no D&D e no SW5e, curto e longo */
 function botoesDeDescansoDoGrupo() {
-  if (sesCpr(SES)) return '<button class="btn sm" data-a="grupodesc" data-v="dia">🌙 Um dia de descanso do grupo</button>';
+  if (sesCpr(SESSAO)) return '<button class="btn sm" data-a="grupodesc" data-v="dia">🌙 Um dia de descanso do grupo</button>';
   return (
     '<button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>' +
     '<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button>'
@@ -454,17 +454,17 @@ function botoesDeDescansoDoGrupo() {
 const NOME_DO_DESCANSO = { curto: 'curto', longo: 'longo', dia: 'de um dia' };
 const MINUTOS_DO_DESCANSO = { curto: 60, longo: 480, dia: 1440 };
 function descansoDoGrupo(tipo) {
-  const r = ambO('rel');
+  const r = objetoDeAmbiente('rel');
   const minutos = MINUTOS_DO_DESCANSO[tipo] || 60;
   relGrava(((r && +r.dados.min) || 480) + minutos, { desc: { t: tipo, id: uid(), ts: Date.now() } }).then(() => modal(ambModalHTML()));
   efeitosPassamTempo(minutos);
   sesAvisoTxt('🌙 Descanso ' + NOME_DO_DESCANSO[tipo] + ' do grupo pedido: cada jogador confirma na própria ficha.');
 }
 function descansoDoGrupoConfere() {
-  const r = ambO('rel');
+  const r = objetoDeAmbiente('rel');
   const pedido = r && r.dados && r.dados.desc;
-  if (!pedido || !SES || SES.souMestre || Date.now() - (+pedido.ts || 0) > 30 * 60 * 1000) return;
-  const chave = 'forja.desc.' + SES.id;
+  if (!pedido || !SESSAO || SESSAO.souMestre || Date.now() - (+pedido.ts || 0) > 30 * 60 * 1000) return;
+  const chave = 'forja.desc.' + SESSAO.id;
   let visto = '';
   try {
     visto = localStorage.getItem(chave) || '';
@@ -492,50 +492,50 @@ const CLIMAS = [
   ['brasas', '🔥 Brasas'],
   ['folhas', '🍂 Folhas']
 ];
-const CL_ = { t: 'nenhum', i: 2, ps: [], raf: 0, fl: 0 };
+const CLIMA = { t: 'nenhum', i: 2, ps: [], raf: 0, fl: 0 };
 function climaAplica() {
-  const o = ambO('clima'),
+  const o = objetoDeAmbiente('clima'),
     d = (o && o.dados) || { t: 'nenhum' };
   const k = d.t + '|' + (+d.i || 2);
   const cv = $('#mapaClima');
-  if (k === CL_.k && (CL_.raf || d.t === 'nenhum')) {
+  if (k === CLIMA.k && (CLIMA.raf || d.t === 'nenhum')) {
     if (cv) cv.hidden = d.t === 'nenhum';
     return;
   }
-  CL_.k = k;
-  CL_.t = d.t;
-  CL_.i = Math.max(1, Math.min(3, +d.i || 2));
-  CL_.ps = [];
-  cancelAnimationFrame(CL_.raf);
-  CL_.raf = 0;
+  CLIMA.k = k;
+  CLIMA.t = d.t;
+  CLIMA.i = Math.max(1, Math.min(3, +d.i || 2));
+  CLIMA.ps = [];
+  cancelAnimationFrame(CLIMA.raf);
+  CLIMA.raf = 0;
   if (cv) {
     cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
     cv.hidden = d.t === 'nenhum';
   }
-  if (d.t !== 'nenhum') CL_.raf = requestAnimationFrame(climaLoop);
+  if (d.t !== 'nenhum') CLIMA.raf = requestAnimationFrame(climaLoop);
 }
 function climaLoop() {
   const cv = $('#mapaClima');
-  if (!cv || CL_.t === 'nenhum' || !SES) {
-    CL_.raf = 0;
-    CL_.k = null;
+  if (!cv || CLIMA.t === 'nenhum' || !SESSAO) {
+    CLIMA.raf = 0;
+    CLIMA.k = null;
     return;
   }
   if (document.hidden || view !== 'sessao' || sesAba !== 'mapa') {
-    CL_.raf = requestAnimationFrame(climaLoop);
+    CLIMA.raf = requestAnimationFrame(climaLoop);
     return;
   }
   const W = cv.clientWidth,
     H = cv.clientHeight;
   if (!W || !H) {
-    CL_.raf = requestAnimationFrame(climaLoop);
+    CLIMA.raf = requestAnimationFrame(climaLoop);
     return;
   }
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
   const x = cv.getContext('2d'),
-    t = CL_.t,
-    I = CL_.i,
+    t = CLIMA.t,
+    I = CLIMA.i,
     red = matchMedia('(prefers-reduced-motion:reduce)').matches;
   x.clearRect(0, 0, W, H);
   const alvo = Math.round(
@@ -544,15 +544,16 @@ function climaLoop() {
       (red ? 0.3 : 1) *
       Math.min(2, (W * H) / 600000 + 0.4)
   );
-  while (CL_.ps.length < alvo) CL_.ps.push({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random(), r: Math.random(), a: Math.random() * 6.28 });
-  if (CL_.ps.length > alvo) CL_.ps.length = alvo;
+  while (CLIMA.ps.length < alvo)
+    CLIMA.ps.push({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random(), r: Math.random(), a: Math.random() * 6.28 });
+  if (CLIMA.ps.length > alvo) CLIMA.ps.length = alvo;
   if (t === 'chuva' || t === 'tempestade') {
     x.strokeStyle = t === 'tempestade' ? 'rgba(200,215,255,.55)' : 'rgba(190,210,255,.45)';
     x.lineWidth = 1.2;
     x.beginPath();
     const sp = t === 'tempestade' ? 22 : 15,
       vx = t === 'tempestade' ? -5 : -2;
-    CL_.ps.forEach(p => {
+    CLIMA.ps.forEach(p => {
       x.moveTo(p.x, p.y);
       x.lineTo(p.x + vx * 1.4, p.y + sp * 1.1);
       p.y += sp * p.v;
@@ -565,15 +566,15 @@ function climaLoop() {
     });
     x.stroke();
     if (t === 'tempestade') {
-      if (CL_.fl > 0) {
-        x.fillStyle = `rgba(255,255,255,${CL_.fl / 30})`;
+      if (CLIMA.fl > 0) {
+        x.fillStyle = `rgba(255,255,255,${CLIMA.fl / 30})`;
         x.fillRect(0, 0, W, H);
-        CL_.fl--;
-      } else if (!red && Math.random() < 0.004 * I) CL_.fl = 12;
+        CLIMA.fl--;
+      } else if (!red && Math.random() < 0.004 * I) CLIMA.fl = 12;
     }
   } else if (t === 'neve') {
     x.fillStyle = 'rgba(255,255,255,.85)';
-    CL_.ps.forEach(p => {
+    CLIMA.ps.forEach(p => {
       x.beginPath();
       x.arc(p.x, p.y, 1 + p.r * 2.4, 0, 6.28);
       x.fill();
@@ -586,7 +587,7 @@ function climaLoop() {
       }
     });
   } else if (t === 'neblina') {
-    CL_.ps.forEach((p, k) => {
+    CLIMA.ps.forEach((p, k) => {
       const r = Math.max(W, H) * (0.25 + p.r * 0.25);
       const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
       g.addColorStop(0, `rgba(225,225,230,${0.1 * I})`);
@@ -598,7 +599,7 @@ function climaLoop() {
       if (p.x > W + r) p.x = -r;
     });
   } else if (t === 'brasas') {
-    CL_.ps.forEach(p => {
+    CLIMA.ps.forEach(p => {
       x.fillStyle = `rgba(255,${120 + Math.round(p.r * 90)},40,${0.5 + 0.5 * Math.sin(p.a)})`;
       x.beginPath();
       x.arc(p.x, p.y, 1 + p.r * 1.8, 0, 6.28);
@@ -612,7 +613,7 @@ function climaLoop() {
       }
     });
   } else if (t === 'folhas') {
-    CL_.ps.forEach(p => {
+    CLIMA.ps.forEach(p => {
       x.save();
       x.translate(p.x, p.y);
       x.rotate(p.a);
@@ -630,10 +631,10 @@ function climaLoop() {
       }
     });
   }
-  CL_.raf = requestAnimationFrame(climaLoop);
+  CLIMA.raf = requestAnimationFrame(climaLoop);
 }
 function climaHTML() {
-  const o = ambO('clima'),
+  const o = objetoDeAmbiente('clima'),
     d = (o && o.dados) || { t: 'nenhum', i: 2 };
   return (
     `<div class="chips">${CLIMAS.map(([k, n]) => `<button class="chip${d.t === k ? ' on' : ''}" data-a="climaset" data-v="${k}">${n}</button>`).join('')}</div>
@@ -648,7 +649,7 @@ function climaHTML() {
   );
 }
 function ambModalHTML() {
-  const tb = MP.ambTab || 'som';
+  const tb = MAPA.ambTab || 'som';
   return (
     `<h3>🎭 Ambiente</h3><div class="seg" style="margin-bottom:12px">` +
     [
@@ -659,14 +660,14 @@ function ambModalHTML() {
       .map(([k, n]) => `<button data-a="ambtab" data-v="${k}" class="${tb === k ? 'on' : ''}">${n}</button>`)
       .join('') +
     `</div>` +
-    `${MO.off ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>' : tb === 'som' ? somHTML() : tb === 'rel' ? relHTML() : climaHTML()}<div` +
+    `${OBJETOS_DA_MESA.off ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>' : tb === 'som' ? somHTML() : tb === 'rel' ? relHTML() : climaHTML()}<div` +
     ` class="row" style="justify-content:flex-end;margin-top:12px">` +
     `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 /* tabelas aleatórias */
 function tabModalHTML() {
-  const L = Object.values(HB)
+  const L = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === 'tab')
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   return (
@@ -686,7 +687,7 @@ function tabModalHTML() {
     `
 ` +
     (` <p class="mute" style="font-size:12px;margin:8px 0 0">O resultado vai para a mesa (com 🤫 ligado, ` +
-      (SES && SES.souMestre ? 'só você vê' : 'só você e o mestre veem') +
+      (SESSAO && SESSAO.souMestre ? 'só você vê' : 'só você e o mestre veem') +
       `).`) +
     ` Crie e edite tabelas na Oficina, aba Tabelas.</p>` +
     `<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn sm" data-a="tabnova">+ Nova tabela</button>` +
@@ -696,14 +697,14 @@ function tabModalHTML() {
 
 /* ---- névoa dinâmica: paredes, portas, luzes e visão ---- */
 const dinCfg = () => {
-  const o = SES && MO.m.get('din-' + SES.id);
+  const o = SESSAO && OBJETOS_DA_MESA.m.get('din-' + SESSAO.id);
   return (o && o.dados) || { on: false, amb: 'escuro' };
 };
-const muros = (a = MP.and || '') =>
-  [...MO.m.values()].filter(
+const muros = (a = MAPA.and || '') =>
+  [...OBJETOS_DA_MESA.m.values()].filter(
     o => o.tipo === 'muro' && ((o.dados && o.dados.and) || '') === a && o.dados && Array.isArray(o.dados.pts) && o.dados.pts.length > 1
   );
-const luzes = (a = MP.and || '') => [...MO.m.values()].filter(o => o.tipo === 'luz' && o.dados && (o.dados.and || '') === a);
+const luzes = (a = MAPA.and || '') => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'luz' && o.dados && (o.dados.and || '') === a);
 function dinSegs(a) {
   const S = [];
   muros(a).forEach(o => {
@@ -711,8 +712,8 @@ function dinSegs(a) {
     if (d.porta && d.aberta) return;
     for (let i = 1; i < d.pts.length; i++) S.push([d.pts[i - 1][0], d.pts[i - 1][1], d.pts[i][0], d.pts[i][1]]);
   });
-  const w = mpW(),
-    h = mpH();
+  const w = larguraDoMapa(),
+    h = alturaDoMapa();
   S.push([0, 0, w, 0], [w, 0, w, h], [w, h, 0, h], [0, h, 0, 0]);
   return S;
 }
@@ -756,7 +757,7 @@ function dinVe(t) {
   if (d.ve !== undefined && d.ve !== '') return Math.max(0, +d.ve || 0);
   const i = mpInfo(t);
   if (i.f) {
-    const T = trOf(i.f),
+    const T = tracosDe(i.f),
       tf = tfAtiva(i.f);
     return Math.max((T && +T.dv) || 0, (tf && +tf.dv) || 0);
   }
@@ -767,21 +768,23 @@ function dinVe(t) {
   return 0;
 }
 function dinMeus() {
-  if (!SES) return [];
-  if (TV) return [...MP.toks.values()].filter(t => !!t.membro && andDe(t) === (MP.and || ''));
-  const M = SES.souMestre;
-  return [...MP.toks.values()].filter(t => andDe(t) === (MP.and || '') && (M ? MP.dinVerJog && !!t.membro : t.dono === SBuser.id || t.membro === SBuser.id));
+  if (!SESSAO) return [];
+  if (TV) return [...MAPA.toks.values()].filter(t => !!t.membro && andDe(t) === (MAPA.and || ''));
+  const M = SESSAO.souMestre;
+  return [...MAPA.toks.values()].filter(
+    t => andDe(t) === (MAPA.and || '') && (M ? MAPA.dinVerJog && !!t.membro : t.dono === usuarioLogado.id || t.membro === usuarioLogado.id)
+  );
 }
 function dinMask() {
-  const w = mpW(),
-    h = mpH(),
+  const w = larguraDoMapa(),
+    h = alturaDoMapa(),
     k = Math.min(1, 2048 / Math.max(w, h)),
     W = Math.ceil(w * k),
     H = Math.ceil(h * k),
     cfg = dinCfg(),
     S = dinSegs(),
     c = mpCel(),
-    mpc = c / (+mpG().m || 1.5);
+    mpc = c / (+gradeDoMapa().m || 1.5);
   const M = document.createElement('canvas');
   M.width = W;
   M.height = H;
@@ -827,13 +830,13 @@ function dinRender() {
   const cv = $('#mapaDin');
   if (!cv) return;
   const cfg = dinCfg(),
-    M = SES && SES.souMestre,
-    w = mpW(),
-    h = mpH();
-  const on = !!cfg.on && !MO.off && (!M || MP.dinVerJog);
+    M = SESSAO && SESSAO.souMestre,
+    w = larguraDoMapa(),
+    h = alturaDoMapa();
+  const on = !!cfg.on && !OBJETOS_DA_MESA.off && (!M || MAPA.dinVerJog);
   if (!on) {
     cv.hidden = true;
-    MP.dinVis = null;
+    MAPA.dinVis = null;
     mpMurosRender();
     return;
   }
@@ -844,7 +847,7 @@ function dinRender() {
   cv.style.height = h + 'px';
   cv.hidden = false;
   const x = cv.getContext('2d');
-  const ek = SES.id + '|' + W + 'x' + H + '|' + (MP.meta && MP.meta.iv) + '|' + (MP.and || '');
+  const ek = SESSAO.id + '|' + W + 'x' + H + '|' + (MAPA.meta && MAPA.meta.iv) + '|' + (MAPA.and || '');
   if (DIN.expK !== ek) {
     DIN.expK = ek;
     DIN.mem = DIN.mem || new Map();
@@ -868,11 +871,11 @@ function dinRender() {
   x.globalAlpha = 1;
   x.drawImage(mask, 0, 0);
   x.globalCompositeOperation = 'source-over';
-  MP.dinVis = { x: mask.getContext('2d'), k };
+  MAPA.dinVis = { x: mask.getContext('2d'), k };
   mpMurosRender();
 }
 function dinVe_(px, py) {
-  const V = MP.dinVis;
+  const V = MAPA.dinVis;
   if (!V) return true;
   try {
     return V.x.getImageData(Math.floor(px * V.k), Math.floor(py * V.k), 1, 1).data[3] > 40;
@@ -885,23 +888,23 @@ function dinAgenda() {
   DIN.raf = requestAnimationFrame(() => {
     DIN.raf = 0;
     if (view === 'sessao' && sesAba === 'mapa') {
-      const a = MP.dinVis;
+      const a = MAPA.dinVis;
       dinRender();
-      if (!!a !== !!MP.dinVis || MP.dinVis) mpToksRender(true);
+      if (!!a !== !!MAPA.dinVis || MAPA.dinVis) mpToksRender(true);
     }
   });
 }
 function mpMurosRender() {
   const s = $('#mapaMuros');
   if (!s) return;
-  const M = SES && SES.souMestre,
-    z = MP.vw.z || 1,
-    w = mpW(),
-    h = mpH();
+  const M = SESSAO && SESSAO.souMestre,
+    z = MAPA.vw.z || 1,
+    w = larguraDoMapa(),
+    h = alturaDoMapa();
   s.setAttribute('width', w);
   s.setAttribute('height', h);
   s.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const edita = M && MP.murAb;
+  const edita = M && MAPA.murAb;
   let o = '';
   muros().forEach(m => {
     const d = m.dados,
@@ -933,18 +936,18 @@ function mpMurosRender() {
         `<circle cx="${l.dados.x}" cy="${l.dados.y}" r="${15 / z}" fill="#facc15" stroke="#000" stroke-width="${2 / z}"/>` +
         `<text x="${l.dados.x}" y="${+l.dados.y + 5 / z}" font-size="${14 / z}" text-anchor="middle">💡</text>`;
     });
-  if (MP.wd) {
-    const a = MP.wd.a,
-      b = MP.wd.b;
+  if (MAPA.wd) {
+    const a = MAPA.wd.a,
+      b = MAPA.wd.b;
     o +=
-      `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${MP.murF === 'porta' ? '#3b82f6' : '#f97316'}" stroke-width="${5 / z}"` +
+      `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${MAPA.murF === 'porta' ? '#3b82f6' : '#f97316'}" stroke-width="${5 / z}"` +
       ` stroke-dasharray="${8 / z} ${5 / z}" stroke-linecap="round"/>`;
   }
   s.innerHTML = o;
 }
 function snapP(w) {
   const c = mpCel(),
-    g = mpG(),
+    g = gradeDoMapa(),
     ox = +g.ox || 0,
     oy = +g.oy || 0,
     sx = Math.round((w.x - ox) / (c / 2)) * (c / 2) + ox,
@@ -952,10 +955,10 @@ function snapP(w) {
   return Math.hypot(sx - w.x, sy - w.y) < c * 0.22 ? [Math.round(sx), Math.round(sy)] : [Math.round(w.x), Math.round(w.y)];
 }
 function murDown(w) {
-  const f = MP.murF || 'parede';
+  const f = MAPA.murF || 'parede';
   if (f === 'luz') {
     obGrava('luz', () =>
-      moSalva({ id: 'lz' + uid(), tipo: 'luz', oculto: false, dados: { x: Math.round(w.x), y: Math.round(w.y), r: +MP.luzR || 6, r2: +MP.luzR2 || 6 } })
+      moSalva({ id: 'lz' + uid(), tipo: 'luz', oculto: false, dados: { x: Math.round(w.x), y: Math.round(w.y), r: +MAPA.luzR || 6, r2: +MAPA.luzR2 || 6 } })
     );
     return;
   }
@@ -964,19 +967,19 @@ function murDown(w) {
     return;
   }
   const p = snapP(w);
-  MP.wd = { a: p, b: p };
+  MAPA.wd = { a: p, b: p };
 }
 function murUp() {
-  const d = MP.wd;
-  MP.wd = null;
+  const d = MAPA.wd;
+  MAPA.wd = null;
   if (!d || Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) < 6) {
     mpMurosRender();
     return;
   }
-  const f = MP.murF || 'parede';
+  const f = MAPA.murF || 'parede';
   if (f === 'parede') {
     const c = mpCel(),
-      last = MP.murLast && MO.m.get(MP.murLast);
+      last = MAPA.murLast && OBJETOS_DA_MESA.m.get(MAPA.murLast);
     if (last && !last.dados.porta) {
       const P = last.dados.pts,
         e = P[P.length - 1];
@@ -986,12 +989,12 @@ function murUp() {
       }
     }
     const id = 'mu' + uid();
-    MP.murLast = id;
+    MAPA.murLast = id;
     obGrava('parede', () => moSalva({ id, tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b] } }));
   } else obGrava('porta', () => moSalva({ id: 'po' + uid(), tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b], porta: true, aberta: false } }));
 }
 function murApagaEm(w) {
-  const z = MP.vw.z || 1,
+  const z = MAPA.vw.z || 1,
     th = 14 / z;
   const L = luzes()
     .filter(l => Math.hypot(l.dados.x - w.x, l.dados.y - w.y) < th + 4)
@@ -1005,7 +1008,7 @@ function murApagaEm(w) {
   muros().forEach(m => {
     const P = m.dados.pts;
     for (let i = 1; i < P.length; i++) {
-      const dd = dSeg(w.x, w.y, P[i - 1], P[i]);
+      const dd = distanciaAoSegmento(w.x, w.y, P[i - 1], P[i]);
       if (dd < bd) {
         bd = dd;
         best = m;
@@ -1015,7 +1018,7 @@ function murApagaEm(w) {
   if (best) obGrava(best.dados.porta ? 'porta apagada' : 'parede apagada', () => moApaga(best.id));
 }
 function mpMurBoxHTML() {
-  const f = MP.murF || 'parede',
+  const f = MAPA.murF || 'parede',
     cfg = dinCfg();
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
@@ -1040,14 +1043,14 @@ function mpMurBoxHTML() {
 ` +
       (` ` +
         (f === 'luz'
-          ? `<span class="row" style="gap:6px;align-items:center;font-size:13px">Luz forte <input type="number" min="0" step="1.5" value="${esc(MP.luzR || 6)}"` +
-            ` data-luz="r" style="width:64px;min-height:34px"> m + penumbra <input type="number" min="0" step="1.5" value="${esc(MP.luzR2 || 6)}"` +
+          ? `<span class="row" style="gap:6px;align-items:center;font-size:13px">Luz forte <input type="number" min="0" step="1.5" value="${esc(MAPA.luzR || 6)}"` +
+            ` data-luz="r" style="width:64px;min-height:34px"> m + penumbra <input type="number" min="0" step="1.5" value="${esc(MAPA.luzR2 || 6)}"` +
             ` data-luz="r2" style="width:64px;min-height:34px"> m</span>`
           : '') +
         `
 `) +
       ` <label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px">`) +
-    (`<input type="checkbox" data-a="dinver"${MP.dinVerJog ? ' checked' : ''} style="width:18px;min-height:18px"> Ver como os jogadores</label>
+    (`<input type="checkbox" data-a="dinver"${MAPA.dinVerJog ? ' checked' : ''} style="width:18px;min-height:18px"> Ver como os jogadores</label>
 ` +
       ` <span style="flex:1">`) +
     `</span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
@@ -1056,15 +1059,15 @@ function mpMurBoxHTML() {
  <p class="mute" style="font-size:13px;margin:8px 0 0">Arraste para traçar paredes (começar no fim da última continua a mesma` +
       ` parede; encaixa nos cantos da grade). Portas: arraste o vão; depois toque no ícone 🚪 para abrir ou fechar. Luzes: toque onde fica` +
       ` a tocha/lareira. Com a visão ligada, cada jogador só vê o que os tokens dele enxergam (luz, visão no escuro e paredes); no Claro, só` +
-      ` as paredes bloqueiam. Lugares já vistos ficam na penumbra.${MO.off ? ' <b>Rode o supabase_mesa2.sql no Supabase.</b>' : ''}</p>`) +
+      ` as paredes bloqueiam. Lugares já vistos ficam na penumbra.${OBJETOS_DA_MESA.off ? ' <b>Rode o supabase_mesa2.sql no Supabase.</b>' : ''}</p>`) +
     `</div>`
   );
 }
 
 /* ---- alvos, acerto automático, aplicar dano, salvaguardas e concentração ---- */
-MP.alvos = MP.alvos || new Set();
-MP.alvosOut = MP.alvosOut || {};
-const DFK = () => 'forja.dfeito.' + (SES ? SES.id : '');
+MAPA.alvos = MAPA.alvos || new Set();
+MAPA.alvosOut = MAPA.alvosOut || {};
+const DFK = () => 'forja.dfeito.' + (SESSAO ? SESSAO.id : '');
 function dFeito() {
   try {
     return new Set(JSON.parse(localStorage.getItem(DFK()) || '[]'));
@@ -1080,20 +1083,20 @@ function dFeitoAdd(id) {
   } catch (e) {}
 }
 function alvoNomes() {
-  return [...MP.alvos]
-    .map(id => MP.toks.get(id))
+  return [...MAPA.alvos]
+    .map(id => MAPA.toks.get(id))
     .filter(Boolean)
     .map(t => mpInfo(t).nome);
 }
 function alvoSet(ids) {
-  MP.alvos = new Set(ids.filter(id => MP.toks.has(id)));
-  mpSend('alvo', { u: SBuser.id, n: sesNick(), ids: [...MP.alvos] });
+  MAPA.alvos = new Set(ids.filter(id => MAPA.toks.has(id)));
+  mpSend('alvo', { u: usuarioLogado.id, n: sesNick(), ids: [...MAPA.alvos] });
   mpToksRender();
   renderSessaoBar();
 }
 function alvoTem(t) {
-  if (MP.alvos.has(t.id)) return 2;
-  return Object.values(MP.alvosOut).some(x => x && (x.ids || []).includes(t.id)) ? 1 : 0;
+  if (MAPA.alvos.has(t.id)) return 2;
+  return Object.values(MAPA.alvosOut).some(x => x && (x.ids || []).includes(t.id)) ? 1 : 0;
 }
 const tpDano = o => {
   const t = (o && o.tipo) || '';
@@ -1105,7 +1108,7 @@ function defNovaHTML() {
   const d = DFN;
   return (
     `<h3>🛡 ` +
-    (d.tok ? 'Defesas de ' + esc(mpInfo(MP.toks.get(d.tok)).nome) : 'Nova defesa') +
+    (d.tok ? 'Defesas de ' + esc(mpInfo(MAPA.toks.get(d.tok)).nome) : 'Nova defesa') +
     `</h3>` +
     (d.tok ? '' : `<label for="dn-n">De onde vem</label><input id="dn-n" maxlength="60" value="${esc(d.n)}" placeholder="Ex.: Bênção do templo">`) +
     (d.tok ? ['res', 'imu', 'vul'] : ['x'])
@@ -1138,7 +1141,7 @@ const defGuarda = () => {
 };
 /* magias com tipo à escolha: pergunta antes de gastar; as aleatórias sorteiam */
 function mpFloat(tid, txt, cor) {
-  const t = MP.toks.get(tid),
+  const t = MAPA.toks.get(tid),
     fx = $('#mapaFx');
   if (!t || !fx) return;
   const el = document.createElement('div');
@@ -1156,10 +1159,10 @@ function concTesta(t, dano) {
     V = vanTeste(t, 'sv', 'con'),
     mod = (mon ? monSv(mon, 'con') : 0) + V.pen + ddRola(V.dd).v,
     vm = vanM(V),
-    n1 = rnd(20),
-    n2 = vm ? rnd(20) : n1,
+    n1 = sorteiaFace(20),
+    n2 = vm ? sorteiaFace(20) : n1,
     n = vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2),
     tot = n + mod,
     ok = tot >= dc;
-  return { dc, tot, ok, txt: `Concentração CD ${dc}: d20[${n}] ${sg(mod)} = ${tot} → ${ok ? 'manteve' : 'perdeu'}` };
+  return { dc, tot, ok, txt: `Concentração CD ${dc}: d20[${n}] ${comSinal(mod)} = ${tot} → ${ok ? 'manteve' : 'perdeu'}` };
 }

@@ -1,26 +1,26 @@
 function aoeIniciar(o) {
-  if (!SES || !$('#mapa') || !o || !o.m) return false;
-  const mm = +mpG().m || 1.5,
+  if (!SESSAO || !$('#mapa') || !o || !o.m) return false;
+  const mm = +gradeDoMapa().m || 1.5,
     L = (o.m / mm) * mpCel();
-  const t = o.livre || o.muro ? null : o.tok ? MP.toks.get(o.tok) : aoeMeuTok();
-  MP.areaAb = MP.desAb = MP.notaAb = MP.regua = false;
-  MP.murAb = false;
-  MP.tpAb = false;
-  MP.tpA = null;
+  const t = o.livre || o.muro ? null : o.tok ? MAPA.toks.get(o.tok) : aoeMeuTok();
+  MAPA.areaAb = MAPA.desAb = MAPA.notaAb = MAPA.regua = false;
+  MAPA.murAb = false;
+  MAPA.tpAb = false;
+  MAPA.tpA = null;
   closeModal();
-  const volta = { fr: FR.ab || !!o.frEra, ini: MP.iniAb };
-  if (FR.ab) frFecha(true);
-  MP.sel = null;
-  MP.selO = null;
-  MP.selH = '';
-  if (MP.msel) MP.msel = new Set();
-  MP.iniAb = false;
+  const volta = { fr: FICHA_RAPIDA.ab || !!o.frEra, ini: MAPA.iniAb };
+  if (FICHA_RAPIDA.ab) frFecha(true);
+  MAPA.sel = null;
+  MAPA.selO = null;
+  MAPA.selH = '';
+  if (MAPA.msel) MAPA.msel = new Set();
+  MAPA.iniAb = false;
   mpSelRender();
   if (typeof mselRender === 'function') mselRender();
   iniRender();
-  MP.selTool = false;
-  MP.grp = null;
-  MP.aoe = {
+  MAPA.selTool = false;
+  MAPA.grp = null;
+  MAPA.aoe = {
     ...o,
     alt: t && (o.em || o.f === 'cone' || o.f === 'linha') ? altDe(t) : 0,
     L,
@@ -30,7 +30,7 @@ function aoeIniciar(o) {
     a: null,
     b: null
   };
-  const A = MP.aoe,
+  const A = MAPA.aoe,
     c = t ? { x: t.x, y: t.y } : mpCentro();
   if (A.f === 'cubo') {
     A.a = { x: c.x - L / 2, y: c.y - L / 2 };
@@ -52,17 +52,17 @@ function aoeIniciar(o) {
   return true;
 }
 function aoePos(w) {
-  const A = MP.aoe;
+  const A = MAPA.aoe;
   if (!A) return;
   const L = A.L;
   if (A.em && A.tok) {
-    const t = MP.toks.get(A.tok);
+    const t = MAPA.toks.get(A.tok);
     if (t) {
       A.a = { x: t.x, y: t.y };
       A.b = { x: t.x + L, y: t.y };
     }
   } else if (A.f === 'cone' || A.f === 'linha') {
-    const t = A.tok && MP.toks.get(A.tok);
+    const t = A.tok && MAPA.toks.get(A.tok);
     if (t) {
       const dx = w.x - t.x,
         dy = w.y - t.y,
@@ -99,27 +99,27 @@ function aoePos(w) {
 }
 /* de onde a área sai: paredes protegem quem está atrás. Muralhas, cubos soltos, áreas que ficam no mapa e magias que contornam cantos não usam */
 const aoeOrg = A =>
-  A && A.a && cbOn('alc') && !A.muro && !A.livre && !A.z && !A.zmov && !A.canto && ['circ', 'cone', 'linha'].includes(A.f)
+  A && A.a && regraLigada('alc') && !A.muro && !A.livre && !A.z && !A.zmov && !A.canto && ['circ', 'cone', 'linha'].includes(A.f)
     ? { id: '_org', x: A.a.x, y: A.a.y, tam: 0.1 }
     : null;
 const aoeTapa = t => {
-  const o = aoeOrg(MP.aoe);
+  const o = aoeOrg(MAPA.aoe);
   return !!o && cobertura(o, t, 1) === 9;
 };
 const svCobre = (t, sv) => {
   const o = sv && sv.dados.org;
-  return sv && sv.dados.at === 'des' && o && cbOn('alc') ? cobertura({ id: '_org', x: +o.x, y: +o.y, tam: 0.1 }, t, 1) % 9 : 0;
+  return sv && sv.dados.at === 'des' && o && regraLigada('alc') ? cobertura({ id: '_org', x: +o.x, y: +o.y, tam: 0.1 }, t, 1) % 9 : 0;
 };
 function aoeAlvos(todos) {
-  const A = MP.aoe;
+  const A = MAPA.aoe;
   if (!A || !A.a) return [];
-  const AN_ = A.tok && MP.toks.get(A.tok) ? andDe(MP.toks.get(A.tok)) : MP.and || '',
+  const AN_ = A.tok && MAPA.toks.get(A.tok) ? andDe(MAPA.toks.get(A.tok)) : MAPA.and || '',
     G = areaGeo({ a: A.a, b: A.b, f: A.f, w: A.W }),
     c = mpCel();
-  const pA = A.tok && MP.toks.get(A.tok) ? planoDe(MP.toks.get(A.tok)) : SES.souMestre ? null : meuPlano();
-  return [...MP.toks.values()]
+  const pA = A.tok && MAPA.toks.get(A.tok) ? planoDe(MAPA.toks.get(A.tok)) : SESSAO.souMestre ? null : meuPlano();
+  return [...MAPA.toks.values()]
     .filter(
-      t => andDe(t) === AN_ && (SES.souMestre || !t.oculto) && !(pA && planoDe(t) !== pA) && !((A.em || A.f === 'cone' || A.f === 'linha') && t.id === A.tok)
+      t => andDe(t) === AN_ && (SESSAO.souMestre || !t.oculto) && !(pA && planoDe(t) !== pA) && !((A.em || A.f === 'cone' || A.f === 'linha') && t.id === A.tok)
     )
     .filter(t => {
       const r = c * (+t.tam || 1) * 0.42;
@@ -134,7 +134,7 @@ function aoeAlvos(todos) {
     .filter(t => todos || !aoeTapa(t));
 }
 function aoeBoxHTML() {
-  const A = MP.aoe;
+  const A = MAPA.aoe;
   if (!A) return '';
   const L = aoeAlvos(),
     TP = aoeOrg(A) ? aoeAlvos(true).filter(t => !L.includes(t)) : [];
@@ -154,7 +154,9 @@ function aoeBoxHTML() {
     `<div class="card aoecard"><div class="row" style="gap:8px;align-items:center"><b style="flex:1">🎯 ${esc(A.nome || 'Área')}</b>` +
     (`<span class="chip">${esc(A.lab || '')}</span></div>
  <p class="mute" style="margin:6px 0;font-size:13px">${dica}` +
-      (A.sv ? ` Salvaguarda de ${AN[A.sv]} CD ${A.cd}${A.dano ? ' · ' + esc(A.dano.expr) + (A.dano.tipo ? ' ' + esc(A.dano.tipo) : '') : ''}.` : '') +
+      (A.sv
+        ? ` Salvaguarda de ${NOME_DO_ATRIBUTO[A.sv]} CD ${A.cd}${A.dano ? ' · ' + esc(A.dano.expr) + (A.dano.tipo ? ' ' + esc(A.dano.tipo) : '') : ''}.`
+        : '') +
       `</p>
 ` +
       (` <p style="margin:0 0 8px;font-size:14px">` +
@@ -163,7 +165,7 @@ function aoeBoxHTML() {
         `</p>
 `) +
       (` <div class="row" style="gap:6px;flex-wrap:wrap">` +
-        ([...MP.toks.values()].some(altDe) && !A.em && A.f !== 'cone' && A.f !== 'linha'
+        ([...MAPA.toks.values()].some(altDe) && !A.em && A.f !== 'cone' && A.f !== 'linha'
           ? `<label class="row" style="gap:6px;font-size:13px;margin:0">Altura do centro <input type="number" min="0" max="300" step="1.5" value="${+A.alt || 0}"` +
             ` data-aoealt style="width:76px;min-height:36px"> m</label>`
           : '') +
@@ -187,19 +189,19 @@ function aoeBoxHTML() {
 function aoeVolta(A, cancel) {
   if (!A || !A.volta) return;
   if (A.volta.ini) {
-    MP.iniAb = true;
+    MAPA.iniAb = true;
     iniRender();
   }
-  if (cancel && A.volta.fr && !FR.ab) frAbre();
+  if (cancel && A.volta.fr && !FICHA_RAPIDA.ab) frAbre();
 }
 function aoeBoxRender() {
   const b = $('#mpAoeBox');
   if (b) b.innerHTML = aoeBoxHTML();
 }
 /* ---- seleção múltipla ---- */
-MP.msel = new Set();
+MAPA.msel = new Set();
 const mselObjs = () =>
-  [...MO.m.values()].filter(
+  [...OBJETOS_DA_MESA.m.values()].filter(
     o =>
       o.dados &&
       noAnd(o) &&
@@ -234,14 +236,14 @@ function objBox(o) {
 function mselObjEm(w) {
   const L = mselObjs().filter(o => {
     const b = objBox(o),
-      m = 8 / (MP.vw.z || 1);
+      m = 8 / (MAPA.vw.z || 1);
     return w.x >= b.x0 - m && w.x <= b.x1 + m && w.y >= b.y0 - m && w.y <= b.y1 + m;
   });
   return L.length ? 'ob:' + L[L.length - 1].id : null;
 }
 function mselTog(k) {
-  if (MP.msel.has(k)) MP.msel.delete(k);
-  else MP.msel.add(k);
+  if (MAPA.msel.has(k)) MAPA.msel.delete(k);
+  else MAPA.msel.add(k);
   mselRender();
 }
 function mselFecha(sb) {
@@ -250,12 +252,12 @@ function mselFecha(sb) {
     y0 = Math.min(sb.a.y, sb.b.y),
     y1 = Math.max(sb.a.y, sb.b.y);
   if (x1 - x0 < 4 && y1 - y0 < 4) {
-    if (!sb.add) MP.msel = new Set();
+    if (!sb.add) MAPA.msel = new Set();
     return;
   }
-  const S = sb.add ? new Set(MP.msel) : new Set();
+  const S = sb.add ? new Set(MAPA.msel) : new Set();
   document.querySelectorAll('#mapaToks .tok').forEach(el => {
-    const t = MP.toks.get(el.dataset.tok);
+    const t = MAPA.toks.get(el.dataset.tok);
     if (t && t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1) S.add('tk:' + t.id);
   });
   mselObjs().forEach(o => {
@@ -264,18 +266,18 @@ function mselFecha(sb) {
       cy = (b.y0 + b.y1) / 2;
     if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) S.add('ob:' + o.id);
   });
-  MP.msel = S;
+  MAPA.msel = S;
 }
 function mselItens() {
   const T = [],
     O = [];
-  MP.msel.forEach(k => {
+  MAPA.msel.forEach(k => {
     const id = k.slice(3);
     if (k[0] === 't') {
-      const t = MP.toks.get(id);
+      const t = MAPA.toks.get(id);
       if (t) T.push(t);
     } else {
-      const o = MO.m.get(id);
+      const o = OBJETOS_DA_MESA.m.get(id);
       if (o) O.push(o);
     }
   });
@@ -300,10 +302,10 @@ function mselMove(d, dx, dy) {
   return n;
 }
 function mselArrasta(dx, dy) {
-  const g = MP.gd;
+  const g = MAPA.gd;
   if (!g) return;
   g.it.T.forEach(s => {
-    const t = MP.toks.get(s.id);
+    const t = MAPA.toks.get(s.id);
     if (t) {
       t.x = s.x + dx;
       t.y = s.y + dy;
@@ -311,7 +313,7 @@ function mselArrasta(dx, dy) {
     }
   });
   g.it.O.forEach(s => {
-    const o = MO.m.get(s.id);
+    const o = OBJETOS_DA_MESA.m.get(s.id);
     if (o) o.dados = mselMove(s.d, dx, dy);
   });
   g.dx = dx;
@@ -326,10 +328,10 @@ async function mselSoltar(g, cancel) {
     return;
   }
   for (const s of g.it.T) {
-    const t = MP.toks.get(s.id);
+    const t = MAPA.toks.get(s.id);
     if (!t) continue;
-    t.x = Math.max(0, Math.min(mpW(), t.x));
-    t.y = Math.max(0, Math.min(mpH(), t.y));
+    t.x = Math.max(0, Math.min(larguraDoMapa(), t.x));
+    t.y = Math.max(0, Math.min(alturaDoMapa(), t.y));
     mpSnap(t);
     if (!movConta(t, s.x, s.y)) continue;
     zonaAndou(t, s.x, s.y);
@@ -340,7 +342,7 @@ async function mselSoltar(g, cancel) {
     });
   }
   for (const s of g.it.O) {
-    const o = MO.m.get(s.id);
+    const o = OBJETOS_DA_MESA.m.get(s.id);
     if (o) moSalva({ ...o, dados: mselMove(s.d, g.dx || 0, g.dy || 0) });
   }
   mselRender();
@@ -348,9 +350,9 @@ async function mselSoltar(g, cancel) {
 function mselRender() {
   const s = $('#mapaMsel');
   if (s) {
-    const w = mpW(),
-      h = mpH(),
-      z = MP.vw.z || 1;
+    const w = larguraDoMapa(),
+      h = alturaDoMapa(),
+      z = MAPA.vw.z || 1;
     s.setAttribute('width', w);
     s.setAttribute('height', h);
     s.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -361,23 +363,23 @@ function mselRender() {
         `<rect x="${b.x0 - 6}" y="${b.y0 - 6}" width="${b.x1 - b.x0 + 12}" height="${b.y1 - b.y0 + 12}" fill="none" stroke="#22d3ee" stroke-width="${2 / z}"` +
         ` stroke-dasharray="${6 / z} ${4 / z}"/>`;
     });
-    if (MP.sb) {
-      const a = MP.sb.a,
-        b = MP.sb.b;
+    if (MAPA.sb) {
+      const a = MAPA.sb.a,
+        b = MAPA.sb.b;
       x +=
         `<rect x="${Math.min(a.x, b.x)}" y="${Math.min(a.y, b.y)}" width="${Math.abs(b.x - a.x)}" height="${Math.abs(b.y - a.y)}" fill="rgb(34` +
         ` 211 238/.12)" stroke="#22d3ee" stroke-width="${1.5 / z}" stroke-dasharray="${5 / z} ${4 / z}"/>`;
     }
     s.innerHTML = x;
   }
-  document.querySelectorAll('#mapaToks .tok').forEach(el => el.classList.toggle('msel', MP.msel.has('tk:' + el.dataset.tok)));
+  document.querySelectorAll('#mapaToks .tok').forEach(el => el.classList.toggle('msel', MAPA.msel.has('tk:' + el.dataset.tok)));
   const bx = $('#mpMselBox');
   if (bx) bx.innerHTML = mselBoxHTML();
 }
 function mselBoxHTML() {
-  if (!MP.msel || !MP.msel.size || !SES) return '';
+  if (!MAPA.msel || !MAPA.msel.size || !SESSAO) return '';
   const { T, O } = mselItens(),
-    M = SES.souMestre,
+    M = SESSAO.souMestre,
     podeT = T.filter(mpPode),
     podeO = O.filter(moPode);
   if (!T.length && !O.length) return '';
@@ -387,12 +389,12 @@ function mselBoxHTML() {
       `${O.length ? O.length + ' elemento(s)' : ''}</span>`) +
     (`<button class="x" data-a="mselimpa" aria-label="Limpar seleção">×</button></div>
  <p class="mute" style="font-size:12px;margin:4px 0` +
-      ` 8px">${MP.selTool ? 'Arraste um dos selecionados para mover todos juntos. ' : ''}Shift+clique soma ou tira da seleção.</p>
+      ` 8px">${MAPA.selTool ? 'Arraste um dos selecionados para mover todos juntos. ' : ''}Shift+clique soma ou tira da seleção.</p>
  <div class="row"` +
       (` style="gap:6px;flex-wrap:wrap">` +
         (T.length
           ? `<button class="btn sm" data-a="mselalvo">🎯 Marcar como alvos</button>` +
-            (sesCpr(SES) ? '' : '<button class="btn sm" data-a="mselsv">🛡 Pedir salvaguarda</button>')
+            (sesCpr(SESSAO) ? '' : '<button class="btn sm" data-a="mselsv">🛡 Pedir salvaguarda</button>')
           : '') +
         (M && T.length
           ? `<button class="btn sm" data-a="mselini">⚔ Rolar iniciativa</button><button class="btn sm ghost" data-a="mselocul">👁 Ocultar/mostrar</button>` +
@@ -420,28 +422,28 @@ function mpAreaCria(d) {
   const o = {
     id: 'ar' + uid(),
     tipo: 'area',
-    dono: SBuser.id,
+    dono: usuarioLogado.id,
     dados: {
-      f: MP.areaF || 'circ',
+      f: MAPA.areaF || 'circ',
       a: { x: Math.round(d.a.x), y: Math.round(d.a.y) },
       b: { x: Math.round(d.b.x), y: Math.round(d.b.y) },
-      cor: MP.areaCor || AREA_COR[0]
+      cor: MAPA.areaCor || AREA_COR[0]
     }
   };
   obGrava('área', () => moSalva(o));
 }
 function mpAreaCard(o) {
   const G = areaGeo(o.dados),
-    alv = [...MP.toks.values()].filter(t => (SES.souMestre || !t.oculto) && geoTem(G, t.x, t.y)).map(t => mpInfo(t).nome);
+    alv = [...MAPA.toks.values()].filter(t => (SESSAO.souMestre || !t.oculto) && geoTem(G, t.x, t.y)).map(t => mpInfo(t).nome);
   return (
     `<div class="card" style="margin:10px 0 0"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">` +
     `<b style="flex:1;min-width:140px">Área: ${esc(G.lab)} <span class="mute" style="font-weight:500">· de ${esc(nickMembro(o.dono))}</span>` +
     (`</b><button class="btn sm" data-a="areaalvos" data-v="${esc(o.id)}">🎯 Marcar como alvos</button>` +
       (moPode(o)
-        ? ((o.dados.z && o.dados.z.mov) || (o.dados.z && SES.souMestre && !o.dados.z.em && ['circ', 'cubo'].includes(o.dados.f))
+        ? ((o.dados.z && o.dados.z.mov) || (o.dados.z && SESSAO.souMestre && !o.dados.z.em && ['circ', 'cubo'].includes(o.dados.f))
             ? `<button class="btn sm" data-a="zonamove" data-v="${esc(o.id)}">✋ Mover</button>`
             : '') +
-          (cbOn('zon') ? `<button class="btn sm" data-a="zonaed" data-v="${esc(o.id)}">🌀 ${o.dados.z ? 'Editar efeito' : 'Dar efeito'}</button>` : '') +
+          (regraLigada('zon') ? `<button class="btn sm" data-a="zonaed" data-v="${esc(o.id)}">🌀 ${o.dados.z ? 'Editar efeito' : 'Dar efeito'}</button>` : '') +
           `<button` +
           ` class="btn sm ghost" data-a="arearm" data-v="${esc(o.id)}" style="color:var(--acc)">Remover</button>`
         : '') +
@@ -458,25 +460,25 @@ function mpAreaBoxHTML() {
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">` +
     (`<div class="seg" style="width:auto">` +
-      AREA_F.map(([k, n]) => `<button data-a="areaf" data-v="${k}" class="${(MP.areaF || 'circ') === k ? 'on' : ''}">${n}</button>`).join('') +
+      AREA_F.map(([k, n]) => `<button data-a="areaf" data-v="${k}" class="${(MAPA.areaF || 'circ') === k ? 'on' : ''}">${n}</button>`).join('') +
       `</div>
 ` +
       (` <div class="row" style="gap:6px">` +
         AREA_COR.map(
           c =>
-            `<button class="mtcor${(MP.areaCor || AREA_COR[0]) === c ? ' on' : ''}" data-a="areacor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
+            `<button class="mtcor${(MAPA.areaCor || AREA_COR[0]) === c ? ' on' : ''}" data-a="areacor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
         ).join('') +
         `</div>`)) +
     (`<span style="flex:1"></span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último` +
       ` desenho, área ou parede">↶ Desfazer</button>`) +
     (`<button class="btn sm ghost" data-a="arealimpa">Limpar minhas</button>` +
-      (SES.souMestre ? '<button class="btn sm ghost" data-a="arealimpa" data-v="todas">Limpar todas</button>' : '') +
+      (SESSAO.souMestre ? '<button class="btn sm ghost" data-a="arealimpa" data-v="todas">Limpar todas</button>' : '') +
       `<button` +
       ` class="btn sm pri" data-a="mparea">Pronto</button>`) +
     (`</div>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Arraste no mapa a partir do ponto de origem: o tamanho segue os quadrados` +
-      ` (${String(+mpG().m || 1.5).replace('.', ',')} m cada). Tokens dentro da área ficam marcados. Toque numa área depois para ver quem ela` +
-      ` atinge ou removê-la.${MO.off ? ' <b>Rode o supabase_mesa2.sql no Supabase para salvar as áreas.</b>' : ''}</p>`) +
+      ` (${String(+gradeDoMapa().m || 1.5).replace('.', ',')} m cada). Tokens dentro da área ficam marcados. Toque numa área depois para ver quem ela` +
+      ` atinge ou removê-la.${OBJETOS_DA_MESA.off ? ' <b>Rode o supabase_mesa2.sql no Supabase para salvar as áreas.</b>' : ''}</p>`) +
     `</div>`
   );
 }
@@ -494,8 +496,8 @@ const ANEL_COR = [
   ['#ffffff', 'branco']
 ];
 function desDe(dd) {
-  const cor = MP.desCor || DES_COR[2],
-    w = DES_W[MP.desW || 1];
+  const cor = MAPA.desCor || DES_COR[2],
+    w = DES_W[MAPA.desW || 1];
   if (dd.k === 'livre') return { k: 'livre', pts: dd.pts, cor, w };
   const a = dd.pts[0],
     b = [Math.round(dd.b.x), Math.round(dd.b.y)];
@@ -528,15 +530,15 @@ function desSVG(d, oc) {
 }
 function desCria(dd) {
   const d = desDe(dd);
-  if (d.k === 'livre' && d.pts.length < 2 && !MP.desPonto) d.pts.push([d.pts[0][0] + 1, d.pts[0][1]]);
+  if (d.k === 'livre' && d.pts.length < 2 && !MAPA.desPonto) d.pts.push([d.pts[0][0] + 1, d.pts[0][1]]);
   if (d.k !== 'livre' && Math.hypot(d.pts[1][0] - d.pts[0][0], d.pts[1][1] - d.pts[0][1]) < 4) return;
   if (d.k === 'livre' && d.pts.length > 400) {
     const k = Math.ceil(d.pts.length / 400);
     d.pts = d.pts.filter((p, i) => i % k === 0 || i === d.pts.length - 1);
   }
-  obGrava('desenho', () => moSalva({ id: 'ds' + uid(), tipo: 'des', dono: SBuser.id, oculto: !!MP.desOc, dados: d }));
+  obGrava('desenho', () => moSalva({ id: 'ds' + uid(), tipo: 'des', dono: usuarioLogado.id, oculto: !!MAPA.desOc, dados: d }));
 }
-function dSeg(px, py, a, b) {
+function distanciaAoSegmento(px, py, a, b) {
   const dx = b[0] - a[0],
     dy = b[1] - a[1],
     l = dx * dx + dy * dy;
@@ -548,7 +550,7 @@ function desDist(d, x, y) {
   const P = d.pts || [];
   if (d.k === 'livre') {
     let m = 1e9;
-    for (let i = 0; i < P.length; i++) m = Math.min(m, i ? dSeg(x, y, P[i - 1], P[i]) : Math.hypot(x - P[0][0], y - P[0][1]));
+    for (let i = 0; i < P.length; i++) m = Math.min(m, i ? distanciaAoSegmento(x, y, P[i - 1], P[i]) : Math.hypot(x - P[0][0], y - P[0][1]));
     return m;
   }
   const [a, b] = P;
@@ -559,17 +561,22 @@ function desDist(d, x, y) {
       x1 = Math.max(a[0], b[0]),
       y0 = Math.min(a[1], b[1]),
       y1 = Math.max(a[1], b[1]);
-    return Math.min(dSeg(x, y, [x0, y0], [x1, y0]), dSeg(x, y, [x1, y0], [x1, y1]), dSeg(x, y, [x1, y1], [x0, y1]), dSeg(x, y, [x0, y1], [x0, y0]));
+    return Math.min(
+      distanciaAoSegmento(x, y, [x0, y0], [x1, y0]),
+      distanciaAoSegmento(x, y, [x1, y0], [x1, y1]),
+      distanciaAoSegmento(x, y, [x1, y1], [x0, y1]),
+      distanciaAoSegmento(x, y, [x0, y1], [x0, y0])
+    );
   }
-  return dSeg(x, y, a, b);
+  return distanciaAoSegmento(x, y, a, b);
 }
 function desApagaEm(w) {
-  const z = MP.vw.z || 1,
-    L = [...MO.m.values()].filter(o => o.tipo === 'des' && noAnd(o) && moPode(o) && desDist(o.dados, w.x, w.y) <= (+o.dados.w || 6) / 2 + 10 / z);
+  const z = MAPA.vw.z || 1,
+    L = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'des' && noAnd(o) && moPode(o) && desDist(o.dados, w.x, w.y) <= (+o.dados.w || 6) / 2 + 10 / z);
   if (L.length) obGrava('borracha', () => moApaga(L.map(o => o.id)), true);
 }
 function mpDesBoxHTML() {
-  const f = MP.desF || 'livre';
+  const f = MAPA.desF || 'livre';
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">` +
     (`<div class="seg" style="width:auto">${[
@@ -585,49 +592,49 @@ function mpDesBoxHTML() {
       (` <div class="row" style="gap:6px">` +
         DES_COR.map(
           c =>
-            `<button class="mtcor${(MP.desCor || DES_COR[2]) === c ? ' on' : ''}" data-a="descor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
+            `<button class="mtcor${(MAPA.desCor || DES_COR[2]) === c ? ' on' : ''}" data-a="descor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
         ).join('') +
         `</div>
 `) +
       (` <div class="seg" style="width:auto" aria-label="Espessura">` +
-        ['Fina', 'Média', 'Grossa'].map((n, i) => `<button data-a="desw" data-v="${i}" class="${(MP.desW ?? 1) === i ? 'on' : ''}">${n}</button>`).join('') +
+        ['Fina', 'Média', 'Grossa'].map((n, i) => `<button data-a="desw" data-v="${i}" class="${(MAPA.desW ?? 1) === i ? 'on' : ''}">${n}</button>`).join('') +
         `</div>
 `) +
       ` <label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px">`) +
-    (`<input type="checkbox" data-a="desoc"${MP.desOc ? ' checked' : ''} style="width:18px;min-height:18px"> ` +
-      `${SES.souMestre ? 'Só eu vejo' : 'Só eu e o mestre'}</label>
+    (`<input type="checkbox" data-a="desoc"${MAPA.desOc ? ' checked' : ''} style="width:18px;min-height:18px"> ` +
+      `${SESSAO.souMestre ? 'Só eu vejo' : 'Só eu e o mestre'}</label>
 ` +
       ` <span style="flex:1">`) +
     `</span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
     (`<button class="btn sm ghost" data-a="deslimpa">Apagar meus</button>` +
-      (SES.souMestre ? '<button class="btn sm ghost" data-a="deslimpa" data-v="todos">Apagar todos</button>' : '') +
+      (SESSAO.souMestre ? '<button class="btn sm ghost" data-a="deslimpa" data-v="todos">Apagar todos</button>' : '') +
       `<button` +
       ` class="btn sm pri" data-a="mpdes">Pronto</button>`) +
     (`</div>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Com o desenho aberto, arrastar no mapa desenha (dois dedos ainda dão zoom).` +
-      (` A borracha apaga o que você desenhou${SES.souMestre ? ' (o mestre apaga qualquer um)' : ''}.` +
-        (MO.off ? ' <b>Rode o supabase_mesa2.sql no Supabase para salvar.</b>' : '') +
+      (` A borracha apaga o que você desenhou${SESSAO.souMestre ? ' (o mestre apaga qualquer um)' : ''}.` +
+        (OBJETOS_DA_MESA.off ? ' <b>Rode o supabase_mesa2.sql no Supabase para salvar.</b>' : '') +
         `</p>`)) +
     `</div>`
   );
 }
 
 /* ---- armadilhas e gatilhos: ocultos no banco; o app do mestre percebe quem pisou ---- */
-const gats = () => [...MO.m.values()].filter(o => o.tipo === 'gat' && o.dados),
+const gats = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'gat' && o.dados),
   GATP = new Map();
 const gatTem = (d, x, y) => {
   const r = (mpCel() * (+d.q || 1)) / 2;
   return Math.abs(x - d.x) < r && Math.abs(y - d.y) < r;
 };
 function gatVe(t0, x, y) {
-  if (!SES || !SES.souMestre || !t0 || !isFinite(x) || !isFinite(y)) return;
+  if (!SESSAO || !SESSAO.souMestre || !t0 || !isFinite(x) || !isFinite(y)) return;
   const t = { x, y },
     a = GATP.get(t0.id),
     L = gats().filter(o => !o.dados.off);
   GATP.set(t0.id, [x, y]);
   if (!a || !L.length || Math.hypot(a[0] - t.x, a[1] - t.y) < 2) return;
   const n = Math.max(1, Math.ceil(Math.hypot(t.x - a[0], t.y - a[1]) / (mpCel() / 4))),
-    pulo = tps().some(p => [p.dados.a, p.dados.b].some(q => Math.hypot(q.x - t.x, q.y - t.y) < mpCel() * 0.5));
+    pulo = passagensDoMapa().some(p => [p.dados.a, p.dados.b].some(q => Math.hypot(q.x - t.x, q.y - t.y) < mpCel() * 0.5));
   let pri = null;
   for (const o of L) {
     const d = o.dados;
@@ -648,7 +655,7 @@ function gatVe(t0, x, y) {
     movGrava(t0);
   }
   if (d.perg) {
-    CB.gat = { o: pri.o.id, t: t0.id };
+    COMBATE.gat = { o: pri.o.id, t: t0.id };
     if (!$('#modalroot').innerHTML) {
       modal(
         `<h3>${esc(mpInfo(t0).nome)} pisou em ${esc(d.n)}</h3>${d.tx ? `<p>${esc(d.tx)}</p>` : ''}<div style="display:grid;gap:8px">` +
@@ -693,8 +700,8 @@ async function gatDispara(o, t) {
 }
 function gatModal(o) {
   const d = o.dados,
-    novo = !MO.m.has(o.id);
-  CB.gatE = o;
+    novo = !OBJETOS_DA_MESA.m.has(o.id);
+  COMBATE.gatE = o;
   const op = (v, n, s) => `<option value="${v}"${s ? ' selected' : ''}>${n}</option>`;
   return (
     `<h3>${novo ? 'Nova armadilha ou gatilho' : 'Armadilha ou gatilho'}</h3><label for="ga-n">Nome</label>` +
@@ -708,7 +715,7 @@ function gatModal(o) {
       `${op('', 'Só personagens', d.quem !== 'todos') + op('todos', 'Qualquer token', d.quem === 'todos')}</select>`) +
     (`</div></div>
  <div class="mini" style="margin-top:8px"><div><label for="ga-s">Salvaguarda</label><select id="ga-s">` +
-      (op('', 'Nenhuma', !d.sv) + A.map(a => op(a, AN[a], d.sv === a)).join('')) +
+      (op('', 'Nenhuma', !d.sv) + ATRIBUTOS.map(a => op(a, NOME_DO_ATRIBUTO[a], d.sv === a)).join('')) +
       `</select>`) +
     `</div><div><label for="ga-c">CD</label><input id="ga-c" type="number" min="1" max="40" inputmode="numeric" value="${esc(d.cd || 13)}">` +
     (`</div></div>
@@ -756,9 +763,9 @@ function gatDown(w) {
   modal(gatModal(o || { id: 'gat' + uid(), tipo: 'gat', oculto: true, dados: { x: p.x, y: p.y, q: 1, para: 1, uma: 1 } }));
 }
 /* ---- teleportes ---- */
-const tps = () => [...MO.m.values()].filter(o => o.tipo === 'tp' && o.dados && o.dados.a && o.dados.b);
+const passagensDoMapa = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'tp' && o.dados && o.dados.a && o.dados.b);
 function tpCel(w) {
-  const g = mpG(),
+  const g = gradeDoMapa(),
     c = mpCel(),
     ox = +g.ox || 0,
     oy = +g.oy || 0;
@@ -769,7 +776,7 @@ const tpAA = d => d.and || '',
 function tpDestino(t) {
   const lim = mpCel() * 0.5 * Math.max(1, +t.tam || 1),
     e = andDe(t);
-  for (const p of tps()) {
+  for (const p of passagensDoMapa()) {
     const d = p.dados;
     if (d.off) continue;
     if (e === tpAA(d) && Math.hypot(t.x - d.a.x, t.y - d.a.y) < lim) return { ...d.b, and: tpAB(d), n: d.n };
@@ -780,12 +787,12 @@ function tpDestino(t) {
 function tpRender() {
   const s = $('#mapaTp');
   if (!s) return;
-  const w = mpW(),
-    h = mpH(),
-    z = MP.vw.z || 1,
+  const w = larguraDoMapa(),
+    h = alturaDoMapa(),
+    z = MAPA.vw.z || 1,
     c = mpCel(),
-    M = SES && SES.souMestre,
-    ed = M && MP.tpAb;
+    M = SESSAO && SESSAO.souMestre,
+    ed = M && MAPA.tpAb;
   s.setAttribute('width', w);
   s.setAttribute('height', h);
   s.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -805,20 +812,20 @@ function tpRender() {
         const d = g.dados,
           q = c * (+d.q || 1);
         o +=
-          `<g opacity="${d.off ? 0.35 : MP.gatAb ? 1 : 0.55}"><rect x="${d.x - q / 2 + 2}" y="${d.y - q / 2 + 2}" width="${q - 4}" height="${q - 4}"` +
+          `<g opacity="${d.off ? 0.35 : MAPA.gatAb ? 1 : 0.55}"><rect x="${d.x - q / 2 + 2}" y="${d.y - q / 2 + 2}" width="${q - 4}" height="${q - 4}"` +
           (` rx="${c * 0.1}" fill="#dc2626" fill-opacity=".18" stroke="#dc2626" stroke-width="${2 / z}" stroke-dasharray="${6 / z} ${4 / z}"/>` +
-            (MP.gatAb
+            (MAPA.gatAb
               ? `<text x="${d.x}" y="${d.y + 4 / z}" font-size="${12 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` +
                 ` font-weight="800">${esc(String(d.n || '').slice(0, 24))}</text>`
               : '') +
             `</g>`);
       });
-  tps().forEach((p, i) => {
+  passagensDoMapa().forEach((p, i) => {
     const d = p.dados;
     if (!M && !d.vis) return;
     const dim = (M && !d.vis) || d.off;
-    const va = tpAA(d) === (MP.and || ''),
-      vb = tpAB(d) === (MP.and || ''),
+    const va = tpAA(d) === (MAPA.and || ''),
+      vb = tpAB(d) === (MAPA.and || ''),
       outro = tpAA(d) !== tpAB(d);
     if (!va && !vb) return;
     if (M && !outro)
@@ -832,18 +839,18 @@ function tpRender() {
         (va ? lab(d.a, outro ? 'para ' + esc(andNome(tpAB(d))) : i + 1 + ' entrada') : '') +
         (vb && (ed || d.ida) ? lab(d.b, outro ? 'para ' + esc(andNome(tpAA(d))) : i + 1 + ' saída') : '');
   });
-  if (ed && MP.tpA && (MP.tpA.and || '') === (MP.and || '')) o += circ(MP.tpA, '#a855f7', '🌀', false) + lab(MP.tpA, 'entrada');
+  if (ed && MAPA.tpA && (MAPA.tpA.and || '') === (MAPA.and || '')) o += circ(MAPA.tpA, '#a855f7', '🌀', false) + lab(MAPA.tpA, 'entrada');
   s.innerHTML = o;
 }
 function tpBoxHTML() {
-  const L = tps(),
+  const L = passagensDoMapa(),
     ck = (p, k, t) =>
       `<label class="row" style="gap:6px;margin:0;cursor:pointer;font-size:14px"><input type="checkbox" data-a="tpset" data-k="${k}" data-v="` +
       `${esc(p.id)}"${p.dados[k] ? ' checked' : ''} style="width:18px;min-height:18px">` +
       ` ${t}</label>`;
   return (
     `<div class="card" style="margin:0 0 8px"><b>🌀 Teleportes</b><p class="mute" style="font-size:13px;margin:4px 0 8px">` +
-    (MP.tpA
+    (MAPA.tpA
       ? 'Agora toque na casa de <b>saída</b>. Tocar de novo na entrada cancela.' +
         (andares().length ? ' Para uma escada, troque de andar antes de marcar a saída.' : '')
       : 'Toque na casa de <b>entrada</b> e depois na de <b>saída</b>. O token que terminar ' + 'o movimento na entrada vai parar na saída.') +
@@ -867,25 +874,25 @@ function tpBoxHTML() {
 }
 function tpBox() {
   const bx = $('#mpAreaBox');
-  if (bx && MP.tpAb) bx.innerHTML = tpBoxHTML();
+  if (bx && MAPA.tpAb) bx.innerHTML = tpBoxHTML();
 }
 function tpDown(w) {
   const p = tpCel(w);
-  if (!MP.tpA) {
-    MP.tpA = { ...p, and: MP.and || '' };
+  if (!MAPA.tpA) {
+    MAPA.tpA = { ...p, and: MAPA.and || '' };
     tpRender();
     tpBox();
     return;
   }
-  if (p.x === MP.tpA.x && p.y === MP.tpA.y && (MP.tpA.and || '') === (MP.and || '')) {
-    MP.tpA = null;
+  if (p.x === MAPA.tpA.x && p.y === MAPA.tpA.y && (MAPA.tpA.and || '') === (MAPA.and || '')) {
+    MAPA.tpA = null;
     tpRender();
     tpBox();
     return;
   }
-  const a = MP.tpA,
-    es = (a.and || '') !== (MP.and || '');
-  MP.tpA = null;
+  const a = MAPA.tpA,
+    es = (a.and || '') !== (MAPA.and || '');
+  MAPA.tpA = null;
   obGrava('teleporte', () =>
     moSalva({
       id: 'tp' + uid(),
@@ -893,10 +900,10 @@ function tpDown(w) {
       dados: {
         and: a.and || '',
         a: { x: a.x, y: a.y },
-        b: { ...p, and: MP.and || '' },
+        b: { ...p, and: MAPA.and || '' },
         ida: es,
         vis: true,
-        n: (es ? 'Escada ' : 'Portal ') + (tps().length + 1)
+        n: (es ? 'Escada ' : 'Portal ') + (passagensDoMapa().length + 1)
       }
     })
   ).then(() => {

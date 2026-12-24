@@ -1,5 +1,5 @@
 function escPick(gid) {
-  const f = F(),
+  const f = fichaAberta(),
     it = escGrupos(f).find(x => x.g.id === gid);
   if (!it) return;
   const { g, n, max } = it,

@@ -6,7 +6,7 @@ try {
 } catch (e) {
   fichas = {};
 }
-let RO = false;
+let soLeitura = false;
 const RO_ID = '__ver';
 let RO_INFO = {};
 const persist = () => {
@@ -18,7 +18,7 @@ const persist = () => {
 };
 let remote = null,
   lastEdit = 0,
-  ME = null,
+  meuId = null,
   nuvemOk = false;
 const busy = {},
   pend = {},
@@ -56,8 +56,8 @@ function limpaTalentosDeTexto(f) {
   f.tl = f.tl.filter(t => {
     const nome = String(t.n || '').toLowerCase();
     if (t.src === 'nota') {
-      const d = TL.T[t.k];
-      if (!d || vistos.has(nome) || !(okHb(f, d) || okPk(f, d))) return false;
+      const d = TALENTOS_E_ITENS.T[t.k];
+      if (!d || vistos.has(nome) || !(homebrewLiberado(f, d) || pacoteLiberado(f, d))) return false;
     }
     vistos.add(nome);
     return true;
@@ -83,16 +83,16 @@ function norm(f) {
   f.conc = f.conc || '';
   if (!f.tl) {
     f.tl = [];
-    const k = TL.BGTAL[f.bg];
-    if (k) f.tl.push({ k, n: TL.T[k].n, src: 'bg' });
+    const k = TALENTOS_E_ITENS.BGTAL[f.bg];
+    if (k) f.tl.push({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'bg' });
     // talentos escritos só em texto: cada nome entra uma vez, e só a versão que vale nesta ficha (edição, pacotes e mundo).
     // Antes entravam todas as homônimas (Alerta de 2024, de 2014 e do SW5e juntas: iniciativa +14 na ficha de exemplo).
     const txt = String(f.talentos || '').toLowerCase();
     const nomesJa = new Set(f.tl.map(t => t.n.toLowerCase()));
-    for (const key in TL.T) {
-      const d = TL.T[key],
+    for (const key in TALENTOS_E_ITENS.T) {
+      const d = TALENTOS_E_ITENS.T[key],
         nome = d.n.toLowerCase();
-      if (key === k || nomesJa.has(nome) || !txt.includes(nome) || !(okHb(f, d) || okPk(f, d))) continue;
+      if (key === k || nomesJa.has(nome) || !txt.includes(nome) || !(homebrewLiberado(f, d) || pacoteLiberado(f, d))) continue;
       nomesJa.add(nome);
       f.tl.push({ k: key, n: d.n, src: 'nota' });
     }
@@ -106,7 +106,7 @@ function norm(f) {
   f.morte = f.morte || { s: 0, f: 0 };
   f.classes.forEach(c => {
     if (c.sk === undefined) {
-      const s = R.SUB[c.c] || {};
+      const s = REGRAS_DND.SUB[c.c] || {};
       const k = Object.keys(s).find(k => s[k].n.toLowerCase() === String(c.sub || '').toLowerCase());
       c.sk = k || (c.sub ? 'custom' : '');
     }
@@ -121,12 +121,12 @@ for (const id in fichas) {
 /* minha ficha mudou em algo além de PV, espaços e usos (que já vão na hora): avisa a mesa para buscar */
 const FAV = { k: {} };
 function fichaAvisa(id) {
-  if (!SES || !SBuser) return;
-  const m = sesMembros.find(x => x.user_id === SBuser.id),
+  if (!SESSAO || !usuarioLogado) return;
+  const m = sesMembros.find(x => x.user_id === usuarioLogado.id),
     f = fichas[id];
   if (!m || m.ficha_id !== id || !f) return;
   if (m.privada) {
-    mpSend('fm', { u: SBuser.id });
+    mpSend('fm', { u: usuarioLogado.id });
     auraPub();
     return;
   }
@@ -134,22 +134,22 @@ function fichaAvisa(id) {
     k = JSON.stringify(x),
     a = FAV.k[id];
   FAV.k[id] = k;
-  if (a !== k) mpSend('fm', { u: SBuser.id });
+  if (a !== k) mpSend('fm', { u: usuarioLogado.id });
 }
 let fmT = 0;
 const fmP = {};
 function fichaOuve(p) {
-  if (!p || !SES || p.u === (SBuser || {}).id) return;
+  if (!p || !SESSAO || p.u === (usuarioLogado || {}).id) return;
   {
     const m = sesMembros.find(x => x.user_id === p.u);
     if (m && m.privada) {
-      if (!SES.souMestre) return;
+      if (!SESSAO.souMestre) return;
       /* ficha privada não manda os PV pelo canal da mesa: o mestre busca só ela */ clearTimeout(fmP[p.u]);
       fmP[p.u] = setTimeout(async () => {
-        const S = SES;
+        const S = SESSAO;
         try {
-          const r = await SB.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: p.u });
-          if (!r || r.error || !r.data || SES !== S) return;
+          const r = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: p.u });
+          if (!r || r.error || !r.data || SESSAO !== S) return;
           const n = sesMembros.find(x => x.user_id === p.u);
           if (n && n.privada) {
             n.ficha = r.data;
@@ -164,13 +164,13 @@ function fichaOuve(p) {
   clearTimeout(fmT);
   fmT = setTimeout(
     () => {
-      if (SES) sesPuxaMembros();
+      if (SESSAO) sesPuxaMembros();
     },
     Math.max(250, 3000 - (Date.now() - sesTM)) + Math.random() * 400
   );
 }
 function push(id) {
-  if (!remote || !fichas[id] || id === RO_ID || fichas[id].dono !== ME) return;
+  if (!remote || !fichas[id] || id === RO_ID || fichas[id].dono !== meuId) return;
   if (busy[id]) {
     pend[id] = 1;
     return;
@@ -195,7 +195,7 @@ function push(id) {
 }
 /* ---- desfazer da própria ficha: PV, espaços, usos, itens gastos e concentração ----
    guarda como a ficha estava na gravação anterior. Dano que outra pessoa aplicou não entra: isso é com o mestre */
-const FH = { L: [], u: {}, mudo: 0 },
+const HISTORICO_DA_FICHA = { L: [], u: {}, mudo: 0 },
   fhK = o => {
     const r = {};
     Object.entries(o || {}).forEach(([k, v]) => {
@@ -224,21 +224,21 @@ const fhIgual = (a, b) => JSON.stringify(a) === JSON.stringify(b),
   fhMesmos = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
 function fhSave(f) {
   const n = fhFoto(f),
-    a = FH.u[f.id];
-  FH.u[f.id] = n;
-  if (!a || FH.mudo || CB.ref || a.nv !== n.nv || fhIgual(a, n)) return;
+    a = HISTORICO_DA_FICHA.u[f.id];
+  HISTORICO_DA_FICHA.u[f.id] = n;
+  if (!a || HISTORICO_DA_FICHA.mudo || COMBATE.ref || a.nv !== n.nv || fhIgual(a, n)) return;
   const m = (x, y) => fhMesmos(x, y) || fhIgual(x, y);
   if (!m(a.it, n.it) && fhIgual({ ...a, it: 0 }, { ...n, it: 0 })) return;
   if (!m(a.cm || [], n.cm || []) && fhIgual({ ...a, cm: 0 }, { ...n, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
   const t = Date.now(),
-    u = FH.L[FH.L.length - 1];
+    u = HISTORICO_DA_FICHA.L[HISTORICO_DA_FICHA.L.length - 1];
   if (u && u.id === f.id && t - u.t < 500) {
     u.d = n;
     u.t = t;
-    if (fhIgual(u.a, u.d)) FH.L.pop();
+    if (fhIgual(u.a, u.d)) HISTORICO_DA_FICHA.L.pop();
   } else {
-    FH.L.push({ id: f.id, t, a, d: n });
-    if (FH.L.length > 30) FH.L.shift();
+    HISTORICO_DA_FICHA.L.push({ id: f.id, t, a, d: n });
+    if (HISTORICO_DA_FICHA.L.length > 30) HISTORICO_DA_FICHA.L.shift();
   }
   if (typeof hzPinta === 'function') hzPinta();
 }
@@ -331,42 +331,42 @@ function fhAplica(E_, volta) {
   if (fhIgual(f.conc || '', d.co)) f.conc = a.co;
   if (JSON.stringify(f.morte || { s: 0, f: 0 }) === d.mo) f.morte = JSON.parse(a.mo);
   if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
-  FH.mudo++;
+  HISTORICO_DA_FICHA.mudo++;
   try {
     save(f);
   } finally {
-    FH.mudo--;
+    HISTORICO_DA_FICHA.mudo--;
   }
-  if (E_.eco && SES) {
-    const t = MP.toks.get(E_.eco.t),
+  if (E_.eco && SESSAO) {
+    const t = MAPA.toks.get(E_.eco.t),
       x = volta ? E_.eco.a : E_.eco.d,
       y = volta ? E_.eco.d : E_.eco.a;
-    if (t && fhIgual((t.dados || {}).eco, y)) mpDadosSalva(t, { eco: cpy(x) });
+    if (t && fhIgual((t.dados || {}).eco, y)) mpDadosSalva(t, { eco: copiaFunda(x) });
   }
-  if ((view === 'ficha' || (typeof FR !== 'undefined' && FR.ab)) && F() && F().id === f.id) renderFicha();
-  if (SES && view === 'sessao') mpToksRender();
+  if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if (SESSAO && view === 'sessao') mpToksRender();
 }
 /* a ação gasta junto volta junto */
 function fhEco(t, a, d) {
-  if (!SES || SES.souMestre || !t || t.membro !== SBuser.id) return;
+  if (!SESSAO || SESSAO.souMestre || !t || t.membro !== usuarioLogado.id) return;
   const fi = minhaFicha(),
     k = () => {
-      const u = FH.L[FH.L.length - 1];
+      const u = HISTORICO_DA_FICHA.L[HISTORICO_DA_FICHA.L.length - 1];
       if (u && fi && u.id === fi.id && Math.abs(Date.now() - u.t) < 900) {
-        if (u.eco) u.eco.d = cpy(d);
-        else u.eco = { t: t.id, a: cpy(a), d: cpy(d) };
+        if (u.eco) u.eco.d = copiaFunda(d);
+        else u.eco = { t: t.id, a: copiaFunda(a), d: copiaFunda(d) };
       }
     };
   setTimeout(k, 60);
 }
 const fhUlt = id => {
-  for (let i = FH.L.length - 1; i >= 0; i--) if (FH.L[i].id === id) return FH.L[i];
+  for (let i = HISTORICO_DA_FICHA.L.length - 1; i >= 0; i--) if (HISTORICO_DA_FICHA.L[i].id === id) return HISTORICO_DA_FICHA.L[i];
   return null;
 };
 function fhVolta(id) {
   const E_ = fhUlt(id);
   if (!E_) return false;
-  FH.L = FH.L.filter(x => x !== E_);
+  HISTORICO_DA_FICHA.L = HISTORICO_DA_FICHA.L.filter(x => x !== E_);
   fhAplica(E_, true);
   hzPinta();
   desfaz(
@@ -374,7 +374,7 @@ function fhVolta(id) {
     () => {
       fhAplica(E_, false);
       E_.t = Date.now();
-      FH.L.push(E_);
+      HISTORICO_DA_FICHA.L.push(E_);
       hzPinta();
       if (view === 'ficha') renderFicha();
     },
@@ -384,7 +384,7 @@ function fhVolta(id) {
   return true;
 }
 const fhBt = f => {
-  if (RO && f.id === RO_ID) return '';
+  if (soLeitura && f.id === RO_ID) return '';
   const u = fhUlt(f.id);
   return u
     ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(fhTx(u))}" aria-label="Desfazer: ${esc(fhTx(u))}">↶` +
@@ -394,11 +394,11 @@ const fhBt = f => {
 };
 /* o mais recente entre mestre, mapa e ficha */
 function hzUlt() {
-  if (!SES) return null;
+  if (!SESSAO) return null;
   const L = [],
     d = dsfUlt(),
     o = obLe(),
-    f = !SES.souMestre && minhaFicha(),
+    f = !SESSAO.souMestre && minhaFicha(),
     u = f && fhUlt(f.id);
   if (d) L.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: dsfTx(d), fn: () => dsfVolta(1) });
   if (o.length) L.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: obVolta });
@@ -410,24 +410,24 @@ function hzPinta() {
   clearTimeout(hzT);
   hzT = setTimeout(() => {
     document.querySelectorAll('[data-a=obvolta]').forEach(b => (b.disabled = !obLe().length));
-    if (SES && view === 'sessao' && sesAba === 'mapa') iniRender();
+    if (SESSAO && view === 'sessao' && sesAba === 'mapa') iniRender();
   }, 80);
 }
 function save(f) {
-  if (RO && f.id === RO_ID) return;
+  if (soLeitura && f.id === RO_ID) return;
   try {
     fhSave(f);
   } catch (e) {}
   try {
-    if (SES && SBuser) {
-      const m = sesMembros.find(x => x.user_id === SBuser.id);
+    if (SESSAO && usuarioLogado) {
+      const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
       if (m && m.ficha_id === f.id) {
         clearTimeout(save._pv);
         save._pv = setTimeout(() => {
           try {
             if (!m.privada)
               mpSend('pvf', {
-                u: SBuser.id,
+                u: usuarioLogado.id,
                 a: +f.pv.atual || 0,
                 t: +f.pv.temp || 0,
                 ta: f.tfAtiva || null,
@@ -453,8 +453,8 @@ function save(f) {
       f.pvPub = { a: Math.max(0, +f.pv.atual || 0), m: c.pv, t: Math.max(0, +f.pv.temp || 0), ca: c.ca };
     }
   } catch (e) {}
-  if (ME) {
-    if (!f.dono) f.dono = ME;
+  if (meuId) {
+    if (!f.dono) f.dono = meuId;
     delete f.semConta;
   } else if (!f.dono) f.semConta = 1;
   f.updatedAt = Date.now();
@@ -463,7 +463,7 @@ function save(f) {
   persist();
   clearTimeout(tmr[f.id]);
   tmr[f.id] = setTimeout(() => push(f.id), 700);
-  if (SES) concMudou(f);
+  if (SESSAO) concMudou(f);
 }
 aoIniciar(async () => {
   try {
@@ -554,7 +554,7 @@ function dadosCarrega() {
           dig = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
         if (!dig && !$('#modalroot').innerHTML) {
           if (view === 'oficina') renderOficina();
-          else if (view === 'ficha' && tab === 'magias') renderFicha();
+          else if (view === 'ficha' && abaDaFicha === 'magias') renderFicha();
         }
       }
       return ok;
@@ -658,7 +658,7 @@ function sbLimpo(sb) {
 }
 function ligarNuvem(db, me) {
   remote = { db, base: 'data/users/' + me };
-  ME = me;
+  meuId = me;
   setSync('conectando');
   const to = setTimeout(() => setSync('local'), 10000);
   db.collection(remote.base).onSnapshot(
@@ -675,7 +675,7 @@ function ligarNuvem(db, me) {
         if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) {
           fichas[id] = norm(clone(r));
           ch = true;
-          if (id === cur) curCh = true;
+          if (id === idDaFichaAberta) curCh = true;
         }
         if (fichas[id].dono !== me) {
           fichas[id].dono = me;
@@ -716,13 +716,13 @@ function ligarNuvem(db, me) {
         if (!r) continue;
         const id = r.id || d.id;
         seen[id] = r.updatedAt || 0;
-        const l = HB[id];
+        const l = CRIACOES[id];
         if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) {
-          HB[id] = clone(r);
+          CRIACOES[id] = clone(r);
           ch = true;
         }
       }
-      if (!(snap.metadata && snap.metadata.fromCache)) for (const id in HB) if (!(id in seen) || (HB[id].updatedAt || 0) > seen[id]) pushHB(id);
+      if (!(snap.metadata && snap.metadata.fromCache)) for (const id in CRIACOES) if (!(id in seen) || (CRIACOES[id].updatedAt || 0) > seen[id]) pushHB(id);
       if (ch) {
         persistHB();
         injectHB();
@@ -733,8 +733,8 @@ function ligarNuvem(db, me) {
   );
 }
 /* ---------- Nuvem própria (Supabase), ativada pelo config.js ---------- */
-let SB = null,
-  SBuser = null;
+let SUPABASE = null,
+  usuarioLogado = null;
 function supaDB(sb, uid) {
   const kindOf = p => (p.includes('/lists/hb') ? 'hb' : 'ficha');
   return {
@@ -790,10 +790,10 @@ function supaDB(sb, uid) {
           };
           load();
           setInterval(() => {
-            if (SBuser) load();
+            if (usuarioLogado) load();
           }, 60000);
           addEventListener('focus', () => {
-            if (SBuser) load();
+            if (usuarioLogado) load();
           });
         }
       };
@@ -835,7 +835,7 @@ async function iniciarSupa() {
   $('#contaBtn').hidden = false;
   try {
     const lib = window.__supaMock || (await supaLib());
-    SB = sbLimpo(
+    SUPABASE = sbLimpo(
       lib.createClient(
         String(N.url)
           .trim()
@@ -845,7 +845,7 @@ async function iniciarSupa() {
       )
     );
     if (typeof viradaDoHub === 'function') await viradaDoHub(); // 30-telas/015: uma saída geral no lançamento do hub
-    const { data } = await SB.auth.getSession();
+    const { data } = await SUPABASE.auth.getSession();
     if (data && data.session) {
       entrouSupa(data.session.user);
       if (RECUPERACAO_DE_SENHA === 'trocar') {
@@ -882,7 +882,7 @@ function entrouSupa(u) {
     tvLiga(u);
     return;
   }
-  SBuser = u;
+  usuarioLogado = u;
   if (typeof marcaVisitante === 'function') marcaVisitante(false);
   if (CR_P)
     setTimeout(() => {
@@ -890,7 +890,7 @@ function entrouSupa(u) {
     }, 600);
   contaPinta();
   PFpuxa();
-  ligarNuvem(supaDB(SB, u.id), u.id);
+  ligarNuvem(supaDB(SUPABASE, u.id), u.id);
   let sid = null;
   try {
     sid = localStorage.getItem(SES_K);
@@ -951,11 +951,11 @@ function fecharLogin() {
   if (view === 'inicio' || view === 'entrada') brIni();
 }
 function contaModal() {
-  if (!SB) {
+  if (!SUPABASE) {
     show({ label: 'Conta', total: '—', det: 'Sem conexão com o servidor. Verifique a internet.' });
     return;
   }
-  if (SBuser) {
+  if (usuarioLogado) {
     go('conta');
     return;
   }
@@ -988,8 +988,8 @@ async function authSupa(novo) {
   try {
     const nk = ($('#cx-n') && $('#cx-n').value.trim().slice(0, 30)) || '';
     const r = novo
-      ? await SB.auth.signUp(nk ? { email: e, password: pw, options: { data: { nick: nk } } } : { email: e, password: pw })
-      : await SB.auth.signInWithPassword({ email: e, password: pw });
+      ? await SUPABASE.auth.signUp(nk ? { email: e, password: pw, options: { data: { nick: nk } } } : { email: e, password: pw })
+      : await SUPABASE.auth.signInWithPassword({ email: e, password: pw });
     if (r.error) {
       const m = String(r.error.message || r.error.msg || r.error.code || 'erro');
       msg.textContent =

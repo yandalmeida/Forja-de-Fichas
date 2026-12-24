@@ -11,7 +11,7 @@ const sfxLe = (k, d) => {
       localStorage.setItem(k, v);
     } catch (e) {}
   };
-const SFX = {
+const SONS = {
   cx: null,
   g: null,
   ab: false,

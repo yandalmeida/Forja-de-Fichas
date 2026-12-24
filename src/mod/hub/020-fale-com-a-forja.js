@@ -24,7 +24,7 @@ function faleHTML() {
     '<p>Teve uma ideia ou achou algo errado? Conte aqui. Eu leio tudo e respondo por aqui mesmo.</p>' +
     '<div class="hubConta"><button class="btn hubSec" data-a="falenova" data-v="sugestao">Dar uma sugestão</button>' +
     '<button class="btn hubSec" data-a="falenova" data-v="bug">Relatar um bug</button>' +
-    (SBuser ? '<button class="btn hubSec" data-a="faleminhas">O que eu enviei</button>' : '') +
+    (usuarioLogado ? '<button class="btn hubSec" data-a="faleminhas">O que eu enviei</button>' : '') +
     (fale.souDev ? '<button class="btn hubSec" data-a="faledev">Painel do dev</button>' : '') +
     '</div></section>'
   );
@@ -32,9 +32,9 @@ function faleHTML() {
 
 /* o dev vê o botão do painel: pergunta ao banco uma vez por sessão */
 async function confereDev() {
-  if (fale.souDev !== null || !SB || !SBuser) return;
+  if (fale.souDev !== null || !SUPABASE || !usuarioLogado) return;
   try {
-    const resposta = await SB.rpc('eh_dev');
+    const resposta = await SUPABASE.rpc('eh_dev');
     fale.souDev = resposta.data === true;
   } catch (e) {
     fale.souDev = false;
@@ -68,12 +68,12 @@ async function enviaRelato() {
     aviso.textContent = 'Escreva um pouco mais, para eu entender.';
     return;
   }
-  if (!SB || !SBuser) {
+  if (!SUPABASE || !usuarioLogado) {
     aviso.textContent = 'Entre na sua conta para enviar: assim eu consigo te responder.';
     return;
   }
   aviso.textContent = 'Enviando…';
-  const resposta = await SB.from('sugestoes').insert({ tipo, texto, contexto: tipo === 'bug' ? contextoDoRelato() : { versao: APP_VER } });
+  const resposta = await SUPABASE.from('sugestoes').insert({ tipo, texto, contexto: tipo === 'bug' ? contextoDoRelato() : { versao: APP_VER } });
   if (resposta.error) {
     aviso.textContent = /Muitos envios/.test(resposta.error.message)
       ? 'Muitos envios seguidos. Tente de novo daqui a pouco.'
@@ -112,7 +112,7 @@ function relatoHTML(relato, doDev) {
 
 async function abreMinhas() {
   modal('<h3>O que eu enviei</h3><p class="mute">Carregando…</p>');
-  const resposta = await SB.from('sugestoes').select('*').eq('user_id', SBuser.id).order('criada', { ascending: false }).limit(50);
+  const resposta = await SUPABASE.from('sugestoes').select('*').eq('user_id', usuarioLogado.id).order('criada', { ascending: false }).limit(50);
   fale.minhas = resposta.data || [];
   const lista = fale.minhas.length ? fale.minhas.map(r => relatoHTML(r, false)).join('') : '<p class="mute">Você ainda não enviou nada.</p>';
   modal(`<h3>O que eu enviei</h3><div class="faleLista">${lista}</div>`);
@@ -120,7 +120,7 @@ async function abreMinhas() {
 
 /* aba "Sugestões" do Painel do dev (as outras abas ficam em 050-painel-dev.js) */
 async function abaSugestoes() {
-  let consulta = SB.from('sugestoes').select('*').order('criada', { ascending: false }).limit(200);
+  let consulta = SUPABASE.from('sugestoes').select('*').order('criada', { ascending: false }).limit(200);
   if (fale.filtro !== 'todas') consulta = consulta.eq('estado', fale.filtro);
   const resposta = await consulta;
   fale.todas = resposta.data || [];
@@ -135,7 +135,7 @@ async function responde(id, estado) {
   const campo = $(`[data-resposta="${id}"]`);
   const texto = campo ? campo.value.trim() : '';
   const mudanca = { estado, ...(texto ? { resposta: texto, respondida: new Date().toISOString() } : {}) };
-  const resposta = await SB.from('sugestoes').update(mudanca).eq('id', id);
+  const resposta = await SUPABASE.from('sugestoes').update(mudanca).eq('id', id);
   if (resposta.error) return avisoHub('Não deu para salvar a resposta.');
   avisoHub('Resposta salva.');
   abrePainelDev();

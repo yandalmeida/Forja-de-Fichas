@@ -22,13 +22,13 @@ let tokenJaMostrado = null;
 function poeCartaoNaGaveta(caixa) {
   caixa.style.cssText = 'visibility:visible';
   ajustaFerramentasNaGaveta();
-  if (!MP.sel || MP.sel === tokenJaMostrado) return;
-  tokenJaMostrado = MP.sel;
-  const token = document.querySelector(`#mapaToks [data-tok="${CSS.escape(MP.sel)}"]`);
-  if (!token || MP.trava) return;
+  if (!MAPA.sel || MAPA.sel === tokenJaMostrado) return;
+  tokenJaMostrado = MAPA.sel;
+  const token = document.querySelector(`#mapaToks [data-tok="${CSS.escape(MAPA.sel)}"]`);
+  if (!token || MAPA.trava) return;
   const tapado = token.getBoundingClientRect().bottom + 12 - caixa.getBoundingClientRect().top;
   if (tapado <= 0) return;
-  MP.vw.y -= tapado;
+  MAPA.vw.y -= tapado;
   mpAplicaVista();
 }
 function largaCartaoDaGaveta() {
@@ -50,7 +50,7 @@ function faixaSuaVez(rodada) {
   setTimeout(() => faixa.remove(), 5000);
 }
 TELA_DE_GAVETA.addEventListener('change', () => {
-  if (!SES || !$('#mapa')) return;
+  if (!SESSAO || !$('#mapa')) return;
   iniRender();
   mpSelRender();
 });

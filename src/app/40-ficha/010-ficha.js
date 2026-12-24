@@ -1,5 +1,5 @@
 /* ================= FICHA ================= */
-const F = () => fichas[cur];
+const fichaAberta = () => fichas[idDaFichaAberta];
 /* celular: vida e abas sempre à mão, no pé da tela */
 const FB_EX = [
   ['carac', '📖', 'Características'],
@@ -8,19 +8,19 @@ const FB_EX = [
 ];
 const fbTela = matchMedia('(max-width:700px)');
 fbTela.addEventListener('change', () => {
-  if (view === 'ficha' && F() && !$('#modalroot .modal')) renderFicha();
+  if (view === 'ficha' && fichaAberta() && !$('#modalroot .modal')) renderFicha();
 });
 /* o dado mora na barra do pé: solto na tela, ele cobria o texto da ficha. A mesma peça serve à gaveta de combate da mesa */
 function dadoDaBarraHTML() {
   return (
     '<button class="fbdado" data-a="tray" aria-label="Rolar dados"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"' +
     ' stroke-linejoin="round" aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.4 20.3H8.6Z"/></svg>' +
-    `<small class="marcaModo"${modo ? '' : ' hidden'}>${modo > 0 ? 'VAN' : 'DES'}</small></button>`
+    `<small class="marcaModo"${modoDoD20 ? '' : ' hidden'}>${modoDoD20 > 0 ? 'VAN' : 'DES'}</small></button>`
   );
 }
 /* no celular, subir de nível, resumo e dicas ficam atrás deste botão (act.fichamais); a bolinha avisa que há nível para subir na mesa */
 function botaoMaisDaFichaHTML(f, c) {
-  if (FR.ab && view === 'sessao') return '';
+  if (FICHA_RAPIDA.ab && view === 'sessao') return '';
   const nivelDaMesa = rgMeuNivel(f);
   const temNivel = nivelDaMesa && c.lvl < nivelDaMesa;
   return (
@@ -31,9 +31,9 @@ function botaoMaisDaFichaHTML(f, c) {
 function fbarHTML(f, c) {
   if (!fbTela.matches) return '';
   const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0)),
-    ex = FB_EX.find(x => x[0] === tab),
+    ex = FB_EX.find(x => x[0] === abaDaFicha),
     b = (k, ic, n) =>
-      `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}"${tab === k ? ' aria-current="page"' : ''}><span class="ic">${ic}</span>${n}</button>`;
+      `<button data-a="tab" data-v="${k}" class="${abaDaFicha === k ? 'on' : ''}"${abaDaFicha === k ? ' aria-current="page"' : ''}><span class="ic">${ic}</span>${n}</button>`;
   return (
     `<div class="fbar"><div class="fbmais" hidden>${FB_EX.map(x => b(...x)).join('')}</div><div class="fbtopo"><button class="fbpv" data-a="tab" data-v="combate"` +
     ` aria-label="Pontos de Vida ${f.pv.atual} de ${c.pv}. Abrir Combate">` +
@@ -75,7 +75,7 @@ function equilibra(raiz) {
         return (t ? t.textContent : x.textContent).trim().slice(0, 24);
       },
       alt = x => x.offsetHeight;
-    const k = view + '|' + cur + '|' + tab,
+    const k = view + '|' + idDaFichaAberta + '|' + abaDaFicha,
       ass = [...a.children].map(nome).join('~') + '#' + [...b.children].map(nome).join('~');
     let m = COLQ[k];
     if (!m || m.ass !== ass) {

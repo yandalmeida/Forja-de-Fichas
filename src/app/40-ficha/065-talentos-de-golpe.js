@@ -2,12 +2,12 @@
    Entram no quadro de oportunidades de dano ao acertar (sitOpcoes, 10-nucleo/080), uma vez por turno cada,
    e são aplicados por sitAplica (talentoDeGolpeAplica). */
 
-/* tipo de dano da arma: o da ficha ou, se faltar, o da tabela de armas (WP) */
+/* tipo de dano da arma: o da ficha ou, se faltar, o da tabela de armas (ARMAS_DND) */
 function tipoDaArma(w) {
   const proprio = tiposDe(w.tipo || w.tipo2 || '')[0];
   if (proprio) return proprio;
   const base = semAc(String(baseArma(w) || w.nome || '')).toLowerCase();
-  const linha = WP.find(x => semAc(x[0]).toLowerCase() === base);
+  const linha = ARMAS_DND.find(x => semAc(x[0]).toLowerCase() === base);
   return linha ? linha[2] : '';
 }
 const TALENTOS_DE_GOLPE = [
@@ -46,10 +46,10 @@ function talentoDeGolpeAplica(p, o, src) {
   const ate = src ? { src: src.id, n: 1, q: 'ini', anc: 'src' } : null;
   if (o.id === 'selvagem') p.selvagem = 1;
   if (o.id === 'investida') return '1d8';
-  if (o.id === 'investidaemp' && src) p.alvos.forEach(id => empurra(MP.toks.get(id), src.id, 3));
+  if (o.id === 'investidaemp' && src) p.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 3));
   if (o.id === 'perfurador' && p.crit && dadoDaArma(p.expr)) return '1d' + dadoDaArma(p.expr);
   if (o.id === 'esmagador' && src) {
-    p.alvos.forEach(id => empurra(MP.toks.get(id), src.id, 1.5));
+    p.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 1.5));
     if (p.crit) condPede(p.alvos.slice(), [], 'Esmagador', { ...ate, ac: 1 });
   }
   if (o.id === 'retalhador' && ate) {
@@ -57,7 +57,7 @@ function talentoDeGolpeAplica(p, o, src) {
     if (p.crit) condPede(p.alvos.slice(), [], 'Retalhador: crítico', { ...ate, aa: -1 });
   }
   if ((o.id === 'escudo' || o.id === 'escudoemp') && src) {
-    const f = F();
+    const f = fichaAberta();
     const c = f ? calc(f) : null;
     const cd = c ? 8 + c.m.for + c.pb : 10;
     const empurrar = o.id === 'escudoemp';

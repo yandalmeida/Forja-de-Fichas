@@ -38,7 +38,7 @@ const ND_XP = {
   30: 155000
 };
 const ndNum = nd => (String(nd).includes('/') ? 0 : +nd || 0),
-  ndPB = nd => {
+  proficienciaDoDesafio = nd => {
     const n = ndNum(nd);
     return n < 5 ? 2 : n < 9 ? 3 : n < 13 ? 4 : n < 17 ? 5 : n < 21 ? 6 : n < 25 ? 7 : n < 29 ? 8 : 9;
   };
@@ -113,7 +113,7 @@ function carregaBestiarioSw() {
   return bestiarioSwPedido;
 }
 const ehBestiarioSw = () => modoSis() === 'sw5e';
-const srdm = () => {
+const monstrosDoModo = () => {
   const modo = ehBestiarioSw() ? 'sw5e' : 'dnd';
   if (monstrosDoSrdCache[modo]) return monstrosDoSrdCache[modo];
   let lista;
@@ -136,14 +136,14 @@ const creditoDoBestiario = () =>
       '(GPL-3.0), textos resumidos em português.</p>'
     : SRD_CRED;
 function monstroDoSrd(id) {
-  const m = srdm()[id];
+  const m = monstrosDoModo()[id];
   if (!m) return null;
   const h = { ...MON0(), ...clone(m), at: { ...MON0().at, ...m.at } };
   MONX[id] = h;
   return h;
 }
 function srdListaHTML(acao) {
-  const L = Object.values(srdm()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+  const L = Object.values(monstrosDoModo()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
   return L.map(
     m =>
       `<div class="row srdl" data-n="${esc(semAc(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd))}" style="gap:6px;justify-content:space-between;padding:4px` +
@@ -171,7 +171,7 @@ function srdFiltra(inp, box) {
 }
 const SRD_CRED =
   '<p class="mute" style="font-size:11px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards ' + 'of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>';
-const monM = (h, a) => Math.floor(((+(h.at || {})[a] || 10) - 10) / 2);
+const modificadorDoMonstro = (h, a) => Math.floor(((+(h.at || {})[a] || 10) - 10) / 2);
 function monPV(h) {
   if (String(h.pv).trim() !== '') return +h.pv || 1;
   try {
@@ -184,14 +184,16 @@ function monPV(h) {
     return 1;
   }
 }
-const monSv = (h, a) => monM(h, a) + ((h.svP || []).includes(a) ? ndPB(h.nd) : 0);
+const monSv = (h, a) => modificadorDoMonstro(h, a) + ((h.svP || []).includes(a) ? proficienciaDoDesafio(h.nd) : 0);
 const monSk = (h, k) => {
-  const a = (SK.find(x => x[0] === k) || [])[2] || 'sab';
-  return monM(h, a) + ((h.skE || []).includes(k) ? 2 * ndPB(h.nd) : (h.skP || []).includes(k) ? ndPB(h.nd) : 0);
+  const a = (PERICIAS.find(x => x[0] === k) || [])[2] || 'sab';
+  return (
+    modificadorDoMonstro(h, a) + ((h.skE || []).includes(k) ? 2 * proficienciaDoDesafio(h.nd) : (h.skP || []).includes(k) ? proficienciaDoDesafio(h.nd) : 0)
+  );
 };
-const monIni = h => (String(h.ini).trim() !== '' ? +h.ini || 0 : monM(h, 'des'));
+const monIni = h => (String(h.ini).trim() !== '' ? +h.ini || 0 : modificadorDoMonstro(h, 'des'));
 function monAtk(h, x) {
-  if (x.atk === 'auto') return monM(h, x.a || 'for') + ndPB(h.nd);
+  if (x.atk === 'auto') return modificadorDoMonstro(h, x.a || 'for') + proficienciaDoDesafio(h.nd);
   if (x.atk === '' || x.atk == null) {
     const m = String(x.t || '').match(/^\s*Ataque [^:.]*: ?\+(\d+)/i);
     return m ? +m[1] : null;
@@ -227,13 +229,13 @@ function monDano(h, x) {
       .join('+')
       .replace(/\+-/g, '-');
   }
-  return d.replace(/mod/gi, String(monM(h, x.a || 'for'))).replace(/\+-/g, '-');
+  return d.replace(/mod/gi, String(modificadorDoMonstro(h, x.a || 'for'))).replace(/\+-/g, '-');
 }
 function monHTML(h) {
-  const pb = ndPB(h.nd),
-    b = (k, lab, val) => `<button class="chip" data-a="monrol" data-id="${esc(h.id)}" data-k="${k}">${lab} ${sg(val)}</button>`;
+  const pb = proficienciaDoDesafio(h.nd),
+    b = (k, lab, val) => `<button class="chip" data-a="monrol" data-id="${esc(h.id)}" data-k="${k}">${lab} ${comSinal(val)}</button>`;
   const linha = (n, v) => (v ? `<p style="margin:2px 0"><b>${n}</b> ${esc(v)}</p>` : '');
-  const sks = SK.filter(([k]) => (h.skP || []).includes(k) || (h.skE || []).includes(k));
+  const sks = PERICIAS.filter(([k]) => (h.skP || []).includes(k) || (h.skE || []).includes(k));
   const pas = 10 + monSk(h, 'perc');
   let x =
     `<div class="statb">` +
@@ -243,14 +245,14 @@ function monHTML(h) {
     `<p class="mute" style="margin:2px 0 8px;font-style:italic">${esc([h.tam, h.tipoM].filter(Boolean).join(' '))}${h.ali ? ', ' + esc(h.ali) : ''}</p>` +
     (`<hr>
  <p style="margin:2px 0"><b>CA</b> ${esc(h.ca)}${h.caN ? ' (' + esc(h.caN) + ')' : ''} &nbsp; <b>Iniciativa</b> <button class="chip"` +
-      ` data-a="monrol" data-id="${esc(h.id)}" data-k="ini">${sg(monIni(h))}</button>`) +
+      ` data-a="monrol" data-id="${esc(h.id)}" data-k="ini">${comSinal(monIni(h))}</button>`) +
     (`</p>
  <p style="margin:2px 0"><b>PV</b> ${monPV(h)}${h.pvD ? ' (' + esc(h.pvD) + ')' : ''}</p>${linha('Deslocamento', h.desl)}<hr>
 ` +
       (` <div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">` +
-        A.map(
+        ATRIBUTOS.map(
           a =>
-            `<div><b style="font-size:12px">${AB[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', monM(h, a))}${b('sv:' + a, 'Salv.', monSv(h, a))}</div>`
+            `<div><b style="font-size:12px">${SIGLA_DO_ATRIBUTO[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', modificadorDoMonstro(h, a))}${b('sv:' + a, 'Salv.', monSv(h, a))}</div>`
         ).join('') +
         `</div>`)) +
     (`<hr>
@@ -277,12 +279,12 @@ function monHTML(h) {
         return (
           `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monSelo(h, g, i)}` +
           (at != null
-            ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${sg(at)} para` +
+            ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${comSinal(at)} para` +
               ` acertar</button> `
             : '') +
           (t.cd && t.sv
             ? `<button class="chip" data-a="monsv" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados` +
-              ` no mapa">🛡 ${AN[t.sv]} CD ${esc(t.cd)}</button> `
+              ` no mapa">🛡 ${NOME_DO_ATRIBUTO[t.sv]} CD ${esc(t.cd)}</button> `
             : '') +
           (dn
             ? `<button class="chip" data-a="mondmg" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> `

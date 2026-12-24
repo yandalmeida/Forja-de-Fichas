@@ -7,17 +7,17 @@
 const conversa = { lista: null, com: null, nomeCom: '', mensagens: [], canal: null, naoLidas: 0 };
 
 async function carregaConversas() {
-  const resposta = await SB.rpc('minhas_conversas');
+  const resposta = await SUPABASE.rpc('minhas_conversas');
   conversa.lista = resposta.error ? [] : resposta.data || [];
   conversa.naoLidas = conversa.lista.reduce((soma, c) => soma + Number(c.nao_lidas || 0), 0);
 }
 
 /* escuta as mensagens que chegam para mim (uma assinatura só, ligada na primeira vez que o hub abre) */
 function escutaMensagens() {
-  if (conversa.canal || !SB || !SB.channel || !SBuser) return;
-  conversa.canal = SB.channel('dm-' + SBuser.id).on(
+  if (conversa.canal || !SUPABASE || !SUPABASE.channel || !usuarioLogado) return;
+  conversa.canal = SUPABASE.channel('dm-' + usuarioLogado.id).on(
     'postgres_changes',
-    { event: 'INSERT', schema: 'public', table: 'mensagens', filter: 'para=eq.' + SBuser.id },
+    { event: 'INSERT', schema: 'public', table: 'mensagens', filter: 'para=eq.' + usuarioLogado.id },
     evento => chegouMensagem(evento.new)
   );
   conversa.canal.subscribe();
@@ -28,7 +28,7 @@ async function chegouMensagem(mensagem) {
   if (conversa.com === mensagem.de && $('#dmConversa')) {
     conversa.mensagens.push(mensagem);
     desenhaConversa();
-    SB.rpc('marca_lidas', { p_de: mensagem.de }).then(() => {}); // só envia no then
+    SUPABASE.rpc('marca_lidas', { p_de: mensagem.de }).then(() => {}); // só envia no then
     return;
   }
   await carregaConversas();
@@ -75,7 +75,7 @@ async function abreMensagens() {
 function bolhasHTML() {
   if (!conversa.mensagens.length) return '<p class="mute dmVazio">Diga oi!</p>';
   return conversa.mensagens
-    .map(m => `<div class="dmBolha${m.de === SBuser.id ? ' minha' : ''}"><p>${esc(m.texto)}</p><small>${horaCurta(m.criada)}</small></div>`)
+    .map(m => `<div class="dmBolha${m.de === usuarioLogado.id ? ' minha' : ''}"><p>${esc(m.texto)}</p><small>${horaCurta(m.criada)}</small></div>`)
     .join('');
 }
 
@@ -96,8 +96,8 @@ async function abreConversa(userId, nome) {
       '<div class="dmEscreve"><textarea id="dm-tx" rows="1" maxlength="2000" placeholder="Escreva uma mensagem"></textarea>' +
       '<button class="btn pri" data-a="dmenvia">Enviar</button></div><p id="dm-aviso" class="mute" role="status"></p></div>'
   );
-  const eu = SBuser.id;
-  const resposta = await SB.from('mensagens')
+  const eu = usuarioLogado.id;
+  const resposta = await SUPABASE.from('mensagens')
     .select('id,de,para,texto,criada,lida')
     .or(`and(de.eq.${eu},para.eq.${userId}),and(de.eq.${userId},para.eq.${eu})`)
     .order('criada', { ascending: true })
@@ -105,7 +105,7 @@ async function abreConversa(userId, nome) {
   if (conversa.com !== userId) return; // abriu outra conversa enquanto esta carregava
   conversa.mensagens = resposta.data || [];
   desenhaConversa();
-  await SB.rpc('marca_lidas', { p_de: userId });
+  await SUPABASE.rpc('marca_lidas', { p_de: userId });
   carregaConversas().then(() => view === 'hub' && desenhaHubSemFecharCaixa());
 }
 
@@ -121,7 +121,7 @@ async function enviaMensagem() {
   const texto = campo.value.trim();
   if (!texto) return;
   campo.value = '';
-  const resposta = await SB.from('mensagens').insert({ para: conversa.com, texto }).select('id,de,para,texto,criada,lida').single();
+  const resposta = await SUPABASE.from('mensagens').insert({ para: conversa.com, texto }).select('id,de,para,texto,criada,lida').single();
   if (resposta.error) {
     campo.value = texto;
     $('#dm-aviso').textContent = /Muitas mensagens/.test(resposta.error.message)

@@ -27,7 +27,7 @@ function petHTML(f, c) {
             `<div class="wp"><div><b>${esc(x[0])}</b>` +
             (x[2] ? ` <span class="mute" style="font-size:13px">${esc(window.COZ.CLASSES.cozinheiro.sub[x[2]].n)}</span>` : '') +
             `<small` +
-            ` class="mute" style="display:block">${esc(x[3])}${rl ? ' · ' + rl : ''}${x[5] ? ' · ' + AN[x[5]] + ' CD ' + dc : ''}</small>` +
+            ` class="mute" style="display:block">${esc(x[3])}${rl ? ' · ' + rl : ''}${x[5] ? ' · ' + NOME_DO_ATRIBUTO[x[5]] + ' CD ' + dc : ''}</small>` +
             `</div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="petuse" data-v="${esc(x[0])}">Servir</button>` +
             `<button class="btn sm" data-a="petdel" data-v="${esc(x[0])}" aria-label="Esquecer ${esc(x[0])}">✕</button>` +
             `</div></div>`
@@ -76,8 +76,8 @@ function circMax(f) {
   return Math.max(0, c.pact && c.pact.q ? +c.pact.lv || 0 : 0, ...(c.slots || []).map((q, i) => (q > 0 ? i + 1 : 0)));
 }
 function talMagHTML(f) {
-  const lv = nvF(f),
-    L = (f.tl || []).map(t => [t, TL.T[t.k]]).filter(([t, d]) => d && d.mag);
+  const lv = nivelDaFicha(f),
+    L = (f.tl || []).map(t => [t, TALENTOS_E_ITENS.T[t.k]]).filter(([t, d]) => d && d.mag);
   if (!L.length) return '';
   const mel = ['int', 'sab', 'car'].reduce((b, a) => ((+f.attr[a] || 0) > (+f.attr[b] || 0) ? a : b));
   return (
@@ -89,7 +89,7 @@ function talMagHTML(f) {
           .flatMap(x => x[1]);
       return (
         `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">` +
-        (`<span class="mute" style="font-size:13px">${esc(d.n)} · ${AB[ab]}</span><span>` +
+        (`<span class="mute" style="font-size:13px">${esc(d.n)} · ${SIGLA_DO_ATRIBUTO[ab]}</span><span>` +
           ms
             .map(
               m =>
@@ -111,7 +111,7 @@ function artHTML(f, c) {
   return f.classes
     .map(cl => {
       const a = cl.c === 'artifice' && window.ARTIF.CLASSES.artifice.sub[(cl.sk || '').replace(/^tce(14)?_/, '')],
-        S0 = a || R.subDe(cl),
+        S0 = a || REGRAS_DND.subDe(cl),
         tr = S0 && S0.terr,
         T_ = tr && (tr[f.terr] ? f.terr : Object.keys(tr)[0]),
         S = tr ? { n: S0.n, mag: tr[T_] } : S0;
@@ -127,10 +127,12 @@ function artHTML(f, c) {
             .map(
               ([l, ms]) =>
                 `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">` +
-                (`<span class="mute" style="font-size:13px">${esc(CL[cl.c].n)} ${l}º</span><span>` +
+                (`<span class="mute" style="font-size:13px">${esc(CLASSES[cl.c].n)} ${l}º</span><span>` +
                   ms
                     .map(m =>
-                      MG.porNome[m.toLowerCase()] ? `<button class="btn sm" data-a="artmag" data-k="${cl.c}" data-v="${esc(m)}">${esc(m)}</button>` : esc(m)
+                      MAGIAS_DND.porNome[m.toLowerCase()]
+                        ? `<button class="btn sm" data-a="artmag" data-k="${cl.c}" data-v="${esc(m)}">${esc(m)}</button>`
+                        : esc(m)
                     )
                     .join(' ') +
                   `</span>`) +
@@ -146,7 +148,7 @@ function artHTML(f, c) {
               : ''
           }Não` +
           (` contam no limite de magias. Toque para adicionar à lista da ficha.` +
-            (rows.flatMap(x => x[1]).some(m => MG.porNome[m.toLowerCase()] && !f.magias.some(y => String(y.nome).toLowerCase() === m.toLowerCase()))
+            (rows.flatMap(x => x[1]).some(m => MAGIAS_DND.porNome[m.toLowerCase()] && !f.magias.some(y => String(y.nome).toLowerCase() === m.toLowerCase()))
               ? ` <button class="btn sm" data-a="artmagt" data-k="${cl.c}" data-v="${esc(rows.flatMap(x => x[1]).join('|'))}">Adicionar todas</button>`
               : '') +
             `</p>`)) +

@@ -152,7 +152,7 @@ function deckHTML(ficha) {
     .map(p => `<option value="${p[0]}">${esc(p[1])} · ${NOME_DA_CLASSE[p[2]]}${ehBlackIce(p) ? ' (2 espaços)' : ''}</option>`)
     .join('');
   const opcoesHardware = (window.CPR.HW || []).map(h => `<option value="${h[0]}">${esc(h[1])} · ${h[2]} espaço${h[2] > 1 ? 's' : ''}</option>`).join('');
-  const adicionar = RO
+  const adicionar = soLeitura
     ? ''
     : `<div class="row cpnetadd"><select id="net-prog" aria-label="Programa"><option value="">Programa…</option>${opcoesPrograma}</select>
 ` +
@@ -173,7 +173,7 @@ function netHTML(ficha) {
 
 /* ---------- ações (os botões só existem depois que o módulo desenha) ---------- */
 function fichaNet() {
-  const ficha = F();
+  const ficha = fichaAberta();
   return ficha && ehCpr(ficha) ? ficha : null;
 }
 function rolarDado(texto, rotulo) {
@@ -207,27 +207,27 @@ Object.assign(act, {
   },
   netQualidade(botao) {
     const ficha = fichaNet();
-    if (!ficha || RO) return;
+    if (!ficha || soLeitura) return;
     ficha.cp.deck.q = botao.dataset.v;
     cpSalva(ficha);
   },
   netProgAdd() {
     const ficha = fichaNet();
     const programa = programaDoCatalogo(($('#net-prog') || {}).value || '');
-    if (!ficha || !programa || RO) return;
+    if (!ficha || !programa || soLeitura) return;
     ficha.cp.deck.progs.push({ k: programa[0], rez: programa[5], on: false });
     cpSalva(ficha);
   },
   netHwAdd() {
     const ficha = fichaNet();
     const peca = hardwareDoCatalogo(($('#net-hw') || {}).value || '');
-    if (!ficha || !peca || RO) return;
+    if (!ficha || !peca || soLeitura) return;
     ficha.cp.deck.hw.push(peca[0]);
     cpSalva(ficha);
   },
   netTira(botao) {
     const ficha = fichaNet();
-    if (!ficha || RO) return;
+    if (!ficha || soLeitura) return;
     const lista = ficha.cp.deck[botao.dataset.t];
     if (Array.isArray(lista)) lista.splice(+botao.dataset.i, 1);
     cpSalva(ficha);
@@ -236,9 +236,9 @@ Object.assign(act, {
   async netLiga(botao) {
     const ficha = fichaNet();
     const item = ficha && ficha.cp.deck.progs[+botao.dataset.i];
-    if (!item || RO) return;
+    if (!item || soLeitura) return;
     /* conectado numa arquitetura, ligar ou desligar um programa gasta 1 Ação na NET */
-    const conectado = typeof SES !== 'undefined' && SES && typeof meuTokenNaMesa === 'function' && estadoDo(meuTokenNaMesa());
+    const conectado = typeof SESSAO !== 'undefined' && SESSAO && typeof meuTokenNaMesa === 'function' && estadoDo(meuTokenNaMesa());
     if (conectado && ficha === minhaFichaDeNetrunner() && !(await usarAcao(ficha))) return;
     item.on = !item.on;
     const programa = programaDoCatalogo(item.k);
@@ -249,7 +249,7 @@ Object.assign(act, {
     const ficha = fichaNet();
     const item = ficha && ficha.cp.deck.progs[+botao.dataset.i];
     const programa = item && programaDoCatalogo(item.k);
-    if (!programa || RO) return;
+    if (!programa || soLeitura) return;
     item.rez = Math.max(0, Math.min(programa[5], item.rez + +botao.dataset.d));
     if (item.rez === 0) item.on = false;
     cpSalva(ficha);

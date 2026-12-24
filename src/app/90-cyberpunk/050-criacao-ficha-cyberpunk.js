@@ -3,7 +3,7 @@
    cw: {passo, metodo:'rato'|'edge'|'pacote', nome, papel, at:{}, rol, per:{chave:nível; 'rua' e 'casa' são Linguagem das Ruas e
        Especialista Local}, espc:{chave:especialização das perícias múltiplas}, fluxo:{}, idioma, kit:{grupo:opção}, cyb:{grupo:opção},
        armas:[chaves compradas], cyberX:[chaves compradas], armad:{cabeca,corpo}} */
-let cw = null;
+let rascunhoCyberpunk = null;
 const CW_PASSOS = ['Papel', 'Atributos', 'Perícias', 'Fluxovida', 'Equipamento', 'Revisão'];
 const CW_METODOS = {
   rato: ['Ratos de Rua', 'Rola 1d10 e copia a linha inteira do modelo do papel. O mais rápido.'],
@@ -52,7 +52,7 @@ function cpWzRender() {
   moduloCpr('cpr-criacao')
     .then(m => {
       cpCriacaoMod = m;
-      if (view === 'nova' && cw && modoSis() === 'cpr') m.cpWzDesenha();
+      if (view === 'nova' && rascunhoCyberpunk && modoSis() === 'cpr') m.cpWzDesenha();
     })
     .catch(() => {
       if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a criação. ' + 'Confira a internet.</p>';

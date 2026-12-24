@@ -2,11 +2,11 @@ let undoT = null,
   undoFn = null;
 let HZR = null;
 function desfaz(msg, fn, ms, bt) {
-  if (bt === 'Refazer' && SES) {
+  if (bt === 'Refazer' && SESSAO) {
     const f0 = fn;
     HZR = {
       t: Date.now(),
-      sid: SES.id,
+      sid: SESSAO.id,
       tx: String(msg)
         .replace(/<[^>]*>/g, '')
         .replace(/^.*?Desfeito: /, '')

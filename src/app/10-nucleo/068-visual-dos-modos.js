@@ -3,7 +3,7 @@
    SISTEMAS), então essas opções não valem lá. Em vez de nada, cada um ganha escolhas com a cara do seu mundo:
    - Cyberpunk: paletas de corporações e gangues de Night City, fundos da Rede e letras de terminal;
    - SW5e: paletas das facções da galáxia, céus diferentes e letras de painel de nave.
-   A escolha fica em PF.temaSis[modo] = {pal, fundo, fonte} (vai junto com o perfil, sem mudar o banco). Cada ficha pode ter as suas
+   A escolha fica em PERFIL.temaSis[modo] = {pal, fundo, fonte} (vai junto com o perfil, sem mudar o banco). Cada ficha pode ter as suas
    (f.tema.pal, fsis e cpf/swf, na "Aparência da ficha"), que passam na frente da Conta (aplicaTema, 070). */
 
 /* paletas: [chave, nome, frase, destaque (--acc), tinta sobre o destaque (--accInk), apoio (--sup), dourado (--gold)] */
@@ -64,7 +64,7 @@ const EFEITO_DE_FUNDO_DOS_MODOS = {
 
 const temModoVisualProprio = modo => !!PALETAS_DOS_MODOS[modo];
 function escolhaVisualDoModo(modo) {
-  const escolhas = (PF.temaSis || {})[modo];
+  const escolhas = (PERFIL.temaSis || {})[modo];
   return escolhas && typeof escolhas === 'object' ? escolhas : {};
 }
 const paletaDoModo = (modo, chave) => (PALETAS_DOS_MODOS[modo] || []).find(p => p[0] === (chave || '')) || null;
@@ -193,15 +193,15 @@ Object.assign(act, {
     const escolha = { ...escolhaVisualDoModo(modo) };
     if (valor) escolha[campo] = valor;
     else delete escolha[campo];
-    PF.temaSis = { ...(PF.temaSis || {}), [modo]: escolha };
+    PERFIL.temaSis = { ...(PERFIL.temaSis || {}), [modo]: escolha };
     PFsalva();
     renderConta();
   },
   pfsisreset() {
     const modo = modoSis();
-    const outros = { ...(PF.temaSis || {}) };
+    const outros = { ...(PERFIL.temaSis || {}) };
     delete outros[modo];
-    PF.temaSis = outros;
+    PERFIL.temaSis = outros;
     PFsalva();
     renderConta();
   }

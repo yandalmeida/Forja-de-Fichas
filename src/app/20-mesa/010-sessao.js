@@ -1,4 +1,4 @@
-let SES = null,
+let SESSAO = null,
   sesMembros = [],
   sesRol = [],
   sesLast = 0,
@@ -11,7 +11,7 @@ const SES_K = 'forja.sessao';
 /* ---------- tela para TV (#tv) ----------
    Abre a mesa como quem só assiste: vê o que os jogadores veem, sem controles, e nunca grava nada. */
 const TV = location.hash === '#tv';
-const sesNick = () => nickDe(SBuser) || String((SBuser && SBuser.email) || 'Jogador').split('@')[0];
+const sesNick = () => nickDe(usuarioLogado) || String((usuarioLogado && usuarioLogado.email) || 'Jogador').split('@')[0];
 function sesAvisoEl() {
   let el = $('#sesAv');
   if (!el) {
@@ -75,28 +75,30 @@ const RG0 = { sis: '2024', prog: 'marcos', nv: 1, pv: 'livre', atr: 'livre', hb:
       ]
     ]
   };
-const XPT = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000],
-  xpNivel = x => XPT.filter(v => x >= v).length,
-  nMil = n => (+n || 0).toLocaleString('pt-BR');
-const rgDe = () => {
-  const r = SES && SES.tema && SES.tema.rg;
+const XP_POR_NIVEL = [
+    0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000
+  ],
+  xpNivel = x => XP_POR_NIVEL.filter(v => x >= v).length,
+  comMilhar = n => (+n || 0).toLocaleString('pt-BR');
+const regrasDaMesa = () => {
+  const r = SESSAO && SESSAO.tema && SESSAO.tema.rg;
   return r && typeof r === 'object' ? { ...RG0, ...r } : null;
 };
-const rgXp = u => {
-  const r = rgDe(),
-    x = ((SES.tema || {}).xp || {})[u];
-  return x != null ? Math.max(0, +x || 0) : XPT[(r ? +r.nv : 1) - 1] || 0;
+const xpDe = u => {
+  const r = regrasDaMesa(),
+    x = ((SESSAO.tema || {}).xp || {})[u];
+  return x != null ? Math.max(0, +x || 0) : XP_POR_NIVEL[(r ? +r.nv : 1) - 1] || 0;
 };
 /* nível que a mesa liberou para a pessoa; null quando o mestre não controla */
 function rgNivel(u) {
-  const r = rgDe();
-  if (!r || u === SES.mestre) return null;
-  if (r.prog === 'xp') return Math.max(+r.nv || 1, xpNivel(rgXp(u)));
-  return r.prog === 'marcos' ? Math.max(+r.nv || 1, +(SES.tema.nvl || 0)) : null;
+  const r = regrasDaMesa();
+  if (!r || u === SESSAO.mestre) return null;
+  if (r.prog === 'xp') return Math.max(+r.nv || 1, xpNivel(xpDe(u)));
+  return r.prog === 'marcos' ? Math.max(+r.nv || 1, +(SESSAO.tema.nvl || 0)) : null;
 }
 function rgMeuNivel(f) {
-  if (!SES || !SBuser || !f) return null;
-  const m = sesMembros.find(x => x.user_id === SBuser.id);
+  if (!SESSAO || !usuarioLogado || !f) return null;
+  const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
   return m && m.ficha_id === f.id ? rgNivel(m.user_id) : null;
 }
 /* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
@@ -105,7 +107,7 @@ let sesLista = null,
 /* a mesa virtual (o maior módulo) só baixa sozinha para quem tem alguma mesa ou abriu a Oficina (tokens e monstros usam
    funções dela); os outros baixam ao abrir Sessões */
 function precisaDaMesa() {
-  if (TV || SES || view === 'oficina' || (sesLista && sesLista.length)) return true;
+  if (TV || SESSAO || view === 'oficina' || (sesLista && sesLista.length)) return true;
   try {
     return !!localStorage.getItem(SES_K);
   } catch (e) {
@@ -116,9 +118,9 @@ function precisaDaMesa() {
    Fica na base para a página principal não precisar baixar o módulo da mesa inteiro só para listar as mesas.
    As mesas em que eu jogo e as que eu mestro são pedidas ao mesmo tempo. */
 async function sesListaPuxa() {
-  if (!SB || !SBuser) return;
+  if (!SUPABASE || !usuarioLogado) return;
   sesListaT = Date.now();
-  const eu = SBuser.id;
+  const eu = usuarioLogado.id;
   // sem a coluna "tema" (banco antigo), pede de novo sem ela
   const comTema = async consulta => {
     const resposta = await consulta('id,nome,mestre,criada,tema');
@@ -126,12 +128,12 @@ async function sesListaPuxa() {
   };
   try {
     const [membros, mestradas] = await Promise.all([
-      SB.from('sessao_membros').select('sessao,ficha_id').eq('user_id', eu),
-      comTema(colunas => SB.from('sessoes').select(colunas).eq('mestre', eu))
+      SUPABASE.from('sessao_membros').select('sessao,ficha_id').eq('user_id', eu),
+      comTema(colunas => SUPABASE.from('sessoes').select(colunas).eq('mestre', eu))
     ]);
     const souMembro = (membros && membros.data) || [];
     const ids = [...new Set(souMembro.map(x => x.sessao))];
-    const jogadas = ids.length ? await comTema(colunas => SB.from('sessoes').select(colunas).in('id', ids)) : { data: [] };
+    const jogadas = ids.length ? await comTema(colunas => SUPABASE.from('sessoes').select(colunas).in('id', ids)) : { data: [] };
     const porId = new Map();
     [...((jogadas && jogadas.data) || []), ...((mestradas && mestradas.data) || [])].forEach(x => porId.set(x.id, x));
     sesLista = [...porId.values()]
@@ -146,12 +148,12 @@ async function sesListaPuxa() {
     sesLista = [];
   }
   revisaSegundoPlano(); // quem tem mesa já pode ir baixando o módulo dela
-  const naTelaDeSessoes = view === 'sessoes' || (view === 'sessao' && !SES);
+  const naTelaDeSessoes = view === 'sessoes' || (view === 'sessao' && !SESSAO);
   if (naTelaDeSessoes && $('#sesLst') && typeof window.minhasMesasHTML === 'function') $('#sesLst').innerHTML = window.minhasMesasHTML();
 }
 /* quando as fichas chegam da nuvem depois da tela de Sessões já desenhada (primeiro login, link de convite), a lista
    "Personagem que você vai usar" é refeita sem perder o que a pessoa já escolheu ou digitou */
-const ALM = { q: '', ed: '', cat: '', ab: new Set(), L: null };
+const ALMANAQUE = { q: '', ed: '', cat: '', ab: new Set(), L: null };
 const almCpr = () => modoSis() === 'cpr';
 // no SW5e: as regras de 2014 do D&D sem o tema Magia (poderes usam pontos) e com o que o SW5e muda (almanaque_sw5e.js)
 const almSw = () => modoSis() === 'sw5e';
@@ -166,9 +168,9 @@ function almLe() {
   const cp = modoSis();
   // no Cyberpunk, sem o catálogo (sob demanda, 90-cyberpunk/001) ainda não há texto: não guarda a lista vazia
   if (almCpr() && !window.ALMTX_CPR) return [];
-  if (ALM.L && ALM.Lcp === cp) return ALM.L;
-  ALM.Lcp = cp;
-  ALM.ab.clear();
+  if (ALMANAQUE.L && ALMANAQUE.Lcp === cp) return ALMANAQUE.L;
+  ALMANAQUE.Lcp = cp;
+  ALMANAQUE.ab.clear();
   const L = [];
   let g = '',
     ic = '',
@@ -214,7 +216,7 @@ function almLe() {
     );
     e.dif = e.tx.some(x => x[0]);
   });
-  return (ALM.L = L);
+  return (ALMANAQUE.L = L);
 }
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
 const almNeg = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');

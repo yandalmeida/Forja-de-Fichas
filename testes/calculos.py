@@ -2,7 +2,7 @@
 e espaços de magia, nas regras de 2014 e de 2024. Abre o site uma vez só e confere dezenas de contas em segundos.
 Uso: python testes/calculos.py
 
-Como acrescentar um caso: escreva a ficha com F({...}) (só o que importa; o resto vem de uma ficha vazia) e compare um campo
+Como acrescentar um caso: escreva a ficha com fichaAberta({...}) (só o que importa; o resto vem de uma ficha vazia) e compare um campo
 de calc(f): m (modificadores), pb, pv, ca, ini, pas, sv{for,des...}, sk{perc,furt...}, slots [espaços por nível], pact {q,lv}.
 Use este teste para provar que uma função reescrita continua dando o mesmo resultado."""
 import os,json
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     ok('SW5e: Piedade usa SAB (+2 +2 = +4)',c['sk']['reli']==4,c['sk']['reli'])
     ok('SW5e: Tecnologia usa INT (+3 +2 = +5)',c['sk']['arca']==5,c['sk']['arca'])
     ok('D&D: Religião continua com INT (+3)',C({'classes':[cl('clerigo',1)],'attr':{'for':10,'des':10,'con':10,'int':16,'sab':14,'car':10}})['sk']['reli']==3)
-    ok('SW5e: Guerreiro tem aumentos de atributo também no 6º e 14º nível',g.evaluate("()=>window.__ev(`[6,14].every(n=>R.asiEm('sw_guerreiro',n,'2014'))&&!R.asiEm('sw_guardiao',6,'2014')`)"))
+    ok('SW5e: Guerreiro tem aumentos de atributo também no 6º e 14º nível',g.evaluate("()=>window.__ev(`[6,14].every(n=>REGRAS_DND.asiEm('sw_guerreiro',n,'2014'))&&!REGRAS_DND.asiEm('sw_guardiao',6,'2014')`)"))
     c=C(sw({'classes':[cl('sw_guerreiro',5)],'attr':{'for':10,'des':10,'con':12,'int':10,'sab':10,'car':10},'tl':[{'k':'sw5e_durable','n':'Durável'}]}))
     ok('SW5e: talento Durável soma +2 PV por nível (39 + 10 = 49)',c['pv']==49,c['pv'])
     c=C(sw({'classes':[cl('sw_guerreiro',1)],'tl':[{'k':'sw5e_observant','n':'Observador'}]}))

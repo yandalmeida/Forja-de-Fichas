@@ -169,7 +169,7 @@ function ramificar(andares) {
   }
   return andares;
 }
-const arquiteturas = () => [...MO.m.values()].filter(o => o.tipo === 'net' && o.dados);
+const arquiteturas = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'net' && o.dados);
 const blackIce = chave => programaDoCatalogo(chave);
 
 /* ---------- gerar uma arquitetura pelas tabelas do livro (um ramo só; o mestre ajusta à mão) ---------- */
@@ -199,7 +199,7 @@ function estadoDo(token) {
   return (token && token.dados && token.dados.net) || null;
 }
 function netrunnersEm(idArquitetura) {
-  return [...MP.toks.values()].filter(t => estadoDo(t) && estadoDo(t).a === idArquitetura);
+  return [...MAPA.toks.values()].filter(t => estadoDo(t) && estadoDo(t).a === idArquitetura);
 }
 async function gravarEstado(token, estado) {
   await mpDadosSalva(token, { net: estado });
@@ -248,7 +248,7 @@ function andarParaMestreHTML(arquitetura, andar, indice) {
         : andar.t === 'no'
           ? `<select data-netcampo="tok" data-id="${id}" data-i="${indice}" aria-label="Token que o nó do andar ${indice + 1} controla">
       <option` +
-            ` value="">Sem token no mapa</option>${[...MP.toks.values()]
+            ` value="">Sem token no mapa</option>${[...MAPA.toks.values()]
               .filter(t => !t.membro)
               .map(t => `<option value="${esc(t.id)}"${andar.tok === t.id ? ' selected' : ''}>Controla: ${esc(mpInfo(t).nome)}</option>`)
               .join('')}</select>`
@@ -295,7 +295,7 @@ function andarParaNetrunnerHTML(arquitetura, andar, indice, estado) {
     const habilidade = andar.t === 'arquivo' ? 'Eye-Dee' : 'Control';
     if (aqui && !feito) botoes = `<button class="btn sm pri" data-a="netRoda" data-h="${habilidade}" data-i="${indice}">${habilidade}</button>`;
     /* nó ligado a um token do mapa: quem tem o controle usa o que está ligado nele (operar custa uma Ação na NET) */
-    const alvo = andar.t === 'no' && andar.tok && MP.toks.get(andar.tok);
+    const alvo = andar.t === 'no' && andar.tok && MAPA.toks.get(andar.tok);
     if (feito && alvo) {
       conteudo += ` · você controla <b>${esc(mpInfo(alvo).nome)}</b>`;
       botoes = `<button class="btn sm pri" data-a="netUsaNo" data-v="${esc(alvo.id)}">🎯 Atacar com ${esc(mpInfo(alvo).nome)}</button>`;
@@ -336,7 +336,7 @@ function andarParaNetrunnerHTML(arquitetura, andar, indice, estado) {
 
 function arquiteturaHTML(arquitetura) {
   const dados = arquitetura.dados;
-  const mestre = SES.souMestre;
+  const mestre = SESSAO.souMestre;
   const meuToken = meuTokenNaMesa();
   const estado = estadoDo(meuToken);
   const conectado = estado && estado.a === arquitetura.id;
@@ -470,7 +470,7 @@ function pontosDoMestreHTML(arquitetura) {
 
 /* o jogador que não é netrunner só vê as arquiteturas que o mestre deixou públicas */
 function arquiteturasVisiveis() {
-  if (SES.souMestre) return arquiteturas();
+  if (SESSAO.souMestre) return arquiteturas();
   const ficha = minhaFichaDeNetrunner();
   const netrunner = ficha && ficha.cp.papel === 'netrunner';
   const meu = estadoDo(meuTokenNaMesa());
@@ -483,13 +483,13 @@ function mesaNetHTML() {
     meu && !arquiteturaPorId(meu.a)
       ? '<div class="card netarq"><p>A arquitetura em que você estava foi apagada.</p><button ' + 'class="btn" data-a="netSai">Desconectar</button></div>'
       : '';
-  const vazio = SES.souMestre
+  const vazio = SESSAO.souMestre
     ? 'Nenhuma arquitetura ainda. Crie uma para os netrunners invadirem.'
     : arquiteturas().length
       ? 'Nenhuma invasão aberta para acompanhar: o mestre pode deixar uma arquitetura pública.'
       : 'O mestre ainda não criou nenhuma arquitetura da NET.';
   return (
-    `<div id="netm"><h3>⚡ NET</h3>${SES.souMestre ? '<button class="btn pri" data-a="netNova">+ Nova arquitetura</button>' : ''}
+    `<div id="netm"><h3>⚡ NET</h3>${SESSAO.souMestre ? '<button class="btn pri" data-a="netNova">+ Nova arquitetura</button>' : ''}
     ${orfao}${lista.map(arquiteturaHTML).join('') || (orfao ? '' : `<p class="mute">${vazio}</p>`)}
 ` +
     `    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
@@ -518,7 +518,7 @@ function mesaRepinta(forcar) {
   }
   const assinatura = JSON.stringify([
     arquiteturas().map(o => [o.id, o.dados]),
-    [...MP.toks.values()].map(t => [estadoDo(t), t.oculto, t.dados && t.dados.netdv]),
+    [...MAPA.toks.values()].map(t => [estadoDo(t), t.oculto, t.dados && t.dados.netdv]),
     (minhaFichaDeNetrunner() || { cp: {} }).cp.efx,
     combateLigado() && combateLigado().dados.vez
   ]);
@@ -569,7 +569,7 @@ function anunciar(rotulo, total, detalhe) {
 
 /* ---------- ações ---------- */
 function arquiteturaPorId(id) {
-  const objeto = MO.m.get(id);
+  const objeto = OBJETOS_DA_MESA.m.get(id);
   return objeto && objeto.tipo === 'net' ? objeto : null;
 }
 /* sem forçar: se o mestre já está digitando em outro campo, o quadro espera ele sair do campo para repintar */
@@ -614,22 +614,22 @@ function confirmarMudanca(objeto) {
 
 Object.assign(act, {
   async netNova() {
-    if (!SES.souMestre) return;
+    if (!SESSAO.souMestre) return;
     await moSalva({ id: 'net' + uid(), tipo: 'net', dados: { nome: 'Arquitetura da NET', dif: 'padrao', andares: gerarAndares('padrao') } });
     mesaRepinta(true);
   },
   async netGera(botao) {
     const objeto = arquiteturaPorId(botao.dataset.id);
     if (!confirmarMudanca(objeto)) return;
-    if (objeto && SES.souMestre) await gravarArquitetura(objeto, { andares: gerarAndares(objeto.dados.dif || 'padrao') });
+    if (objeto && SESSAO.souMestre) await gravarArquitetura(objeto, { andares: gerarAndares(objeto.dados.dif || 'padrao') });
   },
   async netAndarMais(botao) {
     const objeto = arquiteturaPorId(botao.dataset.id);
-    if (objeto && SES.souMestre) await gravarArquitetura(objeto, { andares: [...objeto.dados.andares, { t: 'senha', dv: 8, n: '' }] });
+    if (objeto && SESSAO.souMestre) await gravarArquitetura(objeto, { andares: [...objeto.dados.andares, { t: 'senha', dv: 8, n: '' }] });
   },
   async netAndarTira(botao) {
     const objeto = arquiteturaPorId(botao.dataset.id);
-    if (!objeto || !SES.souMestre || !confirmarMudanca(objeto)) return;
+    if (!objeto || !SESSAO.souMestre || !confirmarMudanca(objeto)) return;
     const tirado = +botao.dataset.i;
     const antes = objeto.dados.andares;
     /* quem ficava abaixo do andar tirado passa a ficar abaixo do andar de cima dele; índices depois dele andam um para trás */
@@ -645,7 +645,7 @@ Object.assign(act, {
     await gravarArquitetura(objeto, { andares });
   },
   async netApaga(botao) {
-    if (SES.souMestre && confirmarMudanca(arquiteturaPorId(botao.dataset.id)))
+    if (SESSAO.souMestre && confirmarMudanca(arquiteturaPorId(botao.dataset.id)))
       cpConfirma(
         'Apagar esta arquitetura da NET?',
         async () => {
@@ -839,9 +839,9 @@ Object.assign(act, {
   async netUsaNo(botao) {
     const ficha = minhaFichaDeNetrunner();
     const estado = estadoDo(meuTokenNaMesa());
-    if (!MP.toks.get(botao.dataset.v) || !ficha || !estado) return;
+    if (!MAPA.toks.get(botao.dataset.v) || !ficha || !estado) return;
     if (!(await usarAcao(ficha, { no: estado.andar }))) return;
-    MP.cpFonte = botao.dataset.v;
+    MAPA.cpFonte = botao.dataset.v;
     modal(cpAtqModalHTML({ rede: true }));
   },
   /* demônio: defende com Interface + 1d10 (não tem DEF); Sword tira 3d6, Banhammer 2d6, Zap 1d6 */
@@ -915,10 +915,10 @@ Object.assign(act, {
 /* campos do mestre: nome, dificuldade e cada andar (gravam ao sair do campo) */
 document.addEventListener('change', evento => {
   const campo = evento.target && evento.target.dataset && evento.target.dataset.netcampo;
-  if (!campo || !SES || !SES.souMestre) return;
+  if (!campo || !SESSAO || !SESSAO.souMestre) return;
   /* DV de um ponto já posto: grava ao sair do campo, sem botão */
   if (campo === 'pontoDv') {
-    const ponto = MP.toks.get(evento.target.dataset.v);
+    const ponto = MAPA.toks.get(evento.target.dataset.v);
     if (ponto) mpDadosSalva(ponto, { netdv: Math.max(1, Math.min(40, Math.round(+evento.target.value) || 13)) });
     return;
   }
@@ -987,6 +987,6 @@ document.addEventListener('change', evento => {
   }
   if (campo === 'n') andar.n = valor.slice(0, 200);
   if (campo === 'dem') andar.dem = demonio(valor) ? valor : 'imp';
-  if (campo === 'tok') andar.tok = MP.toks.get(valor) ? valor : '';
+  if (campo === 'tok') andar.tok = MAPA.toks.get(valor) ? valor : '';
   gravarArquitetura(objeto, { andares });
 });

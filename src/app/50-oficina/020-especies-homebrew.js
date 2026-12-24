@@ -1,7 +1,7 @@
 /* Espécies criadas na Oficina: tamanhos, deslocamentos e como viram traços da ficha */
 const TAMS = ['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Pequeno ou Médio'],
   TAMTOK = { Miúdo: 0.5, Grande: 2, Enorme: 3 };
-const MOVN = [
+const TIPOS_DE_DESLOCAMENTO = [
   ['voo', 'Voo'],
   ['nado', 'Natação'],
   ['escal', 'Escalada'],
@@ -10,7 +10,7 @@ const MOVN = [
 function espInject(h, k) {
   const nm = (h.nome || 'Espécie').trim(),
     mov = {};
-  MOVN.forEach(([q]) => {
+  TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {
     if (+h[q] > 0) mov[q] = +h[q];
   });
   if (h.paira && mov.voo) mov.paira = true;
@@ -18,12 +18,14 @@ function espInject(h, k) {
       .split(/[,;\n]/)
       .map(x => x.trim())
       .filter(Boolean),
-    sk = (h.sk || []).filter(x => SKN[x]),
+    sk = (h.sk || []).filter(x => NOME_DA_PERICIA[x]),
     nota = [
       h.tam && h.tam !== 'Médio' ? 'Tamanho ' + h.tam : '',
-      ...MOVN.filter(([q]) => mov[q]).map(([q, n]) => n + ' ' + String(mov[q]).replace('.', ',') + ' m' + (q === 'voo' && mov.paira ? ' (paira)' : '')),
+      ...TIPOS_DE_DESLOCAMENTO.filter(([q]) => mov[q]).map(
+        ([q, n]) => n + ' ' + String(mov[q]).replace('.', ',') + ' m' + (q === 'voo' && mov.paira ? ' (paira)' : '')
+      ),
       +h.pv ? '+' + h.pv + ' PV por nível' : '',
-      sk.length ? 'Perícias: ' + sk.map(x => SKN[x]).join(', ') : ''
+      sk.length ? 'Perícias: ' + sk.map(x => NOME_DA_PERICIA[x]).join(', ') : ''
     ]
       .filter(Boolean)
       .join(' · ');
@@ -39,13 +41,13 @@ function espInject(h, k) {
     skHB: sk,
     nota
   };
-  if (h.sis !== '2014') SP[k] = { ...base };
+  if (h.sis !== '2014') ESPECIES[k] = { ...base };
   if (h.sis !== '2024') {
     const a = {};
-    A.forEach(x => {
+    ATRIBUTOS.forEach(x => {
       if (+(h.asi || {})[x]) a[x] = +(h.asi || {})[x];
     });
-    P14.RACAS[k] = { ...base, a, sk };
+    PHB_2014.RACAS[k] = { ...base, a, sk };
   }
   const mx = v => {
     v = String(v || '1').trim();

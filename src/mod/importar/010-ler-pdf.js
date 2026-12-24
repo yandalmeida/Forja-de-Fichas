@@ -498,7 +498,7 @@ function piDist(a, b) {
 function piMagiaF(s, nv) {
   const t = semAc(s).replace(/[’']/g, "'").trim(),
     ok = n => {
-      const g = n && MG.porNome[n.toLowerCase()];
+      const g = n && MAGIAS_DND.porNome[n.toLowerCase()];
       return g && (nv == null || g.nv === nv) ? g.n : '';
     },
     a = PI_MGP[t] && ok(piMagia(PI_MGP[t]));
@@ -514,7 +514,7 @@ function piMagiaF(s, nv) {
         .join(''),
     q = z(s);
   let m = null;
-  MG.lista.forEach(g => {
+  MAGIAS_DND.lista.forEach(g => {
     if (g.nv !== nv) return;
     const d = piDist(q, z(g.n));
     if (d <= (q.length > 8 ? 2 : q.length > 5 ? 1 : 0) && (!m || d < m.d)) m = { d, n: g.n };
@@ -589,23 +589,23 @@ function piBloco(D) {
   if (!ca || !pv) return false;
   const antes = ca.z.L.slice(0, ca.z.L.indexOf(ca.q)).filter(q => !/^\W*$/.test(q.t)),
     nv = pega('n[ií]vel|classes? e n[ií]vel|classes?|level|class(?:es)?(?: & level)?');
-  let cls = nv && piAcha(nv.v, [...Object.entries(PI_CL), ...Object.keys(CL).map(k => [CL[k].n, k])]) ? nv.v : '';
+  let cls = nv && piAcha(nv.v, [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])]) ? nv.v : '';
   if (!cls) {
     const q = antes.find(q => piClasses(q.t, 0, '', '2024').length && /\d/.test(q.t));
     if (q) cls = q.t;
   }
   let tsub = '';
   if (!cls && nv && /^\d/.test(nv.v)) {
-    const N = [...Object.entries(PI_CL), ...Object.keys(CL).map(k => [CL[k].n, k])],
+    const N = [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
       L = S.filter(z => z !== ca.z && z.t && piAcha(z.t, N)),
       K = [...new Set(L.map(z => piAcha(z.t, N).k))];
     if (K.length === 1) {
-      cls = CL[K[0]].n + ' ' + piNum(nv.v);
+      cls = CLASSES[K[0]].n + ' ' + piNum(nv.v);
       tsub = L[0].t;
     }
   } /* ficha sem a classe escrita: tira de "nível de <classe>" nos textos (uma classe só), nível pelo ND ou pelo bônus de proficiência */
   if (!cls) {
-    const N = [...Object.entries(PI_CL), ...Object.keys(CL).map(k => [CL[k].n, k])],
+    const N = [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
       T = S.flatMap(z => [z.t, ...z.L.map(q => q.t)]).join(' '),
       K = {};
     for (const m of T.matchAll(/n[ií]vel de ([A-Za-zÀ-ú]+)/gi)) {
@@ -617,7 +617,7 @@ function piBloco(D) {
       const nd = pega('n[ií]vel de desafio|nd|challenge(?: rating)?|cr'),
         pb = piNum((todos.find(o => /profici/i.test(o.q.t)) || { q: { t: '' } }).q.t.replace(/^\D+/, '')),
         n = nd && piNum(nd.v) >= 1 && piNum(nd.v) <= 20 ? piNum(nd.v) : pb ? (pb - 2) * 4 + 1 : 1;
-      cls = CL[ks[0]].n + ' ' + n;
+      cls = CLASSES[ks[0]].n + ' ' + n;
     }
   }
   if (!cls) return false;
@@ -634,7 +634,7 @@ function piBloco(D) {
           const W = i.s.split(/\s+/);
           if (
             W.length < 2 ||
-            !(W.every(w => /^[+−–-]?\d{1,2}$/.test(w)) || W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || A.some(a => PI_AT[a].includes(semAc(w)))))
+            !(W.every(w => /^[+−–-]?\d{1,2}$/.test(w)) || W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || ATRIBUTOS.some(a => PI_AT[a].includes(semAc(w)))))
           )
             return [i];
           let q = 0;
@@ -644,7 +644,7 @@ function piBloco(D) {
             return { ...i, s: w, x: i.x + (i.w * j) / i.s.length, w: (i.w * w.length) / i.s.length };
           });
         }),
-      AL = TK.map(i => ({ i, a: A.find(a => PI_AT[a].includes(semAc(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
+      AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => PI_AT[a].includes(semAc(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
     if (TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && AL.some(x => Math.abs(x.i.y - z.y) < 3)))
       AL.forEach(({ i, a }) => {
         const px = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 60);
@@ -664,7 +664,7 @@ function piBloco(D) {
       if (!v && V[2]) put(a + 'save', V[2]);
     });
   }
-  if (A.filter(a => C[a]).length < 4) return false;
+  if (ATRIBUTOS.filter(a => C[a]).length < 4) return false;
   const nome =
     ca.z.t ||
     (
@@ -745,7 +745,7 @@ function piBloco(D) {
     }
   }
   {
-    const PK = x => PI_SK[pk_(x)] || (SK.find(z => semAc(z[1]) === semAc(x).trim()) || [])[0];
+    const PK = x => PI_SK[pk_(x)] || (PERICIAS.find(z => semAc(z[1]) === semAc(x).trim()) || [])[0];
     D.t.forEach(i => {
       if (i.p !== ca.q.p || !PK(i.s)) return;
       const m = i.x + i.w / 2,
@@ -773,7 +773,7 @@ function piBloco(D) {
   const sv = pega('salvaguardas|testes de resist[eê]ncia|resist[eê]ncias? \\(saves?\\)|saving throws|saves');
   if (sv)
     pares(sv.v, (k, v) => {
-      const a = A.find(a => PI_AT[a].includes(semAc(k)));
+      const a = ATRIBUTOS.find(a => PI_AT[a].includes(semAc(k)));
       if (a) put(a + 'save', v);
     });
   D.def = {
@@ -814,7 +814,7 @@ function piBloco(D) {
           z === ca.z &&
           !semAc(q.t)
             .replace(/d20/g, '')
-            .replace(new RegExp('\\b(' + [...SK.map(x => semAc(x[1])), ...Object.keys(PI_SK)].join('|') + ')\\b', 'g'), '')
+            .replace(new RegExp('\\b(' + [...PERICIAS.map(x => semAc(x[1])), ...Object.keys(PI_SK)].join('|') + ')\\b', 'g'), '')
             .replace(/\b(for|str|des|dex|con|int|sab|wis|car|cha|mod|save|salv|st)\b/g, '')
             .match(/[a-z]/)
         )
@@ -1035,7 +1035,7 @@ function piRotulos(D) {
   /* atributos: em cada folha o valor fica sempre na mesma posição em relação ao rótulo; vale a posição que serve para mais atributos */
   {
     const K = [];
-    A.forEach(a =>
+    ATRIBUTOS.forEach(a =>
       G.forEach(r => {
         if (!PI_AT[a].includes(nz(r.s))) return;
         const N = G.filter(g => g.p === r.p && /^[+−-]?\d{1,2}$/.test(g.s) && Math.abs(g.x + g.w / 2 - r.x - r.w / 2) < 90 && Math.abs(g.y - r.y) < 80).map(
@@ -1061,7 +1061,7 @@ function piRotulos(D) {
       });
   }
   G.forEach(r => {
-    const k = PI_SK[pk_(r.s.replace(/\(.*\)/, ''))] || (SK.find(x => semAc(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
+    const k = PI_SK[pk_(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => semAc(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
     if (!k || C['sk_' + k]) return;
     const v = G.filter(g => g.p === r.p && Math.abs(g.y - r.y) < 4 && /^[+−-]\d{1,2}$/.test(g.s) && Math.abs(g.x - r.x) < 120).sort(
       (a, b) => Math.abs(a.x - r.x) - Math.abs(b.x - r.x)

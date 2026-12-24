@@ -48,7 +48,7 @@ function ieErro(sel, tx) {
 }
 /* confere e devolve o registro pronto para salvar; null = problema já apontado na tela */
 function ieFecha() {
-  const h = hbe,
+  const h = criacaoAberta,
     bom = x => {
       try {
         parse(String(x));
@@ -98,7 +98,7 @@ function ieFecha() {
   return o;
 }
 /* Arma, armadura e escudo no mesmo editor. modo: 'add' (nova na ficha), 'edit' (posição i da ficha), 'hb' (registro da Oficina) */
-const eqIdx = f => (hbe.tp === 'arma' ? f.armas[hbe.i] : f.defesa[hbe.i]);
+const eqIdx = f => (criacaoAberta.tp === 'arma' ? f.armas[criacaoAberta.i] : f.defesa[criacaoAberta.i]);
 const eqDef = (x, i) => ({
   tipo: 'eq',
   tp: x.t === 'armadura' ? 'armadura' : 'escudo',
@@ -116,7 +116,7 @@ const eqDef = (x, i) => ({
   ca: +x.bonus || 0
 });
 function eqVale() {
-  const h = hbe;
+  const h = criacaoAberta;
   $('#hberr').textContent = '';
   document.querySelectorAll('.ieer').forEach(e => e.classList.remove('ieer'));
   if (h.modo === 'hb' && !String(h.nome || '').trim()) return (ieErro('#ie-nome', 'Dê um nome.'), false);

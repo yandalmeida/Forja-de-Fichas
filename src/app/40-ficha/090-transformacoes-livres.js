@@ -3,21 +3,21 @@ function tfAtiva(f) {
   return (f && f.tfAtiva && (f.tfs || []).find(x => x.id === f.tfAtiva)) || null;
 }
 function movDe(f) {
-  const mv = { ...(spOf(f).mov || {}) },
+  const mv = { ...(especieDe(f).mov || {}) },
     TF = tfAtiva(f);
   {
-    const L = (f.tl || []).map(t => (TL.T[t.k] || {}).fx || {});
-    if (L.some(e => e.nado)) mv.nado = Math.max(+mv.nado || 0, (+spOf(f).m || 9) + L.reduce((a, e) => a + (+e.desl || 0), 0));
+    const L = (f.tl || []).map(t => (TALENTOS_E_ITENS.T[t.k] || {}).fx || {});
+    if (L.some(e => e.nado)) mv.nado = Math.max(+mv.nado || 0, (+especieDe(f).m || 9) + L.reduce((a, e) => a + (+e.desl || 0), 0));
   }
   if (TF)
-    MOVN.forEach(([q]) => {
+    TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {
       if (+TF[q] > 0) mv[q] = Math.max(+mv[q] || 0, +TF[q]);
     });
   if (TF && TF.paira && mv.voo) mv.paira = true;
   // Sintonia Totêmica da Águia (bárbaro de 2014, 14º): em fúria, voa no deslocamento normal (40-ficha/192)
-  if (!TF && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(f)) mv.voo = Math.max(+mv.voo || 0, +spOf(f).m || 9);
+  if (!TF && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(f)) mv.voo = Math.max(+mv.voo || 0, +especieDe(f).m || 9);
   if (!TF && explHab(f) >= 6) {
-    const b = (+spOf(f).m || 9) + 1.5;
+    const b = (+especieDe(f).m || 9) + 1.5;
     mv.nado = Math.max(+mv.nado || 0, b);
     mv.escal = Math.max(+mv.escal || 0, b);
   }
@@ -67,8 +67,8 @@ function tfHTML(f, c) {
             .map((a, j) => {
               const k = atkOf(f, tfArma(a), c);
               return (
-                `<div class="wp"><div><b>${esc(a.n)}</b><small>${esc(a.dado)} ${esc(a.tipo || '')} · ${AB[k.a]}</small>` +
-                `</div><button class="btn sm pri" data-a="tfatk" data-v="${j}">${sg(k.hit)}</button><button class="btn sm" data-a="tfdmg" data-v="${j}">${esc(k.dmg)}</button>` +
+                `<div class="wp"><div><b>${esc(a.n)}</b><small>${esc(a.dado)} ${esc(a.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}</small>` +
+                `</div><button class="btn sm pri" data-a="tfatk" data-v="${j}">${comSinal(k.hit)}</button><button class="btn sm" data-a="tfdmg" data-v="${j}">${esc(k.dmg)}</button>` +
                 `</div>`
               );
             })
@@ -84,13 +84,13 @@ function tfHTML(f, c) {
   );
 }
 function tfResumo(x) {
-  const mv = MOVN.filter(([q]) => +x[q] > 0).map(([q, n]) => n.toLowerCase() + ' ' + String(+x[q]).replace('.', ',') + ' m');
+  const mv = TIPOS_DE_DESLOCAMENTO.filter(([q]) => +x[q] > 0).map(([q, n]) => n.toLowerCase() + ' ' + String(+x[q]).replace('.', ',') + ' m');
   return [
     x.acao || 'Ação',
     x.dur || '',
     +x.desl > 0 ? 'a pé ' + String(+x.desl).replace('.', ',') + ' m' : '',
     ...mv,
-    x.caM && x.caM !== 'nao' ? 'CA ' + (x.caM === 'bonus' ? sg(+x.ca || 0) : x.caM === 'fixo' ? +x.ca || 0 : (+x.ca || 10) + '+DES') : '',
+    x.caM && x.caM !== 'nao' ? 'CA ' + (x.caM === 'bonus' ? comSinal(+x.ca || 0) : x.caM === 'fixo' ? +x.ca || 0 : (+x.ca || 10) + '+DES') : '',
     x.tam ? (+x.tam === 1 ? 'Médio' : tamNome(x.tam)) : ''
   ]
     .filter(Boolean)
@@ -106,4 +106,4 @@ const tfArma = a => ({
   bonus: 0,
   attr: a.attr === 'des' ? 'des' : a.attr === 'f' ? 'auto' : a.attr === 'car' ? 'car' : 'for'
 });
-let TFE = null;
+let transformacaoEditada = null;

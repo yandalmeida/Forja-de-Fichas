@@ -86,14 +86,14 @@ function cpReforcoTabelaHTML(nivel) {
 }
 
 function cpChamaReforco() {
-  const ficha = F();
+  const ficha = fichaAberta();
   if (!ficha || !ehCpr(ficha)) return;
   const nivel = ficha.cp.hab;
   const atende = 1 + Math.floor(Math.random() * 10);
   if (atende > nivel) {
     const det = esc('d10 ' + atende + ' contra nível ' + nivel + ': ninguém atendeu. Dá para chamar de novo no próximo turno.');
     show({ label: 'Reforço', total: 'Ninguém', det });
-    if (SES && typeof sesPublica === 'function') sesPublica({ label: ficha.nome + ' chama reforço', total: 'Ninguém', det, mudo: false });
+    if (SESSAO && typeof sesPublica === 'function') sesPublica({ label: ficha.nome + ' chama reforço', total: 'Ninguém', det, mudo: false });
     return;
   }
   const rodadas = 1 + Math.floor(Math.random() * 6);
@@ -124,12 +124,13 @@ function cpChamaReforco() {
     `<div class="row" style="margin-top:6px"><button class="btn sm" data-a="cpReforcoPoe" data-v="${faixa}" data-n="${grupos}">` +
     'Pôr o reforço no mapa (mestre)</button></div>';
   show({ label: 'Reforço', total: rodadas + (rodadas === 1 ? ' rodada' : ' rodadas'), det: esc(texto) });
-  if (SES && typeof sesPublica === 'function') sesPublica({ label: ficha.nome + ' chama reforço', total: 'Vem!', det: esc(texto) + botaoMestre, mudo: false });
+  if (SESSAO && typeof sesPublica === 'function')
+    sesPublica({ label: ficha.nome + ' chama reforço', total: 'Vem!', det: esc(texto) + botaoMestre, mudo: false });
 }
 
 /* o mestre põe os tokens do reforço no centro da tela, com os números da faixa */
 async function cpPoeReforco(faixa, grupos) {
-  if (!SES || !SES.souMestre) {
+  if (!SESSAO || !SESSAO.souMestre) {
     sesAvisoTxt('Só o mestre põe o reforço no mapa.');
     return;
   }
@@ -141,7 +142,7 @@ async function cpPoeReforco(faixa, grupos) {
   const total = quantos * Math.max(1, grupos);
   for (let i = 0; i < total; i++) {
     await mpNovoTok({
-      dono: SBuser.id,
+      dono: usuarioLogado.id,
       nome: (nome + ' ' + (i + 1)).slice(0, 40),
       cor: '#2fa8ff',
       tam: 1,

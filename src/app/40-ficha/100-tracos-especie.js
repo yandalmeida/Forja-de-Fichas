@@ -5,15 +5,15 @@ function resEsp(f, t) {
   return feTiraRes(f, r);
 }
 function defEspHTML(f) {
-  const t = trOf(f) || {};
+  const t = tracosDe(f) || {};
   const it = [];
   const rr = resEsp(f, t),
-    sp = spOf(f),
+    sp = especieDe(f),
     mv = movDe(f),
     TF = tfAtiva(f);
   if (TF) it.push(['Forma atual', TF.n]);
   if (ehPkHb(sp.pk) && sp.tam) it.push(['Tamanho', sp.tam]);
-  MOVN.forEach(([q, n]) => {
+  TIPOS_DE_DESLOCAMENTO.forEach(([q, n]) => {
     if (mv[q]) it.push([n, String(mv[q]).replace('.', ',') + ' m' + (q === 'voo' && mv.paira ? ' (paira)' : '')]);
   });
   if (t.vcega || (TF && +TF.vcega)) it.push(['Percepção às cegas', Math.max(+t.vcega || 0, (TF && +TF.vcega) || 0) + ' m']);
@@ -24,7 +24,7 @@ function defEspHTML(f) {
   if (t.van && t.van.length) it.push(['Vantagem em', t.van.join('; ')]);
   if (!it.length) return '';
   return (
-    `<div class="card"><h3>Defesas e sentidos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(spOf(f).n)}</span>` +
+    `<div class="card"><h3>Defesas e sentidos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(especieDe(f).n)}</span>` +
     (`</h3>` +
       it
         .map(
@@ -37,14 +37,14 @@ function defEspHTML(f) {
   );
 }
 function especieHTML(f, c) {
-  const t = trOf(f),
-    sp = spOf(f);
+  const t = tracosDe(f),
+    sp = especieDe(f);
   if (!t)
     return sp && sp.n
       ? `<div class="card"><h3>Traços de ${esc(sp.n)} ${sp.pk ? seloHTML(sp.pk) : ''}</h3>` +
           `${sp.nota ? `<p style="margin:0">${esc(sp.nota)}</p>` : ''}${feLista(f, 'e')}${feBotEsp(f)}${feRemHTML(f, 'e')}</div>`
       : '';
-  const ER = maxL(f) > 20 && window.EPICO.RACA[f.especie + (f.sis === '2014' && window.EPICO.RACA[f.especie + '_14'] ? '_14' : '')],
+  const ER = nivelMaximo(f) > 20 && window.EPICO.RACA[f.especie + (f.sis === '2014' && window.EPICO.RACA[f.especie + '_14'] ? '_14' : '')],
     tt = ER ? [...(t.tr || []), [ER[0] + ' (épico)', ER[1], 25]] : t.tr || [],
     lv = c.lvl,
     on = tt.filter(x => !x[2] || lv >= x[2]),
@@ -72,7 +72,7 @@ function especieHTML(f, c) {
         .map(x => {
           const kk = 'e:' + f.especie + ':' + x[0],
             ov = (f.txt || {})[kk],
-            fe = feDe(f, kk);
+            fe = edicaoDaCaracteristica(f, kk);
           if (fe.off) return '';
           return (
             `<div class="ft"><span class="lv">${x[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || x[0])}</b>` +
@@ -106,7 +106,7 @@ function espExtrasHTML(f, c, t, sp) {
         .map((m, i) => {
           const tem = f.magias.some(x => String(x.nome).toLowerCase() === m.n.toLowerCase()),
             ok = lv >= m.nv,
-            d = MG.porNome[m.n.toLowerCase()];
+            d = MAGIAS_DND.porNome[m.n.toLowerCase()];
           return (
             `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">` +
             (`<span style="flex:1;min-width:0">${esc(m.n)} <span class="mute" style="font-size:13px">· ` +

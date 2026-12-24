@@ -85,16 +85,16 @@ function cpDvDoAlcance(tp, m) {
   return i < 0 ? 0 : T[1][i];
 }
 /* modal de ataque: o jogador escolhe a arma da ficha; o mestre ataca com o PNJ selecionado */
-/* MP.cpFonte: token que o netrunner controla pela NET (torreta, drone); vale só para o ataque aberto pelo quadro da NET */
+/* MAPA.cpFonte: token que o netrunner controla pela NET (torreta, drone); vale só para o ataque aberto pelo quadro da NET */
 /* mestre: o PNJ selecionado; se a seleção foi para o alvo (um jogador), vale o PNJ da vez na iniciativa */
 function cpQuemAtaca() {
-  const M = SES.souMestre,
-    s = MP.sel && MP.toks.get(MP.sel),
-    ctl = MP.cpFonte && MP.toks.get(MP.cpFonte);
+  const M = SESSAO.souMestre,
+    s = MAPA.sel && MAPA.toks.get(MAPA.sel),
+    ctl = MAPA.cpFonte && MAPA.toks.get(MAPA.cpFonte);
   if (ctl) return ctl;
   if (M && s && !s.membro) return s;
   if (M) {
-    const daVez = [...MP.toks.values()].find(t => !t.membro && typeof iniVezTok === 'function' && iniVezTok(t));
+    const daVez = [...MAPA.toks.values()].find(t => !t.membro && typeof iniVezTok === 'function' && iniVezTok(t));
     if (daVez) return daVez;
   }
   return aoeMeuTok();
@@ -118,7 +118,7 @@ function cpGastaAtaque(src, cdt) {
     ecoSet(src, { ac: (+e.ac || 0) + 1, atq: Math.max(0, cdt - 1) });
     return true;
   }
-  if (SES.souMestre || !limOn()) {
+  if (SESSAO.souMestre || !limOn()) {
     sesAvisoTxt('⚠ ' + mpInfo(src).nome + ' já usou a ação neste turno.');
     return true;
   }
@@ -164,7 +164,7 @@ function cpDanoRolaTx(P) {
   return { v: tot, cr: seis >= 2, tx: p.join('') + (P.x > 1 ? ' × ' + P.x : '') + ' = <b>' + tot + '</b>' + marcas.join('') };
 }
 function cpDanoMesa(id) {
-  const o = MO.m.get(id);
+  const o = OBJETOS_DA_MESA.m.get(id);
   if (!o || !o.dados.res || !o.dados.res.hit || o.dados.dn) return;
   const d = o.dados,
     P = cpLeDano(d.arma.dano);
@@ -177,8 +177,8 @@ function cpDanoMesa(id) {
     cr = R_.cr;
   let v = R_.v;
   {
-    const st = MP.toks.get(d.src),
-      f = st && st.membro === SBuser.id ? minhaFicha() : null,
+    const st = MAPA.toks.get(d.src),
+      f = st && st.membro === usuarioLogado.id ? minhaFicha() : null,
       fr = f && ehCpr(f) && f.cp.papel === 'solo' ? +(f.cp.sol || {}).fraco || 0 : 0,
       rd = cpRodada();
     if (fr && (!rd || f.cp.fracoR !== rd)) {
@@ -239,8 +239,8 @@ Object.assign(act, {
     go('inicio');
   },
   cpFonte(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       k = b.dataset.v;
     if (k === 'core' || !CPR.FONTES[k]) return;
     const s = new Set(f.cp.fontes);
@@ -249,7 +249,7 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpQh(b) {
-    const f = F(),
+    const f = fichaAberta(),
       c = cpCalc(f),
       q = CPR.QUICKHACKS[+b.dataset.i];
     if (!q) return;
@@ -257,8 +257,8 @@ Object.assign(act, {
     cpMostraRolagem(q[0] + ' (DV' + q[1] + ')', iv, c.mod, [['Interface', iv]]);
   },
   cpHumAj(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       v = Math.round(Math.abs(+($('#cpHumV') || {}).value || 0)),
       m = (($('#cpHumM') || {}).value || '').trim(),
       ganho = b.dataset.g === '1';
@@ -272,7 +272,7 @@ Object.assign(act, {
     show({
       label: (ganho ? 'Ganho' : 'Perda') + ' de Humanidade',
       total: (ganho ? '+' : '−') + v,
-      det: esc((m ? m + ' · ' : '') + 'Humanidade ' + antes + ' → ' + cpCalc(F()).hum)
+      det: esc((m ? m + ' · ' : '') + 'Humanidade ' + antes + ' → ' + cpCalc(fichaAberta()).hum)
     });
   },
   cpCyAbre(b) {
@@ -290,8 +290,8 @@ Object.assign(act, {
     if (s) s.focus();
   },
   cpCyBase(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       s = CP_CAIXAS_DO_CORPO.find(z => z[0] === b.dataset.slot);
     if (!s || !s[4]) return;
     const i = f.cp.cyber.findIndex(y => cpCaixaDaPeca(y) === s[0] && cpEhPecaBase(s, y));
@@ -304,8 +304,8 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpatq() {
-    MP.cpFonte = null;
-    if (SES && cbPode(() => act.cpatq())) modal(cpAtqModalHTML());
+    MAPA.cpFonte = null;
+    if (SESSAO && cbPode(() => act.cpatq())) modal(cpAtqModalHTML());
   },
   cpAtqVai(b) {
     if (b) b.disabled = true;
@@ -317,20 +317,20 @@ Object.assign(act, {
     cpDanoMesa(b.dataset.v);
   },
   cpDefRola(b) {
-    const o = MO.m.get(b.dataset.v);
-    MP.cpDef = null;
+    const o = OBJETOS_DA_MESA.m.get(b.dataset.v);
+    MAPA.cpDef = null;
     closeModal();
     if (o && !cpDefesasDoAtaque(o.id).length) cpGravaDefesa(o, b.dataset.e === '1');
   },
   cpHumZera() {
-    if (RO) return;
-    const f = F();
+    if (soLeitura) return;
+    const f = fichaAberta();
     f.cp.humOutro = 0;
     cpSalva(f);
   },
   cpHumInc(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       dado = b.dataset.d,
       ganho = b.dataset.g === '1',
       n = +dado[0];
@@ -341,12 +341,12 @@ Object.assign(act, {
     show({
       label: (ganho ? 'Ganho' : 'Perda') + ' de Humanidade',
       total: (ganho ? '+' : '−') + t,
-      det: esc(dado + ' rolou ' + t + ' · Humanidade agora ' + cpCalc(F()).hum)
+      det: esc(dado + ' rolou ' + t + ' · Humanidade agora ' + cpCalc(fichaAberta()).hum)
     });
   },
   cpPmTira() {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       v = Math.abs(Math.round(+($('#cpPmV') || {}).value || 0)),
       m = (($('#cpPmM') || {}).value || '').trim();
     if (!v) return;
@@ -360,8 +360,8 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpPmGanha() {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       v = Math.abs(Math.round(+($('#cpPmV') || {}).value || 0)),
       m = (($('#cpPmM') || {}).value || '').trim();
     if (!v) return;
@@ -374,8 +374,8 @@ Object.assign(act, {
     renderFicha();
   },
   cpSol(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       s = f.cp.sol,
       k = b.dataset.k;
     if (k === '@zero') {
@@ -395,8 +395,8 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpEsp(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       e = f.cp.esp,
       k = b.dataset.k,
       d = +b.dataset.v,
@@ -407,8 +407,8 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpMed(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       m = f.cp.med,
       k = b.dataset.k,
       d = +b.dataset.v,
@@ -420,8 +420,8 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpDroga(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       m = f.cp.med,
       k = b.dataset.k,
       i = m.drogas.indexOf(k);
@@ -430,7 +430,7 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpRolaX(b) {
-    const f = F(),
+    const f = fichaAberta(),
       c = cpCalc(f),
       v = +b.dataset.v || 0,
       sem = b.dataset.semat;
@@ -447,7 +447,7 @@ Object.assign(act, {
     );
   },
   cpIni() {
-    const f = F(),
+    const f = fichaAberta(),
       c = cpCalc(f),
       d = 1 + Math.floor(Math.random() * 10),
       b = cpIniBonus(f),
@@ -460,26 +460,26 @@ Object.assign(act, {
     });
   },
   cpDanoBriga() {
-    const f = F();
+    const f = fichaAberta();
     cpDanoRola({ n: 'Briga', dano: cpBrigaDano(f) });
   },
   cpRecebe() {
-    if (RO) return;
+    if (soLeitura) return;
     const valor = Math.max(0, +($('#cpDanoV') || {}).value || 0);
     if (!valor) return;
-    cpAplicaDano(F(), valor, ($('#cpDanoL') || {}).value || 'corpo', !!($('#cpDanoB') || {}).checked);
+    cpAplicaDano(fichaAberta(), valor, ($('#cpDanoL') || {}).value || 'corpo', !!($('#cpDanoB') || {}).checked);
   },
   cpCura() {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       v = Math.max(0, +($('#cpDanoV') || {}).value || 0);
     if (!v) return;
     f.pv.atual = Math.min(cpCalc(f).pv, (+f.pv.atual || 0) + v);
     cpSalva(f);
   },
   cpCritRola(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       l = b.dataset.k === 'cabeca' ? 'cabeca' : 'corpo',
       T = CPR.CRIT[l],
       tem = new Set(f.cp.crit.map(y => y.n));
@@ -506,11 +506,11 @@ Object.assign(act, {
     }
   },
   cpRola(b) {
-    if (b.dataset.atq && SES && sesCpr(SES) && MP.alvos && MP.alvos.size && minhaFicha() && minhaFicha().id === F().id) {
+    if (b.dataset.atq && SESSAO && sesCpr(SESSAO) && MAPA.alvos && MAPA.alvos.size && minhaFicha() && minhaFicha().id === fichaAberta().id) {
       modal(cpAtqModalHTML({ i: b.dataset.i }));
       return;
     }
-    const f = F(),
+    const f = fichaAberta(),
       c = cpCalc(f),
       k = b.dataset.k;
     if (k === '@hab') {
@@ -548,40 +548,40 @@ Object.assign(act, {
     ]);
   },
   cpDano(b) {
-    const a = F().cp.armas[+b.dataset.i];
+    const a = fichaAberta().cp.armas[+b.dataset.i];
     if (!a) return;
     cpDanoRola(a);
   },
   cpTiro(b) {
-    const f = F(),
+    const f = fichaAberta(),
       a = f.cp.armas[+b.dataset.i];
     if (!a || a.mun <= 0) return;
     a.mun--;
     cpSalva(f);
   },
   cpRecarga(b) {
-    const f = F(),
+    const f = fichaAberta(),
       a = f.cp.armas[+b.dataset.i];
     if (!a) return;
     a.mun = a.cap;
     cpSalva(f);
   },
   cpAbl(b) {
-    const f = F(),
+    const f = fichaAberta(),
       a = f.cp.armad[b.dataset.k];
     if (!a || a.pbAt <= 0) return;
     a.pbAt--;
     cpSalva(f);
   },
   cpConserta(b) {
-    const f = F(),
+    const f = fichaAberta(),
       a = f.cp.armad[b.dataset.k];
     if (!a) return;
     a.pbAt = a.pb;
     cpSalva(f);
   },
   cpPv(b) {
-    const f = F(),
+    const f = fichaAberta(),
       c = cpCalc(f);
     let v = b.dataset.v;
     if (v === 'estab') {
@@ -597,14 +597,14 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpMorte() {
-    if (RO && view === 'ficha') return;
-    const f = (view !== 'ficha' && SES && minhaFicha()) || F();
+    if (soLeitura && view === 'ficha') return;
+    const f = (view !== 'ficha' && SESSAO && minhaFicha()) || fichaAberta();
     if (!f || !ehCpr(f)) return;
     if (f.cp.morto) {
       show({ label: 'Resistência à Morte', total: '💀', det: 'O personagem já morreu.' });
       return;
     }
-    const I = SES && iniLigada() && iniObj(),
+    const I = SESSAO && iniLigada() && iniObj(),
       vz = I && I.dados && I.dados.on ? (I.dados.r || 0) + '|' + (I.dados.vez || '') : '';
     if (vz && f.cp.morteVez === vz) {
       show({ label: 'Resistência à Morte', total: '⏳', det: 'Você já rolou neste turno. O próximo teste é no começo do seu próximo turno.' });
@@ -620,8 +620,8 @@ Object.assign(act, {
     f.cp.morteN = acc + 1;
     if (!vive) f.cp.morto = true;
     save(f);
-    if (SES) {
-      const m = sesMembros.find(y => y.user_id === SBuser.id);
+    if (SESSAO) {
+      const m = sesMembros.find(y => y.user_id === usuarioLogado.id);
       if (m && m.ficha_id === f.id) m.ficha = clone(f);
       mpToksRender();
     }
@@ -645,12 +645,12 @@ Object.assign(act, {
     });
   },
   cpSor(b) {
-    const f = F();
+    const f = fichaAberta();
     f.cp.sorUsada = b.dataset.v === '0' ? 0 : Math.min(f.cp.at.sor, f.cp.sorUsada + 1);
     cpSalva(f);
   },
   cpPM(b) {
-    const f = F(),
+    const f = fichaAberta(),
       x = f.cp,
       k = b.dataset.k;
     if (k === '@hab') {
@@ -673,7 +673,7 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpAdd(b) {
-    const f = F(),
+    const f = fichaAberta(),
       x = f.cp,
       t = b.dataset.t;
     if (t === 'perE') x.perE.push({ k: b.dataset.k, d: '', nv: 0 });
@@ -705,7 +705,7 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpDel(b) {
-    const f = F(),
+    const f = fichaAberta(),
       L = f.cp[b.dataset.t];
     if (Array.isArray(L)) L.splice(+b.dataset.i, 1);
     cpSalva(f);

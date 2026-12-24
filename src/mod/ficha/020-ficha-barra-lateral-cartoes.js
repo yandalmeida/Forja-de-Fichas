@@ -1,7 +1,7 @@
 /* ================= FICHA: barra lateral, cartões que recolhem, dicas =================
    No computador largo, a coluna da esquerda (fladoHTML) mostra PV, números, atributos, salvaguardas e recursos o tempo todo.
    Em telas menores, o mesmo resumo abre num quadro pelo botão "Resumo". Cartões recolhem tocando no título (guardado por aparelho).
-   Textos de ajuda têm a classe .dica e só aparecem com "Dicas" ligado (PF.dicas). */
+   Textos de ajuda têm a classe .dica e só aparecem com "Dicas" ligado (PERFIL.dicas). */
 let HPV_OV = null;
 const hpvLe = () => (HPV_OV != null ? HPV_OV : ($('#hpv') || {}).value || '');
 function frAbre() {
@@ -10,17 +10,17 @@ function frAbre() {
     sesAvisoTxt('Escolha seu personagem no topo da sessão para abrir a ficha aqui.');
     return;
   }
-  cur = f.id;
-  if (ehCpr(f) && !FR.ab) cpTab = 'combate';
-  if (!FR.ab && !['combate', 'magias', 'geral', 'carac', 'inv'].includes(tab)) tab = 'combate';
-  if (!FR.ab && tab === 'geral') tab = 'combate';
-  FR.ab = true;
+  idDaFichaAberta = f.id;
+  if (ehCpr(f) && !FICHA_RAPIDA.ab) cpTab = 'combate';
+  if (!FICHA_RAPIDA.ab && !['combate', 'magias', 'geral', 'carac', 'inv'].includes(abaDaFicha)) abaDaFicha = 'combate';
+  if (!FICHA_RAPIDA.ab && abaDaFicha === 'geral') abaDaFicha = 'combate';
+  FICHA_RAPIDA.ab = true;
   mpSubFecha();
-  MP.grp = null;
-  if (MP.sel || MP.selO) {
-    MP.sel = null;
-    MP.selO = null;
-    MP.selH = '';
+  MAPA.grp = null;
+  if (MAPA.sel || MAPA.selO) {
+    MAPA.sel = null;
+    MAPA.selO = null;
+    MAPA.selH = '';
     mpSelRender();
     if ($('#mapaToks')) mpToksRender();
   }
@@ -37,7 +37,7 @@ function frAbre() {
     `</span><button class="btn sm ghost" data-a="frcompleta" title="Abrir a ficha completa fora da mesa">Ficha completa</button>` +
     `<button class="x" data-a="frfecha" aria-label="Fechar ficha">×</button></div><div id="fichaRapB" class="frb">` +
     `</div>`;
-  el.classList.toggle('cheio', !!MP.cheio);
+  el.classList.toggle('cheio', !!MAPA.cheio);
   el.classList.add('on');
   const vf = $('#v-ficha');
   if (vf) vf.innerHTML = '';

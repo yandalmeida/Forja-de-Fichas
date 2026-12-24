@@ -36,7 +36,7 @@ const CP_PERICIA_DO_TIPO = {
 };
 
 function cpPelaNet(fonte) {
-  return !!(fonte && MP.cpFonte === fonte.id && SES && !SES.souMestre && !fonte.membro);
+  return !!(fonte && MAPA.cpFonte === fonte.id && SESSAO && !SESSAO.souMestre && !fonte.membro);
 }
 function cpBaseRede(ficha, tipo, rajada) {
   const pericia = rajada ? 'automatica' : CP_PERICIA_DO_TIPO[tipo] || 'armas_curtas';

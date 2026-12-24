@@ -28,8 +28,8 @@ function alcanceDoScanner(idArquitetura) {
 /* ponto escondido (token oculto) só existe para o mestre até o Scanner de alguém revelar */
 /* ponto escondido nem chega ao app do jogador (o banco esconde o token oculto); quem revela é o app do mestre, pelo Scanner */
 function pontosDeAcesso(idArquitetura, inclusiveEscondidos) {
-  const veTudo = inclusiveEscondidos || (SES && SES.souMestre);
-  return [...MP.toks.values()].filter(t => t.dados && t.dados.netp === idArquitetura && (veTudo || !t.oculto));
+  const veTudo = inclusiveEscondidos || (SESSAO && SESSAO.souMestre);
+  return [...MAPA.toks.values()].filter(t => t.dados && t.dados.netp === idArquitetura && (veTudo || !t.oculto));
 }
 /* com parede no meio (porta aberta não conta) o ponto não serve para conectar */
 function distanciaAoAcesso(token, idArquitetura, { ignorarParede } = {}) {
@@ -305,7 +305,7 @@ Object.assign(act, {
   /* mestre põe um ponto de acesso: o quadro fecha e o próximo toque no mapa marca o lugar (075-net-no-mapa.js recebe o toque) */
   netPontoPoe(botao) {
     const arquitetura = arquiteturaPorId(botao.dataset.id);
-    if (!SES.souMestre || !arquitetura) return;
+    if (!SESSAO.souMestre || !arquitetura) return;
     /* lê o que está na tela agora (marcar e digitar já valem, sem outro passo) e guarda como padrão da arquitetura */
     const caixa = document.querySelector(`[data-netcampo=peOc][data-id="${arquitetura.id}"]`);
     const campoDv = document.querySelector(`[data-netcampo=peDv][data-id="${arquitetura.id}"]`);
@@ -316,8 +316,8 @@ Object.assign(act, {
   },
   /* mostrar ou esconder um ponto já posto (escondido, só o Scanner revela para os jogadores) */
   async netPontoVer(botao) {
-    const ponto = MP.toks.get(botao.dataset.v);
-    if (!SES.souMestre || !ponto) return;
+    const ponto = MAPA.toks.get(botao.dataset.v);
+    if (!SESSAO.souMestre || !ponto) return;
     const r = await tokCols(ponto.id, { oculto: !ponto.oculto });
     if (!(r && r.error)) ponto.oculto = !ponto.oculto;
     if (typeof mpToksRender === 'function') mpToksRender();

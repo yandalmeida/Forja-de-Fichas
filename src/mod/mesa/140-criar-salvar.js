@@ -6,7 +6,7 @@ async function mpNovoTok(o, n) {
   for (let i = 0; i < (n || 1); i++) {
     const t = {
       id: uid(),
-      sessao: SES.id,
+      sessao: SESSAO.id,
       dono: o.dono || null,
       membro: o.membro || null,
       nome: o.nome || null,
@@ -15,40 +15,40 @@ async function mpNovoTok(o, n) {
       x: o.x != null ? o.x + i * cel * (+o.tam || 1) : c.x + i * cel * (+o.tam || 1),
       y: o.y != null ? o.y : c.y + (+o.oy || 0),
       tam: +o.tam || 1,
-      oculto: !!o.oculto && !!SES.souMestre
+      oculto: !!o.oculto && !!SESSAO.souMestre
     };
-    if (o.dados && MP.v2 !== false) t.dados = clone(o.dados);
-    if (MP.and && MP.v2 !== false) t.dados = { ...(t.dados || {}), and: MP.and };
-    if (o.img2 && MP.v2 !== false) t.img2 = o.img2;
+    if (o.dados && MAPA.v2 !== false) t.dados = clone(o.dados);
+    if (MAPA.and && MAPA.v2 !== false) t.dados = { ...(t.dados || {}), and: MAPA.and };
+    if (o.img2 && MAPA.v2 !== false) t.img2 = o.img2;
     if (n > 1 && o.nome) t.nome = o.nome + ' ' + (i + 1);
     mpSnap(t);
     rows.push(t);
   }
-  const r = await SB.from('sessao_tokens').insert(rows);
+  const r = await SUPABASE.from('sessao_tokens').insert(rows);
   if (r && r.error) {
     if (/dados/i.test(r.error.message || '')) {
-      MP.v2 = false;
+      MAPA.v2 = false;
       rows.forEach(t => delete t.dados);
       return mpNovoTok({ ...o, dados: null }, n);
     }
     if (mpErrTab(r.error)) {
-      MP.off = true;
+      MAPA.off = true;
       renderSessao();
     } else
       sesAvisoTxt(
-        /row-level|policy|permission/i.test(r.error.message || '') && !SES.souMestre
+        /row-level|policy|permission/i.test(r.error.message || '') && !SESSAO.souMestre
           ? 'Para jogadores criarem invocações, o mestre precisa rodar o arquivo supabase_mapa2.sql no Supabase.'
           : 'Não foi possível criar o token: ' + r.error.message
       );
     return false;
   }
   rows.forEach(t => {
-    MP.imgs[t.id] = t.img || '';
-    if (t.img2) MP.imgs2[t.id] = t.img2;
+    MAPA.imgs[t.id] = t.img || '';
+    if (t.img2) MAPA.imgs2[t.id] = t.img2;
     const x = { ...t };
     delete x.img;
     delete x.img2;
-    MP.toks.set(t.id, x);
+    MAPA.toks.set(t.id, x);
   });
   mpToksRender();
   renderSessaoBar();
@@ -56,7 +56,7 @@ async function mpNovoTok(o, n) {
 }
 function renderSessaoBar() {
   const fr = $('#fichaRap');
-  if (fr) fr.classList.toggle('cheio', !!MP.cheio);
+  if (fr) fr.classList.toggle('cheio', !!MAPA.cheio);
   if (view === 'sessao' && sesAba === 'mapa' && $('.mapabar')) {
     const tmp = document.createElement('div');
     tmp.innerHTML = mpBarHTML();
@@ -65,10 +65,10 @@ function renderSessaoBar() {
     if (f) f.innerHTML = mpFlyHTML();
   }
 }
-async function mpSalvaMapa(img, g = mpG()) {
+async function mpSalvaMapa(img, g = gradeDoMapa()) {
   const now = Date.now();
-  if (MP.and) {
-    const o = MO.m.get(MP.and);
+  if (MAPA.and) {
+    const o = OBJETOS_DA_MESA.m.get(MAPA.and);
     if (!o || !(await andGrava({ id: o.id, dados: { ...o.dados, iv: now } }, img || ''))) throw new Error('o andar não foi salvo');
     mpRender();
     return;
@@ -85,18 +85,18 @@ async function mpSalvaMapa(img, g = mpG()) {
     w = im.naturalWidth;
     h = im.naturalHeight;
   }
-  const o = { sessao: SES.id, img: img || null, w, h, grade: g, v: now, iv: img ? now : 0 };
-  const r = await SB.from('sessao_mapa').upsert(o);
+  const o = { sessao: SESSAO.id, img: img || null, w, h, grade: g, v: now, iv: img ? now : 0 };
+  const r = await SUPABASE.from('sessao_mapa').upsert(o);
   if (r && r.error) throw r.error;
-  MP.meta = { v: now, iv: o.iv, w, h, grade: g };
-  MP.img = img || null;
-  MP.vw.ok = false;
+  MAPA.meta = { v: now, iv: o.iv, w, h, grade: g };
+  MAPA.img = img || null;
+  MAPA.vw.ok = false;
   mpRender();
   mpSend('mapa', {});
 }
 function mpMapaModalHTML() {
   return (
-    `<h3>${MP.and ? 'Imagem de ' + esc(andNome(MP.and)) : 'Mapa da sessão'}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Os` +
+    `<h3>${MAPA.and ? 'Imagem de ' + esc(andNome(MAPA.and)) : 'Mapa da sessão'}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Os` +
     ` tokens continuam onde estão. Depois ajuste a grade em <b>▦ Grade</b>.</p>
  <label class="btn pri" style="cursor:pointer;width:100%">Enviar` +
     ` imagem do mapa<input type="file" id="mp-f" accept="image/*" hidden>` +
@@ -160,13 +160,13 @@ async function tokMonCria(b, h) {
   if (
     await mpNovoTok(
       {
-        dono: SBuser.id,
+        dono: usuarioLogado.id,
         nome: m.nome,
         cor: $('#tk-c') ? $('#tk-c').value : null,
         img: okImg(m.img) || tkImg || tkaMon(m),
         tam: MP_TAMV[m.tam] || 1,
         oculto: !!($('#tk-o') && $('#tk-o').checked),
-        dados: { mon: snap, hp: pv, max: pv, ca: +m.ca || 10, temp: 0, cond: [], pub: !SES.souMestre }
+        dados: { mon: snap, hp: pv, max: pv, ca: +m.ca || 10, temp: 0, cond: [], pub: !SESSAO.souMestre }
       },
       q
     )
@@ -175,7 +175,7 @@ async function tokMonCria(b, h) {
   else b.disabled = false;
 }
 function tkBibHTML() {
-  const L = Object.values(HB)
+  const L = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === 'tok')
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   const P = [...new Set(L.map(h => h.pasta || 'Geral'))].sort();
@@ -219,10 +219,10 @@ function tkgFiltra() {
   document.querySelectorAll('#tk-gl .tkg').forEach(x => (x.hidden = (!!c && x.dataset.c !== c) || (!!q && !x.dataset.n.includes(q))));
 }
 function tkBibEdHTML(id) {
-  const h = id ? HB[id] : null,
+  const h = id ? CRIACOES[id] : null,
     P = [
       ...new Set(
-        Object.values(HB)
+        Object.values(CRIACOES)
           .filter(x => x && !x.deleted && x.tipo === 'tok')
           .map(x => x.pasta || 'Geral')
       )
@@ -258,12 +258,12 @@ function tkBibEdHTML(id) {
 }
 let TKB_IMG = null;
 function mpTokModalHTML() {
-  const M = SES.souMestre,
-    CPM = sesCpr(SES),
-    sem = M ? sesMembros.filter(m => ![...MP.toks.values()].some(t => t.membro === m.user_id)) : [];
+  const M = SESSAO.souMestre,
+    CPM = sesCpr(SESSAO),
+    sem = M ? sesMembros.filter(m => ![...MAPA.toks.values()].some(t => t.membro === m.user_id)) : [];
   const mons = CPM
     ? []
-    : Object.values(HB)
+    : Object.values(CRIACOES)
         .filter(h => h && !h.deleted && h.tipo === 'mon' && hbDoModo(h)) // os inimigos da Oficina do SW5e só nas mesas de SW5e
         .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   return (
@@ -273,13 +273,13 @@ function mpTokModalHTML() {
       ? `<label>Inimigos do livro</label><div class="row cpinil" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">` +
         CPR_INI.map(
           x =>
-            `<button class="chip${MP.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}" title="${esc(x.nota || '')}">${esc(x.n)} <span` +
+            `<button class="chip${MAPA.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}" title="${esc(x.nota || '')}">${esc(x.n)} <span` +
             ` class="mute" style="font-size:11px">${{ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || ''}</span>` +
             `</button>`
         ).join('') +
         `</div>` +
         (`<div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">` +
-          `${MP.tkIni ? cpIniResumo(MP.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>`)
+          `${MAPA.tkIni ? cpIniResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>`)
       : '') +
     `${CPM ? (M ? cpCobModalHTML() : '') + cpVeicModalHTML() : ''}` +
     (CPM
@@ -311,9 +311,9 @@ function mpTokModalHTML() {
             `</div>`) +
           `<p class="mute" style="font-size:12px;margin:-6px 0 12px">Usa a quantidade e o "ocultar" abaixo. Já vem com PV, CA e a ficha do monstro.</p>`
         : `<p class="mute" style="font-size:13px;margin:0 0 12px">Monstros que você criar na Oficina de Homebrew aparecem aqui.</p>`) +
-    (!CPM && Object.keys(srdm()).length
+    (!CPM && Object.keys(monstrosDoModo()).length
       ? `<details id="tk-srd" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">📖 ${nomeDoBestiario()} (` +
-        `${Object.keys(srdm()).length})</summary>` +
+        `${Object.keys(monstrosDoModo()).length})</summary>` +
         `<div style="margin-top:6px"><input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD" style="margin-bottom:4px">` +
         (`<span class="srdc mute" style="font-size:12px"></span><div id="tk-sl" style="max-height:240px;overflow:auto">${srdListaHTML('tok')}</div>` +
           `${creditoDoBestiario()}</div>`) +
@@ -370,9 +370,9 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.mpg;
-  if (!k || !SES || !SES.souMestre) return;
-  if (!MP.meta) MP.meta = { w: MP_DEF.w, h: MP_DEF.h, grade: { ...MP_DEF.grade }, v: 0, iv: 0, local: true };
-  const g = (MP.meta.grade = mpG());
+  if (!k || !SESSAO || !SESSAO.souMestre) return;
+  if (!MAPA.meta) MAPA.meta = { w: MP_DEF.w, h: MP_DEF.h, grade: { ...MP_DEF.grade }, v: 0, iv: 0, local: true };
+  const g = (MAPA.meta.grade = gradeDoMapa());
   if (k === 'on') g.on = e.target.checked;
   else if (k === 'cor') g.cor = e.target.value;
   else g[k] = Math.max(0, +e.target.value || 0);
@@ -419,7 +419,7 @@ document.addEventListener('change', async e => {
     return;
   }
   if (t.dataset && t.dataset.mpimg1 && t.files && t.files[0]) {
-    const tk = MP.toks.get(t.dataset.mpimg1);
+    const tk = MAPA.toks.get(t.dataset.mpimg1);
     if (!tk) return;
     try {
       const u = await imgComprime(t.files[0], 160, 0.8);
@@ -440,11 +440,11 @@ document.addEventListener('change', async e => {
     }
   }
   if (t.dataset && t.dataset.mpimg2 && t.files && t.files[0]) {
-    const tk = MP.toks.get(t.dataset.mpimg2);
+    const tk = MAPA.toks.get(t.dataset.mpimg2);
     if (!tk) return;
     try {
       const u = await imgComprime(t.files[0], 160, 0.8);
-      MP.imgs2[tk.id] = u;
+      MAPA.imgs2[tk.id] = u;
       mpDadosSalva(tk, {}, { i2: u });
     } catch (err) {
       sesAvisoTxt('Não foi possível abrir essa imagem.');
@@ -452,11 +452,11 @@ document.addEventListener('change', async e => {
     return;
   }
   if (t.dataset && t.dataset.luz) {
-    MP['luz' + (t.dataset.luz === 'r' ? 'R' : 'R2')] = Math.max(0, +t.value || 0);
+    MAPA['luz' + (t.dataset.luz === 'r' ? 'R' : 'R2')] = Math.max(0, +t.value || 0);
     return;
   }
   if (t.dataset && t.dataset.iev) {
-    const o = MO.m.get(t.dataset.iev);
+    const o = OBJETOS_DA_MESA.m.get(t.dataset.iev);
     if (o) {
       const v = t.value === '' ? 0 : +t.value || 0;
       t.blur();
@@ -465,7 +465,7 @@ document.addEventListener('change', async e => {
     return;
   }
   if (t.dataset && t.dataset.mpst) {
-    const tk = MP.toks.get(t.dataset.id);
+    const tk = MAPA.toks.get(t.dataset.id);
     if (!tk) return;
     const k = t.dataset.mpst,
       v = k === 'nome2' ? t.value.trim().slice(0, 40) || undefined : t.value === '' ? undefined : Math.max(0, +t.value || 0);
@@ -475,13 +475,13 @@ document.addEventListener('change', async e => {
     return;
   }
   if (t.dataset && t.dataset.mppub) {
-    const tk = MP.toks.get(t.dataset.mppub);
+    const tk = MAPA.toks.get(t.dataset.mppub);
     if (tk) mpDadosSalva(tk, { pub: t.checked ? 1 : undefined });
     return;
   }
-  if (t.id === 'hb-img' && t.files && t.files[0] && hbe) {
+  if (t.id === 'hb-img' && t.files && t.files[0] && criacaoAberta) {
     try {
-      hbe.img = await imgComprime(t.files[0], 160, 0.8);
+      criacaoAberta.img = await imgComprime(t.files[0], 160, 0.8);
       renderHbe();
     } catch (err) {}
     return;
@@ -492,9 +492,9 @@ document.addEventListener('change', async e => {
     } catch (e) {}
     return;
   }
-  if (t.dataset && t.dataset.ef && EFT) {
-    EFT[t.dataset.ef] = t.value;
-    if (t.value === '') delete EFT[t.dataset.ef];
+  if (t.dataset && t.dataset.ef && efeitoEditado) {
+    efeitoEditado[t.dataset.ef] = t.value;
+    if (t.value === '') delete efeitoEditado[t.dataset.ef];
     return;
   }
   if (t.dataset && t.dataset.mselplano !== undefined && t.value) {
@@ -506,14 +506,14 @@ document.addEventListener('change', async e => {
     return;
   }
   if (t.dataset && t.dataset.mpplano) {
-    const tk = MP.toks.get(t.dataset.mpplano);
+    const tk = MAPA.toks.get(t.dataset.mpplano);
     if (!tk) return;
     const v = t.value;
     mpDadosSalva(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined });
     return;
   }
   if (t.dataset && t.dataset.aurapre && t.value) {
-    const tk = MP.toks.get(t.dataset.aurapre);
+    const tk = MAPA.toks.get(t.dataset.aurapre);
     if (!tk) return;
     const v = t.value;
     t.value = '';
@@ -540,19 +540,19 @@ document.addEventListener('change', async e => {
     return;
   }
   if (t.dataset && t.dataset.mpbarra) {
-    const tk = MP.toks.get(t.dataset.mpbarra);
+    const tk = MAPA.toks.get(t.dataset.mpbarra);
     if (tk) mpDadosSalva(tk, { barra: t.checked ? true : undefined });
     return;
   }
   if (t.dataset && t.dataset.mpvinv) {
-    const tk = MP.toks.get(t.dataset.mpvinv);
+    const tk = MAPA.toks.get(t.dataset.mpvinv);
     if (!tk) return;
     const v = t.value;
     mpDadosSalva(tk, { vinv: v === '' ? undefined : { on: true, r: +v || 0 } });
     return;
   }
   if (t.dataset && t.dataset.mptam) {
-    const tk = MP.toks.get(t.dataset.mptam);
+    const tk = MAPA.toks.get(t.dataset.mptam);
     if (!tk) return;
     tk.tam = +t.value || 1;
     mpSnap(tk);
@@ -563,7 +563,7 @@ document.addEventListener('change', async e => {
 });
 
 const DIA_CAT = ['Sessões', 'Missões', 'Personagens', 'Lugares', 'Mundo', 'Outros'];
-const diaL = () => [...MO.m.values()].filter(o => o.tipo === 'dia' && o.dados).sort((a, b) => (+b.dados.ts || 0) - (+a.dados.ts || 0));
+const diaL = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'dia' && o.dados).sort((a, b) => (+b.dados.ts || 0) - (+a.dados.ts || 0));
 function diaMd(t) {
   const il = s =>
     esc(s)
@@ -590,7 +590,7 @@ function diaMd(t) {
   return h + (li ? '</ul>' : '');
 }
 function diaListaHTML() {
-  const q = semAc(DIA.q).trim(),
+  const q = semAc(DIARIO.q).trim(),
     L = diaL().filter(o => !q || semAc(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
     G = [...DIA_CAT, ...new Set(L.map(o => o.dados.c).filter(c => !DIA_CAT.includes(c)))];
   return L.length
@@ -600,8 +600,8 @@ function diaListaHTML() {
           ? `<h4>${esc(c)}</h4>` +
               X.map(
                 o =>
-                  `<button class="diai${o.id === DIA.id ? ' on' : ''}" data-a="diaabre" data-v="${esc(o.id)}"><b>${esc(o.dados.t || 'Sem título')}</b>` +
-                  (o.oculto ? `<span class="diao">${o.dono === SES.mestre ? 'só o mestre' : 'reservada'}</span>` : '') +
+                  `<button class="diai${o.id === DIARIO.id ? ' on' : ''}" data-a="diaabre" data-v="${esc(o.id)}"><b>${esc(o.dados.t || 'Sem título')}</b>` +
+                  (o.oculto ? `<span class="diao">${o.dono === SESSAO.mestre ? 'só o mestre' : 'reservada'}</span>` : '') +
                   `${o.dados.r ? `<small>${esc(o.dados.r)}</small>` : ''}</button>`
               ).join('')
           : '';
@@ -613,9 +613,9 @@ function diaListaHTML() {
         `</p>`;
 }
 function diaPagHTML() {
-  const M = SES.souMestre;
-  if (DIA.ed) {
-    const d = DIA.ed;
+  const M = SESSAO.souMestre;
+  if (DIARIO.ed) {
+    const d = DIARIO.ed;
     return (
       `<div class="diaed"><label for="dia-t">Título</label><input id="dia-t" maxlength="100" value="${esc(d.t)}" placeholder="Ex.: Sessão 4, a ponte de Valdoro">` +
       (`<div class="mini" style="margin-top:8px"><div><label for="dia-c">Seção</label><select id="dia-c">` +
@@ -633,10 +633,10 @@ function diaPagHTML() {
       `</span></div></div>`
     );
   }
-  const o = DIA.id && MO.m.get(DIA.id);
+  const o = DIARIO.id && OBJETOS_DA_MESA.m.get(DIARIO.id);
   if (!o) return `<div class="diavz"><p>Escolha uma página para ler${diaL().length ? '' : ' ou comece a primeira'}.</p></div>`;
   const d = o.dados,
-    c = DIA.tx.get(o.id),
+    c = DIARIO.tx.get(o.id),
     ok = c && c.v === d.ts;
   return (
     `<article class="diap"><button class="btn sm ghost diavolta" data-a="diafecha">‹ Páginas</button><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap">` +
@@ -644,20 +644,20 @@ function diaPagHTML() {
     (`<p class="mute" style="font-size:13px;margin:4px 0 12px">${esc(d.c || '')} · ${esc(nickMembro(o.dono))} · ` +
       `${new Date(+d.ts || 0).toLocaleDateString('pt-BR')}` +
       (o.oculto
-        ? ' · <b style="color:var(--gold)">' + (o.dono === SES.mestre ? 'só o mestre lê' : 'só ' + esc(nickMembro(o.dono)) + ' e o mestre leem') + '</b>'
+        ? ' · <b style="color:var(--gold)">' + (o.dono === SESSAO.mestre ? 'só o mestre lê' : 'só ' + esc(nickMembro(o.dono)) + ' e o mestre leem') + '</b>'
         : '') +
       `</p>`) +
     (`<div class="diatx">` +
-      `${ok ? diaMd(c.x) || '<p class="mute">Página em branco.</p>' : DIA.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(o.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>`) +
+      `${ok ? diaMd(c.x) || '<p class="mute">Página em branco.</p>' : DIARIO.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(o.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>`) +
     `</article>`
   );
 }
 function diaHTML() {
-  if (MO.off) return '<div class="info" style="margin-top:12px">O diário precisa da parte nova da mesa no banco.</div>';
-  if (!MO.last) setTimeout(() => moCarrega().then(diaPinta), 0);
+  if (OBJETOS_DA_MESA.off) return '<div class="info" style="margin-top:12px">O diário precisa da parte nova da mesa no banco.</div>';
+  if (!OBJETOS_DA_MESA.last) setTimeout(() => moCarrega().then(diaPinta), 0);
   return (
-    `<div class="diag${DIA.id || DIA.ed ? ' lendo' : ''}" id="dia"><aside class="dial"><div class="row" style="gap:8px;flex-wrap:nowrap">` +
-    `<input type="search" id="dia-q" value="${esc(DIA.q)}" placeholder="Buscar" aria-label="Buscar no diário">` +
+    `<div class="diag${DIARIO.id || DIARIO.ed ? ' lendo' : ''}" id="dia"><aside class="dial"><div class="row" style="gap:8px;flex-wrap:nowrap">` +
+    `<input type="search" id="dia-q" value="${esc(DIARIO.q)}" placeholder="Buscar" aria-label="Buscar no diário">` +
     `<button class="btn pri" data-a="dianova">Nova página</button></div><div id="diaL">${diaListaHTML()}</div>` +
     `</aside><section class="card diac" id="diaP" aria-live="polite">${diaPagHTML()}</section></div>`
   );
@@ -674,12 +674,12 @@ function diaPinta(tudo) {
     l.innerHTML = h;
     l._h = h;
   }
-  if (DIA.id && !MO.m.has(DIA.id) && !DIA.ed) DIA.id = '';
-  g.classList.toggle('lendo', !!(DIA.id || DIA.ed));
-  if (tudo || !DIA.ed) {
-    const o = DIA.id && MO.m.get(DIA.id),
-      c = o && DIA.tx.get(o.id);
-    if (o && !DIA.ed && (!c || c.v !== o.dados.ts) && DIA.car !== o.id + o.dados.ts && DIA.car !== 'erro') diaBaixa(o);
+  if (DIARIO.id && !OBJETOS_DA_MESA.m.has(DIARIO.id) && !DIARIO.ed) DIARIO.id = '';
+  g.classList.toggle('lendo', !!(DIARIO.id || DIARIO.ed));
+  if (tudo || !DIARIO.ed) {
+    const o = DIARIO.id && OBJETOS_DA_MESA.m.get(DIARIO.id),
+      c = o && DIARIO.tx.get(o.id);
+    if (o && !DIARIO.ed && (!c || c.v !== o.dados.ts) && DIARIO.car !== o.id + o.dados.ts && DIARIO.car !== 'erro') diaBaixa(o);
     const x = diaPagHTML();
     if (tudo || p._h !== x) {
       p.innerHTML = x;
@@ -690,23 +690,23 @@ function diaPinta(tudo) {
 async function diaBaixa(o) {
   const k = o.id + o.dados.ts,
     v = o.dados.ts;
-  DIA.car = k;
+  DIARIO.car = k;
   let r;
   try {
-    r = await SB.from('sessao_objs').select('grande').eq('id', o.id).maybeSingle();
+    r = await SUPABASE.from('sessao_objs').select('grande').eq('id', o.id).maybeSingle();
   } catch (e) {
     r = { error: e };
   }
-  if (!SES) return;
-  if (!r || r.error || !r.data) DIA.car = 'erro';
+  if (!SESSAO) return;
+  if (!r || r.error || !r.data) DIARIO.car = 'erro';
   else {
-    DIA.tx.set(o.id, { v, x: r.data.grande || '' });
-    if (DIA.car === k) DIA.car = '';
+    DIARIO.tx.set(o.id, { v, x: r.data.grande || '' });
+    if (DIARIO.car === k) DIARIO.car = '';
   }
   diaPinta();
 }
 async function diaGrava() {
-  const d = DIA.ed,
+  const d = DIARIO.ed,
     t = $('#dia-t').value.trim(),
     x = $('#dia-x').value,
     c = $('#dia-c').value,
@@ -720,16 +720,16 @@ async function diaGrava() {
   const b = $('[data-a=diasalva]');
   b.disabled = true;
   st.textContent = 'Salvando…';
-  const ex = d.id && MO.m.get(d.id),
+  const ex = d.id && OBJETOS_DA_MESA.m.get(d.id),
     id = d.id || 'dia-' + uid(),
     ts = Date.now(),
     dados = { t, c, ts, r: x.replace(/[#*_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) },
-    o = { id, sessao: SES.id, tipo: 'dia', dono: ex ? ex.dono : SBuser.id, oculto: oc, dados };
+    o = { id, sessao: SESSAO.id, tipo: 'dia', dono: ex ? ex.dono : usuarioLogado.id, oculto: oc, dados };
   let r;
   try {
     r = ex
-      ? await SB.from('sessao_objs').update({ dados, oculto: oc, grande: x, atualizado: new Date().toISOString() }).eq('id', id)
-      : await SB.from('sessao_objs').insert({ ...o, grande: x });
+      ? await SUPABASE.from('sessao_objs').update({ dados, oculto: oc, grande: x, atualizado: new Date().toISOString() }).eq('id', id)
+      : await SUPABASE.from('sessao_objs').insert({ ...o, grande: x });
   } catch (e) {
     r = { error: e };
   }
@@ -738,11 +738,11 @@ async function diaGrava() {
     st.textContent = 'Não foi possível salvar: ' + (r.error.message || r.error) + '. O texto continua aqui.';
     return;
   }
-  MO.m.set(id, o);
+  OBJETOS_DA_MESA.m.set(id, o);
   movMarca(id);
-  DIA.tx.set(id, { v: ts, x });
-  DIA.ed = null;
-  DIA.id = id;
+  DIARIO.tx.set(id, { v: ts, x });
+  DIARIO.ed = null;
+  DIARIO.id = id;
   if (!oc) mpSend('obj', { o });
   else if (ex && !ex.oculto) mpSend('objdel', { id });
   moRender();
@@ -750,7 +750,7 @@ async function diaGrava() {
 }
 document.addEventListener('input', e => {
   if (e.target.id === 'dia-q') {
-    DIA.q = e.target.value;
+    DIARIO.q = e.target.value;
     const l = $('#diaL');
     if (l) {
       l.innerHTML = diaListaHTML();
@@ -760,15 +760,15 @@ document.addEventListener('input', e => {
 });
 /* ---------- chat da sessão ---------- */
 async function sesPuxaChat(ini) {
-  if (!SES || sesChatOff) return;
-  const q = SB.from('sessao_chat').select('*').eq('sessao', SES.id);
+  if (!SESSAO || sesChatOff) return;
+  const q = SUPABASE.from('sessao_chat').select('*').eq('sessao', SESSAO.id);
   let r;
   try {
     r = ini ? await q.order('id', { ascending: false }).limit(60) : await q.gt('id', sesChatLast).order('id', { ascending: true }).limit(60);
   } catch (e) {
     return;
   }
-  if (!r || !SES) return;
+  if (!r || !SESSAO) return;
   if (r.error) {
     if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
       sesChatOff = true;
@@ -784,7 +784,7 @@ async function sesPuxaChat(ini) {
   });
   sesChat = sesChat.slice(-150);
   if (!ini) {
-    const out = L.filter(x => x.user_id !== SBuser.id);
+    const out = L.filter(x => x.user_id !== usuarioLogado.id);
     if (out.length && view !== 'sessao' && !chatAberto) {
       sesNaoLidas += out.length;
       const m = out[out.length - 1];
@@ -807,10 +807,10 @@ function chatMsgsHTML() {
   let ant = '';
   return sesChat
     .map(x => {
-      const eu = x.user_id === SBuser.id,
+      const eu = x.user_id === usuarioLogado.id,
         mesmo = ant === x.user_id + (x.para || '');
       ant = x.user_id + (x.para || '');
-      const mestre = SES && x.user_id === SES.mestre;
+      const mestre = SESSAO && x.user_id === SESSAO.mestre;
       return (
         `<div class="cmsg${eu ? ' eu' : ''}${mesmo ? ' seq' : ''}${x.para ? ' priv' : ''}">` +
         (mesmo
@@ -827,9 +827,9 @@ function chatMsgsHTML() {
     .join('');
 }
 /* para quem vai a próxima mensagem: '' = todos */
-const chatQuem = u => (u === SES.mestre ? 'Mestre' : nickMembro(u));
+const chatQuem = u => (u === SESSAO.mestre ? 'Mestre' : nickMembro(u));
 function chatParaHTML() {
-  const L = sesMembros.filter(m => m.user_id !== SBuser.id);
+  const L = sesMembros.filter(m => m.user_id !== usuarioLogado.id);
   if (chatPara && !L.some(m => m.user_id === chatPara)) chatPara = '';
   return L.length
     ? `<label class="cpara${chatPara ? ' on' : ''}">Para <select data-chatpara aria-label="Para quem vai a mensagem">` +
@@ -874,11 +874,11 @@ async function chatEnvia(txt, para) {
   txt = String(txt || '')
     .trim()
     .slice(0, 1000);
-  if (!txt || !SES || sesChatOff) return;
-  const mf = (sesMembros.find(m => m.user_id === SBuser.id) || {}).ficha_id;
-  const r = await SB.from('sessao_chat').insert({
-    sessao: SES.id,
-    user_id: SBuser.id,
+  if (!txt || !SESSAO || sesChatOff) return;
+  const mf = (sesMembros.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
+  const r = await SUPABASE.from('sessao_chat').insert({
+    sessao: SESSAO.id,
+    user_id: usuarioLogado.id,
     nick: sesNick(),
     personagem: (fichas[mf] && fichas[mf].nome) || '',
     texto: txt,
@@ -903,7 +903,7 @@ function sesDock() {
   if (view === 'inicio') retPinta();
   let fab = $('#chatFab'),
     dock = $('#chatDock');
-  const on = !!(SES && SBuser && view !== 'sessao' && sesMundo(SES) === modoSis());
+  const on = !!(SESSAO && usuarioLogado && view !== 'sessao' && sesMundo(SESSAO) === modoSis());
   if (!on) {
     if (fab) fab.hidden = true;
     if (dock) dock.hidden = true;
@@ -930,11 +930,11 @@ function sesDock() {
     dock.setAttribute('aria-label', 'Chat da sessão');
     document.body.appendChild(dock);
   }
-  if (dock.hidden || !dock.dataset.s || dock.dataset.s !== SES.id) {
-    dock.dataset.s = SES.id;
+  if (dock.hidden || !dock.dataset.s || dock.dataset.s !== SESSAO.id) {
+    dock.dataset.s = SESSAO.id;
     dock.innerHTML =
       `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="min-width:0;overflow-wrap:anywhere">💬` +
-      ` ${esc(SES.nome)}</b>` +
+      ` ${esc(SESSAO.nome)}</b>` +
       `<button class="x" data-a="chatdock" aria-label="Fechar chat">×</button></div>${chatBoxHTML('dockChatL')}`;
     dock.hidden = false;
     const l = $('#dockChatL');
@@ -984,12 +984,12 @@ document.addEventListener('submit', e => {
   i.focus();
 });
 async function verMembro(u) {
-  if (!SES || !SB) {
+  if (!SESSAO || !SUPABASE) {
     location.hash = 'sessao';
     return;
   }
   const m = sesMembros.find(x => x.user_id === u) || {};
-  if (u === SBuser.id && m.ficha_id && fichas[m.ficha_id]) {
+  if (u === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id]) {
     openFicha(m.ficha_id);
     return;
   }
@@ -998,25 +998,25 @@ async function verMembro(u) {
   document.body.dataset.view = 'ficha';
   $('#v-ficha').innerHTML = '<div class="info" style="margin-top:20px">Carregando ficha…</div>';
   try {
-    const r = await SB.rpc('ficha_da_sessao', { p_sessao: SES.id, p_user: u });
+    const r = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: SESSAO.id, p_user: u });
     if (r.error) throw r.error;
     const d = r.data;
     if (!d || d.deleted) throw 0;
-    RO = true;
+    soLeitura = true;
     RO_INFO = { dono: m.nick || '', volta: 'sessao' };
     const f = norm(clone(d));
     f.id = RO_ID;
     fichas[RO_ID] = f;
-    cur = RO_ID;
+    idDaFichaAberta = RO_ID;
     if (mundoDe(f) !== modoSis()) {
-      PF.sis = mundoDe(f);
+      PERFIL.sis = mundoDe(f);
       try {
-        localStorage.setItem(PF_K, JSON.stringify(PF));
+        localStorage.setItem(PF_K, JSON.stringify(PERFIL));
       } catch (e) {}
       document.documentElement.dataset.sis = modoSis();
     }
     document.body.classList.add('ro');
-    tab = 'geral';
+    abaDaFicha = 'geral';
     renderFicha();
     scrollTo(0, 0);
   } catch (e) {

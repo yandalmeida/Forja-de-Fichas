@@ -3,7 +3,7 @@ function usosRestantes(f, c, id) {
   return R_ ? { R_, resta: R_.max - (+(f.res || {})[id] || 0) } : { R_: null, resta: 0 };
 }
 function gastaUsos(id, q) {
-  upd(g => {
+  mudaFicha(g => {
     g.res = g.res || {};
     g.res[id] = (+g.res[id] || 0) + q;
   });
@@ -11,7 +11,7 @@ function gastaUsos(id, q) {
 
 /* o alvo de uma cura: o token marcado (aliado) ou o próprio, se nada estiver marcado */
 function alvoDaCura(tk) {
-  const marcados = [...MP.alvos].map(i => MP.toks.get(i)).filter(Boolean);
+  const marcados = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(Boolean);
   if (marcados.length > 1) return { erro: 'Marque só uma criatura para curar.' };
   return { alvo: marcados[0] || tk };
 }
@@ -31,7 +31,7 @@ function tiraCondicaoDoMedico(t) {
 function curaNoAlvo(f, c, alvo, v) {
   if (alvo) danoAplica(alvo.id, v, '', f.nome, true);
   else
-    upd(g => {
+    mudaFicha(g => {
       g.pv.atual = Math.min(c.pv, (+g.pv.atual || 0) + v);
     });
 }
@@ -49,7 +49,7 @@ function reservaDeCuraHTML(f, c, id) {
     `<h3>${esc(R_.n)}</h3><p class="mute" style="margin:0 0 10px">${esc(cfg.nota)} Restam ${resta} dado(s)` +
     ((cfg.maxPorUso(f, c) < 99 ? '; até ' + cfg.maxPorUso(f, c) + ' por vez' : '') +
       `.` +
-      (cfg.outros && SES ? ' Marque quem vai receber (sem marcar, é você).' : '') +
+      (cfg.outros && SESSAO ? ' Marque quem vai receber (sem marcar, é você).' : '') +
       `</p>`) +
     `<div class="row" style="gap:6px;flex-wrap:wrap">${botoes || '<span class="mute">Sem dados até o descanso longo.</span>'}</div>` +
     `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
@@ -74,7 +74,7 @@ function protecaoArcanaAoConjurar(f, c, def, circulo) {
   if (depois > antes) sesAvisoTxt('🛡 Proteção Arcana: +' + (depois - antes) + ' PV (' + depois + '/' + R_.max + ').');
 }
 /* devolve o dano que sobra para a pessoa depois de a proteção absorver o que puder */
-const dadoDaEstrela = f => (nvCl(f, 'druida') >= 10 ? '2d8' : '1d8');
+const dadoDaEstrela = f => (nivelNaClasse(f, 'druida') >= 10 ? '2d8' : '1d8');
 function constelacaoHTML(f, trocando) {
   const botoes = Object.entries(CONSTELACOES)
     .map(
@@ -114,21 +114,21 @@ function poeConstelacao(g, k) {
 /* Cálice: cura extra ao curar com magia que gasta espaço (doCast) */
 function calice(f, c) {
   if (f.estrela !== 'calice') return;
-  const r = rollExpr(dadoDaEstrela(f) + sg(c.m.sab)),
+  const r = rollExpr(dadoDaEstrela(f) + comSinal(c.m.sab)),
     v = Math.max(0, r.total);
   setTimeout(() => {
-    const g = F();
+    const g = fichaAberta();
     if (!g) return;
-    curaNoAlvo(g, calc(g), SES ? tokDaFicha() : null, v);
+    curaNoAlvo(g, calc(g), SESSAO ? tokDaFicha() : null, v);
     show({ label: '✨ Cálice (Forma Estrelada)', total: '+' + v, det: esc(r.det || '') + ' · em você', mudo: true });
   }, 600);
 }
 
 /* ---------- bárbaros ao entrar em fúria ---------- */
-const bonusDeFuria = f => (nvCl(f, 'barbaro') >= 16 ? 4 : nvCl(f, 'barbaro') >= 9 ? 3 : 2);
+const bonusDeFuria = f => (nivelNaClasse(f, 'barbaro') >= 16 ? 4 : nivelNaClasse(f, 'barbaro') >= 9 ? 3 : 2);
 function forcaVital(f) {
-  const tk = SES ? tokDaFicha() : null;
-  const marcados = tk ? [...MP.alvos].map(i => MP.toks.get(i)).filter(t => t && t.id !== tk.id) : [];
+  const tk = SESSAO ? tokDaFicha() : null;
+  const marcados = tk ? [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id) : [];
   if (tk && marcados.length !== 1) return sesAvisoTxt('Marque a criatura (a até 3 m) que recebe os PV temporários.');
   const alvo = marcados[0];
   if (alvo && tokMetros(tk, alvo) > 3.01) return sesAvisoTxt('Força Vital: precisa estar a até 3 m.');
@@ -142,7 +142,7 @@ function forcaVital(f) {
    Passo Distante: a cada turno, ação bônus para se teletransportar de novo até 18 m (o token se move à mão).
    Aljava Veloz: entra como ataque bônus de 2 ataques em atkInfo (20-mesa/050). */
 function passoDistante() {
-  const tk = SES ? tokDaFicha() : null;
+  const tk = SESSAO ? tokDaFicha() : null;
   const aviso = () => sesAvisoTxt('🌀 Passo Distante: teletransporte-se até 18 m para um espaço desocupado que você vê (arraste o seu token).');
   if (!tk) return aviso();
   ecoPede('bo', g => {
@@ -155,9 +155,9 @@ function passoDistante() {
    Reação em fúria, quando alguém que você vê começa o turno a até 9 m: FOR (CD 8 + FOR + proficiência) ou é puxado para perto de você
    (o token se move à mão) e fica com deslocamento 0 até o fim do turno dele. */
 function galhosDaArvore(f) {
-  const tk = SES ? tokDaFicha() : null;
+  const tk = SESSAO ? tokDaFicha() : null;
   if (!tk) return sesAvisoTxt('Use na mesa, com o seu token no mapa.');
-  const marcados = [...MP.alvos].map(i => MP.toks.get(i)).filter(t => t && t.id !== tk.id);
+  const marcados = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id);
   if (marcados.length !== 1) return sesAvisoTxt('Marque a criatura que começou o turno a até 9 m.');
   const alvo = marcados[0];
   if (tokMetros(tk, alvo) > 9.01) return sesAvisoTxt('Galhos da Árvore: a criatura precisa estar a até 9 m.');

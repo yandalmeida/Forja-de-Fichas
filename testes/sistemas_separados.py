@@ -17,10 +17,10 @@ def ok(nome, condicao, extra=''):
 
 
 # uma ficha de D&D e uma de SW5e (a de SW5e com classe do SW5e), um talento e um item homebrew do D&D
-SEMEIA = r"""(()=>{exemplo();const d=F();d.nome='Paladina DnD';d.tokAnel={e:'prata'};save(d);
+SEMEIA = r"""(()=>{exemplo();const d=fichaAberta();d.nome='Paladina DnD';d.tokAnel={e:'prata'};save(d);
   const s=norm(clone(d));s.id='swx';s.nome='Guardiao SW';s.mundo='sw5e';s.sis='2014';s.packs=['sw5e'];s.especie='human';
   s.classes=[{c:'sw_guardiao',n:3,sk:''}];s.tokAnel={e:'prata'};s.magias=[];fichas.swx=s;save(s);
-  HB.hbtal={id:'hbtal',tipo:'tal',nome:'Talento da Oficina',updatedAt:1};HB.hbit={id:'hbit',tipo:'item',nome:'Item da Oficina',updatedAt:1};
+  CRIACOES.hbtal={id:'hbtal',tipo:'tal',nome:'Talento da Oficina',updatedAt:1};CRIACOES.hbit={id:'hbit',tipo:'item',nome:'Item da Oficina',updatedAt:1};
   persistHB();injectHB();return [d.id,s.id]})()"""
 
 with sync_playwright() as p:
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     ok('Oficina do SW5e: os tokens dos personagens de SW5e', nomes == ['Guardiao SW'], nomes)
 
     # assistente de criação: o rascunho sempre é do sistema aberto
-    E("w=null;location.hash='#nova'")
+    E("rascunho=null;location.hash='#nova'")
     W(400)
     classes = E("[...document.querySelectorAll('#w-cl option')].map(o=>o.value)")
     ok('#nova direto no SW5e: só classes do SW5e', classes and all(c.startswith('sw_') for c in classes), classes[:4])
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     ok('voltar ao assistente depois de trocar para o D&D: rascunho de D&D', 'guerreiro' in classes and not any(c.startswith('sw_') for c in classes), classes[:4])
     E("poeModo('cpr');location.hash='#inicio'")
     W(200)
-    E("cw=null;location.hash='#nova'")
+    E("rascunhoCyberpunk=null;location.hash='#nova'")
     W(500)
     ok('#nova direto no Cyberpunk: assistente do Cyberpunk', 'Sistema de regras' not in g.inner_text('#v-nova'), g.inner_text('#v-nova')[:120])
     E("poeModo('dnd');location.hash='#inicio'")
@@ -114,7 +114,7 @@ with sync_playwright() as p:
     E('closeModal()')
     E("act.lvl()")
     W(300)
-    nova = E("lu && lu.nc")
+    nova = E("subidaDeNivel && subidaDeNivel.nc")
     ok('SW5e, subir de nível: a nova classe sugerida é do SW5e', str(nova).startswith('sw_'), nova)
     E('closeModal()')
 

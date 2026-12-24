@@ -22,7 +22,7 @@ const HUB_SIMBOLO = {
 /* as mesas de todos os sistemas (sesListaPuxa, na base da mesa) */
 function hubSemMesas() {
   if (!window.NUVEM || !window.NUVEM.url) return 'As mesas funcionam no site com contas. Esta versão não tem banco conectado.';
-  if (!SB || !SBuser) return 'entrar';
+  if (!SUPABASE || !usuarioLogado) return 'entrar';
   if (sesLista === null) return 'Carregando suas mesas…';
   if (!sesLista.length) return 'Você ainda não está em nenhuma mesa. Crie a sua ou entre com o código que o mestre mandou.';
   return '';
@@ -31,7 +31,7 @@ function hubSemMesas() {
 /* a mesa em destaque: a aberta agora ou a mais recente */
 function hubMesaEmDestaque() {
   if (hubSemMesas() || !sesLista.length) return null;
-  return (SES && sesLista.find(x => x.id === SES.id)) || sesLista[0];
+  return (SESSAO && sesLista.find(x => x.id === SESSAO.id)) || sesLista[0];
 }
 
 /* a luz do fundo tem a cor do sistema da mesa em destaque; sem mesa, o laranja da forja */
@@ -46,7 +46,7 @@ function hubContinuaHTML() {
   const mesa = hubMesaEmDestaque();
   if (!mesa) return '';
   const sistema = sesMundo(mesa);
-  const aberta = !!SES && SES.id === mesa.id;
+  const aberta = !!SESSAO && SESSAO.id === mesa.id;
   return (
     `<button class="hubContinua" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}">` +
     `<span><small>${aberta ? 'Você está nesta mesa' : 'Continue de onde parou'}</small><h3>${esc(mesa.nome || 'Mesa')}</h3>` +
@@ -64,7 +64,7 @@ function hubMesasHTML() {
 function hubMesaHTML(mesa) {
   const sistema = sesMundo(mesa);
   const papel = mesa.souMestre ? 'você mestra' : 'você joga';
-  const aberta = !!SES && SES.id === mesa.id;
+  const aberta = !!SESSAO && SESSAO.id === mesa.id;
   return (
     `<div class="hubMesaLinha"><button class="hubMesa" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}"><i></i>` +
     `<span><b>${esc(mesa.nome || 'Mesa')}</b><small>${esc(SISTEMAS[sistema].nome)}, ${papel}</small></span>` +
@@ -79,7 +79,7 @@ function hubMesaHTML(mesa) {
 function hubFichasPorSistema() {
   const conta = { dnd: 0, sw5e: 0, cpr: 0 };
   Object.values(fichas).forEach(f => {
-    if (f.deleted || f.id === RO_ID || (f.dono && f.dono !== ME)) return;
+    if (f.deleted || f.id === RO_ID || (f.dono && f.dono !== meuId)) return;
     const sistema = mundoDe(f);
     if (sistema in conta) conta[sistema]++;
   });
@@ -110,10 +110,10 @@ function hubNovidadeHTML() {
 
 function desenhaHub() {
   // sesListaPuxa fica na base (20-mesa/010-sessao.js): não precisa baixar o módulo da mesa só para listar
-  if (SB && SBuser && Date.now() - sesListaT > (sesLista === null ? 1500 : 60000)) {
+  if (SUPABASE && usuarioLogado && Date.now() - sesListaT > (sesLista === null ? 1500 : 60000)) {
     sesListaPuxa().then(() => view === 'hub' && desenhaHub());
   }
-  const nome = SBuser ? sesNick() : '';
+  const nome = usuarioLogado ? sesNick() : '';
   const continua = hubContinuaHTML();
   marcaLuzDoHub();
   // um só botão cheio na página: entrar na mesa em destaque ou, para quem ainda não tem mesa, criar a primeira

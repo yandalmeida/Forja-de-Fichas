@@ -22,7 +22,7 @@ function reaCx(h) {
 function reaFecha() {
   const e = $('#reaRoot');
   if (e) e.innerHTML = '';
-  if (SES) svRender();
+  if (SESSAO) svRender();
   if (reaTit !== null) {
     document.title = reaTit;
     reaTit = null;
@@ -39,7 +39,7 @@ const reaAberta = () => !!($('#reaRoot') && $('#reaRoot').innerHTML);
 document.addEventListener('change', e => {
   const k = e.target.dataset && e.target.dataset.ream;
   if (!k) return;
-  const f = $('#reaRoot') && $('#reaRoot').contains(e.target) ? minhaFicha() : F();
+  const f = $('#reaRoot') && $('#reaRoot').contains(e.target) ? minhaFicha() : fichaAberta();
   if (!f) return;
   f.reaM = { ...(f.reaM || {}) };
   if (e.target.value) f.reaM[k] = e.target.value;
@@ -86,15 +86,15 @@ function reaEscolhe(tit, txt, O, f, seg = 45) {
 // Chocado (SW5e) e Toque Chocante (efeito sr): sem reações
 const reaLivre = t => !(ecoLig(t) && ecoDe(t).re) && !paraDe(t) && !condDe(t).includes('chocado') && !efsDe(t).some(e => e.sr);
 const RPT = 25000,
-  RP = { ped: new Map(), fila: [], tm: null };
-const rpDono = t => t.membro || (SES && SES.mestre),
-  rpAlc = t => rpDono(t) === SBuser.id || MP.rt;
+  REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null };
+const rpDono = t => t.membro || (SESSAO && SESSAO.mestre),
+  rpAlc = t => rpDono(t) === usuarioLogado.id || MAPA.rt;
 const rpManda = (p, u) => {
-  if (u === SBuser.id) setTimeout(() => rpOuve({ ...p, u, de: u }), 0);
-  else mpSend('rp', { ...p, u, de: SBuser.id });
+  if (u === usuarioLogado.id) setTimeout(() => rpOuve({ ...p, u, de: u }), 0);
+  else mpSend('rp', { ...p, u, de: usuarioLogado.id });
 };
 function rpLiga() {
-  if (!RP.tm) RP.tm = setInterval(rpTick, 300);
+  if (!REACOES_PEDIDAS.tm) REACOES_PEDIDAS.tm = setInterval(rpTick, 300);
 }
 function rpPede(tp, ds, L, esp) {
   return new Promise(res => {
@@ -102,13 +102,13 @@ function rpPede(tp, ds, L, esp) {
       S = { id, tp, esp, m: new Map(L.map(t => [t.id, 0])), ini: Date.now(), ate: Date.now() + RPT },
       us = [...new Set(L.map(rpDono))];
     S.fim = r => {
-      if (!RP.ped.delete(id)) return;
+      if (!REACOES_PEDIDAS.ped.delete(id)) return;
       us.forEach(u => rpManda({ k: 'fim', id }, u));
       const w = $('#rpesp');
       if (w && w.dataset.id === id) closeModal();
       res(r);
     };
-    RP.ped.set(id, S);
+    REACOES_PEDIDAS.ped.set(id, S);
     L.forEach(t => rpManda({ k: 'q', id, tp, e: t.id, ds }, rpDono(t)));
     rpLiga();
     rpTick();
@@ -116,8 +116,8 @@ function rpPede(tp, ds, L, esp) {
 }
 function rpTick() {
   const ag = Date.now();
-  for (const S of [...RP.ped.values()]) {
-    if (!SES) {
+  for (const S of [...REACOES_PEDIDAS.ped.values()]) {
+    if (!SESSAO) {
       S.fim(null);
       continue;
     }
@@ -127,34 +127,34 @@ function rpTick() {
       });
     if (!S.m.size || ag > S.ate) S.fim(null);
   }
-  RP.fila = RP.fila.filter(x => SES && ag < x.ate);
+  REACOES_PEDIDAS.fila = REACOES_PEDIDAS.fila.filter(x => SESSAO && ag < x.ate);
   const m = $('#rpm');
-  if (m && !RP.fila.some(x => x.id + x.e === m.dataset.id)) reaFecha();
+  if (m && !REACOES_PEDIDAS.fila.some(x => x.id + x.e === m.dataset.id)) reaFecha();
   rpMostra();
-  const S = [...RP.ped.values()].reverse().find(x => x.esp);
+  const S = [...REACOES_PEDIDAS.ped.values()].reverse().find(x => x.esp);
   if (S && !$('#modalroot').innerHTML)
     modal(
       `<div id="rpesp" data-id="${S.id}"><h3>✦ ${esc(S.esp)}</h3><p>Alguém pode reagir. Aguarde alguns segundos.</p>` +
-        (SES.souMestre
+        (SESSAO.souMestre
           ? `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="rpsegue" data-v="${S.id}">Seguir sem esperar</button></div>`
           : '') +
         `</div>`
     );
-  if (!RP.ped.size && !RP.fila.length) {
-    clearInterval(RP.tm);
-    RP.tm = null;
+  if (!REACOES_PEDIDAS.ped.size && !REACOES_PEDIDAS.fila.length) {
+    clearInterval(REACOES_PEDIDAS.tm);
+    REACOES_PEDIDAS.tm = null;
   }
 }
 function rpOuve(p) {
-  if (CB.foraDoAr) return; // testes: simula um aparelho que não responde (o mestre ou o jogador fora do ar)
-  if (!p || !SES || p.u !== SBuser.id) return;
-  const S = RP.ped.get(p.id);
+  if (COMBATE.foraDoAr) return; // testes: simula um aparelho que não responde (o mestre ou o jogador fora do ar)
+  if (!p || !SESSAO || p.u !== usuarioLogado.id) return;
+  const S = REACOES_PEDIDAS.ped.get(p.id);
   if (p.k === 'q') {
-    const t = MP.toks.get(p.e),
+    const t = MAPA.toks.get(p.e),
       x = { ...p, ate: Date.now() + RPT - 1500 };
     let O = [];
     try {
-      if (t && rpDono(t) === SBuser.id) O = rpOpc(x);
+      if (t && rpDono(t) === usuarioLogado.id) O = rpOpc(x);
     } catch (e) {}
     if (!O.length) {
       rpManda({ k: 'r', id: p.id, e: p.e, r: null }, p.de);
@@ -165,12 +165,12 @@ function rpOuve(p) {
       const fR = t.membro ? minhaFicha() : null,
         a = p.tp === 'cm' ? -1 : O.findIndex(o => reaModo(fR, o.n) === 's');
       if (a >= 0) {
-        RP.fila.push(x);
+        REACOES_PEDIDAS.fila.push(x);
         rpUsa(a, x.id + x.e);
         return;
       }
     }
-    RP.fila.push(x);
+    REACOES_PEDIDAS.fila.push(x);
     if (navigator.vibrate)
       try {
         navigator.vibrate(60);
@@ -180,13 +180,13 @@ function rpOuve(p) {
     return;
   }
   if (p.k === 'fim') {
-    RP.fila = RP.fila.filter(x => x.id !== p.id);
+    REACOES_PEDIDAS.fila = REACOES_PEDIDAS.fila.filter(x => x.id !== p.id);
     const m = $('#rpm');
     if (m && m.dataset.id.startsWith(p.id)) reaFecha();
     return;
   }
   if (p.k === 'er') {
-    revErrou(MP.toks.get(p.e), MP.toks.get(p.a));
+    revErrou(MAPA.toks.get(p.e), MAPA.toks.get(p.a));
     return;
   }
   if (!S || !S.m.has(p.e)) return;
@@ -203,21 +203,21 @@ function rpOuve(p) {
   }
 }
 const rpOpc = x => {
-  const E = MP.toks.get(x.e),
+  const E = MAPA.toks.get(x.e),
     d = x.ds || {};
   if (!E) return [];
   if (x.tp === 'cm') {
-    const t = MP.toks.get(d.a);
+    const t = MAPA.toks.get(d.a);
     return t && cmPode(E, t, d.raiz) ? cmOpc(E) : [];
   }
-  const t = MP.toks.get(d.t);
+  const t = MAPA.toks.get(d.t);
   if (!t) return [];
   if (x.tp === 'ac') return acOpc(E, t, d);
   if (x.tp === 'sv') return E.id === t.id ? (reaLivre(E) ? svAj(E, t, d) : []) : ajPode(E, t) ? svAj(E, t, d) : [];
   return ajPode(E, t) ? ajSo(ajOpc(E, t, d), d.q) : [];
 };
 function rpMostra() {
-  const x = RP.fila[0];
+  const x = REACOES_PEDIDAS.fila[0];
   if (!x) return;
   const m = $('#rpm'),
     k = x.id + x.e,
@@ -233,15 +233,15 @@ function rpMostra() {
     O = rpOpc(x);
   } catch (e) {}
   if (!O.length) {
-    RP.fila.shift();
+    REACOES_PEDIDAS.fila.shift();
     rpManda({ k: 'r', id: x.id, e: x.e, r: null }, x.de);
     return;
   }
-  const E = MP.toks.get(x.e),
+  const E = MAPA.toks.get(x.e),
     d = x.ds,
     cm = x.tp === 'cm';
   const fR = E.membro ? minhaFicha() : null,
-    nA = d.s && MP.toks.has(d.s) ? nomeVisto(MP.toks.get(d.s)) : 'Um ataque',
+    nA = d.s && MAPA.toks.has(d.s) ? nomeVisto(MAPA.toks.get(d.s)) : 'Um ataque',
     eu = d.t === E.id;
   reaCx(
     `<div id="rpm" data-id="${esc(k)}"><h3>` +
@@ -253,21 +253,21 @@ function rpMostra() {
           ? '⚡ Ajudar na salvaguarda?'
           : cm
             ? '⚡ Interromper a magia?'
-            : '🤝 Proteger ' + esc(nomeVisto(MP.toks.get(d.t))) + '?') +
+            : '🤝 Proteger ' + esc(nomeVisto(MAPA.toks.get(d.t))) + '?') +
       `</h3>` +
       (`<p style="margin:0 0 10px">` +
         (cm
-          ? `<b>${esc(nomeVisto(MP.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).`
+          ? `<b>${esc(nomeVisto(MAPA.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).`
           : x.tp === 'ac'
-            ? `<b>${esc(nA)}</b> acertou <b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: <b>${+d.q.t}</b>` +
-              (d.q.ca != null && (eu || mpPode(MP.toks.get(d.t))) ? ' contra CA <b>' + +d.q.ca + '</b>' : '') +
+            ? `<b>${esc(nA)}</b> acertou <b>${esc(mpInfo(MAPA.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: <b>${+d.q.t}</b>` +
+              (d.q.ca != null && (eu || mpPode(MAPA.toks.get(d.t))) ? ' contra CA <b>' + +d.q.ca + '</b>' : '') +
               (d.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : '') +
               `.` +
               ` O dano ainda não foi rolado.`
             : x.tp === 'sv'
-              ? `<b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b> falhou na salvaguarda de ${AN[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${+d.tot}</b>` +
+              ? `<b>${esc(mpInfo(MAPA.toks.get(d.t)).nome)}</b> falhou na salvaguarda de ${NOME_DO_ATRIBUTO[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${+d.tot}</b>` +
                 ` contra CD <b>${+d.cd}</b>.`
-              : `<b>${esc(nomeVisto(MP.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(tipoTx(d.tipo)) : ' de dano'}` +
+              : `<b>${esc(nomeVisto(MAPA.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(tipoTx(d.tipo)) : ' de dano'}` +
                 `${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
         ` <b>${esc(mpInfo(E).nome)}</b>` +
         ` gasta a reação.</p>${reaBts(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao"` +
@@ -277,8 +277,8 @@ function rpMostra() {
   );
 }
 function rpUsa(i, k) {
-  const x = RP.fila.find(z => z.id + z.e === k);
-  RP.fila = RP.fila.filter(z => z !== x);
+  const x = REACOES_PEDIDAS.fila.find(z => z.id + z.e === k);
+  REACOES_PEDIDAS.fila = REACOES_PEDIDAS.fila.filter(z => z !== x);
   if ($('#rpm')) reaFecha();
   if (!x) return;
   setTimeout(reacMostra, 500);
@@ -299,7 +299,13 @@ function rpUsa(i, k) {
 const rpApto = (E, o) => {
   const i = mpInfo(E);
   return (
-    cbOn('aju') && reaLivre(E) && !i.cond.includes('morto') && !condDe(E).includes('cego') && !(i.pv && i.pv[0] <= 0) && planoDe(E) === planoDe(o) && rpAlc(E)
+    regraLigada('aju') &&
+    reaLivre(E) &&
+    !i.cond.includes('morto') &&
+    !condDe(E).includes('cego') &&
+    !(i.pv && i.pv[0] <= 0) &&
+    planoDe(E) === planoDe(o) &&
+    rpAlc(E)
   );
 };
 
@@ -337,7 +343,7 @@ function cmOpc(E) {
           modo: 'slot',
           lv: L,
           n: 'Contramágica com espaço de ' + L + 'º',
-          d: tx + L + 'º é automático; acima, teste ' + sg(b.md) + ' contra CD 10 + círculo'
+          d: tx + L + 'º é automático; acima, teste ' + comSinal(b.md) + ' contra CD 10 + círculo'
         });
     });
     if (c.pact && c.pact.lv >= 3 && c.pact.q - (+f.pactUsed || 0) > 0)
@@ -348,8 +354,12 @@ function cmOpc(E) {
   if (!m) return [];
   const G = monMagias(m),
     sis = regraDe(E),
-    cd = (G && G.cd) || 8 + ndPB(m.nd) + Math.max(...['int', 'sab', 'car'].map(a => monM({ ...MON0(), ...m, at: { ...MON0().at, ...(m.at || {}) } }, a))),
-    b = { sis, dc: cd, md: cd - 8 - ndPB(m.nd), lv: 3, d: sis === '2014' ? 'até o 3º é automático' : 'salvaguarda de CON, CD ' + cd };
+    cd =
+      (G && G.cd) ||
+      8 +
+        proficienciaDoDesafio(m.nd) +
+        Math.max(...['int', 'sab', 'car'].map(a => modificadorDoMonstro({ ...MON0(), ...m, at: { ...MON0().at, ...(m.at || {}) } }, a))),
+    b = { sis, dc: cd, md: cd - 8 - proficienciaDoDesafio(m.nd), lv: 3, d: sis === '2014' ? 'até o 3º é automático' : 'salvaguarda de CON, CD ' + cd };
   const i = (m.re || []).findIndex((x, k) => /contram[áa]gica/i.test((x.n || '') + ' ' + (x.t || '')) && monLivre(E, 're', k).ok);
   if (i >= 0) return [{ ...b, n: 'Contramágica', re: i }];
   const x = G && G.L.find(z => /^contram[áa]gica$/i.test(z.n));
@@ -359,16 +369,16 @@ function cmOpc(E) {
 function rpGastaFicha(f, o, semSlot) {
   if (!(semSlot && (o.modo === 'slot' || o.modo === 'pact'))) magGasta(f, o);
   save(f);
-  if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
 }
 function cmUsa(x, o, resp) {
-  const E = MP.toks.get(x.e),
+  const E = MAPA.toks.get(x.e),
     f = E.membro ? minhaFicha() : null,
     nv = +x.ds.nv || 1;
   const gasta = dev => {
     ecoSet(E, { re: 1 });
     if (f) {
-      CB.reac = true;
+      COMBATE.reac = true;
       rpGastaFicha(f, o, dev);
     } else if (o.re != null) monMarca(E, 're', o.re);
     else if (o.mg) monMgMarca(E, o.mg);
@@ -386,11 +396,11 @@ function cmUsa(x, o, resp) {
           r.ok = 1;
           r.det = 'espaço de ' + o.lv + 'º contra magia de ' + nv + 'º: automático';
         } else {
-          const n = rnd(20),
+          const n = sorteiaFace(20),
             t = n + o.md;
           r.t = t;
           r.ok = t >= 10 + nv ? 1 : 0;
-          r.det = `teste de conjuração d20[${n}] ${sg(o.md)} contra CD ${10 + nv}`;
+          r.det = `teste de conjuração d20[${n}] ${comSinal(o.md)} contra CD ${10 + nv}`;
         }
       }
       resp(r);
@@ -407,7 +417,7 @@ function cmUsa(x, o, resp) {
 /* ---- janela do acerto ----
    Regra: Escudo Arcano, Aparar e afins entram depois do acerto e antes do dano. O app de quem ataca pergunta ao dono do alvo
    (e a aliados por perto) e só então libera o dano, a condição e o revide. */
-const acApto = t => cbOn('rea') && reaLivre(t) && rpAlc(t) && !(mpInfo(t).pv && mpInfo(t).pv[0] <= 0);
+const acApto = t => regraLigada('rea') && reaLivre(t) && rpAlc(t) && !(mpInfo(t).pv && mpInfo(t).pv[0] <= 0);
 function acOpc(E, t, d) {
   if (!E || !t || !d.q) return [];
   if (E.id !== t.id) return ajPode(E, t) ? ajOpc(E, t, { v: 1, tipo: d.tipo, de: d.de, q: d.q }).filter(o => o.ac) : [];
@@ -421,14 +431,14 @@ function acOpc(E, t, d) {
 function acQuem(src, ids, ATQ, ds) {
   const L = [];
   ids.forEach(id => {
-    const t = MP.toks.get(id),
+    const t = MAPA.toks.get(id),
       q = ATQ[id];
     if (!t || !q) return;
     const d = { ...ds, t: id, q },
       E = [];
     try {
       if (acApto(t) && (semFicha(t) || acOpc(t, t, d).length)) E.push(t);
-      for (const e of MP.toks.values()) if (e.id !== id && ajPode(e, t) && (semFicha(e) ? tokMetros(e, t) <= 18.01 : acOpc(e, t, d).length)) E.push(e);
+      for (const e of MAPA.toks.values()) if (e.id !== id && ajPode(e, t) && (semFicha(e) ? tokMetros(e, t) <= 18.01 : acOpc(e, t, d).length)) E.push(e);
     } catch (e) {}
     if (E.length) L.push({ t, d, E });
   });
@@ -438,7 +448,7 @@ async function acUm(x) {
   let L = x.E,
     cr0 = 0;
   const q0 = x.d.q;
-  for (let k = 0; k < 4 && L.length && SES; k++) {
+  for (let k = 0; k < 4 && L.length && SESSAO; k++) {
     const A_ = await rpPede('ac', x.d, L);
     if (!A_) break;
     const r = A_.r;
@@ -473,8 +483,8 @@ function acAbre(id, L, lab, fim) {
       if (Rs[i].er) er.push({ id: x.t.id, ...Rs[i] });
       else if (Rs[i].cr0) cr0.push(x.t.id);
     });
-    if (!SES) return;
-    const Ps = [...new Set([W.p, CB.pend, pendingDmg])].filter(p => p && p.espera === id);
+    if (!SESSAO) return;
+    const Ps = [...new Set([W.p, COMBATE.pend, pendingDmg])].filter(p => p && p.espera === id);
     let vazio = false;
     Ps.forEach(p => {
       delete p.espera;
@@ -499,11 +509,11 @@ function acAbre(id, L, lab, fim) {
       }
     });
     if (vazio) {
-      if (CB.pend && Ps.includes(CB.pend)) CB.pend = null;
+      if (COMBATE.pend && Ps.includes(COMBATE.pend)) COMBATE.pend = null;
       if (Ps.includes(pendingDmg)) pendingDmg = null;
     }
     if (er.length) {
-      const tx = er.map(x => nomeVisto(MP.toks.get(x.id)) + ': ' + (x.r.n || 'reação') + (x.r.tx ? ' (' + x.r.tx + ')' : '')).join(' · ');
+      const tx = er.map(x => nomeVisto(MAPA.toks.get(x.id)) + ': ' + (x.r.n || 'reação') + (x.r.tx ? ' (' + x.r.tx + ')' : '')).join(' · ');
       if (vazio || !Ps.length) show({ label: lab, total: '⚡', det: '<b style="color:var(--acc)">O ATAQUE ERROU</b><br>' + esc(tx) });
       else sesAvisoTxt('⚡ Errou ' + tx);
     }
@@ -517,7 +527,7 @@ function acAbre(id, L, lab, fim) {
 }
 /* o dono do alvo usou a própria reação */
 function acUsa(x, o, resp) {
-  const t = MP.toks.get(x.e);
+  const t = MAPA.toks.get(x.e);
   let r = o.fx(1);
   if (typeof r !== 'object') r = { v: r, tx: '' };
   reacPaga(t, o, r);
@@ -533,7 +543,7 @@ function acUsa(x, o, resp) {
 const revide = (E, A_, mot) => oaRecebe({ id: 'rv' + uid(), e: E.id, a: A_.id, ts: Date.now(), mot });
 function revErrou(E, A_) {
   try {
-    if (!E || !A_ || !cbOn('rea') || !reaLivre(E) || E.membro !== SBuser.id) return;
+    if (!E || !A_ || !regraLigada('rea') || !reaLivre(E) || E.membro !== usuarioLogado.id) return;
     const f = minhaFicha();
     if (
       !f ||
@@ -555,8 +565,8 @@ function revErrou(E, A_) {
 }
 function revFerido(t, q, val) {
   try {
-    if (!(val > 0) || !q || !q.s || q.c === false || !cbOn('rea') || !reaLivre(t)) return;
-    const A_ = MP.toks.get(q.s),
+    if (!(val > 0) || !q || !q.s || q.c === false || !regraLigada('rea') || !reaLivre(t)) return;
+    const A_ = MAPA.toks.get(q.s),
       f = minhaFicha();
     if (
       !A_ ||
@@ -576,8 +586,8 @@ const usaEsc = f => (f.defesa ? defUso(f).some(x => x.id === f.defEsc) : !!f.esc
 const ajPode = (E, t) => E.id !== t.id && !!E.membro && ladoDe(E) === ladoDe(t) && rpApto(E, t);
 /* E protege t (ou a si mesmo). it = {v,tipo,de,cr,q} · fx devolve {v,tx} */
 function ajUsa(x, o, resp) {
-  const E = MP.toks.get(x.e),
-    t = MP.toks.get(x.ds.t),
+  const E = MAPA.toks.get(x.e),
+    t = MAPA.toks.get(x.ds.t),
     f = minhaFicha(),
     v = +x.ds.v || 0,
     r = o.fx(v);
@@ -586,21 +596,21 @@ function ajUsa(x, o, resp) {
     return;
   }
   ecoSet(E, { re: 1 });
-  CB.reac = true;
+  COMBATE.reac = true;
   if (o.res) {
     f.res = f.res || {};
     f.res[o.res] = (+f.res[o.res] || 0) + (o.rq || 1);
   }
   save(f);
-  if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
   resp({ v: r.v, tx: r.tx, n: o.n, ...(r.cr0 ? { cr0: 1 } : {}) });
   if (o.prot && t) condPede([t.id], [], 'Proteção de ' + mpInfo(E).nome, { src: E.id, ac: -1, n: 1, q: 'ini', anc: 'src' });
   if (o.toma) {
-    CB.semReac = true;
+    COMBATE.semReac = true;
     try {
       danoNaFicha(E, v, '', o.n);
     } finally {
-      CB.semReac = false;
+      COMBATE.semReac = false;
     }
   }
   const tx = r.tx + (r.v && r.v !== v ? ' · dano de ' + v + ' para ' + r.v : '');
@@ -609,7 +619,7 @@ function ajUsa(x, o, resp) {
   iniRender();
 }
 /* dano esperando a resposta dos aliados: fica guardado para não se perder se a página fechar */
-const AJK = () => 'forja.aj.' + (SES ? SES.id : ''),
+const AJK = () => 'forja.aj.' + (SESSAO ? SESSAO.id : ''),
   AJV = new Set();
 const ajLe = () => {
     try {
@@ -626,11 +636,11 @@ const ajLe = () => {
 const semFicha = E => !!E.membro && !mpFicha(E.membro).f;
 const ajSo = (L, q) => (q && q.ac ? L.filter(o => !o.ac) : L);
 function ajSegura(t, it) {
-  if (!SES || !cbOn('aju') || !(it.v > 0) || !MP.toks.has(t.id)) return false;
+  if (!SESSAO || !regraLigada('aju') || !(it.v > 0) || !MAPA.toks.has(t.id)) return false;
   let L = [],
     certo = false;
   try {
-    L = [...MP.toks.values()].filter(E => ajPode(E, t) && (semFicha(E) ? tokMetros(E, t) <= 18.01 : ajSo(ajOpc(E, t, it), it.q).length && (certo = true)));
+    L = [...MAPA.toks.values()].filter(E => ajPode(E, t) && (semFicha(E) ? tokMetros(E, t) <= 18.01 : ajSo(ajOpc(E, t, it), it.q).length && (certo = true)));
   } catch (e) {}
   if (!L.length) return false;
   AJV.add(it.id);
@@ -642,25 +652,25 @@ function ajSegura(t, it) {
 const semCrit = it => ({ ...it, cr: 0, q: it.q ? { ...it.q, vt: 0 } : null });
 function ajFim(it, R) {
   AJV.delete(it.id);
-  if (!SES) return;
+  if (!SESSAO) return;
   const L = ajLe();
   if (!L.some(x => x.id === it.id)) return;
   ajGrava(L.filter(x => x.id !== it.id));
   const v = R ? Math.max(0, Math.min(it.v, +R.r.v || 0)) : it.v;
   if (R) {
-    const E = MP.toks.get(R.e);
+    const E = MAPA.toks.get(R.e);
     sesAvisoTxt('🤝 ' + (E ? mpInfo(E).nome : 'Aliado') + ' usou ' + String(R.r.n || '').slice(0, 60) + ': ' + String(R.r.tx || '').slice(0, 160));
   }
   reacAplica(R && R.r.cr0 ? semCrit(it) : it, v);
 }
 function ajSobra() {
-  if (!SES || !MP.toks || !MP.toks.size || !MO.last) return;
+  if (!SESSAO || !MAPA.toks || !MAPA.toks.size || !OBJETOS_DA_MESA.last) return;
   ajLe().forEach(it => {
     if (!AJV.has(it.id)) ajFim(it, null);
   });
 }
 const reacPassa = (it, v) => {
-  const t = MP.toks.get(it.tok);
+  const t = MAPA.toks.get(it.tok);
   if (v > 0 && t && ajSegura(t, { ...it, v })) return;
   reacAplica(it, v);
 };
@@ -670,29 +680,32 @@ function monMgMarca(t, x) {
   if (x.max && mpPode(t)) return mpDadosSalva(t, { mu: { ...muDe(t), dia: { ...(muDe(t).dia || {}), ['mg.' + x.k]: monMgUso(t, x) + 1 } } });
 }
 function monCast(tid, i, livre) {
-  const t = MP.toks.get(tid),
+  const t = MAPA.toks.get(tid),
     m = t && mpInfo(t).mon,
     G = monMagias(m),
     x = G && G.L[i];
   if (!x || !mpPode(t)) return;
   const de = () => monCast(tid, i, livre),
-    d = MG.porNome[x.n.toLowerCase()];
+    d = MAGIAS_DND.porNome[x.n.toLowerCase()];
   if (!cbPode(de)) return;
   if (!livre && !monMgLivre(t, x)) {
-    CB.mon = () => monCast(tid, i, true);
+    COMBATE.mon = () => monCast(tid, i, true);
     modal(
       `<h3>⏳ Indisponível</h3><p>Os usos de ${esc(x.n)} acabaram.</p><div class="row" style="justify-content:flex-end;gap:8px">` +
-        `<button class="btn" data-a="fechamodal">Cancelar</button>${SES.souMestre ? '<button class="btn pri" data-a="monlib">🔓 Usar mesmo assim</button>' : ''}</div>`
+        `<button class="btn" data-a="fechamodal">Cancelar</button>${SESSAO.souMestre ? '<button class="btn pri" data-a="monlib">🔓 Usar mesmo assim</button>' : ''}</div>`
     );
     return;
   }
   closeModal();
-  const ar = d && areaAuto() && $('#mapa') && (SVN[d.kind] || (zonaDe(d, x) && cbOn('zon'))) ? areaSp({ sis: regraDe(t) }, d, { nome: x.n }) : null,
+  const ar =
+      d && areaAuto() && $('#mapa') && (ATRIBUTO_DA_SIGLA[d.kind] || (zonaDe(d, x) && regraLigada('zon')))
+        ? areaSp({ sis: regraDe(t) }, d, { nome: x.n })
+        : null,
     ant = { eco: (t.dados || {}).eco, mu: (t.dados || {}).mu, cond: (t.dados || {}).cond };
   if (
     !ar &&
     d &&
-    (d.kind === 'ATQ' || SVN[d.kind] || (d.kind === 'AUTO' && d.dado)) &&
+    (d.kind === 'ATQ' || ATRIBUTO_DA_SIGLA[d.kind] || (d.kind === 'AUTO' && d.dado)) &&
     !atkConf(d.kind === 'ATQ' ? { ...alcMagia(d), mag: 1 } : null, t, de, { varios: d.kind !== 'ATQ' })
   )
     return;
@@ -717,16 +730,16 @@ function monMgVai(t, m, G, x, d, ar, ant) {
   const nome = mpInfo(t).nome,
     lab = x.n + (x.lv > x.nv ? ' (' + x.lv + 'º)' : ''),
     sp = { nome: x.n, nv: x.nv },
-    st = { dc: G.cd || 8 + ndPB(m.nd), atk: G.ak, md: Math.max(0, (G.cd || 10) - 8 - ndPB(m.nd)) },
+    st = { dc: G.cd || 8 + proficienciaDoDesafio(m.nd), atk: G.ak, md: Math.max(0, (G.cd || 10) - 8 - proficienciaDoDesafio(m.nd)) },
     vz = String(m.nd).includes('/') ? 1 : Math.max(1, +m.nd || 1);
   let dm = '',
     ef = null,
     M = null;
-  const al = [...MP.alvos].filter(id => MP.toks.has(id)),
+  const al = [...MAPA.alvos].filter(id => MAPA.toks.has(id)),
     D = d || {};
   if (D.conc) {
     const c = (t.dados || {}).cond || [];
-    [...MP.toks.values()].forEach(k => {
+    [...MAPA.toks.values()].forEach(k => {
       const L = efsDe(k).filter(e => e.conc && e.src === t.id);
       if (L.length)
         efTira(
@@ -753,7 +766,7 @@ function monMgVai(t, m, G, x, d, ar, ant) {
     q = (ef && ef.quando) || 'falha',
     tipo = D.tipo_ !== undefined ? '' : D.tipo || '';
   if (D.kind === 'ATQ') {
-    const nR = D.raios ? tier(vz) : /^raio ardente$/i.test(x.n) ? 3 + Math.max(0, x.lv - 2) : 1;
+    const nR = D.raios ? degrauDoTruque(vz) : /^raio ardente$/i.test(x.n) ? 3 + Math.max(0, x.lv - 2) : 1;
     if (nR > 1) sesAvisoTxt('✨ ' + x.n + ': são ' + nR + ' raios. Role os outros no mesmo botão com 🔓.');
     rollD20(nome + ' · Ataque mágico · ' + lab, st.atk, {
       ataque: true,
@@ -780,7 +793,7 @@ function monMgVai(t, m, G, x, d, ar, ant) {
         if (k.ef) k.ef.src = t.id;
       });
     }
-    const fal = cd && q === 'falha' && SVN[D.kind];
+    const fal = cd && q === 'falha' && ATRIBUTO_DA_SIGLA[D.kind];
     if (
       aoeIniciar({
         ...ar,
@@ -789,22 +802,22 @@ function monMgVai(t, m, G, x, d, ar, ant) {
         tok: t.id,
         nome: lab,
         z: zM,
-        sv: SVN[D.kind],
+        sv: ATRIBUTO_DA_SIGLA[D.kind],
         cd: st.dc,
         cond: fal ? cd : null,
         ef: fal ? M : null,
         dano: dm ? { expr: dm, tipo, metade: metadeDe(x.nv, x.n), mg: 1 } : null,
         inst: /instant/i.test(D.dur || ''),
-        estorna: () => mpDadosSalva(MP.toks.get(t.id) || t, ant)
+        estorna: () => mpDadosSalva(MAPA.toks.get(t.id) || t, ant)
       })
     )
       return;
   }
-  if (SVN[D.kind] && al.length) {
+  if (ATRIBUTO_DA_SIGLA[D.kind] && al.length) {
     svPedir({
       mg: 1,
       src: t.id,
-      at: SVN[D.kind],
+      at: ATRIBUTO_DA_SIGLA[D.kind],
       cd: st.dc,
       nome: lab,
       cond: cd && q === 'falha' ? cd : null,
@@ -812,7 +825,11 @@ function monMgVai(t, m, G, x, d, ar, ant) {
       dano: dm ? { expr: dm, tipo, metade: metadeDe(x.nv, x.n), mg: 1 } : null
     }).then(k => {
       if (k)
-        show({ label: nome + ' · ' + lab, total: '🛡', det: 'Salvaguarda de ' + AN[SVN[D.kind]] + ' CD ' + st.dc + ' pedida a ' + al.length + ' alvo(s).' });
+        show({
+          label: nome + ' · ' + lab,
+          total: '🛡',
+          det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[D.kind]] + ' CD ' + st.dc + ' pedida a ' + al.length + ' alvo(s).'
+        });
     });
     return;
   }
@@ -821,7 +838,7 @@ function monMgVai(t, m, G, x, d, ar, ant) {
       A_ = al.length ? al : cura ? [t.id] : [];
     try {
       const r = rollExpr(dm);
-      if (A_.length) MP.dnPend = { alvos: A_, v: r.total, ...(cura ? { cura: 1, tipo: '' } : { tipo: tipoFl(tipo, 'ms') }), de: x.n };
+      if (A_.length) MAPA.dnPend = { alvos: A_, v: r.total, ...(cura ? { cura: 1, tipo: '' } : { tipo: tipoFl(tipo, 'ms') }), de: x.n };
       show({ label: nome + ' · ' + lab + (cura ? ' · cura' : ''), total: r.total, det: r.det, aplica: A_.length > 0 });
     } catch (e) {}
     return;
@@ -830,9 +847,13 @@ function monMgVai(t, m, G, x, d, ar, ant) {
   show({
     label: nome + ' conjurou',
     total: '✦',
-    det: esc(lab) + (SVN[D.kind] ? ' · ' + AN[SVN[D.kind]] + ' CD ' + st.dc : '') + (x.ob ? ' · ' + esc(x.ob) : '')
+    det: esc(lab) + (ATRIBUTO_DA_SIGLA[D.kind] ? ' · ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[D.kind]] + ' CD ' + st.dc : '') + (x.ob ? ' · ' + esc(x.ob) : '')
   });
-  sesPublica({ label: nome + ' conjurou ' + lab, total: '✦', det: SVN[D.kind] ? AN[SVN[D.kind]] + ' CD ' + st.dc : '' });
+  sesPublica({
+    label: nome + ' conjurou ' + lab,
+    total: '✦',
+    det: ATRIBUTO_DA_SIGLA[D.kind] ? NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[D.kind]] + ' CD ' + st.dc : ''
+  });
 }
 
 /* ---- áreas de efeito ---- */
@@ -846,7 +867,7 @@ const AREA_COR = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
 function areaGeo(d) {
   d = areaPos(d);
   const c = mpCel(),
-    g = mpG(),
+    g = gradeDoMapa(),
     a = d.a,
     b = d.b,
     dx = b.x - a.x,
@@ -925,18 +946,18 @@ function mpObjsRender() {
   tpRender();
   const s = $('#mapaObjs');
   if (!s) return;
-  const w = mpW(),
-    h = mpH(),
-    z = MP.vw.z || 1;
+  const w = larguraDoMapa(),
+    h = alturaDoMapa(),
+    z = MAPA.vw.z || 1;
   s.setAttribute('width', w);
   s.setAttribute('height', h);
   s.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const D = [...MO.m.values()].filter(o => o.tipo === 'des' && noAnd(o) && o.dados && Array.isArray(o.dados.pts));
-  if (MP.dd && !MP.dd.bor) D.push({ id: '_dprev', dados: desDe(MP.dd) });
+  const D = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'des' && noAnd(o) && o.dados && Array.isArray(o.dados.pts));
+  if (MAPA.dd && !MAPA.dd.bor) D.push({ id: '_dprev', dados: desDe(MAPA.dd) });
   const desH = D.map(o => desSVG(o.dados, o.oculto)).join('');
-  const L = [...MO.m.values()].filter(o => o.tipo === 'area' && noAnd(o) && o.dados && o.dados.a && o.dados.b);
-  if (MP.ad) L.push({ id: '_prev', dados: { ...MP.ad, f: MP.areaF || 'circ', cor: MP.areaCor || AREA_COR[0] } });
-  if (MP.aoe && MP.aoe.a) L.push({ id: '_aoe', dados: { a: MP.aoe.a, b: MP.aoe.b, f: MP.aoe.f, w: MP.aoe.W, cor: '#f97316' } });
+  const L = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'area' && noAnd(o) && o.dados && o.dados.a && o.dados.b);
+  if (MAPA.ad) L.push({ id: '_prev', dados: { ...MAPA.ad, f: MAPA.areaF || 'circ', cor: MAPA.areaCor || AREA_COR[0] } });
+  if (MAPA.aoe && MAPA.aoe.a) L.push({ id: '_aoe', dados: { a: MAPA.aoe.a, b: MAPA.aoe.b, f: MAPA.aoe.f, w: MAPA.aoe.W, cor: '#f97316' } });
   const na = new Set();
   s.innerHTML =
     desH +
@@ -944,9 +965,9 @@ function mpObjsRender() {
       const d = o.dados,
         G = areaGeo(d),
         cor = /^#[0-9a-f]{6}$/i.test(d.cor || '') ? d.cor : '#ef4444',
-        sel = MP.selO === o.id;
-      MP.toks.forEach(t => {
-        if (andDe(t) === (MP.and || '') && geoTem(G, t.x, t.y)) na.add(t.id);
+        sel = MAPA.selO === o.id;
+      MAPA.toks.forEach(t => {
+        if (andDe(t) === (MAPA.and || '') && geoTem(G, t.x, t.y)) na.add(t.id);
       });
       const st =
         `fill="${cor}" fill-opacity="${o.id === '_prev' ? 0.28 : 0.22}" stroke="${cor}" stroke-width="${(sel ? 4 : 2.5) / z}"` +
@@ -958,12 +979,12 @@ function mpObjsRender() {
       );
     }).join('');
   notasRender();
-  const ch = [...na].join() !== [...(MP.naArea || [])].join();
-  MP.naArea = na;
+  const ch = [...na].join() !== [...(MAPA.naArea || [])].join();
+  MAPA.naArea = na;
   if (ch) document.querySelectorAll('#mapaToks .tok').forEach(el => el.classList.toggle('naarea', na.has(el.dataset.tok)));
 }
 function mpAreaEm(w) {
-  const L = [...MO.m.values()].filter(o => o.tipo === 'area' && noAnd(o) && o.dados && o.dados.a).reverse();
+  const L = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'area' && noAnd(o) && o.dados && o.dados.a).reverse();
   const o = L.find(o => geoTem(areaGeo(o.dados), w.x, w.y));
   return o ? o.id : null;
 }

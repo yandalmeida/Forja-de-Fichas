@@ -1,7 +1,7 @@
 /* ================= BRASAS DA TELA PRINCIPAL =================
    Canvas fixo atrás do conteúdo. Para sozinho fora da tela principal, com a aba escondida, com a tela de login aberta
    ou quando o aparelho pede menos movimento. A escolha de desligar fica guardada no aparelho (brasasOff). */
-const BR = { raf: 0, ps: [], t: 0, w: 0, h: 0, k: 1, sp: null, esc: null, i: 1, n: 0 };
+const BRASAS = { raf: 0, ps: [], t: 0, w: 0, h: 0, k: 1, sp: null, esc: null, i: 1, n: 0 };
 /* quanto a forja arde: 0 apagada, 1 normal, 2,4 atiçada */
 const brAlvo = () => ({ fogo: 2.4, gelo: 0 })[document.body.dataset.d20] ?? 1;
 /* celular e tablet: menos partículas, menos pixels e no máximo 30 quadros por segundo, para poupar a bateria (vale para os três fundos) */
@@ -13,7 +13,7 @@ function brLig() {
   try {
     return localStorage.brasasOff !== '1';
   } catch (e) {
-    return BR.lig !== false;
+    return BRASAS.lig !== false;
   }
 }
 /* as telas da Forja (apresentação e página principal, 015-hub) têm brasas em qualquer sistema */
@@ -64,23 +64,23 @@ function brSprites(esc) {
 }
 function brMede() {
   const c = $('#brasas');
-  BR.k = Math.min(ESCALA_DO_FUNDO, devicePixelRatio || 1);
-  BR.w = innerWidth;
-  BR.h = innerHeight;
-  c.width = Math.round(BR.w * BR.k);
-  c.height = Math.round(BR.h * BR.k);
+  BRASAS.k = Math.min(ESCALA_DO_FUNDO, devicePixelRatio || 1);
+  BRASAS.w = innerWidth;
+  BRASAS.h = innerHeight;
+  c.width = Math.round(BRASAS.w * BRASAS.k);
+  c.height = Math.round(BRASAS.h * BRASAS.k);
 }
 function brNasce(p, meio) {
   const sob = Math.random() < 0.45,
     d = $('#d20wrap').getBoundingClientRect();
-  p.x = sob && d.width ? d.left + d.width * (Math.random() * 1.3 - 0.15) : Math.random() * BR.w;
-  p.y = BR.h + 8;
+  p.x = sob && d.width ? d.left + d.width * (Math.random() * 1.3 - 0.15) : Math.random() * BRASAS.w;
+  p.y = BRASAS.h + 8;
   p.r = Math.random() < 0.16 ? 3 + Math.random() * 1.8 : 1.1 + Math.random() * 1.6;
   p.v = 26 + Math.random() * 46;
   p.f = Math.random() * 6.3;
   p.o = 0.5 + Math.random() * 1.1;
   p.a = 5 + Math.random() * 15;
-  p.d = (BR.h * (0.45 + Math.random() * 0.6)) / p.v;
+  p.d = (BRASAS.h * (0.45 + Math.random() * 0.6)) / p.v;
   p.t = meio ? Math.random() * p.d : 0;
   p.y -= p.v * p.t;
   p.on = 1;
@@ -88,26 +88,26 @@ function brNasce(p, meio) {
 }
 /* sopro de brasas saindo do dado */
 function brPasso(t) {
-  BR.raf = 0;
+  BRASAS.raf = 0;
   if (!brPode()) {
     brPara();
     return;
   }
-  BR.raf = requestAnimationFrame(brPasso);
-  const dt = Math.min(0.05, (t - BR.t) / 1000);
-  if (t - BR.t < INTERVALO_DO_FUNDO) return;
-  BR.t = t;
+  BRASAS.raf = requestAnimationFrame(brPasso);
+  const dt = Math.min(0.05, (t - BRASAS.t) / 1000);
+  if (t - BRASAS.t < INTERVALO_DO_FUNDO) return;
+  BRASAS.t = t;
   const c = $('#brasas'),
     x = c.getContext('2d');
-  x.setTransform(BR.k, 0, 0, BR.k, 0, 0);
-  x.clearRect(0, 0, BR.w, BR.h);
+  x.setTransform(BRASAS.k, 0, 0, BRASAS.k, 0, 0);
+  x.clearRect(0, 0, BRASAS.w, BRASAS.h);
   const al = brAlvo();
-  BR.i += (al - BR.i) * Math.min(1, dt * (al < 1 ? 2.2 : 1.6));
-  const vivas = Math.round(BR.n * BR.i);
+  BRASAS.i += (al - BRASAS.i) * Math.min(1, dt * (al < 1 ? 2.2 : 1.6));
+  const vivas = Math.round(BRASAS.n * BRASAS.i);
   let j = 0;
-  while (al && BR.ps.length < vivas) BR.ps.push(brNasce({}, false));
-  BR.ps = BR.ps.filter(p => !(p.t >= p.d && (p.so || al === 0 || BR.ps.length > Math.max(BR.n, vivas))));
-  for (const p of BR.ps) {
+  while (al && BRASAS.ps.length < vivas) BRASAS.ps.push(brNasce({}, false));
+  BRASAS.ps = BRASAS.ps.filter(p => !(p.t >= p.d && (p.so || al === 0 || BRASAS.ps.length > Math.max(BRASAS.n, vivas))));
+  for (const p of BRASAS.ps) {
     const cabe = j++ < vivas;
     if (al === 0) p.t += dt * p.d * 0.9;
     p.t += dt;
@@ -115,18 +115,18 @@ function brPasso(t) {
       if (!cabe || p.so || al === 0) continue;
       brNasce(p);
     }
-    p.y -= p.v * dt * (BR.i > 1 ? 1 + (BR.i - 1) * 0.35 : 1);
+    p.y -= p.v * dt * (BRASAS.i > 1 ? 1 + (BRASAS.i - 1) * 0.35 : 1);
     const q = p.t / p.d,
       X = p.x + Math.sin(p.f + p.t * p.o) * p.a * (0.4 + q),
-      r = p.r * (1 - q * 0.55) * 3.3 * (BR.i > 1 ? 1 + (BR.i - 1) * 0.22 : 1);
+      r = p.r * (1 - q * 0.55) * 3.3 * (BRASAS.i > 1 ? 1 + (BRASAS.i - 1) * 0.22 : 1);
     x.globalAlpha = Math.min(1, q * 9, (1 - q) * 2.4) * (0.72 + 0.28 * Math.sin(p.f + p.t * (5 + p.o * 4)));
-    x.drawImage(BR.sp[q < 0.22 ? 0 : q < 0.5 ? 1 : q < 0.78 ? 2 : 3], X - r, p.y - r, r * 2, r * 2);
+    x.drawImage(BRASAS.sp[q < 0.22 ? 0 : q < 0.5 ? 1 : q < 0.78 ? 2 : 3], X - r, p.y - r, r * 2, r * 2);
   }
   x.globalAlpha = 1;
 }
 function brPara() {
-  if (BR.raf) cancelAnimationFrame(BR.raf);
-  BR.raf = 0;
+  if (BRASAS.raf) cancelAnimationFrame(BRASAS.raf);
+  BRASAS.raf = 0;
   $('#brasas').classList.remove('on');
 }
 function brIni() {
@@ -156,24 +156,24 @@ function brIni() {
     return;
   }
   const esc = brEscuro();
-  if (!BR.sp || BR.esc !== esc) {
-    BR.sp = brSprites(esc);
-    BR.esc = esc;
+  if (!BRASAS.sp || BRASAS.esc !== esc) {
+    BRASAS.sp = brSprites(esc);
+    BRASAS.esc = esc;
   }
   brMede();
-  const n = FUNDO_LEVE ? 16 : Math.round(Math.max(22, Math.min(76, (BR.w * BR.h) / 14000)));
-  while (BR.ps.length < n) BR.ps.push(brNasce({}, true));
-  BR.ps.length = n;
-  BR.n = n;
-  BR.i = brAlvo();
+  const n = FUNDO_LEVE ? 16 : Math.round(Math.max(22, Math.min(76, (BRASAS.w * BRASAS.h) / 14000)));
+  while (BRASAS.ps.length < n) BRASAS.ps.push(brNasce({}, true));
+  BRASAS.ps.length = n;
+  BRASAS.n = n;
+  BRASAS.i = brAlvo();
   $('#brasas').classList.add('on');
-  if (!BR.raf) {
-    BR.t = performance.now();
-    BR.raf = requestAnimationFrame(brPasso);
+  if (!BRASAS.raf) {
+    BRASAS.t = performance.now();
+    BRASAS.raf = requestAnimationFrame(brPasso);
   }
 }
 addEventListener('resize', () => {
-  if (BR.raf) brIni();
+  if (BRASAS.raf) brIni();
 });
 document.addEventListener('visibilitychange', () => {
   if (view === 'inicio' || naForja()) brIni();

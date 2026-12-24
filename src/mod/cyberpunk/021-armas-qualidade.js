@@ -50,7 +50,7 @@ function cpArmaExtrasHTML(arma, i) {
   const opcao = (v, n) => `<option value="${v}"${qualidade === v ? ' selected' : ''}>${n}</option>`;
   const seletor =
     `<label class="row" style="gap:8px;align-items:center;margin:6px 0"><span>Qualidade</span><select style="flex:1" data-cp="armas.${i}.q"` +
-    (` aria-label="Qualidade de ${esc(arma.n || 'arma')}"${RO ? ' disabled' : ''}>${opcao('', 'Padrão')}` +
+    (` aria-label="Qualidade de ${esc(arma.n || 'arma')}"${soLeitura ? ' disabled' : ''}>${opcao('', 'Padrão')}` +
       `${opcao('ruim', 'Ruim (encrava no 1)')}${opcao('exc', 'Excelente (+1 no ataque)')}</select>`) +
     `</label>`;
   if (!cpArmaAceitaAcessorio(arma)) return seletor;
@@ -61,7 +61,7 @@ function cpArmaExtrasHTML(arma, i) {
       const cabe = on || usados + a[2] <= 3;
       return (
         `<label class="cpchk" title="${esc(cpAcessorioTexto(a[0]))}"><input type="checkbox" data-a="cpAces" data-i="${i}" data-k="${a[0]}"` +
-        `${on ? ' checked' : ''}${!cabe || RO ? ' disabled' : ''}><span>${a[1]}${a[2] > 1 ? ' <small class="mute">(2 espaços)</small>' : ''}</span></label>`
+        `${on ? ' checked' : ''}${!cabe || soLeitura ? ' disabled' : ''}><span>${a[1]}${a[2] > 1 ? ' <small class="mute">(2 espaços)</small>' : ''}</span></label>`
       );
     })
     .join('');
@@ -93,8 +93,8 @@ function cpArmaEncrava(ficha, arma, rolagem) {
 
 Object.assign(act, {
   cpAces(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       arma = f.cp.armas[+botao.dataset.i],
       k = botao.dataset.k;
     if (!arma) return;
@@ -117,8 +117,8 @@ Object.assign(act, {
     cpSalva(f);
   },
   cpDesencrava(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       arma = f.cp.armas[+botao.dataset.i];
     if (!arma) return;
     delete arma.enc;
@@ -138,7 +138,7 @@ function cpEscudoHTML(ficha) {
   const pv = e ? e.pv : CP_ESCUDO_PV,
     max = e ? e.max : CP_ESCUDO_PV;
   const estado = !e ? 'sem escudo' : e.on ? (e.pv > 0 ? 'erguido: os ataques acertam o escudo e você não esquiva' : 'quebrado') : 'guardado';
-  const botoes = RO
+  const botoes = soLeitura
     ? ''
     : (e && e.on
         ? cpBotaoHTML('cpEscudo', 'Soltar (Ação)', 'data-v="soltar"', 'btn sm ghost')
@@ -151,8 +151,8 @@ function cpEscudoHTML(ficha) {
 }
 Object.assign(act, {
   cpEscudo(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       x = f.cp;
     if (!cpTemEscudo(f)) return;
     x.escudo = x.escudo || { on: false, pv: CP_ESCUDO_PV, max: CP_ESCUDO_PV };

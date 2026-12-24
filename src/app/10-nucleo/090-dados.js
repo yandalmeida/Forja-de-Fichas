@@ -1,6 +1,6 @@
 /* ================= DADOS ================= */
-let modo = 0;
-const hist = [];
+let modoDoD20 = 0;
+const historicoDeRolagens = [];
 let pvOpen = false;
 document.addEventListener(
   'toggle',
@@ -16,7 +16,7 @@ document.addEventListener(
   },
   true
 );
-const rnd = n => {
+const sorteiaFace = n => {
   const a = new Uint32Array(1);
   crypto.getRandomValues(a);
   return (a[0] % n) + 1;
@@ -58,7 +58,7 @@ function rollExpr(expr, crit, min) {
     }
     if (x.soCrit && !crit) return;
     const n = crit && !x.soCrit ? x.n * 2 : x.n;
-    const r = Array.from({ length: n }, () => (min ? Math.max(Math.min(min, x.f), rnd(x.f)) : rnd(x.f)));
+    const r = Array.from({ length: n }, () => (min ? Math.max(Math.min(min, x.f), sorteiaFace(x.f)) : sorteiaFace(x.f)));
     let keep = r.map((v, i) => i);
     if (x.kh) {
       keep = [...keep].sort((i, j) => (x.kh === 'h' ? r[j] - r[i] : r[i] - r[j])).slice(0, x.kn);
@@ -78,14 +78,14 @@ function penX(c, a, furt) {
 }
 function rollD20(label, bonus, extra) {
   extra = extra || {};
-  if (extra.ataque && CB.oa && !extra.oa) extra = { ...extra, oa: true };
-  if (extra.ataque && SES && extra.src === undefined) {
-    const t = MP.atkTok || ((extra.eco === undefined && tokDaFicha()) || {}).id;
+  if (extra.ataque && COMBATE.oa && !extra.oa) extra = { ...extra, oa: true };
+  if (extra.ataque && SESSAO && extra.src === undefined) {
+    const t = MAPA.atkTok || ((extra.eco === undefined && tokDaFicha()) || {}).id;
     if (t) extra = { ...extra, src: t };
   }
-  if (extra.ataque && !extra.cbOk && !cbPode(() => rollD20(label + (SES && !cbMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
-  if (extra.ataque && !extra.ecoOk && SES) {
-    const tk = extra.src && MP.toks.get(extra.src);
+  if (extra.ataque && !extra.cbOk && !cbPode(() => rollD20(label + (SESSAO && !cbMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
+  if (extra.ataque && !extra.ecoOk && SESSAO) {
+    const tk = extra.src && MAPA.toks.get(extra.src);
     ecoPede(
       tk && extra.eco !== 'nada' ? extra.eco || 'atk' : null,
       g => {
@@ -96,13 +96,13 @@ function rollD20(label, bonus, extra) {
     );
     return;
   }
-  const src = (extra.ataque && SES && extra.src && MP.toks.get(extra.src)) || null,
+  const src = (extra.ataque && SESSAO && extra.src && MAPA.toks.get(extra.src)) || null,
     fn = !!extra.forceNormal,
-    adv = !fn && (!!extra.adv || modo === 1),
-    dis = !fn && (!!extra.dis || modo === -1);
-  const alv = extra.ataque && SES && MP.alvos && MP.alvos.size ? [...MP.alvos].map(id => MP.toks.get(id)).filter(Boolean) : [];
+    adv = !fn && (!!extra.adv || modoDoD20 === 1),
+    dis = !fn && (!!extra.dis || modoDoD20 === -1);
+  const alv = extra.ataque && SESSAO && MAPA.alvos && MAPA.alvos.size ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean) : [];
   /* cada alvo pode pedir vantagem diferente: rola os dois dados uma vez e usa o certo para cada um */
-  const V0 = extra.ataque && SES ? vanAtk(src, null, extra.oa, extra.alc) : { v: [], d: [], pen: 0, dd: [] },
+  const V0 = extra.ataque && SESSAO ? vanAtk(src, null, extra.oa, extra.alc) : { v: [], d: [], pen: 0, dd: [] },
     VA = alv.map(t => vanAtk(src, t, extra.oa, extra.alc)),
     D0 = ddRola([...(V0.dd || []), ...(extra.dd || [])], label),
     DK = VA.map(v => ddRola(v.db)),
@@ -117,8 +117,8 @@ function rollD20(label, bonus, extra) {
   const presagio = extra.ataque && src && typeof pressagioDoToken === 'function' ? pressagioDoToken(src) : null;
   if (presagio) efTira(src.id, [presagio.id]);
   const piso = x => (extra.min ? Math.max(extra.min, x) : x),
-    a = presagio ? +presagio.pres : piso(rnd(20)),
-    b = duo ? (presagio ? a : piso(rnd(20))) : null,
+    a = presagio ? +presagio.pres : piso(sorteiaFace(20)),
+    b = duo ? (presagio ? a : piso(sorteiaFace(20))) : null,
     nt = x => (x === 1 ? Math.max(a, b) : x === -1 ? Math.min(a, b) : a),
     nat = nt(m);
   const det =
@@ -137,13 +137,13 @@ function rollD20(label, bonus, extra) {
     const hits = [],
       cr = [],
       ATQ = {};
-    const aT = MP.atkTok;
-    if (src && !src.membro) MP.atkTok = src.id;
+    const aT = MAPA.atkTok;
+    if (src && !src.membro) MAPA.atkTok = src.id;
     const pA = planoAtk();
     try {
       fxAtaque(alv, extra.tipo, !!extra.fxMag);
     } catch (e) {}
-    MP.atkTok = aT;
+    MAPA.atkTok = aT;
     altxt = alv
       .map((t, k) => {
         const i = mpInfo(t),
@@ -164,7 +164,7 @@ function rollD20(label, bonus, extra) {
           c: extra.alc ? extra.alc.t === 'cac' && !(src && !extra.oa && tokMetros(src, t) > extra.alc.n + 0.01) : src ? tokMetros(src, t) <= 3 : null
         };
         let dup = '';
-        if (n !== 1 && (hit || desc) && cbOn('efx')) dup = efDesvia(t, src, tot);
+        if (n !== 1 && (hit || desc) && regraLigada('efx')) dup = efDesvia(t, src, tot);
         const ok = n !== 1 && (hit || desc) && !dup,
           c = ok && (n >= ct || VA[k].crit);
         if (ok) hits.push(t.id);
@@ -199,13 +199,13 @@ function rollD20(label, bonus, extra) {
     const depois = fora => {
       const H = hits.filter(id => !fora.includes(id));
       H.forEach(id => {
-        const t = MP.toks.get(id);
+        const t = MAPA.toks.get(id);
         if (t) efRevida(t, src, ATQ[id].c);
       });
       if ((extra.cond || extra.ef) && H.length) condPede(H, extra.cond || [], extra.efn || label, extra.ef);
       if (src)
         alv.forEach(t => {
-          if (!H.includes(t.id) && ATQ[t.id] && ATQ[t.id].c && ATQ[t.id].ca != null && (t.membro === SBuser.id || (t.membro && MP.rt)))
+          if (!H.includes(t.id) && ATQ[t.id] && ATQ[t.id].c && ATQ[t.id].ca != null && (t.membro === usuarioLogado.id || (t.membro && MAPA.rt)))
             rpManda({ k: 'er', id: 'er', e: t.id, a: src.id }, rpDono(t));
         });
       if (src && extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alv, H);
@@ -222,7 +222,7 @@ function rollD20(label, bonus, extra) {
     };
     let acL = [];
     try {
-      if (hits.length && src && cbOn('rea'))
+      if (hits.length && src && regraLigada('rea'))
         acL = acQuem(src, hits, ATQ, {
           s: src.id,
           tipo: extra.tipo || (after && after.tipo) || '',
@@ -316,7 +316,7 @@ function rollFree(label, expr, crit) {
   }
 }
 let toastT;
-const optL = sis => (sis === '2014' ? OPC.filter(p => p !== 'yan' && !OF24.includes(p)) : OPC);
+const optL = sis => (sis === '2014' ? OPC.filter(p => p !== 'yan' && !PACOTES_2024.includes(p)) : OPC);
 const PKO = {};
 document.addEventListener(
   'toggle',
@@ -330,9 +330,9 @@ const packTodos = (v, sis) => (v === '1' ? [...optL(sis)] : v === 'of' ? optL(si
 function packChips(packs, sis, a) {
   const L = optL(sis),
     G = [
-      ...(sis === '2014' ? [] : [['Oficiais de 2024', OF24]]),
-      [sis === '2014' ? 'Oficiais' : 'Oficiais de 2014 (adaptados)', OF14],
-      ['Teste (Unearthed Arcana e Plane Shift)', UAP],
+      ...(sis === '2014' ? [] : [['Oficiais de 2024', PACOTES_2024]]),
+      [sis === '2014' ? 'Oficiais' : 'Oficiais de 2014 (adaptados)', PACOTES_2014],
+      ['Teste (Unearthed Arcana e Plane Shift)', PACOTES_DE_TESTE],
       ['Homebrew (não oficial)', L.filter(p => seloDe(p) === 'hb')]
     ];
   return (
@@ -363,12 +363,12 @@ function biMeu() {
 const SINAIS_DE_AVISO = new Set(['✓', '—', '✗', '✕', '!', '❗', '🔗']);
 function show(r) {
   const aviso = SINAIS_DE_AVISO.has(r.total);
-  if (SES) {
+  if (SESSAO) {
     if (r.after && !r.after.kind) {
-      CB.pend = r.after.alvos && r.after.alvos.length ? { ...r.after, crit: r.nat === 20 || r.isCrit } : null;
+      COMBATE.pend = r.after.alvos && r.after.alvos.length ? { ...r.after, crit: r.nat === 20 || r.isCrit } : null;
       setTimeout(iniRender, 0);
     } else if (r.aplica) {
-      CB.pend = null;
+      COMBATE.pend = null;
       setTimeout(iniRender, 0);
     }
   }
@@ -386,23 +386,23 @@ function show(r) {
   el.innerHTML =
     `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button><div class="l">${esc(r.label)}</div>` +
     `<div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>${
-      r.aplica && MP.dnPend
-        ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MP.dnPend.alvos
+      r.aplica && MAPA.dnPend
+        ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MAPA.dnPend.alvos
             .map(id => {
-              const t = MP.toks.get(id);
+              const t = MAPA.toks.get(id);
               return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(mpInfo(t).nome)}</button>` : '';
             })
             .join(
               ''
-            )}${MP.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MP.dnPend.cura && !MP.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button` +
-          ` class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MP.dnPend.cura ? ' hidden' : ''}>½</button>` +
-          (`<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MP.dnPend.ig}" title="Este dano ignora resistências"${MP.dnPend.cura || !tipoLe(MP.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar` +
-            ` resistência</button>${podeNL(MP.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MP.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`)
+            )}${MAPA.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MAPA.dnPend.cura && !MAPA.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button` +
+          ` class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MAPA.dnPend.cura ? ' hidden' : ''}>½</button>` +
+          (`<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MAPA.dnPend.ig}" title="Este dano ignora resistências"${MAPA.dnPend.cura || !tipoLe(MAPA.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar` +
+            ` resistência</button>${podeNL(MAPA.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MAPA.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`)
         : ''
     }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
   pendingDmg = r.after ? { ...r.after, crit: cr } : null;
   {
-    const bi = SES && r.nat != null && typeof r.total === 'number' && biMeu();
+    const bi = SESSAO && r.nat != null && typeof r.total === 'number' && biMeu();
     if (bi) {
       INSP_ULT = { l: r.label, t: r.total };
       const d = document.createElement('div');
@@ -412,7 +412,7 @@ function show(r) {
       el.appendChild(d);
     }
     // Inspiração em Combate (Colégio da Bravura): o dado também soma a uma rolagem de dano (40-ficha/192)
-    const bd = SES && r.aplica && MP.dnPend && !MP.dnPend.cura && typeof inspEmCombate === 'function' && inspEmCombate();
+    const bd = SESSAO && r.aplica && MAPA.dnPend && !MAPA.dnPend.cura && typeof inspEmCombate === 'function' && inspEmCombate();
     if (bd) {
       const d = document.createElement('div');
       d.className = 'row';
@@ -421,7 +421,7 @@ function show(r) {
       el.appendChild(d);
     }
     // Lamentos do Túmulo (ladino Fantasma): depois do Ataque Furtivo, dano necrótico em outra criatura perto (40-ficha/192)
-    if (SES && r.aplica && typeof lamentoPode === 'function' && lamentoPode()) {
+    if (SESSAO && r.aplica && typeof lamentoPode === 'function' && lamentoPode()) {
       const d = document.createElement('div');
       d.className = 'row';
       d.style.cssText = 'justify-content:center;margin-top:8px';
@@ -429,7 +429,7 @@ function show(r) {
       el.appendChild(d);
     }
     // Sintonia Totêmica do Lobo: depois de acertar em fúria, ação bônus para derrubar (40-ficha/192)
-    if (SES && r.aplica && typeof sintoniaDoLoboAlvos === 'function' && sintoniaDoLoboAlvos().length) {
+    if (SESSAO && r.aplica && typeof sintoniaDoLoboAlvos === 'function' && sintoniaDoLoboAlvos().length) {
       const d = document.createElement('div');
       d.className = 'row';
       d.style.cssText = 'justify-content:center;margin-top:8px';
@@ -441,24 +441,24 @@ function show(r) {
     const tt = $('#tt');
     let i = 0;
     const iv = setInterval(() => {
-      tt.textContent = ++i > 8 ? r.total : rnd(20);
+      tt.textContent = ++i > 8 ? r.total : sorteiaFace(20);
       if (i > 8) clearInterval(iv);
     }, 35);
   }
   if (!aviso) {
-    hist.unshift({ l: r.label, t: r.total, d: r.det, c: cr ? 20 : r.nat });
-    hist.length = Math.min(hist.length, 50);
+    historicoDeRolagens.unshift({ l: r.label, t: r.total, d: r.det, c: cr ? 20 : r.nat });
+    historicoDeRolagens.length = Math.min(historicoDeRolagens.length, 50);
     renderHist();
   }
   dados3dMostra(r.det);
-  if (SES && typeof r.total === 'number' && !r.mudo) sesPublica(r);
+  if (SESSAO && typeof r.total === 'number' && !r.mudo) sesPublica(r);
   clearTimeout(toastT);
   toastT = setTimeout(() => el.classList.remove('show'), r.after || r.aplica || r.fica ? 12000 : 4500);
 }
 let pendingDmg = null;
 function renderHist() {
-  $('#hist').innerHTML = hist.length
-    ? hist
+  $('#hist').innerHTML = historicoDeRolagens.length
+    ? historicoDeRolagens
         .map(
           h =>
             `<div><span>${esc(h.l)}<small>${h.d}</small></span><b style="${h.c === 20 ? 'color:var(--gold)' : h.c === 1 ? 'color:var(--acc)' : ''}">${esc(h.t)}</b></div>`

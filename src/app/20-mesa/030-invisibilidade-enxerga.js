@@ -1,15 +1,15 @@
 /* ---- invisibilidade: quem enxerga o quê ---- */
 const invTok = t => !!(t && mpInfo(t).cond.includes('invisivel'));
-const tokMeu = t => !!(t && (t.membro === SBuser.id || (!t.membro && t.dono === SBuser.id)));
+const tokMeu = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
 function vinvDe(t) {
   const v = t && (t.dados || {}).vinv;
   return v && v.on ? v : null;
 }
 function podeVerInv(t) {
-  if (!SES || SES.souMestre || tokMeu(t)) return true;
+  if (!SESSAO || SESSAO.souMestre || tokMeu(t)) return true;
   const cel = mpCel(),
-    m = +mpG().m || 1.5;
-  return [...MP.toks.values()].some(o => {
+    m = +gradeDoMapa().m || 1.5;
+  return [...MAPA.toks.values()].some(o => {
     if (!tokMeu(o)) return false;
     const v = vinvDe(o);
     if (!v) return false;
@@ -38,15 +38,17 @@ const planoDe = t => plB(t) + (andDe(t) ? '@' + andDe(t) : ''),
 const planoN = p => PLANOS.find(x => x[0] === String(p).split('@')[0]) || PLANOS[0];
 function meuPlano() {
   const t =
-    (TV && [...MP.toks.values()].find(t => t.membro)) || [...MP.toks.values()].find(t => t.membro === SBuser.id) || [...MP.toks.values()].find(t => tokMeu(t));
+    (TV && [...MAPA.toks.values()].find(t => t.membro)) ||
+    [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id) ||
+    [...MAPA.toks.values()].find(t => tokMeu(t));
   return t ? planoDe(t) : 'material';
 }
 function planoVis(t) {
   const p = plB(t);
-  if (!SES || SES.souMestre) return p === 'material' ? 1 : 2;
+  if (!SESSAO || SESSAO.souMestre) return p === 'material' ? 1 : 2;
   const [eu, ea = ''] = meuPlano().split('@');
   if (tokMeu(t)) return p === eu ? 1 : 2;
-  if (andDe(t) !== (TV ? MP.and || '' : ea)) return 0;
+  if (andDe(t) !== (TV ? MAPA.and || '' : ea)) return 0;
   if (p === eu) return 1;
   if (eu === 'etereo' && p === 'material') return 2;
   if (p === 'etereo' && eu === 'material' && vinvAlcance(t)) return 2;
@@ -54,8 +56,8 @@ function planoVis(t) {
 }
 function vinvAlcance(t) {
   const cel = mpCel(),
-    m = +mpG().m || 1.5;
-  return [...MP.toks.values()].some(o => {
+    m = +gradeDoMapa().m || 1.5;
+  return [...MAPA.toks.values()].some(o => {
     if (!tokMeu(o)) return false;
     const v = vinvDe(o);
     if (!v) return false;
@@ -106,8 +108,8 @@ function auraMinha() {
   return t ? auraSvBonus(t) : { v: 0, n: '' };
 }
 /* ---- efeitos animados de magias e ataques ---- */
-const FX = { L: [], raf: 0 };
-function fxOn() {
+const EFEITOS_VISUAIS = { L: [], raf: 0 };
+function efeitosVisuaisLigados() {
   try {
     if (localStorage.fxOff === '1') return false;
     if (localStorage.fxOff === '0') return true;
@@ -117,7 +119,7 @@ function fxOn() {
   }
 }
 function fxAtaque(alvos, tipo, mag) {
-  const src = (MP.atkTok && MP.toks.get(MP.atkTok)) || (!SES.souMestre ? aoeMeuTok() : null);
+  const src = (MAPA.atkTok && MAPA.toks.get(MAPA.atkTok)) || (!SESSAO.souMestre ? aoeMeuTok() : null);
   const cel = mpCel();
   alvos.forEach(t => {
     if (!t) return;
@@ -128,8 +130,8 @@ function fxAtaque(alvos, tipo, mag) {
   });
 }
 function planoAtk() {
-  const a = MP.atkTok && MP.toks.get(MP.atkTok);
+  const a = MAPA.atkTok && MAPA.toks.get(MAPA.atkTok);
   if (a) return planoDe(a);
-  if (SES && !SES.souMestre) return meuPlano();
+  if (SESSAO && !SESSAO.souMestre) return meuPlano();
   return null;
 }

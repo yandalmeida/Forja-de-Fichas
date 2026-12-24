@@ -1,8 +1,8 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
-const entToks = e => (e && e.dados ? [...MP.toks.values()].filter(t => entTem(e, t)) : []);
+const entToks = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entTem(e, t)) : []);
 let CONCA = null;
 function concMudou(f) {
-  if (!SES || !f || ehCpr(f)) return;
+  if (!SESSAO || !f || ehCpr(f)) return;
   const m = minhaFicha();
   if (!m || m.id !== f.id) return;
   const k = f.id + '|' + (f.conc || '');
@@ -10,14 +10,14 @@ function concMudou(f) {
   CONCA = k;
   [60, 1700].forEach(ms =>
     setTimeout(() => {
-      if (SES) {
+      if (SESSAO) {
         concMinha();
         zonaVigia();
       }
     }, ms)
   );
 }
-const ladoBase = t => (t.dados || {}).lado || (t.membro || (t.dono && SES.mestre && t.dono !== SES.mestre) ? 'ali' : 'ini');
+const ladoBase = t => (t.dados || {}).lado || (t.membro || (t.dono && SESSAO.mestre && t.dono !== SESSAO.mestre) ? 'ali' : 'ini');
 /* combate só entre jogadores = cada um por si. O mestre pode forçar ou desligar (cfg.pvp) */
 const pvpAuto = () => {
   const T = iniEnts().flatMap(entToks);
@@ -28,7 +28,7 @@ function pvpOn() {
   if (c !== undefined) return !!c;
   const I = iniObj();
   if (!I || !I.dados) return false;
-  return I.dados.pvp !== undefined ? !!I.dados.pvp : !!(SES.souMestre && I.dados.on && pvpAuto());
+  return I.dados.pvp !== undefined ? !!I.dados.pvp : !!(SESSAO.souMestre && I.dados.on && pvpAuto());
 }
 const ladoDe = t => {
   const l = (t.dados || {}).lado;
@@ -68,7 +68,7 @@ const armaHaste = (w, f) => {
   );
 };
 const muDe = t => ((t && t.dados) || {}).mu || {};
-const tokDeMon = id => (SES && MP.toks && String(id || '').startsWith('tk_') ? MP.toks.get(String(id).slice(3)) || null : null);
+const tokDeMon = id => (SESSAO && MAPA.toks && String(id || '').startsWith('tk_') ? MAPA.toks.get(String(id).slice(3)) || null : null);
 function monUso(x) {
   const n = String((x && x.n) || ''),
     r = n.match(/recarga (\d)/i),

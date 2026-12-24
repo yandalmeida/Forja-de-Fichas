@@ -49,7 +49,7 @@ function cpVeicItemHTML(ficha, item, indice) {
 function cpVeicHTML(ficha) {
   const lista = ficha.cp.veic.map((item, i) => cpVeicItemHTML(ficha, item, i)).join('');
   const opcoes = (CPR.VEICULOS || []).map(v => `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · ${v[7].toLocaleString('pt-BR')} eb</option>`).join('');
-  const adicionar = RO
+  const adicionar = soLeitura
     ? ''
     : `<div class="row cpveica"><select id="cpVeicSel" aria-label="Veículo do catálogo"><option value="">Veículo do catálogo…</option>${opcoes}</select>
 ` + `    ${cpBotaoHTML('cpVeicAdd', '+ Veículo', '', 'btn sm')}</div>`;
@@ -130,12 +130,12 @@ function cpArmasDoVeiculo(fonte) {
 
 /* já tem um veículo da família deste jogador no mapa? */
 function cpFamiliaNaMesa() {
-  return [...MP.toks.values()].some(t => t.dono === SBuser.id && t.dados && t.dados.fam);
+  return [...MAPA.toks.values()].some(t => t.dono === usuarioLogado.id && t.dados && t.dados.fam);
 }
 
 /* gasta munição de uma arma instalada; só quem pode mexer no token do veículo grava */
 function cpVeicGastaMun(arma, quantas = 1) {
-  const veiculo = MP.toks.get(arma.vt);
+  const veiculo = MAPA.toks.get(arma.vt);
   if (!veiculo || !mpPode(veiculo)) return;
   const lista = (veiculo.dados.arm || []).map((instalada, j) =>
     j === arma.vj ? { ...instalada, mun: Math.max(0, (+instalada.mun || 0) - quantas) } : instalada
@@ -152,7 +152,7 @@ function cpNomadeHTML(ficha) {
     .filter(([, minimo]) => minimo <= rank)
     .map(([chave]) => veiculoDoCatalogo(chave))
     .filter(Boolean);
-  const pegarVeiculo = RO
+  const pegarVeiculo = soLeitura
     ? ''
     : `<div class="row cpveica"><select id="cpFamSel" aria-label="Veículo da família">${permitidos
         .map(v => `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · MOV ${v[5]}</option>`)
@@ -161,12 +161,12 @@ function cpNomadeHTML(ficha) {
     .map(([item, i]) => {
       const opcoes = (CPR.UPGRADES || []).filter(m => m[2] <= rank && melhoriaServe(m, item));
       const melhorar =
-        RO || !opcoes.length
+        soLeitura || !opcoes.length
           ? ''
           : `<div class="row cpveicm"><select data-famup="${i}" aria-label="Melhoria para ${esc(item.n)}">${opcoes
               .map(m => `<option value="${m[0]}">${esc(m[1])} (Moto ${m[2]})</option>`)
               .join('')}</select>${cpBotaoHTML('cpFamUp', '+ Melhoria', `data-i="${i}"`, 'btn sm')}</div>`;
-      const tirar = RO
+      const tirar = soLeitura
         ? ''
         : item.up
             .map((chave, j) =>
@@ -201,7 +201,7 @@ function cpNomadeHTML(ficha) {
 
 /* batida: 6d6 no veículo e em cada alvo marcado; todos os envolvidos sofrem uma lesão crítica */
 function cpVeicBater(veiculoToken) {
-  const alvos = [...MP.alvos].map(id => MP.toks.get(id)).filter(t => t && t.id !== veiculoToken.id);
+  const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(t => t && t.id !== veiculoToken.id);
   if (!alvos.length) {
     sesAvisoTxt('Marque no mapa o que o veículo vai acertar.');
     return;
@@ -220,8 +220,8 @@ function cpVeicBater(veiculoToken) {
 
 Object.assign(act, {
   cpFamAdd() {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     const veiculo = veiculoDoCatalogo(($('#cpFamSel') || {}).value || '');
     if (!veiculo) return;
     ficha.cp.veic.push({ k: veiculo[0], n: veiculo[1] + ' (família)', pde: veiculo[3], max: veiculo[3], nt: '', fam: true, up: [] });
@@ -229,8 +229,8 @@ Object.assign(act, {
   },
   /* chassis pesado soma 20 PDE no máximo e no atual */
   cpFamUp(botao) {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     const item = ficha.cp.veic[+botao.dataset.i];
     const melhoria = melhoriaDoCatalogo(($(`[data-famup="${botao.dataset.i}"]`) || {}).value || '');
     if (!item || !melhoria || !melhoriaServe(melhoria, item)) return;
@@ -242,8 +242,8 @@ Object.assign(act, {
     cpSalva(ficha);
   },
   cpFamUpTira(botao) {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     const item = ficha.cp.veic[+botao.dataset.i];
     if (!item) return;
     const dependentes = item.up.filter(outra => precisaDeChassisPesado(outra, item.k));
@@ -259,36 +259,36 @@ Object.assign(act, {
     cpSalva(ficha);
   },
   cpVeicAdd() {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     const veiculo = veiculoDoCatalogo(($('#cpVeicSel') || {}).value || '');
     if (!veiculo) return;
     ficha.cp.veic.push({ k: veiculo[0], n: veiculo[1], pde: veiculo[3], max: veiculo[3], nt: '' });
     cpSalva(ficha);
   },
   cpVeicDel(botao) {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     ficha.cp.veic.splice(+botao.dataset.i, 1);
     cpSalva(ficha);
   },
   cpVeicPde(botao) {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     const item = ficha.cp.veic[+botao.dataset.i];
     if (!item) return;
     item.pde = Math.max(0, Math.min(item.max, item.pde + +botao.dataset.d));
     cpSalva(ficha);
   },
   cpVeicManobra(botao) {
-    const ficha = F();
+    const ficha = fichaAberta();
     const item = ficha.cp.veic[+botao.dataset.i];
     const escolha = ($(`[data-veicman="${botao.dataset.i}"]`) || {}).value || '13|Manobra';
     const [dv, nome] = escolha.split('|');
     if (item) cpVeicTeste(ficha, item, nome, +dv);
   },
   cpVeicControle(botao) {
-    const ficha = F();
+    const ficha = fichaAberta();
     const item = ficha.cp.veic[+botao.dataset.i];
     if (item) cpVeicTeste(ficha, item, 'Manter o controle', 10);
   },
@@ -316,12 +316,12 @@ Object.assign(act, {
       ...(item && item.fam ? { fam: 1 } : {}),
       ...(armas.length ? { arm: armas } : {})
     };
-    const criou = await mpNovoTok({ dono: SBuser.id, nome: item ? item.n : veiculo[1], cor: '#475569', tam: tamanho, dados });
+    const criou = await mpNovoTok({ dono: usuarioLogado.id, nome: item ? item.n : veiculo[1], cor: '#475569', tam: tamanho, dados });
     if (criou) closeModal();
   },
   /* recarregar as armas instaladas: só com o veículo parado (ninguém dirigindo) */
   cpVeicRecarrega(botao) {
-    const veiculo = MP.toks.get(botao.dataset.v);
+    const veiculo = MAPA.toks.get(botao.dataset.v);
     if (!veiculo || !mpPode(veiculo) || !Array.isArray(veiculo.dados.arm)) return;
     if (cavDe(veiculo)) {
       sesAvisoTxt('As armas do veículo não recarregam com ele andando: saia do veículo primeiro.');

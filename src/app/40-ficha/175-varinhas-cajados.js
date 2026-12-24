@@ -31,11 +31,11 @@ const MAGIAS_DE_ITEM = {
   ]
 };
 function magiasDosItens(f) {
-  if (!f || !Array.isArray(f.magias) || !Array.isArray(f.itens) || typeof MG === 'undefined') return;
+  if (!f || !Array.isArray(f.magias) || !Array.isArray(f.itens) || typeof MAGIAS_DND === 'undefined') return;
   const devem = [];
   for (const item of f.itens) {
     for (const [nome, custo, cd] of MAGIAS_DE_ITEM[item.k] || []) {
-      const def = MG.porNome[nome.toLowerCase()];
+      const def = MAGIAS_DND.porNome[nome.toLowerCase()];
       if (def) devem.push({ nome, nv: +def.nv || 0, item: item.n, custo, cd });
     }
   }

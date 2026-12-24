@@ -9,19 +9,19 @@ Object.assign(act, {
       modal(novoTokenHTML());
       return;
     }
-    hbe = novoHB(ofTipo);
+    criacaoAberta = novoHB(ofTipo);
     renderHbe();
   },
   ofexemplo(b) {
     const exemplo = exemploDaOficina(b.dataset.v);
     if (!exemplo) return;
-    hbe = { ...novoHB(b.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
+    criacaoAberta = { ...novoHB(b.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
     renderHbe();
   },
   srdver(b) {
     const m = monstroDoSrd(b.dataset.id);
     if (!m) return;
-    const naMesa = typeof SES !== 'undefined' && SES && MP && MP.toks;
+    const naMesa = typeof SESSAO !== 'undefined' && SESSAO && MAPA && MAPA.toks;
     modal(
       monHTML(m) +
         creditoDoBestiario() +
@@ -33,11 +33,11 @@ Object.assign(act, {
     );
   },
   srdcopia(b) {
-    const m = srdm()[b.dataset.id];
+    const m = monstrosDoModo()[b.dataset.id];
     if (!m) return;
     const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoSis() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
     delete h.en;
-    HB[h.id] = h;
+    CRIACOES[h.id] = h;
     persistHB();
     pushHB(h.id);
     closeModal();
@@ -59,15 +59,15 @@ Object.assign(act, {
     );
   },
   monrol(b) {
-    const h0 = HB[b.dataset.id] || MONX[b.dataset.id];
+    const h0 = CRIACOES[b.dataset.id] || MONX[b.dataset.id];
     if (!h0) return;
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       [t, k] = b.dataset.k.split(':');
-    const X = z => vanX(MP.toks && String(h.id || '').startsWith('tk_') ? MP.toks.get(String(h.id).slice(3)) : null, z, k);
+    const X = z => vanX(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
     if (t === 'ini') rollD20(h.nome + ' · Iniciativa', monIni(h), X('ini'));
-    else if (t === 'chk') rollD20(h.nome + ' · Teste de ' + AN[k], monM(h, k), X('chk'));
-    else if (t === 'sv') rollD20(h.nome + ' · Salvaguarda de ' + AN[k], monSv(h, k), X('sv'));
-    else rollD20(h.nome + ' · ' + SKN[k], monSk(h, k), X('chk'));
+    else if (t === 'chk') rollD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
+    else if (t === 'sv') rollD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], monSv(h, k), X('sv'));
+    else rollD20(h.nome + ' · ' + NOME_DA_PERICIA[k], monSk(h, k), X('chk'));
   },
   monsv(b) {
     monAntes(b, false, () => act.monsv_(b));
@@ -76,7 +76,7 @@ Object.assign(act, {
     monAntes(b, true, () => act.monatk_(b));
   },
   mondmg(b) {
-    const h0 = HB[b.dataset.id] || MONX[b.dataset.id];
+    const h0 = CRIACOES[b.dataset.id] || MONX[b.dataset.id];
     if (!h0) return;
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i];
@@ -84,7 +84,7 @@ Object.assign(act, {
   },
   monsk(b) {
     const k = b.dataset.v,
-      h = hbe;
+      h = criacaoAberta;
     h.skP = h.skP || [];
     h.skE = h.skE || [];
     if (h.skE.includes(k)) h.skE = h.skE.filter(x => x !== k);
@@ -95,14 +95,14 @@ Object.assign(act, {
     renderHbe();
   },
   hbset(b) {
-    hbe[b.dataset.k] = b.dataset.v;
+    criacaoAberta[b.dataset.k] = b.dataset.v;
     renderHbe();
   },
   hbadd(b) {
     const k = b.dataset.k;
-    if (hbe.tipo === 'esp' && ['etr', 'emag', 'nat', 'rs'].includes(k)) {
-      hbe[k] = hbe[k] || [];
-      hbe[k].push(
+    if (criacaoAberta.tipo === 'esp' && ['etr', 'emag', 'nat', 'rs'].includes(k)) {
+      criacaoAberta[k] = criacaoAberta[k] || [];
+      criacaoAberta[k].push(
         k === 'etr'
           ? { nv: 1, n: '', t: '' }
           : k === 'emag'
@@ -115,33 +115,35 @@ Object.assign(act, {
       return;
     }
     if (GRUPOS_DE_MONSTRO.some(g => g[0] === k)) {
-      hbe[k] = hbe[k] || [];
-      hbe[k].push(
+      criacaoAberta[k] = criacaoAberta[k] || [];
+      criacaoAberta[k].push(
         k === 'tr' ? { n: '', t: '' } : { n: '', atk: k === 're' || k === 'le' ? '' : 'auto', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
       );
       renderHbe();
       return;
     }
-    hbe[k].push(
-      k === 'feats' ? { nv: hbe.feats.length ? hbe.feats[hbe.feats.length - 1].nv : 3, n: '', t: '' } : { n: '', max: '1', rest: 'longo', roll: '', nv: 3 }
+    criacaoAberta[k].push(
+      k === 'feats'
+        ? { nv: criacaoAberta.feats.length ? criacaoAberta.feats[criacaoAberta.feats.length - 1].nv : 3, n: '', t: '' }
+        : { n: '', max: '1', rest: 'longo', roll: '', nv: 3 }
     );
     renderHbe();
   },
   hbrm(b) {
-    hbe[b.dataset.k].splice(+b.dataset.v, 1);
+    criacaoAberta[b.dataset.k].splice(+b.dataset.v, 1);
     renderHbe();
   },
   hbtog(b) {
     const k = b.dataset.k,
       v = b.dataset.v;
-    if (Array.isArray(hbe[k])) {
-      const i = hbe[k].indexOf(v);
-      i < 0 ? hbe[k].push(v) : hbe[k].splice(i, 1);
-    } else hbe[k] = !hbe[k];
+    if (Array.isArray(criacaoAberta[k])) {
+      const i = criacaoAberta[k].indexOf(v);
+      i < 0 ? criacaoAberta[k].push(v) : criacaoAberta[k].splice(i, 1);
+    } else criacaoAberta[k] = !criacaoAberta[k];
     renderHbe();
   },
   hbsave() {
-    const h = hbe,
+    const h = criacaoAberta,
       err = m => {
         $('#hberr').textContent = m;
       };
@@ -183,18 +185,18 @@ Object.assign(act, {
       }
     }
     if (h.tipo === 'mag') {
-      const o = MG.porNome[h.nome.trim().toLowerCase()];
-      if (o && !(o.pk === 'hb' && HB[h.id] && HB[h.id].nome.trim().toLowerCase() === h.nome.trim().toLowerCase()))
+      const o = MAGIAS_DND.porNome[h.nome.trim().toLowerCase()];
+      if (o && !(o.pk === 'hb' && CRIACOES[h.id] && CRIACOES[h.id].nome.trim().toLowerCase() === h.nome.trim().toLowerCase()))
         return err('Já existe uma magia com esse nome.');
     }
     h.nome = h.nome.trim();
     h.updatedAt = Date.now();
-    HB[h.id] = clone(h);
+    CRIACOES[h.id] = clone(h);
     persistHB();
     pushHB(h.id);
     injectHB();
     closeModal();
-    hbe = null;
+    criacaoAberta = null;
     renderOficina();
   },
   ftokgen(b) {
@@ -204,7 +206,7 @@ Object.assign(act, {
     const id = b.dataset.id;
     let u = '';
     if (b.dataset.h) {
-      const h = HB[b.dataset.h];
+      const h = CRIACOES[b.dataset.h];
       u = (h && h.img) || '';
     } else {
       const x = TKGEN[+b.dataset.g];
@@ -243,7 +245,7 @@ Object.assign(act, {
   },
   hbnovotok() {
     closeModal();
-    hbe = novoHB('tok');
+    criacaoAberta = novoHB('tok');
     renderHbe();
   },
   ftokrm(b) {
@@ -283,7 +285,7 @@ Object.assign(act, {
   },
   ofpdel(b) {
     const p = b.dataset.v,
-      n = Object.values(HB).filter(h => h && !h.deleted && h.tipo === ofTipo && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
+      n = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === ofTipo && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
     modal(
       `<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>` +
         (n
@@ -295,7 +297,7 @@ Object.assign(act, {
     );
   },
   ofmover(b) {
-    const h = HB[b.dataset.id];
+    const h = CRIACOES[b.dataset.id];
     if (!h) return;
     const P = pastasDoTipo(ofTipo);
     modal(
@@ -313,8 +315,8 @@ Object.assign(act, {
     );
   },
   async crshare(b) {
-    const h = HB[b.dataset.id];
-    if (!h || !SBuser) return;
+    const h = CRIACOES[b.dataset.id];
+    if (!h || !usuarioLogado) return;
     const cr = await modulo('compartilhar');
     if (!h.compartilhada) cr.crMarca(h.id, true);
     modal(cr.crShareHTML(h.id));
@@ -341,10 +343,10 @@ Object.assign(act, {
     }
   },
   async crmesa(b) {
-    const h = HB[b.dataset.id];
-    if (!h || !SES) return;
+    const h = CRIACOES[b.dataset.id];
+    if (!h || !SESSAO) return;
     b.disabled = true;
-    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + (await modulo('compartilhar')).crLink(SBuser.id, h.id));
+    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + (await modulo('compartilhar')).crLink(usuarioLogado.id, h.id));
     b.textContent = '✓ Enviado para a mesa';
   },
   crver(b) {
@@ -377,7 +379,7 @@ Object.assign(act, {
   },
   /* lixeira no cartão da Oficina: pede confirmação antes de apagar */
   ofapagar(b) {
-    const h = HB[b.dataset.id];
+    const h = CRIACOES[b.dataset.id];
     if (!h) return;
     const usado =
       h.tipo === 'tok'
@@ -413,7 +415,7 @@ Object.assign(act, {
     show({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(f.nome || 'personagem') + ' voltou ao retrato da ficha.' });
   },
   ofapagarok(b) {
-    const h = HB[b.dataset.id];
+    const h = CRIACOES[b.dataset.id];
     if (!h) return;
     h.deleted = true;
     h.updatedAt = Date.now();

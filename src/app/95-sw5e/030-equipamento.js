@@ -13,7 +13,7 @@ function swRegistraPesos() {
     ARMKG['sw_' + chave] = a.kg;
     if (a.furt && !ARM_FURT.includes('sw_' + chave)) ARM_FURT.push('sw_' + chave);
   }
-  for (const a of Object.values(SW_ARMAS)) WPKG[a.n] = a.kg;
+  for (const a of Object.values(SW_ARMAS)) PESO_DA_ARMA[a.n] = a.kg;
 }
 swRegistraPesos();
 
@@ -66,7 +66,8 @@ function swRegistraTudo() {
       } catch (e) {}
 }
 /* alguma ficha deste aparelho ou o rascunho da criação usa o conteúdo expandido? */
-const swPrecisaDoExpandido = () => Object.values(fichas).some(f => !f.deleted && swUsaExpandido(f)) || (typeof w !== 'undefined' && !!w && swUsaExpandido(w));
+const swPrecisaDoExpandido = () =>
+  Object.values(fichas).some(f => !f.deleted && swUsaExpandido(f)) || (typeof rascunho !== 'undefined' && !!rascunho && swUsaExpandido(rascunho));
 /* falta o SW5e para mostrar isto? (modo SW5e ou ficha de SW5e, sem o catálogo ainda) */
 const faltaSw5e = f => {
   if (f) return swEsperaCatalogo(f);
@@ -94,7 +95,7 @@ function swRegraServe(regra, a) {
     .some(p => props.includes(p));
 }
 function swProficiente(f, a) {
-  const classe = f && (f.classes || [])[0] && CL[f.classes[0].c];
+  const classe = f && (f.classes || [])[0] && CLASSES[f.classes[0].c];
   if (a && a.hb) return true; // arma criada na Oficina: sem regra de classe
   if (!classe || !classe.armasProf) return true; // sem a regra da classe (ficha antiga ou estranha): não tira a proficiência
   return classe.armasProf.some(regra => swRegraServe(regra, a));
@@ -158,18 +159,18 @@ function swEqAdd(v) {
   const chave = v.slice(1);
   if (v[0] === 's') {
     const a = SW_ARMAS[chave];
-    if (a) upd(f => f.armas.push(...swArmasDaFicha(a, f)));
+    if (a) mudaFicha(f => f.armas.push(...swArmasDaFicha(a, f)));
     return;
   }
   const e = SW_ESCUDOS[chave];
-  if (e) upd(f => swEscudoDaFicha(f, e));
+  if (e) mudaFicha(f => swEscudoDaFicha(f, e));
 }
 
 /* ---------- loja ---------- */
 let SW_LOJA = null;
 let SW_LOJA_DE = '';
 function swLojaItens() {
-  const f = F();
+  const f = fichaAberta();
   const pacotes = ((f && f.packs) || []).filter(pk => SW_PACOTES[pk]).join() + '|' + !!window.SW5E_EC;
   if (SW_LOJA && SW_LOJA_DE === pacotes) return SW_LOJA; // a lista muda com os pacotes que a ficha usa
   SW_LOJA_DE = pacotes;
@@ -190,7 +191,7 @@ function swLojaItens() {
         'CA ' + v[1] + (v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES (máx. 2)' : '') + ' · armadura ' + ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
     });
   for (const [k, e] of swEscudosDe(f)) L.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
-  for (const [k, d] of Object.entries(TL.I))
+  for (const [k, d] of Object.entries(TALENTOS_E_ITENS.I))
     if (d && ehPacoteSw(d.pk) && (!SW_PACOTES[d.pk] || pacotes.includes(d.pk)))
       L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
   return (SW_LOJA = L);
@@ -246,7 +247,7 @@ function swWizardEquipHTML(d) {
   );
 }
 function swCriarEquip(f, d) {
-  f.armadura = d.armadura && ARM[d.armadura] ? d.armadura : 'nenhuma';
+  f.armadura = d.armadura && ARMADURAS[d.armadura] ? d.armadura : 'nenhuma';
   f.escudo = false;
   f.armas = (d.swArmas || [])
     .map(k => SW_ARMAS[k])
@@ -261,9 +262,9 @@ function swCriarEquip(f, d) {
 Object.assign(act, {
   swwarma(b) {
     const k = b.dataset.v;
-    w.swArmas = w.swArmas || [];
-    const i = w.swArmas.indexOf(k);
-    i < 0 ? w.swArmas.push(k) : w.swArmas.splice(i, 1);
+    rascunho.swArmas = rascunho.swArmas || [];
+    const i = rascunho.swArmas.indexOf(k);
+    i < 0 ? rascunho.swArmas.push(k) : rascunho.swArmas.splice(i, 1);
     renderWz();
   }
 });

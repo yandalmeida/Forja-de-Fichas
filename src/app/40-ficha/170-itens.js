@@ -1,5 +1,5 @@
 /* ================= ITENS ================= */
-const WPKG = {
+const PESO_DA_ARMA = {
   'Clava grande': 5,
   Pique: 9,
   Adaga: 0.5,
@@ -58,9 +58,9 @@ const ARMKG = {
 const wpKg = a =>
   a.kg !== undefined && a.kg !== ''
     ? +a.kg || 0
-    : WPKG[a.nome] !== undefined
-      ? WPKG[a.nome]
-      : (Object.entries(WPKG).find(([n]) => new RegExp('^' + n, 'i').test(a.nome || '')) || [0, 0])[1];
+    : PESO_DA_ARMA[a.nome] !== undefined
+      ? PESO_DA_ARMA[a.nome]
+      : (Object.entries(PESO_DA_ARMA).find(([n]) => new RegExp('^' + n, 'i').test(a.nome || '')) || [0, 0])[1];
 const combPeso = f =>
   (f.armas || []).reduce((s, a) => s + wpKg(a), 0) +
   (f.defesa ? f.defesa.reduce((s, x) => s + (+x.kg || 0), 0) : (ARMKG[f.armadura] || 0) + (f.escudo ? 3 : 0));
@@ -71,7 +71,7 @@ const invPeso = f => f.itens.reduce((s, x) => s + (+x.kg || 0) * (+x.q || 1), 0)
    2024: troca um ataque; o alvo faz salvaguarda de DES (CD 8 + DES + proficiência) ou fica contido.
    Nos dois casos, escapar é uma ação com teste de FOR (Atletismo) CD 10, ou 5 de dano cortante na rede (CA 10). */
 function redeAplica(R, src, alvos, acertos) {
-  const grandeOuMenor = id => (+(MP.toks.get(id) || {}).tam || 1) <= 2;
+  const grandeOuMenor = id => (+(MAPA.toks.get(id) || {}).tam || 1) <= 2;
   const escapar = ' Para escapar: ação com teste de FOR (Atletismo) CD 10, ou 5 de dano cortante na rede.';
   if (R.sis === '2014') {
     const presos = acertos.filter(grandeOuMenor);

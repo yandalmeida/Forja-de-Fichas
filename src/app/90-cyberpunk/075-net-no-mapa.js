@@ -9,7 +9,7 @@
 const CP_NET_ALCANCE = 6;
 
 function cpNetArquiteturas() {
-  return [...MO.m.values()].filter(o => o.tipo === 'net' && o.dados);
+  return [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'net' && o.dados);
 }
 /* livro: a parede bloqueia a conexão ao ponto de acesso (porta aberta não); andar diferente do mapa também */
 function cpNetParedeEntre(a, b) {
@@ -20,7 +20,9 @@ function cpNetParedeEntre(a, b) {
 }
 /* pontos escondidos não contam para o jogador (só o Scanner revela), nem os atrás de parede */
 function cpNetDistancia(token, idArquitetura) {
-  const pontos = [...MP.toks.values()].filter(t => t.dados && t.dados.netp === idArquitetura && (!t.oculto || SES.souMestre) && !cpNetParedeEntre(token, t));
+  const pontos = [...MAPA.toks.values()].filter(
+    t => t.dados && t.dados.netp === idArquitetura && (!t.oculto || SESSAO.souMestre) && !cpNetParedeEntre(token, t)
+  );
   return pontos.length ? Math.min(...pontos.map(ponto => cpMetros(token, ponto))) : Infinity;
 }
 const cpNetMinhaFicha = () => {
@@ -33,15 +35,15 @@ const cpNetAlcanceDe = ficha => (ficha && ficha.cp.deck && (ficha.cp.deck.hw || 
 
 /* ---------- botão ⚡ na barra do mapa ---------- */
 function cpNetBotaoDoMapa() {
-  if (!SES || typeof sesCpr !== 'function' || !sesCpr(SES)) return '';
+  if (!SESSAO || typeof sesCpr !== 'function' || !sesCpr(SESSAO)) return '';
   /* a mesa de Cyberpunk abriu: já baixa a janela de ataque, para o primeiro tiro não esperar a rede */
   if (!cpAtaqueMod) cpAtaqueCarrega().catch(() => {});
   const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
   const conectado = !!(meu && meu.dados && meu.dados.net);
   const publica = cpNetArquiteturas().some(o => o.dados.pub);
-  const dica = SES.souMestre ? 'NET: montar arquiteturas e pôr pontos de acesso' : conectado ? 'NET: você está conectado' : 'NET: invasões da rede';
+  const dica = SESSAO.souMestre ? 'NET: montar arquiteturas e pôr pontos de acesso' : conectado ? 'NET: você está conectado' : 'NET: invasões da rede';
   return (
-    `<button class="mpt${conectado ? ' on' : ''}${publica && !SES.souMestre ? ' tem' : ''}" data-a="cpNetMesa" data-tip="${dica}" aria-label="${dica}">` +
+    `<button class="mpt${conectado ? ' on' : ''}${publica && !SESSAO.souMestre ? ' tem' : ''}" data-a="cpNetMesa" data-tip="${dica}" aria-label="${dica}">` +
     '<span class="ic">⚡</span></button>'
   ); // o Saque fica em Tokens → Saques, como nos outros sistemas (act.mpsaque)
 }
@@ -49,10 +51,10 @@ function cpNetBotaoDoMapa() {
 /* o botão ⚡ acende sem esperar a barra redesenhar: conectado (on) e, para quem não é mestre, invasão pública aberta (tem) */
 function cpNetBotaoAtualiza() {
   const botao = document.querySelector('.mprail [data-a=cpNetMesa]');
-  if (!botao || !SES) return;
+  if (!botao || !SESSAO) return;
   const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
   botao.classList.toggle('on', !!(meu && meu.dados && meu.dados.net));
-  botao.classList.toggle('tem', !SES.souMestre && cpNetArquiteturas().some(o => o.dados.pub));
+  botao.classList.toggle('tem', !SESSAO.souMestre && cpNetArquiteturas().some(o => o.dados.pub));
 }
 
 /* ---------- Ação Carnal ou Ações na NET (livro: no turno, uma ou outra; o movimento vale nos dois casos) ---------- */
@@ -84,7 +86,7 @@ function cpNetPodeCarnal() {
 const CP_ACOES_CARNAIS_DO_TURNO = new Set(['dash', 'estab', 'rec', 'lev']);
 aoIniciar(() => {
   embrulhaAcao('ecoac', (acaoDoPainel, botao, evento) => {
-    if (SES && sesCpr(SES) && CP_ACOES_CARNAIS_DO_TURNO.has(botao.dataset.v)) {
+    if (SESSAO && sesCpr(SESSAO) && CP_ACOES_CARNAIS_DO_TURNO.has(botao.dataset.v)) {
       const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
       if (meu && meu.id === botao.dataset.id && !cpNetPodeCarnal()) return;
     }
@@ -164,11 +166,11 @@ function cpNetIcone() {
 
 /* bloco do painel do token: conectar, estar conectado ou só ver o ponto de acesso */
 function cpNetPainelHTML(token) {
-  if (!SES || !sesCpr(SES) || !token || !token.dados) return '';
+  if (!SESSAO || !sesCpr(SESSAO) || !token || !token.dados) return '';
   const meu = aoeMeuTok();
   if (!meu) {
-    if (!token.dados.netp || !SES.souMestre) return '';
-    const arquitetura = MO.m.get(token.dados.netp);
+    if (!token.dados.netp || !SESSAO.souMestre) return '';
+    const arquitetura = OBJETOS_DA_MESA.m.get(token.dados.netp);
     return (
       `<div class="mpmont cpnetp">⚡ Ponto de acesso: <b>${esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?')}</b>
       ${token.oculto ? `<small class="mute">Escondido · o Scanner acha com mais de ${+token.dados.netdv || 13}.</small>` : ''}
@@ -179,7 +181,7 @@ function cpNetPainelHTML(token) {
   const mostrar = token.id === meu.id || token.dados.netp;
   if (!mostrar) return '';
   if (estado) {
-    const arquitetura = MO.m.get(estado.a);
+    const arquitetura = OBJETOS_DA_MESA.m.get(estado.a);
     const ficha = cpNetMinhaFicha();
     const fogo = ficha && (ficha.cp.efx || []).some(e => e.fogo) && token.id === meu.id;
     return (
@@ -209,7 +211,7 @@ function cpNetPainelHTML(token) {
     );
   }
   if (token.dados.netp) {
-    const arquitetura = MO.m.get(token.dados.netp);
+    const arquitetura = OBJETOS_DA_MESA.m.get(token.dados.netp);
     return (
       `<div class="mpmont cpnetp">⚡ Ponto de acesso: <b>${esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?')}</b>
       <small` +
@@ -226,16 +228,16 @@ function cpNetPainelHTML(token) {
 /* também: avisos de golpe da NET, fogo, iniciativa dos inimigos, Scanner (o módulo só carrega se houver algo da NET na mesa) */
 let cpNetCarregando = false;
 function cpNetVigia() {
-  if (!SES || typeof sesCpr !== 'function' || !sesCpr(SES)) return;
+  if (!SESSAO || typeof sesCpr !== 'function' || !sesCpr(SESSAO)) return;
   cpNetBotaoAtualiza();
   const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
   const ficha = cpNetMinhaFicha();
   const temAlgo =
     (meu && meu.dados && meu.dados.net) ||
     (ficha && (ficha.cp.efx || []).some(e => e.fogo)) ||
-    [...MO.m.values()].some(o => o.tipo === 'net' || o.tipo === 'neta');
+    [...OBJETOS_DA_MESA.m.values()].some(o => o.tipo === 'net' || o.tipo === 'neta');
   if (!temAlgo) return;
-  if (SES.souMestre) cpNetIconesVelhos();
+  if (SESSAO.souMestre) cpNetIconesVelhos();
   if (cpNetModulo) {
     cpNetModulo.vigiar();
     return;
@@ -256,7 +258,7 @@ document.addEventListener('visibilitychange', () => {
 /* pontos de acesso de antes do ícone (só a letra): o mestre troca pelo terminal uma vez */
 const cpNetIconeTrocado = new Set();
 function cpNetIconesVelhos() {
-  for (const token of MP.toks.values()) {
+  for (const token of MAPA.toks.values()) {
     if (!token.dados || !token.dados.netp || token.img || cpNetIconeTrocado.has(token.id)) continue;
     cpNetIconeTrocado.add(token.id);
     const img = cpNetIcone();

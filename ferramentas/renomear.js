@@ -64,10 +64,20 @@ function renomearCodigo(fonte, mapa, ponte = false) {
     }
   });
   if (ponte) trocaTextosDaPonte(ast, mapa, troca);
+  trocaCodigoEmTexto(ast, fonte, mapa, troca);
 
   let novo = fonte;
   for (const [inicio, fim, texto] of [...trocas.values()].sort((a, b) => b[0] - a[0])) novo = novo.slice(0, inicio) + texto + novo.slice(fim);
   return { novo: trocaNosComentarios(novo, mapa), quantas: trocas.size };
+}
+
+/* nos testes, código dentro de código: window.__ev(`...`) */
+function trocaCodigoEmTexto(ast, fonte, mapa, troca) {
+  walk.full(ast, no => {
+    const texto = no.type === 'CallExpression' && no.callee.property && no.callee.property.name === '__ev' && no.arguments[0];
+    if (!texto || !(texto.type === 'Literal' || (texto.type === 'TemplateLiteral' && !texto.expressions.length))) return;
+    troca(texto.start + 1, texto.end - 1, renomearCodigo(fonte.slice(texto.start + 1, texto.end - 1), mapa).novo);
+  });
 }
 
 /* a ponte cita as funções em textos: mesaChama('nome', a), new Set(['nome']), defineProperty(window, 'nome'). A lista de ações
@@ -152,6 +162,11 @@ if (require.main === module) {
     ler(novo);
     fs.writeFileSync(arq, novo);
     total += quantas;
+  }
+  const daPagina = fs.readdirSync(path.join(RAIZ, 'testes')).filter(n => /^catalogo_.*\.js$/.test(n)); // testes que rodam dentro da página
+  for (const nome of daPagina) {
+    const arq = path.join(RAIZ, 'testes', nome);
+    fs.writeFileSync(arq, renomearCodigo(fs.readFileSync(arq, 'utf8'), mapa).novo);
   }
   console.log(`${total} trocas em src/`);
   execFileSync('python3', [path.join(__dirname, 'renomear-testes.py'), process.argv[2]], { stdio: 'inherit' });

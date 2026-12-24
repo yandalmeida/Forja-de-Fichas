@@ -28,7 +28,7 @@ function custoDoMesHTML(dados) {
   return (
     listas +
     `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>Custo por mês: <b>${total.toLocaleString('pt-BR')} eb</b></span>` +
-    (RO ? '' : cpBotaoHTML('cpPagaMes', 'Pagar o mês', `data-v="${total}"`, 'btn sm')) +
+    (soLeitura ? '' : cpBotaoHTML('cpPagaMes', 'Pagar o mês', `data-v="${total}"`, 'btn sm')) +
     '</div>'
   );
 }
@@ -37,7 +37,7 @@ function custoDoMesHTML(dados) {
 function cpEquipHTML(ficha, partes, seletor) {
   const dados = ficha.cp;
   const catalogo = window.CPR;
-  const mercado = RO
+  const mercado = soLeitura
     ? ''
     : `<div class="row cpmk0">${cpBotaoHTML('cmkAbre', '💰 Mercado Noturno', '', 'btn pri')}
     <span class="mute">Armas, armaduras, cyberware, granadas, equipamento e serviços com os preços do livro.</span></div>`;
@@ -50,7 +50,7 @@ function cpEquipHTML(ficha, partes, seletor) {
   const armadura = `<div class="card cpbox"><h3>Armadura</h3><div class="grid cp2">${partes.armad}</div></div>`;
   const itensDoCatalogo = (catalogo.ITENS || []).filter(i => cpFonteLiberada(dados.fontes, i[0]));
   const escolherItem =
-    itensDoCatalogo.length && !RO
+    itensDoCatalogo.length && !soLeitura
       ? seletor(
           'cpItemSel',
           'Item',
@@ -58,7 +58,7 @@ function cpEquipHTML(ficha, partes, seletor) {
           cpBotaoHTML('cpAdd', '+ Item', 'data-t="item"')
         )
       : '';
-  const desativa = RO ? ' disabled' : '';
+  const desativa = soLeitura ? ' disabled' : '';
   const equipamento = `<div class="card cpbox"><h3>Equipamento e roupas</h3>${escolherItem}
     <textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:180px"${desativa}>${esc(dados.equip)}</textarea></div>`;
   const recursos =
@@ -143,7 +143,7 @@ function cpFluxoHTML(ficha) {
   return `<div class="cpfluxos">${cpFluxoGrupos(ficha)
     .map(([titulo, chaves], g) => {
       const vazios = chaves.filter(chave => !ficha.cp.fluxo[chave]).length;
-      const rolarVazios = RO || !vazios ? '' : cpBotaoHTML('cpFluxoVazios', '🎲 Rolar os ' + vazios + ' vazios', 'data-g="' + g + '"', 'btn sm ghost');
+      const rolarVazios = soLeitura || !vazios ? '' : cpBotaoHTML('cpFluxoVazios', '🎲 Rolar os ' + vazios + ' vazios', 'data-g="' + g + '"', 'btn sm ghost');
       return `<div class="card cpbox"><h3>${esc(titulo)}</h3><div class="cpfluxo">${chaves.map(chave => cpFluxoCampoHTML(ficha, chave)).join('')}</div>
       ${rolarVazios ? `<div class="row" style="justify-content:flex-end">${rolarVazios}</div>` : ''}</div>`;
     })
@@ -152,8 +152,8 @@ function cpFluxoHTML(ficha) {
 
 Object.assign(act, {
   cpPagaMes(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       valor = +botao.dataset.v || 0;
     if (!valor) return;
     f.cp.eb = (+f.cp.eb || 0) - valor;
@@ -165,15 +165,15 @@ Object.assign(act, {
     });
   },
   cpFluxo(botao) {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     ficha.cp.fluxo[botao.dataset.k] = cpFluxoSorteia(botao.dataset.k);
     cpSalva(ficha);
   },
   /* rola de uma vez todos os campos vazios de um cartão */
   cpFluxoVazios(botao) {
-    if (RO) return;
-    const ficha = F();
+    if (soLeitura) return;
+    const ficha = fichaAberta();
     const grupo = cpFluxoGrupos(ficha)[+botao.dataset.g];
     if (!grupo) return;
     grupo[1]

@@ -1,8 +1,8 @@
-const R = window.REGRAS,
-  MG = window.MAGIAS,
-  TL = window.TALENTOS;
+const REGRAS_DND = window.REGRAS,
+  MAGIAS_DND = window.MAGIAS,
+  TALENTOS_E_ITENS = window.TALENTOS;
 const TWOH = new Set(['Alabarda', 'Espada grande', 'Glaive', 'Machado grande', 'Malho', 'Arco longo', 'Arco curto', 'Besta leve', 'Besta pesada']);
-const PREP = {
+const MAGIAS_PREPARADAS = {
   bardo: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
   clerigo: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
   druida: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
@@ -12,8 +12,8 @@ const PREP = {
   paladino: [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15],
   patrulheiro: [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15]
 };
-const CANT = { bardo: 2, clerigo: 3, druida: 2, feiticeiro: 4, bruxo: 2, mago: 3 };
-const SVN = { FOR: 'for', DES: 'des', CON: 'con', INT: 'int', SAB: 'sab', CAR: 'car' };
+const TRUQUES_CONHECIDOS = { bardo: 2, clerigo: 3, druida: 2, feiticeiro: 4, bruxo: 2, mago: 3 };
+const ATRIBUTO_DA_SIGLA = { FOR: 'for', DES: 'des', CON: 'con', INT: 'int', SAB: 'sab', CAR: 'car' };
 /* ---- pacotes de conteúdo ---- */
 const PACKS = {
   phb24: 'Livro do Jogador 2024',
@@ -128,8 +128,8 @@ const PACKS = {
   fan14: 'Runeterra e DMs Guild (homebrew)'
 };
 /* oficial, teste (Unearthed Arcana) ou homebrew: tudo que não estiver nas duas primeiras listas é homebrew */
-const OF24 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'lw24', 'pl24'],
-  OF14 = [
+const PACOTES_2024 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'lw24', 'pl24'],
+  PACOTES_2014 = [
     'xge',
     'tce',
     'vgm',
@@ -154,7 +154,7 @@ const OF24 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'lw24', 'p
     'avt',
     'dmo'
   ],
-  UAP = ['mi', 'uat', 'psa'];
+  PACOTES_DE_TESTE = ['mi', 'uat', 'psa'];
 const SELO = {
   of: ['Oficial', 'Publicado pela Wizards of the Coast'],
   ua: ['Teste (UA)', 'Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],
@@ -163,7 +163,11 @@ const SELO = {
 const baseP = p => (PACKS[p] && /14$/.test(p) && p !== 'phb14' ? p.slice(0, -2) : p);
 const seloDe = pk => {
   const p = baseP(pk || 'phb24');
-  return ['phb24', 'phb14', 'phb', 'dmg'].includes(p) || OF24.includes(p) || OF14.includes(p) ? 'of' : UAP.includes(p) ? 'ua' : 'hb';
+  return ['phb24', 'phb14', 'phb', 'dmg'].includes(p) || PACOTES_2024.includes(p) || PACOTES_2014.includes(p)
+    ? 'of'
+    : PACOTES_DE_TESTE.includes(p)
+      ? 'ua'
+      : 'hb';
 };
 const seloHTML = pk => {
   if (/^sw5e/.test(pk || '')) return ''; /* na ficha de SW5e todo o conteúdo é do SW5e: sem selo de livro */
@@ -177,7 +181,7 @@ const livroTag = (pk, o) =>
     ? ''
     : pk === 'hb'
       ? ''
-      : ' · ' + livroN(pk) + (OF14.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(PACKS[pk]) ? ' (2014)' : '');
+      : ' · ' + livroN(pk) + (PACOTES_2014.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(PACKS[pk]) ? ' (2014)' : '');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
 const optsSelo = (L, sel, o) => {
   /* ficha de SW5e: só há o conteúdo do SW5e, sem os grupos do D&D; com o conteúdo expandido ligado, cada pacote vira um grupo */
@@ -213,7 +217,7 @@ const optsSelo = (L, sel, o) => {
     )
     .join('');
 };
-const P14 = window.PHB14;
+const PHB_2014 = window.PHB14;
 /* o que muda em 2014 no tempo, alcance, duração, concentração e dados (conferido com o SRD 5.1) */
 Object.entries({
   'toque arrepiante': { a: '36 m', dur: '1 rodada' },
@@ -277,12 +281,12 @@ Object.entries({
   'palavra de poder: curar': { a: 'Toque' },
   'destruição abrasadora': { conc: true }
 }).forEach(([k, v]) => {
-  P14.MAG[k] = { ...P14.MAG[k], ...v };
+  PHB_2014.MAG[k] = { ...PHB_2014.MAG[k], ...v };
 });
-const SPT = o => (o && o.sis === '2014' ? P14.RACAS : SP),
-  BGT = o => (o && o.sis === '2014' ? P14.BGS : BG);
-const maxL = o => ((o.packs || []).some(p => p === 'ep' || p === 'ep14') ? 30 : 20);
-const trOf = o => {
+const especiesDaEdicao = o => (o && o.sis === '2014' ? PHB_2014.RACAS : ESPECIES),
+  antecedentesDaEdicao = o => (o && o.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES);
+const nivelMaximo = o => ((o.packs || []).some(p => p === 'ep' || p === 'ep14') ? 30 : 20);
+const tracosDe = o => {
   const T = window.TRACOS || {},
     t = (o.sis === '2014' && T[o.especie + '_14']) || T[o.especie] || null,
     q = t && t.esc && o.espEsc && t.esc.op[o.espEsc],
@@ -300,15 +304,15 @@ const trOf = o => {
   );
 };
 const espMag = (f, m, c) => {
-  const d = MG.porNome[m.n.toLowerCase()];
+  const d = MAGIAS_DND.porNome[m.n.toLowerCase()];
   if (!d) return null;
-  const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: defCls(f, c), tag: spOf(f).n, livre: true };
+  const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: defCls(f, c), tag: especieDe(f).n, livre: true };
   if (m.ab) o.ab = m.ab;
   if (m.u !== 'vontade' && d.nv > 0) o.usos = { max: m.u === 'pb' ? c.pb : 1, u: 0, r: m.u === 'pb' ? 'longo' : m.u };
   return o;
 };
-const spOf = o => SPT(o)[o.especie] || { n: '?', m: 9 },
-  bgOf = o => (o.bg === 'custom' ? bgCus(o) : BGT(o)[o.bg] || { n: '?', sk: [] });
+const especieDe = o => especiesDaEdicao(o)[o.especie] || { n: '?', m: 9 },
+  antecedenteDe = o => (o.bg === 'custom' ? bgCus(o) : antecedentesDaEdicao(o)[o.bg] || { n: '?', sk: [] });
 function bgCus(o) {
   const c = o.bgc || {};
   return {
@@ -321,13 +325,13 @@ function bgCus(o) {
 }
 const optsBg = (o, sel) =>
   optsSelo(
-    Object.entries(BGT(o)).filter(([k, v]) => spOk(o, v) || k === sel),
+    Object.entries(antecedentesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
     sel,
     o
   ) + `<option value="custom"${sel === 'custom' ? ' selected' : ''}>✎ Personalizado</option>`;
 const OPC = [
-  ...OF24,
-  ...OF14,
+  ...PACOTES_2024,
+  ...PACOTES_2014,
   'uat',
   'psa',
   'crm',
@@ -359,12 +363,12 @@ function loadPack(P) {
   if (!P) return;
   const ad = P.nativo2024 ? l => l : l => (l < 3 ? 3 : l);
   for (const cl in P.sub) {
-    R.SUB[cl] = R.SUB[cl] || {};
+    REGRAS_DND.SUB[cl] = REGRAS_DND.SUB[cl] || {};
     for (const k in P.sub[cl]) {
       const s = P.sub[cl][k];
       const fx = s.fx ? JSON.parse(JSON.stringify(s.fx)) : null;
       if (fx) for (const q in fx) if (Array.isArray(fx[q])) fx[q][0] = ad(fx[q][0]);
-      R.SUB[cl][P.id + '_' + k] = {
+      REGRAS_DND.SUB[cl][P.id + '_' + k] = {
         n: s.n,
         pk: P.id,
         fx,
@@ -384,14 +388,14 @@ function loadPack(P) {
 }
 [window.PACK_XGE, window.PACK_TCE, window.PACK_YAN, window.PACK_BR].forEach(loadPack);
 loadPack({ ...window.PACK_BR, id: 'br14', nativo2024: true });
-loadPack({ id: 'phb14', nativo2024: true, sub: P14.SUB });
+loadPack({ id: 'phb14', nativo2024: true, sub: PHB_2014.SUB });
 [window.PACK_XGE, window.PACK_TCE].forEach(P => P && loadPack({ ...P, id: P.id + '14', nativo2024: true }));
 
-for (const k in P14.TAL) TL.T[k] = { ...P14.TAL[k], pk: 'phb14' };
+for (const k in PHB_2014.TAL) TALENTOS_E_ITENS.T[k] = { ...PHB_2014.TAL[k], pk: 'phb14' };
 const spDef = (f, n) => {
   const k = String(n).toLowerCase(),
-    d = MG.porNome[k],
-    o = f && f.sis === '2014' && P14.MAG[k];
+    d = MAGIAS_DND.porNome[k],
+    o = f && f.sis === '2014' && PHB_2014.MAG[k];
   if (!d && f && f.magias) {
     const sp = f.magias.find(x => x.def && String(x.nome).toLowerCase() === k);
     if (sp)
@@ -423,7 +427,7 @@ const allowedDnd = f =>
   );
 const allowed = f =>
   ehSw(f) ? new Set(['sw5e', 'sw5e_hb', ...((f && f.packs) || []).filter(ehPacoteSw)]) : new Set([...allowedDnd(f)].filter(p => !ehPacoteSw(p)));
-const okPk = (f, x, lax) => {
+const pacoteLiberado = (f, x, lax) => {
   const pk = (x && x.pk) || 'phb24';
   if (ehSw(f) || ehPacoteSw(pk)) return allowed(f).has(pk);
   if (lax) {
@@ -434,6 +438,6 @@ const okPk = (f, x, lax) => {
   return allowed(f).has(pk);
 };
 /* conteúdo da Oficina (homebrew): o do D&D tem pk 'hb'; o criado na Oficina do SW5e tem pk 'sw5e_hb' (entra só nas fichas de SW5e,
-   pelo okPk, como os outros pacotes do SW5e). Ver pkHb em 50-oficina/010-homebrew-dados.js. */
-const okHb = (f, x) => !!x && x.pk === 'hb' && !ehSw(f);
+   pelo pacoteLiberado, como os outros pacotes do SW5e). Ver pkHb em 50-oficina/010-homebrew-dados.js. */
+const homebrewLiberado = (f, x) => !!x && x.pk === 'hb' && !ehSw(f);
 const ehPkHb = pk => pk === 'hb' || pk === 'sw5e_hb';

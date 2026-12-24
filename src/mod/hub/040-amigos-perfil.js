@@ -120,18 +120,18 @@ function quandoVisto(visto) {
 
 /* o próprio perfil: cria na primeira vez, com o nome da conta e os sistemas em que a pessoa tem fichas */
 async function carregaPerfil() {
-  if (!SB || !SBuser || amigos.perfil !== undefined) return;
+  if (!SUPABASE || !usuarioLogado || amigos.perfil !== undefined) return;
   amigos.perfil = null; // carregando: não pede de novo a cada desenho
   try {
     const colunas = 'user_id,nome,foto,frase,sistemas,papel,msg_de,criado';
-    const eu = SBuser.id;
+    const eu = usuarioLogado.id;
     const dados = r => (r && !r.error ? r.data : null);
     // tudo o que o bloco Amigos precisa sai junto: cada pedido espera só a rede, não o anterior
     const [perfil, codigo, status, medalhas] = await Promise.all([
-      SB.from('perfis').select(colunas).eq('user_id', eu).maybeSingle(),
-      SB.rpc('meu_codigo').then(dados, () => null), // o código de amizade só sai pela função do banco
-      SB.rpc('meu_status').then(dados, () => null), // online, ausente ou invisível: só a própria pessoa lê
-      SB.rpc('medalhas_de', { p_user: eu }).then(dados, () => null),
+      SUPABASE.from('perfis').select(colunas).eq('user_id', eu).maybeSingle(),
+      SUPABASE.rpc('meu_codigo').then(dados, () => null), // o código de amizade só sai pela função do banco
+      SUPABASE.rpc('meu_status').then(dados, () => null), // online, ausente ou invisível: só a própria pessoa lê
+      SUPABASE.rpc('medalhas_de', { p_user: eu }).then(dados, () => null),
       carregaAmigos(false) // amigos, conversas e mesas abertas, ao mesmo tempo
     ]);
     let resposta = perfil;
@@ -141,11 +141,11 @@ async function carregaPerfil() {
       const sistemas = Object.entries(hubFichasPorSistema())
         .filter(([, n]) => n > 0)
         .map(([s]) => s);
-      resposta = await SB.from('perfis')
-        .insert({ nome: (nickDe(SBuser) || 'Aventureiro').slice(0, 40), sistemas })
+      resposta = await SUPABASE.from('perfis')
+        .insert({ nome: (nickDe(usuarioLogado) || 'Aventureiro').slice(0, 40), sistemas })
         .select(colunas)
         .single();
-      meuCodigo = await SB.rpc('meu_codigo').then(dados, () => null);
+      meuCodigo = await SUPABASE.rpc('meu_codigo').then(dados, () => null);
     }
     if (!resposta || resposta.error || !resposta.data) throw new Error('sem perfil');
     if (!meuCodigo) throw new Error('sem código');
@@ -165,7 +165,7 @@ async function carregaPerfil() {
 /* amigos, conversas (060-mensagens.js) e mesas abertas (070-mesas-abertas.js), pedidos juntos.
    redesenha = false quando quem chamou (carregaPerfil) redesenha depois */
 async function carregaAmigos(redesenha = true) {
-  const [resposta] = await Promise.all([SB.rpc('meus_amigos'), carregaConversas(), carregaVitrine()]);
+  const [resposta] = await Promise.all([SUPABASE.rpc('meus_amigos'), carregaConversas(), carregaVitrine()]);
   amigos.lista = resposta.error ? [] : resposta.data || [];
   if (!redesenha) return;
   escutaMensagens();
@@ -176,7 +176,7 @@ function ligaVisto() {
   if (amigos.vistoLigado) return;
   amigos.vistoLigado = true;
   // o construtor de pedidos do Supabase só envia no then: sem ele, nada sai
-  const marca = () => !document.hidden && SB && SBuser && SB.rpc('marca_visto').then(() => {});
+  const marca = () => !document.hidden && SUPABASE && usuarioLogado && SUPABASE.rpc('marca_visto').then(() => {});
   marca();
   setInterval(marca, 120000);
   setInterval(() => view === 'hub' && amigos.perfil && carregaAmigos(), 60000);
@@ -185,7 +185,7 @@ function ligaVisto() {
 /* ---------- bloco "Amigos" da página principal ---------- */
 
 function amigosHTML() {
-  if (!SB || !SBuser)
+  if (!SUPABASE || !usuarioLogado)
     return '<section class="hubVidro hubSecao"><h2>Amigos</h2><p>Entre na sua conta para adicionar amigos e ver quem está online.</p></section>';
   if (amigos.erro) return `<section class="hubVidro hubSecao"><h2>Amigos</h2><p>${esc(amigos.erro)}</p></section>`;
   if (!amigos.perfil || amigos.lista === null) {
@@ -273,16 +273,16 @@ function minhasMedalhasHTML() {
 }
 
 async function abrePerfil(userId) {
-  const resposta = await SB.from('perfis').select('user_id,nome,foto,frase,sistemas,papel,msg_de,criado').eq('user_id', userId).maybeSingle();
+  const resposta = await SUPABASE.from('perfis').select('user_id,nome,foto,frase,sistemas,papel,msg_de,criado').eq('user_id', userId).maybeSingle();
   const pessoa = resposta.data;
   if (!pessoa) return avisoHub('Esse perfil não está disponível.');
-  const medalhas = (await SB.rpc('medalhas_de', { p_user: userId })).data || [];
+  const medalhas = (await SUPABASE.rpc('medalhas_de', { p_user: userId })).data || [];
   const amizade = (amigos.lista || []).find(a => a.user_id === userId);
-  const sou = userId === SBuser.id;
+  const sou = userId === usuarioLogado.id;
   // o código só sai para amigo aceito (codigo_do_amigo, banco/2026-12-23_codigo_do_amigo.sql); sem a função, o perfil abre sem ele
   const codigo =
     !sou && amizade && amizade.estado === 'aceito'
-      ? await SB.rpc('codigo_do_amigo', { p_outro: userId }).then(
+      ? await SUPABASE.rpc('codigo_do_amigo', { p_outro: userId }).then(
           r => (r && !r.error && r.data) || '',
           () => ''
         )
@@ -348,7 +348,7 @@ async function salvaPerfil() {
     papel: $('#pf-papel').value || null,
     msg_de: $('#pf-msg').value
   };
-  const resposta = await SB.from('perfis').update(mudanca).eq('user_id', SBuser.id);
+  const resposta = await SUPABASE.from('perfis').update(mudanca).eq('user_id', usuarioLogado.id);
   if (resposta.error) return ($('#pf-aviso').textContent = 'Não deu para salvar. Confira a conexão e tente de novo.');
   Object.assign(amigos.perfil, mudanca);
   closeModal();
@@ -368,7 +368,7 @@ async function pedeAmizade() {
   const aviso = $('#am-aviso');
   if (!codigo) return (aviso.textContent = 'Cole o código de amizade, no formato FORJA-XXXXXX.');
   aviso.textContent = 'Procurando…';
-  const resposta = await SB.rpc('pedir_amizade', { p_codigo: codigo });
+  const resposta = await SUPABASE.rpc('pedir_amizade', { p_codigo: codigo });
   if (resposta.error) return (aviso.textContent = resposta.error.message || 'Não deu para enviar o pedido.');
   closeModal();
   avisoHub(RESPOSTA_PEDIDO[resposta.data] || 'Pronto.');
@@ -389,11 +389,11 @@ Object.assign(act, {
     pedeAmizade();
   },
   async amizaderesponde(b) {
-    await SB.rpc('responder_amizade', { p_de: b.dataset.v, p_aceita: b.dataset.k === '1' });
+    await SUPABASE.rpc('responder_amizade', { p_de: b.dataset.v, p_aceita: b.dataset.k === '1' });
     carregaAmigos();
   },
   async amizadedesfaz(b) {
-    await SB.rpc('desfazer_amizade', { p_outro: b.dataset.v });
+    await SUPABASE.rpc('desfazer_amizade', { p_outro: b.dataset.v });
     closeModal();
     carregaAmigos();
   },
@@ -415,7 +415,7 @@ Object.assign(act, {
     const antes = amigos.perfil.status;
     amigos.perfil.status = status;
     desenhaHub();
-    const resposta = await SB.from('perfis').update({ status }).eq('user_id', SBuser.id);
+    const resposta = await SUPABASE.from('perfis').update({ status }).eq('user_id', usuarioLogado.id);
     if (resposta.error) {
       amigos.perfil.status = antes;
       desenhaHub();
@@ -442,7 +442,7 @@ Object.assign(act, {
     );
   },
   async perfilbloqueiasim(b) {
-    await SB.rpc('bloquear', { p_outro: b.dataset.v });
+    await SUPABASE.rpc('bloquear', { p_outro: b.dataset.v });
     closeModal();
     avisoHub('Bloqueado.');
     carregaAmigos();
@@ -458,7 +458,7 @@ Object.assign(act, {
   async perfildenunciasim(b) {
     const motivo = $('#dn-tx').value.trim();
     if (motivo.length < 5) return ($('#dn-aviso').textContent = 'Escreva um pouco mais sobre o que aconteceu.');
-    const resposta = await SB.from('denuncias').insert({ alvo: b.dataset.v, tipo: 'perfil', motivo });
+    const resposta = await SUPABASE.from('denuncias').insert({ alvo: b.dataset.v, tipo: 'perfil', motivo });
     if (resposta.error) return ($('#dn-aviso').textContent = 'Não deu para enviar agora.');
     closeModal();
     avisoHub('Denúncia enviada. Obrigado por avisar.');

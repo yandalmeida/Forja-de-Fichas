@@ -26,7 +26,7 @@ function renderTomo() {
 /* exported tmFicha */
 /* ficha de um personagem só com classe, nível e atributos iguais: usada para mostrar a evolução da classe no Tomo e nos testes */
 function tmFicha(c, n, sk, ed, v) {
-  const a = Object.fromEntries(A.map(k => [k, v]));
+  const a = Object.fromEntries(ATRIBUTOS.map(k => [k, v]));
   const f = norm({
     ...draftF({ ...newDraft(), sis: '20' + ed }),
     id: '_tm',

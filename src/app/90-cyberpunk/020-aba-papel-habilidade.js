@@ -42,7 +42,7 @@ function cpNetMesaCard() {
     `<div class="card cpnetmc"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
  <div>` +
     (`<b>⚡ NET</b><div class="mute" style="font-size:13px">` +
-      (SES.souMestre ? 'Monte as arquiteturas que os netrunners vão invadir.' : 'Conecte numa arquitetura e invada andar por andar.') +
+      (SESSAO.souMestre ? 'Monte as arquiteturas que os netrunners vão invadir.' : 'Conecte numa arquitetura e invada andar por andar.') +
       `</div>`) +
     `</div>
  <button class="btn pri" data-a="cpNetMesa">Abrir a NET</button></div></div>`

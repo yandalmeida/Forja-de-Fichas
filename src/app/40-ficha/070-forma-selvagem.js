@@ -1,5 +1,5 @@
 /* ================= FORMA SELVAGEM (Guia de Bestas) ================= */
-const NDT = n => (n === 0.125 ? '1/8' : n === 0.25 ? '1/4' : n === 0.5 ? '1/2' : String(n));
+const textoDoDesafio = n => (n === 0.125 ? '1/8' : n === 0.25 ? '1/4' : n === 0.5 ? '1/2' : String(n));
 /* Forma Selvagem no mapa: o token ganha o nome e o tamanho da fera (usa o mesmo caminho das transformações) */
 function formaLim(f) {
   const cl = f.classes.find(x => x.c === 'druida');
@@ -20,9 +20,9 @@ function formaHTML(f, c) {
   const fm = f.forma && B[f.forma.i];
   const sel = f.formaSel != null ? +f.formaSel : fm ? f.forma.i : -1,
     b = B[sel];
-  const mod = v => sg(Math.floor((v - 10) / 2));
+  const mod = v => comSinal(Math.floor((v - 10) / 2));
   const bloco = b
-    ? `<div class="card" style="padding:12px;margin-top:10px"><b>${esc(b[0])}</b> <span class="mute" style="font-size:14px">${b[1]} · ND ${NDT(b[2])}</span>
+    ? `<div class="card" style="padding:12px;margin-top:10px"><b>${esc(b[0])}</b> <span class="mute" style="font-size:14px">${b[1]} · ND ${textoDoDesafio(b[2])}</span>
 ` +
       `  <div class="mini" style="margin-top:8px">` +
       `<div class="stat"><small>CA</small><b>${b[3]}</b></div><div class="stat"><small>PV</small><b>${b[4]}</b>` +
@@ -36,7 +36,7 @@ function formaHTML(f, c) {
           .map((a, j) => {
             const [nm, bo, dm] = a.split('|');
             return (
-              `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(nm)}</b><small class="mute" style="display:block">${sg(+bo)} ·` +
+              `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(nm)}</b><small class="mute" style="display:block">${comSinal(+bo)} ·` +
               ` ${esc(dm)}</small>` +
               `</div><button class="btn sm pri" data-a="bestatk" data-v="${sel}" data-k="${j}">Atacar</button></div>`
             );
@@ -58,7 +58,7 @@ function formaHTML(f, c) {
     (fm ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(fm[0])}</span>` : '') +
     `</h3>
 ` +
-    (` <p class="mute" style="font-size:14px;margin-top:0">Até ND ${NDT(L.nd)}${L.voo ? '' : ', sem voo'}${L.nat ? '' : ', sem natação'}` +
+    (` <p class="mute" style="font-size:14px;margin-top:0">Até ND ${textoDoDesafio(L.nd)}${L.voo ? '' : ', sem voo'}${L.nat ? '' : ', sem natação'}` +
       `${L.lua ? ' (Círculo da Lua)' : ''}.`) +
     (` ` +
       (f.sis === '2014'
@@ -77,7 +77,7 @@ function formaHTML(f, c) {
     (`<select id="formasel" data-formasel><option value="">— escolher —</option>` +
       B.map((x, i) =>
         ok(x)
-          ? `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(x[0])} · ND ${NDT(x[2])}${x[7] ? ' · voo' : ''}${x[8] ? ' · natação' : ''}</option>`
+          ? `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(x[0])} · ND ${textoDoDesafio(x[2])}${x[7] ? ' · voo' : ''}${x[8] ? ' · natação' : ''}</option>`
           : ''
       ).join('') +
       `</select>${bloco}</div>`)

@@ -78,7 +78,7 @@ function invFormaHTML(k, lv, nome) {
 async function invCria(f, lv, k, forma, nome) {
   const eu = aoeMeuTok(),
     D = INV_MAG[k];
-  if (!SES || !eu || !D || MP.v2 === false || sesCpr(SES) || !$('#mapa')) return;
+  if (!SESSAO || !eu || !D || MAPA.v2 === false || sesCpr(SESSAO) || !$('#mapa')) return;
   lv = Math.max(D.nv, +lv || D.nv);
   if (!forma || !D.formas[forma]) {
     setTimeout(() => modal(invFormaHTML(k, lv, nome || k)), 80);
@@ -93,11 +93,11 @@ async function invCria(f, lv, k, forma, nome) {
   const m = invMon(k, forma, lv, st),
     c = mpCel(),
     tam = MP_TAMV[m.tam] || 1,
-    x = Math.max(0, Math.min(mpW(), eu.x + ((tam + (+eu.tam || 1)) / 2) * c)),
+    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+eu.tam || 1)) / 2) * c)),
     y = eu.y,
     mag = nome || k;
   const dd = { mon: m, hp: m.pv, max: m.pv, ca: m.ca, temp: 0, cond: [], pub: true, invDe: f.id, invMag: mag, invSrc: eu.id, ts: Date.now() };
-  const velho = [...MP.toks.values()].find(t => t.dados && t.dados.invSrc === eu.id && t.dados.invMag === mag && mpPode(t));
+  const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.invSrc === eu.id && t.dados.invMag === mag && mpPode(t));
   if (velho) {
     const q = { x, y, tam };
     mpSnap(q);
@@ -107,7 +107,7 @@ async function invCria(f, lv, k, forma, nome) {
     await mpDadosSalva(velho, dd);
   } else if (
     !(await mpNovoTok({
-      dono: SBuser.id,
+      dono: usuarioLogado.id,
       nome: m.nome + ' de ' + (f.nome || '?'),
       cor: '#7c5cbf',
       img: tkaMon(m),
@@ -136,23 +136,23 @@ async function invCria(f, lv, k, forma, nome) {
 /* em combate, o espírito entra na iniciativa logo depois de quem conjurou (mesmo valor, desempate um pouco menor) */
 function invIni(eu, mag) {
   if (!iniLigada()) return;
-  const t = [...MP.toks.values()].find(x => x.dados && x.dados.invSrc === eu.id && x.dados.invMag === mag);
+  const t = [...MAPA.toks.values()].find(x => x.dados && x.dados.invSrc === eu.id && x.dados.invMag === mag);
   if (!t) return;
   const E_ = iniEnts();
   if (E_.some(e => entTem(e, t))) return;
-  const meu = E_.find(e => e.dados.u === SBuser.id || e.dados.tok === eu.id);
+  const meu = E_.find(e => e.dados.u === usuarioLogado.id || e.dados.tok === eu.id);
   if (!meu) return;
   moSalva({
-    id: 'ie-' + SES.id + '-' + t.id,
+    id: 'ie-' + SESSAO.id + '-' + t.id,
     tipo: 'ie',
-    dono: SBuser.id,
+    dono: usuarioLogado.id,
     dados: { n: nomeVisto(t), v: +meu.dados.v || 0, d: (+meu.dados.d || 0) - 0.5, tok: t.id }
   });
 }
 /* some quando a concentração acaba ou quando chega a 0 PV (chamado por concMinha) */
 function invVigia(mt, f) {
-  if (!mt || !f || !MP.toks) return;
-  const fora = [...MP.toks.values()].filter(t => {
+  if (!mt || !f || !MAPA.toks) return;
+  const fora = [...MAPA.toks.values()].filter(t => {
     const d = t.dados || {};
     return d.invSrc === mt.id && d.invMag && mpPode(t) && Date.now() - (+d.ts || 0) > 3000 && ((f.conc || '') !== d.invMag || (+d.hp || 0) <= 0);
   });
@@ -193,7 +193,7 @@ const COMPANHEIROS = {
 };
 function companheiroMon(f, c, tipo) {
   const D = COMPANHEIROS[tipo],
-    n = nvCl(f, 'patrulheiro'),
+    n = nivelNaClasse(f, 'patrulheiro'),
     sab = c.m.sab,
     pv = (D.pv || 5) + (D.pv || 5) * n,
     atk = c.pb + sab,
@@ -256,18 +256,18 @@ function companheiroHTML(f, c) {
 }
 async function companheiroCria(f, tipo) {
   const eu = aoeMeuTok();
-  if (!SES || !eu || !$('#mapa')) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa para chamar o companheiro.');
+  if (!SESSAO || !eu || !$('#mapa')) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa para chamar o companheiro.');
   const c = calc(f),
     m = companheiroMon(f, c, tipo),
     cel = mpCel(),
-    x = Math.max(0, Math.min(mpW(), eu.x + cel)),
+    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + cel)),
     y = eu.y;
   const dd = { mon: m, hp: m.pv, max: m.pv, ca: m.ca, temp: 0, cond: [], pub: true, compDe: f.id, compSrc: eu.id, ts: Date.now() };
-  const velho = [...MP.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && mpPode(t));
+  const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && mpPode(t));
   if (velho) await mpDadosSalva(velho, dd);
   else if (
     !(await mpNovoTok({
-      dono: SBuser.id,
+      dono: usuarioLogado.id,
       nome: m.nome + ' de ' + (f.nome || '?'),
       cor: '#3f8f4f',
       img: tkaMon(m),
@@ -287,12 +287,12 @@ async function companheiroCria(f, tipo) {
    (no 11º, Fúria Bestial: a ficha dela tem Ataques Múltiplos, então o golpe vale duas vezes na mesma ação). ---- */
 function companheiroDoMeuToken() {
   const eu = aoeMeuTok();
-  return eu ? [...MP.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && mpPode(t)) : null;
+  return eu ? [...MAPA.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && mpPode(t)) : null;
 }
 function companheiroComanda() {
   const eu = aoeMeuTok(),
     fera = companheiroDoMeuToken();
-  if (!SES || !eu) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
+  if (!SESSAO || !eu) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
   if (!fera) return sesAvisoTxt('Chame o companheiro primeiro (botão Companheiro).');
   ecoPede('bo', g => {
     ecoGasta(g, eu);
@@ -304,7 +304,7 @@ function abreAtaqueDoToken(t, i) {
   const mon = (t.dados || {}).mon;
   if (!mon || !(mon.ac || [])[i]) return;
   MONX['tk_' + t.id] = { ...MON0(), ...mon, id: 'tk_' + t.id, nome: nomeVisto(t) };
-  if (!MP.alvos || !MP.alvos.size) sesAvisoTxt('🌿 ' + nomeVisto(t) + ': marque o alvo (🎯) e use o ataque no card dela.');
+  if (!MAPA.alvos || !MAPA.alvos.size) sesAvisoTxt('🌿 ' + nomeVisto(t) + ': marque o alvo (🎯) e use o ataque no card dela.');
   else act.monatk({ dataset: { id: 'tk_' + t.id, g: 'ac', i: String(i) } });
 }
 
@@ -371,7 +371,7 @@ function animarObjetosStats(f, nome) {
 }
 async function animarObjetosCria(f, lv, nome, quantos) {
   const eu = aoeMeuTok();
-  if (!SES || !eu || !$('#mapa')) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
+  if (!SESSAO || !eu || !$('#mapa')) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
   const st = animarObjetosStats(f, nome),
     limite = Math.max(1, +st.md || 1),
     custo = Object.entries(quantos).reduce((s, [k, n]) => s + OBJETOS_ANIMADOS[k].custo * n, 0);
@@ -387,12 +387,12 @@ async function animarObjetosCria(f, lv, nome, quantos) {
         q = { x: eu.x + Math.cos(angulo) * c * (1 + tam / 2), y: eu.y + Math.sin(angulo) * c * (1 + tam / 2), tam };
       mpSnap(q);
       await mpNovoTok({
-        dono: SBuser.id,
+        dono: usuarioLogado.id,
         nome: m.nome + ' de ' + (f.nome || '?'),
         cor: '#8a6d3b',
         img: tkaMon(m),
         tam,
-        x: Math.max(0, Math.min(mpW(), q.x)),
+        x: Math.max(0, Math.min(larguraDoMapa(), q.x)),
         y: Math.max(0, q.y),
         dados: {
           mon: m,

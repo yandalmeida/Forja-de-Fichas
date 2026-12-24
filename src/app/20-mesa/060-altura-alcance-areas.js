@@ -8,16 +8,16 @@ const tokQuad = (a, b) => {
     A_ = altDe(a),
     B_ = altDe(b);
   if (A_ === B_) return h;
-  return Math.max(h, Math.ceil(Math.abs(A_ - B_) / (+mpG().m || 1.5) - 0.01) - Math.max(1, +(A_ < B_ ? a : b).tam || 1) + 1);
+  return Math.max(h, Math.ceil(Math.abs(A_ - B_) / (+gradeDoMapa().m || 1.5) - 0.01) - Math.max(1, +(A_ < B_ ? a : b).tam || 1) + 1);
 };
-const tokMetros = (a, b) => tokQuad(a, b) * (+mpG().m || 1.5);
+const tokMetros = (a, b) => tokQuad(a, b) * (+gradeDoMapa().m || 1.5);
 function rodada1() {
   const I = iniObj();
   return !!(I && I.dados && I.dados.on && (+I.dados.r || 1) === 1);
 }
 function vanTeste(t, tipo, at) {
   const o = { v: [], d: [], pen: 0, falha: '', dd: [] };
-  if (!SES || !t) return o;
+  if (!SESSAO || !t) return o;
   if (tipo === 'sv')
     efsDe(t).forEach(e => {
       if (e.ds) o.dd.push([e.ds, e.n]);
@@ -26,7 +26,7 @@ function vanTeste(t, tipo, at) {
     efsDe(t).forEach(e => {
       if (e.dk) o.dd.push([e.dk, e.n]); // dado nos testes (Orientação)
     });
-  if (!cbOn('van')) return o;
+  if (!regraLigada('van')) return o;
   const L = condDe(t),
     r14 = regraDe(t) === '2014',
     x = exaDe(t);
@@ -134,7 +134,7 @@ const efNum = e =>
         e.bi)
     ),
   efTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efNum(e)));
-const efSalva0 = t => (t && cbOn('efx') ? efsDe(t).find(e => e.dw) : null),
+const efSalva0 = t => (t && regraLigada('efx') ? efsDe(t).find(e => e.dw) : null),
   efSalvou = (t, e) => {
     setTimeout(() => efTira(t.id, [e.id]), 0);
     sesAvisoTxt('🛡 ' + esc(e.n) + ': ' + esc(mpInfo(t).nome) + ' fica com 1 PV.');
@@ -174,7 +174,7 @@ function condImuTx(n, tx, fur) {
 const CIF = {};
 function condImuFicha(f) {
   const fur = !!(f.dmgX || {}).furia,
-    lv = nvF(f),
+    lv = nivelDaFicha(f),
     k = (f.updatedAt || 0) + '|' + lv + '|' + f.especie + fur + (f.tl || []).length + (f.feats || []).length;
   if (CIF[f.id] && CIF[f.id].k === k) return CIF[f.id].v;
   const v = {},
@@ -183,12 +183,12 @@ function condImuFicha(f) {
         if (!v[c]) v[c] = n;
       });
   try {
-    ((trOf(f) || {}).tr || []).forEach(x => {
-      if (!(x[2] > lv) && !feDe(f, 'e:' + f.especie + ':' + x[0]).off) p(condImuTx(x[0], x[1], fur));
+    ((tracosDe(f) || {}).tr || []).forEach(x => {
+      if (!(x[2] > lv) && !edicaoDaCaracteristica(f, 'e:' + f.especie + ':' + x[0]).off) p(condImuTx(x[0], x[1], fur));
     });
     feitosDe(f).forEach(x => p(condImuTx(x.n, x.t, fur)));
     (f.tl || []).forEach(x => {
-      const d = TL.T[x.k] || {};
+      const d = TALENTOS_E_ITENS.T[x.k] || {};
       p(condImuTx(d.n || x.n, d.r, fur));
     });
   } catch (e) {}
@@ -196,7 +196,7 @@ function condImuFicha(f) {
   return v;
 }
 function efAtacou(a, alvos, mag) {
-  if (!SES || !cbOn('efx')) return;
+  if (!SESSAO || !regraLigada('efx')) return;
   if (a) {
     const s = efsDe(a).filter(e => e.atk === 2 || (e.atk === 1 && !mag));
     if (s.length) {
@@ -375,10 +375,10 @@ const MAG_OP = {
     }
   }
 };
-const magOp = d => (SES && cbOn('efx') && d ? MAG_OP[String(d.n || '').toLowerCase()] : null);
+const magOp = d => (SESSAO && regraLigada('efx') && d ? MAG_OP[String(d.n || '').toLowerCase()] : null);
 function efMagia(f, d, sp) {
   if (d && d.ef && (d.ef.cond || []).length) return d.ef;
-  if (!SES || !cbOn('efx')) return d && d.ef;
+  if (!SESSAO || !regraLigada('efx')) return d && d.ef;
   const p0 = EF_MAG[String((d && d.n) || sp.nome || '').toLowerCase()],
     O_ = MAG_OP[String((d && d.n) || sp.nome || '').toLowerCase()],
     o_ = O_ && (O_.op[d && d.tpE] || Object.values(O_.op)[0]),
@@ -394,7 +394,7 @@ function efDur(s) {
   return { n: +m[1] * { r: 1, m: 10, h: 600 }[m[2][0].toLowerCase()], q: 'ini', anc: 'src' };
 }
 function efMolde(ef, d, sp, st, kind) {
-  if (!ef || !cbOn('efx')) return null;
+  if (!ef || !regraLigada('efx')) return null;
   const mt = aoeMeuTok(),
     M = { src: mt ? mt.id : null, ...(ef.dur || efDur(d && d.dur) || {}) };
   if (d && d.conc && !ef.semConc && !ef.dur) {
@@ -441,6 +441,7 @@ function efMolde(ef, d, sp, st, kind) {
   });
   if (ef.san) M.san = st.dc;
   if (ef.per) M.per = ef.per.md ? { ...ef.per, e: String(Math.max(1, +st.md || 1)) } : ef.per;
-  if (ef.rep && (ef.repAt || SVN[kind])) M.rep = { at: ef.repAt || SVN[kind], cd: st.dc, q: 'fim', ...(ef.falha ? { falha: ef.falha } : {}) };
+  if (ef.rep && (ef.repAt || ATRIBUTO_DA_SIGLA[kind]))
+    M.rep = { at: ef.repAt || ATRIBUTO_DA_SIGLA[kind], cd: st.dc, q: 'fim', ...(ef.falha ? { falha: ef.falha } : {}) };
   return M;
 }

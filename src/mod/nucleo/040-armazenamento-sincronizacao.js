@@ -3,7 +3,7 @@ async function pedirNovaSenha() {
   const msg = $('#cx-msg');
   const email = ((campo && campo.value) || '').trim().toLowerCase();
   if (!msg) return;
-  if (!SB) {
+  if (!SUPABASE) {
     msg.textContent = 'Sem conexão com o servidor. Verifique a internet.';
     return;
   }
@@ -14,7 +14,7 @@ async function pedirNovaSenha() {
   }
   msg.textContent = 'Enviando…';
   try {
-    const r = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    const r = await SUPABASE.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     if (r && r.error) {
       const detalhe = String(r.error.message || r.error.code || '');
       msg.textContent = /security purposes|rate limit|after \d+ seconds/i.test(detalhe)
@@ -31,19 +31,19 @@ async function sairSupa() {
   clearTimeout(pfT);
   await PFenvia().catch(() => {});
   try {
-    await SB.auth.signOut();
+    await SUPABASE.auth.signOut();
   } catch (e) {}
   try {
-    delete PF.foto;
-    delete PF.dono;
-    localStorage.setItem(PF_K, JSON.stringify(PF));
+    delete PERFIL.foto;
+    delete PERFIL.dono;
+    localStorage.setItem(PF_K, JSON.stringify(PERFIL));
     localStorage.removeItem('forja.semconta');
     localStorage.removeItem(SES_K);
   } catch (e) {}
-  SBuser = null;
+  usuarioLogado = null;
   remote = null;
   fichas = {};
-  HB = {};
+  CRIACOES = {};
   persist();
   persistHB();
   injectHB();

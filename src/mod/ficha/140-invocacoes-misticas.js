@@ -2,7 +2,7 @@ function invVer(f) {
   return f.sis === '2014' ? '14' : f.sis === '2024' ? '24' : '*';
 }
 function invPick() {
-  const f = F(),
+  const f = fichaAberta(),
     b = invBruxo(f);
   if (!b) return;
   const n = +b.n,

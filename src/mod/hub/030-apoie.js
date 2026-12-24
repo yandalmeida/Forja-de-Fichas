@@ -1,5 +1,5 @@
 /* ================= APOIE A FORJA: PIX (hub) =================
-   Pix estático, sem valor fixo (a pessoa escolhe quanto no app do banco). O código "copia e cola" segue o padrão BR Code
+   Pix estático, sem valor fixo (a pessoa escolhe quanto no app do banco). O código "copia e cola" segue o padrão BRASAS Code
    do Banco Central; o QR code abaixo foi gerado a partir dele (versão 8, correção M) e desenhado como SVG, sem biblioteca.
    Se a chave mudar, gere os dois de novo (o código termina num CRC16 que depende de tudo antes dele). */
 

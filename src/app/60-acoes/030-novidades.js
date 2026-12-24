@@ -78,10 +78,10 @@ async function renderNov() {
 novPonto();
 /* ---- aviso de versão nova ----
    versao.json acompanha cada publicação; se for mais nova que esta página, oferece recarregar sem forçar */
-const VER = { novo: '', adia: 0, ult: 0, outros: new Map() };
+const VERSAO_NOVA = { novo: '', adia: 0, ult: 0, outros: new Map() };
 async function verConfere() {
-  if (!/^https?:$/.test(location.protocol) || document.hidden || Date.now() - VER.ult < 60000) return;
-  VER.ult = Date.now();
+  if (!/^https?:$/.test(location.protocol) || document.hidden || Date.now() - VERSAO_NOVA.ult < 60000) return;
+  VERSAO_NOVA.ult = Date.now();
   let j;
   try {
     const q = await fetch('versao.json?t=' + Date.now(), { cache: 'no-store' });
@@ -92,13 +92,13 @@ async function verConfere() {
   }
   const v = String((j && j.v) || '');
   if (v > APP_VER) {
-    VER.novo = v;
-    VER.tit = String(j.t || '').slice(0, 80);
+    VERSAO_NOVA.novo = v;
+    VERSAO_NOVA.tit = String(j.t || '').slice(0, 80);
     verMostra();
   }
 }
 function verMostra() {
-  if (!VER.novo || Date.now() < VER.adia) return;
+  if (!VERSAO_NOVA.novo || Date.now() < VERSAO_NOVA.adia) return;
   let b = $('#verBar');
   if (!b) {
     b = document.createElement('div');
@@ -107,29 +107,29 @@ function verMostra() {
     document.body.appendChild(b);
   }
   b.innerHTML =
-    `<span><b>✨ Versão nova${VER.tit ? ': ' + esc(VER.tit) : ' do site'}</b><br><small>` +
-    (SES && iniLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.') +
+    `<span><b>✨ Versão nova${VERSAO_NOVA.tit ? ': ' + esc(VERSAO_NOVA.tit) : ' do site'}</b><br><small>` +
+    (SESSAO && iniLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.') +
     `</small>` +
     `</span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;
   requestAnimationFrame(() => b.classList.add('on'));
 }
 /* na mesa, cada app diz a sua versão; o mestre vê quem está com a página antiga */
 const verDiz = () => {
-  if (SES && SBuser && MP.ch) mpSend('ver', { u: SBuser.id, v: APP_VER });
+  if (SESSAO && usuarioLogado && MAPA.ch) mpSend('ver', { u: usuarioLogado.id, v: APP_VER });
 };
 function verOuve(p) {
   if (!p || !p.u) return;
   const v = String(p.v || '').slice(0, 20),
-    novo = VER.outros.get(p.u) !== v;
-  VER.outros.set(p.u, v);
+    novo = VERSAO_NOVA.outros.get(p.u) !== v;
+  VERSAO_NOVA.outros.set(p.u, v);
   if (v > APP_VER) {
-    VER.ult = 0;
+    VERSAO_NOVA.ult = 0;
     verConfere();
   }
-  if (novo && SES && view === 'sessao' && sesAba === 'mesa') renderSessao(true);
+  if (novo && SESSAO && view === 'sessao' && sesAba === 'mesa') renderSessao(true);
 }
 const verAntigo = u => {
-  const v = VER.outros.get(u);
+  const v = VERSAO_NOVA.outros.get(u);
   return !!v && v < APP_VER;
 };
 setTimeout(verConfere, 15000);
@@ -145,24 +145,24 @@ document.addEventListener('visibilitychange', () => {
     }, 800);
 });
 window.__forja = {
-  F: () => F(),
+  F: () => fichaAberta(),
   calc: x => calc(x),
   get fichas() {
     return fichas;
   },
-  MP,
-  MO,
-  CB,
+  MP: MAPA,
+  MO: OBJETOS_DA_MESA,
+  CB: COMBATE,
   danoAplica: (...a) => danoAplica(...a),
   mpToksRender: () => mpToksRender(),
   fxPlay: e => fxPlay(e, true),
   mpCel: () => mpCel()
 };
 async function tokApagar(ids) {
-  const L = ids.map(id => MP.toks.get(id)).filter(t => t && mpPode(t));
+  const L = ids.map(id => MAPA.toks.get(id)).filter(t => t && mpPode(t));
   if (!L.length) return;
-  const back = L.map(t => ({ ...t, img: MP.imgs[t.id] || null, img2: MP.imgs2[t.id] || null }));
-  const r = await SB.from('sessao_tokens')
+  const back = L.map(t => ({ ...t, img: MAPA.imgs[t.id] || null, img2: MAPA.imgs2[t.id] || null }));
+  const r = await SUPABASE.from('sessao_tokens')
     .delete()
     .in(
       'id',
@@ -173,10 +173,10 @@ async function tokApagar(ids) {
     return;
   }
   L.forEach(t => {
-    MP.toks.delete(t.id);
-    if (MP.sel === t.id) MP.sel = null;
-    if (MP.msel) MP.msel.delete('tk:' + t.id);
-    if (MP.alvos) MP.alvos.delete(t.id);
+    MAPA.toks.delete(t.id);
+    if (MAPA.sel === t.id) MAPA.sel = null;
+    if (MAPA.msel) MAPA.msel.delete('tk:' + t.id);
+    if (MAPA.alvos) MAPA.alvos.delete(t.id);
   });
   const entB = iniEnts()
     .filter(e => L.some(t => !t.membro && entTem(e, t)) && moPode(e))
@@ -202,18 +202,18 @@ async function tokApagar(ids) {
       if (!o.tam) o.tam = 1;
       return o;
     });
-    const q = await SB.from('sessao_tokens').insert(rows);
+    const q = await SUPABASE.from('sessao_tokens').insert(rows);
     if (q && q.error) {
       sesAvisoTxt('Não foi possível restaurar: ' + q.error.message);
       return;
     }
     back.forEach(t => {
-      MP.imgs[t.id] = t.img || '';
-      if (t.img2) MP.imgs2[t.id] = t.img2;
+      MAPA.imgs[t.id] = t.img || '';
+      if (t.img2) MAPA.imgs2[t.id] = t.img2;
       const x = { ...t };
       delete x.img;
       delete x.img2;
-      MP.toks.set(t.id, x);
+      MAPA.toks.set(t.id, x);
     });
     entB.forEach(e => moSalva(e));
     mpToksRender();
@@ -268,7 +268,7 @@ const RO_OK = new Set([
    ficam desligados (os que mostram um estado, como a proficiência, continuam à vista) e o de trocar a foto some.
    Vale para o D&D e o SW5e; a ficha do Cyberpunk cuida da dela. */
 function roEscondeBotoes() {
-  if (!RO || !F() || ehCpr(F())) return;
+  if (!soLeitura || !fichaAberta() || ehCpr(fichaAberta())) return;
   document.querySelectorAll('#v-ficha button[data-a]').forEach(el => {
     if (!RO_OK.has(el.dataset.a)) el.disabled = true;
   });
@@ -280,7 +280,7 @@ aoIniciar(() => new MutationObserver(roEscondeBotoes).observe($('#v-ficha'), { c
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
-  if (RO && view === 'ficha' && !RO_OK.has(b.dataset.a) && !b.closest('#modalroot .lg')) {
+  if (soLeitura && view === 'ficha' && !RO_OK.has(b.dataset.a) && !b.closest('#modalroot .lg')) {
     return;
   }
   const fn = act[b.dataset.a];
@@ -313,33 +313,33 @@ const setPath = (o, p, v) => {
 };
 function onField(e, commit) {
   const t = e.target;
-  if (t.dataset.tfe !== undefined && TFE) {
-    TFE[t.dataset.tfe] = t.value;
+  if (t.dataset.tfe !== undefined && transformacaoEditada) {
+    transformacaoEditada[t.dataset.tfe] = t.value;
     if (commit && t.tagName === 'SELECT' && t.dataset.tfe === 'caM') tfeRender();
     return;
   }
-  if (t.dataset.tfea !== undefined && TFE) {
+  if (t.dataset.tfea !== undefined && transformacaoEditada) {
     const [i, k] = t.dataset.tfea.split('.');
-    if (TFE.atq[+i]) TFE.atq[+i][k] = t.value;
+    if (transformacaoEditada.atq[+i]) transformacaoEditada.atq[+i][k] = t.value;
     return;
   }
-  if (t.dataset.bgc !== undefined && w && w.bgc) {
-    w.bgc[t.dataset.bgc] = t.value;
+  if (t.dataset.bgc !== undefined && rascunho && rascunho.bgc) {
+    rascunho.bgc[t.dataset.bgc] = t.value;
     return;
   }
-  if (t.dataset.bgcf !== undefined && F()) {
+  if (t.dataset.bgcf !== undefined && fichaAberta()) {
     if (commit)
-      upd(f => {
+      mudaFicha(f => {
         f.bgc = f.bgc || {};
         f.bgc.n = t.value;
       });
     return;
   }
-  if (t.dataset.sat && F()) {
+  if (t.dataset.sat && fichaAberta()) {
     if (commit) {
       const [tp, k] = t.dataset.sat.split(':'),
         v = t.value;
-      upd(f => {
+      mudaFicha(f => {
         if (tp === 'w') {
           f.armas[+k].attr = v || 'auto';
           return;
@@ -369,13 +369,13 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.dataset.ie !== undefined && hbe) {
-    hbe[t.dataset.ie] = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.dataset.ie !== undefined && criacaoAberta) {
+    criacaoAberta[t.dataset.ie] = t.type === 'checkbox' ? t.checked : t.value;
     t.classList.remove('ieer');
-    if (hbe.tipo === 'eq' && commit && t.tagName === 'SELECT') {
+    if (criacaoAberta.tipo === 'eq' && commit && t.tagName === 'SELECT') {
       if (t.dataset.ie === 'base') {
-        const x = WP.find(y => y[0] === t.value);
-        if (x) Object.assign(hbe, { dado: x[1], td: x[2], flag: x[3], props: wpProps(x[0]), kg: WPKG[x[0]] ?? 1 });
+        const x = ARMAS_DND.find(y => y[0] === t.value);
+        if (x) Object.assign(criacaoAberta, { dado: x[1], td: x[2], flag: x[3], props: wpProps(x[0]), kg: PESO_DA_ARMA[x[0]] ?? 1 });
         ieRe();
         return;
       }
@@ -387,29 +387,30 @@ function onField(e, commit) {
     iePrev();
     return;
   }
-  if (t.dataset.ien !== undefined && hbe) {
-    hbe[t.dataset.ien] = +t.value || 0;
+  if (t.dataset.ien !== undefined && criacaoAberta) {
+    criacaoAberta[t.dataset.ien] = +t.value || 0;
     iePrev();
     return;
   }
-  if (t.dataset.hbasi !== undefined && hbe) {
-    hbe.asi = hbe.asi || {};
-    hbe.asi[t.dataset.hbasi] = +t.value || 0;
+  if (t.dataset.hbasi !== undefined && criacaoAberta) {
+    criacaoAberta.asi = criacaoAberta.asi || {};
+    criacaoAberta.asi[t.dataset.hbasi] = +t.value || 0;
     return;
   }
-  if (t.dataset.hb !== undefined && hbe) {
-    hbe[t.dataset.hb] = t.value;
-    if (commit && (hbe.tipo === 'mon' || hbe.tipo === 'bg') && (t.tagName === 'SELECT' || ['pv', 'pvD', 'ini'].includes(t.dataset.hb))) renderHbe();
+  if (t.dataset.hb !== undefined && criacaoAberta) {
+    criacaoAberta[t.dataset.hb] = t.value;
+    if (commit && (criacaoAberta.tipo === 'mon' || criacaoAberta.tipo === 'bg') && (t.tagName === 'SELECT' || ['pv', 'pvD', 'ini'].includes(t.dataset.hb)))
+      renderHbe();
     return;
   }
-  if (t.dataset.hbtipo !== undefined && hbe) {
+  if (t.dataset.hbtipo !== undefined && criacaoAberta) {
     if (commit) {
       if (t.value === '__outro') {
-        hbe.tipoOutro = true;
-        if (MON_TIPOS.includes(hbe.tipoM)) hbe.tipoM = '';
+        criacaoAberta.tipoOutro = true;
+        if (MON_TIPOS.includes(criacaoAberta.tipoM)) criacaoAberta.tipoM = '';
       } else {
-        hbe.tipoOutro = false;
-        hbe.tipoM = t.value;
+        criacaoAberta.tipoOutro = false;
+        criacaoAberta.tipoM = t.value;
       }
       renderHbe();
       const i = t.value === '__outro' && document.querySelector('[data-hb=tipoM]');
@@ -417,20 +418,20 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.dataset.hbat && hbe) {
-    hbe.at[t.dataset.hbat] = t.value;
+  if (t.dataset.hbat && criacaoAberta) {
+    criacaoAberta.at[t.dataset.hbat] = t.value;
     if (commit) renderHbe();
     return;
   }
-  if (t.dataset.hbl && hbe) {
+  if (t.dataset.hbl && criacaoAberta) {
     const [ar, i, k] = t.dataset.hbl.split('.');
-    if (hbe[ar] && hbe[ar][+i]) hbe[ar][+i][k] = t.value;
-    if (commit && hbe.tipo === 'mon' && t.tagName === 'SELECT') renderHbe();
+    if (criacaoAberta[ar] && criacaoAberta[ar][+i]) criacaoAberta[ar][+i][k] = t.value;
+    if (commit && criacaoAberta.tipo === 'mon' && t.tagName === 'SELECT') renderHbe();
     return;
   }
-  if (t.id === 'ftq' && ftp) {
+  if (t.id === 'ftq' && escolhaDeTalento) {
     if (commit) return;
-    ftp.q = t.value;
+    escolhaDeTalento.q = t.value;
     renderFtp();
     const q = $('#ftq');
     if (q) {
@@ -439,98 +440,98 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.id === 'ftc' && ftp) {
+  if (t.id === 'ftc' && escolhaDeTalento) {
     if (commit) {
-      ftp.cat = t.value;
+      escolhaDeTalento.cat = t.value;
       renderFtp();
     }
     return;
   }
-  if (t.id === 'cmq' && catm) {
+  if (t.id === 'cmq' && catalogoDeMagias) {
     if (!commit) {
-      catm.q = t.value;
+      catalogoDeMagias.q = t.value;
       renderCat();
     }
     return;
   }
-  if ((t.id === 'cmc' || t.id === 'cmn') && catm) {
+  if ((t.id === 'cmc' || t.id === 'cmn') && catalogoDeMagias) {
     if (commit) {
-      catm[t.id === 'cmc' ? 'cl' : 'nv'] = t.value;
+      catalogoDeMagias[t.id === 'cmc' ? 'cl' : 'nv'] = t.value;
       renderCat();
     }
     return;
   }
-  if (t.dataset.mcls !== undefined && F()) {
+  if (t.dataset.mcls !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F();
+      const f = fichaAberta();
       f.magias[+t.dataset.mcls].cls = t.value;
       save(f);
       renderFicha();
     }
     return;
   }
-  if (t.dataset.lu && lu) {
+  if (t.dataset.lu && subidaDeNivel) {
     const k = t.dataset.lu;
     if (t.hasAttribute('data-r')) {
       if (!commit) return;
-      lu[k] = k === 'ci' ? +t.value : t.value;
+      subidaDeNivel[k] = k === 'ci' ? +t.value : t.value;
       if (k === 'ci' || k === 'nc') {
-        lu.sk = '';
-        lu.roll = null;
+        subidaDeNivel.sk = '';
+        subidaDeNivel.roll = null;
       }
-      lu.err = '';
+      subidaDeNivel.err = '';
       renderLu();
-    } else lu[k] = t.value;
+    } else subidaDeNivel[k] = t.value;
     return;
   }
-  if (t.dataset.mcc !== undefined && F()) {
+  if (t.dataset.mcc !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F();
-      mcOf(f).c[t.dataset.mcc] = +t.value;
+      const f = fichaAberta();
+      masmorraDe(f).c[t.dataset.mcc] = +t.value;
       save(f);
       renderFicha();
     }
     return;
   }
-  if (t.dataset.mcus !== undefined && F()) {
+  if (t.dataset.mcus !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F();
-      mcOf(f).usados = +t.value || 0;
+      const f = fichaAberta();
+      masmorraDe(f).usados = +t.value || 0;
       save(f);
       renderFicha();
     }
     return;
   }
-  if (t.dataset.formasel !== undefined && F()) {
+  if (t.dataset.formasel !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F();
+      const f = fichaAberta();
       f.formaSel = t.value === '' ? null : +t.value;
       save(f);
       renderFicha();
     }
     return;
   }
-  if (t.dataset.manpre !== undefined && F()) {
+  if (t.dataset.manpre !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F();
+      const f = fichaAberta();
       f.man.pre = t.value;
       save(f);
       renderFicha();
     }
     return;
   }
-  if (t.dataset.psifoco !== undefined && F()) {
+  if (t.dataset.psifoco !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F();
+      const f = fichaAberta();
       f.psi.foco = t.value;
       save(f);
       renderFicha();
     }
     return;
   }
-  if (t.dataset.pool && F()) {
+  if (t.dataset.pool && fichaAberta()) {
     if (!commit) return;
-    const f = F(),
+    const f = fichaAberta(),
       mx = +t.dataset.max;
     f.res[t.dataset.pool] = mx - Math.max(0, Math.min(mx, +t.value || 0));
     save(f);
@@ -550,8 +551,8 @@ function onField(e, commit) {
     }
     return;
   }
-  if ((t.dataset.gn !== undefined || t.dataset.nt !== undefined || t.dataset.nx !== undefined) && F()) {
-    const f = F();
+  if ((t.dataset.gn !== undefined || t.dataset.nt !== undefined || t.dataset.nx !== undefined) && fichaAberta()) {
+    const f = fichaAberta();
     if (t.dataset.gn !== undefined) f.grupos[+t.dataset.gn].n = t.value;
     else {
       const n = f.grupos[+(t.dataset.nt ?? t.dataset.nx)].notas[+t.dataset.i];
@@ -561,9 +562,9 @@ function onField(e, commit) {
     save(f);
     return;
   }
-  if (t.dataset.west !== undefined && w) {
-    w.estilos = w.estilos || [];
-    w.estilos[+t.dataset.west] = t.value;
+  if (t.dataset.west !== undefined && rascunho) {
+    rascunho.estilos = rascunho.estilos || [];
+    rascunho.estilos[+t.dataset.west] = t.value;
     if (commit) renderWz();
     return;
   }
@@ -571,16 +572,16 @@ function onField(e, commit) {
     hbt[t.dataset.hbt] = t.value;
     return;
   }
-  if (t.dataset.asi !== undefined && w) {
-    const e = w.asis[+t.dataset.asi];
+  if (t.dataset.asi !== undefined && rascunho) {
+    const e = rascunho.asis[+t.dataset.asi];
     e[t.dataset.k] = t.value;
     if (t.dataset.k === 'k') e.fa = '';
     if (commit) renderWz();
     return;
   }
-  if (t.dataset.wkg !== undefined && F()) {
+  if (t.dataset.wkg !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F(),
+      const f = fichaAberta(),
         a = f.armas[+t.dataset.wkg];
       if (a) {
         a.kg = t.value === '' ? '' : Math.max(0, +t.value || 0);
@@ -590,52 +591,52 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.dataset.mcw !== undefined && w) {
-    const x = w.mc[+t.dataset.i],
+  if (t.dataset.mcw !== undefined && rascunho) {
+    const x = rascunho.mc[+t.dataset.i],
       k = t.dataset.mcw;
     x[k] = k === 'n' ? +t.value : t.value;
     if (k === 'c') x.sk = '';
     if (commit || k !== 'sk') renderWz();
     return;
   }
-  if (t.dataset.tob !== undefined && w) {
-    w[t.dataset.slot || 'tob'][t.dataset.tob] = t.value;
+  if (t.dataset.tob !== undefined && rascunho) {
+    rascunho[t.dataset.slot || 'tob'][t.dataset.tob] = t.value;
     if (commit && t.hasAttribute('data-r')) renderWz();
     return;
   }
-  if (t.dataset.w !== undefined && w) {
-    w[t.dataset.w] = t.value;
-    if (t.dataset.w === 'nivel') w.ouroExtra = null;
-    if (t.dataset.w === 'classe') w.sk = '';
-    if (t.dataset.w === 'especie') w.re = [];
+  if (t.dataset.w !== undefined && rascunho) {
+    rascunho[t.dataset.w] = t.value;
+    if (t.dataset.w === 'nivel') rascunho.ouroExtra = null;
+    if (t.dataset.w === 'classe') rascunho.sk = '';
+    if (t.dataset.w === 'especie') rascunho.re = [];
     if (commit && t.hasAttribute('data-r')) renderWz();
     return;
   }
-  if (t.dataset.a2 && w && commit) {
+  if (t.dataset.a2 && rascunho && commit) {
     const k = t.dataset.k;
     if (t.dataset.a2 === 'asg') {
       const v = +t.value,
-        other = A.find(a => a !== k && w.asg[a] === v);
-      if (other) w.asg[other] = w.asg[k];
-      w.asg[k] = v;
-    } else w.man[k] = Math.max(1, Math.min(20, +t.value || 1));
+        other = ATRIBUTOS.find(a => a !== k && rascunho.asg[a] === v);
+      if (other) rascunho.asg[other] = rascunho.asg[k];
+      rascunho.asg[k] = v;
+    } else rascunho.man[k] = Math.max(1, Math.min(20, +t.value || 1));
     renderWz();
     return;
   }
-  if (RO && view === 'ficha' && t.closest && t.closest('#v-ficha')) return;
-  if (t.dataset.cattr !== undefined && F()) {
+  if (soLeitura && view === 'ficha' && t.closest && t.closest('#v-ficha')) return;
+  if (t.dataset.cattr !== undefined && fichaAberta()) {
     if (commit)
-      upd(f => {
+      mudaFicha(f => {
         f.castAttr = f.castAttr || {};
-        const pad = (CL[t.dataset.cattr] || {}).ca;
+        const pad = (CLASSES[t.dataset.cattr] || {}).ca;
         if (t.value === pad) delete f.castAttr[t.dataset.cattr];
         else f.castAttr[t.dataset.cattr] = t.value;
       });
     return;
   }
-  if (t.dataset.mab !== undefined && F()) {
+  if (t.dataset.mab !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F(),
+      const f = fichaAberta(),
         m = f.magias[+t.dataset.mab];
       if (t.value) m.ab = t.value;
       else delete m.ab;
@@ -645,9 +646,9 @@ function onField(e, commit) {
     }
     return;
   }
-  if (F() && (t.dataset.redon !== undefined || t.dataset.redm !== undefined || t.dataset.redv !== undefined || t.dataset.redn !== undefined)) {
+  if (fichaAberta() && (t.dataset.redon !== undefined || t.dataset.redm !== undefined || t.dataset.redv !== undefined || t.dataset.redn !== undefined)) {
     if (t.dataset.redn !== undefined && !commit) return;
-    upd(f => {
+    mudaFicha(f => {
       f.redD = f.redD || { m: 'pb' };
       if (t.dataset.redon !== undefined) f.redD.on = t.checked;
       if (t.dataset.redm !== undefined) f.redD.m = t.value;
@@ -656,9 +657,9 @@ function onField(e, commit) {
     });
     return;
   }
-  if (t.dataset.pvmax !== undefined && F()) {
+  if (t.dataset.pvmax !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F(),
+      const f = fichaAberta(),
         c = calc(f),
         v = Math.max(1, Math.round(+t.value || 0));
       f.pv.bonus = (+f.pv.bonus || 0) + (v - c.pv);
@@ -670,19 +671,19 @@ function onField(e, commit) {
     return;
   }
   if (t.dataset.sesf !== undefined) {
-    if (commit && SES) {
+    if (commit && SESSAO) {
       Promise.resolve(
-        SB.from('sessao_membros')
+        SUPABASE.from('sessao_membros')
           .update({ ficha_id: t.value || null, nick: sesNick() })
-          .eq('sessao', SES.id)
-          .eq('user_id', SBuser.id)
+          .eq('sessao', SESSAO.id)
+          .eq('user_id', usuarioLogado.id)
       ).then(() => sesPuxaMembros());
     }
     return;
   }
-  if (t.dataset.defsel && F()) {
+  if (t.dataset.defsel && fichaAberta()) {
     if (commit) {
-      const f = F();
+      const f = fichaAberta();
       f[t.dataset.defsel === 'arm' ? 'defArm' : 'defEsc'] = t.value;
       syncDef(f);
       save(f);
@@ -690,9 +691,9 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.dataset.igrp !== undefined && F()) {
+  if (t.dataset.igrp !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F(),
+      const f = fichaAberta(),
         x = f.itens[+t.dataset.igrp];
       if (t.value === '__novo') {
         renderFicha();
@@ -706,9 +707,9 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.dataset.egrp !== undefined && F()) {
+  if (t.dataset.egrp !== undefined && fichaAberta()) {
     if (commit) {
-      const f = F(),
+      const f = fichaAberta(),
         [k, ix] = t.dataset.egrp.split(':'),
         x = (k === 'w' ? f.armas : f.defesa)[+ix];
       if (!x) return;
@@ -724,8 +725,8 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.dataset.f && F()) {
-    const f = F();
+  if (t.dataset.f && fichaAberta()) {
+    const f = fichaAberta();
     let v = t.value;
     if (t.hasAttribute('data-num')) v = +v || 0;
     if (t.hasAttribute('data-bool')) v = !!v;
@@ -735,7 +736,7 @@ function onField(e, commit) {
     if (t.dataset.f === 'bg' && f.sis !== '2014' && v !== 'custom') {
       const i = f.tl.findIndex(x => x.src === 'bg');
       if (i >= 0) rmFeat(f, i);
-      const k = TL.BGTAL[v];
+      const k = TALENTOS_E_ITENS.BGTAL[v];
       if (k) addFeat(f, k, { src: 'bg' });
     }
     if (t.hasAttribute('data-r')) {
@@ -749,14 +750,14 @@ function onField(e, commit) {
     }
     return;
   }
-  if (t.dataset.cl && F() && commit) {
-    const f = F(),
+  if (t.dataset.cl && fichaAberta() && commit) {
+    const f = fichaAberta(),
       i = +t.dataset.i,
       old = calc(f).pv;
     let v = t.value;
     if (t.dataset.cl === 'n') {
       const others = calc(f).lvl - f.classes[i].n;
-      v = Math.max(1, Math.min(maxL(f) - others, +v || 1));
+      v = Math.max(1, Math.min(nivelMaximo(f) - others, +v || 1));
     }
     const key = t.dataset.cl,
       x = f.classes[i];
@@ -768,7 +769,7 @@ function onField(e, commit) {
     }
     if (key === 'n') {
       f.hd = {};
-      if (+x.n < R.subNv(x.c, f.sis)) {
+      if (+x.n < REGRAS_DND.subNv(x.c, f.sis)) {
         x.sk = '';
         x.sub = '';
       }
@@ -816,9 +817,9 @@ document.addEventListener('change', e => {
     else if (v === 'fixo' && !(+$('#us-v').value > 0)) $('#us-v').value = 1;
     return;
   }
-  if (id === 'ed-us' && edt && edt.B) {
-    const f = F();
-    $('#ed-uf').innerHTML = edUsoHTML(f, e.target.value, feDe(f, edt.k), edt.B);
+  if (id === 'ed-us' && caracteristicaEditada && caracteristicaEditada.B) {
+    const f = fichaAberta();
+    $('#ed-uf').innerHTML = edUsoHTML(f, e.target.value, edicaoDaCaracteristica(f, caracteristicaEditada.k), caracteristicaEditada.B);
     return;
   }
   if (id === 'ed-g') {
@@ -834,12 +835,12 @@ document.addEventListener('change', e => {
     return;
   }
   if (e.target && e.target.dataset && e.target.dataset.mplado) {
-    const t = MP.toks.get(e.target.dataset.mplado);
+    const t = MAPA.toks.get(e.target.dataset.mplado);
     if (t) mpDadosSalva(t, { lado: e.target.value || undefined });
     return;
   }
   if (e.target && e.target.id === 'tema-anel') {
-    upd(f => {
+    mudaFicha(f => {
       f.tema = f.tema || {};
       f.tema.anel = 'custom';
       f.tema.anelHex = e.target.value;
@@ -847,19 +848,19 @@ document.addEventListener('change', e => {
     return;
   }
   if (e.target && e.target.id === 'tema-hex') {
-    upd(f => {
+    mudaFicha(f => {
       f.tema = f.tema || {};
       f.tema.cor = 'custom';
       f.tema.hex = e.target.value;
     });
     return;
   }
-  if (e.target && e.target.dataset && e.target.dataset.tfeimg != null && TFE) {
+  if (e.target && e.target.dataset && e.target.dataset.tfeimg != null && transformacaoEditada) {
     const fl = e.target.files && e.target.files[0];
     if (fl)
       imgComprime(fl, 200, 0.85)
         .then(u => {
-          TFE.img = u;
+          transformacaoEditada.img = u;
           tfeRender();
         })
         .catch(() => {});
@@ -956,7 +957,7 @@ document.addEventListener('change', e => {
   if (e.target && e.target.dataset && e.target.dataset.agon != null) {
     const k = e.target.dataset.agon,
       v = e.target.value;
-    upd(f => {
+    mudaFicha(f => {
       f.agonE = f.agonE || {};
       f.agonE[k] = v;
     });
@@ -1025,7 +1026,7 @@ function fotoAjHTML(f) {
   );
 }
 function fotoAjPos() {
-  const f = F();
+  const f = fichaAberta();
   if (!f) return null;
   const p = (f.fotoPos = Object.assign({ x: 50, y: 50, z: 1 }, f.fotoPos || {})),
     i = $('#fotoAjI');
@@ -1039,10 +1040,10 @@ function fotoAjVer(p) {
   if (n) n.textContent = (+p.z).toFixed(1) + '×';
 }
 function fotoAjSalva() {
-  const f = F();
+  const f = fichaAberta();
   if (!f) return;
   fotoPosN(f);
-  upd(() => {});
+  mudaFicha(() => {});
 }
 document.addEventListener('pointerdown', e => {
   const q = e.target.closest && e.target.closest('#fotoAj');
@@ -1115,7 +1116,7 @@ function fotoCarregar(fl) {
       cv.height = Math.round(img.height * sc);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
       const url = cv.toDataURL('image/jpeg', 0.82);
-      upd(f => {
+      mudaFicha(f => {
         f.foto = url;
         f.fotoPos = { x: 50, y: 50, z: 1, r: +(img.width / img.height).toFixed(3) };
       });

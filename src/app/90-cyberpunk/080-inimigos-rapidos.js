@@ -4,12 +4,12 @@
 
 /* no Novo token (mestre): abre o gerador */
 function cpGeradorBotaoHTML() {
-  if (!SES || !SES.souMestre) return '';
+  if (!SESSAO || !SESSAO.souMestre) return '';
   return '<div class="row" style="margin:0 0 10px"><button class="btn" data-a="cpGerador">🎲 ' + 'Gerar inimigos rápido…</button></div>';
 }
 /* no painel de um token sem dono jogador (mestre): ajustar números, armas e nota */
 function cpInimigoPainelHTML(token) {
-  if (!SES || !SES.souMestre || !token || token.membro) return '';
+  if (!SESSAO || !SESSAO.souMestre || !token || token.membro) return '';
   const dados = token.dados || {};
   if (dados.veic || dados.netp || dados.cob) return '';
   const id = esc(token.id);

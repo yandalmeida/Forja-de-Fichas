@@ -6,7 +6,7 @@ function ofTipoMuda(tipo) {
   ofTipo = tipo;
 }
 let ofTipo = 'sub',
-  hbe = null;
+  criacaoAberta = null;
 const GRUPOS_DA_OFICINA = [
   ['Personagem', ['sub', 'tal', 'esp', 'bg']],
   ['Magia e equipamento', ['mag', 'arma', 'armd', 'item']],
@@ -56,15 +56,15 @@ document.addEventListener('change', e => {
 });
 const descricaoDaCriacao = h =>
   h.tipo === 'sub'
-    ? `${CL[h.classe] ? CL[h.classe].n : ''} · ${(h.feats || []).filter(x => x.n).length} características`
+    ? `${CLASSES[h.classe] ? CLASSES[h.classe].n : ''} · ${(h.feats || []).filter(x => x.n).length} características`
     : h.tipo === 'tal'
-      ? CATN[h.cat || 'geral']
+      ? CATEGORIA_DE_TALENTO[h.cat || 'geral']
       : h.tipo === 'mag'
         ? +h.nv
           ? h.nv + 'º círculo'
           : 'Truque'
         : h.tipo === 'bg'
-          ? ({ ambos: '2024 e 2014', 2024: 'D&D 2024', 2014: '5e 2014' }[h.sis] || '') + ' · ' + (h.sk || []).map(k => SKN[k]).join(', ')
+          ? ({ ambos: '2024 e 2014', 2024: 'D&D 2024', 2014: '5e 2014' }[h.sis] || '') + ' · ' + (h.sk || []).map(k => NOME_DA_PERICIA[k]).join(', ')
           : h.tipo === 'esp'
             ? [
                 h.tam || 'Médio',

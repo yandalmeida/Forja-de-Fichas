@@ -38,15 +38,15 @@ function cpEncaradaDaFicha(ficha) {
 }
 /* lado do alvo marcado no mapa, quando é um PNJ do catálogo (sem reputação) */
 function cpEncaradaDoAlvo() {
-  if (!SES || !MP.alvos || MP.alvos.size !== 1) return null;
-  const alvo = MP.toks.get([...MP.alvos][0]);
+  if (!SESSAO || !MAPA.alvos || MAPA.alvos.size !== 1) return null;
+  const alvo = MAPA.toks.get([...MAPA.alvos][0]);
   const inimigo = alvo && alvo.dados && alvo.dados.ini && typeof cpIniDe === 'function' ? cpIniDe(alvo.dados.ini) : null;
   if (!inimigo || inimigo.at.fri == null) return null;
   return { nome: nomeVisto(alvo), base: inimigo.at.fri, modificador: 0, partes: [['FRI', inimigo.at.fri]] };
 }
 
 function cpEncarada() {
-  const ficha = (view !== 'ficha' && SES && typeof minhaFicha === 'function' && minhaFicha()) || F();
+  const ficha = (view !== 'ficha' && SESSAO && typeof minhaFicha === 'function' && minhaFicha()) || fichaAberta();
   if (!ficha || !ehCpr(ficha)) return;
   const meu = cpEncaradaDaFicha(ficha);
   const outro = cpEncaradaDoAlvo();
@@ -74,7 +74,7 @@ function cpEncarada() {
    (efeito "Agarrando"/"Agarrado" em f.cp.efx com mod −2) e o defensor é arrastado quando o atacante se move.
    Quem agarra pode, com uma Ação: Estrangular (TCO de dano direto nos PV, sem armadura; de mais de 1 PV para menos de 0, fica com 1 e
    desmaia; 3 rodadas seguidas estrangulando também desmaia) ou Derrubar (TCO de dano direto, acaba o agarramento e o alvo fica caído).
-   O estado fica no aparelho de quem agarra (MP.cpAgarra = {alvo, rodadas}) e no token dele (dados.agarra = id do alvo): com isso o
+   O estado fica no aparelho de quem agarra (MAPA.cpAgarra = {alvo, rodadas}) e no token dele (dados.agarra = id do alvo): com isso o
    agarrado fica sem Movimento no painel do turno (velDe, 20-mesa/050) e o app do mestre arrasta o agarrado junto (cpAgarraVigia). */
 const CP_EFEITO_AGARRANDO = 'Agarrando';
 
@@ -83,12 +83,12 @@ function cpMeuTokenNaMesa() {
 }
 function cpAgarrandoQuem() {
   /* depois de recarregar a página, o agarramento volta pelo token (dados.agarra) */
-  if (MP && !MP.cpAgarra) {
+  if (MAPA && !MAPA.cpAgarra) {
     const meu = cpMeuTokenNaMesa();
-    if (meu && meu.dados && meu.dados.agarra) MP.cpAgarra = { alvo: meu.dados.agarra, rodadas: 0, rodada: '' };
+    if (meu && meu.dados && meu.dados.agarra) MAPA.cpAgarra = { alvo: meu.dados.agarra, rodadas: 0, rodada: '' };
   }
-  const agarra = MP && MP.cpAgarra;
-  return agarra && MP.toks.get(agarra.alvo) ? agarra : null;
+  const agarra = MAPA && MAPA.cpAgarra;
+  return agarra && MAPA.toks.get(agarra.alvo) ? agarra : null;
 }
 /* marca no meu token quem eu agarro (null = ninguém) */
 function cpMarcaAgarraNoToken(alvoId) {
@@ -104,8 +104,8 @@ function cpPoeEfeitoAgarrando(ficha, liga) {
 
 function cpAgarrar() {
   const ficha = minhaFicha();
-  if (!ficha || !ehCpr(ficha) || !MP.alvos || MP.alvos.size !== 1) return;
-  const alvo = MP.toks.get([...MP.alvos][0]);
+  if (!ficha || !ehCpr(ficha) || !MAPA.alvos || MAPA.alvos.size !== 1) return;
+  const alvo = MAPA.toks.get([...MAPA.alvos][0]);
   if (!alvo) return;
   const calculo = cpCalc(ficha);
   const meu = cpRola(cpBaseDaPericia(ficha, 'briga', calculo) + calculo.mod);
@@ -143,9 +143,9 @@ function cpAgarrar() {
 
 function cpAgarraComeca(alvoId) {
   const ficha = minhaFicha();
-  const alvo = MP.toks.get(alvoId);
+  const alvo = MAPA.toks.get(alvoId);
   if (!ficha || !alvo) return;
-  MP.cpAgarra = { alvo: alvoId, rodadas: 0, rodada: '' };
+  MAPA.cpAgarra = { alvo: alvoId, rodadas: 0, rodada: '' };
   cpPoeEfeitoAgarrando(ficha, true);
   cpMarcaAgarraNoToken(alvoId);
   sesPublica({
@@ -159,10 +159,10 @@ function cpAgarraComeca(alvoId) {
 function cpAgarraSolta(aviso) {
   const ficha = minhaFicha();
   const agarra = cpAgarrandoQuem();
-  MP.cpAgarra = null;
+  MAPA.cpAgarra = null;
   if (ficha && ehCpr(ficha)) cpPoeEfeitoAgarrando(ficha, false);
   cpMarcaAgarraNoToken(null);
-  if (aviso && agarra) sesAvisoTxt('Soltou ' + nomeVisto(MP.toks.get(agarra.alvo)) + '.');
+  if (aviso && agarra) sesAvisoTxt('Soltou ' + nomeVisto(MAPA.toks.get(agarra.alvo)) + '.');
 }
 
 /* Estrangular ou Derrubar: dano igual à TCO direto nos PV, sem armadura (o alvo resolve no aparelho dele, como todo dano) */
@@ -171,8 +171,8 @@ function cpAgarraGolpe(tipo) {
   const agarra = cpAgarrandoQuem();
   if (!ficha || !agarra) return;
   const tco = cpCalc(ficha).at.tco;
-  const alvo = MP.toks.get(agarra.alvo);
-  const fonte = MP.toks.get(ficha.id) || [...MP.toks.values()].find(t => t.membro === SBuser.id);
+  const alvo = MAPA.toks.get(agarra.alvo);
+  const fonte = MAPA.toks.get(ficha.id) || [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id);
   if (fonte && typeof cpGastaAtaque === 'function' && !cpGastaAtaque(fonte, 1)) return;
   closeModal();
   const rodadaAgora = typeof cpRodada === 'function' ? cpRodada() : '';

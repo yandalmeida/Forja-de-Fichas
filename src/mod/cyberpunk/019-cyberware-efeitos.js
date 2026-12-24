@@ -82,7 +82,7 @@ function cpMunSelectHTML(arma, i) {
     .join('');
   return (
     `<select class="cpmunt" data-cp="armas.${i}.mt" aria-label="Munição carregada em ${esc(arma.n || 'arma')}" title="` +
-    `${esc(cpMunTexto(arma.mt || ''))}"${RO ? ' disabled' : ''}>${opcoes}</select>`
+    `${esc(cpMunTexto(arma.mt || ''))}"${soLeitura ? ' disabled' : ''}>${opcoes}</select>`
   );
 }
 /* o que as drogas e os vícios mudam nas perícias (lido pelo app em cpPericiaExtras) */

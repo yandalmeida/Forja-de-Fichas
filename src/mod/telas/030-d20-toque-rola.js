@@ -1,9 +1,9 @@
-/* ================= D20: UM TOQUE ROLA =================
+/* ================= D20_DA_TELA: UM TOQUE ROLA =================
    Icosaedro de verdade girando em 3D e projetado em traço; para sempre na face da frente, igual ao desenho parado.
    1 gela a tela e apaga as brasas, 20 atiça o fogo. É brincadeira: não entra no histórico nem na mesa. */
-const D20 = { raf: 0, g: null };
+const D20_DA_TELA = { raf: 0, g: null };
 function d20Geo() {
-  if (D20.g) return D20.g;
+  if (D20_DA_TELA.g) return D20_DA_TELA.g;
   const V = [],
     an = (r, z, A_) => A_.forEach(a => V.push([r * Math.cos((a * Math.PI) / 180), -r * Math.sin((a * Math.PI) / 180), z]));
   an(0.607, 0.795, [90, 210, 330]);
@@ -25,7 +25,7 @@ function d20Geo() {
       if (f.includes(e[0]) && f.includes(e[1])) e[2].push(n);
     })
   );
-  return (D20.g = { V, E: E_, F: Fc });
+  return (D20_DA_TELA.g = { V, E: E_, F: Fc });
 }
 function d20Traco(ax, ay, az) {
   const G = d20Geo(),
@@ -72,14 +72,14 @@ function d20Geada() {
   return L.map(q => `<path class="d20geada" pathLength="1" d="${q}"/>`).join('');
 }
 function d20Fim(n) {
-  D20.raf = 0;
+  D20_DA_TELA.raf = 0;
   $('#d20gira').innerHTML = '';
   $('#d20est').style.display = '';
   const t = $('#d20n');
   t.textContent = n;
   t.style.opacity = '';
   const k = n === 20 ? 'fogo' : n === 1 ? 'gelo' : '';
-  D20.n = n;
+  D20_DA_TELA.n = n;
   if (k) document.body.dataset.d20 = k;
   else delete document.body.dataset.d20;
   $('#d20gelo').innerHTML = k === 'gelo' ? d20Geada() : '';
@@ -87,8 +87,8 @@ function d20Fim(n) {
   if (k === 'fogo') brSopro(34);
 }
 function d20Rola(n) {
-  if (D20.raf) return;
-  n = n || rnd(20);
+  if (D20_DA_TELA.raf) return;
+  n = n || sorteiaFace(20);
   $('#hero').classList.remove('entrada');
   $('#d20gelo').innerHTML = '';
   delete document.body.dataset.d20;
@@ -112,7 +112,7 @@ function d20Rola(n) {
       d20Fim(n);
       return;
     }
-    D20.raf = requestAnimationFrame(passo);
+    D20_DA_TELA.raf = requestAnimationFrame(passo);
     const r = Math.pow(1 - q, 2.6),
       [x, y] = d20Traco(A_[0] * r, A_[1] * r, A_[2] * r);
     a.setAttribute('d', x);
@@ -126,5 +126,5 @@ function d20Rola(n) {
       t.textContent = 1 + Math.floor(Math.random() * 20);
     } else if (q >= 0.88) t.textContent = n;
   };
-  D20.raf = requestAnimationFrame(passo);
+  D20_DA_TELA.raf = requestAnimationFrame(passo);
 }

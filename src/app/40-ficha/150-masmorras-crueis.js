@@ -1,5 +1,5 @@
 /* ================= MASMORRAS CRUÉIS ================= */
-const MC = {
+const MASMORRAS_CRUEIS = {
   cond: [
     ['saude', 'Saúde', ['Robusto', 'Saudável', 'OK', 'Atingido', 'Sangrando', 'Machucado', 'Crítico']],
     ['luz', 'Luz', ['Brilhante', 'Bem iluminado', 'OK', 'Penumbra', 'Crepúsculo', 'Escuro', 'Cego']],
@@ -55,12 +55,12 @@ const MC = {
   custo: [5, 7, 9, 12, 16, 22, 30, 42, 58, 81, 113, 158, 221, 309, 432, 604, 845, 1183, 1656, 2318]
 };
 const mcOn = f => (f.packs || []).includes('mc') || (f.packs || []).includes('mc14');
-function mcOf(f) {
+function masmorraDe(f) {
   f.mc = f.mc || { est: 0, c: {}, afl: [], fer: [], les: [], usados: 0 };
   return f.mc;
 }
 function ferPen(w) {
-  let p = MC.pen[w.s];
+  let p = MASMORRAS_CRUEIS.pen[w.s];
   if (w.t) p = Math.floor(p / 2);
   return p;
 }
@@ -68,11 +68,11 @@ function mcMods(f) {
   const o = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
   if (!mcOn(f) || !f.mc) return o;
   (f.mc.afl || []).forEach(n => {
-    const a = MC.afl.find(x => x[1] === n);
+    const a = MASMORRAS_CRUEIS.afl.find(x => x[1] === n);
     if (a) for (const k in a[2]) o[k] += a[2][k];
   });
   (f.mc.fer || []).forEach(w => {
-    o[MC.fer[w.a][1]] -= ferPen(w);
+    o[MASMORRAS_CRUEIS.fer[w.a][1]] -= ferPen(w);
   });
   return o;
 }
@@ -81,18 +81,18 @@ function mcSaude(f, c) {
   return f.pv.atual <= 0 ? 6 : p <= 0.25 ? 5 : p <= 0.5 ? 4 : p < 1 ? 3 : 2;
 }
 function mcStressMod(f, c) {
-  const m = mcOf(f);
-  let t = MC.mod[mcSaude(f, c)];
-  MC.cond.slice(1).forEach(([k]) => (t += MC.mod[m.c[k] ?? 2]));
+  const m = masmorraDe(f);
+  let t = MASMORRAS_CRUEIS.mod[mcSaude(f, c)];
+  MASMORRAS_CRUEIS.cond.slice(1).forEach(([k]) => (t += MASMORRAS_CRUEIS.mod[m.c[k] ?? 2]));
   return t;
 }
 function mcHTML(f, c) {
   if (!mcOn(f)) return '';
-  const m = mcOf(f),
+  const m = masmorraDe(f),
     est = +m.est || 0,
     sm = mcStressMod(f, c),
-    sz = /halfling|gnom|kobold|goblin|pequen/i.test(spOf(f).n) ? 5 : 6,
-    ar = (ARM[f.armadura] || [])[2] || '',
+    sz = /halfling|gnom|kobold|goblin|pequen/i.test(especieDe(f).n) ? 5 : 6,
+    ar = (ARMADURAS[f.armadura] || [])[2] || '',
     arP = { p: 3, m: 2, l: 1 }[ar] || 0,
     cont = Math.max(0, sz - arP);
   const zona = est >= 200 ? 'Ponto de ruptura' : est >= 175 ? 'Aflição em 175' : est >= 150 ? 'Aflição em 150' : est >= 100 ? 'Aflição em 100' : 'Estável';
@@ -112,13 +112,16 @@ function mcHTML(f, c) {
  <h4 style="margin:14px` +
       ` 0 6px">Condições</h4>`) +
     `<div class="mini" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><small>Saúde (automática)</small>` +
-    (`<b style="font-size:15px">${MC.cond[0][2][mcSaude(f, c)]}</b></div>` +
-      MC.cond
+    (`<b style="font-size:15px">${MASMORRAS_CRUEIS.cond[0][2][mcSaude(f, c)]}</b></div>` +
+      MASMORRAS_CRUEIS.cond
         .slice(1)
         .map(
           ([k, n, L]) =>
             `<div><label for="mc-${k}">${n}</label><select id="mc-${k}" data-mcc="${k}">` +
-            L.map((v, i) => `<option value="${i}"${(m.c[k] ?? 2) === i ? ' selected' : ''}>${v} (${MC.mod[i] >= 0 ? '+' : ''}${MC.mod[i]})</option>`).join('') +
+            L.map(
+              (v, i) =>
+                `<option value="${i}"${(m.c[k] ?? 2) === i ? ' selected' : ''}>${v} (${MASMORRAS_CRUEIS.mod[i] >= 0 ? '+' : ''}${MASMORRAS_CRUEIS.mod[i]})</option>`
+            ).join('') +
             `</select>` +
             `</div>`
         )
@@ -129,10 +132,10 @@ function mcHTML(f, c) {
     (`</h4>${
       m.afl
         .map((n, i) => {
-          const a = MC.afl.find(x => x[1] === n);
+          const a = MASMORRAS_CRUEIS.afl.find(x => x[1] === n);
           return (
             `<div class="wp"><div><b>${esc(n)}</b><small class="mute">${Object.entries(a[2])
-              .map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + AB[k])
+              .map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + SIGLA_DO_ATRIBUTO[k])
               .join(', ')}</small>` + `</div><button class="btn sm" data-a="mcafldel" data-v="${i}">Curar</button></div>`
           );
         })
@@ -141,14 +144,14 @@ function mcHTML(f, c) {
 ` +
       ` <div class="row" style="gap:6px;margin-top:8px">`) +
     (`<button class="btn sm" data-a="mcafl">Rolar aflição (d100)</button><button class="btn sm" data-a="mccura">Tentar remover (` +
-      `${MC.custo[Math.min(20, c.lvl) - 1]} po)</button>`) +
+      `${MASMORRAS_CRUEIS.custo[Math.min(20, c.lvl) - 1]} po)</button>`) +
     (`</div>
  <h4 style="margin:14px 0 6px">Feridas persistentes</h4>` +
       (m.fer
         .map(
           (w, i) =>
-            `<div class="wp"><div><b>${MC.fer[w.a][0]}</b> <span class="mute" style="font-size:13px">${MC.sev[w.s]}${w.t ? ' · tratada' : ''}</span>` +
-            `<small class="mute">${ferPen(w) ? '−' + ferPen(w) + ' ' + AB[MC.fer[w.a][1]] : 'sem penalidade'} · cicatriza com CON CD ${10 + 5 * w.s}</small>` +
+            `<div class="wp"><div><b>${MASMORRAS_CRUEIS.fer[w.a][0]}</b> <span class="mute" style="font-size:13px">${MASMORRAS_CRUEIS.sev[w.s]}${w.t ? ' · tratada' : ''}</span>` +
+            `<small class="mute">${ferPen(w) ? '−' + ferPen(w) + ' ' + SIGLA_DO_ATRIBUTO[MASMORRAS_CRUEIS.fer[w.a][1]] : 'sem penalidade'} · cicatriza com CON CD ${10 + 5 * w.s}</small>` +
             (`</div><div class="row" style="gap:6px">${w.t ? '' : `<button class="btn sm" data-a="mcfertrat" data-v="${i}">Tratar</button>`}<button` +
               ` class="btn sm" data-a="mcfercic" data-v="${i}">Cicatrizar</button>`) +
             `</div></div>`
@@ -186,7 +189,7 @@ function mcHTML(f, c) {
     `</div>`
   );
 }
-const PS = window.PSI,
+const PSIONICA_DND = window.PSI,
   psiOpen = new Set();
 document.addEventListener(
   'toggle',
@@ -200,19 +203,19 @@ function psiInfo(f, c) {
   const cl = f.classes.find(x => x.c === 'mistico');
   if (!cl) return null;
   const n = +cl.n,
-    s = R.subDe(cl);
+    s = REGRAS_DND.subDe(cl);
   const r = allRes(f, c).find(x => x.id === 'psi'),
     max = r ? r.max : 0,
     left = max - Math.min(max, +(f.res.psi || 0));
   return {
     n,
-    lim: PS.LIM[n - 1],
+    lim: PSIONICA_DND.LIM[n - 1],
     max,
     left,
     dc: 8 + c.pb + c.m.int,
     atk: c.pb + c.m.int,
-    nd: PS.ND[n - 1] + (s && !s.semBonus ? 2 : 0),
-    nt: PS.NT[n - 1],
+    nd: PSIONICA_DND.ND[n - 1] + (s && !s.semBonus ? 2 : 0),
+    nt: PSIONICA_DND.NT[n - 1],
     ord: cl.sk
   };
 }
@@ -221,22 +224,22 @@ function psiHTML(f, c) {
   if (!P) return '';
   f.psi = f.psi || { disc: [], tal: [], foco: '' };
   const ps = f.psi;
-  const disc = ps.disc.filter(k => PS.D[k]),
-    tal = ps.tal.filter(k => PS.T[k]);
+  const disc = ps.disc.filter(k => PSIONICA_DND.D[k]),
+    tal = ps.tal.filter(k => PSIONICA_DND.T[k]);
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Psiônica <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">Inteligência</span>` +
     `</h3>
  <div class="mini"><div class="stat"><small>Pontos psi</small><b>${P.left}/${P.max}</b></div><div class="stat">` +
     `<small>Limite por uso</small><b>${P.lim}</b></div><div class="stat"><small>CD</small><b>${P.dc}</b></div>` +
-    `<button class="stat" data-a="spatk" data-v="${P.atk}" data-l="Disciplina"><small>Ataque</small><b>${sg(P.atk)}</b>` +
+    `<button class="stat" data-a="spatk" data-v="${P.atk}" data-l="Disciplina"><small>Ataque</small><b>${comSinal(P.atk)}</b>` +
     `</button></div>
  <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="psiq" data-v="-1">−1 psi</button>` +
     `<button class="btn sm" data-a="psiq" data-v="1">+1 psi</button></div>
  <div style="margin-top:10px"><label for="psifoco">Foco psíquico (ação bônus)</label>` +
     (`<select id="psifoco" data-psifoco><option value="">— nenhum —</option>` +
-      disc.map(k => `<option value="${k}"${ps.foco === k ? ' selected' : ''}>${esc(PS.D[k].n)}</option>`).join('') +
+      disc.map(k => `<option value="${k}"${ps.foco === k ? ' selected' : ''}>${esc(PSIONICA_DND.D[k].n)}</option>`).join('') +
       `</select>` +
-      (ps.foco && PS.D[ps.foco] ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(PS.D[ps.foco].foco)}</p>` : '') +
+      (ps.foco && PSIONICA_DND.D[ps.foco] ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(PSIONICA_DND.D[ps.foco].foco)}</p>` : '') +
       `</div>
 ` +
       ` <h4 style="margin:14px 0 6px">Talentos psiônicos <span class="mute" style="font-size:14px">${tal.length}/${P.nt}</span> <button class="btn` +
@@ -245,7 +248,7 @@ function psiHTML(f, c) {
  ` +
       (tal
         .map(k => {
-          const t = PS.T[k];
+          const t = PSIONICA_DND.T[k];
           return (
             `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto 32px"><div><b>${esc(t[0])}</b><small class="mute" style="display:block">` +
             `${esc(t[3])}${t[1] ? ' · ' + t[1] + ' CD ' + P.dc : ''}</small>` +
@@ -263,10 +266,10 @@ function psiHTML(f, c) {
  ` +
       (disc
         .map(k => {
-          const d = PS.D[k];
+          const d = PSIONICA_DND.D[k];
           return (
             `<details class="card" style="padding:10px;margin-bottom:8px" data-psid="${k}"${psiOpen.has(k) ? ' open' : ''}>` +
-            (`<summary style="cursor:pointer"><b>${esc(d.n)}</b> <span class="mute" style="font-size:13px">${esc(PS.ORD[d.o])}</span> <button class="x"` +
+            (`<summary style="cursor:pointer"><b>${esc(d.n)}</b> <span class="mute" style="font-size:13px">${esc(PSIONICA_DND.ORD[d.o])}</span> <button class="x"` +
               ` data-a="psirm" data-k="disc" data-v="${k}" aria-label="Remover" style="float:right">×</button>`) +
             (`</summary>
   <p class="mute" style="font-size:14px;margin:6px 0">Foco: ${esc(d.foco)}</p>
@@ -280,7 +283,7 @@ function psiHTML(f, c) {
                   return (
                     `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b>${esc(o[0])}</b> <span class="mute" style="font-size:13px">` +
                     `${rg ? o[1][0] + '–' + o[1][1] : o[1]} psi` +
-                    ` · ${esc(o[2])}${o[3] ? ' · ' + esc(o[3]) : ''}${SVN[o[4]] ? ' · ' + o[4] : ''}</span>` +
+                    ` · ${esc(o[2])}${o[3] ? ' · ' + esc(o[3]) : ''}${ATRIBUTO_DA_SIGLA[o[4]] ? ' · ' + o[4] : ''}</span>` +
                     (`<small class="mute" style="display:block">${esc(o[6])}</small></div>` +
                       (rg && ok
                         ? `<input type="number" min="${mn}" max="${mx}" value="${mn}" id="psc-${k}-${j}" inputmode="numeric" style="width:60px;min-height:36px;padding:4px;text-align:center"` +

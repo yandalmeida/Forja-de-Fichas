@@ -26,7 +26,7 @@ const saquesDoCyberpunk = () => saques().filter(o => o.dados && o.dados.sis === 
 const ebDoSaque = dados => (dados.itens || []).reduce((soma, item) => soma + (+item.eb || 0), 0);
 
 function janelaHTML(nomes) {
-  const membros = sesMembros.filter(m => m.user_id !== SBuser.id);
+  const membros = sesMembros.filter(m => m.user_id !== usuarioLogado.id);
   const opcao = (valor, texto) => `<option value="${esc(valor)}"${saque.para === valor ? ' selected' : ''}>${esc(texto)}</option>`;
   const destinos =
     opcao('todos', 'Qualquer jogador (o primeiro que pegar)') +
@@ -69,8 +69,8 @@ function janelaHTML(nomes) {
 }
 
 async function abrir() {
-  if (!SES || !SES.souMestre) return;
-  if (!MO.last && typeof moCarrega === 'function') moCarrega();
+  if (!SESSAO || !SESSAO.souMestre) return;
+  if (!OBJETOS_DA_MESA.last && typeof moCarrega === 'function') moCarrega();
   const { itens } = await catalogo();
   modal(janelaHTML(itens.map(item => item.n)));
 }
@@ -109,7 +109,7 @@ async function enviar(botao) {
   let objetos;
   if (saque.para === 'div') {
     /* um pedaço dos eurodólares para cada jogador com personagem; cada item fica com quem pegar primeiro */
-    const jogadores = sesMembros.filter(m => m.user_id !== SBuser.id && m.ficha_id);
+    const jogadores = sesMembros.filter(m => m.user_id !== usuarioLogado.id && m.ficha_id);
     if (eb && !jogadores.length) {
       if (status) status.textContent = 'Nenhum jogador com personagem na mesa para dividir os eurodólares.';
       return;
@@ -141,7 +141,12 @@ async function enviar(botao) {
 /* jogador aceitou um saque do Cyberpunk: eurodólares para cp.eb, itens do Mercado como dados, o resto como linhas do equipamento */
 async function pegar(botao, ficha, objeto) {
   botao.disabled = true;
-  const ok = await moSalva({ id: 'sqok-' + objeto.id + '-' + SBuser.id, tipo: 'sqok', dono: SBuser.id, dados: { sq: objeto.id, ts: Date.now() } });
+  const ok = await moSalva({
+    id: 'sqok-' + objeto.id + '-' + usuarioLogado.id,
+    tipo: 'sqok',
+    dono: usuarioLogado.id,
+    dados: { sq: objeto.id, ts: Date.now() }
+  });
   if (!ok) {
     botao.disabled = false;
     return;

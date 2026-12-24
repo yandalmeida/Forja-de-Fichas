@@ -2,7 +2,7 @@
    O hub (página principal, 015) tem identidade própria, acima dos três sistemas. As telas que se abrem a partir dele
    (Novidades e Conta) seguem o mesmo visual, em vez de cair no estilo do D&D, do SW5e ou do Cyberpunk.
    - body[data-forja] liga o visual (25-hub.css); vale no hub e nas Novidades/Conta abertas a partir dele.
-   - A pessoa personaliza na Conta (aberta pelo hub): paleta, fundo e letras, guardados em PF.temaHub = {pal, fundo, fonte}
+   - A pessoa personaliza na Conta (aberta pelo hub): paleta, fundo e letras, guardados em PERFIL.temaHub = {pal, fundo, fonte}
      (vai junto com o perfil, sem mudar o banco). */
 
 /* paletas: [chave, nome, frase, destaque, tinta sobre o destaque, luz 1, luz 2, luz 3, fundo] */
@@ -44,7 +44,7 @@ function marcaContextoDaForja(tela) {
 }
 
 function escolhaVisualDoHub() {
-  const escolha = PF.temaHub;
+  const escolha = PERFIL.temaHub;
   return escolha && typeof escolha === 'object' ? escolha : {};
 }
 
@@ -141,13 +141,13 @@ Object.assign(act, {
     const escolha = { ...escolhaVisualDoHub() };
     if (valor) escolha[campo] = valor;
     else delete escolha[campo];
-    PF.temaHub = escolha;
+    PERFIL.temaHub = escolha;
     PFsalva();
     aplicaVisualDoHub();
     renderConta();
   },
   pfhubreset() {
-    delete PF.temaHub;
+    delete PERFIL.temaHub;
     PFsalva();
     aplicaVisualDoHub();
     renderConta();

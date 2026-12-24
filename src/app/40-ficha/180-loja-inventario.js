@@ -127,7 +127,7 @@ const PRECO_EQUIPAMENTO = {
 const PRECO_POR_RARIDADE = { comum: 100, incomum: 400, raro: 4000, 'muito raro': 40000, lendário: 200000, artefato: 0 };
 let LOJA = { cat: 'tudo', q: '', rar: '', cesta: [], pagar: true };
 const precoTexto = v => {
-  if (typeof F === 'function' && F() && ehSw(F())) return swCreditos(v);
+  if (typeof fichaAberta === 'function' && fichaAberta() && ehSw(fichaAberta())) return swCreditos(v);
   v = Math.round(v * 100) / 100;
   return (
     (v >= 1 || v === 0 ? String(v).replace('.', ',') : Math.round(v * 100) % 10 ? Math.round(v * 100) + ' pc' : Math.round(v * 10) + ' pp').replace(
@@ -145,10 +145,10 @@ function categoriaNaLoja(d, k) {
   return 'homebrew';
 }
 function itensDaLoja() {
-  if (F() && ehSw(F())) return swLojaItens(); /* SW5e: equipamento do SW5e em créditos */
+  if (fichaAberta() && ehSw(fichaAberta())) return swLojaItens(); /* SW5e: equipamento do SW5e em créditos */
   if (LOJA.lista) return LOJA.lista;
   const L = [];
-  WP.forEach((x, i) =>
+  ARMAS_DND.forEach((x, i) =>
     L.push({
       id: 'w' + i,
       kind: 'w',
@@ -158,7 +158,7 @@ function itensDaLoja() {
       ic: '⚔',
       pr: PRECO_ARMAS[x[0]] ?? 1,
       en: nomeEmIngles('arma', x[0]),
-      kg: WPKG[x[0]] || 0,
+      kg: PESO_DA_ARMA[x[0]] || 0,
       r:
         x[1] +
         ' ' +
@@ -171,7 +171,7 @@ function itensDaLoja() {
           : '')
     })
   );
-  armDoModo(F())
+  armDoModo(fichaAberta())
     .filter(([k]) => k !== 'nenhuma')
     .forEach(([k, v]) =>
       L.push({
@@ -193,7 +193,7 @@ function itensDaLoja() {
       })
     );
   L.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA', en: nomeEmIngles('armadura', 'escudo') });
-  Object.entries(TL.I).forEach(([k, d]) => {
+  Object.entries(TALENTOS_E_ITENS.I).forEach(([k, d]) => {
     if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
     const cat = categoriaNaLoja(d, k),
       nb = ARM_I.test(k) || ESC_I.test(k) ? +String(k).slice(-1) : +d.arma || 0,
@@ -325,10 +325,10 @@ function cestaHTML(f) {
                 (`<button class="x" data-a="ljdel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>` +
                   (l.base === 'w'
                     ? `<select data-ljbase="${i}" aria-label="Arma base">` +
-                      WP.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('') +
+                      ARMAS_DND.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('') +
                       `</select>`
                     : l.base === 'a'
-                      ? `<select data-ljbase="${i}" aria-label="Armadura base">${armDoModo(F())
+                      ? `<select data-ljbase="${i}" aria-label="Armadura base">${armDoModo(fichaAberta())
                           .filter(([q]) => q !== 'nenhuma')
                           .map(([q, v]) => `<option value="${q}"${l.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
                           .join('')}</select>`
@@ -366,7 +366,7 @@ function cestaHTML(f) {
   );
 }
 function desenhaCesta() {
-  const f = F(),
+  const f = fichaAberta(),
     el = $('#lj-cesta');
   if (f && el) el.innerHTML = cestaHTML(f);
 }
@@ -382,7 +382,7 @@ document.addEventListener('input', e => {
     const l = LOJA.cesta[+t.dataset.ljpr];
     if (l) {
       l.pr = Math.max(0, +t.value || 0);
-      const f = F(),
+      const f = fichaAberta(),
         el = $('#lj-cesta');
       if (f && el) {
         const fim = el.querySelector('.lj-fim');
@@ -400,12 +400,12 @@ document.addEventListener('change', e => {
     if (!l) return;
     l.b = l.base === 'w' ? +t.value : t.value;
     const x = itensDaLoja().find(y => y.id === l.id);
-    if (x) l.pr = x.pr + (l.base === 'w' ? PRECO_ARMAS[WP[l.b][0]] || 0 : PRECO_ARMADURAS[l.b] || 0);
+    if (x) l.pr = x.pr + (l.base === 'w' ? PRECO_ARMAS[ARMAS_DND[l.b][0]] || 0 : PRECO_ARMADURAS[l.b] || 0);
     desenhaCesta();
   }
 });
 function addItem(f, k) {
-  const d = TL.I[k];
+  const d = TALENTOS_E_ITENS.I[k];
   if (!d) return;
   const ex = !d.fx && !d.pw && !d.cargas && d.arma === undefined && !d.sint && f.itens.find(x => x.k === k);
   if (ex) {

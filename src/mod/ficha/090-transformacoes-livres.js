@@ -33,8 +33,8 @@ function tfeNova() {
   };
 }
 function tfEdHTML() {
-  const x = TFE,
-    f = F(),
+  const x = transformacaoEditada,
+    f = fichaAberta(),
     num = (k, lab, ph) =>
       `<div><label for="tfe-${k}">${lab}</label><input id="tfe-${k}" data-tfe="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
       `${esc(x[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
@@ -80,7 +80,7 @@ function tfEdHTML() {
       `${x.caM && x.caM !== 'nao' ? num('ca', x.caM === 'bonus' ? 'Bônus de CA' : x.caM === 'fixo' ? 'CA fixa' : 'Base (soma DES)', x.caM === 'fixodes' ? '13' : '2') : ''}` +
       `${num('desl', 'Deslocamento a pé (m)', 'igual')}</div>
 ` +
-      ` <div class="mini">${MOVN.map(([k, n]) => num(k, n + ' (m)', '0')).join('')}</div>
+      ` <div class="mini">${TIPOS_DE_DESLOCAMENTO.map(([k, n]) => num(k, n + ' (m)', '0')).join('')}</div>
  <div class="chips" style="margin:6px 0">`) +
     (`<button class="chip ${x.paira ? 'on' : ''}" data-a="tfetog" data-k="paira">🪶 Pode pairar</button></div>
  <div class="mini">${num('dv', 'Visão no escuro (m)', '0')}${num('vcega', 'Percepção às cegas / ecolocalização (m)', '0')}</div>
@@ -127,7 +127,7 @@ function tfeRender() {
   modal(tfEdHTML());
 }
 async function tfToken(f, on, x) {
-  if (!SES || typeof aoeMeuTok !== 'function') return;
+  if (!SESSAO || typeof aoeMeuTok !== 'function') return;
   const t = aoeMeuTok();
   if (!t) return;
   const d = t.dados || {};
@@ -140,7 +140,7 @@ async function tfToken(f, on, x) {
       mpSnap(t);
       await tokCols(t.id, { tam: t.tam, x: t.x, y: t.y });
     }
-    if (x.img) MP.imgs2[t.id] = x.img;
+    if (x.img) MAPA.imgs2[t.id] = x.img;
     await mpDadosSalva(t, patch, x.img ? { i2: x.img } : undefined);
     t.tam = +x.tam || t.tam;
     mpToksRender();

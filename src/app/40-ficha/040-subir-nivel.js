@@ -1,3 +1,3 @@
 /* ================= SUBIR DE NÍVEL ================= */
-let lu = null;
+let subidaDeNivel = null;
 let perp = null;

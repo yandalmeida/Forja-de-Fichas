@@ -1,8 +1,8 @@
 /* ================= UTILIDADES ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const mod = s => Math.floor((s - 10) / 2);
-const sg = n => (n >= 0 ? '+' : '') + n;
+const modDoValor = s => Math.floor((s - 10) / 2);
+const comSinal = n => (n >= 0 ? '+' : '') + n;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const opts = (obj, sel, lab = v => v.n) =>
   Object.entries(obj)

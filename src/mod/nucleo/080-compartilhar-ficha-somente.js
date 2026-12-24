@@ -13,7 +13,7 @@ function sitAbre(p) {
     sitAplica(p, q);
     return;
   }
-  CB.sit = { p, q };
+  COMBATE.sit = { p, q };
   sitDesenha();
 }
 /* efeitos à escolha que vêm junto com um dado extra (hoje: Rajada do Perseguidor do Vigia Sombrio de 2024, no Golpe Terrível) */
@@ -32,9 +32,9 @@ function efeitoExtraAplica(o, k, src, alvos) {
   if (k === 'medo') {
     const perto = new Set(alvos);
     alvos.forEach(id => {
-      const alvo = MP.toks.get(id);
+      const alvo = MAPA.toks.get(id);
       if (!alvo) return;
-      MP.toks.forEach(t => {
+      MAPA.toks.forEach(t => {
         if (t.id !== src.id && !t.dados?.morto && tokMetros(alvo, t) <= 3.01) perto.add(t.id);
       });
     });
@@ -54,11 +54,11 @@ function efeitoExtraAplica(o, k, src, alvos) {
   }
 }
 function sitDesenha() {
-  const S = CB.sit;
+  const S = COMBATE.sit;
   if (!S) return;
   const tt = $('#toast');
   if (tt) tt.classList.remove('show');
-  const al = S.p.alvos.map(id => nomeVisto(MP.toks.get(id))).join(', ');
+  const al = S.p.alvos.map(id => nomeVisto(MAPA.toks.get(id))).join(', ');
   modal(
     `<h3>🎯 O que entra no dano?</h3><p class="mute" style="margin:0 0 10px">Você acertou <b>${esc(al)}</b>${S.p.crit ? ' com um <b style="color:var(--gold)">crítico</b>: os dados extras também dobram' : ''}.</p>` +
       (`<div class="sitl">${S.p.sit
@@ -103,9 +103,9 @@ function sitDesenha() {
   );
 }
 function sitAplica(p, q) {
-  const src = MP.toks.get(p.sitSrc),
+  const src = MAPA.toks.get(p.sitSrc),
     L = p.sit.filter(o => q[o.id] && q[o.id].on),
-    f = F();
+    f = fichaAberta();
   p.sitOk = 1;
   const g = [...(p.gasta || [])],
     ex = [],
@@ -132,7 +132,7 @@ function sitAplica(p, q) {
     if (o.id === 'manobra' && z.mn) {
       const M = MAN_SV.find(x => x.k === z.mn),
         gr = p.alvos.filter(id => {
-          const t = MP.toks.get(id);
+          const t = MAPA.toks.get(id);
           return M.tam && t && (+t.tam || 1) > M.tam;
         });
       if (gr.length) sesAvisoTxt('Manobra ' + M.n + ': só funciona em criaturas Grandes ou menores.');
@@ -161,7 +161,7 @@ function sitAplica(p, q) {
           return;
         }
         if (G.ca && src) {
-          const v = rnd(6);
+          const v = sorteiaFace(6);
           condPede([src.id], [], 'Postura de Aparo', { src: src.id, ca: v, n: 1, q: 'ini', anc: 'alvo' });
           sesAvisoTxt('🛡 Postura de Aparo: +' + v + ' na CA até o começo do seu próximo turno.');
           return;
@@ -197,7 +197,7 @@ function sitAplica(p, q) {
     p.label += ' + ' + nm.join(' + ');
   }
   p.gasta = g.length ? g : null;
-  CB.sit = null;
+  COMBATE.sit = null;
   pendingDmg = p;
   act.dano();
 }

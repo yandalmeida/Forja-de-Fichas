@@ -217,7 +217,7 @@ async function atacarComIce(token, chave) {
   const arquitetura = estado && arquiteturaPorId(estado.a);
   const ficha = fichaDoToken(token);
   const ice = arquitetura && iceDaChave(arquitetura, chave);
-  if (!SES.souMestre || !ice) return false;
+  if (!SESSAO.souMestre || !ice) return false;
   if (!ficha) {
     sesAvisoTxt('Não dá para ver a ficha de ' + mpInfo(token).nome + ': peça para ela ficar visível na mesa.');
     return false;
@@ -267,7 +267,7 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const arquitetura = estado && arquiteturaPorId(estado.a);
   const ficha = fichaDoToken(token);
   const dados = arquitetura && inimigoDoAndar(arquitetura.dados.andares[indiceDoAndar]);
-  if (!SES.souMestre || !dados) return false;
+  if (!SESSAO.souMestre || !dados) return false;
   if (!ficha) {
     sesAvisoTxt('Não dá para ver a ficha de ' + mpInfo(token).nome + ': peça para ela ficar visível na mesa.');
     return false;
@@ -330,11 +330,11 @@ function inimigosQueDevemAgir() {
 }
 let sincronizando = false;
 async function sincronizarIniciativa() {
-  if (!SES || !SES.souMestre || sincronizando || typeof iniEnts !== 'function') return;
+  if (!SESSAO || !SESSAO.souMestre || sincronizando || typeof iniEnts !== 'function') return;
   const naFila = iniEnts().filter(e => e.dados && e.dados.net);
   if (!combateLigado()) return;
   const devem = inimigosQueDevemAgir();
-  const faltam = devem.filter(x => !MO.m.get(x.id));
+  const faltam = devem.filter(x => !OBJETOS_DA_MESA.m.get(x.id));
   const sobram = naFila.filter(e => !devem.some(x => x.id === e.id));
   if (!faltam.length && !sobram.length) return;
   sincronizando = true;
@@ -362,7 +362,7 @@ async function sincronizarIniciativa() {
 /* quem está na vez da iniciativa, se for um inimigo da NET */
 function inimigoDaVez() {
   const iniciativa = combateLigado();
-  const entrada = iniciativa && MO.m.get(iniciativa.dados.vez);
+  const entrada = iniciativa && OBJETOS_DA_MESA.m.get(iniciativa.dados.vez);
   return entrada && entrada.dados && entrada.dados.net ? entrada : null;
 }
 function alvosDoInimigo(entrada) {
@@ -404,7 +404,7 @@ function painelDaVezHTML(entrada) {
 }
 let assinaturaDaVez = '';
 function painelDaVez() {
-  const entrada = SES && SES.souMestre && view === 'sessao' ? inimigoDaVez() : null;
+  const entrada = SESSAO && SESSAO.souMestre && view === 'sessao' ? inimigoDaVez() : null;
   let caixa = $('#netvez');
   if (!entrada) {
     if (caixa) caixa.remove();
@@ -427,16 +427,16 @@ function painelDaVez() {
 /* ---------- Scanner: o app do mestre revela os pontos escondidos que o resultado alcança ---------- */
 const DV_PADRAO_DO_PONTO = 13;
 async function revelarPeloScanner() {
-  if (!SES || !SES.souMestre) return;
+  if (!SESSAO || !SESSAO.souMestre) return;
   const feitos = dFeito();
-  for (const token of MP.toks.values()) {
+  for (const token of MAPA.toks.values()) {
     const scan = token.dados && token.dados.scan;
     if (!scan || !scan.t || Date.now() - scan.t > 10 * 60000) continue;
     const marca = 'netscan-' + token.id + '-' + scan.t;
     if (feitos.has(marca)) continue;
     dFeitoAdd(marca);
     /* acha o ponto escondido quem passar do DV dele e estiver dentro do alcance do Scanner daquela arquitetura */
-    const achados = [...MP.toks.values()].filter(
+    const achados = [...MAPA.toks.values()].filter(
       p => p.oculto && p.dados && p.dados.netp && scan.v > (+p.dados.netdv || DV_PADRAO_DO_PONTO) && cpMetros(token, p) <= alcanceDoScanner(p.dados.netp)
     );
     for (const ponto of achados) {
@@ -459,7 +459,7 @@ async function revelarPeloScanner() {
 async function receberGolpes() {
   const meu = meuTokenNaMesa();
   if (!meu) return;
-  const avisos = [...MO.m.values()].filter(o => o.tipo === 'neta' && o.dados && o.dados.alvo === meu.id && Date.now() - o.dados.ts < 10 * 60000);
+  const avisos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'neta' && o.dados && o.dados.alvo === meu.id && Date.now() - o.dados.ts < 10 * 60000);
   for (const aviso of avisos) {
     const marca = 'neta-' + aviso.id;
     if (dFeito().has(marca)) continue;
@@ -534,15 +534,15 @@ function skunksVivos(estado) {
 /* ---------- vigia: chamado a cada mudança da mesa ---------- */
 let ultimaLimpeza = 0;
 function vigiar() {
-  if (!SES) return;
+  if (!SESSAO) return;
   vigiarDistancia();
-  if (SES.souMestre) {
+  if (SESSAO.souMestre) {
     sincronizarIniciativa();
     revelarPeloScanner();
     painelDaVez();
     if (Date.now() - ultimaLimpeza > 60000) {
       ultimaLimpeza = Date.now();
-      const velhos = [...MO.m.values()].filter(o => o.tipo === 'neta' && o.dados && Date.now() - o.dados.ts > 10 * 60000).map(o => o.id);
+      const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'neta' && o.dados && Date.now() - o.dados.ts > 10 * 60000).map(o => o.id);
       if (velhos.length) moApaga(velhos);
     }
   } else {
@@ -663,7 +663,7 @@ function ligarFundo() {
 Object.assign(act, {
   async netVezAtaca(botao) {
     const entrada = inimigoDaVez();
-    const token = MP.toks.get(botao.dataset.tok);
+    const token = MAPA.toks.get(botao.dataset.tok);
     if (!entrada || !token) return;
     const { k } = entrada.dados.net;
     if (!k.endsWith('-d')) {
@@ -680,7 +680,7 @@ Object.assign(act, {
     else painelDaVez();
   },
   async netVezPassa() {
-    if (SES.souMestre && inimigoDaVez()) await iniAvanca(1);
+    if (SESSAO.souMestre && inimigoDaVez()) await iniAvanca(1);
   },
   netGolpeFecha() {
     const cartao = $('#netgolpecard');
@@ -691,11 +691,11 @@ Object.assign(act, {
   },
   /* fora de combate, o mestre rola pelos botões do quadro da arquitetura */
   netMestreIce(botao) {
-    const token = MP.toks.get(botao.dataset.tok);
+    const token = MAPA.toks.get(botao.dataset.tok);
     if (token) atacarComIce(token, botao.dataset.k);
   },
   netMestreZap(botao) {
-    const token = MP.toks.get(botao.dataset.tok);
+    const token = MAPA.toks.get(botao.dataset.tok);
     if (token) atacarComZap(token, +botao.dataset.i, botao.dataset.p || '');
   }
 });

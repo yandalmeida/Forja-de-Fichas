@@ -356,7 +356,7 @@ function cpExecHTML(f) {
     ` 1 e custa 200 eb ao RH. Entre sessões a Lealdade vai até 10; abaixo de 0 no fim da sessão, a pessoa vai embora.</p>
   ` +
     `${membros || '<p class="mute" style="margin:0">Ninguém na equipe ainda.</p>'}
-  ${podeContratar && !RO ? cpExecGerarHTML() : ''}
+  ${podeContratar && !soLeitura ? cpExecGerarHTML() : ''}
   ` +
     (podeContratar
       ? `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBotaoHTML('cpExecAdd', '+ Membro em branco (1d6+1)', '', 'btn sm ghost')}` +
@@ -396,19 +396,19 @@ function cpMostraContraDV(rotulo, base, partes, dv) {
 }
 
 function cpFichaQueMudaPapel() {
-  const f = F();
-  if (!f || !ehCpr(f) || RO) return null;
+  const f = fichaAberta();
+  if (!f || !ehCpr(f) || soLeitura) return null;
   return f;
 }
 
 Object.assign(act, {
   cpRockImpacto(b) {
-    const f = F();
+    const f = fichaAberta();
     const publico = CP_ROCK_PUBLICO.find(p => p[0] === b.dataset.k) || CP_ROCK_PUBLICO[0];
     cpMostraContraDV('Impacto Carismático: ' + publico[1], f.cp.hab, [['nível', f.cp.hab]], publico[2]);
   },
   cpMidiaCredito(b) {
-    const f = F();
+    const f = fichaAberta();
     const prova = CP_MIDIA_PROVAS.find(p => p[0] === b.dataset.k) || CP_MIDIA_PROVAS[0];
     const chance = Math.min(10, cpMidiaChance(f.cp.hab) + prova[2]);
     const dado = 1 + Math.floor(Math.random() * 10);
@@ -420,11 +420,11 @@ Object.assign(act, {
     });
   },
   cpMidiaPassivo() {
-    const f = F();
+    const f = fichaAberta();
     cpMostraRolagem('Rumor passivo', f.cp.hab, 0, [['Credibilidade', f.cp.hab]]);
   },
   cpFixerPechincha() {
-    const f = F();
+    const f = fichaAberta();
     const c = cpCalc(f);
     const negociacao = cpBaseDaPericia(f, 'negociacao', c);
     cpMostraRolagem('Pechincha', negociacao + f.cp.hab, c.mod, [
@@ -477,7 +477,7 @@ Object.assign(act, {
     renderFicha();
   },
   cpExecPedido(b) {
-    const f = F();
+    const f = fichaAberta();
     const membro = f.cp.equipe[+b.dataset.i];
     if (!membro) return;
     const dado = 1 + Math.floor(Math.random() * 6);

@@ -40,8 +40,8 @@ with sync_playwright() as p:
     def ficha(g,x,fid):E(g,"(()=>{const f=fichas['%s'];f.slots={};f.res={};f.rx={};f.reaM={};f.esc={};f.tl=[];f.insp=false;f.dmgX={};f.conc='';f.magias=[];f.sis='2024';%s;f.pv={atual:20,temp:0};f.pv.bonus=60;save(f)})()"%(fid,x));W(1600)
     def rodada(vez='ie-tO'):
         RR[0]+=1
-        for g in(G,P,B):E(g,"closeModal();reaFecha();CB.pend=null;pendingDmg=null;MP.dnPend=null;MP.oa=[];RP.fila=[];window._fila=[]")
-        E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'ie-S-ana':%d,'ie-tO':%d,'ie-tG':%d,'ie-S-beto':%d}}});['tO','tG'].forEach(i=>mpDadosSalva(MP.toks.get(i),{hp:60,cond:[],efs:undefined}));['tA','tB'].forEach(i=>mpDadosSalva(MP.toks.get(i),{cond:[],efs:undefined}))"%(RR[0],vez,*[RR[0]]*4));W(800)
+        for g in(G,P,B):E(g,"closeModal();reaFecha();COMBATE.pend=null;pendingDmg=null;MAPA.dnPend=null;MAPA.oa=[];REACOES_PEDIDAS.fila=[];window._fila=[]")
+        E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'ie-S-ana':%d,'ie-tO':%d,'ie-tG':%d,'ie-S-beto':%d}}});['tO','tG'].forEach(i=>mpDadosSalva(MAPA.toks.get(i),{hp:60,cond:[],efs:undefined}));['tA','tB'].forEach(i=>mpDadosSalva(MAPA.toks.get(i),{cond:[],efs:undefined}))"%(RR[0],vez,*[RR[0]]*4));W(800)
     def orc(d20,alvo='tA',bonus=5,extra=''):E(G,"alvoSet(['%s']);window._fila=[%d];rollD20('Orc · Ataque · Garra',%d,{ataque:true,cbOk:true,ecoOk:true,src:'tO',tipo:'cortante',alc:{t:'cac',n:1.5},after:{label:'Dano · Garra',expr:'1d8+3',tipo:'cortante'}%s})"%(alvo,d20,bonus,extra));W(700)
     cx=lambda g:g.locator('#reaRoot').inner_text() if g.locator('#reaRoot').count() else '';bt=lambda g,n:(g.locator('#reaRoot .reao .btn:has-text("%s")'%n).first.click(timeout=4000),W(1200));nao=lambda g:(g.locator('#reaRoot .reanao').click(timeout=4000),W(1200));toast=lambda g:g.locator('#toast').inner_text()
     L=E(P,"almLe().map(e=>({n:e.n,g:e.g,v:e.ver,dif:e.dif,a:almCorpo(e,'24'),b:almCorpo(e,'14')}))");ns=[x['n'] for x in L];ok('verbetes',len(L)>110 and len(set(ns))==len(ns),(len(L),[n for n in ns if ns.count(n)>1]))
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     P.locator('.almv button',has_text='Agarrado').first.click();W(300);ok('ver tambem leva ao verbete',P.locator('.almi[open]',has_text='Agarrado').count()>=1 and P.input_value('.almq')=='')
     P.fill('.almq','<img src=x onerror=alert(1)>');W(300);ok('busca nao vira HTML',P.locator('.almr img').count()==0);P.fill('.almq','');W(300)
     E(P,"renderSessao(true)");W(200);P.locator('.almi summary').first.click();W(100);E(P,"renderSessao(true)");ok('atualizacao da mesa nao fecha o que esta aberto',P.locator('.almi[open]').count()>=1)
-    ficha(P,"f.sis='2014'",'fA');E(P,"ALM.ed=''");ok('comeca na edicao da ficha',E(P,"almEd()")=='14')
+    ficha(P,"f.sis='2014'",'fA');E(P,"ALMANAQUE.ed=''");ok('comeca na edicao da ficha',E(P,"almEd()")=='14')
     G.click('[data-a=sesaba][data-v=mapa]');W(600);G.click('.mprail [data-a=almabre]');W(400);ok('abre por cima do mapa',G.locator('#modalroot .almw').count()==1);G.screenshot(path=os.path.join(SAIDA,'alm3.png'));G.click('#modalroot [data-a=fechamodal].x');W(200);ok('fecha',G.locator('.almw').count()==0)
     G.set_viewport_size({'width':390,'height':844});E(G,"mpImersivo(true);almAbre('descanso longo')");W(400);ok('cabe no celular',E(G,"(()=>{const r=document.querySelector('.almw').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&getComputedStyle(document.querySelector('.modal')).zIndex>70})()"));G.screenshot(path=os.path.join(SAIDA,'alm4.png'))
     ok('sem erros de pagina',not errs,errs);print(F);b.close()

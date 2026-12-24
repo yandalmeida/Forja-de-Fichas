@@ -1,4 +1,4 @@
-/* ================= D20 que acompanha o cursor ================= */
+/* ================= D20_DA_TELA que acompanha o cursor ================= */
 (function () {
   const w = $('#d20wrap'),
     d = $('#d20big'),

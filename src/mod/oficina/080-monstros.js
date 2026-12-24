@@ -5,7 +5,7 @@ function monEdHTML(h, inp, tog) {
     L.map(v => `<option${String(h[k]) === v ? ' selected' : ''}>${v}</option>`).join('') +
     `</select>` +
     `</div>`;
-  const pb = ndPB(h.nd);
+  const pb = proficienciaDoDesafio(h.nd);
   let x =
     `<div class="row" style="gap:10px;align-items:center;margin-bottom:4px">` +
     (h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
@@ -34,13 +34,13 @@ function monEdHTML(h, inp, tog) {
 ` +
       (` <div class="mini">${inp('ca', 'CA', { n: 1 })}${inp('caN', 'Origem da CA', { ph: 'armadura natural' })}` +
         `${inp('pvD', 'Dados de vida', { ph: '8d10+16' })}${inp('pv', 'PV fixo (opcional)', { n: 1, ph: String(monPV({ ...h, pv: '' })) })}` +
-        `${inp('desl', 'Deslocamento', { ph: '9 m, voo 18 m' })}${inp('ini', 'Iniciativa (opcional)', { ph: sg(monM(h, 'des')) })}</div>
+        `${inp('desl', 'Deslocamento', { ph: '9 m, voo 18 m' })}${inp('ini', 'Iniciativa (opcional)', { ph: comSinal(modificadorDoMonstro(h, 'des')) })}</div>
 `) +
       ` <label>Atributos</label>`) +
     (`<div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr))">` +
-      A.map(
+      ATRIBUTOS.map(
         a =>
-          `<div><label for="hb-at-${a}" style="text-align:center">${AB[a]} <span class="mute">${sg(monM(h, a))}</span>` +
+          `<div><label for="hb-at-${a}" style="text-align:center">${SIGLA_DO_ATRIBUTO[a]} <span class="mute">${comSinal(modificadorDoMonstro(h, a))}</span>` +
           `</label><input id="hb-at-${a}" data-hbat="${a}" type="number" inputmode="numeric" value="${esc(h.at[a])}">` +
           `</div>`
       ).join('') +
@@ -48,15 +48,17 @@ function monEdHTML(h, inp, tog) {
 ` +
       ` <div>`) +
     (`<label>Salvaguardas proficientes</label><div class="chips">` +
-      A.map(a => tog('svP', a, AN[a] + ' ' + sg(monM(h, a) + ((h.svP || []).includes(a) ? pb : 0)), (h.svP || []).includes(a))).join('') +
+      ATRIBUTOS.map(a =>
+        tog('svP', a, NOME_DO_ATRIBUTO[a] + ' ' + comSinal(modificadorDoMonstro(h, a) + ((h.svP || []).includes(a) ? pb : 0)), (h.svP || []).includes(a))
+      ).join('') +
       `</div>`) +
     `</div>
  <div><label>Perícias <span class="mute" style="font-weight:500">(toque 1× proficiente, 2× especialista, 3× tira)</span>` +
     (`</label><div class="chips">` +
-      SK.map(([k, n]) => {
+      PERICIAS.map(([k, n]) => {
         const e = (h.skE || []).includes(k),
           p = (h.skP || []).includes(k);
-        return `<button class="chip ${p || e ? 'on' : ''}" data-a="monsk" data-v="${k}">${e ? '◉ ' : p ? '● ' : ''}${n}${p || e ? ' ' + sg(monSk(h, k)) : ''}</button>`;
+        return `<button class="chip ${p || e ? 'on' : ''}" data-a="monsk" data-v="${k}">${e ? '◉ ' : p ? '● ' : ''}${n}${p || e ? ' ' + comSinal(monSk(h, k)) : ''}</button>`;
       }).join('') +
       `</div>`) +
     (`</div>
@@ -100,14 +102,14 @@ function monEdHTML(h, inp, tog) {
                       : '') +
                     `<div>`) +
                   (`<label>Atributo</label><select data-hbl="${g}.${i}.a">` +
-                    A.map(a => `<option value="${a}"${(t.a || 'for') === a ? ' selected' : ''}>${AB[a]}</option>`).join('') +
+                    ATRIBUTOS.map(a => `<option value="${a}"${(t.a || 'for') === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
                     `</select>`) +
                   `</div><div><label>Alcance</label><input data-hbl="${g}.${i}.al" value="${esc(t.al || '')}" placeholder="1,5 m ou 24/96 m">` +
                   `</div><div><label>Dano</label><input data-hbl="${g}.${i}.dano" value="${esc(t.dano || '')}" placeholder="2d6+mod">` +
                   `</div><div><label>Tipo de dano</label><input data-hbl="${g}.${i}.td" value="${esc(t.td || '')}" placeholder="cortante">` +
                   `</div><div><label>CD de salvaguarda</label><input data-hbl="${g}.${i}.cd" value="${esc(t.cd || '')}" placeholder="13">` +
                   (`</div><div><label>Salvaguarda de</label><select data-hbl="${g}.${i}.sv"><option value="">—</option>` +
-                    A.map(a => `<option value="${a}"${t.sv === a ? ' selected' : ''}>${AB[a]}</option>`).join('') +
+                    ATRIBUTOS.map(a => `<option value="${a}"${t.sv === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
                     `</select>`) +
                   `</div></div>`
                 : '') +

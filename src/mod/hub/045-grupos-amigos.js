@@ -1,6 +1,6 @@
 /* ================= GRUPOS DE AMIGOS (hub) =================
    Cada pessoa organiza os próprios amigos em grupos (Família, Mesa de sábado...).
-   Os grupos são só de quem os criou: ficam em PF.gruposAmigos, que já vai para a conta (PFsalva → registros 'perfil').
+   Os grupos são só de quem os criou: ficam em PERFIL.gruposAmigos, que já vai para a conta (PFsalva → registros 'perfil').
    Formato: [{ id, nome, membros: [user_id], fechado }]. Um amigo fica em um grupo só; quem não está em nenhum
    aparece em "Outros amigos". "fechado" guarda se o grupo está minimizado. */
 
@@ -8,8 +8,8 @@ const GRUPO_MAX = 12;
 const GRUPO_NOME_MAX = 30;
 
 function gruposDeAmigos() {
-  if (!Array.isArray(PF.gruposAmigos)) PF.gruposAmigos = [];
-  return PF.gruposAmigos;
+  if (!Array.isArray(PERFIL.gruposAmigos)) PERFIL.gruposAmigos = [];
+  return PERFIL.gruposAmigos;
 }
 
 const grupoDoAmigo = userId => gruposDeAmigos().find(g => (g.membros || []).includes(userId));
@@ -29,7 +29,7 @@ function listaAgrupadaHTML(aceitos, linhaDoAmigo) {
     return blocoHTML(grupo.id, grupo.nome, dele, !!grupo.fechado, linhaDoAmigo);
   });
   const soltos = aceitos.filter(a => !grupoDoAmigo(a.user_id));
-  if (soltos.length) blocos.push(blocoHTML('', 'Outros amigos', soltos, !!PF.outrosFechado, linhaDoAmigo));
+  if (soltos.length) blocos.push(blocoHTML('', 'Outros amigos', soltos, !!PERFIL.outrosFechado, linhaDoAmigo));
   return blocos.join('');
 }
 
@@ -123,7 +123,7 @@ Object.assign(act, {
   },
   grupoapaga(b) {
     // apagar o grupo não desfaz amizade: as pessoas voltam para "Outros amigos"
-    PF.gruposAmigos = gruposDeAmigos().filter(g => g.id !== b.dataset.v);
+    PERFIL.gruposAmigos = gruposDeAmigos().filter(g => g.id !== b.dataset.v);
     PFsalva();
     abreOrganizaGrupos();
   },
@@ -135,11 +135,11 @@ Object.assign(act, {
     const id = b.dataset.v;
     const grupo = gruposDeAmigos().find(g => g.id === id);
     if (grupo) grupo.fechado = !grupo.fechado;
-    else PF.outrosFechado = !PF.outrosFechado;
+    else PERFIL.outrosFechado = !PERFIL.outrosFechado;
     PFsalva();
     // muda só o bloco, sem redesenhar a página (o foco fica no botão)
     const bloco = b.closest('.hubGrupo');
-    const fechado = grupo ? grupo.fechado : PF.outrosFechado;
+    const fechado = grupo ? grupo.fechado : PERFIL.outrosFechado;
     bloco.toggleAttribute('data-fechado', fechado);
     b.setAttribute('aria-expanded', String(!fechado));
   }

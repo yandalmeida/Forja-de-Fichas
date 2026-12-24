@@ -1,7 +1,7 @@
 /* ================= COMBATE AUTOMÁTICO ================= */
 /* Guardado no token (dados.eco e dados.efs). O app do mestre processa a virada dos turnos.
    cfg.eco = economia de ações · cfg.van = vantagem por condição · cfg.efx = efeitos e durações */
-const cbOn = k => cbTrava() && cbCfg()[k] !== false;
+const regraLigada = k => cbTrava() && cbCfg()[k] !== false;
 const iniEntDe = t => (t ? iniEnts().find(e => entTem(e, t)) || null : null);
 const condDe = t => (t ? mpInfo(t).cond : []);
 const efsDe = t => (t && t.dados && t.dados.efs) || [];
@@ -26,8 +26,8 @@ function regraDe(t) {
 }
 /* ataques bônus de característica que gastam um uso do recurso (o botão da ação bônus confere e gasta) */
 const tokDaFicha = () => {
-  if (!SES || !MP.toks) return null;
-  const f = F(),
+  if (!SESSAO || !MAPA.toks) return null;
+  const f = fichaAberta(),
     m = minhaFicha();
   return f && m && f.id === m.id ? aoeMeuTok() : null;
 };
@@ -37,7 +37,7 @@ const tokDaFicha = () => {
 function ecoK(t) {
   const I = iniObj(),
     e = iniEntDe(t);
-  if (!I || !I.dados || !I.dados.on || !e || MP.v2 === false) return null;
+  if (!I || !I.dados || !I.dados.on || !e || MAPA.v2 === false) return null;
   return (I.dados.cid || 'x') + '|' + (+(I.dados.tt || {})[e.id] || 0);
 }
 function ecoDe(t) {
@@ -51,8 +51,8 @@ function ecoSet(t, p) {
   fhEco(t, (t.dados || {}).eco, { ...ecoDe(t), ...p, k });
   return mpDadosSalva(t, { eco: { ...ecoDe(t), ...p, k } });
 }
-const ecoLig = t => !!(t && cbOn('eco') && iniLigada() && ecoK(t));
-const limOn = () => cbOn('eco') && cbCfg().lim !== false;
+const ecoLig = t => !!(t && regraLigada('eco') && iniLigada() && ecoK(t));
+const limOn = () => regraLigada('eco') && cbCfg().lim !== false;
 /* lê na ficha quantos ataques a ação Atacar dá e de onde vêm os ataques de ação bônus */
 function ecoGasta(g, t) {
   t = t || aoeMeuTok();
@@ -75,20 +75,20 @@ function ecoGasta(g, t) {
 /* regra de Recarga: eco.rcs = armas com Recarga já disparadas nesta ação */
 function recPode(f, w, go) {
   const t = tokDaFicha();
-  if (CB.recJa) {
-    CB.recJa = false;
+  if (COMBATE.recJa) {
+    COMBATE.recJa = false;
     return true;
   }
-  if (!cbTrava() || !cbLig('rec') || !ecoLig(t) || !iniVezTok(t) || CB.viaReac || !temRecarga(f, w)) return true;
+  if (!cbTrava() || !cbLig('rec') || !ecoLig(t) || !iniVezTok(t) || COMBATE.viaReac || !temRecarga(f, w)) return true;
   const e = ecoDe(t);
   if (!((+e.atq || 0) > 0) || (e.rcs || []).filter(n => n === w.nome).length < Math.max(1, +w.q || 1)) return true;
-  CB.rec = { go, t: t.id };
+  COMBATE.rec = { go, t: t.id };
   modal(
     `<h3>🔫 ${esc(w.nome)} precisa recarregar</h3><p>Armas com Recarga disparam uma vez por ação. Você ainda tem ${+e.atq} ataque(s) nesta` +
       ` ação para usar com outra arma.</p>` +
       (`<div style="display:grid;gap:8px">` +
         (ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : '') +
-        (SES.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : '') +
+        (SESSAO.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : '') +
         `<button` +
         ` class="btn ghost" data-a="fechamodal">Escolher outra arma</button>`) +
       `</div>`
@@ -97,8 +97,8 @@ function recPode(f, w, go) {
 }
 function ecoPede(tp, cb, o = {}) {
   const t = o.src || aoeMeuTok();
-  if (CB.livre) {
-    CB.livre = false;
+  if (COMBATE.livre) {
+    COMBATE.livre = false;
     cb(null);
     return;
   }
@@ -106,13 +106,13 @@ function ecoPede(tp, cb, o = {}) {
     cb(null);
     return;
   }
-  if (sesCpr(SES)) {
+  if (sesCpr(SESSAO)) {
     const e = ecoDe(t);
     if (ecoTemAc(e)) {
       cb({ tp: 'ac' });
       return;
     }
-    if (SES.souMestre || !limOn()) {
+    if (SESSAO.souMestre || !limOn()) {
       sesAvisoTxt('⚠ ' + mpInfo(t).nome + ' já usou a ação neste turno.');
       cb(null);
       return;
@@ -120,13 +120,13 @@ function ecoPede(tp, cb, o = {}) {
     sesAvisoTxt('⏳ Você já usou a ação deste turno. Em Cyberpunk cada turno tem 1 ação e 1 movimento.');
     return;
   }
-  const M = SES.souMestre,
+  const M = SESSAO.souMestre,
     e = ecoDe(t),
     inc = paraDe(t),
     i = mpInfo(t),
     quem = i.nome,
     lim = limOn(),
-    meuT = t.membro === SBuser.id,
+    meuT = t.membro === usuarioLogado.id,
     fora = M && !iniVezTok(t) && tp !== 're';
   if (fora) tp = 're'; /* mestre agindo fora da vez da criatura = reação */
   const temA = (+e.atq || 0) > 0,
@@ -174,7 +174,7 @@ function ecoPede(tp, cb, o = {}) {
     acao = tp === 'atk' || tp === 'ac',
     A_ = f ? atkInfo(f) : { bo: [] },
     bos = tp === 'atk' && !e.bo ? A_.bo : [];
-  CB.eco = { cb, tp, t: t.id, bos };
+  COMBATE.eco = { cb, tp, t: t.id, bos };
   const tit = inc ? (M ? quem + ' está ' : 'Você está ') + condNm(inc) : acao ? 'Ação já usada' : tp === 'bo' ? 'Ação bônus já usada' : 'Reação já usada';
   const txt = inc
     ? 'Nessa condição não dá para usar ações, ações bônus nem reações.'
@@ -208,12 +208,12 @@ function velDe(t) {
   const i = mpInfo(t),
     c = t.membro ? mpFicha(t.membro).c : null;
   let v = 0;
-  if (SES && sesCpr(SES)) {
+  if (SESSAO && sesCpr(SESSAO)) {
     const L = i.cond || [];
     if (L.includes('morto')) return { v: 0, mot: 'Morto' };
     if (L.includes('agarrado')) return { v: 0, mot: 'Agarrado' };
     /* agarrado por alguém na mesa (90-cyberpunk/070): sem Movimento; é arrastado por quem agarra */
-    const quemAgarra = [...MP.toks.values()].find(o => o.dados && o.dados.agarra === t.id);
+    const quemAgarra = [...MAPA.toks.values()].find(o => o.dados && o.dados.agarra === t.id);
     if (quemAgarra) return { v: 0, mot: 'Agarrado por ' + mpInfo(quemAgarra).nome + ': sem Movimento' };
     if (L.includes('caido')) return { v: 0, mot: 'Caído: use Levantar' };
     const vc = montDe(t);
@@ -250,12 +250,12 @@ function velDe(t) {
   return { v, mot: chocado ? 'Chocado' : '' };
 }
 function vinculoVital(ids, p, k) {
-  if (!SES || !MP.toks) return;
+  if (!SESSAO || !MAPA.toks) return;
   ids.forEach(id => {
-    const T = MP.toks.get(id),
+    const T = MAPA.toks.get(id),
       F_ = T && T.membro && mpFicha(T.membro);
     if (!F_ || !F_.f) return;
-    const S = [...MP.toks.values()].find(t => t.dados && t.dados.corcelDe === F_.f.id && t.dados.corTipo);
+    const S = [...MAPA.toks.values()].find(t => t.dados && t.dados.corcelDe === F_.f.id && t.dados.corTipo);
     if (!S || p.alvos.includes(S.id) || (p.foi || []).includes(S.id) || tokQuad(S, T) > 1 || (+S.dados.hp || 0) >= (+S.dados.max || 0)) return;
     const v = Math.floor(((p.vs || {})[id] ?? p.v) * (k || 1));
     if (v > 0) {

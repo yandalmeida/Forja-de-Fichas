@@ -1,5 +1,5 @@
 /* ---------- Pastas da Oficina: grupos e pastas para organizar as criações (ex.: Mesa do Dragão / Goblins) ----------
-   As pastas vazias ficam em PF.ofP[tipo] (vai para a conta com o perfil); cada criação guarda o caminho em h.pasta ('Grupo/Pasta'). */
+   As pastas vazias ficam em PERFIL.ofP[tipo] (vai para a conta com o perfil); cada criação guarda o caminho em h.pasta ('Grupo/Pasta'). */
 function filtraMonstrosDoToken() {
   const q = semAc(($('#tk-mq') || {}).value || '').trim(),
     p = ($('#tk-mp') || {}).value || '';
@@ -18,8 +18,8 @@ const PASTAS_FECHADAS = (() => {
   }
 })();
 function pastasDoTipo(tp) {
-  const S = new Set(((PF.ofP || {})[tp] || []).filter(Boolean));
-  Object.values(HB).forEach(h => {
+  const S = new Set(((PERFIL.ofP || {})[tp] || []).filter(Boolean));
+  Object.values(CRIACOES).forEach(h => {
     if (h && !h.deleted && h.tipo === tp && h.pasta) {
       const p = String(h.pasta).split('/');
       for (let i = 1; i <= p.length; i++) S.add(p.slice(0, i).join('/'));
@@ -32,7 +32,7 @@ const cartaoDaOficinaHTML = h =>
   ` role="button" tabindex="0"${ofTipo === 'mon' || ofTipo === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : ''}>${ofTipo === 'mon' || (ofTipo === 'tok' && okImg(h.img)) ? `<img src="${okImg(h.img) || tkaMon(h, 112) || ''}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">` : ''}<button` +
   ` class="fcmenu ofdel" data-a="ofapagar" data-id="${esc(h.id)}" title="Apagar" aria-label="Apagar ${esc(h.nome || '')}">🗑</button>` +
   (`<button class="fcmenu ofmv" data-a="ofmover" data-id="${esc(h.id)}" title="Mover para uma pasta" aria-label="Mover ${esc(h.nome || '')} para` +
-    ` uma pasta">📁</button>${SBuser && remote ? `<button class="fcmenu" data-a="crshare" data-id="${esc(h.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(h.nome || '')}"${h.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>`) +
+    ` uma pasta">📁</button>${usuarioLogado && remote ? `<button class="fcmenu" data-a="crshare" data-id="${esc(h.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(h.nome || '')}"${h.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>`) +
   (`<h3 style="margin-bottom:4px">${esc(h.nome || 'Sem nome')}</h3>${h.compartilhada || (h.origem && h.origem.n) ? `<div class="meta">${[h.compartilhada ? 'Compartilhado' : '', h.origem && h.origem.n ? 'de ' + esc(h.origem.n) : ''].filter(Boolean).join(' · ')}</div>` : ''}<div` +
     ` class="meta">${esc(
       (() => {
@@ -71,7 +71,7 @@ function arvoreDaOficinaHTML(l) {
   return `${P.length ? `<div class="ofarv">${raiz.map(p => pastaDaOficinaHTML(l, p, P, 0)).join('')}</div>` : ''}${solto.length ? `${P.length ? `<h4 class="ofsol" data-ofdrop="">Fora das pastas <i>${solto.length}</i></h4>` : ''}<div class="list" data-ofdrop="">${solto.map(cartaoDaOficinaHTML).join('')}</div>` : ''}`;
 }
 function moverParaPasta(id, p) {
-  const h = HB[id];
+  const h = CRIACOES[id];
   if (!h || (h.pasta || '') === p) return;
   if (p) h.pasta = p;
   else delete h.pasta;
@@ -86,8 +86,8 @@ function nomeDePasta(n) {
     .slice(0, 60);
 }
 function mudaPastasDoPerfil(tp, fn) {
-  PF.ofP = PF.ofP || {};
-  PF.ofP[tp] = fn([...(PF.ofP[tp] || [])]);
+  PERFIL.ofP = PERFIL.ofP || {};
+  PERFIL.ofP[tp] = fn([...(PERFIL.ofP[tp] || [])]);
   PFsalva();
 }
 document.addEventListener('dragstart', e => {
@@ -122,12 +122,12 @@ function renderOficina() {
   if (modoSis() === 'cpr') return cpOficina();
   tiposDoModo();
   const sw = modoSis() === 'sw5e';
-  const l = Object.values(HB)
+  const l = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === ofTipo && hbDoModo(h))
     .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));
   const nova = ['Magia', 'Subclasse', 'Arma', 'Armadura', 'Tabela', 'Raça/espécie', 'Espécie'].includes(TIPOS[ofTipo][0]),
-    cria = `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[ofTipo][0].toLowerCase()}</button>${ofTipo === 'mon' && Object.keys(srdm()).length ? `<button class="btn" data-a="srdcat">📖 ${nomeDoBestiario()}</button>` : ''}${ofTipo === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : ''}`;
-  const qt = k => Object.values(HB).filter(h => h && !h.deleted && h.tipo === k && hbDoModo(h)).length,
+    cria = `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[ofTipo][0].toLowerCase()}</button>${ofTipo === 'mon' && Object.keys(monstrosDoModo()).length ? `<button class="btn" data-a="srdcat">📖 ${nomeDoBestiario()}</button>` : ''}${ofTipo === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : ''}`;
+  const qt = k => Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === k && hbDoModo(h)).length,
     OK_ = GRUPOS_DA_OFICINA.map(([g, ks]) => [sw && g === 'Magia e equipamento' ? 'Poderes e equipamento' : g, ks.filter(k => TIPOS[k])]);
   $('#v-oficina').innerHTML =
     `<section class="sum"><div><h1>Oficina${sw ? ' da galáxia' : ''}</h1><div class="sub">${sw ? 'Crie conteúdo próprio de SW5e e use nas suas fichas e mesas de SW5e. Tudo fica salvo na sua conta.' : 'Crie conteúdo próprio e use nas suas fichas e mesas. Tudo fica salvo na sua conta.'}</div>` +

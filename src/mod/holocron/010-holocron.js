@@ -14,8 +14,8 @@ const SECOES = [
   ['equipamento', 'Equipamento', '🔧', 'Armas, armaduras, escudos e itens'],
   ['bestiario', 'Bestiário', '👾', 'Droides, soldados, feras e outras ameaças']
 ];
-const NOME_PERICIA = k => (SK.find(x => x[0] === k) || [k, k])[1]; // no SW5e, SK já tem os nomes do SW5e (periciasDoModo)
-const NOME_ATRIBUTO = a => AB[a] || String(a).toUpperCase();
+const NOME_PERICIA = k => (PERICIAS.find(x => x[0] === k) || [k, k])[1]; // no SW5e, PERICIAS já tem os nomes do SW5e (periciasDoModo)
+const NOME_ATRIBUTO = a => SIGLA_DO_ATRIBUTO[a] || String(a).toUpperCase();
 const PROGRESSAO = { full: 'conjurador completo', '3/4': 'três quartos de conjurador', half: 'meio conjurador', arch: 'pelo arquétipo', none: '' };
 const GRUPO_ARMA = { blaster: 'Blaster', vibro: 'Vibroarma', sabre: 'Arma de luz' };
 const TIPO_ARMADURA = { l: 'leve', m: 'média', p: 'pesada', e: 'escudo' };
@@ -43,7 +43,14 @@ function verbetes() {
   const S = window.SW5E;
   const L = [];
   for (const [id, c] of Object.entries(S.CLASSES)) {
-    L.push({ sec: 'classes', id, n: c.n, sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`, texto: [c.r, ...Object.values(c.sub || {}).map(x => x.n)].join(' '), corpo: () => classeHTML(id, c) });
+    L.push({
+      sec: 'classes',
+      id,
+      n: c.n,
+      sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`,
+      texto: [c.r, ...Object.values(c.sub || {}).map(x => x.n)].join(' '),
+      corpo: () => classeHTML(id, c)
+    });
   }
   for (const [id, e] of Object.entries(S.RACAS)) {
     L.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, livro: e.pk, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
@@ -55,7 +62,16 @@ function verbetes() {
     L.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', livro: t.pk, texto: t.r, corpo: () => talentoHTML(t) });
   }
   for (const [id, p] of Object.entries(S.PODERES)) {
-    L.push({ sec: 'poderes', id, n: p.n, sub: (p.nv ? p.nv + 'º círculo' : 'À vontade') + ' · ' + p.esc, livro: p.pk, texto: p.res, poder: p, corpo: () => poderHTML(p) });
+    L.push({
+      sec: 'poderes',
+      id,
+      n: p.n,
+      sub: (p.nv ? p.nv + 'º círculo' : 'À vontade') + ' · ' + p.esc,
+      livro: p.pk,
+      texto: p.res,
+      poder: p,
+      corpo: () => poderHTML(p)
+    });
   }
   /* opções de combate: chave com prefixo do grupo (m_ manobra, f_ forma, e_ estilo, x_ maestria) */
   for (const [grupo, prefixo, nome] of OPCOES_DE_COMBATE) {
@@ -66,18 +82,34 @@ function verbetes() {
   }
   const E = S.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
   for (const [id, a] of Object.entries(E.ARMAS)) {
-    L.push({ sec: 'equipamento', id: 'a_' + id, n: a.n, sub: `${GRUPO_ARMA[a.grupo]} ${a.cat} · ${swDanoTxt(a)}`, livro: a.pk, texto: a.ptxt, corpo: () => armaHTML(a) });
+    L.push({
+      sec: 'equipamento',
+      id: 'a_' + id,
+      n: a.n,
+      sub: `${GRUPO_ARMA[a.grupo]} ${a.cat} · ${swDanoTxt(a)}`,
+      livro: a.pk,
+      texto: a.ptxt,
+      corpo: () => armaHTML(a)
+    });
   }
   for (const [id, a] of Object.entries(E.ARMADURAS)) {
     const sub = a.tipo === 'e' ? `Escudo · +${a.ca} na CA` : `Armadura ${TIPO_ARMADURA[a.tipo]} · CA ${a.ca}`;
     L.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, livro: a.pk, texto: a.ptxt || '', corpo: () => armaduraHTML(a) });
   }
   for (const [id, it] of Object.entries(E.ITENS)) {
-    L.push({ sec: 'equipamento', id: 'i_' + id, n: it.n, sub: (it.grupo ? it.grupo[0].toUpperCase() + it.grupo.slice(1) : 'Item') + ' · ' + creditos(it.preco), livro: it.pk, texto: it.r, corpo: () => itemHTML(it) });
+    L.push({
+      sec: 'equipamento',
+      id: 'i_' + id,
+      n: it.n,
+      sub: (it.grupo ? it.grupo[0].toUpperCase() + it.grupo.slice(1) : 'Item') + ' · ' + creditos(it.preco),
+      livro: it.pk,
+      texto: it.r,
+      corpo: () => itemHTML(it)
+    });
   }
   /* bestiário: os inimigos do SW5e (o mesmo do modo SW5e na mesa, srdm em 50-oficina/080-monstros.js), em módulo à parte */
   if (bestiarioPronto) {
-    for (const m of Object.values(srdm())) {
+    for (const m of Object.values(monstrosDoModo())) {
       const sub = `ND ${m.nd} · ${m.tam} · ${m.tipoM}`;
       L.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => monHTML(monstroDoSrd(m.id) || m) });
     }
@@ -99,7 +131,10 @@ const fatos = L =>
     .map(([r, v]) => `<div><dt>${r}</dt><dd>${v}</dd></div>`)
     .join('')}</dl>`;
 const caracteristicas = (L, de) =>
-  L.map(([nv, n, t]) => `<div class="hc-car"><span class="hc-nv">${nv}º</span><div><b>${esc(n)}</b>${de ? ` <small>${esc(de)}</small>` : ''}<p>${esc(t)}</p></div></div>`).join('');
+  L.map(
+    ([nv, n, t]) =>
+      `<div class="hc-car"><span class="hc-nv">${nv}º</span><div><b>${esc(n)}</b>${de ? ` <small>${esc(de)}</small>` : ''}<p>${esc(t)}</p></div></div>`
+  ).join('');
 const link = (sec, id, n) => `<a href="#tomo/${sec}/${encodeURIComponent(id)}">${esc(n)}</a>`;
 
 function classeHTML(id, c) {
@@ -117,7 +152,10 @@ function classeHTML(id, c) {
     ]) +
     `<h2>Características</h2>${caracteristicas(c.f)}` +
     `<h2>Arquétipos</h2><div class="hc-arqs">${arquetipos
-      .map(([ak, a]) => `<details class="hc-arq"><summary><b>${esc(a.n)}</b>${a.pk ? ` <small>${nomeDoLivro(a.pk)}</small>` : ''}${a.r ? `<span>${esc(a.r)}</span>` : ''}</summary>${caracteristicas(a.f)}</details>`)
+      .map(
+        ([ak, a]) =>
+          `<details class="hc-arq"><summary><b>${esc(a.n)}</b>${a.pk ? ` <small>${nomeDoLivro(a.pk)}</small>` : ''}${a.r ? `<span>${esc(a.r)}</span>` : ''}</summary>${caracteristicas(a.f)}</details>`
+      )
       .join('')}</div>`
   );
 }
@@ -127,7 +165,16 @@ function armaRegraTexto(regra) {
   const nome = { blaster: 'blasters', vibro: 'vibroarmas', sabre: 'armas de luz' }[grupo];
   const categoria = cat === '*' ? 'todos os' : cat === 'simples' ? '' : 'marciais';
   const PROPS = { fin: 'acuidade', dex: 'Destreza', hvy: 'pesada', spc: 'especial', two: 'duas mãos', str: 'Força', aut: 'automática' };
-  const resto = !cond ? '' : cond[0] === '+' ? ' com ' + PROPS[cond.slice(1)] : ' sem ' + cond.slice(1).split(',').map(p => PROPS[p]).join(', ');
+  const resto = !cond
+    ? ''
+    : cond[0] === '+'
+      ? ' com ' + PROPS[cond.slice(1)]
+      : ' sem ' +
+        cond
+          .slice(1)
+          .split(',')
+          .map(p => PROPS[p])
+          .join(', ');
   if (cat === '*') return `todas as ${nome}`.replace('todas as blasters', 'todos os blasters');
   return `${nome} ${cat === 'simples' ? 'simples' : categoria}${resto}`.trim();
 }
@@ -166,7 +213,12 @@ function antecedenteHTML(b) {
   );
 }
 function talentoHTML(t) {
-  return fatos([['Pré-requisito', esc(t.req)], ['Atributo', (t.a || []).length ? '+1 em ' + t.a.map(NOME_ATRIBUTO).join(' ou ') : '']]) + `<p>${esc(t.r)}</p>`;
+  return (
+    fatos([
+      ['Pré-requisito', esc(t.req)],
+      ['Atributo', (t.a || []).length ? '+1 em ' + t.a.map(NOME_ATRIBUTO).join(' ou ') : '']
+    ]) + `<p>${esc(t.r)}</p>`
+  );
 }
 /* opção de classe: "Engenheiro (Engenharia Armormecânica) · 5º nível" */
 function quemUsaOpcao(o) {
@@ -177,7 +229,14 @@ function quemUsaOpcao(o) {
 function opcaoHTML(o, nome) {
   const tipo = o.tipo ? nome + ' ' + o.tipo : nome;
   const quem = o.cls ? quemUsaOpcao(o) : QUEM_USA[nome] || '';
-  return fatos([['Tipo', esc(tipo)], ['Ativação', esc(o.ativ || '')], ['Pré-requisito', esc(o.req || '')], ['Quem usa', esc(quem)]]) + `<p>${esc(o.r)}</p>`;
+  return (
+    fatos([
+      ['Tipo', esc(tipo)],
+      ['Ativação', esc(o.ativ || '')],
+      ['Pré-requisito', esc(o.req || '')],
+      ['Quem usa', esc(quem)]
+    ]) + `<p>${esc(o.r)}</p>`
+  );
 }
 function poderHTML(p) {
   return (
@@ -192,34 +251,48 @@ function poderHTML(p) {
   );
 }
 function armaHTML(a) {
-  return fatos([
-    ['Tipo', `${GRUPO_ARMA[a.grupo]} ${a.cat}`],
-    ['Dano', swDanoTxt(a)],
-    ['Propriedades', esc(a.ptxt)],
-    ['Alcance', esc(a.alc || '')],
-    ['Preço', creditos(a.preco)],
-    ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
-  ]) + (a.r ? `<p>${esc(a.r)}</p>` : '') + propriedadesHTML(a.pp, 'ARMAS');
+  return (
+    fatos([
+      ['Tipo', `${GRUPO_ARMA[a.grupo]} ${a.cat}`],
+      ['Dano', swDanoTxt(a)],
+      ['Propriedades', esc(a.ptxt)],
+      ['Alcance', esc(a.alc || '')],
+      ['Preço', creditos(a.preco)],
+      ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
+    ]) +
+    (a.r ? `<p>${esc(a.r)}</p>` : '') +
+    propriedadesHTML(a.pp, 'ARMAS')
+  );
 }
 /* o que cada propriedade da arma ou da armadura faz (SW5E.PROPS, de ferramentas/sw5e/pt/propriedades.json) */
 function propriedadesHTML(chaves, tabela) {
-  const textos = ((window.SW5E.PROPS || {})[tabela]) || {};
+  const textos = (window.SW5E.PROPS || {})[tabela] || {};
   const linhas = (chaves || []).map(k => textos[k]).filter(p => p && p[1]);
   if (!linhas.length) return '';
-  return '<h2>Propriedades</h2>' + linhas.map(([n, t]) => `<div class="hc-car"><div><b>${esc(n[0].toUpperCase() + n.slice(1))}</b><p>${esc(t)}</p></div></div>`).join('');
+  return (
+    '<h2>Propriedades</h2>' +
+    linhas.map(([n, t]) => `<div class="hc-car"><div><b>${esc(n[0].toUpperCase() + n.slice(1))}</b><p>${esc(t)}</p></div></div>`).join('')
+  );
 }
 function armaduraHTML(a) {
-  return fatos([
-    ['Tipo', a.tipo === 'e' ? 'Escudo' : 'Armadura ' + TIPO_ARMADURA[a.tipo]],
-    ['CA', a.tipo === 'e' ? '+' + a.ca : a.ca + (a.tipo === 'l' ? ' + DES' : a.tipo === 'm' ? ' + DES (até 2)' : '')],
-    ['Propriedades', esc(a.ptxt || '')],
-    ['Furtividade', a.furt ? 'desvantagem' : ''],
-    ['Preço', creditos(a.preco)],
-    ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
-  ]) + propriedadesHTML(a.pp, 'ARMADURAS');
+  return (
+    fatos([
+      ['Tipo', a.tipo === 'e' ? 'Escudo' : 'Armadura ' + TIPO_ARMADURA[a.tipo]],
+      ['CA', a.tipo === 'e' ? '+' + a.ca : a.ca + (a.tipo === 'l' ? ' + DES' : a.tipo === 'm' ? ' + DES (até 2)' : '')],
+      ['Propriedades', esc(a.ptxt || '')],
+      ['Furtividade', a.furt ? 'desvantagem' : ''],
+      ['Preço', creditos(a.preco)],
+      ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
+    ]) + propriedadesHTML(a.pp, 'ARMADURAS')
+  );
 }
 function itemHTML(it) {
-  return fatos([['Preço', creditos(it.preco)], ['Peso', it.kg ? String(it.kg).replace('.', ',') + ' kg' : '']]) + `<p>${esc(it.r || '')}</p>`;
+  return (
+    fatos([
+      ['Preço', creditos(it.preco)],
+      ['Peso', it.kg ? String(it.kg).replace('.', ',') + ' kg' : '']
+    ]) + `<p>${esc(it.r || '')}</p>`
+  );
 }
 
 /* ---------- telas ---------- */
@@ -228,7 +301,8 @@ const topo = (titulo, volta) =>
 const caixaBusca = () =>
   `<input id="hcq" class="hc-busca" type="search" placeholder="Procurar no Holocron (ex.: wookiee, sabre, empurrão da Força)" value="${esc(busca.q)}" autocomplete="off" aria-label="Procurar no Holocron">`;
 const nomeDoLivro = l => SW_PACOTES['sw5e_' + l] || 'Livro básico';
-const linha = v => `<a class="hc-item"${ladoDe(v) ? ` data-lado="${ladoDe(v)}"` : ''} href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</small></a>`;
+const linha = v =>
+  `<a class="hc-item"${ladoDe(v) ? ` data-lado="${ladoDe(v)}"` : ''} href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</small></a>`;
 
 /* capa: o holocron (um cubo de luz que gira sobre o projetor) e os arquivos como cristais de memória.
    O cubo é só enfeite (aria-hidden); com "menos movimento" ele para (35-sw5e.css). */
@@ -266,7 +340,12 @@ function listaHTML(sec) {
   let filtros = '';
   if (sec === 'poderes') {
     filtros =
-      `<div class="hc-filtros"><select id="hc-esc" aria-label="Tipo de poder"><option value="">Todos os poderes</option>${['Universal', 'Luz', 'Sombra', 'Tecnologia']
+      `<div class="hc-filtros"><select id="hc-esc" aria-label="Tipo de poder"><option value="">Todos os poderes</option>${[
+        'Universal',
+        'Luz',
+        'Sombra',
+        'Tecnologia'
+      ]
         .map(e => `<option${busca.escola === e ? ' selected' : ''}>${e}</option>`)
         .join('')}</select>` +
       `<select id="hc-cir" aria-label="Círculo"><option value="">Todos os círculos</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -352,7 +431,7 @@ function renderHolocron() {
   poeEstiloDoHolocron();
   if (!bestiarioPronto) {
     carregaBestiarioSw().then(() => {
-      if (bestiarioPronto || !Object.keys(srdm()).length) return;
+      if (bestiarioPronto || !Object.keys(monstrosDoModo()).length) return;
       bestiarioPronto = true;
       INDICE = null;
       if (view === 'tomo' && modoSis() === 'sw5e') renderHolocron();

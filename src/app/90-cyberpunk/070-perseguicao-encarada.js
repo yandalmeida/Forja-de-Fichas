@@ -20,7 +20,7 @@ document.addEventListener('change', evento => {
 });
 function cpPerseguicaoHTML(motorista, veiculoToken) {
   const ficha = typeof minhaFicha === 'function' ? minhaFicha() : null;
-  if (!ficha || !ehCpr(ficha) || motorista.dono !== SBuser.id) return '';
+  if (!ficha || !ehCpr(ficha) || motorista.dono !== usuarioLogado.id) return '';
   const conducao = cpBaseConducao(ficha, veiculoToken.dados.veic);
   const precisaAcao = conducao.base <= 9;
   const basico = precisaAcao
@@ -48,10 +48,10 @@ function cpPerseguicaoHTML(motorista, veiculoToken) {
 /* app do mestre: quando o token de quem agarra anda, o agarrado anda junto (mesmo deslocamento) */
 const cpAgarraUltimaPosicao = new Map();
 function cpAgarraVigia() {
-  if (!SES || !SES.souMestre || !MP || !MP.toks) return;
-  for (const token of MP.toks.values()) {
+  if (!SESSAO || !SESSAO.souMestre || !MAPA || !MAPA.toks) return;
+  for (const token of MAPA.toks.values()) {
     const alvoId = token.dados && token.dados.agarra;
-    const alvo = alvoId && MP.toks.get(alvoId);
+    const alvo = alvoId && MAPA.toks.get(alvoId);
     if (!alvo) {
       cpAgarraUltimaPosicao.delete(token.id);
       continue;

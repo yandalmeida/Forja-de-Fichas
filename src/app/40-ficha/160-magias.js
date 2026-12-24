@@ -8,12 +8,12 @@ function limMag(f, c, x) {
   if (x.c === 'artifice') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(lv / 2)) };
   if (x.c === 'cacador') return lv >= 3 ? { lab: 'Conhecidas', n: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11][lv - 3] } : null;
   if (f.sis === '2014') {
-    if (P14.KNOWN[x.c]) return { lab: 'Conhecidas', n: P14.KNOWN[x.c][lv - 1] };
+    if (PHB_2014.KNOWN[x.c]) return { lab: 'Conhecidas', n: PHB_2014.KNOWN[x.c][lv - 1] };
     if (['clerigo', 'druida', 'mago'].includes(x.c)) return { lab: 'Preparadas', n: Math.max(1, md + lv) };
     if (x.c === 'paladino') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(lv / 2)) };
     return null;
   }
-  return PREP[x.c] ? { lab: 'Preparadas', n: PREP[x.c][lv - 1] } : null;
+  return MAGIAS_PREPARADAS[x.c] ? { lab: 'Preparadas', n: MAGIAS_PREPARADAS[x.c][lv - 1] } : null;
 }
 function spStats(f, c, sp) {
   {
@@ -27,15 +27,15 @@ function spStats(f, c, sp) {
     ina = f.inataOn && f.sis !== '2014' && (sp.cls || defCls(f, c)) === 'feiticeiro' ? 1 : 0;
   return { ab, md, dc: (sp.def && +sp.def.cd) || 8 + c.pb + md + c.it.cd + (+q.cd || 0) + ina, atk: c.pb + md + c.it.atkMag + (+q.atkMag || 0), adv: !!ina };
 }
-const tier = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
+const degrauDoTruque = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 const mulDice = (e, k) => e.replace(/(\d*)d(\d+)/g, (_, n, d) => +(n || 1) * k + 'd' + d);
 function dmgExpr(sp, d, c, st, lv) {
   let e = (d && d.dado) || sp.dano || '';
   if (!e) return '';
-  e = e.replace(/\+?mod/g, st.md ? sg(st.md) : '');
+  e = e.replace(/\+?mod/g, st.md ? comSinal(st.md) : '');
   const nv = +sp.nv;
-  if (nv === 0 && d && !d.raios) e = mulDice(e, tier(c.lvl));
-  if (nv === 0 && d && c.agonL && c.agonL.includes(d.n) && c.agon != null) e += (d.raios ? '' : '') + sg(c.agon);
+  if (nv === 0 && d && !d.raios) e = mulDice(e, degrauDoTruque(c.lvl));
+  if (nv === 0 && d && c.agonL && c.agonL.includes(d.n) && c.agon != null) e += (d.raios ? '' : '') + comSinal(c.agon);
   if (nv > 0 && d && d.up && lv > nv)
     e +=
       '+' +
@@ -542,7 +542,7 @@ const LAMX = {
   'lâmina de chama verde': { tp: 'fogo', d: 8, cc: 1, salto: 1 },
   'golpe certeiro': { tp: 'radiante', d: 6, ab: 1 }
 };
-let catm = null;
+let catalogoDeMagias = null;
 function mdMag(t) {
   const e = x =>
     esc(x)
@@ -614,7 +614,7 @@ function spTexto(f, d) {
   return magTxtHTML(f, d.n) || `<p style="margin:0">${esc(d.res)}</p>`;
 }
 /* ---- efeitos extras de magias (condições, ver invisível, plano…) ---- */
-let EFT = null;
+let efeitoEditado = null;
 function efEdHTML(ef) {
   ef = ef || {};
   const C = ef.cond || [],
@@ -674,9 +674,9 @@ function efTxt(ef) {
 }
 function condPede(tids, conds, de, M) {
   conds = conds || [];
-  if (!SES || (!conds.length && !M)) return;
+  if (!SESSAO || (!conds.length && !M)) return;
   tids.forEach(tid => {
-    const t = MP.toks.get(tid);
+    const t = MAPA.toks.get(tid);
     if (!t) return;
     if (mpPode(t)) efPoe(t, conds, de, M);
     else
@@ -709,7 +709,7 @@ const MC_AREAS = [
     quadrado: 'Lado (m)'
   };
 function infoMag(i) {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f),
     sp = f.magias[i],
     d = spDef(f, sp.nome),
@@ -730,15 +730,15 @@ function infoMag(i) {
       `
 ` +
       (` <div class="info">` +
-        (d && SVN[d.kind]
-          ? `Salvaguarda de ${AN[SVN[d.kind]]} · CD ${st.dc}`
+        (d && ATRIBUTO_DA_SIGLA[d.kind]
+          ? `Salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[d.kind]]} · CD ${st.dc}`
           : d && d.kind === 'ATQ'
-            ? `Ataque mágico ${sg(st.atk)}`
-            : `CD ${st.dc} · ataque ${sg(st.atk)}`) +
+            ? `Ataque mágico ${comSinal(st.atk)}`
+            : `CD ${st.dc} · ataque ${comSinal(st.atk)}`) +
         (dm
           ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}`
           : '') +
-        `${d && d.raios ? ` · ${tier(c.lvl)} raio(s)` : ''}</div>` +
+        `${d && d.raios ? ` · ${degrauDoTruque(c.lvl)} raio(s)` : ''}</div>` +
         (d && d.ef && efTxt(d.ef) ? `<div class="info">🎭 ${esc(efTxt(d.ef))}</div>` : '') +
         `
 `) +
@@ -753,7 +753,7 @@ function infoMag(i) {
 `) +
       ` <div>` +
       (`<label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}"><option value="">Padrão da classe</option>` +
-        A.map(a => `<option value="${a}"${sp.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+        ATRIBUTOS.map(a => `<option value="${a}"${sp.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
         `</select>`) +
       `<p class="mute" style="font-size:13px;margin:4px 0 0">Para magias de talentos (Iniciado em Magia, Toque Feérico…) que usam outro atributo.</p>` +
       `</div>
@@ -784,11 +784,11 @@ function conjuradorDeGuerra(f, V) {
   return V;
 }
 function rollConc(dc) {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f),
-    vm = vanM(conjuradorDeGuerra(f, { v: [], d: [] }), modo === 1, modo === -1),
-    a = rnd(20),
-    b = vm ? rnd(20) : null,
+    vm = vanM(conjuradorDeGuerra(f, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
+    a = sorteiaFace(20),
+    b = vm ? sorteiaFace(20) : null,
     nat = vm === 1 ? Math.max(a, b) : vm === -1 ? Math.min(a, b) : a,
     t = nat + c.sv.con,
     ok = t >= dc;
@@ -801,7 +801,7 @@ function rollConc(dc) {
   show({
     label: `Concentração (CD ${dc})`,
     total: t,
-    det: `d20[${a}${b ? ',' + b : ''}] ${sg(c.sv.con)} · ` + (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)),
+    det: `d20[${a}${b ? ',' + b : ''}] ${comSinal(c.sv.con)} · ` + (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)),
     nat
   });
 }

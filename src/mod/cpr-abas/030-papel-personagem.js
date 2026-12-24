@@ -227,7 +227,7 @@ function cpPapelHTML(f, c) {
         const on = m.drogas.includes(k);
         return (
           `<label class="cpchk cpdrog"><input type="checkbox" data-a="cpDroga" data-k="${k}"${on ? ' checked' : ''}` +
-          `${(!on && m.drogas.length >= m.farm) || RO ? ' disabled' : ''}><span><b>${n}</b> ${tx}</span></label>`
+          `${(!on && m.drogas.length >= m.farm) || soLeitura ? ' disabled' : ''}><span><b>${n}</b> ${tx}</span></label>`
         );
       }).join('') +
       `</div>
@@ -251,7 +251,7 @@ function cpPapelHTML(f, c) {
     `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="cpph">${esc(P.hab)} <b>` +
     `${rk}</b></h3><span class="row" style="gap:6px">${cpBotaoHTML('cpRola', '🎲 Rolar', 'data-k="@hab"', 'btn sm pri')}<button class="btn sm ghost"` +
     ` data-a="cpPM" data-k="@hab" title="Subir para ${rk + 1} por ${cpCustoDaHabilidade(rk + 1)} PM"` +
-    (x.pm < cpCustoDaHabilidade(rk + 1) || rk >= 10 || RO ? ' disabled' : '') +
+    (x.pm < cpCustoDaHabilidade(rk + 1) || rk >= 10 || soLeitura ? ' disabled' : '') +
     `>↑ ${cpCustoDaHabilidade(rk + 1)} PM</button></span></div>
   <p>${esc(P.habTx)}</p><p class="mute" style="font-size:14px;margin:0">` +
     `${esc(CP_PAPEL_REGRA[x.papel] || '')}</p>` +
@@ -259,7 +259,7 @@ function cpPapelHTML(f, c) {
     (fx ? `<div class="cpwinfo"><b>No nível ${rk}:</b> ${esc(fx[1])}</div>` : '') +
     `</div>
   ${cpListaHTML(f)}<label class="cpfx"><span>Anotações do papel</span><textarea data-cp="papelNt" style="min-height:140px"` +
-    `${RO ? ' disabled' : ''}>${esc(x.papelNt)}</textarea></label></div>
+    `${soLeitura ? ' disabled' : ''}>${esc(x.papelNt)}</textarea></label></div>
   <div class="grid">` +
     `${corpo || `<div class="card cpbox"><h3>${esc(P.n)}</h3><p class="mute" style="margin:0">${esc(P.tx)}</p></div>`}</div>` +
     `</div>`
@@ -442,7 +442,7 @@ function cpPersoHTML(f) {
  <div class="card cpbox"><h3>Retrato</h3><div class="row" style="gap:16px;align-items:center">` +
     `${f.foto ? fotoImg(f, '', 'cpfoto', 'Retrato de ' + esc(f.nome)) : `<div class="cpfoto cpsemfoto">Sem foto</div>`}<div class="grid"` +
     ` style="gap:8px">` +
-    (RO
+    (soLeitura
       ? ''
       : `<label class="btn" style="cursor:pointer">${f.foto ? 'Trocar foto' : 'Escolher foto'}<input type="file" accept="image/*" id="fotoIn"` +
         ` hidden></label><button class="btn ghost" data-a="cpTokEd" data-id="${esc(f.id)}">✨ Estilizar token</button>` +
@@ -451,13 +451,13 @@ function cpPersoHTML(f) {
             (FAJ === f.id ? ' aria-pressed="true"' : '') +
             '>Ajustar enquadramento</button><button class="btn ghost" data-a="fotorm" style="color:var(--acc)">Remover</button>'
           : '')) +
-    `</div></div>${RO ? '' : fotoAjHTML(f)}<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece` +
+    `</div></div>${soLeitura ? '' : fotoAjHTML(f)}<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece` +
     ` no topo da ficha e na lista.</p></div>
  <div class="card cpbox"><h3>Identidade e aparência</h3><div class="cpapar">` +
     CP_APARENCIA.map(([k, n]) => `<label>${n}${cpCampoHTML('apar.' + k, a[k], { lab: n })}</label>`).join('') +
     `</div>
   <label class="cpfx"><span>Descrição física, estilo e marcas</span><textarea data-cp="apar.desc" style="min-height:140px" placeholder="Como` +
-    ` os outros te veem na Rua: roupas, implantes à mostra, tatuagens, cicatrizes, jeito de andar…"${RO ? ' disabled' : ''}>${esc(a.desc)}</textarea>` +
+    ` os outros te veem na Rua: roupas, implantes à mostra, tatuagens, cicatrizes, jeito de andar…"${soLeitura ? ' disabled' : ''}>${esc(a.desc)}</textarea>` +
     `</label></div></div>
  <div class="grid"><div class="card cpbox"><h3>Fontes</h3><p class="mute" style="font-size:13px;margin:0">Os catálogos` +
     ` da ficha mostram só o conteúdo das fontes ligadas.</p><div class="chips">` +
@@ -465,7 +465,7 @@ function cpPersoHTML(f) {
       .map(
         ([k, n]) =>
           `<button class="chip${x.fontes.includes(k) ? ' on' : ''}" data-a="cpFonte" data-v="${k}" aria-pressed="${x.fontes.includes(k)}"` +
-          `${k === 'core' || RO ? ' disabled' : ''}>${n}</button>`
+          `${k === 'core' || soLeitura ? ' disabled' : ''}>${n}</button>`
       )
       .join('') +
     `</div></div>
@@ -535,7 +535,7 @@ function cpListaHTML(f) {
       .map(
         (y, i) =>
           `<div class="cplis"><div class="cplisl">${cpCampoHTML('lista.' + i + '.n', y.n, { ph: L[1], lab: L[1] })}<select data-cp="lista.${i}.t" aria-label="` +
-          `${L[2]}"${RO ? ' disabled' : ''}><option value="">${L[2]}</option>` +
+          `${L[2]}"${soLeitura ? ' disabled' : ''}><option value="">${L[2]}</option>` +
           L[3].map(o => `<option${y.t === o ? ' selected' : ''}>${o}</option>`).join('') +
           `</select>${cpBotaoHTML('cpDel', '✕', 'data-t="lista" data-i="' + i + '" aria-label="Tirar"', 'btn sm ghost')}</div>` +
           `${cpCampoHTML('lista.' + i + '.nt', y.nt, { ph: 'Anotações', lab: 'Anotações' })}</div>`
@@ -555,7 +555,7 @@ function cpPmHTML(f) {
  <p class="mute" style="margin:0;font-size:13px">O mestre dá PM no fim de cada` +
     ` sessão. Gaste subindo perícias (nível novo × 20, ou × 40 nas ×2) e a Habilidade do Papel (nível novo × 60) com os botões ↑.</p>
  ` +
-    (RO
+    (soLeitura
       ? ''
       : `<div class="cpadd"><input id="cpPmV" type="number" inputmode="numeric" placeholder="PM" aria-label="PM ganhos" style="width:90px">` +
         `<input id="cpPmM" placeholder="Motivo (ex.: sessão 3)" aria-label="Motivo"><button class="btn sm pri" data-a="cpPmGanha">+ Ganhar</button>` +
@@ -631,26 +631,26 @@ function bancadaHTML(f) {
     `<h3>Bancada</h3><p class="mute" style="margin:0 0 8px">Teste: TEC + perícia técnica + nível da especialidade + 1d10 contra o DV da categoria de preço do item.` +
     `${bancada.trabalho === 'inven' ? ' Na Invenção, o mestre diz como o item novo funciona e quanto ele vale.' : ''}</p>` +
     `<datalist id="tecbanc-dl">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` +
-    (`<div class="mini"><div><label for="tb-t">Trabalho</label><select id="tb-t" data-tb="trabalho"${RO ? ' disabled' : ''}>` +
+    (`<div class="mini"><div><label for="tb-t">Trabalho</label><select id="tb-t" data-tb="trabalho"${soLeitura ? ' disabled' : ''}>` +
       `${opcoes(TRABALHOS_DO_TECH, bancada.trabalho)}</select></div>`) +
-    `<div><label for="tb-p">Perícia</label><select id="tb-p" data-tb="pericia"${RO ? ' disabled' : ''}>${opcoes(
+    `<div><label for="tb-p">Perícia</label><select id="tb-p" data-tb="pericia"${soLeitura ? ' disabled' : ''}>${opcoes(
       PERICIAS_DA_BANCADA.map(k => [k, (cpPerDe(k) || [k, k])[1]]),
       bancada.pericia
     )}</select></div>` +
     (`<div><label for="tb-i">Item</label><input id="tb-i" data-tb="item" list="tecbanc-dl" value="${esc(bancada.item)}" placeholder="Ex.:` +
-      ` Pistola Pesada"${RO ? ' disabled' : ''}></div>`) +
+      ` Pistola Pesada"${soLeitura ? ' disabled' : ''}></div>`) +
     (`<div><label for="tb-v">Preço (eb)</label><input id="tb-v" data-tb="preco" type="number" min="0" inputmode="numeric" value="` +
-      `${esc(bancada.preco)}"${RO ? ' disabled' : ''}></div></div>`) +
+      `${esc(bancada.preco)}"${soLeitura ? ' disabled' : ''}></div></div>`) +
     `<p id="tb-res" style="margin:8px 0">${resumo}</p>` +
     `<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="mute">Base do teste: <b>${base}</b>` +
     (` (TEC ${c.at.tec} + ${esc(pericia ? pericia[1] : '')} ${+x.per[bancada.pericia] || 0} + especialidade ` +
       `${+x.esp[bancada.trabalho] || 0}${c.mod ? ' ' + c.mod : ''})</span>`) +
-    `${RO ? '' : cpBotaoHTML('tecRola', '🎲 Rolar', preco ? '' : 'disabled', 'btn pri')}</div>`
+    `${soLeitura ? '' : cpBotaoHTML('tecRola', '🎲 Rolar', preco ? '' : 'disabled', 'btn pri')}</div>`
   );
 }
 function redesenhaBancada() {
   const caixa = $('#tecbanc');
-  const f = typeof F === 'function' ? F() : null;
+  const f = typeof fichaAberta === 'function' ? fichaAberta() : null;
   if (caixa && f && ehCpr(f)) caixa.innerHTML = bancadaHTML(f);
 }
 /* campos da bancada: guardam no estado e redesenham só a bancada; o item do catálogo já traz o preço */
@@ -668,8 +668,8 @@ document.addEventListener('change', evento => {
 /* o que o app pede por cpAbaDoModulo */
 Object.assign(act, {
   tecRola() {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       x = f.cp,
       c = cpCalc(f);
     const preco = Math.max(0, Math.round(+bancada.preco) || 0);

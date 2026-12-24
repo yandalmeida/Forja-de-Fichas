@@ -13,7 +13,7 @@ def ok(nome, certo, extra=''):
     print(('ok   ' if certo else 'FALHA') + ' ' + nome + ('' if certo else '  >> ' + str(extra)[:300]))
 
 
-MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SB=SB||{};SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};
+MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SUPABASE=SUPABASE||{};usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};
   sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}},{id:'BBB222',nome:'Bespin',souMestre:false,tema:{sis:'sw5e'}},
   {id:'CCC333',nome:'Watson',souMestre:false,tema:{sis:'cpr'}}];renderHub()}"""
 
@@ -31,7 +31,7 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
     delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
     update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:tab==='sessoes'?{id:'AAA111',nome:'Strahd',publica:false,vagas:null,entrada:'pedido',anuncio:{}}:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:tab==='mensagens'?{id:9,de:'u1',criada:new Date().toISOString(),...c.ins}:eu})},
     then(ok){ok({error:null,data:c.ins||c.upd?null:tab==='perfis'?Object.values(perfis):(tabelas[tab]||null)})}};return c};
-  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,meu_codigo:'FORJA-7K2QXM',meu_status:'online',codigo_do_amigo:'FORJA-LUANA1',dar_medalha:'Bia',
+  SUPABASE={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,meu_codigo:'FORJA-7K2QXM',meu_status:'online',codigo_do_amigo:'FORJA-LUANA1',dar_medalha:'Bia',
       mesas_publicas:[{anuncio_id:'an1',nome:'Tumba da Aniquilação',sistema:'dnd',mestre:'u3',mestre_nome:'Thiago',vagas:5,jogadores:3,entrada:'pedido',
         anuncio:{dias:['sab'],horario:'20h',nivel:'5',iniciantes:true,fontes:'oficiais',descricao:'Masmorra mortal.'},sou_membro:false,meu_pedido:null},
         {anuncio_id:'an2',nome:'Contrato em Watson',sistema:'cpr',mestre:'u2',mestre_nome:'Luana Prado',vagas:4,jogadores:2,entrada:'livre',anuncio:{dias:['qua'],horario:'21h'},sou_membro:false,meu_pedido:null},
@@ -41,7 +41,7 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
       minhas_conversas:[{user_id:'u2',nome:'Luana Prado',ultima:'Bora jogar sexta?',quando:new Date().toISOString(),minha:false,nao_lidas:2}]}[nome];
     return Promise.resolve({data:r===undefined?null:r,error:null})},
     channel:nome=>{const ch={on:(t,f,fn)=>{window.__ouvinte=fn;return ch},subscribe(){__chamadas.push(['canal',nome]);return ch}};return ch}};
-  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}}];renderHub()}"""
+  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}}];renderHub()}"""
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()
@@ -135,7 +135,7 @@ with sync_playwright() as p:
     ok('apoio: QR code do Pix aparece', g.locator('#v-hub .hubQr').count() == 1)
     copiado = g.evaluate("""async()=>{let x=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{x=t;return Promise.resolve()}}});
       act.hubpix(document.querySelector('[data-a=hubpix]'));await new Promise(r=>setTimeout(r,50));return x}""")
-    ok('apoio: copia o Pix copia e cola (BR Code com a chave)', bool(copiado) and copiado.startswith('000201') and 'br.gov.bcb.pix' in copiado and copiado[-8:-4] == '6304', copiado)
+    ok('apoio: copia o Pix copia e cola (BRASAS Code com a chave)', bool(copiado) and copiado.startswith('000201') and 'br.gov.bcb.pix' in copiado and copiado[-8:-4] == '6304', copiado)
     ok('sem conta, convida a entrar', 'Entre na sua conta' in g.inner_text('#v-hub') or 'banco conectado' in g.inner_text('#v-hub'))
     ok('o logo leva à página principal', g.get_attribute('claude-header .logo', 'href') == '#hub')
 
@@ -166,7 +166,7 @@ with sync_playwright() as p:
     ok('texto curto demais é recusado com explicação', 'Escreva um pouco mais' in g.inner_text('#fale-msg'))
     g.click('#modalroot [data-a=falenova][data-v=sugestao]')
     ok('troca para sugestão sem perder o texto', g.input_value('#fale-tx') == 'oi' and 'Dar uma sugestão' in g.inner_text('#modalroot'))
-    enviado = g.evaluate("""async()=>{let pedido=null;SB={from:t=>({insert:x=>{pedido=[t,x];return Promise.resolve({error:null})}})};
+    enviado = g.evaluate("""async()=>{let pedido=null;SUPABASE={from:t=>({insert:x=>{pedido=[t,x];return Promise.resolve({error:null})}})};
       document.querySelector('#fale-tx').value='Mapa com grade hexagonal';document.querySelector('#fale-tipo').value='bug';
       act.faleenvia();await new Promise(r=>setTimeout(r,100));return pedido}""")
     ok('envia para a tabela sugestoes', enviado and enviado[0] == 'sugestoes' and enviado[1]['tipo'] == 'bug' and enviado[1]['texto'] == 'Mapa com grade hexagonal', enviado)
@@ -183,10 +183,10 @@ with sync_playwright() as p:
     ok('amigos: lista os amigos e quem está online', 'Luana Prado' in texto and 'online agora' in texto and '1 online' in texto, texto[:300])
     ok('meu cartão: nome, frase e status', g.locator('#v-hub .meuCartao').count() == 1 and 'Mestre de terça' in g.inner_text('#v-hub .meuCartao'))
     ok('mundos no topo, antes das mesas', g.evaluate("()=>{const m=document.querySelector('#v-hub .hubMundosTopo'),g=document.querySelector('#v-hub .hubGrade');return !!m&&!!g&&!!(m.compareDocumentPosition(g)&4)}"))
-    g.evaluate("()=>{PF.foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';renderHub()}")
+    g.evaluate("()=>{PERFIL.foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';renderHub()}")
     g.wait_for_timeout(600)
     ok('minha foto aparece no meu cartão', g.locator('#v-hub .meuCartao .hubAv img').count() == 1)
-    g.evaluate("()=>{delete PF.foto;renderHub()}")
+    g.evaluate("()=>{delete PERFIL.foto;renderHub()}")
     g.wait_for_timeout(600)
     ok('amigo ausente aparece como ausente', 'ausente' in g.inner_text('#v-hub .meuCartao ~ .hubAmigos'))
     g.click('#bugBt')
@@ -207,18 +207,18 @@ with sync_playwright() as p:
     g.fill('#gr-novo', 'Família')
     g.click('#modalroot [data-a=grupocria]')
     g.wait_for_timeout(200)
-    ok('grupos: criar um grupo', g.evaluate("PF.gruposAmigos.length===1&&PF.gruposAmigos[0].nome==='Família'"))
+    ok('grupos: criar um grupo', g.evaluate("PERFIL.gruposAmigos.length===1&&PERFIL.gruposAmigos[0].nome==='Família'"))
     g.select_option('#modalroot select[data-amigo=u2]', label='Família')
-    ok('grupos: pôr um amigo no grupo', g.evaluate("PF.gruposAmigos[0].membros.join()==='u2'"))
+    ok('grupos: pôr um amigo no grupo', g.evaluate("PERFIL.gruposAmigos[0].membros.join()==='u2'"))
     g.click('#modalroot [data-a=gruposfecha]')
     g.wait_for_timeout(300)
     blocos = g.evaluate("[...document.querySelectorAll('#v-hub .hubGrupo')].map(b=>b.querySelector('b').textContent+':'+b.querySelectorAll('.hubAmigo').length)")
     ok('grupos: o grupo e os outros amigos aparecem separados', blocos == ['Família:1', 'Outros amigos:1'], blocos)
     g.screenshot(path=os.path.join(SAIDA, 'hub_grupos.png'))
     g.click('#v-hub .hubGrupo [data-a=grupoabre]')
-    ok('grupos: minimizar esconde quem está no grupo', g.evaluate("PF.gruposAmigos[0].fechado===true") and not g.locator('#v-hub .hubGrupo').first.locator('.hubAmigo').is_visible())
+    ok('grupos: minimizar esconde quem está no grupo', g.evaluate("PERFIL.gruposAmigos[0].fechado===true") and not g.locator('#v-hub .hubGrupo').first.locator('.hubAmigo').is_visible())
     g.click('#v-hub .hubGrupo [data-a=grupoabre]')
-    g.evaluate("()=>{PF.gruposAmigos=[];renderHub()}")
+    g.evaluate("()=>{PERFIL.gruposAmigos=[];renderHub()}")
     g.wait_for_timeout(600)
     g.click('#v-hub [data-a=perfilstatus][data-v=invisivel]')
     g.wait_for_timeout(300)

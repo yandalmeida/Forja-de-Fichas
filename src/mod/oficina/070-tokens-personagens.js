@@ -32,7 +32,7 @@ function novoTokenHTML() {
 }
 function tokenGenericoHTML(id, alvo) {
   alvo = alvo || '';
-  const lib = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'tok' && h.img);
+  const lib = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'tok' && h.img);
   return (
     `<h3>Escolher um token</h3>` +
     (lib.length

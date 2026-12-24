@@ -36,7 +36,7 @@ function cpSaudeHTML(f, c) {
   const linhaAtiva = e =>
     `<div class="cpl" style="flex-wrap:wrap;gap:4px 8px"><span class="cpn" style="flex:0 0 auto;min-width:7em">${esc(e.n)}</span>` +
     `<small class="mute" style="flex:1 1 12em">${esc(e.tx || '')}</small>` +
-    (RO
+    (soLeitura
       ? ''
       : e.droga
         ? cpBotaoHTML('cpsFimDroga', 'Acabou o efeito', `data-k="${e.droga}"`, 'btn sm')
@@ -49,7 +49,7 @@ function cpSaudeHTML(f, c) {
     `<div class="card cpbox cpsaude"><h3>Saúde e mente</h3>${ciberpsicose}` +
     (`<div class="cpl"><span class="cpn">Humanidade</span><b class="cpb">${c.hum}</b><span class="mute">/ ${x.at.emp * 10} · máximo com terapia` +
       ` ${maxima}</span></div>`) +
-    (RO
+    (soLeitura
       ? ''
       : `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${cpBotaoHTML('cpsDescanso', '🌙 Um dia de descanso', '', 'btn sm pri')}` +
         TERAPIAS.map(([k, n, dv]) =>
@@ -60,7 +60,7 @@ function cpSaudeHTML(f, c) {
       ` use o botão depois que o Medtech passar no DV.</p>`) +
     (ativos.length ? `<h4 class="cpsub">Fazendo efeito</h4>${ativos.map(linhaAtiva).join('')}` : '') +
     (vicios.length ? `<p style="margin:6px 0"><b>Vícios:</b> ${esc(vicios.join(', '))}</p>` : '') +
-    (RO
+    (soLeitura
       ? ''
       : `<h4 class="cpsub">Tomar uma dose</h4><div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(CP_DROGAS_RUA).map(botaoDroga).join('')}</div>` +
         `<h4 class="cpsub">Fármacos do Medtech</h4><div class="row" style="gap:6px;flex-wrap:wrap">${farmacos}</div>`) +
@@ -78,8 +78,8 @@ function guardaEfeito(ficha, efeito) {
 
 Object.assign(act, {
   cpsDescanso() {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       c = cpCalc(f),
       x = f.cp;
     const atual = +f.pv.atual || 0;
@@ -110,8 +110,8 @@ Object.assign(act, {
     salvaEMostra(f, 'Um dia de descanso', '+' + (f.pv.atual - atual), esc(partes.join(' · ') + ' → ' + f.pv.atual + '/' + c.pv + ' PV'));
   },
   cpsTerapia(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       x = f.cp;
     const [k, nome, dv, dados] = TERAPIAS.find(t => t[0] === botao.dataset.k) || [];
     if (!k) return;
@@ -146,8 +146,8 @@ Object.assign(act, {
     );
   },
   cpsDroga(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       k = botao.dataset.k,
       d = CP_DROGAS_RUA[k];
     if (!d) return;
@@ -178,8 +178,8 @@ Object.assign(act, {
     );
   },
   cpsFimDroga(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       x = f.cp,
       k = botao.dataset.k,
       d = CP_DROGAS_RUA[k];
@@ -203,14 +203,14 @@ Object.assign(act, {
     show({ label: 'Efeito secundário · ' + d.n, total: rolagem.total, det: cpConta(rolagem, termos) + `<br>DV ${d.dv}: ${resultado}` });
   },
   cpsFimEfeito(botao) {
-    if (RO) return;
-    const f = F();
+    if (soLeitura) return;
+    const f = fichaAberta();
     f.cp.efx = efeitos(f).filter(e => e.n !== botao.dataset.k);
     cpSalva(f);
   },
   cpsFarmaco(botao) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       x = f.cp,
       k = botao.dataset.k;
     const nome = ((CP_DROGAS || []).find(d => d[0] === k) || [k, k])[1];

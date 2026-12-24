@@ -1,10 +1,10 @@
 /* ---------- Compartilhar ficha (somente leitura) ---------- */
 function linkFicha(f) {
-  return location.origin + location.pathname + '#ver/' + SBuser.id + '/' + f.id;
+  return location.origin + location.pathname + '#ver/' + usuarioLogado.id + '/' + f.id;
 }
 function compHTML(f) {
   if (f.id === RO_ID) return '';
-  if (!SB || !SBuser)
+  if (!SUPABASE || !usuarioLogado)
     return (
       `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">${window.NUVEM ? 'Entre na sua conta (botão no topo) para gerar um link de visualização.' : 'Disponível no site com conta (banco de dados conectado).'}</p>` +
       `</div>`
@@ -24,12 +24,12 @@ async function verFicha(u, i) {
   document.body.dataset.view = 'ficha';
   $('#v-ficha').innerHTML = '<div class="info" style="margin-top:20px">Carregando ficha compartilhada…</div>';
   try {
-    for (let k = 0; k < 40 && !SB; k++) await new Promise(r => setTimeout(r, 150));
-    if (!SB) {
+    for (let k = 0; k < 40 && !SUPABASE; k++) await new Promise(r => setTimeout(r, 150));
+    if (!SUPABASE) {
       const N = window.NUVEM;
       if (!N || !N.url) throw new Error('sem banco');
       const lib = window.__supaMock || (await supaLib());
-      SB = sbLimpo(
+      SUPABASE = sbLimpo(
         lib.createClient(
           String(N.url)
             .trim()
@@ -39,24 +39,24 @@ async function verFicha(u, i) {
         )
       );
     }
-    const r = await SB.rpc('ficha_compartilhada', { p_user: u, p_id: i });
+    const r = await SUPABASE.rpc('ficha_compartilhada', { p_user: u, p_id: i });
     if (r.error) throw r.error;
     const d = r.data;
     if (!d || !d.compartilhada || d.deleted) throw new Error('nao');
-    RO = true;
+    soLeitura = true;
     RO_INFO = { dono: d.donoNick || '' };
     const f = norm(clone(d));
     f.id = RO_ID;
     fichas[RO_ID] = f;
-    cur = RO_ID;
+    idDaFichaAberta = RO_ID;
     // mostra a ficha no sistema dela só durante a visita: o sistema de quem visita volta ao sair (act.versair) e nunca é gravado
     if (mundoDe(f) !== modoSis()) {
       RO_INFO.modoAntes = modoSis();
-      PF.sis = mundoDe(f);
+      PERFIL.sis = mundoDe(f);
       document.documentElement.dataset.sis = modoSis();
     }
     document.body.classList.add('ro');
-    tab = 'geral';
+    abaDaFicha = 'geral';
     renderFicha();
     scrollTo(0, 0);
   } catch (e) {
@@ -66,7 +66,7 @@ async function verFicha(u, i) {
   }
 }
 function grupoAuto(x) {
-  const d = TL.I[x.k] || {};
+  const d = TALENTOS_E_ITENS.I[x.k] || {};
   if (d.rar || d.cat === 'Mágico' || (d.pk === 'hb' && d.fx)) return d.uso ? 'Consumíveis' : 'Mágicos';
   if (d.cat === 'Poção' || d.cat === 'Alquímico' || d.uso || /poção|ração|frasco|antitoxina|água benta|óleo/i.test(x.n)) return 'Consumíveis';
   if (/flecha|virote|bala|dardo|adaga|azagaia|machadinha|lança|arma/i.test(x.n)) return 'Armas e munição';
@@ -87,7 +87,7 @@ function mstDe(f, x, k, c) {
   }
 }
 function mstAplica(M, src, alv, H) {
-  if (!SES || !M) return;
+  if (!SESSAO || !M) return;
   const E = { src: src.id, n: 1, anc: 'src' };
   if (M.k === 'raspao') {
     if (M.mod > 0)
@@ -118,7 +118,7 @@ function mstAplica(M, src, alv, H) {
   }
   if (M.k === 'empurrao') {
     const G = H.filter(id => {
-      const t = MP.toks.get(id);
+      const t = MAPA.toks.get(id);
       return t && (+t.tam || 1) <= 2;
     });
     if (G.length) condPede(G, [], 'Empurrão', { emp: 1, mt: 3, src: src.id });
@@ -243,7 +243,7 @@ const ARM_FOR = { malha: 13, talas: 15, placas: 15 },
 function avisoArm(f, c) {
   const v14 = f.sis === '2014',
     L = [],
-    ar = ARM[f.armadura] || ARM.nenhuma;
+    ar = ARMADURAS[f.armadura] || ARMADURAS.nenhuma;
   if (c.trArm)
     L.push([
       1,
@@ -277,7 +277,7 @@ function treinoHTML(f, c) {
       .filter(n => !A.armas.has(n))
       .map(n => `<button class="chip on" data-a="trarmrm" data-v="${esc(n)}" title="Toque para remover">✓ ${esc(n)} ✕</button>`)
       .join('');
-  const opc = WP.map(w => w[0]).filter(n => !T.armas.has(n));
+  const opc = ARMAS_DND.map(w => w[0]).filter(n => !T.armas.has(n));
   return (
     `<div class="card"><h3>Treinamento com armas e armaduras</h3><p class="mute dica" style="font-size:13px;margin:0 0 8px">Calculado pelas` +
     ` suas classes, subclasse, escolhas, espécie e talentos. Marque à mão o que vier de outra fonte.</p>
@@ -350,10 +350,10 @@ function treinoDe(f) {
       if (i === 0) o.auto = false;
       return;
     }
-    dar(tab[k], (CL[k] || { n: k }).n + (i === 0 ? '' : ' (multiclasse)'));
+    dar(tab[k], (CLASSES[k] || { n: k }).n + (i === 0 ? '' : ' (multiclasse)'));
     const sb = T.sub[k] && cl.sk && T.sub[k][cl.sk];
     if (sb) {
-      const S = (R.SUB[k] || {})[cl.sk];
+      const S = (REGRAS_DND.SUB[k] || {})[cl.sk];
       dar(sb, S ? S.n : cl.sk);
     }
   });
@@ -362,7 +362,7 @@ function treinoDe(f) {
   if ((E.ordemD || []).includes('protetor')) dar(['m', 'p'], 'Ordem Divina: Protetor');
   if ((E.ordemP || []).includes('guardiao')) dar(['m', 'm'], 'Ordem Primal: Guardião');
   (f.tl || []).forEach(t => {
-    if (TR_FEAT[t.k]) dar(TR_FEAT[t.k], (TL.T[t.k] || { n: t.k }).n);
+    if (TR_FEAT[t.k]) dar(TR_FEAT[t.k], (TALENTOS_E_ITENS.T[t.k] || { n: t.k }).n);
   });
   const X = f.treinoX || {};
   const xw = [X.s && 's', X.m && 'm', ...(X.armas || [])].filter(Boolean).join(','),
@@ -435,7 +435,7 @@ const SIT = {
   floreio: {},
   sobren: { t: 1 }
 };
-const sitLig = t => !!t && cbOn('sit') && iniLigada();
+const sitLig = t => !!t && regraLigada('sit') && iniLigada();
 const sitTurno = () => {
   const I = iniObj();
   return I && I.dados && I.dados.on ? (I.dados.cid || 'x') + '|' + I.dados.vez + '|' + (I.dados.r || 1) : '';
@@ -443,17 +443,17 @@ const sitTurno = () => {
 const sitUsou = (t, id) => {
   const k = sitTurno(),
     e = ecoK(t) ? ecoDe(t).us : null;
-  return !!k && ((e || {})[id] === k || (CB.us || {})[id] === k);
+  return !!k && ((e || {})[id] === k || (COMBATE.us || {})[id] === k);
 };
 function sitMarca(t, id) {
   const k = sitTurno();
-  CB.us = { ...(CB.us || {}), [id]: k };
+  COMBATE.us = { ...(COMBATE.us || {}), [id]: k };
   if (ecoK(t)) ecoSet(t, { us: { ...(ecoDe(t).us || {}), [id]: k } });
 }
 const sitModo = (f, id) => (f.sit || {})[id] || (id !== 'smite' && SIT[id] && (f.dmgX || {})[id] ? 's' : '');
 /* aliado em pé a 1,5 m do alvo, que não seja o atacante */
 const sitAliado = (src, alvo) =>
-  [...MP.toks.values()].find(
+  [...MAPA.toks.values()].find(
     t =>
       t.id !== src.id &&
       t.id !== alvo.id &&
@@ -472,9 +472,9 @@ function sitOpcoes(f, w, src, alvos, van) {
     W = wInfo(w, k),
     v14 = f.sis === '2014',
     O = [],
-    lad = nvCl(f, 'ladino'),
+    lad = nivelNaClasse(f, 'ladino'),
     sl = slotsLivres(f, c);
-  for (const d of DMGX(f, c)) {
+  for (const d of danosExtras(f, c)) {
     const r = SIT[d.id];
     if (!r || sitModo(f, d.id) === 'n' || (d.w && !d.w(W))) continue;
     if ((r.t || (d.id === 'smite' && !v14)) && sitUsou(src, d.id)) continue;
@@ -484,7 +484,7 @@ function sitOpcoes(f, w, src, alvos, van) {
     if (d.id === 'furtivo') {
       ids = [];
       for (const id of alvos) {
-        const t = MP.toks.get(id),
+        const t = MAPA.toks.get(id),
           m = van(id);
         if (!t || m < 0) continue;
         if (m > 0) {
@@ -500,9 +500,9 @@ function sitOpcoes(f, w, src, alvos, van) {
         }
         if (
           lad >= 3 &&
-          /espadachim$/.test(skDe(f, 'ladino')) &&
+          /espadachim$/.test(subclasseDe(f, 'ladino')) &&
           tokQuad(src, t) <= 1 &&
-          ![...MP.toks.values()].some(x => x.id !== src.id && x.id !== t.id && tokQuad(x, src) <= 1 && tokDePe(x))
+          ![...MAPA.toks.values()].some(x => x.id !== src.id && x.id !== t.id && tokQuad(x, src) <= 1 && tokDePe(x))
         ) {
           mot = mot || 'duelo: ninguém mais perto de você';
           ids.push(id);
@@ -516,7 +516,7 @@ function sitOpcoes(f, w, src, alvos, van) {
     } else if (r.furia) mot = 'em fúria';
     if (r.ferido) {
       ids = alvos.filter(id => {
-        const i = mpInfo(MP.toks.get(id) || {});
+        const i = mpInfo(MAPA.toks.get(id) || {});
         return i.pv && i.pv[1] > 0 && i.pv[0] < i.pv[1];
       });
       if (!ids.length) continue;
@@ -550,7 +550,7 @@ function sitOpcoes(f, w, src, alvos, van) {
     }
     if (d.id === 'furtivo' && !v14 && lad >= 5) {
       const cd = 8 + c.pb + c.m.des;
-      o.gol = SIT_GOLPES.filter(g => lad >= g.nv && (!g.sk || skDe(f, 'ladino') === g.sk)).map(g => g.k);
+      o.gol = SIT_GOLPES.filter(g => lad >= g.nv && (!g.sk || subclasseDe(f, 'ladino') === g.sk)).map(g => g.k);
       o.gmax = lad >= 11 ? 2 : 1;
       o.cd = cd;
       o.dados = Math.ceil(lad / 2);
@@ -651,7 +651,7 @@ const SIT_ERRO = { preciso: 1, golpeg: 1, golpecq: 1, mirafoc: 1 };
 function sitErro(f, w, src, alvo, falta, refaz) {
   const c = calc(f);
   if (!sitLig(src)) return;
-  const L = DMGX(f, c)
+  const L = danosExtras(f, c)
     .filter(d => SIT_ERRO[d.id] && sitModo(f, d.id) !== 'n')
     .map(d => {
       const R_ = allRes(f, c).find(x => x.id === d.gastaAtk),
@@ -661,7 +661,7 @@ function sitErro(f, w, src, alvo, falta, refaz) {
     })
     .filter(x => x.q > 0 && x.mx >= falta);
   if (!L.length) return;
-  CB.sitE = { refaz, L, f: f.id };
+  COMBATE.sitE = { refaz, L, f: f.id };
   {
     const tt = $('#toast');
     if (tt) tt.classList.remove('show');
@@ -682,7 +682,7 @@ document.addEventListener('change', e => {
   const k = e.target.dataset && e.target.dataset.sitm;
   if (!k) return;
   const v = e.target.value;
-  upd(f => {
+  mudaFicha(f => {
     f.sit = { ...(f.sit || {}) };
     if (v) f.sit[k] = v;
     else delete f.sit[k];
@@ -742,7 +742,7 @@ function reaCfgHTML(f, c) {
   );
 }
 function sitCfgHTML(f, c) {
-  const L = DMGX(f, c).filter(d => SIT[d.id] || SIT_ERRO[d.id]);
+  const L = danosExtras(f, c).filter(d => SIT[d.id] || SIT_ERRO[d.id]);
   if (!L.length) return '';
   return (
     `<details class="pvmax sitcfg" data-pko="sitcfg"${PKO.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
@@ -753,9 +753,9 @@ function sitCfgHTML(f, c) {
 
 /* ---------- Dano extra ligável (Ataque Furtivo, Fúria, Destruição Divina...) ---------- */
 const W_PES = ['Alabarda', 'Espada grande', 'Glaive', 'Machado grande', 'Malho', 'Pique', 'Lança de montaria', 'Besta pesada', 'Arco longo'];
-const nvCl = (f, k) => (f.classes || []).filter(x => x.c === k).reduce((s, x) => s + (+x.n || 0), 0),
+const nivelNaClasse = (f, k) => (f.classes || []).filter(x => x.c === k).reduce((s, x) => s + (+x.n || 0), 0),
   skBase = (sk, v14) => String(sk || '').replace(v14 ? /^(phb14|xge14|tce14|scag14|dmo14)_/ : /^(xge|tce|scag)_/, ''),
-  skDe = (f, k) => skBase(((f.classes || []).find(x => x.c === k) || {}).sk, f.sis === '2014');
+  subclasseDe = (f, k) => skBase(((f.classes || []).find(x => x.c === k) || {}).sk, f.sis === '2014');
 function wInfo(w, k) {
   const b = baseArma(w) || '',
     p = w.props || [];
@@ -775,7 +775,7 @@ function slotsLivres(f, c) {
   if (c.pact && c.pact.q - (+f.pactUsed || 0) > 0) o.push('p' + c.pact.lv);
   return o;
 }
-function DMGX(f, c) {
+function danosExtras(f, c) {
   const v14 = f.sis === '2014',
     L = [],
     add = o => L.push(o),
@@ -784,17 +784,20 @@ function DMGX(f, c) {
     inv = k => (f.inv || []).some(x => x.split('#')[0] === k),
     res = id => allRes(f, c).find(r => r.id === id);
   let n, s;
-  if ((n = nvCl(f, 'ladino')))
+  if ((n = nivelNaClasse(f, 'ladino')))
     add({
       id: 'furtivo',
       n: 'Ataque Furtivo',
-      e: Math.ceil(n / 2) + 'd6' + (!v14 && n >= 3 && /assassino$/.test(skDe(f, 'ladino')) && SES && typeof rodada1 === 'function' && rodada1() ? '+' + n : ''),
+      e:
+        Math.ceil(n / 2) +
+        'd6' +
+        (!v14 && n >= 3 && /assassino$/.test(subclasseDe(f, 'ladino')) && SESSAO && typeof rodada1 === 'function' && rodada1() ? '+' + n : ''),
       w: W => W.acui || W.dist,
       q: '1×/turno, com vantagem ou aliado perto do alvo · arma de acuidade ou à distância'
     });
-  if ((n = nvCl(f, 'barbaro'))) {
+  if ((n = nivelNaClasse(f, 'barbaro'))) {
     const b = n >= 16 ? 4 : n >= 9 ? 3 : 2;
-    s = skDe(f, 'barbaro');
+    s = subclasseDe(f, 'barbaro');
     add({ id: 'furia', n: 'Fúria', e: String(b), w: W => W.forca, liga: 'furia', q: 'enquanto estiver em fúria · ataques com Força · gasta 1 Fúria ao ligar' });
     if (n >= 2)
       add({
@@ -812,7 +815,7 @@ function DMGX(f, c) {
     if (!v14 && n >= 9)
       add({ id: 'brutal', n: 'Golpe Brutal', e: (n >= 17 ? 2 : 1) + 'd10', w: W => W.forca, q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno' });
   }
-  n = nvCl(f, 'paladino');
+  n = nivelNaClasse(f, 'paladino');
   if (n >= 2 || tem('Destruição Divina'))
     add({
       id: 'smite',
@@ -831,11 +834,11 @@ function DMGX(f, c) {
       sempre: true,
       q: 'sempre ativo em ataques corpo a corpo · radiante'
     });
-  if (tem('Marca do Caçador') || (!v14 && nvCl(f, 'patrulheiro')))
+  if (tem('Marca do Caçador') || (!v14 && nivelNaClasse(f, 'patrulheiro')))
     add({
       id: 'marca',
       n: 'Marca do Caçador',
-      e: !v14 && nvCl(f, 'patrulheiro') >= 20 ? '1d10' : '1d6',
+      e: !v14 && nivelNaClasse(f, 'patrulheiro') >= 20 ? '1d10' : '1d6',
       conc: 'Marca do Caçador',
       q: 'contra o alvo marcado · liga ao conjurar e desliga com a concentração · energia'
     });
@@ -849,15 +852,15 @@ function DMGX(f, c) {
     });
   // Favor Divino: concentração só em 2014 (em 2024 dura 1 minuto sem concentração)
   if (tem('Favor Divino')) add({ id: 'favor', n: 'Favor Divino', e: '1d4', ...(v14 ? { conc: 'Favor Divino' } : {}), q: 'enquanto a magia durar · radiante' });
-  n = nvCl(f, 'clerigo');
-  s = skDe(f, 'clerigo');
+  n = nivelNaClasse(f, 'clerigo');
+  s = subclasseDe(f, 'clerigo');
   if (v14 && n >= 8 && temOpc(f, 'clerigo', 'golpesabenc')) add({ id: 'golpecl', n: 'Golpes Abençoados', e: '1d8', q: '1×/turno · radiante' });
   else if (v14 ? n >= 8 && ['vida', 'guerra', 'natureza', 'tempestade', 'enganacao', 'forja', 'ordem', 'crepusculo', 'morte'].includes(s) : n >= 7)
     add({ id: 'golpecl', n: 'Golpe Divino', e: (n >= 14 ? 2 : 1) + 'd8', q: '1×/turno' + (v14 ? '' : ' · se escolheu Golpe Divino em Golpes Abençoados') });
-  n = nvCl(f, 'druida');
+  n = nivelNaClasse(f, 'druida');
   if (!v14 && n >= 7) add({ id: 'primal', n: 'Golpe Primitivo', e: (n >= 15 ? 2 : 1) + 'd8', q: '1×/turno · se escolheu Golpe Primitivo na Fúria Elemental' });
-  n = nvCl(f, 'patrulheiro');
-  s = skDe(f, 'patrulheiro');
+  n = nivelNaClasse(f, 'patrulheiro');
+  s = subclasseDe(f, 'patrulheiro');
   if (n && temOpc(f, 'patrulheiro', 'inimfav'))
     add({
       id: 'inimfav',
@@ -888,11 +891,11 @@ function DMGX(f, c) {
   /* Mão do Dano do Guerreiro da Misericórdia (monge 3º; 2014 no Tasha): 1 ponto, dado de Artes Marciais + SAB necrótico.
      No 6º, o Toque do Médico deixa o alvo envenenado (sitAplica) */
   if (ehMonjeMisericordia(f)) {
-    const medico = nvCl(f, 'monge') >= 6;
+    const medico = nivelNaClasse(f, 'monge') >= 6;
     add({
       id: 'maodano',
       n: 'Mão do Dano',
-      e: dadoArtesMarciais(f) + sg(c.m.sab),
+      e: dadoArtesMarciais(f) + comSinal(c.m.sab),
       gasta: pontoDoMonge(f),
       medico,
       w: W => W.corpo,
@@ -904,13 +907,19 @@ function DMGX(f, c) {
   }
   let r = res('sup');
   if (r && r.roll) add({ id: 'manobra', n: 'Manobra', e: r.roll, gasta: 'sup', q: 'gasta 1 dado de superioridade ao rolar o dano e desliga sozinha' });
-  if (nvCl(f, 'guerreiro') && skDe(f, 'guerreiro') === 'psiquico' && (r = res('psi') || res('sub_guerreiro_tce14_psiquico_0')) && r.roll)
-    add({ id: 'psiq', n: 'Golpe Psiônico', e: r.roll + sg(c.m.int), gasta: r.id, q: 'gasta 1 dado psiônico ao rolar o dano e desliga sozinho · energia' });
-  if (skDe(f, 'bardo') === 'espadas' && (r = res('insp')) && r.roll)
+  if (nivelNaClasse(f, 'guerreiro') && subclasseDe(f, 'guerreiro') === 'psiquico' && (r = res('psi') || res('sub_guerreiro_tce14_psiquico_0')) && r.roll)
+    add({
+      id: 'psiq',
+      n: 'Golpe Psiônico',
+      e: r.roll + comSinal(c.m.int),
+      gasta: r.id,
+      q: 'gasta 1 dado psiônico ao rolar o dano e desliga sozinho · energia'
+    });
+  if (subclasseDe(f, 'bardo') === 'espadas' && (r = res('insp')) && r.roll)
     add({ id: 'floreio', n: 'Floreio de Lâmina', e: r.roll, gasta: 'insp', q: 'gasta 1 Inspiração de Bardo ao rolar o dano e desliga sozinho' });
-  if (skDe(f, 'bruxo') === 'laminamaldita') add({ id: 'hexblade', n: 'Maldição da Lâmina', e: String(c.pb), q: 'contra o alvo amaldiçoado' });
+  if (subclasseDe(f, 'bruxo') === 'laminamaldita') add({ id: 'hexblade', n: 'Maldição da Lâmina', e: String(c.pb), q: 'contra o alvo amaldiçoado' });
   // Ira do Gênio (bruxo Gênio, Tasha): 1×/turno ao acertar um ataque, + proficiência do tipo do gênio escolhido (escolhas.js, grupo genio)
-  if (/(^|_)genio$/.test(skDe(f, 'bruxo') || '')) {
+  if (/(^|_)genio$/.test(subclasseDe(f, 'bruxo') || '')) {
     const tipo = { dao: 'concussão', djinni: 'trovejante', efreeti: 'fogo', marid: 'frio' }[((f.esc || {}).genio || [])[0]];
     if (tipo) add({ id: 'genio', n: 'Ira do Gênio', e: String(c.pb), tp: tipo, q: '1×/turno, ao acertar · ' + tipo });
   }
@@ -929,8 +938,8 @@ function DMGX(f, c) {
     add({ id: 'gwm14', n: 'Mestre de Armas Grandes (−5/+10)', e: '10', hit: -5, w: W => W.pes && W.corpo, q: 'arma pesada corpo a corpo' });
   if (feat('atirador14')) add({ id: 'ss14', n: 'Atirador de Elite (−5/+10)', e: '10', hit: -5, w: W => W.dist, q: 'ataque à distância' });
   /* bônus no ataque / vantagem (Canalizar Divindade e afins) */
-  n = nvCl(f, 'paladino');
-  s = skDe(f, 'paladino');
+  n = nivelNaClasse(f, 'paladino');
+  s = subclasseDe(f, 'paladino');
   if (n >= 3 && s === 'devocao')
     add({
       id: 'armasag',
@@ -942,7 +951,7 @@ function DMGX(f, c) {
       q:
         (v14 ? '1 minuto · ataques com arma' : '10 minutos · ataques com arma corpo a corpo') +
         ' · soma CAR (' +
-        sg(Math.max(1, c.m.car)) +
+        comSinal(Math.max(1, c.m.car)) +
         ') no acerto · gasta 1 Canalizar Divindade ao ligar · a arma pode causar dano radiante'
     });
   if (n >= 3 && s === 'vinganca')
@@ -963,8 +972,8 @@ function DMGX(f, c) {
       gastaAtk: 'canal_p',
       q: '+10 em um ataque · gasta 1 Canalizar Divindade ao rolar e desliga sozinho'
     });
-  n = nvCl(f, 'clerigo');
-  s = skDe(f, 'clerigo');
+  n = nivelNaClasse(f, 'clerigo');
+  s = subclasseDe(f, 'clerigo');
   if (s === 'guerra' && n >= (v14 ? 2 : 3))
     add({
       id: 'golpeg',
@@ -974,13 +983,13 @@ function DMGX(f, c) {
       gastaAtk: 'canal_c',
       q: '+10 em um ataque · gasta 1 Canalizar Divindade ao rolar e desliga sozinho'
     });
-  if (nvCl(f, 'monge') >= 5 && temOpc(f, 'monge', 'mirafocada'))
+  if (nivelNaClasse(f, 'monge') >= 5 && temOpc(f, 'monge', 'mirafocada'))
     add({ id: 'mirafoc', n: 'Mira Focada', e: '', hit: 2, gastaAtk: 'ki', q: '+2 em um ataque · gasta 1 ponto de ki ao rolar e desliga sozinho' });
   // Bênção fora da mesa (na mesa, o efeito da magia no token já soma o 1d4: com os dois, somava duas vezes)
-  if (tem('Bênção') && !SES)
+  if (tem('Bênção') && !SESSAO)
     add({ id: 'bencao', n: 'Bênção', e: '', hitD: '1d4', mag: true, conc: 'Bênção', q: 'enquanto a magia durar · +1d4 nos ataques (e salvaguardas)' });
   r = res('sup');
-  if (r && r.roll && /^(phb14_)?mestre$/.test(skDe(f, 'guerreiro')))
+  if (r && r.roll && /^(phb14_)?mestre$/.test(subclasseDe(f, 'guerreiro')))
     add({
       id: 'preciso',
       n: 'Ataque Preciso',
@@ -1000,7 +1009,7 @@ function dxOn(f, o) {
   const v = (f.dmgX || {})[o.id];
   if (o.conc) {
     const concentrando = semAc(String(f.conc || '')).toLowerCase() === semAc(o.conc).toLowerCase();
-    return concentrando ? v !== false : !SES && !!v && !f.conc;
+    return concentrando ? v !== false : !SESSAO && !!v && !f.conc;
   }
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
 }
@@ -1008,9 +1017,10 @@ function xtraDe(f, c, w, k) {
   const W = wInfo(w, k),
     o = { e: [], hit: 0, labs: [], labsA: [], gasta: [], off: [], hitD: [], adv: false, gAtk: [], offAtk: [] };
   const sit_ = k && k.sit;
-  DMGX(f, c).forEach(d => {
+  danosExtras(f, c).forEach(d => {
     if (!dxOn(f, d)) return;
-    if (d.id === 'marca' && SES && f.marcaAlvo && MP.toks && MP.toks.has(f.marcaAlvo) && MP.alvos.size && ![...MP.alvos].includes(f.marcaAlvo)) return;
+    if (d.id === 'marca' && SESSAO && f.marcaAlvo && MAPA.toks && MAPA.toks.has(f.marcaAlvo) && MAPA.alvos.size && ![...MAPA.alvos].includes(f.marcaAlvo))
+      return;
     /* Marca do Caçador: só contra o token marcado */ if (sit_ && SIT[d.id] && !d.slot) return;
     if (d.w && !d.w(W)) return;
     let e = d.e;
@@ -1060,7 +1070,7 @@ function xtraDe(f, c, w, k) {
   });
   /* dados a mais só no crítico corpo a corpo: Crítico Brutal (bárbaro 2014: 1/2/3 no 9º/13º/17º) e Ataques Selvagens (meio-orc 2014) */
   if (W.corpo && f.sis === '2014' && k) {
-    const nb = nvCl(f, 'barbaro'),
+    const nb = nivelNaClasse(f, 'barbaro'),
       q = (nb >= 17 ? 3 : nb >= 13 ? 2 : nb >= 9 ? 1 : 0) + (/meio_orc$/.test(f.especie || '') ? 1 : 0),
       dd = String(k.dmg || '').match(/\d*d(\d+)/);
     if (q && dd) o.cx = q + 'd' + dd[1] + 'c';
@@ -1072,7 +1082,7 @@ function bonAtk(X) {
   const p = [];
   ((X && X.pA) || []).forEach(d => {
     let t = d.n;
-    if (d.hit) t += ' ' + sg(d.hit);
+    if (d.hit) t += ' ' + comSinal(d.hit);
     if (d.hitD) {
       try {
         const r = rollExpr(d.hitD);
@@ -1100,7 +1110,7 @@ function juntaDano(base, ex) {
     if (/d/i.test(t)) d.push(t.replace(/^\+/, ''));
     else k += +t;
   });
-  return d.map((t, i) => (i && t[0] !== '-' ? '+' + t : t)).join('') + (k ? sg(k) : '') || '0';
+  return d.map((t, i) => (i && t[0] !== '-' ? '+' + t : t)).join('') + (k ? comSinal(k) : '') || '0';
 }
 /* usos grátis de recursos que valem como conjuração sem espaço */
 /* recursos cujo botão de dado também gasta o uso e aplica o efeito na ficha (ou no token da mesa) */
@@ -1116,8 +1126,8 @@ const RES_USA = {
 };
 /* recursos que devolvem espaços de magia: Recuperação Arcana, Recuperação Natural, Astúcia Mágica */
 function recDe(f, r) {
-  if (r.id === 'recup') return { orc: Math.ceil(nvCl(f, 'mago') / 2), max: 5 };
-  if (/^Recuperação Natural(?! \(magia)/.test(r.n || '') && nvCl(f, 'druida')) return { orc: Math.ceil(nvCl(f, 'druida') / 2), max: 5 };
+  if (r.id === 'recup') return { orc: Math.ceil(nivelNaClasse(f, 'mago') / 2), max: 5 };
+  if (/^Recuperação Natural(?! \(magia)/.test(r.n || '') && nivelNaClasse(f, 'druida')) return { orc: Math.ceil(nivelNaClasse(f, 'druida') / 2), max: 5 };
   if (r.id === 'astucia') return { pact: 1 };
   return null;
 }
@@ -1144,7 +1154,7 @@ const resLivre = (f, c, id) => {
 };
 function gastaDX(g) {
   if (!g || !g.length) return;
-  upd(f => {
+  mudaFicha(f => {
     g.forEach(x => {
       if (x.slot) f.slots[x.slot] = (+f.slots[x.slot] || 0) + 1;
       if (x.pacto) f.pactUsed = (+f.pactUsed || 0) + 1;
@@ -1157,7 +1167,7 @@ function gastaDX(g) {
 }
 function offDX(ids) {
   if (!ids || !ids.length) return;
-  upd(f => {
+  mudaFicha(f => {
     f.dmgX = f.dmgX || {};
     ids.forEach(i => {
       f.dmgX[i] = false;
@@ -1166,7 +1176,7 @@ function offDX(ids) {
   });
 }
 function dxHTML(f, c) {
-  const L = DMGX(f, c);
+  const L = danosExtras(f, c);
   const lv = slotsLivres(f, c);
   const chips = L.map(d => {
     const on = dxOn(f, d),
@@ -1175,7 +1185,7 @@ function dxHTML(f, c) {
           ? ''
           : ' · ' +
             [
-              d.hit ? sg(d.hit) + ' no acerto' : '',
+              d.hit ? comSinal(d.hit) + ' no acerto' : '',
               d.hitD ? '+' + d.hitD + ' no acerto' : '',
               d.adv ? 'vantagem' : '',
               d.e ? '+' + d.e + (d.hit || d.hitD || d.adv ? ' dano' : '') : ''
@@ -1217,11 +1227,11 @@ function atkOf(f, w, c) {
     a = w.attr && w.attr !== 'auto' ? w.attr : fl === 'r' ? 'des' : fl === 'f' ? (c.m.des > c.m.for ? 'des' : 'for') : 'for';
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     duo = !dist && !TWOH.has(w.base || w.nome) && !(w.props || []).includes('duas') ? c.ft.duelo : 0,
-    bA = sOk(w) ? +w.bonus || 0 : 0,
-    bD = sOk(w) ? bdOf(w) : 0,
+    bA = itemFunciona(w) ? +w.bonus || 0 : 0,
+    bD = itemFunciona(w) ? bdOf(w) : 0,
     db = c.m[a] + bD + duo + (fl === 'f' ? c.wuju : 0);
   const pr = profArma(f, c, w),
     mb = munBon(f, w),
     dT = db + mb;
-  return { a, pr, hit: c.m[a] + (pr ? c.pb : 0) + bA + mb + (dist ? c.ft.atkDist : 0), dmg: w.dado + (dT ? sg(dT) : '') };
+  return { a, pr, hit: c.m[a] + (pr ? c.pb : 0) + bA + mb + (dist ? c.ft.atkDist : 0), dmg: w.dado + (dT ? comSinal(dT) : '') };
 }

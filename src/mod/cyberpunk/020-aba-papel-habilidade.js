@@ -9,7 +9,7 @@ function cpNetPinta() {
     .then(net => {
       cpNetModulo = net;
       const caixa = $('#cpnet'),
-        ficha = caixa && (fichas[caixa.dataset.id] || F());
+        ficha = caixa && (fichas[caixa.dataset.id] || fichaAberta());
       if (caixa && ficha) caixa.innerHTML = net.netHTML(ficha);
     })
     .catch(() => {
@@ -19,7 +19,7 @@ function cpNetPinta() {
 }
 Object.assign(act, {
   async cpNetMesa() {
-    /* aberta pela aba Mesa, os tokens do mapa ainda podem não ter chegado */ if (SES && !MP.toks.size && typeof mpCarregaToks === 'function')
+    /* aberta pela aba Mesa, os tokens do mapa ainda podem não ter chegado */ if (SESSAO && !MAPA.toks.size && typeof mpCarregaToks === 'function')
       await mpCarregaToks();
     moduloCpr('net')
       .then(net => {

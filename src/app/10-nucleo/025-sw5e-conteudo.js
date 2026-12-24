@@ -1,10 +1,10 @@
 /* ================= SW5e: CONTEÚDO NO MOTOR DO D&D =================
    O catálogo window.SW5E (src/catalogos/sw5e.js, gerado por ferramentas/sw5e/gera.py) entra nas mesmas tabelas que a
    ficha e o assistente de criação de 2014 usam, como um "pacote" com pk:'sw5e' (o mesmo jeito dos livros de D&D):
-   - classes em CL, R.FEAT/P14.FEAT (habilidades por nível), P14.ASI (níveis de aumento de atributo), P14.SUBNV (arquétipo no 3º);
+   - classes em CLASSES, R.FEAT/PHB_2014.FEAT (habilidades por nível), PHB_2014.ASI (níveis de aumento de atributo), PHB_2014.SUBNV (arquétipo no 3º);
    - arquétipos pelo loadPack (viram R.SUB[classe]['sw5e_<arquétipo>']);
-   - espécies em P14.RACAS e os traços em TRACOS; antecedentes em P14.BGS e PROFS.BGX['2014'].
-   O filtro por mundo (allowed, okPk, spOk) faz uma ficha de SW5e ver só o pacote sw5e e uma de D&D nunca vê-lo.
+   - espécies em PHB_2014.RACAS e os traços em TRACOS; antecedentes em PHB_2014.BGS e PROFS.BGX['2014'].
+   O filtro por mundo (allowed, pacoteLiberado, especieLiberada) faz uma ficha de SW5e ver só o pacote sw5e e uma de D&D nunca vê-lo.
    Fica aqui, antes de 040-armazenamento, para que as fichas de SW5e já achem as suas classes quando forem arrumadas (norm).
    Os poderes de Força e de Tecnologia usam pontos, não espaços de magia (95-sw5e e o cálculo swp em calc). */
 /* pacotes opcionais do SW5e: a chave é o pk do motor; no catálogo o conteúdo deles vem marcado com o fim do nome ('ec', 'wh').
@@ -40,7 +40,7 @@ function swRegistraConteudo(S) {
   PACKS.sw5e = 'SW5e (livro básico)';
   for (const [pk, nome] of Object.entries(SW_PACOTES)) PACKS[pk] = 'SW5e (' + nome.toLowerCase() + ')';
   for (const [chave, classe] of Object.entries(S.CLASSES)) {
-    CL[chave] = {
+    CLASSES[chave] = {
       n: classe.n,
       d: classe.d,
       sv: classe.sv,
@@ -51,14 +51,14 @@ function swRegistraConteudo(S) {
       armasProf: classe.armas || null, // regras de proficiência com armas (ver swProficiente, em 95-sw5e)
       listaMag: (classe.forca && classe.forca !== 'none') || (classe.tec && classe.tec !== 'none') || Object.values(classe.sub || {}).some(a => a.pc)
     };
-    R.FEAT[chave] = classe.f;
-    P14.FEAT[chave] = classe.f;
-    P14.SUBNV[chave] = 3;
-    P14.ASI[chave] = classe.asi;
+    REGRAS_DND.FEAT[chave] = classe.f;
+    PHB_2014.FEAT[chave] = classe.f;
+    PHB_2014.SUBNV[chave] = 3;
+    PHB_2014.ASI[chave] = classe.asi;
     swRegistraArquetipos(chave, classe.sub);
   }
   for (const [chave, especie] of Object.entries(S.RACAS)) {
-    P14.RACAS[chave] = {
+    PHB_2014.RACAS[chave] = {
       n: especie.n,
       m: especie.m,
       a: especie.a,
@@ -80,9 +80,9 @@ function swRegistraConteudo(S) {
       ...(especie.nat ? { nat: especie.nat } : {})
     };
   }
-  /* talentos: chave 'sw5e_<talento>' em TL.T, categoria geral (servem no aumento de atributo e no antecedente) */
+  /* talentos: chave 'sw5e_<talento>' em TALENTOS_E_ITENS.T, categoria geral (servem no aumento de atributo e no antecedente) */
   for (const [chave, t] of Object.entries(S.TALENTOS || {})) {
-    TL.T['sw5e_' + chave] = {
+    TALENTOS_E_ITENS.T['sw5e_' + chave] = {
       n: t.n,
       cat: 'geral',
       pk: pkSw(t),
@@ -95,7 +95,7 @@ function swRegistraConteudo(S) {
     const caracteristica = ant.caract ? 'Característica: ' + ant.caract + (ant.caract_txt ? '. ' + ant.caract_txt : '') + ' ' : '';
     const talentos = (ant.talentos || []).map(k => 'sw5e_' + k).filter(k => S.TALENTOS && S.TALENTOS[k.slice(5)]);
     const nomesTal = talentos.map(k => S.TALENTOS[k.slice(5)].n).join(', ');
-    P14.BGS[chave] = {
+    PHB_2014.BGS[chave] = {
       n: ant.n,
       sk: ant.sk,
       skQ: ant.skQ,
@@ -209,7 +209,7 @@ function swPoderesCalc(f, m, pb, it) {
   return out;
 }
 
-/* poderes no catálogo de magias do motor (aba, catálogo, rolagens e mesa usam MG); só fichas de SW5e os veem (pk 'sw5e') */
+/* poderes no catálogo de magias do motor (aba, catálogo, rolagens e mesa usam MAGIAS_DND); só fichas de SW5e os veem (pk 'sw5e') */
 function swRegistraPoderes(S) {
   if (!S.PODERES) return;
   const conjuradores = { forca: new Set(), tec: new Set() };
@@ -223,14 +223,14 @@ function swRegistraPoderes(S) {
   }
   for (const [chave, p] of Object.entries(S.PODERES)) {
     const tipo = SW_TIPO_DE_ESCOLA(p.esc);
-    const jaRegistrado = MG.byId && MG.byId['sw_' + chave];
+    const jaRegistrado = MAGIAS_DND.byId && MAGIAS_DND.byId['sw_' + chave];
     if (jaRegistrado) {
       jaRegistrado.cl = [...conjuradores[tipo]]; // o expandido pode trazer arquétipos que conjuram
       continue;
     }
     /* um poder com o mesmo nome de uma magia de D&D ganha um sufixo (a ficha acha a definição pelo nome) */
     let nome = p.n;
-    if (MG.porNome[nome.toLowerCase()]) nome += tipo === 'tec' ? ' (Tecnologia)' : ' (Força)';
+    if (MAGIAS_DND.porNome[nome.toLowerCase()]) nome += tipo === 'tec' ? ' (Tecnologia)' : ' (Força)';
     const s = {
       id: 'sw_' + chave,
       pk: pkSw(p),
@@ -251,18 +251,18 @@ function swRegistraPoderes(S) {
       res: p.res + (p.req ? ' (Pré-requisito: ' + p.req + '.)' : ''),
       swTipo: tipo
     };
-    MG.lista.push(s);
-    MG.porNome[nome.toLowerCase()] = s;
-    if (MG.byId) MG.byId[s.id] = s;
+    MAGIAS_DND.lista.push(s);
+    MAGIAS_DND.porNome[nome.toLowerCase()] = s;
+    if (MAGIAS_DND.byId) MAGIAS_DND.byId[s.id] = s;
   }
 }
 if (window.SW5E) swRegistraPoderes(window.SW5E);
 
 /* ================= SW5e: EQUIPAMENTO =================
    Armas (blasters, vibroarmas, sabres de luz) ficam em SW_ARMAS e só aparecem nas fichas de SW5e (95-sw5e/030-equipamento).
-   Armaduras entram na tabela ARM do motor com chave 'sw_<armadura>' (o cálculo da CA já sabe lidar: CA base, leve/média/pesada);
+   Armaduras entram na tabela ARMADURAS do motor com chave 'sw_<armadura>' (o cálculo da CA já sabe lidar: CA base, leve/média/pesada);
    armDoModo(f) separa as do SW5e das de D&D em toda lista de armaduras. Escudos ficam em SW_ESCUDOS (+1, +2 ou +3 na CA).
-   Itens (equipamento, kits, munição) entram em TL.I como 'sw5e_<item>' com pk 'sw5e'. Preços em créditos. */
+   Itens (equipamento, kits, munição) entram em TALENTOS_E_ITENS.I como 'sw5e_<item>' com pk 'sw5e'. Preços em créditos. */
 const SW_ARMAS = {},
   SW_ESCUDOS = {};
 function swRegistraEquipamento(S) {
@@ -274,10 +274,10 @@ function swRegistraEquipamento(S) {
       SW_ESCUDOS[chave] = a;
       continue;
     }
-    ARM['sw_' + chave] = [a.n, a.ca, a.tipo];
+    ARMADURAS['sw_' + chave] = [a.n, a.ca, a.tipo];
   }
   for (const [chave, it] of Object.entries(E.ITENS)) {
-    TL.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: pkSw(it), kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
+    TALENTOS_E_ITENS.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: pkSw(it), kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
   }
 }
 if (window.SW5E) swRegistraEquipamento(window.SW5E);
@@ -286,7 +286,7 @@ const ehArmaduraSw = chave => String(chave).startsWith('sw_');
 function armDoModo(f) {
   const sw = f ? ehSw(f) : modoSis() === 'sw5e';
   const armaduras = (window.SW5E && window.SW5E.EQUIP && window.SW5E.EQUIP.ARMADURAS) || {};
-  return Object.entries(ARM).filter(([chave]) => chave !== 'nenhuma' && ehArmaduraSw(chave) === sw && (!sw || swDoPacote(f, armaduras[chave.slice(3)])));
+  return Object.entries(ARMADURAS).filter(([chave]) => chave !== 'nenhuma' && ehArmaduraSw(chave) === sw && (!sw || swDoPacote(f, armaduras[chave.slice(3)])));
 }
 /* o item (arma, armadura, escudo) está num pacote que a ficha usa? Sem marca é do livro básico ou da Oficina: sempre está */
 const swDoPacote = (f, item) => !item || !item.pk || !f || (f.packs || []).includes(pkSw(item));

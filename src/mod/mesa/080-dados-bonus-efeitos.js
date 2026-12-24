@@ -33,7 +33,7 @@ function cobertura(a, b, soPar) {
   if (!soPar && pa < 2 && tokQuad(a, b) > 1) {
     const L = Math.hypot(b.x - a.x, b.y - a.y);
     if (
-      [...MP.toks.values()].some(t => {
+      [...MAPA.toks.values()].some(t => {
         if (t.id === a.id || t.id === b.id || (+t.tam || 1) < 1 || planoDe(t) !== planoDe(a)) return false;
         const i = mpInfo(t);
         if ((i.pv && i.pv[0] <= 0) || i.cond.includes('morto') || i.cond.includes('caido')) return false;
@@ -47,7 +47,7 @@ function cobertura(a, b, soPar) {
 }
 /* completa o resultado de vanAtk com alcance, inimigo colado e cobertura */
 function vanAlc(o, a, b, alc, pt) {
-  if (!a || !alc || !cbOn('alc')) return;
+  if (!a || !alc || !regraLigada('alc')) return;
   const f = mpInfo(a).f,
     elite = temTal(f, ['atirador', 'atirador14']),
     besta = temTal(f, ['besteiro', 'besta14']);
@@ -56,7 +56,7 @@ function vanAlc(o, a, b, alc, pt) {
     r = alc.t === 'dist' ? alc.r : alc.arr;
   if (longe) {
     if (!elite && !besta) {
-      const E = [...MP.toks.values()].find(
+      const E = [...MAPA.toks.values()].find(
         t =>
           t.id !== a.id &&
           opostos(t, a) &&
@@ -94,8 +94,8 @@ function atkAviso(src, t, alc) {
   if (planoDe(t) !== planoDe(src)) return andDe(t) !== andDe(src) ? 'está em outro andar' : 'está em outro plano';
   const i = mpInfo(t);
   if (i.cond.includes('morto')) return 'já está morto';
-  if (cbOn('efx') && efsDe(src).some(e => (e.cond || []).includes('enfeiticado') && e.src === t.id))
-    return 'enfeitiçou ' + (src.membro === SBuser.id ? 'você' : nomeVisto(src)) + ', que não pode atacar nem mirar nele';
+  if (regraLigada('efx') && efsDe(src).some(e => (e.cond || []).includes('enfeiticado') && e.src === t.id))
+    return 'enfeitiçou ' + (src.membro === usuarioLogado.id ? 'você' : nomeVisto(src)) + ', que não pode atacar nem mirar nele';
   if (i.pv && i.pv[0] <= 0 && !t.membro) return 'já está com 0 PV';
   if (!alc) return '';
   const o = { v: [], d: [], pen: 0, cob: 0, av: '' };
@@ -104,26 +104,26 @@ function atkAviso(src, t, alc) {
 }
 /* true = pode seguir; false = abriu uma pergunta e chama go() se a pessoa quiser */
 const confSegue = () => {
-  const g = CB.confGo;
-  CB.confGo = null;
+  const g = COMBATE.confGo;
+  COMBATE.confGo = null;
   closeModal();
-  CB.conf = true;
+  COMBATE.conf = true;
   try {
     if (g) g();
   } finally {
-    CB.conf = false;
+    COMBATE.conf = false;
   }
 };
 /* dano que ficou para trás: se outro aviso cobriu o resultado, ele continua no painel até ser usado ou o turno virar */
 function pendHTML() {
-  const p = CB.pend,
-    d = MP.dnPend && !MP.dnPend.ok ? MP.dnPend : null;
+  const p = COMBATE.pend,
+    d = MAPA.dnPend && !MAPA.dnPend.ok ? MAPA.dnPend : null;
   if (d)
     return (
       `<div class="itpw" style="margin-top:8px"><span><b>💥 ${d.cura ? 'Cura' : 'Dano'} a aplicar: ${esc(d.v)}</b> <small>${esc(
         d.alvos
           .filter(id => !(d.foi || []).includes(id))
-          .map(id => nomeVisto(MP.toks.get(id)))
+          .map(id => nomeVisto(MAPA.toks.get(id)))
           .join(', ')
       )}</small>` +
       `</span><button class="btn sm pri" data-a="aplicadano" data-v="todos">Aplicar</button><button class="x" data-a="pendfora" aria-label="Descartar">×</button>` +
@@ -132,13 +132,13 @@ function pendHTML() {
   if (p && p.espera && ACW.has(p.espera))
     return (
       `<div class="itpw" style="margin-top:8px"><span><b>⏳ Esperando a reação</b> <small>` +
-      esc((p.alvos || []).map(id => nomeVisto(MP.toks.get(id))).join(', ')) +
+      esc((p.alvos || []).map(id => nomeVisto(MAPA.toks.get(id))).join(', ')) +
       `</small>` +
       `</span><button class="btn sm" data-a="acsegue">Seguir sem esperar</button></div>`
     );
   return p
     ? `<div class="itpw" style="margin-top:8px"><span><b>🎲 Falta o dano</b> <small>${esc(p.label.replace(/^Dano · /, ''))} em ` +
-        esc((p.alvos || []).map(id => nomeVisto(MP.toks.get(id))).join(', ')) +
+        esc((p.alvos || []).map(id => nomeVisto(MAPA.toks.get(id))).join(', ')) +
         `</small>` +
         `</span><button class="btn sm pri" data-a="pendrola">Rolar dano</button><button class="x" data-a="pendfora" aria-label="Descartar">×</button>` +
         `</div>`
@@ -146,9 +146,9 @@ function pendHTML() {
 }
 /* magias cujo dado é dano extra nos seus acertos: não causam dano ao conjurar */
 async function iniTira(ids) {
-  ids = ids.filter(id => MO.m.has(id));
+  ids = ids.filter(id => OBJETOS_DA_MESA.m.has(id));
   if (!ids.length) return;
-  if (SES.souMestre && iniLigada() && iniEnts().length > ids.length) for (let k = 0; k < 12 && ids.includes(iniObj().dados.vez); k++) await iniAvanca(1);
+  if (SESSAO.souMestre && iniLigada() && iniEnts().length > ids.length) for (let k = 0; k < 12 && ids.includes(iniObj().dados.vez); k++) await iniAvanca(1);
   await moApaga(ids);
 }
 const iniPos = e => (e ? [+e.dados.v || 0, +e.dados.d || 0, String(e.dados.n || '')] : null);
@@ -194,10 +194,10 @@ function mortePrompt() {
 }
 const svParte = (d, tot) => (d.metade === 2 ? tot : d.metade ? Math.floor(tot / 2) : 0),
   metadeTx = m => (m === 2 ? ' (o mesmo se passar)' : m ? ' (metade se passar)' : '');
-const zonas = () => [...MO.m.values()].filter(o => o.tipo === 'area' && o.dados && o.dados.a && o.dados.b && o.dados.z);
+const zonas = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'area' && o.dados && o.dados.a && o.dados.b && o.dados.z);
 const areaPos = d => {
   if (d && d.z && d.z.em) {
-    const t = MP.toks.get(d.z.src);
+    const t = MAPA.toks.get(d.z.src);
     if (t) return { ...d, a: { x: t.x, y: t.y }, b: { x: t.x + (+d.z.L || mpCel()), y: t.y } };
   }
   return d;
@@ -216,11 +216,11 @@ const zonaTem = (G, t, x, y) => {
 /* Círculo de Poder: quem conjurou e os aliados dentro da aura têm Vantagem nas salvaguardas contra magia e, numa salvaguarda
    de meio dano, não sofrem nada se passarem. Lido por svExtra (vantagem) e pelo resultado da salvaguarda (cp, em svDanoDe). */
 function circuloDePoderProtege(t) {
-  if (!t || !SES) return '';
+  if (!t || !SESSAO) return '';
   try {
     for (const o of zonas()) {
       const z = o.dados.z,
-        dono = z.cp && MP.toks.get(z.src);
+        dono = z.cp && MAPA.toks.get(z.src);
       if (dono && ladoDe(dono) === ladoDe(t) && zonaTem(areaGeo(o.dados), t)) return 'Círculo de Poder';
     }
   } catch (e) {} // mapa ainda montando: sem aura
@@ -241,7 +241,7 @@ function zonaPode(o, t) {
     z = o.dados.z;
   if (!k) return false;
   if (z.em && t.id === z.src) return false;
-  const s = z.src && MP.toks.get(z.src);
+  const s = z.src && MAPA.toks.get(z.src);
   if (z.op && s && !opostos(s, t)) return false;
   if (andO(o) !== andDe(t) || (s && plB(s) !== plB(t))) return false;
   const i = mpInfo(t);
@@ -281,7 +281,7 @@ async function zonaDisp(o, x, t, mult) {
   await moSalva({
     id: 'sv' + uid(),
     tipo: 'sv',
-    oculto: !!t.oculto && SES.souMestre,
+    oculto: !!t.oculto && SESSAO.souMestre,
     dados: {
       at: x.sv,
       cd: +x.cd || 10,
@@ -309,7 +309,7 @@ const zonaAnda = async (t, S) => {
   for (const s of S) await zonaAndou(t, ...s);
 };
 async function zonaAndou(t, x0, y0, x1 = t.x, y1 = t.y) {
-  if (!SES || !cbOn('zon') || !iniLigada()) return;
+  if (!SESSAO || !regraLigada('zon') || !iniLigada()) return;
   const c = mpCel(),
     q = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / c,
     n = Math.max(1, Math.round(q));
@@ -319,7 +319,7 @@ async function zonaAndou(t, x0, y0, x1 = t.x, y1 = t.y) {
     if (z.em && z.src === t.id) {
       const G1 = areaGeo(o.dados),
         G0 = areaGeo({ ...o.dados, z: undefined, a: { x: x0, y: y0 }, b: { x: x0 + (+z.L || c), y: y0 } });
-      for (const v of [...MP.toks.values()]) if (v.id !== t.id && !zonaTem(G0, v) && zonaTem(G1, v)) await zonaGatilho(o, 'ent', v);
+      for (const v of [...MAPA.toks.values()]) if (v.id !== t.id && !zonaTem(G0, v) && zonaTem(G1, v)) await zonaGatilho(o, 'ent', v);
       continue;
     }
     if (andO(o) !== andDe(t)) continue;
@@ -338,7 +338,7 @@ async function zonaAndou(t, x0, y0, x1 = t.x, y1 = t.y) {
     if (P && k && !(z.em && t.id === z.src)) await zonaDisp(o, P, t, k);
     if (en) await zonaGatilho(o, 'ent', t);
     if (!zonaTem(G, t)) {
-      const L = efsDe(MP.toks.get(t.id) || t).filter(e => e.zn === o.id);
+      const L = efsDe(MAPA.toks.get(t.id) || t).filter(e => e.zn === o.id);
       if (L.length)
         efTira(
           t.id,
@@ -349,7 +349,7 @@ async function zonaAndou(t, x0, y0, x1 = t.x, y1 = t.y) {
 }
 /* virada do turno: quem está dentro, duração e limpeza (app do mestre) */
 async function zonaTurno(ent, q, volta) {
-  if (!SES || !SES.souMestre || !cbOn('zon')) return;
+  if (!SESSAO || !SESSAO.souMestre || !regraLigada('zon')) return;
   const T = entToks(ent),
     ids = new Set(T.map(t => t.id)),
     fim = [];
@@ -357,9 +357,9 @@ async function zonaTurno(ent, q, volta) {
     const z = o.dados.z,
       G = areaGeo(o.dados);
     for (const t of T) if (zonaTem(G, t)) await zonaGatilho(o, q, t);
-    if (z.rest != null && ((z.q === q && ids.has(z.anc)) || (volta && q === 'ini' && !iniEntDe(MP.toks.get(z.anc))))) {
+    if (z.rest != null && ((z.q === q && ids.has(z.anc)) || (volta && q === 'ini' && !iniEntDe(MAPA.toks.get(z.anc))))) {
       const r = z.rest - 1,
-        v = MO.m.get(o.id);
+        v = OBJETOS_DA_MESA.m.get(o.id);
       if (r <= 0) {
         fim.push(o);
       } else if (v) await moSalva({ ...v, dados: { ...v.dados, z: { ...v.dados.z, rest: r } } });
@@ -373,14 +373,14 @@ async function zonaTurno(ent, q, volta) {
 /* salvaguardas de zona: aplica sozinho quando o resultado chega */
 const ZSV = new Set();
 function zonaSvProcessa() {
-  if (!SES || !SES.souMestre || MO.off) return;
-  svs()
+  if (!SESSAO || !SESSAO.souMestre || OBJETOS_DA_MESA.off) return;
+  salvaguardasPedidas()
     .filter(s => s.dados.auto && !ZSV.has(s.id))
     .forEach(sv => {
       const r = svRes(sv.id)[0],
         d = sv.dados,
-        t = MP.toks.get((d.alvos || [])[0]),
-        o = MO.m.get(d.zn);
+        t = MAPA.toks.get((d.alvos || [])[0]),
+        o = OBJETOS_DA_MESA.m.get(d.zn);
       if (t && o && !((t.dados || {}).zt && t.dados.zt.k === zVez() && t.dados.zt.l.includes(o.id)) && !ZFEZ.has('m' + sv.id)) {
         ZFEZ.add('m' + sv.id);
         if (!t.membro) zonaMarca(o, t);
@@ -418,8 +418,8 @@ function zonaSvProcessa() {
 /* zonas sem concentração e efeitos de zonas que sumiram */
 const ZVI = new Set();
 function zonaVigia() {
-  if (SES && sesCpr(SES)) return;
-  if (!SES || !MP.toks || !MP.toks.size || !MO.last || !cbOn('zon')) return;
+  if (SESSAO && sesCpr(SESSAO)) return;
+  if (!SESSAO || !MAPA.toks || !MAPA.toks.size || !OBJETOS_DA_MESA.last || !regraLigada('zon')) return;
   const mt = aoeMeuTok(),
     f = mt && minhaFicha(),
     rm = [];
@@ -430,8 +430,8 @@ function zonaVigia() {
       if (z.mag !== f.conc && moPode(o)) rm.push(o);
       return;
     }
-    if (!SES.souMestre) return;
-    const i = MP.toks.get(z.src) && mpInfo(MP.toks.get(z.src));
+    if (!SESSAO.souMestre) return;
+    const i = MAPA.toks.get(z.src) && mpInfo(MAPA.toks.get(z.src));
     if (i && (i.f ? i.f.conc === z.mag : i.cond.includes('concentrando'))) ZVI.add(o.id);
     else if (ZVI.has(o.id)) rm.push(o);
   });
@@ -439,9 +439,9 @@ function zonaVigia() {
     moApaga(rm.map(o => o.id));
     sesAvisoTxt('🌀 Concentração encerrada: ' + rm.map(o => o.dados.z.n).join(', ') + ' saiu do mapa.');
   }
-  if (SES.souMestre)
-    for (const t of MP.toks.values()) {
-      const L = efsDe(t).filter(e => e.zn && !MO.m.has(e.zn) && Date.now() - (+e.ts || 0) > 4000);
+  if (SESSAO.souMestre)
+    for (const t of MAPA.toks.values()) {
+      const L = efsDe(t).filter(e => e.zn && !OBJETOS_DA_MESA.m.has(e.zn) && Date.now() - (+e.ts || 0) > 4000);
       if (L.length)
         efTira(
           t.id,
@@ -453,11 +453,11 @@ function zonaVigia() {
 function difExtra(t, x0, y0, x1, y1) {
   if (altDe(t) > 0) return 0;
   const Z =
-    SES && cbOn('zon')
+    SESSAO && regraLigada('zon')
       ? zonas().filter(o => {
           const z = o.dados.z;
           if (!z.dif || andO(o) !== andDe(t) || (z.em && z.src === t.id)) return false;
-          const s = z.src && MP.toks.get(z.src);
+          const s = z.src && MAPA.toks.get(z.src);
           return !(z.op && s && !opostos(s, t));
         })
       : [];
@@ -486,7 +486,7 @@ function zonaTxt(z) {
   const p = (z.tr || []).map(x =>
     [
       x.w.map(w => zonaQd[w]).join(' ou ') + ':',
-      x.sv ? AN[x.sv] + ' CD ' + x.cd : '',
+      x.sv ? NOME_DO_ATRIBUTO[x.sv] + ' CD ' + x.cd : '',
       x.dano ? x.dano.expr + (x.dano.tipo ? ' ' + x.dano.tipo : '') + (x.sv ? metadeTx(x.dano.metade) : '') : '',
       x.cond && x.cond.length ? x.cond.map(condNm).join(', ') : ''
     ]
@@ -518,7 +518,7 @@ function zonaModalHTML(o) {
 ` +
       ` <div class="mini" style="margin-top:8px">`) +
     (`<div><label for="zn-s">Salvaguarda</label><select id="zn-s"><option value="">Nenhuma (automático)</option>` +
-      A.map(a => `<option value="${a}"${x.sv === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+      ATRIBUTOS.map(a => `<option value="${a}"${x.sv === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
       `</select>`) +
     `</div><div><label for="zn-c">CD</label><input id="zn-c" type="number" min="1" max="40" inputmode="numeric" value="${esc(x.cd || 13)}">` +
     (`</div><div><label for="zn-r">Dura (rodadas)</label><input id="zn-r" type="number" min="1" max="600" inputmode="numeric" value="${esc(z.rest ?? '')}"` +
@@ -584,38 +584,38 @@ function reacMon(t, v, q) {
   });
   return O;
 }
-const RQK = () => 'forja.rq.' + (SES ? SES.id : '');
+const RQK = () => 'forja.rq.' + (SESSAO ? SESSAO.id : '');
 function rqGrava() {
   try {
-    if (MP.rq && MP.rq.length) localStorage.setItem(RQK(), JSON.stringify(MP.rq));
+    if (MAPA.rq && MAPA.rq.length) localStorage.setItem(RQK(), JSON.stringify(MAPA.rq));
     else localStorage.removeItem(RQK());
   } catch (e) {}
 }
 function rqLe() {
-  if (MP.rq) return MP.rq;
+  if (MAPA.rq) return MAPA.rq;
   try {
-    MP.rq = JSON.parse(localStorage.getItem(RQK()) || '[]') || [];
+    MAPA.rq = JSON.parse(localStorage.getItem(RQK()) || '[]') || [];
   } catch (e) {
-    MP.rq = [];
+    MAPA.rq = [];
   }
-  return MP.rq;
+  return MAPA.rq;
 }
 function reacOpc(it) {
-  if (SES && sesCpr(SES)) return [];
-  const t = MP.toks.get(it.tok);
-  if (!t || !cbOn('rea') || !reaLivre(t)) return [];
+  if (SESSAO && sesCpr(SESSAO)) return [];
+  const t = MAPA.toks.get(it.tok);
+  if (!t || !regraLigada('rea') || !reaLivre(t)) return [];
   const so = L => (it.q && it.q.ac ? L.filter(o => !o.ac) : L);
   if (t.membro) {
-    if (t.membro !== SBuser.id) return [];
+    if (t.membro !== usuarioLogado.id) return [];
     const f = minhaFicha();
     if (!f || (+f.pv.atual || 0) <= 0) return [];
     return so(reacFicha(f, calc(f), t, it.v, tipoTx(String(it.tipo).replace(/=\d+/g, '')), it.q, it.de));
   }
-  return SES.souMestre && it.q ? so(reacMon(t, it.v, it.q)) : [];
+  return SESSAO.souMestre && it.q ? so(reacMon(t, it.v, it.q)) : [];
 }
 /* segura o dano se houver reação útil */
 function reacSegura(t, v, tipo, de, cr, q, u) {
-  if (CB.semReac || !SES || !t || !(v > 0)) return false;
+  if (COMBATE.semReac || !SESSAO || !t || !(v > 0)) return false;
   const it = {
     id: uid(),
     tok: t.id,
@@ -625,8 +625,8 @@ function reacSegura(t, v, tipo, de, cr, q, u) {
     cr: cr || (q && q.vt > 0) ? 1 : 0,
     q: q || null,
     u: u || null,
-    ref: CB.ref || null,
-    s: CB.fonte || null,
+    ref: COMBATE.ref || null,
+    s: COMBATE.fonte || null,
     ts: Date.now()
   };
   let O;
@@ -642,28 +642,28 @@ function reacSegura(t, v, tipo, de, cr, q, u) {
   return true;
 }
 function reacAplica(it, v) {
-  const t = MP.toks.get(it.tok) || { id: it.tok, membro: SBuser.id, dados: {} };
-  const k0 = CB.fonte;
-  CB.semReac = true;
-  CB.ref = it.ref || null;
-  CB.fonte = it.s || null;
+  const t = MAPA.toks.get(it.tok) || { id: it.tok, membro: usuarioLogado.id, dados: {} };
+  const k0 = COMBATE.fonte;
+  COMBATE.semReac = true;
+  COMBATE.ref = it.ref || null;
+  COMBATE.fonte = it.s || null;
   try {
     if (v > 0) {
       if (t.membro) danoNaFicha(t, v, it.tipo, it.de, false, it.cr, it.q);
       else danoNoToken(t, v, it.tipo, it.de, false, it.u, it.q);
     }
   } finally {
-    CB.semReac = false;
-    CB.ref = null;
-    CB.fonte = k0;
+    COMBATE.semReac = false;
+    COMBATE.ref = null;
+    COMBATE.fonte = k0;
   }
 }
 function reacTira(it) {
-  MP.rq = rqLe().filter(x => x.id !== it.id);
+  MAPA.rq = rqLe().filter(x => x.id !== it.id);
   rqGrava();
 }
 function reacMostra() {
-  if (!SES || !MP.toks || !MP.toks.size || !MO.last) return;
+  if (!SESSAO || !MAPA.toks || !MAPA.toks.size || !OBJETOS_DA_MESA.last) return;
   const Q = rqLe();
   if (!Q.length) return;
   const it = Q[0],
@@ -683,7 +683,7 @@ function reacMostra() {
     setTimeout(reacMostra, 300);
     return;
   }
-  const t = MP.toks.get(it.tok),
+  const t = MAPA.toks.get(it.tok),
     fR = t.membro ? minhaFicha() : null,
     aut = O.findIndex(o => reaModo(fR, o.n) === 's');
   if (aut >= 0) {
@@ -711,17 +711,17 @@ function reacPaga(t, o, r) {
     const f = minhaFicha();
     if (o.depois === undefined) {
       ecoSet(t, { re: 1 });
-      CB.reac = true;
+      COMBATE.reac = true;
     }
     if (o.mag) {
       if (o.cast) {
-        const c0 = cur;
-        cur = f.id;
-        CB.mag = null;
+        const c0 = idDaFichaAberta;
+        idDaFichaAberta = f.id;
+        COMBATE.mag = null;
         try {
           doCast(o.mag.i, o.mag.modo, o.mag.lv);
         } finally {
-          if (view !== 'sessao') cur = c0;
+          if (view !== 'sessao') idDaFichaAberta = c0;
         }
       } else {
         magGasta(f, o.mag);
@@ -733,7 +733,7 @@ function reacPaga(t, o, r) {
       f.res[o.res] = (+f.res[o.res] || 0) + 1;
       save(f);
     }
-    if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
+    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
   } else {
     ecoSet(t, { re: 1 });
     monMarca(t, 're', o.i);
@@ -745,7 +745,7 @@ function reacResolve(k) {
   if ($('#rcm')) reaFecha();
   if (!it) return;
   const o = k >= 0 ? reacOpc(it)[k] : null,
-    t = MP.toks.get(it.tok);
+    t = MAPA.toks.get(it.tok);
   reacTira(it);
   if (!o || !t) {
     reacPassa(it, it.v);
@@ -771,8 +771,8 @@ function reacResolve(k) {
     const f = minhaFicha();
     if (f && (+f.pv.atual || 0) > 0)
       setTimeout(() => {
-        if (view === 'sessao') cur = f.id;
-        if (!F() || F().id !== f.id) return;
+        if (view === 'sessao') idDaFichaAberta = f.id;
+        if (!fichaAberta() || fichaAberta().id !== f.id) return;
         alvoSet([it.q.s]);
         castMenu(o.depois);
       }, 500);

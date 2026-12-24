@@ -1,5 +1,5 @@
 function mcEst(f, c, v) {
-  const m = mcOf(f),
+  const m = masmorraDe(f),
     antes = +m.est || 0;
   let g = +v;
   if (g > 0) g = Math.max(0, g + mcStressMod(f, c));
@@ -32,17 +32,17 @@ function psiDano(spec, cost, mn) {
   return { e, tipo };
 }
 function psiPick(tp) {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f),
     P = psiInfo(f, c);
   if (!P) return;
   const ps = f.psi;
   const L =
     tp === 't'
-      ? Object.entries(PS.T).map(([k, t]) => [k, t[0], t[3]])
-      : Object.entries(PS.D)
-          .map(([k, d]) => [k, d.n, PS.ORD[d.o] + ' · ' + d.foco])
-          .sort((a, b) => (PS.D[a[0]].o === P.ord ? 0 : 1) - (PS.D[b[0]].o === P.ord ? 0 : 1) || a[1].localeCompare(b[1]));
+      ? Object.entries(PSIONICA_DND.T).map(([k, t]) => [k, t[0], t[3]])
+      : Object.entries(PSIONICA_DND.D)
+          .map(([k, d]) => [k, d.n, PSIONICA_DND.ORD[d.o] + ' · ' + d.foco])
+          .sort((a, b) => (PSIONICA_DND.D[a[0]].o === P.ord ? 0 : 1) - (PSIONICA_DND.D[b[0]].o === P.ord ? 0 : 1) || a[1].localeCompare(b[1]));
   const tem = new Set(tp === 't' ? ps.tal : ps.disc);
   modal(
     `<h3>${tp === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas'}</h3>` +
@@ -64,10 +64,10 @@ function psiPick(tp) {
   );
 }
 function psiUse(k, j) {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f),
     P = psiInfo(f, c),
-    d = PS.D[k],
+    d = PSIONICA_DND.D[k],
     o = d && d.op[j];
   if (!o || !P) return;
   const rg = Array.isArray(o[1]),
@@ -108,12 +108,12 @@ function psiUse(k, j) {
     show({ label: lab + ' · cura', total: r.total, det: r.det + aviso, after: { kind: 'heal', v: r.total } });
     return;
   }
-  if (SVN[o[4]]) {
-    const sv = `CD ${P.dc} · salvaguarda de ${AN[SVN[o[4]]]}`;
+  if (ATRIBUTO_DA_SIGLA[o[4]]) {
+    const sv = `CD ${P.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]]}`;
     if (dm) {
       const r = rollExpr(dm.e);
       show({ label: lab + ' · ' + sv, total: r.total, det: r.det + (dm.tipo ? ' ' + esc(dm.tipo) : '') + ` · metade: ${Math.floor(r.total / 2)}` + aviso });
-    } else show({ label: lab, total: 'CD ' + P.dc, det: 'Salvaguarda de ' + AN[SVN[o[4]]] + aviso });
+    } else show({ label: lab, total: 'CD ' + P.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]] + aviso });
     return;
   }
   if (dm) {
@@ -124,19 +124,23 @@ function psiUse(k, j) {
   show({ label: 'Disciplina', total: '✦', det: esc(lab) + aviso });
 }
 function psiTal(k) {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f),
     P = psiInfo(f, c),
-    t = PS.T[k];
+    t = PSIONICA_DND.T[k];
   if (!t || !P) return;
   const tier = c.lvl >= 17 ? 4 : c.lvl >= 11 ? 3 : c.lvl >= 5 ? 2 : 1;
   if (!t[2]) {
-    show({ label: 'Talento', total: t[1] ? 'CD ' + P.dc : '✦', det: esc(t[0]) + (t[1] ? ' · salvaguarda de ' + AN[SVN[t[1]]] : '') });
+    show({
+      label: 'Talento',
+      total: t[1] ? 'CD ' + P.dc : '✦',
+      det: esc(t[0]) + (t[1] ? ' · salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[t[1]]] : '')
+    });
     return;
   }
   const m = t[2].match(/^(\d+)d(\d+)$/),
     bon = (P.n >= 8 ? c.m.int : 0) + (f.psi.foco === 'assalto' && k === 'impulso' ? 2 : 0),
-    e = m[1] * tier + 'd' + m[2] + (bon ? sg(bon) : '');
+    e = m[1] * tier + 'd' + m[2] + (bon ? comSinal(bon) : '');
   const r = rollExpr(e);
-  show({ label: t[0] + ` · CD ${P.dc} · salvaguarda de ${AN[SVN[t[1]]]}`, total: r.total, det: r.det });
+  show({ label: t[0] + ` · CD ${P.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[t[1]]]}`, total: r.total, det: r.det });
 }

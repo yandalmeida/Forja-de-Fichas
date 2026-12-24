@@ -1,6 +1,6 @@
-const DSF = { L: [], g: null, mudo: 0, com: new Map(), vi: new Set(), sid: null, rt: 0 },
+const DESFAZER_DO_MESTRE = { L: [], g: null, mudo: 0, com: new Map(), vi: new Set(), sid: null, rt: 0 },
   DSF_MAX = 40;
-const cpy = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const copiaFunda = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const DSF_K = {
   eco: 'ação ou movimento',
   exa: 'exaustão',
@@ -59,15 +59,15 @@ function dsfTx(E_) {
   E_.pc.forEach(x => P.push(x.nm + ': ' + (x.cura ? '+' : '−') + x.v + ' PV'));
   return P.slice(0, 3).join(' · ') + (P.length > 3 ? ' · mais ' + (P.length - 3) : '') || 'Alteração';
 }
-const dsfUlt = () => (SES && SES.souMestre && DSF.sid === SES.id ? DSF.L[DSF.L.length - 1] : null);
+const dsfUlt = () => (SESSAO && SESSAO.souMestre && DESFAZER_DO_MESTRE.sid === SESSAO.id ? DESFAZER_DO_MESTRE.L[DESFAZER_DO_MESTRE.L.length - 1] : null);
 function dsfVolta(n) {
-  if (!SES || !SES.souMestre || MO.avz) return;
+  if (!SESSAO || !SESSAO.souMestre || OBJETOS_DA_MESA.avz) return;
   const F_ = [];
   let perd = [];
   for (let i = 0; i < (n || 1); i++) {
     const E_ = dsfUlt();
-    if (!E_ || (DSF.g && DSF.g === E_)) break;
-    DSF.L.pop();
+    if (!E_ || (DESFAZER_DO_MESTRE.g && DESFAZER_DO_MESTRE.g === E_)) break;
+    DESFAZER_DO_MESTRE.L.pop();
     perd = perd.concat(dsfAplica(E_, true));
     rsDesfaz(E_);
     F_.push(E_);
@@ -89,7 +89,7 @@ function dsfVolta(n) {
       [...F_].reverse().forEach(E_ => {
         dsfAplica(E_, false);
         E_.t = 0;
-        DSF.L.push(E_);
+        DESFAZER_DO_MESTRE.L.push(E_);
       });
       dsfPinta();
       sesAvisoTxt('↷ Refeito.');
@@ -100,48 +100,48 @@ function dsfVolta(n) {
 }
 const OBH = { L: [], g: null, sid: null },
   obLe = () => {
-    if (!SES) return [];
-    if (OBH.sid !== SES.id) {
-      OBH.sid = SES.id;
+    if (!SESSAO) return [];
+    if (OBH.sid !== SESSAO.id) {
+      OBH.sid = SESSAO.id;
       OBH.L = [];
     }
     return OBH.L;
   };
-const iniObj = () => SES && MO.m.get('ini-' + SES.id);
+const iniObj = () => SESSAO && OBJETOS_DA_MESA.m.get('ini-' + SESSAO.id);
 const iniLigada = () => !!(iniObj() && iniObj().dados && iniObj().dados.on);
-const CB = { reac: false, go: null, passe: false };
+const COMBATE = { reac: false, go: null, passe: false };
 const cbCfg = () => {
-  const o = SES && MO.m.get('cfg-' + SES.id);
+  const o = SESSAO && OBJETOS_DA_MESA.m.get('cfg-' + SESSAO.id);
   return (o && o.dados) || {};
 };
-const cbTrava = () => !!SES && !MO.off && cbCfg().trava !== false;
-const cbMeuTok = t => !!(t && (t.membro === SBuser.id || (!t.membro && t.dono === SBuser.id)));
+const cbTrava = () => !!SESSAO && !OBJETOS_DA_MESA.off && cbCfg().trava !== false;
+const cbMeuTok = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
 function cbMinhaVez() {
   const I = iniObj();
   if (!I || !I.dados || !I.dados.on) return false;
-  const e = MO.m.get(I.dados.vez);
+  const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
   if (!e || !e.dados) return false;
-  if (e.dados.u === SBuser.id) return true;
-  return [e.dados.tok, ...(e.dados.toks || [])].some(id => cbMeuTok(id && MP.toks.get(id)));
+  if (e.dados.u === usuarioLogado.id) return true;
+  return [e.dados.tok, ...(e.dados.toks || [])].some(id => cbMeuTok(id && MAPA.toks.get(id)));
 }
 function cbPode(go) {
-  if (CB.passe) {
-    CB.passe = false;
+  if (COMBATE.passe) {
+    COMBATE.passe = false;
     return true;
   }
-  if (!SES || SES.souMestre || !cbTrava()) return true;
-  if (!MO.last && !CB.carr) {
-    CB.carr = true;
+  if (!SESSAO || SESSAO.souMestre || !cbTrava()) return true;
+  if (!OBJETOS_DA_MESA.last && !COMBATE.carr) {
+    COMBATE.carr = true;
     moCarrega().then(() => {
-      CB.carr = false;
-      if (MO.last) go();
+      COMBATE.carr = false;
+      if (OBJETOS_DA_MESA.last) go();
     });
     return false;
   }
   const I = iniObj();
   if (!I || !I.dados || !I.dados.on) {
     const prep = iniModo(),
-      semIni = prep && !iniEnts().some(e => e.dados.u === SBuser.id) && !!mpFicha(SBuser.id).c;
+      semIni = prep && !iniEnts().some(e => e.dados.u === usuarioLogado.id) && !!mpFicha(usuarioLogado.id).c;
     modal(
       `<h3>⚔ Fora de combate</h3><p>` +
         (prep
@@ -155,8 +155,8 @@ function cbPode(go) {
     return false;
   }
   if (cbMinhaVez()) return true;
-  CB.go = go;
-  if (SES && sesCpr(SES)) {
+  COMBATE.go = go;
+  if (SESSAO && sesCpr(SESSAO)) {
     modal(
       `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
         `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button>` +
@@ -181,7 +181,7 @@ function cbPode(go) {
   return false;
 }
 const iniEnts = () =>
-  [...MO.m.values()]
+  [...OBJETOS_DA_MESA.m.values()]
     .filter(o => o.tipo === 'ie')
     .sort(
       (a, b) => (+b.dados.v || 0) - (+a.dados.v || 0) || (+b.dados.d || 0) - (+a.dados.d || 0) || String(a.dados.n || '').localeCompare(String(b.dados.n || ''))
@@ -191,9 +191,9 @@ const entTem = (e, t) => !!(e && e.dados && t) && (e.dados.tok === t.id || (e.da
 function iniVezTok(t) {
   const I = iniObj();
   if (!I || !I.dados.on) return false;
-  const e = MO.m.get(I.dados.vez);
+  const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
   return entTem(e, t);
 }
-const cbLig = k => (k === 'pvp' ? pvpOn() : k === 'rec' || k === 'grp' || k === 'flq' ? cbCfg()[k] === true : cbOn(k));
+const cbLig = k => (k === 'pvp' ? pvpOn() : k === 'rec' || k === 'grp' || k === 'flq' ? cbCfg()[k] === true : regraLigada(k));
 /* barra de vida e reação de quem está na ordem; jogador só vê a vida de quem tem a vida pública */
 const tokDePe = t => !condDe(t).includes('morto') && !(+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0);

@@ -149,11 +149,11 @@ function cmkHTML(f) {
   );
 }
 function cmkRender() {
-  const f = F();
+  const f = fichaAberta();
   if (f && ehCpr(f)) modal(cmkHTML(f));
 }
 function cmkCestaRender() {
-  const f = F(),
+  const f = fichaAberta(),
     el = $('#cmk-cesta');
   if (f && el) el.innerHTML = cmkCestaHTML(f);
 }
@@ -176,14 +176,14 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'cmk-q') {
     telaDoMercado.q = t.value;
-    const f = F(),
+    const f = fichaAberta(),
       g = $('#cmk-grade');
     if (f && g) g.innerHTML = cmkGradeHTML(f);
     return;
   }
   if (t.dataset && t.dataset.cmkpr != null) {
     const l = telaDoMercado.cesta[+t.dataset.cmkpr],
-      f = F(),
+      f = fichaAberta(),
       el = $('#cmk-cesta');
     if (!l || !f || !el) return;
     l.pr = Math.max(0, Math.round(+t.value || 0));
@@ -261,7 +261,7 @@ function entregar(f, cesta) {
 
 Object.assign(act, {
   cmkAbre() {
-    if (RO) return;
+    if (soLeitura) return;
     telaDoMercado.q = '';
     telaDoMercado.ab = false;
     cmkRender();
@@ -272,7 +272,7 @@ Object.assign(act, {
     cmkRender();
   },
   cmkAdd(b) {
-    const f = F(),
+    const f = fichaAberta(),
       x = cmkAcha(f, b.dataset.v);
     if (!x) return;
     const l = telaDoMercado.cesta.find(y => y.id === x.id && !x.id.startsWith('d:'));
@@ -304,8 +304,8 @@ Object.assign(act, {
     }
   },
   cmkOk() {
-    if (RO) return;
-    const f = F();
+    if (soLeitura) return;
+    const f = fichaAberta();
     if (!f || !ehCpr(f) || !telaDoMercado.cesta.length) return;
     const x = f.cp,
       tot = cmkTot();

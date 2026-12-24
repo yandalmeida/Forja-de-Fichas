@@ -98,7 +98,7 @@ with sync_playwright() as p:
 
     # 6. bestiário: no SW5e, os inimigos do SW5e (módulo); no D&D, os monstros do SRD
     E(A, "poeModo('sw5e')")
-    n = E(A, "carregaBestiarioSw().then(()=>Object.keys(srdm()).length)")
+    n = E(A, "carregaBestiarioSw().then(()=>Object.keys(monstrosDoModo()).length)")
     ok('mesa de SW5e: bestiário com os 272 inimigos do SW5e', n == 272, n)
     sold = json.loads(E(A, "JSON.stringify(monstroDoSrd('sw5e_trooper_flame'))"))
     ok('inimigo do SW5e pronto para virar token (ataque, dano e salvaguarda)', sold['nome'] == 'Soldado Lança-Chamas' and sold['ac'][0]['atk'] == 5
@@ -109,14 +109,14 @@ with sync_playwright() as p:
     ok('ficha do inimigo do SW5e com poderes em português', 'Telecinese' in A.inner_text('#modalroot') or 'telecinese' in A.inner_text('#modalroot'), A.inner_text('#modalroot')[:300])
     A.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'saida', 'sw5e_inimigo.png')); E(A, "$('#modalroot').innerHTML=''")
     ok('título e crédito do bestiário do SW5e', E(A, 'nomeDoBestiario()') == 'Bestiário do SW5e' and 'SW5e' in E(A, 'creditoDoBestiario()'))
-    nd = E(A, "dadosCarrega().then(()=>{const antes=PF.sis;PF.sis='dnd';const r=[typeof SRDMON,modoSis(),Object.keys(srdm()).length,srdListaHTML('tok').includes('Aboleth')].join();PF.sis=antes;return r})")
+    nd = E(A, "dadosCarrega().then(()=>{const antes=PERFIL.sis;PERFIL.sis='dnd';const r=[typeof SRDMON,modoSis(),Object.keys(monstrosDoModo()).length,srdListaHTML('tok').includes('Aboleth')].join();PERFIL.sis=antes;return r})")
     ok('no D&D, os monstros do SRD', nd.endswith(',dnd,330,true'), nd)
     # ficha do Cyberpunk: a mesma faixa da ficha de D&D ("somente leitura · Voltar à sessão" / "Em sessão · Abrir sessão")
-    faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:RO_ID,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[RO_ID];fichas[RO_ID]=f;cur=RO_ID;const ro=[RO,RO_INFO];"
-              "RO=true;RO_INFO={dono:'Ana',volta:'sessao'};go('ficha');renderFicha();const t=$('#v-ficha').innerText;[RO,RO_INFO]=ro;if(antes)fichas[RO_ID]=antes;else delete fichas[RO_ID];poeModo('dnd');return t})()")
+    faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:RO_ID,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[RO_ID];fichas[RO_ID]=f;idDaFichaAberta=RO_ID;const ro=[soLeitura,RO_INFO];"
+              "soLeitura=true;RO_INFO={dono:'Ana',volta:'sessao'};go('ficha');renderFicha();const t=$('#v-ficha').innerText;[soLeitura,RO_INFO]=ro;if(antes)fichas[RO_ID]=antes;else delete fichas[RO_ID];poeModo('dnd');return t})()")
     ok('ficha do Cyberpunk aberta pelo mestre: somente leitura com Voltar à sessão', 'somente leitura' in faixa and 'Voltar à sessão' in faixa, faixa[:200])
-    ok('mesa de SW5e oferece a condição Chocado', E(A, "(()=>{const s0=SES;SES={...(SES||{}),tema:{sis:'sw5e'}};const r=condsDoSistema().some(c=>c[0]==='chocado');SES=s0;return r})()"))
-    tk = E(A, "(()=>{const t=[...MP.toks.values()][0];if(!t)return 'sem token';const c0=t.dados.cond;const v0=velDe(t).v;t.dados.cond=[...(c0||[]),'chocado'];const r=[velDe(t).v===v0/2,reaLivre(t)];t.dados.cond=c0;return JSON.stringify(r)})()")
+    ok('mesa de SW5e oferece a condição Chocado', E(A, "(()=>{const s0=SESSAO;SESSAO={...(SESSAO||{}),tema:{sis:'sw5e'}};const r=condsDoSistema().some(c=>c[0]==='chocado');SESSAO=s0;return r})()"))
+    tk = E(A, "(()=>{const t=[...MAPA.toks.values()][0];if(!t)return 'sem token';const c0=t.dados.cond;const v0=velDe(t).v;t.dados.cond=[...(c0||[]),'chocado'];const r=[velDe(t).v===v0/2,reaLivre(t)];t.dados.cond=c0;return JSON.stringify(r)})()")
     ok('Chocado: metade do deslocamento e sem reação', tk == 'sem token' or tk == '[true,false]', tk)
     ok('nenhum erro na página', not erros, erros[:3])
     navegador.close()

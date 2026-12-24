@@ -36,7 +36,7 @@ function tempFontes(f, c) {
     const x = (window.INV || {})[k.split('#')[0]];
     if (!x || !x.fx || !x.fx.mag) return;
     x.fx.mag.forEach(n => {
-      const d = MG.porNome[n.toLowerCase()];
+      const d = MAGIAS_DND.porNome[n.toLowerCase()];
       if (d && d.kind === 'TEMP' && d.dado) {
         const mx = !!x.fx.magMax;
         o.push({ k: 'inv_' + n, n: n + ' (' + x.n + ')', v: mx ? maxExpr(d.dado) : null, e: mx ? null : d.dado, ic: '🛡' });

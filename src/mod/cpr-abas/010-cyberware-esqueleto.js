@@ -109,7 +109,7 @@ function cpPernaDesenho() {
 function cpEsqueleto(ligados) {
   const espelho = 'transform="matrix(-1 0 0 1 240 0)"';
   const grupo = (slot, titulo, desenho) => {
-    const clique = RO ? '' : ` data-a="cpCyNovo" data-slot="${slot}"`;
+    const clique = soLeitura ? '' : ` data-a="cpCyNovo" data-slot="${slot}"`;
     return `<g class="cpsk-${slot}${ligados.has(slot) ? ' on' : ''}"${clique}><title>${titulo}</title>${desenho}</g>`;
   };
   const cranio =
@@ -156,7 +156,7 @@ function cpCyberPecaHTML(peca, i) {
       <span>${esc(peca.n || 'Sem nome')}</span>${peca.nt ? `<small>${esc(peca.nt)}</small>` : ''}</button>
       <span class="cpsrh" title="Humanidade perdida">${peca.hum}</span></div>`;
   if (!aberta) return linha;
-  const desativa = RO ? ' disabled' : '';
+  const desativa = soLeitura ? ' disabled' : '';
   const temLado = /^(Ciberóptico|Ciberbraço|Ciberperna)$/.test(peca.parte);
   const lado = temLado
     ? `<select data-cp="cyber.${i}.lado" aria-label="Lado"${desativa}>
@@ -164,7 +164,7 @@ function cpCyberPecaHTML(peca, i) {
       <option value="dir"${peca.lado === 'dir' ? ' selected' : ''}>Direito</option></select>`
     : '';
   const partes = CP_PARTES.map(parte => `<option${peca.parte === parte ? ' selected' : ''}>${parte}</option>`).join('');
-  const botoes = RO
+  const botoes = soLeitura
     ? ''
     : `<div class="row" style="gap:6px;justify-content:flex-end">
       ${cpBotaoHTML('cpDel', 'Tirar', 'data-t="cyber" data-i="' + i + '"', 'btn sm ghost')}${cpBotaoHTML('cpCyAbre', 'Pronto', 'data-i="-1"', 'btn sm')}</div>`;
@@ -186,9 +186,9 @@ function cpCyberCaixaHTML(ficha, slot, pecas) {
   const humanidade = pecas.reduce((soma, [peca]) => soma + (+peca.hum || 0), 0);
   const quadradinho = base
     ? `<button class="cpbase${temBase ? ' on' : ''}" data-a="cpCyBase" data-slot="${slot[0]}" aria-pressed="${temBase}"
-      title="${esc(base)}${temBase ? ' instalado' : ': marcar instala'}" aria-label="${esc(base)}"${RO ? ' disabled' : ''}></button>`
+      title="${esc(base)}${temBase ? ' instalado' : ': marcar instala'}" aria-label="${esc(base)}"${soLeitura ? ' disabled' : ''}></button>`
     : '';
-  const mais = RO
+  const mais = soLeitura
     ? ''
     : `<button class="cpslp" data-a="cpCyNovo" data-slot="${slot[0]}" aria-label="Adicionar em ${esc(slot[1])}"
       aria-expanded="${telaDoCyberware.add === slot[0]}">+</button>`;

@@ -49,7 +49,7 @@ function lojaHTML(f) {
   );
 }
 function desenhaLoja() {
-  const f = F();
+  const f = fichaAberta();
   if (!f) return;
   modal(lojaHTML(f));
 }
@@ -59,7 +59,7 @@ function levarDaLoja(f, l) {
   for (let n = 0; n < l.q; n++) {
     if (ehSw(f) && swLojaLeva(f, x)) continue;
     if (x.kind === 'w') {
-      const w = WP[x.k];
+      const w = ARMAS_DND[x.k];
       f.armas.push({
         base: w[0],
         props: wpProps(w[0]),
@@ -70,7 +70,7 @@ function levarDaLoja(f, l) {
         prof: true,
         bonus: 0,
         attr: 'auto',
-        kg: WPKG[w[0]] || 0,
+        kg: PESO_DA_ARMA[w[0]] || 0,
         ativa: true
       });
       continue;
@@ -78,7 +78,7 @@ function levarDaLoja(f, l) {
     if (x.kind === 'a') {
       migDef(f);
       const id = uid();
-      f.defesa.push({ id, t: 'armadura', k: x.k, n: ARM[x.k][0], bonus: 0, kg: ARMKG[x.k] || 0 });
+      f.defesa.push({ id, t: 'armadura', k: x.k, n: ARMADURAS[x.k][0], bonus: 0, kg: ARMKG[x.k] || 0 });
       if (!f.defArm) f.defArm = id;
       syncDef(f);
       continue;
@@ -92,7 +92,7 @@ function levarDaLoja(f, l) {
       continue;
     }
     const k = x.k,
-      d = TL.I[k];
+      d = TALENTOS_E_ITENS.I[k];
     if (!d) continue;
     if (ESC_I.test(k)) {
       migDef(f);
@@ -107,13 +107,13 @@ function levarDaLoja(f, l) {
       const q = l.b || 'malha',
         id = uid(),
         N = +d.fx.ca || 0;
-      f.defesa.push({ id, t: 'armadura', k: q, n: ARM[q][0] + ' +' + N, bonus: N, kg: ARMKG[q] || 0, sintReq: !!d.sint, sint: false });
+      f.defesa.push({ id, t: 'armadura', k: q, n: ARMADURAS[q][0] + ' +' + N, bonus: N, kg: ARMKG[q] || 0, sintReq: !!d.sint, sint: false });
       if (!f.defArm) f.defArm = id;
       syncDef(f);
       continue;
     }
     if (d.arma !== undefined) {
-      const w = WP[l.b ?? 17] || WP[0],
+      const w = ARMAS_DND[l.b ?? 17] || ARMAS_DND[0],
         nm = d.arma ? `${w[0]} +${d.arma}` : `${d.n} (${w[0]})`;
       if (d.dano || d.cargas || d.cd) {
         addItem(f, k);
@@ -130,7 +130,7 @@ function levarDaLoja(f, l) {
         bonus: +d.arma || 0,
         bdano: +d.arma || 0,
         attr: 'auto',
-        kg: WPKG[w[0]] || 0,
+        kg: PESO_DA_ARMA[w[0]] || 0,
         ativa: true,
         fx: d.fx || null,
         sintReq: !!d.sint,

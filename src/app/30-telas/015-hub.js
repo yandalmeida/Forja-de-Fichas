@@ -58,7 +58,7 @@ async function viradaDoHub() {
     localStorage.removeItem(SES_K); // a mesa aberta da última vez também não reabre sozinha
   } catch (e) {}
   try {
-    await SB.auth.signOut({ scope: 'local' });
+    await SUPABASE.auth.signOut({ scope: 'local' });
   } catch (e) {}
   if (/^#(ver|sessao|mesa|criacao)\//.test(location.hash)) return;
   history.replaceState(null, '', location.pathname + location.search + '#entrada');
@@ -91,14 +91,14 @@ Object.assign(act, {
   },
   /* "Começar a forjar": quem tem conta vai à página principal; quem não tem vê a caixa de entrar/criar conta */
   forjar() {
-    if (SBuser) return go('hub');
+    if (usuarioLogado) return go('hub');
     // já escolheu "continuar sem conta": segue para o sistema, sem a caixa de entrar de novo
     let semConta = null;
     try {
       semConta = localStorage.getItem('forja.semconta');
     } catch (e) {}
     if (semConta) return go('inicio');
-    if (SB) return loginTela('criar'); // quem começa agora ainda não tem conta
+    if (SUPABASE) return loginTela('criar'); // quem começa agora ainda não tem conta
     go('hub');
   },
   /* fecha a caixa de entrar e fica na apresentação (ou onde estava) */
@@ -109,7 +109,7 @@ Object.assign(act, {
     closeModal();
     poeModo(b.dataset.v);
     // visitante: guarda o sistema escolhido e pede para entrar (ou seguir sem conta) antes de abrir
-    if (visitante) return SB ? loginTela('criar') : go('inicio');
+    if (visitante) return SUPABASE ? loginTela('criar') : go('inicio');
     go('inicio');
   }
 });

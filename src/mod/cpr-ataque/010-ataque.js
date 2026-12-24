@@ -19,7 +19,7 @@ function cpMiraSelectHTML() {
 
 /* agarramento (90-cyberpunk/070): Agarrar o alvo marcado, ou, se já o agarra, Estrangular, Derrubar ou Soltar */
 function cpAgarraBotoesHTML(ficha, alvo) {
-  const agarra = MP.cpAgarra;
+  const agarra = MAPA.cpAgarra;
   const tco = cpCalc(ficha).at.tco;
   if (agarra && agarra.alvo === alvo.id)
     return `<div class="row cpatqb cpagarra"><span class="mute" style="font-size:13px">Agarrando ${esc(nomeVisto(alvo))} (−2 em tudo):</span>
@@ -35,14 +35,16 @@ function cpAgarraBotoesHTML(ficha, alvo) {
 let cpTemSupressao = false;
 function cpAtqModalHTML(pre) {
   cpTemSupressao = false;
-  if (MP.cpFonte && (!pre || pre.i != null)) MP.cpFonte = null;
+  if (MAPA.cpFonte && (!pre || pre.i != null)) MAPA.cpFonte = null;
   /* abrir um ataque comum desfaz o atirador pela NET */ const src = cpQuemAtaca(),
     f = minhaFicha(),
-    alvos = [...MP.alvos].map(id => MP.toks.get(id)).filter(t => t && (!src || t.id !== src.id));
+    alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(t => t && (!src || t.id !== src.id));
   if (!src)
     return (
       `<h3>🎯 Atacar</h3><p>` +
-      (SES.souMestre ? 'Selecione no mapa o token do PNJ que vai atacar (ou ponha o seu token).' : 'Ponha o seu token no mapa primeiro (Tokens → Meu token).') +
+      (SESSAO.souMestre
+        ? 'Selecione no mapa o token do PNJ que vai atacar (ou ponha o seu token).'
+        : 'Ponha o seu token no mapa primeiro (Tokens → Meu token).') +
       `</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button>` +
       `</div>`
     );
@@ -202,7 +204,7 @@ function cpAtqModalHTML(pre) {
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
 async function cpAtqVai() {
   const src = cpQuemAtaca();
-  let alvos = [...MP.alvos].map(id => MP.toks.get(id)).filter(t => t && src && t.id !== src.id);
+  let alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(t => t && src && t.id !== src.id);
   if (!src || (!alvos.length && ($('#cpq-m') || {}).value !== 'sup')) return;
   const modo = ($('#cpq-m') || {}).value || '',
     rajada = modo === 'auto' || modo === 'sup';
@@ -379,12 +381,12 @@ async function cpAtqVai() {
   }
   /* fogo de supressão: sem alvo; todos a pé a 25 m testam Concentração contra a rolagem */
   if (modo === 'sup') {
-    if (MP.cpFonte !== src.id && !cpGastaAtaque(src, 1)) return;
-    MP.cpFonte = null;
+    if (MAPA.cpFonte !== src.id && !cpGastaAtaque(src, 1)) return;
+    MAPA.cpFonte = null;
     if (gasta) gasta(10);
     closeModal();
     const r = cpRola(base),
-      viz = [...MP.toks.values()]
+      viz = [...MAPA.toks.values()]
         .filter(t => t.id !== src.id && !t.oculto && !cpEhCobertura(t) && andDe(t) === andDe(src) && cpMetros(src, t) <= 25 && !cpCoberturaEntre(src, t))
         .map(t => mpInfo(t).nome);
     const det =
@@ -479,7 +481,7 @@ async function cpAtqVai() {
       P = { ...P, x: c0.x + dx * cel, y: c0.y + dy * cel };
       desv = true;
     }
-    alvos = [...MP.toks.values()].filter(
+    alvos = [...MAPA.toks.values()].filter(
       t => !(cpEhCobertura(t) && !(+t.dados.hp > 0)) && ((t.id === c0.id && !desv) || (!t.oculto && andDe(t) === andDe(c0) && cpQuadradosAte(P, t) <= 2))
     );
     /* quem está atrás de cobertura só leva a explosão se ela for destruída; a cobertura também leva o dano */
@@ -492,10 +494,10 @@ async function cpAtqVai() {
       if (!cv.oculto && !alvos.some(x => x.id === cv.id)) alvos.push(cv);
     }
   }
-  const pelaNet = MP.cpFonte === src.id;
+  const pelaNet = MAPA.cpFonte === src.id;
   if (!pelaNet && !cpGastaAtaque(src, mira || modo || area ? 1 : arma.cdt)) return;
   if (gasta) gasta(modo === 'auto' ? 10 : 1);
-  MP.cpFonte = null;
+  MAPA.cpFonte = null;
   closeModal();
   if (modo === 'auto') arma = { ...arma, dano: '2d6', amax: Mo[2] };
   if (modo === 'exp') arma = { ...arma, dano: '3d6' };
@@ -508,7 +510,11 @@ async function cpAtqVai() {
     sesAvisoTxt(
       '💥 ' +
         (desv
-          ? 'Errou: a granada caiu a ' + Math.round((Math.hypot(P.x - t0.x, P.y - t0.y) / mpCel()) * (+mpG().m || 2)) + ' m de ' + mpInfo(t0).nome + '. '
+          ? 'Errou: a granada caiu a ' +
+            Math.round((Math.hypot(P.x - t0.x, P.y - t0.y) / mpCel()) * (+gradeDoMapa().m || 2)) +
+            ' m de ' +
+            mpInfo(t0).nome +
+            '. '
           : 'Explosão em volta de ' + mpInfo(t0).nome + ': ') +
         (alvos.length ? 'atinge ' + alvos.map(t => mpInfo(t).nome).join(', ') + '.' : 'ninguém por perto.')
     );
@@ -542,7 +548,7 @@ async function cpAtqVai() {
       src: src.id,
       alvo: t.id,
       mb: t.membro || null,
-      u: SBuser.id,
+      u: usuarioLogado.id,
       de: mpInfo(src).nome,
       an: mpInfo(t).nome,
       arma,
@@ -592,7 +598,7 @@ async function cpAtqVai() {
           : '<br>' + esc(dados.an) + ' vai ' + (cc ? 'rolar a Evasão' : 'decidir se esquiva') + '…'),
       nat: r.implode ? 1 : undefined
     });
-    cpAtqMostra(MO.m.get(id));
+    cpAtqMostra(OBJETOS_DA_MESA.m.get(id));
   }
   return true;
 }

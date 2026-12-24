@@ -1,28 +1,28 @@
 function renderLu() {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f);
-  const novo = lu.ci < 0,
-    cls = novo ? lu.nc : f.classes[lu.ci].c,
-    cur0 = novo ? null : f.classes[lu.ci],
+  const novo = subidaDeNivel.ci < 0,
+    cls = novo ? subidaDeNivel.nc : f.classes[subidaDeNivel.ci].c,
+    cur0 = novo ? null : f.classes[subidaDeNivel.ci],
     nv = novo ? 1 : +cur0.n + 1;
-  const needSub = !novo && nv >= R.subNv(cls, f.sis) && !cur0.sk,
-    sk = needSub ? lu.sk : cur0 ? cur0.sk : '';
-  const d = CL[cls].d,
+  const needSub = !novo && nv >= REGRAS_DND.subNv(cls, f.sis) && !cur0.sk,
+    sk = needSub ? subidaDeNivel.sk : cur0 ? cur0.sk : '';
+  const d = CLASSES[cls].d,
     avg = d / 2 + 1,
-    asi = R.asiEm(cls, nv, f.sis),
+    asi = REGRAS_DND.asiEm(cls, nv, f.sis),
     epic = nv === 19 && f.sis !== '2014';
-  const gains = R.doNivel(cls, nv, sk, f.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
-  const livres = Object.keys(CL).filter(k => !f.classes.some(x => x.c === k) && spOk(f, CL[k]));
-  if (livres.length && !livres.includes(lu.nc)) lu.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
-  const attrOpts = sel => A.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${AN[a]} (${f.attr[a]})</option>`).join('');
+  const gains = REGRAS_DND.doNivel(cls, nv, sk, f.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
+  const livres = Object.keys(CLASSES).filter(k => !f.classes.some(x => x.c === k) && especieLiberada(f, CLASSES[k]));
+  if (livres.length && !livres.includes(subidaDeNivel.nc)) subidaDeNivel.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
+  const attrOpts = sel => ATRIBUTOS.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${f.attr[a]})</option>`).join('');
   let h =
     `<h3>Subir para o nível ${c.lvl + 1}</h3>
  <div><label for="lu-ci">Em qual classe?</label><select id="lu-ci" data-lu="ci" data-r>` +
     f.classes
       .map(
         (x, i) =>
-          `<option value="${i}"${lu.ci === i ? ' selected' : ''}${CL[x.c].max && +x.n >= CL[x.c].max ? ' disabled' : ''}>${esc(CL[x.c].n)} (${x.n} →` +
-          ` ${+x.n + 1})${CL[x.c].max && +x.n >= CL[x.c].max ? ' · nível máximo' : ''}</option>`
+          `<option value="${i}"${subidaDeNivel.ci === i ? ' selected' : ''}${CLASSES[x.c].max && +x.n >= CLASSES[x.c].max ? ' disabled' : ''}>${esc(CLASSES[x.c].n)} (${x.n} →` +
+          ` ${+x.n + 1})${CLASSES[x.c].max && +x.n >= CLASSES[x.c].max ? ' · nível máximo' : ''}</option>`
       )
       .join('') +
     (livres.length ? `<option value="-1"${novo ? ' selected' : ''}>Nova classe (multiclasse)…</option>` : '') +
@@ -31,10 +31,14 @@ function renderLu() {
     (` ` +
       (novo
         ? `<select data-lu="nc" data-r style="margin-top:6px" aria-label="Nova classe">` +
-          livres.map(k => `<option value="${k}"${k === lu.nc ? ' selected' : ''}>${esc(CL[k].n + (CL[k].prest ? ' (prestígio)' : ''))}</option>`).join('') +
+          livres
+            .map(
+              k => `<option value="${k}"${k === subidaDeNivel.nc ? ' selected' : ''}>${esc(CLASSES[k].n + (CLASSES[k].prest ? ' (prestígio)' : ''))}</option>`
+            )
+            .join('') +
           `</select>` +
-          (CL[lu.nc] && CL[lu.nc].prest
-            ? `<p class="mute" style="font-size:13px;margin:4px 0 0">Pré-requisitos: ${esc((R.FEAT[lu.nc][0] || [])[2] || '')}</p>`
+          (CLASSES[subidaDeNivel.nc] && CLASSES[subidaDeNivel.nc].prest
+            ? `<p class="mute" style="font-size:13px;margin:4px 0 0">Pré-requisitos: ${esc((REGRAS_DND.FEAT[subidaDeNivel.nc][0] || [])[2] || '')}</p>`
             : '') +
           `<p` +
           ` class="mute" style="font-size:13px;margin:4px 0 0">Multiclasse exige 13 no atributo principal das duas classes (regra opcional do mestre).</p>`
@@ -42,41 +46,43 @@ function renderLu() {
       `</div>
 `) +
     ` <section>` +
-    (`<label>Pontos de Vida (d${d} ${sg(c.m.con)} CON)</label><div class="seg"><button data-a="luset" data-k="hp" data-v="media" class="` +
-      `${lu.hp === 'media' ? 'on' : ''}">Média:` +
+    (`<label>Pontos de Vida (d${d} ${comSinal(c.m.con)} CON)</label><div class="seg"><button data-a="luset" data-k="hp" data-v="media" class="` +
+      `${subidaDeNivel.hp === 'media' ? 'on' : ''}">Média:` +
       ` +${Math.max(1, avg + c.m.con)}</button>`) +
-    `<button data-a="luset" data-k="hp" data-v="rolar" class="${lu.hp === 'rolar' ? 'on' : ''}">Rolar d${d}</button>` +
+    `<button data-a="luset" data-k="hp" data-v="rolar" class="${subidaDeNivel.hp === 'rolar' ? 'on' : ''}">Rolar d${d}</button>` +
     (`</div>
  ` +
-      (lu.hp === 'rolar'
-        ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-a="luroll" data-v="${d}">${lu.roll ? 'Rolar de novo' : 'Rolar'}</button>` +
-          (lu.roll ? `<span>Resultado <b>${lu.roll}</b> ${sg(c.m.con)} = <b>+${Math.max(1, lu.roll + c.m.con)} PV</b></span>` : '') +
+      (subidaDeNivel.hp === 'rolar'
+        ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-a="luroll" data-v="${d}">${subidaDeNivel.roll ? 'Rolar de novo' : 'Rolar'}</button>` +
+          (subidaDeNivel.roll
+            ? `<span>Resultado <b>${subidaDeNivel.roll}</b> ${comSinal(c.m.con)} = <b>+${Math.max(1, subidaDeNivel.roll + c.m.con)} PV</b></span>`
+            : '') +
           `</div>`
         : '') +
       `</section>`);
   if (needSub)
     h +=
-      `<section><label for="lu-sk">${termoDoModo('subclasse', f)} de ${esc(CL[cls].n)}</label><select id="lu-sk" data-lu="sk" data-r>` +
-      `${subOpts(cls, lu.sk, f)}</select>` +
-      (lu.sk === 'custom'
-        ? `<input data-lu="subTxt" value="${esc(lu.subTxt)}" placeholder="Nome da subclasse (ex.: Espadachim)" style="margin-top:6px" aria-label="Nome da subclasse">`
+      `<section><label for="lu-sk">${termoDoModo('subclasse', f)} de ${esc(CLASSES[cls].n)}</label><select id="lu-sk" data-lu="sk" data-r>` +
+      `${subOpts(cls, subidaDeNivel.sk, f)}</select>` +
+      (subidaDeNivel.sk === 'custom'
+        ? `<input data-lu="subTxt" value="${esc(subidaDeNivel.subTxt)}" placeholder="Nome da subclasse (ex.: Espadachim)" style="margin-top:6px" aria-label="Nome da subclasse">`
         : '') +
-      (lu.err === 'sub' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha a subclasse.</p>' : '') +
+      (subidaDeNivel.err === 'sub' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha a subclasse.</p>' : '') +
       `</section>`;
   if (asi)
     h +=
-      `<section><label>Aumento no Valor de Atributo</label><div class="seg"><button data-a="luset" data-k="asi" data-v="2" class="${lu.asi === '2' ? 'on' : ''}">+2` +
+      `<section><label>Aumento no Valor de Atributo</label><div class="seg"><button data-a="luset" data-k="asi" data-v="2" class="${subidaDeNivel.asi === '2' ? 'on' : ''}">+2` +
       ` em um</button>` +
-      `<button data-a="luset" data-k="asi" data-v="11" class="${lu.asi === '11' ? 'on' : ''}">+1 em dois</button>` +
-      `<button data-a="luset" data-k="asi" data-v="tal" class="${lu.asi === 'tal' ? 'on' : ''}">Talento</button>` +
+      `<button data-a="luset" data-k="asi" data-v="11" class="${subidaDeNivel.asi === '11' ? 'on' : ''}">+1 em dois</button>` +
+      `<button data-a="luset" data-k="asi" data-v="tal" class="${subidaDeNivel.asi === 'tal' ? 'on' : ''}">Talento</button>` +
       (`</div>
   <div class="mini" style="margin-top:8px">` +
-        (lu.asi === 'tal'
+        (subidaDeNivel.asi === 'tal'
           ? `<p class="mute" style="margin:0">Você escolhe o talento no próximo passo, e a ficha aplica os efeitos dele.</p>`
-          : `<select data-lu="a1" data-r aria-label="Atributo">${attrOpts(lu.a1)}</select>` +
-            (lu.asi === '11' ? `<select data-lu="a2" data-r aria-label="Segundo atributo">${attrOpts(lu.a2)}</select>` : '')) +
+          : `<select data-lu="a1" data-r aria-label="Atributo">${attrOpts(subidaDeNivel.a1)}</select>` +
+            (subidaDeNivel.asi === '11' ? `<select data-lu="a2" data-r aria-label="Segundo atributo">${attrOpts(subidaDeNivel.a2)}</select>` : '')) +
         `</div>` +
-        (lu.err === 'asi' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha dois atributos diferentes.</p>' : '') +
+        (subidaDeNivel.err === 'asi' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha dois atributos diferentes.</p>' : '') +
         `</section>`);
   if (epic)
     h += `<section><label>Dádiva Épica</label><p class="mute" style="margin:0">Você escolhe a dádiva no próximo passo (ela inclui +1 em um atributo).</p></section>`;
@@ -100,19 +106,19 @@ function renderLu() {
   }
 }
 function aplicaLu() {
-  const f = F(),
+  const f = fichaAberta(),
     old = calc(f).pv;
-  const novo = lu.ci < 0,
-    cls = novo ? lu.nc : f.classes[lu.ci].c;
-  const nv = novo ? 1 : +f.classes[lu.ci].n + 1,
-    needSub = !novo && nv >= R.subNv(cls, f.sis) && !f.classes[lu.ci].sk;
-  if (needSub && !lu.sk) {
-    lu.err = 'sub';
+  const novo = subidaDeNivel.ci < 0,
+    cls = novo ? subidaDeNivel.nc : f.classes[subidaDeNivel.ci].c;
+  const nv = novo ? 1 : +f.classes[subidaDeNivel.ci].n + 1,
+    needSub = !novo && nv >= REGRAS_DND.subNv(cls, f.sis) && !f.classes[subidaDeNivel.ci].sk;
+  if (needSub && !subidaDeNivel.sk) {
+    subidaDeNivel.err = 'sub';
     renderLu();
     return;
   }
-  if (R.asiEm(cls, nv, f.sis) && lu.asi === '11' && lu.a1 === lu.a2) {
-    lu.err = 'asi';
+  if (REGRAS_DND.asiEm(cls, nv, f.sis) && subidaDeNivel.asi === '11' && subidaDeNivel.a1 === subidaDeNivel.a2) {
+    subidaDeNivel.err = 'asi';
     renderLu();
     return;
   }
@@ -121,26 +127,31 @@ function aplicaLu() {
     cl = { c: cls, n: 1, sk: '', sub: '' };
     f.classes.push(cl);
   } else {
-    cl = f.classes[lu.ci];
+    cl = f.classes[subidaDeNivel.ci];
     cl.n = nv;
   }
-  const d = CL[cls].d;
-  const hbx = lu.hp === 'rolar' && lu.roll ? lu.roll - (d / 2 + 1) : 0;
+  const d = CLASSES[cls].d;
+  const hbx = subidaDeNivel.hp === 'rolar' && subidaDeNivel.roll ? subidaDeNivel.roll - (d / 2 + 1) : 0;
   if (hbx) f.pv.bonus = (+f.pv.bonus || 0) + hbx;
   if (needSub) {
-    cl.sk = lu.sk;
-    cl.sub = subNome(cls, lu.sk, lu.subTxt.trim() || 'Homebrew');
+    cl.sk = subidaDeNivel.sk;
+    cl.sub = subNome(cls, subidaDeNivel.sk, subidaDeNivel.subTxt.trim() || 'Homebrew');
   }
   const a0 = { ...f.attr },
     add = (a, v, cap) => (f.attr[a] = Math.min(cap, f.attr[a] + v));
-  let pick = R.asiEm(cls, nv, f.sis) && lu.asi === 'tal' ? ['origem', 'geral', 'estilo', 'racial'] : nv === 19 && f.sis !== '2014' ? ['epica'] : null;
-  if (!pick && f.sis !== '2014' && R.doNivel(cls, nv, (f.classes.find(x => x.c === cls) || {}).sk, f.sis).some(t => t.n === 'Estilo de Luta'))
+  let pick =
+    REGRAS_DND.asiEm(cls, nv, f.sis) && subidaDeNivel.asi === 'tal'
+      ? ['origem', 'geral', 'estilo', 'racial']
+      : nv === 19 && f.sis !== '2014'
+        ? ['epica']
+        : null;
+  if (!pick && f.sis !== '2014' && REGRAS_DND.doNivel(cls, nv, (f.classes.find(x => x.c === cls) || {}).sk, f.sis).some(t => t.n === 'Estilo de Luta'))
     pick = ['estilo'];
-  if (R.asiEm(cls, nv, f.sis)) {
-    if (lu.asi === '2') add(lu.a1, 2, 20);
-    else if (lu.asi === '11') {
-      add(lu.a1, 1, 20);
-      add(lu.a2, 1, 20);
+  if (REGRAS_DND.asiEm(cls, nv, f.sis)) {
+    if (subidaDeNivel.asi === '2') add(subidaDeNivel.a1, 2, 20);
+    else if (subidaDeNivel.asi === '11') {
+      add(subidaDeNivel.a1, 1, 20);
+      add(subidaDeNivel.a2, 1, 20);
     }
   }
   if (nv === 20 && cls === 'barbaro') {
@@ -157,20 +168,20 @@ function aplicaLu() {
   if (c.pv > old) f.pv.atual += c.pv - old;
   {
     const at = {};
-    A.forEach(a => {
+    ATRIBUTOS.forEach(a => {
       if (f.attr[a] !== a0[a]) at[a] = f.attr[a] - a0[a];
     });
     f.nvh = [...(f.nvh || []), { c: cls, n: nv, L: c.lvl, at, ...(hbx ? { hb: hbx } : {}) }].slice(-40);
   }
-  const gains = R.doNivel(cls, nv, cl.sk, f.sis)
+  const gains = REGRAS_DND.doNivel(cls, nv, cl.sk, f.sis)
     .filter(t => !t.sub)
     .map(t => t.n);
   save(f);
   closeModal();
-  lu = null;
-  tab = 'carac';
+  subidaDeNivel = null;
+  abaDaFicha = 'carac';
   renderFicha();
-  show({ label: `${CL[cls].n} ${nv}`, total: 'Nível ' + c.lvl, det: esc(gains.join(' · ') || 'PV e bônus atualizados') });
+  show({ label: `${CLASSES[cls].n} ${nv}`, total: 'Nível ' + c.lvl, det: esc(gains.join(' · ') || 'PV e bônus atualizados') });
   const clx = f.classes.find(x => x.c === cls),
     gsp = perGanhos(f.sis, cls, nv, clx && clx.sk, f.classes[0].c === cls);
   const fpick = pick ? () => ftPick({ src: 'Nível ' + c.lvl, cats: pick }) : null;
@@ -182,7 +193,7 @@ function perPick(gs, depois) {
   renderPerp();
 }
 function renderPerp() {
-  const f = F(),
+  const f = fichaAberta(),
     prof = new Set([...Object.keys(f.skills).filter(k => f.skills[k] >= 1), ...Object.keys(f.ferr || {}).map(k => 't:' + k)]);
   modal(
     `<h3>Perícias do novo nível</h3><p class="mute" style="margin-top:0;font-size:14px">Especialização dobra o bônus de proficiência em perícias` +
@@ -198,18 +209,18 @@ function renderPerp() {
   );
 }
 function escSub(i) {
-  const f = F(),
+  const f = fichaAberta(),
     x = f.classes[i],
-    subs = Object.fromEntries(Object.entries(R.SUB[x.c] || {}).filter(([, v]) => okPk(f, v)));
+    subs = Object.fromEntries(Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([, v]) => pacoteLiberado(f, v)));
   modal(
-    `<h3>${termoDoModo('subclasse', f)} de ${esc(CL[x.c].n)}</h3>${Object.entries(subs)
+    `<h3>${termoDoModo('subclasse', f)} de ${esc(CLASSES[x.c].n)}</h3>${Object.entries(subs)
       .map(
         ([k, s]) =>
           `<button class="card" data-a="setsub" data-k="${i}" data-v="${k}" style="text-align:left;cursor:pointer">` +
           `<b style="font-size:17px">${esc(s.n)}</b> ${seloHTML(s.pk)}<span class="mute" style="font-size:13px">${esc(livroTag(s.pk, f))}</span>` +
           `<div class="mute" style="font-size:14px">${esc(
             s.f
-              .filter(t => t[0] === R.subNv(x.c, f.sis))
+              .filter(t => t[0] === REGRAS_DND.subNv(x.c, f.sis))
               .map(t => t[1])
               .join(' · ')
           )}</div>` +

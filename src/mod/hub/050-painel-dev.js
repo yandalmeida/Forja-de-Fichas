@@ -11,12 +11,12 @@ const DENUNCIA_TX = { nova: 'Nova', vista: 'Vista', resolvida: 'Resolvida' };
 async function nomesDe(ids) {
   const unicos = [...new Set(ids.filter(Boolean))];
   if (!unicos.length) return {};
-  const resposta = await SB.from('perfis').select('user_id,nome').in('user_id', unicos);
+  const resposta = await SUPABASE.from('perfis').select('user_id,nome').in('user_id', unicos);
   return Object.fromEntries((resposta.data || []).map(p => [p.user_id, p]));
 }
 
 async function abaDenuncias() {
-  const resposta = await SB.from('denuncias').select('*').order('criada', { ascending: false }).limit(200);
+  const resposta = await SUPABASE.from('denuncias').select('*').order('criada', { ascending: false }).limit(200);
   const lista = resposta.data || [];
   if (!lista.length) return '<p class="mute">Nenhuma denúncia.</p>';
   const nomes = await nomesDe(lista.flatMap(d => [d.alvo, d.de]));
@@ -42,7 +42,7 @@ async function abaDenuncias() {
 }
 
 async function abaMedalhas() {
-  const resposta = await SB.from('medalhas').select('*').order('dada', { ascending: false }).limit(200);
+  const resposta = await SUPABASE.from('medalhas').select('*').order('dada', { ascending: false }).limit(200);
   const lista = resposta.data || [];
   const nomes = await nomesDe(lista.map(m => m.user_id));
   // todas as medalhas que o dev pode dar, por nível; as automáticas o banco conta sozinho
@@ -93,11 +93,11 @@ async function daMedalha() {
   if (!codigo) return (aviso.textContent = 'Cole o código de amizade da pessoa.');
   if (!$('#md-chave').value) return (aviso.textContent = 'Escolha uma medalha na grade.');
   // dar_medalha(): só o dev, e o código só é procurado pelo banco (ninguém lista os códigos dos outros)
-  const resposta = await SB.rpc('dar_medalha', { p_codigo: codigo, p_chave: $('#md-chave').value });
+  const resposta = await SUPABASE.rpc('dar_medalha', { p_codigo: codigo, p_chave: $('#md-chave').value });
   if (resposta.error) return (aviso.textContent = resposta.error.message || 'Não deu para dar a medalha.');
   avisoHub('Medalha dada a ' + resposta.data + '.');
   // se o dev deu a si mesmo, o cartão dele já mostra
-  amigos.minhasMedalhas = await SB.rpc('medalhas_de', { p_user: SBuser.id }).then(
+  amigos.minhasMedalhas = await SUPABASE.rpc('medalhas_de', { p_user: usuarioLogado.id }).then(
     r => (r && !r.error && r.data) || amigos.minhasMedalhas,
     () => amigos.minhasMedalhas
   );
@@ -110,7 +110,7 @@ Object.assign(act, {
     abrePainelDev();
   },
   async denunciaestado(b) {
-    await SB.from('denuncias').update({ estado: b.dataset.k }).eq('id', +b.dataset.v);
+    await SUPABASE.from('denuncias').update({ estado: b.dataset.k }).eq('id', +b.dataset.v);
     abrePainelDev();
   },
   medalhaescolhe(b) {
@@ -124,7 +124,7 @@ Object.assign(act, {
     daMedalha();
   },
   async medalhatira(b) {
-    await SB.from('medalhas').delete().eq('user_id', b.dataset.v).eq('chave', b.dataset.k);
+    await SUPABASE.from('medalhas').delete().eq('user_id', b.dataset.v).eq('chave', b.dataset.k);
     abrePainelDev();
   }
 });

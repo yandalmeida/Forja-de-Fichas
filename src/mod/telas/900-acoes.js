@@ -4,11 +4,12 @@ Object.assign(act, {
      oferecia, com o confirm() do navegador). O rascunho de cada sistema fica na memória: cw no Cyberpunk, w no D&D e no SW5e. */
   nova() {
     const m = modoSis(),
-      andamento = m === 'cpr' ? cw && cw.passo > 0 : w && w.step > 0 && (m === 'sw5e') === (w.mundo === 'sw5e');
+      andamento =
+        m === 'cpr' ? rascunhoCyberpunk && rascunhoCyberpunk.passo > 0 : rascunho && rascunho.step > 0 && (m === 'sw5e') === (rascunho.mundo === 'sw5e');
     if (!andamento) return act.novazero();
     modal(
       `<h3>Continuar a ficha?</h3><p class="mute" style="margin:0 0 12px">Você saiu do assistente no meio de uma ficha${
-        (m === 'cpr' ? cw.nome : w.nome) ? ' (<b>' + esc(m === 'cpr' ? cw.nome : w.nome) + '</b>)' : ''
+        (m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome) ? ' (<b>' + esc(m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome) + '</b>)' : ''
       }. Quer continuar de onde parou?</p>` +
         `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="novazero">Começar outra</button>` +
         `<button class="btn pri" data-a="novacont">Continuar</button></div>`
@@ -21,8 +22,8 @@ Object.assign(act, {
   novazero() {
     closeModal();
     const m = modoSis();
-    if (m === 'cpr') cw = cpNovoRasc();
-    else w = m === 'sw5e' ? swNovoRascunho() : newDraft();
+    if (m === 'cpr') rascunhoCyberpunk = cpNovoRasc();
+    else rascunho = m === 'sw5e' ? swNovoRascunho() : newDraft();
     go('nova');
   },
   abrir(b) {
@@ -30,8 +31,8 @@ Object.assign(act, {
   },
   foraenv(b) {
     const f = fichas[b.dataset.id];
-    if (!f || !ME) return;
-    f.dono = ME;
+    if (!f || !meuId) return;
+    f.dono = meuId;
     save(f);
     renderHome();
   },
@@ -49,133 +50,133 @@ Object.assign(act, {
     mostraBandeja(!$('#tray').classList.contains('open'));
   },
   modo(b) {
-    modo = +b.dataset.v;
+    modoDoD20 = +b.dataset.v;
     document.querySelectorAll('#modo button').forEach(x => x.classList.toggle('on', x === b));
     document.querySelectorAll('.marcaModo').forEach(marca => {
-      marca.hidden = !modo;
-      marca.textContent = modo > 0 ? 'VAN' : 'DES';
+      marca.hidden = !modoDoD20;
+      marca.textContent = modoDoD20 > 0 ? 'VAN' : 'DES';
     });
   },
   limparhist() {
-    hist.length = 0;
+    historicoDeRolagens.length = 0;
     renderHist();
   },
   wbgca(b) {
-    const c = w.bgc,
+    const c = rascunho.bgc,
       a = b.dataset.v;
     c.a = c.a.includes(a) ? c.a.filter(x => x !== a) : c.a.length < 3 ? [...c.a, a] : c.a;
     renderWz();
   },
   wbgcsk(b) {
-    const c = w.bgc,
+    const c = rascunho.bgc,
       k = b.dataset.v;
     c.sk = c.sk.includes(k) ? c.sk.filter(x => x !== k) : c.sk.length < 2 ? [...c.sk, k] : c.sk;
     renderWz();
   },
   wset(b) {
     const k = b.dataset.k;
-    w[k] = k === 'escudo' ? !!b.dataset.v : b.dataset.v;
+    rascunho[k] = k === 'escudo' ? !!b.dataset.v : b.dataset.v;
     if (k === 'sis') {
-      w.sk = '';
-      if (!SPT(w)[w.especie]) w.especie = 'humano';
-      if (!BGT(w)[w.bg] && w.bg !== 'custom') w.bg = 'soldado';
-      w.re = [];
+      rascunho.sk = '';
+      if (!especiesDaEdicao(rascunho)[rascunho.especie]) rascunho.especie = 'humano';
+      if (!antecedentesDaEdicao(rascunho)[rascunho.bg] && rascunho.bg !== 'custom') rascunho.bg = 'soldado';
+      rascunho.re = [];
     }
     renderWz();
   },
   wre(b) {
     const a = b.dataset.v;
-    w.re = w.re || [];
-    const i = w.re.indexOf(a);
-    i < 0 ? w.re.push(a) : w.re.splice(i, 1);
+    rascunho.re = rascunho.re || [];
+    const i = rascunho.re.indexOf(a);
+    i < 0 ? rascunho.re.push(a) : rascunho.re.splice(i, 1);
     renderWz();
   },
   wbgsk(b) {
     const k = b.dataset.v;
-    w.bgSk = bgPericias(w).slice();
-    const i = w.bgSk.indexOf(k);
-    i < 0 ? w.bgSk.push(k) : w.bgSk.splice(i, 1);
+    rascunho.bgSk = bgPericias(rascunho).slice();
+    const i = rascunho.bgSk.indexOf(k);
+    i < 0 ? rascunho.bgSk.push(k) : rascunho.bgSk.splice(i, 1);
     renderWz();
   },
   pb(b) {
     const a = b.dataset.k,
-      v = w.pb[a] + +b.dataset.v;
-    if (v >= 8 && v <= 15) w.pb[a] = v;
+      v = rascunho.pb[a] + +b.dataset.v;
+    if (v >= 8 && v <= 15) rascunho.pb[a] = v;
     renderWz();
   },
   rolarattr() {
-    w.rolls = Array.from({ length: 6 }, () => {
-      const r = [rnd(6), rnd(6), rnd(6), rnd(6)].sort((a, b) => b - a);
+    rascunho.rolls = Array.from({ length: 6 }, () => {
+      const r = [sorteiaFace(6), sorteiaFace(6), sorteiaFace(6), sorteiaFace(6)].sort((a, b) => b - a);
       return r[0] + r[1] + r[2];
     }).sort((a, b) => b - a);
-    w.asg = { for: 0, des: 1, con: 2, int: 3, sab: 4, car: 5 };
+    rascunho.asg = { for: 0, des: 1, con: 2, int: 3, sab: 4, car: 5 };
     renderWz();
   },
   skc(b) {
     const k = b.dataset.v,
-      i = w.skC.indexOf(k);
-    i < 0 ? w.skC.push(k) : w.skC.splice(i, 1);
+      i = rascunho.skC.indexOf(k);
+    i < 0 ? rascunho.skC.push(k) : rascunho.skC.splice(i, 1);
     renderWz();
   },
   mcadd() {
-    const d = w;
+    const d = rascunho;
     d.mc = d.mc || [];
     const usadas = new Set([d.classe, ...d.mc.map(x => x.c)]);
-    const c = Object.keys(CL).find(k => !usadas.has(k) && spOk(d, CL[k]) && !CL[k].prest);
+    const c = Object.keys(CLASSES).find(k => !usadas.has(k) && especieLiberada(d, CLASSES[k]) && !CLASSES[k].prest);
     if (!c) return;
     d.mc.push({ c, n: 1, sk: '' });
     renderWz();
   },
   mcdel(b) {
-    w.mc.splice(+b.dataset.v, 1);
+    rascunho.mc.splice(+b.dataset.v, 1);
     renderWz();
   },
   woext(b) {
-    w.ouroUsar = !!b.checked;
+    rascunho.ouroUsar = !!b.checked;
     renderWz();
   },
   worol() {
-    w.ouroExtra = null;
+    rascunho.ouroExtra = null;
     renderWz();
   },
   wesc(b) {
     const g = b.dataset.g,
       k = b.dataset.v,
-      L = (w.esc[g] = w.esc[g] || []),
+      L = (rascunho.esc[g] = rascunho.esc[g] || []),
       i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
     renderWz();
   },
   winv(b) {
     const k = b.dataset.v,
-      i = w.inv.indexOf(k);
-    i < 0 ? w.inv.push(k) : w.inv.splice(i, 1);
+      i = rascunho.inv.indexOf(k);
+    i < 0 ? rascunho.inv.push(k) : rascunho.inv.splice(i, 1);
     renderWz();
   },
   wpacto(b) {
-    w.pacto = w.pacto === b.dataset.v ? '' : b.dataset.v;
+    rascunho.pacto = rascunho.pacto === b.dataset.v ? '' : b.dataset.v;
     renderWz();
   },
   widi(b) {
-    const L = w.idi,
+    const L = rascunho.idi,
       k = b.dataset.v,
       i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
     renderWz();
   },
   asiset(b) {
-    const e = w.asis[+b.dataset.i];
+    const e = rascunho.asis[+b.dataset.i];
     e[b.dataset.k] = b.dataset.v;
     renderWz();
   },
   tobset(b) {
-    const T = w[b.dataset.slot || 'tob'];
+    const T = rascunho[b.dataset.slot || 'tob'];
     const k = b.dataset.k;
     T[k] = k === 'ini' ? !!b.dataset.v : +b.dataset.v;
     renderWz();
   },
   tobsk(b) {
-    const T = w[b.dataset.slot || 'tob'],
+    const T = rascunho[b.dataset.slot || 'tob'],
       k = b.dataset.v,
       i = T.sk.indexOf(k);
     i < 0 ? T.sk.push(k) : T.sk.splice(i, 1);
@@ -183,20 +184,20 @@ Object.assign(act, {
   },
   skh(b) {
     const k = b.dataset.v,
-      i = w.skH.indexOf(k);
-    i < 0 ? w.skH.push(k) : w.skH.splice(i, 1);
+      i = rascunho.skH.indexOf(k);
+    i < 0 ? rascunho.skH.push(k) : rascunho.skH.splice(i, 1);
     renderWz();
   },
   ske(b) {
     const k = b.dataset.v,
-      i = w.skE.indexOf(k);
-    i < 0 ? w.skE.push(k) : w.skE.splice(i, 1);
+      i = rascunho.skE.indexOf(k);
+    i < 0 ? rascunho.skE.push(k) : rascunho.skE.splice(i, 1);
     renderWz();
   },
   warma(b) {
     const k = +b.dataset.v,
-      i = w.armas.indexOf(k);
-    i < 0 ? w.armas.push(k) : w.armas.splice(i, 1);
+      i = rascunho.armas.indexOf(k);
+    i < 0 ? rascunho.armas.push(k) : rascunho.armas.splice(i, 1);
     renderWz();
   },
   d20() {
@@ -218,11 +219,11 @@ Object.assign(act, {
   },
   brasas() {
     const v = brLig();
-    BR.lig = !v;
+    BRASAS.lig = !v;
     try {
       localStorage.brasasOff = v ? '1' : '0';
     } catch (e) {}
-    PF.ef = { ...(PF.ef || {}), brasas: !v };
+    PERFIL.ef = { ...(PERFIL.ef || {}), brasas: !v };
     PFsalva();
   },
   importar() {
@@ -249,9 +250,9 @@ Object.assign(act, {
   nada() {},
   /* sortear nome no assistente do D&D e do SW5e (030-telas/065) */
   wnomesorte() {
-    if (!w) return;
-    w.nome = nomeSorteado(ehSw(w) ? 'sw5e' : 'dnd');
+    if (!rascunho) return;
+    rascunho.nome = nomeSorteado(ehSw(rascunho) ? 'sw5e' : 'dnd');
     const i = $('#w-nome');
-    if (i) i.value = w.nome;
+    if (i) i.value = rascunho.nome;
   }
 });

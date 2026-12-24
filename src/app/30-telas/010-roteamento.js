@@ -1,9 +1,9 @@
 /* ================= ROTEAMENTO ================= */
 let view = 'inicio',
-  cur = null,
-  tab = 'geral';
+  idDaFichaAberta = null,
+  abaDaFicha = 'geral';
 try {
-  cur = sessionStorage.getItem('forja.cur');
+  idDaFichaAberta = sessionStorage.getItem('forja.cur');
 } catch (e) {}
 function go(v) {
   if (location.hash !== '#' + v) location.hash = v;
@@ -29,8 +29,8 @@ function route() {
     verFicha(u, i);
     return;
   }
-  if (RO) {
-    RO = false;
+  if (soLeitura) {
+    soLeitura = false;
     delete fichas[RO_ID];
     document.body.classList.remove('ro');
   }
@@ -40,7 +40,7 @@ function route() {
   }
   if (h.startsWith('sessao/')) {
     sesCodIn = (h.split('/')[1] || '').toUpperCase();
-    h = SES && SES.id === sesCodIn ? 'sessao' : 'sessoes';
+    h = SESSAO && SESSAO.id === sesCodIn ? 'sessao' : 'sessoes';
     if (h === 'sessao') sesCodIn = '';
   }
   if (h.startsWith('tomo/')) h = 'tomo';
@@ -52,18 +52,18 @@ function route() {
     }
   }
   view =
-    h === 'ficha' && !(cur && fichas[cur] && !fichas[cur].deleted)
+    h === 'ficha' && !(idDaFichaAberta && fichas[idDaFichaAberta] && !fichas[idDaFichaAberta].deleted)
       ? 'inicio'
       : ['entrada', 'hub', 'inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].includes(h)
         ? h
         : 'inicio';
   /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
-  if (view === 'sessao' && SES && sesMundo(SES) !== modoSis()) {
-    PF.sis = sesMundo(SES);
+  if (view === 'sessao' && SESSAO && sesMundo(SESSAO) !== modoSis()) {
+    PERFIL.sis = sesMundo(SESSAO);
     PFsalva();
   }
   /* modo SW5e (ou ficha de SW5e) sem o catálogo: baixa e volta aqui (95-sw5e/030) */
-  if (view !== 'entrada' && (faltaSw5e(view === 'ficha' ? fichas[cur] : null) || faltaSw5e(null))) {
+  if (view !== 'entrada' && (faltaSw5e(view === 'ficha' ? fichas[idDaFichaAberta] : null) || faltaSw5e(null))) {
     document.body.dataset.carregando = 'sw5e';
     carregaSw5e().then(
       () => {
@@ -110,7 +110,7 @@ function route() {
   else if (view === 'novidades') renderNov();
   else if (view === 'conta') renderConta();
   else renderFicha();
-  if (view !== 'sessao' && FR.ab) frFecha(true);
+  if (view !== 'sessao' && FICHA_RAPIDA.ab) frFecha(true);
   scrollTo(0, 0);
   if (cr_) crAbre(...cr_);
 }

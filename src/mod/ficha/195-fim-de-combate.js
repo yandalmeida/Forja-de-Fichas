@@ -27,7 +27,7 @@ function fimDeCombateNaFicha(f) {
 // chamado a cada desenho da iniciativa: guarda se havia combate e, quando ele some, limpa a ficha deste aparelho
 let combateEmCurso = false;
 function combateAcabouNaMinhaFicha() {
-  if (!SES || MP.v2 === false) return;
+  if (!SESSAO || MAPA.v2 === false) return;
   const agora = iniLigada();
   if (agora) {
     combateEmCurso = true;
@@ -36,17 +36,17 @@ function combateAcabouNaMinhaFicha() {
   if (!combateEmCurso) return;
   combateEmCurso = false;
   const f = minhaFicha();
-  if (!f || ehCpr(f) || RO) return;
+  if (!f || ehCpr(f) || soLeitura) return;
   if (fimDeCombateNaFicha(f)) {
     save(f);
-    if (view === 'ficha' && F() && F().id === f.id) renderFicha();
+    if (view === 'ficha' && fichaAberta() && fichaAberta().id === f.id) renderFicha();
     sesAvisoTxt('🏁 Combate encerrado: Fúria e recursos de "fim do combate" da sua ficha foram renovados.');
   }
 }
 
 // descanso longo na mesa: a exaustão do seu token cai 1 nível
 function exaustaoAposDescansoLongo() {
-  const t = SES && typeof tokDaFicha === 'function' ? tokDaFicha() : null;
+  const t = SESSAO && typeof tokDaFicha === 'function' ? tokDaFicha() : null;
   if (!t || !mpPode(t) || !(condDe(t) || []).includes('exausto')) return;
   const nivel = Math.max(1, +(t.dados || {}).exa || 1);
   if (nivel > 1) mpDadosSalva(t, { exa: nivel - 1 });

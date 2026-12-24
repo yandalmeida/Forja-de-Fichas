@@ -9,7 +9,7 @@ function cpCoberturaEntre(src, t) {
   if (!la) return null;
   let best = null,
     bc = 0.5;
-  for (const c of MP.toks.values()) {
+  for (const c of MAPA.toks.values()) {
     if (!cpEhCobertura(c) || c.id === t.id || c.id === src.id || !(+c.dados.hp > 0) || andDe(c) !== andDe(t) || tokQuad(c, t) > 1) continue;
     const bx = c.x - t.x,
       by = c.y - t.y,
@@ -53,7 +53,7 @@ function cpGranHTML(f) {
     `
 ` +
     (` ` +
-      (RO
+      (soLeitura
         ? ''
         : `<div class="row cpgrana"><select id="cpGranSel" aria-label="Tipo de granada">` +
           CP_GRANADAS.map(x => `<option value="${x[0]}">${esc(x[1])} · ${x[4]} eb</option>`).join('') +
@@ -81,21 +81,21 @@ Object.assign(act, {
       return;
     }
     b.disabled = true;
-    const ok = await mpNovoTok({ dono: SBuser.id, nome: n, cor: '#6b7280', tam: +$('#cb-t').value || 1, dados: { cob: { m }, hp, max: hp, ca: 0 } });
+    const ok = await mpNovoTok({ dono: usuarioLogado.id, nome: n, cor: '#6b7280', tam: +$('#cb-t').value || 1, dados: { cob: { m }, hp, max: hp, ca: 0 } });
     if (ok) closeModal();
     else b.disabled = false;
   },
   cpGran(b) {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       k = b.dataset.k;
     if (!CP_GRANADAS.some(x => x[0] === k)) return;
     f.cp.gran[k] = Math.max(0, Math.min(99, (+f.cp.gran[k] || 0) + (+b.dataset.d || 0)));
     cpSalva(f);
   },
   cpGranAdd() {
-    if (RO) return;
-    const f = F(),
+    if (soLeitura) return;
+    const f = fichaAberta(),
       k = ($('#cpGranSel') || {}).value;
     if (!CP_GRANADAS.some(x => x[0] === k)) return;
     f.cp.gran[k] = Math.min(99, (+f.cp.gran[k] || 0) + 1);

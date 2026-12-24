@@ -15,7 +15,7 @@ Object.assign(window, {
   CB_OPC,
   CENA_T,
   CLIMAS,
-  CL_,
+  CLIMA,
   COMPANHEIROS,
   COND_COR,
   CORES_MESA,
@@ -37,21 +37,21 @@ Object.assign(window, {
   MP_SUB,
   MP_TAMV,
   NEV_RX,
-  NUMX,
+  NUMERO_POR_EXTENSO,
   OBJETOS_ANIMADOS,
   PREP_G,
   PREP_TAG,
   PVR,
   RES_DO_ATAQUE_BONUS,
-  RP,
+  REACOES_PEDIDAS,
   RPT,
   RQK,
-  RSK,
+  chaveDoResumo,
   SFXB,
   SFXG,
   SFX_MAX,
   SFX_MIME,
-  SOM,
+  MUSICA,
   SVC,
   SV_COND,
   TOV,
@@ -96,7 +96,7 @@ Object.assign(window, {
   alvoSet,
   alvoTem,
   ambModalHTML,
-  ambO,
+  objetoDeAmbiente,
   andAuto,
   andBaixa,
   andGrava,
@@ -202,7 +202,7 @@ Object.assign(window, {
   curaMorto,
   dFeito,
   dFeitoAdd,
-  dSeg,
+  distanciaAoSegmento,
   danoAplica,
   danoAutor,
   danoDe,
@@ -441,7 +441,7 @@ Object.assign(window, {
   mpGradeBoxHTML,
   mpGradeRender,
   mpGrupos,
-  mpH,
+  alturaDoMapa,
   mpImersivo,
   mpMapaModalHTML,
   mpMontar,
@@ -473,7 +473,7 @@ Object.assign(window, {
   mpTrocaImg,
   mpUnsub,
   mpUp,
-  mpW,
+  larguraDoMapa,
   mpZoomEm,
   mselArrasta,
   mselBoxHTML,
@@ -694,7 +694,7 @@ Object.assign(window, {
   svRes,
   svResgata,
   svRolaMon,
-  svs,
+  salvaguardasPedidas,
   tabModalHTML,
   tamLim,
   tamPos,
@@ -725,7 +725,7 @@ Object.assign(window, {
   tpDestino,
   tpDown,
   tpRender,
-  tps,
+  passagensDoMapa,
   tvBarra,
   tvLiga,
   tvManda,
@@ -765,10 +765,10 @@ Object.defineProperty(window, 'DFN', {
   },
   configurable: true
 });
-Object.defineProperty(window, 'RS', {
-  get: () => RS,
+Object.defineProperty(window, 'resumoDoCombate', {
+  get: () => resumoDoCombate,
   set: v => {
-    RS = v;
+    resumoDoCombate = v;
   },
   configurable: true
 });
@@ -849,10 +849,10 @@ Object.defineProperty(window, 'sesNaoLidas', {
   },
   configurable: true
 });
-Object.defineProperty(window, 'sfxN', {
-  get: () => sfxN,
+Object.defineProperty(window, 'somNovo', {
+  get: () => somNovo,
   set: v => {
-    sfxN = v;
+    somNovo = v;
   },
   configurable: true
 });

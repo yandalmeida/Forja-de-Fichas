@@ -120,9 +120,9 @@ with sync_playwright() as p:
     # avisos, Nova ficha, Oficina e Sessões vazias (conta 1, 24/12/2026)
     a = abre(1040, 800)
     a.evaluate("show({label:'Sem conta',total:'✓',det:'Salvo aqui.'})")
-    ok('aviso: cartão pequeno, fora do Histórico', a.locator('#toast.aviso.show').count() == 1 and a.evaluate('hist.length') == 0)
+    ok('aviso: cartão pequeno, fora do Histórico', a.locator('#toast.aviso.show').count() == 1 and a.evaluate('historicoDeRolagens.length') == 0)
     a.evaluate("rollFree('1d20','1d20')")
-    ok('rolagem: continua com o número grande e no Histórico', a.locator('#toast.aviso').count() == 0 and a.evaluate('hist.length') == 1)
+    ok('rolagem: continua com o número grande e no Histórico', a.locator('#toast.aviso').count() == 0 and a.evaluate('historicoDeRolagens.length') == 1)
     quebrados = a.evaluate("[...document.querySelectorAll('.atalhos b')].filter(b=>b.getBoundingClientRect().height>28).map(b=>b.textContent)")
     ok('tela média: atalhos sem palavra quebrada', not quebrados, quebrados)
     a.evaluate("location.hash='#nova'")
@@ -133,8 +133,8 @@ with sync_playwright() as p:
         a.evaluate(f"()=>{{ofTipo='{tipo}';location.hash='#oficina';renderOficina()}}")
         a.click('[data-a=ofexemplo]')
         a.wait_for_timeout(700)
-        nome, certo = a.evaluate("[hbe&&hbe.nome,!!document.querySelector('#modalroot input')&&(hbe.sk||[]).every(k=>SKN[k])]")
-        if nome != a.evaluate(f"EXEMPLOS_DA_OFICINA.{tipo}.nome") or not certo or a.evaluate('Object.keys(HB).length'):
+        nome, certo = a.evaluate("[criacaoAberta&&criacaoAberta.nome,!!document.querySelector('#modalroot input')&&(criacaoAberta.sk||[]).every(k=>NOME_DA_PERICIA[k])]")
+        if nome != a.evaluate(f"EXEMPLOS_DA_OFICINA.{tipo}.nome") or not certo or a.evaluate('Object.keys(CRIACOES).length'):
             ruins.append(tipo)
         a.evaluate('closeModal()')
     ok('Oficina: todo exemplo abre preenchido e nada é salvo sozinho', not ruins, ruins)

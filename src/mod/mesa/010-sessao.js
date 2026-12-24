@@ -11,15 +11,15 @@ function tvLiga(u) {
         o = new Proxy(function () {}, { get: (_, k) => (k === 'then' ? (a, b) => Promise.resolve(r).then(a, b) : () => o), apply: () => o });
       return o;
     },
-    f0 = SB.from.bind(SB);
-  SB.from = t => {
+    f0 = SUPABASE.from.bind(SUPABASE);
+  SUPABASE.from = t => {
     const q = f0(t);
     ['insert', 'update', 'upsert', 'delete'].forEach(k => {
       q[k] = nada;
     });
     return q;
   };
-  SBuser = { id: 'tv', email: '', user_metadata: { nick: 'TV' } };
+  usuarioLogado = { id: 'tv', email: '', user_metadata: { nick: 'TV' } };
   let sid = null;
   try {
     sid = localStorage.getItem(SES_K);
@@ -27,7 +27,7 @@ function tvLiga(u) {
   const fim = ok => {
     view = 'sessao';
     sesAba = 'mapa';
-    MP.cheio = true;
+    MAPA.cheio = true;
     renderSessao();
     if (!ok) $('#v-sessao').innerHTML = '<p style="text-align:center;margin-top:30vh">Abra a sessão na outra janela e tente de novo.</p>';
     tvBarra();
@@ -46,7 +46,7 @@ function tvBarra() {
     b.id = 'tvBar';
     document.body.appendChild(b);
   }
-  const I = SES && iniObj(),
+  const I = SESSAO && iniObj(),
     on = !!(I && I.dados && I.dados.on),
     L = on ? iniEnts().filter(e => !e.oculto) : [],
     i = L.findIndex(e => e.id === I.dados.vez),
@@ -68,17 +68,17 @@ function tvOuve(p) {
   const mp = $('#mapa');
   if (!mp) return;
   if (p.fit) {
-    MP.tvV = null;
+    MAPA.tvV = null;
     mpFit();
     return;
   }
   if (!(p.w > 0 && isFinite(p.x) && isFinite(p.y))) return;
-  MP.tvV = p;
+  MAPA.tvV = p;
   andAuto();
   tvMira();
 }
 function tvMira() {
-  const p = MP.tvV,
+  const p = MAPA.tvV,
     mp = $('#mapa');
   if (!mp) return;
   if (!p) {
@@ -88,13 +88,13 @@ function tvMira() {
   const r = mp.getBoundingClientRect(),
     q = Math.min(r.width / p.w, r.height / (p.h || p.w)),
     cl = Math.max(0.05, Math.min(6, q));
-  MP.vw = { x: r.width / 2 - p.x * cl, y: r.height / 2 - p.y * cl, z: cl, ok: true };
+  MAPA.vw = { x: r.width / 2 - p.x * cl, y: r.height / 2 - p.y * cl, z: cl, ok: true };
   mpAplicaVista();
 }
 if (TV) addEventListener('resize', () => setTimeout(tvMira, 60));
 let tvT = 0;
 function tvManda() {
-  if (!MP.tvS || !SES || !SES.souMestre) return;
+  if (!MAPA.tvS || !SESSAO || !SESSAO.souMestre) return;
   clearTimeout(tvT);
   tvT = setTimeout(() => {
     const mp = $('#mapa');
@@ -109,12 +109,12 @@ const sesLink = id => location.origin + location.pathname + '#sessao/' + id;
 function sesCodigo() {
   const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let x = '';
-  for (let i = 0; i < 6; i++) x += a[rnd(a.length) - 1];
+  for (let i = 0; i < 6; i++) x += a[sorteiaFace(a.length) - 1];
   return x;
 }
 function sesFechaLocal() {
   mpReset();
-  SES = null;
+  SESSAO = null;
   sesImgs = [];
   sesImgLast = 0;
   sesImgNovas = 0;
@@ -138,35 +138,35 @@ function sesFechaLocal() {
    estiver na tela da mesa; na tela inicial o sistema escolhido por ela continua valendo */
 async function sesAbrir(id, trocarModo = true) {
   try {
-    let r = await SB.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id', id).maybeSingle();
+    let r = await SUPABASE.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id', id).maybeSingle();
     let semTema = false;
     if (r.error) {
       semTema = true;
-      r = await SB.from('sessoes').select('id,nome,mestre').eq('id', id).maybeSingle();
+      r = await SUPABASE.from('sessoes').select('id,nome,mestre').eq('id', id).maybeSingle();
     }
     if (r.error || !r.data) throw 0;
-    SES = { ...r.data, souMestre: r.data.mestre === SBuser.id, semTema, fundo: null };
-    if (trocarModo && sesMundo(SES) !== modoSis()) {
-      PF.sis = sesMundo(SES);
+    SESSAO = { ...r.data, souMestre: r.data.mestre === usuarioLogado.id, semTema, fundo: null };
+    if (trocarModo && sesMundo(SESSAO) !== modoSis()) {
+      PERFIL.sis = sesMundo(SESSAO);
       PFsalva();
     }
     mpReset();
     mpSub();
-    if (temaFv(SES)) await mesaFundoPuxa();
+    if (temaFv(SESSAO)) await mesaFundoPuxa();
     sesImgs = [];
     sesImgLast = 0;
     sesImgOff = false;
     sesImgNovas = 0;
     await sesPuxaImg(true);
     try {
-      localStorage.setItem(SES_K, SES.id);
+      localStorage.setItem(SES_K, SESSAO.id);
     } catch (e) {}
     sesRol = [];
     sesLast = 0;
     await sesPuxaMembros();
-    if (!SES) return false;
+    if (!SESSAO) return false;
     await sesBloqPuxa();
-    if (!SES) return false;
+    if (!SESSAO) return false;
     await sesPuxaRol(true);
     sesChat = [];
     sesChatLast = 0;
@@ -175,13 +175,13 @@ async function sesAbrir(id, trocarModo = true) {
     sesDock();
     clearInterval(sesIv);
     sesIv = setInterval(() => {
-      if (!SES || document.hidden) return;
+      if (!SESSAO || document.hidden) return;
       sesPuxaRol();
       sesPuxaChat();
       sesPuxaImg();
       mpTick();
       moTick();
-      if (Date.now() - sesTM > (MP.rt ? 60000 : 15000)) {
+      if (Date.now() - sesTM > (MAPA.rt ? 60000 : 15000)) {
         sesPuxaMembros();
         mesaTemaChk();
       }
@@ -193,15 +193,15 @@ async function sesAbrir(id, trocarModo = true) {
   }
 }
 async function sesPuxaRol(ini) {
-  if (!SES) return;
-  const q = SB.from('sessao_rolagens').select('*').eq('sessao', SES.id);
+  if (!SESSAO) return;
+  const q = SUPABASE.from('sessao_rolagens').select('*').eq('sessao', SESSAO.id);
   let r;
   try {
     r = ini ? await q.order('id', { ascending: false }).limit(40) : await q.gt('id', sesLast).order('id', { ascending: true }).limit(50);
   } catch (e) {
     return;
   }
-  if (!r || r.error || !SES) return;
+  if (!r || r.error || !SESSAO) return;
   const L = (r.data || []).filter(x => +x.id > sesLast).sort((a, b) => a.id - b.id);
   if (!L.length) return;
   L.forEach(x => {
@@ -210,7 +210,7 @@ async function sesPuxaRol(ini) {
   });
   sesRol = sesRol.slice(0, 80);
   if (!ini) {
-    const out = L.filter(x => x.user_id !== SBuser.id);
+    const out = L.filter(x => x.user_id !== usuarioLogado.id);
     // dados 3D: quem está na mesa vê os dados dos outros caindo (as rolagens secretas ficam de fora)
     out
       .filter(x => !x.secreta)
@@ -235,24 +235,24 @@ function pvfAplica(f, p) {
   if (p.rs && typeof p.rs === 'object') f.res = { ...p.rs };
 }
 async function sesPuxaMembros() {
-  if (!SES) return;
+  if (!SESSAO) return;
   sesTM = Date.now();
   let r;
   try {
-    r = await SB.rpc('membros_sessao', { p_sessao: SES.id });
+    r = await SUPABASE.rpc('membros_sessao', { p_sessao: SESSAO.id });
   } catch (e) {
     return;
   }
-  if (!r || r.error || !SES) return;
+  if (!r || r.error || !SESSAO) return;
   setTimeout(() => {
     try {
       const g = minhaFicha();
-      if (g && !g.pvPub && !RO) save(g);
+      if (g && !g.pvPub && !soLeitura) save(g);
     } catch (e) {}
   }, 50); /* ficha sem o resumo de PV: grava uma vez para os colegas verem a barra */
   const L = Array.isArray(r.data) ? r.data : [];
-  if (!TV && !L.some(m => m.user_id === SBuser.id)) {
-    const n = SES.nome;
+  if (!TV && !L.some(m => m.user_id === usuarioLogado.id)) {
+    const n = SESSAO.nome;
     sesFechaLocal();
     sesAvisoTxt('A sessão “' + n + '” foi encerrada ou você saiu dela.');
     if (view === 'sessao') renderSessao();
@@ -271,9 +271,9 @@ async function sesPuxaMembros() {
   setTimeout(auraPub, 0);
 }
 function sesPublica(r) {
-  if (!SES || !SBuser || RO) return;
-  const f = view === 'ficha' && F() ? F() : null,
-    mf = (sesMembros.find(m => m.user_id === SBuser.id) || {}).ficha_id,
+  if (!SESSAO || !usuarioLogado || soLeitura) return;
+  const f = view === 'ficha' && fichaAberta() ? fichaAberta() : null,
+    mf = (sesMembros.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id,
     pn = f ? f.nome : (fichas[mf] && fichas[mf].nome) || '';
   const det = String(r.det || '')
     .replace(/<[^>]*>/g, ' ')
@@ -282,9 +282,9 @@ function sesPublica(r) {
     .trim()
     .slice(0, 300);
   Promise.resolve(
-    SB.from('sessao_rolagens').insert({
-      sessao: SES.id,
-      user_id: SBuser.id,
+    SUPABASE.from('sessao_rolagens').insert({
+      sessao: SESSAO.id,
+      user_id: usuarioLogado.id,
       nick: sesNick(),
       personagem: pn,
       label: String(r.label || '').slice(0, 120),
@@ -331,17 +331,17 @@ function sesFeedHTML() {
     : '<p class="mute" style="margin:0">Nenhuma rolagem ainda. Abra sua ficha e role: aparece aqui para todos.</p>';
 }
 async function sesBloqPuxa() {
-  if (!SES || !SES.souMestre) return;
-  const S = SES;
+  if (!SESSAO || !SESSAO.souMestre) return;
+  const S = SESSAO;
   try {
-    const r = await SB.from('sessao_bloqueios').select('user_id,nick').eq('sessao', S.id);
+    const r = await SUPABASE.from('sessao_bloqueios').select('user_id,nick').eq('sessao', S.id);
     S.bloq = (r && !r.error && r.data) || [];
   } catch (e) {
     S.bloq = [];
   }
 }
 function sesBloqHTML() {
-  const L = (SES && SES.souMestre && SES.bloq) || [];
+  const L = (SESSAO && SESSAO.souMestre && SESSAO.bloq) || [];
   return L.length
     ? `<div class="card"><b>Removidos da mesa</b><p class="mute" style="font-size:13px;margin:2px 0 6px">Não conseguem entrar com o código` +
         (` até você liberar.</p>` +
@@ -355,8 +355,8 @@ function sesBloqHTML() {
 }
 /* cartão de um jogador de Cyberpunk na aba Mesa */
 function cpMesaCard(m, f, c) {
-  const eu = m.user_id === SBuser.id,
-    mestre = m.user_id === SES.mestre,
+  const eu = m.user_id === usuarioLogado.id,
+    mestre = m.user_id === SESSAO.mestre,
     pv = +f.pv.atual || 0,
     A = f.cp.armad,
     pb = p => (A[p] && A[p].k ? A[p].pbAt : 0),
@@ -385,16 +385,16 @@ function cpMesaCard(m, f, c) {
       (eu
         ? `<button class="btn sm ghost" data-a="sespriv" aria-pressed="${!!m.privada}">${m.privada ? 'Abrir para a mesa' : '🔒 Deixar privada'}</button>`
         : '') +
-      (SES.souMestre && !eu ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>` : '') +
+      (SESSAO.souMestre && !eu ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>` : '') +
       `</div>`) +
     `</div>`
   );
 }
 function sesMesaHTML() {
-  return sesMesaLista() + (sesCpr(SES) ? cpNetMesaCard() : '') + sesBloqHTML();
+  return sesMesaLista() + (sesCpr(SESSAO) ? cpNetMesaCard() : '') + sesBloqHTML();
 }
 function sesMesaLista() {
-  const RG_ = rgDe();
+  const RG_ = regrasDaMesa();
   return sesMembros
     .map(m => {
       let f = null,
@@ -402,19 +402,19 @@ function sesMesaLista() {
       try {
         if (m.ficha && !m.ficha.deleted) {
           f = norm(clone(m.ficha));
-          if (mundoDe(f) !== sesMundo(SES)) f = null;
+          if (mundoDe(f) !== sesMundo(SESSAO)) f = null;
           else c = ehCpr(f) ? cpCalc(f) : calc(f);
         }
       } catch (e) {
         f = null;
       }
       if (f && ehCpr(f)) return cpMesaCard(m, f, c);
-      const eu = m.user_id === SBuser.id,
-        mestre = m.user_id === SES.mestre,
+      const eu = m.user_id === usuarioLogado.id,
+        mestre = m.user_id === SESSAO.mestre,
         pv = c ? Math.max(0, +f.pv.atual || 0) : 0,
         cd = m.card || {},
         foto = f ? f.foto : okImg(cd.foto),
-        av = c && RG_ && (eu || SES.souMestre) ? rgAvisos(f, c, m.user_id) : [],
+        av = c && RG_ && (eu || SESSAO.souMestre) ? rgAvisos(f, c, m.user_id) : [],
         alvo = c ? rgNivel(m.user_id) : null;
       return (
         `<div class="card" style="margin:0;${f && temaCor(f) ? 'border-left:4px solid ' + temaCor(f) : ''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">` +
@@ -433,7 +433,7 @@ function sesMesaLista() {
 ` +
           (`   ` +
             (f
-              ? `<div class="meta" style="margin-top:6px">${esc(classLine(f))} · ${esc((spOf(f) || {}).n || '')}</div>` +
+              ? `<div class="meta" style="margin-top:6px">${esc(classLine(f))} · ${esc((especieDe(f) || {}).n || '')}</div>` +
                 `<div class="st" style="margin-top:4px"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${pv}/${c.pv}${+f.pv.temp ? ' +' + f.pv.temp : ''}</span>` +
                 (`</div><div class="hpbar" style="margin:6px 0 0"><i style="width:${Math.min(100, (pv / Math.max(1, c.pv)) * 100)}%;background:` +
                   `${pv <= c.pv / 4 ? 'var(--acc)' : 'var(--sup)'}">`) +
@@ -457,7 +457,9 @@ function sesMesaLista() {
             (!eu && verAntigo(m.user_id)
               ? '<span style="font-size:13px;color:var(--acc);align-self:center" title="Peça para ' + 'recarregar a página">⚠ página antiga aberta</span>'
               : '') +
-            (SES.souMestre && !eu ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>` : '') +
+            (SESSAO.souMestre && !eu
+              ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`
+              : '') +
             `</div>`)) +
         `</div>`
       );
@@ -466,13 +468,13 @@ function sesMesaLista() {
 }
 /* ---------- regras da mesa: ficam no tema da sessão, que só o mestre grava ---------- */
 const rgXpTx = u => {
-  const x = rgXp(u),
+  const x = xpDe(u),
     n = xpNivel(x);
-  return `⭐ ${nMil(x)} XP${n < 20 ? ` · faltam ${nMil(XPT[n] - x)} para o nível ${n + 1}` : ''}`;
+  return `⭐ ${comMilhar(x)} XP${n < 20 ? ` · faltam ${comMilhar(XP_POR_NIVEL[n] - x)} para o nível ${n + 1}` : ''}`;
 };
 const rgHb = f => !ehSw(f) && (f.sis === 'hb' || (f.packs || []).some(p => seloDe(f.sis === '2014' ? p + '14' : p) === 'hb'));
 function rgAvisos(f, c, u) {
-  const r = rgDe(),
+  const r = regrasDaMesa(),
     o = [],
     al = rgNivel(u);
   if (!r) return o;
@@ -484,23 +486,23 @@ function rgAvisos(f, c, u) {
 }
 const rgTx = (r, k) => (RG_OP[k][1].find(x => x[0] === String(r[k])) || ['', ''])[1];
 function rgHTML() {
-  const r = rgDe(),
-    M = SES && SES.souMestre;
+  const r = regrasDaMesa(),
+    M = SESSAO && SESSAO.souMestre;
   if (!r)
-    return M && !SES.semTema
+    return M && !SESSAO.semTema
       ? '<div class="card" style="margin:14px 0 0"><div class="row" style="justify-content:space-between;gap:10px"><span>Esta ' +
           'mesa ainda não tem regras definidas.</span><button class="btn sm" data-a="rgedita">Definir ' +
           'as regras</button></div></div>'
       : '';
-  const nv = +(SES.tema.nvl || 0) || +r.nv,
+  const nv = +(SESSAO.tema.nvl || 0) || +r.nv,
     L = [
-      ['Regras', sesMundo(SES) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : rgTx(r, 'sis')],
+      ['Regras', sesMundo(SESSAO) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : rgTx(r, 'sis')],
       ['Nível', r.prog === 'xp' ? 'Por XP, a partir do ' + r.nv : r.prog === 'marcos' ? nv + ', por marcos' : 'Cada um cuida, a partir do ' + r.nv],
       ['PV ao subir', rgTx(r, 'pv')],
       ['Atributos', rgTx(r, 'atr')],
       ['Conteúdo', rgTx(r, 'hb')]
     ];
-  const eu = sesMembros.find(m => m.user_id === SBuser.id) || {};
+  const eu = sesMembros.find(m => m.user_id === usuarioLogado.id) || {};
   return (
     `<div class="card rgc"><div class="row" style="justify-content:space-between;gap:10px"><h3 style="margin:0">Regras da mesa</h3>` +
     (`<div class="row" style="gap:6px">` +
@@ -537,16 +539,16 @@ const rgLe = () => {
 /* o fundo da mesa pode ter megabytes: fv guarda a versão dele, para regra e XP não baixarem a imagem de novo */
 const temaFv = s => +((s.tema || {}).fv != null ? s.tema.fv : s.tema_v) || 0;
 async function rgGrava(p) {
-  if (!SES || !SES.souMestre) return false;
-  const S = SES,
+  if (!SESSAO || !SESSAO.souMestre) return false;
+  const S = SESSAO,
     tema = { ...(S.tema || {}), ...p, fv: temaFv(S) },
     o = { tema, tema_v: Date.now() };
-  const r = await SB.from('sessoes').update(o).eq('id', S.id);
+  const r = await SUPABASE.from('sessoes').update(o).eq('id', S.id);
   if (r && r.error) {
     sesAvisoTxt('Não foi possível salvar: ' + r.error.message);
     return false;
   }
-  if (SES !== S) return false;
+  if (SESSAO !== S) return false;
   S.tema = tema;
   S.tema_v = o.tema_v;
   mpSend('tema', {});
@@ -555,18 +557,22 @@ async function rgGrava(p) {
 }
 /* o que mudou para mim desde a última leitura */
 function rgMudou(a) {
-  if (!SES || !SBuser || SES.souMestre) return;
-  const u = SBuser.id,
-    r = rgDe();
+  if (!SESSAO || !usuarioLogado || SESSAO.souMestre) return;
+  const u = usuarioLogado.id,
+    r = regrasDaMesa();
   if (!r) return;
-  const d = r.prog === 'xp' ? rgXp(u) - a.x : 0,
+  const d = r.prog === 'xp' ? xpDe(u) - a.x : 0,
     n = rgNivel(u);
   if (d)
     sesAvisoTxt(
-      '⭐ ' + (d > 0 ? 'Você ganhou ' + nMil(d) : 'O mestre tirou ' + nMil(-d)) + ' XP.' + (a.n && n > a.n ? ' Já pode subir para o nível ' + n + '!' : '')
+      '⭐ ' +
+        (d > 0 ? 'Você ganhou ' + comMilhar(d) : 'O mestre tirou ' + comMilhar(-d)) +
+        ' XP.' +
+        (a.n && n > a.n ? ' Já pode subir para o nível ' + n + '!' : '')
     );
   else if (a.n && n > a.n) sesAvisoTxt('⭐ O mestre liberou o nível ' + n + '.');
-  if ((d || n !== a.n) && view === 'ficha' && F() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) renderFicha();
+  if ((d || n !== a.n) && view === 'ficha' && fichaAberta() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))
+    renderFicha();
 }
 function sesFichasAtualiza() {
   const lista = $('#ses-f');
@@ -583,7 +589,7 @@ function minhasMesasHTML() {
   if (sesLista === null || Date.now() - sesListaT > 60000) {
     if (Date.now() - sesListaT > 1500) setTimeout(sesListaPuxa, 0);
   }
-  const L = [...(sesLista || [])].filter(x => sesMundo(x) === modoSis()).sort((a, b) => (SES && b.id === SES.id) - (SES && a.id === SES.id)),
+  const L = [...(sesLista || [])].filter(x => sesMundo(x) === modoSis()).sort((a, b) => (SESSAO && b.id === SESSAO.id) - (SESSAO && a.id === SESSAO.id)),
     outras = (sesLista || []).length - L.length,
     nota = outras
       ? `<p class="mute" style="margin:8px 0 0;font-size:13px">Você tem ${outras} mesa${outras > 1 ? 's' : ''} de outros sistemas: troque o sistema` +
@@ -599,7 +605,7 @@ function minhasMesasHTML() {
   return (
     L.map(x => {
       const fc = x.ficha_id && fichas[x.ficha_id] && !fichas[x.ficha_id].deleted ? fichas[x.ficha_id] : null,
-        ab = !!SES && SES.id === x.id;
+        ab = !!SESSAO && SESSAO.id === x.id;
       return (
         `<div class="sesi${ab ? ' on' : ''}"><button class="sesib" data-a="sesvolta" data-v="${esc(x.id)}">` +
         `${fc ? avFicha(fc) : `<span class="av ic" aria-hidden="true">${x.souMestre ? '👑' : '🎲'}</span>`}<span` +
@@ -615,7 +621,7 @@ function minhasMesasHTML() {
 }
 const sesFichas = () =>
   Object.values(fichas)
-    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== RO_ID && f.dono === ME)
+    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== RO_ID && f.dono === meuId)
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 /* lista das mesas de que a pessoa participa: não fecha a mesa aberta, só mostra todas */
 function renderSessoes() {
@@ -628,7 +634,7 @@ function sesListaEm(el) {
     el.innerHTML = topo + ('<div class="info">Sessões funcionam no site com contas (Supabase). Nesta versão não ' + 'há banco de dados conectado.</div>');
     return;
   }
-  if (!SB || !SBuser) {
+  if (!SUPABASE || !usuarioLogado) {
     el.innerHTML =
       topo +
       conviteDaMesaHTML(
@@ -681,20 +687,20 @@ function renderSessao(soft) {
     if (!soft) renderSessoes();
     return;
   }
-  if (soft && SES && $('#mapa')) {
+  if (soft && SESSAO && $('#mapa')) {
     mpToksRender();
     return;
   }
-  if (soft && SES && sesAba === 'regras' && $('#v-sessao .alm')) return;
-  if (soft && SES && sesAba === 'diario' && $('#dia')) {
+  if (soft && SESSAO && sesAba === 'regras' && $('#v-sessao .alm')) return;
+  if (soft && SESSAO && sesAba === 'diario' && $('#dia')) {
     diaPinta();
     return;
   }
-  if (soft && SES && ($('#sesFeed') || $('#sesImgs'))) {
+  if (soft && SESSAO && ($('#sesFeed') || $('#sesImgs'))) {
     if ($('#sesFeed')) {
       $('#sesFeed').innerHTML = sesFeedHTML();
       $('#sesMesa').innerHTML = sesMesaHTML();
-      if ($('#sesRg') && !sesCpr(SES)) $('#sesRg').innerHTML = rgHTML();
+      if ($('#sesRg') && !sesCpr(SESSAO)) $('#sesRg').innerHTML = rgHTML();
     }
     if ($('#sesImgs')) $('#sesImgs').innerHTML = imgGradeHTML();
     return;
@@ -702,15 +708,15 @@ function renderSessao(soft) {
   const topo =
     `<div class="row" style="margin:18px 0 8px;align-items:center;gap:10px"><a class="btn sm ghost" href="#sessoes">← Sessões</a>` +
     `<h2 style="margin:0">Sessão</h2></div>`;
-  if (!SES || !SB || !SBuser) {
+  if (!SESSAO || !SUPABASE || !usuarioLogado) {
     $('#v-sessoes').innerHTML = '';
     sesListaEm(el);
     return;
   }
   const minhas = sesFichas();
-  const eu = sesMembros.find(m => m.user_id === SBuser.id) || {};
-  const CPM = sesCpr(SES),
-    ddM = SES.souMestre
+  const eu = sesMembros.find(m => m.user_id === usuarioLogado.id) || {};
+  const CPM = sesCpr(SESSAO),
+    ddM = SESSAO.souMestre
       ? '<details class="dd"><summary class="btn sm ghost" aria-label="Mais opções da mesa">⋯</summary><div ' +
         'class="ddm"><button class="btn sm ghost" data-a="sfxabre">🔊 Efeitos sonoros</button>' +
         (CPM ? '' : '<button class="btn sm ghost" data-a="rgedita">📜 Regras da mesa</button>') +
@@ -718,21 +724,21 @@ function renderSessao(soft) {
           'class="btn sm ghost" data-a="sesfim" style="color:var(--acc)">⛔ Encerrar a sessão</button></div></details>')
       : '',
     meuNome = (minhas.find(f => f.id === eu.ficha_id) || {}).nome;
-  const compacto = sesAba === 'mapa' && !MP.topoAb;
+  const compacto = sesAba === 'mapa' && !MAPA.topoAb;
   el.innerHTML =
     (compacto ? '' : topo) +
     (compacto
       ? `<div class="card sescomp"><a class="btn sm ghost" href="#sessoes" aria-label="Voltar para as sessões" title="Voltar para as sessões"` +
         ` style="padding:0 10px">←</a>` +
-        `<div style="min-width:0;flex:1"><div class="sn">${esc(SES.nome)}</div><div class="sc">Código <b>${esc(SES.id)}</b>` +
-        (`<span>${meuNome ? ' · ' + esc(meuNome) : ''}${SES.souMestre ? ' · mestre' : ''}</span></div></div><button class="btn sm pri" data-a="sescopia"` +
+        `<div style="min-width:0;flex:1"><div class="sn">${esc(SESSAO.nome)}</div><div class="sc">Código <b>${esc(SESSAO.id)}</b>` +
+        (`<span>${meuNome ? ' · ' + esc(meuNome) : ''}${SESSAO.souMestre ? ' · mestre' : ''}</span></div></div><button class="btn sm pri" data-a="sescopia"` +
           ` title="Copiar convite" aria-label="Copiar convite">🔗<span class="frx"> Convite</span>`) +
         (`</button><button class="btn sm ghost" data-a="sessair" title="Fecha a mesa nesta tela. Você continua membro.">Sair</button>${ddM}<button` +
           ` class="btn sm ghost" data-a="sestopo" aria-label="Mostrar detalhes da mesa" title="Mostrar detalhes (trocar personagem)">▾</button>`) +
         `</div>`
       : `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">` +
-        (`<div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código:` +
-          ` <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre ? ' · você é o mestre' : ''}</p>`) +
+        (`<div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SESSAO.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código:` +
+          ` <b style="letter-spacing:2px;color:var(--ink)">${esc(SESSAO.id)}</b>${SESSAO.souMestre ? ' · você é o mestre' : ''}</p>`) +
         `</div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button>` +
         (`<button class="btn sm ghost" data-a="sessair" title="Fecha a mesa nesta tela. Você continua membro e volta pela lista de sessões.">Sair</button>` +
           `${ddM}` +
@@ -771,7 +777,7 @@ function renderSessao(soft) {
                     `<div class="card" style="margin:0"><h3 style="margin:0 0 8px">Chat</h3>${chatBoxHTML('sesChatL')}</div>
  <div class="card" style="margin:0">` +
                     (`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>` +
-                      (SES.souMestre ? '<button class="btn sm ghost" data-a="seslimpa">Limpar</button>' : '') +
+                      (SESSAO.souMestre ? '<button class="btn sm ghost" data-a="seslimpa">Limpar</button>' : '') +
                       `</div>
 ` +
                       `  <label class="row" style="gap:8px;cursor:pointer;margin:8px 0">`) +
@@ -802,10 +808,10 @@ const ALM_IC = { d20: '🎲', sword: '⚔', bolt: '⚡', target: '🎯', heart: 
 function almEd() {
   if (almCpr()) return '24';
   if (almSw()) return '14'; // SW5e usa as regras de 2014
-  if (ALM.ed) return ALM.ed;
-  const f = SES && minhaFicha();
+  if (ALMANAQUE.ed) return ALMANAQUE.ed;
+  const f = SESSAO && minhaFicha();
   if (f) return f.sis === '2014' ? '14' : '24';
-  const n = SES ? sesMembros.filter(m => (m.ficha || {}).sis === '2014').length : 0;
+  const n = SESSAO ? sesMembros.filter(m => (m.ficha || {}).sis === '2014').length : 0;
   return n && n * 2 > sesMembros.filter(m => m.ficha).length ? '14' : '24';
 }
 function almBusca(q, ed) {
@@ -838,20 +844,20 @@ const almItem = (e, ed, ab, g) =>
 function almLista() {
   const ed = almEd(),
     L = almLe(),
-    A_ = almBusca(ALM.q, ed);
+    A_ = almBusca(ALMANAQUE.q, ed);
   if (A_)
     return A_.length
       ? `<p class="mute almn">` +
           (A_.length === 1 ? '1 regra encontrada' : A_.length + ' regras encontradas') +
           `</p>` +
-          A_.map((e, i) => almItem(e, ed, ALM.ab.has(e.i) || A_.length === 1 || (i === 0 && A_[0].bn.startsWith(semAc(ALM.q).trim())), 1)).join('')
-      : `<div class="almz"><b>Nada encontrado para “${esc(ALM.q)}”.</b><p class="mute">Tente uma palavra só, como “agarrar”, “descanso” ou “cobertura”.` +
+          A_.map((e, i) => almItem(e, ed, ALMANAQUE.ab.has(e.i) || A_.length === 1 || (i === 0 && A_[0].bn.startsWith(semAc(ALMANAQUE.q).trim())), 1)).join('')
+      : `<div class="almz"><b>Nada encontrado para “${esc(ALMANAQUE.q)}”.</b><p class="mute">Tente uma palavra só, como “agarrar”, “descanso” ou “cobertura”.` +
           ` Nomes em inglês também funcionam.</p>` +
           `</div>`;
-  const G = [...new Set(L.map(e => e.g))].filter(g => !ALM.cat || g === ALM.cat);
+  const G = [...new Set(L.map(e => e.g))].filter(g => !ALMANAQUE.cat || g === ALMANAQUE.cat);
   return G.map(g => {
     const M = L.filter(e => e.g === g);
-    return `<section class="alms"><h4>${ALM_IC[M[0].ic] || ''} ${esc(g)}</h4>${M.map(e => almItem(e, ed, ALM.ab.has(e.i))).join('')}</section>`;
+    return `<section class="alms"><h4>${ALM_IC[M[0].ic] || ''} ${esc(g)}</h4>${M.map(e => almItem(e, ed, ALMANAQUE.ab.has(e.i))).join('')}</section>`;
   }).join('');
 }
 const almTemas = () => {
@@ -859,7 +865,7 @@ const almTemas = () => {
   return [['', 'Tudo', L.length], ...[...new Set(L.map(e => e.g))].map(g => [g, g, L.filter(e => e.g === g).length])]
     .map(
       ([v, n, q]) =>
-        `<button class="${ALM.cat === v && !ALM.q ? 'on' : ''}" data-a="almcat" data-v="${esc(v)}" aria-pressed="${ALM.cat === v && !ALM.q}">` +
+        `<button class="${ALMANAQUE.cat === v && !ALMANAQUE.q ? 'on' : ''}" data-a="almcat" data-v="${esc(v)}" aria-pressed="${ALMANAQUE.cat === v && !ALMANAQUE.q}">` +
         `${esc(n)} <small>${q}</small>` +
         `</button>`
     )
@@ -873,7 +879,7 @@ const almEdHTML = () =>
         .join('');
 function almHTML() {
   return (
-    `<div class="alm"><div class="almtopo"><input type="search" class="almq" value="${esc(ALM.q)}" placeholder="` +
+    `<div class="alm"><div class="almtopo"><input type="search" class="almq" value="${esc(ALMANAQUE.q)}" placeholder="` +
     (almCpr() ? 'Buscar uma regra: esquivar, cobertura, disparo automático…' : 'Buscar uma regra: agarrar, cobertura, concentração…') +
     `"` +
     ` aria-label="Buscar uma regra" autocomplete="off">` +
@@ -891,8 +897,8 @@ function almPinta() {
 }
 function almAbre(q) {
   if (q !== undefined) {
-    ALM.q = q;
-    ALM.cat = '';
+    ALMANAQUE.q = q;
+    ALMANAQUE.cat = '';
   }
   modal(
     `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><h3 style="margin:0">📖 Almanaque de regras</h3>` +
@@ -904,10 +910,10 @@ function almAbre(q) {
 let almTm = 0;
 document.addEventListener('input', e => {
   if (!e.target.classList || !e.target.classList.contains('almq')) return;
-  ALM.q = e.target.value;
+  ALMANAQUE.q = e.target.value;
   clearTimeout(almTm);
   almTm = setTimeout(() => {
-    ALM.ab.clear();
+    ALMANAQUE.ab.clear();
     almPinta();
   }, 120);
 });
@@ -916,7 +922,7 @@ document.addEventListener(
   e => {
     const i = e.target.dataset && e.target.dataset.almi;
     if (i === undefined) return;
-    e.target.open ? ALM.ab.add(+i) : ALM.ab.delete(+i);
+    e.target.open ? ALMANAQUE.ab.add(+i) : ALMANAQUE.ab.delete(+i);
   },
   true
 );
@@ -930,23 +936,23 @@ async function imgGrande(file) {
   return u;
 }
 async function mesaFundoPuxa() {
-  if (!SES || SES.semTema) return;
+  if (!SESSAO || SESSAO.semTema) return;
   try {
-    const r = await SB.from('sessoes').select('fundo').eq('id', SES.id).maybeSingle();
-    if (!r.error && r.data) SES.fundo = r.data.fundo || null;
+    const r = await SUPABASE.from('sessoes').select('fundo').eq('id', SESSAO.id).maybeSingle();
+    if (!r.error && r.data) SESSAO.fundo = r.data.fundo || null;
   } catch (e) {}
 }
 async function mesaTemaChk() {
-  if (!SES || SES.semTema) return;
+  if (!SESSAO || SESSAO.semTema) return;
   try {
-    const r = await SB.from('sessoes').select('tema,tema_v').eq('id', SES.id).maybeSingle();
-    if (r.error || !r.data || !SES) return;
-    if (+r.data.tema_v !== +SES.tema_v) {
-      const a = { x: rgXp(SBuser.id), n: rgNivel(SBuser.id) },
-        fv = temaFv(SES);
-      SES.tema = r.data.tema || {};
-      SES.tema_v = r.data.tema_v;
-      if (temaFv(SES) !== fv) await mesaFundoPuxa();
+    const r = await SUPABASE.from('sessoes').select('tema,tema_v').eq('id', SESSAO.id).maybeSingle();
+    if (r.error || !r.data || !SESSAO) return;
+    if (+r.data.tema_v !== +SESSAO.tema_v) {
+      const a = { x: xpDe(usuarioLogado.id), n: rgNivel(usuarioLogado.id) },
+        fv = temaFv(SESSAO);
+      SESSAO.tema = r.data.tema || {};
+      SESSAO.tema_v = r.data.tema_v;
+      if (temaFv(SESSAO) !== fv) await mesaFundoPuxa();
       mesaAplica();
       rgMudou(a);
       if (view === 'sessao' && sesAba === 'mesa') renderSessao(true);
@@ -956,8 +962,8 @@ async function mesaTemaChk() {
 function mesaAplica() {
   const el = $('#v-sessao');
   let bg = $('#mesaFundo');
-  const t = (SES && SES.tema) || {},
-    on = !!(SES && view === 'sessao');
+  const t = (SESSAO && SESSAO.tema) || {},
+    on = !!(SESSAO && view === 'sessao');
   if (el) {
     if (on && t.cor) corPoe(el.style, t.cor);
     else {
@@ -965,7 +971,7 @@ function mesaAplica() {
       el.style.removeProperty('--accInk');
     }
   }
-  if (on && SES.fundo) {
+  if (on && SESSAO.fundo) {
     if (!bg) {
       bg = document.createElement('div');
       bg.id = 'mesaFundo';
@@ -973,14 +979,14 @@ function mesaAplica() {
       document.body.prepend(bg);
     }
     const e = Math.max(0, Math.min(95, t.esc === undefined ? 60 : +t.esc));
-    bg.style.backgroundImage = `linear-gradient(color-mix(in srgb,var(--bg) ${e}%,transparent),color-mix(in srgb,var(--bg) ${e}%,transparent)),url("${SES.fundo}")`;
+    bg.style.backgroundImage = `linear-gradient(color-mix(in srgb,var(--bg) ${e}%,transparent),color-mix(in srgb,var(--bg) ${e}%,transparent)),url("${SESSAO.fundo}")`;
     bg.hidden = false;
   } else if (bg) bg.hidden = true;
 }
 function mesaModalHTML() {
-  const t = (SES && SES.tema) || {},
+  const t = (SESSAO && SESSAO.tema) || {},
     cor = t.cor || '#b3263a',
-    fu = mtNovo.fundo !== undefined ? mtNovo.fundo : SES.fundo;
+    fu = mtNovo.fundo !== undefined ? mtNovo.fundo : SESSAO.fundo;
   return (
     `<h3>Personalizar mesa</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Vale para todos que estão na sessão.</p>
  <label>Cor da mesa</label>` +
@@ -1009,11 +1015,11 @@ function mesaModalHTML() {
   );
 }
 async function sesPuxaImg(ini) {
-  if (!SES || sesImgOff) return;
+  if (!SESSAO || sesImgOff) return;
   const mk = () => {
-    const q = SB.from('sessao_imagens')
+    const q = SUPABASE.from('sessao_imagens')
       .select('id,user_id,nick,legenda,mini,criada' + (sesImgSemTit ? '' : ',titulo'))
-      .eq('sessao', SES.id);
+      .eq('sessao', SESSAO.id);
     return ini ? q.order('id', { ascending: false }).limit(60) : q.gt('id', sesImgLast).order('id', { ascending: true }).limit(30);
   };
   let r;
@@ -1026,7 +1032,7 @@ async function sesPuxaImg(ini) {
   } catch (e) {
     return;
   }
-  if (!r || !SES) return;
+  if (!r || !SESSAO) return;
   if (r.error) {
     if (/sessao_imagens|relation|does not exist|schema cache/i.test(r.error.message || '')) sesImgOff = true;
     return;
@@ -1039,7 +1045,7 @@ async function sesPuxaImg(ini) {
   });
   sesImgs = sesImgs.slice(0, 120);
   if (!ini) {
-    const out = L.filter(x => x.user_id !== SBuser.id);
+    const out = L.filter(x => x.user_id !== usuarioLogado.id);
     if (out.length && !(view === 'sessao' && sesAba === 'imagens')) {
       sesImgNovas += out.length;
       if (view === 'sessao' && sesAba === 'mapa') {
@@ -1063,9 +1069,9 @@ async function sesPuxaImg(ini) {
   if (view === 'sessao') renderSessao(true);
 }
 async function imgTitCheca() {
-  if (!SES) return;
+  if (!SESSAO) return;
   try {
-    const r = await SB.from('sessao_imagens').select('id,titulo').eq('sessao', SES.id).limit(1);
+    const r = await SUPABASE.from('sessao_imagens').select('id,titulo').eq('sessao', SESSAO.id).limit(1);
     if (r && !r.error) {
       sesImgSemTit = false;
       await imgMetaAtualiza();
@@ -1074,11 +1080,11 @@ async function imgTitCheca() {
   } catch (e) {}
 }
 async function imgMetaAtualiza() {
-  if (!SES || sesImgOff || sesImgSemTit || !sesImgs.length) return;
+  if (!SESSAO || sesImgOff || sesImgSemTit || !sesImgs.length) return;
   try {
-    const r = await SB.from('sessao_imagens')
+    const r = await SUPABASE.from('sessao_imagens')
       .select('id,titulo,legenda')
-      .eq('sessao', SES.id)
+      .eq('sessao', SESSAO.id)
       .in(
         'id',
         sesImgs.map(x => +x.id)
@@ -1130,7 +1136,7 @@ function imgAbaHTML() {
       (` título" style="margin-top:12px">` +
         (sesImgSemTit
           ? `<p class="mute" style="font-size:13px;margin:6px 0 0">` +
-            (SES && SES.souMestre
+            (SESSAO && SESSAO.souMestre
               ? 'O banco ainda não tem a coluna de título: rode o arquivo <b>supabase_imagens_titulo.sql</b> ' +
                 'no Supabase. Até lá o título vai junto da legenda e a edição fica desligada.'
               : 'O mestre ainda precisa ativar os títulos no banco. Até lá o título vai junto da legenda.') +
@@ -1142,7 +1148,7 @@ function imgAbaHTML() {
   );
 }
 async function imgEnvia(files) {
-  if (!SES || !files.length) return;
+  if (!SESSAO || !files.length) return;
   const st = $('#si-st'),
     leg = ($('#si-l') || {}).value || '',
     tit = (($('#si-t') || {}).value || '').trim().slice(0, 120);
@@ -1152,9 +1158,9 @@ async function imgEnvia(files) {
       if (st) st.textContent = `Enviando ${ok + 1} de ${files.length}…`;
       const img = await imgGrande(fl),
         mini = await imgComprime(fl, 360, 0.7);
-      const r = await SB.from('sessao_imagens').insert({
-        sessao: SES.id,
-        user_id: SBuser.id,
+      const r = await SUPABASE.from('sessao_imagens').insert({
+        sessao: SESSAO.id,
+        user_id: usuarioLogado.id,
         nick: sesNick(),
         legenda:
           (sesImgSemTit && tit ? [tit + (files.length > 1 ? ' ' + (ok + 1) : ''), leg.trim()].filter(Boolean).join(' — ') : leg.trim()).slice(0, 300) || null,
@@ -1191,11 +1197,11 @@ async function imgVer(id) {
         ` style="max-width:100%;max-height:70vh;border-radius:10px;filter:blur(2px)">`) +
       (`</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap">` +
-        (x.user_id === SBuser.id || SES.souMestre
+        (x.user_id === usuarioLogado.id || SESSAO.souMestre
           ? `<button class="btn ghost" data-a="imgdel" data-v="${x.id}" style="color:var(--acc)">Apagar</button><button class="btn ghost" data-a="imged"` +
             ` data-v="${x.id}">✎ Editar título e legenda</button>`
           : '') +
-        (SES.souMestre && !SES.semTema ? `<button class="btn ghost" data-a="imgfundo" data-v="${x.id}">Usar como fundo da mesa</button>` : '') +
+        (SESSAO.souMestre && !SESSAO.semTema ? `<button class="btn ghost" data-a="imgfundo" data-v="${x.id}">Usar como fundo da mesa</button>` : '') +
         `<a` +
         ` class="btn" id="iv-d" download="imagem-sessao-${x.id}.jpg" hidden>Baixar</a>`) +
       `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
@@ -1203,7 +1209,7 @@ async function imgVer(id) {
   let u = imgCache[id];
   if (!u) {
     try {
-      const r = await SB.from('sessao_imagens').select('img').eq('id', +id).maybeSingle();
+      const r = await SUPABASE.from('sessao_imagens').select('img').eq('id', +id).maybeSingle();
       if (r.error || !r.data) throw 0;
       u = imgCache[id] = r.data.img;
     } catch (e) {
@@ -1255,9 +1261,9 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'som-v') {
-    SOM.vol = +e.target.value;
+    MUSICA.vol = +e.target.value;
     try {
-      localStorage.somVol = SOM.vol;
+      localStorage.somVol = MUSICA.vol;
     } catch (_) {}
     somVolAplica();
     return;

@@ -1,10 +1,10 @@
 function manPick(tp) {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f),
     P = manInfo(f, c);
   if (!P) return;
   const tem = new Set(f.man.k);
-  const L = MN.L.filter(x => P.disc.includes(x[1]) && x[2] <= P.max && (tp === 'p' ? x[3] === 'postura' : x[3] !== 'postura')).sort(
+  const L = MANOBRAS_DND.L.filter(x => P.disc.includes(x[1]) && x[2] <= P.max && (tp === 'p' ? x[3] === 'postura' : x[3] !== 'postura')).sort(
     (a, b) => a[2] - b[2] || a[0].localeCompare(b[0])
   );
   modal(
@@ -13,7 +13,7 @@ function manPick(tp) {
         L.map(
           x =>
             `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` +
-            (`<div><b>${esc(x[0])}</b> <span class="mute" style="font-size:13px">${x[2]}º · ${esc(MN.DISC[x[1]][0])} · ${x[3]}</span>` +
+            (`<div><b>${esc(x[0])}</b> <span class="mute" style="font-size:13px">${x[2]}º · ${esc(MANOBRAS_DND.DISC[x[1]][0])} · ${x[3]}</span>` +
               (x[4] ? `<div class="mute" style="font-size:14px">${esc(x[4])}</div>` : '') +
               `</div>` +
               (tem.has(x[0])
@@ -27,10 +27,10 @@ function manPick(tp) {
   );
 }
 function manUse(nm) {
-  const f = F(),
+  const f = fichaAberta(),
     c = calc(f),
     P = manInfo(f, c),
-    x = MN.L.find(y => y[0] === nm);
+    x = MANOBRAS_DND.L.find(y => y[0] === nm);
   if (!x || !P) return;
   const r = allRes(f, c),
     sl = r.find(y => y.id === 'manobras'),

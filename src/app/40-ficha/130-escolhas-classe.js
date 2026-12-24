@@ -28,7 +28,7 @@ function escOk(f, o) {
   if (x && x.sub && !f.classes.some(c => c.c === x.cls && x.sub.test(c.sk || ''))) return false;
   if (!o[5]) return true;
   if (f.sis === 'hb') return true;
-  return okPk(f, { pk: o[5] }, true) || okPk(f, { pk: o[5] + '14' }, true);
+  return pacoteLiberado(f, { pk: o[5] }, true) || pacoteLiberado(f, { pk: o[5] + '14' }, true);
 }
 function escOpts(f) {
   const r = [];
@@ -58,7 +58,7 @@ function escRes(f, c) {
                 ? c.pb
                 : r.max,
         rest: r.rest,
-        roll: r.roll === 'nivelArt' ? String(art || c.lvl) : r.roll === 'sab8' ? '1d8' + sg(c.m.sab) : r.roll,
+        roll: r.roll === 'nivelArt' ? String(art || c.lvl) : r.roll === 'sab8' ? '1d8' + comSinal(c.m.sab) : r.roll,
         info: r.roll === 'nivelArt' || r.roll === 'sab8' ? 'PV temporários' : undefined
       };
     })

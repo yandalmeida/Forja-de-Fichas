@@ -1,8 +1,8 @@
 /* ================= DADOS DE REGRAS (D&D 2024) ================= */
-const A = ['for', 'des', 'con', 'int', 'sab', 'car'];
-const AB = { for: 'FOR', des: 'DES', con: 'CON', int: 'INT', sab: 'SAB', car: 'CAR' };
-const AN = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'Inteligência', sab: 'Sabedoria', car: 'Carisma' };
-const SK = [
+const ATRIBUTOS = ['for', 'des', 'con', 'int', 'sab', 'car'];
+const SIGLA_DO_ATRIBUTO = { for: 'FOR', des: 'DES', con: 'CON', int: 'INT', sab: 'SAB', car: 'CAR' };
+const NOME_DO_ATRIBUTO = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'Inteligência', sab: 'Sabedoria', car: 'Carisma' };
+const PERICIAS = [
   ['acro', 'Acrobacia', 'des'],
   ['ades', 'Adestrar Animais', 'sab'],
   ['arca', 'Arcanismo', 'int'],
@@ -22,11 +22,11 @@ const SK = [
   ['reli', 'Religião', 'int'],
   ['sobr', 'Sobrevivência', 'sab']
 ];
-const SKN = Object.fromEntries(SK.map(s => [s[0], s[1]]));
-const ALLSK = SK.map(s => s[0]);
-const CL = {
+const NOME_DA_PERICIA = Object.fromEntries(PERICIAS.map(s => [s[0], s[1]]));
+const TODAS_AS_PERICIAS = PERICIAS.map(s => s[0]);
+const CLASSES = {
   barbaro: { n: 'Bárbaro', d: 12, sv: ['for', 'con'], k: 2, sk: ['ades', 'atle', 'inti', 'natu', 'perc', 'sobr'] },
-  bardo: { n: 'Bardo', d: 8, sv: ['des', 'car'], k: 3, sk: ALLSK, cast: 'full', ca: 'car' },
+  bardo: { n: 'Bardo', d: 8, sv: ['des', 'car'], k: 3, sk: TODAS_AS_PERICIAS, cast: 'full', ca: 'car' },
   bruxo: { n: 'Bruxo', d: 8, sv: ['sab', 'car'], k: 2, sk: ['arca', 'enga', 'hist', 'inti', 'inve', 'natu', 'reli'], cast: 'pact', ca: 'car' },
   clerigo: { n: 'Clérigo', d: 8, sv: ['sab', 'car'], k: 2, sk: ['hist', 'intu', 'medi', 'pers', 'reli'], cast: 'full', ca: 'sab' },
   druida: { n: 'Druida', d: 8, sv: ['int', 'sab'], k: 2, sk: ['arca', 'ades', 'intu', 'medi', 'natu', 'perc', 'reli', 'sobr'], cast: 'full', ca: 'sab' },
@@ -46,7 +46,7 @@ const CL = {
     ca: 'sab'
   }
 };
-const SP = {
+const ESPECIES = {
   aasimar: { n: 'Aasimar', m: 9 },
   anao: { n: 'Anão', m: 9, pv: 1, nota: '+1 PV por nível (Robustez Anã)' },
   draconato: { n: 'Draconato', m: 9 },
@@ -58,7 +58,7 @@ const SP = {
   orc: { n: 'Orc', m: 9 },
   tiefling: { n: 'Tiefling', m: 9 }
 };
-const BG = {
+const ANTECEDENTES = {
   acolito: { n: 'Acólito', a: ['int', 'sab', 'car'], sk: ['intu', 'reli'], t: 'Iniciado em Magia (Clérigo)' },
   andarilho: { n: 'Andarilho', a: ['des', 'sab', 'car'], sk: ['intu', 'furt'], t: 'Sortudo' },
   artesao: { n: 'Artesão', a: ['for', 'des', 'int'], sk: ['inve', 'pers'], t: 'Artífice' },
@@ -76,7 +76,7 @@ const BG = {
   sabio: { n: 'Sábio', a: ['con', 'int', 'sab'], sk: ['arca', 'hist'], t: 'Iniciado em Magia (Mago)' },
   soldado: { n: 'Soldado', a: ['for', 'des', 'con'], sk: ['atle', 'inti'], t: 'Atacante Selvagem' }
 };
-const ARM = {
+const ARMADURAS = {
   nenhuma: ['Sem armadura', 10, 'n'],
   acolchoada: ['Acolchoada', 11, 'l'],
   couro: ['Couro', 11, 'l'],
@@ -93,7 +93,7 @@ const ARM = {
   placas: ['Placas', 18, 'p']
 };
 // [nome, dado, tipo de dano, flag: f=acuidade r=distância ''=corpo a corpo]
-const WP = [
+const ARMAS_DND = [
   ['Adaga', '1d4', 'perfurante', 'f'],
   ['Azagaia', '1d6', 'perfurante', ''],
   ['Bordão', '1d6', 'concussão', ''],
@@ -180,7 +180,7 @@ const wpProps = n =>
     .split(' ')
     .filter(k => WPROPS.some(p => p[0] === k));
 const wpOpts = sel =>
-  `<option value="">Nenhuma</option>${WP.slice()
+  `<option value="">Nenhuma</option>${ARMAS_DND.slice()
     .sort((a, b) => a[0].localeCompare(b[0], 'pt'))
     .map(x => `<option value="${x[0]}"${sel === x[0] ? ' selected' : ''}>${x[0]} (${x[1]} ${x[2]})</option>`)
     .join('')}`;
@@ -197,10 +197,10 @@ const munBon = (f, w) => {
 function munPode(f, w, go) {
   if (!w.mun) return true;
   const x = munItem(f, w);
-  if (!x || (+x.q || 0) > 0 || CB.semMun) return true;
+  if (!x || (+x.q || 0) > 0 || COMBATE.semMun) return true;
   const i = f.armas.indexOf(w),
-    trava = SES && !SES.souMestre && tokDaFicha() && ecoLig(tokDaFicha()) && limOn();
-  CB.munGo = go;
+    trava = SESSAO && !SESSAO.souMestre && tokDaFicha() && ecoLig(tokDaFicha()) && limOn();
+  COMBATE.munGo = go;
   modal(
     `<h3>Sem munição</h3><p><b>${esc(w.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
       (`<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>` +
@@ -212,7 +212,7 @@ function munPode(f, w, go) {
   return false;
 }
 function munGasta(f, w) {
-  if (!w.mun || (RO && f.id === RO_ID)) return;
+  if (!w.mun || (soLeitura && f.id === RO_ID)) return;
   const x = munItem(f, w);
   if (!x || !((+x.q || 0) > 0)) return;
   x.q = +x.q - 1;
@@ -220,13 +220,13 @@ function munGasta(f, w) {
   save(f);
   const n = x.q;
   if (n <= 5) setTimeout(() => sesAvisoTxt(n ? '🎯 ' + x.n + ': resta' + (n > 1 ? 'm ' : ' ') + n + '.' : '🎯 Acabou: ' + x.n + '.'), 500);
-  if (view === 'ficha' || (typeof FR !== 'undefined' && FR.ab)) setTimeout(renderFicha, 0);
+  if (view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) setTimeout(renderFicha, 0);
 }
 /* linha na lista de ataques */
 function munLinha(f, w, i) {
   if (!usaMun(w) && !w.mun) return '';
   const x = munItem(f, w),
-    ro = RO && f.id === RO_ID;
+    ro = soLeitura && f.id === RO_ID;
   if (!x)
     return w.mun === '' || ro
       ? ''
@@ -251,7 +251,10 @@ function munLinha(f, w, i) {
 function wpInfoHTML(n, f) {
   if (!n) return 'Escolha uma arma básica para copiar dano, propriedades, alcance, proficiência e maestria.';
   const M = PROFS.MPROP[PROFS.MAEST[n]],
-    p = [...((WP.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []), ...wpProps(n).map(k => (WPROPS.find(x => x[0] === k) || [undefined, k])[1])],
+    p = [
+      ...((ARMAS_DND.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []),
+      ...wpProps(n).map(k => (WPROPS.find(x => x[0] === k) || [undefined, k])[1])
+    ],
     r = ALC_D[n] || ALC_A[n],
     tem = f && M && !!maestDe(f, n, { nome: n, base: n });
   return [
@@ -300,17 +303,17 @@ const FULL = [
 const PB_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 
 /* suplementos: subclasses, espécies, magias e itens */
-const LV = window.LIVROS;
-Object.values(LV.PACKS_SUB).forEach(P => {
+const LIVROS_DND = window.LIVROS;
+Object.values(LIVROS_DND.PACKS_SUB).forEach(P => {
   loadPack(P);
   loadPack({ ...P, id: P.id + '14', nativo2024: true });
 });
-for (const k in LV.ESP) {
-  const e = LV.ESP[k];
-  if (!e.so14 && !SP[k]) SP[k] = { n: e.n, m: e.m, nota: e.nota, pk: e.pk };
-  P14.RACAS[k] = { n: e.n, m: e.m, a: e.a14 || {}, esc: e.esc, sk: e.sk, nota: e.nota, pk: e.pk };
+for (const k in LIVROS_DND.ESP) {
+  const e = LIVROS_DND.ESP[k];
+  if (!e.so14 && !ESPECIES[k]) ESPECIES[k] = { n: e.n, m: e.m, nota: e.nota, pk: e.pk };
+  PHB_2014.RACAS[k] = { n: e.n, m: e.m, a: e.a14 || {}, esc: e.esc, sk: e.sk, nota: e.nota, pk: e.pk };
 }
-MG.add(LV.MAG);
+MAGIAS_DND.add(LIVROS_DND.MAG);
 {
   const N = {
     genasi_ar: ['10,5 m, resistência a elétrico, Toque Chocante, Queda Suave e Levitação', 'Respiração infinita e Levitação inata'],
@@ -331,37 +334,37 @@ MG.add(LV.MAG);
     ]
   };
   for (const k in N) {
-    SP[k].nota = N[k][0];
-    P14.RACAS[k].nota = N[k][1];
+    ESPECIES[k].nota = N[k][0];
+    PHB_2014.RACAS[k].nota = N[k][1];
   }
-  SP.genasi_ar.m = 10.5;
+  ESPECIES.genasi_ar.m = 10.5;
   ['genasi_agua', 'tritao'].forEach(k => {
-    SP[k].mov = { nado: 9 };
-    P14.RACAS[k].mov = { nado: 9 };
+    ESPECIES[k].mov = { nado: 9 };
+    PHB_2014.RACAS[k].mov = { nado: 9 };
   });
 }
 {
   const L5 = window.LIVROS5;
   for (const k in L5.ESP) {
     const e = L5.ESP[k];
-    SP[k] = { n: e.n, m: e.m, nota: e.nota, pk: e.pk };
-    P14.RACAS[k] = { n: e.n, m: e.m, a: e.a14 || {}, nota: e.nota, pk: e.pk };
+    ESPECIES[k] = { n: e.n, m: e.m, nota: e.nota, pk: e.pk };
+    PHB_2014.RACAS[k] = { n: e.n, m: e.m, a: e.a14 || {}, nota: e.nota, pk: e.pk };
   }
   for (const k in window.LIVROS7.TAL) {
     const t = window.LIVROS7.TAL[k];
-    TL.T[k] = { cat: 'geral', ...t };
-    TL.T[k + '_14'] = { cat: 'geral', ...t, pk: 'tb14' };
+    TALENTOS_E_ITENS.T[k] = { cat: 'geral', ...t };
+    TALENTOS_E_ITENS.T[k + '_14'] = { cat: 'geral', ...t, pk: 'tb14' };
   }
   for (const k in L5.TAL) {
     const t = L5.TAL[k];
-    TL.T[k] = { ...t };
-    TL.T[k + '_14'] = { ...t, pk: t.pk + '14' };
+    TALENTOS_E_ITENS.T[k] = { ...t };
+    TALENTOS_E_ITENS.T[k + '_14'] = { ...t, pk: t.pk + '14' };
   }
   loadPack({ id: 'ar', sub: L5.SUB });
   loadPack(window.LIVROS6);
   loadPack({ ...window.LIVROS6, id: 'na14', nativo2024: true });
   loadPack({ id: 'ar14', nativo2024: true, sub: L5.SUB });
-  for (const k in L5.POC) TL.I['m_pm_' + k] = { ...L5.POC[k], cat: 'Mágico', pk: 'pm', fx: null, cargas: 0 };
+  for (const k in L5.POC) TALENTOS_E_ITENS.I['m_pm_' + k] = { ...L5.POC[k], cat: 'Mágico', pk: 'pm', fx: null, cargas: 0 };
 }
 {
   const L2 = window.LIVROS2;
@@ -379,7 +382,7 @@ MG.add(LV.MAG);
     };
   for (const k in CLS2) {
     const c = CLS2[k];
-    CL[k] = {
+    CLASSES[k] = {
       n: c.n,
       d: c.d,
       sv: c.sv,
@@ -394,31 +397,31 @@ MG.add(LV.MAG);
       prest: c.prest,
       max: c.max
     };
-    P14.SUBNV[k] = (window.SUBNV_X || {})[k] || 3;
-    R.FEAT[k] = c.f;
-    P14.FEAT[k] = c.f;
+    PHB_2014.SUBNV[k] = (window.SUBNV_X || {})[k] || 3;
+    REGRAS_DND.FEAT[k] = c.f;
+    PHB_2014.FEAT[k] = c.f;
     if (c.sub) {
       loadPack({ id: c.pk, nativo2024: true, sub: { [k]: c.sub } });
       loadPack({ id: c.pk + '14', nativo2024: true, sub: { [k]: c.sub } });
     }
   }
-  MG.add(L3.MAG);
+  MAGIAS_DND.add(L3.MAG);
   L3.MAG.forEach(x => {
-    const s = MG.porNome[x[0].toLowerCase()];
+    const s = MAGIAS_DND.porNome[x[0].toLowerCase()];
     if (s) s.cl = ['ninja'];
   });
   window.ARTIF.LISTA.forEach(n => {
-    const s = MG.porNome[n.toLowerCase()];
+    const s = MAGIAS_DND.porNome[n.toLowerCase()];
     if (s && !s.cl.includes('artifice')) s.cl.push('artifice');
   });
   L3.XAMA.forEach(n => {
-    const s = MG.porNome[n.toLowerCase()];
+    const s = MAGIAS_DND.porNome[n.toLowerCase()];
     if (s && !s.cl.includes('xama')) s.cl.push('xama');
   });
   for (const k in L2.TAL) {
     const t = L2.TAL[k];
-    TL.T[k] = { ...t };
-    if (t.pk === 'xge' || t.pk === 'vrgr') TL.T[k + '_14'] = { ...t, pk: t.pk + '14' };
+    TALENTOS_E_ITENS.T[k] = { ...t };
+    if (t.pk === 'xge' || t.pk === 'vrgr') TALENTOS_E_ITENS.T[k + '_14'] = { ...t, pk: t.pk + '14' };
   }
 }
 {
@@ -438,50 +441,50 @@ MG.add(LV.MAG);
   for (const k in C.RACAS) {
     const e = C.RACAS[k],
       b = { n: e.n, m: e.m, nota: e.nota, pk: e.pk, mov: e.mov, ...(e.skF ? { skF: e.skF } : {}) };
-    if (e.v !== '24') P14.RACAS[k] = { ...b, a: e.a || {}, esc: e.esc, sk: e.sk, ex: e.ex, talento: e.talento };
-    if (e.v !== '14') SP[k] = { ...b, ex: e.ex || (e.sk ? { k: e.sk.length, of: e.sk } : undefined) };
+    if (e.v !== '24') PHB_2014.RACAS[k] = { ...b, a: e.a || {}, esc: e.esc, sk: e.sk, ex: e.ex, talento: e.talento };
+    if (e.v !== '14') ESPECIES[k] = { ...b, ex: e.ex || (e.sk ? { k: e.sk.length, of: e.sk } : undefined) };
     window.TRACOS[k] = typeof e.t.esc === 'string' ? { ...e.t, esc: { lab: 'Ancestral dracônico', op: TP[e.t.esc] } } : e.t;
   }
   for (const k in C.TAL) {
     const [n, cat, pk, a, r, x] = C.TAL[k],
       t = { n, cat, pk, r, ...(a ? { a: a === '*' ? 'todos' : [...a].map(q => LT[q]) } : {}), ...x };
-    TL.T[k] = t;
-    if (!OF24.includes(pk)) TL.T[k + '_14'] = { ...t, pk: pk + '14' };
+    TALENTOS_E_ITENS.T[k] = t;
+    if (!PACOTES_2024.includes(pk)) TALENTOS_E_ITENS.T[k + '_14'] = { ...t, pk: pk + '14' };
   }
   for (const k in C.BG24) {
     const [n, pk, a, sk, tk, fe, armas, it, po, nt] = C.BG24[k];
-    BG[k] = { n, a, sk, t: TL.T[tk].n + (nt ? '. ' + nt : ''), pk };
-    TL.BGTAL[k] = tk;
+    ANTECEDENTES[k] = { n, a, sk, t: TALENTOS_E_ITENS.T[tk].n + (nt ? '. ' + nt : ''), pk };
+    TALENTOS_E_ITENS.BGTAL[k] = tk;
     PROFS.BGX['2024'][k] = { ...(/^[A-Z]/.test(fe) ? { esc: { q: 1, de: fe } } : { fixo: [fe] }), armas, it, po };
   }
   for (const k in C.BG14) {
     const [n, pk, sk, x, c, o] = C.BG14[k];
-    P14.BGS[k] = { n, sk, pk: pk === 'phb14' ? undefined : pk, r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c + '. ') + (o || '') };
+    PHB_2014.BGS[k] = { n, sk, pk: pk === 'phb14' ? undefined : pk, r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c + '. ') + (o || '') };
     PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: 1, de: x.esc } : undefined, it: [['Roupas comuns', 1, 1.5]], po: x.po };
   }
 }
 const optsCl = (o, sel, semPrest) =>
   optsSelo(
-    Object.entries(CL).filter(([k, v]) => (spOk(o, v) && !(semPrest && v.prest)) || k === sel),
+    Object.entries(CLASSES).filter(([k, v]) => (especieLiberada(o, v) && !(semPrest && v.prest)) || k === sel),
     sel,
     o
   );
 {
-  const nomes = new Set(Object.values(LV.ITM).map(v => v.n.toLowerCase()));
-  for (const k in TL.I) {
-    const v = TL.I[k];
+  const nomes = new Set(Object.values(LIVROS_DND.ITM).map(v => v.n.toLowerCase()));
+  for (const k in TALENTOS_E_ITENS.I) {
+    const v = TALENTOS_E_ITENS.I[k];
     if (v.cat === 'Mágico' && nomes.has(v.n.toLowerCase())) v.oculto = 1;
   }
   for (const k in window.LIVROS4.ALQ) {
     const v = window.LIVROS4.ALQ[k];
-    TL.I[k] = { ...v, cat: 'Alquímico', pk: 'alq' };
+    TALENTOS_E_ITENS.I[k] = { ...v, cat: 'Alquímico', pk: 'alq' };
   }
-  for (const k in LV.ITM) {
-    const v = LV.ITM[k];
-    TL.I['m_' + k] = { ...v, cat: 'Mágico', pk: v.pk || 'dmg', fx: v.fx || null, cargas: v.cargas || 0 };
+  for (const k in LIVROS_DND.ITM) {
+    const v = LIVROS_DND.ITM[k];
+    TALENTOS_E_ITENS.I['m_' + k] = { ...v, cat: 'Mágico', pk: v.pk || 'dmg', fx: v.fx || null, cargas: v.cargas || 0 };
   }
 }
-const spOk = (o, v) =>
+const especieLiberada = (o, v) =>
   ehSw(o)
     ? ehPacoteSw(v.pk) && allowed(o).has(v.pk)
     : ehPacoteSw(v.pk)
@@ -489,7 +492,7 @@ const spOk = (o, v) =>
       : !v.pk || v.pk === 'hb' || (o && o.sis === 'hb') || ((o && o.packs) || []).includes(v.pk);
 const optsSp = (o, sel) =>
   optsSelo(
-    Object.entries(SPT(o)).filter(([k, v]) => spOk(o, v) || k === sel),
+    Object.entries(especiesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
     sel,
     o
   );

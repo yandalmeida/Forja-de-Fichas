@@ -86,6 +86,6 @@ const areaAuto = () => {
 };
 
 function aoeMeuTok() {
-  return [...MP.toks.values()].find(t => t.membro === SBuser.id) || null;
+  return [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id) || null;
 }
 const RX_CANTO = /^(bola de fogo|chuva de meteoro)/i;

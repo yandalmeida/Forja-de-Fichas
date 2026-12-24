@@ -1,5 +1,5 @@
 /* ================= OFICINA DO CYBERPUNK =================
-   Tela da Oficina no modo Cyberpunk (armas, armaduras, cyberware, itens, quickhacks, tokens e PNJs). As criações ficam em HB
+   Tela da Oficina no modo Cyberpunk (armas, armaduras, cyberware, itens, quickhacks, tokens e PNJs). As criações ficam em CRIACOES
    (tipos cpr_*) e entram no catálogo pelo cpHbInject, que continua no app porque roda ao carregar. Este módulo é baixado
    na primeira vez que a Oficina abre no modo Cyberpunk (no app fica cpOficina, que chama este módulo). */
 const CPO_TIPOS = {
@@ -121,7 +121,7 @@ function cpoForm(o) {
   if (o.tipo !== 'cpr_armd') c += `<label class="cpofull">Descrição<textarea id="cpo-tx" style="min-height:90px">${v('tx')}</textarea></label>`;
   return (
     `<div class="card cpoed"><h3>` +
-    (o.id && HB[o.id] ? 'Editar' : o.tipo === 'cpr_item' || o.tipo === 'cpr_qh' || o.tipo === 'cpr_pnj' ? 'Novo' : 'Nova') +
+    (o.id && CRIACOES[o.id] ? 'Editar' : o.tipo === 'cpr_item' || o.tipo === 'cpr_qh' || o.tipo === 'cpr_pnj' ? 'Novo' : 'Nova') +
     ` ${o.tipo === 'cpr_pnj' ? 'PNJ' : CPO_TIPOS[o.tipo][0].toLowerCase()}</h3><div class="cpof">${c}</div><div class="row" style="gap:8px;margin-top:12px">` +
     `<button class="btn pri" data-a="cpoSalva">Salvar</button><button class="btn ghost" data-a="cpoFecha">Cancelar</button>` +
     `</div></div>`
@@ -130,10 +130,10 @@ function cpoForm(o) {
 function cpOficina() {
   const el = $('#v-oficina'),
     T = CPO_TIPOS[telaDaOficina.t],
-    L = Object.values(HB)
+    L = Object.values(CRIACOES)
       .filter(o => o && !o.deleted && o.tipo === telaDaOficina.t)
       .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))),
-    qt = k => Object.values(HB).filter(o => o && !o.deleted && o.tipo === k).length;
+    qt = k => Object.values(CRIACOES).filter(o => o && !o.deleted && o.tipo === k).length;
   /* tema: bancada de um Tech de Night City (planta azul, faixa de perigo, gavetas de ferramenta) */
   el.innerHTML =
     `<div class="cpofi"><section class="sum"><div><p class="cpofi-selo">// bancada do tech · night city</p>` +
@@ -215,7 +215,7 @@ Object.assign(act, {
     if (i) i.focus();
   },
   cpoEdita(b) {
-    const o = HB[b.dataset.id];
+    const o = CRIACOES[b.dataset.id];
     if (!o) return;
     cpoPodeLargar(() => {
       telaDaOficina.ed = clone(o);
@@ -239,8 +239,8 @@ Object.assign(act, {
       show({ label: 'Oficina', total: '✋', det: 'Dê um nome antes de salvar.' });
       return;
     }
-    const id = o.id && HB[o.id] ? o.id : uid(),
-      n = { ...(HB[id] || {}), id, tipo: o.tipo, nome, updatedAt: Date.now() };
+    const id = o.id && CRIACOES[o.id] ? o.id : uid(),
+      n = { ...(CRIACOES[id] || {}), id, tipo: o.tipo, nome, updatedAt: Date.now() };
     delete n.deleted;
     [
       'dano',
@@ -282,7 +282,7 @@ Object.assign(act, {
           tags: (g('w' + i + 'g') || '').trim().slice(0, 200)
         }))
         .filter(w => w.n);
-    HB[id] = n;
+    CRIACOES[id] = n;
     persistHB();
     pushHB(id);
     injectHB();
@@ -295,7 +295,7 @@ Object.assign(act, {
     });
   },
   cpoApaga(b) {
-    const o = HB[b.dataset.id];
+    const o = CRIACOES[b.dataset.id];
     if (!o) return;
     cpConfirma(
       'Apagar “' + (o.nome || '') + '”? Fichas que já usam continuam com a cópia delas.',

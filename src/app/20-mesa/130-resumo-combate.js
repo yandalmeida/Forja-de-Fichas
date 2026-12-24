@@ -29,7 +29,7 @@ function svOpc(f, c, at, r, ja) {
     };
   let z;
   if ((z = res(/^Indomável/i))) {
-    const b = v14 ? 0 : nvCl(f, 'guerreiro');
+    const b = v14 ? 0 : nivelNaClasse(f, 'guerreiro');
     de('Indomável', 'rola de novo' + (b ? ' e soma ' + b : '') + ' · vale o novo resultado · ' + (z.max - (+(f.res || {})[z.id] || 0)) + ' uso(s)', {
       res: z.id,
       de_novo: 1,
@@ -39,11 +39,15 @@ function svOpc(f, c, at, r, ja) {
   if ((v14 ? tem(/^Alma de Diamante$/i) : tem(/^Sobrevivente Disciplinado$/i)) && (z = res(/^Pontos de (Ki|Foco)/i)))
     de(v14 ? 'Alma de Diamante' : 'Sobrevivente Disciplinado', 'rola de novo · gasta 1 ponto · vale o novo resultado', { res: z.id, de_novo: 1 });
   if ((f.dmgX || {}).furia && tem(/^Foco Fanático$/i) && rx.fanat !== (+(f.res || {}).furia || 0))
-    de('Foco Fanático', 'rola de novo' + (v14 ? '' : ' e soma ' + (nvCl(f, 'barbaro') >= 16 ? 4 : nvCl(f, 'barbaro') >= 9 ? 3 : 2)) + ' · 1× por fúria', {
-      rx: ['fanat', +(f.res || {}).furia || 0],
-      de_novo: 1,
-      b: v14 ? 0 : nvCl(f, 'barbaro') >= 16 ? 4 : nvCl(f, 'barbaro') >= 9 ? 3 : 2
-    });
+    de(
+      'Foco Fanático',
+      'rola de novo' + (v14 ? '' : ' e soma ' + (nivelNaClasse(f, 'barbaro') >= 16 ? 4 : nivelNaClasse(f, 'barbaro') >= 9 ? 3 : 2)) + ' · 1× por fúria',
+      {
+        rx: ['fanat', +(f.res || {}).furia || 0],
+        de_novo: 1,
+        b: v14 ? 0 : nivelNaClasse(f, 'barbaro') >= 16 ? 4 : nivelNaClasse(f, 'barbaro') >= 9 ? 3 : 2
+      }
+    );
   if (tem(/^Sorte do (Sombrio|Próprio Obscuro)$/i) && (+rx.sombrio || 0) < (v14 ? 1 : Math.max(1, c.m.car)) && r.tot + 10 >= r.cd)
     de('Sorte do Sombrio', 'soma 1d10 ao total ' + r.tot, { rx: ['sombrio', (+rx.sombrio || 0) + 1], soma: '1d10' });
   // Sortudo: em 2014 rola mais um d20 depois de ver; em 2024 dá vantagem (na prática, o mesmo: mais um d20, vale o maior)

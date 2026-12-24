@@ -2,7 +2,7 @@
    sobre a pasta inteira): uma provisória por função do módulo que alguém de fora chama, no mesmo formato.
    A maior parte da mesa virtual é o módulo src/mod/mesa, baixado só quando alguém entra numa mesa (ou com calma, alguns segundos depois da primeira tela).
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
-   Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (sem SES (fora de uma mesa) e sem TV), as que não estão em
+   Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (sem SESSAO (fora de uma mesa) e sem TV), as que não estão em
    MESA_SEMPRE não fazem nada. */
 const MESA_SEMPRE = new Set(['renderSessoes', 'renderSessao', 'sesAbrir', 'verMembro', 'tvLiga', 'sesPuxaMembros', 'tkaPinta']);
 let mesaCarregando = null;
@@ -317,7 +317,7 @@ else aoIniciar(() => emSegundoPlano(carregaMesa, 3000, precisaDaMesa));
 function mesaChama(nome, args) {
   // as de entrada devolvem a promessa: quem chama pode esperar
   if (MESA_SEMPRE.has(nome)) return carregaMesa().then(() => window[nome](...args));
-  if (SES || TV) carregaMesa().then(() => window[nome](...args));
+  if (SESSAO || TV) carregaMesa().then(() => window[nome](...args));
   return undefined;
 }
 function acAbre(...a) {
@@ -695,8 +695,8 @@ function tpBoxHTML(...a) {
 function tpRender(...a) {
   return mesaChama('tpRender', a);
 }
-function tps(...a) {
-  return mesaChama('tps', a);
+function passagensDoMapa(...a) {
+  return mesaChama('passagensDoMapa', a);
 }
 function tvLiga(...a) {
   return mesaChama('tvLiga', a);
@@ -716,4 +716,4 @@ function verMembro(...a) {
 function zonaVigia(...a) {
   return mesaChama('zonaVigia', a);
 }
-/* exported carregaMesa, acAbre, acQuem, ajudaFaz, alvoSet, andGrava, andModal, andares, animarObjetosHTML, aoeIniciar, atkAviso, atkInfo, atkReage, auraDados, auraFontes, auraPerto, auraPub, auraRaio, auraSvBonus, cbReacUsada, cbVezNome, cenasModalHTML, chatEnvia, cmOpc, cmPode, companheiroCria, companheiroHTML, concMinha, conjReage, corcelCria, cruzaMuro, dFeito, dFeitoAdd, danoAplica, danoDe, divPo, dsfAplica, dsfPinta, ecoTemAc, efDanoMuda, efDesvia, efPoe, efRevida, efTira, empurra, encAbre, fxCores, fxPlay, grpSem, imgGradeHTML, imgVer, iniAvanca, iniModo, iniRender, iniTira, invCria, mesaAplica, moApaga, moCarrega, moPode, moSalva, moVarios, monAntes, monMulti, monVolta, montPode, mpCarregaMeta, mpCarregaToks, mpCentro, mpDadosSalva, mpFerrFecha, mpFloat, mpFogTapa, mpGradeBoxHTML, mpMapaModalHTML, mpMundo, mpNovoTok, mpPingFx, mpRender, mpSelRender, mpSend, mpSnap, mpSubFecha, mpToksRender, mpTrocaImg, mpUnsub, mselRender, mtTxt, nAtaques, nickMembro, oaRecebe, obVolta, paraDe, recMarca, renderSessao, renderSessaoBar, renderSessoes, rgGrava, rgLe, rpDono, rpManda, rpPede, rsDesfaz, rsReg, saqueModalHTML, saques, sconcRola, sesAbrir, sesCodigo, sesDock, sesFichasAtualiza, sesPublica, sesPuxaMembros, sfxFecha, sfxPara, sqItensTxt, sqPegos, sqRecebeModal, svCon, svPedir, temRecarga, tkaPinta, tokCols, tokMonCria, tpBoxHTML, tpRender, tps, tvLiga, tvManda, usaEsc, vanAtk, verMembro, zonaVigia */
+/* exported carregaMesa, acAbre, acQuem, ajudaFaz, alvoSet, andGrava, andModal, andares, animarObjetosHTML, aoeIniciar, atkAviso, atkInfo, atkReage, auraDados, auraFontes, auraPerto, auraPub, auraRaio, auraSvBonus, cbReacUsada, cbVezNome, cenasModalHTML, chatEnvia, cmOpc, cmPode, companheiroCria, companheiroHTML, concMinha, conjReage, corcelCria, cruzaMuro, dFeito, dFeitoAdd, danoAplica, danoDe, divPo, dsfAplica, dsfPinta, ecoTemAc, efDanoMuda, efDesvia, efPoe, efRevida, efTira, empurra, encAbre, fxCores, fxPlay, grpSem, imgGradeHTML, imgVer, iniAvanca, iniModo, iniRender, iniTira, invCria, mesaAplica, moApaga, moCarrega, moPode, moSalva, moVarios, monAntes, monMulti, monVolta, montPode, mpCarregaMeta, mpCarregaToks, mpCentro, mpDadosSalva, mpFerrFecha, mpFloat, mpFogTapa, mpGradeBoxHTML, mpMapaModalHTML, mpMundo, mpNovoTok, mpPingFx, mpRender, mpSelRender, mpSend, mpSnap, mpSubFecha, mpToksRender, mpTrocaImg, mpUnsub, mselRender, mtTxt, nAtaques, nickMembro, oaRecebe, obVolta, paraDe, recMarca, renderSessao, renderSessaoBar, renderSessoes, rgGrava, rgLe, rpDono, rpManda, rpPede, rsDesfaz, rsReg, saqueModalHTML, saques, sconcRola, sesAbrir, sesCodigo, sesDock, sesFichasAtualiza, sesPublica, sesPuxaMembros, sfxFecha, sfxPara, sqItensTxt, sqPegos, sqRecebeModal, svCon, svPedir, temRecarga, tkaPinta, tokCols, tokMonCria, tpBoxHTML, tpRender, passagensDoMapa, tvLiga, tvManda, usaEsc, vanAtk, verMembro, zonaVigia */

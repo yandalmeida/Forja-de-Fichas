@@ -34,34 +34,34 @@ with sync_playwright() as p:
     W=lambda n=500:P.wait_for_timeout(n)
     for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
     W(900)
-    ok('mapa com 3 tokens nos dois',E(G,'MP.toks.size')==3 and E(P,'MP.toks.size')==3,(E(G,'MP.toks.size'),E(P,'MP.toks.size')))
+    ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'nAtaques(minhaFicha())')==2)
     # combate: Lia 20, Orc 10, Goblin 5
     E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     E(G,"moSalva({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
-    ok('vez da jogadora',E(P,'cbMinhaVez()')); E(P,"MP.iniAb=true;iniRender()"); E(G,"MP.iniAb=true;iniRender()")
+    ok('vez da jogadora',E(P,'cbMinhaVez()')); E(P,"MAPA.iniAb=true;iniRender()"); E(G,"MAPA.iniAb=true;iniRender()")
     ok('painel de acoes',P.locator('.ecob').count()==1 and G.locator('.ecob').count()==1)
     import time
     [g.evaluate('()=>{window.__lat=120}') for g in (G,P)]
     # (0) simulador: escritas simultaneas em colunas diferentes se perdem?
     perd=0
     for k in range(25):
-        G.evaluate("k=>{window.__q=window.__ev(`SB.from('sessao_tokens').update({cor:'c${k}'}).eq('id','tG').then(()=>0)`)}",k);P.evaluate("k=>{window.__q=window.__ev(`SB.from('sessao_tokens').update({nome:'n${k}'}).eq('id','tG').then(()=>0)`)}",k);G.wait_for_timeout(330)
+        G.evaluate("k=>{window.__q=window.__ev(`SUPABASE.from('sessao_tokens').update({cor:'c${k}'}).eq('id','tG').then(()=>0)`)}",k);P.evaluate("k=>{window.__q=window.__ev(`SUPABASE.from('sessao_tokens').update({nome:'n${k}'}).eq('id','tG').then(()=>0)`)}",k);G.wait_for_timeout(330)
         r=G.evaluate("()=>{const x=JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tG');return[x.cor,x.nome]}");perd+=r!=[f'c{k}',f'n{k}']
     ok('simulador nao perde escritas',perd<=1,perd)
     # (1) eco de dados com posicao antiga
-    r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MP.toks.get('tA');const X=300+k*7;ecoSet(t,{mv:k});t.x=X;movGrava(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MP.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)
+    r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');const X=300+k*7;ecoSet(t,{mv:k});t.x=X;movGrava(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MAPA.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)
     # (2) objeto orfao
-    r=E(P,"""(async()=>{let n=0;for(let k=0;k<15;k++){const t=MP.toks.get('tA');movGrava(t);await new Promise(r=>setTimeout(r,350));mpDadosSalva(t,{zz:k});if((MP.toks.get('tA').dados||{}).zz!==k)n++;await new Promise(r=>setTimeout(r,350))}return n})()""");ok('mudanca logo apos outra nao se perde',r==0,r)
+    r=E(P,"""(async()=>{let n=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');movGrava(t);await new Promise(r=>setTimeout(r,350));mpDadosSalva(t,{zz:k});if((MAPA.toks.get('tA').dados||{}).zz!==k)n++;await new Promise(r=>setTimeout(r,350))}return n})()""");ok('mudanca logo apos outra nao se perde',r==0,r)
     # (3) dois clientes mudam dados diferentes ao mesmo tempo
     n=0
     for k in range(20):
-        G.evaluate("k=>{window.__ev(`mpDadosSalva(MP.toks.get('tA'),{aG:${k}})`);return 0}",k);P.evaluate("k=>{window.__ev(`mpDadosSalva(MP.toks.get('tA'),{aP:${k}})`);return 0}",k);G.wait_for_timeout(500)
+        G.evaluate("k=>{window.__ev(`mpDadosSalva(MAPA.toks.get('tA'),{aG:${k}})`);return 0}",k);P.evaluate("k=>{window.__ev(`mpDadosSalva(MAPA.toks.get('tA'),{aP:${k}})`);return 0}",k);G.wait_for_timeout(500)
         d=G.evaluate("()=>JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tA').dados");n+=not(d.get('aG')==k and d.get('aP')==k)
     ok('duas pessoas ao mesmo tempo',n==0,n)
     n=0
     for k in range(20):
-        for g,q in((G,'aG'),(P,'aP')): g.evaluate("([q,k])=>{const t=Date.now();setTimeout(()=>window.__ev(`mpDadosSalva(MP.toks.get('tA'),{${q}:${k}})`),Math.ceil(t/200)*200+200-t);return 0}",[q,100+k])
+        for g,q in((G,'aG'),(P,'aP')): g.evaluate("([q,k])=>{const t=Date.now();setTimeout(()=>window.__ev(`mpDadosSalva(MAPA.toks.get('tA'),{${q}:${k}})`),Math.ceil(t/200)*200+200-t);return 0}",[q,100+k])
         G.wait_for_timeout(700)
         d=G.evaluate("()=>JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tA').dados");n+=not(d.get('aG')==100+k and d.get('aP')==100+k)
     ok('no mesmo instante',n==0,n)

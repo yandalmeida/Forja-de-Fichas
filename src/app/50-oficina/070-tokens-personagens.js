@@ -2,7 +2,7 @@
 /* só os personagens do sistema aberto: no D&D não aparecem as fichas de SW5e (e vice-versa); o Cyberpunk tem a lista dele */
 function personagensDoToken() {
   return Object.values(fichas)
-    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== RO_ID && (ME ? f.dono === ME : !f.dono))
+    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== RO_ID && (meuId ? f.dono === meuId : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
 function ftokHTML(semBiblioteca) {
@@ -17,7 +17,7 @@ function ftokHTML(semBiblioteca) {
           `<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">` +
           `${tokPrevHTML(f, 64)}${f.tokImg2 ? tokPrevHTML(f, 40, f.tokImg2) : ''}<div` +
           ` style="min-width:0">` +
-          (`<b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(spOf(f).n || '')} · ` +
+          (`<b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(especieDe(f).n || '')} · ` +
             (f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem') +
             ((f.tokPv || []).filter(x => x.img).length ? ' · ' + (f.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : '') +
             (f.tokAnel && f.tokAnel.e && f.tokAnel.e !== 'solido'
@@ -147,5 +147,5 @@ function ftokSet(id, fn) {
   if ($('#ftokEd')) modal(ftokEdHTML(id));
   else if ($('#cpTokEd')) modal(cpTokEdHTML(id));
   else if ($('#fichaTamEd')) modal(tamanhoDoPersonagemHTML(id));
-  if (view === 'ficha' && F() === f) renderFicha();
+  if (view === 'ficha' && fichaAberta() === f) renderFicha();
 }

@@ -1,5 +1,5 @@
 /* ================= SW5e: TELA INICIAL =================
-   O modo SW5e (PF.sis='sw5e') usa o motor do D&D com outro conteúdo (veja SISTEMAS em 10-nucleo/070-sistema-regras.js).
+   O modo SW5e (PERFIL.sis='sw5e') usa o motor do D&D com outro conteúdo (veja SISTEMAS em 10-nucleo/070-sistema-regras.js).
    Aqui fica o que é só dele na tela inicial:
    - o céu do canvas #swfundo: estrelas que cintilam e, num 20 natural, o salto para o hiperespaço;
    - o d20 holográfico (#swholo), que rola com um toque;
@@ -137,7 +137,7 @@ function holoRola() {
   const botao = $('#swholo'),
     numero = $('#swn');
   if (!botao || !numero) return;
-  const resultado = rnd(20),
+  const resultado = sorteiaFace(20),
     calmo = brQuieto();
   HOLO.rolando = true;
   clearTimeout(HOLO.limpa);
@@ -149,7 +149,7 @@ function holoRola() {
   const troca = calmo
     ? 0
     : setInterval(() => {
-        numero.textContent = rnd(20);
+        numero.textContent = sorteiaFace(20);
       }, 70);
   setTimeout(
     () => {

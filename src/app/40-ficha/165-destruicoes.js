@@ -52,7 +52,7 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
 
 /* depois de escolhida: concentração, ação bônus e o efeito nos alvos */
 function destruicaoAplica(o, escolha, src, alvos) {
-  const f = F();
+  const f = fichaAberta();
   const efeito = destruicaoDe(o.n);
   if (!f || !efeito) return;
   const def = spDef(f, o.n) || {};

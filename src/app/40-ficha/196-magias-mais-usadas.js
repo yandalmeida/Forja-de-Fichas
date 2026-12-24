@@ -8,15 +8,15 @@
 function auxilioAoConjurar(f, sp, circulo) {
   if (!f || !sp || !/^aux[ií]lio$/i.test(String(sp.nome || '').trim())) return;
   const valor = 5 * Math.max(1, (+circulo || 2) - 1);
-  const eu = SES && tokDaFicha();
+  const eu = SESSAO && tokDaFicha();
   if (!eu) {
     if (auxilioNaFicha(f, valor) && view === 'ficha') renderFicha();
     return toast2('Auxílio: +' + valor + ' PV máximos e atuais em você. Na mesa, marque até 3 criaturas antes de conjurar.');
   }
-  const marcados = [...MP.alvos].filter(id => MP.toks.has(id)).slice(0, 3);
+  const marcados = [...MAPA.alvos].filter(id => MAPA.toks.has(id)).slice(0, 3);
   const quem = marcados.length ? marcados : [eu.id];
   condPede(quem, [], 'Auxílio', { src: eu.id, aux: valor });
-  sesAvisoTxt('✨ Auxílio: +' + valor + ' PV máximos e atuais para ' + esc(quem.map(id => nomeVisto(MP.toks.get(id))).join(', ')) + '.');
+  sesAvisoTxt('✨ Auxílio: +' + valor + ' PV máximos e atuais para ' + esc(quem.map(id => nomeVisto(MAPA.toks.get(id))).join(', ')) + '.');
 }
 
 /* sobe o máximo e os PV atuais da ficha; um Auxílio maior substitui o menor (não somam) */
@@ -32,8 +32,8 @@ function auxilioNaFicha(f, valor) {
 /* no aparelho de quem controla o token (efPoe, mod/mesa/060, quando o efeito traz aux) */
 function auxilioNoToken(t, valor) {
   const minha = typeof minhaFicha === 'function' ? minhaFicha() : null;
-  if (t.membro && SBuser && t.membro === SBuser.id && minha) {
-    if (auxilioNaFicha(minha, valor) && view === 'ficha' && F() === minha) renderFicha();
+  if (t.membro && usuarioLogado && t.membro === usuarioLogado.id && minha) {
+    if (auxilioNaFicha(minha, valor) && view === 'ficha' && fichaAberta() === minha) renderFicha();
     return;
   }
   const d = t.dados || {};

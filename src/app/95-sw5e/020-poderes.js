@@ -52,7 +52,7 @@ function swPontosHTML(f, c) {
           nome = SW_NOME_TIPO[tipo],
           nk = conhecidos(tipo);
         const escolas = Object.entries(T.escolas)
-          .map(([e, x]) => `<div class="stat"><small>${e} · ${AB[x.atr]}</small><b>CD ${x.cd} · ${x.atk >= 0 ? '+' : ''}${x.atk}</b></div>`)
+          .map(([e, x]) => `<div class="stat"><small>${e} · ${SIGLA_DO_ATRIBUTO[x.atr]}</small><b>CD ${x.cd} · ${x.atk >= 0 ? '+' : ''}${x.atk}</b></div>`)
           .join('');
         const altos = [];
         for (let n = T.limite; n <= T.circuloMax; n++)
@@ -86,11 +86,13 @@ function swPontosHTML(f, c) {
                 ? `<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px">
         <label class="row" style="gap:6px;margin:0">Universais` +
                   (` com <select data-swset="swUni" style="width:auto;min-height:36px">` +
-                    ['sab', 'car'].map(a => `<option value="${a}"${T.escolas.Universal.atr === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+                    ['sab', 'car']
+                      .map(a => `<option value="${a}"${T.escolas.Universal.atr === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`)
+                      .join('') +
                     `</select>`) +
                   (`</label>
         <label class="row" style="gap:6px;margin:0">Pontos somam <select data-swset="swAtr" style="width:auto;min-height:36px">` +
-                    ['sab', 'car'].map(a => `<option value="${a}"${T.atrPontos === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+                    ['sab', 'car'].map(a => `<option value="${a}"${T.atrPontos === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
                     `</select>`) +
                   `</label></div>`
                 : '') +
@@ -177,7 +179,7 @@ function swDescanso(f, qual) {
 document.addEventListener('change', e => {
   const k = e.target.dataset && e.target.dataset.swset;
   if (!k || !['swUni', 'swAtr'].includes(k)) return;
-  upd(f => {
+  mudaFicha(f => {
     f[k] = e.target.value;
   });
 });
@@ -187,7 +189,7 @@ Object.assign(act, {
   swpts(b) {
     const tipo = b.dataset.k,
       d = +b.dataset.v;
-    upd(f => {
+    mudaFicha(f => {
       const T = (calc(f).swp || {})[tipo];
       if (!T) return;
       f.swPts = { ...(f.swPts || {}), [tipo]: Math.max(0, Math.min(T.max, T.usados + d)) };

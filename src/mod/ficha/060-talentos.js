@@ -4,24 +4,24 @@ function renderHbt() {
     `<h3>Novo talento homebrew</h3><div class="f2" style="margin:0 0 10px"><div><label for="hbt-n">Nome</label>` +
       `<input id="hbt-n" data-hbt="nome" value="${esc(T.nome)}" placeholder="Ex.: Mestre das Sombras"></div>
  <div>` +
-      `<label for="hbt-c">Categoria</label><select id="hbt-c" data-hbt="cat">${Object.entries(CATN)
+      `<label for="hbt-c">Categoria</label><select id="hbt-c" data-hbt="cat">${Object.entries(CATEGORIA_DE_TALENTO)
         .filter(([k]) => !['sombria', 'marca', 'pacto'].includes(k))
         .map(([k, n]) => `<option value="${k}"${T.cat === k ? ' selected' : ''}>${n}</option>`)
         .join('')}</select>` +
       `</div>
  <div><label for="hbt-a">+1 em atributo</label><select id="hbt-a" data-hbt="a"><option value="">Nenhum</option>` +
       (`<option value="todos"${T.a === 'todos' ? ' selected' : ''}>À escolha (qualquer)</option>` +
-        A.map(a => `<option value="${a}"${T.a === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+        ATRIBUTOS.map(a => `<option value="${a}"${T.a === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
         `</select>`) +
       (`</div></div>
  <label for="hbt-r">Descrição</label><textarea id="hbt-r" data-hbt="r" style="min-height:80px" placeholder="O que o talento` +
         ` faz">${esc(T.r)}</textarea>
  <label style="margin-top:12px">Proficiência em perícias (${T.sk.length}/3)</label>`) +
       (`<div class="chips">` +
-        ALLSK.map(
+        TODAS_AS_PERICIAS.map(
           k =>
             `<button class="chip ${T.sk.includes(k) ? 'on' : ''}" data-a="hbtsk" data-v="${k}" ` +
-            `${!T.sk.includes(k) && T.sk.length >= 3 ? 'disabled' : ''}>${SKN[k]}</button>`
+            `${!T.sk.includes(k) && T.sk.length >= 3 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
         ).join('') +
         `</div>
 ` +
@@ -75,7 +75,7 @@ function dadosDeVidaAposDescanso(f) {
   const gastos = { ...(f.hd || {}) };
   const nivelTotal = (f.classes || []).reduce((soma, x) => soma + (+x.n || 0), 0);
   let volta = Math.max(1, Math.floor(nivelTotal / 2));
-  const porDado = (f.classes || []).map((x, i) => ({ i, dado: (CL[x.c] || {}).d || 8 })).sort((a, b) => b.dado - a.dado);
+  const porDado = (f.classes || []).map((x, i) => ({ i, dado: (CLASSES[x.c] || {}).d || 8 })).sort((a, b) => b.dado - a.dado);
   for (const { i } of porDado) {
     const devolvidos = Math.min(volta, +gastos[i] || 0);
     gastos[i] = (+gastos[i] || 0) - devolvidos;

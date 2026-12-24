@@ -1,7 +1,7 @@
 /* ================= SUBCLASSES NA MESA (fila da auditoria de 21/12, docs/frentes/automacao-dnd.md) =================
    Botões que ficam nos recursos da ficha e fazem a conta inteira: gastam o uso, rolam e aplicam no token.
    - Guerreiro da Misericórdia (monge, 3º): Mão da Cura (1 Foco, cura dado de Artes Marciais + SAB) e, no 6º, Toque do Médico
-     (a cura também tira uma condição). A Mão do Dano entra nas oportunidades de dano (DMGX, 10-nucleo/080).
+     (a cura também tira uma condição). A Mão do Dano entra nas oportunidades de dano (danosExtras, 10-nucleo/080).
    - Luz Curativa (bruxo celestial) e Guerreiro dos Deuses (bárbaro fanático): reserva de dados; a pessoa escolhe quantos gastar.
    - Proteção Arcana (mago abjurador): nasce ao conjurar uma abjuração com espaço (f.protArc), recupera 2 × círculo a cada abjuração
      seguinte e absorve o dano antes dos PV temporários (danoNaFicha, 20-mesa/130). O recurso 'protecao' guarda os PV gastos.
@@ -15,11 +15,11 @@
 
 /* dado de Artes Marciais pelo nível de monge (2014: d4 a d10; 2024: d6 a d12) */
 function dadoArtesMarciais(f) {
-  const n = nvCl(f, 'monge'),
+  const n = nivelNaClasse(f, 'monge'),
     degrau = n >= 17 ? 3 : n >= 11 ? 2 : n >= 5 ? 1 : 0;
   return (f.sis === '2014' ? ['1d4', '1d6', '1d8', '1d10'] : ['1d6', '1d8', '1d10', '1d12'])[degrau];
 }
-const ehMonjeMisericordia = f => nvCl(f, 'monge') >= 3 && /misericordia$/.test(skDe(f, 'monge'));
+const ehMonjeMisericordia = f => nivelNaClasse(f, 'monge') >= 3 && /misericordia$/.test(subclasseDe(f, 'monge'));
 const pontoDoMonge = f => (f.sis === '2014' ? 'ki' : 'foco');
 
 /* usos que ainda restam num recurso da ficha */
@@ -28,7 +28,7 @@ const RESERVAS_DE_CURA = {
   deuses: { lado: 12, outros: false, maxPorUso: () => 99, nota: 'Ação bônus, só em você.' }
 };
 function botoesDeSubclasseHTML(f, r, resta) {
-  if (RO) return '';
+  if (soLeitura) return '';
   const des = resta > 0 ? '' : ' disabled';
   let h = '';
   // Rajada de Cura e Dano (11º): a Mão da Cura sem gastar Foco, pagando com um uso da Rajada
@@ -38,14 +38,15 @@ function botoesDeSubclasseHTML(f, r, resta) {
     h += `<button class="btn sm" data-a="maocura" data-r="${r.id}"${des} title="Ação: cura o dado de Artes Marciais + SAB">Mão da Cura</button>`;
   if (r.id === 'forma' && ehDruidaEstrelas(f))
     h += f.estrela
-      ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[f.estrela].n)}${nvCl(f, 'druida') >= 10 ? ' · trocar' : ''}</button>` +
+      ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[f.estrela].n)}${nivelNaClasse(f, 'druida') >= 10 ? ' · trocar' : ''}</button>` +
         `<button class="btn sm" data-a="estreladesliga">Sair da forma</button>`
       : `<button class="btn sm" data-a="estrela"${des}>Forma Estrelada</button>`;
-  if (r.id === 'furia' && (f.dmgX || {}).furia && nvCl(f, 'barbaro') >= 3 && f.sis !== '2014' && skDe(f, 'barbaro') === 'arvore') {
+  if (r.id === 'furia' && (f.dmgX || {}).furia && nivelNaClasse(f, 'barbaro') >= 3 && f.sis !== '2014' && subclasseDe(f, 'barbaro') === 'arvore') {
     h += `<button class="btn sm" data-a="forcavital" title="Começo do turno: alguém a até 3 m ganha PV temporários">Força Vital</button>`;
-    if (nvCl(f, 'barbaro') >= 6) h += `<button class="btn sm" data-a="galhos" title="Reação: puxa quem começou o turno a até 9 m">Galhos da Árvore</button>`;
+    if (nivelNaClasse(f, 'barbaro') >= 6)
+      h += `<button class="btn sm" data-a="galhos" title="Reação: puxa quem começou o turno a até 9 m">Galhos da Árvore</button>`;
   }
-  if (r.id === 'marca' && f.sis !== '2014' && nvCl(f, 'patrulheiro') >= 3 && skDe(f, 'patrulheiro') === 'feras')
+  if (r.id === 'marca' && f.sis !== '2014' && nivelNaClasse(f, 'patrulheiro') >= 3 && subclasseDe(f, 'patrulheiro') === 'feras')
     h +=
       `<button class="btn sm" data-a="companheiro" title="Põe a sua fera no mapa">Companheiro</button>` +
       `<button class="btn sm" data-a="compcomanda" title="Ação bônus: a fera ataca">Comandar</button>`;
@@ -68,7 +69,7 @@ function protecaoArcanaAbsorve(f, c, R_) {
 }
 
 /* ---------- Forma Estrelada ---------- */
-const ehDruidaEstrelas = f => nvCl(f, 'druida') >= 2 && /estrelas$/.test(skDe(f, 'druida'));
+const ehDruidaEstrelas = f => nivelNaClasse(f, 'druida') >= 2 && /estrelas$/.test(subclasseDe(f, 'druida'));
 const CONSTELACOES = {
   arqueiro: { n: 'Arqueiro', t: 'Ação bônus: ataque mágico a até 18 m, 1d8 + SAB radiante (2d8 no 10º). Entra como arma em Combate.' },
   calice: { n: 'Cálice', t: 'Ao curar com magia que gasta espaço, você recupera também 1d8 + SAB (2d8 no 10º).' },
@@ -82,12 +83,12 @@ const FERAS_DA_FURIA = {
   urso: { n: 'Urso', t: 'Resistência a todo dano, menos energia, necrótico, psíquico e radiante (já entra nas suas defesas).' }
 };
 function aoEntrarEmFuria() {
-  const f = F();
-  if (!f || f.sis === '2014' || nvCl(f, 'barbaro') < 3) return;
-  const sub = skDe(f, 'barbaro');
+  const f = fichaAberta();
+  if (!f || f.sis === '2014' || nivelNaClasse(f, 'barbaro') < 3) return;
+  const sub = subclasseDe(f, 'barbaro');
   if (sub === 'arvore') {
-    const v = nvCl(f, 'barbaro');
-    upd(g => tempGanha(g, v, 'Vitalidade da Árvore'));
+    const v = nivelNaClasse(f, 'barbaro');
+    mudaFicha(g => tempGanha(g, v, 'Vitalidade da Árvore'));
     sesAvisoTxt('🌿 Vitalidade da Árvore: +' + v + ' PV temporários. No começo de cada turno em fúria, use Força Vital em alguém a até 3 m.');
   }
   if (sub === 'coracao') {
@@ -106,8 +107,8 @@ function aoEntrarEmFuria() {
 function botaoDaMagiaAtivaHTML(f) {
   const deNovo = botaoMagiaDeNovoHTML(f); // Arma Espiritual, Raio de Bruxa... (166-magia-de-novo)
   if (deNovo) return deNovo;
-  if (!RO && /^animar objetos$/i.test(f.conc || ''))
+  if (!soLeitura && /^animar objetos$/i.test(f.conc || ''))
     return `<button class="btn sm" data-a="objcomanda" title="Ação bônus: os objetos atacam neste turno">Comandar objetos</button>`;
-  if (RO || !/^passo distante$/i.test(f.conc || '')) return '';
+  if (soLeitura || !/^passo distante$/i.test(f.conc || '')) return '';
   return `<button class="btn sm" data-a="passodistante" title="Ação bônus: teletransporte de até 18 m">Teletransportar de novo</button>`;
 }

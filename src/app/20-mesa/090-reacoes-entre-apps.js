@@ -10,7 +10,8 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
   prof = prof || 0;
   let L = [];
   try {
-    if (SES && t && +nv > 0 && prof < 3 && cbOn('aju') && ecoLig(t)) L = [...MP.toks.values()].filter(E => cmPode(E, t, raiz || t.id) && cmOpc(E).length);
+    if (SESSAO && t && +nv > 0 && prof < 3 && regraLigada('aju') && ecoLig(t))
+      L = [...MAPA.toks.values()].filter(E => cmPode(E, t, raiz || t.id) && cmOpc(E).length);
   } catch (e) {
     L = [];
   }
@@ -20,13 +21,13 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
   }
   closeModal();
   const R = await rpPede('cm', { a: t.id, n: nome, nv: +nv, prof, raiz: raiz || t.id }, L, 'Conjurando ' + nome + '…');
-  if (!SES) return;
+  if (!SESSAO) return;
   if (!R) {
     go();
     return;
   }
   const r = R.r,
-    E = MP.toks.get(R.e),
+    E = MAPA.toks.get(R.e),
     quem = E ? nomeVisto(E) : '?',
     nm = mpInfo(t).nome;
   let parou,
@@ -40,13 +41,13 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
     const V = vanTeste(t, 'sv', 'con'),
       D = ddRola(V.dd),
       m = vanM(V),
-      a = rnd(20),
-      b = m ? rnd(20) : a,
+      a = sorteiaFace(20),
+      b = m ? sorteiaFace(20) : a,
       n = m > 0 ? Math.max(a, b) : Math.min(a, b),
       md = svCon(t) + V.pen;
     tot = n + md + D.v;
     parou = !(tot >= +r.dc);
-    det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${sg(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+r.dc}`;
+    det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${comSinal(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+r.dc}`;
   }
   const tx = (parou ? nome + ' foi interrompida' : nome + ' segue normalmente') + (parou && r.sis !== '2014' ? ' e o espaço de magia não foi gasto' : '');
   sesPublica({ label: quem + ' · ⚡ Contramágica contra ' + nome, total: tot, det: esc(det + ' · ' + tx) });
@@ -68,7 +69,7 @@ function ajOpc(E, t, it) {
     d = eu ? 0 : tokMetros(E, t),
     q = it.q,
     ca = q && q.ca != null ? +q.ca : null,
-    S = q && q.s && MP.toks.get(q.s),
+    S = q && q.s && MAPA.toks.get(q.s),
     O = [],
     R_ = allRes(f, c),
     vis = new Set(),
@@ -104,7 +105,7 @@ function ajOpc(E, t, it) {
   const dis =
     (pior = true) =>
     v => {
-      const n = pior && q.m === 1 ? +q.a || rnd(20) : pior ? Math.min(q.n, rnd(20)) : rnd(20),
+      const n = pior && q.m === 1 ? +q.a || sorteiaFace(20) : pior ? Math.min(q.n, sorteiaFace(20)) : sorteiaFace(20),
         tot = q.t - q.n + n,
         er = n === 1 || (n !== 20 && tot < ca);
       return er
@@ -128,7 +129,7 @@ function ajOpc(E, t, it) {
     const n = String(x.n || ''),
       l = +x.l || 1;
     if (!eu && /(^|[:·] ?)Interceptação$/i.test(n) && q && (usaEsc(f) || (f.armas || []).some(w => w.ativa !== false)))
-      poe('Interceptação', 1.5, 'reduz 1d10' + sg(c.pb), red('1d10' + sg(c.pb)));
+      poe('Interceptação', 1.5, 'reduz 1d10' + comSinal(c.pb), red('1d10' + comSinal(c.pb)));
     else if (!eu && /(^|[:·] ?)Proteção$/i.test(n) && /escudo/i.test(x.t) && podeD && usaEsc(f))
       poe('Proteção', 1.5, D_, dis(), { x: { prot: f.sis !== '2014' } });
     else if (!eu && /^Escudo Espiritual$/i.test(n) && (f.dmgX || {}).furia) {
@@ -148,7 +149,7 @@ function ajOpc(E, t, it) {
             d: '−1d' + md + ' no total ' + q.t + ' contra CA ' + ca + tx,
             res: g.id,
             fx: v => {
-              const k = rnd(md),
+              const k = sorteiaFace(md),
                 tot = q.t - k;
               return tot < ca ? { v: 0, tx: '−' + k + ' (total ' + tot + '): o ataque errou' } : { v, tx: '−' + k + ' (total ' + tot + '): ainda acerta' };
             }
@@ -160,11 +161,11 @@ function ajOpc(E, t, it) {
       poe(n, 18, 'reduz ' + e + ' · o tentáculo precisa estar a 3 m', red(e));
     } else if (/^Clarão Protetor$/i.test(n) && podeD) {
       // Clarão Protetor Aprimorado (clérigo da Luz de 2024, 6º): quem era o alvo ganha 2d6 + SAB PV temporários
-      const aprimorado = f.sis !== '2014' && nvCl(f, 'clerigo') >= 6 && skDe(f, 'clerigo') === 'luz';
+      const aprimorado = f.sis !== '2014' && nivelNaClasse(f, 'clerigo') >= 6 && subclasseDe(f, 'clerigo') === 'luz';
       const fx = aprimorado
         ? v => {
             const r = dis()(v),
-              temp = rnd(6) + rnd(6) + c.m.sab;
+              temp = sorteiaFace(6) + sorteiaFace(6) + c.m.sab;
             if (temp > 0) danoAplica(t.id, temp, 'temp', 'Clarão Protetor Aprimorado', true, true);
             return { ...r, tx: r.tx + ' · ' + mpInfo(t).nome + ' ganha ' + temp + ' PV temporários' };
           }
@@ -183,7 +184,7 @@ function ajOpc(E, t, it) {
         1.5,
         '+1d8 na CA; se ainda acertar, metade do dano',
         v => {
-          const k = rnd(8);
+          const k = sorteiaFace(8);
           return q.t < ca + k ? { v: 0, tx: 'CA +' + k + ': o ataque errou' } : { v: Math.floor(v / 2), tx: 'CA +' + k + ': ainda acerta, com resistência' };
         },
         { rx: /^Manobra de Proteção/i }
@@ -230,7 +231,7 @@ function monMagias(m) {
                 .trim()
                 .replace(/^e /, '');
             if (!n || n.length > 50) return;
-            const d = MG.porNome[n.toLowerCase()],
+            const d = MAGIAS_DND.porNome[n.toLowerCase()],
               nv = d ? +d.nv || 0 : +k[3] || 1;
             L.push({
               n,

@@ -1,20 +1,20 @@
 /* ---- resumo do combate ----
    cada app avisa o mestre do dano e da cura que aplicou; s = token que causou */
-let RS = null;
-const RSK = () => 'forja.resumo.' + (SES ? SES.id : '');
+let resumoDoCombate = null;
+const chaveDoResumo = () => 'forja.resumo.' + (SESSAO ? SESSAO.id : '');
 function rsLe() {
-  if (RS && RS.ses === SES.id) return RS;
+  if (resumoDoCombate && resumoDoCombate.ses === SESSAO.id) return resumoDoCombate;
   try {
-    RS = JSON.parse(localStorage.getItem(RSK()) || 'null');
+    resumoDoCombate = JSON.parse(localStorage.getItem(chaveDoResumo()) || 'null');
   } catch (e) {
-    RS = null;
+    resumoDoCombate = null;
   }
-  if (!RS || !Array.isArray(RS.ev)) RS = null;
-  return RS;
+  if (!resumoDoCombate || !Array.isArray(resumoDoCombate.ev)) resumoDoCombate = null;
+  return resumoDoCombate;
 }
 const rsGrava = () => {
   try {
-    localStorage.setItem(RSK(), JSON.stringify(RS));
+    localStorage.setItem(chaveDoResumo(), JSON.stringify(resumoDoCombate));
   } catch (e) {}
 };
 function rsGarante() {
@@ -22,24 +22,24 @@ function rsGarante() {
     cid = I && I.dados && I.dados.on && I.dados.cid;
   if (!cid) return null;
   rsLe();
-  if (!RS || RS.cid !== cid) {
-    RS = { ses: SES.id, cid, ini: Date.now(), ev: [] };
+  if (!resumoDoCombate || resumoDoCombate.cid !== cid) {
+    resumoDoCombate = { ses: SESSAO.id, cid, ini: Date.now(), ev: [] };
     rsGrava();
   }
-  return RS;
+  return resumoDoCombate;
 }
 function rsReg(o) {
-  if (!SES || !iniLigada() || !(o.v > 0)) return;
-  if (SES.souMestre) rsPoe(o);
+  if (!SESSAO || !iniLigada() || !(o.v > 0)) return;
+  if (SESSAO.souMestre) rsPoe(o);
   else mpSend('rs', o);
 }
 function rsPoe(o) {
-  if (!SES || !SES.souMestre || !o || !rsGarante() || RS.ev.length > 3000) return;
-  const t = MP.toks.get(o.tok),
-    f = o.s && MP.toks.get(o.s),
+  if (!SESSAO || !SESSAO.souMestre || !o || !rsGarante() || resumoDoCombate.ev.length > 3000) return;
+  const t = MAPA.toks.get(o.tok),
+    f = o.s && MAPA.toks.get(o.s),
     i = t && mpInfo(t);
   if (!t) return;
-  RS.ev.push({
+  resumoDoCombate.ev.push({
     tok: t.id,
     nm: i.nome,
     v: Math.max(0, Math.min(9999, Math.round(+o.v) || 0)),
@@ -56,15 +56,15 @@ function rsDesfaz(E_) {
   if (!rsLe()) return;
   const o = new Set(E_.pc.map(x => x.oid).filter(Boolean)),
     h = new Set(E_.it.filter(i => i.g === 'd' && (i.k === 'hp' || i.k === 'temp')).map(i => i.id)),
-    n = RS.ev.length;
-  RS.ev = RS.ev.filter(e => !(e.oid && o.has(e.oid)) && !(h.has(e.tok) && e.ts >= E_.h - 200 && e.ts <= E_.t + 600));
-  if (RS.ev.length !== n) rsGrava();
+    n = resumoDoCombate.ev.length;
+  resumoDoCombate.ev = resumoDoCombate.ev.filter(e => !(e.oid && o.has(e.oid)) && !(h.has(e.tok) && e.ts >= E_.h - 200 && e.ts <= E_.t + 600));
+  if (resumoDoCombate.ev.length !== n) rsGrava();
 }
 function rsCalc() {
   const M = new Map(),
     g = (id, n) => M.get(id) || M.set(id, { n, c: 0, s: 0, h: 0, k: 0 }).get(id),
     ko = new Map();
-  RS.ev.forEach(e => {
+  resumoDoCombate.ev.forEach(e => {
     const a = g(e.tok, e.nm),
       b = e.s && g(e.s, e.sn);
     if (e.cura) {
@@ -84,7 +84,13 @@ function rsCalc() {
       .slice(0, 40)
       .map(x => [String(x.n).slice(0, 60), x.c, x.s, x.h, x.k]),
     xp = [...ko.values()].reduce((a, x) => a + x, 0);
-  return { L, r: +RS.r || 1, min: Math.max(1, Math.round(((RS.fim || Date.now()) - RS.ini) / 60000)), xp, pj: +RS.pj || 0 };
+  return {
+    L,
+    r: +resumoDoCombate.r || 1,
+    min: Math.max(1, Math.round(((resumoDoCombate.fim || Date.now()) - resumoDoCombate.ini) / 60000)),
+    xp,
+    pj: +resumoDoCombate.pj || 0
+  };
 }
 function rsHTML(R_, M) {
   const n = v => Math.max(0, Math.round(+v) || 0),
@@ -101,7 +107,7 @@ function rsHTML(R_, M) {
           (R_.pj > 1 ? ' · ' + Math.floor(R_.xp / R_.pj).toLocaleString('pt-BR') + ' para cada um dos ' + R_.pj + ' personagens' : '') +
           ` <span` +
           (` class="mute" style="font-size:13px">(só você vê)</span>` +
-            ((rgDe() || {}).prog === 'xp' ? ` <button class="btn sm" data-a="rgxp" data-v="${n(R_.xp)}">Dar este XP à mesa</button>` : '') +
+            ((regrasDaMesa() || {}).prog === 'xp' ? ` <button class="btn sm" data-a="rgxp" data-v="${n(R_.xp)}">Dar este XP à mesa</button>` : '') +
             `</p>`)
         : '') +
       (M
@@ -116,10 +122,10 @@ function rsHTML(R_, M) {
 }
 function rsFecha() {
   const I = iniObj();
-  if (!rsLe() || !I || !I.dados || RS.cid !== I.dados.cid || !RS.ev.length) return false;
-  RS.fim = Date.now();
-  RS.r = +I.dados.r || 1;
-  RS.pj = new Set(
+  if (!rsLe() || !I || !I.dados || resumoDoCombate.cid !== I.dados.cid || !resumoDoCombate.ev.length) return false;
+  resumoDoCombate.fim = Date.now();
+  resumoDoCombate.r = +I.dados.r || 1;
+  resumoDoCombate.pj = new Set(
     iniEnts()
       .map(e => e.dados.u)
       .filter(Boolean)
@@ -129,26 +135,26 @@ function rsFecha() {
 }
 /* quem está agindo, quando o dano não diz */
 function danoAutor() {
-  if (!SES.souMestre) {
+  if (!SESSAO.souMestre) {
     const t = aoeMeuTok();
     return t ? t.id : null;
   }
-  const L = iniLigada() ? [...MP.toks.values()].filter(t => iniVezTok(t) && !t.membro) : [],
-    t = L.find(x => x.id === MP.vezTok) || L.find(tokDePe);
+  const L = iniLigada() ? [...MAPA.toks.values()].filter(t => iniVezTok(t) && !t.membro) : [],
+    t = L.find(x => x.id === MAPA.vezTok) || L.find(tokDePe);
   return t ? t.id : null;
 }
 function danoDe(src, ...a) {
-  const k = CB.fonte;
-  CB.fonte = src || null;
+  const k = COMBATE.fonte;
+  COMBATE.fonte = src || null;
   try {
     return danoAplica(...a);
   } finally {
-    CB.fonte = k;
+    COMBATE.fonte = k;
   }
 }
 /* aplica dano/cura: direto quando posso, senão pede para quem pode */
 async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
-  const t = MP.toks.get(tid);
+  const t = MAPA.toks.get(tid);
   if (!t || !v) return;
   // Toque Arrepiante (efeito scura): não recupera PV enquanto durar
   if (cura && efsDe(t).some(e => e.scura)) {
@@ -159,17 +165,17 @@ async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
     try {
       fxPlay({ k: 'cura', x: t.x, y: t.y, r: mpCel() * (+t.tam || 1) * 0.7, c: 'cura' });
     } catch (e) {}
-  const M = SES.souMestre,
-    me = SBuser.id,
-    src = CB.fonte || (q && q.s) || danoAutor(),
-    k0 = CB.fonte;
+  const M = SESSAO.souMestre,
+    me = usuarioLogado.id,
+    src = COMBATE.fonte || (q && q.s) || danoAutor(),
+    k0 = COMBATE.fonte;
   if (t.membro === me || (!t.membro && (M || t.dono === me))) {
-    CB.fonte = src;
+    COMBATE.fonte = src;
     try {
       if (t.membro) danoNaFicha(t, v, tipo, de, cura, cr, q);
       else danoNoToken(t, v, tipo, de, cura, me, q);
     } finally {
-      CB.fonte = k0;
+      COMBATE.fonte = k0;
     }
     return;
   }
@@ -204,21 +210,21 @@ async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
     });
 }
 function curaMorto(t, de) {
-  if (SES.souMestre || CB.quem === SES.mestre || /reviv|reviver|ressur|reencarn|toque da vida/i.test(de || '')) return false;
+  if (SESSAO.souMestre || COMBATE.quem === SESSAO.mestre || /reviv|reviver|ressur|reencarn|toque da vida/i.test(de || '')) return false;
   const tx = '💀 ' + mpInfo(t).nome + ' está morto: cura comum não funciona. Use uma magia de ressurreição.';
   sesAvisoTxt(esc(tx));
   sesPublica({ label: mpInfo(t).nome, total: '💀', det: 'Está morto: a cura não teve efeito.' });
   return true;
 }
 function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
-  if (!cura && q && q.cp && SES && sesCpr(SES)) return cpDanoAtqTok(t, v, de, q.cp);
-  if (SES && sesCpr(SES)) {
+  if (!cura && q && q.cp && SESSAO && sesCpr(SESSAO)) return cpDanoAtqTok(t, v, de, q.cp);
+  if (SESSAO && sesCpr(SESSAO)) {
     if (cura && tipo === 'temp') return;
     const d = t.dados || {},
       hp0 = +d.hp || 0,
       hp = cura ? Math.min(+d.max || 9999, hp0 + v) : hp0 - v;
     mpDadosSalva(t, { hp });
-    rsReg({ tok: t.id, v: cura ? hp - hp0 : v, cura: !!cura, s: CB.fonte, ko: !cura && hp0 > 0 && hp <= 0 });
+    rsReg({ tok: t.id, v: cura ? hp - hp0 : v, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp <= 0 });
     const tx = (cura ? '+' : '−') + v;
     mpFloat(t.id, tx, cura ? '#22c55e' : '#ef4444');
     mpSend('fx', { tok: t.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
@@ -226,7 +232,7 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
     sesAvisoTxt(mpInfo(t).nome + ': ' + tx + ' PV' + (de ? ' · de ' + de : '') + st);
     return;
   }
-  if (cura && condDe(t).includes('morto') && uAtk !== SES.mestre && !/reviv|ressur|reencarn/i.test(de || '')) {
+  if (cura && condDe(t).includes('morto') && uAtk !== SESSAO.mestre && !/reviv|ressur|reencarn/i.test(de || '')) {
     sesAvisoTxt('💀 ' + esc(mpInfo(t).nome) + ' está morto: a cura não teve efeito.');
     return;
   }
@@ -268,11 +274,11 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
         !(q && (q.n === 20 || q.vt > 0))
       ) {
         const b = monSv({ ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } }, 'con'),
-          k = rnd(20),
+          k = sorteiaFace(20),
           cd = 5 + (val - u),
           ok = k + b >= cd;
         if (ok) hp = 1;
-        extra += ' · Fortitude Morta-viva: CON d20[' + k + '] ' + sg(b) + ' = ' + (k + b) + ' contra CD ' + cd + (ok ? ', ficou com 1 PV' : ', caiu');
+        extra += ' · Fortitude Morta-viva: CON d20[' + k + '] ' + comSinal(b) + ' = ' + (k + b) + ' contra CD ' + cd + (ok ? ', ficou com 1 PV' : ', caiu');
       }
     }
     if (hp === 0 && hp0 > 0 && q && q.nl) {
@@ -294,7 +300,7 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
     }
   }
   mpDadosSalva(t, { hp, temp: tmp, cond });
-  rsReg({ tok: t.id, v: cura ? hp - hp0 : val, cura: !!cura, s: CB.fonte, ko: !cura && hp0 > 0 && hp === 0 });
+  rsReg({ tok: t.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
   if (!cura && hp0 > 0 && hp === 0 && !t.membro)
     setTimeout(() => abateAvisa({ tok: t.id, x: t.x, y: t.y, tam: +t.tam || 1, u: uAtk || null, n: mpInfo(t).nome }), 0);
   const tx = (cura ? '+' : '−') + val;
@@ -304,7 +310,7 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
 }
 /* Conjuração Focada (2014): dano não quebra a concentração em magias de conjuração */
 const concFoca = f => {
-  const d = MG.porNome[String(f.conc || '').toLowerCase()];
+  const d = MAGIAS_DND.porNome[String(f.conc || '').toLowerCase()];
   return !!d && /^conj|^con$/i.test(d.e || d.esc || '') && feitosDe(f).some(x => /^Conjuração Focada$/i.test(x.n));
 };
 function quedaSegura(f, c) {
@@ -316,14 +322,15 @@ function quedaSegura(f, c) {
   if ((f.dmgX || {}).furia && feitosDe(f).some(x => /^Fúria Implacável$/i.test(x.n))) {
     const n = +(f.rx || {}).implac || 0,
       cd = 10 + 5 * n,
-      d = rnd(20),
+      d = sorteiaFace(20),
       tot = d + c.sv.con,
       ok = tot >= cd,
-      hp = f.sis === '2014' ? 1 : 2 * nvCl(f, 'barbaro');
+      hp = f.sis === '2014' ? 1 : 2 * nivelNaClasse(f, 'barbaro');
     f.rx = { ...(f.rx || {}), implac: n + 1 };
     return {
       hp: ok ? hp : 0,
-      tx: 'Fúria Implacável: CON d20[' + d + '] ' + sg(c.sv.con) + ' = ' + tot + ' contra CD ' + cd + (ok ? ', ficou com ' + hp + ' PV' : ', não resistiu')
+      tx:
+        'Fúria Implacável: CON d20[' + d + '] ' + comSinal(c.sv.con) + ' = ' + tot + ' contra CD ' + cd + (ok ? ', ficou com ' + hp + ' PV' : ', não resistiu')
     };
   }
   return null;
@@ -338,15 +345,15 @@ function cpDanoNaFicha(t, f, v, de, cura) {
     f.cp.morto = false;
   }
   save(f);
-  const m = sesMembros.find(x => x.user_id === SBuser.id);
+  const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
-  if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
   mpToksRender();
   const tx = (cura ? '+' : '−') + v,
     c = cpCalc(f);
   mpFloat(t.id, tx, cura ? '#22c55e' : '#ef4444');
   mpSend('fx', { tok: t.id, txt: tx, cor: cura ? '#22c55e' : '#ef4444' });
-  rsReg({ tok: t.id, v: cura ? f.pv.atual - a0 : v, cura: !!cura, s: CB.fonte, ko: !cura && a0 > 0 && f.pv.atual <= 0, oid: CB.ref || null });
+  rsReg({ tok: t.id, v: cura ? f.pv.atual - a0 : v, cura: !!cura, s: COMBATE.fonte, ko: !cura && a0 > 0 && f.pv.atual <= 0, oid: COMBATE.ref || null });
   const fer =
     c.ferido === 'mortal'
       ? ' · 💀 Mortalmente ferido: −4 em tudo, −6 em MOV e Resistência à Morte no começo de cada turno'
@@ -372,9 +379,9 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
       if (v < p0) {
         f0.forma.pv = p0 - v;
         save(f0);
-        const m = sesMembros.find(x => x.user_id === SBuser.id);
+        const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
         if (m) m.ficha = clone(f0);
-        if ((view === 'ficha' || FR.ab) && F() && F().id === f0.id) renderFicha();
+        if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f0.id) renderFicha();
         mpToksRender();
         mpFloat(t.id, '−' + v, '#ef4444');
         mpSend('fx', { tok: t.id, txt: '−' + v, cor: '#ef4444' });
@@ -399,9 +406,9 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     const g = tempGanha(f, v, de);
     if (!g.ok) return;
     save(f);
-    const m = sesMembros.find(x => x.user_id === SBuser.id);
+    const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(f);
-    if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
+    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
     mpToksRender();
     mpFloat(t.id, '+' + v + ' temp.', '#60a5fa');
     return;
@@ -417,7 +424,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
   }
   const c = calc(f);
   const rd = cura ? 0 : Math.min(v, redDe(f, c) + redPesada(f, c, tipo)),
-    R_ = cura ? { v, txt: '' } : protecaoArcanaAbsorve(f, c, danoCalc(defDe(MP.toks.get(t.id) || t), tipo, Math.max(0, v - rd))),
+    R_ = cura ? { v, txt: '' } : protecaoArcanaAbsorve(f, c, danoCalc(defDe(MAPA.toks.get(t.id) || t), tipo, Math.max(0, v - rd))),
     val = R_.v;
   R_.txt = esc(R_.txt);
   if (rd) R_.txt = (R_.txt ? R_.txt + ' · ' : '') + esc(redDe(f, c) ? redNome(f) : 'Armadura pesada') + ' −' + rd;
@@ -453,7 +460,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
       if (f.sis === '2014') M_.s = 3;
       else {
         f.pv.atual = 1;
-        mpDadosSalva(MP.toks.get(t.id) || t, { cond: [...new Set([...((t.dados || {}).cond || []), 'inconsciente'])] });
+        mpDadosSalva(MAPA.toks.get(t.id) || t, { cond: [...new Set([...((t.dados || {}).cond || []), 'inconsciente'])] });
       }
       if (f.conc) f.conc = '';
       R_.txt = (R_.txt ? R_.txt + ' · ' : '') + 'desacordado, dano não letal';
@@ -461,13 +468,20 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     if (f.pv.atual === 0 && f.conc) f.conc = '';
     revFerido(t, q, val - u);
   }
-  rsReg({ tok: t.id, v: cura ? (+f.pv.atual || 0) - rs0 : val, cura: !!cura, s: CB.fonte, ko: !cura && rs0 > 0 && !(+f.pv.atual > 0), oid: CB.ref || null });
-  if (CB.ref) dnlGuarda(CB.ref, ft0, fichaFoto(f));
-  else if (SES.souMestre) dsfPc({ own: { a: ft0, d: fichaFoto(f) }, nm: f.nome || 'Você', v: val, cura: !!cura });
+  rsReg({
+    tok: t.id,
+    v: cura ? (+f.pv.atual || 0) - rs0 : val,
+    cura: !!cura,
+    s: COMBATE.fonte,
+    ko: !cura && rs0 > 0 && !(+f.pv.atual > 0),
+    oid: COMBATE.ref || null
+  });
+  if (COMBATE.ref) dnlGuarda(COMBATE.ref, ft0, fichaFoto(f));
+  else if (SESSAO.souMestre) dsfPc({ own: { a: ft0, d: fichaFoto(f) }, nm: f.nome || 'Você', v: val, cura: !!cura });
   save(f);
-  const m = sesMembros.find(x => x.user_id === SBuser.id);
+  const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
-  if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
   mpToksRender();
   const tx = (cura ? '+' : '−') + val;
   mpFloat(t.id, tx, cura ? '#22c55e' : '#ef4444');
@@ -485,7 +499,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
 }
 /* Matador de Magos (2014 e 2024): quem ele fere faz a salvaguarda de concentração com desvantagem */
 function feridoPorMatadorDeMagos() {
-  const fonte = CB.fonte && MP.toks.get(CB.fonte);
+  const fonte = COMBATE.fonte && MAPA.toks.get(COMBATE.fonte);
   const atacante = fonte ? mpInfo(fonte).f : null;
   return !!atacante && temTal(atacante, ['matamagos', 'matamagos14']);
 }
@@ -497,10 +511,10 @@ function sconcRola(dc, matador) {
     V0 = conjuradorDeGuerra(f, vanTeste(aoeMeuTok(), 'sv', 'con')),
     V = matador ? { ...V0, d: [...V0.d, 'Matador de Magos'] } : V0,
     DD = ddRola(V.dd),
-    vm = vanM(V, modo === 1, modo === -1),
+    vm = vanM(V, modoDoD20 === 1, modoDoD20 === -1),
     piso = minimoDoDragao(f, 'conc').min || 0, // Forma Estrelada (Dragão): 9 ou menos vale 10
-    a = Math.max(piso, rnd(20)),
-    b = vm ? Math.max(piso, rnd(20)) : null,
+    a = Math.max(piso, sorteiaFace(20)),
+    b = vm ? Math.max(piso, sorteiaFace(20)) : null,
     nat = vm === 1 ? Math.max(a, b) : vm === -1 ? Math.min(a, b) : a,
     t = nat + c.sv.con + AB.v + V.pen + DD.v,
     ok = t >= dc,
@@ -508,7 +522,7 @@ function sconcRola(dc, matador) {
   if (!ok) {
     f.conc = '';
     save(f);
-    const m = sesMembros.find(x => x.user_id === SBuser.id);
+    const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(f);
     mpToksRender();
   }
@@ -516,7 +530,7 @@ function sconcRola(dc, matador) {
     label: `Concentração (CD ${dc})`,
     total: t,
     det:
-      `d20[${a}${b ? ',' + b : ''}] ${sg(c.sv.con + AB.v)}${AB.v ? ' (inclui ' + esc(AB.n) + ')' : ''} · ` +
+      `d20[${a}${b ? ',' + b : ''}] ${comSinal(c.sv.con + AB.v)}${AB.v ? ' (inclui ' + esc(AB.n) + ')' : ''} · ` +
       (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)) +
       ([vanTxt(V), DD.txt].filter(Boolean).length ? '<br>' + [vanTxt(V), DD.txt].filter(Boolean).join(' · ') : ''),
     nat
@@ -524,62 +538,63 @@ function sconcRola(dc, matador) {
 }
 /* processa pedidos de dano dos outros */
 function danoProcessa() {
-  if (!SES || MO.off) return;
-  const M = SES.souMestre,
+  if (!SESSAO || OBJETOS_DA_MESA.off) return;
+  const M = SESSAO.souMestre,
     fe = dFeito(),
     agora = Date.now();
-  [...MO.m.values()]
+  [...OBJETOS_DA_MESA.m.values()]
     .filter(o => o.tipo === 'dano' && o.dados)
     .forEach(o => {
       const d = o.dados;
-      let t = MP.toks.get(d.tok);
+      let t = MAPA.toks.get(d.tok);
       if (M && agora - (+d.ts || 0) > 24 * 3600 * 1000) {
         moApaga(o.id);
         return;
       }
-      if (fe.has(o.id) || o.dono === SBuser.id) return;
-      if (!t && d.mb === SBuser.id) t = { id: d.tok, membro: d.mb, dados: {} };
+      if (fe.has(o.id) || o.dono === usuarioLogado.id) return;
+      if (!t && d.mb === usuarioLogado.id) t = { id: d.tok, membro: d.mb, dados: {} };
       if (!t) return;
-      const meu = t.membro ? t.membro === SBuser.id : M;
+      const meu = t.membro ? t.membro === usuarioLogado.id : M;
       if (M && !meu && t.membro && agora - (+d.ts || 0) < 60000)
         dsfPc({ oid: o.id, tok: t.id, mb: t.membro, nm: mpInfo(t).nome, v: +d.v || 0, cura: !!d.cura });
       if (!meu) return;
       if (t.membro && !minhaFicha()) return;
       dFeitoAdd(o.id);
-      CB.fonte = d.s || null;
+      COMBATE.fonte = d.s || null;
       try {
         if (t.membro) {
-          CB.ref = o.id;
-          CB.quem = d.u || null;
+          COMBATE.ref = o.id;
+          COMBATE.quem = d.u || null;
           try {
             danoNaFicha(t, +d.v || 0, d.tp, d.de, d.cura, d.cr, d.q);
           } finally {
-            CB.ref = null;
-            CB.quem = null;
+            COMBATE.ref = null;
+            COMBATE.quem = null;
           }
         } else {
           danoNoToken(t, +d.v || 0, d.tp, d.de, d.cura, d.u || null, d.q);
           moApaga(o.id);
         }
       } finally {
-        CB.fonte = null;
+        COMBATE.fonte = null;
       }
     });
 }
 /* salvaguardas */
-const svs = () => [...MO.m.values()].filter(o => o.tipo === 'sv' && o.dados).sort((a, b) => (+a.dados.ts || 0) - (+b.dados.ts || 0));
-const svRes = id => [...MO.m.values()].filter(o => o.tipo === 'svr' && o.dados && o.dados.sv === id);
+const salvaguardasPedidas = () =>
+  [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'sv' && o.dados).sort((a, b) => (+a.dados.ts || 0) - (+b.dados.ts || 0));
+const svRes = id => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'svr' && o.dados && o.dados.sv === id);
 async function svPedir(p) {
-  let alvos = (p.alvos || [...MP.alvos]).filter(id => MP.toks.has(id));
+  let alvos = (p.alvos || [...MAPA.alvos]).filter(id => MAPA.toks.has(id));
   alvos = esculpirMagias(p, alvos); // Esculpir Magias (40-ficha/192): aliados na área ficam de fora
   if (!alvos.length) {
     sesAvisoTxt('Marque os alvos primeiro (🎯 no card do token ou na área).');
     return false;
   }
   // Magia Elevada escolhida há pouco (metaGasta): vale para esta salvaguarda
-  const elevada = Date.now() - (+CB.metaElevada || 0) < 120000;
+  const elevada = Date.now() - (+COMBATE.metaElevada || 0) < 120000;
   if (elevada) {
-    CB.metaElevada = 0;
+    COMBATE.metaElevada = 0;
     if (alvos.length > 1) sesAvisoTxt('✨ Magia Elevada: com vários alvos, combine com o mestre qual deles tem desvantagem.');
   }
   const ok = await moSalva({
@@ -605,12 +620,12 @@ async function svPedir(p) {
     }
   });
   if (ok) {
-    MP.svAb = true;
+    MAPA.svAb = true;
     svRender();
     if (!p.semFx)
       try {
         alvos.forEach(id => {
-          const t = MP.toks.get(id);
+          const t = MAPA.toks.get(id);
           if (t) fxPlay({ k: 'pulso', x: t.x, y: t.y, r: mpCel() * (+t.tam || 1) * 0.9, c: fxCores((p.dano && p.dano.tipo) || p.nome) });
         });
       } catch (e) {}
@@ -637,11 +652,11 @@ function svExtra(V, t, sv) {
     if (mg && golpeMisticoVale(t, d.src)) V.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     const f = i.f;
     if (f) {
-      const T = trOf(f);
+      const T = tracosDe(f);
       ((T && T.van) || []).forEach(s => {
         const x = semAc(s);
         if (!/salvaguarda|^contra/.test(x)) return;
-        const at_ = / de /.test(x.split('contra')[0]) ? A.filter(a => new RegExp('\\b' + a + '\\b').test(x.split('contra')[0])) : null;
+        const at_ = / de /.test(x.split('contra')[0]) ? ATRIBUTOS.filter(a => new RegExp('\\b' + a + '\\b').test(x.split('contra')[0])) : null;
         if (at_ && at_.length && !at_.includes(at)) return;
         const c = x.split('contra')[1];
         if (
@@ -650,7 +665,7 @@ function svExtra(V, t, sv) {
           C.some(k => SV_COND[k] && SV_COND[k].test(c)) ||
           (/venen/.test(c) && d.dano && /veneno/.test(String(d.dano.tipo || '')))
         )
-          vv(spOf(f).n);
+          vv(especieDe(f).n);
       });
       if (at === 'des' && !incapDe(t) && feitosDe(f).some(x => /^Sentido de Perigo$/i.test(x.n))) vv('Sentido de Perigo');
       if (at === 'for' && (f.dmgX || {}).furia) vv('Fúria');
@@ -693,21 +708,21 @@ function svAj(E, t, d) {
   return O.filter(o => reaModo(f, o.n) !== 'n');
 }
 function svAjUsa(x, o, resp) {
-  const E = MP.toks.get(x.e),
+  const E = MAPA.toks.get(x.e),
     f = minhaFicha();
   if (!f) {
     resp(null);
     return;
   }
   ecoSet(E, { re: 1 });
-  CB.reac = true;
+  COMBATE.reac = true;
   if (o.res) {
     f.res = f.res || {};
     f.res[o.res] = (+f.res[o.res] || 0) + 1;
   }
   save(f);
-  if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
-  sesPublica({ label: mpInfo(E).nome + ' · 🤝 ' + o.n, total: o.soma ? '+' + o.soma : '▲', det: esc('na salvaguarda de ' + nomeVisto(MP.toks.get(x.ds.t))) });
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  sesPublica({ label: mpInfo(E).nome + ' · 🤝 ' + o.n, total: o.soma ? '+' + o.soma : '▲', det: esc('na salvaguarda de ' + nomeVisto(MAPA.toks.get(x.ds.t))) });
   iniRender();
   resp({ n: o.n, soma: o.soma || 0, van: o.van ? 1 : 0 });
 }
@@ -717,8 +732,8 @@ async function svResgata(f, c, t, sv, r) {
     d = sv.dados,
     tx = [],
     refaz = (van, b, maior) => {
-      const a = rnd(20),
-        x = van ? rnd(20) : a,
+      const a = sorteiaFace(20),
+        x = van ? sorteiaFace(20) : a,
         k = Math.max(a, x),
         n = maior ? Math.max(r.n, k) : k;
       r.n = n;
@@ -730,7 +745,7 @@ async function svResgata(f, c, t, sv, r) {
     if (!O.length) break;
     const k = await reaEscolhe(
       '⚡ A salvaguarda falhou',
-      `Salvaguarda de ${AN[d.at]}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${r.tot}</b> contra CD <b>${r.cd}</b>. Quer usar algo?`,
+      `Salvaguarda de ${NOME_DO_ATRIBUTO[d.at]}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${r.tot}</b> contra CD <b>${r.cd}</b>. Quer usar algo?`,
       O,
       f
     );
@@ -762,9 +777,9 @@ async function svResgata(f, c, t, sv, r) {
       tx.push('+' + q.total + ' = ' + r.tot);
     } else refaz(false, o.b, o.maior);
   }
-  if (r.tot < r.cd && cbOn('aju')) {
+  if (r.tot < r.cd && regraLigada('aju')) {
     const ds = { t: t.id, at: d.at, cd: r.cd, tot: r.tot, cond: d.cond || [], nome: d.nome || '' },
-      L = [...MP.toks.values()].filter(E => {
+      L = [...MAPA.toks.values()].filter(E => {
         try {
           return (E.id === t.id ? reaLivre(E) && rpAlc(E) : ajPode(E, t) && tokMetros(E, t) <= 9.01) && (semFicha(E) || svAj(E, t, ds).length);
         } catch (e) {
@@ -773,7 +788,7 @@ async function svResgata(f, c, t, sv, r) {
       });
     if (L.length) {
       const A_ = await rpPede('sv', ds, L);
-      if (A_ && SES) {
+      if (A_ && SESSAO) {
         tx.push(A_.r.n);
         if (A_.r.van) refaz(true);
         else {
@@ -793,8 +808,8 @@ function svRolaMon(sv, t) {
     DD = ddRola(V.dd),
     mod = (mon ? monSv(mon, sv.dados.at) : +(d.sv || {})[sv.dados.at] || 0) + V.pen + DD.v,
     vm = vanM(V),
-    n1 = rnd(20),
-    n2 = vm ? rnd(20) : n1,
+    n1 = sorteiaFace(20),
+    n2 = vm ? sorteiaFace(20) : n1,
     presagio = pressagioDoToken(t), // Presságio de um adivinho (40-ficha/192): troca o d20
     n = presagio ? +presagio.pres : vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2),
     tot = n + mod;
@@ -824,39 +839,41 @@ function efeitoDeQuemPassou(d, porT) {
 }
 const SVC = new Set(); /* condições sem dano entram sozinhas depois que todos rolam */
 function svAutoCond() {
-  if (!cbOn('sva')) return;
-  svs().forEach(sv => {
+  if (!regraLigada('sva')) return;
+  salvaguardasPedidas().forEach(sv => {
     const d = sv.dados;
-    if (!d.cond || d.dano || d.efx || SVC.has(sv.id) || !(sv.dono === SBuser.id || (SES.souMestre && Date.now() - (+d.ts || 0) > 4000))) return;
-    const A_ = (d.alvos || []).filter(id => MP.toks.has(id)),
+    if (!d.cond || d.dano || d.efx || SVC.has(sv.id) || !(sv.dono === usuarioLogado.id || (SESSAO.souMestre && Date.now() - (+d.ts || 0) > 4000))) return;
+    const A_ = (d.alvos || []).filter(id => MAPA.toks.has(id)),
       R_ = svRes(sv.id);
     if (!A_.length || !A_.every(id => R_.some(x => x.dados.tok === id))) return;
-    if (R_.some(x => !x.dados.ok && MP.toks.get(x.dados.tok) && !MP.toks.get(x.dados.tok).membro && rlResta(MP.toks.get(x.dados.tok)))) return;
+    if (R_.some(x => !x.dados.ok && MAPA.toks.get(x.dados.tok) && !MAPA.toks.get(x.dados.tok).membro && rlResta(MAPA.toks.get(x.dados.tok)))) return;
     SVC.add(sv.id);
     setTimeout(() => {
-      if (SES && MO.m.has(sv.id)) act.svcond({ dataset: { v: sv.id } });
+      if (SESSAO && OBJETOS_DA_MESA.m.has(sv.id)) act.svcond({ dataset: { v: sv.id } });
     }, 1400);
   });
 }
 function svProcessa() {
-  if (!SES || MO.off) return;
-  const M = SES.souMestre,
+  if (!SESSAO || OBJETOS_DA_MESA.off) return;
+  const M = SESSAO.souMestre,
     fe = dFeito();
   svAutoCond();
   /* pedido respondido pelo mestre ou cancelado: fecha a janela do jogador */
   if (
-    MP.svPrompt &&
+    MAPA.svPrompt &&
     $('#svpm') &&
-    !svs().some(sv => (sv.dados.alvos || []).some(tid => 'svp-' + sv.id + '-' + tid === MP.svPrompt && !svRes(sv.id).some(r => r.dados.tok === tid)))
+    !salvaguardasPedidas().some(sv =>
+      (sv.dados.alvos || []).some(tid => 'svp-' + sv.id + '-' + tid === MAPA.svPrompt && !svRes(sv.id).some(r => r.dados.tok === tid))
+    )
   ) {
-    MP.svPrompt = null;
+    MAPA.svPrompt = null;
     closeModal();
   }
 
-  svs().forEach(sv => {
+  salvaguardasPedidas().forEach(sv => {
     const feitos = new Set(svRes(sv.id).map(r => r.dados.tok));
     (sv.dados.alvos || []).forEach(tid => {
-      const t = MP.toks.get(tid);
+      const t = MAPA.toks.get(tid);
       if (!t || feitos.has(tid)) return;
       const k = 'svp-' + sv.id + '-' + tid;
       if (!t.membro && M) {
@@ -865,9 +882,9 @@ function svProcessa() {
         svRolaMon(sv, t);
         return;
       }
-      if (t.membro === SBuser.id) {
-        if (fe.has(k) || MP.svPrompt === k) return;
-        MP.svPrompt = k;
+      if (t.membro === usuarioLogado.id) {
+        if (fe.has(k) || MAPA.svPrompt === k) return;
+        MAPA.svPrompt = k;
         svPrompt(sv, t);
       }
     });
@@ -878,12 +895,12 @@ function svPrompt(sv, t) {
     f = minhaFicha();
   if ($('#modalroot').innerHTML && !$('#svpm')) {
     setTimeout(() => {
-      MP.svPrompt = null;
+      MAPA.svPrompt = null;
     }, 2500);
     return;
   }
   modal(
-    `<div id="svpm"><h3>🛡 Salvaguarda de ${AN[d.at]}</h3><p style="font-size:17px;margin:0 0 6px"><b>CD ${d.cd}</b>${d.nome ? ' · ' + esc(d.nome) : ''}</p>` +
+    `<div id="svpm"><h3>🛡 Salvaguarda de ${NOME_DO_ATRIBUTO[d.at]}</h3><p style="font-size:17px;margin:0 0 6px"><b>CD ${d.cd}</b>${d.nome ? ' · ' + esc(d.nome) : ''}</p>` +
       (`<p class="mute" style="margin:0 0 12px">Pedida por ${esc(d.de || '?')} para ${esc(mpInfo(t).nome)}.` +
         (d.dano ? ` Em falha: ${esc(d.dano.expr)} ${esc(d.dano.tipo || '')}${metadeTx(d.dano.metade)}.` : '') +
         `</p>
@@ -899,14 +916,14 @@ function svPrompt(sv, t) {
                     ? `<p style="font-size:13px">${x}</p>`
                     : '';
               })()}<button` +
-              ` class="btn pri" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="width:100%">🎲 Rolar salvaguarda (${sg(calc(f).sv[d.at])})</button>`
+              ` class="btn pri" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="width:100%">🎲 Rolar salvaguarda (${comSinal(calc(f).sv[d.at])})</button>`
             : '<p>Escolha seu personagem na sessão para rolar.</p>') +
           `</div>`))
   );
 }
 function svPainelHTML() {
-  const M = SES.souMestre,
-    L = svs().filter(o => M || o.dono === SBuser.id);
+  const M = SESSAO.souMestre,
+    L = salvaguardasPedidas().filter(o => M || o.dono === usuarioLogado.id);
   if (!L.length) return '';
   return L.map(sv => {
     const d = sv.dados,
@@ -915,7 +932,7 @@ function svPainelHTML() {
       pode = moPode(sv);
     const lin = (d.alvos || [])
       .map(tid => {
-        const t = MP.toks.get(tid),
+        const t = MAPA.toks.get(tid),
           r = porT.get(tid);
         return (
           `<span class="svl ${r ? (r.ok ? 'ok' : 'no') : ''}">${r ? (r.ok ? '✅' : '❌') : '⏳'} ${esc(nomeVisto(t))}` +
@@ -924,7 +941,7 @@ function svPainelHTML() {
             ? `<button class="btn sm" data-a="usarl" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="margin-left:6px" title="Resistência Lendária:` +
               ` transforma a falha em sucesso">👑 Resistir (${rlResta(t)})</button>`
             : '') +
-          (M && !r && t && t.membro && t.membro !== SBuser.id && mpFicha(t.membro).f
+          (M && !r && t && t.membro && t.membro !== usuarioLogado.id && mpFicha(t.membro).f
             ? `<button class="btn sm" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="margin-left:6px" title="Se o jogador estiver` +
               ` fora, role com a ficha dele">🎲 Rolar por ele</button>`
             : '') +
@@ -935,7 +952,7 @@ function svPainelHTML() {
     const todos = R_.length >= (d.alvos || []).length;
     return (
       `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">` +
-      (`<b>🛡 ${AN[d.at]} CD ${d.cd}${d.nome ? ' · ' + esc(d.nome) : ''}</b>` +
+      (`<b>🛡 ${NOME_DO_ATRIBUTO[d.at]} CD ${d.cd}${d.nome ? ' · ' + esc(d.nome) : ''}</b>` +
         (d.cond ? `<span class="mute" style="font-size:12px">🎭 ${esc(d.cond.map(condNm).join(', ') || 'Efeito')} se falhar</span>` : '') +
         `<span` +
         ` class="mute" style="font-size:13px">${R_.length}/${(d.alvos || []).length} rolaram</span>`) +
@@ -970,7 +987,7 @@ function svModalHTML(p) {
     `<h3>🛡 Pedir salvaguarda</h3><p class="mute" style="margin:0 0 10px">Alvos: <b>${nm.map(esc).join(', ') || 'nenhum'}</b>` +
     (`</p>
  <div class="mini"><div><label for="sv-a">Atributo</label><select id="sv-a">` +
-      A.map(a => `<option value="${a}"${(p.at || 'des') === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+      ATRIBUTOS.map(a => `<option value="${a}"${(p.at || 'des') === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
       `</select>`) +
     `</div><div><label for="sv-cd">CD</label><input id="sv-cd" type="number" min="1" inputmode="numeric" value="${esc(p.cd || 13)}">` +
     `</div><div><label for="sv-n">Nome (opcional)</label><input id="sv-n" maxlength="60" value="${esc(p.nome || '')}" placeholder="Ex.: Bola de Fogo">` +
@@ -993,10 +1010,10 @@ function svModalHTML(p) {
   );
 }
 function alvoBarHTML() {
-  const n = MP.alvos ? MP.alvos.size : 0;
+  const n = MAPA.alvos ? MAPA.alvos.size : 0;
   if (!n) return '';
   return (
-    `<span class="alvochip">🎯 ${n} alvo${n > 1 ? 's' : ''}${sesCpr(SES) ? '' : '<button data-a="svnovo" title="Pedir salvaguarda dos alvos">🛡</button>'}<button` +
+    `<span class="alvochip">🎯 ${n} alvo${n > 1 ? 's' : ''}${sesCpr(SESSAO) ? '' : '<button data-a="svnovo" title="Pedir salvaguarda dos alvos">🛡</button>'}<button` +
     ` data-a="alvolimpa" title="Limpar alvos" aria-label="Limpar alvos">✕</button>` +
     `</span>`
   );

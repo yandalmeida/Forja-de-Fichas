@@ -1,5 +1,5 @@
 function brSopro(n) {
-  if (!BR.raf) return;
+  if (!BRASAS.raf) return;
   const d = $('#d20wrap').getBoundingClientRect();
   for (let i = 0; i < n; i++) {
     const p = brNasce({}, false);
@@ -9,6 +9,6 @@ function brSopro(n) {
     p.a = 12 + Math.random() * 26;
     p.d = 1 + Math.random() * 1.6;
     p.so = 1;
-    BR.ps.push(p);
+    BRASAS.ps.push(p);
   }
 }

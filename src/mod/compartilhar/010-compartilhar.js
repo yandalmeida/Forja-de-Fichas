@@ -7,7 +7,7 @@ function crDeps(h) {
   if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) o.push(h.tal.slice(3));
   if (h.tipo === 'esp')
     (h.emag || []).forEach(x => {
-      const m = Object.values(HB).find(
+      const m = Object.values(CRIACOES).find(
         y =>
           y &&
           !y.deleted &&
@@ -20,17 +20,17 @@ function crDeps(h) {
       );
       if (m) o.push(m.id);
     });
-  return [...new Set(o)].filter(i => HB[i] && !HB[i].deleted);
+  return [...new Set(o)].filter(i => CRIACOES[i] && !CRIACOES[i].deleted);
 }
 function crMarca(id, v) {
-  const h = HB[id];
+  const h = CRIACOES[id];
   if (!h) return;
   if (v) {
     h.compartilhada = true;
-    h.autor = String(nickDe(SBuser) || '').slice(0, 30);
+    h.autor = String(nickDe(usuarioLogado) || '').slice(0, 30);
     h.deps = crDeps(h);
     h.deps.forEach(i => {
-      if (!HB[i].compartilhada) crMarca(i, true);
+      if (!CRIACOES[i].compartilhada) crMarca(i, true);
     });
   } else {
     delete h.compartilhada;
@@ -42,9 +42,9 @@ function crMarca(id, v) {
   pushHB(id);
 }
 function crShareHTML(id) {
-  const h = HB[id],
-    l = crLink(SBuser.id, id),
-    dp = (h.deps || []).map(i => HB[i] && HB[i].nome).filter(Boolean);
+  const h = CRIACOES[id],
+    l = crLink(usuarioLogado.id, id),
+    dp = (h.deps || []).map(i => CRIACOES[i] && CRIACOES[i].nome).filter(Boolean);
   return (
     `<h3>Compartilhar ${esc(h.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link,` +
     ` vê a criação e guarda uma cópia na própria Oficina. A sua continua só sua.${dp.length ? ' Vai junto: ' + esc(dp.join(', ')) + '.' : ''}</p>
@@ -52,8 +52,8 @@ function crShareHTML(id) {
     ` <div class="expr">` +
     `<input id="cr-l" readonly value="${esc(l)}" aria-label="Link da criação"><button class="btn pri" data-a="crcopia">Copiar link</button>` +
     (`</div>` +
-      (SES
-        ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SES.nome)}</button>`
+      (SESSAO
+        ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SESSAO.nome)}</button>`
         : '') +
       `
 ` +
@@ -93,13 +93,13 @@ function crLimpa(d) {
   return seguro(clone(o));
 }
 async function crBusca(u, i) {
-  const r = await SB.rpc('criacao_compartilhada', { p_user: u, p_id: i });
+  const r = await SUPABASE.rpc('criacao_compartilhada', { p_user: u, p_id: i });
   if (r.error) throw r.error;
   const d = r.data;
   if (!d || !TIPOS[d.tipo]) throw new Error('nao');
   return d;
 }
-const crCopia = (u, i) => Object.values(HB).find(h => h && !h.deleted && h.origem && h.origem.u === u && h.origem.i === i);
+const crCopia = (u, i) => Object.values(CRIACOES).find(h => h && !h.deleted && h.origem && h.origem.u === u && h.origem.i === i);
 function crVerHTML(h) {
   const t = (a, b) => (b ? `<p style="margin:8px 0 0"><b>${esc(a)}.</b> ${esc(b)}</p>` : ''),
     L = [];
@@ -135,9 +135,9 @@ function crVerHTML(h) {
 async function crAbre(u, i) {
   crGuardaPendente([u, i]);
   if (!window.NUVEM || !window.NUVEM.url) return;
-  if (!SBuser) {
+  if (!usuarioLogado) {
     setTimeout(() => {
-      if (!SBuser && CR_P && !$('#loginTela'))
+      if (!usuarioLogado && CR_P && !$('#loginTela'))
         modal(
           '<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p><div ' +
             'class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="fechamodal">Agora ' +
@@ -147,9 +147,9 @@ async function crAbre(u, i) {
     return;
   }
   crGuardaPendente(null);
-  if (u === SBuser.id && HB[i] && !HB[i].deleted) {
+  if (u === usuarioLogado.id && CRIACOES[i] && !CRIACOES[i].deleted) {
     modal(
-      crVerHTML({ ...(HB[i].tipo === 'mon' ? MON0() : {}), ...HB[i] }) +
+      crVerHTML({ ...(CRIACOES[i].tipo === 'mon' ? MON0() : {}), ...CRIACOES[i] }) +
         ('<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button ' +
           'class="btn pri" data-a="fechamodal">Fechar</button></div>')
     );
@@ -160,7 +160,7 @@ async function crAbre(u, i) {
     const d = await crBusca(u, i),
       h = crLimpa(d);
     if (!h) throw 0;
-    CB.cr = { u, i, d };
+    COMBATE.cr = { u, i, d };
     const c = crCopia(u, i),
       novo = c && (+d.updatedAt || 0) > (+c.origem.v || 0),
       at = d.autor ? String(d.autor).slice(0, 30) : '';
@@ -184,7 +184,7 @@ async function crAbre(u, i) {
   }
 }
 async function crGuarda(at) {
-  const X = CB.cr;
+  const X = COMBATE.cr;
   if (!X) return;
   const mapa = {},
     poe = async (u, i, d, n) => {
@@ -202,7 +202,7 @@ async function crGuarda(at) {
           } catch (e) {}
         }
       if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) h.tal = mapa[h.tal.slice(3)] ? 'hb_' + mapa[h.tal.slice(3)] : '';
-      HB[id] = h;
+      CRIACOES[id] = h;
       pushHB(id);
       return h;
     };

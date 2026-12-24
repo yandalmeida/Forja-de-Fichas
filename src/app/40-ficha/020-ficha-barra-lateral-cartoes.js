@@ -1,4 +1,4 @@
-const CMIN = (() => {
+const CARTOES_RECOLHIDOS = (() => {
   try {
     return new Set(JSON.parse(localStorage.getItem('forja.cardMin') || '[]'));
   } catch (e) {
@@ -7,7 +7,7 @@ const CMIN = (() => {
 })();
 const cardKey = el => {
   const h = el.querySelector(':scope>h3');
-  return h ? tab + '|' + ((h.childNodes[0] && h.childNodes[0].textContent) || h.textContent).trim().slice(0, 40) : '';
+  return h ? abaDaFicha + '|' + ((h.childNodes[0] && h.childNodes[0].textContent) || h.textContent).trim().slice(0, 40) : '';
 };
 const CABRE = (() => {
   try {
@@ -20,16 +20,16 @@ const CDEF = new Set(['combate|Pontos de Vida', 'geral|Atributos']),
   largo = () => matchMedia('(min-width:1180px)').matches;
 /* com 0 PV o cartão de Pontos de Vida abre sozinho: é nele que ficam os testes contra a morte */
 const caido = () => {
-  const f = F();
+  const f = fichaAberta();
   return !!f && !ehCpr(f) && f.pv && +f.pv.atual <= 0;
 };
-const cardMinDe = k => (k === 'combate|Pontos de Vida' && caido() ? false : CMIN.has(k) || (CDEF.has(k) && largo() && !CABRE.has(k)));
+const cardMinDe = k => (k === 'combate|Pontos de Vida' && caido() ? false : CARTOES_RECOLHIDOS.has(k) || (CDEF.has(k) && largo() && !CABRE.has(k)));
 function cardRes(k) {
-  const f = F();
+  const f = fichaAberta();
   if (!f) return '';
   const c = calc(f);
   if (k === 'combate|Pontos de Vida') return f.pv.atual + '/' + c.pv + ' PV' + (+f.pv.temp ? ' (+' + f.pv.temp + ')' : '');
-  if (k === 'geral|Atributos') return A.map(a => AB[a] + ' ' + c.at[a]).join(' · ');
+  if (k === 'geral|Atributos') return ATRIBUTOS.map(a => SIGLA_DO_ATRIBUTO[a] + ' ' + c.at[a]).join(' · ');
   return '';
 }
 function cardsMin(raiz) {
@@ -57,15 +57,15 @@ document.addEventListener('click', e => {
     k = cardKey(el);
   if (!k) return;
   if (cardMinDe(k)) {
-    CMIN.delete(k);
+    CARTOES_RECOLHIDOS.delete(k);
     if (CDEF.has(k)) CABRE.add(k);
   } else {
-    CMIN.add(k);
+    CARTOES_RECOLHIDOS.add(k);
     CABRE.delete(k);
   }
   el.classList.toggle('min', cardMinDe(k));
   try {
-    localStorage.setItem('forja.cardMin', JSON.stringify([...CMIN]));
+    localStorage.setItem('forja.cardMin', JSON.stringify([...CARTOES_RECOLHIDOS]));
     localStorage.setItem('forja.cardAbre', JSON.stringify([...CABRE]));
   } catch (x) {}
 });
@@ -130,7 +130,7 @@ function fladoHTML(f, c) {
     `</b><i class="fl-bar"><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%"></u>` +
     (`</i>
  ` +
-      (RO && f.id === RO_ID
+      (soLeitura && f.id === RO_ID
         ? ''
         : `<div class="fl-hp"><input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
           (`<button class="btn sm" data-a="flhp" data-v="d" style="color:var(--acc)">Dano</button><button class="btn sm" data-a="flhp" data-v="c"` +
@@ -139,20 +139,20 @@ function fladoHTML(f, c) {
       `</div>
 ` +
       ` <div class="fl-st">`) +
-    `<div><small>CA</small><b>${c.ca}</b></div><button data-a="ini"><small>Inic.</small><b>${sg(c.ini)}</b>` +
+    `<div><small>CA</small><b>${c.ca}</b></div><button data-a="ini"><small>Inic.</small><b>${comSinal(c.ini)}</b>` +
     `</button><div><small>Desl.</small><b>${mv}<i>m</i></b></div>` +
     `<button data-a="fichatam" title="Mudar o tamanho"><small>Tam.</small><b class="fl-tam">${esc(tamanhoDoPersonagemTx(f))}</b></button>` +
-    `<div><small>Prof.</small><b>${sg(c.pb)}</b>` +
+    `<div><small>Prof.</small><b>${comSinal(c.pb)}</b>` +
     (`</div><div title="Percepção passiva"><small>Pass.</small><b>${c.pas}</b></div>` +
       (f.conc ? `<div class="fl-conc" title="Concentrando"><small>Conc.</small><b>●</b></div>` : '') +
       `</div>
 ` +
       ` <div class="fl-b">`) +
     (`<h4>Atributos <small>teste · salv.</small></h4>` +
-      A.map(
+      ATRIBUTOS.map(
         a =>
-          `<div class="fl-at"><span>${AN[a]}</span><button data-a="chk" data-v="${a}" aria-label="Teste de ${AN[a]}">${sg(c.m[a])}</button>` +
-          `<button data-a="svr" data-v="${a}" class="${f.saves && f.saves[a] ? 'pr' : ''}" aria-label="Salvaguarda de ${AN[a]}">${sg(c.sv[a])}</button>` +
+          `<div class="fl-at"><span>${NOME_DO_ATRIBUTO[a]}</span><button data-a="chk" data-v="${a}" aria-label="Teste de ${NOME_DO_ATRIBUTO[a]}">${comSinal(c.m[a])}</button>` +
+          `<button data-a="svr" data-v="${a}" class="${f.saves && f.saves[a] ? 'pr' : ''}" aria-label="Salvaguarda de ${NOME_DO_ATRIBUTO[a]}">${comSinal(c.sv[a])}</button>` +
           `</div>`
       ).join('') +
       `</div>
@@ -202,26 +202,26 @@ function faixaDaFichaHTML(f) {
     `<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">` +
     conteudo +
     `</div>`;
-  if (RO && f.id === RO_ID)
+  if (soLeitura && f.id === RO_ID)
     return caixa(
       `<span>👁 Ficha de <b>${esc(RO_INFO.dono || 'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span>` +
         `<button class="btn sm" data-a="versair">${RO_INFO.volta === 'sessao' ? 'Voltar à sessão' : 'Voltar às minhas fichas'}</button>`
     );
-  if (SES && SBuser && view !== 'sessao')
+  if (SESSAO && usuarioLogado && view !== 'sessao')
     return caixa(
-      `<span>🎲 Em sessão: <b>${esc(SES.nome)}</b>. Suas rolagens aparecem para a mesa${sesSecreto ? ' (modo escondido: só o mestre vê)' : ''}.</span>` +
+      `<span>🎲 Em sessão: <b>${esc(SESSAO.nome)}</b>. Suas rolagens aparecem para a mesa${sesSecreto ? ' (modo escondido: só o mestre vê)' : ''}.</span>` +
         `<a class="btn sm" href="#sessao">Abrir sessão</a>`
     );
   return '';
 }
 function renderFicha() {
-  if (ehCpr(F())) return cpRenderFicha();
-  if (faltaSw5e(F())) return void carregaSw5e().then(renderFicha); // ficha de SW5e: o catálogo chega antes (95-sw5e/030)
-  const f = F();
+  if (ehCpr(fichaAberta())) return cpRenderFicha();
+  if (faltaSw5e(fichaAberta())) return void carregaSw5e().then(renderFicha); // ficha de SW5e: o catálogo chega antes (95-sw5e/030)
+  const f = fichaAberta();
   magiasDosItens(f); // varinhas e cajados do inventário viram magias com carga (175-varinhas-cajados)
-  if (FR.ab && view !== 'sessao') frFecha(true);
+  if (FICHA_RAPIDA.ab && view !== 'sessao') frFecha(true);
   if (!f) {
-    if (FR.ab) {
+    if (FICHA_RAPIDA.ab) {
       frFecha();
       return;
     }
@@ -231,30 +231,30 @@ function renderFicha() {
   aplicaTema(f);
   const c = calc(f);
   if (f.pv.atual > c.pv) f.pv.atual = c.pv;
-  if (!FH.u[f.id] || Date.now() - lastEdit > 1500) FH.u[f.id] = fhFoto(f);
-  const pendSub = f.classes.filter(x => +x.n >= R.subNv(x.c, f.sis) && !x.sk);
+  if (!HISTORICO_DA_FICHA.u[f.id] || Date.now() - lastEdit > 1500) HISTORICO_DA_FICHA.u[f.id] = fhFoto(f);
+  const pendSub = f.classes.filter(x => +x.n >= REGRAS_DND.subNv(x.c, f.sis) && !x.sk);
   let h =
     `<section class="sum"><div class="row" style="gap:14px;flex-wrap:nowrap">` +
     `${f.foto ? fotoImg(f, `width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid ${anelCor(f) || 'var(--gold)'};flex:none`) : ''}<div` +
     ` style="min-width:0;flex:1">` +
     `<h1 class="nomeF clampme${ehGlu(f.nome) ? ' glu' : ''}"${ehGlu(f.nome) ? ' data-a="glu" title="glu?"' : ''}>${esc(f.nome)}</h1>` +
-    `<div class="sub">${esc(f.classes.map(x => `${CL[x.c].n}${x.sub ? ' (' + x.sub + ')' : ''} ${x.n}`).join(' · '))} · ${esc(spOf(f).n)} · ${esc(bgOf(f).n)}</div>` +
+    `<div class="sub">${esc(f.classes.map(x => `${CLASSES[x.c].n}${x.sub ? ' (' + x.sub + ')' : ''} ${x.n}`).join(' · '))} · ${esc(especieDe(f).n)} · ${esc(antecedenteDe(f).n)}</div>` +
     (`</div></div>
  <div class="row" style="justify-content:flex-end">` +
-      (FR.ab && view === 'sessao'
+      (FICHA_RAPIDA.ab && view === 'sessao'
         ? ''
-        : `<button class="tbx fl-abre" data-a="flabre" title="PV, atributos e recursos">☰ Resumo</button><button class="tbx${PF.dicas ? ' on' : ''}"` +
-          ` data-a="dicas" aria-pressed="${!!PF.dicas}" title="Mostrar ou esconder os textos de ajuda">ⓘ Dicas</button>`) +
+        : `<button class="tbx fl-abre" data-a="flabre" title="PV, atributos e recursos">☰ Resumo</button><button class="tbx${PERFIL.dicas ? ' on' : ''}"` +
+          ` data-a="dicas" aria-pressed="${!!PERFIL.dicas}" title="Mostrar ou esconder os textos de ajuda">ⓘ Dicas</button>`) +
       `<button` +
       ` class="insp ${f.insp ? 'on' : ''}" data-a="insp" aria-pressed="${f.insp}">`) +
     (`<i></i>Inspiração</button>${fhBt(f)}<span class="lvg">` +
-      `${c.lvl < maxL(f) ? (n => `<button class="btn${n && c.lvl >= n ? ' ghost' : ' pri'}" data-a="lvl"${n && c.lvl >= n ? ` title="A mesa está no nível ${n}"` : ''}>⬆` + ` ${n && c.lvl < n ? 'Subir para o nível ' + (c.lvl + 1) : 'Subir de nível'}</button>`)(rgMeuNivel(f)) : ''}` +
+      `${c.lvl < nivelMaximo(f) ? (n => `<button class="btn${n && c.lvl >= n ? ' ghost' : ' pri'}" data-a="lvl"${n && c.lvl >= n ? ` title="A mesa está no nível ${n}"` : ''}>⬆` + ` ${n && c.lvl < n ? 'Subir para o nível ' + (c.lvl + 1) : 'Subir de nível'}</button>`)(rgMeuNivel(f)) : ''}` +
       (c.lvl > 1 ? '<button class="btn ghost" data-a="lvldesce" aria-label="Descer de nível" title="Descer de nível">⬇</button>' : '') +
       `</span>${botaoMaisDaFichaHTML(f, c)}`) +
     (`</div></section>
  ` +
       (pendSub.length
-        ? `<div class="info" style="margin-bottom:12px;border-left:4px solid var(--gold)">${esc(pendSub.map(x => CL[x.c].n).join(' e '))} já ` +
+        ? `<div class="info" style="margin-bottom:12px;border-left:4px solid var(--gold)">${esc(pendSub.map(x => CLASSES[x.c].n).join(' e '))} já ` +
           `${pendSub.length > 1 ? 'podem' : 'pode'} ter` +
           ` subclasse. <button class="btn sm" data-a="escsub" data-v="${f.classes.indexOf(pendSub[0])}">Escolher subclasse</button>` +
           `</div>`
@@ -270,19 +270,19 @@ function renderFicha() {
           : '') +
         `
 `) +
-      ` <div class="stats t-${tab}">
+      ` <div class="stats t-${abaDaFicha}">
  <div class="stat stca">`) +
     `<small>Classe de Armadura</small><b>${c.ca}</b></div>
- <button class="stat" data-a="ini"><small>Iniciativa${f.iniA && f.iniA !== 'des' ? ' · ' + AB[f.iniA] : ''}</small>` +
-    (`<b>${sg(c.ini)}</b></button>
+ <button class="stat" data-a="ini"><small>Iniciativa${f.iniA && f.iniA !== 'des' ? ' · ' + SIGLA_DO_ATRIBUTO[f.iniA] : ''}</small>` +
+    (`<b>${comSinal(c.ini)}</b></button>
  <div class="stat"><small>Deslocamento</small><b>${String(c.desl).replace('.', ',')} m</b>${(() => {
    const mv = movDe(f),
-     L = MOVN.filter(([q]) => mv[q]).map(([q, n]) => n.toLowerCase() + ' ' + String(mv[q]).replace('.', ','));
+     L = TIPOS_DE_DESLOCAMENTO.filter(([q]) => mv[q]).map(([q, n]) => n.toLowerCase() + ' ' + String(mv[q]).replace('.', ','));
    return L.length ? `<small style="display:block;font-size:11px;margin-top:2px">${esc(L.join(' · '))} m</small>` : '';
  })()}<button class="stTam" data-a="fichatam">Tamanho: ${esc(tamanhoDoPersonagemTx(f))}</button></div>
 ` +
       ` <div class="stat">`) +
-    `<small>Proficiência</small><b>${sg(c.pb)}</b></div>
+    `<small>Proficiência</small><b>${comSinal(c.pb)}</b></div>
  <div class="stat stpas"><small>Percepção passiva</small>` +
     `<b>${c.pas}</b></div>
  <div class="stat stpv"><small>Pontos de Vida</small><b>${f.pv.atual}<span style="font-size:15px;color:var(--mute)">/${c.pv}</span>` +
@@ -297,21 +297,21 @@ function renderFicha() {
    ['notas', 'Anotações'],
    ['perso', 'Personagem']
  ]
-   .map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`)
-   .join('')}</nav>${FR.ab && view === 'sessao' ? '' : fbarHTML(f, c)}`;
-  if (tab === 'geral') {
+   .map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${abaDaFicha === k ? 'on' : ''}">${n}</button>`)
+   .join('')}</nav>${FICHA_RAPIDA.ab && view === 'sessao' ? '' : fbarHTML(f, c)}`;
+  if (abaDaFicha === 'geral') {
     h +=
-      `<div class="cols${largo() && !(FR.ab && view === 'sessao') ? ' cols1' : ''}"><div class="grid"><div class="card cat">` +
+      `<div class="cols${largo() && !(FICHA_RAPIDA.ab && view === 'sessao') ? ' cols1' : ''}"><div class="grid"><div class="card cat">` +
       `<h3>Atributos <span class="mute dica" style="font-family:Ic,var(--fb,Manrope);font-size:13px">toque no modificador para rolar</span>` +
       (`</h3><div class="ac">` +
-        A.map(
+        ATRIBUTOS.map(
           a =>
-            `<div class="at"><div class="n">${AN[a]}</div><button class="m" data-a="chk" data-v="${a}" aria-label="Teste de ${AN[a]}">${sg(c.m[a])}</button>` +
-            `<div class="sc"><button data-a="attr" data-k="${a}" data-v="-1" aria-label="Diminuir ${AN[a]}">−</button>` +
+            `<div class="at"><div class="n">${NOME_DO_ATRIBUTO[a]}</div><button class="m" data-a="chk" data-v="${a}" aria-label="Teste de ${NOME_DO_ATRIBUTO[a]}">${comSinal(c.m[a])}</button>` +
+            `<div class="sc"><button data-a="attr" data-k="${a}" data-v="-1" aria-label="Diminuir ${NOME_DO_ATRIBUTO[a]}">−</button>` +
             `<span>${f.attr[a]}${c.at[a] > f.attr[a] ? `<small style="color:var(--gold)" title="Item mágico"> → ${c.at[a]}</small>` : ''}</span>` +
-            `<button data-a="attr" data-k="${a}" data-v="1" aria-label="Aumentar ${AN[a]}">+</button></div><div class="sv">` +
-            `<button class="dot ${c.svP[a] ? 'p1' : ''}" data-a="save" data-v="${a}" aria-label="Proficiência em salvaguarda de ${AN[a]}">` +
-            `</button><button class="rl2" data-a="svr" data-v="${a}">Salv. <b>${sg(c.sv[a])}</b></button></div></div>`
+            `<button data-a="attr" data-k="${a}" data-v="1" aria-label="Aumentar ${NOME_DO_ATRIBUTO[a]}">+</button></div><div class="sv">` +
+            `<button class="dot ${c.svP[a] ? 'p1' : ''}" data-a="save" data-v="${a}" aria-label="Proficiência em salvaguarda de ${NOME_DO_ATRIBUTO[a]}">` +
+            `</button><button class="rl2" data-a="svr" data-v="${a}">Salv. <b>${comSinal(c.sv[a])}</b></button></div></div>`
         ).join('') +
         `</div>`) +
       (`</div>
@@ -319,18 +319,18 @@ function renderFicha() {
         ` proficiente · ◉ especialista</span> <button class="btn sm ghost" data-a="atrtest" style="float:right;font-family:Ic,var(--fb,Manrope)">⚙` +
         ` Atributos</button>`) +
       (`</h3>` +
-        SK.map(([k, n, a0]) => {
+        PERICIAS.map(([k, n, a0]) => {
           const a = (f.skA || {})[k] || a0;
           return (
             `<div class="sk"><button class="dot ${f.skills[k] === 2 ? 'p2' : f.skills[k] ? 'p1' : ''}" data-a="skill" data-v="${k}" aria-label="Proficiência em ${n}">` +
             (`</button><button class="rl" data-a="skr" data-v="${k}"><span>${n}<em` +
               (a !== a0 ? ' style="color:var(--gold)" title="Atributo trocado"' : '') +
-              `>${AB[a]}</em>` +
+              `>${SIGLA_DO_ATRIBUTO[a]}</em>` +
               `${(() => {
                 const X = (f.skX || {})[k];
                 return X && (X.a || +X.b) ? `<em class="skx" style="color:var(--gold)" title="Bônus próprio">${esc(skXTx(X))}</em>` : '';
               })()}</span>`) +
-            `<b>${sg(c.sk[k])}</b></button><span></span></div>`
+            `<b>${comSinal(c.sk[k])}</b></button><span></span></div>`
           );
         }).join('') +
         `</div>
@@ -372,8 +372,8 @@ function renderFicha() {
                   `<div class="sk"><button class="dot ${v === 2 || ferExpAuto(f) ? 'p2' : 'p1'}" data-a="ferlv" data-v="${esc(k)}" aria-label="Nível de` +
                   ` proficiência em ${esc(d[1])}">` +
                   (`</button><button class="rl" data-a="ferr" data-v="${esc(k)}"><span>${esc(d[1])}<em` +
-                    `${(f.ferA || {})[k] ? ' style="color:var(--gold)"' : ''}>${AB[(f.ferA || {})[k] || d[2]]}</em>`) +
-                  `</span><b>${sg(b)}</b></button><button class="x" data-a="ferrm" data-v="${esc(k)}" aria-label="Remover ${esc(d[1])}">×</button>` +
+                    `${(f.ferA || {})[k] ? ' style="color:var(--gold)"' : ''}>${SIGLA_DO_ATRIBUTO[(f.ferA || {})[k] || d[2]]}</em>`) +
+                  `</span><b>${comSinal(b)}</b></button><button class="x" data-a="ferrm" data-v="${esc(k)}" aria-label="Remover ${esc(d[1])}">×</button>` +
                   `</div>`
                 );
               })
@@ -391,13 +391,13 @@ function renderFicha() {
         )
         .join('')}</select>` +
       `<button class="btn" data-a="feradd">Adicionar</button></div></div></div></div>`;
-  } else if (tab === 'combate') {
+  } else if (abaDaFicha === 'combate') {
     const tot = c.pv + (+f.pv.temp || 0);
     const hds = f.classes
       .map((x, i) => {
         const used = +(f.hd[i] || 0);
         return (
-          `<div class="row" style="justify-content:space-between"><span><b>d${CL[x.c].d}</b> · ${CL[x.c].n} — ${x.n - used} de ${x.n} disponíveis</span>` +
+          `<div class="row" style="justify-content:space-between"><span><b>d${CLASSES[x.c].d}</b> · ${CLASSES[x.c].n} — ${x.n - used} de ${x.n} disponíveis</span>` +
           `<button class="btn sm" data-a="hd" data-v="${i}" ${x.n - used <= 0 ? 'disabled style="opacity:.5"' : ''}>Gastar</button>` +
           `</div>`
         );
@@ -431,9 +431,9 @@ function renderFicha() {
             `<label for="red-n">Nome</label><input id="red-n" data-redn maxlength="40" placeholder="Ex.: Haki do Armamento" value="${esc(r.n || '')}">` +
             (`</div>
   <div><label for="red-m">Valor</label><select id="red-m" data-redm style="width:auto"><option value="pb"${(r.m || 'pb') === 'pb' ? ' selected' : ''}>Bônus` +
-              (` de proficiência (${sg(c.pb)})</option>` +
+              (` de proficiência (${comSinal(c.pb)})</option>` +
                 ['for', 'des', 'con', 'int', 'sab', 'car']
-                  .map(a => `<option value="${a}"${r.m === a ? ' selected' : ''}>Mod. de ${AN[a]} (${sg(c.m[a])})</option>`)
+                  .map(a => `<option value="${a}"${r.m === a ? ' selected' : ''}>Mod. de ${NOME_DO_ATRIBUTO[a]} (${comSinal(c.m[a])})</option>`)
                   .join('') +
                 `<option`) +
               ` value="fixo"${r.m === 'fixo' ? ' selected' : ''}>Valor fixo</option>`) +
@@ -492,7 +492,7 @@ function renderFicha() {
           .filter(x => x.t === 'armadura')
           .map(
             x =>
-              `<option value="${x.id}"${x.id === f.defArm ? ' selected' : ''}>${esc(x.n)} (CA ${(ARM[x.k] || [0, 0])[1]}${+x.bonus ? ' +' + x.bonus : ''})</option>`
+              `<option value="${x.id}"${x.id === f.defArm ? ' selected' : ''}>${esc(x.n)} (CA ${(ARMADURAS[x.k] || [0, 0])[1]}${+x.bonus ? ' +' + x.bonus : ''})</option>`
           )
           .join('') +
         `</select>`) +
@@ -513,7 +513,7 @@ function renderFicha() {
                 const k = atkOf(f, x, c),
                   X = xtraDe(f, c, x, k);
                 return (
-                  `<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo || '')} · ${AB[k.a]}` +
+                  `<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}` +
                   (k.pr ? '' : ' · <b style="color:var(--acc)">sem proficiência</b>') +
                   (x.flag === 'f' ? ' · acuidade' : x.flag === 'r' ? ' · à distância' : '') +
                   ((x.props || []).length ? ' · ' + x.props.map(p => (WPROPS.find(y => y[0] === p) || [0, p])[1].toLowerCase()).join(', ') : '') +
@@ -527,7 +527,7 @@ function renderFicha() {
                     return M ? `<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>` : '';
                   })()}</small>` +
                   `${munLinha(f, x, i)}</div>` +
-                  `<button class="btn sm pri" data-a="atk" data-v="${i}">${sg(k.hit + X.hit)}${X.hitD.length ? '+' + esc(X.hitD.join('+')) : ''}</button>` +
+                  `<button class="btn sm pri" data-a="atk" data-v="${i}">${comSinal(k.hit + X.hit)}${X.hitD.length ? '+' + esc(X.hitD.join('+')) : ''}</button>` +
                   `<button class="btn sm" data-a="dmg" data-v="${i}">${esc(juntaDano(k.dmg, X.e))}</button></div>`
                 );
               })
@@ -539,7 +539,7 @@ function renderFicha() {
       `<span class="mute dica" style="font-size:13px;flex:1;min-width:160px">Adicione armas e escolha quais ficam ativas no Inventário.</span>` +
       `<button class="btn sm ghost" data-a="atrtest">⚙ Atributos</button><button class="btn sm" data-a="tab" data-v="inv">Ir ao Inventário</button>` +
       `</div></div></div>`;
-  } else if (tab === 'carac') {
+  } else if (abaDaFicha === 'carac') {
     const SD = f.semDesc !== false;
     h +=
       `<div class="ftbar"><input id="ft-q" type="search" placeholder="Procurar característica, traço ou talento" value="${esc(FTQ)}" autocomplete="off"` +
@@ -557,11 +557,11 @@ function renderFicha() {
             });
             let prox = null;
             for (let l = +x.n + 1; l <= 20 && !prox; l++) {
-              const p = R.doNivel(x.c, l, x.sk, f.sis);
+              const p = REGRAS_DND.doNivel(x.c, l, x.sk, f.sis);
               if (p.length) prox = { l, p };
             }
             return (
-              `<div class="card"><h3>${esc(CL[x.c].n)} ${x.n}` +
+              `<div class="card"><h3>${esc(CLASSES[x.c].n)} ${x.n}` +
               (x.sub ? ` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(x.sub)}</span>` : '') +
               `<a` +
               ` class="btn sm ghost" href="#tomo/classes/${esc(x.c)}${f.sis === '2014' ? '/2014' : ''}" data-a="tmcom" data-v="${esc(x.sk || '')}">📚` +
@@ -573,7 +573,7 @@ function renderFicha() {
                     if (t.fi !== undefined) return feLinha(f, f.feats[t.fi], t.fi);
                     const kk = feKey(x.c, t),
                       ov = (f.txt || {})[kk],
-                      fe = feDe(f, kk);
+                      fe = edicaoDaCaracteristica(f, kk);
                     if (fe.off) return '';
                     return (
                       `<div class="ft${t.de ? ' sb' : ''}"><span class="lv">${t.nv}</span><div><b data-a="togdesc">${esc(fe.n || t.n)}</b>` +
@@ -581,7 +581,7 @@ function renderFicha() {
                       (ov != null || (f.fe && f.fe[kk]) ? ' <em>· editada</em>' : '') +
                       `<p>${esc(ov != null ? ov : t.t)}</p>` +
                       (t.sub && x.sk !== 'custom' ? `<button class="btn sm pri" data-a="escsub" data-v="${i}">Escolher subclasse</button>` : '') +
-                      (t.n === 'Estilo de Luta' && f.sis !== '2014' && !(f.tl || []).some(z => (TL.T[z.k] || {}).cat === 'estilo')
+                      (t.n === 'Estilo de Luta' && f.sis !== '2014' && !(f.tl || []).some(z => (TALENTOS_E_ITENS.T[z.k] || {}).cat === 'estilo')
                         ? `<button class="btn sm pri" data-a="estpick">Escolher estilo de luta</button>`
                         : '') +
                       `</div>` +
@@ -617,7 +617,7 @@ function renderFicha() {
         ` itens mágicos ou dádivas do mestre.</p>
   ${feLista(f, '')}<div style="margin-top:10px">${feBot('', 'Adicionar característica')}</div>${feRemHTML(f, '')}</div>`) +
       `</div></div>`;
-  } else if (tab === 'magias') {
+  } else if (abaDaFicha === 'magias') {
     const dc0 = defCls(f, c);
     const psiH = artHTML(f, c) + talMagHTML(f) + invHTML(f, c) + faceHTML(f, c) + psiHTML(f, c) + manHTML(f, c);
     if (psiH) h += psiH;
@@ -632,21 +632,21 @@ function renderFicha() {
         .map(x => {
           const LM = limMag(f, c, x),
             lim = LM ? LM.n : null,
-            cm = CANT[x.c] && !x.third ? CANT[x.c] + (x.lv >= 4) + (x.lv >= 10) : null;
+            cm = TRUQUES_CONHECIDOS[x.c] && !x.third ? TRUQUES_CONHECIDOS[x.c] + (x.lv >= 4) + (x.lv >= 10) : null;
           const mine = f.magias.filter(m => (m.cls || dc0) === x.c && !m.tag && !m.livre),
             np = mine.filter(m => +m.nv > 0 && m.prep).length,
             nc = mine.filter(m => +m.nv === 0).length;
           return (
             `<div class="card"><h3>${esc(x.n)} <select data-cattr="${x.c}" aria-label="Atributo de conjuração de ${esc(x.n)}" style="width:auto;min-height:36px;font-family:Ic,var(--fb,Manrope);font-size:14px;padding:4px` +
             (` 8px">` +
-              A.map(
+              ATRIBUTOS.map(
                 a =>
-                  `<option value="${a}"${x.a === a ? ' selected' : ''}>${AN[a]}${f.castAttr && f.castAttr[x.c] && a === f.castAttr[x.c] ? ' (alterado)' : ''}</option>`
+                  `<option value="${a}"${x.a === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}${f.castAttr && f.castAttr[x.c] && a === f.castAttr[x.c] ? ' (alterado)' : ''}</option>`
               ).join('') +
               `</select>`) +
             (`</h3><div class="mini"><div class="stat"><small>CD de resistência</small><b>${x.dc}</b></div><button class="stat" data-a="spatk" data-v="${x.atk}"` +
               ` data-l="${esc(x.n)}">`) +
-            (`<small>Ataque mágico</small><b>${sg(x.atk)}</b></button></div>
+            (`<small>Ataque mágico</small><b>${comSinal(x.atk)}</b></button></div>
    ` +
               (lim
                 ? `<p style="margin:10px 0 0;font-size:14px">${LM.lab} <b style="color:${np > lim ? 'var(--acc)' : 'inherit'}">${np}/${lim}</b>` +
@@ -749,7 +749,7 @@ function renderFicha() {
                             d && d.conc ? 'Concentração' : '',
                             d && d.rit ? 'Ritual' : '',
                             m.tag || '',
-                            c.casters.length > 1 && m.cls && CL[m.cls] ? CL[m.cls].n : '',
+                            c.casters.length > 1 && m.cls && CLASSES[m.cls] ? CLASSES[m.cls].n : '',
                             d ? esc(d.t) : m.dano ? esc(m.dano) : ''
                           ]
                             .filter(Boolean)
@@ -772,9 +772,9 @@ function renderFicha() {
         `  <div class="row" style="margin-top:12px">`) +
       `<button class="btn" data-a="mcnova">✨ ${ehSw(f) ? 'Criar poder personalizado' : 'Criar magia personalizada'}</button>` +
       `</div></div></div>`;
-  } else if (tab === 'notas') {
+  } else if (abaDaFicha === 'notas') {
     h += notasHTML(f);
-  } else if (tab === 'inv') {
+  } else if (abaDaFicha === 'inv') {
     const peso = invPeso(f),
       cap = capOf(f, c),
       ns = nSint(f);
@@ -816,14 +816,14 @@ function renderFicha() {
 ` +
         `  ${ehSw(f) ? swEquipAddHTML(f) : ''}<div class="expr" style="margin:8px 0 4px${ehSw(f) ? ';display:none' : ''}">`) +
       (`<select id="${ehSw(f) ? 'eq-add-dnd' : 'eq-add'}" aria-label="Escolher arma, armadura ou escudo"><optgroup label="Armas">` +
-        WP.map((x, i) => `<option value="w${i}">${x[0]} (${x[1]})</option>`).join('') +
+        ARMAS_DND.map((x, i) => `<option value="w${i}">${x[0]} (${x[1]})</option>`).join('') +
         `<option` +
         ` value="wcustom">Arma personalizada…</option>`) +
       (`</optgroup>` +
         `${(() => {
           // as da Oficina do SW5e entram pela lista do SW5e (swEquipAddHTML), não aqui
-          const W = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'arma' && !ehHbSw(h)),
-            E = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e' && !ehHbSw(h));
+          const W = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'arma' && !ehHbSw(h)),
+            E = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e' && !ehHbSw(h));
           return W.length || E.length
             ? `<optgroup label="Homebrew (Oficina)">` +
                 W.map(h => `<option value="h${esc(h.id)}">⚔ ${esc(h.nome || 'Arma')} (${esc(h.dado || '')})</option>`).join('') +
@@ -856,8 +856,8 @@ function renderFicha() {
         ['Homebrew', '', v => v.cat === 'Homebrew']
       ]
         .map(([g, , fn]) => {
-          const o = Object.entries(TL.I)
-            .filter(([, v]) => !v.oculto && fn(v) && (okHb(f, v) || okPk(f, v, 1)))
+          const o = Object.entries(TALENTOS_E_ITENS.I)
+            .filter(([, v]) => !v.oculto && fn(v) && (homebrewLiberado(f, v) || pacoteLiberado(f, v, 1)))
             .sort((a, b) => a[1].n.localeCompare(b[1].n));
           return o.length
             ? `<optgroup label="${g}">${o.map(([k, v]) => `<option value="${k}">${esc(v.n)}${v.sint ? ' (sint.)' : ''}</option>`).join('')}</optgroup>`
@@ -971,14 +971,14 @@ function renderFicha() {
               (`</div><div><label>Nível</label><input type="number" min="1" max="20" inputmode="numeric" data-cl="n" data-i="${i}" aria-label="Nível` +
                 ` na classe ${i + 1}" value="${x.n}">`) +
               (`</div><div><label>${termoDoModo('subclasse', f)}</label>` +
-                (+x.n >= R.subNv(x.c, f.sis)
+                (+x.n >= REGRAS_DND.subNv(x.c, f.sis)
                   ? `<select data-cl="sk" data-i="${i}" aria-label="${esc(termoDoModo('subclasse', f))} da classe ${i + 1}">${subOpts(x.c, x.sk, f)}</select>` +
                     (x.sk === 'custom'
                       ? `<input data-cl="sub" data-i="${i}" value="${esc(x.sub || '')}" placeholder="Nome" style="margin-top:6px" aria-label="Nome da subclasse">`
-                      : x.sk && R.subDe(x)
-                        ? `<div style="margin-top:4px">${seloHTML(R.subDe(x).pk)}</div>`
+                      : x.sk && REGRAS_DND.subDe(x)
+                        ? `<div style="margin-top:4px">${seloHTML(REGRAS_DND.subDe(x).pk)}</div>`
                         : '')
-                  : `<div class="mute" style="min-height:44px;display:flex;align-items:center;font-size:14px">nível ${R.subNv(x.c, f.sis)}</div>`) +
+                  : `<div class="mute" style="min-height:44px;display:flex;align-items:center;font-size:14px">nível ${REGRAS_DND.subNv(x.c, f.sis)}</div>`) +
                 `</div>` +
                 (i ? `<button class="x" data-a="rmclasse" data-v="${i}" aria-label="Remover classe">×</button>` : '<span></span>') +
                 `</div>`)
@@ -987,7 +987,7 @@ function renderFicha() {
         `
 ` +
         (`  <div class="row" style="gap:8px;flex-wrap:wrap">` +
-          (c.lvl < maxL(f) ? '<button class="btn sm pri" data-a="lvl">⬆ Subir de nível</button>' : '') +
+          (c.lvl < nivelMaximo(f) ? '<button class="btn sm pri" data-a="lvl">⬆ Subir de nível</button>' : '') +
           (c.lvl > 1 ? '<button class="btn sm ghost" data-a="lvldesce">⬇ Descer de nível</button>' : '') +
           (f.classes.length > 1
             ? `<button class="chip${f.gest ? ' on' : ''}" data-a="gest" aria-pressed="${!!f.gest}" title="O nível do personagem passa a ser o da maior` +
@@ -999,14 +999,14 @@ function renderFicha() {
         ` de atributo, talentos). Editar o nível aqui só corrige números. Salvaguardas vêm da primeira classe.</p>`) +
       `</div>
   </div>
-  <div class="grid">${spOf(f).nota ? `<div class="info">Espécie: ${esc(spOf(f).nota)}.</div>` : ''}
+  <div class="grid">${especieDe(f).nota ? `<div class="info">Espécie: ${esc(especieDe(f).nota)}.</div>` : ''}
 
   <div class="row">` +
       `<button class="btn" data-a="exportar">Exportar ficha</button><button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button>` +
       `</div></div></div>`;
   }
   h = faixaDaFichaHTML(f) + h;
-  const alvoEl = FR.ab && view === 'sessao' && $('#fichaRapB') ? $('#fichaRapB') : $('#v-ficha');
+  const alvoEl = FICHA_RAPIDA.ab && view === 'sessao' && $('#fichaRapB') ? $('#fichaRapB') : $('#v-ficha');
   if (alvoEl.id !== 'fichaRapB') {
     const k = h.indexOf('<nav class="tabs">');
     if (k > 0) h = h.slice(0, k) + '<div class="flay">' + fladoHTML(f, c) + '<div class="flmain">' + h.slice(k) + '</div></div>';
@@ -1019,22 +1019,22 @@ function renderFicha() {
   } else {
     alvoEl.innerHTML = h;
     cardsMin(alvoEl);
-    if (tab === 'carac') ftFiltra();
-    if (tab === 'magias') mgFiltra();
+    if (abaDaFicha === 'carac') ftFiltra();
+    if (abaDaFicha === 'magias') mgFiltra();
     equilibra(alvoEl);
     {
       const mr = $('#modalroot .flado');
       if (mr) mr.outerHTML = fladoHTML(f, c);
     }
   }
-  if (RO && f.id === RO_ID)
+  if (soLeitura && f.id === RO_ID)
     alvoEl.querySelectorAll('input,select,textarea').forEach(e => {
       e.disabled = true;
     });
 }
-const skXTx = X => [X.a ? '+' + AB[X.a] : '', +X.b ? sg(+X.b) : ''].filter(Boolean).join(' ');
-const upd = fn => {
-  const f = F();
+const skXTx = X => [X.a ? '+' + SIGLA_DO_ATRIBUTO[X.a] : '', +X.b ? comSinal(+X.b) : ''].filter(Boolean).join(' ');
+const mudaFicha = fn => {
+  const f = fichaAberta();
   fn(f);
   save(f);
   renderFicha();
@@ -1049,7 +1049,7 @@ function caXHTML(f) {
       (x, i) =>
         `<div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap;padding:4px 0;border-bottom:1px solid var(--line)">` +
         `<input type="checkbox" data-a="caxon" data-v="${i}"${x.on !== false ? ' checked' : ''} style="width:20px;min-height:20px" aria-label="Ligar ${esc(x.n)}">` +
-        (`<span style="flex:1;min-width:0">${esc(x.n || 'Bônus')}</span><b>${sg(+x.v || 0)}</b><button class="x" data-a="caxrm" data-v="${i}"` +
+        (`<span style="flex:1;min-width:0">${esc(x.n || 'Bônus')}</span><b>${comSinal(+x.v || 0)}</b><button class="x" data-a="caxrm" data-v="${i}"` +
           ` aria-label="Remover ${esc(x.n)}">×</button>`) +
         `</div>`
     ).join('') +
@@ -1059,14 +1059,14 @@ function caXHTML(f) {
       F_.map(
         x =>
           `<div class="row mute" style="gap:8px;padding:4px 0;font-size:14px;border-bottom:1px solid var(--line)">` +
-          `<span style="flex:1">${esc(x.n)} <i>(característica)</i></span><b>${sg(+x.ca)}</b></div>`
+          `<span style="flex:1">${esc(x.n)} <i>(característica)</i></span><b>${comSinal(+x.ca)}</b></div>`
       ).join('') +
       `
 `) +
     (` ` +
       (+f.caBonus
         ? `<div class="row mute" style="gap:8px;padding:4px 0;font-size:14px"><span style="flex:1">Bônus extra antigo</span>` +
-          `<b>${sg(+f.caBonus)}</b><button class="x" data-a="caxold" aria-label="Converter">✎</button></div>`
+          `<b>${comSinal(+f.caBonus)}</b><button class="x" data-a="caxold" aria-label="Converter">✎</button></div>`
         : '') +
       `
 `) +
@@ -1080,9 +1080,9 @@ function caXHTML(f) {
   );
 }
 /* ---- ficha rápida dentro da mesa ---- */
-const FR = { ab: false };
+const FICHA_RAPIDA = { ab: false };
 function frCab() {
-  const f = F();
+  const f = fichaAberta();
   if (f && ehCpr(f)) {
     const c = cpCalc(f),
       A = f.cp.armad,
@@ -1100,7 +1100,7 @@ function frCab() {
   if (p && c) p.textContent = 'PV ' + f.pv.atual + '/' + c.pv + (+f.pv.temp ? ' +' + f.pv.temp : '') + ' · CA ' + c.ca;
 }
 function frFecha(silencio) {
-  FR.ab = false;
+  FICHA_RAPIDA.ab = false;
   const el = $('#fichaRap');
   if (el) {
     el.classList.remove('on');

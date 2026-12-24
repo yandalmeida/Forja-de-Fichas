@@ -4,7 +4,7 @@
    de editor que só o SW5e tem. */
 
 /* classes do SW5e, para o editor de arquétipo e para "Classes que têm o poder" */
-const swClasses = () => Object.fromEntries(Object.entries(CL).filter(([, classe]) => classe.pk === 'sw5e'));
+const swClasses = () => Object.fromEntries(Object.entries(CLASSES).filter(([, classe]) => classe.pk === 'sw5e'));
 
 /* valores iniciais de uma criação do SW5e (completa o que novoHB já pôs) */
 function swNovoHB(b) {

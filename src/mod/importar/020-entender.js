@@ -20,7 +20,7 @@ function piAcha(txt, L) {
 function piSub(c, txt, sis) {
   if (!txt || !c) return '';
   const f = { sis, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) },
-    K = Object.keys(R.SUB[c] || {}).filter(k => okPk(f, R.SUB[c][k])),
+    K = Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[c][k])),
     base = k => k.replace(/^[a-z]+\d*_/, '').replace(/24$/, ''),
     b = piAcha(
       txt,
@@ -30,7 +30,8 @@ function piSub(c, txt, sis) {
         .map(x => x.split('='))
     );
   const of = K.sort(
-    (x, y) => (seloDe(R.SUB[c][x].pk) === 'of' ? 0 : 1) - (seloDe(R.SUB[c][y].pk) === 'of' ? 0 : 1) || (/_/.test(x) ? 1 : 0) - (/_/.test(y) ? 1 : 0)
+    (x, y) =>
+      (seloDe(REGRAS_DND.SUB[c][x].pk) === 'of' ? 0 : 1) - (seloDe(REGRAS_DND.SUB[c][y].pk) === 'of' ? 0 : 1) || (/_/.test(x) ? 1 : 0) - (/_/.test(y) ? 1 : 0)
   );
   if (b) {
     const todas = (PI_SUB[c] || '')
@@ -45,11 +46,14 @@ function piSub(c, txt, sis) {
       semAc(n)
         .replace(/\s*\(.*\)$/, '')
         .replace(/^(caminho|colegio|dominio|circulo|juramento|escola|patrono|guerreiro|estilo|ordem|feiticaria)\s+(d[aoe]s?\s+)?/, ''),
-    p = piAcha(txt, of.map(k => [R.SUB[c][k].n.replace(/\s*\(.*\)$/, ''), k]).concat(of.map(k => [curto(R.SUB[c][k].n), k]).filter(x => x[0].length > 4)));
+    p = piAcha(
+      txt,
+      of.map(k => [REGRAS_DND.SUB[c][k].n.replace(/\s*\(.*\)$/, ''), k]).concat(of.map(k => [curto(REGRAS_DND.SUB[c][k].n), k]).filter(x => x[0].length > 4))
+    );
   return p ? p.k : '';
 }
 function piClasses(txt, nv, sub, sis) {
-  const N = [...Object.entries(PI_CL), ...Object.keys(CL).map(k => [CL[k].n, k])],
+  const N = [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
     o = [];
   String(txt || '')
     .split(/\s*(?:[\/,;&+|\n]|\band\b|\be\b)\s*/i)
@@ -62,11 +66,11 @@ function piClasses(txt, nv, sub, sis) {
   if (o.length === 1 && !o[0].n) o[0].n = nv || 1;
   o.forEach(x => {
     x.n = x.n || 1;
-    x.sk = x.n >= R.subNv(x.c, sis) ? piSub(x.c, x.tx, sis) || piSub(x.c, sub, sis) : '';
+    x.sk = x.n >= REGRAS_DND.subNv(x.c, sis) ? piSub(x.c, x.tx, sis) || piSub(x.c, sub, sis) : '';
   });
   return o;
 }
-const PI_WL = () => (PI.wl = PI.wl || [...Object.entries(PI_WP), ...Object.entries(PI_WPT), ...WP.map(x => [x[0], x[0]])]);
+const PI_WL = () => (PI.wl = PI.wl || [...Object.entries(PI_WP), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
 function piArma(nome, atk, dano, obs, ap) {
   nome = String(nome || '')
     .replace(/\s+/g, ' ')
@@ -75,7 +79,7 @@ function piArma(nome, atk, dano, obs, ap) {
   const t = semAc(nome),
     m = piAcha(nome, PI_WL()) || (ap || []).filter(x => piTem(t, x[0])).map(x => ({ k: x[1], n: x[0].length, ex: false }))[0] || null,
     b = +(nome.match(/\+(\d)\b/) || [])[1] || 0,
-    w = m && WP.find(x => x[0] === m.k),
+    w = m && ARMAS_DND.find(x => x[0] === m.k),
     dd = String(dano || '').match(/\d+d\d+/),
     tp =
       (/,| ou | or /.test(String(dano || '')) &&
@@ -129,7 +133,7 @@ function piArma(nome, atk, dano, obs, ap) {
   };
 }
 let PI_MG = null;
-const piMagias = () => (PI_MG = PI_MG || new Map([...Object.entries(MAG_EN).map(([p, e]) => [semAc(e), p]), ...MG.lista.map(s => [semAc(s.n), s.n])]));
+const piMagias = () => (PI_MG = PI_MG || new Map([...Object.entries(MAG_EN).map(([p, e]) => [semAc(e), p]), ...MAGIAS_DND.lista.map(s => [semAc(s.n), s.n])]));
 const piMagia = s => {
   const t = semAc(s)
       .replace(/\s*[\[(](r|c|ritual|conc[a-z]*|\*)[\])]/g, '')
@@ -165,9 +169,9 @@ function piItem(s, q) {
     tb = lm(t),
     par = (t.match(/\(([^)]*)\)/) || [])[1] || '',
     ex =
-      Object.entries(TL.I).find(([z, v]) => !v.oculto && semAc(v.n) === t) ||
+      Object.entries(TALENTOS_E_ITENS.I).find(([z, v]) => !v.oculto && semAc(v.n) === t) ||
       (tb.length > 2 &&
-        Object.entries(TL.I)
+        Object.entries(TALENTOS_E_ITENS.I)
           .filter(([z, v]) => !v.oculto && lm(semAc(v.n)) === tb)
           .sort((a, b) => /^m_/.test(b[0]) - /^m_/.test(a[0]))[0]);
   if (ex) k = ex[0];
@@ -179,17 +183,17 @@ function piItem(s, q) {
         k = z;
         break;
       }
-  if (k && !TL.I[k]) k = '';
+  if (k && !TALENTOS_E_ITENS.I[k]) k = '';
   q = Math.max(1, Math.min(999, q || 1));
   if (!k && q > 1 && /^[^\s]+[aeo]s$/i.test(s)) s = s.slice(0, -1);
-  return { k, n: k ? TL.I[k].n : s, q, sint: /sintoniz|attuned/i.test(par) ? 1 : 0 };
+  return { k, n: k ? TALENTOS_E_ITENS.I[k].n : s, q, sint: /sintoniz|attuned/i.test(par) ? 1 : 0 };
 }
 function piArmadura(s) {
   const t = semAc(s);
   if (/^(shield|escudo)\b/.test(t) && t.length < 14) return { esc: 1 };
   const m = piAcha(s, [
     ...Object.entries(PI_ARM),
-    ...Object.entries(ARM)
+    ...Object.entries(ARMADURAS)
       .filter(x => x[0] !== 'nenhuma')
       .map(([k, a]) => [a[0], k])
   ]);
@@ -244,7 +248,7 @@ function pdfEntende(D) {
   O.clsTx = cls;
   O.classes = piClasses(cls, nv, sub, O.sis);
   O.classes.forEach(x => {
-    if (!x.sk && x.n >= R.subNv(x.c, O.sis)) {
+    if (!x.sk && x.n >= REGRAS_DND.subNv(x.c, O.sis)) {
       x.sk = piSub(
         x.c,
         Object.keys(C)
@@ -263,9 +267,9 @@ function pdfEntende(D) {
   {
     const tx = ' ' + semAc(tudo).replace(/[^a-z0-9]+/g, ' ') + ' ';
     O.classes.forEach(x => {
-      if (x.sk || x.n < R.subNv(x.c, O.sis)) return;
+      if (x.sk || x.n < REGRAS_DND.subNv(x.c, O.sis)) return;
       const F = { sis: O.sis, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) },
-        K = Object.entries(R.SUB[x.c] || {}).filter(([k, v]) => okPk(F, v) && v.f),
+        K = Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
         nm = z =>
           semAc(z)
             .replace(/^canalizar[^:]*:\s*/, '')
@@ -285,7 +289,7 @@ function pdfEntende(D) {
         }
       }
       /* em 2024, os nomes da mesma subclasse em 2014 também valem (fichas que misturam) */ const fs = (k, v) => {
-        const o = O.sis === '2014' ? null : (R.SUB[x.c] || {})[/_/.test(k) ? k.replace('_', '14_') : 'phb14_' + k];
+        const o = O.sis === '2014' ? null : (REGRAS_DND.SUB[x.c] || {})[/_/.test(k) ? k.replace('_', '14_') : 'phb14_' + k];
         return [...v.f, ...((o && o.f) || [])];
       };
       K.forEach(([k, v]) => new Set(fs(k, v).map(z => nm(z[1]))).forEach(z => (qt[z] = (qt[z] || 0) + 1)));
@@ -305,9 +309,9 @@ function pdfEntende(D) {
   }
   const LE = [
       ...PI_ESP.split('|').map(x => x.split('=')),
-      ...Object.entries(O.sis === '2014' ? P14.RACAS : SP).map(([k, v]) => [v.n.replace(/\s*\(.*\)$/, ''), k])
+      ...Object.entries(O.sis === '2014' ? PHB_2014.RACAS : ESPECIES).map(([k, v]) => [v.n.replace(/\s*\(.*\)$/, ''), k])
     ],
-    S = O.sis === '2014' ? P14.RACAS : SP,
+    S = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
     ajE = k => {
       if (S[k]) return k;
       if (S[k + '14']) return k + '14';
@@ -325,7 +329,7 @@ function pdfEntende(D) {
     if (!O.especie && esp && esp.length < 40) O.espNova = esp.replace(/\s+/g, ' ').trim();
     if (m && O.especie !== m.k) dv.add('especie');
   }
-  const B = O.sis === '2014' ? P14.BGS : BG;
+  const B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES;
   O.bgTx = bg;
   {
     const m = piAcha(bg, [...PI_BG.split('|').map(x => x.split('=')), ...Object.entries(B).map(([k, v]) => [v.n, k])]);
@@ -339,7 +343,7 @@ function pdfEntende(D) {
   }
   O.attr = {};
   O.mod = {};
-  A.forEach(a => {
+  ATRIBUTOS.forEach(a => {
     const z = PI_AT[a].join('|'),
       v1 = pg('', new RegExp('^(' + z + ')(score|valor|total|value)?$')) || pg('', new RegExp('^(score|valor)(' + z + ')$')),
       v2 = pg('', new RegExp('^(' + z + ')(mod|modifier|modificador|bonus)$')) || pg('', new RegExp('^(mod|modificador)(' + z + ')$')),
@@ -380,7 +384,7 @@ function pdfEntende(D) {
   const sv_ = [],
     sk_ = [],
     temRB = Object.keys(C).some(k => /^rb[a-z]/.test(k));
-  A.forEach((a, i) => {
+  ATRIBUTOS.forEach((a, i) => {
     const z = PI_AT[a],
       v = piNum(
         z.map(n => pg('', new RegExp('^(st|save|savingthrow|salva|salvaguarda|res)' + n + '$|^' + n + '(save|st|savingthrow|salvaguarda)$'))).find(Boolean)
@@ -400,7 +404,7 @@ function pdfEntende(D) {
       if (mk ? c > 0 : v != null && v - md(a) >= pb) O.saves[a] = 1;
     });
     if (!mk && Object.keys(O.saves).length !== 2 && O.classes[0]) {
-      const cs = CL[O.classes[0].c].sv || [];
+      const cs = CLASSES[O.classes[0].c].sv || [];
       if (!Object.keys(O.saves).length || Object.keys(O.saves).length > 3) {
         O.saves = {};
         cs.forEach(a => (O.saves[a] = 1));
@@ -410,7 +414,7 @@ function pdfEntende(D) {
   O.skills = {};
   let temEx = 0;
   O.lk = {};
-  SK.forEach(([k, n, a]) => {
+  PERICIAS.forEach(([k, n, a]) => {
     const z = [...new Set([...Object.keys(PI_SK).filter(e => PI_SK[e] === k), pk_(n), ...PI_SKA[k]])],
       v0 = z.map(e => pg('', new RegExp('^(skill|pericia)?' + e + '(mod|bonus|total)?$'))).find(Boolean) || P.C['sk_' + k],
       v = piNum(v0),
@@ -426,14 +430,14 @@ function pdfEntende(D) {
     const mk = sk_.some(x => x[2] > 0);
     sk_.forEach(([k, d, c, ex]) => {
       if (mk && !c && !ex) return;
-      const a0 = SK.find(x => x[0] === k)[2],
+      const a0 = PERICIAS.find(x => x[0] === k)[2],
         ou =
           d != null &&
           ![0, pb, 2 * pb].includes(d) &&
           !ex &&
           c !== 2 &&
           !(d > pb && temEx) &&
-          A.filter(a => a !== a0 && O.lk[k] - md(a) === pb && md(a) > md(a0)).sort((a, b) => (b === 'sab') - (a === 'sab'))[0];
+          ATRIBUTOS.filter(a => a !== a0 && O.lk[k] - md(a) === pb && md(a) > md(a0)).sort((a, b) => (b === 'sab') - (a === 'sab'))[0];
       if (ou && D.bloco) {
         O.skills[k] = 1;
         (O.skA = O.skA || {})[k] = ou;
@@ -500,7 +504,7 @@ function pdfEntende(D) {
   const mgP = (s, pr) => {
     const n = piMagia(s) || (/[-–=(]/.test(s) ? piMagia(String(s).split(/\s*[-–=(]\s*/)[0]) : '');
     if (n && !O.magias.some(x => x.n === n)) {
-      const g = MG.porNome[n.toLowerCase()];
+      const g = MAGIAS_DND.porNome[n.toLowerCase()];
       if (g) O.magias.push({ n: g.n, nv: g.nv, p: pr !== 0 });
     }
     return n;
@@ -662,11 +666,11 @@ function pdfEntende(D) {
   }
   (D.mag || []).forEach(m => {
     const n = piMagiaF(m.n, m.nv),
-      g = n && MG.porNome[n.toLowerCase()],
+      g = n && MAGIAS_DND.porNome[n.toLowerCase()],
       nm = g ? g.n : m.n;
     if ((!g && m.nv == null) || O.magias.some(x => x.n === nm)) return;
     const q = semAc(m.s),
-      cl = q && O.classes.find(x => q.length > 2 && semAc(CL[x.c].n).startsWith(q.slice(0, 3))),
+      cl = q && O.classes.find(x => q.length > 2 && semAc(CLASSES[x.c].n).startsWith(q.slice(0, 3))),
       ini = /^(inm|mi|ini)/.test(q);
     O.magias.push({
       n: nm,
@@ -684,7 +688,7 @@ function pdfEntende(D) {
     if (m)
       m[1].split(/,|\be\b|\band\b/).forEach(z => {
         const n = piMagiaF(z.trim(), 0),
-          g = n && MG.porNome[n.toLowerCase()];
+          g = n && MAGIAS_DND.porNome[n.toLowerCase()];
         if (g && !O.magias.some(y => y.n === g.n))
           O.magias.push({ n: g.n, nv: 0, p: true, cls: '', livre: true, tag: x.n.slice(0, 40), o: semAc(g.n) !== z.trim() ? z.trim() : '' });
       });
@@ -817,8 +821,8 @@ function pdfEntende(D) {
       V = new Map([
         ...Object.entries(PI_TAL),
         ...Object.entries(PI_TALP),
-        ...Object.entries(TL.T)
-          .filter(([k, t]) => okPk(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
+        ...Object.entries(TALENTOS_E_ITENS.T)
+          .filter(([k, t]) => pacoteLiberado(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
           .map(([k, t]) => [semAc(t.n), k])
       ]);
     const L0 = K.flatMap(k => C[k].v.split('\n'))
@@ -837,10 +841,10 @@ function pdfEntende(D) {
             let k = V.get(s);
             if (!k) return '';
             const k0 = k;
-            if (O.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TL.T[k + '14'] ? k + '14' : k);
+            if (O.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k);
             else if (/14$/.test(k)) k = '';
-            if (!TL.T[k] || !okPk(F, TL.T[k])) return '';
-            if (PI_TALP[s] === k0 && semAc(TL.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
+            if (!TALENTOS_E_ITENS.T[k] || !pacoteLiberado(F, TALENTOS_E_ITENS.T[k])) return '';
+            if (PI_TALP[s] === k0 && semAc(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
             return k;
           })
           .filter(Boolean)
@@ -848,7 +852,7 @@ function pdfEntende(D) {
     ];
     if (O.sis !== '2014')
       O.est.forEach(k => {
-        if (TL.T[k] && !O.tal.includes(k)) O.tal.push(k);
+        if (TALENTOS_E_ITENS.T[k] && !O.tal.includes(k)) O.tal.push(k);
       });
   }
   /* o que sobrou com texto vai para as anotações, com o nome do campo */
@@ -967,8 +971,8 @@ function pdfTela() {
   const O = PI.R,
     F = { sis: O.sis, packs: O.sis === '2014' ? Object.keys(PACKS).filter(k => !/14$/.test(k)) : Object.keys(PACKS).filter(k => !/14$/.test(k)) },
     au = k => (O.dv.has(k) ? ' piq' : ''),
-    S = O.sis === '2014' ? P14.RACAS : SP,
-    B = O.sis === '2014' ? P14.BGS : BG,
+    S = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
+    B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES,
     op = (L, v) => `<option value="">— escolher —</option>` + optsSelo(L, v, F),
     falta = [!O.classes.length && 'a classe', !O.especie && 'a espécie'].filter(Boolean),
     sc = document.querySelector('#modalroot .pimp'),
@@ -1009,15 +1013,15 @@ function pdfTela() {
               `${piSel('pi-c' + i, optsCl(F, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
               `<div><label for="pi-n${i}">Nível</label><input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}">` +
               `</div><div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>${
-                x.c && +x.n >= R.subNv(x.c, O.sis)
+                x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
                   ? piSel(
                       'pi-s' + i,
                       op(
-                        Object.entries(R.SUB[x.c] || {}).filter(([k, v]) => okPk(F, v)),
+                        Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v)),
                         x.sk
                       )
                     )
-                  : `<p class="mute" style="margin:10px 0">no ${x.c ? R.subNv(x.c, O.sis) : 3}º nível</p>`
+                  : `<p class="mute" style="margin:10px 0">no ${x.c ? REGRAS_DND.subNv(x.c, O.sis) : 3}º nível</p>`
               }</div>` +
               `</div>`
           )
@@ -1040,9 +1044,9 @@ function pdfTela() {
         `</div>`) +
       (`</div>
  <div class="piat">` +
-        A.map(
+        ATRIBUTOS.map(
           a =>
-            `<div class="${au(a)}"><label for="pi-a${a}">${AB[a]}</label><input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric"` +
+            `<div class="${au(a)}"><label for="pi-a${a}">${SIGLA_DO_ATRIBUTO[a]}</label><input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric"` +
             ` value="${+O.attr[a]}">` +
             `</div>`
         ).join('') +
@@ -1053,17 +1057,19 @@ function pdfTela() {
       (`</div><div><label for="pi-pvMax">PV máximos</label><input id="pi-pvMax" data-pi="pvMax" type="number" inputmode="numeric" value="` +
         `${O.pvMax == null ? '' : O.pvMax}"` +
         ` placeholder="auto">`) +
-      `</div><div><label for="pi-arm">Armadura</label><select id="pi-arm" data-pi="armadura">${Object.entries(ARM)
+      `</div><div><label for="pi-arm">Armadura</label><select id="pi-arm" data-pi="armadura">${Object.entries(ARMADURAS)
         .map(([k, v]) => `<option value="${k}"${k === O.armadura ? ' selected' : ''}>${esc(v[0])}</option>`)
         .join('')}</select>` +
       (`</div></div>
  <h4>Salvaguardas</h4><div class="chips">` +
-        A.map(a => `<button class="chip${O.saves[a] ? ' on' : ''}" data-a="pisv" data-v="${a}" aria-pressed="${!!O.saves[a]}">${AN[a]}</button>`).join('') +
+        ATRIBUTOS.map(
+          a => `<button class="chip${O.saves[a] ? ' on' : ''}" data-a="pisv" data-v="${a}" aria-pressed="${!!O.saves[a]}">${NOME_DO_ATRIBUTO[a]}</button>`
+        ).join('') +
         `</div>
 ` +
         ` <h4>Perícias <small class="mute">toque de novo para especialização</small>`) +
       (`</h4><div class="chips">` +
-        SK.map(
+        PERICIAS.map(
           ([k, n]) =>
             `<button class="chip${O.skills[k] ? ' on' : ''}" data-a="pisk" data-v="${k}" aria-label="${n}: ` +
             `${['sem proficiência', 'proficiente', 'especialização'][O.skills[k] || 0]}">${n}${O.skills[k] === 2 ? ' ×2' : ''}</button>`
@@ -1084,7 +1090,7 @@ function pdfTela() {
               O.magias,
               x => x.n + (x.nv ? ' · ' + x.nv + 'º' : ' · truque') + (x.x ? ' · fora do catálogo' : x.o ? ' (no PDF: ' + x.o + ')' : '')
             ],
-            ['tal', 'Talentos', O.tal, k => TL.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],
+            ['tal', 'Talentos', O.tal, k => TALENTOS_E_ITENS.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],
             ['car', 'Características próprias', O.car || [], x => x.n],
             ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
           ]
@@ -1187,7 +1193,7 @@ function piAfina(f, O) {
   const erro = () => piCompara(f, O).filter(x => !x.ok && /^(ca|sv|sk)/.test(x.k)).length;
   f.itens.forEach(i => {
     const q = itReq(i);
-    if (i.eq || !itFx(i) || (q && f.itens.filter(x => x.sint).length > 2)) return;
+    if (i.eq || !efeitosDoItem(i) || (q && f.itens.filter(x => x.sint).length > 2)) return;
     const a = erro();
     i.eq = true;
     i.sint = q;
@@ -1212,7 +1218,9 @@ function piAfina(f, O) {
     }
     let d = o._a - k.hit;
     if (d) {
-      const a = A.find(a => a !== k.a && c.m[a] !== c.m[k.a] && c.m[a] - c.m[k.a] === d && (a === 'car' || a === 'sab' || a === 'int' || w.flag !== 'r'));
+      const a = ATRIBUTOS.find(
+        a => a !== k.a && c.m[a] !== c.m[k.a] && c.m[a] - c.m[k.a] === d && (a === 'car' || a === 'sab' || a === 'int' || w.flag !== 'r')
+      );
       if (a && !(d > 0 && d <= 3 && !['car', 'sab', 'int'].includes(a))) w.attr = a;
       else if (d > 0 && d <= 3 && !+w.bonus) w.bonus = d;
       k = atkOf(f, w, c);
@@ -1255,8 +1263,8 @@ function piCompara(f, O) {
       n = parseFloat((t.match(/[\d.]+/) || [])[0]);
     if (n > 0 && n < 200) p('desl', 'Deslocamento (m)', m ? +m[1] : n >= 15 ? Math.round(n * 3) / 10 : n, Math.round(c.desl * 10) / 10);
   }
-  A.forEach(a => p('sv_' + a, 'Salvaguarda de ' + AN[a], (O.ls || {})[a], c.sv[a]));
-  SK.forEach(([k, n]) => p('sk_' + k, n, (O.lk || {})[k], c.sk[k]));
+  ATRIBUTOS.forEach(a => p('sv_' + a, 'Salvaguarda de ' + NOME_DO_ATRIBUTO[a], (O.ls || {})[a], c.sv[a]));
+  PERICIAS.forEach(([k, n]) => p('sk_' + k, n, (O.lk || {})[k], c.sk[k]));
   f.armas.forEach((w, i) => {
     const o = O.armas[i];
     if (!o || o._a == null) return;
@@ -1280,10 +1288,10 @@ function piConfHTML() {
   if (!L.length) return '';
   const er = L.filter(x => !x.ok),
     aj = [];
-  (f.caX || []).forEach(x => aj.push('CA ' + sg(x.v)));
-  if (f.pv.bonus) aj.push('PV ' + sg(f.pv.bonus));
+  (f.caX || []).forEach(x => aj.push('CA ' + comSinal(x.v)));
+  if (f.pv.bonus) aj.push('PV ' + comSinal(f.pv.bonus));
   const us = f._uso || [];
-  const num = x => (/^(ca|pv|pas|desl|cdm)/.test(x.k) ? v => String(v).replace('.', ',') : sg);
+  const num = x => (/^(ca|pv|pas|desl|cdm)/.test(x.k) ? v => String(v).replace('.', ',') : comSinal);
   return (
     `<div class="info picf${er.length ? '' : ' ok'}"><b>` +
     (er.length ? `${L.length - er.length} de ${L.length} números batem com o PDF` : `Os ${L.length} números conferidos batem com o PDF`) +
@@ -1306,7 +1314,7 @@ function piConfHTML() {
     (O.skA
       ? `<p class="mute">Pelo bônus do PDF, usam outro atributo: ${esc(
           Object.entries(O.skA)
-            .map(([k, a]) => SK.find(x => x[0] === k)[1] + ' (' + AB[a] + ')')
+            .map(([k, a]) => PERICIAS.find(x => x[0] === k)[1] + ' (' + SIGLA_DO_ATRIBUTO[a] + ')')
             .join(', ')
         )}.</p>`
       : '') +
@@ -1342,7 +1350,7 @@ function piEspNova(O) {
       etr: [],
       updatedAt: Date.now()
     };
-  HB[id] = h;
+  CRIACOES[id] = h;
   persistHB();
   injectHB();
   if (typeof pushHB === 'function') pushHB(id);
@@ -1351,7 +1359,7 @@ function piEspNova(O) {
 /* monta a ficha e acerta CA e PV para baterem com o PDF */
 function pdfCria(O) {
   const C0 = O.classes.filter(x => x.c),
-    bg0 = (O.sis === '2014' ? P14.BGS : BG)[O.bg],
+    bg0 = (O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES)[O.bg],
     f = {
       id: uid(),
       v: 1,
@@ -1360,12 +1368,12 @@ function pdfCria(O) {
       packs: [
         ...new Set(
           [
-            ...C0.map(x => (R.SUB[x.c][x.sk] || {}).pk),
-            ...C0.map(x => CL[x.c].pk),
-            ((O.sis === '2014' ? P14.RACAS : SP)[O.especie] || {}).pk,
+            ...C0.map(x => (REGRAS_DND.SUB[x.c][x.sk] || {}).pk),
+            ...C0.map(x => CLASSES[x.c].pk),
+            ((O.sis === '2014' ? PHB_2014.RACAS : ESPECIES)[O.especie] || {}).pk,
             (bg0 || {}).pk,
-            ...O.magias.map(m => (MG.porNome[m.n.toLowerCase()] || {}).pk),
-            ...O.tal.map(k => TL.T[k].pk)
+            ...O.magias.map(m => (MAGIAS_DND.porNome[m.n.toLowerCase()] || {}).pk),
+            ...O.tal.map(k => TALENTOS_E_ITENS.T[k].pk)
           ]
             .filter(p => p && p !== 'hb' && p !== 'phb14' && p !== 'dmg')
             .map(baseP)
@@ -1405,14 +1413,14 @@ function pdfCria(O) {
       conc: '',
       inv: [],
       esc: {},
-      tl: O.tal.map(k => ({ k, n: TL.T[k].n, src: 'PDF' })),
+      tl: O.tal.map(k => ({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'PDF' })),
       grupos: [{ id: uid(), n: 'Do PDF', notas: O.notas.map(x => ({ id: uid(), t: x.t, x: x.x })) }]
     };
   norm(f);
   O.itens.forEach(x => {
     const n = f.itens.length;
     if (x.k) {
-      for (let i = 0; i < (TL.I[x.k].cat === 'Mágico' ? 1 : x.q) && i < 99; i++) addItem(f, x.k);
+      for (let i = 0; i < (TALENTOS_E_ITENS.I[x.k].cat === 'Mágico' ? 1 : x.q) && i < 99; i++) addItem(f, x.k);
     } else f.itens.push({ k: '', n: x.n, q: x.q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
     f.itens.slice(n).forEach(i => {
       i.eq = !!x.sint;
@@ -1422,7 +1430,7 @@ function pdfCria(O) {
   piAfina(f, O);
   const c0 = calc(f);
   O.magias.forEach(m => {
-    const s = MG.porNome[m.n.toLowerCase()];
+    const s = MAGIAS_DND.porNome[m.n.toLowerCase()];
     if (!s && !m.x) return;
     const cs = c0.casters.map(x => x.c),
       cls = m.cls && cs.includes(m.cls) ? m.cls : cs.find(c => ((s || {}).cl || []).includes(c)) || cs[0] || C0[0].c;
@@ -1462,7 +1470,7 @@ document.addEventListener('change', e => {
   else if (k === 'sis') {
     O.sis = v;
     PI.sis = v;
-    const F = O.sis === '2014' ? P14.RACAS : SP;
+    const F = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES;
     if (!F[O.especie]) {
       const m = piAcha(
         O.espTx || '',
@@ -1476,16 +1484,18 @@ document.addEventListener('change', e => {
       );
       O.especie = m ? m.k : '';
     }
-    if (!(v === '2014' ? P14.BGS : BG)[O.bg]) O.bg = '';
+    if (!(v === '2014' ? PHB_2014.BGS : ANTECEDENTES)[O.bg]) O.bg = '';
     O.classes.forEach(x => {
       const b = x.sk && skBase(x.sk, v !== '2014');
       x.sk = b
-        ? Object.keys(R.SUB[x.c]).find(
-            k => okPk({ sis: v, packs: Object.keys(PACKS).filter(z => !/14$/.test(z)) }, R.SUB[x.c][k]) && skBase(k, v === '2014') === b
+        ? Object.keys(REGRAS_DND.SUB[x.c]).find(
+            k => pacoteLiberado({ sis: v, packs: Object.keys(PACKS).filter(z => !/14$/.test(z)) }, REGRAS_DND.SUB[x.c][k]) && skBase(k, v === '2014') === b
           ) || piSub(x.c, x.tx || '', v)
         : piSub(x.c, x.tx || '', v);
     });
-    O.tal = O.tal.map(k => (v === '2014' ? (TL.T[k + '14'] ? k + '14' : k) : TL.T[k.replace(/14$/, '')] ? k.replace(/14$/, '') : k));
+    O.tal = O.tal.map(k =>
+      v === '2014' ? (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k) : TALENTOS_E_ITENS.T[k.replace(/14$/, '')] ? k.replace(/14$/, '') : k
+    );
     re = 1;
   } else {
     O[k] = v;
@@ -1516,7 +1526,7 @@ Object.assign(act, {
       n = ((O.skills[k] || 0) + 1) % 3;
     if (n) O.skills[k] = n;
     else delete O.skills[k];
-    const N = SK.find(x => x[0] === k)[1];
+    const N = PERICIAS.find(x => x[0] === k)[1];
     b.classList.toggle('on', !!n);
     b.textContent = N + (n === 2 ? ' ×2' : '');
     b.setAttribute('aria-label', N + ': ' + ['sem proficiência', 'proficiente', 'especialização'][n]);
