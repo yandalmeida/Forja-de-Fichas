@@ -5,6 +5,11 @@
 /* recurso da ficha pelo nome (em 2014 alguns vêm do texto da subclasse, com outro id: "Prodígio" é o Presságio de 2014) */
 const recursoPorNome = (f, nomes) => recursosDaFicha(f, calcula(f)).find(r => nomes.includes(r.n)) || null;
 const nomeDoPressagio = f => (f.sis === '2014' ? 'Prodígio' : 'Presságio');
+/* Cavaleiro Arcano (PHB 2014 e 2024): subclasseDe tira o prefixo do livro, e outras subclasses também se chamam 'cavaleiro'
+   (o Cavaleiro do Xanathar, xge14_cavaleiro, e o Cavaleiro Implacável). Aqui vale só a chave do PHB. */
+const ehCavaleiroArcano = (f, n2014, n2024) =>
+  temSubclasse(f, 'guerreiro', 'cavaleiro', n2014, n2024) &&
+  ['cavaleiro', 'phb14_cavaleiro'].includes(((f.classes || []).find(x => x.c === 'guerreiro') || {}).sk);
 const temSubclasse = (f, classe, chave, nivel2014, nivel2024) =>
   nivelNaClasse(f, classe) >= (f.sis === '2014' ? nivel2014 : nivel2024) && new RegExp(chave + '$').test(subclasseDe(f, classe) || '');
 
@@ -383,7 +388,7 @@ function curaDoUnicornio(ficha, jaCurados = []) {
    do próximo turno dele; nesse tempo, a salvaguarda contra uma magia dele tem desvantagem (ajusteDaSalvaguarda, mod/mesa/130).
    Chamada pela rolagem de ataque com arma (10-nucleo/090-dados), com os alvos acertados. */
 function golpeMisticoMarca(f, src, acertados) {
-  if (!SESSAO || !src || !acertados || !acertados.length || !temSubclasse(f, 'guerreiro', 'cavaleiro', 10, 10)) return;
+  if (!SESSAO || !src || !acertados || !acertados.length || !ehCavaleiroArcano(f, 10, 10)) return;
   pedeCondicoes(acertados.slice(), [], 'Golpe Místico', { src: src.id, n: 1, q: 'fim', anc: 'src', gm: 1 });
 }
 const golpeMisticoVale = (t, srcId) => !!srcId && efeitosDoToken(t).some(e => e.gm && e.src === srcId);
@@ -391,7 +396,7 @@ const golpeMisticoVale = (t, srcId) => !!srcId && efeitosDoToken(t).some(e => e.
 /* Magia de Guerra (Cavaleiro Arcano de 2014): depois de conjurar um truque com a ação (7º), ou qualquer magia (18º, Aprimorada),
    pode atacar com arma como ação bônus. Só avisa: o ataque fica com quem joga. Chamada por conjuraMagia (mod/ficha/160-magias). */
 function magiaDeGuerra(f, circulo) {
-  if (!f || f.sis !== '2014' || !temSubclasse(f, 'guerreiro', 'cavaleiro', 7, 99)) return;
+  if (!f || f.sis !== '2014' || !ehCavaleiroArcano(f, 7, 99)) return;
   const aprimorada = nivelNaClasse(f, 'guerreiro') >= 18;
   if (+circulo > 0 && !aprimorada) return;
   mostraAviso('Magia de Guerra' + (aprimorada ? ' Aprimorada' : '') + ': você pode atacar com arma como ação bônus.');
@@ -400,7 +405,7 @@ function magiaDeGuerra(f, circulo) {
 /* Investida Arcana (Cavaleiro Arcano, 15º): ao usar o Surto de Ação, teletransporte até 9 m para um espaço que veja, antes ou depois
    da ação extra. Só avisa; o token é movido à mão. Chamada pelo Surto de Ação da mesa (mod/mesa/900-acoes, ecoesc). */
 function investidaArcana(f) {
-  if (!f || !temSubclasse(f, 'guerreiro', 'cavaleiro', 15, 15)) return;
+  if (!f || !ehCavaleiroArcano(f, 15, 15)) return;
   const tx = 'Investida Arcana: ' + (f.nome || 'o guerreiro') + ' pode se teletransportar até 9 m, antes ou depois da ação extra.';
   mostraAviso(tx);
   if (SESSAO) avisaNaMesa('✨ ' + esc(tx));

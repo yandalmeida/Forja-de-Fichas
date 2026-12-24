@@ -1,0 +1,1 @@
+- 24/12 18:40 · conta 1 · levantamento completo do D&D com 6 agentes (docs/frentes/automacao-dnd-levantamento.md); Cavaleiro Arcano separado do Cavaleiro do Xanathar.

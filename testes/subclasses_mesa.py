@@ -450,6 +450,9 @@ with sync_playwright() as p:
       const a=[combatenteMontado(cav2,pe,{t:'corpo'}),combatenteMontado(cav2,pe,{t:'dist'})];pe.tam=2;const b=combatenteMontado(cav2,pe,{t:'corpo'});
       infoDoToken=g;['MV','MP','CK'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b])})()"""))
     ok('Combatente Montado: vantagem corpo a corpo contra quem está a pé e é menor que a montaria', r == [[True, False], False], r)
+    r = json.loads(E("""(()=>{const mk=sk=>arrumaFicha({...clone(fichas.feras),id:'kv'+sk,sis:'2014',classes:[{c:'guerreiro',n:10,sk}]});
+      return JSON.stringify(['phb14_cavaleiro','xge14_cavaleiro'].map(sk=>ehCavaleiroArcano(mk(sk),10,10)))})()"""))
+    ok('Golpe Místico e afins só para o Cavaleiro Arcano, não para o Cavaleiro do Xanathar', r == [True, False], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)
