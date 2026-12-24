@@ -1,0 +1,277 @@
+/* ---------- rolar 1d20 (testes, salvaguardas e ataques) ----------
+   extra: { ataque, adv, dis, crit, min, cond, ef, after, src, oa, alc, eco, sitF, sitW, mst... }. Num ataque com alvos marcados, uma
+   rolagem vale para todos; cada alvo compara com a sua CA e pode ter vantagem ou desvantagem própria. */
+
+/* quem ataca e se é ataque de oportunidade */
+function completaAtaque(extra) {
+  if (extra.ataque && COMBATE.oa && !extra.oa) extra = { ...extra, oa: true };
+  if (!extra.ataque || !SESSAO || extra.src !== undefined) return extra;
+  const src = MAPA.atkTok || ((extra.eco === undefined && tokenDaFichaAberta()) || {}).id;
+  return src ? { ...extra, src } : extra;
+}
+
+/* true = o ataque ficou esperando a vez ou o gasto da ação (e será rolado de novo quando puder) */
+function ataqueFicouEsperando(label, bonus, extra) {
+  if (!extra.cbOk && !podeAgir(() => rolaD20(label + (SESSAO && !ehMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return true;
+  if (extra.ecoOk || !SESSAO) return false;
+  const token = extra.src && MAPA.toks.get(extra.src);
+  pedeAcao(
+    token && extra.eco !== 'nada' ? extra.eco || 'atk' : null,
+    g => {
+      gastaAcao(g, token);
+      rolaD20(label, bonus, { ...extra, cbOk: true, ecoOk: true });
+    },
+    { src: token || undefined }
+  );
+  return true;
+}
+
+/* rola os dados e junta o que vale para a rolagem toda e para cada alvo */
+function rolaDados20(label, bonus, extra) {
+  const src = (extra.ataque && SESSAO && extra.src && MAPA.toks.get(extra.src)) || null;
+  const normal = !!extra.forceNormal;
+  const adv = !normal && (!!extra.adv || modoDoD20 === 1);
+  const dis = !normal && (!!extra.dis || modoDoD20 === -1);
+  const comAlvos = extra.ataque && SESSAO && MAPA.alvos && MAPA.alvos.size;
+  const alvos = comAlvos ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean) : [];
+  /* cada alvo pode pedir vantagem diferente: rola os dois dados uma vez e usa o certo para cada um */
+  const semAlvo = extra.ataque && SESSAO ? vantagemNoAtaque(src, null, extra.oa, extra.alc) : { v: [], d: [], pen: 0, dd: [] };
+  const porAlvo = alvos.map(t => vantagemNoAtaque(src, t, extra.oa, extra.alc));
+  const dadosDeTodos = rolaDadosExtras([...(semAlvo.dd || []), ...(extra.dd || [])], label);
+  const dadosDoAlvo = porAlvo.map(v => rolaDadosExtras(v.db));
+  const modos = porAlvo.map(v => (normal ? 0 : juntaVantagem(v, adv, dis))); // 1 vantagem, -1 desvantagem, 0 normal
+  const modo = modos.length ? modos[0] : normal ? 0 : juntaVantagem(semAlvo, adv, dis);
+  const misto = modos.some(x => x !== modo);
+  // Presságio de um adivinho no atacante (40-ficha/192): o d20 do ataque vira o valor guardado, com ou sem vantagem
+  const presagio = extra.ataque && src && typeof pressagioDoToken === 'function' ? pressagioDoToken(src) : null;
+  if (presagio) tiraEfeito(src.id, [presagio.id]);
+  // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
+  const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, sorteiaFace(20)) : sorteiaFace(20));
+  const a = rola();
+  const b = modo !== 0 || misto ? rola() : null;
+  const bonusFixo = bonus + (+extra.pen || 0) + (semAlvo.pen || 0);
+  return {
+    label,
+    extra,
+    src,
+    alvos,
+    semAlvo,
+    porAlvo,
+    dadosDeTodos,
+    dadosDoAlvo,
+    modos,
+    modo,
+    misto,
+    presagio,
+    a,
+    b,
+    bonusFixo,
+    bonus: bonusFixo + dadosDeTodos.v,
+    critico: extra.crit || 20,
+    dadoNoModo: x => (x === 1 ? Math.max(a, b) : x === -1 ? Math.min(a, b) : a)
+  };
+}
+
+function contaDoD20Texto({ extra, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio }) {
+  return (
+    (modo ? `2d20[${a},${b}] ${modo > 0 ? 'maior' : 'menor'}` : misto ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
+    (bonusFixo ? ` ${bonusFixo < 0 ? '−' : '+'}${Math.abs(bonusFixo)}` : '') +
+    (dadosDeTodos.txt ? ' ' + dadosDeTodos.txt : '') +
+    (extra.min ? ` (d20 mínimo ${extra.min})` : '') +
+    (presagio ? ` (${presagio.n}: o d20 vira ${a})` : '')
+  );
+}
+
+/* corpo a corpo? null quando não dá para saber */
+function ataqueCorpoACorpo({ extra, src }, token) {
+  if (extra.alc) return extra.alc.t === 'cac' && !(src && !extra.oa && metrosEntre(src, token) > extra.alc.n + 0.01);
+  return src ? metrosEntre(src, token) <= 3 : null;
+}
+
+/* compara a rolagem com a CA de um alvo; guarda o resultado em ataque (acertos, criticos, ATQ) e devolve a linha para a tela */
+function resultadoNoAlvo(rolagem, ataque, token, k) {
+  const { src, porAlvo, dadosDoAlvo, modos, misto, bonus, critico, a } = rolagem;
+  const info = infoDoToken(token);
+  const ver = info.pub || podeMexerNoToken(token);
+  const dado = rolagem.dadoNoModo(modos[k]);
+  const total = dado + bonus + dadosDoAlvo[k].v;
+  const ca = info.ca == null ? info.ca : info.ca + (porAlvo[k].cob || 0);
+  const semCa = ca == null || isNaN(ca);
+  const passou = dado >= critico || (dado !== 1 && !semCa && total >= ca);
+  if (ataque.plano && planoDe(token) !== ataque.plano) {
+    return `🎯 ${esc(nomeVisto(token))}: <b style="color:#a78bfa">🌀 em outro plano, não pode ser atingido</b>`;
+  }
+  ataque.ATQ[token.id] = {
+    t: total,
+    n: dado,
+    m: modos[k],
+    a,
+    ca: semCa ? null : ca,
+    s: src ? src.id : null,
+    c: ataqueCorpoACorpo(rolagem, token)
+  };
+  const podeAcertar = dado !== 1 && (passou || semCa);
+  const imagem = podeAcertar && regraLigada('efx') ? imagemDesvia(token, src, total) : '';
+  const acertou = podeAcertar && !imagem;
+  const foiCritico = acertou && (dado >= critico || porAlvo[k].crit);
+  if (acertou) ataque.acertos.push(token.id);
+  if (foiCritico) ataque.criticos.push(token.id);
+  if (foiCritico && dado < critico) ataque.critTxt = 'alvo ' + (condicoesDe(token).includes('paralisado') ? 'Paralisado' : 'Inconsciente') + ' e perto';
+  const errou = '<b style="color:var(--acc)">ERROU</b>';
+  const acerto = '<b style="color:#2f9e6a">ACERTOU</b>' + (foiCritico ? ' <b style="color:var(--gold)">crítico</b>' : '');
+  const resultado = dado === 1 ? errou : imagem || (semCa ? 'CA desconhecida' : passou ? acerto : errou);
+  const motivos = [misto || k > 0 ? textoDaVantagem(porAlvo[k]) : '', dadosDoAlvo[k].txt].filter(Boolean).join(' · ');
+  return (
+    `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !semCa ? ' (CA ' + ca + ')' : ''}: ${misto || dadosDoAlvo[k].v ? '<b>' + total + '</b> ' : ''}` +
+    resultado +
+    (motivos ? ' <small>' + motivos + '</small>' : '')
+  );
+}
+
+/* o que acontece por ter atacado, acertando ou não */
+function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
+  if (src && economiaLigada(src) && ehAVezDoToken(src) && jogoDePes(infoDoToken(src).f)) {
+    const perto = alvos.filter(t => metrosEntre(src, t) <= temArmaDeAlcance(src) + 0.01).map(t => t.id);
+    if (perto.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...perto])] });
+  }
+  efeitosDeQuemAtacou(src, alvos, false);
+  if (extra.oa && src && acertos.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14'])) {
+    pedeCondicoes(acertos, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
+  }
+}
+
+/* o que vem com o acerto, depois da janela de reação; fora: quem escapou com a reação (Escudo Arcano...) */
+function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, ATQ }, fora) {
+  const atingidos = acertos.filter(id => !fora.includes(id));
+  atingidos.forEach(id => {
+    const t = MAPA.toks.get(id);
+    if (t) efeitoRevida(t, src, ATQ[id].c);
+  });
+  if ((extra.cond || extra.ef) && atingidos.length) pedeCondicoes(atingidos, extra.cond || [], extra.efn || label, extra.ef);
+  if (!src) return;
+  alvos.forEach(t => {
+    const doAlvo = ATQ[t.id];
+    const respondoPorEle = t.membro === usuarioLogado.id || (t.membro && MAPA.rt);
+    if (!atingidos.includes(t.id) && doAlvo && doAlvo.c && doAlvo.ca != null && respondoPorEle) {
+      mandaReacao({ k: 'er', id: 'er', e: t.id, a: src.id }, donoDaReacao(t));
+    }
+  });
+  if (extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alvos, atingidos);
+  if (extra.mst)
+    try {
+      aplicaMaestria(extra.mst, src, alvos, atingidos);
+    } catch (e) {}
+  reacoesAoAtaque(
+    src,
+    alvos.map(t => t.id),
+    atingidos
+  );
+}
+
+/* pergunta a quem foi acertado se usa uma reação para subir a CA; devolve o id da espera ('' se ninguém pode) */
+function esperaReacoesDeCa({ label, extra, src }, ataque, depois) {
+  let quem = [];
+  try {
+    if (ataque.acertos.length && src && regraLigada('rea')) {
+      const semTitulo = label.replace(/^.*?Ataque( mágico)? ?· ?/, '').replace(/ · .*/, '');
+      const dados = { s: src.id, tipo: extra.tipo || (extra.after && extra.after.tipo) || '', de: semTitulo.slice(0, 60) };
+      quem = quemReageACa(src, ataque.acertos, ataque.ATQ, dados);
+    }
+  } catch (e) {}
+  const id = quem.length ? 'ac' + uid() : '';
+  if (id) setTimeout(() => esperaReacaoDeCa(id, quem, label, depois), 0);
+  else setTimeout(() => depois([]), 0);
+  return id;
+}
+
+function poeSituacoes(after, ficha, { extra, src }, alvos, modoDoAlvo) {
+  const opcoes = situacaoOpcoes(ficha, extra.sitW, src, alvos, modoDoAlvo);
+  if (!opcoes.length) return;
+  after.sit = opcoes;
+  after.sitSrc = src.id;
+}
+
+/* errou por pouco: oferece o que ainda pode virar o ataque (dado de superioridade, sorte...) */
+function ofereceVirarOErro(rolagem, after, ficha, ataque) {
+  const { label, extra, src, alvos, modos } = rolagem;
+  const alvo = alvos[0];
+  const { ca, t: total } = ataque.ATQ[alvo.id] || {};
+  if (ca == null || !(ca > total)) return;
+  const refaz = (valor, texto) => {
+    const novoTotal = total + valor;
+    const acertou = novoTotal >= ca;
+    const depois = acertou ? { ...after, errou: false, alvos: [alvo.id] } : undefined;
+    if (depois) poeSituacoes(depois, ficha, rolagem, depois.alvos, () => modos[0] || 0);
+    const resultado = acertou ? '<b style="color:#2f9e6a">ACERTOU</b>' : '<b style="color:var(--acc)">ERROU</b>';
+    mostraRolagem({
+      label: label + ' + ' + texto,
+      total: novoTotal,
+      det: '🎯 ' + esc(nomeVisto(alvo)) + ': ' + resultado + ' (' + total + ' + ' + valor + ')',
+      after: depois
+    });
+  };
+  setTimeout(() => situacaoErro(ficha, extra.sitW, src, alvo, ca - total, refaz), 500);
+}
+
+/* compara com cada alvo, dispara os efeitos do ataque e devolve { linhas, critN, critTxt, after } */
+function ataqueNosAlvos(rolagem, nat) {
+  const { label, extra, src, alvos, modos, critico } = rolagem;
+  const ataque = { acertos: [], criticos: [], ATQ: {}, critTxt: '', plano: null };
+  const atacanteDeAntes = MAPA.atkTok;
+  if (src && !src.membro) MAPA.atkTok = src.id;
+  ataque.plano = planoAtaque();
+  try {
+    fxAtaque(alvos, extra.tipo, !!extra.fxMag);
+  } catch (e) {}
+  MAPA.atkTok = atacanteDeAntes;
+  const linhas = alvos.map((token, k) => resultadoNoAlvo(rolagem, ataque, token, k)).join('<br>');
+  const { acertos, criticos, ATQ } = ataque;
+  setTimeout(() => efeitosDeTerAtacado(rolagem, acertos), 0);
+  const espera = esperaReacoesDeCa(rolagem, ataque, fora => efeitosDoAcerto(rolagem, ataque, fora));
+  const critN = (criticos.length > 0 && criticos.length === acertos.length) || (nat >= critico && !acertos.length);
+  let after = extra.after;
+  if (after)
+    after = {
+      ...after,
+      ...(espera ? { espera } : {}),
+      errou: !acertos.length,
+      alvos: acertos,
+      atq: ATQ,
+      misto: criticos.length && criticos.length < acertos.length ? criticos : null,
+      tipo: extra.tipo || after.tipo || '',
+      de: label.replace(/^Ataque( mágico)? · /, '')
+    };
+  const ficha = extra.sitW && fichas[extra.sitF];
+  if (after && ficha) after.minArma = minimoDaArma(ficha, extra.sitW); // 40-ficha/065
+  // Golpe Místico (Cavaleiro Arcano): quem foi acertado com arma tem desvantagem na próxima salvaguarda contra magia dele (40-ficha/192)
+  if (ficha && src && acertos.length && typeof golpeMisticoMarca === 'function') golpeMisticoMarca(ficha, src, acertos);
+  if (after && ficha && src) {
+    if (acertos.length) poeSituacoes(after, ficha, rolagem, acertos, id => modos[alvos.findIndex(t => t.id === id)] || 0);
+    else if (alvos.length === 1 && nat !== 1) ofereceVirarOErro(rolagem, after, ficha, ataque);
+  }
+  return { linhas, critN, critTxt: critN ? ataque.critTxt : '', after };
+}
+
+function rolaD20(label, bonus, extra) {
+  extra = completaAtaque(extra || {});
+  if (extra.ataque && ataqueFicouEsperando(label, bonus, extra)) return;
+  const rolagem = rolaDados20(label, bonus, extra);
+  const { src, alvos, modo, misto, critico } = rolagem;
+  const nat = rolagem.dadoNoModo(modo);
+  const contaTexto = contaDoD20Texto(rolagem);
+  const motivosGerais = () => [textoDaVantagem(rolagem.semAlvo), extra.vtxt || ''].filter(Boolean).join(' · ');
+  const motivos = misto ? '' : alvos.length ? textoDaVantagem(rolagem.porAlvo[0]) : motivosGerais();
+  let resultado = { linhas: '', critN: nat >= critico, critTxt: '', after: extra.after };
+  if (alvos.length) resultado = ataqueNosAlvos(rolagem, nat);
+  else if (src) setTimeout(() => efeitosDeQuemAtacou(src, [], false), 0);
+  const modoTexto = misto ? '' : modo === 1 ? ' · vantagem' : modo === -1 ? ' · desvantagem' : '';
+  mostraRolagem({
+    label: label + modoTexto + (extra.disMotivo && modo === -1 ? ' (' + extra.disMotivo + ')' : ''),
+    total: nat + rolagem.bonus,
+    det: [contaTexto, motivos, resultado.linhas].filter(Boolean).join('<br>'),
+    nat,
+    isCrit: resultado.critN,
+    critTxt: nat >= critico ? '' : resultado.critTxt,
+    after: resultado.after
+  });
+}
