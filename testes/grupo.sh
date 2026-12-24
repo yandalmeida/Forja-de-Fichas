@@ -7,7 +7,7 @@ case "$1" in
   1) L="calculos calculos_cpr mesa! cyberpunk_mesa! inicio hub conta_senha catalogo ficha_correcoes padrao_modos";;
   2) L="reacoes! janela! preparar! oportunidades! sw5e_oficina subclasses_mesa magias_mesa! dados3d mesa_preguicosa";;
   3) L="sw5e sw5e_expandido sw5e_modificacoes sw5e_propriedades! cyberpunk sessoes desfazer! altura! combate! oficina mapa! injecao tomo! sons! sincronia pastas mesa_sistemas";;
-  4) L="andares! pdf! nivel construcao diario! item apoio_itens tamanho_personagem loja_itens conta almanaque cyberpunk_pdf magias montaria loja oficina_apagar sistemas_separados design abertura";;
+  4) L="andares! pdf! nivel construcao diario! item apoio_itens tamanho_personagem loja_itens conta almanaque cyberpunk_pdf magias montaria loja oficina_apagar sistemas_separados design abertura subclasses14_a";;
   *) echo "grupo desconhecido: $1"; exit 2;;
 esac
 f=0

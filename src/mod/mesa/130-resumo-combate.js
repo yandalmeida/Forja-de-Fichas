@@ -167,6 +167,7 @@ async function danoAplica(tid, dano, tipo, de, cura, mudo, cr, ataque) {
     me = usuarioLogado.id,
     src = COMBATE.fonte || (ataque && ataque.s) || danoAutor(),
     k0 = COMBATE.fonte;
+  if (typeof ajustaDano14A === 'function') dano = ajustaDano14A(token, src, dano, cura, de); // Protetor Ancestral, Círculo da Mortalidade (40-ficha/202)
   if (token.membro === me || (!token.membro && (souMestre || token.dono === me))) {
     COMBATE.fonte = src;
     try {

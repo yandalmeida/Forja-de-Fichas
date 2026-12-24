@@ -22,6 +22,7 @@ function pagaMagia({ modo, lv: nivel, ficha, contas, magia }) {
   if (modo === 'slot') ficha.slots[nivel] = (+ficha.slots[nivel] || 0) + 1;
   if (comEspaco(modo) && +nivel >= 1) setTimeout(() => surtoSelvagem(ficha), 600); // Magia Selvagem (40-ficha/192)
   setTimeout(() => magiaDeGuerra(ficha, nivel), 650); // Cavaleiro Arcano (40-ficha/192)
+  if (comEspaco(modo)) setTimeout(() => aoConjurar14A(ficha, magia, nivel), 660); // Ordem, Tempestade (40-ficha/202)
   if (modo !== 'free' || +nivel >= 2) setTimeout(() => auxilioAoConjurar(fichaAberta(), magia, nivel), 700); // Auxílio (40-ficha/196)
   setTimeout(() => armaMagicaAoConjurar(fichaAberta(), magia, nivel), 720); // Arma Mágica (40-ficha/196)
   if (modo === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;

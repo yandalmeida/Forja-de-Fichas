@@ -91,7 +91,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   const morte = (ficha.morte = ficha.morte || { s: 0, f: 0 });
   const cairia = antes > 0 && dano >= antes;
   const salvouDaQueda = cairia && efeitoSalva0(token); // Proteção contra a Morte e afins: fica com 1 PV
-  const queda = !salvouDaQueda && cairia && dano - antes < contas.pv ? quedaSegura(ficha, contas) : null;
+  const queda = !salvouDaQueda && cairia && dano - antes < contas.pv ? quedaSegura(ficha, contas) || forcaDoTumulo(ficha, contas, dano, critico) : null; // 40-ficha/202
   if (salvouDaQueda) efeitoSalvou(token, salvouDaQueda);
   if (queda) notas.push(esc(queda.tx));
   if (dano > 0 && !salvouDaQueda) falhasContraAMorte(morte, dano, antes, contas.pv, critico, notas);

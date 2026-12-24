@@ -504,6 +504,7 @@ Object.assign(act, {
     exaustaoAposDescansoLongo();
     liderInspirador();
     resilienciaCelestial(); // 40-ficha/198
+    descansoLongo14A(); // Bênção da Forja (40-ficha/202)
     mostraAviso('Descanso longo: PV, dados de vida, magias e recursos restaurados.');
   },
   lvl() {

@@ -614,7 +614,7 @@ function botoesExtrasDoRecurso(ficha, recurso, restam) {
       .join('');
   if (recurso.id === 'insp' && temSubclasse(ficha, 'bardo', 'glamour', 3, 3))
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
-  return botoesDaSubclasseNoRecurso(ficha, recurso, desligado); // 40-ficha/198
+  return botoesDaSubclasseNoRecurso(ficha, recurso, desligado) || botoesDasSubclasses14A(ficha, recurso, desligado); // 40-ficha/198 e 202
 }
 
 Object.assign(act, {
