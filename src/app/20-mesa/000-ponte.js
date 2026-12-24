@@ -214,6 +214,7 @@ for (const a of [
   'oaatk',
   'oanao',
   'objanima',
+  'animamortos',
   'objcomanda',
   'obvolta',
   'pendfora',
@@ -340,6 +341,9 @@ function janelaDeAndares(...a) {
 }
 function andares(...a) {
   return mesaChama('andares', a);
+}
+function mortosAnimadosHTML(...a) {
+  return mesaChama('mortosAnimadosHTML', a);
 }
 function animarObjetosHTML(...a) {
   return mesaChama('animarObjetosHTML', a);
@@ -559,6 +563,9 @@ function desenhaPainelDoToken(...a) {
 }
 function mandaParaMesa(...a) {
   return mesaChama('mandaParaMesa', a);
+}
+function comecaTeleporte(...a) {
+  return mesaChama('comecaTeleporte', a);
 }
 function encaixaNaGrade(...a) {
   return mesaChama('encaixaNaGrade', a);

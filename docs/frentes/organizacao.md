@@ -302,3 +302,5 @@ acima de 160 caracteres: de 670 para menos de 200). Comparadas também as telas 
 **Leva 12 (24/12/2026, branch `claude/moderniza13`):** 1.483 variáveis de uma ou duas letras que atravessavam 12 linhas ou mais ganharam nome
 (`mesmo-codigo.js HEAD --locais`: nenhuma diferença). As que sobraram são de trechos curtos (`x => x.nome`), coordenadas (`x`, `y`) e contadores (`i`).
 O checador agora também trata `(() => conta)()` como a própria conta. O que ainda daria ganho: diminuir a base da ficha e do núcleo (módulos em 63%).
+
+**24/12/2026, conta 1 (D&D, leva 1):** 90,2% (antes 90,3%): código novo na base da ficha (`40-ficha/197`), escrito no formato novo.

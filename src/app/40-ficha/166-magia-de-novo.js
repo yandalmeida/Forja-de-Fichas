@@ -12,7 +12,8 @@ const MAGIA_DE_NOVO = {
   'aura de vitalidade': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'cura alguém na aura' },
   'espírito curador': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'cura de novo' },
   'sopro do dragão': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'outro sopro' },
-  'lâmina flamejante': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'outro golpe' }
+  'lâmina flamejante': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'outro golpe' },
+  'lufada de vento': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'sopra de novo na direção que escolher' }
 };
 const NOME_DA_ACAO = { bo: 'ação bônus', ac: 'ação' };
 

@@ -1037,5 +1037,12 @@ Object.assign(act, {
       gastaAcao(g, eu);
       avisaNaMesa('✨ Objetos comandados: neste turno cada um pode atacar (Pancada, no card de cada objeto).');
     });
+  },
+  /* Animar Mortos: escolheu esqueletos ou zumbis (150-invocacoes) */
+  async animamortos(botao) {
+    const ficha = (SESSAO && minhaFicha()) || fichaAberta();
+    if (!ficha) return;
+    fechaJanela();
+    await mortosAnimadosCria(ficha, +botao.dataset.l, botao.dataset.k);
   }
 });

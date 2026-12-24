@@ -90,6 +90,8 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
   if (/^animar objetos$|^animate objects$/.test(nome) && !em2014 && $('#mapa')) {
     setTimeout(() => abreJanela(animarObjetosHTML(ficha, nivel, magia.nome)), 80);
   }
+  teleporteDaMagia(nome, magia.nome);
+  if (/^animar mortos$|^animate dead$/.test(nome) && $('#mapa')) setTimeout(() => abreJanela(mortosAnimadosHTML(nivel, magia.nome)), 80);
   if (/^piscar$|^blink$/.test(nome)) {
     marcaMeuToken(
       { piscar: { on: true, sis: em2014 ? '2014' : '2024' } },
@@ -104,6 +106,21 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
       `👁 ${magia.nome}: você agora enxerga criaturas invisíveis${verdade ? ' a até 36 m' : ''}. Para desligar, toque no seu token → “Vê invisível”.`
     );
   }
+}
+
+/* magias de teleporte: alcance em metros; leva = pode levar um aliado marcado a até 1,5 m (mod/mesa/155-teleporte) */
+const MAGIAS_DE_TELEPORTE = [
+  { re: /^passo nebuloso$|^misty step$/, m: 9 },
+  { re: /^passo trovejante$|^thunder step$/, m: 27, leva: true },
+  { re: /^porta dimensional$|^dimension door$/, m: 150, leva: true },
+  { re: /^passo distante$|^far step$/, m: 18 }
+];
+function teleporteDaMagia(nome, rotulo) {
+  const regra = MAGIAS_DE_TELEPORTE.find(t => t.re.test(nome));
+  const eu = regra && meuTokenNaCena();
+  if (!eu) return;
+  const perto = regra.leva ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).find(t => t && t.id !== eu.id && metrosEntre(eu, t) <= 1.6) : null;
+  setTimeout(() => comecaTeleporte(eu, regra.m, rotulo, perto ? perto.id : null), 300);
 }
 
 /* passa a concentrar nesta magia; devolve o aviso se encerrou outra */

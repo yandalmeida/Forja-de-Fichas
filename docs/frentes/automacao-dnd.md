@@ -191,3 +191,12 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   Matadoras contra o `tipoM` de todos os alvos marcados) em `extrasDaArmaEspecial` (fim de `extrasDoAtaque`); `ganhaArmaMagica` guarda
   `arma.mk`. As chaves dos itens mágicos vêm com `m_` (`semPrefixo`). Testes: `testes/apoio_itens.py` (grupo 4), magias_mesa
   (Restauração Menor no token do mestre, Poção de Velocidade) e subclasses_mesa.
+- Leva 2 (mesma versão 2026.12.27-l): Lufada de Vento (`EFEITO_MAGIA` com `emp`/`mt` 4,5 e `MAGIA_DE_NOVO` com ação bônus);
+  Aprimorar Atributo (`MAGIAS_COM_ESCOLHA` com a chave nova `tk` = vantagem só nos testes do atributo; `tk` entra em `efeitoMolde`,
+  `efeitoMonta`, `vantagemNoTeste` e na descrição do efeito). Teleporte: novo `mod/mesa/155-teleporte.js` (`comecaTeleporte`,
+  `teleporteNoToque`; `MAPA.tele` atendido no começo de `ferramentaAperta`), `MAGIAS_DE_TELEPORTE`/`teleporteDaMagia` em mod/ficha/161
+  (Passo Nebuloso 9 m, Passo Trovejante 27 m e Porta Dimensional 150 m levando um aliado marcado a até 1,5 m, Passo Distante 18 m;
+  o Passo Distante de novo, mod/ficha/190, também usa o toque). Invocar Dragão em `MAGIAS_DE_INVOCAR` (formas = tipo do sopro; ataque com
+  `sv` vira entrada de salvaguarda com `conta.dc` em `monstroInvocado`; `ataqueDoInvocado` separado). Animar Mortos: `mortosAnimadosHTML`/
+  `mortosAnimadosCria` (mod/mesa/150; SRDMON `srd_skeleton`/`srd_zombie`, 1 + 2 por círculo acima do 3º, tokens com `animDe`/`animSrc`,
+  sem concentração) e `act.animamortos`. Testes em magias_mesa.

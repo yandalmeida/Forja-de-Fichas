@@ -1,0 +1,39 @@
+/* ---------- Teleporte por magia (Passo Nebuloso, Passo Trovejante, Porta Dimensional, Passo Distante) ----------
+   Ao conjurar, o mapa espera um toque: o seu token aparece lá se o ponto estiver ao alcance. Teleporte não gasta deslocamento nem
+   provoca ataque de oportunidade (gravaMovimento, sem movimentoConta). levar: um aliado a até 1,5 m que vai junto (Porta Dimensional),
+   se você puder mexer no token dele; senão, avisa para o mestre ou o jogador arrastar. Chamada por teleporteDaMagia (mod/ficha/161)
+   e pelo Passo Distante (mod/ficha/190). O toque chega por ferramentaAperta (030-invisibilidade-enxerga). */
+function comecaTeleporte(token, alcance, nome, levar) {
+  if (!token) return;
+  MAPA.tele = { tok: token.id, alcance, nome, levar: levar || null };
+  avisaNaMesa('🌀 ' + esc(nome) + ': toque no mapa onde quer aparecer (até ' + String(alcance).replace('.', ',') + ' m).');
+}
+/* metros entre o token e um ponto do mapa */
+function metrosAtePonto(token, ponto) {
+  return (Math.hypot(ponto.x - token.x, ponto.y - token.y) / tamanhoDaCelula()) * (+gradeDoMapa().m || 1.5);
+}
+function teleporteNoToque(ponto) {
+  const tele = MAPA.tele;
+  MAPA.tele = null;
+  const token = tele && MAPA.toks.get(tele.tok);
+  if (!token) return;
+  if (metrosAtePonto(token, ponto) > tele.alcance + 0.75) {
+    avisaNaMesa('🌀 ' + esc(tele.nome) + ': esse ponto está longe demais. Toque de novo mais perto.');
+    MAPA.tele = tele;
+    return;
+  }
+  const junto = tele.levar && MAPA.toks.get(tele.levar);
+  token.x = ponto.x;
+  token.y = ponto.y;
+  encaixaNaGrade(token);
+  gravaMovimento(token);
+  let extra = '';
+  if (junto && podeMexerNoToken(junto)) {
+    junto.x = token.x + tamanhoDaCelula();
+    junto.y = token.y;
+    gravaMovimento(junto);
+    extra = ' com ' + nomeVisto(junto);
+  } else if (junto) extra = ' (arraste ' + nomeVisto(junto) + ' para o lado: ele vai junto)';
+  avisaNaMesa('🌀 ' + esc(tele.nome) + ': ' + esc(nomeVisto(token)) + ' se teleportou' + esc(extra) + '.');
+}
+/* exported comecaTeleporte, teleporteNoToque */

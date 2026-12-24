@@ -1417,6 +1417,10 @@ function comecaPinca() {
 }
 /* a ferramenta aberta (área, seleção, gatilho, passagem, muro, nota, desenho, névoa) usa o toque; true = usou */
 function ferramentaAperta(evento) {
+  if (MAPA.tele && MAPA.ptr.size === 1) {
+    teleporteNoToque(pontoNoMapa(evento.clientX, evento.clientY)); // magia de teleporte (155-teleporte)
+    return true;
+  }
   if (MAPA.aoe && MAPA.ptr.size === 1) {
     if (MAPA.aoe.f === 'linha' && !MAPA.aoe.tok) MAPA.aoe.fix = false;
     posicionaArea(pontoNoMapa(evento.clientX, evento.clientY));

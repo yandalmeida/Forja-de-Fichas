@@ -276,6 +276,48 @@ const MAGIAS_DE_INVOCAR = {
       Medo: { tr: [['Furtividade nas Sombras', 'Em penumbra ou escuridão, pode Esconder como ação bônus.']] }
     },
     ac: [{ n: 'Rasgo Gélido', d: '1d12', k: 3, td: 'Frio' }]
+  },
+  /* Invocar Dragão (SRD 5.2.1): a "forma" é o tipo de dano do sopro, entre as Resistências da família escolhida */
+  'invocar dragão': {
+    nv: 5,
+    esp: 'Espírito Dracônico',
+    sopro: true,
+    tam: 'Grande',
+    tipoM: 'Dragão',
+    ca: 14,
+    pv: 50,
+    por: 10,
+    at: { for: 19, des: 14, con: 17, int: 10, sab: 14, car: 14 },
+    imuC: 'Amedrontado, Enfeitiçado, Envenenado',
+    sent: 'Percepção às cegas 9 m, Visão no escuro 18 m',
+    idi: 'Dracônico, entende os idiomas que você fala',
+    desl: '9 m, Voo 18 m, Natação 9 m',
+    tr: [['Resistências Compartilhadas', 'Você tem Resistência ao tipo de dano do sopro enquanto a magia durar.']],
+    formas: Object.fromEntries(
+      [
+        ['Ácido', 'Cromático ou Metálico'],
+        ['Elétrico', 'Cromático ou Metálico'],
+        ['Fogo', 'Cromático ou Metálico'],
+        ['Frio', 'Cromático ou Metálico'],
+        ['Veneno', 'Cromático ou Metálico'],
+        ['Energia', 'Gema'],
+        ['Necrótico', 'Gema'],
+        ['Psíquico', 'Gema'],
+        ['Radiante', 'Gema'],
+        ['Trovão', 'Gema']
+      ].map(([tipo, familia]) => [
+        tipo,
+        {
+          td: tipo,
+          res: familia === 'Gema' ? 'Energia, Necrótico, Psíquico, Radiante, Trovão' : 'Ácido, Elétrico, Fogo, Frio, Veneno',
+          ac: [
+            { n: 'Dilacerar', d: '1d6', k: 4, td: 'Perfurante', al: 'alcance 3 m' },
+            { n: 'Arma de Sopro', sv: 'des', d: '2d6', td: '*', t: 'Cone de 9 m; DES contra a CD das suas magias; metade no sucesso.' }
+          ]
+        }
+      ])
+    ),
+    ac: [{ n: 'Dilacerar', d: '1d6', k: 4, td: 'Perfurante', al: 'alcance 3 m' }]
   }
 };
 const INVOCACOES_EM_INGLES = {
@@ -287,7 +329,9 @@ const INVOCACOES_EM_INGLES = {
   'summon aberration': 'invocar aberração',
   'summon construct': 'invocar constructo',
   'summon fiend': 'invocar corruptor',
-  'summon shadowspawn': 'invocar gerado das sombras'
+  'summon shadowspawn': 'invocar gerado das sombras',
+  'summon dragon': 'invocar dragão',
+  'invocar espírito dracônico': 'invocar dragão'
 };
 const invocacaoChave = n => {
   n = String(n || '')

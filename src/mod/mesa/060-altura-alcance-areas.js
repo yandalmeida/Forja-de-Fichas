@@ -537,6 +537,7 @@ function efeitoDetalhe(efeito) {
   if (efeito.pz) partes.push('desvantagem para aberrações, celestiais, corruptores, elementais, fadas e mortos-vivos que o ataquem');
   if (efeito.tp) partes.push('vantagem em testes e salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tp]);
   if (efeito.tps) partes.push('vantagem em salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tps]);
+  if (efeito.tk) partes.push('vantagem em testes de ' + NOME_DO_ATRIBUTO[efeito.tk]);
   if (efeito.tn) partes.push('desvantagem em testes e salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tn]);
   if (efeito.dm) partes.push('dano dele: ' + String(efeito.dm).replace('-', '−'));
   if (efeito.hx) partes.push('+' + efeito.hx + ' necrótico quando ' + (efeito.src ? nomeVisto(MAPA.toks.get(efeito.src)) : 'quem amaldiçoou') + ' acerta');
@@ -577,6 +578,7 @@ function efeitoMonta(token, conds, de, molde) {
     'pz',
     'tp',
     'tps',
+    'tk',
     'tn',
     'dm',
     'hx',

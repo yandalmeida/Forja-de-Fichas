@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'mago','n':9}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
-    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Restauração Menor',2),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2),('Escuridão',2),('Convocar Relâmpagos',3),('Rajada Mística',0),('Bruxaria',1)]]
+    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Restauração Menor',2),('Lufada de Vento',2),('Aprimorar Atributo',2),('Passo Nebuloso',2),('Porta Dimensional',4),('Animar Mortos',3),('Invocar Dragão',5),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2),('Escuridão',2),('Convocar Relâmpagos',3),('Rajada Mística',0),('Bruxaria',1)]]
     T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=1,oculto=False,dados=k.get('dados',{}))
     mon={'desl':'9 m','at':{'for':16,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'1','ac':[{'n':'Garra','atk':'auto','a':'for','dano':'1d6+mod','td':'cortante','t':''}],'imuC':'Envenenado','pv':'60','ca':'12'}
     db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
@@ -162,6 +162,40 @@ with sync_playwright() as p:
     E(P,"mudaFicha(f=>{f.itens=[{k:'m_p_velocidade',n:'Poção de Velocidade',q:1}]});salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined})");W(400)
     E(P,"act.itusar({dataset:{v:'0'}})");W(700)
     e=efs(P,'tA');ok('Poção de Velocidade: +2 na CA e deslocamento dobrado no token',any(x.get('n')=='Poção de Velocidade' and x.get('ca')==2 and x.get('vel')==2 for x in e),e)
+    # Lufada de Vento no orc: quem falha na FOR é empurrado 4,5 m
+    limpa('tO');E(G,"(()=>{const t=MAPA.toks.get('tO');t.x=385;t.y=315;gravaMovimento(t)})()");W(400)
+    r=lancar('Lufada de Vento',['tO']);sid=falha('tO');W(600);x=E(G,"MAPA.toks.get('tO').x")
+    ok('Lufada de Vento: quem falha é empurrado 4,5 m',not r and x>=385+3*70-1,(r,sid,x))
+    ok('Lufada de Vento: oferece soprar de novo (ação bônus)',(E(P,"(magiaDeNovoDe(fichaAberta())||{}).acao") or '')=='bo')
+    # Aprimorar Atributo em si: escolhe Força e passa a ter vantagem nos testes de Força, não nas salvaguardas
+    E(P,"salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined})");W(300)
+    E(P,"mudaFicha(f=>{f.conc='';f.slots={}});gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,mgs:0,mgb:undefined});fechaJanela();marcaAlvos(['tA'])");W(150)
+    E(P,"menuDeConjurar(fichaAberta().magias.findIndex(m=>m.nome==='Aprimorar Atributo'))");W(250)
+    op=P.locator('#modalroot button',has_text='Força')
+    if op.count(): op.first.click();W(300)
+    bt=P.locator('[data-a=docast][data-k=slot]');r='' if bt.count() else 'sem botão de espaço'
+    if bt.count(): bt.first.click();W(800)
+    v=E(P,"JSON.stringify([vantagemNoTeste(MAPA.toks.get('tA'),'chk','for').v,vantagemNoTeste(MAPA.toks.get('tA'),'sv','for').v])")
+    ok('Aprimorar Atributo: vantagem nos testes do atributo, não nas salvaguardas',not r and json.loads(v)[0] and not json.loads(v)[1],(r,v,M2(P)[:200],efs(P,'tA'),E(P,"fichaAberta().conc"),E(P,"document.querySelector('#toast').innerText")))
+    # Passo Nebuloso: toque no mapa a até 9 m leva o token; longe demais não
+    E(P,"mudaFicha(f=>{f.conc=''})");r=lancar('Passo Nebuloso',[]);W(400)
+    ok('Passo Nebuloso: o mapa espera o toque',not r and E(P,"!!MAPA.tele"),(r,E(P,"MAPA.tele")))
+    E(P,"teleporteNoToque({x:315+10*70,y:315})");W(300);longe=E(P,"!!MAPA.tele")
+    E(P,"teleporteNoToque({x:315+5*70,y:315})");W(700)
+    ok('Passo Nebuloso: longe demais pede outro ponto; perto teleporta',longe and E(G,"MAPA.toks.get('tA').x")==315+5*70,(longe,E(G,"MAPA.toks.get('tA').x")))
+    E(P,"(()=>{const t=MAPA.toks.get('tA');t.x=315;t.y=315;gravaMovimento(t);MAPA.tele=null})()");W(400)
+    # Animar Mortos (3º círculo): escolhe esqueletos e aparece um token com a ficha do SRD
+    n0=E(G,'MAPA.toks.size');r=lancar('Animar Mortos',[]);W(300)
+    bt=P.locator('#modalroot [data-a=animamortos][data-k=esqueleto]')
+    if bt.count(): bt.first.click();W(1200)
+    ok('Animar Mortos: um esqueleto com a ficha do SRD',not r and E(G,'MAPA.toks.size')==n0+1 and E(G,"[...MAPA.toks.values()].some(t=>(t.dados||{}).animDe&&t.dados.mon.nome==='Esqueleto')"),(r,n0,E(G,'MAPA.toks.size'),M2(P)[:150]))
+    # Invocar Dragão: forma = tipo do sopro; o espírito tem Dilacerar e a Arma de Sopro com a CD das magias
+    E(P,"mudaFicha(f=>{f.conc=''})");r=lancar('Invocar Dragão',[]);W(300)
+    bt=P.locator('#modalroot [data-a=invforma][data-v=Fogo]')
+    if bt.count(): bt.first.click();W(1500)
+    d=E(P,"JSON.stringify(([...MAPA.toks.values()].find(t=>(t.dados||{}).invMag==='Invocar Dragão')||{dados:{}}).dados.mon||null)")
+    m=json.loads(d) or {}
+    ok('Invocar Dragão: Espírito Dracônico com Dilacerar e sopro de fogo',not r and m.get('ca')==19 and any(a.get('sv')=='des' and a.get('td')=='Fogo' for a in m.get('ac',[])),(r,{k:m.get(k) for k in ('nome','ca','pv')},M2(P)[:150]))
     P.screenshot(path=os.path.join(SAIDA,'magias_mesa.png'))
     ok('sem erros de pagina',not errs,errs)
     b.close()

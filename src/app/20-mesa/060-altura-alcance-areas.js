@@ -53,7 +53,7 @@ function vantagemNoTeste(token, tipo, at) {
     });
     if (tipo === 'chk' && at)
       efeitosDoToken(token).forEach(e => {
-        if (e.tp === at) conta.v.push(e.n);
+        if (e.tp === at || e.tk === at) conta.v.push(e.n); // tk: só nos testes (Aprimorar Atributo)
         if (e.tn === at) conta.d.push(e.n);
       });
     if (tipo === 'ini' && !r14) {
@@ -327,6 +327,8 @@ const EFEITO_MAGIA = {
   'invisibilidade maior': { cond: ['invisivel'], quando: 'sempre', eu: 1 },
   bênção: { cond: [], quando: 'sempre', eu: 1, da: '1d4', ds: '1d4' },
   'onda trovejante': { cond: [], quando: 'falha', emp: 1, mt: 3, semConc: 1 }, // quem falhar é empurrado 3 m
+  'aprimorar atributo': { cond: [], quando: 'sempre', eu: 1 }, // o atributo vem de MAGIAS_COM_ESCOLHA (tk)
+  'lufada de vento': { cond: [], quando: 'falha', emp: 1, mt: 4.5, semConc: 1 }, // quem falhar na linha é empurrado 4,5 m
   orientação: { cond: [], quando: 'sempre', eu: 1, dk: '1d4' },
   perdição: { cond: [], da: '-1d4', ds: '-1d4' },
   'escudo da fé': { cond: [], quando: 'sempre', eu: 1, ca: 2 },
@@ -336,6 +338,18 @@ const EFEITO_MAGIA = {
   'proteção de lâminas': { cond: [], quando: 'sempre', eu: 2, dc: '-1d4', v24: 1 }
 };
 const MAGIAS_COM_ESCOLHA = {
+  /* Aprimorar Atributo: vantagem nos testes do atributo escolhido em quem você toca (o extra de cada forma de 2014 vai no texto) */
+  'aprimorar atributo': {
+    q: 'Qual atributo?',
+    op: {
+      'Força (do Touro)': { quando: 'sempre', eu: 1, tk: 'for', nt: 'carga dobrada' },
+      'Destreza (do Gato)': { quando: 'sempre', eu: 1, tk: 'des', nt: 'sem dano de queda de até 6 m' },
+      'Constituição (do Urso)': { quando: 'sempre', eu: 1, tk: 'con', nt: 'em 2014, também 2d6 PV temporários' },
+      'Inteligência (da Raposa)': { quando: 'sempre', eu: 1, tk: 'int' },
+      'Sabedoria (da Coruja)': { quando: 'sempre', eu: 1, tk: 'sab' },
+      'Carisma (da Águia)': { quando: 'sempre', eu: 1, tk: 'car' }
+    }
+  },
   comando: {
     q: 'Qual é a ordem?',
     op: {
@@ -426,6 +440,7 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'pz',
     'tp',
     'tps',
+    'tk',
     'tn',
     'dm',
     'hx',

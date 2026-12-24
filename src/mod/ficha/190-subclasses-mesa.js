@@ -148,7 +148,7 @@ function passoDistante() {
   if (!token) return aviso();
   pedeAcao('bo', g => {
     gastaAcao(g, token);
-    aviso();
+    comecaTeleporte(token, 18, 'Passo Distante'); // mod/mesa/155-teleporte
   });
 }
 

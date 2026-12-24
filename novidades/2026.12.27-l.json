@@ -1,10 +1,13 @@
 {
  "data": "2026-12-24",
- "titulo": "Poções, espadas mágicas e magias de apoio",
+ "titulo": "Poções, espadas mágicas, teleporte e mais magias na mesa",
  "novo": [
   "Poções que não são de cura agora fazem efeito: Força de Gigante muda a sua Força, Voo dá voo, e na mesa Invisibilidade, Velocidade, Heroísmo, Resistência e Crescimento vão para o seu token.",
   "Espada Flamejante tem botão para acender (+2d6 de fogo); Ladra de Vidas e Espada Afiada somam dados no crítico; as espadas Matadoras somam dano contra dragões ou gigantes marcados.",
-  "Arma Mágica dá o bônus na arma; Restauração Menor e Maior tiram a condição de quem você toca; Reviver os Mortos e Ressurreição trazem de volta na mesa."
+  "Arma Mágica dá o bônus na arma; Restauração Menor e Maior tiram a condição de quem você toca; Reviver os Mortos e Ressurreição trazem de volta na mesa.",
+  "Passo Nebuloso, Passo Trovejante, Porta Dimensional e Passo Distante: depois de conjurar, toque no mapa e o seu token aparece lá (sem gastar deslocamento).",
+  "Animar Mortos cria os esqueletos ou zumbis no mapa, e Invocar Dragão traz o Espírito Dracônico com o sopro do tipo escolhido.",
+  "Lufada de Vento empurra quem falha e pode soprar de novo; Aprimorar Atributo dá vantagem nos testes do atributo escolhido."
  ],
  "melhor": [
   "Vingador Implacável (paladino da Vingança) e Amigo da Morte (ladino Fantasma) agora funcionam na mesa."

@@ -1,9 +1,6 @@
-function monstroInvocado(chave, forma, nivel, conta) {
-  const molde = MAGIAS_DE_INVOCAR[chave],
-    formaEscolhida = (molde.formas || {})[forma] || {},
-    circulo = Math.max(molde.nv, +nivel || molde.nv),
-    tdF = formaEscolhida.td;
-  const ac = (formaEscolhida.ac || molde.ac).map(a => ({
+/* ataque com jogada do espírito: bônus de ataque mágico de quem conjurou, dano com + (k + círculo) */
+function ataqueDoInvocado(a, conta, circulo, tdF) {
+  return {
     n: a.n,
     atk: conta.atk,
     a: 'mag',
@@ -11,15 +8,29 @@ function monstroInvocado(chave, forma, nivel, conta) {
     dano: a.d + '+' + (a.k + circulo),
     td: a.td === '*' ? tdF || 'Concussão' : a.td,
     t: a.t || ''
-  }));
+  };
+}
+function monstroInvocado(chave, forma, nivel, conta) {
+  const molde = MAGIAS_DE_INVOCAR[chave],
+    formaEscolhida = (molde.formas || {})[forma] || {},
+    circulo = Math.max(molde.nv, +nivel || molde.nv),
+    tdF = formaEscolhida.td;
+  const ac = (formaEscolhida.ac || molde.ac).map(a =>
+    a.sv
+      ? // ataque com salvaguarda (Arma de Sopro do Espírito Dracônico): CD das magias de quem conjurou
+        { n: a.n, atk: '', sv: a.sv, cd: conta.dc, dano: a.d, td: a.td === '*' ? tdF || 'Energia' : a.td, t: a.t || '' }
+      : ataqueDoInvocado(a, conta, circulo, tdF)
+  );
   const tr = [...(molde.tr || []), ...(formaEscolhida.tr || [])].map(([n_, t]) => ({ n: n_, t }));
+  const vezes = Math.max(1, Math.floor(circulo / 2));
   tr.push({
     n: 'Ataques Múltiplos',
     t:
       'Faz ' +
-      Math.max(1, Math.floor(circulo / 2)) +
+      vezes +
       ' ataque' +
-      (Math.floor(circulo / 2) > 1 ? 's' : '') +
+      (vezes > 1 ? 's' : '') +
+      (molde.sopro ? ' de Dilacerar e usa a Arma de Sopro' : '') +
       ' por ação. Age logo depois de você e obedece aos seus comandos.'
   });
   return {
@@ -454,3 +465,58 @@ async function animarObjetosCria(ficha, nivel, nome, quantos) {
   avisaNaMesa('✨ ' + i + ' objeto(s) animado(s). Use a ação bônus (botão Comandar objetos, na ficha) para eles atacarem.');
   return '';
 }
+
+/* ---- Animar Mortos: um Esqueleto (de ossos) ou um Zumbi (de um cadáver), mais dois por círculo acima do 3º. Ficha do SRD (SRDMON).
+   Não depende de concentração: fica até cair a 0 PV ou o mestre tirar. Dados do token: animDe (ficha), animSrc (token de quem conjurou). ---- */
+const MORTOS_ANIMADOS = { esqueleto: 'srd_skeleton', zumbi: 'srd_zombie' };
+const quantosMortosAnimados = nivel => 1 + 2 * Math.max(0, (+nivel || 3) - 3);
+function mortosAnimadosHTML(nivel, nome) {
+  const quantos = quantosMortosAnimados(nivel);
+  return (
+    `<h3>✨ ${esc(nome)}</h3>` +
+    `<p class="mute">${quantos} criatura${quantos > 1 ? 's' : ''} (${nivel}º círculo). De ossos vem um Esqueleto; de um cadáver, um Zumbi.` +
+    ` Elas aparecem ao seu lado e obedecem por 24 horas (ação bônus para comandar).</p>` +
+    `<div class="row">` +
+    Object.keys(MORTOS_ANIMADOS)
+      .map(k => `<button class="btn" data-a="animamortos" data-k="${k}" data-l="${nivel}">${k === 'esqueleto' ? 'Esqueletos' : 'Zumbis'}</button>`)
+      .join('') +
+    `</div>`
+  );
+}
+async function mortosAnimadosCria(ficha, nivel, qual) {
+  const eu = meuTokenNaCena();
+  const molde = typeof SRDMON !== 'undefined' && SRDMON.find(m => m.id === MORTOS_ANIMADOS[qual]);
+  if (!SESSAO || !eu || !molde) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa.');
+  const celula = tamanhoDaCelula();
+  const quantos = quantosMortosAnimados(nivel);
+  for (let i = 0; i < quantos; i++) {
+    const angulo = (i * Math.PI) / 3;
+    const lugar = { x: eu.x + Math.cos(angulo) * celula * 1.5, y: eu.y + Math.sin(angulo) * celula * 1.5, tam: 1 };
+    encaixaNaGrade(lugar);
+    await novoToken({
+      dono: usuarioLogado.id,
+      nome: molde.nome + ' de ' + (ficha.nome || '?') + (quantos > 1 ? ' ' + (i + 1) : ''),
+      cor: '#6b5b4b',
+      img: arteDoMonstro(molde),
+      tam: 1,
+      x: Math.max(0, Math.min(larguraDoMapa(), lugar.x)),
+      y: Math.max(0, lugar.y),
+      dados: {
+        mon: clone(molde),
+        hp: molde.pv,
+        max: molde.pv,
+        ca: molde.ca,
+        temp: 0,
+        cond: [],
+        pub: true,
+        animDe: ficha.id,
+        animSrc: eu.id,
+        and: andarDe(eu) || undefined
+      }
+    });
+  }
+  avisaNaMesa(
+    '✨ ' + quantos + ' ' + (qual === 'esqueleto' ? 'esqueleto' : 'zumbi') + (quantos > 1 ? 's' : '') + ' de ' + esc(ficha.nome || '?') + ' se levantam.'
+  );
+}
+/* exported mortosAnimadosHTML, mortosAnimadosCria */
