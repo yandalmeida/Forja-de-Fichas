@@ -11,7 +11,7 @@ const CP_DV_POR_ALCANCE = {
 };
 const CP_CORPO_A_CORPO = { branca: ['Arma branca (metade do PB)', 1], briga: ['Briga ou soco', 0], marcial: ['Artes marciais (metade do PB)', 1] };
 const CP_TEMPO_PARA_DEFENDER = 25000;
-const cpMetros = (a, b) => Math.round(tokQuad(a, b) * (+gradeDoMapa().m || 2) * 10) / 10;
+const cpMetros = (a, b) => Math.round(quadradosEntre(a, b) * (+gradeDoMapa().m || 2) * 10) / 10;
 /* quem defende: dados para rolar a Evasão (ficha do jogador ou o PNJ) */
 function cpDefesaDe(t) {
   if (cpEhCobertura(t)) return { ref: 0, semEsq: true, base: null, cob: true, txt: 'Cobertura (não esquiva)' };
@@ -177,7 +177,7 @@ async function cpGravaDefesa(o, esq, auto) {
     v = d.dv == null ? 10 : d.dv;
     tx = 'Ficou com o DV ' + v;
   }
-  await moSalva({ id: 'cpd-' + o.id + (auto ? '-x' : '-d'), tipo: 'cpd', dados: { a: o.id, v, tx, esq: !!esq, auto: !!auto, ts: Date.now() } });
+  await gravaObjeto({ id: 'cpd-' + o.id + (auto ? '-x' : '-d'), tipo: 'cpd', dados: { a: o.id, v, tx, esq: !!esq, auto: !!auto, ts: Date.now() } });
 }
 /* o atacante resolve; o mestre também resolve pedidos antigos de quem saiu */
 function cpCombProcessa() {
@@ -249,7 +249,7 @@ function cpCombProcessa() {
     if (!t && !R) {
       if (!fe.has('cpres-' + o.id)) {
         dFeitoAdd('cpres-' + o.id);
-        moSalva({ ...o, dados: { ...d, res: { hit: false, def: 0, dtx: 'o alvo saiu do mapa' } } });
+        gravaObjeto({ ...o, dados: { ...d, res: { hit: false, def: 0, dtx: 'o alvo saiu do mapa' } } });
       }
       return;
     }
@@ -265,13 +265,13 @@ function cpCombProcessa() {
     if (!o2 || o2.dados.res || jaResolvidos().has('cpres-' + o.id)) return;
     dFeitoAdd('cpres-' + o.id);
     const hit = d.tot > R.dados.v;
-    moSalva({ ...o, dados: { ...d, res: { hit, def: R.dados.v, dtx: R.dados.tx + (R.dados.auto ? ' (rolado pelo site)' : '') } } }).then(() => {
+    gravaObjeto({ ...o, dados: { ...d, res: { hit, def: R.dados.v, dtx: R.dados.tx + (R.dados.auto ? ' (rolado pelo site)' : '') } } }).then(() => {
       if (d.u !== me) return;
       const o3 = OBJETOS_DA_MESA.m.get(o.id);
       if (!o3 || o3.dados.dn) return;
       const G = d.g && hit && cpAtaquesNaMesa().find(x => x.dados.g === d.g && x.dados.dn);
       if (G) {
-        moSalva({ ...o3, dados: { ...o3.dados, dn: G.dados.dn, dnc: !!G.dados.dnc } });
+        gravaObjeto({ ...o3, dados: { ...o3.dados, dn: G.dados.dn, dnc: !!G.dados.dnc } });
         cpDanoGrupo(d, G.dados.dn, !!G.dados.dnc);
         sesAvisoTxt('💥 ' + d.an + ' não esquivou: leva o mesmo dano (' + G.dados.dn + ').');
       } else cpAtqMostra(OBJETOS_DA_MESA.m.get(o.id));
@@ -287,7 +287,7 @@ function cpCombProcessa() {
   const velhos = cpAtaquesNaMesa()
     .filter(o => agora - o.dados.ts > 15 * 60000 && (o.dono === me || M))
     .map(o => o.id);
-  if (velhos.length) moApaga([...velhos, ...[...OBJETOS_DA_MESA.m.values()].filter(x => x.tipo === 'cpd' && velhos.includes(x.dados.a)).map(x => x.id)]);
+  if (velhos.length) apagaObjetos([...velhos, ...[...OBJETOS_DA_MESA.m.values()].filter(x => x.tipo === 'cpd' && velhos.includes(x.dados.a)).map(x => x.id)]);
 }
 /* golpes do agarramento (070): Estrangular de mais de 1 PV para menos de 0 deixa com 1 PV e desmaiado; 3 rodadas seguidas
    estrangulando desmaia de qualquer jeito; Derrubar deixa caído e acaba o agarramento */
@@ -413,7 +413,7 @@ function cpDanoAtqFicha(t, f, v, de, q) {
   mpToksRender();
   const tx = '−' + tot,
     c = cpCalc(f);
-  mpFloat(t.id, tx, '#ef4444');
+  numeroFlutuante(t.id, tx, '#ef4444');
   mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
   registraNoResumo({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: a0 > 0 && f.pv.atual <= 0, oid: COMBATE.ref || null });
   const fer = c.ferido === 'mortal' ? ' · 💀 Mortalmente ferido' : c.ferido === 'grave' ? ' · Gravemente ferido (−2)' : '';
@@ -469,7 +469,7 @@ function cpDanoAtqTok(t, v, de, q) {
     cond = [...(d.cond || [])];
   mpDadosSalva(t, { hp, ...(crit ? { crit } : {}), ...(semCab ? {} : { [kc]: P.abl ? Math.max(0, pb - P.abl) : d[kc] }), cond });
   const tx = '−' + tot;
-  mpFloat(t.id, tx, '#ef4444');
+  numeroFlutuante(t.id, tx, '#ef4444');
   mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
   registraNoResumo({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: hp0 > 0 && hp <= 0 });
   const st = +d.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+d.max / 2) ? ' · Gravemente ferido' : '') : '';

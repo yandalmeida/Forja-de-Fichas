@@ -151,8 +151,8 @@ function espEditHTML(h, inp, tog) {
 }
 function renderHbe() {
   if (criacaoAberta.tipo === 'item') return ieAbre(criacaoAberta, false);
-  if (criacaoAberta.tipo === 'arma') return eqAbre({ ...eqArma(criacaoAberta, 'hb'), mundo: criacaoAberta.mundo });
-  if (criacaoAberta.tipo === 'armd') return eqAbre({ ...eqArmd(criacaoAberta), mundo: criacaoAberta.mundo });
+  if (criacaoAberta.tipo === 'arma') return abreEditorDeItem({ ...eqArma(criacaoAberta, 'hb'), mundo: criacaoAberta.mundo });
+  if (criacaoAberta.tipo === 'armd') return abreEditorDeItem({ ...eqArmd(criacaoAberta), mundo: criacaoAberta.mundo });
   tiposDoModo();
   const sw = ehCriacaoSw(criacaoAberta);
   const h = criacaoAberta,

@@ -9,7 +9,7 @@ document.addEventListener('change', e => {
     // SW5e ainda não lê PDF: antes criava uma ficha de D&D e trocava de modo sem avisar
     if (!sistemaAtual().pdf)
       return show({ label: 'Importar PDF', total: '—', det: 'Ler PDF ainda não funciona para fichas de SW5e. Use um arquivo .json exportado da Forja.' });
-    if (modoSis() === 'cpr') cpPdfAbre(fl);
+    if (modoDoSite() === 'cpr') cpPdfAbre(fl);
     else
       modulo('importar').then(
         M => M.pdfAbre(fl),

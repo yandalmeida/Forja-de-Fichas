@@ -84,7 +84,7 @@ function visualEmVigor(modo, temaDaFicha) {
 
 /* chamado por aplicaTema: põe a paleta, a fonte e o fundo do modo. Uma cor própria da ficha (T.cor) vence a paleta. */
 function aplicaVisualDoModo(raiz, estilo, temaDaFicha) {
-  const modo = modoSis();
+  const modo = modoDoSite();
   delete raiz.dataset.swf;
   if (!temModoVisualProprio(modo)) return;
   const T = temaDaFicha || {};
@@ -164,7 +164,7 @@ function visualDaFichaHTML(f) {
 
 /* a seção da Conta: paletas como cartões com as cores de cada uma, fundos e letras dos títulos */
 function visualDoModoHTML() {
-  const modo = modoSis();
+  const modo = modoDoSite();
   const S = sistemaAtual();
   const escolha = escolhaVisualDoModo(modo);
   const cartoes = cartoesDePaletaHTML(modo, escolha.pal, 'pfsis', 'pal');
@@ -187,22 +187,22 @@ function visualDoModoHTML() {
 
 Object.assign(act, {
   pfsis(botao) {
-    const modo = modoSis();
+    const modo = modoDoSite();
     if (!temModoVisualProprio(modo)) return;
     const { k: campo, v: valor } = botao.dataset;
     const escolha = { ...escolhaVisualDoModo(modo) };
     if (valor) escolha[campo] = valor;
     else delete escolha[campo];
     PERFIL.temaSis = { ...(PERFIL.temaSis || {}), [modo]: escolha };
-    PFsalva();
+    guardaPerfil();
     renderConta();
   },
   pfsisreset() {
-    const modo = modoSis();
+    const modo = modoDoSite();
     const outros = { ...(PERFIL.temaSis || {}) };
     delete outros[modo];
     PERFIL.temaSis = outros;
-    PFsalva();
+    guardaPerfil();
     renderConta();
   }
 });

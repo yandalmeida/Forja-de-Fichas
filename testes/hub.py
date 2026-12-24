@@ -14,7 +14,7 @@ def ok(nome, certo, extra=''):
 
 
 MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SUPABASE=SUPABASE||{};usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};
-  sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}},{id:'BBB222',nome:'Bespin',souMestre:false,tema:{sis:'sw5e'}},
+  sesListaT=Date.now();minhasMesas=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}},{id:'BBB222',nome:'Bespin',souMestre:false,tema:{sis:'sw5e'}},
   {id:'CCC333',nome:'Watson',souMestre:false,tema:{sis:'cpr'}}];renderHub()}"""
 
 
@@ -41,7 +41,7 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
       minhas_conversas:[{user_id:'u2',nome:'Luana Prado',ultima:'Bora jogar sexta?',quando:new Date().toISOString(),minha:false,nao_lidas:2}]}[nome];
     return Promise.resolve({data:r===undefined?null:r,error:null})},
     channel:nome=>{const ch={on:(t,f,fn)=>{window.__ouvinte=fn;return ch},subscribe(){__chamadas.push(['canal',nome]);return ch}};return ch}};
-  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}}];renderHub()}"""
+  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';usuarioLogado={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();minhasMesas=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}}];renderHub()}"""
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     ok('visitante: a porta de um sistema pede para entrar', g.locator('#loginTela').count() == 1)
     g.click('[data-a=semconta]')
     g.wait_for_timeout(1200)
-    ok('seguir sem conta abre o sistema escolhido e libera o site', g.evaluate('view') == 'inicio' and g.evaluate('modoSis()') == 'sw5e' and not g.evaluate('visitante'))
+    ok('seguir sem conta abre o sistema escolhido e libera o site', g.evaluate('view') == 'inicio' and g.evaluate('modoDoSite()') == 'sw5e' and not g.evaluate('visitante'))
     ok('visitante sem erros', not g.erros, g.erros)
     g.close()
 

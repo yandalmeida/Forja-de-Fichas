@@ -8,7 +8,7 @@ try {
 }
 let soLeitura = false;
 const ID_SO_LEITURA = '__ver';
-let RO_INFO = {};
+let INFO_SO_LEITURA = {};
 const persist = () => {
   try {
     const o = { ...fichas };
@@ -24,7 +24,7 @@ const busy = {},
   pend = {},
   tmr = {},
   remoteAt = {};
-function setSync(s) {
+function mostraSincronia(s) {
   const el = $('#sync');
   el.className = 'sync' + (s === 'nuvem' ? ' ok' : s === 'erro' ? ' err' : '');
   el.lastElementChild.textContent = {
@@ -127,7 +127,7 @@ function fichaAvisa(id) {
   if (!m || m.ficha_id !== id || !f) return;
   if (m.privada) {
     mandaParaMesa('fm', { u: usuarioLogado.id });
-    auraPub();
+    publicaAuras();
     return;
   }
   const { pv, pvPub, slots, pactUsed, res, conc, morte, tfAtiva, updatedAt, ...x } = f,
@@ -169,7 +169,7 @@ function fichaOuve(p) {
     Math.max(250, 3000 - (Date.now() - sesTM)) + Math.random() * 400
   );
 }
-function push(id) {
+function enviaFicha(id) {
   if (!nuvemDasFichas || !fichas[id] || id === ID_SO_LEITURA || fichas[id].dono !== meuId) return;
   if (busy[id]) {
     pend[id] = 1;
@@ -179,17 +179,17 @@ function push(id) {
   Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/' + id).set(clone(fichas[id])))
     .then(() => {
       remoteAt[id] = fichas[id] && fichas[id].updatedAt;
-      setSync('nuvem');
+      mostraSincronia('nuvem');
       try {
         fichaAvisa(id);
       } catch (e) {}
     })
-    .catch(() => setSync('erro'))
+    .catch(() => mostraSincronia('erro'))
     .finally(() => {
       busy[id] = 0;
       if (pend[id]) {
         pend[id] = 0;
-        push(id);
+        enviaFicha(id);
       }
     });
 }
@@ -203,7 +203,7 @@ const HISTORICO_DA_FICHA = { L: [], u: {}, mudo: 0 },
     });
     return r;
   };
-const fhFoto = f => ({
+const retratoDaFicha = f => ({
   at: +(f.pv || {}).atual || 0,
   te: +(f.pv || {}).temp || 0,
   mo: JSON.stringify(f.morte || { s: 0, f: 0 }),
@@ -220,29 +220,29 @@ const fhFoto = f => ({
 });
 // PV máximo para o desfazer: o Cyberpunk tem conta própria (cpCalc)
 const fhPvMax = f => (ehCpr(f) && typeof cpCalc === 'function' ? cpCalc(f).pv : calc(f).pv);
-const fhIgual = (a, b) => JSON.stringify(a) === JSON.stringify(b),
-  fhMesmos = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
-function fhSave(f) {
-  const n = fhFoto(f),
+const mesmoConteudo = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  mesmosNomes = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
+function guardaParaDesfazer(f) {
+  const n = retratoDaFicha(f),
     a = HISTORICO_DA_FICHA.u[f.id];
   HISTORICO_DA_FICHA.u[f.id] = n;
-  if (!a || HISTORICO_DA_FICHA.mudo || COMBATE.ref || a.nv !== n.nv || fhIgual(a, n)) return;
-  const m = (x, y) => fhMesmos(x, y) || fhIgual(x, y);
-  if (!m(a.it, n.it) && fhIgual({ ...a, it: 0 }, { ...n, it: 0 })) return;
-  if (!m(a.cm || [], n.cm || []) && fhIgual({ ...a, cm: 0 }, { ...n, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
+  if (!a || HISTORICO_DA_FICHA.mudo || COMBATE.ref || a.nv !== n.nv || mesmoConteudo(a, n)) return;
+  const m = (x, y) => mesmosNomes(x, y) || mesmoConteudo(x, y);
+  if (!m(a.it, n.it) && mesmoConteudo({ ...a, it: 0 }, { ...n, it: 0 })) return;
+  if (!m(a.cm || [], n.cm || []) && mesmoConteudo({ ...a, cm: 0 }, { ...n, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
   const t = Date.now(),
     u = HISTORICO_DA_FICHA.L[HISTORICO_DA_FICHA.L.length - 1];
   if (u && u.id === f.id && t - u.t < 500) {
     u.d = n;
     u.t = t;
-    if (fhIgual(u.a, u.d)) HISTORICO_DA_FICHA.L.pop();
+    if (mesmoConteudo(u.a, u.d)) HISTORICO_DA_FICHA.L.pop();
   } else {
     HISTORICO_DA_FICHA.L.push({ id: f.id, t, a, d: n });
     if (HISTORICO_DA_FICHA.L.length > 30) HISTORICO_DA_FICHA.L.shift();
   }
-  if (typeof hzPinta === 'function') hzPinta();
+  if (typeof desenhaDesfazer === 'function') desenhaDesfazer();
 }
-function fhTx(E_) {
+function textoDaMudanca(E_) {
   const { a, d } = E_,
     P = [],
     f = fichas[E_.id],
@@ -261,15 +261,15 @@ function fhTx(E_) {
     R_.forEach(k => P.push((L.find(x => x.id === k) || {}).n || 'uso'));
   }
   if (ks(a.hd, d.hd).length) P.push('dado de vida');
-  if (fhMesmos(a.it, d.it))
+  if (mesmosNomes(a.it, d.it))
     a.it.forEach((x, i) => {
-      if (!fhIgual(x, d.it[i])) P.push(x[0]);
+      if (!mesmoConteudo(x, d.it[i])) P.push(x[0]);
     });
-  if (fhMesmos(a.mu, d.mu))
+  if (mesmosNomes(a.mu, d.mu))
     a.mu.forEach((x, i) => {
-      if (!fhIgual(x, d.mu[i])) P.push(x[0]);
+      if (!mesmoConteudo(x, d.mu[i])) P.push(x[0]);
     });
-  if (fhMesmos(a.cm || [], d.cm || []))
+  if (mesmosNomes(a.cm || [], d.cm || []))
     (a.cm || []).forEach((x, i) => {
       if (x[1] !== d.cm[i][1]) P.push('munição de ' + x[0]);
     });
@@ -289,8 +289,8 @@ function fhAplica(E_, volta) {
     const armas = (f.cp || {}).armas || [];
     if (
       ehCpr(f) &&
-      fhMesmos(a.cm || [], d.cm || []) &&
-      fhMesmos(
+      mesmosNomes(a.cm || [], d.cm || []) &&
+      mesmosNomes(
         a.cm || [],
         armas.map(x => [x.n])
       )
@@ -314,7 +314,7 @@ function fhAplica(E_, volta) {
     });
   });
   const it = (f.itens || []).map(x => [x.n]);
-  if (fhMesmos(a.it, d.it) && fhMesmos(a.it, it))
+  if (mesmosNomes(a.it, d.it) && mesmosNomes(a.it, it))
     a.it.forEach((x, i) => {
       const y = d.it[i],
         z = f.itens[i];
@@ -322,13 +322,13 @@ function fhAplica(E_, volta) {
       if (x[2] !== y[2]) z.cg = n(z.cg, x[2], y[2]);
     });
   const mu = (f.magias || []).map(x => [x.nome]);
-  if (fhMesmos(a.mu, d.mu) && fhMesmos(a.mu, mu))
+  if (mesmosNomes(a.mu, d.mu) && mesmosNomes(a.mu, mu))
     a.mu.forEach((x, i) => {
       const y = d.mu[i],
         z = f.magias[i];
       if (x[1] !== y[1] && z.usos) z.usos.u = n(z.usos.u, x[1], y[1]);
     });
-  if (fhIgual(f.conc || '', d.co)) f.conc = a.co;
+  if (mesmoConteudo(f.conc || '', d.co)) f.conc = a.co;
   if (JSON.stringify(f.morte || { s: 0, f: 0 }) === d.mo) f.morte = JSON.parse(a.mo);
   if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
   HISTORICO_DA_FICHA.mudo++;
@@ -341,7 +341,7 @@ function fhAplica(E_, volta) {
     const t = MAPA.toks.get(E_.eco.t),
       x = volta ? E_.eco.a : E_.eco.d,
       y = volta ? E_.eco.d : E_.eco.a;
-    if (t && fhIgual((t.dados || {}).eco, y)) mpDadosSalva(t, { eco: copiaFunda(x) });
+    if (t && mesmoConteudo((t.dados || {}).eco, y)) mpDadosSalva(t, { eco: copiaFunda(x) });
   }
   if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
   if (SESSAO && view === 'sessao') mpToksRender();
@@ -359,23 +359,23 @@ function fhEco(t, a, d) {
     };
   setTimeout(k, 60);
 }
-const fhUlt = id => {
+const ultimaMudanca = id => {
   for (let i = HISTORICO_DA_FICHA.L.length - 1; i >= 0; i--) if (HISTORICO_DA_FICHA.L[i].id === id) return HISTORICO_DA_FICHA.L[i];
   return null;
 };
-function fhVolta(id) {
-  const E_ = fhUlt(id);
+function desfazNaFicha(id) {
+  const E_ = ultimaMudanca(id);
   if (!E_) return false;
   HISTORICO_DA_FICHA.L = HISTORICO_DA_FICHA.L.filter(x => x !== E_);
   fhAplica(E_, true);
-  hzPinta();
+  desenhaDesfazer();
   desfaz(
-    '↶ Desfeito: ' + esc(fhTx(E_)),
+    '↶ Desfeito: ' + esc(textoDaMudanca(E_)),
     () => {
       fhAplica(E_, false);
       E_.t = Date.now();
       HISTORICO_DA_FICHA.L.push(E_);
-      hzPinta();
+      desenhaDesfazer();
       if (view === 'ficha') renderFicha();
     },
     9000,
@@ -385,10 +385,10 @@ function fhVolta(id) {
 }
 const fhBt = f => {
   if (soLeitura && f.id === ID_SO_LEITURA) return '';
-  const u = fhUlt(f.id);
+  const u = ultimaMudanca(f.id);
   return u
-    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(fhTx(u))}" aria-label="Desfazer: ${esc(fhTx(u))}">↶` +
-        ` <span class="fhtx">${esc(fhTx(u))}</span>` +
+    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(textoDaMudanca(u))}" aria-label="Desfazer: ${esc(textoDaMudanca(u))}">↶` +
+        ` <span class="fhtx">${esc(textoDaMudanca(u))}</span>` +
         `</button>`
     : '';
 };
@@ -397,26 +397,26 @@ function hzUlt() {
   if (!SESSAO) return null;
   const L = [],
     d = dsfUlt(),
-    o = obLe(),
+    o = objetosParaDesfazer(),
     f = !SESSAO.souMestre && minhaFicha(),
-    u = f && fhUlt(f.id);
+    u = f && ultimaMudanca(f.id);
   if (d) L.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: dsfTx(d), fn: () => dsfVolta(1) });
-  if (o.length) L.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: obVolta });
-  if (u) L.push({ t: u.t, tx: fhTx(u), fn: () => fhVolta(f.id) });
+  if (o.length) L.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: desfazObjeto });
+  if (u) L.push({ t: u.t, tx: textoDaMudanca(u), fn: () => desfazNaFicha(f.id) });
   return L.sort((a, b) => b.t - a.t)[0] || null;
 }
 let hzT = 0;
-function hzPinta() {
+function desenhaDesfazer() {
   clearTimeout(hzT);
   hzT = setTimeout(() => {
-    document.querySelectorAll('[data-a=obvolta]').forEach(b => (b.disabled = !obLe().length));
+    document.querySelectorAll('[data-a=obvolta]').forEach(b => (b.disabled = !objetosParaDesfazer().length));
     if (SESSAO && view === 'sessao' && abaDaSessao === 'mapa') iniRender();
   }, 80);
 }
 function save(f) {
   if (soLeitura && f.id === ID_SO_LEITURA) return;
   try {
-    fhSave(f);
+    guardaParaDesfazer(f);
   } catch (e) {}
   try {
     if (SESSAO && usuarioLogado) {
@@ -462,28 +462,28 @@ function save(f) {
   fichas[f.id] = f;
   persist();
   clearTimeout(tmr[f.id]);
-  tmr[f.id] = setTimeout(() => push(f.id), 700);
+  tmr[f.id] = setTimeout(() => enviaFicha(f.id), 700);
   if (SESSAO) concMudou(f);
 }
 aoIniciar(async () => {
   try {
     if (!window.claude || !claude.use) {
-      setSync('local');
+      mostraSincronia('local');
       return;
     }
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
     if (!db || !user) {
-      setSync('local');
+      mostraSincronia('local');
       return;
     }
     const me = await user.id();
     if (!me) {
-      setSync('local');
+      mostraSincronia('local');
       return;
     }
     ligarNuvem(db, me);
   } catch (e) {
-    setSync('local');
+    mostraSincronia('local');
   }
 });
 /* biblioteca do banco: vem junto com o site; se falhar, usa a CDN */
@@ -535,7 +535,7 @@ function dadosMesa() {
   return Promise.all((window.DADOS_URL || []).filter(u => /(^|\/)tokarte-/.test(u)).map(dadosUm)).catch(() => {});
 }
 function dadosInicio() {
-  return modoSis() === 'cpr' ? dadosMesa() : dadosCarrega();
+  return modoDoSite() === 'cpr' ? dadosMesa() : dadosCarrega();
 }
 function dadosCarrega() {
   if (dadosOk()) return Promise.resolve(true);
@@ -659,8 +659,8 @@ function sbLimpo(sb) {
 function ligarNuvem(db, me) {
   nuvemDasFichas = { db, base: 'data/users/' + me };
   meuId = me;
-  setSync('conectando');
-  const to = setTimeout(() => setSync('local'), 10000);
+  mostraSincronia('conectando');
+  const to = setTimeout(() => mostraSincronia('local'), 10000);
   db.collection(nuvemDasFichas.base).onSnapshot(
     snap => {
       clearTimeout(to);
@@ -690,13 +690,13 @@ function ligarNuvem(db, me) {
             delete f.semConta;
             ch = true;
           }
-          if (f.dono === me && (!(id in remoteAt) || (f.updatedAt || 0) > remoteAt[id])) push(id);
+          if (f.dono === me && (!(id in remoteAt) || (f.updatedAt || 0) > remoteAt[id])) enviaFicha(id);
         }
         if (!nuvemOk) {
           nuvemOk = true;
           ch = true;
         }
-        setSync('nuvem');
+        mostraSincronia('nuvem');
       }
       if (ch) {
         persist();
@@ -705,7 +705,7 @@ function ligarNuvem(db, me) {
         else if ((view === 'sessoes' || view === 'sessao') && typeof sesFichasAtualiza === 'function') sesFichasAtualiza();
       }
     },
-    () => setSync('erro')
+    () => mostraSincronia('erro')
   );
   db.collection(nuvemDasFichas.base + '/lists/hb').onSnapshot(
     snap => {
@@ -855,7 +855,7 @@ async function iniciarSupa() {
       }
     } else if (RECUPERACAO_DE_SENHA === 'vencido') {
       limparEnderecoDaRecuperacao();
-      lgModo = 'entrar';
+      modoDoLogin = 'entrar';
       loginTela();
       const msg = $('#cx-msg');
       if (msg) msg.textContent = 'O link para criar senha nova venceu ou já foi usado. Escreva seu e-mail e peça outro.';
@@ -874,13 +874,13 @@ async function iniciarSupa() {
   } catch (e) {
     // sem o banco não há como entrar: libera o site para usar só neste aparelho
     marcaVisitante(false);
-    setSync('erro');
+    mostraSincronia('erro');
   }
 }
 const apelidoDe = u => (u && u.user_metadata && u.user_metadata.nick) || '';
 function entrouSupa(u) {
   if (TV) {
-    tvLiga(u);
+    ligaTv(u);
     return;
   }
   usuarioLogado = u;
@@ -897,7 +897,7 @@ function entrouSupa(u) {
     sid = localStorage.getItem(CHAVE_DA_SESSAO);
   } catch (e) {}
   if (sid)
-    sesAbrir(sid, view === 'sessao' || view === 'sessoes').then(() => {
+    abreMesa(sid, view === 'sessao' || view === 'sessoes').then(() => {
       if (view === 'sessao' || view === 'sessoes') renderSessao();
     });
   else if (view === 'sessao' || view === 'sessoes') renderSessao();
@@ -905,9 +905,9 @@ function entrouSupa(u) {
   if (!location.hash.slice(1) || view === 'entrada') go('hub');
   else if (view === 'hub') renderHub();
 }
-let lgModo = 'entrar'; /* APP_VER fica em src/app/00-versao/010-versao.js */
+let modoDoLogin = 'entrar'; /* APP_VER fica em src/app/00-versao/010-versao.js */
 function loginTela(modo) {
-  if (modo) lgModo = modo;
+  if (modo) modoDoLogin = modo;
   let el = $('#loginTela');
   if (!el) {
     el = document.createElement('div');
@@ -917,7 +917,7 @@ function loginTela(modo) {
     el.setAttribute('aria-label', 'Entrar em A Forja');
     document.body.appendChild(el);
   }
-  const novo = lgModo === 'criar';
+  const novo = modoDoLogin === 'criar';
   el.innerHTML =
     `<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">` +
     (`<path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4` +

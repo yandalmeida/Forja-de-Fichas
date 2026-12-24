@@ -137,7 +137,7 @@ async function cpPoeReforco(faixa, grupos) {
   const dados = CP_REFORCOS[faixa];
   if (!dados) return;
   const [, nome, valor, pb, pv, movTco, quantos, armas] = dados;
-  const centro = mpCentro();
+  const centro = centroDaTela();
   const celula = tamanhoDaCelula();
   const total = quantos * Math.max(1, grupos);
   for (let i = 0; i < total; i++) {

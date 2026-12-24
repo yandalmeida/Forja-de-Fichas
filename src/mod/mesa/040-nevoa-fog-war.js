@@ -10,7 +10,7 @@ function mpFogGeo() {
   if (y0 > 0) y0 -= c;
   return { c, x0, y0, cols: Math.ceil((w - x0) / c), rows: Math.ceil((h - y0) / c) };
 }
-function mpFogLe(s) {
+function leNevoa(s) {
   MAPA.fogS = s || '';
   const G = mpFogGeo();
   const p = String(s || '').split('|');
@@ -35,7 +35,7 @@ function mpFogStr() {
   }
   return ['f1', F.c, F.x0, F.y0, F.cols, F.rows, F.on ? 1 : 0, btoa(b)].join('|');
 }
-function mpFogOk() {
+function nevoaValida() {
   const G = mpFogGeo();
   if (!MAPA.fog || MAPA.fog.c !== G.c || MAPA.fog.x0 !== G.x0 || MAPA.fog.y0 !== G.y0 || MAPA.fog.cols !== G.cols || MAPA.fog.rows !== G.rows) {
     const on = !!(MAPA.fog && MAPA.fog.on);
@@ -58,7 +58,7 @@ function mpFogTapa(x, y) {
   return k >= 0 && !F.bits[k];
 }
 function mpFogPinta(w, prev) {
-  const F = mpFogOk(),
+  const F = nevoaValida(),
     v = MAPA.fogFer.m === 'rev' ? 1 : 0,
     r = (+MAPA.fogFer.r || 1) - 1;
   const pts = [w];
@@ -73,7 +73,7 @@ function mpFogPinta(w, prev) {
   });
 }
 function mpFogRet(A, B) {
-  const F = mpFogOk(),
+  const F = nevoaValida(),
     v = MAPA.fogFer.m === 'rev' ? 1 : 0;
   const i0 = Math.max(0, Math.floor((Math.min(A.x, B.x) - F.x0) / F.c)),
     i1 = Math.min(F.cols - 1, Math.floor((Math.max(A.x, B.x) - F.x0) / F.c)),
@@ -123,7 +123,7 @@ function mpFogSalva() {
     mandaParaMesa('fog', { s });
     if (MAPA.and) {
       const o = OBJETOS_DA_MESA.m.get(MAPA.and);
-      if (o) await andGrava({ id: o.id, dados: { ...o.dados, fog: s } });
+      if (o) await gravaAndar({ id: o.id, dados: { ...o.dados, fog: s } });
       return;
     }
     MAPA.fogB = s;
@@ -274,7 +274,7 @@ function tokRecebe(row) {
   return a;
 }
 /* grava colunas do token (posição, tamanho, oculto…) */
-async function tokCols(id, cols) {
+async function gravaColunasDoToken(id, cols) {
   const ks = Object.keys(cols);
   dsfMarca(id, 'c', DESFAZER_DO_MESTRE.com.get(id) || {}, cols);
   dsfCom(id, cols);
@@ -354,7 +354,7 @@ const dsfOn = () => {
   }
   return true;
 };
-const dsfPinta = () => {
+const desenhaDesfazerDoMestre = () => {
   clearTimeout(DESFAZER_DO_MESTRE.rt);
   DESFAZER_DO_MESTRE.rt = setTimeout(() => {
     if (SESSAO) {
@@ -376,7 +376,7 @@ function dsfEnt(novo) {
   const e = { id: uid(), h: now, t: now, it: [], pc: [], objs: [] };
   DESFAZER_DO_MESTRE.L.push(e);
   if (DESFAZER_DO_MESTRE.L.length > DSF_MAX) DESFAZER_DO_MESTRE.L.shift();
-  dsfPinta();
+  desenhaDesfazerDoMestre();
   return e;
 }
 function dsfMarca(id, g, antes, depois) {
@@ -459,9 +459,9 @@ function dsfAplica(E_, volta) {
       }
       if (Object.keys(c).length) {
         Object.assign(t, c);
-        tokCols(id, { ...c, atualizado: new Date().toISOString() });
+        gravaColunasDoToken(id, { ...c, atualizado: new Date().toISOString() });
         if ('x' in c || 'y' in c) {
-          mpTokPos(t);
+          posicionaToken(t);
           mandaParaMesa('mv', { id, x: t.x, y: t.y });
         }
       }
@@ -470,17 +470,17 @@ function dsfAplica(E_, volta) {
     if (E_.ini && objetoDaIniciativa()) {
       const I = objetoDaIniciativa(),
         v = volta ? E_.ini.a : E_.ini.d;
-      if (v && I.dados.on && I.dados.cid === v.cid) moSalva({ ...I, dados: copiaFunda(v) });
+      if (v && I.dados.on && I.dados.cid === v.cid) gravaObjeto({ ...I, dados: copiaFunda(v) });
       else perd.add('turno');
     }
     if (volta) {
       const vivos = E_.objs.filter(id => OBJETOS_DA_MESA.m.has(id));
-      if (vivos.length) moApaga(vivos);
+      if (vivos.length) apagaObjetos(vivos);
       E_.pc.forEach(x => {
         if (x.own) dsfFicha(x.own);
         else {
-          moApaga(x.oid);
-          moSalva({ id: 'dz' + uid(), tipo: 'desf', dados: { ref: x.oid, tok: x.tok, mb: x.mb, ts: Date.now() } });
+          apagaObjetos(x.oid);
+          gravaObjeto({ id: 'dz' + uid(), tipo: 'desf', dados: { ref: x.oid, tok: x.tok, mb: x.mb, ts: Date.now() } });
         }
       });
     }
@@ -573,12 +573,12 @@ function desfProcessa() {
     .forEach(o => {
       const d = o.dados;
       if (M && agora - (+d.ts || 0) > 24 * 3600 * 1000) {
-        moApaga(o.id);
+        apagaObjetos(o.id);
         return;
       }
       if (fe.has(o.id) || d.mb !== usuarioLogado.id || !minhaFicha()) return;
       dFeitoAdd(o.id);
-      const it = rqLe().find(x => x.ref === d.ref);
+      const it = leRolagensPedidas().find(x => x.ref === d.ref);
       if (it) {
         const r = $('#rcm');
         if (r && r.dataset.id === it.id) closeModal();
@@ -626,7 +626,7 @@ document.addEventListener('fullscreenchange', () => {
   }
 });
 window.addEventListener('resize', () => {
-  if (typeof mpSelPos === 'function') mpSelPos();
+  if (typeof posicionaPainelDoToken === 'function') posicionaPainelDoToken();
 });
 document.addEventListener(
   'toggle',
@@ -635,7 +635,7 @@ document.addEventListener(
     if (e.target.classList && e.target.classList.contains('defd')) window._defOpen = e.target.open;
     if (e.target.classList && e.target.classList.contains('mpmais')) {
       MAPA.selMais = e.target.open;
-      requestAnimationFrame(mpSelPos);
+      requestAnimationFrame(posicionaPainelDoToken);
     }
   },
   true
@@ -702,13 +702,13 @@ async function moCarrega() {
   if (r.error) {
     if (/sessao_objs|relation|does not exist|schema cache/i.test(r.error.message || '')) {
       OBJETOS_DA_MESA.off = true;
-      moRender();
+      desenhaObjetos();
     }
     return;
   }
   const vis = new Set();
   (r.data || []).forEach(o => {
-    if (moMorto(o.id)) return;
+    if (objetoApagado(o.id)) return;
     vis.add(o.id);
     moRecebe(o);
   });
@@ -719,7 +719,7 @@ async function moCarrega() {
     OBJETOS_DA_MESA.full = Date.now();
     OBJETOS_DA_MESA.fullS = sid;
   }
-  moRender();
+  desenhaObjetos();
 }
 function moTick() {
   if (!SESSAO || OBJETOS_DA_MESA.off) return;
@@ -729,24 +729,24 @@ function moTick() {
   concVigia();
   if (Date.now() - OBJETOS_DA_MESA.last > (MAPA.rt ? 15000 : 5000)) moCarrega();
 }
-function moRender() {
+function desenhaObjetos() {
   OBJETOS_DA_MESA.ver = (OBJETOS_DA_MESA.ver || 0) + 1;
   if (MAPA.and) {
     const o = OBJETOS_DA_MESA.m.get(MAPA.and),
       s = o && (o.dados.fog || '');
     if (o && s !== (MAPA.fogS || '') && !(MAPA.fogAb && SESSAO.souMestre)) {
-      mpFogLe(s);
+      leNevoa(s);
       mpFogRender();
     }
   }
-  diaPinta();
+  desenhaDiario();
   if (SESSAO && !OBJETOS_DA_MESA.off) desfProcessa();
   danoProcessa();
   svProcessa();
   cpCombProcessa();
   efSvProcessa();
   zonaSvProcessa();
-  svRender();
+  desenhaSalvaguardas();
   mpObjsRender();
   iniFimProcessa();
   condProcessa();
@@ -772,13 +772,13 @@ function erroNoObjeto(e) {
   if (/relation .*sessao_objs|sessao_objs.* does not exist|schema cache/i.test(ms)) {
     OBJETOS_DA_MESA.off = true;
     sesAvisoTxt('Rode o arquivo supabase_mesa2.sql no Supabase para usar iniciativa, áreas e os outros ' + 'recursos novos da mesa.');
-    moRender();
+    desenhaObjetos();
   } else sesAvisoTxt('Não foi possível salvar: ' + ((e && e.message) || e));
 }
 /* mesmo cuidado com os objetos: o eco atrasado do que eu acabei de gravar não volta a versão antiga */
 const MOVIMENTOS = new Map(),
   movVale = id => tovVale(MOVIMENTOS.get(id)),
-  movMarca = (id, meu) => {
+  marcaMovimento = (id, meu) => {
     const e = MOVIMENTOS.get(id) || { n: 0 };
     e.t = Date.now();
     if (meu) e.n++;
@@ -811,9 +811,9 @@ function moRecebe(o) {
   OBJETOS_DA_MESA.m.set(o.id, o);
 }
 /* ---- desfazer do que a pessoa pôs, mudou ou apagou no mapa ----
-   só entra o que ela fez por uma ferramenta: obGrava(rótulo, ação) */
-function obGrava(rot, fn, junta) {
-  const L = obLe(),
+   só entra o que ela fez por uma ferramenta: anotaDesfazer(rótulo, ação) */
+function anotaDesfazer(rot, fn, junta) {
+  const L = objetosParaDesfazer(),
     u = L[L.length - 1],
     E_ = junta && u && u.rot === rot && Date.now() - u.t < 1200 ? u : { rot, t: Date.now(), it: new Map() };
   DESFAZER_OBJETOS.g = E_;
@@ -829,7 +829,7 @@ function obGrava(rot, fn, junta) {
       L.push(E_);
       if (L.length > 40) L.shift();
     }
-    hzPinta();
+    desenhaDesfazer();
   }
   return r;
 }
@@ -860,26 +860,26 @@ function obAplica_(E_, volta) {
       pulou++;
       return;
     }
-    if (alvo) moSalva(copiaFunda(alvo));
+    if (alvo) gravaObjeto(copiaFunda(alvo));
     else fora.push(id);
   });
-  if (fora.length) moApaga(fora);
+  if (fora.length) apagaObjetos(fora);
   if (MAPA.murLast && !OBJETOS_DA_MESA.m.has(MAPA.murLast)) MAPA.murLast = null;
   return pulou;
 }
-function obVolta() {
-  const L = obLe(),
+function desfazObjeto() {
+  const L = objetosParaDesfazer(),
     E_ = L.pop();
   if (!E_) return false;
   const p = obAplica(E_, true);
-  hzPinta();
+  desenhaDesfazer();
   desfaz(
     '↶ Desfeito: ' + esc(E_.rot) + (p ? ' <small>(' + p + ' mudou depois e ficou como está)</small>' : ''),
     () => {
       obAplica(E_, false);
       E_.t = Date.now();
-      obLe().push(E_);
-      hzPinta();
+      objetosParaDesfazer().push(E_);
+      desenhaDesfazer();
       sesAvisoTxt('↷ Refeito.');
     },
     9000,
@@ -887,10 +887,10 @@ function obVolta() {
   );
   return true;
 }
-const obApagou = (n, um, varios) => {
-  if (n) desfaz(n > 1 ? n + ' ' + varios : um, () => obVolta());
+const avisaApagado = (n, um, varios) => {
+  if (n) desfaz(n > 1 ? n + ' ' + varios : um, () => desfazObjeto());
 };
-async function moSalva(o) {
+async function gravaObjeto(o) {
   if (OBJETOS_DA_MESA.off) {
     erroNoObjeto({ message: 'sessao_objs' });
     return false;
@@ -902,9 +902,9 @@ async function moSalva(o) {
   o.sessao = SESSAO.id;
   o.dono = o.dono || usuarioLogado.id;
   OBJETOS_DA_MESA.m.set(o.id, o);
-  movMarca(o.id, true);
+  marcaMovimento(o.id, true);
   if (!ex && DESFAZER_DO_MESTRE.g && o.tipo === 'sv' && dsfOn()) DESFAZER_DO_MESTRE.g.objs.push(o.id);
-  moRender();
+  desenhaObjetos();
   if (!o.oculto) mandaParaMesa('obj', { o });
   let r;
   try {
@@ -920,27 +920,27 @@ async function moSalva(o) {
   }
   return true;
 }
-const MORM = new Set(),
-  moMorto = id => MORM.has(id),
-  moMata = id => {
+const OBJETOS_APAGADOS = new Set(),
+  objetoApagado = id => OBJETOS_APAGADOS.has(id),
+  marcaApagado = id => {
     if (/^(sv|cn|dn|fimt-)/.test(String(id))) {
-      MORM.add(id);
-      if (MORM.size > 800) MORM.delete(MORM.values().next().value);
+      OBJETOS_APAGADOS.add(id);
+      if (OBJETOS_APAGADOS.size > 800) OBJETOS_APAGADOS.delete(OBJETOS_APAGADOS.values().next().value);
     }
   };
-async function moApaga(ids) {
+async function apagaObjetos(ids) {
   ids = [].concat(ids).filter(Boolean);
   if (!ids.length) return;
   ids.forEach(id => {
     if (OBJETOS_DA_MESA.m.has(id)) obNota(id, null);
   });
-  ids.forEach(moMata);
+  ids.forEach(marcaApagado);
   ids.forEach(id => {
     MOVIMENTOS.delete(id);
     OBJETOS_DA_MESA.m.delete(id);
     mandaParaMesa('objdel', { id });
   });
-  moRender();
+  desenhaObjetos();
   const r = await SUPABASE.from('sessao_objs').delete().in('id', ids);
   if (r && r.error) erroNoObjeto(r.error);
 }
@@ -948,7 +948,7 @@ const podeMexerNoObjeto = o => !!(SESSAO && o && (SESSAO.souMestre || o.dono ===
 const nickMembro = u => (sesMembros.find(m => m.user_id === u) || {}).nick || (SESSAO && SESSAO.mestre === u ? 'Mestre' : 'Jogador');
 
 /* ---- iniciativa ---- */
-const iniModo = () => {
+const iniciativaAberta = () => {
   const I = objetoDaIniciativa();
   return !!(I && I.dados && (I.dados.on || I.dados.prep));
 };
@@ -959,7 +959,7 @@ function cbVezNome() {
   return e && e.dados ? e.dados.n || '?' : '?';
 }
 function cbMove(t) {
-  if (!SESSAO || SESSAO.souMestre || !cbTrava() || !iniLigada() || cbMinhaVez()) return true;
+  if (!SESSAO || SESSAO.souMestre || !combateTravado() || !iniLigada() || cbMinhaVez()) return true;
   sesAvisoTxt('⏳ Não é sua vez: seu token só anda no seu turno (agora é a vez de ' + cbVezNome() + ').');
   return false;
 }
@@ -969,7 +969,7 @@ async function iniAvanca(dir) {
   let dg = null;
   try {
     const I = objetoDaIniciativa(),
-      L = iniEnts();
+      L = entradasDaIniciativa();
     if (!I || !L.length) return;
     const D = I.dados;
     if (dsfOn()) {
@@ -994,7 +994,7 @@ async function iniAvanca(dir) {
           i = L.length - 1;
         } else i = 0;
       }
-      await moSalva({ ...I, dados: { ...D, vez: L[i].id, vp: iniPos(L[i]), r } });
+      await gravaObjeto({ ...I, dados: { ...D, vez: L[i].id, vp: iniPos(L[i]), r } });
       return;
     }
     for (let k = 0; k < L.length; k++) {
@@ -1013,7 +1013,7 @@ async function iniAvanca(dir) {
       const pr = L[i],
         novo = (+tt[pr.id] || 0) < r;
       if (novo) tt[pr.id] = r;
-      const T = entToks(pr),
+      const T = tokensDaEntrada(pr),
         morto =
           regraLigada('efx') &&
           T.length &&
@@ -1025,7 +1025,7 @@ async function iniAvanca(dir) {
       }
       const J = objetoDaIniciativa();
       if (!J) return;
-      await moSalva({ ...J, dados: { ...J.dados, vez: pr.id, vp: iniPos(pr), r, tt, tf, pvp: pvpAuto() } });
+      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: iniPos(pr), r, tt, tf, pvp: pvpAuto() } });
       if (novo) {
         monInicio(pr);
         await efTurno(pr, 'ini', volta);
@@ -1043,7 +1043,7 @@ async function iniAvanca(dir) {
       dg.ini.d = J && copiaFunda(J.dados);
       dg.ini.pa = cbVezNome();
       if (iguaisEmJson(dg.ini.a, dg.ini.d)) DESFAZER_DO_MESTRE.L = DESFAZER_DO_MESTRE.L.filter(x => x !== dg);
-      dsfPinta();
+      desenhaDesfazerDoMestre();
     }
     setTimeout(iniFimProcessa, 0);
   }
@@ -1055,15 +1055,15 @@ function iniFimProcessa() {
   const I = objetoDaIniciativa(),
     av = !!(I && I.dados && I.dados.on && F_.some(o => o.dados && o.dados.vez === I.dados.vez));
   OBJETOS_DA_MESA.fimOcup = true;
-  moApaga(F_.map(o => o.id));
+  apagaObjetos(F_.map(o => o.id));
   OBJETOS_DA_MESA.fimOcup = false;
   if (av) iniAvanca(1);
 }
 function cbAnuncia() {
-  const md = iniModo();
+  const md = iniciativaAberta();
   if (OBJETOS_DA_MESA.modoAnt === undefined) {
     OBJETOS_DA_MESA.modoAnt = md;
-    if (md && SESSAO && !SESSAO.souMestre && !iniLigada() && !iniEnts().some(e => e.dados.u === usuarioLogado.id)) {
+    if (md && SESSAO && !SESSAO.souMestre && !iniLigada() && !entradasDaIniciativa().some(e => e.dados.u === usuarioLogado.id)) {
       MAPA.iniAb = true;
       iniRender();
     }
@@ -1135,8 +1135,8 @@ function iniInfo(e) {
     ve = SESSAO.souMestre || i.pub;
   let hp = '';
   if ((e.dados.toks || []).length > 1) {
-    const G = entToks(e),
-      v = G.filter(tokDePe);
+    const G = tokensDaEntrada(e),
+      v = G.filter(estaDePe);
     return { t: v[0] || t, hp: SESSAO.souMestre ? ` <small class="mute">${v.length} de ${G.length} de pé</small>` : '', re: '' };
   }
   if (i.pv && ve) {
@@ -1191,7 +1191,7 @@ function iniHTML() {
   if (!SESSAO) return '';
   const I = objetoDaIniciativa(),
     on = !!(I && I.dados && I.dados.on),
-    prep = !on && iniModo(),
+    prep = !on && iniciativaAberta(),
     M = SESSAO.souMestre,
     mv = cbMinhaVez();
   if (!MAPA.iniAb) {
@@ -1215,11 +1215,11 @@ function iniHTML() {
       `<div class="mpovh"><b>⚔ Iniciativa</b><button class="x" data-a="mpini" aria-label="Fechar">×</button>` +
       `</div><p class="mute" style="font-size:13px;margin:6px 10px 10px">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar a iniciativa.</p>`
     );
-  const L = iniEnts(),
+  const L = entradasDaIniciativa(),
     vez = on ? I.dados.vez : null,
     meu = L.find(e => e.dados.u === usuarioLogado.id),
     temFicha = !!fichaDoMembro(usuarioLogado.id).c,
-    trava = cbTrava(),
+    trava = combateTravado(),
     cfg = M && MAPA.iniCfg,
     eco = on ? ecoHTML() : '',
     tab = on && MAPA.iniTab !== 'ordem' ? 'turno' : 'ordem';
@@ -1279,7 +1279,7 @@ function iniHTML() {
                       ks
                         .map(q => {
                           const [k, n, tt] = CB_OPC.find(x => x[0] === q),
-                            l = cbLig(k);
+                            l = regraMarcada(k);
                           return (
                             `<button class="cfgi" data-a="cbopt" data-v="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
                             `</i><small>${tt}</small></button>`
@@ -1301,7 +1301,7 @@ function iniHTML() {
       : prep
         ? `<button class="btn sm" data-a="inifim">Cancelar</button><button class="btn sm pri" data-a="iniini"${L.length ? '' : ' disabled'}>⚔ Começar combate</button>`
         : (L.length ? '<button class="btn sm" data-a="inifim">Limpar</button>' : '') +
-          (rsLe() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '') +
+          (leResumo() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '') +
           `<button` +
           ` class="btn sm pri" data-a="inimodo">🚩 Ativar modo combate</button>`
     : mv
@@ -1331,7 +1331,7 @@ function iniHTML() {
               (mv ? '⚔ <b>Sua vez!</b>' : '⏳ Vez de <b>' + esc(cbVezNome()) + '</b>' + (trava ? '. Você age só com a reação.' : '')) +
               `</div>`) +
           `${eco}` +
-          (!M && !eco ? `<p class="mute" style="font-size:12px;margin:6px 0 0">${cbReacUsada() ? '⚡ Reação usada' : '⚡ Reação disponível'}</p>` : '') +
+          (!M && !eco ? `<p class="mute" style="font-size:12px;margin:6px 0 0">${gastaReacao() ? '⚡ Reação usada' : '⚡ Reação disponível'}</p>` : '') +
           `</div>`
         : '') +
       `
@@ -1374,11 +1374,11 @@ function iniHTML() {
 }
 /* ---- ações de covil: iniciativa 20, perdem empates. A lista fica num objeto oculto, só do mestre ---- */
 const covObj = () => SESSAO && OBJETOS_DA_MESA.m.get('cov-' + SESSAO.id),
-  covEnt = () => 'ie-cov-' + SESSAO.id;
+  idDoCovil = () => 'ie-cov-' + SESSAO.id;
 function covHTML() {
   const I = objetoDaIniciativa(),
     o = covObj();
-  if (!I || !I.dados || I.dados.vez !== covEnt()) return '';
+  if (!I || !I.dados || I.dados.vez !== idDoCovil()) return '';
   const L = (o && o.dados.L) || [],
     r = +I.dados.r || 1;
   return (
@@ -1403,7 +1403,7 @@ function covModal() {
       (` todos no chão fazem DES CD 15 ou ficam caídos&#10;Névoa: uma nuvem de 6 m de raio cobre um ponto">` +
         `${esc(L.map(x => x.n + (x.t ? ': ' + x.t : '')).join('\n'))}</textarea>`)) +
     (`<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
-      (iniEnts().some(e => e.id === covEnt())
+      (entradasDaIniciativa().some(e => e.id === idDoCovil())
         ? '<button class="btn ghost" data-a="covtira" style="color:var(--acc)">Tirar do combate</button>'
         : '<span></span>') +
       `<span` +
@@ -1618,7 +1618,7 @@ function encHTML() {
     `<button class="btn pri" data-a="encmapa">Pôr no mapa, escondidas</button></div>`
   );
 }
-function encAbre() {
+function abreEncontro() {
   modal(encHTML());
   const c = $('#modalroot .modal>div') || $('#modalroot .modal');
   if (c) c.classList.add('encw');
@@ -1639,7 +1639,7 @@ document.addEventListener('input', e => {
 /* ---- iniciativa pelo menu do token ---- */
 function iniTokBt(t) {
   if (OBJETOS_DA_MESA.off) return '';
-  const e = iniEntDe(t);
+  const e = entradaDoToken(t);
   if (!e)
     return (
       `<button class="btn sm" data-a="initok" data-v="${esc(t.id)}" title="Rola a iniciativa deste token e põe na ordem">⚔ ` +
@@ -1719,7 +1719,7 @@ function iniRender() {
     mesmo = b._ch === ch;
   b._ch = ch;
   b.innerHTML = iniHTML();
-  b.hidden = !(MAPA.iniAb || iniModo());
+  b.hidden = !(MAPA.iniAb || iniciativaAberta());
   {
     const c1 = b.querySelector('.inicorpo');
     if (c1 && mesmo) c1.scrollTop = y;
@@ -1806,9 +1806,9 @@ function piscarTick(ant, atu) {
   }
 }
 function iniRola(mod, adv, t) {
-  const V = vanTeste(t, 'ini'),
+  const V = vantagemNoTeste(t, 'ini'),
     m = juntaVantagem(V, adv, false),
-    r = rollExpr(m > 0 ? '2d20kh1' : m < 0 ? '2d20kl1' : '1d20');
+    r = rolaExpressao(m > 0 ? '2d20kh1' : m < 0 ? '2d20kl1' : '1d20');
   mod += V.pen;
   return { v: r.total + mod, det: r.det + ' ' + comSinal(mod) + (textoDaVantagem(V) ? ' · ' + textoDaVantagem(V) : '') };
 }

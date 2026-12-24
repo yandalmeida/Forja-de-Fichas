@@ -29,7 +29,7 @@ with sync_playwright() as p:
     ok('notação com resultado fixo, sem dados que não existem', json.loads(m("m.notacao([{faces:20,valores:[14,7]},{faces:100,valores:[37]},{faces:6,valores:[3]}])")) == '2d20+1d6@14,7,3')
     ok('no máximo 20 dados na tela', json.loads(m("m.notacao([{faces:6,valores:Array(30).fill(4)}])")).startswith('20d6@'))
     # rolagem de verdade pelo site
-    E("rollFree('Teste','2d20+3d8')"); W(200)
+    E("rolaLivre('Teste','2d20+3d8')"); W(200)
     det = E("historicoDeRolagens[0].d"); ok('a rolagem pediu os dados 3D e a biblioteca foi baixada', baixou and E("!!document.querySelector('#dados3d canvas')"), (baixou, det))
     # a rolagem acima entrou na fila; esta espera a física acabar e confere a face de cada dado
     res = json.loads(E("modulo('dados3d').then(m=>m.rolar([{faces:20,valores:[19,9]},{faces:8,valores:[2,8,2]}])).then(r=>JSON.stringify(r.sets.flatMap(s=>s.rolls.map(x=>x.value))))"))
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     ok('os dados somem depois de alguns segundos', not E("document.querySelector('#dados3d.on')"))
     # opção do perfil
     E("PERFIL.ef={...(PERFIL.ef||{}),dados3d:false}"); n0 = len(baixou)
-    E("rollFree('Teste','1d20')"); W(1200)
+    E("rolaLivre('Teste','1d20')"); W(1200)
     ok('desligado no perfil: não mostra', not E("document.querySelector('#dados3d.on')"))
     E("PERFIL.ef={...(PERFIL.ef||{}),dados3d:true}")
     E("go('conta')"); W(400)

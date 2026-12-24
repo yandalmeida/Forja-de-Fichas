@@ -102,7 +102,7 @@ function cpOficina() {
   moduloCpr('cpr-oficina')
     .then(m => {
       cpOficinaMod = m;
-      if (view === 'oficina' && modoSis() === 'cpr') m.cpOficina();
+      if (view === 'oficina' && modoDoSite() === 'cpr') m.cpOficina();
     })
     .catch(() => {
       if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a Oficina. ' + 'Confira a internet.</p>';

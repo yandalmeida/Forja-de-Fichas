@@ -41,7 +41,7 @@ function janelaHTML(nomes) {
     .join('');
   const enviados = saquesDoCyberpunk()
     .map(o => {
-      const pegos = sqPegos(o.id);
+      const pegos = quemPegouSaque(o.id);
       return (
         `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
         `<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
@@ -114,7 +114,7 @@ async function enviar(botao) {
       if (status) status.textContent = 'Nenhum jogador com personagem na mesa para dividir os eurodólares.';
       return;
     }
-    const partes = eb ? divPo(eb, jogadores.length) : [];
+    const partes = eb ? divideMoedas(eb, jogadores.length) : [];
     objetos = [
       ...jogadores
         .map((m, i) => ({ m, valor: partes[i] || 0 }))
@@ -128,7 +128,7 @@ async function enviar(botao) {
     ];
   }
   botao.disabled = true;
-  const ok = objetos.length === 1 ? await moSalva(objetos[0]) : await moVarios(objetos);
+  const ok = objetos.length === 1 ? await gravaObjeto(objetos[0]) : await gravaVariosObjetos(objetos);
   if (!ok) {
     botao.disabled = false;
     return;
@@ -141,7 +141,7 @@ async function enviar(botao) {
 /* jogador aceitou um saque do Cyberpunk: eurodólares para cp.eb, itens do Mercado como dados, o resto como linhas do equipamento */
 async function pegar(botao, ficha, objeto) {
   botao.disabled = true;
-  const ok = await moSalva({
+  const ok = await gravaObjeto({
     id: 'sqok-' + objeto.id + '-' + usuarioLogado.id,
     tipo: 'sqok',
     dono: usuarioLogado.id,
@@ -182,7 +182,7 @@ Object.assign(act, {
   },
   async csqApaga(botao) {
     leJanela();
-    moApaga([botao.dataset.v, ...sqPegos(botao.dataset.v).map(o => o.id)]);
+    apagaObjetos([botao.dataset.v, ...quemPegouSaque(botao.dataset.v).map(o => o.id)]);
     setTimeout(abrir, 50);
   }
 });

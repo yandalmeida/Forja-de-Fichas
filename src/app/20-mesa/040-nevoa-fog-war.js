@@ -76,7 +76,7 @@ function dsfVolta(n) {
     sesAvisoTxt('↶ Nada para desfazer.');
     return;
   }
-  dsfPinta();
+  desenhaDesfazerDoMestre();
   const tx =
       '↶ Desfeito: ' +
       esc(F_.length > 1 ? F_.length + ' mudanças' : dsfTx(F_[0])) +
@@ -91,7 +91,7 @@ function dsfVolta(n) {
         E_.t = 0;
         DESFAZER_DO_MESTRE.L.push(E_);
       });
-      dsfPinta();
+      desenhaDesfazerDoMestre();
       sesAvisoTxt('↷ Refeito.');
     },
     9000,
@@ -99,7 +99,7 @@ function dsfVolta(n) {
   );
 }
 const DESFAZER_OBJETOS = { L: [], g: null, sid: null },
-  obLe = () => {
+  objetosParaDesfazer = () => {
     if (!SESSAO) return [];
     if (DESFAZER_OBJETOS.sid !== SESSAO.id) {
       DESFAZER_OBJETOS.sid = SESSAO.id;
@@ -114,7 +114,7 @@ const configDoCombate = () => {
   const o = SESSAO && OBJETOS_DA_MESA.m.get('cfg-' + SESSAO.id);
   return (o && o.dados) || {};
 };
-const cbTrava = () => !!SESSAO && !OBJETOS_DA_MESA.off && configDoCombate().trava !== false;
+const combateTravado = () => !!SESSAO && !OBJETOS_DA_MESA.off && configDoCombate().trava !== false;
 const cbMeuTok = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
 function cbMinhaVez() {
   const I = objetoDaIniciativa();
@@ -129,7 +129,7 @@ function podeAgir(go) {
     COMBATE.passe = false;
     return true;
   }
-  if (!SESSAO || SESSAO.souMestre || !cbTrava()) return true;
+  if (!SESSAO || SESSAO.souMestre || !combateTravado()) return true;
   if (!OBJETOS_DA_MESA.last && !COMBATE.carr) {
     COMBATE.carr = true;
     moCarrega().then(() => {
@@ -140,8 +140,8 @@ function podeAgir(go) {
   }
   const I = objetoDaIniciativa();
   if (!I || !I.dados || !I.dados.on) {
-    const prep = iniModo(),
-      semIni = prep && !iniEnts().some(e => e.dados.u === usuarioLogado.id) && !!fichaDoMembro(usuarioLogado.id).c;
+    const prep = iniciativaAberta(),
+      semIni = prep && !entradasDaIniciativa().some(e => e.dados.u === usuarioLogado.id) && !!fichaDoMembro(usuarioLogado.id).c;
     modal(
       `<h3>⚔ Fora de combate</h3><p>` +
         (prep
@@ -168,19 +168,19 @@ function podeAgir(go) {
     `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como` +
       ` um ataque de oportunidade.</p>` +
       (`<p class="mute" style="margin:0 0 10px">` +
-        (incapDe(aoeMeuTok())
-          ? '🚫 Você está ' + nomeDaCondicao(incapDe(aoeMeuTok())) + ' e não pode usar reações.'
-          : cbReacUsada()
+        (incapacitadoPor(aoeMeuTok())
+          ? '🚫 Você está ' + nomeDaCondicao(incapacitadoPor(aoeMeuTok())) + ' e não pode usar reações.'
+          : gastaReacao()
             ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.'
             : '⚡ Reação disponível.') +
         `</p>`) +
       (`<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-        (cbReacUsada() || incapDe(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>') +
+        (gastaReacao() || incapacitadoPor(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>') +
         `</div>`)
   );
   return false;
 }
-const iniEnts = () =>
+const entradasDaIniciativa = () =>
   [...OBJETOS_DA_MESA.m.values()]
     .filter(o => o.tipo === 'ie')
     .sort(
@@ -195,6 +195,6 @@ function iniVezTok(t) {
   const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
   return entradaTemToken(e, t);
 }
-const cbLig = k => (k === 'pvp' ? pvpOn() : k === 'rec' || k === 'grp' || k === 'flq' ? configDoCombate()[k] === true : regraLigada(k));
+const regraMarcada = k => (k === 'pvp' ? pvpOn() : k === 'rec' || k === 'grp' || k === 'flq' ? configDoCombate()[k] === true : regraLigada(k));
 /* barra de vida e reação de quem está na ordem; jogador só vê a vida de quem tem a vida pública */
-const tokDePe = t => !condicoesDe(t).includes('morto') && !(+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0);
+const estaDePe = t => !condicoesDe(t).includes('morto') && !(+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0);

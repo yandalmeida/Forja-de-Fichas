@@ -2,7 +2,7 @@
    O catálogo window.SW5E (src/catalogos/sw5e.js, gerado por ferramentas/sw5e/gera.py) entra nas mesmas tabelas que a
    ficha e o assistente de criação de 2014 usam, como um "pacote" com pk:'sw5e' (o mesmo jeito dos livros de D&D):
    - classes em CLASSES, R.FEAT/PHB_2014.FEAT (habilidades por nível), PHB_2014.ASI (níveis de aumento de atributo), PHB_2014.SUBNV (arquétipo no 3º);
-   - arquétipos pelo loadPack (viram R.SUB[classe]['sw5e_<arquétipo>']);
+   - arquétipos pelo carregaPacote (viram R.SUB[classe]['sw5e_<arquétipo>']);
    - espécies em PHB_2014.RACAS e os traços em TRACOS; antecedentes em PHB_2014.BGS e PROFS.BGX['2014'].
    O filtro por mundo (allowed, pacoteLiberado, especieLiberada) faz uma ficha de SW5e ver só o pacote sw5e e uma de D&D nunca vê-lo.
    Fica aqui, antes de 040-armazenamento, para que as fichas de SW5e já achem as suas classes quando forem arrumadas (norm).
@@ -10,7 +10,7 @@
 /* pacotes opcionais do SW5e: a chave é o pk do motor; no catálogo o conteúdo deles vem marcado com o fim do nome ('ec', 'wh').
    Ligados por ficha em f.packs (interruptor na criação e na ficha, swPacotesHTML em 95-sw5e/050-conteudo-expandido.js). */
 const SW_PACOTES = { sw5e_ec: 'Conteúdo expandido', sw5e_wh: 'Submundo (Wretched Hives)' };
-const pkSw = x => (x.pk ? 'sw5e_' + x.pk : 'sw5e');
+const pacoteSw = x => (x.pk ? 'sw5e_' + x.pk : 'sw5e');
 /* a ficha usa algum pacote opcional? */
 const swUsaExpandido = f => ehSw(f) && (f.packs || []).some(pk => SW_PACOTES[pk]);
 /* ficha de SW5e cujo catálogo (o básico ou, se ela usa, o expandido) ainda não chegou no site publicado */
@@ -31,8 +31,8 @@ swJuntaExpandido();
 /* arquétipos por pacote: R.SUB[classe]['sw5e_<arquétipo>'] no livro básico e ['sw5e_ec_<arquétipo>'] no expandido */
 function swRegistraArquetipos(chaveDaClasse, arquetipos) {
   const porPacote = {};
-  for (const [k, a] of Object.entries(arquetipos)) (porPacote[pkSw(a)] = porPacote[pkSw(a)] || {})[k] = a;
-  for (const [pk, sub] of Object.entries(porPacote)) loadPack({ id: pk, nativo2024: true, sub: { [chaveDaClasse]: sub } });
+  for (const [k, a] of Object.entries(arquetipos)) (porPacote[pacoteSw(a)] = porPacote[pacoteSw(a)] || {})[k] = a;
+  for (const [pk, sub] of Object.entries(porPacote)) carregaPacote({ id: pk, nativo2024: true, sub: { [chaveDaClasse]: sub } });
 }
 /* chave do arquétipo no catálogo a partir da chave na ficha */
 const swChaveDoArquetipo = sk => String(sk || '').replace(/^sw5e_(ec_|wh_)?/, '');
@@ -66,7 +66,7 @@ function swRegistraConteudo(S) {
       sk: especie.sk,
       idi: especie.idi,
       nota: especie.nota,
-      pk: pkSw(especie),
+      pk: pacoteSw(especie),
       tam: especie.tam,
       ...(especie.pv ? { pv: especie.pv } : {}) // PV a mais por nível (Robustez)
     };
@@ -85,7 +85,7 @@ function swRegistraConteudo(S) {
     TALENTOS_E_ITENS.T['sw5e_' + chave] = {
       n: t.n,
       cat: 'geral',
-      pk: pkSw(t),
+      pk: pacoteSw(t),
       r: (t.req ? 'Pré-requisito: ' + t.req + '. ' : '') + t.r,
       ...(t.a ? { a: t.a } : {}),
       ...(t.fx ? { fx: t.fx } : {})
@@ -99,7 +99,7 @@ function swRegistraConteudo(S) {
       n: ant.n,
       sk: ant.sk,
       skQ: ant.skQ,
-      pk: pkSw(ant),
+      pk: pacoteSw(ant),
       talentos,
       r: caracteristica + (ant.fer ? 'Ferramentas: ' + ant.fer + '. ' : '') + (nomesTal ? 'Talento (escolhido ao terminar a ficha): ' + nomesTal + '.' : '')
     };
@@ -233,7 +233,7 @@ function swRegistraPoderes(S) {
     if (MAGIAS_DND.porNome[nome.toLowerCase()]) nome += tipo === 'tec' ? ' (Tecnologia)' : ' (Força)';
     const s = {
       id: 'sw_' + chave,
-      pk: pkSw(p),
+      pk: pacoteSw(p),
       n: nome,
       nv: p.nv,
       esc: p.esc,
@@ -277,18 +277,18 @@ function swRegistraEquipamento(S) {
     ARMADURAS['sw_' + chave] = [a.n, a.ca, a.tipo];
   }
   for (const [chave, it] of Object.entries(E.ITENS)) {
-    TALENTOS_E_ITENS.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: pkSw(it), kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
+    TALENTOS_E_ITENS.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: pacoteSw(it), kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
   }
 }
 if (window.SW5E) swRegistraEquipamento(window.SW5E);
 /* armaduras que a ficha (ou o modo atual, sem ficha) pode usar: as do SW5e na ficha de SW5e, as de D&D nas outras */
 const ehArmaduraSw = chave => String(chave).startsWith('sw_');
 function armDoModo(f) {
-  const sw = f ? ehSw(f) : modoSis() === 'sw5e';
+  const sw = f ? ehSw(f) : modoDoSite() === 'sw5e';
   const armaduras = (window.SW5E && window.SW5E.EQUIP && window.SW5E.EQUIP.ARMADURAS) || {};
   return Object.entries(ARMADURAS).filter(([chave]) => chave !== 'nenhuma' && ehArmaduraSw(chave) === sw && (!sw || swDoPacote(f, armaduras[chave.slice(3)])));
 }
 /* o item (arma, armadura, escudo) está num pacote que a ficha usa? Sem marca é do livro básico ou da Oficina: sempre está */
-const swDoPacote = (f, item) => !item || !item.pk || !f || (f.packs || []).includes(pkSw(item));
+const swDoPacote = (f, item) => !item || !item.pk || !f || (f.packs || []).includes(pacoteSw(item));
 const swArmasDe = f => Object.entries(SW_ARMAS).filter(([, a]) => swDoPacote(f, a));
 const swEscudosDe = f => Object.entries(SW_ESCUDOS).filter(([, e]) => swDoPacote(f, e));

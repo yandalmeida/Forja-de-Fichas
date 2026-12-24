@@ -114,7 +114,7 @@ function cpCobDano(t, v, de, q) {
     tira = Math.min(v, hp0);
   mpDadosSalva(t, { hp });
   const tx = '−' + tira;
-  mpFloat(t.id, tx, '#9ca3af');
+  numeroFlutuante(t.id, tx, '#9ca3af');
   mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#9ca3af' });
   const st = (hp ? hp + '/' + (+d.max || hp0) + (d.veic ? ' PDE' : ' PV') : d.veic ? 'destruído' : 'destruída') + (fraco ? ' · ponto fraco: dano ×2' : '');
   sesAvisoTxt('🧱 ' + infoDoToken(t).nome + ': ' + tx + ' (' + st + ')' + (hp ? '' : '. Quem estava atrás dela fica exposto.'));

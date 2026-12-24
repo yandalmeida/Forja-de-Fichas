@@ -109,7 +109,7 @@ if (location.hostname === 'forja.test') {
 }
 // no site publicado ele vem com calma, 1 s depois da primeira tela, e só para quem está no modo Cyberpunk; quem joga D&D ou
 // SW5e não baixa (emSegundoPlano revê a cada troca de tela)
-else aoIniciar(() => emSegundoPlano(carregaCyberpunk, 1000, () => modoSis() === 'cpr'));
+else aoIniciar(() => emSegundoPlano(carregaCyberpunk, 1000, () => modoDoSite() === 'cpr'));
 function cyberpunkChama(nome, args) {
   carregaCyberpunk().then(() => window[nome](...args));
   return undefined;

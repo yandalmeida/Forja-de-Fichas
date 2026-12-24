@@ -93,13 +93,13 @@ function mpFerrFecha(exceto) {
                 ? gatBoxHTML()
                 : '';
   mpMurosRender();
-  tpRender();
+  desenhaPassagens();
 }
 
 /* ---- cenas ---- */
 const CENA_T = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'];
 /* grava muitos objetos de uma vez só */
-async function moVarios(L) {
+async function gravaVariosObjetos(L) {
   for (let i = 0; i < L.length; i += 200) {
     const P = L.slice(i, i + 200)
       .map(o => (MAPA.and && !MAPA.andN && AND_T.includes(o.tipo) && o.dados.and === undefined ? { ...o, dados: { ...o.dados, and: MAPA.and } } : o))
@@ -111,10 +111,10 @@ async function moVarios(L) {
     }
     P.forEach(o => {
       OBJETOS_DA_MESA.m.set(o.id, o);
-      movMarca(o.id);
+      marcaMovimento(o.id);
     });
   }
-  moRender();
+  desenhaObjetos();
   return true;
 }
 /* ---- mapa pronto com paredes: formato Universal VTT (dd2vtt, uvtt, df2vtt), que guarda tudo em quadrados ---- */
@@ -175,11 +175,11 @@ async function vttPoe(file, diz) {
   diz('Enviando o mapa…');
   const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => ['muro', 'luz'].includes(o.tipo) && noAndarAtual(o)).map(o => o.id);
   await mpSalvaMapa(u, { ...gradeDoMapa(), cel: Math.round(c * 1000) / 1000, ox: 0, oy: 0 });
-  if (velhos.length) await moApaga(velhos);
+  if (velhos.length) await apagaObjetos(velhos);
   const px = P => ptsEnxuga(P.map(p => [Math.round(p[0] * c), Math.round(p[1] * c)])),
     m = +gradeDoMapa().m || 1.5;
   diz('Enviando paredes e luzes…');
-  const ok = await moVarios([
+  const ok = await gravaVariosObjetos([
     ...V.paredes.map(P => ({ id: 'mu' + uid(), tipo: 'muro', dados: { pts: px(P) } })),
     ...V.portas.map(p => ({ id: 'po' + uid(), tipo: 'muro', dados: { pts: px(p.pts), porta: true, aberta: p.aberta } })),
     ...V.luzes.map(l => ({
@@ -197,10 +197,10 @@ async function vttPoe(file, diz) {
         t.y = Math.min(alturaDoMapa() - c / 2, alturaDoMapa() / 2 + Math.floor(k / 6) * c);
         k++;
         encaixaNaGrade(t);
-        await movGrava(t);
+        await gravaMovimento(t);
       }
   }
-  if (V.paredes.length) await moSalva({ id: 'din-' + SESSAO.id, tipo: 'din', dados: { ...configDaLuz(), on: true } });
+  if (V.paredes.length) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: { ...configDaLuz(), on: true } });
   return V;
 }
 function miniDe(src, max) {
@@ -291,7 +291,7 @@ async function cenaSalva(nome, id) {
 /* cópia da imagem de cada andar, guardada junto da cena */
 async function cenaAnds(cid, L) {
   const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'cand' && o.dados.c === cid).map(o => o.id);
-  if (velhos.length) await moApaga(velhos);
+  if (velhos.length) await apagaObjetos(velhos);
   for (const a of L) {
     const i = await andBaixa(a.id),
       o = { id: 'cand' + uid(), sessao: SESSAO.id, tipo: 'cand', dono: usuarioLogado.id, oculto: true, dados: { c: cid, a: a.id } };
@@ -303,7 +303,7 @@ async function cenaAnds(cid, L) {
 async function cenaPoeAnds(cid, L) {
   vaiAoAndar('');
   const v = andares().map(o => o.id);
-  if (v.length) await moApaga(v);
+  if (v.length) await apagaObjetos(v);
   const de = new Map();
   for (const a of L) {
     const c = [...OBJETOS_DA_MESA.m.values()].find(o => o.tipo === 'cand' && o.dados.c === cid && o.dados.a === a.id);
@@ -314,7 +314,7 @@ async function cenaPoeAnds(cid, L) {
     }
     const id = 'an' + uid();
     de.set(a.id, id);
-    await andGrava({ id, dados: { ...a.d, iv: Date.now() } }, i);
+    await gravaAndar({ id, dados: { ...a.d, iv: Date.now() } }, i);
   }
   return de;
 }
@@ -349,7 +349,7 @@ async function cenaCarrega(id) {
   MAPA.meta = { v: now, iv: row.iv, w: row.w, h: row.h, grade: { ...MAPA_PADRAO.grade, ...(row.grade || {}) } };
   MAPA.img = img;
   MAPA.fogB = M.fog || '';
-  if (!MAPA.and) mpFogLe(M.fog || '');
+  if (!MAPA.and) leNevoa(M.fog || '');
   MAPA.vw.ok = false;
   const AM = await cenaPoeAnds(id, D.ands || []),
     an = d => {
@@ -371,7 +371,7 @@ async function cenaCarrega(id) {
       t.x = m.x;
       t.y = m.y;
       t.tam = m.tam;
-      await tokCols(t.id, { x: m.x, y: m.y, tam: m.tam });
+      await gravaColunasDoToken(t.id, { x: m.x, y: m.y, tam: m.tam });
       const q = an({ and: m.and || '' }).and || '';
       if (q !== andarDe(t)) await mpDadosSalva(t, { and: q || undefined });
     }
@@ -413,16 +413,16 @@ async function cenaCarrega(id) {
   const ob = D.objs || [],
     troca = D.v2 ? CENA_T : ['des', 'nota', 'area'],
     vo = [...OBJETOS_DA_MESA.m.values()].filter(o => troca.includes(o.tipo)).map(o => o.id);
-  if (vo.length) await moApaga(vo);
-  await moVarios(
+  if (vo.length) await apagaObjetos(vo);
+  await gravaVariosObjetos(
     ob
       .filter(o => CENA_T.includes(o.tipo))
       .map(o => ({ id: o.tipo.slice(0, 2) + uid(), tipo: o.tipo, dono: o.dono || usuarioLogado.id, oculto: !!o.oculto, dados: an(o.dados) }))
   );
-  if (D.din) await moSalva({ id: 'din-' + SESSAO.id, tipo: 'din', dados: D.din });
+  if (D.din) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: D.din });
   MAPA.cenaId = id;
   closeModal();
-  mpRender();
+  desenhaMapa();
   mandaParaMesa('mapa', {});
   mandaParaMesa('fog', { s: M.fog || '' });
   show({ label: 'Cenas', total: '🎬', det: 'Cena "' + (D.nome || '') + '" carregada.' });
@@ -469,14 +469,14 @@ function cenasModalHTML() {
 /* ---- saques ---- */
 const saques = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'saque').sort((a, b) => (+b.dados.ts || 0) - (+a.dados.ts || 0));
 /* a sobra vai uma peça por pessoa */
-const divPo = (po, n) => Array.from({ length: n }, (_, i) => Math.floor(po / n) + (i < po % n ? 1 : 0));
-const sqPegos = id => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'sqok' && o.dados && o.dados.sq === id);
+const divideMoedas = (po, n) => Array.from({ length: n }, (_, i) => Math.floor(po / n) + (i < po % n ? 1 : 0));
+const quemPegouSaque = id => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'sqok' && o.dados && o.dados.sq === id);
 function sqPend() {
   if (!SESSAO || SESSAO.souMestre || !usuarioLogado) return [];
   return saques().filter(o => {
     const p = o.dados.para;
     if (p !== 'todos' && p !== usuarioLogado.id) return false;
-    const pg = sqPegos(o.id);
+    const pg = quemPegouSaque(o.id);
     return p === 'todos' ? !pg.length : !pg.some(x => x.dono === usuarioLogado.id);
   });
 }
@@ -539,7 +539,7 @@ function saqueModalHTML() {
       (L.length
         ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">` +
           L.map(o => {
-            const pg = sqPegos(o.id);
+            const pg = quemPegouSaque(o.id);
             return (
               `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
               (`<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
@@ -1197,7 +1197,7 @@ const SONS_PRONTOS = {
   ]
 };
 Object.setPrototypeOf(SONS_PRONTOS, null);
-function sfxCx() {
+function contextoDeAudio() {
   if (SONS.cx) return SONS.cx;
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return null;
@@ -1215,7 +1215,7 @@ document.addEventListener(
   'pointerdown',
   () => {
     if (!SESSAO) return;
-    const c = sfxCx();
+    const c = contextoDeAudio();
     if (c && c.state !== 'running') c.resume().catch(() => {});
   },
   true
@@ -1267,7 +1267,7 @@ const sfxB64 = u => {
 };
 const sfxDecodifica = ab =>
   new Promise((ok, no) => {
-    const p = sfxCx().decodeAudioData(ab, ok, no);
+    const p = contextoDeAudio().decodeAudioData(ab, ok, no);
     if (p && p.catch) p.catch(no);
   });
 /* som guardado pelo mestre: cada aparelho baixa uma vez */
@@ -1289,7 +1289,7 @@ async function sfxBaixa(id) {
 }
 async function sfxSoa(k, v) {
   if (window.__soa) window.__soa.push([k, v]); // testes: registra cada som que tocou
-  const c = sfxCx();
+  const c = contextoDeAudio();
   if (!c) return;
   if (c.state !== 'running') {
     await Promise.race([c.resume().catch(() => {}), new Promise(r => setTimeout(r, 350))]);
@@ -1332,7 +1332,7 @@ const sfxCala = n => {
     n.pause ? n.pause() : n.stop();
   } catch (e) {}
 };
-function sfxPara(tudo) {
+function paraSons(tudo) {
   SONS.ep = (SONS.ep || 0) + 1;
   [...SONS.ativos].forEach(sfxCala);
   if (tudo) {
@@ -1353,9 +1353,9 @@ const sfxMesa = () => {
     L = o && o.dados && o.dados.fx;
   return Array.isArray(L) ? L.filter(k => SONS_PRONTOS[k] && SONS_PRONTOS[k][1] === 'Contínuos').slice(0, 4) : [];
 };
-async function sfxLoops() {
+async function tocaContinuos() {
   if (!SESSAO) {
-    sfxPara(true);
+    paraSons(true);
     return;
   }
   const L = new Set([...sfxMesa(), ...(SONS.prev || [])]);
@@ -1367,7 +1367,7 @@ async function sfxLoops() {
   });
   for (const k of L) {
     if (SONS.loops.has(k)) continue;
-    const c = sfxCx();
+    const c = contextoDeAudio();
     if (!c) return;
     const g = c.createGain(),
       l = {
@@ -1405,7 +1405,7 @@ async function sfxLoops() {
 function sfxOuve(p) {
   if (!p || !SESSAO || SESSAO.souMestre) return;
   if (p.k === 'para') {
-    sfxPara();
+    paraSons();
     return;
   }
   const k = String(p.k || '');
@@ -1427,7 +1427,7 @@ async function sfxPuxa() {
     SONS.L = SONS.L || [];
     SONS.err = 'Não foi possível carregar os seus sons. Os prontos continuam funcionando.';
   }
-  sfxPinta();
+  desenhaSons();
 }
 const sfxTodos = () => [
   ...(SONS.L || []).map(x => ({ k: 'u:' + x.id, n: x.nome, g: x.grupo || 'Meus sons', v: x.vol, meu: 1, b: '' })),
@@ -1473,7 +1473,7 @@ const sfxChips = () =>
   sfxGruposL()
     .map(g => `<button class="${!SONS.q && (SONS.g0 || 'Favoritos') === g ? 'on' : ''}" data-a="sfxgrupo" data-v="${esc(g)}">${esc(g)}</button>`)
     .join('');
-function sfxPinta() {
+function desenhaSons() {
   const p = $('#sfxP');
   if (!p) return;
   p.querySelector('.sfxl').innerHTML = sfxListaHTML();
@@ -1481,7 +1481,7 @@ function sfxPinta() {
 }
 function sfxAbre() {
   if (!SESSAO || !SESSAO.souMestre) return;
-  sfxFecha();
+  fechaSons();
   const el = document.createElement('aside');
   el.id = 'sfxP';
   el.setAttribute('aria-label', 'Efeitos sonoros');
@@ -1498,7 +1498,7 @@ function sfxAbre() {
   SONS.ab = true;
   if (!SONS.L) sfxPuxa();
 }
-function sfxFecha() {
+function fechaSons() {
   const e = $('#sfxP');
   if (e) e.remove();
   SONS.ab = false;

@@ -31,7 +31,7 @@ function aoeIniciar(o) {
     b: null
   };
   const A = MAPA.aoe,
-    c = t ? { x: t.x, y: t.y } : mpCentro();
+    c = t ? { x: t.x, y: t.y } : centroDaTela();
   if (A.f === 'cubo') {
     A.a = { x: c.x - L / 2, y: c.y - L / 2 };
     A.b = { x: A.a.x + L, y: A.a.y + L };
@@ -114,7 +114,7 @@ function aoeAlvos(todos) {
   const A = MAPA.aoe;
   if (!A || !A.a) return [];
   const AN_ = A.tok && MAPA.toks.get(A.tok) ? andarDe(MAPA.toks.get(A.tok)) : MAPA.and || '',
-    G = areaGeo({ a: A.a, b: A.b, f: A.f, w: A.W }),
+    G = geometriaDaArea({ a: A.a, b: A.b, f: A.f, w: A.W }),
     c = tamanhoDaCelula();
   const pA = A.tok && MAPA.toks.get(A.tok) ? planoDe(MAPA.toks.get(A.tok)) : SESSAO.souMestre ? null : meuPlano();
   return [...MAPA.toks.values()]
@@ -310,7 +310,7 @@ function mselArrasta(dx, dy) {
     if (t) {
       t.x = s.x + dx;
       t.y = s.y + dy;
-      mpTokPos(t);
+      posicionaToken(t);
     }
   });
   g.it.O.forEach(s => {
@@ -336,15 +336,15 @@ async function mselSoltar(g, cancel) {
     encaixaNaGrade(t);
     if (!movConta(t, s.x, s.y)) continue;
     zonaAndou(t, s.x, s.y);
-    mpTokPos(t);
+    posicionaToken(t);
     mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
-    tokCols(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() }).then(r => {
+    gravaColunasDoToken(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() }).then(r => {
       if (r && r.error) sesAvisoTxt('Não foi possível mover: ' + r.error.message);
     });
   }
   for (const s of g.it.O) {
     const o = OBJETOS_DA_MESA.m.get(s.id);
-    if (o) moSalva({ ...o, dados: mselMove(s.d, g.dx || 0, g.dy || 0) });
+    if (o) gravaObjeto({ ...o, dados: mselMove(s.d, g.dx || 0, g.dy || 0) });
   }
   mselRender();
 }
@@ -431,10 +431,10 @@ function mpAreaCria(d) {
       cor: MAPA.areaCor || AREA_COR[0]
     }
   };
-  obGrava('área', () => moSalva(o));
+  anotaDesfazer('área', () => gravaObjeto(o));
 }
 function mpAreaCard(o) {
-  const G = areaGeo(o.dados),
+  const G = geometriaDaArea(o.dados),
     alv = [...MAPA.toks.values()].filter(t => (SESSAO.souMestre || !t.oculto) && areaContem(G, t.x, t.y)).map(t => infoDoToken(t).nome);
   return (
     `<div class="card" style="margin:10px 0 0"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">` +
@@ -470,7 +470,7 @@ function mpAreaBoxHTML() {
             `<button class="mtcor${(MAPA.areaCor || AREA_COR[0]) === c ? ' on' : ''}" data-a="areacor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
         ).join('') +
         `</div>`)) +
-    (`<span style="flex:1"></span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último` +
+    (`<span style="flex:1"></span><button class="btn sm ghost" data-a="obvolta"${objetosParaDesfazer().length ? '' : ' disabled'} title="Desfazer o último` +
       ` desenho, área ou parede">↶ Desfazer</button>`) +
     (`<button class="btn sm ghost" data-a="arealimpa">Limpar minhas</button>` +
       (SESSAO.souMestre ? '<button class="btn sm ghost" data-a="arealimpa" data-v="todas">Limpar todas</button>' : '') +
@@ -537,7 +537,7 @@ function desCria(dd) {
     const k = Math.ceil(d.pts.length / 400);
     d.pts = d.pts.filter((p, i) => i % k === 0 || i === d.pts.length - 1);
   }
-  obGrava('desenho', () => moSalva({ id: 'ds' + uid(), tipo: 'des', dono: usuarioLogado.id, oculto: !!MAPA.desOc, dados: d }));
+  anotaDesfazer('desenho', () => gravaObjeto({ id: 'ds' + uid(), tipo: 'des', dono: usuarioLogado.id, oculto: !!MAPA.desOc, dados: d }));
 }
 function distanciaAoSegmento(px, py, a, b) {
   const dx = b[0] - a[0],
@@ -576,7 +576,7 @@ function desApagaEm(w) {
     L = [...OBJETOS_DA_MESA.m.values()].filter(
       o => o.tipo === 'des' && noAndarAtual(o) && podeMexerNoObjeto(o) && desDist(o.dados, w.x, w.y) <= (+o.dados.w || 6) / 2 + 10 / z
     );
-  if (L.length) obGrava('borracha', () => moApaga(L.map(o => o.id)), true);
+  if (L.length) anotaDesfazer('borracha', () => apagaObjetos(L.map(o => o.id)), true);
 }
 function mpDesBoxHTML() {
   const f = MAPA.desF || 'livre';
@@ -608,7 +608,7 @@ function mpDesBoxHTML() {
       `${SESSAO.souMestre ? 'Só eu vejo' : 'Só eu e o mestre'}</label>
 ` +
       ` <span style="flex:1">`) +
-    `</span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
+    `</span><button class="btn sm ghost" data-a="obvolta"${objetosParaDesfazer().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
     (`<button class="btn sm ghost" data-a="deslimpa">Apagar meus</button>` +
       (SESSAO.souMestre ? '<button class="btn sm ghost" data-a="deslimpa" data-v="todos">Apagar todos</button>' : '') +
       `<button` +
@@ -655,7 +655,7 @@ function gatVe(t0, x, y) {
     t0.y = d.y;
     encaixaNaGrade(t0);
     GATP.set(t0.id, [t0.x, t0.y]);
-    movGrava(t0);
+    gravaMovimento(t0);
   }
   if (d.perg) {
     COMBATE.gat = { o: pri.o.id, t: t0.id };
@@ -678,10 +678,10 @@ async function gatDispara(o, t) {
     O = { label: d.n || 'Armadilha', total: '❗', det: esc(nm) + (d.tx ? ': ' + esc(d.tx) : ' ativou algo.') };
   show(O);
   sesPublica(O);
-  if (d.uma) await moSalva({ ...o, dados: { ...d, off: 1 } });
+  if (d.uma) await gravaObjeto({ ...o, dados: { ...d, off: 1 } });
   const cond = d.cond ? [d.cond] : null;
   if (d.sv)
-    await svPedir({
+    await pedeSalvaguarda({
       at: d.sv,
       cd: +d.cd || 10,
       nome: d.n || 'Armadilha',
@@ -693,13 +693,13 @@ async function gatDispara(o, t) {
   else {
     if (d.dano) {
       try {
-        const r = rollExpr(d.dano);
+        const r = rolaExpressao(d.dano);
         danoAplica(t.id, r.total, d.tp || '', d.n || 'Armadilha');
       } catch (e) {}
     }
     if (cond) condPede([t.id], cond, d.n || 'Armadilha', { livre: 1 });
   }
-  tpRender();
+  desenhaPassagens();
 }
 function gatModal(o) {
   const d = o.dados,
@@ -787,7 +787,7 @@ function tpDestino(t) {
   }
   return null;
 }
-function tpRender() {
+function desenhaPassagens() {
   const s = $('#mapaTp');
   if (!s) return;
   const w = larguraDoMapa(),
@@ -839,8 +839,8 @@ function tpRender() {
     if (vb) o += circ(d.b, '#14b8a6', outro && d.ida ? '⬇' : d.ida ? '🌀' : '◎', dim);
     if (ed || outro)
       o +=
-        (va ? lab(d.a, outro ? 'para ' + esc(andNome(andarDeSaida(d))) : i + 1 + ' entrada') : '') +
-        (vb && (ed || d.ida) ? lab(d.b, outro ? 'para ' + esc(andNome(andarDeEntrada(d))) : i + 1 + ' saída') : '');
+        (va ? lab(d.a, outro ? 'para ' + esc(nomeDoAndar(andarDeSaida(d))) : i + 1 + ' entrada') : '') +
+        (vb && (ed || d.ida) ? lab(d.b, outro ? 'para ' + esc(nomeDoAndar(andarDeEntrada(d))) : i + 1 + ' saída') : '');
   });
   if (ed && MAPA.tpA && (MAPA.tpA.and || '') === (MAPA.and || '')) o += circ(MAPA.tpA, '#a855f7', '🌀', false) + lab(MAPA.tpA, 'entrada');
   s.innerHTML = o;
@@ -875,7 +875,7 @@ function tpBoxHTML() {
       `</div>`)
   );
 }
-function tpBox() {
+function desenhaCaixaDePassagens() {
   const bx = $('#mpAreaBox');
   if (bx && MAPA.tpAb) bx.innerHTML = tpBoxHTML();
 }
@@ -883,21 +883,21 @@ function tpDown(w) {
   const p = tpCel(w);
   if (!MAPA.tpA) {
     MAPA.tpA = { ...p, and: MAPA.and || '' };
-    tpRender();
-    tpBox();
+    desenhaPassagens();
+    desenhaCaixaDePassagens();
     return;
   }
   if (p.x === MAPA.tpA.x && p.y === MAPA.tpA.y && (MAPA.tpA.and || '') === (MAPA.and || '')) {
     MAPA.tpA = null;
-    tpRender();
-    tpBox();
+    desenhaPassagens();
+    desenhaCaixaDePassagens();
     return;
   }
   const a = MAPA.tpA,
     es = (a.and || '') !== (MAPA.and || '');
   MAPA.tpA = null;
-  obGrava('teleporte', () =>
-    moSalva({
+  anotaDesfazer('teleporte', () =>
+    gravaObjeto({
       id: 'tp' + uid(),
       tipo: 'tp',
       dados: {
@@ -910,8 +910,8 @@ function tpDown(w) {
       }
     })
   ).then(() => {
-    tpRender();
-    tpBox();
+    desenhaPassagens();
+    desenhaCaixaDePassagens();
   });
-  tpBox();
+  desenhaCaixaDePassagens();
 }

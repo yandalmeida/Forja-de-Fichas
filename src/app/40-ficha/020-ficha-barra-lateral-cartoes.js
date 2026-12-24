@@ -204,8 +204,8 @@ function faixaDaFichaHTML(f) {
     `</div>`;
   if (soLeitura && f.id === ID_SO_LEITURA)
     return caixa(
-      `<span>👁 Ficha de <b>${esc(RO_INFO.dono || 'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span>` +
-        `<button class="btn sm" data-a="versair">${RO_INFO.volta === 'sessao' ? 'Voltar à sessão' : 'Voltar às minhas fichas'}</button>`
+      `<span>👁 Ficha de <b>${esc(INFO_SO_LEITURA.dono || 'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span>` +
+        `<button class="btn sm" data-a="versair">${INFO_SO_LEITURA.volta === 'sessao' ? 'Voltar à sessão' : 'Voltar às minhas fichas'}</button>`
     );
   if (SESSAO && usuarioLogado && view !== 'sessao')
     return caixa(
@@ -231,11 +231,11 @@ function renderFicha() {
   aplicaTema(f);
   const c = calc(f);
   if (f.pv.atual > c.pv) f.pv.atual = c.pv;
-  if (!HISTORICO_DA_FICHA.u[f.id] || Date.now() - lastEdit > 1500) HISTORICO_DA_FICHA.u[f.id] = fhFoto(f);
+  if (!HISTORICO_DA_FICHA.u[f.id] || Date.now() - lastEdit > 1500) HISTORICO_DA_FICHA.u[f.id] = retratoDaFicha(f);
   const pendSub = f.classes.filter(x => +x.n >= REGRAS_DND.subNv(x.c, f.sis) && !x.sk);
   let h =
     `<section class="sum"><div class="row" style="gap:14px;flex-wrap:nowrap">` +
-    `${f.foto ? fotoImg(f, `width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid ${anelCor(f) || 'var(--gold)'};flex:none`) : ''}<div` +
+    `${f.foto ? fotoImg(f, `width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid ${corDoAnel(f) || 'var(--gold)'};flex:none`) : ''}<div` +
     ` style="min-width:0;flex:1">` +
     `<h1 class="nomeF clampme${ehGlu(f.nome) ? ' glu' : ''}"${ehGlu(f.nome) ? ' data-a="glu" title="glu?"' : ''}>${esc(f.nome)}</h1>` +
     `<div class="sub">${esc(f.classes.map(x => `${CLASSES[x.c].n}${x.sub ? ' (' + x.sub + ')' : ''} ${x.n}`).join(' · '))} · ${esc(especieDe(f).n)} · ${esc(antecedenteDe(f).n)}</div>` +
@@ -498,7 +498,7 @@ function renderFicha() {
         `</select>`) +
       `</div><div><label for="f-es">Escudo</label><select id="f-es" data-defsel="esc"><option value="">Nenhum</option>${f.defesa
         .filter(x => x.t === 'escudo')
-        .map(x => `<option value="${x.id}"${x.id === f.defEsc ? ' selected' : ''}>${esc(x.n)} (+${escBase(x) + (+x.bonus || 0)} CA)</option>`)
+        .map(x => `<option value="${x.id}"${x.id === f.defEsc ? ' selected' : ''}>${esc(x.n)} (+${bonusDoEscudo(x) + (+x.bonus || 0)} CA)</option>`)
         .join('')}</select>` +
       (`</div></div><p class="mute dica" style="font-size:13px;margin:8px 0 0">Armaduras e escudos são adicionados e editados no Inventário.</p>` +
         `${caXHTML(f)}${avisoArm(f, c)}</div>${treinoHTML(f, c)}
@@ -551,7 +551,7 @@ function renderFicha() {
             const all = [];
             for (let l = 1; l <= +x.n; l++) all.push(...doNivelO(f, x, l));
             f.feats.forEach((t, i) => {
-              if (feDono(f, t) !== 'c:' + x.c) return;
+              if (caracteristicaTemDono(f, t) !== 'c:' + x.c) return;
               const p = all.findIndex(z => +z.nv > (+t.nv || 0));
               all.splice(p < 0 ? all.length : p, 0, { nv: +t.nv || 0, fi: i });
             });
@@ -777,7 +777,7 @@ function renderFicha() {
   } else if (abaDaFicha === 'inv') {
     const peso = invPeso(f),
       cap = capOf(f, c),
-      ns = nSint(f);
+      ns = itensSintonizados(f);
     h +=
       `<div class="cols"><div class="grid"><div class="card"><h3 class="row" style="justify-content:space-between;gap:8px">Inventário<button` +
       ` class="btn sm" data-a="ljabre">💰 Loja</button>` +

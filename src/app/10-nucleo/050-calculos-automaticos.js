@@ -3,9 +3,9 @@
 const ESC_I = /^esc[123]$/,
   ARM_I = /^arm[123]$/;
 const bonusDeDanoDe = a => (a.bdano !== undefined && a.bdano !== '' ? +a.bdano || 0 : +a.bonus || 0);
-const escBase = x => (x.base === undefined || x.base === '' ? 2 : +x.base || 0);
+const bonusDoEscudo = x => (x.base === undefined || x.base === '' ? 2 : +x.base || 0);
 const itemFunciona = x => !(x.sintReq && !x.sint);
-const escTot = x => escBase(x) + (itemFunciona(x) ? +x.bonus || 0 : 0);
+const escTot = x => bonusDoEscudo(x) + (itemFunciona(x) ? +x.bonus || 0 : 0);
 function atualizaDefesas(f) {
   f.armas = f.armas || [];
   f.armas.forEach(a => {
@@ -62,7 +62,7 @@ function defItens(f) {
     f.itens.splice(f.itens.indexOf(x), 1);
   });
 }
-function syncDef(f) {
+function sincronizaDefesa(f) {
   const a = f.defesa.find(x => x.id === f.defArm && x.t === 'armadura'),
     e = f.defesa.find(x => x.id === f.defEsc && x.t === 'escudo');
   f.armadura = a && ARMADURAS[a.k] ? a.k : 'nenhuma';
@@ -79,7 +79,8 @@ function defCA(f) {
   if (e) s += escTot(e);
   return s;
 }
-const nSint = f => (f.itens || []).filter(x => x.sint).length + (f.armas || []).filter(x => x.sint).length + (f.defesa || []).filter(x => x.sint).length;
+const itensSintonizados = f =>
+  (f.itens || []).filter(x => x.sint).length + (f.armas || []).filter(x => x.sint).length + (f.defesa || []).filter(x => x.sint).length;
 const pedeSintonia = x => {
   const d = TALENTOS_E_ITENS.I[x.k] || {};
   return x.sintReq !== undefined ? !!x.sintReq : !!d.sint;
@@ -110,7 +111,7 @@ const PW_AC = [
   ];
 const itDef = x => {
   const d = TALENTOS_E_ITENS.I[x.k] || {};
-  return !d.uso && !/^Poção/i.test(x.n || '') && defTexto([x.obs, d.r].filter(Boolean).join('. ')).length > 0;
+  return !d.uso && !/^Poção/i.test(x.n || '') && defesasNoTexto([x.obs, d.r].filter(Boolean).join('. ')).length > 0;
 };
 const itPw = x => {
   const L = x.pw !== undefined ? x.pw : (TALENTOS_E_ITENS.I[x.k] || {}).pw;
@@ -260,7 +261,7 @@ function pwUsa(id, esp) {
   const tk = tokDaFicha();
   if (tk && iniLigada() && p.ac && p.ac !== 're' && !podeAgir(() => pwUsa(id, esp))) return;
   const vai = g => {
-    if (g) ecoGasta(g, tk);
+    if (g) gastaAcao(g, tk);
     let total = '✓',
       det = '';
     mudaFicha(f => {
@@ -275,18 +276,18 @@ function pwUsa(id, esp) {
           det = 'Espaço de ' + esp + 'º círculo recuperado';
         }
       } else if (p.ef === 'cura') {
-        const r = rollExpr(p.v);
+        const r = rolaExpressao(p.v);
         f.pv.atual = Math.min(calc(f).pv, (+f.pv.atual || 0) + Math.max(0, r.total));
         if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
         total = '+' + r.total;
         det = r.det + ' · PV aplicados';
       } else if (p.ef === 'temp') {
-        const r = rollExpr(p.v),
+        const r = rolaExpressao(p.v),
           q = tempGanha(f, Math.max(0, r.total), nome);
         total = q.ok ? '+' + r.total : '=' + q.a;
         det = r.det + ' · ' + q.txt;
       } else if (p.ef === 'rola') {
-        const r = rollExpr(p.v);
+        const r = rolaExpressao(p.v);
         total = r.total;
         det = r.det;
       }
@@ -294,7 +295,7 @@ function pwUsa(id, esp) {
     });
     show({ label: nome, total, det });
   };
-  if (tk && p.ac && economiaLigada(tk)) ecoPede(p.ac, vai, { src: tk, nome });
+  if (tk && p.ac && economiaLigada(tk)) pedeAcao(p.ac, vai, { src: tk, nome });
   else vai(null);
 }
 function fontesFx(f) {
@@ -374,7 +375,7 @@ function eqDeHB(f, h) {
   if (h.dimu) fx.imu = h.dimu;
   if (h.setA && +h.setV) fx.set = { [h.setA]: +h.setV };
   const sr = !!h.sint,
-    sint = sr && nSint(f) < 3,
+    sint = sr && itensSintonizados(f) < 3,
     ob = h.r || '',
     id = uid();
   if (h.sub === 'arma') {
@@ -383,7 +384,7 @@ function eqDeHB(f, h) {
     if (+h.ca) fx.ca = +h.ca;
     f.armas.push({
       base: x[0],
-      props: wpProps(x[0]),
+      props: propriedadesDaArma(x[0]),
       nome: h.nome,
       dado: x[1] + (m ? '+' + m[1] : ''),
       tipo: x[2] + (m && m[2] ? ' + ' + m[2] : ''),
@@ -423,7 +424,7 @@ function eqDeHB(f, h) {
     });
     f.defEsc = id;
   }
-  syncDef(f);
+  sincronizaDefesa(f);
 }
 /* descrição do item: linha própria, com “Ler mais” quando passa de 3 linhas */
 const itDesc = (...L) => {
@@ -708,7 +709,7 @@ function defRowHTML(f, x, i) {
     [
       arm
         ? `Armadura · CA ${(ARMADURAS[x.k] || [0, 0])[1]}${+x.bonus ? ' +' + x.bonus + ' mágico' : ''}`
-        : `Escudo · +${escBase(x)} CA${+x.bonus ? ' +' + x.bonus + ' mágico = +' + (escBase(x) + (+x.bonus || 0)) : ''}`,
+        : `Escudo · +${bonusDoEscudo(x)} CA${+x.bonus ? ' +' + x.bonus + ' mágico = +' + (bonusDoEscudo(x) + (+x.bonus || 0)) : ''}`,
       fxTxt(x.fx),
       x.sintReq && !x.sint ? '⚠ sintonize para valer o bônus' : '',
       kgTxt(x.kg)
@@ -761,7 +762,7 @@ function eqRowsHTML(f, c) {
 }
 function calc(f) {
   atualizaDefesas(f);
-  syncDef(f);
+  sincronizaDefesa(f);
   migInvG(f);
   const lvl = nivelDaFicha(f) || 1;
   const pb = Math.min(6, Math.ceil(lvl / 4) + 1);
@@ -847,7 +848,7 @@ function calc(f) {
     iniPb: /^aura da sentinela/i
   };
   const fxSub = (cl, s) => {
-    if (!feRemK(f).length) return s.fx;
+    if (!caracteristicasRemovidas(f).length) return s.fx;
     const e = { ...s.fx };
     for (const k in FXN) if (e[k] && S(cl.c, FXN[k])) delete e[k];
     return e;
@@ -1220,8 +1221,8 @@ const IE_BON = [
   ['dimu', 'Imunidade', 'Nenhum dano desse tipo'],
   ['setA', 'Atributo fixo', 'Se o seu for menor, vira este valor']
 ];
-let IEB = new Set(),
-  IER = null;
+let bonusAbertos = new Set(),
+  refDoEditor = null;
 const ieEq = h => ['arma', 'armadura', 'escudo'].includes(h.tp),
   ieSvg = t => `<svg class="iesv" viewBox="0 0 24 24" aria-hidden="true">${IE_IC[t] || IE_IC.maravilhoso}</svg>`;
 const ieBons = h => IE_BON.filter(([k]) => !(k === 'ca' && (h.tp === 'armadura' || h.tp === 'escudo')));
@@ -1238,7 +1239,7 @@ function ieAbre(h, naFicha) {
   const m = String(h.ex || '').match(/^(\S+)\s*(.*)$/);
   h._xd = m ? m[1] : '';
   h._xt = (m && m[2]) || 'fogo';
-  IEB = new Set(IE_BON.map(x => x[0]).filter(k => (k === 'setA' ? h.setA && +h.setV : ['dres', 'dimu'].includes(k) ? h[k] : +h[k])));
+  bonusAbertos = new Set(IE_BON.map(x => x[0]).filter(k => (k === 'setA' ? h.setA && +h.setV : ['dres', 'dimu'].includes(k) ? h[k] : +h[k])));
   poderesEditados = h.pw;
   modal(ieHTML());
   const M = $('#modalroot .modal');
@@ -1247,7 +1248,7 @@ function ieAbre(h, naFicha) {
   previaDoItem();
 }
 /* redesenha sem perder a rolagem nem o foco */
-function ieRe(foco) {
+function redesenhaEditor(foco) {
   const el = document.activeElement,
     d = (el && el.dataset) || {},
     st = ($('#modalroot .ieb') || {}).scrollTop || 0,
@@ -1277,8 +1278,8 @@ const campoComBotoes = (k, rot, min, max) =>
   `<button data-a="iemais" data-k="${k}" data-d="1" aria-label="Aumentar: ${rot}">+</button></span>`;
 function ieBonSec(h, eq) {
   const B = ieBons(h),
-    on = B.filter(x => IEB.has(x[0])),
-    off = B.filter(x => !IEB.has(x[0]));
+    on = B.filter(x => bonusAbertos.has(x[0])),
+    off = B.filter(x => !bonusAbertos.has(x[0]));
   const linha = ([k, n, d]) =>
     `<div class="iebo${k === 'setA' ? ' dois' : ''}"><span>${n}<small>${d}</small></span>` +
     `${k === 'dres' || k === 'dimu' ? `<select id="ie-${k}" data-ie="${k}" aria-label="${n} a qual dano">${defOps(h[k]).replace('>—<', '>Escolha o dano<')}</select>` : k === 'setA' ? `<select id="ie-setA" data-ie="setA" aria-label="Qual atributo" style="min-width:0">` + ATRIBUTOS.map(a => `<option value="${a}"${h.setA === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') + `</select>${campoComBotoes('setV', 'Valor do atributo', 1, 30)}` : campoComBotoes(k, n, -5, 10)}<button` +
@@ -1289,7 +1290,7 @@ function ieBonSec(h, eq) {
     (` os que ele tiver.</p>` +
       (on.length
         ? `<div class="iel">${on.map(linha).join('')}` +
-          (IEB.has('atkMag') || IEB.has('cdM')
+          (bonusAbertos.has('atkMag') || bonusAbertos.has('cdM')
             ? `<div class="iebo"><span>Ataque mágico e CD valem para</span><select id="ie-mcl" data-ie="mcl" aria-label="Ataque mágico e CD valem para">` +
               `${mclOps(h.mcl)}</select>` +
               `</div>`
@@ -1414,7 +1415,7 @@ function ieHTML() {
 }
 function iePrevBon(h, L) {
   const n = k => +h[k] || 0,
-    ok = k => IEB.has(k) && ieBons(h).some(x => x[0] === k);
+    ok = k => bonusAbertos.has(k) && ieBons(h).some(x => x[0] === k);
   const de = h.mcl ? ' (' + esc((CLASSES[h.mcl] || {}).n || h.mcl) + ')' : '';
   [
     ['ca', 'CA'],
@@ -1450,7 +1451,7 @@ function previaDoItem() {
   const el = $('#iePrev'),
     h = criacaoAberta;
   if (!el || !h || h.tipo !== 'item') return;
-  if (h._f && !CRIACOES[h.id]) IER = h;
+  if (h._f && !CRIACOES[h.id]) refDoEditor = h;
   const L = [],
     nt = (IMTIPOS.find(x => x[0] === h.tp) || [])[1],
     n = k => +h[k] || 0;
@@ -1511,7 +1512,7 @@ function eqArma(w, modo, i) {
   if (modo === 'hb') w = { ...w, tipo: w.tipo2 };
   const ed = modo !== 'add',
     tp = w.tipo || w.tipo2 || 'cortante',
-    b = w.base || (ed ? baseArma(w) || '' : '');
+    b = w.base || (ed ? armaBase(w) || '' : '');
   return {
     tipo: 'eq',
     tp: 'arma',
@@ -1527,7 +1528,7 @@ function eqArma(w, modo, i) {
     attr: w.attr || 'auto',
     bt: +w.bonus || 0,
     bd: ed ? bonusDeDanoDe(modo === 'hb' ? { bonus: w.bonus, bdano: w.bdano } : w) : 0,
-    props: w.props ? w.props.slice() : wpProps(b),
+    props: w.props ? w.props.slice() : propriedadesDaArma(b),
     pm: w.profMan === true ? '1' : w.profMan === false || ((w.profMan === undefined || w.profMan === '') && w.prof === false) ? '0' : '',
     sint: !!w.sintReq,
     kg: modo === 'edit' ? wpKg(w) : (w.kg ?? 1),
@@ -1566,7 +1567,7 @@ function eqDeFx(e) {
 }
 function eqFx(h, old) {
   const o = {},
-    t = k => IEB.has(k) && ieBons(h).some(x => x[0] === k);
+    t = k => bonusAbertos.has(k) && ieBons(h).some(x => x[0] === k);
   for (const k in old || {}) if (!['ca', 'sv', 'chk', 'atkMag', 'cd', 'set', 'mcl', 'res', 'imu'].includes(k)) o[k] = old[k];
   [
     ['ca', 'ca'],
@@ -1583,14 +1584,14 @@ function eqFx(h, old) {
   if (t('setA') && h.setA && +h.setV) o.set = { [h.setA]: +h.setV };
   return Object.keys(o).length ? o : null;
 }
-function eqAbre(h) {
+function abreEditorDeItem(h) {
   criacaoAberta = h;
-  IEB = new Set(
+  bonusAbertos = new Set(
     ieBons(h)
       .map(x => x[0])
       .filter(k => (k === 'setA' ? h.setA && +h.setV : ['dres', 'dimu'].includes(k) ? h[k] : +h[k]))
   );
-  if (h.modo === 'hb') IEB.clear();
+  if (h.modo === 'hb') bonusAbertos.clear();
   poderesEditados = h.pw;
   modal(ieHTML());
   $('#modalroot .modal').removeAttribute('data-a');
@@ -1877,13 +1878,13 @@ const FUNDOS = [
   ['noite', 'Noite estrelada'],
   ['floresta', 'Floresta']
 ];
-function anelCor(f) {
+function corDoAnel(f) {
   const T = (f && f.tema) || {};
   if (!T.anel) return '';
   return T.anel === 'custom' ? T.anelHex : (CORES.find(x => x[0] === T.anel) || [])[2] || '';
 }
 const ehGlu = n => /(glu.?){3,}/i.test(String(n || ''));
-function temaCor(f) {
+function corDoTema(f) {
   const T = (f && f.tema) || {};
   if (!T.cor) return '';
   return T.cor === 'custom' ? T.hex : (CORES.find(x => x[0] === T.cor) || [])[2] || '';

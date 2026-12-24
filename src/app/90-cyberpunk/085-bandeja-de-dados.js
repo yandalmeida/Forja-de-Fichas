@@ -2,7 +2,7 @@
    A bandeja é do núcleo (10-nucleo); aqui só embrulhamos a ação dela, sem mexer no código de lá */
 aoIniciar(() => {
   embrulhaAcao('dado', (dadoDaBandeja, botao, evento) => {
-    if (modoSis() === 'cpr' && botao.dataset.v === '10') {
+    if (modoDoSite() === 'cpr' && botao.dataset.v === '10') {
       const rolagem = cpRola(0);
       show({ label: 'd10', total: rolagem.total, det: cpConta(rolagem, []), nat: rolagem.implode ? 1 : undefined });
       return;

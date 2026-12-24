@@ -5,13 +5,13 @@ let SESSAO = null,
   sesIv = null,
   sesTM = 0,
   sesSecreto = false,
-  sesCodIn = '',
+  codigoDoConvite = '',
   mensagemDaSessao = '';
 const CHAVE_DA_SESSAO = 'forja.sessao';
 /* ---------- tela para TV (#tv) ----------
    Abre a mesa como quem só assiste: vê o que os jogadores veem, sem controles, e nunca grava nada. */
 const TV = location.hash === '#tv';
-const sesNick = () => apelidoDe(usuarioLogado) || String((usuarioLogado && usuarioLogado.email) || 'Jogador').split('@')[0];
+const meuApelido = () => apelidoDe(usuarioLogado) || String((usuarioLogado && usuarioLogado.email) || 'Jogador').split('@')[0];
 function sesAvisoEl() {
   let el = $('#sesAv');
   if (!el) {
@@ -90,7 +90,7 @@ const xpDe = u => {
   return x != null ? Math.max(0, +x || 0) : XP_POR_NIVEL[(r ? +r.nv : 1) - 1] || 0;
 };
 /* nível que a mesa liberou para a pessoa; null quando o mestre não controla */
-function rgNivel(u) {
+function nivelLiberado(u) {
   const r = regrasDaMesa();
   if (!r || u === SESSAO.mestre) return null;
   if (r.prog === 'xp') return Math.max(+r.nv || 1, xpNivel(xpDe(u)));
@@ -99,15 +99,15 @@ function rgNivel(u) {
 function rgMeuNivel(f) {
   if (!SESSAO || !usuarioLogado || !f) return null;
   const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
-  return m && m.ficha_id === f.id ? rgNivel(m.user_id) : null;
+  return m && m.ficha_id === f.id ? nivelLiberado(m.user_id) : null;
 }
 /* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
-let sesLista = null,
+let minhasMesas = null,
   sesListaT = 0;
 /* a mesa virtual (o maior módulo) só baixa sozinha para quem tem alguma mesa ou abriu a Oficina (tokens e monstros usam
    funções dela); os outros baixam ao abrir Sessões */
 function precisaDaMesa() {
-  if (TV || SESSAO || view === 'oficina' || (sesLista && sesLista.length)) return true;
+  if (TV || SESSAO || view === 'oficina' || (minhasMesas && minhasMesas.length)) return true;
   try {
     return !!localStorage.getItem(CHAVE_DA_SESSAO);
   } catch (e) {
@@ -136,7 +136,7 @@ async function sesListaPuxa() {
     const jogadas = ids.length ? await comTema(colunas => SUPABASE.from('sessoes').select(colunas).in('id', ids)) : { data: [] };
     const porId = new Map();
     [...((jogadas && jogadas.data) || []), ...((mestradas && mestradas.data) || [])].forEach(x => porId.set(x.id, x));
-    sesLista = [...porId.values()]
+    minhasMesas = [...porId.values()]
       .map(x => ({
         ...x,
         souMestre: x.mestre === eu,
@@ -145,7 +145,7 @@ async function sesListaPuxa() {
       }))
       .sort((p, q) => String(q.criada || '').localeCompare(String(p.criada || '')));
   } catch (e) {
-    sesLista = [];
+    minhasMesas = [];
   }
   revisaSegundoPlano(); // quem tem mesa já pode ir baixando o módulo dela
   const naTelaDeSessoes = view === 'sessoes' || (view === 'sessao' && !SESSAO);
@@ -154,20 +154,20 @@ async function sesListaPuxa() {
 /* quando as fichas chegam da nuvem depois da tela de Sessões já desenhada (primeiro login, link de convite), a lista
    "Personagem que você vai usar" é refeita sem perder o que a pessoa já escolheu ou digitou */
 const ALMANAQUE = { q: '', ed: '', cat: '', ab: new Set(), L: null };
-const almCpr = () => modoSis() === 'cpr';
+const almanaqueEhCyberpunk = () => modoDoSite() === 'cpr';
 // no SW5e: as regras de 2014 do D&D sem o tema Magia (poderes usam pontos) e com o que o SW5e muda (almanaque_sw5e.js)
-const almSw = () => modoSis() === 'sw5e';
+const almanaqueEhSw5e = () => modoDoSite() === 'sw5e';
 function almTexto() {
-  if (almCpr()) return window.ALMTX_CPR || '';
+  if (almanaqueEhCyberpunk()) return window.ALMTX_CPR || '';
   const base = window.ALMTX || '';
-  if (!almSw()) return base;
+  if (!almanaqueEhSw5e()) return base;
   const semMagia = base.replace(/^## Magia\|[^\n]*\n[\s\S]*?(?=^## )/m, '');
   return semMagia + '\n' + (window.ALMTX_SW || '');
 }
-function almLe() {
-  const cp = modoSis();
+function leAlmanaque() {
+  const cp = modoDoSite();
   // no Cyberpunk, sem o catálogo (sob demanda, 90-cyberpunk/001) ainda não há texto: não guarda a lista vazia
-  if (almCpr() && !window.ALMTX_CPR) return [];
+  if (almanaqueEhCyberpunk() && !window.ALMTX_CPR) return [];
   if (ALMANAQUE.L && ALMANAQUE.Lcp === cp) return ALMANAQUE.L;
   ALMANAQUE.Lcp = cp;
   ALMANAQUE.ab.clear();
@@ -263,7 +263,7 @@ function almCorpo(e, ed) {
     h += `<p>${almNeg(l)}</p>`;
   });
   fim();
-  if (e.dif && !almSw())
+  if (e.dif && !almanaqueEhSw5e())
     h +=
       `<p class="almd">Texto das regras de 20${ed}. <button class="almln" data-a="almed" data-v="${ed === '24' ? '14' : '24'}">Ver como é em` +
       ` 20${ed === '24' ? '14' : '24'}</button>` +
@@ -275,13 +275,13 @@ function almCorpo(e, ed) {
 /* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */
 let sesImgSemTit = false,
   imgQ = '',
-  sesImgs = [],
+  imagensDaMesa = [],
   sesImgLast = 0,
   sesImgOff = false,
   sesImgNovas = 0,
   abaDaSessao = 'mesa',
-  imgCache = {},
-  mtNovo = {};
+  imagensAbertas = {},
+  temaNovoDaMesa = {};
 function imgComprime(file, max, q) {
   return new Promise((ok, no) => {
     const r = new FileReader();

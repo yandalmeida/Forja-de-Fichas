@@ -155,22 +155,28 @@ Object.assign(act, {
       c = calc(f),
       k = b.dataset.v,
       d = PROFS.FN[k] || [k, k, 'int'];
-    rollD20(d[1], ferBonus(f, c, k), { ...vanX(tokDaFicha(), 'chk', '', penX(c, (f.ferA || {})[k] || d[2])), ...minimoDoDragao(f, (f.ferA || {})[k] || d[2]) });
+    rolaD20(d[1], ferBonus(f, c, k), {
+      ...vanX(tokDaFicha(), 'chk', '', desvantagemDaArmadura(c, (f.ferA || {})[k] || d[2])),
+      ...minimoDoDragao(f, (f.ferA || {})[k] || d[2])
+    });
   },
   chk(b) {
     const c = calc(fichaAberta()),
       a = b.dataset.v;
-    rollD20('Teste de ' + NOME_DO_ATRIBUTO[a], c.m[a] + c.it.chk, { ...vanX(tokDaFicha(), 'chk', a, penX(c, a)), ...minimoDoDragao(fichaAberta(), a) });
+    rolaD20('Teste de ' + NOME_DO_ATRIBUTO[a], c.m[a] + c.it.chk, {
+      ...vanX(tokDaFicha(), 'chk', a, desvantagemDaArmadura(c, a)),
+      ...minimoDoDragao(fichaAberta(), a)
+    });
   },
   svr(b) {
     const c = calc(fichaAberta()),
       a = b.dataset.v,
       mf = minhaFicha(),
       AB = SESSAO && mf && fichaAberta() && mf.id === fichaAberta().id ? auraMinha() : { v: 0 };
-    rollD20(
+    rolaD20(
       'Salvaguarda de ' + NOME_DO_ATRIBUTO[a] + (AB.v ? ' (' + AB.n + ' ' + comSinal(AB.v) + ')' : ''),
       c.sv[a] + AB.v,
-      vanX(tokDaFicha(), 'sv', a, penX(c, a))
+      vanX(tokDaFicha(), 'sv', a, desvantagemDaArmadura(c, a))
     );
   },
   skr(b) {
@@ -178,12 +184,15 @@ Object.assign(act, {
       c = calc(f),
       k = b.dataset.v,
       sa = (f.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2];
-    rollD20(NOME_DA_PERICIA[k], c.sk[k], { ...vanX(tokDaFicha(), 'chk', sa, penX(c, sa, k === 'furt' && c.furtDes)), ...minimoDoDragao(f, sa) });
+    rolaD20(NOME_DA_PERICIA[k], c.sk[k], {
+      ...vanX(tokDaFicha(), 'chk', sa, desvantagemDaArmadura(c, sa, k === 'furt' && c.furtDes)),
+      ...minimoDoDragao(f, sa)
+    });
   },
   ini() {
     const f = fichaAberta(),
       c = calc(f);
-    rollD20('Iniciativa', c.ini, vanX(tokDaFicha(), 'ini', '', { adv: c.iniVant, ...penX(c, f.iniA || 'des') }));
+    rolaD20('Iniciativa', c.ini, vanX(tokDaFicha(), 'ini', '', { adv: c.iniVant, ...desvantagemDaArmadura(c, f.iniA || 'des') }));
   },
   atk(b) {
     const f = fichaAberta(),
@@ -195,23 +204,23 @@ Object.assign(act, {
     const X = xtraDe(f, c, x, k);
     if (!munPode(f, x, () => act.atk(b))) return;
     if (!podeAgir(() => act.atk(b))) return;
-    if (!atkConf(alcArma(x), tokDaFicha(), () => act.atk(b))) return;
+    if (!confirmaAtaque(alcArma(x), tokDaFicha(), () => act.atk(b))) return;
     if (!recPode(f, x, () => act.atk(b))) return;
-    ecoPede(
+    pedeAcao(
       'atk',
       g_ => {
-        ecoGasta(g_);
+        gastaAcao(g_);
         recMarca(g_, f, x);
         munGasta(f, x);
         const BD = bonAtk(X);
         if (X.gAtk.length)
           setTimeout(() => {
-            gastaDX(X.gAtk);
+            gastaDanoExtra(X.gAtk);
             offDX(X.offAtk);
           }, 0);
         const viaR = COMBATE.viaReac;
         COMBATE.viaReac = false;
-        rollD20('Ataque · ' + x.nome + (BD.txt ? ' (' + BD.txt + ')' : '') + (viaR ? ' · ⚡ reação' : ''), k.hit + X.hit + BD.v, {
+        rolaD20('Ataque · ' + x.nome + (BD.txt ? ' (' + BD.txt + ')' : '') + (viaR ? ' · ⚡ reação' : ''), k.hit + X.hit + BD.v, {
           cbOk: true,
           ecoOk: true,
           src: (tokDaFicha() || {}).id,
@@ -226,15 +235,15 @@ Object.assign(act, {
             label: 'Dano · ' + x.nome + (X.labs.length ? ' + ' + X.labs.join(' + ') : ''),
             expr: juntaDano(k.dmg, X.e.concat(X.cx ? [X.cx] : [])),
             partes: [
-              ...partesDe(X.cx ? k.dmg + '+' + X.cx : k.dmg, x.tipo),
+              ...partesDoDano(X.cx ? k.dmg + '+' + X.cx : k.dmg, x.tipo),
               ...X.e.map((e, q) => [String(e).replace(/^\+/, ''), X.et[q] || tiposDe(x.tipo)[0] || x.tipo || ''])
             ],
             fl: (itemFunciona(x) && (+x.bonus || bonusDeDanoDe(x) || x.fx) ? 'm' : '') + defesasIgnoradas(f, { w: x }),
             gasta: X.gasta,
             off: X.off
           },
-          ...(baseArma(x) === 'Rede' ? redeExtra(f, c) : {}),
-          ...penX(c, k.a)
+          ...(armaBase(x) === 'Rede' ? redeExtra(f, c) : {}),
+          ...desvantagemDaArmadura(c, k.a)
         });
       },
       { src: tokDaFicha() || undefined }
@@ -246,8 +255,8 @@ Object.assign(act, {
       x = f.armas[+b.dataset.v],
       k = contaDoAtaque(f, x, c),
       X = xtraDe(f, c, x, k);
-    rollFree('Dano · ' + x.nome + (X.labs.length ? ' + ' + X.labs.join(' + ') : ''), juntaDano(k.dmg, X.e));
-    gastaDX(X.gasta);
+    rolaLivre('Dano · ' + x.nome + (X.labs.length ? ' + ' + X.labs.join(' + ') : ''), juntaDano(k.dmg, X.e));
+    gastaDanoExtra(X.gasta);
     offDX(X.off);
   },
   atrtest() {
@@ -306,7 +315,7 @@ Object.assign(act, {
       tp0 = ($('#hpvt') || {}).value || '',
       rd = Math.min(v0, redDe(f0, c0) + (tp0 ? redPesada(f0, c0, tp0) : 0)),
       tk0 = tokDaFicha(),
-      RC_ = danoCalc(tk0 ? defDe(tk0) : defFicha(f0).filter(x => x.on), tp0, v0 - rd),
+      RC_ = danoCalc(tk0 ? defDe(tk0) : defesasDaFicha(f0).filter(x => x.on), tp0, v0 - rd),
       v = RC_.v,
       tx0 = [
         v0 + (tp0 ? ' de ' + tp0 : ''),
@@ -402,7 +411,7 @@ Object.assign(act, {
       i = +b.dataset.v,
       c = calc(f),
       d = CLASSES[f.classes[i].c].d;
-    const r = (tracosDe(f) || {}).hd ? { total: d, det: 'máximo de d' + d + ' (Cura Troll)' } : rollExpr('1d' + d);
+    const r = (tracosDe(f) || {}).hd ? { total: d, det: 'máximo de d' + d + ' (Cura Troll)' } : rolaExpressao('1d' + d);
     const hx = (tracosDe(f) || {}).hdx || 0,
       heal = Math.max(0, r.total + c.m.con + hx);
     mudaFicha(x => {
@@ -580,7 +589,7 @@ Object.assign(act, {
       ac = RES_USA[id],
       f = fichaAberta();
     if (!ac || !f || soLeitura) {
-      rollFree(b.dataset.l, b.dataset.k);
+      rolaLivre(b.dataset.l, b.dataset.k);
       return;
     }
     const c = calc(f),
@@ -589,14 +598,14 @@ Object.assign(act, {
       sesAvisoTxt('Sem usos de ' + (R_ ? R_.n : 'recurso') + ' até o descanso.');
       return;
     }
-    const rr = rollExpr(b.dataset.k),
+    const rr = rolaExpressao(b.dataset.k),
       v = Math.max(0, rr.total),
       tk = SESSAO ? tokDaFicha() : null;
     mudaFicha(g => {
       g.res = g.res || {};
       g.res[id] = (+g.res[id] || 0) + 1;
     });
-    if (tk && ac.eco && idDoTurnoAtual(tk)) ecoGasta(ac.eco, tk);
+    if (tk && ac.eco && idDoTurnoAtual(tk)) gastaAcao(ac.eco, tk);
     if (ac.k === 'cura') {
       if (tk) danoAplica(tk.id, v, '', f.nome, true);
       else
@@ -709,7 +718,7 @@ Object.assign(act, {
     const B = window.BESTAS[+b.dataset.v],
       [nm, bo, dm] = B[13][+b.dataset.k].split('|'),
       m = dm.match(/^(\d+d\d+(?:[+-]\d+)?|\d+)/);
-    rollD20(B[0] + ' · ' + nm, +bo, {
+    rolaD20(B[0] + ' · ' + nm, +bo, {
       crit: 20,
       ...(SESSAO && tokDaFicha()
         ? { ataque: true, src: tokDaFicha().id, alc: { t: 'cac', n: 1.5 }, tipo: (dm.match(/cortante|perfurante|concussão/) || [''])[0] }
@@ -752,7 +761,7 @@ Object.assign(act, {
     if (!o) return;
     let e = o[4].roll;
     if (g.id === 'tiros' && +(f.classes.find(x => x.c === 'guerreiro') || {}).n >= 18) e = mulDice(e, 2);
-    const r = rollExpr(e);
+    const r = rolaExpressao(e);
     show({ label: o[1], total: r.total, det: r.det });
   },
   fichamais(b) {
@@ -845,7 +854,7 @@ Object.assign(act, {
     const f = fichaAberta(),
       c = calc(f),
       sb = c.sv ? c.sv.sab : c.m.sab,
-      r = rollExpr('1d20' + (sb >= 0 ? '+' : '') + sb);
+      r = rolaExpressao('1d20' + (sb >= 0 ? '+' : '') + sb);
     show({ label: 'Teste de estresse (SAB)', total: r.total, det: r.det + ' · na falha, ganhe o estresse do evento' });
   },
   mcafl() {
@@ -930,7 +939,7 @@ Object.assign(act, {
       i = +b.dataset.v,
       w = m.fer[i],
       dc = 10 + 5 * w.s,
-      r = rollExpr('1d20' + (c.m.con >= 0 ? '+' : '') + c.m.con),
+      r = rolaExpressao('1d20' + (c.m.con >= 0 ? '+' : '') + c.m.con),
       ok = r.total >= dc;
     if (ok) {
       if (w.s === 0) m.fer.splice(i, 1);
@@ -1045,7 +1054,7 @@ Object.assign(act, {
       BD = bonAtk(Xd);
     if (Xd.gAtk.length)
       setTimeout(() => {
-        gastaDX(Xd.gAtk);
+        gastaDanoExtra(Xd.gAtk);
         offDX(Xd.offAtk);
       }, 0);
     const T = degrauDoTruque(c.lvl),
@@ -1059,7 +1068,7 @@ Object.assign(act, {
     let nota = '';
     if (X.mov) nota = ` · se o alvo se mover por vontade própria antes do seu próximo turno: ${T}d8 trovejante`;
     if (X.salto) nota = ` · outra criatura a 1,5 m do alvo: ${c.m[L.ab] || 0}${T > 1 ? '+' + (T - 1) + 'd8' : ''} de fogo`;
-    rollD20('Ataque · ' + L.lab + ' com ' + x.nome + (BD.txt ? ' (' + BD.txt + ')' : ''), k.hit + dif + Xd.hit + BD.v, {
+    rolaD20('Ataque · ' + L.lab + ' com ' + x.nome + (BD.txt ? ' (' + BD.txt + ')' : ''), k.hit + dif + Xd.hit + BD.v, {
       cbOk: true,
       ecoOk: true,
       src: (tokDaFicha() || {}).id,
@@ -1076,7 +1085,7 @@ Object.assign(act, {
         off: Xd.off,
         fl: defesasIgnoradas(f, { w: x })
       },
-      ...penX(c, k.a)
+      ...desvantagemDaArmadura(c, k.a)
     });
     if (X.mov && SESSAO && MAPA.alvos && MAPA.alvos.size)
       setTimeout(
@@ -1266,7 +1275,7 @@ Object.assign(act, {
     let pv = null;
     if (x.pvt) {
       try {
-        pv = rollExpr(String(x.pvt));
+        pv = rolaExpressao(String(x.pvt));
       } catch (e) {}
     }
     mudaFicha(g => {
@@ -1301,7 +1310,7 @@ Object.assign(act, {
     if (!a) return;
     const w = tfArma(a),
       k = contaDoAtaque(f, w, c);
-    rollD20('Ataque · ' + a.n + ' (' + x.n + ')', k.hit, { ataque: true, tipo: w.tipo, crit: c.crit, after: { label: 'Dano · ' + a.n, expr: k.dmg } });
+    rolaD20('Ataque · ' + a.n + ' (' + x.n + ')', k.hit, { ataque: true, tipo: w.tipo, crit: c.crit, after: { label: 'Dano · ' + a.n, expr: k.dmg } });
   },
   tfdmg(b) {
     const f = fichaAberta(),
@@ -1309,7 +1318,7 @@ Object.assign(act, {
       x = tfAtiva(f),
       a = x && x.atq.filter(a => a.n && a.dado)[+b.dataset.v];
     if (!a) return;
-    rollFree('Dano · ' + a.n, contaDoAtaque(f, tfArma(a), c).dmg);
+    rolaLivre('Dano · ' + a.n, contaDoAtaque(f, tfArma(a), c).dmg);
   },
   tempf(b) {
     const f = fichaAberta(),
@@ -1320,7 +1329,7 @@ Object.assign(act, {
       det = '';
     if (x.v == null) {
       try {
-        const r = rollExpr(x.e);
+        const r = rolaExpressao(x.e);
         v = r.total;
         det = r.det + ' · ';
       } catch (e) {
@@ -1349,7 +1358,7 @@ Object.assign(act, {
         v = maxExpr(d.dado);
         det = d.dado + ' no máximo = ' + v;
       } else {
-        const r = rollExpr(d.dado);
+        const r = rolaExpressao(d.dado);
         v = r.total;
         det = r.det;
       }
@@ -1466,7 +1475,7 @@ Object.assign(act, {
     const f = fichaAberta();
     if (!f) return;
     const n = nivelNaClasse(f, 'clerigo'),
-      r = rollExpr('1d100'),
+      r = rolaExpressao('1d100'),
       ok = n >= 20 || r.total <= n;
     mudaFicha(g => {
       if (ok) {
@@ -1561,7 +1570,7 @@ Object.assign(act, {
         m.usos.u = Math.min(+m.usos.max, (+m.usos.u || 0) + 1);
         save(f);
       };
-    cmGate(
+    esperaContramagica(
       tk,
       m.nome,
       +m.nv ? l || +m.nv : 0,
@@ -1586,7 +1595,7 @@ Object.assign(act, {
             if (y) y.cg = Math.max(0, (+y.cg || 0) - custoDaCarga(m));
           }
           efAtacou(tk, [], true);
-          if (g && g.g) ecoGasta(g.g, tk);
+          if (g && g.g) gastaAcao(g.g, tk);
           save(f);
           renderFicha();
           iniRender();
@@ -1649,7 +1658,7 @@ Object.assign(act, {
       sesAvisoTxt('Marque os mortos-vivos no mapa (a até 9 m).');
       return;
     }
-    const lon = al.filter(t => tokQuad(tk, t) * (+gradeDoMapa().m || 1.5) > 9);
+    const lon = al.filter(t => quadradosEntre(tk, t) * (+gradeDoMapa().m || 1.5) > 9);
     if (lon.length) {
       sesAvisoTxt('Fora dos 9 m: ' + lon.map(t => infoDoToken(t).nome).join(', ') + '.');
       return;
@@ -1658,8 +1667,8 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res.canal_c = (+g.res.canal_c || 0) + 1;
     });
-    if (idDoTurnoAtual(tk)) ecoGasta('ac', tk);
-    svPedir({
+    if (idDoTurnoAtual(tk)) gastaAcao('ac', tk);
+    pedeSalvaguarda({
       alvos: al.map(t => t.id),
       at: 'sab',
       cd,
@@ -1774,7 +1783,7 @@ Object.assign(act, {
       sesAvisoTxt('Marque o aliado que recebe a inspiração.');
       return;
     }
-    if (tokQuad(tk, al[0]) * (+gradeDoMapa().m || 1.5) > 18) {
+    if (quadradosEntre(tk, al[0]) * (+gradeDoMapa().m || 1.5) > 18) {
       sesAvisoTxt(infoDoToken(al[0]).nome + ' está a mais de 18 m.');
       return;
     }
@@ -1787,10 +1796,10 @@ Object.assign(act, {
       sesAvisoTxt('✨ ' + infoDoToken(al[0]).nome + ' recebeu Inspiração de Bardo (' + R_.info + ').');
     };
     if (idDoTurnoAtual(tk))
-      ecoPede(
+      pedeAcao(
         'bo',
         g => {
-          ecoGasta(g, tk);
+          gastaAcao(g, tk);
           go();
         },
         { src: tk }
@@ -1909,7 +1918,7 @@ Object.assign(act, {
   },
   dicas() {
     PERFIL.dicas = !PERFIL.dicas;
-    PFsalva();
+    guardaPerfil();
     document.documentElement.classList.toggle('dicas', !!PERFIL.dicas);
     renderFicha();
   },
@@ -1956,7 +1965,7 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res[id] = (+g.res[id] || 0) + 1;
     });
-    svPedir({
+    pedeSalvaguarda({
       alvos: [al[0].id],
       at: 'con',
       cd,
@@ -2013,8 +2022,15 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res.canal_c = (+g.res.canal_c || 0) + 1;
     });
-    if (idDoTurnoAtual(tk)) ecoGasta('ac', tk);
-    svPedir({ alvos: al.map(t => t.id), at: 'con', cd, nome: 'Radiância da Aurora', dano: { expr: '2d10+' + cl, tipo: 'radiante', metade: true }, src: tk.id });
+    if (idDoTurnoAtual(tk)) gastaAcao('ac', tk);
+    pedeSalvaguarda({
+      alvos: al.map(t => t.id),
+      at: 'con',
+      cd,
+      nome: 'Radiância da Aurora',
+      dano: { expr: '2d10+' + cl, tipo: 'radiante', metade: true },
+      src: tk.id
+    });
     sesAvisoTxt(txt);
   },
   iranat() {
@@ -2052,8 +2068,8 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res.canal_p = (+g.res.canal_p || 0) + 1;
     });
-    if (idDoTurnoAtual(tk)) ecoGasta('ac', tk);
-    svPedir({
+    if (idDoTurnoAtual(tk)) gastaAcao('ac', tk);
+    pedeSalvaguarda({
       alvos: al.map(t => t.id),
       at: 'for',
       cd,
@@ -2085,7 +2101,7 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res[rid] = (+g.res[rid] || 0) + 1;
     });
-    if (tk && idDoTurnoAtual(tk)) ecoGasta(v14 ? 'ac' : 'bo', tk);
+    if (tk && idDoTurnoAtual(tk)) gastaAcao(v14 ? 'ac' : 'bo', tk);
     if (!tk) {
       show({ label: '✦ Sentido Divino', total: '18 m', det: esc(txt), mudo: true });
       return;
@@ -2098,7 +2114,7 @@ Object.assign(act, {
         .sort((a, b) => tokMetros(tk, a) - tokMetros(tk, b));
     ach.forEach(t => {
       try {
-        mpPingFx({ x: t.x, y: t.y, n: 'Sentido Divino', c: '#f5c542' });
+        mostraPing({ x: t.x, y: t.y, n: 'Sentido Divino', c: '#f5c542' });
       } catch (e) {}
     });
     show({
@@ -2161,7 +2177,7 @@ Object.assign(act, {
       sesAvisoTxt('Marque os alvos no mapa primeiro (até ' + mx + ').');
       return;
     }
-    const lon = al.filter(t => tokQuad(tk, t) * (+gradeDoMapa().m || 1.5) > 18);
+    const lon = al.filter(t => quadradosEntre(tk, t) * (+gradeDoMapa().m || 1.5) > 18);
     if (lon.length) {
       sesAvisoTxt('Fora dos 18 m: ' + lon.map(t => infoDoToken(t).nome).join(', ') + '.');
       return;
@@ -2174,8 +2190,8 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res.canal_p = (+g.res.canal_p || 0) + 1;
     });
-    if (idDoTurnoAtual(tk)) ecoGasta('ac', tk);
-    svPedir({
+    if (idDoTurnoAtual(tk)) gastaAcao('ac', tk);
+    pedeSalvaguarda({
       alvos: al.map(t => t.id),
       at: 'sab',
       cd,
@@ -2254,7 +2270,7 @@ Object.assign(act, {
         const id = uid();
         f.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
         f.defEsc = id;
-        syncDef(f);
+        sincronizaDefesa(f);
       });
       return;
     }
@@ -2322,7 +2338,7 @@ Object.assign(act, {
         const id = uid();
         f.defesa.push({ id, t: 'escudo', n: h.nome || 'Escudo', base: +h.ca || 2, bonus: 0, kg: +h.kg || 0 });
         if (!f.defEsc) f.defEsc = id;
-        syncDef(f);
+        sincronizaDefesa(f);
       });
       return;
     }
@@ -2342,7 +2358,7 @@ Object.assign(act, {
         f.defesa.push({ id, t: 'escudo', n: 'Escudo', base: 2, bonus: 0, kg: 3 });
         if (!f.defEsc) f.defEsc = id;
       }
-      syncDef(f);
+      sincronizaDefesa(f);
     });
   },
   itcustom() {
@@ -2372,8 +2388,8 @@ Object.assign(act, {
   },
   spatk(b) {
     const v = () => act.spatk(b);
-    if (SESSAO && tokDaFicha() && (!podeAgir(v) || !atkConf(null, tokDaFicha(), v))) return;
-    rollD20('Ataque mágico · ' + b.dataset.l, +b.dataset.v, { ataque: true, cbOk: true, eco: 'ac', fxMag: true, src: (tokDaFicha() || {}).id });
+    if (SESSAO && tokDaFicha() && (!podeAgir(v) || !confirmaAtaque(null, tokDaFicha(), v))) return;
+    rolaD20('Ataque mágico · ' + b.dataset.l, +b.dataset.v, { ataque: true, cbOk: true, eco: 'ac', fxMag: true, src: (tokDaFicha() || {}).id });
   },
   glu(b, e) {
     if (e && e.target.closest('.lermais')) return;
@@ -2586,7 +2602,7 @@ Object.assign(act, {
     ftPick({ src: 'Estilo de Luta', cats: ['estilo'] });
   },
   imnovo() {
-    ieAbre(IER && !CRIACOES[IER.id] ? IER : criacaoNova('item'), true);
+    ieAbre(refDoEditor && !CRIACOES[refDoEditor.id] ? refDoEditor : criacaoNova('item'), true);
   },
   invgnovo() {
     novoGrupoInv('');
@@ -2662,7 +2678,7 @@ Object.assign(act, {
     const tk = SESSAO ? tokDaFicha() : null,
       { alvo, erro } = tk ? alvoDaCura(tk) : {};
     if (erro) return sesAvisoTxt(erro);
-    const rolagem = rollExpr(dadoArtesMarciais(f) + comSinal(c.m.sab)),
+    const rolagem = rolaExpressao(dadoArtesMarciais(f) + comSinal(c.m.sab)),
       v = Math.max(0, rolagem.total);
     gastaUsos(id, 1);
     curaNoAlvo(f, c, alvo, v);
@@ -2692,7 +2708,7 @@ Object.assign(act, {
     const tk = SESSAO ? tokDaFicha() : null,
       { alvo, erro } = tk ? (cfg.outros ? alvoDaCura(tk) : { alvo: tk }) : {};
     if (erro) return sesAvisoTxt(erro);
-    const rolagem = rollExpr(q + 'd' + cfg.lado),
+    const rolagem = rolaExpressao(q + 'd' + cfg.lado),
       v = Math.max(0, rolagem.total);
     closeModal();
     gastaUsos(id, q);

@@ -102,7 +102,7 @@ with sync_playwright() as p:
     ok('duplicar: a cópia nasce sem link de compartilhamento', r == '[true,false,""]', r)
 
     # 10. ficha só leitura: botões de ação desligados, rolar dados e trocar de aba continuam
-    E("""{const d=clone(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)));soLeitura=true;RO_INFO={dono:'x'};const f=norm(clone(d));f.id=ID_SO_LEITURA;fichas[ID_SO_LEITURA]=f;
+    E("""{const d=clone(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)));soLeitura=true;INFO_SO_LEITURA={dono:'x'};const f=norm(clone(d));f.id=ID_SO_LEITURA;fichas[ID_SO_LEITURA]=f;
       document.body.classList.add('ro');idDaFichaAberta=ID_SO_LEITURA;view='ficha';document.querySelectorAll('main[id^=v-]').forEach(m=>m.hidden=m.id!=='v-ficha');renderFicha()}""")
     W(300)
     ligados = E("[...document.querySelectorAll('#v-ficha button[data-a]')].filter(b=>!b.disabled).map(b=>b.dataset.a)")

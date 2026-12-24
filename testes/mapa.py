@@ -37,11 +37,11 @@ with sync_playwright() as p:
     ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
     # combate: Lia 20, Orc 10, Goblin 5
-    E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
-    W(700);E(G,"iniAvanca&&moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
+    E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
+    W(700);E(G,"iniAvanca&&gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
     # rolagens previsiveis: cada d20 sai de uma fila; o resto dos dados sai 3
     E(P,"window._fila=[];window._dado=crypto.getRandomValues.bind(crypto)");P.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
-    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
+    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
     pode=lambda g,x:E(g,'(()=>{try{return '+x+'}catch(e){return "ERRO "+e}})()')
     # dados do mestre tambem previsiveis
     G.evaluate("()=>{window._fila=[];crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
@@ -52,19 +52,19 @@ with sync_playwright() as p:
         raw=b''.join(b'\0'+b'\x60\x70\x50'*w for _ in range(h));ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
         return base64.b64encode(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')).decode()
     # saque dividido e XP
-    ok('divide com sobra',pode(G,"divPo(10,3).join()")=='4,3,3' and pode(G,"divPo(2,3).join()")=='1,1,0')
+    ok('divide com sobra',pode(G,"divideMoedas(10,3).join()")=='4,3,3' and pode(G,"divideMoedas(2,3).join()")=='1,1,0')
     E(G,"SESSAO.tema={...(SESSAO.tema||{}),rg:{...RG0,prog:'xp',nv:5}};MAPA.sqItens=[{n:'Corda',q:1},{n:'Gema rara',q:2}];modal(saqueModalHTML())");G.select_option('#sq-p','div');G.fill('#sq-po','75');G.fill('#sq-xp','300');G.fill('#sq-n','Baú');G.click('[data-a=sqenvia]');W(1200)
     q=json.loads(E(G,"JSON.stringify(saques().map(o=>[o.dados.para,o.dados.po,o.dados.itens.map(x=>x.n).join()]))"));ok('ouro para cada um e itens soltos',sorted(q)==sorted([['ana',75,''],['todos',0,'Corda'],['todos',0,'Gema rara']]),q);ok('XP somado',pode(G,"xpDe('ana')")==6800,pode(G,"xpDe('ana')"))
     p0=pode(P,"+(minhaFicha().moedas||{}).po||0");E(P,"closeModal();sqRecebeModal()");W(300);ok('jogadora recebe as tres partes',P.locator('[data-a=sqpega]').count()==3);E(P,"act.sqpega({dataset:{v:saques().find(o=>o.dados.po).id}})");W(600);ok('ouro entra na ficha',pode(P,"minhaFicha().moedas.po")==p0+75,pode(P,"minhaFicha().moedas.po"));E(P,"closeModal()");E(G,"closeModal()")
     # armadilhas
-    tk=lambda g,i,x,y:(E(g,"(()=>{const t=MAPA.toks.get('%s');t.x=%d;t.y=%d;return movGrava(t)})()"%(i,x,y)),W(700))
-    E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false}})");tk(G,'tA',315,315)
+    tk=lambda g,i,x,y:(E(g,"(()=>{const t=MAPA.toks.get('%s');t.x=%d;t.y=%d;return gravaMovimento(t)})()"%(i,x,y)),W(700))
+    E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false}})");tk(G,'tA',315,315)
     G.evaluate("()=>1");E(G,"gatDown({x:530,y:590})");G.fill('#ga-n','Fosso');G.fill('#ga-t','O chão cede.');G.fill('#ga-d','2d6');G.select_option('#ga-p','perfurante');G.click('[data-a=gatsalva]');W(600)
     ok('armadilha oculta para a jogadora',pode(G,"gats().length")==1 and pode(P,"gats().length")==0);tk(P,'tA',315,595);pv=pode(P,"minhaFicha().pv.atual");tk(P,'tA',735,595);W(900)
     ok('passar por cima dispara e tira PV',pode(P,"minhaFicha().pv.atual")==pv-6,(pv,pode(P,"minhaFicha().pv.atual")));ok('segura no lugar da armadilha',pode(G,"[MAPA.toks.get('tA').x,MAPA.toks.get('tA').y].join()")=='525,595',pode(G,"[MAPA.toks.get('tA').x,MAPA.toks.get('tA').y].join()"));ok('uma vez so',pode(G,"gats()[0].dados.off")==1)
     tk(P,'tA',735,595);tk(P,'tA',315,595);ok('desarmada nao dispara de novo',pode(P,"minhaFicha().pv.atual")==pv-6)
-    E(G,"(()=>{const o=gats()[0];return moSalva({...o,dados:{...o.dados,off:undefined,perg:1,quem:'todos'}})})()");W(400);tk(G,'tG',385,735);tk(G,'tG',525,595);ok('pergunta ao mestre antes',G.locator('[data-a=gatvai]').count()==1);G.screenshot(path=os.path.join(SAIDA,'gat.png'));hp=pode(G,"MAPA.toks.get('tG').dados.hp");G.click('[data-a=gatvai]');W(600);ok('mestre confirma: dano no goblin',pode(G,"MAPA.toks.get('tG').dados.hp")==hp-6)
-    E(G,"(()=>{const o=gats()[0];return moSalva({...o,dados:{...o.dados,off:undefined,perg:0}})})()");dados(G,'tB',{'alt':6});tk(G,'tB',385,595);hp=pode(G,"MAPA.toks.get('tB').dados.hp");tk(G,'tB',665,595);ok('quem voa passa',pode(G,"MAPA.toks.get('tB').dados.hp")==hp)
+    E(G,"(()=>{const o=gats()[0];return gravaObjeto({...o,dados:{...o.dados,off:undefined,perg:1,quem:'todos'}})})()");W(400);tk(G,'tG',385,735);tk(G,'tG',525,595);ok('pergunta ao mestre antes',G.locator('[data-a=gatvai]').count()==1);G.screenshot(path=os.path.join(SAIDA,'gat.png'));hp=pode(G,"MAPA.toks.get('tG').dados.hp");G.click('[data-a=gatvai]');W(600);ok('mestre confirma: dano no goblin',pode(G,"MAPA.toks.get('tG').dados.hp")==hp-6)
+    E(G,"(()=>{const o=gats()[0];return gravaObjeto({...o,dados:{...o.dados,off:undefined,perg:0}})})()");dados(G,'tB',{'alt':6});tk(G,'tB',385,595);hp=pode(G,"MAPA.toks.get('tB').dados.hp");tk(G,'tB',665,595);ok('quem voa passa',pode(G,"MAPA.toks.get('tB').dados.hp")==hp)
     # importar mapa
     mapa={'format':.3,'resolution':{'map_origin':{'x':0,'y':0},'map_size':{'x':20,'y':10},'pixels_per_grid':40},'line_of_sight':[[{'x':2,'y':2},{'x':5,'y':2},{'x':8,'y':2},{'x':8,'y':6}]],'objects_line_of_sight':[[{'x':12,'y':1},{'x':12,'y':3}]],'portals':[{'position':{'x':8,'y':7},'bounds':[{'x':8,'y':6},{'x':8,'y':7}],'closed':True}],'lights':[{'position':{'x':4,'y':4},'range':8,'color':'ffffffff'}],'image':png(800,400)}
     arq=os.path.join(SAIDA,'m.dd2vtt');open(arq,'w').write(json.dumps(mapa));E(G,"act.mpmapa()");G.set_input_files('#mp-vtt',arq);W(2500)
@@ -73,15 +73,15 @@ with sync_playwright() as p:
     W(800);ok('jogadora recebe mapa e paredes',pode(P,"larguraDoMapa()+'|'+muros().length")=='800|3',pode(P,"larguraDoMapa()+'|'+muros().length"));open(arq,'w').write('isto nao');E(G,"act.mpmapa()");G.set_input_files('#mp-vtt',arq);W(500);ok('arquivo errado explica','não é um arquivo Universal VTT' in G.locator('#mp-st').inner_text(),G.locator('#mp-st').inner_text());E(G,"closeModal()")
     ok('ninguem fica fora do mapa novo',pode(G,"[...MAPA.toks.values()].every(t=>t.x<=larguraDoMapa()&&t.y<=alturaDoMapa())")==True)
     # cenas com paredes
-    n0=pode(G,"gats().length");G.evaluate("()=>window.__ev(\"cenaSalva('Com paredes')\")");W(900);E(G,"moApaga([...muros(),...luzes(),...gats()].map(o=>o.id))");W(400);G.evaluate("()=>window.__ev(\"cenaCarrega(cenas()[0].id)\")");W(2000);ok('cena devolve paredes, luz e armadilha',pode(G,"[muros().length,luzes().length,gats().length].join()")=='3,1,%d'%n0,pode(G,"[muros().length,luzes().length,gats().length].join()"))
+    n0=pode(G,"gats().length");G.evaluate("()=>window.__ev(\"cenaSalva('Com paredes')\")");W(900);E(G,"apagaObjetos([...muros(),...luzes(),...gats()].map(o=>o.id))");W(400);G.evaluate("()=>window.__ev(\"cenaCarrega(cenas()[0].id)\")");W(2000);ok('cena devolve paredes, luz e armadilha',pode(G,"[muros().length,luzes().length,gats().length].join()")=='3,1,%d'%n0,pode(G,"[muros().length,luzes().length,gats().length].join()"))
     # conferencia leve nao apaga o que e fixo
     E(G,"OBJETOS_DA_MESA.fullS=SESSAO.id;OBJETOS_DA_MESA.full=Date.now();moCarrega()");W(500);ok('conferencia leve mantem as paredes',pode(G,"muros().length")==3)
     # TV
-    gb=pode(G,"[...MAPA.toks.values()].find(t=>t.nome==='Goblin').id");E(G,"(()=>{const t=MAPA.toks.get('%s');t.oculto=true;return tokCols(t.id,{oculto:true})})()"%gb);W(300);w0=E(G,"localStorage.getItem('DB')")
+    gb=pode(G,"[...MAPA.toks.values()].find(t=>t.nome==='Goblin').id");E(G,"(()=>{const t=MAPA.toks.get('%s');t.oculto=true;return gravaColunasDoToken(t.id,{oculto:true})})()"%gb);W(300);w0=E(G,"localStorage.getItem('DB')")
     V=novo('gm');V.goto('http://forja.test/?u=gm#tv');V.wait_for_timeout(2500);V.screenshot(path=os.path.join(SAIDA,'tv.png'))
     ok('TV mostra o mapa sem controles',V.locator('#mapa').is_visible() and not V.locator('.mprail').is_visible() and not V.locator('#mpIni').is_visible());ok('TV nao mostra o que esta oculto',V.locator('#mapaToks [data-tok="'+gb+'"]').count()==0 and V.locator('#mapaToks [data-tok=tA]').count()==1)
-    ok('TV nao e mestre nem ve armadilha',pode(V,"SESSAO.souMestre+'|'+gats().length")=='false|0',pode(V,"SESSAO.souMestre+'|'+gats().length"));E(V,"moSalva({id:'zz',tipo:'nota',dados:{}})");V.wait_for_timeout(300);ok('TV nunca grava','"zz"' not in E(G,"localStorage.getItem('DB')"))
+    ok('TV nao e mestre nem ve armadilha',pode(V,"SESSAO.souMestre+'|'+gats().length")=='false|0',pode(V,"SESSAO.souMestre+'|'+gats().length"));E(V,"gravaObjeto({id:'zz',tipo:'nota',dados:{}})");V.wait_for_timeout(300);ok('TV nunca grava','"zz"' not in E(G,"localStorage.getItem('DB')"))
     E(G,"MAPA.vw={x:0,y:0,z:2,ok:true};act.tvsegue();mpAplicaVista()");W(700);ok('TV segue a visao do mestre',abs(pode(V,"MAPA.tvV.x")-pode(G,"(()=>{const r=$('#mapa').getBoundingClientRect();return r.width/4})()"))<3,pode(V,"JSON.stringify(MAPA.tvV)"));E(G,"act.tvsegue()");W(400);ok('desligar volta ao mapa todo',pode(V,"MAPA.tvV")==None)
-    E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:2,vez:'ie-tO',cid:'c9',tt:{}}})");W(1600);ok('TV mostra a ordem de combate','Rodada 2' in V.locator('#tvBar').inner_text() and V.locator('#tvBar .on').inner_text()=='Orc',V.locator('#tvBar').inner_text());V.screenshot(path=os.path.join(SAIDA,'tv2.png'));ok('sessao do mestre continua de pe',pode(G,"!!SESSAO&&localStorage.getItem('forja.sessao')==='S'")==True)
+    E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:2,vez:'ie-tO',cid:'c9',tt:{}}})");W(1600);ok('TV mostra a ordem de combate','Rodada 2' in V.locator('#tvBar').inner_text() and V.locator('#tvBar .on').inner_text()=='Orc',V.locator('#tvBar').inner_text());V.screenshot(path=os.path.join(SAIDA,'tv2.png'));ok('sessao do mestre continua de pe',pode(G,"!!SESSAO&&localStorage.getItem('forja.sessao')==='S'")==True)
     ok('sem erros de script',not errs,errs);b.close()
 print(F);sys.exit(1 if F[1] else 0)

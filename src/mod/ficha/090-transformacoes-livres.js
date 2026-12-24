@@ -138,7 +138,7 @@ async function tfToken(f, on, x) {
       patch.tamo = d.tamo || +t.tam || 1;
       t.tam = +x.tam;
       encaixaNaGrade(t);
-      await tokCols(t.id, { tam: t.tam, x: t.x, y: t.y });
+      await gravaColunasDoToken(t.id, { tam: t.tam, x: t.x, y: t.y });
     }
     if (x.img) MAPA.imgs2[t.id] = x.img;
     await mpDadosSalva(t, patch, x.img ? { i2: x.img } : undefined);
@@ -149,7 +149,7 @@ async function tfToken(f, on, x) {
     if (d.tamo) {
       t.tam = +d.tamo;
       encaixaNaGrade(t);
-      await tokCols(t.id, { tam: t.tam, x: t.x, y: t.y });
+      await gravaColunasDoToken(t.id, { tam: t.tam, x: t.x, y: t.y });
     }
     await mpDadosSalva(t, patch);
   }

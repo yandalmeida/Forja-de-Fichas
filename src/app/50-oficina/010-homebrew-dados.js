@@ -22,7 +22,7 @@ function enviaCriacao(id) {
   }
   hbBusy[id] = 1;
   Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/lists/hb/' + id).set(clone(CRIACOES[id])))
-    .catch(() => setSync('erro'))
+    .catch(() => mostraSincronia('erro'))
     .finally(() => {
       hbBusy[id] = 0;
       if (hbPend[id]) {
@@ -48,7 +48,7 @@ const TIPOS = {
 const ehCriacaoSw = h => !!h && h.mundo === 'sw5e';
 const pacoteDaCriacao = h => (ehCriacaoSw(h) ? 'sw5e_hb' : 'hb');
 const TIPOS_DE_TODOS_OS_MUNDOS = ['tok', 'tab'];
-const hbDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoSis() === 'sw5e'));
+const hbDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoDoSite() === 'sw5e'));
 const MAXOK = v => v === 'pb' || v === 'lvl' || v === '1+lvl' || /^mod:(for|des|con|int|sab|car)$/.test(v);
 function injectHB() {
   if (typeof cpHbInject === 'function') cpHbInject(); /* no carregamento, 90-cyberpunk chama no fim */

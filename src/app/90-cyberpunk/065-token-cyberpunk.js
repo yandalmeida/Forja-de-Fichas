@@ -64,7 +64,7 @@ function cpTokEdHTML(id) {
   const f = fichas[id];
   if (!f) return '';
   const anel = f.tokAnel || {};
-  const cor = corSegura(anelCor(f) || temaCor(f), '#05d9e8');
+  const cor = corSegura(corDoAnel(f) || corDoTema(f), '#05d9e8');
   const botoes = (chave, opcoes, atual) =>
     `<div class="seg">${opcoes
       .map(([valor, nome]) => {

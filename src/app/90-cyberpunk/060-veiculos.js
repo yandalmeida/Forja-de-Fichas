@@ -72,7 +72,7 @@ function cpVeicPainelVeiculo(token, pode) {
     );
   }
   if (!pode) return '';
-  const perto = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && montPode(token, x));
+  const perto = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && podeMontar(token, x));
   return (
     recarregar +
     (perto.length

@@ -57,8 +57,8 @@ with sync_playwright() as p:
     E(G,"act.tkarte({dataset:{v:'tG'}})");W(G,1200);G.fill('#tk-gq','goblin');W(G,200);G.locator('#tk-gl .tkg:not([hidden]) [data-a=tkarteg]').first.click();W(G,700);ok('trocar a arte de um token do mapa',len(E(G,"MAPA.imgs.tG||''"))>9000)
     # ---- aura de paladino com ficha privada
     E(A,"closeModal();abaDaSessao='mapa';location.hash='sessao';renderSessao()");W(A,1500)
-    E(A,"(()=>{const f=minhaFicha();f.classes=[{c:'paladino',n:10,sk:''}];f.attr.car=18;save(f);const m=sesMembros.find(x=>x.user_id==='ana');m.privada=true;auraPub()})()");W(A,900);au=E(G,"(MAPA.toks.get('tA').dados||{}).aup");ok('aura vai no token sem a ficha',au and au[0]['sv']>=4 and au[0]['r']==3,au)
+    E(A,"(()=>{const f=minhaFicha();f.classes=[{c:'paladino',n:10,sk:''}];f.attr.car=18;save(f);const m=sesMembros.find(x=>x.user_id==='ana');m.privada=true;publicaAuras()})()");W(A,900);au=E(G,"(MAPA.toks.get('tA').dados||{}).aup");ok('aura vai no token sem a ficha',au and au[0]['sv']>=4 and au[0]['r']==3,au)
     r=E(G,"""(()=>{const t=MAPA.toks.get('tA'),b=MAPA.toks.get('tO');const m=sesMembros.find(x=>x.user_id==='ana'),fi=m.ficha;m.ficha=null;m.privada=true;delete fichasEmCache.ana;b.x=t.x+tamanhoDaCelula();b.y=t.y;b.dono='outro';const v=auraSvBonus(b).v,i=[tokAuras(t).length,infoDoToken(t).pv,infoDoToken(t).nome];m.ficha=fi;delete fichasEmCache.ana;return[v,...i]})()""");ok('colega soma a aura sem ver a ficha',r[0]>=4 and r[2] is None,r)
-    E(A,"(()=>{sesMembros.find(x=>x.user_id==='ana').privada=false;auraPub()})()");W(A,600);ok('abriu a ficha: some do token',not E(G,"(MAPA.toks.get('tA').dados||{}).aup"))
+    E(A,"(()=>{sesMembros.find(x=>x.user_id==='ana').privada=false;publicaAuras()})()");W(A,600);ok('abriu a ficha: some do token',not E(G,"(MAPA.toks.get('tA').dados||{}).aup"))
     ok('sem erros de pagina',not errs,errs);print(F);b.close()
 sys.exit(1 if F[1] else 0)

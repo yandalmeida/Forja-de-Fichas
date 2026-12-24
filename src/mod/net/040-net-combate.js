@@ -210,7 +210,7 @@ function mostrarGolpe(rotulo, total, detalhe) {
 
 /* ---------- ataques dos inimigos, rolados pelo app do mestre ---------- */
 async function avisarAlvo(token, aviso) {
-  await moSalva({ id: 'neta' + uid(), tipo: 'neta', dados: { alvo: token.id, u: token.membro || null, ts: Date.now(), ...aviso } });
+  await gravaObjeto({ id: 'neta' + uid(), tipo: 'neta', dados: { alvo: token.id, u: token.membro || null, ts: Date.now(), ...aviso } });
 }
 async function atacarComIce(token, chave) {
   const estado = estadoDo(token);
@@ -330,8 +330,8 @@ function inimigosQueDevemAgir() {
 }
 let sincronizando = false;
 async function sincronizarIniciativa() {
-  if (!SESSAO || !SESSAO.souMestre || sincronizando || typeof iniEnts !== 'function') return;
-  const naFila = iniEnts().filter(e => e.dados && e.dados.net);
+  if (!SESSAO || !SESSAO.souMestre || sincronizando || typeof entradasDaIniciativa !== 'function') return;
+  const naFila = entradasDaIniciativa().filter(e => e.dados && e.dados.net);
   if (!combateLigado()) return;
   const devem = inimigosQueDevemAgir();
   const faltam = devem.filter(x => !OBJETOS_DA_MESA.m.get(x.id));
@@ -341,8 +341,8 @@ async function sincronizarIniciativa() {
   try {
     for (const novo of faltam) {
       /* entra no topo: um número acima da maior iniciativa da fila */
-      const topo = Math.max(0, ...iniEnts().map(e => +e.dados.v || 0));
-      await moSalva({ id: novo.id, tipo: 'ie', dados: { n: novo.n, v: topo + 1, d: 0, tok: null, net: { a: novo.a, k: novo.k } } });
+      const topo = Math.max(0, ...entradasDaIniciativa().map(e => +e.dados.v || 0));
+      await gravaObjeto({ id: novo.id, tipo: 'ie', dados: { n: novo.n, v: topo + 1, d: 0, tok: null, net: { a: novo.a, k: novo.k } } });
       sesPublica({
         label: '⚡ ' + novo.n + ' entrou na iniciativa',
         total: topo + 1,
@@ -353,7 +353,7 @@ async function sincronizarIniciativa() {
     if (sobram.length) {
       const vez = combateLigado().dados.vez;
       if (sobram.some(e => e.id === vez) && typeof iniAvanca === 'function') await iniAvanca(1);
-      await moApaga(sobram.map(e => e.id));
+      await apagaObjetos(sobram.map(e => e.id));
     }
   } finally {
     sincronizando = false;
@@ -440,7 +440,7 @@ async function revelarPeloScanner() {
       p => p.oculto && p.dados && p.dados.netp && scan.v > (+p.dados.netdv || DV_PADRAO_DO_PONTO) && cpMetros(token, p) <= alcanceDoScanner(p.dados.netp)
     );
     for (const ponto of achados) {
-      const r = await tokCols(ponto.id, { oculto: false });
+      const r = await gravaColunasDoToken(ponto.id, { oculto: false });
       if (!(r && r.error)) ponto.oculto = false;
     }
     if (achados.length && typeof mpToksRender === 'function') mpToksRender();
@@ -543,7 +543,7 @@ function vigiar() {
     if (Date.now() - ultimaLimpeza > 60000) {
       ultimaLimpeza = Date.now();
       const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'neta' && o.dados && Date.now() - o.dados.ts > 10 * 60000).map(o => o.id);
-      if (velhos.length) moApaga(velhos);
+      if (velhos.length) apagaObjetos(velhos);
     }
   } else {
     receberGolpes();

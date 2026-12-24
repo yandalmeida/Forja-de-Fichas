@@ -10,7 +10,7 @@ function liderInspirador() {
     return;
   }
   const aliados = [...MAPA.toks.values()]
-    .filter(t => t.id === eu.id || (!opostos(t, eu) && ladoDe(t) !== 'neu' && tokMetros(eu, t) <= 9.01 && tokDePe(t)))
+    .filter(t => t.id === eu.id || (!opostos(t, eu) && ladoDe(t) !== 'neu' && tokMetros(eu, t) <= 9.01 && estaDePe(t)))
     .sort((a, b) => (a.id === eu.id ? -1 : b.id === eu.id ? 1 : tokMetros(eu, a) - tokMetros(eu, b)))
     .slice(0, 6);
   aliados.forEach(t => aplicaDanoDe(eu.id, t.id, valor, 'temp', 'Líder Inspirador', true));

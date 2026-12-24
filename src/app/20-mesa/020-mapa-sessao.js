@@ -3,22 +3,22 @@ const MAPA = {};
 const OBJETOS_DA_MESA = { m: new Map(), off: false, last: 0 };
 const DIARIO = { q: '', id: '', ed: null, tx: new Map(), car: '' },
   ENCONTRO = { sis: '', pcs: null, L: [], q: '', id: '', nome: '' };
-let chatPara = '';
+let destinoDoChat = '';
 function mpReset() {
   MAPA.and = '';
   MAPA.fogB = '';
-  ANDI.clear();
+  andarNoDesfazer.clear();
   LUZ_DINAMICA.mem && LUZ_DINAMICA.mem.clear();
   Object.assign(DIARIO, { q: '', id: '', ed: null, car: '' });
   DIARIO.tx.clear();
   Object.assign(ENCONTRO, { sis: '', pcs: null, L: [], q: '', id: '', nome: '' });
-  chatPara = '';
-  sfxFecha();
-  sfxPara(true);
+  destinoDoChat = '';
+  fechaSons();
+  paraSons(true);
   SONS.prev = [];
   SONS.L = null;
   MAPA.rq = null;
-  mpUnsub();
+  desligaCanal();
   OBJETOS_DA_MESA.m = new Map();
   OBJETOS_DA_MESA.off = false;
   OBJETOS_DA_MESA.last = 0;
@@ -162,7 +162,7 @@ function infoDoToken(t) {
     nome: f2 && d.nome2 ? d.nome2 : nome0,
     nome0,
     img: imgM || (f2 && (MAPA.imgs2[t.id] || (f && f.tokImg2)) ? imagemSegura(MAPA.imgs2[t.id] || f.tokImg2) : img0),
-    cor: t.cor || (f && (anelCor(f) || temaCor(f))) || '#b3263a',
+    cor: t.cor || (f && (corDoAnel(f) || corDoTema(f))) || '#b3263a',
     anel: (f && f.tokAnel) || null,
     pv,
     temp,
@@ -185,7 +185,7 @@ function infoDoToken(t) {
     ...montInfo(t)
   };
 }
-const MP_COND = [
+const CONDICOES = [
   ['amedrontado', '😨', 'Amedrontado'],
   ['agarrado', '✊', 'Agarrado'],
   ['atordoado', '💫', 'Atordoado'],
@@ -206,8 +206,8 @@ const MP_COND = [
   ['morto', '💀', 'Morto']
 ];
 /* condições que a mesa oferece: as do 5e, mais Chocado na mesa de SW5e */
-const condsDoSistema = () => MP_COND.filter(c => c[0] !== 'chocado' || (SESSAO && sesMundo(SESSAO) === 'sw5e'));
-const TAM_OP = [
+const condsDoSistema = () => CONDICOES.filter(c => c[0] !== 'chocado' || (SESSAO && sesMundo(SESSAO) === 'sw5e'));
+const TAMANHOS_DO_TOKEN = [
     [0.5, 'Miúdo'],
     [1, 'Pequeno/Médio'],
     [2, 'Grande'],
@@ -216,9 +216,9 @@ const TAM_OP = [
   ],
   TAM_MIN = 0.2,
   TAM_MAX = 30;
-let TAMX = null; // controle que está em "Personalizado" mesmo com valor igual a uma categoria
+let tamanhoPersonalizado = null; // controle que está em "Personalizado" mesmo com valor igual a uma categoria
 const tamFmt = v => String(Math.round(v * 100) / 100).replace('.', ',');
-const tamNome = v => (TAM_OP.find(x => x[0] === +v) || [0, 'Personalizado (' + tamFmt(+v) + ')'])[1];
+const tamNome = v => (TAMANHOS_DO_TOKEN.find(x => x[0] === +v) || [0, 'Personalizado (' + tamFmt(+v) + ')'])[1];
 const tamDica = v => {
   const m = (SESSAO && MAPA.meta && +gradeDoMapa().m) || 1.5;
   return tamFmt(v) + (v === 1 ? ' quadrado' : ' quadrados') + ' de lado · ' + tamFmt(v * m) + ' m';
@@ -226,11 +226,11 @@ const tamDica = v => {
 /* pre = opção vazia do começo ([valor, rótulo]); chave = lembra a escolha quando a tela é refeita */
 function seletorDeTamanho(at, val, pre, chave) {
   const v = +val || 0,
-    cust = v > 0 && (!TAM_OP.some(x => x[0] === v) || (!!chave && TAMX === chave));
+    cust = v > 0 && (!TAMANHOS_DO_TOKEN.some(x => x[0] === v) || (!!chave && tamanhoPersonalizado === chave));
   return (
     `<select ${at} data-tams="${esc(chave || '')}">` +
     (pre ? `<option value="${pre[0]}"${!v ? ' selected' : ''}>${pre[1]}</option>` : '') +
-    TAM_OP.map(([k, n]) => `<option value="${k}"${!cust && v === k ? ' selected' : ''}>${n}</option>`).join('') +
+    TAMANHOS_DO_TOKEN.map(([k, n]) => `<option value="${k}"${!cust && v === k ? ' selected' : ''}>${n}</option>`).join('') +
     `<option` +
     ` data-cust value="${v || 1}"${cust ? ' selected' : ''}>Personalizado…</option>` +
     `</select>`
@@ -238,7 +238,7 @@ function seletorDeTamanho(at, val, pre, chave) {
 }
 function caixaDeTamanho(val, chave) {
   const v = +val || 1,
-    cust = +val > 0 && (!TAM_OP.some(x => x[0] === v) || (!!chave && TAMX === chave));
+    cust = +val > 0 && (!TAMANHOS_DO_TOKEN.some(x => x[0] === v) || (!!chave && tamanhoPersonalizado === chave));
   return (
     `<div class="tamx"${cust ? '' : ' hidden'}><input type="range" data-tamn min="${TAM_MIN}" max="${Math.max(8, Math.min(TAM_MAX, v))}"` +
     ` step="0.1" value="${v}" aria-label="Tamanho livre">` +

@@ -238,7 +238,7 @@ async function entraNaMesa(anuncioId) {
     return desenhaHub();
   }
   closeModal();
-  sesLista = null; // a mesa nova entra na lista de Suas mesas
+  minhasMesas = null; // a mesa nova entra na lista de Suas mesas
   await carregaMesa();
   act.sesvolta({ dataset: { v: resposta.data.id } });
 }

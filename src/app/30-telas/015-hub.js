@@ -33,7 +33,7 @@ function soltaCliqueGuardado() {
 /* telas que o visitante pode abrir: a apresentação, as novidades e a lista de mesas quando veio de um convite (#sessao/CÓDIGO) */
 function telaDoVisitante(tela) {
   if (!visitante || tela === 'entrada' || tela === 'novidades') return tela;
-  if (tela === 'sessoes' && sesCodIn) return tela;
+  if (tela === 'sessoes' && codigoDoConvite) return tela;
   return 'entrada';
 }
 

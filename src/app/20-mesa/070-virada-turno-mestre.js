@@ -1,5 +1,5 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
-const entToks = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)) : []);
+const tokensDaEntrada = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)) : []);
 let CONCA = null;
 function concMudou(f) {
   if (!SESSAO || !f || ehCpr(f)) return;
@@ -20,7 +20,7 @@ function concMudou(f) {
 const ladoBase = t => (t.dados || {}).lado || (t.membro || (t.dono && SESSAO.mestre && t.dono !== SESSAO.mestre) ? 'ali' : 'ini');
 /* combate só entre jogadores = cada um por si. O mestre pode forçar ou desligar (cfg.pvp) */
 const pvpAuto = () => {
-  const T = iniEnts().flatMap(entToks);
+  const T = entradasDaIniciativa().flatMap(tokensDaEntrada);
   return T.length > 1 && T.every(t => ladoBase(t) === 'ali');
 };
 function pvpOn() {
@@ -60,7 +60,7 @@ const jogoDePes = f => !!f && (f.classes || []).some(x => x.c === 'ladino' && /e
 /* quem ganha ataque de oportunidade se t for de (x0,y0) até (x1,y1) */
 const armaHaste = (w, f) => {
   if (!w || w.flag === 'r' || w.ativa === false) return false;
-  const n = baseArma(w) || w.nome || '',
+  const n = armaBase(w) || w.nome || '',
     p = w.props || [];
   return (
     /^(bord[ãa]o|lan[çc]a$|alabarda|glaive|pique)/i.test(n) ||
@@ -68,7 +68,7 @@ const armaHaste = (w, f) => {
   );
 };
 const muDe = t => ((t && t.dados) || {}).mu || {};
-const tokDeMon = id => (SESSAO && MAPA.toks && String(id || '').startsWith('tk_') ? MAPA.toks.get(String(id).slice(3)) || null : null);
+const tokenDoMonstro = id => (SESSAO && MAPA.toks && String(id || '').startsWith('tk_') ? MAPA.toks.get(String(id).slice(3)) || null : null);
 function usosDoMonstro(x) {
   const n = String((x && x.n) || ''),
     r = n.match(/recarga (\d)/i),
@@ -76,7 +76,7 @@ function usosDoMonstro(x) {
   return { rec: r ? +r[1] : 0, dia: d ? +d[1] : /recarrega após/i.test(n) ? 1 : 0 };
 }
 function monSelo(h, g, i) {
-  const t = tokDeMon(h.id);
+  const t = tokenDoMonstro(h.id);
   if (!t || !podeMexerNoToken(t)) return '';
   const x = (h[g] || [])[i],
     u = usosDoMonstro(x),

@@ -47,7 +47,7 @@ const TEXTOS_SW = {
   mon: ['🤖', 'Crie um inimigo', 'Monte do zero ou copie um do bestiário do SW5e. Na mesa, ele vira token com ficha, ataques e iniciativa.']
 };
 function tiposDoModo() {
-  const sw = modoSis() === 'sw5e';
+  const sw = modoDoSite() === 'sw5e';
   for (const k in NOMES_DND) TIPOS[k] = sw && NOMES_SW[k] ? NOMES_SW[k] : NOMES_DND[k];
   for (const k in TEXTOS_DND) TEXTOS_DOS_TIPOS[k] = sw && TEXTOS_SW[k] ? TEXTOS_SW[k] : TEXTOS_DND[k];
 }

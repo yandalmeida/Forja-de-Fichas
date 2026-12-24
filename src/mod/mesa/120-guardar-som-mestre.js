@@ -167,7 +167,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'sfx-q') {
     SONS.q = t.value;
-    sfxPinta();
+    desenhaSons();
   } else if (t.id === 'sfx-v') {
     SONS.vol = +t.value;
     sfxGrava('sfxVol', SONS.vol);
@@ -239,7 +239,7 @@ function somVolAplica() {
   } catch (e) {}
 }
 async function somAplica() {
-  sfxLoops();
+  tocaContinuos();
   const o = objetoDeAmbiente('som'),
     d = o && o.dados,
     tr = d && d.play && (d.lista || [])[+d.i || 0],
@@ -438,7 +438,7 @@ function relHTML() {
 function relGrava(min, extra) {
   const r = objetoDeAmbiente('rel'),
     d = { ...((r && r.dados) || { meses: MESES_PAD, dm: 30, ano: 1 }), min: Math.max(0, min), ...(extra || {}) };
-  return moSalva({ id: 'rel-' + SESSAO.id, tipo: 'rel', dados: d });
+  return gravaObjeto({ id: 'rel-' + SESSAO.id, tipo: 'rel', dados: d });
 }
 /* Descanso do grupo: o mestre adianta o relógio (1 h ou 8 h) e deixa um pedido no próprio relógio (dados.desc);
    cada jogador vê o pedido uma vez e escolhe aplicar o descanso na ficha (descansoDoGrupoConfere, a cada atualização) */
@@ -957,8 +957,8 @@ function snapP(w) {
 function murDown(w) {
   const f = MAPA.murF || 'parede';
   if (f === 'luz') {
-    obGrava('luz', () =>
-      moSalva({ id: 'lz' + uid(), tipo: 'luz', oculto: false, dados: { x: Math.round(w.x), y: Math.round(w.y), r: +MAPA.luzR || 6, r2: +MAPA.luzR2 || 6 } })
+    anotaDesfazer('luz', () =>
+      gravaObjeto({ id: 'lz' + uid(), tipo: 'luz', oculto: false, dados: { x: Math.round(w.x), y: Math.round(w.y), r: +MAPA.luzR || 6, r2: +MAPA.luzR2 || 6 } })
     );
     return;
   }
@@ -984,14 +984,14 @@ function murUp() {
       const P = last.dados.pts,
         e = P[P.length - 1];
       if (Math.hypot(e[0] - d.a[0], e[1] - d.a[1]) < c * 0.3) {
-        obGrava('parede', () => moSalva({ ...last, dados: { ...last.dados, pts: [...P, d.b] } }));
+        anotaDesfazer('parede', () => gravaObjeto({ ...last, dados: { ...last.dados, pts: [...P, d.b] } }));
         return;
       }
     }
     const id = 'mu' + uid();
     MAPA.murLast = id;
-    obGrava('parede', () => moSalva({ id, tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b] } }));
-  } else obGrava('porta', () => moSalva({ id: 'po' + uid(), tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b], porta: true, aberta: false } }));
+    anotaDesfazer('parede', () => gravaObjeto({ id, tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b] } }));
+  } else anotaDesfazer('porta', () => gravaObjeto({ id: 'po' + uid(), tipo: 'muro', oculto: false, dados: { pts: [d.a, d.b], porta: true, aberta: false } }));
 }
 function murApagaEm(w) {
   const z = MAPA.vw.z || 1,
@@ -1000,7 +1000,7 @@ function murApagaEm(w) {
     .filter(l => Math.hypot(l.dados.x - w.x, l.dados.y - w.y) < th + 4)
     .map(o => o.id);
   if (L.length) {
-    obGrava('luz apagada', () => moApaga(L));
+    anotaDesfazer('luz apagada', () => apagaObjetos(L));
     return;
   }
   let best = null,
@@ -1015,7 +1015,7 @@ function murApagaEm(w) {
       }
     }
   });
-  if (best) obGrava(best.dados.porta ? 'porta apagada' : 'parede apagada', () => moApaga(best.id));
+  if (best) anotaDesfazer(best.dados.porta ? 'porta apagada' : 'parede apagada', () => apagaObjetos(best.id));
 }
 function mpMurBoxHTML() {
   const f = MAPA.murF || 'parede',
@@ -1053,7 +1053,7 @@ function mpMurBoxHTML() {
     (`<input type="checkbox" data-a="dinver"${MAPA.dinVerJog ? ' checked' : ''} style="width:18px;min-height:18px"> Ver como os jogadores</label>
 ` +
       ` <span style="flex:1">`) +
-    `</span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
+    `</span><button class="btn sm ghost" data-a="obvolta"${objetosParaDesfazer().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
     `<button class="btn sm ghost" data-a="murlimpa">Apagar tudo</button><button class="btn sm pri" data-a="mpmur">Pronto</button>` +
     (`</div>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Arraste para traçar paredes (começar no fim da última continua a mesma` +
@@ -1088,9 +1088,9 @@ function alvoNomes() {
     .filter(Boolean)
     .map(t => infoDoToken(t).nome);
 }
-function alvoSet(ids) {
+function marcaAlvos(ids) {
   MAPA.alvos = new Set(ids.filter(id => MAPA.toks.has(id)));
-  mandaParaMesa('alvo', { u: usuarioLogado.id, n: sesNick(), ids: [...MAPA.alvos] });
+  mandaParaMesa('alvo', { u: usuarioLogado.id, n: meuApelido(), ids: [...MAPA.alvos] });
   mpToksRender();
   renderSessaoBar();
 }
@@ -1140,7 +1140,7 @@ const defGuarda = () => {
   if (defesaNova && $('#dn-n')) defesaNova.n = $('#dn-n').value;
 };
 /* magias com tipo à escolha: pergunta antes de gastar; as aleatórias sorteiam */
-function mpFloat(tid, txt, cor) {
+function numeroFlutuante(tid, txt, cor) {
   const t = MAPA.toks.get(tid),
     fx = $('#mapaFx');
   if (!t || !fx) return;
@@ -1156,7 +1156,7 @@ function concTesta(t, dano) {
   if (!(d.cond || []).includes('concentrando') || dano <= 0) return null;
   const dc = Math.min(regraDe(t) === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
   const mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
-    V = vanTeste(t, 'sv', 'con'),
+    V = vantagemNoTeste(t, 'sv', 'con'),
     mod = (mon ? salvaguardaDoMonstro(mon, 'con') : 0) + V.pen + rolaDadosExtras(V.dd).v,
     vm = juntaVantagem(V),
     n1 = sorteiaFace(20),

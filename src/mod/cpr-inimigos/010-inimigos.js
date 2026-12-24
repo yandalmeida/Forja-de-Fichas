@@ -155,7 +155,7 @@ function encontrosHTML() {
 }
 /* põe no mapa os modelos dados, em fileiras de 4 a partir do centro da tela */
 async function porNoMapa(modelosParaPor, escondidos) {
-  const centro = mpCentro();
+  const centro = centroDaTela();
   const celula = tamanhoDaCelula();
   const apelidos = [...APELIDOS].sort(() => Math.random() - 0.5);
   let feitos = 0;
@@ -298,7 +298,7 @@ async function salvarToken(idDoToken) {
   });
   await mpDadosSalva(token, mudanca);
   if (valores.nome && valores.nome !== token.nome) {
-    const r = await tokCols(token.id, { nome: valores.nome });
+    const r = await gravaColunasDoToken(token.id, { nome: valores.nome });
     if (!(r && r.error)) token.nome = valores.nome;
     if (typeof mpToksRender === 'function') mpToksRender();
   }

@@ -1,5 +1,5 @@
 const munNome = w => {
-  const b = baseArma(w) || '';
+  const b = armaBase(w) || '';
   return /arco/i.test(b)
     ? ['Flechas', 20]
     : /besta/i.test(b)
@@ -29,7 +29,7 @@ function munPrepara(x) {
 /* aviso quando acabou; true = pode atirar */
 function munModalHTML(f, i) {
   const w = f.armas[i],
-    cur_ = munItem(f, w),
+    cur_ = itemDeMunicao(f, w),
     [nm, qt] = munNome(w),
     I = (f.itens || []).map((x, k) => [x, k]),
     A_ = I.filter(([x]) => munPareceItem(x)),

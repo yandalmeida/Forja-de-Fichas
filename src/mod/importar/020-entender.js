@@ -978,7 +978,7 @@ function pdfTela() {
     au = k => (O.dv.has(k) ? ' piq' : ''),
     S = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
     B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES,
-    op = (L, v) => `<option value="">— escolher —</option>` + optsSelo(L, v, F),
+    op = (L, v) => `<option value="">— escolher —</option>` + opcoesComSelo(L, v, F),
     falta = [!O.classes.length && 'a classe', !O.especie && 'a espécie'].filter(Boolean),
     sc = document.querySelector('#modalroot .pimp'),
     y = (sc && sc.scrollTop) || 0;
@@ -1172,7 +1172,7 @@ function piAfina(f, O) {
     if (x) {
       const q = () => {
           const z = new Set();
-          defFicha(f).forEach(d => d.on && d.t.forEach(k => z.add(d.tp + k)));
+          defesasDaFicha(f).forEach(d => d.on && d.t.forEach(k => z.add(d.tp + k)));
           return z.size + Object.keys(condImuFicha({ ...f, id: uid() })).length;
         },
         a = q();
@@ -1493,10 +1493,12 @@ document.addEventListener('change', e => {
     }
     if (!(v === '2014' ? PHB_2014.BGS : ANTECEDENTES)[O.bg]) O.bg = '';
     O.classes.forEach(x => {
-      const b = x.sk && skBase(x.sk, v !== '2014');
+      const b = x.sk && subclasseSemPacote(x.sk, v !== '2014');
       x.sk = b
         ? Object.keys(REGRAS_DND.SUB[x.c]).find(
-            k => pacoteLiberado({ sis: v, packs: Object.keys(PACKS).filter(z => !/14$/.test(z)) }, REGRAS_DND.SUB[x.c][k]) && skBase(k, v === '2014') === b
+            k =>
+              pacoteLiberado({ sis: v, packs: Object.keys(PACKS).filter(z => !/14$/.test(z)) }, REGRAS_DND.SUB[x.c][k]) &&
+              subclasseSemPacote(k, v === '2014') === b
           ) || piSub(x.c, x.tx || '', v)
         : piSub(x.c, x.tx || '', v);
     });

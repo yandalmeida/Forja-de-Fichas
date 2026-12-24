@@ -2,8 +2,8 @@
 Object.assign(act, {
   dado(b) {
     const v = b.dataset.v;
-    if (v === '20') rollD20('d20', 0);
-    else rollFree(/d/.test(v) ? v : 'd' + v, /d/.test(v) ? v : '1d' + v);
+    if (v === '20') rolaD20('d20', 0);
+    else rolaLivre(/d/.test(v) ? v : 'd' + v, /d/.test(v) ? v : '1d' + v);
   },
   dano() {
     const p = pendingDmg;
@@ -21,7 +21,7 @@ Object.assign(act, {
     }
     if (!p.kind) COMBATE.pend = null;
     if (p.gasta || p.off) {
-      gastaDX(p.gasta);
+      gastaDanoExtra(p.gasta);
       offDX(p.off);
       p.gasta = p.off = null;
     }
@@ -47,7 +47,7 @@ Object.assign(act, {
     if (SESSAO && p.alvos && p.alvos.length) {
       try {
         const mis = p.misto && p.misto.length,
-          PT = p.partes && p.partes.length ? p.partes : partesDe(p.expr, p.tipo),
+          PT = p.partes && p.partes.length ? p.partes : partesDoDano(p.expr, p.tipo),
           rola1 = c => {
             const q = rolaPartes(PT, c, p.fl, p.minArma);
             if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = p.tipo || '';
@@ -70,27 +70,27 @@ Object.assign(act, {
               if (p.atq[id]) Object.assign(p.atq[id], { vn: rk.norm, vt: rk.total });
             });
         }
-        MAPA.dnPend = { alvos: p.alvos, atq: p.atq || null, v: r.total, vs, tps, cr: mis ? p.misto : !!p.crit, tipo: r.tipo, de: p.de || sesNick() };
+        MAPA.dnPend = { alvos: p.alvos, atq: p.atq || null, v: r.total, vs, tps, cr: mis ? p.misto : !!p.crit, tipo: r.tipo, de: p.de || meuApelido() };
         show({
           label: p.label + (p.crit && !mis ? ' · crítico!' : ''),
           total: r.total,
           det:
             r.det +
             (rc ? '<br>Crítico em ' + p.misto.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') + ': <b>' + rc.total + '</b> · ' + rc.det : '') +
-            (r.tipo ? ' · ' + esc(tipoTx(r.tipo)) : ''),
+            (r.tipo ? ' · ' + esc(textoDoTipoDeDano(r.tipo)) : ''),
           nat: r.nat,
           critDmg: p.crit,
           aplica: true
         });
       } catch (e) {
-        rollFree(p.label, p.expr, p.crit);
+        rolaLivre(p.label, p.expr, p.crit);
       }
       return;
     }
-    rollFree(p.label, p.expr, p.crit);
+    rolaLivre(p.label, p.expr, p.crit);
   },
   fechatoast() {
-    clearTimeout(toastT);
+    clearTimeout(relogioDoAviso);
     $('#toast').classList.remove('show');
   },
   sitliga(b) {
@@ -146,9 +146,9 @@ Object.assign(act, {
     if (!x) return;
     COMBATE.sitE = null;
     closeModal();
-    gastaDX([{ res: x.d.gastaAtk }]);
+    gastaDanoExtra([{ res: x.d.gastaAtk }]);
     let v = x.d.hit || 0;
-    if (x.d.hitD) v += rollExpr(x.d.hitD).total;
+    if (x.d.hitD) v += rolaExpressao(x.d.hitD).total;
     E_.refaz(v, x.d.n + ' ' + comSinal(v));
   },
   dxtog(b) {
@@ -223,7 +223,7 @@ Object.assign(act, {
       if (Object.values(P).includes(c) || e !== c < 10) criacaoAberta.cab = P[b.dataset.v];
       criacaoAberta.tp = e ? 'escudo' : 'armadura';
     }
-    ieRe();
+    redesenhaEditor();
   },
   eqprop(b) {
     const k = b.dataset.v,
@@ -315,7 +315,7 @@ Object.assign(act, {
       const x = f.defesa[i];
       Object.assign(x, o);
       if (!x.sintReq) x.sint = false;
-      syncDef(f);
+      sincronizaDefesa(f);
     });
   },
   novafeat(b) {
@@ -339,8 +339,8 @@ Object.assign(act, {
     feAcervoModal(g ? g.value : b.dataset.v || '');
   },
   feusa(b) {
-    const x = FAC.L[+b.dataset.v],
-      g = FAC.g;
+    const x = filtroDoAcervo.L[+b.dataset.v],
+      g = filtroDoAcervo.g;
     edtModal('feat', -1, g, { n: x.n, t: x.t, ...(/^[cs]:/.test(g) ? {} : { nv: '' }), ...(g ? {} : { de: x.o }) });
   },
   resrem() {
@@ -372,37 +372,37 @@ Object.assign(act, {
       if (v) PERFIL.tema[k] = v;
       else delete PERFIL.tema[k];
     }
-    PFsalva();
+    guardaPerfil();
     renderConta();
   },
   pftema(b) {
     const t = TEMAS[+b.dataset.v][1],
       f = (PERFIL.tema || {}).fonte;
     PERFIL.tema = { ...t, ...(f ? { fonte: f } : {}) };
-    PFsalva();
+    guardaPerfil();
     renderConta();
   },
   pftog(b) {
     const k = b.dataset.k,
       l = b.getAttribute('aria-pressed') !== 'true';
     PERFIL.ef = { ...(PERFIL.ef || {}), [k]: l };
-    PFsalva();
+    guardaPerfil();
     renderConta();
   },
   pfreset() {
     delete PERFIL.tema;
     delete PERFIL.texto;
     delete PERFIL.tam;
-    PFsalva();
+    guardaPerfil();
     renderConta();
   },
   pffotorm() {
     delete PERFIL.foto;
-    PFsalva();
+    guardaPerfil();
     renderConta();
   },
   lgmodo(b) {
-    lgModo = b.dataset.v;
+    modoDoLogin = b.dataset.v;
     loginTela();
   },
   semconta() {
@@ -456,7 +456,7 @@ Object.assign(act, {
     const t = tokDaFicha(),
       e = t && efeitosDoToken(t).find(x => x.bi);
     if (!e || !INSP_ULT) return;
-    const r = rollExpr('1' + e.bi),
+    const r = rolaExpressao('1' + e.bi),
       U = INSP_ULT;
     INSP_ULT = null;
     tiraEfeito(t.id, [e.id]);
@@ -470,7 +470,7 @@ Object.assign(act, {
       if (!x) return;
       const key = x.t === 'armadura' ? 'defArm' : 'defEsc';
       f[key] = f[key] === x.id ? '' : x.id;
-      syncDef(f);
+      sincronizaDefesa(f);
     });
   },
   defrm(b) {
@@ -478,13 +478,13 @@ Object.assign(act, {
       const x = f.defesa.splice(+b.dataset.v, 1)[0];
       if (x && x.id === f.defArm) f.defArm = '';
       if (x && x.id === f.defEsc) f.defEsc = '';
-      syncDef(f);
+      sincronizaDefesa(f);
     });
   },
   defedit(b) {
     const f = fichaAberta(),
       x = f.defesa[+b.dataset.v];
-    if (x) eqAbre(eqDef(x, +b.dataset.v));
+    if (x) abreEditorDeItem(eqDef(x, +b.dataset.v));
   },
   armativa(b) {
     mudaFicha(f => {
@@ -496,14 +496,14 @@ Object.assign(act, {
     const f = fichaAberta(),
       i = +b.dataset.v,
       w = f.armas[i];
-    if (w) eqAbre(eqArma(w, 'edit', i));
+    if (w) abreEditorDeItem(eqArma(w, 'edit', i));
   },
   eqsint(b) {
     const f = fichaAberta(),
       arr = b.dataset.t === 'w' ? f.armas : f.defesa,
       x = arr[+b.dataset.v];
     if (!x) return;
-    if (!x.sint && nSint(f) >= 3) {
+    if (!x.sint && itensSintonizados(f) >= 3) {
       show({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
       return;
     }
@@ -524,7 +524,7 @@ Object.assign(act, {
   itsint(b) {
     const f = fichaAberta(),
       x = f.itens[+b.dataset.v];
-    if (!x.sint && nSint(f) >= 3) {
+    if (!x.sint && itensSintonizados(f) >= 3) {
       show({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
       return;
     }
@@ -547,7 +547,7 @@ Object.assign(act, {
     });
     const cd = d.cd ? ` · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[d.cd.split(' ')[0]]]} CD ${d.cd.split(' ')[1]}` : '';
     if (d.dano) {
-      const r = rollExpr(d.dano);
+      const r = rolaExpressao(d.dano);
       show({ label: x.n + cd, total: r.total, det: r.det + (d.cd ? ` · metade: ${Math.floor(r.total / 2)}` : '') });
     } else show({ label: x.n, total: d.cd ? 'CD ' + d.cd.split(' ')[1] : '✦', det: esc(d.r) });
   },
@@ -556,7 +556,7 @@ Object.assign(act, {
       i = +b.dataset.v,
       x = f.itens[i],
       d = TALENTOS_E_ITENS.I[x.k];
-    const r = rollExpr(d.uso);
+    const r = rolaExpressao(d.uso);
     mudaFicha(f => {
       f.pv.atual = Math.min(calc(f).pv, f.pv.atual + r.total);
       if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
@@ -930,7 +930,7 @@ Object.assign(act, {
     }
   },
   fhvolta(b) {
-    fhVolta(b.dataset.v);
+    desfazNaFicha(b.dataset.v);
   },
   munlig(b) {
     const f = fichaAberta(),
@@ -1003,8 +1003,8 @@ Object.assign(act, {
     p.nl = p.nl ? 0 : 1;
     b.setAttribute('aria-pressed', !!p.nl);
     b.textContent = (p.nl ? '✓ ' : '') + 'Não letal';
-    clearTimeout(toastT);
-    toastT = setTimeout(() => $('#toast').classList.remove('show'), 12000);
+    clearTimeout(relogioDoAviso);
+    relogioDoAviso = setTimeout(() => $('#toast').classList.remove('show'), 12000);
   },
   ignres(b) {
     const p = MAPA.dnPend;
@@ -1012,8 +1012,8 @@ Object.assign(act, {
     p.ig = p.ig ? '' : '*';
     b.setAttribute('aria-pressed', !!p.ig);
     b.textContent = (p.ig ? '✓ ' : '') + 'Ignorar resistência';
-    clearTimeout(toastT);
-    toastT = setTimeout(() => $('#toast').classList.remove('show'), 12000);
+    clearTimeout(relogioDoAviso);
+    relogioDoAviso = setTimeout(() => $('#toast').classList.remove('show'), 12000);
   },
   aplicadano(b) {
     const p = MAPA.dnPend;
@@ -1080,17 +1080,17 @@ Object.assign(act, {
   },
   iefecha() {
     if (criacaoAberta && criacaoAberta.tipo === 'eq') EQR = null;
-    else IER = null;
+    else refDoEditor = null;
     criacaoAberta = null;
     closeModal();
   },
   ietipo(b) {
     criacaoAberta.tp = b.dataset.v;
-    ieRe();
+    redesenhaEditor();
   },
   ierar(b) {
     criacaoAberta.rar = b.dataset.v;
-    ieRe();
+    redesenhaEditor();
   },
   iemag(b) {
     const v = +b.dataset.v;
@@ -1099,11 +1099,11 @@ Object.assign(act, {
       criacaoAberta.bd = v;
       criacaoAberta._sep = false;
     }
-    ieRe();
+    redesenhaEditor();
   },
   iesep() {
     criacaoAberta._sep = true;
-    ieRe('#ie-bt');
+    redesenhaEditor('#ie-bt');
   },
   iemais(b) {
     const i = $('#ie-' + b.dataset.k),
@@ -1115,18 +1115,18 @@ Object.assign(act, {
   iebadd(b) {
     const k = b.dataset.k,
       h = criacaoAberta;
-    IEB.add(k);
+    bonusAbertos.add(k);
     if (k === 'setA') {
       h.setA = h.setA || 'for';
       h.setV = +h.setV || 19;
     } else if (k !== 'dres' && k !== 'dimu') h[k] = +h[k] || 1;
-    ieRe('#ie-' + k);
+    redesenhaEditor('#ie-' + k);
   },
   iebrm(b) {
     const k = b.dataset.k;
-    IEB.delete(k);
+    bonusAbertos.delete(k);
     criacaoAberta[k] = k === 'dres' || k === 'dimu' || k === 'setA' ? '' : 0;
-    ieRe(`[data-a=iebadd][data-k=${k}]`);
+    redesenhaEditor(`[data-a=iebadd][data-k=${k}]`);
   },
   iesalva() {
     const naF = criacaoAberta._f && !CRIACOES[criacaoAberta.id],
@@ -1136,7 +1136,7 @@ Object.assign(act, {
     persistHB();
     injectHB();
     if (typeof enviaCriacao === 'function') enviaCriacao(o.id);
-    IER = null;
+    refDoEditor = null;
     criacaoAberta = null;
     closeModal();
     if (!naF) {
@@ -1153,7 +1153,7 @@ Object.assign(act, {
       addItem(f, 'hb_' + o.id);
       {
         const it = f.itens[f.itens.length - 1];
-        if (it && o.sint && nSint(f) < 3) {
+        if (it && o.sint && itensSintonizados(f) < 3) {
           it.sint = true;
           it.eq = true;
         } else if (it && !o.sint && (o.pw.length || (TALENTOS_E_ITENS.I['hb_' + o.id] || {}).fx)) it.eq = true;

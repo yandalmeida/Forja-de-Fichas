@@ -21,7 +21,7 @@ function desfaz(msg, fn, ms, bt) {
       }
     };
     fn = refazerPendente.fn;
-    if (typeof hzPinta === 'function') hzPinta();
+    if (typeof desenhaDesfazer === 'function') desenhaDesfazer();
   }
   let el = $('#undoBar');
   if (!el) {

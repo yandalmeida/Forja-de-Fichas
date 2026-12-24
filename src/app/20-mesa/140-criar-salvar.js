@@ -412,7 +412,7 @@ function tkaURL(ic, cor, cena, S_ = 256) {
     return null;
   }
 }
-const tkGenDe = (x, S_) => (x ? tkaURL(x[2], x[4], x[5], S_) : null),
+const imagemGenerica = (x, S_) => (x ? tkaURL(x[2], x[4], x[5], S_) : null),
   tkGenN = n => TOKENS_GENERICOS.find(x => x[1] === n);
 /* monstros: primeiro pelo nome, depois pelo tipo; dragões saem na cor deles */
 const TKA_MON = [
@@ -565,13 +565,13 @@ function arteDoMonstro(m, S_) {
   let x = q && tkGenN(q[1]);
   if (x && x[1] === 'Dragão') {
     const c = TKA_DRAG.find(([r]) => r.test(n));
-    return c ? tkaURL(x[2], c[1], c[2], S_) : tkGenDe(x, S_);
+    return c ? tkaURL(x[2], c[1], c[2], S_) : imagemGenerica(x, S_);
   }
   if (!x) {
     const k = Object.keys(TKA_TIPO).find(k => t.includes(k));
     x = tkGenN(TKA_TIPO[k] || 'Homem-fera');
   }
-  return tkGenDe(x, S_);
+  return imagemGenerica(x, S_);
 }
 /* as miniaturas são desenhadas aos poucos, só quando a grade está aberta */
 function tkGenHTML() {

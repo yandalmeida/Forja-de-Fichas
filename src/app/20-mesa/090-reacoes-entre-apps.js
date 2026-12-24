@@ -1,4 +1,4 @@
-const reaModo = (f, n) => ((f && f.reaM) || {})[String(n).replace(/ (no ataque|no dano|com espaço.*|sem espaço)$/, '')] || '';
+const modoDaReacao = (f, n) => ((f && f.reaM) || {})[String(n).replace(/ (no ataque|no dano|com espaço.*|sem espaço)$/, '')] || '';
 const REA_PERG = /^(Retaliação|Contra-ataque|Sentinela|Ataque Reativo|Matador de Magos)$/;
 const reaSel = (n, v) =>
   `<select data-ream="${esc(n)}" aria-label="Próximas vezes: ${esc(n)}">` +
@@ -6,12 +6,12 @@ const reaSel = (n, v) =>
     .map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`)
     .join('') +
   `</select>`;
-async function cmGate(t, nome, nv, go, perde, prof, raiz) {
+async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
   prof = prof || 0;
   let L = [];
   try {
     if (SESSAO && t && +nv > 0 && prof < 3 && regraLigada('aju') && economiaLigada(t))
-      L = [...MAPA.toks.values()].filter(E => cmPode(E, t, raiz || t.id) && cmOpc(E).length);
+      L = [...MAPA.toks.values()].filter(E => podeContramagica(E, t, raiz || t.id) && opcoesDeContramagica(E).length);
   } catch (e) {
     L = [];
   }
@@ -38,7 +38,7 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
     det = r.det;
     if (r.t != null) tot = r.t;
   } else {
-    const V = vanTeste(t, 'sv', 'con'),
+    const V = vantagemNoTeste(t, 'sv', 'con'),
       D = rolaDadosExtras(V.dd),
       m = juntaVantagem(V),
       a = sorteiaFace(20),
@@ -97,7 +97,7 @@ function ajOpc(E, t, it) {
     });
   };
   const red = ex => v => {
-    const r = rollExpr(ex);
+    const r = rolaExpressao(ex);
     return { v: Math.max(0, v - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
   };
   const semCr = v => (q && q.vt > 0 && q.vn != null ? Math.min(v, Math.floor((v * q.vn) / q.vt)) : v);
@@ -119,7 +119,7 @@ function ajOpc(E, t, it) {
   const atq = q && ca != null,
     podeD = atq && q.m !== -1,
     D_ = 'o atacante rola de novo e vale o menor',
-    L = feitosDe(f),
+    L = opcoesDeFeitico(f),
     tl = (k, n, tx) => {
       if (temTalento(f, k) && !L.some(x => new RegExp('(^|[:·] ?)' + n + '$', 'i').test(x.n))) L.push({ n, t: tx, l: lv });
     };
@@ -128,9 +128,9 @@ function ajOpc(E, t, it) {
   L.forEach(x => {
     const n = String(x.n || ''),
       l = +x.l || 1;
-    if (!eu && /(^|[:·] ?)Interceptação$/i.test(n) && q && (usaEsc(f) || (f.armas || []).some(w => w.ativa !== false)))
+    if (!eu && /(^|[:·] ?)Interceptação$/i.test(n) && q && (usaEscudo(f) || (f.armas || []).some(w => w.ativa !== false)))
       poe('Interceptação', 1.5, 'reduz 1d10' + comSinal(c.pb), red('1d10' + comSinal(c.pb)));
-    else if (!eu && /(^|[:·] ?)Proteção$/i.test(n) && /escudo/i.test(x.t) && podeD && usaEsc(f))
+    else if (!eu && /(^|[:·] ?)Proteção$/i.test(n) && /escudo/i.test(x.t) && podeD && usaEscudo(f))
       poe('Proteção', 1.5, D_, dis(), { x: { prot: f.sis !== '2014' } });
     else if (!eu && /^Escudo Espiritual$/i.test(n) && (f.dmgX || {}).furia) {
       const e = (l >= 14 ? 4 : l >= 10 ? 3 : 2) + 'd6';
@@ -201,7 +201,7 @@ function ajOpc(E, t, it) {
         x: { toma: 1 }
       });
   });
-  return O.filter(o => reaModo(f, o.n) !== 'n');
+  return O.filter(o => modoDaReacao(f, o.n) !== 'n');
 }
 const MMC = new Map();
 function monMagias(m) {
@@ -253,7 +253,7 @@ function monMagias(m) {
 const monMgUso = (t, x) => +(muDe(t).dia || {})['mg.' + x.k] || 0,
   monMgLivre = (t, x) => !x.max || monMgUso(t, x) < x.max;
 function monMgHTML(h) {
-  const t = tokDeMon(h.id);
+  const t = tokenDoMonstro(h.id);
   if (!t || !podeMexerNoToken(t)) return '';
   const G = monMagias(h);
   if (!G || !G.L.length) return '';

@@ -1,6 +1,6 @@
 /* Editores das criações: modelo de cada tipo, espécie e o editor geral (renderHbe) */
 function criacaoNova(t) {
-  const sw = modoSis() === 'sw5e';
+  const sw = modoDoSite() === 'sw5e';
   const b = { id: uid(), tipo: t, nome: '', ...(sw && !TIPOS_DE_TODOS_OS_MUNDOS.includes(t) ? { mundo: 'sw5e' } : {}) };
   if (t === 'sub') Object.assign(b, { classe: 'guerreiro', feats: [{ nv: 3, n: '', t: '' }], rs: [] });
   if (t === 'tal') Object.assign(b, { cat: 'geral', a: [], ini: false, pvn: 0, desl: 0, ca: 0, r: '' });

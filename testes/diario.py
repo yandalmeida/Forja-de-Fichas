@@ -37,11 +37,11 @@ with sync_playwright() as p:
     ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
     # combate: Lia 20, Orc 10, Goblin 5
-    E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
-    W(700);E(G,"iniAvanca&&moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
+    E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
+    W(700);E(G,"iniAvanca&&gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
     # rolagens previsiveis: cada d20 sai de uma fila; o resto dos dados sai 3
     E(P,"window._fila=[];window._dado=crypto.getRandomValues.bind(crypto)");P.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
-    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
+    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
     pode=lambda g,x:E(g,'(()=>{try{return '+x+'}catch(e){return "ERRO "+e}})()')
     # dados do mestre tambem previsiveis
     G.evaluate("()=>{window._fila=[];crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     G.click('[data-a=diaedita]');G.fill('#dia-x','Novo texto');G.click('[data-a=diasalva]');W(1300);ok('mudanca chega sem recarregar','Novo texto' in P.locator('.diatx').inner_text(),P.locator('.diatx').inner_text())
     G.click('[data-a=diaedita]');G.select_option('#dia-o','1');G.click('[data-a=diasalva]');W(900);ok('virou segredo: some da jogadora na hora',P.locator('#diaL [data-a=diaabre]').count()==0,P.locator('#diaL').inner_text());ok('mestre ve o selo','só o mestre' in G.locator('#diaL').inner_text())
     ok('fica marcada como oculta no banco',json.loads(G.evaluate("()=>localStorage.getItem('DB')"))['sessao_objs'][-1].get('oculto')==True or any(o['tipo']=='dia' and o['oculto'] for o in json.loads(G.evaluate("()=>localStorage.getItem('DB')"))['sessao_objs']))
-    P.click('[data-a=dianova]');P.fill('#dia-t','Meu segredo');P.fill('#dia-x','rascunho');E(G,"moSalva({id:'xx',tipo:'nota',dados:{t:'a',x:1,y:1}})");W(1500);ok('escrever nao e interrompido por novidades',P.input_value('#dia-x')=='rascunho');P.click('[data-a=diacancela]');ok('cancelar com texto pede confirmacao',P.locator('#dia-x').count()==1 and 'Descartar' in P.locator('[data-a=diacancela]').inner_text());P.click('[data-a=diacancela]');W(200);ok('descartou',P.locator('#dia-x').count()==0)
+    P.click('[data-a=dianova]');P.fill('#dia-t','Meu segredo');P.fill('#dia-x','rascunho');E(G,"gravaObjeto({id:'xx',tipo:'nota',dados:{t:'a',x:1,y:1}})");W(1500);ok('escrever nao e interrompido por novidades',P.input_value('#dia-x')=='rascunho');P.click('[data-a=diacancela]');ok('cancelar com texto pede confirmacao',P.locator('#dia-x').count()==1 and 'Descartar' in P.locator('[data-a=diacancela]').inner_text());P.click('[data-a=diacancela]');W(200);ok('descartou',P.locator('#dia-x').count()==0)
     G.fill('#dia-q','moinho');W(200);ok('busca sem resultado avisa','Nenhuma página com isso' in G.locator('#diaL').inner_text());G.fill('#dia-q','sessao');W(200);ok('busca acha sem acento',G.locator('#diaL [data-a=diaabre]').count()==1);G.fill('#dia-q','')
     G.click('[data-a=diaedita]');G.click('[data-a=diaapaga]');G.click('[data-a=diaapaga]');W(600);ok('apagar em dois toques',G.locator('#diaL [data-a=diaabre]').count()==0)
     # mensagem privada

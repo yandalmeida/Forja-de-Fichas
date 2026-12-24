@@ -3,7 +3,7 @@ Object.assign(act, {
   /* Nova ficha, igual nos três sistemas: quem saiu no meio do assistente pode continuar de onde parou (antes só o Cyberpunk
      oferecia, com o confirm() do navegador). O rascunho de cada sistema fica na memória: cw no Cyberpunk, w no D&D e no SW5e. */
   nova() {
-    const m = modoSis(),
+    const m = modoDoSite(),
       andamento =
         m === 'cpr' ? rascunhoCyberpunk && rascunhoCyberpunk.passo > 0 : rascunho && rascunho.step > 0 && (m === 'sw5e') === (rascunho.mundo === 'sw5e');
     if (!andamento) return act.novazero();
@@ -21,7 +21,7 @@ Object.assign(act, {
   },
   novazero() {
     closeModal();
-    const m = modoSis();
+    const m = modoDoSite();
     if (m === 'cpr') rascunhoCyberpunk = cpNovoRasc();
     else rascunho = m === 'sw5e' ? swNovoRascunho() : newDraft();
     go('nova');
@@ -211,7 +211,7 @@ Object.assign(act, {
     // o botão do topo não diz para onde vai: abre o menu com os três sistemas
     abreMenu(
       b,
-      Object.entries(SISTEMAS).map(([chave, sistema]) => ({ acao: 'sis', valor: chave, texto: sistema.nome, atual: chave === modoSis() }))
+      Object.entries(SISTEMAS).map(([chave, sistema]) => ({ acao: 'sis', valor: chave, texto: sistema.nome, atual: chave === modoDoSite() }))
     );
   },
   d10() {
@@ -224,7 +224,7 @@ Object.assign(act, {
       localStorage.brasasOff = v ? '1' : '0';
     } catch (e) {}
     PERFIL.ef = { ...(PERFIL.ef || {}), brasas: !v };
-    PFsalva();
+    guardaPerfil();
   },
   importar() {
     modal(
@@ -233,7 +233,7 @@ Object.assign(act, {
         (`<p class="mute" style="font-size:14px;margin:8px 0 0">` +
           (sistemaAtual().pdf
             ? `<b>PDF:</b> ` +
-              (modoSis() === 'cpr'
+              (modoDoSite() === 'cpr'
                 ? 'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.'
                 : 'a ficha preenchida no computador ou exportada do D&D Beyond.') +
               ` O` +

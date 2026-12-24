@@ -11,7 +11,7 @@ function contextoDoRelato() {
   return {
     versao: APP_VER,
     tela: fale.telaAnterior || view,
-    sistema: modoSis(),
+    sistema: modoDoSite(),
     navegador: navigator.userAgent.slice(0, 300),
     janela: innerWidth + '×' + innerHeight,
     toque: matchMedia('(pointer:coarse)').matches

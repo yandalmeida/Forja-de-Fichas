@@ -63,7 +63,7 @@ function cpAgarraVigia() {
     const y = alvo.y + (token.y - antes.y);
     alvo.x = x;
     alvo.y = y;
-    tokCols(alvo.id, { x, y });
+    gravaColunasDoToken(alvo.id, { x, y });
     if (typeof mpToksRender === 'function') mpToksRender();
   }
 }

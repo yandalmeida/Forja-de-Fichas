@@ -1,5 +1,5 @@
 const alturaDe = o => +(o.alt ?? (o.dados || {}).alt) || 0;
-const tokQuad = (a, b) => {
+const quadradosEntre = (a, b) => {
   if (a.dados && b.dados && andarDe(a) !== andarDe(b)) return 9999;
   const h = Math.max(
       0,
@@ -10,12 +10,12 @@ const tokQuad = (a, b) => {
   if (A_ === B_) return h;
   return Math.max(h, Math.ceil(Math.abs(A_ - B_) / (+gradeDoMapa().m || 1.5) - 0.01) - Math.max(1, +(A_ < B_ ? a : b).tam || 1) + 1);
 };
-const tokMetros = (a, b) => tokQuad(a, b) * (+gradeDoMapa().m || 1.5);
+const tokMetros = (a, b) => quadradosEntre(a, b) * (+gradeDoMapa().m || 1.5);
 function rodada1() {
   const I = objetoDaIniciativa();
   return !!(I && I.dados && I.dados.on && (+I.dados.r || 1) === 1);
 }
-function vanTeste(t, tipo, at) {
+function vantagemNoTeste(t, tipo, at) {
   const o = { v: [], d: [], pen: 0, falha: '', dd: [] };
   if (!SESSAO || !t) return o;
   if (tipo === 'sv')
@@ -41,7 +41,7 @@ function vanTeste(t, tipo, at) {
     }
     if (at === 'des') {
       if (L.includes('contido')) o.d.push('Contido');
-      if (idDoTurnoAtual(t) && economiaDe(t).esq && !incapDe(t) && deslocamentoDe(t).v > 0) o.v.push('Esquivando');
+      if (idDoTurnoAtual(t) && economiaDe(t).esq && !incapacitadoPor(t) && deslocamentoDe(t).v > 0) o.v.push('Esquivando');
     }
     efeitosDoToken(t).forEach(e => {
       if (+e.sm > 0 || e.tps === at || e.tp === at) o.v.push(e.n);
@@ -58,7 +58,7 @@ function vanTeste(t, tipo, at) {
       });
     if (tipo === 'ini' && !r14) {
       if (L.includes('invisivel')) o.v.push('Invisível');
-      if (incapDe(t)) o.d.push(nomeDaCondicao(incapDe(t)));
+      if (incapacitadoPor(t)) o.d.push(nomeDaCondicao(incapacitadoPor(t)));
     }
   }
   return o;
@@ -82,7 +82,7 @@ const textoDaVantagem = A_ =>
     .join(' · ');
 /* junta os extras de um teste da ficha ou de um monstro com as condições do token */
 function vanX(t, tipo, at, base) {
-  const A_ = vanTeste(t, tipo, at);
+  const A_ = vantagemNoTeste(t, tipo, at);
   base = base || {};
   return {
     ...base,
@@ -97,7 +97,7 @@ function vanX(t, tipo, at, base) {
 
 /* ---- efeitos com duração ---- */
 /* efs: {id,n,cond[],rest,q:'ini'|'fim',anc:token,src:token,conc,mag,per:{q,e,tp,cura},rep:{at,cd,q,falha},aa,ac,sm,atk,uma,pre[]} */
-const efNum = e =>
+const efeitoTemNumero = e =>
     !!(
       e &&
       (e.dw ||
@@ -134,7 +134,7 @@ const efNum = e =>
         e.scura ||
         e.bi)
     ),
-  efTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efNum(e)));
+  efTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efeitoTemNumero(e)));
 const efSalva0 = t => (t && regraLigada('efx') ? efeitosDoToken(t).find(e => e.dw) : null),
   efSalvou = (t, e) => {
     setTimeout(() => tiraEfeito(t.id, [e.id]), 0);
@@ -187,7 +187,7 @@ function condImuFicha(f) {
     ((tracosDe(f) || {}).tr || []).forEach(x => {
       if (!(x[2] > lv) && !edicaoDaCaracteristica(f, 'e:' + f.especie + ':' + x[0]).off) p(condImuTx(x[0], x[1], fur));
     });
-    feitosDe(f).forEach(x => p(condImuTx(x.n, x.t, fur)));
+    opcoesDeFeitico(f).forEach(x => p(condImuTx(x.n, x.t, fur)));
     (f.tl || []).forEach(x => {
       const d = TALENTOS_E_ITENS.T[x.k] || {};
       p(condImuTx(d.n || x.n, d.r, fur));

@@ -55,10 +55,10 @@ function feAcervo(f) {
   }
   return L;
 }
-let FAC = null;
+let filtroDoAcervo = null;
 function feAcervoLista() {
   const q = tiraAcentos($('#fac-q').value.trim()).split(/\s+/).filter(Boolean),
-    L = FAC.L.map((x, i) => [x, i]).filter(([x]) => q.every(w => x.q.includes(w))),
+    L = filtroDoAcervo.L.map((x, i) => [x, i]).filter(([x]) => q.every(w => x.q.includes(w))),
     m = L.slice(0, 60);
   $('#fac-l').innerHTML =
     m
@@ -77,7 +77,7 @@ function feAcervoLista() {
 }
 function feAcervoModal(g) {
   const f = fichaAberta();
-  FAC = { g, L: feAcervo(f) };
+  filtroDoAcervo = { g, L: feAcervo(f) };
   modal(
     `<h3>📖 Copiar do acervo</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Escolha uma característica de qualquer classe, subclasse` +
       ` ou espécie. Você pode mudar tudo antes de salvar.</p>` +

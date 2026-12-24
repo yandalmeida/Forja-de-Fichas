@@ -40,7 +40,7 @@ function efeitoExtraAplica(o, k, src, alvos) {
     });
     setTimeout(
       () =>
-        svPedir({
+        pedeSalvaguarda({
           alvos: [...perto],
           at: 'sab',
           cd: o.cdx,
@@ -115,7 +115,7 @@ function sitAplica(p, q) {
       e = TALENTOS_DE_GOLPE.some(x => x.id === o.id) ? talentoDeGolpeAplica(p, o, src) : sitTx(o, z);
     if (e && !/^0d/.test(e)) {
       ex.push(e);
-      p.partes = [...(p.partes || partesDe(p.expr, p.tipo)), [e, o.tp || ((p.partes || [])[0] || [])[1] || p.tipo || '']];
+      p.partes = [...(p.partes || partesDoDano(p.expr, p.tipo)), [e, o.tp || ((p.partes || [])[0] || [])[1] || p.tipo || '']];
     }
     nm.push(o.n);
     if (o.op && z.v !== 'j') g.push(z.v === 'g' ? { res: 'destgr' } : z.v[0] === 'p' ? { pacto: 1 } : { slot: +z.v });
@@ -139,7 +139,7 @@ function sitAplica(p, q) {
       const al = p.alvos.filter(id => !gr.includes(id));
       if (al.length)
         setTimeout(() => {
-          svPedir({
+          pedeSalvaguarda({
             alvos: al,
             at: M.at,
             cd: o.cdm,
@@ -172,7 +172,7 @@ function sitAplica(p, q) {
         }
         setTimeout(
           () =>
-            svPedir({
+            pedeSalvaguarda({
               alvos: p.alvos.slice(),
               at: G.at,
               cd: o.cd,

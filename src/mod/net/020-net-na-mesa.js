@@ -574,7 +574,7 @@ function arquiteturaPorId(id) {
 }
 /* sem forçar: se o mestre já está digitando em outro campo, o quadro espera ele sair do campo para repintar */
 async function gravarArquitetura(objeto, mudanca) {
-  await moSalva({ ...objeto, dados: { ...objeto.dados, ...mudanca } });
+  await gravaObjeto({ ...objeto, dados: { ...objeto.dados, ...mudanca } });
   mesaRepinta();
 }
 async function mudarEstado(mudanca) {
@@ -615,7 +615,7 @@ function confirmarMudanca(objeto) {
 Object.assign(act, {
   async netNova() {
     if (!SESSAO.souMestre) return;
-    await moSalva({ id: 'net' + uid(), tipo: 'net', dados: { nome: 'Arquitetura da NET', dif: 'padrao', andares: gerarAndares('padrao') } });
+    await gravaObjeto({ id: 'net' + uid(), tipo: 'net', dados: { nome: 'Arquitetura da NET', dif: 'padrao', andares: gerarAndares('padrao') } });
     mesaRepinta(true);
   },
   async netGera(botao) {
@@ -649,7 +649,7 @@ Object.assign(act, {
       cpConfirma(
         'Apagar esta arquitetura da NET?',
         async () => {
-          await moApaga([botao.dataset.id]);
+          await apagaObjetos([botao.dataset.id]);
           mesaRepinta(true);
         },
         'Apagar'

@@ -65,7 +65,7 @@ function ieFecha() {
     .toLowerCase();
   if (h.tp === 'arma' && xd && !/^\d*d\d+$/.test(xd)) return (erroNoEditor('#ie-xd', 'Escreva o dano extra como 1d6 ou 2d8.'), null);
   if (h.tp === 'pocao' && h.uso && !bom(h.uso)) return (erroNoEditor('#ie-uso', 'Escreva a cura como 4d4+4.'), null);
-  for (const k of ['dres', 'dimu']) if (IEB.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), null);
+  for (const k of ['dres', 'dimu']) if (bonusAbertos.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), null);
   poderesEditados = h.pw;
   const pw = pwLe();
   if (!pw) return (($('#hberr').textContent = 'Falta um dado válido em uma habilidade, como 2d4+2.'), null);
@@ -83,7 +83,7 @@ function ieFecha() {
   IE_BON.forEach(([k]) => {
     if (!vis.has(k)) return;
     const tx = ['dres', 'dimu', 'setA'].includes(k);
-    o[k] = IEB.has(k) ? (tx ? h[k] || '' : +h[k] || 0) : tx ? '' : 0;
+    o[k] = bonusAbertos.has(k) ? (tx ? h[k] || '' : +h[k] || 0) : tx ? '' : 0;
   });
   o.setV = o.setA ? +h.setV || 0 : 0;
   o.ca = +o.ca || 0;
@@ -107,7 +107,7 @@ const eqDef = (x, i) => ({
   id: '',
   nome: x.n || '',
   ab: x.k || 'couro',
-  eb: x.t === 'armadura' ? 0 : escBase(x),
+  eb: x.t === 'armadura' ? 0 : bonusDoEscudo(x),
   sint: !!x.sintReq,
   kg: +x.kg || 0,
   r: x.obs || '',
@@ -132,7 +132,8 @@ function eqVale() {
     if (h.td === 'outro' && !String(h.tdo || '').trim()) return (erroNoEditor('#ie-tdo', 'Escreva o tipo de dano.'), false);
   }
   if (h.modo !== 'hb')
-    for (const k of ['dres', 'dimu']) if (IEB.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), false);
+    for (const k of ['dres', 'dimu'])
+      if (bonusAbertos.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), false);
   poderesEditados = h.pw;
   const pw = pwLe();
   if (!pw) return (($('#hberr').textContent = 'Falta um dado válido em uma habilidade, como 2d4+2.'), false);

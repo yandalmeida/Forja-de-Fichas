@@ -90,7 +90,7 @@ function psiUse(k, j) {
   const dm = psiDano(o[5], cost, mn),
     lab = d.n + ': ' + o[0];
   if (o[4] === 'TEMP' && dm) {
-    const r = rollExpr(dm.e),
+    const r = rolaExpressao(dm.e),
       g = tempGanha(f, r.total, o[0]);
     save(f);
     renderFicha();
@@ -100,24 +100,24 @@ function psiUse(k, j) {
   save(f);
   renderFicha();
   if (o[4] === 'ATQ') {
-    rollD20(lab + ' · ataque', P.atk, { crit: 20, after: dm ? { label: 'Dano · ' + o[0], expr: dm.e } : null });
+    rolaD20(lab + ' · ataque', P.atk, { crit: 20, after: dm ? { label: 'Dano · ' + o[0], expr: dm.e } : null });
     return;
   }
   if (o[4] === 'CURA' && dm) {
-    const r = rollExpr(dm.e);
+    const r = rolaExpressao(dm.e);
     show({ label: lab + ' · cura', total: r.total, det: r.det + aviso, after: { kind: 'heal', v: r.total } });
     return;
   }
   if (ATRIBUTO_DA_SIGLA[o[4]]) {
     const sv = `CD ${P.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]]}`;
     if (dm) {
-      const r = rollExpr(dm.e);
+      const r = rolaExpressao(dm.e);
       show({ label: lab + ' · ' + sv, total: r.total, det: r.det + (dm.tipo ? ' ' + esc(dm.tipo) : '') + ` · metade: ${Math.floor(r.total / 2)}` + aviso });
     } else show({ label: lab, total: 'CD ' + P.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]] + aviso });
     return;
   }
   if (dm) {
-    const r = rollExpr(dm.e);
+    const r = rolaExpressao(dm.e);
     show({ label: lab + (dm.tipo ? ' · ' + dm.tipo : ''), total: r.total, det: r.det + aviso });
     return;
   }
@@ -141,6 +141,6 @@ function psiTal(k) {
   const m = t[2].match(/^(\d+)d(\d+)$/),
     bon = (P.n >= 8 ? c.m.int : 0) + (f.psi.foco === 'assalto' && k === 'impulso' ? 2 : 0),
     e = m[1] * tier + 'd' + m[2] + (bon ? comSinal(bon) : '');
-  const r = rollExpr(e);
+  const r = rolaExpressao(e);
   show({ label: t[0] + ` · CD ${P.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[t[1]]]}`, total: r.total, det: r.det });
 }

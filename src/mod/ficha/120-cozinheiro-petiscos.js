@@ -40,7 +40,7 @@ function petUse(nm) {
   const dc = 8 + c.pb + c.m.con,
     det = esc(x[3]) + (x[5] ? ' · ' + NOME_DO_ATRIBUTO[x[5]] + ' CD ' + dc : '');
   if (x[4]) {
-    const rr = rollExpr(window.COZ.roll(x[4], P.n));
+    const rr = rolaExpressao(window.COZ.roll(x[4], P.n));
     show({ label: x[0], total: rr.total, det: rr.det + ' · ' + det });
   } else show({ label: x[0], total: '🍲', det });
 }

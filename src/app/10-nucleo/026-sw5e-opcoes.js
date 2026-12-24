@@ -60,7 +60,7 @@ function swResumoDaOpcao(opcao) {
 function swOpcoesDoGrupo(grupo) {
   const itens = (window.SW5E && SW5E.OPCOES && SW5E.OPCOES[grupo]) || {};
   return Object.entries(itens)
-    .map(([chave, opcao]) => [chave, opcao.n, 1, swResumoDaOpcao(opcao), null, opcao.pk ? pkSw(opcao) : null])
+    .map(([chave, opcao]) => [chave, opcao.n, 1, swResumoDaOpcao(opcao), null, opcao.pk ? pacoteSw(opcao) : null])
     .sort((a, b) => a[1].localeCompare(b[1], 'pt'));
 }
 
@@ -197,7 +197,7 @@ function listasDeArquetipoSw() {
   return SW_LISTAS_DO_ARQUETIPO.map(({ arq, n, qtd }) => {
     const opcoes = todas
       .filter(([, o]) => o.arq === arq)
-      .map(([chave, o]) => [chave, o.n, o.nv || 1, o.r, null, o.pk ? pkSw(o) : null])
+      .map(([chave, o]) => [chave, o.n, o.nv || 1, o.r, null, o.pk ? pacoteSw(o) : null])
       .sort((a, b) => a[1].localeCompare(b[1], 'pt'));
     return { id: 'sw_' + arq, n, cls: 'sw_guerreiro', sub: new RegExp(arq + '$'), qtd, o: opcoes };
   });
@@ -211,7 +211,7 @@ function opcoesDeClasseSw() {
         // a opção que pede um arquétipo só aparece para ele (escOk lê fx.cls e fx.sub)
         const fx = o.arq ? { cls: classe, sub: new RegExp('(^|_)' + o.arq + '(_companion)?$') } : null;
         const resumo = o.r + (o.req ? ' Requer: ' + o.req + '.' : '');
-        return [chave, o.n, o.nv || 1, resumo, fx, o.pk ? pkSw(o) : null];
+        return [chave, o.n, o.nv || 1, resumo, fx, o.pk ? pacoteSw(o) : null];
       })
       .sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1], 'pt'));
     return { id: 'sw_cl_' + classe.slice(3), n: nome, cls: classe, ...(sub ? { sub } : {}), qtd, o: opcoes };

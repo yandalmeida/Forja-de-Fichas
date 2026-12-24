@@ -917,12 +917,12 @@ document.addEventListener(
   true
 );
 function renderWz() {
-  if (modoSis() === 'cpr') {
+  if (modoDoSite() === 'cpr') {
     if (!rascunhoCyberpunk) rascunhoCyberpunk = cpNovoRasc(); // #nova aberto direto no Cyberpunk: começa um rascunho do Cyberpunk, nunca o de D&D
     return cpWzRender();
   }
   // o rascunho precisa ser do sistema aberto (link direto, recarregar ou "voltar" depois de trocar de sistema)
-  if (!rascunho || mundoDe(rascunho) !== modoSis()) rascunho = modoSis() === 'sw5e' ? swNovoRascunho() : newDraft();
+  if (!rascunho || mundoDe(rascunho) !== modoDoSite()) rascunho = modoDoSite() === 'sw5e' ? swNovoRascunho() : newDraft();
   const d = rascunho,
     cl = CLASSES[d.classe],
     bg = antecedenteDe(d),
@@ -1462,9 +1462,9 @@ function criar() {
   if (ehSw(d)) swCriarEquip(f, d); /* SW5e: armas, armadura, escudo e créditos do assistente */
   save(f);
   if (d.mesa && SESSAO && SESSAO.id === d.mesa)
-    Promise.resolve(SUPABASE.from('sessao_membros').update({ ficha_id: f.id, nick: sesNick() }).eq('sessao', SESSAO.id).eq('user_id', usuarioLogado.id)).then(
-      () => setTimeout(sesPuxaMembros, 1500)
-    );
+    Promise.resolve(
+      SUPABASE.from('sessao_membros').update({ ficha_id: f.id, nick: meuApelido() }).eq('sessao', SESSAO.id).eq('user_id', usuarioLogado.id)
+    ).then(() => setTimeout(sesPuxaMembros, 1500));
   const vt = d.sis === '2014' && especieDe(d).talento && especieDe(d).n,
     bgTal = ehSw(d) && (bg.talentos || []).length ? bg : null;
   rascunho = null;
@@ -1525,9 +1525,9 @@ function exemplo() {
 function openFicha(id) {
   {
     const f = fichas[id];
-    if (f && mundoDe(f) !== modoSis()) {
+    if (f && mundoDe(f) !== modoDoSite()) {
       PERFIL.sis = mundoDe(f);
-      PFsalva();
+      guardaPerfil();
     }
   }
   idDaFichaAberta = id;

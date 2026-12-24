@@ -112,7 +112,7 @@ function carregaBestiarioSw() {
     .catch(() => (bestiarioSwPedido = null));
   return bestiarioSwPedido;
 }
-const ehBestiarioSw = () => modoSis() === 'sw5e';
+const ehBestiarioSw = () => modoDoSite() === 'sw5e';
 const monstrosDoModo = () => {
   const modo = ehBestiarioSw() ? 'sw5e' : 'dnd';
   if (monstrosDoSrdCache[modo]) return monstrosDoSrdCache[modo];
@@ -217,7 +217,7 @@ function monPartes(h, x) {
   const P = partesDoAtaqueTexto(x),
     d = monDano(h, x);
   if (!String(x.dano || '').trim()) return P;
-  const base = partesDe(d, x.td),
+  const base = partesDoDano(d, x.td),
     ja = base.flatMap(p => tiposDe(p[1]));
   return [...base, ...P.slice(1).filter(p => !ja.includes(p[1]))];
 }

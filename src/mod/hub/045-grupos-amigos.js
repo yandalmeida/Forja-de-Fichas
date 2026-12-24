@@ -90,7 +90,7 @@ function abreOrganizaGrupos() {
   raiz.querySelectorAll('select[data-amigo]').forEach(sel =>
     sel.addEventListener('change', () => {
       poeNoGrupo(sel.dataset.amigo, sel.value);
-      PFsalva();
+      guardaPerfil();
     })
   );
   raiz.querySelectorAll('input[data-grupo]').forEach(campo =>
@@ -99,7 +99,7 @@ function abreOrganizaGrupos() {
       const nome = campo.value.trim().slice(0, GRUPO_NOME_MAX);
       if (!grupo || !nome) return (campo.value = grupo ? grupo.nome : '');
       grupo.nome = nome;
-      PFsalva();
+      guardaPerfil();
       abreOrganizaGrupos();
     })
   );
@@ -116,7 +116,7 @@ Object.assign(act, {
     const nome = campo && campo.value.trim().slice(0, GRUPO_NOME_MAX);
     if (!nome || gruposDeAmigos().length >= GRUPO_MAX) return;
     gruposDeAmigos().push({ id: 'g' + Date.now().toString(36), nome, membros: [], fechado: false });
-    PFsalva();
+    guardaPerfil();
     abreOrganizaGrupos();
     const proximo = $('#gr-novo');
     if (proximo) proximo.focus();
@@ -124,7 +124,7 @@ Object.assign(act, {
   grupoapaga(b) {
     // apagar o grupo não desfaz amizade: as pessoas voltam para "Outros amigos"
     PERFIL.gruposAmigos = gruposDeAmigos().filter(g => g.id !== b.dataset.v);
-    PFsalva();
+    guardaPerfil();
     abreOrganizaGrupos();
   },
   gruposfecha() {
@@ -136,7 +136,7 @@ Object.assign(act, {
     const grupo = gruposDeAmigos().find(g => g.id === id);
     if (grupo) grupo.fechado = !grupo.fechado;
     else PERFIL.outrosFechado = !PERFIL.outrosFechado;
-    PFsalva();
+    guardaPerfil();
     // muda só o bloco, sem redesenhar a página (o foco fica no botão)
     const bloco = b.closest('.hubGrupo');
     const fechado = grupo ? grupo.fechado : PERFIL.outrosFechado;

@@ -25,7 +25,7 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
     const efeito = destruicaoDe(sp.nome);
     if (!efeito || sp.prep === false || (efeito.corpo && !W.corpo)) continue;
     const id = idDaDestruicao(sp.nome);
-    if (sitModo(f, id) === 'n') continue;
+    if (modoDaOportunidade(f, id) === 'n') continue;
     const def = magiaDoCatalogo(f, sp.nome) || {};
     const danoNo = nivel => dmgExpr(sp, def, c, { md: 0 }, nivel);
     const tipo = tiposDe(def.tipo || '')[0] || '';
@@ -44,7 +44,7 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
       tp: tipo,
       mot: v14 ? 'gasta um espaço de magia' : 'gasta um espaço e a ação bônus',
       op: espacos.map(x => ({ v: String(x.l), n: (String(x.l)[0] === 'p' ? 'Pacto ' : '') + x.nivel + 'º', e: danoNo(x.nivel) })),
-      modo: sitModo(f, id)
+      modo: modoDaOportunidade(f, id)
     });
   }
   return opcoes;
@@ -71,7 +71,7 @@ function destruicaoAplica(o, escolha, src, alvos) {
     const empurra = efeito.empurra ? { emp: 1, mt: efeito.empurra } : {};
     setTimeout(
       () =>
-        svPedir({
+        pedeSalvaguarda({
           alvos: alvos.slice(),
           at: efeito.at,
           cd,

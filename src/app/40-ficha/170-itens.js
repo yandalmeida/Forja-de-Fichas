@@ -82,6 +82,6 @@ function redeAplica(R, src, alvos, acertos) {
   }
   const ids = alvos.map(t => t.id).filter(grandeOuMenor);
   if (!ids.length) return sesAvisoTxt('A rede não prende criaturas maiores que Grande.');
-  svPedir({ alvos: ids, at: 'des', cd: R.cd, nome: 'Rede', cond: ['contido'], src: src.id });
+  pedeSalvaguarda({ alvos: ids, at: 'des', cd: R.cd, nome: 'Rede', cond: ['contido'], src: src.id });
   sesAvisoTxt('⛓ Rede: salvaguarda de DES CD ' + R.cd + ' ou fica contido.' + escapar);
 }

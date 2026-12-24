@@ -37,11 +37,11 @@ with sync_playwright() as p:
     ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
     # combate: Lia 20, Orc 10, Goblin 5
-    E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
-    W(700);E(G,"iniAvanca&&moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
+    E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
+    W(700);E(G,"iniAvanca&&gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
     # rolagens previsiveis: cada d20 sai de uma fila; o resto dos dados sai 3
     E(P,"window._fila=[];window._dado=crypto.getRandomValues.bind(crypto)");P.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
-    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
+    def vez(u,r):E(P,"closeModal();COMBATE.pend=null;MAPA.dnPend=null;pendingDmg=null");E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'%s',cid:'c1',tt:{'%s':%d},tf:%s}})"%(r,u,u,r,"{}" if r==1 else "{'ie-tO':1,'ie-S-ana':1,'ie-tG':1}"));W(500)
     pode=lambda g,x:E(g,'(()=>{try{return '+x+'}catch(e){return "ERRO "+e}})()')
     # dados do mestre tambem previsiveis
     G.evaluate("()=>{window._fila=[];crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
@@ -54,28 +54,28 @@ with sync_playwright() as p:
     ok('monstro a 0 PV perde a concentracao sem teste','concentrando' not in pode(G,"MAPA.toks.get('tO').dados.cond"),pode(G,"MAPA.toks.get('tO').dados.cond"));dados(G,'tO',{'cond':[],'hp':60});E(G,"window._fila=[]")
     ok('CD da concentracao: 30 no maximo em 2024',pode(G,"(()=>{const t={...MAPA.toks.get('tO'),dados:{...MAPA.toks.get('tO').dados,cond:['concentrando']}};return concTesta(t,90).dc})()")==30)
     # rastejar em terreno dificil custa 3 por quadrado
-    E(G,"moSalva({id:'arT',tipo:'area',dados:{f:'circ',a:{x:315,y:700},b:{x:665,y:700},z:{n:'Lama',dif:1,tr:[]}}})");W(500)
-    d=pode(P,"(()=>{const t={...MAPA.toks.get('tA'),x:385,y:700,dados:{cond:['caido']}};return movDist(t,315,700)})()");ok('caido em terreno dificil: 4,5 m por quadrado',abs(d-4.5)<.01,d);E(G,"moApaga('arT')");W(300)
+    E(G,"gravaObjeto({id:'arT',tipo:'area',dados:{f:'circ',a:{x:315,y:700},b:{x:665,y:700},z:{n:'Lama',dif:1,tr:[]}}})");W(500)
+    d=pode(P,"(()=>{const t={...MAPA.toks.get('tA'),x:385,y:700,dados:{cond:['caido']}};return movDist(t,315,700)})()");ok('caido em terreno dificil: 4,5 m por quadrado',abs(d-4.5)<.01,d);E(G,"apagaObjetos('arT')");W(300)
     # paredes
-    E(G,"moSalva({id:'mu1',tipo:'muro',dados:{pts:[[600,100],[600,600]]}})");W(400)
+    E(G,"gravaObjeto({id:'mu1',tipo:'muro',dados:{pts:[[600,100],[600,600]]}})");W(400)
     A="MAPA.aoe={f:'circ',m:6,L:280,a:{x:500,y:315},b:{x:780,y:315},sv:'des',cd:15,nome:'Bola'%s};const r=aoeAlvos().map(t=>t.id).sort().join();MAPA.aoe=null;return r"
     ok('parede protege da area',pode(G,"(()=>{"+A%""+"})()")=='tA,tB,tO',pode(G,"(()=>{"+A%""+"})()"))
     ok('magia que contorna cantos atinge',('tG' in str(pode(G,"(()=>{"+A%",canto:1"+"})()"))))
-    E(G,"moSalva({id:'mu1',tipo:'muro',dados:{pts:[[600,318],[600,600]]}})");W(400)
+    E(G,"gravaObjeto({id:'mu1',tipo:'muro',dados:{pts:[[600,318],[600,600]]}})");W(400)
     c_=pode(G,"cobertura({id:'_org',x:500,y:315,tam:.1},MAPA.toks.get('tG'),1)");ok('meia parede da cobertura',c_ in(2,5),c_)
-    v=pode(G,"svExtra(vanTeste(MAPA.toks.get('tG'),'sv','des'),MAPA.toks.get('tG'),{dados:{at:'des',org:{x:500,y:315}}}).dd.map(x=>x[0]).join()");ok('cobertura entra na salvaguarda de DES',v==str(c_),v)
-    ok('cobertura nao entra em CON',pode(G,"svExtra(vanTeste(MAPA.toks.get('tG'),'sv','con'),MAPA.toks.get('tG'),{dados:{at:'con',org:{x:500,y:315}}}).dd.length")==0);E(G,"moApaga('mu1')");W(300)
+    v=pode(G,"ajusteDaSalvaguarda(vantagemNoTeste(MAPA.toks.get('tG'),'sv','des'),MAPA.toks.get('tG'),{dados:{at:'des',org:{x:500,y:315}}}).dd.map(x=>x[0]).join()");ok('cobertura entra na salvaguarda de DES',v==str(c_),v)
+    ok('cobertura nao entra em CON',pode(G,"ajusteDaSalvaguarda(vantagemNoTeste(MAPA.toks.get('tG'),'sv','con'),MAPA.toks.get('tG'),{dados:{at:'con',org:{x:500,y:315}}}).dd.length")==0);E(G,"apagaObjetos('mu1')");W(300)
     # surpresa
     E(G,"window._fila=[2];act.inisur({dataset:{v:'ie-tO'}})");W(500);ok('2024: surpreso fica com a menor iniciativa',pode(G,"OBJETOS_DA_MESA.m.get('ie-tO').dados.v")==2,pode(G,"JSON.stringify(OBJETOS_DA_MESA.m.get('ie-tO').dados)"))
     E(G,"MAPA.iniAb=true;MAPA.iniTab='ordem';iniRender()");W(300);ok('mestre ve o botao de surpresa',G.locator('[data-a=inisur]').count()==3);G.screenshot(path=os.path.join(SAIDA,'combate3.png'))
     E(G,"act.inisur({dataset:{v:'ie-tO'}})");W(500);ok('tirar devolve a iniciativa',pode(G,"OBJETOS_DA_MESA.m.get('ie-tO').dados.v")==10 and not pode(G,"!!OBJETOS_DA_MESA.m.get('ie-tO').dados.sur"))
     E(P,"mudaFicha(f=>{f.sis='2014'})");W(900);E(G,"act.inisur({dataset:{v:'ie-tO'}})");vez('ie-tO',1)
-    ok('2014: surpreso nao anda nem reage',pode(G,"(()=>{const t=MAPA.toks.get('tO');return regraDe(t)+motivoDeNaoAgir(t)+deslocamentoDe(t).v+reaLivre(t)})()")=='2014surpreso0false',pode(G,"(()=>{const t=MAPA.toks.get('tO');return regraDe(t)+motivoDeNaoAgir(t)+deslocamentoDe(t).v+reaLivre(t)})()"))
-    E(G,"moSalva({...objetoDaIniciativa(),dados:{...objetoDaIniciativa().dados,tf:{'ie-tO':1}}})");W(400);ok('depois do primeiro turno reage',pode(G,"reaLivre(MAPA.toks.get('tO'))")==True)
+    ok('2014: surpreso nao anda nem reage',pode(G,"(()=>{const t=MAPA.toks.get('tO');return regraDe(t)+motivoDeNaoAgir(t)+deslocamentoDe(t).v+temReacaoLivre(t)})()")=='2014surpreso0false',pode(G,"(()=>{const t=MAPA.toks.get('tO');return regraDe(t)+motivoDeNaoAgir(t)+deslocamentoDe(t).v+temReacaoLivre(t)})()"))
+    E(G,"gravaObjeto({...objetoDaIniciativa(),dados:{...objetoDaIniciativa().dados,tf:{'ie-tO':1}}})");W(400);ok('depois do primeiro turno reage',pode(G,"temReacaoLivre(MAPA.toks.get('tO'))")==True)
     E(G,"act.inisur({dataset:{v:'ie-tO'}})");E(P,"mudaFicha(f=>{f.sis='2024'})");W(900)
     # enfeiticado
     dados(P,'tA',{'cond':['enfeiticado'],'efs':[{'id':'e1','n':'Encanto','cond':['enfeiticado'],'src':'tO','livre':1}]})
-    ok('enfeiticado nao ataca quem enfeiticou','enfeiti' in str(pode(P,"atkAviso(MAPA.toks.get('tA'),MAPA.toks.get('tO'),null)")) and not pode(P,"atkAviso(MAPA.toks.get('tA'),MAPA.toks.get('tG'),null)"));dados(P,'tA',{'cond':[],'efs':[]})
+    ok('enfeiticado nao ataca quem enfeiticou','enfeiti' in str(pode(P,"avisoDoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tO'),null)")) and not pode(P,"avisoDoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tG'),null)"));dados(P,'tA',{'cond':[],'efs':[]})
     # imunidade a condicao da ficha
     C="(()=>{const f=norm(clone(minhaFicha()));f.id='z'+Math.random();f.sis='%s';f.classes=[%s];f.dmgX=%s;return Object.keys(condImuFicha(f)).sort().join()})()"
     B=C%('2014',"{c:'barbaro',n:6,sk:'phb14_furioso'}",'%s')
@@ -94,8 +94,8 @@ with sync_playwright() as p:
     E(G,"window._fila=[1]");P.click('[data-a=ctfaz][data-v=aga]');W(3500);ok('alvo falhou: agarrado e com deslocamento 0',pode(G,"condicoesDe(MAPA.toks.get('tO')).includes('agarrado')&&deslocamentoDe(MAPA.toks.get('tO')).v===0")==True,pode(G,"JSON.stringify(MAPA.toks.get('tO').dados.efs)+salvaguardasPedidas().length"))
     ok('gastou um ataque da acao',pode(P,"economiaDe(MAPA.toks.get('tA')).ac")==1)
     vez('ie-tO',3);E(G,"window._fila=[20];act.ecoac({dataset:{v:'sol',id:'tO'}})");W(700);ok('soltar-se tira o agarrado',not pode(G,"condicoesDe(MAPA.toks.get('tO')).includes('agarrado')"))
-    vez('ie-S-ana',4);x0=pode(G,"MAPA.toks.get('tO').x");E(G,"(()=>{const t=MAPA.toks.get('tB');t.y=805;movGrava(t)})()");W(300);E(P,"act.ecoac({dataset:{v:'aga',id:'tA'}})");E(G,"window._fila=[1]");W(300);P.click('[data-a=ctfaz][data-v=emp]');W(3500);ok('empurrou um quadrado',pode(G,"MAPA.toks.get('tO').x")==x0+70,(x0,pode(G,"MAPA.toks.get('tO').x")))
-    E(G,"(()=>{const t=MAPA.toks.get('tO');t.x=%d;movGrava(t)})()"%x0);W(400)
+    vez('ie-S-ana',4);x0=pode(G,"MAPA.toks.get('tO').x");E(G,"(()=>{const t=MAPA.toks.get('tB');t.y=805;gravaMovimento(t)})()");W(300);E(P,"act.ecoac({dataset:{v:'aga',id:'tA'}})");E(G,"window._fila=[1]");W(300);P.click('[data-a=ctfaz][data-v=emp]');W(3500);ok('empurrou um quadrado',pode(G,"MAPA.toks.get('tO').x")==x0+70,(x0,pode(G,"MAPA.toks.get('tO').x")))
+    E(G,"(()=>{const t=MAPA.toks.get('tO');t.x=%d;gravaMovimento(t)})()"%x0);W(400)
     vez('ie-S-ana',5);E(P,"act.ecoac({dataset:{v:'aju',id:'tA'}})");W(900);ok('ajudar: vantagem contra o alvo','Ajuda de Lia' in str(pode(G,"vantagemNoAtaque(MAPA.toks.get('tB'),MAPA.toks.get('tO'),null,null).v.join()")))
     E(G,"efAtacou(null,[MAPA.toks.get('tO')])");W(500);ok('a ajuda vale uma vez','Ajuda de Lia' not in str(pode(G,"vantagemNoAtaque(MAPA.toks.get('tB'),MAPA.toks.get('tO'),null,null).v.join()")))
     vez('ie-S-ana',6);E(P,"window._fila=[20];act.ecoac({dataset:{v:'esc',id:'tA'}})");W(600);ok('esconder: invisivel e gasta a bonus',pode(P,"condicoesDe(MAPA.toks.get('tA')).includes('invisivel')&&economiaDe(MAPA.toks.get('tA')).bo===1")==True)

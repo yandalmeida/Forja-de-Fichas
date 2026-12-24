@@ -11,7 +11,7 @@ function cpCoberturaEntre(src, t) {
   let best = null,
     bc = 0.5;
   for (const c of MAPA.toks.values()) {
-    if (!cpEhCobertura(c) || c.id === t.id || c.id === src.id || !(+c.dados.hp > 0) || andarDe(c) !== andarDe(t) || tokQuad(c, t) > 1) continue;
+    if (!cpEhCobertura(c) || c.id === t.id || c.id === src.id || !(+c.dados.hp > 0) || andarDe(c) !== andarDe(t) || quadradosEntre(c, t) > 1) continue;
     const bx = c.x - t.x,
       by = c.y - t.y,
       lb = Math.hypot(bx, by);

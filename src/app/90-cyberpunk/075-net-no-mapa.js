@@ -111,7 +111,7 @@ document.addEventListener(
     evento.stopPropagation();
     const pedido = cpNetPondo;
     cpNetParaDePor();
-    const ponto = mpMundo(evento.clientX, evento.clientY);
+    const ponto = pontoNoMapa(evento.clientX, evento.clientY);
     const celula = tamanhoDaCelula();
     mpNovoTok({
       nome: 'Ponto de acesso: ' + pedido.nome,
@@ -262,7 +262,7 @@ function cpNetIconesVelhos() {
     if (!token.dados || !token.dados.netp || token.img || cpNetIconeTrocado.has(token.id)) continue;
     cpNetIconeTrocado.add(token.id);
     const img = cpNetIcone();
-    tokCols(token.id, { img }).then(r => {
+    gravaColunasDoToken(token.id, { img }).then(r => {
       if (!(r && r.error)) {
         token.img = img;
         if (typeof mpToksRender === 'function') mpToksRender();

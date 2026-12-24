@@ -51,7 +51,7 @@ function manUse(nm) {
   renderFicha();
   const det = esc(x[4] || 'Veja a descrição no livro.') + ' · ' + usado + ' · CD ' + P.dc;
   if (x[5]) {
-    const rr = rollExpr(x[5]);
+    const rr = rolaExpressao(x[5]);
     show({ label: x[0] + ' · dano extra', total: rr.total, det: rr.det + ' · ' + det });
   } else show({ label: x[0], total: '✦', det });
 }

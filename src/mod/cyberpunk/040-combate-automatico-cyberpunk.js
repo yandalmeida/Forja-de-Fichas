@@ -114,7 +114,7 @@ function cpGastaAtaque(src, cdt) {
     gravaEconomia(src, { atq: +e.atq - 1 });
     return true;
   }
-  if (ecoTemAc(e)) {
+  if (temAcaoSobrando(e)) {
     gravaEconomia(src, { ac: (+e.ac || 0) + 1, atq: Math.max(0, cdt - 1) });
     return true;
   }
@@ -194,12 +194,12 @@ function cpDanoMesa(id) {
   if (d.g) {
     const G = cpAtaquesNaMesa().filter(x => x.dados.g === d.g && x.dados.res && x.dados.res.hit && !x.dados.dn && x.id !== o.id);
     for (const x of G) {
-      moSalva({ ...x, dados: { ...x.dados, dn: v, dnc: cr } });
+      gravaObjeto({ ...x, dados: { ...x.dados, dn: v, dnc: cr } });
       cpDanoGrupo(x.dados, v, cr);
     }
     if (G.length) sesAvisoTxt('💥 O mesmo dano (' + v + ') vai em ' + [d.an, ...G.map(x => x.dados.an)].join(', ') + '.');
   }
-  moSalva({ ...o, dados: { ...d, dn: v, dnc: cr } });
+  gravaObjeto({ ...o, dados: { ...d, dn: v, dnc: cr } });
   show({
     label: 'Dano · ' + d.arma.n + ' em ' + d.an,
     total: v,

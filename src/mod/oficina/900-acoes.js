@@ -35,7 +35,7 @@ Object.assign(act, {
   srdcopia(b) {
     const m = monstrosDoModo()[b.dataset.id];
     if (!m) return;
-    const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoSis() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
+    const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoDoSite() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
     delete h.en;
     CRIACOES[h.id] = h;
     persistHB();
@@ -44,7 +44,7 @@ Object.assign(act, {
     show({
       label: 'Oficina',
       total: '✓',
-      det: m.nome + (modoSis() === 'sw5e' ? ' copiado para seus inimigos.' : ' copiado para seus monstros.') + ' Agora dá para editar à vontade.'
+      det: m.nome + (modoDoSite() === 'sw5e' ? ' copiado para seus inimigos.' : ' copiado para seus monstros.') + ' Agora dá para editar à vontade.'
     });
     if (view === 'oficina') renderOficina();
   },
@@ -64,10 +64,10 @@ Object.assign(act, {
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       [t, k] = b.dataset.k.split(':');
     const X = z => vanX(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
-    if (t === 'ini') rollD20(h.nome + ' · Iniciativa', monIni(h), X('ini'));
-    else if (t === 'chk') rollD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
-    else if (t === 'sv') rollD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], salvaguardaDoMonstro(h, k), X('sv'));
-    else rollD20(h.nome + ' · ' + NOME_DA_PERICIA[k], monSk(h, k), X('chk'));
+    if (t === 'ini') rolaD20(h.nome + ' · Iniciativa', monIni(h), X('ini'));
+    else if (t === 'chk') rolaD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
+    else if (t === 'sv') rolaD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], salvaguardaDoMonstro(h, k), X('sv'));
+    else rolaD20(h.nome + ' · ' + NOME_DA_PERICIA[k], monSk(h, k), X('chk'));
   },
   monsv(b) {
     monAntes(b, false, () => act.monsv_(b));
@@ -80,7 +80,7 @@ Object.assign(act, {
     if (!h0) return;
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i];
-    rollFree('Dano · ' + h.nome + ' · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), monDano(h, x));
+    rolaLivre('Dano · ' + h.nome + ' · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), monDano(h, x));
   },
   monsk(b) {
     const k = b.dataset.v,
@@ -210,7 +210,7 @@ Object.assign(act, {
       u = (h && h.img) || '';
     } else {
       const x = TOKENS_GENERICOS[+b.dataset.g];
-      if (x) u = tkGenDe(x);
+      if (x) u = imagemGenerica(x);
     }
     if (!u) return;
     const al = b.dataset.alvo || '';

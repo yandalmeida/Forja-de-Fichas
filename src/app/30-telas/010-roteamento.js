@@ -39,9 +39,9 @@ function route() {
     return;
   }
   if (h.startsWith('sessao/')) {
-    sesCodIn = (h.split('/')[1] || '').toUpperCase();
-    h = SESSAO && SESSAO.id === sesCodIn ? 'sessao' : 'sessoes';
-    if (h === 'sessao') sesCodIn = '';
+    codigoDoConvite = (h.split('/')[1] || '').toUpperCase();
+    h = SESSAO && SESSAO.id === codigoDoConvite ? 'sessao' : 'sessoes';
+    if (h === 'sessao') codigoDoConvite = '';
   }
   if (h.startsWith('tomo/')) h = 'tomo';
   {
@@ -58,9 +58,9 @@ function route() {
         ? h
         : 'inicio';
   /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
-  if (view === 'sessao' && SESSAO && sesMundo(SESSAO) !== modoSis()) {
+  if (view === 'sessao' && SESSAO && sesMundo(SESSAO) !== modoDoSite()) {
     PERFIL.sis = sesMundo(SESSAO);
-    PFsalva();
+    guardaPerfil();
   }
   /* modo SW5e (ou ficha de SW5e) sem o catálogo: baixa e volta aqui (95-sw5e/030) */
   if (view !== 'entrada' && (faltaSw5e(view === 'ficha' ? fichas[idDaFichaAberta] : null) || faltaSw5e(null))) {
@@ -96,7 +96,7 @@ function route() {
   document.body.dataset.view = view;
   marcaContextoDaForja(view); // visual do hub no hub e nas Novidades/Conta abertas por ele (016)
   if (view !== 'ficha') aplicaTema(null);
-  sesDock();
+  desenhaBotaoDaMesa();
   mesaAplica();
   revisaSegundoPlano();
   if (view === 'entrada') renderEntrada();

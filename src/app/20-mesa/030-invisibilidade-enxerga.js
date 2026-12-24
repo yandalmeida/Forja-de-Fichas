@@ -1,7 +1,7 @@
 /* ---- invisibilidade: quem enxerga o quê ---- */
-const invTok = t => !!(t && infoDoToken(t).cond.includes('invisivel'));
+const tokenInvisivel = t => !!(t && infoDoToken(t).cond.includes('invisivel'));
 const tokenEhMeu = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
-function vinvDe(t) {
+function visaoDoInvisivel(t) {
   const v = t && (t.dados || {}).vinv;
   return v && v.on ? v : null;
 }
@@ -11,14 +11,14 @@ function podeVerInv(t) {
     m = +gradeDoMapa().m || 1.5;
   return [...MAPA.toks.values()].some(o => {
     if (!tokenEhMeu(o)) return false;
-    const v = vinvDe(o);
+    const v = visaoDoInvisivel(o);
     if (!v) return false;
     if (!+v.r) return true;
     return (Math.hypot(o.x - t.x, o.y - t.y) / cel) * m <= +v.r + 0.01;
   });
 }
-const tokVisto = t => !invTok(t) || podeVerInv(t);
-const nomeVisto = t => (t ? (tokVisto(t) && planoVis(t) ? infoDoToken(t).nome : 'Criatura não vista') : '?');
+const tokenVisivel = t => !tokenInvisivel(t) || podeVerInv(t);
+const nomeVisto = t => (t ? (tokenVisivel(t) && planoVis(t) ? infoDoToken(t).nome : 'Criatura não vista') : '?');
 /* ---- planos de existência ---- */
 const PLANOS = [
   ['material', 'Plano Material', '🌍'],
@@ -31,7 +31,7 @@ const PLANOS = [
    Token e objeto guardam em dados.and o andar em que estão. Todos dividem o mesmo tamanho e a mesma grade. ---- */
 const andarDe = t => (t && t.dados && t.dados.and) || '',
   AND_T = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'],
-  ANDI = new Map();
+  andarNoDesfazer = new Map();
 /* uma área que anda com alguém está no andar dessa pessoa */
 const planoDe = t => planoBase(t) + (andarDe(t) ? '@' + andarDe(t) : ''),
   planoBase = t => (t && t.dados && t.dados.plano) || 'material';
@@ -59,7 +59,7 @@ function vinvAlcance(t) {
     m = +gradeDoMapa().m || 1.5;
   return [...MAPA.toks.values()].some(o => {
     if (!tokenEhMeu(o)) return false;
-    const v = vinvDe(o);
+    const v = visaoDoInvisivel(o);
     if (!v) return false;
     if (!+v.r) return true;
     return (Math.hypot(o.x - t.x, o.y - t.y) / cel) * m <= +v.r + 0.01;
@@ -77,13 +77,13 @@ function auraDef(t) {
           L.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === t.id ? '' : de), on: true });
       });
       if (!f || s.id === t.id || (s.dados || {}).auraAutoOff) return;
-      feitosDe(f).forEach(x => {
+      opcoesDeFeitico(f).forEach(x => {
         const tx = String(x.t || '');
         if (/^Tempestade Protetora$/i.test(x.n)) {
           if ((f.dmgX || {}).furia && auraPerto(s, t, 3)) {
             const T = [
               ...new Set(
-                defFicha(f)
+                defesasDaFicha(f)
                   .filter(z => /^Alma da Tempestade/i.test(z.n) && z.tp === 'res')
                   .flatMap(z => z.t)
               )
@@ -92,8 +92,8 @@ function auraDef(t) {
           }
           return;
         }
-        if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx) || !auraPerto(s, t, auraRaio(x))) return;
-        defTexto(tx)
+        if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx) || !auraPerto(s, t, raioDaAura(x))) return;
+        defesasNoTexto(tx)
           .filter(z => !z.sit && !z.esc && z.t.length)
           .forEach(z => L.push({ ...z, n: x.n + de, on: true }));
       });
@@ -124,7 +124,7 @@ function fxAtaque(alvos, tipo, mag) {
   alvos.forEach(t => {
     if (!t) return;
     const longe = src && Math.hypot(src.x - t.x, src.y - t.y) > cel * 1.6;
-    if (mag && src) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: fxCores(tipo) });
+    if (mag && src) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: coresDoEfeito(tipo) });
     else if (longe) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: 'fis', seta: 1 });
     else mostraEfeitoVisual({ k: 'slash', x: t.x, y: t.y, c: 'fis' });
   });

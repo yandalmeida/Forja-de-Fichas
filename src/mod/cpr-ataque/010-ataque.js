@@ -62,7 +62,7 @@ function cpAtqModalHTML(pre) {
             ...cpGranadasComoArmas(f)
           ]
         : [];
-  const perto = t => tokQuad(src, t) <= 1,
+  const perto = t => quadradosEntre(src, t) <= 1,
     dvTx = (tp, t) =>
       CP_CORPO_A_CORPO[tp]
         ? perto(t)
@@ -434,7 +434,7 @@ async function cpAtqVai() {
   alvos = alvos.filter(t => {
     const m = cpMetros(src, t),
       cc = !!CP_CORPO_A_CORPO[arma.tp];
-    if (cc && tokQuad(src, t) > 1) {
+    if (cc && quadradosEntre(src, t) > 1) {
       sesAvisoTxt(infoDoToken(t).nome + ' está a ' + m + ' m: corpo a corpo só alcança 2 m.');
       return false;
     }
@@ -588,7 +588,7 @@ async function cpAtqVai() {
                   m +
                   ' m)'
               };
-    await moSalva({ id, tipo: 'cpa', dados });
+    await gravaObjeto({ id, tipo: 'cpa', dados });
     sesPublica({
       label: 'Ataque · ' + dados.de + ' → ' + dados.an,
       total: r.total,

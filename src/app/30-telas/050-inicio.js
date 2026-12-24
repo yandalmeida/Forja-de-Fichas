@@ -1,7 +1,7 @@
 /* ================= INÍCIO ================= */
 const subOpts = (cl, sel, f) =>
   `<option value="">— escolher —</option>` +
-  optsSelo(
+  opcoesComSelo(
     Object.entries(REGRAS_DND.SUB[cl] || {}).filter(([k, v]) => pacoteLiberado(f, v) || k === sel),
     sel,
     f
@@ -80,11 +80,11 @@ const CLCOR = {
   patrulheiro: '#43875a'
 };
 function corFicha(f) {
-  return temaCor(f) || (ehCpr(f) ? 'var(--acc)' : '') || CLCOR[((f.classes || [])[0] || {}).c] || 'var(--acc)';
+  return corDoTema(f) || (ehCpr(f) ? 'var(--acc)' : '') || CLCOR[((f.classes || [])[0] || {}).c] || 'var(--acc)';
 }
 function avFicha(f) {
   return (
-    `<span class="av" aria-hidden="true"${anelCor(f) ? ` style="border-color:${anelCor(f)}"` : ''}>` +
+    `<span class="av" aria-hidden="true"${corDoAnel(f) ? ` style="border-color:${corDoAnel(f)}"` : ''}>` +
     (f.foto ? `<img src="${f.foto}" alt=""${fotoP(f) ? ` style="${fotoEst(f)}"` : ''}>` : esc((String(f.nome || '?').trim()[0] || '?').toUpperCase())) +
     `</span>`
   );
@@ -102,7 +102,7 @@ function retPinta(L) {
   if (!el) return;
   L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono)));
   const f = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
-  const mesaAberta = SESSAO && usuarioLogado && sesMundo(SESSAO) === modoSis();
+  const mesaAberta = SESSAO && usuarioLogado && sesMundo(SESSAO) === modoDoSite();
   const botaoDaMesa = mesaAberta ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SESSAO.nome || '')}</span></a>` : '';
   el.hidden = !f && !mesaAberta;
   /* sem ficha neste sistema (o caso comum do mestre), a mesa aberta ainda ganha o botão de voltar */
@@ -193,9 +193,9 @@ function renderHome() {
               );
             })
             .join('')
-        : modoSis() === 'sw5e'
+        : modoDoSite() === 'sw5e'
           ? '<div class="info">Nenhuma ficha de SW5e ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro herói da galáxia.</div>'
-          : modoSis() === 'cpr'
+          : modoDoSite() === 'cpr'
             ? '<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> ' + 'para criar o seu primeiro edgerunner.</div>'
             : '<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu ' +
               'primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';

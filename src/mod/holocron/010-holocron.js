@@ -434,7 +434,7 @@ function renderHolocron() {
       if (bestiarioPronto || !Object.keys(monstrosDoModo()).length) return;
       bestiarioPronto = true;
       INDICE = null;
-      if (view === 'tomo' && modoSis() === 'sw5e') renderHolocron();
+      if (view === 'tomo' && modoDoSite() === 'sw5e') renderHolocron();
     });
   }
   /* o conteúdo expandido também entra no Holocron: baixa se ainda não veio */
@@ -442,7 +442,7 @@ function renderHolocron() {
     carregaSw5e(true).then(
       () => {
         INDICE = null;
-        if (view === 'tomo' && modoSis() === 'sw5e') renderHolocron();
+        if (view === 'tomo' && modoDoSite() === 'sw5e') renderHolocron();
       },
       () => {}
     );

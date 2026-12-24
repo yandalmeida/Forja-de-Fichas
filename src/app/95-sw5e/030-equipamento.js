@@ -71,7 +71,7 @@ const swPrecisaDoExpandido = () =>
 /* falta o SW5e para mostrar isto? (modo SW5e ou ficha de SW5e, sem o catálogo ainda) */
 const faltaSw5e = f => {
   if (f) return swEsperaCatalogo(f);
-  if (modoSis() !== 'sw5e') return false;
+  if (modoDoSite() !== 'sw5e') return false;
   return (!window.SW5E && !!window.SW5E_URL) || (!window.SW5E_EC && !!window.SW5E_EC_URL && swPrecisaDoExpandido());
 };
 
@@ -123,7 +123,7 @@ function swEscudoDaFicha(f, e) {
   const id = uid();
   f.defesa.push({ id, t: 'escudo', n: e.n, base: e.ca, bonus: 0, kg: e.kg });
   if (!f.defEsc) f.defEsc = id;
-  syncDef(f);
+  sincronizaDefesa(f);
 }
 
 /* lista "Adicionar" da aba Combate (mesmo id e botão da de D&D) */
@@ -255,7 +255,7 @@ function swCriarEquip(f, d) {
     .flatMap(a => swArmasDaFicha(a, f));
   f.moedas = { ...(f.moedas || {}), po: Math.max(0, +d.swCreditos || 0) };
   atualizaDefesas(f);
-  syncDef(f);
+  sincronizaDefesa(f);
   if (d.swEscudo && SW_ESCUDOS[d.swEscudo]) swEscudoDaFicha(f, SW_ESCUDOS[d.swEscudo]);
 }
 

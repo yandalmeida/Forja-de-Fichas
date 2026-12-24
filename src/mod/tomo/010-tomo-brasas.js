@@ -42,7 +42,7 @@ const numeroComVirgula = n => String(n).replace('.', ','),
 const atributosDe = a => (Array.isArray(a) ? a.filter(x => SIGLA_DO_ATRIBUTO[x]) : SIGLA_DO_ATRIBUTO[a] ? [a] : a ? ATRIBUTOS.slice() : []);
 const nomeDaPericia = k => (PERICIAS.find(x => x[0] === k) || [undefined, k])[1];
 /* nome do livro de onde veio o verbete */
-const nomeDoLivro = (pk, ed) => (pk === 'hb' ? 'Sua criação' : livroN(pk || (ed === '14' ? 'phb14' : 'phb24')) || 'Livro do Jogador 20' + ed);
+const nomeDoLivro = (pk, ed) => (pk === 'hb' ? 'Sua criação' : nomeDoPacote(pk || (ed === '14' ? 'phb14' : 'phb24')) || 'Livro do Jogador 20' + ed);
 const TEXTO_DO_DESCANSO = {
   curto: 'descanso curto ou longo',
   curto1: '1 no descanso curto, todos no longo',
@@ -281,7 +281,7 @@ function indiceDoTomo(ed) {
       gr: i < 13 ? 'Armas simples' : 'Armas marciais',
       go: i < 13 ? 0 : 1,
       m: danoBaseDaArma(w, F.sis) + ' ' + w[2],
-      r: wpProps(w[0])
+      r: propriedadesDaArma(w[0])
         .map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
         .concat(w[3] === 'f' ? ['Acuidade'] : [])
         .join(', '),
@@ -339,7 +339,7 @@ function indiceDoTomo(ed) {
     })
   );
   Object.entries(window.DEUSES || {}).forEach(([k, d]) => add('divindades', k, d[0], { pk: 'fe', gr: 'Divindades', m: d[1] + ' · ' + d[2], r: d[3], d }));
-  almLe().forEach(e =>
+  leAlmanaque().forEach(e =>
     add('regras', pedacoDeEndereco(e.n), e.n, {
       pk: 'phb' + ed,
       gr: e.g,
@@ -682,7 +682,7 @@ function verbeteClasse(e, ed) {
     h:
       (SB.length
         ? `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub>` +
-          `<option value="">Só a classe</option>${optsSelo(SB, sk, F)}</select></div>`
+          `<option value="">Só a classe</option>${opcoesComSelo(SB, sk, F)}</select></div>`
         : '') +
       `${tri}
 ` +
@@ -968,7 +968,7 @@ function verbeteEquipamento(e, ed) {
   if (e.w) {
     const w = e.w,
       al = ALC_D[w[0]],
-      pr = wpProps(w[0]),
+      pr = propriedadesDaArma(w[0]),
       m = PROFS.MAEST[w[0]];
     fa.push(
       ['Dano', esc(danoBaseDaArma(w, '20' + ed) + ' ' + w[2])],
@@ -1089,9 +1089,9 @@ function outraEdicao(e, ed) {
   let x = verbeteDoTomo(e.c, e.id, o);
   if (!x && e.c === 'subclasses') {
     const i = e.id.indexOf('.'),
-      b = skBase(e.id.slice(i + 1), ed === '14'),
+      b = subclasseSemPacote(e.id.slice(i + 1), ed === '14'),
       B = indiceDoTomo(o).L.filter(z => z.c === 'subclasses' && z.cl === e.cl);
-    x = B.find(z => skBase(z.id.slice(i + 1), o === '14') === b) || B.find(z => z.bn === e.bn);
+    x = B.find(z => subclasseSemPacote(z.id.slice(i + 1), o === '14') === b) || B.find(z => z.bn === e.bn);
   }
   if (!x && e.c !== 'criaturas') x = indiceDoTomo(o).L.find(z => z.c === e.c && z.bn === e.bn);
   return x || null;

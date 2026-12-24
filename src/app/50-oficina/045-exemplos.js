@@ -58,7 +58,7 @@ const EXEMPLOS_DA_OFICINA = {
     }
   }
 };
-const exemploDaOficina = tipo => (modoSis() === 'dnd' || TIPOS_DE_TODOS_OS_MUNDOS.includes(tipo) ? EXEMPLOS_DA_OFICINA[tipo] : null);
+const exemploDaOficina = tipo => (modoDoSite() === 'dnd' || TIPOS_DE_TODOS_OS_MUNDOS.includes(tipo) ? EXEMPLOS_DA_OFICINA[tipo] : null);
 function exemploDaOficinaHTML(tipo) {
   const exemplo = exemploDaOficina(tipo);
   if (!exemplo) return '';

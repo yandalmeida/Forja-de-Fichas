@@ -75,7 +75,7 @@ function invFormaHTML(k, lv, nome) {
       `</div>`)
   );
 }
-async function invCria(f, lv, k, forma, nome) {
+async function criaInvocacao(f, lv, k, forma, nome) {
   const eu = aoeMeuTok(),
     D = INV_MAG[k];
   if (!SESSAO || !eu || !D || MAPA.v2 === false || mesaEhCyberpunk(SESSAO) || !$('#mapa')) return;
@@ -103,7 +103,7 @@ async function invCria(f, lv, k, forma, nome) {
     encaixaNaGrade(q);
     velho.x = q.x;
     velho.y = q.y;
-    movGrava(velho);
+    gravaMovimento(velho);
     await mpDadosSalva(velho, dd);
   } else if (
     !(await mpNovoTok({
@@ -138,11 +138,11 @@ function invIni(eu, mag) {
   if (!iniLigada()) return;
   const t = [...MAPA.toks.values()].find(x => x.dados && x.dados.invSrc === eu.id && x.dados.invMag === mag);
   if (!t) return;
-  const E_ = iniEnts();
+  const E_ = entradasDaIniciativa();
   if (E_.some(e => entradaTemToken(e, t))) return;
   const meu = E_.find(e => e.dados.u === usuarioLogado.id || e.dados.tok === eu.id);
   if (!meu) return;
-  moSalva({
+  gravaObjeto({
     id: 'ie-' + SESSAO.id + '-' + t.id,
     tipo: 'ie',
     dono: usuarioLogado.id,
@@ -294,8 +294,8 @@ function companheiroComanda() {
     fera = companheiroDoMeuToken();
   if (!SESSAO || !eu) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
   if (!fera) return sesAvisoTxt('Chame o companheiro primeiro (botão Companheiro).');
-  ecoPede('bo', g => {
-    ecoGasta(g, eu);
+  pedeAcao('bo', g => {
+    gastaAcao(g, eu);
     abreAtaqueDoToken(fera, 0);
   });
 }

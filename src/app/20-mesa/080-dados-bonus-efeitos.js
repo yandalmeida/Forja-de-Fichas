@@ -6,7 +6,7 @@ function rolaDadosExtras(L, label) {
   (L || []).forEach(([x, n]) => {
     if (label && String(label).includes(n)) return;
     try {
-      const r = rollExpr(x);
+      const r = rolaExpressao(x);
       v += r.total;
       p.push(esc(n) + ' ' + (r.total < 0 ? '' : '+') + r.det);
     } catch (e) {}
@@ -28,13 +28,13 @@ const ALC_D = {
   },
   ALC_A = { Adaga: [6, 18], Azagaia: [9, 36], Machadinha: [6, 18], Lança: [6, 18], 'Martelo leve': [6, 18], Tridente: [6, 18] };
 const alcArma = w => {
-  const b = baseArma(w) || '',
+  const b = armaBase(w) || '',
     P = w.props || [];
   if (w.flag === 'r') return { t: 'dist', r: ALC_D[b] || null };
   return { t: 'cac', n: P.includes('alcance') || ARM_ALC.test(w.base || w.nome || '') ? 3 : 1.5, arr: ALC_A[b] || (P.includes('arremesso') ? [6, 18] : null) };
 };
 const alcNum = s => +String(s).replace(',', '.');
-function alcMon(x) {
+function alcanceDoMonstro(x) {
   const s = String((x && x.al) || (x && /^\s*Ataque/i.test(x.t || '') ? x.t.split(/Acerto/i)[0].replace(/^[^,]*,/, '') : '')),
     c = s.match(/alcance (\d+(?:,\d+)?)/i) || s.match(/^\s*(\d+(?:,\d+)?) m\s*$/i),
     d = s.match(/distância (\d+(?:,\d+)?)(?:\/(\d+(?:,\d+)?))?/i) || s.match(/(\d+(?:,\d+)?)\s*\/\s*(\d+(?:,\d+)?)/),
@@ -63,7 +63,7 @@ function sanPode(src, go) {
     if (i.f) {
       const c = calc(i.f),
         AB = auraSvBonus(src),
-        V = vanTeste(src, 'sv', 'sab'),
+        V = vantagemNoTeste(src, 'sv', 'sab'),
         m = juntaVantagem(V),
         a = sorteiaFace(20),
         x = m ? sorteiaFace(20) : a,
@@ -73,7 +73,7 @@ function sanPode(src, go) {
     } else {
       const d = src.dados || {},
         mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
-        V = vanTeste(src, 'sv', 'sab'),
+        V = vantagemNoTeste(src, 'sv', 'sab'),
         m = juntaVantagem(V),
         a = sorteiaFace(20),
         x = m ? sorteiaFace(20) : a,
@@ -99,7 +99,7 @@ function sanPode(src, go) {
   }
   return true;
 }
-function atkConf(alc, src, go, o = {}) {
+function confirmaAtaque(alc, src, go, o = {}) {
   if (!o.varios && !sanPode(src, go)) return false;
   if (COMBATE.conf) {
     COMBATE.conf = false;
@@ -115,11 +115,11 @@ function atkConf(alc, src, go, o = {}) {
         t =>
           t.id !== src.id &&
           andarDe(t) === andarDe(src) &&
-          (SESSAO.souMestre || (!t.oculto && tokVisto(t) && planoVis(t) && (t.dono === usuarioLogado.id || !mpFogTapa(t.x, t.y)))) &&
+          (SESSAO.souMestre || (!t.oculto && tokenVisivel(t) && planoVis(t) && (t.dono === usuarioLogado.id || !mpFogTapa(t.x, t.y)))) &&
           !infoDoToken(t).cond.includes('morto') &&
           !(infoDoToken(t).pv && infoDoToken(t).pv[0] <= 0 && !t.membro)
       )
-      .map(t => ({ t, m: tokMetros(src, t), op: opostos(t, src), av: atkAviso(src, t, alc) }))
+      .map(t => ({ t, m: tokMetros(src, t), op: opostos(t, src), av: avisoDoAtaque(src, t, alc) }))
       .sort((a, b) => b.op - a.op || !!a.av - !!b.av || a.m - b.m)
       .slice(0, 12);
     if (!L.length) return true;
@@ -139,7 +139,7 @@ function atkConf(alc, src, go, o = {}) {
     );
     return false;
   }
-  const R_ = alv.map(t => [t, atkAviso(src, t, alc)]).filter(x => x[1]);
+  const R_ = alv.map(t => [t, avisoDoAtaque(src, t, alc)]).filter(x => x[1]);
   if (!R_.length) return true;
   modal(
     `<h3>⚠ Confira o alvo</h3>${R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('')}<p class="mute"` +
@@ -194,7 +194,7 @@ function morteRola() {
   if (!f || (+f.pv.atual || 0) > 0) return;
   f.morte = f.morte || { s: 0, f: 0 };
   const t = aoeMeuTok(),
-    V = moVan(f, t ? vanTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
+    V = moVan(f, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
     m = juntaVantagem(V, modoDoD20 === 1, modoDoD20 === -1),
     a = sorteiaFace(20),
     b = m ? sorteiaFace(20) : a,
@@ -290,7 +290,7 @@ const SEM_METADE = new Set([
 ]);
 const semMetade = n => SEM_METADE.has(String(n || '').toLowerCase());
 /* o que sofre quem passa na salvaguarda: false nada, true metade, 2 o dano todo */
-const metadeDe = (nv, n, d) => (d && d.met ? d.met : String(n || '').toLowerCase() === 'prisão mental' ? 2 : nv > 0 && !semMetade(n));
+const metadeNoSucesso = (nv, n, d) => (d && d.met ? d.met : String(n || '').toLowerCase() === 'prisão mental' ? 2 : nv > 0 && !semMetade(n));
 const zonaDe = (d, sp) => ZON[String((d && d.n) || (sp && sp.nome) || '').toLowerCase()] || null;
 function zonaMolde(f, d, sp, st, kind, dm) {
   if (!SESSAO || !regraLigada('zon') || !d || /instant/i.test(d.dur || '')) return null;
@@ -317,7 +317,7 @@ function zonaMolde(f, d, sp, st, kind, dm) {
   if (w.length) {
     const x = { w };
     const ig = f.tl ? defesasIgnoradas(f, { mag: 1 }) : '';
-    if (dm) x.dano = { expr: dm, tipo: d.tipo || '', metade: metadeDe(+sp.nv, d.n || sp.nome), mg: 1, ig };
+    if (dm) x.dano = { expr: dm, tipo: d.tipo || '', metade: metadeNoSucesso(+sp.nv, d.n || sp.nome), mg: 1, ig };
     if (Z.auto || Z.depois || !ATRIBUTO_DA_SIGLA[kind]) x.auto = 1;
     else {
       x.sv = ATRIBUTO_DA_SIGLA[kind];
@@ -337,7 +337,7 @@ function zonaMolde(f, d, sp, st, kind, dm) {
 }
 /* uma vez por turno para cada zona e criatura */
 const ELEM = ['acido', 'frio', 'fogo', 'eletrico', 'trovejante'];
-function feitosDe(f) {
+function opcoesDeFeitico(f) {
   const L = [];
   (f.classes || []).forEach(x => {
     const l = Math.min(30, +x.n || 0);
@@ -398,7 +398,7 @@ function reacFicha(f, c, t, v, tipo, q, de) {
       cast: 1,
       ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
     });
-  const F_ = feitosDe(f),
+  const F_ = opcoesDeFeitico(f),
     R_ = recursosDaFicha(f, c),
     vis = new Set(),
     add = (x, d, fx, ac) => {
@@ -422,7 +422,7 @@ function reacFicha(f, c, t, v, tipo, q, de) {
     if (/^(Defletir Projéteis|Desviar Ataques)$/i.test(x.n)) {
       if (!q || (/Projéteis/i.test(x.n) && q.c !== false) || (x.l < 13 && !/concuss|perfur|cortan/.test(tp) && tp)) return;
       add(x, 'reduz 1d10' + comSinal(c.m.des + x.l), y => {
-        const r = rollExpr('1d10' + comSinal(c.m.des + x.l));
+        const r = rolaExpressao('1d10' + comSinal(c.m.des + x.l));
         return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
       });
       return;
@@ -457,7 +457,7 @@ function reacFicha(f, c, t, v, tipo, q, de) {
     q &&
     q.c !== false &&
     ev(c.pb) &&
-    (f.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || W_ACUI.includes(baseArma(w))))
+    (f.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || W_ACUI.includes(armaBase(w))))
   )
     O.push({ n: 'Duelista Defensivo', d: `CA ${ca + c.pb} contra ${q.t}: o ataque erra`, fx: () => 0, ac: 1 });
   {
@@ -471,7 +471,7 @@ function reacFicha(f, c, t, v, tipo, q, de) {
         d: 'reduz 1d' + m[1] + comSinal(b) + ' · gasta 1 dado de superioridade (' + n_ + ')',
         res: 'sup',
         fx: y => {
-          const r = rollExpr('1d' + m[1] + comSinal(b));
+          const r = rolaExpressao('1d' + m[1] + comSinal(b));
           return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
         }
       });
@@ -491,6 +491,6 @@ function reacFicha(f, c, t, v, tipo, q, de) {
   if (ira) O.push(ira);
   const defesa = inspDefesaOpcao(t, c, q); // 40-ficha/192
   if (defesa) O.push(defesa);
-  return O.filter(o => reaModo(f, o.n) !== 'n');
+  return O.filter(o => modoDaReacao(f, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

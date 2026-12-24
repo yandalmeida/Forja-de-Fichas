@@ -62,11 +62,11 @@ with sync_playwright() as p:
     E("poeModo('sw5e');rascunho=swNovoRascunho();go('nova')"); W(300); E("act.wnomesorte()")
     ok('SW5e: nome sorteado da lista da galáxia', E("rascunho.nome").split()[0] in E("NOMES_PARA_SORTEAR.sw5e.nomes.join(' ')"))
     # almanaque do SW5e: regras de 2014 sem o tema Magia, com Pontos de Força e Chocado, sem a escolha 2014/2024
-    E("poeModo('sw5e');ALMANAQUE.L=null"); L = json.loads(E("JSON.stringify(almLe().map(e=>[e.g,e.n]))"))
+    E("poeModo('sw5e');ALMANAQUE.L=null"); L = json.loads(E("JSON.stringify(leAlmanaque().map(e=>[e.g,e.n]))"))
     nomes_alm = [n for g_, n in L]; temas = sorted(set(g_ for g_, n in L))
     ok('almanaque do SW5e: Pontos de Força, Chocado e créditos; sem Espaços de magia', 'Pontos de Força e de Tecnologia' in nomes_alm and 'Chocado' in nomes_alm and 'Créditos' in nomes_alm and 'Espaços de magia' not in nomes_alm and 'Magia' not in temas, temas)
     ok('almanaque do SW5e: sem a escolha de edição', E("almEdHTML()") == '' and E("almEd()") == '14')
-    E("poeModo('dnd');ALMANAQUE.L=null"); ok('almanaque do D&D continua com Magia e a escolha de edição', 'Espaços de magia' in E("almLe().map(e=>e.n).join('|')") and 'almed' in E("almEdHTML()"))
+    E("poeModo('dnd');ALMANAQUE.L=null"); ok('almanaque do D&D continua com Magia e a escolha de edição', 'Espaços de magia' in E("leAlmanaque().map(e=>e.n).join('|')") and 'almed' in E("almEdHTML()"))
     # condição Chocado: só na mesa de SW5e
     ok('Chocado não aparece fora da mesa de SW5e', 'chocado' not in E("condsDoSistema().map(c=>c[0]).join()"))
     # Holocron com favoritos e copiar link, como o Tomo

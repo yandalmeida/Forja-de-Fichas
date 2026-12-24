@@ -663,7 +663,7 @@ function efEdHTML(ef) {
 }
 function efTxt(ef) {
   if (!ef) return '';
-  const nm = k => (MP_COND.find(c => c[0] === k) || [undefined, undefined, k])[2];
+  const nm = k => (CONDICOES.find(c => c[0] === k) || [undefined, undefined, k])[2];
   const p = [];
   if (ef.cond && ef.cond.length)
     p.push('Alvos: ' + ef.cond.map(nm).join(', ') + ({ falha: ' se falharem', acerto: ' se acertar', sempre: '' }[ef.quando || 'falha'] || ''));
@@ -680,10 +680,10 @@ function condPede(tids, conds, de, M) {
     if (!t) return;
     if (podeMexerNoToken(t)) poeEfeito(t, conds, de, M);
     else
-      moSalva({
+      gravaObjeto({
         id: 'cn' + uid(),
         tipo: 'cnd',
-        dados: { tok: tid, mb: t.membro || null, add: conds, ...(M ? { ef: M } : {}), de: String(de || sesNick()).slice(0, 60), ts: Date.now() }
+        dados: { tok: tid, mb: t.membro || null, add: conds, ...(M ? { ef: M } : {}), de: String(de || meuApelido()).slice(0, 60), ts: Date.now() }
       });
   });
 }

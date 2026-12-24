@@ -42,7 +42,7 @@ function tokPvEst(f, c) {
   return L.find(x => p <= +x.pct) || null;
 }
 function tokPrevHTML(f, px, img) {
-  const cor = anelCor(f) || temaCor(f) || '#b3263a',
+  const cor = corDoAnel(f) || corDoTema(f) || '#b3263a',
     im = img !== undefined ? img : f.tokImg || f.foto;
   return (
     `<span class="tkprev" style="width:${px}px;height:${px}px"><span class="tkr ${anelCls(f.tokAnel)}" style="${anelVars(cor, f.tokAnel)}">` +

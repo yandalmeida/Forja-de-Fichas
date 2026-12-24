@@ -114,7 +114,7 @@ function poeConstelacao(g, k) {
 /* Cálice: cura extra ao curar com magia que gasta espaço (doCast) */
 function calice(f, c) {
   if (f.estrela !== 'calice') return;
-  const r = rollExpr(dadoDaEstrela(f) + comSinal(c.m.sab)),
+  const r = rolaExpressao(dadoDaEstrela(f) + comSinal(c.m.sab)),
     v = Math.max(0, r.total);
   setTimeout(() => {
     const g = fichaAberta();
@@ -132,7 +132,7 @@ function forcaVital(f) {
   if (tk && marcados.length !== 1) return sesAvisoTxt('Marque a criatura (a até 3 m) que recebe os PV temporários.');
   const alvo = marcados[0];
   if (alvo && tokMetros(tk, alvo) > 3.01) return sesAvisoTxt('Força Vital: precisa estar a até 3 m.');
-  const r = rollExpr(bonusDeFuria(f) + 'd6'),
+  const r = rolaExpressao(bonusDeFuria(f) + 'd6'),
     v = Math.max(0, r.total);
   if (alvo) danoAplica(alvo.id, v, 'temp', 'Força Vital', true, true);
   show({ label: '🌿 Força Vital' + (alvo ? ' · ' + infoDoToken(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
@@ -140,13 +140,13 @@ function forcaVital(f) {
 
 /* ---------- magias com ação bônus repetida enquanto durarem ----------
    Passo Distante: a cada turno, ação bônus para se teletransportar de novo até 18 m (o token se move à mão).
-   Aljava Veloz: entra como ataque bônus de 2 ataques em atkInfo (20-mesa/050). */
+   Aljava Veloz: entra como ataque bônus de 2 ataques em ataquesPorAcao (20-mesa/050). */
 function passoDistante() {
   const tk = SESSAO ? tokDaFicha() : null;
   const aviso = () => sesAvisoTxt('🌀 Passo Distante: teletransporte-se até 18 m para um espaço desocupado que você vê (arraste o seu token).');
   if (!tk) return aviso();
-  ecoPede('bo', g => {
-    ecoGasta(g, tk);
+  pedeAcao('bo', g => {
+    gastaAcao(g, tk);
     aviso();
   });
 }
@@ -163,9 +163,9 @@ function galhosDaArvore(f) {
   if (tokMetros(tk, alvo) > 9.01) return sesAvisoTxt('Galhos da Árvore: a criatura precisa estar a até 9 m.');
   const c = calc(f),
     cd = 8 + c.m.for + c.pb;
-  ecoPede('re', g => {
-    ecoGasta(g, tk);
-    svPedir({
+  pedeAcao('re', g => {
+    gastaAcao(g, tk);
+    pedeSalvaguarda({
       alvos: [alvo.id],
       at: 'for',
       cd,

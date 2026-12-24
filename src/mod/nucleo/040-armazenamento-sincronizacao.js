@@ -36,7 +36,7 @@ async function sairSupa() {
   try {
     delete PERFIL.foto;
     delete PERFIL.dono;
-    localStorage.setItem(PF_K, JSON.stringify(PERFIL));
+    localStorage.setItem(CHAVE_DO_PERFIL, JSON.stringify(PERFIL));
     localStorage.removeItem('forja.semconta');
     localStorage.removeItem(CHAVE_DA_SESSAO);
   } catch (e) {}

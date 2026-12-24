@@ -1,20 +1,20 @@
 /* ================= COMBATE AUTOMÁTICO ================= */
 /* Guardado no token (dados.eco e dados.efs). O app do mestre processa a virada dos turnos.
    cfg.eco = economia de ações · cfg.van = vantagem por condição · cfg.efx = efeitos e durações */
-const regraLigada = k => cbTrava() && configDoCombate()[k] !== false;
-const iniEntDe = t => (t ? iniEnts().find(e => entradaTemToken(e, t)) || null : null);
+const regraLigada = k => combateTravado() && configDoCombate()[k] !== false;
+const entradaDoToken = t => (t ? entradasDaIniciativa().find(e => entradaTemToken(e, t)) || null : null);
 const condicoesDe = t => (t ? infoDoToken(t).cond : []);
 const efeitosDoToken = t => (t && t.dados && t.dados.efs) || [];
-const nomeDaCondicao = k => (MP_COND.find(c => c[0] === k) || [undefined, undefined, k])[2].split(' (')[0];
+const nomeDaCondicao = k => (CONDICOES.find(c => c[0] === k) || [undefined, undefined, k])[2].split(' (')[0];
 const SEM_ACAO = ['incapacitado', 'atordoado', 'paralisado', 'petrificado', 'inconsciente', 'morto'];
-const incapDe = t => {
+const incapacitadoPor = t => {
   const L = condicoesDe(t);
   return SEM_ACAO.find(k => L.includes(k)) || '';
 };
 /* surpresa: 2024 rola a iniciativa com desvantagem; 2014 não age, não anda nem reage até o fim do primeiro turno */
 const surpDe = t => {
   const I = iniLigada() && objetoDaIniciativa(),
-    e = I && iniEntDe(t);
+    e = I && entradaDoToken(t);
   return !!(e && e.dados.sur && !(+(I.dados.tf || {})[e.id] || 0) && regraDe(t) === '2014');
 };
 const exaDe = t => (condicoesDe(t).includes('exausto') ? Math.max(1, +(t.dados || {}).exa || 1) : 0);
@@ -36,7 +36,7 @@ const tokDaFicha = () => {
 /* a chave muda quando começa um turno da criatura: assim tudo volta sozinho, até a reação */
 function idDoTurnoAtual(t) {
   const I = objetoDaIniciativa(),
-    e = iniEntDe(t);
+    e = entradaDoToken(t);
   if (!I || !I.dados || !I.dados.on || !e || MAPA.v2 === false) return null;
   return (I.dados.cid || 'x') + '|' + (+(I.dados.tt || {})[e.id] || 0);
 }
@@ -54,7 +54,7 @@ function gravaEconomia(t, p) {
 const economiaLigada = t => !!(t && regraLigada('eco') && iniLigada() && idDoTurnoAtual(t));
 const limiteDeAcoesLigado = () => regraLigada('eco') && configDoCombate().lim !== false;
 /* lê na ficha quantos ataques a ação Atacar dá e de onde vêm os ataques de ação bônus */
-function ecoGasta(g, t) {
+function gastaAcao(g, t) {
   t = t || aoeMeuTok();
   if (!g || !t || !idDoTurnoAtual(t)) return;
   const e = economiaDe(t);
@@ -64,7 +64,7 @@ function ecoGasta(g, t) {
   }
   if (g.tp === 'atk') {
     const i = infoDoToken(t);
-    gravaEconomia(t, { ac: (+e.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? nAtaques(i.f) : i.mon ? monMulti(i.mon).n : 100) - 1 });
+    gravaEconomia(t, { ac: (+e.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? nAtaques(i.f) : i.mon ? ataquesDoMonstro(i.mon).n : 100) - 1 });
     return;
   }
   if (g.tp === 'ac') gravaEconomia(t, { ac: (+e.ac || 0) + 1 });
@@ -79,7 +79,7 @@ function recPode(f, w, go) {
     COMBATE.recJa = false;
     return true;
   }
-  if (!cbTrava() || !cbLig('rec') || !economiaLigada(t) || !iniVezTok(t) || COMBATE.viaReac || !temRecarga(f, w)) return true;
+  if (!combateTravado() || !regraMarcada('rec') || !economiaLigada(t) || !iniVezTok(t) || COMBATE.viaReac || !temRecarga(f, w)) return true;
   const e = economiaDe(t);
   if (!((+e.atq || 0) > 0) || (e.rcs || []).filter(n => n === w.nome).length < Math.max(1, +w.q || 1)) return true;
   COMBATE.rec = { go, t: t.id };
@@ -87,7 +87,7 @@ function recPode(f, w, go) {
     `<h3>🔫 ${esc(w.nome)} precisa recarregar</h3><p>Armas com Recarga disparam uma vez por ação. Você ainda tem ${+e.atq} ataque(s) nesta` +
       ` ação para usar com outra arma.</p>` +
       (`<div style="display:grid;gap:8px">` +
-        (ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : '') +
+        (temAcaoSobrando(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : '') +
         (SESSAO.souMestre || !limiteDeAcoesLigado() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : '') +
         `<button` +
         ` class="btn ghost" data-a="fechamodal">Escolher outra arma</button>`) +
@@ -95,7 +95,7 @@ function recPode(f, w, go) {
   );
   return false;
 }
-function ecoPede(tp, cb, o = {}) {
+function pedeAcao(tp, cb, o = {}) {
   const t = o.src || aoeMeuTok();
   if (COMBATE.livre) {
     COMBATE.livre = false;
@@ -108,7 +108,7 @@ function ecoPede(tp, cb, o = {}) {
   }
   if (mesaEhCyberpunk(SESSAO)) {
     const e = economiaDe(t);
-    if (ecoTemAc(e)) {
+    if (temAcaoSobrando(e)) {
       cb({ tp: 'ac' });
       return;
     }
@@ -130,12 +130,12 @@ function ecoPede(tp, cb, o = {}) {
     fora = M && !iniVezTok(t) && tp !== 're';
   if (fora) tp = 're'; /* mestre agindo fora da vez da criatura = reação */
   const temA = (+e.atq || 0) > 0,
-    mm = !t.membro && i.mon ? monMulti(i.mon) : null;
+    mm = !t.membro && i.mon ? ataquesDoMonstro(i.mon) : null;
   const g =
     tp === 'atk'
       ? temA
         ? { tp: 'atkc' }
-        : ecoTemAc(e)
+        : temAcaoSobrando(e)
           ? { tp: 'atk' }
           : null
       : tp === 'ac'
@@ -143,7 +143,7 @@ function ecoPede(tp, cb, o = {}) {
           ? { tp: 'usa' }
           : mm && (+e.ac || 0) > 0 && temA
             ? { tp: 'atkc' }
-            : ecoTemAc(e)
+            : temAcaoSobrando(e)
               ? { tp }
               : null
         : tp === 'bo'
@@ -172,7 +172,7 @@ function ecoPede(tp, cb, o = {}) {
     su = meuT && f && recursosDaFicha(f, c).find(x => x.id === 'surto'),
     sl = su ? su.max - (+(f.res || {}).surto || 0) : 0,
     acao = tp === 'atk' || tp === 'ac',
-    A_ = f ? atkInfo(f) : { bo: [] },
+    A_ = f ? ataquesPorAcao(f) : { bo: [] },
     bos = tp === 'atk' && !e.bo ? A_.bo : [];
   COMBATE.eco = { cb, tp, t: t.id, bos };
   const tit = inc
@@ -262,7 +262,7 @@ function vinculoVital(ids, p, k) {
       F_ = T && T.membro && fichaDoMembro(T.membro);
     if (!F_ || !F_.f) return;
     const S = [...MAPA.toks.values()].find(t => t.dados && t.dados.corcelDe === F_.f.id && t.dados.corTipo);
-    if (!S || p.alvos.includes(S.id) || (p.foi || []).includes(S.id) || tokQuad(S, T) > 1 || (+S.dados.hp || 0) >= (+S.dados.max || 0)) return;
+    if (!S || p.alvos.includes(S.id) || (p.foi || []).includes(S.id) || quadradosEntre(S, T) > 1 || (+S.dados.hp || 0) >= (+S.dados.max || 0)) return;
     const v = Math.floor(((p.vs || {})[id] ?? p.v) * (k || 1));
     if (v > 0) {
       danoAplica(S.id, v, '', 'Vínculo Vital', true);

@@ -49,7 +49,7 @@ function cprCatalogoChegou() {
 /* falta o catálogo para mostrar isto? (ficha de Cyberpunk, ou o modo Cyberpunk quando f não é dada) */
 function faltaCpr(f) {
   if (window.CPR || !window.CPR_URL) return false;
-  return f ? ehCpr(f) : modoSis() === 'cpr';
+  return f ? ehCpr(f) : modoDoSite() === 'cpr';
 }
 
 /* os módulos cpr-* e net usam o catálogo e as funções do módulo cyberpunk (000-ponte.js): baixam depois deles */

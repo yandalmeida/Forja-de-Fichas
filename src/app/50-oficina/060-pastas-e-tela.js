@@ -88,7 +88,7 @@ function nomeDePasta(n) {
 function mudaPastasDoPerfil(tp, fn) {
   PERFIL.ofP = PERFIL.ofP || {};
   PERFIL.ofP[tp] = fn([...(PERFIL.ofP[tp] || [])]);
-  PFsalva();
+  guardaPerfil();
 }
 document.addEventListener('dragstart', e => {
   const c = e.target.closest && e.target.closest('[data-ofid]');
@@ -119,9 +119,9 @@ document.addEventListener('drop', e => {
   renderOficina();
 });
 function renderOficina() {
-  if (modoSis() === 'cpr') return cpOficina();
+  if (modoDoSite() === 'cpr') return cpOficina();
   tiposDoModo();
-  const sw = modoSis() === 'sw5e';
+  const sw = modoDoSite() === 'sw5e';
   const l = Object.values(CRIACOES)
     .filter(h => h && !h.deleted && h.tipo === tipoNaOficina && hbDoModo(h))
     .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));

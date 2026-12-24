@@ -1,8 +1,8 @@
 const textoEmMetros = n => String(Math.round(n * 10) / 10).replace('.', ',') + ' m';
-const motivoDeNaoAgir = t => incapDe(t) || (surpDe(t) ? 'surpreso' : '');
+const motivoDeNaoAgir = t => incapacitadoPor(t) || (surpDe(t) ? 'surpreso' : '');
 const RES_DO_ATAQUE_BONUS = { 'Sacerdote da Guerra': ['sacerdote'] };
-const ecoTemAc = e => (+e.ac || 0) < 1 + (+e.acx || 0);
-function cbReacUsada() {
+const temAcaoSobrando = e => (+e.ac || 0) < 1 + (+e.acx || 0);
+function gastaReacao() {
   const t = aoeMeuTok();
   return t && idDoTurnoAtual(t) ? !!economiaDe(t).re : COMBATE.reac;
 }
@@ -20,7 +20,7 @@ function contaAtq(n, t, lv) {
   return q;
 }
 const ATQI = {};
-function atkInfo(f) {
+function ataquesPorAcao(f) {
   const k = f.id + '|' + (f.updatedAt || 0) + '|' + (f.nAtk || '') + '|' + (f.armas || []).length + '|' + (f.conc || ''); // a concentração muda os ataques bônus (Aljava Veloz)
   if (ATQI[f.id] && ATQI[f.id].k === k) return ATQI[f.id].v;
   const v14 = f.sis === '2014',
@@ -67,7 +67,7 @@ function atkInfo(f) {
       bo.push({ n: a, q: 1, ...(RES_DO_ATAQUE_BONUS[a] ? { res: RES_DO_ATAQUE_BONUS[a] } : {}) });
   });
   n += mais;
-  const b = w => baseArma(w) || '',
+  const b = w => armaBase(w) || '',
     leve = w => (w.props || []).includes('leve') || W_LEVE.includes(b(w)),
     Lv = (f.armas || []).filter(w => leve(w) && (!v14 || w.flag !== 'r')),
     qt = Lv.reduce((a, w) => a + Math.max(1, +w.q || 1), 0);
@@ -82,7 +82,7 @@ function atkInfo(f) {
     } else bo.unshift({ n: 'Segunda arma leve', q: 1 });
   }
   // Aljava Veloz: enquanto concentra nela, a ação bônus faz dois ataques com arco ou besta
-  if (/^aljava veloz$/i.test(f.conc || '') && (f.armas || []).some(w => /arco|besta/i.test(baseArma(w) || w.nome || '')))
+  if (/^aljava veloz$/i.test(f.conc || '') && (f.armas || []).some(w => /arco|besta/i.test(armaBase(w) || w.nome || '')))
     bo.unshift({ n: 'Aljava Veloz', q: 2 });
   const mg = (f.classes || []).find(x => x.c === 'monge');
   if (mg) {
@@ -97,9 +97,9 @@ function atkInfo(f) {
   ATQI[f.id] = { k, v };
   return v;
 }
-const nAtaques = f => atkInfo(f).n;
+const nAtaques = f => ataquesPorAcao(f).n;
 /* monstros: soma o que está em Ataques Múltiplos */
-function monMulti(m) {
+function ataquesDoMonstro(m) {
   const multi = a => /ataques? m[uú]ltiplos|multiataque/i.test(a.n || '');
   const x = ((m && m.ac) || []).find(multi) || ((m && m.tr) || []).find(multi); // invocações e companheiro guardam nos traços
   if (!x) return { n: 1, usa: false };
@@ -112,10 +112,10 @@ function monMulti(m) {
 }
 const temRecarga = (f, w) =>
   !!w &&
-  ((w.props || []).length ? w.props.includes('recarga') : wpProps(baseArma(w) || '').includes('recarga')) &&
+  ((w.props || []).length ? w.props.includes('recarga') : propriedadesDaArma(armaBase(w) || '').includes('recarga')) &&
   !/ignora (a )?recarga|sem recarga/i.test(w.obs || '') &&
-  !(temTalento(f, ['besteiro', 'besta14']) && /besta/i.test(baseArma(w) || w.nome)) &&
-  !(temTalento(f, ['t_atirador', 't_atirador_14']) && /pistola|mosquete|rifle|arma de fogo/i.test((baseArma(w) || '') + ' ' + w.nome));
+  !(temTalento(f, ['besteiro', 'besta14']) && /besta/i.test(armaBase(w) || w.nome)) &&
+  !(temTalento(f, ['t_atirador', 't_atirador_14']) && /pistola|mosquete|rifle|arma de fogo/i.test((armaBase(w) || '') + ' ' + w.nome));
 function recMarca(g, f, w) {
   const t = tokDaFicha();
   if (!g || !t || !idDoTurnoAtual(t) || (g.tp !== 'atk' && g.tp !== 'atkc')) return;
@@ -147,7 +147,7 @@ const movSegs = (t, x0, y0, P) => {
   return S.length ? S : [[x0, y0, t.x, t.y]];
 };
 const cruzaMuro = (x0, y0, x1, y1, a) =>
-  muros(a).some(o => !(o.dados.porta && o.dados.aberta) && o.dados.pts.some((p, i) => i && cruza([x0, y0], [x1, y1], o.dados.pts[i - 1], p)));
+  muros(a).some(o => !(o.dados.porta && o.dados.aberta) && o.dados.pts.some((p, i) => i && segmentosCruzam([x0, y0], [x1, y1], o.dados.pts[i - 1], p)));
 const muroSegura = t => !!SESSAO && !SESSAO.souMestre && regraLigada('par') && planoBase(t) === 'material' && muros(andarDe(t)).length > 0;
 /* volta até o último quadrado antes da parede */
 function paredeCorta(t, sx, sy, x, y) {
@@ -211,11 +211,11 @@ function segue(t, dx, dy) {
     y0 = t.y;
   t.x = Math.max(0, Math.min(larguraDoMapa(), t.x + dx));
   t.y = Math.max(0, Math.min(alturaDoMapa(), t.y + dy));
-  movGrava(t);
+  gravaMovimento(t);
   zonaAndou(t, x0, y0);
 }
 /* ---- montar e desmontar ---- */
-function montPode(r, m) {
+function podeMontar(r, m) {
   if (!r || !m || r === m || montariaDe(m) || montariaDe(r) || cavaleiroDe(r) || andarDe(r) !== andarDe(m)) return false;
   const c = cavaleiroDe(m);
   if (c && c !== r) return false;
@@ -271,7 +271,7 @@ function montLivre(r, m) {
 }
 async function montar(r, m) {
   if (!r || !m || !podeMexerNoToken(r)) return;
-  if (!montPode(r, m)) {
+  if (!podeMontar(r, m)) {
     sesAvisoTxt('♞ ' + nomeVisto(m) + ' precisa estar ao lado, livre e ser maior que o cavaleiro.');
     return;
   }
@@ -284,8 +284,8 @@ async function montar(r, m) {
   r.x = m.x;
   r.y = m.y;
   const p = mpDadosSalva(r, { mont: m.id });
-  movGrava(r);
-  mpFloat(r.id, '♞ Montou', '#f5d7a8');
+  gravaMovimento(r);
+  numeroFlutuante(r.id, '♞ Montou', '#f5d7a8');
   await p;
 }
 async function desmontar(r, o = {}) {
@@ -309,8 +309,8 @@ async function desmontar(r, o = {}) {
   r.x = q.x;
   r.y = q.y;
   const pr = mpDadosSalva(r, p);
-  movGrava(r);
-  if (!o.cai) mpFloat(r.id, '♞ Desmontou', '#f5d7a8');
+  gravaMovimento(r);
+  if (!o.cai) numeroFlutuante(r.id, '♞ Desmontou', '#f5d7a8');
   await pr;
 }
 async function montCai(r, m) {
@@ -370,7 +370,7 @@ function montPainel0(t, pode) {
       `</div>`
     );
   if (!pode) return '';
-  const L = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && montPode(t, x));
+  const L = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && podeMontar(t, x));
   return L.length
     ? `<div class="mpmont">` +
         L.map(x => `<button class="btn sm" data-a="montar" data-v="${esc(t.id)}" data-m="${esc(x.id)}">♞ Montar em ${esc(nomeVisto(x))}</button>`).join('') +
@@ -451,11 +451,11 @@ async function corcelCria(f, lv, tipo) {
     encaixaNaGrade(q);
     velho.x = q.x;
     velho.y = q.y;
-    movGrava(velho);
+    gravaMovimento(velho);
     await mpDadosSalva(velho, { hp: pv, max: pv, ca, cond: [], ...ex });
     if (f.tokImgCorcel && (MAPA.imgs[velho.id] || '') !== f.tokImgCorcel) mpTrocaImg(velho, f.tokImgCorcel);
   } else {
-    const u = f.tokImgCorcel || tkGenDe(tkGenN('Cavalo'));
+    const u = f.tokImgCorcel || imagemGenerica(tkGenN('Cavalo'));
     if (!(await mpNovoTok({ dono: usuarioLogado.id, nome, cor: '#a8683a', img: u, tam: 2, x, y, dados: { ...dd, cond: [], and: andarDe(eu) || undefined } })))
       return;
   }
@@ -514,11 +514,11 @@ async function corcelAcao(m) {
       sesAvisoTxt('Marque quem o corcel vai curar (a até 1,5 m).');
       return;
     }
-    if (a !== cavaleiroDe(m) && tokQuad(m, a) > 1) {
+    if (a !== cavaleiroDe(m) && quadradosEntre(m, a) > 1) {
       sesAvisoTxt(infoDoToken(a).nome + ' está longe: o Toque Curativo alcança 1,5 m do corcel.');
       return;
     }
-    const r = rollExpr('2d8+' + lv);
+    const r = rolaExpressao('2d8+' + lv);
     await mpDadosSalva(m, { corUso: 1 });
     danoAplica(a.id, r.total, '', nomeVisto(m), true);
     show({ label: '✨ Toque Curativo', total: '+' + r.total, det: esc(infoDoToken(a).nome + ' recupera ' + r.total + ' PV (2d8+' + lv + ').'), mudo: true });
@@ -530,12 +530,12 @@ async function corcelAcao(m) {
       return;
     }
     const a = al[0];
-    if (tokQuad(m, a) * m2 > 18) {
+    if (quadradosEntre(m, a) * m2 > 18) {
       sesAvisoTxt(infoDoToken(a).nome + ' está a mais de 18 m do corcel.');
       return;
     }
     if (
-      await svPedir({
+      await pedeSalvaguarda({
         alvos: [a.id],
         at: 'sab',
         cd: +d.corCd || 10,
@@ -563,18 +563,18 @@ async function corcelFey(m, w) {
   }
   m.x = q.x;
   m.y = q.y;
-  mpTokPos(m);
+  posicionaToken(m);
   mandaParaMesa('mv', { id: m.id, x: m.x, y: m.y });
-  await movGrava(m);
+  await gravaMovimento(m);
   await mpDadosSalva(m, { corUso: 1 });
   const c = cavaleiroDe(m);
   if (c) {
     c.x = m.x;
     c.y = m.y;
-    mpTokPos(c);
-    movGrava(c);
+    posicionaToken(c);
+    gravaMovimento(c);
   }
-  mpFloat(m.id, '🌀 Passo Feérico', '#a855f7');
+  numeroFlutuante(m.id, '🌀 Passo Feérico', '#a855f7');
   mandaParaMesa('fx', { tok: m.id, txt: '🌀 Passo Feérico', cor: '#a855f7' });
 }
 /* amedrontado não chega mais perto de quem causa o medo, se enxerga a criatura */
@@ -592,10 +592,10 @@ const movDist = (t, x0, y0, x1 = t.x, y1 = t.y) => {
     n = Math.abs(q - Math.round(q)) < 0.12 ? Math.round(q) : q;
   return (n * movK(t) + difExtra(t, x0, y0, x1, y1)) * (+gradeDoMapa().m || 1.5);
 };
-async function movGrava(t) {
-  mpTokPos(t);
+async function gravaMovimento(t) {
+  posicionaToken(t);
   mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
-  const r = await tokCols(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() });
+  const r = await gravaColunasDoToken(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() });
   if (r && r.error) sesAvisoTxt('Não foi possível mover: ' + r.error.message);
 }
 /* até onde o token pode ser arrastado agora, em pixels (Infinity = sem limite) */
@@ -636,7 +636,7 @@ function movConta(t, x0, y0, P) {
       if (limiteDeAcoesLigado() && !SESSAO.souMestre) {
         t.x = x0;
         t.y = y0;
-        mpTokPos(t);
+        posicionaToken(t);
         mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
         return false;
       }
@@ -657,14 +657,14 @@ function movConta(t, x0, y0, P) {
       y = t.y;
     t.x = x0;
     t.y = y0;
-    mpTokPos(t);
+    posicionaToken(t);
     mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
     COMBATE.mov = { t: t.id, x, y, x0, y0, S, d: limiteDeAcoesLigado() ? Math.min(d, lim - ja) : d };
     modal(
       `<h3>⚡ Isso provoca ataque de oportunidade</h3><p>Você sai do alcance de <b>${oaL.map(E => esc(nomeVisto(E))).join(', ')}</b>, que pode` +
         ` atacar com a reação.</p>` +
         (`<div style="display:grid;gap:8px"><button class="btn pri" data-a="movok" data-v="oa">Mover mesmo assim</button>` +
-          ((ecoTemAc(e) || acRapida(t, 'des') === 'bo') && !incapDe(t)
+          ((temAcaoSobrando(e) || acRapida(t, 'des') === 'bo') && !incapacitadoPor(t)
             ? '<button class="btn" data-a="movok" data-v="des">💨 Desengajar antes (gasta a ação' + (acRapida(t, 'des') === 'bo' ? ' bônus' : '') + ')</button>'
             : '') +
           `<button` +
@@ -681,9 +681,9 @@ function movConta(t, x0, y0, P) {
   ) {
     const u = limiteDeAcoesLigado() ? Math.min(lim, ja + d) : ja + d;
     gravaEconomia(t, { mv: u, ...ini });
-    mpFloat(t.id, '👣 ' + textoEmMetros(u) + ' de ' + textoEmMetros(lim), ja + d > lim + 0.05 ? '#f87171' : '#7dd3fc');
+    numeroFlutuante(t.id, '👣 ' + textoEmMetros(u) + ' de ' + textoEmMetros(lim), ja + d > lim + 0.05 ? '#f87171' : '#7dd3fc');
     if (oaL.length) {
-      oaAvisa(t, oaL);
+      avisaOportunidade(t, oaL);
       gravaEconomia(t, { x0: t.x, y0: t.y, mb: u });
     }
     S.forEach(s => movReage(t, ...s));
@@ -693,10 +693,10 @@ function movConta(t, x0, y0, P) {
   const V = deslocamentoDe(t),
     x = t.x,
     y = t.y,
-    dash = V.v > 0 && (ecoTemAc(e) || acRapida(t, 'dash') === 'bo') && !incapDe(t) && ja + d <= lim + V.v + 0.05;
+    dash = V.v > 0 && (temAcaoSobrando(e) || acRapida(t, 'dash') === 'bo') && !incapacitadoPor(t) && ja + d <= lim + V.v + 0.05;
   t.x = x0;
   t.y = y0;
-  mpTokPos(t);
+  posicionaToken(t);
   mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
   COMBATE.mov = { t: t.id, x, y, x0, y0, S, d };
   modal(
@@ -725,11 +725,11 @@ function movConta(t, x0, y0, P) {
 }
 function atkLinha(t, e) {
   const i = infoDoToken(t),
-    A_ = i.f ? atkInfo(i.f) : null,
-    mm = !A_ && i.mon ? monMulti(i.mon) : null,
+    A_ = i.f ? ataquesPorAcao(i.f) : null,
+    mm = !A_ && i.mon ? ataquesDoMonstro(i.mon) : null,
     n = A_ ? A_.n : mm ? mm.n : 0;
   if (!n || n > 20) return '';
-  const r = (+e.atq || 0) + (ecoTemAc(e) ? n : 0),
+  const r = (+e.atq || 0) + (temAcaoSobrando(e) ? n : 0),
     tot = Math.max(n, r),
     pode = t.membro === usuarioLogado.id;
   return (
@@ -763,7 +763,7 @@ function cpEcoHTML(t, M) {
     V = deslocamentoDe(t),
     resta = Math.max(0, lim - (+e.mv || 0)),
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
-    acOk = ecoTemAc(e);
+    acOk = temAcaoSobrando(e);
   const b = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(t.id)}" title="${tt}">${n}</button>`;
   return (
     `<div class="ecob cpeco">${M || t.membro !== usuarioLogado.id ? `<div class="cpecot">Turno de ${esc(infoDoToken(t).nome)}</div>` : ''}
@@ -852,10 +852,10 @@ function ecoClasse(t, v) {
       sesAvisoTxt('Mira Firme só antes de se mover neste turno.');
       return true;
     }
-    ecoPede(
+    pedeAcao(
       'bo',
       g => {
-        ecoGasta(g, t);
+        gastaAcao(g, t);
         condPede([t.id], [], 'Mira Firme', { src: t.id, aa: 1, atk: 2, vel0: 1, n: 1, q: 'fim', anc: 'src', ja: 1 });
         iniRender();
       },
@@ -871,10 +871,10 @@ function ecoClasse(t, v) {
       sesAvisoTxt('Sem pontos de ' + (k === 'ki' ? 'ki' : 'foco') + '.');
       return true;
     }
-    ecoPede(
+    pedeAcao(
       'bo',
       g => {
-        ecoGasta(g, t);
+        gastaAcao(g, t);
         mudaFicha(G_ => {
           G_.res = G_.res || {};
           G_.res[k] = (+G_.res[k] || 0) + 1;
@@ -904,9 +904,9 @@ function ecoHTML() {
   const M = SESSAO.souMestre,
     I = objetoDaIniciativa(),
     ev = OBJETOS_DA_MESA.m.get(I.dados.vez);
-  const GR = M && ev ? entToks(ev) : [],
+  const GR = M && ev ? tokensDaEntrada(ev) : [],
     t = M
-      ? GR.find(x => x.id === MAPA.vezTok && tokDePe(x)) || GR.find(tokDePe) || GR[0]
+      ? GR.find(x => x.id === MAPA.vezTok && estaDePe(x)) || GR.find(estaDePe) || GR[0]
       : [...MAPA.toks.values()].find(x => iniVezTok(x) && x.dono === usuarioLogado.id) || aoeMeuTok();
   if (!t || !idDoTurnoAtual(t)) return '';
   if (mesaEhCyberpunk(SESSAO)) return cpEcoHTML(t, M);
@@ -929,7 +929,7 @@ function ecoHTML() {
         GR.map(
           x =>
             `<button class="chip${x.id === t.id ? ' on' : ''}" data-a="veztok" data-v="${esc(x.id)}" aria-pressed="${x.id === t.id}" style="min-height:32px;font-size:13px` +
-            `${tokDePe(x) ? '' : ';opacity:.45'}">${esc(infoDoToken(x).nome)}${tokDePe(x) ? (ecoTemAc(economiaDe(x)) ? '' : ' ✓') : ' 💀'}</button>`
+            `${estaDePe(x) ? '' : ';opacity:.45'}">${esc(infoDoToken(x).nome)}${estaDePe(x) ? (temAcaoSobrando(economiaDe(x)) ? '' : ' ✓') : ' 💀'}</button>`
         ).join('') +
         `</div>`
       : '') +

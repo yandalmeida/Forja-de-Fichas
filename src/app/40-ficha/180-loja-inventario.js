@@ -163,9 +163,9 @@ function itensDaLoja() {
         x[1] +
         ' ' +
         x[2] +
-        (wpProps(x[0]).length
+        (propriedadesDaArma(x[0]).length
           ? ' · ' +
-            wpProps(x[0])
+            propriedadesDaArma(x[0])
               .map(p => (PROPRIEDADES_DA_ARMA.find(q => q[0] === p) || [p, p])[1])
               .join(', ')
           : '')

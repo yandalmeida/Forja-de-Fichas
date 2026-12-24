@@ -23,15 +23,15 @@ const HUB_SIMBOLO = {
 function hubSemMesas() {
   if (!window.NUVEM || !window.NUVEM.url) return 'As mesas funcionam no site com contas. Esta versão não tem banco conectado.';
   if (!SUPABASE || !usuarioLogado) return 'entrar';
-  if (sesLista === null) return 'Carregando suas mesas…';
-  if (!sesLista.length) return 'Você ainda não está em nenhuma mesa. Crie a sua ou entre com o código que o mestre mandou.';
+  if (minhasMesas === null) return 'Carregando suas mesas…';
+  if (!minhasMesas.length) return 'Você ainda não está em nenhuma mesa. Crie a sua ou entre com o código que o mestre mandou.';
   return '';
 }
 
 /* a mesa em destaque: a aberta agora ou a mais recente */
 function hubMesaEmDestaque() {
-  if (hubSemMesas() || !sesLista.length) return null;
-  return (SESSAO && sesLista.find(x => x.id === SESSAO.id)) || sesLista[0];
+  if (hubSemMesas() || !minhasMesas.length) return null;
+  return (SESSAO && minhasMesas.find(x => x.id === SESSAO.id)) || minhasMesas[0];
 }
 
 /* a luz do fundo tem a cor do sistema da mesa em destaque; sem mesa, o laranja da forja */
@@ -58,7 +58,7 @@ function hubMesasHTML() {
   const falta = hubSemMesas();
   if (falta === 'entrar') return '<p class="hubVazio">Entre na sua conta para ver as mesas de todos os sistemas num lugar só.</p>';
   if (falta) return `<p class="hubVazio">${esc(falta)}</p>`;
-  return '<div class="hubMesas">' + sesLista.map(hubMesaHTML).join('') + '</div>';
+  return '<div class="hubMesas">' + minhasMesas.map(hubMesaHTML).join('') + '</div>';
 }
 
 function hubMesaHTML(mesa) {
@@ -110,10 +110,10 @@ function hubNovidadeHTML() {
 
 function desenhaHub() {
   // sesListaPuxa fica na base (20-mesa/010-sessao.js): não precisa baixar o módulo da mesa só para listar
-  if (SUPABASE && usuarioLogado && Date.now() - sesListaT > (sesLista === null ? 1500 : 60000)) {
+  if (SUPABASE && usuarioLogado && Date.now() - sesListaT > (minhasMesas === null ? 1500 : 60000)) {
     sesListaPuxa().then(() => view === 'hub' && desenhaHub());
   }
-  const nome = usuarioLogado ? sesNick() : '';
+  const nome = usuarioLogado ? meuApelido() : '';
   const continua = hubContinuaHTML();
   marcaLuzDoHub();
   // um só botão cheio na página: entrar na mesa em destaque ou, para quem ainda não tem mesa, criar a primeira

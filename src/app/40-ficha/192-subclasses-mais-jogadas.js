@@ -9,7 +9,7 @@ const temSubclasse = (f, classe, chave, nivel2014, nivel2024) =>
   nivelNaClasse(f, classe) >= (f.sis === '2014' ? nivel2014 : nivel2024) && new RegExp(chave + '$').test(subclasseDe(f, classe) || '');
 
 /* Esculpir Magias (mago Evocação, 2º em 2014 / 3º em 2024): numa magia de evocação com salvaguarda, até 1 + círculo criaturas
-   aliadas na área (você pode estar entre elas) passam sozinhas e não sofrem dano. Chamada por svPedir (mesa): tira essas da lista. */
+   aliadas na área (você pode estar entre elas) passam sozinhas e não sofrem dano. Chamada por pedeSalvaguarda (mesa): tira essas da lista. */
 function esculpirMagias(p, alvos) {
   const fonte = p.src && MAPA.toks.get(p.src);
   const f = fonte ? infoDoToken(fonte).f : null;
@@ -83,7 +83,8 @@ function iraDaTempestadeOpcao(f, c, q) {
     d: '2d8 elétrico em ' + nomeVisto(fonte) + ' (DES, metade se passar) · sofre o dano',
     res: ira.id,
     fx: y => y,
-    apos: () => svPedir({ alvos: [fonte.id], at: 'des', cd, nome: 'Ira da Tempestade', dano: { expr: '2d8', tipo: 'elétrico', metade: true }, src: eu.id })
+    apos: () =>
+      pedeSalvaguarda({ alvos: [fonte.id], at: 'des', cd, nome: 'Ira da Tempestade', dano: { expr: '2d8', tipo: 'elétrico', metade: true }, src: eu.id })
   };
 }
 
@@ -92,7 +93,7 @@ function aliadosPerto(metros) {
   const eu = tokDaFicha();
   if (!eu) return [];
   return [...MAPA.toks.values()]
-    .filter(t => t.id === eu.id || (!opostos(t, eu) && ladoDe(t) !== 'neu' && tokMetros(eu, t) <= metros + 0.01 && tokDePe(t)))
+    .filter(t => t.id === eu.id || (!opostos(t, eu) && ladoDe(t) !== 'neu' && tokMetros(eu, t) <= metros + 0.01 && estaDePe(t)))
     .sort((a, b) => (a.id === eu.id ? -1 : b.id === eu.id ? 1 : tokMetros(eu, a) - tokMetros(eu, b)));
 }
 
@@ -136,7 +137,7 @@ function mantoDeInspiracao() {
   const insp = recursosDaFicha(f, c).find(r => r.id === 'insp');
   if (!insp || (+(f.res || {}).insp || 0) >= insp.max) return mostraAviso('Sem Inspiração de Bardo.');
   const nv = nivelNaClasse(f, 'bardo');
-  const valor = f.sis === '2014' ? (nv >= 15 ? 14 : nv >= 10 ? 11 : nv >= 5 ? 8 : 5) : rollExpr('2' + String(insp.roll).replace(/^1/, '')).total;
+  const valor = f.sis === '2014' ? (nv >= 15 ? 14 : nv >= 10 ? 11 : nv >= 5 ? 8 : 5) : rolaExpressao('2' + String(insp.roll).replace(/^1/, '')).total;
   mudaFicha(g => {
     g.res = g.res || {};
     g.res.insp = (+g.res.insp || 0) + 1;
@@ -259,7 +260,7 @@ function iraDoMar() {
   gastaRecurso('forma');
   if (!eu || !alvos.length)
     return mostraAviso('Ira do Mar: o borrifo fica a até 1,5 m de você por 10 minutos. Na mesa, marque (🎯) quem está nele antes de usar.');
-  svPedir({
+  pedeSalvaguarda({
     alvos: alvos.slice(0, 1),
     at: 'con',
     cd: 8 + c.pb + c.m.sab,
@@ -293,11 +294,11 @@ function ajudaDaTerra() {
   if (!inimigos.length && aliado === eu && !marcados.length)
     return mostraAviso('Ajuda da Terra: marque (🎯) os inimigos na esfera e, se quiser, o aliado que recebe a cura.');
   gastaRecurso('forma');
-  const cura = rollExpr(dados).total;
+  const cura = rolaExpressao(dados).total;
   aplicaDanoDe(eu.id, aliado.id, cura, '', 'Ajuda da Terra', true);
   sesAvisoTxt('🌿 Ajuda da Terra: ' + esc(nomeVisto(aliado)) + ' recupera ' + cura + ' PV.');
   if (inimigos.length)
-    svPedir({
+    pedeSalvaguarda({
       alvos: inimigos.map(t => t.id),
       at: 'con',
       cd: 8 + c.pb + c.m.sab,
@@ -379,7 +380,7 @@ function curaDoUnicornio(f, jaCurados = []) {
 }
 
 /* Golpe Místico (guerreiro Cavaleiro Arcano, 10º, 2014 e 2024): quem ele acerta com arma fica marcado (efeito com gm) até o fim
-   do próximo turno dele; nesse tempo, a salvaguarda contra uma magia dele tem desvantagem (svExtra, mod/mesa/130).
+   do próximo turno dele; nesse tempo, a salvaguarda contra uma magia dele tem desvantagem (ajusteDaSalvaguarda, mod/mesa/130).
    Chamada pela rolagem de ataque com arma (10-nucleo/090-dados), com os alvos acertados. */
 function golpeMisticoMarca(f, src, acertados) {
   if (!SESSAO || !src || !acertados || !acertados.length || !temSubclasse(f, 'guerreiro', 'cavaleiro', 10, 10)) return;
@@ -429,7 +430,7 @@ function lamentoDoTumulo() {
     return mostraAviso('Marque (🎯) uma outra criatura a até 9 m de ' + (primeiro ? nomeVisto(primeiro) : 'quem você acertou') + '.');
   if (tokMetros(primeiro, alvos[0]) > 9.01) return mostraAviso('Essa criatura está a mais de 9 m do primeiro alvo.');
   const dados = Math.ceil(Math.ceil(nivelNaClasse(f, 'ladino') / 2) / 2);
-  const r = rollExpr(dados + 'd6');
+  const r = rolaExpressao(dados + 'd6');
   gastaRecurso(recursoPorNome(f, ['Lamentos do Túmulo']).id);
   COMBATE.lamento = null;
   aplicaDanoDe(L.src, alvos[0].id, r.total, 'necrótico', 'Lamentos do Túmulo');
@@ -549,7 +550,7 @@ function inspDefesaOpcao(t, c, q) {
     n: 'Inspiração em Combate',
     d: `rola ${e.bi} e soma à CA ${ca} contra ${q.t} · gasta a Inspiração`,
     fx: v => {
-      const n = rollExpr('1' + e.bi).total;
+      const n = rolaExpressao('1' + e.bi).total;
       tiraEfeito(t.id, [e.id]);
       return q.t < ca + n ? { v: 0, tx: `CA ${ca + n}: o ataque errou` } : { v, tx: `somou ${n} à CA, mas não bastou` };
     },
@@ -638,7 +639,7 @@ Object.assign(act, {
     const e = inspEmCombate();
     const P = MAPA.dnPend;
     if (!t || !e || !P) return;
-    const n = rollExpr('1' + e.bi).total;
+    const n = rolaExpressao('1' + e.bi).total;
     tiraEfeito(t.id, [e.id]);
     P.v += n;
     P.tipo = tipoSomaPrimeiro(P.tipo, n);

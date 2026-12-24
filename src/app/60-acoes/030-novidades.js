@@ -179,7 +179,7 @@ async function tokApagar(ids) {
     if (MAPA.msel) MAPA.msel.delete('tk:' + t.id);
     if (MAPA.alvos) MAPA.alvos.delete(t.id);
   });
-  const entB = iniEnts()
+  const entB = entradasDaIniciativa()
     .filter(e => L.some(t => !t.membro && entradaTemToken(e, t)) && podeMexerNoObjeto(e))
     .map(e => JSON.parse(JSON.stringify(e)));
   {
@@ -187,10 +187,10 @@ async function tokApagar(ids) {
       ap = L.map(t => t.id);
     entB.forEach(e => {
       const g = grpSem(e, ap);
-      if (g) moSalva(g);
+      if (g) gravaObjeto(g);
       else fora.push(e.id);
     });
-    if (fora.length) iniTira(fora);
+    if (fora.length) tiraDaIniciativa(fora);
   }
   mpToksRender();
   mpSelRender();
@@ -216,7 +216,7 @@ async function tokApagar(ids) {
       delete x.img2;
       MAPA.toks.set(t.id, x);
     });
-    entB.forEach(e => moSalva(e));
+    entB.forEach(e => gravaObjeto(e));
     mpToksRender();
     renderSessaoBar();
   });
@@ -290,7 +290,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && (e.target.id === 'cx-e' || e.target.id === 'cx-s')) {
     e.preventDefault();
-    authSupa($('#loginTela') ? lgModo === 'criar' : false);
+    authSupa($('#loginTela') ? modoDoLogin === 'criar' : false);
     return;
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fc')) {
@@ -302,7 +302,7 @@ document.addEventListener('keydown', e => {
     closeModal();
     fechaMenu();
     mostraBandeja(false);
-    clearTimeout(toastT);
+    clearTimeout(relogioDoAviso);
     $('#toast').classList.remove('show');
   }
 });
@@ -376,12 +376,12 @@ function onField(e, commit) {
     if (criacaoAberta.tipo === 'eq' && commit && t.tagName === 'SELECT') {
       if (t.dataset.ie === 'base') {
         const x = ARMAS_DND.find(y => y[0] === t.value);
-        if (x) Object.assign(criacaoAberta, { dado: x[1], td: x[2], flag: x[3], props: wpProps(x[0]), kg: PESO_DA_ARMA[x[0]] ?? 1 });
-        ieRe();
+        if (x) Object.assign(criacaoAberta, { dado: x[1], td: x[2], flag: x[3], props: propriedadesDaArma(x[0]), kg: PESO_DA_ARMA[x[0]] ?? 1 });
+        redesenhaEditor();
         return;
       }
       if (t.dataset.ie === 'td') {
-        ieRe(t.value === 'outro' ? '#ie-tdo' : '#ie-td');
+        redesenhaEditor(t.value === 'outro' ? '#ie-tdo' : '#ie-td');
         return;
       }
     }
@@ -675,7 +675,7 @@ function onField(e, commit) {
     if (commit && SESSAO) {
       Promise.resolve(
         SUPABASE.from('sessao_membros')
-          .update({ ficha_id: t.value || null, nick: sesNick() })
+          .update({ ficha_id: t.value || null, nick: meuApelido() })
           .eq('sessao', SESSAO.id)
           .eq('user_id', usuarioLogado.id)
       ).then(() => sesPuxaMembros());
@@ -686,7 +686,7 @@ function onField(e, commit) {
     if (commit) {
       const f = fichaAberta();
       f[t.dataset.defsel === 'arm' ? 'defArm' : 'defEsc'] = t.value;
-      syncDef(f);
+      sincronizaDefesa(f);
       save(f);
       renderFicha();
     }

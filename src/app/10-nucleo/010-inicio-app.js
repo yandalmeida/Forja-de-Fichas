@@ -174,16 +174,16 @@ const seloHTML = pk => {
   const k = seloDe(pk);
   return `<span class="selo s-${k}" title="${SELO[k][1]}">${SELO[k][0]}</span>`;
 };
-const livroN = pk => String(PACKS[pk] || '').replace(/ \((homebrew|UA)\)$/, '');
+const nomeDoPacote = pk => String(PACKS[pk] || '').replace(/ \((homebrew|UA)\)$/, '');
 /* nome do livro para a lista; em ficha que não é de 2014, marca o que veio das regras de 2014 */
 const livroTag = (pk, o) =>
   !pk || pk === 'phb24' || pk === 'phb14'
     ? ''
     : pk === 'hb'
       ? ''
-      : ' · ' + livroN(pk) + (PACOTES_2014.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(PACKS[pk]) ? ' (2014)' : '');
+      : ' · ' + nomeDoPacote(pk) + (PACOTES_2014.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(PACKS[pk]) ? ' (2014)' : '');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
-const optsSelo = (L, sel, o) => {
+const opcoesComSelo = (L, sel, o) => {
   /* ficha de SW5e: só há o conteúdo do SW5e, sem os grupos do D&D; com o conteúdo expandido ligado, cada pacote vira um grupo */
   if (ehSw(o)) {
     const opcoes = lista => lista.map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n)}</option>`).join('');
@@ -210,7 +210,7 @@ const optsSelo = (L, sel, o) => {
         G[g]
           .map(
             ([k, v]) =>
-              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (livroN(v.pk) === v.n ? '' : livroTag(v.pk, o)))}</option>`
+              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (nomeDoPacote(v.pk) === v.n ? '' : livroTag(v.pk, o)))}</option>`
           )
           .join('') +
         `</optgroup>`
@@ -324,7 +324,7 @@ function bgCus(o) {
   };
 }
 const optsBg = (o, sel) =>
-  optsSelo(
+  opcoesComSelo(
     Object.entries(antecedentesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
     sel,
     o
@@ -359,7 +359,7 @@ const OPC = [
   'mc',
   'yan'
 ]; // pacotes opcionais no sistema 2024
-function loadPack(P) {
+function carregaPacote(P) {
   if (!P) return;
   const ad = P.nativo2024 ? l => l : l => (l < 3 ? 3 : l);
   for (const cl in P.sub) {
@@ -386,10 +386,10 @@ function loadPack(P) {
     }
   }
 }
-[window.PACK_XGE, window.PACK_TCE, window.PACK_YAN, window.PACK_BR].forEach(loadPack);
-loadPack({ ...window.PACK_BR, id: 'br14', nativo2024: true });
-loadPack({ id: 'phb14', nativo2024: true, sub: PHB_2014.SUB });
-[window.PACK_XGE, window.PACK_TCE].forEach(P => P && loadPack({ ...P, id: P.id + '14', nativo2024: true }));
+[window.PACK_XGE, window.PACK_TCE, window.PACK_YAN, window.PACK_BR].forEach(carregaPacote);
+carregaPacote({ ...window.PACK_BR, id: 'br14', nativo2024: true });
+carregaPacote({ id: 'phb14', nativo2024: true, sub: PHB_2014.SUB });
+[window.PACK_XGE, window.PACK_TCE].forEach(P => P && carregaPacote({ ...P, id: P.id + '14', nativo2024: true }));
 
 for (const k in PHB_2014.TAL) TALENTOS_E_ITENS.T[k] = { ...PHB_2014.TAL[k], pk: 'phb14' };
 const magiaDoCatalogo = (f, n) => {
@@ -425,17 +425,17 @@ const allowedDnd = f =>
         ? ['phb14', ...((f && f.packs) || []).filter(p => p !== 'yan').map(p => p + '14')]
         : ['phb24', ...((f && f.packs) || [])]
   );
-const allowed = f =>
+const pacotesDaFicha = f =>
   ehSw(f) ? new Set(['sw5e', 'sw5e_hb', ...((f && f.packs) || []).filter(ehPacoteSw)]) : new Set([...allowedDnd(f)].filter(p => !ehPacoteSw(p)));
 const pacoteLiberado = (f, x, lax) => {
   const pk = (x && x.pk) || 'phb24';
-  if (ehSw(f) || ehPacoteSw(pk)) return allowed(f).has(pk);
+  if (ehSw(f) || ehPacoteSw(pk)) return pacotesDaFicha(f).has(pk);
   if (lax) {
     if (pk === 'dmg' || (f && f.sis === 'hb')) return true;
     if (f && f.sis === '2014' && pk === 'phb24') return true;
     if (((f && f.packs) || []).includes(pk)) return true;
   }
-  return allowed(f).has(pk);
+  return pacotesDaFicha(f).has(pk);
 };
 /* conteúdo da Oficina (homebrew): o do D&D tem pk 'hb'; o criado na Oficina do SW5e tem pk 'sw5e_hb' (entra só nas fichas de SW5e,
    pelo pacoteLiberado, como os outros pacotes do SW5e). Ver pacoteDaCriacao em 50-oficina/010-homebrew-dados.js. */

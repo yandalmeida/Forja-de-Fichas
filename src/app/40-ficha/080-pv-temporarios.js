@@ -15,7 +15,7 @@ function tempGanha(f, v, fonte) {
 }
 const maxExpr = e => {
   try {
-    return rollExpr(String(e).replace(/(\d*)d(\d+)/gi, (_, n, d) => String((+n || 1) * +d))).total;
+    return rolaExpressao(String(e).replace(/(\d*)d(\d+)/gi, (_, n, d) => String((+n || 1) * +d))).total;
   } catch (x) {
     return 0;
   }

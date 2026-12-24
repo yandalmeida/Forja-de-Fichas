@@ -175,7 +175,7 @@ const WPP = {
   Pistola: 'municao recarga',
   Rede: 'arremesso'
 };
-const wpProps = n =>
+const propriedadesDaArma = n =>
   String(WPP[n] || '')
     .split(' ')
     .filter(k => PROPRIEDADES_DA_ARMA.some(p => p[0] === k));
@@ -187,16 +187,16 @@ const wpOpts = sel =>
 /* ---- munição ligada à arma ----
    w.mun: undefined = ainda não escolheu · '' = não contar · id do item. item.mid = id, item.unp = unidades por pacote, item.mg = gastas */
 const FOGO = ['Mosquete', 'Pistola'];
-const usaMun = w => !!w && ((w.props || []).includes('municao') || (!(w.props || []).length && wpProps(baseArma(w) || '').includes('municao')));
-const munItem = (f, w) => (w && w.mun ? (f.itens || []).find(x => x.mid === w.mun) || null : null);
+const usaMun = w => !!w && ((w.props || []).includes('municao') || (!(w.props || []).length && propriedadesDaArma(armaBase(w) || '').includes('municao')));
+const itemDeMunicao = (f, w) => (w && w.mun ? (f.itens || []).find(x => x.mid === w.mun) || null : null);
 const munBon = (f, w) => {
-  const x = munItem(f, w),
+  const x = itemDeMunicao(f, w),
     m = x && String(x.n).match(/\+(\d)\b/);
   return m ? +m[1] : 0;
 };
 function munPode(f, w, go) {
   if (!w.mun) return true;
-  const x = munItem(f, w);
+  const x = itemDeMunicao(f, w);
   if (!x || (+x.q || 0) > 0 || COMBATE.semMun) return true;
   const i = f.armas.indexOf(w),
     trava = SESSAO && !SESSAO.souMestre && tokDaFicha() && economiaLigada(tokDaFicha()) && limiteDeAcoesLigado();
@@ -213,7 +213,7 @@ function munPode(f, w, go) {
 }
 function munGasta(f, w) {
   if (!w.mun || (soLeitura && f.id === ID_SO_LEITURA)) return;
-  const x = munItem(f, w);
+  const x = itemDeMunicao(f, w);
   if (!x || !((+x.q || 0) > 0)) return;
   x.q = +x.q - 1;
   x.mg = (+x.mg || 0) + 1;
@@ -225,14 +225,14 @@ function munGasta(f, w) {
 /* linha na lista de ataques */
 function munLinha(f, w, i) {
   if (!usaMun(w) && !w.mun) return '';
-  const x = munItem(f, w),
+  const x = itemDeMunicao(f, w),
     ro = soLeitura && f.id === ID_SO_LEITURA;
   if (!x)
     return w.mun === '' || ro
       ? ''
       : `<span style="display:block;margin-top:4px"><button class="btn sm ghost" data-a="munlig" data-v="${i}">🎯 Ligar munição</button></span>`;
   const q = +x.q || 0,
-    rec = !FOGO.includes(baseArma(w)) && (+x.mg || 0) > 1 ? Math.floor(x.mg / 2) : 0;
+    rec = !FOGO.includes(armaBase(w)) && (+x.mg || 0) > 1 ? Math.floor(x.mg / 2) : 0;
   return (
     `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(x.n)}: <b>${q}</b>` +
     (`</span>` +
@@ -253,7 +253,7 @@ function wpInfoHTML(n, f) {
   const M = PROFS.MPROP[PROFS.MAEST[n]],
     p = [
       ...((ARMAS_DND.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []),
-      ...wpProps(n).map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
+      ...propriedadesDaArma(n).map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
     ],
     r = ALC_D[n] || ALC_A[n],
     tem = f && M && !!maestDe(f, n, { nome: n, base: n });
@@ -305,8 +305,8 @@ const PB_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 /* suplementos: subclasses, espécies, magias e itens */
 const LIVROS_DND = window.LIVROS;
 Object.values(LIVROS_DND.PACKS_SUB).forEach(P => {
-  loadPack(P);
-  loadPack({ ...P, id: P.id + '14', nativo2024: true });
+  carregaPacote(P);
+  carregaPacote({ ...P, id: P.id + '14', nativo2024: true });
 });
 for (const k in LIVROS_DND.ESP) {
   const e = LIVROS_DND.ESP[k];
@@ -360,10 +360,10 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     TALENTOS_E_ITENS.T[k] = { ...t };
     TALENTOS_E_ITENS.T[k + '_14'] = { ...t, pk: t.pk + '14' };
   }
-  loadPack({ id: 'ar', sub: L5.SUB });
-  loadPack(window.LIVROS6);
-  loadPack({ ...window.LIVROS6, id: 'na14', nativo2024: true });
-  loadPack({ id: 'ar14', nativo2024: true, sub: L5.SUB });
+  carregaPacote({ id: 'ar', sub: L5.SUB });
+  carregaPacote(window.LIVROS6);
+  carregaPacote({ ...window.LIVROS6, id: 'na14', nativo2024: true });
+  carregaPacote({ id: 'ar14', nativo2024: true, sub: L5.SUB });
   for (const k in L5.POC) TALENTOS_E_ITENS.I['m_pm_' + k] = { ...L5.POC[k], cat: 'Mágico', pk: 'pm', fx: null, cargas: 0 };
 }
 {
@@ -401,8 +401,8 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     REGRAS_DND.FEAT[k] = c.f;
     PHB_2014.FEAT[k] = c.f;
     if (c.sub) {
-      loadPack({ id: c.pk, nativo2024: true, sub: { [k]: c.sub } });
-      loadPack({ id: c.pk + '14', nativo2024: true, sub: { [k]: c.sub } });
+      carregaPacote({ id: c.pk, nativo2024: true, sub: { [k]: c.sub } });
+      carregaPacote({ id: c.pk + '14', nativo2024: true, sub: { [k]: c.sub } });
     }
   }
   MAGIAS_DND.add(L3.MAG);
@@ -432,10 +432,10 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     TP = { cromatico: so(['azul', 'branco', 'negro', 'verde', 'vermelho']), metalico: so(['bronze', 'cobre', 'latao', 'ouro', 'prata']), gema: C.GEMAS };
   for (const id in C.SUB) {
     const P = C.SUB[id];
-    if (P.v === '24') loadPack({ id, nativo2024: true, sub: P.sub });
+    if (P.v === '24') carregaPacote({ id, nativo2024: true, sub: P.sub });
     else {
-      if (P.v === '*') loadPack({ id, sub: P.sub });
-      loadPack({ id: P.v === '14' ? id : id + '14', nativo2024: true, sub: P.sub });
+      if (P.v === '*') carregaPacote({ id, sub: P.sub });
+      carregaPacote({ id: P.v === '14' ? id : id + '14', nativo2024: true, sub: P.sub });
     }
   }
   for (const k in C.RACAS) {
@@ -464,7 +464,7 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
   }
 }
 const optsCl = (o, sel, semPrest) =>
-  optsSelo(
+  opcoesComSelo(
     Object.entries(CLASSES).filter(([k, v]) => (especieLiberada(o, v) && !(semPrest && v.prest)) || k === sel),
     sel,
     o
@@ -486,12 +486,12 @@ const optsCl = (o, sel, semPrest) =>
 }
 const especieLiberada = (o, v) =>
   ehSw(o)
-    ? ehPacoteSw(v.pk) && allowed(o).has(v.pk)
+    ? ehPacoteSw(v.pk) && pacotesDaFicha(o).has(v.pk)
     : ehPacoteSw(v.pk)
       ? false
       : !v.pk || v.pk === 'hb' || (o && o.sis === 'hb') || ((o && o.packs) || []).includes(v.pk);
 const optsSp = (o, sel) =>
-  optsSelo(
+  opcoesComSelo(
     Object.entries(especiesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
     sel,
     o

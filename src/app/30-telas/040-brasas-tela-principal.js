@@ -21,7 +21,7 @@ const naForja = () => view === 'entrada' || view === 'hub' || (view === 'novidad
 function brPode() {
   // na página principal (hub) o fundo é outro (#hubFundo, 25-hub.css): brasas só no início do D&D e na apresentação
   return (
-    ((view === 'inicio' && modoSis() === 'dnd') || view === 'entrada' || (view === 'novidades' && visitante)) &&
+    ((view === 'inicio' && modoDoSite() === 'dnd') || view === 'entrada' || (view === 'novidades' && visitante)) &&
     !document.hidden &&
     !brQuieto() &&
     fundoLigado() &&
@@ -131,7 +131,7 @@ function brPara() {
 }
 function iniciaFundo() {
   const b = $('#brBt'),
-    modo = naForja() ? 'dnd' : modoSis(),
+    modo = naForja() ? 'dnd' : modoDoSite(),
     cp = modo === 'cpr',
     sw = modo === 'sw5e';
   b.hidden = brQuieto();

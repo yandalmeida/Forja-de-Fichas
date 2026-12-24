@@ -30,6 +30,6 @@ aoIniciar(() =>
   emSegundoPlano(
     () => carregaSw5e(true),
     3000,
-    () => forJogador() && modoSis() === 'sw5e' && !!window.SW5E
+    () => forJogador() && modoDoSite() === 'sw5e' && !!window.SW5E
   )
 );

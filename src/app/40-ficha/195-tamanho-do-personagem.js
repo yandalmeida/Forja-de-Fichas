@@ -10,7 +10,7 @@ function tamanhoDoPersonagemTx(f) {
     const especie = especieDe(f);
     return (especie && especie.tam) || 'Médio';
   }
-  const categoria = TAM_OP.find(([valor]) => valor === escolhido);
+  const categoria = TAMANHOS_DO_TOKEN.find(([valor]) => valor === escolhido);
   if (!categoria) return tamFmt(escolhido) + ' quadr.';
   return escolhido === 1 ? 'Médio' : categoria[1];
 }

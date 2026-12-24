@@ -41,7 +41,7 @@ addEventListener('resize', () => {
 });
 function modal(html) {
   lembraFocoAntesDaJanela();
-  if (html.includes('data-tka=')) requestAnimationFrame(tkaPinta);
+  if (html.includes('data-tka=')) requestAnimationFrame(desenhaArteDosTokens);
   $('#modalroot').innerHTML = `<div class="modal" data-a="fechamodal"><div role="dialog" aria-modal="true">${html}</div></div>`;
   const i = $('#modalroot input,#modalroot textarea');
   if (i) i.focus();

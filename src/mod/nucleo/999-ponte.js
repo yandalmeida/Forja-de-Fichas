@@ -28,10 +28,10 @@ Object.assign(window, {
   usoLe,
   usoOk
 });
-Object.defineProperty(window, 'FAC', {
-  get: () => FAC,
+Object.defineProperty(window, 'filtroDoAcervo', {
+  get: () => filtroDoAcervo,
   set: v => {
-    FAC = v;
+    filtroDoAcervo = v;
   },
   configurable: true
 });

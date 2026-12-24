@@ -93,7 +93,7 @@ function renderCat() {
                     (`<div><b>${esc(s.n)}</b>` +
                       (MAGIA_EM_INGLES[s.n] ? ` <i class="mute" style="font-size:13px">${esc(MAGIA_EM_INGLES[s.n])}</i>` : '') +
                       ` <span class="mute" style="font-size:13px">${seloDe(s.pk) !== 'of' ? seloHTML(s.pk) + ' ' : ''}` +
-                      (s.pk && PACKS[s.pk] && !ehSw(f) ? esc(livroN(s.pk)) + ' · ' : '') +
+                      (s.pk && PACKS[s.pk] && !ehSw(f) ? esc(nomeDoPacote(s.pk)) + ' · ' : '') +
                       `${s.nv ? s.nv + 'º' : ehSw(f) ? 'À vontade' : 'Truque'} ·` +
                       ` ${esc(s.esc)} · ${esc(s.t)} · ${esc(s.a)}${s.conc ? ' · C' : ''}${s.rit ? ' · R' : ''}</span>`) +
                     (`<div class="mute" style="font-size:14px">${esc(s.res)}</div>` +
@@ -147,7 +147,7 @@ function condProcessa() {
       const d = o.dados,
         t = MAPA.toks.get(d.tok);
       if (M && agora - (+d.ts || 0) > (d.oa ? 180 : 24 * 3600) * 1000) {
-        moApaga(o.id);
+        apagaObjetos(o.id);
         return;
       }
       if (!t || fe.has(o.id)) return;
@@ -155,30 +155,30 @@ function condProcessa() {
       if (d.oa && M && !meu) {
         dFeitoAdd(o.id);
         if (agora - (+d.ts || 0) < 180000)
-          oaRecebe({ id: o.id, e: d.tok, a: d.oa.a, ts: +d.ts, ...(d.oa.mot && typeof d.oa.mot === 'object' ? { mot: d.oa.mot } : {}) });
+          recebeOportunidade({ id: o.id, e: d.tok, a: d.oa.a, ts: +d.ts, ...(d.oa.mot && typeof d.oa.mot === 'object' ? { mot: d.oa.mot } : {}) });
         return;
       }
       if (!meu) return;
       dFeitoAdd(o.id);
       if (d.oa) {
         if (agora - (+d.ts || 0) < 180000)
-          oaRecebe({ id: o.id, e: d.tok, a: d.oa.a, ts: +d.ts, ...(d.oa.mot && typeof d.oa.mot === 'object' ? { mot: d.oa.mot } : {}) });
-        if (M && !t.membro) moApaga(o.id);
+          recebeOportunidade({ id: o.id, e: d.tok, a: d.oa.a, ts: +d.ts, ...(d.oa.mot && typeof d.oa.mot === 'object' ? { mot: d.oa.mot } : {}) });
+        if (M && !t.membro) apagaObjetos(o.id);
         return;
       }
       if (d.img) {
         mpDadosSalva(t, { efs: efeitosDoToken(t).map(x => (x.id === d.img[0] ? { ...x, img: +d.img[1] || 0 } : x)) });
-        if (M && !t.membro) moApaga(o.id);
+        if (M && !t.membro) apagaObjetos(o.id);
         return;
       }
       if (d.rm) {
         tiraEfeito(t.id, d.rm);
-        if (M && !t.membro) moApaga(o.id);
+        if (M && !t.membro) apagaObjetos(o.id);
         return;
       }
       const po = poeEfeito(t, d.add || [], d.de, d.ef);
       if (po.length || d.ef) sesAvisoTxt('🎭 ' + infoDoToken(t).nome + ': ' + [po.map(nomeDaCondicao).join(', '), d.de].filter(Boolean).join(' · '));
-      if (M && !t.membro) moApaga(o.id);
+      if (M && !t.membro) apagaObjetos(o.id);
     });
 }
 function efEu(ef, nome) {
@@ -388,7 +388,7 @@ function metaGasta(f, nv) {
   f.res = f.res || {};
   f.res.pontos = (+f.res.pontos || 0) + tot;
   if (S.has('acelerada') && COMBATE.mag && COMBATE.mag.g) COMBATE.mag.g = { ...COMBATE.mag.g, tp: 'bo' };
-  // Elevada: a próxima salvaguarda pedida (svPedir) dá desvantagem ao alvo; Estendida (2024): vantagem para manter esta concentração (doCast)
+  // Elevada: a próxima salvaguarda pedida (pedeSalvaguarda) dá desvantagem ao alvo; Estendida (2024): vantagem para manter esta concentração (doCast)
   COMBATE.metaElevada = S.has('elevada') ? Date.now() : 0;
   COMBATE.metaEstendida = S.has('estendida') && f.sis !== '2014';
   sesAvisoTxt(
@@ -451,7 +451,7 @@ function castMenu(i, pronto) {
         ((ATRIBUTO_DA_SIGLA[d.kind] || (d.kind === 'AUTO' && d.dado && !MAG_EXTRA.has(d.n.toLowerCase()) && !LAMX[d.n.toLowerCase()] && !destruicaoDe(d.n))) &&
           !areaDaMagia(f, d, sp) &&
           !zonaDe(d, sp))) &&
-      !atkConf(d.kind === 'ATQ' || MAPA.alvos.size ? alcMagia(d) : null, tk, () => castMenu(i), { varios: d.kind !== 'ATQ' })
+      !confirmaAtaque(d.kind === 'ATQ' || MAPA.alvos.size ? alcMagia(d) : null, tk, () => castMenu(i), { varios: d.kind !== 'ATQ' })
     )
       return;
     const seg = g => {
@@ -477,7 +477,7 @@ function castMenu(i, pronto) {
       }
       castMenu(i, true);
     };
-    ecoPede(lig ? tp : null, seg, { src: tk || undefined });
+    pedeAcao(lig ? tp : null, seg, { src: tk || undefined });
     return;
   }
   const cgIt = sp.def && sp.def.carga ? (f.itens || []).find(x => x.n === sp.def.carga) : null;
@@ -554,7 +554,7 @@ function castMenu(i, pronto) {
   );
 }
 /* Explosão Repulsiva: o acerto empurra o alvo 3 m (2014: cada raio da Rajada Mística; 2024: truque de bruxo com ataque).
-   Vira o efeito do acerto (extra.ef em rollD20 → condPede → empurra). */
+   Vira o efeito do acerto (extra.ef em rolaD20 → condPede → empurra). */
 function explosaoRepulsiva(f, sp, tk) {
   if (!SESSAO || !tk) return null;
   const inv = (f.inv || []).map(k => k.split('#')[0]),
@@ -610,7 +610,7 @@ function doCast(i, modo, lv) {
   if (tkE) {
     efAtacou(tkE, [], true);
     if (gE) {
-      ecoGasta(gE, tkE);
+      gastaAcao(gE, tkE);
       if (gE.tp !== 're' && ecoAnt) {
         const p = {};
         if (nv && (modo === 'slot' || modo === 'pact')) p.mgs = 1;
@@ -634,7 +634,7 @@ function doCast(i, modo, lv) {
     if (SESSAO && /^encontrar montaria$|^find steed$/.test(vn)) corcelCria(f, lv);
     if (SESSAO && /^dissipar magia$|^dispel magic$/.test(vn)) dissiparMagia(f, c, sp, lv); // 167-dissipar-reviver
     if (SESSAO && /^revivificar$|^revivify$/.test(vn)) revivificar(sp);
-    if (SESSAO && invChave(vn)) invCria(f, lv, invChave(vn), null, sp.nome);
+    if (SESSAO && invChave(vn)) criaInvocacao(f, lv, invChave(vn), null, sp.nome);
     if (SESSAO && /^animar objetos$|^animate objects$/.test(vn) && f.sis !== '2014' && $('#mapa'))
       setTimeout(() => modal(animarObjetosHTML(f, lv, sp.nome)), 80);
     if (SESSAO && /^piscar$|^blink$/.test(vn)) {
@@ -687,7 +687,7 @@ function doCast(i, modo, lv) {
     lab = sp.nome + (nv && lv > nv ? ` (${lv}º)` : '');
   const kind = ef && ef.kd != null ? ef.kd : d ? d.kind : sp.dano ? 'AUTO' : '';
   if (kind === 'TEMP' && dm) {
-    const r = rollExpr(dm),
+    const r = rolaExpressao(dm),
       g = tempGanha(f, r.total, sp.nome);
     save(f);
     if (efC && ef.eu && SESSAO && tkE) condPede([tkE.id], efC, sp.nome, efM);
@@ -723,7 +723,7 @@ function doCast(i, modo, lv) {
     const XM = danosExtras(f, c).filter(o => o.mag && danoExtraLigado(f, o)),
       BM = bonAtk({ pA: XM }),
       repulsiva = explosaoRepulsiva(f, sp, tkE);
-    rollD20('Ataque mágico · ' + lab + (nRai > 1 ? ` (raio ${iRai} de ${nRai})` : '') + (BM.txt ? ' (' + BM.txt + ')' : ''), st.atk + BM.v, {
+    rolaD20('Ataque mágico · ' + lab + (nRai > 1 ? ` (raio ${iRai} de ${nRai})` : '') + (BM.txt ? ' (' + BM.txt + ')' : ''), st.atk + BM.v, {
       ...(st.adv ? { adv: true } : {}),
       ataque: true,
       cbOk: true,
@@ -744,7 +744,7 @@ function doCast(i, modo, lv) {
   if (kind === 'CURA' && dm) {
     try {
       // Curandeiro (2024): 1 nos dados de cura vira 2 (rola de novo, aqui como piso)
-      const r = rollExpr(dm, false, f.sis !== '2014' && temTalento(f, ['curandeiro']) ? 2 : 0),
+      const r = rolaExpressao(dm, false, f.sis !== '2014' && temTalento(f, ['curandeiro']) ? 2 : 0),
         vd = subclasseDe(f, 'clerigo') === 'vida' && nivelNaClasse(f, 'clerigo') >= (f.sis === '2014' ? 1 : 3) && +lv >= 1 ? 2 + +lv : 0,
         cv = vd && nivelNaClasse(f, 'clerigo') >= 6,
         tot = r.total + vd,
@@ -769,7 +769,7 @@ function doCast(i, modo, lv) {
             }),
       me = tkE ? [tkE.id] : [];
     condPede(al.length ? al : me, efC, sp.nome, efM);
-    if (al.length) alvoSet([...MAPA.alvos].filter(id => !al.includes(id)));
+    if (al.length) marcaAlvos([...MAPA.alvos].filter(id => !al.includes(id)));
   } else if (efC && (efQ === 'sempre' || !ATRIBUTO_DA_SIGLA[kind]) && kind !== 'ATQ' && SESSAO && MAPA.alvos && MAPA.alvos.size) {
     condPede([...MAPA.alvos], efC, sp.nome, efM);
   }
@@ -791,7 +791,7 @@ function doCast(i, modo, lv) {
       cd: st.dc,
       cond: svC,
       ef: svC ? efM : null,
-      dano: dm ? { expr: dm, tipo: (d && d.tipo) || '', metade: metadeDe(nv, d && d.n, d), mg: 1, ig: defesasIgnoradas(f, { mag: 1 }) } : null,
+      dano: dm ? { expr: dm, tipo: (d && d.tipo) || '', metade: metadeNoSucesso(nv, d && d.n, d), mg: 1, ig: defesasIgnoradas(f, { mag: 1 }) } : null,
       inst: /instant/i.test((d && d.dur) || ''),
       estorna: () => {
         if (tkE && ecoAnt && ecoAnt.k === idDoTurnoAtual(tkE)) mpDadosSalva(tkE, { eco: ecoAnt });
@@ -812,14 +812,14 @@ function doCast(i, modo, lv) {
     return;
   }
   if (ATRIBUTO_DA_SIGLA[kind] && SESSAO && MAPA.alvos && MAPA.alvos.size) {
-    svPedir({
+    pedeSalvaguarda({
       mg: 1,
       at: ATRIBUTO_DA_SIGLA[kind],
       cd: st.dc,
       nome: lab,
       cond: svC,
       ef: svC ? efM : null,
-      dano: dm ? { expr: dm, tipo: (d && d.tipo) || '', metade: metadeDe(nv, d && d.n, d), mg: 1, ig: defesasIgnoradas(f, { mag: 1 }) } : null
+      dano: dm ? { expr: dm, tipo: (d && d.tipo) || '', metade: metadeNoSucesso(nv, d && d.n, d), mg: 1, ig: defesasIgnoradas(f, { mag: 1 }) } : null
     }).then(ok => {
       if (ok)
         show({
@@ -844,11 +844,11 @@ function doCast(i, modo, lv) {
     const s = `CD ${st.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]]}`;
     if (dm) {
       try {
-        const r = rollExpr(dm);
+        const r = rolaExpressao(dm);
         show({
           label: lab + ' · ' + s,
           total: r.total,
-          det: r.det + (metadeDe(nv, d && d.n, d) === true ? ` · metade: ${Math.floor(r.total / 2)}` : '') + aviso
+          det: r.det + (metadeNoSucesso(nv, d && d.n, d) === true ? ` · metade: ${Math.floor(r.total / 2)}` : '') + aviso
         });
       } catch (e) {}
     } else show({ label: lab, total: 'CD ' + st.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[kind]] + aviso });
@@ -881,14 +881,14 @@ function doCast(i, modo, lv) {
           L = [];
         let tot = 0;
         for (let k = 0; k < nd; k++) {
-          const q = rollExpr('1d4+1');
+          const q = rolaExpressao('1d4+1');
           L.push(q.total);
           tot += q.total;
           const id = al[k % al.length];
           vs[id] = (vs[id] || 0) + q.total;
         }
         r = { total: tot, det: nd + ' dardos [' + L.join(', ') + '] divididos entre os alvos' };
-      } else r = rollExpr(dm);
+      } else r = rolaExpressao(dm);
       if (al.length) MAPA.dnPend = { alvos: al, v: r.total, vs, tipo: tipoFl((d && d.tipo) || '', 'ms' + defesasIgnoradas(f, { mag: 1 })), de: sp.nome };
       show({ label: lab + (d && d.tipo ? ' · ' + d.tipo : ''), total: r.total, det: r.det + aviso, aplica: al.length > 0 });
     } catch (e) {

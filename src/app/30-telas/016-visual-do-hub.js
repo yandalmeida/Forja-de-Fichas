@@ -142,13 +142,13 @@ Object.assign(act, {
     if (valor) escolha[campo] = valor;
     else delete escolha[campo];
     PERFIL.temaHub = escolha;
-    PFsalva();
+    guardaPerfil();
     aplicaVisualDoHub();
     renderConta();
   },
   pfhubreset() {
     delete PERFIL.temaHub;
-    PFsalva();
+    guardaPerfil();
     aplicaVisualDoHub();
     renderConta();
   }

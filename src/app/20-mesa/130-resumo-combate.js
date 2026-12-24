@@ -17,7 +17,7 @@ function svOpc(f, c, at, r, ja) {
   const O = [],
     v14 = f.sis === '2014',
     R_ = recursosDaFicha(f, c),
-    L = feitosDe(f),
+    L = opcoesDeFeitico(f),
     tem = x => L.find(z => x.test(z.n)),
     rx = f.rx || {},
     res = x => {
@@ -25,7 +25,7 @@ function svOpc(f, c, at, r, ja) {
       return z && z.max - (+(f.res || {})[z.id] || 0) > 0 ? z : null;
     },
     de = (n, d, o) => {
-      if (!ja.has(n) && reaModo(f, n) !== 'n') O.push({ n, d, ...o });
+      if (!ja.has(n) && modoDaReacao(f, n) !== 'n') O.push({ n, d, ...o });
     };
   let z;
   if ((z = res(/^Indomável/i))) {

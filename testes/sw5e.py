@@ -19,10 +19,10 @@ with sync_playwright() as p:
     vis=lambda sel:g.locator(sel).first.is_visible()
 
     ok('três sistemas na tela inicial',g.locator('.sisSel [data-a=sis]').all_inner_texts()==['D&D','SW5e','Cyberpunk RED'],g.locator('.sisSel [data-a=sis]').all_inner_texts())
-    ok('D&D é o padrão e não mostra nada do SW5e',E("modoSis()")=='dnd' and vis('#d20wrap') and not vis('#swholo') and not vis('.apres.so-sw5e'))
+    ok('D&D é o padrão e não mostra nada do SW5e',E("modoDoSite()")=='dnd' and vis('#d20wrap') and not vis('#swholo') and not vis('.apres.so-sw5e'))
 
     g.click('.sisSel [data-v=sw5e]'); W(600)
-    ok('troca para SW5e',E("modoSis()")=='sw5e' and E("document.documentElement.dataset.sis")=='sw5e')
+    ok('troca para SW5e',E("modoDoSite()")=='sw5e' and E("document.documentElement.dataset.sis")=='sw5e')
     ok('tela do SW5e: texto, d20 holográfico, sem d20 de D&D nem d10',vis('.apres.so-sw5e') and vis('#swholo') and not vis('#d20wrap') and not vis('#d10wrap') and not vis('.apres.so-dnd'))
     ok('tema próprio: fundo escuro e destaque âmbar',E("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")=='#ffb627' and E("getComputedStyle(document.documentElement).colorScheme")=='dark')
     ok('céu animado ligado só no SW5e',E("$('#swfundo').classList.contains('on')&&!$('#brasas').classList.contains('on')&&!$('#cpfundo').classList.contains('on')"))
@@ -163,7 +163,7 @@ with sync_playwright() as p:
     g.click('.sisSel [data-v=dnd]'); W(400)
     ok('no D&D a lista não mostra a de SW5e',nomes()==['Paladino de D&D'],nomes())
     E("openFicha('swteste')"); W(500)
-    ok('abrir a ficha de SW5e põe o site no modo SW5e',E("modoSis()")=='sw5e' and vis('#v-ficha'))
+    ok('abrir a ficha de SW5e põe o site no modo SW5e',E("modoDoSite()")=='sw5e' and vis('#v-ficha'))
     ok('a ficha de SW5e usa o motor do D&D (regras de 2014)',E("calc(fichas.swteste).pb")>=2 and E("fichas.swteste.sis")=='2014')
     E("location.hash='#inicio'"); W(300)
 
@@ -207,12 +207,12 @@ with sync_playwright() as p:
 
     # botão do cabeçalho: abre o menu e troca para o sistema escolhido
     E("poeModo('dnd')"); W(200); seq=[]
-    for m_ in ['cpr','dnd','sw5e']: g.click('#sisBt'); W(120); g.click(f'.menuBotao [data-v={m_}]'); W(250); seq.append(E("modoSis()"))
+    for m_ in ['cpr','dnd','sw5e']: g.click('#sisBt'); W(120); g.click(f'.menuBotao [data-v={m_}]'); W(250); seq.append(E("modoDoSite()"))
     ok('botão do cabeçalho passa pelos três sistemas',seq==['cpr','dnd','sw5e'],seq)
 
     # a escolha fica guardada
     g.click('.sisSel [data-v=sw5e]'); W(200); g.reload(); W(600)
-    ok('o modo SW5e continua depois de recarregar',E("modoSis()")=='sw5e' and vis('#swholo'))
+    ok('o modo SW5e continua depois de recarregar',E("modoDoSite()")=='sw5e' and vis('#swholo'))
 
     # celular
     g.set_viewport_size({'width':390,'height':844}); W(400)
@@ -220,7 +220,7 @@ with sync_playwright() as p:
     g.screenshot(path=os.path.join(SAIDA,'sw5e_celular.png'),full_page=True)
 
     # menos movimento: sem céu animado e o dado rola sem girar
-    E("document.documentElement.classList.add('calmo');PERFIL.ef={...(PERFIL.ef||{}),calmo:true};PFsalva()"); W(300)
+    E("document.documentElement.classList.add('calmo');PERFIL.ef={...(PERFIL.ef||{}),calmo:true};guardaPerfil()"); W(300)
     ok('menos movimento: sem céu animado',not E("$('#swfundo').classList.contains('on')"))
 
     ok('nenhum erro na página',not erros,erros[:3])

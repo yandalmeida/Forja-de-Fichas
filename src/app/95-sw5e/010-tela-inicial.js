@@ -9,7 +9,7 @@ const CEU = { estrelas: [], largura: 0, altura: 0, escala: 1, quadro: 0, ultimo:
 const SALTO_MS = 1400;
 
 function ceuPode() {
-  return view === 'inicio' && modoSis() === 'sw5e' && !document.hidden && !brQuieto() && fundoLigado() && !$('#loginTela');
+  return view === 'inicio' && modoDoSite() === 'sw5e' && !document.hidden && !brQuieto() && fundoLigado() && !$('#loginTela');
 }
 
 /* uma estrela nasce perto do centro (no salto) ou em qualquer lugar do céu; x e y vão de -1 a 1, z é a proximidade */
@@ -182,5 +182,5 @@ function swNovoRascunho() {
 
 /* quem já abre o site no modo SW5e já baixa o bestiário (para a mesa ter os inimigos na hora) */
 aoIniciar(() => {
-  if (modoSis() === 'sw5e') carregaBestiarioSw();
+  if (modoDoSite() === 'sw5e') carregaBestiarioSw();
 });

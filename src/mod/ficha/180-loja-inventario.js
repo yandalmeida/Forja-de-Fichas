@@ -62,7 +62,7 @@ function levarDaLoja(f, l) {
       const w = ARMAS_DND[x.k];
       f.armas.push({
         base: w[0],
-        props: wpProps(w[0]),
+        props: propriedadesDaArma(w[0]),
         nome: w[0],
         dado: danoBaseDaArma(w, f.sis),
         tipo: w[2],
@@ -80,7 +80,7 @@ function levarDaLoja(f, l) {
       const id = uid();
       f.defesa.push({ id, t: 'armadura', k: x.k, n: ARMADURAS[x.k][0], bonus: 0, kg: PESO_DA_ARMADURA[x.k] || 0 });
       if (!f.defArm) f.defArm = id;
-      syncDef(f);
+      sincronizaDefesa(f);
       continue;
     }
     if (x.kind === 'e') {
@@ -88,7 +88,7 @@ function levarDaLoja(f, l) {
       const id = uid();
       f.defesa.push({ id, t: 'escudo', n: 'Escudo', base: 2, bonus: 0, kg: 3 });
       if (!f.defEsc) f.defEsc = id;
-      syncDef(f);
+      sincronizaDefesa(f);
       continue;
     }
     const k = x.k,
@@ -99,7 +99,7 @@ function levarDaLoja(f, l) {
       const id = uid();
       f.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
       if (!f.defEsc) f.defEsc = id;
-      syncDef(f);
+      sincronizaDefesa(f);
       continue;
     }
     if (ARM_I.test(k)) {
@@ -109,7 +109,7 @@ function levarDaLoja(f, l) {
         N = +d.fx.ca || 0;
       f.defesa.push({ id, t: 'armadura', k: q, n: ARMADURAS[q][0] + ' +' + N, bonus: N, kg: PESO_DA_ARMADURA[q] || 0, sintReq: !!d.sint, sint: false });
       if (!f.defArm) f.defArm = id;
-      syncDef(f);
+      sincronizaDefesa(f);
       continue;
     }
     if (d.arma !== undefined) {
@@ -121,7 +121,7 @@ function levarDaLoja(f, l) {
       }
       f.armas.push({
         base: w[0],
-        props: wpProps(w[0]),
+        props: propriedadesDaArma(w[0]),
         nome: nm,
         dado: w[1],
         tipo: w[2],

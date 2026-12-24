@@ -12,7 +12,7 @@ aoIniciar(() => {
     const fichaId = (sesMembros.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
     const ficha = fichaId && fichas[fichaId];
     if (!objeto || !ficha || !ehCpr(ficha)) return pegaDoDnd(botao, evento);
-    if (objeto.dados.para === 'todos' && sqPegos(objeto.id).length) {
+    if (objeto.dados.para === 'todos' && quemPegouSaque(objeto.id).length) {
       show({ label: 'Saque', total: '—', det: 'Alguém já pegou esse saque.' });
       sqRecebeModal();
       return;

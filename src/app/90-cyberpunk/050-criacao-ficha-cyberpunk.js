@@ -52,7 +52,7 @@ function cpWzRender() {
   moduloCpr('cpr-criacao')
     .then(m => {
       cpCriacaoMod = m;
-      if (view === 'nova' && rascunhoCyberpunk && modoSis() === 'cpr') m.cpWzDesenha();
+      if (view === 'nova' && rascunhoCyberpunk && modoDoSite() === 'cpr') m.cpWzDesenha();
     })
     .catch(() => {
       if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a criação. ' + 'Confira a internet.</p>';
@@ -70,7 +70,7 @@ function cpTomo() {
   moduloCpr('cpr-datapool')
     .then(m => {
       cpDataPool = m;
-      if (view === 'tomo' && modoSis() === 'cpr') m.cpTomo();
+      if (view === 'tomo' && modoDoSite() === 'cpr') m.cpTomo();
     })
     .catch(() => {
       if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir o Data ' + 'Pool. Confira a internet.</p>';
@@ -84,7 +84,7 @@ function cpDataPoolInvalida() {
    Só na tela inicial, com a animação ligada e sem "movimento reduzido". chuvaNeon.ev: ''|'dez'|'um' (reação ao d10). */
 var chuvaNeon = { raf: 0, t: 0, ult: 0, w: 0, h: 0, k: 1, gotas: [], predios: [], fa: [], ev: '', evT: 0, gl: 0 };
 function cfPode() {
-  return view === 'inicio' && modoSis() === 'cpr' && !document.hidden && !brQuieto() && fundoLigado() && !$('#loginTela');
+  return view === 'inicio' && modoDoSite() === 'cpr' && !document.hidden && !brQuieto() && fundoLigado() && !$('#loginTela');
 }
 function cfMede() {
   const c = $('#cpfundo');

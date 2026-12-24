@@ -318,7 +318,7 @@ Object.assign(act, {
   async netPontoVer(botao) {
     const ponto = MAPA.toks.get(botao.dataset.v);
     if (!SESSAO.souMestre || !ponto) return;
-    const r = await tokCols(ponto.id, { oculto: !ponto.oculto });
+    const r = await gravaColunasDoToken(ponto.id, { oculto: !ponto.oculto });
     if (!(r && r.error)) ponto.oculto = !ponto.oculto;
     if (typeof mpToksRender === 'function') mpToksRender();
     mesaRepinta(true);

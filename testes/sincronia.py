@@ -37,8 +37,8 @@ with sync_playwright() as p:
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'nAtaques(minhaFicha())')==2)
     # combate: Lia 20, Orc 10, Goblin 5
-    E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
-    E(G,"moSalva({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
+    E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
+    E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
     ok('vez da jogadora',E(P,'cbMinhaVez()')); E(P,"MAPA.iniAb=true;iniRender()"); E(G,"MAPA.iniAb=true;iniRender()")
     ok('painel de acoes',P.locator('.ecob').count()==1 and G.locator('.ecob').count()==1)
     import time
@@ -50,9 +50,9 @@ with sync_playwright() as p:
         r=G.evaluate("()=>{const x=JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tG');return[x.cor,x.nome]}");perd+=r!=[f'c{k}',f'n{k}']
     ok('simulador nao perde escritas',perd<=1,perd)
     # (1) eco de dados com posicao antiga
-    r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');const X=300+k*7;gravaEconomia(t,{mv:k});t.x=X;movGrava(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MAPA.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)
+    r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');const X=300+k*7;gravaEconomia(t,{mv:k});t.x=X;gravaMovimento(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MAPA.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)
     # (2) objeto orfao
-    r=E(P,"""(async()=>{let n=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');movGrava(t);await new Promise(r=>setTimeout(r,350));mpDadosSalva(t,{zz:k});if((MAPA.toks.get('tA').dados||{}).zz!==k)n++;await new Promise(r=>setTimeout(r,350))}return n})()""");ok('mudanca logo apos outra nao se perde',r==0,r)
+    r=E(P,"""(async()=>{let n=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');gravaMovimento(t);await new Promise(r=>setTimeout(r,350));mpDadosSalva(t,{zz:k});if((MAPA.toks.get('tA').dados||{}).zz!==k)n++;await new Promise(r=>setTimeout(r,350))}return n})()""");ok('mudanca logo apos outra nao se perde',r==0,r)
     # (3) dois clientes mudam dados diferentes ao mesmo tempo
     n=0
     for k in range(20):

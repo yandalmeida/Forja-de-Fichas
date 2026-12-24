@@ -43,7 +43,7 @@ function leExpressao(expr) {
   }
   return t;
 }
-function rollExpr(expr, crit, min) {
+function rolaExpressao(expr, crit, min) {
   const t = leExpressao(expr);
   let total = 0,
     norm = 0;
@@ -71,26 +71,26 @@ function rollExpr(expr, crit, min) {
   });
   return { total, norm, det: det.join(' '), nat };
 }
-function penX(c, a, furt) {
+function desvantagemDaArmadura(c, a, furt) {
   if (c.penFD && (a === 'for' || a === 'des')) return { dis: true, disMotivo: 'sem treino na armadura' };
   if (furt) return { dis: true, disMotivo: 'armadura barulhenta' };
   return {};
 }
-function rollD20(label, bonus, extra) {
+function rolaD20(label, bonus, extra) {
   extra = extra || {};
   if (extra.ataque && COMBATE.oa && !extra.oa) extra = { ...extra, oa: true };
   if (extra.ataque && SESSAO && extra.src === undefined) {
     const t = MAPA.atkTok || ((extra.eco === undefined && tokDaFicha()) || {}).id;
     if (t) extra = { ...extra, src: t };
   }
-  if (extra.ataque && !extra.cbOk && !podeAgir(() => rollD20(label + (SESSAO && !cbMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
+  if (extra.ataque && !extra.cbOk && !podeAgir(() => rolaD20(label + (SESSAO && !cbMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
   if (extra.ataque && !extra.ecoOk && SESSAO) {
     const tk = extra.src && MAPA.toks.get(extra.src);
-    ecoPede(
+    pedeAcao(
       tk && extra.eco !== 'nada' ? extra.eco || 'atk' : null,
       g => {
-        ecoGasta(g, tk);
-        rollD20(label, bonus, { ...extra, cbOk: true, ecoOk: true });
+        gastaAcao(g, tk);
+        rolaD20(label, bonus, { ...extra, cbOk: true, ecoOk: true });
       },
       { src: tk || undefined }
     );
@@ -206,7 +206,7 @@ function rollD20(label, bonus, extra) {
       if (src)
         alv.forEach(t => {
           if (!H.includes(t.id) && ATQ[t.id] && ATQ[t.id].c && ATQ[t.id].ca != null && (t.membro === usuarioLogado.id || (t.membro && MAPA.rt)))
-            rpManda({ k: 'er', id: 'er', e: t.id, a: src.id }, donoDaReacao(t));
+            mandaReacao({ k: 'er', id: 'er', e: t.id, a: src.id }, donoDaReacao(t));
         });
       if (src && extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alv, H);
       if (src && extra.mst)
@@ -307,15 +307,15 @@ function rollD20(label, bonus, extra) {
     after
   });
 }
-function rollFree(label, expr, crit) {
+function rolaLivre(label, expr, crit) {
   try {
-    const r = rollExpr(expr, crit);
+    const r = rolaExpressao(expr, crit);
     show({ label: label + (crit ? ' · crítico!' : ''), total: r.total, det: r.det, nat: r.nat, critDmg: crit });
   } catch (e) {
     show({ label: 'Expressão inválida', total: '?', det: 'Use algo como 2d6+3, d20-1 ou 4d6kh3' });
   }
 }
-let toastT;
+let relogioDoAviso;
 const optL = sis => (sis === '2014' ? OPC.filter(p => p !== 'yan' && !PACOTES_2024.includes(p)) : OPC);
 const PKO = {};
 document.addEventListener(
@@ -342,7 +342,7 @@ function packChips(packs, sis, a) {
       const q = P.filter(p => packs.includes(p)).length;
       return (
         `<details data-pko="${i}${sis}"${PKO[i + sis] ? ' open' : ''}><summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span>` +
-        `</summary><div class="row" style="gap:8px">${P.map(p => `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}" aria-pressed="${packs.includes(p)}">${esc(livroN(p))}</button>`).join('')}</div>` +
+        `</summary><div class="row" style="gap:8px">${P.map(p => `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}" aria-pressed="${packs.includes(p)}">${esc(nomeDoPacote(p))}</button>`).join('')}</div>` +
         `</details>`
       );
     }).join('')}</div>`
@@ -396,7 +396,7 @@ function show(r) {
               ''
             )}${MAPA.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MAPA.dnPend.cura && !MAPA.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button` +
           ` class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MAPA.dnPend.cura ? ' hidden' : ''}>½</button>` +
-          (`<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MAPA.dnPend.ig}" title="Este dano ignora resistências"${MAPA.dnPend.cura || !tipoLe(MAPA.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar` +
+          (`<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MAPA.dnPend.ig}" title="Este dano ignora resistências"${MAPA.dnPend.cura || !leTipoDeDano(MAPA.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar` +
             ` resistência</button>${podeNL(MAPA.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MAPA.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`)
         : ''
     }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
@@ -452,8 +452,8 @@ function show(r) {
   }
   dados3dMostra(r.det);
   if (SESSAO && typeof r.total === 'number' && !r.mudo) sesPublica(r);
-  clearTimeout(toastT);
-  toastT = setTimeout(() => el.classList.remove('show'), r.after || r.aplica || r.fica ? 12000 : 4500);
+  clearTimeout(relogioDoAviso);
+  relogioDoAviso = setTimeout(() => el.classList.remove('show'), r.after || r.aplica || r.fica ? 12000 : 4500);
 }
 let pendingDmg = null;
 function renderHist() {
@@ -472,5 +472,5 @@ $('#dice').innerHTML =
 $('#exprf').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('#expr').value.trim();
-  if (v) rollFree(v, v);
+  if (v) rolaLivre(v, v);
 });

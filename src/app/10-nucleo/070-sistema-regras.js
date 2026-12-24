@@ -48,7 +48,7 @@ const SISTEMAS = {
     termos: { magias: 'Programas', magia: 'programa', subclasse: 'Papel', moedas: 'eurodólares', conjurar: 'Usar', preparadas: 'Carregados' }
   }
 };
-const sistemaAtual = () => SISTEMAS[modoSis()] || SISTEMAS.dnd;
+const sistemaAtual = () => SISTEMAS[modoDoSite()] || SISTEMAS.dnd;
 // palavra do sistema da ficha (ou do modo do site, sem ficha): termoDoModo('magias', f) → "Poderes" numa ficha de SW5e
 const termoDoModo = (chave, f) => ((f ? SISTEMAS[mundoDe(f)] : sistemaAtual()).termos || SISTEMAS.dnd.termos)[chave] || SISTEMAS.dnd.termos[chave];
 /* atalhos da tela inicial: os mesmos quatro em todos os modos, com o nome de cada sistema */
@@ -84,7 +84,7 @@ const SW_PERICIAS = { arca: ['Tecnologia', 'int'], hist: ['Saber', 'int'], reli:
 const PERICIAS_DND = PERICIAS.map(s => [...s]);
 const IDIOMAS_DND = { comuns: [...PROFS.IDI.comuns], raros: [...PROFS.IDI.raros] };
 function periciasDoModo() {
-  const sw = modoSis() === 'sw5e';
+  const sw = modoDoSite() === 'sw5e';
   PERICIAS.forEach((s, i) => {
     const troca = sw && SW_PERICIAS[s[0]];
     s[1] = troca ? troca[0] : PERICIAS_DND[i][1];
@@ -104,19 +104,19 @@ function sesMundo(s) {
 function mesaEhCyberpunk(s) {
   return sesMundo(s) === 'cpr';
 }
-function modoSis() {
+function modoDoSite() {
   return PERFIL && SISTEMAS[PERFIL.sis] ? PERFIL.sis : 'dnd';
 }
 function fichasDoModo(L) {
-  const modo = modoSis();
+  const modo = modoDoSite();
   return L.filter(f => mundoDe(f) === modo);
 }
 function poeModo(m) {
   if (!SISTEMAS[m]) m = 'dnd';
-  const antes = modoSis(),
+  const antes = modoDoSite(),
     mudou = antes !== m;
   PERFIL.sis = m;
-  PFsalva();
+  guardaPerfil();
   /* os catálogos pesados de D&D (textos de magias, monstros) ficam de fora no Cyberpunk; ao voltar para um modo do motor 5e eles chegam */
   if (mudou && SISTEMAS[m].motor === '5e' && SISTEMAS[antes].motor !== '5e' && typeof dadosCarrega === 'function') dadosCarrega();
   /* o bestiário do SW5e é um módulo: já começa a baixar ao entrar no modo (50-oficina/080-monstros.js) */
@@ -135,13 +135,13 @@ function PFaplica() {
   if (PF_TAM.some(x => x[0] && x[0] === PERFIL.tam)) r.style.setProperty('--zt', PERFIL.tam);
   else r.style.removeProperty('--zt');
   r.classList.toggle('calmo', !!e.calmo);
-  r.dataset.sis = modoSis();
+  r.dataset.sis = modoDoSite();
   periciasDoModo();
   telasDoModo();
   {
-    const S = SISTEMAS[modoSis()];
+    const S = SISTEMAS[modoDoSite()];
     if (S.fonte) fonteVem(['', '', '', S.fonte]);
-    document.querySelectorAll('[data-a=sis][data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === modoSis())));
+    document.querySelectorAll('[data-a=sis][data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === modoDoSite())));
     const sb = document.getElementById('sisBt');
     if (sb) {
       // o nome do sistema em que a pessoa está; tocar abre o menu com os três (act.sis)
@@ -159,11 +159,11 @@ function PFaplica() {
   contaPinta();
   if (view === 'inicio') iniciaFundo();
 }
-function PFsalva() {
+function guardaPerfil() {
   PERFIL.updatedAt = Date.now();
   if (usuarioLogado) PERFIL.dono = usuarioLogado.id;
   try {
-    localStorage.setItem(PF_K, JSON.stringify(PERFIL));
+    localStorage.setItem(CHAVE_DO_PERFIL, JSON.stringify(PERFIL));
   } catch (e) {}
   PFaplica();
   clearTimeout(pfT);
@@ -195,7 +195,7 @@ async function PFpuxa() {
       PERFIL = clone(d);
       PERFIL.dono = u;
       try {
-        localStorage.setItem(PF_K, JSON.stringify(PERFIL));
+        localStorage.setItem(CHAVE_DO_PERFIL, JSON.stringify(PERFIL));
       } catch (e) {}
     } else if (PERFIL.updatedAt) {
       if (!PERFIL.dono && d && d.foto) PERFIL.foto = d.foto;
@@ -206,12 +206,12 @@ async function PFpuxa() {
     if (view === 'conta') renderConta();
   } catch (e) {}
 }
-const pfFoto = () => (PERFIL.foto && imagemSegura(PERFIL.foto)) || '';
+const minhaFoto = () => (PERFIL.foto && imagemSegura(PERFIL.foto)) || '';
 function contaPinta() {
   const b = $('#contaBtn');
   if (!b) return;
   const n = usuarioLogado ? apelidoDe(usuarioLogado) || 'Conta' : 'Entrar',
-    ft = usuarioLogado && pfFoto();
+    ft = usuarioLogado && minhaFoto();
   b.innerHTML = usuarioLogado ? `<span class="ctav">${ft ? `<img src="${ft}" alt="">` : '👤'}</span><span class="ctn">${esc(n)}</span>` : 'Entrar';
   b.setAttribute('aria-label', usuarioLogado ? 'Sua conta: ' + n : 'Entrar');
   b.classList.toggle('logado', !!usuarioLogado);
@@ -237,7 +237,7 @@ function temaFixoNaConta(el) {
   const temas = el.querySelector('.temas'),
     secao = temas && temas.closest('section');
   if (secao) secao.innerHTML = visualDoModoHTML(); // paletas, fundos e letras do próprio sistema (068)
-  const efeito = EFEITO_DE_FUNDO_DOS_MODOS[modoSis()];
+  const efeito = EFEITO_DE_FUNDO_DOS_MODOS[modoDoSite()];
   const chaveBrasas = efeito && el.querySelector('[data-a=pftog][data-k=brasas]');
   if (chaveBrasas) {
     chaveBrasas.querySelector('b').textContent = efeito[0];
@@ -259,7 +259,7 @@ function renderConta() {
     T = PERFIL.tema || {},
     e = PERFIL.ef || {},
     on = !!usuarioLogado,
-    ft = on && pfFoto(),
+    ft = on && minhaFoto(),
     nk = on ? apelidoDe(usuarioLogado) : '';
   [...FONTES, ...TEXTOS].forEach(fonteVem);
   const igual = t => ['modo', 'cor', 'fundo'].every(k => (T[k] || '') === (t[k] || '')),
@@ -386,7 +386,7 @@ const TEMA0 = {
 document.addEventListener('change', async e => {
   if (e.target.id === 'pf-hex') {
     PERFIL.tema = { ...(PERFIL.tema || {}), cor: 'custom', hex: e.target.value };
-    PFsalva();
+    guardaPerfil();
     renderConta();
   }
   if (e.target.id === 'pf-f' && e.target.files && e.target.files[0] && usuarioLogado) {
@@ -395,7 +395,7 @@ document.addEventListener('change', async e => {
       st.textContent = 'Preparando a foto…';
       let u = await imgQuadrada(e.target.files[0], 192);
       PERFIL.foto = u;
-      PFsalva();
+      guardaPerfil();
       renderConta();
     } catch (x) {
       st.textContent = (x && x.message) || 'Não foi possível abrir essa imagem.';
@@ -421,7 +421,7 @@ async function imgQuadrada(file, t) {
 function aplicaTema(f) {
   const r = document.documentElement,
     st = r.style,
-    cp = !!SISTEMAS[modoSis()].temaFixo,
+    cp = !!SISTEMAS[modoDoSite()].temaFixo,
     T = {
       ...(cp ? {} : PERFIL.tema || {}),
       ...Object.fromEntries(Object.entries((f && f.tema) || {}).filter(x => x[1] && !(cp && ['modo', 'fundo', 'fonte'].includes(x[0]))))
@@ -437,7 +437,7 @@ function aplicaTema(f) {
       'radial-gradient(1px 1px at 20% 30%,rgb(255 255 255/.35),transparent),radial-gradient(1px ' +
       '1px at 70% 80%,rgb(255 255 255/.25),transparent),radial-gradient(1.5px 1.5px at 40% ' +
       '60%,rgb(255 255 255/.2),transparent)';
-  if (modoSis() === 'cpr' && T.cpf && CP_FUNDOS.some(z => z[0] === T.cpf)) r.dataset.cpf = T.cpf;
+  if (modoDoSite() === 'cpr' && T.cpf && CP_FUNDOS.some(z => z[0] === T.cpf)) r.dataset.cpf = T.cpf;
   else delete r.dataset.cpf;
   /* Cyberpunk e SW5e: paleta, fundo e letras escolhidos na Conta (068); a cor e o fundo da ficha vencem */
   if (cp) aplicaVisualDoModo(r, st, T);
@@ -844,13 +844,13 @@ function feNivel(f, t) {
   if (g[0] === 'c' || g[0] === 's') return +((f.classes || []).find(x => x.c === g.slice(2)) || {}).n || 0;
   return (f.classes || []).reduce((a, x) => a + (+x.n || 0), 0);
 }
-function feDono(f, t) {
+function caracteristicaTemDono(f, t) {
   const g = String(t.g || '');
   if (g[0] === 'c' || g[0] === 's') return (f.classes || []).some(x => x.c === g.slice(2)) ? 'c:' + g.slice(2) : '';
   return g[0] === 'e' && g.slice(2) === f.especie ? 'e' : '';
 }
 function caracteristicaVale(f, t) {
-  return !!t && !(t.g && !feDono(f, t)) && !(+t.nv > feNivel(f, t));
+  return !!t && !(t.g && !caracteristicaTemDono(f, t)) && !(+t.nv > feNivel(f, t));
 }
 function feGrupos(f, g) {
   const L = [];
@@ -866,7 +866,7 @@ function feGrupos(f, g) {
 }
 function feLinha(f, t, i) {
   const vale = caracteristicaVale(f, t),
-    D = feDono(f, t),
+    D = caracteristicaTemDono(f, t),
     g = String(t.g || ''),
     cx = (f.classes || []).find(x => x.c === g.slice(2)),
     de = t.g
@@ -888,17 +888,17 @@ function feLinha(f, t, i) {
     `<button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover ${esc(t.n)}">×</button></div></div>`
   );
 }
-const feLista = (f, dono) => (f.feats || []).map((t, i) => (feDono(f, t) === dono ? feLinha(f, t, i) : '')).join('');
+const feLista = (f, dono) => (f.feats || []).map((t, i) => (caracteristicaTemDono(f, t) === dono ? feLinha(f, t, i) : '')).join('');
 const feBot = (g, txt) => `<button class="btn sm" data-a="novafeat" data-v="${esc(g)}">+ ${txt}</button>`;
 const feBotClasse = x =>
   `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${feBot('c:' + x.c, 'Característica de classe')}` +
   `${feBot('s:' + x.c, 'Característica de subclasse')}</div>`;
 const feBotEsp = f => `<div style="margin-top:10px">${feBot('e:' + f.especie, 'Traço de espécie')}</div>`;
 /* ---- remoção: a característica sai da lista e leva junto o contador e o bônus automático ---- */
-const feRemK = f => Object.keys(f.fe || {}).filter(k => f.fe[k] && f.fe[k].off);
+const caracteristicasRemovidas = f => Object.keys(f.fe || {}).filter(k => f.fe[k] && f.fe[k].off);
 /* true = a classe tinha uma característica com esse nome, foi removida e não sobrou outra igual. cls '' = qualquer classe; nv = só a desse nível */
 function feSem(f, cls, re, nv) {
-  if (!f.fe || !feRemK(f).length) return false;
+  if (!f.fe || !caracteristicasRemovidas(f).length) return false;
   let tirou = false;
   for (const x of f.classes || []) {
     if (cls && x.c !== cls) continue;
@@ -914,7 +914,7 @@ function feSem(f, cls, re, nv) {
   return tirou;
 }
 const feRemEsp = f =>
-  feRemK(f)
+  caracteristicasRemovidas(f)
     .filter(k => k.startsWith('e:' + f.especie + ':'))
     .map(k => k.slice(('e:' + f.especie + ':').length));
 const feNomeR = n =>
@@ -923,7 +923,7 @@ const feNomeR = n =>
     .trim();
 /* recursos que saem por causa das características removidas */
 function feResFora(f, L) {
-  const rem = feRemK(f),
+  const rem = caracteristicasRemovidas(f),
     X = f.rsx || {};
   if (!rem.length) return L.filter(r => !(X[r.id] && X[r.id].off));
   const nomes = [],
@@ -966,7 +966,7 @@ const feTagR = (a, v, n) => `<button class="btn sm ghost" data-a="${a}" data-v="
 function feRemHTML(f, dono) {
   const ro = soLeitura && f.id === ID_SO_LEITURA,
     pre = dono === 'e' ? 'e:' + f.especie + ':' : dono ? dono + ':' : null,
-    h = (pre ? feRemK(f).filter(k => k.startsWith(pre)) : [])
+    h = (pre ? caracteristicasRemovidas(f).filter(k => k.startsWith(pre)) : [])
       .map(k =>
         feTagR(
           'fevolta',
@@ -980,7 +980,7 @@ function feRemHTML(f, dono) {
       )
       .concat(
         (f.feRem || []).map((t, i) =>
-          feDono(f, t) === dono
+          caracteristicaTemDono(f, t) === dono
             ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${feTagR('fevoltaad', i, t.n)}<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar` +
               ` ${esc(t.n)} de vez" title="Apagar de vez">×</button>` +
               `</span>`

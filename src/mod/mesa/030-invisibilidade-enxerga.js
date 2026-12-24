@@ -4,7 +4,7 @@ const andarDoObjeto = o => {
   return s ? andarDe(s) : d.and || '';
 };
 const andares = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'andar' && o.dados).sort((a, b) => (+a.dados.ord || 0) - (+b.dados.ord || 0));
-const andNome = id => (id ? (OBJETOS_DA_MESA.m.get(id) || { dados: {} }).dados.n || 'Andar' : 'Térreo');
+const nomeDoAndar = id => (id ? (OBJETOS_DA_MESA.m.get(id) || { dados: {} }).dados.n || 'Andar' : 'Térreo');
 const noAndarAtual = o => andarDoObjeto(o) === (MAPA.and || '');
 /* jogador e TV acompanham o andar do próprio personagem */
 function andAuto() {
@@ -29,26 +29,26 @@ function vaiAoAndar(a) {
   MAPA.tpA = MAPA.tpAb ? MAPA.tpA : null;
   MAPA.murLast = null;
   const o = a && OBJETOS_DA_MESA.m.get(a);
-  mpFogLe(a ? o.dados.fog || '' : MAPA.fogB || '');
+  leNevoa(a ? o.dados.fog || '' : MAPA.fogB || '');
   if (a) andBaixa(a);
   if ($('#mapa')) {
     const v = { ...MAPA.vw };
-    mpRender();
+    desenhaMapa();
     MAPA.vw = v;
     mpAplicaVista();
     notasRender();
     mpMurosRender();
-    tpRender();
+    desenhaPassagens();
     renderSessaoBar();
   }
 }
 async function andBaixa(id) {
   const o = OBJETOS_DA_MESA.m.get(id);
   if (!o) return null;
-  const c = ANDI.get(id);
+  const c = andarNoDesfazer.get(id);
   if (c && c.v === o.dados.iv) return c.i;
   if (c && c.car === o.dados.iv) return null;
-  ANDI.set(id, { ...(c || {}), car: o.dados.iv });
+  andarNoDesfazer.set(id, { ...(c || {}), car: o.dados.iv });
   let r;
   try {
     r = await SUPABASE.from('sessao_objs').select('grande').eq('id', id).maybeSingle();
@@ -56,22 +56,22 @@ async function andBaixa(id) {
     r = null;
   }
   if (!r || r.error || !r.data) {
-    ANDI.delete(id);
+    andarNoDesfazer.delete(id);
     return null;
   }
   const i = imagemSegura(r.data.grande) || '';
-  ANDI.set(id, { v: o.dados.iv, i });
-  if ((MAPA.and || '') === id && $('#mapa')) mpRender();
+  andarNoDesfazer.set(id, { v: o.dados.iv, i });
+  if ((MAPA.and || '') === id && $('#mapa')) desenhaMapa();
   return i;
 }
 const andImg = () => {
   if (!MAPA.and) return MAPA.img;
   const o = OBJETOS_DA_MESA.m.get(MAPA.and),
-    c = ANDI.get(MAPA.and);
+    c = andarNoDesfazer.get(MAPA.and);
   if (o && (!c || c.v !== o.dados.iv)) setTimeout(() => andBaixa(MAPA.and), 0);
   return (c && c.i) || null;
 };
-async function andGrava(o, img) {
+async function gravaAndar(o, img) {
   const ex = OBJETOS_DA_MESA.m.has(o.id),
     L = { id: o.id, sessao: SESSAO.id, tipo: 'andar', dono: usuarioLogado.id, oculto: false, dados: o.dados };
   let r;
@@ -89,13 +89,13 @@ async function andGrava(o, img) {
     return false;
   }
   OBJETOS_DA_MESA.m.set(o.id, L);
-  movMarca(o.id);
-  if (img !== undefined) ANDI.set(o.id, { v: o.dados.iv, i: img || '' });
+  marcaMovimento(o.id);
+  if (img !== undefined) andarNoDesfazer.set(o.id, { v: o.dados.iv, i: img || '' });
   mandaParaMesa('obj', { o: L });
-  moRender();
+  desenhaObjetos();
   return true;
 }
-function andModal() {
+function janelaDeAndares() {
   const L = andares(),
     n = a => [...MAPA.toks.values()].filter(t => andarDe(t) === a).length,
     li = (id, nm) =>
@@ -139,7 +139,7 @@ document.addEventListener('change', async e => {
       await mpDadosSalva(k, { and: t.value || undefined });
       MAPA.sel = null;
       mpToksRender();
-      sesAvisoTxt(infoDoToken(k).nome + ' foi para ' + andNome(t.value) + '.');
+      sesAvisoTxt(infoDoToken(k).nome + ' foi para ' + nomeDoAndar(t.value) + '.');
     }
     return;
   }
@@ -156,10 +156,10 @@ document.addEventListener('change', async e => {
       o = id && OBJETOS_DA_MESA.m.get(id),
       L = andares(),
       n = L.length + 1;
-    if (await andGrava(o ? { id, dados: { ...o.dados, iv: Date.now() } } : { id: 'an' + uid(), dados: { n: n + 'º andar', ord: n, iv: Date.now() } }, u)) {
+    if (await gravaAndar(o ? { id, dados: { ...o.dados, iv: Date.now() } } : { id: 'an' + uid(), dados: { n: n + 'º andar', ord: n, iv: Date.now() } }, u)) {
       if (!id) vaiAoAndar(andares().slice(-1)[0].id);
-      modal(andModal());
-      mpRender();
+      modal(janelaDeAndares());
+      desenhaMapa();
     } else if (st) st.textContent = 'Não foi possível salvar o andar.';
   } catch (err) {
     if (st) st.textContent = 'Não foi possível usar essa imagem. ' + (err.message || '');
@@ -177,7 +177,7 @@ const AURA_PRE = [
   ['Aura de Ódio', 3, '#7f1d1d', '']
 ];
 /* com a ficha privada, os colegas não leem a aura dela: o app do dono põe só o efeito no token */
-function auraPub() {
+function publicaAuras() {
   if (SESSAO && mesaEhCyberpunk(SESSAO)) return;
   try {
     const t = SESSAO && aoeMeuTok(),
@@ -190,13 +190,13 @@ function auraPub() {
         n = nivelNaClasse(f, 'paladino');
       if (n >= 6)
         L.push({ n: 'Aura de ' + (n >= 10 ? 'Proteção e Coragem' : 'Proteção'), r: n >= 18 ? 9 : 3, cor: '#f5c542', sv: Math.max(1, c.m.car), auto: 1 });
-      feitosDe(f).forEach(x => {
+      opcoesDeFeitico(f).forEach(x => {
         const tx = String(x.t || '');
-        if (AURA_COND.enfeiticado.test(x.n)) L.push({ n: x.n, r: auraRaio(x) });
+        if (AURA_COND.enfeiticado.test(x.n)) L.push({ n: x.n, r: raioDaAura(x) });
         if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx)) return;
-        defTexto(tx)
+        defesasNoTexto(tx)
           .filter(z => !z.sit && !z.esc && z.t.length)
-          .forEach(z => L.push({ n: x.n, r: auraRaio(x), res: z.t.join(', '), tp: z.tp }));
+          .forEach(z => L.push({ n: x.n, r: raioDaAura(x), res: z.t.join(', '), tp: z.tp }));
       });
     }
     const a = (t.dados || {}).aup || [];
@@ -273,12 +273,12 @@ function auraFontes(t) {
     s =>
       ladoDe(s) === ladoDe(t) &&
       planoDe(s) === planoDe(t) &&
-      !incapDe(s) &&
+      !incapacitadoPor(s) &&
       !infoDoToken(s).cond.includes('morto') &&
       !(infoDoToken(s).pv && infoDoToken(s).pv[0] <= 0)
   );
 }
-const auraRaio = x => {
+const raioDaAura = x => {
   const g = String(x.t).match(/(\d+(?:,\d+)?) m \((\d+(?:,\d+)?) m no (\d+)º\)/);
   if (g) return +g[+x.l >= +g[3] ? 2 : 1].replace(',', '.');
   const m = String(x.t).match(/(\d+(?:,\d+)?) m\b/);
@@ -293,8 +293,8 @@ function auraImune(t, k) {
         c = auraDados(s).find(a => a && a.on !== false && rx.test(a.n) && auraPerto(s, t, a.r));
       if (c) return c.n + ' de ' + i.nome;
       if (!i.f || (s.dados || {}).auraAutoOff) continue;
-      const x = feitosDe(i.f).find(z => rx.test(z.n));
-      if (x && auraPerto(s, t, auraRaio(x))) return x.n + ' de ' + i.nome;
+      const x = opcoesDeFeitico(i.f).find(z => rx.test(z.n));
+      if (x && auraPerto(s, t, raioDaAura(x))) return x.n + ' de ' + i.nome;
     }
   } catch (e) {}
   return '';
@@ -313,7 +313,7 @@ const FXC = {
   cura: ['#4ade80', '#fde68a', '#dcfce7'],
   fis: ['#e5e7eb', '#9ca3af', '#ffffff']
 };
-function fxCores(t) {
+function coresDoEfeito(t) {
   const k = tiraAcentos(String(t || '').toLowerCase());
   for (const c in FXC) if (k.includes(tiraAcentos(c))) return c;
   return 'energ';
@@ -548,7 +548,7 @@ function fxDraw(g, o, t, now, cel) {
   g.globalAlpha = 1;
 }
 function fxArea(A, tipo) {
-  const c = fxCores(tipo),
+  const c = coresDoEfeito(tipo),
     cel = tamanhoDaCelula();
   if (A.f === 'cone') mostraEfeitoVisual({ k: 'cone', a: A.a, b: A.b, c });
   else if (A.f === 'linha') mostraEfeitoVisual({ k: 'linha', a: A.a, b: A.b, c, w: A.W || 0 });
@@ -569,7 +569,7 @@ function mpToksRender() {
     setTimeout(() => {
       MAPA.iniAg = false;
       iniRender();
-      svRender();
+      desenhaSalvaguardas();
     }, 0);
   }
   const cel = tamanhoDaCelula(),
@@ -595,7 +595,7 @@ function mpToksRender() {
   }
   MAPA.toks.forEach(t => {
     if ((t.oculto && !SESSAO.souMestre) || andarDe(t) !== (MAPA.and || '')) return;
-    const inv = invTok(t),
+    const inv = tokenInvisivel(t),
       pvis = planoVis(t),
       pl = planoBase(t);
     if ((inv && !SESSAO.souMestre && !podeVerInv(t)) || !pvis) {
@@ -633,7 +633,7 @@ function mpToksRender() {
         .join('')
         .slice(0, 2)
         .toUpperCase();
-    const cds = i.cond.map(k => MP_COND.find(c => c[0] === k)).filter(Boolean),
+    const cds = i.cond.map(k => CONDICOES.find(c => c[0] === k)).filter(Boolean),
       cRing = condAneis(t.id, cds, i.exa, sz),
       alv = alvoTem(t);
     const html =
@@ -710,7 +710,7 @@ function mpToksRender() {
     el.classList.toggle('msel', !!(MAPA.msel && MAPA.msel.has('tk:' + t.id)));
     el.classList.toggle('meu', podeMexerNoToken(t));
     el.setAttribute('aria-label', i.nome);
-    mpTokPos(t, el);
+    posicionaToken(t, el);
   });
   box.querySelectorAll('.tok').forEach(el => {
     if (!vivos.has(el.dataset.tok)) el.remove();
@@ -718,21 +718,21 @@ function mpToksRender() {
   mpSelRender();
   montVigia();
 }
-function mpTokPos(t, el) {
+function posicionaToken(t, el) {
   {
     const m = montariaDe(t);
     if (m) montSync(t, m);
     const r = cavaleiroDe(t);
     if (r && r !== m) {
       montSync(r, t);
-      mpTokPos(r);
+      posicionaToken(r);
     }
   }
   el = el || document.querySelector(`#mapaToks [data-tok="${CSS.escape(t.id)}"]`);
   if (!el) return;
   const s = ((MAPA.tv && MAPA.tv.get(t.id)) || +t.tam || 1) * tamanhoDaCelula();
   el.style.transform = `translate(${t.x - s / 2}px,${t.y - s / 2}px)`;
-  if (MAPA.sel === t.id) requestAnimationFrame(mpSelPos);
+  if (MAPA.sel === t.id) requestAnimationFrame(posicionaPainelDoToken);
 }
 function encaixaNaGrade(t) {
   const g = gradeDoMapa();
@@ -882,13 +882,13 @@ function mpSelExtra(t, i, pode) {
       (CPM ? 'PV e PB vêm da ficha do personagem.' : 'PV, PV temporário e CA vêm da ficha do personagem.') +
       `</p>`;
   h += montPainel(t, pode);
-  const cds = CPM ? MP_COND.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : condsDoSistema();
+  const cds = CPM ? CONDICOES.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : condsDoSistema();
   if (pode)
     h +=
       (i.cond.length
         ? `<div class="chips" style="margin-top:8px">` +
           i.cond
-            .map(k => MP_COND.find(c => c[0] === k))
+            .map(k => CONDICOES.find(c => c[0] === k))
             .filter(Boolean)
             .map(
               c =>
@@ -921,7 +921,7 @@ function mpSelExtra(t, i, pode) {
   else if (i.cond.length)
     h += `<p style="margin:8px 0 0;font-size:14px">${i.cond
       .map(k => {
-        const c = MP_COND.find(x => x[0] === k);
+        const c = CONDICOES.find(x => x[0] === k);
         return c
           ? `<span class="cdot" style="background:${(COND_COR[k] || ['#888'])[0]}"></span>` + esc(c[2]) + (k === 'exausto' && i.exa ? ' ' + i.exa : '')
           : '';
@@ -994,7 +994,7 @@ function mpSelRender() {
   const box = $('#mapaSel');
   if (!box || MAPA.selIn) return;
   if (MAPA.tamMexe && MAPA.sel && box.querySelector('.tamx:not([hidden])')) {
-    mpSelPos();
+    posicionaPainelDoToken();
     return;
   }
   const t = MAPA.sel && MAPA.toks.get(MAPA.sel);
@@ -1068,7 +1068,7 @@ function mpSelRender() {
                   `</label>`
                 : '') +
               `${(() => {
-                const v = vinvDe(t),
+                const v = visaoDoInvisivel(t),
                   cur = v ? String(+v.r || 0) : '';
                 return `${mesaEhCyberpunk(SESSAO) ? '' : `<label title="Enxerga criaturas invisíveis (Ver o Invisível, Visão da Verdade, percepção às cegas…)">👁 Vê invisível <select data-mpvinv="${esc(t.id)}">` + (`<option value=""${cur === '' ? ' selected' : ''}>Não</option><option value="0"${cur === '0' ? ' selected' : ''}>Sem limite</option>` + [3, 9, 18, 36].map(r => `<option value="${r}"${cur === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') + `</select>`) + `</label>`}`;
               })()}`
@@ -1146,9 +1146,9 @@ function mpSelRender() {
     }
     MAPA.selH = h;
   }
-  mpSelPos();
+  posicionaPainelDoToken();
 }
-function mpSelPos() {
+function posicionaPainelDoToken() {
   const box = $('#mapaSel'),
     st = $('.mpstage');
   if (!box || !st) return;
@@ -1254,7 +1254,7 @@ function mpMontar() {
     new ResizeObserver(() => {
       if (!MAPA.vw.ok) enquadraMapa();
     }).observe(mp);
-  mpRender();
+  desenhaMapa();
   if (!MAPA.carreg) {
     MAPA.carreg = true;
     MAPA.lastMeta = 0;
@@ -1293,12 +1293,12 @@ function mpDown(e) {
   }
   if (MAPA.aoe && MAPA.ptr.size === 1) {
     if (MAPA.aoe.f === 'linha' && !MAPA.aoe.tok) MAPA.aoe.fix = false;
-    aoePos(mpMundo(e.clientX, e.clientY));
+    aoePos(pontoNoMapa(e.clientX, e.clientY));
     MAPA.aoe.arr = true;
     return;
   }
   if (MAPA.ptr.size === 1 && (MAPA.selTool || e.shiftKey) && !MAPA.murAb && !MAPA.fogAb && !MAPA.areaAb && !MAPA.desAb && !MAPA.regua) {
-    const w = mpMundo(e.clientX, e.clientY),
+    const w = pontoNoMapa(e.clientX, e.clientY),
       tk = e.target.closest('.tok'),
       k = tk ? 'tk:' + tk.dataset.tok : mselObjEm(w);
     if (e.shiftKey && k) {
@@ -1324,27 +1324,27 @@ function mpDown(e) {
   }
   if (MAPA.ptr.size === 1 && MAPA.gatAb && SESSAO.souMestre && !e.target.closest('.tok')) {
     MAPA.ptr.delete(e.pointerId);
-    gatDown(mpMundo(e.clientX, e.clientY));
+    gatDown(pontoNoMapa(e.clientX, e.clientY));
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.tpAb && SESSAO.souMestre && !e.target.closest('.tok')) {
     MAPA.ptr.delete(e.pointerId);
-    tpDown(mpMundo(e.clientX, e.clientY));
+    tpDown(pontoNoMapa(e.clientX, e.clientY));
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.murAb && SESSAO.souMestre) {
-    murDown(mpMundo(e.clientX, e.clientY));
+    murDown(pontoNoMapa(e.clientX, e.clientY));
     mpMurosRender();
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.notaAb && !e.target.closest('.nota')) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     MAPA.ptr.delete(e.pointerId);
     notaNova(w);
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.desAb) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     if (MAPA.desF === 'bor') {
       MAPA.dd = { bor: true };
       desApagaEm(w);
@@ -1353,13 +1353,13 @@ function mpDown(e) {
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.areaAb && !MAPA.regua && !MAPA.fogAb) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     MAPA.ad = { a: w, b: w };
     mpObjsRender();
     return;
   }
   if (MAPA.ptr.size === 1 && MAPA.fogAb && SESSAO.souMestre && !MAPA.regua) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     MAPA.fd = { a: w, b: w, pin: MAPA.fogFer.f === 'pin' };
     if (MAPA.fd.pin) mpFogPinta(w);
     mpFogRender();
@@ -1402,7 +1402,7 @@ function mpDown(e) {
       if (m) sesAvisoTxt('Passo Feérico cancelado.');
       return;
     }
-    corcelFey(m, mpMundo(e.clientX, e.clientY));
+    corcelFey(m, pontoNoMapa(e.clientX, e.clientY));
     return;
   }
   const t0 = t;
@@ -1414,7 +1414,7 @@ function mpDown(e) {
     }
   } /* arrastar o cavaleiro montado leva a montaria (e ele junto) */
   if (MAPA.regua) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     if (MAPA.rg && MAPA.rg.fim && Math.hypot(w.x - MAPA.rg.b.x, w.y - MAPA.rg.b.y) < tamanhoDaCelula() * 0.75) {
       MAPA.rg.pts.push(MAPA.rg.b);
       MAPA.rg.fim = false;
@@ -1423,7 +1423,7 @@ function mpDown(e) {
     return;
   }
   if (t && podeMexerNoToken(t) && !(t.dados && t.dados.trava)) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     MAPA.drag = { id: t.id, dx: t.x - w.x, dy: t.y - w.y, x0: t.x, y0: t.y, sx: t.x, sy: t.y, P: [[t.x, t.y]], moved: false, last: 0, o: t0.id };
     tk.classList.add('arr');
     return;
@@ -1432,7 +1432,7 @@ function mpDown(e) {
   MAPA.pan = { x: MAPA.vw.x, y: MAPA.vw.y, cx: e.clientX, cy: e.clientY };
   clearTimeout(MAPA.lp);
   if (!t) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     MAPA.lp = setTimeout(() => {
       if (MAPA.pan && MAPA.tap !== null && MAPA.ptr.size === 1) {
         MAPA.pan = null;
@@ -1448,16 +1448,16 @@ function mpMove(e) {
   p.x = e.clientX;
   p.y = e.clientY;
   if (MAPA.aoe && MAPA.aoe.arr) {
-    aoePos(mpMundo(e.clientX, e.clientY));
+    aoePos(pontoNoMapa(e.clientX, e.clientY));
     return;
   }
   if (MAPA.sb) {
-    MAPA.sb.b = mpMundo(e.clientX, e.clientY);
+    MAPA.sb.b = pontoNoMapa(e.clientX, e.clientY);
     mselRender();
     return;
   }
   if (MAPA.gd) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 5) MAPA.gd.moved = true;
     if (MAPA.gd.moved) mselArrasta(w.x - MAPA.gd.w0.x, w.y - MAPA.gd.w0.y);
     return;
@@ -1465,12 +1465,12 @@ function mpMove(e) {
   const longe = Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 5;
   if (longe) clearTimeout(MAPA.lp);
   if (MAPA.wd) {
-    MAPA.wd.b = snapP(mpMundo(e.clientX, e.clientY));
+    MAPA.wd.b = snapP(pontoNoMapa(e.clientX, e.clientY));
     mpMurosRender();
     return;
   }
   if (MAPA.dd) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     if (MAPA.dd.bor) desApagaEm(w);
     else if (MAPA.dd.k === 'livre') {
       const L = MAPA.dd.pts[MAPA.dd.pts.length - 1];
@@ -1480,12 +1480,12 @@ function mpMove(e) {
     return;
   }
   if (MAPA.ad) {
-    MAPA.ad.b = mpMundo(e.clientX, e.clientY);
+    MAPA.ad.b = pontoNoMapa(e.clientX, e.clientY);
     mpObjsRender();
     return;
   }
   if (MAPA.fd) {
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     if (MAPA.fd.pin) mpFogPinta(w, MAPA.fd.b);
     MAPA.fd.b = w;
     mpFogRender();
@@ -1515,7 +1515,7 @@ function mpMove(e) {
         sesAvisoTxt(
           V.v
             ? '👣 Movimento esgotado neste turno.' +
-                (ecoTemAc(economiaDe(t)) ? ' Use 🏃 Disparada para andar mais.' : '') +
+                (temAcaoSobrando(economiaDe(t)) ? ' Use 🏃 Disparada para andar mais.' : '') +
                 (SESSAO.souMestre ? ' Para mover livre, desligue 🔒 Limites no painel.' : '')
             : '👣 ' + infoDoToken(t).nome + ' está ' + V.mot + ' e não pode se mover.'
         );
@@ -1527,7 +1527,7 @@ function mpMove(e) {
     }
     if (longe) MAPA.drag.moved = true;
     if (!MAPA.drag.moved) return;
-    const w = mpMundo(e.clientX, e.clientY);
+    const w = pontoNoMapa(e.clientX, e.clientY);
     t.x = w.x + MAPA.drag.dx;
     t.y = w.y + MAPA.drag.dy;
     {
@@ -1554,7 +1554,7 @@ function mpMove(e) {
       }
       if (D.P.length > 1) mpReguaRender();
     }
-    mpTokPos(t);
+    posicionaToken(t);
     if (zonas().some(o => o.dados.z.em && o.dados.z.src === t.id)) mpObjsRender();
     const n = Date.now();
     if (n - MAPA.drag.last > 60) {
@@ -1564,12 +1564,12 @@ function mpMove(e) {
     return;
   }
   if (MAPA.rg && !MAPA.rg.fim) {
-    MAPA.rg.b = mpMundo(e.clientX, e.clientY);
+    MAPA.rg.b = pontoNoMapa(e.clientX, e.clientY);
     mpReguaRender();
     const n = Date.now();
     if (!MAPA.rg.t || n - MAPA.rg.t > 80) {
       MAPA.rg.t = n;
-      mandaParaMesa('rg', { u: usuarioLogado.id, n: sesNick(), pts: MAPA.rg.pts, b: MAPA.rg.b });
+      mandaParaMesa('rg', { u: usuarioLogado.id, n: meuApelido(), pts: MAPA.rg.pts, b: MAPA.rg.b });
     }
     return;
   }
@@ -1651,7 +1651,7 @@ function mpUp(e) {
   if (MAPA.rg && !MAPA.rg.fim) {
     MAPA.rg.fim = true;
     mpReguaRender();
-    mandaParaMesa('rg', { u: usuarioLogado.id, n: sesNick(), pts: MAPA.rg.pts, b: MAPA.rg.b });
+    mandaParaMesa('rg', { u: usuarioLogado.id, n: meuApelido(), pts: MAPA.rg.pts, b: MAPA.rg.b });
     return;
   }
   if (MAPA.pan) {
@@ -1662,7 +1662,7 @@ function mpUp(e) {
         return;
       }
       MAPA.sel = MAPA.tap || null;
-      MAPA.selO = MAPA.sel ? null : mpAreaEm(mpMundo(e.clientX, e.clientY));
+      MAPA.selO = MAPA.sel ? null : mpAreaEm(pontoNoMapa(e.clientX, e.clientY));
       MAPA.selH = '';
       mpToksRender();
     }
@@ -1679,14 +1679,14 @@ function alvoDuplo(id) {
     const s = new Set(MAPA.alvos),
       on = !s.has(id);
     on ? s.add(id) : s.delete(id);
-    alvoSet([...s]);
+    marcaAlvos([...s]);
     MAPA.sel = id;
     MAPA.selO = null;
     MAPA.selH = '';
     mpToksRender();
     mpSelRender();
     try {
-      mpFloat(id, on ? '🎯 Alvo' : '✕ Alvo', on ? '#f59e0b' : '#9ca3af');
+      numeroFlutuante(id, on ? '🎯 Alvo' : '✕ Alvo', on ? '#f59e0b' : '#9ca3af');
     } catch (e) {}
     return true;
   }
@@ -1718,7 +1718,7 @@ async function mpDragFim(cancel) {
     if (m) {
       t.x = m.x;
       t.y = m.y;
-      mpTokPos(t);
+      posicionaToken(t);
       mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
       if (!cancel) {
         sesAvisoTxt('♞ ' + infoDoToken(t).nome + ' está montado: mova a montaria (' + nomeVisto(m) + ') ou desmonte.');
@@ -1731,7 +1731,7 @@ async function mpDragFim(cancel) {
   if (cancel) {
     t.x = d.x0;
     t.y = d.y0;
-    mpTokPos(t);
+    posicionaToken(t);
     mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
     return;
   }
@@ -1753,14 +1753,14 @@ async function mpDragFim(cancel) {
     encaixaNaGrade(t);
     if ((tg.and || '') !== andarDe(t)) mpDadosSalva(t, { and: tg.and || undefined });
   }
-  mpTokPos(t);
+  posicionaToken(t);
   mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
   if (tg) {
-    mpFloat(t.id, '🌀 ' + (tg.n || 'Teleporte'), '#a855f7');
+    numeroFlutuante(t.id, '🌀 ' + (tg.n || 'Teleporte'), '#a855f7');
     mandaParaMesa('fx', { tok: t.id, txt: '🌀 ' + (tg.n || 'Teleporte'), cor: '#a855f7' });
     if (MAPA.sel === t.id) mpSelRender();
   }
-  const r = await tokCols(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() });
+  const r = await gravaColunasDoToken(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() });
   if (r && r.error) {
     sesAvisoTxt('Não foi possível mover o token: ' + r.error.message);
     mpCarregaToks();

@@ -121,7 +121,7 @@ with sync_playwright() as p:
     a = abre(1040, 800)
     a.evaluate("show({label:'Sem conta',total:'✓',det:'Salvo aqui.'})")
     ok('aviso: cartão pequeno, fora do Histórico', a.locator('#toast.aviso.show').count() == 1 and a.evaluate('historicoDeRolagens.length') == 0)
-    a.evaluate("rollFree('1d20','1d20')")
+    a.evaluate("rolaLivre('1d20','1d20')")
     ok('rolagem: continua com o número grande e no Histórico', a.locator('#toast.aviso').count() == 0 and a.evaluate('historicoDeRolagens.length') == 1)
     quebrados = a.evaluate("[...document.querySelectorAll('.atalhos b')].filter(b=>b.getBoundingClientRect().height>28).map(b=>b.textContent)")
     ok('tela média: atalhos sem palavra quebrada', not quebrados, quebrados)

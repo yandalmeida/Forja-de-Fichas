@@ -2,7 +2,7 @@
 /* só os personagens do sistema aberto: no D&D não aparecem as fichas de SW5e (e vice-versa); o Cyberpunk tem a lista dele */
 function personagensDoToken() {
   return Object.values(fichas)
-    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono))
+    .filter(f => !f.deleted && mundoDe(f) === modoDoSite() && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
 function ftokHTML(semBiblioteca) {
@@ -49,7 +49,7 @@ function ftokEdHTML(id) {
   const f = fichas[id];
   if (!f) return '';
   const a = f.tokAnel || {},
-    cor = corSegura(anelCor(f) || temaCor(f), '#b3263a'),
+    cor = corSegura(corDoAnel(f) || corDoTema(f), '#b3263a'),
     seg = (k, L, cur) =>
       `<div class="seg" style="width:auto;flex-wrap:wrap">` +
       L.map(

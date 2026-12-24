@@ -10,7 +10,7 @@
      Dragão põe o d20 mínimo 10 em testes de INT/SAB e na concentração (minimoDoDragao). No 10º o dado dobra e dá para trocar a constelação sem gastar.
    - Bárbaros de 2024 ao entrar em fúria (aoEntrarEmFuria, chamado em dxtog): Árvore do Mundo ganha PV temporários = nível de bárbaro e, a
      cada turno, dá d6 (quantos o bônus de dano de fúria) a quem estiver marcado (botão Força Vital); Coração Selvagem escolhe Águia, Lobo ou
-     Urso (f.feraFuria; o Urso entra nas resistências em defFicha, 20-mesa/120).
+     Urso (f.feraFuria; o Urso entra nas resistências em defesasDaFicha, 20-mesa/120).
    Ações em 40-ficha/900-acoes.js (maocura, dadoscura, dadoscurafaz, estrela, estrelaliga, estreladesliga). */
 
 /* dado de Artes Marciais pelo nível de monge (2014: d4 a d10; 2024: d6 a d12) */
