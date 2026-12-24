@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 1 · claude/dnd-conta1 · 24/12/2026 15:30 (o dono passou a frente do D&D da conta 2 para a conta 1) |
+| automacao-dnd | conta 1 · claude/dnd-conta1 + agentes em claude/dnd-talentos, dnd-classes-altas, dnd-magias-altas, dnd-sub14-a, dnd-sub14-b · 24/12 18:50. Livre para outra conta: bloco 4 de docs/frentes/automacao-dnd-levantamento.md (Artífice, homebrews, Warcraft, Volo, Mordenkainen, Costa da Espada) |
 | conteudo-2014 | livre |
 | cyberpunk | pausada (decisão do dono, 24/12): só revisão e regras opcionais, retomar depois do D&D. Último: 2026.12.26-l |
 | ficha | livre |
