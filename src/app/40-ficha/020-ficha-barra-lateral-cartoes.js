@@ -1074,6 +1074,7 @@ function desenhaFicha() {
   sincronizaEspinhos(ficha); // Armadura de Batalha (40-ficha/208)
   sincronizaRaioSolar(ficha); // Raio Solar Radiante (40-ficha/203)
   if (typeof sincronizaArmasDaBesta === 'function') sincronizaArmasDaBesta(ficha); // Forma da Besta (40-ficha/202)
+  sincronizaArmasDaArmadura(ficha); // Armeiro (40-ficha/204)
   const contas = calcula(ficha);
   if (ficha.pv.atual > contas.pv) ficha.pv.atual = contas.pv;
   if (!HISTORICO_DA_FICHA.u[ficha.id] || Date.now() - ultimaEdicao > 1500) HISTORICO_DA_FICHA.u[ficha.id] = retratoDaFicha(ficha);

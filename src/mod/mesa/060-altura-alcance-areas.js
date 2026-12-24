@@ -474,6 +474,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
   if (typeof desvantagemDeSubclasses14b === 'function') desvantagemDeSubclasses14b(atacante, alvo, conta); // Marca Inabalável (40-ficha/203)
   vantagemDasClassesAltas(atacante, alvo, conta); // Caçador Preciso, Elusivo (40-ficha/201)
+  if (atacante && alvo && !conta.cob && quadradosEntre(atacante, alvo) <= 1 && canhaoDaCobertura(alvo)) conta.cob = 2; // canhão do Artilheiro (40-ficha/204)
   return conta;
 }
 /* salvaguardas e testes da criatura t */

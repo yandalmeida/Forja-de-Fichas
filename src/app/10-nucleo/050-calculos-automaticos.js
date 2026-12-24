@@ -319,6 +319,7 @@ function fontesFx(ficha) {
   });
   o.push(...swFontesDasModificacoes(ficha));
   if (typeof fontesDasPocoes === 'function') o.push(...fontesDasPocoes(ficha)); // poções (40-ficha/197)
+  if (typeof fontesDoArtifice === 'function') o.push(...fontesDoArtifice(ficha)); // Armeiro Infiltrador (40-ficha/204)
   return o;
 }
 function textoDosEfeitos(efeito) {
