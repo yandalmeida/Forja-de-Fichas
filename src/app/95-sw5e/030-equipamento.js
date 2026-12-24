@@ -195,8 +195,8 @@ function swLojaItens() {
   for (const [k, d] of Object.entries(TALENTOS_E_ITENS.I))
     if (d && ehPacoteSw(d.pk) && (!SW_PACOTES[d.pk] || pacotes.includes(d.pk)))
       lista.push(
-        d.cat === 'Aprimorado'
-          ? { id: 'i' + k, kind: 'i', k, n: d.n, cat: 'aprim', ic: '✨', pr: 0, kg: 0, rar: d.rar, r: d.r }
+        d.cat === 'Aprimorado' || d.cat === 'Modificação'
+          ? { id: 'i' + k, kind: 'i', k, n: d.n, cat: d.cat === 'Aprimorado' ? 'aprim' : 'modif', ic: '✨', pr: 0, kg: 0, rar: d.rar, r: d.r }
           : { id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' }
       );
   return (lojaSwAberta = lista);

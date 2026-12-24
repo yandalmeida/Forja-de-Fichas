@@ -449,7 +449,11 @@ function itemLinhaHTML(ficha, item, i) {
   return (
     `<div class="rs"><div><b>${esc(item.n)}</b>${+item.q > 1 ? ` <span class="mute">×${item.q}</span>` : ''}<small>` +
     [
-      doCatalogo.rar ? (doCatalogo.cat === 'Aprimorado' ? 'aprimorado, ' : 'mágico ') + doCatalogo.rar + (rq ? ', sintonização' : '') : rq ? 'requer sintonização' : doCatalogo.cat,
+      doCatalogo.rar
+        ? ({ Aprimorado: 'aprimorado, ', Modificação: 'modificação, ' }[doCatalogo.cat] || 'mágico ') + doCatalogo.rar + (rq ? ', sintonização' : '')
+        : rq
+          ? 'requer sintonização'
+          : doCatalogo.cat,
       textoDosEfeitos(fxI),
       fxI && ((rq && !item.sint) || !item.eq) ? '⚠ bônus inativos: ' + (rq && !item.sint ? 'sintonize' : 'equipe') + ' para valer' : '',
       item.kg ? String(item.kg).replace('.', ',') + ' kg' : ''
@@ -588,7 +592,7 @@ function invocacaoAutoHTML(ficha) {
     const g = grupoAuto(x);
     (G[g] = G[g] || []).push(i);
   });
-  return ['Armas e munição', 'Mágicos', 'Aprimorados', 'Consumíveis', 'Ferramentas e kits', 'Equipamento', 'Outros']
+  return ['Armas e munição', 'Mágicos', 'Aprimorados', 'Modificações', 'Consumíveis', 'Ferramentas e kits', 'Equipamento', 'Outros']
     .filter(g => G[g])
     .map(g => {
       const ids = G[g],

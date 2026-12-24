@@ -113,7 +113,7 @@ with sync_playwright() as p:
     ok('catálogo: 80 armas (EC), 63 armas, 12 armaduras e 123 itens (WH)',E("(q=>[q('ARMAS','ec'),q('ARMAS','wh'),q('ARMADURAS','wh'),q('ITENS','wh'),q('ITENS','ec')])((t,l)=>Object.values(SW5E.EQUIP[t]).filter(x=>x.pk===l).length)")==[80,63,12,123,39])
     ok('equipamento novo: nome e texto em português',E(r"['ARMAS','ARMADURAS','ITENS'].flatMap(t=>Object.values(SW5E.EQUIP[t])).filter(x=>x.pk).every(x=>x.n&&!/\b(you|your|the|with|damage|and|range|saving|kinetic|energy)\b|undefined|\{\}|True/i.test([x.n,x.ptxt,x.r].join(' ')))"))
     ok('arma sem dado de dano explica de onde ele vem',E("Object.values(SW5E.EQUIP.ARMAS).filter(a=>a.pk&&!a.dado).every(a=>a.r)"),E("Object.values(SW5E.EQUIP.ARMAS).filter(a=>a.pk&&!a.dado&&!a.r).map(a=>a.n)"))
-    ok('toda propriedade de arma e armadura tem explicação',E("['ARMAS','ARMADURAS'].every(t=>Object.values(SW5E.EQUIP[t]).every(x=>(x.pp||[]).every(p=>['spc','rck'].includes(p)||SW5E.PROPS[t][p])))"),E("['ARMAS','ARMADURAS'].flatMap(t=>Object.values(SW5E.EQUIP[t]).flatMap(x=>(x.pp||[]).filter(p=>!SW5E.PROPS[t][p])))"))
+    ok('toda propriedade de arma e armadura tem explicação',E("['ARMAS','ARMADURAS'].every(t=>Object.values(SW5E.EQUIP[t]).every(x=>(x.pp||[]).every(p=>p==='spc'||SW5E.PROPS[t][p])))"),E("['ARMAS','ARMADURAS'].flatMap(t=>Object.values(SW5E.EQUIP[t]).flatMap(x=>(x.pp||[]).filter(p=>!SW5E.PROPS[t][p])))"))
     tem=lambda packs,k:E(f"(f=>[swArmasDe(f).some(([x])=>x==='{k}'),armaduraDoModo(f).some(([x])=>x==='sw_beskar_weave_armor'),swEscudosDe(f).some(([x])=>x==='quadanium_heavy_shield')])({{sis:'2014',mundo:'sw5e',packs:{packs}}})")
     ok('sem os pacotes, nada de novo nas listas',tem(['sw5e'],'bo_rifle')==[False]*3)
     ok('expandido libera a bo-rifle, mas não o que é do Submundo',tem(['sw5e','sw5e_ec'],'bo_rifle')==[True,False,False])
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     E("fichas.ec1.armas=[];fichas.ec1.packs=['sw5e'];idDaFichaAberta='ec1';abaDaFicha='combate';location.hash='#ficha';desenhaFicha()"); W(300)
     loja=lambda:E("swLojaItens().map(x=>x.n)")
     a=loja(); E("fichas.ec1.packs=['sw5e','sw5e_ec','sw5e_wh']"); d=loja()
-    ok('loja: muda com os pacotes da ficha','Bo-rifle' not in a and 'Bo-rifle' in d and 'Camtono' in d and len(d)-len(a)==80+63+12+123+39+790,[len(a),len(d)])
+    ok('loja: muda com os pacotes da ficha','Bo-rifle' not in a and 'Bo-rifle' in d and 'Camtono' in d and len(d)-len(a)==80+63+12+123+39+790+1108,[len(a),len(d)])
     ok('loja: nenhum item repetido por nome entre as armas',E("(L=>L.filter((n,i)=>L.indexOf(n)!==i))(Object.values(SW_ARMAS).map(a=>a.n))")==[],E("(L=>L.filter((n,i)=>L.indexOf(n)!==i))(Object.values(SW_ARMAS).map(a=>a.n))"))
     m=E("(f=>swArmasDaFicha(SW_ARMAS.bo_rifle,f).map(x=>[x.nome,x.dado,x.flag]))(fichas.ec1)")
     ok('bo-rifle entra na ficha com os dois modos',len(m)==2 and m[0][1]=='1d8' and m[0][2]=='r' and m[1][2]!='r',m)
@@ -145,6 +145,21 @@ with sync_playwright() as p:
     ok('Holocron: um verbete por item, com todos os graus',all(t in tx for t in ['Granada criogênica','comum (premium)','CD 16/18/20/22/24','4d6/6d6/8d6/10d6/12d6']),tx[:400])
     g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_aprimorado.png'))
     E("location.hash='#tomo/equipamento/p_weapon'"); W(300); ok('Holocron: quando a frase muda, um texto por grau',g.locator('#v-tomo .hc-car').count()==5)
+
+    # ---------- leva 4c: modificações ----------
+    MO="Object.values(TALENTOS_E_ITENS.I).filter(x=>x.cat==='Modificação')"
+    ok('modificações: 391 famílias e 1.108 graus',E("Object.keys(SW5E.EQUIP.MODIFICACOES).length")==391 and E(MO+".length")==1108,E(MO+".length"))
+    ok('modificações: todo grau com nome e texto completos, em português',E(MO+r".every(x=>x.n&&x.rar&&x.r.length>30&&!/[{}|]|undefined|\b(you|your|the|with|damage|and|saving)\b/i.test(x.n+' '+x.r))"),E(MO+r".filter(x=>x.r.length<=30||/[{}|]|undefined|\b(you|your|the|with|damage|and|saving)\b/i.test(x.n+' '+x.r)).map(x=>x.n).slice(0,5)"))
+    ok('toda propriedade citada tem explicação',E("Object.values(SW5E.EQUIP.MODIFICACOES).flatMap(f=>f.pp||[]).every(([t,k])=>SW5E.PROPS[t][k])"),E("Object.values(SW5E.EQUIP.MODIFICACOES).flatMap(f=>f.pp||[]).filter(([t,k])=>!SW5E.PROPS[t][k])"))
+    v=E("[1,3,5].map(r=>TALENTOS_E_ITENS.I['sw5e_mod_vicious_core_'+r].r)")
+    ok('modificação: número de cada grau e o que a propriedade faz',all(x.startswith('Modificação de blaster.') and f'viciosa {i+1}' in x and 'Viciosa:' in x for i,x in enumerate(v)),v)
+    ok('modificação só com o pacote do Submundo',E("[['sw5e'],['sw5e','sw5e_wh']].map(packs=>pacoteLiberado({sis:'2014',mundo:'sw5e',packs},TALENTOS_E_ITENS.I.sw5e_mod_bayonet_1,1))")==[False,True])
+    E("fichas.ec1.itens=[];adicionaItem(fichas.ec1,'sw5e_mod_bayonet_1')"); ok('na mochila, modificação tem grupo próprio',E("grupoAuto(fichas.ec1.itens[0])")=='Modificações')
+    E("location.hash='#tomo/equipamento'"); W(400); g.select_option('#hc-tipo','m_'); W(300)
+    ok('Holocron: filtro por tipo de equipamento','391 verbetes' in g.inner_text('#v-tomo'),g.inner_text('#v-tomo')[:200])
+    E("location.hash='#tomo/equipamento/m_storing_emitter'"); W(400); tx=g.inner_text('#v-tomo')
+    ok('Holocron: modificação de foco explica a propriedade',all(t in tx for t in ['Emissor armazenador','armazenadora','Guarda poderes']),tx[:300])
+    g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_modificacao.png'))
 
     # ---------- celular ----------
     g.set_viewport_size({'width':390,'height':800}); E("rascunho=swNovoRascunho();location.hash='#nova'"); W(500); g.click(chave); W(300)

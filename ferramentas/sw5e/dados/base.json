@@ -32390,6 +32390,7568 @@
      ]
     ]
    }
+  },
+  "modificacoes": {
+   "absorbing_amplifier": {
+    "livro": "WH",
+    "nome": "Absorbing Amplifier",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "absorbing_conductor": {
+    "livro": "WH",
+    "nome": "Absorbing Conductor",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "absorptive_reinforcement": {
+    "livro": "WH",
+    "nome": "Absorptive Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "accessing_cycler": {
+    "livro": "WH",
+    "nome": "Accessing Cycler",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Cracked",
+      "standard"
+     ],
+     [
+      "Chipped",
+      "premium"
+     ],
+     [
+      "Flawed",
+      "prototype"
+     ],
+     [
+      "Regular",
+      "advanced"
+     ],
+     [
+      "Flawless",
+      "legendary"
+     ],
+     [
+      "Perfect",
+      "artifact"
+     ]
+    ]
+   },
+   "accessing_motherboard": {
+    "livro": "WH",
+    "nome": "Accessing Motherboard",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Simple",
+      "standard"
+     ],
+     [
+      "Adequate",
+      "premium"
+     ],
+     [
+      "Leading",
+      "prototype"
+     ],
+     [
+      "Excellent",
+      "advanced"
+     ],
+     [
+      "Outstanding",
+      "legendary"
+     ],
+     [
+      "Prime",
+      "artifact"
+     ]
+    ]
+   },
+   "accuracy_focus": {
+    "livro": "WH",
+    "nome": "Accuracy Focus",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "ace_pilot_s_pattern": {
+    "livro": "WH",
+    "nome": "Ace Pilot's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "acrobat_s_pattern": {
+    "livro": "WH",
+    "nome": "Acrobat's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "active_camouflage_core": {
+    "livro": "WH",
+    "nome": "Active Camouflage Core",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "adegan_crystal": {
+    "livro": "WH",
+    "nome": "Adegan Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Cracked",
+      "standard"
+     ],
+     [
+      "Chipped",
+      "premium"
+     ],
+     [
+      "Flawed",
+      "prototype"
+     ],
+     [
+      "Regular",
+      "advanced"
+     ]
+    ]
+   },
+   "agile_armoring": {
+    "livro": "WH",
+    "nome": "Agile Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "amplifying_barrel": {
+    "livro": "WH",
+    "nome": "Amplifying Barrel",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "amplifying_channel": {
+    "livro": "WH",
+    "nome": "Amplifying Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "amplifying_processor": {
+    "livro": "WH",
+    "nome": "Amplifying Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "analysis_protocol": {
+    "livro": "WH",
+    "nome": "Analysis Protocol",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "animal_handler_s_pattern": {
+    "livro": "WH",
+    "nome": "Animal Handler's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "aratech_recycler_core": {
+    "livro": "WH",
+    "nome": "Aratech Recycler Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk II",
+      "legendary"
+     ]
+    ]
+   },
+   "armament_and_defense_library": {
+    "livro": "WH",
+    "nome": "Armament and Defense Library",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "artificially_intelligent": {
+    "livro": "WH",
+    "nome": "Artificially Intelligent",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "automated_adrenal_package": {
+    "livro": "WH",
+    "nome": "Automated Adrenal Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "avoidant_reinforcement": {
+    "livro": "WH",
+    "nome": "Avoidant Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "avoidant_weave": {
+    "livro": "WH",
+    "nome": "Avoidant Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "premium"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "balanced_shielding": {
+    "livro": "WH",
+    "nome": "Balanced Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "ballistic_polymer": {
+    "livro": "WH",
+    "nome": "Ballistic Polymer",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ]
+    ]
+   },
+   "bansche_advanced_2zbc": {
+    "livro": "WH",
+    "nome": "Bansche Advanced 2ZBc",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "bansche_purifier_menad_pro": {
+    "livro": "WH",
+    "nome": "Bansche Purifier MENAD Pro",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ]
+    ]
+   },
+   "barbed_armoring": {
+    "livro": "WH",
+    "nome": "Barbed Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "bayonet": {
+    "livro": "WH",
+    "nome": "Bayonet",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "berserker_defensive_augment": {
+    "livro": "WH",
+    "nome": "Berserker Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "berserker_offensive_augment": {
+    "livro": "WH",
+    "nome": "Berserker Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "bioenhancement_matrix": {
+    "livro": "WH",
+    "nome": "Bioenhancement Matrix",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "biometric_safety_measures": {
+    "livro": "WH",
+    "nome": "Biometric Safety Measures",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "biting_crystal": {
+    "livro": "WH",
+    "nome": "Biting Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "blaster_integration": {
+    "livro": "WH",
+    "nome": "Blaster Integration",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "bolstering_channel": {
+    "livro": "WH",
+    "nome": "Bolstering Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "bonded_plates": {
+    "livro": "WH",
+    "nome": "Bonded Plates",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "bonded_weave": {
+    "livro": "WH",
+    "nome": "Bonded Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ]
+    ]
+   },
+   "brawny_arm_prosthesis": {
+    "livro": "WH",
+    "nome": "Brawny Arm Prosthesis",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "brawny_pattern": {
+    "livro": "WH",
+    "nome": "Brawny Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "bright_crystal": {
+    "livro": "WH",
+    "nome": "Bright Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "brutal_cell": {
+    "livro": "WH",
+    "nome": "Brutal Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "brutal_oscillator": {
+    "livro": "WH",
+    "nome": "Brutal Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "brutal_scope": {
+    "livro": "WH",
+    "nome": "Brutal Scope",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "burning_cell": {
+    "livro": "WH",
+    "nome": "Burning Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "burst_core": {
+    "livro": "WH",
+    "nome": "Burst Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "byrothsis_cell": {
+    "livro": "EC",
+    "nome": "Byrothsis Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "celerity_leg_prosthesis": {
+    "livro": "WH",
+    "nome": "Celerity Leg Prosthesis",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "celerity_oscillator": {
+    "livro": "WH",
+    "nome": "Celerity Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "channeling_amplifier": {
+    "livro": "WH",
+    "nome": "Channeling Amplifier",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "channeling_rangefinder": {
+    "livro": "WH",
+    "nome": "Channeling Rangefinder",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "charging_reinforcement": {
+    "livro": "WH",
+    "nome": "Charging Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "charisma_augment": {
+    "livro": "WH",
+    "nome": "Charisma Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "charisma_enhancement": {
+    "livro": "WH",
+    "nome": "Charisma Enhancement",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ]
+    ]
+   },
+   "charisma_weave": {
+    "livro": "WH",
+    "nome": "Charisma Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ]
+    ]
+   },
+   "charmer_s_pattern": {
+    "livro": "WH",
+    "nome": "Charmer's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "charming_noble_package": {
+    "livro": "WH",
+    "nome": "Charming Noble Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "clandestine_stitching": {
+    "livro": "WH",
+    "nome": "Clandestine Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "collapsible_frame": {
+    "livro": "WH",
+    "nome": "Collapsible Frame",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "collapsible_hilt": {
+    "livro": "WH",
+    "nome": "Collapsible Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "collapsible_stock": {
+    "livro": "WH",
+    "nome": "Collapsible Stock",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "collapsible_suit": {
+    "livro": "WH",
+    "nome": "Collapsible Suit",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "comfortable_handle": {
+    "livro": "WH",
+    "nome": "Comfortable Handle",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "compensating_attachment": {
+    "livro": "WH",
+    "nome": "Compensating Attachment",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "compensation_oscillator": {
+    "livro": "WH",
+    "nome": "Compensation Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "concealing_shielding": {
+    "livro": "WH",
+    "nome": "Concealing Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "constitution_augment": {
+    "livro": "WH",
+    "nome": "Constitution Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "constitution_dataport": {
+    "livro": "WH",
+    "nome": "Constitution Dataport",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "constitution_emitter": {
+    "livro": "WH",
+    "nome": "Constitution Emitter",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "constitution_enhancement": {
+    "livro": "WH",
+    "nome": "Constitution Enhancement",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ]
+    ]
+   },
+   "constitution_weave": {
+    "livro": "WH",
+    "nome": "Constitution Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "consular_defensive_augment": {
+    "livro": "WH",
+    "nome": "Consular Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "consular_offensive_augment": {
+    "livro": "WH",
+    "nome": "Consular Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "contoured_grip": {
+    "livro": "WH",
+    "nome": "Contoured Grip",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "convenience_reinforcement": {
+    "livro": "WH",
+    "nome": "Convenience Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "corellian_crippler_matrix": {
+    "livro": "WH",
+    "nome": "Corellian Crippler Matrix",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "corruption_crystal": {
+    "livro": "WH",
+    "nome": "Corruption Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "cortosis_weave": {
+    "livro": "WH",
+    "nome": "Cortosis Weave",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ]
+    ]
+   },
+   "crossguard_hilt": {
+    "livro": "WH",
+    "nome": "Crossguard Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "crystalizing_amplifier": {
+    "livro": "WH",
+    "nome": "Crystalizing Amplifier",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "crystalizing_rangefinder": {
+    "livro": "WH",
+    "nome": "Crystalizing Rangefinder",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "czerka_attenuating_pulsator": {
+    "livro": "WH",
+    "nome": "Czerka Attenuating Pulsator",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "czerka_elite_pro": {
+    "livro": "WH",
+    "nome": "Czerka Elite Pro",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk V",
+      "legendary"
+     ]
+    ]
+   },
+   "czerka_variable_claw_hand_multitool": {
+    "livro": "WH",
+    "nome": "Czerka Variable Claw-Hand Multitool",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "damind_crystal": {
+    "livro": "WH",
+    "nome": "Damind Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Flawed",
+      "prototype"
+     ],
+     [
+      "Regular",
+      "advanced"
+     ],
+     [
+      "Flawless",
+      "legendary"
+     ],
+     [
+      "Perfect",
+      "artifact"
+     ]
+    ]
+   },
+   "daring_acrobat_package": {
+    "livro": "WH",
+    "nome": "Daring Acrobat Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "darkvision_visor": {
+    "livro": "WH",
+    "nome": "Darkvision Visor",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "defensive_guard": {
+    "livro": "WH",
+    "nome": "Defensive Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "detachable_eye": {
+    "livro": "WH",
+    "nome": "Detachable Eye",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "detachable_hand": {
+    "livro": "WH",
+    "nome": "Detachable Hand",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "dexterity_augment": {
+    "livro": "WH",
+    "nome": "Dexterity Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "dexterity_enhancement": {
+    "livro": "WH",
+    "nome": "Dexterity Enhancement",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ]
+    ]
+   },
+   "dexterity_weave": {
+    "livro": "WH",
+    "nome": "Dexterity Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "dire_guard": {
+    "livro": "WH",
+    "nome": "Dire Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "dire_hilt": {
+    "livro": "WH",
+    "nome": "Dire Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "dire_scope": {
+    "livro": "WH",
+    "nome": "Dire Scope",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "disarming_cell": {
+    "livro": "WH",
+    "nome": "Disarming Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "disarming_oscillator": {
+    "livro": "WH",
+    "nome": "Disarming Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "disguised_guard": {
+    "livro": "WH",
+    "nome": "Disguised Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "disguised_hilt": {
+    "livro": "WH",
+    "nome": "Disguised Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "disguised_stock": {
+    "livro": "WH",
+    "nome": "Disguised Stock",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "disintegration_core": {
+    "livro": "WH",
+    "nome": "Disintegration Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "dispelling_dataport": {
+    "livro": "WH",
+    "nome": "Dispelling Dataport",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "dispelling_emitter": {
+    "livro": "WH",
+    "nome": "Dispelling Emitter",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "disruption_cell": {
+    "livro": "WH",
+    "nome": "Disruption Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "disruption_core": {
+    "livro": "WH",
+    "nome": "Disruption Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "disruption_oscillator": {
+    "livro": "WH",
+    "nome": "Disruption Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "double_guard": {
+    "livro": "WH",
+    "nome": "Double Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "double_hilt": {
+    "livro": "WH",
+    "nome": "Double Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "droid_dura_plating": {
+    "livro": "WH",
+    "nome": "Droid Dura Plating",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "prototype"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "legendary"
+     ]
+    ]
+   },
+   "duplexed_extender_channel": {
+    "livro": "WH",
+    "nome": "Duplexed Extender Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ]
+    ]
+   },
+   "electrifying_oscillator": {
+    "livro": "WH",
+    "nome": "Electrifying Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "elongating_dataport": {
+    "livro": "WH",
+    "nome": "Elongating Dataport",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "elongating_emitter": {
+    "livro": "WH",
+    "nome": "Elongating Emitter",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "emergency_landing_braces": {
+    "livro": "WH",
+    "nome": "Emergency Landing Braces",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "empathic_pattern": {
+    "livro": "WH",
+    "nome": "Empathic Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "engineer_defensive_augment": {
+    "livro": "WH",
+    "nome": "Engineer Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "engineer_offensive_augment": {
+    "livro": "WH",
+    "nome": "Engineer Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "enhanced_endurance": {
+    "livro": "WH",
+    "nome": "Enhanced Endurance",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "enhanced_reconstructor": {
+    "livro": "WH",
+    "nome": "Enhanced Reconstructor",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "enlarging_channel": {
+    "livro": "WH",
+    "nome": "Enlarging Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Cracked",
+      "standard"
+     ],
+     [
+      "Chipped",
+      "premium"
+     ],
+     [
+      "Flawed",
+      "prototype"
+     ],
+     [
+      "Regular",
+      "advanced"
+     ],
+     [
+      "Flawless",
+      "legendary"
+     ],
+     [
+      "Perfect",
+      "artifact"
+     ]
+    ]
+   },
+   "enlarging_processor": {
+    "livro": "WH",
+    "nome": "Enlarging Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Simple",
+      "standard"
+     ],
+     [
+      "Adequate",
+      "premium"
+     ],
+     [
+      "Leading",
+      "prototype"
+     ],
+     [
+      "Excellent",
+      "advanced"
+     ],
+     [
+      "Outstanding",
+      "legendary"
+     ],
+     [
+      "Prime",
+      "artifact"
+     ]
+    ]
+   },
+   "expanded_magazine": {
+    "livro": "WH",
+    "nome": "Expanded Magazine",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "expanding_amplifier": {
+    "livro": "WH",
+    "nome": "Expanding Amplifier",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "expanding_conductor": {
+    "livro": "WH",
+    "nome": "Expanding Conductor",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "extended_beam": {
+    "livro": "WH",
+    "nome": "Extended Beam",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "extending_cycler": {
+    "livro": "WH",
+    "nome": "Extending Cycler",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "extending_motherboard": {
+    "livro": "WH",
+    "nome": "Extending Motherboard",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "fadecasting_channel": {
+    "livro": "WH",
+    "nome": "Fadecasting Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_core": {
+    "livro": "WH",
+    "nome": "Fadecasting Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_crystal": {
+    "livro": "WH",
+    "nome": "Fadecasting Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_guard": {
+    "livro": "WH",
+    "nome": "Fadecasting Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_inlay": {
+    "livro": "WH",
+    "nome": "Fadecasting Inlay",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_oscillator": {
+    "livro": "WH",
+    "nome": "Fadecasting Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_overlay": {
+    "livro": "WH",
+    "nome": "Fadecasting Overlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_processor": {
+    "livro": "WH",
+    "nome": "Fadecasting Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_stitching": {
+    "livro": "WH",
+    "nome": "Fadecasting Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "fadecasting_underlay": {
+    "livro": "WH",
+    "nome": "Fadecasting Underlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "fading_cycler": {
+    "livro": "WH",
+    "nome": "Fading Cycler",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "fading_motherboard": {
+    "livro": "WH",
+    "nome": "Fading Motherboard",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "fiber_alloy_guard": {
+    "livro": "WH",
+    "nome": "Fiber-Alloy Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "fighter_defensive_augment": {
+    "livro": "WH",
+    "nome": "Fighter Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "fighter_offensive_augment": {
+    "livro": "WH",
+    "nome": "Fighter Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "finesse_oscillator": {
+    "livro": "WH",
+    "nome": "Finesse Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "flashlight_attachment": {
+    "livro": "WH",
+    "nome": "Flashlight Attachment",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "flashlight_guard": {
+    "livro": "WH",
+    "nome": "Flashlight Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "flexible_armoring": {
+    "livro": "WH",
+    "nome": "Flexible Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "focused_amplifier": {
+    "livro": "WH",
+    "nome": "Focused Amplifier",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "focused_conductor": {
+    "livro": "WH",
+    "nome": "Focused Conductor",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "focusing_scope": {
+    "livro": "WH",
+    "nome": "Focusing Scope",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "forged_ferricite_channel": {
+    "livro": "WH",
+    "nome": "Forged Ferricite Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Supremacy",
+      "legendary"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "fortitude_enhancer": {
+    "livro": "WH",
+    "nome": "Fortitude Enhancer",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "fortitude_protocol": {
+    "livro": "WH",
+    "nome": "Fortitude Protocol",
+    "grupo": "droide",
+    "sint": 1,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "four_armed_combatant": {
+    "livro": "WH",
+    "nome": "Four-Armed Combatant",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "gauntlet_armoring": {
+    "livro": "WH",
+    "nome": "Gauntlet Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "prototype"
+     ],
+     [
+      "Mk III",
+      "legendary"
+     ]
+    ]
+   },
+   "ghostfire_crystal": {
+    "livro": "EC",
+    "nome": "Ghostfire Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "gloom_cell": {
+    "livro": "WH",
+    "nome": "Gloom Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "grappling_harpoon": {
+    "livro": "WH",
+    "nome": "Grappling Harpoon",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "guard_amplifier": {
+    "livro": "WH",
+    "nome": "Guard Amplifier",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "guard_rangefinder": {
+    "livro": "WH",
+    "nome": "Guard Rangefinder",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "guardian_defensive_augment": {
+    "livro": "WH",
+    "nome": "Guardian Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "guardian_offensive_augment": {
+    "livro": "WH",
+    "nome": "Guardian Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "hardy_torso_prosthesis": {
+    "livro": "WH",
+    "nome": "Hardy Torso Prosthesis",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "harpoon_reel_attachment": {
+    "livro": "WH",
+    "nome": "Harpoon Reel Attachment",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "harpoon_reel_guard": {
+    "livro": "WH",
+    "nome": "Harpoon Reel Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "hawkeye_ocular_package": {
+    "livro": "WH",
+    "nome": "Hawkeye Ocular Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "heavy_cell": {
+    "livro": "WH",
+    "nome": "Heavy Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "heavy_oscillator": {
+    "livro": "WH",
+    "nome": "Heavy Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "heavy_suit": {
+    "livro": "WH",
+    "nome": "Heavy Suit",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "helisaber_attachment": {
+    "livro": "WH",
+    "nome": "Helisaber Attachment",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "hidden_compartment_blaster": {
+    "livro": "WH",
+    "nome": "Hidden Compartment Blaster",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "high_grade_cybernetic_arm": {
+    "livro": "WH",
+    "nome": "High-Grade Cybernetic Arm",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "high_grade_cybernetic_legs": {
+    "livro": "WH",
+    "nome": "High-Grade Cybernetic Legs",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "hilt_blaster": {
+    "livro": "WH",
+    "nome": "Hilt Blaster",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "horizontal_exojets": {
+    "livro": "WH",
+    "nome": "Horizontal Exojets",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "humanoid_replicant": {
+    "livro": "WH",
+    "nome": "Humanoid Replicant",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "hydraulic_equalizer": {
+    "livro": "WH",
+    "nome": "Hydraulic Equalizer",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "impermeable_armoring": {
+    "livro": "WH",
+    "nome": "Impermeable Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "impermeable_inlay": {
+    "livro": "WH",
+    "nome": "Impermeable Inlay",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "impermeable_overlay": {
+    "livro": "WH",
+    "nome": "Impermeable Overlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "inconspicuous_shielding": {
+    "livro": "WH",
+    "nome": "Inconspicuous Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "increasing_cycler": {
+    "livro": "WH",
+    "nome": "Increasing Cycler",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "increasing_motherboard": {
+    "livro": "WH",
+    "nome": "Increasing Motherboard",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "indomitable_fortress_package": {
+    "livro": "WH",
+    "nome": "Indomitable Fortress Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "infiltration_package": {
+    "livro": "WH",
+    "nome": "Infiltration Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "inflating_amplifier": {
+    "livro": "WH",
+    "nome": "Inflating Amplifier",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Simple",
+      "standard"
+     ],
+     [
+      "Adequate",
+      "premium"
+     ],
+     [
+      "Leading",
+      "prototype"
+     ],
+     [
+      "Excellent",
+      "advanced"
+     ],
+     [
+      "Outstanding",
+      "legendary"
+     ],
+     [
+      "Prime",
+      "artifact"
+     ]
+    ]
+   },
+   "inflating_conductor": {
+    "livro": "WH",
+    "nome": "Inflating Conductor",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Cracked",
+      "standard"
+     ],
+     [
+      "Chipped",
+      "premium"
+     ],
+     [
+      "Flawed",
+      "prototype"
+     ],
+     [
+      "Regular",
+      "advanced"
+     ],
+     [
+      "Flawless",
+      "legendary"
+     ],
+     [
+      "Perfect",
+      "artifact"
+     ]
+    ]
+   },
+   "inlay_amplifier": {
+    "livro": "WH",
+    "nome": "Inlay Amplifier",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "inlay_rangefinder": {
+    "livro": "WH",
+    "nome": "Inlay Rangefinder",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "insulated_pattern": {
+    "livro": "WH",
+    "nome": "Insulated Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "insulated_reinforcement": {
+    "livro": "WH",
+    "nome": "Insulated Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "integrated_jetboosters": {
+    "livro": "WH",
+    "nome": "Integrated Jetboosters",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "prototype"
+     ]
+    ]
+   },
+   "integrated_subdermal_armor": {
+    "livro": "WH",
+    "nome": "Integrated Subdermal Armor",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "prototype"
+     ]
+    ]
+   },
+   "intelligence_augment": {
+    "livro": "WH",
+    "nome": "Intelligence Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "intelligence_enhancement": {
+    "livro": "WH",
+    "nome": "Intelligence Enhancement",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ]
+    ]
+   },
+   "intelligence_weave": {
+    "livro": "WH",
+    "nome": "Intelligence Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ]
+    ]
+   },
+   "interface_protocol": {
+    "livro": "WH",
+    "nome": "Interface Protocol",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "interfaced_assistance_protocol": {
+    "livro": "WH",
+    "nome": "Interfaced Assistance Protocol",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "interfaced_crafting_protocol": {
+    "livro": "WH",
+    "nome": "Interfaced Crafting Protocol",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "interfaced_distraction_protocol": {
+    "livro": "WH",
+    "nome": "Interfaced Distraction Protocol",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "interfaced_healing_protocol": {
+    "livro": "WH",
+    "nome": "Interfaced Healing Protocol",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "interfaced_tracking_protocol": {
+    "livro": "WH",
+    "nome": "Interfaced Tracking Protocol",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "interlocking_shielding": {
+    "livro": "WH",
+    "nome": "Interlocking Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "intuitive_facial_prosthesis": {
+    "livro": "WH",
+    "nome": "Intuitive Facial Prosthesis",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "investigator_s_pattern": {
+    "livro": "WH",
+    "nome": "Investigator's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "ion_amplifying_core": {
+    "livro": "WH",
+    "nome": "Ion Amplifying Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "iridonian_grav_lev_arm": {
+    "livro": "WH",
+    "nome": "Iridonian Grav-lev Arm",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "keen_beam": {
+    "livro": "WH",
+    "nome": "Keen Beam",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "keen_core": {
+    "livro": "WH",
+    "nome": "Keen Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "keen_oscillator": {
+    "livro": "WH",
+    "nome": "Keen Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "krayt_dragon_pearl": {
+    "livro": "EC",
+    "nome": "Krayt Dragon Pearl",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Regular",
+      "advanced"
+     ],
+     [
+      "Flawless",
+      "legendary"
+     ],
+     [
+      "Perfect",
+      "artifact"
+     ]
+    ]
+   },
+   "lambent_shielding": {
+    "livro": "WH",
+    "nome": "Lambent Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "leg_reinforcements": {
+    "livro": "WH",
+    "nome": "Leg Reinforcements",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "light_cell": {
+    "livro": "WH",
+    "nome": "Light Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "light_core": {
+    "livro": "WH",
+    "nome": "Light Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "light_oscillator": {
+    "livro": "WH",
+    "nome": "Light Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "lightweight_reinforcement": {
+    "livro": "WH",
+    "nome": "Lightweight Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "lightweight_stabilizer_frame": {
+    "livro": "WH",
+    "nome": "Lightweight Stabilizer Frame",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "lightweight_weave": {
+    "livro": "WH",
+    "nome": "Lightweight Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "loremaster_s_pattern": {
+    "livro": "WH",
+    "nome": "Loremaster's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "magnetic_forearm_enhancement": {
+    "livro": "WH",
+    "nome": "Magnetic Forearm Enhancement",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "magnetic_lock_grip": {
+    "livro": "WH",
+    "nome": "Magnetic-Lock Grip",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "magnetized_shield": {
+    "livro": "WH",
+    "nome": "Magnetized Shield",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "manageability_armoring": {
+    "livro": "WH",
+    "nome": "Manageability Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "manipulator_upgrade": {
+    "livro": "WH",
+    "nome": "Manipulator Upgrade",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "maser_core": {
+    "livro": "WH",
+    "nome": "Maser Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "mechanic": {
+    "livro": "WH",
+    "nome": "Mechanic",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "medic": {
+    "livro": "WH",
+    "nome": "Medic",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "medic_s_pattern": {
+    "livro": "WH",
+    "nome": "Medic's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "merendata_excelcior": {
+    "livro": "WH",
+    "nome": "MerenData Excelcior",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "microphasic_hypervisor": {
+    "livro": "WH",
+    "nome": "Microphasic Hypervisor",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "mighty_athlete_package": {
+    "livro": "WH",
+    "nome": "Mighty Athlete Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "mighty_build": {
+    "livro": "WH",
+    "nome": "Mighty Build",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "mighty_core": {
+    "livro": "WH",
+    "nome": "Mighty Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "mitigating_channel": {
+    "livro": "WH",
+    "nome": "Mitigating Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "mitigating_processor": {
+    "livro": "WH",
+    "nome": "Mitigating Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "monk_defensive_augment": {
+    "livro": "WH",
+    "nome": "Monk Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "monk_offensive_augment": {
+    "livro": "WH",
+    "nome": "Monk Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "monomolecular_oscillator": {
+    "livro": "WH",
+    "nome": "Monomolecular Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ]
+    ]
+   },
+   "multispectral_optics": {
+    "livro": "WH",
+    "nome": "Multispectral Optics",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "nagai_edge": {
+    "livro": "WH",
+    "nome": "Nagai Edge",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ]
+    ]
+   },
+   "naturalist_s_pattern": {
+    "livro": "WH",
+    "nome": "Naturalist's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "neuralizing_oscillator": {
+    "livro": "WH",
+    "nome": "Neuralizing Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "neutronium_edge": {
+    "livro": "WH",
+    "nome": "Neutronium Edge",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Minor",
+      "standard"
+     ],
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ]
+    ]
+   },
+   "nighthawk_ocular_implant": {
+    "livro": "WH",
+    "nome": "Nighthawk Ocular Implant",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "obscured_armoring": {
+    "livro": "WH",
+    "nome": "Obscured Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "obscured_stitching": {
+    "livro": "WH",
+    "nome": "Obscured Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "operative_defensive_augment": {
+    "livro": "WH",
+    "nome": "Operative Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "operative_offensive_augment": {
+    "livro": "WH",
+    "nome": "Operative Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "optimized_actuators": {
+    "livro": "WH",
+    "nome": "Optimized Actuators",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ]
+    ]
+   },
+   "oscillating_amplifier": {
+    "livro": "WH",
+    "nome": "Oscillating Amplifier",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "oscillating_rangefinder": {
+    "livro": "WH",
+    "nome": "Oscillating Rangefinder",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "ossus_lens": {
+    "livro": "WH",
+    "nome": "Ossus Lens",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "ostrine_crystal": {
+    "livro": "EC",
+    "nome": "Ostrine Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Regular",
+      "advanced"
+     ],
+     [
+      "Flawless",
+      "legendary"
+     ],
+     [
+      "Perfect",
+      "artifact"
+     ]
+    ]
+   },
+   "ostrine_edge": {
+    "livro": "WH",
+    "nome": "Ostrine Edge",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "ostrine_splitter": {
+    "livro": "WH",
+    "nome": "Ostrine Splitter",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "advanced"
+     ],
+     [
+      "Mk II",
+      "legendary"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "overlay_amplifier": {
+    "livro": "WH",
+    "nome": "Overlay Amplifier",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "overlay_rangefinder": {
+    "livro": "WH",
+    "nome": "Overlay Rangefinder",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "overload_shield": {
+    "livro": "WH",
+    "nome": "Overload Shield",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "pacnorval_chem_integrator": {
+    "livro": "WH",
+    "nome": "Pacnorval Chem Integrator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "perceptive_pattern": {
+    "livro": "WH",
+    "nome": "Perceptive Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "performer_s_pattern": {
+    "livro": "WH",
+    "nome": "Performer's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "phobium_echoer": {
+    "livro": "WH",
+    "nome": "Phobium Echoer",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "piercing_cell": {
+    "livro": "WH",
+    "nome": "Piercing Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "piercing_core": {
+    "livro": "WH",
+    "nome": "Piercing Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "piercing_oscillator": {
+    "livro": "WH",
+    "nome": "Piercing Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "power_supply_port": {
+    "livro": "WH",
+    "nome": "Power Supply Port",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "powered_armoring": {
+    "livro": "WH",
+    "nome": "Powered Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "precision_chamber": {
+    "livro": "WH",
+    "nome": "Precision Chamber",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "processing_amplifier": {
+    "livro": "WH",
+    "nome": "Processing Amplifier",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "processing_rangefinder": {
+    "livro": "WH",
+    "nome": "Processing Rangefinder",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "quantum_splitter": {
+    "livro": "WH",
+    "nome": "Quantum Splitter",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "prototype"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "legendary"
+     ],
+     [
+      "Mk IV",
+      "artifact"
+     ]
+    ]
+   },
+   "quick_fingered_pattern": {
+    "livro": "WH",
+    "nome": "Quick-Fingered Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "quick_savant_package": {
+    "livro": "WH",
+    "nome": "Quick Savant Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "ranging_dataport": {
+    "livro": "WH",
+    "nome": "Ranging Dataport",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "ranging_emitter": {
+    "livro": "WH",
+    "nome": "Ranging Emitter",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "rapid_core": {
+    "livro": "WH",
+    "nome": "Rapid Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "reactive_armoring": {
+    "livro": "WH",
+    "nome": "Reactive Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "reactive_stitching": {
+    "livro": "WH",
+    "nome": "Reactive Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Adequate",
+      "premium"
+     ],
+     [
+      "Excellent",
+      "advanced"
+     ],
+     [
+      "Prime",
+      "artifact"
+     ]
+    ]
+   },
+   "recoil_dampener": {
+    "livro": "WH",
+    "nome": "Recoil Dampener",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "reflex_enhancer": {
+    "livro": "WH",
+    "nome": "Reflex Enhancer",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "reflex_protocol": {
+    "livro": "WH",
+    "nome": "Reflex Protocol",
+    "grupo": "droide",
+    "sint": 1,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "regulated_reinforcement": {
+    "livro": "WH",
+    "nome": "Regulated Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "regulated_weave": {
+    "livro": "WH",
+    "nome": "Regulated Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "reinforced_armoring": {
+    "livro": "WH",
+    "nome": "Reinforced Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "reinforced_chassis": {
+    "livro": "WH",
+    "nome": "Reinforced Chassis",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "reinforced_stitching": {
+    "livro": "WH",
+    "nome": "Reinforced Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "reinforced_underlay": {
+    "livro": "WH",
+    "nome": "Reinforced Underlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_channel": {
+    "livro": "WH",
+    "nome": "Rendcasting Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_core": {
+    "livro": "WH",
+    "nome": "Rendcasting Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_crystal": {
+    "livro": "WH",
+    "nome": "Rendcasting Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_guard": {
+    "livro": "WH",
+    "nome": "Rendcasting Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_inlay": {
+    "livro": "WH",
+    "nome": "Rendcasting Inlay",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_oscillator": {
+    "livro": "WH",
+    "nome": "Rendcasting Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_overlay": {
+    "livro": "WH",
+    "nome": "Rendcasting Overlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_processor": {
+    "livro": "WH",
+    "nome": "Rendcasting Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_stitching": {
+    "livro": "WH",
+    "nome": "Rendcasting Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "rendcasting_underlay": {
+    "livro": "WH",
+    "nome": "Rendcasting Underlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "rending_amplifier": {
+    "livro": "WH",
+    "nome": "Rending Amplifier",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "rending_conductor": {
+    "livro": "WH",
+    "nome": "Rending Conductor",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "repelling_cycler": {
+    "livro": "WH",
+    "nome": "Repelling Cycler",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Cracked",
+      "standard"
+     ],
+     [
+      "Chipped",
+      "premium"
+     ],
+     [
+      "Flawed",
+      "prototype"
+     ],
+     [
+      "Regular",
+      "advanced"
+     ],
+     [
+      "Flawless",
+      "legendary"
+     ],
+     [
+      "Perfect",
+      "artifact"
+     ]
+    ]
+   },
+   "repelling_motherboard": {
+    "livro": "WH",
+    "nome": "Repelling Motherboard",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Simple",
+      "standard"
+     ],
+     [
+      "Adequate",
+      "premium"
+     ],
+     [
+      "Leading",
+      "prototype"
+     ],
+     [
+      "Excellent",
+      "advanced"
+     ],
+     [
+      "Outstanding",
+      "legendary"
+     ],
+     [
+      "Prime",
+      "artifact"
+     ]
+    ]
+   },
+   "repulsor_lifts": {
+    "livro": "WH",
+    "nome": "Repulsor Lifts",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "resourceful_drive": {
+    "livro": "WH",
+    "nome": "Resourceful Drive",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "responsive_shielding": {
+    "livro": "WH",
+    "nome": "Responsive Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "returning_weapon_guard": {
+    "livro": "WH",
+    "nome": "Returning Weapon Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "artifact"
+     ]
+    ]
+   },
+   "returning_weapon_hilt": {
+    "livro": "WH",
+    "nome": "Returning Weapon Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "rylith_power_core": {
+    "livro": "WH",
+    "nome": "Rylith Power Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "rz_3_extender_frame": {
+    "livro": "WH",
+    "nome": "RZ-3 Extender Frame",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "scholar_defensive_augment": {
+    "livro": "WH",
+    "nome": "Scholar Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "scholar_offensive_augment": {
+    "livro": "WH",
+    "nome": "Scholar Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "scout_defensive_augment": {
+    "livro": "WH",
+    "nome": "Scout Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "scout_offensive_augment": {
+    "livro": "WH",
+    "nome": "Scout Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "semiauto_core": {
+    "livro": "WH",
+    "nome": "Semiauto Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "sentinel_defensive_augment": {
+    "livro": "WH",
+    "nome": "Sentinel Defensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "sentinel_offensive_augment": {
+    "livro": "WH",
+    "nome": "Sentinel Offensive Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "sentry": {
+    "livro": "WH",
+    "nome": "Sentry",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "serrated_edge": {
+    "livro": "WH",
+    "nome": "Serrated Edge",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "prototype"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "legendary"
+     ],
+     [
+      "Mk IV",
+      "artifact"
+     ]
+    ]
+   },
+   "shield_amplifier": {
+    "livro": "WH",
+    "nome": "Shield Amplifier",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "shield_anchor": {
+    "livro": "WH",
+    "nome": "Shield Anchor",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "shock_arm": {
+    "livro": "WH",
+    "nome": "Shock Arm",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "shocking_oscillator": {
+    "livro": "WH",
+    "nome": "Shocking Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "siege_weapon": {
+    "livro": "WH",
+    "nome": "Siege Weapon",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "sienar_starfire_x_force": {
+    "livro": "WH",
+    "nome": "Sienar Starfire X-Force",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "prototype"
+     ],
+     [
+      "Mk II",
+      "legendary"
+     ]
+    ]
+   },
+   "silencer": {
+    "livro": "WH",
+    "nome": "Silencer",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "silent_armoring": {
+    "livro": "WH",
+    "nome": "Silent Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "silent_stitching": {
+    "livro": "WH",
+    "nome": "Silent Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "silver_tongued_pattern": {
+    "livro": "WH",
+    "nome": "Silver-Tongued Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "skills_enhancement_package": {
+    "livro": "WH",
+    "nome": "Skills Enhancement Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "smart_interface": {
+    "livro": "WH",
+    "nome": "Smart Interface",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "sonorous_oscillator": {
+    "livro": "WH",
+    "nome": "Sonorous Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "spiked_shielding": {
+    "livro": "WH",
+    "nome": "Spiked Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "stabilizer_cell": {
+    "livro": "WH",
+    "nome": "Stabilizer Cell",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Supremacy",
+      "legendary"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "staggering_oscillator": {
+    "livro": "WH",
+    "nome": "Staggering Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "steadfast_reinforcement": {
+    "livro": "WH",
+    "nome": "Steadfast Reinforcement",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "stealthy_pattern": {
+    "livro": "WH",
+    "nome": "Stealthy Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "stitching_amplifier": {
+    "livro": "WH",
+    "nome": "Stitching Amplifier",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "stitching_rangefinder": {
+    "livro": "WH",
+    "nome": "Stitching Rangefinder",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "storing_dataport": {
+    "livro": "WH",
+    "nome": "Storing Dataport",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "storing_emitter": {
+    "livro": "WH",
+    "nome": "Storing Emitter",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "strength_augment": {
+    "livro": "WH",
+    "nome": "Strength Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "strength_enhancement": {
+    "livro": "WH",
+    "nome": "Strength Enhancement",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ]
+    ]
+   },
+   "strength_weave": {
+    "livro": "WH",
+    "nome": "Strength Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ]
+    ]
+   },
+   "surging_processor": {
+    "livro": "WH",
+    "nome": "Surging Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "surveillance_implant": {
+    "livro": "WH",
+    "nome": "Surveillance Implant",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "survival_and_surveillance_implant": {
+    "livro": "WH",
+    "nome": "Survival and Surveillance Implant",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "prototype"
+     ]
+    ]
+   },
+   "survivalist_s_pattern": {
+    "livro": "WH",
+    "nome": "Survivalist's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "t_cycle_reinforcer": {
+    "livro": "WH",
+    "nome": "T-Cycle Reinforcer",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Improved",
+      "premium"
+     ]
+    ]
+   },
+   "targeting_amplifier": {
+    "livro": "WH",
+    "nome": "Targeting Amplifier",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "targeting_rangefinder": {
+    "livro": "WH",
+    "nome": "Targeting Rangefinder",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "techie_s_pattern": {
+    "livro": "WH",
+    "nome": "Techie's Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "telgorn_jolt_stabilizer": {
+    "livro": "EC",
+    "nome": "Telgorn Jolt Stabilizer",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Improved",
+      "advanced"
+     ]
+    ]
+   },
+   "threatening_pattern": {
+    "livro": "WH",
+    "nome": "Threatening Pattern",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Favored",
+      "prototype"
+     ],
+     [
+      "Choice",
+      "advanced"
+     ],
+     [
+      "Elite",
+      "legendary"
+     ],
+     [
+      "Exquisite",
+      "artifact"
+     ]
+    ]
+   },
+   "throwing_weapon_guard": {
+    "livro": "WH",
+    "nome": "Throwing Weapon Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "throwing_weapon_hilt": {
+    "livro": "WH",
+    "nome": "Throwing Weapon Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "tool_integration": {
+    "livro": "WH",
+    "nome": "Tool Integration",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "uncanniness_motivator": {
+    "livro": "WH",
+    "nome": "Uncanniness Motivator",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "underlay_amplifier": {
+    "livro": "WH",
+    "nome": "Underlay Amplifier",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "underlay_rangefinder": {
+    "livro": "WH",
+    "nome": "Underlay Rangefinder",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "venomous_oscillator": {
+    "livro": "WH",
+    "nome": "Venomous Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "ventilation_stabilizer": {
+    "livro": "WH",
+    "nome": "Ventilation Stabilizer",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "versatile_frame": {
+    "livro": "WH",
+    "nome": "Versatile Frame",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "versatile_handle": {
+    "livro": "WH",
+    "nome": "Versatile Handle",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "versatile_shielding": {
+    "livro": "WH",
+    "nome": "Versatile Shielding",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "versatility_motivator": {
+    "livro": "WH",
+    "nome": "Versatility Motivator",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "vicious_core": {
+    "livro": "WH",
+    "nome": "Vicious Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "vicious_guard": {
+    "livro": "WH",
+    "nome": "Vicious Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "vicious_hilt": {
+    "livro": "WH",
+    "nome": "Vicious Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "viir_agathys_s_armoring": {
+    "livro": "WH",
+    "nome": "Viir Agathys's Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "vocoder": {
+    "livro": "WH",
+    "nome": "Vocoder",
+    "grupo": "droide",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "weapon_integration_armoring": {
+    "livro": "WH",
+    "nome": "Weapon Integration Armoring",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "will_enhancer": {
+    "livro": "WH",
+    "nome": "Will Enhancer",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "will_protocol": {
+    "livro": "WH",
+    "nome": "Will Protocol",
+    "grupo": "droide",
+    "sint": 1,
+    "graus": [
+     [
+      "Mk I",
+      "premium"
+     ],
+     [
+      "Mk II",
+      "advanced"
+     ],
+     [
+      "Mk III",
+      "artifact"
+     ]
+    ]
+   },
+   "wisdom_augment": {
+    "livro": "WH",
+    "nome": "Wisdom Augment",
+    "grupo": "aprimoramento",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "wisdom_enhancement": {
+    "livro": "WH",
+    "nome": "Wisdom Enhancement",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ]
+    ]
+   },
+   "wisdom_weave": {
+    "livro": "WH",
+    "nome": "Wisdom Weave",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "wise_sage_package": {
+    "livro": "WH",
+    "nome": "Wise Sage Package",
+    "grupo": "implante cibernético",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "withercasting_channel": {
+    "livro": "WH",
+    "nome": "Withercasting Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_core": {
+    "livro": "WH",
+    "nome": "Withercasting Core",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_crystal": {
+    "livro": "WH",
+    "nome": "Withercasting Crystal",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_guard": {
+    "livro": "WH",
+    "nome": "Withercasting Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_inlay": {
+    "livro": "WH",
+    "nome": "Withercasting Inlay",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_oscillator": {
+    "livro": "WH",
+    "nome": "Withercasting Oscillator",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_overlay": {
+    "livro": "WH",
+    "nome": "Withercasting Overlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_processor": {
+    "livro": "WH",
+    "nome": "Withercasting Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Training",
+      "standard"
+     ],
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Dueling",
+      "prototype"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_stitching": {
+    "livro": "WH",
+    "nome": "Withercasting Stitching",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "withercasting_underlay": {
+    "livro": "WH",
+    "nome": "Withercasting Underlay",
+    "grupo": "armadura ou escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "withering_channel": {
+    "livro": "WH",
+    "nome": "Withering Channel",
+    "grupo": "gerador de foco",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "withering_processor": {
+    "livro": "WH",
+    "nome": "Withering Processor",
+    "grupo": "wristpad",
+    "sint": 0,
+    "graus": [
+     [
+      "Fighting",
+      "premium"
+     ],
+     [
+      "Mastery",
+      "advanced"
+     ],
+     [
+      "Ascendancy",
+      "artifact"
+     ]
+    ]
+   },
+   "wrist_mount_attachment": {
+    "livro": "WH",
+    "nome": "Wrist Mount Attachment",
+    "grupo": "blaster",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "wrist_mount_guard": {
+    "livro": "WH",
+    "nome": "Wrist Mount Guard",
+    "grupo": "vibroarma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "wrist_mount_hilt": {
+    "livro": "WH",
+    "nome": "Wrist Mount Hilt",
+    "grupo": "arma de luz",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   }
   }
  },
  "opcoes": {

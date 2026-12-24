@@ -419,6 +419,8 @@ def familia_e_grau(nome):
     if m:graus.append(m.group(1));nome=nome[:m.start()]
     m=re.match(r'Ring of (\w+) Force Storing$',nome)
     if m:graus.append(m.group(1));nome='Ring of Force Storing'
+    m=re.match(r'(.*) (Training|Fighting|Dueling|Mastery|Supremacy|Ascendancy) (\w+)$',nome) or re.match(r'(Byrothsis) (Adept|Ancient) (Cell)$',nome)
+    if m:graus.append(m.group(2));nome=m.group(1)+' '+m.group(3)   # 'Dire Mastery Scope' -> 'Dire Scope'
     return nome,(graus[0] if graus else '')
 def familias(pasta,grupo_de):
     out={}
@@ -439,6 +441,10 @@ def grupo_aprimorado(arq,s_):
     p=os.path.relpath(arq,os.path.join(SRC,'enhanceditems')).split(os.sep)
     return GRUPO_AP['weapon' if p[0]=='weapon' else p[1]]
 base['equipamento']['aprimorados']=familias('enhanceditems',grupo_aprimorado)
+# modificações: mesma ideia; o grupo é o tipo de item (ou de criatura) que recebe a modificação
+GRUPO_MOD={'armor':'armadura ou escudo','lightweapon':'arma de luz','vibroweapon':'vibroarma','blaster':'blaster','clothing':'vestimenta','cybernetic':'implante cibernético','focus generator':'gerador de foco',
+    'wristpad':'wristpad','droidcustomization':'droide','augment':'aprimoramento'}
+base['equipamento']['modificacoes']=familias('modifications',lambda arq,s_:GRUPO_MOD[s_['modificationType'].lower()])
 
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)

@@ -280,24 +280,40 @@ function swRegistraEquipamento(S) {
   for (const [chave, it] of Object.entries(E.ITENS)) {
     TALENTOS_E_ITENS.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: pacoteSw(it), kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
   }
-  swRegistraAprimorados(E.APRIMORADOS);
+  swRegistraFamilias(E.APRIMORADOS, 'sw5e_ap_', 'Aprimorado', () => '');
+  swRegistraFamilias(
+    E.MODIFICACOES,
+    'sw5e_mod_',
+    'Modificação',
+    familia => (SW_TIPO_DE_MODIFICACAO[familia.grupo] || 'Modificação de ' + familia.grupo) + '. '
+  );
 }
-/* Itens aprimorados: o catálogo tem uma família por item (granada criogênica) com os graus dela (comum, forte, mortal...).
-   Cada grau vira um item da ficha, 'sw5e_ap_<família>_<raridade>'. No texto, {a|b|c} é o valor de cada grau. */
+/* Itens aprimorados e modificações: o catálogo tem uma família por item (granada criogênica) com os graus dela (comum, forte, mortal...).
+   Cada grau vira um item da ficha, 'sw5e_ap_<família>_<raridade>' ou 'sw5e_mod_<família>_<raridade>'. No texto, {a|b|c} é o valor de cada grau. */
 const SW_RARIDADES = ['padrão', 'premium', 'protótipo', 'avançado', 'lendário', 'artefato'];
 const swTextoDoGrau = (texto, grau) => String(texto || '').replace(/\{([^}]*)\}/g, (tudo, valores) => valores.split('|')[grau]);
-function swRegistraAprimorados(familias) {
+const SW_TIPO_DE_MODIFICACAO = { 'implante cibernético': 'Implante cibernético', aprimoramento: 'Aprimoramento de item (espaço extra do chassi)' };
+/* explicação das propriedades que a modificação dá: familia.pp = [['ARMAS','bru']], textos em SW5E.PROPS */
+function swExplicaPropriedades(familia) {
+  const textos = (window.SW5E && window.SW5E.PROPS) || {};
+  return (familia.pp || [])
+    .map(([tabela, chave]) => (textos[tabela] || {})[chave])
+    .filter(propriedade => propriedade && propriedade[1])
+    .map(([nome, texto]) => ` ${nome[0].toUpperCase() + nome.slice(1)}: ${texto}`)
+    .join('');
+}
+function swRegistraFamilias(familias, prefixo, categoria, comeco) {
   for (const [chave, familia] of Object.entries(familias || {})) {
     familia.v.forEach(([nomeDoGrau, raridade], grau) => {
-      TALENTOS_E_ITENS.I[`sw5e_ap_${chave}_${raridade}`] = {
+      TALENTOS_E_ITENS.I[`${prefixo}${chave}_${raridade}`] = {
         n: familia.n + (nomeDoGrau ? ` (${nomeDoGrau})` : ''),
-        cat: 'Aprimorado',
+        cat: categoria,
         pk: pacoteSw(familia),
         rar: SW_RARIDADES[raridade],
         kg: 0,
         sint: familia.sint || 0,
         fx: (Array.isArray(familia.fx) ? familia.fx[grau] : familia.fx) || null,
-        r: swTextoDoGrau(familia.r, grau),
+        r: comeco(familia) + swTextoDoGrau(familia.r, grau) + swExplicaPropriedades(familia),
         swGrupo: familia.grupo
       };
     });

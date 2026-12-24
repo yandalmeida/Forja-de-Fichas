@@ -1,0 +1,1 @@
+- 2026-12-24 — SW5e, conteúdo expandido, leva 4c (conta 3): 391 modificações em 1.108 graus, propriedades de foco explicadas, filtro por tipo no Holocron, regra de "imprudente". Equipamento do expandido completo; próximo: automação do SW5e.

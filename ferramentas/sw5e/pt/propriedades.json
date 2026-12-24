@@ -167,7 +167,7 @@
    ],
    "rck": [
     "imprudente {}",
-    ""
+    "No primeiro ataque do turno, pode subtrair até o número da CA para somá-lo ao ataque e ao dano com ela, até o começo do seu próximo turno, enquanto a empunhar."
    ],
    "spc": [
     "especial",
@@ -294,6 +294,92 @@
    "Versatile": [
     "versátil {}",
     "Com as duas mãos, o número soma na CA."
+   ]
+  },
+  "foco": {
+   "absorbing": [
+    "absorvente {}",
+    "Ao sofrer dano, reduz até o número, gastando metade do que reduziu em pontos de Força ou de tecnologia."
+   ],
+   "accessing": [
+    "de acesso {}",
+    "Você conhece poderes a mais, escolhidos pelo mestre, com círculos que somem até o número."
+   ],
+   "amplifying": [
+    "amplificadora {}",
+    "A margem de crítico dos ataques corpo a corpo com poderes aumenta no número."
+   ],
+   "bolstering": [
+    "fortalecedora {}",
+    "O máximo de pontos de Força aumenta no número."
+   ],
+   "constitution": [
+    "Constituição {}",
+    "Sem essa CON, as outras propriedades do foco não funcionam."
+   ],
+   "dispelling": [
+    "dissipadora {}",
+    "A proficiência nos testes de atributo de conjuração sobe tantos degraus."
+   ],
+   "elongating": [
+    "alongadora {}",
+    "Nos poderes em cilindro, a altura aumenta o valor, e o raio, metade."
+   ],
+   "enlarging": [
+    "ampliadora {}",
+    "Nos poderes em cubo, o lado aumenta o valor."
+   ],
+   "expanding": [
+    "expansora {}",
+    "Nos poderes em cone, o comprimento aumenta o valor."
+   ],
+   "extending": [
+    "extensora {}",
+    "Nos poderes em linha, o comprimento aumenta o valor, e a largura, metade."
+   ],
+   "inflating": [
+    "infladora {}",
+    "Nos poderes em esfera, o raio aumenta o valor."
+   ],
+   "increasing": [
+    "de longo alcance {}",
+    "O alcance dos poderes que já chegam a 1,5 m ou mais aumenta o valor."
+   ],
+   "fading": [
+    "esvaecente {}",
+    "A margem de falha crítica nas salvaguardas de FOR e CON contra os seus poderes aumenta no número."
+   ],
+   "rending": [
+    "dilacerante {}",
+    "A margem de falha crítica nas salvaguardas de DES e INT contra os seus poderes aumenta no número."
+   ],
+   "withering": [
+    "definhante {}",
+    "A margem de falha crítica nas salvaguardas de SAB e CAR contra os seus poderes aumenta no número."
+   ],
+   "focused": [
+    "concentrada",
+    "Você nunca tem desvantagem nas salvaguardas de CON para manter a concentração."
+   ],
+   "mitigating": [
+    "mitigadora {}",
+    "Preparar um poder não exige concentração (um por vez). Se ele não for liberado, custa menos pontos, o número a menos (mínimo 1)."
+   ],
+   "ranging": [
+    "certeira {}",
+    "A margem de crítico dos ataques à distância com poderes aumenta no número."
+   ],
+   "repelling": [
+    "repulsora",
+    "Seus poderes não são mais dissipados nem interrompidos automaticamente: a CD para isso é 10 + o círculo do poder ou 8 + metade da proficiência + o mod. de conjuração, o que for maior."
+   ],
+   "storing": [
+    "armazenadora {}",
+    "Guarda poderes de 1º círculo ou mais, com círculos que somem até o número. Conjure no foco, tocando-o, e depois use quando quiser, no círculo básico."
+   ],
+   "surging": [
+    "de surto {}",
+    "O máximo de pontos de tecnologia aumenta no número."
    ]
   }
  }

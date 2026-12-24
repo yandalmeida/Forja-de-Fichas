@@ -32,7 +32,9 @@ const QUEM_USA = {
   'Estilo de luta': 'Guerreiro (1º nível), Guardião e Batedor (2º nível) e o talento Estilista de Combate.',
   'Maestria de combate': 'O talento Mestre de Combate.'
 };
-const busca = { q: '', circulo: '', escola: '', livro: '' };
+const busca = { q: '', circulo: '', escola: '', livro: '', tipo: '' };
+/* tipos da seção Equipamento, pelo começo do id do verbete */
+const TIPOS_DE_EQUIPAMENTO = { a_: 'Armas', d_: 'Armaduras e escudos', i_: 'Itens', p_: 'Itens aprimorados', m_: 'Modificações' };
 const normal = t =>
   tiraAcentos(String(t || ''))
     .toLowerCase()
@@ -107,16 +109,21 @@ function verbetes() {
       corpo: () => itemHTML(it)
     });
   }
-  for (const [id, familia] of Object.entries(equipamento.APRIMORADOS || {})) {
-    lista.push({
-      sec: 'equipamento',
-      id: 'p_' + id,
-      n: familia.n,
-      sub: `Item aprimorado · ${familia.grupo} · ${raridadesTexto(familia)}`,
-      livro: familia.pk,
-      texto: familia.r,
-      corpo: () => aprimoradoHTML(familia)
-    });
+  for (const [tabela, prefixo, rotulo] of [
+    ['APRIMORADOS', 'p_', 'Item aprimorado'],
+    ['MODIFICACOES', 'm_', 'Modificação']
+  ]) {
+    for (const [id, familia] of Object.entries(equipamento[tabela] || {})) {
+      lista.push({
+        sec: 'equipamento',
+        id: prefixo + id,
+        n: familia.n,
+        sub: `${rotulo} · ${familia.grupo} · ${raridadesTexto(familia)}`,
+        livro: familia.pk,
+        texto: familia.r,
+        corpo: () => aprimoradoHTML(familia)
+      });
+    }
   }
   /* bestiário: os inimigos do SW5e (o mesmo do modo SW5e na mesa, srdm em 50-oficina/080-monstros.js), em módulo à parte */
   if (bestiarioPronto) {
@@ -328,7 +335,9 @@ function aprimoradoHTML(familia) {
       [familia.v.length > 1 ? 'Graus' : 'Raridade', esc(familia.v.map(nomeDoGrau).join(', '))],
       ['Sintonia', familia.sint ? 'sim' : ''],
       ['Preço', 'combine com o mestre']
-    ]) + textos
+    ]) +
+    textos +
+    (familia.pp || []).map(([tabela, chave]) => propriedadesHTML([chave], tabela)).join('')
   );
 }
 function itemHTML(it) {
@@ -403,6 +412,11 @@ function listaHTML(sec) {
     lista = lista.filter(v => (!busca.escola || v.poder.esc === busca.escola) && (busca.circulo === '' || String(v.poder.nv) === busca.circulo));
     lista.sort((a, b) => a.poder.nv - b.poder.nv || a.n.localeCompare(b.n, 'pt'));
   } else lista.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  if (sec === 'equipamento') {
+    const opcoes = Object.entries(TIPOS_DE_EQUIPAMENTO).map(([k, n]) => `<option value="${k}"${busca.tipo === k ? ' selected' : ''}>${n}</option>`);
+    filtros = `<div class="hc-filtros"><select id="hc-tipo" aria-label="Tipo de equipamento"><option value="">Todos os tipos</option>${opcoes.join('')}</select></div>`;
+    if (busca.tipo) lista = lista.filter(v => v.id.startsWith(busca.tipo));
+  }
   if (livros.length > 1) {
     const opcoes = livros.map(l => `<option value="${l}"${busca.livro === l ? ' selected' : ''}>${nomeDoLivro(l)}</option>`).join('');
     const seletor = `<select id="hc-liv" aria-label="Livro"><option value="">Todos os livros</option>${opcoes}</select>`;
@@ -515,6 +529,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', evento => {
   if (evento.target.id === 'hc-esc') busca.escola = evento.target.value;
+  else if (evento.target.id === 'hc-tipo') busca.tipo = evento.target.value;
   else if (evento.target.id === 'hc-liv') busca.livro = evento.target.value;
   else if (evento.target.id === 'hc-cir') busca.circulo = evento.target.value;
   else return;

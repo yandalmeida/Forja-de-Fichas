@@ -167,7 +167,7 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
     os números que o campo traz só como "sim". O alcance das armas de projéteis do livro básico, que vinha pela metade, foi corrigido do mesmo jeito.
   - Arma modular (`modos`: bo-rifle, IWS, bastão-sabre) entra na ficha com uma linha por modo (`swArmasDaFicha`). Arma sem dado usa o dano da munição (`swDanoTxt`).
   - Listas por pacote: `swDoPacote`, `swArmasDe(f)`, `swEscudosDe(f)` e `armaduraDoModo(f)` (`10-nucleo/025`); a loja refaz a lista quando os pacotes mudam (`SW_LOJA_DE`).
-  - Lacunas da fonte: "imprudente" (reckless) não tem regra escrita, então aparece só o nome; trajes especiais e torpedos não têm números ("combine com o mestre");
+  - Lacunas da fonte: trajes especiais e torpedos não têm números ("combine com o mestre");
     agarra-homens, boleadeira e blaster de ombro não dizem a FOR/DES mínima.
   - Só como texto: efeitos das propriedades (salvaguardas ao acertar, brutal, afiada...), das munições e dos consumíveis.
 - **Conteúdo expandido, leva 4b ✅ (24/12, conta 3): 203 itens aprimorados, em 790 graus** (munição, explosivos, consumíveis, vestimentas, armaduras, armas, equipamento).
@@ -177,4 +177,10 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Já contam na ficha (`fx`): mantos Jedi, cintos de força, cardiorregulador, armadura e escudo aprimorados, armaduras Jensaarai e Beskar'gam (só o +1 inicial; os bônus de conjunto são texto).
     Bônus de armas são texto: a pessoa põe na própria arma.
   - Loja: categoria Aprimorados com filtro de raridade; sem preço (a fonte não traz). Holocron: um verbete por família (`aprimoradoHTML`).
-  - Falta (leva 4c): 1.108 modificações, no mesmo formato de famílias (`familias('modifications', ...)`).
+- **Conteúdo expandido, leva 4c ✅ (24/12, conta 3): 391 modificações, em 1.108 graus. Fecha o equipamento do conteúdo expandido.**
+  - Mesmo formato das famílias da 4b: `EQUIP.MODIFICACOES`, itens `sw5e_mod_<família>_<raridade>`, `cat:'Modificação'` (`swRegistraFamilias`, no lugar de `swRegistraAprimorados`).
+    `grupo` diz onde a modificação vai (blaster, vibroarma, implante cibernético, droide...). Textos: chave `modificacoes` de `pt/aprimorados.json`.
+  - `pp: [[tabela, propriedade]]` liga a modificação à explicação em `SW5E.PROPS`; `PROPS.FOCO` é nova (21 propriedades de geradores de foco e wristpads). Os textos das propriedades
+    vieram do `lang/en.json` da fonte, que também tinha a regra de "imprudente" que faltava na 4a.
+  - Loja: categoria Modificações. Holocron: filtro por tipo de equipamento (`#hc-tipo`).
+  - Por enquanto é tudo texto: instalar numa arma ou armadura (espaços do chassi, limite de raridade) e somar os números fica para a automação.

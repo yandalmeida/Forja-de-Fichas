@@ -933,6 +933,2387 @@
   "Journeyman": "de iniciado",
   "Adept": "de adepto",
   "Master": "de mestre",
-  "Ancient": "ancestral"
+  "Ancient": "ancestral",
+  "Favored": "preferencial",
+  "Choice": "de primeira",
+  "Elite": "de elite",
+  "Exquisite": "sublime",
+  "Cracked": "com rachadura",
+  "Chipped": "com lasca",
+  "Flawed": "com falha",
+  "Regular": "regular",
+  "Flawless": "sem falha",
+  "Perfect": "impecável",
+  "Simple": "elementar",
+  "Adequate": "suficiente",
+  "Leading": "de referência",
+  "Excellent": "excelente",
+  "Outstanding": "brilhante",
+  "Prime": "sem igual",
+  "Training": "de treino",
+  "Fighting": "de luta",
+  "Dueling": "de duelo",
+  "Mastery": "de maestria",
+  "Supremacy": "de supremacia",
+  "Ascendancy": "de ascensão",
+  "Minor": "menor"
+ },
+ "modificacoes": {
+  "fadecasting_overlay": {
+   "nome": "Revestimento esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_overlay": {
+   "nome": "Revestimento dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_overlay": {
+   "nome": "Revestimento definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_underlay": {
+   "nome": "Forro esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_underlay": {
+   "nome": "Forro dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_underlay": {
+   "nome": "Forro definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_core": {
+   "nome": "Núcleo esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_core": {
+   "nome": "Núcleo dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_core": {
+   "nome": "Núcleo definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_inlay": {
+   "nome": "Aplique esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_inlay": {
+   "nome": "Aplique dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_inlay": {
+   "nome": "Aplique definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_stitching": {
+   "nome": "Costura esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_stitching": {
+   "nome": "Costura dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_stitching": {
+   "nome": "Costura definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_channel": {
+   "nome": "Canal esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_channel": {
+   "nome": "Canal dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_channel": {
+   "nome": "Canal definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_crystal": {
+   "nome": "Cristal esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_crystal": {
+   "nome": "Cristal dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_crystal": {
+   "nome": "Cristal definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_guard": {
+   "nome": "Guarda esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_guard": {
+   "nome": "Guarda dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_guard": {
+   "nome": "Guarda definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes da Força com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_oscillator": {
+   "nome": "Oscilador esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_oscillator": {
+   "nome": "Oscilador dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_oscillator": {
+   "nome": "Oscilador definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "fadecasting_processor": {
+   "nome": "Processador esvaecente",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de FOR ou CON{, mas -1 nos de DES ou INT|||}."
+  },
+  "rendcasting_processor": {
+   "nome": "Processador dilacerante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de DES ou INT{, mas -1 nos de SAB ou CAR|||}."
+  },
+  "withercasting_processor": {
+   "nome": "Processador definhante",
+   "r": "Usado como foco: {+1|+1|+2|+3} na CD dos poderes de tecnologia com salvaguarda de SAB ou CAR{, mas -1 nos de FOR ou CON|||}."
+  },
+  "overlay_amplifier": {
+   "nome": "Amplificador de revestimento",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes da Força{, mas -1 nos ataques à distância|||}."
+  },
+  "overlay_rangefinder": {
+   "nome": "Telêmetro de revestimento",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes da Força{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "underlay_amplifier": {
+   "nome": "Amplificador de forro",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes de tecnologia{, mas -1 nos ataques à distância|||}."
+  },
+  "underlay_rangefinder": {
+   "nome": "Telêmetro de forro",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes de tecnologia{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "targeting_amplifier": {
+   "nome": "Amplificador de mira",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes de tecnologia{, mas -1 nos ataques à distância|||}."
+  },
+  "targeting_rangefinder": {
+   "nome": "Telêmetro de mira",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes de tecnologia{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "inlay_amplifier": {
+   "nome": "Amplificador de aplique",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes da Força{, mas -1 nos ataques à distância|||}."
+  },
+  "inlay_rangefinder": {
+   "nome": "Telêmetro de aplique",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes da Força{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "stitching_amplifier": {
+   "nome": "Amplificador de costura",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes de tecnologia{, mas -1 nos ataques à distância|||}."
+  },
+  "stitching_rangefinder": {
+   "nome": "Telêmetro de costura",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes de tecnologia{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "channeling_amplifier": {
+   "nome": "Amplificador de canalização",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes da Força{, mas -1 nos ataques à distância|||}."
+  },
+  "channeling_rangefinder": {
+   "nome": "Telêmetro de canalização",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes da Força{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "crystalizing_amplifier": {
+   "nome": "Amplificador de cristal",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes da Força{, mas -1 nos ataques à distância|||}."
+  },
+  "crystalizing_rangefinder": {
+   "nome": "Telêmetro de cristal",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes da Força{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "guard_amplifier": {
+   "nome": "Amplificador de guarda",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes da Força{, mas -1 nos ataques à distância|||}."
+  },
+  "guard_rangefinder": {
+   "nome": "Telêmetro de guarda",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes da Força{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "oscillating_amplifier": {
+   "nome": "Amplificador de oscilação",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes de tecnologia{, mas -1 nos ataques à distância|||}."
+  },
+  "oscillating_rangefinder": {
+   "nome": "Telêmetro de oscilação",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes de tecnologia{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "processing_amplifier": {
+   "nome": "Amplificador de processamento",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques corpo a corpo com poderes de tecnologia{, mas -1 nos ataques à distância|||}."
+  },
+  "processing_rangefinder": {
+   "nome": "Telêmetro de processamento",
+   "r": "Usado como foco: {+1|+1|+2|+3} nos ataques à distância com poderes de tecnologia{, mas -1 nos ataques corpo a corpo|||}."
+  },
+  "absorbing_conductor": {
+   "nome": "Condutor absorvente",
+   "r": "Ganha a propriedade absorvente {2|4|6|8|10|12}; se já tiver, o número {sobe 2, até 12|sobe 4, até 12|sobe 6, até 12|sobe 8, até 12|sobe 10, até 12|vai a 12}.",
+   "pp": [
+    [
+     "foco",
+     "absorbing"
+    ]
+   ]
+  },
+  "absorbing_amplifier": {
+   "nome": "Amplificador absorvente",
+   "r": "Ganha a propriedade absorvente {2|4|6|8|10|12}; se já tiver, o número {sobe 2, até 12|sobe 4, até 12|sobe 6, até 12|sobe 8, até 12|sobe 10, até 12|vai a 12}.",
+   "pp": [
+    [
+     "foco",
+     "absorbing"
+    ]
+   ]
+  },
+  "accessing_cycler": {
+   "nome": "Ciclador de acesso",
+   "r": "Ganha a propriedade de acesso {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "accessing"
+    ]
+   ]
+  },
+  "accessing_motherboard": {
+   "nome": "Placa-mãe de acesso",
+   "r": "Ganha a propriedade de acesso {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "accessing"
+    ]
+   ]
+  },
+  "amplifying_channel": {
+   "nome": "Canal amplificador",
+   "r": "Ganha a propriedade amplificadora {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "amplifying"
+    ]
+   ]
+  },
+  "amplifying_processor": {
+   "nome": "Processador amplificador",
+   "r": "Ganha a propriedade amplificadora {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "amplifying"
+    ]
+   ]
+  },
+  "bolstering_channel": {
+   "nome": "Canal fortalecedor",
+   "r": "Ganha a propriedade fortalecedora {2|4|6|8|10|12}; se já tiver, o número {sobe 2, até 12|sobe 4, até 12|sobe 6, até 12|sobe 8, até 12|sobe 10, até 12|vai a 12}.",
+   "pp": [
+    [
+     "foco",
+     "bolstering"
+    ]
+   ]
+  },
+  "surging_processor": {
+   "nome": "Processador de surto",
+   "r": "Ganha a propriedade de surto {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "surging"
+    ]
+   ]
+  },
+  "dispelling_emitter": {
+   "nome": "Emissor dissipador",
+   "r": "Ganha a propriedade dissipadora {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "dispelling"
+    ]
+   ]
+  },
+  "dispelling_dataport": {
+   "nome": "Porta de dados dissipadora",
+   "r": "Ganha a propriedade dissipadora {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "dispelling"
+    ]
+   ]
+  },
+  "mitigating_channel": {
+   "nome": "Canal mitigador",
+   "r": "Ganha a propriedade mitigadora {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "mitigating"
+    ]
+   ]
+  },
+  "mitigating_processor": {
+   "nome": "Processador mitigador",
+   "r": "Ganha a propriedade mitigadora {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "mitigating"
+    ]
+   ]
+  },
+  "storing_emitter": {
+   "nome": "Emissor armazenador",
+   "r": "Ganha a propriedade armazenadora {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "storing"
+    ]
+   ]
+  },
+  "storing_dataport": {
+   "nome": "Porta de dados armazenadora",
+   "r": "Ganha a propriedade armazenadora {1|2|3|4|5|6}; se já tiver, o número {sobe 1, até 6|sobe 2, até 6|sobe 3, até 6|sobe 4, até 6|sobe 5, até 6|vai a 6}.",
+   "pp": [
+    [
+     "foco",
+     "storing"
+    ]
+   ]
+  },
+  "fading_cycler": {
+   "nome": "Ciclador esvaecente",
+   "r": "Ganha a propriedade esvaecente {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "fading"
+    ]
+   ]
+  },
+  "fading_motherboard": {
+   "nome": "Placa-mãe esvaecente",
+   "r": "Ganha a propriedade esvaecente {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "fading"
+    ]
+   ]
+  },
+  "rending_conductor": {
+   "nome": "Condutor dilacerante",
+   "r": "Ganha a propriedade dilacerante {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "rending"
+    ]
+   ]
+  },
+  "rending_amplifier": {
+   "nome": "Amplificador dilacerante",
+   "r": "Ganha a propriedade dilacerante {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "rending"
+    ]
+   ]
+  },
+  "withering_channel": {
+   "nome": "Canal de definhamento",
+   "r": "Ganha a propriedade definhante {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "withering"
+    ]
+   ]
+  },
+  "withering_processor": {
+   "nome": "Processador de definhamento",
+   "r": "Ganha a propriedade definhante {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "withering"
+    ]
+   ]
+  },
+  "ranging_emitter": {
+   "nome": "Emissor certeiro",
+   "r": "Ganha a propriedade certeira {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "ranging"
+    ]
+   ]
+  },
+  "ranging_dataport": {
+   "nome": "Porta de dados certeira",
+   "r": "Ganha a propriedade certeira {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "foco",
+     "ranging"
+    ]
+   ]
+  },
+  "elongating_emitter": {
+   "nome": "Emissor alongador",
+   "r": "Ganha a propriedade alongadora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "elongating"
+    ]
+   ]
+  },
+  "elongating_dataport": {
+   "nome": "Porta de dados alongadora",
+   "r": "Ganha a propriedade alongadora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "elongating"
+    ]
+   ]
+  },
+  "enlarging_channel": {
+   "nome": "Canal ampliador",
+   "r": "Ganha a propriedade ampliadora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "enlarging"
+    ]
+   ]
+  },
+  "enlarging_processor": {
+   "nome": "Processador ampliador",
+   "r": "Ganha a propriedade ampliadora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "enlarging"
+    ]
+   ]
+  },
+  "expanding_conductor": {
+   "nome": "Condutor expansor",
+   "r": "Ganha a propriedade expansora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "expanding"
+    ]
+   ]
+  },
+  "expanding_amplifier": {
+   "nome": "Amplificador expansor",
+   "r": "Ganha a propriedade expansora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "expanding"
+    ]
+   ]
+  },
+  "extending_cycler": {
+   "nome": "Ciclador extensor",
+   "r": "Ganha a propriedade extensora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "extending"
+    ]
+   ]
+  },
+  "extending_motherboard": {
+   "nome": "Placa-mãe extensora",
+   "r": "Ganha a propriedade extensora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "extending"
+    ]
+   ]
+  },
+  "inflating_conductor": {
+   "nome": "Condutor inflador",
+   "r": "Ganha a propriedade infladora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "inflating"
+    ]
+   ]
+  },
+  "inflating_amplifier": {
+   "nome": "Amplificador inflador",
+   "r": "Ganha a propriedade infladora {1,5|3|4,5|6|7,5|9} m; se já tiver, o valor {aumenta 1,5 m, até 9 m|aumenta 3 m, até 9 m|aumenta 4,5 m, até 9 m|aumenta 6 m, até 9 m|aumenta 7,5 m, até 9 m|vai a 9 m}.",
+   "pp": [
+    [
+     "foco",
+     "inflating"
+    ]
+   ]
+  },
+  "increasing_cycler": {
+   "nome": "Ciclador de longo alcance",
+   "r": "Ganha a propriedade de longo alcance {3|6|9|12|15|18} m; se já tiver, o valor {aumenta 3 m, até 18 m|aumenta 6 m, até 18 m|aumenta 9 m, até 18 m|aumenta 12 m, até 18 m|aumenta 15 m, até 18 m|vai a 18 m}.",
+   "pp": [
+    [
+     "foco",
+     "increasing"
+    ]
+   ]
+  },
+  "increasing_motherboard": {
+   "nome": "Placa-mãe de longo alcance",
+   "r": "Ganha a propriedade de longo alcance {3|6|9|12|15|18} m; se já tiver, o valor {aumenta 3 m, até 18 m|aumenta 6 m, até 18 m|aumenta 9 m, até 18 m|aumenta 12 m, até 18 m|aumenta 15 m, até 18 m|vai a 18 m}.",
+   "pp": [
+    [
+     "foco",
+     "increasing"
+    ]
+   ]
+  },
+  "focused_conductor": {
+   "nome": "Condutor concentrado",
+   "r": "Ganha a propriedade concentrada.",
+   "pp": [
+    [
+     "foco",
+     "focused"
+    ]
+   ]
+  },
+  "focused_amplifier": {
+   "nome": "Amplificador concentrado",
+   "r": "Ganha a propriedade concentrada.",
+   "pp": [
+    [
+     "foco",
+     "focused"
+    ]
+   ]
+  },
+  "constitution_emitter": {
+   "nome": "Emissor estável",
+   "r": "A CON exigida pelo foco {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}.",
+   "pp": [
+    [
+     "foco",
+     "constitution"
+    ]
+   ]
+  },
+  "constitution_dataport": {
+   "nome": "Porta de dados estável",
+   "r": "A CON exigida pelo foco {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}.",
+   "pp": [
+    [
+     "foco",
+     "constitution"
+    ]
+   ]
+  },
+  "repelling_cycler": {
+   "nome": "Ciclador repulsor",
+   "r": "Ganha a propriedade repulsora{|, com a proficiência inteira no lugar da metade|, com o dobro da proficiência no lugar da metade|, com o dobro da proficiência no lugar da metade, e quem tenta dissipar ou interromper sempre tem desvantagem|, com o dobro da proficiência no lugar da metade, e quem tenta dissipar ou interromper sempre tem desvantagem e rola de novo um dos dados, à sua escolha|, com o dobro da proficiência no lugar da metade, e quem tenta dissipar ou interromper sempre tem desvantagem e rola de novo os dados que você quiser}.",
+   "pp": [
+    [
+     "foco",
+     "repelling"
+    ]
+   ]
+  },
+  "repelling_motherboard": {
+   "nome": "Placa-mãe repulsora",
+   "r": "Ganha a propriedade repulsora{|, com a proficiência inteira no lugar da metade|, com o dobro da proficiência no lugar da metade|, com o dobro da proficiência no lugar da metade, e quem tenta dissipar ou interromper sempre tem desvantagem|, com o dobro da proficiência no lugar da metade, e quem tenta dissipar ou interromper sempre tem desvantagem e rola de novo um dos dados, à sua escolha|, com o dobro da proficiência no lugar da metade, e quem tenta dissipar ou interromper sempre tem desvantagem e rola de novo os dados que você quiser}.",
+   "pp": [
+    [
+     "foco",
+     "repelling"
+    ]
+   ]
+  },
+  "duplexed_extender_channel": {
+   "nome": "Canal extensor duplo",
+   "r": "Os poderes da Força com alcance de 1,5 m ou mais chegam {3|6} m mais longe."
+  },
+  "forged_ferricite_channel": {
+   "nome": "Canal de ferricita forjada",
+   "r": "Poderes da Força de 1º círculo ou mais que causam dano causam mais: {metade dos|uma vez os|uma vez e meia os|o dobro dos|duas vezes e meia os} pontos de Força gastos (arredonde para baixo)."
+  },
+  "phobium_echoer": {
+   "nome": "Ecoador de fóbio",
+   "r": "Nos poderes da Força em esfera ou cubo, o raio ou o lado aumenta {1,5|3} m."
+  },
+  "t_cycle_reinforcer": {
+   "nome": "Reforçador T-Cycle",
+   "r": "Poderes da Força que empurram ou puxam movem o alvo mais {1,5|3} m."
+  },
+  "bansche_advanced_2zbc": {
+   "nome": "Bansche Advanced 2ZBc",
+   "r": "Poderes de tecnologia que causam dano, conjurados com o wristpad, causam mais o número de pontos de tecnologia gastos."
+  },
+  "bansche_purifier_menad_pro": {
+   "nome": "Bansche Purifier MENAD Pro",
+   "r": "Poderes de tecnologia conjurados com o wristpad que dão bônus na CA ou nas salvaguardas dão +1 a mais."
+  },
+  "czerka_elite_pro": {
+   "nome": "Czerka Elite Pro",
+   "r": "Quando alguém falha na salvaguarda contra um poder de tecnologia do wristpad, você ganha 1d12 para somar ao dano ou à cura de um poder de tecnologia em até 1 minuto (só um dado por vez)."
+  },
+  "merendata_excelcior": {
+   "nome": "MerenData Excelcior",
+   "r": "Quem sofre dano de frio de um poder de tecnologia do wristpad ganha 1 nível de lento até o fim do próximo turno dele."
+  },
+  "sienar_starfire_x_force": {
+   "nome": "Sienar Starfire X-Force",
+   "r": "Quem recupera PV com um poder de tecnologia seu também ganha PV temporários iguais {aos|ao dobro dos} pontos gastos."
+  },
+  "absorptive_reinforcement": {
+   "nome": "Reforço absorvente",
+   "r": "Ganha a propriedade absorvente {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Absorptive"
+    ]
+   ]
+  },
+  "avoidant_reinforcement": {
+   "nome": "Reforço evasivo",
+   "r": "Ganha a propriedade evasiva {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Avoidant"
+    ]
+   ]
+  },
+  "charging_reinforcement": {
+   "nome": "Reforço acumulador",
+   "r": "Ganha a propriedade acumuladora {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Charging"
+    ]
+   ]
+  },
+  "reactive_armoring": {
+   "nome": "Blindagem reativa",
+   "r": "Só em armadura. Ganha a propriedade reativa {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Reactive"
+    ]
+   ]
+  },
+  "interlocking_shielding": {
+   "nome": "Escudo encaixável",
+   "r": "Só em escudo. Ganha a propriedade encaixável {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Interlocking"
+    ]
+   ]
+  },
+  "responsive_shielding": {
+   "nome": "Escudo responsivo",
+   "r": "Só em escudo. Ganha a propriedade responsiva {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Responsive"
+    ]
+   ]
+  },
+  "versatile_shielding": {
+   "nome": "Escudo versátil",
+   "r": "Só em escudo. Ganha a propriedade versátil {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Versatile"
+    ]
+   ]
+  },
+  "cortosis_weave": {
+   "nome": "Trama de cortose",
+   "r": "Ganha a propriedade absorvente {1|2}; se já tiver, o número sobe {1|2}, até 3. Contra dano de energia de armas de luz, o número dobra, até 6.",
+   "pp": [
+    [
+     "armaduras",
+     "Absorptive"
+    ]
+   ]
+  },
+  "agile_armoring": {
+   "nome": "Blindagem ágil",
+   "r": "Só em armadura. Ganha a propriedade ágil {11|13|15|17|19|21}; se já tiver, o número {sobe 2, até 21|sobe 4, até 21|sobe 6, até 21|sobe 8, até 21|sobe 10, até 21|vai a 21}.",
+   "pp": [
+    [
+     "armaduras",
+     "Agile"
+    ]
+   ]
+  },
+  "powered_armoring": {
+   "nome": "Blindagem motorizada",
+   "r": "Só em armadura. Ganha a propriedade motorizada {11|13|15|17|19|21}; se já tiver, o número {sobe 2, até 21|sobe 4, até 21|sobe 6, até 21|sobe 8, até 21|sobe 10, até 21|vai a 21}.",
+   "pp": [
+    [
+     "armaduras",
+     "Powered"
+    ]
+   ]
+  },
+  "barbed_armoring": {
+   "nome": "Blindagem farpada",
+   "r": "Só em armadura. Ganha a propriedade farpada ({1d4|1d6|1d8}); se já tiver, o dano {sobe 1 dado, até d8|sobe 2 dados, até d8|vai a d8}.",
+   "pp": [
+    [
+     "armaduras",
+     "Barbed"
+    ]
+   ]
+  },
+  "gauntlet_armoring": {
+   "nome": "Blindagem com manoplas",
+   "r": "Só em armadura. Ganha a propriedade com manoplas ({1d4|1d6|1d8}); se já tiver, o dano {sobe 1 dado, até d8|sobe 2 dados, até d8|vai a d8}.",
+   "pp": [
+    [
+     "armaduras",
+     "Gauntleted"
+    ]
+   ]
+  },
+  "spiked_shielding": {
+   "nome": "Escudo com espinhos",
+   "r": "Só em escudo. Ganha a propriedade com espinhos ({1d4|1d6|1d8}); se já tiver, o dano {sobe 1 dado, até d8|sobe 2 dados, até d8|vai a d8}.",
+   "pp": [
+    [
+     "armaduras",
+     "Spiked"
+    ]
+   ]
+  },
+  "insulated_reinforcement": {
+   "nome": "Reforço isolante",
+   "r": "Ganha a propriedade isolada {5|6|7|8|9|10}; se já tiver, o número {sobe 1, até 10|sobe 2, até 10|sobe 3, até 10|sobe 4, até 10|sobe 5, até 10|vai a 10}.",
+   "pp": [
+    [
+     "armaduras",
+     "Insulated"
+    ]
+   ]
+  },
+  "insulated_pattern": {
+   "nome": "Molde isolante",
+   "r": "Ganha a propriedade isolada {5|6|7|8|9|10}; se já tiver, o número {sobe 1, até 10|sobe 2, até 10|sobe 3, até 10|sobe 4, até 10|sobe 5, até 10|vai a 10}.",
+   "pp": [
+    [
+     "armaduras",
+     "Insulated"
+    ]
+   ]
+  },
+  "magnetized_shield": {
+   "nome": "Escudo magnetizado",
+   "r": "Só em escudo físico. Ganha a propriedade magnética {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armaduras",
+     "Magnetic"
+    ]
+   ]
+  },
+  "impermeable_overlay": {
+   "nome": "Revestimento impermeável",
+   "r": "Só em armadura. Ganha a propriedade impermeável, funcionando como {2|3|5|6|8|9} tipos de traje, escolhidos pelo mestre; se já tiver, {mais 2, até 9|mais 3, até 9|mais 5, até 9|mais 6, até 9|mais 8, até 9|vale para 9}."
+  },
+  "impermeable_inlay": {
+   "nome": "Aplique impermeável",
+   "r": "Ganha a propriedade impermeável, funcionando como {2|3|5|6|8|9} tipos de traje, escolhidos pelo mestre; se já tiver, {mais 2, até 9|mais 3, até 9|mais 5, até 9|mais 6, até 9|mais 8, até 9|vale para 9}."
+  },
+  "impermeable_armoring": {
+   "nome": "Blindagem impermeável",
+   "r": "Só em armadura. Ganha a propriedade impermeável.",
+   "pp": [
+    [
+     "armaduras",
+     "Impermeable"
+    ]
+   ]
+  },
+  "concealing_shielding": {
+   "nome": "Escudo ocultador",
+   "r": "Só em escudo. Ganha a propriedade ocultadora.",
+   "pp": [
+    [
+     "armaduras",
+     "Concealing"
+    ]
+   ]
+  },
+  "lambent_shielding": {
+   "nome": "Escudo luminoso",
+   "r": "Só em escudo. Ganha a propriedade luminosa.",
+   "pp": [
+    [
+     "armaduras",
+     "Lambent"
+    ]
+   ]
+  },
+  "lightweight_reinforcement": {
+   "nome": "Reforço leve",
+   "r": "Ganha a propriedade leve.",
+   "pp": [
+    [
+     "armaduras",
+     "Lightweight"
+    ]
+   ]
+  },
+  "obscured_armoring": {
+   "nome": "Blindagem mascarada",
+   "r": "Só em armadura. Ganha a propriedade mascarada.",
+   "pp": [
+    [
+     "armaduras",
+     "Obscured"
+    ]
+   ]
+  },
+  "regulated_reinforcement": {
+   "nome": "Reforço regulado",
+   "r": "Ganha a propriedade regulada.",
+   "pp": [
+    [
+     "armaduras",
+     "Regulated"
+    ]
+   ]
+  },
+  "reinforced_armoring": {
+   "nome": "Blindagem reforçada",
+   "r": "Só em armadura. Ganha a propriedade reforçada.",
+   "pp": [
+    [
+     "armaduras",
+     "Reinforced"
+    ]
+   ]
+  },
+  "shield_anchor": {
+   "nome": "Âncora de escudo",
+   "r": "Só em escudo físico. Ganha a propriedade âncora.",
+   "pp": [
+    [
+     "armaduras",
+     "Anchor"
+    ]
+   ]
+  },
+  "silent_armoring": {
+   "nome": "Blindagem silenciosa",
+   "r": "Só em armadura. Ganha a propriedade silenciosa.",
+   "pp": [
+    [
+     "armaduras",
+     "Silent"
+    ]
+   ]
+  },
+  "steadfast_reinforcement": {
+   "nome": "Reforço firme",
+   "r": "Ganha a propriedade firme.",
+   "pp": [
+    [
+     "armaduras",
+     "Steadfast"
+    ]
+   ]
+  },
+  "balanced_shielding": {
+   "nome": "Escudo equilibrado",
+   "r": "Só em escudo. Perde a propriedade desequilibrada."
+  },
+  "convenience_reinforcement": {
+   "nome": "Reforço prático",
+   "r": "Perde a propriedade desajeitada."
+  },
+  "flexible_armoring": {
+   "nome": "Blindagem flexível",
+   "r": "Só em armadura. Perde a propriedade rígida."
+  },
+  "inconspicuous_shielding": {
+   "nome": "Escudo discreto",
+   "r": "Só em escudo. Perde a propriedade chamativa."
+  },
+  "manageability_armoring": {
+   "nome": "Blindagem compacta",
+   "r": "Só em armadura. Perde a propriedade volumosa."
+  },
+  "hydraulic_equalizer": {
+   "nome": "Equalizador hidráulico",
+   "r": "A FOR exigida pela armadura ou escudo {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}."
+  },
+  "artificially_intelligent": {
+   "nome": "Inteligência artificial",
+   "r": "Só em armadura. A armadura pode Ajudar você num teste de atributo. Dois usos por descanso curto ou longo."
+  },
+  "ballistic_polymer": {
+   "nome": "Polímero balístico",
+   "r": "Enquanto você tem PV temporários, o dano cinético e de energia cai {metade do bônus de proficiência (arredonde para cima)|o bônus de proficiência}."
+  },
+  "bioenhancement_matrix": {
+   "nome": "Matriz de bioaprimoramento",
+   "r": "O máximo de PV aumenta {1|2|3} por nível."
+  },
+  "bonded_plates": {
+   "nome": "Placas coladas",
+   "r": "{+1|+1|+2|+3} na CA contra ataques corpo a corpo{, mas -1 contra ataques à distância|||}."
+  },
+  "bonded_weave": {
+   "nome": "Trama colada",
+   "r": "{+1|+1|+2|+3} na CA contra ataques corpo a corpo{, mas -1 contra ataques à distância|||}."
+  },
+  "reinforced_underlay": {
+   "nome": "Forro reforçado",
+   "r": "{+1|+1|+2|+3} na CA contra ataques à distância{, mas -1 contra ataques corpo a corpo|||}."
+  },
+  "reinforced_stitching": {
+   "nome": "Costura reforçada",
+   "r": "{+1|+1|+2|+3} na CA contra ataques à distância{, mas -1 contra ataques corpo a corpo|||}."
+  },
+  "collapsible_suit": {
+   "nome": "Armadura dobrável",
+   "r": "Com uma ação, a armadura se veste ou se dobra numa maleta comum, com um terço do peso."
+  },
+  "darkvision_visor": {
+   "nome": "Visor de visão no escuro",
+   "r": "Só em armadura. Visão no escuro de 18 m; se você já tem, o alcance aumenta 9 m."
+  },
+  "emergency_landing_braces": {
+   "nome": "Suportes de pouso",
+   "r": "Com a reação, reduz à metade o dano de uma queda."
+  },
+  "enhanced_endurance": {
+   "nome": "Resistência extra",
+   "r": "Só em armadura. Uma vez por descanso longo, ao cair a 0 PV sem morrer na hora, você fica com 1 PV."
+  },
+  "grappling_harpoon": {
+   "nome": "Arpão de manopla",
+   "r": "Só em armadura. Ataque à distância de alcance 9/18 m contra criatura, objeto ou superfície: 1d6 de dano cinético, e o arpão fica preso (uma ação e FOR CD 15 para tirar) por um cabo de 18 m. Com ação bônus, puxa você até um alvo maior, ou até você um do seu tamanho ou menor. Soltar o cabo não custa ação; recolher e rearmar custa uma."
+  },
+  "harpoon_reel_attachment": {
+   "nome": "Arpão com carretel para blaster",
+   "r": "Ataque à distância de alcance 9/18 m contra criatura, objeto ou superfície: 1d6 de dano cinético, e o arpão fica preso (uma ação e FOR CD 15 para tirar) por um cabo de 18 m. Com ação bônus, puxa você até o alvo ou, se ele for menor, o alvo até você. Soltar o cabo não custa ação; recolher e rearmar custa uma."
+  },
+  "harpoon_reel_guard": {
+   "nome": "Arpão com carretel para vibroarma",
+   "r": "Ataque à distância de alcance 9/18 m contra criatura, objeto ou superfície: 1d6 de dano cinético, e o arpão fica preso (uma ação e FOR CD 15 para tirar) por um cabo de 18 m. Com ação bônus, puxa você até o alvo ou, se ele for menor, o alvo até você. Soltar o cabo não custa ação; recolher e rearmar custa uma."
+  },
+  "heavy_suit": {
+   "nome": "Traje pesado",
+   "r": "Só em armadura. Com ação bônus, prende ou solta os pés: preso, o deslocamento é 0, você tem vantagem em testes e salvaguardas de FOR e a carga dobra (ou triplica, se já dobrava)."
+  },
+  "horizontal_exojets": {
+   "nome": "Exojatos horizontais",
+   "r": "Só em armadura. Ao usar Esquivar ou Disparada, o deslocamento aumenta 3 m até o fim do turno."
+  },
+  "integrated_jetboosters": {
+   "nome": "Propulsores embutidos",
+   "r": "Só em armadura. Jetpack embutido: liga ou desliga com ação bônus, voo de 9 m, 1 minuto por célula de energia (até 10)."
+  },
+  "optimized_actuators": {
+   "nome": "Atuadores otimizados",
+   "r": "Só em armadura. O deslocamento aumenta 1,5 m."
+  },
+  "overload_shield": {
+   "nome": "Sobrecarga de escudo",
+   "r": "Só em gerador de escudo. Com uma ação, cada criatura Grande ou menor a até 1,5 m faz salvaguarda de DES ou FOR CD 13 (à escolha dela) ou é empurrada 1,5 m e cai. Dois usos por descanso curto ou longo."
+  },
+  "shield_amplifier": {
+   "nome": "Amplificador de escudo",
+   "r": "Só em gerador de escudo. Com ação bônus, até o começo do seu próximo turno, cada criatura a até 1,5 m soma à CA o bônus do escudo. Dois usos por descanso curto ou longo."
+  },
+  "viir_agathys_s_armoring": {
+   "nome": "Blindagem de Viir Agathys",
+   "r": "Só em armadura. Tem 3 cargas, que voltam num descanso longo. Com uma ação, gaste cargas para conjurar Blindagem Voltaica, 1 carga por círculo."
+  },
+  "weapon_integration_armoring": {
+   "nome": "Arma embutida na armadura",
+   "r": "Só em armadura. Recebe uma arma de até 3,6 kg, que ganha a propriedade oculta; você tem vantagem nas salvaguardas de FOR para não ser desarmado."
+  },
+  "avoidant_weave": {
+   "nome": "Trama evasiva",
+   "r": "Ganha a propriedade evasiva {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Avoidant"
+    ]
+   ]
+  },
+  "reactive_stitching": {
+   "nome": "Costura reativa",
+   "r": "Ganha a propriedade reativa {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armaduras",
+     "Reactive"
+    ]
+   ]
+  },
+  "lightweight_weave": {
+   "nome": "Trama leve",
+   "r": "Ganha a propriedade leve.",
+   "pp": [
+    [
+     "armaduras",
+     "Lightweight"
+    ]
+   ]
+  },
+  "obscured_stitching": {
+   "nome": "Costura mascarada",
+   "r": "Ganha a propriedade mascarada.",
+   "pp": [
+    [
+     "armaduras",
+     "Obscured"
+    ]
+   ]
+  },
+  "regulated_weave": {
+   "nome": "Trama regulada",
+   "r": "Ganha a propriedade regulada.",
+   "pp": [
+    [
+     "armaduras",
+     "Regulated"
+    ]
+   ]
+  },
+  "silent_stitching": {
+   "nome": "Costura silenciosa",
+   "r": "Ganha a propriedade silenciosa.",
+   "pp": [
+    [
+     "armaduras",
+     "Silent"
+    ]
+   ]
+  },
+  "ace_pilot_s_pattern": {
+   "nome": "Molde do ás da pilotagem",
+   "r": "Sua proficiência em Pilotagem {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "acrobat_s_pattern": {
+   "nome": "Molde do acrobata",
+   "r": "Sua proficiência em Acrobacia {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "animal_handler_s_pattern": {
+   "nome": "Molde do tratador",
+   "r": "Sua proficiência em Lidar com Animais {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "brawny_pattern": {
+   "nome": "Molde do brutamontes",
+   "r": "Sua proficiência em Atletismo {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "charmer_s_pattern": {
+   "nome": "Molde do sedutor",
+   "r": "Sua proficiência em Persuasão {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "empathic_pattern": {
+   "nome": "Molde empático",
+   "r": "Sua proficiência em Intuição {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "investigator_s_pattern": {
+   "nome": "Molde do investigador",
+   "r": "Sua proficiência em Investigação {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "loremaster_s_pattern": {
+   "nome": "Molde do sábio",
+   "r": "Sua proficiência em Saber {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "medic_s_pattern": {
+   "nome": "Molde do médico",
+   "r": "Sua proficiência em Medicina {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "naturalist_s_pattern": {
+   "nome": "Molde do naturalista",
+   "r": "Sua proficiência em Natureza {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "perceptive_pattern": {
+   "nome": "Molde perceptivo",
+   "r": "Sua proficiência em Percepção {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "performer_s_pattern": {
+   "nome": "Molde do artista",
+   "r": "Sua proficiência em Atuação {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "quick_fingered_pattern": {
+   "nome": "Molde dos dedos ágeis",
+   "r": "Sua proficiência em Prestidigitação {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "silver_tongued_pattern": {
+   "nome": "Molde da língua de prata",
+   "r": "Sua proficiência em Enganação {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "stealthy_pattern": {
+   "nome": "Molde furtivo",
+   "r": "Sua proficiência em Furtividade {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "survivalist_s_pattern": {
+   "nome": "Molde do sobrevivente",
+   "r": "Sua proficiência em Sobrevivência {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "techie_s_pattern": {
+   "nome": "Molde do técnico",
+   "r": "Sua proficiência em Tecnologia {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "threatening_pattern": {
+   "nome": "Molde ameaçador",
+   "r": "Sua proficiência em Intimidação {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "strength_weave": {
+   "nome": "Trama de Força",
+   "r": "Sua proficiência em salvaguardas de Força {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "strength_augment": {
+   "nome": "Aprimoramento de Força",
+   "r": "A Força aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+  },
+  "strength_enhancement": {
+   "nome": "Implante de Força",
+   "r": "Pede Força 11. A Força aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "dexterity_weave": {
+   "nome": "Trama de Destreza",
+   "r": "Sua proficiência em salvaguardas de Destreza {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "dexterity_augment": {
+   "nome": "Aprimoramento de Destreza",
+   "r": "A Destreza aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+  },
+  "dexterity_enhancement": {
+   "nome": "Implante de Destreza",
+   "r": "Pede Destreza 11. A Destreza aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "constitution_weave": {
+   "nome": "Trama de Constituição",
+   "r": "Sua proficiência em salvaguardas de Constituição {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "constitution_augment": {
+   "nome": "Aprimoramento de Constituição",
+   "r": "A Constituição aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+  },
+  "constitution_enhancement": {
+   "nome": "Implante de Constituição",
+   "r": "Pede Constituição 11. A Constituição aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "intelligence_weave": {
+   "nome": "Trama de Inteligência",
+   "r": "Sua proficiência em salvaguardas de Inteligência {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "intelligence_augment": {
+   "nome": "Aprimoramento de Inteligência",
+   "r": "A Inteligência aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+  },
+  "intelligence_enhancement": {
+   "nome": "Implante de Inteligência",
+   "r": "Pede Inteligência 11. A Inteligência aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "wisdom_weave": {
+   "nome": "Trama de Sabedoria",
+   "r": "Sua proficiência em salvaguardas de Sabedoria {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "wisdom_augment": {
+   "nome": "Aprimoramento de Sabedoria",
+   "r": "A Sabedoria aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+  },
+  "wisdom_enhancement": {
+   "nome": "Implante de Sabedoria",
+   "r": "Pede Sabedoria 11. A Sabedoria aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "charisma_weave": {
+   "nome": "Trama de Carisma",
+   "r": "Sua proficiência em salvaguardas de Carisma {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "charisma_augment": {
+   "nome": "Aprimoramento de Carisma",
+   "r": "O Carisma aumenta {1|1|1, e o máximo também|1, e o máximo também|2, e o máximo aumenta 1|2, e o máximo também}{; outro atributo, escolhido pelo mestre, cai 1||; outro atributo, escolhido pelo mestre, cai 1|||}."
+  },
+  "charisma_enhancement": {
+   "nome": "Implante de Carisma",
+   "r": "Pede Carisma 11. O Carisma aumenta 1, até 20. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "clandestine_stitching": {
+   "nome": "Costura clandestina",
+   "r": "A roupa ganha {um bolso escondido|dois bolsos escondidos|três bolsos escondidos|quatro bolsos escondidos|cinco bolsos escondidos|seis bolsos escondidos}, de até 0,5 kg cada, que só se acham com Investigação CD {15|18|21|24|27|30}."
+  },
+  "brutal_scope": {
+   "nome": "Mira brutal",
+   "r": "Ganha a propriedade brutal {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "bru"
+    ]
+   ]
+  },
+  "brutal_cell": {
+   "nome": "Célula brutal",
+   "r": "Ganha a propriedade brutal {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "bru"
+    ]
+   ]
+  },
+  "brutal_oscillator": {
+   "nome": "Oscilador brutal",
+   "r": "Ganha a propriedade brutal {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "bru"
+    ]
+   ]
+  },
+  "keen_core": {
+   "nome": "Núcleo afiado",
+   "r": "Ganha a propriedade afiada {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "ken"
+    ]
+   ]
+  },
+  "keen_beam": {
+   "nome": "Feixe afiado",
+   "r": "Ganha a propriedade afiada {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "ken"
+    ]
+   ]
+  },
+  "keen_oscillator": {
+   "nome": "Oscilador afiado",
+   "r": "Ganha a propriedade afiada {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "ken"
+    ]
+   ]
+  },
+  "piercing_core": {
+   "nome": "Núcleo perfurante",
+   "r": "Ganha a propriedade perfurante {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "pic"
+    ]
+   ]
+  },
+  "piercing_cell": {
+   "nome": "Célula perfurante",
+   "r": "Ganha a propriedade perfurante {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "pic"
+    ]
+   ]
+  },
+  "piercing_oscillator": {
+   "nome": "Oscilador perfurante",
+   "r": "Ganha a propriedade perfurante {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "pic"
+    ]
+   ]
+  },
+  "dire_scope": {
+   "nome": "Mira cruel",
+   "r": "Ganha a propriedade cruel {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "dir"
+    ]
+   ]
+  },
+  "dire_hilt": {
+   "nome": "Empunhadura cruel",
+   "r": "Ganha a propriedade cruel {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "dir"
+    ]
+   ]
+  },
+  "dire_guard": {
+   "nome": "Guarda cruel",
+   "r": "Ganha a propriedade cruel {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "dir"
+    ]
+   ]
+  },
+  "vicious_core": {
+   "nome": "Núcleo vicioso",
+   "r": "Ganha a propriedade viciosa {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "vic"
+    ]
+   ]
+  },
+  "vicious_hilt": {
+   "nome": "Empunhadura viciosa",
+   "r": "Ganha a propriedade viciosa {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "vic"
+    ]
+   ]
+  },
+  "vicious_guard": {
+   "nome": "Guarda viciosa",
+   "r": "Ganha a propriedade viciosa {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "vic"
+    ]
+   ]
+  },
+  "crossguard_hilt": {
+   "nome": "Empunhadura de guarda cruzada",
+   "r": "Ganha a propriedade defensiva {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "def"
+    ]
+   ]
+  },
+  "defensive_guard": {
+   "nome": "Guarda defensiva",
+   "r": "Ganha a propriedade defensiva {1|2|3}; se já tiver, o número {sobe 1, até 3|sobe 2, até 3|vai a 3}.",
+   "pp": [
+    [
+     "armas",
+     "def"
+    ]
+   ]
+  },
+  "disintegration_core": {
+   "nome": "Núcleo desintegrador",
+   "r": "Ganha a propriedade desintegrante {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armas",
+     "dis"
+    ]
+   ]
+  },
+  "biting_crystal": {
+   "nome": "Cristal mordente",
+   "r": "Ganha a propriedade mordente {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armas",
+     "bit"
+    ]
+   ]
+  },
+  "bright_crystal": {
+   "nome": "Cristal radiante",
+   "r": "Ganha a propriedade radiante {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armas",
+     "bri"
+    ]
+   ]
+  },
+  "corruption_crystal": {
+   "nome": "Cristal corruptor",
+   "r": "Ganha a propriedade corruptora {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armas",
+     "cor"
+    ]
+   ]
+  },
+  "neuralizing_oscillator": {
+   "nome": "Oscilador neural",
+   "r": "Ganha a propriedade neural {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armas",
+     "neu"
+    ]
+   ]
+  },
+  "shocking_oscillator": {
+   "nome": "Oscilador chocante",
+   "r": "Ganha a propriedade chocante {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armas",
+     "shk"
+    ]
+   ]
+  },
+  "sonorous_oscillator": {
+   "nome": "Oscilador sonoro",
+   "r": "Ganha a propriedade sonora {13|14|15|16|17|18}; se já tiver, o número {sobe 1, até 18|sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}.",
+   "pp": [
+    [
+     "armas",
+     "son"
+    ]
+   ]
+  },
+  "collapsible_stock": {
+   "nome": "Coronha dobrável",
+   "r": "Ganha a propriedade oculta.",
+   "pp": [
+    [
+     "armas",
+     "hid"
+    ]
+   ]
+  },
+  "collapsible_hilt": {
+   "nome": "Empunhadura dobrável",
+   "r": "Ganha a propriedade oculta.",
+   "pp": [
+    [
+     "armas",
+     "hid"
+    ]
+   ]
+  },
+  "collapsible_frame": {
+   "nome": "Armação dobrável",
+   "r": "Ganha a propriedade oculta.",
+   "pp": [
+    [
+     "armas",
+     "hid"
+    ]
+   ]
+  },
+  "disguised_stock": {
+   "nome": "Coronha disfarçada",
+   "r": "Ganha a propriedade disfarçada.",
+   "pp": [
+    [
+     "armas",
+     "dgd"
+    ]
+   ]
+  },
+  "disguised_hilt": {
+   "nome": "Empunhadura disfarçada",
+   "r": "Ganha a propriedade disfarçada.",
+   "pp": [
+    [
+     "armas",
+     "dgd"
+    ]
+   ]
+  },
+  "disguised_guard": {
+   "nome": "Guarda disfarçada",
+   "r": "Ganha a propriedade disfarçada.",
+   "pp": [
+    [
+     "armas",
+     "dgd"
+    ]
+   ]
+  },
+  "disruption_core": {
+   "nome": "Núcleo disruptivo",
+   "r": "Ganha a propriedade disruptiva.",
+   "pp": [
+    [
+     "armas",
+     "dpt"
+    ]
+   ]
+  },
+  "disruption_cell": {
+   "nome": "Célula disruptiva",
+   "r": "Ganha a propriedade disruptiva.",
+   "pp": [
+    [
+     "armas",
+     "dpt"
+    ]
+   ]
+  },
+  "disruption_oscillator": {
+   "nome": "Oscilador disruptivo",
+   "r": "Ganha a propriedade disruptiva.",
+   "pp": [
+    [
+     "armas",
+     "dpt"
+    ]
+   ]
+  },
+  "light_core": {
+   "nome": "Núcleo leve",
+   "r": "Ganha a propriedade leve.",
+   "pp": [
+    [
+     "armas",
+     "lgt"
+    ]
+   ]
+  },
+  "light_cell": {
+   "nome": "Célula leve",
+   "r": "Ganha a propriedade leve.",
+   "pp": [
+    [
+     "armas",
+     "lgt"
+    ]
+   ]
+  },
+  "light_oscillator": {
+   "nome": "Oscilador leve",
+   "r": "Ganha a propriedade leve.",
+   "pp": [
+    [
+     "armas",
+     "lgt"
+    ]
+   ]
+  },
+  "heavy_cell": {
+   "nome": "Célula pesada",
+   "r": "Ganha a propriedade pesada.",
+   "pp": [
+    [
+     "armas",
+     "hvy"
+    ]
+   ]
+  },
+  "heavy_oscillator": {
+   "nome": "Oscilador pesado",
+   "r": "Ganha a propriedade pesada.",
+   "pp": [
+    [
+     "armas",
+     "hvy"
+    ]
+   ]
+  },
+  "silencer": {
+   "nome": "Silenciador",
+   "r": "Ganha a propriedade silenciosa.",
+   "pp": [
+    [
+     "armas",
+     "sil"
+    ]
+   ]
+  },
+  "wrist_mount_attachment": {
+   "nome": "Suporte de pulso para blaster",
+   "r": "Ganha a propriedade fixa.",
+   "pp": [
+    [
+     "armas",
+     "fix"
+    ]
+   ]
+  },
+  "wrist_mount_hilt": {
+   "nome": "Suporte de pulso para arma de luz",
+   "r": "Ganha a propriedade fixa.",
+   "pp": [
+    [
+     "armas",
+     "fix"
+    ]
+   ]
+  },
+  "wrist_mount_guard": {
+   "nome": "Suporte de pulso para vibroarma",
+   "r": "Ganha a propriedade fixa.",
+   "pp": [
+    [
+     "armas",
+     "fix"
+    ]
+   ]
+  },
+  "disarming_cell": {
+   "nome": "Célula desarmante",
+   "r": "Ganha a propriedade desarmante.",
+   "pp": [
+    [
+     "armas",
+     "drm"
+    ]
+   ]
+  },
+  "disarming_oscillator": {
+   "nome": "Oscilador desarmante",
+   "r": "Ganha a propriedade desarmante.",
+   "pp": [
+    [
+     "armas",
+     "drm"
+    ]
+   ]
+  },
+  "extended_beam": {
+   "nome": "Feixe estendido",
+   "r": "Ganha a propriedade alcance.",
+   "pp": [
+    [
+     "armas",
+     "rch"
+    ]
+   ]
+  },
+  "rz_3_extender_frame": {
+   "nome": "Armação extensora RZ-3",
+   "r": "Ganha a propriedade alcance.",
+   "pp": [
+    [
+     "armas",
+     "rch"
+    ]
+   ]
+  },
+  "mighty_core": {
+   "nome": "Núcleo potente",
+   "r": "Só em arma sem FOR exigida. Ganha a propriedade potente.",
+   "pp": [
+    [
+     "armas",
+     "mig"
+    ]
+   ]
+  },
+  "comfortable_handle": {
+   "nome": "Cabo confortável",
+   "r": "Só em arma sem DES exigida nem as propriedades duas mãos e versátil. Ganha a propriedade acuidade.",
+   "pp": [
+    [
+     "armas",
+     "fin"
+    ]
+   ]
+  },
+  "finesse_oscillator": {
+   "nome": "Oscilador de acuidade",
+   "r": "Só em arma sem DES exigida nem as propriedades duas mãos e versátil. Ganha a propriedade acuidade.",
+   "pp": [
+    [
+     "armas",
+     "fin"
+    ]
+   ]
+  },
+  "returning_weapon_hilt": {
+   "nome": "Empunhadura de retorno",
+   "r": "Só em arma de arremesso. Ganha a propriedade retorno.",
+   "pp": [
+    [
+     "armas",
+     "ret"
+    ]
+   ]
+  },
+  "returning_weapon_guard": {
+   "nome": "Guarda de retorno",
+   "r": "Só em arma de arremesso. Ganha a propriedade retorno.",
+   "pp": [
+    [
+     "armas",
+     "ret"
+    ]
+   ]
+  },
+  "double_hilt": {
+   "nome": "Empunhadura dupla",
+   "r": "Só em arma sem as propriedades duas mãos e versátil. Ganha a propriedade dupla, com o mesmo dano da arma.",
+   "pp": [
+    [
+     "armas",
+     "dou"
+    ]
+   ]
+  },
+  "double_guard": {
+   "nome": "Guarda dupla",
+   "r": "Só em arma sem as propriedades duas mãos e versátil. Ganha a propriedade dupla, com o mesmo dano da arma.",
+   "pp": [
+    [
+     "armas",
+     "dou"
+    ]
+   ]
+  },
+  "versatile_handle": {
+   "nome": "Cabo versátil",
+   "r": "Só em arma sem as propriedades dupla e duas mãos. Ganha a propriedade versátil ({1d10|1d12|2d6}); se já tiver, esse dano sobe {1 passo|2 passos|3 passos} (2d4, 1d10, 1d12, 2d6, 3d4).",
+   "pp": [
+    [
+     "armas",
+     "ver"
+    ]
+   ]
+  },
+  "versatile_frame": {
+   "nome": "Armação versátil",
+   "r": "Só em arma sem as propriedades dupla e duas mãos. Ganha a propriedade versátil ({1d10|1d12|2d6}); se já tiver, esse dano sobe {1 passo|2 passos|3 passos} (2d4, 1d10, 1d12, 2d6, 3d4).",
+   "pp": [
+    [
+     "armas",
+     "ver"
+    ]
+   ]
+  },
+  "throwing_weapon_hilt": {
+   "nome": "Empunhadura de arremesso",
+   "r": "Ganha a propriedade arremesso, com alcance de {3/9|6/18|9/27|12/36|15/45|18/54} m; se já tiver, o alcance aumenta {1,5/4,5|3/9|4,5/13,5|6/18|7,5/22,5|9/27} m.",
+   "pp": [
+    [
+     "armas",
+     "thr"
+    ]
+   ]
+  },
+  "throwing_weapon_guard": {
+   "nome": "Guarda de arremesso",
+   "r": "Ganha a propriedade arremesso, com alcance de {3/9|6/18|9/27|12/36|15/45|18/54} m; se já tiver, o alcance aumenta {1,5/4,5|3/9|4,5/13,5|6/18|7,5/22,5|9/27} m.",
+   "pp": [
+    [
+     "armas",
+     "thr"
+    ]
+   ]
+  },
+  "compensating_attachment": {
+   "nome": "Compensador",
+   "r": "Perde a propriedade duas mãos."
+  },
+  "lightweight_stabilizer_frame": {
+   "nome": "Armação estabilizadora leve",
+   "r": "Perde a propriedade duas mãos."
+  },
+  "fiber_alloy_guard": {
+   "nome": "Guarda de liga de fibra",
+   "r": "Perde a propriedade duas mãos."
+  },
+  "semiauto_core": {
+   "nome": "Núcleo semiautomático",
+   "r": "Perde a propriedade automática."
+  },
+  "gloom_cell": {
+   "nome": "Célula sombria",
+   "r": "Perde a propriedade luminosa."
+  },
+  "recoil_dampener": {
+   "nome": "Amortecedor de recuo",
+   "r": "A FOR exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}."
+  },
+  "stabilizer_cell": {
+   "nome": "Célula estabilizadora",
+   "r": "A DES exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}."
+  },
+  "compensation_oscillator": {
+   "nome": "Oscilador de compensação",
+   "r": "A DES exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}."
+  },
+  "accuracy_focus": {
+   "nome": "Foco de precisão",
+   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}."
+  },
+  "ossus_lens": {
+   "nome": "Lente de Ossus",
+   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}."
+  },
+  "contoured_grip": {
+   "nome": "Cabo anatômico",
+   "r": "{+1|+1|+2|+3} no ataque com a arma{, mas -1 no dano|||}."
+  },
+  "amplifying_barrel": {
+   "nome": "Cano amplificador",
+   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}."
+  },
+  "adegan_crystal": {
+   "nome": "Cristal Adegan",
+   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}."
+  },
+  "neutronium_edge": {
+   "nome": "Fio de neutrônio",
+   "r": "{+1|+1|+2|+3} no dano com a arma{, mas -1 no ataque|||}."
+  },
+  "ostrine_splitter": {
+   "nome": "Divisor de ostrina",
+   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (ácido, frio, fogo, elétrico, venenoso ou sônico)."
+  },
+  "ostrine_edge": {
+   "nome": "Fio de ostrina",
+   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (ácido, frio, fogo, elétrico, venenoso ou sônico)."
+  },
+  "ostrine_crystal": {
+   "nome": "Cristal de ostrina",
+   "r": "A arma causa mais {1d4|1d6|1d8} de dano de um tipo escolhido pelo mestre quando o item é criado (da Força, elétrico, necrótico, venenoso, psíquico ou sônico)."
+  },
+  "quantum_splitter": {
+   "nome": "Divisor quântico",
+   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano."
+  },
+  "damind_crystal": {
+   "nome": "Cristal Damind",
+   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano."
+  },
+  "serrated_edge": {
+   "nome": "Fio serrilhado",
+   "r": "A arma causa mais {1d4|1d6|1d8|1d10} de dano."
+  },
+  "aratech_recycler_core": {
+   "nome": "Núcleo reciclador Aratech",
+   "r": "Só em arma com rajada. A rajada pode atingir mais 2 criaturas a até 1,5 m da área. Uma vez por turno, ao causar dano com a arma, seu deslocamento aumenta 3 m até o começo do seu próximo turno, e quem sofreu o dano não faz ataques de oportunidade contra você até o fim do turno."
+  },
+  "celerity_oscillator": {
+   "nome": "Oscilador de celeridade",
+   "r": "Uma vez por turno, ao causar dano com a arma, seu deslocamento aumenta 3 m até o começo do seu próximo turno, e quem sofreu o dano não faz ataques de oportunidade contra você até o fim do turno."
+  },
+  "bayonet": {
+   "nome": "Baioneta",
+   "r": "Lâmina curta presa ao cano: ataque corpo a corpo com acuidade e proficiência, 1d6 de dano cinético."
+  },
+  "burst_core": {
+   "nome": "Núcleo de rajada",
+   "r": "Só em blaster que usa células ou cartuchos. Ganha a propriedade rajada, gastando {toda a recarga|metade da recarga|um quarto da recarga} por uso; se já tiver, gasta só {metade|um quarto|um oitavo} (arredonde para cima, mínimo 2).",
+   "pp": [
+    [
+     "armas",
+     "bur"
+    ]
+   ]
+  },
+  "rapid_core": {
+   "nome": "Núcleo de disparo rápido",
+   "r": "Só em blaster que usa células ou cartuchos. Ganha a propriedade disparo rápido, gastando {metade|um quarto|um oitavo} da recarga por uso; se já tiver, gasta só {um quarto|um oitavo|um dezesseis avos} (arredonde para cima, mínimo 2).",
+   "pp": [
+    [
+     "armas",
+     "rap"
+    ]
+   ]
+  },
+  "corellian_crippler_matrix": {
+   "nome": "Matriz mutiladora corelliana",
+   "r": "Uma vez por rodada, quem é acertado à distância pela arma perde 1,5 m de deslocamento até o fim do próximo turno dele."
+  },
+  "czerka_attenuating_pulsator": {
+   "nome": "Pulsador atenuante Czerka",
+   "r": "Só para quem conjura poderes de tecnologia. Uma vez por descanso, ao tirar um crítico ou derrubar alguém a 0 PV com a arma à distância, recupera pontos de tecnologia iguais ao mod. de INT (mínimo 1)."
+  },
+  "expanded_magazine": {
+   "nome": "Carregador ampliado",
+   "r": "Uma vez por turno, recarrega sem gastar ação. Dá para fazer isso {uma vez|2 vezes|3 vezes|4 vezes|5 vezes|6 vezes} até recarregar a arma com uma ação."
+  },
+  "flashlight_attachment": {
+   "nome": "Lanterna de blaster",
+   "r": "Com ação bônus, acende ou apaga: luz plena num cone de 18 m."
+  },
+  "flashlight_guard": {
+   "nome": "Lanterna de vibroarma",
+   "r": "Com ação bônus, acende ou apaga: luz plena num cone de 18 m."
+  },
+  "focusing_scope": {
+   "nome": "Mira de foco",
+   "r": "Com ação bônus, mira num alvo que você vê: o próximo ataque até o fim do seu próximo turno não tem desvantagem por alcance longo."
+  },
+  "ion_amplifying_core": {
+   "nome": "Núcleo amplificador de íons",
+   "r": "Só em arma de dano de íon. Ignora resistência a dano de íon."
+  },
+  "maser_core": {
+   "nome": "Núcleo maser",
+   "r": "Quem tenta reduzir o dano do tiro (Desviar Projéteis, Reflexo do Sabre) rola a redução com desvantagem."
+  },
+  "multispectral_optics": {
+   "nome": "Óptica multiespectral",
+   "r": "Pela mira, você tem visão verdadeira até o alcance longo da arma e enxerga quem está obscurecido. Também dá +2 no ataque."
+  },
+  "precision_chamber": {
+   "nome": "Câmara de precisão",
+   "r": "O alcance da arma aumenta {3/12|6/24|9/36|12/48|15/60|18/72} m."
+  },
+  "rylith_power_core": {
+   "nome": "Núcleo de energia de rylith",
+   "r": "Uma vez por descanso, ao acertar um alvo à distância na ação Atacar, repete o ataque contra outra criatura a até 4,5 m atrás dele, em linha reta."
+  },
+  "siege_weapon": {
+   "nome": "Arma de cerco",
+   "r": "A arma causa o dobro de dano em estruturas."
+  },
+  "smart_interface": {
+   "nome": "Interface inteligente",
+   "r": "Ganha a propriedade inteligente ({15/+2|16/+2|17/+3|18/+4|19/+5|20/+6}); se já tiver, os números {sobem 1 e 1, até 20/+6|sobem 2 e 1, até 20/+6|sobem 3 e 2, até 20/+6|sobem 4 e 3, até 20/+6|sobem 5 e 4, até 20/+6|vão a 20/+6}.",
+   "pp": [
+    [
+     "armas",
+     "smr"
+    ]
+   ]
+  },
+  "biometric_safety_measures": {
+   "nome": "Trava biométrica",
+   "r": "Só você consegue ligar a arma. Quem mais tentar faz salvaguarda de CON CD 13: 1d10 de dano elétrico e fica chocado até o fim do próximo turno dele; se passar, só metade do dano. Nos dois casos, larga a arma."
+  },
+  "burning_cell": {
+   "nome": "Célula ardente",
+   "r": "Depois de um crítico com a arma, você tem vantagem no próximo ataque contra a mesma criatura até o fim do seu próximo turno."
+  },
+  "byrothsis_cell": {
+   "nome": "Célula Byrothsis",
+   "r": "Quando uma habilidade ou poder seu move a arma pela Força para causar dano, ela causa mais {um dado|dois dados} de dano da arma."
+  },
+  "ghostfire_crystal": {
+   "nome": "Cristal de fogo-fantasma",
+   "r": "Lâmina quase invisível e silenciosa: perde a propriedade luminosa e dá +2 no dano. Quem você ataca com ela não pode usar reações até o fim do turno."
+  },
+  "helisaber_attachment": {
+   "nome": "Acessório helissabre",
+   "r": "Só em arma dupla. Com ação bônus, dá voo de 9 m; se sofrer dano, faz um teste de concentração ou cai."
+  },
+  "hilt_blaster": {
+   "nome": "Blaster de empunhadura",
+   "r": "A empunhadura vira um blaster pequeno, com o qual você é proficiente: alcance 6/18 m, recarga 6, 1d4 de dano de energia."
+  },
+  "krayt_dragon_pearl": {
+   "nome": "Pérola de dragão krayt",
+   "r": "{+1|+2|+3} no dano com a arma e com os poderes da Força que a usam como foco (num só alvo, se o poder atingir vários)."
+  },
+  "magnetic_lock_grip": {
+   "nome": "Cabo de trava magnética",
+   "r": "Vantagem em testes e salvaguardas para desarmar ou não ser desarmado."
+  },
+  "telgorn_jolt_stabilizer": {
+   "nome": "Estabilizador Telgorn Jolt",
+   "r": "Num poder da Força ou habilidade de classe que peça ataque corpo a corpo, gaste 1 ponto de Força: o dano da arma vira elétrico e aumenta 1d8."
+  },
+  "ventilation_stabilizer": {
+   "nome": "Estabilizador de ventilação",
+   "r": "Uma vez por descanso, ao acertar uma criatura na ação Atacar, repete o ataque contra outra a até 1,5 m dela."
+  },
+  "electrifying_oscillator": {
+   "nome": "Oscilador eletrizante",
+   "r": "Uma vez por descanso longo, ao acertar, solta uma descarga num cone de 4,5 m a partir do alvo: salvaguarda de DES CD 15, 1d8 de dano elétrico, metade se passar."
+  },
+  "monomolecular_oscillator": {
+   "nome": "Oscilador monomolecular",
+   "r": "A arma ignora resistência a dano cinético{| e trata imunidade como resistência}."
+  },
+  "nagai_edge": {
+   "nome": "Fio Nagai",
+   "r": "Quando ataca com vantagem, os dois d20 saem iguais e você acerta, causa mais {um dado|dois dados|três dados} de dano da arma."
+  },
+  "pacnorval_chem_integrator": {
+   "nome": "Integrador químico Pacnorval",
+   "r": "Aplica venenos na arma com ação bônus, em vez de ação."
+  },
+  "staggering_oscillator": {
+   "nome": "Oscilador desestabilizador",
+   "r": "Uma vez por descanso, ao acertar, o alvo faz salvaguarda de FOR CD 13 ou é empurrado 3 m e cai."
+  },
+  "venomous_oscillator": {
+   "nome": "Oscilador venenoso",
+   "r": "Uma vez por descanso longo, com ação bônus, cobre a arma de veneno por 1 minuto: o próximo acerto exige salvaguarda de CON CD 15 ou causa 1d10 de dano venenoso e deixa envenenado por 1 minuto."
+  },
+  "active_camouflage_core": {
+   "nome": "Núcleo de camuflagem ativa",
+   "r": "Pede CON 13. Com uma ação, conjura Infiltrar em si mesmo, com INT e sem concentração. Efeito colateral: ativo, o deslocamento cai 3 m; não funciona dentro da água."
+  },
+  "armament_and_defense_library": {
+   "nome": "Biblioteca de armas e defesa",
+   "r": "Pede INT 13. Dá proficiência em todas as armas simples e marciais, armaduras e em Pilotagem, e nos testes de INT sobre armas, armaduras e veículos militares. Efeito colateral: desvantagem para manter a concentração e nos testes de atributo enquanto se concentra num poder."
+  },
+  "automated_adrenal_package": {
+   "nome": "Pacote de adrenalina automática",
+   "r": "Pede CON 15. Uma vez por turno, sem gastar ação, ativa um efeito por 1 minuto: Força (+1 no dano corpo a corpo, e a carga dobra), Celeridade (+1 no dano à distância e +3 m de deslocamento) ou Vigor (2 PV temporários e +2 nas salvaguardas de CON). Efeito colateral: outras adrenalinas não funcionam mais em você."
+  },
+  "brawny_arm_prosthesis": {
+   "nome": "Braço protético robusto",
+   "r": "Substitui um braço. O que você faz só com ele usa FOR 15; com os dois braços, usa a média entre 15 e a sua FOR. Efeito colateral: um 1 natural com ele trava o braço até o começo do seu próximo turno."
+  },
+  "celerity_leg_prosthesis": {
+   "nome": "Pernas protéticas velozes",
+   "r": "Substituem as duas pernas. A DES vale 15 para a CA, as salvaguardas e o que você faz com as pernas, se a sua for menor. Efeito colateral: um 1 natural de DES com elas zera o deslocamento até o começo do seu próximo turno."
+  },
+  "mighty_athlete_package": {
+   "nome": "Pacote do atleta",
+   "r": "Pede Força 15. A Força e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Força. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "daring_acrobat_package": {
+   "nome": "Pacote do acrobata",
+   "r": "Pede Destreza 15. A Destreza e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Destreza. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "indomitable_fortress_package": {
+   "nome": "Pacote da fortaleza",
+   "r": "Pede Constituição 15. A Constituição e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Constituição. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "quick_savant_package": {
+   "nome": "Pacote do gênio",
+   "r": "Pede Inteligência 15. A Inteligência e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Inteligência. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "wise_sage_package": {
+   "nome": "Pacote do sábio",
+   "r": "Pede Sabedoria 15. A Sabedoria e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Sabedoria. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "charming_noble_package": {
+   "nome": "Pacote do nobre",
+   "r": "Pede Carisma 15. O Carisma e o máximo aumentam 1, e você tem vantagem nas salvaguardas de Carisma. Efeito colateral: outro atributo, escolhido pelo mestre, cai 1."
+  },
+  "czerka_variable_claw_hand_multitool": {
+   "nome": "Mão-garra multiferramenta Czerka",
+   "r": "Pede INT 13. Substitui uma mão. Com ação bônus, vira um destes itens, com proficiência: kit de segurança, ferramentas de artesão (um tipo, escolhido na instalação), comunicador, cortador de fusão, gancho com 15 m de cabo, hidrochave, kit de trauma, kit de reparos, lâmina oculta, pistola de bolso ou gerador de escudo médio. As cargas voltam num descanso longo. Efeito colateral: essa mão não empunha outras armas."
+  },
+  "detachable_eye": {
+   "nome": "Olho destacável",
+   "r": "Substitui um olho. Com uma ação, tira ou recoloca: solto, anda com oito perninhas (4,5 m, CA 10, 1 PV) a até 9 m de você, movido com uma ação, e você vê pelos dois olhos. Efeito colateral: sem ele, desvantagem em Investigação e Percepção visuais além de 1,5 m."
+  },
+  "detachable_hand": {
+   "nome": "Mão destacável",
+   "r": "Substitui uma mão. Com uma ação, solta ou prende: solta, anda 4,5 m (CA 10, 1 PV) a até 9 m de você e, com uma ação, mexe em objetos, abre portas destrancadas e guarda ou pega itens. Efeito colateral: essa mão não segura mais de 3 kg."
+  },
+  "fortitude_enhancer": {
+   "nome": "Reforço de fortitude",
+   "r": "Pede {FOR 13|CON 13|FOR e CON 15}. Quando uma salvaguarda de {FOR|CON|FOR ou CON} reduziria o dano à metade, você não sofre nada se passar e só metade se falhar. Efeito colateral: ao falhar numa dessas salvaguardas, o dano conta como se todos os dados saíssem no máximo."
+  },
+  "fortitude_protocol": {
+   "nome": "Protocolo de fortitude",
+   "r": "Quando uma salvaguarda de {FOR|CON|FOR ou CON} reduziria o dano à metade, você não sofre nada se passar e só metade se falhar."
+  },
+  "reflex_enhancer": {
+   "nome": "Reforço de reflexos",
+   "r": "Pede {INT 13|DES 13|DES e INT 15}. Quando uma salvaguarda de {INT|DES|DES ou INT} reduziria o dano à metade, você não sofre nada se passar e só metade se falhar. Efeito colateral: ao falhar numa dessas salvaguardas, o dano conta como se todos os dados saíssem no máximo."
+  },
+  "reflex_protocol": {
+   "nome": "Protocolo de reflexos",
+   "r": "Quando uma salvaguarda de {INT|DES|DES ou INT} reduziria o dano à metade, você não sofre nada se passar e só metade se falhar."
+  },
+  "will_enhancer": {
+   "nome": "Reforço de vontade",
+   "r": "Pede {CAR 13|SAB 13|SAB e CAR 15}. Quando uma salvaguarda de {CAR|SAB|SAB ou CAR} reduziria o dano à metade, você não sofre nada se passar e só metade se falhar. Efeito colateral: ao falhar numa dessas salvaguardas, o dano conta como se todos os dados saíssem no máximo."
+  },
+  "will_protocol": {
+   "nome": "Protocolo de vontade",
+   "r": "Quando uma salvaguarda de {CAR|SAB|SAB ou CAR} reduziria o dano à metade, você não sofre nada se passar e só metade se falhar."
+  },
+  "hardy_torso_prosthesis": {
+   "nome": "Torso protético resistente",
+   "r": "Substitui o torso. A CON passa a ser 13, se for menor, e você tem vantagem nas salvaguardas contra veneno. Efeito colateral: um 1 natural na salvaguarda de CON contra exaustão dá 2 níveis, e não 1."
+  },
+  "hawkeye_ocular_package": {
+   "nome": "Pacote ocular olho de águia",
+   "r": "Pede INT 13. Substitui os olhos. Com ação bônus, liga ou desliga: vantagem em Percepção visual além de 9 m, com detalhes de até 60 cm a grande distância. Efeito colateral: ligado, desvantagem em Percepção e Investigação visuais a até 9 m."
+  },
+  "hidden_compartment_blaster": {
+   "nome": "Blaster em compartimento oculto",
+   "r": "Blaster escondido no antebraço, que buscas comuns não acham. Com ação bônus, revela e atira, com proficiência: 1d4 de dano de energia, alcance 6/18 m, leve, recarga 4. Efeito colateral: recarregar e esconder de novo leva 1 hora (serve um descanso curto)."
+  },
+  "high_grade_cybernetic_arm": {
+   "nome": "Braço cibernético de alta qualidade",
+   "r": "Pede CON 13. Substitui um braço. +1 no dano corpo a corpo com FOR e em Atletismo com ele. Efeito colateral: desvantagem em ataques corpo a corpo e testes de DES com esse braço."
+  },
+  "high_grade_cybernetic_legs": {
+   "nome": "Pernas cibernéticas de alta qualidade",
+   "r": "Pedem CON 13. Substituem as duas pernas. Vantagem em testes e salvaguardas de FOR, +3 m de deslocamento, e basta 1,5 m de corrida para os saltos. Efeito colateral: desvantagem em Furtividade que dependa do som."
+  },
+  "infiltration_package": {
+   "nome": "Pacote de infiltração",
+   "r": "Substitui uma mão e esconde um kit de segurança e um de slicer. Uma vez por descanso longo, com uma ação, conjura Liberar no 2º círculo, com INT, sem gastar pontos. Efeito colateral: essa mão não segura mais de 3 kg."
+  },
+  "integrated_subdermal_armor": {
+   "nome": "Armadura subdérmica",
+   "r": "Sem armadura, a CA é {13|14} + mod. de DES. Efeito colateral: sem armadura, cada dano sofrido tira 1,5 m de deslocamento até o começo do seu próximo turno."
+  },
+  "intuitive_facial_prosthesis": {
+   "nome": "Prótese facial intuitiva",
+   "r": "Substitui o rosto. A INT passa a ser 13, se for menor, e você soma metade da proficiência aos testes de INT que ainda não a usam. Efeito colateral: um 1 natural numa salvaguarda de INT tira a proficiência dos seus testes até o começo do seu próximo turno."
+  },
+  "iridonian_grav_lev_arm": {
+   "nome": "Braço gravitacional iridoniano",
+   "r": "Pede CON 13. Substitui uma mão. Ataques desarmados com ela causam 1d4 de dano de íon (o dobro em estruturas de energia), e a carga dobra (ou triplica, se já dobrava). Efeito colateral: você não empunha armas com eletrônica (blasters, vibroarmas, armas de luz), e aparelhos pequenos desligam ao toque dela."
+  },
+  "magnetic_forearm_enhancement": {
+   "nome": "Antebraço magnético",
+   "r": "Substitui o antebraço. Ataques desarmados com essa mão têm +1,5 m de alcance. Efeito colateral: um 1 natural com esse braço solta a mão no chão; recolocar é uma ação bônus."
+  },
+  "microphasic_hypervisor": {
+   "nome": "Hipervisor microfásico",
+   "r": "Pede CON 13. Substitui os olhos. Com ação bônus, liga ou desliga: visão verdadeira de 9 m. Efeito colateral: ligado, desvantagem em Percepção além de 9 m."
+  },
+  "nighthawk_ocular_implant": {
+   "nome": "Implante ocular noturno",
+   "r": "Pede INT 13. Substitui os olhos. Com ação bônus, liga ou desliga: visão no escuro de 36 m. Efeito colateral: ligado e em luz plena, desvantagem nos ataques e em Percepção visual."
+  },
+  "skills_enhancement_package": {
+   "nome": "Pacote de perícias",
+   "r": "Pede INT 15. Soma 1d4 aos testes de perícias em que você é proficiente. Efeito colateral: subtrai 1d4 dos testes das outras perícias."
+  },
+  "surveillance_implant": {
+   "nome": "Implante de vigilância",
+   "r": "Substitui o rosto. Tem um comunicador com misturador, que codifica mensagens para quem você escolher. Efeito colateral: outros aparelhos portáteis de comunicação ou bloqueio não funcionam com você."
+  },
+  "survival_and_surveillance_implant": {
+   "nome": "Implante de sobrevivência e vigilância",
+   "r": "Pede INT {13|15}. Substitui os olhos e o rosto. Com ação bônus, ativa um modo por vez: Comunicação (comunicador com misturador, que codifica mensagens para quem você escolher; você não pode ser ensurdecido{|; depois de 10 minutos ouvindo um idioma, um teste de Saber permite falar e entender}), Interceptação (bloqueador, rastreador holográfico e misturador{|; com uma ação e um teste de Tecnologia, escuta transmissões a até 30 m}) ou Respirador (vantagem contra envenenamento e resistência a dano venenoso{|; dispensa ar por até 1 hora, mesmo no vácuo}). Efeito colateral: outros aparelhos portáteis de comunicação ou bloqueio não funcionam com você."
+  },
+  "analysis_protocol": {
+   "nome": "Protocolo de análise",
+   "r": "Só para droides de Classe I. Conhece Detectar Aprimoramento e Varredura de Toxinas e conjura cada um uma vez por dia, com INT e sem wristpad."
+  },
+  "blaster_integration": {
+   "nome": "Blaster integrado",
+   "r": "Num descanso, embute um blaster simples ou marcial no corpo. Com ação bônus, abre ou fecha a escotilha: aberta, você atira sem ocupar as mãos."
+  },
+  "droid_dura_plating": {
+   "nome": "Blindagem de duraço para droide",
+   "r": "Pede proficiência com armadura pesada. A CA básica passa a ser {19|20|21}."
+  },
+  "enhanced_reconstructor": {
+   "nome": "Reconstrutor aprimorado",
+   "r": "Só para droides de Classe IV. Soma o mod. de INT (mínimo 1) a cada Dado de Vida gasto para recuperar PV."
+  },
+  "four_armed_combatant": {
+   "nome": "Combatente de quatro braços",
+   "r": "Só para droides de Classe IV. Ganha dois braços. Só dois contam por vez, e uma vez por rodada, sem ação, você troca quais. Com 3 braços livres, tem deslocamento de escalada igual ao normal."
+  },
+  "humanoid_replicant": {
+   "nome": "Réplica humanoide",
+   "r": "Só para droides de corpo humanoide. Uma cobertura faz você passar por uma espécie do mesmo tamanho: vantagem para esconder o que é, e scanners de raridade padrão não percebem."
+  },
+  "interface_protocol": {
+   "nome": "Protocolo de interface",
+   "r": "Você passa a poder ser alvo do poder Interface com Droide Rastreador."
+  },
+  "interfaced_assistance_protocol": {
+   "nome": "Protocolo de assistência",
+   "r": "Ligado pela Interface com Droide Rastreador, quando a sua Ajuda dá vantagem ao operador, ele rola de novo um dos dados uma vez."
+  },
+  "interfaced_crafting_protocol": {
+   "nome": "Protocolo de fabricação",
+   "r": "Ligado pela Interface com Droide Rastreador, o operador tem vantagem nos testes com ferramentas em que você também é proficiente (se já tiver, rola de novo um dos dados)."
+  },
+  "interfaced_distraction_protocol": {
+   "nome": "Protocolo de distração",
+   "r": "Ligado pela Interface com Droide Rastreador, o operador não provoca ataques de oportunidade de quem estiver a até 1,5 m de você."
+  },
+  "interfaced_healing_protocol": {
+   "nome": "Protocolo de cura",
+   "r": "Ligado pela Interface com Droide Rastreador, quando o operador cura alguém a até 1,5 m de você, rola os dados duas vezes e escolhe o total."
+  },
+  "interfaced_tracking_protocol": {
+   "nome": "Protocolo de rastreamento",
+   "r": "Ligado pela Interface com Droide Rastreador, o operador tem vantagem em Sobrevivência para rastrear um alvo que você também rastreia (se já tiver, rola de novo um dos dados)."
+  },
+  "leg_reinforcements": {
+   "nome": "Reforço de pernas",
+   "r": "Salto em distância de até 0,3 m × o dobro da FOR; em altura, 0,3 m × (3 + o dobro do mod. de FOR)."
+  },
+  "manipulator_upgrade": {
+   "nome": "Manipuladores melhorados",
+   "r": "Só para droides de Classe II. Perde o traço que o impede de usar escudos pesados e armas marciais de duas mãos."
+  },
+  "mechanic": {
+   "nome": "Mecânico",
+   "r": "Com uma ação, uma vez por descanso longo cada: estabiliza um droide com 0 PV a até 1,5 m, sem teste; ou devolve 2d4 + 2 PV a um droide ou constructo a até 1,5 m."
+  },
+  "medic": {
+   "nome": "Médico",
+   "r": "Com uma ação, uma vez por descanso longo cada, sem efeito em droides e constructos: estabiliza alguém com 0 PV a até 1,5 m, sem teste; devolve 1d4 + 1 PV; ou cura um veneno (ou dá vantagem contra veneno por 1 hora)."
+  },
+  "mighty_build": {
+   "nome": "Estrutura robusta",
+   "r": "Só para droides de Classe V. A carga dobra (ou triplica, se já dobrava)."
+  },
+  "power_supply_port": {
+   "nome": "Porta de alimentação",
+   "r": "Só para droides de Classe V. Tem 1 hora de carga: recarrega uma célula de energia com 10 minutos dela ou um gerador com 1 hora. Ligado a um blaster (uma ação), recarrega-o uma vez por turno sem gastar ação, ao mesmo custo. Células e geradores aprimorados ou especiais voltam comuns."
+  },
+  "reinforced_chassis": {
+   "nome": "Chassi reforçado",
+   "r": "Sem armadura integrada, a CA é 13 + mod. de DES."
+  },
+  "repulsor_lifts": {
+   "nome": "Elevadores repulsores",
+   "r": "Liga ou desliga com ação bônus: voo de {7,5|9|10,5|12|13,5|15} m por 1 minuto; depois, só de novo em 1 hora."
+  },
+  "resourceful_drive": {
+   "nome": "Impulso engenhoso",
+   "r": "Só para droides de Classe III. O deslocamento aumenta 1,5 m, e você ganha proficiência com um blaster ou vibroarma."
+  },
+  "sentry": {
+   "nome": "Sentinela eletrônica",
+   "r": "Aprende Alarme e o conjura uma vez por descanso longo, com INT, sem wristpad nem pontos."
+  },
+  "shock_arm": {
+   "nome": "Braço de choque",
+   "r": "Só para droides de Classe II. Ataque desarmado com proficiência e +1,5 m de alcance: 1d6 de dano elétrico, com FOR ou INT."
+  },
+  "tool_integration": {
+   "nome": "Ferramenta integrada",
+   "r": "Uma ferramenta em que você é proficiente fica embutida no corpo."
+  },
+  "uncanniness_motivator": {
+   "nome": "Motivador de intuição",
+   "r": "Só para droides de Classe III. Uma vez por descanso, sem ação, soma 1d4 a um teste, ataque ou salvaguarda seu ou de alguém que você vê e que entende você, antes ou depois da rolagem."
+  },
+  "versatility_motivator": {
+   "nome": "Motivador de versatilidade",
+   "r": "Só para droides de Classe I. O deslocamento aumenta 1,5 m, e você passa a falar binário, além de entender."
+  },
+  "vocoder": {
+   "nome": "Vocoder",
+   "r": "Fala, lê e escreve {5 idiomas|10 idiomas|20 idiomas|40 idiomas|80 idiomas|todos os idiomas registrados}{, trocados com um droide de protocolo ou computador|, trocados com um droide de protocolo ou computador|, trocados com um droide de protocolo ou computador|, trocados com um droide de protocolo ou computador|, trocados com um droide de protocolo ou computador|}."
+  },
+  "berserker_defensive_augment": {
+   "nome": "Aprimoramento defensivo de berserker",
+   "r": "Pede 3 níveis de berserker. Aprende mais uma opção dos Instintos de Berserker."
+  },
+  "berserker_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de berserker",
+   "r": "Pede 3 níveis de berserker. O dano da Fúria aumenta 1, e um crítico rola mais um dado de dano da arma."
+  },
+  "consular_defensive_augment": {
+   "nome": "Aprimoramento defensivo de consular",
+   "r": "Pede 3 níveis de consular. Ao rolar iniciativa sem usos do Escudo da Força, recupera um."
+  },
+  "consular_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de consular",
+   "r": "Pede 3 níveis de consular. Aprende mais uma opção da Conjuração Fortalecida."
+  },
+  "engineer_defensive_augment": {
+   "nome": "Aprimoramento defensivo de engenheiro",
+   "r": "Pede 3 níveis de engenheiro. O item passa a aceitar Infundir Item, com o bônus certo para o tipo dele, e você ganha mais um uso da Aptidão Potente."
+  },
+  "engineer_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de engenheiro",
+   "r": "Pede 3 níveis de engenheiro. A Aptidão Potente também dá um dado a outra criatura a até 18 m que ouça você, sem gastar outro uso."
+  },
+  "fighter_defensive_augment": {
+   "nome": "Aprimoramento defensivo de guerreiro",
+   "r": "Pede 3 níveis de guerreiro. Retomar o Fôlego também dá PV temporários iguais aos PV recuperados."
+  },
+  "fighter_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de guerreiro",
+   "r": "Pede 3 níveis de guerreiro. Aprende mais uma manobra e ganha mais um dado de superioridade."
+  },
+  "guardian_defensive_augment": {
+   "nome": "Aprimoramento defensivo de guardião",
+   "r": "Pede 3 níveis de guardião. Aprende mais uma opção da Aura do Guardião, e as auras crescem 1,5 m."
+  },
+  "guardian_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de guardião",
+   "r": "Pede 3 níveis de guardião. O dado de dano do golpe focado e dos Golpes Fortalecidos Aprimorados sobe um tamanho (d8 para d10, d10 para d12)."
+  },
+  "monk_defensive_augment": {
+   "nome": "Aprimoramento defensivo de monge",
+   "r": "Pede 3 níveis de monge. Ganha mais uma opção dos Votos Monásticos."
+  },
+  "monk_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de monge",
+   "r": "Pede 3 níveis de monge. Um 1 no dano de ataque desarmado ou arma de monge é rolado de novo, e vale o novo."
+  },
+  "operative_defensive_augment": {
+   "nome": "Aprimoramento defensivo de operativo",
+   "r": "Pede 3 níveis de operativo. Aprende mais uma opção dos Truques de Operativo."
+  },
+  "operative_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de operativo",
+   "r": "Pede 3 níveis de operativo. O dado do Ataque Furtivo sobe um tamanho (d6 para d8, d8 para d10, d10 para d12)."
+  },
+  "scholar_defensive_augment": {
+   "nome": "Aprimoramento defensivo de erudito",
+   "r": "Pede 3 níveis de erudito. Aprende mais uma descoberta, que pode trocar a cada descanso longo."
+  },
+  "scholar_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de erudito",
+   "r": "Pede 3 níveis de erudito. Aprende mais uma manobra e ganha mais um dado de superioridade."
+  },
+  "scout_defensive_augment": {
+   "nome": "Aprimoramento defensivo de batedor",
+   "r": "Pede 3 níveis de batedor. Aprende mais uma Rotina de Batedor, e as rotinas crescem 1,5 m."
+  },
+  "scout_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de batedor",
+   "r": "Pede 3 níveis de batedor. O dano da Presa do Caçador vale mais uma vez por turno."
+  },
+  "sentinel_defensive_augment": {
+   "nome": "Aprimoramento defensivo de sentinela",
+   "r": "Pede 3 níveis de sentinela. Ganha mais um uso de manifestação dos Ideais do Sentinela."
+  },
+  "sentinel_offensive_augment": {
+   "nome": "Aprimoramento ofensivo de sentinela",
+   "r": "Pede 3 níveis de sentinela. Aprende mais um Ideal do Sentinela."
+  }
  }
 }
