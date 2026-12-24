@@ -32,6 +32,67 @@ function controleDoRecurso(recurso, u, left) {
       `</div>`;
   return ctl;
 }
+/* botões que só um recurso tem. Vale quando "se" deixa (ou sempre); sem usos fica desligado, menos nos que têm semUso */
+const BOTOES_DE_RECURSO = {
+  interv: [{ a: 'interv14', n: 'Pedir', t: 'Role d100: funciona se tirar até o seu nível de clérigo', se: ficha => ficha.sis === '2014' }],
+  pontos: [{ a: 'fonte', n: 'Converter', t: 'Fonte de Magia: pontos ↔ espaços', semUso: true }],
+  insp: [{ a: 'bidar', n: 'Dar a um aliado', t: 'Ação bônus: um aliado a até 18 m ganha o dado' }],
+  canal_c: [
+    { a: 'centelha', n: 'Centelha', t: 'Ação: cura ou dano a alguém a até 9 m', se: ficha => ficha.sis !== '2014' },
+    { a: 'expulsar', n: 'Expulsar', t: 'Ação: mortos-vivos a até 9 m fazem SAB' },
+    {
+      a: 'radiancia',
+      n: 'Radiância da Aurora',
+      t: 'Ação: quem você escolher a até 9 m faz CON ou sofre dano radiante',
+      se: ficha => ficha.sis !== '2014' && subclasseDe(ficha, 'clerigo') === 'luz'
+    }
+  ],
+  canal_p: [
+    {
+      a: 'sentido',
+      n: 'Sentido Divino',
+      t: 'Ação bônus: celestiais, corruptores e mortos-vivos a até 18 m',
+      se: ficha => ficha.sis !== '2014' && nivelNaClasse(ficha, 'paladino') >= 3
+    },
+    {
+      a: 'iranat',
+      n: 'Ira da Natureza',
+      t: 'Ação: alvos a até 4,5 m fazem FOR ou ficam contidos',
+      se: ficha => ficha.sis !== '2014' && subclasseDe(ficha, 'paladino') === 'ancioes'
+    },
+    {
+      a: 'abjurar',
+      n: 'Abjurar Inimigos',
+      t: 'Ação: SAB ou amedrontado por 1 minuto',
+      se: ficha => ficha.sis !== '2014' && ficha.classes.some(x => x.c === 'paladino' && +x.n >= 9)
+    }
+  ],
+  sentido: [{ a: 'sentido', n: 'Usar', t: 'Ação: celestiais, corruptores e mortos-vivos a até 18 m', se: ficha => ficha.sis === '2014' }]
+};
+/* Feitiçaria Inata liga e desliga */
+function botaoDaInataHTML(ficha, restam) {
+  const ligada = ficha.inataOn;
+  return (
+    `<button class="btn sm${ligada ? ' pri' : ''}" data-a="inata"${ligada || restam > 0 ? '' : ' disabled'}` +
+    ` title="1 minuto: +1 na CD e vantagem nos ataques das suas magias de feiticeiro">${ligada ? 'Ligada · desligar' : 'Ativar'}</button>`
+  );
+}
+function botoesDoRecursoHTML(ficha, recurso, restam) {
+  if (soLeitura) return botoesDeSubclasseHTML(ficha, recurso, restam);
+  const desliga = restam > 0 ? '' : ' disabled';
+  const dono = `data-r="${esc(recurso.id)}"${desliga}`;
+  const golpeAtordoante = (recurso.id === 'foco' || recurso.id === 'ki') && nivelNaClasse(ficha, 'monge') >= 5;
+  const proprios = (BOTOES_DE_RECURSO[recurso.id] || [])
+    .filter(b => !b.se || b.se(ficha))
+    .map(b => `<button class="btn sm" data-a="${b.a}"${b.semUso ? '' : desliga} title="${b.t}">${b.n}</button>`);
+  return (
+    (recurso.id === 'inata' && ficha.sis !== '2014' ? botaoDaInataHTML(ficha, restam) : '') +
+    (recargaDe(ficha, recurso) ? `<button class="btn sm" data-a="recupera" ${dono}>Recuperar</button>` : '') +
+    (golpeAtordoante ? `<button class="btn sm" data-a="atordoar" ${dono} title="Depois de acertar: CON ou atordoado">Golpe Atordoante</button>` : '') +
+    botoesDeSubclasseHTML(ficha, recurso, restam) +
+    proprios.join('')
+  );
+}
 function recursosHTML(ficha, c) {
   const recursos = recursosDaFicha(ficha, c),
     fora = soLeitura && ficha.id === ID_SO_LEITURA ? [] : Object.keys(ficha.rsx || {}).filter(k => ficha.rsx[k].off),
@@ -58,55 +119,7 @@ function recursosHTML(ficha, c) {
               ` data-r="${esc(recurso.id)}"${RECURSOS_DE_USAR[recurso.id] && left <= 0 ? ' disabled' : ''}>${esc(recurso.roll)}` +
               `</button>`
             : '') +
-          (recurso.id === 'interv' && ficha.sis === '2014' && !soLeitura
-            ? `<button class="btn sm" data-a="interv14"${left > 0 ? '' : ' disabled'}` +
-              ` title="Role d100: funciona se tirar até o seu nível de clérigo">Pedir</button>`
-            : '') +
-          (recurso.id === 'pontos' && !soLeitura ? `<button class="btn sm" data-a="fonte" title="Fonte de Magia: pontos ↔ espaços">Converter</button>` : '') +
-          (recurso.id === 'insp' && !soLeitura
-            ? `<button class="btn sm" data-a="bidar"${left > 0 ? '' : ' disabled'}` +
-              ` title="Ação bônus: um aliado a até 18 m ganha o dado">Dar a um aliado</button>`
-            : '') +
-          (recurso.id === 'inata' && ficha.sis !== '2014' && !soLeitura
-            ? `<button class="btn sm${ficha.inataOn ? ' pri' : ''}" data-a="inata"${ficha.inataOn || left > 0 ? '' : ' disabled'}` +
-              ` title="1 minuto: +1 na CD e vantagem nos ataques das suas magias de` +
-              ` feiticeiro">${ficha.inataOn ? 'Ligada · desligar' : 'Ativar'}</button>`
-            : '') +
-          (recargaDe(ficha, recurso) && !soLeitura
-            ? `<button class="btn sm" data-a="recupera" data-r="${esc(recurso.id)}"${left > 0 ? '' : ' disabled'}>Recuperar</button>`
-            : '') +
-          ((recurso.id === 'foco' || recurso.id === 'ki') && nivelNaClasse(ficha, 'monge') >= 5 && !soLeitura
-            ? `<button class="btn sm" data-a="atordoar" data-r="${recurso.id}"${left > 0 ? '' : ' disabled'}` +
-              ` title="Depois de acertar: CON ou atordoado">Golpe Atordoante</button>`
-            : '') +
-          botoesDeSubclasseHTML(ficha, recurso, left) +
-          (recurso.id === 'canal_c' && !soLeitura
-            ? (ficha.sis !== '2014'
-                ? `<button class="btn sm" data-a="centelha"${left > 0 ? '' : ' disabled'} title="Ação: cura ou dano a alguém a até 9 m">Centelha</button>`
-                : '') +
-              `<button class="btn sm" data-a="expulsar"${left > 0 ? '' : ' disabled'}` +
-              ` title="Ação: mortos-vivos a até 9 m fazem SAB">Expulsar</button>` +
-              (ficha.sis !== '2014' && subclasseDe(ficha, 'clerigo') === 'luz'
-                ? `<button class="btn sm" data-a="radiancia"${left > 0 ? '' : ' disabled'}` +
-                  ` title="Ação: quem você escolher a até 9 m faz CON ou sofre dano radiante">Radiância da Aurora</button>`
-                : '')
-            : '') +
-          (recurso.id === 'canal_p' && ficha.sis !== '2014' && nivelNaClasse(ficha, 'paladino') >= 3 && !soLeitura
-            ? `<button class="btn sm" data-a="sentido"${left > 0 ? '' : ' disabled'}` +
-              ` title="Ação bônus: celestiais, corruptores e mortos-vivos a até 18 m">Sentido Divino</button>`
-            : '') +
-          (recurso.id === 'canal_p' && ficha.sis !== '2014' && subclasseDe(ficha, 'paladino') === 'ancioes' && !soLeitura
-            ? `<button class="btn sm" data-a="iranat"${left > 0 ? '' : ' disabled'}` +
-              ` title="Ação: alvos a até 4,5 m fazem FOR ou ficam contidos">Ira da Natureza</button>`
-            : '') +
-          (recurso.id === 'sentido' && ficha.sis === '2014' && !soLeitura
-            ? `<button class="btn sm" data-a="sentido"${left > 0 ? '' : ' disabled'}` +
-              ` title="Ação: celestiais, corruptores e mortos-vivos a até 18 m">Usar</button>`
-            : '') +
-          (recurso.id === 'canal_p' && ficha.sis !== '2014' && ficha.classes.some(x => x.c === 'paladino' && +x.n >= 9) && !soLeitura
-            ? `<button class="btn sm" data-a="abjurar"${left > 0 ? '' : ' disabled'}` +
-              ` title="Ação: SAB ou amedrontado por 1 minuto">Abjurar Inimigos</button>`
-            : '') +
+          botoesDoRecursoHTML(ficha, recurso, left) +
           (recurso.ipw
             ? `<button class="btn sm" data-a="ipuse" data-v="${esc(recurso.ipw)}"${!recurso.max || left > 0 ? '' : ' disabled'}>Usar</button>`
             : '') +

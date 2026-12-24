@@ -227,11 +227,54 @@ function poeFichaNaTela(ficha, contas, h, alvoEl) {
     }
   }
 }
-/* aba Personagem */
-function abaPersonagemHTML(ficha, contas) {
-  let html = '';
-  html +=
-    `<div class="cols"><div class="grid"><div class="card"><h3>Retrato</h3>` +
+/* classe, nível e subclasse */
+function linhaDaClasseHTML(ficha, classe, i) {
+  return (
+    `<div class="cr"><div><label>Classe</label>` +
+    `<select data-cl="c" data-i="${i}" aria-label="Classe ${i + 1}">${opcoesDeClasse(ficha, classe.c)}</select></div>` +
+    `<div><label>Nível</label>` +
+    `<input type="number" min="1" max="20" inputmode="numeric" data-cl="n" data-i="${i}"` +
+    ` aria-label="Nível na classe ${i + 1}" value="${classe.n}"></div>` +
+    `<div><label>${termoDoModo('subclasse', ficha)}</label>` +
+    (+classe.n >= REGRAS_DND.subNv(classe.c, ficha.sis)
+      ? `<select data-cl="sk" data-i="${i}"` +
+        ` aria-label="${esc(termoDoModo('subclasse', ficha))} da classe ${i + 1}` +
+        `">${opcoesDeSubclasse(classe.c, classe.sk, ficha)}</select>` +
+        (classe.sk === 'custom'
+          ? `<input data-cl="sub" data-i="${i}" value="${esc(classe.sub || '')}" placeholder="Nome" style="margin-top:6px"` + ` aria-label="Nome da subclasse">`
+          : classe.sk && REGRAS_DND.subDe(classe)
+            ? `<div style="margin-top:4px">${seloHTML(REGRAS_DND.subDe(classe).pk)}</div>`
+            : '')
+      : `<div class="mute" style="min-height:44px;display:flex;align-items:center;font-size:14px">nível` + ` ${REGRAS_DND.subNv(classe.c, ficha.sis)}</div>`) +
+    `</div>` +
+    (i ? `<button class="x" data-a="rmclasse" data-v="${i}" aria-label="Remover classe">×</button>` : '<span></span>') +
+    `</div>`
+  );
+}
+/* edição e livros que aparecem nos catálogos */
+function regrasDaFichaHTML(ficha) {
+  return (
+    `<div class="card"><h3>Regras</h3>` +
+    (ehSw(ficha)
+      ? `<p style="margin:0"><b>SW5e</b> ` +
+        `<span class="mute">· regras do 5e (2014) com o conteúdo de Star Wars: espécies, classes, arquétipos, antecedentes,` +
+        ` talentos, poderes e equipamento</span></p>${swPacotesHTML(ficha.packs, 'fpack')}`
+      : ficha.sis === '2014'
+        ? `<p style="margin:0"><b>D&amp;D 5e (2014)</b> ` +
+          `<span class="mute">· raças, antecedentes, características e talentos da versão 2014</span>` +
+          `</p>${packChips(ficha.packs, '2014', 'fpack')}`
+        : `<div class="seg"><button data-a="fsis" data-v="2024" class="${ficha.sis === '2024' ? 'on' : ''}">D&amp;D 2024</button>` +
+          `<button data-a="fsis" data-v="hb" class="${ficha.sis === 'hb' ? 'on' : ''}">Homebrew</button></div>\n  ` +
+          (ficha.sis === '2024'
+            ? `${packChips(ficha.packs, '2024', 'fpack')}`
+            : `<p class="mute" style="font-size:14px;margin:10px 0 0">Todos os livros e as criações da <a href="#oficina">Oficina de Homebrew</a>.</p>`)) +
+    `\n  ` +
+    `<p class="mute" style="font-size:13px;margin:8px 0 0">Define o que aparece nos catálogos. O que já está na ficha` +
+    ` continua funcionando.</p></div>`
+  );
+}
+function retratoHTML(ficha) {
+  return (
     `<div class="row" style="gap:16px;align-items:center">` +
     (ficha.foto
       ? imagemDaFoto(ficha, 'width:120px;height:120px;border-radius:14px;object-fit:cover;border:1px solid var(--line)', '', 'Retrato de ' + esc(ficha.nome))
@@ -248,24 +291,19 @@ function abaPersonagemHTML(ficha, contas) {
     `</p><p class="mute" style="font-size:13px;margin:6px 0 0">` +
     (ficha.tokImg ? 'No mapa, o token usa uma imagem própria.' : 'No mapa, o retrato também vira o token.') +
     ` ` +
-    `<button class="lnk" data-a="oftok">Editar o token na Oficina →</button></p>` +
-    `</div>${temaHTML(ficha)}${compartilharHTML(ficha)}<div class="card"><h3>Regras</h3>` +
-    (ehSw(ficha)
-      ? `<p style="margin:0"><b>SW5e</b> ` +
-        `<span class="mute">· regras do 5e (2014) com o conteúdo de Star Wars: espécies, classes, arquétipos, antecedentes,` +
-        ` talentos, poderes e equipamento</span></p>${swPacotesHTML(ficha.packs, 'fpack')}`
-      : ficha.sis === '2014'
-        ? `<p style="margin:0"><b>D&amp;D 5e (2014)</b> ` +
-          `<span class="mute">· raças, antecedentes, características e talentos da versão 2014</span>` +
-          `</p>${packChips(ficha.packs, '2014', 'fpack')}`
-        : `<div class="seg"><button data-a="fsis" data-v="2024" class="${ficha.sis === '2024' ? 'on' : ''}">D&amp;D 2024</button>` +
-          `<button data-a="fsis" data-v="hb" class="${ficha.sis === 'hb' ? 'on' : ''}">Homebrew</button></div>\n  ` +
-          (ficha.sis === '2024'
-            ? `${packChips(ficha.packs, '2024', 'fpack')}`
-            : `<p class="mute" style="font-size:14px;margin:10px 0 0">Todos os livros e as criações da <a href="#oficina">Oficina de Homebrew</a>.</p>`)) +
-    `\n  ` +
-    `<p class="mute" style="font-size:13px;margin:8px 0 0">Define o que aparece nos catálogos. O que já está na ficha` +
-    ` continua funcionando.</p></div>\n  <div class="card"><h3>Identidade</h3><div class="mini">\n  ` +
+    `<button class="lnk" data-a="oftok">Editar o token na Oficina →</button></p>`
+  );
+}
+/* aba Personagem */
+function abaPersonagemHTML(ficha, contas) {
+  let html = '';
+  html +=
+    `<div class="cols"><div class="grid"><div class="card"><h3>Retrato</h3>` +
+    retratoHTML(ficha) +
+    `</div>` +
+    `${temaHTML(ficha)}${compartilharHTML(ficha)}` +
+    regrasDaFichaHTML(ficha) +
+    `\n  <div class="card"><h3>Identidade</h3><div class="mini">\n  ` +
     `<div><label for="p-n">Nome</label><input id="p-n" data-f="nome" data-h value="${esc(ficha.nome)}"></div>\n  ` +
     `<div><label for="p-j">Jogador</label><input id="p-j" data-f="jogador" value="${esc(ficha.jogador)}"></div>\n  ` +
     `<div><label for="p-e">Espécie</label>` +
@@ -293,35 +331,11 @@ function abaPersonagemHTML(ficha, contas) {
           `<p style="margin:6px 0 0;font-size:15px">${esc(d[3])}. Símbolo: ${esc(d[4])}.</p>` +
           `<p class="mute" style="margin:6px 0 0;font-size:14px">Ensinamentos: ${esc(d[5])}</p></div>`)(window.DEUSES[ficha.deus])
       : '') +
-    `</div>\n  <div class="card">` +
+    `</div>` +
+    `\n  <div class="card">` +
     `<h3>Classes e nível ` +
     `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">nível ${contas.lvl}</span></h3>` +
-    ficha.classes
-      .map(
-        (classe, i) =>
-          `<div class="cr"><div><label>Classe</label>` +
-          `<select data-cl="c" data-i="${i}" aria-label="Classe ${i + 1}">${opcoesDeClasse(ficha, classe.c)}</select></div>` +
-          `<div><label>Nível</label>` +
-          `<input type="number" min="1" max="20" inputmode="numeric" data-cl="n" data-i="${i}"` +
-          ` aria-label="Nível na classe ${i + 1}" value="${classe.n}"></div>` +
-          `<div><label>${termoDoModo('subclasse', ficha)}</label>` +
-          (+classe.n >= REGRAS_DND.subNv(classe.c, ficha.sis)
-            ? `<select data-cl="sk" data-i="${i}"` +
-              ` aria-label="${esc(termoDoModo('subclasse', ficha))} da classe ${i + 1}` +
-              `">${opcoesDeSubclasse(classe.c, classe.sk, ficha)}</select>` +
-              (classe.sk === 'custom'
-                ? `<input data-cl="sub" data-i="${i}" value="${esc(classe.sub || '')}" placeholder="Nome" style="margin-top:6px"` +
-                  ` aria-label="Nome da subclasse">`
-                : classe.sk && REGRAS_DND.subDe(classe)
-                  ? `<div style="margin-top:4px">${seloHTML(REGRAS_DND.subDe(classe).pk)}</div>`
-                  : '')
-            : `<div class="mute" style="min-height:44px;display:flex;align-items:center;font-size:14px">nível` +
-              ` ${REGRAS_DND.subNv(classe.c, ficha.sis)}</div>`) +
-          `</div>` +
-          (i ? `<button class="x" data-a="rmclasse" data-v="${i}" aria-label="Remover classe">×</button>` : '<span></span>') +
-          `</div>`
-      )
-      .join('') +
+    ficha.classes.map((classe, i) => linhaDaClasseHTML(ficha, classe, i)).join('') +
     `\n  <div class="row" style="gap:8px;flex-wrap:wrap">` +
     (contas.lvl < nivelMaximo(ficha) ? '<button class="btn sm pri" data-a="lvl">⬆ Subir de nível</button>' : '') +
     (contas.lvl > 1 ? '<button class="btn sm ghost" data-a="lvldesce">⬇ Descer de nível</button>' : '') +
@@ -333,79 +347,16 @@ function abaPersonagemHTML(ficha, contas) {
     `</div>\n  ` +
     `<p class="mute" style="font-size:14px;margin-bottom:0">Use “Subir” e “Descer de nível” para o fluxo completo (PV,` +
     ` subclasse, aumentos de atributo, talentos). Editar o nível aqui só corrige números. Salvaguardas vêm da primeira` +
-    ` classe.</p></div>\n  </div>\n  <div class="grid">` +
+    ` classe.</p></div>` +
+    `\n  </div>\n  <div class="grid">` +
     (especieDe(ficha).nota ? `<div class="info">Espécie: ${esc(especieDe(ficha).nota)}.</div>` : '') +
     `\n\n  <div class="row"><button class="btn" data-a="exportar">Exportar ficha</button>` +
     `<button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button></div></div></div>`;
   return html;
 }
-/* aba Inventário */
-function abaInventarioHTML(ficha, contas) {
-  let html = '';
-  const peso = pesoDoInventario(ficha),
-    cap = capacidadeDeCarga(ficha, contas),
-    ns = itensSintonizados(ficha);
-  html +=
-    `<div class="cols"><div class="grid"><div class="card">` +
-    `<h3 class="row" style="justify-content:space-between;gap:8px">Inventário` +
-    `<button class="btn sm" data-a="ljabre">💰 Loja</button></h3>\n  <div class="mini" style="margin-bottom:12px">` +
-    `<div><small class="mute" style="font-weight:700">Carga</small>` +
-    `<div class="hpbar" style="margin:6px 0">` +
-    `<i style="width:${Math.min(100, (peso / cap) * 100)}%;background:${peso > cap ? 'var(--acc)' : 'var(--sup)'}"></i>` +
-    `</div>` +
-    `<b>${String(Math.round(peso * 10) / 10).replace('.', ',')} / ${String(Math.round(cap * 10) / 10).replace('.', ',')} kg` +
-    `</b><details class="pvmax" style="margin-top:4px" ${cargaAberta ? 'open' : ''} data-cg>` +
-    `<summary>Ajustar capacidade</summary><div class="grid" style="gap:8px;margin-top:6px">` +
-    `<div><label for="cg-m">Tamanho para carga</label><select id="cg-m" data-f="carga.mult" data-num data-r>` +
-    [
-      [0.5, 'Minúsculo (×½)'],
-      [1, 'Pequeno ou Médio (×1)'],
-      [2, 'Grande ou Poderoso (×2)'],
-      [4, 'Enorme (×4)'],
-      [8, 'Imenso (×8)']
-    ]
-      .map(([v, n]) => `<option value="${v}"${(+(ficha.carga || {}).mult || 1) === v ? ' selected' : ''}>${n}</option>`)
-      .join('') +
-    `</select></div><div><label for="cg-e">Bônus em kg (itens, bênçãos…)</label>` +
-    `<input id="cg-e" type="number" step="0.5" inputmode="decimal" data-f="carga.extra" data-num data-r` +
-    ` value="${+(ficha.carga || {}).extra || 0}"></div>` +
-    `<p class="mute" style="font-size:13px;margin:0">Base: FOR ${contas.at.for} × 7,5 kg. Use “Poderoso” para traços como` +
-    ` Constituição Poderosa.</p></div></details></div><div><small class="mute" style="font-weight:700">Sintonização</small>` +
-    `<div style="font-family:var(--ff);font-size:26px;color:${ns > 3 ? 'var(--acc)' : 'inherit'}">${ns}/3</div></div>` +
-    `</div>\n  <div class="seg" style="margin:4px 0 12px" role="group" aria-label="Organização do inventário">` +
-    `<button data-a="invmodo" data-v="auto" class="${ficha.invModo !== 'manual' ? 'on' : ''}">Automático</button>` +
-    `<button data-a="invmodo" data-v="manual" class="${ficha.invModo === 'manual' ? 'on' : ''}">Meus grupos</button>` +
-    `</div>\n  ` +
-    (ficha.invModo === 'manual'
-      ? `${invocacaoManualHTML(ficha, contas)}<div class="row" style="gap:8px;margin:12px 0 8px">` +
-        `<button class="btn sm" data-a="invgnovo">+ Novo grupo</button></div>` +
-        `<label for="eq-add">Adicionar arma, armadura ou escudo</label>`
-      : '<h4 style="margin:4px 0 6px">Armas, armaduras e escudos</h4>' + equipamentoRowsHTML(ficha, contas)) +
-    `\n  ${ehSw(ficha) ? swEquipAdicionaHTML(ficha) : ''}` +
-    `<div class="expr" style="margin:8px 0 4px${ehSw(ficha) ? ';display:none' : ''}">` +
-    `<select id="${ehSw(ficha) ? 'eq-add-dnd' : 'eq-add'}" aria-label="Escolher arma, armadura ou escudo">` +
-    `<optgroup label="Armas">` +
-    ARMAS_DND.map((x, i) => `<option value="w${i}">${x[0]} (${x[1]})</option>`).join('') +
-    `<option value="wcustom">Arma personalizada…</option></optgroup>` +
-    (() => {
-      // as da Oficina do SW5e entram pela lista do SW5e (swEquipAdicionaHTML), não aqui
-      const W = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'arma' && !ehCriacaoSw(h)),
-        E = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e' && !ehCriacaoSw(h));
-      return W.length || E.length
-        ? `<optgroup label="Homebrew (Oficina)">` +
-            W.map(h => `<option value="h${esc(h.id)}">⚔ ${esc(h.nome || 'Arma')} (${esc(h.dado || '')})</option>`).join('') +
-            E.map(h => `<option value="E${esc(h.id)}">🛡 ${esc(h.nome || 'Escudo')} (+${+h.ca || 2} CA)</option>`).join('') +
-            `</optgroup>`
-        : '';
-    })() +
-    `<optgroup label="Armaduras">` +
-    armaduraDoModo(ficha)
-      .filter(([k]) => k !== 'nenhuma')
-      .map(([k, v]) => `<option value="a${k}">${v[0]} (CA ${v[1]})</option>`)
-      .join('') +
-    `</optgroup><optgroup label="Escudos"><option value="e">Escudo (+2 CA)</option></optgroup></select>` +
-    `<button class="btn" data-a="eqadd">Adicionar</button></div>\n  </div>` +
-    (ficha.invModo === 'manual' ? '' : `<div class="card"><h3>Mochila e outros itens</h3>${invocacaoAutoHTML(ficha)}</div>`) +
+/* loja, catálogo e item personalizado */
+function adicionarItensHTML(ficha) {
+  return (
     `\n  <div class="card"><h3>Adicionar itens</h3>` +
     `<button class="btn pri lj-abre" data-a="ljabre"` +
     ` style="width:100%;min-height:52px;font-size:16px;margin-bottom:12px">💰 Abrir a loja</button><details>` +
@@ -442,8 +393,94 @@ function abaInventarioHTML(ficha, contas) {
     `<input id="ic-n" placeholder="Nome" aria-label="Nome do item">` +
     `<input id="ic-q" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantidade">` +
     `<input id="ic-kg" type="number" min="0" step="0.1" placeholder="kg" inputmode="decimal" aria-label="Peso em kg">` +
-    `<button class="btn pri" data-a="itcustom" style="padding:0" aria-label="Adicionar item">+</button></div></div></div>` +
-    `</div>\n  <div class="grid"><div class="card"><h3>${ehSw(ficha) ? 'Créditos' : 'Moedas'}</h3><div class="mini">` +
+    `<button class="btn pri" data-a="itcustom" style="padding:0" aria-label="Adicionar item">+</button></div></div></div>`
+  );
+}
+/* armas, criações da Oficina, armaduras e escudo para escolher */
+function opcoesDeEquipamentoHTML(ficha) {
+  return (
+    `<optgroup label="Armas">` +
+    ARMAS_DND.map((x, i) => `<option value="w${i}">${x[0]} (${x[1]})</option>`).join('') +
+    `<option value="wcustom">Arma personalizada…</option></optgroup>` +
+    (() => {
+      // as da Oficina do SW5e entram pela lista do SW5e (swEquipAdicionaHTML), não aqui
+      const W = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'arma' && !ehCriacaoSw(h)),
+        E = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e' && !ehCriacaoSw(h));
+      return W.length || E.length
+        ? `<optgroup label="Homebrew (Oficina)">` +
+            W.map(h => `<option value="h${esc(h.id)}">⚔ ${esc(h.nome || 'Arma')} (${esc(h.dado || '')})</option>`).join('') +
+            E.map(h => `<option value="E${esc(h.id)}">🛡 ${esc(h.nome || 'Escudo')} (+${+h.ca || 2} CA)</option>`).join('') +
+            `</optgroup>`
+        : '';
+    })() +
+    `<optgroup label="Armaduras">` +
+    armaduraDoModo(ficha)
+      .filter(([k]) => k !== 'nenhuma')
+      .map(([k, v]) => `<option value="a${k}">${v[0]} (CA ${v[1]})</option>`)
+      .join('') +
+    `</optgroup><optgroup label="Escudos"><option value="e">Escudo (+2 CA)</option></optgroup></select>`
+  );
+}
+/* peso carregado, limite e o ajuste do limite */
+function cargaDoInventarioHTML(ficha, contas, peso, cap) {
+  return (
+    `<div><small class="mute" style="font-weight:700">Carga</small>` +
+    `<div class="hpbar" style="margin:6px 0">` +
+    `<i style="width:${Math.min(100, (peso / cap) * 100)}%;background:${peso > cap ? 'var(--acc)' : 'var(--sup)'}"></i>` +
+    `</div>` +
+    `<b>${String(Math.round(peso * 10) / 10).replace('.', ',')} / ${String(Math.round(cap * 10) / 10).replace('.', ',')} kg` +
+    `</b><details class="pvmax" style="margin-top:4px" ${cargaAberta ? 'open' : ''} data-cg>` +
+    `<summary>Ajustar capacidade</summary><div class="grid" style="gap:8px;margin-top:6px">` +
+    `<div><label for="cg-m">Tamanho para carga</label><select id="cg-m" data-f="carga.mult" data-num data-r>` +
+    [
+      [0.5, 'Minúsculo (×½)'],
+      [1, 'Pequeno ou Médio (×1)'],
+      [2, 'Grande ou Poderoso (×2)'],
+      [4, 'Enorme (×4)'],
+      [8, 'Imenso (×8)']
+    ]
+      .map(([v, n]) => `<option value="${v}"${(+(ficha.carga || {}).mult || 1) === v ? ' selected' : ''}>${n}</option>`)
+      .join('') +
+    `</select></div><div><label for="cg-e">Bônus em kg (itens, bênçãos…)</label>` +
+    `<input id="cg-e" type="number" step="0.5" inputmode="decimal" data-f="carga.extra" data-num data-r` +
+    ` value="${+(ficha.carga || {}).extra || 0}"></div>` +
+    `<p class="mute" style="font-size:13px;margin:0">Base: FOR ${contas.at.for} × 7,5 kg. Use “Poderoso” para traços como` +
+    ` Constituição Poderosa.</p></div></details></div>`
+  );
+}
+/* aba Inventário */
+function abaInventarioHTML(ficha, contas) {
+  let html = '';
+  const peso = pesoDoInventario(ficha),
+    cap = capacidadeDeCarga(ficha, contas),
+    ns = itensSintonizados(ficha);
+  html +=
+    `<div class="cols"><div class="grid"><div class="card">` +
+    `<h3 class="row" style="justify-content:space-between;gap:8px">Inventário` +
+    `<button class="btn sm" data-a="ljabre">💰 Loja</button></h3>\n  ` +
+    `<div class="mini" style="margin-bottom:12px">` +
+    cargaDoInventarioHTML(ficha, contas, peso, cap) +
+    `<div><small class="mute" style="font-weight:700">Sintonização</small>` +
+    `<div style="font-family:var(--ff);font-size:26px;color:${ns > 3 ? 'var(--acc)' : 'inherit'}">${ns}/3</div></div>` +
+    `</div>` +
+    `\n  <div class="seg" style="margin:4px 0 12px" role="group" aria-label="Organização do inventário">` +
+    `<button data-a="invmodo" data-v="auto" class="${ficha.invModo !== 'manual' ? 'on' : ''}">Automático</button>` +
+    `<button data-a="invmodo" data-v="manual" class="${ficha.invModo === 'manual' ? 'on' : ''}">Meus grupos</button>` +
+    `</div>\n  ` +
+    (ficha.invModo === 'manual'
+      ? `${invocacaoManualHTML(ficha, contas)}<div class="row" style="gap:8px;margin:12px 0 8px">` +
+        `<button class="btn sm" data-a="invgnovo">+ Novo grupo</button></div>` +
+        `<label for="eq-add">Adicionar arma, armadura ou escudo</label>`
+      : '<h4 style="margin:4px 0 6px">Armas, armaduras e escudos</h4>' + equipamentoRowsHTML(ficha, contas)) +
+    `\n  ${ehSw(ficha) ? swEquipAdicionaHTML(ficha) : ''}` +
+    `<div class="expr" style="margin:8px 0 4px${ehSw(ficha) ? ';display:none' : ''}">` +
+    `<select id="${ehSw(ficha) ? 'eq-add-dnd' : 'eq-add'}" aria-label="Escolher arma, armadura ou escudo">` +
+    opcoesDeEquipamentoHTML(ficha) +
+    `<button class="btn" data-a="eqadd">Adicionar</button></div>\n  </div>` +
+    (ficha.invModo === 'manual' ? '' : `<div class="card"><h3>Mochila e outros itens</h3>${invocacaoAutoHTML(ficha)}</div>`) +
+    adicionarItensHTML(ficha) +
+    `</div>` +
+    `\n  <div class="grid"><div class="card"><h3>${ehSw(ficha) ? 'Créditos' : 'Moedas'}</h3><div class="mini">` +
     (ehSw(ficha)
       ? [['po', 'Créditos (cr)']]
       : [
@@ -460,7 +497,8 @@ function abaInventarioHTML(ficha, contas) {
           `</div>`
       )
       .join('') +
-    `</div></div>\n  <div class="card"><h3>Outras anotações de equipamento</h3>` +
+    `</div></div>` +
+    `\n  <div class="card"><h3>Outras anotações de equipamento</h3>` +
     `<textarea data-f="equip" aria-label="Equipamento">${esc(ficha.equip)}</textarea>` +
     `<p class="mute dica" style="font-size:13px;margin:6px 0 0">No Inventário você adiciona e edita armas, armaduras e` +
     ` escudos, escolhe a armadura vestida, o escudo e as armas ativas. Em “Meus grupos”, organize tudo em grupos e` +

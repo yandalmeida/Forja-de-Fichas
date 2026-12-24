@@ -86,6 +86,58 @@ function masmorraStressMod(f, c) {
   MASMORRAS_CRUEIS.cond.slice(1).forEach(([k]) => (t += MASMORRAS_CRUEIS.mod[m.c[k] ?? 2]));
   return t;
 }
+function conteineresDaMasmorraHTML(masmorra, cont) {
+  return (
+    `\n <h4 style="margin:14px 0 6px">Inventário por contêineres</h4><div class="mini">` +
+    `<div class="stat"><small>Contêineres</small><b>${cont}</b></div>` +
+    `<div class="stat"><small>Espaços</small><b>${cont * 3}</b></div><div><label for="mc-us">Espaços usados</label>` +
+    `<input id="mc-us" type="number" inputmode="numeric" min="0" value="${+masmorra.usados || 0}" data-mcus></div></div>\n ` +
+    ((+masmorra.usados || 0) > cont * 3
+      ? `<p style="color:var(--acc);font-size:14px;margin:6px 0 0">Sobrecarregado: desvantagem em todos os testes, metade do` +
+        ` deslocamento e fome, sede e fadiga em dobro.</p>`
+      : `<p class="mute" style="font-size:13px;margin:6px 0 0">Item minúsculo 1/5, pequeno 1, médio 2, grande 3 espaços. Caixa` +
+        ` de ração, odre e bolsa de moedas são grátis.</p>`)
+  );
+}
+function feridasDaMasmorraHTML(masmorra) {
+  return (
+    `<h4 style="margin:14px 0 6px">Feridas persistentes</h4>` +
+    (masmorra.fer
+      .map(
+        (w, i) =>
+          `<div class="wp">` +
+          `<div><b>${MASMORRAS_CRUEIS.fer[w.a][0]}</b> ` +
+          `<span class="mute" style="font-size:13px">${MASMORRAS_CRUEIS.sev[w.s]}${w.t ? ' · tratada' : ''}</span>` +
+          `<small class="mute">` +
+          (ferramentaPen(w) ? '−' + ferramentaPen(w) + ' ' + SIGLA_DO_ATRIBUTO[MASMORRAS_CRUEIS.fer[w.a][1]] : 'sem penalidade') +
+          ` · cicatriza com CON CD ${10 + 5 * w.s}</small></div><div class="row" style="gap:6px">` +
+          (w.t ? '' : `<button class="btn sm" data-a="mcfertrat" data-v="${i}">Tratar</button>`) +
+          `<button class="btn sm" data-a="mcfercic" data-v="${i}">Cicatrizar</button></div></div>`
+      )
+      .join('') || '<p class="mute" style="margin:0">Nenhuma.</p>') +
+    `\n <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-a="mcfer">Rolar ferida (d6)</button>` +
+    `<button class="btn sm" data-a="mcles">Lesão permanente (d10)</button></div>`
+  );
+}
+function aflicoesDaMasmorraHTML(contas, masmorra) {
+  return (
+    `<h4 style="margin:14px 0 6px">Aflições <span class="mute" style="font-size:14px">${masmorra.afl.length}/3</span></h4>` +
+    (masmorra.afl
+      .map((n, i) => {
+        const a = MASMORRAS_CRUEIS.afl.find(x => x[1] === n);
+        return (
+          `<div class="wp"><div><b>${esc(n)}</b><small class="mute">` +
+          Object.entries(a[2])
+            .map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + SIGLA_DO_ATRIBUTO[k])
+            .join(', ') +
+          `</small></div><button class="btn sm" data-a="mcafldel" data-v="${i}">Curar</button></div>`
+        );
+      })
+      .join('') || '<p class="mute" style="margin:0">Nenhuma.</p>') +
+    `\n <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-a="mcafl">Rolar aflição (d100)</button>` +
+    `<button class="btn sm" data-a="mccura">Tentar remover (${MASMORRAS_CRUEIS.custo[Math.min(20, contas.lvl) - 1]} po)`
+  );
+}
 function masmorraHTML(ficha, contas) {
   if (!masmorrasLigado(ficha)) return '';
   const masmorra = masmorraDe(ficha),
@@ -106,7 +158,8 @@ function masmorraHTML(ficha, contas) {
     `<button class="btn sm" data-a="mcteste">Teste de estresse</button></div>\n ` +
     `<p class="mute" style="font-size:13px;margin:6px 0 0">Ganhos somam o modificador das condições` +
     ` (${sm >= 0 ? '+' : ''}${sm}). Ao passar de 100, 150 e 175 após um descanso longo, ganhe uma Aflição; em 200, qualquer` +
-    ` acerto é fatal.</p>\n <h4 style="margin:14px 0 6px">Condições</h4>` +
+    ` acerto é fatal.</p>\n ` +
+    `<h4 style="margin:14px 0 6px">Condições</h4>` +
     `<div class="mini" style="grid-template-columns:repeat(2,minmax(0,1fr))">` +
     `<div class="stat"><small>Saúde (automática)</small>` +
     `<b style="font-size:15px">${MASMORRAS_CRUEIS.cond[0][2][masmorraSaude(ficha, contas)]}</b></div>` +
@@ -124,51 +177,15 @@ function masmorraHTML(ficha, contas) {
       )
       .join('') +
     `</div>\n ` +
-    `<h4 style="margin:14px 0 6px">Aflições <span class="mute" style="font-size:14px">${masmorra.afl.length}/3</span></h4>` +
-    (masmorra.afl
-      .map((n, i) => {
-        const a = MASMORRAS_CRUEIS.afl.find(x => x[1] === n);
-        return (
-          `<div class="wp"><div><b>${esc(n)}</b><small class="mute">` +
-          Object.entries(a[2])
-            .map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + SIGLA_DO_ATRIBUTO[k])
-            .join(', ') +
-          `</small></div><button class="btn sm" data-a="mcafldel" data-v="${i}">Curar</button></div>`
-        );
-      })
-      .join('') || '<p class="mute" style="margin:0">Nenhuma.</p>') +
-    `\n <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-a="mcafl">Rolar aflição (d100)</button>` +
-    `<button class="btn sm" data-a="mccura">Tentar remover (${MASMORRAS_CRUEIS.custo[Math.min(20, contas.lvl) - 1]} po)` +
-    `</button></div>\n <h4 style="margin:14px 0 6px">Feridas persistentes</h4>` +
-    (masmorra.fer
-      .map(
-        (w, i) =>
-          `<div class="wp">` +
-          `<div><b>${MASMORRAS_CRUEIS.fer[w.a][0]}</b> ` +
-          `<span class="mute" style="font-size:13px">${MASMORRAS_CRUEIS.sev[w.s]}${w.t ? ' · tratada' : ''}</span>` +
-          `<small class="mute">` +
-          (ferramentaPen(w) ? '−' + ferramentaPen(w) + ' ' + SIGLA_DO_ATRIBUTO[MASMORRAS_CRUEIS.fer[w.a][1]] : 'sem penalidade') +
-          ` · cicatriza com CON CD ${10 + 5 * w.s}</small></div><div class="row" style="gap:6px">` +
-          (w.t ? '' : `<button class="btn sm" data-a="mcfertrat" data-v="${i}">Tratar</button>`) +
-          `<button class="btn sm" data-a="mcfercic" data-v="${i}">Cicatrizar</button></div></div>`
-      )
-      .join('') || '<p class="mute" style="margin:0">Nenhuma.</p>') +
-    `\n <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-a="mcfer">Rolar ferida (d6)</button>` +
-    `<button class="btn sm" data-a="mcles">Lesão permanente (d10)</button></div>` +
+    aflicoesDaMasmorraHTML(contas, masmorra) +
+    `</button></div>\n ` +
+    feridasDaMasmorraHTML(masmorra) +
     (masmorra.les.length
       ? `<p style="margin:8px 0 0;font-size:14px"><b>Lesões:</b> ` +
         masmorra.les.map((x, i) => `${esc(x)} <button class="btn sm" data-a="mclesdel" data-v="${i}" aria-label="Remover lesão">✕</button>`).join(' ') +
         `</p>`
       : '') +
-    `\n <h4 style="margin:14px 0 6px">Inventário por contêineres</h4><div class="mini">` +
-    `<div class="stat"><small>Contêineres</small><b>${cont}</b></div>` +
-    `<div class="stat"><small>Espaços</small><b>${cont * 3}</b></div><div><label for="mc-us">Espaços usados</label>` +
-    `<input id="mc-us" type="number" inputmode="numeric" min="0" value="${+masmorra.usados || 0}" data-mcus></div></div>\n ` +
-    ((+masmorra.usados || 0) > cont * 3
-      ? `<p style="color:var(--acc);font-size:14px;margin:6px 0 0">Sobrecarregado: desvantagem em todos os testes, metade do` +
-        ` deslocamento e fome, sede e fadiga em dobro.</p>`
-      : `<p class="mute" style="font-size:13px;margin:6px 0 0">Item minúsculo 1/5, pequeno 1, médio 2, grande 3 espaços. Caixa` +
-        ` de ração, odre e bolsa de moedas são grátis.</p>`) +
+    conteineresDaMasmorraHTML(masmorra, cont) +
     `\n <h4 style="margin:14px 0 6px">Defesa ativa</h4><div class="expr">` +
     `<input id="mc-atk" type="number" inputmode="numeric" placeholder="Bônus de ataque do inimigo"` +
     ` aria-label="Bônus de ataque do inimigo"><button class="btn" data-a="mcdef">Rolar defesa</button></div>` +

@@ -700,6 +700,49 @@ function mesaVaiLista() {
   if (location.hash === '#sessoes') desenhaListaDeMesas();
   else location.hash = 'sessoes';
 }
+function botoesDasAbasHTML() {
+  return (
+    `<button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${abaDaSessao === 'mesa'}"` +
+    ` class="${abaDaSessao === 'mesa' ? 'on' : ''}">Mesa</button>` +
+    `<button role="tab" data-a="sesaba" data-v="mapa" aria-selected="${abaDaSessao === 'mapa'}"` +
+    ` class="${abaDaSessao === 'mapa' ? 'on' : ''}">Mapa</button>` +
+    `<button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${abaDaSessao === 'imagens'}"` +
+    ` class="${abaDaSessao === 'imagens' ? 'on' : ''}">Imagens` +
+    (mesaImagemNovas ? ` <span class="badge">${mesaImagemNovas}</span>` : '') +
+    `</button>` +
+    `<button role="tab" data-a="sesaba" data-v="diario" aria-selected="${abaDaSessao === 'diario'}"` +
+    ` class="${abaDaSessao === 'diario' ? 'on' : ''}">Diário</button>` +
+    `<button role="tab" data-a="sesaba" data-v="regras" aria-selected="${abaDaSessao === 'regras'}"` +
+    ` class="${abaDaSessao === 'regras' ? 'on' : ''}">Regras</button></div>\n `
+  );
+}
+/* no mapa, uma linha só com o essencial; nas outras abas, o cartão com o personagem escolhido */
+function topoDaMesaHTML(minhas, eu, ddM, meuNome, compacto) {
+  return compacto
+    ? `<div class="card sescomp">` +
+        `<a class="btn sm ghost" href="#sessoes" aria-label="Voltar para as sessões" title="Voltar para as sessões"` +
+        ` style="padding:0 10px">←</a><div style="min-width:0;flex:1"><div class="sn">${esc(SESSAO.nome)}</div>` +
+        `<div class="sc">Código <b>${esc(SESSAO.id)}</b>` +
+        `<span>${meuNome ? ' · ' + esc(meuNome) : ''}${SESSAO.souMestre ? ' · mestre' : ''}</span></div></div>` +
+        `<button class="btn sm pri" data-a="sescopia" title="Copiar convite" aria-label="Copiar convite">🔗` +
+        `<span class="frx"> Convite</span></button>` +
+        `<button class="btn sm ghost" data-a="sessair"` +
+        ` title="Fecha a mesa nesta tela. Você continua membro.">Sair</button>${ddM}` +
+        `<button class="btn sm ghost" data-a="sestopo" aria-label="Mostrar detalhes da mesa"` +
+        ` title="Mostrar detalhes (trocar personagem)">▾</button></div>`
+    : `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">` +
+        `<div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SESSAO.nome)}</h3>` +
+        `<p class="mute" style="margin:4px 0 0;font-size:14px">Código: ` +
+        `<b style="letter-spacing:2px;color:var(--ink)">${esc(SESSAO.id)}</b>${SESSAO.souMestre ? ' · você é o mestre' : ''}` +
+        `</p></div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button>` +
+        `<button class="btn sm ghost" data-a="sessair"` +
+        ` title="Fecha a mesa nesta tela. Você continua membro e volta pela lista de sessões.">Sair</button>${ddM}` +
+        (abaDaSessao === 'mapa' ? '<button class="btn sm ghost" data-a="sestopo" aria-label="Recolher" title="Recolher">▴</button>' : '') +
+        `</div></div>\n  <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label>` +
+        `<select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>` +
+        minhas.map(f => `<option value="${esc(f.id)}"${f.id === eu.ficha_id ? ' selected' : ''}>${esc(f.nome || 'Sem nome')}</option>`).join('') +
+        `</select></div></div></div>`;
+}
 function desenhaMesa(soft) {
   const el = $('#v-sessao');
   if (view === 'sessoes') {
@@ -746,43 +789,9 @@ function desenhaMesa(soft) {
   const compacto = abaDaSessao === 'mapa' && !MAPA.topoAb;
   el.innerHTML =
     `${compacto ? '' : topo}` +
-    (compacto
-      ? `<div class="card sescomp">` +
-        `<a class="btn sm ghost" href="#sessoes" aria-label="Voltar para as sessões" title="Voltar para as sessões"` +
-        ` style="padding:0 10px">←</a><div style="min-width:0;flex:1"><div class="sn">${esc(SESSAO.nome)}</div>` +
-        `<div class="sc">Código <b>${esc(SESSAO.id)}</b>` +
-        `<span>${meuNome ? ' · ' + esc(meuNome) : ''}${SESSAO.souMestre ? ' · mestre' : ''}</span></div></div>` +
-        `<button class="btn sm pri" data-a="sescopia" title="Copiar convite" aria-label="Copiar convite">🔗` +
-        `<span class="frx"> Convite</span></button>` +
-        `<button class="btn sm ghost" data-a="sessair"` +
-        ` title="Fecha a mesa nesta tela. Você continua membro.">Sair</button>${ddM}` +
-        `<button class="btn sm ghost" data-a="sestopo" aria-label="Mostrar detalhes da mesa"` +
-        ` title="Mostrar detalhes (trocar personagem)">▾</button></div>`
-      : `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">` +
-        `<div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SESSAO.nome)}</h3>` +
-        `<p class="mute" style="margin:4px 0 0;font-size:14px">Código: ` +
-        `<b style="letter-spacing:2px;color:var(--ink)">${esc(SESSAO.id)}</b>${SESSAO.souMestre ? ' · você é o mestre' : ''}` +
-        `</p></div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button>` +
-        `<button class="btn sm ghost" data-a="sessair"` +
-        ` title="Fecha a mesa nesta tela. Você continua membro e volta pela lista de sessões.">Sair</button>${ddM}` +
-        (abaDaSessao === 'mapa' ? '<button class="btn sm ghost" data-a="sestopo" aria-label="Recolher" title="Recolher">▴</button>' : '') +
-        `</div></div>\n  <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label>` +
-        `<select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>` +
-        minhas.map(f => `<option value="${esc(f.id)}"${f.id === eu.ficha_id ? ' selected' : ''}>${esc(f.nome || 'Sem nome')}</option>`).join('') +
-        `</select></div></div></div>`) +
+    topoDaMesaHTML(minhas, eu, ddM, meuNome, compacto) +
     `\n <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px">` +
-    `<button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${abaDaSessao === 'mesa'}"` +
-    ` class="${abaDaSessao === 'mesa' ? 'on' : ''}">Mesa</button>` +
-    `<button role="tab" data-a="sesaba" data-v="mapa" aria-selected="${abaDaSessao === 'mapa'}"` +
-    ` class="${abaDaSessao === 'mapa' ? 'on' : ''}">Mapa</button>` +
-    `<button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${abaDaSessao === 'imagens'}"` +
-    ` class="${abaDaSessao === 'imagens' ? 'on' : ''}">Imagens` +
-    (mesaImagemNovas ? ` <span class="badge">${mesaImagemNovas}</span>` : '') +
-    `</button>` +
-    `<button role="tab" data-a="sesaba" data-v="diario" aria-selected="${abaDaSessao === 'diario'}"` +
-    ` class="${abaDaSessao === 'diario' ? 'on' : ''}">Diário</button>` +
-    `<button role="tab" data-a="sesaba" data-v="regras" aria-selected="${abaDaSessao === 'regras'}"` +
-    ` class="${abaDaSessao === 'regras' ? 'on' : ''}">Regras</button></div>\n ` +
+    botoesDasAbasHTML() +
     (abaDaSessao === 'regras'
       ? `<div class="card" style="margin:12px 0 0"><h3>Almanaque de regras${CPM ? ' · Cyberpunk RED' : ''}</h3>${almanaqueHTML()}</div>`
       : abaDaSessao === 'diario'

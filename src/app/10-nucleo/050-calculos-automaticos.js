@@ -1245,6 +1245,33 @@ function detalhesDoEquipamentoHTML(h, arma, hb, segs) {
     `\n`
   );
 }
+/* modelo, dano, alcance, bônus mágico e propriedades */
+function camposDaArmaHTML(h, segs, nome) {
+  return (
+    `<section class="ies"><div><label for="ie-base">Arma modelo</label>` +
+    `<select id="ie-base" data-ie="base">${armaOpcoes(h.base)}</select>` +
+    `<p class="mute" id="ie-bi" style="font-size:14px;line-height:1.5;margin:8px 0 0">` +
+    (h.base
+      ? 'Dano, tipo, propriedades e peso vieram do modelo. Mude o que for diferente.'
+      : 'Escolha uma arma parecida para preencher quase tudo sozinho, ou monte do zero.') +
+    `</p></div>${nome}</section>\n <section class="ies"><h4>Ataque</h4>` +
+    `<div class="ie2">${segs('flag', FORMAS_DE_ATACAR, h.flag, 'Como ela ataca')}<div><label for="ie-dado">Dano</label>` +
+    `<input id="ie-dado" data-ie="dado" value="${esc(h.dado)}" placeholder="1d8" autocomplete="off"></div>` +
+    seletorDoEditor('td', 'Tipo de dano', [...TIPOS_DE_DANO.map(t => [t, t]), ['outro', 'outro…']], h.td) +
+    (h.td === 'outro'
+      ? `<div class="tudo"><label for="ie-tdo">Qual tipo?</label>` +
+        `<input id="ie-tdo" data-ie="tdo" value="${esc(h.tdo || '')}" placeholder="Ex.: sangue, ou cortante + fogo"` +
+        ` autocomplete="off"></div>`
+      : '') +
+    efeitoDeItemMagia('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
+    `</div>${efeitoDeItemVantagem(h)}\n <div><label>Propriedades</label>` +
+    `<div class="iepr" role="group" aria-label="Propriedades">` +
+    PROPRIEDADES_DA_ARMA.map(
+      ([k, n]) => `<button data-a="eqprop" data-v="${k}" class="${h.props.includes(k) ? 'on' : ''}" aria-pressed="${h.props.includes(k)}">${n}</button>`
+    ).join('') +
+    `</div></div></section>`
+  );
+}
 function equipamentoHTML() {
   const h = criacaoAberta,
     arma = h.tp === 'arma',
@@ -1277,28 +1304,7 @@ function equipamentoHTML() {
     (arma ? 'Ex.: Lâmina Wuju' : h.tp === 'escudo' ? 'Ex.: Broquel do Javali' : 'Ex.: Cota de Escamas Negras') +
     `" autocomplete="off"></div>`;
   const corpo = arma
-    ? `<section class="ies"><div><label for="ie-base">Arma modelo</label>` +
-      `<select id="ie-base" data-ie="base">${armaOpcoes(h.base)}</select>` +
-      `<p class="mute" id="ie-bi" style="font-size:14px;line-height:1.5;margin:8px 0 0">` +
-      (h.base
-        ? 'Dano, tipo, propriedades e peso vieram do modelo. Mude o que for diferente.'
-        : 'Escolha uma arma parecida para preencher quase tudo sozinho, ou monte do zero.') +
-      `</p></div>${nome}</section>\n <section class="ies"><h4>Ataque</h4>` +
-      `<div class="ie2">${segs('flag', FORMAS_DE_ATACAR, h.flag, 'Como ela ataca')}<div><label for="ie-dado">Dano</label>` +
-      `<input id="ie-dado" data-ie="dado" value="${esc(h.dado)}" placeholder="1d8" autocomplete="off"></div>` +
-      seletorDoEditor('td', 'Tipo de dano', [...TIPOS_DE_DANO.map(t => [t, t]), ['outro', 'outro…']], h.td) +
-      (h.td === 'outro'
-        ? `<div class="tudo"><label for="ie-tdo">Qual tipo?</label>` +
-          `<input id="ie-tdo" data-ie="tdo" value="${esc(h.tdo || '')}" placeholder="Ex.: sangue, ou cortante + fogo"` +
-          ` autocomplete="off"></div>`
-        : '') +
-      efeitoDeItemMagia('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
-      `</div>${efeitoDeItemVantagem(h)}\n <div><label>Propriedades</label>` +
-      `<div class="iepr" role="group" aria-label="Propriedades">` +
-      PROPRIEDADES_DA_ARMA.map(
-        ([k, n]) => `<button data-a="eqprop" data-v="${k}" class="${h.props.includes(k) ? 'on' : ''}" aria-pressed="${h.props.includes(k)}">${n}</button>`
-      ).join('') +
-      `</div></div></section>`
+    ? camposDaArmaHTML(h, segs, nome)
     : hb
       ? `<section class="ies">${nome}<div class="ie2">${segs('cat', EQUIPAMENTO_CATALOGO, h.cat, 'Tipo')}</div>` +
         `<div class="iel"><div class="iebo"><span>${h.cat === 'e' ? 'Bônus de CA' : 'CA base'}<small>` +

@@ -1283,6 +1283,64 @@ function linhaDaIniciativaHTML(iniciativa, on, souMestre, vez, objeto) {
     `</span></div>`
   );
 }
+function ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) {
+  return on || prep || entradas.length
+    ? `<div class="inilst">` + (entradas.map(lin).join('') || '<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>') + `</div>`
+    : `<p class="mute" style="font-size:13px;margin:6px 0 0">` +
+        (souMestre
+          ? 'Ative o modo combate: os jogadores rolam a iniciativa, você rola a dos monstros e começa o combate.'
+          : trava
+            ? 'Ataques e magias ofensivas ficam liberados quando o mestre começar o combate, cada um na sua vez.'
+            : 'Nenhum combate em andamento.') +
+        `</p>`;
+}
+/* o botão principal do momento: próximo turno, começar combate, rolar iniciativa */
+function peDaIniciativaHTML(on, prep, souMestre, mv, entradas, meu, temFicha) {
+  return souMestre
+    ? on
+      ? `<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button>` +
+        `<button class="btn sm pri" data-a="inipasso" data-v="1">Próximo turno ▶</button>`
+      : prep
+        ? `<button class="btn sm" data-a="inifim">Cancelar</button>` +
+          `<button class="btn sm pri" data-a="iniini"${entradas.length ? '' : ' disabled'}>⚔ Começar combate</button>`
+        : (entradas.length ? '<button class="btn sm" data-a="inifim">Limpar</button>' : '') +
+          (leResumo() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '') +
+          `<button class="btn sm pri" data-a="inimodo">🚩 Ativar modo combate</button>`
+    : mv
+      ? '<button class="btn sm pri" data-a="inimeufim">Encerrar meu turno ▶</button>'
+      : prep && temFicha && !meu
+        ? '<button class="btn sm pri" data-a="inimeu">🎲 Rolar minha iniciativa</button>'
+        : '';
+}
+function ajustesDoCombateHTML(trava, cab) {
+  return (
+    `${cab}<div class="inicorpo">` +
+    `<button class="cfgi geral" data-a="cbtrava" aria-pressed="${trava}"` +
+    ` title="Com isto ligado, jogadores só atacam e conjuram no combate, na própria vez (ou com a reação)">` +
+    `<b>🤖 Combate automático</b><i class="lig" aria-label="${trava ? 'Ligado' : 'Desligado'}"></i>` +
+    `<small>O site cuida de turnos, ações, vantagens e efeitos</small></button>` +
+    (trava
+      ? GRUPOS_DE_REGRAS.map(([g, ks0]) => {
+          return grupoDeRegrasHTML(g, ks0);
+        }).join('')
+      : '') +
+    `</div>`
+  );
+}
+/* o painel de combate recolhido: rodada e de quem é a vez */
+function iniciativaFechadaHTML(iniciativa, souMestre, mv) {
+  return (
+    `<button class="inimin${mv ? ' minha' : ''}" data-a="mpini" aria-label="Abrir o painel de combate">⚔ ` +
+    `<span class="frx">Rodada ${iniciativa.dados.r || 1} · </span>` +
+    (mv ? '<b>sua vez!</b>' : `vez de <b>${esc(nomeDeQuemEstaNaVez())}</b>`) +
+    ` ▸</button>` +
+    (souMestre
+      ? '<button class="btn sm pri" data-a="inipasso" data-v="1" aria-label="Próximo turno">▶</button>'
+      : mv
+        ? '<button class="btn sm pri" data-a="inimeufim">Encerrar</button>'
+        : '')
+  );
+}
 function iniciativaHTML() {
   if (!SESSAO) return '';
   const iniciativa = objetoDaIniciativa(),
@@ -1291,18 +1349,7 @@ function iniciativaHTML() {
     souMestre = SESSAO.souMestre,
     mv = ehMinhaVez();
   if (!MAPA.iniAb) {
-    if (on)
-      return (
-        `<button class="inimin${mv ? ' minha' : ''}" data-a="mpini" aria-label="Abrir o painel de combate">⚔ ` +
-        `<span class="frx">Rodada ${iniciativa.dados.r || 1} · </span>` +
-        (mv ? '<b>sua vez!</b>' : `vez de <b>${esc(nomeDeQuemEstaNaVez())}</b>`) +
-        ` ▸</button>` +
-        (souMestre
-          ? '<button class="btn sm pri" data-a="inipasso" data-v="1" aria-label="Próximo turno">▶</button>'
-          : mv
-            ? '<button class="btn sm pri" data-a="inimeufim">Encerrar</button>'
-            : '')
-      );
+    if (on) return iniciativaFechadaHTML(iniciativa, souMestre, mv);
     if (prep) return `<button class="inimin" data-a="mpini" aria-label="Abrir o painel de combate">🚩 Modo combate · rolem a iniciativa ▸</button>`;
     return '';
   }
@@ -1329,38 +1376,11 @@ function iniciativaHTML() {
       `<span class="inist${on ? ' on' : prep ? ' prep' : ''}">${est}</span><span style="flex:1"></span>` +
       (souMestre ? '<button class="x" data-a="inicfg" aria-label="Ajustes do combate automático" title="Ajustes ' + 'do combate automático">⚙</button>' : '') +
       `${X_}</div>${desfazerBarra(souMestre)}`;
-  if (cfg)
-    return (
-      `${cab}<div class="inicorpo">` +
-      `<button class="cfgi geral" data-a="cbtrava" aria-pressed="${trava}"` +
-      ` title="Com isto ligado, jogadores só atacam e conjuram no combate, na própria vez (ou com a reação)">` +
-      `<b>🤖 Combate automático</b><i class="lig" aria-label="${trava ? 'Ligado' : 'Desligado'}"></i>` +
-      `<small>O site cuida de turnos, ações, vantagens e efeitos</small></button>` +
-      (trava
-        ? GRUPOS_DE_REGRAS.map(([g, ks0]) => {
-            return grupoDeRegrasHTML(g, ks0);
-          }).join('')
-        : '') +
-      `</div>`
-    );
+  if (cfg) return ajustesDoCombateHTML(trava, cab);
   // no celular o painel é uma gaveta curta: a ordem e as ações menos usadas abrem com este botão (CSS em 90-mapa-imersivo)
   const abreMais =
     `<button class="btn sm soGaveta" data-a="inimais"` + ` aria-expanded="${!!MAPA.iniMais}">${MAPA.iniMais ? 'Menos' : mv ? 'Mais ações' : 'Mais'}</button>`;
-  const pe = souMestre
-    ? on
-      ? `<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button>` +
-        `<button class="btn sm pri" data-a="inipasso" data-v="1">Próximo turno ▶</button>`
-      : prep
-        ? `<button class="btn sm" data-a="inifim">Cancelar</button>` +
-          `<button class="btn sm pri" data-a="iniini"${entradas.length ? '' : ' disabled'}>⚔ Começar combate</button>`
-        : (entradas.length ? '<button class="btn sm" data-a="inifim">Limpar</button>' : '') +
-          (leResumo() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '') +
-          `<button class="btn sm pri" data-a="inimodo">🚩 Ativar modo combate</button>`
-    : mv
-      ? '<button class="btn sm pri" data-a="inimeufim">Encerrar meu turno ▶</button>'
-      : prep && temFicha && !meu
-        ? '<button class="btn sm pri" data-a="inimeu">🎲 Rolar minha iniciativa</button>'
-        : '';
+  const pe = peDaIniciativaHTML(on, prep, souMestre, mv, entradas, meu, temFicha);
   const classePe = pe ? 'inipe' : 'inipe soGaveta';
   return (
     `${cab}` +
@@ -1372,17 +1392,7 @@ function iniciativaHTML() {
         ` aria-pressed="${tab === 'ordem'}">Ordem (${entradas.length})</button></div>`
       : '') +
     `${botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab)} <div class="sec-ordem">` +
-    (on || prep || entradas.length
-      ? `<div class="inilst">` +
-        (entradas.map(lin).join('') || '<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>') +
-        `</div>`
-      : `<p class="mute" style="font-size:13px;margin:6px 0 0">` +
-        (souMestre
-          ? 'Ative o modo combate: os jogadores rolam a iniciativa, você rola a dos monstros e começa o combate.'
-          : trava
-            ? 'Ataques e magias ofensivas ficam liberados quando o mestre começar o combate, cada um na sua vez.'
-            : 'Nenhum combate em andamento.') +
-        `</p>`) +
+    ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) +
     `\n ` +
     (temFicha && !on && (souMestre ? 1 : prep ? meu : !trava)
       ? `<div class="row" style="margin-top:8px">` +

@@ -178,6 +178,64 @@ function grupoDePericiasHTML(ficha, contas, x, g, gn, L) {
     `</details>`
   );
 }
+/* as abas; fora da ficha rápida, com a barra lateral e a barra do pé */
+function abasCpHTML(ficha, contas, at, perG, armas, armad, cyber, crit, FRB) {
+  const abas =
+    `<nav class="tabs cptabs">` +
+    CP_ABAS.map(
+      ([k, n]) => `<button data-a="cpAba" data-v="${k}" class="${abaDoCyberpunk === k ? 'on' : ''}" aria-pressed="${abaDoCyberpunk === k}">${n}</button>`
+    ).join('') +
+    `</nav>\n ` +
+    cpAbaHTML(ficha, contas, { at, perG, armas, armad, cyber, crit });
+  return FRB ? abas : `<div class="flay cpflay">${cpLadoHTML(ficha, contas)}<div class="cpmain">${abas}</div></div>${cpBarraPeHTML(ficha, contas)}`;
+}
+/* PV com os botões, o estado de ferimento e a Resistência à Morte */
+function vidaCpHTML(contas, pv, maximo, fer) {
+  return (
+    `<div class="card cppv"><div class="mute">Pontos de Vida</div>` +
+    `<div class="row" style="gap:6px;align-items:center;justify-content:center">` +
+    cpBotaoHTML('cpPv', '−', 'data-v="-1" aria-label="Perder 1 PV"') +
+    `<span class="big">${pv}</span><span class="mute">/ ${maximo}</span>` +
+    cpBotaoHTML('cpPv', '+', 'data-v="1" aria-label="Recuperar 1 PV"') +
+    `</div><div class="row" style="gap:6px;justify-content:center">` +
+    cpCampoHTML('pvd', '', { n: 1, ph: '±', lab: 'Somar ou tirar PV', st: 'width:70px' }) +
+    cpBotaoHTML('cpPv', 'Aplicar', 'data-v="campo"', 'btn sm ghost') +
+    `</div>` +
+    `<div class="mute" style="font-size:13px">Gravemente ferido em ${contas.gf} · Resistência à Morte ${contas.rm}</div>` +
+    (fer ? `<div class="info" style="font-size:13px">${fer}</div>` : '') +
+    cpBotaoHTML('cpMorte', 'Rolar Resistência à Morte', '', 'btn sm ghost')
+  );
+}
+function habilidadeDoPapelHTML(P, x) {
+  return P
+    ? `<span class="chip" title="${esc(P.habTx)}">${esc(P.hab)} <b>${x.hab}</b></span>` +
+        cpBotaoHTML('cpRola', '🎲 Rolar', 'data-k="@hab" aria-label="Rolar ' + esc(P.hab) + '"') +
+        `<button class="btn sm ghost" data-a="cpPM" data-k="@hab"` +
+        ` title="Subir para ${x.hab + 1} por ${cpCustoDaHabilidade(x.hab + 1)} PM"` +
+        ` aria-label="Subir ${esc(P.hab)} gastando ${cpCustoDaHabilidade(x.hab + 1)} PM"` +
+        (x.pm < cpCustoDaHabilidade(x.hab + 1) || x.hab >= 10 || soLeitura ? ' disabled' : '') +
+        `>↑ Subir</button>`
+    : '';
+}
+/* um cyberware: nome, parte do corpo, Humanidade, custo e notas */
+function implanteHTML(implante, i) {
+  return (
+    `<div class="card cpcy"><div class="cpcyt">` +
+    cpCampoHTML('cyber.' + i + '.n', implante.n, { ph: 'Nome', lab: 'Cyberware' }) +
+    cpBotaoHTML('cpDel', '✕', 'data-t="cyber" data-i="' + i + '" aria-label="Tirar cyberware"', 'btn sm ghost') +
+    `</div><div class="cpcyd">` +
+    `<select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${soLeitura ? ' disabled' : ''}>` +
+    `<option value="">Parte</option>` +
+    CP_PARTES.map(q => `<option${implante.parte === q ? ' selected' : ''}>${q}</option>`).join('') +
+    `</select><label>Hum. ` +
+    cpCampoHTML('cyber.' + i + '.hum', implante.hum, { n: 1, lab: 'Humanidade perdida' }) +
+    `</label><label>eb ` +
+    cpCampoHTML('cyber.' + i + '.custo', implante.custo, { n: 1, lab: 'Custo' }) +
+    `</label></div>` +
+    `<textarea data-cp="cyber.${i}.nt" aria-label="Notas" rows="3"` +
+    ` placeholder="Notas"${soLeitura ? ' disabled' : ''}>${esc(implante.nt)}</textarea></div>`
+  );
+}
 function cpDesenhaFicha() {
   const ficha = fichaAberta();
   if (!ficha) {
@@ -215,25 +273,7 @@ function cpDesenhaFicha() {
   ]
     .map(([p, n]) => cartaoDaArmaduraCpHTML(ficha, C, x, p, n))
     .join('');
-  const cyber = x.cyber
-    .map(
-      (implante, i) =>
-        `<div class="card cpcy"><div class="cpcyt">` +
-        cpCampoHTML('cyber.' + i + '.n', implante.n, { ph: 'Nome', lab: 'Cyberware' }) +
-        cpBotaoHTML('cpDel', '✕', 'data-t="cyber" data-i="' + i + '" aria-label="Tirar cyberware"', 'btn sm ghost') +
-        `</div><div class="cpcyd">` +
-        `<select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${soLeitura ? ' disabled' : ''}>` +
-        `<option value="">Parte</option>` +
-        CP_PARTES.map(q => `<option${implante.parte === q ? ' selected' : ''}>${q}</option>`).join('') +
-        `</select><label>Hum. ` +
-        cpCampoHTML('cyber.' + i + '.hum', implante.hum, { n: 1, lab: 'Humanidade perdida' }) +
-        `</label><label>eb ` +
-        cpCampoHTML('cyber.' + i + '.custo', implante.custo, { n: 1, lab: 'Custo' }) +
-        `</label></div>` +
-        `<textarea data-cp="cyber.${i}.nt" aria-label="Notas" rows="3"` +
-        ` placeholder="Notas"${soLeitura ? ' disabled' : ''}>${esc(implante.nt)}</textarea></div>`
-    )
-    .join('');
+  const cyber = x.cyber.map((implante, i) => implanteHTML(implante, i)).join('');
   const crit = x.crit
     .map(
       (y, i) =>
@@ -250,40 +290,14 @@ function cpDesenhaFicha() {
     st0 = FRB ? FRB.scrollTop : 0;
   alvo.innerHTML =
     `${topoDaFichaCpHTML(ficha, C, x, FRB)}  ` +
-    (P
-      ? `<span class="chip" title="${esc(P.habTx)}">${esc(P.hab)} <b>${x.hab}</b></span>` +
-        cpBotaoHTML('cpRola', '🎲 Rolar', 'data-k="@hab" aria-label="Rolar ' + esc(P.hab) + '"') +
-        `<button class="btn sm ghost" data-a="cpPM" data-k="@hab"` +
-        ` title="Subir para ${x.hab + 1} por ${cpCustoDaHabilidade(x.hab + 1)} PM"` +
-        ` aria-label="Subir ${esc(P.hab)} gastando ${cpCustoDaHabilidade(x.hab + 1)} PM"` +
-        (x.pm < cpCustoDaHabilidade(x.hab + 1) || x.hab >= 10 || soLeitura ? ' disabled' : '') +
-        `>↑ Subir</button>`
-      : '') +
+    habilidadeDoPapelHTML(P, x) +
     `</div>\n  ` +
     (P ? '' : '<p class="mute" style="margin:10px 0 0;font-size:14px">Escolha o papel para ver a Habilidade do Papel.</p>') +
-    `</div>\n  <div class="card cppv"><div class="mute">Pontos de Vida</div>` +
-    `<div class="row" style="gap:6px;align-items:center;justify-content:center">` +
-    cpBotaoHTML('cpPv', '−', 'data-v="-1" aria-label="Perder 1 PV"') +
-    `<span class="big">${pv}</span><span class="mute">/ ${maximo}</span>` +
-    cpBotaoHTML('cpPv', '+', 'data-v="1" aria-label="Recuperar 1 PV"') +
-    `</div><div class="row" style="gap:6px;justify-content:center">` +
-    cpCampoHTML('pvd', '', { n: 1, ph: '±', lab: 'Somar ou tirar PV', st: 'width:70px' }) +
-    cpBotaoHTML('cpPv', 'Aplicar', 'data-v="campo"', 'btn sm ghost') +
+    `</div>\n  ` +
+    vidaCpHTML(contas, pv, maximo, fer) +
     `</div>` +
-    `<div class="mute" style="font-size:13px">Gravemente ferido em ${contas.gf} · Resistência à Morte ${contas.rm}</div>` +
-    (fer ? `<div class="info" style="font-size:13px">${fer}</div>` : '') +
-    cpBotaoHTML('cpMorte', 'Rolar Resistência à Morte', '', 'btn sm ghost') +
-    `</div></section>\n ` +
-    (() => {
-      const abas =
-        `<nav class="tabs cptabs">` +
-        CP_ABAS.map(
-          ([k, n]) => `<button data-a="cpAba" data-v="${k}" class="${abaDoCyberpunk === k ? 'on' : ''}" aria-pressed="${abaDoCyberpunk === k}">${n}</button>`
-        ).join('') +
-        `</nav>\n ` +
-        cpAbaHTML(ficha, contas, { at, perG, armas, armad, cyber, crit });
-      return FRB ? abas : `<div class="flay cpflay">${cpLadoHTML(ficha, contas)}<div class="cpmain">${abas}</div></div>${cpBarraPeHTML(ficha, contas)}`;
-    })() +
+    `</section>\n ` +
+    (() => abasCpHTML(ficha, contas, at, perG, armas, armad, cyber, crit, FRB))() +
     `\n ` +
     (FRB
       ? ''

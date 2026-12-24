@@ -261,6 +261,99 @@ function classeDaSubclasseHTML(sw, h) {
     `<label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem na aba Combate)</span>`
   );
 }
+function tokenEditorHTML(h, inp) {
+  return (
+    `${inp('pasta', 'Pasta (para organizar)', { ph: 'Geral' })}<div class="row" style="gap:10px;align-items:center">` +
+    (h.img ? `<img src="${imagemSegura(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
+    `<label class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem' : 'Imagem'}` +
+    `<input type="file" id="hb-img" accept="image/*" hidden></label>` +
+    (h.img2 ? `<img src="${imagemSegura(h.img2)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" title="2ª forma">` : '') +
+    `</div>\n  <div class="mini"><div class="tamg"><label for="hb-tam">Tamanho</label>` +
+    seletorDeTamanho('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb') +
+    `${caixaDeTamanho(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>\n  ` +
+    `<p class="mute" style="font-size:13px;margin:0">Aparece no + Token do mapa em todas as sessões. Para salvar um token` +
+    ` direto do mapa, use ⭐ Biblioteca no card dele.</p>`
+  );
+}
+function tabelaEditorHTML(h) {
+  return (
+    `<div><label for="hb-linhas">Resultados ` +
+    `<span class="mute" style="font-weight:500">(um por linha; "3x Goblins" deixa um resultado 3 vezes mais provável)` +
+    `</span></label>` +
+    `<textarea id="hb-linhas" data-hb="linhas" style="min-height:200px"` +
+    ` placeholder="Um mercador perdido&#10;3x Lobos famintos&#10;Uma tempestade repentina">${esc(h.linhas || '')}` +
+    `</textarea></div><p class="mute" style="font-size:13px;margin:0">Role pelo botão 📜 Tabelas no mapa da sessão.</p>`
+  );
+}
+function magiaEditorHTML(sw, h, inp, tog) {
+  return (
+    circuloDaMagiaHTML(sw, h, inp, tog) +
+    efeitoDaMagiaHTML(h) +
+    `</div>${inp('dado', 'Dados', { ph: '3d8 ou 2d4+mod' })}${inp('tipo2', 'Tipo de dano', { ph: 'fogo' })}${inp('up', 'Por círculo acima', { ph: '1d8' })}` +
+    `</div>\n  <div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>` +
+    (() => {
+      h.ef = h.ef || {};
+      efeitoEditado = h.ef;
+      return efeitoEditorHTML(h.ef);
+    })()
+  );
+}
+function talentoEditorHTML(h, inp, tog) {
+  return (
+    `<div><label for="hb-cat">Categoria</label><select id="hb-cat" data-hb="cat">` +
+    Object.entries(CATEGORIA_DE_TALENTO)
+      .map(([k, n]) => `<option value="${k}"${h.cat === k ? ' selected' : ''}>${n}</option>`)
+      .join('') +
+    `</select></div>\n  <div><label>Dá +1 em (o jogador escolhe um)</label><div class="chips">` +
+    ATRIBUTOS.map(a => tog('a', a, NOME_DO_ATRIBUTO[a], h.a.includes(a))).join('') +
+    `</div></div>\n  <div><label>Efeitos automáticos</label>` +
+    `<div class="chips">${tog('ini', null, 'Soma proficiência na iniciativa', h.ini)}</div></div>\n  ` +
+    `<div class="mini">${inp('pvn', 'PV extra por nível', { n: 1 })}${inp('desl', 'Deslocamento extra (m)', { n: 1 })}${inp('ca', 'Bônus de CA', { n: 1 })}` +
+    `</div>\n  <div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>`
+  );
+}
+function subclasseEditorHTML(sw, h) {
+  return (
+    `${classeDaSubclasseHTML(sw, h)}</label>${h.rs.map((r, i) => recursoDaSubclasseHTML(r, i)).join('')}\n  ` +
+    `<button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>\n  ` +
+    `<p class="mute" style="font-size:13px;margin:0">Usos aceitam um número, <b>pb</b> (bônus de proficiência), ` +
+    `<b>lvl</b> (nível na classe) ou <b>mod:car</b> (modificador de um atributo: for, des, con, int, sab, car).</p>`
+  );
+}
+function antecedenteEditorHTML(sw, h, inp, ori) {
+  return (
+    (sw
+      ? ''
+      : `<div><label>Regras</label><div class="seg">` +
+        [
+          ['ambos', '2024 e 2014'],
+          ['2024', 'Só 2024'],
+          ['2014', 'Só 2014']
+        ]
+          .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${h.sis === k ? 'on' : ''}">${n}</button>`)
+          .join('') +
+        `</div></div>`) +
+    `\n  ${aumentoDoTalentoHTML(h, ori)}\n  <div><label>Perícias (${h.sk.length}/2)</label><div class="chips">` +
+    TODAS_AS_PERICIAS.map(
+      k =>
+        `<button class="chip ${h.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk"` +
+        ` data-v="${k}" ${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
+    ).join('') +
+    `</div></div>\n  <div class="mini"><div><label for="hb-fer">Ferramenta</label><select id="hb-fer" data-hb="fer">` +
+    `<option value="">— nenhuma —</option>` +
+    PROFS.FER.map(t => `<option value="${esc(t[0])}"${h.fer === t[0] ? ' selected' : ''}>${esc(t[1])}</option>`).join('') +
+    `</select></div>` +
+    (h.sis !== '2024' ? inp('idi', 'Idiomas (2014)', { n: 1 }) : '') +
+    `${inp('po', sw ? 'Créditos' : 'Peças de ouro', { n: 1 })}</div>\n  ` +
+    `<div><label for="hb-it">Equipamento inicial ` +
+    `<span class="mute" style="font-weight:500">(um item por linha)</span></label>` +
+    `<textarea id="hb-it" data-hb="it" style="min-height:70px"` +
+    ` placeholder="Corda de cânhamo&#10;Roupas de viajante">${esc(h.it || '')}</textarea></div>\n  ` +
+    `<div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>\n  ` +
+    `<p class="mute" style="font-size:13px;margin:0">Aparece na lista de antecedentes ao criar ou editar fichas das regras` +
+    ` escolhidas.</p>`
+  );
+}
 function desenhaEditorDeCriacao() {
   if (criacaoAberta.tipo === 'item') return efeitoDeItemAbre(criacaoAberta, false);
   if (criacaoAberta.tipo === 'arma') return abreEditorDeItem({ ...equipamentoArma(criacaoAberta, 'hb'), mundo: criacaoAberta.mundo });
@@ -276,93 +369,24 @@ function desenhaEditorDeCriacao() {
   const tog = (k, v, lab, on) => `<button class="chip ${on ? 'on' : ''}" data-a="hbtog" data-k="${k}"${v !== null ? ` data-v="${v}"` : ''}>${lab}</button>`;
   let x = `<h3>${CRIACOES[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
   if (h.tipo === 'sub') {
-    x +=
-      `${classeDaSubclasseHTML(sw, h)}</label>${h.rs.map((r, i) => recursoDaSubclasseHTML(r, i)).join('')}\n  ` +
-      `<button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>\n  ` +
-      `<p class="mute" style="font-size:13px;margin:0">Usos aceitam um número, <b>pb</b> (bônus de proficiência), ` +
-      `<b>lvl</b> (nível na classe) ou <b>mod:car</b> (modificador de um atributo: for, des, con, int, sab, car).</p>`;
+    x += subclasseEditorHTML(sw, h);
   } else if (h.tipo === 'esp') {
     x += especieEditHTML(h, inp, tog);
   } else if (h.tipo === 'tal') {
-    x +=
-      `<div><label for="hb-cat">Categoria</label><select id="hb-cat" data-hb="cat">` +
-      Object.entries(CATEGORIA_DE_TALENTO)
-        .map(([k, n]) => `<option value="${k}"${h.cat === k ? ' selected' : ''}>${n}</option>`)
-        .join('') +
-      `</select></div>\n  <div><label>Dá +1 em (o jogador escolhe um)</label><div class="chips">` +
-      ATRIBUTOS.map(a => tog('a', a, NOME_DO_ATRIBUTO[a], h.a.includes(a))).join('') +
-      `</div></div>\n  <div><label>Efeitos automáticos</label>` +
-      `<div class="chips">${tog('ini', null, 'Soma proficiência na iniciativa', h.ini)}</div></div>\n  ` +
-      `<div class="mini">${inp('pvn', 'PV extra por nível', { n: 1 })}${inp('desl', 'Deslocamento extra (m)', { n: 1 })}${inp('ca', 'Bônus de CA', { n: 1 })}` +
-      `</div>\n  <div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>`;
+    x += talentoEditorHTML(h, inp, tog);
   } else if (h.tipo === 'mag') {
-    x +=
-      circuloDaMagiaHTML(sw, h, inp, tog) +
-      efeitoDaMagiaHTML(h) +
-      `</div>${inp('dado', 'Dados', { ph: '3d8 ou 2d4+mod' })}${inp('tipo2', 'Tipo de dano', { ph: 'fogo' })}${inp('up', 'Por círculo acima', { ph: '1d8' })}` +
-      `</div>\n  <div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>` +
-      (() => {
-        h.ef = h.ef || {};
-        efeitoEditado = h.ef;
-        return efeitoEditorHTML(h.ef);
-      })();
+    x += magiaEditorHTML(sw, h, inp, tog);
   } else if (h.tipo === 'bg') {
     const ori = Object.entries(TALENTOS_E_ITENS.T)
       .filter(([k, t]) => t.cat === 'origem')
       .sort((a, b) => a[1].n.localeCompare(b[1].n));
-    x +=
-      (sw
-        ? ''
-        : `<div><label>Regras</label><div class="seg">` +
-          [
-            ['ambos', '2024 e 2014'],
-            ['2024', 'Só 2024'],
-            ['2014', 'Só 2014']
-          ]
-            .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${h.sis === k ? 'on' : ''}">${n}</button>`)
-            .join('') +
-          `</div></div>`) +
-      `\n  ${aumentoDoTalentoHTML(h, ori)}\n  <div><label>Perícias (${h.sk.length}/2)</label><div class="chips">` +
-      TODAS_AS_PERICIAS.map(
-        k =>
-          `<button class="chip ${h.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk"` +
-          ` data-v="${k}" ${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${NOME_DA_PERICIA[k]}</button>`
-      ).join('') +
-      `</div></div>\n  <div class="mini"><div><label for="hb-fer">Ferramenta</label><select id="hb-fer" data-hb="fer">` +
-      `<option value="">— nenhuma —</option>` +
-      PROFS.FER.map(t => `<option value="${esc(t[0])}"${h.fer === t[0] ? ' selected' : ''}>${esc(t[1])}</option>`).join('') +
-      `</select></div>` +
-      (h.sis !== '2024' ? inp('idi', 'Idiomas (2014)', { n: 1 }) : '') +
-      `${inp('po', sw ? 'Créditos' : 'Peças de ouro', { n: 1 })}</div>\n  ` +
-      `<div><label for="hb-it">Equipamento inicial ` +
-      `<span class="mute" style="font-weight:500">(um item por linha)</span></label>` +
-      `<textarea id="hb-it" data-hb="it" style="min-height:70px"` +
-      ` placeholder="Corda de cânhamo&#10;Roupas de viajante">${esc(h.it || '')}</textarea></div>\n  ` +
-      `<div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>\n  ` +
-      `<p class="mute" style="font-size:13px;margin:0">Aparece na lista de antecedentes ao criar ou editar fichas das regras` +
-      ` escolhidas.</p>`;
+    x += antecedenteEditorHTML(sw, h, inp, ori);
   } else if (h.tipo === 'mon') {
     x += monstroEditorHTML(h, inp, tog);
   } else if (h.tipo === 'tab') {
-    x +=
-      `<div><label for="hb-linhas">Resultados ` +
-      `<span class="mute" style="font-weight:500">(um por linha; "3x Goblins" deixa um resultado 3 vezes mais provável)` +
-      `</span></label>` +
-      `<textarea id="hb-linhas" data-hb="linhas" style="min-height:200px"` +
-      ` placeholder="Um mercador perdido&#10;3x Lobos famintos&#10;Uma tempestade repentina">${esc(h.linhas || '')}` +
-      `</textarea></div><p class="mute" style="font-size:13px;margin:0">Role pelo botão 📜 Tabelas no mapa da sessão.</p>`;
+    x += tabelaEditorHTML(h);
   } else if (h.tipo === 'tok') {
-    x +=
-      `${inp('pasta', 'Pasta (para organizar)', { ph: 'Geral' })}<div class="row" style="gap:10px;align-items:center">` +
-      (h.img ? `<img src="${imagemSegura(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
-      `<label class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem' : 'Imagem'}` +
-      `<input type="file" id="hb-img" accept="image/*" hidden></label>` +
-      (h.img2 ? `<img src="${imagemSegura(h.img2)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" title="2ª forma">` : '') +
-      `</div>\n  <div class="mini"><div class="tamg"><label for="hb-tam">Tamanho</label>` +
-      seletorDeTamanho('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb') +
-      `${caixaDeTamanho(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>\n  ` +
-      `<p class="mute" style="font-size:13px;margin:0">Aparece no + Token do mapa em todas as sessões. Para salvar um token` +
-      ` direto do mapa, use ⭐ Biblioteca no card dele.</p>`;
+    x += tokenEditorHTML(h, inp);
   }
   x +=
     `<p id="hberr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:space-between">` +

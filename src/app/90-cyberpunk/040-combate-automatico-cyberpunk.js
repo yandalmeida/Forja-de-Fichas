@@ -373,19 +373,48 @@ function cpCriticoSorteia(L, tem) {
   } while (tem.has(T[i][0]) && n < 50);
   return [i, T[i]];
 }
+function redesenhaSeAberta(ficha) {
+  const aberta = (view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta();
+  if (aberta && aberta.id === ficha.id) desenhaFicha();
+}
+/* escudo erguido: leva o ataque inteiro (021) */
+function escudoSeguraOAtaque(token, ficha, v, de) {
+  const texto = typeof cpEscudoLevaDano === 'function' ? cpEscudoLevaDano(ficha, v) : '';
+  if (!texto) return false;
+  salvaFicha(ficha);
+  redesenhaSeAberta(ficha);
+  mostraRolagem({ label: '🛡 Escudo' + (de ? ' · de ' + de : ''), total: '−' + v, det: esc(ficha.nome + ': ' + texto + '.') });
+  publicaNaMesa({ label: infoDoToken(token).nome + ' bloqueou com o escudo', total: v, det: esc(texto), mudo: false });
+  return true;
+}
+/* Solo, Deflexão de Dano: uma vez por rodada tira do primeiro dano que passa da armadura */
+function deflexaoDoSolo(cp, passou) {
+  const pontos = cp.papel === 'solo' ? +(cp.sol || {}).defl || 0 : 0;
+  const rodada = cpRodada();
+  if (!pontos || passou <= 0 || (rodada && cp.deflR === rodada)) return { menos: 0, txt: '' };
+  if (rodada) cp.deflR = rodada;
+  const menos = Math.min(pontos, passou);
+  return { menos, txt: ' · Deflexão de Dano −' + menos };
+}
+/* lesão do catálogo: [nome, efeito, reparo rápido, tratamento] */
+function anotaLesao(cp, local, [nome, efeito, reparo, tratamento]) {
+  const onde = local === 'cabeca' ? 'Cabeça: ' : 'Corpo: ';
+  cp.crit.push({ n: nome, tx: onde + efeito + ' Reparo rápido: ' + reparo + '. Tratamento: ' + tratamento + '.' });
+}
+/* sorteia a lesão crítica, sem repetir as que já tem; munição expansiva com Objeto Estranho causa outra */
+function lesaoCriticaNaFicha(cp, local, q) {
+  const sorteia = () => {
+    const [, lesao] = cpCriticoSorteia(local, new Set(cp.crit.map(y => y.n)));
+    anotaLesao(cp, local, lesao);
+    return lesao[0];
+  };
+  const primeira = sorteia();
+  const texto = ' · lesão crítica: ' + primeira + ' (+5)';
+  return q.expm && primeira === 'Objeto Estranho' ? texto + ' e ' + sorteia() + ' (munição expansiva)' : texto;
+}
 /* dano de ataque numa ficha de Cyberpunk (no app do dono) */
 function cpDanoAtaqueFicha(token, ficha, v, de, q) {
-  /* escudo erguido: leva o ataque inteiro (021) */
-  {
-    const esc_ = typeof cpEscudoLevaDano === 'function' ? cpEscudoLevaDano(ficha, v) : '';
-    if (esc_) {
-      salvaFicha(ficha);
-      if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
-      mostraRolagem({ label: '🛡 Escudo' + (de ? ' · de ' + de : ''), total: '−' + v, det: esc(ficha.nome + ': ' + esc_ + '.') });
-      publicaNaMesa({ label: infoDoToken(token).nome + ' bloqueou com o escudo', total: v, det: esc(esc_), mudo: false });
-      return;
-    }
-  }
+  if (escudoSeguraOAtaque(token, ficha, v, de)) return;
   const x = ficha.cp,
     L = q.loc === 'cabeca' ? 'cabeca' : 'corpo',
     a = x.armad[L],
@@ -394,51 +423,32 @@ function cpDanoAtaqueFicha(token, ficha, v, de, q) {
     a0 = +ficha.pv.atual || 0,
     mortal = cpCalcula(ficha).ferido === 'mortal';
   if (P.abl && a && a.k) a.pbAt = Math.max(0, pb - P.abl);
-  let tot = P.pass,
-    cr = '',
-    dfl = '';
-  {
-    const n = x.papel === 'solo' ? +(x.sol || {}).defl || 0 : 0,
-      rd = cpRodada();
-    if (n && tot > 0 && (!rd || x.deflR !== rd)) {
-      const m = Math.min(n, tot);
-      tot -= m;
-      dfl = ' · Deflexão de Dano −' + m;
-      if (rd) x.deflR = rd;
-    }
-  }
+  const deflexao = deflexaoDoSolo(x, P.pass);
+  const dfl = deflexao.txt;
+  let tot = P.pass - deflexao.menos,
+    cr = '';
   if (!q.bor && !q.direto && (q.cr || (mortal && P.pass > 0))) {
-    const lesao = z =>
-      x.crit.push({ n: z[0], tx: (L === 'cabeca' ? 'Cabeça: ' : 'Corpo: ') + z[1] + ' Reparo rápido: ' + z[2] + '. Tratamento: ' + z[3] + '.' });
-    const [, z] = cpCriticoSorteia(L, new Set(x.crit.map(y => y.n)));
-    lesao(z);
     tot += 5;
-    cr = ' · lesão crítica: ' + z[0] + ' (+5)';
-    if (q.expm && z[0] === 'Objeto Estranho') {
-      const [, z2] = cpCriticoSorteia(L, new Set(x.crit.map(y => y.n)));
-      lesao(z2);
-      cr += ' e ' + z2[0] + ' (munição expansiva)';
-    }
+    cr = lesaoCriticaNaFicha(x, L, q);
   }
-  {
-    const m = cpMiraEfeito(
-      q,
-      P.pass,
-      x.crit.map(y => y.n)
+  const mira = cpMiraEfeito(
+    q,
+    P.pass,
+    x.crit.map(y => y.n)
+  );
+  if (mira.lesao) {
+    anotaLesao(
+      x,
+      'corpo',
+      CPR.CRIT.corpo.find(y => y[0] === mira.lesao)
     );
-    if (m.lesao) {
-      const z = CPR.CRIT.corpo.find(y => y[0] === m.lesao);
-      x.crit.push({ n: z[0], tx: 'Corpo: ' + z[1] + ' Reparo rápido: ' + z[2] + '. Tratamento: ' + z[3] + '.' });
-      tot += 5;
-    }
-    cr += m.txt;
+    tot += 5;
   }
+  cr += mira.txt;
   ficha.pv.atual = q.bor && a0 >= 1 ? Math.max(1, a0 - tot) : a0 - tot;
-  {
-    const g = cpAgarraNoDano(q, a0, ficha.pv.atual);
-    ficha.pv.atual = g.pv;
-    cr += g.txt;
-  }
+  const agarrao = cpAgarraNoDano(q, a0, ficha.pv.atual);
+  ficha.pv.atual = agarrao.pv;
+  cr += agarrao.txt;
   if (q.inc && tot > 0 && !(x.efx || []).some(e => e.fogo)) {
     x.efx = [...(x.efx || []), { n: 'Fogo', fogo: true, k: '' }];
     cr += ' · 🔥 pegando fogo: 2 por turno até gastar uma Ação para apagar';
@@ -447,7 +457,7 @@ function cpDanoAtaqueFicha(token, ficha, v, de, q) {
   salvaFicha(ficha);
   const m = membrosDaMesa.find(y => y.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(ficha);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
+  redesenhaSeAberta(ficha);
   desenhaMapaTokens();
   const texto = '−' + tot,
     contas = cpCalcula(ficha);

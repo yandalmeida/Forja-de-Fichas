@@ -418,18 +418,18 @@ function espacosDeEstilo(ficha) {
   ficha.estilos = (ficha.estilos || []).slice(0, out.length);
   return out;
 }
-function escAssistenteHTML(ficha) {
-  const df = fichaDoRascunho(ficha);
-  let html = '';
+/* um estilo de luta para cada classe que dá estilo */
+function estilosDeLutaHTML(ficha) {
   const es = espacosDeEstilo(ficha);
-  if (es.length) {
-    const ops = Object.entries(TALENTOS_E_ITENS.T)
-      .filter(([k, t]) => t.cat === 'estilo' && (homebrewLiberado(ficha, t) || pacoteLiberado(ficha, t, true)))
-      .sort((a, b) => a[1].n.localeCompare(b[1].n));
-    es.forEach((c, i) => {
+  if (!es.length) return '';
+  const ops = Object.entries(TALENTOS_E_ITENS.T)
+    .filter(([k, t]) => t.cat === 'estilo' && (homebrewLiberado(ficha, t) || pacoteLiberado(ficha, t, true)))
+    .sort((a, b) => a[1].n.localeCompare(b[1].n));
+  return es
+    .map((c, i) => {
       const k = ficha.estilos[i],
         t = k && TALENTOS_E_ITENS.T[k];
-      html +=
+      return (
         `<label style="margin-top:14px" for="w-est${i}">Estilo de Luta (${esc(CLASSES[c].n)})</label>` +
         `<select id="w-est${i}" data-west="${i}"><option value="">— escolher —</option>` +
         ops
@@ -439,81 +439,96 @@ function escAssistenteHTML(ficha) {
           )
           .join('') +
         `</select>` +
-        (t ? `<div class="info" style="margin-top:6px;font-size:14px">${esc(t.r || '')}</div>` : '');
-    });
-  }
-  escGrupos(df).forEach(({ g, n, max }) => {
-    const L = (ficha.esc[g.id] = (ficha.esc[g.id] || []).filter(k => g.o.some(o => o[0] === k && o[2] <= n)));
-    const tiers = new Set(L.map(k => (g.o.find(o => o[0] === k) || [])[2]));
-    const ops = g.o.filter(o => escolhaServe(df, o) && o[2] <= n);
-    html +=
-      `<label style="margin-top:14px">${esc(g.n)} ${g.opc ? '' : `(${L.length}/${max})`}</label>` +
-      (g.dica ? `<p class="mute" style="font-size:13px;margin:0 0 6px">${esc(g.dica)}</p>` : '') +
-      `<div class="chips">` +
-      ops
-        .map(o => {
-          const on = L.includes(o[0]),
-            dis = !on && (L.length >= max || (g.umPor && tiers.has(o[2])));
-          return (
-            `<button class="chip ${on ? 'on' : ''}" data-a="wesc" data-g="${g.id}" data-v="${esc(o[0])}"` +
-            ` title="${esc(o[3])}" ${dis ? 'disabled' : ''}>${esc(o[1])}` +
-            (o[2] > 1 && g.umPor ? ` <span class="mute" style="font-size:12px;margin-left:4px">${o[2]}º</span>` : '') +
-            `</button>`
-          );
-        })
-        .join('') +
-      `</div>` +
-      (L.length
-        ? `<div class="info" style="margin-top:6px;font-size:14px">` +
-          L.map(k => {
-            const o = g.o.find(x => x[0] === k);
-            return `<b>${esc(o[1])}</b>: ${esc(o[3])}`;
-          }).join('<br>') +
-          `</div>`
-        : '');
-  });
-  const bx = df.classes.find(x => x.c === 'bruxo');
-  if (bx) {
-    const n = +bx.n,
-      max = window.INV_N(ficha.sis, n),
-      v = edicaoDasInvocacoes(df);
-    if (ficha.sis !== '2024' && n >= 3)
-      html +=
-        `<label style="margin-top:14px">Dádiva do Pacto</label><div class="chips">` +
-        ['lamina', 'corrente', 'tomo']
-          .concat(invocacaoDaEdicao(df, { pk: 'tce' }) ? ['talisma'] : [])
-          .map(k => `<button class="chip ${ficha.pacto === k ? 'on' : ''}" data-a="wpacto" data-v="${k}">${PACTOS[k]}</button>`)
-          .join('') +
-        `</div>`;
-    if (max) {
-      ficha.inv = ficha.inv.filter(k => {
-        const x = window.INV[k];
-        return x && !invocacaoPorque({ ...df, inv: ficha.inv.filter(z => z !== k) }, k, x, n);
-      });
-      const ops = Object.entries(window.INV)
-        .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(df, x) && (ficha.inv.includes(k) || !invocacaoPorque(df, k, x, n)))
-        .sort((a, b) => a[1].n.localeCompare(b[1].n));
-      html +=
-        `<label style="margin-top:14px">Invocações Místicas (${ficha.inv.length}/${max})</label>` +
-        `<p class="mute" style="font-size:13px;margin:0 0 6px">Só aparecem as que você já pode pegar; novas opções surgem` +
-        ` conforme escolhe o pacto e outras invocações.</p><div class="chips">` +
+        (t ? `<div class="info" style="margin-top:6px;font-size:14px">${esc(t.r || '')}</div>` : '')
+      );
+    })
+    .join('');
+}
+/* escolhas da classe (metamagia, manobras, runas...): ficam só as que o nível permite */
+function escolhasDaClasseHTML(ficha, df) {
+  return escGrupos(df)
+    .map(({ g, n, max }) => {
+      const L = (ficha.esc[g.id] = (ficha.esc[g.id] || []).filter(k => g.o.some(o => o[0] === k && o[2] <= n)));
+      const tiers = new Set(L.map(k => (g.o.find(o => o[0] === k) || [])[2]));
+      const ops = g.o.filter(o => escolhaServe(df, o) && o[2] <= n);
+      return (
+        `<label style="margin-top:14px">${esc(g.n)} ${g.opc ? '' : `(${L.length}/${max})`}</label>` +
+        (g.dica ? `<p class="mute" style="font-size:13px;margin:0 0 6px">${esc(g.dica)}</p>` : '') +
+        `<div class="chips">` +
         ops
-          .map(([k, x]) => {
-            const on = ficha.inv.includes(k);
+          .map(o => {
+            const on = L.includes(o[0]),
+              dis = !on && (L.length >= max || (g.umPor && tiers.has(o[2])));
             return (
-              `<button class="chip ${on ? 'on' : ''}" data-a="winv" data-v="${k}"` +
-              ` title="${esc(x.r)}" ${!on && ficha.inv.length >= max ? 'disabled' : ''}>${esc(x.n)}</button>`
+              `<button class="chip ${on ? 'on' : ''}" data-a="wesc" data-g="${g.id}" data-v="${esc(o[0])}"` +
+              ` title="${esc(o[3])}" ${dis ? 'disabled' : ''}>${esc(o[1])}` +
+              (o[2] > 1 && g.umPor ? ` <span class="mute" style="font-size:12px;margin-left:4px">${o[2]}º</span>` : '') +
+              `</button>`
             );
           })
           .join('') +
         `</div>` +
-        (ficha.inv.length
+        (L.length
           ? `<div class="info" style="margin-top:6px;font-size:14px">` +
-            ficha.inv.map(k => `<b>${esc(window.INV[k].n)}</b>: ${esc(window.INV[k].r)}`).join('<br>') +
+            L.map(k => {
+              const o = g.o.find(x => x[0] === k);
+              return `<b>${esc(o[1])}</b>: ${esc(o[3])}`;
+            }).join('<br>') +
             `</div>`
-          : '');
-    }
+          : '')
+      );
+    })
+    .join('');
+}
+/* Bruxo: Dádiva do Pacto e Invocações Místicas */
+function pactoEInvocacoesHTML(ficha, df) {
+  const bx = df.classes.find(x => x.c === 'bruxo');
+  if (!bx) return '';
+  let html = '';
+  const n = +bx.n,
+    max = window.INV_N(ficha.sis, n),
+    v = edicaoDasInvocacoes(df);
+  if (ficha.sis !== '2024' && n >= 3)
+    html +=
+      `<label style="margin-top:14px">Dádiva do Pacto</label><div class="chips">` +
+      ['lamina', 'corrente', 'tomo']
+        .concat(invocacaoDaEdicao(df, { pk: 'tce' }) ? ['talisma'] : [])
+        .map(k => `<button class="chip ${ficha.pacto === k ? 'on' : ''}" data-a="wpacto" data-v="${k}">${PACTOS[k]}</button>`)
+        .join('') +
+      `</div>`;
+  if (max) {
+    ficha.inv = ficha.inv.filter(k => {
+      const x = window.INV[k];
+      return x && !invocacaoPorque({ ...df, inv: ficha.inv.filter(z => z !== k) }, k, x, n);
+    });
+    const ops = Object.entries(window.INV)
+      .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(df, x) && (ficha.inv.includes(k) || !invocacaoPorque(df, k, x, n)))
+      .sort((a, b) => a[1].n.localeCompare(b[1].n));
+    html +=
+      `<label style="margin-top:14px">Invocações Místicas (${ficha.inv.length}/${max})</label>` +
+      `<p class="mute" style="font-size:13px;margin:0 0 6px">Só aparecem as que você já pode pegar; novas opções surgem` +
+      ` conforme escolhe o pacto e outras invocações.</p><div class="chips">` +
+      ops
+        .map(([k, x]) => {
+          const on = ficha.inv.includes(k);
+          return (
+            `<button class="chip ${on ? 'on' : ''}" data-a="winv" data-v="${k}"` +
+            ` title="${esc(x.r)}" ${!on && ficha.inv.length >= max ? 'disabled' : ''}>${esc(x.n)}</button>`
+          );
+        })
+        .join('') +
+      `</div>` +
+      (ficha.inv.length
+        ? `<div class="info" style="margin-top:6px;font-size:14px">` +
+          ficha.inv.map(k => `<b>${esc(window.INV[k].n)}</b>: ${esc(window.INV[k].r)}`).join('<br>') +
+          `</div>`
+        : '');
   }
+  return html;
+}
+function escAssistenteHTML(ficha) {
+  const df = fichaDoRascunho(ficha);
+  const html = estilosDeLutaHTML(ficha) + escolhasDaClasseHTML(ficha, df) + pactoEInvocacoesHTML(ficha, df);
   return html ? `<h3 style="margin:22px 0 0">Escolhas de classe</h3>` + html : '';
 }
 function proficienciaAssistente(ficha) {

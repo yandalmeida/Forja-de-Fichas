@@ -983,6 +983,36 @@ const caracteristicaAvisaRemove = n =>
     total: '✓',
     det: esc(n) + ' saiu da ficha. Para trazer de volta, toque no nome em “Removidas”, no fim do cartão.'
   });
+/* peso, cargas, sintonização, efeitos e poderes */
+function camposDoItemHTML(item) {
+  return (
+    `<div class="mini"><div><label for="ed-kg">Peso (kg, cada)</label>` +
+    `<input id="ed-kg" type="number" min="0" step="0.1" inputmode="decimal" value="${+item.kg || 0}"></div>` +
+    `<div><label for="ed-cg">Cargas máximas</label>` +
+    `<input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+item.max || 0}"></div></div>` +
+    `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0">` +
+    `<input type="checkbox" id="ed-sr"` +
+    ` style="width:20px;min-height:20px"${pedeSintonia(item) ? ' checked' : ''}> Requer sintonização` +
+    `</label>${fxForm('itx', efeitosDoItem(item))}${poderForm(poderesDoItem(item))}`
+  );
+}
+/* a quem pertence, bônus de CA e usos */
+function camposDaCaracteristicaHTML(ficha, ft) {
+  return (
+    `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">` +
+    caracteristicaGrupos(ficha, ft.g)
+      .map(([k, n]) => `<option value="${esc(k)}"${(ft.g || '') === k ? ' selected' : ''}>${esc(n)}</option>`)
+      .join('') +
+    `</select></div><div id="ed-dw"${ft.g ? ' hidden' : ''}><label for="ed-o">Origem (opcional)</label>` +
+    `<input id="ed-o" value="${esc(ft.de || '')}" placeholder="Ex.: Dádiva do mestre"></div></div>` +
+    `<div style="margin-bottom:8px"><label for="ed-ca">Bônus de CA</label>` +
+    `<input id="ed-ca" type="number" inputmode="numeric" value="${+ft.ca || 0}"></div>` +
+    `<label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px">` +
+    `<input type="checkbox" id="ed-fu"${ft.u ? ' checked' : ''}` +
+    ` style="width:20px;min-height:20px"> Tem usos limitados</label>` +
+    `<div id="ed-uf"${ft.u ? '' : ' hidden'} style="margin-bottom:8px">${formularioDeUsos(ficha, ft.u)}</div>`
+  );
+}
 /* acervo: características de qualquer classe, subclasse ou espécie liberada na ficha */
 function janelaDeEditar(tipo, i, g, pre) {
   const ficha = fichaAberta(),
@@ -1014,20 +1044,7 @@ function janelaDeEditar(tipo, i, g, pre) {
     nv = t.nv || '';
     lab = 'Vale só para esta ficha.';
   }
-  if (tipo === 'feat')
-    var extraF =
-      `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">` +
-      caracteristicaGrupos(ficha, ft.g)
-        .map(([k, n]) => `<option value="${esc(k)}"${(ft.g || '') === k ? ' selected' : ''}>${esc(n)}</option>`)
-        .join('') +
-      `</select></div><div id="ed-dw"${ft.g ? ' hidden' : ''}><label for="ed-o">Origem (opcional)</label>` +
-      `<input id="ed-o" value="${esc(ft.de || '')}" placeholder="Ex.: Dádiva do mestre"></div></div>` +
-      `<div style="margin-bottom:8px"><label for="ed-ca">Bônus de CA</label>` +
-      `<input id="ed-ca" type="number" inputmode="numeric" value="${+ft.ca || 0}"></div>` +
-      `<label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px">` +
-      `<input type="checkbox" id="ed-fu"${ft.u ? ' checked' : ''}` +
-      ` style="width:20px;min-height:20px"> Tem usos limitados</label>` +
-      `<div id="ed-uf"${ft.u ? '' : ' hidden'} style="margin-bottom:8px">${formularioDeUsos(ficha, ft.u)}</div>`;
+  if (tipo === 'feat') var extraF = camposDaCaracteristicaHTML(ficha, ft);
   let extra = '';
   if (tipo === 'item') {
     const item = ficha.itens[i];
@@ -1037,15 +1054,7 @@ function janelaDeEditar(tipo, i, g, pre) {
     lab = hb
       ? 'Item homebrew: a descrição vale para todas as fichas; o nome e as características mudam só nesta.'
       : 'Nome, características e anotação do item nesta ficha.';
-    extra =
-      `<div class="mini"><div><label for="ed-kg">Peso (kg, cada)</label>` +
-      `<input id="ed-kg" type="number" min="0" step="0.1" inputmode="decimal" value="${+item.kg || 0}"></div>` +
-      `<div><label for="ed-cg">Cargas máximas</label>` +
-      `<input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+item.max || 0}"></div></div>` +
-      `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0">` +
-      `<input type="checkbox" id="ed-sr"` +
-      ` style="width:20px;min-height:20px"${pedeSintonia(item) ? ' checked' : ''}> Requer sintonização` +
-      `</label>${fxForm('itx', efeitosDoItem(item))}${poderForm(poderesDoItem(item))}`;
+    extra = camposDoItemHTML(item);
   }
   caracteristicaEditada = { tipo, i, hb, orig };
   abreJanela(

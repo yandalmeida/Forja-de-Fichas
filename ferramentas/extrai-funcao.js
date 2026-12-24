@@ -86,7 +86,7 @@ function achaTrecho(ast, de, ate) {
     if (dentro.length < 2 || dentro[0].loc.start.line !== de || dentro[dentro.length - 1].loc.end.line !== ate) return;
     /* (a + b) + (c + d) só é igual a a + b + c + d se o começo de cada lado já é texto */
     if (!textoCerto(dentro[0]) || (todos[0] !== dentro[0] && !textoCerto(todos[0]))) return;
-    achado = { tipo: 'expressao', nos: dentro, pais };
+    achado = { tipo: 'expressao', nos: dentro, pais: [...pais], emParenteses: true };
   });
   return achado;
 }
@@ -148,9 +148,18 @@ function soAcumula(mudados, criados, alcance, trecho) {
 }
 
 /* parâmetros, retorno e quem é a função de fora */
-function assinatura(ast, trecho) {
+function assinatura(ast, trecho, fonte) {
   const gerente = escopo.analyze(ast, { ecmaVersion: 2022, sourceType: 'module' });
   const alcance = { inicio: trecho.nos[0].start, fim: trecho.nos[trecho.nos.length - 1].end };
+  /* o primeiro ou o último pedaço da soma pode estar entre parênteses, que não fazem parte do nó */
+  if (trecho.emParenteses) {
+    const primeiro = trecho.nos[0];
+    const ultimo = trecho.nos[trecho.nos.length - 1];
+    const abre = fonte.slice(0, primeiro.start).match(/\(\s*$/);
+    if (abre && /^\s*\)/.test(fonte.slice(primeiro.end))) alcance.inicio -= abre[0].length;
+    const fecha = fonte.slice(ultimo.end).match(/^\s*\)/);
+    if (fecha && /\(\s*$/.test(fonte.slice(0, ultimo.start))) alcance.fim += fecha[0].length;
+  }
   const funcoes = trecho.pais.filter(ehFuncao);
   if (!funcoes.length) recusa('não está dentro de uma função');
   const dona = funcoes[funcoes.length - 1];
@@ -240,7 +249,7 @@ function contaFinal(trecho, nome, usos) {
 function extrai(fonte, ast, pedido) {
   const trecho = achaTrecho(ast, pedido.de, pedido.ate);
   if (!trecho) recusa('as linhas não cobrem instruções nem uma expressão inteiras');
-  const a = assinatura(ast, trecho);
+  const a = assinatura(ast, trecho, fonte);
   if (a.nomesDoTopo.has(pedido.nome)) recusa('já existe esse nome no arquivo');
   const saidas = confereSaidas(trecho, ast);
   const corpoDaDona = a.dona.body.body || [];

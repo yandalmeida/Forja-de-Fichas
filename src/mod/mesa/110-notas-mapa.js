@@ -339,6 +339,39 @@ function linhasDeTokensDaCena(G, an) {
     return o;
   });
 }
+async function cenaCriaTokens(rows) {
+  if (rows.length) {
+    const ri = await SUPABASE.from('sessao_tokens').insert(rows);
+    if (ri && ri.error) avisaNaMesa('Alguns tokens da cena não puderam ser criados: ' + ri.error.message);
+    else
+      rows.forEach(t => {
+        MAPA.imgs[t.id] = t.img || '';
+        if (t.img2) MAPA.imgs2[t.id] = t.img2;
+        const x = { ...t };
+        delete x.img;
+        delete x.img2;
+        MAPA.toks.set(t.id, x);
+      });
+  }
+}
+async function cenaPosicionaPersonagens(dados, an) {
+  for (const m of dados.memb || []) {
+    const token = [...MAPA.toks.values()].find(x => x.membro === m.membro);
+    if (token) {
+      token.x = m.x;
+      token.y = m.y;
+      token.tam = m.tam;
+      await gravaColunasDoToken(token.id, { x: m.x, y: m.y, tam: m.tam });
+      const q = an({ and: m.and || '' }).and || '';
+      if (q !== andarDe(token)) await salvaDadosDoToken(token, { and: q || undefined });
+    }
+  }
+}
+async function cenaTiraTokensAntigos() {
+  const velhos = [...MAPA.toks.values()].filter(t => !t.membro).map(t => t.id);
+  if (velhos.length) await SUPABASE.from('sessao_tokens').delete().in('id', velhos);
+  velhos.forEach(id => MAPA.toks.delete(id));
+}
 async function cenaCarrega(id) {
   const elemento = $('#cn-st');
   if (elemento) elemento.textContent = 'Carregando a cena…';
@@ -383,34 +416,10 @@ async function cenaCarrega(id) {
       if (q.b && q.b.and) q.b = { ...q.b, and: AM.get(q.b.and) || '' };
       return q;
     };
-  const velhos = [...MAPA.toks.values()].filter(t => !t.membro).map(t => t.id);
-  if (velhos.length) await SUPABASE.from('sessao_tokens').delete().in('id', velhos);
-  velhos.forEach(id => MAPA.toks.delete(id));
-  for (const m of dados.memb || []) {
-    const token = [...MAPA.toks.values()].find(x => x.membro === m.membro);
-    if (token) {
-      token.x = m.x;
-      token.y = m.y;
-      token.tam = m.tam;
-      await gravaColunasDoToken(token.id, { x: m.x, y: m.y, tam: m.tam });
-      const q = an({ and: m.and || '' }).and || '';
-      if (q !== andarDe(token)) await salvaDadosDoToken(token, { and: q || undefined });
-    }
-  }
+  await cenaTiraTokensAntigos();
+  await cenaPosicionaPersonagens(dados, an);
   const rows = linhasDeTokensDaCena(G, an);
-  if (rows.length) {
-    const ri = await SUPABASE.from('sessao_tokens').insert(rows);
-    if (ri && ri.error) avisaNaMesa('Alguns tokens da cena não puderam ser criados: ' + ri.error.message);
-    else
-      rows.forEach(t => {
-        MAPA.imgs[t.id] = t.img || '';
-        if (t.img2) MAPA.imgs2[t.id] = t.img2;
-        const x = { ...t };
-        delete x.img;
-        delete x.img2;
-        MAPA.toks.set(t.id, x);
-      });
-  }
+  await cenaCriaTokens(rows);
   /* cenas antigas não tinham paredes: nelas, as paredes atuais ficam */
   const ob = dados.objs || [],
     troca = dados.v2 ? TIPOS_DA_CENA : ['des', 'nota', 'area'],

@@ -1,4 +1,59 @@
 const TAMANHOS_DE_MONSTRO = ['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso'];
+/* um traço, ação ou reação: nome, ataque, dano e o texto */
+function tracoDoMonstroHTML(g, t, i, ata) {
+  return (
+    `<div class="card" style="padding:10px;display:grid;gap:8px">` +
+    `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
+    `<input data-hbl="${g}.${i}.n" value="${esc(t.n)}" placeholder="Nome (ex.: ` +
+    (g === 'tr' ? 'Faro Aguçado' : g === 're' ? 'Aparar' : 'Mordida') +
+    `)" aria-label="Nome">` +
+    `<button class="x" data-a="hbrm" data-k="${g}" data-v="${i}" aria-label="Remover">×</button></div>\n  ` +
+    (ata
+      ? `<div class="mini"><div><label>Ataque</label><select data-hbl="${g}.${i}.atk">` +
+        [
+          ['', 'Sem rolagem de ataque'],
+          ['auto', 'Automático (mod + prof.)'],
+          ['fixo', 'Bônus fixo']
+        ]
+          .map(
+            ([k, nn]) =>
+              `<option value="${k}"` +
+              ((k === 'fixo' ? t.atk !== '' && t.atk !== 'auto' && t.atk != null : String(t.atk ?? '') === k) ? ' selected' : '') +
+              `>${nn}</option>`
+          )
+          .join('') +
+        `</select></div>` +
+        (t.atk !== '' && t.atk !== 'auto' && t.atk != null
+          ? `<div><label>Bônus</label><input type="number" data-hbl="${g}.${i}.atk" value="${esc(t.atk === 'fixo' ? '' : t.atk)}"></div>`
+          : '') +
+        `<div><label>Atributo</label><select data-hbl="${g}.${i}.a">` +
+        ATRIBUTOS.map(a => `<option value="${a}"${(t.a || 'for') === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
+        `</select></div><div><label>Alcance</label>` +
+        `<input data-hbl="${g}.${i}.al" value="${esc(t.al || '')}" placeholder="1,5 m ou 24/96 m"></div>` +
+        `<div><label>Dano</label><input data-hbl="${g}.${i}.dano" value="${esc(t.dano || '')}" placeholder="2d6+mod"></div>` +
+        `<div><label>Tipo de dano</label>` +
+        `<input data-hbl="${g}.${i}.td" value="${esc(t.td || '')}" placeholder="cortante"></div>` +
+        `<div><label>CD de salvaguarda</label><input data-hbl="${g}.${i}.cd" value="${esc(t.cd || '')}" placeholder="13"></div>` +
+        `<div><label>Salvaguarda de</label><select data-hbl="${g}.${i}.sv"><option value="">—</option>` +
+        ATRIBUTOS.map(a => `<option value="${a}"${t.sv === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
+        `</select></div></div>`
+      : '') +
+    `\n  ` +
+    `<textarea data-hbl="${g}.${i}.t" style="min-height:56px" placeholder="O que faz"` +
+    ` aria-label="Descrição">${esc(t.t || '')}</textarea></div>`
+  );
+}
+/* os tipos do livro, ou "Outro" com o nome escrito à mão */
+function tipoDoMonstroHTML(h) {
+  const out = h.tipoOutro || (h.tipoM && !MONSTRO_TIPOS.includes(h.tipoM));
+  return (
+    `<div><label for="hb-tipoS">Tipo</label><select id="hb-tipoS" data-hbtipo>` +
+    MONSTRO_TIPOS.map(t => `<option${!out && h.tipoM === t ? ' selected' : ''}>${t}</option>`).join('') +
+    `<option value="__outro"${out ? ' selected' : ''}>Outro…</option></select>` +
+    (out ? `<input data-hb="tipoM" value="${esc(h.tipoM || '')}" placeholder="Digite o tipo" aria-label="Tipo personalizado" style="margin-top:6px">` : '') +
+    `</div>`
+  );
+}
 function monstroEditorHTML(h, inp, tog) {
   const sl = (k, lab, L) =>
     `<div><label for="hb-${k}">${lab}</label><select id="hb-${k}" data-hb="${k}">` +
@@ -13,18 +68,7 @@ function monstroEditorHTML(h, inp, tog) {
     `<input type="file" id="hb-img" accept="image/*" hidden></label>` +
     (h.img ? '<button class="btn sm ghost" data-a="hbset" data-k="img" data-v="">Tirar imagem</button>' : '') +
     `</div><div class="mini">${sl('tam', 'Tamanho', TAMANHOS_DE_MONSTRO)}` +
-    (() => {
-      const out = h.tipoOutro || (h.tipoM && !MONSTRO_TIPOS.includes(h.tipoM));
-      return (
-        `<div><label for="hb-tipoS">Tipo</label><select id="hb-tipoS" data-hbtipo>` +
-        MONSTRO_TIPOS.map(t => `<option${!out && h.tipoM === t ? ' selected' : ''}>${t}</option>`).join('') +
-        `<option value="__outro"${out ? ' selected' : ''}>Outro…</option></select>` +
-        (out
-          ? `<input data-hb="tipoM" value="${esc(h.tipoM || '')}" placeholder="Digite o tipo" aria-label="Tipo personalizado" style="margin-top:6px">`
-          : '') +
-        `</div>`
-      );
-    })() +
+    (() => tipoDoMonstroHTML(h))() +
     `${inp('ali', 'Alinhamento', { ph: 'Neutro e mau' })}${sl('nd', 'Nível de desafio', NIVEIS_DE_DESAFIO)}</div>\n ` +
     `<p class="mute" style="font-size:13px;margin:-4px 0 0">ND ${esc(h.nd)}: bônus de proficiência +${pb} ·` +
     ` ${(XP_POR_DESAFIO[h.nd] || 0).toLocaleString('pt-BR')} XP</p>\n ` +
@@ -72,47 +116,7 @@ function monstroEditorHTML(h, inp, tog) {
       (h[g] || [])
         .map((t, i) => {
           const ata = g !== 'tr';
-          return (
-            `<div class="card" style="padding:10px;display:grid;gap:8px">` +
-            `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
-            `<input data-hbl="${g}.${i}.n" value="${esc(t.n)}" placeholder="Nome (ex.: ` +
-            (g === 'tr' ? 'Faro Aguçado' : g === 're' ? 'Aparar' : 'Mordida') +
-            `)" aria-label="Nome">` +
-            `<button class="x" data-a="hbrm" data-k="${g}" data-v="${i}" aria-label="Remover">×</button></div>\n  ` +
-            (ata
-              ? `<div class="mini"><div><label>Ataque</label><select data-hbl="${g}.${i}.atk">` +
-                [
-                  ['', 'Sem rolagem de ataque'],
-                  ['auto', 'Automático (mod + prof.)'],
-                  ['fixo', 'Bônus fixo']
-                ]
-                  .map(
-                    ([k, nn]) =>
-                      `<option value="${k}"` +
-                      ((k === 'fixo' ? t.atk !== '' && t.atk !== 'auto' && t.atk != null : String(t.atk ?? '') === k) ? ' selected' : '') +
-                      `>${nn}</option>`
-                  )
-                  .join('') +
-                `</select></div>` +
-                (t.atk !== '' && t.atk !== 'auto' && t.atk != null
-                  ? `<div><label>Bônus</label><input type="number" data-hbl="${g}.${i}.atk" value="${esc(t.atk === 'fixo' ? '' : t.atk)}"></div>`
-                  : '') +
-                `<div><label>Atributo</label><select data-hbl="${g}.${i}.a">` +
-                ATRIBUTOS.map(a => `<option value="${a}"${(t.a || 'for') === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
-                `</select></div><div><label>Alcance</label>` +
-                `<input data-hbl="${g}.${i}.al" value="${esc(t.al || '')}" placeholder="1,5 m ou 24/96 m"></div>` +
-                `<div><label>Dano</label><input data-hbl="${g}.${i}.dano" value="${esc(t.dano || '')}" placeholder="2d6+mod"></div>` +
-                `<div><label>Tipo de dano</label>` +
-                `<input data-hbl="${g}.${i}.td" value="${esc(t.td || '')}" placeholder="cortante"></div>` +
-                `<div><label>CD de salvaguarda</label><input data-hbl="${g}.${i}.cd" value="${esc(t.cd || '')}" placeholder="13"></div>` +
-                `<div><label>Salvaguarda de</label><select data-hbl="${g}.${i}.sv"><option value="">—</option>` +
-                ATRIBUTOS.map(a => `<option value="${a}"${t.sv === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
-                `</select></div></div>`
-              : '') +
-            `\n  ` +
-            `<textarea data-hbl="${g}.${i}.t" style="min-height:56px" placeholder="O que faz"` +
-            ` aria-label="Descrição">${esc(t.t || '')}</textarea></div>`
-          );
+          return tracoDoMonstroHTML(g, t, i, ata);
         })
         .join('') +
       `<button class="btn sm" data-a="hbadd" data-k="${g}">+ ${n1}</button>`;

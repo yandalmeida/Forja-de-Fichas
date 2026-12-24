@@ -107,6 +107,37 @@ function desenhaSubida() {
     $('#modalroot .modal>div').classList.add('lu');
   }
 }
+/* talento que o nível dá para escolher: as categorias que servem, ou null */
+function categoriasDoTalentoGanho(ficha, classe, nivel) {
+  if (REGRAS_DND.asiEm(classe, nivel, ficha.sis) && subidaDeNivel.asi === 'tal') return ['origem', 'geral', 'estilo', 'racial'];
+  if (ficha.sis === '2014') return null;
+  if (nivel === 19) return ['epica'];
+  const subclasse = (ficha.classes.find(x => x.c === classe) || {}).sk;
+  const ganhaEstilo = REGRAS_DND.doNivel(classe, nivel, subclasse, ficha.sis).some(t => t.n === 'Estilo de Luta');
+  return ganhaEstilo ? ['estilo'] : null;
+}
+/* aumentos escolhidos na tela e os do 20º nível (Bárbaro, Monge de 2024, Acadêmico) */
+function aumentaAtributosDaSubida(ficha, classe, nivel) {
+  const aumenta = (atributo, quanto, maximo) => (ficha.attr[atributo] = Math.min(maximo, ficha.attr[atributo] + quanto));
+  if (REGRAS_DND.asiEm(classe, nivel, ficha.sis)) {
+    if (subidaDeNivel.asi === '2') aumenta(subidaDeNivel.a1, 2, 20);
+    else if (subidaDeNivel.asi === '11') {
+      aumenta(subidaDeNivel.a1, 1, 20);
+      aumenta(subidaDeNivel.a2, 1, 20);
+    }
+  }
+  if (nivel !== 20) return;
+  if (classe === 'barbaro') {
+    const maximo = ficha.sis === '2014' ? 24 : 25;
+    aumenta('for', 4, maximo);
+    aumenta('con', 4, maximo);
+  }
+  if (classe === 'monge' && ficha.sis !== '2014') {
+    aumenta('des', 4, 25);
+    aumenta('sab', 4, 25);
+  }
+  if (classe === 'academico') aumenta('int', 4, 24);
+}
 function aplicaSubida() {
   const ficha = fichaAberta(),
     old = calcula(ficha).pv;
@@ -139,46 +170,16 @@ function aplicaSubida() {
     cl.sk = subidaDeNivel.sk;
     cl.sub = nomeDaSubclasse(cls, subidaDeNivel.sk, subidaDeNivel.subTxt.trim() || 'Homebrew');
   }
-  const a0 = { ...ficha.attr },
-    add = (a, v, cap) => (ficha.attr[a] = Math.min(cap, ficha.attr[a] + v));
-  let pick =
-    REGRAS_DND.asiEm(cls, nv, ficha.sis) && subidaDeNivel.asi === 'tal'
-      ? ['origem', 'geral', 'estilo', 'racial']
-      : nv === 19 && ficha.sis !== '2014'
-        ? ['epica']
-        : null;
-  if (
-    !pick &&
-    ficha.sis !== '2014' &&
-    REGRAS_DND.doNivel(cls, nv, (ficha.classes.find(x => x.c === cls) || {}).sk, ficha.sis).some(t => t.n === 'Estilo de Luta')
-  )
-    pick = ['estilo'];
-  if (REGRAS_DND.asiEm(cls, nv, ficha.sis)) {
-    if (subidaDeNivel.asi === '2') add(subidaDeNivel.a1, 2, 20);
-    else if (subidaDeNivel.asi === '11') {
-      add(subidaDeNivel.a1, 1, 20);
-      add(subidaDeNivel.a2, 1, 20);
-    }
-  }
-  if (nv === 20 && cls === 'barbaro') {
-    const cap = ficha.sis === '2014' ? 24 : 25;
-    add('for', 4, cap);
-    add('con', 4, cap);
-  }
-  if (nv === 20 && cls === 'monge' && ficha.sis !== '2014') {
-    add('des', 4, 25);
-    add('sab', 4, 25);
-  }
-  if (nv === 20 && cls === 'academico') add('int', 4, 24);
+  const antes = { ...ficha.attr };
+  const pick = categoriasDoTalentoGanho(ficha, cls, nv);
+  aumentaAtributosDaSubida(ficha, cls, nv);
   const contas = calcula(ficha);
   if (contas.pv > old) ficha.pv.atual += contas.pv - old;
-  {
-    const at = {};
-    ATRIBUTOS.forEach(a => {
-      if (ficha.attr[a] !== a0[a]) at[a] = ficha.attr[a] - a0[a];
-    });
-    ficha.nvh = [...(ficha.nvh || []), { c: cls, n: nv, L: contas.lvl, at, ...(hbx ? { hb: hbx } : {}) }].slice(-40);
-  }
+  const at = {};
+  ATRIBUTOS.forEach(a => {
+    if (ficha.attr[a] !== antes[a]) at[a] = ficha.attr[a] - antes[a];
+  });
+  ficha.nvh = [...(ficha.nvh || []), { c: cls, n: nv, L: contas.lvl, at, ...(hbx ? { hb: hbx } : {}) }].slice(-40);
   const gains = REGRAS_DND.doNivel(cls, nv, cl.sk, ficha.sis)
     .filter(t => !t.sub)
     .map(t => t.n);

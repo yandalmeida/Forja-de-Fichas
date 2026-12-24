@@ -254,6 +254,72 @@ function tokenBibliotecaEditorHTML(id) {
   );
 }
 let imagemDoTokenNovo = null;
+function personagensSemTokenHTML(sem) {
+  return (
+    `<label>Personagens da mesa</label><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">` +
+    sem
+      .map(m => `<button class="btn sm" data-a="mpaddmembro" data-u="${esc(m.user_id)}">${esc((m.ficha && m.ficha.nome) || m.nick || 'Jogador')}</button>`)
+      .join('') +
+    `</div>`
+  );
+}
+function bestiarioDoTokenHTML() {
+  return (
+    `<details id="tk-srd" style="margin-bottom:12px">` +
+    `<summary style="cursor:pointer;font-weight:600">📖 ${nomeDoBestiario()} (${Object.keys(monstrosDoModo()).length})` +
+    `</summary><div style="margin-top:6px">` +
+    `<input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD"` +
+    ` style="margin-bottom:4px"><span class="srdc mute" style="font-size:12px"></span>` +
+    `<div id="tk-sl" style="max-height:240px;overflow:auto">${srdListaHTML('tok')}</div>${creditoDoBestiario()}</div>` +
+    `</details>`
+  );
+}
+function monstrosDaOficinaHTML(mons) {
+  return (
+    `<label>Monstros da Oficina</label>` +
+    (() => {
+      const P = pastasDoTipo('mon');
+      return P.length
+        ? `<select id="tk-mp" aria-label="Pasta dos monstros" style="margin-bottom:6px"><option value="">Todas as pastas</option>` +
+            P.map(p => `<option value="${esc(p)}">${'\u00a0\u00a0'.repeat(p.split('/').length - 1)}📁 ${esc(p.split('/').pop())}</option>`).join('') +
+            `</select>`
+        : '';
+    })() +
+    `<input id="tk-mq" type="search" placeholder="🔎 Procurar monstro" aria-label="Procurar monstro"` +
+    ` style="margin-bottom:6px">` +
+    `<div class="row" id="tk-ml" style="gap:6px;flex-wrap:wrap;margin-bottom:12px;max-height:180px;overflow:auto">` +
+    mons
+      .map(
+        h =>
+          `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}"` +
+          ` data-n="${esc(tiraAcentos(h.nome))}">` +
+          (h.img
+            ? `<img src="${imagemSegura(h.img)}" alt=""` +
+              ` style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">`
+            : '') +
+          `${esc(h.nome || 'Monstro')} <span class="mute" style="font-weight:500">ND ${esc(h.nd || '0')}</span></button>`
+      )
+      .join('') +
+    `</div>` +
+    `<p class="mute" style="font-size:12px;margin:-6px 0 12px">Usa a quantidade e o "ocultar" abaixo. Já vem com PV, CA e a` +
+    ` ficha do monstro.</p>`
+  );
+}
+function inimigosDoLivroHTML(souMestre, CPM) {
+  return CPM && souMestre && window.CPR_INI
+    ? `<label>Inimigos do livro</label><div class="row cpinil" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">` +
+        CPR_INI.map(
+          x =>
+            `<button class="chip${MAPA.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}"` +
+            ` title="${esc(x.nota || '')}">${esc(x.n)} <span class="mute" style="font-size:11px">` +
+            ({ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || '') +
+            `</span></button>`
+        ).join('') +
+        `</div><div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">` +
+        (MAPA.tkIni ? cpIniciativaResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.') +
+        `</div>`
+    : '';
+}
 function mapaTokenJanelaHTML() {
   const souMestre = SESSAO.souMestre,
     CPM = mesaEhCyberpunk(SESSAO),
@@ -268,68 +334,16 @@ function mapaTokenJanelaHTML() {
     (souMestre
       ? ''
       : `<p class="mute" style="font-size:13px;margin:0 0 10px">Para criaturas que você invoca ou controla. Você pode mover e editar o token.</p>`) +
-    (CPM && souMestre && window.CPR_INI
-      ? `<label>Inimigos do livro</label><div class="row cpinil" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">` +
-        CPR_INI.map(
-          x =>
-            `<button class="chip${MAPA.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}"` +
-            ` title="${esc(x.nota || '')}">${esc(x.n)} <span class="mute" style="font-size:11px">` +
-            ({ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || '') +
-            `</span></button>`
-        ).join('') +
-        `</div><div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">` +
-        (MAPA.tkIni ? cpIniciativaResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.') +
-        `</div>`
-      : '') +
+    inimigosDoLivroHTML(souMestre, CPM) +
     (CPM ? (souMestre ? cpCoberturaJanelaHTML() : '') + cpVeiculoJanelaHTML() : '') +
     (CPM
       ? ''
       : mons.length
-        ? `<label>Monstros da Oficina</label>` +
-          (() => {
-            const P = pastasDoTipo('mon');
-            return P.length
-              ? `<select id="tk-mp" aria-label="Pasta dos monstros" style="margin-bottom:6px"><option value="">Todas as pastas</option>` +
-                  P.map(p => `<option value="${esc(p)}">${'\u00a0\u00a0'.repeat(p.split('/').length - 1)}📁 ${esc(p.split('/').pop())}</option>`).join('') +
-                  `</select>`
-              : '';
-          })() +
-          `<input id="tk-mq" type="search" placeholder="🔎 Procurar monstro" aria-label="Procurar monstro"` +
-          ` style="margin-bottom:6px">` +
-          `<div class="row" id="tk-ml" style="gap:6px;flex-wrap:wrap;margin-bottom:12px;max-height:180px;overflow:auto">` +
-          mons
-            .map(
-              h =>
-                `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}"` +
-                ` data-n="${esc(tiraAcentos(h.nome))}">` +
-                (h.img
-                  ? `<img src="${imagemSegura(h.img)}" alt=""` +
-                    ` style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">`
-                  : '') +
-                `${esc(h.nome || 'Monstro')} <span class="mute" style="font-weight:500">ND ${esc(h.nd || '0')}</span></button>`
-            )
-            .join('') +
-          `</div>` +
-          `<p class="mute" style="font-size:12px;margin:-6px 0 12px">Usa a quantidade e o "ocultar" abaixo. Já vem com PV, CA e a` +
-          ` ficha do monstro.</p>`
+        ? monstrosDaOficinaHTML(mons)
         : `<p class="mute" style="font-size:13px;margin:0 0 12px">Monstros que você criar na Oficina de Homebrew aparecem aqui.</p>`) +
-    (!CPM && Object.keys(monstrosDoModo()).length
-      ? `<details id="tk-srd" style="margin-bottom:12px">` +
-        `<summary style="cursor:pointer;font-weight:600">📖 ${nomeDoBestiario()} (${Object.keys(monstrosDoModo()).length})` +
-        `</summary><div style="margin-top:6px">` +
-        `<input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD"` +
-        ` style="margin-bottom:4px"><span class="srdc mute" style="font-size:12px"></span>` +
-        `<div id="tk-sl" style="max-height:240px;overflow:auto">${srdListaHTML('tok')}</div>${creditoDoBestiario()}</div>` +
-        `</details>`
-      : '') +
+    (!CPM && Object.keys(monstrosDoModo()).length ? bestiarioDoTokenHTML() : '') +
     (CPM ? tokenBibliotecaHTML() : tkGenHTML() + tokenBibliotecaHTML()) +
-    (sem.length
-      ? `<label>Personagens da mesa</label><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">` +
-        sem
-          .map(m => `<button class="btn sm" data-a="mpaddmembro" data-u="${esc(m.user_id)}">${esc((m.ficha && m.ficha.nome) || m.nick || 'Jogador')}</button>`)
-          .join('') +
-        `</div>`
-      : '') +
+    (sem.length ? personagensSemTokenHTML(sem) : '') +
     `\n <label style="margin-top:4px">Criatura ou objeto</label>\n <div class="mini"><div><label for="tk-n">Nome</label>` +
     `<input id="tk-n" placeholder="` +
     (CPM ? 'Ex.: Booster, Segurança corporativo, Drone' : 'Ex.: Goblin, Baú, Dragão') +

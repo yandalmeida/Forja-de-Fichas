@@ -45,6 +45,46 @@ function tokenDaFichaTemEstilo(f) {
     return !!valor;
   });
 }
+/* imagem que entra quando os PV caem abaixo da porcentagem */
+function estagioDeVidaHTML(id, ficha, x, k) {
+  return (
+    `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid` +
+    ` var(--line)">${tokenPreviaHTML(ficha, 48, x.img || undefined)}` +
+    `<label class="row" style="gap:6px;margin:0;font-size:14px">Com ` +
+    `<input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}" value="${+x.pct || 50}"` +
+    ` style="width:70px" aria-label="Porcentagem de vida"> % da vida ou menos</label>` +
+    `<span class="row" style="gap:6px;flex-wrap:wrap">` +
+    `<label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar' : 'Imagem'}` +
+    `<input type="file" accept="image/*" hidden data-ftokpv="${esc(id)}|${k}"></label>` +
+    `<button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}" data-alvo="pv:${k}">🧩 Genérico</button>` +
+    `<button class="x" data-a="ftokpvrm" data-id="${esc(id)}" data-v="${k}" aria-label="Remover estágio">×</button></span>` +
+    (x.img ? '' : '<small style="color:var(--acc);flex-basis:100%">Escolha uma imagem para este estágio valer.</small>') +
+    `</div>`
+  );
+}
+/* imagem normal, 2ª forma, montado e a da montaria */
+function imagensDoTokenHTML(id, ficha) {
+  return (
+    `<label>Imagem</label><div class="row" style="gap:6px;flex-wrap:wrap">` +
+    `<label class="btn sm" style="cursor:pointer">🖼 ${ficha.tokImg ? 'Trocar imagem' : 'Enviar imagem'}` +
+    `<input type="file" accept="image/*" hidden data-ftok="${esc(id)}"></label>` +
+    `<button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}">🧩 Genérico</button>` +
+    (ficha.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : '') +
+    `<label class="btn sm ghost" style="cursor:pointer">${ficha.tokImg2 ? 'Trocar 2ª forma' : '+ 2ª forma'}` +
+    `<input type="file" accept="image/*" hidden data-ftok2="${esc(id)}"></label>` +
+    (ficha.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : '') +
+    `<label class="btn sm ghost" style="cursor:pointer"` +
+    ` title="Aparece no mapa, do tamanho da montaria, quando o personagem está montado">` +
+    (ficha.tokImgMont ? 'Trocar imagem montado' : '+ imagem montado') +
+    `<input type="file" accept="image/*" hidden data-ftokm="${esc(id)}"></label>` +
+    (ficha.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgMont">Tirar imagem montado</button>` : '') +
+    `<label class="btn sm ghost" style="cursor:pointer"` +
+    ` title="Imagem do corcel que aparece no mapa quando você conjura Encontrar Montaria">` +
+    (ficha.tokImgCorcel ? 'Trocar imagem da montaria' : '+ imagem da montaria') +
+    `<input type="file" accept="image/*" hidden data-ftokc="${esc(id)}"></label>` +
+    (ficha.tokImgCorcel ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgCorcel">Tirar imagem da montaria</button>` : '')
+  );
+}
 function tokenDaFichaEditorHTML(id) {
   const ficha = fichas[id];
   if (!ficha) return '';
@@ -72,25 +112,10 @@ function tokenDaFichaEditorHTML(id) {
       ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImgCorcel)}` +
         `<small class="mute" style="display:block">montaria</small></span>`
       : '') +
-    `</div>\n <label>Imagem</label><div class="row" style="gap:6px;flex-wrap:wrap">` +
-    `<label class="btn sm" style="cursor:pointer">🖼 ${ficha.tokImg ? 'Trocar imagem' : 'Enviar imagem'}` +
-    `<input type="file" accept="image/*" hidden data-ftok="${esc(id)}"></label>` +
-    `<button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}">🧩 Genérico</button>` +
-    (ficha.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : '') +
-    `<label class="btn sm ghost" style="cursor:pointer">${ficha.tokImg2 ? 'Trocar 2ª forma' : '+ 2ª forma'}` +
-    `<input type="file" accept="image/*" hidden data-ftok2="${esc(id)}"></label>` +
-    (ficha.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : '') +
-    `<label class="btn sm ghost" style="cursor:pointer"` +
-    ` title="Aparece no mapa, do tamanho da montaria, quando o personagem está montado">` +
-    (ficha.tokImgMont ? 'Trocar imagem montado' : '+ imagem montado') +
-    `<input type="file" accept="image/*" hidden data-ftokm="${esc(id)}"></label>` +
-    (ficha.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgMont">Tirar imagem montado</button>` : '') +
-    `<label class="btn sm ghost" style="cursor:pointer"` +
-    ` title="Imagem do corcel que aparece no mapa quando você conjura Encontrar Montaria">` +
-    (ficha.tokImgCorcel ? 'Trocar imagem da montaria' : '+ imagem da montaria') +
-    `<input type="file" accept="image/*" hidden data-ftokc="${esc(id)}"></label>` +
-    (ficha.tokImgCorcel ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgCorcel">Tirar imagem da montaria</button>` : '') +
-    `</div>\n <label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, a.e)}\n ` +
+    `</div>\n ` +
+    imagensDoTokenHTML(id, ficha) +
+    `</div>\n ` +
+    `<label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, a.e)}\n ` +
     `<div class="mini" style="margin-top:8px"><div><label for="ftc-${esc(id)}">Cor principal</label>` +
     `<input id="ftc-${esc(id)}" type="color" data-ftokcor="${esc(id)}" value="${cor}" style="min-height:44px;padding:4px">` +
     `</div><div><label for="ftc2-${esc(id)}">Segunda cor</label>` +
@@ -102,23 +127,7 @@ function tokenDaFichaEditorHTML(id) {
     `<label style="margin-top:12px">Aparência ao perder vida</label>` +
     `<p class="mute" style="font-size:13px;margin:0 0 6px">O token troca sozinho na mesa quando os PV chegam na porcentagem` +
     ` escolhida. Dá para ter vários estágios (ex.: ferido em 50%, quase caindo em 20%).</p>\n ` +
-    (ficha.tokPv || [])
-      .map(
-        (x, k) =>
-          `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid` +
-          ` var(--line)">${tokenPreviaHTML(ficha, 48, x.img || undefined)}` +
-          `<label class="row" style="gap:6px;margin:0;font-size:14px">Com ` +
-          `<input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}" value="${+x.pct || 50}"` +
-          ` style="width:70px" aria-label="Porcentagem de vida"> % da vida ou menos</label>` +
-          `<span class="row" style="gap:6px;flex-wrap:wrap">` +
-          `<label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar' : 'Imagem'}` +
-          `<input type="file" accept="image/*" hidden data-ftokpv="${esc(id)}|${k}"></label>` +
-          `<button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}" data-alvo="pv:${k}">🧩 Genérico</button>` +
-          `<button class="x" data-a="ftokpvrm" data-id="${esc(id)}" data-v="${k}" aria-label="Remover estágio">×</button></span>` +
-          (x.img ? '' : '<small style="color:var(--acc);flex-basis:100%">Escolha uma imagem para este estágio valer.</small>') +
-          `</div>`
-      )
-      .join('') +
+    (ficha.tokPv || []).map((x, k) => estagioDeVidaHTML(id, ficha, x, k)).join('') +
     `\n <button class="btn sm" data-a="ftokpvadd" data-id="${esc(id)}">+ Estágio de vida</button>\n ` +
     `<div class="mini" style="margin-top:8px"><div class="tamg"><label for="ftt-${esc(id)}">Tamanho no mapa</label>` +
     seletorDeTamanho(

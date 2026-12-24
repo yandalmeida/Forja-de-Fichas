@@ -120,7 +120,128 @@ function cpEstabiliza(token) {
     { src: token }
   );
 }
+/* a zona (nuvem, muralha...) mudou de lugar: quem ficou dentro sofre o efeito de entrar */
+async function moveZona(A) {
+  const objeto = OBJETOS_DA_MESA.m.get(A.zmov);
+  MAPA.aoe = null;
+  desenhaAreaCaixa();
+  desenhaMapaObjetos();
+  devolveArea(A);
+  if (!objeto) return;
+  const geometria = geometriaDaArea(objeto.dados),
+    N = { ...objeto, dados: { ...objeto.dados, a: { x: Math.round(A.a.x), y: Math.round(A.a.y) }, b: { x: Math.round(A.b.x), y: Math.round(A.b.y) } } };
+  await gravaObjeto(N);
+  const G1 = geometriaDaArea(N.dados);
+  if (iniciativaLigada()) for (const t of [...MAPA.toks.values()]) if (!zonaAlcanca(geometria, t) && zonaAlcanca(G1, t)) await zonaGatilho(N, 'ent', t);
+}
+/* a área fica no mapa: poucos segundos se for instantânea, ou como zona se durar */
+function criaZonaDaMagia(A, L) {
+  const id = 'ar' + uid();
+  gravaObjeto({
+    id,
+    tipo: 'area',
+    dono: usuarioLogado.id,
+    dados: {
+      f: A.f,
+      ...(A.W ? { w: Math.round(A.W) } : {}),
+      a: { x: Math.round(A.a.x), y: Math.round(A.a.y) },
+      b: { x: Math.round(A.b.x), y: Math.round(A.b.y) },
+      cor: '#f97316',
+      n: String(A.nome || '').slice(0, 60),
+      ...(A.z ? { z: { ...A.z, L: Math.round(A.L), m: A.m, ...(A.alt ? { alt: A.alt } : {}) } } : {})
+    }
+  });
+  if (A.z && A.z.cast && iniciativaLigada()) {
+    const o = OBJETOS_DA_MESA.m.get(id);
+    L.forEach(t => zonaGatilho(o, 'ent', t));
+  }
+  if (A.inst)
+    setTimeout(() => {
+      if (OBJETOS_DA_MESA.m.has(id)) apagaObjetos(id);
+    }, 3500);
+}
+async function pedeSalvaguardaDaArea(A, L) {
+  const ok = await pedeSalvaguarda({
+    mg: A.mg,
+    at: A.sv,
+    cd: A.cd,
+    nome: A.nome,
+    dano: A.dano || null,
+    cond: A.cond || null,
+    ef: A.ef || null,
+    src: A.tok || null,
+    org: areaTemOrigem(A),
+    semFx: true
+  });
+  if (ok)
+    mostraRolagem({
+      label: A.nome,
+      total: '🛡 ' + L.length,
+      det:
+        'Salvaguarda de ' +
+        NOME_DO_ATRIBUTO[A.sv] +
+        ' CD ' +
+        A.cd +
+        ' pedida a: ' +
+        L.map(t => esc(nomeVisto(t))).join(', ') +
+        '. O dano rola no painel do mapa.'
+    });
+}
 /* ---- ações da mesa: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
+/* gasta a ação (ou a ação bônus) do token e faz */
+function gastaEFaz(token, tipo, faz) {
+  const gasta = gasto => {
+    gastaAcao(gasto, token);
+    faz();
+    desenhaIniciativa();
+  };
+  pedeAcao(tipo, gasta, { src: token });
+}
+const semCaido = condicoes => (condicoes || []).filter(k => k !== 'caido');
+/* desfaz o movimento deste turno */
+function voltaAoComecoDoTurno(token) {
+  const economia = economiaDe(token);
+  if (economia.x0 == null) return;
+  token.x = economia.x0;
+  token.y = economia.y0;
+  gravaEconomia(token, { mv: +economia.mb || 0, ...(economia.mb ? {} : { x0: undefined, y0: undefined }) });
+  gravaMovimento(token);
+  desenhaIniciativa();
+}
+/* levantar custa metade do deslocamento */
+function levantaDoChao(token) {
+  const usado = +economiaDe(token).mv || 0;
+  const deslocamento = deslocamentoDe(token);
+  const custo = deslocamento.v / 2;
+  if (!deslocamento.v || limiteDeMovimento(token) - usado < custo - 0.05) {
+    avisaNaMesa('Sem movimento suficiente para levantar (precisa de ' + textoEmMetros(custo) + ').');
+    return;
+  }
+  const efeitos = efeitosDoToken(token)
+    .map(x => ({ ...x, cond: semCaido(x.cond) }))
+    .filter(efeitoVivo);
+  salvaDadosDoToken(token, { cond: semCaido((token.dados || {}).cond), efs: efeitos.length ? efeitos : undefined });
+  gravaEconomia(token, { mv: usado + custo });
+  desenhaIniciativa();
+}
+/* botões do painel de turno (ecoac): o que cada um faz; os que não estão aqui são de movimento */
+const ACOES_DO_TURNO = {
+  volta: voltaAoComecoDoTurno,
+  lev: levantaDoChao,
+  prep: token => abreJanela(preparadaHTML(token)),
+  aga: token => abreJanela(disputaHTML(token)),
+  sol: token => gastaEFaz(token, 'ac', () => disputaEscapa(token)),
+  esc: token => gastaEFaz(token, caRapida(token, 'esc'), () => esconde(token)),
+  aju: agarraNaMesa,
+  solta: preparadaNaMesa,
+  prepx: preparadaNaMesa
+};
+/* no Cyberpunk, levantar gasta a ação */
+const ACOES_DO_TURNO_CP = {
+  estab: token => cpEstabiliza(token),
+  rec: token => cpRecarregaNaMesa(token),
+  lev: token => gastaEFaz(token, 'ac', () => salvaDadosDoToken(token, { cond: semCaido((token.dados || {}).cond) }))
+};
 Object.assign(act, {
   fechamodal(b, e) {
     if (e.target === b || b.tagName === 'BUTTON') fechaJanela();
@@ -1273,44 +1394,12 @@ Object.assign(act, {
     const L = alvosDaArea();
     if (!L.length && !A.z && !A.zmov) return;
     if (A.zmov) {
-      const objeto = OBJETOS_DA_MESA.m.get(A.zmov);
-      MAPA.aoe = null;
-      desenhaAreaCaixa();
-      desenhaMapaObjetos();
-      devolveArea(A);
-      if (!objeto) return;
-      const geometria = geometriaDaArea(objeto.dados),
-        N = { ...objeto, dados: { ...objeto.dados, a: { x: Math.round(A.a.x), y: Math.round(A.a.y) }, b: { x: Math.round(A.b.x), y: Math.round(A.b.y) } } };
-      await gravaObjeto(N);
-      const G1 = geometriaDaArea(N.dados);
-      if (iniciativaLigada()) for (const t of [...MAPA.toks.values()]) if (!zonaAlcanca(geometria, t) && zonaAlcanca(G1, t)) await zonaGatilho(N, 'ent', t);
+      await moveZona(A);
       return;
     }
     botao.disabled = true;
     setTimeout(() => devolveArea(A), 50);
-    const id = 'ar' + uid();
-    gravaObjeto({
-      id,
-      tipo: 'area',
-      dono: usuarioLogado.id,
-      dados: {
-        f: A.f,
-        ...(A.W ? { w: Math.round(A.W) } : {}),
-        a: { x: Math.round(A.a.x), y: Math.round(A.a.y) },
-        b: { x: Math.round(A.b.x), y: Math.round(A.b.y) },
-        cor: '#f97316',
-        n: String(A.nome || '').slice(0, 60),
-        ...(A.z ? { z: { ...A.z, L: Math.round(A.L), m: A.m, ...(A.alt ? { alt: A.alt } : {}) } } : {})
-      }
-    });
-    if (A.z && A.z.cast && iniciativaLigada()) {
-      const o = OBJETOS_DA_MESA.m.get(id);
-      L.forEach(t => zonaGatilho(o, 'ent', t));
-    }
-    if (A.inst)
-      setTimeout(() => {
-        if (OBJETOS_DA_MESA.m.has(id)) apagaObjetos(id);
-      }, 3500);
+    criaZonaDaMagia(A, L);
     try {
       fxArea(A, (A.dano && A.dano.tipo) || A.nome);
     } catch (e) {}
@@ -1328,31 +1417,7 @@ Object.assign(act, {
       return;
     }
     if (A.sv) {
-      const ok = await pedeSalvaguarda({
-        mg: A.mg,
-        at: A.sv,
-        cd: A.cd,
-        nome: A.nome,
-        dano: A.dano || null,
-        cond: A.cond || null,
-        ef: A.ef || null,
-        src: A.tok || null,
-        org: areaTemOrigem(A),
-        semFx: true
-      });
-      if (ok)
-        mostraRolagem({
-          label: A.nome,
-          total: '🛡 ' + L.length,
-          det:
-            'Salvaguarda de ' +
-            NOME_DO_ATRIBUTO[A.sv] +
-            ' CD ' +
-            A.cd +
-            ' pedida a: ' +
-            L.map(t => esc(nomeVisto(t))).join(', ') +
-            '. O dano rola no painel do mapa.'
-        });
+      await pedeSalvaguardaDaArea(A, L);
     } else mostraRolagem({ label: A.nome, total: '🎯 ' + L.length, det: L.length + ' alvo(s) marcados: ' + L.map(t => esc(nomeVisto(t))).join(', ') });
   },
   aoeanel() {
@@ -2428,96 +2493,13 @@ Object.assign(act, {
     desenhaIniciativa();
   },
   ecoac(b) {
-    const token = MAPA.toks.get(b.dataset.id),
-      v = b.dataset.v;
+    const token = MAPA.toks.get(b.dataset.id);
+    const acao = b.dataset.v;
     if (!token || !podeMexerNoToken(token)) return;
-    const economia = economiaDe(token);
-    if (['mira', 'paci', 'vento'].includes(v) && economiaClasse(token, v)) return;
-    if (v === 'volta') {
-      if (economia.x0 == null) return;
-      token.x = economia.x0;
-      token.y = economia.y0;
-      gravaEconomia(token, { mv: +economia.mb || 0, ...(economia.mb ? {} : { x0: undefined, y0: undefined }) });
-      gravaMovimento(token);
-      desenhaIniciativa();
-      return;
-    }
-    if (v === 'estab' && mesaEhCyberpunk(SESSAO)) {
-      cpEstabiliza(token);
-      return;
-    }
-    if (v === 'rec' && mesaEhCyberpunk(SESSAO)) {
-      cpRecarregaNaMesa(token);
-      return;
-    }
-    if (v === 'lev' && mesaEhCyberpunk(SESSAO)) {
-      pedeAcao(
-        'ac',
-        g => {
-          gastaAcao(g, token);
-          salvaDadosDoToken(token, { cond: ((token.dados || {}).cond || []).filter(k => k !== 'caido') });
-          desenhaIniciativa();
-        },
-        { src: token }
-      );
-      return;
-    }
-    if (v === 'lev') {
-      const V = deslocamentoDe(token),
-        c = V.v / 2;
-      if (!V.v || limiteDeMovimento(token) - (+economia.mv || 0) < c - 0.05) {
-        avisaNaMesa('Sem movimento suficiente para levantar (precisa de ' + textoEmMetros(c) + ').');
-        return;
-      }
-      const lista = efeitosDoToken(token)
-        .map(x => ({ ...x, cond: (x.cond || []).filter(k => k !== 'caido') }))
-        .filter(efeitoVivo);
-      salvaDadosDoToken(token, { cond: ((token.dados || {}).cond || []).filter(k => k !== 'caido'), efs: lista.length ? lista : undefined });
-      gravaEconomia(token, { mv: (+economia.mv || 0) + c });
-      desenhaIniciativa();
-      return;
-    }
-    if (v === 'prep') {
-      abreJanela(preparadaHTML(token));
-      return;
-    }
-    if (v === 'aga') {
-      abreJanela(disputaHTML(token));
-      return;
-    }
-    if (v === 'sol') {
-      pedeAcao(
-        'ac',
-        g => {
-          gastaAcao(g, token);
-          disputaEscapa(token);
-          desenhaIniciativa();
-        },
-        { src: token }
-      );
-      return;
-    }
-    if (v === 'esc') {
-      pedeAcao(
-        caRapida(token, 'esc'),
-        g => {
-          gastaAcao(g, token);
-          esconde(token);
-          desenhaIniciativa();
-        },
-        { src: token }
-      );
-      return;
-    }
-    if (v === 'aju') {
-      agarraNaMesa(token);
-      return;
-    }
-    if (v === 'solta' || v === 'prepx') {
-      preparadaNaMesa(token, v);
-      return;
-    }
-    fazAcaoDeMovimento(token, v);
+    if (['mira', 'paci', 'vento'].includes(acao) && economiaClasse(token, acao)) return;
+    const faz = (mesaEhCyberpunk(SESSAO) && ACOES_DO_TURNO_CP[acao]) || ACOES_DO_TURNO[acao];
+    if (faz) faz(token, acao);
+    else fazAcaoDeMovimento(token, acao);
   },
   diaabre(b) {
     DIARIO.ed = null;

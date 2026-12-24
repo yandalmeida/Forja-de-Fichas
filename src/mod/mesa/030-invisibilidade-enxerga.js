@@ -641,6 +641,102 @@ function refazLuzSeMudou() {
     }
   }
 }
+/* o token aparece nesta tela? (andar, oculto, invisível, plano, névoa e escuridão) */
+function tokenAparece(token) {
+  const souMestre = SESSAO.souMestre;
+  if ((token.oculto && !souMestre) || andarDe(token) !== (MAPA.and || '')) return false;
+  if ((tokenInvisivel(token) && !souMestre && !podeVerInvocacao(token)) || !planoVisivel(token)) {
+    if (MAPA.sel === token.id) MAPA.sel = null;
+    return false;
+  }
+  if (souMestre || token.dono === usuarioLogado.id) return true;
+  if (nevoaTapa(token.x, token.y)) return false;
+  return !MAPA.dinVis || token.membro === usuarioLogado.id || luzVeNoPonto(token.x, token.y);
+}
+/* o elemento do token no mapa; cria se for novo */
+function elementoDoToken(box, token) {
+  const existente = box.querySelector(`[data-tok="${CSS.escape(token.id)}"]`);
+  if (existente) return existente;
+  const el = document.createElement('div');
+  el.className = 'tok';
+  el.dataset.tok = token.id;
+  box.appendChild(el);
+  return el;
+}
+/* o maior fica por baixo, para não esconder os pequenos */
+const camadaPeloTamanho = tamanho => (tamanho <= 1 ? 4 : tamanho <= 2 ? 3 : tamanho <= 3 ? 2 : tamanho <= 4 ? 1 : 0);
+function barraDeVidaDoTokenHTML(info, soBarra, pv, pct, tipo) {
+  return pv
+    ? `<span class="tkhp">` +
+        `<i style="width:${pct}%;background:${pct <= 25 ? '#c0262d' : pct <= 50 ? '#c77a12' : '#b3263a'}">` +
+        `</i>${tipo ? `<i class="tmp" style="width:${tipo}%"></i>` : ''}` +
+        (soBarra ? '' : `<b>${pv[0]}/${pv[1]}${info.temp ? ' +' + info.temp : ''}</b>`) +
+        `</span>`
+    : '';
+}
+function desenhaToken(box, cel, token) {
+  const inv = tokenInvisivel(token),
+    pvis = planoVisivel(token),
+    pl = planoBase(token);
+  const montaria = montariaDe(token);
+  if (montaria) montariaSincroniza(token, montaria);
+  const info = infoDoToken(token),
+    tv = info.imgMont ? Math.max(+token.tam || 1, +(montaria || {}).tam || 1) : +token.tam || 1,
+    sz = tv * cel;
+  MAPA.tv = MAPA.tv || new Map();
+  MAPA.tv.set(token.id, tv);
+  const el = elementoDoToken(box, token);
+  const ver = info.pub || podeMexerNoToken(token),
+    soBarra = !ver && !!(token.dados && token.dados.barra),
+    pv = ver || soBarra ? info.pv : null,
+    pct = pv ? Math.max(0, Math.min(100, (pv[0] / Math.max(1, pv[1])) * 100)) : null,
+    tipo = pv && info.temp ? Math.min(100, (info.temp / Math.max(1, pv[1])) * 100) : 0,
+    ini = (info.nome || '?')
+      .trim()
+      .split(/\s+/)
+      .map(w => w[0] || '')
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+  const cds = info.cond.map(k => CONDICOES.find(c => c[0] === k)).filter(Boolean),
+    cRing = condicaoAneis(token.id, cds, info.exa, sz),
+    alv = alvoTem(token);
+  const html =
+    `${aneisDoTokenHTML(cel, token, info, pv, ini, alv)}</div>${cRing.h}` +
+    barraDeVidaDoTokenHTML(info, soBarra, pv, pct, tipo) +
+    (ver && info.ca != null && !isNaN(info.ca) ? `<span class="tkca">${info.ca}</span>` : '') +
+    (alturaDe(token) ? `<span class="tkalt" title="Altura">↑${textoEmMetros(alturaDe(token))}</span>` : '') +
+    (info.mont && !info.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : '') +
+    `<span class="tkn"` +
+    (cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : '') +
+    `>${token.dados && token.dados.trava ? '🔒 ' : ''}${esc(info.nome)}${token.oculto ? ' (oculto)' : ''}${inv && !SESSAO.souMestre && !tokenEhMeu(token) ? ' 👁' : ''}${pl !== 'material' ? ' ' + nomeDoPlano(pl)[2] : ''}` +
+    `</span>`;
+  if (el._h !== html) {
+    el.innerHTML = html;
+    el._h = html;
+  }
+  el.style.width = el.style.height = sz + 'px';
+  el.style.zIndex = info.mont ? 6 : camadaPeloTamanho(+token.tam || 1);
+  const cavaleiro = info.cav && MAPA.toks.get(info.cav);
+  el.classList.toggle('montH', !!(cavaleiro && montariaImagemDe(cavaleiro)));
+  el.style.fontSize = Math.max(9, cel * 0.2) + 'px';
+  el.classList.toggle('oc', !!token.oculto);
+  /* Cyberpunk: anel da NET em quem está conectado e ícone de terminal no ponto de acesso */
+  el.classList.toggle('netlig', !!(token.dados && token.dados.net));
+  el.classList.toggle('netponto', !!(token.dados && token.dados.netp));
+  el.classList.toggle('invis', inv);
+  desenhaAurasDoToken(cel, token, pvis, el);
+  el.dataset.plano = pl;
+  el.classList.toggle('outrop', pvis === 2);
+  el.classList.toggle('hpb', !!pv);
+  el.classList.toggle('vez', ehAVezDoToken(token));
+  el.classList.toggle('naarea', !!(MAPA.naArea && MAPA.naArea.has(token.id)));
+  el.classList.toggle('sel', MAPA.sel === token.id);
+  el.classList.toggle('msel', !!(MAPA.msel && MAPA.msel.has('tk:' + token.id)));
+  el.classList.toggle('meu', podeMexerNoToken(token));
+  el.setAttribute('aria-label', info.nome);
+  posicionaToken(token, el);
+}
 function desenhaMapaTokens() {
   if (typeof cpNetMesaRepinta === 'function') cpNetMesaRepinta();
   const box = $('#mapaToks');
@@ -660,94 +756,9 @@ function desenhaMapaTokens() {
     vivos = new Set();
   refazLuzSeMudou();
   MAPA.toks.forEach(token => {
-    if ((token.oculto && !SESSAO.souMestre) || andarDe(token) !== (MAPA.and || '')) return;
-    const inv = tokenInvisivel(token),
-      pvis = planoVisivel(token),
-      pl = planoBase(token);
-    if ((inv && !SESSAO.souMestre && !podeVerInvocacao(token)) || !pvis) {
-      if (MAPA.sel === token.id) MAPA.sel = null;
-      return;
-    }
-    if (!SESSAO.souMestre && token.dono !== usuarioLogado.id && nevoaTapa(token.x, token.y)) return;
-    if (!SESSAO.souMestre && MAPA.dinVis && token.dono !== usuarioLogado.id && token.membro !== usuarioLogado.id && !luzVeNoPonto(token.x, token.y)) return;
+    if (!tokenAparece(token)) return;
     vivos.add(token.id);
-    let el = box.querySelector(`[data-tok="${CSS.escape(token.id)}"]`);
-    {
-      const m = montariaDe(token);
-      if (m) montariaSincroniza(token, m);
-    }
-    const info = infoDoToken(token),
-      tv = info.imgMont ? Math.max(+token.tam || 1, +(montariaDe(token) || {}).tam || 1) : +token.tam || 1,
-      sz = tv * cel;
-    MAPA.tv = MAPA.tv || new Map();
-    MAPA.tv.set(token.id, tv);
-    if (!el) {
-      el = document.createElement('div');
-      el.className = 'tok';
-      el.dataset.tok = token.id;
-      box.appendChild(el);
-    }
-    const ver = info.pub || podeMexerNoToken(token),
-      soBarra = !ver && !!(token.dados && token.dados.barra),
-      pv = ver || soBarra ? info.pv : null,
-      pct = pv ? Math.max(0, Math.min(100, (pv[0] / Math.max(1, pv[1])) * 100)) : null,
-      tipo = pv && info.temp ? Math.min(100, (info.temp / Math.max(1, pv[1])) * 100) : 0,
-      ini = (info.nome || '?')
-        .trim()
-        .split(/\s+/)
-        .map(w => w[0] || '')
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
-    const cds = info.cond.map(k => CONDICOES.find(c => c[0] === k)).filter(Boolean),
-      cRing = condicaoAneis(token.id, cds, info.exa, sz),
-      alv = alvoTem(token);
-    const html =
-      `${aneisDoTokenHTML(cel, token, info, pv, ini, alv)}</div>${cRing.h}` +
-      (pv
-        ? `<span class="tkhp">` +
-          `<i style="width:${pct}%;background:${pct <= 25 ? '#c0262d' : pct <= 50 ? '#c77a12' : '#b3263a'}">` +
-          `</i>${tipo ? `<i class="tmp" style="width:${tipo}%"></i>` : ''}` +
-          (soBarra ? '' : `<b>${pv[0]}/${pv[1]}${info.temp ? ' +' + info.temp : ''}</b>`) +
-          `</span>`
-        : '') +
-      (ver && info.ca != null && !isNaN(info.ca) ? `<span class="tkca">${info.ca}</span>` : '') +
-      (alturaDe(token) ? `<span class="tkalt" title="Altura">↑${textoEmMetros(alturaDe(token))}</span>` : '') +
-      (info.mont && !info.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : '') +
-      `<span class="tkn"` +
-      (cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : '') +
-      `>${token.dados && token.dados.trava ? '🔒 ' : ''}${esc(info.nome)}${token.oculto ? ' (oculto)' : ''}${inv && !SESSAO.souMestre && !tokenEhMeu(token) ? ' 👁' : ''}${pl !== 'material' ? ' ' + nomeDoPlano(pl)[2] : ''}` +
-      `</span>`;
-    if (el._h !== html) {
-      el.innerHTML = html;
-      el._h = html;
-    }
-    el.style.width = el.style.height = sz + 'px';
-    {
-      const T = +token.tam || 1;
-      el.style.zIndex = info.mont ? 6 : T <= 1 ? 4 : T <= 2 ? 3 : T <= 3 ? 2 : T <= 4 ? 1 : 0;
-    }
-    {
-      const cv = info.cav && MAPA.toks.get(info.cav);
-      el.classList.toggle('montH', !!(cv && montariaImagemDe(cv)));
-    }
-    el.style.fontSize = Math.max(9, cel * 0.2) + 'px';
-    el.classList.toggle('oc', !!token.oculto);
-    /* Cyberpunk: anel da NET em quem está conectado e ícone de terminal no ponto de acesso */
-    el.classList.toggle('netlig', !!(token.dados && token.dados.net));
-    el.classList.toggle('netponto', !!(token.dados && token.dados.netp));
-    el.classList.toggle('invis', inv);
-    desenhaAurasDoToken(cel, token, pvis, el);
-    el.dataset.plano = pl;
-    el.classList.toggle('outrop', pvis === 2);
-    el.classList.toggle('hpb', !!pv);
-    el.classList.toggle('vez', ehAVezDoToken(token));
-    el.classList.toggle('naarea', !!(MAPA.naArea && MAPA.naArea.has(token.id)));
-    el.classList.toggle('sel', MAPA.sel === token.id);
-    el.classList.toggle('msel', !!(MAPA.msel && MAPA.msel.has('tk:' + token.id)));
-    el.classList.toggle('meu', podeMexerNoToken(token));
-    el.setAttribute('aria-label', info.nome);
-    posicionaToken(token, el);
+    desenhaToken(box, cel, token);
   });
   box.querySelectorAll('.tok').forEach(el => {
     if (!vivos.has(el.dataset.tok)) el.remove();
@@ -937,6 +948,82 @@ function aneisDeMarcacaoHTML(token, pode) {
       `</button></div>`;
   return maximo;
 }
+/* o mestre escolhe o que os jogadores veem: os números, só a barra ou nada */
+function mostrarVidaHTML(token, dados, valores) {
+  return (
+    `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px">` +
+    `<input type="checkbox" data-mppub="${esc(token.id)}"${dados.pub ? ' checked' : ''}` +
+    ` style="width:18px;min-height:18px"> Mostrar ${valores} aos jogadores</label>` +
+    `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px"` +
+    ` title="Os jogadores veem a barra diminuir, sem os números">` +
+    `<input type="checkbox" data-mpbarra="${esc(token.id)}"${dados.barra ? ' checked' : ''}${dados.pub ? ' disabled' : ''}` +
+    ` style="width:18px;min-height:18px"> Mostrar só a barra de vida (sem números)</label>`
+  );
+}
+function segundaFormaHTML(token, info, dados) {
+  return (
+    `<label style="margin-top:10px">Segunda forma${info.ficha ? ' (transformação)' : ''}</label>` +
+    `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">` +
+    (MAPA.imgs2[token.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma') +
+    `<input type="file" accept="image/*" data-mpimg2="${esc(token.id)}" hidden></label>` +
+    (MAPA.imgs2[token.id] ? `<img src="${imagemSegura(MAPA.imgs2[token.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">` : '') +
+    `<input data-mpst="nome2" data-id="${esc(token.id)}" value="${esc(dados.nome2 || '')}"` +
+    ` placeholder="Nome da forma (ex.: Urso)" aria-label="Nome da 2ª forma" style="flex:1;min-width:140px">` +
+    (MAPA.imgs2[token.id] || dados.nome2
+      ? `<button class="btn sm${dados.forma ? ' pri' : ''}" data-a="mpforma"` +
+        ` data-v="${esc(token.id)}">${dados.forma ? '↩ Voltar à forma normal' : '⇄ Transformar'}</button>`
+      : '') +
+    `</div>`
+  );
+}
+function visaoELuzDoTokenHTML(token, dados) {
+  return (
+    `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label>` +
+    `<input id="mpst-ve" type="number" min="0" step="1.5" data-mpst="ve" data-id="${esc(token.id)}"` +
+    ` value="${esc(dados.ve ?? '')}" placeholder="` +
+    visaoNoEscuro({ ...token, dados: { ...dados, ve: undefined } }) +
+    `"></div><div><label for="mpst-lz">Luz que carrega (m)</label>` +
+    `<input id="mpst-lz" type="number" min="0" step="1.5" data-mpst="lz" data-id="${esc(token.id)}"` +
+    ` value="${esc(dados.lz ?? '')}" placeholder="0 (tocha: 12)"></div></div>`
+  );
+}
+function alturaDoTokenHTML(token, a, q) {
+  return (
+    `<div class="altl"><span>Altura</span>` +
+    `<button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="-1"` +
+    ` aria-label="Descer"${a ? '' : ' disabled'}>−</button><b>${a ? textoEmMetros(a) : 'no chão'}</b>` +
+    `<button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="1" aria-label="Subir">+</button>` +
+    (a
+      ? `<button class="btn sm" data-a="mpcai" data-id="${esc(token.id)}"` +
+        ` title="Cai até o chão${q ? ': ' + q + 'd6 de concussão e fica caído' : ''}">Cair${q ? ' (' + q + 'd6)' : ''}</button>`
+      : '') +
+    `</div>`
+  );
+}
+/* para quem não controla o token: as condições, sem botões */
+function condicoesEscritasHTML(info) {
+  return (
+    `<p style="margin:8px 0 0;font-size:14px">` +
+    info.cond
+      .map(k => {
+        const c = CONDICOES.find(x => x[0] === k);
+        return c
+          ? `<span class="cdot" style="background:${(CORES_DAS_CONDICOES[k] || ['#888'])[0]}">` +
+              `</span>${esc(c[2])}${k === 'exausto' && info.exa ? ' ' + info.exa : ''}`
+          : '';
+      })
+      .join(' · ') +
+    `</p>`
+  );
+}
+function exaustaoDoTokenHTML(token, info) {
+  return info.cond.includes('exausto')
+    ? `<div class="row" style="gap:6px;align-items:center;margin-top:6px">` +
+        `<span class="mute" style="font-size:13px">Nível de exaustão</span>` +
+        `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="-1">−</button><b>${info.exa || 1}</b>` +
+        `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="1">+</button></div>`
+    : '';
+}
 function mapaSelecionadoExtra(token, info, pode) {
   const dados = token.dados || {},
     souMestre = SESSAO.souMestre,
@@ -954,26 +1041,10 @@ function mapaSelecionadoExtra(token, info, pode) {
       `<button class="btn sm" data-a="mpcura" data-v="${esc(token.id)}" style="color:var(--ok)">+ Cura</button></div>\n  ` +
       `<p class="mute" style="font-size:12px;margin:6px 0 0">Com REF 8 ou mais e a Evasão preenchida, o PNJ esquiva de tiros` +
       ` sozinho. Sem PB da cabeça, vale o do corpo.</p>`;
-    if (souMestre)
-      maximo +=
-        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px">` +
-        `<input type="checkbox" data-mppub="${esc(token.id)}"${dados.pub ? ' checked' : ''}` +
-        ` style="width:18px;min-height:18px"> Mostrar PV e PB aos jogadores</label>` +
-        `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px"` +
-        ` title="Os jogadores veem a barra diminuir, sem os números">` +
-        `<input type="checkbox" data-mpbarra="${esc(token.id)}"${dados.barra ? ' checked' : ''}${dados.pub ? ' disabled' : ''}` +
-        ` style="width:18px;min-height:18px"> Mostrar só a barra de vida (sem números)</label>`;
+    if (souMestre) maximo += mostrarVidaHTML(token, dados, 'PV e PB');
   } else if (pode && !info.ficha) {
     html += monstroNoTokenHTML(token, dados);
-    if (souMestre)
-      maximo +=
-        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px">` +
-        `<input type="checkbox" data-mppub="${esc(token.id)}"${dados.pub ? ' checked' : ''}` +
-        ` style="width:18px;min-height:18px"> Mostrar PV e CA aos jogadores</label>` +
-        `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px"` +
-        ` title="Os jogadores veem a barra diminuir, sem os números">` +
-        `<input type="checkbox" data-mpbarra="${esc(token.id)}"${dados.barra ? ' checked' : ''}${dados.pub ? ' disabled' : ''}` +
-        ` style="width:18px;min-height:18px"> Mostrar só a barra de vida (sem números)</label>`;
+    if (souMestre) maximo += mostrarVidaHTML(token, dados, 'PV e CA');
   } else if (pode && info.ficha)
     html +=
       `<p class="mute" style="font-size:13px;margin:8px 0 0">` +
@@ -981,52 +1052,15 @@ function mapaSelecionadoExtra(token, info, pode) {
       `</p>`;
   html += montariaPainel(token, pode);
   const cds = CPM ? CONDICOES.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : condicoesDoSistema();
-  if (pode)
-    html +=
-      `${condicoesDoTokenHTML(token, info, cds)}</details>` +
-      (info.cond.includes('exausto')
-        ? `<div class="row" style="gap:6px;align-items:center;margin-top:6px">` +
-          `<span class="mute" style="font-size:13px">Nível de exaustão</span>` +
-          `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="-1">−</button><b>${info.exa || 1}</b>` +
-          `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="1">+</button></div>`
-        : '');
-  else if (info.cond.length)
-    html +=
-      `<p style="margin:8px 0 0;font-size:14px">` +
-      info.cond
-        .map(k => {
-          const c = CONDICOES.find(x => x[0] === k);
-          return c
-            ? `<span class="cdot" style="background:${(CORES_DAS_CONDICOES[k] || ['#888'])[0]}">` +
-                `</span>${esc(c[2])}${k === 'exausto' && info.exa ? ' ' + info.exa : ''}`
-            : '';
-        })
-        .join(' · ') +
-      `</p>`;
+  if (pode) html += `${condicoesDoTokenHTML(token, info, cds)}</details>` + exaustaoDoTokenHTML(token, info);
+  else if (info.cond.length) html += condicoesEscritasHTML(info);
   if (pode && MAPA.v2 !== false) {
     const a = alturaDe(token),
       q = Math.min(20, Math.floor(a / 3));
-    html +=
-      `<div class="altl"><span>Altura</span>` +
-      `<button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="-1"` +
-      ` aria-label="Descer"${a ? '' : ' disabled'}>−</button><b>${a ? textoEmMetros(a) : 'no chão'}</b>` +
-      `<button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="1" aria-label="Subir">+</button>` +
-      (a
-        ? `<button class="btn sm" data-a="mpcai" data-id="${esc(token.id)}"` +
-          ` title="Cai até o chão${q ? ': ' + q + 'd6 de concussão e fica caído' : ''}">Cair${q ? ' (' + q + 'd6)' : ''}</button>`
-        : '') +
-      `</div>`;
+    html += alturaDoTokenHTML(token, a, q);
   }
   html += efeitoCardHTML(token, pode);
-  if (pode && configDaLuz().on)
-    maximo +=
-      `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label>` +
-      `<input id="mpst-ve" type="number" min="0" step="1.5" data-mpst="ve" data-id="${esc(token.id)}"` +
-      ` value="${esc(dados.ve ?? '')}" placeholder="` +
-      visaoNoEscuro({ ...token, dados: { ...dados, ve: undefined } }) +
-      `"></div><div><label for="mpst-lz">Luz que carrega (m)</label>` +
-      `<input id="mpst-lz" type="number" min="0" step="1.5" data-mpst="lz" data-id="${esc(token.id)}"` +
-      ` value="${esc(dados.lz ?? '')}" placeholder="0 (tocha: 12)"></div></div>`;
+  if (pode && configDaLuz().on) maximo += visaoELuzDoTokenHTML(token, dados);
   if (pode && !info.ficha && !CPM) {
     const dd = ['res', 'imu', 'vul']
       .map(k => {
@@ -1041,22 +1075,7 @@ function mapaSelecionadoExtra(token, info, pode) {
       `<small class="mute">${esc(dd || 'nenhuma')}</small></div>`;
   }
   maximo += aneisDeMarcacaoHTML(token, pode);
-  if (pode && mapaTransforma(token))
-    maximo +=
-      `<label style="margin-top:10px">Segunda forma${info.ficha ? ' (transformação)' : ''}</label>` +
-      `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">` +
-      (MAPA.imgs2[token.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma') +
-      `<input type="file" accept="image/*" data-mpimg2="${esc(token.id)}" hidden></label>` +
-      (MAPA.imgs2[token.id]
-        ? `<img src="${imagemSegura(MAPA.imgs2[token.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">`
-        : '') +
-      `<input data-mpst="nome2" data-id="${esc(token.id)}" value="${esc(dados.nome2 || '')}"` +
-      ` placeholder="Nome da forma (ex.: Urso)" aria-label="Nome da 2ª forma" style="flex:1;min-width:140px">` +
-      (MAPA.imgs2[token.id] || dados.nome2
-        ? `<button class="btn sm${dados.forma ? ' pri' : ''}" data-a="mpforma"` +
-          ` data-v="${esc(token.id)}">${dados.forma ? '↩ Voltar à forma normal' : '⇄ Transformar'}</button>`
-        : '') +
-      `</div>`;
+  if (pode && mapaTransforma(token)) maximo += segundaFormaHTML(token, info, dados);
   return { main: html, mais: maximo };
 }
 function aurasDoPainelHTML(token, AU) {
@@ -1685,92 +1704,108 @@ function mapaMove(e) {
     aplicaVista();
   }
 }
+/* o que estava acontecendo quando o dedo ou o mouse soltou, na ordem em que vale: [nome em MAPA, o que fazer].
+   O gesto sai de MAPA antes; "cancelado" é quando o navegador interrompe o toque */
+const FIM_DOS_GESTOS = [
+  [
+    'sb',
+    (selecao, cancelado) => {
+      if (!cancelado) selecaoFecha(selecao);
+      desenhaSelecao();
+    }
+  ],
+  ['gd', (grupo, cancelado) => grupo.moved && selecaoSoltar(grupo, cancelado)],
+  [
+    'fd',
+    (nevoa, cancelado) => {
+      if (!cancelado) {
+        if (!nevoa.pin) mapaNevoaRetangulo(nevoa.a, nevoa.b);
+        mapaNevoaSalva();
+      }
+      desenhaMapaNevoa();
+      desenhaMapaTokens();
+    }
+  ]
+];
+const FIM_DOS_DESENHOS = [
+  [
+    'dd',
+    (desenho, cancelado) => {
+      if (!cancelado && !desenho.bor) desCria(desenho);
+      desenhaMapaObjetos();
+    }
+  ],
+  [
+    'ad',
+    (area, cancelado) => {
+      const tamanho = Math.hypot(area.b.x - area.a.x, area.b.y - area.a.y);
+      if (!cancelado && tamanho > tamanhoDaCelula() * 0.4) mapaAreaCria(area);
+      desenhaMapaObjetos();
+    }
+  ]
+];
+/* termina o primeiro gesto da lista que estiver em curso */
+function terminaGesto(gestos, cancelado) {
+  const achado = gestos.find(([nome]) => MAPA[nome]);
+  if (!achado) return false;
+  const [nome, termina] = achado;
+  const gesto = MAPA[nome];
+  MAPA[nome] = null;
+  termina(gesto, cancelado);
+  return true;
+}
+/* soltou depois de um toque sem arrastar: escolhe o token (ou a área) tocado */
+function terminaToqueNoMapa(e, ponteiro) {
+  MAPA.pan = null;
+  if (MAPA.tap !== null && ponteiro && Math.hypot(e.clientX - ponteiro.x0, e.clientY - ponteiro.y0) <= 5) {
+    if (MAPA.tap && alvoDuplo(MAPA.tap)) {
+      MAPA.tap = null;
+      return;
+    }
+    MAPA.sel = MAPA.tap || null;
+    MAPA.selO = MAPA.sel ? null : mapaAreaEm(pontoNoMapa(e.clientX, e.clientY));
+    MAPA.selH = '';
+    desenhaMapaTokens();
+  }
+  MAPA.tap = null;
+}
 function mapaSolta(e) {
+  const cancelado = e.type === 'pointercancel';
+  const ponteiro = MAPA.ptr.get(e.pointerId);
+  MAPA.ptr.delete(e.pointerId);
   if (MAPA.pan && MAPA.pan.forca) {
-    MAPA.ptr.delete(e.pointerId);
     MAPA.pan = null;
     MAPA.tap = null;
-    const mp = $('#mapa');
-    if (mp) mp.classList.remove('panforca');
+    const mapa = $('#mapa');
+    if (mapa) mapa.classList.remove('panforca');
     return;
   }
-  const p = MAPA.ptr.get(e.pointerId);
-  MAPA.ptr.delete(e.pointerId);
   if (MAPA.ptr.size < 2) MAPA.pinch = null;
   if (MAPA.aoe && MAPA.aoe.arr) {
     MAPA.aoe.arr = false;
     return;
   }
-  if (MAPA.sb) {
-    const sb = MAPA.sb;
-    MAPA.sb = null;
-    if (e.type !== 'pointercancel') selecaoFecha(sb);
-    desenhaSelecao();
-    return;
-  }
-  if (MAPA.gd) {
-    const g = MAPA.gd;
-    MAPA.gd = null;
-    if (g.moved) selecaoSoltar(g, e.type === 'pointercancel');
-    return;
-  }
-  if (MAPA.fd) {
-    const d = MAPA.fd;
-    MAPA.fd = null;
-    if (e.type !== 'pointercancel') {
-      if (!d.pin) mapaNevoaRetangulo(d.a, d.b);
-      mapaNevoaSalva();
-    }
-    desenhaMapaNevoa();
-    desenhaMapaTokens();
-    return;
-  }
+  if (terminaGesto(FIM_DOS_GESTOS, cancelado)) return;
   if (MAPA.drag) {
-    mapaArrastaFim(e.type === 'pointercancel');
+    mapaArrastaFim(cancelado);
     return;
   }
   clearTimeout(MAPA.lp);
   if (MAPA.wd) {
-    if (e.type === 'pointercancel') {
+    if (cancelado) {
       MAPA.wd = null;
       desenhaMapaMuros();
     } else muroSolta();
     return;
   }
-  if (MAPA.dd) {
-    const d = MAPA.dd;
-    MAPA.dd = null;
-    if (e.type !== 'pointercancel' && !d.bor) desCria(d);
-    desenhaMapaObjetos();
-    return;
-  }
-  if (MAPA.ad) {
-    const d = MAPA.ad;
-    MAPA.ad = null;
-    if (e.type !== 'pointercancel' && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) > tamanhoDaCelula() * 0.4) mapaAreaCria(d);
-    desenhaMapaObjetos();
-    return;
-  }
+  if (terminaGesto(FIM_DOS_DESENHOS, cancelado)) return;
   if (MAPA.rg && !MAPA.rg.fim) {
     MAPA.rg.fim = true;
     desenhaMapaRegua();
     mandaParaMesa('rg', { u: usuarioLogado.id, n: meuApelido(), pts: MAPA.rg.pts, b: MAPA.rg.b });
     return;
   }
-  if (MAPA.pan) {
-    MAPA.pan = null;
-    if (MAPA.tap !== null && p && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) <= 5) {
-      if (MAPA.tap && alvoDuplo(MAPA.tap)) {
-        MAPA.tap = null;
-        return;
-      }
-      MAPA.sel = MAPA.tap || null;
-      MAPA.selO = MAPA.sel ? null : mapaAreaEm(pontoNoMapa(e.clientX, e.clientY));
-      MAPA.selH = '';
-      desenhaMapaTokens();
-    }
-    MAPA.tap = null;
-  }
+  if (MAPA.pan) terminaToqueNoMapa(e, ponteiro);
 }
 function alvoDuplo(id) {
   const now = Date.now(),

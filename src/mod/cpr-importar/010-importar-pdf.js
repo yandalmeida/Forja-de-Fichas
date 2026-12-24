@@ -569,98 +569,7 @@ function rotulosDosAtributos(pt) {
         emp: ['EMP MAX', 'EMP']
       };
 }
-function cpPdfCampos(D) {
-  const V = n => {
-      const c = D.c[telaDeImportar.M.soLetrasENumeros(n)];
-      return c ? String(c.v).trim() : '';
-    },
-    M = n => !!D.marca[telaDeImportar.M.soLetrasENumeros(n)],
-    nv = n => {
-      const m = V(n).match(/^\s*(\d{1,2})\s*$/);
-      return m ? +m[1] : null;
-    };
-  const pt = !!(D.c.nvl1 || D.c.nvl46 || D.c.idioma1 || D.c.habilidadedopapel) || 'nvl72' in D.c,
-    en = Object.keys(D.c).some(k => /^lvl[a-z]/.test(k)) || !!(D.c.currenthumanity || D.c.weaponrow1 || D.c.empmax || D.c.luckmax);
-  if (!pt && !en) return null;
-  const O = { at: {}, per: {}, perE: [], molde: pt ? 'pt' : 'en' };
-  /* atributos: o valor máximo é o da ficha; SOR e EMP atuais servem para a sorte gasta e para conferir a Humanidade */
-  const AT = rotulosDosAtributos(pt);
-  for (const k in AT) {
-    for (const n of [].concat(AT[k])) {
-      const v = nv(n);
-      if (v != null) {
-        O.at[k] = v;
-        break;
-      }
-    }
-  }
-  const sorAt = nv(pt ? 'SOR' : 'LUCK CURRENT');
-  if (sorAt != null && O.at.sor != null) O.sorUsada = Math.max(0, O.at.sor - sorAt);
-  O.empAtual = nv(pt ? 'EMP' : 'EMP');
-  /* perícias */
-  const per = (k, v, d) => {
-    if (v == null || v <= 0) return;
-    if (CP_MULTIPLO.has(k)) O.perE.push({ k, d: d || '', nv: v });
-    else O.per[k] = v;
-  };
-  const spec = d => (d && d[0] === '=' ? d.slice(1) : d ? V(d) : '');
-  if (pt)
-    CP_IMPORTA_PT_PERICIA.forEach((e, i) => {
-      const [k, d] = Array.isArray(e) ? e : [e];
-      per(k, nv('NVL ' + (i + 1)), spec(d));
-    });
-  else {
-    for (const pk in CP_IMPORTA_EN_PERICIA) {
-      const c = D.c[pk];
-      if (!c) continue;
-      const e = CP_IMPORTA_EN_PERICIA[pk],
-        [k, d] = Array.isArray(e) ? e : [e];
-      per(k, nv(c.n), spec(d));
-    }
-  }
-  /* identidade e papel */
-  O.nome = V(pt ? 'NOME' : 'Handle');
-  const papT = cpNomeSimples(V(pt ? 'PAPEL' : 'Role'));
-  O.papel = Object.keys(CP_IMPORTA_PAPEL).find(k => papT && new RegExp('^(' + CP_IMPORTA_PAPEL[k] + ')\\b').test(papT)) || '';
-  O.hab = nv(pt ? 'NIVEL' : 'Role Ability Rank');
-  const hum = nv(pt ? 'HUMANIDADE' : 'Current Humanity'),
-    humV = cpImportaNumero(V(pt ? 'HUMANIDADE' : 'Current Humanity'));
-  O.hum = hum != null ? hum : humV;
-  const pv = cpImportaNumero(V(pt ? 'PONTOS DE VIDA' : 'Current HP'));
-  if (pv != null) O.pv = pv;
-  O.pm = cpImportaNumero(V(pt ? 'PONTOS DE EXPERIÊNCIA' : 'Current IP')) || 0;
-  O.rep = cpImportaNumero(V(pt ? 'REPUTAÇÃO' : 'Reputation')) || 0;
-  O.eb = cpImportaNumero(pt ? V('NOTAS EQUIPAMENTOS 18') || V('DINHEIRO') : V('Cash')) || 0;
-  /* armas */
-  O.armas = [];
-  armasDaFolhaCp(V, pt, O);
-  /* armaduras */
-  O.armad = {};
-  const poe = (p, n, pb) => {
-    if (!n && !pb) return;
-    const a = cpImportaAchaNoCatalogo(CPR.ARMAD, n, CP_IMPORTA_APELIDOS.armad) || (pb ? CPR.ARMAD.find(x => x[2] === pb) : null);
-    O.armad[p] = { k: a ? a[0] : '', n: (n || (a ? a[1] : '')).replace(/^\w/, x => x.toUpperCase()), pb: pb || (a ? a[2] : 0), pbAt: pb || (a ? a[2] : 0) };
-  };
-  armadurasDaFolhaCp(V, pt, O, poe);
-  /* cyberware: cada parte da folha, com os dados do lado; a caixinha marcada da parte é a peça base (cyberolho, cyberbraço...) */
-  const PARTES = partesDoCorpoNaFolha(pt);
-  O.cyber = [];
-  const peca = (n, dados, parte, lado) => pecaDaFolhaCp(O, n, dados, parte, lado);
-  leCorpoDaFolhaCp(V, M, pt, PARTES, peca);
-  /* equipamento */
-  const linhas = [];
-  const NE = pt
-    ? Array.from({ length: 19 }, (_, i) => ['EQUIPAMENTO ' + (i + 1), 'NOTAS EQUIPAMENTOS ' + (i < 16 ? i + 1 : i + 3)])
-    : Array.from({ length: 18 }, (_, i) => ['Gear ' + (i + 1), 'Gear Notes ' + (i + 1)]);
-  NE.forEach(([a, b]) => {
-    const n = V(a),
-      t = V(b);
-    if (n || t) linhas.push(n && t ? n + ' — ' + t : n || t);
-  });
-  const mu = pt ? V('NOTAS EQUIPAMENTOS 17') : V('Ammo');
-  if (mu && mu !== '0') linhas.push('Munição: ' + mu);
-  O.equip = linhas.join('\n');
-  /* Fluxovida, moradia e o resto */
+function leFluxovidaDaFolhaCp(V, pt, O) {
   const FL = rotulosDoFluxovida(pt);
   O.fluxo = {};
   for (const k in FL) {
@@ -683,6 +592,114 @@ function cpPdfCampos(D) {
   if (am) O.fluxo.amigo = am;
   if (ini) O.fluxo.inimigo = ini;
   if (amor) O.fluxo.amor = amor;
+}
+function leEquipamentoDaFolhaCp(V, pt, O) {
+  const linhas = [];
+  const NE = pt
+    ? Array.from({ length: 19 }, (_, i) => ['EQUIPAMENTO ' + (i + 1), 'NOTAS EQUIPAMENTOS ' + (i < 16 ? i + 1 : i + 3)])
+    : Array.from({ length: 18 }, (_, i) => ['Gear ' + (i + 1), 'Gear Notes ' + (i + 1)]);
+  NE.forEach(([a, b]) => {
+    const n = V(a),
+      t = V(b);
+    if (n || t) linhas.push(n && t ? n + ' — ' + t : n || t);
+  });
+  const mu = pt ? V('NOTAS EQUIPAMENTOS 17') : V('Ammo');
+  if (mu && mu !== '0') linhas.push('Munição: ' + mu);
+  O.equip = linhas.join('\n');
+}
+/* nome, papel, Humanidade, PV, pontos de melhoria, reputação e dinheiro */
+function leIdentidadeDaFolhaCp(V, nv, pt, O) {
+  O.nome = V(pt ? 'NOME' : 'Handle');
+  const papT = cpNomeSimples(V(pt ? 'PAPEL' : 'Role'));
+  O.papel = Object.keys(CP_IMPORTA_PAPEL).find(k => papT && new RegExp('^(' + CP_IMPORTA_PAPEL[k] + ')\\b').test(papT)) || '';
+  O.hab = nv(pt ? 'NIVEL' : 'Role Ability Rank');
+  const hum = nv(pt ? 'HUMANIDADE' : 'Current Humanity'),
+    humV = cpImportaNumero(V(pt ? 'HUMANIDADE' : 'Current Humanity'));
+  O.hum = hum != null ? hum : humV;
+  const pv = cpImportaNumero(V(pt ? 'PONTOS DE VIDA' : 'Current HP'));
+  if (pv != null) O.pv = pv;
+  O.pm = cpImportaNumero(V(pt ? 'PONTOS DE EXPERIÊNCIA' : 'Current IP')) || 0;
+  O.rep = cpImportaNumero(V(pt ? 'REPUTAÇÃO' : 'Reputation')) || 0;
+  O.eb = cpImportaNumero(pt ? V('NOTAS EQUIPAMENTOS 18') || V('DINHEIRO') : V('Cash')) || 0;
+}
+function lePericiasDaFolhaCp(D, V, nv, pt, O) {
+  const per = (k, v, d) => {
+    if (v == null || v <= 0) return;
+    if (CP_MULTIPLO.has(k)) O.perE.push({ k, d: d || '', nv: v });
+    else O.per[k] = v;
+  };
+  const spec = d => (d && d[0] === '=' ? d.slice(1) : d ? V(d) : '');
+  if (pt)
+    CP_IMPORTA_PT_PERICIA.forEach((e, i) => {
+      const [k, d] = Array.isArray(e) ? e : [e];
+      per(k, nv('NVL ' + (i + 1)), spec(d));
+    });
+  else {
+    for (const pk in CP_IMPORTA_EN_PERICIA) {
+      const c = D.c[pk];
+      if (!c) continue;
+      const e = CP_IMPORTA_EN_PERICIA[pk],
+        [k, d] = Array.isArray(e) ? e : [e];
+      per(k, nv(c.n), spec(d));
+    }
+  }
+}
+/* o valor máximo é o da ficha; SOR e EMP atuais servem para a sorte gasta e para conferir a Humanidade */
+function leAtributosDaFolhaCp(nv, pt, O) {
+  const AT = rotulosDosAtributos(pt);
+  for (const k in AT) {
+    for (const n of [].concat(AT[k])) {
+      const v = nv(n);
+      if (v != null) {
+        O.at[k] = v;
+        break;
+      }
+    }
+  }
+  const sorAt = nv(pt ? 'SOR' : 'LUCK CURRENT');
+  if (sorAt != null && O.at.sor != null) O.sorUsada = Math.max(0, O.at.sor - sorAt);
+  O.empAtual = nv(pt ? 'EMP' : 'EMP');
+}
+function cpPdfCampos(D) {
+  const V = n => {
+      const c = D.c[telaDeImportar.M.soLetrasENumeros(n)];
+      return c ? String(c.v).trim() : '';
+    },
+    M = n => !!D.marca[telaDeImportar.M.soLetrasENumeros(n)],
+    nv = n => {
+      const m = V(n).match(/^\s*(\d{1,2})\s*$/);
+      return m ? +m[1] : null;
+    };
+  const pt = !!(D.c.nvl1 || D.c.nvl46 || D.c.idioma1 || D.c.habilidadedopapel) || 'nvl72' in D.c,
+    en = Object.keys(D.c).some(k => /^lvl[a-z]/.test(k)) || !!(D.c.currenthumanity || D.c.weaponrow1 || D.c.empmax || D.c.luckmax);
+  if (!pt && !en) return null;
+  const O = { at: {}, per: {}, perE: [], molde: pt ? 'pt' : 'en' };
+  /* atributos: o valor máximo é o da ficha; SOR e EMP atuais servem para a sorte gasta e para conferir a Humanidade */
+  leAtributosDaFolhaCp(nv, pt, O);
+  /* perícias */
+  lePericiasDaFolhaCp(D, V, nv, pt, O);
+  /* identidade e papel */
+  leIdentidadeDaFolhaCp(V, nv, pt, O);
+  /* armas */
+  O.armas = [];
+  armasDaFolhaCp(V, pt, O);
+  /* armaduras */
+  O.armad = {};
+  const poe = (p, n, pb) => {
+    if (!n && !pb) return;
+    const a = cpImportaAchaNoCatalogo(CPR.ARMAD, n, CP_IMPORTA_APELIDOS.armad) || (pb ? CPR.ARMAD.find(x => x[2] === pb) : null);
+    O.armad[p] = { k: a ? a[0] : '', n: (n || (a ? a[1] : '')).replace(/^\w/, x => x.toUpperCase()), pb: pb || (a ? a[2] : 0), pbAt: pb || (a ? a[2] : 0) };
+  };
+  armadurasDaFolhaCp(V, pt, O, poe);
+  /* cyberware: cada parte da folha, com os dados do lado; a caixinha marcada da parte é a peça base (cyberolho, cyberbraço...) */
+  const PARTES = partesDoCorpoNaFolha(pt);
+  O.cyber = [];
+  const peca = (n, dados, parte, lado) => pecaDaFolhaCp(O, n, dados, parte, lado);
+  leCorpoDaFolhaCp(V, M, pt, PARTES, peca);
+  /* equipamento */
+  leEquipamentoDaFolhaCp(V, pt, O);
+  /* Fluxovida, moradia e o resto */
+  leFluxovidaDaFolhaCp(V, pt, O);
   O.papelNt = V(pt ? 'FLUXO DE VIDA' : 'ROLE SPECIFIC LIFEPATH');
   const casa = V(pt ? 'HABILITAÇÃO' : 'Housing'),
     alug = V(pt ? 'ALUGUEL' : 'Rent');

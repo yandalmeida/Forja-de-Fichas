@@ -487,6 +487,38 @@ const situacaoAliado = (src, alvo) =>
       planoDe(token) === planoDe(alvo) &&
       !(infoDoToken(token).pv && infoDoToken(token).pv[0] <= 0)
   ) || null;
+/* Ataque Furtivo: em quais alvos vale e por quê (vantagem, aliado colado ou o duelo do Espadachim) */
+function alvosDoFurtivo(ficha, src, alvos, van, nivelDeLadino) {
+  const espadachim = nivelDeLadino >= 3 && /espadachim$/.test(subclasseDe(ficha, 'ladino'));
+  const duelo = token =>
+    espadachim &&
+    quadradosEntre(src, token) <= 1 &&
+    ![...MAPA.toks.values()].some(x => x.id !== src.id && x.id !== token.id && quadradosEntre(x, src) <= 1 && estaDePe(x));
+  const motivoNoAlvo = id => {
+    const token = MAPA.toks.get(id);
+    const vantagem = van(id);
+    if (!token || vantagem < 0) return '';
+    if (vantagem > 0) return 'ataque com vantagem';
+    const aliado = situacaoAliado(src, token);
+    if (aliado) return nomeVisto(aliado) + ' está colado no alvo';
+    return duelo(token) ? 'duelo: ninguém mais perto de você' : '';
+  };
+  const motivos = [...alvos].map(id => [id, motivoNoAlvo(id)]).filter(x => x[1]);
+  return { ids: motivos.map(x => x[0]), motivo: motivos.length ? motivos[0][1] : '' };
+}
+function poeGolpesAstutos(ficha, contas, lad, o) {
+  const cd = 8 + contas.pb + contas.m.des;
+  o.gol = GOLPES_ASTUTOS.filter(g => lad >= g.nv && (!g.sk || subclasseDe(ficha, 'ladino') === g.sk)).map(g => g.k);
+  o.gmax = lad >= 11 ? 2 : 1;
+  o.cd = cd;
+  o.dados = Math.ceil(lad / 2);
+}
+/* quantas vezes ainda dá para gastar o recurso do dano extra */
+function usosQueRestam(ficha, contas, d) {
+  return d.gasta === 'pacto'
+    ? { n: 'espaço de pacto', q: contas.pact ? contas.pact.q - (+ficha.pactUsed || 0) : 0 }
+    : (x => (x ? { n: x.n, q: x.max - (+(ficha.res || {})[d.gasta] || 0) } : { q: 0 }))(recursosDaFicha(ficha, contas).find(x => x.id === d.gasta));
+}
 function situacaoOpcoes(ficha, w, src, alvos, van) {
   const contas = calcula(ficha),
     k = contaDoAtaque(ficha, w, contas),
@@ -503,32 +535,9 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
     let mot = '',
       ids;
     if (d.id === 'furtivo') {
-      ids = [];
-      for (const id of alvos) {
-        const token = MAPA.toks.get(id),
-          m = van(id);
-        if (!token || m < 0) continue;
-        if (m > 0) {
-          mot = mot || 'ataque com vantagem';
-          ids.push(id);
-          continue;
-        }
-        const al = situacaoAliado(src, token);
-        if (al) {
-          mot = mot || nomeVisto(al) + ' está colado no alvo';
-          ids.push(id);
-          continue;
-        }
-        if (
-          lad >= 3 &&
-          /espadachim$/.test(subclasseDe(ficha, 'ladino')) &&
-          quadradosEntre(src, token) <= 1 &&
-          ![...MAPA.toks.values()].some(x => x.id !== src.id && x.id !== token.id && quadradosEntre(x, src) <= 1 && estaDePe(x))
-        ) {
-          mot = mot || 'duelo: ninguém mais perto de você';
-          ids.push(id);
-        }
-      }
+      const furtivo = alvosDoFurtivo(ficha, src, alvos, van, lad);
+      ids = furtivo.ids;
+      mot = furtivo.motivo;
       if (!ids.length) continue;
     }
     if (r.van) {
@@ -560,21 +569,14 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
     } else {
       o.e = d.e;
       if (d.gasta) {
-        const R_ =
-          d.gasta === 'pacto'
-            ? { n: 'espaço de pacto', q: contas.pact ? contas.pact.q - (+ficha.pactUsed || 0) : 0 }
-            : (x => (x ? { n: x.n, q: x.max - (+(ficha.res || {})[d.gasta] || 0) } : { q: 0 }))(recursosDaFicha(ficha, contas).find(x => x.id === d.gasta));
+        const R_ = usosQueRestam(ficha, contas, d);
         if (R_.q <= 0) continue;
         o.gasta = d.gasta;
         o.mot = 'restam ' + R_.q + ' de ' + R_.n;
       }
     }
     if (d.id === 'furtivo' && !v14 && lad >= 5) {
-      const cd = 8 + contas.pb + contas.m.des;
-      o.gol = GOLPES_ASTUTOS.filter(g => lad >= g.nv && (!g.sk || subclasseDe(ficha, 'ladino') === g.sk)).map(g => g.k);
-      o.gmax = lad >= 11 ? 2 : 1;
-      o.cd = cd;
-      o.dados = Math.ceil(lad / 2);
+      poeGolpesAstutos(ficha, contas, lad, o);
     }
     if (d.medico) o.medico = 1;
     if (d.efx && EFEITOS_EXTRAS[d.efx]) {

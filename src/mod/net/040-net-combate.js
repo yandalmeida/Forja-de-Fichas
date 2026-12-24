@@ -72,103 +72,98 @@ function danoNoCerebro(token, ficha, ice) {
   return { dano, linha: `<span class="cpconta">${rolagem.tx}</span>${armor ? ' − 4 (Armor)' : ''} → <b>${dano}</b> no cérebro` };
 }
 
+/* o que cada Black ICE faz ao acertar, além do dano: recebe a situação e escreve em linhas o que aconteceu */
+const EFEITOS_DO_ICE = {
+  poisonflatline({ ficha, linhas }) {
+    const comuns = ficha.cp.deck.progs.map((item, i) => [item, i]).filter(([item]) => !ehBlackIce(programaDoCatalogo(item.k) || [0, 0, '']));
+    const alvo = sorteia(comuns);
+    if (alvo) {
+      ficha.cp.deck.progs.splice(alvo[1], 1);
+      cpSalvaFicha(ficha);
+      linhas.push(`<b>${esc((programaDoCatalogo(alvo[0].k) || [0, alvo[0].k])[1])}</b> foi destruído no seu deck`);
+    } else linhas.push('Seu deck não tinha programa comum para destruir');
+  },
+  async superglue({ linhas, estado }) {
+    if (estado) {
+      const rodadas = d(6);
+      await mudarEstado(() => ({ trava: { k: combateLigado() ? 'r' : 'l', ate: numeroDoTurno(estado) + rodadas, n: 'Superglue' } }));
+      linhas.push(`Por ${rodadas} rodada${rodadas > 1 ? 's' : ''} você não desce nem desconecta com segurança`);
+    }
+  },
+  asp({ ficha, linhas }) {
+    const alvo = sorteia(ficha.cp.deck.progs.map((item, i) => [item, i]));
+    if (alvo) {
+      const nome = (programaDoCatalogo(alvo[0].k) || [0, alvo[0].k])[1];
+      ficha.cp.deck.progs.splice(alvo[1], 1);
+      cpSalvaFicha(ficha);
+      linhas.push(`<b>${esc(nome)}</b> foi destruído no seu deck`);
+    } else linhas.push('Seu deck não tinha programas para destruir');
+  },
+  giant({ ficha, linhas, nome, chave, semDerrubar }) {
+    if (semDerrubar) return;
+    if (temHardware(ficha, 'krash')) linhas.push('KRASH Barrier: você não foi derrubado');
+    else {
+      linhas.push('<b>Derrubado da NET</b>: desconexão insegura');
+      setTimeout(() => desconexaoInsegura('O ' + nome + ' derrubou você da NET.', chave), 300);
+    }
+  },
+  hellhound({ ficha, linhas }) {
+    if (temHardware(ficha, 'insulated')) linhas.push('Fiação Isolada: nada pegou fogo');
+    else {
+      guardarEfeito(ficha, { n: 'Fogo', fogo: true, k: '' });
+      cpSalvaFicha(ficha);
+      linhas.push('🔥 <b>Deck e roupa pegando fogo</b>: 2 de dano por turno até gastar uma Ação Carnal para apagar');
+    }
+  },
+  async kraken({ linhas, estado }) {
+    if (estado) {
+      await mudarEstado(() => ({ trava: { k: combateLigado() ? 'r' : 'l', ate: numeroDoTurno(estado) + 1, n: 'Kraken' } }));
+      linhas.push('Até o fim do seu próximo turno você não desce nem desconecta com segurança');
+    }
+  },
+  liche({ ficha, linhas, nome }) {
+    const [a, b, c] = [d(6), d(6), d(6)];
+    guardarEfeito(ficha, { n: nome, at: { int: -a, ref: -b, des: -c }, ate: Date.now() + UMA_HORA });
+    cpSalvaFicha(ficha);
+    linhas.push(`Por 1 hora: INT −${a}, REF −${b}, DES −${c} (mínimo 1)`);
+  },
+  raven({ ficha, linhas }) {
+    const ligados = ficha.cp.deck.progs.filter(item => item.on && DEFENSORES.includes(item.k));
+    const alvo = sorteia(ligados);
+    if (alvo) {
+      alvo.on = false;
+      cpSalvaFicha(ficha);
+      linhas.push(`<b>${esc(programaDoCatalogo(alvo.k)[1])}</b> foi desligado`);
+    }
+  },
+  scorpion({ ficha, linhas }) {
+    const queda = d(6);
+    guardarEfeito(ficha, { n: 'Scorpion', at: { mov: -queda }, ate: Date.now() + UMA_HORA });
+    cpSalvaFicha(ficha);
+    linhas.push(`Por 1 hora: MOV −${queda} (mínimo 1)`);
+  },
+  async skunk({ linhas, estado, chave }) {
+    if (estado) {
+      await mudarEstado(e => ({ sk: [...new Set([...(e.sk || []), chave])] }));
+      linhas.push('Slide com −2 até este Skunk ser derrubado');
+    }
+  },
+  async wisp({ linhas, estado }) {
+    if (estado) {
+      const turno = turnoDo(estado);
+      /* se você já está agindo neste turno, a perda fica para o próximo */
+      const alvo = turno.n > 0 ? proximaChave(estado) : chaveDoTurno(estado);
+      await mudarEstado(() => ({ menos: alvo }));
+      linhas.push('−1 Ação na NET no seu próximo turno (mínimo 2)');
+    }
+  }
+};
 /* o que cada Black ICE antipessoal faz além do dano (textos do catálogo; os números vêm do livro) */
 async function efeitoDoIce(token, ficha, ice, chave, { semDerrubar } = {}) {
-  const linhas = [];
-  const estado = estadoDo(token);
-  const nome = ice[1];
-  switch (MESMO_EFEITO[ice[0]] || ice[0]) {
-    case 'poisonflatline': {
-      const comuns = ficha.cp.deck.progs.map((item, i) => [item, i]).filter(([item]) => !ehBlackIce(programaDoCatalogo(item.k) || [0, 0, '']));
-      const alvo = sorteia(comuns);
-      if (alvo) {
-        ficha.cp.deck.progs.splice(alvo[1], 1);
-        cpSalvaFicha(ficha);
-        linhas.push(`<b>${esc((programaDoCatalogo(alvo[0].k) || [0, alvo[0].k])[1])}</b> foi destruído no seu deck`);
-      } else linhas.push('Seu deck não tinha programa comum para destruir');
-      break;
-    }
-    case 'superglue':
-      if (estado) {
-        const rodadas = d(6);
-        await mudarEstado(() => ({ trava: { k: combateLigado() ? 'r' : 'l', ate: numeroDoTurno(estado) + rodadas, n: 'Superglue' } }));
-        linhas.push(`Por ${rodadas} rodada${rodadas > 1 ? 's' : ''} você não desce nem desconecta com segurança`);
-      }
-      break;
-
-    case 'asp': {
-      const alvo = sorteia(ficha.cp.deck.progs.map((item, i) => [item, i]));
-      if (alvo) {
-        const nome = (programaDoCatalogo(alvo[0].k) || [0, alvo[0].k])[1];
-        ficha.cp.deck.progs.splice(alvo[1], 1);
-        cpSalvaFicha(ficha);
-        linhas.push(`<b>${esc(nome)}</b> foi destruído no seu deck`);
-      } else linhas.push('Seu deck não tinha programas para destruir');
-      break;
-    }
-    case 'giant':
-      if (semDerrubar) break;
-      if (temHardware(ficha, 'krash')) linhas.push('KRASH Barrier: você não foi derrubado');
-      else {
-        linhas.push('<b>Derrubado da NET</b>: desconexão insegura');
-        setTimeout(() => desconexaoInsegura('O ' + nome + ' derrubou você da NET.', chave), 300);
-      }
-      break;
-    case 'hellhound':
-      if (temHardware(ficha, 'insulated')) linhas.push('Fiação Isolada: nada pegou fogo');
-      else {
-        guardarEfeito(ficha, { n: 'Fogo', fogo: true, k: '' });
-        cpSalvaFicha(ficha);
-        linhas.push('🔥 <b>Deck e roupa pegando fogo</b>: 2 de dano por turno até gastar uma Ação Carnal para apagar');
-      }
-      break;
-    case 'kraken':
-      if (estado) {
-        await mudarEstado(() => ({ trava: { k: combateLigado() ? 'r' : 'l', ate: numeroDoTurno(estado) + 1, n: 'Kraken' } }));
-        linhas.push('Até o fim do seu próximo turno você não desce nem desconecta com segurança');
-      }
-      break;
-    case 'liche': {
-      const [a, b, c] = [d(6), d(6), d(6)];
-      guardarEfeito(ficha, { n: nome, at: { int: -a, ref: -b, des: -c }, ate: Date.now() + UMA_HORA });
-      cpSalvaFicha(ficha);
-      linhas.push(`Por 1 hora: INT −${a}, REF −${b}, DES −${c} (mínimo 1)`);
-      break;
-    }
-    case 'raven': {
-      const ligados = ficha.cp.deck.progs.filter(item => item.on && DEFENSORES.includes(item.k));
-      const alvo = sorteia(ligados);
-      if (alvo) {
-        alvo.on = false;
-        cpSalvaFicha(ficha);
-        linhas.push(`<b>${esc(programaDoCatalogo(alvo.k)[1])}</b> foi desligado`);
-      }
-      break;
-    }
-    case 'scorpion': {
-      const queda = d(6);
-      guardarEfeito(ficha, { n: 'Scorpion', at: { mov: -queda }, ate: Date.now() + UMA_HORA });
-      cpSalvaFicha(ficha);
-      linhas.push(`Por 1 hora: MOV −${queda} (mínimo 1)`);
-      break;
-    }
-    case 'skunk':
-      if (estado) {
-        await mudarEstado(e => ({ sk: [...new Set([...(e.sk || []), chave])] }));
-        linhas.push('Slide com −2 até este Skunk ser derrubado');
-      }
-      break;
-    case 'wisp':
-      if (estado) {
-        const turno = turnoDo(estado);
-        /* se você já está agindo neste turno, a perda fica para o próximo */
-        const alvo = turno.n > 0 ? proximaChave(estado) : chaveDoTurno(estado);
-        await mudarEstado(() => ({ menos: alvo }));
-        linhas.push('−1 Ação na NET no seu próximo turno (mínimo 2)');
-      }
-      break;
-  }
-  return linhas;
+  const situacao = { ficha, chave, semDerrubar, nome: ice[1], estado: estadoDo(token), linhas: [] };
+  const efeito = EFEITOS_DO_ICE[MESMO_EFEITO[ice[0]] || ice[0]];
+  if (efeito) await efeito(situacao);
+  return situacao.linhas;
 }
 /* o ICE pegou o netrunner pelas mãos dele (emboscada ao descer, desconexão insegura): dano e efeito, tudo aqui */
 async function iceAcertaComEfeito(token, ficha, ice, chave, opcoes = {}) {

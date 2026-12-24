@@ -268,97 +268,106 @@ function arteDeTokenCena(g, k, R_) {
   }
   g.globalAlpha = 1;
 }
-function pintaArteDoToken(cor, S_, g, R_, d) {
-  if (d) {
-    const P = new Path2D(d),
-      e = 186 / 512,
-      o = 35,
-      poe = (dx, dy) => {
-        g.save();
-        g.translate(o + dx, o + 4 + dy);
-        g.scale(e, e);
-      };
-    const claro = misturaCores(cor, '#fff4dc', 0.74),
-      meio = misturaCores(cor, '#ffffff', 0.2),
-      fundo = misturaCores(cor, '#0b0710', 0.5);
-    /* sombra no chão e halo atrás da figura */
-    let q = g.createRadialGradient(128, 222, 4, 128, 222, 84);
-    q.addColorStop(0, 'rgba(0,0,0,.6)');
-    q.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = q;
-    g.save();
-    g.translate(0, 155);
-    g.scale(1, 0.3);
-    g.fillRect(0, 0, 256, 512);
-    g.restore();
-    q = g.createRadialGradient(124, 118, 20, 124, 122, 112);
-    q.addColorStop(0, 'rgba(255,240,210,.34)');
-    q.addColorStop(1, 'rgba(255,240,210,0)');
-    g.fillStyle = q;
-    g.fillRect(0, 0, 256, 256);
-    /* contorno escuro com sombra projetada */
-    poe(0, 0);
-    g.shadowColor = 'rgba(0,0,0,.75)';
-    g.shadowBlur = (14 * S_) / 256;
-    g.shadowOffsetX = (4 * S_) / 256;
-    g.shadowOffsetY = (7 * S_) / 256;
-    g.lineJoin = 'round';
-    g.strokeStyle = '#0b0608';
-    g.lineWidth = 19;
-    g.stroke(P);
-    g.restore();
-    /* espessura */
-    poe(2.6, 3.6);
-    g.fillStyle = '#0b0608';
-    g.fill(P);
-    g.restore();
-    poe(1.3, 1.8);
-    g.fillStyle = fundo;
-    g.fill(P);
-    g.restore();
-    /* corpo com luz de cima */
-    poe(0, 0);
-    q = g.createLinearGradient(90, 10, 330, 510);
-    q.addColorStop(0, claro);
-    q.addColorStop(0.38, meio);
-    q.addColorStop(0.72, cor);
-    q.addColorStop(1, fundo);
-    g.fillStyle = q;
-    g.fill(P);
-    g.clip(P);
-    q = g.createRadialGradient(150, 110, 10, 170, 150, 300);
-    q.addColorStop(0, 'rgba(255,250,235,.62)');
-    q.addColorStop(0.5, 'rgba(255,240,210,.12)');
-    q.addColorStop(1, 'rgba(0,0,0,.18)');
-    g.fillStyle = q;
-    g.fillRect(0, 0, 512, 512);
-    /* pinceladas: textura de pelo, metal ou pedra conforme o acaso da figura */
-    g.globalAlpha = 0.16;
-    g.lineCap = 'round';
-    for (let i = 0; i < 150; i++) {
-      const x = R_() * 512,
-        y = R_() * 512,
-        l = 14 + R_() * 44,
-        a = 0.9 + R_() * 0.7;
-      g.strokeStyle = R_() < 0.5 ? '#fff3d6' : '#12070a';
-      g.lineWidth = 1 + R_() * 3.4;
-      g.beginPath();
-      g.moveTo(x, y);
-      g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 6, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-    /* fio de luz na borda */
-    g.strokeStyle = 'rgba(255,248,228,.8)';
-    g.lineWidth = 5;
-    g.translate(-3.5, -4.5);
-    g.stroke(P);
-    g.translate(7, 9);
-    g.strokeStyle = 'rgba(10,4,8,.5)';
-    g.lineWidth = 7;
-    g.stroke(P);
-    g.restore();
+/* um degradê com as cores de cada ponto: [[0, cor], [1, cor]] */
+function degrade(gradiente, paradas) {
+  paradas.forEach(([ponto, cor]) => gradiente.addColorStop(ponto, cor));
+  return gradiente;
+}
+function pintaSombraEHalo(g) {
+  g.fillStyle = degrade(g.createRadialGradient(128, 222, 4, 128, 222, 84), [
+    [0, 'rgba(0,0,0,.6)'],
+    [1, 'rgba(0,0,0,0)']
+  ]);
+  g.save();
+  g.translate(0, 155);
+  g.scale(1, 0.3);
+  g.fillRect(0, 0, 256, 512);
+  g.restore();
+  g.fillStyle = degrade(g.createRadialGradient(124, 118, 20, 124, 122, 112), [
+    [0, 'rgba(255,240,210,.34)'],
+    [1, 'rgba(255,240,210,0)']
+  ]);
+  g.fillRect(0, 0, 256, 256);
+}
+/* textura de pelo, metal ou pedra conforme o acaso da figura */
+function pintaPinceladas(g, R_) {
+  g.globalAlpha = 0.16;
+  g.lineCap = 'round';
+  for (let i = 0; i < 150; i++) {
+    const x = R_() * 512,
+      y = R_() * 512,
+      l = 14 + R_() * 44,
+      a = 0.9 + R_() * 0.7;
+    g.strokeStyle = R_() < 0.5 ? '#fff3d6' : '#12070a';
+    g.lineWidth = 1 + R_() * 3.4;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 6, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l);
+    g.stroke();
   }
+  g.globalAlpha = 1;
+}
+function pintaArteDoToken(cor, S_, g, R_, d) {
+  if (!d) return;
+  const P = new Path2D(d),
+    e = 186 / 512,
+    o = 35,
+    poe = (dx, dy) => {
+      g.save();
+      g.translate(o + dx, o + 4 + dy);
+      g.scale(e, e);
+    };
+  const claro = misturaCores(cor, '#fff4dc', 0.74),
+    meio = misturaCores(cor, '#ffffff', 0.2),
+    fundo = misturaCores(cor, '#0b0710', 0.5);
+  pintaSombraEHalo(g);
+  /* contorno escuro com sombra projetada */
+  poe(0, 0);
+  g.shadowColor = 'rgba(0,0,0,.75)';
+  g.shadowBlur = (14 * S_) / 256;
+  g.shadowOffsetX = (4 * S_) / 256;
+  g.shadowOffsetY = (7 * S_) / 256;
+  g.lineJoin = 'round';
+  g.strokeStyle = '#0b0608';
+  g.lineWidth = 19;
+  g.stroke(P);
+  g.restore();
+  /* espessura */
+  poe(2.6, 3.6);
+  g.fillStyle = '#0b0608';
+  g.fill(P);
+  g.restore();
+  poe(1.3, 1.8);
+  g.fillStyle = fundo;
+  g.fill(P);
+  g.restore();
+  /* corpo com luz de cima */
+  poe(0, 0);
+  g.fillStyle = degrade(g.createLinearGradient(90, 10, 330, 510), [
+    [0, claro],
+    [0.38, meio],
+    [0.72, cor],
+    [1, fundo]
+  ]);
+  g.fill(P);
+  g.clip(P);
+  g.fillStyle = degrade(g.createRadialGradient(150, 110, 10, 170, 150, 300), [
+    [0, 'rgba(255,250,235,.62)'],
+    [0.5, 'rgba(255,240,210,.12)'],
+    [1, 'rgba(0,0,0,.18)']
+  ]);
+  g.fillRect(0, 0, 512, 512);
+  pintaPinceladas(g, R_);
+  /* fio de luz na borda */
+  g.strokeStyle = 'rgba(255,248,228,.8)';
+  g.lineWidth = 5;
+  g.translate(-3.5, -4.5);
+  g.stroke(P);
+  g.translate(7, 9);
+  g.strokeStyle = 'rgba(10,4,8,.5)';
+  g.lineWidth = 7;
+  g.stroke(P);
+  g.restore();
 }
 function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
   const elemento = document.createElement('canvas');

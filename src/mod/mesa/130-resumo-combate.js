@@ -214,20 +214,56 @@ function curaMorto(token, de) {
   publicaNaMesa({ label: infoDoToken(token).nome, total: '💀', det: 'Está morto: a cura não teve efeito.' });
   return true;
 }
+/* o número que sobe do token, aqui e na tela dos outros; devolve o texto (+5, −3) */
+function mostraMudancaDePv(token, valor, cura) {
+  const texto = (cura ? '+' : '−') + valor;
+  const cor = cura ? '#22c55e' : '#ef4444';
+  numeroFlutuante(token.id, texto, cor);
+  mandaParaMesa('fx', { tok: token.id, txt: texto, cor });
+  return texto;
+}
+function mudaPvNoCyberpunk(token, v, tipo, de, cura) {
+  if (cura && tipo === 'temp') return;
+  const dados = token.dados || {},
+    hp0 = +dados.hp || 0,
+    hp = cura ? Math.min(+dados.max || 9999, hp0 + v) : hp0 - v;
+  salvaDadosDoToken(token, { hp });
+  registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : v, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp <= 0 });
+  const texto = mostraMudancaDePv(token, v, cura);
+  const st = +dados.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+dados.max / 2) ? ' · Gravemente ferido' : '') : '';
+  avisaNaMesa(infoDoToken(token).nome + ': ' + texto + ' PV' + (de ? ' · de ' + de : '') + st);
+}
+/* chegou a 0 PV: algum efeito segura em 1? (Fortitude Morta-viva pede salvaguarda de CON) */
+function seguraEmUmPv(token, dados, tipo, q, dano) {
+  const efeito = efeitoSalva0(token);
+  if (efeito) {
+    efeitoSalvou(token, efeito);
+    return { fica: true, texto: '' };
+  }
+  const fortitude = dados.mon && (dados.mon.tr || []).some(x => /^fortitude (de )?mort/i.test(x.n || ''));
+  const passaPorCima = /radiante/i.test(String(tipo || '')) || (q && (q.n === 20 || q.vt > 0));
+  if (!fortitude || passaPorCima) return { fica: false, texto: '' };
+  const b = salvaguardaDoMonstro({ ...monstroVazio(), ...dados.mon, at: { ...monstroVazio().at, ...(dados.mon.at || {}) } }, 'con'),
+    k = sorteiaFace(20),
+    cd = 5 + dano,
+    ok = k + b >= cd;
+  return {
+    fica: ok,
+    texto: ' · Fortitude Morta-viva: CON d20[' + k + '] ' + comSinal(b) + ' = ' + (k + b) + ' contra CD ' + cd + (ok ? ', ficou com 1 PV' : ', caiu')
+  };
+}
+/* tira a condição de concentração se ela se perdeu com o dano; devolve o que dizer no aviso */
+function perdeConcentracao(token, cond, dano, caiu) {
+  const teste = caiu && cond.includes('concentrando') ? { ok: false, txt: 'perdeu a concentração' } : concentracaoTesta(token, dano);
+  if (!teste) return '';
+  const onde = cond.indexOf('concentrando');
+  if (!teste.ok && onde >= 0) cond.splice(onde, 1);
+  return ' · ' + teste.txt;
+}
 function danoNoToken(token, v, tipo, de, cura, uAtk, q) {
   if (!cura && q && q.cp && SESSAO && mesaEhCyberpunk(SESSAO)) return cpDanoAtaqueToken(token, v, de, q.cp);
   if (SESSAO && mesaEhCyberpunk(SESSAO)) {
-    if (cura && tipo === 'temp') return;
-    const dados = token.dados || {},
-      hp0 = +dados.hp || 0,
-      hp = cura ? Math.min(+dados.max || 9999, hp0 + v) : hp0 - v;
-    salvaDadosDoToken(token, { hp });
-    registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : v, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp <= 0 });
-    const texto = (cura ? '+' : '−') + v;
-    numeroFlutuante(token.id, texto, cura ? '#22c55e' : '#ef4444');
-    mandaParaMesa('fx', { tok: token.id, txt: texto, cor: cura ? '#22c55e' : '#ef4444' });
-    const st = +dados.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+dados.max / 2) ? ' · Gravemente ferido' : '') : '';
-    avisaNaMesa(infoDoToken(token).nome + ': ' + texto + ' PV' + (de ? ' · de ' + de : '') + st);
+    mudaPvNoCyberpunk(token, v, tipo, de, cura);
     return;
   }
   if (cura && condicoesDe(token).includes('morto') && uAtk !== SESSAO.mestre && !/reviv|ressur|reencarn/i.test(de || '')) {
@@ -258,26 +294,10 @@ function danoNoToken(token, v, tipo, de, cura, uAtk, q) {
     const u = Math.min(tmp, val);
     tmp -= u;
     hp = Math.max(0, hp - (val - u));
-    {
-      const S0 = hp === 0 && hp0 > 0 && efeitoSalva0(token);
-      if (S0) {
-        hp = 1;
-        efeitoSalvou(token, S0);
-      } else if (
-        hp === 0 &&
-        hp0 > 0 &&
-        dados.mon &&
-        (dados.mon.tr || []).some(x => /^fortitude (de )?mort/i.test(x.n || '')) &&
-        !/radiante/i.test(String(tipo || '')) &&
-        !(q && (q.n === 20 || q.vt > 0))
-      ) {
-        const b = salvaguardaDoMonstro({ ...monstroVazio(), ...dados.mon, at: { ...monstroVazio().at, ...(dados.mon.at || {}) } }, 'con'),
-          k = sorteiaFace(20),
-          cd = 5 + (val - u),
-          ok = k + b >= cd;
-        if (ok) hp = 1;
-        extra += ' · Fortitude Morta-viva: CON d20[' + k + '] ' + comSinal(b) + ' = ' + (k + b) + ' contra CD ' + cd + (ok ? ', ficou com 1 PV' : ', caiu');
-      }
+    if (hp === 0 && hp0 > 0) {
+      const salvo = seguraEmUmPv(token, dados, tipo, q, val - u);
+      if (salvo.fica) hp = 1;
+      extra += salvo.texto;
     }
     if (hp === 0 && hp0 > 0 && q && q.nl) {
       if (regraDe(token) !== '2014') hp = 1;
@@ -285,25 +305,14 @@ function danoNoToken(token, v, tipo, de, cura, uAtk, q) {
       extra += ' · desacordado, dano não letal';
     }
     if (hp === 0 && !dados.mon && !cond.includes('inconsciente') && !cond.includes('morto')) cond.push('inconsciente');
-    const C =
-      (hp === 0 || (q && q.nl && cond.includes('inconsciente'))) && hp0 > 0 && cond.includes('concentrando')
-        ? { ok: false, txt: 'perdeu a concentração' }
-        : concentracaoTesta(token, val);
-    if (C) {
-      extra += ' · ' + C.txt;
-      if (!C.ok) {
-        const k = cond.indexOf('concentrando');
-        if (k >= 0) cond.splice(k, 1);
-      }
-    }
+    const caiu = hp0 > 0 && (hp === 0 || !!(q && q.nl && cond.includes('inconsciente')));
+    extra += perdeConcentracao(token, cond, val, caiu);
   }
   salvaDadosDoToken(token, { hp, temp: tmp, cond });
   registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
   if (!cura && hp0 > 0 && hp === 0 && !token.membro)
     setTimeout(() => abateAvisa({ tok: token.id, x: token.x, y: token.y, tam: +token.tam || 1, u: uAtk || null, n: infoDoToken(token).nome }), 0);
-  const texto = (cura ? '+' : '−') + val;
-  numeroFlutuante(token.id, texto, cura ? '#22c55e' : '#ef4444');
-  mandaParaMesa('fx', { tok: token.id, txt: texto, cor: cura ? '#22c55e' : '#ef4444' });
+  const texto = mostraMudancaDePv(token, val, cura);
   avisaNaMesa(`${esc(infoDoToken(token).nome)}: ${texto} PV${R_.txt ? ' (' + esc(R_.txt) + ')' : ''}${de ? ' · de ' + esc(de) : ''}${extra}`);
 }
 /* Conjuração Focada (2014): dano não quebra a concentração em magias de conjuração */

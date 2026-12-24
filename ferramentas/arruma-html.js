@@ -43,7 +43,7 @@ function arrumaFonte(fonte) {
     return no.quasis.flatMap((q, i) => {
       const texto = { texto: fonte.slice(q.start, q.end).replace(/\n/g, '\\n') };
       const conta = no.expressions[i];
-      return conta ? [texto, ...(textoCerto(conta) ? parcelas(conta).flatMap(pecasDaParcela) : [{ no: conta }])] : [texto];
+      return conta ? [texto, ...(textoCerto(conta) ? parcelas(conta).flatMap(pecasDaParcela) : [{ no: semEmbrulho(conta) }])] : [texto];
     });
   }
 

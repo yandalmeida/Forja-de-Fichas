@@ -789,6 +789,21 @@ function topoDaConferenciaHTML(O, falta) {
     `\n`
   );
 }
+function anotacoesDaConferenciaHTML(O) {
+  return (
+    `<details><summary>Vai para as anotações da ficha (${O.notas.length})</summary>` +
+    O.notas.map(x => `<p><b>${esc(x.t)}</b><br><span class="mute">${esc(x.x.slice(0, 260))}${x.x.length > 260 ? '…' : ''}</span></p>`).join('') +
+    `</details>`
+  );
+}
+function caixaDoGestaltHTML(O, cls) {
+  return (
+    `<label class="pigest">` +
+    `<input type="checkbox" id="pi-gest" data-pi="gest"${O.gest ? ' checked' : ''}> ` +
+    `<span>Classes em paralelo (gestalt): o personagem é de nível ${Math.max(...cls.map(x => +x.n || 1))}, não` +
+    ` ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span></label>`
+  );
+}
 function pdfTela() {
   const O = FOLHA_DO_PDF.R,
     F = {
@@ -812,12 +827,7 @@ function pdfTela() {
       `<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>\n ` +
       cls.map((x, i) => classeNaConferenciaHTML(O, F, au, op, x, i) + `</div>`).join('') +
       `\n ` +
-      (cls.length > 1
-        ? `<label class="pigest">` +
-          `<input type="checkbox" id="pi-gest" data-pi="gest"${O.gest ? ' checked' : ''}> ` +
-          `<span>Classes em paralelo (gestalt): o personagem é de nível ${Math.max(...cls.map(x => +x.n || 1))}, não` +
-          ` ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span></label>`
-        : '') +
+      (cls.length > 1 ? caixaDoGestaltHTML(O, cls) : '') +
       `\n <div class="pig"><div class="${au('especie')}"><label for="pi-especie">Espécie</label>` +
       seletorDaConferencia(
         'pi-especie',
@@ -864,11 +874,7 @@ function pdfTela() {
         )
         .join('') +
       `\n ` +
-      (O.notas.length
-        ? `<details><summary>Vai para as anotações da ficha (${O.notas.length})</summary>` +
-          O.notas.map(x => `<p><b>${esc(x.t)}</b><br><span class="mute">${esc(x.x.slice(0, 260))}${x.x.length > 260 ? '…' : ''}</span></p>`).join('') +
-          `</details>`
-        : '') +
+      (O.notas.length ? anotacoesDaConferenciaHTML(O) : '') +
       `\n <div class="row pifim"><button class="btn" data-a="fechamodal">Cancelar</button>` +
       `<button class="btn pri" data-a="picria"${O.classes.length && O.classes[0].c ? '' : ' disabled'}>Criar ficha</button>` +
       `</div></div>`

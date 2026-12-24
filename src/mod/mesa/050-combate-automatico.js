@@ -830,99 +830,130 @@ function economiaClasseHTML(t, b) {
   }
   return s;
 }
-function economiaClasse(token, v) {
-  const f = token.membro === usuarioLogado.id ? minhaFicha() : null;
-  if (!f) return false;
-  const economia = economiaDe(token);
-  if (v === 'ardil') {
-    const c = calcula(f),
-      cd = 8 + c.m.des + c.pb,
-      al = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(x => x && x.id !== token.id);
-    abreJanela(
-      `<h3>🎯 Golpe Ardiloso</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Tire 1d6 do Ataque Furtivo. CD ${cd}.` +
-        (al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.') +
-        `</p><div style="display:grid;gap:8px">` +
-        `<button class="btn" data-a="ardil" data-v="ven"` +
-        ` data-id="${esc(token.id)}">Veneno · CON ou Envenenado por 1 minuto</button>` +
-        `<button class="btn" data-a="ardil" data-v="der"` +
-        ` data-id="${esc(token.id)}">Derrubar · DES ou Caído (Grande ou menor)</button>` +
-        `<button class="btn" data-a="ardil" data-v="rec"` +
-        ` data-id="${esc(token.id)}">Recuar · mova metade do deslocamento sem provocar</button></div>`
-    );
-    return true;
+/* o único alvo marcado, ou o pedido para marcar */
+function fraseDoAlvoMarcado(token) {
+  const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(x => x && x.id !== token.id);
+  return alvos.length === 1 ? ' Alvo: ' + esc(nomeVisto(alvos[0])) + '.' : ' Marque o alvo no mapa.';
+}
+/* janela em que se escolhe o efeito: opcoes = [valor, texto] */
+function janelaDeEfeitoDaClasse(acao, titulo, texto, token, opcoes) {
+  const botao = ([valor, nome]) => `<button class="btn" data-a="${acao}" data-v="${valor}" data-id="${esc(token.id)}">${nome}</button>`;
+  abreJanela(
+    `<h3>${titulo}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">${texto}${fraseDoAlvoMarcado(token)}</p>` +
+      `<div style="display:grid;gap:8px">${opcoes.map(botao).join('')}</div>`
+  );
+}
+function golpeArdiloso(ficha, token) {
+  const contas = calcula(ficha);
+  janelaDeEfeitoDaClasse('ardil', '🎯 Golpe Ardiloso', `Tire 1d6 do Ataque Furtivo. CD ${8 + contas.m.des + contas.pb}.`, token, [
+    ['ven', 'Veneno · CON ou Envenenado por 1 minuto'],
+    ['der', 'Derrubar · DES ou Caído (Grande ou menor)'],
+    ['rec', 'Recuar · mova metade do deslocamento sem provocar']
+  ]);
+}
+function tecnicaDaMaoAberta(ficha, token) {
+  const contas = calcula(ficha);
+  const cd = 8 + contas.m.sab + contas.pb;
+  janelaDeEfeitoDaClasse('maoab', '✋ Técnica da Mão Aberta', `Para quem você acertou com a Rajada de Golpes. CD ${cd}.`, token, [
+    ['emp', 'Empurrar · FOR ou é empurrado até 4,5 m'],
+    ['der', 'Derrubar · DES ou Caído'],
+    [
+      'con',
+      ficha.sis === '2014'
+        ? 'Sem reações · não pode usar reações até o fim do seu próximo turno'
+        : 'Confundir · sem ataques de oportunidade até o começo do próximo turno dele'
+    ]
+  ]);
+}
+function miraFirme(ficha, token) {
+  if (+economiaDe(token).mv > 0) {
+    avisaNaMesa('Mira Firme só antes de se mover neste turno.');
+    return;
   }
-  if (v === 'maoab') {
-    const c = calcula(f),
-      cd = 8 + c.m.sab + c.pb,
-      v14 = f.sis === '2014',
-      al = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(x => x && x.id !== token.id);
-    abreJanela(
-      `<h3>✋ Técnica da Mão Aberta</h3>` +
-        `<p class="mute" style="font-size:13px;margin:0 0 10px">Para quem você acertou com a Rajada de Golpes. CD ${cd}.` +
-        (al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.') +
-        `</p><div style="display:grid;gap:8px">` +
-        `<button class="btn" data-a="maoab" data-v="emp"` +
-        ` data-id="${esc(token.id)}">Empurrar · FOR ou é empurrado até 4,5 m</button>` +
-        `<button class="btn" data-a="maoab" data-v="der" data-id="${esc(token.id)}">Derrubar · DES ou Caído</button>` +
-        `<button class="btn" data-a="maoab" data-v="con" data-id="${esc(token.id)}">` +
-        (v14
-          ? 'Sem reações · não pode usar reações até o fim do seu próximo turno'
-          : 'Confundir · sem ataques de oportunidade até o começo do próximo turno dele') +
-        `</button></div>`
-    );
-    return true;
+  const mira = gasto => {
+    gastaAcao(gasto, token);
+    pedeCondicoes([token.id], [], 'Mira Firme', { src: token.id, aa: 1, atk: 2, vel0: 1, n: 1, q: 'fim', anc: 'src', ja: 1 });
+    desenhaIniciativa();
+  };
+  pedeAcao('bo', mira, { src: token });
+}
+/* Monge: Defesa Paciente e Passo do Vento gastam 1 ponto e a ação bônus */
+function gastaPontoDoMonge(ficha, token, usa) {
+  const recurso = ficha.sis === '2014' ? 'ki' : 'foco';
+  const pontos = recursosDaFicha(ficha, calcula(ficha)).find(x => x.id === recurso);
+  if (!pontos || pontos.max - (+(ficha.res || {})[recurso] || 0) <= 0) {
+    avisaNaMesa('Sem pontos de ' + recurso + '.');
+    return;
   }
-  if (v === 'mira') {
-    if (+economia.mv > 0) {
-      avisaNaMesa('Mira Firme só antes de se mover neste turno.');
-      return true;
-    }
-    pedeAcao(
-      'bo',
-      g => {
-        gastaAcao(g, token);
-        pedeCondicoes([token.id], [], 'Mira Firme', { src: token.id, aa: 1, atk: 2, vel0: 1, n: 1, q: 'fim', anc: 'src', ja: 1 });
-        desenhaIniciativa();
-      },
-      { src: token }
-    );
-    return true;
-  }
-  if (v === 'paci' || v === 'vento') {
-    const k = f.sis === '2014' ? 'ki' : 'foco',
-      c = calcula(f),
-      R_ = recursosDaFicha(f, c).find(x => x.id === k);
-    if (!R_ || R_.max - (+(f.res || {})[k] || 0) <= 0) {
-      avisaNaMesa('Sem pontos de ' + (k === 'ki' ? 'ki' : 'foco') + '.');
-      return true;
-    }
-    pedeAcao(
-      'bo',
-      g => {
-        gastaAcao(g, token);
-        mudaFicha(G_ => {
-          G_.res = G_.res || {};
-          G_.res[k] = (+G_.res[k] || 0) + 1;
-        });
-        if (v === 'paci') gravaEconomia(token, { esq: 1, ...(f.sis === '2014' ? {} : { des: 1 }) });
-        else {
-          gravaEconomia(token, { dx: (+economia.dx || 0) + 1, des: 1 });
-          reacoesAoDesengajar(token);
-        }
-        avisaNaMesa(
-          (v === 'paci' ? '🛡 Defesa Paciente' : '💨 Passo do Vento') +
-            ': ' +
-            infoDoToken(token).nome +
-            (v === 'paci' ? ' está esquivando' + (f.sis === '2014' ? '' : ' e desengajado') : ' em disparada e desengajado') +
-            '.'
-        );
-        desenhaIniciativa();
-      },
-      { src: token }
-    );
-    return true;
-  }
-  return false;
+  const gasta = gasto => {
+    gastaAcao(gasto, token);
+    mudaFicha(f => {
+      f.res = f.res || {};
+      f.res[recurso] = (+f.res[recurso] || 0) + 1;
+    });
+    usa();
+    desenhaIniciativa();
+  };
+  pedeAcao('bo', gasta, { src: token });
+}
+function defesaPaciente(ficha, token) {
+  const v14 = ficha.sis === '2014';
+  gastaPontoDoMonge(ficha, token, () => {
+    gravaEconomia(token, { esq: 1, ...(v14 ? {} : { des: 1 }) });
+    avisaNaMesa('🛡 Defesa Paciente: ' + infoDoToken(token).nome + ' está esquivando' + (v14 ? '' : ' e desengajado') + '.');
+  });
+}
+function passoDoVento(ficha, token) {
+  const disparadas = +economiaDe(token).dx || 0;
+  gastaPontoDoMonge(ficha, token, () => {
+    gravaEconomia(token, { dx: disparadas + 1, des: 1 });
+    reacoesAoDesengajar(token);
+    avisaNaMesa('💨 Passo do Vento: ' + infoDoToken(token).nome + ' em disparada e desengajado.');
+  });
+}
+const ACOES_DE_CLASSE_NO_TURNO = { ardil: golpeArdiloso, maoab: tecnicaDaMaoAberta, mira: miraFirme, paci: defesaPaciente, vento: passoDoVento };
+/* botões de classe do painel de turno; true se a ação é uma delas */
+function economiaClasse(token, acao) {
+  const ficha = token.membro === usuarioLogado.id ? minhaFicha() : null;
+  const faz = ACOES_DE_CLASSE_NO_TURNO[acao];
+  if (!ficha || !faz) return false;
+  faz(ficha, token);
+  return true;
+}
+/* quanto ainda anda e as ações do turno */
+function movimentoEAcoesHTML(t, economia, lim, V, resta, pct, b) {
+  return (
+    `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
+    `<b style="width:${pct}%"></b></i></div>` +
+    (V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : '') +
+    `\n <div class="ecog">${b('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}` +
+    b('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno') +
+    b('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno') +
+    b('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer') +
+    b('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque') +
+    b('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem') +
+    b('esc', '🙈 Esconder', 'Rola Furtividade para sumir da vista dos inimigos') +
+    economiaClasseHTML(t, b) +
+    (condicoesDe(t).includes('agarrado') ? b('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : '') +
+    (condicoesDe(t).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : '') +
+    ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
+    `</div>`
+  );
+}
+/* grupo de criaturas na mesma vez: escolhe qual está agindo */
+function grupoDaVezHTML(GR, t) {
+  return (
+    `<div class="chips" role="group" aria-label="Criaturas do grupo" style="margin-bottom:6px">` +
+    GR.map(
+      x =>
+        `<button class="chip${x.id === t.id ? ' on' : ''}" data-a="veztok" data-v="${esc(x.id)}"` +
+        ` aria-pressed="${x.id === t.id}"` +
+        ` style="min-height:32px;font-size:13px${estaDePe(x) ? '' : ';opacity:.45'}">${esc(infoDoToken(x).nome)}` +
+        (estaDePe(x) ? (temAcaoSobrando(economiaDe(x)) ? '' : ' ✓') : ' 💀') +
+        `</button>`
+    ).join('') +
+    `</div>`
+  );
 }
 function economiaHTML() {
   if (!SESSAO || !iniciativaLigada() || !regraLigada('eco') || MAPA.v2 === false) return '';
@@ -951,18 +982,7 @@ function economiaHTML() {
   const b = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(t.id)}" title="${tt}">${n}</button>`;
   return (
     `<div class="ecob">` +
-    (GR.length > 1
-      ? `<div class="chips" role="group" aria-label="Criaturas do grupo" style="margin-bottom:6px">` +
-        GR.map(
-          x =>
-            `<button class="chip${x.id === t.id ? ' on' : ''}" data-a="veztok" data-v="${esc(x.id)}"` +
-            ` aria-pressed="${x.id === t.id}"` +
-            ` style="min-height:32px;font-size:13px${estaDePe(x) ? '' : ';opacity:.45'}">${esc(infoDoToken(x).nome)}` +
-            (estaDePe(x) ? (temAcaoSobrando(economiaDe(x)) ? '' : ' ✓') : ' 💀') +
-            `</button>`
-        ).join('') +
-        `</div>`
-      : '') +
+    (GR.length > 1 ? grupoDaVezHTML(GR, t) : '') +
     (souMestre || t.membro !== usuarioLogado.id
       ? `<div class="mute" style="font-size:12px;margin-bottom:4px">Ações de ${esc(infoDoToken(t).nome)}</div>`
       : '') +
@@ -970,23 +990,7 @@ function economiaHTML() {
     `\n ` +
     `<div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}${ch('re', '⚡', 'Reação', !!economia.re)}` +
     `</div>\n ${mv ? ataqueLinha(t, economia) : ''}${souMestre && mv ? monstroEspecieHTML(t) : ''}\n ` +
-    (mv
-      ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
-        `<b style="width:${pct}%"></b></i></div>` +
-        (V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : '') +
-        `\n <div class="ecog">${b('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}` +
-        b('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno') +
-        b('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno') +
-        b('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer') +
-        b('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque') +
-        b('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem') +
-        b('esc', '🙈 Esconder', 'Rola Furtividade para sumir da vista dos inimigos') +
-        economiaClasseHTML(t, b) +
-        (condicoesDe(t).includes('agarrado') ? b('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : '') +
-        (condicoesDe(t).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : '') +
-        ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
-        `</div>`
-      : '') +
+    (mv ? movimentoEAcoesHTML(t, economia, lim, V, resta, pct, b) : '') +
     `\n ` +
     (economia.prep && economia.prep.r && podeMexerNoToken(t)
       ? `<div class="prepl"><span>⏳ <b>Preparado:</b> ${esc(preparadaTexto(economia.prep))}</span>` +

@@ -32,6 +32,27 @@ function editorDeTransformacaoNova() {
     efx: ''
   };
 }
+function ataqueDaFormaHTML(a, i) {
+  return (
+    `<div class="card" style="padding:10px">` +
+    `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
+    `<input data-tfea="${i}.n" value="${esc(a.n)}" placeholder="Ex.: Mordida" aria-label="Nome do ataque">` +
+    `<button class="x" data-a="tferm" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
+    `<div><label>Dano</label><input data-tfea="${i}.dado" value="${esc(a.dado)}" placeholder="1d6"></div>` +
+    `<div><label>Tipo</label><select data-tfea="${i}.tipo">` +
+    TIPOS_DE_DANO.map(d => `<option${a.tipo === d ? ' selected' : ''}>${d}</option>`).join('') +
+    `</select></div><div><label>Atributo</label><select data-tfea="${i}.attr">` +
+    [
+      ['for', 'Força'],
+      ['des', 'Destreza'],
+      ['f', 'Maior entre FOR e DES'],
+      ['car', 'Carisma']
+    ]
+      .map(([k, n]) => `<option value="${k}"${a.attr === k ? ' selected' : ''}>${n}</option>`)
+      .join('') +
+    `</select></div></div></div>`
+  );
+}
 function transformacaoEditorHTML() {
   const x = transformacaoEditada,
     ficha = fichaAberta(),
@@ -90,28 +111,7 @@ function transformacaoEditorHTML() {
     `</div>\n <label>Resistências na forma</label>` +
     `<div class="chips">${TIPOS_DE_DANO.map(v => chip('res', v)).join('')}</div>\n <label>Imunidades na forma</label>` +
     `<div class="chips">${TIPOS_DE_DANO.map(v => chip('imu', v)).join('')}</div>\n <label>Ataques da forma</label>` +
-    (x.atq || [])
-      .map(
-        (a, i) =>
-          `<div class="card" style="padding:10px">` +
-          `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-          `<input data-tfea="${i}.n" value="${esc(a.n)}" placeholder="Ex.: Mordida" aria-label="Nome do ataque">` +
-          `<button class="x" data-a="tferm" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-          `<div><label>Dano</label><input data-tfea="${i}.dado" value="${esc(a.dado)}" placeholder="1d6"></div>` +
-          `<div><label>Tipo</label><select data-tfea="${i}.tipo">` +
-          TIPOS_DE_DANO.map(d => `<option${a.tipo === d ? ' selected' : ''}>${d}</option>`).join('') +
-          `</select></div><div><label>Atributo</label><select data-tfea="${i}.attr">` +
-          [
-            ['for', 'Força'],
-            ['des', 'Destreza'],
-            ['f', 'Maior entre FOR e DES'],
-            ['car', 'Carisma']
-          ]
-            .map(([k, n]) => `<option value="${k}"${a.attr === k ? ' selected' : ''}>${n}</option>`)
-            .join('') +
-          `</select></div></div></div>`
-      )
-      .join('') +
+    (x.atq || []).map((a, i) => ataqueDaFormaHTML(a, i)).join('') +
     `\n <button class="btn sm" data-a="tfeadd">+ Ataque</button>\n ` +
     `<div><label for="tfe-efx">Outros efeitos e lembretes</label>` +
     `<textarea id="tfe-efx" data-tfe="efx" style="min-height:70px"` +

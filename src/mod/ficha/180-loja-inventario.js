@@ -51,92 +51,66 @@ function desenhaLoja() {
   if (!f) return;
   abreJanela(lojaHTML(f));
 }
+/* armadura ou escudo na lista de defesas; se não houver um vestido, veste este */
+function ganhaDefesa(ficha, peca) {
+  atualizaDefesas(ficha);
+  const id = uid();
+  const vestido = peca.t === 'escudo' ? 'defEsc' : 'defArm';
+  ficha.defesa.push({ id, ...peca });
+  if (!ficha[vestido]) ficha[vestido] = id;
+  sincronizaDefesa(ficha);
+}
+function ganhaArma(ficha, arma, dados) {
+  ficha.armas.push({
+    base: arma[0],
+    props: propriedadesDaArma(arma[0]),
+    nome: arma[0],
+    tipo: arma[2],
+    flag: arma[3],
+    prof: true,
+    bonus: 0,
+    attr: 'auto',
+    kg: PESO_DA_ARMA[arma[0]] || 0,
+    ativa: true,
+    ...dados
+  });
+}
+/* arma mágica do catálogo: vira ataque; com cargas, dano ou CD, entra também como item */
+function ganhaArmaMagica(ficha, chave, item, armaBase) {
+  const arma = ARMAS_DND[armaBase ?? 17] || ARMAS_DND[0];
+  const nome = item.arma ? `${arma[0]} +${item.arma}` : `${item.n} (${arma[0]})`;
+  if (item.dano || item.cargas || item.cd) {
+    adicionaItem(ficha, chave);
+    ficha.itens[ficha.itens.length - 1].n = nome;
+  }
+  const bonus = +item.arma || 0;
+  const obs = item.arma ? '' : String(item.r || '');
+  ganhaArma(ficha, arma, { nome, dado: arma[1], bonus, bdano: bonus, fx: item.fx || null, sintReq: !!item.sint, sint: false, obs });
+}
+function ganhaItemDoCatalogo(ficha, chave, base) {
+  const item = TALENTOS_E_ITENS.I[chave];
+  if (!item) return;
+  const sintonia = { sintReq: !!item.sint, sint: false };
+  if (EH_ESCUDO_ANTIGO.test(chave)) {
+    ganhaDefesa(ficha, { t: 'escudo', n: item.n, base: 2, bonus: +item.fx.ca || 0, kg: 3, ...sintonia });
+  } else if (EH_ARMADURA_ANTIGA.test(chave)) {
+    const armadura = base || 'malha';
+    const bonus = +item.fx.ca || 0;
+    const nome = ARMADURAS[armadura][0] + ' +' + bonus;
+    ganhaDefesa(ficha, { t: 'armadura', k: armadura, n: nome, bonus, kg: PESO_DA_ARMADURA[armadura] || 0, ...sintonia });
+  } else if (item.arma !== undefined) ganhaArmaMagica(ficha, chave, item, base);
+  else adicionaItem(ficha, chave);
+}
+/* põe na ficha uma linha do carrinho: l = { id, q: quantos, b: base da arma ou armadura mágica } */
 function levarDaLoja(ficha, l) {
-  const x = itensDaLoja().find(y => y.id === l.id);
-  if (!x) return;
+  const produto = itensDaLoja().find(y => y.id === l.id);
+  if (!produto) return;
+  const { kind, k } = produto;
   for (let n = 0; n < l.q; n++) {
-    if (ehSw(ficha) && swLojaLeva(ficha, x)) continue;
-    if (x.kind === 'w') {
-      const w = ARMAS_DND[x.k];
-      ficha.armas.push({
-        base: w[0],
-        props: propriedadesDaArma(w[0]),
-        nome: w[0],
-        dado: danoBaseDaArma(w, ficha.sis),
-        tipo: w[2],
-        flag: w[3],
-        prof: true,
-        bonus: 0,
-        attr: 'auto',
-        kg: PESO_DA_ARMA[w[0]] || 0,
-        ativa: true
-      });
-      continue;
-    }
-    if (x.kind === 'a') {
-      atualizaDefesas(ficha);
-      const id = uid();
-      ficha.defesa.push({ id, t: 'armadura', k: x.k, n: ARMADURAS[x.k][0], bonus: 0, kg: PESO_DA_ARMADURA[x.k] || 0 });
-      if (!ficha.defArm) ficha.defArm = id;
-      sincronizaDefesa(ficha);
-      continue;
-    }
-    if (x.kind === 'e') {
-      atualizaDefesas(ficha);
-      const id = uid();
-      ficha.defesa.push({ id, t: 'escudo', n: 'Escudo', base: 2, bonus: 0, kg: 3 });
-      if (!ficha.defEsc) ficha.defEsc = id;
-      sincronizaDefesa(ficha);
-      continue;
-    }
-    const k = x.k,
-      d = TALENTOS_E_ITENS.I[k];
-    if (!d) continue;
-    if (EH_ESCUDO_ANTIGO.test(k)) {
-      atualizaDefesas(ficha);
-      const id = uid();
-      ficha.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
-      if (!ficha.defEsc) ficha.defEsc = id;
-      sincronizaDefesa(ficha);
-      continue;
-    }
-    if (EH_ARMADURA_ANTIGA.test(k)) {
-      atualizaDefesas(ficha);
-      const q = l.b || 'malha',
-        id = uid(),
-        N = +d.fx.ca || 0;
-      ficha.defesa.push({ id, t: 'armadura', k: q, n: ARMADURAS[q][0] + ' +' + N, bonus: N, kg: PESO_DA_ARMADURA[q] || 0, sintReq: !!d.sint, sint: false });
-      if (!ficha.defArm) ficha.defArm = id;
-      sincronizaDefesa(ficha);
-      continue;
-    }
-    if (d.arma !== undefined) {
-      const w = ARMAS_DND[l.b ?? 17] || ARMAS_DND[0],
-        nome = d.arma ? `${w[0]} +${d.arma}` : `${d.n} (${w[0]})`;
-      if (d.dano || d.cargas || d.cd) {
-        adicionaItem(ficha, k);
-        ficha.itens[ficha.itens.length - 1].n = nome;
-      }
-      ficha.armas.push({
-        base: w[0],
-        props: propriedadesDaArma(w[0]),
-        nome: nome,
-        dado: w[1],
-        tipo: w[2],
-        flag: w[3],
-        prof: true,
-        bonus: +d.arma || 0,
-        bdano: +d.arma || 0,
-        attr: 'auto',
-        kg: PESO_DA_ARMA[w[0]] || 0,
-        ativa: true,
-        fx: d.fx || null,
-        sintReq: !!d.sint,
-        sint: false,
-        obs: d.arma ? '' : String(d.r || '')
-      });
-      continue;
-    }
-    adicionaItem(ficha, k);
+    if (ehSw(ficha) && swLojaLeva(ficha, produto)) continue;
+    if (kind === 'w') ganhaArma(ficha, ARMAS_DND[k], { dado: danoBaseDaArma(ARMAS_DND[k], ficha.sis) });
+    else if (kind === 'a') ganhaDefesa(ficha, { t: 'armadura', k, n: ARMADURAS[k][0], bonus: 0, kg: PESO_DA_ARMADURA[k] || 0 });
+    else if (kind === 'e') ganhaDefesa(ficha, { t: 'escudo', n: 'Escudo', base: 2, bonus: 0, kg: 3 });
+    else ganhaItemDoCatalogo(ficha, k, l.b);
   }
 }

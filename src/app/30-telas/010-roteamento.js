@@ -9,6 +9,35 @@ function vaiPara(v) {
   if (location.hash !== '#' + v) location.hash = v;
   else abreRota();
 }
+const TELAS_DO_SITE = ['entrada', 'hub', 'inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'];
+function desenhaATela() {
+  if (view === 'entrada') renderEntrada();
+  else if (view === 'hub') renderHub();
+  else if (view === 'inicio') desenhaListaDeFichas();
+  else if (view === 'nova') desenhaAssistente();
+  else if (view === 'oficina') desenhaOficina();
+  else if (view === 'tomo') desenhaTomo();
+  else if (view === 'sessoes') desenhaListaDeMesas();
+  else if (view === 'sessao') desenhaMesa();
+  else if (view === 'novidades') desenhaNovidade();
+  else if (view === 'conta') desenhaConta();
+  else desenhaFicha();
+}
+/* baixa o conteúdo do sistema e abre a tela de novo */
+function baixaCatalogoEVolta(sistema, carrega, avisaQueFalhou) {
+  document.body.dataset.carregando = sistema;
+  const terminou = () => delete document.body.dataset.carregando;
+  carrega().then(
+    () => {
+      terminou();
+      abreRota();
+    },
+    () => {
+      terminou();
+      avisaQueFalhou();
+    }
+  );
+}
 function abreRota() {
   if (TV) {
     document.body.classList.add('tv');
@@ -44,17 +73,15 @@ function abreRota() {
     if (h === 'sessao') codigoDoConvite = '';
   }
   if (h.startsWith('tomo/')) h = 'tomo';
-  {
-    const permitida = telaDoVisitante(h); // visitante fica na apresentação (015)
-    if (permitida !== h) {
-      history.replaceState(null, '', '#' + permitida);
-      h = permitida;
-    }
+  const permitida = telaDoVisitante(h); // visitante fica na apresentação (015)
+  if (permitida !== h) {
+    history.replaceState(null, '', '#' + permitida);
+    h = permitida;
   }
   view =
     h === 'ficha' && !(idDaFichaAberta && fichas[idDaFichaAberta] && !fichas[idDaFichaAberta].deleted)
       ? 'inicio'
-      : ['entrada', 'hub', 'inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].includes(h)
+      : TELAS_DO_SITE.includes(h)
         ? h
         : 'inicio';
   /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
@@ -64,52 +91,22 @@ function abreRota() {
   }
   /* modo SW5e (ou ficha de SW5e) sem o catálogo: baixa e volta aqui (95-sw5e/030) */
   if (view !== 'entrada' && (faltaSw5e(view === 'ficha' ? fichas[idDaFichaAberta] : null) || faltaSw5e(null))) {
-    document.body.dataset.carregando = 'sw5e';
-    carregaSw5e().then(
-      () => {
-        delete document.body.dataset.carregando;
-        abreRota();
-      },
-      () => {
-        delete document.body.dataset.carregando;
-        avisaSemSw5e();
-      }
-    );
+    baixaCatalogoEVolta('sw5e', carregaSw5e, avisaSemSw5e);
     return;
   }
   /* o mesmo para o Cyberpunk (90-cyberpunk/001), menos na ficha, que mostra o próprio "carregando" (cprEsperaCatalogo) */
   if (view !== 'ficha' && view !== 'entrada' && faltaCpr(null)) {
-    document.body.dataset.carregando = 'cpr';
-    carregaCpr().then(
-      () => {
-        delete document.body.dataset.carregando;
-        abreRota();
-      },
-      () => {
-        delete document.body.dataset.carregando;
-        mostraAviso('Não deu para baixar o conteúdo do Cyberpunk. Confira a conexão e tente de novo.');
-      }
-    );
+    baixaCatalogoEVolta('cpr', carregaCpr, () => mostraAviso('Não deu para baixar o conteúdo do Cyberpunk. Confira a conexão e tente de novo.'));
     return;
   }
-  ['entrada', 'hub', 'inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].forEach(v => ($('#v-' + v).hidden = v !== view));
+  TELAS_DO_SITE.forEach(v => ($('#v-' + v).hidden = v !== view));
   document.body.dataset.view = view;
   marcaContextoDaForja(view); // visual do hub no hub e nas Novidades/Conta abertas por ele (016)
   if (view !== 'ficha') aplicaTema(null);
   desenhaBotaoDaMesa();
   mesaAplica();
   revisaSegundoPlano();
-  if (view === 'entrada') renderEntrada();
-  else if (view === 'hub') renderHub();
-  else if (view === 'inicio') desenhaListaDeFichas();
-  else if (view === 'nova') desenhaAssistente();
-  else if (view === 'oficina') desenhaOficina();
-  else if (view === 'tomo') desenhaTomo();
-  else if (view === 'sessoes') desenhaListaDeMesas();
-  else if (view === 'sessao') desenhaMesa();
-  else if (view === 'novidades') desenhaNovidade();
-  else if (view === 'conta') desenhaConta();
-  else desenhaFicha();
+  desenhaATela();
   if (view !== 'sessao' && FICHA_RAPIDA.ab) fechaFichaRapida(true);
   scrollTo(0, 0);
   if (cr_) abreCriacaoRecebida(...cr_);

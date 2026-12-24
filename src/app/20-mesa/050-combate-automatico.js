@@ -93,6 +93,67 @@ function recargaPode(ficha, w, go) {
   );
   return false;
 }
+/* janela com o que ainda dá para fazer: ataque bônus, Surto de Ação, liberar */
+function acaoUsadaHTML(tipo, souMestre, economia, inc, lim, sl, acao, bos, tit, txt, bt) {
+  return (
+    `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">` +
+    (!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : '') +
+    (!inc && acao && !economia.bo && !bos.length
+      ? bt('bo', tipo === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)')
+      : '') +
+    (!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : '') +
+    (!inc && acao && (souMestre || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : '') +
+    (souMestre || !lim
+      ? bt('livre', souMestre ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada')
+      : `<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? O mestre pode liberar no painel de combate.</p>`) +
+    `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+  );
+}
+function motivoDoBloqueio(tipo, inc, acao) {
+  return inc
+    ? 'Nessa condição não dá para usar ações, ações bônus nem reações.'
+    : acao
+      ? tipo === 'atk'
+        ? 'Todos os ataques da ação deste turno já foram feitos.'
+        : 'A ação deste turno já foi gasta.'
+      : tipo === 'bo'
+        ? 'Só dá para usar uma ação bônus por turno.'
+        : 'Ela volta no começo do próximo turno.';
+}
+/* por que a ação pedida não pode ser feita agora */
+function tituloDoBloqueio(tipo, souMestre, inc, quem, acao) {
+  return inc
+    ? (souMestre ? quem + ' está ' : 'Você está ') + nomeDaCondicao(inc)
+    : acao
+      ? 'Ação já usada'
+      : tipo === 'bo'
+        ? 'Ação bônus já usada'
+        : 'Reação já usada';
+}
+/* o que a ação pedida gasta da economia do turno; null se não sobrou */
+function gastoPossivel(tipo, economia, temA, mm) {
+  return tipo === 'atk'
+    ? temA
+      ? { tp: 'atkc' }
+      : temAcaoSobrando(economia)
+        ? { tp: 'atk' }
+        : null
+    : tipo === 'ac'
+      ? mm && (+economia.ac || 0) > 0 && mm.usa && !economia.mu
+        ? { tp: 'usa' }
+        : mm && (+economia.ac || 0) > 0 && temA
+          ? { tp: 'atkc' }
+          : temAcaoSobrando(economia)
+            ? { tp: tipo }
+            : null
+      : tipo === 'bo'
+        ? economia.bo
+          ? null
+          : { tp: tipo }
+        : economia.re
+          ? null
+          : { tp: tipo };
+}
 function pedeAcao(tipo, cb, o = {}) {
   const t = o.src || meuTokenNaCena();
   if (COMBATE.livre) {
@@ -129,28 +190,7 @@ function pedeAcao(tipo, cb, o = {}) {
   if (fora) tipo = 're'; /* mestre agindo fora da vez da criatura = reação */
   const temA = (+economia.atq || 0) > 0,
     mm = !t.membro && info.mon ? ataquesDoMonstro(info.mon) : null;
-  const g =
-    tipo === 'atk'
-      ? temA
-        ? { tp: 'atkc' }
-        : temAcaoSobrando(economia)
-          ? { tp: 'atk' }
-          : null
-      : tipo === 'ac'
-        ? mm && (+economia.ac || 0) > 0 && mm.usa && !economia.mu
-          ? { tp: 'usa' }
-          : mm && (+economia.ac || 0) > 0 && temA
-            ? { tp: 'atkc' }
-            : temAcaoSobrando(economia)
-              ? { tp: tipo }
-              : null
-        : tipo === 'bo'
-          ? economia.bo
-            ? null
-            : { tp: tipo }
-          : economia.re
-            ? null
-            : { tp: tipo };
+  const g = gastoPossivel(tipo, economia, temA, mm);
   if (g && !inc) {
     if (fora) avisaNaMesa('⚡ ' + quem + ' usou a reação.');
     cb(g);
@@ -173,37 +213,11 @@ function pedeAcao(tipo, cb, o = {}) {
     A_ = f ? ataquesPorAcao(f) : { bo: [] },
     bos = tipo === 'atk' && !economia.bo ? A_.bo : [];
   COMBATE.eco = { cb, tp: tipo, t: t.id, bos };
-  const tit = inc
-    ? (souMestre ? quem + ' está ' : 'Você está ') + nomeDaCondicao(inc)
-    : acao
-      ? 'Ação já usada'
-      : tipo === 'bo'
-        ? 'Ação bônus já usada'
-        : 'Reação já usada';
-  const txt = inc
-    ? 'Nessa condição não dá para usar ações, ações bônus nem reações.'
-    : acao
-      ? tipo === 'atk'
-        ? 'Todos os ataques da ação deste turno já foram feitos.'
-        : 'A ação deste turno já foi gasta.'
-      : tipo === 'bo'
-        ? 'Só dá para usar uma ação bônus por turno.'
-        : 'Ela volta no começo do próximo turno.';
+  const tit = tituloDoBloqueio(tipo, souMestre, inc, quem, acao);
+  const txt = motivoDoBloqueio(tipo, inc, acao);
   const bt = (v, n, pri, k) =>
     `<button class="btn${pri ? ' pri' : ''}" data-a="ecoesc" data-v="${v}"${k !== undefined ? ` data-k="${k}"` : ''}` + ` style="width:100%">${n}</button>`;
-  abreJanela(
-    `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">` +
-      (!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : '') +
-      (!inc && acao && !economia.bo && !bos.length
-        ? bt('bo', tipo === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)')
-        : '') +
-      (!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : '') +
-      (!inc && acao && (souMestre || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : '') +
-      (souMestre || !lim
-        ? bt('livre', souMestre ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada')
-        : `<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? O mestre pode liberar no painel de combate.</p>`) +
-      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
-  );
+  abreJanela(acaoUsadaHTML(tipo, souMestre, economia, inc, lim, sl, acao, bos, tit, txt, bt));
 }
 /* tempo de conjuração → tipo de ação */
 const tipoDeAcaoDaMagia = d => {

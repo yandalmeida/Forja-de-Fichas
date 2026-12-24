@@ -15,6 +15,67 @@ const cpNumeroEntre = (v, min, max, d = 0) => {
   return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d;
 };
 const cpTextoCurto = v => (v == null ? '' : String(v).slice(0, 400));
+function arrumaGranadasCp(c) {
+  c.gran = cpObjetoOuVazio(c.gran);
+  for (const k of Object.keys(c.gran)) {
+    if (!/^[a-z]{2,6}$/.test(k)) delete c.gran[k];
+    else c.gran[k] = cpNumeroEntre(c.gran[k], 0, 99);
+  }
+}
+/* cyberdeck: qualidade (espaços), programas pela chave de CPR.PROGS (REZ atual, ativo) e hardware pela chave de CPR.HW; e a garagem */
+function arrumaDeckEVeiculosCp(c) {
+  c.deck = cpObjetoOuVazio(c.deck);
+  c.deck.q = ['ruim', 'padrao', 'exc'].includes(c.deck.q) ? c.deck.q : '';
+  c.deck.progs = cpListaDeObjetos(c.deck.progs)
+    .slice(0, 20)
+    .map(p => ({ k: cpTextoCurto(p.k), rez: cpNumeroEntre(p.rez, 0, 99), on: !!p.on }));
+}
+/* pontos do Solo, do Tecnauta (especialidades) e do Medtech */
+function arrumaHabilidadesDoPapelCp(c) {
+  c.sol = cpObjetoOuVazio(c.sol);
+  CP_HABILIDADES_DO_SOLO.forEach(o => (c.sol[o[0]] = cpNumeroEntre(c.sol[o[0]], 0, o[3])));
+  c.esp = cpObjetoOuVazio(c.esp);
+  CP_ESPECIALIDADES.forEach(o => (c.esp[o[0]] = cpNumeroEntre(c.esp[o[0]], 0, 10)));
+  c.med = cpObjetoOuVazio(c.med);
+  c.med.cir = cpNumeroEntre(c.med.cir, 0, 10);
+  c.med.farm = cpNumeroEntre(c.med.farm, 0, 5);
+  c.med.crio = cpNumeroEntre(c.med.crio, 0, 5);
+  c.med.drogas = (Array.isArray(c.med.drogas) ? c.med.drogas : []).filter(d => CP_DROGAS.some(x => x[0] === d)).slice(0, 5);
+}
+function arrumaImplantesCp(c) {
+  c.cyber = cpListaDeObjetos(c.cyber).map(x => ({
+    n: cpTextoCurto(x.n),
+    parte: cpTextoCurto(x.parte),
+    lado: x.lado === 'dir' || x.lado === 'esq' ? x.lado : '',
+    hum: cpNumeroEntre(x.hum, 0, 99),
+    custo: cpNumeroEntre(x.custo, 0, 9999999),
+    nt: cpTextoCurto(x.nt),
+    fx: x.fx === 0 ? 0 : 1
+  }));
+}
+function arrumaArmadurasCp(c) {
+  c.armad = cpObjetoOuVazio(c.armad);
+  ['cabeca', 'corpo'].forEach(p => {
+    const a = cpObjetoOuVazio(c.armad[p]);
+    c.armad[p] = { k: cpTextoCurto(a.k), n: cpTextoCurto(a.n), pb: cpNumeroEntre(a.pb, 0, 30), pbAt: cpNumeroEntre(a.pbAt, 0, 30, cpNumeroEntre(a.pb, 0, 30)) };
+  });
+}
+function arrumaArmasCp(c) {
+  c.armas = cpListaDeObjetos(c.armas).map(x => ({
+    n: cpTextoCurto(x.n),
+    k: cpTextoCurto(x.k),
+    dano: cpTextoCurto(x.dano),
+    mun: cpNumeroEntre(x.mun, 0, 999),
+    cap: cpNumeroEntre(x.cap, 0, 999),
+    cdt: cpNumeroEntre(x.cdt, 0, 9, 1),
+    per: cpTextoCurto(x.per),
+    nt: cpTextoCurto(x.nt),
+    ...(['ap', 'exp', 'inc', 'borracha', 'smart', 'ven', 'bio', 'sono'].includes(x.mt) ? { mt: x.mt } : {}),
+    ...(x.q === 'ruim' || x.q === 'exc' ? { q: x.q } : {}),
+    ...(Array.isArray(x.ac) && x.ac.length ? { ac: x.ac.filter(k => /^aces_[a-z]+$/.test(k)).slice(0, 4) } : {}),
+    ...(x.enc ? { enc: 1 } : {})
+  }));
+}
 function cpArrumaFicha(ficha) {
   if (faltaCpr(ficha)) return ficha;
   /* sem o catálogo ainda: não mexe (001-catalogo) */ seguro(ficha);
@@ -37,43 +98,10 @@ function cpArrumaFicha(ficha) {
       { k: 'idioma', d: 'Linguagem das Ruas', nv: 2 },
       { k: 'esp_local', d: 'Sua casa', nv: 2 }
     ];
-  c.armas = cpListaDeObjetos(c.armas).map(x => ({
-    n: cpTextoCurto(x.n),
-    k: cpTextoCurto(x.k),
-    dano: cpTextoCurto(x.dano),
-    mun: cpNumeroEntre(x.mun, 0, 999),
-    cap: cpNumeroEntre(x.cap, 0, 999),
-    cdt: cpNumeroEntre(x.cdt, 0, 9, 1),
-    per: cpTextoCurto(x.per),
-    nt: cpTextoCurto(x.nt),
-    ...(['ap', 'exp', 'inc', 'borracha', 'smart', 'ven', 'bio', 'sono'].includes(x.mt) ? { mt: x.mt } : {}),
-    ...(x.q === 'ruim' || x.q === 'exc' ? { q: x.q } : {}),
-    ...(Array.isArray(x.ac) && x.ac.length ? { ac: x.ac.filter(k => /^aces_[a-z]+$/.test(k)).slice(0, 4) } : {}),
-    ...(x.enc ? { enc: 1 } : {})
-  }));
-  c.armad = cpObjetoOuVazio(c.armad);
-  ['cabeca', 'corpo'].forEach(p => {
-    const a = cpObjetoOuVazio(c.armad[p]);
-    c.armad[p] = { k: cpTextoCurto(a.k), n: cpTextoCurto(a.n), pb: cpNumeroEntre(a.pb, 0, 30), pbAt: cpNumeroEntre(a.pbAt, 0, 30, cpNumeroEntre(a.pb, 0, 30)) };
-  });
-  c.cyber = cpListaDeObjetos(c.cyber).map(x => ({
-    n: cpTextoCurto(x.n),
-    parte: cpTextoCurto(x.parte),
-    lado: x.lado === 'dir' || x.lado === 'esq' ? x.lado : '',
-    hum: cpNumeroEntre(x.hum, 0, 99),
-    custo: cpNumeroEntre(x.custo, 0, 9999999),
-    nt: cpTextoCurto(x.nt),
-    fx: x.fx === 0 ? 0 : 1
-  }));
-  c.sol = cpObjetoOuVazio(c.sol);
-  CP_HABILIDADES_DO_SOLO.forEach(o => (c.sol[o[0]] = cpNumeroEntre(c.sol[o[0]], 0, o[3])));
-  c.esp = cpObjetoOuVazio(c.esp);
-  CP_ESPECIALIDADES.forEach(o => (c.esp[o[0]] = cpNumeroEntre(c.esp[o[0]], 0, 10)));
-  c.med = cpObjetoOuVazio(c.med);
-  c.med.cir = cpNumeroEntre(c.med.cir, 0, 10);
-  c.med.farm = cpNumeroEntre(c.med.farm, 0, 5);
-  c.med.crio = cpNumeroEntre(c.med.crio, 0, 5);
-  c.med.drogas = (Array.isArray(c.med.drogas) ? c.med.drogas : []).filter(d => CP_DROGAS.some(x => x[0] === d)).slice(0, 5);
+  arrumaArmasCp(c);
+  arrumaArmadurasCp(c);
+  arrumaImplantesCp(c);
+  arrumaHabilidadesDoPapelCp(c);
   c.papelNt = c.papelNt == null ? '' : String(c.papelNt).slice(0, 4000);
   if (typeof cpArrumaEquipe === 'function') cpArrumaEquipe(c);
   c.fontes = ['core', ...(Array.isArray(c.fontes) && c.fontes.includes('cemk') ? ['cemk'] : [])];
@@ -88,11 +116,7 @@ function cpArrumaFicha(ficha) {
   c.apar.desc = c.apar.desc == null ? '' : String(c.apar.desc).slice(0, 4000);
   c.crit = cpListaDeObjetos(c.crit).map(x => ({ n: cpTextoCurto(x.n), tx: cpTextoCurto(x.tx) }));
   /* cyberdeck: qualidade (espaços), programas pela chave de CPR.PROGS (REZ atual, ativo) e hardware pela chave de CPR.HW */
-  c.deck = cpObjetoOuVazio(c.deck);
-  c.deck.q = ['ruim', 'padrao', 'exc'].includes(c.deck.q) ? c.deck.q : '';
-  c.deck.progs = cpListaDeObjetos(c.deck.progs)
-    .slice(0, 20)
-    .map(p => ({ k: cpTextoCurto(p.k), rez: cpNumeroEntre(p.rez, 0, 99), on: !!p.on }));
+  arrumaDeckEVeiculosCp(c);
   c.deck.hw = (Array.isArray(c.deck.hw) ? c.deck.hw : []).filter(k => typeof k === 'string').slice(0, 12);
   c.veic = cpListaDeObjetos(c.veic)
     .slice(0, 20)
@@ -105,11 +129,7 @@ function cpArrumaFicha(ficha) {
       ...(v.fam ? { fam: true } : {}),
       up: (Array.isArray(v.up) ? v.up : []).filter(u => typeof u === 'string').slice(0, 30)
     }));
-  c.gran = cpObjetoOuVazio(c.gran);
-  for (const k of Object.keys(c.gran)) {
-    if (!/^[a-z]{2,6}$/.test(k)) delete c.gran[k];
-    else c.gran[k] = cpNumeroEntre(c.gran[k], 0, 99);
-  }
+  arrumaGranadasCp(c);
   ['vicios', 'vida', 'casa'].forEach(k => (c[k] = cpTextoCurto(c[k])));
   ['notas', 'equip'].forEach(k => (c[k] = c[k] == null ? '' : String(c[k]).slice(0, 4000)));
   c.eb = cpNumeroEntre(c.eb, -9999999, 99999999);

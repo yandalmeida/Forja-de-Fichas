@@ -305,6 +305,23 @@ function poeClasses(edicao, add) {
     });
   });
 }
+function poeAntecedentes(F, add) {
+  Object.entries(antecedentesDaEdicao(F)).forEach(([k, v]) =>
+    add('antecedentes', k, v.n, {
+      pk: v.pk,
+      gr: tiraAcentos(v.n)[0].toUpperCase(),
+      go: tiraAcentos(v.n)[0],
+      m: (v.sk || []).map(nomeDaPericia).join(', '),
+      r: [(v.a || []).map(a => NOME_DO_ATRIBUTO[a]).join(', '), v.t, v.r].filter(Boolean).join(' · ')
+    })
+  );
+}
+function poeInvocacoes(edicao, OPV, opa) {
+  Object.entries(window.INV || {}).forEach(([k, v]) => {
+    if (!OPV(v.v)) return;
+    opa('inv.' + k, v.n, 'Invocações Místicas', 'bruxo', v.lv, v.r, v.pk === 'phb' ? 'phb' + edicao : v.pk, { ...v.fx, pac: v.pacto, rq: v.rq, rep: v.rep });
+  });
+}
 /* ---------- índice ---------- */
 function indiceDoTomo(edicao) {
   const st =
@@ -334,15 +351,7 @@ function indiceDoTomo(edicao) {
   poeClasses(edicao, add);
   poeSubclasses(edicao, ok, add);
   poeEspecies(F, add);
-  Object.entries(antecedentesDaEdicao(F)).forEach(([k, v]) =>
-    add('antecedentes', k, v.n, {
-      pk: v.pk,
-      gr: tiraAcentos(v.n)[0].toUpperCase(),
-      go: tiraAcentos(v.n)[0],
-      m: (v.sk || []).map(nomeDaPericia).join(', '),
-      r: [(v.a || []).map(a => NOME_DO_ATRIBUTO[a]).join(', '), v.t, v.r].filter(Boolean).join(' · ')
-    })
-  );
+  poeAntecedentes(F, add);
   const CT = Object.keys(CATEGORIA_DE_TALENTO);
   poeTalentos(ok, add, CT);
   const OPV = v => v === '*' || !v || v === edicao,
@@ -369,10 +378,7 @@ function indiceDoTomo(edicao) {
     if (g.sw || /^maest/.test(g.id) || !OPV(g.v)) return; // grupos do SW5e ficam no Holocron
     ((edicao === '24' && g.o24) || g.o).forEach(o => opa(g.id + '.' + o[0], o[1], g.n, g.cls, o[2], o[3], o[5], o[4]));
   });
-  Object.entries(window.INV || {}).forEach(([k, v]) => {
-    if (!OPV(v.v)) return;
-    opa('inv.' + k, v.n, 'Invocações Místicas', 'bruxo', v.lv, v.r, v.pk === 'phb' ? 'phb' + edicao : v.pk, { ...v.fx, pac: v.pacto, rq: v.rq, rep: v.rep });
-  });
+  poeInvocacoes(edicao, OPV, opa);
   poePsionicos(add, opa);
   poeManobras(add);
   if (window.COZ) COZ.PET.forEach(p => opa('pet.' + pedacoDeEndereco(p[0]), p[0], 'Petiscos', 'cozinheiro', p[1], p[3], 'cz'));
@@ -618,35 +624,50 @@ function evolucaoDaClasse(c, sk, edicao, max) {
 }
 const TREINO_DE_ARMAS = { s: 'simples', m: 'marciais', fl: 'marciais com Acuidade ou Leve', L: 'marciais leves' },
   NOMES_DAS_ARMADURAS = { l: 'leves', m: 'médias', p: 'pesadas', e: 'escudos' };
-function verbeteClasse(e, edicao) {
-  const k = e.id,
-    C = CLASSES[k],
-    pr = C.prest,
-    sis = '20' + edicao,
-    sn = REGRAS_DND.subNv(k, sis),
-    F = fichaDaEdicao(edicao),
-    SB = Object.entries(REGRAS_DND.SUB[k] || {})
-      .filter(([s]) => verbeteDoTomo('subclasses', k + '.' + s, edicao))
-      .sort((a, b) => a[1].n.localeCompare(b[1].n, 'pt')),
-    sk = SB.some(([s]) => s === TOMO.sub) ? TOMO.sub : '';
-  let L = caracteristicasPorNivel(k, sk, edicao);
-  const max = pr ? Math.max(1, ...L.map(t => t.nv)) : 20,
-    E = evolucaoDaClasse(k, sk, edicao, max),
-    T = ((TREINO[sis] || {}).base || {})[k],
-    tr = T && [
-      (T[0] || '')
-        .split(',')
-        .filter(Boolean)
-        .map(x => TREINO_DE_ARMAS[x] || x)
-        .join(', '),
-      T[1]
-        ? 'armaduras ' +
-          T[1]
-            .split(',')
-            .map(x => NOMES_DAS_ARMADURAS[x])
-            .join(', ')
-        : 'nenhuma armadura'
-    ];
+function niveisEpicosHTML(edicao, k, sk) {
+  return (
+    `<details class="tmep"><summary>Níveis épicos, do 21º ao 30º ${seloHTML('ep')}</summary>` +
+    caracteristicasPorNivel(k, sk, edicao, 30)
+      .filter(t => t.nv > 20)
+      .map(t => fatoHTML(t.nv, t.n, t.t))
+      .join('') +
+    `</details>`
+  );
+}
+function subclassesDaClasseHTML(edicao, k, SB) {
+  return (
+    `<h2>Subclasses <small>${SB.length}</small></h2><div class="tmsb">` +
+    SB.map(
+      ([s, v]) => `<a href="${esc(urlDoTomo('subclasses', k + '.' + s, edicao))}"><b>${esc(v.n)}</b><small>${esc(nomeDoLivro(v.pk, edicao))}</small></a>`
+    ).join('') +
+    `</div>`
+  );
+}
+/* cabeçalho e linhas da tabela do 1º ao último nível */
+function tabelaDeEvolucao(L, E) {
+  const porN = n => L.filter(t => t.nv === n),
+    ds = n =>
+      porN(n)
+        .map(t => (t.de ? `<em>${esc(t.n)}</em>` : esc(t.n)))
+        .join(', ') || '—';
+  const cab = [
+      'Nível',
+      'Prof.',
+      'Características',
+      ...E.K.map(x => esc(x[1])),
+      ...(E.pact ? ['Espaços', 'Círculo'] : Array.from({ length: E.mx || 0 }, (_, i) => i + 1 + 'º'))
+    ],
+    tb = E.N.map((o, i) => [
+      i + 1 + 'º',
+      '+' + o.pb,
+      ds(i + 1),
+      ...E.K.map(([q]) => (o.r[q] == null ? '—' : esc(o.r[q]))),
+      ...(E.pact ? [o.pact ? o.pact.q : '—', o.pact ? o.pact.lv + 'º' : '—'] : Array.from({ length: E.mx || 0 }, (_, j) => o.slots[j] || '—'))
+    ]);
+  return { tb, cab };
+}
+/* dado de vida, salvaguardas, perícias, treino e conjuração: a caixa de fatos do verbete */
+function fatosDaClasse(C, pr, sn, SB, tr) {
   const fatos = [
     ['Dado de vida', 'd' + C.d],
     ['Salvaguardas', (C.sv || []).map(a => NOME_DO_ATRIBUTO[a]).join(' e ')],
@@ -668,6 +689,55 @@ function verbeteClasse(e, edicao) {
               : '')
     ]);
   if (!pr && SB.length && sn <= 20) fatos.push(['Subclasse', 'no ' + sn + 'º nível']);
+  return fatos;
+}
+/* atalhos para as opções da classe e para as magias dela */
+function escolhasEMagiasHTML(k, C, op, gn, quantos) {
+  return gn.length || quantos
+    ? `<h2>Escolhas e magias</h2><div class="tmch">` +
+        gn
+          .map(
+            g =>
+              `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} ` +
+              `<small>${op.filter(x => x.gr === g).length}</small></a>`
+          )
+          .join('') +
+        (quantos
+          ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${quantos}</small></a>`
+          : '') +
+        `</div>`
+    : '';
+}
+function verbeteClasse(e, edicao) {
+  const k = e.id,
+    C = CLASSES[k],
+    pr = C.prest,
+    sis = '20' + edicao,
+    sn = REGRAS_DND.subNv(k, sis),
+    F = fichaDaEdicao(edicao),
+    SB = Object.entries(REGRAS_DND.SUB[k] || {})
+      .filter(([s]) => verbeteDoTomo('subclasses', k + '.' + s, edicao))
+      .sort((a, b) => a[1].n.localeCompare(b[1].n, 'pt')),
+    sk = SB.some(([s]) => s === TOMO.sub) ? TOMO.sub : '';
+  const L = caracteristicasPorNivel(k, sk, edicao);
+  const max = pr ? Math.max(1, ...L.map(t => t.nv)) : 20,
+    E = evolucaoDaClasse(k, sk, edicao, max),
+    T = ((TREINO[sis] || {}).base || {})[k],
+    tr = T && [
+      (T[0] || '')
+        .split(',')
+        .filter(Boolean)
+        .map(x => TREINO_DE_ARMAS[x] || x)
+        .join(', '),
+      T[1]
+        ? 'armaduras ' +
+          T[1]
+            .split(',')
+            .map(x => NOMES_DAS_ARMADURAS[x])
+            .join(', ')
+        : 'nenhuma armadura'
+    ];
+  const fatos = fatosDaClasse(C, pr, sn, SB, tr);
   const mq = REQUISITOS_DE_MASMORRA[k];
   if (mq)
     fatos.push([
@@ -681,31 +751,13 @@ function verbeteClasse(e, edicao) {
         )
         .join(' e ')
     ]);
-  const porN = n => L.filter(t => t.nv === n),
-    ds = n =>
-      porN(n)
-        .map(t => (t.de ? `<em>${esc(t.n)}</em>` : esc(t.n)))
-        .join(', ') || '—';
-  const cab = [
-      'Nível',
-      'Prof.',
-      'Características',
-      ...E.K.map(x => esc(x[1])),
-      ...(E.pact ? ['Espaços', 'Círculo'] : Array.from({ length: E.mx || 0 }, (_, i) => i + 1 + 'º'))
-    ],
-    tb = E.N.map((o, i) => [
-      i + 1 + 'º',
-      '+' + o.pb,
-      ds(i + 1),
-      ...E.K.map(([q]) => (o.r[q] == null ? '—' : esc(o.r[q]))),
-      ...(E.pact ? [o.pact ? o.pact.q : '—', o.pact ? o.pact.lv + 'º' : '—'] : Array.from({ length: E.mx || 0 }, (_, j) => o.slots[j] || '—'))
-    ]);
+  const { tb, cab } = tabelaDeEvolucao(L, E);
   const op = indiceDoTomo(edicao).L.filter(x => x.c === 'opcoes' && x.cls.includes(k)),
     gn = [...new Set(op.map(x => x.gr))],
     quantos = indiceDoTomo(edicao).L.filter(x => x.c === 'magias' && x.cls.includes(k)).length;
   const tri = trilhaDeNiveis(L, max, 1),
     asi = L.filter(t => /^Aumento no Valor/.test(t.n)).map(t => t.nv);
-  L = L.filter(t => !/^Aumento no Valor/.test(t.n)).map(t =>
+  const semAumentos = L.filter(t => !/^Aumento no Valor/.test(t.n)).map(t =>
     t.sub
       ? {
           ...t,
@@ -729,38 +781,12 @@ function verbeteClasse(e, edicao) {
       (asi.length
         ? `<p class="mute">Aumento no Valor de Atributo no ${tomoLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>`
         : '') +
-      `${L.map(t => fatoHTML(t.nv, t.n, t.t, t.de)).join('')}\n ` +
-      (gn.length || quantos
-        ? `<h2>Escolhas e magias</h2><div class="tmch">` +
-          gn
-            .map(
-              g =>
-                `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} ` +
-                `<small>${op.filter(x => x.gr === g).length}</small></a>`
-            )
-            .join('') +
-          (quantos
-            ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${quantos}</small></a>`
-            : '') +
-          `</div>`
-        : '') +
+      `${semAumentos.map(t => fatoHTML(t.nv, t.n, t.t, t.de)).join('')}\n ` +
+      escolhasEMagiasHTML(k, C, op, gn, quantos) +
       `\n ` +
-      (SB.length
-        ? `<h2>Subclasses <small>${SB.length}</small></h2><div class="tmsb">` +
-          SB.map(
-            ([s, v]) => `<a href="${esc(urlDoTomo('subclasses', k + '.' + s, edicao))}"><b>${esc(v.n)}</b><small>${esc(nomeDoLivro(v.pk, edicao))}</small></a>`
-          ).join('') +
-          `</div>`
-        : '') +
+      (SB.length ? subclassesDaClasseHTML(edicao, k, SB) : '') +
       `\n ` +
-      (!pr && window.EPICO
-        ? `<details class="tmep"><summary>Níveis épicos, do 21º ao 30º ${seloHTML('ep')}</summary>` +
-          caracteristicasPorNivel(k, sk, edicao, 30)
-            .filter(t => t.nv > 20)
-            .map(t => fatoHTML(t.nv, t.n, t.t))
-            .join('') +
-          `</details>`
-        : '')
+      (!pr && window.EPICO ? niveisEpicosHTML(edicao, k, sk) : '')
   };
 }
 function verbeteSubclasse(e, edicao) {
