@@ -3353,7 +3353,13 @@ Object.assign(act, {
       x = m ? rnd(20) : null;
     let n = m === 1 ? Math.max(a, x) : m === -1 ? Math.min(a, x) : a,
       hl = '';
-    if (n === 1 && /halfling|pequenino/i.test(spOf(f).n)) {
+    const presagio = pressagioDoToken(t); // Presságio de um adivinho (40-ficha/192): troca o d20
+    if (presagio) {
+      n = +presagio.pres;
+      hl = presagio.n + ': o d20 vira ' + n;
+      efTira(t.id, [presagio.id]);
+    }
+    if (!presagio && n === 1 && /halfling|pequenino/i.test(spOf(f).n)) {
       n = rnd(20);
       hl = 'Sorte de halfling: o 1 virou ' + n;
     }

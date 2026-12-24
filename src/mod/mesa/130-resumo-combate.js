@@ -779,8 +779,10 @@ function svRolaMon(sv, t) {
     vm = vanM(V),
     n1 = rnd(20),
     n2 = vm ? rnd(20) : n1,
-    n = vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2),
+    presagio = pressagioDoToken(t), // Presságio de um adivinho (40-ficha/192): troca o d20
+    n = presagio ? +presagio.pres : vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2),
     tot = n + mod;
+  if (presagio) efTira(t.id, [presagio.id]);
   return moSalva({
     id: 'svr-' + sv.id + '-' + t.id,
     tipo: 'svr',

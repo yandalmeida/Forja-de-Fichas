@@ -345,6 +345,11 @@ with sync_playwright() as p:
       magiaDeGuerra(ek(7),0);magiaDeGuerra(ek(7),1);magiaDeGuerra(ek(18),2);magiaDeGuerra(ek(6),0);investidaArcana(ek(15));investidaArcana(ek(14));
       toast2=t2;return JSON.stringify(msgs)})()"""))
     ok('Magia de Guerra (7º: truque; 18º: qualquer magia) e Investida Arcana (15º) avisam', len(r) == 3 and 'Aprimorada' in r[1] and 'Investida' in r[2], r)
+    r = json.loads(E("""(()=>{const t={id:'MO',x:0,y:0,dados:{efs:[{id:'x',n:'Outro'},{id:'p1',n:'Presságio (3)',pres:3,src:'MAG',rest:1}]}};
+      const t2={id:'M2',x:0,y:0,dados:{}};const a=pressagioDoToken(t),b=pressagioDoToken(t2);
+      const f=norm({...clone(fichas.feras),id:'adv',sis:'2024',classes:[{c:'mago',n:3,sk:'adivinhacao'}],pressagio:[4,17]});
+      const bt=botoesExtrasDoRecurso(f,{id:'pressagio',n:'Presságio'},1);return JSON.stringify([a&&a.id,b,bt])})()"""))
+    ok('Presságio em outra criatura: o token guarda o valor (efeito pres)', r[0] == 'p1' and r[1] is None, r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

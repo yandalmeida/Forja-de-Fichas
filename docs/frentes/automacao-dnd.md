@@ -140,4 +140,6 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   desvantagem contra magia (`mg`) de quem marcou (não some na primeira salvaguarda, só no fim do prazo). Tabela `SURTO_SELVAGEM`
   (50 faixas, palavras nossas) e `efeitoDoSurto(d100)` no aviso do surto.
   Magia de Guerra (2014: `magiaDeGuerra(f, círculo)` no doCast) e Investida Arcana (`investidaArcana(f)` no Surto de Ação) só avisam.
-  Falta: Presságio para rolagens dos outros (precisa de pedido entre aparelhos).
+  Presságio em outros (2026.12.26-q): `pressagioEmOutro(valor)` (botões 🔮 no recurso, alvo marcado) põe efeito `pres` (novo no `efMonta`);
+  `pressagioDoToken(t)` troca o d20 da próxima salvaguarda em `svRolaMon` (criaturas do mestre) e na salvaguarda do jogador (mod/mesa/900) e tira o efeito.
+  Falta: Presságio em ataques e testes de outras criaturas (só salvaguardas por enquanto).

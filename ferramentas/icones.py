@@ -17,7 +17,7 @@ MAPA={'⚒':'hammer','✨':'sparkles','🔔':'bell','📥':'file-import','⇪':'
 '🎬':'movie','🧲':'magnet','📏':'ruler-2','📌':'pin','✋':'hand-stop','☀':'sun','💬':'message-circle','👤':'user','🎒':'backpack','☰':'menu-2','👥':'users','▦':'grid-4x4','🌫':'mist','🕘':'history','⬚':'marquee-2','🧚':'butterfly','🌑':'moon-stars','🗡':'sword','🔫':'focus-2',
 '❤':'heart','🧽':'eraser','🌙':'moon','💡':'bulb','📁':'folder','📦':'package','💰':'moneybag','🌿':'plant-2','🪶':'feather','➕':'plus','🎨':'palette','⛔':'door-exit','🔗':'link','😨':'mood-surprised','✊':'hand-grab','💫':'stars','⛓':'anchor',
 '💞':'hearts','🤢':'mood-sick','😩':'battery-1','🧊':'snowflake','🙉':'ear-off','♟':'chess','🧍':'man','◭':'cone','📝':'notes','⛶':'maximize','🌍':'world','⇄':'arrows-exchange','🛟':'lifebuoy','🤺':'swords','💥':'flare','🕰':'clock','🌦':'cloud-rain',
-'🌧':'cloud-rain','⛈':'cloud-storm','❄':'snowflake','🍂':'leaf','🌅':'sunrise','🌇':'sunset-2','⏹':'player-stop','↺':'reload','🍲':'soup','📚':'books','🔧':'tool','➜':'arrow-right','◺':'cone-2','🜏':'flame','🐛':'bug','🖌':'brush','🐺':'paw'}
+'🌧':'cloud-rain','⛈':'cloud-storm','❄':'snowflake','🍂':'leaf','🌅':'sunrise','🌇':'sunset-2','⏹':'player-stop','↺':'reload','🍲':'soup','📚':'books','🔧':'tool','➜':'arrow-right','◺':'cone-2','🜏':'flame','🐛':'bug','🖌':'brush','🐺':'paw','🔮':'crystal-ball'}
 nm=sys.argv[1];RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F=TTFont(nm+'/@tabler/icons-webfont/dist/fonts/tabler-icons.ttf');css=open(nm+'/@tabler/icons-webfont/dist/tabler-icons.css',encoding='utf8').read()
 COD={a:int(b,16) for a,b in re.findall(r'\.ti-([\w-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"',css)}

@@ -45,6 +45,27 @@ function pressagioGasta(f, valor) {
   f.res[r.id] = (+f.res[r.id] || 0) + 1;
 }
 
+/* Presságio em outra criatura (mago Adivinhação): o adivinho escolhe um valor guardado e um alvo marcado no mapa; a próxima
+   salvaguarda desse alvo usa o valor no lugar do d20 (efeito "pres" no token, até o fim do próximo turno do adivinho).
+   A salvaguarda lê com pressagioDoToken (mod/mesa/130 para criaturas do mestre, mod/mesa/900 para personagens). */
+function pressagioEmOutro(valor) {
+  const f = F();
+  const eu = SES && tokDaFicha();
+  if (!f || !eu) return toast2(nomeDoPressagio(f || {}) + ': use na mesa, com o seu token no mapa e o alvo marcado (🎯).');
+  if (!pressagioLivres(f).includes(+valor)) return toast2('Esse valor não está mais guardado.');
+  const alvos = [...MP.alvos].filter(id => id !== eu.id && MP.toks.has(id));
+  if (alvos.length !== 1) return toast2('Marque uma criatura (🎯) para receber o ' + nomeDoPressagio(f) + '.');
+  const alvo = MP.toks.get(alvos[0]);
+  condPede(alvos, [], nomeDoPressagio(f) + ' (' + valor + ')', { src: eu.id, n: 1, q: 'fim', anc: 'src', pres: +valor });
+  pressagioGasta(f, +valor);
+  save(f);
+  if (view === 'ficha') renderFicha();
+  sesAvisoTxt('🔮 ' + esc(f.nome || 'O adivinho') + ' prevê o destino de ' + esc(nomeVisto(alvo)) + ': a próxima salvaguarda tem d20 = ' + valor + '.');
+}
+
+/* o Presságio que está no token (o mais antigo), ou null */
+const pressagioDoToken = t => efsDe(t).find(e => +e.pres >= 1 && +e.pres <= 20) || null;
+
 /* Ira da Tempestade (clérigo Tempestade, 1º em 2014 / 3º em 2024): reação quando alguém a até 1,5 m acerta você:
    ele faz DES ou sofre 2d8 elétrico (metade se passar). Entra nas reações ao dano (reacFicha, 20-mesa/080). */
 function iraDaTempestadeOpcao(f, c, q) {
@@ -532,6 +553,13 @@ function botoesExtrasDoRecurso(f, r, restam) {
       `<button class="btn sm" data-a="esppastor" data-v="falcao"${desligado} title="Falcão: reação para dar vantagem num ataque na aura">Falcão</button>` +
       `<button class="btn sm" data-a="esppastor" data-v="unicornio"${desligado} title="Unicórnio: magias de cura também curam a aura">Unicórnio</button>`
     );
+  if ((r.id === 'pressagio' || r.n === nomeDoPressagio(f)) && SES && pressagioLivres(f).length)
+    return [...new Set(pressagioLivres(f))]
+      .map(
+        v =>
+          `<button class="btn sm" data-a="pressagiooutro" data-v="${v}" title="Dar este valor ao alvo marcado: a próxima salvaguarda dele usa ${v}">🔮 ${v}</button>`
+      )
+      .join('');
   if (r.id === 'insp' && ehSub(f, 'bardo', 'glamour', 3, 3))
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
   return '';
@@ -540,6 +568,9 @@ function botoesExtrasDoRecurso(f, r, restam) {
 Object.assign(act, {
   espurso() {
     espiritoDoUrso();
+  },
+  pressagiooutro(b) {
+    pressagioEmOutro(+b.dataset.v);
   },
   esppastor(b) {
     espiritoDoPastor(b.dataset.v);
@@ -591,4 +622,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported magiaDeGuerra, investidaArcana, golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported pressagioEmOutro, pressagioDoToken, magiaDeGuerra, investidaArcana, golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
