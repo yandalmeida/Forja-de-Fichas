@@ -99,9 +99,12 @@ with sync_playwright() as p:
     # Fogo das Fadas: quem falha dá vantagem nos ataques contra ele
     limpa('tO');r=lancar('Fogo das Fadas',['tO']);sid=falha('tO');e=efs(G,'tO');ok('Fogo das Fadas: ataques contra o alvo com vantagem',not r and any(x.get('n')=='Fogo das Fadas' and x.get('ac')==1 for x in e),(r,sid,e))
     # Raio Guiador: com CA 1 o raio acerta e o próximo ataque contra o alvo tem vantagem
-    limpa('tO');E(G,"(()=>{const t=MAPA.toks.get('tO');salvaDadosDoToken(t,{ca:1,mon:{...t.dados.mon,ca:'1'}})})()");W(400);r=lancar('Raio Guiador',['tO'])
-    for _ in range(15):  # o efeito vai do aparelho da jogadora para o do mestre
-        W(200);e=efs(G,'tO')
+    limpa('tO');E(G,"(()=>{const t=MAPA.toks.get('tO');salvaDadosDoToken(t,{ca:1,mon:{...t.dados.mon,ca:'1'}})})()");W(400)
+    for tentativa in range(3):  # um 1 natural erra mesmo com CA 1: tenta de novo
+        r=lancar('Raio Guiador',['tO'])
+        for _ in range(15):  # o efeito vai do aparelho da jogadora para o do mestre
+            W(200);e=efs(G,'tO')
+            if e: break
         if e: break
     ok('Raio Guiador: acerto deixa vantagem para o próximo ataque',not r and any(x.get('n')=='Raio Guiador' and x.get('ac')==1 for x in e),(r,e,M2(P)[:200]))
     # Arma Espiritual: em 2024 é concentração; em 2014 não, mas também pode atacar de novo com a ação bônus
