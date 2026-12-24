@@ -1,0 +1,1 @@
+24/12/2026 00:45 · conta 1 · Relatório visual e de otimização e as primeiras levas: abertura rápida (`src/abertura`, segundo plano), topo no celular, entrar, Cyberpunk no celular, destaque e contraste. Detalhes em `design.md` e `organizacao.md`.

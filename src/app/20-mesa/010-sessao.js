@@ -102,6 +102,16 @@ function rgMeuNivel(f) {
 /* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
 let sesLista = null,
   sesListaT = 0;
+/* a mesa virtual (o maior módulo) só baixa sozinha para quem tem alguma mesa ou abriu a Oficina (tokens e monstros usam
+   funções dela); os outros baixam ao abrir Sessões */
+function precisaDaMesa() {
+  if (TV || SES || view === 'oficina' || (sesLista && sesLista.length)) return true;
+  try {
+    return !!localStorage.getItem(SES_K);
+  } catch (e) {
+    return false;
+  }
+}
 /* as mesas da pessoa, em todos os sistemas (a página principal e a tela de Sessões usam).
    Fica na base para a página principal não precisar baixar o módulo da mesa inteiro só para listar as mesas.
    As mesas em que eu jogo e as que eu mestro são pedidas ao mesmo tempo. */
@@ -135,6 +145,7 @@ async function sesListaPuxa() {
   } catch (e) {
     sesLista = [];
   }
+  revisaSegundoPlano(); // quem tem mesa já pode ir baixando o módulo dela
   const naTelaDeSessoes = view === 'sessoes' || (view === 'sessao' && !SES);
   if (naTelaDeSessoes && $('#sesLst') && typeof window.minhasMesasHTML === 'function') $('#sesLst').innerHTML = window.minhasMesasHTML();
 }

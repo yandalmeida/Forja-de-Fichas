@@ -228,10 +228,7 @@ if (location.hostname === 'forja.test') {
 }
 // no site publicado o módulo não atrasa a primeira tela: é baixado com calma 1 s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
-else
-  aoIniciar(() =>
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaFicha().catch(() => {})) : carregaFicha().catch(() => {})), 1000)
-  );
+else aoIniciar(() => emSegundoPlano(carregaFicha, 1000, forJogador));
 function fichaChama(nome, args) {
   // as de entrada devolvem a promessa: quem chama pode esperar
   if (FICHA_SEMPRE.has(nome)) return carregaFicha().then(() => window[nome](...args));

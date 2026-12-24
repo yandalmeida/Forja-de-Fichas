@@ -291,7 +291,7 @@ body[data-forja] #v-conta h1,body[data-forja] #v-conta h3,body[data-forja] #v-no
 #loginTela .marca svg{color:#ff8a2a;filter:drop-shadow(0 0 22px rgba(255,122,31,.55))}
 #loginTela .marca h1{font-family:Ic,'Cinzel',Georgia,serif}
 #loginTela .card{background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
-#loginTela .btn.pri{background:linear-gradient(180deg,#ffb347,#ff7a1f 55%,#d4521a);color:#1b0b04;border:0}
+#loginTela .btn.pri{background:#ff7a1f;color:#1b0b04;border:0}
 #loginTela .seg button.on{background:rgba(255,122,31,.18);color:#ffcf9a;border-color:#ff7a1f}
 .lgFecha{position:absolute;top:-6px;right:0;all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;
   border:1px solid var(--line);color:var(--mute)}
@@ -389,3 +389,4 @@ label.grupoAmigo .hubAv{display:grid;place-items:center;line-height:1}
 .medalhaEscolha:focus-visible{outline:2px solid var(--hubForja,var(--acc));outline-offset:2px}
 .medalhaEscolha[aria-pressed=true] .medalha{border-color:var(--hubForja,var(--acc));box-shadow:0 0 0 2px var(--hubForja,var(--acc))}
 .medalhaPainel{max-height:46vh;overflow:auto;padding:2px}
+.hubBt[aria-busy=true],#contaBtn[aria-busy=true],.hubPorta[aria-busy=true]{opacity:.7;cursor:progress}

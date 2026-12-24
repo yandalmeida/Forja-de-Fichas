@@ -117,9 +117,6 @@ if (location.hostname === 'forja.test') {
 }
 // no site publicado o módulo não atrasa a primeira tela: é baixado com calma 1 s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
-else
-  aoIniciar(() =>
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaNucleo().catch(() => {})) : carregaNucleo().catch(() => {})), 1000)
-  );
+else aoIniciar(() => emSegundoPlano(carregaNucleo, 1000));
 
 /* exported carregaNucleo,  */

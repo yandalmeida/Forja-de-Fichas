@@ -7,7 +7,7 @@ def ok(n,c,x=''):
 r=subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True);ok('construir.js termina sem erro',r.returncode==0,r.stderr)
 le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
 src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj)
-falt=[m[:60] for a,m in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',src) if 'importmap' not in a and m.strip() and m.lstrip('\n') not in tudo];ok('nenhum script do index.html ficou de fora',not falt,falt)
+falt=[m[:60] for a,m in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',src) if 'importmap' not in a and m.strip() and m.lstrip('\n') not in tudo+html];ok('nenhum script do index.html ficou de fora',not falt,falt)
 ok('cada módulo de src/mod/ vira um arquivo e entra no mapa de módulos',all(any(f.startswith('mod-'+n+'-') for f in dj) and '"mod/'+n+'"' in html for n in os.listdir(os.path.join(RAIZ,'src','mod'))) and '<script type="importmap">' in html)
 # a página leva só o HTML das telas (o CSS vai num arquivo com hash); o limite acusa se um catálogo ou o CSS vazar para dentro dela
 ok('página pequena, sem catálogo nem CSS dentro',len(html)<60000 and '<style>' not in html and any(f.startswith('estilo-') and f.endswith('.css') for f in dj) and 'SRDMON=[' not in html,len(html))

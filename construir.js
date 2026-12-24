@@ -40,7 +40,9 @@ window.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='S
 try{new Function(dentro)}catch(e){falha('código da página: '+e.message)}
 const banco=(le('config.js').match(/https:\/\/[\w.-]+/)||[])[0];if(!banco)falha('não achei o endereço do banco no config.js');
 const hashCsp=t=>`'sha256-${cripto.createHash('sha256').update(t).digest('base64')}'`;
-const csp=["default-src 'self'",`script-src 'self' ${hashCsp(dentro)}${mapa?' '+hashCsp(mapa):''} https://www.youtube.com`,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' data: https://fonts.gstatic.com","img-src 'self' data: blob: https:","media-src 'self' data: blob: https:",`connect-src 'self' ${banco} ${banco.replace('https:','wss:')}`,"frame-src https://www.youtube.com https://www.youtube-nocookie.com","object-src 'none'","base-uri 'none'","form-action 'self'"].join('; ');
+// src/abertura: o pequeno código que mostra a apresentação antes de o aplicativo baixar também fica dentro da página
+const abertura=[...antes.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);if(abertura.length!==1)falha('esperava só o código de src/abertura antes dos catálogos');
+const csp=["default-src 'self'",`script-src 'self' ${hashCsp(dentro)} ${hashCsp(abertura[0])}${mapa?' '+hashCsp(mapa):''} https://www.youtube.com`,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' data: https://fonts.gstatic.com","img-src 'self' data: blob: https:","media-src 'self' data: blob: https:",`connect-src 'self' ${banco} ${banco.replace('https:','wss:')}`,"frame-src https://www.youtube.com https://www.youtube-nocookie.com","object-src 'none'","base-uri 'none'","form-action 'self'"].join('; ');
 const cabeca=`${mapa?`<script type="importmap">${mapa}</script>\n`:''}<script>${dentro}</script>
 <script src="config.js" defer></script>
 <script src="${uCat}" defer></script>

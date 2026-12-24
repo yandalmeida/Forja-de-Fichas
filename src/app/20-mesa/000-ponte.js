@@ -4,7 +4,7 @@
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (sem SES (fora de uma mesa) e sem TV), as que não estão em
    MESA_SEMPRE não fazem nada. */
-const MESA_SEMPRE = new Set(['renderSessoes', 'renderSessao', 'sesAbrir', 'verMembro', 'tvLiga', 'sesPuxaMembros']);
+const MESA_SEMPRE = new Set(['renderSessoes', 'renderSessao', 'sesAbrir', 'verMembro', 'tvLiga', 'sesPuxaMembros', 'tkaPinta']);
 let mesaCarregando = null;
 function carregaMesa() {
   return mesaCarregando || (mesaCarregando = modulo('mesa').catch(e => ((mesaCarregando = null), Promise.reject(e))));
@@ -313,10 +313,7 @@ if (location.hostname === 'forja.test') {
 }
 // no site publicado o módulo não atrasa a primeira tela: é baixado com calma 3 s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
-else
-  aoIniciar(() =>
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaMesa().catch(() => {})) : carregaMesa().catch(() => {})), 3000)
-  );
+else aoIniciar(() => emSegundoPlano(carregaMesa, 3000, precisaDaMesa));
 function mesaChama(nome, args) {
   // as de entrada devolvem a promessa: quem chama pode esperar
   if (MESA_SEMPRE.has(nome)) return carregaMesa().then(() => window[nome](...args));

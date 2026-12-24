@@ -1,11 +1,17 @@
 {
  "data": "2026-12-24",
- "titulo": "Presságio no ataque, Gênio e Fantasma",
+ "titulo": "Site abre mais rápido e fica melhor no celular",
  "novo": [
-  "Bruxo do Gênio: escolha o tipo do gênio na ficha, e a Ira do Gênio entra no dano da mesa (1 vez por turno).",
-  "Ladino Fantasma: depois do Ataque Furtivo, aparece o botão dos Lamentos do Túmulo para ferir outra criatura por perto."
+  "Links da Forja mostram uma prévia com imagem no WhatsApp e no Discord"
  ],
  "melhor": [
-  "O Presságio do Adivinhador também troca o d20 do próximo ataque da criatura escolhida."
+  "A apresentação aparece em menos da metade do tempo no celular, e o site baixa só o que você usa",
+  "Celular: topo sem nome cortado, ficha de Cyberpunk com o topo curto e menu ⋯, e cesta da Loja que não cobre os itens",
+  "Fundos animados mais leves no celular, para gastar menos bateria",
+  "Aba Combate com menos vermelho: ataques com contorno e treinamentos com uma marca discreta"
+ ],
+ "corrigido": [
+  "Cores de cura e de dano mais fáceis de ler nos temas claro e escuro",
+  "O aviso de versão nova não cobre mais o menu de sistemas no computador"
  ]
 }

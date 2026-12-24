@@ -831,7 +831,7 @@ function limparEnderecoDaRecuperacao() {
 /* manda o e-mail com o link para criar senha nova (mesma resposta exista ou não a conta, para não revelar quem tem cadastro) */
 async function iniciarSupa() {
   const N = window.NUVEM;
-  if (!N || !N.url || !N.chave || (window.claude && claude.use)) return;
+  if (!N || !N.url || !N.chave || (window.claude && claude.use)) return marcaVisitante(false);
   $('#contaBtn').hidden = false;
   try {
     const lib = window.__supaMock || (await supaLib());
@@ -871,6 +871,8 @@ async function iniciarSupa() {
       else if (!sc && !location.hash.startsWith('#ver/') && location.hash !== '#entrada') loginTela();
     }
   } catch (e) {
+    // sem o banco não há como entrar: libera o site para usar só neste aparelho
+    marcaVisitante(false);
     setSync('erro');
   }
 }
@@ -903,7 +905,8 @@ function entrouSupa(u) {
   else if (view === 'hub') renderHub();
 }
 let lgModo = 'entrar'; /* APP_VER fica em src/app/00-versao/010-versao.js */
-function loginTela() {
+function loginTela(modo) {
+  if (modo) lgModo = modo;
   let el = $('#loginTela');
   if (!el) {
     el = document.createElement('div');
@@ -933,7 +936,6 @@ function loginTela() {
     `</p>
  <button class="btn pri" data-a="${novo ? 'criarconta' : 'entrarconta'}">${novo ? 'Criar conta e entrar' : 'Entrar'}</button>` +
     (novo ? '' : '<button class="btn ghost sm" data-a="esquecisenha">Esqueci minha senha</button>') +
-    `<p class="mute" style="font-size:11px;margin:0;text-align:center">Versão ${APP_VER} · servidor ${esc(((window.NUVEM || {}).url || '').replace(/^https?:\/\//, '').split('.')[0] || '—')}</p>` +
     `</div>
  <div style="text-align:center"><button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button>` +
     `<p class="mute" style="font-size:13px;margin:6px 0 0">As fichas ficam salvas só neste navegador. Você pode criar a conta depois.</p>` +
@@ -957,6 +959,8 @@ function contaModal() {
     go('conta');
     return;
   }
+  // na apresentação só existe uma caixa de entrar, a do visual dela
+  if (visitante) return loginTela('entrar');
   modal(
     `<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho.` +
       ` As fichas que já estão neste navegador vão para a sua conta.</p>
@@ -1026,4 +1030,4 @@ async function authSupa(novo) {
     msg.textContent = 'Não foi possível conectar. Verifique a internet.';
   }
 }
-aoIniciar(iniciarSupa);
+aoIniciar(() => iniciarSupa().finally(soltaCliqueGuardado));
