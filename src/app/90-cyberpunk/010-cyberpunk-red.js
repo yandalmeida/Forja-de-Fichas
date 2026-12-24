@@ -141,48 +141,65 @@ const cpCyberDe = k => (window.CPR && k && CPR.CYBER.find(c => c[0] === k)) || n
 const cpCyberItem = c => ({ n: c[1], parte: c[2], hum: c[5], custo: c[4], nt: c[7] + (c[6] ? ' (depois da criação: ' + c[6] + ' de Humanidade)' : ''), fx: 0 });
 const cpArmadDe = k => (window.CPR && CPR.ARMAD.find(a => a[0] === k)) || (typeof cpArmadSubDe === 'function' ? cpArmadSubDe(k) : null);
 /* TCO com o cyberware (Enxerto Muscular, Frame Linear: 019); PV, Gravemente Ferido e Resistência à Morte usam essa TCO */
+/* As contas da ficha (casos em testes/calculos_cpr.py). Devolve pv (máximo), gf (Gravemente Ferido), rm (Resistência à Morte),
+   pen (penalidade da armadura), at (atributos valendo agora), hum, emp, ferido, mod (somado a toda rolagem) e lz (lesões). */
 function cpCalc(f) {
-  const c = f.cp,
-    a = { ...c.at, tco: typeof cpCyberTco === 'function' ? cpCyberTco(f) : c.at.tco },
-    pv = 10 + 5 * Math.ceil((a.tco + a.fvo) / 2),
-    gf = Math.ceil(pv / 2);
-  const pen = Math.min(
-    0,
-    ...['cabeca', 'corpo'].map(p => {
-      const x = (c.armad || {})[p];
-      const d = x && cpArmadDe(x.k);
-      return d ? d[3] : 0;
-    })
-  );
-  const at = { ...a };
-  ['ref', 'des', 'mov'].forEach(k => (at[k] = Math.max(0, a[k] + pen)));
-  /* efeitos que passam (Liche, Scorpion da NET): baixam o atributo por um tempo, mínimo 1 */
-  (c.efx || [])
-    .filter(e => e.at && (!e.ate || e.ate > Date.now()))
-    .forEach(e =>
-      Object.entries(e.at).forEach(([k, v]) => {
-        if (at[k] != null) at[k] = Math.max(1, at[k] + (+v || 0));
-      })
-    );
-  /* vício em droga de rua tira atributo enquanto a droga não está fazendo efeito (019) */
-  if (typeof cpVicioAtributos === 'function')
-    Object.entries(cpVicioAtributos(f)).forEach(([k, v]) => {
-      if (at[k] != null) at[k] = Math.max(1, at[k] + v);
-    });
-  const hum = Math.max(-99, c.at.emp * 10 - (c.cyber || []).reduce((s, x) => s + (+x.hum || 0), 0) - (+c.humOutro || 0));
-  at.emp = Math.max(0, Math.min(a.emp, Math.floor(hum / 10)));
-  const atual = +(f.pv || {}).atual,
-    ferido = Number.isFinite(atual) ? (atual <= 0 ? 'mortal' : atual <= gf ? 'grave' : atual < pv ? 'leve' : '') : '';
+  const base = { ...f.cp.at, tco: typeof cpCyberTco === 'function' ? cpCyberTco(f) : f.cp.at.tco };
+  const pv = 10 + 5 * Math.ceil((base.tco + base.fvo) / 2);
+  const gf = Math.ceil(pv / 2);
+  const pen = cpPenalidadeDaArmadura(f.cp);
+  const hum = cpHumanidade(f.cp);
+  const ferido = cpFerimento(+(f.pv || {}).atual, pv, gf);
+  const lesoes = cpCritMods(f.cp);
+
+  const at = { ...base };
+  for (const k of ['ref', 'des', 'mov']) at[k] = Math.max(0, base[k] + pen);
+  cpBaixaPorEfeitos(at, f);
+  at.emp = Math.max(0, Math.min(base.emp, Math.floor(hum / 10)));
   if (ferido === 'mortal') at.mov = Math.max(1, at.mov - 6);
-  const lz = cpCritMods(c);
-  if (lz.mov) at.mov = Math.max(1, at.mov + lz.mov);
-  const semDor = typeof cpCyberSemDorGrave === 'function' && cpCyberSemDorGrave(f);
-  const mod =
-    (ferido === 'mortal' ? -4 : ferido === 'grave' && !semDor ? -2 : 0) +
-    lz.todas +
-    (c.efx || []).reduce((t, e) => t + (+e.mod || 0), 0); /* efx.mod: agarramento (−2, 070) */
-  return { pv, gf, rm: a.tco, pen, at, hum, emp: at.emp, ferido, mod, lz };
+  if (lesoes.mov) at.mov = Math.max(1, at.mov + lesoes.mov);
+
+  const mod = cpModDoFerimento(f, ferido) + lesoes.todas + cpModDosEfeitos(f.cp);
+  return { pv, gf, rm: base.tco, pen, at, hum, emp: at.emp, ferido, mod, lz: lesoes };
 }
+/* só a pior penalidade entre a armadura da cabeça e a do corpo vale (0 ou negativa) */
+function cpPenalidadeDaArmadura(cp) {
+  const penalidades = ['cabeca', 'corpo'].map(local => {
+    const vestida = (cp.armad || {})[local];
+    const doCatalogo = vestida && cpArmadDe(vestida.k);
+    return doCatalogo ? doCatalogo[3] : 0;
+  });
+  return Math.min(0, ...penalidades);
+}
+/* EMP × 10, menos o que o cyberware tirou e o que se perdeu (ou ganhou) de outro jeito */
+function cpHumanidade(cp) {
+  const doCyberware = (cp.cyber || []).reduce((soma, peca) => soma + (+peca.hum || 0), 0);
+  return Math.max(-99, cp.at.emp * 10 - doCyberware - (+cp.humOutro || 0));
+}
+function cpFerimento(pvAtual, pvMaximo, gravementeFerido) {
+  if (!Number.isFinite(pvAtual)) return '';
+  if (pvAtual <= 0) return 'mortal';
+  if (pvAtual <= gravementeFerido) return 'grave';
+  return pvAtual < pvMaximo ? 'leve' : '';
+}
+/* efeitos que passam (Liche e Scorpion da NET) e vício em droga de rua (019) baixam o atributo, até no mínimo 1 */
+function cpBaixaPorEfeitos(at, f) {
+  const baixa = mudancas => {
+    for (const [k, valor] of Object.entries(mudancas)) if (at[k] != null) at[k] = Math.max(1, at[k] + (+valor || 0));
+  };
+  const valendo = efeito => efeito.at && (!efeito.ate || efeito.ate > Date.now());
+  (f.cp.efx || []).filter(valendo).forEach(efeito => baixa(efeito.at));
+  if (typeof cpVicioAtributos === 'function') baixa(cpVicioAtributos(f));
+}
+/* −4 mortalmente ferido, −2 gravemente ferido (o Editor de Dor tira só o −2) */
+function cpModDoFerimento(f, ferido) {
+  if (ferido === 'mortal') return -4;
+  if (ferido !== 'grave') return 0;
+  const semDor = typeof cpCyberSemDorGrave === 'function' && cpCyberSemDorGrave(f);
+  return semDor ? 0 : -2;
+}
+/* efx.mod soma em toda rolagem: agarramento (−2, 070) */
+const cpModDosEfeitos = cp => (cp.efx || []).reduce((soma, efeito) => soma + (+efeito.mod || 0), 0);
 /* efeitos das lesões críticas que mexem nas rolagens: MOV, todas as ações, ataques à distância, corpo a corpo, esquiva */
 const CP_CRIT_FX = {
   'Pulmão Colapsado': { mov: -2 },
