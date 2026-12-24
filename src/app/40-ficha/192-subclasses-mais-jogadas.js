@@ -316,6 +316,36 @@ function totemDaAguiaProtege(b, oa) {
   return !!(oa && b && totemEmFuria(mpInfo(b).f, 'aguia'));
 }
 
+/* Sintonia Totêmica (bárbaro Totêmico de 2014, 14º): o animal escolhido para o 14º nível em "Espíritos Totêmicos" (escolhas.js,
+   grupo totem14: urso14, aguia14 ou lobo14). Vale só em fúria. */
+function sintoniaTotemica(f, animal) {
+  if (!f || f.sis !== '2014' || !(f.dmgX || {}).furia || !ehSub(f, 'barbaro', 'totemico', 14, 99)) return false;
+  return ((f.esc || {}).totem14 || []).includes(animal + '14');
+}
+
+/* Urso: inimigos a até 1,5 m do bárbaro têm desvantagem nos ataques contra qualquer outro alvo. vanAtk (mesa): a ataca b. */
+function sintoniaDoUrsoAtrapalha(a, b) {
+  if (!a || !b) return false;
+  for (const W of MP.toks.values()) {
+    if (W.id === a.id || W.id === b.id || !opostos(W, a) || tokMetros(W, a) > 1.51) continue;
+    if (sintoniaTotemica(mpInfo(W).f, 'urso')) return true;
+  }
+  return false;
+}
+
+/* Águia: em fúria, deslocamento de voo igual ao normal (cai se terminar o turno no ar). movDe (090-transformacoes) soma. */
+const sintoniaDaAguiaVoa = f => sintoniaTotemica(f, 'aguia');
+
+/* Lobo: em fúria, depois de acertar um ataque corpo a corpo, ação bônus para derrubar o alvo Grande ou menor.
+   Devolve os alvos que podem cair do dano que está para ser aplicado (show, 090-dados, põe o botão). */
+function sintoniaDoLoboAlvos(f = F(), eu = SES && tokDaFicha()) {
+  const pendente = MP.dnPend;
+  if (!eu || !pendente || pendente.cura || !sintoniaTotemica(f, 'lobo') || !pendente.atq) return [];
+  return (pendente.alvos || [])
+    .map(id => MP.toks.get(id))
+    .filter(t => t && opostos(t, eu) && (+t.tam || 1) <= 2 && tokMetros(eu, t) <= 3.01 && !condDe(t).includes('caido'));
+}
+
 /* Inspiração em Combate (bardo do Colégio da Bravura, 3º): quem tem o dado dele pode somá-lo a uma rolagem de dano de arma.
    Devolve o efeito de Inspiração do meu token se quem o deu é um bardo da Bravura. */
 function inspEmCombate() {
@@ -387,6 +417,20 @@ Object.assign(act, {
     ajudaDaTerra();
   },
   /* Inspiração em Combate: rola o dado, soma ao dano que está para ser aplicado e gasta a Inspiração */
+  /* Sintonia do Lobo: derruba quem foi acertado e gasta a ação bônus */
+  loboderruba() {
+    const eu = tokDaFicha();
+    const alvos = sintoniaDoLoboAlvos();
+    if (!eu || !alvos.length) return;
+    condPede(
+      alvos.map(t => t.id),
+      ['caido'],
+      'Sintonia do Lobo'
+    );
+    if (ecoK(eu)) ecoSet(eu, { bo: 1 });
+    sesAvisoTxt('🐺 Sintonia do Lobo: ' + esc(alvos.map(t => nomeVisto(t)).join(', ')) + ' cai no chão (ação bônus).');
+    toast2('Alvo derrubado.');
+  },
   bidano() {
     const t = tokDaFicha();
     const e = inspEmCombate();
@@ -416,4 +460,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

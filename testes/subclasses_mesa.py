@@ -286,6 +286,25 @@ with sync_playwright() as p:
     r = json.loads(E("""(()=>{const f=norm({...clone(fichas.feras),id:'urs',sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['urso']},dmgX:{furia:true}});
       const L=()=>defFicha(f).filter(x=>x.k==='totem.urso'&&x.on).map(x=>x.t);const a=L();f.dmgX={};const b=L();return JSON.stringify([a,b])})()"""))
     ok('Totem do Urso: em fúria resiste a tudo menos psíquico; sem fúria, nada', len(r[0]) == 1 and 'psíquico' not in r[0][0] and 'fogo' in r[0][0] and r[1] == [], r)
+    r = json.loads(E("""(()=>{const bb=(a)=>({sis:'2014',classes:[{c:'barbaro',n:14,sk:'phb14_totemico'}],esc:{totem14:[a+'14']},dmgX:{furia:true}});
+      const urso=bb('urso');const mi=mpInfo;mpInfo=t=>({f:t.id==='W'?urso:null,nome:t.id,cond:[]});
+      [['E',0,'ini'],['W',30,'ali'],['B',-30,'ali'],['L',300,'ini']].forEach(([id,x,l])=>MP.toks.set(id,{id,x,y:0,dados:{lado:l}}));
+      const u1=sintoniaDoUrsoAtrapalha(MP.toks.get('E'),MP.toks.get('B')),u2=sintoniaDoUrsoAtrapalha(MP.toks.get('E'),MP.toks.get('W')),
+        u3=sintoniaDoUrsoAtrapalha(MP.toks.get('L'),MP.toks.get('B'));urso.dmgX={};const u4=sintoniaDoUrsoAtrapalha(MP.toks.get('E'),MP.toks.get('B'));
+      mpInfo=mi;['E','W','B','L'].forEach(id=>MP.toks.delete(id));
+      const ag=norm({...clone(fichas.feras),id:'ag14',...bb('aguia')});const v1=+movDe(ag).voo||0;ag.dmgX={};const v2=+movDe(ag).voo||0;
+      const ag10=norm({...clone(fichas.feras),id:'ag10',...bb('aguia'),classes:[{c:'barbaro',n:10,sk:'phb14_totemico'}]});const v3=+movDe(ag10).voo||0;
+      return JSON.stringify([u1,u2,u3,u4,v1,v2,v3])})()"""))
+    ok('Sintonia do Urso: inimigo ao lado do bárbaro em fúria tem desvantagem contra outros, não contra ele', r[:4] == [True, False, False, False], r)
+    ok('Sintonia da Águia: em fúria voa no deslocamento; sem fúria ou antes do 14º, não', r[4] > 0 and r[5] == 0 and r[6] == 0, r)
+    r = json.loads(E("""(()=>{const lb={sis:'2014',classes:[{c:'barbaro',n:14,sk:'phb14_totemico'}],esc:{totem14:['lobo14']},dmgX:{furia:true}};
+      const mi=mpInfo,s=SES,dp=MP.dnPend;mpInfo=t=>({f:null,nome:t.id,cond:t.id==='C'?['caido']:[]});SES=s||{id:'x',tema:{}};
+      [['W',0,'ali',1],['O',30,'ini',1],['G',30,'ini',3],['C',30,'ini',1],['F',300,'ini',1]].forEach(([id,x,l,tam])=>MP.toks.set(id,{id,x,y:0,tam,dados:{lado:l}}));
+      MP.dnPend={alvos:['O','G','C','F'],atq:{O:{}},v:9,tipo:'cortante'};const a=sintoniaDoLoboAlvos(lb,MP.toks.get('W')).map(t=>t.id);
+      MP.dnPend={alvos:['O'],v:9,tipo:'cortante'};const b=sintoniaDoLoboAlvos(lb,MP.toks.get('W')).length;
+      lb.dmgX={};MP.dnPend={alvos:['O'],atq:{O:{}},v:9};const c=sintoniaDoLoboAlvos(lb,MP.toks.get('W')).length;
+      mpInfo=mi;SES=s;MP.dnPend=dp;['W','O','G','C','F'].forEach(id=>MP.toks.delete(id));return JSON.stringify([a,b,c])})()"""))
+    ok('Sintonia do Lobo: depois de acertar em fúria, pode derrubar quem é Grande ou menor, está perto e de pé', r == [['O'], 0, 0], r)
     r = json.loads(E("""(()=>{const bv={sis:'2014',classes:[{c:'bardo',n:3,sk:'phb14_bravura'}]};const mi=mpInfo;mpInfo=t=>({f:t.id==='BV'?bv:null,nome:t.id});
       MP.toks.set('BV',{id:'BV',x:0,y:0,dados:{lado:'ali'}});MP.toks.set('AL',{id:'AL',x:30,y:0,dados:{lado:'ali',efs:[{id:'e1',bi:'d6',src:'BV'}]}});
       const rx=rollExpr;rollExpr=()=>({total:4});const tira=efTira;let tirou=0;efTira=()=>{tirou++};
