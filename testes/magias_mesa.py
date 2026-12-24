@@ -145,6 +145,11 @@ with sync_playwright() as p:
     bt=P.locator('[data-a=docast]');bt.first.click() if bt.count() else None;W(700)
     d=E(P,"__depois")
     ok('Rajada Mística com Bruxaria: o dano soma 1d6 necrótico',bool(d) and 'Bruxaria' in d.get('label','') and ['1d6','necrótico'] in d.get('partes',[]),d)
+    # Presságio de um adivinho num teste rolado na ficha da jogadora
+    E(P,"salvaDadosDoToken(MAPA.toks.get('tA'),{efs:[{id:'pz',n:'Presságio (4)',pres:4,src:'tO',rest:1}]})");W(400)
+    E(P,"act.chk({dataset:{v:'for'}})");W(500)
+    tx=P.evaluate("()=>document.querySelector('#toast').innerHTML")
+    ok('Presságio num teste de atributo: o d20 vira o valor e o efeito sai','o d20 vira 4' in tx and not any(x.get('pres') for x in efs(P,'tA')),tx[:300])
     P.screenshot(path=os.path.join(SAIDA,'magias_mesa.png'))
     ok('sem erros de pagina',not errs,errs)
     b.close()
