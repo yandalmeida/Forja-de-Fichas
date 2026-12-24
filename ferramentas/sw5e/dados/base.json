@@ -27604,6 +27604,4792 @@
     "preco": 85,
     "kg": 0.0
    }
+  },
+  "aprimorados": {
+   "alacrity_adrenal": {
+    "livro": "WH",
+    "nome": "Alacrity Adrenal",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "andris": {
+    "livro": "WH",
+    "nome": "Andris",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "battle_adrenal": {
+    "livro": "WH",
+    "nome": "Battle Adrenal",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "prototype"
+     ],
+     [
+      "Mk II",
+      "artifact"
+     ]
+    ]
+   },
+   "charisma_stim": {
+    "livro": "WH",
+    "nome": "Charisma Stim",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "cilona": {
+    "livro": "WH",
+    "nome": "Cilona",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "constitution_stim": {
+    "livro": "WH",
+    "nome": "Constitution Stim",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "deuterium_pyro": {
+    "livro": "WH",
+    "nome": "Deuterium-pyro",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "dexterity_stim": {
+    "livro": "WH",
+    "nome": "Dexterity Stim",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "giggledust": {
+    "livro": "WH",
+    "nome": "Giggledust",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "glitterstim": {
+    "livro": "WH",
+    "nome": "Glitterstim",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "intelligence_stim": {
+    "livro": "WH",
+    "nome": "Intelligence Stim",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "karrak": {
+    "livro": "WH",
+    "nome": "Karrak",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "mummergy": {
+    "livro": "WH",
+    "nome": "Mummergy",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "muon_gold": {
+    "livro": "WH",
+    "nome": "Muon Gold",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "novanian_grog": {
+    "livro": "WH",
+    "nome": "Novanian Grog",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "raava": {
+    "livro": "WH",
+    "nome": "Raava",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "sorcerer_s_adrenal": {
+    "livro": "WH",
+    "nome": "Sorcerer's Adrenal",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "spicebrew": {
+    "livro": "WH",
+    "nome": "Spicebrew",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "stamina_adrenal": {
+    "livro": "WH",
+    "nome": "Stamina Adrenal",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "strength_stim": {
+    "livro": "WH",
+    "nome": "Strength Stim",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "tihaar": {
+    "livro": "WH",
+    "nome": "Tihaar",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "tsiraki": {
+    "livro": "WH",
+    "nome": "Tsiraki",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "vayerbok": {
+    "livro": "WH",
+    "nome": "Vayerbok",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Matured",
+      "prototype"
+     ],
+     [
+      "Aged",
+      "advanced"
+     ],
+     [
+      "Reserve",
+      "legendary"
+     ],
+     [
+      "Special",
+      "artifact"
+     ]
+    ]
+   },
+   "wisdom_stim": {
+    "livro": "WH",
+    "nome": "Wisdom Stim",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "yaladai": {
+    "livro": "WH",
+    "nome": "Yaladai",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "yarrock": {
+    "livro": "WH",
+    "nome": "Yarrock",
+    "grupo": "adrenalina, estimulante ou especiaria",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Uncut",
+      "prototype"
+     ],
+     [
+      "High Quality",
+      "advanced"
+     ],
+     [
+      "Potent",
+      "legendary"
+     ],
+     [
+      "Pure",
+      "artifact"
+     ]
+    ]
+   },
+   "corrosive_cartridge": {
+    "livro": "EC",
+    "nome": "Corrosive Cartridge",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "electrifying_cartridge": {
+    "livro": "EC",
+    "nome": "Electrifying Cartridge",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "gas_cartridge": {
+    "livro": "EC",
+    "nome": "Gas Cartridge",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "slug_cartridge": {
+    "livro": "WH",
+    "nome": "Slug Cartridge",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "dart": {
+    "livro": "WH",
+    "nome": "Dart",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "deafening_dart": {
+    "livro": "EC",
+    "nome": "Deafening Dart",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "electrifying_dart": {
+    "livro": "EC",
+    "nome": "Electrifying Dart",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "panic_dart": {
+    "livro": "EC",
+    "nome": "Panic Dart",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "deafening_calibrator": {
+    "livro": "EC",
+    "nome": "Deafening Calibrator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "deafening_collimator": {
+    "livro": "EC",
+    "nome": "Deafening Collimator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "electrifying_calibrator": {
+    "livro": "EC",
+    "nome": "Electrifying Calibrator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "electrifying_collimator": {
+    "livro": "EC",
+    "nome": "Electrifying Collimator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "flechette_mag_fragmentation": {
+    "livro": "EC",
+    "nome": "Flechette Mag, Fragmentation",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "flechette_mag_ion": {
+    "livro": "EC",
+    "nome": "Flechette Mag, Ion",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "flechette_mag_plasma": {
+    "livro": "EC",
+    "nome": "Flechette Mag, Plasma",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "flechette_clip_fragmentation": {
+    "livro": "EC",
+    "nome": "Flechette Clip, Fragmentation",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "flechette_clip_ion": {
+    "livro": "EC",
+    "nome": "Flechette Clip, Ion",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "flechette_clip_plasma": {
+    "livro": "EC",
+    "nome": "Flechette Clip, Plasma",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "flux_collimator": {
+    "livro": "WH",
+    "nome": "Flux Collimator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "missile_fragmentation": {
+    "livro": "EC",
+    "nome": "Missile, Fragmentation",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "missile_incendiary": {
+    "livro": "EC",
+    "nome": "Missile, Incendiary",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "missile_ion": {
+    "livro": "EC",
+    "nome": "Missile, Ion",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "oscillation_calibrator": {
+    "livro": "WH",
+    "nome": "Oscillation Calibrator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "panic_calibrator": {
+    "livro": "EC",
+    "nome": "Panic Calibrator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "panic_collimator": {
+    "livro": "EC",
+    "nome": "Panic Collimator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "cryo_cell": {
+    "livro": "EC",
+    "nome": "Cryo Cell",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "deafening_cell": {
+    "livro": "EC",
+    "nome": "Deafening Cell",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "incendiary_cell": {
+    "livro": "EC",
+    "nome": "Incendiary Cell",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "power_cell": {
+    "livro": "WH",
+    "nome": "Power Cell",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "power_generator": {
+    "livro": "EC",
+    "nome": "Power Generator",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "projector_canister_corrosive": {
+    "livro": "EC",
+    "nome": "Projector Canister, Corrosive",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "projector_canister_cryo": {
+    "livro": "EC",
+    "nome": "Projector Canister, Cryo",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "projector_canister_incendiary": {
+    "livro": "EC",
+    "nome": "Projector Canister, Incendiary",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "projector_tank_corrosive": {
+    "livro": "EC",
+    "nome": "Projector Tank, Corrosive",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "projector_tank_cryo": {
+    "livro": "EC",
+    "nome": "Projector Tank, Cryo",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "projector_tank_incendiary": {
+    "livro": "EC",
+    "nome": "Projector Tank, Incendiary",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "rocket_fragmentation": {
+    "livro": "EC",
+    "nome": "Rocket, Fragmentation",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "rocket_incendiary": {
+    "livro": "EC",
+    "nome": "Rocket, Incendiary",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "rocket_ion": {
+    "livro": "EC",
+    "nome": "Rocket, Ion",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "snare": {
+    "livro": "EC",
+    "nome": "Snare",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "torpedo_fragmentation": {
+    "livro": "EC",
+    "nome": "Torpedo, Fragmentation",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "torpedo_plasma": {
+    "livro": "EC",
+    "nome": "Torpedo, Plasma",
+    "grupo": "munição",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "charge_fragmentation": {
+    "livro": "EC",
+    "nome": "Charge, Fragmentation",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "charge_plasma": {
+    "livro": "EC",
+    "nome": "Charge, Plasma",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_corrosive": {
+    "livro": "EC",
+    "nome": "Grenade, Corrosive",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_cryo": {
+    "livro": "EC",
+    "nome": "Grenade, Cryo",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_deafening": {
+    "livro": "EC",
+    "nome": "Grenade, Deafening",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_electrifying": {
+    "livro": "EC",
+    "nome": "Grenade, Electrifying",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_flash": {
+    "livro": "EC",
+    "nome": "Grenade, Flash",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_fragmentation": {
+    "livro": "WH",
+    "nome": "Grenade, Fragmentation",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_gas": {
+    "livro": "EC",
+    "nome": "Grenade, Gas",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_incendiary": {
+    "livro": "EC",
+    "nome": "Grenade, Incendiary",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_ion": {
+    "livro": "EC",
+    "nome": "Grenade, Ion",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_panic": {
+    "livro": "EC",
+    "nome": "Grenade, Panic",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_plasma": {
+    "livro": "EC",
+    "nome": "Grenade, Plasma",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "grenade_stun": {
+    "livro": "EC",
+    "nome": "Grenade, Stun",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_corrosive": {
+    "livro": "EC",
+    "nome": "Mine, Corrosive",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_cryo": {
+    "livro": "EC",
+    "nome": "Mine, Cryo",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_deafening": {
+    "livro": "EC",
+    "nome": "Mine, Deafening",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_electrifying": {
+    "livro": "EC",
+    "nome": "Mine, Electrifying",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_flash": {
+    "livro": "EC",
+    "nome": "Mine, Flash",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_fragmentation": {
+    "livro": "WH",
+    "nome": "Mine, Fragmentation",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_gas": {
+    "livro": "EC",
+    "nome": "Mine, Gas",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_incendiary": {
+    "livro": "EC",
+    "nome": "Mine, Incendiary",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_ion": {
+    "livro": "EC",
+    "nome": "Mine, Ion",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_panic": {
+    "livro": "EC",
+    "nome": "Mine, Panic",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_plasma": {
+    "livro": "EC",
+    "nome": "Mine, Plasma",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "mine_stun": {
+    "livro": "EC",
+    "nome": "Mine, Stun",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "thermal_detonator": {
+    "livro": "EC",
+    "nome": "Thermal Detonator",
+    "grupo": "explosivo",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "medpac": {
+    "livro": "WH",
+    "nome": "Medpac",
+    "grupo": "cura",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "vitapac": {
+    "livro": "WH",
+    "nome": "Vitapac",
+    "grupo": "cura",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "poison": {
+    "livro": "WH",
+    "nome": "Poison",
+    "grupo": "veneno",
+    "sint": 0,
+    "graus": [
+     [
+      "Average",
+      "premium"
+     ],
+     [
+      "Major",
+      "prototype"
+     ],
+     [
+      "Deadly",
+      "advanced"
+     ],
+     [
+      "Lethal",
+      "legendary"
+     ],
+     [
+      "Devastating",
+      "artifact"
+     ]
+    ]
+   },
+   "computer_spike": {
+    "livro": "WH",
+    "nome": "Computer Spike",
+    "grupo": "tecnologia",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "environmental_barrier": {
+    "livro": "WH",
+    "nome": "Environmental Barrier",
+    "grupo": "tecnologia",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "machinist_s_catalyzer": {
+    "livro": "WH",
+    "nome": "Machinist's Catalyzer",
+    "grupo": "tecnologia",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ]
+    ]
+   },
+   "physical_barrier": {
+    "livro": "WH",
+    "nome": "Physical Barrier",
+    "grupo": "tecnologia",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "portable_teleporter": {
+    "livro": "WH",
+    "nome": "Portable Teleporter",
+    "grupo": "tecnologia",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "repair_kit": {
+    "livro": "WH",
+    "nome": "Repair Kit",
+    "grupo": "tecnologia",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "security_spike": {
+    "livro": "WH",
+    "nome": "Security Spike",
+    "grupo": "tecnologia",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "aratech_echo_belt": {
+    "livro": "WH",
+    "nome": "Aratech Echo Belt",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "aratech_sound_dampening_boots": {
+    "livro": "WH",
+    "nome": "Aratech Sound Dampening Boots",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "baragwin_stealth_unit": {
+    "livro": "WH",
+    "nome": "Baragwin Stealth Unit",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "boots_of_bounding": {
+    "livro": "WH",
+    "nome": "Boots of Bounding",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "boots_of_hiding": {
+    "livro": "WH",
+    "nome": "Boots of Hiding",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "cape_of_the_orator": {
+    "livro": "WH",
+    "nome": "Cape of the Orator",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "circlet_of_persistence": {
+    "livro": "WH",
+    "nome": "Circlet of Persistence",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "cloak_chassis": {
+    "livro": "WH",
+    "nome": "Cloak Chassis",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "clothes_clandestine": {
+    "livro": "WH",
+    "nome": "Clothes, Clandestine",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "cns_strength_enhancer": {
+    "livro": "WH",
+    "nome": "CNS Strength Enhancer",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "cowl_of_the_professional": {
+    "livro": "WH",
+    "nome": "Cowl of the Professional",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "darkvision_goggles": {
+    "livro": "WH",
+    "nome": "Darkvision Goggles",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "defel_mimicker": {
+    "livro": "WH",
+    "nome": "Defel Mimicker",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "dominator_belt": {
+    "livro": "WH",
+    "nome": "Dominator Belt",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "artifact"
+     ]
+    ]
+   },
+   "flightsuit": {
+    "livro": "WH",
+    "nome": "Flightsuit",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "gauntlets_of_the_warrior": {
+    "livro": "WH",
+    "nome": "Gauntlets of the Warrior",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "gns_strength_enhancer": {
+    "livro": "WH",
+    "nome": "GNS Strength Enhancer",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "goggles_of_the_tinkerer": {
+    "livro": "WH",
+    "nome": "Goggles of the Tinkerer",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "handwraps": {
+    "livro": "WH",
+    "nome": "Handwraps",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "handwraps_chassis": {
+    "livro": "WH",
+    "nome": "Handwraps Chassis",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "jedi_knight_s_robe": {
+    "livro": "WH",
+    "nome": "Jedi Knight's Robe",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "jedi_master_s_robe": {
+    "livro": "WH",
+    "nome": "Jedi Master's Robe",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "jedi_padawan_s_robe": {
+    "livro": "WH",
+    "nome": "Jedi Padawan's Robe",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "jensaarai_cloak": {
+    "livro": "WH",
+    "nome": "Jensaarai Cloak",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "jensaarai_headgear": {
+    "livro": "WH",
+    "nome": "Jensaarai Headgear",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "mag_lock_boots": {
+    "livro": "WH",
+    "nome": "Mag-lock Boots",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "mandalorian_helmet": {
+    "livro": "WH",
+    "nome": "Mandalorian Helmet",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "mandalorian_shuk_orok": {
+    "livro": "WH",
+    "nome": "Mandalorian Shuk'orok",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "mantle_of_the_anomic": {
+    "livro": "WH",
+    "nome": "Mantle of the Anomic",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "pants_chassis": {
+    "livro": "WH",
+    "nome": "Pants Chassis",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "pauldron_of_retribution": {
+    "livro": "WH",
+    "nome": "Pauldron of Retribution",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "reverse_engineered_crushgaunts": {
+    "livro": "WH",
+    "nome": "Reverse-Engineered Crushgaunts",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "rocket_boots": {
+    "livro": "WH",
+    "nome": "Rocket Boots",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "sith_acolyte_s_robe": {
+    "livro": "WH",
+    "nome": "Sith Acolyte's Robe",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "sith_lord_s_robe": {
+    "livro": "WH",
+    "nome": "Sith Lord's Robe",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "sith_strength_belt": {
+    "livro": "WH",
+    "nome": "Sith Strength Belt",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "sith_warrior_s_robe": {
+    "livro": "WH",
+    "nome": "Sith Warrior's Robe",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "slipstream_kickers": {
+    "livro": "WH",
+    "nome": "Slipstream Kickers",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "strength_enhancer": {
+    "livro": "WH",
+    "nome": "Strength Enhancer",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "tunic_chassis": {
+    "livro": "WH",
+    "nome": "Tunic Chassis",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "vambraces_of_the_outrider": {
+    "livro": "WH",
+    "nome": "Vambraces of the Outrider",
+    "grupo": "vestimenta",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "wrist_mounted_grappling_hook": {
+    "livro": "WH",
+    "nome": "Wrist-Mounted Grappling Hook",
+    "grupo": "vestimenta",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "standard"
+     ]
+    ]
+   },
+   "focus_generator_chassis": {
+    "livro": "WH",
+    "nome": "Focus Generator Chassis",
+    "grupo": "gerador de foco",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "focus_generator": {
+    "livro": "WH",
+    "nome": "Focus Generator",
+    "grupo": "gerador de foco",
+    "sint": 1,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "adapted_armor": {
+    "livro": "WH",
+    "nome": "Adapted Armor",
+    "grupo": "armadura",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "armor": {
+    "livro": "WH",
+    "nome": "Armor",
+    "grupo": "armadura",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "armor_chassis": {
+    "livro": "WH",
+    "nome": "Armor Chassis",
+    "grupo": "armadura",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "mandalorian_beskar_gam": {
+    "livro": "WH",
+    "nome": "Mandalorian Beskar'gam",
+    "grupo": "armadura",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "matrix_armor": {
+    "livro": "WH",
+    "nome": "Matrix Armor",
+    "grupo": "armadura",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "orbalisk_armor": {
+    "livro": "WH",
+    "nome": "Orbalisk Armor",
+    "grupo": "armadura",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "reactive_ultrachrome_armor": {
+    "livro": "WH",
+    "nome": "Reactive Ultrachrome Armor",
+    "grupo": "armadura",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "viir_agathys_s_armor": {
+    "livro": "WH",
+    "nome": "Viir Agathys's Armor",
+    "grupo": "armadura",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "jensaarai_armor": {
+    "livro": "WH",
+    "nome": "Jensaarai Armor",
+    "grupo": "armadura",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "shield": {
+    "livro": "WH",
+    "nome": "Shield",
+    "grupo": "escudo",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "shield_chassis": {
+    "livro": "WH",
+    "nome": "Shield Chassis",
+    "grupo": "escudo",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "verpine_auto_shielding_unit": {
+    "livro": "WH",
+    "nome": "Verpine Auto-Shielding Unit",
+    "grupo": "escudo",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "atmospheric_decanting_vessel": {
+    "livro": "WH",
+    "nome": "Atmospheric Decanting Vessel",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "beemon_cardio_regulator": {
+    "livro": "WH",
+    "nome": "Beemon Cardio-Regulator",
+    "grupo": "equipamento",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "binders": {
+    "livro": "EC",
+    "nome": "Binders",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "blueprint": {
+    "livro": "WH",
+    "nome": "Blueprint",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "camtono": {
+    "livro": "EC",
+    "nome": "Camtono",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "credit_chip": {
+    "livro": "EC",
+    "nome": "Credit Chip",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "datacron": {
+    "livro": "WH",
+    "nome": "Datacron",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "holocron": {
+    "livro": "WH",
+    "nome": "Holocron",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "jetpack": {
+    "livro": "WH",
+    "nome": "Jetpack",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "necklace_of_determination": {
+    "livro": "WH",
+    "nome": "Necklace of Determination",
+    "grupo": "equipamento",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "remote_detonator": {
+    "livro": "EC",
+    "nome": "Remote Detonator",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "respiration_facilitator": {
+    "livro": "WH",
+    "nome": "Respiration Facilitator",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "restraining_bolt": {
+    "livro": "EC",
+    "nome": "Restraining Bolt",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "ring_of_force_storing": {
+    "livro": "WH",
+    "nome": "Ring of Force Storing",
+    "grupo": "equipamento",
+    "sint": 1,
+    "graus": [
+     [
+      "Novice",
+      "standard"
+     ],
+     [
+      "Apprentice",
+      "premium"
+     ],
+     [
+      "Journeyman",
+      "prototype"
+     ],
+     [
+      "Adept",
+      "advanced"
+     ],
+     [
+      "Master",
+      "legendary"
+     ],
+     [
+      "Ancient",
+      "artifact"
+     ]
+    ]
+   },
+   "ring_of_tech_storing": {
+    "livro": "WH",
+    "nome": "Ring of Tech Storing",
+    "grupo": "equipamento",
+    "sint": 1,
+    "graus": [
+     [
+      "Mk I",
+      "standard"
+     ],
+     [
+      "Mk II",
+      "premium"
+     ],
+     [
+      "Mk III",
+      "prototype"
+     ],
+     [
+      "Mk IV",
+      "advanced"
+     ],
+     [
+      "Mk V",
+      "legendary"
+     ],
+     [
+      "Mk VI",
+      "artifact"
+     ]
+    ]
+   },
+   "rocketpack": {
+    "livro": "WH",
+    "nome": "Rocketpack",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "smugglepack": {
+    "livro": "WH",
+    "nome": "Smugglepack",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "taozin_amulet": {
+    "livro": "WH",
+    "nome": "Taozin Amulet",
+    "grupo": "equipamento",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "tool": {
+    "livro": "WH",
+    "nome": "Tool",
+    "grupo": "equipamento",
+    "sint": 0,
+    "graus": [
+     [
+      "Basic",
+      "standard"
+     ],
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "wristpad_chassis": {
+    "livro": "WH",
+    "nome": "Wristpad Chassis",
+    "grupo": "wristpad",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "wristpad": {
+    "livro": "WH",
+    "nome": "Wristpad",
+    "grupo": "wristpad",
+    "sint": 1,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "ab_75_bo_rifle": {
+    "livro": "WH",
+    "nome": "AB-75 Bo-Rifle",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "j_19_bo_rifle": {
+    "livro": "WH",
+    "nome": "J-19 Bo-Rifle",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "weapon": {
+    "livro": "WH",
+    "nome": "Weapon",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "charric_rifle": {
+    "livro": "WH",
+    "nome": "Charric Rifle",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "flashy": {
+    "livro": "WH",
+    "nome": "Flashy",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "grenade_launcher": {
+    "livro": "WH",
+    "nome": "Grenade Launcher",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "shoulder_cannon": {
+    "livro": "WH",
+    "nome": "Shoulder Cannon",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "torpedo_launcher": {
+    "livro": "EC",
+    "nome": "Torpedo Launcher",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ]
+    ]
+   },
+   "xerrol_nightstinger_rifle": {
+    "livro": "WH",
+    "nome": "Xerrol Nightstinger Rifle",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "darksaber": {
+    "livro": "WH",
+    "nome": "Darksaber",
+    "grupo": "arma",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "legendary"
+     ]
+    ]
+   },
+   "bolas": {
+    "livro": "WH",
+    "nome": "Bolas",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "hewey": {
+    "livro": "WH",
+    "nome": "Hewey",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "advanced"
+     ]
+    ]
+   },
+   "net": {
+    "livro": "WH",
+    "nome": "Net",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "Fine",
+      "premium"
+     ],
+     [
+      "Improved",
+      "prototype"
+     ],
+     [
+      "Superior",
+      "advanced"
+     ],
+     [
+      "Exceptional",
+      "legendary"
+     ],
+     [
+      "Champion",
+      "artifact"
+     ]
+    ]
+   },
+   "blaster_chassis": {
+    "livro": "WH",
+    "nome": "Blaster Chassis",
+    "grupo": "arma",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "charric_pistol": {
+    "livro": "WH",
+    "nome": "Charric Pistol",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "shotgun_axe": {
+    "livro": "WH",
+    "nome": "Shotgun Axe",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "sparkles": {
+    "livro": "WH",
+    "nome": "Sparkles",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "premium"
+     ]
+    ]
+   },
+   "torchy": {
+    "livro": "WH",
+    "nome": "Torchy",
+    "grupo": "arma",
+    "sint": 0,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "inquisitor_saber": {
+    "livro": "WH",
+    "nome": "Inquisitor Saber",
+    "grupo": "arma",
+    "sint": 1,
+    "graus": [
+     [
+      "",
+      "prototype"
+     ]
+    ]
+   },
+   "lightweapon_chassis": {
+    "livro": "WH",
+    "nome": "Lightweapon Chassis",
+    "grupo": "arma",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   },
+   "vibroweapon_chassis": {
+    "livro": "WH",
+    "nome": "Vibroweapon Chassis",
+    "grupo": "arma",
+    "sint": 1,
+    "graus": [
+     [
+      "Standard",
+      "standard"
+     ],
+     [
+      "Premium",
+      "premium"
+     ],
+     [
+      "Prototype",
+      "prototype"
+     ],
+     [
+      "Advanced",
+      "advanced"
+     ],
+     [
+      "Legendary",
+      "legendary"
+     ],
+     [
+      "Artifact",
+      "artifact"
+     ]
+    ]
+   }
   }
  },
  "opcoes": {

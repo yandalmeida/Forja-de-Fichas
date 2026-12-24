@@ -194,7 +194,11 @@ function swLojaItens() {
     lista.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
   for (const [k, d] of Object.entries(TALENTOS_E_ITENS.I))
     if (d && ehPacoteSw(d.pk) && (!SW_PACOTES[d.pk] || pacotes.includes(d.pk)))
-      lista.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
+      lista.push(
+        d.cat === 'Aprimorado'
+          ? { id: 'i' + k, kind: 'i', k, n: d.n, cat: 'aprim', ic: '✨', pr: 0, kg: 0, rar: d.rar, r: d.r }
+          : { id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' }
+      );
   return (lojaSwAberta = lista);
 }
 /* entrega de uma compra da loja que só o SW5e tem (armas e escudos); o resto segue o caminho normal da loja */

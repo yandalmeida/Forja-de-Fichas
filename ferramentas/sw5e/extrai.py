@@ -409,6 +409,37 @@ for arq in sorted(glob.glob(os.path.join(SRC,'monsters','**','*.json'),recursive
         'itens':itens,**({'poderes':poderes,'conj':[pc,int(a_.get('powerdc') or 0)]} if poderes else {})}
     textos['inimigos'][k]={'nome':d['name'],'tipo':base['inimigos'][k]['tipo'],'caF':base['inimigos'][k]['caF'],'idiC':base['inimigos'][k]['idiC'],'itens':txt_itens}
 
+# ---------- itens aprimorados: a fonte tem uma entrada para cada grau do mesmo item; aqui viram uma família só, com a lista de graus ----------
+RARIDADES=['standard','premium','prototype','advanced','legendary','artifact']
+def familia_e_grau(nome):
+    """'Grenade, Cryo (Lethal)' -> ('Grenade, Cryo','Lethal'); 'Datacron Mk II' -> ('Datacron','Mk II')"""
+    graus=[g for g in re.findall(r'\(([^)]*)\)',nome) if g not in ('Burst','Rapid')]
+    nome=re.sub(r'\s*\([^)]*\)','',nome).strip()
+    m=re.search(r'\s+(Mk [IVX]+)$',nome)
+    if m:graus.append(m.group(1));nome=nome[:m.start()]
+    m=re.match(r'Ring of (\w+) Force Storing$',nome)
+    if m:graus.append(m.group(1));nome='Ring of Force Storing'
+    return nome,(graus[0] if graus else '')
+def familias(pasta,grupo_de):
+    out={}
+    for arq in sorted(glob.glob(os.path.join(SRC,pasta,'**','*.json'),recursive=True)):
+        if os.sep+'natural'+os.sep in arq:continue   # faixas de luta repetidas como "ataque desarmado"
+        d=le(arq);s_=d['system'];nome,grau=familia_e_grau(d['name']);k=chave(nome)
+        f=out.setdefault(k,{'livro':fonte(s_),'nome':nome,'grupo':grupo_de(arq,s_),'sint':0,'graus':[]})
+        if s_.get('attunement'):f['sint']=1
+        rar=s_.get('rarity') or 'standard'
+        if any(g[1]==rar for g in f['graus']):continue
+        f['graus'].append([grau,rar])
+        textos.setdefault(pasta,{}).setdefault(k,{})[rar]=limpa(s_.get('description'))
+    for f in out.values():f['graus'].sort(key=lambda g:RARIDADES.index(g[1]))
+    return out
+GRUPO_AP={'adrenal':'adrenalina, estimulante ou especiaria','ammo':'munição','explosive':'explosivo','medpac':'cura','poison':'veneno','technology':'tecnologia','clothing':'vestimenta',
+    'focusgenerator':'gerador de foco','heavy':'armadura','medium':'armadura','shield':'escudo','trinket':'equipamento','wristpad':'wristpad','weapon':'arma'}
+def grupo_aprimorado(arq,s_):
+    p=os.path.relpath(arq,os.path.join(SRC,'enhanceditems')).split(os.sep)
+    return GRUPO_AP['weapon' if p[0]=='weapon' else p[1]]
+base['equipamento']['aprimorados']=familias('enhanceditems',grupo_aprimorado)
+
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 n=lambda c:len(base[c])

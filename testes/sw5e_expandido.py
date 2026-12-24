@@ -121,7 +121,7 @@ with sync_playwright() as p:
     E("fichas.ec1.armas=[];fichas.ec1.packs=['sw5e'];idDaFichaAberta='ec1';abaDaFicha='combate';location.hash='#ficha';desenhaFicha()"); W(300)
     loja=lambda:E("swLojaItens().map(x=>x.n)")
     a=loja(); E("fichas.ec1.packs=['sw5e','sw5e_ec','sw5e_wh']"); d=loja()
-    ok('loja: muda com os pacotes da ficha','Bo-rifle' not in a and 'Bo-rifle' in d and 'Camtono' in d and len(d)-len(a)==80+63+12+123+39,[len(a),len(d)])
+    ok('loja: muda com os pacotes da ficha','Bo-rifle' not in a and 'Bo-rifle' in d and 'Camtono' in d and len(d)-len(a)==80+63+12+123+39+790,[len(a),len(d)])
     ok('loja: nenhum item repetido por nome entre as armas',E("(L=>L.filter((n,i)=>L.indexOf(n)!==i))(Object.values(SW_ARMAS).map(a=>a.n))")==[],E("(L=>L.filter((n,i)=>L.indexOf(n)!==i))(Object.values(SW_ARMAS).map(a=>a.n))"))
     m=E("(f=>swArmasDaFicha(SW_ARMAS.bo_rifle,f).map(x=>[x.nome,x.dado,x.flag]))(fichas.ec1)")
     ok('bo-rifle entra na ficha com os dois modos',len(m)==2 and m[0][1]=='1d8' and m[0][2]=='r' and m[1][2]!='r',m)
@@ -129,6 +129,22 @@ with sync_playwright() as p:
     g.evaluate("location.hash='#tomo/equipamento/a_nervebaton'"); W(400); tx=g.inner_text('#v-tomo')
     ok('Holocron: arma nova com livro e propriedades explicadas',all(t in tx for t in ['Bastão nervoso','Submundo','neural 13']) and 'amedrontado' in tx,tx[:300])
     g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_arma.png'))
+
+    # ---------- leva 4b: itens aprimorados ----------
+    AP="Object.values(TALENTOS_E_ITENS.I).filter(x=>x.cat==='Aprimorado')"
+    ok('aprimorados: 203 famílias e 790 graus',E("Object.keys(SW5E.EQUIP.APRIMORADOS).length")==203 and E(AP+".length")==790,E(AP+".length"))
+    ok('aprimorados: todo grau com nome e texto completos, em português',E(AP+r".every(x=>x.n&&x.rar&&x.r.length>12&&!/[{}|]|undefined|\b(you|your|the|with|damage|and|saving)\b/i.test(x.n+' '+x.r))"),E(AP+r".filter(x=>/[{}|]|undefined|\b(you|your|the|with|damage|and|saving)\b/i.test(x.n+' '+x.r)).map(x=>x.n).slice(0,5)"))
+    ok('cada grau tem os números dele',E("[1,5].map(r=>/CD (\\d+): (\\w+)/.exec(TALENTOS_E_ITENS.I['sw5e_ap_grenade_cryo_'+r].r).slice(1))")==[['16','4d6'],['24','12d6']])
+    ok('aprimorado respeita o pacote',E("[['sw5e'],['sw5e','sw5e_wh']].map(packs=>pacoteLiberado({sis:'2014',mundo:'sw5e',packs},TALENTOS_E_ITENS.I.sw5e_ap_medpac_1,1))")==[False,True])
+    E("fichas.ec1.packs=['sw5e','sw5e_ec','sw5e_wh'];fichas.ec1.itens=[]")
+    ca=lambda:E("calcula(fichas.ec1).ca")
+    antes=ca(); E("adicionaItem(fichas.ec1,'sw5e_ap_jedi_knight_s_robe_2')"); sem=ca(); E("fichas.ec1.itens[0].sint=true"); com=ca()
+    ok('manto de Cavaleiro Jedi: +2 na CA só com sintonia',antes is not None and sem==antes and com==antes+2,[antes,sem,com])
+    ok('na mochila, aprimorado tem grupo próprio e não vira "mágico"',E("grupoAuto(fichas.ec1.itens[0])")=='Aprimorados')
+    E("location.hash='#tomo/equipamento/p_grenade_cryo'"); W(500); tx=g.inner_text('#v-tomo')
+    ok('Holocron: um verbete por item, com todos os graus',all(t in tx for t in ['Granada criogênica','comum (premium)','CD 16/18/20/22/24','4d6/6d6/8d6/10d6/12d6']),tx[:400])
+    g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_aprimorado.png'))
+    E("location.hash='#tomo/equipamento/p_weapon'"); W(300); ok('Holocron: quando a frase muda, um texto por grau',g.locator('#v-tomo .hc-car').count()==5)
 
     # ---------- celular ----------
     g.set_viewport_size({'width':390,'height':800}); E("rascunho=swNovoRascunho();location.hash='#nova'"); W(500); g.click(chave); W(300)

@@ -1,0 +1,1 @@
+- 2026-12-24 — SW5e, conteúdo expandido, leva 4b (conta 3): 203 itens aprimorados em 790 graus (famílias com valores por grau), loja com raridade, Holocron e bônus de CA/atributo na ficha. Falta a 4c, modificações.

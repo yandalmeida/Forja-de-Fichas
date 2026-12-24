@@ -1,0 +1,938 @@
+{
+ "aprimorados": {
+  "alacrity_adrenal": {
+   "nome": "Adrenalina de celeridade",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: o deslocamento dela aumenta {3|6|9|12|15|18} m por 1 minuto. Só vale uma adrenalina por vez."
+  },
+  "stamina_adrenal": {
+   "nome": "Adrenalina de vigor",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: os PV dela, atuais e máximos, aumentam {10|20|30|40|50|60} por 1 minuto. Só vale uma adrenalina por vez."
+  },
+  "battle_adrenal": {
+   "nome": "Adrenalina de batalha",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: quando usa a ação Atacar, ela faz mais {um ataque|dois ataques}, por 1 minuto. Só vale uma adrenalina por vez."
+  },
+  "sorcerer_s_adrenal": {
+   "nome": "Adrenalina de feiticeiro",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: {+1 no dano e na cura|+1 no ataque, na CD, no dano e na cura|+2 no ataque, na CD, no dano e na cura|+3 no ataque, na CD, no dano e na cura} dos poderes da Força por 1 minuto. Só vale uma adrenalina por vez."
+  },
+  "machinist_s_catalyzer": {
+   "nome": "Catalisador de maquinista",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: {+1 no dano e na cura|+1 no ataque, na CD, no dano e na cura|+2 no ataque, na CD, no dano e na cura|+3 no ataque, na CD, no dano e na cura} dos poderes de tecnologia por 1 minuto. Só vale uma adrenalina por vez."
+  },
+  "strength_stim": {
+   "nome": "Estimulante de Força",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: a Força dela aumenta {2, até o máximo de 20|2, e o máximo dela também|4, e o máximo dela também|6, e o máximo dela também|8, e o máximo dela também|10, e o máximo dela também}, por 1 hora. Só vale um estimulante por vez."
+  },
+  "dexterity_stim": {
+   "nome": "Estimulante de Destreza",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: a Destreza dela aumenta {2, até o máximo de 20|2, e o máximo dela também|4, e o máximo dela também|6, e o máximo dela também|8, e o máximo dela também|10, e o máximo dela também}, por 1 hora. Só vale um estimulante por vez."
+  },
+  "constitution_stim": {
+   "nome": "Estimulante de Constituição",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: a Constituição dela aumenta {2, até o máximo de 20|2, e o máximo dela também|4, e o máximo dela também|6, e o máximo dela também|8, e o máximo dela também|10, e o máximo dela também}, por 1 hora. Só vale um estimulante por vez."
+  },
+  "intelligence_stim": {
+   "nome": "Estimulante de Inteligência",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: a Inteligência dela aumenta {2, até o máximo de 20|2, e o máximo dela também|4, e o máximo dela também|6, e o máximo dela também|8, e o máximo dela também|10, e o máximo dela também}, por 1 hora. Só vale um estimulante por vez."
+  },
+  "wisdom_stim": {
+   "nome": "Estimulante de Sabedoria",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: a Sabedoria dela aumenta {2, até o máximo de 20|2, e o máximo dela também|4, e o máximo dela também|6, e o máximo dela também|8, e o máximo dela também|10, e o máximo dela também}, por 1 hora. Só vale um estimulante por vez."
+  },
+  "charisma_stim": {
+   "nome": "Estimulante de Carisma",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: o Carisma dela aumenta {2, até o máximo de 20|2, e o máximo dela também|4, e o máximo dela também|6, e o máximo dela também|8, e o máximo dela também|10, e o máximo dela também}, por 1 hora. Só vale um estimulante por vez."
+  },
+  "andris": {
+   "nome": "Andris",
+   "r": "Especiaria de Sevarcos que aguça a mente. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de SAB. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "cilona": {
+   "nome": "Cilona",
+   "r": "Base dos bastões da morte, alucinógena. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de FOR. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "deuterium_pyro": {
+   "nome": "Deutério-piro",
+   "r": "Bebida de rufião, de gosto terrível. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de FOR. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "giggledust": {
+   "nome": "Pó do riso",
+   "r": "Pó que deixa tudo engraçado. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de DES. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "glitterstim": {
+   "nome": "Glitterstim",
+   "r": "Teia prateada que acelera o pensamento. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de INT. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "mummergy": {
+   "nome": "Mummergy",
+   "r": "Licor de cheiro forte. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de INT. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "raava": {
+   "nome": "Raava",
+   "r": "Licor tradicional de zsajhira. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de DES. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "tsiraki": {
+   "nome": "Tsiraki",
+   "r": "Bebida azul de frutas fermentadas. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de CAR. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "vayerbok": {
+   "nome": "Vayerbok",
+   "r": "Bebida verde e grossa, servida quente. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de SAB. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "yarrock": {
+   "nome": "Yarrock",
+   "r": "Alucinógeno que dá confiança. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes, ataques e salvaguardas de CAR. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles. No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "muon_gold": {
+   "nome": "Ouro múon",
+   "r": "Especiaria que dá clareza. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, os pontos de tecnologia, atuais e máximos, sobem {2d4|2d6|2d8|2d10|2d12}. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, caem {2d4|2d6|2d8|2d10|2d12}. No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "novanian_grog": {
+   "nome": "Grogue novaniano",
+   "r": "Bebida forte de cheiro pungente. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, os pontos de tecnologia, atuais e máximos, sobem {2d4|2d6|2d8|2d10|2d12}. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, caem {2d4|2d6|2d8|2d10|2d12}. No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "spicebrew": {
+   "nome": "Cerveja de especiarias",
+   "r": "Bebida alcoólica popular e espumante. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, os pontos de Força, atuais e máximos, sobem {2d4|2d6|2d8|2d10|2d12}. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, caem {2d4|2d6|2d8|2d10|2d12}. No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "yaladai": {
+   "nome": "Yaladai",
+   "r": "Estimulante que relaxa e concentra. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, os pontos de Força, atuais e máximos, sobem {2d4|2d6|2d8|2d10|2d12}. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, caem {2d4|2d6|2d8|2d10|2d12}. No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "karrak": {
+   "nome": "Karrak",
+   "r": "Analgésico poderoso. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes e salvaguardas de CON e ganha {2d4|2d6|2d8|2d10|2d12} PV temporários no começo de cada turno. Depois, salvaguarda de SAB CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles e tem os PV, atuais e máximos, reduzidos em {2d4|2d6|2d8|2d10|2d12} (mínimo 1 no máximo). No fim, salvaguarda de CON CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "tihaar": {
+   "nome": "Tihaar",
+   "r": "Destilado mandaloriano que queima a garganta. Com uma ação, aplica numa criatura a até 1,5 m: por {1 minuto|10 minutos|10 minutos|1 hora|1 hora}, ela soma {1d4|1d6|1d8|1d10|1d12} aos testes e salvaguardas de CON e ganha {2d4|2d6|2d8|2d10|2d12} PV temporários no começo de cada turno. Depois, salvaguarda de CON CD {16|18|20|22|24} ou, por {1 hora|1 hora|4 horas|4 horas|8 horas}, subtrai {1d4|1d6|1d8|1d10|1d12} deles e tem os PV, atuais e máximos, reduzidos em {2d4|2d6|2d8|2d10|2d12} (mínimo 1 no máximo). No fim, salvaguarda de SAB CD {16|18|20|22|24} para não ficar viciada."
+  },
+  "slug_cartridge": {
+   "nome": "Cartucho de projéteis",
+   "r": "Munição de armas de projéteis: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}, somado ao da arma, até ser gasta."
+  },
+  "power_cell": {
+   "nome": "Célula de energia",
+   "r": "Munição de blasters de energia: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}, somado ao da arma, até ser gasta."
+  },
+  "power_generator": {
+   "nome": "Gerador de energia",
+   "r": "Alimenta o canhão blaster: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}, somado ao da arma, até ser gasto."
+  },
+  "dart": {
+   "nome": "Dardo",
+   "r": "Munição do lançador de pulso, com 1d6 de dano cinético: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}, somado ao da arma, até ser gasta."
+  },
+  "corrosive_cartridge": {
+   "nome": "Cartucho corrosivo",
+   "r": "Munição de armas de projéteis: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de CON CD {16|18|20|22|24}: {1d8|1d8|1d8|1d10|1d12} de dano ácido, metade se passar. Quem cair a 0 PV por isso faz salvaguarda de CON CD 13 ou é desintegrado: morre na hora, vira pó e não pode ser revivido."
+  },
+  "electrifying_cartridge": {
+   "nome": "Cartucho eletrizante",
+   "r": "Munição de armas de projéteis: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de DES CD {16|18|20|22|24}: {1d4|1d4|1d4|1d6|1d8} de dano elétrico e fica chocado até o fim do próximo turno dele; se passar, só metade do dano."
+  },
+  "gas_cartridge": {
+   "nome": "Cartucho de gás",
+   "r": "Munição de armas de projéteis: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de CON CD {16|18|20|22|24}: {1d6|1d6|1d6|1d8|1d10} de dano venenoso e fica envenenado até o começo do próximo turno dele; se passar, só metade do dano."
+  },
+  "deafening_dart": {
+   "nome": "Dardo ensurdecedor",
+   "r": "Munição do lançador de pulso, com 1d6 de dano cinético: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de CON CD {16|18|20|22|24} ou sofre {1d4|1d4|1d4|1d6|1d8} de dano sônico e fica surdo por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "electrifying_dart": {
+   "nome": "Dardo eletrizante",
+   "r": "Munição do lançador de pulso, com 1d6 de dano cinético: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de DES CD {16|18|20|22|24} ou sofre {1d4|1d4|1d4|1d6|1d8} de dano elétrico e fica chocado por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "panic_dart": {
+   "nome": "Dardo de pânico",
+   "r": "Munição do lançador de pulso, com 1d6 de dano cinético: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de SAB CD {16|18|20|22|24} ou sofre {1d4|1d4|1d4|1d6|1d8} de dano psíquico e fica amedrontado por você por 1 minuto. Repete a salvaguarda no começo de cada turno para encerrar."
+  },
+  "cryo_cell": {
+   "nome": "Célula criogênica",
+   "r": "Munição de blasters de energia, que passam a causar dano de frio: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de CON CD {16|18|20|22|24}: {1d4|1d4|1d4|1d6|1d8} de dano de frio e 1 nível de lento até o fim do próximo turno dele; se passar, só metade do dano. Quem cair a 0 PV por isso fica congelado em carbonita por 1 hora."
+  },
+  "deafening_cell": {
+   "nome": "Célula ensurdecedora",
+   "r": "Munição de blasters de energia, que passam a causar dano sônico: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O alvo acertado faz salvaguarda de CON CD {16|18|20|22|24}: {1d6|1d6|1d6|1d8|1d10} de dano sônico e fica surdo até o começo do seu próximo turno; se passar, só metade do dano."
+  },
+  "incendiary_cell": {
+   "nome": "Célula incendiária",
+   "r": "Munição de blasters de energia, que passam a causar dano de fogo: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, até a munição ser gasta. O acerto incendeia 1,5 m de chão sob o alvo por 1 minuto: quem entra ou começa o turno ali faz salvaguarda de DES CD {16|18|20|22|24} (constructos com desvantagem), {1d8|1d8|1d8|1d10|1d12} de dano de fogo, metade se passar."
+  },
+  "oscillation_calibrator": {
+   "nome": "Calibrador de oscilação",
+   "r": "Com uma ação, aplica em uma vibroarma ou par de faixas de luta a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo."
+  },
+  "deafening_calibrator": {
+   "nome": "Calibrador ensurdecedor",
+   "r": "Com uma ação, aplica em uma vibroarma ou par de faixas de luta a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo. Ela também ganha a propriedade sonora {14|15|16|17|18}; se já tiver, o número {sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}."
+  },
+  "electrifying_calibrator": {
+   "nome": "Calibrador eletrizante",
+   "r": "Com uma ação, aplica em uma vibroarma ou par de faixas de luta a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo. Ela também ganha a propriedade chocante {14|15|16|17|18}; se já tiver, o número {sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}."
+  },
+  "panic_calibrator": {
+   "nome": "Calibrador de pânico",
+   "r": "Com uma ação, aplica em uma vibroarma ou par de faixas de luta a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo. Ela também ganha a propriedade neural {14|15|16|17|18}; se já tiver, o número {sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}."
+  },
+  "flux_collimator": {
+   "nome": "Colimador de fluxo",
+   "r": "Com uma ação, aplica em uma arma de luz a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo."
+  },
+  "deafening_collimator": {
+   "nome": "Colimador ensurdecedor",
+   "r": "Com uma ação, aplica em uma arma de luz a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo. Ela também ganha a propriedade sonora {14|15|16|17|18}; se já tiver, o número {sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}."
+  },
+  "electrifying_collimator": {
+   "nome": "Colimador eletrizante",
+   "r": "Com uma ação, aplica em uma arma de luz a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo. Ela também ganha a propriedade chocante {14|15|16|17|18}; se já tiver, o número {sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}."
+  },
+  "panic_collimator": {
+   "nome": "Colimador de pânico",
+   "r": "Com uma ação, aplica em uma arma de luz a até 1,5 m: {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano} por 1 minuto, somado ao da arma, que conta como aprimorada nesse tempo. Ela também ganha a propriedade neural {14|15|16|17|18}; se já tiver, o número {sobe 2, até 18|sobe 3, até 18|sobe 4, até 18|sobe 5, até 18|vai a 18}."
+  },
+  "flechette_clip_fragmentation": {
+   "nome": "Pente de flechetes de fragmentação",
+   "r": "Munição do lançador de pulso: três rajadas em linha de 4,5 × 1,5 m ou uma em linha de 13,5 × 1,5 m. Salvaguarda de DES CD {16|18|20|22|24}: {2d10|3d10|4d10|5d10|6d10} de dano cinético, metade se passar. Sem proficiência no lançador, rola o dano duas vezes e fica com o menor."
+  },
+  "flechette_clip_ion": {
+   "nome": "Pente de flechetes de íon",
+   "r": "Munição do lançador de pulso: três rajadas em linha de 4,5 × 1,5 m ou uma em linha de 13,5 × 1,5 m. Salvaguarda de DES CD {16|18|20|22|24}: {2d6|3d6|4d6|5d6|6d6} de dano de íon, metade se passar. Aparelhos eletrônicos soltos na área desligam até serem reiniciados. Sem proficiência no lançador, rola o dano duas vezes e fica com o menor."
+  },
+  "flechette_clip_plasma": {
+   "nome": "Pente de flechetes de plasma",
+   "r": "Munição do lançador de pulso: três rajadas em linha de 4,5 × 1,5 m ou uma em linha de 13,5 × 1,5 m. Salvaguarda de DES CD {16|18|20|22|24}: {2d10|3d10|4d10|5d10|6d10} de dano de energia, metade se passar. Sem proficiência no lançador, rola o dano duas vezes e fica com o menor."
+  },
+  "flechette_mag_fragmentation": {
+   "nome": "Tambor de flechetes de fragmentação",
+   "r": "Munição do canhão de flechetes: três rajadas em linha de 4,5 × 1,5 m ou uma em linha de 13,5 × 1,5 m. Salvaguarda de DES CD {16|18|20|22|24}: {3d10|4d10|5d10|6d10|7d10} de dano cinético, metade se passar."
+  },
+  "flechette_mag_ion": {
+   "nome": "Tambor de flechetes de íon",
+   "r": "Munição do canhão de flechetes: três rajadas em linha de 4,5 × 1,5 m ou uma em linha de 13,5 × 1,5 m. Salvaguarda de DES CD {16|18|20|22|24}: {3d6|4d6|5d6|6d6|7d6} de dano de íon, metade se passar. Aparelhos eletrônicos soltos na área desligam até serem reiniciados."
+  },
+  "flechette_mag_plasma": {
+   "nome": "Tambor de flechetes de plasma",
+   "r": "Munição do canhão de flechetes: três rajadas em linha de 4,5 × 1,5 m ou uma em linha de 13,5 × 1,5 m. Salvaguarda de DES CD {16|18|20|22|24}: {3d10|4d10|5d10|6d10|7d10} de dano de energia, metade se passar."
+  },
+  "projector_canister_corrosive": {
+   "nome": "Cilindro projetor corrosivo",
+   "r": "Munição do lançador de pulso: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso). Salvaguarda de CON CD {16|18|20|22|24}: {2d6|3d6|4d6|5d6|6d6} de dano ácido e desvantagem no primeiro ataque antes do fim do próximo turno; se passar, só metade do dano. Quem cair a 0 PV por isso faz salvaguarda de CON CD 13 ou é desintegrado: morre na hora, vira pó e não pode ser revivido. Sem proficiência no lançador, rola o dano duas vezes e fica com o menor."
+  },
+  "projector_canister_cryo": {
+   "nome": "Cilindro projetor criogênico",
+   "r": "Munição do lançador de pulso: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso). Salvaguarda de CON CD {16|18|20|22|24}: {2d4|3d4|4d4|5d4|6d4} de dano de frio e 1 nível de lento até o fim do seu próximo turno; se passar, só metade do dano. Quem cair a 0 PV por isso fica congelado em carbonita por 1 hora. Sem proficiência no lançador, rola o dano duas vezes e fica com o menor."
+  },
+  "projector_canister_incendiary": {
+   "nome": "Cilindro projetor incendiário",
+   "r": "Munição do lançador de pulso: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso). Chamas que contornam cantos e incendeiam objetos soltos: salvaguarda de DES CD {16|18|20|22|24}, {2d8|3d8|4d8|5d8|6d8} de dano de fogo, metade se passar. Sem proficiência no lançador, rola o dano duas vezes e fica com o menor."
+  },
+  "projector_tank_corrosive": {
+   "nome": "Tanque projetor corrosivo",
+   "r": "Munição do projetor de vapor: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso). Salvaguarda de CON CD {16|18|20|22|24}: 2d6 de dano ácido e desvantagem no primeiro ataque antes do fim do próximo turno; se passar, só metade do dano. Quem cair a 0 PV por isso faz salvaguarda de CON CD 13 ou é desintegrado: morre na hora, vira pó e não pode ser revivido."
+  },
+  "projector_tank_cryo": {
+   "nome": "Tanque projetor criogênico",
+   "r": "Munição do projetor de vapor: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso). Salvaguarda de CON CD {16|18|20|22|24}: {3d4|4d4|5d4|6d4|7d4} de dano de frio e 1 nível de lento até o fim do seu próximo turno; se passar, só metade do dano. Quem cair a 0 PV por isso fica congelado em carbonita por 1 hora."
+  },
+  "projector_tank_incendiary": {
+   "nome": "Tanque projetor incendiário",
+   "r": "Munição do projetor de vapor: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso). Chamas que contornam cantos e incendeiam objetos soltos: salvaguarda de DES CD {16|18|20|22|24}, {3d8|4d8|5d8|6d8|7d8} de dano de fogo, metade se passar."
+  },
+  "missile_fragmentation": {
+   "nome": "Míssil de fragmentação",
+   "r": "Munição do lançador de pulso: {+1|+2|+3|+3|+3} no ataque, somado ao da arma, e {1d6|1d6|1d6|2d6|3d6} de dano cinético ao acertar. Acertando ou não, explode: o alvo e quem estiver a até 1,5 m fazem salvaguarda de DES CD {16|18|20|22|24}, {2d10|3d10|4d10|5d10|6d10} de dano cinético, metade se passar."
+  },
+  "missile_ion": {
+   "nome": "Míssil de íon",
+   "r": "Munição do lançador de pulso: {+1|+2|+3|+3|+3} no ataque, somado ao da arma, e {1d6|1d6|1d6|2d6|3d6} de dano cinético ao acertar. Acertando ou não, explode: o alvo e quem estiver a até 1,5 m fazem salvaguarda de DES CD {16|18|20|22|24}, {2d6|3d6|4d6|5d6|6d6} de dano de íon, metade se passar. Aparelhos eletrônicos soltos na área desligam até serem reiniciados."
+  },
+  "missile_incendiary": {
+   "nome": "Míssil incendiário",
+   "r": "Munição do lançador de pulso: {+1|+2|+3|+3|+3} no ataque, somado ao da arma, e {1d6|1d6|1d6|2d6|3d6} de dano cinético ao acertar. Acertando ou não, explode, incendiando o chão num raio de 4,5 m por 1 minuto. Quem entra ou começa o turno ali faz salvaguarda de DES CD {16|18|20|22|24} (constructos com desvantagem): {2d8|3d8|4d8|5d8|6d8} de dano de fogo, metade se passar."
+  },
+  "rocket_fragmentation": {
+   "nome": "Foguete de fragmentação",
+   "r": "Munição do lança-foguetes: {+1|+2|+3|+3|+3} no ataque, somado ao da arma, e {2d6|2d6|2d6|3d6|4d6} de dano cinético ao acertar. Acertando ou não, explode: o alvo e quem estiver a até 4,5 m fazem salvaguarda de DES CD {16|18|20|22|24}, {4d10|6d10|8d10|10d10|12d10} de dano cinético, metade se passar."
+  },
+  "rocket_ion": {
+   "nome": "Foguete de íon",
+   "r": "Munição do lança-foguetes: {+1|+2|+3|+3|+3} no ataque, somado ao da arma, e {2d6|2d6|2d6|3d6|4d6} de dano cinético ao acertar. Acertando ou não, explode: o alvo e quem estiver a até 4,5 m fazem salvaguarda de DES CD {16|18|20|22|24}, {4d6|6d6|8d6|10d6|12d6} de dano de íon, metade se passar. Aparelhos eletrônicos soltos na área desligam até serem reiniciados."
+  },
+  "rocket_incendiary": {
+   "nome": "Foguete incendiário",
+   "r": "Munição do lança-foguetes: {+1|+2|+3|+3|+3} no ataque, somado ao da arma, e {2d6|2d6|2d6|3d6|4d6} de dano cinético ao acertar. Acertando ou não, explode, incendiando o chão num raio de 4,5 m por 1 minuto. Quem entra ou começa o turno ali faz salvaguarda de DES CD {16|18|20|22|24} (constructos com desvantagem): {4d8|6d8|8d8|10d8|12d8} de dano de fogo, metade se passar."
+  },
+  "torpedo_fragmentation": {
+   "nome": "Torpedo de fragmentação",
+   "r": "Munição do lança-torpedos: {+1|+2|+3|+3|+3} no ataque, somado ao da arma, e {20d6|20d8|20d10|20d12|20d20} de dano cinético ao acertar."
+  },
+  "torpedo_plasma": {
+   "nome": "Torpedo de plasma",
+   "r": "Munição do lança-torpedos: {+1|+2|+3|+3|+3} no ataque e no dano, somado ao da arma, e {20d6|20d8|20d10|20d12|20d20} de dano de energia ao acertar."
+  },
+  "snare": {
+   "nome": "Laço",
+   "r": "Munição do lançador de pulso. Uma criatura Média ou menor acertada fica contida até se soltar (não afeta as sem forma nem as maiores que isso). Ela, ou alguém ao alcance, usa a ação num teste de FOR ou DES (à escolha dela) CD {14|16|16|18|18} para soltar. Tem CA {11|12|13|14|15} e {10|15|20|25|30} PV, só sofre dano de armas corpo a corpo e resiste ao das que não são aprimoradas."
+  },
+  "bolas": {
+   "nome": "Boleadeira",
+   "r": "Uma criatura Grande ou menor acertada fica contida até se soltar (não afeta as sem forma nem as maiores que isso). Ela, ou alguém ao alcance, usa a ação num teste de DES CD {14|15|16|17|18} para soltar. Tem CA {11|12|13|14|15} e {10|15|20|25|30} PV, só sofre dano de armas corpo a corpo e resiste ao das que não são aprimoradas. Não pode atacar de novo enquanto prende alguém; ataques corpo a corpo com ela têm desvantagem."
+  },
+  "net": {
+   "nome": "Rede",
+   "r": "Uma criatura Grande ou menor acertada fica contida até se soltar (não afeta as sem forma nem as maiores que isso). Ela, ou alguém ao alcance, usa a ação num teste de FOR CD {14|15|16|17|18} para soltar. Tem CA {11|12|13|14|15} e {10|15|20|25|30} PV, só sofre dano de armas corpo a corpo e resiste ao das que não são aprimoradas. Não pode atacar de novo enquanto prende alguém."
+  },
+  "charge_fragmentation": {
+   "nome": "Carga de demolição de fragmentação",
+   "r": "Instala em 1 minuto; dispara em 6 segundos ou por detonador remoto, num cone de 4,5 m: salvaguarda de DES CD {16|18|20|22|24}, {20d6|20d8|20d10|20d12|20d20} de dano cinético, metade se passar. Objetos e uma criatura com a carga presa nela têm desvantagem; o objeto em que ela está presa falha sempre."
+  },
+  "charge_plasma": {
+   "nome": "Carga de demolição de plasma",
+   "r": "Instala em 1 minuto; dispara em 6 segundos ou por detonador remoto, num cone de 4,5 m: salvaguarda de DES CD {16|18|20|22|24}, {20d6|20d8|20d10|20d12|20d20} de dano de energia, metade se passar. Objetos e uma criatura com a carga presa nela têm desvantagem; o objeto em que ela está presa falha sempre."
+  },
+  "grenade_corrosive": {
+   "nome": "Granada corrosiva",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de CON CD {16|18|20|22|24}: {4d8|6d8|8d8|10d8|12d8} de dano ácido, metade se passar. Quem cair a 0 PV por isso faz salvaguarda de CON CD 13 ou é desintegrado: morre na hora, vira pó e não pode ser revivido."
+  },
+  "grenade_cryo": {
+   "nome": "Granada criogênica",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de CON CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano de frio, metade se passar. Se falhar, ganha também 1 nível de lento por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "grenade_deafening": {
+   "nome": "Granada ensurdecedora",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de CON CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano sônico, metade se passar. Se falhar, fica também surdo por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "grenade_electrifying": {
+   "nome": "Granada eletrizante",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano elétrico, metade se passar. Se falhar, fica também chocado por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "grenade_fragmentation": {
+   "nome": "Granada de fragmentação",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d10|6d10|8d10|10d10|12d10} de dano cinético, metade se passar."
+  },
+  "grenade_panic": {
+   "nome": "Granada de pânico",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de SAB CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano psíquico, metade se passar. Se falhar, fica também amedrontado por você por 1 minuto. Repete a salvaguarda no começo de cada turno para encerrar."
+  },
+  "grenade_ion": {
+   "nome": "Granada de íon",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano de íon, metade se passar. Aparelhos eletrônicos soltos na área desligam até serem reiniciados."
+  },
+  "grenade_plasma": {
+   "nome": "Granada de plasma",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d10|6d10|8d10|10d10|12d10} de dano de energia, metade se passar."
+  },
+  "grenade_flash": {
+   "nome": "Granada de clarão",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de CON CD {16|18|20|22|24} ou fica cego por 1 minuto. Repete a salvaguarda no começo de cada turno para encerrar."
+  },
+  "grenade_stun": {
+   "nome": "Granada atordoante",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Quem estiver a até 3 m faz salvaguarda de CON CD {16|18|20|22|24} ou fica atordoado até o fim do próximo turno e inconsciente por 1 minuto, até sofrer dano ou alguém gastar a ação para acordá-lo. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "grenade_gas": {
+   "nome": "Granada de gás",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Enche um raio de 3 m de névoa por 1 minuto (área muito obscurecida, que um vento de 16 km/h dispersa). Quem entra ou começa o turno ali faz salvaguarda de CON CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano venenoso, metade se passar; se falhar, fica envenenado enquanto estiver na névoa. Droides, constructos e quem usa proteção adequada são imunes."
+  },
+  "grenade_incendiary": {
+   "nome": "Granada incendiária",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Incendeia o chão num raio de 3 m por 1 minuto, pegando fogo em objetos soltos. Quem entra ou começa o turno ali faz salvaguarda de DES CD {16|18|20|22|24}: {4d8|6d8|8d8|10d8|12d8} de dano de fogo, metade se passar."
+  },
+  "mine_corrosive": {
+   "nome": "Mina corrosiva",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de CON CD {16|18|20|22|24}: {4d8|6d8|8d8|10d8|12d8} de dano ácido, metade se passar. Quem cair a 0 PV por isso faz salvaguarda de CON CD 13 ou é desintegrado: morre na hora, vira pó e não pode ser revivido."
+  },
+  "mine_cryo": {
+   "nome": "Mina criogênica",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de CON CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano de frio, metade se passar. Se falhar, ganha também 1 nível de lento por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "mine_deafening": {
+   "nome": "Mina ensurdecedora",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de CON CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano sônico, metade se passar. Se falhar, fica também surdo por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "mine_electrifying": {
+   "nome": "Mina eletrizante",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano elétrico, metade se passar. Se falhar, fica também chocado por 1 minuto. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "mine_fragmentation": {
+   "nome": "Mina de fragmentação",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d10|6d10|8d10|10d10|12d10} de dano cinético, metade se passar."
+  },
+  "mine_panic": {
+   "nome": "Mina de pânico",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de SAB CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano psíquico, metade se passar. Se falhar, fica também amedrontado por você por 1 minuto. Repete a salvaguarda no começo de cada turno para encerrar."
+  },
+  "mine_ion": {
+   "nome": "Mina de íon",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano de íon, metade se passar. Aparelhos eletrônicos soltos na área desligam até serem reiniciados."
+  },
+  "mine_plasma": {
+   "nome": "Mina de plasma",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d10|6d10|8d10|10d10|12d10} de dano de energia, metade se passar."
+  },
+  "mine_flash": {
+   "nome": "Mina de clarão",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de CON CD {16|18|20|22|24} ou fica cego por 1 minuto. Repete a salvaguarda no começo de cada turno para encerrar."
+  },
+  "mine_stun": {
+   "nome": "Mina atordoante",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Quem estiver a até 4,5 m faz salvaguarda de CON CD {16|18|20|22|24} ou fica atordoado até o fim do próximo turno e inconsciente por 1 minuto, até sofrer dano ou alguém gastar a ação para acordá-lo. Repete a salvaguarda no fim de cada turno para encerrar."
+  },
+  "mine_gas": {
+   "nome": "Mina de gás",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Enche um raio de 4,5 m de névoa por 1 minuto (área muito obscurecida, que um vento de 16 km/h dispersa). Quem entra ou começa o turno ali faz salvaguarda de CON CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano venenoso, metade se passar; se falhar, fica envenenado enquanto estiver na névoa. Droides, constructos e quem usa proteção adequada são imunes."
+  },
+  "mine_incendiary": {
+   "nome": "Mina incendiária",
+   "r": "Com uma ação, arma numa superfície ao alcance; dispara por aproximação (até 4,5 m) ou detonador remoto, a partir do seu próximo turno. Incendeia o chão num raio de 4,5 m por 1 minuto, pegando fogo em objetos soltos. Quem entra ou começa o turno ali faz salvaguarda de DES CD {16|18|20|22|24}: 2d8 de dano de fogo, metade se passar."
+  },
+  "thermal_detonator": {
+   "nome": "Detonador térmico",
+   "r": "Com uma ação, arremessa a até 9 m + 1,5 m × mod. de FOR; explode no impacto ou na contagem 20 da iniciativa. Só quem ligou consegue desligar. Quem estiver a até 6 m faz salvaguarda de DES CD {16|18|20|22|24}: {4d6|6d6|8d6|10d6|12d6} de dano de fogo e {4d10|6d10|8d10|10d10|12d10} de dano cinético, metade se passar; se falhar, cai no chão."
+  },
+  "medpac": {
+   "nome": "Medpac",
+   "r": "Com uma ação, cura uma fera ou humanoide a até 1,5 m: rola {2|3|4|5|6} dados iguais ao Dado de Vida dela + mod. de CON (mínimo 1). Com Dados de Vida de tamanhos diferentes, usa o que ela mais tem."
+  },
+  "vitapac": {
+   "nome": "Vitapac",
+   "r": "Com uma ação, uma fera ou humanoide a até 1,5 m recupera {2|3|5|6|8|9} Dados de Vida gastos (sorteados, se forem de tamanhos diferentes)."
+  },
+  "repair_kit": {
+   "nome": "Kit de reparos",
+   "r": "Três usos. Com uma ação, gasta um uso num droide ou constructo a até 1,5 m: recupera {2|3|4|5|6} dados iguais ao Dado de Vida dele + mod. de CON (mínimo 1)."
+  },
+  "poison": {
+   "nome": "Veneno",
+   "r": "Com uma ação, cobre uma vibroarma, um cartucho de projéteis ou um dardo; dura 1 minuto. Quem for acertado faz salvaguarda de CON CD {16|18|20|22|24}: {4d4|6d4|8d4|10d4|12d4} de dano venenoso, metade se passar."
+  },
+  "computer_spike": {
+   "nome": "Pino de invasão",
+   "r": "Uso único: dá vantagem num teste de INT com o kit de slicer{|, e você ainda rola de novo um dos dados|, e você ainda rola de novo um ou os dois dados}. Pode decidir depois de ver o d20, mas antes do resultado."
+  },
+  "security_spike": {
+   "nome": "Pino de segurança",
+   "r": "Uso único: dá vantagem num teste de INT com o kit de segurança{|, e você ainda rola de novo um dos dados|, e você ainda rola de novo um ou os dois dados}. Pode decidir depois de ver o d20, mas antes do resultado."
+  },
+  "environmental_barrier": {
+   "nome": "Barreira ambiental",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: por 8 horas, uma barreira com {15|30|45|60|75|90} PV recebe no lugar dela o dano de um tipo, escolhido pelo mestre quando o item é criado (ácido, frio, fogo, energia da Força, elétrico, necrótico, venenoso, psíquico ou sônico). Quando a barreira chega a 0 PV, o que sobrar passa. Só vale uma por vez."
+  },
+  "physical_barrier": {
+   "nome": "Barreira física",
+   "r": "Com uma ação, aplica numa criatura a até 1,5 m: por 8 horas, uma barreira com {10|20|30|40|50|60} PV recebe no lugar dela o dano de um tipo, escolhido pelo mestre quando o item é criado (de energia, de íon ou cinético). Quando a barreira chega a 0 PV, o que sobrar passa. Só vale uma por vez."
+  },
+  "portable_teleporter": {
+   "nome": "Teletransportador portátil",
+   "r": "Com uma ação, abre dois portais ligados, um a até 1,5 m e outro num espaço livre que você veja a até {9|18|27|45|90|300} m, até o começo do seu próximo turno. Dá para ver através deles, e quem atravessa um (Médio ou menor) sai a até 1,5 m do outro."
+  },
+  "aratech_echo_belt": {
+   "nome": "Cinto de eco Aratech",
+   "r": "Com o campo ligado (uma ação para ligar ou desligar), testes de Percepção para ver você têm desvantagem e você tem vantagem em Furtividade para se esconder."
+  },
+  "aratech_sound_dampening_boots": {
+   "nome": "Botas silenciadoras Aratech",
+   "r": "Seus passos não fazem som em nenhuma superfície: vantagem em Furtividade que dependa de se mover em silêncio."
+  },
+  "baragwin_stealth_unit": {
+   "nome": "Unidade furtiva Baragwin",
+   "r": "Com uma ação, liga ou desliga um campo que deixa invisível você e o que carrega. A carga dura 2 horas, gastas em blocos de 1 minuto, e volta 1 hora a cada 12 horas sem uso."
+  },
+  "boots_of_bounding": {
+   "nome": "Botas de salto",
+   "r": "Pede 3 níveis de guerreiro. Guarda cargas iguais à metade do seu nível de guerreiro (arredondado para cima), que voltam num descanso longo. No seu turno, cada carga gasta permite saltar 3 m com os foguetes; ataques de oportunidade contra esse movimento têm desvantagem. 5º nível: no Surto de Ação, dobra o deslocamento e ganha voo até o fim do turno, e ataques de oportunidade contra você têm desvantagem. 11º: vantagem ao usar Indomável. 17º: uma vez por rodada, repete um ataque com arma que errou."
+  },
+  "cape_of_the_orator": {
+   "nome": "Capa do orador",
+   "r": "Pede 3 níveis de erudito. Guarda cargas iguais à metade do seu nível de erudito (arredondado para cima), que voltam num descanso longo. Gaste uma carga para rolar de novo o dado de superioridade e escolher o resultado. 5º nível: mantém dois alvos na Análise Crítica. 11º: a mesma ação bônus analisa duas criaturas. 17º: ganha uma terceira reação por rodada (uma só por turno)."
+  },
+  "circlet_of_persistence": {
+   "nome": "Diadema da persistência",
+   "r": "Pede 3 níveis de consular. Guarda cargas iguais à metade do seu nível de consular (arredondado para cima), que voltam num descanso longo. Pode usar cargas no lugar de pontos de Força na Conjuração Fortalecida. 5º nível: a Recuperação da Força soma os modificadores de SAB e de CAR. 11º: ignora os pré-requisitos dos poderes da Força de círculo menor que o seu máximo. 17º: soma o mod. de SAB ou CAR à salvaguarda de CON para manter a concentração num poder da Força."
+  },
+  "cowl_of_the_professional": {
+   "nome": "Capuz do profissional",
+   "r": "Pede 3 níveis de operativo. Guarda cargas iguais à metade do seu nível de operativo (arredondado para cima), que voltam num descanso longo. No Ataque Furtivo, gaste cargas para rolar de novo quantos dados quiser e ficar com o melhor. 5º nível: com o capuz erguido, ninguém vê o seu rosto sem luz forte ou visão verdadeira, e você resiste a todo dano até o fim do seu primeiro turno. 11º: a Esquiva Sobrenatural cria uma cópia ilusória, e o primeiro ataque contra você antes do seu próximo turno tem desvantagem. 17º: uma vez por descanso, passa numa salvaguarda de INT, SAB ou CAR em que falhou."
+  },
+  "gauntlets_of_the_warrior": {
+   "nome": "Manoplas do combatente",
+   "r": "Pede 3 níveis de guardião. Guarda cargas iguais à metade do seu nível de guardião (arredondado para cima), que voltam num descanso longo. Pode usar cargas no lugar de pontos de Força nos Golpes Fortalecidos pela Força. 5º nível: um dado desses golpes que sair menor que o mod. de SAB ou CAR vale o modificador. 11º: as auras crescem 3 m, e Causar Dano e Prestar Auxílio somam os dois modificadores. 17º: uma vez por turno, um dado desses golpes no máximo devolve um uso de Canalizar a Força."
+  },
+  "goggles_of_the_tinkerer": {
+   "nome": "Óculos do inventor",
+   "r": "Pede 3 níveis de engenheiro. Guarda cargas iguais à metade do seu nível de engenheiro (arredondado para cima), que voltam num descanso longo. Uma vez por turno, gaste 1 carga para rolar duas vezes a Aptidão Potente e somar. 5º nível: pode dar a Aptidão Potente a si mesmo e ganha 1 espaço de modificação. 11º: soma metade da proficiência aos testes com ferramentas que ainda não a usam e ganha o segundo espaço. 17º: pode conceder um d4 sem gastar uso da Aptidão Potente e ganha o terceiro espaço."
+  },
+  "mantle_of_the_anomic": {
+   "nome": "Manto do anômico",
+   "r": "Pede 3 níveis de sentinela. Guarda cargas iguais à metade do seu nível de sentinela (arredondado para cima), que voltam num descanso longo. Pode usar cargas no lugar de pontos de Força no Corpo Fortalecido pela Força. 5º nível: usa duas opções dele por acerto. 11º: usa cada opção duas vezes por turno (uma por acerto). 17º: a Evasão Iluminada vale para qualquer salvaguarda."
+  },
+  "necklace_of_determination": {
+   "nome": "Colar da determinação",
+   "r": "Pede 3 níveis de monge. Guarda cargas iguais à metade do seu nível de monge (arredondado para cima), que voltam num descanso longo. Pode gastar uma carga no lugar de um ponto de foco. 5º nível: a Queda Lenta reduz dez vezes o nível de monge. 11º: Desviar Projéteis soma também o mod. de SAB ou CAR (mínimo 1). 17º: soma metade do mod. de DES à CD e ao ataque de foco."
+  },
+  "pauldron_of_retribution": {
+   "nome": "Ombreira da retaliação",
+   "r": "Pede 3 níveis de berserker. Guarda cargas iguais à metade do seu nível de berserker (arredondado para cima), que voltam num descanso longo. Em fúria, gaste uma carga para dobrar o bônus de dano da Fúria num golpe. 5º nível: no Ataque Descuidado, a margem de crítico aumenta 1. 11º: uma vez por crítico, um dado de dano no máximo rola outro e soma. 17º: uma vez por descanso, passa numa salvaguarda de FOR, DES ou CON em que falhou."
+  },
+  "vambraces_of_the_outrider": {
+   "nome": "Braçais do cavaleiro errante",
+   "r": "Pede 3 níveis de batedor. Guarda cargas iguais à metade do seu nível de batedor (arredondado para cima), que voltam num descanso longo. Têm wristpad e lançador de pulso embutidos. Ao conjurar um poder de tecnologia de 1º círculo ou mais, cada carga reduz o custo em 1 (mínimo 1). 5º nível: mantém dois alvos na Presa do Caçador. 11º: vantagem e mod. de INT na concentração que o alvo dela provocar. 17º: ao errar um ataque de arma ou de tecnologia, causa o mod. do atributo em dano, e o da Presa do Caçador se for o alvo. O lançador ganha +1 de recarga em cada um desses níveis."
+  },
+  "boots_of_hiding": {
+   "nome": "Botas do esconderijo",
+   "r": "Testes de Sobrevivência para seguir seu rastro têm desvantagem. Com ação bônus, uma vez por descanso, você não deixa pegadas por 1 minuto e surgem rastros falsos em direções aleatórias, de até 90 m, por 8 horas (Investigação CD 14 revela)."
+  },
+  "cloak_chassis": {
+   "nome": "Chassi de capa",
+   "r": "Base que recebe modificações de vestimenta, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "pants_chassis": {
+   "nome": "Chassi de calça",
+   "r": "Base que recebe modificações de vestimenta, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "tunic_chassis": {
+   "nome": "Chassi de túnica",
+   "r": "Base que recebe modificações de vestimenta, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "handwraps_chassis": {
+   "nome": "Chassi de faixas de luta",
+   "r": "Base que recebe modificações de vibroarma, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "focus_generator_chassis": {
+   "nome": "Chassi de gerador de foco",
+   "r": "Base que recebe modificações de gerador de foco, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "armor_chassis": {
+   "nome": "Chassi de armadura",
+   "r": "Base que recebe modificações de armadura, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "shield_chassis": {
+   "nome": "Chassi de escudo",
+   "r": "Base que recebe modificações de armadura, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "wristpad_chassis": {
+   "nome": "Chassi de wristpad",
+   "r": "Base que recebe modificações de wristpad, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "blaster_chassis": {
+   "nome": "Chassi de blaster",
+   "r": "Base que recebe modificações de blaster, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "lightweapon_chassis": {
+   "nome": "Chassi de arma de luz",
+   "r": "Base que recebe modificações de arma de luz, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "vibroweapon_chassis": {
+   "nome": "Chassi de vibroarma",
+   "r": "Base que recebe modificações de vibroarma, de raridade {padrão|até premium|até protótipo|até avançada|até lendária|até artefato}{||, e um aprimoramento extra|, e um aprimoramento extra|, e dois aprimoramentos extras|, e dois aprimoramentos extras}."
+  },
+  "clothes_clandestine": {
+   "nome": "Roupas com bolsos secretos",
+   "r": "Têm {3|5|6|8|9} bolsos escondidos, de até 0,5 kg cada, que só se acham com Investigação CD {18|21|24|27|30}."
+  },
+  "strength_enhancer": {
+   "nome": "Cinto amplificador de força",
+   "r": "Cinto com articulações pneumáticas de apoio. Sua FOR passa a ser 21, se for menor.",
+   "fx": {
+    "set": {
+     "for": 21
+    }
+   }
+  },
+  "cns_strength_enhancer": {
+   "nome": "Cinto amplificador CNS",
+   "r": "Cinto com articulações pneumáticas e um microgerador repulsor. Sua FOR passa a ser 23, se for menor.",
+   "fx": {
+    "set": {
+     "for": 23
+    }
+   }
+  },
+  "gns_strength_enhancer": {
+   "nome": "Cinto amplificador GNS",
+   "r": "Cinto largo com vários microgeradores repulsores e atuadores reativos. Sua FOR passa a ser 25, se for menor.",
+   "fx": {
+    "set": {
+     "for": 25
+    }
+   }
+  },
+  "sith_strength_belt": {
+   "nome": "Cinto de força Sith",
+   "r": "Atuadores pesados de duraço que respondem aos reflexos de quem usa. Sua FOR passa a ser 27, se for menor.",
+   "fx": {
+    "set": {
+     "for": 27
+    }
+   }
+  },
+  "dominator_belt": {
+   "nome": "Cinto do dominador",
+   "r": "Mais arnês do que cinto: atuadores que movem cada membro do corpo. Sua FOR passa a ser 29, se for menor.",
+   "fx": {
+    "set": {
+     "for": 29
+    }
+   }
+  },
+  "mandalorian_shuk_orok": {
+   "nome": "Shuk'orok mandaloriano",
+   "r": "Manoplas que aumentam a força. Sua FOR passa a ser 21, se for menor. Com o Beskar'gam mandaloriano, não contam no limite de sintonia. Com ele e o capacete mandaloriano, você resiste a dano cinético e de energia de fontes que não são aprimoradas.",
+   "fx": {
+    "set": {
+     "for": 21
+    }
+   }
+  },
+  "reverse_engineered_crushgaunts": {
+   "nome": "Manoplas esmagadoras copiadas",
+   "r": "Imitação das shuk'orok mandalorianas. Sua FOR passa a ser 19, se for menor.",
+   "fx": {
+    "set": {
+     "for": 19
+    }
+   }
+  },
+  "beemon_cardio_regulator": {
+   "nome": "Cardiorregulador Beemon",
+   "r": "Gargantilha médica. Sua CON passa a ser 19, se for menor.",
+   "fx": {
+    "set": {
+     "con": 19
+    }
+   }
+  },
+  "darkvision_goggles": {
+   "nome": "Óculos de visão no escuro",
+   "r": "Dão visão no escuro de 18 m; se você já tem, o alcance aumenta 9 m."
+  },
+  "defel_mimicker": {
+   "nome": "Imitador Defel",
+   "r": "O cinto projeta a sua sombra ao lado de onde você está: ataques contra você têm desvantagem. Para de funcionar até o seu próximo turno quando você sofre dano, e enquanto estiver incapacitado, contido ou sem poder se mover."
+  },
+  "flightsuit": {
+   "nome": "Traje de voo",
+   "r": "Sem armadura, funciona como traje espacial e de mergulho."
+  },
+  "handwraps": {
+   "nome": "Faixas de luta",
+   "r": "Nos ataques desarmados: {+1 no dano|+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}."
+  },
+  "jedi_padawan_s_robe": {
+   "nome": "Manto de Padawan Jedi",
+   "r": "+1 na CA enquanto você o veste.",
+   "fx": {
+    "ca": 1
+   }
+  },
+  "jedi_knight_s_robe": {
+   "nome": "Manto de Cavaleiro Jedi",
+   "r": "+2 na CA enquanto você o veste.",
+   "fx": {
+    "ca": 2
+   }
+  },
+  "jedi_master_s_robe": {
+   "nome": "Manto de Mestre Jedi",
+   "r": "+3 na CA enquanto você o veste.",
+   "fx": {
+    "ca": 3
+   }
+  },
+  "sith_acolyte_s_robe": {
+   "nome": "Manto de Acólito Sith",
+   "r": "+1 no dano com armas e com poderes da Força."
+  },
+  "sith_warrior_s_robe": {
+   "nome": "Manto de Guerreiro Sith",
+   "r": "+2 no dano com armas e com poderes da Força."
+  },
+  "sith_lord_s_robe": {
+   "nome": "Manto de Lorde Sith",
+   "r": "+3 no dano com armas e com poderes da Força."
+  },
+  "jensaarai_cloak": {
+   "nome": "Manto Jensaarai",
+   "r": "Com o capuz erguido (ação bônus), pode tentar se esconder numa área só levemente obscurecida. Com a armadura Jensaarai, testes de Percepção para ver você têm desvantagem e você tem vantagem em Furtividade para se esconder. Com a armadura e o elmo, soma o mod. de SAB ou CAR às salvaguardas de DES contra dano de frio, energia, fogo, Força ou cinético."
+  },
+  "jensaarai_headgear": {
+   "nome": "Elmo Jensaarai",
+   "r": "Reduz o dano cinético e de energia de armas não aprimoradas em valor igual ao bônus de proficiência. Com a armadura Jensaarai, não conta no limite de sintonia. Com a armadura e o manto, reduz do mesmo jeito o dano de fogo, frio e Força."
+  },
+  "jensaarai_armor": {
+   "nome": "Armadura Jensaarai",
+   "r": "Armadura média de +1 na CA, que você usa como se fosse proficiente. Com o manto Jensaarai, fica adaptado ao calor e ao frio extremos e o bônus vira +2. Com o manto e o elmo, vira +3.",
+   "fx": {
+    "ca": 1
+   }
+  },
+  "mag_lock_boots": {
+   "nome": "Botas magnéticas",
+   "r": "Com ação bônus, liga ou desliga as travas: você anda com metade do deslocamento em qualquer superfície metálica, até no teto, e ignora a gravidade e o terreno difícil de destroços metálicos. Bateria de 1 hora, que volta num descanso longo."
+  },
+  "mandalorian_helmet": {
+   "nome": "Capacete mandaloriano",
+   "r": "Tem comunicador, gravador holográfico e visão no escuro de 18 m. Com o Beskar'gam mandaloriano, vantagem em Percepção visual a até 18 m. Com ele e as shuk'orok, vantagem em Investigação a até 1,5 m."
+  },
+  "mandalorian_beskar_gam": {
+   "nome": "Beskar'gam mandaloriano",
+   "r": "+1 na CA e 24 compartimentos para itens de menos de 1 kg. Com o capacete mandaloriano, você sobrevive no vácuo e em ambientes perigosos e o bônus vira +2. Com o capacete e as shuk'orok, vira +3.",
+   "fx": {
+    "ca": 1
+   }
+  },
+  "rocket_boots": {
+   "nome": "Botas-foguete",
+   "r": "Liga ou desliga com ação bônus: voo de {9|10,5|12|13,5|15} m por 1 minuto; recarregam numa fonte de energia ou com uma célula nova."
+  },
+  "slipstream_kickers": {
+   "nome": "Botas Slipstream",
+   "r": "Uma vez por descanso longo, com ação bônus, dão o efeito do poder Vantagem Tática por 1 minuto."
+  },
+  "wrist_mounted_grappling_hook": {
+   "nome": "Gancho de pulso",
+   "r": "Ataque à distância de alcance 9/18 m contra criatura, objeto ou superfície: 1d4 de dano cinético, e o gancho fica preso (uma ação e FOR CD 13 para tirar) por um cabo de 18 m. Com ação bônus, puxa você até o alvo ou, se ele for menor, o alvo até você. Soltar o cabo não custa ação; recolher e rearmar custa uma."
+  },
+  "focus_generator": {
+   "nome": "Gerador de foco",
+   "r": "Foco da Força: {+1|+2|+3} nos ataques dos poderes da Força conjurados com ele."
+  },
+  "wristpad": {
+   "nome": "Wristpad",
+   "r": "Foco de tecnologia: {+1|+2|+3} nos ataques dos poderes de tecnologia conjurados com ele."
+  },
+  "adapted_armor": {
+   "nome": "Armadura adaptada",
+   "r": "Resistência a um tipo de dano, escolhido ou sorteado pelo mestre no d10: ácido, frio, fogo, Força, íon, elétrico, necrótico, venenoso, psíquico ou sônico."
+  },
+  "armor": {
+   "nome": "Armadura aprimorada",
+   "r": "{+1|+2|+3|+3|+3} na CA enquanto a veste, somado à CA da armadura base{|||; todo dano que você sofre cai 1 (mínimo 1)|; todo dano que você sofre cai 2 (mínimo 1)}.",
+   "fx": [
+    {
+     "ca": 1
+    },
+    {
+     "ca": 2
+    },
+    {
+     "ca": 3
+    },
+    {
+     "ca": 3
+    },
+    {
+     "ca": 3
+    }
+   ]
+  },
+  "shield": {
+   "nome": "Escudo aprimorado",
+   "r": "{+1|+2|+3|+3|+3} na CA enquanto o empunha, somado ao do escudo base{|||; todo dano que você sofre cai 1 (mínimo 1)|; todo dano que você sofre cai 2 (mínimo 1)}.",
+   "fx": [
+    {
+     "ca": 1
+    },
+    {
+     "ca": 2
+    },
+    {
+     "ca": 3
+    },
+    {
+     "ca": 3
+    },
+    {
+     "ca": 3
+    }
+   ]
+  },
+  "matrix_armor": {
+   "nome": "Armadura de matrix",
+   "r": "Reforçada com o metal roxo dos cascos de nave: um crítico contra você vira acerto normal."
+  },
+  "orbalisk_armor": {
+   "nome": "Armadura de orbaliscos",
+   "r": "Pequenos parasitas que cobrem o corpo. Não pesa, dispensa proficiência e dá resistência a todo dano que não seja aprimorado. Amaldiçoada: só sai se os parasitas morrerem. A cada descanso longo, salvaguarda de SAB CD 15 (pode escolher falhar): se falhar, o Dado de Vida diminui um tamanho e a CA sobe 1; se passar, o contrário, sem passar do Dado de Vida da classe. Falhar com o Dado de Vida em d2 mata."
+  },
+  "reactive_ultrachrome_armor": {
+   "nome": "Armadura reativa de ultracromo",
+   "r": "Resistência a dano que não seja aprimorado. Uma vez por dia, com uma ação, fica imune a ele por 10 minutos."
+  },
+  "viir_agathys_s_armor": {
+   "nome": "Armadura de Viir Agathys",
+   "r": "Tem 3 cargas, que voltam num descanso longo. Com uma ação, gaste cargas para conjurar Blindagem Voltaica, 1 carga por círculo."
+  },
+  "verpine_auto_shielding_unit": {
+   "nome": "Autoescudo Verpine",
+   "r": "Com ação bônus, o gerador flutua no seu espaço por 1 minuto e protege como se você o empunhasse, com as mãos livres. Acaba com outra ação bônus ou se você ficar incapacitado."
+  },
+  "atmospheric_decanting_vessel": {
+   "nome": "Decantador atmosférico",
+   "r": "Jarra de 5,5 kg. Com uma ação, escolhe um líquido, e ela o produz (até 7,5 litros por minuto); só um tipo por dia: água potável (30 L), água parada (45 L), bebida fraca (15 L), bebida forte (3,8 L), tempero (7,5 L), lubrificante (1 L), ácido (240 ml) ou veneno básico (15 ml)."
+  },
+  "binders": {
+   "nome": "Algemas",
+   "r": "Com uma ação, prende uma criatura Pequena ou Média: salvaguarda de FOR ou DES CD {16|18|20|22|24} (com vantagem, se for hostil). Quebrar exige FOR CD {22|24|26|28|30}; escapar, DES CD {22|24|26|28|30}; abrir sem a chave, kit de segurança CD {18|21|24|27|30}. CA {11|12|13|14|15} e {30|45|60|75|90} PV."
+  },
+  "blueprint": {
+   "nome": "Projeto",
+   "r": "Planos para fabricar um item de raridade {padrão|premium|protótipo|avançada|lendária|artefato}. Em 1 hora de estudo (serve um descanso curto), teste de INT CD {10|14|18|22|26|30} com a ferramenta certa para aprender; se falhar, só tenta de novo em 24 horas."
+  },
+  "camtono": {
+   "nome": "Camtono",
+   "r": "Cofre portátil com chave para até {2,7|3,2|3,6|4,1|4,5} kg. Sem a chave, abri-lo exige kit de segurança CD {18|21|24|27|30}. CA {11|12|13|14|15} e {30|45|60|75|90} PV; quebrá-lo pode estragar o que está dentro."
+  },
+  "credit_chip": {
+   "nome": "Chip de crédito",
+   "r": "Cartão com um valor carregado ou ligado a uma conta. Abre com senha ou com kit de slicer CD {18|21|24|27|30}."
+  },
+  "datacron": {
+   "nome": "Datacron",
+   "r": "Guarda {um poder de tecnologia à vontade|um poder de tecnologia de 1º círculo|um poder de tecnologia de 3º círculo, ou vários que somem até 3|um poder de tecnologia de 5º círculo, ou vários que somem até 5|um poder de tecnologia de 7º círculo, ou vários que somem até 7|um poder de tecnologia de 9º círculo, ou vários que somem até 9}. Depois de mexer nele por {2|4|8|16|40|80} horas, quem conjura tecnologia e alcança o {1º|1º|3º|5º|7º|9º} círculo faz um teste de conjuração com proficiência, CD {10|14|18|22|26|30}: se passar, aprende o que há nele, sem contar no limite de poderes conhecidos; se falhar, tenta de novo em 24 horas."
+  },
+  "holocron": {
+   "nome": "Holocron",
+   "r": "Guarda {um poder da Força à vontade|um poder da Força de 1º círculo|um poder da Força de 3º círculo, ou vários que somem até 3|um poder da Força de 5º círculo, ou vários que somem até 5|um poder da Força de 7º círculo, ou vários que somem até 7|um poder da Força de 9º círculo, ou vários que somem até 9}. Depois de meditar com ele por {2|4|8|16|40|80} horas, quem conjura a Força e alcança o {1º|1º|3º|5º|7º|9º} círculo faz um teste de conjuração com proficiência, CD {10|14|18|22|26|30}: se passar, aprende o que há nele, sem contar no limite de poderes conhecidos (o teste segue o lado do poder, e só Remover Maldição o faz esquecer); se falhar, tenta de novo em 24 horas."
+  },
+  "jetpack": {
+   "nome": "Jetpack",
+   "r": "Liga ou desliga com ação bônus: voo de {12|15|18|21|24} m, 1 minuto por célula de energia (até {12|14|16|18|20} minutos)."
+  },
+  "rocketpack": {
+   "nome": "Rocketpack",
+   "r": "Jetpack com lança-foguetes. Liga ou desliga com ação bônus: voo de {9|10,5|12|13,5|15} m, 1 minuto por célula (até {6|7|8|9|10}). No lugar de um ataque à distância, dispara um foguete (alcance 30/120 m, 1 tiro, 1 minuto para recarregar) com {+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}; no alcance longo, quem está na explosão tem vantagem na salvaguarda."
+  },
+  "remote_detonator": {
+   "nome": "Detonador remoto",
+   "r": "Em 1 minuto, liga-se a até {4|6|8|10|12} minas a até 3 m. Com uma ação, detona todas elas a até {18|27|45|90|300} m."
+  },
+  "respiration_facilitator": {
+   "nome": "Facilitador de respiração",
+   "r": "Vantagem nas salvaguardas de CON contra poderes da Força. A voz sai mais grave, com som digital."
+  },
+  "restraining_bolt": {
+   "nome": "Trava de contenção",
+   "r": "Instala num droide em 1 minuto: ele faz salvaguarda de CON CD {16|18|20|22|24} (com vantagem, se for hostil); se passar, a trava queima. Instalada, a unidade de controle comanda o droide e o impede de agir contra o dono. Com ela desligada, ele age livre, mas não consegue tirar a trava."
+  },
+  "ring_of_force_storing": {
+   "nome": "Anel de armazenar a Força",
+   "r": "Guarda até {2|3|5|6|8|9} círculos de poderes da Força; quando achado, tem {1d3|1d4|1d6|1d7|1d9|1d10} - 1, à escolha do mestre. Qualquer criatura conjura nele um poder de 1º a {2º|3º|5º|6º|8º|9º} círculo tocando o anel; se não couber, o poder se perde. Quem usa o anel conjura os guardados, com a CD, o ataque e o atributo de quem os pôs ali, e o espaço fica livre."
+  },
+  "ring_of_tech_storing": {
+   "nome": "Anel de armazenar tecnologia",
+   "r": "Guarda até {2|3|5|6|8|9} círculos de poderes de tecnologia; quando achado, tem {1d3|1d4|1d6|1d7|1d9|1d10} - 1, à escolha do mestre. Qualquer criatura conjura nele um poder de 1º a {2º|3º|5º|6º|8º|9º} círculo tocando o anel; se não couber, o poder se perde. Quem usa o anel conjura os guardados, com a CD, o ataque e o atributo de quem os pôs ali, e o espaço fica livre."
+  },
+  "smugglepack": {
+   "nome": "Mochila de contrabandista",
+   "r": "Leva {6,4|5,9|5,4|5|4,5} kg no compartimento comum e {2,7|3,2|3,6|4,1|4,5} kg num escondido, que só se acha com Investigação CD {18|21|24|27|30}."
+  },
+  "taozin_amulet": {
+   "nome": "Amuleto de taozin",
+   "r": "Você não é detectado pela Força nem pode ser alvo de poderes que a percebem em alguém; o que mostraria a sua ligação com ela mostra só um brilho amarelado."
+  },
+  "tool": {
+   "nome": "Ferramenta aprimorada",
+   "r": "Sua proficiência com ela {sobe 1 degrau|sobe 2 degraus|sobe 3 degraus|sobe 4 degraus|sobe 5 degraus|vira grande maestria} (treinado, proficiente, especialista, maestria, alta maestria, grande maestria)."
+  },
+  "weapon": {
+   "nome": "Arma aprimorada",
+   "r": "{+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}, em qualquer arma. Na ficha, ponha o bônus na própria arma."
+  },
+  "ab_75_bo_rifle": {
+   "nome": "Bo-rifle AB-75",
+   "r": "+2 no ataque e no dano; no modo bastão, a CD da propriedade chocante é 15. Modelo da alta Guarda de Honra de Lasan. Na ficha, ponha o bônus na própria arma."
+  },
+  "j_19_bo_rifle": {
+   "nome": "Bo-rifle J-19",
+   "r": "+1 no ataque e no dano; no modo bastão, a CD da propriedade chocante é 14. Modelo mais novo, com baioneta. Na ficha, ponha o bônus na própria arma."
+  },
+  "charric_rifle": {
+   "nome": "Rifle Charric",
+   "r": "Arma chiss (rifle de precisão): +2 no ataque e no dano e propriedade desarmante. Quem tenta reduzir o dano do tiro (Desviar Projéteis, Reflexo do Sabre) rola a redução com desvantagem, e alvos de armadura pesada sofrem mais 1d8 de dano elétrico. Na ficha, ponha o bônus na própria arma."
+  },
+  "charric_pistol": {
+   "nome": "Pistola Charric",
+   "r": "Arma chiss (pistola blaster): +1 no ataque e no dano e propriedade desarmante. Quem tenta reduzir o dano do tiro (Desviar Projéteis, Reflexo do Sabre) rola a redução com desvantagem, e alvos de armadura pesada sofrem mais 1d6 de dano elétrico. Na ficha, ponha o bônus na própria arma."
+  },
+  "flashy": {
+   "nome": "Flashy",
+   "r": "Pistola pesada SSK do mercenário Corso Riggs: o primeiro acerto de cada rodada numa criatura causa mais 1d4 de dano."
+  },
+  "sparkles": {
+   "nome": "Sparkles",
+   "r": "Pistola leve CS-14 de Corso Riggs: num 20 no ataque, ou ao acertar no seu primeiro turno quem ainda não agiu, causa mais 1d4 de dano de energia."
+  },
+  "torchy": {
+   "nome": "Torchy",
+   "r": "Pistola blaster ALT-25 de Corso Riggs: +1 no ataque e no dano, e mais 1d4 de dano de energia por categoria de tamanho que o alvo tiver acima da sua (até 3d4). Na ficha, ponha o bônus na própria arma."
+  },
+  "hewey": {
+   "nome": "Hewey",
+   "r": "Vibrolâmina N-30 de Corso Riggs: +1 no ataque e no dano. Tem 6 cargas (1d6 voltam num descanso longo): uma vez por turno, ao acertar, gaste uma para causar mais 1d8 de dano cinético. Na ficha, ponha o bônus na própria arma."
+  },
+  "grenade_launcher": {
+   "nome": "Lança-granadas aprimorado",
+   "r": "{+1 na CD e no dano|+2 na CD e no dano|+3 na CD e no dano|+3 na CD e mais um dado de dano|+3 na CD e mais dois dados de dano} das granadas disparadas. No alcance longo, ou sem a FOR mínima, quem está na explosão tem vantagem na salvaguarda; sem proficiência, rola o dano duas vezes e fica com o menor."
+  },
+  "shoulder_cannon": {
+   "nome": "Canhão de ombro aprimorado",
+   "r": "{+1 no ataque e no dano|+2 no ataque e no dano|+3 no ataque e no dano|+3 no ataque e mais 1d8 de dano|+3 no ataque e mais 1d10 de dano}, e propriedade inteligente ({16/+2|17/+3|18/+4|19/+5|20/+6}). Não ocupa as mãos e dá vantagem em testes e salvaguardas de FOR para não ser desarmado dele. Na ficha, ponha o bônus na própria arma."
+  },
+  "torpedo_launcher": {
+   "nome": "Lança-torpedos aprimorado",
+   "r": "{+1|+2|+3} no ataque, e os dados de dano dos torpedos sobem {1 passo|2 passos|3 passos} (d4, d6, d8, d10, d12, d20); cada passo acima do d20 soma cinco dados. Na ficha, ponha o bônus na própria arma."
+  },
+  "xerrol_nightstinger_rifle": {
+   "nome": "Rifle Nightstinger Xerrol",
+   "r": "Dispara tiros invisíveis: +1 no dano e vantagem na Furtividade para continuar escondido depois de atirar. Na ficha, ponha o bônus na própria arma."
+  },
+  "darksaber": {
+   "nome": "Sabre Negro",
+   "r": "Sabre de luz marcial de lâmina preta, criado por Tarre Vizsla: +3 no ataque e no dano, e ignora resistência a dano de energia. Num 20 no ataque, corta uma cabeça do alvo, que morre se não viver sem ela. Quem é imune a dano de energia, não tem ou não precisa de cabeça, tem ações lendárias ou é grande demais sofre mais 6d6 de dano de energia no lugar disso. Na ficha, ponha o bônus na própria arma."
+  },
+  "shotgun_axe": {
+   "nome": "Escopeta-machado",
+   "r": "Escopeta com +1 no dano e um machado preso nela: serve para ataques corpo a corpo de 1d8 de dano cinético, com proficiência, e o mesmo como arma improvisada. Na ficha, ponha o bônus na própria arma."
+  },
+  "inquisitor_saber": {
+   "nome": "Sabre de Inquisidor",
+   "r": "Só para sabres duplos: +1 no ataque e no dano. Com ação bônus, gira as lâminas: troca esse bônus por +1 na CA e voo de 9 m. Se sofrer dano voando, faz um teste de concentração ou cai. Na ficha, ponha o bônus na própria arma."
+  }
+ },
+ "graus": {
+  "Basic": "simples",
+  "Fine": "de qualidade",
+  "Improved": "notável",
+  "Superior": "superior",
+  "Exceptional": "excepcional",
+  "Champion": "de campeão",
+  "Average": "comum",
+  "Major": "forte",
+  "Deadly": "mortal",
+  "Lethal": "letal",
+  "Devastating": "arrasante",
+  "Standard": "padrão",
+  "Premium": "premium",
+  "Prototype": "protótipo",
+  "Advanced": "de ponta",
+  "Legendary": "de lenda",
+  "Artifact": "artefato",
+  "Uncut": "sem mistura",
+  "High Quality": "alta qualidade",
+  "Potent": "potente",
+  "Pure": "pureza total",
+  "Matured": "maturação curta",
+  "Aged": "maturação longa",
+  "Reserve": "reserva",
+  "Special": "especial",
+  "Novice": "de noviço",
+  "Apprentice": "de aprendiz",
+  "Journeyman": "de iniciado",
+  "Adept": "de adepto",
+  "Master": "de mestre",
+  "Ancient": "ancestral"
+ }
+}

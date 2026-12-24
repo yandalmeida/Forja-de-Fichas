@@ -280,6 +280,28 @@ function swRegistraEquipamento(S) {
   for (const [chave, it] of Object.entries(E.ITENS)) {
     TALENTOS_E_ITENS.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: pacoteSw(it), kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
   }
+  swRegistraAprimorados(E.APRIMORADOS);
+}
+/* Itens aprimorados: o catálogo tem uma família por item (granada criogênica) com os graus dela (comum, forte, mortal...).
+   Cada grau vira um item da ficha, 'sw5e_ap_<família>_<raridade>'. No texto, {a|b|c} é o valor de cada grau. */
+const SW_RARIDADES = ['padrão', 'premium', 'protótipo', 'avançado', 'lendário', 'artefato'];
+const swTextoDoGrau = (texto, grau) => String(texto || '').replace(/\{([^}]*)\}/g, (tudo, valores) => valores.split('|')[grau]);
+function swRegistraAprimorados(familias) {
+  for (const [chave, familia] of Object.entries(familias || {})) {
+    familia.v.forEach(([nomeDoGrau, raridade], grau) => {
+      TALENTOS_E_ITENS.I[`sw5e_ap_${chave}_${raridade}`] = {
+        n: familia.n + (nomeDoGrau ? ` (${nomeDoGrau})` : ''),
+        cat: 'Aprimorado',
+        pk: pacoteSw(familia),
+        rar: SW_RARIDADES[raridade],
+        kg: 0,
+        sint: familia.sint || 0,
+        fx: (Array.isArray(familia.fx) ? familia.fx[grau] : familia.fx) || null,
+        r: swTextoDoGrau(familia.r, grau),
+        swGrupo: familia.grupo
+      };
+    });
+  }
 }
 if (window.SW5E) swRegistraEquipamento(window.SW5E);
 /* armaduras que a ficha (ou o modo atual, sem ficha) pode usar: as do SW5e na ficha de SW5e, as de D&D nas outras */
