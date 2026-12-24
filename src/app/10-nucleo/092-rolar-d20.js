@@ -143,7 +143,7 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
 }
 
 /* o que vem com o acerto, depois da janela de reação; fora: quem escapou com a reação (Escudo Arcano...) */
-function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, ATQ }, fora) {
+function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, criticos, ATQ }, fora) {
   const atingidos = acertos.filter(id => !fora.includes(id));
   atingidos.forEach(id => {
     const t = MAPA.toks.get(id);
@@ -159,6 +159,7 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, ATQ }, fora) {
     }
   });
   if (extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alvos, atingidos);
+  if (extra.swAcerto) swAoAcertar(extra.swAcerto, src, atingidos, criticos);
   if (extra.mst)
     try {
       aplicaMaestria(extra.mst, src, alvos, atingidos);

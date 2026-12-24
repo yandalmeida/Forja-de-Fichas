@@ -278,6 +278,7 @@ function caBaseDaArmadura(armadura, des, maximoMedia) {
 /* bônus de CA que o jogador criou: na lista da ficha ou dentro de uma característica */
 function bonusDeCaProprios(ficha) {
   return [
+    ...swCaDosModos(ficha),
     ...(ficha.caX || []).filter(x => x.on !== false && +x.v).map(x => [x.n || 'Bônus', +x.v]),
     ...(ficha.feats || []).filter(x => +x.ca && (!x.g || caracteristicaVale(ficha, x))).map(x => [x.n, +x.ca])
   ];

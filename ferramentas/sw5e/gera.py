@@ -99,8 +99,9 @@ def props_txt(pr):
 PT_EQ=pt.get('equipamento',{})
 nome_eq=lambda k,v:(PT_EQ.get(k) or {}).get('nome') or (faltas.append('equipamento '+k) or v['nome'])
 EQ=base.get('equipamento',{'armas':{},'armaduras':{},'itens':{}})
-PROP_NUMERO=('bru','ken','vic','pic','dir','def','dis','bit','bri','cor','neu','shk','son')
-pv_de=lambda pr:{p:(v if type(v) is int else 1) for p,v in pr.items() if p in PROP_NUMERO}   # propriedades com número, para a conta da arma
+PROP_NUMERO=('bru','ken','vic','pic','dir','def','dis','bit','bri','cor','neu','shk','son','bur','rap','pen','rel','str','dex','rck')
+smr_de=lambda t:{'smr':[int(x) for x in re.findall(r'\d+',t)]} if isinstance(t,str) else {}   # inteligente: DES e proficiência da arma
+pv_de=lambda pr:{**{p:(v if type(v) is int else 1) for p,v in pr.items() if p in PROP_NUMERO},**smr_de(pr.get('smr'))}   # propriedades com número, para a conta da arma
 ARMAS={k:{**pacote(a),**({'pv':pv_de(a['props'])} if pv_de(a['props']) else {}),**({'modos':a['modos']} if a.get('modos') else {}),**({'r':PT_EQ[k]['r']} if PT_EQ.get(k,{}).get('r') else {}),'n':nome_eq(k,a),'pp':[p for p in a['props'] if p in PROP_PT],'cat':a['cat'],'grupo':a['grupo'],'dado':a['dado'],'tipo':a['tipo'],
           'flag':'r' if a['grupo']=='blaster' or ('pcl' in a['props'] and a['alcance']) else 'f' if ('fin' in a['props'] or 'dex' in a['props']) else '',
           'props':[PROP_MOTOR[p] for p in a['props'] if p in PROP_MOTOR],'ptxt':props_txt(a['props']),

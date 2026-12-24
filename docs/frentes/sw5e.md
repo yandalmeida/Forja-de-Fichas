@@ -195,3 +195,16 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Já contam também sem modificação: brutal, afiada, viciosa, pesada (metade do mod. de FOR) e potente (FOR ou DES).
   - `swk` = chave da arma no catálogo (fichas antigas são reconhecidas pelo nome). Corrigiu "Pistola blaster" tratada como a Pistola do D&D: perdia proficiência e usava alcance errado na mesa.
   - Próxima leva: propriedades com escolha (cruel, perfurante, defensiva, imprudente), as que pedem salvaguarda ao acertar (chocante, sonora, neural...), rajada e disparo rápido, FOR/DES mínima.
+- **Automação, leva 2 ✅ (24/12, conta 3): propriedades com escolha, com salvaguarda e com exigência.**
+  - Regras em `10-nucleo/028-sw5e-propriedades.js`; botões na linha do ataque em `95-sw5e/070-propriedades.js` (`swmodo`, `swtiro`).
+  - `arma.swm` guarda o que está ligado: cruel, perfurante, penetrante e "com as duas mãos" (até desligar); defensiva e imprudente mexem na CA
+    (`swCaDosModos`, em `bonusDeCaProprios`) e, com iniciativa na mesa, ficam presas ao turno (`{ t, k }`) e acabam sozinhas no próximo.
+  - Ao acertar (`extra.swAcerto` → `swAoAcertar`): chocante, sonora e neural pedem a salvaguarda; desarmante, no crítico.
+  - No lugar do ataque (`swNoLugarDoAtaque`): rajada, disparo rápido, mordente, radiante e corruptora. CD 8 + ataque (`contaDoAtaque().cd`),
+    munição certa, vantagem do alvo no alcance longo (`pedido.van` em `pedeSalvaguarda`).
+  - FOR ou DES mínima: desvantagem com o motivo; sem a FOR, rajada e disparo rápido ficam travados. Arma inteligente usa a DES e a proficiência dela.
+  - Modificações novas na conta: Amortecedor de recuo, estabilizadores, Núcleos de rajada, rápido e semiautomático, Interface inteligente e os
+    cristais que trocam o tipo de dano. Teste: `testes/sw5e_propriedades.py`.
+  - Falta: os modos usam sempre o número inteiro (a regra diz "até"); desintegrante, disruptiva e silenciosa; contar os disparos até recarregar; a
+    queimadura do segundo turno (radiante) e o bloqueio de cura (corruptora) são só aviso; resistência a dano sônico e cinético na mesa.
+  - Próxima: habilidades de classe e poderes mais usados.

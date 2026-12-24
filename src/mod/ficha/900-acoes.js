@@ -203,7 +203,7 @@ Object.assign(act, {
       sT = tokenDaFichaAberta();
     if (situacaoLigada(sT)) ataque.sit = 1;
     const extras = extrasDoAtaque(ficha, contas, arma, ataque);
-    if (!municaoPode(ficha, arma, () => act.atk(botao))) return;
+    if (!municaoPode(ficha, arma, () => act.atk(botao), swMunicaoDoAtaque(ficha, arma))) return;
     if (!podeAgir(() => act.atk(botao))) return;
     if (!confirmaAtaque(alcanceDaArma(arma), tokenDaFichaAberta(), () => act.atk(botao))) return;
     if (!recargaPode(ficha, arma, () => act.atk(botao))) return;
@@ -212,7 +212,7 @@ Object.assign(act, {
       g_ => {
         gastaAcao(g_);
         marcaRecarga(g_, ficha, arma);
-        municaoGasta(ficha, arma);
+        municaoGasta(ficha, arma, swMunicaoDoAtaque(ficha, arma));
         const BD = bonusAtaque(extras);
         if (extras.gAtk.length)
           setTimeout(() => {
@@ -244,6 +244,7 @@ Object.assign(act, {
             off: extras.off
           },
           ...(armaBase(arma) === 'Rede' ? redeExtra(ficha, contas) : {}),
+          ...swExtrasDoAtaque(ficha, arma, ataque, contas),
           ...desvantagemDaArmadura(contas, ataque.a)
         });
       },

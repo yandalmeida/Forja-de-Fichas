@@ -3447,7 +3447,8 @@
        1,
        18
       ]
-     }
+     },
+     "tp": "ácido"
     },
     {
      "p": {
@@ -3456,7 +3457,8 @@
        2,
        18
       ]
-     }
+     },
+     "tp": "ácido"
     },
     {
      "p": {
@@ -3465,7 +3467,8 @@
        3,
        18
       ]
-     }
+     },
+     "tp": "ácido"
     },
     {
      "p": {
@@ -3474,7 +3477,8 @@
        4,
        18
       ]
-     }
+     },
+     "tp": "ácido"
     },
     {
      "p": {
@@ -3483,7 +3487,8 @@
        5,
        18
       ]
-     }
+     },
+     "tp": "ácido"
     },
     {
      "p": {
@@ -3492,7 +3497,8 @@
        6,
        18
       ]
-     }
+     },
+     "tp": "ácido"
     }
    ]
   },
@@ -3513,7 +3519,8 @@
        1,
        18
       ]
-     }
+     },
+     "tp": "fogo"
     },
     {
      "p": {
@@ -3522,7 +3529,8 @@
        2,
        18
       ]
-     }
+     },
+     "tp": "fogo"
     },
     {
      "p": {
@@ -3531,7 +3539,8 @@
        3,
        18
       ]
-     }
+     },
+     "tp": "fogo"
     },
     {
      "p": {
@@ -3540,7 +3549,8 @@
        4,
        18
       ]
-     }
+     },
+     "tp": "fogo"
     },
     {
      "p": {
@@ -3549,7 +3559,8 @@
        5,
        18
       ]
-     }
+     },
+     "tp": "fogo"
     },
     {
      "p": {
@@ -3558,7 +3569,8 @@
        6,
        18
       ]
-     }
+     },
+     "tp": "fogo"
     }
    ]
   },
@@ -3579,7 +3591,8 @@
        1,
        18
       ]
-     }
+     },
+     "tp": "necrótico"
     },
     {
      "p": {
@@ -3588,7 +3601,8 @@
        2,
        18
       ]
-     }
+     },
+     "tp": "necrótico"
     },
     {
      "p": {
@@ -3597,7 +3611,8 @@
        3,
        18
       ]
-     }
+     },
+     "tp": "necrótico"
     },
     {
      "p": {
@@ -3606,7 +3621,8 @@
        4,
        18
       ]
-     }
+     },
+     "tp": "necrótico"
     },
     {
      "p": {
@@ -3615,7 +3631,8 @@
        5,
        18
       ]
-     }
+     },
+     "tp": "necrótico"
     },
     {
      "p": {
@@ -3624,7 +3641,8 @@
        6,
        18
       ]
-     }
+     },
+     "tp": "necrótico"
     }
    ]
   },
@@ -4368,15 +4386,111 @@
   },
   "recoil_dampener": {
    "nome": "Amortecedor de recuo",
-   "r": "A FOR exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}."
+   "r": "A FOR exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}.",
+   "ef": [
+    {
+     "min": {
+      "str": 1
+     }
+    },
+    {
+     "min": {
+      "str": 2
+     }
+    },
+    {
+     "min": {
+      "str": 3
+     }
+    },
+    {
+     "min": {
+      "str": 4
+     }
+    },
+    {
+     "min": {
+      "str": 5
+     }
+    },
+    {
+     "min": {
+      "str": 0
+     }
+    }
+   ]
   },
   "stabilizer_cell": {
    "nome": "Célula estabilizadora",
-   "r": "A DES exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}."
+   "r": "A DES exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}.",
+   "ef": [
+    {
+     "min": {
+      "dex": 1
+     }
+    },
+    {
+     "min": {
+      "dex": 2
+     }
+    },
+    {
+     "min": {
+      "dex": 3
+     }
+    },
+    {
+     "min": {
+      "dex": 4
+     }
+    },
+    {
+     "min": {
+      "dex": 5
+     }
+    },
+    {
+     "min": {
+      "dex": 0
+     }
+    }
+   ]
   },
   "compensation_oscillator": {
    "nome": "Oscilador de compensação",
-   "r": "A DES exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}."
+   "r": "A DES exigida pela arma {cai 1 degrau (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 2 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 3 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 4 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|cai 5 degraus (de 2 em 2); se ficaria abaixo de 11, a exigência some|some}.",
+   "ef": [
+    {
+     "min": {
+      "dex": 1
+     }
+    },
+    {
+     "min": {
+      "dex": 2
+     }
+    },
+    {
+     "min": {
+      "dex": 3
+     }
+    },
+    {
+     "min": {
+      "dex": 4
+     }
+    },
+    {
+     "min": {
+      "dex": 5
+     }
+    },
+    {
+     "min": {
+      "dex": 0
+     }
+    }
+   ]
   },
   "accuracy_focus": {
    "nome": "Foco de precisão",
@@ -4611,6 +4725,32 @@
      "armas",
      "bur"
     ]
+   ],
+   "ef": [
+    {
+     "fr": {
+      "bur": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "fr": {
+      "bur": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "fr": {
+      "bur": [
+       4,
+       8
+      ]
+     }
+    }
    ]
   },
   "rapid_core": {
@@ -4621,6 +4761,32 @@
      "armas",
      "rap"
     ]
+   ],
+   "ef": [
+    {
+     "fr": {
+      "rap": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "fr": {
+      "rap": [
+       4,
+       8
+      ]
+     }
+    },
+    {
+     "fr": {
+      "rap": [
+       8,
+       16
+      ]
+     }
+    }
    ]
   },
   "corellian_crippler_matrix": {
@@ -4720,6 +4886,68 @@
      "armas",
      "smr"
     ]
+   ],
+   "ef": [
+    {
+     "smr": [
+      15,
+      2
+     ],
+     "smrMais": [
+      1,
+      1
+     ]
+    },
+    {
+     "smr": [
+      16,
+      2
+     ],
+     "smrMais": [
+      2,
+      1
+     ]
+    },
+    {
+     "smr": [
+      17,
+      3
+     ],
+     "smrMais": [
+      3,
+      2
+     ]
+    },
+    {
+     "smr": [
+      18,
+      4
+     ],
+     "smrMais": [
+      4,
+      3
+     ]
+    },
+    {
+     "smr": [
+      19,
+      5
+     ],
+     "smrMais": [
+      5,
+      4
+     ]
+    },
+    {
+     "smr": [
+      20,
+      6
+     ],
+     "smrMais": [
+      5,
+      4
+     ]
+    }
    ]
   },
   "biometric_safety_measures": {

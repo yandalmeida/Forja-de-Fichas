@@ -206,6 +206,7 @@ function atacaComAReacao(token, oportunidade, indice) {
         tipo: arma.tipo || '',
         crit: ataque.crit,
         src: token.id,
+        ...swExtrasDoAtaque(f, arma, ataque, c),
         after: { label: 'Dano · ' + arma.nome, expr: ataque.rola }
       });
     }

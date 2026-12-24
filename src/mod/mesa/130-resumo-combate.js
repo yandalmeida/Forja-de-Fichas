@@ -503,6 +503,8 @@ async function pedeSalvaguarda(pedido) {
       ...(elevada && alvos.length === 1 ? { elev: alvos[0] } : {}),
       // efeito em quem PASSA (Golpe Atordoante de 2024: deslocamento pela metade e vantagem no próximo ataque contra ele)
       ...(pedido.efOk ? { efOk: pedido.efOk } : {}),
+      // alvos com vantagem nesta salvaguarda e o motivo (rajada do SW5e no alcance longo)
+      ...(pedido.van && pedido.van.length ? { van: pedido.van, vanN: pedido.vanN || 'Vantagem' } : {}),
       ...(pedido.mg ? { mg: 1 } : {}),
       ...(pedido.org ? { org: { x: Math.round(pedido.org.x), y: Math.round(pedido.org.y) } } : {}),
       src: pedido.src || danoAutor(),
@@ -546,6 +548,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
       (info.mon.tr || []).forEach(x => {
         if (mg && /^resist[êe]ncia [àa] magia/i.test(x.n || '')) vv(String(x.n).replace(/\s*\(.*/, ''));
       });
+    if ((dados.van || []).includes(token.id)) vv(dados.vanN);
     if (dados.elev && dados.elev === token.id) vantagem.d.push('Magia Elevada');
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     const ficha = info.f;
