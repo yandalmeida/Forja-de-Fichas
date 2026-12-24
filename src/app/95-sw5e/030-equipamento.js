@@ -17,31 +17,42 @@ function swRegistraPesos() {
 }
 swRegistraPesos();
 
-/* ---------- o catálogo do SW5e (528 KB) só chega para quem usa o SW5e ----------
+/* ---------- o catálogo do SW5e só chega para quem usa o SW5e ----------
    No site publicado (construir.js), src/catalogos/sw5e.js vira um arquivo à parte (window.SW5E_URL). A página o baixa junto
    quando o perfil já está no modo SW5e; senão, carregaSw5e() baixa na hora (trocar para o modo SW5e, abrir uma ficha de SW5e)
    e registra o conteúdo no motor (o mesmo que acontece no carregamento quando ele vem junto). Até lá, norm() não mexe nas
    fichas de SW5e (sem as classes e talentos do catálogo, ela tiraria talentos que não reconhece). */
 let sw5eCarregando = null;
-function carregaSw5e() {
-  if (window.SW5E || !window.SW5E_URL) return Promise.resolve();
-  return (
-    sw5eCarregando ||
-    (sw5eCarregando = new Promise((pronto, falhou) => {
-      const s = document.createElement('script');
-      s.src = window.SW5E_URL;
-      s.onload = pronto;
-      s.onerror = () => {
-        sw5eCarregando = null;
-        falhou(new Error('não deu para baixar o SW5e'));
-      };
-      document.head.appendChild(s);
-    }).then(swRegistraTudo))
+function swBaixaCatalogo(url) {
+  return new Promise((pronto, falhou) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = pronto;
+    s.onerror = () => falhou(new Error('não deu para baixar o SW5e'));
+    document.head.appendChild(s);
+  });
+}
+/* baixa o que falta: o livro básico e, se alguma ficha usa (ou se pedirem), o conteúdo expandido */
+function carregaSw5e(comExpandido = swPrecisaDoExpandido()) {
+  const faltam = [!window.SW5E && window.SW5E_URL, comExpandido && !window.SW5E_EC && window.SW5E_EC_URL].filter(Boolean);
+  if (!faltam.length) return Promise.resolve();
+  if (sw5eCarregando) return sw5eCarregando.then(() => carregaSw5e(comExpandido));
+  sw5eCarregando = Promise.all(faltam.map(swBaixaCatalogo)).then(
+    () => {
+      sw5eCarregando = null;
+      swRegistraTudo();
+    },
+    erro => {
+      sw5eCarregando = null;
+      throw erro;
+    }
   );
+  return sw5eCarregando;
 }
 function swRegistraTudo() {
   const S = window.SW5E;
   if (!S) return;
+  swJuntaExpandido();
   swRegistraConteudo(S);
   swRegistraIdiomas(S);
   swRegistraPoderes(S);
@@ -54,8 +65,14 @@ function swRegistraTudo() {
         norm(fichas[id]);
       } catch (e) {}
 }
+/* alguma ficha deste aparelho ou o rascunho da criação usa o conteúdo expandido? */
+const swPrecisaDoExpandido = () => Object.values(fichas).some(f => !f.deleted && swUsaExpandido(f)) || (typeof w !== 'undefined' && !!w && swUsaExpandido(w));
 /* falta o SW5e para mostrar isto? (modo SW5e ou ficha de SW5e, sem o catálogo ainda) */
-const faltaSw5e = f => !window.SW5E && !!window.SW5E_URL && (f ? ehSw(f) : modoSis() === 'sw5e');
+const faltaSw5e = f => {
+  if (f) return swEsperaCatalogo(f);
+  if (modoSis() !== 'sw5e') return false;
+  return (!window.SW5E && !!window.SW5E_URL) || (!window.SW5E_EC && !!window.SW5E_EC_URL && swPrecisaDoExpandido());
+};
 
 /* proficiência com uma arma do SW5e pela classe com que o personagem começou (as regras de cada classe vêm do gerador:
    "grupo:categoria[:condição]", ver ferramentas/sw5e/gera.py, PROF_ARMAS). Classes de multiclasse não somam armas aqui:
@@ -159,8 +176,7 @@ function swLojaItens() {
   for (const [k, e] of Object.entries(SW_ESCUDOS))
     L.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
   for (const [k, d] of Object.entries(TL.I))
-    if (d && (d.pk === 'sw5e' || d.pk === 'sw5e_hb'))
-      L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
+    if (d && ehPacoteSw(d.pk)) L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
   return (SW_LOJA = L);
 }
 /* entrega de uma compra da loja que só o SW5e tem (armas e escudos); o resto segue o caminho normal da loja */

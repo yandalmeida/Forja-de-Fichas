@@ -11,6 +11,31 @@
    Ligados por ficha em f.packs (interruptor na criação e na ficha, swPacotesHTML em 95-sw5e/050-conteudo-expandido.js). */
 const SW_PACOTES = { sw5e_ec: 'Conteúdo expandido', sw5e_wh: 'Submundo (Wretched Hives)' };
 const pkSw = x => (x.pk ? 'sw5e_' + x.pk : 'sw5e');
+/* a ficha usa algum pacote opcional? */
+const swUsaExpandido = f => ehSw(f) && (f.packs || []).some(pk => SW_PACOTES[pk]);
+/* ficha de SW5e cujo catálogo (o básico ou, se ela usa, o expandido) ainda não chegou no site publicado */
+const swEsperaCatalogo = f => ehSw(f) && ((!window.SW5E && !!window.SW5E_URL) || (swUsaExpandido(f) && !window.SW5E_EC && !!window.SW5E_EC_URL));
+/* o conteúdo expandido (window.SW5E_EC, src/catalogos/sw5e_ec.js) é outro arquivo e pode chegar depois do básico (95-sw5e/050).
+   Aqui ele se junta às tabelas do window.SW5E; os registros abaixo podem rodar de novo sem repetir nada. */
+function swJuntaExpandido() {
+  const S = window.SW5E,
+    extra = window.SW5E_EC;
+  if (!S || !extra || S.comExpandido) return;
+  for (const tabela of ['RACAS', 'BGS', 'TALENTOS', 'PODERES']) Object.assign(S[tabela], extra[tabela]);
+  for (const [classe, c] of Object.entries(extra.CLASSES)) Object.assign(S.CLASSES[classe].sub, c.sub);
+  for (const [grupo, itens] of Object.entries(extra.OPCOES)) Object.assign((S.OPCOES[grupo] = S.OPCOES[grupo] || {}), itens);
+  for (const [grupo, itens] of Object.entries(extra.EQUIP)) Object.assign(S.EQUIP[grupo], itens);
+  S.comExpandido = true;
+}
+swJuntaExpandido();
+/* arquétipos por pacote: R.SUB[classe]['sw5e_<arquétipo>'] no livro básico e ['sw5e_ec_<arquétipo>'] no expandido */
+function swRegistraArquetipos(chaveDaClasse, arquetipos) {
+  const porPacote = {};
+  for (const [k, a] of Object.entries(arquetipos)) (porPacote[pkSw(a)] = porPacote[pkSw(a)] || {})[k] = a;
+  for (const [pk, sub] of Object.entries(porPacote)) loadPack({ id: pk, nativo2024: true, sub: { [chaveDaClasse]: sub } });
+}
+/* chave do arquétipo no catálogo a partir da chave na ficha */
+const swChaveDoArquetipo = sk => String(sk || '').replace(/^sw5e_(ec_|wh_)?/, '');
 function swRegistraConteudo(S) {
   PACKS.sw5e = 'SW5e (livro básico)';
   for (const [pk, nome] of Object.entries(SW_PACOTES)) PACKS[pk] = 'SW5e (' + nome.toLowerCase() + ')';
@@ -30,7 +55,7 @@ function swRegistraConteudo(S) {
     P14.FEAT[chave] = classe.f;
     P14.SUBNV[chave] = 3;
     P14.ASI[chave] = classe.asi;
-    loadPack({ id: 'sw5e', nativo2024: true, sub: { [chave]: classe.sub } });
+    swRegistraArquetipos(chave, classe.sub);
   }
   for (const [chave, especie] of Object.entries(S.RACAS)) {
     P14.RACAS[chave] = {
@@ -128,7 +153,7 @@ const SW_TIPO_DE_ESCOLA = esc => (esc === 'Tecnologia' ? 'tec' : 'forca');
 function swProgressao(cl, tipo) {
   const C = window.SW5E && window.SW5E.CLASSES[cl.c];
   if (!C) return 'none';
-  const arq = cl.sk ? C.sub[String(cl.sk).replace(/^sw5e_/, '')] : null;
+  const arq = cl.sk ? C.sub[swChaveDoArquetipo(cl.sk)] : null;
   const doArq = arq && arq.pc && arq.pc[tipo];
   if (doArq && doArq !== 'none') return doArq;
   return (tipo === 'forca' ? C.forca : C.tec) || 'none';
@@ -198,6 +223,11 @@ function swRegistraPoderes(S) {
   }
   for (const [chave, p] of Object.entries(S.PODERES)) {
     const tipo = SW_TIPO_DE_ESCOLA(p.esc);
+    const jaRegistrado = MG.byId && MG.byId['sw_' + chave];
+    if (jaRegistrado) {
+      jaRegistrado.cl = [...conjuradores[tipo]]; // o expandido pode trazer arquétipos que conjuram
+      continue;
+    }
     /* um poder com o mesmo nome de uma magia de D&D ganha um sufixo (a ficha acha a definição pelo nome) */
     let nome = p.n;
     if (MG.porNome[nome.toLowerCase()]) nome += tipo === 'tec' ? ' (Tecnologia)' : ' (Força)';

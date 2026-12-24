@@ -1,0 +1,391 @@
+{
+ "sw_monge/aing_tii_order": {
+  "nome": "Ordem Aing-Tii",
+  "resumo": "Monges que unem a sintonia com a Força a um foco absoluto e viram um borrão de movimento no combate.",
+  "hab": [
+   [
+    3,
+    "Pontos de Força",
+    "Tem pontos de Força iguais ao nível de monge + mod. de SAB ou CAR (à escolha), gastos para conjurar poderes da Força; recupera todos num descanso longo."
+   ],
+   [
+    3,
+    "Poderes da Força Conhecidos",
+    "Conhece 4 poderes da Força à escolha e aprende mais conforme a tabela da ordem, sempre dentro do nível máximo de poder; pode aprender um poder junto com o pré-requisito dele."
+   ],
+   [
+    3,
+    "Atributo de Conjuração da Força",
+    "Usa SAB nos poderes da luz, CAR nos da sombra e SAB ou CAR (à escolha) nos universais. CD = 8 + proficiência + esse mod.; ataque com poder = proficiência + esse mod."
+   ],
+   [
+    3,
+    "Conjuração da Força",
+    "Passa a conjurar poderes da Força. Conhece 4 (mais conforme a tabela da ordem) e tem pontos de Força iguais ao nível de monge + mod. de SAB ou CAR, que voltam num descanso longo. Pode sobrecarregar poderes até o nível máximo da tabela; os de 4º círculo só uma vez por descanso longo. Atributo: SAB (luz), CAR (sombra), à escolha (universal); CD = 8 + proficiência + mod., ataque = proficiência + mod."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes da Força, gastando mais pontos, até o nível máximo da tabela da ordem. Poderes de 4º círculo só uma vez por descanso longo."
+   ],
+   [
+    6,
+    "Caminhar no Fluxo",
+    "Conjura Golpe Fásico sem gastar pontos de Força; o dano extra do ataque especial dele sobe para 2d8 no 11º nível e 3d8 no 17º. Além disso, ao usar a ação para conjurar um poder da Força à vontade, pode usar Artes Marciais ou as habilidades de Foco. São 3 usos no total entre os dois benefícios (+1 no 9º, 13º e 17º nível), recuperados num descanso longo."
+   ],
+   [
+    11,
+    "Passo Prismático",
+    "Na ação Atacar, pode se teletransportar até 3 m antes de cada ataque, para um espaço livre que veja. Se atacar pelo menos duas criaturas diferentes com essa ação, faz mais um ataque contra uma terceira, sem gastar ação."
+   ],
+   [
+    17,
+    "Golpes Iridescentes",
+    "Ao usar a ação para conjurar um poder da Força, pode gastar 2 pontos de foco para se teletransportar até um espaço a 1,5 m de uma criatura afetada pelo poder e dar dois ataques desarmados nela com a ação bônus."
+   ]
+  ]
+ },
+ "sw_monge/jal_shey_order": {
+  "nome": "Ordem Jal Shey",
+  "resumo": "Monges em busca de conhecimento, guardiões dos Arquivos dos Jal Shey e das verdades mais perigosas da galáxia.",
+  "hab": [
+   [
+    3,
+    "Erudição Mística",
+    "Aprende um idioma e ganha proficiência em Saber, Medicina, Natureza ou Tecnologia; no 11º nível, mais um idioma e mais uma dessas perícias. Sempre que acertar um ataque desarmado, escolhe uma categoria e o mestre diz se o alvo tem algo dela: imunidades a condições, vulnerabilidades, resistências ou imunidades a dano."
+   ],
+   [
+    6,
+    "Arrancar a Verdade",
+    "Ao acertar um ataque corpo a corpo com arma, pode abrir mão do dano e gastar 1 ponto de foco: o alvo faz salvaguarda de CAR contra sua CD de foco. Se falhar, por 1 minuto não consegue mentir de propósito e os testes de CAR contra ele têm vantagem. Passando ou falhando, ele percebe a tentativa e pode se recusar a responder."
+   ],
+   [
+    6,
+    "Contragolpe Sobrenatural",
+    "Quando uma criatura a até 1,5 m erra um ataque corpo a corpo contra você, pode usar a reação para dar um ataque desarmado nela."
+   ],
+   [
+    11,
+    "Mente Mercurial",
+    "Uma vez por turno, se já usou a reação, pode gastar 1 ponto de foco para ganhar outra. Continua limitado a uma reação por turno."
+   ],
+   [
+    17,
+    "Barragem Debilitante",
+    "Ao acertar um ataque desarmado, pode gastar 3 pontos de foco para deixar o alvo vulnerável a um tipo de dano à sua escolha, por 1 minuto ou até sofrer dano desse tipo."
+   ]
+  ]
+ },
+ "sw_monge/kage_order": {
+  "nome": "Ordem Kage",
+  "resumo": "Guerreiros que dominam a luta no escuro, criando trevas e confiando na intuição em vez da visão.",
+  "hab": [
+   [
+    3,
+    "Cargas de Escuridão",
+    "Durante um descanso curto ou longo, prepara 2 cargas (+1 no 5º, 9º, 13º e 17º nível) que só você pode usar e que perdem o efeito no fim do próximo descanso. Uma vez por turno, no lugar de um ataque com arma ou desarmado, arremessa uma num ponto visível a até 9 m + 1,5 m × mod. de FOR. Ela cria uma esfera de escuridão aprimorada de 3 m de raio, que contorna cantos e dura 1 minuto ou até ser desfeita por luz plena aprimorada."
+   ],
+   [
+    6,
+    "Choque Perturbador",
+    "Uma vez por turno, quando acertar um ataque corpo a corpo com arma tendo vantagem, ou quando uma criatura falhar numa salvaguarda contra um efeito seu, pode causar a ela dano psíquico extra igual a um dado de Artes Marciais. Usos iguais ao bônus de proficiência por descanso curto ou longo."
+   ],
+   [
+    11,
+    "Um com a Escuridão",
+    "Em penumbra ou escuridão, usa a ação para ficar invisível até atacar, conjurar um poder, fazer outra ação hostil ou entrar em luz plena."
+   ],
+   [
+    17,
+    "Oportunista",
+    "Quando outra pessoa acerta um ataque numa criatura a até 1,5 m de você, pode usar a reação para fazer um ataque corpo a corpo contra essa criatura."
+   ]
+  ]
+ },
+ "sw_monge/kro_var_order": {
+  "nome": "Ordem Kro Var",
+  "resumo": "Monges chamados de moldadores, que dobram os quatro elementos à vontade, de uma pequena chama a um terremoto.",
+  "hab": [
+   [
+    3,
+    "Ar",
+    "Arma de ar: tem as propriedades retornável e arremesso (6/18 m) e causa dano sônico. Quem é atingido fica surdo até o fim do próximo turno dele."
+   ],
+   [
+    3,
+    "Terra",
+    "Arma de pedra: causa dano cinético e, ao acertar, pode obrigar o alvo a uma salvaguarda de FOR; se falhar, é empurrado 1,5 m. Enquanto ela existir, pode usar FOR no lugar de DES na CA, desde que a CA ainda não inclua FOR."
+   ],
+   [
+    3,
+    "Sintonia Elemental",
+    "Com uma ação, cria num espaço a até 3 m (9 m no 11º nível, 18 m no 17º) um efeito menor: sensação inofensiva de um elemento; acender ou apagar vela, tocha ou fogueira pequena; esfriar ou aquecer até 0,45 kg de matéria sem vida por até 1 hora; ou dar forma tosca a terra, fogo, água ou névoa num cubo de 30 cm por 1 minuto. Com a ação bônus e 1 ponto de foco, conjura por 1 minuto uma arma elemental, escolhendo uma destas formas: Ar, Terra, Fogo ou Água. Só você a usa, com proficiência; ela conta como arma de monge, usa o dado de Artes Marciais no dano e não pode ser desarmada enquanto você estiver consciente. Só uma por vez: a nova substitui a antiga."
+   ],
+   [
+    3,
+    "Fogo",
+    "Arma de fogo: emite luz plena em 3 m e penumbra por mais 3 m, causa dano de fogo e, ao acertar, soma dano extra igual a metade do mod. de foco (mín. 1)."
+   ],
+   [
+    3,
+    "Água",
+    "Arma de água: tem a propriedade alcance, causa dano de frio e pode usar o mod. de foco no ataque e no dano (o mesmo nos dois). No lugar de um ataque corpo a corpo com arma, pode molhar um quadrado de 1,5 m ao alcance dela: vira terreno difícil, e quem começa o turno ali ou entra pela primeira vez faz salvaguarda de DES ou fica caído."
+   ],
+   [
+    6,
+    "Floreio da Brasa Ardente",
+    "Com uma ação, escolhe chamas visíveis a até 18 m que caibam num cubo de 1,5 m; pode apagá-las e cria um efeito. Fogos de artifício: criaturas a até 3 m do alvo fazem salvaguarda de CON ou ficam cegas até o fim do seu próximo turno. Fumaça: nuvem de 6 m de raio, que contorna cantos e deixa a área totalmente obscurecida por 1 minuto ou até um vento forte a dispersar."
+   ],
+   [
+    6,
+    "Mão Esmagadora da Montanha",
+    "Com uma ação, ergue por 1 minuto uma mão Média de terra e pedra num espaço livre de 1,5 m no chão, visível a até 9 m. Ela agarra uma criatura Grande ou menor que você veja a até 1,5 m dela: salvaguarda de FOR ou 2d6 de dano cinético e fica contida pela duração. Com a ação bônus em cada turno seu, a mão esmaga o alvo contido: 2d6 cinético, metade se passar em FOR. O alvo pode usar a ação num teste de FOR contra sua CD de foco para escapar. Com outra ação, você move a mão no alcance ou troca de alvo, o que solta quem estiver preso."
+   ],
+   [
+    6,
+    "Cortina de Vento Implacável",
+    "Com uma ação, cria por 10 minutos um vendaval de 3 m de raio que se move com você. Todos na área ficam surdos, inclusive você; ele apaga chamas desprotegidas do tamanho de uma tocha ou menores e afasta gases e névoas que vento forte dispersaria. É terreno difícil para os outros, e ataques à distância com arma que entram ou saem dele têm desvantagem."
+   ],
+   [
+    6,
+    "Adepto Elemental",
+    "Escolhe duas destas técnicas (mais uma no 11º e outra no 17º nível): Floreio da Brasa Ardente, Cortina de Vento Implacável, Mão Esmagadora da Montanha, Chama do Filhote, Bantha Paciente Escuta, Investida do Shyrack, Moldar a Nuvem de Chuva ou Enxame de Coelhos de Gelo. Os usos somados são iguais ao bônus de proficiência por descanso longo. Sem usos, pode gastar 2 pontos de foco para usar uma, mas o máximo de pontos de foco cai 2 até um descanso longo."
+   ],
+   [
+    6,
+    "Chama do Filhote",
+    "Com uma ação, lança uma linha de fogo de 9 m por 1,5 m: cada criatura nela faz salvaguarda de DES e sofre 3d8 de dano de fogo, ou metade se passar."
+   ],
+   [
+    6,
+    "Bantha Paciente Escuta",
+    "Com a ação bônus, ganha por até 1 minuto percepção sísmica de 9 m e deslocamento de escavação igual ao de caminhada. O túnel que deixa para trás desaba quando o efeito acaba."
+   ],
+   [
+    6,
+    "Investida do Shyrack",
+    "Com uma ação, sopra uma linha de vento de 18 m por 3 m durante 1 minuto (concentração; pode encerrar sem ação). Criatura Grande ou menor que começa o turno nela faz salvaguarda de FOR ou é empurrada 4,5 m para longe de você, no sentido da linha; aproximar-se de você ali custa o dobro do movimento. O vento dispersa gases, apaga chamas desprotegidas e tem 50% de chance de apagar as protegidas. Com a ação bônus em cada turno, pode mudar a direção."
+   ],
+   [
+    6,
+    "Moldar a Nuvem de Chuva",
+    "Com uma ação, cria até 75 litros de água potável num recipiente aberto ou uma chuva num cubo de 9 m, que apaga chamas ao ar livre. Também pode destruir a mesma quantidade de água num recipiente aberto ou um cubo de 9 m de névoa."
+   ],
+   [
+    6,
+    "Enxame de Coelhos de Gelo",
+    "Com uma ação, cristais de gelo explodem num ponto visível a até 27 m: cada criatura a até 1,5 m dele faz salvaguarda de DES. Se falhar, sofre 3d6 de dano de frio e ganha 1 nível de lento até o começo do seu próximo turno; se passar, só metade do dano."
+   ],
+   [
+    11,
+    "Terra que Alcança o Céu",
+    "Exige Mão Esmagadora da Montanha ou Bantha Paciente Escuta. Com uma ação, faz terra e pedra irromperem num cubo de 6 m centrado num ponto do chão visível a até 36 m: salvaguarda de DES, 3d12 de dano cinético ou metade se passar. O chão vira terreno difícil até ser limpo (pelo menos 1 minuto à mão por quadrado de 1,5 m)."
+   ],
+   [
+    11,
+    "Mestre Elemental",
+    "Escolhe uma destas técnicas (mais uma no 17º nível), respeitando o pré-requisito de cada uma: Terra que Alcança o Céu, Cavalgar o Vento, Rio de Chama Faminta ou Moldar o Rio Corrente. Os usos somados são iguais a metade do bônus de proficiência por descanso longo. Sem usos, pode gastar 3 pontos de foco para usar uma, mas o máximo de pontos de foco cai 3 até um descanso longo."
+   ],
+   [
+    11,
+    "Cavalgar o Vento",
+    "Exige Cortina de Vento Implacável ou Investida do Shyrack. Com uma ação, ganha por 10 minutos voo igual ao seu deslocamento e pode pairar. Se ainda estiver no ar quando acabar, cai, a menos que consiga evitar a queda."
+   ],
+   [
+    11,
+    "Rio de Chama Faminta",
+    "Exige Floreio da Brasa Ardente ou Chama do Filhote. Com uma ação, ergue por 1 minuto, numa superfície sólida a até 36 m, uma parede de fogo opaca de até 18 m de comprimento, ou um anel de até 6 m de diâmetro, com 6 m de altura e 30 cm de espessura. Ao surgir, quem está na área faz salvaguarda de DES: 5d8 de dano de fogo, metade se passar. Depois, causa 5d8 de fogo a quem entra nela pela primeira vez no turno, termina o turno nela ou termina o turno a até 3 m do lado que você escolheu; o outro lado não fere."
+   ],
+   [
+    11,
+    "Moldar o Rio Corrente",
+    "Exige Moldar a Nuvem de Chuva ou Enxame de Coelhos de Gelo. Com uma ação, controla água livre a até 90 m, num cubo de até 30 m de lado; em outros turnos, usa a ação para repetir ou trocar o efeito. Inundação: a água parada sobe até 6 m ou, num grande corpo de água, vira uma onda de 6 m que cruza a área e se repete no começo do seu próximo turno, arrastando criaturas Enormes ou menores, com 25% de chance de derrubá-las. Abrir as águas: cria uma vala com paredes de água, que se fecha aos poucos em 1 rodada quando o efeito acaba. Redirecionar: a corrente segue para onde você quiser, mesmo parede acima, dentro da área. Redemoinho: exige água com 15 m de lado e 7,5 m de profundidade; forma um vórtice de 7,5 m de altura, com 1,5 m de largura na base e até 15 m no topo, que puxa 3 m quem estiver na água a até 7,5 m. Quem entra nele pela primeira vez no turno ou começa o turno lá faz salvaguarda de FOR: 2d8 cinético e fica preso, ou metade e não fica. Para se afastar a nado, FOR (Atletismo) contra sua CD; quem está preso gasta a ação e tem desvantagem. Objetos sofrem 2d8 por rodada."
+   ],
+   [
+    17,
+    "Arquétipo do Ar",
+    "Exige Cavalgar o Vento. Com uma ação, até o começo do seu próximo turno: ataques à distância contra você têm desvantagem; ganha voo de 18 m (cai se estiver no ar quando acabar); e pode usar a ação para criar um cubo de vento de 4,5 m num ponto visível a até 18 m: salvaguarda de CON, 2d10 de dano cinético ou metade se passar, e criatura Grande ou menor que falhar é empurrada até 3 m do centro. No começo de cada turno seu, pode estender o efeito com a ação bônus até o próximo turno, por no máximo 1 minuto; acaba se ficar incapacitado ou morrer."
+   ],
+   [
+    17,
+    "Avatar",
+    "Com uma ação e 5 pontos de foco, envolve-se nos quatro elementos por 1 minuto: ganha resistência a dano de frio, energia, fogo, cinético, elétrico e sônico, e deslocamento de escavação, voo e natação igual ao seu. Nesse tempo, com a ação bônus, usa um destes efeitos. Tremor: chão a até 4,5 m de você, salvaguarda de DES ou 1d6 cinético e caído. Fogo: linha de 4,5 m por 1,5 m, DES, 3d6 de fogo (metade se passar). Vento: cubo de 4,5 m num ponto visível a até 18 m, CON, 1d10 cinético (metade se passar), e quem falhar sendo Grande ou menor é empurrado até 3 m do centro. Gelo: cone de 4,5 m, CON, 2d6 de frio (metade se passar), e quem falhar tem o deslocamento reduzido à metade até o começo do seu próximo turno."
+   ],
+   [
+    17,
+    "Paradigma Elemental",
+    "Escolhe uma destas técnicas, respeitando o pré-requisito de cada uma: Arquétipo do Ar, Figura de Chama, Ícone do Gelo ou Encarnação da Terra. Uma vez por descanso longo. Sem usos, pode gastar 4 pontos de foco para usá-la, mas o máximo de pontos de foco cai 4 até um descanso longo."
+   ],
+   [
+    17,
+    "Encarnação da Terra",
+    "Exige Terra que Alcança o Céu. Com uma ação, até o começo do seu próximo turno: resistência a dano cinético e de energia; ignora terreno difícil de terra ou pedra e atravessa terra e pedra sólidas sem abalá-las, mas se terminar o movimento dentro é jogado para o espaço livre mais próximo e sofre 10 de dano de força a cada 1,5 m; e pode usar a ação para um tremor a até 4,5 m de você: as outras criaturas no chão fazem salvaguarda de DES ou ficam caídas. No começo de cada turno seu, pode estender o efeito com a ação bônus até o próximo turno, por no máximo 1 minuto; acaba se ficar incapacitado ou morrer."
+   ],
+   [
+    17,
+    "Figura de Chama",
+    "Exige Rio de Chama Faminta. Com uma ação, até o começo do seu próximo turno: resistência a dano de fogo; emite luz plena em 9 m e penumbra por mais 9 m; quem chega a até 1,5 m de você pela primeira vez no turno ou termina o turno ali sofre 1d10 de fogo; e pode usar a ação para uma linha de fogo de 4,5 m por 1,5 m: salvaguarda de DES, 4d8 de fogo ou metade se passar. No começo de cada turno seu, pode estender o efeito com a ação bônus até o próximo turno, por no máximo 1 minuto; acaba se ficar incapacitado ou morrer."
+   ],
+   [
+    17,
+    "Ícone do Gelo",
+    "Exige Moldar o Rio Corrente. Com uma ação, até o começo do seu próximo turno: resistência a dano de frio; ignora terreno difícil de gelo ou neve; o chão a até 3 m de você, que o acompanha, é terreno difícil para os outros; e pode usar a ação para um cone de gelo de 4,5 m: salvaguarda de CON, 4d6 de frio ou metade se passar, e quem falhar ganha 1 nível de lento até o começo do seu próximo turno. No começo de cada turno seu, pode estender o efeito com a ação bônus até o próximo turno, por no máximo 1 minuto; acaba se ficar incapacitado ou morrer."
+   ]
+  ]
+ },
+ "sw_monge/kyuzo_order": {
+  "nome": "Ordem Kyuzo",
+  "resumo": "Monges que fazem do arremesso uma arte, usando qualquer objeto para proteger aliados e atacar de ângulos inesperados.",
+  "hab": [
+   [
+    3,
+    "Interceptar",
+    "Ganha proficiência com vibroarmas de arremesso, que viram armas de monge. Ao arremessar uma arma improvisada, também é proficiente e usa o dado de Artes Marciais no lugar do 1d4. Além disso, empunhando uma arma com que é proficiente, quando um ataque à distância acerta uma criatura dentro do alcance normal de arremesso dela, pode usar a reação para arremessá-la e reduzir o dano em 1d10 + mod. de DES + nível de monge. Arma retornável volta à sua mão."
+   ],
+   [
+    6,
+    "Postura Dispersora",
+    "Ao usar Esquivar, ganha até o começo do seu próximo turno reações extras iguais ao bônus de proficiência, só para Interceptar. Continua limitado a uma reação por turno."
+   ],
+   [
+    11,
+    "Arremesso Curvo",
+    "Ao atacar com uma arma de arremesso, pode gastar 1 ponto de foco para o alvo não ter benefício de escudo nem de cobertura, exceto cobertura total."
+   ],
+   [
+    17,
+    "Investida Incansável",
+    "No seu turno, ao fazer vários ataques com armas arremessadas contra o mesmo alvo, cada um depois do primeiro ganha +1 cumulativo na jogada de ataque, até +6."
+   ]
+  ]
+ },
+ "sw_monge/rakatan_order": {
+  "nome": "Ordem Rakatana",
+  "resumo": "Monges que buscam a harmonia entre corpo e tecnologia para superar os limites naturais.",
+  "hab": [
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes de tecnologia, gastando mais pontos, até o nível máximo da tabela da ordem. Poderes de 4º círculo só uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Pontos de Tecnologia",
+    "Tem pontos de tecnologia iguais a metade do nível de monge (arredondada para cima) + mod. de INT, SAB ou CAR (à escolha), gastos para conjurar poderes de tecnologia; recupera todos num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poderes de Tecnologia Conhecidos",
+    "Conhece 3 poderes de tecnologia à escolha e aprende mais conforme a tabela da ordem, sempre dentro do nível máximo de poder."
+   ],
+   [
+    3,
+    "Atributo de Conjuração Tecnológica",
+    "Escolhe INT, SAB ou CAR para os poderes de tecnologia. CD = 8 + proficiência + esse mod.; ataque com poder = proficiência + esse mod."
+   ],
+   [
+    3,
+    "Foco de Conjuração Tecnológica",
+    "Usa uma pulseira de dados como foco para conjurar poderes de tecnologia."
+   ],
+   [
+    3,
+    "Conjuração Tecnológica",
+    "Passa a conjurar poderes de tecnologia com a pulseira de dados. Conhece 3 (mais conforme a tabela da ordem) e tem pontos de tecnologia iguais a metade do nível de monge (arredondada para cima) + mod. de INT, SAB ou CAR, que voltam num descanso curto ou longo. Pode sobrecarregar poderes até o nível máximo da tabela; os de 4º círculo só uma vez por descanso longo. Atributo à escolha entre os três: CD = 8 + proficiência + mod., ataque = proficiência + mod."
+   ],
+   [
+    6,
+    "Tecnologia Focada",
+    "Pode conjurar poderes de tecnologia com pontos de foco; cada vez, o máximo de pontos de foco cai 1 até um descanso longo. Além disso, por 1 ponto de tecnologia cada, melhora as habilidades de Foco. Rajada de Golpes: um ataque dela que acerte causa 1d8 extra do mesmo tipo. Defesa Paciente: sob o efeito dela, ao ser atingido, usa a reação para somar um dado de Artes Marciais à CA contra aquele ataque. Passo do Vento: sob o efeito dele, fica imune a chocado, e cada nível de lento só tira 1,5 m do deslocamento, a menos que o reduza a 0."
+   ],
+   [
+    11,
+    "Rakatano Harmonioso",
+    "Pode usar as habilidades de Foco com pontos de tecnologia; cada vez, o máximo de pontos de tecnologia cai 1 até um descanso longo. Fica sempre sob o efeito de Detectar Aprimoramento. Com uma ação, conjura Analisar sem gastar pontos: isso suspende Detectar Aprimoramento e só pode ser repetido depois de um descanso curto ou longo."
+   ],
+   [
+    17,
+    "Domínio Tecnológico",
+    "Aprende um poder de tecnologia de 5º círculo e pode conjurá-lo uma vez por descanso longo sem gastar pontos de tecnologia."
+   ]
+  ]
+ },
+ "sw_monge/teras_kasi_order": {
+  "nome": "Ordem Teräs Käsi",
+  "resumo": "Mestres supremos da luta desarmada, treinados para resistir aos ataques mentais da Força e subjugar inimigos com rajadas de golpes.",
+  "hab": [
+   [
+    3,
+    "Postura Forredari",
+    "Com a ação bônus, entra na postura por 1 minuto e golpeia as criaturas que escolher, entre as que vê a até 3 m: salvaguarda de DES (CD 8 + seu bônus de ataque com a arma) ou sofrem o dano normal da arma. Durante a postura: Trama da Morte, ao levar uma criatura a 0 PV, ganha PV temporários iguais ao mod. de foco + metade do nível de monge; Tapa do Gundark, uma vez em cada turno seu, ao acertar ataque desarmado ou arma de monge, pode impedir o alvo de usar reações até o fim do seu próximo turno; Krayt Adormecido, pode usar o mod. de foco no lugar de FOR em testes e salvaguardas de FOR e tem vantagem em salvaguardas contra ficar enfeitiçado ou amedrontado. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo; sem usos, pode gastar 1 ponto de foco, mas o máximo de pontos de foco cai 1 até um descanso longo."
+   ],
+   [
+    6,
+    "Forma das Mãos de Aço",
+    "Com a ação bônus, entra nesta forma por 1 minuto e, na mesma ação bônus, pode entrar na Postura Forredari. Durante a forma: Investida do Wampa, uma vez por rodada, ao ter de fazer salvaguarda contra um poder da Força, ganha +3 m de deslocamento até o fim do seu próximo turno; Sorriso do Nexu, quando uma criatura visível a até 3 m faz ataque com poder da Força contra você ou um aliado, usa a reação e 1 ponto de foco para impor desvantagem, e se errar com os dois d20 ela não pode conjurar esse poder até um descanso curto ou longo; Squill Estridente, uma vez por turno, ao acertar quem se concentra num poder da Força, a CD da salvaguarda de CON é a sua CD de foco, se for maior que a normal. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo; sem usos, pode gastar 1 ponto de foco, mas o máximo de pontos de foco cai 1 até um descanso longo."
+   ],
+   [
+    11,
+    "Matéria sobre a Mente",
+    "Com a Postura Forredari e a Forma das Mãos de Aço ativas ao mesmo tempo: Dança da Cobra-Dragão, ao sofrer dano de força, elétrico ou necrótico, usa a reação para reduzi-lo em 1d10 + mod. de foco + nível de monge; Corte do Aryx, uma vez em cada turno seu, ao acertar ataque desarmado ou arma de monge, causa dano psíquico extra igual a um dado de Artes Marciais; Olhar Penetrante, em testes de Intuição contra quem você sabe que usa a Força, pode usar o mod. de foco e conta como especialista (se já for, tem vantagem)."
+   ],
+   [
+    17,
+    "Rawl Cuspidor",
+    "No seu turno, quando uma criatura sofre dano seu três vezes, pode dar até três ataques desarmados extras nela, sem gastar ação. O primeiro custa 1 ponto de foco e causa 1d12 de dano psíquico extra se acertar; cada um seguinte custa 1 ponto e causa 1d12 a mais que o anterior (2 pontos e 2d12, depois 3 pontos e 3d12)."
+   ]
+  ]
+ },
+ "sw_monge/trickster_order": {
+  "nome": "Ordem do Trapaceiro",
+  "resumo": "Monges que parecem vencer por acidente, com escorregões, tropeços e quedas que confundem e irritam os inimigos.",
+  "hab": [
+   [
+    3,
+    "Técnica Desastrada",
+    "Ganha proficiência em Atuação. Sempre que der um ataque desarmado com a ação bônus, quem você acertar não pode fazer ataques de oportunidade contra você, e seu deslocamento aumenta 3 m até o fim do turno."
+   ],
+   [
+    6,
+    "Ginga Desajeitada",
+    "Saltar de Pé: levanta-se gastando 1,5 m de movimento em vez de metade do deslocamento. Redirecionar Ataque: quando uma criatura erra um ataque corpo a corpo contra você, usa a reação e 1 ponto de foco para que ele acerte outra criatura à sua escolha que você veja a até 1,5 m, menos o próprio atacante."
+   ],
+   [
+    11,
+    "Sorte do Tolo",
+    "Quando tiver desvantagem num teste de atributo, ataque ou salvaguarda, pode gastar 2 pontos de foco para ter vantagem nessa jogada."
+   ],
+   [
+    17,
+    "Frenesi Cômico",
+    "Ao usar Rajada de Golpes, pode fazer até três ataques extras (até cinco ataques da Rajada no total), desde que cada um seja contra uma criatura diferente no turno."
+   ]
+  ]
+ },
+ "sw_monge/whills_order": {
+  "nome": "Ordem dos Whills",
+  "resumo": "Guardiões dos segredos e artefatos da Força, mestres em armas à distância que costumam fabricar as próprias.",
+  "hab": [
+   [
+    3,
+    "Rajada de Luz",
+    "Ganha proficiência com pistolas e rifles blaster, pistolas e rifles de íon e o arco de luz: são suas armas Whills e contam como armas de monge. Empunhando uma, ela também serve como arma corpo a corpo, com dano cinético igual ao dado de Artes Marciais. Pode atacar com ela no lugar do ataque desarmado da ação bônus de Artes Marciais ou da Rajada de Golpes; nesse caso o dano é 1d4, que cresce como o dado de Artes Marciais. E pode trocar um ataque à distância com ela por recarregá-la."
+   ],
+   [
+    6,
+    "A Força Está com Você",
+    "Pode usar Golpe Atordoante ao acertar um ataque à distância com arma Whills. Pode gastar até 3 pontos de foco para reduzir a cobertura parcial do alvo, um grau por ponto (três quartos, meia, um quarto); abaixo de um quarto, ignora a cobertura. No 17º nível, por 3 pontos, ignora até cobertura total, se o alvo não estiver escondido de você. Quem você acerta com arma Whills tem desvantagem em ataques de oportunidade contra você até o começo do seu próximo turno."
+   ],
+   [
+    11,
+    "Um com a Força",
+    "Entra num transe em que ainda pode falar e se mover. Se o mantiver por pelo menos 1 minuto, ao rolar iniciativa faz um ataque à distância com arma contra cada uma de até tantas criaturas quanto o mod. de foco (mín. 1), entre as que estavam a até 9 m de você durante o transe. Uma vez por descanso curto ou longo."
+   ],
+   [
+    17,
+    "Golpes Guiados",
+    "O primeiro ataque à distância com arma e o primeiro ataque corpo a corpo com arma de cada turno causam dano extra igual ao mod. de SAB ou CAR (à escolha, mín. 1)."
+   ]
+  ]
+ }
+}

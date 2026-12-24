@@ -43,7 +43,7 @@ function verbetes() {
   const S = window.SW5E;
   const L = [];
   for (const [id, c] of Object.entries(S.CLASSES)) {
-    L.push({ sec: 'classes', id, n: c.n, sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`, texto: c.r, corpo: () => classeHTML(id, c) });
+    L.push({ sec: 'classes', id, n: c.n, sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`, texto: [c.r, ...Object.values(c.sub || {}).map(x => x.n)].join(' '), corpo: () => classeHTML(id, c) });
   }
   for (const [id, e] of Object.entries(S.RACAS)) {
     L.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, livro: e.pk, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
@@ -117,7 +117,7 @@ function classeHTML(id, c) {
     ]) +
     `<h2>Características</h2>${caracteristicas(c.f)}` +
     `<h2>Arquétipos</h2><div class="hc-arqs">${arquetipos
-      .map(([ak, a]) => `<details class="hc-arq"><summary><b>${esc(a.n)}</b>${a.r ? `<span>${esc(a.r)}</span>` : ''}</summary>${caracteristicas(a.f)}</details>`)
+      .map(([ak, a]) => `<details class="hc-arq"><summary><b>${esc(a.n)}</b>${a.pk ? ` <small>${nomeDoLivro(a.pk)}</small>` : ''}${a.r ? `<span>${esc(a.r)}</span>` : ''}</summary>${caracteristicas(a.f)}</details>`)
       .join('')}</div>`
   );
 }
@@ -349,6 +349,16 @@ function renderHolocron() {
       INDICE = null;
       if (view === 'tomo' && modoSis() === 'sw5e') renderHolocron();
     });
+  }
+  /* o conteúdo expandido também entra no Holocron: baixa se ainda não veio */
+  if (!window.SW5E.comExpandido && window.SW5E_EC_URL) {
+    carregaSw5e(true).then(
+      () => {
+        INDICE = null;
+        if (view === 'tomo' && modoSis() === 'sw5e') renderHolocron();
+      },
+      () => {}
+    );
   }
   const tela = $('#v-tomo');
   const [, sec, id] = location.hash.replace(/^#/, '').split('/');

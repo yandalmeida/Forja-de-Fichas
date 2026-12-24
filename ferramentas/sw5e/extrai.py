@@ -11,7 +11,7 @@ AQUI=os.path.dirname(os.path.abspath(__file__));os.makedirs(os.path.join(AQUI,'d
 LIVROS={'PHB'}
 # conteúdo expandido (EC, "Expanded Content" do sw5e.com): entra por tipo, conforme os textos em português ficam prontos.
 # Na base, o que não é do livro básico leva 'livro' (no site vira o pacote opcional sw5e_ec).
-EXPANDIDO={'especies':{'EC'},'antecedentes':{'EC'},'talentos':{'EC','WH'},'poderes':{'EC'},'manobras':{'EC'}}
+EXPANDIDO={'especies':{'EC'},'antecedentes':{'EC'},'talentos':{'EC','WH'},'poderes':{'EC'},'manobras':{'EC'},'arquetipos':{'EC'},'classe':{'EC'}}
 def do_tipo(s,tipo):return fonte(s) in LIVROS|EXPANDIDO.get(tipo,set())
 def marca_livro(s):return {} if fonte(s) in LIVROS else {'livro':fonte(s)}
 
@@ -90,7 +90,7 @@ for arq in sorted(glob.glob(os.path.join(SRC,'classes','*.json'))):
     arqs={}
     for a in sorted(glob.glob(os.path.join(SRC,'archetypes',ide,'*.json'))):
         y=le(a)
-        if fonte(y['system']) not in LIVROS:continue
+        if not do_tipo(y['system'],'arquetipos') or 'depreciated' in y['name'].lower():continue   # 'depreciated': versão antiga que a fonte ainda guarda
         ak=chave(y['name']);norm_=lambda q:re.sub('[^a-z0-9]','',q.lower())
         achadas=[q for q in os.listdir(os.path.join(SRC,'archetypefeatures')) if norm_(q)==norm_(y['name'])]   # o nome da pasta nem sempre é igual
         pasta=os.path.join(SRC,'archetypefeatures',achadas[0] if achadas else y['name'].lower())
@@ -98,9 +98,16 @@ for arq in sorted(glob.glob(os.path.join(SRC,'classes','*.json'))):
         for f in sorted(glob.glob(os.path.join(pasta,'**','*.json'),recursive=True)):
             z=le(f);partes=f.split(os.sep);nv=next((int(p) for p in reversed(partes[:-1]) if p.isdigit()),3)
             af.append([nv,z['name']]);textos['arquetipos'].setdefault(k+'/'+ak,{'nome':y['name'],'resumo':limpa(y['system']['description'])[:1500],'hab':[]})['hab'].append([nv,z['name'],limpa(z['system']['description'])])
+        if y['system'] and marca_livro(y['system']) and k+'/'+ak in textos['arquetipos']:
+            # no expandido, a fonte repete a mesma habilidade em cada nível em que ela cresce: fica só a primeira (o texto já traz a escala)
+            T_=textos['arquetipos'][k+'/'+ak];vistas=set();uma=[]
+            for h_ in sorted(T_['hab'],key=lambda z:z[0]):
+                if h_[1] in vistas:continue
+                vistas.add(h_[1]);uma.append(h_)
+            T_['hab']=uma;af=[[h_[0],h_[1]] for h_ in uma]
         af.sort(key=lambda z:z[0])
         if k+'/'+ak in textos['arquetipos']:textos['arquetipos'][k+'/'+ak]['hab'].sort(key=lambda z:z[0])
-        arqs[ak]={'nome':y['name'],'hab':af,'poder':pyval(y['system'].get('powercasting')) if y['system'].get('powercasting') else None}
+        arqs[ak]={**marca_livro(y['system']),'nome':y['name'],'hab':af,'poder':pyval(y['system'].get('powercasting')) if y['system'].get('powercasting') else None}
     base['classes'][k]={'nome':d['name'],'dado':int(s['hitDice'].lstrip('d')),'sv':[AT[a] for a in sv],'pericias':{'n':sk['number'],'de':(list(PER.values()) if 'any' in sk['choices'] else [PER[p] for p in sk['choices']])},
         'forca':pc.get('force','none') if isinstance(pc,dict) else 'none','tec':pc.get('tech','none') if isinstance(pc,dict) else 'none','asi':sorted(asi),'hab':feats,'arquetipos':arqs}
 
@@ -308,11 +315,11 @@ for pasta,grupo in (('maneuvers','manobras'),('lightsaberforms','formas'),('figh
 base['opcoes']['classe']={};textos['opcoes']['classe']={}
 for arq in sorted(glob.glob(os.path.join(SRC,'invocations','**','*.json'),recursive=True)):
     d=le(arq);s_=d['system']
-    if fonte(s_) not in LIVROS:continue
+    if not do_tipo(s_,'classe') or 'Depreciated' in (s_.get('requirements') or ''):continue
     m=re.match(r'\s*(\w+)(?:\s*\(([^)]*)\))?\s*(\d+)?\s*(?:,\s*(.*))?$',s_.get('requirements') or '')
     if not m or m.group(1).lower() not in CLASSE:continue
     k=chave(d['name'])
-    b={'nome':d['name'],'cls':CLASSE[m.group(1).lower()],'nv':int(m.group(3) or 1)}
+    b={**marca_livro(s_),'nome':d['name'],'cls':CLASSE[m.group(1).lower()],'nv':int(m.group(3) or 1)}
     if m.group(2):b['arq']=chave(m.group(2))
     if m.group(4):b['req']=m.group(4)
     base['opcoes']['classe'][k]=b

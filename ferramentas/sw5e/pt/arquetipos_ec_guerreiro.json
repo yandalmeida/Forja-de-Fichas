@@ -1,0 +1,437 @@
+{
+ "sw_guerreiro/adept_specialist": {
+  "nome": "Especialista Adepto",
+  "resumo": "Guerreiro com uma sensibilidade latente à Força, que a usa para acelerar o corpo e os golpes.",
+  "hab": [
+   [
+    3,
+    "Pontos de Força",
+    "Tem pontos de Força iguais ao nível de guerreiro + mod. de SAB ou CAR (à escolha), gastos para conjurar poderes da Força. Recupera todos num descanso longo."
+   ],
+   [
+    3,
+    "Poderes da Força Conhecidos",
+    "Aprende 4 poderes da Força à escolha e mais conforme a tabela do arquétipo, nenhum acima do seu círculo máximo de poder. Pode aprender um poder junto com o pré-requisito dele."
+   ],
+   [
+    3,
+    "Atributo de Conjuração",
+    "Usa SAB para poderes da luz, CAR para os da sombra e SAB ou CAR (à escolha) para os universais. CD = 8 + proficiência + esse modificador; ataque com poder = proficiência + esse modificador."
+   ],
+   [
+    3,
+    "Conjuração de Poderes da Força",
+    "Conjura poderes da Força: conhece 4 (mais pela tabela do arquétipo) e tem pontos de Força iguais ao nível de guerreiro + mod. de SAB ou CAR, que voltam no descanso longo. Pode reforçar poderes até o círculo máximo da tabela, e só conjura no 4º círculo uma vez por descanso longo. Atributo: SAB (luz), CAR (sombra) ou um dos dois (universal); CD = 8 + proficiência + atributo."
+   ],
+   [
+    3,
+    "Impulso Crescente",
+    "Conjura em si o poder Surto de Velocidade no 1º círculo sem gastar pontos de Força. O deslocamento ganho aumenta em mais 3 m no 10º nível e outros 3 m no 18º. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso longo."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode reforçar poderes da Força gastando mais pontos, até o círculo máximo da tabela do arquétipo. Só conjura no 4º círculo uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Armas Rodopiantes",
+    "Uma vez no seu turno, ao errar um ataque com arma, faz outro ataque com arma sem gastar ação."
+   ],
+   [
+    10,
+    "Respiração Focada",
+    "Ao usar Retomar o Fôlego, também recupera pontos de Força iguais ao mod. de SAB ou CAR (à escolha, mínimo 1)."
+   ],
+   [
+    15,
+    "Força Imparável",
+    "Gasta um uso de Indomável para ficar sob o efeito do poder Liberdade de Movimento até o fim do seu próximo turno."
+   ],
+   [
+    18,
+    "Aceleração Instantânea",
+    "Ao usar Surto de Ação, pode se teleportar até 9 m para um espaço desocupado que veja, antes ou depois da ação extra."
+   ]
+  ]
+ },
+ "sw_guerreiro/demolitions_specialist": {
+  "nome": "Especialista em Demolições",
+  "resumo": "Guerreiro que tem um explosivo pronto para cada situação, de arrombar um bunker a derrubar um andador.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com kit de demolição e instala cargas de arrombamento na metade do tempo."
+   ],
+   [
+    3,
+    "Carga Explosiva",
+    "Num descanso curto ou longo, com um kit de demolição, cria cargas em número igual ao mod. de INT; só você pode usá-las e elas perdem o efeito no fim do próximo descanso curto ou longo. Uma vez por turno, troca um ataque à distância com arma por arremessar uma carga num ponto visível a até 9 m + 1,5 m × mod. de FOR. Cada criatura a até 1,5 m do ponto faz salvaguarda de DES (CD 8 + proficiência + mod. de INT): 2d4 + mod. de INT de dano cinético, metade se passar. O dano sobe para 3d4 no 7º nível e 4d4 no 15º."
+   ],
+   [
+    7,
+    "Causa e Efeito",
+    "Arremessa granadas com ação bônus. Quando uma criatura falha na salvaguarda contra uma carga ou granada sua, pode gastar um dado de superioridade para aplicar uma de suas manobras (uma vez por granada)."
+   ],
+   [
+    10,
+    "Reflexos Voláteis",
+    "Quando uma criatura a até 1,5 m faz um ataque corpo a corpo contra você, usa a reação para arremessar uma carga atrás dela. Se ela falhar na salvaguarda contra a carga, o ataque tem desvantagem."
+   ],
+   [
+    15,
+    "Planos Reserva",
+    "Ao rolar iniciativa sem cargas, cria 2. Sempre que cria uma carga, pode trocar o dano dela para ácido, de energia, de fogo, de íon, elétrico ou sônico."
+   ],
+   [
+    18,
+    "Bombardeio",
+    "Criatura que falha na salvaguarda contra uma carga ou granada arremessada por você tem desvantagem na próxima salvaguarda de DES que fizer até o fim do seu próximo turno."
+   ]
+  ]
+ },
+ "sw_guerreiro/enhancement_specialist": {
+  "nome": "Especialista em Aprimoramento",
+  "resumo": "Guerreiro que altera a munição do próprio blaster na hora e vira a batalha com um só disparo.",
+  "hab": [
+   [
+    3,
+    "Aprimoramentos de Munição",
+    "Conhece 2 aprimoramentos de munição (lista de opções) e aprende mais um nos níveis 7, 10, 15 e 18, podendo trocar um conhecido a cada vez. Uma vez por turno, aplica um deles a um disparo de blaster feito com a ação Atacar. Todos ficam mais fortes no 18º nível."
+   ],
+   [
+    3,
+    "Disparos Amplificados",
+    "Tem 2 disparos amplificados, gastos para ativar os aprimoramentos de munição; recupera todos num descanso curto ou longo. O disparo conta como aprimorado contra resistência e imunidade a ataques comuns. Você decide usar a opção quando acerta, salvo se ela dispensar a jogada de ataque."
+   ],
+   [
+    3,
+    "Salvaguardas",
+    "A CD das salvaguardas contra seus aprimoramentos de munição é 8 + proficiência + mod. de DES."
+   ],
+   [
+    3,
+    "Munição Especial",
+    "Conhece 2 aprimoramentos de munição (lista de opções) e aprende mais um nos níveis 7, 10, 15 e 18, podendo trocar um conhecido a cada vez. Uma vez por turno, num disparo de blaster da ação Atacar, gasta um disparo amplificado para aplicar uma opção: são 2 usos, que voltam no descanso curto ou longo, e o disparo conta como aprimorado contra resistência e imunidade. CD das salvaguardas = 8 + proficiência + mod. de DES."
+   ],
+   [
+    3,
+    "Atirador Estudioso",
+    "Ganha proficiência em Saber ou Tecnologia (à escolha) e aprende o poder de tecnologia Mensagem Criptografada ou Holograma Menor (à escolha), conjurado com INT."
+   ],
+   [
+    7,
+    "Disparo Aprimorado",
+    "Todo disparo comum de blaster que você faz pode contar como aprimorado para vencer resistência e imunidade a ataques e dano não aprimorados."
+   ],
+   [
+    10,
+    "Disparo Redirecionado",
+    "Ao errar um ataque com um disparo aprimorado, usa a ação bônus para rolar o ataque de novo contra outro alvo a até 18 m do original."
+   ],
+   [
+    15,
+    "Disparo Sempre Pronto",
+    "Ao rolar iniciativa sem usos de Munição Especial, recupera um."
+   ],
+   [
+    18,
+    "Munição Melhorada",
+    "Seus aprimoramentos de munição passam a ter o efeito de 18º nível indicado em cada opção."
+   ]
+  ]
+ },
+ "sw_guerreiro/exhibition_specialist": {
+  "nome": "Especialista em Exibição",
+  "resumo": "Guerreiro exibido, que trata o campo de batalha como palco mesmo quando não há plateia.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência numa perícia de CAR à escolha."
+   ],
+   [
+    3,
+    "Sob os Holofotes",
+    "Com ação bônus, marca por 1 minuto uma criatura visível a até 9 m. Contra ela, soma metade do mod. de CAR (mínimo 1) ao dano com arma que ainda não inclua esse modificador e sua margem de crítico aumenta em 1; se ela cair a 0 PV, você recupera PV iguais ao nível de guerreiro + mod. de CAR (mínimo 1). Acaba se ficar incapacitado ou morrer. Uma vez por descanso curto ou longo."
+   ],
+   [
+    3,
+    "Exibicionista",
+    "Num teste de FOR, DES, CON ou CAR, soma 1d4 ao resultado. Se tiver sucesso, escolhe sem gastar ação até mod. de CAR criaturas (mínimo 1) a até 9 m que vejam você: cada uma faz salvaguarda de SAB (CD 8 + proficiência + mod. de CAR) ou fica enfeitiçada por você por 1 minuto, até sofrer dano, ser atacada por você ou ver você atacar ou ferir um aliado dela. Quem passa não percebe a tentativa. O dado vira 1d6 no 5º nível, 1d8 no 9º, 1d10 no 13º e 1d12 no 17º. Uma vez por descanso curto ou longo."
+   ],
+   [
+    7,
+    "Morte Gloriosa",
+    "Ao acertar um crítico ou levar uma criatura a 0 PV, escolhe até mod. de CAR criaturas visíveis (mínimo 1) a até 9 m e um efeito para elas: ganhar 1d6 + mod. de CAR em PV temporários (mínimo 1), ou fazer salvaguarda de SAB (CD 8 + proficiência + mod. de CAR) para não ficar amedrontada por você até o começo do seu próximo turno."
+   ],
+   [
+    10,
+    "Competidor Incansável",
+    "Uma vez em cada turno seu, recupera um uso de Surto de Ação sem gastar ação, mas sofre na hora um nível de exaustão."
+   ],
+   [
+    15,
+    "Defesa Gloriosa",
+    "Quando uma criatura visível acerta um ataque em você, usa a reação para somar o mod. de CAR (mínimo +1) à CA contra ele. Se o ataque passar a errar, faz um ataque com arma contra o atacante na mesma reação."
+   ],
+   [
+    18,
+    "A Beleza da Violência",
+    "Ao marcar alguém com Sob os Holofotes, pode reforçar a marca enquanto ela durar: soma o mod. de CAR inteiro (não metade) ao dano com arma e metade dele (mínimo 1) às jogadas de ataque com arma contra o alvo, se ainda não estiver somado; se o alvo cair a 0 PV, usa a reação para marcar outra criatura a até 9 m pelo tempo que restava. Acaba se ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guerreiro/fireteam_specialist_companion": {
+  "nome": "Especialista de Esquadrão (Companheiro)",
+  "resumo": "Guerreiro que luta em dupla com um companheiro de confiança, e juntos valem mais que separados.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em Persuasão ou Intimidação (à escolha)."
+   ],
+   [
+    3,
+    "Companheiro Humanoide",
+    "Ganha um companheiro humanoide sob seu comando, criado pelas regras de Companheiros do conteúdo expandido, com 2 traços adicionais (mais 1 no 11º nível). Cada traço acima do seu bônus de proficiência reduz em 1 os Dados de Vida que você pode gastar para recuperar PV. Enquanto vinculado e a até 3 m de você (9 m no 11º nível, 18 m no 17º), ele usa seus dados de superioridade e suas manobras como se as conhecesse."
+   ],
+   [
+    3,
+    "Superioridade em Combate Aprimorada",
+    "Melhora a Superioridade em Combate: 4 manobras conhecidas e 4 dados de superioridade, em vez de 2 de cada, e mais conforme a tabela de Superioridade de Esquadrão (24 manobras e 12 dados no 20º nível)."
+   ],
+   [
+    3,
+    "Manobras Aprimoradas",
+    "Conhece 4 manobras à escolha (em vez de 2) e aprende mais 1 a cada nível seguinte de guerreiro (2 nos níveis 7, 11 e 15), até 24 no 20º."
+   ],
+   [
+    3,
+    "Dados de Superioridade Aprimorados",
+    "Tem 4 dados de superioridade (em vez de 2) e ganha mais 1 nos níveis 5, 7, 9, 11, 13, 15, 17 e 19, até 12."
+   ],
+   [
+    7,
+    "Reunir as Tropas",
+    "Ao usar Retomar o Fôlego com o companheiro a até 3 m (9 m no 11º nível, 18 m no 17º), ele recupera PV e ganha PV temporários, ambos iguais ao seu nível de guerreiro."
+   ],
+   [
+    10,
+    "Na Sua Retaguarda",
+    "Com o companheiro a até 1,5 m, usa a ação bônus para iniciar uma manobra coordenada de 1 minuto: enquanto estiverem a até 1,5 m um do outro e nenhum usar escudo, os dois somam metade do seu bônus de proficiência à CA. Acaba se um dos dois ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    15,
+    "Indomáveis em Dupla",
+    "Quando você e o companheiro fazem salvaguarda contra o mesmo efeito e só um falha, gasta um uso de Indomável para os dois passarem."
+   ],
+   [
+    18,
+    "Ninguém Fica para Trás",
+    "Durante Na Sua Retaguarda, se você ou o companheiro cair a 0 PV, pode encerrar o efeito para que fique com 1 PV. O bônus ainda dura até o começo do seu próximo turno."
+   ]
+  ]
+ },
+ "sw_guerreiro/fireteam_specialist": {
+  "nome": "Especialista de Esquadrão",
+  "resumo": "Guerreiro que ganha o respeito do esquadrão e o conduz nos piores momentos.",
+  "hab": [
+   [
+    3,
+    "Superioridade em Combate Aprimorada",
+    "Melhora a Superioridade em Combate: 4 manobras conhecidas e 4 dados de superioridade, em vez de 2 de cada, e mais conforme a tabela de Superioridade de Esquadrão (24 manobras e 12 dados no 20º nível)."
+   ],
+   [
+    3,
+    "Manobras Aprimoradas",
+    "Conhece 4 manobras à escolha (em vez de 2) e aprende mais 1 a cada nível seguinte de guerreiro (2 nos níveis 7, 11 e 15), até 24 no 20º."
+   ],
+   [
+    3,
+    "Dados de Superioridade Aprimorados",
+    "Tem 4 dados de superioridade (em vez de 2) e ganha mais 1 nos níveis 5, 7, 9, 11, 13, 15, 17 e 19, até 12."
+   ],
+   [
+    3,
+    "Liderar pelo Exemplo",
+    "Uma vez por turno, quando um aliado que veja ou ouça você ataca uma criatura que você vê, gasta um dado de superioridade para reforçar esse ataque com uma manobra que conheça."
+   ],
+   [
+    7,
+    "Reunir as Tropas",
+    "Ao usar Retomar o Fôlego, até três aliados a até 18 m que vejam ou ouçam você ganham PV temporários iguais ao seu nível de guerreiro. Mais um aliado nos níveis 9, 13 e 17."
+   ],
+   [
+    10,
+    "Na Sua Retaguarda",
+    "Com ação bônus, inicia uma manobra coordenada de 1 minuto com um aliado a até 1,5 m: enquanto estiverem a até 1,5 m um do outro e nenhum usar escudo, os dois somam metade do seu bônus de proficiência à CA. Quando ele se move no turno dele, você pode usar a reação para acompanhá-lo, sem passar do seu deslocamento e terminando a até 1,5 m dele. Acaba se um dos dois ficar incapacitado ou morrer. Uma vez por descanso longo."
+   ],
+   [
+    15,
+    "Conselho Tático",
+    "Em 1 minuto, compartilha conhecimento com até cinco aliados (seis no 17º nível): por 1 hora, eles ganham todas as suas proficiências com armas e armaduras e um uso do seu Indomável. Uma vez por descanso longo."
+   ],
+   [
+    18,
+    "Ninguém Fica para Trás",
+    "Durante Na Sua Retaguarda, se você ou o aliado cair a 0 PV, pode encerrar o efeito para que fique com 1 PV. O bônus ainda dura até o começo do seu próximo turno."
+   ]
+  ]
+ },
+ "sw_guerreiro/heavy_weapons_specialist": {
+  "nome": "Especialista em Armas Pesadas",
+  "resumo": "Guerreiro de físico poderoso, que esmaga os inimigos com armamento pesado demais para os outros.",
+  "hab": [
+   [
+    3,
+    "Minha Amiguinha Manda um Oi",
+    "Empunhando uma arma com a propriedade pesada ou força, soma o mod. de FOR aos testes de CAR (Intimidação) que ainda não o incluam."
+   ],
+   [
+    3,
+    "Firme como Rocha",
+    "No fim do seu turno, se andou menos da metade do deslocamento empunhando uma arma com a propriedade pesada ou força, ganha vantagem em salvaguardas para não ser contido, movido ou derrubado até o fim do seu próximo turno."
+   ],
+   [
+    7,
+    "Potência Máxima",
+    "Na ação Atacar com uma arma pesada ou de força, pode abrir mão de um ou mais ataques. Para cada um, a primeira vez que causar dano com a arma antes do começo do seu próximo turno causa 1d12 + metade do nível de guerreiro a mais, do mesmo tipo, a uma só criatura. Se errar o primeiro ataque que fizer até o fim do seu próximo turno, ou se um alvo passar na salvaguarda contra a rajada ou a propriedade rápida da arma, o dano é o normal."
+   ],
+   [
+    10,
+    "Atravessar",
+    "Ao acertar um crítico no seu turno com uma arma pesada ou de força, usa a reação para fazer um ataque com arma contra uma criatura a até 1,5 m do alvo."
+   ],
+   [
+    15,
+    "Sobrepujar",
+    "Ao usar Retomar o Fôlego empunhando uma arma pesada ou de força, o primeiro ataque que fizer até o fim do seu próximo turno vira crítico se acertar; também vale se uma criatura falhar na salvaguarda contra a rajada ou a propriedade rápida da arma. Se errar esse ataque ou um alvo passar na salvaguarda, o dano é o normal."
+   ],
+   [
+    18,
+    "Desempenho Puro",
+    "Seus ataques com armas de propriedade pesada ou força nunca sofrem desvantagem."
+   ]
+  ]
+ },
+ "sw_guerreiro/mounted_specialist": {
+  "nome": "Especialista Montado",
+  "resumo": "Guerreiro mais perigoso em cima de um speeder ou de uma sela, na linha de frente ou protegendo o grupo.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em Adestrar Animais ou Pilotagem (à escolha)."
+   ],
+   [
+    3,
+    "Nascido na Sela",
+    "Tem vantagem em salvaguardas para não cair da montaria e, se cair de até 3 m sem estar incapacitado, pousa de pé. Montar ou desmontar de uma criatura ou veículo custa só 1,5 m de movimento."
+   ],
+   [
+    3,
+    "Marca Implacável",
+    "Ao acertar um ataque corpo a corpo com arma, pode marcar a criatura até o fim do seu próximo turno (acaba se você ficar incapacitado ou morrer, ou se outro a marcar). A até 1,5 m de você, ela tem desvantagem em ataques contra outros alvos. Se ferir alguém que não seja você, no seu próximo turno você pode usar a ação bônus para um ataque corpo a corpo especial contra ela, com vantagem e dano extra igual a metade do nível de guerreiro. Esse ataque tem usos iguais ao mod. de FOR (mínimo 1) por descanso longo."
+   ],
+   [
+    7,
+    "Manobra de Proteção",
+    "Empunhando arma corpo a corpo ou escudo, quando você ou uma criatura visível a até 1,5 m sofre dano de um ataque, usa a reação para somar 1d8 à CA do alvo contra ele; se ainda acertar, o alvo tem resistência ao dano. Três usos, mais um nos níveis 9, 13 e 17; recupera todos no descanso longo."
+   ],
+   [
+    10,
+    "Manter a Linha",
+    "Criaturas provocam ataque de oportunidade seu ao se mover 1,5 m ou mais dentro do seu alcance. Se esse ataque acertar, o alvo recebe 4 níveis de lento até o fim do turno atual."
+   ],
+   [
+    15,
+    "Investida Feroz",
+    "Se andar ao menos 3 m em linha reta logo antes de atacar e acertar, o alvo faz salvaguarda de FOR (CD 8 + proficiência + mod. de FOR) ou fica caído. Uma vez em cada turno seu, montado ou não."
+   ],
+   [
+    18,
+    "Defensor Vigilante",
+    "Em combate, ganha uma reação especial no turno de cada outra criatura, que só serve para ataque de oportunidade. Não pode usá-la no mesmo turno em que usa a reação normal."
+   ]
+  ]
+ },
+ "sw_guerreiro/praetorian_specialist": {
+  "nome": "Especialista Pretoriano",
+  "resumo": "Guerreiro que busca a perfeição de corpo e mente, guarda-costas disputado que luta até o último suspiro.",
+  "hab": [
+   [
+    3,
+    "Proficiência Adicional",
+    "Ganha proficiência em Intuição, Saber, Atuação ou Persuasão (à escolha) ou aprende um idioma."
+   ],
+   [
+    3,
+    "Espírito de Luta",
+    "Com ação bônus, ganha vantagem em todos os ataques com arma até o fim do turno e 5 PV temporários (10 no 10º nível, 15 no 15º). Três usos por descanso longo."
+   ],
+   [
+    7,
+    "Servidor Resiliente",
+    "Ganha proficiência em Persuasão e em salvaguardas de SAB; se já tinha a de SAB, ganha a de INT ou CAR (à escolha)."
+   ],
+   [
+    10,
+    "Espírito Incansável",
+    "Ao rolar iniciativa sem usos de Espírito de Luta, recupera um."
+   ],
+   [
+    15,
+    "Golpe Rápido",
+    "Uma vez por turno, na ação Atacar, pode abrir mão da vantagem num ataque para fazer mais um ataque com arma contra o mesmo alvo, na mesma ação."
+   ],
+   [
+    18,
+    "Força Antes da Fraqueza",
+    "Ao sofrer dano que o leve a 0 PV, usa a reação para adiar a inconsciência e fazer na hora um turno extra. Nele, enquanto estiver a 0 PV, sofrer dano conta como falha contra a morte normalmente, e três falhas matam. No fim do turno extra, cai inconsciente se ainda tiver 0 PV. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guerreiro/totem_specialist": {
+  "nome": "Especialista em Totens",
+  "resumo": "Guerreiro com ligação primitiva com a Força, que cria talismãs em cerimônias tribais para se fortalecer.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com ferramentas de artista ou de joalheiro (à escolha)."
+   ],
+   [
+    3,
+    "Criação de Totens",
+    "Aprende 2 totens (lista de opções) e pode trocar um a cada descanso longo. Ao terminar um descanso longo, fixa cada totem conhecido numa arma, armadura ou escudo diferente que tocar, até o próximo descanso longo; só cabe um por objeto. Só você se beneficia, e precisa estar usando ou empunhando o objeto. Cada totem pode ser invocado uma vez por descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poder Totêmico",
+    "Com ação bônus, na qual também pode invocar um totem, por 1 minuto: sua capacidade de carga e o peso que empurra, arrasta ou ergue dobram (triplicam, se já dobrassem), você tem vantagem em testes e salvaguardas de FOR e seus ataques com arma causam 1d6 de dano extra. Acaba se ficar incapacitado ou morrer. Dois usos por descanso longo."
+   ],
+   [
+    7,
+    "Espírito Guardião",
+    "Quando outra criatura visível a até 18 m é atingida por um ataque, usa a reação para dar a ela +1 + mod. de SAB ou CAR (à escolha, mínimo +2) na CA contra esse ataque."
+   ],
+   [
+    10,
+    "Avatar Primitivo",
+    "Aprende um terceiro totem, o dano extra do Poder Totêmico sobe para 1d8 e você tem vantagem em testes de Saber sobre culturas tribais."
+   ],
+   [
+    15,
+    "Guia Espiritual",
+    "Pode invocar cada totem duas vezes, em vez de uma, e recupera todos os usos num descanso curto ou longo."
+   ],
+   [
+    18,
+    "Bênção da Árvore da Luz",
+    "Ao usar Poder Totêmico, escolhe uma criatura voluntária visível a até 18 m, que também recebe os benefícios. Se você ficar incapacitado ou morrer, o efeito acaba para os dois."
+   ]
+  ]
+ }
+}

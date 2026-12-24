@@ -57,6 +57,16 @@ with sync_playwright() as p:
     cx=b.new_context(viewport={'width':1200,'height':900});g=cx.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.add_init_script("localStorage.setItem('forja.semconta','1');if(!localStorage.getItem('forja.perfil'))localStorage.setItem('forja.perfil',JSON.stringify({sis:'sw5e'}))");g.goto(U);g.wait_for_timeout(2000)
     ok('perfil já no SW5e: o catálogo vem junto com a página',g.evaluate("!!window.SW5E&&Object.keys(CL).some(k=>k.startsWith('sw_'))") and g.evaluate("document.documentElement.dataset.sis")=='sw5e' and not g.errs,g.errs)
     g.evaluate("()=>exemplo()");g.wait_for_timeout(1000);ok('e a ficha de exemplo do SW5e abre',g.locator('#v-ficha').is_visible() and not g.errs,g.errs);cx.close()
+    # conteúdo expandido do SW5e: outro arquivo, em segundo plano; quem tem ficha que o usa espera por ele
+    def sw5e(extra=''):
+        cx=b.new_context(viewport={'width':1200,'height':900});g=cx.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.add_init_script("localStorage.setItem('forja.semconta','1');if(!localStorage.getItem('forja.perfil'))localStorage.setItem('forja.perfil',JSON.stringify({sis:'sw5e'}))");g.goto(U+extra);return g
+    del PED[:];g=sw5e();g.wait_for_timeout(1500);ok('SW5e: a primeira tela não espera o expandido',g.locator('#v-inicio').is_visible() and not any('expandido-sw5e' in x for x in PED),[x for x in PED if 'sw5e' in x])
+    g.wait_for_timeout(4000);ok('SW5e: o expandido chega depois, sozinho',g.evaluate("!!P14.RACAS.miraluka&&Object.values(R.SUB.sw_guardiao).some(a=>a.pk==='sw5e_ec')&&!!window.SW5E.comExpandido") and not g.errs,g.errs)
+    ok('SW5e: chegar depois não repete poderes nem opções',g.evaluate("(L=>new Set(L).size===L.length)(MG.lista.filter(m=>/^sw5e/.test(m.pk)).map(m=>m.id))&&(L=>new Set(L).size===L.length)(ESC.G.filter(x=>x.sw).map(x=>x.id))"));g.context.close()
+    del PED[:];g=sw5e('#nova');g.wait_for_timeout(1200);g.click('[data-a=wpack][data-v=sw5e_ec]');g.wait_for_timeout(1200)
+    ok('SW5e: ligar o pacote na criação baixa o expandido na hora',g.locator('#w-sp option').count()==141 and not g.errs,(g.locator('#w-sp option').count(),g.errs))
+    g.evaluate("()=>{w.especie='miraluka';w.nome='Ona';const f=norm({...draftF(w),id:'ec1',nome:'Ona',especie:'miraluka',bg:'soldier',attr:{for:10,des:10,con:10,int:10,sab:10,car:10},skills:{},saves:{},pv:{max:'',atual:8,temp:0},armas:[],defesa:[],inventario:[],moedas:{}});fichas.ec1=f;save(f)}");g.wait_for_timeout(800)
+    del PED[:];g.goto(U+'#inicio');g.reload();g.wait_for_timeout(1500);ok('SW5e: quem já tem ficha do expandido recebe o arquivo antes da tela',any('expandido-sw5e' in x for x in PED) and g.evaluate("fichas.ec1&&spOf(fichas.ec1).n")=='Miraluka' and not g.errs,(g.errs,[x for x in PED if 'sw5e' in x]));g.context.close()
     g=abre('#novidades');ok('novidades abre direto pelo endereço',g.locator('#v-novidades details').count()>5);g.context.close()
     # sincronização: só baixa o que mudou
     i=src.rindex('\nroute();\n}');h=src[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+src[i+len('\nroute();\n}'):];cx=b.new_context();g=cx.new_page();g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url=='http://forja.test/' else r.abort());g.goto('http://forja.test/');g.wait_for_timeout(500)

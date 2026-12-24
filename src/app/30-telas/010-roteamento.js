@@ -72,7 +72,7 @@ function route() {
       },
       () => {
         delete document.body.dataset.carregando;
-        toast2('Não deu para baixar o conteúdo do SW5e. Confira a conexão e tente de novo.');
+        avisaSemSw5e();
       }
     );
     return;

@@ -1,0 +1,415 @@
+{
+ "sw_engenheiro/artificer_engineering": {
+  "nome": "Engenharia de Artífice",
+  "resumo": "Engenheiro que constrói e modifica sabres de luz e desperta a Força latente nos cristais deles.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em implementos de artífice e com o sabre de luz (arma de luz simples), e fabrica com esses implementos no dobro da velocidade."
+   ],
+   [
+    3,
+    "Ressonância da Força",
+    "Uma vez por rodada, ao acertar uma criatura com o sabre de luz modificado, gasta um uso da Aptidão Potente para causar +2d6 de dano do mesmo tipo do sabre. O extra sobe para 3d6 no 5º nível, 5d6 no 11º e 8d6 no 17º."
+   ],
+   [
+    3,
+    "Sabre de Luz Modificado",
+    "Num descanso longo, com implementos de artífice, modifica um sabre de luz não aprimorado: vira aprimorado, exige sintonia, só você usa e serve de foco tecnológico enquanto sintonizado. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, instala, troca ou remove até mod. de INT (mínimo 1) modificações; as salvaguardas delas usam sua CD de tecnologia. No 9º nível, mantém dois sabres modificados, dividindo o total de espaços entre eles."
+   ],
+   [
+    6,
+    "Segredos da Força",
+    "Aprende dois poderes da Força de 1º círculo, que contam como poderes de tecnologia para você e não entram no limite de poderes conhecidos. Aprende mais dois no 7º nível (1º ou 2º círculo), no 13º (1º a 3º) e no 17º (1º a 4º). Ao subir de nível nesta classe, pode trocar um deles por outro do mesmo círculo."
+   ],
+   [
+    14,
+    "Ressonância Disruptiva",
+    "Ao acertar com o sabre de luz modificado uma criatura concentrada num poder, ela tem desvantagem na salvaguarda de CON para manter a concentração. Se falhar, sofre na hora dano psíquico igual ao seu nível de engenheiro + mod. de INT."
+   ],
+   [
+    18,
+    "Recuperação Ressonante",
+    "Uma vez por turno, ao reduzir uma criatura hostil a 0 PV, recupera um uso da Aptidão Potente, sem passar de um total de usos igual ao mod. de INT."
+   ]
+  ]
+ },
+ "sw_engenheiro/astrotech_engineering_companion": {
+  "nome": "Engenharia Astrotécnica (Companheiro)",
+  "resumo": "Engenheiro que constrói e aprimora um droide companheiro.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em implementos de astrotécnico e fabrica com eles no dobro da velocidade."
+   ],
+   [
+    3,
+    "Droide Companheiro",
+    "Com implementos de astrotécnico, cria um droide companheiro pelas regras de Companheiros do conteúdo expandido. Ele é alvo válido de Interface com Droide Rastreador e ganha dois traços adicionais (mais um no 11º nível); cada traço além do seu bônus de proficiência tira 1 ponto de tecnologia máximo, e num descanso longo você instala, troca ou remove traços até metade do mod. de INT (mínimo 1).\nCom ele vinculado e a até 3 m (9 m no 11º nível, 18 m no 17º), quando for usar sua ação para conjurar um poder de tecnologia de 1º círculo, pode fazer o droide conjurá-lo com a ação dele, usando o ataque e a CD de tecnologia dele, mas seus pontos e sua concentração. O círculo máximo sobe para o 2º no 5º nível, 3º no 9º, 4º no 13º e 5º no 17º. Tem 4 usos (mais pela coluna de espaços de modificação da tabela), e cada poder gasta usos iguais ao círculo dele. Cada uso além do bônus de proficiência tira 1 ponto de tecnologia máximo até o descanso longo, que recupera todos."
+   ],
+   [
+    3,
+    "Integração Potente",
+    "Quando o droide fizer uma jogada de ataque, usa a reação e gasta um uso da Aptidão Potente: rola o dado e soma ao ataque e, se acertar, também ao dano."
+   ],
+   [
+    6,
+    "Controle Direto",
+    "Ao conjurar um poder que só poderia afetar droides ou constructos e que só afete droides, pode tratá-lo como conjurado no seu Nível Máximo de Poder. Três usos, mais um nos níveis 9, 13 e 17; recupera todos no descanso longo."
+   ],
+   [
+    14,
+    "Ataque Coordenado",
+    "Quando um efeito seu exigir salvaguarda e o droide estiver entre os afetados, pode fazê-lo passar automaticamente. Quando o efeito vier do droide e atingir você, pode escolher passar automaticamente."
+   ],
+   [
+    18,
+    "Defesa do Droide",
+    "Enquanto o droide puder ver você, ele tem vantagem em todas as salvaguardas."
+   ]
+  ]
+ },
+ "sw_engenheiro/astrotech_engineering": {
+  "nome": "Engenharia Astrotécnica",
+  "resumo": "Engenheiro que usa o que sabe de droides para confundir e destruir tecnologia, droides e constructos inimigos.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em implementos de astrotécnico e fabrica com eles no dobro da velocidade."
+   ],
+   [
+    3,
+    "Plataforma de Guerra Eletrônica",
+    "Num descanso longo, transforma os implementos de astrotécnico numa plataforma aprimorada, que exige sintonia, só você usa e serve de foco tecnológico enquanto sintonizada. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, instala, troca ou remove até mod. de INT (mínimo 1) modificações; as salvaguardas delas usam sua CD de tecnologia.\nCom uma ação bônus, ativa por 1 minuto um campo: Ionizante, de Interferência ou de Mira. Só um fica ativo por vez, e você o encerra no seu turno sem gastar ação. O alcance dos campos sobe para 4,5 m no 9º nível e 9 m no 17º. Usos somados iguais ao bônus de proficiência; recupera todos no descanso longo."
+   ],
+   [
+    3,
+    "Campo Ionizante",
+    "Campo: um droide ou constructo (exceto você) que comece o turno a até 1,5 m de você ganha 4 níveis de lento e sofre dano de íon igual à metade do seu nível de engenheiro. O alcance sobe para 4,5 m no 9º nível e 9 m no 17º."
+   ],
+   [
+    3,
+    "Campo de Interferência",
+    "Campo: quando você ou um aliado a até 3 m precisa fazer uma salvaguarda contra um poder de tecnologia, soma seu mod. de INT (mínimo +1). O alcance sobe para 4,5 m no 9º nível e 9 m no 17º."
+   ],
+   [
+    3,
+    "Eletromagnetismo Potente",
+    "Uma vez por rodada, ao causar dano a um droide ou constructo, gasta um uso da Aptidão Potente para causar +2d6 de dano do mesmo tipo. O extra sobe para 3d6 no 5º nível, 5d6 no 10º e 8d6 no 15º."
+   ],
+   [
+    3,
+    "Campo de Mira",
+    "Campo: você e aliados a até 1,5 m somam seu mod. de INT (mínimo +1) à primeira rolagem de dano de arma à distância de cada rodada. O alcance sobe para 4,5 m no 9º nível e 9 m no 17º."
+   ],
+   [
+    6,
+    "Controle Direto",
+    "Ao conjurar um poder que só poderia afetar droides ou constructos e que só afete droides, pode tratá-lo como conjurado no seu Nível Máximo de Poder. Três usos, mais um nos níveis 9, 13 e 17; recupera todos no descanso longo."
+   ],
+   [
+    14,
+    "Sequestro de Sistemas",
+    "Seus poderes de tecnologia com alcance de toque podem ter como alvo qualquer droide, constructo ou criatura que vista ou segure um foco tecnológico a até 36 m."
+   ],
+   [
+    18,
+    "Explosão Eletromagnética",
+    "Com uma ação, encerra o campo ativo numa explosão cujo efeito depende dele: Ionizante, de Interferência ou de Mira. Uma vez por descanso longo."
+   ],
+   [
+    18,
+    "Explosão Ionizante",
+    "Ao encerrar o Campo Ionizante com a Explosão Eletromagnética, escolhe até 10 criaturas a até 18 m. Cada uma faz salvaguarda de CON: na falha, sofre 14d6 de dano de íon e fica atordoada até o início do seu próximo turno; no sucesso, só metade do dano."
+   ],
+   [
+    18,
+    "Explosão de Interferência",
+    "Ao encerrar o Campo de Interferência com a Explosão Eletromagnética, escolhe até 10 criaturas a até 18 m. Uma vez no próximo minuto, cada uma que falhar numa salvaguarda causada por poder de tecnologia ou for acertada por um poder de ataque pode escolher passar na salvaguarda ou fazer o ataque errar."
+   ],
+   [
+    18,
+    "Explosão de Mira",
+    "Ao encerrar o Campo de Mira com a Explosão Eletromagnética, escolhe até 10 criaturas a até 18 m. Cada uma passa numa salvaguarda de CON contra sua CD de tecnologia ou fica cega por 1d4+1 turnos."
+   ]
+  ]
+ },
+ "sw_engenheiro/audiotech_engineering": {
+  "nome": "Engenharia de Áudio",
+  "resumo": "Engenheiro que usa um instrumento modificado para ajudar aliados e atrapalhar inimigos com música.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em três instrumentos musicais e em implementos de audiotécnico, e fabrica com esses implementos no dobro da velocidade."
+   ],
+   [
+    3,
+    "Instrumento Modificado",
+    "Num descanso longo, com implementos de audiotécnico, modifica um instrumento: vira aprimorado, exige sintonia, só você usa e serve de foco tecnológico enquanto sintonizado. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, instala, troca ou remove até mod. de INT (mínimo 1) modificações; as salvaguardas delas usam sua CD de tecnologia."
+   ],
+   [
+    3,
+    "Amplitude Potente",
+    "Com uma ação e o instrumento modificado em mãos, toca por 1 minuto uma canção aprimorada (de Batalha, de Apoio ou de Disrupção), que dá um novo uso à Aptidão Potente. Dois usos, recuperados no descanso curto ou longo; pode parar quando quiser, sem ação.\nA cada fonte de dano que sofrer tocando, faz salvaguarda de CON (CD 10 ou metade do dano, o que for maior) para continuar; a canção também acaba se ficar incapacitado, morrer ou soltar o instrumento. Enquanto toca, um poder de tecnologia de dano que peça ataque ou salvaguarda pode passar a causar dano sônico; nesse caso, ele pede salvaguarda de CON no lugar do original."
+   ],
+   [
+    3,
+    "Canção de Batalha",
+    "Canção: quando um aliado a até 18 m que ouça você causar dano a uma criatura, use a reação e gaste um uso da Aptidão Potente para somar o dado a esse dano."
+   ],
+   [
+    3,
+    "Canção de Disrupção",
+    "Canção: quando um inimigo a até 18 m que ouça você fizer uma salvaguarda, use a reação e gaste um uso da Aptidão Potente para subtrair o dado dela."
+   ],
+   [
+    3,
+    "Canção de Apoio",
+    "Canção: quando um aliado a até 18 m que ouça você fizer uma salvaguarda contra um efeito nocivo, use a reação e gaste um uso da Aptidão Potente para somar o dado a ela."
+   ],
+   [
+    6,
+    "Rajada Concussiva",
+    "Soma o mod. de INT (mínimo +1) a todo dano que causar com poderes de tecnologia e habilidades de classe que causem dano sônico."
+   ],
+   [
+    14,
+    "Ritmo Suave",
+    "Ao usar a Aptidão Potente enquanto toca uma canção aprimorada, pode rolar um d6 e usá-lo em vez de gastar um dado de Aptidão Potente."
+   ],
+   [
+    18,
+    "Crescendo de Batalha",
+    "Ao encerrar a Canção de Batalha com a Coda Lendária, escolhe até 10 criaturas que veja e que ouçam a canção. Cada uma faz salvaguarda de CON: na falha, sofre 14d6 de dano sônico e fica atordoada por 1d4+1 turnos; no sucesso, só metade do dano. Quem morrer assim tem a cabeça explodida."
+   ],
+   [
+    18,
+    "Crescendo de Disrupção",
+    "Ao encerrar a Canção de Disrupção com a Coda Lendária, escolhe até 10 criaturas que veja e que ouçam a canção. Cada uma passa numa salvaguarda de CON ou fica paralisada por 1d4+1 turnos; o efeito acaba para quem sofrer qualquer dano."
+   ],
+   [
+    18,
+    "Coda Lendária",
+    "Com uma ação, encerra a canção aprimorada num crescendo cujo efeito depende dela: de Batalha, de Apoio ou de Disrupção. Uma vez por descanso longo."
+   ],
+   [
+    18,
+    "Crescendo de Apoio",
+    "Ao encerrar a Canção de Apoio com a Coda Lendária, escolhe até 10 criaturas que veja e que ouçam a canção. Uma vez no próximo minuto, cada uma pode, sem gastar ação, reduzir à metade um dano que sofrer; se ainda assim ele a levaria a 0 PV, ela fica com 1 PV."
+   ]
+  ]
+ },
+ "sw_engenheiro/biochem_engineering": {
+  "nome": "Engenharia Bioquímica",
+  "resumo": "Engenheiro que usa medicina e química para fortalecer aliados e atingir inimigos com venenos e ácidos.",
+  "hab": [
+   [
+    3,
+    "Toque do Bioquímico",
+    "Ao conceder PV temporários ou causar dano ácido ou venenoso com um poder de tecnologia ou habilidade de classe, pode gastar um uso da Aptidão Potente e somar o dado aos PV temporários ou ao dano (do mesmo tipo)."
+   ],
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em Medicina, kit de bioquímico e kit de envenenador, e fabrica com esses kits no dobro da velocidade."
+   ],
+   [
+    3,
+    "Mistura Corrosiva",
+    "Mistura do distribuidor: o alvo faz salvaguarda de DES ou sofre 1d6 + mod. de INT de dano ácido. O dano sobe para 2d6 no 5º nível, 3d6 no 11º e 4d6 no 17º."
+   ],
+   [
+    3,
+    "Mistura Revigorante",
+    "Mistura do distribuidor: o alvo ganha 1d6 + mod. de INT de PV temporários, que duram até o fim do seu próximo turno. Sobe para 2d6 no 5º nível, 3d6 no 11º e 4d6 no 17º."
+   ],
+   [
+    3,
+    "Mochila de Bioquímico Modificada",
+    "Num descanso longo, com um kit de bioquímico, um kit de envenenador e materiais, monta um laboratório portátil: é aprimorado, exige sintonia, só você usa e serve de foco tecnológico enquanto sintonizado. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, instala, troca ou remove até mod. de INT (mínimo 1) modificações; as salvaguardas delas usam sua CD de tecnologia.\nA mochila tem um distribuidor químico: com uma ação, você o ativa contra uma criatura a até 9 m e escolhe a Mistura Corrosiva, Revigorante ou Nociva."
+   ],
+   [
+    3,
+    "Mistura Nociva",
+    "Mistura do distribuidor: o alvo faz salvaguarda de CON ou sofre 1d6 + mod. de INT de dano venenoso. O dano sobe para 2d6 no 5º nível, 3d6 no 11º e 4d6 no 17º."
+   ],
+   [
+    6,
+    "Misturas Potentes",
+    "Ao conjurar um poder de tecnologia de 1º círculo ou maior que conceda PV temporários ou cause dano ácido ou venenoso, soma o mod. de INT (mínimo +1) à rolagem."
+   ],
+   [
+    14,
+    "Epicentro",
+    "Ao sofrer dano de uma criatura visível a até 4,5 m, usa a reação para ativar uma de suas misturas numa esfera de 4,5 m de raio centrada em você; se ela pedir salvaguarda, você passa automaticamente. A área vira terreno difícil para as outras criaturas até o fim do seu próximo turno. Uma vez por descanso curto ou longo."
+   ],
+   [
+    18,
+    "Misturas Magistrais",
+    "Ao causar dano ácido ou venenoso com um poder de tecnologia ou habilidade de classe, ignora resistência e trata imunidade como resistência."
+   ]
+  ]
+ },
+ "sw_engenheiro/biotech_engineering": {
+  "nome": "Engenharia Biotécnica",
+  "resumo": "Engenheiro que modifica e aprimora o próprio corpo com membros cibernéticos e implantes.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em implementos de biotécnico e fabrica com eles no dobro da velocidade."
+   ],
+   [
+    3,
+    "Corpo Modificado",
+    "Num descanso longo, com implementos de biotécnico, instala melhorias cibernéticas em si mesmo. Com ao menos uma instalada, seu corpo serve de foco tecnológico. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, instala, troca ou remove até mod. de INT (mínimo 1) modificações; as salvaguardas delas usam sua CD de tecnologia."
+   ],
+   [
+    3,
+    "Estimulante de Liberação Rápida",
+    "Ao sofrer dano de um ataque tendo ao menos uma melhoria cibernética, usa a reação e gasta um uso da Aptidão Potente para reduzir o dano em 1d10 + mod. de CON + nível de engenheiro. Se ele cair a 0, pode ganhar PV temporários iguais à redução que sobrar."
+   ],
+   [
+    6,
+    "Corpo em Sobrecarga",
+    "Ao conjurar um poder de tecnologia, pode pagar até metade do custo com PV em vez de pontos de tecnologia. Seu máximo de PV diminui no mesmo valor até o descanso longo."
+   ],
+   [
+    14,
+    "Mais Máquina que Homem",
+    "Com PV temporários, quando um efeito permitir salvaguarda para sofrer só metade do dano, você não sofre nada no sucesso e sofre metade na falha."
+   ],
+   [
+    18,
+    "Implante de Foco",
+    "Soma o mod. de INT às salvaguardas de CON para manter a concentração. Ao conjurar um poder de concentração que afetaria um único alvo, pode incluir uma criatura adicional."
+   ]
+  ]
+ },
+ "sw_engenheiro/construction_engineering": {
+  "nome": "Engenharia de Construção",
+  "resumo": "Engenheiro que monta fortificações portáteis para dominar o campo de batalha.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em implementos de construtor e fabrica com eles no dobro da velocidade."
+   ],
+   [
+    3,
+    "Ponte",
+    "Estrutura: ponte de até 9 m de comprimento, 3 m de largura e 0,9 m de espessura, que sai do ponto escolhido na direção que você quiser e, ao ser desmontada, recolhe-se até ele. As duas pontas precisam de apoio estável. Aguenta 450 kg; com mais que isso, cai a 0 PV e é destruída. Quem estiver nela ao ser destruída ou desmontada faz salvaguarda de DES contra sua CD de tecnologia: no sucesso, alcança a parte apoiada mais próxima ou se segura enquanto ela recolhe; na falha, cai.\nNo 11º nível: até 13,5 m por 4,5 m, 900 kg. No 17º: até 18 m por 6 m, 1.800 kg."
+   ],
+   [
+    3,
+    "Gaiola",
+    "Estrutura: gaiola em volta de um cubo de até 3 m de lado, com paredes e teto opacos de 0,6 m de espessura (sem piso). Deixa passar ar, água e som; por dentro é escuridão total, a menos que você inclua uma fonte de luz plena ao montar. Se a montar no espaço de uma criatura Média ou menor contra a vontade dela, ela faz salvaguarda de DES contra sua CD de tecnologia: no sucesso, vai na hora para o espaço vazio mais próximo do lado de fora; na falha, fica presa.\nNo 11º nível: até 4,5 m de lado e criaturas até Grandes. No 17º: até 6 m de lado e criaturas até Enormes."
+   ],
+   [
+    3,
+    "Estrutura Portátil",
+    "Num descanso longo, cria uma estrutura portátil que só você comanda: à distância com um foco tecnológico, ou a até 1,5 m sem ele. CA igual à sua CD de tecnologia e PV iguais a 5 × nível de engenheiro. A 0 PV ela desaba e só volta após 1 hora de conserto (pode ser num descanso curto ou longo). O descanso curto a restaura até metade dos PV e o longo, por completo; o poder Remendo restaura PV iguais ao mod. de INT (mínimo 1), sem passar da metade.\nDesmontada, flutua a 1,5 m do chão com deslocamento igual ao seu, num cubo de 1,5 m e 225 kg (3 m e 450 kg no 11º nível; 4,5 m e 900 kg no 17º). Montada, tem deslocamento 0.\nCom uma ação, monta-a no chão num espaço visível a até 9 m onde ela caiba (18 m no 11º nível, 36 m no 17º), como Ponte, Gaiola, Abrigo, Torre ou Muro. Desmontar leva 1 minuto e começa no seu turno, sem ação. Tem 4 usos (mais pela coluna de espaços de modificação da tabela); cada um além do bônus de proficiência tira 1 ponto de tecnologia máximo até o descanso longo, que recupera todos."
+   ],
+   [
+    3,
+    "Fortificações Potentes",
+    "Quando um aliado visível (não você) for acertado por um ataque à distância a até 1,5 m da sua estrutura montada, usa a reação e gasta um uso da Aptidão Potente para a estrutura sofrer o dano no lugar dele, reduzido em 1d10 + mod. de INT + nível de engenheiro. A estrutura perde qualquer imunidade ou resistência a esse dano neste ataque."
+   ],
+   [
+    3,
+    "Abrigo",
+    "Estrutura: abrigo de até 4,5 m de comprimento, 3 m de largura e 3 m de altura, com paredes de 0,3 m, teto, piso e uma porta onde você quiser. Tem luz e controle de temperatura, resiste a vento, chuva e neve fortes e protege quem está dentro de perigos ambientais como calor e frio extremos, mas não fornece ar respirável. Comporta 5 criaturas Médias (cada vaga serve a 2 criaturas de um tamanho menor, e assim por diante).\nNo 11º nível: até 9 × 4,5 × 4,5 m, 10 criaturas Médias, e quem fizer um descanso longo dentro dele recupera todos os Dados de Vida gastos, em vez de metade. No 17º: até 13,5 × 6 × 6 m, 10 criaturas Grandes, e o descanso longo dentro dele remove 2 níveis de exaustão, em vez de 1."
+   ],
+   [
+    3,
+    "Torre",
+    "Estrutura: torre com uma plataforma quadrada de 1,5 m de lado que sobe até 9 m e tem escada do chão ao topo. Se surgir sob uma criatura, ela passa numa salvaguarda de DES (pode escolher falhar) ou é erguida junto.\nNo 11º nível: plataforma de 1,5 × 3 m e até 12 m de altura. No 17º: plataforma de 3 × 3 m, até 15 m, e quem está nela tem vantagem em testes de SAB (Percepção) que dependam da visão."
+   ],
+   [
+    3,
+    "Muro",
+    "Estrutura: muro de até 9 m de comprimento, 3 m de altura e 0,9 m de espessura, ou em anel de até 3 m de diâmetro com a mesma altura e espessura. No topo cabem criaturas até Médias, que ganham um quarto de cobertura; há uma escada no lado que você escolher e, se quiser, aberturas pelas quais se vê dos dois lados. Quem não tem deslocamento de escalada só o escala com um teste de FOR (Atletismo) contra sua CD de tecnologia, um por turno.\nNo 11º nível: até 13,5 m por 4,5 m de altura, ou anel de 4,5 m de diâmetro e de altura, e meia cobertura no topo. No 17º: até 18 m por 6 m de altura, ou anel de 6 m de diâmetro e de altura, e três quartos de cobertura."
+   ],
+   [
+    6,
+    "Construir e Destruir",
+    "Seus poderes de tecnologia e ataques com arma ganham a propriedade cerco (dano dobrado em estruturas), e suas estruturas portáteis têm resistência a dano cinético, de energia e de íon causado por armas."
+   ],
+   [
+    14,
+    "Conhecimento Estrutural",
+    "Após 1 hora examinando uma estrutura por todos os ângulos disponíveis e comparando com seus dados, você descobre: PV totais, materiais comuns, se está em uso ou abandonada, número e função dos andares, entradas não secretas (portas, janelas, dutos, canos), um mapa básico de cada andar e da ventilação, a história (quem pode ter construído e há quanto tempo) e os pontos fracos. Além disso, com implementos de construtor, em testes de Investigação para achar elementos ocultos nela, como portas e passagens, trata um d20 de 9 ou menos como 10."
+   ],
+   [
+    18,
+    "Mestre Construtor",
+    "Pode manter duas estruturas ativas ao mesmo tempo. Suas estruturas deixam de sofrer dano dobrado da propriedade cerco e de falhar automaticamente em salvaguardas de FOR, DES e CON: elas rolam o d20 e somam seu bônus de proficiência."
+   ]
+  ]
+ },
+ "sw_engenheiro/cybertech_engineering": {
+  "nome": "Engenharia Cibertécnica",
+  "resumo": "Engenheiro que aprimora sua pulseira de dados para ampliar a própria conjuração tecnológica.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em implementos de cibertécnico e fabrica com eles no dobro da velocidade."
+   ],
+   [
+    3,
+    "Ciberpulseira",
+    "Num descanso longo, com implementos de cibertécnico, modifica uma pulseira de dados: exige sintonia, só você usa e serve de foco tecnológico enquanto sintonizada. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, instala, troca ou remove até mod. de INT (mínimo 1) modificações; as salvaguardas delas usam sua CD de tecnologia."
+   ],
+   [
+    3,
+    "Engenhocas Cibertécnicas",
+    "Num descanso longo, com implementos de cibertécnico, modifica uma pulseira de dados: exige sintonia, só você usa e serve de foco tecnológico enquanto sintonizada. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, instala, troca ou remove até mod. de INT (mínimo 1) modificações; as salvaguardas delas usam sua CD de tecnologia."
+   ],
+   [
+    3,
+    "Conjuração Perspicaz",
+    "Com uma ação bônus, troca um uso da Aptidão Potente por 2 pontos de tecnologia, ou 2 pontos de tecnologia por um uso da Aptidão Potente. Os pontos criados podem passar do seu máximo e somem ao fim de um descanso curto."
+   ],
+   [
+    3,
+    "Conjuração Potente",
+    "Ao errar um ataque de tecnologia, ou quando uma criatura passar na salvaguarda contra um poder de tecnologia seu, gasta um uso da Aptidão Potente: rola o dado e soma ao ataque ou subtrai da salvaguarda."
+   ],
+   [
+    6,
+    "Aplicações Adaptáveis",
+    "Ao conjurar um poder de tecnologia de 1º círculo ou maior, pode aumentar o dano ou a cura dele em metade do seu nível de engenheiro. Três usos, mais um nos níveis 9, 13 e 17; recupera todos no descanso longo."
+   ],
+   [
+    6,
+    "Invasão Rápida",
+    "Quando uma criatura visível conjurar um poder de tecnologia de um círculo que você possa conjurar, use a reação e faça um teste do atributo de conjuração com proficiência (CD 10 + 2 × círculo). No sucesso, guarda o poder na pulseira e pode conjurá-lo como se o conhecesse, sem contar no limite de poderes conhecidos. Os poderes guardados somam no máximo círculos iguais ao seu nível de engenheiro, e a cada uso você pode trocar ou apagar os que quiser. Uma vez por criatura até um descanso curto ou longo."
+   ],
+   [
+    14,
+    "Artifícios de Combate",
+    "Ao usar sua ação para conjurar um poder de tecnologia de 1º círculo ou maior, pode usar uma ação bônus para ganhar PV temporários iguais ao círculo do poder + mod. de INT."
+   ],
+   [
+    14,
+    "Efeitos Severos",
+    "Quem tirar 1 natural na salvaguarda contra um poder de tecnologia seu sofre o dobro do dano dele. Se o poder não causa dano, a criatura tem desvantagem na próxima salvaguarda contra um poder de tecnologia seu."
+   ],
+   [
+    18,
+    "Potência Máxima",
+    "Ao conjurar um poder de tecnologia, pode fazê-lo causar o dano máximo ou dar a cura máxima. Uma vez por descanso curto ou longo."
+   ],
+   [
+    18,
+    "Propósito Aperfeiçoado",
+    "Ao conjurar um poder de tecnologia, pode fazê-lo causar o dano máximo ou dar a cura máxima. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ }
+}

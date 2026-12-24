@@ -1,0 +1,408 @@
+{
+ "sw_batedor/artillerist_technique_companion": {
+  "nome": "Técnica do Artilheiro (Companheiro)",
+  "resumo": "Batedores que comandam uma torreta de combate e devastam o campo de batalha com ela.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com implementos de artilheiro."
+   ],
+   [
+    3,
+    "Marca do Artilheiro",
+    "Uma vez por rodada, quando sua torreta causa dano ao alvo da sua Presa do Caçador, pode rolar o dado da Presa e somar ao dano."
+   ],
+   [
+    3,
+    "Torreta Companheira",
+    "Constrói uma torreta portátil e cria vínculo com ela, pelas regras de companheiros do conteúdo expandido (exige implementos de artilheiro). Vinculada, ela pode ser alvo de Interface com Droide Rastreador e ganha 2 traços extras (+1 no 11º nível); cada traço acima do seu bônus de proficiência reduz em 1 seu máximo de pontos de tecnologia. Num descanso longo, instala, troca ou remove traços em número igual a metade do mod. de INT (arredondada para cima, mín. 1). Quando faria um ataque com arma, pode deixar a torreta atacar com arma no seu lugar. Com ela vinculada, a até 3 m e sob Interface com Droide Rastreador, pode conjurar poderes de tecnologia com alcance de 1,5 m ou mais como se estivesse no espaço dela, e o alcance passa a 3 m se for menor. As duas distâncias sobem para 9 m no 11º nível e 18 m no 17º."
+   ],
+   [
+    7,
+    "Gestão de Crise",
+    "Enquanto você vê sua torreta, ela soma metade do bônus de proficiência dela às salvaguardas que ainda não o incluem."
+   ],
+   [
+    11,
+    "Fogo Dobrado",
+    "Quando você causa dano a uma criatura com arma ou poder de tecnologia, antes do começo do seu próximo turno a torreta tem vantagem no próximo ataque contra ela, ou a criatura tem desvantagem na primeira salvaguarda contra um efeito da torreta. Vale também ao contrário: o dano da torreta dá o mesmo benefício a você."
+   ],
+   [
+    15,
+    "Frente de Batalha",
+    "Ao usar Tecnologia de Combate, você e a torreta fazem um ataque com arma cada um, na mesma ação bônus."
+   ]
+  ]
+ },
+ "sw_batedor/artillerist_technique": {
+  "nome": "Técnica do Artilheiro",
+  "resumo": "Batedores que atravessam as defesas inimigas com poderes de tecnologia de efeito retardado e reforçado.",
+  "hab": [
+   [
+    3,
+    "Marca do Artilheiro",
+    "Pode usar a Presa do Caçador num cubo de 3 m visível a até 18 m (cubo de 4,5 m no 11º nível). Toda criatura dentro dele conta como alvo da Presa, e quem for atingido por seu ataque de tecnologia ou falhar na salvaguarda contra um poder de tecnologia seu que cause dano sofre também o dano da Presa."
+   ],
+   [
+    3,
+    "Munição Modular",
+    "Ao conjurar um poder de tecnologia, pode adiar o efeito para a contagem 20 da iniciativa (perdendo empates). Quem sair da área antes disso não é afetado; se o poder tiver um só alvo e ele sair do espaço onde estava, o ataque erra ou a salvaguarda passa automaticamente. Se o poder adiado causar dano, pode aplicar um reforço a cada criatura ferida, que faz salvaguarda contra sua CD de poder de tecnologia ou sofre o efeito até o começo do seu próximo turno: Clarão (CON, cega e surda), Atoleiro (DES, 1 nível de lento) ou Psique (SAB, amedrontada). Usos somados iguais ao bônus de proficiência por descanso curto ou longo. Sem usos, pode gastar 1 ponto de tecnologia, mas o máximo de pontos cai 1 até um descanso longo."
+   ],
+   [
+    7,
+    "Defesas Rompidas",
+    "Seus poderes com ataque de tecnologia ou salvaguarda de DES reduzem em um grau a cobertura parcial de quem é afetado (de três quartos para meia, de meia para um quarto) e ignoram a de um quarto."
+   ],
+   [
+    11,
+    "Mascarar Alvo",
+    "Com a ação bônus, confunde por 1 minuto a mira dos constructos: quem quiser atacar você ou mirar em você um poder nocivo ou ação hostil faz antes salvaguarda de SAB contra sua CD de poder de tecnologia; se falhar, escolhe outro alvo ou perde o ataque ou poder. Não protege de efeitos em área. Usos iguais ao bônus de proficiência por descanso longo."
+   ],
+   [
+    15,
+    "Mestre da Artilharia",
+    "Pode gastar 2 usos de Munição Modular no mesmo poder para aplicar dois reforços, e gastar 1 ponto de tecnologia num reforço não reduz mais o máximo de pontos. Ganha três reforços novos. Confusão: salvaguarda de CAR ou, no próximo turno, a criatura precisa usar a ação para atacar corpo a corpo alguém sorteado ao alcance dela (sem ninguém, não faz nada). Nocaute: FOR ou fica caída. Estática: INT ou fica chocada até o começo do seu próximo turno."
+   ]
+  ]
+ },
+ "sw_batedor/deadeye_technique": {
+  "nome": "Técnica do Olho Certeiro",
+  "resumo": "Atiradores lendários que aperfeiçoam o disparo de blaster e acertam tiros que outros nem tentariam.",
+  "hab": [
+   [
+    3,
+    "Superioridade do Olho Certeiro",
+    "Aprende manobras movidas a dados de superioridade: começa com 2 manobras e 2 dados d4, que aumentam com o nível, e recupera os dados num descanso curto ou longo. Só uma manobra por ataque, e cada manobra uma vez por turno. Atributo: FOR, DES ou CON nas físicas, INT, SAB ou CAR nas mentais, qualquer um nas gerais; CD = 8 + proficiência + mod."
+   ],
+   [
+    3,
+    "Atributo de Manobra",
+    "Depende do tipo da manobra: FOR, DES ou CON (à escolha) nas físicas; INT, SAB ou CAR (à escolha) nas mentais; qualquer atributo nas gerais. CD de manobra = 8 + proficiência + esse mod."
+   ],
+   [
+    3,
+    "Manobras Conhecidas",
+    "Conhece 2 manobras à escolha: 4 no 5º nível, 5 no 7º, 6 no 9º, 7 no 11º, 9 no 13º, 10 no 15º, 11 no 17º e 12 no 19º. Usa só uma manobra por ataque e cada uma só uma vez por turno. Ao aprender novas, pode trocar uma que já conhece."
+   ],
+   [
+    3,
+    "Marca do Olho Certeiro",
+    "Dobra o alcance da Presa do Caçador. Em ataques à distância contra o alvo dela, dobra também o alcance normal e o longo dos seus blasters."
+   ],
+   [
+    3,
+    "Dados de Superioridade",
+    "Tem 2 dados de superioridade d4: 3 dados d6 no 5º nível, 4 d8 no 9º, 5 d10 no 13º e 6 d12 no 17º. Cada dado é gasto ao ser usado, e todos voltam num descanso curto ou longo."
+   ],
+   [
+    7,
+    "De Cobertura em Cobertura",
+    "Ataques feitos contra você durante o seu turno têm desvantagem."
+   ],
+   [
+    11,
+    "Atirar Primeiro",
+    "No seu primeiro turno de combate, ao atacar à distância com arma e vantagem uma criatura que ainda não agiu, pode rolar de novo um dos dados, uma vez. Se acertar, causa 1d8 de dano extra do tipo da arma (1d10 no 13º nível, 1d12 no 17º)."
+   ],
+   [
+    15,
+    "Vigilância",
+    "Quando uma criatura tenta um ataque de oportunidade contra um aliado ou o obriga a uma salvaguarda, pode usar a reação para atacá-la. Se acertar, impõe desvantagem no ataque de oportunidade dela ou dá vantagem aos aliados que fazem a salvaguarda."
+   ]
+  ]
+ },
+ "sw_batedor/illusionist_technique": {
+  "nome": "Técnica do Ilusionista",
+  "resumo": "Infiltradores que usam hologramas para enganar inimigos, ganhar vantagem na luta e escapar do perigo.",
+  "hab": [
+   [
+    3,
+    "Isca Holográfica",
+    "Com uma ação, cria por até 10 minutos (concentração) uma ilusão visual perfeita de si num espaço livre visível a até 9 m; ela se revela se algo a atravessar. Pode conjurar poderes de tecnologia como se estivesse no espaço dela, desde que veja a isca e o alvo. Com a ação bônus, move-a até 9 m com gestos naturais; ela some se ficar a mais de 36 m de você. Se você e a isca estiverem a até 1,5 m de uma criatura que a vê e não sabe do truque, você tem vantagem nos ataques contra essa criatura. Quem gasta a ação e passa em INT (Investigação) contra sua CD de poder de tecnologia percebe a ilusão e enxerga através dela. 2 usos por descanso curto ou longo (+1 no 5º, 9º, 13º e 17º nível)."
+   ],
+   [
+    3,
+    "Marca do Ilusionista",
+    "O alvo da sua Presa do Caçador tem desvantagem nos testes para perceber suas ilusões. Quando ele cai a 0 PV, pode usar a reação para dar a aparência dele a uma ilusão ativa ou à Isca Holográfica, se o tamanho couber nos limites do poder."
+   ],
+   [
+    7,
+    "Ilusões Carregadas",
+    "Quando uma criatura a até 1,5 m de uma ilusão sua (de poder de tecnologia ou habilidade de classe) descobre o truque, pode desfazer a ilusão, sem gastar ação, para causar a ela 1d10 + metade do nível de batedor de dano de energia."
+   ],
+   [
+    11,
+    "Fuga Rápida",
+    "Ao sofrer dano, pode usar a reação para trocar de lugar com uma ilusão sua, criada por poder de tecnologia ou habilidade de classe, que você veja a até 18 m."
+   ],
+   [
+    15,
+    "Iscas Aprimoradas",
+    "A Isca Holográfica cria até quatro cópias suas em vez de uma, e a mesma ação bônus move quantas delas você quiser."
+   ]
+  ]
+ },
+ "sw_batedor/inquisitor_technique": {
+  "nome": "Técnica do Inquisidor",
+  "resumo": "Caçadores de usuários da Força, Jedi ou Sith, que unem tecnologia e técnicas da própria Força.",
+  "hab": [
+   [
+    3,
+    "Segredos da Força",
+    "Aprende 2 poderes da Força (+2 no 5º, 9º, 13º e 17º nível) dentro do seu nível máximo de poder. Eles contam como poderes de tecnologia para você, mas não entram no total de poderes conhecidos do batedor. A cada nível de batedor, pode trocar um deles por outro dentro do limite."
+   ],
+   [
+    3,
+    "Marca do Inquisidor",
+    "Vale quando o alvo da sua Presa do Caçador está a até 4,5 m de você (9 m no 11º nível, 18 m no 17º). Ao conjurar um poder da Força, ele faz salvaguarda de CON contra sua CD de poder de tecnologia; se falhar, o poder não acontece e os pontos de Força se perdem. Ao começar o turno concentrado num poder da Força, faz a mesma salvaguarda ou perde a concentração."
+   ],
+   [
+    7,
+    "Sentir a Força",
+    "Com uma ação, ganha os benefícios de Visão da Força até o fim do seu próximo turno. 3 usos por descanso longo (+1 no 9º, 13º e 17º nível)."
+   ],
+   [
+    11,
+    "Resistência à Força",
+    "Com o alvo da sua Presa do Caçador a até 9 m (18 m no 17º nível), tem vantagem nas salvaguardas contra os poderes da Força dele e resistência ao dano deles."
+   ],
+   [
+    15,
+    "Ira do Inquisidor",
+    "Conjura Supressão da Força e Cortar a Força no 3º círculo contra o alvo da sua Presa do Caçador, sem gastar pontos de tecnologia; se ele estiver a até 9 m (18 m no 17º nível), tem vantagem no teste do atributo de conjuração desses poderes. Usos iguais a 1 + mod. de INT (mín. 1) por descanso longo."
+   ]
+  ]
+ },
+ "sw_batedor/mastermind_technique": {
+  "nome": "Técnica do Estrategista",
+  "resumo": "Estudiosos da batalha que se preparam para tudo e usam o conhecimento para decifrar os inimigos.",
+  "hab": [
+   [
+    3,
+    "Combatente Instintivo",
+    "Com armadura leve ou média, pode usar o mod. de INT no lugar do de DES na CA."
+   ],
+   [
+    3,
+    "Marca do Meticuloso",
+    "Contra o alvo da sua Presa do Caçador, pode usar INT no lugar de DES no ataque e no dano com armas de acuidade e blasters. Uma vez por rodada, quando o acerta com ataque de tecnologia ou ele falha na salvaguarda contra um poder de tecnologia seu que causa dano, soma o dado de dano da Presa, do mesmo tipo do poder."
+   ],
+   [
+    7,
+    "Técnico Adaptável",
+    "Ao terminar um descanso longo, pode trocar poderes de tecnologia conhecidos por outros dentro do seu nível máximo de poder, até metade do mod. de INT."
+   ],
+   [
+    11,
+    "Plano de Emergência",
+    "Com uma ação, escolhe até 6 criaturas visíveis a até 18 m (pode incluir você) e, para cada uma, um tipo de jogada: teste de atributo, ataque ou salvaguarda. Cada uma ganha um d8 (1d10 no 13º nível, 1d12 no 17º) para somar a uma jogada desse tipo nos próximos 10 minutos, decidindo depois de ver o d20, mas antes de saber o resultado. Só um dado desses por criatura. Uma vez por descanso curto ou longo."
+   ],
+   [
+    15,
+    "Explorar Fraqueza",
+    "Com a ação bônus, impõe desvantagem na próxima salvaguarda que o alvo da sua Presa do Caçador fizer contra um efeito seu antes do fim do seu próximo turno. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_batedor/mechanist_technique_companion": {
+  "nome": "Técnica do Mecanista (Companheiro)",
+  "resumo": "Inventores que contam com um droide rastreador próprio para suprir as fraquezas dos seres orgânicos.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com implementos de astrotécnico."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder Aprimorado",
+    "O nível máximo de poder começa no 2º, em vez do 1º, e cresce conforme a tabela da técnica. O limite de uma vez por descanso longo passa a valer para poderes de 5º, 6º e 7º círculo, em vez de 4º e 5º."
+   ],
+   [
+    3,
+    "Pontos de Tecnologia Aprimorados",
+    "Os pontos de tecnologia passam a ser 1,5 × o nível de batedor (pela tabela da técnica) + mod. de INT, em vez de 1 × o nível; todos voltam num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poderes de Tecnologia Conhecidos Aprimorados",
+    "Passa a conhecer 7 poderes de tecnologia, em vez de 5, e aprende mais conforme a tabela da técnica, sempre dentro do nível máximo de poder."
+   ],
+   [
+    3,
+    "Conjuração Tecnológica Aprimorada",
+    "Melhora a conjuração de batedor: conhece 7 poderes de tecnologia em vez de 5; tem pontos iguais a 1,5 × o nível de batedor + mod. de INT, que voltam num descanso curto ou longo; e o nível máximo de poder começa no 2º em vez do 1º, tudo crescendo pela tabela da técnica. Poderes de 5º, 6º e 7º círculo, em vez de 4º e 5º, só uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Droide Rastreador Companheiro",
+    "Cria um droide rastreador pelas regras de companheiros do conteúdo expandido (exige implementos de astrotécnico). Vinculado, ele ganha 2 traços extras (+1 no 11º nível); cada traço acima do seu bônus de proficiência reduz em 1 seu máximo de pontos de tecnologia. Num descanso longo, instala, troca ou remove traços em número igual a metade do mod. de INT (mín. 1). Com ele a até 3 m, usa a ação para localizar droides, constructos, focos de tecnologia, poderes de tecnologia (e saber quais são) e itens aprimorados a até 18 m de você ou dele, sem cobertura total. No 11º nível, basta o droide estar a até 9 m de você ou do alvo; no 17º, a até 18 m. A busca tem 2 usos por descanso longo (+1 no 5º, 9º, 13º e 17º nível)."
+   ],
+   [
+    7,
+    "Marca do Mecanista",
+    "Com a ação bônus, faz o alvo da sua Presa do Caçador, a até 18 m, emitir um pulso de íon. Ele e quem estiver a até 1,5 m dele fazem salvaguarda de CON contra sua CD de poder de tecnologia; quem falhar sofre dano de íon igual ao dado da Presa."
+   ],
+   [
+    11,
+    "Alta Voltagem",
+    "Ganha resistência a dano de íon e elétrico. Sempre que causar dano de íon a uma criatura, pode gastar 1 ponto de tecnologia para obrigá-la a uma salvaguarda de CON; se falhar, fica atordoada até o fim do seu próximo turno."
+   ],
+   [
+    15,
+    "Comandar Droide",
+    "Com uma ação, toca um droide visível que seja o alvo da sua Presa do Caçador: salvaguarda de INT contra sua CD de poder de tecnologia. Se passar, fica imune a esta habilidade por 24 horas; se falhar, vira amigável e obedece você até que a use de novo. Com INT 8 ou mais, ele tem vantagem na salvaguarda; com INT 12 ou mais, repete-a no fim de cada hora e se liberta ao passar."
+   ]
+  ]
+ },
+ "sw_batedor/mechanist_technique": {
+  "nome": "Técnica do Mecanista",
+  "resumo": "Inventores que superam as fraquezas dos seres orgânicos com a força e a pureza das suas criações.",
+  "hab": [
+   [
+    3,
+    "Nível Máximo de Poder Aprimorado",
+    "O nível máximo de poder começa no 2º, em vez do 1º, e cresce conforme a tabela da técnica. O limite de uma vez por descanso longo passa a valer para poderes de 5º, 6º e 7º círculo, em vez de 4º e 5º."
+   ],
+   [
+    3,
+    "Pontos de Tecnologia Aprimorados",
+    "Os pontos de tecnologia passam a ser 1,5 × o nível de batedor (pela tabela da técnica) + mod. de INT, em vez de 1 × o nível; todos voltam num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poderes de Tecnologia Conhecidos Aprimorados",
+    "Passa a conhecer 7 poderes de tecnologia, em vez de 5, e aprende mais conforme a tabela da técnica, sempre dentro do nível máximo de poder."
+   ],
+   [
+    3,
+    "Conjuração Tecnológica Aprimorada",
+    "Melhora a conjuração de batedor: conhece 7 poderes de tecnologia em vez de 5; tem pontos iguais a 1,5 × o nível de batedor + mod. de INT, que voltam num descanso curto ou longo; e o nível máximo de poder começa no 2º em vez do 1º, tudo crescendo pela tabela da técnica. Poderes de 5º, 6º e 7º círculo, em vez de 4º e 5º, só uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Marca do Mecanista",
+    "Com a ação bônus, faz o alvo da sua Presa do Caçador, a até 18 m, emitir um pulso de íon. Ele e quem estiver a até 1,5 m dele fazem salvaguarda de CON contra sua CD de poder de tecnologia; quem falhar sofre dano de íon igual ao dado da Presa."
+   ],
+   [
+    7,
+    "Tecnologia Potente",
+    "Com uma ação, toca uma criatura (pode ser você) e escolhe um benefício. Reforço: por 10 minutos, ela soma 1d3 a cada jogada de ataque e teste de atributo; a mesma criatura só recebe de novo após um descanso curto ou longo. Recarga: ela recupera 1d4 pontos de tecnologia; só recebe de novo após um descanso longo. 3 usos por descanso longo (+1 no 9º, 13º e 17º nível)."
+   ],
+   [
+    11,
+    "Alta Voltagem",
+    "Ganha resistência a dano de íon e elétrico. Sempre que causar dano de íon a uma criatura, pode gastar 1 ponto de tecnologia para obrigá-la a uma salvaguarda de CON; se falhar, fica atordoada até o fim do seu próximo turno."
+   ],
+   [
+    15,
+    "Comandar Droide",
+    "Com uma ação, toca um droide visível que seja o alvo da sua Presa do Caçador: salvaguarda de INT contra sua CD de poder de tecnologia. Se passar, fica imune a esta habilidade por 24 horas; se falhar, vira amigável e obedece você até que a use de novo. Com INT 8 ou mais, ele tem vantagem na salvaguarda; com INT 12 ou mais, repete-a no fim de cada hora e se liberta ao passar."
+   ]
+  ]
+ },
+ "sw_batedor/predator_technique": {
+  "nome": "Técnica do Predador",
+  "resumo": "Batedores que caçam em bando, distraindo a presa enquanto os aliados dão o golpe final.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com armadura pesada."
+   ],
+   [
+    3,
+    "Grupo de Caça",
+    "Ao usar a ação Atacar no seu turno, pode gastar a ação bônus para comandar um aliado que veja ou ouça você: ele usa a reação para fazer um ataque com arma na hora. 2 usos por descanso longo (+1 no 5º, 9º, 13º e 17º nível)."
+   ],
+   [
+    3,
+    "Marca do Predador",
+    "Enquanto o alvo da sua Presa do Caçador puder ver você, aliados à sua escolha, até o mod. de INT, têm vantagem em DES (Furtividade) para se esconder dele."
+   ],
+   [
+    7,
+    "Determinação do Predador",
+    "Com uma ação, por 1 minuto: vantagem nas salvaguardas de CON; PV temporários iguais ao mod. de CON (mín. 1) no começo de cada turno seu; e, quando usar Grupo de Caça contra o alvo da sua Presa do Caçador, o aliado soma o dado de dano da Presa ao dano. Uma vez por descanso curto ou longo."
+   ],
+   [
+    11,
+    "Atacar os Fracos",
+    "Ao acertar com arma uma criatura abaixo do PV máximo, o próximo ataque de outra pessoa contra ela antes do fim do seu próximo turno tem vantagem."
+   ],
+   [
+    15,
+    "À Caça",
+    "Ao usar Determinação do Predador, aliados à sua escolha, até o mod. de INT, que você veja a até 9 m também ganham os benefícios."
+   ]
+  ]
+ },
+ "sw_batedor/teleportation_technique": {
+  "nome": "Técnica do Teletransporte",
+  "resumo": "Batedores que abrem portais breves para se mover e atacar de forma rápida e imprevisível.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência com implementos de faz-tudo."
+   ],
+   [
+    3,
+    "Marca do Teletransportador",
+    "No seu turno, quando causa dano ao alvo da sua Presa do Caçador e você, sua arma ou a fonte do dano passou pelos seus portais nesse turno, dados de dano que saírem abaixo de metade do máximo contam como metade do máximo. Vale para até metade do mod. de INT em dados (mín. 1)."
+   ],
+   [
+    3,
+    "Teletransportador Pessoal",
+    "Usa teletransportadores portáteis com a ação bônus em vez da ação. Empunhando um foco de tecnologia, pode usar a ação bônus para abrir dois portais ligados, um a até 1,5 m de você e outro num espaço livre visível a até 9 m (18 m no 5º nível, 27 m no 9º, 45 m no 13º, 90 m no 17º, 300 m no 20º). Duram até o começo do seu próximo turno, deixam passar criaturas e objetos Médios ou menores e permitem enxergar pelo outro lado; quem atravessa um surge a até 1,5 m do outro. Com a reação, fecha-os antes: quem estiver no meio volta ao espaço anterior e faz salvaguarda de DES contra sua CD de poder de tecnologia ou sofre dano de energia igual ao nível de batedor + mod. de INT. 2 usos por descanso curto ou longo (+1 no 5º, 9º, 13º e 17º nível); no começo de cada turno, pode gastar um uso, sem ação, para manter os portais até o próximo."
+   ],
+   [
+    7,
+    "Dobra Residual",
+    "Ao usar o Teletransportador Pessoal, pode abrir o portal num lugar que visitou nos últimos 10 minutos e de que se lembre, mesmo sem vê-lo, desde que esteja no alcance."
+   ],
+   [
+    11,
+    "Entrelaçamento Quântico",
+    "Ao usar o Teletransportador Pessoal, pode abrir também o portal próximo em qualquer lugar visível dentro do alcance. Se houver ali uma criatura Enorme ou menor, ou um objeto solto Médio ou menor, ele faz salvaguarda de DES contra sua CD de poder de tecnologia (objetos falham sempre; criaturas podem escolher falhar). Se falhar, os Médios ou menores caem pelo portal e surgem caídos a até 1,5 m do outro; os Grandes e Enormes só ficam caídos, sem sair do lugar."
+   ],
+   [
+    15,
+    "Represália",
+    "Quando uma arma ou poder de tecnologia que afetaria só você pede jogada de ataque ou salvaguarda de DES, pode usar a reação para abrir portais e desviá-lo para outro alvo a até 9 m. Se era ataque, faz um ataque de tecnologia (corpo a corpo ou à distância, conforme o original) contra o novo alvo; se era salvaguarda, ele faz DES contra sua CD de poder de tecnologia. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_batedor/triage_technique": {
+  "nome": "Técnica da Triagem",
+  "resumo": "Batedores que mantêm os companheiros de pé com raciocínio rápido e medicina de ação imediata.",
+  "hab": [
+   [
+    3,
+    "Marca da Triagem",
+    "Com uma criatura hostil como alvo da sua Presa do Caçador, sabe sempre as condições que ela sofre e a porcentagem aproximada de PV; se ela estiver a até 18 m e tiver de fazer salvaguarda de CON, pode usar a reação para impor desvantagem (uma vez por descanso curto ou longo). Com uma criatura amiga como alvo, tem vantagem em SAB (Medicina) para estabilizá-la; se ela estiver a até 18 m, usa a ação bônus e rola o dado da Presa para curar esse valor ou dar o mesmo em PV temporários (uma vez por criatura a cada descanso curto ou longo dela)."
+   ],
+   [
+    3,
+    "Treinamento de Triagem",
+    "Ganha proficiência em Medicina. Pode usar a ação bônus, em vez da ação, para o teste de estabilizar uma criatura, gastar um uso de kit de trauma ou usar um medpac."
+   ],
+   [
+    7,
+    "Dose Dupla",
+    "Quando um poder de tecnologia ou habilidade de classe sua cura outra criatura ou dá a ela PV temporários, você recebe a mesma quantidade. 3 usos por descanso longo (+1 no 9º, 13º e 17º nível)."
+   ],
+   [
+    11,
+    "Infusão Experimental",
+    "Ao marcar uma criatura com a Presa do Caçador, pode aplicar um destes efeitos, na versão boa ou na ruim. Adrenalina ou Tranquilizante: deslocamento dobrado, ou 1 nível de lento, até o fim do próximo turno dela. Foco ou Tontura: vantagem, ou desvantagem, no primeiro teste de atributo, ataque ou salvaguarda dela no próximo minuto. Fortalecer ou Debilitar: PV temporários iguais ao seu nível de batedor por 1 minuto; ou salvaguarda de CON contra sua CD de poder de tecnologia para não sofrer dano psíquico igual ao seu nível de batedor e ficar sem recuperar PV até o começo do seu próximo turno. Cada efeito uma vez por descanso curto ou longo."
+   ],
+   [
+    15,
+    "Cura Total",
+    "Ao curar uma criatura com a ação bônus da Marca da Triagem, também pode encerrar nela uma destas condições: cego, surdo, doente, paralisado ou envenenado."
+   ]
+  ]
+ }
+}

@@ -1,19 +1,10 @@
 /* ================= SW5e: CONTEÚDO EXPANDIDO =================
    O livro básico do SW5e vale em toda ficha; o conteúdo expandido (SW_PACOTES, em 10-nucleo/025-sw5e-conteudo.js) é opcional e
    fica ligado por ficha em packs. O botão usa as mesmas ações dos livros do D&D: 'wpack' na criação e 'fpack' na ficha. */
-/* "111 espécies, 41 antecedentes, 71 talentos..." contado no catálogo, para o texto não ficar velho a cada leva */
+/* "111 espécies, 41 antecedentes..." (SW5E.EXTRAS, contado pelo gerador: vale mesmo antes de o arquivo chegar) */
 function swResumoDoPacote(pk) {
-  const quantos = tabela => Object.values(tabela || {}).filter(x => pkSw(x) === pk).length;
-  const S = window.SW5E || {};
-  const partes = [
-    [quantos(S.RACAS), 'espécies'],
-    [quantos(S.BGS), 'antecedentes'],
-    [quantos(S.TALENTOS), 'talentos'],
-    [quantos(S.PODERES), 'poderes'],
-    [quantos((S.OPCOES || {}).manobras), 'manobras']
-  ]
-    .filter(([n]) => n)
-    .map(([n, nome]) => n + ' ' + nome);
+  const conta = ((window.SW5E && window.SW5E.EXTRAS) || {})[pk.replace(/^sw5e_/, '')] || {};
+  const partes = Object.entries(conta).map(([nome, n]) => n + ' ' + nome);
   return partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes.join('');
 }
 function swPacotesHTML(packs, acao) {
@@ -31,3 +22,14 @@ function swPacotesHTML(packs, acao) {
     `<p class="mute">Confirme com o mestre se a mesa usa.</p></div>`
   );
 }
+
+const avisaSemSw5e = () => toast2('Não deu para baixar o conteúdo do SW5e. Confira a conexão e tente de novo.');
+/* No site publicado, o arquivo do expandido (sw5e_ec.js) não atrasa a primeira tela: quem já tem ficha que o usa espera por ele
+   (faltaSw5e); para os outros ele chega em segundo plano (emSegundoPlano, 10-nucleo/001), só para quem joga no modo SW5e. */
+aoIniciar(() =>
+  emSegundoPlano(
+    () => carregaSw5e(true),
+    3000,
+    () => forJogador() && modoSis() === 'sw5e' && !!window.SW5E
+  )
+);

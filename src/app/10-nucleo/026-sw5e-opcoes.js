@@ -13,12 +13,16 @@ const SW_SUPERIORIDADE = {
   tamanhoDoDado: ['', 'd4', 'd4', 'd4', 'd4', 'd6', 'd6', 'd6', 'd6', 'd8', 'd8', 'd8', 'd8', 'd10', 'd10', 'd10', 'd10', 'd12', 'd12', 'd12', 'd12']
 };
 
+const SW_COM_SUPERIORIDADE = /(champion_approach|maverick_practice|deadeye_technique)$/;
+
 /* quanto da progressão de superioridade uma classe da ficha dá: 1 (inteira), 0,5 (metade) ou 0 */
 function swProgressaoDeSuperioridade(classe) {
   if (classe.c === 'sw_erudito') return 1;
+  // arquétipos do conteúdo expandido que dão superioridade a outras classes (metade, a partir do 3º nível)
+  if (SW_COM_SUPERIORIDADE.test(classe.sk || '')) return +classe.n >= 3 ? 0.5 : 0;
   if (classe.c !== 'sw_guerreiro') return 0;
   if (+classe.n < 2) return 0; // a Superioridade em Combate do guerreiro chega no 2º nível
-  const especialistaTatico = /tactical_specialist$/.test(classe.sk || '') && +classe.n >= 3;
+  const especialistaTatico = /(tactical|fireteam)_specialist(_companion)?$/.test(classe.sk || '') && +classe.n >= 3;
   return especialistaTatico ? 1 : 0.5;
 }
 
@@ -93,7 +97,7 @@ const SW_OPCOES_DE_CLASSE = [
       [13, 8],
       [17, 9]
     ],
-    /(armormech|armstech|gadgeteer)_engineering$/
+    /(armormech|armstech|gadgeteer|artificer|astrotech|audiotech|biochem|biotech|cybertech)_engineering(_companion)?$/
   ],
   [
     'sw_guerreiro',
@@ -166,16 +170,48 @@ const SW_OPCOES_DE_CLASSE = [
     ]
   ]
 ];
+/* arquétipos do guerreiro (expandido) com uma lista só deles, à parte das Estratégias */
+const SW_LISTAS_DO_ARQUETIPO = [
+  {
+    arq: 'enhancement_specialist',
+    n: 'Aprimoramentos de Munição',
+    qtd: [
+      [3, 2],
+      [7, 3],
+      [10, 4],
+      [15, 5],
+      [18, 6]
+    ]
+  },
+  {
+    arq: 'totem_specialist',
+    n: 'Totens',
+    qtd: [
+      [3, 2],
+      [10, 3]
+    ]
+  }
+];
+function listasDeArquetipoSw() {
+  const todas = Object.entries((window.SW5E && SW5E.OPCOES && SW5E.OPCOES.classe) || {});
+  return SW_LISTAS_DO_ARQUETIPO.map(({ arq, n, qtd }) => {
+    const opcoes = todas
+      .filter(([, o]) => o.arq === arq)
+      .map(([chave, o]) => [chave, o.n, o.nv || 1, o.r, null, o.pk ? pkSw(o) : null])
+      .sort((a, b) => a[1].localeCompare(b[1], 'pt'));
+    return { id: 'sw_' + arq, n, cls: 'sw_guerreiro', sub: new RegExp(arq + '$'), qtd, o: opcoes };
+  });
+}
 function opcoesDeClasseSw() {
   const todas = Object.entries((window.SW5E && SW5E.OPCOES && SW5E.OPCOES.classe) || {});
   return SW_OPCOES_DE_CLASSE.map(([classe, nome, qtd, sub]) => {
     const opcoes = todas
-      .filter(([, o]) => o.cls === classe)
+      .filter(([, o]) => o.cls === classe && !SW_LISTAS_DO_ARQUETIPO.some(l => l.arq === o.arq))
       .map(([chave, o]) => {
         // a opção que pede um arquétipo só aparece para ele (escOk lê fx.cls e fx.sub)
-        const fx = o.arq ? { cls: classe, sub: new RegExp('(^|_)' + o.arq + '$') } : null;
+        const fx = o.arq ? { cls: classe, sub: new RegExp('(^|_)' + o.arq + '(_companion)?$') } : null;
         const resumo = o.r + (o.req ? ' Requer: ' + o.req + '.' : '');
-        return [chave, o.n, o.nv || 1, resumo, fx, null];
+        return [chave, o.n, o.nv || 1, resumo, fx, o.pk ? pkSw(o) : null];
       })
       .sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1], 'pt'));
     return { id: 'sw_cl_' + classe.slice(3), n: nome, cls: classe, ...(sub ? { sub } : {}), qtd, o: opcoes };
@@ -205,7 +241,7 @@ function swRegistraOpcoesDeCombate() {
       id: 'sw_formas',
       n: 'Forma de Sabre de Luz',
       cls: 'sw_guardiao',
-      sub: /_form$/,
+      sub: /_form(_companion)?$/,
       qtd: [[3, 1]],
       dica: 'A forma do seu arquétipo (ou outra, se já conhecer essa). Adotar uma forma costuma custar uma ação bônus.',
       o: formas
@@ -233,7 +269,23 @@ function swRegistraOpcoesDeCombate() {
       o: maestrias
     }
   ];
-  for (const grupo of opcoesDeClasseSw()) grupos.push(grupo);
+  /* arquétipos do expandido que aprendem manobras */
+  for (const [cls, sub] of [
+    ['sw_berserker', /champion_approach$/],
+    ['sw_operativo', /maverick_practice$/],
+    ['sw_batedor', /deadeye_technique$/]
+  ])
+    grupos.push({
+      id: 'sw_man_' + cls.slice(3),
+      n: 'Manobras',
+      cls,
+      sub,
+      qtd: (n, sk) => swManobrasConhecidas({ c: cls, n, sk }),
+      dica: dicaManobras,
+      o: manobras
+    });
+  grupos.push(...opcoesDeClasseSw(), ...listasDeArquetipoSw());
+  ESC.G = ESC.G.filter(g => !g.sw); // pode rodar de novo quando o conteúdo expandido chega
   for (const grupo of grupos) ESC.G.push({ v: '*', sw: true, ...grupo });
 }
 swRegistraOpcoesDeCombate();
