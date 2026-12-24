@@ -499,7 +499,7 @@ function cpDanoAtqFicha(t, f, v, de, q) {
   if (!q.bor && !q.direto && (q.cr || (mortal && P.pass > 0))) {
     const lesao = z =>
       x.crit.push({ n: z[0], tx: (L === 'cabeca' ? 'Cabeça: ' : 'Corpo: ') + z[1] + ' Reparo rápido: ' + z[2] + '. Tratamento: ' + z[3] + '.' });
-    const [i, z] = cpCritSorteia(L, new Set(x.crit.map(y => y.n)));
+    const [, z] = cpCritSorteia(L, new Set(x.crit.map(y => y.n)));
     lesao(z);
     tot += 5;
     cr = ' · lesão crítica: ' + z[0] + ' (+5)';
@@ -566,7 +566,7 @@ function cpDanoAtqTok(t, v, de, q) {
   const mortal = +d.max && hp0 < 1;
   let crit = Array.isArray(d.crit) ? d.crit : null;
   if (!q.bor && !q.direto && (q.cr || (mortal && P.pass > 0))) {
-    const [i, z] = cpCritSorteia(q.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set((d.crit || []).map(x => x.n)));
+    const [, z] = cpCritSorteia(q.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set((d.crit || []).map(x => x.n)));
     tot += 5;
     cr = ' · lesão crítica: ' + z[0] + ' (+5)';
     crit = [...(d.crit || []), { n: z[0] }];
