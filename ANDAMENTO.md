@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | pausada (conta 2, claude/dnd-subclasses-7b; publicado até 2026.12.26-v; no branch só o teste magias_mesa) |
+| automacao-dnd | conta 2 · claude/dnd-magias-8 · 24/12/2026 10:55 (magias mais usadas numa mesa simulada) |
 | conteudo-2014 | livre |
 | cyberpunk | livre (descanso do grupo e agarramento publicados: 2026.12.26-l) |
 | ficha | livre |
