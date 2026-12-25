@@ -16,7 +16,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-H-homebrew-1 | conta 1 (agente) · claude/dnd-homebrew1 · 24/12 20:50 |
 | dnd-I-homebrew-2 | conta 1 (agente) · claude/dnd-homebrew2 · 24/12 20:50 |
 | dnd-J-warcraft | conta 1 (agente) · claude/dnd-warcraft · 24/12 20:50 |
-| dnd-K-livros | pronto (claude/dnd-livros) |
+| dnd-K-livros | pronto, partes 1 (já juntada) e 2 (claude/dnd-livros, em cima do dnd-conta1 230e133). Ao juntar com o main: `novidades/2026.12.27-p.json` existe nos dois (`versao.js --renumera`) |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
 | conteudo-2014 | livre |
 | cyberpunk | pausada (decisão do dono, 24/12): só revisão e regras opcionais, retomar depois do D&D. Último: 2026.12.26-l |
