@@ -1782,6 +1782,7 @@ function desenhaIniciativa() {
     if (c1 && mesmo) c1.scrollTop = y;
   }
   elemento.classList.toggle('min', !MAPA.iniAb);
+  desenhaFilaDoCombate();
   ajustaFerramentasNaGaveta();
   ajustaVistaDeEntrada();
 }
@@ -1819,7 +1820,7 @@ function iniciativaAnuncia() {
     setTimeout(() => {
       if (ehMinhaVez()) pedeSalvaguardaDeMorte();
     }, 900);
-  if (objeto && objeto.dados.u === usuarioLogado.id && gavetaDaMesa() && $('#mapa')) faixaSuaVez(iniciativa.dados.r || 1);
+  if (objeto && objeto.dados.u === usuarioLogado.id && $('#mapa')) faixaSuaVez(iniciativa.dados.r || 1);
   else if (objeto && objeto.dados.u === usuarioLogado.id)
     mostraRolagem({
       label: 'Iniciativa · rodada ' + (iniciativa.dados.r || 1),
@@ -1829,7 +1830,8 @@ function iniciativaAnuncia() {
         return (L.length ? `🎭 Você está: <b>${esc(L.join(', '))}</b>.<br>` : '') + 'Quando terminar, toque em “Encerrar meu turno” na iniciativa.';
       })()
     });
-  else {
+  else if (!$('#mpFila > *')) {
+    // com o mapa aberto, a fila do combate já mostra de quem é a vez
     const el = elementoDoAviso();
     el.innerHTML = `⚔ Rodada ${iniciativa.dados.r || 1}: vez de <b>${esc(nome)}</b>`;
     el.className = 'show';

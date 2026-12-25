@@ -583,7 +583,7 @@ function mapaAbaHTML() {
     `<div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div>` +
     `<div class="mpov${MAPA.iniAb ? '' : ' min'}"` +
     ` id="mpIni"${MAPA.iniAb || iniciativaAberta() ? '' : ' hidden'}>${iniciativaHTML()}</div></div>` +
-    `<div id="mapaSel"></div><div id="mpAvisos" role="status" aria-live="polite">${avisosNoMapaHTML()}</div><div id="mpConv">${conversaNoMapaHTML()}</div></div></div>`
+    `<div id="mapaSel"></div><div id="mpFila"></div><div id="mpAvisos" role="status" aria-live="polite">${avisosNoMapaHTML()}</div><div id="mpConv">${conversaNoMapaHTML()}</div></div></div>`
   );
 }
 function mapaGrupos() {
@@ -664,6 +664,76 @@ function mapaGrupos() {
     .filter(Boolean)
     .map(g => ({ ...g, t: g.t.filter(Boolean) }));
 }
+/* ---- ferramentas do mapa: o mestre vê todas; quem joga vê as do dia a dia, e o resto abre em "Mais" (a escolha fica guardada) ---- */
+function guardouBarraInteira() {
+  try {
+    return localStorage.mapaBarraInteira === '1';
+  } catch (e) {
+    return false;
+  }
+}
+const barraEnxuta = () => !SESSAO.souMestre && !guardouBarraInteira();
+function trocaBarraEnxuta() {
+  const inteira = !guardouBarraInteira();
+  try {
+    localStorage.mapaBarraInteira = inteira ? '1' : '0';
+  } catch (e) {}
+  desenhaBarraDaMesa();
+}
+/* item = { acao, icone, nome, dica, ligado, marca (bolinha), secundaria, extra (outros atributos) } */
+function ferramentaDaBarraHTML(item) {
+  const classe = `mpt${item.ligado ? ' on' : ''}${item.marca ? ' tem' : ''}${item.secundaria ? ' sec' : ''}`;
+  return (
+    `<button class="${classe}" data-a="${item.acao}" data-tip="${item.dica}" aria-label="${item.dica}"${item.extra || ''}>` +
+    `<span class="ic">${item.icone}</span><span class="nm">${item.nome}</span></button>`
+  );
+}
+function barraDeFerramentasHTML(grupos) {
+  const souMestre = SESSAO.souMestre;
+  const temMeu = [...MAPA.toks.values()].some(token => token.membro === usuarioLogado.id);
+  const grupo = chave => {
+    const g = grupos.find(x => x.k === chave);
+    // sem token no mapa, ou com saque esperando, "Tokens" é justamente o que a pessoa procura
+    const principal = souMestre || chave === 'cmb' || chave === 'med' || (chave === 'tok' && (!temMeu || !!saquesPendentes().length));
+    return g
+      ? ferramentaDaBarraHTML({
+          acao: 'mpgrp',
+          icone: g.ic,
+          nome: g.lb.split(' ')[0],
+          dica: g.lb,
+          ligado: MAPA.grp === g.k,
+          marca: g.t.some(t => t.on),
+          secundaria: !principal,
+          extra: ` data-v="${g.k}" aria-expanded="${MAPA.grp === g.k}"`
+        })
+      : '';
+  };
+  const naAba = aba => FICHA_RAPIDA.ab && (aba ? abaDaFicha === aba : true);
+  const minhas = minhaFicha()
+    ? ferramentaDaBarraHTML({ acao: 'mpficha', icone: '🧾', nome: 'Ficha', dica: 'Minha ficha', ligado: naAba(), extra: ` aria-pressed="${naAba()}"` }) +
+      ferramentaDaBarraHTML({ acao: 'mpnotas', icone: '📝', nome: 'Notas', dica: 'Anotações', ligado: naAba('notas') })
+    : '';
+  const regras = ferramentaDaBarraHTML({ acao: 'almabre', icone: '📖', nome: 'Regras', dica: 'Regras do jogo', secundaria: !souMestre });
+  const sons = souMestre ? ferramentaDaBarraHTML({ acao: 'sfxabre', icone: '🔊', nome: 'Sons', dica: 'Efeitos sonoros' }) : '';
+  const selecao = ferramentaDaBarraHTML({
+    acao: 'mpseltool',
+    icone: '⬚',
+    nome: 'Seleção',
+    dica: 'Seleção: selecionar vários',
+    ligado: MAPA.selTool,
+    secundaria: !souMestre,
+    extra: ` aria-expanded="${!!MAPA.selTool}" aria-pressed="${!!MAPA.selTool}"`
+  });
+  /* Cyberpunk: botão da NET (arquiteturas, pontos de acesso, quem está conectado) */
+  const net = typeof cpNetBotaoDoMapa === 'function' ? cpNetBotaoDoMapa() : '';
+  const inicio = `${minhas}${botaoDaConversaHTML()}<hr>`;
+  if (souMestre) return inicio + regras + sons + selecao + net + ['cena', 'tok', 'med', 'cmb', 'mesa'].map(grupo).join('');
+  const inteira = guardouBarraInteira();
+  const mais =
+    `<button class="mpt mpmaisf" data-a="mpbarramais" aria-expanded="${inteira}" data-tip="${inteira ? 'Mostrar só o principal' : 'Mais ferramentas'}"` +
+    ` aria-label="${inteira ? 'Mostrar só o principal' : 'Mais ferramentas'}"><span class="ic">${inteira ? '‹' : '⋯'}</span><span class="nm">${inteira ? 'Menos' : 'Mais'}</span></button>`;
+  return inicio + net + grupo('cmb') + grupo('med') + grupo('tok') + selecao + regras + grupo('mesa') + mais;
+}
 function mapaBarHTML() {
   const grupos = mapaGrupos(),
     so = objetoDeAmbiente('som'),
@@ -671,34 +741,7 @@ function mapaBarHTML() {
     relogio = objetoDeAmbiente('rel'),
     I = objetoDaIniciativa(),
     on = !!(I && I.dados && I.dados.on);
-  const mf = !!minhaFicha();
-  const rail =
-    (mf
-      ? `<button class="mpt${FICHA_RAPIDA.ab ? ' on' : ''}" data-a="mpficha" data-tip="Minha ficha" aria-label="Minha ficha"` +
-        ` aria-pressed="${FICHA_RAPIDA.ab}"><span class="ic">🧾</span><span class="nm">Ficha</span></button>` +
-        `<button class="mpt${FICHA_RAPIDA.ab && abaDaFicha === 'notas' ? ' on' : ''}" data-a="mpnotas" data-tip="Anotações"` +
-        ` aria-label="Anotações"><span class="ic">📝</span><span class="nm">Notas</span></button>`
-      : '') +
-    botaoDaConversaHTML() +
-    '<hr>' +
-    `<button class="mpt" data-a="almabre" data-tip="Regras do jogo" aria-label="Regras do jogo">` +
-    `<span class="ic">📖</span><span class="nm">Regras</span></button>` +
-    (SESSAO.souMestre
-      ? '<button class="mpt" data-a="sfxabre" data-tip="Efeitos sonoros" aria-label="Efeitos ' +
-        'sonoros"><span class="ic">🔊</span><span class="nm">Sons</span></button>'
-      : '') +
-    `<button class="mpt${MAPA.selTool ? ' on' : ''}" data-a="mpseltool"` +
-    ` data-tip="Selecionar vários" aria-label="Seleção: selecionar vários" aria-expanded="${!!MAPA.selTool}"` +
-    ` aria-pressed="${!!MAPA.selTool}"><span class="ic">⬚</span><span class="nm">Seleção</span></button>` +
-    /* Cyberpunk: botão da NET (arquiteturas, pontos de acesso, quem está conectado) */
-    (typeof cpNetBotaoDoMapa === 'function' ? cpNetBotaoDoMapa() : '') +
-    grupos
-      .map(
-        g =>
-          `<button class="mpt${MAPA.grp === g.k ? ' on' : ''}${g.t.some(t => t.on) ? ' tem' : ''}" data-a="mpgrp" data-v="${g.k}"` +
-          ` data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MAPA.grp === g.k}"><span class="ic">${g.ic}</span><span class="nm">${g.lb.split(' ')[0]}</span></button>`
-      )
-      .join('');
+  const rail = barraDeFerramentasHTML(grupos);
   const chips =
     (andares().length
       ? SESSAO.souMestre
@@ -713,11 +756,7 @@ function mapaBarHTML() {
         : `<span class="cbchip">${esc(nomeDoAndar(MAPA.and))}</span>`
       : '') +
     `${alvoBarHTML()}` +
-    (on
-      ? `<span class="cbchip${ehMinhaVez() ? ' minha' : ''}">${ehMinhaVez() ? '⚔ Sua vez' : '⏳ Vez de ' + esc(nomeDeQuemEstaNaVez())}</span>`
-      : iniciativaAberta()
-        ? '<span class="cbchip">🚩 Modo combate</span>'
-        : '') +
+    (!on && iniciativaAberta() ? '<span class="cbchip">🚩 Modo combate</span>' : '') +
     (mesaSecreto ? '<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>' : '') +
     (tocando
       ? `<button class="mpt" data-a="somver" title="Música">${MUSICA.ok ? (MUSICA.mudo ? '🔇' : '🎵') : '🔊 Ouvir'}</button>`
@@ -726,7 +765,7 @@ function mapaBarHTML() {
         : '') +
     (relogio ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(textoDoRelogio(relogio.dados))}</span>` : '');
   return (
-    `<div class="mapabar"><nav class="mprail${MAPA.railAb ? ' aberta' : ''}" aria-label="Ferramentas do mapa">${botaoDasFerramentasHTML()}${rail}</nav>` +
+    `<div class="mapabar"><nav class="mprail${MAPA.railAb ? ' aberta' : ''}${barraEnxuta() ? ' enxuta' : ''}" aria-label="Ferramentas do mapa">${botaoDasFerramentasHTML()}${rail}</nav>` +
     `<div class="mpdock">${chips.trim() ? `<div class="grp chips">${chips}</div>` : ''}<div class="grp">` +
     `<button class="mpt${MAPA.trava ? ' on' : ''}" data-a="mptrava" aria-pressed="${MAPA.trava}" title="` +
     (MAPA.trava ? 'Visão travada (mova com o botão do meio ou Ctrl/Espaço + arrastar). Toque para destravar' : 'Travar a visão do mapa') +

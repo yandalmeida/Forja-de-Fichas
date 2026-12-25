@@ -1,0 +1,40 @@
+/* ---- fila do combate no alto do mapa (src/mod/mesa/117-fila-do-combate.js) ---- */
+#mpFila{position:absolute;z-index:3;display:flex;justify-content:center;pointer-events:none}#mpFila:empty{display:none}
+.fila{pointer-events:auto;display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;padding:6px 8px;border:1px solid rgb(255 255 255/.12);border-radius:14px;background:rgb(24 19 16/.95);color:#f3ece4;box-shadow:var(--sombra2)}
+.fila.minha{border-color:#22c55e}
+.firod{flex:none;display:grid;justify-items:center;min-width:52px;padding:4px 6px;border:0;border-radius:10px;background:rgb(255 255 255/.08);color:inherit;font:inherit;line-height:1.1;cursor:pointer}.firod:hover{background:rgb(255 255 255/.16)}.firod small{font-size:12px}.firod b{font-size:20px}
+.filista{display:flex;align-items:flex-start;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}.filista::-webkit-scrollbar{display:none}
+.fi{flex:none;display:grid;justify-items:center;gap:2px;width:60px;padding:4px 2px 2px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}.fi:disabled{cursor:default}.fi:not(:disabled):hover{background:rgb(255 255 255/.09)}
+.fir{display:grid;place-items:center;width:36px;height:36px;border:2px solid #6b625a;border-radius:50%;background-color:#3a322c;background-size:cover;background-position:center;font-size:16px;font-weight:800;color:#fff}.fir.caido{filter:grayscale(1) brightness(.7)}
+.fin{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.2}
+.fi .inihp{width:36px;margin:0}.fi.oc{opacity:.55}
+.fi.vez{background:rgb(245 197 66/.18)}.fi.vez .fir{outline:2px solid #f5c542;outline-offset:1px}.fi.vez .fin{font-weight:800;color:#f5c542}
+.fila.minha .fi.vez{background:rgb(34 197 94/.2)}.fila.minha .fi.vez .fir{outline-color:#22c55e}.fila.minha .fi.vez .fin{color:#4ade80}
+.fivira{flex:none;align-self:center;padding:2px 6px;border-radius:999px;background:rgb(255 255 255/.12);font-size:12px;font-weight:700}
+.fila>.btn{flex:none;min-height:40px;margin:0;white-space:nowrap}
+:is(.firod,.fi):focus-visible{outline:2px solid #f5c542;outline-offset:-2px}
+#mapaWrap.mpcheio .fila{background:rgb(20 16 14/.82);border-color:rgb(255 255 255/.55)}#mapaWrap.mpcheio .fila.minha{border-color:#22c55e}
+#mapaWrap #mpFila{transition:opacity .15s}#mapaWrap.mexendo #mpFila{opacity:.25}
+body.tv :is(#mpFila,#mpAvisos,#mpConv){display:none}
+/* os submenus das ferramentas abrem abaixo da fila */
+#mapaWrap .mpstage.comFila .mppan{top:var(--sobFila)!important;max-height:calc(100% - var(--sobFila) - 10px)}
+@media (min-width:601px){
+  .mpstage.comFila #mpIni.min{display:none}
+  #mapaWrap .mpstage.filaEmbaixo .mpov.mpov:not(.min){top:var(--sobFila);max-height:calc(100% - var(--sobFila) - 10px)}
+}
+@media (max-width:600px){
+  .fila{padding:4px 6px;gap:4px}.fila>.btn{display:none}.fi{width:52px;min-height:44px}
+  .mpstage:has(:is(.mprail.aberta,#mpFly>*)) #mpFila,.mpstage:has(.mppan .card) #mpFila{display:none}
+  #mapaWrap .mpstage.comFila .mppan{top:68px!important;max-height:calc(100% - 78px)}
+  .mpstage.comFila:has(.mpov:not(.min):not([hidden])) #mpAvisos,.mpstage.comFila:has(>#mapaSel>*) #mpAvisos{top:var(--sobFila)}
+}
+/* "Sua vez": faixa curta que entra deslizando, pulsa duas vezes e sai, sem tapar o meio do mapa */
+.suaVez{position:absolute;z-index:9;top:var(--sobFila,62px);left:50%;translate:-50% 0;display:grid;justify-items:center;max-width:calc(100% - 130px);padding:10px 16px;border-radius:10px;
+  background:#17351f;color:#9af3b9;border:1px solid #2f7d4b;font-size:14px;text-align:center;pointer-events:none;
+  animation:suaVezEntra .28s ease-out,suaVezPulsa .7s ease-in-out .3s 2,suaVezSai .3s ease-in 4.6s forwards}
+.suaVez small{color:#d5f7e1}
+@media (min-width:601px){.suaVez{font-size:16px;padding:12px 24px}.suaVez small{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.suaVez{animation:none}}
+/* jogador: o que se usa menos fica atrás de "Mais" (no celular a lista aberta mostra tudo) */
+@media (min-width:601px){.mprail.enxuta .sec{display:none}}
+@media (max-width:600px){.mprail .mpmaisf{display:none!important}}

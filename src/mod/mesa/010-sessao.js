@@ -844,6 +844,7 @@ function desenhaMesa(soft) {
   if (abaDaSessao === 'imagens') mesaImagemNovas = 0;
   if (abaDaSessao === 'mapa') {
     montaMapa();
+    desenhaFilaDoCombate();
     setTimeout(publicaAuras, 2500);
   }
   const elemento = $('#sesChatL');

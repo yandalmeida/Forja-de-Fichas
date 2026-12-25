@@ -63,6 +63,7 @@ function desenhaBarraDaMesa() {
     $('.mapabar').replaceWith(tmp.firstElementChild);
     const f = $('#mpFly');
     if (f) f.innerHTML = mapaVooHTML();
+    acomodaFila();
   }
 }
 async function salvaMapa(img, grade = gradeDoMapa()) {

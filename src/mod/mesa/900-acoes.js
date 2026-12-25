@@ -984,6 +984,9 @@ Object.assign(act, {
   mpfit() {
     enquadraMapa();
   },
+  mpbarramais() {
+    trocaBarraEnxuta();
+  },
   mpconversa() {
     abreOuFechaConversa();
   },

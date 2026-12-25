@@ -23,11 +23,6 @@
   .mprail{overflow-y:auto;scrollbar-width:none}.mprail .mpt{flex:none}
   /* o dado já está na gaveta */
   body:has(#mpIni:not(.min):not([hidden]) .fbdado) .fab,body:has(#mapaSel>*) .fab{display:none}
-  /* "Sua vez": entra deslizando e pulsa duas vezes */
-  .suaVez{position:absolute;z-index:9;top:62px;left:50%;translate:-50% 0;display:grid;justify-items:center;max-width:calc(100% - 130px);padding:10px 16px;border-radius:10px;
-    background:#17351f;color:#9af3b9;border:1px solid #2f7d4b;font-size:14px;text-align:center;pointer-events:none;
-    animation:suaVezEntra .28s ease-out,suaVezPulsa .7s ease-in-out .3s 2,suaVezSai .3s ease-in 4.6s forwards}
-  .suaVez small{color:#d5f7e1}
 }
 @keyframes gavetaSobe{from{transform:translateY(18px);opacity:.4}}
 @keyframes suaVezEntra{from{transform:translateY(-22px);opacity:0}}

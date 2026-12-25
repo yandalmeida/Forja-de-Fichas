@@ -53,7 +53,7 @@ body.tv{background:#000;overflow:hidden;padding:0}body.tv>*:not(main):not(#sesAv
 .inil.on{border-color:#f5c542;background:rgb(245 197 66/.14);font-weight:800}
 .inil.oc{opacity:.6}
 .inist{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--mute)}
-.inist.on{background:rgb(239 68 68/.18);color:#f87171}.inist.prep{background:rgb(245 197 66/.18);color:#f5c542}
+.inist.on{background:rgb(239 68 68/.18);color:var(--acc)}#mapaWrap.mpcheio .inist.on{color:#fca5a5}.inist.prep{background:rgb(245 197 66/.18);color:#f5c542}
 .inivez{margin-top:8px;padding:6px 8px;border-radius:8px;background:var(--panel2);font-size:13px}
 .inivez.minha{background:rgb(34 197 94/.16);color:#22c55e;border:1px solid #22c55e}
 .inimin.minha{color:#22c55e}
