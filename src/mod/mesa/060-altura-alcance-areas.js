@@ -183,6 +183,11 @@ function disputaHTML(token) {
 function empurra(token, sid, mt) {
   const s = MAPA.toks.get(sid);
   if (!token || !s) return;
+  if (!podeMexerNoToken(token)) {
+    // o banco só deixa o dono (ou o mestre) mover: pede a quem controla o alvo
+    pedeCondicoes([token.id], [], 'Empurrão', { src: sid, emp: 1, mt: +mt || 1.5 });
+    return;
+  }
   // metros negativos puxam para perto de quem causou (Chicote de Espinhos), sem passar por cima dele
   const puxa = +mt < 0,
     dx = token.x - s.x,

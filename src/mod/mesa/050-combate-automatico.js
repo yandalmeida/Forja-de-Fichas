@@ -605,6 +605,7 @@ const movimentoDistancia = (token, x0, y0, x1 = token.x, y1 = token.y) => {
 };
 async function gravaMovimento(token) {
   posicionaToken(token);
+  if (!podeMexerNoToken(token)) return; // o banco recusaria, e os outros veriam o token ir e voltar
   mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
   const r = await gravaColunasDoToken(token.id, { x: token.x, y: token.y, atualizado: new Date().toISOString() });
   if (r && r.error) avisaNaMesa('Não foi possível mover: ' + r.error.message);

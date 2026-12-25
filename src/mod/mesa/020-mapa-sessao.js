@@ -188,6 +188,7 @@ function ouveTokenDoBanco(p) {
       MAPA.imgs2[t.id] = t.img2 || '';
       delete t.img2;
     }
+    avisoConfirmado(t.id);
     const tk = tokenRecebe(t);
     gatilhoVe(tk, t.x, t.y);
   }
@@ -214,7 +215,7 @@ const SINAIS_DA_MESA = {
   /* token andando na tela de outra pessoa */
   mv: p => {
     const token = p && MAPA.toks.get(p.id);
-    if (!token || (MAPA.drag && MAPA.drag.id === p.id)) return;
+    if (!token || (MAPA.drag && MAPA.drag.id === p.id) || !aceitaAviso(p.id, { x: p.x, y: p.y })) return;
     token.x = p.x;
     token.y = p.y;
     guardaComoEstava(p.id, { x: p.x, y: p.y });
@@ -350,7 +351,8 @@ async function mapaSub() {
     };
     ouveAMesa(ch).on('broadcast', { event: 'dd' }, ({ payload: p }) => {
       const token = p && (MAPA.toks.get(p.id) || foraDeCena().get(p.id));
-      if (!token) return;
+      const mudou = p ? { ...(p.p || {}), ...Object.fromEntries((p.rm || []).map(k => [k, undefined])) } : {};
+      if (!token || !aceitaAviso(p.id, { dados: mudou })) return;
       if (p.p || p.rm) {
         const q = { ...(p.p || {}) };
         (p.rm || []).forEach(k => (q[k] = undefined));
