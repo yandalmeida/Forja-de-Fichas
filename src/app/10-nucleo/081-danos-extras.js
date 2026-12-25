@@ -17,7 +17,8 @@ function danosDoLadino({ ficha, v14 }, add) {
 function danosDoBarbaro({ ficha, v14 }, add) {
   const nivel = nivelNaClasse(ficha, 'barbaro');
   if (!nivel) return;
-  const bonus = (nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2) * (typeof furiaDobrada === 'function' && furiaDobrada(ficha) ? 2 : 1); // Ira Sangrenta (208)
+  const base = nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2;
+  const bonus = typeof danoDaFuriaDosLivros === 'function' ? danoDaFuriaDosLivros(ficha, base) : base; // Ira Sangrenta, Fúria Elemental (208)
   const subclasse = subclasseDe(ficha, 'barbaro');
   add({
     id: 'furia',
