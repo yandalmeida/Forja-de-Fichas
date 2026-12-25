@@ -983,6 +983,10 @@ Object.assign(act, {
   mpfit() {
     enquadraMapa();
   },
+  mprail() {
+    MAPA.railAb = !MAPA.railAb;
+    desenhaBarraDaMesa();
+  },
   mpirmeu() {
     vaiAoMeuToken();
   },

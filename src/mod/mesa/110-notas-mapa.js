@@ -359,25 +359,21 @@ async function cenaCriaTokens(rows) {
       });
   }
 }
-async function cenaPosicionaPersonagens(dados, an) {
-  for (const m of dados.memb || []) {
-    const token = [...MAPA.toks.values()].find(x => x.membro === m.membro);
-    if (token) {
-      token.x = m.x;
-      token.y = m.y;
-      token.tam = m.tam;
-      await gravaColunasDoToken(token.id, { x: m.x, y: m.y, tam: m.tam });
-      const q = an({ and: m.and || '' }).and || '';
-      if (q !== andarDe(token)) await salvaDadosDoToken(token, { and: q || undefined });
-    }
-  }
+async function cenaTrocaObjetos(dados, an) {
+  /* cenas antigas não tinham paredes: nelas, as paredes atuais ficam */
+  const ob = dados.objs || [],
+    troca = dados.v2 ? TIPOS_DA_CENA : ['des', 'nota', 'area'],
+    vo = [...OBJETOS_DA_MESA.m.values()].filter(o => troca.includes(o.tipo)).map(o => o.id);
+  if (vo.length) await apagaObjetos(vo);
+  await gravaVariosObjetos(
+    ob
+      .filter(o => TIPOS_DA_CENA.includes(o.tipo))
+      .map(o => ({ id: o.tipo.slice(0, 2) + uid(), tipo: o.tipo, dono: o.dono || usuarioLogado.id, oculto: !!o.oculto, dados: an(o.dados) }))
+  );
+  if (dados.din) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: dados.din });
 }
-async function cenaTiraTokensAntigos() {
-  const velhos = [...MAPA.toks.values()].filter(t => !t.membro).map(t => t.id);
-  if (velhos.length) await SUPABASE.from('sessao_tokens').delete().in('id', velhos);
-  velhos.forEach(id => MAPA.toks.delete(id));
-}
-async function cenaCarrega(id) {
+/* viagem diz quem vai junto e onde aparece (115-trocar-de-cena.js); sem ela, vão os personagens, para o lugar guardado */
+async function cenaCarrega(id, viagem) {
   const elemento = $('#cn-st');
   if (elemento) elemento.textContent = 'Carregando a cena…';
   let r;
@@ -429,34 +425,31 @@ async function cenaCarrega(id) {
       if (q.b && q.b.and) q.b = { ...q.b, and: AM.get(q.b.and) || '' };
       return q;
     };
-  await cenaTiraTokensAntigos();
-  await cenaPosicionaPersonagens(dados, an);
-  const rows = linhasDeTokensDaCena(grande, an);
-  await cenaCriaTokens(rows);
-  /* cenas antigas não tinham paredes: nelas, as paredes atuais ficam */
-  const ob = dados.objs || [],
-    troca = dados.v2 ? TIPOS_DA_CENA : ['des', 'nota', 'area'],
-    vo = [...OBJETOS_DA_MESA.m.values()].filter(o => troca.includes(o.tipo)).map(o => o.id);
-  if (vo.length) await apagaObjetos(vo);
-  await gravaVariosObjetos(
-    ob
-      .filter(o => TIPOS_DA_CENA.includes(o.tipo))
-      .map(o => ({ id: o.tipo.slice(0, 2) + uid(), tipo: o.tipo, dono: o.dono || usuarioLogado.id, oculto: !!o.oculto, dados: an(o.dados) }))
-  );
-  if (dados.din) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: dados.din });
+  viagem = viagem || { quem: 'personagens', onde: 'guardado' };
+  const viajantes = quemViaja(viagem);
+  DESFAZER_DO_MESTRE.mudo++; // o desfazer não volta uma troca de cena pela metade
+  try {
+    await deixaParaTras(viajantes);
+    await cenaCriaTokens(linhasDeTokensDaCena(grande, an));
+    await cenaTrocaObjetos(dados, an);
+    await chegaNaCena(viajantes, viagem, dados, an); // por último: as paredes da cena nova já estão no lugar
+  } finally {
+    DESFAZER_DO_MESTRE.mudo--;
+  }
   MAPA.cenaId = id;
   fechaJanela();
   desenhaMapa();
   mandaParaMesa('mapa', {});
   mandaParaMesa('fog', { s: meta.fog || '' });
+  desenhaChegada();
   mostraRolagem({ label: 'Cenas', total: '🎬', det: 'Cena "' + (dados.nome || '') + '" carregada.' });
 }
 function cenasJanelaHTML() {
   const L = cenas();
   return (
     `<h3>🎬 Cenas</h3>` +
-    `<p class="mute" style="font-size:13px;margin:0 0 10px">Uma cena guarda o mapa, a grade, a névoa, os tokens (menos os` +
-    ` dos jogadores, que só mudam de lugar), os desenhos, as notas, as áreas, as paredes, as luzes, os teleportes e as` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">Uma cena guarda o mapa, a grade, a névoa, os tokens (dos` +
+    ` jogadores, só o lugar), os desenhos, as notas, as áreas, as paredes, as luzes, os teleportes e as` +
     ` armadilhas. Só o mestre vê.</p>\n <div class="expr">` +
     `<input id="cn-n" maxlength="60" placeholder="Nome da cena (ex.: Taverna do Javali)">` +
     `<button class="btn pri" data-a="cenanova">Salvar o mapa atual</button></div>\n ` +
@@ -477,10 +470,10 @@ function cenasJanelaHTML() {
         `<button class="btn sm ghost" data-a="cenarm" data-v="${esc(cena.id)}" style="color:var(--acc)">Apagar</button></div>` +
         `</div>`
     ).join('') || '<p class="mute" style="margin:0">Nenhuma cena salva ainda.</p>') +
-    `</div>\n <p class="mute" id="cn-st" style="font-size:13px;margin:8px 0 0">` +
+    `</div>${foraDeCenaHTML()}\n <p class="mute" id="cn-st" style="font-size:13px;margin:8px 0 0">` +
     (OBJETOS_DA_MESA.off
       ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar as cenas.'
-      : 'Carregar uma cena troca o mapa atual: salve antes se quiser guardá-lo.') +
+      : 'Ao carregar, você escolhe quem vai junto. O mapa atual sai: salve antes se quiser guardá-lo.') +
     `</p><div class="row" style="justify-content:flex-end;margin-top:10px">` +
     `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );

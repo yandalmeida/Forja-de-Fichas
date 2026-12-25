@@ -349,7 +349,7 @@ async function mapaSub() {
       return ch;
     };
     ouveAMesa(ch).on('broadcast', { event: 'dd' }, ({ payload: p }) => {
-      const token = p && MAPA.toks.get(p.id);
+      const token = p && (MAPA.toks.get(p.id) || foraDeCena().get(p.id));
       if (!token) return;
       if (p.p || p.rm) {
         const q = { ...(p.p || {}) };
@@ -359,6 +359,8 @@ async function mapaSub() {
       } else if (p.i1 === undefined) token.dados = p.d || {};
       if (p.i2 !== undefined) MAPA.imgs2[token.id] = p.i2;
       if (p.i1 !== undefined) MAPA.imgs[token.id] = p.i1;
+      if (!(token.dados || {}).fora) MAPA.toks.set(token.id, token);
+      separaForaDeCena(token);
       desenhaMapaTokens();
     });
     MAPA.ch = ch;
@@ -512,6 +514,7 @@ async function carregaTokens() {
       if (minha) tamanhoSegueNaMesa(minha);
     }
   }
+  [...foraDeCena().keys()].filter(id => !vis.has(id)).forEach(id => foraDeCena().delete(id));
   [...MAPA.toks.keys()].forEach(id => {
     if (!vis.has(id)) {
       MAPA.toks.delete(id);
@@ -670,25 +673,26 @@ function mapaBarHTML() {
   const rail =
     (mf
       ? `<button class="mpt${FICHA_RAPIDA.ab ? ' on' : ''}" data-a="mpficha" data-tip="Minha ficha" aria-label="Minha ficha"` +
-        ` aria-pressed="${FICHA_RAPIDA.ab}"><span class="ic">🧾</span></button>` +
+        ` aria-pressed="${FICHA_RAPIDA.ab}"><span class="ic">🧾</span><span class="nm">Ficha</span></button>` +
         `<button class="mpt${FICHA_RAPIDA.ab && abaDaFicha === 'notas' ? ' on' : ''}" data-a="mpnotas" data-tip="Anotações"` +
-        ` aria-label="Anotações"><span class="ic">📝</span></button><hr>`
+        ` aria-label="Anotações"><span class="ic">📝</span><span class="nm">Notas</span></button><hr>`
       : '') +
     `<button class="mpt" data-a="almabre" data-tip="Regras do jogo" aria-label="Regras do jogo">` +
-    `<span class="ic">📖</span></button>` +
+    `<span class="ic">📖</span><span class="nm">Regras</span></button>` +
     (SESSAO.souMestre
-      ? '<button class="mpt" data-a="sfxabre" data-tip="Efeitos sonoros" aria-label="Efeitos ' + 'sonoros"><span class="ic">🔊</span></button>'
+      ? '<button class="mpt" data-a="sfxabre" data-tip="Efeitos sonoros" aria-label="Efeitos ' +
+        'sonoros"><span class="ic">🔊</span><span class="nm">Sons</span></button>'
       : '') +
     `<button class="mpt${MAPA.selTool ? ' on' : ''}" data-a="mpseltool"` +
     ` data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar vários"` +
-    ` aria-pressed="${!!MAPA.selTool}"><span class="ic">⬚</span></button>` +
+    ` aria-pressed="${!!MAPA.selTool}"><span class="ic">⬚</span><span class="nm">Vários</span></button>` +
     /* Cyberpunk: botão da NET (arquiteturas, pontos de acesso, quem está conectado) */
     (typeof cpNetBotaoDoMapa === 'function' ? cpNetBotaoDoMapa() : '') +
     grupos
       .map(
         g =>
           `<button class="mpt${MAPA.grp === g.k ? ' on' : ''}${g.t.some(t => t.on) ? ' tem' : ''}" data-a="mpgrp" data-v="${g.k}"` +
-          ` data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MAPA.grp === g.k}"><span class="ic">${g.ic}</span></button>`
+          ` data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MAPA.grp === g.k}"><span class="ic">${g.ic}</span><span class="nm">${g.lb.split(' ')[0]}</span></button>`
       )
       .join('');
   const chips =
@@ -718,13 +722,13 @@ function mapaBarHTML() {
         : '') +
     (relogio ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(textoDoRelogio(relogio.dados))}</span>` : '');
   return (
-    `<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav>` +
+    `<div class="mapabar"><nav class="mprail${MAPA.railAb ? ' aberta' : ''}" aria-label="Ferramentas do mapa">${botaoDasFerramentasHTML()}${rail}</nav>` +
     `<div class="mpdock">${chips.trim() ? `<div class="grp chips">${chips}</div>` : ''}<div class="grp">` +
     `<button class="mpt${MAPA.trava ? ' on' : ''}" data-a="mptrava" aria-pressed="${MAPA.trava}" title="` +
     (MAPA.trava ? 'Visão travada (mova com o botão do meio ou Ctrl/Espaço + arrastar). Toque para destravar' : 'Travar a visão do mapa') +
     `" aria-label="Travar visão">${MAPA.trava ? '🔒' : '🔓'}</button>` +
-    `<button class="mpt" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>` +
-    `<button class="mpt" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>` +
+    `<button class="mpt soMouse" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>` +
+    `<button class="mpt soMouse" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>` +
     (meuTokenNaCena() ? `<button class="mpt" data-a="mpirmeu" aria-label="Ir ao meu token" title="Ir ao meu token (tecla Home)">🧍</button>` : '') +
     `<button class="mpt" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button>` +
     `<button class="mpt" data-a="mptela" aria-label="${MAPA.cheio ? 'Sair do modo imersivo' : 'Modo imersivo'}" title="` +

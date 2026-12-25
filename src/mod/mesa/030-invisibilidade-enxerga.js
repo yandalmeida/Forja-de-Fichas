@@ -750,11 +750,13 @@ function desenhaToken(box, cel, token) {
   el.classList.toggle('outrop', pvis === 2);
   el.classList.toggle('hpb', !!pv);
   el.classList.toggle('vez', ehAVezDoToken(token));
+  marcaDeFerido(el, token, info);
+  marcaDaMira(el, token);
   el.classList.toggle('naarea', !!(MAPA.naArea && MAPA.naArea.has(token.id)));
   el.classList.toggle('sel', MAPA.sel === token.id);
   el.classList.toggle('msel', !!(MAPA.msel && MAPA.msel.has('tk:' + token.id)));
   el.classList.toggle('meu', podeMexerNoToken(token));
-  el.setAttribute('aria-label', info.nome);
+  el.setAttribute('aria-label', info.nome + (el.classList.contains('ferido') ? ', muito ferido' : ''));
   posicionaToken(token, el);
 }
 function desenhaMapaTokens() {
@@ -785,6 +787,7 @@ function desenhaMapaTokens() {
   });
   desenhaPainelDoToken();
   montariaVigia();
+  acompanhaChegada();
 }
 function posicionaToken(token, el) {
   {
@@ -896,23 +899,28 @@ function condicoesDoTokenHTML(token, info, cds) {
     `</div>`
   );
 }
-function monstroNoTokenHTML(token, dados) {
-  let html = '';
-  html +=
-    `<div class="mini mpshp" style="margin-top:8px"><div><label for="mpst-hp">PV</label>` +
-    `<input id="mpst-hp" type="number" inputmode="numeric" data-mpst="hp" data-id="${esc(token.id)}"` +
-    ` value="${esc(dados.hp ?? '')}"></div><div><label for="mpst-max">PV máx.</label>` +
-    `<input id="mpst-max" type="number" inputmode="numeric" data-mpst="max" data-id="${esc(token.id)}"` +
-    ` value="${esc(dados.max ?? '')}"></div><div><label for="mpst-temp">PV temp.</label>` +
-    `<input id="mpst-temp" type="number" inputmode="numeric" data-mpst="temp" data-id="${esc(token.id)}"` +
-    ` value="${esc(dados.temp || '')}"></div><div><label for="mpst-ca">CA</label>` +
-    `<input id="mpst-ca" type="number" inputmode="numeric" data-mpst="ca" data-id="${esc(token.id)}"` +
-    ` value="${esc(dados.ca ?? '')}"></div></div>\n  <div style="margin-top:8px">${tipoSelecionado('mp-qt')}</div>` +
+/* o que se usa em toda rodada: dano e cura (Enter aplica o dano). Os números ficam em "Mais opções" */
+function monstroNoTokenHTML(token) {
+  return (
     `<div class="expr" style="margin-top:8px">` +
     `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
     `<button class="btn sm" data-a="mpdano" data-v="${esc(token.id)}" style="color:var(--acc)">− Dano</button>` +
-    `<button class="btn sm" data-a="mpcura" data-v="${esc(token.id)}" style="color:var(--ok)">+ Cura</button></div>\n`;
-  return html;
+    `<button class="btn sm" data-a="mpcura" data-v="${esc(token.id)}" style="color:var(--ok)">+ Cura</button></div>` +
+    `<div style="margin-top:6px">${tipoSelecionado('mp-qt')}</div>\n`
+  );
+}
+function numerosDoMonstroHTML(token, dados) {
+  const campo = (k, nome, valor) =>
+    `<div><label for="mpst-${k}">${nome}</label>` +
+    `<input id="mpst-${k}" type="number" inputmode="numeric" data-mpst="${k}" data-id="${esc(token.id)}" value="${esc(valor)}"></div>`;
+  return (
+    `<div class="mini mpshp" style="margin-top:8px">` +
+    campo('hp', 'PV', dados.hp ?? '') +
+    campo('max', 'PV máx.', dados.max ?? '') +
+    campo('temp', 'PV temp.', dados.temp || '') +
+    campo('ca', 'CA', dados.ca ?? '') +
+    `</div>`
+  );
 }
 function pnjDoCyberpunkHTML(token, dados, st) {
   return (
@@ -1064,10 +1072,11 @@ function mapaSelecionadoExtra(token, info, pode) {
       ` sozinho. Sem PB da cabeça, vale o do corpo.</p>`;
     if (souMestre) maximo += mostrarVidaHTML(token, dados, 'PV e PB');
   } else if (pode && !info.ficha) {
-    html += monstroNoTokenHTML(token, dados);
+    html += monstroNoTokenHTML(token);
+    maximo += numerosDoMonstroHTML(token, dados);
     if (souMestre) maximo += mostrarVidaHTML(token, dados, 'PV e CA');
   } else if (pode && info.ficha)
-    html +=
+    maximo +=
       `<p class="mute" style="font-size:13px;margin:8px 0 0">` +
       (CPM ? 'PV e PB vêm da ficha do personagem.' : 'PV, PV temporário e CA vêm da ficha do personagem.') +
       `</p>`;
@@ -1078,7 +1087,9 @@ function mapaSelecionadoExtra(token, info, pode) {
   if (pode && MAPA.v2 !== false) {
     const a = alturaDe(token),
       q = Math.min(20, Math.floor(a / 3));
-    html += alturaDoTokenHTML(token, a, q);
+    // no chão, a altura é opção rara; no ar, fica à vista (com o "Cair")
+    if (a) html += alturaDoTokenHTML(token, a, q);
+    else maximo += alturaDoTokenHTML(token, a, q);
   }
   html += efeitoCardHTML(token, pode);
   if (pode && configDaLuz().on) maximo += visaoELuzDoTokenHTML(token, dados);
@@ -1193,11 +1204,6 @@ function topoDoPainelHTML(token, info, pode, ver) {
       : token.membro && info.ficha
         ? `<button class="btn sm" data-a="sesver" data-u="${esc(token.membro)}">📖 Ficha</button>`
         : '') +
-    (pode
-      ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}"` +
-        ` title="Remover do mapa (tecla Delete). Dá para desfazer." aria-label="Remover token"` +
-        ` style="margin-left:auto;color:var(--acc)">🗑</button>`
-      : '') +
     (pode && token.dados && token.dados.piscar
       ? `<button class="btn sm ghost" data-a="mppiscaroff" data-v="${esc(token.id)}">👻 Desligar Piscar</button>`
       : '') +
@@ -1241,7 +1247,9 @@ function desenhaPainelDoToken() {
           (token.oculto ? '👁 Mostrar aos jogadores' : '🙈 Ocultar dos jogadores') +
           `</button>`
         : '') +
-      (pode ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}" style="color:var(--acc)">🗑 Remover</button>` : '') +
+      (pode
+        ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}" title="Remover do mapa (tecla Delete). Dá para desfazer." style="color:var(--acc)">🗑 Remover</button>`
+        : '') +
       `</div>`;
     const ex =
       MAPA.v2 === false
@@ -1325,8 +1333,7 @@ function posicionaPainelDoToken() {
       if (q.width < sr.width * 0.6 && lim - 66 >= largura + mg && ax < lim + rr) larguraDaTela = lim;
     }
   }
-  if (ax + rr + gap + largura <= larguraDaTela - mg) x = ax + rr + gap;
-  else if (ax - rr - gap - largura >= mg) x = ax - rr - gap - largura;
+  x = ladoLivreDoCartao(token, ax, ay, rr + gap, box, larguraDaTela - mg, mg);
   if (x != null) {
     x = Math.max(mg, Math.min(larguraDaTela - largura - mg, x));
     box.style.maxHeight = Math.max(160, sr.height - 2 * mg) + 'px';
@@ -1699,7 +1706,10 @@ function mapaMove(evento) {
     return;
   }
   const longe = Math.hypot(evento.clientX - ponteiro.x0, evento.clientY - ponteiro.y0) > 5;
-  if (longe) clearTimeout(MAPA.lp);
+  if (longe) {
+    clearTimeout(MAPA.lp);
+    if (MAPA.pan || MAPA.drag || MAPA.pinch) paineisTransparentes(true);
+  }
   if (ferramentaMove(evento)) return;
   if (MAPA.pinch && MAPA.ptr.size === 2 && !MAPA.trava) {
     const [a, b] = [...MAPA.ptr.values()],
@@ -1786,6 +1796,10 @@ function terminaGesto(gestos, cancelado) {
 function terminaToqueNoMapa(e, ponteiro) {
   MAPA.pan = null;
   if (MAPA.tap !== null && ponteiro && Math.hypot(e.clientX - ponteiro.x0, e.clientY - ponteiro.y0) <= 5) {
+    if (chegadaNoToque(pontoNoMapa(e.clientX, e.clientY))) {
+      MAPA.tap = null;
+      return;
+    }
     if (MAPA.tap && alvoDuplo(MAPA.tap)) {
       MAPA.tap = null;
       return;
@@ -1805,6 +1819,7 @@ function mapaSolta(evento) {
   const cancelado = evento.type === 'pointercancel';
   const ponteiro = MAPA.ptr.get(evento.pointerId);
   MAPA.ptr.delete(evento.pointerId);
+  if (!MAPA.ptr.size) paineisTransparentes(false);
   if (MAPA.pan && MAPA.pan.forca) {
     MAPA.pan = null;
     MAPA.tap = null;
@@ -1864,6 +1879,7 @@ async function mapaArrastaFim(cancel) {
   MAPA.drag = null;
   caixaDeMovimento(null);
   if (!arrasto) return;
+  MAPA.entrada = null; // moveu um token: a vista não acompanha mais a chegada na cena
   clearTimeout(arrasto.pt);
   arrasto.P = arrasto.P || [[arrasto.x0, arrasto.y0]];
   arrasto.sx ??= arrasto.x0;

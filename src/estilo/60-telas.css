@@ -175,3 +175,31 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 .mesaConvite h2{margin:0 0 12px;font-size:24px}.mesaConvite ol{margin:0 0 16px;padding-left:22px;display:grid;gap:10px}.mesaConvite p{margin:0 0 14px;font-size:14px}
 .mesaDesenho{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
 @media(max-width:700px){.mesaConvite{grid-template-columns:minmax(0,1fr);padding:18px}.mesaDesenho{order:-1}}
+
+/* ---- mesa com o mapa aberto: ele usa a largura e a altura da tela ---- */
+.sesabas{margin:14px 0 4px}
+#v-sessao.mapaAberto{max-width:none}
+#v-sessao.topoCurto .mapa{height:calc(100dvh - 162px)}
+@media (min-width:900px){
+  #v-sessao.topoCurto:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,560px);gap:0 12px;align-items:center}
+  #v-sessao.topoCurto>:not(.sescomp,.sesabas){grid-column:1/-1}
+  #v-sessao.topoCurto :is(.sescomp,.sesabas){margin:12px 0 0}
+}
+@media (max-width:899px){#v-sessao.topoCurto .mapa{height:calc(100dvh - 220px)}}
+/* o dado flutuante fica no canto do mapa: o pé do painel de combate deixa o lugar dele */
+@media (min-width:601px){#v-sessao.topoCurto .mpov:not(.min) .inipe{padding-right:72px}}
+/* com a ficha aberta ao lado não sobra largura para o topo em uma linha */
+@media (max-width:1480px){body.frab #v-sessao.topoCurto:not([hidden]){display:block}body.frab #v-sessao.topoCurto .mapa{height:calc(100dvh - 220px)}}
+@media (max-width:600px){
+  /* no celular o topo do site dá lugar ao mapa; ele volta nas outras abas da mesa */
+  body:has(#v-sessao.topoCurto:not([hidden])) claude-header{display:none}
+  #v-sessao.topoCurto .sescomp{margin-top:calc(8px + env(safe-area-inset-top));padding:6px 8px!important}
+  #v-sessao.topoCurto .sesabas{margin:8px 0 0}#v-sessao.topoCurto .mpstage{margin-top:8px}
+  #v-sessao.topoCurto .mapa{height:calc(100dvh - 142px)}
+}
+/* ---- trocar de cena: quem vai e onde aparece (src/mod/mesa/115-trocar-de-cena.js) ---- */
+.viagem{display:grid;gap:14px}.viagrupo{border:0;margin:0;padding:0;display:grid;gap:4px}.viagrupo legend{font-weight:700;padding:0;margin-bottom:4px}
+.viaop{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;padding:4px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);font-size:15px}
+.viaop:has(:checked){border-color:var(--acc)}.viaop input{flex:none;width:20px;min-height:20px;margin:0}.viaop span{display:grid}.viaop small{font-size:13px;font-weight:400;color:var(--mute)}
+.vialista{display:grid;gap:4px;max-height:34vh;overflow:auto;margin-left:30px}
+.chegada{position:absolute;z-index:8;top:70px;left:50%;translate:-50% 0;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 24px);padding:10px 14px;border-radius:14px;background:var(--panel);color:var(--ink);border:2px solid #f5c542;box-shadow:var(--sombra2)}

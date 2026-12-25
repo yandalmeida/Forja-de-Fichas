@@ -95,14 +95,26 @@ Object.assign(act, {
     botao.disabled = true;
     if (await cenaSalva(objeto.dados.nome, objeto.id)) abreJanela(cenasJanelaHTML());
   },
-  async cenacarrega(botao) {
-    if (!botao.dataset.ok) {
-      botao.dataset.ok = 1;
-      botao.textContent = 'Trocar o mapa?';
-      return;
-    }
+  cenacarrega(botao) {
+    const cena = OBJETOS_DA_MESA.m.get(botao.dataset.v);
+    if (!cena) return;
+    MAPA.viagem = novaViagem(cena);
+    abreJanela(`<div id="viagem" class="viagem">${viagemHTML()}</div>`);
+  },
+  async viaja(botao) {
+    const viagem = MAPA.viagem;
+    if (!viagem) return;
     botao.disabled = true;
-    await cenaCarrega(botao.dataset.v);
+    await cenaCarrega(viagem.cena, viagem);
+    botao.disabled = false;
+  },
+  chegafim() {
+    encerraChegada();
+  },
+  async trazdefora(botao) {
+    botao.disabled = true;
+    await trazDeFora(botao.dataset.v);
+    abreJanela(cenasJanelaHTML());
   },
   async cenarm(botao) {
     if (!botao.dataset.ok) {

@@ -316,6 +316,16 @@ Object.assign(act, {
   atkmapa(botao) {
     atacaPeloPainel(+botao.dataset.v);
   },
+  mirafim() {
+    encerraMira();
+  },
+  magpainel() {
+    MAPA.magiasAb = !MAPA.magiasAb;
+    desenhaIniciativa();
+  },
+  castmapa(botao) {
+    conjuraPeloPainel(+botao.dataset.v);
+  },
   natk() {
     const ficha = minhaFicha();
     if (!ficha) return;

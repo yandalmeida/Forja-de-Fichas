@@ -44,7 +44,7 @@ function cpNetBotaoDoMapa() {
   const dica = SESSAO.souMestre ? 'NET: montar arquiteturas e pôr pontos de acesso' : conectado ? 'NET: você está conectado' : 'NET: invasões da rede';
   return (
     `<button class="mpt${conectado ? ' on' : ''}${publica && !SESSAO.souMestre ? ' tem' : ''}" data-a="cpNetMesa"` +
-    ` data-tip="${dica}" aria-label="${dica}"><span class="ic">⚡</span></button>`
+    ` data-tip="${dica}" aria-label="${dica}"><span class="ic">⚡</span><span class="nm">NET</span></button>`
   ); // o Saque fica em Tokens → Saques, como nos outros sistemas (act.mpsaque)
 }
 

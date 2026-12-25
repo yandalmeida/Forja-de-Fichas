@@ -11,11 +11,11 @@
 .mpt:hover{background:rgb(255 255 255/.09)}
 .mpt:focus-visible{outline:2px solid #f5c542;outline-offset:1px}
 .mpt.on{background:rgb(245 197 66/.16);border-color:#f5c542;color:#f5c542}
-.mprail .mpt{padding:0}
+.mprail .mpt{flex-direction:column;gap:2px;min-width:58px;height:46px;padding:0 2px}.mprail .nm{font-size:12px;line-height:1.1}.mpferr{display:none}
 .mprail hr{border:0;border-top:1px solid rgb(255 255 255/.15);margin:2px 4px;width:auto}
 .mprail .mpt.tem::after{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#f5c542}
 @media (hover:hover){.mprail .mpt:hover::before{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#0d0b0a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:9}}
-.mppan{position:absolute;left:66px;top:10px;width:min(440px,calc(100% - 76px));max-height:calc(100% - 20px);overflow:visible;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;scrollbar-width:thin}
+.mppan{position:absolute;left:84px;top:10px;width:min(440px,calc(100% - 94px));max-height:calc(100% - 20px);overflow:visible;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;scrollbar-width:thin}
 .mppan>*{pointer-events:auto;min-height:0}
 .mppan>:empty{display:none}
 /* quem rola é o próprio submenu, por dentro */
@@ -45,3 +45,13 @@
 @media (max-width:700px){.mpt{min-width:36px;height:36px}.mppan{left:58px;width:calc(100% - 68px);top:58px;max-height:calc(100% - 68px)}#mapaWrap.mpcheio .mppan{top:calc(58px + env(safe-area-inset-top))}.mpov{top:58px}}
 #mapaWrap.mpcheio .mpfly .t{color:rgb(255 255 255/.85);text-shadow:0 1px 3px #000}
 #mapaWrap.mpcheio .mpdock{top:calc(10px + env(safe-area-inset-top))}
+
+/* celular: a barra fica recolhida (ficha e "ferramentas"); aberta, vira uma lista com os nomes */
+@media (max-width:600px){
+  .mpt{min-width:44px;height:44px}.mpdock .soMouse{display:none}
+  .mprail .mpt{min-width:44px;height:44px}.mprail .mpferr{display:inline-flex;order:-1}
+  .mprail:not(.aberta)>:not(.mpferr,[data-a=mpficha]),.mprail:not(.aberta) .nm{display:none}
+  .mprail.aberta .mpt{flex-direction:row;justify-content:flex-start;gap:10px;padding:0 14px 0 10px}.mprail.aberta .nm{font-size:14px}
+  .mprail.aberta hr{display:none}.mpstage:has(.mprail.aberta) :is(#mpIni,#mapaSel){display:none}
+  .mppan{left:66px;top:68px;width:calc(100% - 76px)}#mapaWrap .mprail{top:68px}
+}

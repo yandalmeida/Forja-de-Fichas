@@ -713,6 +713,10 @@ Object.assign(act, {
       act.mpirmeu();
       return;
     }
+    if ([...(MAPA.foraDeCena || new Map()).values()].some(token => token.membro === usuarioLogado.id)) {
+      avisaNaMesa('O mestre deixou o seu personagem fora desta cena. Quando ele trouxer de volta, o token aparece aqui.');
+      return;
+    }
     await novoToken({ dono: usuarioLogado.id, membro: usuarioLogado.id, tam: tamanhoDoToken(minhaFicha()) });
   },
   aurarm(botao) {

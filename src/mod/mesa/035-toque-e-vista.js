@@ -9,6 +9,7 @@ let esperaDoCartao = 0;
    O do próprio token (e todos, para o mestre) abre na hora. */
 function escolheToken(id) {
   clearTimeout(esperaDoCartao);
+  if (miraEscolhe(id)) return;
   const mostra = () => {
     MAPA.sel = id;
     MAPA.selO = null;
@@ -60,6 +61,20 @@ function enquadraNoComeco() {
   MAPA.vistaProvisoria = null;
   mostraNoMapa(token, zoomDoPersonagem());
   MAPA.vistaDeEntrada = { ...MAPA.vw };
+  MAPA.entrada = { vista: { ...MAPA.vw }, x: token.x, y: token.y };
+}
+/* Trocou a cena e o mestre ainda está dizendo onde o grupo chega: a vista de quem não mexeu em nada vai junto com o seu token */
+function acompanhaChegada() {
+  const entrada = MAPA.entrada;
+  const token = entrada && meuTokenNaCena();
+  if (!token || MAPA.drag) return;
+  if (!mesmaVista(entrada.vista)) {
+    MAPA.entrada = null;
+    return;
+  }
+  if (token.x === entrada.x && token.y === entrada.y) return;
+  mapaFoca(token);
+  MAPA.entrada = { vista: { ...MAPA.vw }, x: token.x, y: token.y };
 }
 function mostraMeuTokenQuandoChega() {
   // a barra é desenhada antes de os tokens chegarem: o botão 🧍 entra (ou sai) agora
@@ -75,7 +90,9 @@ function ajustaVistaDeEntrada() {
   const painel = $('#mpIni');
   if (!vista || !painel || !painel.offsetWidth || painel.classList.contains('min')) return;
   MAPA.vistaDeEntrada = null;
-  if (mesmaVista(vista)) mapaFoca(meuTokenNaCena());
+  if (!mesmaVista(vista)) return;
+  mapaFoca(meuTokenNaCena());
+  if (MAPA.entrada) MAPA.entrada.vista = { ...MAPA.vw };
 }
 /* botão 🧍 e tecla Home: leva a vista ao próprio token, sem afastar quem já está mais perto */
 function vaiAoMeuToken() {
@@ -89,4 +106,64 @@ document.addEventListener('keydown', evento => {
   if (!meuTokenNaCena()) return;
   evento.preventDefault();
   vaiAoMeuToken();
+});
+
+/* ---- painéis que não atrapalham o mapa ---- */
+/* Enquanto se arrasta o mapa ou um token, os painéis ficam quase transparentes: dá para ver o que está embaixo deles */
+function paineisTransparentes(liga) {
+  const mesa = $('#mapaWrap');
+  if (mesa) mesa.classList.toggle('mexendo', liga);
+}
+/* O cartão abre do lado do token que tapa menos gente (empate: à direita). Devolve o x, ou undefined se não couber de lado nenhum */
+function ladoLivreDoCartao(token, x, y, folga, cartao, limite, margem) {
+  const largura = cartao.offsetWidth;
+  const altura = cartao.offsetHeight;
+  const palco = $('.mpstage').getBoundingClientRect();
+  const lados = [x + folga, x - folga - largura].filter(esquerda => esquerda >= margem && esquerda + largura <= limite);
+  const outros = [...document.querySelectorAll('#mapaToks .tok')].filter(el => !token || el.dataset.tok !== token.id).map(el => el.getBoundingClientRect());
+  const topo = Math.max(margem, Math.min(palco.height - altura - margem, y - altura / 2));
+  const tapados = esquerda =>
+    outros.filter(
+      r => r.right - palco.left > esquerda && r.left - palco.left < esquerda + largura && r.bottom - palco.top > topo && r.top - palco.top < topo + altura
+    ).length;
+  return lados.sort((a, b) => tapados(a) - tapados(b))[0];
+}
+
+/* No celular a barra de ferramentas fica recolhida: a ficha e este botão, que abre a lista com os nomes */
+function botaoDasFerramentasHTML() {
+  const aberta = !!MAPA.railAb;
+  return (
+    `<button class="mpt mpferr" data-a="mprail" aria-expanded="${aberta}" aria-label="${aberta ? 'Fechar' : 'Abrir'} as ferramentas do mapa">` +
+    `<span class="ic">${aberta ? '✕' : '☰'}</span><span class="nm">${aberta ? 'Fechar' : 'Ferramentas'}</span></button>`
+  );
+}
+/* escolher uma ferramenta recolhe a lista (na captura: antes de o botão agir e redesenhar a barra) */
+document.addEventListener(
+  'click',
+  evento => {
+    const ferramenta = MAPA.railAb && evento.target.closest && evento.target.closest('.mprail .mpt:not(.mpferr)');
+    if (!ferramenta) return;
+    MAPA.railAb = false;
+    setTimeout(desenhaBarraDaMesa, 0);
+  },
+  true
+);
+
+/* ---- muito ferido ---- */
+/* Metade dos PV ou menos, sem mostrar o número. O mestre sempre vê; os jogadores, se o mestre não desligar nos ajustes do combate */
+function estaMuitoFerido(info) {
+  if (!info.pv || info.cond.includes('morto')) return false;
+  const [atual, maximo] = info.pv;
+  return atual > 0 && maximo > 0 && atual * 2 <= maximo;
+}
+function marcaDeFerido(el, token, info) {
+  const mostra = SESSAO.souMestre || tokenEhMeu(token) || configDoCombate().fer !== false;
+  el.classList.toggle('ferido', mostra && estaMuitoFerido(info));
+}
+
+/* Enter no campo de valor do cartão aplica o dano */
+document.addEventListener('keydown', evento => {
+  if (evento.key !== 'Enter' || !evento.target || evento.target.id !== 'mp-q') return;
+  const botao = $('#mapaSel [data-a=mpdano]');
+  if (botao) botao.click();
 });

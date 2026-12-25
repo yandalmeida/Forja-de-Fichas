@@ -11,9 +11,25 @@ Pedido do dono (25/12/2026): deixar a mesa mais fácil e intuitiva, comparando c
 - **Armas no painel de Combate** (`mod/mesa/055-ataques-no-painel.js`, `ataquesNoPainelHTML`): na vez do jogador; usa o mesmo `act.atk` da ficha. O Cyberpunk segue com o seu painel.
 - Teste: `testes/mesa_toque.py`.
 
-## Falta (etapa 2, combinada)
-- Ao escolher o ataque, destacar quem está no alcance.
-- Mapa maior: topo recolhido na aba Mapa e menus transparentes ao arrastar.
-- Cartão do token mais curto, sem cobrir o vizinho, com a lixeira em "Mais opções".
-- Celular: botões maiores e nomes nos ícones da barra.
-- Mestre: PV direto no token e sinal de "muito ferido".
+## Etapa 2 (feita)
+- **Mira** (`mod/mesa/055`): sem alvo marcado, tocar na arma liga `MAPA.mira`; `marcaDaMira` destaca quem está no alcance (`.miraSim`) e apaga o resto
+  (`.miraNao`); o próximo toque ataca (`miraEscolhe`, chamada por `escolheToken`). Esc ou Cancelar sai. Com um alvo marcado, a arma avisa se ele está longe.
+- **Magias no painel** (`magiasNoPainelHTML`): truques e preparadas; quem não prepara vê todas. O botão faz o mesmo que o da ficha (`act.cast`).
+- **Mapa maior** (`#v-sessao.mapaAberto.topoCurto`, `60-telas.css`): largura toda, topo e abas em uma linha; no celular o topo do site some nesta aba.
+  Ao arrastar, os painéis ficam a 25% (`paineisTransparentes`, `.mexendo`).
+- **Cartão do token**: abre do lado que tapa menos tokens (`ladoLivreDoCartao`); lixeira, números de PV/CA e altura no chão ficam em "Mais opções"; Enter aplica o dano.
+- **Barra do mapa** com nomes (`.nm`); no celular fica recolhida (`act.mprail`, `MAPA.railAb`) e os botões têm 44 px.
+- **Muito ferido** (`marcaDeFerido`): gota em quem tem metade dos PV ou menos. O mestre sempre vê; para os jogadores, opção `fer` dos ajustes do combate.
+
+## Trocar de cena (feita, pedido do dono em 25/12)
+- Janela ao carregar uma cena: quem vai (personagens, todos, escolher, nenhum) e onde aparece (lugar guardado, toque no mapa, centro). `mod/mesa/115-trocar-de-cena.js`.
+- Personagem que não vai fica com `dados.fora` e mora em `MAPA.foraDeCena`, fora de `MAPA.toks` (`separaForaDeCena`, em `tokenRecebe` e no aviso `dd`): o resto do código nem o vê.
+  Volta em outra troca de cena ou em Cenas → Fora de cena. Criatura que não vai é apagada, como antes.
+- `chegaNaCena` roda por último, com as paredes da cena nova já no lugar. A vista de quem não mexeu no mapa acompanha o próprio token (`acompanhaChegada`).
+- Teste: `testes/mesa_cenas.py`.
+
+## Cuidado
+- **Nome de ação (`act.nome`) é único no site inteiro**: repetido, vale o que carregar por último. `testes/modulos.js` recusa.
+
+## Ideias que sobraram
+- Conferir num celular de verdade. Armas dos monstros do mestre com a mesma mira.

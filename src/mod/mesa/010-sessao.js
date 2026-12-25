@@ -823,9 +823,11 @@ function desenhaMesa(soft) {
       : '',
     meuNome = (minhas.find(f => f.id === eu.ficha_id) || {}).nome;
   const compacto = abaDaSessao === 'mapa' && !MAPA.topoAb;
+  el.classList.toggle('mapaAberto', abaDaSessao === 'mapa'); // o mapa usa a largura toda (60-telas.css)
+  el.classList.toggle('topoCurto', compacto);
   el.innerHTML =
     `${compacto ? '' : topo}${topoDaMesaHTML(minhas, eu, ddM, meuNome, compacto)}\n ` +
-    `<div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px">${botoesDasAbasHTML()}` +
+    `<div class="seg sesabas" role="tablist" aria-label="Seções da sessão">${botoesDasAbasHTML()}` +
     (abaDaSessao === 'regras'
       ? `<div class="card" style="margin:12px 0 0"><h3>Almanaque de regras${CPM ? ' · Cyberpunk RED' : ''}</h3>${almanaqueHTML()}</div>`
       : abaDaSessao === 'diario'

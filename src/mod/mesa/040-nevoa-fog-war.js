@@ -237,7 +237,7 @@ const gravacaoConfere = () => {
 const iguaisEmJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 /* junta uma linha do banco no token, sempre no mesmo objeto, para ninguém ficar com uma cópia velha na mão */
 function tokenRecebe(row) {
-  const token = MAPA.toks.get(row.id) || {},
+  const token = MAPA.toks.get(row.id) || foraDeCena().get(row.id) || {},
     pendente = GRAVACOES_PENDENTES.get(row.id),
     arr = MAPA.drag && MAPA.drag.id === row.id;
   let dif = false;
@@ -265,6 +265,7 @@ function tokenRecebe(row) {
     token.dados = d;
   }
   MAPA.toks.set(row.id, token);
+  separaForaDeCena(token);
   if (dif) gravacaoConfere();
   return token;
 }
@@ -1099,7 +1100,7 @@ const nomeDoGrupo = t =>
 const textoDoGrupo = (b, n) => (n > 1 ? b + ' ×' + n : b).slice(0, 60);
 const GRUPOS_DE_REGRAS = [
   ['Turno', ['eco', 'lim', 'par', 'opo', 'len', 'rec']],
-  ['Ataques e defesas', ['sit', 'alc', 'van', 'luz', 'flq', 'rea', 'aju']],
+  ['Ataques e defesas', ['sit', 'alc', 'van', 'luz', 'flq', 'rea', 'aju', 'fer']],
   ['Efeitos', ['sva', 'zon', 'efx']],
   ['Iniciativa', ['grp', 'pvp']]
 ];
@@ -1131,6 +1132,7 @@ const OPCOES_DO_COMBATE = [
   ['grp', '👥 Agrupar monstros iguais', 'Ao rolar pelo mapa, monstros com o mesmo nome dividem uma iniciativa'],
   ['pvp', '🤺 Cada um por si (PvP)', 'Jogadores contam como inimigos entre si. Liga sozinho quando só há jogadores na iniciativa'],
   ['van', '▲▼ Vantagem por condição', 'Aplica vantagem e desvantagem pelas condições nos ataques, testes e salvaguardas'],
+  ['fer', '❤ Mostrar quem está muito ferido', 'Marca no mapa, para todos, quem está com metade dos PV ou menos. O número continua escondido'],
   ['efx', '⏱ Efeitos e durações', 'Processa dano, salvaguardas e fim de efeitos na virada dos turnos']
 ];
 /* estas duas só valem se o mestre ligar */
