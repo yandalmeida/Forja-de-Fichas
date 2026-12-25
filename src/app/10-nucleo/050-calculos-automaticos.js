@@ -125,7 +125,9 @@ function poderesDosItens(ficha) {
     add = (x, nome, usa, tx, rq, arr) =>
       arr.forEach(p => o.push({ p, x, nome, on: usa && !(rq && !x.sint), falta: !usa ? tx : rq && !x.sint ? 'sintonize' : '' }));
   (ficha.itens || []).forEach(x => add(x, x.n, !!x.eq, 'equipe', pedeSintonia(x), poderesDoItem(x)));
-  (ficha.armas || []).forEach(x => add(x, x.nome, x.ativa !== false, 'ative', !!x.sintReq, x.pw || []));
+  // arma mágica do catálogo (mk): usa as habilidades do catálogo se não tiver as próprias
+  const daArma = x => x.pw || (TALENTOS_E_ITENS.I[x.mk] || {}).pw || [];
+  (ficha.armas || []).forEach(x => add(x, x.nome, x.ativa !== false, 'ative', !!x.sintReq, daArma(x)));
   const U = defesasEmUso(ficha);
   (ficha.defesa || []).forEach(x => add(x, x.n, U.includes(x), 'vista ou empunhe', !!x.sintReq, x.pw || []));
   return o;
@@ -293,6 +295,9 @@ function usaPoder(id, esp) {
         // efeito no seu token da mesa (Botas da Velocidade, Capa do Deslocamento): poder.m no formato dos efeitos (vel, ac, n...)
         if (token) pedeCondicoes([token.id], [], nome, { src: token.id, q: 'ini', anc: 'src', ...(poder.m || {}) });
         det = poder.txt || (token ? 'efeito no seu token' : 'use na mesa para o efeito valer');
+      } else if (poder.ef === 'sv') {
+        salvaguardaDoItem(poder, nome, token); // mod/ficha/214
+        det = 'salvaguarda pedida aos alvos marcados';
       } else if (poder.ef === 'rola') {
         const r = rolaExpressao(poder.v);
         total = r.total;
@@ -348,6 +353,7 @@ function textoDosEfeitos(efeito) {
           .join(' e ')
     );
   if (efeito.iniVant) partes.push('vantagem na iniciativa');
+  if (efeito.pb) partes.push(comSinal(+efeito.pb) + ' de proficiência');
   if (efeito.mais) for (const a in efeito.mais) partes.push(comSinal(efeito.mais[a][0]) + ' ' + SIGLA_DO_ATRIBUTO[a]);
   ['res', 'imu'].forEach(k => {
     if (efeito[k]) partes.push(NOME_DA_DEFESA[k].toLowerCase() + ' a ' + textoDosTiposDeDano({ t: tiposDe(efeito[k]) }));

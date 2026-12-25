@@ -202,6 +202,7 @@ const FERAS_DA_FURIA = {
 function aoEntrarEmFuria() {
   if (typeof aoEntrarEmFuria14A === 'function') aoEntrarEmFuria14A(); // subclasses de 2014 (40-ficha/202)
   const ficha = fichaAberta();
+  if (ficha) boteInstintivo(ficha); // 214
   if (!ficha || ficha.sis === '2014' || nivelNaClasse(ficha, 'barbaro') < 3) return;
   const sub = subclasseDe(ficha, 'barbaro');
   if (sub === 'arvore') {

@@ -464,6 +464,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
     efeitosDoToken(alvo).forEach(e => {
       if (e.dc) conta.db.push([e.dc, e.n]);
     });
+  if (escudoApanhaFlechas(alvo, alc)) conta.db.push(['-2', 'Escudo Apanha-Flechas']); // 40-ficha/214
   vantagemPeloAlcance(conta, atacante, alvo, alc, pt);
   if (!regraLigada('van')) return conta;
   if (atacante && alvo && regraMarcada('flq') && quadradosEntre(atacante, alvo) <= 1 && !(alc && alc.t === 'dist') && flanco(atacante, alvo))

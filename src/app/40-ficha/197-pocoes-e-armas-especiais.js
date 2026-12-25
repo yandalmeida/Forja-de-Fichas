@@ -16,7 +16,34 @@ const POCOES_COM_EFEITO = {
   p_resist: { escolhe: true, rodadas: 600, txt: 'resistência ao tipo escolhido por 1 hora' },
   p_crescer: { mesa: { tp: 'for', dm: '+1d4', nt: 'uma categoria de tamanho maior' }, rodadas: 600, txt: 'cresce: +1d4 no dano com armas e vantagem em Força' },
   p_vitalidade: { cura: true, txt: 'sem exaustão e sem veneno' },
-  p_veneno: { veneno: '3d6', txt: 'era veneno' }
+  p_veneno: { veneno: '3d6', txt: 'era veneno' },
+  oleo_afiado: { mesa: { da: '+3', dm: '+3' }, rodadas: 600, txt: 'a arma ganha +3 no ataque e no dano por 1 hora' },
+  /* poções do pacote extra (pm) */
+  pm_arcovoltaico: { mesa: { dm: '+1d4', nt: 'elétrico, corpo a corpo' }, rodadas: 600, txt: '+1d4 elétrico nos acertos corpo a corpo por 1 hora' },
+  pm_sangueacido: { mesa: { res: 'ácido' }, rodadas: 600, txt: 'resistência a ácido por 1 hora' },
+  pm_gavinhas: {
+    mesa: { res: 'radiante', nt: '4 ataques de gavinha: ação bônus, +6, 1d6 + 3 necrótico a 3 m' },
+    rodadas: 10,
+    txt: 'resistência a radiante e gavinhas por 1 minuto'
+  },
+  pm_auraardente: {
+    mesa: { res: 'frio', nt: '1 de fogo em quem estiver a 1,5 m quando você ferir alguém de perto' },
+    rodadas: 600,
+    txt: 'resistência a frio por 1 hora'
+  },
+  pm_auraglacial: {
+    mesa: { res: 'fogo', nt: '1 de frio em quem estiver a 1,5 m quando você ferir alguém de perto' },
+    rodadas: 600,
+    txt: 'resistência a fogo por 1 hora'
+  },
+  pm_aterramento: { mesa: { res: 'elétrico', nt: 'vale também para quem estiver a 3 m' }, rodadas: 600, txt: 'resistência a elétrico por 1 hora' },
+  pm_luta: { mesa: { da: '+1', nt: 'corpo a corpo; +2 em ataques de oportunidade' }, rodadas: 600, txt: '+1 nos ataques corpo a corpo por 1 hora' },
+  pm_aceleracao: { mesa: { ca: 1, vel: 1.5, nt: 'uma ação extra limitada a cada dois turnos' }, rodadas: 10, txt: '+1 na CA e deslocamento +50% por 1 minuto' },
+  pm_repulsao: {
+    mesa: { ret: '1d4', rtp: 'energia', nt: 'quem acertar de perto também faz CON 13 ou é empurrado 3 m' },
+    rodadas: 10,
+    txt: 'repele quem acertar você de perto por 1 minuto'
+  }
 };
 /* as chaves do catálogo de itens mágicos vêm com m_ na frente (m_p_voo) */
 const semPrefixo = chave => String(chave || '').replace(/^m_/, '');
@@ -53,6 +80,7 @@ const ARMAS_ESPECIAIS = {
   matadora_dragoes: { nome: 'Matadora de Dragões', contra: [/drag/i, '3d6'] },
   matadora_gigantes: { nome: 'Matadora de Gigantes', contra: [/gigante/i, '2d6'] },
   marca_gelo: { nome: 'Marca do Gelo', sempre: ['1d6', 'frio'] },
+  esp_sagrada: { nome: 'Vingadora Sagrada', contra: [/corruptor|morto-vivo|mortos-vivos/i, '2d10', 'radiante'] },
   esp_ferimento: { nome: 'Espada do Ferimento', ferida: { q: 'ini', e: '1d4', tp: 'necrótico' } }
 };
 /* chave da arma especial: arma.mk, ou o nome do catálogo no nome da arma (fichas de antes) */
@@ -88,7 +116,7 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
   if (especial.acende && arma.acesa) soma('2d6', 'fogo', 'chamas');
   if (especial.crit) soma(especial.crit[0], especial.crit[1], especial.nome + ' (no crítico)');
   if (especial.sempre) soma(especial.sempre[0], especial.sempre[1], especial.nome);
-  if (especial.contra && alvosDoTipo(especial.contra[0])) soma(especial.contra[1], arma.tipo || '', especial.nome);
+  if (especial.contra && alvosDoTipo(especial.contra[0])) soma(especial.contra[1], especial.contra[2] || arma.tipo || '', especial.nome);
 }
 /* ao acertar (ataqueNosAlvos, 10-nucleo/092): a Espada do Ferimento abre uma ferida que causa 1d4 necrótico no começo de cada turno
    do alvo até ser tratada (o mestre tira o efeito; aqui dura até 10 minutos) */

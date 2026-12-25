@@ -269,6 +269,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Tasha e Xanathar (213):** `deSuplemento(classe, chave, nivel)` (2014 no nível do livro, 2024 a partir do 3º) e `doXanathar` (quando a de 2024 tem o
   mesmo nome); `acao.numero` pergunta um valor que só a mesa sabe; `devolveDanoDoJuramento` (sofre de volta sem reação);
   `recuperaDisparoOuEspirito` (na iniciativa).
-- **Falta (aproximado):** características de classe (monge: Queda Lenta, Autorrestauração, Desviar Energia, Corpo e Mente; bárbaro: Bote Instintivo,
-  Campeão Primitivo; ladino: Talento Confiável, Golpes Desonestos), uns 30 itens do Guia do Mestre, livros extras (~380) e ~30 magias pouco usadas.
-  Próximo: características de classe e itens.
+- **Classes e itens (214):** `pisoDaPericia` (d20 mínimo em perícia), `cargasDaArma`/`tiraCargas` (cargas por chave do catálogo),
+  `salvaguardaDoItem` (pw com `ef: 'sv'`), `anelDaEvasao`, `escudoApanhaFlechas`.
+- **Falta (aproximado):** subclasses de livros extras (~380: Novos Arquétipos, Tal'Dorei, Runeterra/DMs Guild, Arcana Unleashed, Faerûn, Ravenloft,
+  Explorando Eberron, Wildemount, UA...), classes de prestígio, ~30 magias pouco usadas, pergaminhos e os itens citados no registro de 25/12 16:50.
+  Próximo: livros extras oficiais (Faerûn, Ravenloft, Arcana Unleashed, Wildemount), depois os homebrews.

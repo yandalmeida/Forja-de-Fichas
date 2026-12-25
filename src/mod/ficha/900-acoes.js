@@ -191,6 +191,7 @@ Object.assign(act, {
         ...(contas.it.skv && contas.it.skv[k] ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
       }),
       ...minimoDoDragao(ficha, sa),
+      ...pisoDaPericia(ficha, k), // Talento Confiável, Língua de Prata (40-ficha/214)
       ...poderIndomavel(ficha, sa, contas.sk[k]) // 40-ficha/201
     });
   },

@@ -66,6 +66,8 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (!v14 && tem(/^Golpe de Sorte$/i) && !rx.golpe && 20 + teste.b >= teste.cd) de('Golpe de Sorte', 'o d20 vira 20', { rx: ['golpe', 1], vinte: 1 });
   const aparencias = typeof salvarAsAparencias === 'function' && salvarAsAparencias(ficha, contas, teste); // hobgoblin (40-ficha/208)
   if (aparencias) de('Salvar as Aparências', aparencias.texto, { res: aparencias.res, soma: aparencias.soma });
+  const anel = typeof anelDaEvasao === 'function' && anelDaEvasao(ficha, at); // 40-ficha/214
+  if (anel) de('Anel da Evasão', anel.texto, anel);
   if (typeof favorecidoNaSalvaguarda === 'function') favorecidoNaSalvaguarda(ficha, teste, ja).forEach(o => de(o.n, o.d, o)); // Alma Favorecida (40-ficha/202)
   return opcoes;
 }

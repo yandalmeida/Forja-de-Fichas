@@ -683,6 +683,7 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
     if (opcao.rx) ficha.rx = { ...(ficha.rx || {}), [opcao.rx[0]]: opcao.rx[1] };
     if (opcao.insp) ficha.insp = false;
     if (opcao.pressagio) pressagioGasta(ficha, opcao.pressagio);
+    if (opcao.anel) tiraCargas(ficha, 'anel_evasao', 1); // 40-ficha/214
     salvaFicha(ficha);
     f = ficha;
     texto.push(opcao.n);

@@ -69,7 +69,7 @@ with sync_playwright() as p:
         ficha(um('monge', 6, sk), sis=sis)
         ok(f'{sis} {sk}: botão Hora da Colheita', 'data-v="colheita"' in botoes())
     ficha(um('monge', 6, 'mao'))
-    ok('outro monge: nada', 'livroacao' not in botoes())
+    ok('outro monge: nada da Longa Morte', 'data-v="colheita"' not in botoes() and 'data-v="longamorte"' not in botoes())
 
     # ---- Costa da Espada: monge da Longa Morte
     ficha(um('monge', 17, 'scag14_longamorte'))

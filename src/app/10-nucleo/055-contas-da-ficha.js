@@ -22,7 +22,8 @@ function somaDosItens(fontes) {
     mov: {},
     skv: {},
     iniVant: false,
-    ini: 0
+    ini: 0,
+    pb: 0
   };
   fontes.forEach(([, efeito]) => {
     ['ca', 'sv', 'caSem', 'chk', 'atkMag', 'cd'].forEach(k => {
@@ -43,6 +44,7 @@ function somaDosItens(fontes) {
     if (efeito.skv) Object.assign(it.skv, efeito.skv);
     if (efeito.iniVant) it.iniVant = true;
     if (efeito.ini) it.ini += +efeito.ini || 0;
+    if (efeito.pb) it.pb += +efeito.pb || 0; // Pedra Ioun de Maestria
     if (efeito.set) for (const a in efeito.set) it.set[a] = Math.max(it.set[a] || 0, efeito.set[a]);
     /* mais: { for: [quanto, quanto sobe o máximo] } */
     if (efeito.mais)
@@ -271,6 +273,7 @@ function caSemArmadura({ ficha, m: modificadores, auto, nivel, sem, invocacoes }
     ca = 13 + modificadores.des;
     auto.push('Armadura das Sombras: CA 13 + DES (Armadura Arcana)');
   }
+  if (typeof caDaTatuagem === 'function') ca = Math.max(ca, caDaTatuagem(ficha, modificadores.des)); // Tatuagem de Barreira (40-ficha/214)
   const tracos = tracosDe(ficha);
   if (tracos && !tracosRemovidos(ficha).some(n => /natural|carapaça/i.test(n))) {
     if (tracos.caBase) ca = Math.max(ca, tracos.caBase + modificadores.des);
@@ -513,9 +516,9 @@ function calcula(ficha) {
   sincronizaDefesa(ficha);
   atualizaGruposDoInventario(ficha);
   const lvl = nivelDaFicha(ficha) || 1;
-  const pb = Math.min(6, Math.ceil(lvl / 4) + 1);
   const fontes = fontesFx(ficha);
   const it = somaDosItens(fontes);
+  const pb = Math.min(6, Math.ceil(lvl / 4) + 1) + it.pb;
   const at = atributosNaConta(ficha, it);
   const modificadores = {};
   ATRIBUTOS.forEach(a => (modificadores[a] = modDoValor(at[a])));
