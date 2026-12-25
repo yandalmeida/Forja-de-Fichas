@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-24",
+ "titulo": "Exportar ficha para PDF",
+ "novo": [
+  "Exportar PDF: a ficha vai para o formulário oficial de D&D 5e (2014) que você envia, com atributos, perícias, magias nos círculos e espaços de magia. O site não guarda nem publica o modelo."
+ ],
+ "melhor": [
+  "Magias e marcas de proficiência saem no PDF nos campos certos."
+ ],
+ "corrigido": [
+  "Nenhum."
+ ]
+}
