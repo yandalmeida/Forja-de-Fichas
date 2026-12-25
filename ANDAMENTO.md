@@ -16,7 +16,8 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-H-homebrew-1 | publicado na 2026.12.27-x (conta 4) |
 | dnd-I-homebrew-2 | publicado na 2026.12.27-x (conta 4) |
 | dnd-J-warcraft | publicado na 2026.12.27-x (conta 4) |
-| dnd-M-sub-jogador | conta 4 · claude/dnd-sub-jogador · 25/12 (subclasses do Livro do Jogador, 2024 e 2014) |
+| dnd-M-sub-jogador | publicado na 2026.12.27-z (conta 4) |
+| dnd-N-tasha-xanathar | conta 4 · 25/12 (próximo: subclasses de Tasha e Xanathar) |
 | dnd-K-livros | publicado na 2026.12.27-r (conta 4), partes 1 e 2. Conta 1: junte pelo `main`, não pelo claude/dnd-livros; os blocos A, C, D, E e F seguem só no seu claude/dnd-conta1 |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
 | conteudo-2014 | livre |
