@@ -463,6 +463,7 @@ const OPORTUNIDADES_DE_DANO = {
   aasimar: { t: 1 },
   surpresa: { t: 1 },
   angelical: { t: 1 },
+  elemfuria: { furia: 1 },
   // subclasses de 2014, bloco B (40-ficha/203): Poder Gigante, Golpe Hábil, Corpo Astral, Emboscador Terrível, Enxame Reunido
   gigante: { t: 1 },
   golpehabil: { t: 1 },
