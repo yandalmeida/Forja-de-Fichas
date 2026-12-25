@@ -288,4 +288,12 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Manobras do Adepto:** `manobras.js` só tem a regra das do Coração de Ferro; as outras oito disciplinas têm só o nome. Precisa do texto (com o dono).
 - **Relógios da ficha (mod/ficha/218):** marca nova em `ficha.dmgX` que dura um tempo entra em `RELOGIOS_DAS_MARCAS` ([nome do efeito, rodadas]). O efeito no token conta o tempo;
   quando some, a marca desliga. Os tokens só são baixados com o mapa aberto: depois de recarregar, o relógio se acerta ao abrir o mapa. Sem mesa o tempo não passa: sai no descanso ou no botão.
-- **Falta (aproximado):** ~30 magias pouco usadas, pergaminhos e os itens citados no registro de 25/12 16:50.
+- **Fechamento (25/12, noite, conta 4).** Últimas magias (`mod/ficha/219`): linhas novas em `EFEITO_MAGIA`, `MAGIAS_COM_ESCOLHA` (a opção pode trazer `d`, que muda a própria magia)
+  e `EFEITOS_DAS_ZONAS` (`sv`, `fica`, `camadas`); `CRIATURAS_DO_BESTIARIO` põe monstros do SRD no mapa (`poeVariasCriaturas`, mod/mesa/150); `CONTAS_DAS_MAGIAS`; `drenaVida`.
+  Efeitos novos no token: `adist` (desvantagem de arma à distância contra ele), `semres` (perde a resistência), `crt` (crítico a partir de). Em `MAGIA_DE_NOVO`: `ef` e `pergunta`.
+  Pergaminhos, Bastão da Absorção, Vorpal e Broche Escudo (`220`, `item.magia`). Subclasses que estavam à mão (`221`): o botão aparece por `temHabilidade(ficha, nome)`, que
+  vale para a versão de qualquer livro. Testes: `magias_finais.py`, `sobras_de_classe.py`, `homebrew_na_ficha.py`.
+- **Fica como texto, de propósito:** ~100 magias sem efeito de combate (Consertar, Sonho, Mansão Magnífica...), Desejo, Aliança Planar, Gaiola de Almas, Bosque Druídico e outras que
+  dependem do mestre; o +2d6 da Ruína Elemental e a cegueira perto da Muralha Prismática; a ilusão da Duplicidade no mapa; Majestade Inquebrável (o atacante faz CAR: só avisa).
+- **Só com o texto do dono:** ~45 Novos Arquétipos, oito disciplinas do Adepto, Guia Espiritual do Xamã, Aura Terrível, Desabilitar o Fraco, Sobrecarga Elemental, Lâmina Fantasma,
+  poço do Cruzado, transformações de 2 pontos do Guerramorfo, magias de Warcraft, tiros Perfurante e Violento, Elo Carmesim: o catálogo não traz a regra completa. Não inventar.

@@ -10,6 +10,7 @@ async function efeitosNoTurnoSemZonas(ent, momento, volta) {
   for (const token of [...MAPA.toks.values()]) {
     const efeitos = efeitosDoToken(token);
     if (!efeitos.length) continue;
+    if (ids.has(token.id)) auraDaConquistaFere(token, momento); // mod/ficha/221
     const meu = ids.has(token.id),
       sai = [],
       nm = infoDoToken(token).nome,

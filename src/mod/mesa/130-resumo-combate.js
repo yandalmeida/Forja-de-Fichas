@@ -565,6 +565,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
       });
     if ((dados.van || []).includes(token.id)) vv(dados.vanN);
     if (dados.elev && dados.elev === token.id) vantagem.d.push('Magia Elevada');
+    if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     const ficha = info.f;
     if (ficha) {
@@ -605,6 +606,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
 function salvaguardaEvasao(token, sv) {
   const d = sv.dados;
   if (d.at !== 'des' || !d.dano || !d.dano.metade || d.dano.metade === 2 || incapacitadoPor(token)) return false;
+  if (evasaoCoordenada(token, sv)) return true; // mod/ficha/221
   const i = infoDoToken(token);
   return i.f ? opcoesDeFeitico(i.f).some(x => /^Evasão$/i.test(x.n)) : !!(i.mon && (i.mon.tr || []).some(x => /^evas[ãa]o/i.test(x.n || '')));
 }

@@ -15,6 +15,7 @@ const efeitoTemNumero = efeito =>
       efeito.dsrc ||
       efeito.ic ||
       efeito.adist ||
+      efeito.crt ||
       efeito.semres ||
       efeito.nt ||
       efeito.pp ||

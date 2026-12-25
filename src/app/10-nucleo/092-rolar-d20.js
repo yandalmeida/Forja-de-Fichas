@@ -50,7 +50,8 @@ function rolaDados20(label, bonus, extra) {
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
   const sorte = !presagio && typeof sorteDoHalfling === 'function' ? sorteDoHalfling(extra, src) : null; // Sortudo do halfling (40-ficha/199)
   const d20 = () => (sorte ? sorte.rola() : sorteiaFace(20));
-  const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, d20()) : d20());
+  const minimo = Math.max(+extra.min || 0, minimoDoTranse(extra.ataque ? src : null)); // Transe da Ordem (40-ficha/221)
+  const rola = () => (presagio ? +presagio.pres : minimo ? Math.max(minimo, d20()) : d20());
   const primeira = rola();
   const segunda = modo !== 0 || misto ? rola() : null;
   const bonusFixo = bonus + (+extra.pen || 0) + (semAlvo.pen || 0);
@@ -70,6 +71,7 @@ function rolaDados20(label, bonus, extra) {
     sorte: sorte ? sorte.texto() : '',
     a: primeira,
     b: segunda,
+    minimo,
     bonusFixo,
     bonus: bonusFixo + dadosDeTodos.v,
     critico: extra.crit || 20,
@@ -77,12 +79,12 @@ function rolaDados20(label, bonus, extra) {
   };
 }
 
-function contaDoD20Texto({ extra, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio, sorte }) {
+function contaDoD20Texto({ minimo, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio, sorte }) {
   return (
     (modo ? `2d20[${a},${b}] ${modo > 0 ? 'maior' : 'menor'}` : misto ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
     (bonusFixo ? ` ${bonusFixo < 0 ? '−' : '+'}${Math.abs(bonusFixo)}` : '') +
     (dadosDeTodos.txt ? ' ' + dadosDeTodos.txt : '') +
-    (extra.min ? ` (d20 mínimo ${extra.min})` : '') +
+    (minimo ? ` (d20 mínimo ${minimo})` : '') +
     (presagio ? ` (${presagio.n}: o d20 vira ${a})` : '') +
     (sorte ? ` (${sorte})` : '')
   );
@@ -96,7 +98,8 @@ function ataqueCorpoACorpo({ extra, src }, token) {
 
 /* compara a rolagem com a CA de um alvo; guarda o resultado em ataque (acertos, criticos, ATQ) e devolve a linha para a tela */
 function resultadoNoAlvo(rolagem, ataque, token, chave) {
-  const { src, porAlvo, dadosDoAlvo, modos, misto, bonus, critico, a } = rolagem;
+  const { src, porAlvo, dadosDoAlvo, modos, misto, bonus, a } = rolagem;
+  const critico = criticoContra(token, rolagem.critico, rolagem.extra.fxMag); // 40-ficha/221
   const info = infoDoToken(token);
   const ver = info.pub || podeMexerNoToken(token);
   const dado = rolagem.dadoNoModo(modos[chave]);

@@ -318,6 +318,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
         aa: 1,
         sm: 1,
         dm: '+1d10',
+        crt: 18,
         nt: 'crítico contra ele com 18 a 20; no fim, cai a 0 PV'
       })
   },

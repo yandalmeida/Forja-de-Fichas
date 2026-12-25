@@ -206,7 +206,7 @@ Object.assign(act, {
     const extras = extrasDoAtaque(ficha, contas, arma, ataque);
     if (!municaoPode(ficha, arma, () => act.atk(botao), swMunicaoDoAtaque(ficha, arma))) return;
     if (!podeAgir(() => act.atk(botao))) return;
-    if (!confirmaAtaque(alcanceDaArma(arma), tokenDaFichaAberta(), () => act.atk(botao))) return;
+    if (!confirmaAtaque(alcanceDoGolpe(ficha, arma), tokenDaFichaAberta(), () => act.atk(botao))) return;
     if (!recargaPode(ficha, arma, () => act.atk(botao))) return;
     pedeAcao(
       'atk',
@@ -229,7 +229,7 @@ Object.assign(act, {
           ...(ataque.sit ? { sitW: arma, sitF: ficha.id } : {}),
           ...(extras.adv ? { adv: true } : {}),
           ataque: true,
-          alc: alcanceDaArma(arma),
+          alc: alcanceDoGolpe(ficha, arma),
           tipo: arma.tipo || '',
           crit: ataque.crit,
           mst: maestriaAplicavel(ficha, arma, ataque, contas),

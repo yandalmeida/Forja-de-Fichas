@@ -228,6 +228,7 @@ function deslocamentoDe(token) {
     z = ['agarrado', 'contido', 'paralisado', 'petrificado', 'inconsciente', 'morto', ...(r14 ? ['atordoado'] : [])].find(k => L.includes(k));
   if (z) return { v: 0, mot: nomeDaCondicao(z) };
   if (surpresaDe(token)) return { v: 0, mot: 'Surpreso' };
+  if (L.includes('amedrontado') && presoNaConquista(token)) return { v: 0, mot: 'Aura da Conquista' }; // 40-ficha/221
   // dobrar o deslocamento duas vezes (Botas e Poção de Velocidade) não quadruplica: vale o maior que acelera e o maior que freia · bloco L
   let acelera = 1,
     freia = 1;

@@ -187,7 +187,7 @@ function infoDoToken(token) {
     cond: (() => {
       const L = Array.isArray(dados.cond) ? [...dados.cond] : [];
       if (ficha && ficha.conc && !L.includes('concentrando')) L.push('concentrando');
-      if (ficha && pv && pv[1] > 0 && pv[0] === 0) {
+      if (ficha && pv && pv[1] > 0 && pv[0] === 0 && !furiaAlemDaMorte(ficha)) {
         const k = ehCpr(ficha) ? (ficha.cp.morto ? 'morto' : '') : (ficha.morte || {}).f >= 3 ? 'morto' : 'inconsciente';
         if (k && !L.includes(k)) L.push(k);
       }

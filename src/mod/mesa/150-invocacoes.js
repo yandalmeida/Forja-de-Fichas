@@ -527,10 +527,12 @@ function mortosAnimadosHTML(nivel, nome) {
 }
 async function mortosAnimadosCria(ficha, nivel, qual) {
   const eu = meuTokenNaCena();
-  const molde = typeof SRDMON !== 'undefined' && SRDMON.find(m => m.id === MORTOS_ANIMADOS[qual]);
-  if (!SESSAO || !eu || !molde) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa.');
+  const servos = servosMortosVivos(ficha); // Necromancia (mod/ficha/221)
+  const doBestiario = typeof SRDMON !== 'undefined' && SRDMON.find(m => m.id === MORTOS_ANIMADOS[qual]);
+  if (!SESSAO || !eu || !doBestiario) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa.');
+  const molde = servos.ajusta(doBestiario);
   const celula = tamanhoDaCelula();
-  const quantos = quantosMortosAnimados(nivel);
+  const quantos = quantosMortosAnimados(nivel) + servos.extra;
   for (let i = 0; i < quantos; i++) {
     const angulo = (i * Math.PI) / 3;
     const lugar = { x: eu.x + Math.cos(angulo) * celula * 1.5, y: eu.y + Math.sin(angulo) * celula * 1.5, tam: 1 };

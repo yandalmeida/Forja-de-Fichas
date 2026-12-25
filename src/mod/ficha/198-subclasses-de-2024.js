@@ -177,7 +177,9 @@ function combatenteMontado(atacante, alvo, alcance) {
 function magiaPotencializada(ficha) {
   if (!(Date.now() - (+COMBATE.metaPotencializada || 0) < 120000)) return {};
   COMBATE.metaPotencializada = 0;
-  return { rr: Math.max(1, calcula(ficha).m.car) };
+  const dados = +COMBATE.potencializadaDados || Math.max(1, calcula(ficha).m.car); // Explosão Sanguínea usa INT (mod/ficha/221)
+  COMBATE.potencializadaDados = 0;
+  return { rr: dados };
 }
 
 Object.assign(act, {

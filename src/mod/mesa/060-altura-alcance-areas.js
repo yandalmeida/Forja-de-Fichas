@@ -478,6 +478,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   if (typeof desvantagemDeSubclasses14b === 'function') desvantagemDeSubclasses14b(atacante, alvo, conta); // Marca Inabalável (40-ficha/203)
   vantagemDasClassesAltas(atacante, alvo, conta); // Caçador Preciso, Elusivo (40-ficha/201)
   if (atacante && alvo && !conta.cob && quadradosEntre(atacante, alvo) <= 1 && canhaoDaCobertura(alvo)) conta.cob = 2; // canhão do Artilheiro (40-ficha/204)
+  if (alvo && efeitosDoToken(alvo).some(e => e.n === 'Transe da Ordem')) conta.v = []; // ninguém tem vantagem contra ele
   return conta;
 }
 /* salvaguardas e testes da criatura t */
@@ -606,6 +607,7 @@ function efeitoMonta(token, conds, de, molde) {
     'gm',
     'pres',
     'adist',
+    'crt', // crítico a partir deste número contra o token (40-ficha/221)
     'semres'
   ].forEach(k => {
     if (molde[k]) efeito[k] = molde[k];
