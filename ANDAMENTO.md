@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 1 junta os blocos dnd-* abaixo e publica. Divisão e regras: DND-BLOCOS.md (neste branch). **25/12: blocos A a G e K publicados até a 2026.12.27-s (conta 4, a pedido do dono).** Comece trabalho novo do `main`; H, I e J: rebase no `main` |
+| automacao-dnd | **conta 4 desde 25/12 13:35 (a conta 1 parou, a pedido do dono).** conta 1 junta os blocos dnd-* abaixo e publica. Divisão e regras: DND-BLOCOS.md (neste branch). **25/12: blocos A a G e K publicados até a 2026.12.27-s (conta 4, a pedido do dono).** Comece trabalho novo do `main`; H, I e J: rebase no `main` |
 | dnd-A-itens | publicado na 2026.12.27-s |
 | dnd-B-talentos | publicado na 2026.12.27-r (conta 4, a pedido do dono: a Revelação Celestial depende dele) |
 | dnd-C-classes-altas | publicado na 2026.12.27-s |
@@ -13,9 +13,9 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-E-sub14-a | publicado na 2026.12.27-s |
 | dnd-F-sub14-b | publicado na 2026.12.27-s |
 | dnd-G-artifice | publicado na 2026.12.27-q (conta 5, a pedido do dono), sem os blocos A a F. Conta 1: junte pelo `main`, não pelo claude/dnd-artifice; o seu 2026.12.27-p e a -q já existem no main (`versao.js --renumera`); em `it.desl`/`it.skv` fique com as suas linhas |
-| dnd-H-homebrew-1 | conta 1 (agente) · claude/dnd-homebrew1 · 24/12 20:50 |
-| dnd-I-homebrew-2 | conta 1 (agente) · claude/dnd-homebrew2 · 24/12 20:50 |
-| dnd-J-warcraft | conta 1 (agente) · claude/dnd-warcraft · 24/12 20:50 |
+| dnd-H-homebrew-1 | conta 4 · claude/dnd-homebrew1 · 25/12 13:35 (a conta 1 parou; o dono passou para a conta 4) |
+| dnd-I-homebrew-2 | conta 4 · claude/dnd-homebrew2 · 25/12 13:35 (a conta 1 parou; o dono passou para a conta 4) |
+| dnd-J-warcraft | conta 4 · claude/dnd-warcraft · 25/12 13:35 (a conta 1 parou; o dono passou para a conta 4) |
 | dnd-K-livros | publicado na 2026.12.27-r (conta 4), partes 1 e 2. Conta 1: junte pelo `main`, não pelo claude/dnd-livros; os blocos A, C, D, E e F seguem só no seu claude/dnd-conta1 |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
 | conteudo-2014 | livre |
