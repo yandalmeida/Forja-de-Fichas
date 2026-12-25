@@ -71,7 +71,9 @@ A Vercel publica o `main` e aceita só **100 publicações por dia**, somando to
 - Antes: `git fetch origin main && git rebase origin/main`, **uma** versão para o lote
   (`node ferramentas/versao.js "Título" --novo "..." --melhor "..." --corrigido "..."`, textos simples, para quem joga), envie o branch e
   espere os testes do GitHub passarem. Aí junte ao `main`. **Nunca `push --force` no `main`.**
-- Se o `main` andou enquanto isso, rebase e espere os testes de novo. Versão repetida: `node ferramentas/versao.js --renumera X`.
+- `node ferramentas/publicar.js` faz tudo isso depois da versão criada: rebase, testes, `main` e Vercel. Só repete os testes se o que mudou
+  desde a última execução verde do branch afeta o site ou os testes, e para se houver pedido de vez no quadro.
+- Sem ele: se o `main` andou enquanto isso, rebase e espere os testes de novo. Versão repetida: `node ferramentas/versao.js --renumera X`.
 - Publique só o que é seu ou o que o dono liberou; o lote de outra conta fica com ela.
 - Nada de envio ao `main` só com `docs/` ou marcação de frente.
 - Confira a publicação: `gh api repos/yandalmeida/Forja-de-Fichas/commits/<sha>/statuses`. "rate limited" = cota esgotada: não insista, siga no branch

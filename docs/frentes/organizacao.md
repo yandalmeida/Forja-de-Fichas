@@ -337,3 +337,14 @@ porcentagem de 90,2% para 89,2%. Agora 90,9%: 250 KB saíram da base (1.536 → 
 
 **Base enxuta (25/12/2026, conta 4):** `testes/base_enxuta.js`, no GitHub, falha quando passa de 3 KB o código da base que só os módulos usam. A regra dos
 blocos mandava pôr tudo em `src/app/40-ficha/`; agora o código novo nasce em `src/mod/`. Porcentagem igual: 90,9%.
+
+**Testes do GitHub, segunda leva (25/12/2026, conta 3):** do envio ao resultado, de ~4 min 30 s para ~3 min 10 s.
+- Seis testes ao mesmo tempo por máquina (`--juntos 6`): eles quase só esperam. Com 16 vagas, a soma dos tempos (2.834 s) já dava 177 s por vaga;
+  dividir melhor sozinho não resolveria.
+- Mais partes (`# @parte N`): `reacoes`, `janela`, e uma a mais em `mesa` e `cyberpunk_mesa`. Mesmas verificações de antes (conferidas pelo nome).
+- Teste novo: a duração é estimada pelas esperas escritas nele. `python testes/roda.py --aprende` copia os tempos reais da última execução verde do `main`.
+- O workflow não reinstala mais pacotes do sistema (`--with-deps`): já vêm na máquina, e o servidor de pacotes às vezes segurava uma delas por 2 min.
+- **Publicar:** `node ferramentas/publicar.js` faz rebase, testes, `main` e espera a Vercel. Não repete os testes quando o `main` andou só com documentação ou
+  ferramenta que nem o site nem os testes usam (regra em `naoMudaNada`, conferida por `testes/publicar.js`; na dúvida, testa).
+- Em aberto: repetir só parte dos testes quando o `main` andou em outra área do site (o dono pediu para deixar de lado até haver um jeito com menos risco).
+- Teste que só passa na segunda vez aparece como aviso no GitHub. Quase sempre é espera fixa curta: troque por `wait_for_function`, como em `mapa.py` (TV).

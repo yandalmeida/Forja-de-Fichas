@@ -78,7 +78,9 @@ with sync_playwright() as p:
     E(G,"OBJETOS_DA_MESA.fullS=SESSAO.id;OBJETOS_DA_MESA.full=Date.now();carregaObjetosDaMesa()");W(500);ok('conferencia leve mantem as paredes',pode(G,"muros().length")==3)
     # TV
     gb=pode(G,"[...MAPA.toks.values()].find(t=>t.nome==='Goblin').id");E(G,"(()=>{const t=MAPA.toks.get('%s');t.oculto=true;return gravaColunasDoToken(t.id,{oculto:true})})()"%gb);W(300);w0=E(G,"localStorage.getItem('DB')")
-    V=novo('gm');V.goto('http://forja.test/?u=gm#tv');V.wait_for_timeout(2500);V.screenshot(path=os.path.join(SAIDA,'tv.png'))
+    V=novo('gm');V.goto('http://forja.test/?u=gm#tv')
+    # espera a TV ficar pronta, em vez de um tempo fixo: com a máquina cheia, 2,5 s nem sempre bastavam
+    V.wait_for_function("window.__ev&&window.__ev(\"!!SESSAO&&MAPA.toks.has('tA')&&!!document.querySelector('#mapaToks [data-tok=tA]')\")",timeout=20000);V.wait_for_timeout(500);V.screenshot(path=os.path.join(SAIDA,'tv.png'))
     ok('TV mostra o mapa sem controles',V.locator('#mapa').is_visible() and not V.locator('.mprail').is_visible() and not V.locator('#mpIni').is_visible());ok('TV nao mostra o que esta oculto',V.locator('#mapaToks [data-tok="'+gb+'"]').count()==0 and V.locator('#mapaToks [data-tok=tA]').count()==1)
     ok('TV nao e mestre nem ve armadilha',pode(V,"SESSAO.souMestre+'|'+gatilhosDoMapa().length")=='false|0',pode(V,"SESSAO.souMestre+'|'+gatilhosDoMapa().length"));E(V,"gravaObjeto({id:'zz',tipo:'nota',dados:{}})");V.wait_for_timeout(300);ok('TV nunca grava','"zz"' not in E(G,"localStorage.getItem('DB')"))
     E(G,"MAPA.vw={x:0,y:0,z:2,ok:true};act.tvsegue();aplicaVista()");W(700);ok('TV segue a visao do mestre',abs(pode(V,"MAPA.tvV.x")-pode(G,"(()=>{const r=$('#mapa').getBoundingClientRect();return r.width/4})()"))<3,pode(V,"JSON.stringify(MAPA.tvV)"));E(G,"act.tvsegue()");W(400);ok('desligar volta ao mapa todo',pode(V,"MAPA.tvV")==None)
