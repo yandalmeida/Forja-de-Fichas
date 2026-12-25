@@ -49,7 +49,7 @@ with sync_playwright() as p:
           for(const k in f.attr)f.attr[k]=16;delete f.conto;f.pv={atual:calcula(f).pv,temp:0}});
           gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,re:undefined,us:{},dx:0});fechaJanela();MAPA.alvos.clear()})(%s)"""
           % ','.join(json.dumps(v) for v in (classes, especie, sis, extra)))
-        E(G, "['tA','tO','tG','tB'].forEach(i=>salvaDadosDoToken(MAPA.toks.get(i),{efs:undefined,cond:[],...(i==='tB'?{hp:10}:i==='tA'?{}:{hp:60})}))"); W(500)
+        E(G, "['tA','tO','tG','tB'].forEach(i=>salvaDadosDoToken(MAPA.toks.get(i),{efs:undefined,cond:[],temp:0,...(i==='tB'?{hp:10}:i==='tA'?{}:{hp:60})}))"); W(500)
     um = lambda c, n, sk: [{'c': c, 'n': n, 'sk': sk}]
     def usa(acao, alvos=(), q=0):
         E(P, "(()=>{MAPA.alvos.clear();%s.forEach(i=>MAPA.alvos.add(i));usaAcaoDoLivro('%s',%d)})()" % (json.dumps(list(alvos)), acao, q)); W(700)
@@ -108,8 +108,8 @@ with sync_playwright() as p:
     ok('sem usos: não cura de novo', E(P, "fichaAberta().pv.atual") == a)
 
     # ---- Furioso de Batalha
-    ficha(um('barbaro', 14, 'scag14_batalha')); E(P, "sincronizaEspinhos(fichaAberta());act.dxtog({dataset:{v:'furia'}})"); W(700)
-    ok('Armadura de Batalha: espinhos 1d4 na lista de ataques', J("fichaAberta().armas.filter(a=>a.espinhos).map(a=>a.dado)") == ['1d4'])
+    ficha(um('barbaro', 14, 'scag14_batalha')); E(P, "sincronizaArmasDosLivros(fichaAberta());act.dxtog({dataset:{v:'furia'}})"); W(700)
+    ok('Armadura de Batalha: espinhos 1d4 na lista de ataques', J("fichaAberta().armas.filter(a=>a.livro).map(a=>a.dado)") == ['1d4'])
     e = ef('tA', 'Retaliação Espinhosa')
     ok('Retaliação Espinhosa: 3 perfurante enquanto a fúria durar', e and e['ret'] == '3', [e, J("fichaAberta().dmgX")])
     ok('Investida Furiosa aparece em fúria', 'data-v="furiosadisp"' in botoes())
@@ -119,8 +119,8 @@ with sync_playwright() as p:
     ok('Abandono Imprudente: CON em PV temporários', temp() == 3, temp())
     E(P, "act.dxtog({dataset:{v:'furia'}})"); W(700)
     ok('sair da fúria tira a Retaliação', not ef('tA', 'Retaliação Espinhosa'))
-    ficha(um('barbaro', 14, 'scag14_batalha')); E(P, "mudaFicha(f=>{f.classes[0].sk='phb14_furioso'});sincronizaEspinhos(fichaAberta())"); W(300)
-    ok('trocou de subclasse: espinhos saem', J("fichaAberta().armas.filter(a=>a.espinhos).length") == 0)
+    ficha(um('barbaro', 14, 'scag14_batalha')); E(P, "mudaFicha(f=>{f.classes[0].sk='phb14_furioso'});sincronizaArmasDosLivros(fichaAberta())"); W(300)
+    ok('trocou de subclasse: espinhos saem', J("fichaAberta().armas.filter(a=>a.livro).length") == 0)
 
     # ---- Dragão Púrpura
     ficha(um('guerreiro', 10, 'scag14_purpura')); E(P, "act.resroll({dataset:{r:'folego',k:'1d10+10',l:'Retomar o Fôlego'}})"); W(900)
@@ -210,6 +210,57 @@ with sync_playwright() as p:
     ok('Pesadelo Interior: SAB ou 4d10 psíquico', x and x['at'] == 'sab' and '4d10' in json.dumps(x), x)
     ficha(um('barbaro', 14, 'na14_protetor')); usa('bastiao'); x = sv('Bastião')
     ok('Bastião Incansável: inimigos a até 18 m fazem SAB', x and sorted(x['alvos']) == ['tG', 'tO'], x)
+
+    # ---- segunda parte
+    ficha(um('barbaro', 3, 'na14_elemental'), dmgX={'furia': True})
+    usa('elemento'); P.locator('#modalroot [data-v=fogo]').click(); W(400)
+    d = danos()
+    ok('Fúria Elemental toma o lugar do Dano de Fúria', d['furia']['e'] == '' and d['elemfuria']['e'] == '1d6' and d['elemfuria']['tp'] == 'fogo', d)
+    defesas = lambda: J("defesasDaFicha(fichaAberta()).filter(x=>x.on&&x.k==='livro.elem').map(x=>[x.tp,...x.t])")
+    ok('Despertar do Elemento: resistência ao tipo escolhido', defesas() == [['res', 'fogo']], defesas())
+    E(P, "mudaFicha(f=>{f.classes[0].n=14})"); W(300)
+    ok('Apogeu Elemental (14º): imunidade', defesas() == [['imu', 'fogo']], defesas())
+    ficha(um('barbaro', 10, 'na14_urso')); E(P, "act.dxtog({dataset:{v:'furia'}})"); W(600); E(P, "sincronizaArmasDosLivros(fichaAberta())")
+    ok('Forma de Urso: mordida 1d8, garras 2d6 e +1 na CA', J("fichaAberta().armas.map(a=>a.dado)") == ['1d8', '2d6'] and (ef('tA', 'Forma de Urso') or {}).get('ca') == 1, J("fichaAberta().armas"))
+    usa('abracourso', ['tO'])
+    ok('Abraço Esmagador: 2d8 + FOR', 41 <= hp('tO') <= 55, hp('tO'))
+    E(P, "act.dxtog({dataset:{v:'furia'}})"); W(600); E(P, "sincronizaArmasDosLivros(fichaAberta())")
+    ok('fim da fúria: armas e CA voltam', not J("fichaAberta().armas") and not ef('tA', 'Forma de Urso'))
+    ficha(um('clerigo', 6, 'na14_terra')); usa('esmagamento', ['tG'])
+    ok('Esmagamento Rochoso: 2d8 + SAB no preso', 41 <= hp('tG') <= 55, hp('tG'))
+    ficha(um('bruxo', 14, 'na14_arcanjo')); usa('vinganca', ['tO']); x = sv('Marca da Vingança')
+    ok('Marca da Vingança: CAR ou vulnerável a radiante', x and x['at'] == 'car' and 'radiante' in json.dumps(x), x)
+    ficha(um('feiticeiro', 14, 'na14_sangue')); r = J("recursosDaFicha(fichaAberta(),calcula(fichaAberta())).filter(r=>/feiti/i.test(r.n)).map(r=>r.id)")
+    a = E(P, "fichaAberta().pv.atual"); usa('fontesangue')
+    ok('Fonte de Sangue: sem ponto gasto, não faz nada', E(P, "fichaAberta().pv.atual") == a)
+    E(P, "mudaFicha(f=>{f.res['%s']=2})" % r[0]); usa('fontesangue')
+    ok('Fonte de Sangue: 1d6 de dano e 1 ponto de volta', 1 <= a - E(P, "fichaAberta().pv.atual") <= 6 and E(P, "fichaAberta().res['%s']" % r[0]) == 1)
+    ficha(luta, 'hobgoblin'); usa('presente', ['tG'])
+    ok('Presente Feérico: ajuda a até 9 m, só no próximo ataque', (ef('tG', 'Presente Feérico') or {}).get('uma') == 1)
+    ficha(luta, 'dhampir'); E(P, "mudaFicha(f=>{f.pv.atual=10})"); W(300); usa('vampirica', ['tO'])
+    ok('Mordida Vampírica: fere e cura o mesmo tanto', 60 - hp('tO') == E(P, "fichaAberta().pv.atual") - 10 >= 4, [hp('tO'), E(P, "fichaAberta().pv.atual")])
+    r = J("['tabaxi','povo_lagarto','dhampir','humano'].map(e=>armasDosLivros({...fichaAberta(),especie:e}).map(a=>a.dado))")
+    ok('garras e mordidas das espécies na lista de ataques', r == [['1d4'], ['1d6'], ['1d4'], []], r)
+
+    # ---- Revelação Celestial (aasimar de 2024): do botão ao dano do ataque
+    def revela(forma):
+        ficha(um('guerreiro', 5, 'campeao'), 'aasimar', '2024', armas=[{'nome': 'Maça', 'dado': '1d6', 'tipo': 'concussão', 'flag': '', 'attr': 'for', 'prof': True, 'bonus': 0, 'props': [], 'ativa': True}])
+        E(P, "COMBATE.us={}"); A_(P, 'revelacao', v=forma); W(700)
+    revela('asas')
+    ok('Asas Celestiais: voo no token e o uso gasto', ef('tA', 'Asas Celestiais') and 'Object' not in str(ef('tA', 'Asas Celestiais').get('vv')) and ef('tA', 'Asas Celestiais').get('vv'), efs('tA'))
+    op = lambda: J("situacaoOpcoes(fichaAberta(),fichaAberta().armas[0],MAPA.toks.get('tA'),['tO'],()=>0).filter(o=>o.id==='revelacao').map(o=>[o.n,o.tp])")
+    ok('o dano extra entra no ataque com arma', op() == [['Revelação Celestial', 'radiante']], op())
+    mg = lambda: J("extrasDoAtaqueMagico(fichaAberta(),calcula(fichaAberta()),MAPA.toks.get('tA'))")
+    r = mg(); ok('e no ataque com magia', r['partes'] == [['3', 'radiante']] and r['umaVez'] == ['revelacao'], r)
+    E(P, "situacaoMarca(MAPA.toks.get('tA'),'revelacao')"); W(300)
+    ok('só uma vez por turno, com arma ou magia', op() == [] and mg()['partes'] == [], [op(), mg()])
+    E(P, "mudaFicha(f=>{fimDeCombateNaFicha(f)})"); W(300)
+    ok('fim do combate: a transformação desliga', 'revelacao' not in danos())
+    revela('mortalha'); x = sv('Mortalha')
+    ok('Mortalha: CAR para o inimigo a até 3 m', x and x['alvos'] == ['tO'] and x['at'] == 'car', x)
+    revela('brilho'); ok('Brilho Interior: botão no cartão de ações', 'data-v="brilho"' in botoes())
+    usa('brilho')
+    ok('proficiência de dano radiante em quem está a até 3 m, aliado também', [hp('tO'), hp('tB'), hp('tG')] == [57, 7, 60], [hp('tO'), hp('tB'), hp('tG')])
 
     # ---- na tela
     ficha(um('monge', 17, 'scag14_longamorte')); E(P, "abreFicha('fA')"); W(700)

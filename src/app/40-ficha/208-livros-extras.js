@@ -393,6 +393,19 @@ const ACOES_DOS_LIVROS = [
     }
   },
   {
+    id: 'brilho',
+    n: 'Brilho Interior: queimar',
+    dica: 'No fim de cada turno seu: dano radiante igual à proficiência em quem estiver a até 3 m',
+    quando: f => f.revelacao === 'brilho' && !!(f.dmgX || {}).revelacao,
+    mesa: true,
+    impede: ({ eu }) => (perto3m(eu).length ? '' : 'ninguém a até 3 m.'),
+    faz({ eu, contas }) {
+      const perto = perto3m(eu);
+      perto.forEach(t => aplicaDanoDe(eu.id, t.id, contas.pb, 'radiante', 'Brilho Interior'));
+      avisaNaMesa('🔥 Brilho Interior: ' + contas.pb + ' radiante em ' + esc(nomesDosTokens(perto)) + '.');
+    }
+  },
+  {
     id: 'rainha',
     n: 'Teletransportar',
     dica: 'Ação bônus: até 9 m; no 3º nível, resistência a todo dano até o começo do seu próximo turno',
@@ -537,11 +550,119 @@ const ACOES_DOS_LIVROS = [
         src: eu.id
       });
     }
+  },
+  {
+    id: 'elemento',
+    n: 'Elemento',
+    dica: 'Água, ar, fogo ou terra: define a resistência e o dano da Fúria Elemental',
+    rotulo: f => 'Elemento: ' + (ELEMENTOS_DA_FURIA[f.elemFuria] || ['escolher'])[0],
+    quando: f => ehDoLivro(f, 'barbaro', 'na_elemental', 3),
+    faz: escolheElemento
+  },
+  {
+    id: 'abracourso',
+    n: 'Abraço Esmagador',
+    dica: 'Em fúria, ação bônus: 2d8 + FOR em quem você está agarrando',
+    quando: f => ehDoLivro(f, 'barbaro', 'na_urso', 10) && !!(f.dmgX || {}).furia,
+    eco: 'bo',
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você está agarrando.'),
+    faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.for), 'concussão', 'Abraço Esmagador')
+  },
+  {
+    id: 'esmagamento',
+    n: 'Esmagamento Rochoso',
+    dica: 'Quem termina o turno preso no seu Abraço da Terra sofre 2d8 + SAB',
+    quando: f => ehDoLivro(f, 'clerigo', 'na_terra', 6),
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 36) ? '' : 'marque (🎯) quem está preso no Abraço da Terra.'),
+    faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.sab), 'concussão', 'Esmagamento Rochoso')
+  },
+  {
+    id: 'vinganca',
+    n: 'Marca da Vingança',
+    dica: 'Ação: um alvo a até 18 m faz CAR ou fica vulnerável a dano radiante por 1 minuto',
+    quando: f => ehDoLivro(f, 'bruxo', 'na_arcanjo', 14),
+    eco: 'ac',
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 18) ? '' : 'marque (🎯) um alvo a até 18 m.'),
+    faz({ eu, contas }) {
+      pedeSalvaguarda({
+        alvos: [umInimigoPerto(eu, 18).id],
+        at: 'car',
+        cd: cdDaClasse(contas, 'car'),
+        nome: 'Marca da Vingança',
+        cond: [],
+        src: eu.id,
+        ef: { ...porUmMinuto(eu), vul: 'radiante' }
+      });
+    }
+  },
+  {
+    id: 'fontesangue',
+    n: 'Fonte de Sangue',
+    dica: 'Ação: sofre 1d6 e recupera 1 ponto de feitiçaria',
+    quando: f => ehDoLivro(f, 'feiticeiro', 'na_sangue', 14),
+    eco: 'ac',
+    impede: ({ ficha, contas }) => (pontosDeFeiticaria(ficha, contas) ? '' : 'nenhum ponto de feitiçaria gasto.'),
+    faz({ ficha, contas }) {
+      const recurso = pontosDeFeiticaria(ficha, contas);
+      const rolagem = rolaExpressao('1d6');
+      mudaFicha(f => {
+        f.res[recurso.id] -= 1;
+        // o sangue é seu: não passa por resistências
+        f.pv.atual = Math.max(0, (+f.pv.atual || 0) - rolagem.total);
+      });
+      mostraRolagem({ label: 'Fonte de Sangue', total: '−' + rolagem.total, det: 'PV · recuperou 1 ponto de feitiçaria', mudo: true });
+    }
+  },
+  /* mais espécies */
+  {
+    id: 'presente',
+    n: 'Ajudar',
+    dica: 'Ação bônus: o próximo ataque contra o inimigo marcado tem vantagem',
+    quando: f => ehDaEspecie(f, 'hobgoblin'),
+    recurso: 'Presente Feérico',
+    eco: 'bo',
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 9) ? '' : 'marque (🎯) um inimigo a até 9 m.'),
+    faz: ({ eu }) => pedeCondicoes([umInimigoPerto(eu, 9).id], [], 'Presente Feérico', { ...ateMeuProximoTurno(eu), ac: 1, uma: 1 })
+  },
+  {
+    id: 'vampirica',
+    n: 'Morder e curar',
+    dica: 'Depois de acertar a mordida: 1d4 + CON perfurante no alvo marcado, e você recupera o mesmo tanto (não role o dano à parte)',
+    quando: f => ehDaEspecie(f, 'dhampir'),
+    recurso: 'Mordida Vampírica',
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você mordeu, a até 1,5 m.'),
+    faz(situacao) {
+      const dano = fereUm(situacao, '1d4' + comSinal(situacao.contas.m.con), 'perfurante', 'Mordida Vampírica');
+      recebeDoLivro(situacao, dano, 'Mordida Vampírica');
+    }
   }
 ];
 const CAMPEAO_EXALTADO = 'Campeão Exaltado';
 const FORMA_DO_PAVOR = 'Forma do Pavor';
 
+/* todos a até 3 m, aliados também: o brilho não escolhe */
+const perto3m = eu => [...MAPA.toks.values()].filter(t => t.id !== eu.id && estaDePe(t) && metrosEntre(eu, t) <= 3.1);
+/* o único inimigo marcado (🎯) no alcance, ou null */
+function umInimigoPerto(eu, metros) {
+  const marcados = tokensMarcados().filter(token => token.id !== eu.id);
+  return marcados.length === 1 && metrosEntre(eu, marcados[0]) <= metros + 0.1 ? marcados[0] : null;
+}
+/* rola o dano e aplica no inimigo marcado; devolve o total */
+function fereUm({ eu }, expressao, tipo, nome) {
+  const [alvo] = tokensMarcados().filter(token => token.id !== eu.id);
+  const rolagem = rolaExpressao(expressao);
+  const total = Math.max(1, rolagem.total);
+  aplicaDanoDe(eu.id, alvo.id, total, tipo, nome);
+  mostraRolagem({ label: nome, total, det: esc(rolagem.det + ' · ' + nomeVisto(alvo)), mudo: true });
+  return total;
+}
+/* o recurso de feitiçaria, só se houver ponto gasto */
+const pontosDeFeiticaria = (ficha, contas) => recursosDaFicha(ficha, contas).find(r => /pontos? de feiti/i.test(r.n) && +(ficha.res || {})[r.id] > 0);
 const feridosPelaMetade = eu =>
   aliadosDoBotao(eu, 9).filter(token => {
     const { pv } = infoDoToken(token);
@@ -656,6 +777,12 @@ Object.assign(act, {
     if (botao.dataset.q) fechaJanela();
     usaAcaoDoLivro(botao.dataset.v, +botao.dataset.q || 0);
   },
+  livroelemento(botao) {
+    fechaJanela();
+    mudaFicha(ficha => {
+      ficha.elemFuria = botao.dataset.v;
+    });
+  },
   livroconto(botao) {
     fechaJanela();
     guardaConto(+botao.dataset.v, +botao.dataset.d);
@@ -663,7 +790,6 @@ Object.assign(act, {
 });
 
 /* ---- dano extra nas armas (última entrada de FONTES_DE_DANO_EXTRA, 10-nucleo/081) ---- */
-const ELEMENTOS_DA_FURIA = '1×/ataque em fúria · água, ar, fogo ou terra: use o tipo do seu elemento, no lugar do Dano de Fúria';
 function danosDosLivrosExtras({ ficha, contas }, add) {
   const aasimar = transformacaoDoAasimar(ficha);
   if (aasimar && (ficha.dmgX || {}).aasimar)
@@ -679,7 +805,14 @@ function danosDosLivrosExtras({ ficha, contas }, add) {
     });
   if (ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) {
     const nivel = nivelNaClasse(ficha, 'barbaro');
-    add({ id: 'elemfuria', n: 'Fúria Elemental', e: nivel >= 16 ? '1d10' : nivel >= 9 ? '1d8' : '1d6', w: W => W.corpo, q: ELEMENTOS_DA_FURIA });
+    add({
+      id: 'elemfuria',
+      n: 'Fúria Elemental',
+      e: nivel >= 16 ? '1d10' : nivel >= 9 ? '1d8' : '1d6',
+      w: W => W.corpo,
+      tp: danoDoElemento(ficha),
+      q: 'em fúria, no lugar do Dano de Fúria · ' + (danoDoElemento(ficha) || 'escolha o elemento em Combate')
+    });
   }
   const golpeDivino = { na_agua: 'elemental', na_terra: 'ácido', na_ar: 'elétrico' }[chaveComLivro(ficha, 'clerigo')];
   const nivelDeClerigo = nivelNaClasse(ficha, 'clerigo');
@@ -702,8 +835,27 @@ function bonusDaFuriaImortal(ficha) {
   const nivel = nivelNaClasse(ficha, 'barbaro');
   return (nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2) * (nivel >= 10 ? 2 : 1);
 }
-/* Ira Sangrenta, no dano extra da Fúria (danosDoBarbaro, 10-nucleo/081) */
-const furiaDobrada = ficha => ehDoLivro(ficha, 'barbaro', 'na_imortal', 10);
+/* o Dano de Fúria (danosDoBarbaro, 10-nucleo/081): dobra na Ira Sangrenta; na Fúria Elemental dá lugar ao dado do elemento */
+function danoDaFuriaDosLivros(ficha, base) {
+  if (ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return '';
+  return ehDoLivro(ficha, 'barbaro', 'na_imortal', 10) ? base * 2 : base;
+}
+
+/* ---- Raivoso Elemental (Novos Arquétipos): o elemento escolhido fica em ficha.elemFuria ---- */
+const ELEMENTOS_DA_FURIA = { agua: ['Água', 'frio'], ar: ['Ar', 'elétrico'], fogo: ['Fogo', 'fogo'], terra: ['Terra', 'ácido'] };
+const danoDoElemento = ficha => (ELEMENTOS_DA_FURIA[ficha.elemFuria] || ['', ''])[1];
+function escolheElemento() {
+  const botao = ([chave, [nome, tipo]]) => `<button class="btn" data-a="livroelemento" data-v="${chave}">${nome} (${tipo})</button>`;
+  const botoes = Object.entries(ELEMENTOS_DA_FURIA).map(botao).join('');
+  abreJanela(`<h3>Despertar do Elemento</h3><p class="mute">Qual é o seu elemento?</p><div class="row" style="flex-wrap:wrap;gap:8px">${botoes}</div>`);
+}
+/* Despertar do Elemento (3º, resistência) e Apogeu Elemental (14º, imunidade); chamada por defesasDaFicha (20-mesa/120) */
+function defesasDosLivros(ficha) {
+  const tipo = danoDoElemento(ficha);
+  if (!tipo || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return [];
+  const imune = nivelNaClasse(ficha, 'barbaro') >= 14;
+  return [{ k: 'livro.elem', n: imune ? 'Apogeu Elemental' : 'Despertar do Elemento', tp: imune ? 'imu' : 'res', t: [tipo] }];
+}
 
 /* ---- dano e cura das magias (danoDaSubclasseNaMagia, 198) ----
    Conjuração Potente: + SAB nos truques de clérigo; Foco Espiritual: + 1d6 nas magias de bardo que causam dano ou curam */
@@ -779,8 +931,9 @@ function abateDosLivros(ficha, contas, aviso) {
 
 /* ---- ligar e desligar um dano extra (dxtog, mod/nucleo/900) ----
    Furioso de Batalha: Abandono Imprudente (6º) no Ataque Descuidado em fúria e Retaliação Espinhosa (14º) enquanto a fúria durar;
-   Guerreiro Urso: Vigor do Urso */
+   Guerreiro Urso: +1 na CA em fúria (3º; mordida e garras em armasDosLivros) e Vigor do Urso (14º) */
 const RETALIACAO_ESPINHOSA = 'Retaliação Espinhosa';
+const FORMA_DE_URSO = 'Forma de Urso';
 function aoLigarDanoDosLivros(id) {
   const ficha = fichaAberta();
   if (!ficha) return;
@@ -791,36 +944,40 @@ function aoLigarDanoDosLivros(id) {
   // Guerreiro Urso (Novos Arquétipos, 14º)
   if (id === 'furia' && ligados.furia && ehDoLivro(ficha, 'barbaro', 'na_urso', 14))
     recebeDoLivro({ eu }, 2 * nivelNaClasse(ficha, 'barbaro'), 'Vigor do Urso', true);
-  if (id !== 'furia' || !eu || !ehDoLivro(ficha, 'barbaro', 'scag_batalha', 14)) return;
-  if (ligados.furia) pedeCondicoes([eu.id], [], RETALIACAO_ESPINHOSA, { ...porUmMinuto(eu), ret: '3', rtp: 'perfurante' });
-  else
-    tiraEfeito(
-      eu.id,
-      efeitosDoToken(eu)
-        .filter(e => e.n === RETALIACAO_ESPINHOSA)
-        .map(e => e.id)
-    );
+  if (id !== 'furia' || !eu) return;
+  if (!ligados.furia) {
+    const acabam = efeitosDoToken(eu).filter(e => e.n === RETALIACAO_ESPINHOSA || e.n === FORMA_DE_URSO);
+    if (acabam.length)
+      tiraEfeito(
+        eu.id,
+        acabam.map(e => e.id)
+      );
+    return;
+  }
+  if (ehDoLivro(ficha, 'barbaro', 'scag_batalha', 14)) pedeCondicoes([eu.id], [], RETALIACAO_ESPINHOSA, { ...porUmMinuto(eu), ret: '3', rtp: 'perfurante' });
+  if (ehDoLivro(ficha, 'barbaro', 'na_urso', 3)) pedeCondicoes([eu.id], [], FORMA_DE_URSO, { ...porUmMinuto(eu), ca: 1 });
 }
 
-/* Armadura de Batalha (Furioso de Batalha, 3º): os espinhos entram sozinhos nos ataques (como as Lâminas Psíquicas, 198);
-   chamada por desenhaFicha */
-function sincronizaEspinhos(ficha) {
-  const devia = ehDoLivro(ficha, 'barbaro', 'scag_batalha', 3);
-  const tem = (ficha.armas || []).some(arma => arma.espinhos);
-  if (devia === tem) return;
-  const espinhos = {
-    nome: 'Espinhos da armadura (ação bônus, em fúria)',
-    dado: '1d4',
-    tipo: 'perfurante',
-    flag: '',
-    attr: 'for',
-    prof: true,
-    bonus: 0,
-    props: [],
-    ativa: true,
-    espinhos: 1
-  };
-  ficha.armas = [...(ficha.armas || []).filter(arma => !arma.espinhos), ...(devia ? [espinhos] : [])];
+/* ataques que a espécie ou a subclasse dá: entram sozinhos na lista (como as Lâminas Psíquicas, 198) e saem quando deixam de valer.
+   Quem já anotou uma arma com o mesmo nome fica com a sua. Chamada por desenhaFicha */
+function armasDosLivros(ficha) {
+  const ataque = (nome, dado, tipo, attr = 'for') => ({ nome, dado, tipo, flag: '', attr, prof: true, bonus: 0, props: [], ativa: true, kg: 0, livro: 1 });
+  const emFuria = !!(ficha.dmgX || {}).furia;
+  const armas = [];
+  if (ehDoLivro(ficha, 'barbaro', 'scag_batalha', 3)) armas.push(ataque('Espinhos da armadura (ação bônus, em fúria)', '1d4', 'perfurante'));
+  if (emFuria && ehDoLivro(ficha, 'barbaro', 'na_urso', 3))
+    armas.push(ataque('Mordida de urso', '1d8', 'perfurante'), ataque('Garras de urso', '2d6', 'cortante'));
+  if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', '1d4', 'cortante'));
+  if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', 'perfurante'));
+  if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
+  return armas;
+}
+function sincronizaArmasDosLivros(ficha) {
+  const minhas = (ficha.armas || []).filter(arma => !arma.livro);
+  const devia = armasDosLivros(ficha).filter(arma => !minhas.some(m => tiraAcentos(m.nome) === tiraAcentos(arma.nome)));
+  const nomes = armas => armas.map(arma => arma.nome).join('|');
+  if (nomes(devia) === nomes((ficha.armas || []).filter(arma => arma.livro))) return;
+  ficha.armas = [...minhas, ...devia];
   salvaFicha(ficha);
 }
 
@@ -877,7 +1034,7 @@ function reacoesDosLivros(ficha, contas, ataque) {
   if (!eu || ataque.c === false || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 14) || metrosEntre(eu, fonte) > 3.1) return [];
   const revida = () => {
     const rolagem = rolaExpressao('2d6' + comSinal(contas.m.con));
-    aplicaDanoDe(eu.id, fonte.id, Math.max(1, rolagem.total), '', 'Apogeu Elemental');
+    aplicaDanoDe(eu.id, fonte.id, Math.max(1, rolagem.total), danoDoElemento(ficha), 'Apogeu Elemental');
   };
   return [{ n: 'Apogeu Elemental', d: 'sofre o dano e ' + nomeVisto(fonte) + ' sofre 2d6 + CON do seu elemento', fx: v => v, apos: revida }];
 }
@@ -889,4 +1046,4 @@ function reducaoDosLivros(ficha, tipo) {
   return fisico ? (nivelNaClasse(ficha, 'bruxo') >= 10 ? 5 : 3) : 0;
 }
 
-/* exported toqueDaMorteFonte, botoesDosLivrosExtras, acoesDosLivrosHTML, danosDosLivrosExtras, furiaDobrada, danoDosLivrosNaMagia, depoisDoDanoDosLivros, quedaDosLivros, abateDosLivros, aoLigarDanoDosLivros, sincronizaEspinhos, aoUsarRecursoDosLivros, vantagemDosLivrosNaSalvaguarda, salvarAsAparencias, reacoesDosLivros, reducaoDosLivros */
+/* exported toqueDaMorteFonte, botoesDosLivrosExtras, acoesDosLivrosHTML, danosDosLivrosExtras, danoDaFuriaDosLivros, defesasDosLivros, danoDosLivrosNaMagia, depoisDoDanoDosLivros, quedaDosLivros, abateDosLivros, aoLigarDanoDosLivros, sincronizaArmasDosLivros, aoUsarRecursoDosLivros, vantagemDosLivrosNaSalvaguarda, salvarAsAparencias, reacoesDosLivros, reducaoDosLivros */

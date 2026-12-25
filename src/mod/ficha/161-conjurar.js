@@ -390,6 +390,7 @@ function conjuraMagia(i, modo, nivel) {
   gastaAcaoDaMagia(conj);
   if (!deNovo) magiasResolvidasNaMesa(conj);
   const { ef, efC, efQ, efM, st, dm, lab, kind, aviso } = preparaEfeitoDaMagia(conj);
+  if (!deNovo) magiaLigaTransformacao(ficha, magia.nome); // 40-ficha/091
   if (kind === 'TEMP' && dm) return curaTemporariaDaMagia(conj);
   salvaFicha(ficha);
   fechaJanela();

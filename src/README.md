@@ -51,7 +51,7 @@ mod/                 módulos de verdade (import/export), baixados só quando o 
 - Catálogo novo: crie `catalogos/nome.js` começando com `/* nome.js */` e ponha `<!--@script catalogos/nome.js-->`
   no lugar certo de `pagina.html` (os catálogos carregam antes do aplicativo, na ordem da página).
 - Depois de editar: `node testes/sintaxe.js` (diz o arquivo e a linha do erro) e `node ferramentas/montar.js`
-  antes de rodar os testes de navegador (o `testes/grupo.sh` já monta sozinho).
+  antes de rodar os testes de navegador (o `testes/roda.py` já monta sozinho).
 
 ## Módulos (`mod/<nome>/`)
 

@@ -101,6 +101,10 @@ with sync_playwright() as p:
       const n=Object.values(fichas).find(x=>!antes.includes(x.id));return JSON.stringify([!!n,n&&!!n.compartilhada,n&&n.donoNick||''])})()""")
     ok('duplicar: a cópia nasce sem link de compartilhamento', r == '[true,false,""]', r)
 
+    # os descansos ficam junto dos PV na barra lateral, não no fim da lista de recursos
+    r = E("[...document.querySelectorAll('.flado .fl-pv [data-a=curto],.flado .fl-pv [data-a=longo]')].length+'/'+document.querySelectorAll('.flado [data-a=curto],.flado [data-a=longo]').length")
+    ok('descanso curto e longo no cartão de Pontos de Vida', r == '2/2', r)
+
     # 10. ficha só leitura: botões de ação desligados, rolar dados e trocar de aba continuam
     E("""{const d=clone(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)));soLeitura=true;INFO_SO_LEITURA={dono:'x'};const f=arrumaFicha(clone(d));f.id=ID_SO_LEITURA;fichas[ID_SO_LEITURA]=f;
       document.body.classList.add('ro');idDaFichaAberta=ID_SO_LEITURA;view='ficha';document.querySelectorAll('main[id^=v-]').forEach(m=>m.hidden=m.id!=='v-ficha');desenhaFicha()}""")

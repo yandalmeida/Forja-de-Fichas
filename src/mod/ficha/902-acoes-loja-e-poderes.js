@@ -847,6 +847,9 @@ Object.assign(act, {
       f.hd = {};
     });
   },
+  exportarPdf() {
+    modulo('exportar-pdf').then(M => M.pedeModeloFichaPdf(fichaAberta()));
+  },
   exportar() {
     const j = JSON.stringify(fichaAberta(), null, 1);
     abreJanela(

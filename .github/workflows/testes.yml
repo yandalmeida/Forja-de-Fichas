@@ -24,13 +24,13 @@ jobs:
       - run: node testes/medidas.js
       - run: node testes/lint.js
       - run: for f in testes/banco_*.mjs; do echo "== $f"; node "$f" || exit 1; done
-  # navegador: 4 grupos ao mesmo tempo (veja testes/grupo.sh)
+  # navegador: 4 máquinas, e em cada uma vários testes ao mesmo tempo. Quem divide é testes/roda.py
   testes:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { grupo: [1, 2, 3, 4] }
+      matrix: { maquina: [1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,10 +41,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-v1
       - run: pip install playwright reportlab && playwright install --with-deps chromium
-      - run: bash testes/grupo.sh ${{ matrix.grupo }}
+      - run: python testes/roda.py --maquina ${{ matrix.maquina }}/4
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: telas-${{ matrix.grupo }}
+          name: telas-${{ matrix.maquina }}
           path: testes/saida
           if-no-files-found: ignore

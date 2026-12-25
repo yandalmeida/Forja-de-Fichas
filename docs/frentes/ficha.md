@@ -21,3 +21,9 @@ Ideias seguintes, se o dono pedir: Inventário e Personagem no mesmo estilo; a m
   abrem `tamanhoDoPersonagemHTML` (o mesmo `data-ftoktam`/`f.tokTam` da aparência do token). `tamanhoSegueNaMesa(f)` muda o token do
   jogador (`membro` = eu) na mesa aberta; `carregaTokens` faz o mesmo uma vez ao abrir a mesa e a cada vez que `f.tokTam` muda (sem chamada a partir da tela da ficha: com ela, o teste de movimento da mesa falhava). Token transformado
   (`dados.tamo`) fica como está. Teste: `testes/tamanho_personagem.py` (grupo 4).
+
+## Transformação ligada a um poder (2026.12.27-r)
+- `src/app/40-ficha/091-transformacao-ligada.js`: `tfs[].liga` (`uso:`, `forma:` ou `magia:` + nome) e `tfs[].volta`. `salvaFicha` chama
+  `confereTransformacaoLigada`, que compara com `estadosVistos` e chama `entraNaTransformacao`/`saiDaTransformacao` (mod/ficha/090).
+  Efeito novo com marca em `dmgX`: acrescente em `MARCA_DO_EFEITO` para a forma sair junto. Campo do editor: `ligacaoHTML`, `opcoesDeLigacao`.
+- `transformacaoNoToken` só mexe no token se a ficha for a que está na mesa. Teste: `testes/transformacao_ligada.py` (grupo 4).

@@ -304,3 +304,12 @@ acima de 160 caracteres: de 670 para menos de 200). Comparadas também as telas 
 O checador agora também trata `(() => conta)()` como a própria conta. O que ainda daria ganho: diminuir a base da ficha e do núcleo (módulos em 63%).
 
 **24/12/2026, conta 1 (D&D, leva 1):** 90,2% (antes 90,3%): código novo na base da ficha (`40-ficha/197`), escrito no formato novo.
+
+**Testes do GitHub mais rápidos (25/12/2026, conta 3):** de ~13 min para ~3 min 30 s. O tempo ia em esperas fixas, com um teste por vez em máquinas de
+4 processadores. Agora `testes/roda.py` divide os testes entre as 4 máquinas pelo tempo de cada um (`testes/tempos.json`) e roda 4 ao mesmo tempo.
+- Teste novo entra sozinho: não é preciso registrar em lugar nenhum (o `ficha_pdf` estava fora dos grupos e nunca rodava no GitHub).
+- `mesa` e `cyberpunk_mesa` rodam em partes, com a marca `# @parte N` no arquivo; as partes cobrem as mesmas verificações do arquivo inteiro.
+- Qualquer teste que falhe tem uma segunda chance, sozinho. Se só passar nela, o GitHub mostra um aviso: vale investigar quando se repetir.
+- `testes/grupo.sh` não é mais usado; ficou para não dar conflito nos branches abertos. Pode ser apagado quando eles entrarem no `main`.
+- Para baixar mais: dividir `reacoes` e `janela` (~150 s cada) e trocar esperas fixas por esperar o que se quer ver.
+- Mais máquinas não é o caminho: a conta roda no máximo 20 jobs ao mesmo tempo (cada envio usa 5) e várias contas enviam juntas.

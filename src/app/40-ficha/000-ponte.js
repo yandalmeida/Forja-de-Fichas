@@ -73,6 +73,7 @@ for (const a of [
   'estreladesliga',
   'estrelaliga',
   'exportar',
+  'exportarPdf',
   'expulsar',
   'fbmais',
   'fichamais',
@@ -293,4 +294,10 @@ function desenhaPericiasNovas(...a) {
 function desenhaEditorDeTransformacao(...a) {
   return fichaChama('desenhaEditorDeTransformacao', a);
 }
-/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+function entraNaTransformacao(...a) {
+  return fichaChama('entraNaTransformacao', a);
+}
+function saiDaTransformacao(...a) {
+  return fichaChama('saiDaTransformacao', a);
+}
+/* exported entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
