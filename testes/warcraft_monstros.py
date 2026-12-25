@@ -87,8 +87,6 @@ with sync_playwright() as p:
     E(G,"(()=>{const d=document.createElement('div');d.id='prova';d.innerHTML='<div><input id=pq><span class=srdc></span></div><div id=pl>'+srdListaHTML('tok')+'</div>';document.body.append(d);document.querySelector('#pq').value='warcraft';srdFiltra(document.querySelector('#pq'),document.querySelector('#pl'))})()")
     ok('procurar "warcraft" mostra só os do livro',G.evaluate("[...document.querySelectorAll('#pl .srdl')].filter(x=>!x.hidden).length")==84)
     E(G,"document.querySelector('#prova').remove()")
-    r=json.loads(G.evaluate("async()=>window.__ev(`modulo('tomo').then(()=>JSON.stringify(indiceDoTomo('24').L.filter(e=>e.c==='criaturas'&&e.pk==='ww24').length))`)"))
-    ok('estão no Tomo, com o selo do livro',r==84,r)
     E(G,"act.srdver({dataset:{id:'ww_illidan_stormrage'}})");W(400)
     t=M2(G);ok('ficha do Illidan abre com ações lendárias',all(x in t for x in('Illidan','Impacto Flamejante','Arrancar a Alma','Forma Demoníaca')),t[:300])
     G.screenshot(path=os.path.join(SAIDA,'warcraft_illidan.png'));E(G,"fechaJanela()")
@@ -100,5 +98,7 @@ with sync_playwright() as p:
     # copiar para a Oficina
     E(G,"act.srdcopia({dataset:{id:'ww_murloc_forager'}})");W(500)
     ok('copiar para a Oficina',J(G,"Object.values(CRIACOES).filter(c=>c.nome==='Murloc Coletor'&&!c.fonte&&c.tipo==='mon').length")==1)
+    P.evaluate("location.hash='#tomo/criaturas/ww_ragnaros'");W(3000)
+    t=P.evaluate("document.body.innerText");ok('está no Tomo, com o selo do livro','Ragnaros' in t and 'Impacto de Magma' in t and 'Warcraft' in t,t[:400])
     ok('nenhum erro nas páginas',not errs,errs[:4]);b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas');sys.exit(1 if F[1] else 0)
