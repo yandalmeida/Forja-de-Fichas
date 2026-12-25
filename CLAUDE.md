@@ -50,7 +50,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     O primeiro é `importar` (leitor de PDF). Regras em `src/README.md`, seção "Módulos".
   - Achar onde algo está: `grep -rn "nomeDaFuncao" src/` (ou `grep -rln`).
 - **Gerados (no `.gitignore`, não edite):** `index.html`, `novidades.json` e `versao.json` da raiz, feitos por
-  `node ferramentas/montar.js` (os testes de navegador abrem esse `index.html`; o `testes/grupo.sh` já monta). `publico/` é
+  `node ferramentas/montar.js` (os testes de navegador abrem esse `index.html`; o `testes/roda.py` já monta). `publico/` é
   feito por `construir.js` (Vercel): monta `src/`, um arquivo com hash por pasta do app em `publico/d/`, a CSP e os JSON.
   A Vercel só publica o `main` (`git.deploymentEnabled` no `vercel.json`): branches não ganham prévia, porque o plano gratuito
   aceita só **100 publicações por dia (24 h corridas)** e as prévias das duas contas esgotavam a cota. **Todo envio ao `main` gasta
@@ -69,8 +69,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - `testes/`: `sintaxe.js` (aponta arquivo e linha de `src/`), `ordem.js` (ordem de carregamento), `lint.js` (ESLint; só barra
   avisos **novos**, a contagem antiga fica em `lint_base.json`), `calculos.py` (contas da ficha em segundos), testes de banco (`banco_*.mjs`)
   e testes de navegador em Python com Playwright (`*.py`, um por área). Telas de saída vão para `testes/saida/`.
-- `.github/workflows/testes.yml`: roda tudo em push para `main` e `claude/**`, em paralelo: um job de banco/sintaxe/ordem e 4 grupos
-  de navegador definidos em `testes/grupo.sh` (teste novo: ponha num grupo; `nome!` = tenta de novo se falhar).
+- `.github/workflows/testes.yml`: roda tudo em push para `main` e `claude/**`, em paralelo (~3 min 30 s): um job de banco/sintaxe/ordem e 4 máquinas
+  de navegador. `testes/roda.py` divide os testes e roda vários ao mesmo tempo; teste novo (`testes/<nome>.py`) entra sozinho, e arquivo de apoio
+  termina em `_apoio.py`. No computador: `python testes/roda.py mesa combate`. Teste comprido se divide com `# @parte N` (regras no topo do `roda.py`).
 - `testes/banco_falso.js` imita a RLS de `sessao_objs` (lista `OBJ_JOG` = `obj_de_jogador` do banco). Tipo novo de objeto que o jogador grava
   precisa entrar nos dois (migração + `OBJ_JOG`), senão o banco real recusa.
 
