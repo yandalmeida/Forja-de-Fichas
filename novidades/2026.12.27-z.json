@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Subclasses do Livro do Jogador no automático",
+ "novo": [
+  "Mais de 50 habilidades de subclasses do Livro do Jogador, de 2024 e de 2014, ganharam botão e efeito na mesa: Presença Intimidante, Invocar Duplicidade, Implosão Distorcida, Asas de Dragão, Baluarte de Força, Rasgar a Mente, Olhar Hipnótico e outras.",
+  "Sobrecanalizar (mago) e Ira Destrutiva (clérigo da Tempestade): a próxima magia causa o dano máximo sozinha.",
+  "Novas reações na janela de dano: Névoa de Fuga, Bastião da Lei, Atenuar Elementos, Defesa Gloriosa e Esquiva Sombria. Sentinela Imortal levanta o paladino sozinha."
+ ],
+ "melhor": [
+  "Quando acabam os usos de uma habilidade que pode ser paga de outro jeito (Pontos de Feitiçaria, dados psiônicos, Fúria), o botão já usa o outro recurso."
+ ],
+ "corrigido": [
+  "Algumas subclasses com dois botões no mesmo recurso mostravam só o primeiro."
+ ]
+}
