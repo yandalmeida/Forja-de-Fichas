@@ -110,7 +110,7 @@ with sync_playwright() as p:
     A.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'saida', 'sw5e_inimigo.png')); E(A, "$('#modalroot').innerHTML=''")
     ok('título e crédito do bestiário do SW5e', E(A, 'nomeDoBestiario()') == 'Bestiário do SW5e' and 'SW5e' in E(A, 'creditoDoBestiario()'))
     nd = E(A, "dadosCarrega().then(()=>{const antes=PERFIL.sis;PERFIL.sis='dnd';const r=[typeof SRDMON,modoDoSite(),Object.keys(monstrosDoModo()).length,srdListaHTML('tok').includes('Aboleth')].join();PERFIL.sis=antes;return r})")
-    ok('no D&D, os monstros do SRD', nd.endswith(',dnd,330,true'), nd)
+    ok('no D&D, os monstros do SRD e os de Warcraft', nd.endswith(',dnd,414,true'), nd)
     # ficha do Cyberpunk: a mesma faixa da ficha de D&D ("somente leitura · Voltar à sessão" / "Em sessão · Abrir sessão")
     faixa = E(A, "(()=>{poeModo('cpr');const f=arrumaFicha({id:ID_SO_LEITURA,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[ID_SO_LEITURA];fichas[ID_SO_LEITURA]=f;idDaFichaAberta=ID_SO_LEITURA;const ro=[soLeitura,INFO_SO_LEITURA];"
               "soLeitura=true;INFO_SO_LEITURA={dono:'Ana',volta:'sessao'};vaiPara('ficha');desenhaFicha();const t=$('#v-ficha').innerText;[soLeitura,INFO_SO_LEITURA]=ro;if(antes)fichas[ID_SO_LEITURA]=antes;else delete fichas[ID_SO_LEITURA];poeModo('dnd');return t})()")

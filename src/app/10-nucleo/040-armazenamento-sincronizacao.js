@@ -522,7 +522,7 @@ function scriptPoe(u) {
 /* ---- dados pesados: textos das magias e monstros do SRD ----
    no site publicado eles chegam depois da primeira tela (construir.js preenche window.DADOS_URL) */
 const DADOS = { p: null, fim: false },
-  dadosProntos = () => !!(window.SRD52 && window.MAGTX) && typeof SRDMON !== 'undefined';
+  dadosProntos = () => !!(window.SRD52 && window.MAGTX) && typeof SRDMON !== 'undefined' && typeof MONSTROS_WARCRAFT !== 'undefined';
 const dadosPedidos = {},
   baixaDadosUmaVez = u =>
     (dadosPedidos[u] =

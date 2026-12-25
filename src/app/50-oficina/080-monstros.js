@@ -112,6 +112,8 @@ function carregaBestiarioSw() {
     .catch(() => (bestiarioSwPedido = null));
   return bestiarioSwPedido;
 }
+/* D&D: os do SRD e os do livro de World of Warcraft (catalogos/srdmon.js e warcraftmon.js, baixados depois da primeira tela) */
+const monstrosDoLivro = () => (typeof SRDMON !== 'undefined' ? SRDMON : []).concat(typeof MONSTROS_WARCRAFT !== 'undefined' ? MONSTROS_WARCRAFT : []);
 const ehBestiarioSw = () => modoDoSite() === 'sw5e';
 const monstrosDoModo = () => {
   const modo = ehBestiarioSw() ? 'sw5e' : 'dnd';
@@ -123,13 +125,13 @@ const monstrosDoModo = () => {
       return {};
     }
     lista = bestiarioSw;
-  } else if (typeof SRDMON !== 'undefined') lista = SRDMON;
+  } else if (dadosProntos()) lista = monstrosDoLivro();
   else return {};
   const o = {};
   lista.forEach(m => (o[m.id] = m));
   return (monstrosDoSrdCache[modo] = o);
 };
-const nomeDoBestiario = () => (ehBestiarioSw() ? 'Bestiário do SW5e' : 'Monstros do SRD 5.2');
+const nomeDoBestiario = () => (ehBestiarioSw() ? 'Bestiário do SW5e' : 'Bestiário de D&D');
 const creditoDoBestiario = () =>
   ehBestiarioSw()
     ? `<p class="mute" style="font-size:12px;margin:6px 0 0">Inimigos do SW5e (sw5e.com, adaptação de fãs): números do` +
@@ -147,10 +149,10 @@ function srdListaHTML(acao) {
   return L.map(
     m =>
       `<div class="row srdl" data-n="` +
-      esc(tiraAcentos(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd)) +
+      esc(tiraAcentos(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd + ' ' + (m.fonte || 'srd'))) +
       `" style="gap:6px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)">` +
       `<span style="min-width:0"><b>${esc(m.nome)}</b> ` +
-      `<span class="mute" style="font-size:12px">ND ${esc(m.nd)} · ${esc(m.tam)} · ${esc(m.tipoM)}</span></span>` +
+      `<span class="mute" style="font-size:12px">ND ${esc(m.nd)} · ${esc(m.tam)} · ${esc(m.tipoM)}${m.fonte ? ' · ' + esc(m.fonte) : ''}</span></span>` +
       `<span class="row" style="gap:4px;flex:none">` +
       `<button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha de ${esc(m.nome)}">Ver</button>` +
       (acao === 'tok'
@@ -170,7 +172,7 @@ function srdFiltra(inp, box) {
   const c = inp.parentNode.querySelector('.srdc');
   if (c) c.textContent = n + ' monstro(s)';
 }
-const SRD_CRED = `<p class="mute" style="font-size:12px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>`;
+const SRD_CRED = `<p class="mute" style="font-size:12px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards of the Coast, CC-BY-4.0), traduzidos e adaptados. Os de World of Warcraft têm textos próprios do site.</p>`;
 const modificadorDoMonstro = (h, a) => Math.floor(((+(h.at || {})[a] || 10) - 10) / 2);
 function pvDoMonstro(criacao) {
   if (String(criacao.pv).trim() !== '') return +criacao.pv || 1;

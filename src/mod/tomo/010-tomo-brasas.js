@@ -99,25 +99,27 @@ function poeRegras(edicao, add) {
   );
 }
 function poeCriaturas(add) {
-  (typeof SRDMON !== 'undefined' ? SRDMON : []).concat(Object.values(CRIACOES || {}).filter(h => h && h.tipo === 'mon' && !h.deleted)).forEach(monstro =>
-    add('criaturas', monstro.id, monstro.nome, {
-      pk: monstro.tipo === 'mon' ? 'hb' : '',
-      en: monstro.en || '',
-      gr: 'ND ' + monstro.nd,
-      go: NIVEIS_DE_DESAFIO.indexOf(String(monstro.nd)),
-      m: [monstro.tipoM, monstro.tam, 'CA ' + monstro.ca, 'PV ' + monstro.pv].filter(Boolean).join(' · '),
-      r: [...(monstro.tr || []), ...(monstro.ac || [])]
-        .map(x => x.n)
-        .slice(0, 6)
-        .join(', '),
-      h: monstro,
-      b: () =>
-        ['tr', 'ac', 'bo', 're', 'le']
-          .flatMap(g => monstro[g] || [])
-          .map(x => x.n + ' ' + x.t)
-          .join(' ')
-    })
-  );
+  monstrosDoLivro()
+    .concat(Object.values(CRIACOES || {}).filter(h => h && h.tipo === 'mon' && !h.deleted))
+    .forEach(monstro =>
+      add('criaturas', monstro.id, monstro.nome, {
+        pk: monstro.tipo === 'mon' ? 'hb' : monstro.fonte ? 'ww24' : '',
+        en: monstro.en || '',
+        gr: 'ND ' + monstro.nd,
+        go: NIVEIS_DE_DESAFIO.indexOf(String(monstro.nd)),
+        m: [monstro.tipoM, monstro.tam, 'CA ' + monstro.ca, 'PV ' + monstro.pv].filter(Boolean).join(' · '),
+        r: [...(monstro.tr || []), ...(monstro.ac || [])]
+          .map(x => x.n)
+          .slice(0, 6)
+          .join(', '),
+        h: monstro,
+        b: () =>
+          ['tr', 'ac', 'bo', 're', 'le']
+            .flatMap(g => monstro[g] || [])
+            .map(x => x.n + ' ' + x.t)
+            .join(' ')
+      })
+    );
 }
 function poeItens(add, RO_) {
   Object.entries(TALENTOS_E_ITENS.I).forEach(([k, v]) => {

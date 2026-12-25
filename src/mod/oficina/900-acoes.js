@@ -37,6 +37,7 @@ Object.assign(act, {
     if (!m) return;
     const h = { ...monstroVazio(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoDoSite() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
     delete h.en;
+    delete h.fonte;
     CRIACOES[h.id] = h;
     gravaCriacoes();
     enviaCriacao(h.id);
@@ -52,7 +53,7 @@ Object.assign(act, {
     abreJanela(
       `<h3>📖 ${nomeDoBestiario()}</h3>` +
         `<p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p>` +
-        `<input id="of-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD">` +
+        `<input id="of-sq" type="search" placeholder="🔎 Nome, tipo, nd5 ou warcraft" aria-label="Procurar monstro">` +
         `<span class="srdc mute" style="font-size:12px"></span>` +
         `<div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}` +
         `</div>${creditoDoBestiario()}<div class="row" style="justify-content:flex-end;margin-top:10px">` +

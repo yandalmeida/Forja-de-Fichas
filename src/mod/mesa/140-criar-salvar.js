@@ -268,7 +268,7 @@ function bestiarioDoTokenHTML() {
     `<details id="tk-srd" style="margin-bottom:12px">` +
     `<summary style="cursor:pointer;font-weight:600">📖 ${nomeDoBestiario()} (${Object.keys(monstrosDoModo()).length})` +
     `</summary><div style="margin-top:6px">` +
-    `<input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD"` +
+    `<input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro"` +
     ` style="margin-bottom:4px"><span class="srdc mute" style="font-size:12px"></span>` +
     `<div id="tk-sl" style="max-height:240px;overflow:auto">${srdListaHTML('tok')}</div>${creditoDoBestiario()}</div>` +
     `</details>`
