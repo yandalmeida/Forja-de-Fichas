@@ -10,7 +10,7 @@ const ehArtifice = (ficha, subclasse, nivel) => temSubclasse(ficha, 'artifice', 
 /* ataque mágico, CD e INT do artífice */
 const contaDeArtifice = (ficha, contas) => contaDaMagia(ficha, contas, { cls: 'artifice' });
 const recursoDoArtifice = (ficha, nome) => recursosDaFicha(ficha, calcula(ficha)).find(r => r.n.startsWith(nome)) || null;
-const sobraDoRecurso = (ficha, recurso) => (recurso ? recurso.max - (+(ficha.res || {})[recurso.id] || 0) : 0);
+const sobraNoArtifice = (ficha, recurso) => (recurso ? recurso.max - (+(ficha.res || {})[recurso.id] || 0) : 0);
 
 /* gasta o menor espaço livre; devolve o texto do que gastou ('' = não tinha) */
 function gastaMenorEspaco() {
@@ -124,7 +124,7 @@ function monstroDoCanhao(ficha, tipo) {
 function canhaoHTML(ficha) {
   const recurso = recursoDoArtifice(ficha, 'Canhão Místico');
   const vivos = criaturasDoArtifice(ficha, 'canhao');
-  const custo = sobraDoRecurso(ficha, recurso) > 0 ? 'usa o do descanso longo' : 'gasta o menor espaço de magia livre';
+  const custo = sobraNoArtifice(ficha, recurso) > 0 ? 'usa o do descanso longo' : 'gasta o menor espaço de magia livre';
   const criar = Object.entries(TIPOS_DE_CANHAO)
     .map(
       ([k, tipo]) =>
@@ -165,7 +165,7 @@ function canhaoCria(tipo) {
   if (!eu || !$('#mapa')) return mostraAviso('Canhão Místico: abra a mesa e ponha o seu token no mapa.');
   if (criaturasDoArtifice(ficha, 'canhao').length >= limiteDeCanhoes(ficha)) return avisaNaMesa('Você já tem o máximo de canhões.');
   const recurso = recursoDoArtifice(ficha, 'Canhão Místico');
-  const temUso = sobraDoRecurso(ficha, recurso) > 0;
+  const temUso = sobraNoArtifice(ficha, recurso) > 0;
   if (!temUso && !espacosLivres(ficha, calcula(ficha)).length) return avisaNaMesa('Canhão Místico: sem uso e sem espaço de magia.');
   const cria = async () => {
     CANHOES_DO_TURNO.criou = situacaoTurno();
@@ -476,7 +476,7 @@ Object.assign(OPORTUNIDADES_DE_DANO, { descarga: { t: 1 }, raio_arm: { t: 1 } })
 function descargaArcana(modo) {
   const ficha = fichaAberta();
   const recurso = ehArtifice(ficha, 'ferreiro', 9) && recursoDoArtifice(ficha, 'Descarga Arcana');
-  if (sobraDoRecurso(ficha, recurso) < 1) return mostraAviso('Sem usos de Descarga Arcana.');
+  if (sobraNoArtifice(ficha, recurso) < 1) return mostraAviso('Sem usos de Descarga Arcana.');
   const eu = SESSAO && tokenDaFichaAberta();
   if (eu && situacaoUsou(eu, 'descarga')) return avisaNaMesa('Descarga Arcana: só uma vez por turno.');
   const marcado = marcadosNaMesa()[0];
@@ -529,7 +529,7 @@ const ELIXIRES = {
   6: { n: 'Transformação', d: 'como Alterar-se, por 10 minutos', mesa: { livre: 1, n: 100 } }
 };
 function elixirHTML(ficha) {
-  const doDia = sobraDoRecurso(ficha, recursoDoArtifice(ficha, 'Elixir Experimental'));
+  const doDia = sobraNoArtifice(ficha, recursoDoArtifice(ficha, 'Elixir Experimental'));
   const prontos = (ficha.elixires || [])
     .map(
       (k, i) =>
@@ -557,7 +557,7 @@ function elixirFaz(qual) {
   };
   if (qual === 'd6') {
     const recurso = recursoDoArtifice(ficha, 'Elixir Experimental');
-    if (sobraDoRecurso(ficha, recurso) < 1) return mostraAviso('Os elixires do dia já foram feitos.');
+    if (sobraNoArtifice(ficha, recurso) < 1) return mostraAviso('Os elixires do dia já foram feitos.');
     const face = sorteiaFace(6);
     gastaRecurso(recurso.id);
     mostraRolagem({ label: '✨ Elixir Experimental', total: face, det: ELIXIRES[face].n + ': ' + ELIXIRES[face].d });
@@ -617,7 +617,7 @@ const PV_DA_CURA = 70;
 function magiaDoAlquimista(nomeDoRecurso) {
   const ficha = fichaAberta();
   const recurso = ficha && recursoDoArtifice(ficha, nomeDoRecurso);
-  if (sobraDoRecurso(ficha, recurso) < 1) return mostraAviso('Sem usos até o próximo descanso longo.');
+  if (sobraNoArtifice(ficha, recurso) < 1) return mostraAviso('Sem usos até o próximo descanso longo.');
   const nome = nomeDoRecurso.replace(/ \(.*/, '');
   comAcaoDoArtifice('ac', async eu => {
     gastaRecurso(recurso.id);

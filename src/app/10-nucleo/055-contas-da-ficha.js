@@ -6,7 +6,7 @@
 
 /* o que os itens ativos (equipados e, se pedirem, sintonizados) somam */
 function somaDosItens(fontes) {
-  const it = { ca: 0, sv: 0, caSem: 0, chk: 0, atkMag: 0, cd: 0, set: {}, mais: {}, cl: {}, sk: {} };
+  const it = { ca: 0, sv: 0, caSem: 0, chk: 0, atkMag: 0, cd: 0, set: {}, mais: {}, cl: {}, sk: {}, desl: 0, skv: {} };
   fontes.forEach(([, efeito]) => {
     ['ca', 'sv', 'caSem', 'chk', 'atkMag', 'cd'].forEach(k => {
       if (!efeito[k]) return;
@@ -16,6 +16,8 @@ function somaDosItens(fontes) {
       } else it[k] += efeito[k];
     });
     if (efeito.sk) for (const k in efeito.sk) it.sk[k] = (it.sk[k] || 0) + (+efeito.sk[k] || 0);
+    if (efeito.desl) it.desl += +efeito.desl || 0;
+    if (efeito.skv) Object.assign(it.skv, efeito.skv); // vantagem em perícias
     if (efeito.set) for (const a in efeito.set) it.set[a] = Math.max(it.set[a] || 0, efeito.set[a]);
     /* mais: { for: [quanto, quanto sobe o máximo] } */
     if (efeito.mais)
@@ -352,7 +354,7 @@ function deslocamentoNaConta(conta, vestida, daSubclasse) {
   if (!v14 && nivel('patrulheiro') >= 6 && !pesada && !sem('patrulheiro', /^andarilho/i)) desl += 3;
   if (nivel('cacador') >= 10 && !pesada && !sem('cacador', /^velocidade sombria/i)) desl += 3;
   if (nivel('pirata') >= 3 && !sem('pirata', /^pernas firmes/i)) desl += 1.5;
-  desl += ft.desl + daSubclasse;
+  desl += ft.desl + daSubclasse + (conta.it.desl || 0);
   return vestida.forBaixa ? desl - 3 : desl;
 }
 

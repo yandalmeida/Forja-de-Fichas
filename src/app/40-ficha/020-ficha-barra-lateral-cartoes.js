@@ -136,7 +136,9 @@ function ladoDaFichaHTML(ficha, contas) {
         `<input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
         `<button class="btn sm" data-a="flhp" data-v="d" style="color:var(--acc)">Dano</button>` +
         `<button class="btn sm" data-a="flhp" data-v="c" style="color:var(--ok)">Cura</button>` +
-        `<button class="btn sm" data-a="flhp" data-v="t" title="PV temporários">Temp</button></div>`) +
+        `<button class="btn sm" data-a="flhp" data-v="t" title="PV temporários">Temp</button></div>` +
+        `<div class="fl-desc"><button class="btn sm" data-a="curto">Descanso curto</button>` +
+        `<button class="btn sm" data-a="longo">Descanso longo</button></div>`) +
     `</div>\n <div class="fl-st"><div><small>CA</small><b>${contas.ca}</b></div>` +
     `<button data-a="ini"><small>Inic.</small><b>${comSinal(contas.ini)}</b></button>` +
     `<div><small>Desl.</small><b>${mv}<i>m</i></b></div>` +
@@ -182,8 +184,7 @@ function ladoDaFichaHTML(ficha, contas) {
           .join('') +
         `<button class="btn sm ghost fl-mais" data-a="tab" data-v="combate">Abrir em Combate</button></div>`
       : '') +
-    `\n <div class="fl-desc"><button class="btn sm" data-a="curto">Descanso curto</button>` +
-    `<button class="btn sm" data-a="longo">Descanso longo</button></div>\n </aside>`
+    `\n </aside>`
   );
 }
 /* faixa no topo da ficha, igual nos três modos: "somente leitura · Voltar à sessão" (ficha de outra pessoa) ou
