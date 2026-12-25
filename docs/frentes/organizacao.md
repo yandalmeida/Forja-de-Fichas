@@ -313,3 +313,9 @@ O checador agora também trata `(() => conta)()` como a própria conta. O que ai
 - `testes/grupo.sh` não é mais usado; ficou para não dar conflito nos branches abertos. Pode ser apagado quando eles entrarem no `main`.
 - Para baixar mais: dividir `reacoes` e `janela` (~150 s cada) e trocar esperas fixas por esperar o que se quer ver.
 - Mais máquinas não é o caminho: a conta roda no máximo 20 jobs ao mesmo tempo (cada envio usa 5) e várias contas enviam juntas.
+
+**Leva 13 (25/12/2026, conta 4, branch `claude/moderniza-dnd-modulos`):** o código novo do D&D (blocos A a G e K) tinha entrado na base e baixado a
+porcentagem de 90,2% para 89,2%. Agora 90,9%: 250 KB saíram da base (1.536 → 1.285 KB; 460 → 392 KB comprimida) para `mod/ficha` e `mod/mesa`.
+- `ferramentas/leva-para-modulo.js` decide e move sozinho, e pode ser rodado de novo a cada bloco que entrar (regras no topo do arquivo e no `src/README.md`).
+- `ACOES_DOS_LIVROS` ficou na base (os botões); o que cada um faz está em `PASSOS_DOS_LIVROS` (`mod/ficha/208`).
+- O que ainda segura código na base: `desenhaFicha` (a ficha aparece antes do módulo), `reacaoLista` (a tela lista as reações rodando `reacaoFicha`) e `swAtira`.

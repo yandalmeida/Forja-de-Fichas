@@ -6,9 +6,119 @@
    - o resto são funções chamadas de um ponto só cada; o comentário de cada uma diz de onde.
    temSubclasse e recursoPorNome vêm de 40-ficha/192. */
 
+const CONTOS_DO_ALEM = [
+  {
+    n: NOMES_DOS_CONTOS[0],
+    t: 'por 10 minutos, soma D aos testes de INT, SAB e CAR',
+    faz: ({ eu, alvo, D }) =>
+      pedeCondicoes([alvo.id], [], 'Animal Esperto: +' + D + ' em testes de INT, SAB e CAR', { src: eu.id, livre: 1, n: 100, q: 'ini', anc: 'src' })
+  },
+  {
+    n: NOMES_DOS_CONTOS[1],
+    t: 'ataque mágico corpo a corpo: 2D + CAR de energia',
+    faz({ eu, alvo, D, contas }) {
+      const natural = sorteiaFace(20);
+      const total = natural + contas.pb + contas.m.car;
+      const ca = infoDoToken(alvo).ca;
+      const acertou = natural === 20 || (natural !== 1 && (ca == null || total >= ca));
+      const rolagem = rolaExpressao('2' + D + comSinal(contas.m.car), natural === 20);
+      mostraRolagem({
+        label: 'Duelista Famoso',
+        total,
+        nat: natural,
+        det: esc('d20 ' + natural + ' · ' + nomeVisto(alvo) + (acertou ? ' sofre ' + rolagem.total + ' de energia (' + rolagem.det + ')' : ': errou'))
+      });
+      if (acertou) aplicaDanoDe(eu.id, alvo.id, rolagem.total, 'energia', 'Duelista Famoso');
+    }
+  },
+  {
+    n: NOMES_DOS_CONTOS[2],
+    t: 'o alvo e quem estiver a 1,5 m dele ganham D + CAR PV temporários',
+    faz({ eu, alvo, D, contas }) {
+      const vizinho = [...MAPA.toks.values()].find(t => t.id !== alvo.id && !opostos(t, eu) && estaDePe(t) && metrosEntre(t, alvo) <= 1.6);
+      const valor = Math.max(1, rolaExpressao('1' + D).total + contas.m.car);
+      [alvo, vizinho].filter(Boolean).forEach(t => aplicaDanoDe(eu.id, t.id, valor, 'temp', 'Amigos Queridos', true));
+    }
+  },
+  {
+    n: NOMES_DOS_CONTOS[3],
+    t: 'o alvo usa a reação para se teletransportar até 9 m',
+    faz({ alvo }) {
+      if (podeMexerNoToken(alvo)) comecaTeleporte(alvo, 9, 'Fugitivo');
+      else avisaNaMesa('🌀 Fugitivo: ' + esc(nomeVisto(alvo)) + ' pode usar a reação para se teletransportar até 9 m.');
+    }
+  },
+  {
+    n: NOMES_DOS_CONTOS[4],
+    t: 'por 1 minuto, quem acertar o alvo de perto sofre D de energia',
+    faz: ({ eu, alvo, D }) => pedeCondicoes([alvo.id], [], 'Vingador', { ...porUmMinuto(eu), ret: '1' + D, rtp: 'energia' })
+  },
+  {
+    n: NOMES_DOS_CONTOS[5],
+    t: 'D + nível de bardo PV temporários, +3 m e +1 na CA enquanto durarem',
+    faz({ eu, alvo, D, ficha }) {
+      aplicaDanoDe(eu.id, alvo.id, rolaExpressao('1' + D).total + nivelNaClasse(ficha, 'bardo'), 'temp', 'Viajante', true);
+      pedeCondicoes([alvo.id], [], 'Viajante (enquanto tiver os PV temporários)', { src: eu.id, ca: 1, vp: 3 });
+    }
+  },
+  {
+    n: NOMES_DOS_CONTOS[6],
+    t: 'SAB ou 2D psíquico e incapacitado até o fim do próximo turno',
+    inimigo: true,
+    faz: s =>
+      conjuraConto(s, [s.alvo], {
+        at: 'sab',
+        nome: 'Enganador',
+        dano: { expr: '2' + s.D, tipo: 'psíquico', metade: false },
+        cond: ['incapacitado'],
+        ef: { src: s.eu.id, n: 1, q: 'fim', anc: 'alvo' }
+      })
+  },
+  {
+    n: NOMES_DOS_CONTOS[7],
+    t: 'invisível até o fim do próximo turno dele ou até acertar um ataque',
+    faz: ({ eu, alvo }) => pedeCondicoes([alvo.id], ['invisivel'], 'Fantasma', { src: eu.id, n: 1, q: 'fim', anc: 'alvo', atk: 2 })
+  },
+  {
+    n: NOMES_DOS_CONTOS[8],
+    t: 'inimigos marcados a 9 m: FOR ou 3D trovejante e caídos (metade se passar)',
+    inimigo: true,
+    faz: s => conjuraConto(s, s.inimigos, { at: 'for', nome: 'Brutamontes', dano: { expr: '3' + s.D, tipo: 'trovejante', metade: true }, cond: ['caido'] })
+  },
+  {
+    n: NOMES_DOS_CONTOS[9],
+    t: 'cone de 9 m: DES ou 4D de fogo (metade se passar)',
+    inimigo: true,
+    faz: s => conjuraConto(s, s.inimigos, { at: 'des', nome: 'Dragão', dano: { expr: '4' + s.D, tipo: 'fogo', metade: true } })
+  },
+  {
+    n: NOMES_DOS_CONTOS[10],
+    t: 'cura 2D + CAR e encerra cego, surdo, paralisado, petrificado ou envenenado',
+    faz({ eu, alvo, D, contas }) {
+      aplicaDanoDe(eu.id, alvo.id, Math.max(1, rolaExpressao('2' + D + comSinal(contas.m.car)).total), '', 'Anjo', true);
+      const tira = condicoesDe(alvo).filter(c => ['cego', 'surdo', 'paralisado', 'petrificado', 'envenenado'].includes(c));
+      if (tira.length) avisaNaMesa('✨ Anjo: tire também uma condição de ' + esc(nomeVisto(alvo)) + ' (' + tira.map(nomeDaCondicao).join(', ') + ').');
+    }
+  },
+  {
+    n: NOMES_DOS_CONTOS[11],
+    t: 'INT ou 3D psíquico e atordoado até o fim do próximo turno',
+    inimigo: true,
+    faz: s =>
+      conjuraConto(s, [s.alvo], {
+        at: 'int',
+        nome: 'Dobra-Mentes',
+        dano: { expr: '3' + s.D, tipo: 'psíquico', metade: false },
+        cond: ['atordoado'],
+        ef: { src: s.eu.id, n: 1, q: 'fim', anc: 'alvo' }
+      })
+  }
+];
+
 function usaAcaoDoLivro(id, pontos) {
   const ficha = fichaAberta();
-  const acao = ACOES_DOS_LIVROS.find(a => a.id === id);
+  const botao = ACOES_DOS_LIVROS.find(a => a.id === id);
+  const acao = botao && { ...botao, ...PASSOS_DOS_LIVROS[id] };
   if (!ficha || soLeitura || !acao || !acao.quando(ficha)) return;
   const contas = calcula(ficha);
   const recurso = recursoDaAcao(ficha, acao, contas);
@@ -193,3 +303,439 @@ function reducaoDosLivros(ficha, tipo) {
   const fisico = tipos.length > 0 && tipos.every(t => DANOS_FISICOS.includes(t));
   return fisico ? (nivelNaClasse(ficha, 'bruxo') >= 10 ? 5 : 3) : 0;
 }
+
+function inimigosDoBotao(eu, metros) {
+  const noAlcance = token => token.id !== eu.id && estaDePe(token) && metrosEntre(eu, token) <= metros + 0.1;
+  const marcados = tokensMarcados().filter(noAlcance);
+  return marcados.length ? marcados : [...MAPA.toks.values()].filter(token => noAlcance(token) && opostos(token, eu));
+}
+function aliadosDoBotao(eu, metros) {
+  const marcados = tokensMarcados().filter(token => !opostos(token, eu) && metrosEntre(eu, token) <= metros + 0.1);
+  return marcados.length ? marcados : aliadosPerto(metros);
+}
+const nomesDosTokens = tokens => tokens.map(token => nomeVisto(token)).join(', ');
+const idsDos = tokens => tokens.map(token => token.id);
+/* duração contada nos turnos de quem usou */
+const ateMeuProximoTurno = (eu, fim) => ({ src: eu.id, n: 1, q: fim ? 'fim' : 'ini', anc: 'src' });
+const porUmMinuto = eu => ({ src: eu.id, n: 10, q: 'ini', anc: 'src' });
+const cdDaClasse = (contas, atributo) => 8 + contas.pb + contas.m[atributo];
+
+/* cura ou PV temporários na própria ficha; na mesa passa pelo token, para todos verem */
+function recebeDoLivro({ eu }, valor, nome, temporario) {
+  if (eu) return aplicaDanoDe(eu.id, eu.id, valor, temporario ? 'temp' : '', nome, true);
+  mudaFicha(ficha => {
+    if (temporario) ganhaPvTemporario(ficha, valor, nome);
+    else ficha.pv.atual = Math.min(calcula(ficha).pv, (+ficha.pv.atual || 0) + valor);
+  });
+  mostraAviso(nome + ': ' + valor + (temporario ? ' PV temporários.' : ' PV.'));
+}
+const curaRolada = (nome, expressao) => situacao => {
+  const rolagem = rolaExpressao(expressao(situacao));
+  recebeDoLivro(situacao, Math.max(1, rolagem.total), nome);
+  mostraRolagem({ label: '✨ ' + nome, total: '+' + Math.max(1, rolagem.total), det: esc(rolagem.det), mudo: true });
+};
+
+/* ---- Contos do Além (bardo dos Espíritos, 3º): guarda um conto e depois conta. D = dado de Inspiração ---- */
+const conjuraConto = (situacao, alvos, dados) =>
+  pedeSalvaguarda({ alvos: idsDos(alvos), cd: cdDaClasse(situacao.contas, 'car'), src: situacao.eu.id, cond: [], ...dados });
+const dadoDaInspiracao = situacao => 'd' + ((String(situacao.recurso.roll || '').match(/d(\d+)/) || [])[1] || 6);
+/* guarda o conto sorteado; no 14º (Conexão Mística) rola duas vezes e escolhe */
+function sorteiaConto(situacao) {
+  const { ficha } = situacao;
+  const faces = +dadoDaInspiracao(situacao).slice(1);
+  const primeiro = sorteiaFace(faces);
+  const segundo = nivelNaClasse(ficha, 'bardo') >= 14 ? sorteiaFace(faces) : primeiro;
+  if (primeiro === segundo && nivelNaClasse(ficha, 'bardo') < 14) return guardaConto(primeiro, faces);
+  // dois números iguais: escolhe qualquer conto que o dado alcance
+  const opcoes = primeiro === segundo ? Array.from({ length: faces }, (_, i) => i + 1) : [primeiro, segundo];
+  const botao = n =>
+    `<button class="btn" style="text-align:left" data-a="livroconto" data-v="${n}" data-d="${faces}"><b>${n}. ${CONTOS_DO_ALEM[n - 1].n}</b><br>` +
+    `<small class="mute">${CONTOS_DO_ALEM[n - 1].t}</small></button>`;
+  abreJanela(`<h3>Contos do Além</h3><p class="mute">Qual conto você guarda?</p><div style="display:grid;gap:8px">${opcoes.map(botao).join('')}</div>`);
+}
+function guardaConto(numero, faces) {
+  mudaFicha(ficha => {
+    ficha.conto = { n: numero, d: faces };
+  });
+  const conto = CONTOS_DO_ALEM[numero - 1];
+  mostraAviso('Contos do Além: ' + conto.n + ' (' + conto.t + '). Use "Contar" quando quiser.');
+}
+function contaOConto(situacao) {
+  const { ficha, eu } = situacao;
+  const conto = CONTOS_DO_ALEM[ficha.conto.n - 1];
+  const marcados = tokensMarcados().filter(t => metrosEntre(eu, t) <= 9.1);
+  const alvo = marcados[0] || eu;
+  conto.faz({ ...situacao, alvo, inimigos: marcados.filter(t => t.id !== eu.id), D: 'd' + ficha.conto.d });
+  mudaFicha(f => {
+    delete f.conto;
+  });
+  avisaNaMesa('✨ ' + esc(ficha.nome || 'O bardo') + ' conta: ' + conto.n + ' (' + esc(nomeVisto(alvo)) + ').');
+}
+
+/* ---- as ações ----
+   quando(ficha) · recurso: nome ou id do que gasta. O que o botão faz está em PASSOS_DOS_LIVROS (mod/ficha/208), pelo mesmo id */
+const semInimigos =
+  metros =>
+  ({ eu }) =>
+    inimigosDoBotao(eu, metros).length ? '' : 'ninguém a até ' + String(metros).replace('.', ',') + ' m.';
+const CAMPEAO_EXALTADO = 'Campeão Exaltado';
+const FORMA_DO_PAVOR = 'Forma do Pavor';
+
+/* todos a até 3 m, aliados também: o brilho não escolhe */
+const perto3m = eu => [...MAPA.toks.values()].filter(t => t.id !== eu.id && estaDePe(t) && metrosEntre(eu, t) <= 3.1);
+/* o único inimigo marcado (🎯) no alcance, ou null */
+function umInimigoPerto(eu, metros) {
+  const marcados = tokensMarcados().filter(token => token.id !== eu.id);
+  return marcados.length === 1 && metrosEntre(eu, marcados[0]) <= metros + 0.1 ? marcados[0] : null;
+}
+/* rola o dano e aplica no inimigo marcado; devolve o total */
+function fereUm({ eu }, expressao, tipo, nome) {
+  const [alvo] = tokensMarcados().filter(token => token.id !== eu.id);
+  const rolagem = rolaExpressao(expressao);
+  const total = Math.max(1, rolagem.total);
+  aplicaDanoDe(eu.id, alvo.id, total, tipo, nome);
+  mostraRolagem({ label: nome, total, det: esc(rolagem.det + ' · ' + nomeVisto(alvo)), mudo: true });
+  return total;
+}
+/* o recurso de feitiçaria, só se houver ponto gasto */
+const pontosDeFeiticaria = (ficha, contas) => recursosDaFicha(ficha, contas).find(r => /pontos? de feiti/i.test(r.n) && +(ficha.res || {})[r.id] > 0);
+const feridosPelaMetade = eu =>
+  aliadosDoBotao(eu, 9).filter(token => {
+    const { pv } = infoDoToken(token);
+    return pv && pv[1] > 0 && pv[0] <= pv[1] / 2;
+  });
+function disparaDeNovo(eu) {
+  gravaEconomia(eu, { dx: (+economiaDe(eu).dx || 0) + 1 });
+  desenhaIniciativa();
+}
+function ligaNaFicha(chave, ligado) {
+  mudaFicha(ficha => {
+    ficha.dmgX = { ...(ficha.dmgX || {}), [chave]: ligado };
+  });
+}
+function ativaTransformacaoDoAasimar({ ficha, eu, contas }) {
+  const { n: nome } = transformacaoDoAasimar(ficha);
+  ligaNaFicha('aasimar', true);
+  const voo = ficha.especie === 'aasimar_protetor' ? ' Você voa com deslocamento de 9 m.' : '';
+  mostraAviso(nome + ': por 1 minuto, 1×/turno, some ' + contas.lvl + ' ao dano de um ataque ou magia.' + voo);
+  const perto = ficha.especie === 'aasimar_caido' && eu ? inimigosDoBotao(eu, 3) : [];
+  if (!perto.length) return;
+  pedeSalvaguarda({
+    alvos: idsDos(perto),
+    at: 'car',
+    cd: cdDaClasse(contas, 'car'),
+    nome,
+    cond: ['amedrontado'],
+    src: eu.id,
+    ef: ateMeuProximoTurno(eu, true)
+  });
+}
+
+/* Fúria Imortal (bárbaro): o Dano de Fúria, em dobro a partir do 10º (Ira Sangrenta) */
+function bonusDaFuriaImortal(ficha) {
+  const nivel = nivelNaClasse(ficha, 'barbaro');
+  return (nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2) * (nivel >= 10 ? 2 : 1);
+}
+function escolheElemento() {
+  const botao = ([chave, [nome, tipo]]) => `<button class="btn" data-a="livroelemento" data-v="${chave}">${nome} (${tipo})</button>`;
+  const botoes = Object.entries(ELEMENTOS_DA_FURIA).map(botao).join('');
+  abreJanela(`<h3>Despertar do Elemento</h3><p class="mute">Qual é o seu elemento?</p><div class="row" style="flex-wrap:wrap;gap:8px">${botoes}</div>`);
+}
+
+/* o que cada botão de ACOES_DOS_LIVROS (40-ficha/208) faz, pelo id.
+   eco: 'ac', 'bo' ou nada · mesa: precisa do token no mapa · impede(situacao): o que falta, antes de gastar · faz(situacao) */
+const PASSOS_DOS_LIVROS = {
+  /* Costa da Espada */
+  colheita: {
+    eco: 'ac',
+    mesa: true,
+    impede: semInimigos(9),
+    faz({ eu, contas }) {
+      pedeSalvaguarda({
+        alvos: idsDos(inimigosDoBotao(eu, 9)),
+        at: 'sab',
+        cd: cdDaClasse(contas, 'sab'),
+        nome: 'Hora da Colheita',
+        cond: ['amedrontado'],
+        src: eu.id,
+        ef: ateMeuProximoTurno(eu, true)
+      });
+    }
+  },
+  longamorte: {
+    eco: 'ac',
+    mesa: true,
+    quantos: 10,
+    impede: ({ eu }) => (inimigosDoBotao(eu, 1.5).length === 1 ? '' : 'marque (🎯) uma criatura a até 1,5 m.'),
+    faz({ eu, contas, pontos }) {
+      pedeSalvaguarda({
+        alvos: idsDos(inimigosDoBotao(eu, 1.5)),
+        at: 'con',
+        cd: cdDaClasse(contas, 'sab'),
+        nome: 'Toque da Longa Morte',
+        dano: { expr: 2 * pontos + 'd10', tipo: 'necrótico', metade: true },
+        cond: [],
+        src: eu.id
+      });
+    }
+  },
+  desafio: {
+    eco: 'bo',
+    mesa: true,
+    impede: semInimigos(9),
+    faz({ eu, contas }) {
+      pedeSalvaguarda({
+        alvos: idsDos(inimigosDoBotao(eu, 9)),
+        at: 'sab',
+        cd: cdDaClasse(contas, 'car'),
+        nome: 'Desafio do Campeão',
+        cond: [],
+        src: eu.id,
+        ef: { src: eu.id, livre: 1 }
+      });
+    }
+  },
+  mare: {
+    eco: 'bo',
+    mesa: true,
+    impede: ({ eu }) => (feridosPelaMetade(eu).length ? '' : 'nenhum aliado a até 9 m está com metade dos PV ou menos.'),
+    faz({ eu, contas }) {
+      const curados = feridosPelaMetade(eu);
+      curados.forEach(t => aplicaDanoDe(eu.id, t.id, Math.max(1, rolaExpressao('1d6').total + contas.m.car), '', 'Virar a Maré', true));
+      avisaNaMesa('✨ Virar a Maré: ' + esc(nomesDosTokens(curados)) + '.');
+    }
+  },
+  exaltado: {
+    eco: 'ac',
+    mesa: true,
+    faz: ({ eu }) => pedeCondicoes([eu.id], [], CAMPEAO_EXALTADO, { src: eu.id, res: 'concussão, cortante e perfurante', n: 600, q: 'ini', anc: 'src' })
+  },
+  abjuracao: {
+    eco: 'ac',
+    mesa: true,
+    impede: ({ eu }) => (inimigosDoBotao(eu, 9).length === 1 && tokensMarcados().length ? '' : 'marque (🎯) uma criatura a até 9 m.'),
+    faz({ eu, ficha, contas }) {
+      const nivel = nivelNaClasse(ficha, 'clerigo');
+      const [alvo] = inimigosDoBotao(eu, 9);
+      const desafio = nivel >= 17 ? '4' : nivel >= 14 ? '3' : nivel >= 11 ? '2' : nivel >= 8 ? '1' : '1/2';
+      pedeSalvaguarda({
+        alvos: [alvo.id],
+        at: 'sab',
+        cd: cdDaClasse(contas, 'sab'),
+        nome: 'Abjuração Arcana',
+        cond: ['amedrontado'],
+        src: eu.id,
+        ef: { ...porUmMinuto(eu), sr: 1 }
+      });
+      const banimento = nivel >= 5 ? ' Se falhar, com ND até ' + desafio + ' e fora do plano de origem, é banido por 1 minuto.' : '';
+      avisaNaMesa('✨ Abjuração Arcana só afeta celestial, corruptor, elemental ou fada; acaba se o alvo sofrer dano.' + banimento);
+    }
+  },
+  desafiamorte: {
+    faz: curaRolada('Desafiar a Morte', ({ contas }) => '1d8' + comSinal(contas.m.con))
+  },
+  indestrutivel: {
+    eco: 'bo',
+    faz: curaRolada('Vida Indestrutível', ({ ficha }) => '1d8+' + nivelNaClasse(ficha, 'bruxo'))
+  },
+  /* Ravenloft */
+  conto: {
+    eco: 'bo',
+    faz: sorteiaConto
+  },
+  contar: {
+    eco: 'ac',
+    mesa: true,
+    impede({ eu, ficha }) {
+      const conto = CONTOS_DO_ALEM[ficha.conto.n - 1];
+      const temInimigo = tokensMarcados().some(t => t.id !== eu.id && metrosEntre(eu, t) <= 9.1);
+      return conto.inimigo && !temInimigo ? conto.n + ': marque (🎯) o alvo a até 9 m.' : '';
+    },
+    faz: contaOConto
+  },
+  pavor: {
+    eco: 'bo',
+    faz(situacao) {
+      recebeDoLivro(situacao, rolaExpressao('1d10+' + nivelNaClasse(situacao.ficha, 'bruxo')).total, 'Forma do Pavor', true);
+      ligaNaFicha('pavor', true);
+      if (situacao.eu) pedeCondicoes([situacao.eu.id], [], FORMA_DO_PAVOR, { ...porUmMinuto(situacao.eu), livre: 1 });
+    }
+  },
+  /* Volo e Mordenkainen */
+  transforma: {
+    eco: 'ac',
+    faz: ativaTransformacaoDoAasimar
+  },
+  consumo: {
+    mesa: true,
+    faz({ eu, contas }) {
+      const dano = Math.ceil(contas.lvl / 2);
+      const perto = [...MAPA.toks.values()].filter(t => estaDePe(t) && metrosEntre(eu, t) <= 3.1);
+      perto.forEach(t => aplicaDanoDe(eu.id, t.id, dano, 'radiante', 'Consumo Radiante'));
+      avisaNaMesa('🔥 Consumo Radiante: ' + dano + ' radiante em ' + esc(nomesDosTokens(perto)) + '.');
+    }
+  },
+  brilho: {
+    mesa: true,
+    impede: ({ eu }) => (perto3m(eu).length ? '' : 'ninguém a até 3 m.'),
+    faz({ eu, contas }) {
+      const perto = perto3m(eu);
+      perto.forEach(t => aplicaDanoDe(eu.id, t.id, contas.pb, 'radiante', 'Brilho Interior'));
+      avisaNaMesa('🔥 Brilho Interior: ' + contas.pb + ' radiante em ' + esc(nomesDosTokens(perto)) + '.');
+    }
+  },
+  rainha: {
+    eco: 'bo',
+    mesa: true,
+    faz({ eu, contas }) {
+      comecaTeleporte(eu, 9, 'Bênção da Rainha Corvo');
+      if (contas.lvl >= 3) pedeCondicoes([eu.id], [], 'Bênção da Rainha Corvo', { ...ateMeuProximoTurno(eu), res: 'todos' });
+    }
+  },
+  draconiano: {
+    eco: 'bo',
+    mesa: true,
+    impede: semInimigos(3),
+    faz: ({ eu }) => pedeCondicoes(idsDos(inimigosDoBotao(eu, 3)), [], 'Grito Draconiano', { ...ateMeuProximoTurno(eu), ac: 1 })
+  },
+  oculto: {
+    eco: 'bo',
+    mesa: true,
+    faz: ({ eu }) => pedeCondicoes([eu.id], ['invisivel'], 'Passo Oculto', { ...ateMeuProximoTurno(eu), atk: 2 })
+  },
+  mandibulas: {
+    eco: 'bo',
+    faz(situacao) {
+      recebeDoLivro(situacao, situacao.contas.pb, 'Mandíbulas Famintas', true);
+      mostraAviso('Mandíbulas Famintas: role o ataque de mordida. Se errar, tire os ' + situacao.contas.pb + ' PV temporários.');
+    }
+  },
+  agressivo: {
+    eco: 'bo',
+    mesa: true,
+    faz: ({ eu }) => disparaDeNovo(eu)
+  },
+  felina: {
+    mesa: true,
+    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Agilidade Felina', { ...ateMeuProximoTurno(eu, true), vel: 2 })
+  },
+  furiosadisp: {
+    eco: 'bo',
+    mesa: true,
+    faz: ({ eu }) => disparaDeNovo(eu)
+  },
+  /* Novos Arquétipos */
+  imortal: {
+    eco: 'bo',
+    impede: ({ ficha, contas }) => ((+ficha.pv.atual || 0) < contas.pv / 2 ? '' : 'só abaixo da metade dos PV.'),
+    faz: situacao => recebeDoLivro(situacao, bonusDaFuriaImortal(situacao.ficha), 'Fúria Imortal')
+  },
+  bastiao: {
+    eco: 'ac',
+    mesa: true,
+    impede: semInimigos(18),
+    faz({ eu, contas }) {
+      pedeSalvaguarda({
+        alvos: idsDos(inimigosDoBotao(eu, 18)),
+        at: 'sab',
+        cd: cdDaClasse(contas, 'for'),
+        nome: 'Bastião Incansável',
+        cond: [],
+        src: eu.id,
+        ef: { ...porUmMinuto(eu), due: 1 }
+      });
+    }
+  },
+  pesadelo: {
+    eco: 'ac',
+    mesa: true,
+    impede: () => (tokensMarcados().length === 1 ? '' : 'marque (🎯) um alvo.'),
+    faz({ eu, contas }) {
+      pedeSalvaguarda({
+        alvos: idsDos(tokensMarcados()),
+        at: 'sab',
+        cd: cdDaClasse(contas, 'car'),
+        nome: 'Pesadelo Interior',
+        dano: { expr: '4d10', tipo: 'psíquico', metade: false },
+        cond: [],
+        src: eu.id
+      });
+      avisaNaMesa('👻 Pesadelo Interior: se falhar, o alvo também passa a ter medo de um aliado dele, à sua escolha.');
+    }
+  },
+  ventocortante: {
+    eco: 'ac',
+    mesa: true,
+    impede: ({ eu }) => (tokensMarcados().some(t => t.id !== eu.id && metrosEntre(eu, t) <= 18.1) ? '' : 'marque (🎯) quem está na linha de 18 m.'),
+    faz({ eu, contas }) {
+      pedeSalvaguarda({
+        alvos: idsDos(inimigosDoBotao(eu, 18)),
+        at: 'des',
+        cd: cdDaClasse(contas, 'sab'),
+        nome: 'Vento Cortante',
+        dano: { expr: '5d10', tipo: 'cortante', metade: true },
+        cond: [],
+        src: eu.id
+      });
+    }
+  },
+  elemento: {
+    faz: escolheElemento
+  },
+  abracourso: {
+    eco: 'bo',
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você está agarrando.'),
+    faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.for), 'concussão', 'Abraço Esmagador')
+  },
+  esmagamento: {
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 36) ? '' : 'marque (🎯) quem está preso no Abraço da Terra.'),
+    faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.sab), 'concussão', 'Esmagamento Rochoso')
+  },
+  vinganca: {
+    eco: 'ac',
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 18) ? '' : 'marque (🎯) um alvo a até 18 m.'),
+    faz({ eu, contas }) {
+      pedeSalvaguarda({
+        alvos: [umInimigoPerto(eu, 18).id],
+        at: 'car',
+        cd: cdDaClasse(contas, 'car'),
+        nome: 'Marca da Vingança',
+        cond: [],
+        src: eu.id,
+        ef: { ...porUmMinuto(eu), vul: 'radiante' }
+      });
+    }
+  },
+  fontesangue: {
+    eco: 'ac',
+    impede: ({ ficha, contas }) => (pontosDeFeiticaria(ficha, contas) ? '' : 'nenhum ponto de feitiçaria gasto.'),
+    faz({ ficha, contas }) {
+      const recurso = pontosDeFeiticaria(ficha, contas);
+      const rolagem = rolaExpressao('1d6');
+      mudaFicha(f => {
+        f.res[recurso.id] -= 1;
+        // o sangue é seu: não passa por resistências
+        f.pv.atual = Math.max(0, (+f.pv.atual || 0) - rolagem.total);
+      });
+      mostraRolagem({ label: 'Fonte de Sangue', total: '−' + rolagem.total, det: 'PV · recuperou 1 ponto de feitiçaria', mudo: true });
+    }
+  },
+  /* mais espécies */
+  presente: {
+    eco: 'bo',
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 9) ? '' : 'marque (🎯) um inimigo a até 9 m.'),
+    faz: ({ eu }) => pedeCondicoes([umInimigoPerto(eu, 9).id], [], 'Presente Feérico', { ...ateMeuProximoTurno(eu), ac: 1, uma: 1 })
+  },
+  vampirica: {
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você mordeu, a até 1,5 m.'),
+    faz(situacao) {
+      const dano = fereUm(situacao, '1d4' + comSinal(situacao.contas.m.con), 'perfurante', 'Mordida Vampírica');
+      recebeDoLivro(situacao, dano, 'Mordida Vampírica');
+    }
+  }
+};
