@@ -36,6 +36,7 @@ with sync_playwright() as p:
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'quantosAtaques(minhaFicha())')==2)
+    # @parte 1
     # combate: Lia 20, Orc 10, Goblin 5
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
@@ -325,6 +326,7 @@ with sync_playwright() as p:
     A_(G,'cbopt',v='van');W(300);ok('mestre desliga vantagem',E(P,"!regraLigada('van')"));A_(G,'cbopt',v='van')
     E(G,"iniSai=1",) if False else None
     E(G,"act.inifim({dataset:{ok:1}})");W(500);E(G,"fechaJanela()");ok('fim do combate limpa',E(G,"[...MAPA.toks.values()].every(t=>!t.dados.eco&&!efeitosDoToken(t).some(e=>e.rest<=10))") and not E(P,'iniciativaLigada()'))
+    # @parte 2
     # ===== oportunidade, recarga, lendarias =====
     E(G,"abaDaSessao='mapa'");boss={'desl':'12 m','at':{'for':20,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'10','leN':3,'imuC':'','pv':'200','ca':'15','tr':[{'n':'Resistência Lendária (1/dia)','t':'x'}],'ac':[{'n':'Ataques Múltiplos','atk':'','t':'O dragão faz dois ataques de Dilacerar.'},{'n':'Dilacerar','atk':9,'a':'for','al':'alcance 3 m','dano':'2d6','td':'cortante','t':''},{'n':'Sopro de Fogo (Recarga 5–6)','atk':'','sv':'des','cd':15,'dano':'4d6','td':'fogo','t':'Falha.'},{'n':'Medo (1/dia)','atk':'','sv':'sab','cd':15,'dano':'','td':'','t':'Falha.'}],'le':[{'n':'Bote','atk':'','t':'O dragão faz um ataque de Dilacerar.'},{'n':'Nuvem','atk':'','sv':'des','cd':12,'dano':'1d6','td':'ácido','t':'O dragão não pode usar esta ação de novo até o início do próximo turno dele.'}],'re':[],'bo':[]}
     E(G,"window.__b="+json.dumps(boss)+";salvaDadosDoToken(MAPA.toks.get('tO'),{hp:200,max:200,ca:15,mon:window.__b,cond:[],efs:undefined,mu:undefined});salvaDadosDoToken(MAPA.toks.get('tG'),{hp:50,max:50,cond:[],efs:undefined});")
@@ -460,6 +462,7 @@ with sync_playwright() as p:
     E(P,"criacaoAberta=criacaoNova('arma');view='oficina';desenhaEditorDeCriacao()");W(200)
     if P.locator('#ie-base').count():P.select_option('#ie-base','Espada curta');W(200)
     ok('oficina usa modelo',E(P,"[criacaoAberta.base,criacaoAberta.dado,criacaoAberta.flag,criacaoAberta.props]")==['Espada curta','1d6','f',['leve']],E(P,"[criacaoAberta.base,criacaoAberta.dado,criacaoAberta.flag,criacaoAberta.props]"));E(P,"fechaJanela();criacaoAberta=null;view='sessao';location.hash='#sessao'");W(500);E(P,"abaDaSessao='mapa';desenhaMesa()");W(400)
+    # @parte 3
     # ===== reacoes de defesa =====
     E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");monR=dict(mon);monR['re']=[{'n':'Aparar','atk':'','t':'Gatilho: O bandido é atingido por um ataque corpo a corpo. Resposta: O bandido soma 2 à CA contra esse ataque, o que pode fazê-lo errar.'}]
     G.evaluate("t=>{const D=JSON.parse(localStorage.DB);D.sessao_tokens=D.sessao_tokens.filter(x=>x.id!=='tR');D.sessao_tokens.push(t);localStorage.DB=JSON.stringify(D)}",T('tR','Bandido',385,315,dados={'hp':80,'max':80,'ca':15,'mon':monR,'cond':[]}));E(G,'carregaTokens()');E(P,'carregaTokens()');W(500)
@@ -600,4 +603,4 @@ with sync_playwright() as p:
     r=G.evaluate("(async()=>{act.sesaba({dataset:{v:'mapa'}});const l=async z=>{MAPA.vw.z=z;aplicaVista();await new Promise(r=>setTimeout(r,150));return document.querySelector('#mundo').classList.contains('longe')};return [await l(1),await l(.3)]})()");ok('mapa de longe: nomes miúdos somem',r==[False,True],r)
     ok('sem erros de pagina',not errs,errs);b.close()
 print(F)
-sys.exit(1 if F[1] or F[0]<400 else 0)
+sys.exit(1 if F[1] or F[0]<(60 if os.environ.get('PARTE') else 400) else 0)

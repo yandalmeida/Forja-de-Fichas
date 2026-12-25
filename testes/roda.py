@@ -4,11 +4,15 @@ Uso: python testes/roda.py                    todos, nesta máquina
      python testes/roda.py mesa combate       só estes
      python testes/roda.py --maquina 2/4      a segunda de quatro partes (é o que o GitHub usa)
      python testes/roda.py --mostra 4         só mostra a divisão, sem rodar
-     --juntos 3                               quantos ao mesmo tempo (padrão: um a menos que os processadores)
+     --juntos 4                               quantos ao mesmo tempo (padrão: um por processador)
+
+Um teste comprido pode ser dividido: a linha "    # @parte 2" diz a que parte pertence o que vem depois dela, até a próxima marca (partes
+podem se repetir). Cada parte roda sozinha, com o preparo (o que vem antes da primeira marca) e as funções de apoio do arquivo, e aparece
+como mesa#2. Só corte onde o bloco não depende do anterior. Direto (python testes/mesa.py), o arquivo roda inteiro.
 
 Teste novo não precisa ser registrado: todo testes/*.py entra sozinho. A divisão usa testes/tempos.json (segundos de cada teste);
 teste que não está lá conta como 30 s. Para atualizar os tempos, copie o que a execução mostra no fim."""
-import argparse, json, os, subprocess, sys, threading, time
+import argparse, ast, json, os, re, subprocess, sys, threading, time
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
@@ -20,6 +24,51 @@ LIMITE = 900  # segundos: um teste travado não pode segurar a máquina inteira
 AUXILIARES = {'roda', 'pdfs'}
 # montam a pasta publico/ (construir.js): nunca dois ao mesmo tempo
 MONTAM_PUBLICO = {'abertura', 'construcao'}
+
+
+def le(nome):
+    with open(os.path.join(AQUI, nome + '.py'), encoding='utf8') as arquivo:
+        return arquivo.read()
+
+
+def marcas(texto):
+    """[(linha, parte), ...] das marcas "# @parte N"."""
+    achadas = ((i, re.fullmatch(r'\s+# @parte (\d+)', linha)) for i, linha in enumerate(texto.split('\n'), 1))
+    return [(i, int(m[1])) for i, m in achadas if m]
+
+
+def em_partes(nome):
+    """['mesa#1', 'mesa#2', ...], ou o próprio nome quando o teste não tem marcas."""
+    partes = sorted({parte for _, parte in marcas(le(nome))})
+    return [f'{nome}#{parte}' for parte in partes] or [nome]
+
+
+def eh_apoio(comando):
+    """Função, import ou valor fixo: pode rodar em qualquer parte sem mexer na página."""
+    if isinstance(comando, (ast.FunctionDef, ast.Import, ast.ImportFrom)):
+        return True
+    if not isinstance(comando, ast.Assign) or not all(isinstance(alvo, ast.Name) for alvo in comando.targets):
+        return False
+    if isinstance(comando.value, ast.Lambda):
+        return True
+    fixo = isinstance(comando.value, (ast.Constant, ast.JoinedStr, ast.Dict, ast.List, ast.Tuple))
+    return fixo and not any(isinstance(pedaco, (ast.Call, ast.Name)) for pedaco in ast.walk(comando.value))
+
+
+def roda_parte(nome, parte):
+    """Executa neste processo só uma parte do teste. As linhas dos erros continuam as do arquivo."""
+    texto, caminho = le(nome), os.path.join(AQUI, nome + '.py')
+    cortes, arvore = marcas(texto), ast.parse(texto)
+    bloco = next(comando for comando in arvore.body if isinstance(comando, ast.With))
+
+    def fica(comando):
+        antes = [p for linha, p in cortes if linha < comando.lineno]
+        return not antes or antes[-1] == parte or eh_apoio(comando)
+
+    ultimo = bloco.body[-1]  # fecha o navegador: entra em todas
+    bloco.body = [comando for comando in bloco.body if comando is ultimo or fica(comando)]
+    os.environ['PARTE'] = str(parte)
+    exec(compile(arvore, caminho, 'exec'), {'__name__': '__main__', '__file__': caminho})
 
 
 def todos():
@@ -44,9 +93,11 @@ def divide(nomes, partes, duracao):
 
 def executa(nome):
     comeco = time.time()
+    arquivo, _, parte = nome.partition('#')
+    comando = [os.path.join(AQUI, 'roda.py'), '--parte', nome] if parte else [os.path.join(AQUI, arquivo + '.py')]
     try:
         r = subprocess.run(
-            [sys.executable, os.path.join(AQUI, nome + '.py')],
+            [sys.executable, *comando],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=LIMITE, cwd=RAIZ,
         )
         texto, codigo = r.stdout.decode('utf8', 'replace'), r.returncode
@@ -89,16 +140,21 @@ def principal():
     opcoes = argparse.ArgumentParser(description='Roda os testes de navegador')
     opcoes.add_argument('nomes', nargs='*')
     opcoes.add_argument('--maquina', default='1/1')
-    opcoes.add_argument('--juntos', type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    opcoes.add_argument('--juntos', type=int, default=os.cpu_count() or 2)
     opcoes.add_argument('--mostra', type=int)
+    opcoes.add_argument('--parte', help=argparse.SUPPRESS)
     escolha = opcoes.parse_args()
+    if escolha.parte:
+        arquivo, _, parte = escolha.parte.partition('#')
+        return roda_parte(arquivo, int(parte))
 
     conhecidos = tempos()
     duracao = lambda nome: conhecidos.get(nome, TEMPO_PADRAO)
-    nomes = [n.removesuffix('.py') for n in escolha.nomes] or todos()
-    desconhecidos = [n for n in nomes if not os.path.exists(os.path.join(AQUI, n + '.py'))]
+    pedidos = [n.removesuffix('.py') for n in escolha.nomes] or todos()
+    desconhecidos = [n for n in pedidos if not os.path.exists(os.path.join(AQUI, n.partition('#')[0] + '.py'))]
     if desconhecidos:
         sys.exit('não existe: ' + ', '.join(desconhecidos))
+    nomes = [parte for n in pedidos for parte in ([n] if '#' in n else em_partes(n))]
     if escolha.mostra:
         for i, parte in enumerate(divide(nomes, escolha.mostra, duracao), 1):
             print(f'{i}: {sum(map(duracao, parte))} s de teste: ' + ' '.join(parte))
