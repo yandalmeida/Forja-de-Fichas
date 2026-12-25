@@ -20,6 +20,7 @@ function fimDeCombateNaFicha(ficha) {
     delete ficha.magiaAtivaNv;
     mudou = true;
   }
+  formaAcabaComOCombate(ficha); // transformação ligada a um uso (40-ficha/091)
   const dx = ficha.dmgX || {};
   EFEITOS_QUE_ACABAM_COM_O_COMBATE.forEach(k => {
     if (dx[k]) {

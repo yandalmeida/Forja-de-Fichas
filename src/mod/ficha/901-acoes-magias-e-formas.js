@@ -285,42 +285,10 @@ Object.assign(act, {
   tfentra(b) {
     const ficha = fichaAberta(),
       transformacao = (ficha.tfs || [])[+b.dataset.v];
-    if (!transformacao) return;
-    const rid = 'tf_' + transformacao.id;
-    if (+transformacao.usos > 0 && (+(ficha.res || {})[rid] || 0) >= +transformacao.usos) return;
-    let pv = null;
-    if (transformacao.pvt) {
-      try {
-        pv = rolaExpressao(String(transformacao.pvt));
-      } catch (e) {}
-    }
-    mudaFicha(ficha => {
-      ficha.tfAtiva = transformacao.id;
-      if (+transformacao.usos > 0) {
-        ficha.res = ficha.res || {};
-        ficha.res[rid] = (+ficha.res[rid] || 0) + 1;
-      }
-      if (pv) pv.g = ganhaPvTemporario(ficha, pv.total, transformacao.n);
-    });
-    transformacaoNoToken(fichaAberta(), true, transformacao);
-    const det = [
-      transformacao.acao || '',
-      pv ? (pv.g ? pv.g.txt : 'PV temporários: ' + pv.total) + ' [' + pv.det + ']' : '',
-      transformacao.efx ? esc(transformacao.efx) : ''
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    mostraRolagem({ label: 'Transformação', total: '✓', det: 'Agora em ' + esc(transformacao.n) + (det ? '. ' + det : '') });
-    if (SESSAO && typeof publicaNaMesa === 'function') publicaNaMesa({ label: ficha.nome + ' se transforma', total: '✓', det: esc(transformacao.n) });
+    if (transformacao) entraNaTransformacao(ficha.id, transformacao.id); // 090-transformacoes-livres
   },
   tfsai() {
-    const f = fichaAberta(),
-      transformacao = transformacaoAtiva(f);
-    mudaFicha(g => {
-      delete g.tfAtiva;
-    });
-    transformacaoNoToken(fichaAberta(), false, transformacao);
-    mostraRolagem({ label: 'Transformação', total: '↩', det: 'De volta à forma normal.' });
+    saiDaTransformacao(fichaAberta().id);
   },
   tfatk(b) {
     const ficha = fichaAberta(),

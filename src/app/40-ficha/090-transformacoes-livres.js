@@ -35,7 +35,7 @@ function transformacaoHTML(ficha, contas) {
     (L.length
       ? ''
       : `<p class="mute dica" style="font-size:14px;margin-top:0">Para formas que não vêm da classe nem da raça: fruta do` +
-        ` diabo, licantropia, maldições, dádivas do mestre…</p>`) +
+        ` diabo, licantropia, maldições, dádivas do mestre… Ou ligue a forma a um poder da ficha para ela entrar sozinha.</p>`) +
     `\n ` +
     L.map((transformacao, i) => {
       const on = ficha.tfAtiva === transformacao.id,
@@ -47,7 +47,9 @@ function transformacaoHTML(ficha, contas) {
         `">${tokenPreviaHTML(ficha, 44, transformacao.img || undefined)}` +
         `<div><b>${esc(transformacao.n || 'Forma')}</b><small class="mute" style="display:block">${esc(transformacaoResumo(transformacao))}` +
         (us != null ? ` · ${us}/${transformacao.usos} uso${+transformacao.usos > 1 ? 's' : ''}` : '') +
-        `</small></div><div class="row" style="gap:6px;flex-wrap:nowrap">` +
+        `</small>` +
+        (transformacao.liga ? `<small style="display:block">⚡ Ativa com ${esc(nomeDaLigacao(transformacao.liga))}</small>` : '') +
+        `</div><div class="row" style="gap:6px;flex-wrap:nowrap">` +
         (on
           ? `<button class="btn sm" data-a="tfsai">↩ Voltar</button>`
           : `<button class="btn sm pri" data-a="tfentra" data-v="${i}"${us === 0 ? ' disabled title="Sem usos até o descanso"' : ''}>Transformar</button>`) +

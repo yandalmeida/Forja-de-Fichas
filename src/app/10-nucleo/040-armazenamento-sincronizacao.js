@@ -112,6 +112,7 @@ function arrumaFicha(ficha) {
       classe.sk = k || (classe.sub ? 'custom' : '');
     }
   });
+  if (typeof veEstadoDaFicha === 'function') veEstadoDaFicha(ficha); // 40-ficha/091 (as do aparelho: aoIniciar de lá)
   return ficha;
 }
 for (const id in fichas) {
@@ -464,6 +465,7 @@ function salvaFicha(ficha) {
   clearTimeout(relogiosDeEnvio[ficha.id]);
   relogiosDeEnvio[ficha.id] = setTimeout(() => enviaFicha(ficha.id), 700);
   if (SESSAO) concentracaoMudou(ficha);
+  confereTransformacaoLigada(ficha); // 40-ficha/091
 }
 aoIniciar(async () => {
   try {
