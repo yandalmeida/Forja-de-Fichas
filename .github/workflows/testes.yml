@@ -37,12 +37,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - id: pw
+        run: pip install playwright reportlab && echo "versao=$(playwright --version | tr -dc '0-9.')" >> "$GITHUB_OUTPUT"
       - name: navegador (com cache)
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-v1
-      - run: pip install playwright reportlab && playwright install --with-deps chromium
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.versao }}
+      # as bibliotecas do sistema já vêm na máquina do GitHub; instalar de novo (--with-deps) às vezes levava mais de 2 min.
+      # Só instala se o navegador não abrir
+      - name: navegador
+        run: |
+          playwright install chromium
+          python -c "from playwright.sync_api import sync_playwright as p; q=p().start(); q.chromium.launch().close(); q.stop()" || playwright install-deps chromium
       - run: python testes/roda.py --maquina ${{ matrix.maquina }}/4 --juntos 6
       - if: always()
         uses: actions/upload-artifact@v4
