@@ -236,8 +236,10 @@ async function puxaRolagens(ini) {
     if (TV) {
       const p = out.filter(x => !x.secreta);
       if (p.length) avisoDaMesa(p[p.length - 1]);
-    } else if (out.length && view !== 'sessao') avisoDaMesa(out[out.length - 1]);
+    } else if (view === 'sessao') chegouRolagem(out);
+    else if (out.length) avisoDaMesa(out[out.length - 1]);
   }
+  desenhaConversaNoMapa();
   if (view === 'sessao') desenhaMesa(true);
 }
 const PV_REGISTRADO = new Map();
@@ -849,7 +851,7 @@ function desenhaMesa(soft) {
     elemento.scrollTop = elemento.scrollHeight;
     elemento.dataset.ini = '1';
   }
-  mesaNaoLidas = 0;
+  if (vendoAConversa()) mesaNaoLidas = 0;
 }
 
 /* ---------- almanaque de regras ---------- */

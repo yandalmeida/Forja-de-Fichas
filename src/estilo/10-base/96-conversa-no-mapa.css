@@ -1,0 +1,34 @@
+/* ---- conversa e rolagens dentro do mapa (src/mod/mesa/116-conversa-no-mapa.js) ---- */
+.cvn{position:absolute;right:4px;top:2px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;font-style:normal;font-weight:800;line-height:1;text-shadow:none}
+#mpAvisos{position:absolute;z-index:4;left:84px;bottom:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:min(360px,calc(100% - 180px));pointer-events:none}
+.mpaviso{pointer-events:auto;max-width:100%;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--sup);border-radius:10px;background:var(--panel);color:var(--ink);box-shadow:var(--sombra2);font:inherit;font-size:14px;text-align:left;overflow-wrap:anywhere;cursor:pointer;animation:mpavisoEntra .2s ease-out}
+.mpaviso .tot{margin-left:8px;font-size:18px}
+:is(.mpaviso,.cvi) .tot.crit{color:var(--gold)}:is(.mpaviso,.cvi) .tot.falha{color:var(--acc)}
+@keyframes mpavisoEntra{from{transform:translateY(8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mpaviso{animation:none}}
+#mpConv{position:absolute;z-index:4;left:84px;bottom:10px;width:min(340px,calc(100% - 94px))}#mpConv:empty{display:none}
+.mpstage:has(#mpConv:not(:empty)) #mpAvisos{display:none}
+.cvcard{display:flex;flex-direction:column;height:min(440px,calc(100dvh - 260px));min-height:200px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--sombra2)}
+.cvtopo{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 10px;border-bottom:1px solid var(--line)}
+.cvtabs{display:flex;flex:1;gap:4px}.cvtabs button{flex:1;min-height:36px;padding:0 6px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.cvtabs button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.cvtabs button.on{border-color:var(--acc);color:var(--acc)}.cvtabs button:focus-visible{outline:2px solid var(--acc)}
+.cvlista{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:10px}
+.cvlista>.mute{margin:auto;font-size:14px;text-align:center}
+.cvi{font-size:14px;overflow-wrap:anywhere}.cvq{display:flex;gap:6px;align-items:baseline;font-size:13px}.cvq time{margin-left:auto;color:var(--mute);font-size:12px}.cvi.eu .cvq b{color:var(--sup)}
+.cvi.priv{padding-left:8px;border-left:3px solid var(--gold)}
+.cvi.rol{padding:6px 10px;border:1px solid var(--line);border-radius:10px}.cvr{display:flex;gap:10px;align-items:center;justify-content:space-between}.cvr small{display:block;color:var(--mute);font-size:12px}.cvr .tot{font-size:20px}
+.cvpe{padding:0 10px 10px;border-top:1px solid var(--line)}.cvpe .chatf input{min-width:0}
+#mapaWrap.mpcheio .cvcard,#mapaWrap.mpcheio .mpaviso{background:rgb(20 16 14/.86);color:#fff;border-color:rgb(255 255 255/.55)}#mapaWrap.mpcheio :is(.cvi,.cvcard) :is(small,time,.mute){color:rgb(255 255 255/.8)!important}
+#mapaWrap :is(#mpConv,#mpAvisos){transition:opacity .15s}#mapaWrap.mexendo :is(#mpConv,#mpAvisos){opacity:.25}
+/* quem está escolhendo vários tokens usa o pé do mapa: a barra dos escolhidos passa para o lado da conversa */
+@media (min-width:601px){.mpstage:has(#mpConv:not(:empty)) #mpMselBox{left:434px}}
+@media (max-width:600px){
+  /* a conversa é mais uma gaveta do pé do mapa; os avisos ficam acima da barra do combate */
+  .mprail:not(.aberta)>[data-a=mpconversa]{display:inline-flex!important}
+  .mprail.aberta .cvn{position:static;margin-left:auto}
+  #mpConv{left:8px;right:8px;bottom:8px;width:auto;z-index:8}.cvcard{height:min(440px,58dvh);border-radius:18px}
+  .mpstage:has(#mpConv:not(:empty)) :is(#mpIni,#mapaSel){display:none!important}
+  body:has(#mpConv:not(:empty)) .fab{display:none}
+  .cvtabs button{min-height:40px}
+  #mpAvisos{left:10px;right:84px;bottom:64px;max-width:none}
+  .mpstage:has(.mpov:not(.min):not([hidden])) #mpAvisos,.mpstage:has(>#mapaSel>*) #mpAvisos{top:68px;bottom:auto;left:66px;right:10px}
+}

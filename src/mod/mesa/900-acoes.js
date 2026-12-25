@@ -984,6 +984,13 @@ Object.assign(act, {
   mpfit() {
     enquadraMapa();
   },
+  mpconversa() {
+    abreOuFechaConversa();
+  },
+  mpconvfiltro(botao) {
+    MAPA.convFiltro = botao.dataset.v;
+    redesenhaConversaNoMapa();
+  },
   mprail() {
     MAPA.railAb = !MAPA.railAb;
     desenhaBarraDaMesa();

@@ -809,14 +809,10 @@ async function puxaChat(ini) {
   mensagensDaMesa = mensagensDaMesa.slice(-150);
   if (!ini) {
     const out = lista.filter(x => x.user_id !== usuarioLogado.id);
-    if (out.length && view !== 'sessao' && !chatAberto) {
+    if (view === 'sessao') chegouMensagem(out);
+    else if (out.length && !chatAberto) {
       mesaNaoLidas += out.length;
-      const m = out[out.length - 1];
-      const el = elementoDoAviso();
-      el.innerHTML = `💬 <b>${esc(m.nick || 'Jogador')}</b>${m.para ? ' (privada)' : ''}: ${esc(String(m.texto).slice(0, 140))}`;
-      el.className = 'show';
-      clearTimeout(el._t);
-      el._t = setTimeout(() => (el.className = ''), 6000);
+      avisoRapido(resumoDaMensagem(out[out.length - 1]), 6000);
     }
   }
   desenhaChat();
@@ -891,6 +887,7 @@ function desenhaChat() {
       el.dataset.ini = '1';
     }
   });
+  desenhaConversaNoMapa();
   desenhaBotaoDaMesa();
 }
 async function chatEnvia(txt, para) {

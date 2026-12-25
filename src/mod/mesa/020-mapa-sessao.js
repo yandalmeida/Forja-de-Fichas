@@ -583,7 +583,7 @@ function mapaAbaHTML() {
     `<div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div>` +
     `<div class="mpov${MAPA.iniAb ? '' : ' min'}"` +
     ` id="mpIni"${MAPA.iniAb || iniciativaAberta() ? '' : ' hidden'}>${iniciativaHTML()}</div></div>` +
-    `<div id="mapaSel"></div></div></div>`
+    `<div id="mapaSel"></div><div id="mpAvisos" role="status" aria-live="polite">${avisosNoMapaHTML()}</div><div id="mpConv">${conversaNoMapaHTML()}</div></div></div>`
   );
 }
 function mapaGrupos() {
@@ -677,8 +677,10 @@ function mapaBarHTML() {
       ? `<button class="mpt${FICHA_RAPIDA.ab ? ' on' : ''}" data-a="mpficha" data-tip="Minha ficha" aria-label="Minha ficha"` +
         ` aria-pressed="${FICHA_RAPIDA.ab}"><span class="ic">🧾</span><span class="nm">Ficha</span></button>` +
         `<button class="mpt${FICHA_RAPIDA.ab && abaDaFicha === 'notas' ? ' on' : ''}" data-a="mpnotas" data-tip="Anotações"` +
-        ` aria-label="Anotações"><span class="ic">📝</span><span class="nm">Notas</span></button><hr>`
+        ` aria-label="Anotações"><span class="ic">📝</span><span class="nm">Notas</span></button>`
       : '') +
+    botaoDaConversaHTML() +
+    '<hr>' +
     `<button class="mpt" data-a="almabre" data-tip="Regras do jogo" aria-label="Regras do jogo">` +
     `<span class="ic">📖</span><span class="nm">Regras</span></button>` +
     (SESSAO.souMestre
