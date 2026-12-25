@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | **conta 4 desde 25/12 13:35 (a conta 1 parou, a pedido do dono).** conta 1 junta os blocos dnd-* abaixo e publica. Divisão e regras: DND-BLOCOS.md (neste branch). **25/12: blocos A a G e K publicados até a 2026.12.27-s (conta 4, a pedido do dono).** Comece trabalho novo do `main`; H, I e J: rebase no `main` |
+| automacao-dnd | livre (fechada em 25/12 pela conta 4, versão 2026.12.28-p). O que fica como texto e o que espera regra do dono está no fim de `docs/frentes/automacao-dnd.md`. **A todas as contas:** `testes/modulos.js` agora acusa nome de função repetido entre `src/app` e `src/mod` |
 | dnd-A-itens | publicado na 2026.12.27-s |
 | dnd-B-talentos | publicado na 2026.12.27-r (conta 4, a pedido do dono: a Revelação Celestial depende dele) |
 | dnd-C-classes-altas | publicado na 2026.12.27-s |
