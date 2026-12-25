@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Mesa: mapa maior, mira e troca de cena",
+ "novo": [
+  "Ao trocar de cena, o mestre escolhe quem vai junto (personagens, todos, alguns ou nenhum) e onde eles aparecem, até tocando no mapa",
+  "Toque na arma e depois no inimigo: o mapa destaca quem está no alcance",
+  "Magias no painel de Combate, sem abrir a ficha",
+  "Uma gota vermelha marca quem está com metade dos PV ou menos (o mestre pode esconder dos jogadores)"
+ ],
+ "melhor": [
+  "O mapa ficou bem maior, e os painéis ficam transparentes enquanto você arrasta",
+  "Ferramentas do mapa com nome; no celular, botões maiores e uma lista que abre e fecha",
+  "Menu do token mais curto, que não tapa o vizinho; para o mestre, Enter aplica o dano"
+ ]
+}
