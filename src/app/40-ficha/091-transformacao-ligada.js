@@ -39,9 +39,12 @@ function gastouUso(ficha, liga, antes, agora) {
   const recurso = recursosDaFicha(ficha, calcula(ficha)).find(r => nomeDoRecurso(r) === alvoDaLigacao(liga));
   return !!recurso && (+agora.res[recurso.id] || 0) > (+antes.res[recurso.id] || 0);
 }
+/* há algo com duração para contar? Só então vale baixar o módulo dos relógios (mod/ficha/218) */
+const temRelogio = ficha =>
+  Object.keys(ficha.relogios || {}).length > 0 || (!!SESSAO && (Object.values(ficha.dmgX || {}).some(Boolean) || !!transformacaoAtiva(ficha)));
 /* chamada por salvaFicha. Desfazer uma mudança (HISTORICO_DA_FICHA.mudo) não transforma ninguém */
 function confereTransformacaoLigada(ficha) {
-  if (typeof agendaRelogios === 'function') agendaRelogios(ficha); // mod/ficha/218
+  if (temRelogio(ficha)) agendaRelogios(ficha); // mod/ficha/218
   const antes = temLigacao(ficha) && estadosVistos.get(ficha.id);
   veEstadoDaFicha(ficha);
   if (!antes || HISTORICO_DA_FICHA.mudo || soLeitura) return;

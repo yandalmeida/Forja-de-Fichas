@@ -79,7 +79,7 @@ with sync_playwright() as p:
     # ---- quedas a 0
     bate=lambda tok,v,tipo='cortante',q='null':(E(G,"danoAplica('%s',%d,'%s','Golpe',false,true,0,%s)"%(tok,v,tipo,q)),W(1100))
     ficha(P,"f.especie=Object.keys(ESPECIES).find(k=>ESPECIES[k].n==='Orc');f.classes=[{c:'guerreiro',n:5,sk:''}]",'fA');rodada();bate('tA',21);ok('Resistencia Implacavel: 1 PV',pv(P)==1,pv(P));bate('tA',9);ok('so uma vez',pv(P)==0)
-    ficha(P,"f.especie='humano';f.classes=[{c:'barbaro',n:12,sk:''}];f.dmgX={furia:true}",'fA');rodada();E(P,"window._fila=[15]");bate('tA',21,'fogo');ok('Furia Implacavel 2024: o dobro do nivel',pv(P)==24 and E(P,"minhaFicha().rx.implac")==1,(pv(P),E(P,"minhaFicha().rx")));E(P,"idDaFichaAberta='fA';act.longo()");ok('descanso longo zera a CD',not E(P,"minhaFicha().rx.implac"))
+    rodada();ficha(P,"f.especie='humano';f.classes=[{c:'barbaro',n:12,sk:''}];f.dmgX={furia:true}",'fA');E(P,"window._fila=[15]");bate('tA',21,'fogo');ok('Furia Implacavel 2024: o dobro do nivel',pv(P)==24 and E(P,"minhaFicha().rx.implac")==1,(pv(P),E(P,"minhaFicha().rx")));E(P,"idDaFichaAberta='fA';act.longo()");ok('descanso longo zera a CD',not E(P,"minhaFicha().rx.implac"))
     E(G,"(()=>{const t=MAPA.toks.get('tG');salvaDadosDoToken(t,{hp:5,mon:{...monstroVazio(),tr:[{n:'Fortitude Morta-viva',t:'x'}]}})})()");W(300);E(G,"window._fila=[18]");bate('tG',8);ok('zumbi fica com 1 PV',E(G,"+MAPA.toks.get('tG').dados.hp")==1);E(G,"window._fila=[20]");bate('tG',3,'radiante');ok('radiante derruba',E(G,"+MAPA.toks.get('tG').dados.hp")==0)
     # @parte 1
     # ---- revides
