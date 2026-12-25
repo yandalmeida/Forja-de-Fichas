@@ -38,14 +38,14 @@ CORPO='''
     hp=lambda:E(G,"MAPA.toks.get('tO').dados.hp");h0=hp();dano.first.click();W(1200);P.locator('#mpIni button:visible',has_text='Aplicar').first.click();P.wait_for_timeout(300);[G.wait_for_timeout(500) for _ in range(12) if hp()>=h0];foto(P,'ataque3');ok('o dano chega ao alvo',hp()<h0,(h0,hp()))
     ok('o mestre não vê a lista da jogadora',G.locator('#mpIni .atkb').count()==0)
     # ---- vista
-    ok('jogadora tem o botão do próprio token',P.locator('[data-a=mpmeu]').count()==1);ok('mestre sem token não tem',G.locator('[data-a=mpmeu]').count()==0)
-    E(P,"fechaJanela();MAPA.vw={x:-900,y:-900,z:.3,ok:true};aplicaVista()");P.click('[data-a=mpmeu]');W(200);x,y,l=P.evaluate(ONDE);ok('botão leva ao meu token',abs(x-.5)<.03 and abs(y-.5)<.03,(x,y))
+    ok('jogadora tem o botão do próprio token',P.locator('[data-a=mpirmeu]').count()==1);ok('mestre sem token não tem',G.locator('[data-a=mpirmeu]').count()==0)
+    E(P,"fechaJanela();MAPA.vw={x:-900,y:-900,z:.3,ok:true};aplicaVista()");P.evaluate("async()=>{await window.__ev(\\"modulo('acoes')\\")}");n0=E(P,'MAPA.toks.size');P.click('[data-a=mpirmeu]');W(200);x,y,l=P.evaluate(ONDE);ok('botão leva ao meu token',abs(x-.5)<.03 and abs(y-.5)<.03,(x,y));W(500);ok('e não cria outro token',E(P,'MAPA.toks.size')==n0,E(P,'MAPA.toks.size'));E(P,'act.mpmeu()');W(600);ok('pôr meu token com ele já no mapa também não duplica',E(P,'MAPA.toks.size')==n0)
     E(P,"MAPA.vw={x:-900,y:-900,z:2,ok:true};aplicaVista()");P.evaluate("()=>document.activeElement&&document.activeElement.blur()");P.keyboard.press('Home');W(200);x,y,l=P.evaluate(ONDE);ok('tecla Home também, sem afastar o zoom',abs(x-.5)<.03 and E(P,'MAPA.vw.z')==2,(x,y))
     for larg,alt in((1400,900),(390,800)):
         P.set_viewport_size({'width':larg,'height':alt});P.goto('http://forja.test/?u=ana&r=%d#sessao'%larg);W(3000)
         if E(P,"abaDaSessao")!='mapa':E(P,"abaDaSessao='mapa';desenhaMesa()");W(1500)
         x,y,l=P.evaluate(ONDE);foto(P,'entrada%d'%larg);ok(f'{larg}px: o mapa abre no personagem',abs(x-.5)<.06 and abs(y-.5)<.06 and l>=40,(x,y,l))
-        ok(f'{larg}px: botão do token depois de recarregar',P.locator('[data-a=mpmeu]').count()==1)
+        ok(f'{larg}px: botão do token depois de recarregar',P.locator('[data-a=mpirmeu]').count()==1)
     if not E(P,'MAPA.iniAb'):E(P,"MAPA.iniAb=true;desenhaIniciativa()")
     ok('celular: arma no painel, com área de toque de 44 px',P.locator('#mpIni .atkb').bounding_box()['height']>=44)
     W(300);x,y,l=P.evaluate(ONDE);ok('celular: abrir o painel não tapa o personagem',abs(x-.5)<.06 and abs(y-.5)<.06,(x,y))

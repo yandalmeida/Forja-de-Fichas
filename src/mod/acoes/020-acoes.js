@@ -708,6 +708,11 @@ Object.assign(act, {
   },
   async mpmeu() {
     if (!SESSAO) return;
+    // um personagem, um token: se o dele já está no mapa, só mostra onde
+    if (meuTokenNaCena()) {
+      act.mpirmeu();
+      return;
+    }
     await novoToken({ dono: usuarioLogado.id, membro: usuarioLogado.id, tam: tamanhoDoToken(minhaFicha()) });
   },
   aurarm(botao) {

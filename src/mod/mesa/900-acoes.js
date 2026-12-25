@@ -983,7 +983,7 @@ Object.assign(act, {
   mpfit() {
     enquadraMapa();
   },
-  mpmeu() {
+  mpirmeu() {
     vaiAoMeuToken();
   },
   mptela() {

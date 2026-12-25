@@ -63,7 +63,7 @@ function enquadraNoComeco() {
 }
 function mostraMeuTokenQuandoChega() {
   // a barra é desenhada antes de os tokens chegarem: o botão 🧍 entra (ou sai) agora
-  if (!!$('[data-a=mpmeu]') !== !!meuTokenNaCena()) desenhaBarraDaMesa();
+  if (!!$('[data-a=mpirmeu]') !== !!meuTokenNaCena()) desenhaBarraDaMesa();
   const provisoria = MAPA.vistaProvisoria;
   if (!provisoria || !meuTokenNaCena()) return;
   MAPA.vistaProvisoria = null;

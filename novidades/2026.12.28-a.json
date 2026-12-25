@@ -1,0 +1,7 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Correção do botão Ir ao meu token",
+ "corrigido": [
+  "O botão \"Ir ao meu token\" leva ao seu token; antes, em alguns casos, ele criava outro no mapa"
+ ]
+}

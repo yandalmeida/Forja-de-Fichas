@@ -725,7 +725,7 @@ function mapaBarHTML() {
     `" aria-label="Travar visão">${MAPA.trava ? '🔒' : '🔓'}</button>` +
     `<button class="mpt" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>` +
     `<button class="mpt" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>` +
-    (meuTokenNaCena() ? `<button class="mpt" data-a="mpmeu" aria-label="Ir ao meu token" title="Ir ao meu token (tecla Home)">🧍</button>` : '') +
+    (meuTokenNaCena() ? `<button class="mpt" data-a="mpirmeu" aria-label="Ir ao meu token" title="Ir ao meu token (tecla Home)">🧍</button>` : '') +
     `<button class="mpt" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button>` +
     `<button class="mpt" data-a="mptela" aria-label="${MAPA.cheio ? 'Sair do modo imersivo' : 'Modo imersivo'}" title="` +
     (MAPA.cheio ? 'Sair do modo imersivo (Esc)' : 'Modo imersivo: mapa em tela cheia') +

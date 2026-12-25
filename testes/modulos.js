@@ -108,6 +108,20 @@ for (const modulo of modulos().filter(m => m.temPonte)) {
   });
   console.log(`${modulo.nome}: ${lidos.length} pedaço(s), ${dono.size} nomes no window`);
 }
+/* Ações (act.nome) de todas as pastas dividem um objeto só: com o mesmo nome em dois arquivos, vale a que carregar por último.
+   Foi assim que "Ir ao meu token" passou a criar tokens (2026.12.27-y). */
+const PROVISORIAS = new Set(['cmkAbre']); // na base ela só baixa o módulo, que traz a de verdade
+const arquivosJs = pasta =>
+  fs.readdirSync(pasta, { withFileTypes: true }).flatMap(x => (x.isDirectory() ? arquivosJs(path.join(pasta, x.name)) : x.name.endsWith('.js') ? [path.join(pasta, x.name)] : []));
+const donosDasAcoes = new Map();
+for (const arquivo of [...arquivosJs(path.join(__dirname, '../src/app')), ...arquivosJs(path.join(__dirname, '../src/mod'))]) {
+  const texto = fs.readFileSync(arquivo, 'utf8');
+  const nomes = [...texto.matchAll(/^act\.([A-Za-z_]\w*) = /gm)].map(m => m[1]);
+  for (const bloco of texto.matchAll(/Object\.assign\(act, \{\n([\s\S]*?)\n\}\);/g))
+    nomes.push(...[...bloco[1].matchAll(/^ {2}(?:async )?([A-Za-z_]\w*)(?:\(|:)/gm)].map(m => m[1]));
+  for (const nome of new Set(nomes)) donosDasAcoes.set(nome, [...(donosDasAcoes.get(nome) || []), path.relative(path.join(__dirname, '..'), arquivo)]);
+}
+for (const [nome, donos] of donosDasAcoes) if (donos.length > 1 && !PROVISORIAS.has(nome)) erros.push(`a ação act.${nome} existe em ${donos.join(' e ')}: dê outro nome a uma delas`);
 erros.forEach(e => console.log('FALHA ' + e));
 console.log(erros.length ? `${erros.length} problema(s)` : 'módulos em pedaços ok');
 process.exit(erros.length ? 1 : 0);
