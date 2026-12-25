@@ -30,8 +30,13 @@ function nomesDeTopo(corpo) {
 
 /* nomes que não são funções da base do site: um nome igual num módulo com ponte taparia (ou seria tapado por) ele */
 const doSite = new Map();
+/* funções de verdade da base (as das pontes são provisórias e o módulo as troca de propósito): nome repetido num módulo trocaria a da base */
+const funcoesDaBase = new Map();
 for (const arquivo of arquivos(path.join(SRC, 'app'))) {
-  for (const [nome, tipo] of nomesDeTopo(arvore(fs.readFileSync(arquivo, 'utf8')).body)) if (tipo !== 'function') doSite.set(nome, path.relative(SRC, arquivo));
+  for (const [nome, tipo] of nomesDeTopo(arvore(fs.readFileSync(arquivo, 'utf8')).body)) {
+    if (tipo !== 'function') doSite.set(nome, path.relative(SRC, arquivo));
+    else if (!/ponte/.test(path.basename(arquivo))) funcoesDaBase.set(nome, path.relative(SRC, arquivo));
+  }
 }
 
 /* O que o código usa já no carregamento: `lidos` são os nomes fora de funções (o valor é pego na hora, mesmo que só para guardar num ouvinte);
@@ -106,6 +111,8 @@ for (const modulo of modulos().filter(m => m.temPonte)) {
       if (alvo && alvo.tipo !== 'let') erros.push(`${p.nome}: troca ${identifier.name}, que não é let (linha ${p.cod.slice(0, identifier.start).split('\n').length})`);
     }
   });
+  for (const nome of dono.keys())
+    if (funcoesDaBase.has(nome)) erros.push(`${modulo.nome}: ${nome} já é uma função da base (${funcoesDaBase.get(nome)}): dê outro nome`);
   console.log(`${modulo.nome}: ${lidos.length} pedaço(s), ${dono.size} nomes no window`);
 }
 /* Ações (act.nome) de todas as pastas dividem um objeto só: com o mesmo nome em dois arquivos, vale a que carregar por último.

@@ -18,11 +18,6 @@ const FORCA_DO_PERGAMINHO = [
 const naListaDaFicha = (ficha, doLivro) => ficha.classes.some(classe => (doLivro.cl || []).includes(classe.c));
 /* Ladrão de nível alto: usa itens mágicos sem ligar para a classe (13º nas duas edições) */
 const usaItemDeOutraClasse = ficha => temSubclasse(ficha, 'ladino', 'ladrao', 13, 13);
-const maiorCirculo = contas => {
-  const espacos = contas.slots.reduce((maior, quantos, i) => (quantos > 0 ? i + 1 : maior), 0);
-  return Math.max(espacos, contas.pact ? contas.pact.lv : 0);
-};
-
 function escolheMagiaDoPergaminho(indice) {
   const ficha = fichaAberta();
   const item = ficha && ficha.itens[indice];
@@ -80,7 +75,7 @@ function conjuraDoPergaminho(indice, doLivro, tipoEscolhido, gasto) {
   if (!item || item.magia !== doLivro.n) return;
   if (+item.q > 1) item.q = +item.q - 1;
   else ficha.itens.splice(indice, 1);
-  if (doLivro.nv > maiorCirculo(contas) && !decifraPergaminho(ficha, contas, doLivro)) return salvaEDesenha(ficha);
+  if (doLivro.nv > maiorCirculo(ficha) && !decifraPergaminho(ficha, contas, doLivro)) return salvaEDesenha(ficha);
   limpaMagiasDePergaminho(ficha);
   const [cd, atk] = FORCA_DO_PERGAMINHO[doLivro.nv];
   ficha.magias.push({ nome: doLivro.n, nv: doLivro.nv, dano: '', prep: true, cls: classeQueConjura(ficha, contas), tag: 'Pergaminho', def: { cd, atk } });
