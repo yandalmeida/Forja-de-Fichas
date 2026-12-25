@@ -206,6 +206,11 @@ function ouveObjetoDoBanco(p) {
 }
 /* sinais rápidos entre as telas da mesma mesa, sem passar pelo banco */
 const SINAIS_DA_MESA = {
+  /* alguém rolou, escreveu ou mandou imagem. O aviso não leva o conteúdo: cada um busca no banco o que pode ver (rolagem secreta, mensagem privada) */
+  novo: p => {
+    const puxa = p && { rolagem: puxaRolagens, chat: puxaChat, imagem: puxaImagens }[p.t];
+    if (puxa) puxa();
+  },
   /* token andando na tela de outra pessoa */
   mv: p => {
     const token = p && MAPA.toks.get(p.id);

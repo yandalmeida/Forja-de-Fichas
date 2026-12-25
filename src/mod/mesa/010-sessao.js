@@ -180,9 +180,7 @@ async function abreMesa(id, trocarModo = true) {
     clearInterval(relogioDaMesa);
     relogioDaMesa = setInterval(() => {
       if (!SESSAO || document.hidden) return;
-      puxaRolagens();
-      puxaChat();
-      puxaImagens();
+      if (horaDePuxarNovidades()) puxaNovidadesDaMesa();
       mapaPassa();
       passaObjetosDaMesa();
       if (Date.now() - relogioDosMembros > (MAPA.rt ? 60000 : 15000)) {
@@ -196,6 +194,21 @@ async function abreMesa(id, trocarModo = true) {
     return false;
   }
 }
+/* rolagens, mensagens e imagens dos outros. Com o canal ao vivo ligado, quem manda avisa (sinal "novo", 020-mapa-sessao.js) e elas chegam na
+   hora; a consulta de tempos em tempos fica de reserva, para um aviso perdido. Sem o canal, ela é o único caminho e roda a cada 3 s */
+const RESERVA_DAS_NOVIDADES = 12000;
+let ultimaPuxada = 0;
+const horaDePuxarNovidades = () => !MAPA.rt || Date.now() - ultimaPuxada >= RESERVA_DAS_NOVIDADES;
+function puxaNovidadesDaMesa() {
+  ultimaPuxada = Date.now();
+  puxaRolagens();
+  puxaChat();
+  puxaImagens();
+}
+/* voltou para a aba: não espera a próxima volta do relógio */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && SESSAO && relogioDaMesa) puxaNovidadesDaMesa();
+});
 async function puxaRolagens(ini) {
   if (!SESSAO) return;
   const q = SUPABASE.from('sessao_rolagens').select('*').eq('sessao', SESSAO.id);
@@ -298,7 +311,10 @@ function publicaNaMesa(rolagem) {
       secreta: !!mesaSecreto
     })
   )
-    .then(() => puxaRolagens())
+    .then(() => {
+      mandaParaMesa('novo', { t: 'rolagem' });
+      return puxaRolagens();
+    })
     .catch(() => {});
 }
 function avisoDaMesa(x) {
@@ -1227,6 +1243,7 @@ async function imagemEnvia(files) {
   if ($('#si-l')) $('#si-l').value = '';
   if ($('#si-t')) $('#si-t').value = '';
   if (elemento) elemento.textContent = ok > 1 ? ok + ' imagens enviadas.' : 'Imagem enviada.';
+  mandaParaMesa('novo', { t: 'imagem' });
   await puxaImagens();
 }
 async function abreImagem(id) {

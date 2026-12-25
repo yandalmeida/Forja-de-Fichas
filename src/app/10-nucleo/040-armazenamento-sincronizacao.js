@@ -746,12 +746,20 @@ function bancoDaConta(sb, uid) {
             }
           };
           load();
-          setInterval(() => {
-            if (usuarioLogado) load();
-          }, 60000);
-          addEventListener('focus', () => {
-            if (usuarioLogado) load();
-          });
+          /* aba escondida não pergunta nada; ao voltar para ela, confere na hora */
+          let ultimaVez = Date.now();
+          const confere = () => {
+            if (!usuarioLogado || document.hidden) return;
+            ultimaVez = Date.now();
+            load();
+          };
+          const confereAoVoltar = () => {
+            // "focus" e "visibilitychange" costumam vir juntos
+            if (Date.now() - ultimaVez > 2000) confere();
+          };
+          setInterval(confere, 60000);
+          addEventListener('focus', confereAoVoltar);
+          document.addEventListener('visibilitychange', confereAoVoltar);
         }
       };
     }
