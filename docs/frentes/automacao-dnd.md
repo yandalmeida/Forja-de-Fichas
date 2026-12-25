@@ -250,3 +250,9 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
 - K · livros extras (outra conta): `40-ficha/208-livros-extras.js`, teste `livros_extras.py`.
 - Corrigido na junção: a Explosão Elemental e a Escuridão do monge da Sombra usavam o recurso `ki` (de 2014); o de 2024 é `foco`.
   O que cada bloco deixou de fora está no fim do relatório de cada um (registros de 24/12 20:00) e segue para a próxima rodada.
+- Bloco L (conferência, conta 2, branch `claude/dnd-conferencia`): `testes/dnd_conferencia.py` joga numa mesa simulada (mestre e jogadora)
+  Globo de Invulnerabilidade, Campo Antimagia, Fuga Nebulosa, Campo Protetor, Magia Potencializada e Cuidadosa, Explosão Elemental,
+  Galhos da Árvore, Vingador Implacável, poções (Velocidade, Heroísmo, Resistência) e Botas da Velocidade. Corrigido: a área do Globo e do
+  Campo Antimagia não guardava `gi`/`am` (`zonaMolde`, 20-mesa/080; o Globo num círculo maior sobe em `miraAreaDaMagia`); os dois barram
+  também dano direto e efeito sem salvaguarda (filtro em `conjuraMagia`, depois do ataque, que já tem `ataqueMagicoBarrado`);
+  `deslocamentoDe` não multiplica dois "dobra o deslocamento" (vale o maior que acelera e o maior que freia).
