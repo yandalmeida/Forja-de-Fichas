@@ -130,7 +130,7 @@ function inspiracaoDefesaOpcao(token, contas, ataque) {
 function botoesExtrasDoRecurso(ficha, recurso, restam) {
   if (soLeitura) return '';
   const desligado = restam > 0 ? '' : ' disabled';
-  if (recurso.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'vida', 2, 3))
+  if (recurso.id === 'canal_c' && (temSubclasse(ficha, 'clerigo', 'vida', 2, 3) || oficial('clerigo', 'psa_solidariedade', 2)(ficha)))
     return `<button class="btn sm" data-a="preservarvida"${desligado} title="Cura 5 × nível entre aliados feridos a até 9 m">Preservar a Vida</button>`;
   if (recurso.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'crepusculo', 2, 3))
     return (

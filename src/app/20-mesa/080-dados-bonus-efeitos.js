@@ -326,7 +326,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
   if (typeof reacoesDoWarcraft === 'function') O.push(...reacoesDoWarcraft(ficha, contas, ataque)); // 40-ficha/211
   if (typeof reacoesDaBase === 'function')
     O.push(...reacoesDaBase(ficha), ...reacoesDeSuplementos(ficha, contas, ataque, dano, tipo), ...reacoesDeItens(ficha, contas, ataque)); // 40-ficha/212 a 214
-  if (typeof reacoesDosOficiais === 'function') O.push(...reacoesDosOficiais(ficha, contas, ataque)); // 40-ficha/215
+  if (typeof reacoesDosOficiais === 'function') O.push(...reacoesDosOficiais(ficha, contas, ataque), ...reacoesDosFas(ficha, contas, ataque, dano, tipo)); // 40-ficha/215 e 216
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
   if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, ataque)); // Pedra e Tempestade do golias (40-ficha/199)
   if (typeof reacoesDasSubclasses14A === 'function') O.push(...reacoesDasSubclasses14A(ficha, contas, token, dano, tipo, ataque)); // 40-ficha/202

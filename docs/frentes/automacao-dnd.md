@@ -275,5 +275,12 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   Dragonlance. Reedições de 2024 reaproveitam a versão antiga: `ehCantante`/`cantanteDe2024` (203), `ehFantasma` (192), `forcaDoTumulo24`, `quedaDosOficiais`.
   Criaturas: `ecoDe`, `dracoDe`, `vestDe`, `reanDe` (marca no token = id do dono). Teste: `testes/livros_oficiais.py`.
   À mão: usar o dano da reação do draco, Pedra do Transmutador, ligação do teleporte à penumbra, rerrolar o d20 do Deslocamento Temporal (só avisa).
-- **Falta (aproximado):** livros de fãs (~215: Novos Arquétipos, Tal'Dorei, Runeterra/DMs Guild...), UA, classes de prestígio, ~30 magias pouco usadas,
+- **Livros de fãs (216):** Tal'Dorei, Explorando Eberron, Runeterra/DMs Guild, Planeshift, Bruxa-Rainha, Pistoleiro, UA e o que está completo dos Novos
+  Arquétipos. Teste: `testes/livros_de_fas.py` (também acusa id de botão repetido em `ACOES_DOS_LIVROS`).
+  À mão: crítico de 18 a 20 contra um alvo (Conto da Arrogância, Nimbo), Explosão Sanguínea, Elo Carmesim, Âncora Gestalt, Fúria Elemental dos Forjados,
+  Reviravolta do Destino, Arma Perfeita, tiros Perfurante e Violento, Crítico Hemorrágico. A CD do Fogo Neles não está no catálogo: usa 8 + proficiência + DES.
+- **Novos Arquétipos sem regra completa:** o catálogo (`livros6.js`) só tem um resumo de ~45 das 61 subclasses, sem dado, CD ou duração. Precisa do texto da
+  regra (com o dono) antes de automatizar. Não inventar.
+- `embrulhaAcao` só guarda bem um embrulho por ação do módulo: para `longo`, ponha a chamada dentro de `act.longo` (mod/ficha/900).
+- **Falta (aproximado):** classes de prestígio, sobras das classes de fãs (Adepto das Nove Espadas, Cozinheiro, Místico), ~30 magias pouco usadas,
   pergaminhos e os itens citados no registro de 25/12 16:50.

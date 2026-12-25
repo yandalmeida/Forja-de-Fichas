@@ -370,8 +370,8 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', '1d4', 'cortante'));
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', 'perfurante'));
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
-  // Caçador de Sangue (209) e Místico (210)
-  [...armasDoCacadorDeSangue(ficha), ...armasDoHomebrew2(ficha)].forEach(({ nome, dado, tipo, attr, flag, bonus = 0 }) =>
+  // Caçador de Sangue (209), Místico (210) e livros de fãs (216)
+  [...armasDoCacadorDeSangue(ficha), ...armasDoHomebrew2(ficha), ...armasDosFas(ficha, calcula(ficha))].forEach(({ nome, dado, tipo, attr, flag, bonus = 0 }) =>
     armas.push({ ...ataque(nome, dado, tipo, attr), flag, bonus })
   );
   return armas;

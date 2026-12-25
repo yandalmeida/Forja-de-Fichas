@@ -504,6 +504,7 @@ Object.assign(act, {
         });
         ficha.res = g;
       }
+      descarregaRunas(ficha); // Filho das Runas (mod/ficha/216)
       ficha.conc = '';
       fimDeCombateNaFicha(ficha); // Fúria, Arma Sagrada e Voto de Inimizade não passam do descanso longo
       ficha.inataOn = false;

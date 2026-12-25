@@ -333,8 +333,9 @@ function caDaForma({ ficha, m, auto, transformacao }, ca) {
   if (!fera) return ca;
   // Formas do Círculo (druida da Lua de 2024): no mínimo 13 + SAB (40-ficha/198)
   const caDaFera = typeof caDasFormasDoCirculo === 'function' ? caDasFormasDoCirculo(ficha, { m }, +fera[3] || ca) : +fera[3] || ca;
-  auto.push('Forma Selvagem (' + fera[0] + '): CA ' + caDaFera + (caDaFera !== +fera[3] ? ' (Formas do Círculo: 13 + SAB)' : ''));
-  return caDaFera;
+  const doCirculo = typeof caDaFeraDosFas === 'function' ? caDaFeraDosFas(ficha) : 0; // Forma Corrompida, Pele de Aço (40-ficha/216)
+  auto.push('Forma Selvagem (' + fera[0] + '): CA ' + (caDaFera + doCirculo) + (caDaFera !== +fera[3] ? ' (Formas do Círculo: 13 + SAB)' : ''));
+  return caDaFera + doCirculo;
 }
 
 function caNaConta(conta, vestida, caPesada) {
@@ -356,7 +357,7 @@ function caNaConta(conta, vestida, caPesada) {
   if (!semAr) ca += ft.caArm;
   if (semAr && !ficha.escudo) ca += it.caSem;
   if (armadura[2] === 'p') ca += caPesada;
-  if (typeof caDaFormaHibrida === 'function') ca += caDaFormaHibrida(ficha, armadura[2] === 'p') + caDoHomebrew2(ficha); // 40-ficha/209 e 210
+  if (typeof caDaFormaHibrida === 'function') ca += caDaFormaHibrida(ficha, armadura[2] === 'p') + caDoHomebrew2(ficha) + caDosFas(ficha); // 40-ficha/209, 210 e 216
   const tracos = tracosDe(ficha);
   if (tracos && tracos.caMais && !tracosRemovidos(ficha).some(n => /proteção integrada/i.test(n))) {
     ca += tracos.caMais;

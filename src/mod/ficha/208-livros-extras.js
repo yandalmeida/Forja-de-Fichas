@@ -207,6 +207,8 @@ function danoDosLivrosNaMagia(ficha, contas, doLivro, magia) {
   if (daSombra) return daSombra;
   const doFogo = danoDoVinculoAprimorado(ficha, doLivro); // Fogo Selvagem (213)
   if (doFogo) return doFogo;
+  const daLinhagem = danoDaLinhagem(ficha, contas, doLivro); // Linhagem Elemental (216)
+  if (daLinhagem) return daLinhagem;
   const deBardo = !magia.cls || magia.cls === 'bardo';
   return deBardo && (ehDoLivro(ficha, 'bardo', 'vrgr_espiritos', 6) || oficial('bardo', 'rv24_espiritos24', 6)(ficha)) ? '+1d6' : '';
 }
@@ -311,6 +313,7 @@ function aoLigarDanoDosLivros(id) {
    Cavaleiro Dragão Púrpura: Grito de Batalha (3º) no Retomar o Fôlego e Surto Inspirador (10º) no Surto de Ação */
 function aoUsarRecursoDosLivros(id, ficha) {
   const eu = SESSAO && ficha && meuTokenNaCena();
+  if (eu && id === 'folego') aguentaFirme(ficha, eu); // 216
   if (eu && id === 'surto') surtoDeIncentivo(ficha, eu); // 215
   if (!eu || !ehDoLivro(ficha, 'guerreiro', 'scag_purpura', 3)) return;
   const nivel = nivelNaClasse(ficha, 'guerreiro');

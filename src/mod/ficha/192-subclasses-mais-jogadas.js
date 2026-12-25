@@ -63,7 +63,7 @@ function pressagioEmOutro(valor) {
    aliados a até 9 m que estão com menos da metade dos PV, cada um até a metade. Divide do mais ferido para o menos. */
 function preservarVida() {
   const ficha = fichaAberta();
-  if (!ficha || !temSubclasse(ficha, 'clerigo', 'vida', 2, 3)) return;
+  if (!ficha || !(temSubclasse(ficha, 'clerigo', 'vida', 2, 3) || oficial('clerigo', 'psa_solidariedade', 2)(ficha))) return;
   const c = calcula(ficha);
   const canal = recursosDaFicha(ficha, c).find(r => r.id === 'canal_c');
   if (!canal || (+(ficha.res || {}).canal_c || 0) >= canal.max) return mostraAviso('Sem usos de Canalizar Divindade.');

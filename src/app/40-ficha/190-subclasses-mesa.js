@@ -15,6 +15,8 @@
 
 /* dado de Artes Marciais pelo nível de monge (2014: d4 a d10; 2024: d6 a d12) */
 function dadoArtesMarciais(ficha) {
+  const daArmaViva = typeof dadoDaArmaViva === 'function' && dadoDaArmaViva(ficha); // 40-ficha/216
+  if (daArmaViva) return daArmaViva;
   const n = nivelNaClasse(ficha, 'monge'),
     degrau = n >= 17 ? 3 : n >= 11 ? 2 : n >= 5 ? 1 : 0;
   return (ficha.sis === '2014' ? ['1d4', '1d6', '1d8', '1d10'] : ['1d6', '1d8', '1d10', '1d12'])[degrau];

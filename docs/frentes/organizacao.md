@@ -362,3 +362,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - **Falta:** cada mudança ainda sobe a ficha inteira, com a foto. Guardar a foto separada pediria mudança no banco. Porcentagem: 90,9%.
 - 25/12, tarde: 90,8% depois dos blocos H, I, J e das subclasses do Livro do Jogador (código novo já nos módulos).
 - 25/12, fim do dia: 90,8% depois das subclasses dos livros oficiais (215).
+- 25/12, noite: 90,8% depois dos livros de fãs (216).
