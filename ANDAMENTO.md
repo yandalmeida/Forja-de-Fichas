@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 1 junta os blocos dnd-* abaixo e publica. Divisão e regras: DND-BLOCOS.md (neste branch) |
+| automacao-dnd | conta 1 junta os blocos dnd-* abaixo e publica. Divisão e regras: DND-BLOCOS.md (neste branch). **25/12, conta 4:** os blocos A, C, D, E e F já estão juntados com o `main` (até a -r) em `claude/dnd-conta1-atualizado`, testes do GitHub verdes, versão 2026.12.27-s pronta, não publicado. Conta 1: continue a partir dele (contém o seu claude/dnd-conta1 inteiro) |
 | dnd-A-itens | conta 1 · claude/dnd-conta1 · 24/12 18:40 |
 | dnd-B-talentos | publicado na 2026.12.27-r (conta 4, a pedido do dono: a Revelação Celestial depende dele) |
 | dnd-C-classes-altas | conta 1 (agente) · claude/dnd-classes-altas · 24/12 18:45 |
