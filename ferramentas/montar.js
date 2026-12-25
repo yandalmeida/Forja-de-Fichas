@@ -129,6 +129,10 @@ function onde(r,pos){
 
 // grava index.html, novidades.json e versao.json na raiz (pasta dest), como o site publicado os serve
 function grava(dest=RAIZ){const r=montar(),nv=novidades();
+  // PROVA (só neste branch): os testes rodam contra o código compactado
+  const {compactaJs,compactaCss}=require('./compacta');
+  r.html=r.html.replace(/<script>([\s\S]*?)<\/script>/g,(t,c)=>c.trim()?'<script>'+compactaJs(c).replace(/abreRota\(\);?\s*\}\s*$/,'\nabreRota();\n}').replace(/\n+abreRota\(\);\n\}$/,'\nabreRota();\n}')+'\n</script>':t).replace(/<style>([\s\S]*?)<\/style>/g,(_,c)=>'<style>'+compactaCss(c)+'</style>');
+
   fs.writeFileSync(path.join(dest,'index.html'),r.html);
   fs.writeFileSync(path.join(dest,'novidades.json'),JSON.stringify(nv,null,1)+'\n');
   fs.writeFileSync(path.join(dest,'versao.json'),JSON.stringify({v:nv[0].v,t:nv[0].titulo})+'\n');
