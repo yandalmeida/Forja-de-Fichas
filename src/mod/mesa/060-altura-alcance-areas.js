@@ -439,12 +439,11 @@ function vantagemPorTracos(atacante, alvo, pt, conta) {
       // 2014: acerto contra quem está surpreso é crítico
       if (criticoDoAssassino(info.f, alvo)) conta.crit = true;
     }
-    // Agarrador (2024): vantagem contra quem você está agarrando
+    // Agarrador (2014 e 2024): vantagem contra quem você está agarrando
     if (
       alvo &&
       info.f &&
-      info.f.sis !== '2014' &&
-      temTalento(info.f, ['agarrador']) &&
+      temTalento(info.f, ['agarrador', 'agarrador14']) &&
       efeitosDoToken(alvo).some(e => (e.cond || []).includes('agarrado') && e.src === atacante.id)
     )
       conta.v.push('Agarrador');
@@ -473,6 +472,9 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemDoAtacante(atacante, alvo, conta);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
+  if (typeof desvantagemDeSubclasses14b === 'function') desvantagemDeSubclasses14b(atacante, alvo, conta); // Marca Inabalável (40-ficha/203)
+  vantagemDasClassesAltas(atacante, alvo, conta); // Caçador Preciso, Elusivo (40-ficha/201)
+  if (atacante && alvo && !conta.cob && quadradosEntre(atacante, alvo) <= 1 && canhaoDaCobertura(alvo)) conta.cob = 2; // canhão do Artilheiro (40-ficha/204)
   return conta;
 }
 /* salvaguardas e testes da criatura t */
@@ -663,6 +665,8 @@ function resolvePericiaPassiva(token, de, molde) {
       avisaNaMesa('🎭 ' + de + ': ' + esc(info.nome) + ' ' + x);
       return null;
     };
+  const outra = palavraDePoderQueFaltava(chave, token, de, novoMolde, hp); // Palavra de Poder: Dor (20-mesa/061)
+  if (outra !== undefined) return outra;
   if (chave === 'atordoar') {
     if (hp <= 150) return { c: ['atordoado'], M: novoMolde };
     return r14 ? nada('tem PV demais. Sem efeito.') : { c: [], M: so({ vel0: 1, n: 1, q: 'ini', anc: 'src' }) };

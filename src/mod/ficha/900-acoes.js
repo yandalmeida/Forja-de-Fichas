@@ -166,7 +166,8 @@ Object.assign(act, {
       a = b.dataset.v;
     rolaD20('Teste de ' + NOME_DO_ATRIBUTO[a], contas.m[a] + contas.it.chk, {
       ...comVantagem(tokenDaFichaAberta(), 'chk', a, desvantagemDaArmadura(contas, a)),
-      ...minimoDoDragao(fichaAberta(), a)
+      ...minimoDoDragao(fichaAberta(), a),
+      ...poderIndomavel(fichaAberta(), a, contas.m[a] + contas.it.chk) // 40-ficha/201
     });
   },
   svr(b) {
@@ -174,11 +175,10 @@ Object.assign(act, {
       a = b.dataset.v,
       mf = minhaFicha(),
       AB = SESSAO && mf && fichaAberta() && mf.id === fichaAberta().id ? auraMinha() : { v: 0 };
-    rolaD20(
-      'Salvaguarda de ' + NOME_DO_ATRIBUTO[a] + (AB.v ? ' (' + AB.n + ' ' + comSinal(AB.v) + ')' : ''),
-      contas.sv[a] + AB.v,
-      comVantagem(tokenDaFichaAberta(), 'sv', a, desvantagemDaArmadura(contas, a))
-    );
+    rolaD20('Salvaguarda de ' + NOME_DO_ATRIBUTO[a] + (AB.v ? ' (' + AB.n + ' ' + comSinal(AB.v) + ')' : ''), contas.sv[a] + AB.v, {
+      ...comVantagem(tokenDaFichaAberta(), 'sv', a, desvantagemDaArmadura(contas, a)),
+      ...poderIndomavel(fichaAberta(), a, contas.sv[a] + AB.v, true)
+    });
   },
   skr(botao) {
     const ficha = fichaAberta(),
@@ -190,13 +190,15 @@ Object.assign(act, {
         ...desvantagemDaArmadura(contas, sa, k === 'furt' && contas.furtDes),
         ...(contas.it.skv && contas.it.skv[k] ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
       }),
-      ...minimoDoDragao(ficha, sa)
+      ...minimoDoDragao(ficha, sa),
+      ...poderIndomavel(ficha, sa, contas.sk[k]) // 40-ficha/201
     });
   },
   ini() {
     const f = fichaAberta(),
       c = calcula(f);
     rolaD20('Iniciativa', c.ini, comVantagem(tokenDaFichaAberta(), 'ini', '', { adv: c.iniVant, ...desvantagemDaArmadura(c, f.iniA || 'des') }));
+    recuperaNaIniciativa(null); // Fúria Persistente, Metabolismo, Foco Perfeito... (40-ficha/201)
   },
   atk(botao) {
     const ficha = fichaAberta(),
@@ -404,8 +406,8 @@ Object.assign(act, {
       return;
     }
     const mv = juntaVantagem(vantagemDaEspecie(fichaAberta(), { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
-      r1 = sorteiaFace(20),
-      natural = mv ? Math[mv > 0 ? 'max' : 'min'](r1, sorteiaFace(20)) : r1;
+      r1 = d20DaFicha(fichaAberta()), // Sortudo do halfling (40-ficha/199)
+      natural = mv ? Math[mv > 0 ? 'max' : 'min'](r1, d20DaFicha(fichaAberta())) : r1;
     mudaFicha(f => {
       if (natural === 20) {
         f.pv.atual = 1;
@@ -428,7 +430,7 @@ Object.assign(act, {
       d = CLASSES[ficha.classes[i].c].d;
     const r = (tracosDe(ficha) || {}).hd ? { total: d, det: 'máximo de d' + d + ' (Cura Troll)' } : rolaExpressao('1d' + d);
     const hx = (tracosDe(ficha) || {}).hdx || 0,
-      heal = Math.max(0, r.total + contas.m.con + hx);
+      heal = curaMinimaDoDuravel(ficha, contas, Math.max(0, r.total + contas.m.con + hx)); // Durável de 2014 (40-ficha/199)
     mudaFicha(x => {
       x.hd[i] = (+x.hd[i] || 0) + 1;
       x.pv.atual = Math.min(contas.pv, x.pv.atual + heal);
@@ -507,6 +509,7 @@ Object.assign(act, {
     exaustaoAposDescansoLongo();
     liderInspirador();
     resilienciaCelestial(); // 40-ficha/198
+    descansoLongo14A(); // Bênção da Forja (40-ficha/202)
     mostraAviso('Descanso longo: PV, dados de vida, magias e recursos restaurados.');
   },
   lvl() {
@@ -640,6 +643,7 @@ Object.assign(act, {
         ganhaPvTemporario(g, valor, recurso.n);
       });
     }
+    aoUsarRecursoDosLivros(id, ficha); // Grito de Batalha (40-ficha/208)
     mostraRolagem({
       label: (ac.ic || '') + ' ' + recurso.n,
       total: ac.k === 'temp' ? '+' + valor + ' temp.' : '+' + valor,

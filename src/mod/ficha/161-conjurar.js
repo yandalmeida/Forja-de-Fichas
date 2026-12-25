@@ -22,6 +22,7 @@ function pagaMagia({ modo, lv: nivel, ficha, contas, magia }) {
   if (modo === 'slot') ficha.slots[nivel] = (+ficha.slots[nivel] || 0) + 1;
   if (comEspaco(modo) && +nivel >= 1) setTimeout(() => surtoSelvagem(ficha), 600); // Magia Selvagem (40-ficha/192)
   setTimeout(() => magiaDeGuerra(ficha, nivel), 650); // Cavaleiro Arcano (40-ficha/192)
+  if (comEspaco(modo)) setTimeout(() => aoConjurar14A(ficha, magia, nivel), 660); // Ordem, Tempestade (40-ficha/202)
   if (modo !== 'free' || +nivel >= 2) setTimeout(() => auxilioAoConjurar(fichaAberta(), magia, nivel), 700); // Auxílio (40-ficha/196)
   setTimeout(() => armaMagicaAoConjurar(fichaAberta(), magia, nivel), 720); // Arma Mágica (40-ficha/196)
   if (modo === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;
@@ -184,6 +185,7 @@ function danoDoAtaqueMagico(ficha, contas, lab, dm, tipo, token) {
 
 function ataqueDaMagia(conj, textoDoRaio) {
   const { ficha, contas, magia, d: dano, token, st, efC, efQ, efM, dm, lab } = conj;
+  if (ataqueMagicoBarrado(conj)) return; // Globo de Invulnerabilidade e Campo Antimagia (20-mesa/061)
   const bonus = bonusAtaque({ pA: danosExtras(ficha, contas).filter(o => o.mag && danoExtraLigado(ficha, o)) });
   const repulsiva = explosaoRepulsiva(ficha, magia, token);
   const tipo = (dano && dano.tipo) || '';
@@ -208,7 +210,7 @@ function ataqueDaMagia(conj, textoDoRaio) {
 function rolaCuraDaMagia({ modo, lv: nivel, ficha, contas, magia, aviso, dm, lab }) {
   try {
     // Curandeiro (2024): 1 nos dados de cura vira 2 (rola de novo, aqui como piso)
-    const rolagem = rolaExpressao(dm, false, ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0);
+    const rolagem = rolaExpressao(dm, false, curaSuprema(ficha) ? 99 : ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0); // Cura Suprema: 40-ficha/201
     const clerigo = nivelNaClasse(ficha, 'clerigo');
     const daVida = subclasseDe(ficha, 'clerigo') === 'vida' && clerigo >= (ficha.sis === '2014' ? 1 : 3) && +nivel >= 1 ? 2 + +nivel : 0;
     const total = rolagem.total + daVida;
@@ -389,6 +391,7 @@ function conjuraMagia(i, modo, nivel) {
   gastaAcaoDaMagia(conj);
   if (!deNovo) magiasResolvidasNaMesa(conj);
   const { ef, efC, efQ, efM, st, dm, lab, kind, aviso } = preparaEfeitoDaMagia(conj);
+  if (!deNovo) magiaLigaTransformacao(ficha, magia.nome); // 40-ficha/091
   if (kind === 'TEMP' && dm) return curaTemporariaDaMagia(conj);
   salvaFicha(ficha);
   fechaJanela();
@@ -396,6 +399,7 @@ function conjuraMagia(i, modo, nivel) {
   if (fechouFicha) fechaFichaRapida();
   desenhaFicha();
   const nome = (doLivro && doLivro.n) || magia.nome;
+  if (resolveMagiaQueFaltava(conj)) return; // Transferência de Vida, Palavra de Poder: Curar... (20-mesa/061)
   const lamina = LAMINAS[String(nome).toLowerCase()];
   if (lamina) return escolheLamina(ficha, contas, lamina, lab, st.ab, aviso, nome);
   // Globo de Invulnerabilidade e Campo Antimagia barram também ataque mágico e dano direto, não só salvaguarda (mod/mesa/130) · bloco L

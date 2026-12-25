@@ -1,0 +1,1 @@
+- 24/12 20:30 · conta 1 · juntou os blocos A a F e K do D&D (versão 2026.12.27-p).

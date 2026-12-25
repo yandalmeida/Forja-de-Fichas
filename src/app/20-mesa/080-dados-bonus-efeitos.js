@@ -207,8 +207,8 @@ function morteRola() {
   const t = meuTokenNaCena(),
     V = vantagemDaEspecie(ficha, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
     modo = juntaVantagem(V, modoDoD20 === 1, modoDoD20 === -1),
-    primeiro = sorteiaFace(20),
-    segundo = modo ? sorteiaFace(20) : primeiro,
+    primeiro = typeof d20DaFicha === 'function' ? d20DaFicha(ficha) : sorteiaFace(20), // Sortudo do halfling (40-ficha/199)
+    segundo = modo ? (typeof d20DaFicha === 'function' ? d20DaFicha(ficha) : sorteiaFace(20)) : primeiro,
     natural = modo > 0 ? Math.max(primeiro, segundo) : Math.min(primeiro, segundo),
     extras = rolaDadosExtras(V.dd),
     tot = natural + V.pen + extras.v;
@@ -522,6 +522,10 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
   const defesa = inspiracaoDefesaOpcao(token, contas, ataque); // 40-ficha/192
   if (defesa) O.push(defesa);
   O.push(...reacoesDaSubclasse(ficha, contas)); // Fuga Nebulosa, Campo Protetor (40-ficha/198)
+  if (typeof reacoesDosLivros === 'function') O.push(...reacoesDosLivros(ficha, contas, ataque)); // 40-ficha/208
+  if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
+  if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, ataque)); // Pedra e Tempestade do golias (40-ficha/199)
+  if (typeof reacoesDasSubclasses14A === 'function') O.push(...reacoesDasSubclasses14A(ficha, contas, token, dano, tipo, ataque)); // 40-ficha/202
   return O.filter(o => modoDaReacao(ficha, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

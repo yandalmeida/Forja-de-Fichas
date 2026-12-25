@@ -458,7 +458,19 @@ const OPORTUNIDADES_DE_DANO = {
   manobra: {},
   psiq: {},
   floreio: {},
-  sobren: { t: 1 }
+  sobren: { t: 1 },
+  // livros extras (bloco K, 40-ficha/208)
+  aasimar: { t: 1 },
+  revelacao: { t: 1 },
+  surpresa: { t: 1 },
+  angelical: { t: 1 },
+  elemfuria: { furia: 1 },
+  // subclasses de 2014, bloco B (40-ficha/203): Poder Gigante, Golpe Hábil, Corpo Astral, Emboscador Terrível, Enxame Reunido
+  gigante: { t: 1 },
+  golpehabil: { t: 1 },
+  corpoastral: { t: 1 },
+  emboscador: { t: 1 },
+  enxame: { t: 1 }
 };
 const situacaoLigada = t => !!t && regraLigada('sit') && iniciativaLigada();
 const situacaoTurno = () => {
@@ -505,6 +517,7 @@ function alvosDoFurtivo(ficha, src, alvos, van, nivelDeLadino) {
     if (vantagem > 0) return 'ataque com vantagem';
     const aliado = situacaoAliado(src, token);
     if (aliado) return nomeVisto(aliado) + ' está colado no alvo';
+    if (typeof furtivoPerspicaz === 'function' && furtivoPerspicaz(ficha)) return 'Combatente Perspicaz'; // 40-ficha/203
     return duelo(token) ? 'duelo: ninguém mais perto de você' : '';
   };
   const motivos = [...alvos].map(id => [id, motivoNoAlvo(id)]).filter(x => x[1]);
@@ -827,7 +840,8 @@ function dadosDaArma(w, ataque) {
     corpo: w.flag !== 'r',
     acui: w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(b),
     pes: p.includes('pesada') || ARMAS_PESADAS.includes(b),
-    forca: ataque.a === 'for'
+    forca: ataque.a === 'for',
+    arma: w
   };
 }
 function espacosLivres(ficha, contas) {
@@ -988,7 +1002,7 @@ const RECURSO_MAGIA = {
   telecinesia: 'sb_tele',
   'invocar fada': ['sb_ref', 'sb_fant'],
   'invocar fera': 'sb_fant',
-  escuridao: 'ki' // Artes das Sombras (monge da Sombra de 2024): 1 Foco
+  escuridao: 'foco' // Artes das Sombras (monge da Sombra de 2024): 1 Foco
 };
 /* o recurso que paga a magia grátis nesta ficha (ou null) */
 const recursoDaMagiaGratis = (f, c, nome) =>
@@ -1092,7 +1106,8 @@ function danosExtrasHTML(ficha, contas) {
 function contaDoAtaque(ficha, w, contas) {
   const fl = w.flag;
   const automatico = fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
-  const a = w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || automatico;
+  const daClasse = typeof atributoDoArtifice === 'function' ? atributoDoArtifice(ficha, w, contas, automatico) : ''; // INT do artífice (40-ficha/204)
+  const a = w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || daClasse || automatico;
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? contas.ft.duelo : 0,
     magica = typeof armaMagicaBonus === 'function' ? armaMagicaBonus(ficha, w) : 0, // magia Arma Mágica (40-ficha/196)

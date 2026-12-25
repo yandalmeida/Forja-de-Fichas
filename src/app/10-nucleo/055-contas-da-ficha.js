@@ -231,8 +231,9 @@ function armaduraNaConta({ ficha, v14, at }) {
     trEsc,
     penFD: trArm || (v14 && trEsc),
     forReq,
-    forBaixa: !!(forReq && at.for < forReq),
-    furtDes: ARMADURAS_BARULHENTAS.includes(ficha.armadura) && !swSemBarulho(ficha)
+    // Armadura de Mitral (40-ficha/197): sem exigência de Força nem desvantagem em Furtividade
+    forBaixa: !!(forReq && at.for < forReq) && !armaduraDeMitral(ficha),
+    furtDes: ARMADURAS_BARULHENTAS.includes(ficha.armadura) && !swSemBarulho(ficha) && !armaduraDeMitral(ficha)
   };
 }
 
@@ -277,6 +278,8 @@ function caDaSubclasse({ ficha, m }, ca) {
   return ca;
 }
 
+/* a ficha tem a Armadura de Mitral (o item do catálogo; itemVestido vem de 40-ficha/197, carregado depois) */
+const armaduraDeMitral = ficha => typeof itemVestido === 'function' && itemVestido(ficha, 'arm_mithral');
 function caBaseDaArmadura(armadura, des, maximoMedia) {
   const [, base, tipo] = armadura;
   if (tipo === 'n') return 10 + des;
@@ -288,6 +291,7 @@ function caBaseDaArmadura(armadura, des, maximoMedia) {
 function bonusDeCaProprios(ficha) {
   return [
     ...swCaDosModos(ficha),
+    ...(typeof caDeSubclasses14b === 'function' ? caDeSubclasses14b(ficha) : []), // Canção da Lâmina, Magia Duradoura (40-ficha/203)
     ...(ficha.caX || []).filter(x => x.on !== false && +x.v).map(x => [x.n || 'Bônus', +x.v]),
     ...(ficha.feats || []).filter(x => +x.ca && (!x.g || caracteristicaVale(ficha, x))).map(x => [x.n, +x.ca])
   ];

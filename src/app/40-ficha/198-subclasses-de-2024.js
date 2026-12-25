@@ -12,6 +12,8 @@ function danoDaSubclasseNaMagia(ficha, contas, doLivro, magia, expressao) {
   const tipos = tiposDe(doLivro.tipo || '');
   const radianteOuFogo = tipos.includes('radiante') || tipos.includes('fogo');
   if (radianteOuFogo && temSubclasse(ficha, 'bruxo', 'celestial', 6, 6) && contas.m.car > 0) total += '+' + contas.m.car;
+  total = danoDoArtificeNaMagia(ficha, contas, doLivro, magia, total); // 40-ficha/204
+  if (typeof danoDosLivrosNaMagia === 'function') total += danoDosLivrosNaMagia(ficha, contas, doLivro, magia); // 40-ficha/208
   return total;
 }
 
@@ -173,8 +175,9 @@ function explosaoElemental(tipo) {
   const ficha = fichaAberta();
   if (!ficha || !temSubclasse(ficha, 'monge', 'elementos', 99, 6)) return;
   const contas = calcula(ficha);
-  const ki = recursosDaFicha(ficha, contas).find(r => r.id === 'ki');
-  if (!ki || ki.max - (+(ficha.res || {}).ki || 0) < 2) return mostraAviso('Explosão Elemental: precisa de 2 Focos.');
+  // o Foco do monge de 2024 é o recurso 'foco' (o 'ki' é de 2014)
+  const foco = recursosDaFicha(ficha, contas).find(r => r.id === 'foco');
+  if (!foco || foco.max - (+(ficha.res || {}).foco || 0) < 2) return mostraAviso('Explosão Elemental: precisa de 2 Focos.');
   if (!tipo)
     return abreJanela(
       '<h3>Explosão Elemental</h3><p>Qual elemento?</p><div class="row">' +
@@ -187,7 +190,7 @@ function explosaoElemental(tipo) {
   if (eu && !alvos.length) return mostraAviso('Explosão Elemental: marque (🎯) as criaturas dentro da esfera de 6 m.');
   mudaFicha(f => {
     f.res = f.res || {};
-    f.res.ki = (+f.res.ki || 0) + 2;
+    f.res.foco = (+f.res.foco || 0) + 2;
   });
   const nivel = nivelNaClasse(ficha, 'monge');
   const dados = '3d' + (nivel >= 17 ? 12 : nivel >= 11 ? 10 : nivel >= 5 ? 8 : 6);
@@ -234,15 +237,19 @@ function magiaPotencializada(ficha) {
 
 /* botões destas características nos recursos (botoesExtrasDoRecurso, 40-ficha/192) */
 function botoesDaSubclasseNoRecurso(ficha, recurso, desligado) {
-  if (recurso.id === 'ki' && temSubclasse(ficha, 'monge', 'sombra', 6, 6))
+  if ((recurso.id === 'ki' || recurso.id === 'foco') && temSubclasse(ficha, 'monge', 'sombra', 6, 6))
     return `<button class="btn sm" data-a="passosombras" title="Ação bônus: teletransporte de até 18 m e vantagem no próximo ataque">Passo das Sombras</button>`;
   if (recurso.id === 'canal_p' && ficha.sis !== '2014' && temSubclasse(ficha, 'paladino', 'gloria', 3, 3))
     return `<button class="btn sm" data-a="destinspira"${desligado} title="Depois da Destruição Divina: 2d8 + nível em PV temporários para o grupo">Destruição Inspiradora</button>`;
-  if (recurso.id === 'ki' && ficha.sis !== '2014' && temSubclasse(ficha, 'monge', 'elementos', 99, 6))
+  if (recurso.id === 'foco' && ficha.sis !== '2014' && temSubclasse(ficha, 'monge', 'elementos', 99, 6))
     return `<button class="btn sm" data-a="explosaoel"${desligado} title="2 Focos: esfera de 6 m, DES ou 3 dados de Artes Marciais">Explosão Elemental</button>`;
   if (recurso.id === 'sb_zel')
     return `<button class="btn sm" data-a="presencazelosa"${desligado} title="Vantagem em ataques e salvaguardas para até 10 aliados">Usar</button>`;
-  return '';
+  return (
+    botoesDaEspecieNoRecurso(ficha, recurso, desligado) || // 40-ficha/199
+    botoesDoArtifice(ficha, recurso, desligado) || // 40-ficha/204
+    (typeof botoesDosLivrosExtras === 'function' ? botoesDosLivrosExtras(ficha, recurso, desligado) : '') // 40-ficha/208
+  );
 }
 
 Object.assign(act, {

@@ -12,6 +12,15 @@ function tipoDaArma(nome) {
 }
 const TALENTOS_DE_GOLPE = [
   { id: 'selvagem', tal: ['atacante'], n: 'Atacante Selvagem', mot: 'uma vez por turno: rola o dano duas vezes e fica com o maior' },
+  // 2014 (v14): só arma corpo a corpo; as outras entradas são só de 2024
+  {
+    id: 'selvagem14',
+    tal: ['selvagem14'],
+    corpo: true,
+    v14: true,
+    n: 'Atacante Selvagem',
+    mot: 'uma vez por turno: rola o dano duas vezes e fica com o maior'
+  },
   { id: 'esmagador', tal: ['esmagador'], tipo: 'concussão', n: 'Esmagador', mot: 'empurra o alvo 1,5 m (no crítico, ataques contra ele têm vantagem)' },
   { id: 'perfurador', tal: ['perfurador'], tipo: 'perfurante', n: 'Perfurador', mot: 'no crítico, um dado de dano a mais' },
   { id: 'retalhador', tal: ['retalhador'], tipo: 'cortante', n: 'Retalhador', mot: '−3 m de deslocamento do alvo (no crítico, desvantagem nos ataques dele)' },
@@ -23,12 +32,12 @@ const TALENTOS_DE_GOLPE = [
   { id: 'investidaemp', tal: ['investida'], corpo: true, grupo: 'investida', n: 'Investida: empurrar 3 m', mot: 'se andou 3 m em linha reta até o alvo' }
 ];
 function talentosDeGolpe(ficha, nome, src) {
-  if (ficha.sis === '2014') return [];
+  const v14 = ficha.sis === '2014';
   const tipo = tipoDaArma(nome);
   const corpo = nome.flag !== 'r';
   // opções do mesmo grupo (as duas do Mestre de Escudo, as duas da Investida) valem uma vez por turno, juntas
   const usou = x => situacaoUsou(src, x.id) || (!!x.grupo && TALENTOS_DE_GOLPE.some(y => y.grupo === x.grupo && situacaoUsou(src, y.id)));
-  const vale = x => (!x.tipo || x.tipo === tipo) && (!x.escudo || (ficha.escudo && corpo)) && (!x.corpo || corpo);
+  const vale = x => !!x.v14 === v14 && (!x.tipo || x.tipo === tipo) && (!x.escudo || (ficha.escudo && corpo)) && (!x.corpo || corpo);
   return TALENTOS_DE_GOLPE.filter(x => temTalento(ficha, x.tal) && vale(x) && modoDaOportunidade(ficha, x.id) !== 'n' && !usou(x)).map(x => ({
     id: x.id,
     n: x.n,
@@ -44,7 +53,7 @@ const dadoDaArma = expr => (String(expr || '').match(/\d*d(\d+)/) || [])[1];
 function talentoDeGolpeAplica(pendente, opcao, src) {
   if (src) situacaoMarca(src, opcao.id);
   const ate = src ? { src: src.id, n: 1, q: 'ini', anc: 'src' } : null;
-  if (opcao.id === 'selvagem') pendente.selvagem = 1;
+  if (opcao.id === 'selvagem' || opcao.id === 'selvagem14') pendente.selvagem = 1;
   if (opcao.id === 'investida') return '1d8';
   if (opcao.id === 'investidaemp' && src) pendente.alvos.forEach(id => empurra(MAPA.toks.get(id), src.id, 3));
   if (opcao.id === 'perfurador' && pendente.crit && dadoDaArma(pendente.expr)) return '1d' + dadoDaArma(pendente.expr);

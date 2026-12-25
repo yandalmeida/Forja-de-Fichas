@@ -17,7 +17,8 @@ function danosDoLadino({ ficha, v14 }, add) {
 function danosDoBarbaro({ ficha, v14 }, add) {
   const nivel = nivelNaClasse(ficha, 'barbaro');
   if (!nivel) return;
-  const bonus = nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2;
+  const base = nivel >= 16 ? 4 : nivel >= 9 ? 3 : 2;
+  const bonus = typeof danoDaFuriaDosLivros === 'function' ? danoDaFuriaDosLivros(ficha, base) : base; // Ira Sangrenta, Fúria Elemental (208)
   const subclasse = subclasseDe(ficha, 'barbaro');
   add({
     id: 'furia',
@@ -41,7 +42,14 @@ function danosDoBarbaro({ ficha, v14 }, add) {
   if (subclasse === 'fanatico' && nivel >= 3)
     add({ id: 'fanatico', n: 'Fúria Divina', e: '1d6+' + Math.floor(nivel / 2), q: 'primeiro acerto do turno em fúria · necrótico ou radiante' });
   if (!v14 && nivel >= 9)
-    add({ id: 'brutal', n: 'Golpe Brutal', e: (nivel >= 17 ? 2 : 1) + 'd10', w: W => W.forca, q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno' });
+    add({
+      id: 'brutal',
+      n: 'Golpe Brutal',
+      e: (nivel >= 17 ? 2 : 1) + 'd10',
+      w: W => W.forca,
+      q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno',
+      ...(typeof efeitosDoGolpeBrutal === 'function' ? { efx: efeitosDoGolpeBrutal(nivel) } : {})
+    }); // efeitos: 40-ficha/201
 }
 
 function danosDoPaladino({ ficha, v14, tem }, add) {
@@ -283,7 +291,9 @@ const FONTES_DE_DANO_EXTRA = [
   danosDeTalentos,
   bonusDeAtaqueDeClasse,
   bonusDeAtaqueDeDados,
-  danosCriados
+  danosCriados,
+  (conta, add) => typeof danosDosLivrosExtras === 'function' && danosDosLivrosExtras(conta, add), // bloco K (40-ficha/208)
+  (conta, add) => typeof danosDeSubclasses14b === 'function' && danosDeSubclasses14b(conta, add) // subclasses de 2014, bloco B (40-ficha/203)
 ];
 function danosExtras(ficha, contas) {
   const conta = {
@@ -309,20 +319,25 @@ function extrasDoAtaqueMagico(ficha, contas, token) {
     bruxaria: true, // "ao acertar com um ataque", nas duas edições
     marca: !v14, // 2014: só ataque com arma; 2024: qualquer ataque
     hexblade: true, // Maldição da Lâmina: rolagens de dano contra o amaldiçoado
-    genio: true // Ira do Gênio: 1×/turno, qualquer ataque
+    genio: true, // Ira do Gênio: 1×/turno, qualquer ataque
+    revelacao: true, // aasimar de 2024 (40-ficha/199)
+    aasimar: true, // aasimar de Volo (40-ficha/208)
+    angelical: true // Poder Angelical (40-ficha/208)
   };
+  const umaPorTurno = ['genio', 'revelacao', 'aasimar', 'angelical'];
   const partes = [];
   const nomes = [];
   const umaVez = []; // os que só valem 1×/turno: marcados quando o dano é rolado (rolaDanoNosAlvos, mod/nucleo)
   danosExtras(ficha, contas).forEach(dano => {
     if (!valem[dano.id]) return;
-    if (dano.id !== 'genio' && !danoExtraLigado(ficha, dano)) return;
-    if (dano.id === 'genio' && token && situacaoUsou(token, 'genio')) return; // já entrou neste turno
+    const porTurno = umaPorTurno.includes(dano.id);
+    if (!porTurno && !danoExtraLigado(ficha, dano)) return;
+    if (porTurno && token && situacaoUsou(token, dano.id)) return; // já entrou neste turno
     const contraOutro = dano.id === 'marca' && SESSAO && ficha.marcaAlvo && MAPA.alvos.size && ![...MAPA.alvos].includes(ficha.marcaAlvo);
     if (contraOutro) return;
     partes.push([String(dano.e), tiposDe(dano.tp || dano.q)[0] || '']);
-    nomes.push(dano.n + (dano.id === 'genio' ? ' (1×/turno)' : ''));
-    if (dano.id === 'genio') umaVez.push('genio');
+    nomes.push(dano.n + (porTurno ? ' (1×/turno)' : ''));
+    if (porTurno) umaVez.push(dano.id);
   });
   return { partes, nomes, umaVez };
 }

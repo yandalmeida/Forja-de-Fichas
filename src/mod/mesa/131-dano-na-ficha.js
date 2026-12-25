@@ -54,11 +54,12 @@ function recebePvTemporario(token, v, de) {
 
 /* o que sobra do dano depois de reduções, resistências e Proteção Arcana: { v, notas } */
 function danoQuePassa(token, ficha, contas, v, tipo) {
-  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo));
+  const doHeroi = reducaoDosLivros(ficha, tipo); // Vigor do Herói (40-ficha/208)
+  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo) + doHeroi);
   const defesas = defesasDoToken(MAPA.toks.get(token.id) || token);
   const resultado = protecaoArcanaAbsorve(ficha, contas, danoDepoisDasDefesas(defesas, tipo, Math.max(0, v - reducao)));
   const notas = resultado.txt ? [esc(resultado.txt)] : [];
-  if (reducao) notas.push(esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : 'Armadura pesada') + ' −' + reducao);
+  if (reducao) notas.push(esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : doHeroi ? 'Vigor do Herói' : 'Armadura pesada') + ' −' + reducao);
   return { v: resultado.v, notas };
 }
 
@@ -91,7 +92,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   const morte = (ficha.morte = ficha.morte || { s: 0, f: 0 });
   const cairia = antes > 0 && dano >= antes;
   const salvouDaQueda = cairia && efeitoSalva0(token); // Proteção contra a Morte e afins: fica com 1 PV
-  const queda = !salvouDaQueda && cairia && dano - antes < contas.pv ? quedaSegura(ficha, contas) : null;
+  const queda = !salvouDaQueda && cairia && dano - antes < contas.pv ? quedaSegura(ficha, contas) || forcaDoTumulo(ficha, contas, dano, critico) : null; // 40-ficha/202
   if (salvouDaQueda) efeitoSalvou(token, salvouDaQueda);
   if (queda) notas.push(esc(queda.tx));
   if (dano > 0 && !salvouDaQueda) falhasContraAMorte(morte, dano, antes, contas.pv, critico, notas);
@@ -112,7 +113,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
 
 /* CD para manter a concentração depois do dano; 0 = não precisa testar */
 function cdDaConcentracao(ficha, dano) {
-  if (!(dano > 0) || !ficha.conc || temTalento(ficha, ['de_ferro']) || concentracaoFoca(ficha)) return 0;
+  if (!(dano > 0) || !ficha.conc || temTalento(ficha, ['de_ferro']) || concentracaoFoca(ficha) || cacadorImplacavel(ficha)) return 0;
   return Math.min(ficha.sis === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
 }
 

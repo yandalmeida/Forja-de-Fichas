@@ -233,3 +233,20 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   invocações, Esmagador (tamanho à mão), Cajado do Trovão e Relâmpago. Galhos da Árvore agora puxa sozinho (`emp`/`mt: -9` no efeito;
   em `poeEfeito`, o empurrão com `vel0` não para o efeito).
 
+
+**24/12/2026 (noite) — levantamento completo e blocos.** Lista em `automacao-dnd-levantamento.md`, divisão em `automacao-dnd-blocos.md`
+(cópia do `DND-BLOCOS.md` do `coordenacao`). Juntados no `claude/dnd-conta1` (versão 2026.12.27-p):
+- A · itens (conta 1): fx de item com `desl`, `deslMin`, `voo`/`nado`/`escal` (`it.mov`, lido em `movimentoDe`), `skv` (vantagem em perícia,
+  em `act.skr`) e `iniVant`; tipo da Armadura/Anel de Resistência (`botaoDoTipoDeResistenciaHTML`, `act.itrestipo`, no `obs`); Braçadeiras
+  do Arqueiro, Marca do Gelo, Espada do Ferimento (`armaEspecialNoAcerto`), Armadura de Adamante (`criticoViraNormal`) e de Mitral
+  (`armaduraDeMitral`); poder de item `ef: 'mesa'` (Botas da Velocidade, Capa do Deslocamento) e Anel da Regeneração; magias de item à
+  vontade (custo 0) e 1×/dia (custo `'dia'`, vira `usos`); Colar de Bolas de Fogo.
+- B · talentos e espécies (agente): `40-ficha/199-talentos-e-especies.js`, teste `talentos_especies.py`.
+- C · classes de 2024 em níveis altos (agente): `40-ficha/201-classes-de-2024-altas.js`, teste `classes_altas.py`.
+- D · magias (agente): `20-mesa/061-magias-que-faltavam.js`, entradas em `EFEITO_MAGIA`/`MAGIA_DE_NOVO`, teste `magias_faltavam.py` e casos
+  novos em `magias_mesa.py`; corrigiu `efeitoMolde` (sr, scura, vel0, dk não chegavam ao token).
+- E e F · subclasses de 2014 (agentes): `40-ficha/202-subclasses-de-2014-a.js` (`temSub14a`) e `203-subclasses-de-2014-b.js` (`temSub14`,
+  confere a chave crua com o prefixo do livro), testes `subclasses14_a.py` e `subclasses14_b.py`.
+- K · livros extras (outra conta): `40-ficha/208-livros-extras.js`, teste `livros_extras.py`.
+- Corrigido na junção: a Explosão Elemental e a Escuridão do monge da Sombra usavam o recurso `ki` (de 2014); o de 2024 é `foco`.
+  O que cada bloco deixou de fora está no fim do relatório de cada um (registros de 24/12 20:00) e segue para a próxima rodada.

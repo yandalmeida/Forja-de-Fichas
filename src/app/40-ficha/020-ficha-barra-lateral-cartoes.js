@@ -136,7 +136,9 @@ function ladoDaFichaHTML(ficha, contas) {
         `<input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
         `<button class="btn sm" data-a="flhp" data-v="d" style="color:var(--acc)">Dano</button>` +
         `<button class="btn sm" data-a="flhp" data-v="c" style="color:var(--ok)">Cura</button>` +
-        `<button class="btn sm" data-a="flhp" data-v="t" title="PV temporários">Temp</button></div>`) +
+        `<button class="btn sm" data-a="flhp" data-v="t" title="PV temporários">Temp</button></div>` +
+        `<div class="fl-desc"><button class="btn sm" data-a="curto">Descanso curto</button>` +
+        `<button class="btn sm" data-a="longo">Descanso longo</button></div>`) +
     `</div>\n <div class="fl-st"><div><small>CA</small><b>${contas.ca}</b></div>` +
     `<button data-a="ini"><small>Inic.</small><b>${comSinal(contas.ini)}</b></button>` +
     `<div><small>Desl.</small><b>${mv}<i>m</i></b></div>` +
@@ -182,8 +184,7 @@ function ladoDaFichaHTML(ficha, contas) {
           .join('') +
         `<button class="btn sm ghost fl-mais" data-a="tab" data-v="combate">Abrir em Combate</button></div>`
       : '') +
-    `\n <div class="fl-desc"><button class="btn sm" data-a="curto">Descanso curto</button>` +
-    `<button class="btn sm" data-a="longo">Descanso longo</button></div>\n </aside>`
+    `\n </aside>`
   );
 }
 /* faixa no topo da ficha, igual nos três modos: "somente leitura · Voltar à sessão" (ficha de outra pessoa) ou
@@ -344,6 +345,7 @@ function abaPersonagemHTML(ficha, contas) {
     ` classe.</p></div>\n  </div>\n  <div class="grid">` +
     (especieDe(ficha).nota ? `<div class="info">Espécie: ${esc(especieDe(ficha).nota)}.</div>` : '') +
     `\n\n  <div class="row"><button class="btn" data-a="exportar">Exportar ficha</button>` +
+    `<button class="btn" data-a="exportarPdf">Exportar PDF</button>` +
     `<button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button></div></div></div>`;
   return html;
 }
@@ -840,7 +842,7 @@ function abaCombateHTML(ficha, contas) {
     `<div><label>Dados de vida</label><div class="grid" style="gap:6px">${hds}</div></div>\n  <div class="row">` +
     `<button class="btn" data-a="curto">Descanso curto</button>` +
     `<button class="btn" data-a="longo">Descanso longo</button></div>` +
-    `</div>\n  ${recursosHTML(ficha, contas)}\n  ${formaHTML(ficha, contas)}\n  ${transformacaoHTML(ficha, contas)}\n ` +
+    `</div>\n  ${recursosHTML(ficha, contas)}${acoesDosLivrosHTML(ficha)}\n  ${formaHTML(ficha, contas)}\n  ${transformacaoHTML(ficha, contas)}\n ` +
     ` ${petiscoHTML(ficha, contas)}\n  ${masmorraHTML(ficha, contas)}\n  ${defesaEspecieHTML(ficha)}\n  <div class="card">` +
     `<h3>Defesa</h3><div class="mini"><div><label for="f-ar">Armadura vestida</label><select id="f-ar" data-defsel="arm">` +
     `<option value="">Nenhuma</option>` +
@@ -1071,6 +1073,10 @@ function desenhaFicha() {
   }
   aplicaTema(ficha);
   sincronizaLaminasPsiquicas(ficha); // Lâmina da Alma (40-ficha/198)
+  sincronizaArmasDaArmadura(ficha); // Armeiro (40-ficha/204)
+  sincronizaArmasDosLivros(ficha); // espinhos, garras e mordidas (40-ficha/208)
+  sincronizaRaioSolar(ficha); // Raio Solar Radiante (40-ficha/203)
+  if (typeof sincronizaArmasDaBesta === 'function') sincronizaArmasDaBesta(ficha); // Forma da Besta (40-ficha/202)
   const contas = calcula(ficha);
   if (ficha.pv.atual > contas.pv) ficha.pv.atual = contas.pv;
   if (!HISTORICO_DA_FICHA.u[ficha.id] || Date.now() - ultimaEdicao > 1500) HISTORICO_DA_FICHA.u[ficha.id] = retratoDaFicha(ficha);

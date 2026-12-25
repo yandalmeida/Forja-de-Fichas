@@ -408,7 +408,11 @@ function metaGasta(ficha, nv) {
     R_ = recursosDaFicha(ficha, c).find(x => x.id === 'pontos'),
     liv = R_ ? R_.max - (+(ficha.res || {}).pontos || 0) : 0,
     lista = [...escolhidas],
-    tot = lista.reduce((a, k) => a + META_CUSTO(k, ficha, nv), 0);
+    tot = apoteoseArcana(
+      ficha,
+      lista.map(k => META_CUSTO(k, ficha, nv)),
+      lista.reduce((a, k) => a + META_CUSTO(k, ficha, nv), 0)
+    ); // Apoteose Arcana: 40-ficha/201
   if (tot > liv) {
     avisaNaMesa('Pontos de Feitiçaria insuficientes para ' + lista.map(k => METAL().find(x => x[0] === k)[1]).join(' + ') + ' (' + tot + ' de ' + liv + ').');
     return false;

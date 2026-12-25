@@ -112,6 +112,13 @@ with sync_playwright() as p:
       f.magias=(f.magias||[]).filter(m=>m.tag!=='item');magiasDosItens(f);const m=n=>f.magias.find(x=>x.nome===n&&x.tag==='item');
       return JSON.stringify([custoDaCarga(m('Detectar Pensamentos')),m('Detectar Pensamentos').def.cd,m('Sugestão').usos,m('Porta Dimensional').usos.max])})()""")
     ok('Elmo da Telepatia (à vontade + 1×/dia com CD 13) e Capa do Saltimbanco (1×/dia)', r[0] == 0 and r[1] == 13 and r[2] == {'max': 1, 'u': 0, 'r': 'longo'} and r[3] == 1, r)
+    r = J("""(()=>{const f=fichaAberta();f.itens=[];const a={furtDes:true,forBaixa:!armaduraDeMitral(f)};
+      f.itens=[{k:'m_arm_mithral',n:'Armadura de Mitral',q:1}];const b={furtDes:!armaduraDeMitral(f),forBaixa:!armaduraDeMitral(f)};
+      const ped=[];const g=pedeCondicoes;pedeCondicoes=(ids,c,n,m)=>ped.push([ids,n,m.per&&m.per.e]);
+      armaEspecialNoAcerto({nome:'Espada do Ferimento (Espada longa)',dado:'1d8'},{id:'EU'},['O1']);pedeCondicoes=g;
+      return JSON.stringify([a.furtDes,a.forBaixa,b.furtDes,b.forBaixa,ped])})()""")
+    ok('Armadura de Mitral: sem desvantagem em Furtividade nem exigência de Força', r[0] and r[1] and not r[2] and not r[3], r)
+    ok('Espada do Ferimento: o acerto abre uma ferida de 1d4 necrótico por turno', r[4] == [[['O1'], 'Ferida da Espada do Ferimento', '1d4']], r)
     g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()

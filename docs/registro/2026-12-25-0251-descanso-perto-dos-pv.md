@@ -1,0 +1,2 @@
+Conta 5: na barra lateral da ficha, os descansos foram do fim da lista de recursos para o cartão de Pontos de Vida (`ladoDaFichaHTML`, 40-ficha/020).
+Publicado junto com o bloco G (Artífice), a pedido do dono, direto do `main`, sem os blocos A a F. `it.desl` e `it.skv` (10-nucleo/055 e `skr`) são as mesmas linhas do `claude/dnd-conta1`: ao juntar, fique com as de lá. `sobraDoRecurso` do bloco F não é usada aqui (`sobraNoArtifice`).

@@ -47,6 +47,7 @@ function cobertura(atacante, alvo, soPar) {
     )
       pa = 2;
   }
+  if (!soPar && pa < 2 && canhaoDaCobertura(alvo)) pa = 2; // canhão do Artilheiro (40-ficha/204)
   return pa;
 }
 /* completa o resultado de vantagemNoAtaque com alcance, inimigo colado e cobertura */

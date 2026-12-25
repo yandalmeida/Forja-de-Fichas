@@ -608,6 +608,7 @@ Object.assign(act, {
         salvaFicha(ficha);
         if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
         investidaArcana(ficha); // Cavaleiro Arcano (40-ficha/192)
+        aoUsarRecursoDosLivros('surto', ficha); // Dragão Púrpura (40-ficha/208)
       }
     }
     gravaEconomia(token, { acx: (+economia.acx || 0) + 1 });

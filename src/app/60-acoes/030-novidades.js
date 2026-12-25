@@ -322,7 +322,7 @@ const REGRAS_DOS_CAMPOS = [
     quando: campo => campo.dataset.tfe !== undefined && transformacaoEditada,
     muda(campo, commit) {
       transformacaoEditada[campo.dataset.tfe] = campo.value;
-      if (commit && campo.tagName === 'SELECT' && campo.dataset.tfe === 'caM') desenhaEditorDeTransformacao();
+      if (commit && campo.tagName === 'SELECT' && ['caM', 'liga'].includes(campo.dataset.tfe)) desenhaEditorDeTransformacao();
     }
   },
   {

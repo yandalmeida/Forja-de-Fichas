@@ -91,6 +91,7 @@ const FERAS_DA_FURIA = {
   urso: { n: 'Urso', t: 'Resistência a todo dano, menos energia, necrótico, psíquico e radiante (já entra nas suas defesas).' }
 };
 function aoEntrarEmFuria() {
+  if (typeof aoEntrarEmFuria14A === 'function') aoEntrarEmFuria14A(); // subclasses de 2014 (40-ficha/202)
   const ficha = fichaAberta();
   if (!ficha || ficha.sis === '2014' || nivelNaClasse(ficha, 'barbaro') < 3) return;
   const sub = subclasseDe(ficha, 'barbaro');

@@ -48,7 +48,9 @@ function rolaDados20(label, bonus, extra) {
   const presagio = quemRola && typeof pressagioDoToken === 'function' ? pressagioDoToken(quemRola) : null;
   if (presagio) tiraEfeito(quemRola.id, [presagio.id]);
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
-  const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, sorteiaFace(20)) : sorteiaFace(20));
+  const sorte = !presagio && typeof sorteDoHalfling === 'function' ? sorteDoHalfling(extra, src) : null; // Sortudo do halfling (40-ficha/199)
+  const d20 = () => (sorte ? sorte.rola() : sorteiaFace(20));
+  const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, d20()) : d20());
   const primeira = rola();
   const segunda = modo !== 0 || misto ? rola() : null;
   const bonusFixo = bonus + (+extra.pen || 0) + (semAlvo.pen || 0);
@@ -65,6 +67,7 @@ function rolaDados20(label, bonus, extra) {
     modo,
     misto,
     presagio,
+    sorte: sorte ? sorte.texto() : '',
     a: primeira,
     b: segunda,
     bonusFixo,
@@ -74,13 +77,14 @@ function rolaDados20(label, bonus, extra) {
   };
 }
 
-function contaDoD20Texto({ extra, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio }) {
+function contaDoD20Texto({ extra, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio, sorte }) {
   return (
     (modo ? `2d20[${a},${b}] ${modo > 0 ? 'maior' : 'menor'}` : misto ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
     (bonusFixo ? ` ${bonusFixo < 0 ? '−' : '+'}${Math.abs(bonusFixo)}` : '') +
     (dadosDeTodos.txt ? ' ' + dadosDeTodos.txt : '') +
     (extra.min ? ` (d20 mínimo ${extra.min})` : '') +
-    (presagio ? ` (${presagio.n}: o d20 vira ${a})` : '')
+    (presagio ? ` (${presagio.n}: o d20 vira ${a})` : '') +
+    (sorte ? ` (${sorte})` : '')
   );
 }
 
@@ -142,6 +146,8 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
     pedeCondicoes(acertos, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
   }
   if (extra.oa && src && acertos.length && typeof vingadorImplacavel === 'function') vingadorImplacavel(src, acertos); // 40-ficha/192
+  if (typeof aoAtacarSubclasses14b === 'function') aoAtacarSubclasses14b(extra, src, alvos, acertos); // Marca Inabalável, Manter a Linha (40-ficha/203)
+  if (src && typeof ataquesEstudados === 'function') ataquesEstudados(src, alvos, acertos); // 40-ficha/201
 }
 
 /* o que vem com o acerto, depois da janela de reação; fora: quem escapou com a reação (Escudo Arcano...) */
@@ -215,6 +221,7 @@ function ofereceVirarOErro(rolagem, after, ficha, ataque) {
       after: depois
     });
   };
+  if (typeof novaChanceNoErro === 'function' && novaChanceNoErro(ficha, rolagem, ataque.ATQ[alvo.id], refaz)) return; // 40-ficha/203
   setTimeout(() => situacaoErro(ficha, extra.sitW, src, alvo, ca - total, refaz), 500);
 }
 
@@ -250,6 +257,9 @@ function ataqueNosAlvos(rolagem, nat) {
   if (after && ficha) after.minArma = minimoDaArma(ficha, extra.sitW); // 40-ficha/065
   // Golpe Místico (Cavaleiro Arcano): quem foi acertado com arma tem desvantagem na próxima salvaguarda contra magia dele (40-ficha/192)
   if (ficha && src && acertos.length && typeof golpeMisticoMarca === 'function') golpeMisticoMarca(ficha, src, acertos);
+  if (ficha && src && acertos.length && typeof armaEspecialNoAcerto === 'function') armaEspecialNoAcerto(extra.sitW, src, acertos); // 40-ficha/197
+  if (ficha && src && typeof acertoComArma14A === 'function') acertoComArma14A(ficha, src, acertos, extra); // subclasses de 2014 (40-ficha/202)
+  if (ficha && src && typeof armaduraAcertou === 'function') armaduraAcertou(ficha, src, acertos, extra.sitW); // Armeiro (40-ficha/204)
   if (after && ficha && src) {
     if (acertos.length) poeSituacoes(after, ficha, rolagem, acertos, id => modos[alvos.findIndex(t => t.id === id)] || 0);
     else if (alvos.length === 1 && nat !== 1) ofereceVirarOErro(rolagem, after, ficha, ataque);

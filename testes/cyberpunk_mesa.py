@@ -62,6 +62,7 @@ with sync_playwright() as p:
     E(G,"danoAplica('tB',9,'','Agulha')");W(500)
     ok('dano em PNJ do mestre',E(G,"MAPA.toks.get('tB').dados.hp")==21)
     G.wait_for_timeout(3500);ok('a mesa ve os PV novos da jogadora',E(G,"infoDoToken(MAPA.toks.get('tA')).pv[0]")==23,E(G,"infoDoToken(MAPA.toks.get('tA')).pv"))
+    # @parte 1
     # ===== ficha ao lado do mapa e painel do turno =====
     E(P,"act.mpficha()");W(500)
     fr=E(P,"(document.querySelector('#fichaRapB')||{innerText:''}).innerText")
@@ -257,6 +258,7 @@ with sync_playwright() as p:
     n0=E(P,"MAPA.toks.size");E(P,"act.cpVeicToken({dataset:{v:'carro',f:'1'}})");W(900)
     ok('só um veículo da família por vez no mapa',E(P,"MAPA.toks.size")==n0)
     E(P,"fechaJanela()")
+    # @parte 2
     # NET na mesa (módulo net): ponto de acesso no mapa e regras do turno
     E(G,"(()=>{const I=objetoDaIniciativa();if(I&&I.dados.on)gravaObjeto({...I,dados:{...I.dados,on:false}})})()");W(500)
     ok('aba Mesa de Cyberpunk tem o cartão da NET',E(G,"(()=>{abaDaSessao='mesa';desenhaMesa();return !!document.querySelector('[data-a=cpNetMesa]')})()"))
@@ -444,6 +446,7 @@ with sync_playwright() as p:
     ok('arquitetura pública: os outros jogadores acompanham ao vivo','Ao vivo' in E(P,"document.querySelector('#netm').innerText"),E(P,"document.querySelector('#netm').innerText")[:200])
     P.screenshot(path=os.path.join(SAIDA,'cpr_net_publica.png'))
     E(P,"fechaJanela()");E(G,"fechaJanela()");W(300)
+    # @parte 1
     # supressão sem alvo marcado
     prep("[{n:'SMG',tp:'smg',dano:'2d6',base:12,cdt:1,cap:30,mun:30,tags:['Fogo de supressão']}]")
     E(G,"fechaJanela();MAPA.alvos=new Set();act.cpatq()");G.wait_for_timeout(300);E(G,"$('#cpq-m').value='sup';act.cpAtqVai(document.querySelector('[data-a=cpAtqVai]'))");G.wait_for_timeout(500)
