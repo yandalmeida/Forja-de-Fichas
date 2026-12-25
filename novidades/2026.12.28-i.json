@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Personagem gestalt",
+ "novo": [
+  "Regra gestalt: suba em duas classes ao mesmo tempo. Ligue em Personagem, na ficha, ou já ao criar o personagem",
+  "Subir de nível em gestalt: um nível em cada classe, com o maior dado de vida e o aumento de atributo contado uma vez"
+ ],
+ "melhor": [
+  "Importar PDF reconhece fichas gestalt (Guerreiro 5 // Mago 5), até com multiclasse em um dos lados, e confere os espaços de magia"
+ ],
+ "corrigido": [
+  "Fichas com classes em paralelo recebiam espaços de magia do dobro do nível"
+ ]
+}
