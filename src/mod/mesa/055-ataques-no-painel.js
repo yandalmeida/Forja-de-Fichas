@@ -51,9 +51,17 @@ function miraEscolhe(id) {
   ataca(indice);
   return true;
 }
-document.addEventListener('keydown', evento => {
-  if (evento.key === 'Escape') encerraMira();
-});
+/* na captura e sem passar adiante: o mesmo Esc não pode também sair do modo imersivo */
+document.addEventListener(
+  'keydown',
+  evento => {
+    if (evento.key !== 'Escape' || !MAPA.mira) return;
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+    encerraMira();
+  },
+  true
+);
 
 /* ---- armas ---- */
 function ataca(indice) {

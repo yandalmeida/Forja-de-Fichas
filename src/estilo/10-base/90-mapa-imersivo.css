@@ -84,6 +84,7 @@ body.tv{background:#000;overflow:hidden;padding:0}body.tv>*:not(main):not(#sesAv
 .atkb{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer}
 .atkb b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atkb span{grid-row:1/3;grid-column:2;font-size:16px;font-weight:800;color:var(--acc)}.atkb small{font-size:12px;color:var(--mute)}
 .atkb:hover{border-color:var(--acc)}.atkb.on{border-color:#f5c542;box-shadow:inset 0 0 0 1px #f5c542}.atkb em{display:block;font-style:normal;color:var(--gold)}
+#mapaWrap.mpcheio .atkb{background:rgb(20 16 14/.82);border-color:rgb(255 255 255/.55);color:#fff}#mapaWrap.mpcheio .atkb :is(span,em){color:#f5c542}#mapaWrap.mpcheio .atkb small{color:rgb(255 255 255/.85)}#mapaWrap.mpcheio .atkb.on{border-color:#f5c542}
 .atkt.mirando{align-items:center;justify-content:space-between}.atkm{min-height:44px;justify-content:center}
 /* mira: quem a arma alcança pulsa; o resto apaga */
 .tok.miraSim .tkr{outline:3px solid #f5c542;outline-offset:3px;animation:miraPulsa 1.1s ease-in-out infinite}.tok.miraNao{opacity:.4}

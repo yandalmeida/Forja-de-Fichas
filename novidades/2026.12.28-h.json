@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Mesa: revisão geral",
+ "corrigido": [
+  "A tela da TV abre sempre; antes, às vezes ficava vazia",
+  "No celular, o topo do site volta ao sair da mesa",
+  "O menu do token não cobre mais as ferramentas do mapa",
+  "Em telas baixas, todas as ferramentas do mapa cabem",
+  "Esc cancela a mira sem sair do modo imersivo"
+ ],
+ "melhor": [
+  "Janelas médias e modo imersivo mais arrumados"
+ ]
+}

@@ -114,19 +114,29 @@ function paineisTransparentes(liga) {
   const mesa = $('#mapaWrap');
   if (mesa) mesa.classList.toggle('mexendo', liga);
 }
-/* O cartão abre do lado do token que tapa menos gente (empate: à direita). Devolve o x, ou undefined se não couber de lado nenhum */
+/* O cartão abre do lado do token que tapa menos (empate: à direita). Tapar as ferramentas ou o zoom pesa mais que tapar um token.
+   Devolve o x, ou undefined se não couber de lado nenhum */
+const PESO_DOS_CONTROLES = 5;
 function ladoLivreDoCartao(token, x, y, folga, cartao, limite, margem) {
   const largura = cartao.offsetWidth;
   const altura = cartao.offsetHeight;
   const palco = $('.mpstage').getBoundingClientRect();
-  const lados = [x + folga, x - folga - largura].filter(esquerda => esquerda >= margem && esquerda + largura <= limite);
-  const outros = [...document.querySelectorAll('#mapaToks .tok')].filter(el => !token || el.dataset.tok !== token.id).map(el => el.getBoundingClientRect());
   const topo = Math.max(margem, Math.min(palco.height - altura - margem, y - altura / 2));
-  const tapados = esquerda =>
-    outros.filter(
-      r => r.right - palco.left > esquerda && r.left - palco.left < esquerda + largura && r.bottom - palco.top > topo && r.top - palco.top < topo + altura
+  const caixas = seletor => [...document.querySelectorAll(seletor)].filter(el => !token || el.dataset.tok !== token.id).map(el => el.getBoundingClientRect());
+  const tokens = caixas('#mapaToks .tok');
+  const controles = caixas('.mpstage .mprail,.mpstage .mpdock .grp');
+  const tapados = (lista, esquerda) =>
+    lista.filter(
+      r =>
+        r.width &&
+        r.right - palco.left > esquerda &&
+        r.left - palco.left < esquerda + largura &&
+        r.bottom - palco.top > topo &&
+        r.top - palco.top < topo + altura
     ).length;
-  return lados.sort((a, b) => tapados(a) - tapados(b))[0];
+  const custo = esquerda => tapados(tokens, esquerda) + PESO_DOS_CONTROLES * tapados(controles, esquerda);
+  const lados = [x + folga, x - folga - largura].filter(esquerda => esquerda >= margem && esquerda + largura <= limite);
+  return lados.sort((a, b) => custo(a) - custo(b))[0];
 }
 
 /* No celular a barra de ferramentas fica recolhida: a ficha e este botão, que abre a lista com os nomes */
@@ -157,7 +167,8 @@ function estaMuitoFerido(info) {
   return atual > 0 && maximo > 0 && atual * 2 <= maximo;
 }
 function marcaDeFerido(el, token, info) {
-  const mostra = SESSAO.souMestre || tokenEhMeu(token) || configDoCombate().fer !== false;
+  const mestre = SESSAO.souMestre && !TV; // a TV abre na conta do mestre, mas quem olha são os jogadores
+  const mostra = mestre || (!TV && tokenEhMeu(token)) || configDoCombate().fer !== false;
   el.classList.toggle('ferido', mostra && estaMuitoFerido(info));
 }
 

@@ -180,12 +180,12 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 .sesabas{margin:14px 0 4px}
 #v-sessao.mapaAberto{max-width:none}
 #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 162px)}
-@media (min-width:900px){
+@media (min-width:1080px){
   #v-sessao.topoCurto:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,560px);gap:0 12px;align-items:center}
   #v-sessao.topoCurto>:not(.sescomp,.sesabas){grid-column:1/-1}
   #v-sessao.topoCurto :is(.sescomp,.sesabas){margin:12px 0 0}
 }
-@media (max-width:899px){#v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 220px)}}
+@media (max-width:1079px){#v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 220px)}}
 /* o dado flutuante fica no canto do mapa: o pé do painel de combate deixa o lugar dele */
 @media (min-width:601px){#v-sessao.topoCurto .mpov:not(.min) .inipe{padding-right:72px}}
 /* com a ficha aberta ao lado não sobra largura para o topo em uma linha */

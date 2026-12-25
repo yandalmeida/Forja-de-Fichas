@@ -17,15 +17,20 @@ function adiantaPedacos(nome) {
     document.head.appendChild(link);
   }
 }
+/* Um módulo usa, ao carregar, nomes de todas as pastas do site. Pedido cedo demais (a tela da TV pede a mesa logo de saída), ele podia rodar
+   antes da última pasta e quebrar: o download começa na hora, mas a execução espera o site terminar de carregar. */
+const siteCarregado = new Promise(pronto => aoIniciar(pronto));
 function modulo(nome) {
   if (!modulosPedidos[nome]) adiantaPedacos(nome);
   return (
     modulosPedidos[nome] ||
-    (modulosPedidos[nome] = import('mod/' + nome).catch(e => {
-      delete modulosPedidos[nome];
-      // página aberta desde antes de uma publicação: o arquivo desta versão não existe mais no site
-      if (typeof verFaltouArquivo === 'function') verFaltouArquivo();
-      throw e;
-    }))
+    (modulosPedidos[nome] = siteCarregado
+      .then(() => import('mod/' + nome))
+      .catch(e => {
+        delete modulosPedidos[nome];
+        // página aberta desde antes de uma publicação: o arquivo desta versão não existe mais no site
+        if (typeof verFaltouArquivo === 'function') verFaltouArquivo();
+        throw e;
+      }))
   );
 }

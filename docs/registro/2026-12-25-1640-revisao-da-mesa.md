@@ -1,0 +1,1 @@
+25/12/2026, conta 3: revisão da mesa contra a versão de antes das mudanças. Oito acertos de tela e a TV que às vezes não abria (`modulo()` espera o site carregar). Detalhes em `docs/frentes/mesa.md`; teste em `testes/mesa_telas.py`.

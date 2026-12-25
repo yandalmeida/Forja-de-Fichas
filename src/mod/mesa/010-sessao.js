@@ -808,6 +808,7 @@ function desenhaMesa(soft) {
     `<a class="btn sm ghost" href="#sessoes">← Sessões</a><h2 style="margin:0">Sessão</h2></div>`;
   if (!SESSAO || !SUPABASE || !usuarioLogado) {
     $('#v-sessoes').innerHTML = '';
+    el.classList.remove('mapaAberto', 'topoCurto'); // saiu da mesa: sem isto o topo do site seguia escondido no celular
     mesaListaEm(el);
     return;
   }

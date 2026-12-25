@@ -922,6 +922,7 @@ function desenhaMapa() {
   desenhaMapaRegua();
   if (!MAPA.vw.ok) enquadraNoComeco();
   else aplicaVista();
+  desenhaChegada(); // ao voltar para a aba do mapa, a faixa volta junto com o toque que ela pede
   const d = $('#mpDica');
   if (d) {
     d.textContent = !MAPA.meta
