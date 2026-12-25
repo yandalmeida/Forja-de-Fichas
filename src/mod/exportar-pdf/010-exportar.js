@@ -5,7 +5,6 @@
    2) fichaPdfGera abre o modelo, preenche os campos e devolve os bytes do PDF
    3) baixaFichaPdf entrega o arquivo para baixar (ou mostra o erro na tela) */
 
-const FICHA_PDF_MODELO = 'modelos/ficha5e.pdf';
 const SIGLA_ATRIBUTO = { for: 'FOR', des: 'DES', con: 'CON', int: 'INT', sab: 'SAB', car: 'CAR' };
 
 // atributo, campo do valor, campo do modificador (os espaços no fim são do próprio modelo)
@@ -124,13 +123,23 @@ export function fichaPdfValores(f, c) {
   return V;
 }
 
-/* Abre o modelo, preenche os campos e devolve os bytes. Os campos continuam editáveis no PDF. */
-export async function fichaPdfGera(f) {
+/* Preenche o PDF enviado pela pessoa (a ficha oficial de D&D 5e, em formulário preenchível) e devolve os bytes.
+   O site não guarda nem envia o modelo: ele fica só no aparelho de quem exporta. */
+export async function fichaPdfGera(f, arquivo) {
   const lib = await import(new URL(window.PDFLIB_URL || 'lib/pdf-lib.esm.min.js', document.baseURI).href);
-  const resposta = await fetch(new URL(window.FICHA_PDF_MODELO_URL || FICHA_PDF_MODELO, document.baseURI).href);
-  if (!resposta.ok) throw { m: 'Não encontrei o modelo da ficha em PDF. Avise o dono do site.' };
-  const doc = await lib.PDFDocument.load(await resposta.arrayBuffer(), { ignoreEncryption: true });
+  let doc;
+  try {
+    doc = await lib.PDFDocument.load(await arquivo.arrayBuffer(), { ignoreEncryption: true });
+  } catch (e) {
+    throw { m: 'Não consegui abrir esse arquivo. Envie o PDF da ficha, em formulário preenchível.' };
+  }
   const form = doc.getForm();
+  try {
+    form.getTextField('CharacterName');
+    form.getTextField('STR');
+  } catch (e) {
+    throw { m: 'Esse PDF não tem os campos da ficha de D&D 5e. Use a ficha oficial de 2014 em formulário preenchível.' };
+  }
   const V = fichaPdfValores(f, calcula(f));
   for (const [campo, valor] of Object.entries(V)) {
     try {
@@ -140,16 +149,33 @@ export async function fichaPdfGera(f) {
         form.getTextField(campo).setText(valor);
       }
     } catch (e) {
-      // campo que o modelo não tem: segue com os outros
+      // campo que este modelo não tem: segue com os outros
     }
   }
   return doc.save();
 }
 
+/* Pede o PDF da ficha oficial (que a pessoa baixou da Wizards) e exporta. */
+export function pedeModeloFichaPdf(f) {
+  abreJanela(
+    `<h3>Exportar para PDF</h3>` +
+      `<p class="mute" style="margin:0 0 10px">Envie a sua cópia da ficha oficial de D&amp;D 5e, em formulário preenchível` +
+      ` (baixada no site da Wizards of the Coast). O arquivo fica só no seu aparelho: o site não o guarda.</p>` +
+      `<input type="file" id="fp-arq" accept="application/pdf,.pdf">` +
+      `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button></div>`
+  );
+  const campo = document.getElementById('fp-arq');
+  if (campo)
+    campo.addEventListener('change', () => {
+      const arquivo = campo.files && campo.files[0];
+      if (arquivo) baixaFichaPdf(f, arquivo);
+    });
+}
+
 /* Entrega o PDF para baixar. Se algo falhar, mostra o motivo na tela em vez de travar. */
-export async function baixaFichaPdf(f) {
+export async function baixaFichaPdf(f, arquivo) {
   try {
-    const bytes = await fichaPdfGera(f);
+    const bytes = await fichaPdfGera(f, arquivo);
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = document.createElement('a');
     a.href = url;

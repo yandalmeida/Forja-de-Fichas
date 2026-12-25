@@ -40,9 +40,7 @@ const uSw=grava('sw5e',sw.js),uSwEc=grava('expandido-sw5e',swEc.js),uCpr=grava('
 const uPdf=[grava('pdf',le('lib/pdf.min.js')),grava('pdfleitor',le('lib/pdf.worker.min.js'))];
 // montador de PDF da ficha (pdf-lib): só é baixado por quem exporta a ficha em PDF
 const uPdfMontar=grava('pdfmontar',le('lib/pdf-lib.esm.min.js'));
-// modelo de ficha preenchível: só entra no site se o dono o tiver guardado (fora do git)
-const temModeloFicha=fs.existsSync(path.join(RAIZ,'modelos','ficha5e.pdf'));
-if(temModeloFicha){fs.mkdirSync(path.join(SAI,'modelos'),{recursive:true});fs.copyFileSync(path.join(RAIZ,'modelos','ficha5e.pdf'),path.join(SAI,'modelos','ficha5e.pdf'))}
+
 // dados 3D (três.js + física): só é baixado por quem rola com os dados 3D ligados
 const uD3=grava('dados3d',le('lib/dados3d.js'));
 // único código dentro da página; o navegador só aceita este, pela impressão digital na CSP

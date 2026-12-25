@@ -848,7 +848,7 @@ Object.assign(act, {
     });
   },
   exportarPdf() {
-    modulo('exportar-pdf').then(M => M.baixaFichaPdf(fichaAberta()));
+    modulo('exportar-pdf').then(M => M.pedeModeloFichaPdf(fichaAberta()));
   },
   exportar() {
     const j = JSON.stringify(fichaAberta(), null, 1);
