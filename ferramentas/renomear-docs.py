@@ -11,7 +11,7 @@ with open(sys.argv[1], encoding='utf8') as arquivo:
 nomes = re.compile(r'(?<![\w$./-])[A-Za-z_$][\w$]*')
 trocar = lambda texto: nomes.sub(lambda achado: mapa.get(achado[0], achado[0]), texto)
 
-arquivos = ['CLAUDE.md', 'src/README.md', 'docs/guia-visual.md', *glob.glob('docs/frentes/*.md')]
+arquivos = ['CLAUDE.md', 'src/README.md', 'docs/guia-visual.md', *glob.glob('docs/frentes/*.md'), *glob.glob('docs/referencia/*.md')]
 for caminho in arquivos:
     with open(caminho, encoding='utf8', newline='') as arquivo:
         antes = arquivo.read()

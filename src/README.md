@@ -55,7 +55,7 @@ mod/                 módulos de verdade (import/export), baixados só quando o 
 
 ## Módulos (`mod/<nome>/`)
 
-O caminho para modernizar o código é ir passando as pastas para módulos, de fora para dentro (veja "Modernização" no CLAUDE.md).
+O caminho para modernizar o código é ir passando as pastas para módulos, de fora para dentro (veja `docs/referencia/modernizacao.md`).
 - Um módulo é uma pasta `mod/<nome>/`; os arquivos dela são juntados em ordem, como numa pasta do app, e formam **um** módulo
   de JavaScript: modo estrito, nomes que não vazam para o resto do site, `import`/`export`.
 - O módulo **enxerga os nomes globais** do site (`act`, `fichas`, `calc`, `$`...). Pode acrescentar ações com

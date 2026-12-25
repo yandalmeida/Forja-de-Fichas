@@ -1,4 +1,4 @@
-// Mede quanto do código do site já foi modernizado (regras na seção "Modernização" do CLAUDE.md). Uso:
+// Mede quanto do código do site já foi modernizado (regras na docs/referencia/modernizacao.md). Uso:
 //   node ferramentas/modernizacao.js          mostra a porcentagem e de onde ela vem
 //   node ferramentas/modernizacao.js --curto  só a linha do total (para colar no resumo de cada atualização)
 // O número é sempre calculado do código, nunca estimado: qualquer conta que rodar no mesmo commit vê o mesmo valor.
