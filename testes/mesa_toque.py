@@ -51,7 +51,8 @@ CORPO='''
     P.locator('[data-a=castmapa]',has_text='Bola de Fogo').click();W(700);ok('conjura sem abrir a ficha',P.locator('#fichaRap.on').count()==0 and (P.locator('#modalroot h3').count()>0 or E(P,"!!MAPA.aoe")),P.locator('#modalroot').inner_text()[:100]);P.keyboard.press('Escape');E(P,"fechaJanela();MAPA.aoe=null;MAPA.magiasAb=false;desenhaIniciativa()")
     # ---- cartão do token
     limpa(G);limpa(P);tok(G,'tO').click();W(300);G.wait_for_timeout(300);foto(G,'mestre');b_=lambda g,q:g.locator(q).bounding_box()
-    ok('cartão do mestre: dano à vista, lixeira e números em Mais opções',G.locator('#mp-q').is_visible() and not G.locator('#mapaSel [data-a=mptokrm]').is_visible() and not G.locator('#mpst-hp').is_visible())
+    ok('cartão do mestre: dano e lixeira à vista, números em Mais opções',G.locator('#mp-q').is_visible() and G.locator('#mapaSel [aria-label="Remover token"]').is_visible() and not G.locator('#mpst-hp').is_visible())
+    l=b_(G,'#mapaSel .mplixo');m=b_(G,'#mapaSel .mpmais summary');ok('lixeira na linha de Mais opções, sem linha nova',abs((l['y']+l['height']/2)-(m['y']+m['height']/2))<8 and l['x']>=m['x']+m['width'],(l,m));foto(G,'lixeira');E(P,"MAPA.sel='tA';desenhaMapaTokens()");W(300);ok('jogadora: lixeira à vista no próprio token',P.locator('#mapaSel [aria-label="Remover token"]').is_visible());limpa(P)
     c=b_(G,'#mapaSel');l=b_(G,'#mapaToks [data-tok="tA"]');ok('o cartão não tapa o token vizinho',c['x']>=l['x']+l['width'] or c['x']+c['width']<=l['x'],(c,l))
     h0=hp();G.fill('#mp-q','5');G.press('#mp-q','Enter');G.wait_for_timeout(500);ok('Enter aplica o dano',hp()==h0-5,(h0,hp()))
     ok('sem marca enquanto passa da metade',not classe('tO','ferido'));E(G,"salvaDadosDoToken(MAPA.toks.get('tO'),{hp:30})");W(900);E(P,"desenhaMapaTokens()");ok('metade dos PV: marcado para todos',classe('tO','ferido') and G.locator('.tok.ferido[data-tok="tO"]').count()==1);foto(P,'ferido')
@@ -89,6 +90,7 @@ CORPO='''
             r=P.evaluate("()=>{const r=document.querySelector('#mapa').getBoundingClientRect();return[r.left,r.top,innerWidth-r.right,innerHeight-r.bottom].map(Math.round)}");ok(f'imersivo {larg}x{alt} (topo aberto: {topo}): sem corte',max(map(abs,r))<=2,r)
         foto(P,'imersivo%d'%larg)
     E(P,"MAPA.topoAb=false;mapaImersivo(false);desenhaMesa()");P.set_viewport_size({'width':1400,'height':900});W(700);r=P.evaluate("()=>document.querySelector('#mapa').getBoundingClientRect().bottom<=innerHeight");ok('ao sair, o mapa volta a caber na tela',r)
+    E(G,"fechaJanela();MAPA.sel='tG';desenhaMapaTokens()");G.wait_for_timeout(400);G.click('#mapaSel [aria-label="Remover token"]');G.wait_for_timeout(900);ok('a lixeira remove o token',not E(G,"MAPA.toks.has('tG')"))
     ok('nenhum erro na página',not errs,errs[:3]);b.close()
 print(F);sys.exit(1 if F[1] else 0)
 '''

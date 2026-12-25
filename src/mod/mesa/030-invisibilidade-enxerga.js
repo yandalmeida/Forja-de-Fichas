@@ -1181,6 +1181,9 @@ function opcoesDoTokenHTML(token, souMestre) {
       : '')
   );
 }
+/* só o ícone, no canto da linha "Mais opções": sempre à vista, sem gastar uma linha do cartão */
+const lixeiraDoTokenHTML = token =>
+  `<button class="mplixo" data-a="mptokrm" data-v="${esc(token.id)}" title="Remover do mapa (tecla Delete). Dá para desfazer." aria-label="Remover token">🗑</button>`;
 function topoDoPainelHTML(token, info, pode, ver) {
   return (
     `<div class="mpsh"><b class="mpsn">${esc(info.nome)}</b>` +
@@ -1247,9 +1250,6 @@ function desenhaPainelDoToken() {
           (token.oculto ? '👁 Mostrar aos jogadores' : '🙈 Ocultar dos jogadores') +
           `</button>`
         : '') +
-      (pode
-        ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}" title="Remover do mapa (tecla Delete). Dá para desfazer." style="color:var(--acc)">🗑 Remover</button>`
-        : '') +
       `</div>`;
     const ex =
       MAPA.v2 === false
@@ -1267,7 +1267,10 @@ function desenhaPainelDoToken() {
     const voltaAoTurno = iniciativaLigada() && MAPA.iniAb ? '<button class="soGaveta voltaTurno" data-a="mpdesel">Voltar ao turno</button>' : '';
     html =
       `<div class="card mpsel">${topo}${ex.main}` +
-      (temMais ? `<details class="mpmais"${MAPA.selMais ? ' open' : ''}><summary>Mais opções</summary>${mais}${auH}${ex.mais}</details>` : '') +
+      (temMais
+        ? `<div class="mpfim">${pode ? lixeiraDoTokenHTML(token) : ''}` +
+          `<details class="mpmais"${MAPA.selMais ? ' open' : ''}><summary>Mais opções</summary>${mais}${auH}${ex.mais}</details></div>`
+        : '') +
       `${voltaAoTurno}</div>`;
   }
   if (MAPA.selH !== html || (!html && box.innerHTML)) {

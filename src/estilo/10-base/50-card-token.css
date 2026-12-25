@@ -24,6 +24,10 @@
 .mpmais{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
 .mpmais summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mute);list-style:none}
 .mpmais summary::before{content:'▸ '}.mpmais[open] summary::before{content:'▾ '}
+/* lixeira no canto da linha "Mais opções", presa ao pé do cartão nos dois estados */
+.mpfim{position:relative}.mplixo{position:absolute;right:0;top:1px;z-index:1;width:32px;height:28px;padding:0;border:0;border-radius:8px;background:none;color:var(--acc);font:inherit;font-size:16px;cursor:pointer}
+.mplixo:hover,.mplixo:focus-visible{background:rgb(127 127 127/.18)}.mpmais summary{margin-right:40px;min-height:22px}
+@media (pointer:coarse){.mplixo::before{content:'';position:absolute;inset:-8px -4px}}
 @media (max-width:600px){#mapaSel{width:calc(100% - 16px)}}
 #mapaWrap.mpcheio #mapaSel .card{background:rgb(18 14 12/.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #mapaWrap.mpcheio #mapaSel{box-shadow:var(--sombra2)}

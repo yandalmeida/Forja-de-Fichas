@@ -17,7 +17,7 @@ Pedido do dono (25/12/2026): deixar a mesa mais fácil e intuitiva, comparando c
 - **Magias no painel** (`magiasNoPainelHTML`): truques e preparadas; quem não prepara vê todas. O botão faz o mesmo que o da ficha (`act.cast`).
 - **Mapa maior** (`#v-sessao.mapaAberto.topoCurto`, `60-telas.css`): largura toda, topo e abas em uma linha; no celular o topo do site some nesta aba.
   Ao arrastar, os painéis ficam a 25% (`paineisTransparentes`, `.mexendo`).
-- **Cartão do token**: abre do lado que tapa menos tokens (`ladoLivreDoCartao`); lixeira, números de PV/CA e altura no chão ficam em "Mais opções"; Enter aplica o dano.
+- **Cartão do token**: abre do lado que tapa menos tokens (`ladoLivreDoCartao`); números de PV/CA e altura no chão ficam em "Mais opções" (a lixeira é um ícone no canto dessa linha, `.mplixo`: sempre à vista, a pedido do dono); Enter aplica o dano.
 - **Barra do mapa** com nomes (`.nm`); no celular fica recolhida (`act.mprail`, `MAPA.railAb`) e os botões têm 44 px.
 - **Muito ferido** (`marcaDeFerido`): gota em quem tem metade dos PV ou menos. O mestre sempre vê; para os jogadores, opção `fer` dos ajustes do combate.
 
