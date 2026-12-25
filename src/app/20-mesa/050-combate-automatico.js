@@ -254,11 +254,16 @@ function deslocamentoDe(token) {
     z = ['agarrado', 'contido', 'paralisado', 'petrificado', 'inconsciente', 'morto', ...(r14 ? ['atordoado'] : [])].find(k => L.includes(k));
   if (z) return { v: 0, mot: nomeDaCondicao(z) };
   if (surpresaDe(token)) return { v: 0, mot: 'Surpreso' };
+  // dobrar o deslocamento duas vezes (Botas e Poção de Velocidade) não quadruplica: vale o maior que acelera e o maior que freia · bloco L
+  let acelera = 1,
+    freia = 1;
   for (const e of efeitosDoToken(token)) {
     if (e.vel0) return { v: 0, mot: e.n };
-    if (e.vel) velocidade *= +e.vel;
+    if (+e.vel > 1) acelera = Math.max(acelera, +e.vel);
+    else if (+e.vel > 0) freia = Math.min(freia, +e.vel);
     if (+e.vp) velocidade += +e.vp;
   }
+  velocidade *= acelera * freia;
   const chocado = L.includes('chocado'); // SW5e: metade do deslocamento
   if (chocado) velocidade /= 2;
   const x = exaustaoDe(token);

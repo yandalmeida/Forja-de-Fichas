@@ -85,7 +85,7 @@ with sync_playwright() as p:
         return r,sv,E(G,"MAPA.toks.get('tG').dados.hp")-hp0,[x.get('n') for x in efs(G,'tG')]
     r,sv,dhp,e=nada_no_goblin('Lentidão');ok('Globo: Lentidão (3º) de fora não pede salvaguarda ao goblin',not r and sv==0,(r,sv,e))
     r,sv,dhp,e=nada_no_goblin('Polimorfia');ok('Globo: Polimorfia (4º) de fora não afeta o goblin',not r and sv==0 and 'Polimorfia' not in e,(r,sv,e))
-    r,sv,dhp,e=nada_no_goblin('Raio Guiador');ok('Globo: Raio Guiador (ataque, 1º) de fora não marca o goblin',not r and 'Raio Guiador' not in e and E(P,"!MAPA.alvos.has('tG')"),(r,e))
+    r,sv,dhp,e=nada_no_goblin('Raio Guiador');ok('Globo: Raio Guiador (ataque, 1º) de fora não marca o goblin',not r and 'Raio Guiador' not in e and dhp==0,(r,e,dhp))
     r,sv,dhp,e=nada_no_goblin('Mísseis Mágicos');ok('Globo: Mísseis Mágicos de fora não têm alvo no goblin',not r and not E(P,"MAPA.dnPend&&(MAPA.dnPend.alvos||[]).includes('tG')"),(r,E(P,"JSON.stringify(MAPA.dnPend)")))
     r,sv,dhp,e=nada_no_goblin('Desintegrar');ok('Globo: Desintegrar (6º) passa e pede a salvaguarda',not r and sv==1,(r,sv,E(P,"JSON.stringify([MAGIAS_DND.porNome['desintegrar']&&MAGIAS_DND.porNome['desintegrar'].kind,salvaguardasPedidas().slice(-1).map(x=>x.dados),document.querySelector('#rolagens,.rolagem')&&1])")))
     # ---------- Campo Antimagia ----------
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     ok('Campo Antimagia: a área marca que barra tudo',E(P,"zonas().some(o=>o.dados.z.am===1)"),E(P,"JSON.stringify(zonas().map(o=>o.dados.z))"))
     limpa('tO');sv0=E(P,"salvaguardasPedidas().filter(x=>(x.dados.alvos||[]).includes('tO')).length")
     r=lancar('Raio Guiador',['tO'],manter=True);W(800)
-    ok('Campo Antimagia: o Raio Guiador lançado de dentro não sai do campo',not r and E(P,"!MAPA.alvos.has('tO')") and not any(x.get('n')=='Raio Guiador' for x in efs(G,'tO')),(r,efs(G,'tO')))
+    ok('Campo Antimagia: o Raio Guiador lançado de dentro não sai do campo',not r and not any(x.get('n')=='Raio Guiador' for x in efs(G,'tO')),(r,efs(G,'tO')))
     r=lancar('Mísseis Mágicos',['tG'],manter=True);W(800)
     ok('Campo Antimagia: nem Mísseis Mágicos no goblin, fora do campo (quem conjura está dentro)',not r and not E(P,"MAPA.dnPend&&(MAPA.dnPend.alvos||[]).includes('tG')"),E(P,"JSON.stringify(MAPA.dnPend)"))
     # ---------- reações ao sofrer dano (Fuga Nebulosa, Campo Protetor) ----------
@@ -204,4 +204,15 @@ with sync_playwright() as p:
     ok('Poção de Resistência: gasta uma das duas',E(P,"minhaFicha().itens.find(x=>x.n==='Poção de Resistência').q")==1)
     pv0=PV();E(G,"danoAplica('tA',20,'fogo','Sopro',false,true,false,null)");W(400);espera(lambda:PV()<pv0)
     ok('Poção de Resistência: o fogo do mestre chega pela metade',pv0-PV()==10,(pv0,PV()))
+    # ---------- itens com poder: Botas da Velocidade ----------
+    prep("f.classes=[{c:'guerreiro',n:5}];f.itens=[{k:'m_botas_velocidade',n:'Botas da Velocidade',q:1,eq:1,sint:1},{k:'m_p_velocidade',n:'Poção de Velocidade',q:1}]")
+    E(G,"salvaDadosDoToken(MAPA.toks.get('tA'),{cond:[],efs:undefined})");E(P,"gravaEconomia(MAPA.toks.get('tA'),{bo:undefined,ac:undefined})");W(1500)
+    v0=E(G,"deslocamentoDe(MAPA.toks.get('tA')).v")
+    E(P,"usaPoder('bvel')");W(700)
+    if E(P,"!!document.querySelector('#modalroot [data-a=acaook],#modalroot .btn.pri')"): P.locator('#modalroot .btn.pri').first.click();W(700)
+    espera(lambda:E(G,"deslocamentoDe(MAPA.toks.get('tA')).v")==2*v0)
+    ok('Botas da Velocidade: o mestre vê o deslocamento dobrado',E(G,"deslocamentoDe(MAPA.toks.get('tA')).v")==2*v0,(v0,E(G,"deslocamentoDe(MAPA.toks.get('tA')).v"),efs(G,'tA'),M2(P)[:150] if 'M2' in dir() else ''))
+    ok('Botas da Velocidade: gasta o uso do dia',E(P,"+(minhaFicha().res||{}).ip_bvel")==1,E(P,"JSON.stringify(minhaFicha().res)"))
+    E(P,"act.itusar({dataset:{v:'%d'}})"%E(P,"minhaFicha().itens.findIndex(x=>x.n==='Poção de Velocidade')"));W(1500)
+    ok('Botas + Poção de Velocidade: dobrar duas vezes não quadruplica',E(G,"deslocamentoDe(MAPA.toks.get('tA')).v")==2*v0,(v0,E(G,"deslocamentoDe(MAPA.toks.get('tA')).v")))
     print('erros',errs);print(F);sys.exit(1 if F[1] else 0)

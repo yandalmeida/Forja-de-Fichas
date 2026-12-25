@@ -402,11 +402,11 @@ function conjuraMagia(i, modo, nivel) {
   if (resolveMagiaQueFaltava(conj)) return; // Transferência de Vida, Palavra de Poder: Curar... (20-mesa/061)
   const lamina = LAMINAS[String(nome).toLowerCase()];
   if (lamina) return escolheLamina(ficha, contas, lamina, lab, st.ab, aviso, nome);
-  // Globo de Invulnerabilidade e Campo Antimagia barram também ataque mágico e dano direto, não só salvaguarda (mod/mesa/130) · bloco L
-  if (SESSAO && MAPA.alvos.size && typeof window.foraDasBarreiras === 'function')
-    marcaAlvos(window.foraDasBarreiras({ nome: magia.nome, nv: conj.lv, src: token && token.id }, [...MAPA.alvos]));
   const textoDoRaio = contaRaios(conj);
   if (kind === 'ATQ') return ataqueDaMagia(conj, textoDoRaio);
+  // Globo de Invulnerabilidade e Campo Antimagia barram também dano direto e efeito sem salvaguarda (o ataque mágico já é barrado em ataqueMagicoBarrado, 20-mesa/061) · bloco L
+  if (SESSAO && MAPA.alvos.size && typeof window.foraDasBarreiras === 'function')
+    marcaAlvos(window.foraDasBarreiras({ nome: magia.nome, nv: conj.lv, src: token && token.id }, [...MAPA.alvos]));
   if (kind === 'CURA' && dm) return rolaCuraDaMagia(conj);
   const atributo = ATRIBUTO_DA_SIGLA[kind];
   if (efC && ef.eu && SESSAO) efeitoNosAliados(conj);
