@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-25",
+ "titulo": "D&D: magias, pergaminhos e subclasses que faltavam",
+ "novo": [
+  "Pergaminhos de magia: escolha a magia escrita e leia direto do inventário, com a CD do pergaminho",
+  "Mais de 45 magias agem sozinhas na mesa: Mão Arcana, Dança Macabra, Encontrar Montaria Maior, Muralha Prismática, Curar em Massa, Bordão Místico e outras",
+  "20 habilidades de subclasse ganharam botão ou regra automática: Oportunista, Alma da Vingança, Aura da Conquista, Mote de Potencial, Evasão Coordenada e outras",
+  "Bastão da Absorção, Espada Vorpal, Broche Escudo e Martelo do Trovão"
+ ],
+ "corrigido": [
+  "Toque Vampírico e Enervação agora curam quem conjurou em metade do dano"
+ ]
+}
