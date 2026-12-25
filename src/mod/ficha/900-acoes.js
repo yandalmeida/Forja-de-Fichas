@@ -91,12 +91,6 @@ Object.assign(act, {
   insp() {
     mudaFicha(f => (f.insp = !f.insp));
   },
-  gest() {
-    mudaFicha(f => {
-      if (f.gest) delete f.gest;
-      else f.gest = 1;
-    });
-  },
   attr(botao) {
     mudaFicha(ficha => {
       const a = botao.dataset.k;
@@ -525,7 +519,7 @@ Object.assign(act, {
   },
   lvl() {
     const ficha = fichaAberta();
-    if (calcula(ficha).lvl >= nivelMaximo(ficha)) return;
+    if (nivelCompleto(ficha) >= nivelMaximo(ficha)) return;
     subidaDeNivel = {
       ci: 0,
       nc: Object.keys(CLASSES).find(k => !ficha.classes.some(x => x.c === k) && especieLiberada(ficha, CLASSES[k])), // a mesma lista da tela (sem classes de outro mundo)
@@ -566,7 +560,8 @@ Object.assign(act, {
       h = (ficha.nvh || []).slice(-1)[0];
     if (calcula(ficha).lvl < 2) return;
     let ci = h ? ficha.classes.findIndex(x => x.c === h.c && +x.n === +h.n) : -1;
-    if (ci < 0) ci = ficha.classes.length - 1;
+    const podem = classesQuePodemDescer(ficha); // gestalt (041)
+    if (!podem.includes(ci)) ci = podem[podem.length - 1];
     descidaDeNivel = { ci, fica: [], as: '', a1: 'for', a2: 'des', mag: true };
     desenhaDescida();
   },
@@ -589,6 +584,7 @@ Object.assign(act, {
       salvaFicha(fichas[id]);
       if (view === 'ficha') desenhaFicha();
     });
+    continuaGestalt('lvldesce');
   },
   escsub(b) {
     escSub(+b.dataset.v);
@@ -700,6 +696,7 @@ Object.assign(act, {
     mudaFicha(f => adicionaTalento(f, o.k, { src: o.src, a: o.a, sk: o.sk, ex: o.ex, ab: o.ab }));
     abaDaFicha = 'carac';
     desenhaFicha();
+    if (o.depois) o.depois();
   },
   ftrm(b) {
     mudaFicha(f => tiraTalento(f, +b.dataset.v));

@@ -9,7 +9,7 @@ const opcoesDeSubclasse = (classe, sel, ficha) =>
   `<option value="custom"${sel === 'custom' ? ' selected' : ''}>Outra / homebrew…</option>`;
 const nomeDaSubclasse = (cl, sk, txt) =>
   sk && sk !== 'custom' && REGRAS_DND.SUB[cl] && REGRAS_DND.SUB[cl][sk] ? REGRAS_DND.SUB[cl][sk].n : sk === 'custom' ? txt || '' : '';
-const linhaDasClasses = f => f.classes.map(c => `${CLASSES[c.c].n} ${c.n}`).join(' · ');
+const linhaDasClasses = f => nomesDasClasses(f);
 let buscaDeFicha = '';
 const ordemDasFichas = () => {
   try {

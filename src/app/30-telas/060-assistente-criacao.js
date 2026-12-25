@@ -74,7 +74,7 @@ function atributosFinais(d) {
   return o;
 }
 const PASSOS_DA_CRIACAO = ['Conceito', 'Origem', 'Atributos', 'Perícias', 'Equipamento'];
-const masmorraSoma = d => (d.mc || []).reduce((s, x) => s + (+x.n || 0), 0);
+const masmorraSoma = d => (d.gest ? [] : d.mc || []).reduce((s, x) => s + (+x.n || 0), 0);
 const nivelPrincipal = d => Math.max(1, +d.nivel - masmorraSoma(d));
 const talentoDeOrigem = d => (d.sis === '2014' ? null : talentoDaOrigem(d, 'bg'));
 /* Equipamento inicial (opção A da classe) e ouro alternativo */
@@ -397,6 +397,7 @@ function idiomaFerramentaHTML(ficha) {
 }
 function fichaDoRascunho(ficha) {
   return {
+    ...(ficha.gest ? { gest: 1 } : {}),
     sis: ficha.sis,
     mundo: ficha.mundo,
     packs: ficha.sis === 'hb' ? [] : ficha.packs,
@@ -578,7 +579,7 @@ function antecedenteEquipamentoHTML(ficha) {
   );
 }
 function aumentosDeAtributo(ficha) {
-  const out = [];
+  let out = [];
   [{ c: ficha.classe, n: nivelPrincipal(ficha) }, ...(ficha.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
     if (!c || !CLASSES[c]) return;
     for (let l = 1; l <= n; l++) {
@@ -586,6 +587,8 @@ function aumentosDeAtributo(ficha) {
       else if (l === 19 && ficha.sis !== '2014' && c !== 'cozinheiro' && c !== 'academico' && !CLASSES[c].prest) out.push({ c, l, ep: true });
     }
   });
+  // gestalt: o aumento que as duas classes dão no mesmo nível conta uma vez (10-nucleo/054)
+  if (ficha.gest) out = out.sort((a, b) => a.l - b.l).filter((x, i, lista) => !i || lista[i - 1].l !== x.l);
   ficha.asis = ficha.asis || [];
   while (ficha.asis.length < out.length) ficha.asis.push({ t: '2', a1: '', a2: '', k: '', fa: '' });
   ficha.asis.length = out.length;
@@ -745,6 +748,13 @@ function masmorraFaltaRequisito(ficha) {
   return out;
 }
 function masmorraHTMLwz(ficha) {
+  if (ficha.gest) {
+    acertaRascunhoGestalt(ficha);
+    return gestaltNoAssistenteHTML(ficha);
+  }
+  return multiclasseNoAssistenteHTML(ficha) + gestaltNoAssistenteHTML(ficha);
+}
+function multiclasseNoAssistenteHTML(ficha) {
   if (+ficha.nivel < 2) {
     ficha.mc = [];
     return '';
@@ -1143,7 +1153,10 @@ function passoConceitoHTML(ficha, cl, especie) {
         : '')(tracosDe(ficha)) +
     `</div>\n  ${masmorraHTMLwz(ficha)}\n  ` +
     `<div class="info">` +
-    `<b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a => NOME_DO_ATRIBUTO[a]).join(' e ')} · escolhe` +
+    `<b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv
+      .map(a => NOME_DO_ATRIBUTO[a])
+      .join(', ')
+      .replace(/, ([^,]*)$/, ' e $1')} · escolhe` +
     ` ${cl.k} perícias${cl.cast ? ` · conjurador (${NOME_DO_ATRIBUTO[cl.ca]})` : ''}.<br>` +
     `<b>${esc(especie.n)}</b>: deslocamento ${String(especie.m).replace('.', ',')} m` +
     (especie.nota ? ' · ' + esc(especie.nota.replace(/\.$/, '')) : '') +
@@ -1185,7 +1198,7 @@ function passoEquipamentoHTML(ficha) {
           ).join('') +
           `</div>`) +
     `\n  ${ehSw(ficha) ? '' : antecedenteEquipamentoHTML(ficha)}\n  ` +
-    ((ficha.mc || []).length && masmorraFaltaRequisito(ficha).length
+    (!ficha.gest && (ficha.mc || []).length && masmorraFaltaRequisito(ficha).length
       ? `<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não` +
         ` cumpridos: ${esc(masmorraFaltaRequisito(ficha).join('; '))}. A ficha será criada mesmo assim.</div>`
       : '') +
@@ -1269,7 +1282,7 @@ function desenhaAssistente() {
   // o rascunho precisa ser do sistema aberto (link direto, recarregar ou "voltar" depois de trocar de sistema)
   if (!rascunho || mundoDe(rascunho) !== modoDoSite()) rascunho = modoDoSite() === 'sw5e' ? swNovoRascunho() : novoRascunho();
   const ficha = rascunho,
-    cl = CLASSES[ficha.classe],
+    cl = classeDoRascunho(ficha),
     antecedente = antecedenteDe(ficha),
     especie = especieDe(ficha);
   let html =
@@ -1388,6 +1401,7 @@ function fichaNovaDoRascunho(ficha, antecedente) {
     id: uid(),
     v: 1,
     sis: ficha.sis,
+    ...(ficha.gest ? { gest: 1 } : {}),
     ...(ficha.mundo ? { mundo: ficha.mundo } : {}),
     packs: ficha.sis === 'hb' ? [] : [...ficha.packs],
     nome: ficha.nome.trim() || 'Aventureiro sem nome',
@@ -1398,6 +1412,7 @@ function fichaNovaDoRascunho(ficha, antecedente) {
     alinhamento: '',
     classes: [
       {
+        ...(ficha.gest ? { lado: 0 } : {}),
         c: ficha.classe,
         n: nivelPrincipal(ficha),
         sk: nivelPrincipal(ficha) >= REGRAS_DND.subNv(ficha.classe, ficha.sis) ? ficha.sk : '',
@@ -1406,6 +1421,7 @@ function fichaNovaDoRascunho(ficha, antecedente) {
       ...(ficha.mc || [])
         .filter(x => x.c && +x.n > 0)
         .map(x => ({
+          ...(ficha.gest ? { lado: 1 } : {}),
           c: x.c,
           n: +x.n,
           sk: +x.n >= REGRAS_DND.subNv(x.c, ficha.sis) ? x.sk || '' : '',
@@ -1466,10 +1482,10 @@ function criaTalentoPersonalizado(ficha, src, talento) {
 }
 function criar() {
   const dados = rascunho,
-    cl = CLASSES[dados.classe],
     antecedente = antecedenteDe(dados);
   const ficha = fichaNovaDoRascunho(dados, antecedente);
-  cl.sv.forEach(a => (ficha.saves[a] = 1));
+  CLASSES[dados.classe].sv.forEach(a => (ficha.saves[a] = 1));
+  acertaSalvaguardasDoGestalt(ficha); // as da segunda classe, se for gestalt
   [
     ...periciasDoAntecedente(dados),
     ...dados.skC,

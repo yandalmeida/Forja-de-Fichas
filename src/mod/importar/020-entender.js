@@ -67,6 +67,8 @@ function piClasses(txt, nv, sub, sis) {
       classes.push({ c: m.k, n: n && Math.abs(n) < 31 ? Math.abs(n) : 0, tx: p });
     });
   if (classes.length === 1 && !classes[0].n) classes[0].n = nv || 1;
+  poeLadosDoTexto(classes, txt); // "Guerreiro 5 // Mago 5" (022)
+  completaNiveis(classes, nv);
   classes.forEach(x => {
     x.n = x.n || 1;
     x.sk = x.n >= REGRAS_DND.subNv(x.c, sis) ? achaSubclasse(x.c, x.tx, sis) || achaSubclasse(x.c, sub, sis) : '';
@@ -803,14 +805,6 @@ function anotacoesDaConferenciaHTML(O) {
     `</details>`
   );
 }
-function caixaDoGestaltHTML(O, cls) {
-  return (
-    `<label class="pigest">` +
-    `<input type="checkbox" id="pi-gest" data-pi="gest"${O.gest ? ' checked' : ''}> ` +
-    `<span>Classes em paralelo (gestalt): o personagem é de nível ${Math.max(...cls.map(x => +x.n || 1))}, não` +
-    ` ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span></label>`
-  );
-}
 function listasDaConferenciaHTML(O) {
   return listasDaConferencia(O)
     .map(([k, n, L, t]) =>
@@ -844,7 +838,7 @@ function pdfTela() {
       `<option value="2014"${resumo.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
       `<option value="2024"${resumo.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>\n ` +
       cls.map((x, i) => classeNaConferenciaHTML(resumo, daEdicao, au, op, x, i) + `</div>`).join('') +
-      `\n ${cls.length > 1 ? caixaDoGestaltHTML(resumo, cls) : ''}\n <div class="pig"><div class="${au('especie')}">` +
+      `\n ${caixaDoGestaltHTML(resumo, cls)}\n <div class="pig"><div class="${au('especie')}">` +
       `<label for="pi-especie">Espécie</label>` +
       seletorDaConferencia(
         'pi-especie',
@@ -1039,6 +1033,7 @@ function piCompara(ficha, resumo) {
     };
   compara('ca', 'CA', resumo.ca, contas.ca);
   compara('pv', 'PV máximos', resumo.pvMax, contas.pv);
+  (resumo.espacos || []).forEach((n, i) => n && compara('esp_' + i, 'Espaços de ' + (i + 1) + 'º círculo', n, contas.slots[i] || 0));
   compara('ini', 'Iniciativa', resumo.ini, contas.ini);
   compara('pas', 'Percepção passiva', resumo.pas, contas.pas);
   if (contas.casters.length) {
@@ -1081,7 +1076,7 @@ function piConfereHTML() {
   (ficha.caX || []).forEach(x => aj.push('CA ' + comSinal(x.v)));
   if (ficha.pv.bonus) aj.push('PV ' + comSinal(ficha.pv.bonus));
   const us = ficha._uso || [];
-  const num = x => (/^(ca|pv|pas|desl|cdm)/.test(x.k) ? v => String(v).replace('.', ',') : comSinal);
+  const num = x => (/^(ca|pv|pas|desl|cdm|esp_)/.test(x.k) ? v => String(v).replace('.', ',') : comSinal);
   return (
     `<div class="info picf${er.length ? '' : ' ok'}"><b>` +
     (er.length
@@ -1172,7 +1167,7 @@ function fichaNovaDaFolha(resumo, C0, bg0) {
   return {
     id: uid(),
     v: 1,
-    ...(resumo.gest && C0.length > 1 ? { gest: 1 } : {}),
+    ...(resumo.gest && C0.length > 1 ? { gest: 1, ...(resumo.gestEsp ? { gestEsp: resumo.gestEsp } : {}) } : {}),
     sis: resumo.sis,
     packs: [
       ...new Set(
@@ -1194,7 +1189,13 @@ function fichaNovaDaFolha(resumo, C0, bg0) {
     bg: resumo.bg || 'custom',
     bgc: resumo.bg ? undefined : { n: String(resumo.bgTx || '').slice(0, 80) || 'Antecedente próprio', sk: [] },
     alinhamento: resumo.alin || '',
-    classes: C0.map(x => ({ c: x.c, n: Math.max(1, Math.min(20, +x.n || 1)), sk: x.sk || '', sub: x.sk ? nomeDaSubclasse(x.c, x.sk, '') : '' })),
+    classes: C0.map(x => ({
+      ...(resumo.gest && x.lado != null ? { lado: x.lado } : {}),
+      c: x.c,
+      n: Math.max(1, Math.min(20, +x.n || 1)),
+      sk: x.sk || '',
+      sub: x.sk ? nomeDaSubclasse(x.c, x.sk, '') : ''
+    })),
     res: {},
     feats: [],
     attr: { ...resumo.attr },
@@ -1274,8 +1275,12 @@ document.addEventListener('change', evento => {
     resumo.attr[campo.slice(1)] = Math.max(1, Math.min(30, +valor || 10));
     resumo.dv.delete(campo.slice(1));
     evento.target.parentElement.classList.remove('piq');
-  } else if (campo === 'gest') resumo.gest = evento.target.checked ? 1 : 0;
-  else if (campo === 'ca' || campo === 'pvMax') resumo[campo] = valor === '' ? null : +valor;
+  } else if (campo === 'gest') {
+    resumo.gest = evento.target.checked ? 1 : 0;
+    resumo.dv.delete('gest');
+    if (resumo.gest) reparteClassesDaFolha(resumo);
+    re = 1;
+  } else if (campo === 'ca' || campo === 'pvMax') resumo[campo] = valor === '' ? null : +valor;
   else if (campo === 'sis') {
     resumo.sis = valor;
     FOLHA_DO_PDF.sis = valor;

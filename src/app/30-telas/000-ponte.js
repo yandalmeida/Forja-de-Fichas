@@ -21,6 +21,7 @@ for (const a of [
   'importar',
   'limparhist',
   'mcadd',
+  'wgest',
   'mcdel',
   'modo',
   'nada',

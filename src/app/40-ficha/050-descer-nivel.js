@@ -62,7 +62,7 @@ function descidaAplica(ficha, opcoes) {
     }
   }
   if (info.fora) ficha.hd = {};
-  else if (+(ficha.hd || {})[opcoes.ci] > classe.n) ficha.hd[opcoes.ci] = classe.n;
+  else if (+(ficha.hd || {})[opcoes.ci] > dadosDeVidaDaClasse(ficha, opcoes.ci)) ficha.hd[opcoes.ci] = dadosDeVidaDaClasse(ficha, opcoes.ci);
   const contas = calcula(ficha);
   ficha.pv.atual = cheio ? contas.pv : Math.min(+ficha.pv.atual || 0, contas.pv);
   for (const k in ficha.slots || {}) ficha.slots[k] = Math.min(+ficha.slots[k] || 0, (contas.slots || [])[+k - 1] || 0);
@@ -114,6 +114,8 @@ function desenhaDescida() {
     mg = (ficha.magias || []).filter(sp => +sp.nv > mx && +sp.nv > 0),
     perg = info.asi && !info.h && !info.tl.length,
     op = s => ATRIBUTOS.map(a => `<option value="${a}"${a === s ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${ficha.attr[a]})</option>`).join('');
+  const alvo = nivelDepoisDeDescer(ficha), // gestalt (mod/ficha/041)
+    podem = classesQuePodemDescer(ficha);
   const li = [
     `Pontos de Vida: ${contas.pv} → <b>${d.pv}</b>`,
     contas.pb !== d.pb ? `Proficiência: ${comSinal(contas.pb)} → <b>${comSinal(d.pb)}</b>` : '',
@@ -124,11 +126,17 @@ function desenhaDescida() {
     info.h && Object.keys(info.h.pe || {}).length ? 'As perícias escolhidas neste nível voltam ao que eram' : ''
   ].filter(Boolean);
   const html =
-    `<h3>Descer para o nível ${contas.lvl - 1}</h3>\n ` +
+    `<h3>Descer para o nível ${alvo}</h3>\n ` +
+    (ehGestalt(ficha) ? `<p class="mute" style="margin-top:0">Gestalt: desce um nível em cada lado.</p>` : '') +
     (ficha.classes.length > 1
       ? `<div><label for="ld-ci">De qual classe?</label><select id="ld-ci" data-ld="ci">` +
         ficha.classes
-          .map((x, i) => `<option value="${i}"${i === descidaDeNivel.ci ? ' selected' : ''}>${esc(CLASSES[x.c].n)} (${x.n} → ${+x.n - 1 || 'sai'})</option>`)
+          .map(
+            (x, i) =>
+              podem.includes(i) &&
+              `<option value="${i}"${i === descidaDeNivel.ci ? ' selected' : ''}>${esc(CLASSES[x.c].n)} (${x.n} → ${+x.n - 1 || 'sai'})</option>`
+          )
+          .filter(Boolean)
           .join('') +
         `</select></div>`
       : '') +
@@ -147,7 +155,7 @@ function desenhaDescida() {
       : '') +
     `\n ${perg ? aumentoPerdidoHTML(op) : ''}\n ${mg.length ? magiasPerdidasHTML(mg) : ''}\n ` +
     `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-    `<button class="btn pri" data-a="ldok">Confirmar nível ${contas.lvl - 1}</button></div>`;
+    `<button class="btn pri" data-a="ldok">Confirmar nível ${alvo}</button></div>`;
   const box = $('#modalroot .modal>div.lu');
   if (box) {
     const st = box.scrollTop;

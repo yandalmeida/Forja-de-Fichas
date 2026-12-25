@@ -27,3 +27,9 @@ Ideias seguintes, se o dono pedir: Inventário e Personagem no mesmo estilo; a m
   `confereTransformacaoLigada`, que compara com `estadosVistos` e chama `entraNaTransformacao`/`saiDaTransformacao` (mod/ficha/090).
   Efeito novo com marca em `dmgX`: acrescente em `MARCA_DO_EFEITO` para a forma sair junto. Campo do editor: `ligacaoHTML`, `opcoesDeLigacao`.
 - `transformacaoNoToken` só mexe no token se a ficha for a que está na mesa. Teste: `testes/transformacao_ligada.py` (grupo 4).
+
+## Gestalt (25/12, conta 4)
+Regra opcional: duas classes ao mesmo tempo. Contas em `10-nucleo/054-gestalt.js` (o cabeçalho explica a regra e os campos), botões e subida de nível em
+`mod/ficha/041`, importador em `mod/importar/022`, teste em `testes/gestalt.py`. Para o nível do personagem use sempre `nivelDaFicha(ficha)`, nunca a soma das
+classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vida, `dadosDeVidaDaClasse(ficha, i)`.
+À mão: conferir as perícias da segunda classe quando o gestalt é ligado numa ficha pronta; pontos de poder do SW5e continuam somados.

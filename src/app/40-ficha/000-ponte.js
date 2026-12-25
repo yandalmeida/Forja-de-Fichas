@@ -188,6 +188,8 @@ for (const a of [
   'ftsk',
   'galhos',
   'gest',
+  'gestlado',
+  'gestok',
   'glu',
   'hbtalnovo',
   'hbtsalvar',

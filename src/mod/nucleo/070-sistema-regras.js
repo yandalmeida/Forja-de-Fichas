@@ -31,7 +31,6 @@ function gravaResumoEditado(f, o, nome, u) {
   else delete f.rsx[o.id];
 }
 /* características adicionadas pelo jogador: t.g = 'c:classe' | 's:classe' (subclasse) | 'e:espécie' | '' (solta) */
-/* nível do personagem: a soma das classes ou, com classes em paralelo (gestalt), a maior delas */
 function caracteristicaAcervo(ficha) {
   const lista = [],
     ja = new Set(),

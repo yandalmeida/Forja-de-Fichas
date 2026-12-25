@@ -54,10 +54,11 @@ function abreLeitura(folha) {
   };
 }
 
-function leClassesDaFolha({ C, O, campo, duvidas, tudo }) {
+function leClassesDaFolha({ C, O, usados, campo, duvidas, tudo }) {
   const nivel = primeiroNumero(campo('nivel', /^(level|nivel|characterlevel|charlevel|totallevel)$/));
   const subclasse = campo('sub', /^(subclass|subclasse|archetype|arquetipo)$/);
-  O.clsTx = campo('classe', /^(class|classe|classlevel|classelevel|classenivel|classeenivel|classes|classandlevel)\d?$/);
+  O.clsTx = textoDasClasses(C, usados, campo('classe', /^(class|classe|classlevel|classelevel|classenivel|classeenivel|classes|classandlevel)\d?$/));
+  O.nivelEscrito = nivel;
   O.classes = piClasses(O.clsTx, nivel, subclasse, O.sis);
   O.classes.forEach(classe => completaSubclassePeloCampo(C, duvidas, O, classe));
   /* subclasse pelos nomes das características que só ela tem */
@@ -91,16 +92,14 @@ function tendenciaPorExtenso(escrita) {
   return ordem === 'Neutra' && moral === 'Neutra' ? 'Neutra' : ordem + ' e ' + moral;
 }
 
-/* bônus de proficiência; se ele só bate com a maior classe (e não com a soma), a ficha é gestalt */
-function leProficiencia({ O, campo }) {
-  const niveis = O.classes.map(x => x.n);
-  const somaDosNiveis = niveis.reduce((total, n) => total + n, 0) || 1;
-  const maior = Math.max(1, ...niveis);
-  const noNivel = n => 2 + Math.floor((n - 1) / 4);
+/* bônus de proficiência; a decisão de gestalt está em 022 */
+const proficienciaNoNivel = n => 2 + Math.floor((Math.max(1, n) - 1) / 4);
+function leProficiencia(leitura) {
+  const { O, campo } = leitura;
   const escrito = primeiroNumero(campo('pb', /^(profbonus|proficiencybonus|bonusdeproficiencia|proficiencia|profbonus2)$/));
-  const pareceGestalt = escrito ? escrito === noNivel(maior) && escrito !== noNivel(somaDosNiveis) : somaDosNiveis > 20;
-  O.gest = niveis.length > 1 && pareceGestalt ? 1 : 0;
-  O.pb = escrito >= 2 && escrito <= 9 ? escrito : noNivel(O.gest ? maior : somaDosNiveis);
+  O.pbEscrito = escrito >= 2 && escrito <= 9 ? escrito : 0;
+  decideGestalt(leitura);
+  O.pb = O.pbEscrito || proficienciaNoNivel(nivelNaFolha(O));
 }
 
 /* um só valor de perícia: { k, sobra (bônus menos o atributo), marca, especialista, temEspecialista } */
@@ -351,6 +350,8 @@ function pdfEntende(folha) {
   marcaSalvaguardas(resumo, resumo.pb, modificador, salvaguardas);
   lePericiasDaFolha(leitura, modificador, semCaixasNumeradas);
   lePvECa(leitura);
+  leEspacosDaFolha(leitura); // espaços de magia escritos na folha (022)
+  confirmaGestaltPelosPv(leitura);
   leEquipamentoEMagias(leitura);
   resumo.def = folha.def;
   resumo.usos = folha.usos || [];
@@ -364,6 +365,7 @@ function pdfEntende(folha) {
   leFerramentasDaFolha(campos, resumo); // ferramentas, estilo de luta e maestrias escritos por extenso
   leTalentosDaFolha(campos, resumo); // só linhas que são o nome, para não confundir com o texto
   guardaNotas(leitura);
+  escolheEspacosDoGestalt(resumo);
   resumo.dv = duvidas;
   resumo.lido = [resumo.nome, resumo.classes.length, resumo.especie, resumo.bg, resumo.semAt === 6 ? '' : 1, resumo.ca, resumo.pvMax].filter(Boolean).length;
   return resumo;

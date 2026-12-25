@@ -395,14 +395,11 @@ function deslocamentoNaConta(conta, vestida, daSubclasse) {
 }
 
 /* dados de vida: o primeiro cheio, os outros na média (em gestalt, o maior dado de cada nível) */
-function pvDosDados({ ficha, lvl, m }) {
+function pvDosDados({ ficha, m }) {
   let pv = 0;
-  if (ficha.gest && ficha.classes.length > 1) {
-    for (let j = 0; j < lvl; j++) {
-      const dado = Math.max(...ficha.classes.filter(x => +x.n > j).map(x => CLASSES[x.c].d));
-      pv += Math.max(1, (j ? dado / 2 + 1 : dado) + m.con);
-    }
-    return pv;
+  if (ehGestalt(ficha)) {
+    const dados = classeDeCadaDado(ficha).map(i => CLASSES[ficha.classes[i].c].d);
+    return dados.reduce((soma, dado, nivel) => soma + Math.max(1, (nivel ? dado / 2 + 1 : dado) + m.con), 0);
   }
   ficha.classes.forEach((classe, i) => {
     const dado = CLASSES[classe.c].d;
@@ -466,17 +463,22 @@ function nivelDeConjurador(tipo, n, v14, sozinha) {
   if (!sozinha) return Math.floor(n / 2);
   return n < 2 ? 0 : Math.ceil(n / 2);
 }
+/* espaços de magia de um grupo de classes: a tabela própria da que está sozinha ou a tabela de multiclasse */
+function espacosDasClasses(grupo, v14) {
+  const sozinha = grupo.length === 1;
+  if (sozinha && grupo[0].tabela) return grupo[0].tabela.slice();
+  const total = grupo.reduce((soma, { tipo, n }) => soma + nivelDeConjurador(tipo, n, v14, sozinha), 0);
+  return (FULL[Math.min(20, total)] || []).slice();
+}
 function conjuradoresNaConta(conta) {
   const { ficha, pb, v14, m: modificadores, it, nivel, sem } = conta;
   const casters = [];
-  const daTabela = []; // [tipo, nível] das classes que somam na tabela de espaços
+  const daTabela = []; // { tipo, n, i, tabela } das classes que somam na tabela de espaços
   let pact = null;
-  let tabela = null;
-  ficha.classes.forEach(classe => {
+  ficha.classes.forEach((classe, i) => {
     const nivel = +classe.n;
     const conjuracao = conjuracaoDaClasse(ficha, classe);
     const tipo = conjuracao.tipo;
-    if (conjuracao.tabela) tabela = conjuracao.tabela;
     if (!tipo || sem(classe.c, /^(conjuração|conjurador|magia de pacto|pacto espiritual)$/i)) return;
     const atributo = (ficha.castAttr && ficha.castAttr[classe.c]) || conjuracao.atributo;
     const doItem = it.cl[classe.c] || {};
@@ -491,11 +493,17 @@ function conjuradoresNaConta(conta) {
       lv: nivel
     });
     if (tipo === 'pact' || tipo === 'pactAlma') pact = pactoNoNivel(tipo, nivel);
-    else daTabela.push([tipo === 'tab' ? 'third' : tipo, nivel]);
+    else daTabela.push({ tipo: tipo === 'tab' ? 'third' : tipo, n: nivel, i, tabela: conjuracao.tabela });
   });
-  const sozinha = daTabela.length === 1;
-  const total = daTabela.reduce((soma, [tipo, n]) => soma + nivelDeConjurador(tipo, n, v14, sozinha), 0);
-  const slots = ((tabela && sozinha ? tabela : FULL[Math.min(20, total)]) || []).slice();
+  // em gestalt, cada lado conta os seus espaços (10-nucleo/054)
+  const lados = espacosPorLado(ficha) ? ladosDaFicha(ficha).map(lado => lado.map(item => item.i)) : [daTabela.map(item => item.i)];
+  const espacosDosLados = lados.map(indices =>
+    espacosDasClasses(
+      daTabela.filter(item => indices.includes(item.i)),
+      v14
+    )
+  );
+  const slots = espacosDosLados.length > 1 ? juntaEspacos(ficha, espacosDosLados) : espacosDosLados[0];
   if (window.EPICO) somaEspacosEpicos(ficha, slots);
   if (pact && nivel('bruxo') >= 22) pact.lv = 6;
   return { casters, slots, pact };

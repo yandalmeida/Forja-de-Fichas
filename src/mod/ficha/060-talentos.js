@@ -61,8 +61,7 @@ function desenhaTalentoNovo() {
 function dadosDeVidaAposDescanso(ficha) {
   if (ficha.sis !== '2014') return {};
   const gastos = { ...(ficha.hd || {}) };
-  const nivelTotal = (ficha.classes || []).reduce((soma, x) => soma + (+x.n || 0), 0);
-  let volta = Math.max(1, Math.floor(nivelTotal / 2));
+  let volta = Math.max(1, Math.floor(nivelDaFicha(ficha) / 2));
   const porDado = (ficha.classes || []).map((x, i) => ({ i, dado: (CLASSES[x.c] || {}).d || 8 })).sort((a, b) => b.dado - a.dado);
   for (const { i } of porDado) {
     const devolvidos = Math.min(volta, +gastos[i] || 0);

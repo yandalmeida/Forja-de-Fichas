@@ -873,7 +873,8 @@ const REGRAS_DOS_CAMPOS = [
         old = calcula(ficha).pv;
       let valor = campo.value;
       if (campo.dataset.cl === 'n') {
-        const others = calcula(ficha).lvl - ficha.classes[i].n;
+        const lado = ladosDaFicha(ficha).find(classes => classes.some(item => item.i === i));
+        const others = nivelDoLado(lado) - ficha.classes[i].n;
         valor = Math.max(1, Math.min(nivelMaximo(ficha) - others, +valor || 1));
       }
       const key = campo.dataset.cl,
@@ -883,6 +884,7 @@ const REGRAS_DOS_CAMPOS = [
         classe.sk = '';
         classe.sub = '';
         ficha.hd = {};
+        if (ficha.gest) acertaSalvaguardasDoGestalt(ficha);
       }
       if (key === 'n') {
         ficha.hd = {};

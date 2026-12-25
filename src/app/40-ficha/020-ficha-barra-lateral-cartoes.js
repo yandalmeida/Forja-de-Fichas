@@ -334,15 +334,10 @@ function abaPersonagemHTML(ficha, contas) {
     `\n  <div class="row" style="gap:8px;flex-wrap:wrap">` +
     (contas.lvl < nivelMaximo(ficha) ? '<button class="btn sm pri" data-a="lvl">⬆ Subir de nível</button>' : '') +
     (contas.lvl > 1 ? '<button class="btn sm ghost" data-a="lvldesce">⬇ Descer de nível</button>' : '') +
-    (ficha.classes.length > 1
-      ? `<button class="chip${ficha.gest ? ' on' : ''}" data-a="gest" aria-pressed="${!!ficha.gest}"` +
-        ` title="O nível do personagem passa a ser o da maior classe, e não a soma. PV por nível usam o maior dado de` +
-        ` vida.">Classes em paralelo (gestalt)</button>`
-      : '') +
-    `</div>\n  ` +
+    `</div>\n  ${gestaltHTML(ficha)}` +
     `<p class="mute" style="font-size:14px;margin-bottom:0">Use “Subir” e “Descer de nível” para o fluxo completo (PV,` +
     ` subclasse, aumentos de atributo, talentos). Editar o nível aqui só corrige números. Salvaguardas vêm da primeira` +
-    ` classe.</p></div>\n  </div>\n  <div class="grid">` +
+    ` classe${ehGestalt(ficha) ? ' de cada lado' : ''}.</p></div>\n  </div>\n  <div class="grid">` +
     (especieDe(ficha).nota ? `<div class="info">Espécie: ${esc(especieDe(ficha).nota)}.</div>` : '') +
     `\n\n  <div class="row"><button class="btn" data-a="exportar">Exportar ficha</button>` +
     `<button class="btn" data-a="exportarPdf">Exportar PDF</button>` +
@@ -811,11 +806,13 @@ function dadosDeVidaHTML(ficha) {
   return ficha.classes
     .map((classe, i) => {
       const used = +(ficha.hd[i] || 0);
+      const total = dadosDeVidaDaClasse(ficha, i); // em gestalt, só o maior dado de cada nível
+      if (!total) return '';
       return (
         `<div class="row" style="justify-content:space-between"><span>` +
-        `<b>d${CLASSES[classe.c].d}</b> · ${CLASSES[classe.c].n} — ${classe.n - used} de ${classe.n} disponíveis</span>` +
+        `<b>d${CLASSES[classe.c].d}</b> · ${CLASSES[classe.c].n} — ${total - used} de ${total} disponíveis</span>` +
         `<button class="btn sm" data-a="hd"` +
-        ` data-v="${i}" ${classe.n - used <= 0 ? 'disabled style="opacity:.5"' : ''}>Gastar</button></div>`
+        ` data-v="${i}" ${total - used <= 0 ? 'disabled style="opacity:.5"' : ''}>Gastar</button></div>`
       );
     })
     .join('');
@@ -995,7 +992,7 @@ function topoDaFichaHTML(ficha, contas, pendSub) {
     `<div style="min-width:0;flex:1">` +
     `<h1 class="nomeF clampme${ehGluglu(ficha.nome) ? ' glu' : ''}` +
     `"${ehGluglu(ficha.nome) ? ' data-a="glu" title="glu?"' : ''}>${esc(ficha.nome)}</h1><div class="sub">` +
-    esc(ficha.classes.map(x => `${CLASSES[x.c].n}${x.sub ? ' (' + x.sub + ')' : ''} ${x.n}`).join(' · ')) +
+    esc(nomesDasClasses(ficha, x => `${CLASSES[x.c].n}${x.sub ? ' (' + x.sub + ')' : ''} ${x.n}`)) +
     ` · ${esc(especieDe(ficha).n)} · ${esc(antecedenteDe(ficha).n)}</div></div></div>\n ` +
     `<div class="row" style="justify-content:flex-end">` +
     (FICHA_RAPIDA.ab && view === 'sessao'

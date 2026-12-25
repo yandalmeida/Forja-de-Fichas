@@ -740,14 +740,10 @@ function editorUsoHTML(ficha, lig, e, B) {
   return r ? formularioDeUsos(ficha, usoDeRecurso(ficha, r), r.max) : '';
 }
 /* grava mudança num recurso existente, guardando só o que difere do original */
-function nivelDaFicha(f) {
-  const L = (f.classes || []).map(x => +x.n || 0);
-  return f.gest && L.length > 1 ? Math.max(...L) : L.reduce((a, x) => a + x, 0);
-}
 function nivelParaCaracteristica(ficha, t) {
   const g = String(t.g || '');
   if (g[0] === 'c' || g[0] === 's') return +((ficha.classes || []).find(x => x.c === g.slice(2)) || {}).n || 0;
-  return (ficha.classes || []).reduce((a, x) => a + (+x.n || 0), 0);
+  return nivelDaFicha(ficha);
 }
 function caracteristicaTemDono(ficha, t) {
   const g = String(t.g || '');

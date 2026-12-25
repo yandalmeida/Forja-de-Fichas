@@ -118,6 +118,17 @@ Object.assign(act, {
     i < 0 ? rascunho.skC.push(k) : rascunho.skC.splice(i, 1);
     desenhaAssistente();
   },
+  /* gestalt no assistente (10-nucleo/054) */
+  wgest() {
+    if (rascunho.gest) {
+      delete rascunho.gest;
+      rascunho.mc = [];
+    } else {
+      rascunho.gest = 1;
+      acertaRascunhoGestalt(rascunho);
+    }
+    desenhaAssistente();
+  },
   mcadd() {
     const d = rascunho;
     d.mc = d.mc || [];

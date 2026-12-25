@@ -134,3 +134,7 @@ button.stat{width:100%;display:flex;flex-direction:column;align-items:stretch;ju
   /* na aba Combate, PV e CA já estão na barra do pé (e os PV no primeiro cartão); a Percepção fica na aba Atributos: sobra uma linha só */
   #v-ficha .stats.t-combate>:is(.stpv,.stca,.stpas){display:none}
 }
+/* gestalt (10-nucleo/054): o botão e os dois lados, embaixo das classes */
+.gestalt{display:grid;gap:10px;margin:12px 0;justify-items:start}
+.gestalt>:is(.info,select,details){width:100%}
+.glado{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

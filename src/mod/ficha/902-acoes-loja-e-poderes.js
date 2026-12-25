@@ -846,6 +846,8 @@ Object.assign(act, {
     mudaFicha(f => {
       f.classes.splice(+b.dataset.v, 1);
       f.hd = {};
+      if (f.gest && ladosDaFicha(f).length < 2) delete f.gest;
+      acertaSalvaguardasDoGestalt(f);
     });
   },
   exportarPdf() {

@@ -224,7 +224,7 @@ function curaMinimaDoDuravel(ficha, contas, cura) {
 function duravelCura() {
   const ficha = fichaAberta();
   if (!ficha) return;
-  const i = ficha.classes.findIndex((classe, k) => (+(ficha.hd || [])[k] || 0) < +classe.n);
+  const i = ficha.classes.findIndex((_, k) => (+(ficha.hd || [])[k] || 0) < dadosDeVidaDaClasse(ficha, k));
   if (i < 0) return mostraAviso('Durável: sem dados de vida sobrando.');
   comAcao('bo', token => {
     const contas = calcula(ficha);

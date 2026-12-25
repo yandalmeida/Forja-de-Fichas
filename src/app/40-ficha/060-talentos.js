@@ -87,6 +87,7 @@ function abreEscolhaDeTalento(o) {
     src: (o && o.src) || '',
     cats: (o && o.cats) || null,
     so: (o && o.so) || null,
+    depois: (o && o.depois) || null, // o que abrir depois de confirmar (gestalt: o outro lado do nível)
     q: '',
     cat: '',
     k: null,

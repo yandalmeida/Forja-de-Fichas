@@ -356,12 +356,13 @@ function treinoDe(ficha) {
   };
   (ficha.classes || []).forEach((classe, i) => {
     const k = classe.c,
-      tab = i === 0 ? tabela.base : tabela.multi;
+      primeira = primeiraDoLado(ficha, i), // em gestalt, a primeira de cada lado dá o treino completo
+      tab = primeira ? tabela.base : tabela.multi;
     if (!(k in tabela.base)) {
       if (i === 0) treino.auto = false;
       return;
     }
-    dar(tab[k], (CLASSES[k] || { n: k }).n + (i === 0 ? '' : ' (multiclasse)'));
+    dar(tab[k], (CLASSES[k] || { n: k }).n + (primeira ? '' : ' (multiclasse)'));
     const sb = tabela.sub[k] && classe.sk && tabela.sub[k][classe.sk];
     if (sb) {
       const S = (REGRAS_DND.SUB[k] || {})[classe.sk];
