@@ -33,6 +33,13 @@ function usaPetisco(nome) {
     mostraRolagem({ label: petisco[0], total: '—', det: 'A bolsa está vazia. Cozinhe num descanso curto ou longo.' });
     return;
   }
+  // na mesa, o petisco age em quem recebe (mod/ficha/217)
+  const eu = mesaDoPetisco(nome);
+  if (eu) {
+    const { alvo, falta } = quemComeOPetisco(nome, eu, ficha);
+    if (falta) return mostraAviso(nome + ': ' + falta);
+    return serveNaMesa(ficha, contas, petisco, eu, alvo, () => gastaMaisUsos('petiscos', 1));
+  }
   ficha.res.petiscos = (+ficha.res.petiscos || 0) + 1;
   salvaFicha(ficha);
   desenhaFicha();

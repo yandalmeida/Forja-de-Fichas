@@ -302,7 +302,9 @@ const FONTES_DE_DANO_EXTRA = [
   (conta, add) => typeof danosDeSuplementos === 'function' && danosDeSuplementos(conta, add), // Tasha e Xanathar (40-ficha/213)
   (conta, add) => typeof danosDeItens === 'function' && danosDeItens(conta, add), // itens mágicos (40-ficha/214)
   (conta, add) => typeof danosDosOficiais === 'function' && danosDosOficiais(conta, add), // outros livros oficiais (40-ficha/215)
-  (conta, add) => typeof danosDosFas === 'function' && danosDosFas(conta, add) // livros de fãs (40-ficha/216)
+  (conta, add) => typeof danosDosFas === 'function' && danosDosFas(conta, add), // livros de fãs (40-ficha/216)
+  (conta, add) => typeof danosDoPrestigio === 'function' && danosDoPrestigio(conta, add), // 40-ficha/217
+  (conta, add) => typeof danosDoAdepto === 'function' && danosDoAdepto(conta, add) // 40-ficha/217
 ];
 function danosExtras(ficha, contas) {
   const conta = {

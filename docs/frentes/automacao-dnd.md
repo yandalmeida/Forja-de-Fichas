@@ -282,5 +282,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Novos Arquétipos sem regra completa:** o catálogo (`livros6.js`) só tem um resumo de ~45 das 61 subclasses, sem dado, CD ou duração. Precisa do texto da
   regra (com o dono) antes de automatizar. Não inventar.
 - `embrulhaAcao` só guarda bem um embrulho por ação do módulo: para `longo`, ponha a chamada dentro de `act.longo` (mod/ficha/900).
-- **Falta (aproximado):** classes de prestígio, sobras das classes de fãs (Adepto das Nove Espadas, Cozinheiro, Místico), ~30 magias pouco usadas,
-  pergaminhos e os itens citados no registro de 25/12 16:50.
+- **Prestígio e cozinha (217):** 12 das 14 classes de prestígio (Mestre dos Nove e Viajante Estranho são só texto), petiscos que agem em quem recebe (`PETISCOS_NA_MESA`, mod/ficha/217),
+  Lâmina de Guerra e Sábio da Espada, sobras do Místico. `comLimite(id, maximo, passo)` conta usos de habilidade sem contador no catálogo (`ficha.res.up_<id>`).
+  Teste: `testes/prestigio.py`. À mão: poço de retardo do Cruzado (o catálogo não diz o tamanho), transformações de 2 pontos do Guerramorfo, Lâmina Fantasma do Místico.
+- **Manobras do Adepto:** `manobras.js` só tem a regra das do Coração de Ferro; as outras oito disciplinas têm só o nome. Precisa do texto (com o dono).
+- **Falta (aproximado):** ~30 magias pouco usadas, pergaminhos e os itens citados no registro de 25/12 16:50.

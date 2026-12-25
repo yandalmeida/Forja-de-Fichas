@@ -357,7 +357,8 @@ function caNaConta(conta, vestida, caPesada) {
   if (!semAr) ca += ft.caArm;
   if (semAr && !ficha.escudo) ca += it.caSem;
   if (armadura[2] === 'p') ca += caPesada;
-  if (typeof caDaFormaHibrida === 'function') ca += caDaFormaHibrida(ficha, armadura[2] === 'p') + caDoHomebrew2(ficha) + caDosFas(ficha); // 40-ficha/209, 210 e 216
+  if (typeof caDaFormaHibrida === 'function')
+    ca += caDaFormaHibrida(ficha, armadura[2] === 'p') + caDoHomebrew2(ficha) + caDosFas(ficha) + caDoPrestigio(ficha); // 40-ficha/209, 210, 216 e 217
   const tracos = tracosDe(ficha);
   if (tracos && tracos.caMais && !tracosRemovidos(ficha).some(n => /proteção integrada/i.test(n))) {
     ca += tracos.caMais;
@@ -390,6 +391,7 @@ function deslocamentoNaConta(conta, vestida, daSubclasse) {
   if (nivel('cacador') >= 10 && !pesada && !sem('cacador', /^velocidade sombria/i)) desl += 3;
   if (nivel('pirata') >= 3 && !sem('pirata', /^pernas firmes/i)) desl += 1.5;
   desl += ft.desl + daSubclasse + (conta.it.desl || 0);
+  if (typeof deslocamentoDoPrestigio === 'function') desl += deslocamentoDoPrestigio(ficha); // 40-ficha/217
   if (conta.it.deslMin) desl = Math.max(desl, conta.it.deslMin); // Botas do Salto e Pulo
   return vestida.forBaixa ? desl - 3 : desl;
 }

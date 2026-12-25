@@ -363,3 +363,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 25/12, tarde: 90,8% depois dos blocos H, I, J e das subclasses do Livro do Jogador (código novo já nos módulos).
 - 25/12, fim do dia: 90,8% depois das subclasses dos livros oficiais (215).
 - 25/12, noite: 90,8% depois dos livros de fãs (216).
+- 25/12, noite: 90,7% depois do gestalt (054) e das classes de prestígio (217).

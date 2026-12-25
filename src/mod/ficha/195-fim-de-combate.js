@@ -12,6 +12,7 @@ const EFEITOS_QUE_ACABAM_COM_O_COMBATE = [
   'aasimar',
   'revelacao',
   'pavor',
+  'bestial',
   'gigante',
   'cancao',
   'bracos',
