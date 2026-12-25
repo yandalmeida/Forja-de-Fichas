@@ -35,4 +35,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | design | livre (publicado até 2026.12.27-j). CSS com escala de medidas: `docs/guia-visual.md` e `node testes/medidas.js` |
 | otimizacao | livre (velocidade de uso publicada na 2026.12.27-w, conta 4). Medir gestos da ficha: `python ferramentas/medir-uso.py` |
 | modernizacao | livre (publicado na 2026.12.27-t, conta 4). **A todas as contas:** 250 KB do D&D saíram de `src/app/` para `src/mod/ficha` e `src/mod/mesa`; função que sumiu da base: `grep -rn` em `src/mod`. **Código novo nasce em `src/mod/`:** o teste `base_enxuta.js` (no `main` desde 25/12) falha no GitHub se passar de 3 KB na base; conserto: `node ferramentas/leva-para-modulo.js --aplica` |
-| mesa-experiencia | livre (etapas 1 e 2 e troca de cena publicadas até a 2026.12.28-b, conta 3; ver `docs/frentes/mesa.md`). A todas: nome de ação (`act.nome`) repetido em outro arquivo agora é recusado por `testes/modulos.js` |
+| mesa-experiencia | conta 3 · claude/mesa-selecao · 2026-12-25 16:50 (submenu de seleção; mexe em `mod/mesa/100`, `030`, `020`) |
