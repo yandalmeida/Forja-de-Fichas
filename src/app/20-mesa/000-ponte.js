@@ -342,6 +342,9 @@ function janelaDeAndares(...a) {
 function andares(...a) {
   return mesaChama('andares', a);
 }
+function poeVariasCriaturas(...a) {
+  return mesaChama('poeVariasCriaturas', a);
+}
 function mortosAnimadosHTML(...a) {
   return mesaChama('mortosAnimadosHTML', a);
 }

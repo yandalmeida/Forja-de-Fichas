@@ -35,7 +35,7 @@ function resolveMagiaQueFaltava(conj) {
   if (/^curar$|^heal$/.test(nome)) curarTiraCondicoes(conj);
   if (/^regenerar$|^regenerate$/.test(nome)) regenerarPorTurno(conj);
   if (/^faca de gelo$|^ice knife$/.test(nome)) facaDeGeloExplode(conj);
-  return false;
+  return magiaFinal(conj); // mod/ficha/219
 }
 
 /* alvo de uma magia de toque ou de um alvo só: o único marcado ou, sem marca, quem conjurou */

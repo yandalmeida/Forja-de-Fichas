@@ -311,6 +311,7 @@ function danoNoToken(token, quanto, tipo, de, cura, uAtk, ataque) {
   }
   salvaDadosDoToken(token, { hp, temp: tmp, cond });
   registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
+  if (!cura) drenaVida(token, de, val); // mod/ficha/219
   if (!cura && hp0 > 0 && hp === 0 && !token.membro)
     setTimeout(() => abateAvisa({ tok: token.id, x: token.x, y: token.y, tam: +token.tam || 1, u: uAtk || null, n: infoDoToken(token).nome }), 0);
   const texto = mostraMudancaDePv(token, val, cura);

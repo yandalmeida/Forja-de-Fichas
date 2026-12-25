@@ -10,4 +10,14 @@ function armaMagicaBonus(ficha, arma) {
   return +am.b || 0;
 }
 
-/* exported armaMagicaBonus */
+/* Bordão Místico (truque): Clava ou Bordão usa o atributo de conjuração, se for maior, e um dado melhor; em 2014, sempre 1d8.
+   Ligado por ficha.dmgX.bordao (mod/ficha/219), que o relógio desliga em 1 minuto. null = não vale para esta arma */
+function bordaoMistico(ficha, arma, contas) {
+  if (!(ficha.dmgX || {}).bordao || !/^(clava|bord[ãa]o)/i.test(arma.base || arma.nome || '')) return null;
+  const doTruque = (ficha.magias || []).find(m => m.nome === 'Bordão Místico') || {};
+  const atributo = doTruque.ab || (contas.casters.find(x => x.c === (doTruque.cls || classeQueConjura(ficha, contas))) || {}).a || 'sab';
+  const dado = ficha.sis === '2014' ? '1d8' : ['1d8', '1d10', '1d12', '2d6'][degrauDoTruque(contas.lvl) - 1];
+  return { a: contas.m[atributo] > contas.m.for ? atributo : 'for', dado };
+}
+
+/* exported armaMagicaBonus, bordaoMistico */

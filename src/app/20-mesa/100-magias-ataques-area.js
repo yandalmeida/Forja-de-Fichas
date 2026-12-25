@@ -20,6 +20,23 @@ const AREA_FIX = {
   'diabo de poeira': { f: 'cubo', m: 1.5, livre: 1, lab: 'Cubo de 1,5 m' },
   'meteoros minúsculos de melf': { f: 'circ', m: 1.5, lab: 'Esfera de 1,5 m de raio' },
   'chuva de espinhos': { f: 'circ', m: 1.5, livre: 1, lab: '1,5 m ao redor do alvo' },
+  'muralha de areia': { f: 'linha', m: 9, w: 3, livre: 1, muro: 1, lab: 'Muralha de 9 m × 3 m' },
+  'muralha prismática': { f: 'linha', m: 27, w: 0.3, livre: 1, muro: 1, anel: 4.5, lab: 'Muralha de 27 m (ou globo de 9 m)' },
+  'terra em erupção': { f: 'cubo', m: 6, livre: 1, lab: 'Cubo de 6 m' },
+  'transmutar rocha': { f: 'cubo', m: 12, livre: 1, lab: 'Cubo de 12 m' },
+  'vento protetor': { f: 'circ', m: 3, em: 1, lab: 'Vento de 3 m ao seu redor' },
+  'concha antivida': { f: 'circ', m: 3, em: 1, lab: 'Emanação de 3 m' },
+  'círculo mágico': { f: 'circ', m: 3, lab: 'Cilindro de 3 m de raio' },
+  'luz do dia': { f: 'circ', m: 18, lab: 'Esfera de 18 m de raio' },
+  consagrar: { f: 'circ', m: 18, lab: 'Área de até 18 m de raio' },
+  'zona da verdade': { f: 'circ', m: 4.5, lab: 'Esfera de 4,5 m de raio' },
+  'acalmar emoções': { f: 'circ', m: 6, lab: 'Esfera de 6 m de raio' },
+  'inverter a gravidade': { f: 'circ', m: 15, lab: 'Cilindro de 15 m de raio' },
+  'controlar ventos': { f: 'cubo', m: 30, livre: 1, lab: 'Cubo de 30 m' },
+  'controlar água': { f: 'cubo', m: 30, livre: 1, lab: 'Cubo de até 30 m' },
+  'encarceramento instantâneo': { f: 'cubo', m: 6, livre: 1, lab: 'Jaula de até 6 m' },
+  'investidura de vento': { f: 'cubo', m: 4.5, livre: 1, lab: 'Redemoinho de 4,5 m' },
+  'pulso arcano': { f: 'circ', m: 3, em: 1, lab: 'Emanação de 3 m' },
   'palavra de radiância': { f: 'circ', m: 1.5, em: 1, lab: 'Emanação de 1,5 m' }
 };
 function areaDe(txt, nome) {

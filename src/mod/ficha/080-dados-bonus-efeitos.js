@@ -154,7 +154,7 @@ const semMetade = n => SEM_METADE.has(String(n || '').toLowerCase());
 const metadeNoSucesso = (nv, n, d) => (d && d.met ? d.met : String(n || '').toLowerCase() === 'prisão mental' ? 2 : nv > 0 && !semMetade(n));
 const zonaDe = (d, sp) => EFEITOS_DAS_ZONAS[String((d && d.n) || (sp && sp.nome) || '').toLowerCase()] || null;
 function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
-  if (!SESSAO || !regraLigada('zon') || !magiaDoLivro || /instant/i.test(magiaDoLivro.dur || '')) return null;
+  if (!SESSAO || !regraLigada('zon') || !magiaDoLivro || (/instant/i.test(magiaDoLivro.dur || '') && !(zonaDe(magiaDoLivro, magia) || {}).fica)) return null;
   const doLivro = zonaDe(magiaDoLivro, magia),
     mt = meuTokenNaCena(),
     zona = { n: magia.nome, src: mt ? mt.id : null, tr: [] },
@@ -169,7 +169,7 @@ function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
     zona.mag = magia.nome;
   }
   if (!doLivro) return zona;
-  ['em', 'op', 'dif', 'mov', 'cp'].forEach(k => {
+  ['em', 'op', 'dif', 'mov', 'cp', 'fica'].forEach(k => {
     if (doLivro[k]) zona[k] = 1;
   });
   if (doLivro.am) zona.am = 1; // Campo Antimagia (barreiraContraMagia) · bloco L
@@ -181,9 +181,9 @@ function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
     const entrada = { w };
     const ig = ficha.tl ? defesasIgnoradas(ficha, { mag: 1 }) : '';
     if (dm) entrada.dano = { expr: dm, tipo: magiaDoLivro.tipo || '', metade: metadeNoSucesso(+magia.nv, magiaDoLivro.n || magia.nome), mg: 1, ig };
-    if (doLivro.auto || doLivro.depois || !ATRIBUTO_DA_SIGLA[kind]) entrada.auto = 1;
+    if (doLivro.auto || doLivro.depois || !(doLivro.sv || ATRIBUTO_DA_SIGLA[kind])) entrada.auto = 1;
     else {
-      entrada.sv = ATRIBUTO_DA_SIGLA[kind];
+      entrada.sv = doLivro.sv || ATRIBUTO_DA_SIGLA[kind];
       entrada.cd = st.dc;
     }
     if (doLivro.cond) {
@@ -196,6 +196,7 @@ function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
   }
   if (doLivro.mais)
     zona.tr.push({ w: [doLivro.mais.w], sv: doLivro.mais.sv, cd: st.dc, dano: { expr: doLivro.mais.expr, tipo: doLivro.mais.tipo, metade: false, mg: 1 } });
+  if (doLivro.camadas) zona.tr.push(...doLivro.camadas(ficha.sis === '2014', st.dc)); // Muralha Prismática
   zona.semSv = doLivro.semSv ? 1 : 0;
   zona.cast = doLivro.cast ? 1 : 0;
   return zona;

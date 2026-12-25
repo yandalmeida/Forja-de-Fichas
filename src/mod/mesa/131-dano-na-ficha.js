@@ -161,6 +161,7 @@ function danoNaFicha(token, dano, tipo, de, cura, critico, ataque) {
   const pvDeAntes = +ficha.pv.atual || 0;
   if (cura) curaNosPv(token, ficha, contas, valor);
   else danoNosPv(token, ficha, contas, valor, critico, ataque, notas);
+  if (!cura) drenaVida(token, de, valor); // mod/ficha/219
   registraNoResumo({
     tok: token.id,
     v: cura ? (+ficha.pv.atual || 0) - pvDeAntes : valor,

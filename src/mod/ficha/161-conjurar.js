@@ -11,7 +11,7 @@ function magiaComTipo(i, ficha, magia, deNovo) {
   const escolhido = COMBATE.tpE && COMBATE.tpE.i === i ? COMBATE.tpE.t : null;
   COMBATE.tpE = null;
   if (!d) return d;
-  if (escolhido) return { ...d, tipo: escolhido, tpE: escolhido };
+  if (escolhido) return { ...d, tipo: escolhido, ...magiaComEscolha(ficha, d, escolhido), tpE: escolhido }; // mod/ficha/219
   if (/aleat/i.test(d.tipo || '')) return { ...d, tipo: PASSAGEM_CAOS[sorteiaFace(8) - 1] };
   if (/proj[ée]til/i.test(d.tipo || '')) return { ...d, tipo: 'perfurante' };
   return d;
@@ -87,7 +87,9 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
   if (/^dissipar magia$|^dispel magic$/.test(nome)) dissiparMagia(ficha, contas, magia, nivel); // 167-dissipar-reviver
   if (magiaDeReviver(nome)) revivificar(magia); // 167-dissipar-reviver
   if (qualRestauracao(nome)) restauracao(magia);
-  if (invocacaoChave(nome)) criaInvocacao(ficha, nivel, invocacaoChave(nome), null, magia.nome);
+  criaturasDaMagia({ ficha, magia, lv: nivel }); // bestiário (mod/ficha/219)
+  const espirito = invocacaoChave(nome);
+  if (espirito && !(em2014 && MAGIAS_DE_INVOCAR[espirito].so2024)) criaInvocacao(ficha, nivel, invocacaoChave(nome), null, magia.nome);
   if (/^animar objetos$|^animate objects$/.test(nome) && $('#mapa')) {
     setTimeout(() => abreJanela(animarObjetosHTML(ficha, nivel, magia.nome)), 80);
   }
@@ -156,7 +158,14 @@ function curaTemporariaDaMagia({ ficha, magia, token, ef, efC, efM, dm, lab, avi
 /* magias de vários raios: guarda na economia quantos faltam. Devolve o texto "(raio 2 de 3)", ou '' */
 function contaRaios({ lv: nivel, contas, magia, d, token, kind, raios }) {
   let total = 1;
-  if (kind === 'ATQ') total = d.raios ? degrauDoTruque(contas.lvl) : /^raio ardente$/i.test(d.n || magia.nome) ? 3 + Math.max(0, nivel - 2) : 1;
+  if (kind === 'ATQ')
+    total = d.raios
+      ? degrauDoTruque(contas.lvl)
+      : /^raio ardente$/i.test(d.n || magia.nome)
+        ? 3 + Math.max(0, nivel - 2)
+        : /^golpe do vento de aço$/i.test(d.n || magia.nome)
+          ? 5
+          : 1;
   if (total <= 1) return '';
   if (token && economiaLigada(token)) {
     const faltam = raios ? raios.q - 1 : total - 1;
@@ -267,7 +276,7 @@ function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
       cond: condicoes,
       ef: condicoes ? efM : null,
       dano: danoComSalvaguarda(conj),
-      inst: /instant/i.test((doLivro && doLivro.dur) || ''),
+      inst: /instant/i.test((doLivro && doLivro.dur) || '') && !(molde && molde.fica),
       estorna: () => estornaMagia(conj)
     })
   );
@@ -311,8 +320,10 @@ function rolaMisseisMagicos(lv, alvos) {
 function rolaDanoDaMagia({ lv: nivel, ficha, magia, d, aviso, dm, lab }) {
   const tipo = (d && d.tipo) || '';
   try {
-    const alvos = SESSAO ? [...MAPA.alvos].filter(id => MAPA.toks.has(id)) : [];
-    const misseis = /^mísseis mágicos/i.test((d && d.n) || magia.nome) && alvos.length > 1;
+    const ehMissil = /^mísseis mágicos/i.test((d && d.n) || magia.nome);
+    const marcados = SESSAO ? [...MAPA.alvos].filter(id => MAPA.toks.has(id)) : [];
+    const alvos = ehMissil ? semQuemIgnoraMisseis(marcados) : marcados; // Broche Escudo (mod/ficha/220)
+    const misseis = ehMissil && alvos.length > 1;
     const { rolagem, porAlvo } = misseis ? rolaMisseisMagicos(nivel, alvos) : { rolagem: rolaExpressao(dm), porAlvo: {} };
     if (alvos.length) {
       const comMarcas = comMarcaNoTipo(tipo, 'ms' + defesasIgnoradas(ficha, { mag: 1 }));
@@ -338,7 +349,7 @@ function resolveMagiaSimples(conj) {
 /* o efeito da magia, a CD, o dano e o texto dos avisos */
 function preparaEfeitoDaMagia(conj) {
   const { lv: nivel, nv, ficha, contas, magia, d: doLivro, deNovo } = conj;
-  const ef = efeitoMagia(ficha, doLivro, magia);
+  const ef = deNovo && deNovo.ef ? { cond: [], quando: 'falha', ...deNovo.ef } : efeitoMagia(ficha, doLivro, magia);
   const efC = efeitoTemX(ef) ? ef.cond || [] : null;
   efeitoEu(ef, magia.nome);
   conj.aviso = ef && textoDoEfeito(ef) ? ' · 🎭 ' + textoDoEfeito(ef) : '';
@@ -349,6 +360,7 @@ function preparaEfeitoDaMagia(conj) {
     ficha.magiaAtivaNv = conj.lv;
   }
   const conta = contaDaMagia(ficha, contas, magia);
+  const soOEfeito = !!ef && ef.kd === '' && !deNovo; // Investidura de Vento: o dano só vem ao usar de novo
   const efM = efC ? efeitoMolde(ef, doLivro, magia, conta, doLivro ? doLivro.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
   if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +nivel || 1));
@@ -358,9 +370,9 @@ function preparaEfeitoDaMagia(conj) {
     efQ: (ef && ef.quando) || 'falha',
     st: conta,
     efM,
-    dm: danoMaximoDaMagia(conj, danoDaSubclasseNaMagia(ficha, contas, doLivro, magia, danoDaMagia(magia, doLivro, contas, conta, nivel))), // Afinidade Elemental, Evocação Fortalecida, Alma Radiante (40-ficha/198)
+    dm: soOEfeito ? '' : danoMaximoDaMagia(conj, danoDaSubclasseNaMagia(ficha, contas, doLivro, magia, danoDaMagia(magia, doLivro, contas, conta, nivel))), // Afinidade Elemental, Evocação Fortalecida, Alma Radiante (40-ficha/198)
     lab: magia.nome + (nv && nivel > nv ? ` (${nivel}º)` : ''),
-    kind: ef && ef.kd != null ? ef.kd : doLivro ? doLivro.kind : magia.dano ? 'AUTO' : ''
+    kind: ef && ef.kd != null && !deNovo ? ef.kd : doLivro ? doLivro.kind : magia.dano ? 'AUTO' : ''
   });
 }
 
@@ -392,7 +404,7 @@ function conjuraMagia(i, modo, nivel) {
   if (!deNovo) magiasResolvidasNaMesa(conj);
   const { ef, efC, efQ, efM, st, dm, lab, kind, aviso } = preparaEfeitoDaMagia(conj);
   if (!deNovo) magiaLigaTransformacao(ficha, magia.nome); // 40-ficha/091
-  if (kind === 'TEMP' && dm) return curaTemporariaDaMagia(conj);
+  if (kind === 'TEMP' && dm && !divideTemporarios(conj)) return curaTemporariaDaMagia(conj);
   salvaFicha(ficha);
   fechaJanela();
   const fechouFicha = SESSAO && FICHA_RAPIDA.ab && view === 'sessao';

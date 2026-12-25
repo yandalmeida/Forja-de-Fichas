@@ -6,6 +6,7 @@
 const EFEITOS_QUE_ACABAM_COM_O_COMBATE = [
   'furia',
   'armasag',
+  'bordao',
   'votoini',
   'falcao',
   'unicornio',

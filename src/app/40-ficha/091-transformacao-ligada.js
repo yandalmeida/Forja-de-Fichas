@@ -41,7 +41,8 @@ function gastouUso(ficha, liga, antes, agora) {
 }
 /* há algo com duração para contar? Só então vale baixar o módulo dos relógios (mod/ficha/218) */
 const temRelogio = ficha =>
-  Object.keys(ficha.relogios || {}).length > 0 || (!!SESSAO && (Object.values(ficha.dmgX || {}).some(Boolean) || !!transformacaoAtiva(ficha)));
+  Object.keys(ficha.relogios || {}).length > 0 ||
+  (!!SESSAO && (Object.values(ficha.dmgX || {}).some(Boolean) || !!ficha.armaMorfica || !!ficha.passaroDeFogo || !!transformacaoAtiva(ficha)));
 /* chamada por salvaFicha. Desfazer uma mudança (HISTORICO_DA_FICHA.mudo) não transforma ninguém */
 function confereTransformacaoLigada(ficha) {
   if (temRelogio(ficha)) agendaRelogios(ficha); // mod/ficha/218

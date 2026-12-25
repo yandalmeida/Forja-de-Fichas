@@ -28,7 +28,14 @@ const RELOGIOS_DAS_MARCAS = {
   soloprof: ['Profanar o Solo', UM_MINUTO],
   falcao: ['Espírito do Falcão', UM_MINUTO],
   unicornio: ['Espírito do Unicórnio', UM_MINUTO],
+  bordao: ['Bordão Místico', UM_MINUTO],
+  labia: ['Lábia', 600],
   bestial: ['Transformação Bestial', UM_MINUTO]
+};
+/* o que dura 1 minuto e guarda mais do que ligado ou desligado, num campo próprio da ficha (prestígio, mod/ficha/217) */
+const RELOGIOS_DE_CAMPOS = {
+  armaMorfica: ficha => (ARMAS_MORFICAS[ficha.armaMorfica] || ['Arma Mórfica'])[0],
+  passaroDeFogo: () => 'Pássaro de Fogo'
 };
 const valorPara = (ficha, valor) => (typeof valor === 'function' ? valor(ficha) : valor);
 
@@ -56,6 +63,9 @@ function relogiosLigados(ficha) {
   const relogios = ligadas.map(id => {
     const [nome, rodadas] = RELOGIOS_DAS_MARCAS[id];
     return { id, nomes: [].concat(valorPara(ficha, nome)), rodadas: valorPara(ficha, rodadas), desliga: f => (f.dmgX = { ...f.dmgX, [id]: false }) };
+  });
+  Object.entries(RELOGIOS_DE_CAMPOS).forEach(([campo, nome]) => {
+    if (ficha[campo]) relogios.push({ id: campo, nomes: [nome(ficha)], rodadas: UM_MINUTO, desliga: f => delete f[campo] });
   });
   const daForma = relogioDaTransformacao(ficha);
   return daForma ? [...relogios, daForma] : relogios;

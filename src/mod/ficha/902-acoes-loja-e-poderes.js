@@ -124,6 +124,13 @@ Object.assign(act, {
   magiadenovo() {
     usarMagiaDeNovo();
   },
+  denovoqual(botao) {
+    fechaJanela();
+    usarMagiaDeNovo(botao.dataset.v);
+  },
+  criaturamagia(botao) {
+    poeCriaturasDaMagia(botao.dataset.v); // mod/ficha/219
+  },
   atordoar(botao) {
     const ficha = fichaAberta();
     if (!ficha) return;

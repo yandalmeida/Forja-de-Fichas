@@ -29,7 +29,7 @@ function contaDaMagia(ficha, contas, magia) {
     ab,
     md,
     dc: (magia.def && +magia.def.cd) || 8 + contas.pb + md + contas.it.cd + (+q.cd || 0) + ina,
-    atk: contas.pb + md + contas.it.atkMag + (+q.atkMag || 0),
+    atk: (magia.def && +magia.def.atk) || contas.pb + md + contas.it.atkMag + (+q.atkMag || 0),
     adv: !!ina
   };
 }

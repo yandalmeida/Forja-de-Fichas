@@ -47,7 +47,7 @@ function alturaFora(A_, token) {
 }
 /* ---- escuridão e névoa: quem enxerga quem ---- */
 const VISAO_NO_TEXTO = /(?:percep[çc][ãa]o [àa]s cegas|vis[ãa]o verdadeira)\s*(\d+(?:[.,]\d+)?)/gi;
-const MAGIAS_QUE_TAPAM = /^(escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora)/i;
+const MAGIAS_QUE_TAPAM = /^(muralha de areia|escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora)/i;
 function visaoEspecie(t) {
   const m = infoDoToken(t).mon,
     v = visaoDoInvisivel(t);
@@ -464,6 +464,8 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
     efeitosDoToken(alvo).forEach(e => {
       if (e.dc) conta.db.push([e.dc, e.n]);
     });
+  // Vento Protetor e Investidura de Vento (mod/ficha/219): só armas à distância
+  if (alvo && alc && alc.t === 'dist' && !alc.mag && efeitosDoToken(alvo).some(e => e.adist)) conta.d.push('Vento');
   if (escudoApanhaFlechas(alvo, alc)) conta.db.push(['-2', 'Escudo Apanha-Flechas']); // 40-ficha/214
   vantagemPeloAlcance(conta, atacante, alvo, alc, pt);
   if (!regraLigada('van')) return conta;
@@ -547,7 +549,8 @@ function efeitoDetalhe(efeito) {
   if (efeito.dm) partes.push('dano dele: ' + String(efeito.dm).replace('-', '−'));
   if (efeito.hx) partes.push('+' + efeito.hx + ' necrótico quando ' + (efeito.src ? nomeVisto(MAPA.toks.get(efeito.src)) : 'quem amaldiçoou') + ' acerta');
   if (efeito.dsrc) partes.push('desvantagem para atacar ' + (efeito.src ? nomeVisto(MAPA.toks.get(efeito.src)) : 'quem amaldiçoou'));
-  if (efeito.ic) partes.push('imune a ' + nomeDaCondicao(efeito.ic));
+  if (efeito.ic) partes.push('imune a ' + [].concat(efeito.ic).map(nomeDaCondicao).join(' e '));
+  if (efeito.adist) partes.push('desvantagem em ataques com arma à distância contra ele');
   if (efeito.nt) partes.push(efeito.nt);
   return partes.join(' · ');
 }
@@ -601,7 +604,9 @@ function efeitoMonta(token, conds, de, molde) {
     'scura',
     'bi',
     'gm',
-    'pres'
+    'pres',
+    'adist',
+    'semres'
   ].forEach(k => {
     if (molde[k]) efeito[k] = molde[k];
   });
@@ -694,7 +699,7 @@ const imuneCondicao = (token, k) => {
   return (
     !!auraImune(token, k) ||
     !!(f && condicaoImunidadeFicha(f)[k]) ||
-    efeitosDoToken(token).some(e => e.ic === k) ||
+    efeitosDoToken(token).some(e => [].concat(e.ic || []).includes(k)) ||
     !!(m && m.imuC && tiraAcentos(m.imuC).includes(tiraAcentos(nomeDaCondicao(k)).slice(0, -1)))
   );
 };

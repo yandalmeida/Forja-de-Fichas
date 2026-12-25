@@ -1053,7 +1053,8 @@ function contaDoAtaque(ficha, w, contas) {
   const fl = w.flag;
   const automatico = fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
   const daClasse = typeof atributoDoArtifice === 'function' ? atributoDoArtifice(ficha, w, contas, automatico) : ''; // INT do artífice (40-ficha/204)
-  const a = w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || daClasse || automatico;
+  const bordao = bordaoMistico(ficha, w, contas); // 40-ficha/196
+  const a = bordao ? bordao.a : w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || daClasse || automatico;
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? contas.ft.duelo : 0,
     magica = typeof armaMagicaBonus === 'function' ? armaMagicaBonus(ficha, w) : 0, // magia Arma Mágica (40-ficha/196)
@@ -1074,8 +1075,8 @@ function contaDoAtaque(ficha, w, contas) {
     pr,
     hit,
     cd: 8 + hit - (sw.escolhido || 0),
-    dmg: w.dado + resto,
-    rola: swDadoDaArma(w.dado, sw) + resto,
+    dmg: (bordao ? bordao.dado : w.dado) + resto,
+    rola: swDadoDaArma(bordao ? bordao.dado : w.dado, sw) + resto,
     crit,
     notas: swNotasDaArma(sw, crit)
   };

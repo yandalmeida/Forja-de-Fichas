@@ -118,6 +118,7 @@ async function criaInvocacao(ficha, nivel, chave, forma, nome) {
     invDe: ficha.id,
     invMag: mag,
     invSrc: eu.id,
+    ...(D.semConc ? { invFica: 1 } : {}), // Familiar de Batalha: não depende de concentração
     ts: Date.now()
   };
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.invSrc === eu.id && t.dados.invMag === mag && podeMexerNoToken(t));
@@ -178,7 +179,11 @@ function invocacaoVigia(token, ficha) {
   const fora = [...MAPA.toks.values()].filter(t => {
     const d = t.dados || {};
     return (
-      d.invSrc === token.id && d.invMag && podeMexerNoToken(t) && Date.now() - (+d.ts || 0) > 3000 && ((ficha.conc || '') !== d.invMag || (+d.hp || 0) <= 0)
+      d.invSrc === token.id &&
+      d.invMag &&
+      podeMexerNoToken(t) &&
+      Date.now() - (+d.ts || 0) > 3000 &&
+      ((!d.invFica && (ficha.conc || '') !== d.invMag) || (+d.hp || 0) <= 0)
     );
   });
   if (fora.length) {
@@ -557,3 +562,37 @@ async function mortosAnimadosCria(ficha, nivel, qual) {
   );
 }
 /* exported mortosAnimadosHTML, mortosAnimadosCria */
+
+/* várias criaturas iguais em volta de um token, oito por volta (mod/ficha/219). sufixo: "de Fulano"; extras: marcas de quem é dona delas */
+async function poeVariasCriaturas(eu, monstro, quantos, sufixo, extras) {
+  const celula = tamanhoDaCelula();
+  const lado = TAMANHO_EM_QUADRADOS[monstro.tam] || 1;
+  for (let i = 0; i < quantos; i++) {
+    const volta = 1 + Math.floor(i / 8);
+    const angulo = (i * Math.PI) / 4;
+    const distancia = celula * (volta + (lado + (+eu.tam || 1)) / 2 - 0.5);
+    const lugar = { x: eu.x + Math.cos(angulo) * distancia, y: eu.y + Math.sin(angulo) * distancia, tam: lado };
+    encaixaNaGrade(lugar);
+    await novoToken({
+      dono: usuarioLogado.id,
+      nome: monstro.nome + (quantos > 1 ? ' ' + (i + 1) : '') + sufixo,
+      cor: '#6b5b4b',
+      img: arteDoMonstro(monstro),
+      tam: lado,
+      x: Math.max(0, Math.min(larguraDoMapa(), lugar.x)),
+      y: Math.max(0, lugar.y),
+      dados: {
+        mon: clone(monstro),
+        hp: monstro.pv,
+        max: monstro.pv,
+        ca: monstro.ca,
+        temp: 0,
+        cond: [],
+        pub: true,
+        ts: Date.now(),
+        and: andarDe(eu) || undefined,
+        ...extras
+      }
+    });
+  }
+}

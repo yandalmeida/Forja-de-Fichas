@@ -161,6 +161,7 @@ Object.assign(act, {
     rolaD20('Teste de ' + NOME_DO_ATRIBUTO[a], contas.m[a] + contas.it.chk, {
       ...comVantagem(tokenDaFichaAberta(), 'chk', a, desvantagemDaArmadura(contas, a)),
       ...minimoDoDragao(fichaAberta(), a),
+      ...(a === 'car' && (fichaAberta().dmgX || {}).labia ? { min: 15 } : {}), // magia Lábia
       ...poderIndomavel(fichaAberta(), a, contas.m[a] + contas.it.chk) // 40-ficha/201
     });
   },
@@ -475,6 +476,7 @@ Object.assign(act, {
       descansoDeSuplementos(ficha); // 40-ficha/213
       descansoDosOficiais(ficha); // 40-ficha/215
       descansoDoPrestigio(ficha); // mod/ficha/217
+      limpaMagiasDePergaminho(ficha); // mod/ficha/220
       pressagioRola(ficha); // Presságio (40-ficha/192)
       ficha.rx = {};
       (ficha.magias || []).forEach(m => {

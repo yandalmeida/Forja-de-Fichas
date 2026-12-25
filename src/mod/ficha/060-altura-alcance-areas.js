@@ -14,6 +14,8 @@ const efeitoTemNumero = efeito =>
       efeito.hx ||
       efeito.dsrc ||
       efeito.ic ||
+      efeito.adist ||
+      efeito.semres ||
       efeito.nt ||
       efeito.pp ||
       efeito.due ||
@@ -319,7 +321,9 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'sr', // sem reações (Toque Chocante, Braços de Hadar)
     'scura',
     'vel0',
-    'dk'
+    'dk',
+    'adist', // desvantagem em ataques com arma à distância contra o token (Vento Protetor)
+    'semres' // tipo de dano cuja resistência o token perde (Ruína Elemental)
   ].forEach(k => {
     if (ef[k]) molde[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];
   });

@@ -7,6 +7,7 @@ function pisoDaPericia(ficha, pericia) {
   const proficiente = +(ficha.skills || {})[pericia] >= 1;
   const confiavel = proficiente && daClasse('ladino', 11, 7)(ficha);
   const eloquente = (pericia === 'pers' || pericia === 'enga') && deSuplemento('bardo', 'eloquencia', 3)(ficha);
+  if ((ficha.dmgX || {}).labia && ['pers', 'enga', 'inti', 'atua'].includes(pericia)) return { min: 15 }; // magia Lábia (mod/ficha/219)
   return confiavel || eloquente ? { min: 10 } : {};
 }
 /* Bote Instintivo (bárbaro 7º em 2024): meio deslocamento a mais ao entrar em fúria (aoEntrarEmFuria, mod/ficha/190) */

@@ -574,6 +574,7 @@ function menuDeConjurar(i, pronto) {
     pedeAcaoParaConjurar(i, ficha, magia, nv, magiaDoLivro);
     return;
   }
+  if (magia.tag === 'Pergaminho') return mostraAviso('Esta magia veio de um pergaminho que já foi gasto.'); // mod/ficha/220
   const cgIt = magia.def && magia.def.carga ? (ficha.itens || []).find(x => x.n === magia.def.carga) : null;
   if (!nv && !(magia.usos && +magia.usos.max) && !cgIt) {
     conjuraMagia(i, 'free', 0);

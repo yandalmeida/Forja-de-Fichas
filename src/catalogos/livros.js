@@ -121,7 +121,7 @@ const ITM={
  matadora_gigantes:{n:'Matadora de Gigantes',rar:RA,arma:1,r:'+1; +2d6 contra gigantes e pode derrubá-los.'},
  marca_gelo:{n:'Marca do Gelo',rar:MR,sint:1,arma:0,r:'+1d6 de frio, resistência a fogo e apaga chamas próximas.'},
  arco_jura:{n:'Arco Juramentado',rar:MR,sint:1,arma:0,r:'Escolhe um inimigo juramentado: vantagem e +3d6 perfurante contra ele.'},
- martelo_trovao:{n:'Martelo do Trovão',rar:L,sint:1,arma:1,r:'+1; com manoplas e cinturão: Força 20, arremesso e trovão.'},
+ martelo_trovao:{n:'Martelo do Trovão',rar:L,sint:1,arma:1,pw:[{id:'mttrovao',n:'Trovão do arremesso',ac:'',ef:'sv',max:5,rest:'longo',sv:{at:'con',cd:17,cond:['atordoado'],n:1}}],r:'+1; com manoplas e cinturão: Força 20, arremesso e trovão.'},
  municao1:{n:'Munição +1 (10)',rar:I2,r:'+1 em ataque e dano; se perde após acertar.'},
  cajado_def:{n:'Bastão Imóvel',rar:I2,r:'Botão: fica fixo no lugar, aguentando 4.000 kg.'},
  arm1:{n:'Armadura +1',rar:RA,fx:{ca:1},r:'+1 na CA (equipada). Escolha a armadura base na aba Combate.'},

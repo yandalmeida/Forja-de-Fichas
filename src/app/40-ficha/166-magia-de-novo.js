@@ -18,7 +18,12 @@ const MAGIA_DE_NOVO = {
   'lâmina sombria': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'ataca com a lâmina de sombra' },
   'vinha agarradora': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'a vinha ataca de novo' },
   'espada arcana': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'a espada ataca de novo' },
-  'lâmina do desastre': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'a fenda ataca de novo (até dois ataques)' }
+  'lâmina do desastre': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'a fenda ataca de novo (até dois ataques)' },
+  // últimas magias (mod/ficha/219). pergunta: escolhe o efeito outra vez; ef: o efeito de quando se usa de novo
+  'mão arcana': { acao: { 2014: 'bo', 2024: 'bo' }, pergunta: 1, txt: 'move a mão e escolhe o que ela faz' },
+  enervação: { acao: { 2014: 'ac', 2024: 'ac' }, d: { kind: 'AUTO' }, ef: {}, txt: '4d8 necrótico no mesmo alvo; você recupera metade' },
+  'garra terrestre de maximilian': { acao: { 2014: 'ac', 2024: 'ac' }, d: { met: true }, ef: {}, txt: 'esmaga quem está preso: 2d6, metade se passar' },
+  'investidura de vento': { acao: { 2014: 'ac', 2024: 'ac' }, ef: { emp: 1, mt: 3 }, txt: 'redemoinho: CON, 2d10 e empurra 3 m' }
 };
 const NOME_DA_ACAO = { bo: 'ação bônus', ac: 'ação' };
 

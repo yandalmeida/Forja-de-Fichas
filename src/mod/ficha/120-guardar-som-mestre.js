@@ -8,8 +8,8 @@ const defesaLista = (tx, tipo, n) =>
     .filter(x => x.t.length);
 function defesasDoToken(token) {
   const info = infoDoToken(token),
-    dados = (token && token.dados) || {},
-    defesas = token && token.x != null ? auraDefesa(token) : [];
+    dados = (token && token.dados) || {};
+  let defesas = token && token.x != null ? auraDefesa(token) : [];
   if (info.f) defesas.push(...defesasDaFicha(info.f).filter(x => x.on));
   else if (info.mon) ['res', 'imu', 'vul'].forEach(k => defesas.push(...defesaLista(info.mon[k], k, '')));
   ['res', 'imu', 'vul'].forEach(k => defesas.push(...defesaLista(dados[k], k, '')));
@@ -18,6 +18,11 @@ function defesasDoToken(token) {
       if (e[k]) defesas.push({ tp: k, t: tiposDe(e[k]), n: e.n, on: true });
     });
   });
+  // Ruína Elemental (mod/ficha/219): perde a resistência ao tipo escolhido
+  const semResistir = efeitosDoToken(token)
+    .map(e => e.semres)
+    .filter(Boolean);
+  if (semResistir.length) defesas = defesas.map(x => (x.tp === 'res' ? { ...x, t: x.t.filter(t => !semResistir.includes(t)) } : x));
   if (info.cond.includes('petrificado')) {
     defesas.push({ tp: 'res', t: TIPOS_DE_DANO, n: 'Petrificado', on: true });
     if (regraDe(token) === '2014') defesas.push({ tp: 'imu', t: ['veneno'], n: 'Petrificado', on: true });

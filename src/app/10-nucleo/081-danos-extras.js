@@ -93,6 +93,9 @@ function danosDeConcentracao({ ficha, v14, tem }, add) {
       conc: 'Bruxaria',
       q: 'contra o alvo amaldiçoado · liga ao conjurar e desliga com a concentração · necrótico'
     });
+  if (tem('Guardião da Natureza'))
+    add({ id: 'guardnat', n: 'Besta Primal', e: '1d6', conc: 'Guardião da Natureza', q: 'na forma de Besta Primal, corpo a corpo com arma · energia' });
+  if (tem('Abraço Entrópico')) add({ id: 'abraco', n: 'Toque do Vazio', e: '1d4', mag: true, q: 'Abraço Entrópico · 1×/turno por 1 minuto · necrótico' });
   // Favor Divino: concentração só em 2014 (em 2024 dura 1 minuto sem concentração)
   if (tem('Favor Divino')) add({ id: 'favor', n: 'Favor Divino', e: '1d4', ...(v14 ? { conc: 'Favor Divino' } : {}), q: 'enquanto a magia durar · radiante' });
 }

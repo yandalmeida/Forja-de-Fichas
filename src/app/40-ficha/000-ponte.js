@@ -35,6 +35,10 @@ for (const a of [
   'santuario',
   'fichatam',
   'itrestipo',
+  'absorve',
+  'absorveusa',
+  'peresc',
+  'perler',
   'explosaoel',
   'presencazelosa',
   'passosombras',
@@ -381,6 +385,9 @@ function desenhaPericiasNovas(...a) {
 }
 function desenhaEditorDeTransformacao(...a) {
   return fichaChama('desenhaEditorDeTransformacao', a);
+}
+function vorpalDecapita(...a) {
+  return fichaChama('vorpalDecapita', a);
 }
 function agendaRelogios(...a) {
   return fichaChama('agendaRelogios', a);

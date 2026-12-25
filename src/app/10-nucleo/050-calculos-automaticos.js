@@ -492,12 +492,13 @@ function itemLinhaHTML(ficha, item, i) {
     `</small></div>\n   <div class="ctl">` +
     grupoSelecionadoHTML(ficha, item.grupo, `data-igrp="${i}"`, item.n) +
     (typeof botaoDoTipoDeResistenciaHTML === 'function' ? botaoDoTipoDeResistenciaHTML(item, i) : '') + // 40-ficha/197
+    (typeof botaoDoPergaminhoHTML === 'function' ? botaoDoPergaminhoHTML(item, i) : '') + // 40-ficha/220
     (fxI || poderesDoItem(item).length || itemDefesa(item)
       ? `<button class="chip ${item.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${item.eq ? 'Equipado' : 'Guardado'}</button>`
       : '') +
     (rq ? `<button class="chip ${item.sint ? 'on' : ''}" data-a="itsint" data-v="${i}">${item.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : '') +
     (doCatalogo.uso || (typeof pocaoComEfeito === 'function' && pocaoComEfeito(item.k))
-      ? `<button class="btn sm" data-a="itusar" data-v="${i}">Beber</button>`
+      ? `<button class="btn sm" data-a="itusar" data-v="${i}">${doCatalogo.come ? 'Comer' : 'Beber'}</button>`
       : doCatalogo.dano || doCatalogo.cd
         ? `<button class="btn sm" data-a="italq" data-v="${i}">Usar</button>`
         : '') +
