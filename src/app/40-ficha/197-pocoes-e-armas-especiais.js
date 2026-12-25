@@ -34,6 +34,7 @@ function faixaDosEfeitosAtivosHTML(ficha) {
   const linhas = (ficha.pocoes || []).map((p, i) => [p.n, 'fimpocao', i]);
   if (ficha.armaMagica && ficha.armaMagica.semConc)
     linhas.push(['Arma Mágica (' + ficha.armaMagica.nome + ' +' + ficha.armaMagica.b + ')', 'fimarmamagica', 0]);
+  if (typeof linhasDosMutagenicos === 'function') linhas.push(...linhasDosMutagenicos(ficha)); // Ordem do Mutante (209)
   return linhas
     .map(
       ([nome, acao, i]) =>

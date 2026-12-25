@@ -293,7 +293,8 @@ const FONTES_DE_DANO_EXTRA = [
   bonusDeAtaqueDeDados,
   danosCriados,
   (conta, add) => typeof danosDosLivrosExtras === 'function' && danosDosLivrosExtras(conta, add), // bloco K (40-ficha/208)
-  (conta, add) => typeof danosDeSubclasses14b === 'function' && danosDeSubclasses14b(conta, add) // subclasses de 2014, bloco B (40-ficha/203)
+  (conta, add) => typeof danosDeSubclasses14b === 'function' && danosDeSubclasses14b(conta, add), // subclasses de 2014, bloco B (40-ficha/203)
+  (conta, add) => typeof danosDoHomebrew1 === 'function' && danosDoHomebrew1(conta, add) // Caçador de Sangue, Ninja, Pirata (40-ficha/209)
 ];
 function danosExtras(ficha, contas) {
   const conta = {

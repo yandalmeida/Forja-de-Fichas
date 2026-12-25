@@ -115,7 +115,7 @@ const CONTOS_DO_ALEM = [
   }
 ];
 
-function usaAcaoDoLivro(id, pontos) {
+function usaAcaoDoLivro(id, pontos, escolha) {
   const ficha = fichaAberta();
   const botao = ACOES_DOS_LIVROS.find(a => a.id === id);
   const acao = botao && { ...botao, ...PASSOS_DOS_LIVROS[id] };
@@ -126,10 +126,15 @@ function usaAcaoDoLivro(id, pontos) {
   const nome = acao.recurso && acao.n.length < 18 && recurso ? recurso.n : acao.n;
   if (acao.recurso && (!recurso || usosQueSobram(ficha, recurso) < (pontos || 1))) return mostraAviso(nome + ': sem usos até o descanso.');
   if (acao.mesa && !eu) return mostraAviso(nome + ': use na mesa, com o seu token no mapa. ' + acao.dica + '.');
-  const situacao = { ficha, contas, eu, recurso, pontos };
+  const situacao = { ficha, contas, eu, recurso, pontos, escolha };
   const falta = acao.impede ? acao.impede(situacao) : '';
   if (falta) return mostraAviso(nome + ': ' + falta);
   if (acao.quantos && !pontos) return perguntaQuantos(acao, Math.min(acao.quantos, usosQueSobram(ficha, recurso)));
+  // acao.escolhas(situacao) devolve [[valor, rótulo]]: com mais de uma, pergunta antes de gastar
+  const escolhas = acao.escolhas && !escolha ? acao.escolhas(situacao) : [];
+  if (escolhas.length > 1) return perguntaQual(acao, escolhas, nome);
+  if (escolhas.length) situacao.escolha = escolhas[0][0];
+  const eco = typeof acao.eco === 'function' ? acao.eco(situacao) : acao.eco;
   const usa = () => {
     if (recurso)
       mudaFicha(f => {
@@ -137,9 +142,9 @@ function usaAcaoDoLivro(id, pontos) {
       });
     acao.faz(situacao);
   };
-  if (!eu || !acao.eco) return usa();
+  if (!eu || !eco) return usa();
   pedeAcao(
-    acao.eco,
+    eco,
     gasto => {
       gastaAcao(gasto, eu);
       usa();
@@ -147,14 +152,18 @@ function usaAcaoDoLivro(id, pontos) {
     { src: eu }
   );
 }
+function perguntaQual(acao, escolhas, nome) {
+  const botoes = escolhas.map(([valor, rotulo]) => `<button class="btn" data-a="livroacao" data-v="${acao.id}" data-e="${esc(valor)}">${esc(rotulo)}</button>`);
+  abreJanela(`<h3>${esc(nome)}</h3><p class="mute">${esc(acao.dica)}.</p><div class="row" style="flex-wrap:wrap;gap:8px">${botoes.join('')}</div>`);
+}
 function perguntaQuantos(acao, maximo) {
   const botoes = Array.from({ length: maximo }, (_, i) => `<button class="btn" data-a="livroacao" data-v="${acao.id}" data-q="${i + 1}">${i + 1}</button>`);
   abreJanela(`<h3>${acao.n}</h3><p class="mute">${acao.dica}. Quantos pontos?</p><div class="row" style="flex-wrap:wrap;gap:8px">${botoes.join('')}</div>`);
 }
 Object.assign(act, {
   livroacao(botao) {
-    if (botao.dataset.q) fechaJanela();
-    usaAcaoDoLivro(botao.dataset.v, +botao.dataset.q || 0);
+    if (botao.dataset.q || botao.dataset.e) fechaJanela();
+    usaAcaoDoLivro(botao.dataset.v, +botao.dataset.q || 0, botao.dataset.e);
   },
   livroelemento(botao) {
     fechaJanela();
@@ -184,6 +193,7 @@ function depoisDoDanoDosLivros(pendente) {
   const ficha = SESSAO && fichaAberta();
   const eu = ficha && tokenDaFichaAberta();
   const [alvo] = pendente.alvos || [];
+  if (eu && alvo && pendente.atq) escudoEspiritualNoAcerto(eu, calcula(ficha)); // Xamã (209)
   if (!eu || !alvo || !pendente.atq || !(ficha.dmgX || {}).pavor || !ehDoLivro(ficha, 'bruxo', 'vrgr_mortovivo', 1) || situacaoUsou(eu, 'pavor')) return;
   situacaoMarca(eu, 'pavor');
   const pedido = {
@@ -241,6 +251,7 @@ function aoLigarDanoDosLivros(id) {
   const ficha = fichaAberta();
   if (!ficha) return;
   const ligados = ficha.dmgX || {};
+  if (id === 'ritual' && ligados.ritual) ajustaPvAoRitual(); // Caçador de Sangue (209)
   const eu = (SESSAO && tokenDaFichaAberta()) || null;
   if (id === 'descuid' && ligados.descuid && ligados.furia && ehDoLivro(ficha, 'barbaro', 'scag_batalha', 6))
     recebeDoLivro({ eu }, Math.max(1, calcula(ficha).m.con), 'Abandono Imprudente', true);

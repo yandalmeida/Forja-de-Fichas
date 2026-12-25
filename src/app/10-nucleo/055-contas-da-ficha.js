@@ -6,7 +6,24 @@
 
 /* o que os itens ativos (equipados e, se pedirem, sintonizados) somam */
 function somaDosItens(fontes) {
-  const it = { ca: 0, sv: 0, caSem: 0, chk: 0, atkMag: 0, cd: 0, set: {}, mais: {}, cl: {}, sk: {}, desl: 0, deslMin: 0, mov: {}, skv: {}, iniVant: false };
+  const it = {
+    ca: 0,
+    sv: 0,
+    caSem: 0,
+    chk: 0,
+    atkMag: 0,
+    cd: 0,
+    set: {},
+    mais: {},
+    cl: {},
+    sk: {},
+    desl: 0,
+    deslMin: 0,
+    mov: {},
+    skv: {},
+    iniVant: false,
+    ini: 0
+  };
   fontes.forEach(([, efeito]) => {
     ['ca', 'sv', 'caSem', 'chk', 'atkMag', 'cd'].forEach(k => {
       if (!efeito[k]) return;
@@ -25,6 +42,7 @@ function somaDosItens(fontes) {
     });
     if (efeito.skv) Object.assign(it.skv, efeito.skv);
     if (efeito.iniVant) it.iniVant = true;
+    if (efeito.ini) it.ini += +efeito.ini || 0;
     if (efeito.set) for (const a in efeito.set) it.set[a] = Math.max(it.set[a] || 0, efeito.set[a]);
     /* mais: { for: [quanto, quanto sobe o máximo] } */
     if (efeito.mais)
@@ -40,7 +58,8 @@ function atributosNaConta(ficha, it) {
   const at = {};
   ATRIBUTOS.forEach(a => {
     const [quanto, maximo] = it.mais[a] || [0, 0];
-    const aumentado = Math.max(ficha.attr[a], Math.min(ficha.attr[a] + quanto, 20 + maximo));
+    const somado = Math.min(ficha.attr[a] + quanto, 20 + maximo);
+    const aumentado = quanto < 0 ? somado : Math.max(ficha.attr[a], somado); // negativo: efeito colateral de mutagênico (40-ficha/209)
     at[a] = Math.max(aumentado, it.set[a] || 0);
   });
   const deMasmorras = masmorraModificadores(ficha);
@@ -334,6 +353,7 @@ function caNaConta(conta, vestida, caPesada) {
   if (!semAr) ca += ft.caArm;
   if (semAr && !ficha.escudo) ca += it.caSem;
   if (armadura[2] === 'p') ca += caPesada;
+  if (typeof caDaFormaHibrida === 'function') ca += caDaFormaHibrida(ficha, armadura[2] === 'p'); // 40-ficha/209
   const tracos = tracosDe(ficha);
   if (tracos && tracos.caMais && !tracosRemovidos(ficha).some(n => /proteção integrada/i.test(n))) {
     ca += tracos.caMais;
@@ -400,12 +420,13 @@ function pvNaConta(conta) {
     if (!subclasse || !subclasse.fx || !efeitosDaSubclasse(ficha, classe, subclasse).pv) return;
     if (+classe.n >= (Array.isArray(subclasse.fx.pv) ? subclasse.fx.pv[0] : 3)) pv += +classe.n;
   });
+  if (typeof pvQueORitualTira === 'function') pv = Math.max(1, pv - pvQueORitualTira(ficha)); // Ritual Vermelho (40-ficha/209)
   return pv;
 }
 
 /* a partir de que número no d20 o ataque é crítico */
 function criticoNaConta(ficha) {
-  let crit = 20;
+  let crit = typeof criticoDoMutagenico === 'function' ? criticoDoMutagenico(ficha) : 20; // 40-ficha/209
   ficha.classes.forEach(classe => {
     const subclasse = REGRAS_DND.subDe(classe);
     if (!subclasse || !subclasse.fx || !subclasse.fx.crit) return;
@@ -558,7 +579,7 @@ function calcula(ficha) {
     sk,
     ca,
     pv: pvNaConta(conta),
-    ini: modificadores[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini,
+    ini: modificadores[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini + it.ini,
     desl,
     pas: 10 + sk.perc + ft.pas,
     casters,

@@ -277,6 +277,7 @@ function defesasDaFicha(ficha) {
   if (typeof totemEmFuria === 'function' && totemEmFuria(ficha, 'urso'))
     add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: TIPOS_DE_DANO.filter(x => x !== 'psíquico'), fur: true });
   if (typeof defesasDosLivros === 'function') defesasDosLivros(ficha).forEach(d => add(d.k, d.n, { tp: d.tp, t: d.t })); // 40-ficha/208
+  if (typeof defesasDoCacadorDeSangue === 'function') defesasDoCacadorDeSangue(ficha).forEach(({ k, n, ...defesa }) => add(k, n, defesa)); // 40-ficha/209
   (tracos.tr || []).forEach(x => {
     if (x[2] > nivel) return;
     const k = 'e:' + ficha.especie + ':' + x[0];

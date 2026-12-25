@@ -369,6 +369,8 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', '1d4', 'cortante'));
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', 'perfurante'));
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
+  if (typeof armasDoCacadorDeSangue === 'function')
+    armasDoCacadorDeSangue(ficha).forEach(({ nome, dado, tipo, attr, flag, acerto }) => armas.push({ ...ataque(nome, dado, tipo, attr), flag, bonus: acerto })); // 209
   return armas;
 }
 function sincronizaArmasDosLivros(ficha) {

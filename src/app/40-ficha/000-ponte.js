@@ -110,6 +110,7 @@ for (const a of [
   'acendearma',
   'fimarmamagica',
   'fimpocao',
+  'fimmutagenico',
   'restaura',
   'apagar',
   'artmag',

@@ -109,6 +109,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   }
   if (ficha.pv.atual === 0 && ficha.conc) ficha.conc = '';
   respostaAoFerimento(token, ataque, dano);
+  devolveSofrimentoMutuo(token, ataque, dano); // Maldição de Sangue (40-ficha/209)
 }
 
 /* CD para manter a concentração depois do dano; 0 = não precisa testar */
