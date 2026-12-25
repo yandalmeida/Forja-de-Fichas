@@ -49,7 +49,7 @@ with sync_playwright() as p:
           for(const k in f.attr)f.attr[k]=16;delete f.conto;f.pv={atual:calcula(f).pv,temp:0}});
           gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,re:undefined,us:{},dx:0});fechaJanela();MAPA.alvos.clear()})(%s)"""
           % ','.join(json.dumps(v) for v in (classes, especie, sis, extra)))
-        E(G, "['tA','tO','tG','tB'].forEach(i=>salvaDadosDoToken(MAPA.toks.get(i),{efs:undefined,cond:[],...(i==='tB'?{hp:10}:i==='tA'?{}:{hp:60})}))"); W(500)
+        E(G, "['tA','tO','tG','tB'].forEach(i=>salvaDadosDoToken(MAPA.toks.get(i),{efs:undefined,cond:[],temp:0,...(i==='tB'?{hp:10}:i==='tA'?{}:{hp:60})}))"); W(500)
     um = lambda c, n, sk: [{'c': c, 'n': n, 'sk': sk}]
     def usa(acao, alvos=(), q=0):
         E(P, "(()=>{MAPA.alvos.clear();%s.forEach(i=>MAPA.alvos.add(i));usaAcaoDoLivro('%s',%d)})()" % (json.dumps(list(alvos)), acao, q)); W(700)
@@ -241,6 +241,26 @@ with sync_playwright() as p:
     ok('Mordida Vampírica: fere e cura o mesmo tanto', 60 - hp('tO') == E(P, "fichaAberta().pv.atual") - 10 >= 4, [hp('tO'), E(P, "fichaAberta().pv.atual")])
     r = J("['tabaxi','povo_lagarto','dhampir','humano'].map(e=>armasDosLivros({...fichaAberta(),especie:e}).map(a=>a.dado))")
     ok('garras e mordidas das espécies na lista de ataques', r == [['1d4'], ['1d6'], ['1d4'], []], r)
+
+    # ---- Revelação Celestial (aasimar de 2024): do botão ao dano do ataque
+    def revela(forma):
+        ficha(um('guerreiro', 5, 'campeao'), 'aasimar', '2024', armas=[{'nome': 'Maça', 'dado': '1d6', 'tipo': 'concussão', 'flag': '', 'attr': 'for', 'prof': True, 'bonus': 0, 'props': [], 'ativa': True}])
+        E(P, "COMBATE.us={}"); A_(P, 'revelacao', v=forma); W(700)
+    revela('asas')
+    ok('Asas Celestiais: voo no token e o uso gasto', ef('tA', 'Asas Celestiais') and 'Object' not in str(ef('tA', 'Asas Celestiais').get('vv')) and ef('tA', 'Asas Celestiais').get('vv'), efs('tA'))
+    op = lambda: J("situacaoOpcoes(fichaAberta(),fichaAberta().armas[0],MAPA.toks.get('tA'),['tO'],()=>0).filter(o=>o.id==='revelacao').map(o=>[o.n,o.tp])")
+    ok('o dano extra entra no ataque com arma', op() == [['Revelação Celestial', 'radiante']], op())
+    mg = lambda: J("extrasDoAtaqueMagico(fichaAberta(),calcula(fichaAberta()),MAPA.toks.get('tA'))")
+    r = mg(); ok('e no ataque com magia', r['partes'] == [['3', 'radiante']] and r['umaVez'] == ['revelacao'], r)
+    E(P, "situacaoMarca(MAPA.toks.get('tA'),'revelacao')"); W(300)
+    ok('só uma vez por turno, com arma ou magia', op() == [] and mg()['partes'] == [], [op(), mg()])
+    E(P, "mudaFicha(f=>{fimDeCombateNaFicha(f)})"); W(300)
+    ok('fim do combate: a transformação desliga', 'revelacao' not in danos())
+    revela('mortalha'); x = sv('Mortalha')
+    ok('Mortalha: CAR para o inimigo a até 3 m', x and x['alvos'] == ['tO'] and x['at'] == 'car', x)
+    revela('brilho'); ok('Brilho Interior: botão no cartão de ações', 'data-v="brilho"' in botoes())
+    usa('brilho')
+    ok('proficiência de dano radiante em quem está a até 3 m, aliado também', [hp('tO'), hp('tB'), hp('tG')] == [57, 7, 60], [hp('tO'), hp('tB'), hp('tG')])
 
     # ---- na tela
     ficha(um('monge', 17, 'scag14_longamorte')); E(P, "abreFicha('fA')"); W(700)

@@ -202,10 +202,14 @@ function maosCurativas() {
 
 /* Revelação Celestial (aasimar de 2024, 3º) e as transformações dos aasimares de 2014 (Volo): ação bônus por 1 minuto.
    Liga o dano extra (proficiência em 2024, nível em 2014; 1×/turno) e faz o efeito da forma:
-   asas (voo), mortalha (CAR ou amedrontado para quem está a até 3 m) ou brilho (dano em quem está perto, fica com quem joga). */
+   asas (voo), mortalha (CAR ou amedrontado para quem está a até 3 m) ou brilho (dano em quem está perto: botão Brilho Interior, 40-ficha/208). */
 const FORMAS_CELESTIAIS = {
   asas: { n: 'Asas Celestiais', tipo: 'radiante', txt: 'voo igual ao deslocamento' },
-  brilho: { n: 'Brilho Interior', tipo: 'radiante', txt: 'no fim de cada turno seu, quem estiver a até 3 m sofre dano radiante (aplique à mão)' },
+  brilho: {
+    n: 'Brilho Interior',
+    tipo: 'radiante',
+    txt: 'no fim de cada turno seu, quem estiver a até 3 m sofre dano radiante igual à proficiência (botão em Combate)'
+  },
   mortalha: { n: 'Mortalha Necrótica', tipo: 'necrótico', txt: 'quem estiver a até 3 m faz CAR ou fica amedrontado até o fim do seu próximo turno' }
 };
 /* recurso da transformação e as formas que ela permite */
