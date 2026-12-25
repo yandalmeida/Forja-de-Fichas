@@ -26,7 +26,7 @@ with sync_playwright() as p:
     db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
      'sessao_membros':[{'user_id':'gm','nick':'gm','ficha_id':None,'sessao':'S'},{'user_id':'ana','nick':'ana','ficha_id':'fA','sessao':'S'}],
      'sessao_mapa':[{'sessao':'S','v':1,'iv':0,'w':1500,'h':1050,'grade':{'on':True,'cel':70,'ox':0,'oy':0,'m':1.5,'cor':'escura'},'fog':''}],
-     'sessao_tokens':[T('tA','Lia',315,315,dono='ana',membro='ana'),T('tO','Orc',385,315,dados={'hp':60,'max':60,'ca':12,'mon':mon,'cond':[]}),T('tG','Goblin',735,315,dados={'hp':60,'max':60,'ca':12,'cond':[]})]}
+     'sessao_tokens':[T('tA','Lia',315,315,dono='ana',membro='ana'),T('tO','Orc',385,315,dados={'hp':60,'max':60,'ca':12,'mon':mon,'cond':[]}),T('tG','Goblin',735,315,dados={'hp':60,'max':60,'ca':12,'cond':[]}),T('tB','Bran',385,455,dono='bia',membro='bia',dados={'hp':30,'max':30,'ca':14,'cond':[]})]}
     s.evaluate('d=>{localStorage.clear();localStorage.setItem("DB",JSON.stringify(d));localStorage.setItem("forja.sessao","S")}',db); s.close()
     G=novo('gm');G.goto('http://forja.test/?u=gm#sessao');P=novo('ana');P.goto('http://forja.test/?u=ana#sessao');P.wait_for_timeout(1200)
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     W=lambda n=500:P.wait_for_timeout(n)
     for g in(G,P): E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(900)
-    ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3)
+    ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4)
     M2=lambda g:g.locator('#modalroot').inner_text()
     # combate ativo e vez da jogadora (as magias ofensivas só valem em combate)
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
@@ -97,4 +97,49 @@ with sync_playwright() as p:
     ok('Campo Antimagia: o Raio Guiador lançado de dentro não sai do campo',not r and E(P,"!MAPA.alvos.has('tO')") and not any(x.get('n')=='Raio Guiador' for x in efs(G,'tO')),(r,efs(G,'tO')))
     r=lancar('Mísseis Mágicos',['tG'],manter=True);W(800)
     ok('Campo Antimagia: nem Mísseis Mágicos no goblin, fora do campo (quem conjura está dentro)',not r and not E(P,"MAPA.dnPend&&(MAPA.dnPend.alvos||[]).includes('tG')"),E(P,"JSON.stringify(MAPA.dnPend)"))
+    # ---------- reações ao sofrer dano (Fuga Nebulosa, Campo Protetor) ----------
+    E(G,"apagaObjetos([...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='area').map(o=>o.id))");W(400)
+    def espera(f,n=20):
+        # o pedido de reação vai e volta pelo banco simulado: espera até a condição valer (ou desiste)
+        for _ in range(n):
+            if f(): return True
+            W(250)
+        return False
+    def prep(js):
+        E(P,"fechaJanela();(()=>{const f=fichaAberta();f.sis='2024';f.magias=[];f.feats=[];f.slots={};f.res={};f.conc='';f.pv.atual=60;f.pv.temp=0;"+js+";f.pv.atual=calcula(f).pv;salvaFicha(f)})();gravaEconomia(MAPA.toks.get('tA'),{re:undefined})");W(300)
+    ca=E(P,"infoDoToken(MAPA.toks.get('tA')).ca");PV=lambda:E(P,"minhaFicha().pv.atual")
+    def bate(v):
+        ca=E(P,"infoDoToken(MAPA.toks.get('tA')).ca")
+        E(G,f"danoAplica('tA',{v},'cortante','Garra',false,true,false,{{t:{ca+1},n:12,ca:{ca},c:true,s:'tO'}})");W(1000)
+    ops=lambda:[x.split('\n')[0].replace('⚡ ','') for x in P.locator('#rcm [data-a=reacusa]').all_inner_texts()]
+    prep("f.classes=[{c:'bruxo',n:6,sk:'arquifada'}];f.magias=[{nome:'Passo Nebuloso',nv:2,prep:true}]")
+    pv0=PV();bate(8);o=ops();ok('Fuga Nebulosa: oferecida quando o orc acerta',any('Fuga Nebulosa' in x for x in o),o)
+    if any('Fuga Nebulosa' in x for x in o):
+        P.locator('#rcm [data-a=reacusa]').nth([i for i,x in enumerate(o) if 'Fuga Nebulosa' in x][0]).click();W(1300)
+        if P.locator('[data-a=docast]').count(): P.locator('[data-a=docast]').first.click();W(900)
+        espera(lambda:pv0-PV()==8)
+        ok('Fuga Nebulosa: sofre o dano e o mapa espera o toque do teleporte',pv0-PV()==8 and E(P,"!!MAPA.tele&&MAPA.tele.tok==='tA'"),(PV(),E(P,"JSON.stringify(MAPA.tele)"),M2(P)[:200]))
+        E(P,"teleporteNoToque({x:595,y:455})");W(900)
+        ok('Fuga Nebulosa: o mestre vê a jogadora no lugar novo',E(G,"(t=>t.x+','+t.y)(MAPA.toks.get('tA'))")=='595,455',E(G,"(t=>t.x+','+t.y)(MAPA.toks.get('tA'))"))
+        E(P,"(t=>{t.x=315;t.y=315;gravaMovimento(t)})(MAPA.toks.get('tA'))");W(600)
+    prep("f.classes=[{c:'guerreiro',n:3,sk:'psiquico'}];f.attr.int=16")
+    pv0=PV();bate(30);o=ops();ok('Campo Protetor: oferecido ao guerreiro psíquico',any('Campo Protetor' in x for x in o),o)
+    if any('Campo Protetor' in x for x in o):
+        P.locator('#rcm [data-a=reacusa]').nth([i for i,x in enumerate(o) if 'Campo Protetor' in x][0]).click();W(600)
+        espera(lambda:pv0-PV()>=21)
+        ok('Campo Protetor: o dano cai em 1d6 + INT e gasta o dado',21<=pv0-PV()<=26 and E(P,"+(minhaFicha().res||{}).psi")==1,(pv0,PV(),E(P,"JSON.stringify(minhaFicha().res)"),E(P,"[...document.querySelectorAll('.aviso,.toast,#avisos *')].map(e=>e.innerText).slice(-3).join(' | ')")))
+    # ---------- metamagia numa Bola de Fogo: Potencializada (rola de novo os dados baixos) e Cuidadosa (aliado passa sozinho) ----------
+    prep("f.classes=[{c:'feiticeiro',n:5}];f.attr.car=18;f.magias=[{nome:'Bola de Fogo',nv:3,prep:true,cls:'feiticeiro'}]")
+    limpa('tO');E(P,"COMBATE.meta=new Set(['potencializada','cuidadosa'])")
+    r=lancar('Bola de Fogo',['tO'])
+    ok('Metamagia: Bola de Fogo conjurada com Potencializada e Cuidadosa',not r,r)
+    sv=E(P,"JSON.stringify((salvaguardasPedidas().filter(x=>x.dados.nome==='Bola de Fogo').slice(-1)[0]||{}).dados||null)");sv=json.loads(sv) if sv!='null' else None
+    ok('Potencializada: o pedido de salvaguarda leva quantos dados rolar de novo (CAR = 4)',bool(sv) and (sv.get('dano') or {}).get('rr')==4,sv)
+    ok('Cuidadosa: o aliado (Bran) fica fora da salvaguarda; o orc entra',bool(sv) and 'tB' not in sv.get('alvos',[]) and 'tO' in sv.get('alvos',[]),sv and sv.get('alvos'))
+    ok('Metamagia: gastou 2 Pontos de Feitiçaria',E(P,"+(minhaFicha().res||{}).pontos")==2,E(P,"JSON.stringify(minhaFicha().res)"))
+    if sv:
+        hp0=E(G,"MAPA.toks.get('tO').dados.hp");falha('tO');W(600)
+        # a jogadora rola o dano da salvaguarda (quem não respondeu conta como falha: o 2º clique confirma)
+        E(P,"(async()=>{const o=salvaguardasPedidas().filter(x=>x.dados.nome==='Bola de Fogo').slice(-1)[0];const r=o&&respostasDaSalvaguarda(o.id).find(x=>x.dados.tok==='tO');if(r)r.dados.ok=false;const b=document.createElement('button');b.dataset.v=o.id;await act.svdano(b);if(!b.disabled)await act.svdano(b)})()");W(1500)
+        ok('Potencializada: o orc que falha leva o dano todo (8d6, com os baixos rolados de novo)',8<=hp0-E(G,"MAPA.toks.get('tO').dados.hp")<=48,(hp0,E(G,"MAPA.toks.get('tO').dados.hp")))
     print('erros',errs);print(F);sys.exit(1 if F[1] else 0)
