@@ -696,6 +696,9 @@ function temRecarga(...a) {
 function desenhaArteDosTokens(...a) {
   return mesaChama('desenhaArteDosTokens', a);
 }
+function gravaMovimento(...a) {
+  return mesaChama('gravaMovimento', a);
+}
 function gravaColunasDoToken(...a) {
   return mesaChama('gravaColunasDoToken', a);
 }

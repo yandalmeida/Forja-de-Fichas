@@ -300,7 +300,8 @@ const FONTES_DE_DANO_EXTRA = [
   (conta, add) => typeof danosDoWarcraft === 'function' && danosDoWarcraft(conta, add), // 40-ficha/211
   (conta, add) => typeof danosDaBase === 'function' && danosDaBase(conta, add), // Livro do Jogador (40-ficha/212)
   (conta, add) => typeof danosDeSuplementos === 'function' && danosDeSuplementos(conta, add), // Tasha e Xanathar (40-ficha/213)
-  (conta, add) => typeof danosDeItens === 'function' && danosDeItens(conta, add) // itens mágicos (40-ficha/214)
+  (conta, add) => typeof danosDeItens === 'function' && danosDeItens(conta, add), // itens mágicos (40-ficha/214)
+  (conta, add) => typeof danosDosOficiais === 'function' && danosDosOficiais(conta, add) // outros livros oficiais (40-ficha/215)
 ];
 function danosExtras(ficha, contas) {
   const conta = {

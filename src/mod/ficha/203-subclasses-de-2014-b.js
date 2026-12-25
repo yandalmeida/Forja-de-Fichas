@@ -134,7 +134,7 @@ function invocaRuna(runa) {
    Ação bônus, 1 minuto: + INT na CA (caDeSubclasses14b) e +3 m de deslocamento (efeito no token). Acaba com o combate. */
 function cancaoDaLamina(ligar) {
   const ficha = fichaAberta();
-  if (!ficha || !temSub14(ficha, 'mago', 'tce', 'cantante', 2)) return;
+  if (!ficha || !ehCantante(ficha, 2)) return;
   const eu = SESSAO && tokenDaFichaAberta();
   if (!ligar) {
     mudaFicha(g => (g.dmgX = { ...(g.dmgX || {}), cancao: false }));

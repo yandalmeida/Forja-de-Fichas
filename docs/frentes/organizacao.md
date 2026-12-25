@@ -361,3 +361,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - **Olhado e descartado:** adiar o catálogo de D&D: as contas leem os textos das características, e só o Almanaque (17 KB) sairia sem risco.
 - **Falta:** cada mudança ainda sobe a ficha inteira, com a foto. Guardar a foto separada pediria mudança no banco. Porcentagem: 90,9%.
 - 25/12, tarde: 90,8% depois dos blocos H, I, J e das subclasses do Livro do Jogador (código novo já nos módulos).
+- 25/12, fim do dia: 90,8% depois das subclasses dos livros oficiais (215).

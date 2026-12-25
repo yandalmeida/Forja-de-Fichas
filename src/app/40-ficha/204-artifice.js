@@ -84,7 +84,8 @@ Object.assign(OPORTUNIDADES_DE_DANO, { descarga: { t: 1 }, raio_arm: { t: 1 } })
 /* Pronto para a Batalha (Ferreiro, 3º): INT com arma mágica. Armas da Armadura Arcana: INT sempre que for melhor.
    Chamada por contaDoAtaque (10-nucleo/080) quando o atributo da arma está no automático. */
 function atributoDoArtifice(ficha, arma, contas, automatico) {
-  const usaInt = arma.arm || (ehArtifice(ficha, 'ferreiro', 3) && ehArmaMagica(ficha, arma));
+  const naCancao = !!(ficha.dmgX || {}).cancao && cantanteDe2024(ficha, 3); // Canção da Lâmina de 2024
+  const usaInt = arma.arm || naCancao || (ehArtifice(ficha, 'ferreiro', 3) && ehArmaMagica(ficha, arma));
   return usaInt && contas.m.int > contas.m[automatico] ? 'int' : '';
 }
 /* os elixires duram até o próximo descanso longo */

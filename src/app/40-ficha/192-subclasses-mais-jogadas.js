@@ -56,14 +56,15 @@ function golpeMisticoMarca(f, src, acertados) {
 /* Lamentos do Túmulo (ladino Fantasma, Tasha, 3º): logo depois do Ataque Furtivo, outra criatura a até 9 m do primeiro alvo sofre
    dano necrótico igual a metade dos dados do Furtivo (para cima). Usos = DES por descanso longo (recurso do catálogo).
    situacaoAplica (mod/nucleo/080) guarda em COMBATE.lamento quem foi acertado; o botão aparece no dano (show, 090-dados). */
+const ehFantasma = ficha => temSubclasse(ficha, 'ladino', 'fantasma', 3, 3) || temSubclasse(ficha, 'ladino', 'fantasma24', 3, 3);
 function lamentoMarca(f, src, alvos) {
-  if (!f || !src || !alvos.length || !temSubclasse(f, 'ladino', 'fantasma', 3, 3)) return;
+  if (!f || !src || !alvos.length || !ehFantasma(f)) return;
   COMBATE.lamento = { src: src.id, primeiro: alvos[0], ts: Date.now() };
 }
 function lamentoPode() {
   const ficha = fichaAberta();
   const L = COMBATE.lamento;
-  if (!ficha || !L || Date.now() - L.ts > 120000 || !temSubclasse(ficha, 'ladino', 'fantasma', 3, 3)) return false;
+  if (!ficha || !L || Date.now() - L.ts > 120000 || !ehFantasma(ficha)) return false;
   const r = recursoPorNome(ficha, ['Lamentos do Túmulo']);
   return !!r && (+(ficha.res || {})[r.id] || 0) < r.max;
 }

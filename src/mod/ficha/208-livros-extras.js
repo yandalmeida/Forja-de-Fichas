@@ -208,7 +208,7 @@ function danoDosLivrosNaMagia(ficha, contas, doLivro, magia) {
   const doFogo = danoDoVinculoAprimorado(ficha, doLivro); // Fogo Selvagem (213)
   if (doFogo) return doFogo;
   const deBardo = !magia.cls || magia.cls === 'bardo';
-  return deBardo && ehDoLivro(ficha, 'bardo', 'vrgr_espiritos', 6) ? '+1d6' : '';
+  return deBardo && (ehDoLivro(ficha, 'bardo', 'vrgr_espiritos', 6) || oficial('bardo', 'rv24_espiritos24', 6)(ficha)) ? '+1d6' : '';
 }
 
 /* ---- depois de rolar o dano de um ataque, com arma ou magia (rolaDanoNosAlvos, mod/nucleo/900) ----
@@ -219,7 +219,15 @@ function depoisDoDanoDosLivros(pendente) {
   const eu = ficha && tokenDaFichaAberta();
   const [alvo] = pendente.alvos || [];
   if (eu && alvo && pendente.atq) escudoEspiritualNoAcerto(eu, calcula(ficha)); // Xamã (209)
-  if (!eu || !alvo || !pendente.atq || !(ficha.dmgX || {}).pavor || !ehDoLivro(ficha, 'bruxo', 'vrgr_mortovivo', 1) || situacaoUsou(eu, 'pavor')) return;
+  if (
+    !eu ||
+    !alvo ||
+    !pendente.atq ||
+    !(ficha.dmgX || {}).pavor ||
+    !(ehDoLivro(ficha, 'bruxo', 'vrgr_mortovivo', 1) || oficial('bruxo', 'rv24_mortovivo24', 3)(ficha)) ||
+    situacaoUsou(eu, 'pavor')
+  )
+    return;
   situacaoMarca(eu, 'pavor');
   const pedido = {
     alvos: [alvo],
@@ -236,7 +244,7 @@ function depoisDoDanoDosLivros(pendente) {
 /* ---- cair a 0 PV (quedaSegura, mod/mesa/130): { hp, tx } ou null ----
    Domínio da Morte (Longa Morte 11º): 1 ki. Casca Necrótica (Morto-Vivo 10º): explode em volta e dá exaustão */
 function quedaDosLivros(ficha, contas) {
-  const sentinela = sentinelaImortal(ficha, contas) || renasceNoFogo(ficha, contas); // 212 e 213
+  const sentinela = sentinelaImortal(ficha, contas) || renasceNoFogo(ficha, contas) || quedaDosOficiais(ficha, contas); // 212, 213 e 215
   if (sentinela) return sentinela;
   const paga = recurso => {
     ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };
@@ -303,6 +311,7 @@ function aoLigarDanoDosLivros(id) {
    Cavaleiro Dragão Púrpura: Grito de Batalha (3º) no Retomar o Fôlego e Surto Inspirador (10º) no Surto de Ação */
 function aoUsarRecursoDosLivros(id, ficha) {
   const eu = SESSAO && ficha && meuTokenNaCena();
+  if (eu && id === 'surto') surtoDeIncentivo(ficha, eu); // 215
   if (!eu || !ehDoLivro(ficha, 'guerreiro', 'scag_purpura', 3)) return;
   const nivel = nivelNaClasse(ficha, 'guerreiro');
   const aliados = aliadosDoBotao(eu, 18).filter(t => t.id !== eu.id);

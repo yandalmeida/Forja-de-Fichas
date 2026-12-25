@@ -448,6 +448,7 @@ Object.assign(act, {
       descansoDoHomebrew1(ficha); // ritual, forma híbrida e mutagênicos (40-ficha/209)
       descansoDoHomebrew2(ficha); // 40-ficha/210
       descansoDeSuplementos(ficha); // 40-ficha/213
+      descansoDosOficiais(ficha); // 40-ficha/215
       {
         const r = { ...(ficha.rx || {}) };
         ['implac', 'golpe', 'fanat'].forEach(k => delete r[k]);
@@ -477,6 +478,7 @@ Object.assign(act, {
       descansoLongoDaBase(ficha); // 40-ficha/212
       descansoDoHomebrew2(ficha); // 40-ficha/210
       descansoDeSuplementos(ficha); // 40-ficha/213
+      descansoDosOficiais(ficha); // 40-ficha/215
       pressagioRola(ficha); // Presságio (40-ficha/192)
       ficha.rx = {};
       (ficha.magias || []).forEach(m => {

@@ -8,6 +8,11 @@
 const PREFIXOS_DO_LIVRO = { phb: ['', 'phb14_'], xge: ['xge_', 'xge14_'], tce: ['tce_', 'tce14_'] };
 
 /* tem a subclasse daquele livro e o nível (níveis de 2014; na ficha de 2024 o que vinha antes do 3º passa para o 3º) */
+/* Lâmina Cantante: Tasha (2º em 2014) e a reedição de 2024 (fr24, 3º) */
+const chaveDoMago = ficha => ((ficha.classes || []).find(c => c.c === 'mago') || {}).sk || '';
+const cantanteDe2024 = (ficha, nivel) => chaveDoMago(ficha) === 'fr24_cantante24' && nivelNaClasse(ficha, 'mago') >= Math.max(3, nivel);
+const ehCantante = (ficha, nivel) => temSub14(ficha, 'mago', 'tce', 'cantante', nivel) || cantanteDe2024(ficha, nivel);
+
 function temSub14(ficha, classe, livro, chave, nivel) {
   if (!ficha || !ficha.classes) return false;
   const chaveCrua = (ficha.classes.find(c => c.c === classe) || {}).sk || '';
@@ -113,7 +118,7 @@ const furtivoPerspicaz = ficha => !!(ficha.dmgX || {}).perspicaz && temSub14(fic
 function caDeSubclasses14b(ficha) {
   const lista = [];
   const ligado = ficha.dmgX || {};
-  if (ligado.cancao && +ficha.cancaoCa && temSub14(ficha, 'mago', 'tce', 'cantante', 2)) lista.push(['Canção da Lâmina', +ficha.cancaoCa]);
+  if (ligado.cancao && +ficha.cancaoCa && ehCantante(ficha, 2)) lista.push(['Canção da Lâmina', +ficha.cancaoCa]);
   // Magia Duradoura (Mago de Guerra, 10º): +2 na CA enquanto se concentra
   if (ficha.conc && temSub14(ficha, 'mago', 'xge', 'guerra', 10)) lista.push(['Magia Duradoura', 2]);
   return lista;
@@ -149,7 +154,7 @@ function reacoesDeSubclasses14b(ficha, contas, ataque, dano) {
 
 /* Canção da Defesa (Lâmina Cantante, 10º): na Canção, gasta o menor espaço livre e reduz o dano em 5 × o círculo */
 function cancaoDaDefesa(ficha, contas) {
-  if (!(ficha.dmgX || {}).cancao || !temSub14(ficha, 'mago', 'tce', 'cantante', 10)) return null;
+  if (!(ficha.dmgX || {}).cancao || !ehCantante(ficha, 10)) return null;
   const livre = espacosLivres(ficha, contas)[0];
   if (livre == null) return null;
   const pacto = String(livre)[0] === 'p';
@@ -241,7 +246,7 @@ function botoesDeSubclasses14b(ficha, recurso, desligado) {
       : botao('podergigante', 'Usar', 'Ação bônus: Grande, vantagem em FOR e dano extra', ' data-v="1"');
   const runa = { 'Runa do Fogo': 'fogo', 'Runa da Pedra': 'pedra', 'Runa da Colina': 'colina', 'Runa do Gelo': 'gelo' }[recurso.n];
   if (runa && temSub14(ficha, 'guerreiro', 'tce', 'runico', 3)) return botao('invocaruna', 'Invocar', 'Invoca a runa', ` data-v="${runa}"`);
-  if (recurso.n === 'Canção da Lâmina' && temSub14(ficha, 'mago', 'tce', 'cantante', 2))
+  if (recurso.n === 'Canção da Lâmina' && ehCantante(ficha, 2))
     return ligado.cancao
       ? `<button class="btn sm" data-a="cancaolamina" data-v="0">Encerrar</button>`
       : botao('cancaolamina', 'Cantar', 'Ação bônus: + INT na CA e +3 m de deslocamento', ' data-v="1"');

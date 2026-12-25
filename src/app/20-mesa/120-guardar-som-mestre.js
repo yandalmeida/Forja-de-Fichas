@@ -277,9 +277,11 @@ function defesasDaFicha(ficha) {
   if (typeof totemEmFuria === 'function' && totemEmFuria(ficha, 'urso'))
     add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: TIPOS_DE_DANO.filter(x => x !== 'psíquico'), fur: true });
   if (typeof defesasDosLivros === 'function') defesasDosLivros(ficha).forEach(d => add(d.k, d.n, { tp: d.tp, t: d.t })); // 40-ficha/208
-  // Caçador de Sangue, Cavaleiro do Dragão e Warcraft (40-ficha/209, 210 e 211)
+  // Caçador de Sangue, Cavaleiro do Dragão e Warcraft (40-ficha/209, 210 e 211) e livros oficiais (215)
   if (typeof defesasDoWarcraft === 'function')
-    [defesasDoCacadorDeSangue, defesasDoHomebrew2, defesasDoWarcraft].forEach(fonte => fonte(ficha).forEach(({ k, n, ...defesa }) => add(k, n, defesa)));
+    [defesasDoCacadorDeSangue, defesasDoHomebrew2, defesasDoWarcraft, defesasDosOficiais].forEach(fonte =>
+      fonte(ficha).forEach(({ k, n, ...defesa }) => add(k, n, defesa))
+    );
   (tracos.tr || []).forEach(x => {
     if (x[2] > nivel) return;
     const k = 'e:' + ficha.especie + ':' + x[0];

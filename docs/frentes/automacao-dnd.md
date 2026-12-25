@@ -271,6 +271,9 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   `recuperaDisparoOuEspirito` (na iniciativa).
 - **Classes e itens (214):** `pisoDaPericia` (d20 mínimo em perícia), `cargasDaArma`/`tiraCargas` (cargas por chave do catálogo),
   `salvaguardaDoItem` (pw com `ef: 'sv'`), `anelDaEvasao`, `escudoApanhaFlechas`.
-- **Falta (aproximado):** subclasses de livros extras (~380: Novos Arquétipos, Tal'Dorei, Runeterra/DMs Guild, Arcana Unleashed, Faerûn, Ravenloft,
-  Explorando Eberron, Wildemount, UA...), classes de prestígio, ~30 magias pouco usadas, pergaminhos e os itens citados no registro de 25/12 16:50.
-  Próximo: livros extras oficiais (Faerûn, Ravenloft, Arcana Unleashed, Wildemount), depois os homebrews.
+- **Outros livros oficiais (215):** Faerûn, Ravenloft, Arcana Unleashed, Eberron 2024, Drops, Wildemount, Fizban, Gigantes, Guia do Mestre de 2014 e
+  Dragonlance. Reedições de 2024 reaproveitam a versão antiga: `ehCantante`/`cantanteDe2024` (203), `ehFantasma` (192), `forcaDoTumulo24`, `quedaDosOficiais`.
+  Criaturas: `ecoDe`, `dracoDe`, `vestDe`, `reanDe` (marca no token = id do dono). Teste: `testes/livros_oficiais.py`.
+  À mão: usar o dano da reação do draco, Pedra do Transmutador, ligação do teleporte à penumbra, rerrolar o d20 do Deslocamento Temporal (só avisa).
+- **Falta (aproximado):** livros de fãs (~215: Novos Arquétipos, Tal'Dorei, Runeterra/DMs Guild...), UA, classes de prestígio, ~30 magias pouco usadas,
+  pergaminhos e os itens citados no registro de 25/12 16:50.

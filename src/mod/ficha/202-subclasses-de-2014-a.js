@@ -436,6 +436,7 @@ function simbiose() {
 /* Força do Túmulo (Adepto das Sombras, Xanathar, 1º): ao cair a 0 PV, CAR CD 5 + dano para ficar com 1 PV (não vale em crítico;
    dano radiante fica com quem joga). Chamada por danoNosPv (mod/mesa/131) depois das outras quedas seguras. */
 function forcaDoTumulo(ficha, contas, dano, critico) {
+  if (oficial('feiticeiro', 'rv24_sombras24', 3)(ficha)) return forcaDoTumulo24(ficha, contas, dano); // mod/ficha/215
   const recurso = temSub14a(ficha, 'feiticeiro', 'sombras', 1) && recursoComSobra(ficha, ['Força do Túmulo']);
   if (!recurso || recurso.resta < 1 || critico) return null;
   const cd = 5 + dano;
