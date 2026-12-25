@@ -189,6 +189,7 @@ with sync_playwright() as p:
     # ---------- poções com efeito, bebidas na mesa ----------
     prep("f.classes=[{c:'guerreiro',n:5}];f.itens=[{k:'m_p_velocidade',n:'Poção de Velocidade',q:1},{k:'m_p_heroismo',n:'Poção de Heroísmo',q:1},{k:'m_p_resist',n:'Poção de Resistência',q:2}]")
     E(G,"salvaDadosDoToken(MAPA.toks.get('tA'),{cond:[],efs:undefined})");W(1500)
+    espera(lambda:E(G,"infoDoToken(MAPA.toks.get('tA')).ca")==E(P,"calcula(minhaFicha()).ca"))  # a ficha nova demora a chegar ao mestre
     ca0=E(G,"infoDoToken(MAPA.toks.get('tA')).ca");v0=E(G,"deslocamentoDe(MAPA.toks.get('tA')).v")
     i=lambda n:E(P,"minhaFicha().itens.findIndex(x=>x.n===%r)"%n)
     E(P,"act.itusar({dataset:{v:'%d'}})"%i('Poção de Velocidade'));W(1200)
