@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
-const CONFERIDORES = ['sintaxe', 'ordem', 'modulos', 'medidas', 'lint'];
+const CONFERIDORES = ['sintaxe', 'ordem', 'modulos', 'base_enxuta', 'medidas', 'lint'];
 const ESPERA_MAXIMA = 25 * 60; // segundos
 
 const roda = (programa, ...args) => execFileSync(programa, args, { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).trim();
