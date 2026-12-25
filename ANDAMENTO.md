@@ -22,7 +22,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-P-livros-oficiais | livre (feito em 25/12, versão 2026.12.28-f; próximo: livros de fãs) |
 | dnd-Q-livros-de-fas | livre (feito em 25/12, versão 2026.12.28-g; próximo: classes de prestígio e sobras) |
 | dnd-R-gestalt (regra na ficha e importador de PDF) | livre (feito em 25/12, versão 2026.12.28-i) |
-| dnd-S-prestigio (classes de prestígio, Adepto, Cozinheiro, Místico) | conta 4 · claude/dnd-prestigio · 25/12 16:36 |
+| dnd-S-prestigio (classes de prestígio, Adepto, Cozinheiro, Místico) | livre (feito em 25/12, versão ) |
 | dnd-K-livros | publicado na 2026.12.27-r (conta 4), partes 1 e 2. Conta 1: junte pelo `main`, não pelo claude/dnd-livros; os blocos A, C, D, E e F seguem só no seu claude/dnd-conta1 |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
 | conteudo-2014 | livre |
