@@ -22,7 +22,7 @@ const ANEL_E = [
   ];
 const corSegura = (c, d) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : d);
 function anelClasse(a) {
-  a = a || {};
+  a = Object.fromEntries(Object.entries(a || {}).filter(([, v]) => /^[\w-]{0,20}$/.test(v))); // pode vir de outra pessoa da mesa
   return [a.e && a.e !== 'solido' ? 'an-' + a.e : '', a.w && a.w !== 'normal' ? 'an-' + a.w : '', a.g ? 'an-' + a.g : ''].filter(Boolean).join(' ');
 }
 function anelVariaveis(cor, a) {

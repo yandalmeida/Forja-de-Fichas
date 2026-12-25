@@ -110,7 +110,8 @@ const cavaleiroDe = m => {
 };
 const montariaImagemDe = r => {
   const F_ = r && r.membro ? fichaDoMembro(r.membro) : {};
-  return !!(F_.f && F_.f.tokImgMont && !(r.dados && r.dados.forma));
+  if (!F_.f) return !!(r.dados && r.dados.vis && r.dados.vis.mont); // ficha privada: vale o que o dono publicou
+  return !!(F_.f.tokImgMont && !(r.dados && r.dados.forma));
 };
 const montariaInfo = token => {
   const m = montariaDe(token),
@@ -124,11 +125,16 @@ function infoDoToken(token) {
     contas = F_.c,
     dados = token.dados || {},
     segundaForma = !!(dados.forma && (MAPA.imgs2[token.id] || dados.nome2 || (ficha && ficha.tokImg2)));
+  // sem acesso à ficha (privada), a aparência é a que o dono publicou no token (mod/mesa/036)
+  const vis = (!ficha && dados.vis) || {};
   const cd_ = (F_.m && F_.m.card) || {},
     nome0 = token.nome || (ficha && ficha.nome) || cd_.nome || (F_.m && F_.m.nick) || 'Token',
     img0 = imagemSegura(
       token.membro
-        ? (ficha && (tokenPvEstilo(ficha, contas) || {}).img) || (ficha && (ficha.tokImg || ficha.foto)) || MAPA.imgs[token.id] || cd_.foto
+        ? (ficha && (tokenPvEstilo(ficha, contas) || {}).img) ||
+            (ficha && (ficha.tokImg || ficha.foto)) ||
+            (ficha && dados.vis ? '' : MAPA.imgs[token.id]) ||
+            cd_.foto
         : MAPA.imgs[token.id]
     );
   const cpv = !ficha && cd_.pv && +cd_.pv.m ? cd_.pv : null,
@@ -169,8 +175,9 @@ function infoDoToken(token) {
     nome: segundaForma && dados.nome2 ? dados.nome2 : nome0,
     nome0,
     img: imgM || (segundaForma && (MAPA.imgs2[token.id] || (ficha && ficha.tokImg2)) ? imagemSegura(MAPA.imgs2[token.id] || ficha.tokImg2) : img0),
-    cor: token.cor || (ficha && (corDoAnel(ficha) || corDoTema(ficha))) || '#b3263a',
-    anel: (ficha && ficha.tokAnel) || null,
+    cor: token.cor || (ficha && (corDoAnel(ficha) || corDoTema(ficha))) || corSegura(vis.cor, '#b3263a'),
+    anel: (ficha && ficha.tokAnel) || vis.anel || null,
+    fotoPos: vis.pos || null,
     pv,
     temp,
     ca,

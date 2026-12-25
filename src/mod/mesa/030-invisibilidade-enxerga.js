@@ -634,7 +634,7 @@ function aneisDoTokenHTML(cel, token, info, pv, ini, alv) {
     (alv ? `<span class="tkalvo${alv === 2 ? ' meu' : ''}"></span>` : '') +
     `<div class="tkr ${anelClasse(info.anel)}" style="${anelVariaveis(info.cor, info.anel)}"><div class="tki" style="` +
     (info.img
-      ? `background-image:url('${info.img}')${info.f && !info.f.tokImg && info.f.foto && info.img === imagemSegura(info.f.foto) ? fotoAntecedenteEstilo(info.f) : ''}`
+      ? `background-image:url('${info.img}')${info.f && !info.f.tokImg && info.f.foto && info.img === imagemSegura(info.f.foto) ? fotoAntecedenteEstilo(info.f) : info.fotoPos ? fotoAntecedenteEstilo({ fotoPos: info.fotoPos }) : ''}`
       : `background:${esc(info.cor)}`) +
     (info.cond.includes('morto') || (pv && pv[0] <= 0) ? ';filter:grayscale(1) brightness(.7)' : '') +
     `">${info.img ? '' : esc(ini)}</div>`
@@ -788,6 +788,7 @@ function desenhaMapaTokens() {
   desenhaPainelDoToken();
   montariaVigia();
   acompanhaChegada();
+  agendaAparencias();
 }
 function posicionaToken(token, el) {
   {

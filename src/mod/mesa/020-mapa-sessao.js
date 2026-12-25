@@ -521,7 +521,7 @@ async function carregaTokens() {
       if (MAPA.sel === id) MAPA.sel = null;
     }
   });
-  const falta = [...MAPA.toks.values()].filter(t => !(t.id in MAPA.imgs)).map(t => t.id);
+  const falta = [...MAPA.toks.values()].filter(t => !(t.id in MAPA.imgs) || imagemFicouVelha(t)).map(t => t.id);
   if (falta.length) {
     try {
       const resposta = await SUPABASE.from('sessao_tokens')

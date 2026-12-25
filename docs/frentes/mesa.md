@@ -43,6 +43,11 @@ Teste: `testes/mesa_telas.py`.
 - Esc limpa os escolhidos; de novo, larga a ferramenta. Trocar de ferramenta guarda os escolhidos.
 - `#mpFly` tem a largura do que mostra: antes bloqueava uma faixa invisível do mapa ao lado dos submenus. Teste: `testes/mesa_selecao.py`.
 
+## Token igual para todos (25/12)
+Com ficha privada, os outros recebem só nome, foto e PV (`membros_sessao`), e o token aparecia com a foto crua e o anel padrão. O dono publica no token o que já se vê no
+mapa (`mod/mesa/036-aparencia-do-token.js`): imagem na coluna `img` e `dados.vis` {im, cor, anel, pos, mont}. O mestre só preenche se ainda não houver. Quem tem a ficha
+usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na ficha: acrescente em `aparenciaDaFicha`. Teste: `testes/mesa_aparencia.py`.
+
 ## Cuidado
 - **Nome de ação (`act.nome`) é único no site inteiro**: repetido, vale o que carregar por último. `testes/modulos.js` recusa.
 

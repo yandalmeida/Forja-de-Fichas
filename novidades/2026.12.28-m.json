@@ -1,0 +1,7 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Token igual na tela de todos",
+ "corrigido": [
+  "O token de um personagem com ficha privada aparece para os outros com a mesma imagem, anel, cor e enquadramento que o dono vê"
+ ]
+}
