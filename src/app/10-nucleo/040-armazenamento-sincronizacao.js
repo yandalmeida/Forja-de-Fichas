@@ -746,20 +746,14 @@ function bancoDaConta(sb, uid) {
             }
           };
           load();
-          /* aba escondida não pergunta nada; ao voltar para ela, confere na hora */
-          let ultimaVez = Date.now();
+          /* aba escondida não pergunta nada; ao voltar para ela, confere na hora ("focus" e "visibilitychange" juntos dão uma
+             conferência só: load ignora o pedido que chega com outro em andamento) */
           const confere = () => {
-            if (!usuarioLogado || document.hidden) return;
-            ultimaVez = Date.now();
-            load();
-          };
-          const confereAoVoltar = () => {
-            // "focus" e "visibilitychange" costumam vir juntos
-            if (Date.now() - ultimaVez > 2000) confere();
+            if (usuarioLogado && !document.hidden) load();
           };
           setInterval(confere, 60000);
-          addEventListener('focus', confereAoVoltar);
-          document.addEventListener('visibilitychange', confereAoVoltar);
+          addEventListener('focus', confere);
+          document.addEventListener('visibilitychange', confere);
         }
       };
     }
