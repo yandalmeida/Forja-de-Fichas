@@ -48,6 +48,17 @@ Com ficha privada, os outros recebem só nome, foto e PV (`membros_sessao`), e o
 mapa (`mod/mesa/036-aparencia-do-token.js`): imagem na coluna `img` e `dados.vis` {im, cor, anel, pos, mont}. O mestre só preenche se ainda não houver. Quem tem a ficha
 usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na ficha: acrescente em `aparenciaDaFicha`. Teste: `testes/mesa_aparencia.py`.
 
+## Quem pode mover o quê (25/12/2026)
+- O banco (RLS de `sessao_tokens`) só deixa o dono do token ou o mestre mudar e apagar. O app segue a mesma regra: `gravaMovimento` não faz nada
+  em token que `podeMexerNoToken` recusa.
+- `empurra` num alvo de outra pessoa vira um pedido a quem o controla (`pedeCondicoes` com `{ src, emp: 1, mt }`). Antes, Investida e Esmagador
+  moviam o alvo só na tela do atacante e ele voltava. Quem controla o alvo e está
+  fora recebe o empurrão quando voltar à mesa (o pedido vale 24 h).
+- **Avisos ao vivo são provisórios** (`mod/mesa/037-confere-avisos.js`): `mv` e `dd` passam por `aceitaAviso`; sem a gravação no banco em ~3 s
+  (15 s se os avisos não param), `confereAvisos` busca a linha, volta ao que está no banco e ignora novos avisos daquele token até uma gravação de verdade
+  (`avisoConfirmado`). O que sobra: um aviso forjado ainda aparece por alguns segundos. Acabar com isso de vez pede mudança no banco (canal por pessoa).
+- `testes/banco_falso.js` agora recusa, como o banco, mudar ou apagar token alheio (`podeToken`). Teste: `testes/mesa_permissoes.py`.
+
 ## Cuidado
 - **Nome de ação (`act.nome`) é único no site inteiro**: repetido, vale o que carregar por último. `testes/modulos.js` recusa.
 

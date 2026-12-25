@@ -44,10 +44,12 @@ with sync_playwright() as p:
     import time
     [g.evaluate('()=>{window.__lat=120}') for g in (G,P)]
     # (0) simulador: escritas simultaneas em colunas diferentes se perdem?
+    P.evaluate('()=>{window.__semRLS=1}') # mede o simulador: aqui a jogadora grava num token do mestre, o que o banco recusaria
     perd=0
     for k in range(25):
         G.evaluate("k=>{window.__q=window.__ev(`SUPABASE.from('sessao_tokens').update({cor:'c${k}'}).eq('id','tG').then(()=>0)`)}",k);P.evaluate("k=>{window.__q=window.__ev(`SUPABASE.from('sessao_tokens').update({nome:'n${k}'}).eq('id','tG').then(()=>0)`)}",k);G.wait_for_timeout(330)
         r=G.evaluate("()=>{const x=JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tG');return[x.cor,x.nome]}");perd+=r!=[f'c{k}',f'n{k}']
+    P.evaluate('()=>{delete window.__semRLS}')
     ok('simulador nao perde escritas',perd<=1,perd)
     # (1) eco de dados com posicao antiga
     r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');const X=300+k*7;gravaEconomia(t,{mv:k});t.x=X;gravaMovimento(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MAPA.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)

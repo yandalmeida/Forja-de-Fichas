@@ -51,9 +51,8 @@ function ordenaChaves(valor) {
 }
 async function confereAvisos() {
   const agora = Date.now();
-  const vencidos = [...avisosSemConfirmar]
-    .filter(([, a]) => agora - a.ultimo >= ESPERA_DA_CONFIRMACAO || agora - a.desde >= LIMITE_SEM_CONFIRMAR)
-    .map(([id]) => id);
+  const venceu = aviso => agora - aviso.ultimo >= ESPERA_DA_CONFIRMACAO || agora - aviso.desde >= LIMITE_SEM_CONFIRMAR;
+  const vencidos = [...avisosSemConfirmar].filter(([, aviso]) => venceu(aviso));
   if (!vencidos.length || !SESSAO) return;
   const { data, error } = await SUPABASE.from('sessao_tokens')
     .select('id,x,y' + (MAPA.v2 === false ? '' : ',dados'))
