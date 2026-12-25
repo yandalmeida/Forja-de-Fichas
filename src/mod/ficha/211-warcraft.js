@@ -272,3 +272,6 @@ Object.assign(PASSOS_DOS_LIVROS, {
       })
   }
 });
+
+/* Cambalear e Balançar (talento): tira DES do dano e guarda 1d6 em ficha.adiada para o fim do turno (danoQuePassa, mod/mesa/131) */
+const cambaleia = (ficha, contas) => ((ficha.tl || []).some(t => t.k === 'wg_cambalear') ? Math.max(1, contas.m.des) : 0);

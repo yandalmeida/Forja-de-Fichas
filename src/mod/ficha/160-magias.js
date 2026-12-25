@@ -623,3 +623,6 @@ function explosaoRepulsiva(f, magia, token) {
   return vale ? { src: token.id, emp: 1, mt: 3 } : null;
 }
 /* Conjurador de Guerra (2014 e 2024): vantagem nas salvaguardas de CON para manter a concentração */
+
+/* a magia tem descrição completa? (sem montar o texto) */
+const temTextoDaMagia = nome => !!((window.SRD52 && SRD52.t[nome]) || (window.MAGTX && MAGTX[nome]));

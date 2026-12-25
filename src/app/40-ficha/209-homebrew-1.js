@@ -203,11 +203,6 @@ function danosDoHomebrew1({ ficha, contas }, add) {
   danosDoNinja(ficha, add);
   danosDoPirata(ficha, contas, add);
 }
-/* o descanso encerra o ritual, a forma híbrida e os mutagênicos (act.curto e act.longo, mod/ficha/900) */
-function descansoDoHomebrew1(ficha) {
-  delete ficha.mutagenicos;
-  ['ritual', 'marcado', 'hibrida'].forEach(id => ficha.dmgX && delete ficha.dmgX[id]);
-}
 
 /* ---- os botões ---- */
 const temMaldicao = id => ficha => nivelNaClasse(ficha, 'cacador') >= 2 && ((ficha.esc || {}).maldicoes || []).includes(id);
@@ -334,4 +329,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported danosDoHomebrew1, pvQueORitualTira, fontesDosMutagenicos, criticoDoMutagenico, defesasDoCacadorDeSangue, linhasDosMutagenicos, caDaFormaHibrida, armasDoCacadorDeSangue, reacoesDoPirata, descansoDoHomebrew1 */
+/* exported danosDoHomebrew1, pvQueORitualTira, fontesDosMutagenicos, criticoDoMutagenico, defesasDoCacadorDeSangue, linhasDosMutagenicos, caDaFormaHibrida, armasDoCacadorDeSangue, reacoesDoPirata */

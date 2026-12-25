@@ -29,9 +29,6 @@ function defesasDoHomebrew2(ficha) {
   const imune = ehDoLivro(ficha, 'cavdragao', 'cd_sangue', 10);
   return [{ k: 'dragao.elem', n: imune ? 'Escamas de Dragão' : 'Coração do Dragão', tp: imune ? 'imu' : 'res', t: [ficha.elemDragao] }];
 }
-
-/* ---- Espadachim Espiritual ---- */
-const ELEMENTOS_DO_ESPIRITO = ['elétrico', 'frio', 'fogo', 'veneno'];
 /* Fome Espiritual (9º): 30 espíritos dão +1 no ataque; 150, 600 e 1700 fazem a arma ser +1, +2 e +3 */
 function bonusDosEspiritos(ficha) {
   const total = +ficha.espiritos || 0;
@@ -142,10 +139,6 @@ function danosDoHomebrew2({ ficha, contas }, add) {
   danosDoEspadachimEspiritual(ficha, contas, add);
   danosDoAcademico(ficha, contas, add);
   danosDoMistico(ficha, add);
-}
-function descansoDoHomebrew2(ficha) {
-  delete ficha.laminaMental;
-  ['escamas', 'furiadragao', 'manifdev', 'manifprot'].forEach(id => ficha.dmgX && delete ficha.dmgX[id]);
 }
 
 /* ---- os botões ---- */
@@ -317,4 +310,4 @@ ACOES_DOS_LIVROS.push(
   { id: 'laminacons', n: 'Lâmina Consumidora', dica: 'Ao matar com a lâmina: recupera 2 pontos psi', quando: ehMistico('mi_lamina', 6) }
 );
 
-/* exported danosDoHomebrew2, caDoHomebrew2, defesasDoHomebrew2, armasDoHomebrew2, reacoesDoHomebrew2, descansoDoHomebrew2 */
+/* exported danosDoHomebrew2, caDoHomebrew2, defesasDoHomebrew2, armasDoHomebrew2, reacoesDoHomebrew2 */

@@ -42,7 +42,7 @@ const ACOES_DOS_LIVROS = [
     n: 'Toque da Longa Morte',
     dica: 'Ação: 1 a 10 pontos de ki; o alvo faz CON ou sofre 2d10 necrótico por ponto (metade se passar)',
     quando: f => ehDoLivro(f, 'monge', 'scag_longamorte', 17),
-    recurso: 'ki'
+    recurso: f => (f.sis === '2014' ? 'ki' : 'foco')
   },
   {
     id: 'desafio',

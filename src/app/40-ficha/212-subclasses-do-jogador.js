@@ -81,11 +81,6 @@ REGRAS_DE_AJUDA.push(
   }
 );
 
-function descansoLongoDaBase(ficha) {
-  ['bastiaoLei', 'maximiza', 'sobrecargas'].forEach(chave => delete ficha[chave]);
-  if (ficha.dmgX) delete ficha.dmgX.duplicidade;
-}
-
 /* ---- os botões ----
    reserva: { id, nome, n } = quando acabam os usos, dá para pagar com n de outro recurso */
 const mutavel = (n14, n24) => ficha => (ficha.sis === '2014' ? n14 : n24);
@@ -150,7 +145,7 @@ ACOES_DOS_LIVROS.push(
     id: 'vingabras',
     n: 'Usar',
     dica: 'Quando você ou um aliado a até 18 m faria uma salvaguarda contra a morte: recupera metade dos PV, e inimigos a 9 m dele sofrem 2d8 + CAR',
-    quando: daBase('bruxo', 'celestial', NUNCA, 14),
+    quando: ficha => chaveComLivro(ficha, 'bruxo') === 'celestial' && nivelNaClasse(ficha, 'bruxo') >= 14,
     recurso: 'Vingança Abrasadora'
   },
   {
@@ -322,7 +317,7 @@ ACOES_DOS_LIVROS.push(
     n: 'Usar',
     dica: 'Ação bônus: voo igual ao dobro do deslocamento até o fim do turno',
     quando: daBase('guerreiro', 'psiquico', 7, 7),
-    recurso: 'Salto Psi',
+    recurso: mutavel('Salto Psíquico', 'Salto Psi'),
     reserva: { id: 'psi', nome: 'Energia Psiônica', n: 1 }
   },
   {
@@ -485,4 +480,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported danosDaBase, reacoesDaBase, descansoLongoDaBase */
+/* exported danosDaBase, reacoesDaBase */

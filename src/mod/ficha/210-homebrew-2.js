@@ -1,6 +1,7 @@
 /* ---------- Cavaleiro do Dragão, Espadachim Espiritual, Acadêmico e Místico: o que cada botão faz (bloco I) ----------
    Botões e contas em 40-ficha/210; o mecanismo (usaAcaoDoLivro e PASSOS_DOS_LIVROS), em mod/ficha/208. */
 
+const ELEMENTOS_DO_ESPIRITO = ['elétrico', 'frio', 'fogo', 'veneno'];
 const guardaNaFicha =
   chave =>
   ({ escolha }) =>
@@ -254,3 +255,9 @@ Object.assign(PASSOS_DOS_LIVROS, {
   },
   laminacons: { faz: () => devolveUsos('psi', 2) }
 });
+
+/* ---- Espadachim Espiritual ---- */
+function descansoDoHomebrew2(ficha) {
+  delete ficha.laminaMental;
+  ['escamas', 'furiadragao', 'manifdev', 'manifprot'].forEach(id => ficha.dmgX && delete ficha.dmgX[id]);
+}

@@ -266,6 +266,9 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   (`danoMaximoDaMagia`, em `preparaEfeitoDaMagia`) para Sobrecanalizar e Ira Destrutiva; reações novas em `reacoesDaBase` e `REGRAS_DE_AJUDA`.
 - **O levantamento por nome tem falso positivo:** já existiam com outro nome Ataque Dirigido (Golpe Guiado), Presságio Maior, Bênção do Obscuro e
   Constelações Cintilantes. Confira antes de escrever.
-- **Falta (aproximado):** Tasha (~55) e Xanathar (~55), livros extras (~380), uns 30 itens do Guia do Mestre, características de classe (monge:
-  Queda Lenta, Autorrestauração, Desviar Energia, Corpo e Mente; bárbaro: Bote Instintivo, Campeão Primitivo; ladino: Talento Confiável, Golpes
-  Desonestos) e ~30 magias pouco usadas. Próximo: Tasha e Xanathar.
+- **Tasha e Xanathar (213):** `deSuplemento(classe, chave, nivel)` (2014 no nível do livro, 2024 a partir do 3º) e `doXanathar` (quando a de 2024 tem o
+  mesmo nome); `acao.numero` pergunta um valor que só a mesa sabe; `devolveDanoDoJuramento` (sofre de volta sem reação);
+  `recuperaDisparoOuEspirito` (na iniciativa).
+- **Falta (aproximado):** características de classe (monge: Queda Lenta, Autorrestauração, Desviar Energia, Corpo e Mente; bárbaro: Bote Instintivo,
+  Campeão Primitivo; ladino: Talento Confiável, Golpes Desonestos), uns 30 itens do Guia do Mestre, livros extras (~380) e ~30 magias pouco usadas.
+  Próximo: características de classe e itens.

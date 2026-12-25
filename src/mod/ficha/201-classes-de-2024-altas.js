@@ -66,6 +66,7 @@ function recuperacoesNaIniciativa(ficha) {
     poe('sup', gasto('sup') - 1);
     notas.push('Implacável: 1 dado de superioridade');
   }
+  recuperaDisparoOuEspirito(ficha, notas); // Arqueiro Arcano e Samurai (213)
   return notas;
 }
 

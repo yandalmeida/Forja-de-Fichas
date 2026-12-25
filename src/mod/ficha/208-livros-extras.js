@@ -138,6 +138,7 @@ function usaAcaoDoLivro(id, pontos, escolha) {
   if (falta) return mostraAviso(nome + ': ' + falta);
   if (acao.quantos && !pontos) return perguntaQuantos(acao, Math.min(acao.quantos, usosQueSobram(ficha, recurso)));
   // acao.escolhas(situacao) devolve [[valor, rótulo]]: com mais de uma, pergunta antes de gastar
+  if (acao.numero && !escolha) return perguntaNumero(acao, nome);
   const escolhas = acao.escolhas && !escolha ? acao.escolhas(situacao) : [];
   if (escolhas.length > 1) return perguntaQual(acao, escolhas, nome);
   if (escolhas.length) situacao.escolha = escolhas[0][0];
@@ -165,14 +166,24 @@ function perguntaQual(acao, escolhas, nome) {
   const botoes = escolhas.map(([valor, rotulo]) => `<button class="btn" data-a="livroacao" data-v="${acao.id}" data-e="${esc(valor)}">${esc(rotulo)}</button>`);
   abreJanela(`<h3>${esc(nome)}</h3><p class="mute">${esc(acao.dica)}.</p><div class="row" style="flex-wrap:wrap;gap:8px">${botoes.join('')}</div>`);
 }
+/* acao.numero: a pergunta de um valor que só a mesa sabe (quanto dano alguém causou); vem em situacao.escolha */
+function perguntaNumero(acao, nome) {
+  abreJanela(
+    `<h3>${esc(nome)}</h3><label>${esc(acao.numero)}<input type="number" id="livronumero" inputmode="numeric" min="1" max="999"></label>` +
+      `<button class="btn pri" style="margin-top:10px" data-a="livroacao" data-v="${acao.id}" data-n="1">Usar</button>`
+  );
+  $('#livronumero').focus();
+}
 function perguntaQuantos(acao, maximo) {
   const botoes = Array.from({ length: maximo }, (_, i) => `<button class="btn" data-a="livroacao" data-v="${acao.id}" data-q="${i + 1}">${i + 1}</button>`);
   abreJanela(`<h3>${acao.n}</h3><p class="mute">${acao.dica}. Quantos pontos?</p><div class="row" style="flex-wrap:wrap;gap:8px">${botoes.join('')}</div>`);
 }
 Object.assign(act, {
   livroacao(botao) {
-    if (botao.dataset.q || botao.dataset.e) fechaJanela();
-    usaAcaoDoLivro(botao.dataset.v, +botao.dataset.q || 0, botao.dataset.e);
+    const numero = botao.dataset.n ? String(Math.max(0, Math.round(+$('#livronumero').value) || 0)) : '';
+    if (numero === '0') return mostraAviso('Escreva um número maior que zero.');
+    if (numero || botao.dataset.q || botao.dataset.e) fechaJanela();
+    usaAcaoDoLivro(botao.dataset.v, +botao.dataset.q || 0, numero || botao.dataset.e);
   },
   livroelemento(botao) {
     fechaJanela();
@@ -194,6 +205,8 @@ function danoDosLivrosNaMagia(ficha, contas, doLivro, magia) {
   if (dominio && deClerigo && ficha.sis === '2014' && !(+doLivro.nv > 0) && contas.m.sab > 0) return '+' + contas.m.sab;
   const daSombra = danoDaFormaSombria(ficha, doLivro); // Warcraft (211)
   if (daSombra) return daSombra;
+  const doFogo = danoDoVinculoAprimorado(ficha, doLivro); // Fogo Selvagem (213)
+  if (doFogo) return doFogo;
   const deBardo = !magia.cls || magia.cls === 'bardo';
   return deBardo && ehDoLivro(ficha, 'bardo', 'vrgr_espiritos', 6) ? '+1d6' : '';
 }
@@ -223,12 +236,12 @@ function depoisDoDanoDosLivros(pendente) {
 /* ---- cair a 0 PV (quedaSegura, mod/mesa/130): { hp, tx } ou null ----
    Domínio da Morte (Longa Morte 11º): 1 ki. Casca Necrótica (Morto-Vivo 10º): explode em volta e dá exaustão */
 function quedaDosLivros(ficha, contas) {
-  const sentinela = sentinelaImortal(ficha, contas); // 212
+  const sentinela = sentinelaImortal(ficha, contas) || renasceNoFogo(ficha, contas); // 212 e 213
   if (sentinela) return sentinela;
   const paga = recurso => {
     ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };
   };
-  const ki = ehDoLivro(ficha, 'monge', 'scag_longamorte', 11) && recursosDaFicha(ficha, contas).find(r => r.id === 'ki');
+  const ki = ehDoLivro(ficha, 'monge', 'scag_longamorte', 11) && recursosDaFicha(ficha, contas).find(r => r.id === 'ki' || r.id === 'foco');
   if (ki && usosQueSobram(ficha, ki) > 0) {
     paga(ki);
     return { hp: 1, tx: 'Domínio da Morte: gastou 1 ponto de ki e ficou com 1 PV' };

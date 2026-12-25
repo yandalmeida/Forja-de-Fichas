@@ -518,3 +518,8 @@ Object.assign(PASSOS_DOS_LIVROS, {
       })
   }
 });
+
+function descansoLongoDaBase(ficha) {
+  ['bastiaoLei', 'maximiza', 'sobrecargas'].forEach(chave => delete ficha[chave]);
+  if (ficha.dmgX) delete ficha.dmgX.duplicidade;
+}

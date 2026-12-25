@@ -426,7 +426,7 @@ function pvNaConta(conta) {
 
 /* a partir de que número no d20 o ataque é crítico */
 function criticoNaConta(ficha) {
-  let crit = typeof criticoDoMutagenico === 'function' ? criticoDoMutagenico(ficha) : 20; // 40-ficha/209
+  let crit = typeof criticoDoMutagenico === 'function' ? Math.min(criticoDoMutagenico(ficha), criticoDaMaldicao(ficha)) : 20; // 40-ficha/209 e 213
   ficha.classes.forEach(classe => {
     const subclasse = REGRAS_DND.subDe(classe);
     if (!subclasse || !subclasse.fx || !subclasse.fx.crit) return;

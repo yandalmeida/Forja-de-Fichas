@@ -114,6 +114,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   if (ficha.pv.atual === 0 && ficha.conc) ficha.conc = '';
   respostaAoFerimento(token, ataque, dano);
   guardaReacaoAdiada(ficha, contas, v); // 40-ficha/211
+  devolveDanoDoJuramento(token, ataque, dano, ficha, contas); // Conquista e Redenção (40-ficha/213)
   devolveSofrimentoMutuo(token, ataque, dano); // Maldição de Sangue (40-ficha/209)
 }
 

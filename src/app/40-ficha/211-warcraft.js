@@ -24,8 +24,6 @@ function defesasDoWarcraft(ficha) {
   const comVinculo = emFuria(ficha) && ehWarcraft('barbaro', 'elementos', 10)(ficha);
   return comVinculo ? [{ k: 'ww.vinculo', n: 'Vínculo Primordial', tp: 'res', t: ['elétrico', 'fogo', 'frio'] }] : [];
 }
-/* Cambalear e Balançar (talento): tira DES do dano e guarda 1d6 em ficha.adiada para o fim do turno (danoQuePassa, mod/mesa/131) */
-const cambaleia = (ficha, contas) => ((ficha.tl || []).some(t => t.k === 'wg_cambalear') ? Math.max(1, contas.m.des) : 0);
 const dispersaNaSombra = eu => pedeCondicoes([eu.id], [], 'Dispersão', { src: eu.id, n: 1, q: 'fim', anc: 'src', res: 'todos', vv: 12, nt: 'não pode agir' });
 /* Dispersão (Domínio da Sombra 6º): reação ao ser acertado (reacaoFicha, 20-mesa/080) */
 function reacoesDoWarcraft(ficha, contas, ataque) {
@@ -142,4 +140,4 @@ ACOES_DOS_LIVROS.push(
   { id: 'adiadamenos', n: 'Aliviar', dica: 'Ação bônus: tira da reserva dados iguais ao seu modificador de SAB', quando: f => +f.adiada > 0 }
 );
 
-/* exported danosDoWarcraft, defesasDoWarcraft, cambaleia, reacoesDoWarcraft, dadosDaFuria */
+/* exported danosDoWarcraft, defesasDoWarcraft, reacoesDoWarcraft, dadosDaFuria */

@@ -118,6 +118,6 @@ const itemVestido = (ficha, chave) => !!((ficha && ficha.itens) || []).find(x =>
 /* Armadura de Adamante: chamada por resultadoNoAlvo (10-nucleo/092) com o token atingido */
 function criticoViraNormal(token) {
   const ficha = token && infoDoToken(token).f;
-  return !!ficha && (itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')));
+  return !!ficha && (corpoFungico(ficha) || itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')));
 }
 /* exported armaEspecialNoAcerto, criticoViraNormal, botaoDoTipoDeResistenciaHTML, itemVestido, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */

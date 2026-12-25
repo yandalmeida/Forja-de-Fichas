@@ -7,6 +7,13 @@ const reduzDano = expressao => v => {
   const rolagem = rolaExpressao(expressao);
   return { v: Math.max(0, v - rolagem.total), tx: 'reduziu ' + rolagem.total + ' · ' + rolagem.det };
 };
+/* Ancestrais Vingativos (Guardião Ancestral 14º): o atacante sofre em energia o que o Escudo Espiritual reduziu */
+const comAncestraisVingativos = (s, reduz) => v => {
+  const resultado = reduz(v);
+  const vinga = s.atacante && v > resultado.v && daBase('barbaro', 'guardiao', 14, 14)(s.f);
+  if (vinga) aplicaDanoDe(s.token.id, s.atacante.id, v - resultado.v, 'energia', 'Ancestrais Vingativos');
+  return resultado;
+};
 /* a parte do dano que ficaria se o acerto não fosse crítico */
 const danoSemCritico = (q, v) => (q && q.vt > 0 && q.vn != null ? Math.min(v, Math.floor((v * q.vn) / q.vt)) : v);
 /* o atacante rola de novo. Com vantagem, a desvantagem anula e vale o primeiro dado */
@@ -99,7 +106,7 @@ const REGRAS_DE_AJUDA = [
       // o de Warcraft usa o bônus de dano da Fúria (40-ficha/211)
       const doWarcraft = subclasseDe(s.f, 'barbaro') === 'ww24_guardiaoesp';
       const dados = (doWarcraft ? dadosDaFuria(s.f) : s.nivel >= 14 ? 4 : s.nivel >= 10 ? 3 : 2) + 'd6';
-      s.oferece(9, 'reduz ' + dados, reduzDano(dados));
+      s.oferece(9, 'reduz ' + dados, comAncestraisVingativos(s, reduzDano(dados)));
     }
   },
   {

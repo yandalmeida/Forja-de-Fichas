@@ -287,3 +287,9 @@ function ajustaPvAoRitual() {
     ficha.pv.atual = Math.min(+ficha.pv.atual || 0, calcula(ficha).pv);
   });
 }
+
+/* o descanso encerra o ritual, a forma híbrida e os mutagênicos (act.curto e act.longo, mod/ficha/900) */
+function descansoDoHomebrew1(ficha) {
+  delete ficha.mutagenicos;
+  ['ritual', 'marcado', 'hibrida'].forEach(id => ficha.dmgX && delete ficha.dmgX[id]);
+}
