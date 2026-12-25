@@ -265,7 +265,8 @@ function recursoDaAcao(ficha, acao, contas) {
   // o nome dos recursos de espécie vem com " (espécie)"
   return recursosDaFicha(ficha, contas).find(r => r.id === nome || r.n === nome || r.n.startsWith(nome + ' (')) || null;
 }
-const usosQueSobram = (ficha, recurso) => recurso.max - (+(ficha.res || {})[recurso.id] || 0);
+/* max 0: recurso que só mostra um dado para rolar, sem limite de usos (Sopro do Dragão) */
+const usosQueSobram = (ficha, recurso) => (recurso.max ? recurso.max - (+(ficha.res || {})[recurso.id] || 0) : Infinity);
 
 /* ---- botões ---- */
 const botaoDaAcaoHTML = (acao, ficha, desligado = '') =>
@@ -278,7 +279,7 @@ function botoesDosLivrosExtras(ficha, recurso, desligado) {
     const nome = typeof acao.recurso === 'function' ? acao.recurso(ficha) : acao.recurso;
     return recurso.id === nome || recurso.n === nome || recurso.n.startsWith(nome + ' (');
   })
-    .map(acao => botaoDaAcaoHTML(acao, ficha, desligado))
+    .map(acao => botaoDaAcaoHTML(acao, ficha, recurso.max ? desligado : ''))
     .join('');
 }
 /* as que não gastam recurso, num cartão próprio */
@@ -369,8 +370,10 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', '1d4', 'cortante'));
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', 'perfurante'));
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
-  if (typeof armasDoCacadorDeSangue === 'function')
-    armasDoCacadorDeSangue(ficha).forEach(({ nome, dado, tipo, attr, flag, acerto }) => armas.push({ ...ataque(nome, dado, tipo, attr), flag, bonus: acerto })); // 209
+  // Caçador de Sangue (209) e Místico (210)
+  [...armasDoCacadorDeSangue(ficha), ...armasDoHomebrew2(ficha)].forEach(({ nome, dado, tipo, attr, flag, bonus = 0 }) =>
+    armas.push({ ...ataque(nome, dado, tipo, attr), flag, bonus })
+  );
   return armas;
 }
 function sincronizaArmasDosLivros(ficha) {

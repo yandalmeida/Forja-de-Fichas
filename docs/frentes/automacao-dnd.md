@@ -256,3 +256,11 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   Campo Antimagia não guardava `gi`/`am` (`zonaMolde`, 20-mesa/080; o Globo num círculo maior sobe em `miraAreaDaMagia`); os dois barram
   também dano direto e efeito sem salvaguarda (filtro em `conjuraMagia`, depois do ataque, que já tem `ataqueMagicoBarrado`);
   `deslocamentoDe` não multiplica dois "dobra o deslocamento" (vale o maior que acelera e o maior que freia).
+
+**25/12/2026 (tarde) — a conta 4 assumiu a frente (a conta 1 parou).** Blocos H, I e J: `40-ficha/209-homebrew-1.js`, `210-homebrew-2.js` e
+`211-warcraft.js`, com os passos dos botões em `mod/ficha/` de mesmo número. Os três acrescentam ações a `ACOES_DOS_LIVROS` e `PASSOS_DOS_LIVROS`
+(208), que ganharam: `escolhas(situacao)` (pergunta antes de gastar; a resposta vem em `situacao.escolha`), `custo(situacao)` (gasta mais de um
+ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` ganhou `ini`, e `mais` negativo agora baixa o atributo.
+- **Falta (conferido no código por nome; aproximado):** subclasses do Livro do Jogador (2024: ~70, 2014: ~60), Tasha (~60), Xanathar (~55),
+  livros extras (~380), uns 30 itens do Guia do Mestre, poucas características de classe (monge, bárbaro, ladino) e ~30 magias pouco usadas.
+  Próximo: subclasses do Livro do Jogador, 2024 e 2014 juntas.

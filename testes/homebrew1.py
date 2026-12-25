@@ -45,7 +45,7 @@ with sync_playwright() as p:
     J = lambda x: json.loads(E(P, 'JSON.stringify(' + x + ')'))
     def ficha(classes, especie='humano', sis='2014', **extra):
         """troca a ficha da jogadora: classes, espécie, atributos fixos (+3 em tudo), recursos cheios e a economia do turno zerada"""
-        E(P, """((c,e,s,x)=>{idDaFichaAberta='fA';mudaFicha(f=>{Object.assign(f,{classes:c,especie:e,sis:s,res:{},dmgX:{},mutagenicos:[],ritualTipo:'',conc:'',magias:[],armas:[],sit:{}},x);
+        E(P, """((c,e,s,x)=>{idDaFichaAberta='fA';mudaFicha(f=>{Object.assign(f,{classes:c,especie:e,sis:s,res:{},dmgX:{},mutagenicos:[],ritualTipo:'',elemDragao:'',elemEspirito:'',espiritos:0,laminaMental:0,adiada:0,conc:'',magias:[],armas:[],sit:{}},x);
           for(const k in f.attr)f.attr[k]=16;delete f.conto;f.pv={atual:calcula(f).pv,temp:0}});
           gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,re:undefined,us:{},dx:0});fechaJanela();MAPA.alvos.clear()})(%s)"""
           % ','.join(json.dumps(v) for v in (classes, especie, sis, extra)))
@@ -104,7 +104,8 @@ with sync_playwright() as p:
     # ---- Licantropo
     ficha(H, esc=MALD); ca = conta('ca'); usa('hibrida'); E(P, 'sincronizaArmasDosLivros(fichaAberta())')
     ok('forma híbrida: +1 na CA', conta('ca') == ca + 1, [ca, conta('ca')])
-    ok('garras 1d8 com + metade da proficiência no ataque', J('fichaAberta().armas.filter(a=>a.livro).map(a=>[a.dado,a.bonus])') == [['1d8', 2]], J('fichaAberta().armas'))
+    garras = lambda i: E(P, "extrasDoAtaque(fichaAberta(),calcula(fichaAberta()),{...fichaAberta().armas.find(a=>a.livro),nome:'%s'},{a:'for'}).hit" % i)
+    ok('garras 1d8 com + metade da proficiência só no ataque delas', J('fichaAberta().armas.filter(a=>a.livro).map(a=>[a.dado,a.bonus])') == [['1d8', 0]] and [garras('Garras híbridas'), garras('Adaga')] == [2, 0], [garras('Garras híbridas'), garras('Adaga')])
     ok('+ metade da proficiência no dano corpo a corpo', danos()['hibridano']['e'] == '2')
     ok('resistência a dano físico não mágico', any(d['n'] == 'Transformação Híbrida' and d['tp'] == 'res' and d.get('nm') and d['on'] for d in J('defesasDaFicha(fichaAberta())')))
     ok('vantagem em Força na mesa e ação bônus no 11º', (ef('tA', 'Híbrida') or {}).get('tp') == 'for' and E(P, "+economiaDe(MAPA.toks.get('tA')).bo") == 1)

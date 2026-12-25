@@ -60,6 +60,17 @@ function danosDoCacadorDeSangue(ficha, contas, add) {
       liga: 'maldito',
       q: 'ação bônus · até o fim do turno, o ritual causa o dobro no alvo · ' + tipo
     });
+  // Transformação Avançada (11º): + metade da proficiência no ataque, só com as garras
+  if ((ficha.dmgX || {}).hibrida && nivel >= 11)
+    add({
+      id: 'garrasatq',
+      n: 'Transformação Avançada',
+      e: '',
+      hit: Math.floor(contas.pb / 2),
+      w: W => W.arma.nome === GARRAS_HIBRIDAS,
+      sempre: true,
+      q: 'só com as garras'
+    });
   if ((ficha.dmgX || {}).hibrida)
     add({
       id: 'hibridano',
@@ -124,23 +135,13 @@ const linhasDosMutagenicos = ficha =>
   ]);
 /* +1 na CA na forma híbrida sem armadura pesada (caNaConta, 10-nucleo/055) */
 const caDaFormaHibrida = (ficha, armaduraPesada) => ((ficha.dmgX || {}).hibrida && !armaduraPesada && ehDoLivro(ficha, 'cacador', 'bh_licantropo', 3) ? 1 : 0);
-/* garras da forma híbrida (armasDosLivros, 40-ficha/208): no 11º, + metade da proficiência no ataque */
+/* garras da forma híbrida (armasDosLivros, 40-ficha/208) */
+const GARRAS_HIBRIDAS = 'Garras híbridas';
 function armasDoCacadorDeSangue(ficha) {
   if (!(ficha.dmgX || {}).hibrida || !ehDoLivro(ficha, 'cacador', 'bh_licantropo', 3)) return [];
   const nivel = nivelNaClasse(ficha, 'cacador');
-  const dado = nivel >= 18 ? '1d10' : nivel >= 11 ? '1d8' : '1d6';
-  return [
-    {
-      nome: 'Garras híbridas',
-      dado,
-      tipo: 'cortante',
-      attr: 'auto',
-      flag: 'f',
-      acerto: nivel >= 11 ? Math.floor(proficienciaDoNivel(nivelDaFicha(ficha)) / 2) : 0
-    }
-  ];
+  return [{ nome: GARRAS_HIBRIDAS, dado: nivel >= 18 ? '1d10' : nivel >= 11 ? '1d8' : '1d6', tipo: 'cortante', attr: 'auto', flag: 'f' }];
 }
-const proficienciaDoNivel = nivel => 2 + Math.floor((nivel - 1) / 4);
 
 /* ---- Ninja ----
    Golpe Preciso (5º): 1d4, 1d6 no 10º, 2d6 no 14º, 2d8 no 18º, 3d8 no 20º; Hyaku Katto o Utsu (Lobo Solitário 20º) troca o dado por d12 */

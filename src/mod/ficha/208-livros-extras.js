@@ -134,11 +134,13 @@ function usaAcaoDoLivro(id, pontos, escolha) {
   const escolhas = acao.escolhas && !escolha ? acao.escolhas(situacao) : [];
   if (escolhas.length > 1) return perguntaQual(acao, escolhas, nome);
   if (escolhas.length) situacao.escolha = escolhas[0][0];
+  const custo = acao.custo ? acao.custo(situacao) : pontos || 1;
+  if (recurso && usosQueSobram(ficha, recurso) < custo) return mostraAviso(nome + ': precisa de ' + custo + ' pontos.');
   const eco = typeof acao.eco === 'function' ? acao.eco(situacao) : acao.eco;
   const usa = () => {
-    if (recurso)
+    if (recurso && recurso.max)
       mudaFicha(f => {
-        f.res = { ...(f.res || {}), [recurso.id]: (+(f.res || {})[recurso.id] || 0) + (pontos || 1) };
+        f.res = { ...(f.res || {}), [recurso.id]: (+(f.res || {})[recurso.id] || 0) + custo };
       });
     acao.faz(situacao);
   };
@@ -183,6 +185,8 @@ function danoDosLivrosNaMagia(ficha, contas, doLivro, magia) {
   const dominio = ['scag_arcano', 'na_criacao', 'na_mente', 'na_tempo'].some(chave => ehDoLivro(ficha, 'clerigo', chave, 8));
   const deClerigo = !magia.cls || magia.cls === 'clerigo';
   if (dominio && deClerigo && ficha.sis === '2014' && !(+doLivro.nv > 0) && contas.m.sab > 0) return '+' + contas.m.sab;
+  const daSombra = danoDaFormaSombria(ficha, doLivro); // Warcraft (211)
+  if (daSombra) return daSombra;
   const deBardo = !magia.cls || magia.cls === 'bardo';
   return deBardo && ehDoLivro(ficha, 'bardo', 'vrgr_espiritos', 6) ? '+1d6' : '';
 }

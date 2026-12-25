@@ -353,7 +353,7 @@ function caNaConta(conta, vestida, caPesada) {
   if (!semAr) ca += ft.caArm;
   if (semAr && !ficha.escudo) ca += it.caSem;
   if (armadura[2] === 'p') ca += caPesada;
-  if (typeof caDaFormaHibrida === 'function') ca += caDaFormaHibrida(ficha, armadura[2] === 'p'); // 40-ficha/209
+  if (typeof caDaFormaHibrida === 'function') ca += caDaFormaHibrida(ficha, armadura[2] === 'p') + caDoHomebrew2(ficha); // 40-ficha/209 e 210
   const tracos = tracosDe(ficha);
   if (tracos && tracos.caMais && !tracosRemovidos(ficha).some(n => /proteção integrada/i.test(n))) {
     ca += tracos.caMais;

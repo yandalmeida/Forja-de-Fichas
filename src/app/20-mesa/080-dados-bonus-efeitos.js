@@ -322,6 +322,8 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
   O.push(...reacoesDaSubclasse(ficha, contas)); // Fuga Nebulosa, Campo Protetor (40-ficha/198)
   if (typeof reacoesDosLivros === 'function') O.push(...reacoesDosLivros(ficha, contas, ataque)); // 40-ficha/208
   if (typeof reacoesDoPirata === 'function') O.push(...reacoesDoPirata(ficha, contas, ataque)); // 40-ficha/209
+  if (typeof reacoesDoHomebrew2 === 'function') O.push(...reacoesDoHomebrew2(ficha, contas, ataque, dano, tipo)); // 40-ficha/210
+  if (typeof reacoesDoWarcraft === 'function') O.push(...reacoesDoWarcraft(ficha, contas, ataque)); // 40-ficha/211
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
   if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, ataque)); // Pedra e Tempestade do golias (40-ficha/199)
   if (typeof reacoesDasSubclasses14A === 'function') O.push(...reacoesDasSubclasses14A(ficha, contas, token, dano, tipo, ataque)); // 40-ficha/202

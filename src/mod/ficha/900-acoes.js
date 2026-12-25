@@ -445,6 +445,7 @@ Object.assign(act, {
     mudaFicha(ficha => {
       swDescanso(ficha, 'curto');
       descansoDoHomebrew1(ficha); // ritual, forma híbrida e mutagênicos (40-ficha/209)
+      descansoDoHomebrew2(ficha); // 40-ficha/210
       {
         const r = { ...(ficha.rx || {}) };
         ['implac', 'golpe', 'fanat'].forEach(k => delete r[k]);
@@ -471,6 +472,7 @@ Object.assign(act, {
     mudaFicha(ficha => {
       swDescanso(ficha, 'longo');
       descansoDoHomebrew1(ficha); // 40-ficha/209
+      descansoDoHomebrew2(ficha); // 40-ficha/210
       pressagioRola(ficha); // Presságio (40-ficha/192)
       ficha.rx = {};
       (ficha.magias || []).forEach(m => {

@@ -55,11 +55,15 @@ function recebePvTemporario(token, v, de) {
 /* o que sobra do dano depois de reduções, resistências e Proteção Arcana: { v, notas } */
 function danoQuePassa(token, ficha, contas, v, tipo) {
   const doHeroi = reducaoDosLivros(ficha, tipo); // Vigor do Herói (40-ficha/208)
-  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo) + doHeroi);
+  const cambaleou = cambaleia(ficha, contas); // Cambalear e Balançar (40-ficha/211)
+  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo) + doHeroi + cambaleou);
   const defesas = defesasDoToken(MAPA.toks.get(token.id) || token);
   const resultado = protecaoArcanaAbsorve(ficha, contas, danoDepoisDasDefesas(defesas, tipo, Math.max(0, v - reducao)));
   const notas = resultado.txt ? [esc(resultado.txt)] : [];
-  if (reducao) notas.push(esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : doHeroi ? 'Vigor do Herói' : 'Armadura pesada') + ' −' + reducao);
+  if (reducao)
+    notas.push(
+      esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : doHeroi ? 'Vigor do Herói' : cambaleou ? 'Cambalear e Balançar' : 'Armadura pesada') + ' −' + reducao
+    );
   return { v: resultado.v, notas };
 }
 
@@ -109,6 +113,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   }
   if (ficha.pv.atual === 0 && ficha.conc) ficha.conc = '';
   respostaAoFerimento(token, ataque, dano);
+  guardaReacaoAdiada(ficha, contas, v); // 40-ficha/211
   devolveSofrimentoMutuo(token, ataque, dano); // Maldição de Sangue (40-ficha/209)
 }
 

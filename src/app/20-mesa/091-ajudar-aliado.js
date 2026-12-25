@@ -96,7 +96,9 @@ const REGRAS_DE_AJUDA = [
     nome: /^Escudo Espiritual$/i,
     vale: s => !s.eu && (s.f.dmgX || {}).furia,
     ajuda(s) {
-      const dados = (s.nivel >= 14 ? 4 : s.nivel >= 10 ? 3 : 2) + 'd6';
+      // o de Warcraft usa o bônus de dano da Fúria (40-ficha/211)
+      const doWarcraft = subclasseDe(s.f, 'barbaro') === 'ww24_guardiaoesp';
+      const dados = (doWarcraft ? dadosDaFuria(s.f) : s.nivel >= 14 ? 4 : s.nivel >= 10 ? 3 : 2) + 'd6';
       s.oferece(9, 'reduz ' + dados, reduzDano(dados));
     }
   },

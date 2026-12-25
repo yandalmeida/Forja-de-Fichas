@@ -63,7 +63,8 @@ function danosDoPaladino({ ficha, v14, tem }, add) {
       w: W => W.corpo,
       q: 'gasta o espaço escolhido ao rolar o dano e desliga sozinha · radiante · corpo a corpo'
     });
-  if (n >= 11)
+  const daLaminaDeEbano = subclasseDe(ficha, 'paladino') === 'ww24_ebano'; // troca por Golpes Rúnicos (40-ficha/211)
+  if (n >= 11 && !daLaminaDeEbano)
     add({
       id: 'radiante',
       n: v14 ? 'Destruição Divina Aprimorada' : 'Golpes Radiantes',
@@ -294,7 +295,9 @@ const FONTES_DE_DANO_EXTRA = [
   danosCriados,
   (conta, add) => typeof danosDosLivrosExtras === 'function' && danosDosLivrosExtras(conta, add), // bloco K (40-ficha/208)
   (conta, add) => typeof danosDeSubclasses14b === 'function' && danosDeSubclasses14b(conta, add), // subclasses de 2014, bloco B (40-ficha/203)
-  (conta, add) => typeof danosDoHomebrew1 === 'function' && danosDoHomebrew1(conta, add) // Caçador de Sangue, Ninja, Pirata (40-ficha/209)
+  (conta, add) => typeof danosDoHomebrew1 === 'function' && danosDoHomebrew1(conta, add), // Caçador de Sangue, Ninja, Pirata (40-ficha/209)
+  (conta, add) => typeof danosDoHomebrew2 === 'function' && danosDoHomebrew2(conta, add), // Cavaleiro do Dragão, Espadachim, Acadêmico, Místico (210)
+  (conta, add) => typeof danosDoWarcraft === 'function' && danosDoWarcraft(conta, add) // 40-ficha/211
 ];
 function danosExtras(ficha, contas) {
   const conta = {
