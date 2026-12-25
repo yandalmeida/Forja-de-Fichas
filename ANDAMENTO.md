@@ -20,6 +20,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-N-tasha-xanathar | publicado na 2026.12.28-c (conta 4) |
 | dnd-O-classes-itens | publicado na 2026.12.28-d (conta 4) |
 | dnd-P-livros-oficiais | livre (feito em 25/12, versão 2026.12.28-f; próximo: livros de fãs) |
+| dnd-Q-livros-de-fas | conta 4 · claude/dnd-novos-arquetipos · 25/12 15:35 (Novos Arquétipos, depois Tal'Dorei e Runeterra) |
 | dnd-K-livros | publicado na 2026.12.27-r (conta 4), partes 1 e 2. Conta 1: junte pelo `main`, não pelo claude/dnd-livros; os blocos A, C, D, E e F seguem só no seu claude/dnd-conta1 |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
 | conteudo-2014 | livre |
