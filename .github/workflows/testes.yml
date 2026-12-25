@@ -21,6 +21,7 @@ jobs:
       - run: npm install --no-save --no-package-lock @electric-sql/pglite acorn eslint @eslint/js globals
       - run: node testes/ordem.js
       - run: node testes/modulos.js
+      - run: node testes/base_enxuta.js
       - run: node testes/medidas.js
       - run: node testes/lint.js
       - run: for f in testes/banco_*.mjs; do echo "== $f"; node "$f" || exit 1; done

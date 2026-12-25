@@ -87,7 +87,7 @@ Desde a leva 8b, seis pastas do app foram partidas por `node ferramentas/separa-
   baixar de novo os pedaços que mudaram. Um pedaço usa os nomes do outro pelo `window`. Por isso, nesses módulos: **um nome por `const`/`let`**, na primeira
   coluna; nada de nome igual ao do navegador (`status`, `name`); e código que roda ao carregar só usa nomes de arquivos anteriores.
   `node testes/modulos.js` confere tudo isso.
-- **Código novo que entrou na base sem precisar:** `node ferramentas/leva-para-modulo.js` mostra o que nada usa antes de os módulos chegarem;
+- **Código novo que entrou na base sem precisar:** `node testes/base_enxuta.js` (roda no GitHub) falha acima de 3 KB. `node ferramentas/leva-para-modulo.js` mostra o que nada usa antes de os módulos chegarem;
   `--aplica` move para `mod/ficha` ou `mod/mesa` e completa a ponte (depois: Prettier, `lint.js`, `ordem.js`, `modulos.js`). `testes/mesa_preguicosa.py`
   compara a ficha desenhada antes e depois de o módulo chegar, em todas as subclasses e espécies.
 - Na página de teste (`forja.test`) os módulos carregam junto; `?mesa=depois&ficha=depois...` testa o carregamento sob demanda
