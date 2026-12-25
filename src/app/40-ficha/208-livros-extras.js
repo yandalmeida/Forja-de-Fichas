@@ -393,6 +393,19 @@ const ACOES_DOS_LIVROS = [
     }
   },
   {
+    id: 'brilho',
+    n: 'Brilho Interior: queimar',
+    dica: 'No fim de cada turno seu: dano radiante igual à proficiência em quem estiver a até 3 m',
+    quando: f => f.revelacao === 'brilho' && !!(f.dmgX || {}).revelacao,
+    mesa: true,
+    impede: ({ eu }) => (perto3m(eu).length ? '' : 'ninguém a até 3 m.'),
+    faz({ eu, contas }) {
+      const perto = perto3m(eu);
+      perto.forEach(t => aplicaDanoDe(eu.id, t.id, contas.pb, 'radiante', 'Brilho Interior'));
+      avisaNaMesa('🔥 Brilho Interior: ' + contas.pb + ' radiante em ' + esc(nomesDosTokens(perto)) + '.');
+    }
+  },
+  {
     id: 'rainha',
     n: 'Teletransportar',
     dica: 'Ação bônus: até 9 m; no 3º nível, resistência a todo dano até o começo do seu próximo turno',
@@ -632,6 +645,8 @@ const ACOES_DOS_LIVROS = [
 const CAMPEAO_EXALTADO = 'Campeão Exaltado';
 const FORMA_DO_PAVOR = 'Forma do Pavor';
 
+/* todos a até 3 m, aliados também: o brilho não escolhe */
+const perto3m = eu => [...MAPA.toks.values()].filter(t => t.id !== eu.id && estaDePe(t) && metrosEntre(eu, t) <= 3.1);
 /* o único inimigo marcado (🎯) no alcance, ou null */
 function umInimigoPerto(eu, metros) {
   const marcados = tokensMarcados().filter(token => token.id !== eu.id);

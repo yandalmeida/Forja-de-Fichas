@@ -461,6 +461,7 @@ const OPORTUNIDADES_DE_DANO = {
   sobren: { t: 1 },
   // livros extras (bloco K, 40-ficha/208)
   aasimar: { t: 1 },
+  revelacao: { t: 1 },
   surpresa: { t: 1 },
   angelical: { t: 1 },
   elemfuria: { furia: 1 },

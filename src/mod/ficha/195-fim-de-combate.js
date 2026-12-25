@@ -3,7 +3,7 @@
    - recursos marcados "zera ao fim do combate" (ex.: Ritmo da Lâmina Wuju) voltam;
    - Fúria, Arma Sagrada e Voto de Inimizade desligam (duram no máximo 1 a 10 minutos e não passam de um combate para outro).
    Cada aparelho cuida da própria ficha: desenhaIniciativa (20-mesa) chama combateAcabouNaMinhaFicha quando vê a iniciativa sumir. */
-const EFEITOS_QUE_ACABAM_COM_O_COMBATE = ['furia', 'armasag', 'votoini', 'falcao', 'unicornio', 'aasimar', 'pavor', 'gigante', 'cancao', 'bracos', 'perspicaz'];
+const EFEITOS_QUE_ACABAM_COM_O_COMBATE = ['furia', 'armasag', 'votoini', 'falcao', 'unicornio', 'aasimar', 'revelacao', 'pavor', 'gigante', 'cancao', 'bracos', 'perspicaz'];
 
 function fimDeCombateNaFicha(ficha) {
   let mudou = false;
