@@ -41,6 +41,7 @@ function gastouUso(ficha, liga, antes, agora) {
 }
 /* chamada por salvaFicha. Desfazer uma mudança (HISTORICO_DA_FICHA.mudo) não transforma ninguém */
 function confereTransformacaoLigada(ficha) {
+  if (typeof agendaRelogios === 'function') agendaRelogios(ficha); // mod/ficha/218
   const antes = temLigacao(ficha) && estadosVistos.get(ficha.id);
   veEstadoDaFicha(ficha);
   if (!antes || HISTORICO_DA_FICHA.mudo || soLeitura) return;

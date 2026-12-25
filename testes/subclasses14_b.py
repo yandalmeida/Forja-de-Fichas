@@ -19,7 +19,7 @@ with sync_playwright() as p:
     J = lambda s: json.loads(E(s))
     # uma ficha de 2014 por subclasse, a partir do exemplo
     E("""exemplo();(()=>{const base=Object.values(fichas)[0];
-      const nova=(id,cls,extra)=>{const x=arrumaFicha(clone(base));Object.assign(x,{id,nome:id,classes:cls,res:{},magias:[],ordem:0,sis:'2014',dmgX:{},escudo:false},extra||{});
+      const nova=(id,cls,extra)=>{const x=arrumaFicha(clone(base));Object.assign(x,{id,nome:id,classes:cls,res:{},magias:[],ordem:0,sis:'2014',dmgX:{},relogios:{},escudo:false},extra||{});
         x.at={for:16,des:16,con:14,int:16,sab:16,car:16};x.pv={atual:5,temp:0};fichas[id]=arrumaFicha(x);salvaFicha(fichas[id])};
       nova('cav',[{c:'guerreiro',n:10,sk:'xge14_cavaleiro'}]);
       nova('arc',[{c:'guerreiro',n:10,sk:'phb14_cavaleiro'}]);

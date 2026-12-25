@@ -45,7 +45,7 @@ with sync_playwright() as p:
     J = lambda x: json.loads(E(P, 'JSON.stringify(' + x + ')'))
     def ficha(classes, especie='humano', sis='2014', **extra):
         """troca a ficha da jogadora: classes, espécie, atributos fixos (+3 em tudo), recursos cheios e a economia do turno zerada"""
-        E(P, """((c,e,s,x)=>{idDaFichaAberta='fA';mudaFicha(f=>{Object.assign(f,{classes:c,especie:e,sis:s,res:{},dmgX:{},conc:'',magias:[],armas:[],sit:{}},x);
+        E(P, """((c,e,s,x)=>{idDaFichaAberta='fA';mudaFicha(f=>{Object.assign(f,{classes:c,especie:e,sis:s,res:{},dmgX:{},relogios:{},conc:'',magias:[],armas:[],sit:{}},x);
           for(const k in f.attr)f.attr[k]=16;delete f.conto;delete f.tfAtiva;f.tfs=[];f.pv={atual:calcula(f).pv,temp:0}});
           gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,re:undefined,us:{},dx:0});fechaJanela();MAPA.alvos.clear()})(%s)"""
           % ','.join(json.dumps(v) for v in (classes, especie, sis, extra)))
@@ -147,6 +147,26 @@ with sync_playwright() as p:
     ok('transformação sem ligação segue pelo botão', ativa() == 'Solta')
     A_(P, 'revelacao', v='asas'); W(600); E(P, "mudaFicha(f=>{fimDeCombateNaFicha(f)})"); W(600)
     ok('e o fim do combate não mexe nela', ativa() == 'Solta')
+    # ---- o tempo acaba: ficha, dano extra e transformação saem sozinhos (mod/ficha/218)
+    marca = lambda k: E(P, "!!(fichaAberta().dmgX||{}).%s" % k)
+    minutos = lambda n: (E(G, "efeitosPassamTempo(%s)" % n), W(4500))
+    for tipo in ('asas', 'brilho', 'mortalha'):
+        ficha(aasimar, 'aasimar', '2024', relogios={}); forma('Serafim', 'uso:Revelação Celestial'); A_(P, 'revelacao', v=tipo); W(2500)
+        e = ef('tA', 'Revelação Celestial'); ok('Revelação (' + tipo + '): o token mostra as 10 rodadas', e and e['rest'] == 10 and ativa() == 'Serafim', [efs('tA'), ativa()])
+        if tipo == 'asas': minutos(0.5); ok('com meio minuto ela continua', marca('revelacao') and ef('tA', 'Revelação')['rest'] == 5 and ativa() == 'Serafim', efs('tA'))
+        minutos(1); ok('Revelação (' + tipo + '): no fim do minuto, dano extra e token voltam', not marca('revelacao') and ativa() == '' and not token(G)['forma'] and not ef('tA', 'Revelação'), [marca('revelacao'), ativa(), efs('tA')])
+    ficha(aasimar, 'aasimar', '2024', relogios={}); A_(P, 'revelacao', v='brilho'); W(2500); E(G, "salvaDadosDoToken(MAPA.toks.get('tA'),{efs:efeitosDoToken(MAPA.toks.get('tA')).map(e=>({...e,rest:1}))})"); W(600)
+    E(G, "efeitosNoTurno(entradasDaIniciativa().find(e=>tokensDaEntrada(e).some(t=>t.id==='tA')),'ini',false)"); W(4500)
+    ok('também acaba na virada de turno', not marca('revelacao'), efs('tA'))
+    ficha([{'c': 'barbaro', 'n': 5, 'sk': 'phb14_furioso'}], relogios={}); forma('Fera', 'uso:Fúria'); A_(P, 'dxtog', v='furia'); W(2500); ok('Fúria de 2014: 10 rodadas no token', (ef('tA', 'Fúria') or {}).get('rest') == 10, efs('tA'))
+    minutos(1); ok('Fúria acaba com o minuto e a forma sai', not marca('furia') and ativa() == '')
+    A_(P, 'dxtog', v='furia'); W(2500); A_(P, 'dxtog', v='furia'); W(4500); ok('desligar no botão tira o efeito do token', not ef('tA', 'Fúria') and not marca('furia'), efs('tA'))
+    A_(P, 'dxtog', v='furia') if E(P, "(fichaAberta().res.furia||0)<3") else None; W(2500); P.reload(); W(1500); E(P, "location.hash='#sessao'"); W(1200); E(P, "abaDaSessao='mapa';desenhaMesa()"); W(2500); E(P, "abreFicha('fA')"); W(600); ok('recarregar a página não apaga nem repete o relógio', marca('furia') and sum(e['n'] == 'Fúria' for e in efs('tA')) == 1, [marca('furia'), efs('tA')]); minutos(1); ok('e o tempo continua valendo', not marca('furia'))
+    ficha(aasimar, 'aasimar', '2024', relogios={}); forma('Morcego', '', dur='1 minuto'); A_(P, 'tfentra', v='0'); W(2500); ok('transformação com "1 minuto" escrito ganha relógio', (ef('tA', 'Forma: Morcego') or {}).get('rest') == 10, efs('tA')); minutos(1); ok('e acaba sozinha', ativa() == '' and not token(G)['forma'])
+    ficha(aasimar, 'aasimar', '2024', relogios={}); forma('Sapo', '', dur='até desfazer'); A_(P, 'tfentra', v='0'); W(2500); minutos(60); ok('"até desfazer" não acaba sozinha', ativa() == 'Sapo' and not ef('tA', 'Forma'))
+    ficha([{'c': 'barbaro', 'n': 9, 'sk': 'phb14_furioso'}], relogios={}); A_(P, 'dxtog', v='furia'); W(2500); A_(P, 'dxtog', v='furia'); E(G, "salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined})"); W(200); A_(P, 'dxtog', v='furia'); W(3500)
+    ok('desligar e religar logo em seguida começa outro relógio', marca('furia') and (ef('tA', 'Fúria') or {}).get('rest') == 10, [marca('furia'), efs('tA')])
+    ok('lê o tempo escrito', E(P, "['1 minuto','2 horas','3 rodadas','uma hora','até desfazer',''].map(rodadasDoTexto).join()") == '10,1200,3,600,0,0', E(P, "['1 minuto','2 horas','3 rodadas','uma hora','até desfazer',''].map(rodadasDoTexto).join()"))
     ok('nenhum erro nas páginas', not errs, errs[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

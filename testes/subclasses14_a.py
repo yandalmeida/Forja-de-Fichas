@@ -48,7 +48,7 @@ with sync_playwright() as p:
       ['ini','ali','barb'].forEach(k=>MAPA.toks.delete(k));SESSAO=s;avisaNaMesa=av;return JSON.stringify([a,bb,c])})()"""))
     ok('Protetor Ancestral: aliado resiste, o bárbaro não, cura não muda', r == [5, 10, 10], r)
     r = json.loads(E("""(()=>{const pc=pedeCondicoes,av=avisaNaMesa,T=[];pedeCondicoes=(...a)=>T.push(a);avisaNaMesa=()=>{};COMBATE.us={};
-      const f={...fichas.guard,dmgX:{furia:true}};protetorAncestralMarca(f,{id:'barb'},['m1']);const sem=T.length;protetorAncestralMarca({...f,dmgX:{}},{id:'barb'},['m1']);
+      const f={...fichas.guard,dmgX:{furia:true}};protetorAncestralMarca(f,{id:'barb'},['m1']);const sem=T.length;protetorAncestralMarca({...f,dmgX:{},relogios:{}},{id:'barb'},['m1']);
       pedeCondicoes=pc;avisaNaMesa=av;return JSON.stringify([sem,T.length,T[0]&&T[0][3]])})()"""))
     ok('Protetor Ancestral marca o primeiro acerto em fúria (due, até o começo do turno)', r[0] == 1 and r[1] == 1 and r[2]['due'] == 1 and r[2]['q'] == 'ini', r)
 
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     ok('as armas naturais somem quando a fúria acaba', E("fichas.besta.armas.filter(a=>a.bst).length") == 0)
     r = json.loads(E("""(()=>{const s=SESSAO;SESSAO=SESSAO||{id:'x'};MAPA.toks.set('ata',{id:'ata',x:0,y:0,dados:{}});MAPA.toks.set('eu',{id:'eu',x:30,y:0,dados:{}});
       const f={...fichas.besta,dmgX:{furia:true}},c=calcula(f);const o=caudaDaBestaOpcao(f,c,MAPA.toks.get('eu'),{s:'ata',t:c.ca,n:12,ca:c.ca});
-      const nada=caudaDaBestaOpcao({...f,dmgX:{}},c,MAPA.toks.get('eu'),{s:'ata',t:c.ca,n:12});
+      const nada=caudaDaBestaOpcao({...f,dmgX:{},relogios:{}},c,MAPA.toks.get('eu'),{s:'ata',t:c.ca,n:12});
       ['ata','eu'].forEach(k=>MAPA.toks.delete(k));SESSAO=s;return JSON.stringify([o&&o.n,!!(o&&o.ac),nada])})()"""))
     ok('Cauda: reação de CA em fúria quando o atacante está perto', r == ['Cauda (Forma da Besta)', True, None], r)
     ok('Fúria Infecciosa e botão de uso', E("botoesDasSubclasses14A(fichas.besta,{n:'Fúria Infecciosa'},'').includes('furiainfec')"))

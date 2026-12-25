@@ -120,7 +120,7 @@ function transformacaoEditorHTML() {
     `${caixaDeTamanho(transformacao.tam, 'tf')}</div>\n  <div><label for="tfe-acao">Para transformar</label>` +
     `<select id="tfe-acao" data-tfe="acao">` +
     ['Ação', 'Ação bônus', 'Reação', 'Sem ação'].map(v => `<option${transformacao.acao === v ? ' selected' : ''}>${v}</option>`).join('') +
-    `</select></div>${txt('dur', 'Duração', 'Ex.: até desfazer, 1 hora')}</div>\n ` +
+    `</select></div>${txt('dur', 'Duração', 'Ex.: 1 minuto, 1 hora, até desfazer')}</div>\n ` +
     `<div class="mini">${num('usos', 'Usos (0 = à vontade)', '0')}<div><label for="tfe-rest">Recupera</label>` +
     `<select id="tfe-rest" data-tfe="rest">` +
     [

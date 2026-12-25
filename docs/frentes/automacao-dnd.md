@@ -286,4 +286,6 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   Lâmina de Guerra e Sábio da Espada, sobras do Místico. `comLimite(id, maximo, passo)` conta usos de habilidade sem contador no catálogo (`ficha.res.up_<id>`).
   Teste: `testes/prestigio.py`. À mão: poço de retardo do Cruzado (o catálogo não diz o tamanho), transformações de 2 pontos do Guerramorfo, Lâmina Fantasma do Místico.
 - **Manobras do Adepto:** `manobras.js` só tem a regra das do Coração de Ferro; as outras oito disciplinas têm só o nome. Precisa do texto (com o dono).
+- **Relógios da ficha (mod/ficha/218):** marca nova em `ficha.dmgX` que dura um tempo entra em `RELOGIOS_DAS_MARCAS` ([nome do efeito, rodadas]). O efeito no token conta o tempo;
+  quando some, a marca desliga. Os tokens só são baixados com o mapa aberto: depois de recarregar, o relógio se acerta ao abrir o mapa. Sem mesa o tempo não passa: sai no descanso ou no botão.
 - **Falta (aproximado):** ~30 magias pouco usadas, pergaminhos e os itens citados no registro de 25/12 16:50.

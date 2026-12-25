@@ -382,6 +382,9 @@ function desenhaPericiasNovas(...a) {
 function desenhaEditorDeTransformacao(...a) {
   return fichaChama('desenhaEditorDeTransformacao', a);
 }
+function agendaRelogios(...a) {
+  return fichaChama('agendaRelogios', a);
+}
 function entraNaTransformacao(...a) {
   return fichaChama('entraNaTransformacao', a);
 }

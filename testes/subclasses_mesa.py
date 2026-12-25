@@ -109,7 +109,7 @@ with sync_playwright() as p:
     ok('Fúria do Selvagem: escolher Águia, Lobo ou Urso', E("document.querySelectorAll('#modalroot [data-a=ferafuria]').length") == 3)
     E("act.ferafuria({dataset:{v:'urso'}})"); W(200)
     ok('Urso em fúria: resistência a cortante, sem resistência a radiante', E("(()=>{const f={...fichas.coracao,dmgX:{furia:true}};const r=defesasDaFicha(f).filter(x=>x.on&&x.tp==='res').flatMap(x=>x.t);return r.includes('cortante')&&!r.includes('radiante')})()"))
-    ok('fora da fúria, sem a resistência do Urso', E("!defesasDaFicha({...fichas.coracao,dmgX:{}}).some(x=>x.k==='fera.urso')"))
+    ok('fora da fúria, sem a resistência do Urso', E("!defesasDaFicha({...fichas.coracao,dmgX:{},relogios:{}}).some(x=>x.k==='fera.urso')"))
 
     # Companheiro Primitivo
     m = json.loads(E("JSON.stringify(companheiroMonstro(fichas.feras,calcula(fichas.feras),'terra'))"))
@@ -154,7 +154,7 @@ with sync_playwright() as p:
     ok('fim do combate: Fúria e Arma Sagrada desligam; Ritmo (zera ao fim do combate) volta a 0', r == [True, True, 0, False, False], r)
     ok('Conjurador de Guerra: vantagem para manter a concentração', E("conjuradorDeGuerra({tl:[{k:'guerra'}]},{v:[],d:[]}).v.includes('Conjurador de Guerra')") and not E("conjuradorDeGuerra({tl:[]},{v:[],d:[]}).v.length"))
     # dano extra de magia de concentração (Marca do Caçador): liga com a concentração e desliga quando ela acaba
-    r = json.loads(E("(()=>{const f={...fichas.feras,dmgX:{}};const o=danosExtras(f,calcula(f)).find(d=>d.id==='marca');const a=danoExtraLigado({...f,conc:'Marca do Caçador'},o);const b=danoExtraLigado({...f,conc:''},o);const c=danoExtraLigado({...f,conc:'Bênção',dmgX:{marca:true}},o);const d=danoExtraLigado({...f,conc:'Marca do Caçador',dmgX:{marca:false}},o);return JSON.stringify([!!o&&!!o.conc,a,b,c,d])})()"))
+    r = json.loads(E("(()=>{const f={...fichas.feras,dmgX:{},relogios:{}};const o=danosExtras(f,calcula(f)).find(d=>d.id==='marca');const a=danoExtraLigado({...f,conc:'Marca do Caçador'},o);const b=danoExtraLigado({...f,conc:''},o);const c=danoExtraLigado({...f,conc:'Bênção',dmgX:{marca:true}},o);const d=danoExtraLigado({...f,conc:'Marca do Caçador',dmgX:{marca:false}},o);return JSON.stringify([!!o&&!!o.conc,a,b,c,d])})()"))
     ok('Marca do Caçador: liga ao concentrar, desliga sem ela, e pode ser desligada à mão', r == [True, True, False, False, False], r)
     # empurrões automáticos: Explosão Repulsiva, Onda Trovejante
     r = E("(()=>{const s=SESSAO;SESSAO={id:'x'};const a=explosaoRepulsiva({inv:['repuls']},{nome:'Rajada Mística',nv:0},{id:'t1'});const b=explosaoRepulsiva({inv:[]},{nome:'Rajada Mística',nv:0},{id:'t1'});SESSAO=s;return JSON.stringify([a,b])})()")
@@ -171,7 +171,7 @@ with sync_playwright() as p:
     ok('Matador de Magos: quem ele fere mantém a concentração com desvantagem', r == [True, False], r)
     # Destruições em magia: viram oportunidade de dano ao acertar (com o espaço escolhido) e, conjuradas antes pela ficha, não gastam outro
     r = json.loads(E("""(()=>{const base=Object.values(fichas).find(x=>x.id==='feras');
-      const mk=(sis,armas)=>{const f=arrumaFicha({...clone(base),id:'pal'+sis,sis,classes:[{c:'paladino',n:5}],magias:[{nome:'Destruição Colérica',nv:1,prep:true},{nome:'Destruição Cegante',nv:3,prep:true}],armas,slots:{},dmgX:{}});return f};
+      const mk=(sis,armas)=>{const f=arrumaFicha({...clone(base),id:'pal'+sis,sis,classes:[{c:'paladino',n:5}],magias:[{nome:'Destruição Colérica',nv:1,prep:true},{nome:'Destruição Cegante',nv:3,prep:true}],armas,slots:{},dmgX:{},relogios:{}});return f};
       const src={id:'srcdm',dados:{}};const op=f=>situacaoOpcoes(f,f.armas[0],src,['x'],()=>0).filter(o=>/^dm_/.test(o.id));
       const ivt=ehAVezDoToken;const a=op(mk('2014',[{nome:'Espada Longa'}]));const b=op(mk('2014',[{nome:'Arco Longo',flag:'r'}]));
       ehAVezDoToken=()=>false;const c=op(mk('2024',[{nome:'Espada Longa'}]));ehAVezDoToken=()=>true;const d=op(mk('2024',[{nome:'Espada Longa'}]));ehAVezDoToken=ivt;
@@ -180,7 +180,7 @@ with sync_playwright() as p:
     ok('Destruições: Colérica ao acertar corpo a corpo (Cegante só com espaço de 3º); em 2014 não cresce, em 2024 cresce', r[0] == ['Destruição Colérica'] and r[1] == '1º 1d6|2º 1d6' and r[6] == '1º 1d6|2º 1d6+1d6', r)
     ok('Destruições: nada com arco; em 2024 só na sua vez (ação bônus)', r[2] == 0 and r[3] == 0 and r[4] == 1, r)
     ok('Destruição conjurada antes pela ficha: o acerto leva o dano sem gastar outro espaço', r[5] == 'j 1d6', r)
-    r = json.loads(E("""(()=>{const base=fichas.feras;const f=arrumaFicha({...clone(base),id:'paldm',sis:'2024',classes:[{c:'paladino',n:5}],magias:[{nome:'Destruição Trovejante',nv:1,prep:true}],slots:{},dmgX:{}});
+    r = json.loads(E("""(()=>{const base=fichas.feras;const f=arrumaFicha({...clone(base),id:'paldm',sis:'2024',classes:[{c:'paladino',n:5}],magias:[{nome:'Destruição Trovejante',nv:1,prep:true}],slots:{},dmgX:{},relogios:{}});
       fichas.paldm=f;abreFicha('paldm');const sv=pedeSalvaguarda,av=avisaNaMesa,P=[];pedeSalvaguarda=x=>P.push(x);avisaNaMesa=x=>P.push(x);
       destruicaoAplica({n:'Destruição Trovejante'},{v:'1'},{id:'srcdm',dados:{}},['alvo1']);
       return new Promise(ok=>setTimeout(()=>{pedeSalvaguarda=sv;avisaNaMesa=av;ok(JSON.stringify(P.map(x=>typeof x==='string'?x:[x.at,x.cond,x.ef&&x.ef.emp,x.ef&&x.ef.mt,x.alvos])))},700))})()"""))
@@ -196,7 +196,7 @@ with sync_playwright() as p:
     ok('Magia Estendida (2024): vantagem para manter a concentração', E("conjuradorDeGuerra({tl:[],conc:'Voo',concEstendida:'Voo'},{v:[],d:[]}).v.includes('Magia Estendida')") and not E("conjuradorDeGuerra({tl:[],conc:'Voo',concEstendida:''},{v:[],d:[]}).v.length"))
     # "Usar de novo" enquanto concentra: botão na faixa e uso sem gastar espaço (Raio de Bruxa vira 1d12 automático)
     r = json.loads(E("""(()=>{const f=arrumaFicha({...clone(fichas.feras),id:'bruxa',sis:'2024',classes:[{c:'mago',n:5}],magias:[{nome:'Raio de Bruxa',nv:1,prep:true}],
-        conc:'Raio de Bruxa',concNv:2,slots:{1:1},dmgX:{}});fichas.bruxa=f;salvaFicha(f);abreFicha('bruxa');
+        conc:'Raio de Bruxa',concNv:2,slots:{1:1},dmgX:{},relogios:{}});fichas.bruxa=f;salvaFicha(f);abreFicha('bruxa');
       const bt=botaoDaMagiaAtivaHTML(f);const sh=mostraRolagem;let L=null;mostraRolagem=o=>{L=o};usarMagiaDeNovo();mostraRolagem=sh;const g=fichaAberta();
       return JSON.stringify([bt.includes('magiadenovo')&&bt.includes('ação bônus'),L&&L.label,L&&L.total>=1&&L.total<=12,g.slots[1],g.conc,
         botaoDaMagiaAtivaHTML({...f,conc:'Bênção'})])})()"""))

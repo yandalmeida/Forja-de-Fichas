@@ -148,6 +148,7 @@ function cuidaDaMinhaConcentracao() {
     }
   }
   invocacaoVigia(token, ficha);
+  cuidaDosRelogios(token, ficha); // o que dura um tempo na ficha (mod/ficha/218)
 }
 /* chamada a cada gravação da ficha: se a concentração mudou, confere os efeitos na hora em vez de esperar o próximo ciclo */
 function concentracaoVigia() {

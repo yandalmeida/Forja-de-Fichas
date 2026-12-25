@@ -45,7 +45,7 @@ with sync_playwright() as p:
     def ficha(classes, sis='2024', **extra):
         """troca a ficha aberta: atributos 14, sem itens nem talentos"""
         E("(([c,s,x])=>{mudaFicha(f=>{['gest','gestEsp','gestSv','nvh'].forEach(k=>delete f[k]);"
-          "Object.assign(f,{classes:c,sis:s,especie:'humano',tl:[],itens:[],magias:[],armas:[],res:{},slots:{},hd:{},saves:{},skills:{},escudo:false,dmgX:{},esc:{}},x);"
+          "Object.assign(f,{classes:c,sis:s,especie:'humano',tl:[],itens:[],magias:[],armas:[],res:{},slots:{},hd:{},saves:{},skills:{},escudo:false,dmgX:{},relogios:{},esc:{}},x);"
           "for(const k in f.attr)f.attr[k]=14;f.pv={atual:0,temp:0,bonus:0};f.pv.atual=calcula(f).pv})})(%s)" % json.dumps([classes, sis, extra]))
         W(150)
 

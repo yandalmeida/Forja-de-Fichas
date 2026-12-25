@@ -45,7 +45,7 @@ with sync_playwright() as p:
     J = lambda x: json.loads(E(P, 'JSON.stringify(' + x + ')'))
     def ficha(classes, especie='humano', sis='2014', **extra):
         """troca a ficha da jogadora: classes, espécie, atributos fixos (+3 em tudo), recursos cheios e a economia do turno zerada"""
-        E(P, """((c,e,s,x)=>{idDaFichaAberta='fA';mudaFicha(f=>{Object.assign(f,{classes:c,especie:e,sis:s,res:{},dmgX:{},mutagenicos:[],ritualTipo:'',elemDragao:'',elemEspirito:'',espiritos:0,laminaMental:0,adiada:0,bastiaoLei:0,maximiza:'',sobrecargas:0,forma:null,slots:{},conc:'',magias:[],armas:[],sit:{}},x);
+        E(P, """((c,e,s,x)=>{idDaFichaAberta='fA';mudaFicha(f=>{Object.assign(f,{classes:c,especie:e,sis:s,res:{},dmgX:{},relogios:{},mutagenicos:[],ritualTipo:'',elemDragao:'',elemEspirito:'',espiritos:0,laminaMental:0,adiada:0,bastiaoLei:0,maximiza:'',sobrecargas:0,forma:null,slots:{},conc:'',magias:[],armas:[],sit:{}},x);
           for(const k in f.attr)f.attr[k]=16;delete f.conto;f.pv={atual:calcula(f).pv,temp:0}});
           gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,re:undefined,us:{},dx:0});fechaJanela();MAPA.alvos.clear()})(%s)"""
           % ','.join(json.dumps(v) for v in (classes, especie, sis, extra)))
@@ -145,7 +145,7 @@ with sync_playwright() as p:
     # ---- todos os botões, em todas as subclasses das duas edições, sem erro
     n = J("""(()=>{let n=0;const f0=clone(fichaAberta());for(const [c,S] of Object.entries(REGRAS_DND.SUB)){if(c.startsWith('sw_'))continue;for(const sk of Object.keys(S)){const f={...clone(f0),sis:/14_/.test(sk)?'2014':'2024',classes:[{c,n:20,sk}],res:{},dmgX:{furia:true}};
       const cc=calcula(f);n+=(recursosHTML(f,cc)+acoesDosLivrosHTML(f)).split('livroacao').length-1;danosExtras(f,cc);defesasDaFicha(f)}}return n})()""")
-    r = J("""(()=>{const L=[];const f0=clone(fichaAberta());const el=document.createElement('div');for(const [c,S] of Object.entries(REGRAS_DND.SUB)){if(c.startsWith('sw_'))continue;for(const sk of Object.keys(S)){const f={...clone(f0),sis:/14_/.test(sk)?'2014':'2024',classes:[{c,n:20,sk}],res:{},dmgX:{}};
+    r = J("""(()=>{const L=[];const f0=clone(fichaAberta());const el=document.createElement('div');for(const [c,S] of Object.entries(REGRAS_DND.SUB)){if(c.startsWith('sw_'))continue;for(const sk of Object.keys(S)){const f={...clone(f0),sis:/14_/.test(sk)?'2014':'2024',classes:[{c,n:20,sk}],res:{},dmgX:{},relogios:{}};
       const cc=calcula(f);for(const r of recursosDaFicha(f,cc)){el.innerHTML=botoesDoRecursoHTML(f,r,1);const n=[...el.querySelectorAll('button')].map(b=>b.textContent.trim());if(new Set(n).size<n.length)L.push([sk,r.n,n])}}}return L})()""")
     ok('nenhum recurso com o mesmo botão duas vezes', not r, r)
     ok('todas as subclasses desenham botões e danos sem erro', n > 200, n)
