@@ -32,7 +32,7 @@ Pedido do dono (25/12/2026): deixar a mesa mais fácil e intuitiva, comparando c
 Mesmo roteiro na versão de antes (`a1dbfac`) e na atual: mestre e jogadora, sete tamanhos de tela, todos os menus, cartões, abas e imersivo, nos três sistemas.
 Corrigido: topo do site escondido depois de sair da mesa no celular; cartão do token em cima da barra; ferramentas cortadas em tela baixa; painéis e nome da
 mesa apertados perto de 900 px; Esc na mira saía do imersivo; toque de chegada armado sem a faixa; armas fora do estilo no imersivo; "muito ferido" na TV
-ignorava a opção. **TV que às vezes não abria** (já existia): `modulo()` agora espera o site carregar (`siteCarregado`, `10-nucleo/006-modulos.js`).
+ignorava a opção; cartão pulava de lado ao arrastar o tamanho do token. **TV que às vezes não abria** (já existia): `modulo()` agora espera o site carregar (`siteCarregado`, `10-nucleo/006-modulos.js`).
 Teste: `testes/mesa_telas.py`.
 
 ## Cuidado

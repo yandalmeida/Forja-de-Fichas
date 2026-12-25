@@ -804,6 +804,8 @@ function recebeObjetoDaMesa(o) {
     if (objeto) return;
   }
   OBJETOS_DA_MESA.m.set(o.id, o);
+  // a opção "muito ferido" muda o desenho dos tokens
+  if (o.tipo === 'cfg' && (!objeto || objeto.dados.fer !== (o.dados || {}).fer)) setTimeout(desenhaMapaTokens, 0);
 }
 /* ---- desfazer do que a pessoa pôs, mudou ou apagou no mapa ----
    só entra o que ela fez por uma ferramenta: anotaDesfazer(rótulo, ação) */

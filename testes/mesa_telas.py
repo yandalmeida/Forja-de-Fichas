@@ -29,7 +29,7 @@ CORPO='''
     for i in range(6):
         n=len(errs);V=novo('gm');V.goto('http://forja.test/?u=gm&k=%d#tv'%i);V.wait_for_timeout(2200);ruins+=V.locator('#mapa').count()==0 or len(errs)>n
         if i==4:feridos=V.locator('.tok.ferido').count();E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false,fer:false}})");G.wait_for_timeout(500)
-        if i==5:escondido=V.locator('.tok.ferido').count()
+        if i==5:V.wait_for_timeout(2500);escondido=V.locator('.tok.ferido').count()
         V.close()
     ok('TV abre nas seis vezes, sem erro',ruins==0,ruins);ok('TV mostra o muito ferido, e esconde se o mestre desligar',feridos>0 and escondido==0,(feridos,escondido))
     # sair da mesa a partir do mapa, no celular: o topo do site volta

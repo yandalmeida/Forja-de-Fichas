@@ -1294,6 +1294,8 @@ function posicionaPainelDoToken() {
     poeCartaoNaGaveta(box);
     return;
   }
+  // mudando o tamanho do token: o cartão fica parado, senão o controle foge do mouse
+  if (MAPA.tamMexe && box.style.visibility === 'visible' && box.style.left) return;
   const token = MAPA.sel && MAPA.toks.get(MAPA.sel),
     objeto = !token && MAPA.selO && OBJETOS_DA_MESA.m.get(MAPA.selO);
   const sr = elemento.getBoundingClientRect();
