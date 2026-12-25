@@ -339,4 +339,3 @@ const invocacaoChave = n => {
     .toLowerCase();
   return MAGIAS_DE_INVOCAR[n] ? n : INVOCACOES_EM_INGLES[n] || null;
 };
-/* ficha do espírito no formato dos monstros (o mesmo de srdmon.js), para o card e os ataques do token funcionarem como os de um monstro */

@@ -90,4 +90,3 @@ const areaMarcaSozinha = () => {
 function meuTokenNaCena() {
   return [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id) || null;
 }
-const MAGIAS_QUE_DOBRAM_ESQUINAS = /^(bola de fogo|chuva de meteoro)/i;

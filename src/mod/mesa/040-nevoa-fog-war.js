@@ -1866,3 +1866,104 @@ function rolaIniciativa(mod, adv, t) {
   recuperaNaIniciativa(t); // Fúria Persistente, Metabolismo, Foco Perfeito... (40-ficha/201)
   return { v: r.total + mod, det: r.det + ' ' + comSinal(mod) + (textoDaVantagem(V) ? ' · ' + textoDaVantagem(V) : '') };
 }
+
+const DESFAZER_DO_MESTRE = { L: [], g: null, mudo: 0, com: new Map(), vi: new Set(), sid: null, rt: 0 };
+const DESFAZER_MAX = 40;
+const DESFAZER_K = {
+  eco: 'ação ou movimento',
+  exa: 'exaustão',
+  plano: 'plano',
+  vinv: 'ver invisível',
+  auras: 'auras',
+  lado: 'lado',
+  mu: 'usos',
+  mon: 'ficha',
+  max: 'PV máximos',
+  ca: 'CA'
+};
+function desfazerTexto(registro) {
+  const partes = [];
+  if (registro.ini) partes.push('Turno: ' + registro.ini.de + ' → ' + registro.ini.pa);
+  const ids = [...new Set(registro.it.map(i => i.id))];
+  ids.forEach(id => {
+    const lista = registro.it.filter(i => i.id === id),
+      pvs = [],
+      doTipo = k => lista.find(i => i.k === k);
+    const hp = doTipo('hp'),
+      te = doTipo('temp'),
+      co = doTipo('cond'),
+      ef = doTipo('efs');
+    if (hp) {
+      const v = (+hp.d || 0) - (+hp.a || 0);
+      pvs.push(hp.a === undefined ? 'PV definidos' : (v < 0 ? '−' + -v : '+' + v) + ' PV');
+    }
+    if (te && !hp) {
+      const v = (+te.d || 0) - (+te.a || 0);
+      pvs.push((v < 0 ? '−' + -v : '+' + v) + ' PV temp.');
+    }
+    if (co) {
+      const a = co.a || [],
+        d = co.d || [];
+      d.filter(k => !a.includes(k)).forEach(k => pvs.push('+ ' + nomeDaCondicao(k)));
+      a.filter(k => !d.includes(k)).forEach(k => pvs.push('− ' + nomeDaCondicao(k)));
+    } else if (ef) {
+      const a = ef.a || [],
+        d = ef.d || [],
+        n = d.filter(e => !a.some(x => x.id === e.id)),
+        s_ = a.filter(e => !d.some(x => x.id === e.id));
+      n.forEach(e => pvs.push('+ ' + e.n));
+      s_.forEach(e => pvs.push('− ' + e.n));
+      if (!n.length && !s_.length && !registro.ini) pvs.push('efeitos');
+    }
+    if (doTipo('x') || doTipo('y')) pvs.push('moveu');
+    if (doTipo('tam')) pvs.push('tamanho');
+    if (doTipo('oculto')) pvs.push(doTipo('oculto').d ? 'ocultou' : 'mostrou');
+    if (!pvs.length) {
+      const o = [...new Set(lista.map(i => DESFAZER_K[i.k] || 'alteração'))];
+      if (!registro.ini) pvs.push(o.slice(0, 2).join(', '));
+    }
+    if (pvs.length) partes.push(lista[0].nm + ': ' + pvs.slice(0, 3).join(', '));
+  });
+  registro.pc.forEach(x => partes.push(x.nm + ': ' + (x.cura ? '+' : '−') + x.v + ' PV'));
+  return partes.slice(0, 3).join(' · ') + (partes.length > 3 ? ' · mais ' + (partes.length - 3) : '') || 'Alteração';
+}
+const desfazerUltimo = () =>
+  SESSAO && SESSAO.souMestre && DESFAZER_DO_MESTRE.sid === SESSAO.id ? DESFAZER_DO_MESTRE.L[DESFAZER_DO_MESTRE.L.length - 1] : null;
+function desfazerVolta(n) {
+  if (!SESSAO || !SESSAO.souMestre || OBJETOS_DA_MESA.avz) return;
+  const falhas = [];
+  let perd = [];
+  for (let i = 0; i < (n || 1); i++) {
+    const E_ = desfazerUltimo();
+    if (!E_ || (DESFAZER_DO_MESTRE.g && DESFAZER_DO_MESTRE.g === E_)) break;
+    DESFAZER_DO_MESTRE.L.pop();
+    perd = perd.concat(desfazerAplica(E_, true));
+    desfazNoResumo(E_);
+    falhas.push(E_);
+  }
+  if (!falhas.length) {
+    avisaNaMesa('↶ Nada para desfazer.');
+    return;
+  }
+  desenhaDesfazerDoMestre();
+  const texto =
+      '↶ Desfeito: ' +
+      esc(falhas.length > 1 ? falhas.length + ' mudanças' : desfazerTexto(falhas[0])) +
+      (perd.length ? ` <small>(não deu: ${esc([...new Set(perd)].join(', '))})</small>` : ''),
+    pode = falhas.every(E_ => !E_.pc.length && !E_.objs.length);
+  desfaz(
+    texto,
+    () => {
+      if (!pode) return;
+      [...falhas].reverse().forEach(E_ => {
+        desfazerAplica(E_, false);
+        E_.t = 0;
+        DESFAZER_DO_MESTRE.L.push(E_);
+      });
+      desenhaDesfazerDoMestre();
+      avisaNaMesa('↷ Refeito.');
+    },
+    9000,
+    pode ? 'Refazer' : ''
+  );
+}

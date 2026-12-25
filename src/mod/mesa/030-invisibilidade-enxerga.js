@@ -1932,3 +1932,6 @@ async function mapaArrastaFim(cancel) {
     carregaTokens();
   }
 }
+
+/* ---- efeitos animados de magias e ataques ---- */
+const EFEITOS_VISUAIS = { L: [], raf: 0 };

@@ -921,6 +921,7 @@ async function chatEnvia(txt, para) {
     } else avisaNaMesa('Mensagem não enviada: ' + resposta.error.message);
     return;
   }
+  mandaParaMesa('novo', { t: 'chat' });
   puxaChat();
 }
 function desenhaBotaoDaMesa() {

@@ -103,12 +103,6 @@ function auraDefesa(token) {
 }
 const AURA_TX = /\b(na|dentro da) aura\b|aliados (na aura|a até|a \d|num raio)/i,
   AURAS_CONTRA_CONDICAO = { amedrontado: /^Aura de Coragem|^Aura de Proteção e Coragem/i, enfeiticado: /^Aura de Devoção/i };
-function auraMinha() {
-  const t = meuTokenNaCena();
-  return t ? auraSalvaguardaBonus(t) : { v: 0, n: '' };
-}
-/* ---- efeitos animados de magias e ataques ---- */
-const EFEITOS_VISUAIS = { L: [], raf: 0 };
 function efeitosVisuaisLigados() {
   try {
     if (localStorage.fxOff === '1') return false;

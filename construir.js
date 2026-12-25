@@ -8,6 +8,9 @@ const DEPOIS={'srd52.js':1,'magtxt.js':1,'srdmon.js':1,'tokarte.js':1};         
 const le=f=>fs.readFileSync(path.join(RAIZ,f),'utf8'),falha=m=>{console.error('ERRO: '+m);process.exit(1)};
 fs.rmSync(SAI,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});
 const grava=(nome,txt)=>{const h=cripto.createHash('sha256').update(txt).digest('hex').slice(0,10),u='d/'+nome+'-'+h+'.js';fs.writeFileSync(path.join(SAI,u),txt);return u};
+// nosso código sai compactado; as bibliotecas de lib/ já vêm assim
+// (SEM_COMPACTAR=1 deixa como em src/: testes/construcao.py confere assim que nenhum script ficou de fora)
+const {compactaJs,compactaCss}=process.env.SEM_COMPACTAR?{compactaJs:t=>t,compactaCss:t=>t}:require('./ferramentas/compacta'),gravaCodigo=(nome,txt)=>grava(nome,compactaJs(txt));
 const MONTA=require('./ferramentas/montar'),NOVS=MONTA.novidades();let html=MONTA.montar().html;const ini=html.indexOf('<script>/* tracos.js */');if(ini<0)falha('não achei o começo dos catálogos');
 const antes=html.slice(0,ini);let resto=html.slice(ini);const re=/<script([^>]*)>([\s\S]*?)<\/script>/g;
 const L=[];let m,ult=0,fora='';while(m=re.exec(resto)){fora+=resto.slice(ult,m.index);ult=re.lastIndex;L.push({at:m[1],js:m[2].replace(/^\n/,''),nome:(m[2].match(/^\/\* ([\w.]+) \*\//)||[])[1]||''})}fora+=resto.slice(ult);
@@ -25,7 +28,7 @@ const sw=L.find(x=>x.nome==='sw5e.js');if(!sw)falha('não achei o catálogo do S
 const swEc=L.find(x=>x.nome==='sw5e_ec.js');if(!swEc)falha('não achei o conteúdo expandido do SW5e (sw5e_ec.js)');
 const cpr=L.filter(x=>CPR_CAT[x.nome]);if(cpr.length!==3)falha('não achei os três catálogos do Cyberpunk');
 // módulos (src/mod/<nome>/): um arquivo com hash por módulo; o mapa de módulos diz ao navegador onde está cada um
-const MODS=MONTA.modulosPublicados(),uMod={};for(const M of MODS)uMod[M.nome]=grava('mod-'+M.nome,M.cod);
+const MODS=MONTA.modulosPublicados(),uMod={};for(const M of MODS)uMod[M.nome]=gravaCodigo('mod-'+M.nome,M.cod);
 if(MODS.length!==mapaTeste.length&&!(MODS.length&&mapaTeste.length===1))falha('o mapa de módulos não bate com src/mod/');
 const mapa=MODS.length?MONTA.mapaModulos(MODS,M=>'./'+uMod[M.nome]):'';
 // módulo em pedaços: modulo('mesa') pede todos os arquivos de uma vez (os dele e os dos módulos que ele importa), em vez de descobrir um depois do outro
@@ -34,8 +37,8 @@ const arquivosDoModulo=nome=>[nome,...[...MOD_POR_NOME[nome].cod.matchAll(/^impo
 const juntos=Object.fromEntries(MODS.filter(M=>M.pedacos).map(M=>[M.nome,arquivosDoModulo(M.nome).map(n=>uMod[n])]));
 // cada catálogo fica em seu próprio bloco de linhas; a ordem é a mesma do index.html
 // cada pasta do aplicativo vira um arquivo: numa versão nova, o navegador só baixa de novo as pastas que mudaram
-const uApp=partes.map((x,i)=>grava('app-'+x.js.match(/^\/\* app:([\w-]+)/)[1],x.js+(i===partes.length-1?'\n'+rota.js:'')));
-const uSw=grava('sw5e',sw.js),uSwEc=grava('expandido-sw5e',swEc.js),uCpr=grava('cpr',cpr.map(x=>x.js).join('\n;\n')),uCat=grava('catalogos',cat.map(x=>x.js).join('\n;\n')),uDep=depois.map(x=>grava(x.nome.replace(/\.js$/,''),x.js)),uSupa=grava('supabase',le('lib/supabase.js'));
+const uApp=partes.map((x,i)=>gravaCodigo('app-'+x.js.match(/^\/\* app:([\w-]+)/)[1],x.js+(i===partes.length-1?'\n'+rota.js:'')));
+const uSw=gravaCodigo('sw5e',sw.js),uSwEc=gravaCodigo('expandido-sw5e',swEc.js),uCpr=gravaCodigo('cpr',cpr.map(x=>x.js).join('\n;\n')),uCat=gravaCodigo('catalogos',cat.map(x=>x.js).join('\n;\n')),uDep=depois.map(x=>gravaCodigo(x.nome.replace(/\.js$/,''),x.js)),uSupa=grava('supabase',le('lib/supabase.js'));
 // leitor de PDF: só é baixado por quem importa uma ficha em PDF
 const uPdf=[grava('pdf',le('lib/pdf.min.js')),grava('pdfleitor',le('lib/pdf.worker.min.js'))];
 // montador de PDF da ficha (pdf-lib): só é baixado por quem exporta a ficha em PDF
@@ -51,9 +54,10 @@ const banco=(le('config.js').match(/https:\/\/[\w.-]+/)||[])[0];if(!banco)falha(
 // - quem já tem conta ou fichas (quase sempre com tudo guardado no aparelho): na hora, em <script defer>, como sempre foi;
 // - visitante: só depois dos estilos. Este trecho fica no fim da página, e o navegador só o roda com os estilos prontos. Baixando tudo junto, o
 //   código disputava a rede com eles, e no celular com 4G lento (HTTP/2) a apresentação esperava ~3,8 s; assim aparece em ~1 s.
+// Quem está logado já abre a conexão com o banco enquanto o código chega (preconnect): a primeira consulta sai sem esperar o aperto de mão.
 // O catálogo do SW5e ou do Cyberpunk vem na frente quando o perfil já está nele. A ordem é sempre a da lista.
 const lista=JSON.stringify(['config.js',uCat,...uApp]);
-const comeca=`window.CARGA=${lista};(function(){var jogador=true;try{var s=(JSON.parse(localStorage.getItem('forja.perfil')||'{}')||{}).sis,u=s==='sw5e'?window.SW5E_URL:s==='cpr'?window.CPR_URL:'';if(u)CARGA.unshift(u);jogador=!!localStorage.getItem('forja.semconta')||Object.keys(localStorage).some(function(k){return/^sb-.+-auth-token/.test(k)})}catch(e){}if(jogador){CARGA.forEach(function(u){document.write('<script src="'+u+'" defer><\\/script>')});CARGA=[]}})()`;
+const comeca=`window.CARGA=${lista};(function(){var jogador=true;try{var s=(JSON.parse(localStorage.getItem('forja.perfil')||'{}')||{}).sis,u=s==='sw5e'?window.SW5E_URL:s==='cpr'?window.CPR_URL:'';if(u)CARGA.unshift(u);var logado=Object.keys(localStorage).some(function(k){return/^sb-.+-auth-token/.test(k)});jogador=!!localStorage.getItem('forja.semconta')||logado;if(logado)document.write('<link rel="preconnect" href="${banco}" crossorigin>')}catch(e){}if(jogador){CARGA.forEach(function(u){document.write('<script src="'+u+'" defer><\\/script>')});CARGA=[]}})()`;
 const carrega=`CARGA.forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s)})`;
 for(const c of [comeca,carrega])try{new Function(c)}catch(e){falha('código de carga: '+e.message)}
 const hashCsp=t=>`'sha256-${cripto.createHash('sha256').update(t).digest('base64')}'`;
@@ -72,7 +76,7 @@ if(!blocos.length||!antesSemCss.includes('<!--css-->'))falha('não achei o CSS d
 const uLetras={};const comLetras=css=>css.replace(/url\(letras\/([\w-]+)\.woff2\)/g,(_,n)=>{
   if(!uLetras[n]){const b=fs.readFileSync(path.join(RAIZ,'letras',n+'.woff2'));uLetras[n]=`letra-${n}-${cripto.createHash('sha256').update(b).digest('hex').slice(0,10)}.woff2`;fs.writeFileSync(path.join(D,uLetras[n]),b)}
   return `url(${uLetras[n]})`});
-const uCss=MONTA.pedacos(blocos,c=>Buffer.byteLength(c)).map((g,i)=>{const c=comLetras(g.join('')),h=cripto.createHash('sha256').update(c).digest('hex').slice(0,10),u=`d/estilo${i?'-p'+(i+1):''}-${h}.css`;fs.writeFileSync(path.join(SAI,u),c);return u});
+const uCss=MONTA.pedacos(blocos,c=>Buffer.byteLength(c)).map((g,i)=>{const c=compactaCss(comLetras(g.join(''))),h=cripto.createHash('sha256').update(c).digest('hex').slice(0,10),u=`d/estilo${i?'-p'+(i+1):''}-${h}.css`;fs.writeFileSync(path.join(SAI,u),c);return u});
 fs.writeFileSync(path.join(SAI,'index.html'),antesSemCss.replace('<!--css-->',()=>uCss.map(u=>`<link rel="stylesheet" href="${u}">`).join('\n')).replace(/(<meta charset[^>]*>)/i,(_,m)=>m+`\n<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace('<!--carga-->',()=>cabeca)+foraSemCss.replace('</body>',()=>`<script>${carrega}</script>\n</body>`));
 if(!fs.readFileSync(path.join(SAI,'index.html'),'utf8').includes(carrega))falha('o código de carga não entrou na página');
 fs.copyFileSync(path.join(RAIZ,'config.js'),path.join(SAI,'config.js'));

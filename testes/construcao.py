@@ -4,13 +4,18 @@ from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);PUB=os.path.join(RAIZ,'publico');F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:400]))
-r=subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True);ok('construir.js termina sem erro',r.returncode==0,r.stderr)
+constroi=lambda **amb:subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True,env={**os.environ,**amb})
+r=constroi(SEM_COMPACTAR='1');ok('construir.js termina sem erro',r.returncode==0,r.stderr)
 le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
 src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj if not f.endswith('.woff2'))
 falt=[m[:60] for a,m in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',src) if 'importmap' not in a and m.strip() and m.lstrip('\n') not in tudo+html];ok('nenhum script do index.html ficou de fora',not falt,falt)
 ok('cada módulo de src/mod/ vira um arquivo e entra no mapa de módulos',all(any(f.startswith('mod-'+n+'-') for f in dj) and '"mod/'+n+'"' in html for n in os.listdir(os.path.join(RAIZ,'src','mod'))) and '<script type="importmap">' in html)
 # a página leva só o HTML das telas (o CSS vai num arquivo com hash); o limite acusa se um catálogo ou o CSS vazar para dentro dela
 ok('página pequena, sem catálogo nem CSS dentro',len(html)<60000 and '<style>' not in html and any(f.startswith('estilo-') and f.endswith('.css') for f in dj) and 'SRDMON=[' not in html,len(html))
+# daqui em diante, a versão que vai ao ar: compactada (ferramentas/compacta.js). Os créditos das licenças continuam nela
+peso=lambda:sum(os.path.getsize(os.path.join(PUB,'d',f)) for f in os.listdir(os.path.join(PUB,'d')) if f.startswith(('app-','mod-')));inteiro=peso()
+r=constroi();ok('versão compactada: termina sem erro e o código diminui ao menos 20%',r.returncode==0 and peso()<inteiro*.8,(r.stderr,peso(),inteiro));html=le(PUB,'index.html')
+ok('créditos das licenças continuam no publicado',all(any(c in le(PUB,'d',f) for f in os.listdir(os.path.join(PUB,'d')) if f.startswith(n)) for n,c in(('tokarte-','CC BY 3.0'),)))
 v=json.loads(le(RAIZ,'vercel.json'));ok('vercel aponta para a pasta certa',v['outputDirectory']=='publico' and v['buildCommand']=='node construir.js')
 ok('testes e banco não são publicados',sorted(os.listdir(PUB))==['config.js','d','imagens','index.html','novidades.json','versao.json'],os.listdir(PUB))
 MODO={'atraso':0,'cai':''};PED=[]
@@ -77,6 +82,6 @@ with sync_playwright() as p:
     # sincronização: só baixa o que mudou
     i=src.rindex('\nabreRota();\n}');h=src[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+src[i+len('\nabreRota();\n}'):];cx=b.new_context();g=cx.new_page();g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url=='http://forja.test/' else r.abort());g.goto('http://forja.test/');g.wait_for_timeout(500)
     x=g.evaluate("""async()=>{const R=[{id:'a',updated_at:1,data:{v:1}},{id:'b',updated_at:1,data:{v:1}}],Q=[],out=[];const sb={from:()=>({select(c){const q={f:null,eq(){return q},in(k,v){q.f=v;return q},then(ok){Q.push(c+(q.f?'|'+q.f:''));ok({data:R.filter(x=>!q.f||q.f.includes(x.id)).map(x=>({...x,data:c.includes('data')?x.data:undefined}))})}};return q}})};
-      window.__sb=sb;const db=window.__ev('bancoDaConta')(sb,'u');window.__ev('usuarioLogado={id:"u"}');db.collection('data/users/u').onSnapshot(s=>out.push(s.docs.map(d=>d.id+d.data().v).join()));const W=()=>new Promise(r=>setTimeout(r,60));await W();window.dispatchEvent(new Event('focus'));await W();R[1]={id:'b',updated_at:2,data:{v:2}};window.dispatchEvent(new Event('focus'));await W();R.shift();window.dispatchEvent(new Event('focus'));await W();return[Q.filter(q=>q.includes('updated_at')),out]}""")
-    ok('fichas: baixa tudo uma vez e depois só o que mudou',x[0][:4]==['id,data,updated_at','id,updated_at','id,updated_at','id,data,updated_at|b'],x);ok('fichas: lista sempre completa, com mudança e remoção',x[1][:4]==['a1,b1','a1,b1','a1,b2','b2'],x);b.close()
+      window.__sb=sb;const db=window.__ev('bancoDaConta')(sb,'u');window.__ev('usuarioLogado={id:"u"}');db.collection('data/users/u').onSnapshot(s=>out.push(s.docs.map(d=>d.id+d.data().v).join()));const W=()=>new Promise(r=>setTimeout(r,60));await W();window.dispatchEvent(new Event('focus'));await W();R[1]={id:'b',updated_at:2,data:{v:2}};window.dispatchEvent(new Event('focus'));await W();R.shift();window.dispatchEvent(new Event('focus'));await W();const antes=Q.length;Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});window.dispatchEvent(new Event('focus'));await W();const escondida=Q.length-antes;delete document.hidden;window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));await W();return[Q.filter(q=>q.includes('updated_at')),out,escondida,Q.length-antes]}""")
+    ok('fichas: baixa tudo uma vez e depois só o que mudou',x[0][:4]==['id,data,updated_at','id,updated_at','id,updated_at','id,data,updated_at|b'],x);ok('fichas: lista sempre completa, com mudança e remoção',x[1][:4]==['a1,b1','a1,b1','a1,b2','b2'],x);ok('fichas: aba escondida não consulta; ao voltar, uma consulta por lista',x[2]==0 and x[3]==1,x);b.close()
 print(F);sys.exit(1 if F[1] else 0)

@@ -313,3 +313,24 @@ O checador agora também trata `(() => conta)()` como a própria conta. O que ai
 - `testes/grupo.sh` não é mais usado; ficou para não dar conflito nos branches abertos. Pode ser apagado quando eles entrarem no `main`.
 - Para baixar mais: dividir `reacoes` e `janela` (~150 s cada) e trocar esperas fixas por esperar o que se quer ver.
 - Mais máquinas não é o caminho: a conta roda no máximo 20 jobs ao mesmo tempo (cada envio usa 5) e várias contas enviam juntas.
+
+**Leva 13 (25/12/2026, conta 4, branch `claude/moderniza-dnd-modulos`):** o código novo do D&D (blocos A a G e K) tinha entrado na base e baixado a
+porcentagem de 90,2% para 89,2%. Agora 90,9%: 250 KB saíram da base (1.536 → 1.285 KB; 460 → 392 KB comprimida) para `mod/ficha` e `mod/mesa`.
+- `ferramentas/leva-para-modulo.js` decide e move sozinho, e pode ser rodado de novo a cada bloco que entrar (regras no topo do arquivo e no `src/README.md`).
+- `ACOES_DOS_LIVROS` ficou na base (os botões); o que cada um faz está em `PASSOS_DOS_LIVROS` (`mod/ficha/208`).
+- O que ainda segura código na base: `desenhaFicha` (a ficha aparece antes do módulo), `reacaoLista` (a tela lista as reações rodando `reacaoFicha`) e `swAtira`.
+
+**Otimização (25/12/2026, conta 3, branch `claude/otimizacao`):**
+- **Publicação compactada:** `construir.js` passa o nosso código e o CSS por `ferramentas/compacta.js` (terser, no repositório em `ferramentas/terceiros/`, para a
+  publicação não baixar nada). Tira comentários e espaços e encurta só variáveis locais; nomes de topo, propriedades e textos ficam. `src/` e o `index.html`
+  de teste não mudam. Primeira visita ao D&D (`medir.py`, 4G lento): 880 → 739 KB e 5,4 → 4,8 s; ficha de exemplo 6,2 → 5,2 s. `SEM_COMPACTAR=1` desliga.
+  Prova: a suíte inteira rodou contra o código compactado, sem diferença de comportamento.
+- **Mesa:** o sinal `novo` do canal ao vivo (`SINAIS_DA_MESA`, `mod/mesa/020`) avisa rolagem, chat e imagem; cada um busca no banco o que pode ver.
+  Antes chegavam em até 3 s, pela consulta repetida; agora na hora, e a consulta vira reserva de 12 s (3 s se o canal cair). Teste: `testes/novidades_da_mesa.py`.
+- **Fichas e criações:** a conferência de minuto em minuto não roda com a aba escondida; roda ao voltar para ela. Era a consulta mais repetida do banco (42.943 vezes).
+- Quem está logado abre a conexão com o banco enquanto o código chega (`preconnect`).
+- **Medido e já bom, sem mudança:** quem volta abre em ~0,7 s (celular lento, tudo guardado); ficha redesenha em ~45 ms; mapa com 43 tokens, 7 ms.
+- **Olhado e descartado:** dividir o catálogo de D&D (mudou em 2 de 42 versões); arte dos tokens (133 KB) sob demanda: vários botões gravam a arte na ficha e,
+  se ela chegasse tarde, ficaria uma imagem incompleta salva.
+- **Falta:** o catálogo de D&D (~290 KB) é o maior peso da primeira visita; separar o essencial dos textos. Índices em 4 chaves de `bloqueios`, `denuncias` e
+  `pedidos_mesa` (aviso do Supabase, sem pressa: tabelas pequenas).

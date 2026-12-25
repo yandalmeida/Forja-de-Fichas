@@ -99,11 +99,6 @@ function rolaExpressao(expr, crit, min, rerola) {
   });
   return { total, norm, det: det.join(' '), nat };
 }
-function desvantagemDaArmadura(c, a, furt) {
-  if (c.penFD && (a === 'for' || a === 'des')) return { dis: true, disMotivo: 'sem treino na armadura' };
-  if (furt) return { dis: true, disMotivo: 'armadura barulhenta' };
-  return {};
-}
 function rolaLivre(label, expr, crit) {
   try {
     const r = rolaExpressao(expr, crit);

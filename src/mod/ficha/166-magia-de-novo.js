@@ -11,3 +11,6 @@ function usarMagiaDeNovo() {
   });
 }
 /* exported botaoMagiaDeNovoHTML, usarMagiaDeNovo */
+
+/* magia sem concentração que se usa de novo: ao conjurar, fica marcada como ativa até o fim do combate (161-conjurar) */
+const ficaAtivaSemConcentrar = (doLivro, magia) => !!doLivro && !doLivro.conc && !!MAGIA_DE_NOVO[String(magia.nome || '').toLowerCase()];

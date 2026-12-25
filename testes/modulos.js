@@ -4,6 +4,7 @@
 //   - declaração que o montador não acha (duas numa linha só, ou recuada): o nome não chega aos outros pedaços;
 //   - nome igual ao de uma variável do site ou do navegador (status, name...): um pedaço leria a outra coisa;
 //   - código que, ao carregar, usa um nome de um pedaço que vem depois;
+//   - código que, ao carregar, usa um const ou let declarado mais abaixo no mesmo pedaço;
 //   - função do módulo trocada com `nome = ...`: a troca não chegaria ao pedaço em que ela nasceu.
 'use strict';
 const fs = require('fs');
@@ -73,6 +74,7 @@ for (const modulo of modulos().filter(m => m.temPonte)) {
     for (const nome of postos) if (!topo.has(nome)) erros.push(`${p.nome}: o montador achou ${nome}, que não é uma declaração (texto na primeira coluna?)`);
     for (const parte of p.ast.body) {
       if (parte.id) dono.get(parte.id.name).corpo = parte.body;
+      for (const d of parte.declarations || []) if (dono.has(d.id.name)) dono.get(d.id.name).pos = d.start;
       for (const d of parte.declarations || []) if (d.init && ehFuncao(d.init)) dono.get(d.id.name).corpo = d.init.body;
     }
   });
@@ -90,6 +92,8 @@ for (const modulo of modulos().filter(m => m.temPonte)) {
           if (!alvo || vistos.has(nome)) continue;
           vistos.add(nome);
           if (alvo.i > i) erros.push(`${p.nome}: ao carregar, usa ${caminho}${nome}, que só chega em ${lidos[alvo.i].nome}`);
+          else if (alvo.i === i && alvo.tipo !== 'function' && alvo.pos >= parte.end)
+            erros.push(`${p.nome}: ao carregar, usa ${caminho}${nome}, declarado mais abaixo (linha ${p.cod.slice(0, alvo.pos).split('\n').length} do pedaço)`);
           else if (alvo.corpo && usados.chamados.has(nome)) fila.push([alvo.corpo, `${caminho}${nome} → `]);
         }
       }

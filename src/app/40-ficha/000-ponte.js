@@ -21,6 +21,91 @@ function carregaFicha() {
 /* ações (data-a) que vivem no módulo: até ele chegar, cada uma é provisória (carrega o módulo e chama a de verdade);
    o módulo, ao carregar, põe as de verdade no lugar (Object.assign(act, ...)) */
 for (const a of [
+  'espurso',
+  'lamento',
+  'pressagiooutro',
+  'esppastor',
+  'ajudaterra',
+  'loboderruba',
+  'bidano',
+  'preservarvida',
+  'mantoinsp',
+  'espguerreiro',
+  'iramar',
+  'santuario',
+  'fichatam',
+  'itrestipo',
+  'explosaoel',
+  'presencazelosa',
+  'passosombras',
+  'destinspira',
+  'soprousa',
+  'rugidodragao',
+  'voodrac',
+  'adrenalina',
+  'passoesp',
+  'formagrande',
+  'maoscurativas',
+  'revelacao',
+  'duravelcura',
+  'telempurra',
+  'envdose',
+  'lider14',
+  'curand14',
+  'espnoite',
+  'viagemdim',
+  'veunatureza',
+  'palmavibra',
+  'arremessainf',
+  'clarividente',
+  'paladino20',
+  'auratemp',
+  'surtob',
+  'surtobnovo',
+  'furiainfec',
+  'chamadocaca',
+  'palavrasperturb',
+  'espectro14',
+  'tentaculo',
+  'bencaoforja',
+  'caminhosepul',
+  'vinculoenc',
+  'fogoselv',
+  'simbiose',
+  'haloesporos',
+  'caomal',
+  'disparoarcjan',
+  'disparoarc',
+  'podergigante',
+  'invocaruna',
+  'cancaolamina',
+  'surtopoder',
+  'novachance',
+  'bracosastrais',
+  'explosaocalc',
+  'repreensaovig',
+  'espprotetor',
+  'pal20de14',
+  'artcanhoes',
+  'artcanhao',
+  'artdispara',
+  'artdetona',
+  'artdispensa',
+  'artdefensores',
+  'artdefensor',
+  'artcomanda',
+  'artreparo',
+  'artdescura',
+  'artdesdano',
+  'artelixires',
+  'artelixir',
+  'artbebe',
+  'artmagia',
+  'artcampo',
+  'artpuxao',
+  'livroacao',
+  'livroelemento',
+  'livroconto',
   'abjurar',
   'acendearma',
   'fimarmamagica',
@@ -300,4 +385,16 @@ function entraNaTransformacao(...a) {
 function saiDaTransformacao(...a) {
   return fichaChama('saiDaTransformacao', a);
 }
-/* exported entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+function aoEntrarEmFuria(...a) {
+  return fichaChama('aoEntrarEmFuria', a);
+}
+function bebePocao(...a) {
+  return fichaChama('bebePocao', a);
+}
+function depoisDoDanoDosLivros(...a) {
+  return fichaChama('depoisDoDanoDosLivros', a);
+}
+function aoLigarDanoDosLivros(...a) {
+  return fichaChama('aoLigarDanoDosLivros', a);
+}
+/* exported aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
