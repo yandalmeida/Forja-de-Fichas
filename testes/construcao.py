@@ -4,13 +4,18 @@ from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);PUB=os.path.join(RAIZ,'publico');F=[0,0]
 def ok(n,c,x=''):
     F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:400]))
-r=subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True);ok('construir.js termina sem erro',r.returncode==0,r.stderr)
+constroi=lambda **amb:subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True,env={**os.environ,**amb})
+r=constroi(SEM_COMPACTAR='1');ok('construir.js termina sem erro',r.returncode==0,r.stderr)
 le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
 src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj if not f.endswith('.woff2'))
 falt=[m[:60] for a,m in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',src) if 'importmap' not in a and m.strip() and m.lstrip('\n') not in tudo+html];ok('nenhum script do index.html ficou de fora',not falt,falt)
 ok('cada módulo de src/mod/ vira um arquivo e entra no mapa de módulos',all(any(f.startswith('mod-'+n+'-') for f in dj) and '"mod/'+n+'"' in html for n in os.listdir(os.path.join(RAIZ,'src','mod'))) and '<script type="importmap">' in html)
 # a página leva só o HTML das telas (o CSS vai num arquivo com hash); o limite acusa se um catálogo ou o CSS vazar para dentro dela
 ok('página pequena, sem catálogo nem CSS dentro',len(html)<60000 and '<style>' not in html and any(f.startswith('estilo-') and f.endswith('.css') for f in dj) and 'SRDMON=[' not in html,len(html))
+# daqui em diante, a versão que vai ao ar: compactada (ferramentas/compacta.js). Os créditos das licenças continuam nela
+peso=lambda:sum(os.path.getsize(os.path.join(PUB,'d',f)) for f in os.listdir(os.path.join(PUB,'d')) if f.startswith(('app-','mod-')));inteiro=peso()
+r=constroi();ok('versão compactada: termina sem erro e o código diminui ao menos 20%',r.returncode==0 and peso()<inteiro*.8,(r.stderr,peso(),inteiro));html=le(PUB,'index.html')
+ok('créditos das licenças continuam no publicado',all(any(c in le(PUB,'d',f) for f in os.listdir(os.path.join(PUB,'d')) if f.startswith(n)) for n,c in(('tokarte-','CC BY 3.0'),)))
 v=json.loads(le(RAIZ,'vercel.json'));ok('vercel aponta para a pasta certa',v['outputDirectory']=='publico' and v['buildCommand']=='node construir.js')
 ok('testes e banco não são publicados',sorted(os.listdir(PUB))==['config.js','d','imagens','index.html','novidades.json','versao.json'],os.listdir(PUB))
 MODO={'atraso':0,'cai':''};PED=[]
