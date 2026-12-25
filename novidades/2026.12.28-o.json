@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Suas criações aparecem na ficha",
+ "melhor": [
+  "As magias que você criou vêm no alto da lista de cada círculo, e a que ficou sem classe marcada aparece para todas",
+  "Mais talentos com o botão Escolher magias: Iniciado em Magia de 2014, Tocado pelas Fadas, Tocado pelas Sombras e outros"
+ ],
+ "corrigido": [
+  "Magias e subclasses criadas na Oficina não apareciam para escolher em fichas de 2014 e 2024"
+ ]
+}
