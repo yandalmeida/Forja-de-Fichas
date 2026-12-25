@@ -442,6 +442,7 @@ const pacotesDaFicha = f =>
 const pacoteLiberado = (ficha, x, lax) => {
   const pk = (x && x.pk) || 'phb24';
   if (ehSw(ficha) || ehPacoteSw(pk)) return pacotesDaFicha(ficha).has(pk);
+  if (pk === 'hb') return true; // o que a pessoa criou na Oficina vale em qualquer ficha de D&D, sem livro para ligar
   if (lax) {
     if (pk === 'dmg' || (ficha && ficha.sis === 'hb')) return true;
     if (ficha && ficha.sis === '2014' && pk === 'phb24') return true;

@@ -40,7 +40,7 @@ function catalogoMagia(o) {
   const dc0 = ehSw(fichaAberta()) ? swClasseConjuradora(fichaAberta()) : classeQueConjura(fichaAberta(), calcula(fichaAberta()));
   catalogoDeMagias = {
     q: '',
-    cl: o.l || (o.livre && o.tag ? '' : dc0 === 'cacador' ? 'bruxo' : dc0) || '',
+    cl: o.l === 'todas' ? '' : o.l || (o.livre && o.tag ? '' : dc0 === 'cacador' ? 'bruxo' : dc0) || '',
     nv: '',
     ab: o.ab || '',
     tag: o.tag || '',
@@ -66,6 +66,10 @@ function catalogoMagia(o) {
   );
   desenhaCatalogoDeMagias();
 }
+/* magia criada sem marcar nenhuma classe serve para todas: escondê-la faria o dono achar que ela sumiu */
+const magiaEhDaClasse = (magia, classe) => !classe || magia.cl.includes(classe) || (ehPacoteDaOficina(magia.pk) && !magia.cl.length);
+/* em cada círculo, as criadas na Oficina vêm primeiro: a lista é longa e é por elas que a pessoa procura */
+const criadasPrimeiro = magias => [...magias.filter(m => ehPacoteDaOficina(m.pk)), ...magias.filter(m => !ehPacoteDaOficina(m.pk))];
 function desenhaCatalogoDeMagias() {
   const ficha = fichaAberta(),
     busca = tiraAcentos(catalogoDeMagias.q.trim()),
@@ -73,7 +77,7 @@ function desenhaCatalogoDeMagias() {
   const lista = MAGIAS_DND.lista.filter(
     s =>
       pacoteLiberado(ficha, s, 1) &&
-      (!catalogoDeMagias.cl || s.cl.includes(catalogoDeMagias.cl)) &&
+      magiaEhDaClasse(s, catalogoDeMagias.cl) &&
       (catalogoDeMagias.nv === '' || s.nv === +catalogoDeMagias.nv) &&
       magiaBate(s, busca)
   );
@@ -84,7 +88,7 @@ function desenhaCatalogoDeMagias() {
     `</p>` +
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
       .map(nv => {
-        const g = lista.filter(s => s.nv === nv);
+        const g = criadasPrimeiro(lista.filter(s => s.nv === nv));
         return g.length
           ? `<b class="mute" style="font-size:13px;margin-top:6px">` +
               (nv ? nv + 'º CÍRCULO' : ehSw(ficha) ? 'À VONTADE' : 'TRUQUES') +
@@ -96,7 +100,7 @@ function desenhaCatalogoDeMagias() {
                     ` auto;gap:8px;align-items:center"><div><b>${esc(magia.n)}</b>` +
                     (MAGIA_EM_INGLES[magia.n] ? ` <i class="mute" style="font-size:13px">${esc(MAGIA_EM_INGLES[magia.n])}</i>` : '') +
                     ` <span class="mute" style="font-size:13px">${seloDe(magia.pk) !== 'of' ? seloHTML(magia.pk) + ' ' : ''}` +
-                    (magia.pk && NOME_DOS_PACOTES[magia.pk] && !ehSw(ficha) ? esc(nomeDoPacote(magia.pk)) + ' · ' : '') +
+                    (NOME_DOS_PACOTES[magia.pk] && !ehPacoteDaOficina(magia.pk) && !ehSw(ficha) ? esc(nomeDoPacote(magia.pk)) + ' · ' : '') +
                     `${magia.nv ? magia.nv + 'º' : ehSw(ficha) ? 'À vontade' : 'Truque'} · ${esc(magia.esc)} · ${esc(magia.t)} ·` +
                     ` ${esc(magia.a)}${magia.conc ? ' · C' : ''}${magia.rit ? ' · R' : ''}</span>` +
                     `<div class="mute" style="font-size:14px">${esc(magia.res)}</div>` +

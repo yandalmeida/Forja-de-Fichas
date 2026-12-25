@@ -214,7 +214,7 @@ function circuloDaMagiaHTML(sw, magia, inp, tog) {
       .filter(([, v]) => v.cast || v.listaMag)
       .map(([k, v]) => tog('cl', k, v.n, magia.cl.includes(k)))
       .join('') +
-    `</div></div>\n  ` +
+    `</div><p class="mute" style="font-size:13px;margin:4px 0 0">Sem nenhuma marcada, aparece para todas.</p></div>\n  ` +
     `<div class="chips">${tog('conc', null, 'Concentração', magia.conc)}${sw ? '' : tog('rit', null, 'Ritual', magia.rit)}` +
     `</div>\n  <div class="mini">`
   );
