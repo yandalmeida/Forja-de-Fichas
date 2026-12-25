@@ -85,7 +85,6 @@ const textoDoTipoDeDano = tipo => {
     .filter(Boolean)
     .join(' + ');
 };
-const comMarcaNoTipo = (tipo, fl) => (tipo && !/;/.test(tipo) ? tipo + ';' + fl : tipo);
 /* depois de "!" vão os tipos que ignoram resistência ("*" = todos); "^fogo" = 1 no dado de fogo vale 2 */
 const comIgnoradosNoTipo = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
 const ELEMENTOS_DO_ADEPTO = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
@@ -317,77 +316,6 @@ function defesasDaFicha(ficha) {
   (ficha.defM || []).forEach(o => add('m.' + o.id, o.n || 'Criada por você', { tp: o.tp, t: o.t || [], nm: o.nm, man: o.id }));
   return lista;
 }
-/* lista de monstro ou token: "fogo; concussão e cortante não mágicos" */
-const defesaLista = (tx, tipo, n) =>
-  String(tx || '')
-    .split(/[;.]/)
-    .filter(x => x.trim() && !/empunhad/i.test(x))
-    .map(x => ({ tp: tipo, t: tiposDe(x), nm: /n[ãa]o[- ]m[áa]gic/i.test(x), n, on: true }))
-    .filter(x => x.t.length);
-function defesasDoToken(token) {
-  const info = infoDoToken(token),
-    dados = (token && token.dados) || {},
-    defesas = token && token.x != null ? auraDefesa(token) : [];
-  if (info.f) defesas.push(...defesasDaFicha(info.f).filter(x => x.on));
-  else if (info.mon) ['res', 'imu', 'vul'].forEach(k => defesas.push(...defesaLista(info.mon[k], k, '')));
-  ['res', 'imu', 'vul'].forEach(k => defesas.push(...defesaLista(dados[k], k, '')));
-  efeitosDoToken(token).forEach(e => {
-    ['res', 'imu', 'vul'].forEach(k => {
-      if (e[k]) defesas.push({ tp: k, t: tiposDe(e[k]), n: e.n, on: true });
-    });
-  });
-  if (info.cond.includes('petrificado')) {
-    defesas.push({ tp: 'res', t: TIPOS_DE_DANO, n: 'Petrificado', on: true });
-    if (regraDe(token) === '2014') defesas.push({ tp: 'imu', t: ['veneno'], n: 'Petrificado', on: true });
-  }
-  return defesas;
-}
-/* dano depois das defesas: {v, txt, m}. Cada tipo é calculado em separado; resistência e vulnerabilidade não acumulam com elas mesmas */
-function danoDepoisDasDefesas(L, tipo, dano) {
-  const doDano = leTipoDeDano(tipo),
-    S = doDano.p.reduce((a, x) => a + x[1], 0) || 1,
-    texto = [];
-  let falta = dano,
-    out = 0;
-  const bate = (x, n) => x.t.includes(n) && !(x.nm && doDano.m) && !(x.sp && !doDano.s);
-  doDano.p.forEach(([tipoDoDano, p], i) => {
-    const a = i === doDano.p.length - 1 ? falta : Math.min(falta, Math.round((dano * p) / S));
-    falta -= a;
-    const g = k => L.find(x => x.tp === k && bate(x, tipoDoDano)),
-      de = x => (x && x.n ? ' (' + x.n + ')' : ''),
-      im = g('imu'),
-      re0 = g('res'),
-      ig = doDano.ig.includes('*') || doDano.ig.includes(tipoDoDano),
-      re = ig ? null : re0,
-      vu = g('vul');
-    if (ig && re0 && !im) texto.push((doDano.p.length > 1 ? tipoDoDano + ': ' : '') + 'ignora resistência');
-    let reducao = a;
-    if (im) {
-      reducao = 0;
-      texto.push((doDano.p.length > 1 ? tipoDoDano + ': ' : '') + 'imune' + de(im));
-    } else {
-      if (re) {
-        reducao = Math.floor(reducao / 2);
-        texto.push((doDano.p.length > 1 ? tipoDoDano + ': ' : '') + 'resistência' + de(re));
-      }
-      if (vu) {
-        reducao *= 2;
-        texto.push((doDano.p.length > 1 ? tipoDoDano + ': ' : '') + 'vulnerável' + de(vu));
-      }
-    }
-    out += reducao;
-  });
-  return { v: out, txt: texto.join(' · '), mudou: out !== dano || texto.length > 0 };
-}
-/* Mestre em Armadura Pesada: só dano físico, vestindo armadura pesada */
-function redPesada(ficha, contas, tipo) {
-  const a = ARMADURAS[ficha.armadura];
-  if (!a || a[2] !== 'p') return 0;
-  const q = leTipoDeDano(tipo);
-  if (!q.p.length || !q.p.every(x => DANOS_FISICOS.includes(x[0]))) return 0;
-  if (temTalento(ficha, ['mestrepesada'])) return contas.pb;
-  return temTalento(ficha, ['mestrepesada14']) && !q.m ? 3 : 0;
-}
 /* painel na aba Combate */
 const NOME_DA_DEFESA = { res: 'Resistência', imu: 'Imunidade', vul: 'Vulnerabilidade' },
   textoDosTiposDeDano = x =>
@@ -475,20 +403,6 @@ function ignoraPainel(ficha, ro) {
       ? `<p style="margin:8px 0 0;font-size:14px">🗡 <b>Seu dano ignora resistência a:</b> ${esc(automaticas.includes('*') ? 'todo dano' : automaticas.join(', '))}</p>`
       : '')
   );
-}
-const MAGIA_DEFESC = { 'proteção contra energia': ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'] },
-  PASSAGEM_CAOS = ['ácido', 'frio', 'fogo', 'energia', 'elétrico', 'veneno', 'psíquico', 'trovejante'];
-function tipoPergunta(magiaDoLivro) {
-  if (!magiaDoLivro) return null;
-  const O_ = magiaOp(magiaDoLivro);
-  if (O_) return Object.keys(O_.op);
-  const n = magiaDoLivro.n.toLowerCase();
-  if (MAGIA_DEFESC[n]) return MAGIA_DEFESC[n];
-  if (magiaDoLivro.dado && /escolhid/i.test(magiaDoLivro.tipo || '')) {
-    const L = tiposDe(magiaDoLivro.res);
-    return L.length > 1 ? L : ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante', 'veneno', 'radiante', 'necrótico', 'psíquico'];
-  }
-  return null;
 }
 const tipoSelecionado = id =>
   `<select id="${id}" aria-label="Tipo do dano">` +

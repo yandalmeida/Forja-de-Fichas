@@ -133,31 +133,3 @@ function ataqueMagicoBarrado(conj) {
   marcaAlvos(sobram);
   return false;
 }
-
-/* quem falha na salvaguarda repetida sofre o dano de novo (efeito.rep.dn, posto por resolveMagiaQueFaltava). Roda no aparelho
-   do mestre (efeitoSalvaguardaResolve, mod/mesa/070). */
-function danoNaFalhaRepetida(token, efeito) {
-  const dano = efeito && efeito.rep && efeito.rep.dn;
-  if (!dano || !token) return;
-  const rolagem = rolaExpressao(dano.e);
-  avisaNaMesa('💥 ' + esc(efeito.n) + ': ' + esc(nomeVisto(token)) + ' sofre ' + rolagem.total + ' de ' + esc(dano.tp) + '.');
-  aplicaDanoDe(efeito.src, token.id, rolagem.total, dano.tp, efeito.n, false, true);
-}
-
-/* Palavra de Poder: Dor (7º): alvo com 100 PV ou menos (e que não seja imune a Enfeitiçado) sofre a dor; senão, nada.
-   Devolve o mesmo formato de resolvePericiaPassiva ({ c, M } ou null), ou undefined quando a palavra não é desta lista. */
-function palavraDePoderQueFaltava(chave, token, de, molde, hp) {
-  if (chave !== 'dor') return undefined;
-  const nome = esc(infoDoToken(token).nome);
-  if (hp > 100) {
-    avisaNaMesa('🎭 ' + de + ': ' + nome + ' tem mais de 100 PV. Sem efeito.');
-    return null;
-  }
-  if (imuneCondicao(token, 'enfeiticado')) {
-    avisaNaMesa('🛡 ' + de + ': ' + nome + ' é imune a Enfeitiçado. Sem efeito.');
-    return null;
-  }
-  return { c: [], M: molde };
-}
-
-/* exported resolveMagiaQueFaltava, ataqueMagicoBarrado, danoNaFalhaRepetida, palavraDePoderQueFaltava */

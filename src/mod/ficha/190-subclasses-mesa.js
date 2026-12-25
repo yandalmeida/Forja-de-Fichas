@@ -178,3 +178,48 @@ function galhosDaArvore(ficha) {
     avisaNaMesa('🌿 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, é puxado para perto de você e o deslocamento dele vira 0 neste turno.');
   });
 }
+
+/* ---------- Proteção Arcana ---------- */
+function protecaoArcanaAbsorve(ficha, c, R_) {
+  if (!ficha.protArc || !(R_.v > 0)) return R_;
+  const P = recursosDaFicha(ficha, c).find(x => x.id === 'protecao');
+  if (!P) return R_;
+  const resta = P.max - (+(ficha.res || {}).protecao || 0),
+    absorve = Math.min(resta, R_.v);
+  if (absorve <= 0) return R_;
+  ficha.res = ficha.res || {};
+  ficha.res.protecao = (+ficha.res.protecao || 0) + absorve;
+  const nota = 'Proteção Arcana absorveu ' + absorve + ' (sobram ' + (resta - absorve) + ')';
+  return { ...R_, v: R_.v - absorve, txt: (R_.txt ? R_.txt + ' · ' : '') + nota };
+}
+/* Dragão: em testes de INT e SAB e nas salvaguardas de concentração ('conc'), o d20 vale no mínimo 10 */
+const minimoDoDragao = (f, atributo) => (f && f.estrela === 'dragao' && ['int', 'sab', 'conc'].includes(atributo) ? { min: 10 } : {});
+const FERAS_DA_FURIA = {
+  aguia: { n: 'Águia', t: 'Desengajar e Disparada na mesma ação bônus, e de novo como ação bônus enquanto a fúria durar.' },
+  lobo: { n: 'Lobo', t: 'Seus aliados têm vantagem nos ataques contra inimigos a até 1,5 m de você.' },
+  urso: { n: 'Urso', t: 'Resistência a todo dano, menos energia, necrótico, psíquico e radiante (já entra nas suas defesas).' }
+};
+function aoEntrarEmFuria() {
+  if (typeof aoEntrarEmFuria14A === 'function') aoEntrarEmFuria14A(); // subclasses de 2014 (40-ficha/202)
+  const ficha = fichaAberta();
+  if (!ficha || ficha.sis === '2014' || nivelNaClasse(ficha, 'barbaro') < 3) return;
+  const sub = subclasseDe(ficha, 'barbaro');
+  if (sub === 'arvore') {
+    const v = nivelNaClasse(ficha, 'barbaro');
+    mudaFicha(g => ganhaPvTemporario(g, v, 'Vitalidade da Árvore'));
+    avisaNaMesa('🌿 Vitalidade da Árvore: +' + v + ' PV temporários. No começo de cada turno em fúria, use Força Vital em alguém a até 3 m.');
+  }
+  if (sub === 'coracao') {
+    const botoes = Object.entries(FERAS_DA_FURIA)
+      .map(
+        ([k, x]) =>
+          `<button class="btn" style="text-align:left;width:100%" data-a="ferafuria" data-v="${k}"><b>${x.n}</b><br>` +
+          `<small class="mute">${esc(x.t)}</small></button>`
+      )
+      .join('');
+    abreJanela(
+      `<h3>Fúria do Selvagem</h3><p class="mute" style="margin:0 0 10px">Escolha o espírito desta fúria.</p>` +
+        `<div style="display:grid;gap:8px">${botoes}</div>`
+    );
+  }
+}

@@ -49,8 +49,11 @@ const msgs=linter.verify(cod,CONFIG).map(x=>({...x,ond:local(x)}));
 // let/var do site podem ser mudados pelos módulos (a mesa, em src/mod/mesa, muda SES, sesAba...); const e funções ficam só de leitura
 const globaisSite=Object.fromEntries(linter.getSourceCode().scopeManager.globalScope.variables.map(v=>[v.name,v.defs.some(d=>d.parent&&d.parent.kind!=='const')?'writable':'readonly']));
 const usadosPorModulos=new Set();
+// módulo com ponte que importa outro (a mesa importa a ficha) também enxerga os nomes do outro, que ficam no window
+const nomesDoModulo=nome=>[...(modulos().find(x=>x.nome===nome)||{cod:''}).cod.matchAll(/^(?:(?:async )?function\*? ?|class |const |let )([\w$]+)/gm)].map(x=>x[1]);
+const doImportado=M=>Object.fromEntries([...M.cod.matchAll(/^import 'mod\/([\w-]+)';/gm)].flatMap(x=>nomesDoModulo(x[1])).map(n=>[n,'readonly']));
 for(const M of modulos()){
-  const cfg=[{...CONFIG[0],languageOptions:{...CONFIG[0].languageOptions,sourceType:'module',globals:{...CONFIG[0].languageOptions.globals,...globaisSite}}}];
+  const cfg=[{...CONFIG[0],languageOptions:{...CONFIG[0].languageOptions,sourceType:'module',globals:{...CONFIG[0].languageOptions.globals,...globaisSite,...doImportado(M)}}}];
   const ml=[0];for(let i=0;i<M.cod.length;i++)if(M.cod[i]==='\n')ml.push(i+1);
   const res=linter.verify(M.cod,cfg);
   {const g=linter.getSourceCode().scopeManager.globalScope;for(const r of g.through)usadosPorModulos.add(r.identifier.name);for(const v of g.variables)if(v.references.length)usadosPorModulos.add(v.name)}

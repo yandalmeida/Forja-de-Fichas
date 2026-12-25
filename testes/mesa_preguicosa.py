@@ -59,6 +59,24 @@ with sync_playwright() as p:
     E2("document.querySelector('#v-oficina [data-a=hbnovo]').click()"); g2.wait_for_timeout(1500)
     ok('criar algo na Oficina baixa os editores e abre o editor', E2("!!window.oficinaCarregada") and E2("!!document.querySelector('#modalroot, #v-oficina input')"))
     ok('nenhum erro na página (ficha)', not erros, erros[:3])
+    # a ficha desenhada antes de o módulo chegar tem de ser igual à de depois: o que falta na base (leva-para-modulo.js) mudaria a tela
+    g7 = cx.new_page(); g7.on('pageerror', lambda e: erros.append(str(e)))
+    g7.goto('http://forja.test/?mesa=depois&ficha=depois&oficina=depois&nucleo=depois'); g7.wait_for_timeout(800)
+    E7 = lambda s: g7.evaluate('s=>window.__ev(s)', s)
+    E7("exemplo()"); g7.wait_for_timeout(200)
+    RETRATO = """(()=>{const o={},id=Object.keys(fichas)[0],base=clone(fichas[id]);
+      const desenha=(nome,x)=>{fichas[id]=arrumaFicha({...clone(base),armas:clone(base.armas),res:{},dmgX:{furia:nome.startsWith('barbaro'),revelacao:true,aasimar:true},revelacao:'brilho',...x});
+        idDaFichaAberta=id;desenhaFicha();o[nome]=document.querySelector('#v-ficha').innerHTML};
+      for(const sis of ['2014','2024'])for(const [c,subs] of Object.entries(REGRAS_DND.SUB)){if(/^sw_/.test(c))continue;
+        for(const sk of ['',...Object.keys(subs)])desenha([c,sk,sis].join(' '),{sis,classes:[{c,n:20,sk}]})}
+      for(const especie of Object.keys(window.TRACOS))for(const sis of ['2014','2024'])desenha('especie '+especie+' '+sis,{sis,especie,classes:[{c:'guerreiro',n:5,sk:''}]});
+      fichas[id]=base;return o})()"""
+    antes = E7(RETRATO)
+    ok('desenhar as fichas de todas as subclasses e espécies não precisou do módulo', not E7("!!window.fichaCarregada") and not erros, erros[:3])
+    E7("carregaFicha().then(()=>1)"); g7.wait_for_timeout(300)
+    depois = E7(RETRATO)
+    dif = [k for k in antes if antes[k] != depois.get(k)]
+    ok(f'{len(antes)} fichas iguais antes e depois de o módulo chegar', len(antes) > 300 and not dif, [len(antes), len(dif), dif[:8]])
     # o Cyberpunk (src/mod/cyberpunk) só é baixado por quem abre algo dele
     g3 = cx.new_page(); g3.on('pageerror', lambda e: erros.append(str(e)))
     g3.goto('http://forja.test/?cyberpunk=depois'); g3.wait_for_timeout(800)

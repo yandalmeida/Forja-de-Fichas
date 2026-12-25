@@ -18,75 +18,9 @@ const POCOES_COM_EFEITO = {
   p_vitalidade: { cura: true, txt: 'sem exaustão e sem veneno' },
   p_veneno: { veneno: '3d6', txt: 'era veneno' }
 };
-const TIPOS_DA_RESISTENCIA = [
-  'ácido',
-  'contundente',
-  'cortante',
-  'elétrico',
-  'energia',
-  'fogo',
-  'frio',
-  'necrótico',
-  'perfurante',
-  'psíquico',
-  'radiante',
-  'trovão',
-  'veneno'
-];
 /* as chaves do catálogo de itens mágicos vêm com m_ na frente (m_p_voo) */
 const semPrefixo = chave => String(chave || '').replace(/^m_/, '');
 const pocaoComEfeito = chave => POCOES_COM_EFEITO[semPrefixo(chave)] || null;
-
-/* bebe a poção (act.itusar, mod/nucleo/900): aplica o efeito e gasta uma; devolve false se não é uma destas */
-function bebePocao(ficha, indice, tipoEscolhido) {
-  const item = ficha.itens[indice];
-  const pocao = item && pocaoComEfeito(item.k);
-  if (!pocao) return false;
-  if (pocao.escolhe && !tipoEscolhido) {
-    abreJanela(
-      '<h3>✨ ' +
-        esc(item.n) +
-        '</h3><p>Resistência a qual tipo de dano?</p><div class="row">' +
-        TIPOS_DA_RESISTENCIA.map(t => '<button class="btn sm" data-a="itusar" data-v="' + indice + '" data-t="' + t + '">' + t + '</button>').join('') +
-        '</div>'
-    );
-    return true;
-  }
-  const nome = item.n;
-  mudaFicha(f => {
-    if (pocao.ficha || pocao.voo) f.pocoes = [...(f.pocoes || []).filter(p => p.k !== item.k), { k: item.k, n: nome }];
-    if (pocao.temp) ganhaPvTemporario(f, pocao.temp, nome);
-    const x = f.itens[indice];
-    x.q = (+x.q || 1) - 1;
-    if (x.q <= 0) f.itens.splice(indice, 1);
-  });
-  pocaoNaMesa(ficha, pocao, nome, tipoEscolhido);
-  if (pocao.veneno) {
-    const rolagem = rolaExpressao(pocao.veneno);
-    mudaFicha(f => (f.pv.atual = Math.max(0, f.pv.atual - rolagem.total)));
-    mostraRolagem({ label: '✨ ' + nome, total: '−' + rolagem.total, det: rolagem.det + ' de veneno (e envenenado por 1 hora)' });
-    return true;
-  }
-  mostraAviso('✨ ' + nome + ': ' + (tipoEscolhido ? 'resistência a ' + tipoEscolhido + ' por 1 hora' : pocao.txt) + '.');
-  return true;
-}
-
-/* na mesa, o efeito vai para o seu token */
-function pocaoNaMesa(ficha, pocao, nome, tipoEscolhido) {
-  const eu = SESSAO && tokenDaFichaAberta();
-  if (!eu) return;
-  if (pocao.cura) {
-    const dados = eu.dados || {};
-    salvaDadosDoToken(eu, { cond: (dados.cond || []).filter(c => c !== 'exausto' && c !== 'envenenado'), exa: undefined });
-    return;
-  }
-  if (pocao.veneno) return pedeCondicoes([eu.id], ['envenenado'], nome, { src: eu.id, n: 600, q: 'ini', anc: 'src' });
-  const molde = { ...(pocao.mesa || {}) };
-  if (tipoEscolhido) molde.res = tipoEscolhido;
-  if (pocao.voo) molde.vv = deslocamentoDe(eu).v || 9;
-  if (!Object.keys(molde).length && !pocao.cond) return;
-  pedeCondicoes([eu.id], pocao.cond || [], nome, { src: eu.id, ...molde, ...(pocao.rodadas ? { n: pocao.rodadas, q: 'ini', anc: 'src' } : {}) });
-}
 
 /* o que as poções ativas somam nas contas (fontesFx, 10-nucleo/050) */
 function fontesDasPocoes(ficha) {
@@ -178,24 +112,6 @@ function botaoDoTipoDeResistenciaHTML(item, indice) {
   const tipo = (String(item.obs || '').match(/Resistência a ([^.]+)/) || [])[1];
   return `<button class="chip${tipo ? ' on' : ''}" data-a="itrestipo" data-v="${indice}">${tipo ? 'Resiste a ' + esc(tipo) : 'Escolher o tipo'}</button>`;
 }
-function escolheTipoDeResistencia(indice, tipo) {
-  if (!tipo)
-    return abreJanela(
-      '<h3>Resistência a qual tipo?</h3><div class="row">' +
-        TIPOS_DA_RESISTENCIA.map(t => `<button class="btn sm" data-a="itrestipo" data-v="${indice}" data-t="${t}">${t}</button>`).join('') +
-        '</div>'
-    );
-  fechaJanela();
-  mudaFicha(f => {
-    const item = f.itens[indice];
-    if (item) item.obs = 'Resistência a ' + tipo + '.';
-  });
-}
-Object.assign(act, {
-  itrestipo(b) {
-    escolheTipoDeResistencia(+b.dataset.v, b.dataset.t);
-  }
-});
 /* a ficha tem o item do catálogo (chave sem m_) e, se ele pedir, está sintonizado */
 const itemVestido = (ficha, chave) => !!((ficha && ficha.itens) || []).find(x => semPrefixo(x.k) === chave && !(pedeSintonia(x) && !x.sint));
 /* Armadura de Adamante: chamada por resultadoNoAlvo (10-nucleo/092) com o token atingido */
@@ -203,4 +119,4 @@ function criticoViraNormal(token) {
   const ficha = token && infoDoToken(token).f;
   return !!ficha && (itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')));
 }
-/* exported armaEspecialNoAcerto, criticoViraNormal, botaoDoTipoDeResistenciaHTML, itemVestido, bebePocao, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */
+/* exported armaEspecialNoAcerto, criticoViraNormal, botaoDoTipoDeResistenciaHTML, itemVestido, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */

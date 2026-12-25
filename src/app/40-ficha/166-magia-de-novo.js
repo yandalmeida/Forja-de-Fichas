@@ -30,12 +30,8 @@ function magiaDeNovoDe(ficha) {
   if (!entrada || !(ficha.magias || []).some(m => m.nome === nome)) return null;
   return { ...entrada, nome, acao: entrada.acao[ficha.sis === '2014' ? 2014 : 2024] };
 }
-/* magia sem concentração que se usa de novo: ao conjurar, fica marcada como ativa até o fim do combate (161-conjurar) */
-const ficaAtivaSemConcentrar = (doLivro, magia) => !!doLivro && !doLivro.conc && !!MAGIA_DE_NOVO[String(magia.nome || '').toLowerCase()];
 function botaoMagiaDeNovoHTML(f) {
   const x = magiaDeNovoDe(f);
   if (soLeitura || !x) return '';
   return `<button class="btn sm" data-a="magiadenovo" title="${esc(x.txt)}, sem gastar espaço">Usar de novo (${NOME_DA_ACAO[x.acao]})</button>`;
 }
-
-/* exported ficaAtivaSemConcentrar */
