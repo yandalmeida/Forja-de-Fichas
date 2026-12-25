@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Mesa: atacar sem sair do mapa",
+ "novo": [
+  "Na sua vez, as armas da ficha aparecem no painel de Combate: marque o alvo, toque na arma e role o dano sem abrir a ficha",
+  "Botão \"Ir ao meu token\" no mapa (ou a tecla Home)"
+ ],
+ "melhor": [
+  "O mapa abre no seu personagem, no computador e no celular",
+  "O aviso de alvo mostra o nome de quem está marcado"
+ ],
+ "corrigido": [
+  "Dois toques num token só marcam o alvo; o menu dele não abre mais"
+ ]
+}
