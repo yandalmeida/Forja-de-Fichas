@@ -81,6 +81,14 @@ CORPO='''
     pq=P.evaluate("()=>[...document.querySelectorAll('.mprail .mpt,.mpdock .mpt')].filter(e=>e.offsetWidth&&(e.offsetWidth<44||e.offsetHeight<44)).length");ok('celular: botões do mapa com 44 px',pq==0,pq)
     P.click('.mprail [data-v=medir],.mprail [data-a=mpgrp]:has-text("Medir")');W(400);ok('escolher recolhe a lista e abre a ferramenta',not E(P,'MAPA.railAb') and P.locator('.mprail .mpt:visible').count()==2 and P.locator('#mpFly .mpt').count()>0);foto(P,'celular_medir')
     G.reload();G.wait_for_timeout(2500);E(G,"abaDaSessao='mapa';desenhaMesa()");G.wait_for_timeout(1200);r=G.evaluate("()=>{const m=document.querySelector('#mapa').getBoundingClientRect();return m.width/window.__ev('larguraDoMapa()*MAPA.vw.z')}");ok('mestre continua vendo o mapa inteiro',r>.99,r)
+    # ---- modo imersivo: o mapa cobre a tela inteira, no computador, no notebook e no celular, com e sem o topo curto
+    P.reload();P.wait_for_timeout(2500);E(P,"abaDaSessao='mapa';document.documentElement.requestFullscreen=()=>Promise.reject();desenhaMesa();mapaImersivo(true)")
+    for larg,alt in((1920,1080),(1366,768),(820,1100),(390,800)):
+        for topo in('false','true'):
+            P.set_viewport_size({'width':larg,'height':alt});E(P,"MAPA.topoAb=%s;desenhaMesa()"%topo);W(500)
+            r=P.evaluate("()=>{const r=document.querySelector('#mapa').getBoundingClientRect();return[r.left,r.top,innerWidth-r.right,innerHeight-r.bottom].map(Math.round)}");ok(f'imersivo {larg}x{alt} (topo aberto: {topo}): sem corte',max(map(abs,r))<=2,r)
+        foto(P,'imersivo%d'%larg)
+    E(P,"MAPA.topoAb=false;mapaImersivo(false);desenhaMesa()");P.set_viewport_size({'width':1400,'height':900});W(700);r=P.evaluate("()=>document.querySelector('#mapa').getBoundingClientRect().bottom<=innerHeight");ok('ao sair, o mapa volta a caber na tela',r)
     ok('nenhum erro na página',not errs,errs[:3]);b.close()
 print(F);sys.exit(1 if F[1] else 0)
 '''

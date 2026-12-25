@@ -1,0 +1,7 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Modo imersivo em tela cheia de novo",
+ "corrigido": [
+  "O modo imersivo do mapa não corta mais a parte de baixo e ocupa a tela inteira, sem moldura"
+ ]
+}

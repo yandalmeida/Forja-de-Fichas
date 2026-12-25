@@ -1,0 +1,1 @@
+25/12/2026, conta 3: modo imersivo cortado embaixo. A altura do mapa da etapa 2 (`.topoCurto .mapa`) valia também no imersivo; agora exclui `.mpcheio`. Saiu também a moldura de 10 px. Teste em quatro tamanhos de tela em `testes/mesa_toque.py`.
