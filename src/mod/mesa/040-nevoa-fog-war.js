@@ -610,8 +610,8 @@ function mapaImersivo(on) {
   } catch (e) {}
   desenhaBarraDaMesa();
   MAPA.vw.ok = false;
-  setTimeout(enquadraMapa, 60);
-  setTimeout(enquadraMapa, 400);
+  setTimeout(enquadraNoComeco, 60);
+  setTimeout(enquadraNoComeco, 400);
 }
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && MAPA.fsApi) {
@@ -1779,6 +1779,7 @@ function desenhaIniciativa() {
   }
   elemento.classList.toggle('min', !MAPA.iniAb);
   ajustaFerramentasNaGaveta();
+  ajustaVistaDeEntrada();
 }
 /* condições do meu token para lembrar no começo da vez */
 function minhasCondicoesNaVez() {

@@ -942,10 +942,12 @@ function salvaguardaJanelaHTML(pedido) {
   );
 }
 function alvoBarHTML() {
-  const n = MAPA.alvos ? MAPA.alvos.size : 0;
-  if (!n) return '';
+  const alvos = [...(MAPA.alvos || [])].map(id => MAPA.toks.get(id)).filter(Boolean);
+  if (!alvos.length) return '';
+  const nomes = alvos.map(token => nomeVisto(token));
+  const texto = nomes.length > 1 ? nomes.length + ' alvos' : nomes[0];
   return (
-    `<span class="alvochip">🎯 ${n} alvo${n > 1 ? 's' : ''}` +
+    `<span class="alvochip" title="Alvo: ${esc(nomes.join(', '))}">🎯 <b class="alvonome">${esc(texto)}</b>` +
     (mesaEhCyberpunk(SESSAO) ? '' : '<button data-a="svnovo" title="Pedir salvaguarda dos alvos">🛡</button>') +
     `<button data-a="alvolimpa" title="Limpar alvos" aria-label="Limpar alvos">✕</button></span>`
   );

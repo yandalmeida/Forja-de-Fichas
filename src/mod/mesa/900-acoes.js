@@ -983,6 +983,9 @@ Object.assign(act, {
   mpfit() {
     enquadraMapa();
   },
+  mpmeu() {
+    vaiAoMeuToken();
+  },
   mptela() {
     mapaImersivo(!MAPA.cheio);
   },

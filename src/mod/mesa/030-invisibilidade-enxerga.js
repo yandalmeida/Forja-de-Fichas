@@ -1377,7 +1377,7 @@ function montaMapa() {
   );
   if (window.ResizeObserver)
     new ResizeObserver(() => {
-      if (!MAPA.vw.ok) enquadraMapa();
+      if (!MAPA.vw.ok) enquadraNoComeco();
     }).observe(elemento);
   desenhaMapa();
   if (!MAPA.carreg) {
@@ -1790,10 +1790,14 @@ function terminaToqueNoMapa(e, ponteiro) {
       MAPA.tap = null;
       return;
     }
-    MAPA.sel = MAPA.tap || null;
-    MAPA.selO = MAPA.sel ? null : mapaAreaEm(pontoNoMapa(e.clientX, e.clientY));
-    MAPA.selH = '';
-    desenhaMapaTokens();
+    if (MAPA.tap) escolheToken(MAPA.tap);
+    else {
+      clearTimeout(esperaDoCartao);
+      MAPA.sel = null;
+      MAPA.selO = mapaAreaEm(pontoNoMapa(e.clientX, e.clientY));
+      MAPA.selH = '';
+      desenhaMapaTokens();
+    }
   }
   MAPA.tap = null;
 }
@@ -1845,18 +1849,14 @@ function alvoDuplo(id) {
     const s = new Set(MAPA.alvos),
       on = !s.has(id);
     on ? s.add(id) : s.delete(id);
+    voltaSelecaoDeAntes(id, L);
     marcaAlvos([...s]);
-    MAPA.sel = id;
-    MAPA.selO = null;
-    MAPA.selH = '';
-    desenhaMapaTokens();
-    desenhaPainelDoToken();
     try {
       numeroFlutuante(id, on ? '🎯 Alvo' : '✕ Alvo', on ? '#f59e0b' : '#9ca3af');
     } catch (e) {}
     return true;
   }
-  MAPA.lastTap = { id, ts: now };
+  MAPA.lastTap = { id, ts: now, sel: MAPA.sel, selO: MAPA.selO };
   return false;
 }
 async function mapaArrastaFim(cancel) {
@@ -1875,8 +1875,7 @@ async function mapaArrastaFim(cancel) {
   if (!arrasto.moved) {
     const q = arrasto.o || token.id;
     if (alvoDuplo(q)) return;
-    MAPA.sel = MAPA.sel === q ? null : q;
-    desenhaMapaTokens();
+    escolheToken(MAPA.sel === q ? null : q);
     return;
   }
   {

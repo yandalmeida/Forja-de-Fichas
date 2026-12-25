@@ -1110,6 +1110,7 @@ function marcaAlvos(ids) {
   mandaParaMesa('alvo', { u: usuarioLogado.id, n: meuApelido(), ids: [...MAPA.alvos] });
   desenhaMapaTokens();
   desenhaBarraDaMesa();
+  desenhaIniciativa(); // os ataques do painel dizem em quem
 }
 function alvoTem(t) {
   if (MAPA.alvos.has(t.id)) return 2;

@@ -313,6 +313,9 @@ Object.assign(act, {
       COMBATE.passe = false;
     }
   },
+  atkmapa(botao) {
+    atacaPeloPainel(+botao.dataset.v);
+  },
   natk() {
     const ficha = minhaFicha();
     if (!ficha) return;

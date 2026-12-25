@@ -1,0 +1,57 @@
+"""Mapa da mesa: dois toques só marcam o alvo, atacar pelo painel de combate e o mapa que abre no personagem. Uso: python testes/mesa_toque.py"""
+import os,sys
+AQUI=os.path.dirname(os.path.abspath(__file__))
+# o preparo (mestre e jogadora numa mesa simulada) é o de mesa.py
+texto=open(os.path.join(AQUI,'mesa.py'),encoding='utf8').read()
+PREPARO=texto[:texto.index('    # @parte 1')]
+CORPO='''
+    FOTOS=os.environ.get('FOTOS')
+    def foto(g,n):
+        if FOTOS:g.wait_for_timeout(400);g.screenshot(path=os.path.join(FOTOS,n+'.png'))
+    tok=lambda g,t:g.locator(f'#mapaToks [data-tok="{t}"]')
+    cartao=lambda g:g.locator('#mapaSel > *').count()>0
+    alvos=lambda g:E(g,"[...MAPA.alvos].join()")
+    limpa=lambda g:(E(g,"fechaJanela();MAPA.sel=null;MAPA.selO=null;MAPA.lastTap=null;marcaAlvos([]);desenhaMapaTokens()"),g.wait_for_timeout(500))
+    # onde o token está na área do mapa que o painel não cobre: [x, y] de 0 a 1
+    ONDE="""()=>{const c=e=>document.querySelector(e).getBoundingClientRect(),m=c('#mapa'),t=c('#mapaToks [data-tok="tA"]'),p=document.querySelector('#mpIni:not(.min)');
+      const q=p&&p.offsetWidth?p.getBoundingClientRect():null,larga=q&&q.width>m.width*.6;const w=q&&!larga?q.left-m.left:m.width,h=larga?q.top-m.top:m.height;
+      return[(t.left+t.width/2-m.left)/w,(t.top+t.height/2-m.top)/h,t.width]}"""
+    # ---- alvo
+    limpa(P);tok(P,'tO').dblclick();W(700)
+    ok('dois toques no inimigo marcam o alvo',alvos(P)=='tO',alvos(P));ok('e o cartão não abre',not cartao(P) and not E(P,'MAPA.sel'),E(P,'MAPA.sel'))
+    foto(P,'alvo');chip=P.locator('.alvochip').inner_text();ok('aviso traz o nome do alvo','Orc' in chip and '1 alvo' not in chip,chip)
+    tok(P,'tO').dblclick();W(700);ok('dois toques de novo desmarcam',alvos(P)=='' and not cartao(P),alvos(P))
+    tok(P,'tO').click();W(100);ok('um toque espera o segundo antes de abrir',not cartao(P));W(500);ok('um toque só abre o cartão',cartao(P) and E(P,'MAPA.sel')=='tO')
+    limpa(P);tok(P,'tA').click();W(100);ok('o próprio token abre na hora',E(P,'MAPA.sel')=='tA' and cartao(P))
+    E(P,"MAPA.lastTap=null");E(P,"alvoDuplo('tG')");E(P,"alvoDuplo('tG')");W(200);ok('marcar alvo mantém o cartão que já estava aberto',E(P,'MAPA.sel')=='tA' and alvos(P)=='tG',(E(P,'MAPA.sel'),alvos(P)))
+    limpa(G);tok(G,'tG').dblclick();G.wait_for_timeout(700);ok('mestre: dois toques só marcam',alvos(G)=='tG' and not cartao(G),(alvos(G),E(G,'MAPA.sel')))
+    limpa(G);limpa(P);E(P,"marcaAlvos(['tO','tG'])");W(200);ok('vários alvos: mostra quantos','2 alvos' in P.locator('.alvochip').inner_text())
+    # ---- atacar pelo painel
+    limpa(P);ok('painel mostra a arma da ficha',P.locator('#mpIni .atkb').count()==1 and 'Espada longa' in P.locator('#mpIni .atkb').inner_text())
+    ok('sem alvo, ensina a marcar','toque duas vezes' in P.locator('.atkt').inner_text())
+    tok(P,'tO').dblclick();W(500);t=P.locator('.atkt').inner_text();ok('painel diz em quem',"Atacar Orc" in t,t)
+    foto(P,'ataque1');P.evaluate("()=>{crypto.getRandomValues=a=>{a.fill(14);return a}}") # d20 = 15 e dano sempre iguais
+    P.click('#mpIni .atkb');W(900);foto(P,'ataque2')
+    ok('o ataque rola sem abrir a ficha',P.locator('#fichaRap.on').count()==0 and E(P,"rolagensDaMesa.concat(typeof ultimaRolagem==='undefined'?[]:[ultimaRolagem]).some(r=>r&&/Espada longa/.test(r.label||''))"))
+    ok('gasta um dos dois ataques','1/2' in P.locator('.atkp').inner_text(),P.locator('.atkp').inner_text())
+    dano=P.locator('button:visible',has_text='Rolar dano');ok('oferece o dano',dano.count()>0)
+    hp=lambda:E(G,"MAPA.toks.get('tO').dados.hp");h0=hp();dano.first.click();W(1200);P.locator('#mpIni button:visible',has_text='Aplicar').first.click();P.wait_for_timeout(300);[G.wait_for_timeout(500) for _ in range(12) if hp()>=h0];foto(P,'ataque3');ok('o dano chega ao alvo',hp()<h0,(h0,hp()))
+    ok('o mestre não vê a lista da jogadora',G.locator('#mpIni .atkb').count()==0)
+    # ---- vista
+    ok('jogadora tem o botão do próprio token',P.locator('[data-a=mpmeu]').count()==1);ok('mestre sem token não tem',G.locator('[data-a=mpmeu]').count()==0)
+    E(P,"fechaJanela();MAPA.vw={x:-900,y:-900,z:.3,ok:true};aplicaVista()");P.click('[data-a=mpmeu]');W(200);x,y,l=P.evaluate(ONDE);ok('botão leva ao meu token',abs(x-.5)<.03 and abs(y-.5)<.03,(x,y))
+    E(P,"MAPA.vw={x:-900,y:-900,z:2,ok:true};aplicaVista()");P.evaluate("()=>document.activeElement&&document.activeElement.blur()");P.keyboard.press('Home');W(200);x,y,l=P.evaluate(ONDE);ok('tecla Home também, sem afastar o zoom',abs(x-.5)<.03 and E(P,'MAPA.vw.z')==2,(x,y))
+    for larg,alt in((1400,900),(390,800)):
+        P.set_viewport_size({'width':larg,'height':alt});P.goto('http://forja.test/?u=ana&r=%d#sessao'%larg);W(3000)
+        if E(P,"abaDaSessao")!='mapa':E(P,"abaDaSessao='mapa';desenhaMesa()");W(1500)
+        x,y,l=P.evaluate(ONDE);foto(P,'entrada%d'%larg);ok(f'{larg}px: o mapa abre no personagem',abs(x-.5)<.06 and abs(y-.5)<.06 and l>=40,(x,y,l))
+        ok(f'{larg}px: botão do token depois de recarregar',P.locator('[data-a=mpmeu]').count()==1)
+    if not E(P,'MAPA.iniAb'):E(P,"MAPA.iniAb=true;desenhaIniciativa()")
+    ok('celular: arma no painel, com área de toque de 44 px',P.locator('#mpIni .atkb').bounding_box()['height']>=44)
+    W(300);x,y,l=P.evaluate(ONDE);ok('celular: abrir o painel não tapa o personagem',abs(x-.5)<.06 and abs(y-.5)<.06,(x,y))
+    tok(P,'tO').dblclick();W(600);foto(P,'celular');ok('celular: dois toques marcam sem trocar o painel',alvos(P)=='tO' and P.locator('#mpIni').is_visible() and not cartao(P))
+    G.reload();G.wait_for_timeout(2500);E(G,"abaDaSessao='mapa';desenhaMesa()");G.wait_for_timeout(1200);r=G.evaluate("()=>{const m=document.querySelector('#mapa').getBoundingClientRect();return m.width/window.__ev('larguraDoMapa()*MAPA.vw.z')}");ok('mestre continua vendo o mapa inteiro',r>.99,r)
+    ok('nenhum erro na página',not errs,errs[:3]);b.close()
+print(F);sys.exit(1 if F[1] else 0)
+'''
+exec(compile(PREPARO+CORPO,__file__,'exec'))
