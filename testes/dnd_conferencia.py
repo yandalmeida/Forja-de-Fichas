@@ -142,4 +142,48 @@ with sync_playwright() as p:
         # a jogadora rola o dano da salvaguarda (quem não respondeu conta como falha: o 2º clique confirma)
         E(P,"(async()=>{const o=salvaguardasPedidas().filter(x=>x.dados.nome==='Bola de Fogo').slice(-1)[0];const r=o&&respostasDaSalvaguarda(o.id).find(x=>x.dados.tok==='tO');if(r)r.dados.ok=false;const b=document.createElement('button');b.dataset.v=o.id;await act.svdano(b);if(!b.disabled)await act.svdano(b)})()");W(1500)
         ok('Potencializada: o orc que falha leva o dano todo (8d6, com os baixos rolados de novo)',8<=hp0-E(G,"MAPA.toks.get('tO').dados.hp")<=48,(hp0,E(G,"MAPA.toks.get('tO').dados.hp")))
+    # ---------- Explosão Elemental (monge dos Elementos de 2024, 6º) ----------
+    prep("f.classes=[{c:'monge',n:6,sk:'elementos'}];f.attr.sab=16")
+    E(P,"marcaAlvos(['tO','tG','tB'])");E(P,"act.explosaoel({dataset:{t:'fogo'}})");W(900)
+    sv=E(P,"JSON.stringify((salvaguardasPedidas().filter(x=>x.dados.nome==='Explosão Elemental').slice(-1)[0]||{}).dados||null)");sv=json.loads(sv)
+    ok('Explosão Elemental: pede DES aos inimigos marcados, não ao aliado',bool(sv) and sorted(sv['alvos'])==['tG','tO'] and sv['at']=='des',sv)
+    ok('Explosão Elemental: 3d8 de fogo, metade se passar, e gasta 2 Focos',bool(sv) and sv['dano']['expr']=='3d8' and sv['dano'].get('metade') and E(P,"+(minhaFicha().res||{}).foco")==2,(sv,E(P,"JSON.stringify(minhaFicha().res)")))
+    if sv:
+        hp0=E(G,"MAPA.toks.get('tO').dados.hp")
+        E(P,"(async()=>{const o=salvaguardasPedidas().filter(x=>x.dados.nome==='Explosão Elemental').slice(-1)[0];const b=document.createElement('button');b.dataset.v=o.id;await act.svdano(b);if(!b.disabled)await act.svdano(b)})()");W(1500)
+        ok('Explosão Elemental: o dano chega ao orc (quem não respondeu conta como falha)',3<=hp0-E(G,"MAPA.toks.get('tO').dados.hp")<=24,(hp0,E(G,"MAPA.toks.get('tO').dados.hp")))
+    # ---------- Galhos da Árvore (bárbaro da Árvore do Mundo de 2024, 6º) ----------
+    prep("f.classes=[{c:'barbaro',n:6,sk:'arvore'}];f.dmgX={furia:1};f.attr.for=18")
+    limpa('tG');E(P,"marcaAlvos(['tG'])")
+    E(P,"act.galhos()");W(700)
+    if P.locator('#rcm [data-a],.modal [data-a=acaook]').count() and E(P,"!!document.querySelector('[data-a=acaook]')"): P.locator('[data-a=acaook]').first.click();W(700)
+    r=falha('tG');ok('Galhos da Árvore: pede FOR ao goblin a 9 m',r and not str(r).startswith('sem'),r);W(900)
+    e=efs(G,'tG');ok('Galhos da Árvore: quem falha fica com deslocamento 0',any(x.get('n')=='Galhos da Árvore' and x.get('vel0') for x in e),e)
+    ok('Galhos da Árvore: e é puxado para perto',E(G,"MAPA.toks.get('tG').x")<735,E(G,"MAPA.toks.get('tG').x"))
+    # ---------- Vingador Implacável (paladino da Vingança, 7º): ataque de oportunidade que acerta ----------
+    mv=lambda g,t,dx,dy:(E(g,f"(()=>{{const t=MAPA.toks.get('{t}');MAPA.drag={{id:'{t}',x0:t.x,y0:t.y,moved:true}};t.x+={dx};t.y+={dy};mapaArrastaFim(false)}})()"),W(400))
+    prep("f.classes=[{c:'paladino',n:7,sk:'vinganca'}];f.attr.for=20")
+    E(G,"(t=>{t.x=385;t.y=315;gravaMovimento(t)})(MAPA.toks.get('tO'))");E(G,"salvaDadosDoToken(MAPA.toks.get('tO'),{ca:5,cond:[],efs:undefined})");W(600)
+    E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:undefined})");E(P,"fechaJanela()");W(300)
+    while P.locator('#reaRoot .reanao').count(): P.locator('#reaRoot .reanao').first.click();W(400)
+    # o resto da conferência joga sem oportunidade (cfg opo:false); aqui ela volta a valer
+    cfg=E(G,"JSON.stringify((OBJETOS_DA_MESA.m.get('cfg-S')||{}).dados||{})");E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{...%s,opo:true}})"%cfg);W(700)
+    # o orc só provoca ao se mover na vez dele: o mestre passa a vez até o orc
+    for _ in range(3):
+        if E(G,"ehAVezDoToken(MAPA.toks.get('tO'))"): break
+        A_(G,'inipasso',v='1');W(700)
+    E(P,"fechaJanela()");W(200)
+    mv(G,'tO',70*3,0);W(900)
+    tem=P.locator('#reaRoot [data-a=oaatk]').count()
+    ok('Vingador: a paladina recebe o ataque de oportunidade',tem>=1,P.locator('#reaRoot').inner_text()[:200])
+    if tem:
+        acertou=False
+        for _ in range(4):  # CA 5: só não acerta com 1 natural
+            P.locator('#reaRoot [data-a=oaatk]').first.click();W(900)
+            txt=E(P,"document.body.innerText")
+            if 'Vingador Implacável' in txt: acertou=True;break
+            E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:undefined})");mv(G,'tO',-70*3,0);mv(G,'tO',70*3,0);W(600)
+            if not P.locator('#reaRoot [data-a=oaatk]').count(): break
+        ok('Vingador: ao acertar avisa que pode andar metade do deslocamento',acertou,E(P,"document.body.innerText.slice(-300)"))
+        W(800);e=efs(G,'tO');ok('Vingador (2024): o orc atingido fica com deslocamento 0',any(x.get('n')=='Vingador Implacável' and x.get('vel0') for x in e),e)
     print('erros',errs);print(F);sys.exit(1 if F[1] else 0)
