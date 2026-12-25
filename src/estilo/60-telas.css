@@ -203,3 +203,13 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 .viaop:has(:checked){border-color:var(--acc)}.viaop input{flex:none;width:20px;min-height:20px;margin:0}.viaop span{display:grid}.viaop small{font-size:13px;font-weight:400;color:var(--mute)}
 .vialista{display:grid;gap:4px;max-height:34vh;overflow:auto;margin-left:30px}
 .chegada{position:absolute;z-index:8;top:70px;left:50%;translate:-50% 0;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 24px);padding:10px 14px;border-radius:14px;background:var(--panel);color:var(--ink);border:2px solid #f5c542;box-shadow:var(--sombra2)}
+/* celular deitado: sem o topo do site, nome e abas numa linha só, e o mapa cabe inteiro na altura */
+@media (min-width:601px) and (max-height:500px){
+  body:has(#v-sessao.topoCurto:not([hidden])) claude-header{display:none}
+  #v-sessao.topoCurto:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 8px;align-items:center}
+  #v-sessao.topoCurto>:not(.sescomp,.sesabas){grid-column:1/-1}
+  #v-sessao.topoCurto :is(.sescomp,.sesabas){margin:8px 0 0;min-width:0}#v-sessao.topoCurto .sescomp{padding:4px 8px!important}#v-sessao.topoCurto .sescomp .frx{display:none}
+  #v-sessao.topoCurto .sesabas{display:flex;flex-wrap:nowrap}#v-sessao.topoCurto .sesabas button{flex:1 1 auto;min-width:0;padding:0 4px;font-size:14px}
+  #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mpstage{margin-top:8px}
+  #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 84px);min-height:0}
+}

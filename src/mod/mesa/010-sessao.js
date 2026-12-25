@@ -114,6 +114,7 @@ function mesaCodigo() {
 }
 function mesaFechaLocal() {
   limpaMapa();
+  avisosNoMapa = [];
   SESSAO = null;
   imagensDaMesa = [];
   mesaImagemUltimo = 0;

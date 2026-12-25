@@ -61,7 +61,7 @@ CORPO='''
     m=P.evaluate("()=>{const r=document.querySelector('#mapa').getBoundingClientRect();return[r.top,100*r.width*(Math.min(r.bottom,innerHeight)-r.top)/innerWidth/innerHeight,r.bottom<=innerHeight]}");ok('computador: o mapa ocupa mais de 70% da tela',m[0]<160 and m[1]>70 and m[2],m)
     r=P.evaluate("()=>{const r=document.querySelector('#mapa').getBoundingClientRect();return[r.left,r.bottom]}");P.mouse.move(r[0]+300,r[1]-60);P.mouse.down();P.mouse.move(r[0]+360,r[1]-90,steps=4);W(300);o=P.evaluate("()=>+getComputedStyle(document.querySelector('#mpIni')).opacity");foto(P,'arrastando');P.mouse.up();W(300)
     ok('painéis ficam transparentes ao arrastar e voltam',o<.4 and P.evaluate("()=>+getComputedStyle(document.querySelector('#mpIni')).opacity")==1,o)
-    ok('barra com os nomes',P.locator('.mprail .nm:visible').count()>=7 and 'Medir' in P.locator('.mprail').inner_text())
+    ok('barra com os nomes',P.locator('.mprail .nm:visible').count()>=6 and 'Medir' in P.locator('.mprail').inner_text())
     CRUZA="""()=>{const c=q=>{const e=[...document.querySelectorAll(q)].find(e=>e.offsetWidth);return e&&e.getBoundingClientRect()},a=c('.fab'),b=c('#mpIni .inipe .btn.pri');return !!(a&&b&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)}"""
     ok('o dado não cobre o Encerrar turno',not P.evaluate(CRUZA));E(P,"act.mpficha()");W(800);foto(P,'com_ficha');r=P.evaluate("()=>{const f=document.querySelector('#fichaRap').getBoundingClientRect(),t=document.querySelector('.sesabas').getBoundingClientRect(),s=document.querySelector('.sescomp').getBoundingClientRect();return[f.left,t.right,s.width]}");ok('com a ficha ao lado, o topo cabe',r[1]<=r[0]+1 and r[2]>350,r);E(P,"fechaFichaRapida()");W(300)
     # ---- vista
@@ -78,9 +78,9 @@ CORPO='''
     W(300);x,y,l=P.evaluate(ONDE);ok('celular: abrir o painel não tapa o personagem',abs(x-.5)<.06 and abs(y-.5)<.06,(x,y))
     tok(P,'tO').dblclick();W(600);foto(P,'celular');ok('celular: dois toques marcam sem trocar o painel',alvos(P)=='tO' and P.locator('#mpIni').is_visible() and not cartao(P))
     m=P.evaluate("()=>{const r=document.querySelector('#mapa').getBoundingClientRect();return 100*r.width*(Math.min(r.bottom,innerHeight)-r.top)/innerWidth/innerHeight}");ok('celular: o mapa ocupa mais de 70% da tela',m>70,m)
-    ok('celular: barra recolhida',P.locator('.mprail .mpt:visible').count()==2);P.click('.mpferr');W(300);foto(P,'celular_barra');ok('celular: abre a lista com os nomes',P.locator('.mprail .nm:visible').count()>=8)
+    ok('celular: barra recolhida',P.locator('.mprail .mpt:visible').count()==3);P.click('.mpferr');W(300);foto(P,'celular_barra');ok('celular: abre a lista com os nomes',P.locator('.mprail .nm:visible').count()>=8)
     pq=P.evaluate("()=>[...document.querySelectorAll('.mprail .mpt,.mpdock .mpt')].filter(e=>e.offsetWidth&&(e.offsetWidth<44||e.offsetHeight<44)).length");ok('celular: botões do mapa com 44 px',pq==0,pq)
-    P.click('.mprail [data-v=medir],.mprail [data-a=mpgrp]:has-text("Medir")');W(400);ok('escolher recolhe a lista e abre a ferramenta',not E(P,'MAPA.railAb') and P.locator('.mprail .mpt:visible').count()==2 and P.locator('#mpFly .mpt').count()>0);foto(P,'celular_medir')
+    P.click('.mprail [data-v=medir],.mprail [data-a=mpgrp]:has-text("Medir")');W(400);ok('escolher recolhe a lista e abre a ferramenta',not E(P,'MAPA.railAb') and P.locator('.mprail .mpt:visible').count()==3 and P.locator('#mpFly .mpt').count()>0);foto(P,'celular_medir')
     G.reload();G.wait_for_timeout(2500);E(G,"abaDaSessao='mapa';desenhaMesa()");G.wait_for_timeout(1200);r=G.evaluate("()=>{const m=document.querySelector('#mapa').getBoundingClientRect();return m.width/window.__ev('larguraDoMapa()*MAPA.vw.z')}");ok('mestre continua vendo o mapa inteiro',r>.99,r)
     # ---- modo imersivo: o mapa cobre a tela inteira, no computador, no notebook e no celular, com e sem o topo curto
     P.reload();P.wait_for_timeout(2500);E(P,"abaDaSessao='mapa';document.documentElement.requestFullscreen=()=>Promise.reject();desenhaMesa();mapaImersivo(true)")

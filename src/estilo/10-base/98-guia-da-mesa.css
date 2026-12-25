@@ -1,0 +1,17 @@
+/* ---- mesa nova: três passos (src/mod/mesa/118-guia-da-mesa-nova.js) ---- */
+#mpGuia{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:12px 12px 12px 84px;pointer-events:none}#mpGuia:empty{display:none}
+.guia{pointer-events:auto;width:min(420px,100%);max-height:100%;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--sombra2)}
+.guia.canto{align-self:end;justify-self:end;width:min(320px,100%);margin-right:72px;padding:12px}
+.gut{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:18px}.canto .gut{font-size:16px;margin-bottom:4px}
+.guia ol{display:grid;gap:12px;margin:0;padding:0;list-style:none}.canto ol{gap:8px}
+.guia li{display:flex;gap:12px;align-items:flex-start}.guia li>div{flex:1;min-width:0;padding-top:4px}.guia small{display:block;color:var(--mute);font-size:14px}.canto small{display:none}
+.gub{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gun{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--acc);border-radius:50%;color:var(--acc);font-weight:800}
+.guia .feito .gun{border-color:var(--sup);background:var(--sup);color:var(--panel)}.guia .feito b{color:var(--mute)}
+#mapaWrap #mpGuia{transition:opacity .15s}#mapaWrap.mexendo #mpGuia{opacity:.25}body.tv #mpGuia{display:none}
+/* a dica da régua fica sob a fila do combate */
+.mpstage.comFila .mpdica{top:var(--sobFila)}
+.mpstage:has(.guia) .mpdica{display:none}
+@media (max-width:600px){#mpGuia{padding:72px 8px 72px 68px}.guia{padding:12px}.guia .btn.sm{min-height:44px}.guia.canto{margin-right:0}.mpstage:has(:is(.mprail.aberta,#mpFly>*,#mapaSel>*,#mpConv>*,.mppan .card)) #mpGuia{display:none}}
+.mpstage.comFila .chegada{top:var(--sobFila)}
+@media (max-height:500px){.suaVez{font-size:14px;padding:4px 14px}}

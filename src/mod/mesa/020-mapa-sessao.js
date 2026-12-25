@@ -440,7 +440,7 @@ async function carregaMeta() {
       MAPA.meta = null;
       MAPA.img = null;
       desenhaMapa();
-    }
+    } else desenhaGuiaDaMesa();
     return;
   }
   const mudouImg = !MAPA.meta || +MAPA.meta.iv !== +mapa.iv;
@@ -583,7 +583,7 @@ function mapaAbaHTML() {
     `<div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div>` +
     `<div class="mpov${MAPA.iniAb ? '' : ' min'}"` +
     ` id="mpIni"${MAPA.iniAb || iniciativaAberta() ? '' : ' hidden'}>${iniciativaHTML()}</div></div>` +
-    `<div id="mapaSel"></div><div id="mpFila"></div><div id="mpAvisos" role="status" aria-live="polite">${avisosNoMapaHTML()}</div><div id="mpConv">${conversaNoMapaHTML()}</div></div></div>`
+    `<div id="mapaSel"></div><div id="mpGuia"></div><div id="mpFila"></div><div id="mpAvisos" role="status" aria-live="polite">${avisosNoMapaHTML()}</div><div id="mpConv">${conversaNoMapaHTML()}</div></div></div>`
   );
 }
 function mapaGrupos() {
@@ -965,6 +965,7 @@ function desenhaMapa() {
   desenhaMapaRegua();
   if (!MAPA.vw.ok) enquadraNoComeco();
   else aplicaVista();
+  desenhaGuiaDaMesa();
   desenhaChegada(); // ao voltar para a aba do mapa, a faixa volta junto com o toque que ela pede
   const d = $('#mpDica');
   if (d) {

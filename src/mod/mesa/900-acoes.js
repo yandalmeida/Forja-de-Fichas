@@ -987,6 +987,9 @@ Object.assign(act, {
   mpbarramais() {
     trocaBarraEnxuta();
   },
+  mpguiafecha() {
+    dispensaGuia();
+  },
   mpconversa() {
     abreOuFechaConversa();
   },

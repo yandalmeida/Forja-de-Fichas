@@ -94,6 +94,38 @@ function ajustaVistaDeEntrada() {
   mapaFoca(meuTokenNaCena());
   if (MAPA.entrada) MAPA.entrada.vista = { ...MAPA.vw };
 }
+/* Girar o celular, abrir a ficha ao lado ou mudar o tamanho da janela: o que estava no centro continua no centro. Quem via o mapa inteiro
+   segue vendo inteiro, e o personagem de quem joga não sai da vista */
+function vistaAcompanhaTamanho() {
+  const mapa = $('#mapa');
+  if (!mapa || !mapa.offsetWidth) return;
+  const agora = { w: mapa.offsetWidth, h: mapa.offsetHeight };
+  const antes = MAPA.tamanhoDaVista;
+  MAPA.tamanhoDaVista = agora;
+  if (!MAPA.vw.ok) {
+    enquadraNoComeco();
+    return;
+  }
+  if (TV || MAPA.drag || !antes || (antes.w === agora.w && antes.h === agora.h)) return;
+  const vista = MAPA.vw;
+  const naTela = (token, tamanho, v) => {
+    const x = v.x + token.x * v.z;
+    const y = v.y + token.y * v.z;
+    return x >= 0 && y >= 0 && x <= tamanho.w && y <= tamanho.h;
+  };
+  const token = SESSAO.souMestre ? null : meuTokenNaCena();
+  const viaOToken = token && naTela(token, antes, vista);
+  const eraDeEntrada = MAPA.entrada && mesmaVista(MAPA.entrada.vista);
+  const zoomInteiro = Math.min(antes.w / larguraDoMapa(), antes.h / alturaDoMapa());
+  if (Math.abs(vista.z - zoomInteiro) < 0.001 && Math.abs(vista.x - (antes.w - larguraDoMapa() * zoomInteiro) / 2) < 2) enquadraMapa();
+  else {
+    vista.x += (agora.w - antes.w) / 2;
+    vista.y += (agora.h - antes.h) / 2;
+    aplicaVista();
+  }
+  if (viaOToken && !naTela(token, agora, MAPA.vw)) mapaFoca(token);
+  if (eraDeEntrada) MAPA.entrada.vista = { ...MAPA.vw };
+}
 /* botão 🧍 e tecla Home: leva a vista ao próprio token, sem afastar quem já está mais perto */
 function vaiAoMeuToken() {
   const token = meuTokenNaCena();

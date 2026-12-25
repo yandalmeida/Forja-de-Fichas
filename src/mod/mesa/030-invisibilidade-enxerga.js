@@ -768,6 +768,7 @@ function desenhaMapaTokens() {
   if (!box) {
     return;
   }
+  desenhaGuiaDaMesa();
   andAuto();
   if (iniciativaLigada() && !MAPA.iniAg) {
     MAPA.iniAg = true;
@@ -1393,7 +1394,8 @@ function montaMapa() {
   );
   if (window.ResizeObserver)
     new ResizeObserver(() => {
-      if (!MAPA.vw.ok) enquadraNoComeco();
+      vistaAcompanhaTamanho();
+      acomodaFila();
     }).observe(elemento);
   desenhaMapa();
   if (!MAPA.carreg) {

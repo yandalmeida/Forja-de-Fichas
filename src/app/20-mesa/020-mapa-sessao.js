@@ -41,6 +41,9 @@ function limpaMapa() {
     rg: null,
     rgOut: {},
     lastPoll: 0,
+    guia: undefined, // três passos da mesa nova (mod/mesa/118)
+    convAb: false, // conversa no mapa (mod/mesa/116)
+    tamanhoDaVista: null,
     lastMeta: 0,
     rt: false,
     ch: null,
