@@ -358,7 +358,7 @@ function preparaEfeitoDaMagia(conj) {
     efQ: (ef && ef.quando) || 'falha',
     st: conta,
     efM,
-    dm: danoDaSubclasseNaMagia(ficha, contas, doLivro, magia, danoDaMagia(magia, doLivro, contas, conta, nivel)), // Afinidade Elemental, Evocação Fortalecida, Alma Radiante (40-ficha/198)
+    dm: danoMaximoDaMagia(conj, danoDaSubclasseNaMagia(ficha, contas, doLivro, magia, danoDaMagia(magia, doLivro, contas, conta, nivel))), // Afinidade Elemental, Evocação Fortalecida, Alma Radiante (40-ficha/198)
     lab: magia.nome + (nv && nivel > nv ? ` (${nivel}º)` : ''),
     kind: ef && ef.kd != null ? ef.kd : doLivro ? doLivro.kind : magia.dano ? 'AUTO' : ''
   });

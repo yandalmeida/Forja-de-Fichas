@@ -472,6 +472,7 @@ Object.assign(act, {
     mudaFicha(ficha => {
       swDescanso(ficha, 'longo');
       descansoDoHomebrew1(ficha); // 40-ficha/209
+      descansoLongoDaBase(ficha); // 40-ficha/212
       descansoDoHomebrew2(ficha); // 40-ficha/210
       pressagioRola(ficha); // Presságio (40-ficha/192)
       ficha.rx = {};

@@ -1,7 +1,7 @@
 /* ---------- Livros extras (bloco K da frente automacao-dnd) ----------
    Costa da Espada (scag), Ravenloft (vrgr), Novos Arquétipos (na) e as espécies de Volo e Mordenkainen.
    - ACOES_DOS_LIVROS: o que se usa com um botão. O botão aparece ao lado do recurso que gasta (botoesDosLivrosExtras, chamada por
-     botoesDaSubclasseNoRecurso, 198) ou, se não gasta nada, no cartão "Ações da subclasse e da espécie" (acoesDosLivrosHTML, chamada
+     botoesDoRecursoHTML, 030) ou, se não gasta nada, no cartão "Ações da subclasse e da espécie" (acoesDosLivrosHTML, chamada
      ao lado de recursosHTML, 020). Toque no botão: act.livroacao → usaAcaoDoLivro.
    - o resto são funções chamadas de um ponto só cada; o comentário de cada uma diz de onde.
    temSubclasse e recursoPorNome vêm de 40-ficha/192. */
@@ -279,7 +279,7 @@ function botoesDosLivrosExtras(ficha, recurso, desligado) {
     const nome = typeof acao.recurso === 'function' ? acao.recurso(ficha) : acao.recurso;
     return recurso.id === nome || recurso.n === nome || recurso.n.startsWith(nome + ' (');
   })
-    .map(acao => botaoDaAcaoHTML(acao, ficha, recurso.max ? desligado : ''))
+    .map(acao => botaoDaAcaoHTML(acao, ficha, recurso.max && !acao.reserva ? desligado : ''))
     .join('');
 }
 /* as que não gastam recurso, num cartão próprio */

@@ -297,7 +297,8 @@ const FONTES_DE_DANO_EXTRA = [
   (conta, add) => typeof danosDeSubclasses14b === 'function' && danosDeSubclasses14b(conta, add), // subclasses de 2014, bloco B (40-ficha/203)
   (conta, add) => typeof danosDoHomebrew1 === 'function' && danosDoHomebrew1(conta, add), // Caçador de Sangue, Ninja, Pirata (40-ficha/209)
   (conta, add) => typeof danosDoHomebrew2 === 'function' && danosDoHomebrew2(conta, add), // Cavaleiro do Dragão, Espadachim, Acadêmico, Místico (210)
-  (conta, add) => typeof danosDoWarcraft === 'function' && danosDoWarcraft(conta, add) // 40-ficha/211
+  (conta, add) => typeof danosDoWarcraft === 'function' && danosDoWarcraft(conta, add), // 40-ficha/211
+  (conta, add) => typeof danosDaBase === 'function' && danosDaBase(conta, add) // Livro do Jogador (40-ficha/212)
 ];
 function danosExtras(ficha, contas) {
   const conta = {

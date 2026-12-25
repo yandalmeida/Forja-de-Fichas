@@ -1,7 +1,7 @@
 /* ---------- Livros extras (bloco K da frente automacao-dnd) ----------
    Costa da Espada (scag), Ravenloft (vrgr), Novos Arquétipos (na) e as espécies de Volo e Mordenkainen.
    - ACOES_DOS_LIVROS: o que se usa com um botão. O botão aparece ao lado do recurso que gasta (botoesDosLivrosExtras, chamada por
-     botoesDaSubclasseNoRecurso, 198) ou, se não gasta nada, no cartão "Ações da subclasse e da espécie" (acoesDosLivrosHTML, chamada
+     botoesDoRecursoHTML, 030) ou, se não gasta nada, no cartão "Ações da subclasse e da espécie" (acoesDosLivrosHTML, chamada
      ao lado de recursosHTML, 020). Toque no botão: act.livroacao → usaAcaoDoLivro.
    - o resto são funções chamadas de um ponto só cada; o comentário de cada uma diz de onde.
    temSubclasse e recursoPorNome vêm de 40-ficha/192. */
@@ -115,13 +115,20 @@ const CONTOS_DO_ALEM = [
   }
 ];
 
+/* sem usos, algumas ações podem ser pagas com outro recurso (acao.reserva: { id, n }) */
+function recursoOuReserva(ficha, acao, contas) {
+  const recurso = recursoDaAcao(ficha, acao, contas);
+  if (!acao.reserva || (recurso && usosQueSobram(ficha, recurso) > 0)) return recurso;
+  const reserva = recursosDaFicha(ficha, contas).find(r => r.id === acao.reserva.id || r.n === acao.reserva.nome);
+  return reserva && usosQueSobram(ficha, reserva) >= acao.reserva.n ? { ...reserva, daReserva: acao.reserva.n } : recurso;
+}
 function usaAcaoDoLivro(id, pontos, escolha) {
   const ficha = fichaAberta();
   const botao = ACOES_DOS_LIVROS.find(a => a.id === id);
   const acao = botao && { ...botao, ...PASSOS_DOS_LIVROS[id] };
   if (!ficha || soLeitura || !acao || !acao.quando(ficha)) return;
   const contas = calcula(ficha);
-  const recurso = recursoDaAcao(ficha, acao, contas);
+  const recurso = recursoOuReserva(ficha, acao, contas);
   const eu = (SESSAO && tokenDaFichaAberta()) || null;
   const nome = acao.recurso && acao.n.length < 18 && recurso ? recurso.n : acao.n;
   if (acao.recurso && (!recurso || usosQueSobram(ficha, recurso) < (pontos || 1))) return mostraAviso(nome + ': sem usos até o descanso.');
@@ -134,7 +141,7 @@ function usaAcaoDoLivro(id, pontos, escolha) {
   const escolhas = acao.escolhas && !escolha ? acao.escolhas(situacao) : [];
   if (escolhas.length > 1) return perguntaQual(acao, escolhas, nome);
   if (escolhas.length) situacao.escolha = escolhas[0][0];
-  const custo = acao.custo ? acao.custo(situacao) : pontos || 1;
+  const custo = recurso && recurso.daReserva ? recurso.daReserva : acao.custo ? acao.custo(situacao) : pontos || 1;
   if (recurso && usosQueSobram(ficha, recurso) < custo) return mostraAviso(nome + ': precisa de ' + custo + ' pontos.');
   const eco = typeof acao.eco === 'function' ? acao.eco(situacao) : acao.eco;
   const usa = () => {
@@ -194,6 +201,7 @@ function danoDosLivrosNaMagia(ficha, contas, doLivro, magia) {
 /* ---- depois de rolar o dano de um ataque, com arma ou magia (rolaDanoNosAlvos, mod/nucleo/900) ----
    Forma do Pavor: 1×/turno, o primeiro acertado faz SAB ou fica amedrontado */
 function depoisDoDanoDosLivros(pendente) {
+  lembraUltimoDano(pendente); // Golpe Mortal (212)
   const ficha = SESSAO && fichaAberta();
   const eu = ficha && tokenDaFichaAberta();
   const [alvo] = pendente.alvos || [];
@@ -215,6 +223,8 @@ function depoisDoDanoDosLivros(pendente) {
 /* ---- cair a 0 PV (quedaSegura, mod/mesa/130): { hp, tx } ou null ----
    Domínio da Morte (Longa Morte 11º): 1 ki. Casca Necrótica (Morto-Vivo 10º): explode em volta e dá exaustão */
 function quedaDosLivros(ficha, contas) {
+  const sentinela = sentinelaImortal(ficha, contas); // 212
+  if (sentinela) return sentinela;
   const paga = recurso => {
     ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };
   };

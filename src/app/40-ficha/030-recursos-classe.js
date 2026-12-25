@@ -92,6 +92,7 @@ function botoesDoRecursoHTML(ficha, recurso, restam) {
     (recargaDe(ficha, recurso) ? `<button class="btn sm" data-a="recupera" ${dono}>Recuperar</button>` : '') +
     (golpeAtordoante ? `<button class="btn sm" data-a="atordoar" ${dono} title="Depois de acertar: CON ou atordoado">Golpe Atordoante</button>` : '') +
     botoesDeSubclasseHTML(ficha, recurso, restam) +
+    botoesDosLivrosExtras(ficha, recurso, desliga) + // 40-ficha/208 a 212: somam-se aos outros
     proprios.join('')
   );
 }

@@ -261,6 +261,11 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
 `211-warcraft.js`, com os passos dos botões em `mod/ficha/` de mesmo número. Os três acrescentam ações a `ACOES_DOS_LIVROS` e `PASSOS_DOS_LIVROS`
 (208), que ganharam: `escolhas(situacao)` (pergunta antes de gastar; a resposta vem em `situacao.escolha`), `custo(situacao)` (gasta mais de um
 ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` ganhou `ini`, e `mais` negativo agora baixa o atributo.
-- **Falta (conferido no código por nome; aproximado):** subclasses do Livro do Jogador (2024: ~70, 2014: ~60), Tasha (~60), Xanathar (~55),
-  livros extras (~380), uns 30 itens do Guia do Mestre, poucas características de classe (monge, bárbaro, ladino) e ~30 magias pouco usadas.
-  Próximo: subclasses do Livro do Jogador, 2024 e 2014 juntas.
+- **Subclasses do Livro do Jogador (212):** `daBase(classe, chave, nivel2014, nivel2024)` confere a subclasse sem confundir com livro extra
+  (`NUNCA` = não existe naquela edição); `reserva: { id, nome, n }` paga com outro recurso quando acabam os usos; `ficha.maximiza`
+  (`danoMaximoDaMagia`, em `preparaEfeitoDaMagia`) para Sobrecanalizar e Ira Destrutiva; reações novas em `reacoesDaBase` e `REGRAS_DE_AJUDA`.
+- **O levantamento por nome tem falso positivo:** já existiam com outro nome Ataque Dirigido (Golpe Guiado), Presságio Maior, Bênção do Obscuro e
+  Constelações Cintilantes. Confira antes de escrever.
+- **Falta (aproximado):** Tasha (~55) e Xanathar (~55), livros extras (~380), uns 30 itens do Guia do Mestre, características de classe (monge:
+  Queda Lenta, Autorrestauração, Desviar Energia, Corpo e Mente; bárbaro: Bote Instintivo, Campeão Primitivo; ladino: Talento Confiável, Golpes
+  Desonestos) e ~30 magias pouco usadas. Próximo: Tasha e Xanathar.
