@@ -524,6 +524,7 @@ with sync_playwright() as p:
     E(P,"window.__r=Math.random;Math.random=()=>.99;act.ecoac(document.querySelector('[data-a=ecoac][data-v=estab]'));Math.random=window.__r");W(800)
     ok('estabilizar quem esta mortalmente ferido traz de volta a 1 PV',E(P,"minhaFicha().pv.atual")==1 and 'estabilizou' in P.locator('#toast').inner_text(),[E(P,"minhaFicha().pv.atual"),P.locator('#toast').inner_text()[:200]])
     # tiro em quem tem REF abaixo de 8 (decidido pelo DV, sem esquiva): a jogadora é avisada com a regra
+    # @parte 3
     # revisão da mesa: lesão do PNJ guardada; sem montaria; ficha que não se vê pede defesa; área sem oculto
     NB="MAPA.toks.get('tB')";E(G,"salvaDadosDoToken(%s,{hp:30,max:30,crit:undefined})"%NB);W(400)
     E(G,"cpDanoAtaqueToken(%s,3,'Agulha',{loc:'corpo',cr:true})"%NB);W(600)

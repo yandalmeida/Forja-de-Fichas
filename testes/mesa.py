@@ -36,12 +36,12 @@ with sync_playwright() as p:
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'quantosAtaques(minhaFicha())')==2)
-    # @parte 1
     # combate: Lia 20, Orc 10, Goblin 5
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
     ok('vez da jogadora',E(P,'ehMinhaVez()')); E(P,"MAPA.iniAb=true;desenhaIniciativa()"); E(G,"MAPA.iniAb=true;desenhaIniciativa()")
     ok('painel de acoes',P.locator('.ecob').count()==1 and G.locator('.ecob').count()==1)
+    # @parte 1
     # ===== iniciativa pelo token =====
     sel=lambda g,tk:(E(g,f"MAPA.sel='{tk}';MAPA.selH='';desenhaPainelDoToken()"),g.wait_for_timeout(150))
     sel(P,'tA');ok('em combate: jogadora ve o valor, sem tirar','Iniciativa 20' in P.locator('#mapaSel').inner_text() and not P.locator('#mapaSel [data-a=initoksai]').count() and not P.locator('#mapaSel [data-a=initok]').count())
@@ -137,6 +137,7 @@ with sync_playwright() as p:
     Y=novo('nov');VJ['cai']=1;Y.goto('http://forja.test/?u=nov');Y.wait_for_timeout(700);ok('ponto de novidade no sino do topo',Y.locator('#novBt.tem').count()==1);Y.click('#novBt');Y.wait_for_timeout(400);ok('sem conexao: avisa e oferece tentar','Não foi possível' in Y.locator('#v-novidades').inner_text());VJ.pop('cai');Y.click('[data-a=novtenta]');Y.wait_for_timeout(400)
     ok('lista todas, com 3 abertas',Y.locator('#v-novidades details').count()>=23 and Y.locator('#v-novidades details[open]').count()==3,Y.locator('#v-novidades details').count());ok('versao atual no topo',E(Y,'APP_VER') in Y.locator('#v-novidades details').first.inner_text());ok('ponto some depois de ler',Y.locator('#novBt.tem').count()==0);Y.screenshot(path=os.path.join(SAIDA,'nov1.png'))
     E(Y,"localStorage.setItem('forja.nov','2026.12.18-j');novidadePonto();vaiPara('inicio')");Y.wait_for_timeout(300);ok('ponto volta se ha versao nao lida',Y.locator('#novBt.tem').count()==1);Y.set_viewport_size({'width':360,'height':740});Y.wait_for_timeout(300);Y.screenshot(path=os.path.join(SAIDA,'nov2.png'));ok('cabecalho cabe no celular',Y.evaluate('document.documentElement.scrollWidth')<=360,Y.evaluate('document.documentElement.scrollWidth'));Y.click('#novBt');Y.wait_for_timeout(300);ok('marca as novas para voce',Y.locator('#v-novidades .selo').count()>=3 and Y.locator('#v-novidades details').nth(Y.locator('#v-novidades .selo').count()).locator('.selo').count()==0);Y.screenshot(path=os.path.join(SAIDA,'nov3.png'));E(Y,"localStorage.setItem('forja.sessao','S')");Y.close()  # essa chave é dividida entre as contas do teste
+    # @parte 4
     # ===== auditoria do combate =====
     M2=lambda g:g.locator('#modalroot').inner_text();T2=lambda g:g.evaluate("()=>{const e=document.querySelector('#toast');return e.classList.contains('show')?e.innerText:''}")
     hpO=lambda:E(G,"MAPA.toks.get('tO').dados.hp");ecA=lambda:E(P,"(()=>{const e=economiaDe(MAPA.toks.get('tA'));return[e.ac||0,e.atq||0,e.bo?1:0]})()")

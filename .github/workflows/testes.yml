@@ -24,6 +24,7 @@ jobs:
       - run: node testes/base_enxuta.js
       - run: node testes/medidas.js
       - run: node testes/lint.js
+      - run: node testes/publicar.js
       - run: for f in testes/banco_*.mjs; do echo "== $f"; node "$f" || exit 1; done
   # navegador: 4 máquinas, e em cada uma vários testes ao mesmo tempo. Quem divide é testes/roda.py
   testes:
@@ -42,7 +43,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-v1
       - run: pip install playwright reportlab && playwright install --with-deps chromium
-      - run: python testes/roda.py --maquina ${{ matrix.maquina }}/4
+      - run: python testes/roda.py --maquina ${{ matrix.maquina }}/4 --juntos 6
       - if: always()
         uses: actions/upload-artifact@v4
         with:

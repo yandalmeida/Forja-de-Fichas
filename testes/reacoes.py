@@ -70,6 +70,7 @@ with sync_playwright() as p:
     conj=lambda n,l:(E(P,f"COMBATE.mag=null;menuDeConjurar(fichaAberta().magias.findIndex(m=>m.nome==='{n}'))"),W(200),P.locator(f"{M_} [data-a=docast][data-k=slot][data-l='{l}']").first.click(),W(700))
     monc=lambda t,n:(E(G,f"marcaAlvos(['tA']);monstroConjura('{t}',monstroMagias(infoDoToken(MAPA.toks.get('{t}')).mon).L.findIndex(x=>x.n==='{n}'))"),W(800))
     E(P,"(()=>{const f=minhaFicha();f.slots={3:1};f.res={zz:2};salvaFicha(f)})()");W(700);ok('gasto de espacos e usos chega na hora',E(G,"fichaDoMembro('ana').f.slots[3]+fichaDoMembro('ana').f.res.zz")==3)
+    # @parte 1
     # ===== leitura da conjuracao =====
     x=E(G,"JSON.stringify(SRDMON.filter(m=>['ac','tr','bo'].some(g=>(m[g]||[]).some(x=>/conjura/i.test(x.n||'')&&/vontade/i.test(x.t||'')))).filter(m=>{const g=monstroMagias(m);return!g||!g.L.length||g.L.some(x=>x.n.length>45||/[()]/.test(x.n))}).map(m=>m.nome))");ok('le a conjuracao de todos os monstros',x=='[]',x)
     # ===== jogadora conjura, monstro interrompe =====
@@ -124,6 +125,7 @@ with sync_playwright() as p:
     limpa();ana("f.sis='2014';f.classes=[{c:'paladino',n:7,sk:'phb14_ancioes',sub:'Anciões'}]");ok('2014: so dano de magia',da('fogo;ms')==5 and da('fogo')==10,(da('fogo;ms'),da('fogo')))
     limpa();ana("f.sis='2024';f.classes=[{c:'paladino',n:10,sk:'devocao',sub:'Devoção'}]");E(G,"pedeCondicoes(['tG'],['amedrontado','enfeiticado','caido'],'Teste')");W(500);ok('coragem e devocao barram a condicao',E(G,"MAPA.toks.get('tG').dados.cond.join()")=='caido',E(G,"MAPA.toks.get('tG').dados.cond"))
     E(P,"salvaDadosDoToken(MAPA.toks.get('tA'),{auras:[{n:'Aura de Gelo',r:3,cor:'#fff',sv:0,res:'frio'}]})");W(500);ok('aura personalizada com resistencia',da('frio')==5);E(P,"abaDaFicha='combate';window._defOpen=1;idDaFichaAberta='fA';abreFichaRapida&&abreFichaRapida()");W(500);E(P,"salvaDadosDoToken(MAPA.toks.get('tA'),{auras:undefined});fechaFichaRapida(true)");W(400)
+    # @parte 2
     # ===== ignorar resistencia =====
     ana("f.tl=[{k:'elemental'}];f.ignE=['fogo'];f.classes=[{c:'mago',n:9}];f.armas=[{nome:'Adaga',dado:'1d4',tipo:'perfurante',flag:''}]")
     ok('avisa quando falta escolher o tipo',E(P,"(()=>{const f=clone(minhaFicha());const a=/escolha o tipo do Adepto/.test(defesaPainel(f));f.ignE=[];return!a&&/escolha o tipo do Adepto/.test(defesaPainel(f))})()"))
@@ -169,4 +171,4 @@ with sync_playwright() as p:
     E(G,"danoAplica('L1',20,'fogo','x',false,true);danoAplica('L2',20,'fogo','x',false,true)");W(700);E(G,"iniciativaAvanca(1)");W(800);E(G,"(async()=>{for(let k=0;k<4;k++)await iniciativaAvanca(1)})()");W(1500);ok('grupo todo caido e pulado',not E(G,"ehAVezDoToken(MAPA.toks.get('L1'))"))
     ok('sem erros de pagina',not errs,errs);b.close()
 print(F)
-sys.exit(1 if F[1] or F[0]<40 else 0)
+sys.exit(1 if F[1] or F[0]<(20 if os.environ.get('PARTE') else 40) else 0)

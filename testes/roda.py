@@ -4,20 +4,20 @@ Uso: python testes/roda.py                    todos, nesta máquina
      python testes/roda.py mesa combate       só estes
      python testes/roda.py --maquina 2/4      a segunda de quatro partes (é o que o GitHub usa)
      python testes/roda.py --mostra 4         só mostra a divisão, sem rodar
-     --juntos 4                               quantos ao mesmo tempo (padrão: um por processador)
+     python testes/roda.py --aprende          copia para testes/tempos.json os tempos da última execução verde do main (precisa do gh)
+     --juntos 4                               quantos ao mesmo tempo (padrão: um por processador; o GitHub usa mais, porque eles quase só esperam)
 
 Um teste comprido pode ser dividido: a linha "    # @parte 2" diz a que parte pertence o que vem depois dela, até a próxima marca (partes
 podem se repetir). Cada parte roda sozinha, com o preparo (o que vem antes da primeira marca) e as funções de apoio do arquivo, e aparece
 como mesa#2. Só corte onde o bloco não depende do anterior. Direto (python testes/mesa.py), o arquivo roda inteiro.
 
 Teste novo não precisa ser registrado: todo testes/*.py entra sozinho. A divisão usa testes/tempos.json (segundos de cada teste);
-teste que não está lá conta como 30 s. Para atualizar os tempos, copie o que a execução mostra no fim."""
+de um teste que não está lá, a duração é estimada pelas esperas escritas nele."""
 import argparse, ast, json, os, re, subprocess, sys, threading, time
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 SAIDA = os.path.join(AQUI, 'saida')
-TEMPO_PADRAO = 30
 LIMITE = 900  # segundos: um teste travado não pode segurar a máquina inteira
 
 # não são testes: geram arquivos ou ajudam os outros. Nome terminado em _apoio também fica de fora
@@ -81,6 +81,32 @@ def tempos():
         return json.load(arquivo)
 
 
+def estima(nome):
+    """Duração provável de um teste sem tempo medido: as esperas fixas somadas, mais uma folga."""
+    arquivo, _, parte = nome.partition('#')
+    esperas = sum(int(ms) for ms in re.findall(r'(?:wait_for_timeout|\bW)\((\d+)\)', le(arquivo)))
+    segundos = 3 + 1.5 * esperas / 1000
+    return round(segundos / len(em_partes(arquivo)) if parte else segundos)
+
+
+def aprende():
+    """Grava os tempos da última execução verde do main. Teste que saiu do repositório sai daqui também."""
+    def gh(caminho, *resto):
+        return subprocess.run(['gh', 'api', 'repos/{owner}/{repo}/actions/' + caminho, *resto], check=True, capture_output=True, cwd=RAIZ).stdout.decode('utf8')
+
+    execucao = gh('runs?branch=main&status=success&per_page=1', '--jq', '.workflow_runs[0].id').strip()
+    maquinas = gh(f'runs/{execucao}/jobs', '--jq', '.jobs[]|select(.name|startswith("testes"))|.id').split()
+    medidos = {}
+    for maquina in maquinas:
+        for achado in re.findall(r'^\S+ (\{".*\})\s*$', gh(f'jobs/{maquina}/logs'), re.M):
+            medidos.update(json.loads(achado))
+    existem = {parte for nome in todos() for parte in em_partes(nome)}
+    novos = {nome: s for nome, s in {**tempos(), **medidos}.items() if nome in existem}
+    with open(os.path.join(AQUI, 'tempos.json'), 'w', encoding='utf8') as arquivo:
+        arquivo.write(json.dumps(dict(sorted(novos.items(), key=lambda x: (-x[1], x[0]))), indent=1, ensure_ascii=False) + '\n')
+    print(f'{len(medidos)} tempos da execução {execucao}; sem tempo ainda: ' + (', '.join(sorted(existem - set(novos))) or 'nenhum'))
+
+
 def divide(nomes, partes, duracao):
     """Do mais demorado ao mais rápido, cada teste vai para a máquina com menos trabalho."""
     maquinas = [[] for _ in range(partes)]
@@ -142,14 +168,17 @@ def principal():
     opcoes.add_argument('--maquina', default='1/1')
     opcoes.add_argument('--juntos', type=int, default=os.cpu_count() or 2)
     opcoes.add_argument('--mostra', type=int)
+    opcoes.add_argument('--aprende', action='store_true')
     opcoes.add_argument('--parte', help=argparse.SUPPRESS)
     escolha = opcoes.parse_args()
     if escolha.parte:
         arquivo, _, parte = escolha.parte.partition('#')
         return roda_parte(arquivo, int(parte))
+    if escolha.aprende:
+        return aprende()
 
     conhecidos = tempos()
-    duracao = lambda nome: conhecidos.get(nome, TEMPO_PADRAO)
+    duracao = lambda nome: conhecidos[nome] if nome in conhecidos else estima(nome)
     pedidos = [n.removesuffix('.py') for n in escolha.nomes] or todos()
     desconhecidos = [n for n in pedidos if not os.path.exists(os.path.join(AQUI, n.partition('#')[0] + '.py'))]
     if desconhecidos:

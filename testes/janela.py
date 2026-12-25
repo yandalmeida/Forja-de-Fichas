@@ -46,6 +46,7 @@ with sync_playwright() as p:
     cx=lambda g:g.locator('#reaRoot').inner_text() if g.locator('#reaRoot').count() else '';bt=lambda g,n:(g.locator('#reaRoot .reao .btn:has-text("%s")'%n).first.click(timeout=4000),W(1200));nao=lambda g:(g.locator('#reaRoot .reanao').click(timeout=4000),W(1200));toast=lambda g:g.locator('#toast').inner_text()
     ESC="f.classes=[{c:'mago',n:5,sk:''}];f.magias=[{nome:'Escudo Arcano',nv:1}]";pv=lambda g:E(g,"minhaFicha().pv.atual");eco=lambda g,t:E(g,"economiaDe(MAPA.toks.get('%s')).re||0"%t)
     ficha(P,ESC,'fA');ficha(B,"f.classes=[{c:'mago',n:5,sk:''}]",'fB');ca=E(P,"calcula(minhaFicha()).ca");d=ca-5+2
+    # @parte 1
     # ---- acerto: pergunta antes do dano
     rodada();E(P,"abreJanela('<p>minha janela</p>')");orc(d);t=cx(P);ok('escudo oferecido logo no acerto','Escudo Arcano' in t and 'ainda não foi rolado' in t and 'contra CA %d'%ca in t,t);ok('aparece por cima sem fechar a janela aberta','minha janela' in P.locator('#modalroot').inner_text());P.screenshot(path=os.path.join(SAIDA,'janela.png'))
     ok('mestre ve que esta esperando','Esperando a reação' in toast(G) and 'Esperando a reação' in E(G,'pendenteHTML()'));E(G,"act.dano()");W(400);ok('dano nao sai antes da resposta',not E(G,"!!MAPA.dnPend") and pv(P)==20);bt(P,'Escudo Arcano')
@@ -63,6 +64,7 @@ with sync_playwright() as p:
     ficha(P,"f.classes=[{c:'clerigo',n:9,sk:'luz'}]",'fA');rodada();ok('a ficha privada nao chega ao colega',not E(B,"!!fichaDoMembro('ana').f"));orc(13,'tB',8);ok('clarao protetor do aliado, no acerto','Clarão Protetor' in cx(P),cx(P));E(G,"window._fila=[]");E(P,"window._fila=[2]");bt(P,'Clarão Protetor');ok('o novo dado faz o ataque errar','O ATAQUE ERROU' in toast(G),toast(G))
     W(1200);ok('clarao aprimorado (luz 2024, 6º): o alvo ganha PV temporarios',E(B,"+(minhaFicha().pv.temp||0)")>0,E(B,"JSON.stringify(minhaFicha().pv)"));E(B,"(()=>{const f=minhaFicha();f.pv.temp=0;salvaFicha(f)})()");W(400)
     ficha(P,"f.classes=[{c:'guerreiro',n:9,sk:''}];f.tl=[{k:'intercepta'}]",'fA');rodada();E(G,"danoAplica('tB',12,'cortante','Garra',false,true,0,{t:18,n:13,m:0,a:13,ca:12,s:'tO',c:true})");W(1200);ok('dano em quem tem colega privado: pergunta ao app do colega','Interceptação' in cx(P),cx(P));bt(P,'Interceptação');ok('interceptacao reduz',8<pv(B)<20,pv(B))
+    # @parte 2
     # ---- salvaguardas
     def pede(tok,at,cd,cond=None,dano=None,mg=1):E(G,"pedeSalvaguarda({mg:%d,alvos:['%s'],at:'%s',cd:%d,nome:'Teste',cond:%s,dano:%s})"%(mg,tok,at,cd,json.dumps(cond),json.dumps(dano)));W(900)
     def rola(g,*d20):E(g,"window._fila=%s"%list(d20));g.locator('[data-a=svrola]').first.click();W(900)
@@ -77,8 +79,9 @@ with sync_playwright() as p:
     # ---- quedas a 0
     bate=lambda tok,v,tipo='cortante',q='null':(E(G,"danoAplica('%s',%d,'%s','Golpe',false,true,0,%s)"%(tok,v,tipo,q)),W(1100))
     ficha(P,"f.especie=Object.keys(ESPECIES).find(k=>ESPECIES[k].n==='Orc');f.classes=[{c:'guerreiro',n:5,sk:''}]",'fA');rodada();bate('tA',21);ok('Resistencia Implacavel: 1 PV',pv(P)==1,pv(P));bate('tA',9);ok('so uma vez',pv(P)==0)
-    ficha(P,"f.especie='humano';f.classes=[{c:'barbaro',n:12,sk:''}];f.dmgX={furia:true}",'fA');rodada();E(P,"window._fila=[15]");bate('tA',21,'fogo');ok('Furia Implacavel 2024: o dobro do nivel',pv(P)==24 and E(P,"minhaFicha().rx.implac")==1,(pv(P),E(P,"minhaFicha().rx")));E(P,"act.longo()");ok('descanso longo zera a CD',not E(P,"minhaFicha().rx.implac"))
+    ficha(P,"f.especie='humano';f.classes=[{c:'barbaro',n:12,sk:''}];f.dmgX={furia:true}",'fA');rodada();E(P,"window._fila=[15]");bate('tA',21,'fogo');ok('Furia Implacavel 2024: o dobro do nivel',pv(P)==24 and E(P,"minhaFicha().rx.implac")==1,(pv(P),E(P,"minhaFicha().rx")));E(P,"idDaFichaAberta='fA';act.longo()");ok('descanso longo zera a CD',not E(P,"minhaFicha().rx.implac"))
     E(G,"(()=>{const t=MAPA.toks.get('tG');salvaDadosDoToken(t,{hp:5,mon:{...monstroVazio(),tr:[{n:'Fortitude Morta-viva',t:'x'}]}})})()");W(300);E(G,"window._fila=[18]");bate('tG',8);ok('zumbi fica com 1 PV',E(G,"+MAPA.toks.get('tG').dados.hp")==1);E(G,"window._fila=[20]");bate('tG',3,'radiante');ok('radiante derruba',E(G,"+MAPA.toks.get('tG').dados.hp")==0)
+    # @parte 1
     # ---- revides
     ficha(P,"f.classes=[{c:'barbaro',n:14,sk:'furioso'}]",'fA');rodada();bate('tA',5,'cortante',"{t:18,n:13,m:0,a:13,ca:12,s:'tO',c:true}");ok('Retaliacao oferecida','Retaliação' in cx(P),cx(P));P.locator('#reaRoot [data-a=oaatk]').first.click();W();ok('ataque de retaliacao sai e gasta a reacao',eco(P,'tA')==1 and 'reação' in toast(P).lower() or eco(P,'tA')==1,toast(P))
     ficha(P,"f.classes=[{c:'guerreiro',n:5,sk:'mestre'}];f.esc={man:['riposte','aparar']}",'fA');rodada();orc(2);W(500);ok('Contra-ataque quando o inimigo erra','Contra-ataque' in cx(P),cx(P));E(P,"window._fila=[19]");P.locator('#reaRoot [data-a=oaatk]').first.click();W();ok('gasta o dado e soma no dano',E(P,"minhaFicha().res.sup")==1 and E(P,"!!COMBATE.pend&&COMBATE.pend.partes.some(x=>x[0]==='1d8')"),E(P,"JSON.stringify(COMBATE.pend)"))
