@@ -26,4 +26,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | sw5e | conta 3 · claude/sw5e-expandido · 2026-12-24 18:50 (automação: classes e poderes) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
 | design | livre (publicado até 2026.12.27-j). CSS com escala de medidas: `docs/guia-visual.md` e `node testes/medidas.js` |
-| modernizacao | livre |
+| modernizacao | conta 4 · claude/moderniza-dnd-modulos · 25/12 05:00 (código novo do D| modernizacao | livre |D da base para módulos: 40-ficha/199 a 208, 20-mesa/061) |
