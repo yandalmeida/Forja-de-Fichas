@@ -3,6 +3,7 @@
 //
 // Uso:  node ferramentas/leva-para-modulo.js            mostra o que iria para cada módulo (nada muda)
 //       node ferramentas/leva-para-modulo.js --aplica   move (depois: prettier nos arquivos mudados, lint.js, ordem.js e modulos.js)
+//       node ferramentas/leva-para-modulo.js --confere  falha se passar de LIMITE_KB (é o que testes/base_enxuta.js roda no GitHub)
 //
 // Como decide: parte do que roda sem os módulos (a tela inicial, as contas da ficha, salvar, abrir e desenhar a ficha, os ouvintes) e segue tudo o
 // que esse código cita. O que sobra só é usado por módulos: vai para a ficha ou, se só a mesa usa, para a mesa (que importa a ficha).
@@ -14,6 +15,7 @@ const acorn = require('acorn');
 const escopo = require('eslint-scope');
 const SRC = path.join(__dirname, '..', 'src');
 const aplica = process.argv.includes('--aplica');
+const LIMITE_KB = 3; // folga para uma função pequena não parar o trabalho de ninguém
 
 const RAIZES = ['calcula', 'arrumaFicha', 'recursosDaFicha', 'salvaFicha', 'desenhaFicha', 'abreFicha', 'abreRota'];
 const PASTAS = /^app\/(10-nucleo|20-mesa|40-ficha)\//;
@@ -101,6 +103,16 @@ for (const [arquivo, lista] of porArquivo)
     if (vao.length) console.log(`${kb(vao).padStart(6)} KB  ${path.relative(SRC, arquivo)} → mod/${para}`);
   }
 console.log(`${kb([...porArquivo.values()].flat())} KB em ${destino.size} declarações`);
+if (process.argv.includes('--confere')) {
+  const sobra = +kb([...porArquivo.values()].flat());
+  if (sobra <= LIMITE_KB) {
+    console.log('a base só tem o que precisa carregar com o site');
+    process.exit(0);
+  }
+  console.log(`FALHA: ${sobra} KB carregam com o site sem precisar (o limite é ${LIMITE_KB} KB). Quase sempre é código novo que caiu em src/app/.`);
+  console.log('Para mover: node ferramentas/leva-para-modulo.js --aplica, npx prettier --write nos arquivos mudados, node testes/modulos.js e node testes/lint.js.');
+  process.exit(1);
+}
 if (!aplica) process.exit(0);
 
 /* reescreve: o comentário acima de uma declaração vai com ela; o que abre o arquivo fica nos dois lados */

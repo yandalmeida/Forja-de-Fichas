@@ -334,3 +334,6 @@ porcentagem de 90,2% para 89,2%. Agora 90,9%: 250 KB saíram da base (1.536 → 
   se ela chegasse tarde, ficaria uma imagem incompleta salva.
 - **Falta:** o catálogo de D&D (~290 KB) é o maior peso da primeira visita; separar o essencial dos textos. Índices em 4 chaves de `bloqueios`, `denuncias` e
   `pedidos_mesa` (aviso do Supabase, sem pressa: tabelas pequenas).
+
+**Base enxuta (25/12/2026, conta 4):** `testes/base_enxuta.js`, no GitHub, falha quando passa de 3 KB o código da base que só os módulos usam. A regra dos
+blocos mandava pôr tudo em `src/app/40-ficha/`; agora o código novo nasce em `src/mod/`. Porcentagem igual: 90,9%.

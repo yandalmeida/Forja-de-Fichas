@@ -53,7 +53,7 @@ conta: mesas, amigos, mensagens, sugestões). Escolhendo um sistema, o site inte
 1. `git fetch origin` e `git fetch origin coordenacao && git show FETCH_HEAD:ANDAMENTO.md` para ver quem está em quê. Marque a sua frente (abaixo),
    crie `claude/<assunto-curto>` a partir do `origin/main` e leia o `docs/frentes/` dela e os registros mais novos.
 2. Edite `src/` e ponha um teste do que mudou.
-3. Confira (precisa de `npm i --no-save acorn eslint @eslint/js globals prettier@3`): `node testes/sintaxe.js`, `ordem.js`, `modulos.js`, `medidas.js` e
+3. Confira (precisa de `npm i --no-save acorn eslint @eslint/js globals prettier@3`): `node testes/sintaxe.js`, `ordem.js`, `modulos.js`, `base_enxuta.js`, `medidas.js` e
    `lint.js`, `npx prettier --write <só os arquivos mexidos>` e `node ferramentas/montar.js`.
 4. Rode no computador só os testes da área mexida: `python testes/roda.py mesa combate` (precisa de `pip install playwright reportlab && playwright install
    chromium`). O GitHub roda a suíte inteira a cada envio. Teste novo (`testes/<nome>.py`) entra sozinho; arquivo de apoio termina em `_apoio.py`.
@@ -92,6 +92,7 @@ A Vercel publica o `main` e aceita só **100 publicações por dia**, somando to
 
 Cada arquivo mexido sai um pouco melhor, nunca tudo de uma vez.
 - Código novo: nomes que se entendem sem contexto (`pontosDeForca`, não `pF`), funções curtas, uma ideia por linha, comentário em português dizendo o porquê.
-- Código novo grande e isolado já nasce como módulo em `src/mod/`.
+- **Código novo nasce em `src/mod/`.** Em `src/app/` só entra o que a tela precisa antes de os módulos chegarem: as contas da ficha e o desenho dos
+  botões. O que o botão faz vai no módulo. `node testes/base_enxuta.js` falha se sobrar código na base; `node ferramentas/leva-para-modulo.js --aplica` move.
 - Antes de reescrever uma conta da ficha, ponha o caso em `testes/calculos.py`.
 - **No fim de cada atualização, diga ao dono a porcentagem** (`node ferramentas/modernizacao.js`) e quanto subiu; anote em `docs/frentes/organizacao.md`.
