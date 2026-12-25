@@ -348,3 +348,15 @@ blocos mandava pôr tudo em `src/app/40-ficha/`; agora o código novo nasce em `
   ferramenta que nem o site nem os testes usam (regra em `naoMudaNada`, conferida por `testes/publicar.js`; na dúvida, testa).
 - Em aberto: repetir só parte dos testes quando o `main` andou em outra área do site (o dono pediu para deixar de lado até haver um jeito com menos risco).
 - Teste que só passa na segunda vez aparece como aviso no GitHub. Quase sempre é espera fixa curta: troque por `wait_for_function`, como em `mapa.py` (TV).
+
+**Velocidade de uso (25/12/2026, conta 4, branch `claude/uso-rapido`):** medida com `ferramentas/medir-uso.py` (celular lento, 15 fichas com foto), a
+maior trava da tela por gesto: toque de PV 202 → 96 ms; toque no Inventário 588 → 89; abrir o Inventário 597 → 80; catálogo de magias 210 → 82;
+loja 196 → 68; voltar à ficha 413 → 76.
+- **Gravar no aparelho** (`gravaNoAparelho`, 10-nucleo/040) espera a pessoa parar de tocar e só reconverte a ficha que mudou; `gravaAgora` escreve já.
+  Fechar, recarregar ou trocar de aba grava o que esperava. Quem mexe em `fichas` por fora de `salvaFicha` chama `gravaNoAparelho()` sem id.
+- **"Ler mais"** (`ajustaResumos`, 60-acoes/010) media e mexia um texto por vez, refazendo a tela a cada um; agora prepara todos, mede todos, mostra.
+- **Lista "Adicionar do catálogo"** (mais de mil opções) só é montada ao abrir (`encheCatalogoDeItens`). Loja e catálogo de magias: `content-visibility`.
+- Ficha com foto (mais de 100 KB) sobe para a conta 2 s depois do último toque; sair da conta manda antes o que faltava (`enviaFichasPendentes`).
+- **Medido e já bom:** sessão longa não acumula memória; mesa com 40 tokens parada não gasta nada, e o que sobra ao arrastar é pintura do navegador.
+- **Olhado e descartado:** adiar o catálogo de D&D: as contas leem os textos das características, e só o Almanaque (17 KB) sairia sem risco.
+- **Falta:** cada mudança ainda sobe a ficha inteira, com a foto. Guardar a foto separada pediria mudança no banco. Porcentagem: 90,9%.
