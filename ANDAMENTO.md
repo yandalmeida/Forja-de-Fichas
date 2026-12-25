@@ -12,7 +12,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-D-magias | conta 1 (agente) · claude/dnd-magias-altas · 24/12 18:45 |
 | dnd-E-sub14-a | conta 1 (agente) · claude/dnd-sub14-a · 24/12 18:45 |
 | dnd-F-sub14-b | conta 1 (agente) · claude/dnd-sub14-b · 24/12 18:45 |
-| dnd-G-artifice | pronto (claude/dnd-artifice) |
+| dnd-G-artifice | publicado na 2026.12.27-q (conta 5, a pedido do dono), sem os blocos A a F. Conta 1: junte pelo `main`, não pelo claude/dnd-artifice; o seu 2026.12.27-p e a -q já existem no main (`versao.js --renumera`); em `it.desl`/`it.skv` fique com as suas linhas |
 | dnd-H-homebrew-1 | conta 1 (agente) · claude/dnd-homebrew1 · 24/12 20:50 |
 | dnd-I-homebrew-2 | conta 1 (agente) · claude/dnd-homebrew2 · 24/12 20:50 |
 | dnd-J-warcraft | conta 1 (agente) · claude/dnd-warcraft · 24/12 20:50 |
