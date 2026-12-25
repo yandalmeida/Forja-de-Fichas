@@ -13,9 +13,10 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-E-sub14-a | publicado na 2026.12.27-s |
 | dnd-F-sub14-b | publicado na 2026.12.27-s |
 | dnd-G-artifice | publicado na 2026.12.27-q (conta 5, a pedido do dono), sem os blocos A a F. Conta 1: junte pelo `main`, não pelo claude/dnd-artifice; o seu 2026.12.27-p e a -q já existem no main (`versao.js --renumera`); em `it.desl`/`it.skv` fique com as suas linhas |
-| dnd-H-homebrew-1 | conta 4 · claude/dnd-homebrew1 · 25/12 13:35 (a conta 1 parou; o dono passou para a conta 4) |
-| dnd-I-homebrew-2 | conta 4 · claude/dnd-homebrew2 · 25/12 13:35 (a conta 1 parou; o dono passou para a conta 4) |
-| dnd-J-warcraft | conta 4 · claude/dnd-warcraft · 25/12 13:35 (a conta 1 parou; o dono passou para a conta 4) |
+| dnd-H-homebrew-1 | publicado na 2026.12.27-x (conta 4) |
+| dnd-I-homebrew-2 | publicado na 2026.12.27-x (conta 4) |
+| dnd-J-warcraft | publicado na 2026.12.27-x (conta 4) |
+| dnd-M-sub-jogador | conta 4 · claude/dnd-sub-jogador · 25/12 (subclasses do Livro do Jogador, 2024 e 2014) |
 | dnd-K-livros | publicado na 2026.12.27-r (conta 4), partes 1 e 2. Conta 1: junte pelo `main`, não pelo claude/dnd-livros; os blocos A, C, D, E e F seguem só no seu claude/dnd-conta1 |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
 | conteudo-2014 | livre |
