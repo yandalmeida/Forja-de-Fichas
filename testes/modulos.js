@@ -92,7 +92,7 @@ for (const modulo of modulos().filter(m => m.temPonte)) {
           if (!alvo || vistos.has(nome)) continue;
           vistos.add(nome);
           if (alvo.i > i) erros.push(`${p.nome}: ao carregar, usa ${caminho}${nome}, que só chega em ${lidos[alvo.i].nome}`);
-          else if (alvo.i === i && alvo.tipo !== 'function' && alvo.pos > parte.start)
+          else if (alvo.i === i && alvo.tipo !== 'function' && alvo.pos >= parte.end)
             erros.push(`${p.nome}: ao carregar, usa ${caminho}${nome}, declarado mais abaixo (linha ${p.cod.slice(0, alvo.pos).split('\n').length} do pedaço)`);
           else if (alvo.corpo && usados.chamados.has(nome)) fila.push([alvo.corpo, `${caminho}${nome} → `]);
         }
