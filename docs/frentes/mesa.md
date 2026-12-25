@@ -35,6 +35,14 @@ mesa apertados perto de 900 px; Esc na mira saía do imersivo; toque de chegada 
 ignorava a opção; cartão pulava de lado ao arrastar o tamanho do token. **TV que às vezes não abria** (já existia): `modulo()` agora espera o site carregar (`siteCarregado`, `10-nucleo/006-modulos.js`).
 Teste: `testes/mesa_telas.py`.
 
+## Seleção (submenu próprio, pedido do dono em 25/12)
+- Botão "Seleção" (antes "Vários"): `act.mpseltool` liga a última forma usada (`localStorage.selForma`) e abre o submenu (`menuDaSelecaoHTML`, `mod/mesa/105-selecao.js`).
+- Formas: retângulo, círculo, laço, um por um. Modo: nova, somar, tirar (`MAPA.selModo`). O que pega: tudo, tokens, desenhos (`MAPA.selPega`).
+- Escolhas prontas (`chavesProntas`): todos, personagens, inimigos, feridos, iguais, desenhos, inverter, limpar. Só o que a pessoa vê no mapa.
+- As ações dos escolhidos (`selecaoCaixaHTML`, em 100) são uma barra no pé do mapa; no celular, abaixo da linha da seleção.
+- Esc limpa os escolhidos; de novo, larga a ferramenta. Trocar de ferramenta guarda os escolhidos.
+- `#mpFly` tem a largura do que mostra: antes bloqueava uma faixa invisível do mapa ao lado dos submenus. Teste: `testes/mesa_selecao.py`.
+
 ## Cuidado
 - **Nome de ação (`act.nome`) é único no site inteiro**: repetido, vale o que carregar por último. `testes/modulos.js` recusa.
 

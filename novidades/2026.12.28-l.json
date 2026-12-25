@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Mesa: novas formas de selecionar",
+ "novo": [
+  "O botão Vários virou Seleção e abre um submenu: retângulo, círculo, laço à mão livre ou um por um",
+  "Some ou tire da seleção sem usar o Shift, e escolha se quer pegar tokens, desenhos ou tudo",
+  "Escolhas prontas: todos, personagens, inimigos, feridos, iguais, desenhos ou inverter"
+ ],
+ "melhor": [
+  "As ações dos selecionados ficam numa barra no pé do mapa, sem tapar os tokens"
+ ],
+ "corrigido": [
+  "Uma faixa do mapa ao lado dos submenus não respondia ao clique"
+ ]
+}

@@ -252,28 +252,6 @@ function selecaoTog(k) {
   else MAPA.msel.add(k);
   desenhaSelecao();
 }
-function selecaoFecha(sb) {
-  const x0 = Math.min(sb.a.x, sb.b.x),
-    x1 = Math.max(sb.a.x, sb.b.x),
-    y0 = Math.min(sb.a.y, sb.b.y),
-    y1 = Math.max(sb.a.y, sb.b.y);
-  if (x1 - x0 < 4 && y1 - y0 < 4) {
-    if (!sb.add) MAPA.msel = new Set();
-    return;
-  }
-  const S = sb.add ? new Set(MAPA.msel) : new Set();
-  document.querySelectorAll('#mapaToks .tok').forEach(el => {
-    const t = MAPA.toks.get(el.dataset.tok);
-    if (t && t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1) S.add('tk:' + t.id);
-  });
-  selecaoObjetos().forEach(o => {
-    const b = caixaDoObjeto(o),
-      cx = (b.x0 + b.x1) / 2,
-      cy = (b.y0 + b.y1) / 2;
-    if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) S.add('ob:' + o.id);
-  });
-  MAPA.msel = S;
-}
 function selecaoItens() {
   const itens = [],
     O = [];
@@ -369,14 +347,7 @@ function desenhaSelecao() {
         `<rect x="${b.x0 - 6}" y="${b.y0 - 6}" width="${b.x1 - b.x0 + 12}" height="${b.y1 - b.y0 + 12}" fill="none"` +
         ` stroke="#22d3ee" stroke-width="${2 / zoom}" stroke-dasharray="${6 / zoom} ${4 / zoom}"/>`;
     });
-    if (MAPA.sb) {
-      const a = MAPA.sb.a,
-        b = MAPA.sb.b;
-      html +=
-        `<rect x="${Math.min(a.x, b.x)}" y="${Math.min(a.y, b.y)}" width="${Math.abs(b.x - a.x)}"` +
-        ` height="${Math.abs(b.y - a.y)}" fill="rgb(34 211 238/.12)" stroke="#22d3ee" stroke-width="${1.5 / zoom}"` +
-        ` stroke-dasharray="${5 / zoom} ${4 / zoom}"/>`;
-    }
+    if (MAPA.sb) html += contornoDaSelecaoSVG(MAPA.sb, zoom);
     elemento.innerHTML = html;
   }
   document.querySelectorAll('#mapaToks .tok').forEach(el => el.classList.toggle('msel', MAPA.msel.has('tk:' + el.dataset.tok)));
@@ -391,19 +362,15 @@ function selecaoCaixaHTML() {
     podeO = O.filter(podeMexerNoObjeto);
   if (!itens.length && !O.length) return '';
   return (
-    `<div class="card mselcard">` +
-    `<div class="row" style="gap:8px;align-items:center"><b style="flex:1">⬚ ${itens.length + O.length} selecionado(s)</b>` +
-    `<span class="mute" style="font-size:12px">${itens.length ? itens.length + ' token(s)' : ''}${itens.length && O.length ? ' · ' : ''}${O.length ? O.length + ' elemento(s)' : ''}` +
-    `</span><button class="x" data-a="mselimpa" aria-label="Limpar seleção">×</button></div>\n ` +
-    `<p class="mute" style="font-size:12px;margin:4px 0 8px">` +
-    (MAPA.selTool ? 'Arraste um dos selecionados para mover todos juntos. ' : '') +
-    `Shift+clique soma ou tira da seleção.</p>\n <div class="row" style="gap:6px;flex-wrap:wrap">` +
+    `<div class="mselcard" role="toolbar" aria-label="O que fazer com os selecionados">` +
+    `<b class="mseln" title="${MAPA.selTool ? 'Arraste um dos selecionados para mover todos juntos' : 'Shift+clique soma ou tira'}">` +
+    `${itens.length + O.length} selecionado${itens.length + O.length > 1 ? 's' : ''}</b>` +
     (itens.length
-      ? `<button class="btn sm" data-a="mselalvo">🎯 Marcar como alvos</button>` +
-        (mesaEhCyberpunk(SESSAO) ? '' : '<button class="btn sm" data-a="mselsv">🛡 Pedir salvaguarda</button>')
+      ? `<button class="btn sm" data-a="mselalvo" title="Marcar como alvos">🎯 Alvos</button>` +
+        (mesaEhCyberpunk(SESSAO) ? '' : '<button class="btn sm" data-a="mselsv" title="Pedir salvaguarda">🛡 Salvaguarda</button>')
       : '') +
     (souMestre && itens.length
-      ? `<button class="btn sm" data-a="mselini">⚔ Rolar iniciativa</button>` +
+      ? `<button class="btn sm" data-a="mselini" title="Rolar iniciativa">⚔ Iniciativa</button>` +
         `<button class="btn sm ghost" data-a="mselocul">👁 Ocultar/mostrar</button>` +
         `<button class="btn sm ghost" data-a="mselbarra"` +
         ` title="Mostra aos jogadores só a barra de vida, sem números">❤ Barra de vida</button>`
@@ -419,7 +386,7 @@ function selecaoCaixaHTML() {
     (podeT.length + podeO.length
       ? `<button class="btn sm ghost" data-a="mselrm" style="color:var(--acc)">🗑 Remover (${podeT.length + podeO.length})</button>`
       : '') +
-    `</div></div>`
+    `<button class="x" data-a="mselimpa" aria-label="Limpar seleção" title="Limpar seleção">×</button></div>`
   );
 }
 function mapaAreaCria(d) {

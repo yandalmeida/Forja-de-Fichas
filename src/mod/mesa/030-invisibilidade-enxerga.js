@@ -1419,6 +1419,11 @@ function comecaPinca() {
     desenhaMapaNevoa();
   }
   if (MAPA.drag) mapaArrastaFim(true);
+  if (MAPA.sb || MAPA.gd) {
+    if (MAPA.gd && MAPA.gd.moved) selecaoSoltar(MAPA.gd, true);
+    MAPA.sb = MAPA.gd = null;
+    desenhaSelecao();
+  }
   MAPA.pan = null;
   if (MAPA.rg && !MAPA.rg.fim) {
     MAPA.rg = null;
@@ -1448,21 +1453,7 @@ function ferramentaAperta(evento) {
       MAPA.ptr.delete(evento.pointerId);
       return true;
     }
-    if (MAPA.selTool) {
-      if (chave && MAPA.msel.has(chave)) {
-        MAPA.gd = { w0: ponto, moved: false, it: selecaoEncaixe() };
-        return true;
-      }
-      if (chave && !MAPA.msel.has(chave)) {
-        MAPA.msel = new Set([chave]);
-        desenhaSelecao();
-        MAPA.gd = { w0: ponto, moved: false, it: selecaoEncaixe() };
-        return true;
-      }
-      MAPA.sb = { a: ponto, b: ponto, add: evento.shiftKey };
-      desenhaSelecao();
-      return true;
-    }
+    if (MAPA.selTool && selecaoAperta(ponto, chave, evento.shiftKey)) return true;
   }
   if (MAPA.ptr.size === 1 && MAPA.gatAb && SESSAO.souMestre && !evento.target.closest('.tok')) {
     MAPA.ptr.delete(evento.pointerId);
@@ -1700,8 +1691,7 @@ function mapaMove(evento) {
     return;
   }
   if (MAPA.sb) {
-    MAPA.sb.b = pontoNoMapa(evento.clientX, evento.clientY);
-    desenhaSelecao();
+    selecaoEstica(pontoNoMapa(evento.clientX, evento.clientY));
     return;
   }
   if (MAPA.gd) {
@@ -1757,7 +1747,13 @@ const FIM_DOS_GESTOS = [
       desenhaSelecao();
     }
   ],
-  ['gd', (grupo, cancelado) => grupo.moved && selecaoSoltar(grupo, cancelado)],
+  [
+    'gd',
+    (grupo, cancelado) => {
+      if (grupo.moved) selecaoSoltar(grupo, cancelado);
+      else if (grupo.tira && !cancelado) selecaoTog(grupo.tira);
+    }
+  ],
   [
     'fd',
     (nevoa, cancelado) => {

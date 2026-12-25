@@ -502,16 +502,31 @@ Object.assign(act, {
     salvaDadosDoToken(t, { piscar: undefined, ...(t.dados && t.dados.piscarEt ? { plano: undefined, piscarEt: undefined } : {}) });
   },
   mpseltool() {
-    MAPA.selTool = !MAPA.selTool;
-    if (MAPA.selTool) {
-      MAPA.areaAb = MAPA.desAb = MAPA.notaAb = MAPA.regua = false;
-    } else {
-      MAPA.msel = new Set();
-      desenhaSelecao();
-    }
-    const m = $('#mapa');
-    if (m) m.classList.toggle('seltool', !!MAPA.selTool);
+    if (MAPA.selTool) desligaSelecao();
+    else ligaSelecao();
+  },
+  mpselmenu() {
+    MAPA.selMenu = true;
     desenhaBarraDaMesa();
+  },
+  mpselforma(botao) {
+    MAPA.selForma = botao.dataset.v;
+    try {
+      localStorage.selForma = MAPA.selForma;
+    } catch (e) {}
+    recolheMenuDaSelecao(true); // o próximo passo é no mapa
+    mudouSelecao();
+  },
+  mpselmodo(botao) {
+    MAPA.selModo = botao.dataset.v;
+    desenhaBarraDaMesa();
+  },
+  mpselpega(botao) {
+    MAPA.selPega = botao.dataset.v;
+    desenhaBarraDaMesa();
+  },
+  mpselpronta(botao) {
+    escolhePronta(botao.dataset.v);
   },
   mselbarra() {
     if (!SESSAO.souMestre) return;
@@ -547,9 +562,7 @@ Object.assign(act, {
   },
   mselalvo() {
     const { T } = selecaoItens();
-    MAPA.alvos = new Set(T.map(t => t.id));
-    desenhaMapaTokens();
-    desenhaBarraDaMesa();
+    marcaAlvos(T.map(t => t.id));
     mostraRolagem({ label: 'Alvos', total: '🎯 ' + T.length, det: T.map(t => esc(nomeVisto(t))).join(', ') });
   },
   mselsv() {
@@ -603,6 +616,7 @@ Object.assign(act, {
   },
   mpgrp(b) {
     const n = MAPA.grp === b.dataset.v ? null : b.dataset.v;
+    if (MAPA.selTool) desligaSelecao(true);
     fechaPaineis();
     MAPA.grp = n;
     if (MAPA.grp && (MAPA.sel || MAPA.selO)) {

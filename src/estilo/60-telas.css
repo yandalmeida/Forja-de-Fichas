@@ -26,7 +26,7 @@ body.semrolar{overflow:hidden}
 #mapaFx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #mapaMsel{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .tok.msel .tkr{box-shadow:0 0 0 3px #22d3ee,0 0 14px 3px rgb(34 211 238/.6)}
-.mapa.seltool{cursor:crosshair}
+.mapa.seltool{cursor:crosshair}.mapa.seltoque .tok{cursor:pointer}
 #mapaToks{position:absolute;left:0;top:0;width:100%;height:100%}
 .tok{position:absolute;left:0;top:0}.tok.arr{will-change:transform}
 .tok .tkr,.tkprev .tkr{position:relative;width:100%;height:100%;border-radius:50%;padding:7%;box-sizing:border-box;box-shadow:0 3px 10px rgb(0 0 0/.5)}

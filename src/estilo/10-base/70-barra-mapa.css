@@ -19,11 +19,10 @@
 .mppan>*{pointer-events:auto;min-height:0}
 .mppan>:empty{display:none}
 /* quem rola é o próprio submenu, por dentro */
-.mppan>#mpFly{flex:none}.mppan>:not(#mpFly){flex:0 1 auto;display:flex;flex-direction:column;gap:8px}.mppan>:not(#mpFly):empty{display:none}
+.mppan>#mpFly{flex:none;width:max-content;max-width:100%}.mppan>:not(#mpFly){flex:0 1 auto;display:flex;flex-direction:column;gap:8px}.mppan>:not(#mpFly):empty{display:none}
 .mppan .card{margin:0!important;box-shadow:var(--sombra2)}.mppan>:not(#mpFly)>.card{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 60%,transparent) transparent}
 .mpfly.um .mpt{height:40px}.mpfly.um .sub{color:#bfb3a6;font-weight:500}
 .aoecard{border:2px solid #f97316!important}
-.mselcard{border:2px solid #22d3ee!important}
 .mpfly{display:flex;flex-direction:column;gap:2px;padding:6px;width:280px;max-width:100%}
 .mpfly .t{font-size:15px;color:#f3ece4;padding:6px 10px 6px}
 .mpfly .mpt{justify-content:flex-start;width:100%;height:42px;gap:10px}.mpfly .lb{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis}
@@ -58,3 +57,24 @@
 /* tela baixa (notebook pequeno, celular deitado): sem os nomes, para todas as ferramentas caberem; no limite, em duas colunas */
 @media (min-width:601px) and (max-height:700px){.mprail .nm{display:none}.mprail .mpt{min-width:40px;height:40px}.mprail{gap:2px}}
 @media (min-width:601px) and (max-height:560px){.mprail{display:grid;grid-template-columns:1fr 1fr}.mprail hr{display:none}.mppan{left:108px;width:min(440px,calc(100% - 118px))}}
+/* submenu da seleção (src/mod/mesa/105-selecao.js) */
+.selmenu{width:300px}.selgrade{display:grid;grid-template-columns:1fr 1fr;gap:2px}.selgrade .mpt{padding:0 8px;gap:8px;font-size:13px}.selgrade .mpt:disabled{opacity:.4;cursor:default}
+.selic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.selgrade .selic:has(rect,circle){stroke-dasharray:3 2.6}
+.seldica{margin:2px 10px 6px;font-size:12px;line-height:1.35;color:#cfc3b7}
+.selseg{display:flex;gap:2px;margin:0 4px 6px;padding:2px;border-radius:10px;background:rgb(255 255 255/.08)}
+.selseg button{flex:1;min-height:32px;padding:0 6px;border:0;border-radius:8px;background:none;color:#f3ece4;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.selseg button:hover{background:rgb(255 255 255/.09)}.selseg button:focus-visible{outline:2px solid #f5c542}.selseg button.on{background:#f5c542;color:#120d02}
+.selbar .selseg{margin:0 2px 2px}
+@media (max-width:600px){.selseg button{min-height:40px}.selgrade .mpt{padding:0 4px;gap:4px}}
+@media (max-width:600px) and (max-height:720px){.seldica{display:none}.selmenu .mpt{height:38px;font-size:12px}.selmenu .selseg{margin-bottom:4px}.selmenu .selseg button{min-height:34px}.selmenu .t{padding:4px 10px}}
+/* o que fazer com os selecionados: barra no pé do mapa, longe de quem se está escolhendo */
+#mpMselBox{position:absolute;z-index:5;left:84px;right:84px;bottom:10px;display:flex;justify-content:center;pointer-events:none}#mpMselBox:empty{display:none}
+.mpstage:has(.mpov:not(.min):not([hidden])) #mpMselBox{right:332px}
+.mselcard{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:2px solid #22d3ee;border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--sombra2)}
+.mseln{font-size:14px;padding:0 6px}.mselcard select{width:auto;min-height:34px;max-width:150px}
+#mapaWrap.mpcheio .mselcard{background:rgb(20 16 14/.82);color:#fff}#mapaWrap.mexendo #mpMselBox{opacity:.25}
+@media (max-width:600px){
+  /* no celular o pé é da gaveta do combate: a barra fica logo abaixo da linha da seleção e some com o submenu aberto */
+  #mpMselBox,.mpstage:has(.mpov:not(.min):not([hidden])) #mpMselBox{left:66px;right:10px;top:176px;bottom:auto;justify-content:flex-start}
+  .mpstage:has(.selmenu) #mpMselBox{display:none}.mselcard .btn.sm{min-height:40px}
+}

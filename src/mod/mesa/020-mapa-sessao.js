@@ -552,7 +552,6 @@ function mapaAbaHTML() {
   return (
     `<div id="mapaWrap" class="${MAPA.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mapaBarHTML()}<div class="mppan">` +
     `<div id="mpFly">${mapaVooHTML()}</div><div id="mpAoeBox">${areaCaixaHTML()}</div>` +
-    `<div id="mpMselBox">${selecaoCaixaHTML()}</div>` +
     `<div id="mpGradeBox">${souMestre && MAPA.gradeAb ? mapaGradeCaixaHTML() : ''}</div>` +
     `<div id="mpFogBox">${souMestre && MAPA.fogAb ? mapaNevoaCaixaHTML() : ''}</div><div id="mpAreaBox">` +
     (MAPA.areaAb
@@ -569,7 +568,8 @@ function mapaAbaHTML() {
                 ? gatilhoCaixaHTML()
                 : '') +
     `</div><div id="mpSvBox">${combateExtraHTML() + salvaguardaPainelHTML()}</div></div>\n ` +
-    `<div class="mapa${MAPA.regua ? ' regua' : ''}${MAPA.selTool ? ' seltool' : ''}" id="mapa"` +
+    `<div id="mpMselBox">${selecaoCaixaHTML()}</div>` +
+    `<div class="mapa${MAPA.regua ? ' regua' : ''}${MAPA.selTool ? (formaDaSelecao()[0] === 'toque' ? ' seltoque' : ' seltool') : ''}" id="mapa"` +
     ` aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom.">` +
     `<canvas id="mapaFx" aria-hidden="true"></canvas>` +
     `<div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden>` +
@@ -684,8 +684,8 @@ function mapaBarHTML() {
         'sonoros"><span class="ic">🔊</span><span class="nm">Sons</span></button>'
       : '') +
     `<button class="mpt${MAPA.selTool ? ' on' : ''}" data-a="mpseltool"` +
-    ` data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar vários"` +
-    ` aria-pressed="${!!MAPA.selTool}"><span class="ic">⬚</span><span class="nm">Vários</span></button>` +
+    ` data-tip="Selecionar vários" aria-label="Seleção: selecionar vários" aria-expanded="${!!MAPA.selTool}"` +
+    ` aria-pressed="${!!MAPA.selTool}"><span class="ic">⬚</span><span class="nm">Seleção</span></button>` +
     /* Cyberpunk: botão da NET (arquiteturas, pontos de acesso, quem está conectado) */
     (typeof cpNetBotaoDoMapa === 'function' ? cpNetBotaoDoMapa() : '') +
     grupos
@@ -752,7 +752,7 @@ function fechaPaineis() {
   paineisAbertos().forEach(a => act[a] && act[a]({ dataset: {}, classList: { toggle() {} }, setAttribute() {} }));
 }
 function mapaVooHTML() {
-  if (!MAPA.grp) return '';
+  if (!MAPA.grp) return MAPA.selTool ? menuDaSelecaoHTML() : '';
   const g = mapaGrupos().find(x => x.k === MAPA.grp);
   if (!g) return '';
   const ab = g.t.find(t => PAINEIS_DO_MAPA[t.a] && MAPA[PAINEIS_DO_MAPA[t.a]]);
