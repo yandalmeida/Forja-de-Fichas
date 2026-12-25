@@ -77,6 +77,7 @@ function desenhaCatalogoDeMagias() {
   const lista = MAGIAS_DND.lista.filter(
     s =>
       pacoteLiberado(ficha, s, 1) &&
+      magiaServeNaSubclasse(ficha, s.n) && // 40-ficha/222
       magiaEhDaClasse(s, catalogoDeMagias.cl) &&
       (catalogoDeMagias.nv === '' || s.nv === +catalogoDeMagias.nv) &&
       magiaBate(s, busca)

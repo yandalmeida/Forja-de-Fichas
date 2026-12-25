@@ -295,5 +295,11 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   vale para a versão de qualquer livro. Testes: `magias_finais.py`, `sobras_de_classe.py`, `homebrew_na_ficha.py`.
 - **Fica como texto, de propósito:** ~100 magias sem efeito de combate (Consertar, Sonho, Mansão Magnífica...), Desejo, Aliança Planar, Gaiola de Almas, Bosque Druídico e outras que
   dependem do mestre; o +2d6 da Ruína Elemental e a cegueira perto da Muralha Prismática; a ilusão da Duplicidade no mapa; Majestade Inquebrável (o atacante faz CAR: só avisa).
-- **Só com o texto do dono:** ~45 Novos Arquétipos, oito disciplinas do Adepto, Guia Espiritual do Xamã, Aura Terrível, Desabilitar o Fraco, Sobrecarga Elemental, Lâmina Fantasma,
-  poço do Cruzado, transformações de 2 pontos do Guerramorfo, magias de Warcraft, tiros Perfurante e Violento, Elo Carmesim: o catálogo não traz a regra completa. Não inventar.
+- **Só com o texto do dono:** ~45 Novos Arquétipos, oito disciplinas do Adepto, Guia Espiritual do Xamã, Aura Terrível, Desabilitar o Fraco, Lâmina Fantasma,
+  poço do Cruzado, transformações de 2 pontos do Guerramorfo, tiros Perfurante e Violento, Elo Carmesim: o catálogo não traz a regra completa. Não inventar.
+- **Livro de World of Warcraft (222, conta 4, 25/12 à noite), com o PDF do dono:** `catalogos/warcraft.js` traz as 66 magias, 34 itens e 7 invocações (`WARCRAFT.SO`: magia só de uma
+  subclasse, `magiaServeNaSubclasse`). O que cada uma faz está em `mod/ficha/222`. Novo nas tabelas: `ok` num efeito (o que sofre quem passa), `mais` (segundo efeito, com outra
+  duração), `dura` numa zona (chão que fica depois de magia instantânea), `rcp` (cura ao ser ferido), `rep.dn.cresce`, `ATAQUES_DA_MAGIA`; em `DESTRUICOES`: `cura`, `repete`, `veneno`.
+  Botões: totens, Runa e Poder do Sangue, Glaive com fragmento, Funil de Vida, Lacaios Descartáveis. Teste: `testes/warcraft_magias.py`.
+  À mão: 24 PV ao todo do Rebrotar (4 turnos, em média), arrastar o token no Devastar e no Golpe Infernal, Marca do Worgen e Azzinoth (ligar no acerto), dano do gelo na Sobrecarga
+  (rolado à parte). **Falta do livro:** os monstros do capítulo 7 (~90 fichas, págs. 170 a 257 do PDF).

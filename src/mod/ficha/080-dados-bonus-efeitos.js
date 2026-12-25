@@ -147,7 +147,8 @@ const SEM_METADE = new Set([
   'turbilhão marinho',
   'radiância nauseante',
   'ira da natureza',
-  'ossos da terra'
+  'ossos da terra',
+  'armadilha explosiva'
 ]);
 const semMetade = n => SEM_METADE.has(String(n || '').toLowerCase());
 /* o que sofre quem passa na salvaguarda: false nada, true metade, 2 o dano todo */
@@ -162,6 +163,12 @@ function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
   if (D) {
     zona.rest = D.n;
     zona.q = D.q;
+    zona.anc = zona.src;
+  }
+  if (doLivro && doLivro.dura) {
+    // chão que fica por um tempo depois de uma magia instantânea (Erupção Flamejante)
+    zona.rest = doLivro.dura.n;
+    zona.q = doLivro.dura.q;
     zona.anc = zona.src;
   }
   if (magiaDoLivro.conc) {
@@ -196,7 +203,7 @@ function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
   }
   if (doLivro.mais)
     zona.tr.push({ w: [doLivro.mais.w], sv: doLivro.mais.sv, cd: st.dc, dano: { expr: doLivro.mais.expr, tipo: doLivro.mais.tipo, metade: false, mg: 1 } });
-  if (doLivro.camadas) zona.tr.push(...doLivro.camadas(ficha.sis === '2014', st.dc)); // Muralha Prismática
+  if (doLivro.camadas) zona.tr.push(...doLivro.camadas(ficha.sis === '2014', st.dc, ficha)); // Muralha Prismática
   zona.semSv = doLivro.semSv ? 1 : 0;
   zona.cast = doLivro.cast ? 1 : 0;
   return zona;

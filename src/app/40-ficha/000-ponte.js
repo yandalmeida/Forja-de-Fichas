@@ -410,7 +410,10 @@ function bebePocao(...a) {
 function depoisDoDanoDosLivros(...a) {
   return fichaChama('depoisDoDanoDosLivros', a);
 }
+function golpeDeWarcraftAplica(...a) {
+  return fichaChama('golpeDeWarcraftAplica', a);
+}
 function aoLigarDanoDosLivros(...a) {
   return fichaChama('aoLigarDanoDosLivros', a);
 }
-/* exported salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+/* exported golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

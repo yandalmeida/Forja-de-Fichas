@@ -328,6 +328,7 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
   ].forEach(k => {
     if (ef[k]) molde[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];
   });
+  if (ef.mais) molde.mais = { src: molde.src, ...ef.mais }; // segundo efeito, com outra duração (poeEfeito, mod/mesa/060)
   if (ef.san) molde.san = conta.dc;
   if (ef.per) molde.per = ef.per.md ? { ...ef.per, e: String(Math.max(1, +conta.md || 1)) } : ef.per;
   if (ef.rep && (ef.repAt || ATRIBUTO_DA_SIGLA[kind]))

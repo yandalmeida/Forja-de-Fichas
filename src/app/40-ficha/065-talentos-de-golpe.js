@@ -102,9 +102,11 @@ function minimoDaArma(f, nome) {
   // 2014: o estilo de luta Combate com Armas Grandes (escolha 'grandes') rerrola 1 e 2 uma vez: devolve -2 (sorteiaComPiso, 090-dados)
   const estilo2014 = f.sis === '2014' && Object.values(f.esc || {}).some(lista => Array.isArray(lista) && lista.includes('grandes'));
   if (estilo2014 && nome.flag !== 'r') return armaGrandeOuVersatil(nome) ? -2 : 0;
+  if (temTalento(f, ['wg_punhos']) && nome.corpo !== false && punhoOuArmaLeve(nome)) return 2; // Punhos da Fúria (World of Warcraft): 1 vira 2
   if (f.sis === '2014' || !temTalento(f, ['armasduas']) || nome.flag === 'r') return 0;
   return armaGrandeOuVersatil(nome) ? 3 : 0;
 }
+const punhoOuArmaLeve = arma => /desarmado/i.test(arma.nome || '') || (arma.props || []).includes('leve') || ARMAS_LEVES.includes(armaBase(arma));
 function armaGrandeOuVersatil(nome) {
   const base = tiraAcentos(String(armaBase(nome) || nome.nome || '')).toLowerCase();
   const props = (nome.props || []).map(x => tiraAcentos(String(x)).toLowerCase());

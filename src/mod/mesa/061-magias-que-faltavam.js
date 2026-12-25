@@ -16,6 +16,14 @@ function danoNaFalhaRepetida(token, efeito) {
   const rolagem = rolaExpressao(dano.e);
   avisaNaMesa('💥 ' + esc(efeito.n) + ': ' + esc(nomeVisto(token)) + ' sofre ' + rolagem.total + ' de ' + esc(dano.tp) + '.');
   aplicaDanoDe(efeito.src, token.id, rolagem.total, dano.tp, efeito.n, false, true);
+  if (dano.cresce) dadoCresce(token, efeito, dano);
+}
+
+/* Maldição da Agonia: a cada falha o dado sobe um tamanho, até d12 */
+function dadoCresce(token, efeito, dano) {
+  const maior = dano.e.replace(/d(\d+)/, (_, faces) => 'd' + Math.min(12, +faces + 2));
+  const atual = MAPA.toks.get(token.id) || token;
+  salvaDadosDoToken(atual, { efs: efeitosDoToken(atual).map(x => (x.id === efeito.id ? { ...x, rep: { ...x.rep, dn: { ...dano, e: maior } } } : x)) });
 }
 
 /* Palavra de Poder: Dor (7º): alvo com 100 PV ou menos (e que não seja imune a Enfeitiçado) sofre a dor; senão, nada.

@@ -323,7 +323,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
   if (typeof reacoesDosLivros === 'function') O.push(...reacoesDosLivros(ficha, contas, ataque)); // 40-ficha/208
   if (typeof reacoesDoPirata === 'function') O.push(...reacoesDoPirata(ficha, contas, ataque)); // 40-ficha/209
   if (typeof reacoesDoHomebrew2 === 'function') O.push(...reacoesDoHomebrew2(ficha, contas, ataque, dano, tipo)); // 40-ficha/210
-  if (typeof reacoesDoWarcraft === 'function') O.push(...reacoesDoWarcraft(ficha, contas, ataque)); // 40-ficha/211
+  if (typeof reacoesDoWarcraft === 'function') O.push(...reacoesDoWarcraft(ficha, contas, ataque), ...reacoesEmMagiaDoWarcraft(ficha, contas, dano)); // 40-ficha/211 e 222
   if (typeof reacoesDaBase === 'function')
     O.push(...reacoesDaBase(ficha), ...reacoesDeSuplementos(ficha, contas, ataque, dano, tipo), ...reacoesDeItens(ficha, contas, ataque)); // 40-ficha/212 a 214
   if (typeof reacoesDosOficiais === 'function')

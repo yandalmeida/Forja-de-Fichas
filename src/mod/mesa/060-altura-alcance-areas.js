@@ -613,7 +613,8 @@ function efeitoMonta(token, conds, de, molde) {
     'pres',
     'adist',
     'crt', // crítico a partir deste número contra o token (40-ficha/221)
-    'semres'
+    'semres',
+    'rcp' // cura quando o token sofre dano (recompoeAoFerir, mod/ficha/222)
   ].forEach(k => {
     if (molde[k]) efeito[k] = molde[k];
   });
@@ -757,6 +758,7 @@ function poeEfeito(token, conds, de, molde) {
     }
   }
   if (add.length || pat.efs) salvaDadosDoToken(token, pat);
+  if (molde && molde.mais) add.push(...poeEfeito(MAPA.toks.get(token.id) || token, molde.mais.cond || [], de + ' (começo)', molde.mais));
   return add;
 }
 /* tira efeitos por id, junto com as condições que só eles davam */

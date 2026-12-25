@@ -171,6 +171,7 @@ async function pedeSalvaguardaDaArea(area, alvos) {
     dano: area.dano || null,
     cond: area.cond || null,
     ef: area.ef || null,
+    efOk: area.efOk,
     src: area.tok || null,
     org: areaTemOrigem(area),
     semFx: true

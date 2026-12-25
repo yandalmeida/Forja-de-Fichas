@@ -505,7 +505,7 @@ function aoConjurar14A(ficha, magia, circulo) {
 
 /* dano que chega num token (danoAplica, mod/mesa/130): Protetor Ancestral e Círculo da Mortalidade */
 function ajustaDano14A(alvo, origem, valor, cura, de) {
-  return cura ? circuloDaMortalidade(alvo, origem, valor, de) : protetorAncestralReduz(alvo, origem, valor, cura);
+  return cura ? circuloDaMortalidade(alvo, origem, valor, de) : marcaIgneaReduz(alvo, origem, protetorAncestralReduz(alvo, origem, valor, cura)); // mod/ficha/222
 }
 
 /* descanso longo (act.longo, mod/ficha/900): a Bênção da Forja acaba */

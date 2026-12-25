@@ -163,9 +163,7 @@ function contaRaios({ lv: nivel, contas, magia, d, token, kind, raios }) {
       ? degrauDoTruque(contas.lvl)
       : /^raio ardente$/i.test(d.n || magia.nome)
         ? 3 + Math.max(0, nivel - 2)
-        : /^golpe do vento de aço$/i.test(d.n || magia.nome)
-          ? 5
-          : 1;
+        : ataquesDaMagia(d.n || magia.nome, nivel); // mod/ficha/222
   if (total <= 1) return '';
   if (token && economiaLigada(token)) {
     const faltam = raios ? raios.q - 1 : total - 1;
@@ -227,6 +225,7 @@ function rolaCuraDaMagia({ modo, lv: nivel, ficha, contas, magia, aviso, dm, lab
     if (+nivel >= 1 && comEspaco(modo)) calice(ficha, contas); // Forma Estrelada (190-subclasses-mesa)
     if (+nivel >= 1 && comEspaco(modo)) curaDoUnicornio(ficha, alvos); // Pastor (40-ficha/192)
     const mostra = { label: lab + ' · cura', total, det: rolagem.det + (daVida ? ' +' + daVida + ' (Discípulo da Vida)' : '') + aviso };
+    sinalizadorRepassa(alvos, total); // mod/ficha/222
     if (alvos.length) {
       const curaEmVoce = daVida && clerigo >= 6 ? { cv: 2 + +nivel } : {};
       MAPA.dnPend = { alvos, v: total, cura: 1, tipo: '', de: magia.nome, nv: nivel, ...curaEmVoce };
@@ -246,6 +245,9 @@ function efeitoNosAliados({ magia, token, ef, efC, efM }) {
   pedeCondicoes(aliados.length ? aliados : token ? [token.id] : [], efC, magia.nome, efM);
   if (aliados.length) marcaAlvos([...MAPA.alvos].filter(id => !aliados.includes(id)));
 }
+
+/* o que sofre quem PASSA na salvaguarda, quando a magia tem isso (ef.ok, mod/ficha/222) */
+const efeitoSePassar = ({ ef, token }) => (ef && ef.ok ? { efOk: { src: token ? token.id : null, ...ef.ok } } : {});
 
 /* o dano que acompanha uma salvaguarda, para o painel do mapa rolar */
 function danoComSalvaguarda({ nv, ficha, d, dm }) {
@@ -275,6 +277,7 @@ function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
       cd: st.dc,
       cond: condicoes,
       ef: condicoes ? efM : null,
+      ...efeitoSePassar(conj),
       dano: danoComSalvaguarda(conj),
       inst: /instant/i.test((doLivro && doLivro.dur) || '') && !(molde && molde.fica),
       estorna: () => estornaMagia(conj)
@@ -287,7 +290,16 @@ function salvaguardaContraMagia(conj, atributo, condicoes) {
   const { nv, d: doLivro, aviso, st, efM, dm, lab } = conj;
   const nome = NOME_DO_ATRIBUTO[atributo];
   if (temAlvosMarcados()) {
-    const pedido = { mg: 1, at: atributo, cd: st.dc, nome: lab, cond: condicoes, ef: condicoes ? efM : null, dano: danoComSalvaguarda(conj) };
+    const pedido = {
+      mg: 1,
+      at: atributo,
+      cd: st.dc,
+      nome: lab,
+      cond: condicoes,
+      ef: condicoes ? efM : null,
+      ...efeitoSePassar(conj),
+      dano: danoComSalvaguarda(conj)
+    };
     pedeSalvaguarda(pedido).then(ok => {
       if (!ok) return;
       const depois = (dm ? 'O dano rola' : 'O resultado aparece') + ' no painel do mapa.';

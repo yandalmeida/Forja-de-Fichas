@@ -67,6 +67,7 @@ function destruicaoAplica(pendente, escolha, src, alvos) {
   const preso = def.conc && src ? { conc: 1, mag: pendente.n } : {};
   const sp = (ficha.magias || []).find(m => m.nome === pendente.n) || {};
   const cd = contaDaMagia(ficha, calcula(ficha), sp).dc;
+  golpeDeWarcraftAplica(efeito, pendente.n, parseInt(String(escolha.n || '').replace(/\D/g, ''), 10) || +sp.nv || 1, cd, src, alvos); // mod/ficha/222
   if (efeito.at && !(efeito.so2024 && v14)) {
     const empurra = efeito.empurra ? { emp: 1, mt: efeito.empurra } : {};
     setTimeout(
@@ -78,7 +79,14 @@ function destruicaoAplica(pendente, escolha, src, alvos) {
           nome: pendente.n,
           cond: efeito.cond,
           src: src ? src.id : undefined,
-          ef: src ? { src: src.id, ...empurra, ...(efeito.so2024 ? { n: 1, q: 'fim', anc: 'alvo' } : preso) } : null
+          ef: src
+            ? {
+                src: src.id,
+                ...empurra,
+                ...(efeito.so2024 ? { n: 1, q: 'fim', anc: 'alvo' } : preso),
+                ...(efeito.repete ? { n: 10, q: 'fim', anc: 'alvo', rep: { at: efeito.at, cd, q: 'fim' } } : {})
+              }
+            : null
         }),
       500
     );

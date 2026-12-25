@@ -23,7 +23,11 @@ const MAGIA_DE_NOVO = {
   'mão arcana': { acao: { 2014: 'bo', 2024: 'bo' }, pergunta: 1, txt: 'move a mão e escolhe o que ela faz' },
   enervação: { acao: { 2014: 'ac', 2024: 'ac' }, d: { kind: 'AUTO' }, ef: {}, txt: '4d8 necrótico no mesmo alvo; você recupera metade' },
   'garra terrestre de maximilian': { acao: { 2014: 'ac', 2024: 'ac' }, d: { met: true }, ef: {}, txt: 'esmaga quem está preso: 2d6, metade se passar' },
-  'investidura de vento': { acao: { 2014: 'ac', 2024: 'ac' }, ef: { emp: 1, mt: 3 }, txt: 'redemoinho: CON, 2d10 e empurra 3 m' }
+  'investidura de vento': { acao: { 2014: 'ac', 2024: 'ac' }, ef: { emp: 1, mt: 3 }, txt: 'redemoinho: CON, 2d10 e empurra 3 m' },
+  // World of Warcraft (40-ficha/222)
+  'raio ocular': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'dispara o raio outra vez' },
+  tranquilidade: { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'cura os aliados marcados outra vez' },
+  'erupção do vazio': { acao: { 2014: 'bo', 2024: 'bo' }, d: { kind: 'ATQ', dado: '2d6', up: '' }, ef: {}, txt: 'ataque com um raio do vazio' }
 };
 const NOME_DA_ACAO = { bo: 'ação bônus', ac: 'ação' };
 

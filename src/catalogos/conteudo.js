@@ -359,23 +359,23 @@ ww24:{
   [3,'Expiação','Quem você cura com magias de 1º círculo ou maior recebe uma bênção. Quando uma magia de dano sua gasta espaço, cada abençoado recupera PV iguais ao círculo.'],
   [6,'Canalizar: Barreira Luminosa','Ação bônus: abençoados ganham nível de clérigo + SAB PV temporários e resistem a todo dano enquanto os tiverem.'],
   [17,'Penitência Suprema','O Raio Sagrado permite um teletransporte antes do ataque, e você pode gastar um espaço na mesma ação bônus para disparar mais raios.']],
-  rs:[{n:'Raio Sagrado',max:0,nv:3,roll:'2d10'}],mag:{3:['Raio Guiador','Escudo da Fé']}},
+  rs:[{n:'Raio Sagrado',max:0,nv:3,roll:'2d10'}],mag:{3:['Vigor Arcano','Raio Guiador','Arma Mágica','Escudo da Fé'],5:['Oração da Recomposição','Proteção contra Energia'],7:['Guardião da Fé','Pele de Pedra'],9:['Círculo de Poder','Onda Destrutiva']}},
  sombra:{n:'Domínio da Sombra',f:[
   [3,'Canalizar: Forma Sombria','Ação bônus, 1 minuto: pode se esconder como ação bônus na penumbra ou no escuro e soma 1d6 a uma rolagem de dano de magia psíquica ou necrótica. Acaba se causar dano radiante com magia.'],
   [3,'Praga Devoradora','Quando alguém visível a 9 m falha numa salvaguarda, sofre 1d10 necrótico e você recupera o mesmo valor.'],
   [6,'Dispersão','Reação ao ser acertado: até o fim do seu próximo turno, resistência a todo dano e voo de 12 m, mas não pode agir. Ao acabar, pode gastar até metade dos dados de vida para se curar.'],
   [17,'Abraço Vampírico','Na Forma Sombria, sempre que somar o 1d6, uma criatura a 9 m recupera esse valor em PV.']],
   rs:[{n:'Praga Devoradora',max:'mod:sab',rest:'longo',nv:3,roll:'1d10'},{n:'Dispersão',max:1,rest:'curto',nv:6},{n:'Forma Sombria (dano)',max:0,nv:3,roll:'1d6'}],
-  mag:{3:['Coroa da Loucura','Sussurros Dissonantes','Ponta Mental'],5:['Invocar Morto-Vivo','Toque Vampírico'],7:['Tentáculos Negros'],9:['Dominar Pessoa']}}},
+  mag:{3:['Coroa da Loucura','Sussurros Dissonantes','Ponta Mental','Palavra Sombria: Dor'],5:['Invocar Morto-Vivo','Toque Vampírico'],7:['Tentáculos Negros','Horror Psíquico'],9:['Dominar Pessoa','Erupção do Vazio']}}},
  patrulheiro:{demonios:{n:'Caçador de Demônios',f:[
-  [3,'Magias do Caçador de Demônios','Foco arcano serve para as suas magias de patrulheiro. O livro traz magias próprias (como Arremessar Glaive e Metamorfose) e mais uma lista à escolha: Devorador, Devastação ou Vingança. Cadastre-as na ficha como magias personalizadas.'],
+  [3,'Magias do Caçador de Demônios','Foco arcano serve para as suas magias de patrulheiro. Além das sempre preparadas, escolha uma lista. Devorador: Consumir Alma (3º), Passo Nebuloso (5º), Ceifar Almas (9º), Estrela em Colapso (13º), Golpe do Vento de Aço (17º). Devastação: Ímpeto Vil, Raio Ocular, Piscar, Escudo de Fogo, Conjurar Rajada. Vingança: Golpe Infernal, Marca Ígnea, Espinhos Demoníacos, Banimento, Sigilo das Correntes.'],
   [3,'Fragmentos de Alma','No descanso longo, ganha SAB fragmentos (+1 no 13º, +2 no 17º); reação para recuperar um quando um inimigo visível morre a 9 m. Salto Duplo: gasta 1 para conjurar Queda Suave ou Salto. Clivar Almas: 1×/turno, gasta 1 no lugar de um ataque; criaturas a 3 m fazem DES ou sofrem 1d12 + SAB psíquico (2d12 no 15º), e você recupera SAB PV.'],
   [3,'Visão Espectral','Percepção às cegas de 3 m.'],
   [7,'Tormento','Quem está sob a sua Marca do Caçador tem desvantagem para atacar outros. 1×/turno, ao acertá-lo: tira 1d4 da próxima salvaguarda dele ou causa +1d8 de fogo.'],
   [11,'Saber Illidari','Gasta 2 fragmentos para conjurar Contramágica, ou 1 fragmento, como ação bônus, para Arremessar Glaive sem espaço.'],
   [15,'Estilhaçar Almas','Clivar Almas causa 2d12 + SAB. Ao rolar iniciativa sem fragmentos, recupera um.'],
   [18,'Visão Espectral Aprimorada','Visão verdadeira de 9 m, no lugar de Sentidos Selvagens.']],
-  rs:[{n:'Fragmentos de Alma',max:'mod:sab',rest:'longo',nv:3,roll:'tabr:3=1d12,15=2d12'},{n:'Golpe Caótico',max:0,nv:7,roll:'1d8'}],mag:{17:['Onda Destrutiva']}}}}
+  rs:[{n:'Fragmentos de Alma',max:'mod:sab',rest:'longo',nv:3,roll:'tabr:3=1d12,15=2d12'},{n:'Golpe Caótico',max:0,nv:7,roll:'1d8'}],mag:{3:['Arremessar Glaive'],5:['Sigilo de Chamas'],9:['Metamorfose'],13:['Nova do Caos'],17:['Onda Destrutiva']}}}}
 };
 for(const p in MAIS){const S=(SUB[p]=SUB[p]||{v:'24',sub:{}}).sub;for(const c in MAIS[p])S[c]={...S[c],...MAIS[p][c]}}
 /* homebrew e material de terceiros (níveis no formato 2014) */
@@ -614,7 +614,7 @@ ww24:{v:'24',sub:{
   [17,'Mestre Duelista','Logo depois do Ataque Furtivo, faz outro ataque contra o mesmo alvo, se estiver a 1,5 m dele e sem outra criatura a 1,5 m de você.']]}},
  paladino:{ebano:{n:'Juramento da Lâmina de Ébano',f:[
   [3,'Espiral da Morte','No lugar de Cura pelas Mãos (desde o 1º nível). Você é um morto-vivo. Reserva de 1 + CAR d8. Ação bônus: alguém visível a 18 m faz CON; gaste até CAR dados: ele sofre o total em necrótico, ou metade. Num morto-vivo, pode curar esse total.'],
-  [3,'Golpe Rúnico','No lugar de Destruição Divina (desde o 2º nível): Golpe da Runa sempre preparado, 1×/descanso longo sem espaço. É magia própria do livro: cadastre-a como personalizada.'],
+  [3,'Golpe Rúnico','No lugar de Destruição Divina (desde o 2º nível): Golpe da Runa sempre preparado, 1×/descanso longo sem espaço. As outras magias de cavaleiro da morte estão no catálogo; a runa gravada escolhe quais ficam preparadas.'],
   [3,'Forja de Runas','No descanso longo, grava uma runa numa arma corpo a corpo. Sangue: ganha CAR + nível de paladino PV temporários, e de novo ao derrubar um inimigo. Gelo: seu dano ignora resistência a frio, e o ataque extra de arma leve causa +1d4 de frio. Profana: seu dano ignora resistência a necrótico, e com arma pesada o primeiro acerto do turno causa +CAR necrótico. Cada runa tem magias próprias.'],
   [3,'Poder Rúnico','Logo após o Golpe da Runa, gasta um uso de Canalizar Divindade. Sangue: recupera PV iguais ao dano necrótico. Gelo: o alvo e inimigos a 3 m dele sofrem 2d6 de frio. Profana: a próxima salvaguarda do alvo perde 1d6.'],
   [7,'Aura de Resistência Mortal','Você e aliados na sua Aura de Proteção resistem a frio, necrótico e psíquico.'],
@@ -622,7 +622,7 @@ ww24:{v:'24',sub:{
   [14,'Espiral da Morte Aprimorada','Os alvos sofrem mais CAR necrótico, passem ou não. Um morto-vivo curado recupera mais PV iguais ao nível de paladino.'],
   [15,'Maestria Rúnica','Sangue: reação, reduz o dano de alguém a 3 m pelo seu nível de paladino e perde o mesmo tanto de PV. Gelo: troca um ataque por um cone de 9 m, DES: 8d6 de frio, ou metade. Profana: Invocar Morto-Vivo sem concentração por 1 minuto, mais forte.'],
   [20,'Aspecto dos Cavaleiros','Ação bônus, 10 minutos: usa o Poder e a Maestria de qualquer runa, e um espaço de 4º recupera a Maestria. 1×/descanso longo ou gastando um espaço de 5º.']],
-  rs:[{n:'Espiral da Morte (d8)',max:'mod1:car',rest:'longo',nv:3,roll:'1d8'},{n:'Golpe da Runa grátis',max:1,rest:'longo',nv:3},{n:'Maestria Rúnica',max:1,rest:'longo',nv:15,roll:'8d6'},{n:'Aspecto dos Cavaleiros',max:1,rest:'longo',nv:20}],mag:{9:['Invocar Morto-Vivo'],13:['Liberdade de Movimento'],17:['Círculo de Poder']}},
+  rs:[{n:'Espiral da Morte (d8)',max:'mod1:car',rest:'longo',nv:3,roll:'1d8'},{n:'Golpe da Runa grátis',max:1,rest:'longo',nv:3},{n:'Maestria Rúnica',max:1,rest:'longo',nv:15,roll:'8d6'},{n:'Aspecto dos Cavaleiros',max:1,rest:'longo',nv:20}],mag:{3:['Golpe da Runa','Garra da Morte'],5:['Morte e Decomposição'],9:['Invocar Morto-Vivo'],13:['Liberdade de Movimento'],17:['Círculo de Poder']}},
  sagrado:{n:'Juramento do Sagrado',f:[
   [3,'Canalizar: Sinalizador de Luz','Ação de Magia: escolhe um aliado a 18 m. Por 1 minuto, quando você cura outra criatura com magia ou Cura pelas Mãos, ele recupera metade.'],
   [7,'Aura do Portador da Luz','Ao curar com magia ou Cura pelas Mãos alguém sangrando na sua Aura de Proteção, +1d6 PV.'],

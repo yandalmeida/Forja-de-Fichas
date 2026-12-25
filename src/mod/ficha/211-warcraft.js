@@ -34,6 +34,7 @@ function usaElementoFurioso(situacao) {
   const cd = cdDaClasse(contas, 'con');
   if (escolha === 'gelida') ataqueDoBotao(situacao, alvo, { nome: elemento.n, atributo: 'con', dano, tipo: elemento.tipo });
   else pedeSalvaguarda({ alvos: [alvo.id], at: 'des', cd, nome: elemento.n, dano: { expr: dano, tipo: elemento.tipo, metade: true }, cond: [], src: eu.id });
+  sobrecarregaElemento(situacao, alvo, dano); // mod/ficha/222
   const [tipoDepois, dadoDepois] = elemento.marca;
   pedeCondicoes([alvo.id], [], 'Marca: ' + elemento.n, { ...ateMeuProximoTurno(eu, true), nt: 'o próximo dano ' + tipoDepois + ' soma ' + dadoDepois });
 }

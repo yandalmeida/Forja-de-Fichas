@@ -176,6 +176,7 @@ async function danoAplica(tid, dano, tipo, de, cura, mudo, cr, ataque) {
     } finally {
       COMBATE.fonte = k0;
     }
+    if (!cura) recompoeAoFerir(token); // Oração da Recomposição (mod/ficha/222)
     return;
   }
   const oid = 'dn' + uid();
