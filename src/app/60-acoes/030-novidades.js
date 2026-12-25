@@ -908,6 +908,7 @@ document.addEventListener('input', evento => {
   if (evento.target && evento.target.id === 'it-q') {
     const busca = evento.target.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''),
       sel = $('#it-k');
+    encheCatalogoDeItens();
     let achados = 0,
       first = null;
     sel.querySelectorAll('option').forEach(o => {

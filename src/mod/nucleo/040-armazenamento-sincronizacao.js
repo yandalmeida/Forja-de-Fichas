@@ -30,6 +30,7 @@ async function pedirNovaSenha() {
 async function sairSupabase() {
   clearTimeout(relogioDoPerfil);
   await enviaPerfil().catch(() => {});
+  await enviaFichasPendentes().catch(() => {});
   try {
     await SUPABASE.auth.signOut();
   } catch (e) {}
@@ -44,7 +45,8 @@ async function sairSupabase() {
   nuvemDasFichas = null;
   fichas = {};
   CRIACOES = {};
-  gravaNoAparelho();
+  GRAVACAO.textos.clear();
+  gravaAgora(); // sem esperar: as fichas desta conta não ficam no aparelho
   gravaCriacoes();
   registraCriacoes();
   fechaJanela();

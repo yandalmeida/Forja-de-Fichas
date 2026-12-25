@@ -124,6 +124,8 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 .lj-corpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0}
 .lj-grade{overflow:auto;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start}
 .lj-it{--rar:light-dark(#6b625c,#b5aaa2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);position:relative;transition:transform .12s,border-color .12s}
+/* listas longas (loja, catálogo de magias): o que está fora da vista não é desenhado até a pessoa rolar */
+.lj-it,#cmres>.card{content-visibility:auto;contain-intrinsic-size:auto 120px}
 .lj-it:hover{transform:translateY(-1px);border-color:var(--rar)}
 .lj-it[data-rar="incomum"],.lj-it[data-rar="premium"]{--rar:light-dark(#25733a,#6fcf86)}.lj-it[data-rar="raro"],.lj-it[data-rar="protótipo"]{--rar:light-dark(#1f5fb8,#7db4f5)}.lj-it[data-rar="muito raro"],.lj-it[data-rar="avançado"]{--rar:light-dark(#6f35b5,#c19bf2)}.lj-it[data-rar="lendário"]{--rar:light-dark(#a85508,#f2a551)}.lj-it[data-rar="artefato"]{--rar:light-dark(#a31f2c,#f58a8f)}
 .lj-ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--rar) 16%,transparent);border:1px solid color-mix(in srgb,var(--rar) 40%,transparent)}

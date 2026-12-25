@@ -100,7 +100,7 @@ function desenhaCatalogoDeMagias() {
                     `${magia.nv ? magia.nv + 'º' : ehSw(ficha) ? 'À vontade' : 'Truque'} · ${esc(magia.esc)} · ${esc(magia.t)} ·` +
                     ` ${esc(magia.a)}${magia.conc ? ' · C' : ''}${magia.rit ? ' · R' : ''}</span>` +
                     `<div class="mute" style="font-size:14px">${esc(magia.res)}</div>` +
-                    (textoDaMagia(ficha, magia.n)
+                    (temTextoDaMagia(magia.n)
                       ? `<button class="lnk" data-a="cmdesc" data-v="${esc(magia.n)}" aria-expanded="false">Descrição completa ▾</button><div hidden></div>`
                       : '') +
                     `</div>` +

@@ -350,37 +350,45 @@ function abaPersonagemHTML(ficha, contas) {
   return html;
 }
 /* loja, catálogo e item personalizado */
+/* os itens do catálogo na lista "Adicionar do catálogo": são mais de mil, então só entram quando a pessoa abre essa parte */
+function opcoesDoCatalogoHTML(ficha) {
+  return [
+    ['Equipamento', 'Equipamento', v => v.cat === 'Equipamento'],
+    ['Poções', '', v => v.cat === 'Poção' || (v.cat === 'Mágico' && v.uso)],
+    ...['comum', 'incomum', 'raro', 'muito raro', 'lendário'].map(rr => [
+      'Itens mágicos — ' + rr,
+      '',
+      v => v.cat === 'Mágico' && !v.uso && (v.rar || 'incomum') === rr
+    ]),
+    ['Alquimia', '', v => v.cat === 'Alquímico'],
+    ...SW_RARIDADES.map(rr => ['Aprimorados: ' + rr, '', v => v.cat === 'Aprimorado' && v.rar === rr]),
+    ['Homebrew', '', v => v.cat === 'Homebrew']
+  ]
+    .map(([g, , fn]) => {
+      const o = Object.entries(TALENTOS_E_ITENS.I)
+        .filter(([, v]) => !v.oculto && fn(v) && (homebrewLiberado(ficha, v) || pacoteLiberado(ficha, v, 1)))
+        .sort((a, b) => a[1].n.localeCompare(b[1].n));
+      return o.length
+        ? `<optgroup label="${g}">${o.map(([k, v]) => `<option value="${k}">${esc(v.n)}${v.sint ? ' (sint.)' : ''}</option>`).join('')}</optgroup>`
+        : '';
+    })
+    .join('');
+}
+function encheCatalogoDeItens() {
+  const lista = $('#it-k');
+  if (lista && !lista.options.length) lista.innerHTML = opcoesDoCatalogoHTML(fichaAberta());
+}
+document.addEventListener('toggle', e => e.target.matches('details[data-itens][open]') && encheCatalogoDeItens(), true); // toggle não sobe: precisa do "true"
 function adicionarItensHTML(ficha) {
   return (
     `\n  <div class="card"><h3>Adicionar itens</h3>` +
     `<button class="btn pri lj-abre" data-a="ljabre"` +
-    ` style="width:100%;min-height:52px;font-size:16px;margin-bottom:12px">💰 Abrir a loja</button><details>` +
+    ` style="width:100%;min-height:52px;font-size:16px;margin-bottom:12px">💰 Abrir a loja</button><details data-itens>` +
     `<summary class="mute" style="cursor:pointer;font-size:14px;margin-bottom:8px">Adicionar do catálogo, sem a loja` +
     `</summary><div class="grid"><label for="it-k">Adicionar do catálogo</label>` +
     `<input id="it-q" type="search" placeholder="Pesquisar item pelo nome" aria-label="Pesquisar item no catálogo"` +
     ` autocomplete="off"><p id="it-n" class="mute" style="font-size:13px;margin:-4px 0 0" hidden></p><div class="expr">` +
     `<select id="it-k">` +
-    [
-      ['Equipamento', 'Equipamento', v => v.cat === 'Equipamento'],
-      ['Poções', '', v => v.cat === 'Poção' || (v.cat === 'Mágico' && v.uso)],
-      ...['comum', 'incomum', 'raro', 'muito raro', 'lendário'].map(rr => [
-        'Itens mágicos — ' + rr,
-        '',
-        v => v.cat === 'Mágico' && !v.uso && (v.rar || 'incomum') === rr
-      ]),
-      ['Alquimia', '', v => v.cat === 'Alquímico'],
-      ...SW_RARIDADES.map(rr => ['Aprimorados: ' + rr, '', v => v.cat === 'Aprimorado' && v.rar === rr]),
-      ['Homebrew', '', v => v.cat === 'Homebrew']
-    ]
-      .map(([g, , fn]) => {
-        const o = Object.entries(TALENTOS_E_ITENS.I)
-          .filter(([, v]) => !v.oculto && fn(v) && (homebrewLiberado(ficha, v) || pacoteLiberado(ficha, v, 1)))
-          .sort((a, b) => a[1].n.localeCompare(b[1].n));
-        return o.length
-          ? `<optgroup label="${g}">${o.map(([k, v]) => `<option value="${k}">${esc(v.n)}${v.sint ? ' (sint.)' : ''}</option>`).join('')}</optgroup>`
-          : '';
-      })
-      .join('') +
     `</select><button class="btn" data-a="itadd">Adicionar</button></div></div></details>` +
     `<div class="grid" style="margin-top:10px">\n  <div class="row" style="gap:8px;margin-bottom:10px">` +
     (ehSw(ficha) ? '' : '<button class="btn" data-a="imnovo">✦ Criar item mágico</button>') +

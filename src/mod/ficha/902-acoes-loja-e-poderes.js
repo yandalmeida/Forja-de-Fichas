@@ -446,6 +446,7 @@ Object.assign(act, {
     rolaConcentracao(10);
   },
   itadd() {
+    encheCatalogoDeItens();
     const valor = $('#it-k').value,
       doCatalogo = TALENTOS_E_ITENS.I[valor];
     if (doCatalogo && doCatalogo.eqt && CRIACOES[valor.slice(3)]) {

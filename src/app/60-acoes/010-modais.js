@@ -13,29 +13,39 @@ function ajustaResumos() {
     const m = descricaoMostra.has(chaveTxt(p.textContent));
     if (p.classList.contains('mostra') !== m) p.classList.toggle('mostra', m);
   });
+  // em três voltas (prepara todos, mede todos, mostra os botões): medir e mexer um por um refaz a tela inteira a cada texto
+  const resumos = [];
   document.querySelectorAll('.ft p, .rs small, .clampme').forEach(el => {
-    if (!el.textContent.trim()) return;
-    const chave = chaveTxt(el.textContent);
-    el.dataset.ck = chave;
-    el.classList.add('clampable');
-    el.classList.toggle('open', resumosAbertos.has(chave));
-    let elemento = el.nextElementSibling;
-    if (!(elemento && elemento.classList.contains('lermais'))) {
-      elemento = document.createElement('button');
-      elemento.type = 'button';
-      elemento.className = 'lermais';
-      elemento.dataset.a = 'lermais';
-      el.after(elemento);
-    }
-    const precisa = resumosAbertos.has(chave) || el.scrollHeight > el.clientHeight + parseFloat(getComputedStyle(el).fontSize) * 0.6;
-    if (elemento.hidden !== !precisa) elemento.hidden = !precisa;
-    const tx = resumosAbertos.has(chave) ? 'Ler menos' : 'Ler mais…';
-    if (elemento.textContent !== tx) elemento.textContent = tx;
+    const texto = el.textContent;
+    if (texto.trim()) resumos.push(preparaResumo(el, chaveTxt(texto)));
   });
+  for (const r of resumos) r.precisa = r.aberto || r.el.scrollHeight > r.el.clientHeight + parseFloat(getComputedStyle(r.el).fontSize) * 0.6;
+  for (const { botao, precisa } of resumos) if (botao.hidden !== !precisa) botao.hidden = !precisa;
+  vigiaDosResumos.takeRecords(); // os botões que esta função pôs não são mudança da tela
 }
-new MutationObserver(() => {
+/* o texto cortado e o seu botão "Ler mais" */
+function preparaResumo(el, chave) {
+  const aberto = resumosAbertos.has(chave);
+  if (el.dataset.ck !== chave) el.dataset.ck = chave;
+  el.classList.add('clampable');
+  el.classList.toggle('open', aberto);
+  let botao = el.nextElementSibling;
+  if (!(botao && botao.classList.contains('lermais'))) {
+    botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'lermais';
+    botao.dataset.a = 'lermais';
+    botao.hidden = true;
+    el.after(botao);
+  }
+  const rotulo = aberto ? 'Ler menos' : 'Ler mais…';
+  if (botao.textContent !== rotulo) botao.textContent = rotulo;
+  return { el, botao, aberto, precisa: false };
+}
+const vigiaDosResumos = new MutationObserver(() => {
   if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaResumos);
-}).observe(document.body, { childList: true, subtree: true });
+});
+vigiaDosResumos.observe(document.body, { childList: true, subtree: true });
 addEventListener('resize', () => {
   if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaResumos);
 });

@@ -9,13 +9,53 @@ try {
 let soLeitura = false;
 const ID_SO_LEITURA = '__ver';
 let INFO_SO_LEITURA = {};
-const gravaNoAparelho = () => {
+/* ---- gravação no aparelho ----
+   Escrever todas as fichas (com fotos, passam de 1 MB) trava a tela por um instante. Por isso a escrita espera a pessoa parar de tocar, e só a ficha
+   que mudou é convertida de novo em texto. Fechar, trocar de aba ou recarregar grava na hora o que estiver esperando. */
+const GRAVACAO = { textos: new Map(), relogio: 0, desde: 0, avisou: false };
+function gravaAgora() {
+  clearTimeout(GRAVACAO.relogio);
+  GRAVACAO.relogio = GRAVACAO.desde = 0;
+  const partes = [];
+  for (const id in fichas) {
+    if (id === ID_SO_LEITURA) continue;
+    const ficha = fichas[id];
+    let guardado = GRAVACAO.textos.get(id);
+    if (!guardado || guardado.ficha !== ficha || guardado.hora !== ficha.updatedAt) {
+      guardado = { ficha, hora: ficha.updatedAt, texto: JSON.stringify(ficha) };
+      GRAVACAO.textos.set(id, guardado);
+    }
+    if (guardado.texto) partes.push(JSON.stringify(id) + ':' + guardado.texto);
+  }
   try {
-    const o = { ...fichas };
-    delete o[ID_SO_LEITURA];
-    localStorage.setItem(CHAVE_DAS_FICHAS, JSON.stringify(o));
-  } catch (e) {}
-};
+    localStorage.setItem(CHAVE_DAS_FICHAS, '{' + partes.join(',') + '}');
+  } catch (e) {
+    // sem espaço no aparelho (uns 5 MB): quem não tem conta perderia a mudança sem saber
+    if (!nuvemOk && !GRAVACAO.avisou && typeof mostraAviso === 'function') {
+      GRAVACAO.avisou = true;
+      mostraAviso('Este aparelho ficou sem espaço para guardar as fichas. Entre numa conta ou diminua as fotos para não perder as mudanças.');
+    }
+  }
+}
+/* `id`: só essa ficha mudou. Sem ele, todas são convertidas de novo (algo mexeu nas fichas por fora de salvaFicha) */
+function gravaNoAparelho(id) {
+  if (id) GRAVACAO.textos.delete(id);
+  else GRAVACAO.textos.clear();
+  GRAVACAO.desde = GRAVACAO.desde || Date.now();
+  clearTimeout(GRAVACAO.relogio);
+  const espera = Math.max(0, Math.min(600, GRAVACAO.desde + 3000 - Date.now())); // tocando sem parar, grava a cada 3 s
+  GRAVACAO.relogio = setTimeout(() => {
+    if (window.requestIdleCallback) requestIdleCallback(() => GRAVACAO.relogio && gravaAgora(), { timeout: 1000 });
+    else gravaAgora();
+  }, espera);
+}
+const gravaOQueEspera = () => GRAVACAO.relogio && gravaAgora();
+addEventListener('pagehide', gravaOQueEspera);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  gravaOQueEspera();
+  enviaFichasPendentes();
+});
 let nuvemDasFichas = null,
   ultimaEdicao = 0,
   meuId = null,
@@ -145,7 +185,7 @@ function enviaFicha(id) {
     return;
   }
   enviando[id] = 1;
-  Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/' + id).set(clone(fichas[id])))
+  return Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/' + id).set(clone(fichas[id])))
     .then(() => {
       horaNaNuvem[id] = fichas[id] && fichas[id].updatedAt;
       mostraSincronia('nuvem');
@@ -161,6 +201,12 @@ function enviaFicha(id) {
         enviaFicha(id);
       }
     });
+}
+/* manda já as fichas que ainda esperavam a hora de subir (saindo da conta, trocando de aba); espera no máximo 4 s */
+function enviaFichasPendentes() {
+  const ids = Object.keys(fichas).filter(id => relogiosDeEnvio[id] && (fichas[id].updatedAt || 0) > (horaNaNuvem[id] || 0));
+  ids.forEach(id => clearTimeout(relogiosDeEnvio[id]));
+  return Promise.race([Promise.all(ids.map(enviaFicha)), new Promise(pronto => setTimeout(pronto, 4000))]);
 }
 /* ---- desfazer da própria ficha: PV, espaços, usos, itens gastos e concentração ----
    guarda como a ficha estava na gravação anterior. Dano que outra pessoa aplicou não entra: isso é com o mestre */
@@ -415,9 +461,11 @@ function salvaFicha(ficha) {
   ficha.updatedAt = Date.now();
   ultimaEdicao = Date.now();
   fichas[ficha.id] = ficha;
-  gravaNoAparelho();
+  // a ficha sobe inteira: com foto passa de 100 KB, então espera mais para juntar vários toques num envio só
+  const pesada = ((GRAVACAO.textos.get(ficha.id) || {}).texto || '').length > 100000;
+  gravaNoAparelho(ficha.id);
   clearTimeout(relogiosDeEnvio[ficha.id]);
-  relogiosDeEnvio[ficha.id] = setTimeout(() => enviaFicha(ficha.id), 700);
+  relogiosDeEnvio[ficha.id] = setTimeout(() => enviaFicha(ficha.id), pesada ? 2000 : 700);
   if (SESSAO) concentracaoMudou(ficha);
   confereTransformacaoLigada(ficha); // 40-ficha/091
 }

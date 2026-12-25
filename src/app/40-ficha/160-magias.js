@@ -612,6 +612,8 @@ const textoDaMagia = (ficha, nome) => {
     r: 'Descrição escrita para o site.'
   };
 };
+/* a magia tem descrição completa? (sem montar o texto) */
+const temTextoDaMagia = nome => !!((window.SRD52 && SRD52.t[nome]) || (window.MAGTX && MAGTX[nome]));
 const magiaTextoHTML = (f, n) => {
   const x = textoDaMagia(f, n);
   return x
