@@ -141,6 +141,8 @@ for (const a of [
   'maoab',
   'mesaperso',
   'moncast',
+  'monalvo',
+  'monacao',
   'monchama',
   'moninvoca',
   'mondivide',

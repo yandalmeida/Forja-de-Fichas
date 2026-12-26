@@ -351,3 +351,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   por combate (`cid`): XP e tesouro com caixinha e destinatários próprios (`quemXp`, `quemTesouro`), item para um só ou livre, e a limpeza dos caídos (`tokenApagar`, com desfazer). XP vai pelo
   tema da sessão; tesouro vira `saque` (o livre leva `so: [quem pode pegar]`). `sorteiaTesouro` usa contas do site pelo ND (sem tabela de livro) e só itens oficiais; créditos no SW5e. O
   resumo guarda `nd`, `tp` e `chefe` de quem caiu. `resumoDoCombate.ent` marca o já entregue. Cyberpunk segue só com o resumo. Teste: `testes/fim_do_combate.py`.
+- **Turno do monstro no painel (conta 4, 26/12):** `mod/mesa/170`, chamado por `economiaHTML` (050). `turnoDoMonstroHTML` mostra ataques, salvaguardas, invocações e magias da criatura da vez;
+  `monacao` faz o mesmo que a ficha (`monatk`, `monsv`, `chamaPelaAcao`, `lancaMagiaDaAcao`). `alvosSugeridos` ordena por distância (fora: 0 PV, escondido, aliado; no fim: atrás de parede ou
+  invisível). Alvo marcado à mão manda; o que o painel marca (`ALVO_DO_PAINEL`) vale só para aquela criatura e aquele turno. Aparece também para o jogador que controla uma criatura.
+  À mão: andar até o alvo (o painel só diz quanto falta) e ação que é só texto. Teste: `testes/turno_do_monstro.py`.

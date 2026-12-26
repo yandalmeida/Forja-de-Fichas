@@ -959,7 +959,7 @@ function economiaHTML() {
     (inc ? `<div style="font-size:13px;color:#f87171;margin-bottom:4px">🚫 ${nomeDaCondicao(inc)}: não pode agir.</div>` : '') +
     `\n ` +
     `<div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}${ch('re', '⚡', 'Reação', !!economia.re)}` +
-    `</div>\n ${mv ? ataqueLinha(token, economia) + ataquesNoPainelHTML(token) : ''}${souMestre && mv ? monstroEspecieHTML(token) : ''}\n ` +
+    `</div>\n ${mv ? ataqueLinha(token, economia) + ataquesNoPainelHTML(token) + turnoDoMonstroHTML(token) : ''}${souMestre && mv ? monstroEspecieHTML(token) : ''}\n ` +
     (mv ? movimentoEAcoesHTML(token, economia, lim, deslocamento, resta, pct, botao) : '') +
     `\n ` +
     (economia.prep && economia.prep.r && podeMexerNoToken(token)

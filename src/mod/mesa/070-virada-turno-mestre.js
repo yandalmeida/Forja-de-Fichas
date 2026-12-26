@@ -957,6 +957,7 @@ function devolveUsoDoMonstro(v) {
 /* selo de uso ao lado do nome, na ficha do monstro aberta pelo mapa */
 function monstroInicio(ent) {
   if (!SESSAO || !SESSAO.souMestre || MAPA.v2 === false) return;
+  esqueceAlvoDoPainel(); // mod/mesa/170
   const out = [];
   tokensDaEntrada(ent).forEach(token => {
     const monstro = infoDoToken(token).mon,
