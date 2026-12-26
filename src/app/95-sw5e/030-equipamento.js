@@ -116,6 +116,7 @@ function swArmaDaFicha(a, f) {
     prof,
     bonus: 0,
     ...(a.mcr ? { mcr: a.mcr } : {}),
+    ...(a.contra && a.contra.length ? { contra: clone(a.contra) } : {}),
     attr: 'auto',
     kg: a.kg,
     obs,

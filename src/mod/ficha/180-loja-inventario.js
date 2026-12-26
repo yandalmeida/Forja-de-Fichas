@@ -83,19 +83,25 @@ function ganhaArma(ficha, arma, dados) {
 }
 /* arma mágica do catálogo: vira ataque; com cargas, dano ou CD, entra também como item */
 function ganhaArmaMagica(ficha, chave, item, armaBase) {
-  const arma = ARMAS_DND[armaBase ?? 17] || ARMAS_DND[0];
-  const nome = item.arma ? `${arma[0]} +${item.arma}` : `${item.n} (${arma[0]})`;
+  const { fixa } = item; // { base, tipo, flag, profComo }: arma que é sempre a mesma, como a Lâmina Solar
+  const arma = (fixa && ARMAS_DND.find(x => x[0] === fixa.base)) || ARMAS_DND[armaBase ?? 17] || ARMAS_DND[0];
+  const nome = fixa ? item.n : item.arma ? `${arma[0]} +${item.arma}` : `${item.n} (${arma[0]})`;
   if (item.dano || item.cargas || item.cd) {
     adicionaItem(ficha, chave);
     ficha.itens[ficha.itens.length - 1].n = nome;
   }
   const bonus = +item.arma || 0;
-  const obs = item.arma ? '' : String(item.r || '');
-  ganhaArma(ficha, arma, { nome, dado: arma[1], bonus, bdano: bonus, fx: item.fx || null, sintReq: !!item.sint, sint: false, obs, mk: chave });
+  const obs = item.arma && !fixa ? '' : String(item.r || '');
+  ganhaArma(ficha, arma, { nome, dado: arma[1], bonus, bdano: bonus, fx: item.fx || null, sintReq: !!item.sint, sint: false, obs, mk: chave, ...(fixa || {}) });
 }
 function ganhaItemDoCatalogo(ficha, chave, base) {
   const item = TALENTOS_E_ITENS.I[chave];
   if (!item) return;
+  // arma, armadura ou escudo da Oficina: entra pronto para usar, como no Inventário
+  if (item.eqt && CRIACOES[chave.slice(3)]) {
+    equipamentoDeCriacao(ficha, CRIACOES[chave.slice(3)]);
+    return;
+  }
   const sintonia = { sintReq: !!item.sint, sint: false };
   if (EH_ESCUDO_ANTIGO.test(chave)) {
     ganhaDefesa(ficha, { t: 'escudo', n: item.n, base: 2, bonus: +item.fx.ca || 0, kg: 3, ...sintonia });

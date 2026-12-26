@@ -487,6 +487,10 @@ Object.assign(act, {
       );
       return;
     }
+    if (doCatalogo && doCatalogo.fixa) {
+      mudaFicha(f => ganhaArmaMagica(f, valor, doCatalogo)); // já é uma arma certa: não pergunta a base
+      return;
+    }
     if (doCatalogo && doCatalogo.arma !== undefined) {
       abreJanela(
         `<h3>${esc(doCatalogo.n)}</h3><p class="mute" style="margin:0">${esc(doCatalogo.r || '')}</p><div><label for="mw-b">Arma base</label>` +
@@ -525,6 +529,7 @@ Object.assign(act, {
           bonus: +criacao.bonus || 0,
           bdano: +criacao.bdano || 0,
           mcr: +criacao.mcr || 0,
+          contra: clone(criacao.contra || []),
           attr: 'auto',
           kg: +criacao.kg || 0,
           sintReq: !!criacao.sintReq,
@@ -995,6 +1000,21 @@ Object.assign(act, {
     mudaFicha(f => {
       const arma = f.armas[+b.dataset.v];
       if (arma) arma.acesa = !arma.acesa;
+    });
+  },
+  mwok(b) {
+    const k = b.dataset.k,
+      doCatalogo = TALENTOS_E_ITENS.I[k],
+      base = +$('#mw-b').value;
+    fechaJanela();
+    mudaFicha(ficha => ganhaArmaMagica(ficha, k, doCatalogo, base)); // o mesmo caminho da loja (mod/ficha/180)
+    mostraRolagem({ label: 'Arma mágica', total: '✓', det: 'Adicionada ao inventário como arma ativa (aparece em Combate).' });
+  },
+  /* fora da mesa: o alvo é (ou deixa de ser) desse tipo de criatura (40-ficha/226) */
+  contraarma({ dataset }) {
+    mudaFicha(f => {
+      const arma = f.armas[+dataset.v];
+      if (arma) arma.alvoTipo = arma.alvoTipo === dataset.k ? '' : dataset.k;
     });
   },
   /* faixa de efeitos ativos: encerra uma poção ou a Arma Mágica de 2024 (40-ficha/197) */

@@ -64,6 +64,8 @@ function efeitoDeItemFecha() {
     .trim()
     .toLowerCase();
   if (item.tp === 'arma' && xd && !/^\d*d\d+$/.test(xd)) return (erroNoEditor('#ie-xd', 'Escreva o dano extra como 1d6 ou 2d8.'), null);
+  const falta = item.tp === 'arma' && faltaNoDanoContra(item); // 40-ficha/226
+  if (falta) return (erroNoEditor(...falta), null);
   if (item.tp === 'pocao' && item.uso && !bom(item.uso)) return (erroNoEditor('#ie-uso', 'Escreva a cura como 4d4+4.'), null);
   for (const k of ['dres', 'dimu'])
     if (bonusAbertos.has(k) && !item[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), null);
@@ -90,6 +92,7 @@ function efeitoDeItemFecha() {
   limpo.ca = +limpo.ca || 0;
   if (!limpo.atkMag && !limpo.cdM) limpo.mcl = '';
   limpo.ex = item.tp === 'arma' && xd ? xd + ' ' + item._xt : '';
+  limpo.contra = item.tp === 'arma' ? danosContraProntos(item) : [];
   limpo.uso = item.tp === 'pocao' ? String(item.uso || '').trim() : '';
   ['bt', 'bd', 'eb', 'wb'].forEach(k => (limpo[k] = +item[k] || 0));
   limpo.mc = item.tp === 'arma' ? +item.mc || 0 : 0;
@@ -132,6 +135,8 @@ function equipamentoVale() {
     }
     if (!ok) return (erroNoEditor('#ie-dado', 'Escreva o dano como 1d8 ou 2d6+1.'), false);
     if (item.td === 'outro' && !String(item.tdo || '').trim()) return (erroNoEditor('#ie-tdo', 'Escreva o tipo de dano.'), false);
+    const falta = faltaNoDanoContra(item);
+    if (falta) return (erroNoEditor(...falta), false);
   }
   if (item.modo !== 'hb')
     for (const k of ['dres', 'dimu'])

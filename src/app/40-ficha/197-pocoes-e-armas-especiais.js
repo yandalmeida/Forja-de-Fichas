@@ -77,10 +77,11 @@ const ARMAS_ESPECIAIS = {
   esp_flamejante: { nome: 'Espada Flamejante', acende: true },
   esp_vida: { nome: 'Ladra de Vidas', crit: ['3d6c', 'necrótico'] },
   esp_afiada: { nome: 'Espada Afiada', crit: ['4d6c', 'cortante'] },
-  matadora_dragoes: { nome: 'Matadora de Dragões', contra: [/drag/i, '3d6'] },
-  matadora_gigantes: { nome: 'Matadora de Gigantes', contra: [/gigante/i, '2d6'] },
+  matadora_dragoes: { nome: 'Matadora de Dragões', contra: [{ d: '3d6', q: 'Dragão' }] },
+  matadora_gigantes: { nome: 'Matadora de Gigantes', contra: [{ d: '2d6', q: 'Gigante' }] },
   marca_gelo: { nome: 'Marca do Gelo', sempre: ['1d6', 'frio'] },
-  esp_sagrada: { nome: 'Vingadora Sagrada', contra: [/corruptor|morto-vivo|mortos-vivos/i, '2d10', 'radiante'] },
+  esp_sagrada: { nome: 'Vingadora Sagrada', contra: ['Corruptor', 'Morto-vivo'].map(q => ({ d: '2d10', t: 'radiante', q })) },
+  esp_solar: { nome: 'Lâmina Solar', contra: [{ d: '1d8', t: 'radiante', q: 'Morto-vivo' }] },
   esp_ferimento: { nome: 'Espada do Ferimento', ferida: { q: 'ini', e: '1d4', tp: 'necrótico' } }
 };
 /* chave da arma especial: arma.mk, ou o nome do catálogo no nome da arma (fichas de antes) */
@@ -88,15 +89,6 @@ function chaveDaArmaEspecial(arma) {
   if (!arma) return '';
   if (arma.mk && ARMAS_ESPECIAIS[semPrefixo(arma.mk)]) return semPrefixo(arma.mk);
   return Object.keys(ARMAS_ESPECIAIS).find(k => String(arma.nome || '').includes(ARMAS_ESPECIAIS[k].nome)) || '';
-}
-/* todos os alvos marcados são do tipo de criatura (dragão, gigante) */
-function alvosDoTipo(tipo) {
-  if (!SESSAO || !MAPA.alvos || !MAPA.alvos.size) return false;
-  return [...MAPA.alvos].every(id => {
-    const token = MAPA.toks.get(id);
-    const mon = token && infoDoToken(token).mon;
-    return !!mon && tipo.test(String(mon.tipoM || ''));
-  });
 }
 /* soma o dano da arma especial aos extras do ataque (extrasDoAtaque, 10-nucleo/080) */
 function extrasDaArmaEspecial(ficha, arma, extras) {
@@ -106,17 +98,17 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
     (extras.et = extras.et || []).push('');
     extras.labs.push('Braçadeiras do Arqueiro');
   }
-  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
-  if (!especial || !itemFunciona(arma)) return;
   const soma = (expressao, tipo, rotulo) => {
     extras.e.push(expressao);
     (extras.et = extras.et || []).push(tipo);
     extras.labs.push(rotulo);
   };
+  somaDanoContra(arma, soma); // 226
+  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  if (!especial || !itemFunciona(arma)) return;
   if (especial.acende && arma.acesa) soma('2d6', 'fogo', 'chamas');
   if (especial.crit) soma(especial.crit[0], especial.crit[1], especial.nome + ' (no crítico)');
   if (especial.sempre) soma(especial.sempre[0], especial.sempre[1], especial.nome);
-  if (especial.contra && alvosDoTipo(especial.contra[0])) soma(especial.contra[1], especial.contra[2] || arma.tipo || '', especial.nome);
 }
 /* ao acertar (ataqueNosAlvos, 10-nucleo/092): a Espada do Ferimento abre uma ferida que causa 1d4 necrótico no começo de cada turno
    do alvo até ser tratada (o mestre tira o efeito; aqui dura até 10 minutos) */
@@ -128,8 +120,10 @@ function armaEspecialNoAcerto(arma, atacante, acertos) {
 /* botão de acender a Espada Flamejante, ao lado do ataque */
 function botaoDaArmaEspecialHTML(ficha, arma, indice) {
   const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
-  if (!especial || !especial.acende) return '';
+  const contra = danoContraNaFichaHTML(arma, indice); // 226
+  if (!especial || !especial.acende) return contra;
   return (
+    contra +
     `<div style="margin-top:4px"><button class="chip ${arma.acesa ? 'on' : ''}" data-a="acendearma" data-v="${indice}">` +
     `${arma.acesa ? '🔥 Acesa' : 'Acender'}</button></div>`
   );

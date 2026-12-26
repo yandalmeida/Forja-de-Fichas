@@ -434,6 +434,7 @@ function equipamentoDeCriacao(ficha, criacao) {
       bonus: +criacao.bt || 0,
       bdano: criacao.bd !== undefined ? +criacao.bd || 0 : +criacao.bt || 0,
       mcr: +criacao.mc || 0,
+      contra: clone(criacao.contra || []),
       attr: 'auto',
       kg: PESO_DA_ARMA[arma[0]] || 0,
       ativa: true,
@@ -894,6 +895,7 @@ function efeitoDeItemAbre(item, naFicha) {
   item.rar = item.rar || 'incomum';
   item.pw = item.pw || [];
   item.wb = +item.wb || 0;
+  item.contra = item.contra || [];
   item.ab = ARMADURAS[item.ab] && item.ab !== 'nenhuma' ? item.ab : 'couro';
   if (item.eb === undefined || item.eb === '') item.eb = 2;
   if (item.bd === undefined) item.bd = +item.bt || 0;
@@ -1058,6 +1060,7 @@ function efeitoDeItemHTML() {
     (prop
       ? `<section class="ies"><h4>${{ arma: 'A arma', armadura: 'A armadura', escudo: 'O escudo', pocao: 'A poção' }[item.tp]}</h4>${prop}</section>`
       : '') +
+    (arma ? danoContraNoEditorHTML(item) : '') + // 40-ficha/226
     `\n ${efeitoDeItemBonusSec(item, eq)}\n <section class="ies"><h4>Habilidades</h4>` +
     `<p>O que o item faz quando você o ativa. Cada uma ganha um botão Usar na ficha.</p>${poderForm(null, item.pw)}` +
     (eq
@@ -1135,6 +1138,7 @@ function previaDoItem() {
     );
     if (numero('bt')) lista.push(`<b>Acerto</b> ${comSinal(numero('bt'))}`);
     if (numero('mc')) lista.push(previaDaMargem(item));
+    danoContraNaPrevia(item, lista);
   } else if (item.tp === 'armadura') {
     const a = ARMADURAS[item.ab] || ARMADURAS.couro;
     base = a[0];
@@ -1204,6 +1208,7 @@ function equipamentoArma(arma, modo, i) {
     bt: +arma.bonus || 0,
     bd: edicao ? bonusDeDanoDe(modo === 'hb' ? { bonus: arma.bonus, bdano: arma.bdano } : arma) : 0,
     mc: +arma.mcr || 0,
+    contra: clone(arma.contra || []),
     props: arma.props ? arma.props.slice() : propriedadesDaArma(base),
     pm: arma.profMan === true ? '1' : arma.profMan === false || ((arma.profMan === undefined || arma.profMan === '') && arma.prof === false) ? '0' : '',
     sint: !!arma.sintReq,
@@ -1288,6 +1293,7 @@ const equipamentoMonta = (arma, old) => ({
   bonus: +arma.bt || 0,
   bdano: +arma.bd || 0,
   mcr: +arma.mc || 0,
+  contra: danosContraProntos(arma),
   attr: arma.attr,
   kg: Math.max(0, +arma.kg || 0),
   sintReq: !!arma.sint,
@@ -1349,7 +1355,8 @@ function camposDaArmaHTML(arma, segs, nome) {
     PROPRIEDADES_DA_ARMA.map(
       ([k, n]) => `<button data-a="eqprop" data-v="${k}" class="${arma.props.includes(k) ? 'on' : ''}" aria-pressed="${arma.props.includes(k)}">${n}</button>`
     ).join('') +
-    `</div></div></section>`
+    `</div></div></section>` +
+    danoContraNoEditorHTML(arma)
   );
 }
 function equipamentoHTML() {
@@ -1446,6 +1453,7 @@ function equipamentoPrevia() {
     lista.push(`<b>Dano</b> ${esc(item.dado || '?')}${numero('bd') ? comSinal(numero('bd')) : ''} ${esc(equipamentoCelula(item))}`);
     if (numero('bt')) lista.push(`<b>Acerto</b> ${comSinal(numero('bt'))}`);
     if (numero('mc')) lista.push(previaDaMargem(item));
+    danoContraNaPrevia(item, lista);
     const ficha = item.modo !== 'hb' && fichaAberta();
     if (ficha) {
       try {

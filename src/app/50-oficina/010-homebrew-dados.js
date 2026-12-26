@@ -235,6 +235,7 @@ function equipamentoCriacaoSw(criacao) {
       props: (criacao.props || []).slice(),
       ptxt: '',
       mcr: +criacao.mcr || 0,
+      contra: clone(criacao.contra || []),
       kg: +criacao.kg || 0,
       preco: Math.max(0, +criacao.preco || 0)
     };

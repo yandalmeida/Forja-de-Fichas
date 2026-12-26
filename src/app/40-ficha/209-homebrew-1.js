@@ -49,7 +49,7 @@ function danosDoCacadorDeSangue(ficha, contas, add) {
     q: 'arma imbuída (ação bônus)' + custo + ' · ' + (tipo || 'escolha o ritual em Escolhas de classe')
   });
   const ligado = !!(ficha.dmgX || {}).ritual;
-  if (ligado && nome === 'Alvorada' && (nivel >= 11 || alvosDoTipo(/morto-vivo|mortos-vivos/i)))
+  if (ligado && nome === 'Alvorada' && (nivel >= 11 || alvosDoTipo('Morto-vivo')))
     add({ id: 'alvorada', n: 'Ritual da Alvorada', e: String(Math.max(1, contas.m.sab)), tp: 'radiante', sempre: true, q: 'soma SAB · radiante' });
   if (ligado && ((ficha.esc || {}).maldicoes || []).includes('marcado'))
     add({

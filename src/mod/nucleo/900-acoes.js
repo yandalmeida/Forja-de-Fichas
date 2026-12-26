@@ -19,6 +19,7 @@ function salvaEquipamentoDaOficina(item, fim) {
       bonus: +item.bt || 0,
       bdano: +item.bd || 0,
       mcr: +item.mc || 0,
+      contra: danosContraProntos(item),
       sintReq: !!item.sint
     });
   else Object.assign(criacao, { tipo: 'armd', cat: item.cat, ca: +item.cab || 0 });
@@ -1013,6 +1014,16 @@ Object.assign(act, {
     i.value = v;
     criacaoAberta[botao.dataset.k] = v;
     previaDoItem();
+  },
+  /* dano contra um tipo de criatura (40-ficha/226) */
+  iecadd() {
+    const danos = (criacaoAberta.contra = criacaoAberta.contra || []);
+    danos.push({ d: '', t: '', q: '' });
+    redesenhaEditor('#iec-d' + (danos.length - 1));
+  },
+  iecrm({ dataset }) {
+    criacaoAberta.contra.splice(+dataset.v, 1);
+    redesenhaEditor('[data-a=iecadd]');
   },
   iebadd(b) {
     const k = b.dataset.k,

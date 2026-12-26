@@ -140,6 +140,36 @@ with sync_playwright() as p:
     m.locator('#hb-tipo2').select_option('');W(250);m.locator('[data-a=hbsave]').click();W(200);ok('sem tipo de dano não salva','o tipo de dano' in m.locator('#hberr').inner_text());m.locator('#hb-tipo2').select_option('fogo');W(200)
     m.locator('[data-a=hbsave]').click();W(900);d=J(P,"(d=>[d.ar,d.a,areaDaMagia(fichas.fA||{},d,{nome:d.n})])(MAGIAS_DND.porNome['sopro da forja'])");ok('a magia salva leva a área para o mapa',d[0]=={'f':'cone','m':4.5} and d[1]=='Pessoal (cone de 4,5 m)' and d[2]['f']=='cone',d)
     d=J(P,"areaDaMagia({}, {n:'Velha',pk:'hb',a:'Pessoal (cone de 9 m)',res:'Queima.'},{nome:'Velha'})");ok('magia antiga com a área só no alcance também mira',d and d['f']=='cone' and d['m']==9,d)
+    # ---- item: dano contra um tipo de criatura (40-ficha/226), do criador até o golpe na mesa
+    P.set_viewport_size({'width':1400,'height':900});E(P,"tipoNaOficina='item';efeitoDeItemAbre(Object.assign(criacaoNova('item'),{tp:'arma',nome:'Quebra-tumbas'}),false)");W(500);m=P.locator('#modalroot')
+    m.locator('[data-a=iecadd]').click();W(200);m.locator('[data-a=iesalva]').click();W(200);ok('dano contra criatura pela metade não salva','2d8' in m.locator('#hberr').inner_text(),m.locator('#hberr').inner_text())
+    m.locator('#iec-d0').fill('2d8');m.locator('#iec-t0').select_option('radiante');m.locator('[data-a=iesalva]').click();W(200);ok('sem a criatura também não','qual criatura' in m.locator('#hberr').inner_text());m.locator('#iec-q0').select_option('Morto-vivo');W(200)
+    ok('o editor diz o que o combate entendeu','No combate: +2d8 radiante contra Morto-vivo' in m.locator('#iecLe').inner_text() and 'Contra Morto-vivo' in m.locator('#iePrev').inner_text(),m.locator('#iecLe').inner_text());P.screenshot(path=os.path.join(SAIDA,'dano_contra.png'))
+    P.set_viewport_size({'width':390,'height':844});W(200);m.locator('.iecon').scroll_into_view_if_needed();P.screenshot(path=os.path.join(SAIDA,'dano_contra_cel.png'));ok('cabe no celular',P.evaluate("()=>{const e=document.querySelector('.iecon');return e.scrollWidth<=e.clientWidth+1}"));P.set_viewport_size({'width':1400,'height':900})
+    m.locator('[data-a=iesalva]').click();W(900);idc=J(P,"Object.values(CRIACOES).find(c=>c.nome==='Quebra-tumbas').id")
+    FA="(f=>{const x=extrasDoAtaque(f,calcula(f),f.armas[f.armas.length-1],{a:'for'});return [x.e,x.et,x.labs]})(fichas.fA)"
+    J(P,"(()=>{const f=fichas.fA;LOJA.lista=null;const p=itensDaLoja().find(x=>x.k==='hb_%s');levarDaLoja(f,{id:p.id,q:1});salvaFicha(f);return 1})()"%idc);W(600)
+    ok('comprada na loja, vira ataque com o dano contra criatura',J(P,"fichas.fA.armas.slice(-1)[0].nome")=='Quebra-tumbas' and J(P,"fichas.fA.armas.slice(-1)[0].contra")==[{'d':'2d8','t':'radiante','q':'Morto-vivo'}],J(P,"fichas.fA.armas.slice(-1)[0]"))
+    E(P,"location.hash='sessao'");W(1200);E(P,"abaDaSessao='mapa';desenhaMesa()");W(700)
+    def tipo(t): E(G,"salvaDadosDoToken(MAPA.toks.get('tO'),{mon:{...MAPA.toks.get('tO').dados.mon,tipoM:%s}})"%json.dumps(t));W(600);E(P,"MAPA.alvos.clear();MAPA.alvos.add('tO')")
+    for t,vale in(('Morto-vivo',1),('Morto-vivo (Mago)',1),('Enxame de Mortos-vivos Miúdos',1),('Humanoide',0),('Constructo',0)):
+        tipo(t);r=J(P,FA);ok('alvo %s: %s'%(t,'soma 2d8 radiante' if vale else 'nada a mais'),('2d8' in r[0] and 'radiante' in r[1])==bool(vale),r)
+    # ---- Lâmina Solar e as outras armas do catálogo
+    J(P,"(()=>{const f=fichas.fA;const p=itensDaLoja().find(x=>x.en==='Sun Blade');levarDaLoja(f,{id:p.id,q:1});const a=f.armas.slice(-1)[0];a.sint=true;salvaFicha(f);return 1})()");W(500);w=J(P,"fichas.fA.armas.slice(-1)[0]")
+    ok('Lâmina Solar: espada longa radiante com acuidade, +2',[w['nome'],w['base'],w['tipo'],w['flag'],w['bonus'],w['bdano'],w['sintReq']]==['Lâmina Solar','Espada longa','radiante','f',2,2,True],w)
+    tipo('Morto-vivo');r=J(P,FA);ok('Lâmina Solar: +1d8 radiante contra morto-vivo','1d8' in r[0] and 'radiante' in r[1],r);tipo('Besta');r=J(P,FA);ok('e nada contra besta',r[0]==[],r)
+    r=J(P,"(()=>{const w=fichas.fA.armas.slice(-1)[0],t={armas:new Set(['Espada curta'])};return [profArma({},{tr:t},w),profArma({},{tr:{armas:new Set()}},w),profArma({},{tr:t},{...w,profComo:undefined})]})()");ok('Lâmina Solar serve a quem usa espada curta',r==[True,False,False],r)
+    J(P,"(()=>{const f=fichas.fA;ganhaArmaMagica(f,'m_esp_sagrada',TALENTOS_E_ITENS.I.m_esp_sagrada,17);f.armas.slice(-1)[0].sint=true;salvaFicha(f);return 1})()");W(400)
+    for t,vale in(('Corruptor (Demônio)',1),('Morto-vivo',1),('Fada',0)):
+        tipo(t);r=J(P,FA);ok('Vingadora Sagrada contra %s'%t,(r[0].count('2d10')==1)==bool(vale),r)
+    E(P,"fichas.fA.armas.slice(-1)[0].sint=false");tipo('Morto-vivo');r=J(P,FA);ok('sem sintonizar não soma',r[0]==[],r)
+    r=J(P,"(()=>{const s=SESSAO;SESSAO=null;try{const a={nome:'X',tipo:'cortante',contra:[{d:'2d8',t:'radiante',q:'Morto-vivo'}]},f=fichas.fA,x=()=>extrasDoAtaque(f,calcula(f),a,{a:'for'}).e;const h=danoContraNaFichaHTML(a,0),antes=x();a.alvoTipo='Morto-vivo';return [h.includes('contraarma')&&h.includes('vs. Morto-vivo +2d8 radiante'),antes,x()]}finally{SESSAO=s}})()");ok('fora da mesa há um botão na ficha',r==[True,[],['2d8']],r)
+    # ---- pela tela: a loja acha em inglês e o Inventário entrega a arma com o poder
+    Q=novo('ana');Q.goto('http://forja.test/?u=ana#ficha/fA');W(1500);E(Q,"abreFicha('fA')") if E(Q,"typeof abreFicha==='function'&&!fichaAberta()") else None;W(600)
+    E(Q,"desenhaLoja()");W(500);Q.fill('#lj-q','sun blade');W(400);tx=Q.locator('#lj-grade').inner_text();ok('a loja acha por Sun Blade','Lâmina Solar' in tx and 'Sun Blade' in tx,tx[:300]);Q.screenshot(path=os.path.join(SAIDA,'sunblade.png'))
+    n=J(Q,"fichaAberta().armas.length");Q.locator('#lj-grade [data-a=ljadd]').first.click();W(300);ok('não pergunta a arma base',Q.locator('[data-ljbase]').count()==0);E(Q,"fechaJanela()")
+    E(Q,"(()=>{const d=document.createElement('div');d.id='tmpAdd';d.innerHTML='<select id=\"it-k\"><option value=\"m_esp_sagrada\" selected></select>';document.body.append(d);const o=document.querySelectorAll('#it-k');if(o.length>1){[...o].forEach(x=>{if(!d.contains(x))x.remove()})}act.itadd()})()");W(700)
+    Q.select_option('#mw-b','17');Q.click('[data-a=mwok]');W(900);w=J(Q,"fichaAberta().armas.slice(-1)[0]");ok('pelo Inventário a Vingadora guarda o poder',J(Q,"fichaAberta().armas.length")==n+1 and w.get('mk')=='m_esp_sagrada' and len(J(Q,"danosContraDaArma(fichaAberta().armas.slice(-1)[0])"))==2,w)
     # ---- a regra: tipo de dano é sempre uma escolha, em qualquer criação
     r=J(P,"""(()=>{const livres=[];for(const t in TIPOS){criacaoAberta=criacaoNova(t);if(t==='mon')Object.assign(criacaoAberta,{ac:['atk','sv'].map(k=>({n:'x',k,atk:k==='atk'?'auto':'',a:'for'})),cov:[{n:'x',k:'sv'}],fases:[{n:'f'}]});if(t==='esp')criacaoAberta.nat=[{n:'x',dado:'1d4',tipo:'cortante',attr:'auto'}];desenhaEditorDeCriacao();document.querySelectorAll('#modalroot input,#modalroot textarea').forEach(i=>{const c=i.dataset.hbl||i.dataset.hb||i.id;if(/(^|\\.|-)(td2?|tipo2?|contT)$/.test(c))livres.push(t+':'+c)})}criacaoAberta=null;fechaJanela();return livres})()""")
     ok('nenhum editor deixa o tipo de dano em texto livre',r==[],r)

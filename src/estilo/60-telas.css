@@ -226,3 +226,5 @@ body:has(#v-sessao.mapaAberto:not([hidden])){padding-bottom:8px}
   #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mpstage{margin-top:8px}
   #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 84px);min-height:0}
 }
+.iecon{display:grid;grid-template-columns:84px minmax(0,1fr) auto minmax(0,1.2fr) auto;align-items:center;gap:8px;margin-bottom:8px}
+@media (max-width:560px){.iecon{grid-template-columns:84px minmax(0,1fr) auto}.iecon>span{order:4;padding-left:4px}.iecon>select:last-of-type{order:5;grid-column:2/-1}.iecon>.x{order:3}}

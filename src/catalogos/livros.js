@@ -114,6 +114,7 @@ const ITM={
  esp_vorpal:{n:'Espada Vorpal',rar:L,sint:1,arma:3,r:'+3; ignora resistência a cortante e um 20 natural pode decapitar.'},
  esp_afiada:{n:'Espada Afiada',rar:MR,sint:1,arma:0,r:'Máximo de dano contra objetos; 20 natural causa +4d6 e pode decepar.'},
  esp_vida:{n:'Ladra de Vidas',rar:RA,sint:1,arma:0,r:'20 natural contra não constructo/morto-vivo: +3d6 necrótico e PV temporários.'},
+ esp_solar:{n:'Lâmina Solar',rar:RA,sint:1,arma:2,fixa:{base:'Espada longa',tipo:'radiante',flag:'f',profComo:'Espada curta'},r:'Punho sem lâmina: com uma ação bônus, surge (ou some) uma lâmina de luz do sol. Funciona como espada longa com acuidade, +2 no ataque e no dano, causa dano radiante e +1d8 radiante contra mortos-vivos. Acesa, ilumina 4,5 m e deixa mais 4,5 m em penumbra. Serve para quem é proficiente com espada longa ou curta.'},
  esp_ferimento:{n:'Espada do Ferimento',rar:RA,sint:1,arma:0,r:'Ferimentos que causam 1d4 necrótico por turno até serem tratados.'},
  esp_lepre:{n:'Defensora',rar:L,sint:1,arma:3,r:'+3; transfere parte do bônus para a CA no seu turno.'},
  esp_sagrada:{n:'Vingadora Sagrada',rar:L,sint:1,arma:3,r:'+3; +2d10 radiante contra corruptores e mortos-vivos e aura de proteção (paladino).'},

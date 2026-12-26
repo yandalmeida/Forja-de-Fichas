@@ -401,7 +401,7 @@ function profArma(ficha, contas, w) {
   const treino = (contas && contas.tr) || treinoDe(ficha),
     base = armaBase(w);
   if (!base) return true;
-  if (treino.armas.has(base)) return true;
+  if (treino.armas.has(base) || treino.armas.has(w.profComo)) return true; // profComo: a Lâmina Solar aceita quem usa espada curta
   const simples = PROFS.SIMPLES
     ? PROFS.SIMPLES.includes(base)
     : [

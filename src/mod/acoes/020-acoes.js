@@ -530,38 +530,6 @@ Object.assign(act, {
       mudo: true
     });
   },
-  mwok(b) {
-    const k = b.dataset.k,
-      doCatalogo = TALENTOS_E_ITENS.I[k],
-      arma = ARMAS_DND[+$('#mw-b').value];
-    fechaJanela();
-    mudaFicha(ficha => {
-      const nome = doCatalogo.arma ? `${arma[0]} +${doCatalogo.arma}` : `${doCatalogo.n} (${arma[0]})`;
-      if (doCatalogo.dano || doCatalogo.cargas || doCatalogo.cd) {
-        adicionaItem(ficha, k);
-        ficha.itens[ficha.itens.length - 1].n = nome;
-      }
-      ficha.armas.push({
-        base: arma[0],
-        props: propriedadesDaArma(arma[0]),
-        nome: nome,
-        dado: arma[1],
-        tipo: arma[2],
-        flag: arma[3],
-        prof: true,
-        bonus: +doCatalogo.arma || 0,
-        bdano: +doCatalogo.arma || 0,
-        attr: 'auto',
-        kg: PESO_DA_ARMA[arma[0]] || 0,
-        ativa: true,
-        fx: doCatalogo.fx || null,
-        sintReq: !!doCatalogo.sint,
-        sint: false,
-        obs: doCatalogo.arma ? '' : String(doCatalogo.r || '')
-      });
-    });
-    mostraRolagem({ label: 'Arma mágica', total: '✓', det: 'Adicionada ao inventário como arma ativa (aparece em Combate).' });
-  },
   maok(b) {
     const k = b.dataset.k,
       doCatalogo = TALENTOS_E_ITENS.I[k],

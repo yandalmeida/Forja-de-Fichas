@@ -112,6 +112,8 @@ for (const a of [
   'livroconto',
   'abjurar',
   'acendearma',
+  'contraarma',
+  'mwok',
   'fimarmamagica',
   'fimpocao',
   'fimmutagenico',

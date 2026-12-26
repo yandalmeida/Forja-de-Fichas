@@ -159,7 +159,7 @@ function poeItensNaLoja(lista) {
     let pr = PRECO_EQUIPAMENTO[chave];
     if (pr == null && doCatalogo.preco != null) pr = +doCatalogo.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
     if (pr == null) pr = rar ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
-    const base = EH_ARMADURA_ANTIGA.test(chave) ? 'a' : doCatalogo.arma !== undefined ? 'w' : EH_ESCUDO_ANTIGO.test(chave) ? '' : '';
+    const base = EH_ARMADURA_ANTIGA.test(chave) ? 'a' : doCatalogo.arma !== undefined && !doCatalogo.fixa ? 'w' : EH_ESCUDO_ANTIGO.test(chave) ? '' : '';
     lista.push({
       id: 'i' + chave,
       kind: 'i',

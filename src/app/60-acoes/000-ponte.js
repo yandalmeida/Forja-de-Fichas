@@ -69,7 +69,6 @@ for (const a of [
   'mpregua',
   'mpsaque',
   'mptp',
-  'mwok',
   'natkok',
   'novtenta',
   'ofmovernovo',

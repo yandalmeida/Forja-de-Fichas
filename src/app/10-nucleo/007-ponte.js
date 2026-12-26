@@ -46,6 +46,8 @@ for (const a of [
   'gtoggle',
   'hbdel',
   'iebadd',
+  'iecadd',
+  'iecrm',
   'iebrm',
   'iefecha',
   'iemag',
