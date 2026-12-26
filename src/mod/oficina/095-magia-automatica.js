@@ -1,5 +1,5 @@
 /* ---------- Magia da Oficina no combate automático ----------
-   Alcance, área, tempo e duração são escolhas, para a mira abrir no mapa e os efeitos acabarem na hora. Ao salvar, magiaPronta escreve
+   Alcance, área, tempo e duração são escolhas, para a mira abrir no mapa e os efeitos acabarem na hora. Ao salvar, magiaComAlcanceEArea escreve
    `al` (o texto do alcance) e `ar` (a área, lida por areaDaDefesa em mod/ficha/160).
    Campos: alT ('pessoal', 'toque', 'dist', 'vista', 'ilim') · alM metros · arF/arM/arW área. */
 const TEMPOS_DE_MAGIA = ['Ação', 'Ação bônus', 'Reação', '1 minuto', '10 minutos', '1 hora'];
@@ -23,7 +23,7 @@ const areaDosCampos = magia => {
   const largura = ['linha', 'muralha'].includes(magia.arF) ? numeroDoCampo(magia.arW) : 0;
   return { f: magia.arF, m: metros, ...(largura ? { w: largura } : {}) };
 };
-function magiaPronta(magia) {
+function magiaComAlcanceEArea(magia) {
   const ar = areaDosCampos(magia);
   const alcance = magia.alT === 'dist' ? metrosEscritos(numeroDoCampo(magia.alM)) : (ALCANCES_DE_MAGIA.find(([k]) => k === magia.alT) || ['', 'Pessoal'])[1];
   const area = ar ? areaDaDefesa(ar).lab : '';

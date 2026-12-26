@@ -40,7 +40,7 @@ const campoEscolhe = (caminho, rotulo, opcoes, atual) =>
 const campoEscreve = (caminho, rotulo, valor, exemplo, extra = '') =>
   `<div><label>${rotulo}</label><input data-hbl="${caminho}" value="${esc(valor ?? '')}" placeholder="${exemplo}" aria-label="${rotulo}"${extra}></div>`;
 const NUMERICO = ' inputmode="decimal"';
-const escolhaDeAtributo = vazio => [...(vazio ? [['', vazio]] : []), ...ATRIBUTOS.map(a => [a, NOME_DO_ATRIBUTO[a]])];
+const opcoesDeAtributo = vazio => [...(vazio ? [['', vazio]] : []), ...ATRIBUTOS.map(a => [a, NOME_DO_ATRIBUTO[a]])];
 const chipsDaAcao = (caminho, opcoes, atuais) =>
   `<div class="chips" role="group">${opcoes
     .map(([valor, nome]) => {
@@ -61,7 +61,7 @@ const camposDoDanoHTML = (campo, acao, sufixo = '', rotulo = 'Dano') =>
   campoEscreve(campo('dano' + sufixo), rotulo, acao['dano' + sufixo], '2d6+mod') +
   `<div><label>Tipo${sufixo ? ' do extra' : ' de dano'}</label><select data-hbl="${campo('td' + sufixo)}" aria-label="Tipo de dano">${opcoesDeTipoDeDano(acao['td' + sufixo])}</select></div>`;
 const camposDaSalvaguardaHTML = (campo, acao, vazio) =>
-  campoEscolhe(campo('sv'), vazio ? 'Salvaguarda ao acertar' : 'Salvaguarda de', escolhaDeAtributo(vazio), acao.sv) +
+  campoEscolhe(campo('sv'), vazio ? 'Salvaguarda ao acertar' : 'Salvaguarda de', opcoesDeAtributo(vazio), acao.sv) +
   (acao.sv || !vazio ? campoEscreve(campo('cd'), 'CD', acao.cd, String(cdSugerida(criacaoAberta, acao)), NUMERICO) : '');
 
 /* condições e outros efeitos no alvo */
@@ -103,7 +103,7 @@ const camposDoJeito = {
       acao.atk === 'auto' || acao.atk == null || acao.atk === '' ? 'auto' : 'fixo'
     ) +
     (acao.atk && acao.atk !== 'auto' ? campoEscreve(campo('atk'), 'Bônus', acao.atk === 'fixo' ? '' : acao.atk, '7', ' type="number"') : '') +
-    campoEscolhe(campo('a'), 'Atributo', escolhaDeAtributo(), acao.a || 'for') +
+    campoEscolhe(campo('a'), 'Atributo', opcoesDeAtributo(), acao.a || 'for') +
     campoEscolhe(
       campo('alT'),
       'Alcance',

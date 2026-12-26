@@ -205,7 +205,7 @@ Object.assign(act, {
     if (criacao.tipo === 'mag') {
       const falta = faltaNaMagia(criacao); // mod/oficina/095
       if (falta.length) return err('Para funcionar no combate automático, falta ' + comVirgulas(falta) + '.');
-      Object.assign(criacao, magiaPronta(criacao));
+      Object.assign(criacao, magiaComAlcanceEArea(criacao));
       const o = MAGIAS_DND.porNome[criacao.nome.trim().toLowerCase()];
       if (o && !(o.pk === 'hb' && CRIACOES[criacao.id] && CRIACOES[criacao.id].nome.trim().toLowerCase() === criacao.nome.trim().toLowerCase()))
         return err('Já existe uma magia com esse nome.');

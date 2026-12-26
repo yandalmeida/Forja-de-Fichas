@@ -60,6 +60,9 @@ function usadosAgora(no, sai) {
 }
 
 const publicados = modulosPublicados();
+/* Dois módulos com o mesmo nome: vale o que carregar por último, e a função do outro some. Foi assim que a magia da Oficina
+   apagou a conta de "magia pronta" da mesa (26/12/2026). */
+const moduloDoNome = new Map();
 for (const modulo of modulos().filter(m => m.temPonte)) {
   const pedacos = publicados.filter(p => p.de === modulo.nome);
   if (!pedacos.length) pedacos.push(publicados.find(p => p.nome === modulo.nome));
@@ -111,6 +114,10 @@ for (const modulo of modulos().filter(m => m.temPonte)) {
       if (alvo && alvo.tipo !== 'let') erros.push(`${p.nome}: troca ${identifier.name}, que não é let (linha ${p.cod.slice(0, identifier.start).split('\n').length})`);
     }
   });
+  for (const nome of dono.keys()) {
+    if (moduloDoNome.has(nome)) erros.push(`${modulo.nome}: ${nome} também existe no módulo ${moduloDoNome.get(nome)}: dê outro nome a um deles`);
+    moduloDoNome.set(nome, modulo.nome);
+  }
   for (const nome of dono.keys())
     if (funcoesDaBase.has(nome)) erros.push(`${modulo.nome}: ${nome} já é uma função da base (${funcoesDaBase.get(nome)}): dê outro nome`);
   console.log(`${modulo.nome}: ${lidos.length} pedaço(s), ${dono.size} nomes no window`);
