@@ -120,6 +120,7 @@ const NOME_DOS_PACOTES = {
   psa: 'Plane Shift: Amonkhet',
   psa14: 'Plane Shift: Amonkhet',
   psx: 'Plane Shift: Ixalan',
+  psx14: 'Plane Shift: Ixalan',
   crm: 'Pistoleiro (homebrew)',
   crm14: 'Pistoleiro (homebrew)',
   fr24: 'Heróis de Faerûn',
