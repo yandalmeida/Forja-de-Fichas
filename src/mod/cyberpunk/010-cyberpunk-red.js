@@ -1,3 +1,4 @@
+import { inglesDoCp } from 'mod/cpr-ingles'; // a busca de perícias acha pelo nome em inglês
 function cpBaseDaPericia(ficha, k, c) {
   c = c || cpCalcula(ficha);
   const p = cpPericiaDe(k);
@@ -144,7 +145,7 @@ function grupoDePericiasHTML(ficha, contas, cp, g, gn, L) {
           it
             .map(
               ([e, i]) =>
-                `<div class="cpl" data-n="${esc(tiraAcentos(pericia[1] + ' ' + e.d))}">` +
+                `<div class="cpl" data-n="${esc(tiraAcentos(pericia[1] + ' ' + inglesDoCp(pericia[1]) + ' ' + e.d))}">` +
                 `<button class="cpn" data-a="cpRola" data-k="#${i}">${esc(pericia[1])}</button>` +
                 cpCampoHTML('perE.' + i + '.d', e.d, { ph: 'Qual?', lab: 'Qual ' + pericia[1] }) +
                 cpCampoHTML('perE.' + i + '.nv', e.nv, { n: 1, lab: 'Nível' }) +
@@ -159,7 +160,7 @@ function grupoDePericiasHTML(ficha, contas, cp, g, gn, L) {
       const nv = +cp.per[chave] || 0,
         cu = cpCustoDaPericia(nv + 1, pericia[4]);
       return (
-        `<div class="cpl" data-n="${esc(tiraAcentos(pericia[1]))}">` +
+        `<div class="cpl" data-n="${esc(tiraAcentos(pericia[1] + ' ' + inglesDoCp(pericia[1])))}">` +
         `<button class="cpn" data-a="cpRola" data-k="${chave}" title="${esc(pericia[6])}">${esc(pericia[1])} ` +
         `<small class="mute">${pericia[3].toUpperCase()}${pericia[4] ? ' ×2' : ''}</small>` +
         (buscaDePericias.desc ? `<small class="cpdx">${esc(pericia[6])}</small>` : '') +

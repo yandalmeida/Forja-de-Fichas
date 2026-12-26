@@ -1,3 +1,4 @@
+import { inglesDoCp, inglesNaTelaCp } from 'mod/cpr-ingles'; // nomes do livro em inglês, para a busca e embaixo do título
 /* ================= DATA POOL: a consulta do Cyberpunk RED =================
    No D&D a consulta é o Tomo das Brasas (estante de livros); no SW5e, o Holocron. No Cyberpunk ela é o Data Pool, a rede
    pública de informação de Night City: um terminal com chiado de monitor velho, diretórios em vez de capítulos e cada verbete
@@ -447,7 +448,7 @@ function filtrados() {
     e =>
       (!filtroDaConsulta.c || e.c === filtroDaConsulta.c) &&
       (!filtroDaConsulta.f || (filtroDaConsulta.f === 'cemk' ? e.src === 'cemk' : e.src !== 'cemk')) &&
-      (!busca || tiraAcentos([e.n, e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(busca))
+      (!busca || tiraAcentos([e.n, inglesDoCp(e.n), e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(busca))
   );
 }
 /* ---------- página de um registro, favoritos e "copiar link" (como no Tomo das Brasas e no Holocron) ----------
@@ -505,6 +506,7 @@ function favoritosHTML() {
 }
 
 function registroHTML(e, aberto) {
+  const ingles = e.src === 'forja' ? '' : inglesNaTelaCp(e.n);
   const campos = (e.fx || []).length ? `<dl>${e.fx.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : '';
   const lista = e.lista ? `<ol>${e.lista.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '';
   const titulo = aberto ? esc(e.n) : `<a class="dp-reg" href="${enderecoDe(e)}">${esc(e.n)}</a>`;
@@ -514,7 +516,8 @@ function registroHTML(e, aberto) {
   return (
     `<article class="card cptv"><div class="dp-barra"><span>${e.reg}</span><span>/${esc(e.c)}</span></div>` +
     `<h3>${titulo}${e.src === 'cemk' ? ' ' + CP_KIT_TAG : ''}${e.src === 'forja' ? ' ' + ETIQUETA_DA_FORJA : ''}` +
-    `</h3>${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}${acoes}</article>`
+    `</h3>${ingles ? `<p class="mute" lang="en" style="font-size:13.5px;margin-top:-4px;margin-bottom:6px"><i>${esc(ingles)}</i></p>` : ''}` +
+    `${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}${acoes}</article>`
   );
 }
 /* registro em destaque: muda uma vez por dia */

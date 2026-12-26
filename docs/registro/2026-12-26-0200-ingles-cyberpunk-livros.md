@@ -1,0 +1,1 @@
+- 26/12 02:00 · conta 5 · Nomes em inglês do Cyberpunk (Data Pool, Mercado, perícias), das subclasses, talentos e antecedentes dos livros oficiais e dos livros de fãs com original conhecido; últimas seis raças conferidas.

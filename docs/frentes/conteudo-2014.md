@@ -33,4 +33,4 @@ característica tem usos. Uma classe por vez, na ordem do wikidot; uma versão n
 - **Mais 15 raças conferidas ✅ (26/12, conta 5):** harengon, fada, tortle, sátiro, minotauro, kalashtar, forjado bélico, loxodonte, híbrido simic, vedalken, leonino,
   locathah, grung, verdan e plasmoide. Mudaram: tortle, sátiro e minotauro (versão de 2024 separada, campos `de24` e `t14` em `RACAS`, conteudo.js) e o cuspe
   ácido do híbrido simic (usos = CON por descanso longo; dano cresce no 11º e 17º). As outras já batiam.
-- **Falta abrir a página de:** owlin, kender, autognomo, giff, hadozee e thri-kreen.
+- **Últimas seis ✅ (26/12):** owlin, kender, autognomo, giff, hadozee (planar corrigido) e thri-kreen. Todas as raças da lista do wikidot foram conferidas.

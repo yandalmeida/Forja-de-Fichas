@@ -48,6 +48,18 @@ with sync_playwright() as p:
     ok('Toda raça tem o nome original em inglês (src/mod/ingles/011-racas.js)',r==[],r)
     r=json.loads(g.evaluate("()=>modulo('ingles').then(M=>JSON.stringify([M.emInglesDe('especie','twi_lek'),M.emInglesDe('especie','flesh_raider'),M.emInglesDe('caracteristica','Couro Grosso')]))"))
     ok('SW5e: espécies e traços com o nome original',r[0]=="Twi'lek" and r[1]=='Flesh Raider' and bool(r[2]),r)
+    # subclasses, talentos e antecedentes (013): a chave traz o livro (xge_), a edição (14, 24) ou os dois
+    r=json.loads(g.evaluate("""()=>modulo('ingles').then(M=>JSON.stringify([['subclasse','barbaro/xge14_arauto'],['subclasse','guerreiro/xge_cavaleiro'],['subclasse','guerreiro/phb14_cavaleiro'],['subclasse','clerigo/rv24_sepultura24'],
+        ['subclasse','paladino/tdr14_mar'],['subclasse','clerigo/na_mente'],['talento','alerta14'],['talento','x_prodigio_14'],['talento','fr_harpista'],['antecedente','mythal'],['antecedente','acolito']].map(([t,k])=>M.emInglesDe(t,k))))"""))
+    ok('Subclasse, talento e antecedente: o nome certo em cada versão do livro',r==['Storm Herald','Cavalier','Eldritch Knight','Grave','Oath of the Open Sea','','Alert','Prodigy','Harper Agent','Mythalkeeper','Acolyte'],r)
+    for q,c,ida,ed in [('oath of the open sea','subclasses','paladino.','14'),('gloom stalker','subclasses','patrulheiro.','24'),('elven accuracy','talentos','x_precisao_elfica','14'),('flaming fist mercenary','antecedentes','punho','24')]:
+        r=tomo(q,ed);ok(f'Tomo: "{q}" acha {c}',any(x[0]==c and x[1].startswith(ida) for x in r),r)
+    # nenhum livro oficial fica sem nome em inglês, fora os que não tiveram o original confirmado
+    semNome=json.loads(g.evaluate("""()=>modulo('ingles').then(M=>window.__ev("(E=>JSON.stringify([...Object.entries(REGRAS_DND.SUB).flatMap(([c,S])=>Object.entries(S).map(([k,x])=>['subclasse',c+'/'+k,x.pk])),...Object.entries(TALENTOS_E_ITENS.T).map(([k,x])=>['talento',k,x.pk]),...Object.entries({...PHB_2014.BGS,...ANTECEDENTES}).map(([k,x])=>['antecedente',k,x.pk])].filter(([t,k])=>!E(t,k))))")(M.emInglesDe))"""))
+    CONFIRMAR={'barbaro/ww24_elementos','paladino/ww24_sagrado','druida/dd24_enxame','guerreiro/dd24_pesar','d_besta','d_besta_14','d_bentico','d_bentico_14','punho_exilado','devedor_guilda','buscador_pacto','devoto_vampiro','sobrevivente_vampiro','afinador','mente_fabricada','passageiro_mutante','fugitivo_reconstruido'}
+    FAS=('na','nj','xm','pi','cd','ee2','cz','sc','br','ar','yan','tb','md','hb','sw5e')
+    r=[x for x in semNome if x[1] not in CONFIRMAR and not str(x[2] or '').startswith(FAS)]
+    ok('Subclasses, talentos e antecedentes oficiais têm o nome em inglês (src/mod/ingles/013)',r==[],r[:20])
     r=tomo('wizard');ok('Tomo: mostra o nome em inglês sem os apelidos',bool(r) and r[0][2].split(' / ')[0]=='Wizard',r)
     ok('Tomo: a busca em português continua igual',(tomo('mago') or [[0,0]])[0][1]=='mago',tomo('mago'))
     # ---------- ficha de exemplo ----------
@@ -107,5 +119,14 @@ with sync_playwright() as p:
     else: ok('Holocron: abre a busca',False,E("location.hash+' '+view"))
     g.evaluate("()=>window.__ev(`poeModo('dnd')`)");W(500)
     ok('Tokens genéricos: o nome do desenho em inglês entra na busca',E("TOKENS_GENERICOS.some(x=>x[1]==='Cavalo'&&x[2]==='horse-head')"))
+    # ---------- Cyberpunk RED (mod/cpr-ingles) ----------
+    E("poeModo('cpr');location.hash='#tomo';abreRota()");W(1500)
+    pool=lambda q: json.loads(g.evaluate("q=>window.__ev(\"modulo('cpr-datapool')\").then(M=>{M.filtroDaConsulta.q=q;M.filtroDaConsulta.c='';M.cpTomo();return JSON.stringify([...document.querySelectorAll('.cptv')].map(a=>[a.querySelector('h3').textContent.trim(),(a.querySelector('[lang=en]')||{}).textContent||'']))})",q))
+    for q,n in [('mantis blades','Lâminas Louva-a-Deus'),('subdermal armor','Armadura Subdérmica'),('melee weapon','Armas Brancas'),('combat awareness','Solo'),('whiplash','Chicote Cervical'),('cripple movement','Prejudicar Movimento'),('nomad leathers','Jaqueta · Couro nômade')]:
+        r=pool(q);ok(f'Data Pool: "{q}" acha {n}',any(x[0].startswith(n) for x in r),r[:6])
+    r=pool('armadura subdermica');ok('Data Pool: o nome em inglês aparece embaixo do título',any(x==['Armadura Subdérmica','Subdermal Armor'] for x in r),r[:4])
+    r=[x for x in pool('sandevistan') if x[0]=='Sandevistan'];ok('Data Pool: não repete o nome quando é igual nas duas línguas',bool(r) and r[0][1]=='',r)
+    r=json.loads(g.evaluate("()=>modulo('cpr-ingles').then(M=>JSON.stringify([M.inglesDoCp('Olfato Aprimorado (chip)'),M.inglesNaTelaCp('Nômade'),M.inglesDoCp('Nômade'),M.inglesDoCp('coisa da Oficina')]))"))
+    ok('Cyberpunk: parênteses, papel com habilidade e nome desconhecido',r==['Olfactory Boost','Nomad','Nomad + Moto',''],r)
     ok('Sem erros na página',not erros,erros)
     print(F);sys.exit(1 if F[1] else 0)

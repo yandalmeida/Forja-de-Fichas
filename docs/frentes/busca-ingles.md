@@ -19,7 +19,7 @@ uma linha "nome no site=nome oficial" (só conteúdo oficial; homebrew e Warcraf
 (`caracteristicasEmIngles`: "rage" acha o Bárbaro); as regras ganham o nome da condição ("grappled"). Na ficha, a busca de características
 compara o nome em negrito de cada linha.
 
-Falta: homebrew, Warcraft e livros de fãs (sem nome oficial em inglês); características novas precisam de uma linha em 030.
+Características novas precisam de uma linha em 030.
 
 **Regra (26/12, dono):** conteúdo novo entra com o nome em português e o original em inglês, inclusive o de livros de fãs (CLAUDE.md, "Onde fica cada coisa").
 
@@ -40,10 +40,20 @@ Magias da ficha, Holocron e raças (26/12, conta 2):
 SW5e, GERADO por `ferramentas/sw5e/gera.py`). O teste falha se uma raça ficar sem nome. Sem nome de propósito: Meio-Dragão (homebrew) e 20 traços cujo
 original não foi confirmado: Magia do Fogo Frio, Imitador Encantador, Marrada, Instintos de Andarilho, Magia Interior, Pisão de Guerra, Investida da Montanha,
 Couro do Inverno, Vigor Amani, Favor dos Loa, Sombras da Noite, Vida Breve, Caminhos do Povo do Mar (3), Criar Nulos, Corpo Esguio, Tribo, Nascido no Gelo, Herança Élfica.
-Não medidos ainda: Cyberpunk e livros de fãs.
+
 Inventário, loja, Warcraft e Lorwyn (26/12, conta 2):
 - Inventário e loja: `nomeEmInglesNoInventario(ingles, nome)` (10-nucleo/050) põe o nome em inglês embaixo de itens, armaduras e armas, no mesmo
   visual das magias; a loja passou a usar o mesmo.
 - Lorwyn (Lorwyn: First Light): Faerie (Lorwyn e Shadowmoor) e Lorwyn Changeling em `ESPECIES_SO_DA_BUSCA`; Boggart, Flamekin e Rimekin já têm o mesmo nome.
 - Warcraft: só os traços que são habilidades raciais conhecidas do jogo (War Stomp, Shadowmeld, Will of the Forsaken, Darkflight...). O PDF do livro
   (164 MB no Drive) não abre pelo conector; os outros traços (Vigor Amani, Cura Troll, Frenesi Sangrento, Asas Planadoras...) esperam o texto do livro.
+
+**Cyberpunk, livros oficiais e de fãs (26/12, conta 5):**
+- Cyberpunk: `src/mod/cpr-ingles/010-nomes.js` ("nome no site=nome do livro"; `inglesDoCp` para buscar, `inglesNaTelaCp` para mostrar). Usado no Data Pool
+  (busca e embaixo do título), no Mercado Noturno e na busca de perícias da ficha.
+- D&D: `src/mod/ingles/013-subclasses-talentos-antecedentes.js`. `nomesDaChave` (020) tira a marca do livro e da edição (`xge14_arauto`, `alerta14`): antes disso
+  as subclasses de Xanathar, Tasha e do livro de 2014 não eram achadas em inglês. O teste falha se um livro oficial ganhar conteúdo sem nome.
+- **Sem original confirmado** (a lista `CONFIRMAR` do teste): 2 subclasses do Warcraft, 2 do D&D Beyond Drops, 2 dons de Ravenloft, 9 antecedentes, 14 itens do Warcraft,
+  no Cyberpunk 4 quickhacks (Atrair, Lentidão, Marionete, Ejetar Chip) e os itens de reconstrução do kit, e as características de algumas subclasses.
+- **Livros de fãs sem nome** (não se sabe o original, ou nasceram em português): Novos Arquétipos, Cozinheiro, Ninja, Xamã, Pirata, Cavaleiro do Dragão, Espadachim
+  Espiritual, Acadêmico, Bruxa-Rainha, Aranha, Wuju, Alquimista, Poções Mágicas, Meio-Dragão e os talentos do Tomo de Batalha.

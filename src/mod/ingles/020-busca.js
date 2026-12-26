@@ -42,27 +42,43 @@ function especiesEmIngles() {
   for (const [chave, nome] of Object.entries(doLivro)) nomes[chave] = [nome, ...(apelidos[chave] || []).filter(x => x !== nome.toLowerCase())];
   return nomes;
 }
+const umNomePorChave = tabela => Object.fromEntries(Object.entries(tabela).map(([chave, nome]) => [chave, [nome]]));
 function indiceEmIngles() {
   const talentos = juntaPorChave(Object.entries(PI_TALENTO));
   // os talentos de 2014 têm chave própria (taverna14...), com o mesmo nome em inglês
   for (const [de2024, de2014] of Object.entries(PI_T14)) if (talentos[de2024]) talentos[de2014] = talentos[de2024];
   const subclasses = {};
   for (const [classe, texto] of Object.entries(PI_SUB)) Object.assign(subclasses, juntaPorChave(paresDoTexto(texto), classe + '/'));
+  const doLivro = texto => umNomePorChave(nomesPorLinha(texto));
   return {
     classe: juntaPorChave(Object.entries(CLASSES_NO_PDF)),
-    subclasse: subclasses,
+    subclasse: { ...subclasses, ...doLivro(SUBCLASSES_EM_INGLES) },
     especie: especiesEmIngles(),
-    antecedente: juntaPorChave(paresDoTexto(PI_ANTECEDENTE)),
-    talento: talentos
+    antecedente: { ...juntaPorChave(paresDoTexto(PI_ANTECEDENTE)), ...doLivro(ANTECEDENTES_EM_INGLES) },
+    talento: { ...talentos, ...doLivro(TALENTOS_EM_INGLES) }
   };
 }
 let INDICE_EM_INGLES = null;
 /* as tabelas do leitor de PDF são em minúsculas; quem já vem com maiúscula (011, 012) fica como está: "Mark of Storm" */
 const maiusculas = nome => (nome !== nome.toLowerCase() ? nome : nome.replace(/(^|[\s-])([a-z])/g, (_, antes, letra) => antes + letra.toUpperCase()));
+/* livros de fãs cujas subclasses não são as dos livros oficiais, mesmo com chave parecida (na_mente não é a Mente Aberrante) */
+const SEM_NOME_CONFIRMADO = /^(na|nj|xm|pi|cd|ee2|cz|sc|br|ar|yan|dd24|ww24)(14)?_/;
+/* A mesma coisa pode ter várias chaves: a do livro (xge_arauto), a de 2014 (xge14_arauto, alerta14, x_prodigio_14) e a de 2024 (sepultura24).
+   Procura a chave exata e, sem ela, vai tirando essas marcas. */
+function nomesDaChave(tabela, tipo, chave) {
+  if (tabela[chave]) return tabela[chave];
+  if (tipo === 'talento') return tabela[String(chave).replace(/_?14$/, '')] || [];
+  if (tipo !== 'subclasse') return [];
+  const [classe, sub = ''] = String(chave).split('/');
+  if (tabela[classe + '/' + sub.replace(/^([a-z]+)14_/, '$1_')]) return tabela[classe + '/' + sub.replace(/^([a-z]+)14_/, '$1_')];
+  if (SEM_NOME_CONFIRMADO.test(sub)) return [];
+  const semLivro = sub.replace(/^[a-z]{2,4}\d*_/, '');
+  return tabela[classe + '/' + semLivro] || tabela[classe + '/' + semLivro.replace(/24$/, '')] || [];
+}
 /* tipo: classe, subclasse ('classe/sk'), especie, antecedente, talento ou caracteristica (pelo nome). todos: todos os nomes (para buscar); sem ele, o principal */
 function emInglesDe(tipo, chave, todos) {
   if (tipo === 'caracteristica') return nomeDaCaracteristica(chave); // chave = o nome no site (030)
   INDICE_EM_INGLES = INDICE_EM_INGLES || indiceEmIngles();
-  const nomes = (INDICE_EM_INGLES[tipo] || {})[chave] || [];
+  const nomes = nomesDaChave(INDICE_EM_INGLES[tipo] || {}, tipo, chave);
   return todos ? nomes.join(' / ').toLowerCase() : nomes.length ? maiusculas(nomes[0]) : '';
 }

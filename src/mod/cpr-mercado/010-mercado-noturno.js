@@ -1,3 +1,4 @@
+import { inglesDoCp } from 'mod/cpr-ingles'; // a busca acha pelo nome em inglês
 /* ===== Mercado Noturno (ficha de Cyberpunk): catálogo do livro com preços e uma cesta; desconta os eb ou leva de graça =====
    Usa o visual da loja do D&D (classes .loja/.lj-*). Itens: armas (CPR.ARMAS), armaduras (CPR.ARMAD), cyberware (CPR.CYBER, Humanidade rolada
    na compra), granadas (CP_GRANADAS → f.cp.gran), CPR.MERCADO (equipamento, munição, acessórios, moda, drogas, serviços, moradia → texto do equipamento)
@@ -71,7 +72,7 @@ function mercadoItens(f) {
 const mercadoAcha = (f, id) => mercadoItens(f).find(x => x.id === id);
 function mercadoFiltra(f) {
   const q = tiraAcentos(telaDoMercado.q.trim().toLowerCase());
-  return mercadoItens(f).filter(x => (q ? tiraAcentos((x.n + ' ' + x.r).toLowerCase()).includes(q) : x.cat === telaDoMercado.cat));
+  return mercadoItens(f).filter(x => (q ? tiraAcentos((x.n + ' ' + inglesDoCp(x.n) + ' ' + x.r).toLowerCase()).includes(q) : x.cat === telaDoMercado.cat));
 }
 const precoEmEb = v => (+v || 0).toLocaleString('pt-BR') + ' eb';
 function mercadoGradeHTML(f) {
