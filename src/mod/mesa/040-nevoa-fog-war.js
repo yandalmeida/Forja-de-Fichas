@@ -128,7 +128,10 @@ function mapaNevoaSalva() {
     }
     MAPA.fogB = nevoa;
     let resposta;
-    if (MAPA.meta && !MAPA.meta.local) resposta = await SUPABASE.from('sessao_mapa').update({ fog: nevoa, v: now }).eq('sessao', SESSAO.id);
+    const sessao = SESSAO.id;
+    // só a última névoa interessa: a tentativa nova leva a de agora
+    if (MAPA.meta && !MAPA.meta.local)
+      resposta = await insisteNaRede(() => SUPABASE.from('sessao_mapa').update({ fog: MAPA.fogB, v: now }).eq('sessao', sessao));
     else {
       resposta = await SUPABASE.from('sessao_mapa').upsert({
         sessao: SESSAO.id,
@@ -191,9 +194,11 @@ async function trocaImagemDoToken(token, u) {
   MAPA.imgs[token.id] = u || '';
   desenhaMapaTokens();
   mandaParaMesa('dd', { id: token.id, d: token.dados || {}, i1: u || '' });
-  const resposta = await SUPABASE.from('sessao_tokens')
-    .update({ img: u || null })
-    .eq('id', token.id);
+  const resposta = await insisteNaRede(() =>
+    SUPABASE.from('sessao_tokens')
+      .update({ img: MAPA.imgs[token.id] || null })
+      .eq('id', token.id)
+  );
   if (resposta && resposta.error) avisaNaMesa('Não foi possível trocar a imagem: ' + resposta.error.message);
 }
 /* depois de uma gravação minha, ignora por instantes as cópias antigas que ainda chegam do banco */
@@ -275,8 +280,9 @@ async function gravaColunasDoToken(id, cols) {
   desfazerMarca(id, 'c', DESFAZER_DO_MESTRE.com.get(id) || {}, cols);
   guardaComoEstava(id, cols);
   marcaGravacao(id, 'c', cols, true);
+  const agora = () => Object.fromEntries(ks.map(k => [k, gravacoesDe(id).c[k].v]));
   try {
-    return await SUPABASE.from('sessao_tokens').update(cols).eq('id', id);
+    return await insisteNaRede(() => SUPABASE.from('sessao_tokens').update(agora()).eq('id', id));
   } finally {
     gravacaoSolta(id, 'c', ks);
   }
@@ -292,7 +298,7 @@ function mudaDadosDoToken(token, p) {
 }
 /* grava só as chaves mudadas: com a função token_dados no banco, duas pessoas mudando o mesmo token não se apagam. Sem ela, grava o conjunto todo, como antes */
 async function tokenGravaDados(token, patch, extra) {
-  const grava = c => SUPABASE.from('sessao_tokens').update(c).eq('id', token.id),
+  const grava = c => insisteNaRede(() => SUPABASE.from('sessao_tokens').update(c).eq('id', token.id)),
     segundaImagem = extra && extra.i2 !== undefined ? { img2: extra.i2 } : null;
   if (!MAPA.semRpc) {
     const p = {},
@@ -301,7 +307,7 @@ async function tokenGravaDados(token, patch, extra) {
       if (patch[k] === undefined) rm.push(k);
       else p[k] = patch[k];
     }
-    const r = await SUPABASE.rpc('token_dados', { p_id: token.id, p_patch: p, p_tira: rm });
+    const r = await insisteNaRede(() => SUPABASE.rpc('token_dados', { p_id: token.id, p_patch: p, p_tira: rm }));
     if (!r.error) return segundaImagem ? grava(segundaImagem) : r;
     if (!/token_dados|PGRST202|schema cache/i.test((r.error.code || '') + ' ' + (r.error.message || ''))) return r;
     MAPA.semRpc = true;
@@ -905,16 +911,22 @@ async function gravaObjeto(dados) {
   if (!dados.oculto) mandaParaMesa('obj', { o: dados });
   let resposta;
   try {
-    resposta = ex
-      ? await SUPABASE.from('sessao_objs').update({ dados: dados.dados, oculto: !!dados.oculto, atualizado: new Date().toISOString() }).eq('id', dados.id)
-      : await SUPABASE.from('sessao_objs').insert({
-          id: dados.id,
-          sessao: SESSAO.id,
-          tipo: dados.tipo,
-          dono: dados.dono,
-          oculto: !!dados.oculto,
-          dados: dados.dados
-        });
+    resposta = await insisteNaRede(async denovo => {
+      const atual = OBJETOS_DA_MESA.m.get(dados.id);
+      if (denovo && !atual) return { error: null }; // apagado enquanto a internet estava fora
+      const { dados: conteudo, oculto } = (denovo && atual) || dados;
+      const muda = () => SUPABASE.from('sessao_objs').update({ dados: conteudo, oculto: !!oculto, atualizado: new Date().toISOString() }).eq('id', dados.id);
+      if (ex) return muda();
+      const criada = await SUPABASE.from('sessao_objs').insert({
+        id: dados.id,
+        sessao: dados.sessao,
+        tipo: dados.tipo,
+        dono: dados.dono,
+        oculto: !!oculto,
+        dados: conteudo
+      });
+      return denovo && jaEstavaGravado(criada.error) ? muda() : criada;
+    });
   } finally {
     movimentoSolta(dados.id);
   }
@@ -945,7 +957,7 @@ async function apagaObjetos(ids) {
     mandaParaMesa('objdel', { id });
   });
   desenhaObjetos();
-  const r = await SUPABASE.from('sessao_objs').delete().in('id', ids);
+  const r = await insisteNaRede(() => SUPABASE.from('sessao_objs').delete().in('id', ids));
   if (r && r.error) erroNoObjeto(r.error);
 }
 const podeMexerNoObjeto = o => !!(SESSAO && o && (SESSAO.souMestre || o.dono === usuarioLogado.id));
@@ -1069,6 +1081,8 @@ function iniciativaFimResolve() {
   if (av) iniciativaAvanca(1);
 }
 function combateAnuncia() {
+  // a luta já começou (o mestre rolou por todos): o pedido para rolar a iniciativa não vale mais
+  if (iniciativaLigada() && /Role sua iniciativa/.test(elementoDoAviso().textContent)) elementoDoAviso().className = '';
   const md = iniciativaAberta();
   if (OBJETOS_DA_MESA.modoAnt === undefined) {
     OBJETOS_DA_MESA.modoAnt = md;
@@ -1314,20 +1328,20 @@ function pedeParaEncerrar() {
   setTimeout(() => !pediuParaEncerrar() && desenhaIniciativa(), TEMPO_PARA_CONFIRMAR + 50);
 }
 const encerrarCombateHTML = () =>
-  `<div class="iniencerra"><button class="btn" data-a="inifim" data-fim${pediuParaEncerrar() ? ' data-ok="1">Toque de novo para confirmar' : '>⛔ Encerrar combate'}</button></div>`;
+  `<div class="iniencerra${inimigosCairam() ? ' ja' : ''}"><button class="btn" data-a="inifim" data-fim${pediuParaEncerrar() ? ' data-ok="1">Toque de novo para confirmar' : '>⛔ Encerrar combate'}</button></div>`;
 /* o botão principal do momento: próximo turno, começar combate, rolar iniciativa */
 function peDaIniciativaHTML(on, prep, souMestre, mv, entradas, meu, temFicha) {
   return souMestre
     ? on
       ? `<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button>` +
-        `<button class="btn sm pri" data-a="inipasso" data-v="1">Próximo turno ▶</button>`
+        `<button class="btn sm pri" data-a="inipasso" data-v="1">Próximo<span class="frx"> turno</span> ▶</button>`
       : prep
         ? `<button class="btn sm" data-a="inifim">Cancelar</button>` +
           `<button class="btn sm pri" data-a="iniini"${entradas.length ? '' : ' disabled'} title="Começar combate" aria-label="Começar combate">⚔ Começar</button>`
         : (entradas.length ? '<button class="btn sm" data-a="inifim">Limpar</button>' : '') +
           (leResumo() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '')
     : mv
-      ? '<button class="btn sm pri" data-a="inimeufim">Encerrar meu turno ▶</button>'
+      ? '<button class="btn sm pri" data-a="inimeufim">Encerrar<span class="frx"> meu</span> turno ▶</button>'
       : prep && temFicha && !meu
         ? '<button class="btn sm pri" data-a="inimeu">🎲 Rolar minha iniciativa</button>'
         : '';

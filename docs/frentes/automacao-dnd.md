@@ -370,3 +370,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   que saíram dela: o painel já aberto oferece começar a luta (164); "Monstros iguais agem na mesma vez" aparece no cartão do encontro (168, mesma regra `grp` dos ajustes; sem ela o ataque em grupo
   não aparece); o guia da mesa nova sai da frente (118); alvo que cai ou some é desmarcado e o fim da luta limpa os alvos (`cuidaDosAlvosMarcados`, 055); aviso de reação com o nome da arma do monstro
   (092); vida atualizada e aviso de 0 PV no descanso (174); inconsciente não vê botões de ataque (055 e 170).
+- **Sessão no celular com internet ruim (conta 4, 26/12):** `mod/mesa/038`: toda gravação da mesa passa por `insisteNaRede` (ou `insereInsistindo`, para linha nova) e é repetida até conseguir, com o
+  valor de agora; `#redeAviso` diz quantas mudanças faltam, e `redeVoltou` busca o que se perdeu. **Gravação nova na mesa usa essas funções**, nunca `await SUPABASE...insert/update` solto. No celular,
+  mirar uma área leva a caixa para o pé e enquadra a área (`enquadraAreaNaGaveta`, 045); a aba aberta volta depois de recarregar (010); "Encerrar combate" aparece quando não sobra inimigo de pé (169).
+  Teste: `testes/sessao_no_celular.py` (toque, atraso de até 1,5 s; `FOTOS=1` guarda as telas). O `banco_falso.js` ganhou `__cai` (sem internet), `__perde` (resposta perdida) e `__unico`.

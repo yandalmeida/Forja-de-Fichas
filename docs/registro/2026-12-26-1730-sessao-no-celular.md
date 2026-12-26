@@ -1,0 +1,1 @@
+Sessão inteira no celular com internet lenta e caindo (`testes/sessao_no_celular.py`): gravações da mesa insistem até salvar (`mod/mesa/038`), mira de área no pé da tela, aba lembrada ao recarregar. Sem mudança no banco.

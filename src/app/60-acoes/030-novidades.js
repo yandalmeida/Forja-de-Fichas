@@ -171,12 +171,14 @@ async function tokenApagar(ids) {
   const lista = ids.map(id => MAPA.toks.get(id)).filter(t => t && podeMexerNoToken(t));
   if (!lista.length) return;
   const back = lista.map(t => ({ ...t, img: MAPA.imgs[t.id] || null, img2: MAPA.imgs2[t.id] || null }));
-  const resposta = await SUPABASE.from('sessao_tokens')
-    .delete()
-    .in(
-      'id',
-      lista.map(t => t.id)
-    );
+  const resposta = await insisteNaRede(() =>
+    SUPABASE.from('sessao_tokens')
+      .delete()
+      .in(
+        'id',
+        lista.map(t => t.id)
+      )
+  );
   if (resposta && resposta.error) {
     avisaNaMesa('Não foi possível remover: ' + resposta.error.message);
     return;

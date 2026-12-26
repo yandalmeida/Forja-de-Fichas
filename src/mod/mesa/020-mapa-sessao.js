@@ -370,7 +370,9 @@ async function mapaSub() {
     ch.subscribe(st => {
       if (MAPA.ch === ch) {
         if (st !== 'SUBSCRIBED') OBJETOS_DA_MESA.full = 0;
+        else if (MAPA.rt === false && MAPA.rtJa) redeVoltou(); // o canal caiu e voltou: busca o que passou nesse meio-tempo (038)
         MAPA.rt = st === 'SUBSCRIBED';
+        MAPA.rtJa = MAPA.rtJa || MAPA.rt;
         if (MAPA.rt) {
           if (TV) mandaParaMesa('tv?', {});
           avisaMinhaVersao();

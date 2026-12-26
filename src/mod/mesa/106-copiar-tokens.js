@@ -80,7 +80,7 @@ async function poeCopias(moldes, dx, dy, verbo) {
     encaixaNaGrade(linha);
     return linha;
   });
-  const { error } = await SUPABASE.from('sessao_tokens').insert(linhas);
+  const { error } = await insereInsistindo('sessao_tokens', linhas);
   if (error) {
     avisaNaMesa('Não foi possível colar: ' + error.message);
     return;

@@ -49,6 +49,7 @@ function comecaArea(opcoes) {
   desenhaMapaObjetos();
   const el = $('#mapa');
   if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  enquadraAreaNaGaveta(); // mod/mesa/045
   return true;
 }
 function posicionaArea(ponto) {
@@ -196,6 +197,7 @@ function areaCaixaHTML() {
 }
 function devolveArea(A, cancel) {
   if (!A || !A.volta) return;
+  voltaVistaDaArea(A);
   if (A.volta.ini) {
     MAPA.iniAb = true;
     desenhaIniciativa();

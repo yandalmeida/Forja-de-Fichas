@@ -24,7 +24,7 @@ async function novoToken(dadosDoToken, indice) {
     encaixaNaGrade(token);
     rows.push(token);
   }
-  const resposta = await SUPABASE.from('sessao_tokens').insert(rows);
+  const resposta = await insereInsistindo('sessao_tokens', rows);
   if (resposta && resposta.error) {
     if (/dados/i.test(resposta.error.message || '')) {
       MAPA.v2 = false;
@@ -902,14 +902,15 @@ async function chatEnvia(txt, para) {
     .slice(0, 1000);
   if (!txt || !SESSAO || mesaChatDesligado) return;
   const mf = (membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
-  const resposta = await SUPABASE.from('sessao_chat').insert({
+  const recado = {
     sessao: SESSAO.id,
     user_id: usuarioLogado.id,
     nick: meuApelido(),
     personagem: (fichas[mf] && fichas[mf].nome) || '',
     texto: txt,
     ...(para ? { para } : {})
-  });
+  };
+  const resposta = await insisteNaRede(() => SUPABASE.from('sessao_chat').insert(recado));
   if (resposta && resposta.error) {
     if (para) {
       avisaNaMesa(

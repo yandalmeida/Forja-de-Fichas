@@ -97,3 +97,4 @@ html:not(.dicas) .dica{display:none!important}
 .menuBotao button:hover,.menuBotao button[aria-current]{background:var(--panel2)}
 .menuBotao button:disabled{opacity:.5}
 @keyframes menuAbre{from{opacity:0;transform:translateY(-6px)}}
+@media (max-width:600px){.rst th{white-space:nowrap;letter-spacing:-.02em}.rst :is(th,td){padding-left:4px;padding-right:4px}}

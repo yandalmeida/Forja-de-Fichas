@@ -7,6 +7,11 @@ const FIM_DO_COMBATE = { cid: '' };
 const jogadoresComFicha = () => membrosDaMesa.filter(m => m.user_id !== SESSAO.mestre && m.ficha_id);
 const nomeDoJogador = m => (m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador';
 const inimigosCaidos = () => [...MAPA.toks.values()].filter(t => !t.membro && +(t.dados || {}).max > 0 && +t.dados.hp <= 0 && ladoDe(t) !== 'ali');
+/* não sobrou inimigo de pé: no celular, "Encerrar combate" deixa de ficar atrás de "Mais" (iniciativaHTML, 040) */
+function inimigosCairam() {
+  const inimigos = [...MAPA.toks.values()].filter(t => !t.membro && ladoDe(t) !== 'ali' && ladoDe(t) !== 'neu' && entradaDoToken(t));
+  return inimigos.length > 0 && inimigos.every(semVida);
+}
 /* uma vez por combate: as escolhas ficam enquanto a janela abre e fecha */
 function preparaFimDoCombate(resumo) {
   const { cid } = resumoDoCombate;

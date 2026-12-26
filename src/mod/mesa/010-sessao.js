@@ -139,6 +139,22 @@ function mesaFechaLocal() {
    estiver na tela da mesa; na tela inicial o sistema escolhido por ela continua valendo */
 /* trocar de mesa começa na aba Mesa; voltar para a mesma continua onde a pessoa estava */
 let ultimaMesaAberta = '';
+/* o celular descarta a página em segundo plano: ao voltar, a pessoa cai na mesma aba (no meio da luta, no mapa) */
+const CHAVE_DA_ABA = 'forja.aba';
+function guardaAbaDaMesa() {
+  if (!SESSAO) return;
+  try {
+    sessionStorage.setItem(CHAVE_DA_ABA, SESSAO.id + '|' + abaDaSessao);
+  } catch (e) {}
+}
+function voltaParaAAba() {
+  try {
+    const [mesa, aba] = (sessionStorage.getItem(CHAVE_DA_ABA) || '').split('|');
+    if (mesa === SESSAO.id && aba) abaDaSessao = aba;
+  } catch (e) {}
+}
+window.addEventListener('pagehide', guardaAbaDaMesa);
+document.addEventListener('visibilitychange', () => document.hidden && guardaAbaDaMesa());
 async function abreMesa(id, trocarModo = true) {
   try {
     let resposta = await SUPABASE.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id', id).maybeSingle();
@@ -149,7 +165,8 @@ async function abreMesa(id, trocarModo = true) {
     }
     if (resposta.error || !resposta.data) throw 0;
     SESSAO = { ...resposta.data, souMestre: resposta.data.mestre === usuarioLogado.id, semTema, fundo: null };
-    if (ultimaMesaAberta && ultimaMesaAberta !== SESSAO.id) abaDaSessao = 'mesa';
+    if (!ultimaMesaAberta) voltaParaAAba();
+    else if (ultimaMesaAberta !== SESSAO.id) abaDaSessao = 'mesa';
     ultimaMesaAberta = SESSAO.id;
     if (trocarModo && mundoDaMesa(SESSAO) !== modoDoSite()) {
       PERFIL.sis = mundoDaMesa(SESSAO);
@@ -301,19 +318,18 @@ function publicaNaMesa(rolagem) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 300);
-  Promise.resolve(
-    SUPABASE.from('sessao_rolagens').insert({
-      sessao: SESSAO.id,
-      user_id: usuarioLogado.id,
-      nick: meuApelido(),
-      personagem: pn,
-      label: String(rolagem.label || '').slice(0, 120),
-      total: String(rolagem.total),
-      det,
-      nat: rolagem.nat === 20 || rolagem.isCrit ? 20 : rolagem.nat === 1 ? 1 : null,
-      secreta: !!mesaSecreto
-    })
-  )
+  const linha = {
+    sessao: SESSAO.id,
+    user_id: usuarioLogado.id,
+    nick: meuApelido(),
+    personagem: pn,
+    label: String(rolagem.label || '').slice(0, 120),
+    total: String(rolagem.total),
+    det,
+    nat: rolagem.nat === 20 || rolagem.isCrit ? 20 : rolagem.nat === 1 ? 1 : null,
+    secreta: !!mesaSecreto
+  };
+  insisteNaRede(() => SUPABASE.from('sessao_rolagens').insert(linha))
     .then(() => {
       mandaParaMesa('novo', { t: 'rolagem' });
       return puxaRolagens();
@@ -584,7 +600,7 @@ async function gravaRegras(p) {
   const S = SESSAO,
     tema = { ...(S.tema || {}), ...p, fv: versaoDoFundo(S) },
     o = { tema, tema_v: Date.now() };
-  const r = await SUPABASE.from('sessoes').update(o).eq('id', S.id);
+  const r = await insisteNaRede(() => SUPABASE.from('sessoes').update(o).eq('id', S.id));
   if (r && r.error) {
     avisaNaMesa('Não foi possível salvar: ' + r.error.message);
     return false;

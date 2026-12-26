@@ -103,7 +103,7 @@ async function gravaVariosObjetos(L) {
     const P = L.slice(i, i + 200)
       .map(o => (MAPA.and && !MAPA.andN && TIPOS_POR_ANDAR.includes(o.tipo) && o.dados.and === undefined ? { ...o, dados: { ...o.dados, and: MAPA.and } } : o))
       .map(o => ({ id: o.id, sessao: SESSAO.id, tipo: o.tipo, dono: o.dono || usuarioLogado.id, oculto: !!o.oculto, dados: o.dados }));
-    const r = await SUPABASE.from('sessao_objs').insert(P);
+    const r = await insereInsistindo('sessao_objs', P);
     if (r && r.error) {
       erroNoObjeto(r.error);
       return false;
