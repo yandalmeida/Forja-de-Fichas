@@ -188,6 +188,8 @@ function condicoesNoAtaque(acao, src) {
 /* para o pedido de salvaguarda ou a área (monsv_, mod/acoes) */
 function condicoesNaSalvaguarda(acao, src) {
   if (!SESSAO || acao.contE) return {};
+  const engole = leEngolir(acao); // mod/mesa/162
+  if (engole) return { cond: engole.cond, ef: { src, ...engole } };
   const { salva, confere } = leAcaoDoMonstro(acao);
   avisaOQueConferir(acao, confere);
   const molde = salva && moldeDosEfeitos(salva.efeitos, src);

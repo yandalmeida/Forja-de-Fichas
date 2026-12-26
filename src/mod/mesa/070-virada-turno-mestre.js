@@ -1,6 +1,8 @@
 async function efeitosNoTurno(ent, q, volta) {
   await efeitosNoTurnoSemZonas(ent, q, volta);
   await zonaTurno(ent, q, volta);
+  await aurasNoTurno(ent, q); // mod/mesa/162
+  await engolidosNoTurno(ent, q);
 }
 async function efeitosNoTurnoSemZonas(ent, momento, volta) {
   if (!SESSAO || !SESSAO.souMestre || !regraLigada('efx') || MAPA.v2 === false) return;

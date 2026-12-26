@@ -317,6 +317,8 @@ function danoNoToken(token, quanto, tipo, de, cura, uAtk, ataque) {
   salvaDadosDoToken(token, { hp, temp: tmp, cond });
   if (fase >= 0) viraFase(token, fase);
   registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
+  if (!cura) contaDanoDeDentro(token, val, COMBATE.fonte); // mod/mesa/162
+  if (!cura && hp0 > 0 && hp === 0 && fase < 0) soltaEngolidos(token, infoDoToken(token).nome + ' caiu');
   if (!cura) drenaVida(token, de, val); // mod/ficha/219
   if (!cura && hp0 > 0 && hp === 0 && !token.membro)
     setTimeout(() => abateAvisa({ tok: token.id, x: token.x, y: token.y, tam: +token.tam || 1, u: uAtk || null, n: infoDoToken(token).nome }), 0);
@@ -526,6 +528,7 @@ async function pedeSalvaguarda(pedido) {
       ...(pedido.efOk ? { efOk: pedido.efOk } : {}),
       // alvos com vantagem nesta salvaguarda e o motivo (rajada do SW5e no alcance longo)
       ...(pedido.van && pedido.van.length ? { van: pedido.van, vanN: pedido.vanN || 'Vantagem' } : {}),
+      ...(pedido.auto ? { auto: 1 } : {}),
       ...(pedido.mg ? { mg: 1 } : {}),
       ...(pedido.org ? { org: { x: Math.round(pedido.org.x), y: Math.round(pedido.org.y) } } : {}),
       src: pedido.src || danoAutor(),

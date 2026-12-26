@@ -244,6 +244,7 @@ function aurasDoToken(token) {
     (dados.aup || []).forEach((a, k) => {
       if (a && a.sv) lista.push({ ...a, id: 'p' + k, auto: true });
     });
+  if (dados.mon && !dados.auraAutoOff) lista.push(...circulosDoMonstro(token)); // mod/mesa/162
   if (info.cond.includes('inconsciente') || info.cond.includes('incapacitado') || info.cond.includes('morto') || (info.pv && info.pv[0] <= 0 && info.ficha))
     return lista.filter(a => !a.auto && !/prote|coragem|devo/i.test(a.n));
   return lista;

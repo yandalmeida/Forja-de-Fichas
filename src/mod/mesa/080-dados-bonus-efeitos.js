@@ -440,7 +440,7 @@ function zonaSalvaguardaResolve() {
           if (rolagem) {
             const v = danoDaSalvaguarda(dados, rr, rolagem.total);
             if (v > 0) {
-              await aplicaDanoDe(objeto && objeto.dados.z && objeto.dados.z.src, token.id, v, tipoDoDano(dados.dano), dados.nome, false, true);
+              await aplicaDanoDe((objeto && objeto.dados.z && objeto.dados.z.src) || dados.src, token.id, v, tipoDoDano(dados.dano), dados.nome, false, true);
               out.push('−' + v + (dados.dano.tipo ? ' ' + dados.dano.tipo : ''));
             }
           }
@@ -449,6 +449,7 @@ function zonaSalvaguardaResolve() {
           pedeCondicoes([token.id], dados.cond, dados.nome, dados.ef);
           out.push(dados.cond.map(nomeDaCondicao).join(', '));
         }
+        efeitoDeQuemPassou(dados, new Map([[token.id, rr]])); // imune à aura por 24 horas (mod/mesa/162)
         const tx = (rr.ok ? 'passou' : 'falhou') + ' (' + rr.t + ')' + (out.length ? ' · ' + out.join(' · ') : '');
         avisaNaMesa('🌀 ' + dados.nome + ' · ' + infoDoToken(token).nome + ': ' + tx);
         if (!token.oculto) publicaNaMesa({ label: '🌀 ' + dados.nome + ' · ' + infoDoToken(token).nome, total: rr.t, det: esc(tx) });

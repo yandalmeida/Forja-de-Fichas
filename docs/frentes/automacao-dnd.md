@@ -311,7 +311,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   `monstro.covil` e `acao.cont*` (dano por turno: sangrar, queimar, veneno). Na mesa, `mod/mesa/160`: o token guarda em `mon.guarda` as ações das próximas fases, `faseQueVira` roda no
   dano (danoNoToken e mpdano) e `viraFase` troca PV, CA, tamanho, ações e usos. `efeito.fch` = ferida que uma cura fecha. Criador e editor em `mod/oficina/085`: os números (vida, dados,
   CD) são sugestão do site. Têm fases: Aku'mai, Alzzin, Tortheldrin, Doan, Ashbury, Whitemane e Illidan (manual). Teste: `testes/chefes.py`.
-  À mão: Whitemane reerguer o Mograine, a imunidade da bolha do Doan até o turno dele, queimar por chão ou aura, engolir. Token que já estava no mapa antes não ganha fases: ponha de novo.
+  À mão: Whitemane reerguer o Mograine, a imunidade da bolha do Doan até o turno dele, queimar por chão. Token que já estava no mapa antes não ganha fases: ponha de novo.
 - **Condições dos monstros (conta 4, 25/12 à noite):** `mod/mesa/161` lê o texto da ação (`leAcaoDoMonstro`) e devolve o molde de `poeEfeito`: 240 ações do bestiário com condição, fuga,
   prazo, repetição, segunda falha, empurrão, deslocamento, reações, exaustão e dano por turno. Vale para monstro da Oficina escrito igual ("Falha: ..., e o alvo fica com a condição Caído").
   Entra no ataque (`condicoesNoAtaque`) e no pedido de salvaguarda (`condicoesNaSalvaguarda`). `contE` (chefes) tem prioridade. Novo no molde: `tmx` (tamanho máximo), `exa`, `mais` em
@@ -319,3 +319,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   À mão: o dano extra da investida (o aviso lembra), "falha por 5 ou mais", auras (traços). Teste: `testes/condicoes_dos_monstros.py`.
 - **Imagem por fase (conta 4, 25/12 à noite):** `fase.img` (enviada, 256 px) ou `fase.arte` (nome em `TOKENS_GENERICOS`). A imagem não entra em `dados.mon` do token, que viaja inteiro a cada
   mudança: ao virar, `imagemNovaDoToken` (mod/mesa/160) busca na criação da Oficina do mestre pelo id. Se a criação foi apagada, avisa e fica a arte pronta.
+- **Auras e engolir (conta 4, 25/12 à noite):** `mod/mesa/162`. `leAura(traço)` lê 19 auras do bestiário e `aurasNoTurno` (em `efeitosNoTurno`, no app do mestre) cobra no turno certo: fim do turno
+  do monstro, ou de quem começa/termina o próprio ali. Salvaguarda com `auto: 1` entra sozinha; quem passa ganha o efeito "<aura>: imune". Círculo no mapa por `circulosDoMonstro`.
+  `leEngolir` (Behir, Kraken, Remorhaz, Tarrasque, Verme Púrpura): `efeito.eng` no engolido, dano por turno, `dados.engD` soma o dano de dentro e o monstro faz CON no fim do turno.
+  À mão: arrastar o engolido junto do monstro, sapos gigantes, Cubo Gelatinoso, Balbucio, terreno difícil de aura. Teste: `testes/auras_dos_monstros.py`.
