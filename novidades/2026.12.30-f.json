@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-26",
+ "titulo": "SW5e: Chocado e as defesas das classes",
+ "novo": [
+  "SW5e: Resistir à Maré joga o ataque que errou você em outra criatura, e a Defesa contra Ataques Múltiplos dá +4 na CA contra quem já acertou você no turno.",
+  "SW5e: a Maestria de Sentinela tem o botão da Postura defensiva e dá duas reações por rodada a quem se esquiva.",
+  "SW5e: o sentinela usa Golpe Duplo ao acertar um ataque e Tempo Lento para andar mais, gastando pontos de Força."
+ ],
+ "corrigido": [
+  "SW5e: quem está Chocado não anda mais devagar: fica sem reações e usa só a ação ou só a ação bônus.",
+  "SW5e: os níveis de lento e de exaustão tiram o deslocamento certo.",
+  "Quem está sem reações (Chocado ou Toque Chocante) não recebe mais o aviso de ataque de oportunidade."
+ ]
+}
