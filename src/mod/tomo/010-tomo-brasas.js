@@ -1,3 +1,4 @@
+import { emInglesDe } from 'mod/ingles'; // nomes em inglês de classes, subclasses, espécies, antecedentes e talentos
 /* ================= TOMO DAS BRASAS: enciclopédia de tudo o que está no site =================
    Endereços: #tomo · #tomo/<seção> · #tomo/<seção>/<verbete>[/2014] · #tomo/comparar/<seção>/<a>/<b>
    Nada é copiado: os verbetes são montados na hora, a partir dos mesmos catálogos que as fichas usam */
@@ -401,6 +402,7 @@ function indiceDoTomo(edicao) {
   Object.entries(window.DEUSES || {}).forEach(([k, d]) => add('divindades', k, d[0], { pk: 'fe', gr: 'Divindades', m: d[1] + ' · ' + d[2], r: d[3], d }));
   poeRegras(edicao, add);
   lista.forEach(e => {
+    if (!e.en) e.en = verbeteEmIngles(e);
     e.r = String(e.r || '');
     e.bn = tiraAcentos(e.n);
     e.be = tiraAcentos(e.en);
@@ -428,6 +430,21 @@ function textoDaClasse(k, ed) {
 }
 
 /* ---------- busca ---------- */
+/* nome em inglês do verbete, para a busca ("wizard", "sentinel", "plate armor") e para a linha embaixo do título.
+   Vem como "Principal / outros nomes": a linha mostra só o primeiro. */
+function verbeteEmIngles(e) {
+  const tipos = { classes: 'classe', especies: 'especie', antecedentes: 'antecedente', talentos: 'talento' };
+  const comApelidos = (tipo, chave) => {
+    const principal = emInglesDe(tipo, chave);
+    return principal ? principal + ' / ' + emInglesDe(tipo, chave, true) : '';
+  };
+  if (tipos[e.c]) return comApelidos(tipos[e.c], e.id);
+  if (e.c === 'subclasses') return comApelidos('subclasse', e.cl + '/' + e.id.slice(e.cl.length + 1));
+  if (e.c === 'itens' || (e.c === 'equipamento' && e.it)) return nomeEmIngles('item', e.id);
+  if (e.c === 'equipamento' && e.w) return nomeEmIngles('arma', e.w[0]);
+  if (e.c === 'equipamento' && e.a) return nomeEmIngles('armadura', e.k);
+  return '';
+}
 function buscaNoTomo(q, edicao, c) {
   const P = tiraAcentos(q)
     .split(/[^a-z0-9']+/)
@@ -449,6 +466,7 @@ function buscaNoTomo(q, edicao, c) {
         pontos += v;
       }
       if (verbete.bn === bq) pontos += 30;
+      else if (verbete.be && verbete.be.split(' / ').includes(bq)) pontos += 25; // o nome exato em inglês ("wizard") vem antes de "Hat of Wizardry"
       else if (verbete.bn.startsWith(bq)) pontos += 8;
       return { e: verbete, p: pontos };
     })
@@ -1324,7 +1342,7 @@ function verbeteHTML(verbete, edicao) {
   return (
     `<article class="tmverb" data-tmk="${esc(k)}"><header class="tmcab"><div><p class="tmmg">` +
     `<a href="#tomo/${verbete.c}">${esc(S[1])}</a></p><h1>${esc(verbete.n)}</h1>` +
-    (verbete.en && verbete.c !== 'regras' && verbete.be !== verbete.bn ? `<p class="mute tmen">${esc(verbete.en)}</p>` : '') +
+    (verbete.en && verbete.c !== 'regras' && verbete.be !== verbete.bn ? `<p class="mute tmen">${esc(verbete.en.split(' / ')[0])}</p>` : '') +
     `<p class="tmor">` +
     (verbete.c === 'criaturas' && !verbete.pk
       ? seloHTML('') + ' SRD 5.2.1'
@@ -1853,4 +1871,4 @@ const CSS_DO_TOMO =
 /*fim-tomo*/
 
 /* o resto do site chega aqui por modulo('tomo'); os testes também usam as funções de busca e de verbete */
-export { desenhaTomo, fichaDaEdicao, indiceDoTomo, verbeteDoTomo, termosLigaveis, evolucaoDaClasse, corpoDoVerbete };
+export { desenhaTomo, buscaNoTomo, fichaDaEdicao, indiceDoTomo, verbeteDoTomo, termosLigaveis, evolucaoDaClasse, corpoDoVerbete };

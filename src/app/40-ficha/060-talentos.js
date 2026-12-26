@@ -73,7 +73,7 @@ function talentosHTML(ficha, c) {
           .filter(Boolean)
           .join(' · ');
         return (
-          `<div class="ft"><span class="lv">` +
+          `<div class="ft" data-tk="${esc(talento.k || '')}"><span class="lv">` +
           (doCatalogo.cat === 'epica' ? '★' : doCatalogo.cat === 'estilo' ? '⚔' : doCatalogo.cat === 'origem' ? '◆' : '●') +
           `</span><div><b data-a="togdesc">` +
           esc(talento.k && talento.k.startsWith('hb_') && CRIACOES[talento.k.slice(3)] ? CRIACOES[talento.k.slice(3)].nome || doCatalogo.n : doCatalogo.n) +
@@ -174,6 +174,22 @@ function talentoEscolhidoHTML(ficha) {
     `>Adicionar</button></div>`
   );
 }
+/* a busca de talento acha em português ou em inglês ("Sentinel", "War Caster"); o nome em inglês chega com mod/ingles */
+function talentoAchado(chave, talento, busca) {
+  const procura = tiraAcentos(busca.toLowerCase().trim());
+  return tiraAcentos((talento.n + ' ' + nomeEmInglesNaBusca('talento', chave, redesenhaBuscaDeTalento)).toLowerCase()).includes(procura);
+}
+function redesenhaBuscaDeTalento() {
+  if (!escolhaDeTalento || escolhaDeTalento.k || !$('#ftq')) return;
+  const campo = $('#ftq'),
+    tinhaFoco = document.activeElement === campo;
+  desenhaEscolhaDeTalento();
+  const novo = $('#ftq');
+  if (novo && tinhaFoco) {
+    novo.focus();
+    novo.setSelectionRange(novo.value.length, novo.value.length);
+  }
+}
 function listaDeTalentosHTML(ficha) {
   const list = Object.entries(TALENTOS_E_ITENS.T).filter(
     ([k, d]) =>
@@ -181,14 +197,14 @@ function listaDeTalentosHTML(ficha) {
       (!escolhaDeTalento.cats || escolhaDeTalento.cats.includes(d.cat)) &&
       (!escolhaDeTalento.so || escolhaDeTalento.so.includes(k)) &&
       (!escolhaDeTalento.cat || d.cat === escolhaDeTalento.cat) &&
-      (!escolhaDeTalento.q || d.n.toLowerCase().includes(escolhaDeTalento.q.toLowerCase())) &&
+      (!escolhaDeTalento.q || talentoAchado(k, d, escolhaDeTalento.q)) &&
       !(ficha.tl || []).some(t => t.k === k && k !== 'habilidoso')
   );
   return (
     `<h3>Escolher talento` +
     (escolhaDeTalento.src ? ` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(escolhaDeTalento.src)}</span>` : '') +
     `</h3>\n  <div class="expr">` +
-    `<input id="ftq" placeholder="Buscar talento" value="${esc(escolhaDeTalento.q)}" aria-label="Buscar talento">` +
+    `<input id="ftq" placeholder="Buscar talento (português ou inglês)" value="${esc(escolhaDeTalento.q)}" aria-label="Buscar talento">` +
     (ehSw(ficha)
       ? ''
       : `<select id="ftc" aria-label="Categoria"><option value="">Todas</option>` +

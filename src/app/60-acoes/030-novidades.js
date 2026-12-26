@@ -914,7 +914,8 @@ document.addEventListener('input', evento => {
     let achados = 0,
       first = null;
     sel.querySelectorAll('option').forEach(o => {
-      const ok = !busca || o.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(busca);
+      const nomes = o.textContent + ' ' + (o.dataset.en || ''); // o nome em inglês também acha (rope, healing potion)
+      const ok = !busca || nomes.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(busca);
       o.hidden = !ok;
       o.disabled = !ok;
       if (ok) {
