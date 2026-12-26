@@ -98,7 +98,7 @@ const PI_ESPECIE =
   'dragonborn=draconato_cromatico|metallic dragonborn=draconato_metalico|gem dragonborn=draconato_gema|dragonborn=draconato|forest ' +
   'gnome=gnomo_floresta|rock gnome=gnomo_rochas|deep gnome=gnomo_profundo|svirfneblin=gnomo_profundo|gnome=gnomo|half-orc=meio_orc|half ' +
   'orc=meio_orc|orc=orc|tiefling=tiefling|protector aasimar=aasimar_protetor|scourge ' +
-  'aasimar=aasimar_flagelo|fallen aasimar=aasimar_caido|aasimar=aasimar|goliath=golias|lizardfolk=povo_lagarto|triton=tritao|yuan-ti=yuanti|air ' +
+  'aasimar=aasimar_flagelo|fallen aasimar=aasimar_caido|aasimar=aasimar|goliath=golias|lizardfolk=povo_lagarto|triton=tritao|yuan-ti=yuanti|naga=naga|siren=siren|air ' +
   'genasi=genasi_ar|earth genasi=genasi_terra|fire genasi=genasi_fogo|water genasi=genasi_agua|hexblood=sangue_bruxo|reborn=renascido|fairy=fada|owlin=corujideo|satyr=satiro|leonin=leonino|tortle=tortuga|centaur=centauro|minotaur=minotauro|simic ' +
   'hybrid=hibrido_simic|changeling=metamorfo|warforged=forjado|beasthide=transmorfo_besta|longtooth=transmorfo_presas|swiftstride=transmorfo_passos|wildhunt=transmorfo_caca|wardforged=forjado|forjado ' +
   'belico=forjado|forjado=forjado|shifter=transmorfo_besta|custom lineage=linhagem|autognome=autognomo|plasmoid=plasmoide|thri-kreen=thrikreen';

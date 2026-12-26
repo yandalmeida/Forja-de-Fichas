@@ -247,6 +247,25 @@ const ACOES_DOS_LIVROS = [
     dica: 'Depois de acertar a mordida: 1d4 + CON perfurante no alvo marcado, e você recupera o mesmo tanto (não role o dano à parte)',
     quando: f => ehDaEspecie(f, 'dhampir'),
     recurso: 'Mordida Vampírica'
+  },
+  /* Naga (Plane Shift: Amonkhet): o ataque é a arma natural da lista; o botão faz o que vem depois do acerto */
+  {
+    id: 'impulsonaga',
+    n: 'Impulso Veloz',
+    dica: 'Ação bônus, com as mãos livres: +1,5 m de deslocamento até o fim do turno',
+    quando: f => ehDaEspecie(f, 'naga')
+  },
+  {
+    id: 'venenonaga',
+    n: 'Mordida: veneno',
+    dica: 'Depois de acertar a mordida: o alvo marcado faz CON ou sofre 1d4 de veneno',
+    quando: f => ehDaEspecie(f, 'naga')
+  },
+  {
+    id: 'constricao',
+    n: 'Constrição: prender',
+    dica: 'Depois de acertar a constrição: o alvo marcado fica agarrado e contido até escapar',
+    quando: f => ehDaEspecie(f, 'naga')
   }
 ];
 
@@ -370,6 +389,7 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', '1d4', 'cortante'));
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', 'perfurante'));
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
+  if (ehDaEspecie(ficha, 'naga')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Constrição', '1d6', 'concussão'));
   // Caçador de Sangue (209), Místico (210) livros de fãs (216) e prestígio (217)
   [...armasDoCacadorDeSangue(ficha), ...armasDoHomebrew2(ficha), ...armasDosFas(ficha, calcula(ficha)), ...armasDoPrestigio(ficha, calcula(ficha))].forEach(
     ({ nome, dado, tipo, attr, flag, bonus = 0 }) => armas.push({ ...ataque(nome, dado, tipo, attr), flag, bonus })

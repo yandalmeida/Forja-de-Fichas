@@ -119,6 +119,7 @@ const NOME_DOS_PACOTES = {
   uat14: 'Unearthed Arcana',
   psa: 'Plane Shift: Amonkhet',
   psa14: 'Plane Shift: Amonkhet',
+  psx: 'Plane Shift: Ixalan',
   crm: 'Pistoleiro (homebrew)',
   crm14: 'Pistoleiro (homebrew)',
   fr24: 'Heróis de Faerûn',
@@ -164,7 +165,7 @@ const PACOTES_2024 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'l
     'avt',
     'dmo'
   ],
-  PACOTES_DE_TESTE = ['mi', 'uat', 'psa'];
+  PACOTES_DE_TESTE = ['mi', 'uat', 'psa', 'psx'];
 const SELO = {
   of: ['Oficial', 'Publicado pela Wizards of the Coast'],
   ua: ['Teste (UA)', 'Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],
@@ -346,6 +347,7 @@ const NOMES_DE_PACOTES_OPCIONAIS = [
   ...PACOTES_2014,
   'uat',
   'psa',
+  'psx',
   'crm',
   'tdr',
   'exe',

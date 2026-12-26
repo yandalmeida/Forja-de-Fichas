@@ -17,3 +17,5 @@ característica tem usos. Uma classe por vez, na ordem do wikidot; uma versão n
   tritão, golias). Páginas que deram erro no wikidot e ficaram sem conferir: `rogue:thief`, `warlock:hexblade`.
 - Antes desta passada pelo wikidot já tinham sido revisados: características das 12 classes, opcionais de Tasha,
   manobras, escolas do mago, linhagens e magias de espécie.
+- **Espécies de Plane Shift (25/12, conta 5):** Naga (Amonkhet, `psa`) e Sirena/Siren (Ixalan, pacote novo `psx`) em `RACAS` (`src/catalogos/conteudo.js`), com os
+  botões da Naga em `ACOES_DOS_LIVROS` (40-ficha/208) e `PASSOS_DOS_LIVROS` (mod/ficha/208). Faltam as outras espécies de Plane Shift (aven, khenra, aetherborn...).

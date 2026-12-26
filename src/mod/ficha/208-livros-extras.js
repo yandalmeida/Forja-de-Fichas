@@ -787,5 +787,35 @@ const PASSOS_DOS_LIVROS = {
       const dano = fereUm(situacao, '1d4' + comSinal(situacao.contas.m.con), 'perfurante', 'Mordida Vampírica');
       recebeDoLivro(situacao, dano, 'Mordida Vampírica');
     }
+  },
+  /* Naga (Plane Shift: Amonkhet) */
+  impulsonaga: {
+    eco: 'bo',
+    mesa: true,
+    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Impulso Veloz', { ...ateMeuProximoTurno(eu, true), vp: 1.5 })
+  },
+  venenonaga: {
+    mesa: true,
+    impede: ({ eu }) => (umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você mordeu, a até 1,5 m.'),
+    faz: ({ eu, contas }) =>
+      pedeSalvaguarda({
+        alvos: [umInimigoPerto(eu, 1.5).id],
+        at: 'con',
+        cd: cdDaClasse(contas, 'con'),
+        nome: 'Mordida da Naga',
+        dano: { expr: '1d4', tipo: 'veneno', metade: false },
+        src: eu.id
+      })
+  },
+  constricao: {
+    mesa: true,
+    impede({ eu }) {
+      if ([...MAPA.toks.values()].some(token => efeitosDoToken(token).some(e => e.src === eu.id && e.n === 'Constrição')))
+        return 'você já está prendendo alguém.';
+      return umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você acertou, a até 1,5 m.';
+    },
+    // esc = CD para escapar (disputaEscapa, mod/mesa/060); ao escapar, o efeito inteiro sai
+    faz: ({ eu, contas }) =>
+      pedeCondicoes([umInimigoPerto(eu, 1.5).id], ['agarrado', 'contido'], 'Constrição', { src: eu.id, livre: 1, esc: cdDaClasse(contas, 'for') })
   }
 };
