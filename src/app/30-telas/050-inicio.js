@@ -176,7 +176,7 @@ function desenhaControlesDaLista(L0, ord, elemento) {
     elemento.innerHTML =
       `<div class="fcctl">` +
       (L0.length >= 4
-        ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(buscaDeFicha)}">`
+        ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie (português ou inglês)" aria-label="Buscar fichas" value="${esc(buscaDeFicha)}">`
         : '') +
       `<select id="fqo" aria-label="Ordenar fichas">` +
       [
@@ -190,6 +190,15 @@ function desenhaControlesDaLista(L0, ord, elemento) {
       `</select></div>`;
   }
 }
+/* "wizard", "hill dwarf", "acolyte" também acham a ficha: nomes em inglês da classe, da subclasse, da espécie e do antecedente */
+function fichaEmIngles(ficha) {
+  const ingles = (tipo, chave) => (chave ? nomeEmInglesNaBusca(tipo, chave, desenhaListaDeFichas) : '');
+  return [
+    ...(ficha.classes || []).flatMap(c => [ingles('classe', c.c), ingles('subclasse', c.sk ? c.c + '/' + c.sk : '')]),
+    ingles('especie', ficha.especie),
+    ingles('antecedente', ficha.bg)
+  ].join(' ');
+}
 function desenhaListaDeFichas() {
   iniciaFundo();
   const todas = fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA)),
@@ -201,7 +210,9 @@ function desenhaListaDeFichas() {
   const lista = L0.filter(
     f =>
       !busca ||
-      tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [linhaDasClasses(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(busca)
+      tiraAcentos(
+        [f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [linhaDasClasses(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n, fichaEmIngles(f)])].join(' ')
+      ).includes(busca)
   ).sort(
     ord === 'nome'
       ? (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))

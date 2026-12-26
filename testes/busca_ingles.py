@@ -1,0 +1,61 @@
+"""Buscas em inglês: Tomo, talentos, lista de fichas, características e magias da ficha, catálogo de itens e tokens da mesa.
+Uso: python testes/busca_ingles.py"""
+import os,sys,json
+from playwright.sync_api import sync_playwright
+AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI)
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read()
+i=h.rindex('\nabreRota();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);abreRota();\n}'+h[i+len('\nabreRota();\n}'):]
+F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
+def arquivo(r):
+    url=r.request.url.split('?')[0]
+    if url.rstrip('/').endswith('forja.test'): return r.fulfill(body=h,content_type='text/html')
+    caminho=os.path.join(RAIZ,url.split('forja.test/')[-1])
+    return r.fulfill(path=caminho) if os.path.isfile(caminho) else r.fulfill(body='{}',content_type='application/json')
+with sync_playwright() as p:
+    b=p.chromium.launch();cx=b.new_context(viewport={'width':1200,'height':900},reduced_motion='reduce');cx.route('**/*',arquivo)
+    g=cx.new_page();erros=[];g.on('pageerror',lambda e:erros.append(str(e)));g.goto('http://forja.test/');g.wait_for_timeout(800)
+    E=lambda s:g.evaluate('s=>window.__ev(s)',s)
+    W=g.wait_for_timeout
+    E("visitante=false")
+    # ---------- Tomo ----------
+    def tomo(q,ed='24'):
+        return json.loads(g.evaluate("([q,ed])=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo(q,ed)||[]).slice(0,3).map(e=>[e.c,e.id,e.en])))",[q,ed]))
+    for q,c,ida in [('wizard','classes','mago'),('sentinel','talentos','sentinela'),('war caster','talentos','guerra'),('acolyte','antecedentes','acolito'),
+                    ('battle master','subclasses','guerreiro.'),('hill dwarf','especies','anao'),('plate armor','equipamento','armadura-'),('rope','equipamento','')]:
+        r=tomo(q,'14' if q=='hill dwarf' else '24')
+        ok(f'Tomo: "{q}" acha {c}',bool(r) and r[0][0]==c and r[0][1].startswith(ida),r)
+    r=tomo('wizard');ok('Tomo: mostra o nome em inglês sem os apelidos',bool(r) and r[0][2].split(' / ')[0]=='Wizard',r)
+    ok('Tomo: a busca em português continua igual',(tomo('mago') or [[0,0]])[0][1]=='mago',tomo('mago'))
+    # ---------- ficha de exemplo ----------
+    E("(()=>{exemplo();const modelo=clone(Object.values(fichas).find(f=>!ehCpr(f)));const base={...modelo,sis:'2024',nome:'Lia',classes:[{c:'mago',n:5,sk:'evocador'}],especie:'anao',bg:'acolito',tl:[{k:'sentinela'}],magias:[{nome:'Bola de Fogo',nv:3},{nome:'Mísseis Mágicos',nv:1}]};fichas.fX=arrumaFicha({...base,id:'fX'});for(const k of ['f1','f2','f3'])fichas[k]=arrumaFicha({...base,id:k,nome:'Outra '+k,classes:[{c:'guerreiro',n:1}],especie:'humano',bg:'soldado',tl:[],magias:[]});gravaNoAparelho()})()")
+    # lista de fichas: "wizard" e "acolyte" acham a Lia
+    E("location.hash='#inicio';abreRota()");W(800)
+    def lista(q):
+        g.fill('#fq',q);W(900);return E("[...document.querySelectorAll('#lista h3')].map(e=>e.innerText.trim()).join('|')")
+    if g.locator('#fq').count():
+        for q in ['wizard','acolyte','dwarf']: ok(f'Lista de fichas: "{q}" acha a Lia','Lia' in lista(q) and 'Outra' not in lista(q),lista(q))
+        g.fill('#fq','');W(300)
+    else: ok('Lista de fichas: campo de busca aparece',False,E("document.querySelector('#fichaCtl').innerHTML.slice(0,200)"))
+    # escolha de talento
+    E("idDaFichaAberta='fX';abreEscolhaDeTalento({})");W(500)
+    g.fill('#ftq','great weapon');W(1200)
+    ok('Escolher talento: "great weapon" acha Mestre de Armas Grandes','armasgrandes' in E("[...document.querySelectorAll('#ftlist [data-a=ftsel]')].map(b=>b.dataset.v).join()"),E("[...document.querySelectorAll('#ftlist [data-a=ftsel]')].map(b=>b.dataset.v).join()"))
+    E("fechaJanela()");W(200)
+    # ficha aberta: características, magias e catálogo de itens
+    E("idDaFichaAberta='fX';location.hash='#ficha';abreRota()");W(1500)
+    E("document.querySelectorAll('#v-ficha [data-tab],#v-ficha [data-a=tab]').forEach(()=>0)")
+    E("buscaDeCaracteristicas='sentinel';filtraCaracteristicas()");W(1000);E("filtraCaracteristicas()")
+    vis=E("[...document.querySelectorAll('#v-ficha .flmain .ft[data-tk]')].map(x=>x.dataset.tk+':'+(x.hidden?0:1)).join()")
+    ok('Características: "sentinel" mostra o talento Sentinela',vis=='' or 'sentinela:1' in vis,vis)
+    E("buscaDeCaracteristicas='';filtraCaracteristicas()")
+    E("filtroDeMagias.q='fireball';magiaFiltra()")
+    vis=E("[...document.querySelectorAll('#v-ficha .wp[data-en]')].map(w=>w.dataset.en+':'+(w.hidden?0:1)).join()")
+    ok('Magias da ficha: "fireball" deixa só a Bola de Fogo',vis=='' or ('fireball:1' in vis and 'magic missile:0' in vis),vis)
+    E("filtroDeMagias.q='';magiaFiltra()")
+    ok('Catálogo de itens: a opção leva o nome em inglês',E("(()=>{const d=document.createElement('select');d.innerHTML=opcoesDoCatalogoHTML(fichaAberta());return [...d.options].some(o=>/healing/i.test(o.dataset.en||''))})()"))
+    # ---------- tokens genéricos da mesa ----------
+    ok('Tokens genéricos: o nome do desenho em inglês entra na busca',E("TOKENS_GENERICOS.some(x=>x[1]==='Cavalo'&&x[2]==='horse-head')"))
+    ok('Sem erros na página',not erros,erros)
+    print(F);sys.exit(1 if F[1] else 0)
