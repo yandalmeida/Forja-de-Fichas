@@ -109,38 +109,6 @@ function encontroTodos() {
   return lista;
 }
 const desafioEmNumero = x => (String(x).includes('/') ? 1 / +String(x).split('/')[1] : +x || 0);
-function encontroBuscaHTML() {
-  const busca = tiraAcentos(ENCONTRO.q).trim(),
-    m = busca.match(/\bnd\s*(\d+(?:\/\d)?)/),
-    texto = busca.replace(/\bnd\s*\S*/, '').trim(),
-    nv = ENCONTRO.pcs.length ? ENCONTRO.pcs.reduce((a, b) => a + b, 0) / ENCONTRO.pcs.length : 1;
-  const ini = h => ((' ' + tiraAcentos(h.nome)).includes(' ' + texto) ? 1 : 0),
-    lista = encontroTodos()
-      .filter(
-        ([, h]) =>
-          (!m || String(h.nd) === m[1]) &&
-          (!texto || tiraAcentos(h.nome + ' ' + (h.en || '') + ' ' + (h.tipoM || '')).includes(texto)) &&
-          (busca || desafioEmNumero(h.nd) <= nv)
-      )
-      .sort(
-        (a, b) =>
-          b[2] - a[2] ||
-          (texto ? ini(b[1]) - ini(a[1]) : 0) ||
-          (busca ? 0 : desafioEmNumero(b[1].nd) - desafioEmNumero(a[1].nd)) ||
-          a[1].nome.localeCompare(b[1].nome, 'pt')
-      )
-      .slice(0, 40);
-  return (
-    lista
-      .map(
-        ([k, h, meu]) =>
-          `<button class="enci" data-a="encmais" data-v="${esc(k)}"><b>${esc(h.nome)}</b>` +
-          `<small>ND ${esc(h.nd)} · ${(XP_POR_DESAFIO[h.nd] || 0).toLocaleString('pt-BR')} XP${meu ? ' · sua' : ''}</small>` +
-          `<span aria-hidden="true">+</span></button>`
-      )
-      .join('') || '<p class="mute" style="font-size:14px">Nenhuma criatura com isso.</p>'
-  );
-}
 function encontroRecursoHTML() {
   const L = linhasParaConta(ENCONTRO.L),
     conta = encontroCalcula(ENCONTRO.sis, ENCONTRO.pcs, L),
@@ -231,10 +199,11 @@ function desenhaEncontro() {
 document.addEventListener('input', evento => {
   if (evento.target.id === 'enc-q') {
     ENCONTRO.q = evento.target.value;
-    $('#encS').innerHTML = encontroBuscaHTML();
+    desenhaSugestoes(); // 175
   } else if (evento.target.id === 'enc-p') {
     ENCONTRO.pcs = (evento.target.value.match(/\d+/g) || []).map(x => Math.max(1, Math.min(20, +x))).slice(0, 12);
     desenhaEncontro();
+    desenhaSugestoes();
   } else if (evento.target.id === 'enc-n') ENCONTRO.nome = evento.target.value;
 });
 

@@ -57,7 +57,7 @@ function perigoDoEncontro(conta, criaturas, niveis, personagens) {
     motivos.push(`O grupo está com ${Math.round(vida * 100)}% da vida.`);
     nivel++;
   }
-  const forte = criaturas.map(({ criatura }) => criatura).find(({ nd }) => desafioEmNumero(nd) > mediaDoGrupo + 2);
+  const forte = criaturas.map(({ criatura }) => criatura).find(({ nd }) => desafioEmNumero(nd) > desafioMaximo(mediaDoGrupo));
   if (forte) motivos.push(`${forte.nome} (ND ${forte.nd}) está bem acima do nível do grupo.`);
   if (conta.n >= niveis.length * 2 && conta.n > 3) motivos.push(`São ${conta.n} criaturas contra ${niveis.length}: elas agem muito mais vezes por rodada.`);
   else if (conta.n === 1 && niveis.length >= 4 && criaturas[0] && !jaEhChefe(criaturas[0].criatura) && !criaturas[0].chefe)

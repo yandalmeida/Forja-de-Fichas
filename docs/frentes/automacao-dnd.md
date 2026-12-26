@@ -374,3 +374,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   valor de agora; `#redeAviso` diz quantas mudanças faltam, e `redeVoltou` busca o que se perdeu. **Gravação nova na mesa usa essas funções**, nunca `await SUPABASE...insert/update` solto. No celular,
   mirar uma área leva a caixa para o pé e enquadra a área (`enquadraAreaNaGaveta`, 045); a aba aberta volta depois de recarregar (010); "Encerrar combate" aparece quando não sobra inimigo de pé (169).
   Teste: `testes/sessao_no_celular.py` (toque, atraso de até 1,5 s; `FOTOS=1` guarda as telas). O `banco_falso.js` ganhou `__cai` (sem internet), `__perde` (resposta perdida) e `__unico`.
+
+**Sugestões do encontro pelo grupo (26/12, `mod/mesa/175`).** Sem busca, a lista de Montar encontro mostra só o que dá a dificuldade escolhida para o número e os níveis dos personagens, separado por quantidade (`encaixeNoGrupo`, `encaixesDoGrupo`); segue também o tipo de criatura. A busca acha qualquer uma e diz se é forte demais ou fraca. Limite do site: `desafioMaximo` (nível + 2 até o nível 4, depois + 4), usado também no aviso de perigo (173). Teste: `sugestoes_do_encontro`.

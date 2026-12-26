@@ -149,7 +149,9 @@ function sorteioDeEncontroHTML() {
 }
 document.addEventListener('change', evento => {
   const chave = evento.target.dataset && evento.target.dataset.encp;
-  if (chave) PEDIDO_DE_ENCONTRO[chave] = chave === 'dificuldade' ? +evento.target.value : evento.target.value;
+  if (!chave) return;
+  PEDIDO_DE_ENCONTRO[chave] = chave === 'dificuldade' ? +evento.target.value : evento.target.value;
+  desenhaSugestoes(); // 175: a lista segue a dificuldade e o tipo de criatura
 });
 Object.assign(act, {
   encsorteia() {
