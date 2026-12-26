@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Turno dos monstros mais rápido",
+ "novo": [
+  "Na vez de um monstro, o painel de combate mostra os ataques dele, com o inimigo mais perto já escolhido: um toque e ele ataca",
+  "O painel avisa quando o alvo está fora do alcance e quantos metros faltam"
+ ],
+ "melhor": [
+  "Em grupo de monstros, um botão passa direto para o próximo que ainda não agiu"
+ ]
+}
