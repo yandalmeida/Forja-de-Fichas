@@ -8,6 +8,12 @@ function escGrupos(ficha) {
     if (v === '24' && grupo.o24) grupo = { ...grupo, o: grupo.o24 };
     if (!(grupo.v === '*' || v === '*' || grupo.v === v)) return;
     if (v === '*' && grupo.v !== '*' && escolhas.G.some(h => h !== grupo && h.n === grupo.n && h.cls === grupo.cls && h.v === '14') && grupo.v === '24') return;
+    // SW5e: escolha aberta por outra escolha, talento, arquétipo ou espécie (10-nucleo/026-sw5e-opcoes-dentro.js)
+    if (grupo.quantas) {
+      const max = ehSw(ficha) ? grupo.quantas(ficha) : 0;
+      if (max > 0) out.push({ g: grupo, cl: null, n: nivelDaFicha(ficha), max });
+      return;
+    }
     if (grupo.feat) {
       if ((ficha.tl || []).some(t => t.k === grupo.feat))
         out.push({ g: grupo, cl: null, n: 20, max: typeof grupo.max === 'function' ? grupo.max(ficha) : grupo.max || 1 });
@@ -82,7 +88,7 @@ function escHTML(ficha, contas) {
   if (!opcoes.length) return '';
   ficha.esc = ficha.esc || {};
   return (
-    `<div class="card"><h3>Escolhas de classe</h3>` +
+    `<div class="card"><h3>${ehSw(ficha) ? 'Escolhas' : 'Escolhas de classe'}</h3>` +
     opcoes
       .map(({ g: grupo, n, max }) => {
         const ch = (ficha.esc[grupo.id] || []).map(k => grupo.o.find(x => x[0] === k)).filter(Boolean);
@@ -107,7 +113,7 @@ function escHTML(ficha, contas) {
           `\n  ` +
           (ch.length > max ? `<p style="color:var(--acc);font-size:14px;margin:6px 0 0">Mais escolhas do que o nível permite.</p>` : '') +
           (ch.length < max
-            ? `<button class="btn sm" style="margin-top:6px" data-a="escpick" data-g="${grupo.id}">+ ${grupo.opc ? 'Adicionar' : esc(grupo.n)}</button>`
+            ? `<button class="btn sm" style="margin-top:6px" data-a="escpick" data-g="${grupo.id}">+ ${grupo.opc ? 'Adicionar' : grupo.quantas ? 'Escolher' : esc(grupo.n)}</button>`
             : '') +
           `</div>`
         );
@@ -115,4 +121,81 @@ function escHTML(ficha, contas) {
       .join('') +
     `</div>`
   );
+}
+
+/* ---- escolhas que entram de verdade na ficha (SW5e) ----
+   Uma opção com `apl: [o quê, chave]` dá uma perícia, ferramenta, idioma, arma ou poder. ficha.escAp guarda só o que foi posto por aqui,
+   para tirar quando a escolha é desfeita (ou quando some o talento, o nível ou a espécie que a abria) sem mexer no que a pessoa marcou. */
+const APLICA_ESCOLHA = {
+  pericia: {
+    poe: (ficha, k) => !ficha.skills[k] && (ficha.skills[k] = 1),
+    tira: (ficha, k) => delete ficha.skills[k]
+  },
+  ferramenta: {
+    poe: (ficha, k) => !(ficha.ferr = ficha.ferr || {})[k] && (ficha.ferr[k] = 1),
+    tira: (ficha, k) => delete (ficha.ferr || {})[k]
+  },
+  idioma: {
+    poe: (ficha, k) => !(ficha.idiomas = ficha.idiomas || []).includes(k) && ficha.idiomas.push(k),
+    tira: (ficha, k) => (ficha.idiomas = (ficha.idiomas || []).filter(x => x !== k))
+  },
+  // a proficiência com a arma sai de escAp (swProficiente, 95-sw5e/030); as que já estão na ficha são acertadas aqui
+  arma: {
+    poe: (ficha, k) => swAcertaProficiencia(ficha, k, true),
+    tira: (ficha, k) => swAcertaProficiencia(ficha, k, false)
+  },
+  poder: {
+    poe(ficha, k, { paga }) {
+      const poder = MAGIAS_DND.porNome[k.toLowerCase()];
+      if (!poder || ficha.magias.some(m => m.nome === poder.n)) return false;
+      const melhor = modDoValor(+ficha.attr.car || 10) > modDoValor(+ficha.attr.sab || 10) ? 'car' : 'sab';
+      const atributo = { Tecnologia: 'int', Luz: 'sab', Sombra: 'car' }[poder.esc] || melhor;
+      return ficha.magias.push({
+        nome: poder.n,
+        nv: poder.nv,
+        dano: '',
+        prep: true,
+        cls: ficha.classes[0].c,
+        ab: atributo,
+        tag: 'sempre',
+        aExtra: 1, // não conta no limite de poderes conhecidos (95-sw5e/020)
+        ...(paga === 'uso' ? { usos: { max: 1, u: 0, r: 'longo' } } : paga ? { swPaga: paga } : {})
+      });
+    },
+    tira: (ficha, k) => (ficha.magias = ficha.magias.filter(m => !(m.aExtra && m.nome === k)))
+  }
+};
+function swAcertaProficiencia(ficha, nome, tem) {
+  (ficha.armas || []).forEach(arma => {
+    if (arma.nome === nome && arma.swk) arma.prof = tem;
+  });
+  return true;
+}
+function aplicaEscolhas(ficha) {
+  if (!ehSw(ficha) || (soLeitura && ficha.id === ID_SO_LEITURA)) return;
+  const antes = ficha.escAp || {};
+  if (!Object.keys(ficha.esc || {}).length && !Object.keys(antes).length) return;
+  const agora = {};
+  escOpcoes(ficha).forEach(([opcao, grupo]) => {
+    const efeito = opcao[4];
+    if (efeito && efeito.apl) agora[efeito.apl.join(':')] = [...efeito.apl, grupo];
+  });
+  const guardado = {};
+  let mudou = false;
+  for (const id in antes) {
+    if (agora[id]) guardado[id] = antes[id];
+    else {
+      if (antes[id]) APLICA_ESCOLHA[id.split(':')[0]].tira(ficha, id.slice(id.indexOf(':') + 1));
+      mudou = true;
+    }
+  }
+  for (const id in agora)
+    if (!(id in antes)) {
+      // 0 = a ficha já tinha: não foi posto por aqui e não sai junto
+      guardado[id] = APLICA_ESCOLHA[agora[id][0]].poe(ficha, agora[id][1], agora[id][2]) ? 1 : 0;
+      mudou = true;
+    }
+  if (!mudou) return;
+  ficha.escAp = guardado;
+  salvaFicha(ficha);
 }

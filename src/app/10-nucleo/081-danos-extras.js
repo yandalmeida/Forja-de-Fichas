@@ -14,6 +14,26 @@ function danosDoLadino({ ficha, v14 }, add) {
     });
 }
 
+/* Berserker do SW5e: a mesma Fúria do bárbaro, com a tabela do SW5e (resistências em defesasDasEscolhas, 026-sw5e-opcoes-dentro) */
+function danosDoBerserkerSw({ ficha }, add) {
+  const nivel = nivelNaClasse(ficha, 'sw_berserker');
+  if (!nivel) return;
+  add({
+    id: 'furia',
+    n: 'Fúria',
+    e: String(
+      porNivel([
+        [1, 2],
+        [9, 3],
+        [13, 4],
+        [17, 5]
+      ])(nivel)
+    ),
+    w: W => W.forca,
+    liga: 'furia',
+    q: 'enquanto estiver em fúria · ataques com Força · gasta 1 Fúria ao ligar'
+  });
+}
 function danosDoBarbaro({ ficha, v14 }, add) {
   const nivel = nivelNaClasse(ficha, 'barbaro');
   if (!nivel) return;
@@ -285,6 +305,7 @@ function danosCriados({ ficha }, add) {
 const FONTES_DE_DANO_EXTRA = [
   danosDoLadino,
   danosDoBarbaro,
+  danosDoBerserkerSw,
   danosDoPaladino,
   danosDeConcentracao,
   danosDoClerigoEDoDruida,

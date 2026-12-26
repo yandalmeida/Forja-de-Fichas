@@ -1098,6 +1098,7 @@ function desenhaFicha() {
     return;
   }
   aplicaTema(ficha);
+  aplicaEscolhas(ficha); // perícias, armas e poderes escolhidos no SW5e (40-ficha/130)
   sincronizaLaminasPsiquicas(ficha); // Lâmina da Alma (40-ficha/198)
   sincronizaArmasDaArmadura(ficha); // Armeiro (40-ficha/204)
   sincronizaArmasDosLivros(ficha); // espinhos, garras e mordidas (40-ficha/208)

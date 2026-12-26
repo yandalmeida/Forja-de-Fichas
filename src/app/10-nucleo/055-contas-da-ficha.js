@@ -231,6 +231,7 @@ function periciasNaConta(conta, jack) {
   escolhas.forEach(([opcao]) => {
     const efeito = opcao[4] || {};
     if (efeito.skAdd) for (const k in efeito.skAdd) sk[k] += Math.max(1, modificadores[efeito.skAdd[k]]);
+    if (efeito.skMeio) sk[efeito.skMeio] += Math.max(1, Math.floor(Math.max(modificadores.sab, modificadores.car) / 2)); // Ideal do Artesão (SW5e)
   });
   return sk;
 }

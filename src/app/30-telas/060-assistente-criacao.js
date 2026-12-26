@@ -241,6 +241,8 @@ function periciasGanhas(sis, classe, nivel, sk, primeira) {
   if (classe === 'patrulheiro' && !v14 && nivel === 9) especializa(2, null, 'Patrulheiro 9º: Especialização');
   if (classe === 'mago' && !v14 && nivel === 2) especializa(1, ['arca', 'hist', 'inve', 'medi', 'natu', 'reli'], 'Mago 2º: Erudito');
   if (classe === 'academico' && (nivel === 3 || nivel === 10)) especializa(2, null, 'Acadêmico ' + nivel + 'º: Especialização');
+  const especializacaoSw = { sw_operativo: [1, 6], sw_erudito: [3, 10], sw_batedor: [6, 14] }[classe];
+  if (especializacaoSw && especializacaoSw.includes(nivel)) especializa(2, null, CLASSES[classe].n + ' ' + nivel + 'º: Especialização');
   if (classe === 'cozinheiro' && (nivel === 2 || nivel === 9)) {
     especializa(2, null, 'Cozinheiro ' + nivel + 'º: Especialização');
     ganhos[ganhos.length - 1].tools = ['cozinheiro'];

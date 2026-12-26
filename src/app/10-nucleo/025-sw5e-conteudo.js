@@ -87,7 +87,7 @@ function swRegistraConteudo(catalogo) {
       cat: 'geral',
       pk: pacoteSw(t),
       r: (t.req ? 'Pré-requisito: ' + t.req + '. ' : '') + t.r,
-      ...(t.a ? { a: t.a } : {}),
+      ...(t.fx && t.fx.saveAttr ? { a: 'todos' } : t.a ? { a: t.a } : {}), // Resiliente: +1 e a salvaguarda no atributo escolhido
       ...(t.fx ? { fx: t.fx } : {})
     };
   }
@@ -160,8 +160,23 @@ function swProgressao(classe, tipo) {
 }
 
 /* pontos, poderes conhecidos, círculo máximo, limite, CD e ataque de cada tipo (forca, tec) da ficha */
+/* talentos que trocam o atributo de conjuração: o mais alto dos dois é o que vale */
+function swAtributosDeConjuracao(ficha, modificadores) {
+  const atributos = { int: 'int', sab: 'sab', car: 'car' };
+  const troca = (no, por) => {
+    if (modificadores[por] > modificadores[atributos[no]]) atributos[no] = por;
+  };
+  const astuto = {};
+  if (swVezesEscolhida(ficha, 'int_sab')) astuto.sab = 'int';
+  if (swVezesEscolhida(ficha, 'int_car')) astuto.car = 'int';
+  for (const no in astuto) troca(no, astuto[no]);
+  const espiritual = (ficha.tl || []).find(t => t.k === 'sw5e_spiritual_techcaster');
+  if (espiritual && espiritual.a) troca('int', espiritual.a);
+  return atributos;
+}
 function swPoderesCalcula(ficha, modificadores, pb, it) {
   const out = {};
+  const usa = swAtributosDeConjuracao(ficha, modificadores);
   for (const tipo of ['forca', 'tec']) {
     let classes = 0,
       pontos = 0,
@@ -190,11 +205,19 @@ function swPoderesCalcula(ficha, modificadores, pb, it) {
     /* bônus nos pontos: SAB ou CAR (escolha) na Força, INT na Tecnologia */
     const atrPontos =
       tipo === 'tec' ? 'int' : ficha.swAtr === 'sab' || ficha.swAtr === 'car' ? ficha.swAtr : modificadores.sab >= modificadores.car ? 'sab' : 'car';
-    const max = Math.max(0, Math.round(pontos) + modificadores[atrPontos]);
+    // Afinidade Bendu (Consular): SAB e CAR, os dois, somam nos pontos de Força
+    const bendu = tipo === 'forca' && swVezesEscolhida(ficha, 'bendu') > 0;
+    const bonusDePontos = bendu ? modificadores[usa.sab] + modificadores[usa.car] : modificadores[usa[atrPontos]];
+    const max = Math.max(0, Math.round(pontos) + bonusDePontos);
     const usados = Math.min(max, +(ficha.swPts || {})[tipo] || 0);
     /* CD e ataque: Força usa SAB na luz, CAR na sombra e o escolhido (ou o maior) nos universais; Tecnologia usa INT */
     const atrUni = ficha.swUni === 'sab' || ficha.swUni === 'car' ? ficha.swUni : modificadores.sab >= modificadores.car ? 'sab' : 'car';
-    const por = atr => ({ atr, cd: 8 + pb + modificadores[atr] + ((it && it.cd) || 0), atk: pb + modificadores[atr] + ((it && it.atkMag) || 0) });
+    const especialista = swVezesEscolhida(ficha, tipo === 'tec' ? 'conj_tec' : 'conj_forca') ? 1 : 0; // Especialista em Conjuração
+    const por = escolhido => {
+      const atr = usa[escolhido];
+      const base = pb + modificadores[atr] + especialista;
+      return { atr, cd: 8 + base + ((it && it.cd) || 0), atk: base + ((it && it.atkMag) || 0) };
+    };
     out[tipo] = {
       max,
       usados,

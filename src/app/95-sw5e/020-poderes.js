@@ -12,6 +12,7 @@ const SW_NOME_TIPO = { forca: 'Força', tec: 'Tecnologia' };
 
 /* tipo (forca/tec) de um poder da ficha, pela escola da definição */
 function swTipoDoPoder(f, sp) {
+  if (SW_NOME_TIPO[sp.swPaga]) return sp.swPaga; // aprendido por um arquétipo que o conjura com os pontos do outro tipo
   const d = magiaDoCatalogo(f, sp.nome);
   return d && d.swTipo ? d.swTipo : d && d.esc === 'Tecnologia' ? 'tec' : 'forca';
 }
@@ -24,7 +25,7 @@ function swAtributos(ficha, contas, magia) {
     tipo = swTipoDoPoder(ficha, magia),
     T = P[tipo];
   if (!T) return null;
-  const esc = magiaDoLivro && T.escolas[magiaDoLivro.esc] ? magiaDoLivro.esc : Object.keys(T.escolas)[0],
+  const esc = magiaDoLivro && T.escolas[magiaDoLivro.esc] ? magiaDoLivro.esc : T.escolas.Universal ? 'Universal' : Object.keys(T.escolas)[0],
     x = T.escolas[esc];
   return { ab: x.atr, md: contas.m[x.atr], dc: x.cd, atk: x.atk, adv: false };
 }
@@ -42,7 +43,7 @@ function swPontosHTML(ficha, c) {
   const conhecidos = tipo =>
     ficha.magias.filter(m => {
       const d = magiaDoCatalogo(ficha, m.nome);
-      return d && d.swTipo === tipo;
+      return d && d.swTipo === tipo && !m.aExtra; // os de talento, arquétipo e espécie não contam no limite
     }).length;
   return (
     `<div class="cols swpts">` +
@@ -98,12 +99,37 @@ function swPontosHTML(ficha, c) {
   );
 }
 
+/* Voto do Devoto (monge): o poder custa pontos de foco iguais ao círculo */
+const swFocoDaFicha = (ficha, c) => recursosDaFicha(ficha, c).find(r => /foco/i.test(r.n));
+function swOpcaoDeFoco(ficha, c, i, nv) {
+  const foco = swFocoDaFicha(ficha, c);
+  if (!foco) return [];
+  const resta = foco.max - (+(ficha.res || {})[foco.id] || 0);
+  const circuloMax = porNivel([
+    [1, 1],
+    [7, 2],
+    [13, 3],
+    [17, 4]
+  ])(nivelNaClasse(ficha, 'sw_monge'));
+  const opcoes = [];
+  for (let n = nv; n <= circuloMax; n++) {
+    const jaUsado = n >= 4 && ((ficha.swAlto || {}).foco || []).includes(n); // o de 4º círculo: um por descanso longo
+    opcoes.push(
+      `<button class="btn${n === nv ? ' pri' : ''}" data-a="docast" data-v="${i}" data-k="pontos" data-l="${n}" ${resta >= n && !jaUsado ? '' : 'disabled'}>` +
+        `${n}º círculo <span style="opacity:.8">(${n} de foco, tem ${resta})</span></button>`
+    );
+  }
+  return opcoes;
+}
 /* botões do menu "Conjurar": um por círculo, do círculo do poder até o máximo (potencializar) */
 function swOpcoesPontos(ficha, c, i, nv) {
   const P = c.swp;
   if (!P) return [];
-  const sp = ficha.magias[i],
-    tipo = swTipoDoPoder(ficha, sp),
+  const sp = ficha.magias[i];
+  if (sp.swPaga === 'foco') return swOpcaoDeFoco(ficha, c, i, nv);
+  const usoLivre = sp.usos && !P[swTipoDoPoder(ficha, sp)]; // de talento, numa ficha que não conjura: só o uso por descanso
+  if (usoLivre) return [];
+  const tipo = swTipoDoPoder(ficha, sp),
     conta = P[tipo];
   if (!conta) return [`<span class="mute">Esta ficha não conjura poderes de ${SW_NOME_TIPO[tipo]}.</span>`];
   const op = [];
@@ -138,6 +164,14 @@ function swPoderBarato(f, contas, i, nv) {
   return null;
 }
 function swGastaPontos(ficha, c, magia, nivel) {
+  if (magia.swPaga === 'foco') {
+    const foco = swFocoDaFicha(ficha, c);
+    const usados = foco ? +(ficha.res || {})[foco.id] || 0 : 0;
+    if (!foco || foco.max - usados < nivel) return false;
+    ficha.res = { ...ficha.res, [foco.id]: usados + nivel };
+    if (nivel >= 4) ficha.swAlto = { ...ficha.swAlto, foco: [...((ficha.swAlto || {}).foco || []), nivel] };
+    return true;
+  }
   const P = c.swp,
     tipo = swTipoDoPoder(ficha, magia),
     conta = P && P[tipo];

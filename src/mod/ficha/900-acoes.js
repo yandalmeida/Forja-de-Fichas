@@ -781,15 +781,21 @@ Object.assign(act, {
       mostraRolagem({ label: it.g.n, total: '—', det: 'Limite de ' + it.max + ' no seu nível.' });
       return;
     }
-    if (!a.includes(b.dataset.v)) a.push(b.dataset.v);
+    const opcao = it && it.g.o.find(o => o[0] === b.dataset.v);
+    const antes = new Set(escGrupos(ficha).map(x => x.g.id));
+    if (!a.includes(b.dataset.v) || (opcao && podeRepetir(opcao, a))) a.push(b.dataset.v);
     salvaFicha(ficha);
     fechaJanela();
     desenhaFicha();
+    // a opção abriu outra escolha (Estrategista de Maestria → qual maestria): já mostra a lista
+    const nova = escGrupos(ficha).find(x => !antes.has(x.g.id));
+    if (nova) abreEscolha(nova.g.id);
   },
   escdel(b) {
     const ficha = fichaAberta(),
       a = (ficha.esc || {})[b.dataset.g] || [];
-    ficha.esc[b.dataset.g] = a.filter(x => x !== b.dataset.v);
+    const posicao = a.lastIndexOf(b.dataset.v); // só uma: a mesma opção pode estar ali duas vezes
+    ficha.esc[b.dataset.g] = a.filter((x, i) => i !== posicao);
     salvaFicha(ficha);
     desenhaFicha();
   },

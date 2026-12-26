@@ -170,7 +170,7 @@ with sync_playwright() as p:
     # opções de combate: manobras, estilos, formas e dados de superioridade
     E("""(()=>{const a=fichas.swteste;const s=arrumaFicha(clone(a));s.id='swguer';s.nome='Guerreira de Teste';s.mundo='sw5e';s.sis='2014';
       s.classes=[{c:'sw_guerreiro',n:3,sk:'sw5e_tactical_specialist'}];s.esc={};s.tl=[];fichas[s.id]=s;salvaFicha(s)})()""")
-    gr=E("escGrupos(fichas.swguer).map(x=>x.g.id+':'+x.max).join()")
+    gr=E("escGrupos(fichas.swguer).filter(x=>!x.g.quantas).map(x=>x.g.id+':'+x.max).join()")
     ok('guerreiro tático 3: 1 estilo e 4 manobras',gr=='sw_estG:1,sw_manG:4,sw_cl_guerreiro:1',gr)
     ok('guerreiro comum 3: 2 manobras; 2: 1; 1: nenhuma',E("[3,2,1].map(n=>escGrupos({...fichas.swguer,classes:[{c:'sw_guerreiro',n,sk:''}]}).filter(x=>x.g.id==='sw_manG').map(x=>x.max).join()||0).join()")=='2,1,0',E("[3,2,1].map(n=>escGrupos({...fichas.swguer,classes:[{c:'sw_guerreiro',n,sk:''}]}).map(x=>x.g.id+x.max).join()).join('|')"))
     rs=E("JSON.stringify(swRecursosDeCombate(fichas.swguer))")

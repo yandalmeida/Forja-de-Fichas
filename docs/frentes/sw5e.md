@@ -210,3 +210,13 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Próxima: habilidades de classe e poderes mais usados.
 - **Importar do sw5e.com ✅ (25/12, conta 3):** ver `importar-pdf.md`. Junto: a perícia que aparecia como "Piedade (SAB)" é **Pilotagem (INT)**, como no livro e no sw5e.com (chave `reli`), e o
   Crítico Aprimorado do Especialista de Assalto entra na conta (`swMargemDoArquetipo`, soma com arma afiada). Só como texto: a margem e o +1 de ataque da Supremacia em armas, o dano da Força Bruta.
+- **Escolhas dentro de escolhas ✅ (26/12, conta 5).** Tudo o que diz "escolha uma maestria, um estilo, uma perícia..." abre a lista na ficha.
+  - Tabela única em `10-nucleo/026-sw5e-opcoes-dentro.js` (`gruposDeDentroSw`): cada linha é um grupo `sw_d_*` com a fonte (`daOpcao`, `doTalentoSw`, `daEspecieSw`, `daClasseSw`),
+    a quantidade (número ou `porNivel`) e as opções. O grupo tem `quantas(ficha)`; `escGrupos` só o mostra quando dá mais que zero. Para incluir outra, basta uma linha.
+  - `apl: [pericia|ferramenta|idioma|arma|poder, chave]` entra de verdade na ficha (`aplicaEscolhas`, 40-ficha/130) e sai se a escolha for desfeita; `ficha.escAp` guarda só o que entrou por aí.
+    `res` vira resistência (`defesasDasEscolhas`); `impede` diz por que não dá para escolher; `familia` impede repetir entre grupos; `repete` deixa pegar de novo.
+  - Poder de fora da classe: `aExtra` (não conta nos conhecidos) e `paga`: `uso` (uma vez por descanso longo), `forca`/`tec` (pontos do outro tipo), `foco` (pontos de foco).
+  - Entraram junto: Pontos de Foco do monge e Fúria do berserker (usos, dano e resistências pela tabela do sw5e.com), Especialização de operativo, erudito e batedor, atributo do Resiliente.
+  - Falta: contador dos outros usos de classe (Retomar o Fôlego, Surto de Ação, Canalizar a Força, Aptidão Potente, Indomável, Escudo da Força...); linhagens e mutações de espécie
+    (Nikto, Theelin); as alternativas escritas (Presa do Caçador, Armadura Personalizada, Adepto Elemental, Afinidade Ashla e Bogan, Adepto de Poderes) ficam anotadas, sem efeito automático.
+  - Teste: `testes/sw5e_escolhas.py`.

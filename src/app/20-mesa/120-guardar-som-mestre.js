@@ -277,6 +277,7 @@ function defesasDaFicha(ficha) {
   if (typeof totemEmFuria === 'function' && totemEmFuria(ficha, 'urso'))
     add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: TIPOS_DE_DANO.filter(x => x !== 'psíquico'), fur: true });
   if (typeof defesasDosLivros === 'function') defesasDosLivros(ficha).forEach(d => add(d.k, d.n, { tp: d.tp, t: d.t })); // 40-ficha/208
+  defesasDasEscolhas(ficha).forEach(({ k, n, ...defesa }) => add(k, n, defesa)); // SW5e (10-nucleo/026)
   // Caçador de Sangue, Cavaleiro do Dragão e Warcraft (40-ficha/209, 210 e 211) e livros oficiais (215)
   if (typeof defesasDoWarcraft === 'function')
     [defesasDoCacadorDeSangue, defesasDoHomebrew2, defesasDoWarcraft, defesasDosOficiais].forEach(fonte =>

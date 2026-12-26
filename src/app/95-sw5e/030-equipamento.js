@@ -97,6 +97,7 @@ function swRegraServe(regra, a) {
 function swProficiente(f, a) {
   const classe = f && (f.classes || [])[0] && CLASSES[f.classes[0].c];
   if (a && a.hb) return true; // arma criada na Oficina: sem regra de classe
+  if (f && a && f.escAp && 'arma:' + a.n in f.escAp) return true; // arma escolhida (espécie, talento, truque: 40-ficha/130)
   if (!classe || !classe.armasProf) return true; // sem a regra da classe (ficha antiga ou estranha): não tira a proficiência
   return classe.armasProf.some(regra => swRegraServe(regra, a));
 }

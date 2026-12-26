@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-26",
+ "titulo": "SW5e: escolhas que abrem outras escolhas",
+ "novo": [
+  "Estrategista de Maestria e tudo o que manda escolher outra coisa (maestria, estilo, forma, manobra, perícia, ferramenta, idioma, arma, resistência ou poder) agora abre a lista na ficha.",
+  "As espécies do SW5e deixam escolher suas perícias, ferramentas e armas, como o Humano.",
+  "Pontos de Foco do monge e Fúria do berserker, com usos, dano e resistências."
+ ],
+ "melhor": [
+  "O que você escolhe entra direto na ficha e sai se você desfizer."
+ ],
+ "corrigido": [
+  "Resiliente do SW5e agora deixa escolher o atributo, e a Especialização aparece ao subir de nível."
+ ]
+}

@@ -1,3 +1,14 @@
+/* opção que a regra deixa pegar mais de uma vez (SW5e: "Pode ser escolhida várias vezes") */
+const podeRepetir = (opcao, escolhidas) => !!(opcao[4] && opcao[4].repete) && escolhidas.filter(k => k === opcao[0]).length < opcao[4].repete;
+/* por que uma opção não pode ser escolhida agora, ou '' */
+function motivoDaEscolha(ficha, grupo, opcao, escolhidas) {
+  if (opcao[4] && opcao[4].impede && opcao[4].impede(ficha)) return opcao[4].impede(ficha);
+  // a mesma lista em dois grupos (dois estilos de luta, por exemplo): não vale repetir
+  const outro =
+    grupo.familia && escGrupos(ficha).find(({ g }) => g !== grupo && g.familia === grupo.familia && ((ficha.esc || {})[g.id] || []).includes(opcao[0]));
+  if (outro) return 'já tem em ' + outro.g.n;
+  return grupo.impede ? grupo.impede(ficha, opcao, escolhidas) : '';
+}
 function abreEscolha(gid) {
   const ficha = fichaAberta(),
     it = escGrupos(ficha).find(x => x.g.id === gid);
@@ -8,10 +19,11 @@ function abreEscolha(gid) {
   const lista = grupo.o
     .filter(o => escolhaServe(ficha, o))
     .map(o => {
-      let why = '';
-      if (tem.includes(o[0])) why = 'já escolhida';
+      let why;
+      if (tem.includes(o[0]) && !podeRepetir(o, tem)) why = 'já escolhida';
       else if (o[2] > n) why = 'nível ' + o[2];
       else if (grupo.umPor && tiers.has(o[2])) why = 'já escolheu neste patamar';
+      else why = motivoDaEscolha(ficha, grupo, o, tem);
       return [o, why];
     })
     .sort((a, b) => !!a[1] - !!b[1] || a[0][2] - b[0][2]);

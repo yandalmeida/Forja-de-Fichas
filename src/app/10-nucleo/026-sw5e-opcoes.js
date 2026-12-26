@@ -43,9 +43,45 @@ function swRecursosDeCombate(ficha) {
     niveis += nivel;
     dados += Math.round(SW_SUPERIORIDADE.quantidadeDeDados[nivel] * progressao);
   }
-  if (!dados) return [];
-  const dado = SW_SUPERIORIDADE.tamanhoDoDado[Math.min(20, niveis)];
-  return [{ id: 'sw_superioridade', n: 'Dados de Superioridade (' + dado + ')', max: dados, rest: 'curto', roll: '1' + dado }];
+  const recursos = [];
+  if (dados) {
+    const dado = SW_SUPERIORIDADE.tamanhoDoDado[Math.min(20, niveis)];
+    recursos.push({ id: 'sw_superioridade', n: 'Dados de Superioridade (' + dado + ')', max: dados, rest: 'curto', roll: '1' + dado });
+  }
+  // o Estilo e a Maestria de Superioridade dão dados à parte, que crescem com o nível do personagem
+  const extras = swVezesEscolhida(ficha, 'superiority_style') + swVezesEscolhida(ficha, 'superiority_mastery') * (dados ? 2 : 1);
+  if (extras) {
+    const nivel = nivelDaFicha(ficha);
+    const dado = nivel >= 17 ? 'd12' : nivel >= 13 ? 'd10' : nivel >= 9 ? 'd8' : nivel >= 5 ? 'd6' : 'd4';
+    recursos.push({ id: 'sw_superioridade_extra', n: 'Superioridade do estilo (' + dado + ')', max: extras, rest: 'curto', roll: '1' + dado });
+  }
+  // pontos de foco: o nível de monge, a partir do 2º; o Voto da Serenidade soma metade de SAB ou CAR
+  const monge = nivelNaClasse(ficha, 'sw_monge');
+  if (monge >= 2) {
+    const melhor = Math.max(modDoValor(+ficha.attr.sab || 10), modDoValor(+ficha.attr.car || 10));
+    const serenidade = swVezesEscolhida(ficha, 'vow_of_serenity') ? Math.max(1, Math.floor(melhor / 2)) : 0;
+    recursos.push({ id: 'sw_foco', n: 'Pontos de Foco', max: monge + serenidade, rest: 'curto' });
+  }
+  const berserker = nivelNaClasse(ficha, 'sw_berserker');
+  if (berserker)
+    recursos.push({
+      id: 'furia',
+      n: 'Fúria',
+      max: porNivel([
+        [1, 2],
+        [3, 3],
+        [6, 4],
+        [12, 5],
+        [17, 6],
+        [20, 99]
+      ])(berserker),
+      rest: 'longo'
+    });
+  if (swVezesDoTalento(ficha, 'sw5e_splashclass_improvement_fighter')) {
+    const proficiencia = Math.min(6, Math.ceil((nivelDaFicha(ficha) || 1) / 4) + 1);
+    recursos.push({ id: 'sw_superioridade_toque', n: 'Superioridade do talento (d4)', max: proficiencia, rest: 'longo', roll: '1d4' });
+  }
+  return recursos;
 }
 
 /* texto curto de uma opção na lista de escolha: "Física · reação. <resumo> Requer: ..." */
@@ -209,7 +245,14 @@ function opcoesDeClasseSw() {
       .filter(([, o]) => o.cls === classe && !SW_LISTAS_DO_ARQUETIPO.some(l => l.arq === o.arq))
       .map(([chave, o]) => {
         // a opção que pede um arquétipo só aparece para ele (escolhaServe lê fx.cls e fx.sub)
-        const fx = o.arq ? { cls: classe, sub: new RegExp('(^|_)' + o.arq + '(_companion)?$') } : null;
+        const vezes = /Pode ser escolhid[ao] (várias|duas)/.exec(o.r);
+        const fx =
+          o.arq || vezes
+            ? {
+                ...(o.arq ? { cls: classe, sub: new RegExp('(^|_)' + o.arq + '(_companion)?$') } : {}),
+                ...(vezes ? { repete: vezes[1] === 'duas' ? 2 : 99 } : {})
+              }
+            : null;
         const resumo = o.r + (o.req ? ' Requer: ' + o.req + '.' : '');
         return [chave, o.n, o.nv || 1, resumo, fx, o.pk ? pacoteSw(o) : null];
       })
@@ -232,13 +275,39 @@ function swRegistraOpcoesDeCombate() {
     'gerais, qualquer atributo. CD = 8 + proficiência + esse atributo.';
   const dicaEstilo = 'Escolha a sua especialidade de combate.';
   const grupos = [
-    { id: 'sw_estG', n: 'Estilo de Luta', cls: 'sw_guerreiro', qtd: [[1, 1]], qtdSub: { re: /assault_specialist$/, lv: 10 }, dica: dicaEstilo, o: estilos },
-    { id: 'sw_estD', n: 'Estilo de Luta', cls: 'sw_guardiao', qtd: [[2, 1]], dica: dicaEstilo, o: estilos },
-    { id: 'sw_estB', n: 'Estilo de Luta', cls: 'sw_batedor', qtd: [[2, 1]], dica: dicaEstilo, o: estilos },
-    { id: 'sw_manG', n: 'Manobras', cls: 'sw_guerreiro', qtd: (n, sk) => swManobrasConhecidas({ c: 'sw_guerreiro', n, sk }), dica: dicaManobras, o: manobras },
-    { id: 'sw_manE', n: 'Manobras', cls: 'sw_erudito', qtd: n => swManobrasConhecidas({ c: 'sw_erudito', n }), dica: dicaManobras, o: manobras },
+    {
+      id: 'sw_estG',
+      familia: 'estilos',
+      n: 'Estilo de Luta',
+      cls: 'sw_guerreiro',
+      qtd: [[1, 1]],
+      qtdSub: { re: /assault_specialist$/, lv: 10 },
+      dica: dicaEstilo,
+      o: estilos
+    },
+    { id: 'sw_estD', familia: 'estilos', n: 'Estilo de Luta', cls: 'sw_guardiao', qtd: [[2, 1]], dica: dicaEstilo, o: estilos },
+    { id: 'sw_estB', familia: 'estilos', n: 'Estilo de Luta', cls: 'sw_batedor', qtd: [[2, 1]], dica: dicaEstilo, o: estilos },
+    {
+      id: 'sw_manG',
+      familia: 'manobras',
+      n: 'Manobras',
+      cls: 'sw_guerreiro',
+      qtd: (n, sk) => swManobrasConhecidas({ c: 'sw_guerreiro', n, sk }),
+      dica: dicaManobras,
+      o: manobras
+    },
+    {
+      id: 'sw_manE',
+      familia: 'manobras',
+      n: 'Manobras',
+      cls: 'sw_erudito',
+      qtd: n => swManobrasConhecidas({ c: 'sw_erudito', n }),
+      dica: dicaManobras,
+      o: manobras
+    },
     {
       id: 'sw_formas',
+      familia: 'formas',
       n: 'Forma de Sabre de Luz',
       cls: 'sw_guardiao',
       sub: /_form(_companion)?$/,
@@ -248,6 +317,7 @@ function swRegistraOpcoesDeCombate() {
     },
     {
       id: 'sw_estT',
+      familia: 'estilos',
       n: 'Estilo de Luta (Estilista de Combate)',
       feat: 'sw5e_fighting_stylist',
       max: f => swVezesDoTalento(f, 'sw5e_fighting_stylist'),
@@ -255,14 +325,19 @@ function swRegistraOpcoesDeCombate() {
     },
     {
       id: 'sw_formasT',
+      familia: 'formas',
       n: 'Formas de Sabre (Iniciado nas Formas)',
       feat: 'sw5e_formfighting_dabbler',
-      max: () => 1,
+      max: f => {
+        const outras = formasDeOutros(f, 'sw_formasT');
+        return outras >= 3 ? 7 : outras ? 3 : 1;
+      },
       dica: 'Quem já conhece formas aprende mais com este talento (veja o texto do talento).',
       o: formas
     },
     {
       id: 'sw_maestrias',
+      familia: 'maestrias',
       n: 'Maestrias de Combate',
       feat: 'sw5e_fighting_master',
       max: f => swVezesDoTalento(f, 'sw5e_fighting_master'),
@@ -277,6 +352,7 @@ function swRegistraOpcoesDeCombate() {
   ])
     grupos.push({
       id: 'sw_man_' + cls.slice(3),
+      familia: 'manobras',
       n: 'Manobras',
       cls,
       sub,
@@ -284,7 +360,11 @@ function swRegistraOpcoesDeCombate() {
       dica: dicaManobras,
       o: manobras
     });
-  grupos.push(...opcoesDeClasseSw(), ...listasDeArquetipoSw());
+  const deClasse = opcoesDeClasseSw();
+  grupos.push(...deClasse, ...listasDeArquetipoSw());
+  // escolhas que nascem de outra escolha, de um talento, do arquétipo ou da espécie (026-sw5e-opcoes-dentro.js)
+  const conjuracao = deClasse.find(g => g.id === 'sw_cl_consular').o;
+  grupos.push(...gruposDeDentroSw({ estilos, maestrias, formas, manobras, conjuracao }));
   ESC.G = ESC.G.filter(g => !g.sw); // pode rodar de novo quando o conteúdo expandido chega
   for (const grupo of grupos) ESC.G.push({ v: '*', sw: true, ...grupo });
 }
