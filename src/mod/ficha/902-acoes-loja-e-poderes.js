@@ -524,6 +524,7 @@ Object.assign(act, {
           profMan: '',
           bonus: +criacao.bonus || 0,
           bdano: +criacao.bdano || 0,
+          mcr: +criacao.mcr || 0,
           attr: 'auto',
           kg: +criacao.kg || 0,
           sintReq: !!criacao.sintReq,

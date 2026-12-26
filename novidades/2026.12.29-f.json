@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Armas com crítico melhor",
+ "novo": [
+  "Cada arma pode ter a própria margem de crítico: em Editar arma, escolha 19–20, 18–20 e assim por diante. Vale em D&D e SW5e, na ficha, na Oficina e nos itens mágicos."
+ ],
+ "corrigido": [
+  "Truques feitos com a arma e ataques de transformação agora usam a margem de crítico da arma."
+ ]
+}

@@ -18,6 +18,7 @@ function salvaEquipamentoDaOficina(item, fim) {
       props: item.props.slice(),
       bonus: +item.bt || 0,
       bdano: +item.bd || 0,
+      mcr: +item.mc || 0,
       sintReq: !!item.sint
     });
   else Object.assign(criacao, { tipo: 'armd', cat: item.cat, ca: +item.cab || 0 });

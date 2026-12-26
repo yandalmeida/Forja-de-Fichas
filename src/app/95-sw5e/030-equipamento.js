@@ -114,6 +114,7 @@ function swArmaDaFicha(a, f) {
     props: a.props.slice(),
     prof,
     bonus: 0,
+    ...(a.mcr ? { mcr: a.mcr } : {}),
     attr: 'auto',
     kg: a.kg,
     obs,

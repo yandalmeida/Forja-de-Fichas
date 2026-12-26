@@ -419,6 +419,7 @@ function equipamentoDeCriacao(ficha, criacao) {
       prof: true,
       bonus: +criacao.bt || 0,
       bdano: criacao.bd !== undefined ? +criacao.bd || 0 : +criacao.bt || 0,
+      mcr: +criacao.mc || 0,
       attr: 'auto',
       kg: PESO_DA_ARMA[arma[0]] || 0,
       ativa: true,
@@ -796,6 +797,7 @@ function armaduraLinhaHTML(ficha, arma, i, c) {
     [
       `Arma · ${arma.dado || ''} ${arma.tipo || ''} · acerto ${comSinal(ataque.hit)} · dano ${ataque.dmg}`,
       +arma.bonus || bonusDeDanoDe(arma) ? `mágica: +${+arma.bonus || 0} acerto, +${bonusDeDanoDe(arma)} dano` : '',
+      ataque.crit < 20 && margemDaArma(arma) ? `crítico com ${textoDoCritico(ataque.crit)}` : '',
       textoDosEfeitos(arma.fx),
       arma.sintReq && !arma.sint ? '⚠ sintonize para valer o bônus' : '',
       kgTxt(pesoDaArma(arma))
@@ -975,6 +977,7 @@ function propriedadesDoItemHTML(item, arma, sel, mag) {
           item._xt
         ) +
         `</div>` +
+        campoDaMargemHTML(item) +
         mag('bt', +item.bt === +item.bd ? +item.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
         `</div>${efeitoDeItemVantagem(item)}`
     : item.tp === 'armadura'
@@ -1104,6 +1107,7 @@ function previaDoItem() {
       `<b>Dano</b> ${esc(x[1])}${numero('bd') ? comSinal(numero('bd')) : ''} ${esc(x[2])}${item._xd ? ' + ' + esc(item._xd) + ' ' + esc(item._xt) : ''}`
     );
     if (numero('bt')) lista.push(`<b>Acerto</b> ${comSinal(numero('bt'))}`);
+    if (numero('mc')) lista.push(previaDaMargem(item));
   } else if (item.tp === 'armadura') {
     const a = ARMADURAS[item.ab] || ARMADURAS.couro;
     base = a[0];
@@ -1172,6 +1176,7 @@ function equipamentoArma(arma, modo, i) {
     attr: arma.attr || 'auto',
     bt: +arma.bonus || 0,
     bd: edicao ? bonusDeDanoDe(modo === 'hb' ? { bonus: arma.bonus, bdano: arma.bdano } : arma) : 0,
+    mc: +arma.mcr || 0,
     props: arma.props ? arma.props.slice() : propriedadesDaArma(base),
     pm: arma.profMan === true ? '1' : arma.profMan === false || ((arma.profMan === undefined || arma.profMan === '') && arma.prof === false) ? '0' : '',
     sint: !!arma.sintReq,
@@ -1255,6 +1260,7 @@ const equipamentoMonta = (arma, old) => ({
   prof: undefined,
   bonus: +arma.bt || 0,
   bdano: +arma.bd || 0,
+  mcr: +arma.mc || 0,
   attr: arma.attr,
   kg: Math.max(0, +arma.kg || 0),
   sintReq: !!arma.sint,
@@ -1309,6 +1315,7 @@ function camposDaArmaHTML(arma, segs, nome) {
         `<input id="ie-tdo" data-ie="tdo" value="${esc(arma.tdo || '')}" placeholder="Ex.: sangue, ou cortante + fogo"` +
         ` autocomplete="off"></div>`
       : '') +
+    campoDaMargemHTML(arma) +
     efeitoDeItemMagia('bt', +arma.bt === +arma.bd ? +arma.bt || 0 : -1, 'Bônus mágico no acerto e no dano') +
     `</div>${efeitoDeItemVantagem(arma)}\n <div><label>Propriedades</label>` +
     `<div class="iepr" role="group" aria-label="Propriedades">` +
@@ -1411,6 +1418,7 @@ function equipamentoPrevia() {
     sub = ['Arma', item.base ? item.base.toLowerCase() : ''].filter(Boolean).join(', ');
     lista.push(`<b>Dano</b> ${esc(item.dado || '?')}${numero('bd') ? comSinal(numero('bd')) : ''} ${esc(equipamentoCelula(item))}`);
     if (numero('bt')) lista.push(`<b>Acerto</b> ${comSinal(numero('bt'))}`);
+    if (numero('mc')) lista.push(previaDaMargem(item));
     const ficha = item.modo !== 'hb' && fichaAberta();
     if (ficha) {
       try {

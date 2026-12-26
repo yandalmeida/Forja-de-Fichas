@@ -92,6 +92,7 @@ function efeitoDeItemFecha() {
   limpo.ex = item.tp === 'arma' && xd ? xd + ' ' + item._xt : '';
   limpo.uso = item.tp === 'pocao' ? String(item.uso || '').trim() : '';
   ['bt', 'bd', 'eb', 'wb'].forEach(k => (limpo[k] = +item[k] || 0));
+  limpo.mc = item.tp === 'arma' ? +item.mc || 0 : 0;
   if (item.tp !== 'arma') limpo.bt = limpo.bd = 0;
   limpo.kg = eq ? 0 : +item.kg || 0;
   limpo.cargas = eq ? 0 : Math.max(0, +item.cargas || 0);

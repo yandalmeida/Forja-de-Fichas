@@ -81,7 +81,12 @@ const descricaoDaCriacao = criacao =>
               : criacao.tipo === 'tab'
                 ? tabelaLinhas(criacao).length + ' resultados'
                 : criacao.tipo === 'arma'
-                  ? [criacao.dado, criacao.tipo2, (criacao.props || []).map(k => (PROPRIEDADES_DA_ARMA.find(p => p[0] === k) || [undefined, k])[1]).join(', ')]
+                  ? [
+                      criacao.dado,
+                      criacao.tipo2,
+                      +criacao.mcr ? textoDaMargem(+criacao.mcr, criacao.mundo === 'sw5e') : '',
+                      (criacao.props || []).map(k => (PROPRIEDADES_DA_ARMA.find(p => p[0] === k) || [undefined, k])[1]).join(', ')
+                    ]
                       .filter(Boolean)
                       .join(' · ')
                   : criacao.tipo === 'armd'

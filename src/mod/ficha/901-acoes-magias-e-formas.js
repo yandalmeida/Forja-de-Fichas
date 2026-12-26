@@ -93,7 +93,7 @@ Object.assign(act, {
       alc: alcanceDaArma(arma),
       fxMag: true,
       tipo: regra.ab ? arma.tipo || '' : regra.tp,
-      crit: contas.crit,
+      crit: ataque.crit,
       after: {
         label: 'Dano · ' + arma.nome + (lb.length ? ' + ' + lb.join(' + ') : '') + nota,
         expr: juntaDano(ataque.dmg + (dif ? comSinal(dif) : ''), [...(extras.e || []), ex]),
@@ -301,7 +301,7 @@ Object.assign(act, {
     rolaD20('Ataque · ' + a.n + ' (' + transformacao.n + ')', ataque.hit, {
       ataque: true,
       tipo: w.tipo,
-      crit: contas.crit,
+      crit: ataque.crit,
       after: { label: 'Dano · ' + a.n, expr: ataque.dmg }
     });
   },

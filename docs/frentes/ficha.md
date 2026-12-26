@@ -33,3 +33,11 @@ Regra opcional: duas classes ao mesmo tempo. Contas em `10-nucleo/054-gestalt.js
 `mod/ficha/041`, importador em `mod/importar/022`, teste em `testes/gestalt.py`. Para o nível do personagem use sempre `nivelDaFicha(ficha)`, nunca a soma das
 classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vida, `dadosDeVidaDaClasse(ficha, i)`.
 À mão: conferir as perícias da segunda classe quando o gestalt é ligado numa ficha pronta; pontos de poder do SW5e continuam somados.
+
+## Margem de crítico por arma (26/12/2026, conta 3)
+- `arma.mcr` = quanto a margem aumenta (1 = 19–20). `10-nucleo/029-margem-de-critico.js`: `criticoDaArma` junta com a classe. **D&D: vale a melhor (não soma); SW5e: soma** com a classe e a propriedade
+  afiada. Arma que pede sintonização só tem a margem sintonizada.
+- Campo `mc` no editor de armas (ficha e Oficina) e no item mágico do tipo arma (`campoDaMargemHTML`); criação da Oficina guarda `mcr` (arma) ou `mc` (item). Aparece na linha do ataque, no inventário e na prévia.
+- Truques com arma (Lâmina Estrondosa e afins) e transformações agora usam a margem da arma, e não só a da classe.
+- Falta: ataques de monstro continuam com crítico só no 20. Cyberpunk não usa margem (o crítico de lá é dois 6 no dano).
+- Teste: `testes/critico_da_arma.py`.

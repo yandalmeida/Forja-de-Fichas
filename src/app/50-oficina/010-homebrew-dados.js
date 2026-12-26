@@ -233,6 +233,7 @@ function equipamentoCriacaoSw(criacao) {
       flag: criacao.flag || '',
       props: (criacao.props || []).slice(),
       ptxt: '',
+      mcr: +criacao.mcr || 0,
       kg: +criacao.kg || 0,
       preco: Math.max(0, +criacao.preco || 0)
     };

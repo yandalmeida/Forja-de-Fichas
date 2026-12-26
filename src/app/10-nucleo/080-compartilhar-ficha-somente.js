@@ -1067,7 +1067,7 @@ function contaDoAtaque(ficha, w, contas) {
     mb = municaoBonus(ficha, w),
     dT = db + mb + sw.dn;
   const resto = sw.dados.map(d => '+' + d).join('') + (dT ? comSinal(dT) : '');
-  const crit = Math.max(2, (contas.crit || 20) - sw.afiada);
+  const crit = criticoDaArma(ficha, w, contas, sw.afiada); // 029-margem-de-critico
   const proficiencia = sw.pb === undefined ? contas.pb : sw.pb;
   const hit = mod + (pr ? proficiencia : 0) + bA + mb + sw.at + (dist ? contas.ft.atkDist : 0);
   return {
@@ -1078,6 +1078,6 @@ function contaDoAtaque(ficha, w, contas) {
     dmg: (bordao ? bordao.dado : w.dado) + resto,
     rola: swDadoDaArma(bordao ? bordao.dado : w.dado, sw) + resto,
     crit,
-    notas: swNotasDaArma(sw, crit)
+    notas: swNotasDaArma({ ...sw, afiada: sw.afiada || margemDaArma(w) }, crit)
   };
 }
