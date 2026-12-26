@@ -266,6 +266,20 @@ const ACOES_DOS_LIVROS = [
     n: 'Constrição: prender',
     dica: 'Depois de acertar a constrição: o alvo marcado fica agarrado e contido até escapar',
     quando: f => ehDaEspecie(f, 'naga')
+  },
+  /* outras espécies de Plane Shift e Unearthed Arcana */
+  {
+    id: 'bebersangue',
+    n: 'Sede de Sangue',
+    dica: 'Ataque contra o alvo marcado, se estiver agarrado, contido, incapacitado ou for aliado: 1 perfurante + 1d6 necrótico, e você recupera o necrótico',
+    quando: f => ehDaEspecie(f, 'vampiro_ixalan', 'vampiro_zendikar')
+  },
+  {
+    id: 'asasvestigiais',
+    n: 'Abrir as asas',
+    dica: 'Voo igual ao deslocamento até o fim do turno',
+    quando: f => ehDaEspecie(f, 'glitchling'),
+    recurso: 'Asas Vestigiais'
   }
 ];
 
@@ -390,6 +404,7 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', 'perfurante'));
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
   if (ehDaEspecie(ficha, 'naga')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Constrição', '1d6', 'concussão'));
+  if (ehDaEspecie(ficha, 'viashino')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Cauda Chicoteante (reação)', '1d4', 'cortante'));
   // Caçador de Sangue (209), Místico (210) livros de fãs (216) e prestígio (217)
   [...armasDoCacadorDeSangue(ficha), ...armasDoHomebrew2(ficha), ...armasDosFas(ficha, calcula(ficha)), ...armasDoPrestigio(ficha, calcula(ficha))].forEach(
     ({ nome, dado, tipo, attr, flag, bonus = 0 }) => armas.push({ ...ataque(nome, dado, tipo, attr), flag, bonus })

@@ -440,12 +440,23 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
       carregaPacote({ id: P.v === '14' ? id : id + '14', nativo2024: true, sub: P.sub });
     }
   }
+  const ancestralSoDoSopro = tipoFixo => ({
+    lab: 'Ancestral dracônico',
+    op: Object.fromEntries(
+      Object.entries(window.TRACOS.draconato_14.esc.op).map(([cor, [nome, tipo]]) => {
+        const sopro = tipoFixo === 1 ? tipo : tipoFixo;
+        return [cor, [`${nome} (sopro: ${sopro})`, '', { sopro }]];
+      })
+    )
+  });
   for (const k in conteudo.RACAS) {
     const e = conteudo.RACAS[k],
-      b = { n: e.n, m: e.m, nota: e.nota, pk: e.pk, mov: e.mov, ...(e.skF ? { skF: e.skF } : {}) };
+      b = { n: e.n, m: e.m, nota: e.nota, pk: e.pk, mov: e.mov, ...(e.skF ? { skF: e.skF } : {}), ...(e.pv ? { pv: e.pv } : {}) };
     if (e.v !== '24') PHB_2014.RACAS[k] = { ...b, a: e.a || {}, esc: e.esc, sk: e.sk, ex: e.ex, talento: e.talento };
     if (e.v !== '14') ESPECIES[k] = { ...b, ex: e.ex || (e.sk ? { k: e.sk.length, of: e.sk } : undefined) };
     window.TRACOS[k] = typeof e.t.esc === 'string' ? { ...e.t, esc: { lab: 'Ancestral dracônico', op: TIPOS_DO_DRAGAO[e.t.esc] } } : e.t;
+    // draconatos sem a resistência do ancestral (Wildemount, Revenant): ele define só o sopro. ancestral14 = 1 ou o tipo de dano fixo
+    if (e.t.ancestral14) window.TRACOS[k].esc = ancestralSoDoSopro(e.t.ancestral14);
   }
   for (const k in conteudo.TAL) {
     const [n, cat, pk, a, r, x] = conteudo.TAL[k],

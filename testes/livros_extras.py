@@ -207,6 +207,40 @@ with sync_playwright() as p:
     r = J("['2014','2024'].map(sis=>['naga','siren'].map(k=>{const v=especiesDaEdicao({sis})[k],f={sis,packs:[]};return [!!v,seloDe(v.pk),especieLiberada(f,v),especieLiberada({sis,packs:[v.pk]},v)]}))")
     ok('nas duas edições, com o selo de teste, e só com o livro ligado', r == [[[True, 'ua', False, True]] * 2] * 2, r)
 
+    # ---- raças conferidas com o wikidot (25/12): Plane Shift, Mordenkainen, Wildemount, Costa da Espada e UA
+    pv = lambda e, n, **x: J("(()=>{const f={...fichaAberta(),especie:'%s',classes:[{c:'guerreiro',n:%d,sk:''}]};return calcula(f).pv})()" % (e, n))
+    ficha(luta, 'humano'); base1, base5 = pv('humano', 1), pv('humano', 5)
+    r = [pv('humano_stensia', 5) - base5, pv('anao_kaladesh', 5) - base5, pv('tiefling_abissal', 1) - base1, pv('tiefling_abissal', 5) - base5, pv('elfo_alto', 5) - base5]
+    # as raças têm bônus de CON diferentes: humano +1, stensia +1, kaladesh +2, abissal +1, alto elfo 0; todos partem de 16
+    r2 = J("['humano','humano_stensia','anao_kaladesh','tiefling_abissal','elfo_alto'].map(e=>calcula({...fichaAberta(),especie:e}).m.con)")
+    ok('PV por nível: Stensia +2, Kaladesh +1, abissal metade do nível (mínimo 1)', [r[0] - 5 * (r2[1] - r2[0]), r[1] - 5 * (r2[2] - r2[0]), r[2] - (r2[3] - r2[0]), r[3] - 5 * (r2[3] - r2[0]), r[4] - 5 * (r2[4] - r2[0])] == [10, 5, 1, 2, 0], [r, r2])
+    ca = lambda e: J("calcula({...fichaAberta(),especie:'%s',defVest:'',defEsc:'',itens:[],defesa:[],armadura:'nenhuma',escudo:false}).ca-calcula({...fichaAberta(),especie:'%s'}).m.des" % (e, e))
+    ok('CA sem armadura: Glitchling 14, Goblin de Zendikar 11, humano 10', [ca('glitchling'), ca('goblin_zendikar'), ca('humano')] == [14, 11, 10], [ca('glitchling'), ca('goblin_zendikar'), ca('humano')])
+    r = J("['kor','halfling_lotusden','humano'].map(e=>temSorteDoHalfling({...fichaAberta(),especie:e}))"); ok('Kor e Lotusden têm a sorte (1 natural rola de novo)', r == [True, True, False], r)
+    r = J("[['orc_ixalan','meio_orc','humano'].map(e=>extrasDoAtaque({...fichaAberta(),especie:e},{nome:'Machado',dado:'1d12',flag:'',attr:'for'},calcula(fichaAberta()),{dmg:'1d12+3',a:'for'}).cx||'')]") if E(P, "typeof extrasDoAtaque==='function'") else None
+    ok('Orc de Ixalan: dado extra no crítico, como o meio-orc', r is None or (r[0][0] == r[0][1] and r[0][2] == ''), r)
+    for e, tipo, res in (('draconato_draconblood', 'ácido', False), ('draconato_ravenita', 'ácido', False), ('revenant_draconato', 'necrótico', True)):
+        ficha(luta, e, espEsc='negro'); E(P, "MAPA.alvos.add('tO');act.soprousa()"); W(700); x = sv('Arma de Sopro')
+        tem = J("recursosDaEspecie(fichaAberta(),tracosDe(fichaAberta()))")
+        ok(e + ': sopro de ' + tipo + (' e resistência' if res else ', sem a resistência'), x and x['dano']['tipo'] == tipo and x['dano']['expr'] == '2d6' and (tipo in tem) == res and 'ácido' not in tem, [x, tem])
+        E(G, "salvaguardasPedidas().forEach(o=>apagaObjetos(o.id))"); W(300)
+    r = J("Object.keys(PHB_2014.RACAS).filter(k=>/^tiefling_(baal|disp|fier|glas|levi|mamo|mefi|zari)/.test(k)).map(k=>[PHB_2014.RACAS[k].pk,window.TRACOS[k].mag.map(m=>[m.nv,m.ab,m.u])])")
+    ok('oito linhagens infernais de Mordenkainen: truque, 3º e 5º nível, com CAR', len(r) == 8 and all(x == ['mtf', [[1, 'car', 'vontade'], [3, 'car', 'longo'], [5, 'car', 'longo']]] for x in r), r)
+    ok('sub-raças só em 2014; espécies novas nas duas edições', J("[!!ESPECIES.tiefling_zariel,!!ESPECIES.elfo_palido,!!ESPECIES.kor,!!ESPECIES.vampiro_ixalan]") == [False, False, True, True])
+    r = J("(()=>{const ids=ACOES_DOS_LIVROS.map(a=>a.id);return ids.filter((x,i)=>ids.indexOf(x)!==i)})()"); ok('nenhuma ação de livro com id repetido', r == [], r)
+    # vampiro: só bebe de quem não resiste
+    ficha(luta, 'vampiro_ixalan'); E(P, "mudaFicha(f=>{f.pv.atual=10})"); W(300); usa('bebersangue', ['tO'])
+    ok('Sede de Sangue: orc solto não vale', hp('tO') == 60, hp('tO'))
+    for _ in range(5):  # com CA 1 só o 1 natural erra: tenta de novo
+        ficha(luta, 'vampiro_ixalan'); E(P, "mudaFicha(f=>{f.pv.atual=10})"); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{cond:['agarrado'],ca:1})"); W(400); usa('bebersangue', ['tO'])
+        if hp('tO') < 60: break
+    perdeu = 60 - hp('tO'); ganhou = E(P, "fichaAberta().pv.atual") - 10
+    ok('agarrado: 1 + 1d6, e você recupera o necrótico', 2 <= perdeu <= 7 and ganhou == perdeu - 1, [perdeu, ganhou])
+    ok('Banquete de Sangue: +3 m por 1 minuto', (ef('tA', 'Banquete de Sangue') or {}).get('vp') == 3, efs('tA'))
+    ficha(luta, 'vampiro_zendikar'); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{cond:['agarrado'],ca:1})"); W(400); usa('bebersangue', ['tO']); ok('o de Zendikar não tem o Banquete', not ef('tA', 'Banquete de Sangue'))
+    ficha(luta, 'glitchling', '2024'); usa('asasvestigiais'); ok('Asas Vestigiais: voo e um uso gasto', (ef('tA', 'Asas Vestigiais') or {}).get('vv') == 9 and 1 in J("Object.values(fichaAberta().res)"), [efs('tA'), J("fichaAberta().res")])
+    r = J("armasDosLivros({...fichaAberta(),especie:'viashino'}).map(a=>a.dado)"); ok('Viashino: mordida e cauda', r == ['1d4', '1d4'], r)
+
     # ---- Novos Arquétipos
     ficha(um('barbaro', 14, 'na14_elemental'), dmgX={'furia': True}); d = danos().get('elemfuria')
     ok('Fúria Elemental: 1d8 no 9º', d and d['e'] == '1d8', d)

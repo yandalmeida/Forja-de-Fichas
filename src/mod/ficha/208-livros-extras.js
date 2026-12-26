@@ -817,5 +817,45 @@ const PASSOS_DOS_LIVROS = {
     // esc = CD para escapar (disputaEscapa, mod/mesa/060); ao escapar, o efeito inteiro sai
     faz: ({ eu, contas }) =>
       pedeCondicoes([umInimigoPerto(eu, 1.5).id], ['agarrado', 'contido'], 'Constrição', { src: eu.id, livre: 1, esc: cdDaClasse(contas, 'for') })
+  },
+  /* vampiros de Plane Shift: Ixalan e Zendikar */
+  bebersangue: {
+    eco: 'ac',
+    mesa: true,
+    impede({ eu }) {
+      const alvo = tokensMarcados().filter(token => token.id !== eu.id)[0];
+      if (!alvo || metrosEntre(eu, alvo) > 1.6) return 'marque (🎯) o alvo, a até 1,5 m.';
+      return !opostos(alvo, eu) || condicoesDe(alvo).some(c => ALVO_DA_SEDE.includes(c)) ? '' : 'o alvo precisa estar agarrado, contido ou incapacitado.';
+    },
+    faz: bebeSangue
+  },
+  asasvestigiais: {
+    mesa: true,
+    faz: ({ eu, contas }) => pedeCondicoes([eu.id], [], 'Asas Vestigiais', { ...ateMeuProximoTurno(eu, true), vv: contas.desl || 9 })
   }
 };
+
+/* quem não consegue se defender da Sede de Sangue */
+const ALVO_DA_SEDE = ['agarrado', 'contido', 'incapacitado', 'paralisado', 'atordoado', 'inconsciente', 'petrificado'];
+
+/* Sede de Sangue: ataque de FOR (Zendikar: FOR ou DES); quem não resiste (aliado) é acertado sempre */
+function bebeSangue({ ficha, eu, contas }) {
+  const [alvo] = tokensMarcados().filter(token => token.id !== eu.id);
+  const deZendikar = ehDaEspecie(ficha, 'vampiro_zendikar');
+  const atributo = deZendikar ? Math.max(contas.m.for, contas.m.des) : contas.m.for;
+  const chances = vantagemNoAtaque(eu, alvo, { t: 'cac', n: 1.5 });
+  const lado = Math.sign((chances.v.length ? 1 : 0) - (chances.d.length ? 1 : 0));
+  const dados = [sorteiaFace(20), ...(lado ? [sorteiaFace(20)] : [])];
+  const natural = lado < 0 ? Math.min(...dados) : Math.max(...dados);
+  const total = natural + contas.pb + atributo;
+  const ca = infoDoToken(alvo).ca;
+  const acertou = !opostos(alvo, eu) || natural === 20 || (natural !== 1 && (ca == null || total >= ca));
+  const necrotico = acertou ? rolaExpressao('1d6', natural === 20).total : 0;
+  const resultado = acertou ? ` sofre 1 perfurante e ${necrotico} necrótico; os PV máximos caem ${necrotico} até o descanso longo` : ': errou';
+  mostraRolagem({ label: 'Sede de Sangue', total, nat: natural, det: esc(`d20 ${dados.join(', ')} · ${nomeVisto(alvo)}${resultado}`) });
+  if (!acertou) return;
+  aplicaDanoDe(eu.id, alvo.id, 1, 'perfurante', 'Sede de Sangue');
+  aplicaDanoDe(eu.id, alvo.id, necrotico, 'necrótico', 'Sede de Sangue');
+  aplicaDanoDe(eu.id, eu.id, necrotico, '', 'Sede de Sangue', true);
+  if (!deZendikar) pedeCondicoes([eu.id], [], 'Banquete de Sangue: vantagem em testes e salvaguardas de FOR e DES', { ...porUmMinuto(eu), vp: 3 });
+}

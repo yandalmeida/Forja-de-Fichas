@@ -121,6 +121,16 @@ const NOME_DOS_PACOTES = {
   psa14: 'Plane Shift: Amonkhet',
   psx: 'Plane Shift: Ixalan',
   psx14: 'Plane Shift: Ixalan',
+  psk: 'Plane Shift: Kaladesh',
+  psk14: 'Plane Shift: Kaladesh',
+  psz: 'Plane Shift: Zendikar',
+  psz14: 'Plane Shift: Zendikar',
+  psi: 'Plane Shift: Innistrad',
+  psi14: 'Plane Shift: Innistrad',
+  psd: 'Plane Shift: Dominaria',
+  psd14: 'Plane Shift: Dominaria',
+  muk: 'Aventuras com Muk',
+  muk14: 'Aventuras com Muk',
   crm: 'Pistoleiro (homebrew)',
   crm14: 'Pistoleiro (homebrew)',
   fr24: 'Heróis de Faerûn',
@@ -164,9 +174,10 @@ const PACOTES_2024 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'l
     'aci',
     'avu',
     'avt',
-    'dmo'
+    'dmo',
+    'muk'
   ],
-  PACOTES_DE_TESTE = ['mi', 'uat', 'psa', 'psx'];
+  PACOTES_DE_TESTE = ['mi', 'uat', 'psa', 'psx', 'psk', 'psz', 'psi', 'psd'];
 const SELO = {
   of: ['Oficial', 'Publicado pela Wizards of the Coast'],
   ua: ['Teste (UA)', 'Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],
@@ -349,6 +360,10 @@ const NOMES_DE_PACOTES_OPCIONAIS = [
   'uat',
   'psa',
   'psx',
+  'psk',
+  'psz',
+  'psi',
+  'psd',
   'crm',
   'tdr',
   'exe',

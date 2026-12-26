@@ -18,4 +18,11 @@ característica tem usos. Uma classe por vez, na ordem do wikidot; uma versão n
 - Antes desta passada pelo wikidot já tinham sido revisados: características das 12 classes, opcionais de Tasha,
   manobras, escolas do mago, linhagens e magias de espécie.
 - **Espécies de Plane Shift (25/12, conta 5):** Naga (Amonkhet, `psa`) e Sirena/Siren (Ixalan, pacote novo `psx`) em `RACAS` (`src/catalogos/conteudo.js`), com os
-  botões da Naga em `ACOES_DOS_LIVROS` (40-ficha/208) e `PASSOS_DOS_LIVROS` (mod/ficha/208). Faltam as outras espécies de Plane Shift (aven, khenra, aetherborn...).
+  botões da Naga em `ACOES_DOS_LIVROS` (40-ficha/208) e `PASSOS_DOS_LIVROS` (mod/ficha/208).
+- **Raças que faltavam ✅ (25/12, conta 5):** lista `lineage` do wikidot comparada inteira com a Forja. Entraram 54 opções em `RACAS_CONFERIDAS`
+  (`src/catalogos/conteudo.js`): Plane Shift (pacotes novos `psk`, `psz`, `psi`, `psd`), as linhagens infernais de Mordenkainen, Wildemount, variantes da
+  Costa da Espada, Aventuras com Muk (`muk`) e as de Unearthed Arcana que nunca saíram em livro. `ancestral14` = draconato cujo ancestral só define o sopro
+  (`ancestralSoDoSopro`, 10-nucleo/020). Botões: `bebersangue` e `asasvestigiais` (208).
+- **Ficou de fora de propósito:** rascunhos de UA de raças que já saíram em livro, Gavony (igual ao humano) e os orcs de Eberron e Wildemount (iguais ao de Volo).
+- **A conferir:** o orc de Volo aqui tem INT -2 e Intimidação fixa; o wikidot dá a errata (sem o -2 e duas perícias à escolha). Faltou abrir as páginas de
+  aasimar, genasi, kobold, hobgoblin, bugbear, povo lagarto e das outras raças que já existem, para conferir número por número.

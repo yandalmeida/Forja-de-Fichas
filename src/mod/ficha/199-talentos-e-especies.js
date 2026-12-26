@@ -6,7 +6,8 @@
 function tipoDoAncestral(ficha) {
   const tracos = tracosDe(ficha);
   const opcao = tracos && tracos.esc && tracos.esc.op[ficha.espEsc];
-  return opcao ? opcao[1] : '';
+  if (!opcao) return '';
+  return opcao[1] || (opcao[2] || {}).sopro || ''; // sopro: draconatos sem a resistência do ancestral (10-nucleo/020)
 }
 
 /* criaturas marcadas (🎯) no mapa, menos o próprio token */

@@ -917,7 +917,7 @@ function extrasDoAtaque(ficha, contas, w, ataque) {
   /* dados a mais só no crítico corpo a corpo: Crítico Brutal (bárbaro 2014: 1/2/3 no 9º/13º/17º) e Ataques Selvagens (meio-orc 2014) */
   if (arma.corpo && ficha.sis === '2014' && ataque) {
     const nb = nivelNaClasse(ficha, 'barbaro'),
-      q = (nb >= 17 ? 3 : nb >= 13 ? 2 : nb >= 9 ? 1 : 0) + (/meio_orc$/.test(ficha.especie || '') ? 1 : 0),
+      q = (nb >= 17 ? 3 : nb >= 13 ? 2 : nb >= 9 ? 1 : 0) + (/^(meio_orc|orc_ixalan)$/.test(ficha.especie || '') ? 1 : 0),
       dd = String(ataque.dmg || '').match(/\d*d(\d+)/);
     if (q && dd) extras.cx = q + 'd' + dd[1] + 'c';
   }

@@ -1,0 +1,1 @@
+Conta 5: lista de raças do wikidot comparada com a Forja; entraram 54 raças e sub-raças (Plane Shift, Mordenkainen, Wildemount, Costa da Espada, UA), com sopro, Sede de Sangue e asas na mesa. Detalhes em `docs/frentes/conteudo-2014.md`.

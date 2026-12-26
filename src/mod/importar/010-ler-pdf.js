@@ -91,7 +91,8 @@ const PI_SUB = {
   artifice: 'alchemist=alquimista|armorer=armeiro|artillerist=artilheiro|battle smith=ferreiro|cartographer=cartografo|reanimator=reanimador'
 };
 const PI_ESPECIE =
-  'hill dwarf=anao_colina|mountain dwarf=anao_montanha|dwarf=anao|high elf=elfo_alto|wood ' +
+  'pallid elf=elfo_palido|lotusden halfling=halfling_lotusden|draconblood=draconato_draconblood|ravenite=draconato_ravenita|aetherborn=aetherborn|' +
+  'khenra=khenra|glitchling=glitchling|viashino=viashino|hill dwarf=anao_colina|mountain dwarf=anao_montanha|dwarf=anao|high elf=elfo_alto|wood ' +
   'elf=elfo_floresta|drow=elfo_drow|dark elf=elfo_drow|sea elf=elfo_marinho|shadar-kai=shadar_kai|astral ' +
   'elf=elfo_astral|half-elf=meio_elfo|half elf=meio_elfo|elf=elfo|lightfoot halfling=halfling_pesleves|lightfoot=halfling_pesleves|stout ' +
   'halfling=halfling_robusto|halfling=halfling|variant human=humano_var|human=humano|chromatic ' +
