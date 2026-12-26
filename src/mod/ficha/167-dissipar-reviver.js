@@ -3,10 +3,11 @@
 
 /* Dissipar Magia: tira dos alvos marcados os efeitos de magia (efeitos com o nome de uma magia do catálogo).
    Magia de círculo até o do espaço usado sai sozinha; acima disso, teste de atributo de conjuração contra CD 10 + círculo. */
-function dissiparMagia(ficha, contas, magia, nivel) {
+/* modificadorPronto: quando quem conjura é um monstro, que não tem ficha (mod/mesa/163) */
+function dissiparMagia(ficha, contas, magia, nivel, modificadorPronto) {
   const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean);
   if (!alvos.length) return avisaNaMesa('Dissipar Magia: marque a criatura (🎯) antes de conjurar.');
-  const modificador = contaDaMagia(ficha, contas, magia).md;
+  const modificador = modificadorPronto ?? contaDaMagia(ficha, contas, magia).md;
   const linhas = [];
   for (const alvo of alvos) {
     const sai = [];
@@ -68,7 +69,7 @@ const CONDICOES_DA_RESTAURACAO = {
 };
 const qualRestauracao = nome =>
   /^restaura[çc][ãa]o menor$|^lesser restoration$/.test(nome) ? 'menor' : /^restaura[çc][ãa]o maior$|^greater restoration$/.test(nome) ? 'maior' : '';
-function restauracao(magia) {
+function restauracao(magia, quemConjura = tokenDaFichaAberta()) {
   const tipo = qualRestauracao(
     String(magia.nome || '')
       .toLowerCase()
@@ -76,7 +77,7 @@ function restauracao(magia) {
   );
   if (!tipo) return;
   const marcados = [...MAPA.alvos].filter(id => MAPA.toks.has(id));
-  const alvo = marcados.length === 1 ? MAPA.toks.get(marcados[0]) : tokenDaFichaAberta();
+  const alvo = marcados.length === 1 ? MAPA.toks.get(marcados[0]) : quemConjura;
   if (!alvo) return avisaNaMesa(magia.nome + ': marque (🎯) quem você toca.');
   const tem = condicoesDe(alvo);
   const opcoes = CONDICOES_DA_RESTAURACAO[tipo].filter(c => tem.includes(c));

@@ -141,6 +141,8 @@ for (const a of [
   'maoab',
   'mesaperso',
   'moncast',
+  'monlanca',
+  'monescolhe',
   'monlib',
   'monrec',
   'montar',
@@ -413,6 +415,12 @@ function companheiroHTML(...a) {
 }
 function cuidaDaMinhaConcentracao(...a) {
   return mesaChama('cuidaDaMinhaConcentracao', a);
+}
+function magiasDaAcaoHTML(...a) {
+  return mesaChama('magiasDaAcaoHTML', a) || ''; // mod/mesa/163
+}
+function continuaMagiaDoMonstro(...a) {
+  return mesaChama('continuaMagiaDoMonstro', a);
 }
 function conjuracaoReage(...a) {
   return mesaChama('conjuracaoReage', a);

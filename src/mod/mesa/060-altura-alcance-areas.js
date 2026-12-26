@@ -864,8 +864,8 @@ function efeitoRevida(token, src, perto) {
     .forEach((efeito, i) => {
       if (efeito.rtmp) {
         const i_ = infoDoToken(token),
-          tp = i_.f ? +(i_.f.pv || {}).temp || 0 : +(token.dados || {}).tmp || 0;
-        if (i_.f && !tp) return;
+          tp = i_.f ? +(i_.f.pv || {}).temp || 0 : +(token.dados || {}).temp || 0;
+        if (!tp) return;
       }
       setTimeout(
         () => {

@@ -80,7 +80,8 @@ with sync_playwright() as p:
         bt=P.locator('[data-a=docast][data-k=slot]'+('[data-l="%d"]'%circulo if circulo else ''))
         if bt.count(): bt.first.click();W(700)
         if E(P,"!!MAPA.aoe"):
-            E(P,"posicionaArea({x:385,y:315})");W(200);P.locator('[data-a=aoeok]').first.click();W(900)
+            # a salvaguarda da área anterior pode abrir atrasada por cima do botão (a Lia também está na área)
+            E(P,"posicionaArea({x:385,y:315})");W(200);E(P,"fechaJanela()");P.locator('[data-a=aoeok]').first.click();W(900)
     J=lambda g,x:json.loads(E(g,'JSON.stringify('+x+')') or 'null')
     ef=lambda t,n:next((x for x in efs(G,t) if n in x.get('n','')),None)
     toks=lambda:J(G,"[...MAPA.toks.values()].map(t=>({id:t.id,n:t.nome,d:t.dados,tam:t.tam}))")
