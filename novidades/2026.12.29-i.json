@@ -1,0 +1,16 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Criações prontas para o combate",
+ "novo": [
+  "Criar monstro ficou por escolhas: ataque, salvaguarda ou área, magia, aura ou texto. Condições, duração, área e tipo de dano são só tocar, e cada ação mostra o que vai acontecer sozinha no combate.",
+  "Monstros da Oficina podem ter uma lista de magias, e cada uma vira um botão na mesa.",
+  "As ações de covil agora pedem a salvaguarda, rolam o dano e põem escuridão ou terreno difícil no mapa."
+ ],
+ "melhor": [
+  "Os temas de chefe foram refeitos: explosões, fases e covil funcionam sozinhos, e a explosão não pega os aliados do chefe.",
+  "Magias criadas na Oficina têm alcance e área por escolha e abrem a mira no mapa."
+ ],
+ "corrigido": [
+  "Ataques de monstro com um segundo dano (como o veneno do Assassino) só rolavam o primeiro. Agora somam os dois."
+ ]
+}
