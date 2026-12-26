@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Fim do combate",
+ "novo": [
+  "Ao terminar o combate, o mestre pode dar XP e tesouro na mesma janela do resumo: tudo é opcional, e ele escolhe se vai para todos, alguns ou uma pessoa só",
+  "Botão que sorteia um tesouro conforme os inimigos derrotados; dá para mudar tudo antes de entregar"
+ ],
+ "melhor": [
+  "Os inimigos caídos podem sair do mapa de uma vez ao fim do combate, com opção de desfazer"
+ ]
+}
