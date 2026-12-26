@@ -1216,8 +1216,7 @@ function rodapeDaIniciativaHTML(on, prep, souMestre) {
             `<input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40">` +
             `<input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa"` +
             ` style="max-width:76px"><button class="btn sm" data-a="iniadd" aria-label="Adicionar à iniciativa">+</button></div>`
-          : '') +
-        (on ? '<button class="btn sm ghost" data-a="inifim" style="color:var(--acc);margin-top:8px">Encerrar combate</button>' : '')
+          : '')
       : '') +
     `</div>`
   );
@@ -1305,6 +1304,8 @@ function ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) {
 }
 /* fora de combate, é por aqui que o mestre começa: no alto do painel e na largura toda (no rodapé, dividia o lugar com o Resumo e o dado) */
 const ativarCombateHTML = () => `<button class="btn pri iniativa" data-a="inimodo">⚔ Ativar modo combate</button>`;
+/* fica fora da parte que rola, para estar sempre à vista; o segundo toque confirma (act.inifim) */
+const encerrarCombateHTML = () => `<div class="iniencerra"><button class="btn" data-a="inifim">⛔ Encerrar combate</button></div>`;
 /* o botão principal do momento: próximo turno, começar combate, rolar iniciativa */
 function peDaIniciativaHTML(on, prep, souMestre, mv, entradas, meu, temFicha) {
   return souMestre
@@ -1411,6 +1412,7 @@ function iniciativaHTML() {
         `<button class="btn sm" data-a="inimeu">🎲 ${meu ? 'Rolar de novo' : 'Rolar minha iniciativa'}</button></div>`
       : '') +
     `\n${rodapeDaIniciativaHTML(on, prep, souMestre)}</div>` +
+    (on && souMestre ? encerrarCombateHTML() : '') +
     (on ? `<div class="${classePe}">${abreMais}${pe}<span class="soGaveta">${dadoDaBarraHTML()}</span></div>` : pe ? `<div class="inipe">${pe}</div>` : '')
   );
 }
