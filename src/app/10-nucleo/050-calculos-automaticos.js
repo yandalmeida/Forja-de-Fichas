@@ -485,12 +485,20 @@ const itemDescricao = (...L) => {
   const T = [...new Set(L.map(t => String(t || '').trim()).filter(Boolean))];
   return T.length ? `<div class="itd"><p class="clampme">${esc(T.join('\n'))}</p></div>` : '';
 };
+/* o nome em inglês embaixo do nome no inventário (itens, armaduras e armas do livro); some quando é igual ao português */
+function nomeEmInglesNoInventario(ingles, nome) {
+  const principal = String(ingles || '').split(' / ')[0];
+  if (!principal || tiraAcentos(principal.toLowerCase()) === tiraAcentos(String(nome || '').toLowerCase())) return '';
+  return `<i class="mute fen" lang="en" style="display:block;font-size:12.5px">${esc(principal)}</i>`;
+}
 function itemLinhaHTML(ficha, item, i) {
   const doCatalogo = TALENTOS_E_ITENS.I[item.k] || {},
     fxI = efeitosDoItem(item),
     rq = pedeSintonia(item);
   return (
-    `<div class="rs"><div><b>${esc(item.n)}</b>${+item.q > 1 ? ` <span class="mute">×${item.q}</span>` : ''}<small>` +
+    `<div class="rs"><div><b>${esc(item.n)}</b>${+item.q > 1 ? ` <span class="mute">×${item.q}</span>` : ''}` +
+    nomeEmInglesNoInventario(typeof nomeEmIngles === 'function' ? nomeEmIngles('item', item.k) : '', item.n) +
+    `<small>` +
     [
       doCatalogo.rar
         ? ({ Aprimorado: 'aprimorado, ', Modificação: 'modificação, ' }[doCatalogo.cat] || 'mágico ') + doCatalogo.rar + (rq ? ', sintonização' : '')
@@ -777,7 +785,9 @@ function defesaLinhaHTML(ficha, defesa, i) {
   const arm = defesa.t === 'armadura',
     uso = arm ? defesa.id === ficha.defArm : defesa.id === ficha.defEsc;
   return (
-    `<div class="rs"><div><b>${esc(defesa.n)}</b><small>` +
+    `<div class="rs"><div><b>${esc(defesa.n)}</b>` +
+    nomeEmInglesNoInventario(typeof nomeEmIngles === 'function' ? nomeEmIngles('armadura', defesa.k) : '', defesa.n) +
+    `<small>` +
     [
       arm
         ? `Armadura · CA ${(ARMADURAS[defesa.k] || [0, 0])[1]}${+defesa.bonus ? ' +' + defesa.bonus + ' mágico' : ''}`
@@ -807,7 +817,9 @@ function armaduraLinhaHTML(ficha, arma, i, c) {
   const on = arma.ativa !== false,
     ataque = contaDoAtaque(ficha, arma, c);
   return (
-    `<div class="rs"><div><b>${esc(arma.nome)}</b><small>` +
+    `<div class="rs"><div><b>${esc(arma.nome)}</b>` +
+    nomeEmInglesNoInventario(typeof nomeEmIngles === 'function' ? nomeEmIngles('arma', arma.base || arma.nome) : '', arma.nome) +
+    `<small>` +
     [
       `Arma · ${arma.dado || ''} ${arma.tipo || ''} · acerto ${comSinal(ataque.hit)} · dano ${ataque.dmg}`,
       +arma.bonus || bonusDeDanoDe(arma) ? `mágica: +${+arma.bonus || 0} acerto, +${bonusDeDanoDe(arma)} dano` : '',

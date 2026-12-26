@@ -17,11 +17,12 @@ const ESPECIES_SO_DA_BUSCA =
   'tirahar elf=elfo_bishtahar|vahadar elf=elfo_vahadar|tajuru elf=elfo_tajuru|joraga elf=elfo_juraga|mul daya elf=elfo_muldaya|avariel=elfo_avariel|' +
   'grugach=elfo_grugach|revenant=revenant_humano|revenant=revenant_draconato|changeling=metamorfo24|warforged=forjado24|khoravar=khoravar|' +
   'kalashtar=kalashtar24|hexblood=sangue_bruxo24|reborn=renascido24|dhampir=dhampir24|beasthide shifter=transmorfo24_besta|' +
-  'longtooth shifter=transmorfo24_presas|swiftstride shifter=transmorfo24_passos|wildhunt shifter=transmorfo24_caca|changeling=metamorfo_lorwyn|' +
+  'longtooth shifter=transmorfo24_presas|swiftstride shifter=transmorfo24_passos|wildhunt shifter=transmorfo24_caca|' +
   'goliath=golias14|krokul=draenei_krokul|lightforged draenei=draenei_forjadoluz|man’ari eredar=draenei_manari|tauren=tauren_mulgore|' +
   'highmountain tauren=tauren_altamontanha|taunka=tauren_taunka|amani troll=troll_amani|darkspear troll=troll_lancanegra|zandalari troll=troll_zandalari|' +
   'earthen=terrano|blood elf=elfo_ww_sangue|high elf=elfo_ww_alto|night elf=elfo_ww_noturno|nightborne=elfo_ww_filho|void elf=elfo_ww_caotico|' +
-  'forsaken=renegado|gnome=gnomo_ww|mechagnome=mecagnomo|goblin=goblin_ww';
+  'forsaken=renegado|gnome=gnomo_ww|mechagnome=mecagnomo|goblin=goblin_ww|' +
+  'faerie=fada_lorwyn|lorwyn faerie=fada_lorwyn|faerie=fada_umbramoor|shadowmoor faerie=fada_umbramoor|lorwyn changeling=metamorfo_lorwyn';
 /* ---- o caminho inverso, para as buscas: chave do site → nomes em inglês ----
    Uma chave pode ter vários nomes (gloom stalker; half-elf e half elf): a busca usa todos, o Tomo mostra o primeiro. */
 const juntaPorChave = (pares, prefixo = '') => {
