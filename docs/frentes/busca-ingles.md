@@ -20,3 +20,9 @@ uma linha "nome no site=nome oficial" (só conteúdo oficial; homebrew e Warcraf
 compara o nome em negrito de cada linha.
 
 Falta: homebrew, Warcraft e livros de fãs (sem nome oficial em inglês); características novas precisam de uma linha em 030.
+
+Ficha e Holocron (26/12):
+- Aba Características da ficha: o nome oficial em inglês aparece embaixo de cada característica, traço e talento (`mostraNomesEmIngles`,
+  40-ficha/020, chama `poeNomesEmInglesNaFicha` de mod/ingles). Só onde há nome oficial e ele é diferente do português.
+- Holocron (SW5e): as chaves do catálogo já são o nome original ("affect_mind", "bounty_hunter"); `chaveEmIngles` as transforma em palavras
+  e a busca compara com elas. As classes, de chave em português, têm `CLASSES_SW_EM_INGLES`.

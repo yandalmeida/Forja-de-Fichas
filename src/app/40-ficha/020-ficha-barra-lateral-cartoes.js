@@ -74,6 +74,12 @@ document.addEventListener('click', e => {
 /* filtros da ficha: busca nas características (buscaDeCaracteristicas) e na lista de magias (filtroDeMagias) — escondem linhas já desenhadas */
 let buscaDeCaracteristicas = '',
   filtroDeMagias = { q: '', k: '' };
+/* o nome oficial em inglês embaixo de cada característica, traço e talento (para quem joga com os livros em inglês); vem de mod/ingles */
+function mostraNomesEmIngles(elemento) {
+  modulo('ingles')
+    .then(M => M.poeNomesEmInglesNaFicha(elemento))
+    .catch(() => {});
+}
 function filtraCaracteristicas() {
   const busca = tiraAcentos(buscaDeCaracteristicas.toLowerCase().trim()),
     elemento = $('#v-ficha');
@@ -223,10 +229,12 @@ function poeFichaNaTela(ficha, contas, h, alvoEl) {
     alvoEl.innerHTML = h;
     alvoEl.scrollTop = st;
     cabecalhoDaFichaRapida();
+    if (abaDaFicha === 'carac') mostraNomesEmIngles(alvoEl);
   } else {
     alvoEl.innerHTML = h;
     cardsMin(alvoEl);
     if (abaDaFicha === 'carac') filtraCaracteristicas();
+    if (abaDaFicha === 'carac') mostraNomesEmIngles(alvoEl);
     if (abaDaFicha === 'magias') magiaFiltra();
     equilibra(alvoEl);
     {
