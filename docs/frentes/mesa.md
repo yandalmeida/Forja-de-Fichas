@@ -86,7 +86,7 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - Cartão da seleção: sem largura, os botões secundários ficam só com o ícone, e os avisos de baixo sobem, para o "Remover" continuar à vista.
 - **Sem faixa embaixo do mapa** (pedido do dono): com o mapa aberto a página não guarda o espaço do dado flutuante (96 px no `body`) e não rola.
 - **Ativar modo combate** (`ativarCombateHTML`, 040): no alto do painel de combate, na largura toda; saiu do rodapé, onde quebrava em três linhas. No preparo, o botão do rodapé diz só "Começar".
-- **Encerrar combate** (`encerrarCombateHTML`, 040): largura toda, fora da parte que rola, acima do "Próximo turno"; o segundo toque confirma. No celular em pé aparece com "Mais"; em tela baixa (até 560 px) o painel rola inteiro e ele fica no fim.
+- **Encerrar combate** (`encerrarCombateHTML`, 040): largura toda, fora da parte que rola, acima do "Próximo turno"; o segundo toque confirma (`MAPA.pediuFim`, 6 s, resiste a redesenhos). No celular em pé aparece com "Mais"; em tela baixa (até 560 px) o painel rola inteiro e ele fica no fim.
 - Teste: `mesa_copiar.py`.
 
 ## Cuidado

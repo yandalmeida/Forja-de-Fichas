@@ -809,10 +809,12 @@ Object.assign(act, {
   },
   inifim(botao) {
     if (!botao.dataset.ok) {
+      if (botao.dataset.fim !== undefined) return pedeParaEncerrar();
       botao.dataset.ok = 1;
       botao.textContent = 'Toque de novo para confirmar';
       return;
     }
+    MAPA.pediuFim = 0;
     const ids = entradasDaIniciativa().map(e => e.id),
       rs = resumoFecha();
     const I = objetoDaIniciativa();

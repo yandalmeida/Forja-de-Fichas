@@ -1305,7 +1305,16 @@ function ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) {
 /* fora de combate, é por aqui que o mestre começa: no alto do painel e na largura toda (no rodapé, dividia o lugar com o Resumo e o dado) */
 const ativarCombateHTML = () => `<button class="btn pri iniativa" data-a="inimodo">⚔ Ativar modo combate</button>`;
 /* fica fora da parte que rola, para estar sempre à vista; o segundo toque confirma (act.inifim) */
-const encerrarCombateHTML = () => `<div class="iniencerra"><button class="btn" data-a="inifim">⛔ Encerrar combate</button></div>`;
+/* o pedido fica em MAPA por alguns segundos: guardado só no botão, sumia quando a mesa mudava e o painel se redesenhava */
+const TEMPO_PARA_CONFIRMAR = 6000;
+const pediuParaEncerrar = () => Date.now() - (MAPA.pediuFim || 0) < TEMPO_PARA_CONFIRMAR;
+function pedeParaEncerrar() {
+  MAPA.pediuFim = Date.now();
+  desenhaIniciativa();
+  setTimeout(() => !pediuParaEncerrar() && desenhaIniciativa(), TEMPO_PARA_CONFIRMAR + 50);
+}
+const encerrarCombateHTML = () =>
+  `<div class="iniencerra"><button class="btn" data-a="inifim" data-fim${pediuParaEncerrar() ? ' data-ok="1">Toque de novo para confirmar' : '>⛔ Encerrar combate'}</button></div>`;
 /* o botão principal do momento: próximo turno, começar combate, rolar iniciativa */
 function peDaIniciativaHTML(on, prep, souMestre, mv, entradas, meu, temFicha) {
   return souMestre
