@@ -32,6 +32,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | importar-pdf | livre |
 | organizacao | livre (publicado até 2026.12.27-e). Aviso às contas 2 e 3: `mod/mesa/900-acoes.js` e `mod/ficha/900-acoes.js` agora são 900 a 903, por assunto; a `999-ponte.js` não tem mais lista de nomes; rode também `node testes/modulos.js`. **25/12, conta 3, a todas as contas:** testes do GitHub em ~3 min 30 s (eram 13). Rebase no `main` para ganhar isso no seu branch. Teste novo entra sozinho; não edite mais `testes/grupo.sh` (arquivo de apoio termina em `_apoio.py`). Regras no topo de `testes/roda.py`. **25/12 06:30, conta 3:** testes agora em ~3 min; para publicar, rode `node ferramentas/publicar.js` no seu branch (rebase, testes, `main` e Vercel; não repete os testes quando só entrou documentação). Quem precisar segurar as publicações: a frase que faz a ferramenta parar está em `pedidoDeVez`, dentro dela; apague do quadro ao terminar |
 | sw5e | conta 3 · claude/sw5e-expandido · 2026-12-24 18:50 (automação: classes e poderes) |
+| sw5e-area-e-explosivos | conta 5 · claude/sw5e-area-e-explosivos · 26/12 15:55 (a pedido do dono: Saraivada, Ataque Giratório, Ashla e Bogan, granadas, venenos e cartuchos; `40-ficha/223`, `95-sw5e/030`) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
 | design | livre (publicado até 2026.12.27-j). CSS com escala de medidas: `docs/guia-visual.md` e `node testes/medidas.js` |
 | otimizacao | livre (velocidade de uso publicada na 2026.12.27-w, conta 4). Medir gestos da ficha: `python ferramentas/medir-uso.py` |
