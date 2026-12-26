@@ -46,7 +46,7 @@ async function criaturasDaTabelaNoMapa(lido, resultado) {
   mostraRolagem({
     ...resultado,
     mudo: true,
-    det: `${resultado.det}<br>👥 No mapa, escondidas: ${esc(quais)}<br><button class="btn sm" data-a="tabtira" style="margin-top:8px">Tirar do mapa</button>`
+    det: `${resultado.det}<br>👥 No mapa, escondidas: ${esc(quais)}<br>${botaoDeComecarHTML()} <button class="btn sm" data-a="tabtira" style="margin-top:8px">Tirar do mapa</button>`
   });
 }
 Object.assign(act, {

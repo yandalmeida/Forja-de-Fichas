@@ -316,7 +316,7 @@ function fichaDoMonstroHTML(criacao) {
               ? `<button class="chip" data-a="mondmg" data-id="${esc(criacao.id)}" data-g="${grupo}"` +
                 ` data-i="${i}">${esc(dn)}${acao.td ? ' ' + esc(acao.td) : ''}</button> `
               : '') +
-            `${esc(acao.t || '')}${/conjura/i.test(acao.n || '') ? monstroMagiaHTML(criacao) : ''}${magiasDaAcaoHTML(criacao, grupo, i)}</div>`
+            `${esc(acao.t || '')}${/conjura/i.test(acao.n || '') ? monstroMagiaHTML(criacao) : ''}${magiasDaAcaoHTML(criacao, grupo, i)}${invocacaoDaAcaoHTML(criacao, grupo, i)}</div>`
           );
         })
         .join('');

@@ -566,7 +566,7 @@ async function mortosAnimadosCria(ficha, nivel, qual) {
 /* exported mortosAnimadosHTML, mortosAnimadosCria */
 
 /* várias criaturas iguais em volta de um token, oito por volta (mod/ficha/219). sufixo: "de Fulano"; extras: marcas de quem é dona delas */
-async function poeVariasCriaturas(eu, monstro, quantos, sufixo, extras) {
+async function poeVariasCriaturas(eu, monstro, quantos, sufixo, extras, colunas = {}) {
   const celula = tamanhoDaCelula();
   const lado = TAMANHO_EM_QUADRADOS[monstro.tam] || 1;
   for (let i = 0; i < quantos; i++) {
@@ -583,6 +583,7 @@ async function poeVariasCriaturas(eu, monstro, quantos, sufixo, extras) {
       tam: lado,
       x: Math.max(0, Math.min(larguraDoMapa(), lugar.x)),
       y: Math.max(0, lugar.y),
+      ...colunas,
       dados: {
         mon: clone(monstro),
         hp: monstro.pv,

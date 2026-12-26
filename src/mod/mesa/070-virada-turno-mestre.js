@@ -157,6 +157,7 @@ function cuidaDaMinhaConcentracao() {
 function concentracaoVigia() {
   cuidaDaMinhaConcentracao();
   zonaVigia();
+  vigiaCriaturasChamadas(); // mod/mesa/167
   if (!SESSAO || !SESSAO.souMestre || !MAPA.toks || !MAPA.toks.size || !regraLigada('efx')) return;
   for (const token of MAPA.toks.values()) {
     if (!token.membro && ((token.dados || {}).cond || []).includes('concentrando') && incapacitadoPor(token)) {

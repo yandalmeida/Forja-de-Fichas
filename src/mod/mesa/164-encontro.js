@@ -254,7 +254,7 @@ async function poeEncontroNoMapa(linhas) {
     const doLivro = monstroDaLinha(linha);
     if (!doLivro) continue;
     const token = tokenDeMonstro(doLivro);
-    if (!(await novoToken({ ...token, oculto: true, oy: fileira * tamanhoDaCelula() }, linha.q))) break;
+    if (!(await novoToken({ ...token, dados: { ...token.dados, enc: 1 }, oculto: true, oy: fileira * tamanhoDaCelula() }, linha.q))) break;
     fileira += Math.max(1, token.tam);
     postas.push([linha.q, doLivro.nome]);
   }
@@ -333,7 +333,7 @@ Object.assign(act, {
       mostraRolagem({
         label: 'Encontro',
         total: '+' + criadas,
-        det: criadas + ' criatura(s) no centro do mapa, escondidas dos jogadores. Arraste para o lugar e mostre quando quiser.'
+        det: criadas + ' criatura(s) no centro do mapa, escondidas dos jogadores. Arraste para o lugar. Na hora da luta:<br>' + botaoDeComecarHTML() // mod/mesa/168
       });
   }
 });

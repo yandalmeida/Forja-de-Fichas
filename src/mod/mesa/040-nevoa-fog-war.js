@@ -1400,6 +1400,7 @@ function iniciativaHTML() {
         `<button data-a="initab" data-v="ordem" class="${tab === 'ordem' ? 'on' : ''}"` +
         ` aria-pressed="${tab === 'ordem'}">Ordem (${entradas.length})</button></div>`
       : '') +
+    encontroEscondidoHTML() + // mod/mesa/168
     `${botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab)} <div class="sec-ordem">` +
     ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) +
     `\n ` +

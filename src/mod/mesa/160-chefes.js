@@ -149,6 +149,16 @@ function resolveAcaoDeCovil({ n, t }) {
       .filter(({ dados }) => dados.z.covil)
       .map(objeto => objeto.id)
   );
+  const chama = leInvocacao({ n: '', t }); // reforços: aparecem em volta do dono do covil (mod/mesa/167)
+  const dono = chama && [...MAPA.toks.values()].find(token => ((token.dados || {}).mon || {}).covil && +token.dados.hp > 0);
+  if (chama && !dono) {
+    avisaNaMesa('Os reforços aparecem em volta do dono do covil, e ele não está no mapa.');
+    return false;
+  }
+  if (chama) {
+    chamaCriaturas(dono, chama);
+    return true;
+  }
   const pedida = /[Ss]alvaguarda de (Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma):? CD (\d+)/.exec(t);
   if (pedida) {
     const dano = danoDoTexto(t) || { expr: '', tipo: '' };

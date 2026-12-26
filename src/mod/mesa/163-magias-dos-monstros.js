@@ -380,6 +380,7 @@ function magiaComRegraPropria(conj) {
   if (nome === 'faca de gelo') facaDeGeloExplode(comoFicha);
   if (nome === 'curar') curarTiraCondicoes(comoFicha);
   if (nome === 'remover maldição') return removerMaldicao(comoFicha);
+  if (criaturasDaMagiaDoMonstro(conj)) return true; // mod/mesa/167
   if (nome === 'parar o tempo') return pararOTempo(comoFicha);
   if (nome === 'palavra de poder: curar') return palavraDePoderCurar(comoFicha);
   if (nome === 'dissipar magia') dissiparMagia(null, null, magia, x.lv, st.md);

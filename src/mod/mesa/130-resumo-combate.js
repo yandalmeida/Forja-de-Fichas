@@ -319,6 +319,7 @@ function danoNoToken(token, quanto, tipo, de, cura, uAtk, ataque) {
   registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
   if (!cura) contaDanoDeDentro(token, val, COMBATE.fonte); // mod/mesa/162
   if (!cura && hp0 > 0 && hp === 0 && fase < 0) soltaEngolidos(token, infoDoToken(token).nome + ' caiu');
+  if (!cura) setTimeout(() => ofereceDivisao(token, hp0, hp, tipo), 0); // mod/mesa/167
   if (!cura) drenaVida(token, de, val); // mod/ficha/219
   if (!cura && hp0 > 0 && hp === 0 && !token.membro)
     setTimeout(() => abateAvisa({ tok: token.id, x: token.x, y: token.y, tam: +token.tam || 1, u: uAtk || null, n: infoDoToken(token).nome }), 0);

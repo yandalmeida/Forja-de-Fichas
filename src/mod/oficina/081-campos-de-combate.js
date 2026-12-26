@@ -144,6 +144,11 @@ const ESCRITORES = {
       ? `Até a próxima iniciativa 20, ${/^(Esfera|Linha)/.test(area) ? 'uma' : 'um'} ${area} ${acao.zona === 'escuro' ? 'fica em Escuridão' : 'vira Terreno Difícil'}.`
       : '';
   },
+  inv(monstro, acao) {
+    if (!acao.inv) return '';
+    const quantas = String(acao.invQ || '1').replace(/\s/g, '');
+    return `${quantas === '1' ? 'Aparece' : 'Aparecem'} ${quantas} ${acao.inv} a até ${metrosEscritos(numeroDoCampo(acao.ate) || 9)} do monstro, do lado dele.${acao.some ? ' Somem se ele cair.' : ''}`;
+  },
   tx: () => ''
 };
 const alcanceEscrito = ({ alT, alN, alD }) =>
@@ -323,6 +328,12 @@ function faltaNaAcao(monstro, acao) {
     ]
   )
     falta.push(acao.mag ? `uma magia que exista (“${acao.mag}” não está no catálogo)` : 'qual magia');
+  if (acao.k === 'inv') {
+    if (!/^\d{1,2}(d\d{1,2}([+-]\d{1,2})?)?$/i.test(String(acao.invQ || '1').replace(/\s/g, ''))) falta.push('quantas criaturas (3 ou 1d4)');
+    if (!acao.inv) falta.push('qual criatura');
+    else if (window.mesaCarregada && !criaturaPeloNome(acao.inv))
+      falta.push(`uma criatura que exista (“${acao.inv}” não está no bestiário nem na sua Oficina)`);
+  }
   if (acao.k === 'ata' && !(monstro.ac || []).some(x => x.n && x.n.replace(/\s*\(.*/, '') === acao.rAt)) falta.push('qual ataque');
   return falta;
 }
@@ -387,6 +398,8 @@ function leituraDoCombate(monstro, acao, grupo) {
   faz.push(...(salva && salva.efeitos.length ? salva.efeitos : acerto).map(efeitoPorExtenso));
   const magias = !pronta.conj && magiasDaAcao(monstro, pronta);
   if (magias) faz.push(`lança ${magias.L.map(m => m.n).join(' ou ')} (CD ${magias.cd})`);
+  const chama = leInvocacao(pronta);
+  if (chama) faz.push(`põe ${chama.quantos} × ${chama.nome} no mapa, logo depois dele na iniciativa`);
   if (leAtaque(monstro, pronta) >= 0) faz.push('rola o ataque');
   if (acao.k === 'zona' && !falta.length) faz.push(acao.zona === 'escuro' ? 'área de escuridão no mapa' : 'terreno difícil no mapa');
   if (faz.length && usos.rec) faz.push(`recarrega com ${usos.rec}+`);

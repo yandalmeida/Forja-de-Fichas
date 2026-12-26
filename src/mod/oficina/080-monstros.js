@@ -87,6 +87,6 @@ function monstroEditorHTML(monstro, inp, tog) {
     `<p class="mute" style="font-size:13px;margin:0">No dano, ` +
     `<b>mod</b> vira o modificador do atributo escolhido (ex.: 2d6+mod). O ataque automático soma esse modificador e o` +
     ` bônus de proficiência do ND.</p><div><label for="hb-r">Notas e história</label>` +
-    `<textarea id="hb-r" data-hb="r">${esc(monstro.r || '')}</textarea></div>${listaDeMagiasHTML()}`;
+    `<textarea id="hb-r" data-hb="r">${esc(monstro.r || '')}</textarea></div>${listaDeMagiasHTML()}${window.mesaCarregada ? listaDeCriaturasHTML() : '<datalist id="tab-criaturas"></datalist>'}`;
   return html;
 }

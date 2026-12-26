@@ -131,13 +131,25 @@ function fasesDoTema({ base, tema, fases, ...resto }) {
     limpa: i === 1 ? '1' : ''
   }));
 }
+/* um capanga da mesma família, bem mais fraco, para os reforços do covil; '' quando não há nenhum */
+function capangaDoChefe(chefe) {
+  const familia = tipo => String(tipo || '').replace(/\s*\(.*/, '');
+  const teto = Math.max(0.25, desafioDoMonstro(chefe) / 4);
+  const [melhor] = Object.values(monstrosDoModo())
+    .filter(m => familia(m.tipoM) === familia(chefe.tipoM) && desafioDoMonstro(m) <= teto && !(m.le || []).length)
+    .sort((a, b) => (b.tipoM === chefe.tipoM) - (a.tipoM === chefe.tipoM) || desafioDoMonstro(b) - desafioDoMonstro(a) || a.nome.localeCompare(b.nome));
+  return melhor ? melhor.nome : '';
+}
 function covilDoTema(tema, monstro) {
+  const capanga = capangaDoChefe(monstro);
   const cd = String(cdDoChefe(monstro));
   const quantos = Math.max(2, Math.round(dadosDoChefe(monstro) / 2));
   return [
     { ...ACAO_VAZIA, k: 'sv', n: tema.covil[0], sv: tema.sv, cd, ate: '18', dano: quantos + 'd6', td: tema.td, met: 'nada' },
     { ...ACAO_VAZIA, cd, arF: 'esfera', arM: '6', ...tema.covil[1] },
-    { ...ACAO_VAZIA, k: 'tx', n: 'Reforços', nt: 'Um ou dois capangas fracos aparecem na borda do mapa. O mestre escolhe quais.' }
+    capanga
+      ? { ...ACAO_VAZIA, k: 'inv', n: 'Reforços', inv: capanga, invQ: '1d2', ate: '9' }
+      : { ...ACAO_VAZIA, k: 'tx', n: 'Reforços', nt: 'Um ou dois capangas fracos aparecem na borda do mapa. O mestre escolhe quais.' }
   ];
 }
 /* o monstro pronto, para o editor */

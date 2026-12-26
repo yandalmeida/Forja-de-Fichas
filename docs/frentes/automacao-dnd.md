@@ -340,3 +340,10 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   tetos de ND são escolhas do site; a recompensa usa o XP normal. `166`: tabela com `[2d4 Lobo, 1 Ogro]` ou `[encontro 2]` põe criaturas escondidas quando o mestre rola; o editor
   (`mod/oficina/096`) escreve os colchetes e mostra a leitura. `tokenDeMonstro` (140) serve às duas portas. Corrigido: chefe com fases posto pelo encontro perdia as fases.
   Fica com o mestre: posicionar no mapa e pôr na iniciativa. Teste: `testes/encontro_pronto.py`.
+- **Criaturas chamadas por monstros (conta 4, 26/12):** `mod/mesa/167`. `leInvocacao(acao)` lê a tabela `ACOES_QUE_CHAMAM` (Espectro Sombrio, Springvale, Troll, Immol'thar, Doan, totens) ou o texto da
+  Oficina ("Aparecem 2d4 Lobo a até 9 m do monstro", jeito `inv` em 081/082); `criaturasDaMagiaDoMonstro` usa as tabelas dos jogadores (Animar Mortos, `CRIATURAS_DO_BESTIARIO`,
+  `MAGIAS_DE_INVOCAR`). `chamaCriaturas` põe do lado de quem chamou, escondidas se ele estiver, e na iniciativa logo depois. Somem por `vigiaCriaturasChamadas` (`invMag`: concentração;
+  `invVida`: dono caiu). `divideCriatura` (Pudim Negro, Geleia Ocre) é oferecida por `danoNoToken`. Reforços do covil de chefe já saem com um capanga da família.
+  À mão: quem se ergue horas depois (Sombra, Aparição, Vampiro), o olhar dos Olhos, a cura do Totem, os 15 de dano cortante do Troll.
+- **Começar com um toque (conta 4, 26/12):** `mod/mesa/168`. Token de encontro nasce com `dados.enc = 1`; `encomeca` mostra todos, rola a iniciativa (`inimapa` com `MAPA._iniSo`) e começa, ou espera
+  os jogadores rolarem. Teste das duas: `testes/invocacoes_dos_monstros.py`.

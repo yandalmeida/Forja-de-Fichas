@@ -5,11 +5,12 @@ const JEITOS_DE_FUNCIONAR = {
   sv: 'Salvaguarda ou área',
   mg: 'Lança uma magia',
   ata: 'Repete um ataque',
+  inv: 'Chama criaturas',
   aura: 'Aura em volta',
   zona: 'Muda o terreno',
   tx: 'Só texto'
 };
-const jeitosDoGrupo = grupo => ({ tr: ['tx', 'aura'], cov: ['sv', 'zona', 'tx'] })[grupo] || ['atk', 'sv', 'mg', 'ata', 'tx'];
+const jeitosDoGrupo = grupo => ({ tr: ['tx', 'aura'], cov: ['sv', 'zona', 'inv', 'tx'] })[grupo] || ['atk', 'sv', 'mg', 'ata', 'inv', 'tx'];
 const USOS_DA_ACAO = [
   ['', 'À vontade', ''],
   ['r4', 'Recarrega com 4 a 6', 'Recarga 4–6'],
@@ -175,6 +176,12 @@ const camposDoJeito = {
       acao.rN || 1
     ) +
     `</div>`,
+  inv: (campo, acao) =>
+    `<div class="mini">` +
+    campoEscreve(campo('invQ'), 'Quantas', acao.invQ, '1d4') +
+    campoEscreve(campo('inv'), 'Criatura', acao.inv, 'Esqueleto', ' list="tab-criaturas"') +
+    simOuNao(campo('some'), 'Somem se ele cair', acao.some) +
+    `</div>`,
   aura: (campo, acao) =>
     `<div class="mini">` +
     campoEscreve(campo('arM'), 'Raio (m)', acao.arM, '3', NUMERICO) +
@@ -227,6 +234,8 @@ function leituraHTML(acao, grupo) {
 const idDaLeitura = (grupo, i) => `leitura-${grupo}-${i}`;
 function atualizaLeituras() {
   if (!criacaoAberta || criacaoAberta.tipo !== 'mon') return;
+  const nomes = document.getElementById('tab-criaturas'); // vem da mesa: chega depois da primeira tela
+  if (nomes && !nomes.children.length) nomes.outerHTML = listaDeCriaturasHTML();
   [...GRUPOS_DE_MONSTRO.map(([grupo]) => grupo), 'cov'].forEach(grupo =>
     (criacaoAberta[grupo] || []).forEach((acao, i) => {
       const linha = document.getElementById(idDaLeitura(grupo, i));
@@ -323,6 +332,7 @@ function comecaJeito(acao, jeito) {
   else acao.atk = '';
   if (jeito === 'sv') Object.assign(acao, { sv: acao.sv || 'des', met: acao.met || 'metade' });
   if (jeito === 'aura') Object.assign(acao, { auQ: acao.auQ || 'fimDoMonstro', arM: acao.arM || '3' });
+  if (jeito === 'inv') Object.assign(acao, { invQ: acao.invQ || '1d4', sv: '', cd: '' });
   if (jeito === 'zona') Object.assign(acao, { zona: acao.zona || 'dif', arF: acao.arF || 'esfera', arM: acao.arM || '6' });
   if (acao.dur === undefined) acao.dur = 'fimAlvo';
 }
