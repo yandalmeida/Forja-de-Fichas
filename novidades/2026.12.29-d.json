@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Monstros que lançam magias",
+ "novo": [
+  "Ações de monstro que lançam magia ganharam botão na ficha do monstro no mapa: o Medo do Lich, o Comando do Vampiro, as duas Bolas de Fogo do Diabo do Fosso e muitas outras.",
+  "Magias em que se escolhe o efeito, como Comando, agora perguntam também quando é o monstro que lança."
+ ],
+ "melhor": [
+  "As magias dos monstros agora se resolvem sozinhas como as dos jogadores: teleporte, Dissipar Magia, Restauração, PV temporários, Raio Ardente com vários raios e Esquentar Metal queimando de novo."
+ ],
+ "corrigido": [
+  "Bênção lançada por um monstro só valia para ele mesmo; agora vai para os aliados marcados.",
+  "Quando um monstro trocava a magia de concentração, a área da magia antiga continuava no mapa."
+ ]
+}
