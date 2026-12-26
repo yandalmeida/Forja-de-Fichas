@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-26",
+ "titulo": "144 itens mágicos novos",
+ "novo": [
+  "144 itens mágicos que faltavam na loja: armas, anéis, varinhas, mantos, poções, tomos e estatuetas, com busca em português e inglês",
+  "Varinhas, cajados e anéis conjuram a magia pela ficha, com a CD e as cargas do item, sem gastar seus espaços",
+  "Itens que chamam criaturas colocam a criatura no mapa, ao seu lado"
+ ],
+ "corrigido": [
+  "A Bolsa de Carga (Bag of Holding) estava com o nome da Bolsa Devoradora",
+  "Arma mágica com bônus agora mostra o nome dela, e não só Espada longa +2"
+ ]
+}
