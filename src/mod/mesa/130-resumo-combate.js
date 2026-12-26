@@ -176,6 +176,7 @@ async function danoAplica(tid, dano, tipo, de, cura, mudo, cr, ataque) {
     } finally {
       COMBATE.fonte = k0;
     }
+    if (cura && tipo !== 'temp') fechaFeridas(token); // mod/mesa/160
     if (!cura) recompoeAoFerir(token); // Oração da Recomposição (mod/ficha/222)
     return;
   }
@@ -288,6 +289,7 @@ function danoNoToken(token, quanto, tipo, de, cura, uAtk, ataque) {
     tmp = +dados.temp || 0;
   const cond = [...(dados.cond || [])];
   let extra = '';
+  let fase = -1;
   if (cura) {
     hp = Math.min(+dados.max || 9999, hp + val);
     const k = cond.indexOf('inconsciente');
@@ -296,6 +298,8 @@ function danoNoToken(token, quanto, tipo, de, cura, uAtk, ataque) {
     const u = Math.min(tmp, val);
     tmp -= u;
     hp = Math.max(0, hp - (val - u));
+    fase = hp0 > 0 ? faseQueVira(token, hp) : -1; // chefe com outra fase: não cai (mod/mesa/160)
+    if (fase >= 0) hp = Math.max(1, hp);
     if (hp === 0 && hp0 > 0) {
       const salvo = seguraEmUmPv(token, dados, tipo, ataque, val - u);
       if (salvo.fica) hp = 1;
@@ -311,6 +315,7 @@ function danoNoToken(token, quanto, tipo, de, cura, uAtk, ataque) {
     extra += perdeConcentracao(token, cond, val, caiu);
   }
   salvaDadosDoToken(token, { hp, temp: tmp, cond });
+  if (fase >= 0) viraFase(token, fase);
   registraNoResumo({ tok: token.id, v: cura ? hp - hp0 : val, cura: !!cura, s: COMBATE.fonte, ko: !cura && hp0 > 0 && hp === 0 });
   if (!cura) drenaVida(token, de, val); // mod/ficha/219
   if (!cura && hp0 > 0 && hp === 0 && !token.membro)

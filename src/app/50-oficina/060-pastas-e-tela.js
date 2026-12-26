@@ -163,6 +163,7 @@ function desenhaOficina() {
     cria =
       `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[tipoNaOficina][0].toLowerCase()}</button>` +
       (tipoNaOficina === 'mon' && Object.keys(monstrosDoModo()).length ? `<button class="btn" data-a="srdcat">📖 ${nomeDoBestiario()}</button>` : '') +
+      (tipoNaOficina === 'mon' ? '<button class="btn" data-a="chefenovo">👑 Criar chefe</button>' : '') +
       (tipoNaOficina === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : '');
   const quantidade = k => Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === k && criacaoDoModo(h)).length,
     grupos = GRUPOS_DA_OFICINA.map(([g, ks]) => [sw && g === 'Magia e equipamento' ? 'Poderes e equipamento' : g, ks.filter(k => TIPOS[k])]);

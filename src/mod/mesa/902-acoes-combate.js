@@ -177,21 +177,9 @@ Object.assign(act, {
     if (SESSAO.souMestre) abreJanela(covilJanela());
   },
   async covok() {
-    const lista = $('#cov-t')
-      .value.split('\n')
-      .map(s => s.trim())
-      .filter(Boolean)
-      .slice(0, 20)
-      .map(s => {
-        const i = s.indexOf(':');
-        return i > 0 && i < 60 ? { n: s.slice(0, i).trim(), t: s.slice(i + 1).trim() } : { n: s.slice(0, 60), t: s.slice(60) };
-      });
+    const lista = leAcoesDeCovil($('#cov-t').value); // mod/mesa/160
     fechaJanela();
-    const o = objetoDoCovil();
-    if (await gravaObjeto({ id: 'cov-' + SESSAO.id, tipo: 'cov', oculto: true, dados: { ...((o || {}).dados || {}), L: lista } }))
-      if (!entradasDaIniciativa().some(e => e.id === idDoCovil()))
-        await gravaObjeto({ id: idDoCovil(), tipo: 'ie', dados: { n: 'Covil', v: 20, d: -99, tok: null } });
-    desenhaIniciativa();
+    await poeCovilNaIniciativa(lista);
   },
   covtira() {
     fechaJanela();

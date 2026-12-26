@@ -93,6 +93,8 @@ function monstroVazio() {
     re: [],
     le: [],
     leN: 3,
+    fases: [], // chefes (50-oficina/085)
+    covil: '',
     r: ''
   };
 }
@@ -157,7 +159,9 @@ function srdListaHTML(acao) {
       `<button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha de ${esc(m.nome)}">Ver</button>` +
       (acao === 'tok'
         ? `<button class="btn sm" data-a="mptoksrd" data-id="${m.id}">+ Token</button>`
-        : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`) +
+        : acao === 'chefe'
+          ? `<button class="btn sm" data-a="chefebase" data-id="${m.id}">Usar</button>`
+          : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`) +
       `</span></div>`
   ).join('');
 }
@@ -288,7 +292,7 @@ function fichaDoMonstroHTML(criacao) {
             at = grupo !== 'tr' ? ataqueDoMonstro(criacao, acao) : null,
             dn = grupo !== 'tr' ? danoDoMonstro(criacao, acao) : '';
           return (
-            `<div style="margin:6px 0"><b><i>${esc(acao.n)}.</i></b> ${monstroSelo(criacao, grupo, i)}` +
+            `<div style="margin:6px 0"><b><i>${esc(acao.n)}.</i></b>${seloDaFase(acao)} ${monstroSelo(criacao, grupo, i)}` +
             (at != null
               ? `<i>Ataque${acao.al ? ' (' + esc(acao.al) + ')' : ''}:</i> ` +
                 `<button class="chip" data-a="monatk" data-id="${esc(criacao.id)}" data-g="${grupo}"` +
@@ -307,6 +311,7 @@ function fichaDoMonstroHTML(criacao) {
         })
         .join('');
   });
+  html += fasesDoMonstroHTML(criacao); // 50-oficina/085
   if (criacao.r) html += `<h3 style="margin:14px 0 4px">Notas</h3><p style="white-space:pre-wrap;margin:0">${esc(criacao.r)}</p>`;
   return html + `</div>`;
 }

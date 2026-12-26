@@ -306,4 +306,9 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Monstros de World of Warcraft (conta 4, 25/12 à noite):** `catalogos/warcraftmon.js` (`MONSTROS_WARCRAFT`, 84 fichas: chefes das masmorras e bestiário), baixado depois da primeira
   tela com os do SRD (`DEPOIS`, em `construir.js`). `monstrosDoLivro()` (50-oficina/080) junta os dois; quem só pode usar os do SRD (Conjurar, Animar Mortos) segue em `SRDMON`.
   `fonte` aparece na lista e serve de busca ("warcraft"). Dois números do livro não fechavam com os dados e valeram os PV impressos: Dragão da Revoada Verde (12d20+96 = 222) e Dissipar do
-  Dragão da Revoada Azul (5d6 = 17). À mão: segunda fase dos chefes (voltar os PV e liberar a ação nova), feridas que sangram, queimar. Teste: `testes/warcraft_monstros.py`.
+  Dragão da Revoada Azul (5d6 = 17). As fases e o dano contínuo vieram depois (Chefes, abaixo). Teste: `testes/warcraft_monstros.py`.
+- **Chefes (conta 4, 25/12 à noite):** formato em `50-oficina/085-chefes.js`: `monstro.fases` (`quando`: zero, metade ou manual), `acao.fase` ('1' a partir da 1ª virada, '1s' só nela),
+  `monstro.covil` e `acao.cont*` (dano por turno: sangrar, queimar, veneno). Na mesa, `mod/mesa/160`: o token guarda em `mon.guarda` as ações das próximas fases, `faseQueVira` roda no
+  dano (danoNoToken e mpdano) e `viraFase` troca PV, CA, tamanho, ações e usos. `efeito.fch` = ferida que uma cura fecha. Criador e editor em `mod/oficina/085`: os números (vida, dados,
+  CD) são sugestão do site. Têm fases: Aku'mai, Alzzin, Tortheldrin, Doan, Ashbury, Whitemane e Illidan (manual). Teste: `testes/chefes.py`.
+  À mão: Whitemane reerguer o Mograine, a imunidade da bolha do Doan até o turno dele, queimar por chão ou aura, engolir. Token que já estava no mapa antes não ganha fases: ponha de novo.

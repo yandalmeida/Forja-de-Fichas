@@ -22,6 +22,8 @@ for (const a of [
   'ftokapagar',
   'ftokapagarok',
   'ftoked',
+  'chefebase',
+  'chefenovo',
   'ftokgen',
   'ftokpick',
   'ftokpvadd',

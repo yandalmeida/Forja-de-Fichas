@@ -614,6 +614,7 @@ function efeitoMonta(token, conds, de, molde) {
     'adist',
     'crt', // crítico a partir deste número contra o token (40-ficha/221)
     'semres',
+    'fch', // ferida que uma cura fecha (mod/mesa/160)
     'rcp' // cura quando o token sofre dano (recompoeAoFerir, mod/ficha/222)
   ].forEach(k => {
     if (molde[k]) efeito[k] = molde[k];

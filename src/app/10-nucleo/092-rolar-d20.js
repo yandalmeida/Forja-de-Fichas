@@ -161,6 +161,7 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, criticos, ATQ 
     if (t) efeitoRevida(t, src, ATQ[id].c);
   });
   if ((extra.cond || extra.ef) && atingidos.length) pedeCondicoes(atingidos, extra.cond || [], extra.efn || label, extra.ef);
+  if (extra.feridaNoAcerto && atingidos.length) pedeSalvaguardaDaFerida(extra.feridaNoAcerto, atingidos); // 50-oficina/085
   if (!src) return;
   alvos.forEach(alvo => {
     const doAlvo = ATQ[alvo.id];

@@ -65,7 +65,29 @@ function compartilharCriacaoHTML(id) {
 function limpaCriacaoRecebida(recebida) {
   if (!recebida || typeof recebida !== 'object' || !TIPOS[recebida.tipo]) return null;
   const modelo = { ...(recebida.tipo === 'mon' ? monstroVazio() : {}), ...criacaoNova(recebida.tipo) },
-    lista = new Set(['feats', 'rs', 'cl', 'a', 'sk', 'props', 'pw', 'etr', 'nat', 'emag', 'res', 'imu', 'tr', 'ac', 'bo', 're', 'le', 'svP', 'skP', 'skE']),
+    lista = new Set([
+      'feats',
+      'rs',
+      'cl',
+      'a',
+      'sk',
+      'props',
+      'pw',
+      'etr',
+      'nat',
+      'emag',
+      'res',
+      'imu',
+      'tr',
+      'ac',
+      'bo',
+      're',
+      'le',
+      'svP',
+      'skP',
+      'skE',
+      'fases'
+    ]),
     limpa = { tipo: recebida.tipo };
   for (const chave in recebida) {
     if (['id', 'deleted', 'compartilhada', 'autor', 'deps', 'origem', 'updatedAt', 'user_id'].includes(chave) || chave.startsWith('__')) continue;
@@ -82,7 +104,7 @@ function limpaCriacaoRecebida(recebida) {
     else if (typeof v === 'number' || typeof v === 'boolean') limpa[chave] = v;
   }
   for (const k of lista) if (limpa[k] !== undefined && !Array.isArray(limpa[k]) && Array.isArray(modelo[k])) delete limpa[k];
-  ['feats', 'rs', 'etr', 'nat', 'emag', 'tr', 'bo', 're', 'le', 'pw'].forEach(k => {
+  ['feats', 'rs', 'etr', 'nat', 'emag', 'tr', 'bo', 're', 'le', 'pw', 'fases'].forEach(k => {
     if (Array.isArray(limpa[k])) limpa[k] = limpa[k].filter(x => typeof x === 'object');
   });
   if (recebida.tipo === 'mon' && Array.isArray(limpa.ac)) limpa.ac = limpa.ac.filter(x => typeof x === 'object');

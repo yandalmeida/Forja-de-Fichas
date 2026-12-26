@@ -182,7 +182,8 @@ Object.assign(act, {
       `${fichaDoMonstroHTML(m)}` +
         `<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><span class="row" style="gap:8px">` +
         `<button class="btn" data-a="hbedit" data-id="${esc(criacao.id)}">Editar</button>` +
-        `<button class="btn ghost" data-a="mondup" data-id="${esc(criacao.id)}">Duplicar</button></span>` +
+        `<button class="btn ghost" data-a="mondup" data-id="${esc(criacao.id)}">Duplicar</button>` +
+        `<button class="btn ghost" data-a="chefebase" data-id="${esc(criacao.id)}">👑 Virar chefe</button></span>` +
         `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
   },
@@ -204,6 +205,9 @@ Object.assign(act, {
       acao = monstro[botao.dataset.g][+botao.dataset.i],
       dn = danoDoMonstro(monstro, acao);
     const volta = tokenDoMonstro(monstro.id) ? COMBATE.volta : null;
+    // dano no começo de cada turno de quem falha (e, em contOk, também de quem passa)
+    const ferida = efeitoContinuo(acao, (tokenDoMonstro(monstro.id) || {}).id, acao.sv, acao.cd);
+    const continuo = ferida ? { cond: condicoesDoContinuo(acao), ef: ferida, ...(acao.contOk ? { efOk: ferida } : {}) } : {};
     const ar = areaMarcaSozinha() ? areaDe(acao.t, acao.n) : null;
     if (
       ar &&
@@ -216,6 +220,7 @@ Object.assign(act, {
         cd: acao.cd,
         dano: dn ? { expr: dn, tipo: acao.td || '', metade: /Metade do dano/i.test(acao.t || '') } : null,
         tok: String(monstro.id || '').startsWith('tk_') ? String(monstro.id).slice(3) : null,
+        ...continuo,
         inst: true,
         estorna: () => devolveUsoDoMonstro(volta)
       })
@@ -234,6 +239,7 @@ Object.assign(act, {
       at: acao.sv,
       cd: acao.cd,
       nome: monstro.nome + ' · ' + acao.n,
+      ...continuo,
       dano: dn ? { expr: dn, tipo: acao.td || '', metade: /Metade do dano/i.test(acao.t || '') } : null
     }).then(ok => {
       if (ok) {
@@ -264,6 +270,7 @@ Object.assign(act, {
       eco: 'nada',
       tipo: x.td || '',
       crit: 20,
+      ...continuoDoAtaque(x, MAPA.atkTok), // 50-oficina/085
       after: dn ? { label: 'Dano · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), expr: dn, partes: monstroPartes(h, x) } : null
     });
   },

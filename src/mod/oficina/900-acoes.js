@@ -28,7 +28,8 @@ Object.assign(act, {
         `<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap">` +
         `<span class="row" style="gap:8px">` +
         (naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : '') +
-        `<button class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button></span>` +
+        `<button class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button>` +
+        `<button class="btn ghost" data-a="chefebase" data-id="${m.id}">👑 Virar chefe</button></span>` +
         `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
   },

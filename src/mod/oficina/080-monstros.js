@@ -1,6 +1,6 @@
 const TAMANHOS_DE_MONSTRO = ['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso'];
 /* um traço, ação ou reação: nome, ataque, dano e o texto */
-function tracoDoMonstroHTML(grupo, acao, i, ata) {
+function tracoDoMonstroHTML(grupo, acao, i, ata, monstro) {
   return (
     `<div class="card" style="padding:10px;display:grid;gap:8px">` +
     `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
@@ -40,7 +40,7 @@ function tracoDoMonstroHTML(grupo, acao, i, ata) {
       : '') +
     `\n  ` +
     `<textarea data-hbl="${grupo}.${i}.t" style="min-height:56px" placeholder="O que faz"` +
-    ` aria-label="Descrição">${esc(acao.t || '')}</textarea></div>`
+    ` aria-label="Descrição">${esc(acao.t || '')}</textarea>${acaoDeChefeHTML(grupo, acao, i, monstro)}</div>`
   );
 }
 /* os tipos do livro, ou "Outro" com o nome escrito à mão */
@@ -121,12 +121,13 @@ function monstroEditorHTML(monstro, inp, tog) {
       (monstro[grupo] || [])
         .map((t, i) => {
           const ata = grupo !== 'tr';
-          return tracoDoMonstroHTML(grupo, t, i, ata);
+          return tracoDoMonstroHTML(grupo, t, i, ata, monstro);
         })
         .join('') +
       `<button class="btn sm" data-a="hbadd" data-k="${grupo}">+ ${nomeDeUm}</button>`;
   });
   html +=
+    chefeEditorHTML(monstro) + // mod/oficina/085
     `<p class="mute" style="font-size:13px;margin:0">No dano, ` +
     `<b>mod</b> vira o modificador do atributo escolhido (ex.: 2d6+mod). O ataque automático soma esse modificador e o` +
     ` bônus de proficiência do ND.</p><div><label for="hb-r">Notas e história</label>` +

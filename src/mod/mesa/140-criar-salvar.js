@@ -149,7 +149,7 @@ document.addEventListener(
 /* h = monstro da Oficina ou do SRD. Fora de act: o clique manda o evento como segundo argumento */
 async function tokenMonstroCria(botao, h) {
   const monstro = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } },
-    snap = clone(monstro);
+    snap = guardaAcoesDasFases(clone(monstro)); // chefes: mod/mesa/160
   delete snap.img;
   delete snap.updatedAt;
   const quantos = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1)),

@@ -247,6 +247,7 @@ Object.assign(act, {
         (info.pv
           ? `<p class="mute" style="margin:0 0 6px">No mapa: <b>PV ${info.pv[0]}/${info.pv[1]}</b>${info.temp ? ' +' + info.temp + ' temp.' : ''}</p>`
           : '') +
+        chefeNaMesaHTML(token) + // mod/mesa/160
         `${fichaDoMonstroHTML({ ...m, nome: info.nome })}<div class="row" style="justify-content:flex-end;margin-top:14px">` +
         `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
@@ -268,10 +269,13 @@ Object.assign(act, {
     const u = Math.min(tmp, quanto);
     tmp -= u;
     quanto -= u;
-    const hp = Math.max(0, (+dados.hp || 0) - quanto);
+    const caiuPara = Math.max(0, (+dados.hp || 0) - quanto);
+    const fase = +dados.hp > 0 ? faseQueVira(token, caiuPara) : -1; // chefe com outra fase (mod/mesa/160)
+    const hp = fase >= 0 ? Math.max(1, caiuPara) : caiuPara;
     const cond = [...(dados.cond || [])];
     if (hp === 0 && !cond.includes('inconsciente') && !cond.includes('morto') && !dados.mon) cond.push('inconsciente');
     salvaDadosDoToken(token, { hp, temp: tmp, cond });
+    if (fase >= 0) viraFase(token, fase);
     registraNoResumo({ tok: token.id, v: quanto + u, s: null, ko: (+dados.hp || 0) > 0 && hp === 0 });
   },
   mpcura(b) {
