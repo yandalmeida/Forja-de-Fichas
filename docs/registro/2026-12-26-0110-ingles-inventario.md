@@ -1,0 +1,1 @@
+- 26/12 01:10 · conta 2 · Nome em inglês no inventário e na loja (mesmo visual das magias); Lorwyn e traços de Warcraft com nome em inglês.

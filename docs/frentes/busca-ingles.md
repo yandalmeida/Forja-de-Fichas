@@ -41,3 +41,9 @@ SW5e, GERADO por `ferramentas/sw5e/gera.py`). O teste falha se uma raça ficar s
 original não foi confirmado: Magia do Fogo Frio, Imitador Encantador, Marrada, Instintos de Andarilho, Magia Interior, Pisão de Guerra, Investida da Montanha,
 Couro do Inverno, Vigor Amani, Favor dos Loa, Sombras da Noite, Vida Breve, Caminhos do Povo do Mar (3), Criar Nulos, Corpo Esguio, Tribo, Nascido no Gelo, Herança Élfica.
 Não medidos ainda: Cyberpunk e livros de fãs.
+Inventário, loja, Warcraft e Lorwyn (26/12, conta 2):
+- Inventário e loja: `nomeEmInglesNoInventario(ingles, nome)` (10-nucleo/050) põe o nome em inglês embaixo de itens, armaduras e armas, no mesmo
+  visual das magias; a loja passou a usar o mesmo.
+- Lorwyn (Lorwyn: First Light): Faerie (Lorwyn e Shadowmoor) e Lorwyn Changeling em `ESPECIES_SO_DA_BUSCA`; Boggart, Flamekin e Rimekin já têm o mesmo nome.
+- Warcraft: só os traços que são habilidades raciais conhecidas do jogo (War Stomp, Shadowmeld, Will of the Forsaken, Darkflight...). O PDF do livro
+  (164 MB no Drive) não abre pelo conector; os outros traços (Vigor Amani, Cura Troll, Frenesi Sangrento, Asas Planadoras...) esperam o texto do livro.
