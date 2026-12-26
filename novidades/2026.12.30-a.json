@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Descanso do grupo",
+ "novo": [
+  "O mestre dá descanso curto ou longo para todos ou só para alguns, e vê quem já descansou e quem falta",
+  "No descanso curto, o jogador gasta dados de vida na própria janela do aviso"
+ ],
+ "melhor": [
+  "O descanso do grupo agora fica no painel de combate e em Extras; antes só aparecia dentro do relógio"
+ ]
+}
