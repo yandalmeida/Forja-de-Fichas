@@ -24,3 +24,9 @@ Falta: homebrew, Warcraft e livros de fãs (sem nome oficial em inglês); caract
 **Regra (26/12, dono):** conteúdo novo entra com o nome em português e o original em inglês, inclusive o de livros de fãs (CLAUDE.md, "Onde fica cada coisa").
 Ainda sem nome em inglês na tabela, medido em 26/12: 272 das 341 espécies e 427 dos 660 traços (a conta inclui SW5e, livros de fãs e nomes iguais nas duas
 línguas, como Kenku e Tabaxi). Dos oficiais, faltam as raças da leva de 25/12 (linhagens de tiefling, marcas de dragão, Plane Shift, variantes da Costa da Espada).
+
+Ficha e Holocron (26/12):
+- Aba Características da ficha: o nome oficial em inglês aparece embaixo de cada característica, traço e talento (`mostraNomesEmIngles`,
+  40-ficha/020, chama `poeNomesEmInglesNaFicha` de mod/ingles). Só onde há nome oficial e ele é diferente do português.
+- Holocron (SW5e): as chaves do catálogo já são o nome original ("affect_mind", "bounty_hunter"); `chaveEmIngles` as transforma em palavras
+  e a busca compara com elas. As classes, de chave em português, têm `CLASSES_SW_EM_INGLES`.
