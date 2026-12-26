@@ -173,7 +173,7 @@ with sync_playwright() as p:
     ficha(luta, 'shadar_kai'); usa('rainha'); e = ef('tA', 'Rainha Corvo')
     ok('Bênção da Rainha Corvo: teletransporte de 9 m e resistência a tudo', e and e['res'] == 'todos' and E(P, "MAPA.tele&&MAPA.tele.alcance") == 9, e)
     E(P, "MAPA.tele=null")
-    ficha(luta, 'kobold'); usa('draconiano')
+    ficha(um('guerreiro', 5, 'campeao'), 'kobold', '2024'); usa('draconiano')
     ok('Grito Draconiano: vantagem contra o inimigo a até 3 m, não contra o distante', ef('tO', 'Grito Draconiano') and not ef('tG', 'Grito Draconiano'))
     ok('a vantagem entra na conta do ataque', 'Grito Draconiano' in json.dumps(J("vantagemNoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tO'),{t:'cac',n:1.5})"), ensure_ascii=False), J("vantagemNoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tO'),{t:'cac',n:1.5})"))
     ficha(luta, 'firbolg'); usa('oculto')
@@ -206,6 +206,30 @@ with sync_playwright() as p:
     ok('Sirena: 7,5 m, voo de 9 m, +2 CAR e o truque Amizade do catálogo', r == [7.5, 9, {'car': 2}, [['Amizade', True]]], r)
     r = J("['2014','2024'].map(sis=>['naga','siren'].map(k=>{const v=especiesDaEdicao({sis})[k],f={sis,packs:[]};return [!!v,seloDe(v.pk),especieLiberada(f,v),especieLiberada({sis,packs:[v.pk]},v)]}))")
     ok('nas duas edições, com o selo de teste, e só com o livro ligado', r == [[[True, 'ua', False, True]] * 2] * 2, r)
+
+    # ---- as duas versões oficiais da mesma raça: 2014 (livro original) e 2024 (Mordenkainen Presents)
+    ficha(luta, 'kobold'); usa('draconiano'); ok('kobold de 2014 não tem o Grito', not ef('tO', 'Grito Draconiano'))
+    usa('rastejar'); e = ef('tO', 'Rastejar e Implorar'); ok('kobold de 2014: Rastejar dá vantagem contra quem está a até 3 m', e and e.get('ac') == 1 and not ef('tG', 'Rastejar e Implorar'), efs('tO'))
+    mat = lambda alvo: 'Táticas de Matilha' in J("vantagemNoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('%s'),{t:'cac',n:1.5}).v" % alvo)
+    ok('Táticas de Matilha: com aliado a 1,5 m do alvo, e só aí', mat('tO') and not mat('tG'), [mat('tO'), mat('tG')])
+    ficha(um('guerreiro', 5, 'campeao'), 'kobold', '2024'); ok('kobold de 2024 não tem a Matilha', not mat('tO'))
+    dupla = lambda e: J("['2014','2024'].map(sis=>{const f={...fichaAberta(),sis,especie:'%s',classes:[{c:'guerreiro',n:5,sk:''}],espEsc:'',res:{}},c=calcula(f),x=especieDe(f);return {m:x.m,mov:movimentoDe(f),ex:(x.ex||{}).k||0,sk:x.sk||[],arma:armasDosLivros(f).map(a=>a.dado),rec:recursosDaFicha(f,c).filter(r=>/espécie/.test(r.n)).map(r=>[r.n.replace(' (espécie)',''),r.max,r.rest]),pb:c.pb,def:defesasDaFicha(f).filter(d=>d.on).map(d=>d.tp+':'+d.t.join())}})" % e)
+    v, n = dupla('aarakocra'); ok('Aarakocra: voa 15 m e garra 1d4 em 2014; 9 m e 1d6 em 2024', [v['m'], v['mov'].get('voo'), v['arma'], n['m'], n['mov'].get('voo'), n['arma']] == [7.5, 15, ['1d4'], 9, 9, ['1d6']], [v, n])
+    v, n = dupla('tabaxi'); ok('Tabaxi: garra e escalada de cada versão, com as perícias em 2024', [v['arma'], v['mov'].get('escal'), n['arma'], n['mov'].get('escal'), n['ex']] == [['1d4'], 6, ['1d6'], 9, 2], [v, n])
+    v, n = dupla('goblin'); ok('Goblin: Fúria 1×/descanso curto em 2014', v['rec'] == [['Fúria dos Pequenos', 1, 'curto']] and n['rec'] == [['Fúria dos Pequenos', 3, 'longo']], [v['rec'], n['rec']])
+    r = J("['2014','2024'].map(sis=>{const f={...fichaAberta(),sis,especie:'goblin',res:{}};return danosExtras(f,calcula(f)).find(x=>x.id==='furiapeq').e})"); ok('Fúria dos Pequenos: nível em 2014, proficiência em 2024', r == ['5', '3'], r)
+    v, n = dupla('eladrin'); ok('Eladrin: Passo Feérico 1×/curto em 2014, proficiência/longo em 2024', [v['rec'][0][1:], n['rec'][0][1:]] == [[1, 'curto'], [3, 'longo']], [v['rec'], n['rec']])
+    v, n = dupla('shadar_kai'); ok('Shadar-kai: Bênção 1×/longo em 2014', [v['rec'][0][1], n['rec'][0][1]] == [1, 3], [v['rec'], n['rec']])
+    v, n = dupla('yuanti'); ok('Yuan-ti: imune a veneno em 2014, resistente em 2024', any('imu' in d and 'veneno' in d for d in v['def']) and not any('imu' in d for d in n['def']) and any('res' in d and 'veneno' in d for d in n['def']), [v['def'], n['def']])
+    v, n = dupla('orc14'); ok('Orc de Volo: duas perícias à escolha e sem penalidade de INT', v['ex'] == 2 and v['sk'] == [] and J("PHB_2014.RACAS.orc14.a") == {'for': 2, 'con': 1}, v)
+    r = J("[TRACOS.centauro.nat[0].dado,TRACOS.centauro_14.nat[0].dado,PHB_2014.RACAS.transmorfo_besta.sk.includes('perc'),PHB_2014.RACAS.kobold.a]"); ok('Centauro 1d6/1d4, Transmorfo com Percepção, Kobold sem -2 em FOR', r == ['1d6', '1d4', True, {'des': 2}], r)
+    r = J("[['for','con'],['for','con','sab'],['for']].map(re=>bonusRaca({sis:'2014',especie:'dhampir',re}))"); ok('raças flexíveis: +2/+1 com dois atributos, +1 em cada com três', r == [{'for': 2, 'con': 1}, {'for': 1, 'con': 1, 'sab': 1}, {'for': 2}], r)
+    ficha(luta, 'povo_lagarto'); E(P, "mudaFicha(f=>{f.attr.con=12})"); usa('mandibulas'); ok('Mandíbulas de 2014: PV temporários = CON', temp() == 1, temp())
+
+    # duração, no próprio turno: rest 1 = acaba no fim deste turno; 2 = no fim do próximo
+    ficha(luta, 'kobold'); usa('rastejar'); r = [(ef('tO', 'Rastejar e Implorar') or {}).get('rest')]
+    ficha(luta, 'tabaxi'); usa('felina'); r.append((ef('tA', 'Agilidade Felina') or {}).get('rest')); ficha(luta, 'naga'); usa('impulsonaga'); r.append((ef('tA', 'Impulso Veloz') or {}).get('rest'))
+    ok('Rastejar vai até o fim do próximo turno; Agilidade Felina e Impulso Veloz, só este', r == [2, 1, 1], [r, J("ehAVezDoToken(MAPA.toks.get('tA'))")])
 
     # ---- raças conferidas com o wikidot (25/12): Plane Shift, Mordenkainen, Wildemount, Costa da Espada e UA
     pv = lambda e, n, **x: J("(()=>{const f={...fichaAberta(),especie:'%s',classes:[{c:'guerreiro',n:%d,sk:''}]};return calcula(f).pv})()" % (e, n))
@@ -287,7 +311,7 @@ with sync_playwright() as p:
     ok('Fonte de Sangue: sem ponto gasto, não faz nada', E(P, "fichaAberta().pv.atual") == a)
     E(P, "mudaFicha(f=>{f.res['%s']=2})" % r[0]); usa('fontesangue')
     ok('Fonte de Sangue: 1d6 de dano e 1 ponto de volta', 1 <= a - E(P, "fichaAberta().pv.atual") <= 6 and E(P, "fichaAberta().res['%s']" % r[0]) == 1)
-    ficha(luta, 'hobgoblin'); usa('presente', ['tG'])
+    ficha(um('guerreiro', 5, 'campeao'), 'hobgoblin', '2024'); usa('presente', ['tG'])
     ok('Presente Feérico: ajuda a até 9 m, só no próximo ataque', (ef('tG', 'Presente Feérico') or {}).get('uma') == 1)
     ficha(luta, 'dhampir'); E(P, "mudaFicha(f=>{f.pv.atual=10})"); W(300); usa('vampirica', ['tO'])
     ok('Mordida Vampírica: fere e cura o mesmo tanto', 60 - hp('tO') == E(P, "fichaAberta().pv.atual") - 10 >= 4, [hp('tO'), E(P, "fichaAberta().pv.atual")])

@@ -367,6 +367,8 @@ const nomesDosTokens = tokens => tokens.map(token => nomeVisto(token)).join(', '
 const idsDos = tokens => tokens.map(token => token.id);
 /* duração contada nos turnos de quem usou */
 const ateMeuProximoTurno = (eu, fim) => ({ src: eu.id, n: 1, q: fim ? 'fim' : 'ini', anc: 'src' });
+/* ja: conta este turno (sem ele, 'fim' é o fim do próximo; mod/mesa/060) */
+const ateOFimDesteTurno = eu => ({ src: eu.id, n: 1, q: 'fim', anc: 'src', ja: 1 });
 const porUmMinuto = eu => ({ src: eu.id, n: 10, q: 'ini', anc: 'src' });
 const cdDaClasse = (contas, atributo) => 8 + contas.pb + contas.m[atributo];
 
@@ -642,6 +644,13 @@ const PASSOS_DOS_LIVROS = {
       if (contas.lvl >= 3) pedeCondicoes([eu.id], [], 'Bênção da Rainha Corvo', { ...ateMeuProximoTurno(eu), res: 'todos' });
     }
   },
+  /* kobold de 2014 */
+  rastejar: {
+    eco: 'ac',
+    mesa: true,
+    impede: semInimigos(3),
+    faz: ({ eu }) => pedeCondicoes(idsDos(inimigosDoBotao(eu, 3)), [], 'Rastejar e Implorar', { ...ateMeuProximoTurno(eu, true), ac: 1 })
+  },
   draconiano: {
     eco: 'bo',
     mesa: true,
@@ -656,8 +665,10 @@ const PASSOS_DOS_LIVROS = {
   mandibulas: {
     eco: 'bo',
     faz(situacao) {
-      recebeDoLivro(situacao, situacao.contas.pb, 'Mandíbulas Famintas', true);
-      mostraAviso('Mandíbulas Famintas: role o ataque de mordida. Se errar, tire os ' + situacao.contas.pb + ' PV temporários.');
+      const { ficha, contas } = situacao;
+      const temporarios = ficha.sis === '2014' ? Math.max(1, contas.m.con) : contas.pb;
+      recebeDoLivro(situacao, temporarios, 'Mandíbulas Famintas', true);
+      mostraAviso('Mandíbulas Famintas: role o ataque de mordida. Se errar, tire os ' + temporarios + ' PV temporários.');
     }
   },
   agressivo: {
@@ -667,7 +678,7 @@ const PASSOS_DOS_LIVROS = {
   },
   felina: {
     mesa: true,
-    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Agilidade Felina', { ...ateMeuProximoTurno(eu, true), vel: 2 })
+    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Agilidade Felina', { ...ateOFimDesteTurno(eu), vel: 2 })
   },
   furiosadisp: {
     eco: 'bo',
@@ -792,7 +803,7 @@ const PASSOS_DOS_LIVROS = {
   impulsonaga: {
     eco: 'bo',
     mesa: true,
-    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Impulso Veloz', { ...ateMeuProximoTurno(eu, true), vp: 1.5 })
+    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Impulso Veloz', { ...ateOFimDesteTurno(eu), vp: 1.5 })
   },
   venenonaga: {
     mesa: true,
@@ -831,7 +842,7 @@ const PASSOS_DOS_LIVROS = {
   },
   asasvestigiais: {
     mesa: true,
-    faz: ({ eu, contas }) => pedeCondicoes([eu.id], [], 'Asas Vestigiais', { ...ateMeuProximoTurno(eu, true), vv: contas.desl || 9 })
+    faz: ({ eu, contas }) => pedeCondicoes([eu.id], [], 'Asas Vestigiais', { ...ateOFimDesteTurno(eu), vv: contas.desl || 9 })
   }
 };
 
@@ -858,4 +869,20 @@ function bebeSangue({ ficha, eu, contas }) {
   aplicaDanoDe(eu.id, alvo.id, necrotico, 'necrótico', 'Sede de Sangue');
   aplicaDanoDe(eu.id, eu.id, necrotico, '', 'Sede de Sangue', true);
   if (!deZendikar) pedeCondicoes([eu.id], [], 'Banquete de Sangue: vantagem em testes e salvaguardas de FOR e DES', { ...porUmMinuto(eu), vp: 3 });
+}
+
+/* Táticas de Matilha (kobold de 2014): vantagem se um aliado dele, de pé, está a até 1,5 m do alvo. Chamada por vantagemNoAtaque (mod/mesa/060) */
+function taticasDeMatilha(atacante, alvo) {
+  const ficha = atacante && alvo && infoDoToken(atacante).f;
+  if (!ficha || ficha.sis !== '2014' || !ehDaEspecie(ficha, 'kobold')) return false;
+  return [...MAPA.toks.values()].some(
+    t =>
+      t.id !== atacante.id &&
+      t.id !== alvo.id &&
+      !opostos(t, atacante) &&
+      ladoDe(t) !== 'neu' &&
+      estaDePe(t) &&
+      !incapacitadoPor(t) &&
+      metrosEntre(t, alvo) <= 1.6
+  );
 }

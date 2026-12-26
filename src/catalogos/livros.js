@@ -33,9 +33,9 @@ const ESP={
  gnomo_profundo:{n:'Gnomo das Profundezas',m:7.5,a14:{int:2,des:1},pk:'ee',nota:'Visão no escuro superior, esperteza gnômica e camuflagem de pedra'},
  halfling_fantasmagorico:{n:'Halfling Fantasmagórico',m:7.5,a14:{des:2,sab:1},pk:'scag',so14:1,nota:'Sortudo, Bravura e telepatia silenciosa'},
  meio_elfo_aquatico:{n:'Meio-Elfo (variante aquática)',m:9,a14:{car:2},esc:{n:2,not:['car']},pk:'scag',so14:1,nota:'Natação 9 m em vez das perícias extras'},
- dhampir:{n:'Dhampir',m:10.5,a14:{},esc:{n:3,not:[]},pk:'vrgr',nota:'Linhagem: escalada aranha, mordida vampírica (cura ou bônus) e não precisa respirar'},
- sangue_bruxo:{n:'Sangue de Bruxa',m:9,a14:{},esc:{n:3,not:[]},pk:'vrgr',nota:'Linhagem: visão no escuro, magia de bruxa (Disfarçar-se e Bruxaria) e talismã de bruxa'},
- renascido:{n:'Renascido',m:9,a14:{},esc:{n:3,not:[]},pk:'vrgr',nota:'Linhagem: não precisa comer, beber nem respirar; resistência à morte e conhecimento de vidas passadas'}
+ dhampir:{n:'Dhampir',m:10.5,a14:{},esc:{n:3,not:[],ou21:1},pk:'vrgr',nota:'Linhagem: escalada aranha, mordida vampírica (cura ou bônus) e não precisa respirar'},
+ sangue_bruxo:{n:'Sangue de Bruxa',m:9,a14:{},esc:{n:3,not:[],ou21:1},pk:'vrgr',nota:'Linhagem: visão no escuro, magia de bruxa (Disfarçar-se e Bruxaria) e talismã de bruxa'},
+ renascido:{n:'Renascido',m:9,a14:{},esc:{n:3,not:[],ou21:1},pk:'vrgr',nota:'Linhagem: não precisa comer, beber nem respirar; resistência à morte e conhecimento de vidas passadas'}
 };
 /* Subclasses (níveis do 5e 2014) */
 const PACKS_SUB={
@@ -285,6 +285,29 @@ const ITM={
  t_tatuagem_sangue:{n:'Tatuagem de Fúria Sangrenta',rar:L,sint:1,r:'+4d6 necrótico em acertos e reação de ataque.',pk:'tce'},
  t_tatuagem_barreira:{n:'Tatuagem de Barreira',rar:I2,sint:1,r:'Sem armadura, CA 12 + DES (versões rara 15 e muito rara 18).',pk:'tce'}
 };
-return{ESP,PACKS_SUB,MAG,ITM};
+/* o que muda entre as duas versões oficiais da mesma raça: [2014, 2024]. Os traços ficam em tracos.js (T.x_14 e T.x). ex = perícias à escolha */
+const PERICIAS_DO_KENKU=['acro','enga','furt','pres'],PERICIAS_DO_LAGARTO=['ades','furt','natu','perc','sobr'];
+const fixas=(...of)=>({k:of.length,of});
+const DUAS_VERSOES={
+ aarakocra:[{mov:{voo:15},nota:'Voo de 15 m sem armadura média ou pesada e garras 1d4'},{m:9,mov:{voo:9},nota:'Voa igual ao deslocamento sem armadura média ou pesada, garras 1d6 e Lufada de Vento'}],
+ gnomo_profundo:[{},{m:9,nota:'Visão no escuro de 36 m, resistência à magia, camuflagem e magias de disfarce'}],
+ duergar:[{},{m:9,nota:'Visão no escuro de 36 m, mente protegida, Aumentar/Reduzir e Invisibilidade'}],
+ eladrin:[{},{ex:fixas('perc')}],
+ kenku:[{ex:{k:2,of:PERICIAS_DO_KENKU}},{ex:{k:2,of:null},nota:'Copia escrita e sons, duas perícias e memória que dá vantagem'}],
+ elfo_marinho:[{mov:{nado:9}},{ex:fixas('perc'),mov:{nado:9}}],
+ shadar_kai:[{},{ex:fixas('perc')}],
+ tabaxi:[{mov:{escal:6}},{ex:fixas('perc','furt'),mov:{escal:9},nota:'Visão no escuro, garras 1d6, escalada e agilidade felina (dobra o deslocamento)'}],
+ bugbear:[{},{ex:fixas('furt')}],
+ goblin:[{nota:'Visão no escuro, fúria dos pequenos (+dano igual ao nível) e fuga ágil (Desengajar ou Esconder como ação bônus)'},{nota:'Visão no escuro, fúria dos pequenos (+proficiência de dano) e fuga ágil (Desengajar ou Esconder como ação bônus)'}],
+ hobgoblin:[{},{nota:'Visão no escuro, Ajudar como ação bônus e soma aliados ao falhar'}],
+ kobold:[{a:{des:2}},{nota:'Visão no escuro, grito que expõe os inimigos e um legado à escolha'}],
+ povo_lagarto:[{ex:{k:2,of:PERICIAS_DO_LAGARTO},mov:{nado:9}},{ex:{k:2,of:[...PERICIAS_DO_LAGARTO,'medi']},mov:{nado:9}}],
+ yuanti:[{},{n:'Yuan-ti',nota:'Visão no escuro, magia inata, resistência à magia e a veneno'}],
+ orc14:[{a:{for:2,con:1},sk:undefined,ex:{k:2,of:['ades','inti','intu','medi','natu','perc','sobr']}}],
+ dhampir:[{ex:{k:2,of:null},mov:{escal:10.5}},{ex:{k:2,of:null},mov:{escal:10.5}}],
+ sangue_bruxo:[{ex:{k:2,of:null}},{ex:{k:2,of:null}}],
+ renascido:[{ex:{k:2,of:null}},{ex:{k:2,of:null}}]
+};
+return{ESP,DUAS_VERSOES,PACKS_SUB,MAG,ITM};
 })();
 

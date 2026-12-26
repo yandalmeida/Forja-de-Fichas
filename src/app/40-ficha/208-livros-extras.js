@@ -143,6 +143,13 @@ const ACOES_DOS_LIVROS = [
     recurso: 'Grito Draconiano'
   },
   {
+    id: 'rastejar',
+    n: 'Rastejar',
+    dica: 'Ação: até o fim do seu próximo turno, seus aliados têm vantagem contra os inimigos a até 3 m de você',
+    quando: f => ehDaEspecie(f, 'kobold'),
+    recurso: 'Rastejar e Implorar'
+  },
+  {
     id: 'oculto',
     n: 'Sumir',
     dica: 'Ação bônus: invisível até o começo do seu próximo turno, ou até atacar',
@@ -152,7 +159,7 @@ const ACOES_DOS_LIVROS = [
   {
     id: 'mandibulas',
     n: 'Morder',
-    dica: 'Ação bônus: ataque de mordida; se acertar, PV temporários iguais à proficiência',
+    dica: 'Ação bônus: ataque de mordida; se acertar, ganha PV temporários',
     quando: f => ehDaEspecie(f, 'povo_lagarto'),
     recurso: 'Mandíbulas Famintas'
   },
@@ -396,12 +403,14 @@ function toqueDaMorteFonte(ficha, contas) {
 function armasDosLivros(ficha) {
   const ataque = (nome, dado, tipo, attr = 'for') => ({ nome, dado, tipo, flag: '', attr, prof: true, bonus: 0, props: [], ativa: true, kg: 0, livro: 1 });
   const emFuria = !!(ficha.dmgX || {}).furia;
+  const de2014 = ficha.sis === '2014';
   const armas = [];
   if (ehDoLivro(ficha, 'barbaro', 'scag_batalha', 3)) armas.push(ataque('Espinhos da armadura (ação bônus, em fúria)', '1d4', 'perfurante'));
   if (emFuria && ehDoLivro(ficha, 'barbaro', 'na_urso', 3))
     armas.push(ataque('Mordida de urso', '1d8', 'perfurante'), ataque('Garras de urso', '2d6', 'cortante'));
-  if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', '1d4', 'cortante'));
-  if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', 'perfurante'));
+  if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', de2014 ? '1d4' : '1d6', 'cortante'));
+  if (ehDaEspecie(ficha, 'aarakocra')) armas.push(ataque('Garras', de2014 ? '1d4' : '1d6', 'cortante'));
+  if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', de2014 ? 'perfurante' : 'cortante'));
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
   if (ehDaEspecie(ficha, 'naga')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Constrição', '1d6', 'concussão'));
   if (ehDaEspecie(ficha, 'viashino')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Cauda Chicoteante (reação)', '1d4', 'cortante'));
@@ -419,12 +428,12 @@ function sincronizaArmasDosLivros(ficha) {
   ficha.armas = [...minhas, ...devia];
   salvaFicha(ficha);
 }
-/* depois de falhar (salvaguardaOpcoes, 20-mesa/130): Salvar as Aparências (hobgoblin) soma o número de aliados à vista, até 3 */
+/* depois de falhar (salvaguardaOpcoes, 20-mesa/130): Salvar as Aparências (hobgoblin) soma o número de aliados à vista (até 3; em 2014, até 5) */
 function salvarAsAparencias(ficha, contas, teste) {
   if (!SESSAO || !ehDaEspecie(ficha, 'hobgoblin')) return null;
   const recurso = recursoDaAcao(ficha, { recurso: 'Salvar as Aparências' }, contas);
   const eu = recurso && usosQueSobram(ficha, recurso) > 0 && meuTokenNaCena();
-  const aliados = eu ? Math.min(3, aliadosPerto(9).filter(t => t.id !== eu.id).length) : 0;
+  const aliados = eu ? Math.min(ficha.sis === '2014' ? 5 : 3, aliadosPerto(9).filter(t => t.id !== eu.id).length) : 0;
   if (!aliados || teste.tot + aliados < teste.cd) return null;
   return { res: recurso.id, soma: String(aliados), texto: 'soma ' + aliados + ' (aliados à vista) ao total ' + teste.tot };
 }

@@ -335,6 +335,10 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     ESPECIES[k].nota = NOMES_DAS_OPCOES[k][0];
     PHB_2014.RACAS[k].nota = NOMES_DAS_OPCOES[k][1];
   }
+  for (const [k, [de2014, de2024]] of Object.entries(LIVROS_DND.DUAS_VERSOES)) {
+    Object.assign(PHB_2014.RACAS[k], de2014);
+    if (de2024) Object.assign(ESPECIES[k], de2024);
+  }
   ESPECIES.genasi_ar.m = 10.5;
   ['genasi_agua', 'tritao'].forEach(k => {
     ESPECIES[k].mov = { nado: 9 };
@@ -455,6 +459,7 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     if (e.v !== '24') PHB_2014.RACAS[k] = { ...b, a: e.a || {}, esc: e.esc, sk: e.sk, ex: e.ex, talento: e.talento };
     if (e.v !== '14') ESPECIES[k] = { ...b, ex: e.ex || (e.sk ? { k: e.sk.length, of: e.sk } : undefined) };
     window.TRACOS[k] = typeof e.t.esc === 'string' ? { ...e.t, esc: { lab: 'Ancestral dracônico', op: TIPOS_DO_DRAGAO[e.t.esc] } } : e.t;
+    if (e.t14) window.TRACOS[k + '_14'] = e.t14; // traços de 2014 diferentes dos de 2024
     // draconatos sem a resistência do ancestral (Wildemount, Revenant): ele define só o sopro. ancestral14 = 1 ou o tipo de dano fixo
     if (e.t.ancestral14) window.TRACOS[k].esc = ancestralSoDoSopro(e.t.ancestral14);
   }

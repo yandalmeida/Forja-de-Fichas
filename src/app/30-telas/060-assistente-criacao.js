@@ -63,7 +63,11 @@ function periciasDoAntecedente(ficha) {
 function bonusRaca(ficha) {
   const rc = especieDe(ficha),
     o = { ...(rc.a || {}) };
-  if (rc.esc) (ficha.re || []).slice(0, rc.esc.n).forEach((a, i) => (o[a] = (o[a] || 0) + ((rc.esc.vs || [])[i] || rc.esc.v || 1)));
+  if (!rc.esc) return o;
+  const escolhidos = (ficha.re || []).slice(0, rc.esc.n);
+  // ou21: três atributos valem +1 cada; só dois valem +2 no primeiro e +1 no segundo
+  const valores = rc.esc.ou21 && escolhidos.length < 3 ? [2, 1] : rc.esc.vs || [];
+  escolhidos.forEach((a, i) => (o[a] = (o[a] || 0) + (valores[i] || rc.esc.v || 1)));
   return o;
 }
 function atributosFinais(d) {
@@ -1063,9 +1067,11 @@ function passoOrigem2014HTML(ficha, antecedente, especie) {
     `</b>${especie.nota ? ' · ' + esc(especie.nota) : ''}</div>\n  ` +
     (especie.esc
       ? `<label>` +
-        (especie.esc.vs
-          ? especie.esc.vs.map((v, i) => `+${v} no ${i + 1}º`).join(' e ') + ' atributo escolhido'
-          : `+${especie.esc.v || 1} em ${especie.esc.n} atributo${especie.esc.n > 1 ? 's' : ''} à escolha`) +
+        (especie.esc.ou21
+          ? 'Dois atributos (+2 no primeiro e +1 no segundo) ou três (+1 em cada)'
+          : especie.esc.vs
+            ? especie.esc.vs.map((v, i) => `+${v} no ${i + 1}º`).join(' e ') + ' atributo escolhido'
+            : `+${especie.esc.v || 1} em ${especie.esc.n} atributo${especie.esc.n > 1 ? 's' : ''} à escolha`) +
         ` (${ficha.re.length}/${especie.esc.n})</label><div class="chips" style="margin-bottom:16px">` +
         ATRIBUTOS.filter(a => (especie.esc.de ? especie.esc.de.includes(a) : !(especie.esc.not || []).includes(a)))
           .map(

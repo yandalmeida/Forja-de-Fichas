@@ -60,7 +60,13 @@ function danosDaEspecie({ ficha, contas, v14 }, add) {
   }
   const furia = recursoDaEspecie(ficha, contas, 'Fúria dos Pequenos');
   if (furia)
-    add({ id: 'furiapeq', n: 'Fúria dos Pequenos', e: String(contas.pb), gasta: furia.id, q: '1×/turno, contra criatura maior que você · gasta 1 uso' });
+    add({
+      id: 'furiapeq',
+      n: 'Fúria dos Pequenos',
+      e: String(v14 ? contas.lvl : contas.pb),
+      gasta: furia.id,
+      q: '1×/turno, contra criatura maior que você · gasta 1 uso'
+    });
   const gigante = recursoDaEspecie(ficha, contas, 'Ancestral Gigante');
   if (!gigante) return;
   const poderes = {

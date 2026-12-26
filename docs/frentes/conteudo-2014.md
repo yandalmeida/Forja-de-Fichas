@@ -24,5 +24,11 @@ característica tem usos. Uma classe por vez, na ordem do wikidot; uma versão n
   Costa da Espada, Aventuras com Muk (`muk`) e as de Unearthed Arcana que nunca saíram em livro. `ancestral14` = draconato cujo ancestral só define o sopro
   (`ancestralSoDoSopro`, 10-nucleo/020). Botões: `bebersangue` e `asasvestigiais` (208).
 - **Ficou de fora de propósito:** rascunhos de UA de raças que já saíram em livro, Gavony (igual ao humano) e os orcs de Eberron e Wildemount (iguais ao de Volo).
-- **A conferir:** o orc de Volo aqui tem INT -2 e Intimidação fixa; o wikidot dá a errata (sem o -2 e duas perícias à escolha). Faltou abrir as páginas de
-  aasimar, genasi, kobold, hobgoblin, bugbear, povo lagarto e das outras raças que já existem, para conferir número por número.
+- **Raças que já existiam, conferidas número por número ✅ (25/12, conta 5):** o site misturava as duas versões oficiais. Agora `TRACOS.x` é a de 2024
+  (Mordenkainen Presents) e `TRACOS.x_14` a do livro original; deslocamento, perícias e atributos de cada uma ficam em `DUAS_VERSOES` (`src/catalogos/livros.js`,
+  `[2014, 2024]`, aplicado em `10-nucleo/020`). Feitas: aarakocra, aasimar, gnomo profundo, duergar, eladrin, kenku, elfo marinho, shadar-kai, tabaxi,
+  bugbear, goblin, hobgoblin, kobold, povo lagarto, yuan-ti, orc de Volo, dhampir, sangue de bruxo, renascido, transmorfos, metamorfo e centauro.
+  `esc.ou21` = atributos flexíveis (+2/+1 ou +1 em três). Táticas de Matilha sai sozinha (`taticasDeMatilha`, mod/ficha/208).
+- **Dúvida:** resistência a frio do elfo marinho de 2014 (o wikidot não traz; ficou).
+- **Falta abrir a página de:** fada, harengon, locathah, owlin, sátiro, tortle, verdan, grung, minotauro, kender, kalashtar, forjado bélico, loxodon,
+  híbrido simic, vedalkeano, autognomo, giff, hadozee, plasmoide, thri-kreen e leonino.
