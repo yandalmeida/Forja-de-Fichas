@@ -179,13 +179,13 @@ with sync_playwright() as p:
     if tem:
         acertou=False
         for _ in range(4):  # CA 5: só não acerta com 1 natural
-            P.locator('#reaRoot [data-a=oaatk]').first.click();W(900)
-            txt=E(P,"document.body.innerText")
-            if 'Vingador Implacável' in txt: acertou=True;break
+            P.locator('#reaRoot [data-a=oaatk]').first.click()
+            # com a máquina ocupada (testes em paralelo) o aviso demora: espera até 5 s
+            if espera(lambda:'Vingador Implacável' in E(P,"document.body.innerText")): acertou=True;break
             E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:undefined})");mv(G,'tO',-70*3,0);mv(G,'tO',70*3,0);W(600)
             if not P.locator('#reaRoot [data-a=oaatk]').count(): break
         ok('Vingador: ao acertar avisa que pode andar metade do deslocamento',acertou,E(P,"document.body.innerText.slice(-300)"))
-        W(800);e=efs(G,'tO');ok('Vingador (2024): o orc atingido fica com deslocamento 0',any(x.get('n')=='Vingador Implacável' and x.get('vel0') for x in e),e)
+        espera(lambda:any(x.get('n')=='Vingador Implacável' for x in efs(G,'tO')));e=efs(G,'tO');ok('Vingador (2024): o orc atingido fica com deslocamento 0',any(x.get('n')=='Vingador Implacável' and x.get('vel0') for x in e),e)
     # ---------- poções com efeito, bebidas na mesa ----------
     prep("f.classes=[{c:'guerreiro',n:5}];f.itens=[{k:'m_p_velocidade',n:'Poção de Velocidade',q:1},{k:'m_p_heroismo',n:'Poção de Heroísmo',q:1},{k:'m_p_resist',n:'Poção de Resistência',q:2}]")
     E(G,"salvaDadosDoToken(MAPA.toks.get('tA'),{cond:[],efs:undefined})");W(1500)
