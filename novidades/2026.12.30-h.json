@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-26",
+ "titulo": "O encontro conhece o seu grupo",
+ "novo": [
+  "Montar encontro lê quem está na mesa e a força de cada ficha: nível, acerto, dano, defesa, vida e gestalt. Dá para tirar quem faltou ou escrever os níveis à mão",
+  "Com uma criatura já escolhida, a lista mostra o que completa a luta, começando pelas da mesma família, e põe todas de uma vez"
+ ],
+ "corrigido": [
+  "Montar encontro não percebia quando alguém subia de nível ou entrava depois"
+ ]
+}
