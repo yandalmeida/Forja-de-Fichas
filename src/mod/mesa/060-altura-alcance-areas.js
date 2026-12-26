@@ -732,6 +732,10 @@ function poeUmEfeito(token, conds, de, molde) {
     auxilioNoToken(token, +molde.aux); // magia Auxílio (40-ficha/196)
     return [];
   }
+  if (molde && molde.ash) {
+    ashlaNoToken(token, +molde.ash); // SW5e (mod/ficha/225)
+    return [];
+  }
   if (molde && molde.seg) {
     segue(token, +molde.seg[0] || 0, +molde.seg[1] || 0);
     return [];

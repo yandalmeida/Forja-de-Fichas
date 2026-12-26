@@ -330,6 +330,7 @@ async function zonaDisponivel(objeto, regra, token, mult) {
       cond: regra.cond && regra.cond.length ? regra.cond : null,
       ef,
       auto: 1,
+      ...(regra.van === token.id ? { van: [token.id], vanN: regra.vanN } : {}), // Maestria de Explosivos (mod/ficha/224)
       zn: objeto.id,
       de: meuApelido(),
       ts: Date.now()

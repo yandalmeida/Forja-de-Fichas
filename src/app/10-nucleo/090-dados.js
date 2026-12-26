@@ -46,7 +46,10 @@ function leExpressao(expr) {
 }
 /* um dado: min > 0 = piso (Combate com Armas Grandes de 2024: 1 e 2 viram 3);
    min < 0 = rola de novo, uma vez, o que sair até -min (o mesmo estilo em 2014: rerrola 1 e 2) */
+/* 'limiar': o piso depende do dado (regra do SW5e, usada pelo Bogan) */
+const LIMIAR_DO_DADO = { 4: 2, 6: 2, 8: 3, 10: 4, 12: 5, 20: 8 };
 function sorteiaComPiso(faces, min) {
+  if (min === 'limiar') min = LIMIAR_DO_DADO[faces] || 0;
   if (min > 0) return Math.max(Math.min(min, faces), sorteiaFace(faces));
   const valor = sorteiaFace(faces);
   return min < 0 && valor <= -min ? sorteiaFace(faces) : valor;

@@ -108,7 +108,9 @@ const areaTapa = t => {
 };
 const salvaguardaCobre = (t, sv) => {
   const o = sv && sv.dados.org;
-  return sv && sv.dados.at === 'des' && o && regraLigada('alc') ? cobertura({ id: '_org', x: +o.x, y: +o.y, tam: 0.1 }, t, 1) % 9 : 0;
+  if (!sv || sv.dados.at !== 'des' || !o || !regraLigada('alc')) return 0;
+  const cobre = cobertura({ id: '_org', x: +o.x, y: +o.y, tam: 0.1 }, t, 1) % 9;
+  return sv.dados.cobMenos ? (cobre === 5 ? 2 : 0) : cobre; // Maestria de Área do SW5e: a cobertura cai um passo
 };
 function alvosDaArea(todos) {
   const area = MAPA.aoe;
@@ -187,7 +189,8 @@ function areaCaixaHTML() {
           ? '✔ Confirmar e pedir salvaguardas'
           : '✔ Confirmar e marcar alvos') +
     `</button>` +
-    `<button class="btn sm ghost" data-a="aoesem" title="Fechar a área e usar os alvos marcados com 🎯">Sem área</button>` +
+    // com area.paga o preço só sai ao confirmar o lugar: não dá para pular a mira
+    (area.paga ? '' : `<button class="btn sm ghost" data-a="aoesem" title="Fechar a área e usar os alvos marcados com 🎯">Sem área</button>`) +
     `<button class="btn sm ghost" data-a="aoecancela">Cancelar</button></div></div>`
   );
 }

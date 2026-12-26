@@ -863,6 +863,7 @@ Object.assign(act, {
         municaoPrepara(x);
       }
       arma.mun = x.mid;
+      municaoNaArma(arma, x); // SW5e: lançadores usam o dado da munição (mod/ficha/224)
     });
   },
   munq(botao) {

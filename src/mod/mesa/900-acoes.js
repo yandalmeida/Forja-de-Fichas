@@ -172,8 +172,9 @@ async function pedeSalvaguardaDaArea(area, alvos) {
     cond: area.cond || null,
     ef: area.ef || null,
     efOk: area.efOk,
-    src: area.tok || null,
+    src: area.src || area.tok || null,
     org: areaTemOrigem(area),
+    ...(area.naSalvaguarda ? area.naSalvaguarda(alvos.map(t => t.id)) : {}), // maestrias do SW5e (mod/ficha/224)
     semFx: true
   });
   if (ok)

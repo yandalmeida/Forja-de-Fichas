@@ -188,7 +188,10 @@ const armaOpcoes = sel =>
 /* ---- munição ligada à arma ----
    w.mun: undefined = ainda não escolheu · '' = não contar · id do item. item.mid = id, item.unp = unidades por pacote, item.mg = gastas */
 const FOGO = ['Mosquete', 'Pistola'];
-const usaMunicao = w => !!w && ((w.props || []).includes('municao') || (!(w.props || []).length && propriedadesDaArma(armaBase(w) || '').includes('municao')));
+/* no SW5e, toda arma de disparo aceita ligar munição: cartuchos, células e virotes especiais, e os lançadores (mod/ficha/224) */
+const usaMunicao = w =>
+  !!w &&
+  ((w.swk && w.flag === 'r') || (w.props || []).includes('municao') || (!(w.props || []).length && propriedadesDaArma(armaBase(w) || '').includes('municao')));
 const itemDeMunicao = (f, w) => (w && w.mun ? (f.itens || []).find(x => x.mid === w.mun) || null : null);
 const municaoBonus = (f, w) => {
   const x = itemDeMunicao(f, w),
@@ -225,6 +228,8 @@ function municaoGasta(ficha, w, quantos = 1) {
   if (view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) setTimeout(desenhaFicha, 0);
 }
 /* linha na lista de ataques */
+const venenoNaArmaHTML = ({ veneno }) =>
+  veneno ? `<small style="display:block">☠ ${esc(veneno.n)}: ${veneno.resta > 1 ? veneno.resta + ' acertos' : 'próximo acerto'}, CD ${veneno.cd}</small>` : '';
 function municaoLinha(ficha, w, i) {
   if (!usaMunicao(w) && !w.mun) return '';
   const municao = itemDeMunicao(ficha, w),

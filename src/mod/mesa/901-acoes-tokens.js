@@ -405,6 +405,8 @@ Object.assign(act, {
       await moveZona(area);
       return;
     }
+    // o preço (ação, granada, munição) só sai agora, com o lugar escolhido; sem poder pagar, a mira continua aberta (mod/ficha/224)
+    if (area.paga && !area.paga_) return area.paga(area, () => ((area.paga_ = 1), act.aoeok(botao)));
     botao.disabled = true;
     setTimeout(() => devolveArea(area), 50);
     criaZonaDaMagia(area, alvos);
@@ -424,6 +426,7 @@ Object.assign(act, {
       mostraRolagem({ label: area.nome, total: '🌀', det: 'Área criada. ' + esc(zonaTexto(area.z)) });
       return;
     }
+    if (area.depois) return area.depois(alvos);
     if (area.sv) {
       await pedeSalvaguardaDaArea(area, alvos);
     } else

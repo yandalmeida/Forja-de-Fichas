@@ -540,6 +540,9 @@ async function pedeSalvaguarda(pedido) {
       ...(pedido.efOk ? { efOk: pedido.efOk } : {}),
       // alvos com vantagem nesta salvaguarda e o motivo (rajada do SW5e no alcance longo)
       ...(pedido.van && pedido.van.length ? { van: pedido.van, vanN: pedido.vanN || 'Vantagem' } : {}),
+      // e com desvantagem (Maestria de Venenos do SW5e); cobMenos: a cobertura contra esta área cai um passo (Maestria de Área)
+      ...(pedido.des && pedido.des.length ? { des: pedido.des, desN: pedido.desN || 'Desvantagem' } : {}),
+      ...(pedido.cobMenos ? { cobMenos: 1 } : {}),
       ...(pedido.auto ? { auto: 1 } : {}),
       ...(pedido.mg ? { mg: 1 } : {}),
       ...(pedido.org ? { org: { x: Math.round(pedido.org.x), y: Math.round(pedido.org.y) } } : {}),
@@ -592,6 +595,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
         if (mg && /^resist[êe]ncia [àa] magia/i.test(x.n || '')) vv(String(x.n).replace(/\s*\(.*/, ''));
       });
     if ((dados.van || []).includes(token.id)) vv(dados.vanN);
+    if ((dados.des || []).includes(token.id)) vantagem.d.push(dados.desN);
     if (dados.elev && dados.elev === token.id) vantagem.d.push('Magia Elevada');
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)

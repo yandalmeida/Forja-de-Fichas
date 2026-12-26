@@ -1,6 +1,7 @@
 /* ---------- rolar 1d20 (testes, salvaguardas e ataques) ----------
    extra: { ataque, adv, dis, crit, min, cond, ef, after, src, oa, alc, eco, sitF, sitW, mst... }. Num ataque com alvos marcados, uma
-   rolagem vale para todos; cada alvo compara com a sua CA e pode ter vantagem ou desvantagem própria. */
+   rolagem vale para todos; cada alvo compara com a sua CA e pode ter vantagem ou desvantagem própria. Com umPorAlvo (Saraivada e Ataque
+   Giratório do SW5e), cada alvo tem o seu d20. */
 
 /* quem ataca e se é ataque de oportunidade */
 function completaAtaque(extra) {
@@ -56,6 +57,8 @@ function rolaDados20(label, bonus, extra) {
   const rola = () => (presagio ? +presagio.pres : minimo ? Math.max(minimo, d20()) : d20());
   const primeira = rola();
   const segunda = modo !== 0 || misto ? rola() : null;
+  const pares = extra.umPorAlvo && alvos.length > 1 ? alvos.map((_, k) => (k ? [rola(), rola()] : [primeira, segunda ?? rola()])) : null;
+  const noModo = ([um, outro], x) => (x === 1 ? Math.max(um, outro) : x === -1 ? Math.min(um, outro) : um);
   const bonusFixo = bonus + (+extra.pen || 0) + (semAlvo.pen || 0);
   return {
     label,
@@ -68,7 +71,8 @@ function rolaDados20(label, bonus, extra) {
     dadosDoAlvo,
     modos,
     modo,
-    misto,
+    misto: misto || !!pares,
+    pares,
     presagio,
     sorte: sorte ? sorte.texto() : '',
     a: primeira,
@@ -77,13 +81,14 @@ function rolaDados20(label, bonus, extra) {
     bonusFixo,
     bonus: bonusFixo + dadosDeTodos.v,
     critico: extra.crit || 20,
-    dadoNoModo: x => (x === 1 ? Math.max(primeira, segunda) : x === -1 ? Math.min(primeira, segunda) : primeira)
+    dadoNoModo: x => noModo([primeira, segunda], x),
+    dadoDoAlvo: chave => noModo(pares ? pares[chave] : [primeira, segunda], modos[chave])
   };
 }
 
-function contaDoD20Texto({ minimo, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio, sorte }) {
+function contaDoD20Texto({ minimo, modo, misto, pares, a, b, bonusFixo, dadosDeTodos, presagio, sorte }) {
   return (
-    (modo ? `2d20[${a},${b}] ${modo > 0 ? 'maior' : 'menor'}` : misto ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
+    (pares ? 'um d20 para cada alvo' : modo ? `2d20[${a},${b}] ${modo > 0 ? 'maior' : 'menor'}` : misto ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
     (bonusFixo ? ` ${bonusFixo < 0 ? '−' : '+'}${Math.abs(bonusFixo)}` : '') +
     (dadosDeTodos.txt ? ' ' + dadosDeTodos.txt : '') +
     (minimo ? ` (d20 mínimo ${minimo})` : '') +
@@ -104,7 +109,7 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
   const critico = criticoContra(token, rolagem.critico, rolagem.extra.fxMag); // 40-ficha/221
   const info = infoDoToken(token);
   const ver = info.pub || podeMexerNoToken(token);
-  const dado = rolagem.dadoNoModo(modos[chave]);
+  const dado = rolagem.dadoDoAlvo(chave);
   const total = dado + bonus + dadosDoAlvo[chave].v;
   const ca = info.ca == null ? info.ca : info.ca + (porAlvo[chave].cob || 0);
   const semCa = ca == null || isNaN(ca);
@@ -134,7 +139,7 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
   const resultado = dado === 1 ? errou : imagem || (semCa ? 'CA desconhecida' : passou ? acerto : errou);
   const motivos = [misto || chave > 0 ? textoDaVantagem(porAlvo[chave]) : '', dadosDoAlvo[chave].txt].filter(Boolean).join(' · ');
   return (
-    `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !semCa ? ' (CA ' + ca + ')' : ''}: ${misto || dadosDoAlvo[chave].v ? `<b>${total}</b> ` : ''}` +
+    `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !semCa ? ' (CA ' + ca + ')' : ''}: ${misto || dadosDoAlvo[chave].v ? `<b>${total}</b>${rolagem.pares ? ` (d20: ${dado})` : ''} ` : ''}` +
     resultado +
     (motivos ? ` <small>${motivos}</small>` : '')
   );
@@ -175,6 +180,10 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, criticos, ATQ 
   });
   if (extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alvos, atingidos);
   if (extra.swAcerto) swAoAcertar(extra.swAcerto, src, atingidos, criticos);
+  if (extra.swMunicao) {
+    municaoAcerta(extra.swMunicao, src, atingidos); // mod/ficha/224
+    municaoExplode(extra.swMunicao, src, alvos, atingidos);
+  }
   if (extra.mst)
     try {
       aplicaMaestria(extra.mst, src, alvos, atingidos);
@@ -292,7 +301,7 @@ function rolaD20(label, bonus, extra) {
   const modoTexto = misto ? '' : modo === 1 ? ' · vantagem' : modo === -1 ? ' · desvantagem' : '';
   mostraRolagem({
     label: label + modoTexto + (extra.disMotivo && modo === -1 ? ' (' + extra.disMotivo + ')' : ''),
-    total: nat + rolagem.bonus,
+    total: rolagem.pares ? (resultado.after ? resultado.after.alvos.length + ' de ' : '') + alvos.length : nat + rolagem.bonus,
     det: [contaTexto, motivos, resultado.linhas].filter(Boolean).join('<br>'),
     nat,
     isCrit: resultado.critN,

@@ -425,4 +425,13 @@ function golpeDeWarcraftAplica(...a) {
 function aoLigarDanoDosLivros(...a) {
   return fichaChama('aoLigarDanoDosLivros', a);
 }
-/* exported masmorraAlcanceGuess, areaDaDefesa, efeitoTemX, golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+function municaoAcerta(...a) {
+  return fichaChama('municaoAcerta', a);
+}
+function municaoExplode(...a) {
+  return fichaChama('municaoExplode', a);
+}
+function municaoNaArma(...a) {
+  return fichaChama('municaoNaArma', a);
+}
+/* exported municaoAcerta, municaoExplode, municaoNaArma, masmorraAlcanceGuess, areaDaDefesa, efeitoTemX, golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

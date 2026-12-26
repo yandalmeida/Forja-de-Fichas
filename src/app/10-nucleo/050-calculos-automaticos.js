@@ -515,6 +515,7 @@ function itemLinhaHTML(ficha, item, i) {
     `</small></div>\n   <div class="ctl">` +
     grupoSelecionadoHTML(ficha, item.grupo, `data-igrp="${i}"`, item.n) +
     (typeof botaoDoTipoDeResistenciaHTML === 'function' ? botaoDoTipoDeResistenciaHTML(item, i) : '') + // 40-ficha/197
+    botaoDoExplosivoHTML(ficha, item, i) + // SW5e (40-ficha/223)
     (typeof botaoDoPergaminhoHTML === 'function' ? botaoDoPergaminhoHTML(item, i) : '') + // 40-ficha/220
     (fxI || poderesDoItem(item).length || itemDefesa(item)
       ? `<button class="chip ${item.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${item.eq ? 'Equipado' : 'Guardado'}</button>`

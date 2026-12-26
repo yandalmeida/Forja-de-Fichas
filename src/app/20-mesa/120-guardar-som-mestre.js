@@ -159,7 +159,8 @@ function rolaPartes(P, crit, fl, minArma, rerola) {
     rolagens = P.map(([e, tipo], i) => {
       const pisoDoTipo = um.includes('^' + (tiposDe(tipo)[0] || '')) ? 2 : 0;
       const daArma = i === 0 ? +minArma || 0 : 0; // negativo: rerrola (estilo de 2014, sorteiaComPiso)
-      const r = rolaExpressao(e, crit, daArma > 0 ? Math.max(pisoDoTipo, daArma) : pisoDoTipo || daArma, contador);
+      const piso = um.includes('~') ? 'limiar' : daArma > 0 ? Math.max(pisoDoTipo, daArma) : pisoDoTipo || daArma; // '~': marcasDaMagia (mod/ficha/225)
+      const r = rolaExpressao(e, crit, piso, contador);
       if (r.total < 0) r.total = 0;
       return { r, n: tipo };
     }),

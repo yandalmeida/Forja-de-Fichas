@@ -1,0 +1,16 @@
+{
+ "data": "2026-12-26",
+ "titulo": "SW5e: granadas, venenos e ataques em área",
+ "novo": [
+  "SW5e: granadas, minas, cartuchos projetores e venenos têm o botão Usar no inventário e na aba Combate. Você mira no mapa, e a mesa pede a salvaguarda, rola o dano e aplica a condição.",
+  "SW5e: as maestrias de Explosivos, Venenos e Área usam a sua própria dificuldade e deixam trocar dificuldade por dano.",
+  "SW5e: Saraivada e Ataque Giratório atacam todos os inimigos da área de uma vez, com um dado para cada um.",
+  "SW5e: Ashla dá PV a mais ao usar poderes da Luz, e Bogan garante um dano mínimo nos poderes sombrios."
+ ],
+ "melhor": [
+  "SW5e: dá para ligar munição especial a toda arma de disparo. Foguetes e mísseis explodem no alvo, e os lançadores usam o dado da munição."
+ ],
+ "corrigido": [
+  "SW5e: a Mina de Gás estava sem o dano."
+ ]
+}

@@ -35,6 +35,7 @@ function fimDeCombateNaFicha(ficha) {
     delete ficha.magiaAtivaNv;
     mudou = true;
   }
+  if (ashlaNaFicha(ficha, 0) | venenoSeca(ficha)) mudou = true; // SW5e (mod/ficha/224 e 225): duram 1 minuto
   formaAcabaComOCombate(ficha); // transformação ligada a um uso (40-ficha/091)
   const dx = ficha.dmgX || {};
   EFEITOS_QUE_ACABAM_COM_O_COMBATE.forEach(k => {
@@ -53,6 +54,7 @@ function combateAcabouNaMinhaFicha() {
   const agora = iniciativaLigada();
   if (agora) {
     combateEmCurso = true;
+    ashlaPassaOTempo(minhaFicha()); // mod/ficha/225
     return;
   }
   if (!combateEmCurso) return;

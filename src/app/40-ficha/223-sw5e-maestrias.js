@@ -179,6 +179,27 @@ ACOES_DOS_LIVROS.push(
   golpeDaMaestria('mg_horda', 'Quebra-Hordas', 'hab:Quebra-Hordas', '1×/turno: a mesma arma ataca outra criatura a 1,5 m do primeiro alvo')
 );
 
+/* ---- atacar vários de uma vez, e os explosivos e venenos do inventário (mod/ficha/224 e 225) ---- */
+const EXPLOSIVO_DE_USAR = /^sw5e_(ap_)?(grenade_(?!launcher)|thermal_detonator|mine_|charge_|projector_|flechette_(clip|mag)|poison(_\d)?$)/;
+/* sobra unidade, disparo de um cartucho começado ou mina já armada? */
+const explosivoPronto = item => EXPLOSIVO_DE_USAR.test(item.k || '') && [item.q, item.disparos, item.armadas].some(quantos => +quantos > 0);
+/* na linha do item (itemHTML, 10-nucleo/050): usar, ou a troca de CD por dano dos mísseis, que vão com o ataque */
+function botaoDoExplosivoHTML(ficha, item, indice) {
+  if (explosivoPronto(item)) return `<button class="btn sm" data-a="explosivo" data-v="${indice}">Usar</button>`;
+  if (!/^sw5e_(ap_)?(missile|rocket)_/.test(item.k || '') || !temEscolhaSw(ficha, 'explosives_mastery')) return '';
+  return `<button class="chip ${item.baixa ? 'on' : ''}" data-a="explosivobaixa" data-v="${indice}">CD menor, mais dano</button>`;
+}
+ACOES_DOS_LIVROS.push(
+  golpeDaMaestria('giratorio', 'Ataque Giratório', 'hab:Ataque Giratório', 'Ação: um ataque corpo a corpo contra cada inimigo a até 1,5 m'),
+  golpeDaMaestria('saraivada', 'Saraivada', 'hab:Saraivada', 'Ação: um tiro em cada inimigo a até 3 m do ponto que você escolher no mapa'),
+  {
+    id: 'explosivos',
+    n: 'Explosivos e venenos',
+    dica: 'Granadas, minas, cartuchos projetores e venenos do inventário',
+    quando: ficha => ehSw(ficha) && (ficha.itens || []).some(explosivoPronto)
+  }
+);
+
 /* as que são uma pergunta da mesa, para a lista "Reações no combate automático" (reacoesPossiveis, 10-nucleo/080) */
 const REVIDES_SW = [
   ['equilibrium_mastery', 'Equilíbrio'],
@@ -191,4 +212,4 @@ const REVIDES_SW = [
 ];
 const revidesDoSw5e = ficha => REVIDES_SW.filter(([chave]) => temEscolhaSw(ficha, chave)).map(([, nome]) => 'Revide: ' + nome);
 
-/* exported danosDoSw5e, reacoesDoSw5e, vantagemDoSw5eNaSalvaguarda, calmoEControlado, caDoSw5e */
+/* exported danosDoSw5e, reacoesDoSw5e, vantagemDoSw5eNaSalvaguarda, calmoEControlado, caDoSw5e, botaoDoExplosivoHTML */

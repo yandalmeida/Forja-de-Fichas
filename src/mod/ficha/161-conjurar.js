@@ -185,9 +185,10 @@ function contaRaios({ lv: nivel, contas, magia, d, token, kind, raios }) {
 const temAlvosMarcados = () => !!(SESSAO && MAPA.alvos && MAPA.alvos.size);
 
 /* o dano de uma magia de ataque, com Bruxaria, Marca do Caçador (2024), Maldição da Lâmina e Ira do Gênio (10-nucleo/081) */
-function danoDoAtaqueMagico(ficha, contas, lab, dm, tipo, token) {
+function danoDoAtaqueMagico({ ficha, contas, lab, dm, d, token }) {
+  const tipo = (d && d.tipo) || '';
   const extras = extrasDoAtaqueMagico(ficha, contas, token);
-  const dano = { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + defesasIgnoradas(ficha, { mag: 1 }), ...magiaPotencializada(ficha) };
+  const dano = { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + marcasDaMagia(ficha, d), ...magiaPotencializada(ficha) };
   if (!extras.partes.length) return dano;
   return {
     ...dano,
@@ -217,7 +218,7 @@ function ataqueDaMagia(conj, textoDoRaio) {
     ef: efM || repulsiva,
     efn: magia.nome,
     alc: { ...alcanceMagia(dano), mag: 1 },
-    after: dm ? danoDoAtaqueMagico(ficha, contas, lab, dm, tipo, token) : null
+    after: dm ? danoDoAtaqueMagico(conj) : null
   });
   if (efC && efQ === 'sempre' && temAlvosMarcados()) pedeCondicoes([...MAPA.alvos], efC, magia.nome, efM);
 }
@@ -261,7 +262,7 @@ const efeitoSePassar = ({ ef, token }) => (ef && ef.ok ? { efOk: { src: token ? 
 function danoComSalvaguarda({ nv, ficha, d, dm }) {
   if (!dm) return null;
   const metade = metadeNoSucesso(nv, d && d.n, d) || truquePotente(ficha, nv); // Truque Potente (40-ficha/198)
-  return { expr: dm, tipo: (d && d.tipo) || '', metade, mg: 1, ig: defesasIgnoradas(ficha, { mag: 1 }), ...magiaPotencializada(ficha) };
+  return { expr: dm, tipo: (d && d.tipo) || '', metade, mg: 1, ig: marcasDaMagia(ficha, d), ...magiaPotencializada(ficha) };
 }
 
 /* magia de área com o mapa aberto: começa a mira. true = a área cuida do resto */
@@ -295,7 +296,7 @@ function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
 
 /* salvaguarda contra a magia: pede aos alvos marcados ou, sem alvos, só anuncia a CD */
 function salvaguardaContraMagia(conj, atributo, condicoes) {
-  const { nv, d: doLivro, aviso, st, efM, dm, lab } = conj;
+  const { ficha, nv, d: doLivro, aviso, st, efM, dm, lab } = conj;
   const nome = NOME_DO_ATRIBUTO[atributo];
   if (temAlvosMarcados()) {
     const pedido = {
@@ -320,7 +321,7 @@ function salvaguardaContraMagia(conj, atributo, condicoes) {
     return;
   }
   try {
-    const rolagem = rolaExpressao(dm);
+    const rolagem = rolaExpressao(dm, false, temLimiar(ficha, doLivro) ? 'limiar' : 0);
     const metade = metadeNoSucesso(nv, doLivro && doLivro.n, doLivro) === true ? ` · metade: ${Math.floor(rolagem.total / 2)}` : '';
     mostraRolagem({ label: `${lab} · CD ${st.dc} · salvaguarda de ${nome}`, total: rolagem.total, det: rolagem.det + metade + aviso });
   } catch (e) {}
@@ -344,9 +345,11 @@ function rolaDanoDaMagia({ lv: nivel, ficha, magia, d, aviso, dm, lab }) {
     const marcados = SESSAO ? [...MAPA.alvos].filter(id => MAPA.toks.has(id)) : [];
     const alvos = ehMissil ? semQuemIgnoraMisseis(marcados) : marcados; // Broche Escudo (mod/ficha/220)
     const misseis = ehMissil && alvos.length > 1;
-    const { rolagem, porAlvo } = misseis ? rolaMisseisMagicos(nivel, alvos) : { rolagem: rolaExpressao(dm), porAlvo: {} };
+    const { rolagem, porAlvo } = misseis
+      ? rolaMisseisMagicos(nivel, alvos)
+      : { rolagem: rolaExpressao(dm, false, temLimiar(ficha, d) ? 'limiar' : 0), porAlvo: {} };
     if (alvos.length) {
-      const comMarcas = comMarcaNoTipo(tipo, 'ms' + defesasIgnoradas(ficha, { mag: 1 }));
+      const comMarcas = comMarcaNoTipo(tipo, 'ms' + marcasDaMagia(ficha, d));
       MAPA.dnPend = { alvos, v: rolagem.total, vs: porAlvo, tipo: comMarcas, de: magia.nome };
     }
     mostraRolagem({ label: lab + (tipo ? ' · ' + tipo : ''), total: rolagem.total, det: rolagem.det + aviso, aplica: alvos.length > 0 });
@@ -410,6 +413,7 @@ function conjuraMagia(i, modo, nivel) {
   const nv = +magia.nv;
   const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d: doLivro, deNovo };
   if (!pagaMagia(conj)) return;
+  if (!deNovo) setTimeout(() => ashlaAoConjurar(fichaAberta(), magia, conj.lv), 720); // Ashla, SW5e (mod/ficha/225)
   if (!COMBATE.semConj && SESSAO && !deNovo) conjuracaoReage(tokenDaFichaAberta());
   const token = tokenDaFichaAberta();
   Object.assign(conj, {

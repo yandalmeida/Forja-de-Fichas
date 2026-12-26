@@ -186,7 +186,7 @@ function zonaMolde(ficha, magiaDoLivro, magia, st, kind, dm) {
     .filter(Boolean);
   if (w.length) {
     const entrada = { w };
-    const ig = ficha.tl ? defesasIgnoradas(ficha, { mag: 1 }) : '';
+    const ig = ficha.tl ? marcasDaMagia(ficha, magiaDoLivro) : '';
     if (dm) entrada.dano = { expr: dm, tipo: magiaDoLivro.tipo || '', metade: metadeNoSucesso(+magia.nv, magiaDoLivro.n || magia.nome), mg: 1, ig };
     if (doLivro.auto || doLivro.depois || !(doLivro.sv || ATRIBUTO_DA_SIGLA[kind])) entrada.auto = 1;
     else {

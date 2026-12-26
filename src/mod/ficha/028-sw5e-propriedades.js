@@ -12,6 +12,7 @@ function swExtrasDoAtaque(ficha, arma, ataque, contas) {
   const swAcerto = { lista: acertos.map(p => ({ p, cd: valores[p] })), desarma: tem.has('drm') ? ataque.cd : 0 };
   return {
     ...(falta.length ? { dis: true, disMotivo: 'precisa de ' + falta.join(' e ') } : {}),
-    ...(swAcerto.lista.length || swAcerto.desarma ? { swAcerto } : {})
+    ...(swAcerto.lista.length || swAcerto.desarma ? { swAcerto } : {}),
+    ...explosivosDoAtaque(ficha, arma, contas) // munição especial e veneno (mod/ficha/224)
   };
 }

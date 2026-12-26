@@ -440,6 +440,8 @@ Object.assign(act, {
   curto() {
     mudaFicha(ficha => {
       swDescanso(ficha, 'curto');
+      ashlaNaFicha(ficha, 0); // Ashla e veneno na arma duram 1 minuto (mod/ficha/224 e 225)
+      venenoSeca(ficha);
       descansoDoHomebrew1(ficha); // ritual, forma híbrida e mutagênicos (40-ficha/209)
       descansoDoHomebrew2(ficha); // 40-ficha/210
       descansoDeSuplementos(ficha); // 40-ficha/213
@@ -483,6 +485,7 @@ Object.assign(act, {
         if (m.usos && ['curto', 'longo', 'dia'].includes(m.usos.r || 'longo')) m.usos.u = 0;
       });
       delete ficha.pv.auxilio; // o Auxílio dura 8 horas (40-ficha/196)
+      ashlaNaFicha(ficha, 0); // mod/ficha/225
       delete ficha.armaMagica; // Arma Mágica (40-ficha/196)
       delete ficha.pocoes; // poções de 1 hora (40-ficha/197)
       ficha.pv.atual = calcula(ficha).pv;

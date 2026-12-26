@@ -421,7 +421,7 @@ function pvNaConta(conta) {
   // Robustez Abissal (tiefling abissal) é meio PV por nível, no mínimo 1
   const pvPorNivel = Math.max(robustez ? 1 : 0, Math.floor(lvl * robustez)) + lvl * ft.pvNivel;
   let pv = pvDosDados(conta) + pvPorNivel + ft.pv;
-  pv += (+ficha.pv.bonus || 0) + (+ficha.pv.auxilio || 0); // auxilio: magia Auxílio (40-ficha/196)
+  pv += (+ficha.pv.bonus || 0) + (+ficha.pv.auxilio || 0) + (+ficha.pv.ashla || 0); // magia Auxílio (40-ficha/196) e Ashla (mod/ficha/225)
   const academico = ficha.classes.find(x => x.c === 'academico');
   if (academico && ((ficha.esc || {}).descAcad || []).includes('condicionamento')) pv += +academico.n;
   const cozinheiro = ficha.classes.find(x => x.c === 'cozinheiro');

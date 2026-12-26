@@ -227,7 +227,7 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Também: Matador de Colossos, Escapar da Horda, Vontade de Aço, Evasão e Esquiva Sobrenatural (só a escolhida vale), Armadura Personalizada, seis técnicas elementais, Adepto de Poderes,
     Causar Dano e Prestar Auxílio, Escudo da Força, Deflexão, Calmo e Controlado, Segundo Coração e parecidos.
   - A mesa agora entende cinético, íon e sônico no texto das defesas (`TIPOS_DE_DANO_NO_TEXTO`).
-  - Falta: Saraivada e Ataque Giratório, Resistir à Maré, reações extras da Maestria de Sentinela, Defesa contra Ataques Múltiplos, Ashla e Bogan, Golpe Duplo do sentinela,
+  - Falta: Resistir à Maré, reações extras da Maestria de Sentinela, Defesa contra Ataques Múltiplos, Golpe Duplo do sentinela,
     CD própria de explosivos e venenos.
   - Teste: `testes/sw5e_maestrias.py`.
 - **Contra-ataques, golpes extras e linhagens ✅ (26/12, conta 5).**
@@ -237,3 +237,14 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Nikto e Theelin: `SW_LINHAGENS` (025) no seletor que já existia (`espEsc`). `mais` leva `van`, `nat`, `movL` e `skL` para `tracosDe`. Sentido Apurado e a audição do Nikto da Montanha são só texto.
   - "Mais um idioma à escolha": abre a lista em todas as espécies que têm essa frase.
   - Teste: `testes/sw5e_contra_ataques.py`.
+- **Vários alvos, afinidade e explosivos ✅ (26/12, conta 5).** Teste: `testes/sw5e_area_e_explosivos.py`.
+  - `mod/ficha/224-sw5e-explosivos.js`: `lerExplosivo(chave)` transforma o texto do item em salvaguarda, dano, condição, área e duração (vale para os
+    itens comuns e os aprimorados; o teste confere todos, então **item novo segue as mesmas frases**). `contaDoExplosivo` aplica as maestrias de
+    Explosivos, Venenos e Área. Mina: `item.armadas`; cartucho de três disparos: `item.disparos`; veneno na arma: `arma.veneno`.
+  - Munição ligada à arma: `municaoNaArma` dá o dado do lançador e troca o tipo; `explosivosDoAtaque` leva as salvaguardas (`extra.swMunicao`).
+  - `mod/ficha/225-sw5e-afinidade.js`: Bogan é a marca `~` (`marcasDaMagia` → `rolaPartes` → `LIMIAR_DO_DADO`); Ashla fica em `ficha.pv.ashla`;
+    Saraivada e Ataque Giratório usam `umPorAlvo` em `rolaD20` (um d20 por alvo, dano rolado uma vez).
+  - `comecaArea` aceita `paga(area, continua)` (o preço só sai ao confirmar o lugar), `depois(alvos)` e `naSalvaguarda(ids)`.
+  - Só texto: desintegração e carbonita ao cair a 0 PV (aviso na mesa), torpedos, laço, calibradores e colimadores; as maestrias de Assistência, Luta às
+    Cegas e Observação.
+  - A conferir: em 2020 o SW5e mudou "chocado" (não reduz mais o deslocamento; deixa só ação ou ação bônus). O site ainda usa metade do deslocamento.
