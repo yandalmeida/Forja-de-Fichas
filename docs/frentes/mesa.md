@@ -59,6 +59,20 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   (`avisoConfirmado`). O que sobra: um aviso forjado ainda aparece por alguns segundos. Acabar com isso de vez pede mudança no banco (canal por pessoa).
 - `testes/banco_falso.js` agora recusa, como o banco, mudar ou apagar token alheio (`podeToken`). Teste: `testes/mesa_permissoes.py`.
 
+## Reforma do mapa (25/12, depois da comparação com Roll20, Foundry, Owlbear, D&D Beyond Maps, Fantasy Grounds e Alchemy)
+- **Conversa e rolagens no mapa** (`mod/mesa/116-conversa-no-mapa.js`, `#mpConv`, `#mpAvisos`): antes, com o mapa aberto, mensagem e rolagem de outra pessoa
+  não avisavam nada. `chegouMensagem`/`chegouRolagem` mostram até três avisos (7 s) e o contador no botão; em outra aba da mesa usam o aviso comum. No celular é gaveta.
+- **Fila do combate** (`117-fila-do-combate.js`, `#mpFila`): começa em quem está na vez; `R2` marca a virada. Substitui no computador a barrinha recolhida, o
+  "Vez de" do alto e o aviso do canto. `acomodaFila` põe a fila ao lado do zoom ou, sem espaço, embaixo, e publica `--sobFila` (o que fica abaixo dela usa essa altura).
+  Quem joga não vê o retrato de quem não enxerga (`retratoLiberado`).
+- **"Sua vez"**: a faixa `faixaSuaVez` vale em todas as telas; o cartão grande só aparece fora do mapa.
+- **Barra de quem joga** (`barraDeFerramentasHTML`): Ficha, Notas, Conversa, Combate, Medir e "Mais" (`localStorage.mapaBarraInteira`). "Tokens" volta para a frente
+  se a pessoa não tem token no mapa ou tem saque esperando. A do mestre mostra tudo.
+- **Mesa nova** (`118-guia-da-mesa-nova.js`, `#mpGuia`): três passos para o mestre, no lugar da dica de uma linha. Fecha sozinho ou no × (`localStorage['guiaMesa.<mesa>']`).
+- **Vista que acompanha a tela** (`vistaAcompanhaTamanho`, 035): girar o celular ou abrir a ficha mantém o centro. Celular deitado: topo em uma linha e mapa na altura toda.
+- Testes: `mesa_conversa.py`, `mesa_fila.py`, `mesa_nova.py`.
+- **Segunda leva (falta):** copiar e colar tokens, caminho com curvas ao arrastar, topo mais baixo no computador, trocar o nome do grupo "Mesa" da barra, explicar a bolinha amarela.
+
 ## Cuidado
 - **Nome de ação (`act.nome`) é único no site inteiro**: repetido, vale o que carregar por último. `testes/modulos.js` recusa.
 

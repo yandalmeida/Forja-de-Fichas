@@ -22,11 +22,20 @@ function retratoDaFilaHTML(token, nome) {
   const caido = info.cond.includes('morto') || (info.pv && info.pv[0] <= 0 && (SESSAO.souMestre || info.pub));
   return `<span class="fir${caido ? ' caido' : ''}" style="border-color:${esc(info.cor)};${imagemDoTokenEstilo(info)}">${info.img ? '' : esc(iniciaisDaFila(nome))}</span>`;
 }
+/* as mesmas duas letras do token: "Esqueleto Guerreiro 3" → EG */
 const iniciaisDaFila = nome =>
   String(nome || '?')
-    .trim()
-    .slice(0, 1)
+    .split(/\s+/)
+    .filter(palavra => /^\p{L}/u.test(palavra))
+    .slice(0, 2)
+    .map(palavra => palavra[0])
+    .join('')
     .toUpperCase() || '?';
+/* nome comprido é cortado, mas o número do fim fica à vista: é ele que separa um goblin do outro */
+function nomeNaFilaHTML(nome) {
+  const [, texto, numero] = /^(.*?)(?:\s+#?(\d+))?$/.exec(nome) || [];
+  return `<span class="fin"><span>${esc(texto || nome)}</span>${numero ? `<b>${numero}</b>` : ''}</span>`;
+}
 function lugarNaFilaHTML(entrada, posicao) {
   const nome = entrada.dados.n || '?';
   const info = iniciativaInfo(entrada);
@@ -36,7 +45,7 @@ function lugarNaFilaHTML(entrada, posicao) {
   const titulo = `${nome} · iniciativa ${entrada.dados.v}${posicao ? '' : ' · na vez'}${entrada.oculto ? ' · oculto' : ''}`;
   return (
     `<button class="${classe}" data-a="inifoca" data-id="${visivel ? esc(info.t.id) : ''}" title="${esc(titulo)}" aria-label="${esc(titulo)}"${visivel ? '' : ' disabled'}` +
-    `${posicao ? '' : ' aria-current="true"'}>${retratoDaFilaHTML(info.t, nome)}<span class="fin">${esc(nome)}</span>${barraDeVida}</button>`
+    `${posicao ? '' : ' aria-current="true"'}>${retratoDaFilaHTML(info.t, nome)}${nomeNaFilaHTML(nome)}${barraDeVida}</button>`
   );
 }
 function filaDoCombateHTML() {

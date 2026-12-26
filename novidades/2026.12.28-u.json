@@ -1,0 +1,16 @@
+{
+ "data": "2026-12-25",
+ "titulo": "A mesa ganhou conversa no mapa e fila do combate",
+ "novo": [
+  "Conversa e rolagens dentro do mapa: cada mensagem ou rolagem dos outros aparece no canto, e o botão Conversa abre tudo sem sair do mapa.",
+  "Fila do combate no alto do mapa, com o retrato de quem está na vez e de quem vem depois.",
+  "Mesa nova: três passos mostram ao mestre como começar."
+ ],
+ "melhor": [
+  "O aviso de \"Sua vez\" virou uma faixa curta, que não tapa mais o meio do mapa.",
+  "Para quem joga, a barra mostra só o que se usa sempre; o resto fica em Mais."
+ ],
+ "corrigido": [
+  "Girar o celular ou abrir a ficha ao lado não tira mais o personagem da vista, e com o celular deitado o mapa usa a altura toda."
+ ]
+}

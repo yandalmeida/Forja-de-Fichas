@@ -1,0 +1,1 @@
+Conta 3: reforma do mapa da mesa (conversa e rolagens no mapa, fila do combate, faixa "sua vez", barra enxuta de quem joga, três passos da mesa nova, vista que acompanha a tela). Segunda leva anotada em `docs/frentes/mesa.md`.
