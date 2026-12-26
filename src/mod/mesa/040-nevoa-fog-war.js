@@ -1303,6 +1303,8 @@ function ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) {
             : 'Nenhum combate em andamento.') +
         `</p>`;
 }
+/* fora de combate, é por aqui que o mestre começa: no alto do painel e na largura toda (no rodapé, dividia o lugar com o Resumo e o dado) */
+const ativarCombateHTML = () => `<button class="btn pri iniativa" data-a="inimodo">⚔ Ativar modo combate</button>`;
 /* o botão principal do momento: próximo turno, começar combate, rolar iniciativa */
 function peDaIniciativaHTML(on, prep, souMestre, mv, entradas, meu, temFicha) {
   return souMestre
@@ -1311,10 +1313,9 @@ function peDaIniciativaHTML(on, prep, souMestre, mv, entradas, meu, temFicha) {
         `<button class="btn sm pri" data-a="inipasso" data-v="1">Próximo turno ▶</button>`
       : prep
         ? `<button class="btn sm" data-a="inifim">Cancelar</button>` +
-          `<button class="btn sm pri" data-a="iniini"${entradas.length ? '' : ' disabled'}>⚔ Começar combate</button>`
+          `<button class="btn sm pri" data-a="iniini"${entradas.length ? '' : ' disabled'} title="Começar combate" aria-label="Começar combate">⚔ Começar</button>`
         : (entradas.length ? '<button class="btn sm" data-a="inifim">Limpar</button>' : '') +
-          (leResumo() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '') +
-          `<button class="btn sm pri" data-a="inimodo">🚩 Ativar modo combate</button>`
+          (leResumo() && resumoDoCombate.fim && resumoDoCombate.ev.length ? '<button class="btn sm" data-a="rsver">🏁 Resumo</button>' : '')
     : mv
       ? '<button class="btn sm pri" data-a="inimeufim">Encerrar meu turno ▶</button>'
       : prep && temFicha && !meu
@@ -1402,6 +1403,7 @@ function iniciativaHTML() {
       : '') +
     encontroEscondidoHTML() + // mod/mesa/168
     `${botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab)} <div class="sec-ordem">` +
+    (souMestre && !on && !prep ? ativarCombateHTML() : '') +
     ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) +
     `\n ` +
     (temFicha && !on && (souMestre ? 1 : prep ? meu : !trava)

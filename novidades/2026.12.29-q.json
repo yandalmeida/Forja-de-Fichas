@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Botão de combate à vista",
+ "melhor": [
+  "O botão Ativar modo combate agora fica no alto do painel de combate, grande e em uma linha só."
+ ],
+ "corrigido": [
+  "O botão de começar o combate não sai mais cortado."
+ ]
+}
