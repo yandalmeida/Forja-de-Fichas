@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Chefes de verdade",
+ "novo": [
+  "Criar chefe, na Oficina: escolha uma criatura, um tema (fogo, gelo, sombras...), a vida, as fases, as ações lendárias e o covil, e ajuste tudo no editor",
+  "Fases: quando o chefe cairia, ele se levanta sozinho com a vida, o tamanho e as ações da fase seguinte, e a mesa toda fica sabendo",
+  "Sangrar, queimar e veneno de monstro agora tiram vida sozinhos no começo de cada turno do alvo, e uma cura fecha as feridas"
+ ],
+ "melhor": [
+  "Chefes de World of Warcraft como Alzzin e Aku'mai já vêm com as fases prontas"
+ ]
+}
