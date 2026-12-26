@@ -677,6 +677,7 @@ function textoDoEfeito(ef) {
 function pedeCondicoes(tids, conds, de, M) {
   conds = conds || [];
   if (!SESSAO || (!conds.length && !M)) return;
+  if (conds.includes('caido')) quedaReageSw(tids.slice()); // mod/mesa/223
   tids.forEach(tid => {
     const token = MAPA.toks.get(tid);
     if (!token) return;

@@ -13,7 +13,8 @@ const armasDoGolpe =
       .map((arma, i) => [String(i), arma.nome || 'Arma', arma])
       .filter(([, , arma]) => arma.ativa !== false && (alcanceDaArma(arma).t === 'dist') === soDistancia)
       .map(([i, nome]) => [i, nome]);
-function golpeComArma({ eu, ficha, contas, escolha }, rotulo) {
+/* mais: { pen } tira do ataque; { ef, efn } vai em quem for acertado */
+function golpeComArma({ eu, ficha, contas, escolha }, rotulo, mais = {}) {
   const arma = ficha.armas[+escolha];
   if (!arma) return mostraAviso(rotulo + ': a ficha não tem uma arma que sirva.');
   const ataque = contaDoAtaque(ficha, arma, contas);
@@ -25,6 +26,8 @@ function golpeComArma({ eu, ficha, contas, escolha }, rotulo) {
     tipo: arma.tipo || '',
     crit: ataque.crit,
     src: eu.id,
+    ...(ehSw(ficha) ? swExtrasDoAtaque(ficha, arma, ataque, contas) : {}),
+    ...mais,
     after: { label: 'Dano · ' + arma.nome, expr: ataque.rola }
   });
 }

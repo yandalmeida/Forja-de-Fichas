@@ -776,6 +776,7 @@ function reacaoLista(ficha, contas) {
     if (REACAO_AJUDA.test(n) && !vis.has(n)) vis.set(n, '');
   });
   if (Object.values(ficha.esc || {}).some(L => Array.isArray(L) && L.includes('riposte'))) vis.set('Contra-ataque', '');
+  revidesDoSw5e(ficha).forEach(n => vis.set(n, '')); // 40-ficha/223
   [
     [['sentinela', 'sentinela14'], 'Sentinela'],
     [['haste', 'haste14'], 'Ataque Reativo'],

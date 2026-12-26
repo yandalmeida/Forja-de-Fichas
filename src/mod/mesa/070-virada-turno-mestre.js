@@ -428,6 +428,7 @@ function movimentoReage(token, x0, y0, x1, y1) {
             ...(temTalento(f, ['guerra14']) ? { mag: 1 } : {})
           });
       }
+      if (f && ehSw(f) && regraLigada('opo')) tiroRapidoSw(inimigo, f, token, entra(9)); // 223
       if (preparada && preparadaMiraEm(preparada, token) && ((preparada.g === 'perto' && entra(+preparada.m || 1.5)) || preparada.g === 'mexe'))
         avisaPreparada(inimigo, token, preparada.g === 'perto' ? 'chegou perto de' : 'se moveu. Reage');
     });
@@ -460,6 +461,7 @@ function reacoesAoAtaque(src, alvos, acertos) {
           tx: acertos.length ? 'acertou um aliado ao lado de' : 'atacou um aliado ao lado de',
           d: 'Gasta a reação para um ataque corpo a corpo.'
         });
+      if (f && ehSw(f) && regraLigada('opo')) defendeFormacaoSw(token, f, src, alvos, acertos); // 223
       if (preparada && preparada.g === 'ataca' && preparadaMiraEm(preparada, src)) avisaPreparada(token, src, 'atacou. Reage');
     });
   } catch (e) {}
@@ -487,6 +489,7 @@ function conjuracaoReage(token) {
         p = acaoPreparadaDe(E);
       if (f && regraLigada('opo') && temTalento(f, ['matamagos14']) && metrosEntre(E, token) <= 1.51)
         avisaOportunidade(token, [E], { n: 'Matador de Magos', tx: 'conjurou ao lado de', d: 'Gasta a reação para um ataque corpo a corpo.' });
+      if (f && ehSw(f) && regraLigada('opo')) interrompePoderSw(E, f, token); // 223
       if (p && p.g === 'conjura' && preparadaMiraEm(p, token)) avisaPreparada(E, token, 'conjurou. Reage');
     });
   } catch (e) {}
@@ -829,7 +832,7 @@ function oportunidadeCard(oportunidade, so) {
     alvo = MAPA.toks.get(oportunidade.a),
     info = infoDoToken(token),
     L = info.f
-      ? (info.f.armas || []).map((w, k) => [k, w.nome, w.flag === 'r'])
+      ? (info.f.armas || []).map((w, k) => [k, w.nome, !armaServeNoRevide(oportunidade.mot, w)])
       : ((info.mon && info.mon.ac) || []).map((x, k) => [k, x.n, x.atk === '' || x.atk == null || !/alcance/i.test(x.al || '')]);
   if (oportunidade.mot && oportunidade.mot.prep) return preparadaCard(oportunidade, token, alvo, so);
   const ataques =

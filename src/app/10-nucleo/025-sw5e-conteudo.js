@@ -36,6 +36,56 @@ function swRegistraArquetipos(chaveDaClasse, arquetipos) {
 }
 /* chave do arquétipo no catálogo a partir da chave na ficha */
 const swChaveDoArquetipo = sk => String(sk || '').replace(/^sw5e_(ec_|wh_)?/, '');
+/* linhagem ou mutação que o jogador escolhe na ficha (f.espEsc). Cada uma: [nome, '', { dv, tr: traço que ela troca, tx: texto,
+   mais: o que entra nos traços (van, nat, movL = deslocamentos, skL = perícias) }]. Lidas por tracosDe (010) */
+const ataqueNatural = nome => [{ n: nome, dado: '1d4', tipo: 'cinético', attr: 'f' }];
+const linhagem = (tr, nome, tx, efeito = {}) => [nome, '', { tr, tx, ...efeito }];
+const SW_LINHAGENS = {
+  nikto: {
+    lab: 'Linhagem',
+    op: {
+      montanha: linhagem(
+        'Adaptação',
+        "Montanha (Esral'sa)",
+        'Especialização em Percepção pela audição. Vantagem em salvaguardas de CON contra exaustão por frio extremo.',
+        { mais: { van: ['salvaguardas de CON contra exaustão por frio extremo'] } }
+      ),
+      palido: linhagem('Adaptação', "Pálido (Gluss'sa)", 'Prende a respiração por 15 minutos e nada a 9 m.', { mais: { movL: { nado: 9 } } }),
+      verde: linhagem('Adaptação', "Verde (Kadas'sa)", 'Garras que causam 1d4 de dano cinético, escala a 9 m e floresta não é terreno difícil.', {
+        mais: { movL: { escal: 9 }, nat: ataqueNatural('Garras') }
+      }),
+      vermelho: linhagem(
+        'Adaptação',
+        "Vermelho (Kajain'sa)",
+        'Proficiência em Sobrevivência. Vantagem em salvaguardas de CON contra exaustão por calor extremo.',
+        { mais: { skL: ['sobr'], van: ['salvaguardas de CON contra exaustão por calor extremo'] } }
+      ),
+      sul: linhagem('Adaptação', "Do Sul (M'shento'su)", 'Visão no escuro de 18 m.', { dv: 18 })
+    }
+  },
+  theelin: {
+    lab: 'Mutação',
+    op: {
+      cascos: linhagem('Mutação', 'Cascos Firmes (Balanced Hooves)', 'Vantagem em testes e salvaguardas contra ser derrubado.', {
+        mais: { van: ['testes e salvaguardas contra ser derrubado'] }
+      }),
+      escuro: linhagem('Mutação', 'Visão no Escuro (Darkvision)', 'Enxerga no escuro a até 9 m, em tons de cinza.', { dv: 9 }),
+      sentido: linhagem(
+        'Mutação',
+        'Sentido Apurado (Enhanced Senses)',
+        'Escolha audição, visão ou olfato: conta como especialização em Percepção com esse sentido. Só texto: some na mesa quando valer.'
+      ),
+      reflexos: linhagem(
+        'Mutação',
+        'Reflexos Aguçados (Heightened Reflexes)',
+        'Uma vez por descanso curto ou longo, soma 1d4 a um teste, ataque ou salvaguarda de DES, antes de saber o resultado.'
+      ),
+      desarmado: linhagem('Mutação', 'Lutador Desarmado (Unarmed Combatant)', 'Ataques desarmados causam 1d4 de dano cinético e têm acuidade.', {
+        mais: { nat: ataqueNatural('Ataque desarmado') }
+      })
+    }
+  }
+};
 function swRegistraConteudo(catalogo) {
   NOME_DOS_PACOTES.sw5e = 'SW5e (livro básico)';
   for (const [pk, nome] of Object.entries(SW_PACOTES)) NOME_DOS_PACOTES[pk] = 'SW5e (' + nome.toLowerCase() + ')';
@@ -77,7 +127,8 @@ function swRegistraConteudo(catalogo) {
       ...(especie.res && especie.res.length ? { res: especie.res } : {}),
       ...(especie.caBase ? { caBase: especie.caBase } : {}),
       ...(especie.caFixa ? { caFixa: especie.caFixa } : {}),
-      ...(especie.nat ? { nat: especie.nat } : {})
+      ...(especie.nat ? { nat: especie.nat } : {}),
+      ...(SW_LINHAGENS[chave] ? { esc: SW_LINHAGENS[chave] } : {})
     };
   }
   /* talentos: chave 'sw5e_<talento>' em TALENTOS_E_ITENS.T, categoria geral (servem no aumento de atributo e no antecedente) */

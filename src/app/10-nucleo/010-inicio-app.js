@@ -321,6 +321,7 @@ const tracosDe = ficha => {
     x._t ||
     (x._t = {
       ...t,
+      ...(x.mais || {}), // linhagens do SW5e (025)
       dv: Math.max(+t.dv || 0, +x.dv || 0),
       mM: +x.m || 0,
       mag: [...(t.mag || []), ...(x.mag || [])],

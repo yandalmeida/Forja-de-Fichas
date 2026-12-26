@@ -1,5 +1,5 @@
 const modoDaReacao = (f, n) => ((f && f.reaM) || {})[String(n).replace(/ (no ataque|no dano|com espaço.*|sem espaço)$/, '')] || '';
-const REACAO_PERG = /^(Retaliação|Contra-ataque|Sentinela|Ataque Reativo|Matador de Magos)$/;
+const REACAO_PERG = /^(Retaliação|Contra-ataque|Sentinela|Ataque Reativo|Matador de Magos|Revide: .*)$/;
 const reacaoSelecionado = (n, v) =>
   `<select data-ream="${esc(n)}" aria-label="Próximas vezes: ${esc(n)}">` +
   [['', 'Perguntar'], ...(REACAO_PERG.test(n) ? [] : [['s', 'Usar sempre']]), ['n', 'Não oferecer']]

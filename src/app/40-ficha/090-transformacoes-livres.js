@@ -3,7 +3,7 @@ function transformacaoAtiva(f) {
   return (f && f.tfAtiva && (f.tfs || []).find(x => x.id === f.tfAtiva)) || null;
 }
 function movimentoDe(ficha) {
-  const mv = { ...(especieDe(ficha).mov || {}) },
+  const mv = { ...(especieDe(ficha).mov || {}), ...((tracosDe(ficha) || {}).movL || {}) },
     transformacao = transformacaoAtiva(ficha);
   {
     const L = (ficha.tl || []).map(t => (TALENTOS_E_ITENS.T[t.k] || {}).fx || {});

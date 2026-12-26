@@ -5,6 +5,8 @@
 /* quem ataca e se é ataque de oportunidade */
 function completaAtaque(extra) {
   if (extra.ataque && COMBATE.oa && !extra.oa) extra = { ...extra, oa: true };
+  // revide sem o bônus de proficiência (mod/mesa/223): entra uma vez só, mesmo que a rolagem espere e volte
+  if (extra.ataque && COMBATE.pena && !extra.comPena) extra = { ...extra, pen: (+extra.pen || 0) - COMBATE.pena, comPena: 1 };
   if (!extra.ataque || !SESSAO || extra.src !== undefined) return extra;
   const src = MAPA.atkTok || ((extra.eco === undefined && tokenDaFichaAberta()) || {}).id;
   return src ? { ...extra, src } : extra;

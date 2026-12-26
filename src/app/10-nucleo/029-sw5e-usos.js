@@ -98,8 +98,13 @@ function swContadoresDeUso(ficha, contas) {
     if (chave === 'lucky') porNome.set('Pontos de Sorte', { id: 'sw_sorte', n: 'Pontos de Sorte', max: 3, rest: 'longo' });
     else if (talento && !SW_TALENTO_SEM_CONTADOR.test(chave)) le(talento.n, talento.r, nivelTotal);
   }
+  // a linhagem escolhida entra com o nome e o texto dela, no lugar do traço que lista todas
+  const linhagens = SW_LINHAGENS[ficha.especie];
+  const [nomeDaLinhagem, , { tx } = {}] = (linhagens && linhagens.op[ficha.espEsc]) || [];
+  const trocado = linhagens && Object.values(linhagens.op)[0][2].tr;
+  if (tx) le(nomeDaLinhagem.replace(/ \(.*/, ''), tx, nivelTotal);
   ((SW5E.RACAS[ficha.especie] || {}).tr || []).forEach(([nome, texto, aPartirDe]) => {
-    if (!(aPartirDe > nivelTotal) && !/conjura/.test(texto)) le(nome, texto, nivelTotal);
+    if (nome !== trocado && !(aPartirDe > nivelTotal) && !/conjura/.test(texto)) le(nome, texto, nivelTotal);
   });
   return [...porNome.values()];
 }

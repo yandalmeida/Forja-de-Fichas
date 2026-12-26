@@ -573,6 +573,7 @@ function respostaAoErro(token, ajudante) {
   try {
     if (!token || !ajudante || !regraLigada('rea') || !temReacaoLivre(token) || token.membro !== usuarioLogado.id) return;
     const ficha = minhaFicha();
+    if (ficha && ehSw(ficha) && (+ficha.pv.atual || 0) > 0) revidaErroSw(token, ajudante, ficha); // 223
     if (
       !ficha ||
       (+ficha.pv.atual || 0) <= 0 ||
@@ -596,6 +597,7 @@ function respostaAoFerimento(token, q, val) {
     if (!(val > 0) || !q || !q.s || q.c === false || !regraLigada('rea') || !temReacaoLivre(token)) return;
     const A_ = MAPA.toks.get(q.s),
       ficha = minhaFicha();
+    if (A_ && ficha && ehSw(ficha) && (+ficha.pv.atual || 0) > 0) revidaFerimentoSw(token, A_, ficha); // 223
     if (
       !A_ ||
       !ficha ||

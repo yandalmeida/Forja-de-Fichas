@@ -219,7 +219,7 @@ function periciasNaConta(conta, jack) {
   const { ficha, pb, especie, it, ft, m: modificadores, auto, escolhas, invocacoes } = conta;
   const glamour = glamourSobrenatural(conta);
   if (glamour) auto.push('Glamour Sobrenatural: +' + glamour + ' nas perícias de Carisma');
-  const daEspecie = new Set(especie.skHB || []);
+  const daEspecie = new Set([...(especie.skHB || []), ...((tracosDe(ficha) || {}).skL || [])]);
   const dasInvocacoes = periciasDasInvocacoes(ficha, invocacoes);
   const sk = {};
   PERICIAS.forEach(([k, , atributoPadrao]) => {

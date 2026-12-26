@@ -569,7 +569,14 @@ async function pedeSalvaguarda(pedido) {
   return ok;
 }
 /* vantagens que dependem de contra o quê é a salvaguarda */
-const SALVAGUARDA_CONDICAO = { enfeiticado: /enfeiti|encant/, amedrontado: /amedront/, envenenado: /venen/, paralisado: /paralis/ };
+const SALVAGUARDA_CONDICAO = {
+  enfeiticado: /enfeiti|encant/,
+  amedrontado: /amedront/,
+  envenenado: /venen/,
+  paralisado: /paralis/,
+  caido: /derrub|caid/,
+  cego: /cego/
+};
 function ajusteDaSalvaguarda(vantagem, token, objeto) {
   try {
     const dados = objeto.dados,

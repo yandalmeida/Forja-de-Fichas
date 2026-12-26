@@ -272,10 +272,12 @@ Object.assign(act, {
     COMBATE.passe = true;
     COMBATE.livre = true;
     COMBATE.viaReac = true;
+    COMBATE.pena = (oportunidade.mot && +oportunidade.mot.pen) || 0;
     try {
       atacaComAReacao(token, oportunidade, indice);
     } finally {
       COMBATE.oa = COMBATE.passe = COMBATE.livre = COMBATE.viaReac = false;
+      COMBATE.pena = 0;
     }
   },
   monlib() {

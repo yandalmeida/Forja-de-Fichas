@@ -134,4 +134,61 @@ ACOES_DOS_LIVROS.push(
   tecnicaElemental('el_rio', 'Rio de Chama Faminta', 'Ação: parede de fogo, os marcados fazem DES, 5d8 de fogo, metade se passar', 'Mestre Elemental')
 );
 
+/* ---- ataques a mais que a maestria dá (sem contador: "Ações da subclasse e da espécie") ---- */
+const golpeDaMaestria = (id, n, chave, dica) => ({ id, n, dica, quando: ficha => temEscolhaSw(ficha, chave) });
+ACOES_DOS_LIVROS.push(
+  golpeDaMaestria(
+    'mg_grande',
+    'Golpe da Arma Grande',
+    'great_weapon_mastery',
+    'Ação bônus, depois de um crítico ou de derrubar alguém a 0 PV: um ataque corpo a corpo'
+  ),
+  golpeDaMaestria(
+    'mg_tiro',
+    'Tiro extra',
+    'snapshot_mastery',
+    'Ação bônus: um tiro de blaster a até 9 m, sem a proficiência; tire-a também do primeiro ataque'
+  ),
+  golpeDaMaestria('mg_duas', 'Golpe extra: Duas Armas', 'dual_wield_mastery', '1×/turno, junto do ataque da ação bônus: mais um golpe sem a proficiência'),
+  golpeDaMaestria(
+    'mg_separavel',
+    'Golpe extra: Armas Separáveis',
+    'split_mastery',
+    '1×/turno, junto do ataque da ação bônus: mais um golpe sem a proficiência'
+  ),
+  golpeDaMaestria(
+    'mg_briga',
+    'Golpe extra: Briga',
+    'brawler_mastery',
+    '1×/turno, depois de acertar desarmado ou com arma de uma mão: um ataque desarmado sem a proficiência'
+  ),
+  golpeDaMaestria('mg_arremesso', 'Arremesso extra', 'throwing_mastery', '1×/turno: um arremesso sem a proficiência'),
+  golpeDaMaestria(
+    'mg_fixa',
+    'Ataque da arma fixa',
+    'secured_mastery',
+    '1×/turno, depois de errar com outra arma: um ataque com a arma fixa, sem a proficiência'
+  ),
+  golpeDaMaestria('mg_duelo', 'Golpe extra: Duelista', 'duelist_mastery', 'Reação: mais um golpe sem a proficiência; tire-a também do primeiro ataque'),
+  golpeDaMaestria(
+    'mg_antecipa',
+    'Golpe antecipado',
+    'counterstrike_mastery',
+    'Reação, quando você for o alvo: ataca antes, sem a proficiência; se acertar, o próximo ataque dele tem desvantagem'
+  ),
+  golpeDaMaestria('mg_horda', 'Quebra-Hordas', 'hab:Quebra-Hordas', '1×/turno: a mesma arma ataca outra criatura a 1,5 m do primeiro alvo')
+);
+
+/* as que são uma pergunta da mesa, para a lista "Reações no combate automático" (reacoesPossiveis, 10-nucleo/080) */
+const REVIDES_SW = [
+  ['equilibrium_mastery', 'Equilíbrio'],
+  ['berserk_mastery', 'Berserker'],
+  ['formation_mastery', 'Formação'],
+  ['onslaught_mastery', 'Investida'],
+  ['snapshot_mastery', 'Tiro Rápido'],
+  ['disruption_mastery', 'Interrupção'],
+  ['hab:Matador de Gigantes', 'Matador de Gigantes']
+];
+const revidesDoSw5e = ficha => REVIDES_SW.filter(([chave]) => temEscolhaSw(ficha, chave)).map(([, nome]) => 'Revide: ' + nome);
+
 /* exported danosDoSw5e, reacoesDoSw5e, vantagemDoSw5eNaSalvaguarda, calmoEControlado, caDoSw5e */

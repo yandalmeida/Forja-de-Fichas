@@ -253,6 +253,16 @@ function gruposDeDentroSw(listas) {
     )
   );
   grupo(
+    'interrupcao',
+    'Poderes que a Maestria de Interrupção vigia',
+    daOpcao('disruption_mastery'),
+    1,
+    opcaoTexto(
+      ['interrompe_forca', 'Poderes da Força', 'Quem conjurar um deles a até 9 m provoca um ataque de oportunidade seu.'],
+      ['interrompe_tec', 'Poderes de tecnologia', 'Quem conjurar um deles a até 9 m provoca um ataque de oportunidade seu.']
+    )
+  );
+  grupo(
     'canalizar',
     'Canalizar a Força: primeiro efeito',
     daClasseSw('sw_guardiao', '', 1),
@@ -697,6 +707,9 @@ function gruposDeDentroSw(listas) {
     ['xexto', 'Destro', 1, opcaoPericia('acro', 'reli', 'pres')],
     ['zeltron', 'Carismático', 1, opcaoPericia('enga', 'pers')]
   ];
+  // "mais um idioma à escolha" no traço Idiomas
+  for (const [especie, { tr }] of Object.entries(SW5E.RACAS))
+    if (tr.some(([nome, texto]) => nome === 'Idiomas' && /um idioma à escolha/.test(texto))) porEspecie.push([especie, 'Idioma', 1, opcaoIdioma()]);
   porEspecie.forEach(([especie, traco, n, opcoes], i) => {
     const daMesma = porEspecie.slice(0, i).filter(linha => linha[0] === especie).length;
     if (SW5E.RACAS[especie]) grupo('esp_' + especie + '_' + daMesma, traco + ' (' + SW5E.RACAS[especie].n + ')', daEspecieSw(especie), n, opcoes);

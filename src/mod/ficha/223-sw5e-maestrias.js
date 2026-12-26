@@ -82,6 +82,42 @@ Object.assign(PASSOS_DOS_LIVROS, {
   el_rio: tecnicaComSalvaguarda(45, () => ({ at: 'des', nome: 'Rio de Chama Faminta', dano: metadeDe('5d8', 'fogo') }))
 });
 
+/* ---- ataques a mais ----
+   serve: que armas entram · pena: sem a proficiência · umaPorTurno: marca o turno, como as oportunidades de dano (10-nucleo/080) */
+const daPropriedade = p => arma => swPropriedadesDaArma(arma).tem.has(p);
+const doBlaster = arma => (swArmaDoCatalogo(arma) || {}).grupo === 'blaster';
+const corpoACorpo = arma => arma.flag !== 'r';
+const desarmada = arma => corpoACorpo(arma) && !swArmaDoCatalogo(arma);
+function golpeSw(eco, id, rotulo, { serve = corpoACorpo, metros = 3, pena = true, umaPorTurno = false, mais } = {}) {
+  return {
+    eco,
+    mesa: true,
+    impede: ({ eu }) => umMarcado(metros)({ eu }) || (umaPorTurno && situacaoUsou(eu, id) ? 'já usado neste turno.' : ''),
+    escolhas: ({ ficha }) =>
+      (ficha.armas || []).map((arma, i) => [String(i), arma.nome || 'Arma', arma]).filter(([, , arma]) => arma.ativa !== false && serve(arma)),
+    faz(situacao) {
+      const { eu, contas } = situacao;
+      if (umaPorTurno) situacaoMarca(eu, id);
+      golpeComArma(situacao, rotulo, { ...(pena ? { pen: -contas.pb } : {}), ...(mais ? mais(eu) : {}) });
+    }
+  };
+}
+const umPorTurno = { umaPorTurno: true };
+Object.assign(PASSOS_DOS_LIVROS, {
+  mg_grande: golpeSw('bo', 'mg_grande', 'Arma Grande', { pena: false }),
+  mg_tiro: golpeSw('bo', 'mg_tiro', 'Tiro Rápido', { serve: doBlaster, metros: 9 }),
+  mg_duas: golpeSw('', 'mg_duas', 'Duas Armas', umPorTurno),
+  mg_separavel: golpeSw('', 'mg_separavel', 'Armas Separáveis', umPorTurno),
+  mg_briga: golpeSw('', 'mg_briga', 'Briga', { ...umPorTurno, serve: desarmada, metros: 1.5 }),
+  mg_arremesso: golpeSw('', 'mg_arremesso', 'Arremesso', { ...umPorTurno, serve: daPropriedade('thr'), metros: 36 }),
+  mg_fixa: golpeSw('', 'mg_fixa', 'Arma fixa', { ...umPorTurno, serve: daPropriedade('fix'), metros: 180 }),
+  mg_duelo: golpeSw('re', 'mg_duelo', 'Duelista'),
+  mg_antecipa: golpeSw('re', 'mg_antecipa', 'Contra-ataque', {
+    mais: eu => ({ efn: 'Contra-ataque', ef: { src: eu.id, aa: -1, atk: 1, n: 1, q: 'fim', anc: 'alvo' } })
+  }),
+  mg_horda: golpeSw('', 'mg_horda', 'Quebra-Hordas', { ...umPorTurno, pena: false, serve: () => true, metros: 180 })
+});
+
 /* Maestria de Defesa: com armadura média ou pesada, tira a proficiência do dano de armas (danoQuePassa, mod/mesa/131) */
 function reducaoDaMaestria(ficha, contas, tipo) {
   const armadura = (ARMADURAS[ficha.armadura] || [])[2];
@@ -93,25 +129,32 @@ function reducaoDaMaestria(ficha, contas, tipo) {
 /* o que a mesa e a ficha fazem sozinhas com cada escolha; quem não está aqui é "Só texto" */
 const TROCA_NO_ATAQUE = 'botão no ataque: tira a proficiência do acerto e soma no dano';
 const NO_COMBATE_SW = {
-  berserk_mastery: 'vantagem na salvaguarda contra ficar amedrontado',
+  'hab:Matador de Gigantes': 'reação contra quem é Grande ou maior',
+  'hab:Quebra-Hordas': 'botão do segundo ataque',
+  secured_mastery: 'botão do ataque com a arma fixa',
+  brawler_mastery: 'botão do golpe extra',
+  dual_wield_mastery: 'botão do golpe extra',
+  counterstrike_mastery: 'botão do golpe antecipado, que dá desvantagem ao agressor',
+  disruption_mastery: 'reação contra quem conjura a até 9 m',
+  berserk_mastery: 'vantagem na salvaguarda contra ficar amedrontado e revide em quem o ferir de perto',
   covert_mastery: 'pergunta o dano extra ao acertar com vantagem',
   defense_mastery: 'reduz o dano cinético e de energia que você sofre',
-  duelist_mastery: 'reação: soma a proficiência na CA',
-  equilibrium_mastery: 'reação: faz o ataque errar pela proficiência',
-  formation_mastery: 'reação: protege um aliado a 1,5 m',
+  duelist_mastery: 'reações: soma a proficiência na CA ou dá um golpe extra',
+  equilibrium_mastery: 'reações: faz o ataque errar pela proficiência ou revida quem errou',
+  formation_mastery: 'reações: protege um aliado a 1,5 m ou ataca quem o errou',
   formfighting_mastery: 'abre a escolha das formas',
-  great_weapon_mastery: TROCA_NO_ATAQUE,
+  great_weapon_mastery: 'botão do golpe da ação bônus e ' + TROCA_NO_ATAQUE,
   guerrilla_mastery: 'pergunta o dano extra quando há um aliado colado no alvo',
   gunning_mastery: 'a FOR exigida pelas armas cai um degrau',
   mounted_mastery: 'pergunta o dano extra ao acertar',
-  onslaught_mastery: 'pergunta o dano extra ao acertar',
+  onslaught_mastery: 'ataque de oportunidade em quem cai ou se levanta ao lado, e pergunta o dano extra ao acertar',
   sentinel_mastery: 'ataque de oportunidade mesmo contra quem Desengaja',
   sharpshooter_mastery: 'longo alcance sem desvantagem, cobertura menor e ' + TROCA_NO_ATAQUE,
   shield_mastery: 'escudo nas salvaguardas de DES e reação que reduz o dano',
-  snapshot_mastery: 'a até 9 m, cobertura menor',
-  split_mastery: TROCA_NO_ATAQUE,
+  snapshot_mastery: 'reação contra quem chega a 9 m, botão do tiro extra e cobertura menor de perto',
+  split_mastery: 'botão do golpe extra e ' + TROCA_NO_ATAQUE,
   superiority_mastery: 'abre as manobras e soma os dados nos Recursos',
-  throwing_mastery: 'arremesso no longo alcance sem desvantagem',
+  throwing_mastery: 'botão do arremesso extra e longo alcance sem desvantagem',
   twin_blade_mastery: TROCA_NO_ATAQUE,
   versatile_mastery: TROCA_NO_ATAQUE,
   bendu: 'soma SAB e CAR nos pontos de Força',

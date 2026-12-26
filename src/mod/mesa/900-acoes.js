@@ -272,6 +272,7 @@ function levantaDoChao(token) {
   salvaDadosDoToken(token, { cond: semCaido((token.dados || {}).cond), efs: efeitos.length ? efeitos : undefined });
   gravaEconomia(token, { mv: usado + custo });
   desenhaIniciativa();
+  quedaReageSw([token.id], true); // 223
 }
 /* botões do painel de turno (ecoac): o que cada um faz; os que não estão aqui são de movimento */
 const ACOES_DO_TURNO = {
