@@ -34,7 +34,7 @@ with sync_playwright() as p:
         ok(f'Tomo: "{q}" (característica) acha o verbete {id_}',any(x==id_ or x.startswith(id_) for x in r),r)
     r=json.loads(g.evaluate("()=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo('grappled','24')||[]).slice(0,3).map(e=>[e.c,e.n])))"))
     ok('Tomo: "grappled" acha a condição Agarrado',any(x[1].startswith('Agarrad') for x in r),r)
-    for q,ida,ed in [('zariel tiefling','tiefling_zariel','14'),('mark of shadow','marca_sombra','14'),('ixalan vampire','vampiro_ixalan','14'),('wildhunt shifter','transmorfo24_caca','24')]:
+    for q,ida,ed in [('zariel tiefling','tiefling_zariel','14'),('mark of shadow','marca_sombra','14'),('ixalan vampire','vampiro_ixalan','14'),('wildhunt shifter','transmorfo24_caca','24'),('shadowmoor faerie','fada_umbramoor','24'),('lorwyn changeling','metamorfo_lorwyn','24')]:
         r=tomo(q,ed);ok(f'Tomo: raça "{q}" acha {ida}',bool(r) and r[0][1]==ida,r)
     r=tomo('wizard');ok('Tomo: mostra o nome em inglês sem os apelidos',bool(r) and r[0][2].split(' / ')[0]=='Wizard',r)
     ok('Tomo: a busca em português continua igual',(tomo('mago') or [[0,0]])[0][1]=='mago',tomo('mago'))
@@ -74,6 +74,9 @@ with sync_playwright() as p:
     ok('Magias da ficha: "fireball" deixa só a Bola de Fogo','fireball:1' in vis and 'magic missile:0' in vis,vis)
     E("filtroDeMagias.q='';magiaFiltra()")
     ok('Magias da ficha: o nome em inglês aparece embaixo','Fireball' in E("[...document.querySelectorAll('#v-ficha .wp .fen')].map(x=>x.textContent).join('|')"))
+    E("fichas.fX.itens=[{k:'corda',n:'Corda',q:1}];abaDaFicha='inv';desenhaFicha()");W(700)
+    g.locator('#v-ficha .rs').first.screenshot(path=os.path.join(AQUI,'saida','busca_ingles_inventario.png'))
+    ok('Inventário: o nome em inglês aparece embaixo do item','Rope' in E("[...document.querySelectorAll('#v-ficha .rs .fen')].map(x=>x.textContent).join('|')"),E("[...document.querySelectorAll('#v-ficha .rs .fen')].map(x=>x.textContent).join('|')"))
     ok('Catálogo de itens: a opção leva o nome em inglês',E("(()=>{const d=document.createElement('select');d.innerHTML=opcoesDoCatalogoHTML(fichaAberta());return [...d.options].some(o=>/healing/i.test(o.dataset.en||''))})()"))
     # ---------- tokens genéricos da mesa ----------
     # ---------- Holocron (SW5e): o nome original em inglês ----------

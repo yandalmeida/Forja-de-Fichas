@@ -299,7 +299,7 @@ function cartaoDaLojaHTML(x) {
   return (
     `<div class="lj-it" data-rar="${esc(x.rar || '')}"><div class="lj-ic" aria-hidden="true">${x.ic}</div>` +
     `<div><b>${esc(x.n)}</b>` +
-    (x.en ? ` <i class="mute" style="font-size:12.5px">${esc(x.en.split(' / ')[0])}</i>` : '') +
+    nomeEmInglesNoInventario(x.en, x.n) + // mesmo jeito das magias e do inventário: embaixo do nome
     `${x.r ? `<small>${esc(x.r)}</small>` : ''}` +
     `<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}` +
     (x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : '') +

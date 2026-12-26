@@ -37,3 +37,10 @@ Magias da ficha, Holocron e raças (26/12, conta 2):
   talentos, poderes, opções de combate e equipamento, quando é diferente do português. O verbete mostra o `en` embaixo do título (`.hc-en`).
 - Raças conferidas em 25/12: `ESPECIES_SO_DA_BUSCA` (mod/ingles/020), só para a busca, para não mudar o leitor de PDF (versões de 2024 com o
   mesmo nome em inglês e variantes como "half-elf" roubariam o nome da principal na tabela do PDF).
+
+Inventário, loja, Warcraft e Lorwyn (26/12, conta 2):
+- Inventário e loja: `nomeEmInglesNoInventario(ingles, nome)` (10-nucleo/050) põe o nome em inglês embaixo de itens, armaduras e armas, no mesmo
+  visual das magias; a loja passou a usar o mesmo.
+- Lorwyn (Lorwyn: First Light): Faerie (Lorwyn e Shadowmoor) e Lorwyn Changeling em `ESPECIES_SO_DA_BUSCA`; Boggart, Flamekin e Rimekin já têm o mesmo nome.
+- Warcraft: só os traços que são habilidades raciais conhecidas do jogo (War Stomp, Shadowmeld, Will of the Forsaken, Darkflight...). O PDF do livro
+  (164 MB no Drive) não abre pelo conector; os outros traços (Vigor Amani, Cura Troll, Frenesi Sangrento, Asas Planadoras...) esperam o texto do livro.
