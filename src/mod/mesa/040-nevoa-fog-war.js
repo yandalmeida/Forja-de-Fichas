@@ -1177,6 +1177,7 @@ function mapaFoca(token) {
   MAPA.vw.x = w / 2 - token.x * MAPA.vw.z;
   MAPA.vw.y = h / 2 - token.y * MAPA.vw.z;
   MAPA.vw.ok = true;
+  anotaTamanhoDaVista();
   aplicaVista();
 }
 /* faixa do desfazer: diz o que volta, guarda o refazer até a próxima mudança e abre o histórico do mestre */

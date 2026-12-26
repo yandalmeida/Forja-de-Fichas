@@ -917,6 +917,7 @@ function enquadraMapa() {
   if (!r.width || !r.height) return;
   const z = Math.min(r.width / larguraDoMapa(), r.height / alturaDoMapa());
   MAPA.vw = { x: (r.width - larguraDoMapa() * z) / 2, y: (r.height - alturaDoMapa() * z) / 2, z, ok: true };
+  anotaTamanhoDaVista();
   aplicaVista();
 }
 function zoomNoPonto(f, cx, cy) {

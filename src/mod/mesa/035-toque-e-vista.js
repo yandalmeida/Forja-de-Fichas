@@ -94,14 +94,19 @@ function ajustaVistaDeEntrada() {
   mapaFoca(meuTokenNaCena());
   if (MAPA.entrada) MAPA.entrada.vista = { ...MAPA.vw };
 }
+/* Quem centraliza a vista (mapaFoca, enquadraMapa) já usou o tamanho de agora: sem anotar, a correção abaixo somaria o giro outra vez */
+function anotaTamanhoDaVista() {
+  const mapa = $('#mapa');
+  if (mapa && mapa.offsetWidth) MAPA.tamanhoDaVista = { w: mapa.offsetWidth, h: mapa.offsetHeight };
+}
 /* Girar o celular, abrir a ficha ao lado ou mudar o tamanho da janela: o que estava no centro continua no centro. Quem via o mapa inteiro
    segue vendo inteiro, e o personagem de quem joga não sai da vista */
 function vistaAcompanhaTamanho() {
   const mapa = $('#mapa');
   if (!mapa || !mapa.offsetWidth) return;
-  const agora = { w: mapa.offsetWidth, h: mapa.offsetHeight };
   const antes = MAPA.tamanhoDaVista;
-  MAPA.tamanhoDaVista = agora;
+  anotaTamanhoDaVista();
+  const agora = MAPA.tamanhoDaVista;
   if (!MAPA.vw.ok) {
     enquadraNoComeco();
     return;
