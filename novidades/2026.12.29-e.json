@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Raças conferidas com os livros",
+ "novo": [
+  "Raças de atributo livre (Dhampir, Sangue de Bruxo, Renascido e outras) agora também aceitam +2 em um atributo e +1 em outro, além de +1 em três.",
+  "Kobold de 2014: Táticas de Matilha dá vantagem sozinha na mesa, e há o botão Rastejar."
+ ],
+ "melhor": [
+  "Raças que têm uma versão em 2014 e outra em 2024 agora mostram a versão certa em cada ficha: Tabaxi, Goblin, Hobgoblin, Kobold, Aarakocra, Eladrin, Duergar, Yuan-ti e outras."
+ ],
+ "corrigido": [
+  "Orc de Volo não perde mais 2 de Inteligência e escolhe duas perícias; Kobold não perde mais 2 de Força.",
+  "Deslocamentos e perícias que faltavam em várias raças, como o voo do Aarakocra e a natação do Povo Lagarto."
+ ]
+}
