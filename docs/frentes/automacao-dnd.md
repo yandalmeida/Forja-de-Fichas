@@ -312,3 +312,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   dano (danoNoToken e mpdano) e `viraFase` troca PV, CA, tamanho, ações e usos. `efeito.fch` = ferida que uma cura fecha. Criador e editor em `mod/oficina/085`: os números (vida, dados,
   CD) são sugestão do site. Têm fases: Aku'mai, Alzzin, Tortheldrin, Doan, Ashbury, Whitemane e Illidan (manual). Teste: `testes/chefes.py`.
   À mão: Whitemane reerguer o Mograine, a imunidade da bolha do Doan até o turno dele, queimar por chão ou aura, engolir. Token que já estava no mapa antes não ganha fases: ponha de novo.
+- **Condições dos monstros (conta 4, 25/12 à noite):** `mod/mesa/161` lê o texto da ação (`leAcaoDoMonstro`) e devolve o molde de `poeEfeito`: 240 ações do bestiário com condição, fuga,
+  prazo, repetição, segunda falha, empurrão, deslocamento, reações, exaustão e dano por turno. Vale para monstro da Oficina escrito igual ("Falha: ..., e o alvo fica com a condição Caído").
+  Entra no ataque (`condicoesNoAtaque`) e no pedido de salvaguarda (`condicoesNaSalvaguarda`). `contE` (chefes) tem prioridade. Novo no molde: `tmx` (tamanho máximo), `exa`, `mais` em
+  cadeia (`rot`); em `rep`: `falhaRep`, `falhaDur`. O que depende da cena (engolir, possuir, grudar) volta em `confere` e vira aviso. Investida: só com o movimento contado no combate.
+  À mão: o dano extra da investida (o aviso lembra), "falha por 5 ou mais", auras (traços). Teste: `testes/condicoes_dos_monstros.py`.

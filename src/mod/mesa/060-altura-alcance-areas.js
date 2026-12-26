@@ -713,7 +713,18 @@ const imuneCondicao = (token, k) => {
   );
 };
 /* aplica num token que eu controlo */
+/* um molde pode trazer outro em `mais` (outra duração, empurrão, caído); tmx: só em quem é desse tamanho ou menor (mod/mesa/161) */
 function poeEfeito(token, conds, de, molde) {
+  const postas = grandeDemais(token, molde) ? [] : poeUmEfeito(token, conds, de, molde);
+  if (!molde || !molde.mais) return postas;
+  const { rot = ' (começo)', ...outro } = molde.mais;
+  return [...postas, ...poeEfeito(MAPA.toks.get(token.id) || token, outro.cond || [], de + rot, outro)];
+}
+function poeUmEfeito(token, conds, de, molde) {
+  if (molde && molde.exa) {
+    ganhaExaustao(token, +molde.exa); // mod/mesa/161
+    return [];
+  }
   if (molde && molde.aux) {
     auxilioNoToken(token, +molde.aux); // magia Auxílio (40-ficha/196)
     return [];
@@ -759,7 +770,6 @@ function poeEfeito(token, conds, de, molde) {
     }
   }
   if (add.length || pat.efs) salvaDadosDoToken(token, pat);
-  if (molde && molde.mais) add.push(...poeEfeito(MAPA.toks.get(token.id) || token, molde.mais.cond || [], de + ' (começo)', molde.mais));
   return add;
 }
 /* tira efeitos por id, junto com as condições que só eles davam */

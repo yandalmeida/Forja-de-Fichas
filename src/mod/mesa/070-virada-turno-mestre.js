@@ -90,7 +90,7 @@ function efeitoSalvaguardaResolve() {
             const k = efeito.rep.falha;
             salvaDadosDoToken(token, {
               cond: [...new Set([...((token.dados || {}).cond || []).filter(z => !(efeito.cond || []).includes(z)), k])],
-              efs: efeitosDoToken(token).map(x => (x.id === efeito.id ? { ...x, cond: [k], rep: undefined } : x))
+              efs: efeitosDoToken(token).map(x => (x.id === efeito.id ? segundaFalha(x, k, token) : x))
             });
             avisaNaMesa('❌ ' + nome + ' falhou (' + resposta.dados.t + ') e ficou ' + nomeDaCondicao(k) + '.');
           } else {
@@ -1075,3 +1075,14 @@ const combateExtraHTML = () =>
         .map(o => oportunidadeCard(o))
         .join('') + leHTML()
     : '';
+
+/* falhou de novo na salvaguarda repetida: a condição piora. rep.falhaRep: continua podendo repetir · rep.falhaDur: rodadas que dura */
+function segundaFalha(efeito, condicao, token) {
+  const { at, cd, falhaRep, falhaDur } = efeito.rep;
+  return {
+    ...efeito,
+    cond: [condicao],
+    rep: falhaRep ? { at, cd, q: 'fim' } : undefined,
+    ...(falhaDur ? { rest: falhaDur, q: 'ini', anc: token.id } : falhaRep ? {} : { livre: 1 })
+  };
+}

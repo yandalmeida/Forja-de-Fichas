@@ -207,7 +207,11 @@ Object.assign(act, {
     const volta = tokenDoMonstro(monstro.id) ? COMBATE.volta : null;
     // dano no começo de cada turno de quem falha (e, em contOk, também de quem passa)
     const ferida = efeitoContinuo(acao, (tokenDoMonstro(monstro.id) || {}).id, acao.sv, acao.cd);
-    const continuo = ferida ? { cond: condicoesDoContinuo(acao), ef: ferida, ...(acao.contOk ? { efOk: ferida } : {}) } : {};
+    const continuo = ferida
+      ? { cond: condicoesDoContinuo(acao), ef: ferida, ...(acao.contOk ? { efOk: ferida } : {}) }
+      : SESSAO
+        ? condicoesNaSalvaguarda(acao, (tokenDoMonstro(monstro.id) || {}).id) // mod/mesa/161
+        : {};
     const ar = areaMarcaSozinha() ? areaDe(acao.t, acao.n) : null;
     if (
       ar &&
@@ -271,6 +275,7 @@ Object.assign(act, {
       tipo: x.td || '',
       crit: 20,
       ...continuoDoAtaque(x, MAPA.atkTok), // 50-oficina/085
+      ...(SESSAO ? condicoesNoAtaque(x, MAPA.atkTok) : {}), // mod/mesa/161
       after: dn ? { label: 'Dano · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), expr: dn, partes: monstroPartes(h, x) } : null
     });
   },
