@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-26",
+ "titulo": "SW5e: contadores e maestrias no combate",
+ "novo": [
+  "Contadores de uso de todas as classes do SW5e: Retomar o Fôlego, Surto de Ação, Canalizar a Força, Aptidão Potente, Indomável e os dos arquétipos, talentos e espécies.",
+  "Maestrias de combate funcionam na mesa: botões no ataque, reações, dano extra, cobertura e salvaguardas.",
+  "Presa do Caçador, Armadura Personalizada, técnicas elementais do monge, Causar Dano e Prestar Auxílio também."
+ ],
+ "melhor": [
+  "Ao escolher, a janela diz o que o combate faz sozinho e o que é só texto."
+ ],
+ "corrigido": [
+  "Resistências a dano cinético, de íon e sônico escritas nas espécies e habilidades agora valem na mesa."
+ ]
+}

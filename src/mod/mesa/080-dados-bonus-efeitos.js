@@ -54,6 +54,7 @@ function cobertura(atacante, alvo, soPar) {
 function vantagemPeloAlcance(conta, atacante, alvo, alc, pt) {
   if (!atacante || !alc || !regraLigada('alc')) return;
   const ficha = infoDoToken(atacante).f,
+    maestria = k => !!ficha && temEscolhaSw(ficha, k), // SW5e (40-ficha/223)
     elite = temTalento(ficha, ['atirador', 'atirador14']),
     besta = temTalento(ficha, ['besteiro', 'besta14']);
   const distancia = alvo ? metrosEntre(atacante, alvo) : 0,
@@ -76,7 +77,8 @@ function vantagemPeloAlcance(conta, atacante, alvo, alc, pt) {
     }
     if (alvo && alcance && !pt) {
       if (distancia > alcance[1] + 0.01) conta.av = 'fora do alcance (' + textoEmMetros(distancia) + ' de ' + textoEmMetros(alcance[1]) + ')';
-      else if (distancia > alcance[0] + 0.01 && !elite) conta.d.push('longo alcance');
+      else if (distancia > alcance[0] + 0.01 && !elite && !maestria(alc.t === 'dist' ? 'sharpshooter_mastery' : 'throwing_mastery'))
+        conta.d.push('longo alcance');
     }
   } else if (alvo && !pt && distancia > alc.n + 0.01)
     conta.av = 'fora do alcance corpo a corpo (' + textoEmMetros(distancia) + ' de ' + textoEmMetros(alc.n) + ')';
@@ -89,7 +91,8 @@ function vantagemPeloAlcance(conta, atacante, alvo, alc, pt) {
       !(temTalento(ficha, ['atirador14', 'atirador']) || (alc.mag && temTalento(ficha, ['atiradormagico', 'atiradormagico14']))) &&
       (longe || k === 5 || quadradosEntre(atacante, alvo) > 1)
     )
-      conta.cob = k;
+      // Maestrias do SW5e: um degrau a menos de cobertura, de longe (Atirador de Elite) ou de perto (Tiro Rápido)
+      conta.cob = longe && maestria(distancia > 9.01 ? 'sharpshooter_mastery' : 'snapshot_mastery') ? (k === 5 ? 2 : 0) : k;
   }
 }
 

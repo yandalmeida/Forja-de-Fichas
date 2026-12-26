@@ -345,7 +345,7 @@ function quemTemOportunidade(token, x0, y0, x1, y1, alturaAntes) {
     if (
       inimigo.id === token.id ||
       !opostos(inimigo, token) ||
-      (des && !temTalento(infoDoToken(inimigo).f, ['sentinela', 'sentinela14'])) ||
+      (des && !temTalento(infoDoToken(inimigo).f, ['sentinela', 'sentinela14']) && !maestriaDeSentinela(inimigo)) ||
       fe.includes(inimigo.id) ||
       !economiaLigada(inimigo) ||
       economiaDe(inimigo).re ||
@@ -1089,4 +1089,9 @@ function segundaFalha(efeito, condicao, token) {
     rep: falhaRep ? { at, cd, q: 'fim' } : undefined,
     ...(falhaDur ? { rest: falhaDur, q: 'ini', anc: token.id } : falhaRep ? {} : { livre: 1 })
   };
+}
+/* Maestria de Sentinela (SW5e): ataca de oportunidade mesmo quem usou Desengajar */
+function maestriaDeSentinela(token) {
+  const { f: ficha } = infoDoToken(token);
+  return !!ficha && temEscolhaSw(ficha, 'sentinel_mastery');
 }

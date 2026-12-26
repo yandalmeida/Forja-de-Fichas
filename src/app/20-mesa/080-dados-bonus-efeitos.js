@@ -169,6 +169,8 @@ function opcoesDeFeitico(ficha) {
       }
     }
   });
+  // SW5e: das habilidades "escolhe uma", só a escolhida vale (Presa do Caçador, Armadura Personalizada)
+  if (ehSw(ficha)) lista.splice(0, lista.length, ...lista.filter(x => !swAlternativaNaoEscolhida(ficha, x.n)));
   (ficha.feats || []).forEach(z => {
     if (z && z.n && caracteristicaVale(ficha, z))
       lista.push({ n: z.n, t: String(z.t || ''), c: /^[cs]:/.test(z.g || '') ? z.g.slice(2) : '', l: nivelParaCaracteristica(ficha, z) });
@@ -332,6 +334,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
       ...reacoesDosFas(ficha, contas, ataque, dano, tipo),
       ...reacoesDoPrestigio(ficha, contas, ataque, dano, tipo)
     ); // 40-ficha/215 a 217
+  if (typeof reacoesDoSw5e === 'function') O.push(...reacoesDoSw5e(ficha, contas, ataque, dano)); // maestrias do SW5e (40-ficha/223)
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
   if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, ataque)); // Pedra e Tempestade do golias (40-ficha/199)
   if (typeof reacoesDasSubclasses14A === 'function') O.push(...reacoesDasSubclasses14A(ficha, contas, token, dano, tipo, ataque)); // 40-ficha/202

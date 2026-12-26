@@ -217,6 +217,17 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
     `res` vira resistência (`defesasDasEscolhas`); `impede` diz por que não dá para escolher; `familia` impede repetir entre grupos; `repete` deixa pegar de novo.
   - Poder de fora da classe: `aExtra` (não conta nos conhecidos) e `paga`: `uso` (uma vez por descanso longo), `forca`/`tec` (pontos do outro tipo), `foco` (pontos de foco).
   - Entraram junto: Pontos de Foco do monge e Fúria do berserker (usos, dano e resistências pela tabela do sw5e.com), Especialização de operativo, erudito e batedor, atributo do Resiliente.
-  - Falta: contador dos outros usos de classe (Retomar o Fôlego, Surto de Ação, Canalizar a Força, Aptidão Potente, Indomável, Escudo da Força...); linhagens e mutações de espécie
-    (Nikto, Theelin); as alternativas escritas (Presa do Caçador, Armadura Personalizada, Adepto Elemental, Afinidade Ashla e Bogan, Adepto de Poderes) ficam anotadas, sem efeito automático.
+  - Falta: linhagens e mutações de espécie (Nikto, Theelin).
   - Teste: `testes/sw5e_escolhas.py`.
+- **Contadores de uso ✅ (26/12, conta 5).** `10-nucleo/029-sw5e-usos.js` lê do texto da habilidade ("2 usos (+1 no 5º, 9º...) por descanso longo") e cria o contador nos Recursos.
+  - Vale para classe, arquétipo, opção escolhida, talento e espécie. Conteúdo novo ganha o seu se a frase seguir esse formato. O nome do contador é o da habilidade: as reações da mesa o acham por ele.
+  - `SW_CONTADORES_FEITOS`: os que não saem do texto. Fôlego, Surto e Aptidão Potente usam os ids do D&D (`folego`, `surto`, `insp`) e por isso já curam, liberam a ação e dão o dado ao aliado.
+  - Ficam de fora (`SW_SEM_CONTADOR` ou frase com "tabela"/"coluna"): usos por criatura ou por efeito (Análise Crítica, Criação de Totens, Presença Sutil) e os da tabela do engenheiro (Droide, Estrutura Portátil).
+- **Maestrias e escolhas no combate ✅ (26/12, conta 5).** Contas em `40-ficha/223-sw5e-maestrias.js`, botões e a lista do que é automático em `mod/ficha/223` (`NO_COMBATE_SW`).
+  - 21 das 32 maestrias fazem algo sozinhas, às vezes só uma parte do texto. A janela de escolha diz "No combate: ..." ou "Só texto".
+  - Também: Matador de Colossos, Escapar da Horda, Vontade de Aço, Evasão e Esquiva Sobrenatural (só a escolhida vale), Armadura Personalizada, seis técnicas elementais, Adepto de Poderes,
+    Causar Dano e Prestar Auxílio, Escudo da Força, Deflexão, Calmo e Controlado, Segundo Coração e parecidos.
+  - A mesa agora entende cinético, íon e sônico no texto das defesas (`TIPOS_DE_DANO_NO_TEXTO`).
+  - Falta: revides e ataques extras das maestrias (Berserker, Contra-ataque, Duas Armas...), Quebra-Hordas, Matador de Gigantes, Defesa contra Ataques Múltiplos, Ashla e Bogan, Golpe Duplo do sentinela,
+    CD própria de explosivos e venenos.
+  - Teste: `testes/sw5e_maestrias.py`.

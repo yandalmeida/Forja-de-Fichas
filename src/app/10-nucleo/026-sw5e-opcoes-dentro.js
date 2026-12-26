@@ -253,6 +253,16 @@ function gruposDeDentroSw(listas) {
     )
   );
   grupo(
+    'canalizar',
+    'Canalizar a Força: primeiro efeito',
+    daClasseSw('sw_guardiao', '', 1),
+    1,
+    opcaoTexto(
+      ['hab:Causar Dano', 'Causar Dano', 'Ação: inimigo a até 18 m faz CON; sofre dano necrótico igual ao nível de guardião + CAR, metade se passar.'],
+      ['hab:Prestar Auxílio', 'Prestar Auxílio', 'Ação bônus: quem você tocar recupera PV iguais ao nível de guardião + SAB.']
+    )
+  );
+  grupo(
     'afinidade',
     'Afinidade com a Força',
     daClasseSw('sw_consular', '', 3),

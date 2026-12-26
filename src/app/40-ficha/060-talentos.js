@@ -13,7 +13,7 @@ const recursosDaFicha = (f, c) => recursoEdita(f, c, recursosSemEdicao(f, c));
 const recursosSemEdicao = (ficha, contas) =>
   REGRAS_DND.recursos(ficha, contas).concat(
     recursosDasEscolhas(ficha, contas),
-    swRecursosDeCombate(ficha), // dados de superioridade do SW5e (10-nucleo/026-sw5e-opcoes.js)
+    swRecursosDeCombate(ficha, contas), // superioridade, foco, fúria e contadores do SW5e (10-nucleo/026 e 029)
     (ficha.tfs || []).filter(x => +x.usos > 0).map(x => ({ id: 'tf_' + x.id, n: x.n + ' (transformação)', max: +x.usos, rest: x.rest || 'longo' })),
     (ficha.tl || [])
       .map(talento => {

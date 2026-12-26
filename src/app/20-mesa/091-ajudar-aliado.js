@@ -122,6 +122,11 @@ const REGRAS_DE_AJUDA = [
       s.oferece(18, 'reduz ' + dados + ' · o tentáculo precisa estar a 3 m', reduzDano(dados));
     }
   },
+  {
+    nome: /^Maestria de Formação$/, // SW5e: tira a proficiência da jogada contra um aliado colado
+    vale: s => !s.eu && s.q && s.ca != null && s.q.n !== 20 && s.q.t - s.contas.pb < s.ca,
+    ajuda: s => s.oferece(1.5, '−' + s.contas.pb + ' no ataque: ele erra', () => ({ v: 0, tx: 'o ataque errou' }), { mais: { ac: 1 } })
+  },
   { nome: /^Clarão Protetor$/i, vale: cabeDesvantagem, ajuda: claraoProtetor },
   {
     nome: /^Labareda Protetora$/i,
@@ -178,6 +183,7 @@ function caracteristicasQueAjudam(f, nivel) {
   };
   poeTalento('intercepta', 'Interceptação', '');
   poeTalento('protecao', 'Proteção', 'escudo');
+  if (ehSw(f) && swVezesEscolhida(f, 'formation_mastery')) lista.push({ n: 'Maestria de Formação', t: '', l: nivel });
   return lista;
 }
 

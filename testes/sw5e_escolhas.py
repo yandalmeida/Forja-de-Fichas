@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ok('ids sem repetição',E("new Set(ESC.G.map(g=>g.id)).size===ESC.G.length"))
     r=J("ESC.G.filter(g=>g.quantas).flatMap(g=>g.o.filter(o=>o[4]&&o[4].apl&&o[4].apl[0]==='poder'&&!(MAGIAS_DND.porNome[o[4].apl[1].toLowerCase()]||{}).swTipo).map(o=>o[1]))")
     ok('todo poder da lista existe no catálogo',r==[],r[:8])
-    poucas=J("(()=>{const f=fichas;return ESC.G.filter(g=>g.quantas&&g.o.length<3&&!/esp_|_fer|estudioso|rancor|conjurador|astuto_forca|multiplo|precisao|totem/.test(g.id)).map(g=>[g.id,g.o.length])})()")
+    poucas=J("(()=>{const f=fichas;return ESC.G.filter(g=>g.quantas&&g.o.length<3&&!/canalizar|esp_|_fer|estudioso|rancor|conjurador|astuto_forca|multiplo|precisao|totem/.test(g.id)).map(g=>[g.id,g.o.length])})()")
     ok('nenhuma lista ficou curta por engano',poucas==[],poucas)
 
     # ---------- o caso do print: Estrategista de Maestria ----------

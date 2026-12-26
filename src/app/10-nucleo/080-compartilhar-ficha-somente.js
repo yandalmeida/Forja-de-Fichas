@@ -459,7 +459,12 @@ const OPORTUNIDADES_DE_DANO = {
   golpehabil: { t: 1 },
   corpoastral: { t: 1 },
   emboscador: { t: 1 },
-  enxame: { t: 1 }
+  enxame: { t: 1 },
+  // maestrias do SW5e (40-ficha/223). perto: outro inimigo do alvo colado nele
+  mae_furtiva: { t: 1, van: 'ataque com vantagem: vale se você estava escondido' },
+  mae_guerrilha: { t: 1, perto: 1 },
+  mae_investida: { t: 1 },
+  mae_montada: { t: 1 }
 };
 const situacaoLigada = t => !!t && regraLigada('sit') && iniciativaLigada();
 const situacaoTurno = () => {
@@ -548,8 +553,14 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
     }
     if (regra.van) {
       if (!alvos.some(id => van(id) > 0)) continue;
-      mot = 'ataque com vantagem, em fúria';
+      mot = typeof regra.van === 'string' ? regra.van : 'ataque com vantagem, em fúria';
     } else if (regra.furia) mot = 'em fúria';
+    if (regra.perto) {
+      const colado = id => MAPA.toks.has(id) && situacaoAliado(src, MAPA.toks.get(id));
+      ids = alvos.filter(colado);
+      if (!ids.length) continue;
+      mot = nomeVisto(colado(ids[0])) + ' está colado no alvo';
+    }
     if (regra.ferido) {
       ids = alvos.filter(id => {
         const i = infoDoToken(MAPA.toks.get(id) || {});

@@ -340,6 +340,8 @@ function vantagemDosLivrosNaSalvaguarda(token, atributo, condicoes) {
   const ficha = infoDoToken(token).f;
   const firme = ficha && ehDoLivro(ficha, 'paladino', 'scag_coroa', 15) && condicoes.some(c => c === 'paralisado' || c === 'atordoado');
   if (firme) return 'Propósito Inabalável';
+  const doSw5e = ficha && vantagemDoSw5eNaSalvaguarda(ficha, condicoes);
+  if (doSw5e) return doSw5e;
   if (atributo !== 'sab') return '';
   const exaltado = [...MAPA.toks.values()].some(
     t => (t.id === token.id || !opostos(t, token)) && metrosEntre(t, token) <= 9.1 && efeitosDoToken(t).some(e => e.n === CAMPEAO_EXALTADO)

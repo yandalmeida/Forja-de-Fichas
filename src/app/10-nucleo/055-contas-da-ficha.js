@@ -200,6 +200,10 @@ function salvaguardasNaConta(conta, svP) {
   const aura = nivel('paladino') >= 6 && !sem('paladino', /^aura de proteção/i) ? Math.max(1, m.car) : 0;
   const sv = {};
   ATRIBUTOS.forEach(a => (sv[a] = m[a] + (svP[a] ? pb : 0) + aura + it.sv));
+  // Maestria de Escudo (SW5e): o bônus do escudo entra nas salvaguardas de DES
+  const { ficha } = conta;
+  const escudo = ficha.escudo && ehSw(ficha) && (ficha.defesa || []).find(x => x.id === ficha.defEsc);
+  if (escudo && swVezesEscolhida(ficha, 'shield_mastery')) sv.des += escTotal(escudo);
   if (aura) auto.push('Aura de Proteção +' + aura + ' nas salvaguardas');
   return sv;
 }
@@ -314,6 +318,7 @@ function caBaseDaArmadura(armadura, des, maximoMedia) {
 function bonusDeCaProprios(ficha) {
   return [
     ...swCaDosModos(ficha),
+    ...(typeof caDoSw5e === 'function' ? caDoSw5e(ficha) : []), // Camada Defletora (40-ficha/223)
     ...(typeof caDeSubclasses14b === 'function' ? caDeSubclasses14b(ficha) : []), // Canção da Lâmina, Magia Duradoura (40-ficha/203)
     ...(ficha.caX || []).filter(x => x.on !== false && +x.v).map(x => [x.n || 'Bônus', +x.v]),
     ...(ficha.feats || []).filter(x => +x.ca && (!x.g || caracteristicaVale(ficha, x))).map(x => [x.n, +x.ca])

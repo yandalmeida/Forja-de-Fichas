@@ -32,7 +32,7 @@ function swManobrasConhecidas(classe) {
 }
 
 /* recurso "Dados de Superioridade" da ficha (entra em recursosDaFicha, 40-ficha/060-talentos.js) */
-function swRecursosDeCombate(ficha) {
+function swRecursosDeCombate(ficha, contas) {
   if (!ehSw(ficha)) return [];
   let dados = 0,
     niveis = 0;
@@ -81,7 +81,7 @@ function swRecursosDeCombate(ficha) {
     const proficiencia = Math.min(6, Math.ceil((nivelDaFicha(ficha) || 1) / 4) + 1);
     recursos.push({ id: 'sw_superioridade_toque', n: 'Superioridade do talento (d4)', max: proficiencia, rest: 'longo', roll: '1d4' });
   }
-  return recursos;
+  return [...recursos, ...swContadoresDeUso(ficha, contas)]; // 029-sw5e-usos.js
 }
 
 /* texto curto de uma opção na lista de escolha: "Física · reação. <resumo> Requer: ..." */

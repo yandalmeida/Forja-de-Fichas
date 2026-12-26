@@ -55,7 +55,7 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (tem(/^Sorte do (Sombrio|Próprio Obscuro)$/i) && (+rx.sombrio || 0) < (v14 ? 1 : Math.max(1, contas.m.car)) && teste.tot + 10 >= teste.cd)
     de('Sorte do Sombrio', 'soma 1d10 ao total ' + teste.tot, { rx: ['sombrio', (+rx.sombrio || 0) + 1], soma: '1d10' });
   // Sortudo: em 2014 rola mais um d20 depois de ver; em 2024 dá vantagem (na prática, o mesmo: mais um d20, vale o maior)
-  if (temTalento(ficha, v14 ? ['sortudo14'] : ['sortudo']) && (recurso = res(/^Pontos de Sorte/i)))
+  if (temTalento(ficha, v14 ? ['sortudo14', 'sw5e_lucky'] : ['sortudo']) && (recurso = res(/^Pontos de Sorte/i)))
     de('Sortudo', 'rola mais um d20 · vale o maior · gasta 1 ponto de sorte', { res: recurso.id, de_novo: 1, maior: 1 });
   // Presságio (Adivinhação): troca o d20 por um valor guardado no descanso longo
   for (const v of [...new Set(pressagioLivres(ficha))]) if (v > teste.n) de(nomeDoPressagio(ficha) + ' (' + v + ')', 'o d20 vira ' + v, { pressagio: v });
@@ -68,6 +68,8 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (aparencias) de('Salvar as Aparências', aparencias.texto, { res: aparencias.res, soma: aparencias.soma });
   const anel = typeof anelDaEvasao === 'function' && anelDaEvasao(ficha, at); // 40-ficha/214
   if (anel) de('Anel da Evasão', anel.texto, anel);
+  const calmo = typeof calmoEControlado === 'function' && calmoEControlado(ficha, contas, teste); // SW5e (40-ficha/223)
+  if (calmo) de('Calmo e Controlado', calmo.d, calmo);
   if (typeof favorecidoNaSalvaguarda === 'function') favorecidoNaSalvaguarda(ficha, teste, ja).forEach(o => de(o.n, o.d, o)); // Alma Favorecida (40-ficha/202)
   return opcoes;
 }

@@ -70,7 +70,9 @@ function swFaltaParaAArma(ficha, arma, contas) {
   if (!ehSw(ficha)) return {};
   const propriedades = swPropriedadesDaArma(arma);
   const inteligente = swArmaInteligente(arma);
-  const forca = swMinimoDaArma(arma, 'str', propriedades);
+  const exigida = swMinimoDaArma(arma, 'str', propriedades);
+  // Maestria de Artilharia: um degrau a menos; o de 11 some
+  const forca = exigida && swVezesEscolhida(ficha, 'gunning_mastery') ? (exigida > 11 ? exigida - 2 : 0) : exigida;
   const destreza = swMinimoDaArma(arma, 'dex', propriedades);
   const temDes = inteligente ? inteligente[0] : contas.at.des;
   return {

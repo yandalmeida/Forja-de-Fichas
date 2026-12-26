@@ -32,7 +32,11 @@ const TIPOS_DE_DANO_NO_TEXTO = [
   ['psíquico', /\bpsiquic[oa]s?\b/],
   ['radiante', /\bradiantes?\b/],
   ['trovejante', /\btrovejantes?\b|\btrovao\b|\btroante\b/],
-  ['veneno', /\bveneno\b|\bvenenos[oa]s?\b/]
+  ['veneno', /\bveneno\b|\bvenenos[oa]s?\b/],
+  // só do SW5e (TIPOS_DO_SW, 10-nucleo/050)
+  ['cinético', /\bcinetic[oa]s?\b/],
+  ['íon', /\bion\b|\bionic[oa]s?\b/],
+  ['sônico', /\bsonic[oa]s?\b/]
 ];
 const DANOS_FISICOS = ['cortante', 'perfurante', 'concussão'];
 /* tipos citados num texto, na ordem em que aparecem */
@@ -105,6 +109,12 @@ function defesasIgnoradas(ficha, origem = {}) {
     (ficha.ignE || []).slice(0, ignoraPorAdepto(ficha)).forEach(n => {
       ignoradas.add(n);
       ignoradas.add('^' + n);
+    });
+  // Adepto de Poderes (SW5e): os tipos escolhidos ignoram resistência, e 1 no dado vale 2
+  if (origem.mag && ehSw(ficha) && swGrupoVale(ficha, 'sw_d_adepto'))
+    ((ficha.esc || {}).sw_d_adepto || []).forEach(k => {
+      ignoradas.add(k.slice(7));
+      ignoradas.add('^' + k.slice(7));
     });
   (ficha.tl || []).forEach(talento => {
     const d = TALENTOS_E_ITENS.T[talento.k] || {},

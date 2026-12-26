@@ -57,7 +57,8 @@ function danoQuePassa(token, ficha, contas, v, tipo) {
   const doHeroi = reducaoDosLivros(ficha, tipo); // Vigor do Herói (40-ficha/208)
   const doPrestigio = reducaoDoPrestigio(ficha, tipo); // Endurecido, Reorganização Estrutural (40-ficha/217)
   const cambaleou = cambaleia(ficha, contas); // Cambalear e Balançar (40-ficha/211)
-  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo) + doHeroi + doPrestigio + cambaleou);
+  const daMaestria = reducaoDaMaestria(ficha, contas, tipo); // Maestria de Defesa, SW5e (mod/ficha/223)
+  const reducao = Math.min(v, daMaestria + reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo) + doHeroi + doPrestigio + cambaleou);
   const defesas = defesasDoToken(MAPA.toks.get(token.id) || token);
   const resultado = protecaoArcanaAbsorve(ficha, contas, danoDepoisDasDefesas(defesas, tipo, Math.max(0, v - reducao)));
   const notas = resultado.txt ? [esc(resultado.txt)] : [];
@@ -72,7 +73,9 @@ function danoQuePassa(token, ficha, contas, v, tipo) {
               ? 'Corpo resistente'
               : cambaleou
                 ? 'Cambalear e Balançar'
-                : 'Armadura pesada'
+                : daMaestria
+                  ? 'Maestria de Defesa'
+                  : 'Armadura pesada'
       ) +
         ' −' +
         reducao

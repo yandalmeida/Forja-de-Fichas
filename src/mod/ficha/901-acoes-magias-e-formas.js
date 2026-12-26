@@ -758,7 +758,7 @@ Object.assign(act, {
     const c = calcula(ficha),
       recurso = recursosDaFicha(ficha, c).find(x => x.id === 'insp');
     if (!recurso || recurso.max - (+(ficha.res || {}).insp || 0) <= 0) {
-      avisaNaMesa('Sem Inspiração de Bardo.');
+      avisaNaMesa('Sem usos de ' + (recurso ? recurso.n : 'Inspiração de Bardo') + '.');
       return;
     }
     const token = tokenDaFichaAberta();
@@ -768,7 +768,7 @@ Object.assign(act, {
         g.res.insp = (+g.res.insp || 0) + 1;
       });
       mostraRolagem({
-        label: '✨ Inspiração de Bardo',
+        label: '✨ ' + recurso.n,
         total: recurso.info,
         det: 'Diga ao aliado: ele soma ' + recurso.info + ' a um teste, ataque ou salvaguarda que fizer em breve.',
         mudo: true
@@ -789,12 +789,12 @@ Object.assign(act, {
         g.res = g.res || {};
         g.res.insp = (+g.res.insp || 0) + 1;
       });
-      pedeCondicoes([al[0].id], [], 'Inspiração de Bardo', {
+      pedeCondicoes([al[0].id], [], recurso.n, {
         src: token.id,
         bi: recurso.info,
         ...(duracaoDoEfeito(ficha.sis === '2014' ? '10 minutos' : '1 hora') || {})
       });
-      avisaNaMesa('✨ ' + infoDoToken(al[0]).nome + ' recebeu Inspiração de Bardo (' + recurso.info + ').');
+      avisaNaMesa('✨ ' + infoDoToken(al[0]).nome + ' recebeu ' + recurso.n + ' (' + recurso.info + ').');
     };
     if (idDoTurnoAtual(token))
       pedeAcao(

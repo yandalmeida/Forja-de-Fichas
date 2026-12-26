@@ -1,0 +1,140 @@
+/* ================= SW5e: O QUE OS BOTÕES FAZEM E O QUE É AUTOMÁTICO =================
+   Botões em 40-ficha/223; o mecanismo (usaAcaoDoLivro e PASSOS_DOS_LIVROS), em mod/ficha/208. */
+
+/* CD de foco do monge: SAB ou CAR, ou o atributo do Voto do Concentrado */
+function cdDeFoco(ficha, contas) {
+  const trocado = { foco_for: 'for', foco_con: 'con', foco_int: 'int' };
+  const atributos = ['sab', 'car', ...Object.keys(trocado).filter(k => temEscolhaSw(ficha, k)).map(k => trocado[k])]; // prettier-ignore
+  return 8 + contas.pb + Math.max(...atributos.map(a => contas.m[a]));
+}
+/* os marcados (🎯) no alcance fazem uma salvaguarda contra a CD de foco */
+const tecnicaComSalvaguarda = (metros, dados) => ({
+  eco: 'ac',
+  mesa: true,
+  impede: precisaMarcar(metros, 'marque (🎯) quem está na área.'),
+  faz: ({ eu, ficha, contas }) => pedeSalvaguarda({ alvos: idsDos(marcadosNoAlcance(eu, metros)), cd: cdDeFoco(ficha, contas), src: eu.id, ...dados(eu) })
+});
+const metadeDe = (expr, tipo) => ({ expr, tipo, metade: true });
+
+Object.assign(PASSOS_DOS_LIVROS, {
+  causardano: {
+    eco: 'ac',
+    mesa: true,
+    impede: umMarcado(18),
+    faz({ eu, ficha, contas }) {
+      const escolas = ((contas.swp || {}).forca || {}).escolas;
+      const dano = Math.max(1, nivelNaClasse(ficha, 'sw_guardiao') + contas.m.car);
+      pedeSalvaguarda({
+        alvos: [umInimigoPerto(eu, 18).id],
+        at: 'con',
+        cd: escolas ? escolas.Universal.cd : cdDaClasse(contas, 'car'),
+        nome: 'Causar Dano',
+        dano: metadeDe(String(dano), 'necrótico'),
+        src: eu.id
+      });
+    }
+  },
+  prestarauxilio: {
+    eco: 'bo',
+    faz(situacao) {
+      const { eu, ficha, contas } = situacao;
+      const cura = Math.max(1, nivelNaClasse(ficha, 'sw_guardiao') + contas.m.sab);
+      const aliado = eu && aliadosMarcados(eu, 1.5)[0];
+      if (aliado) aplicaDanoDe(eu.id, aliado.id, cura, '', 'Prestar Auxílio', true);
+      else recebeDoLivro(situacao, cura, 'Prestar Auxílio');
+    }
+  },
+  campodefensivo: {
+    eco: 'bo',
+    faz: situacao => recebeDoLivro(situacao, rolaExpressao('1d12+' + nivelNaClasse(situacao.ficha, 'sw_berserker')).total, 'Campo Defensivo', true)
+  },
+  cabodecaptura: {
+    eco: 'bo',
+    mesa: true,
+    impede: umMarcado(4.5),
+    faz: ({ eu, contas }) =>
+      pedeSalvaguarda({
+        alvos: [umInimigoPerto(eu, 4.5).id],
+        at: 'for',
+        cd: cdDaClasse(contas, 'for'),
+        nome: 'Cabo de Captura',
+        dano: { expr: String(Math.max(1, contas.m.for)), tipo: 'cinético', metade: false },
+        src: eu.id,
+        ef: { src: eu.id, emp: 1, mt: -3 }
+      })
+  },
+  el_brasa: tecnicaComSalvaguarda(21, eu => ({
+    at: 'con',
+    nome: 'Floreio da Brasa Ardente',
+    cond: ['cego'],
+    ef: { src: eu.id, n: 1, q: 'fim', anc: 'src' }
+  })),
+  el_mao: tecnicaComSalvaguarda(10.5, eu => ({
+    at: 'for',
+    nome: 'Mão Esmagadora da Montanha',
+    dano: { expr: '2d6', tipo: 'cinético', metade: false },
+    cond: ['contido'],
+    ef: porUmMinuto(eu)
+  })),
+  el_chama: tecnicaComSalvaguarda(9, () => ({ at: 'des', nome: 'Chama do Filhote', dano: metadeDe('3d8', 'fogo') })),
+  el_gelo: tecnicaComSalvaguarda(28.5, () => ({ at: 'des', nome: 'Enxame de Coelhos de Gelo', dano: metadeDe('3d6', 'frio') })),
+  el_terra: tecnicaComSalvaguarda(40, () => ({ at: 'des', nome: 'Terra que Alcança o Céu', dano: metadeDe('3d12', 'cinético') })),
+  el_rio: tecnicaComSalvaguarda(45, () => ({ at: 'des', nome: 'Rio de Chama Faminta', dano: metadeDe('5d8', 'fogo') }))
+});
+
+/* Maestria de Defesa: com armadura média ou pesada, tira a proficiência do dano de armas (danoQuePassa, mod/mesa/131) */
+function reducaoDaMaestria(ficha, contas, tipo) {
+  const armadura = (ARMADURAS[ficha.armadura] || [])[2];
+  if (!['m', 'p'].includes(armadura) || !temEscolhaSw(ficha, 'defense_mastery')) return 0;
+  const tipos = tiposDe(tipo);
+  return tipos.length && tipos.every(t => t === 'cinético' || t === 'energia') ? contas.pb : 0;
+}
+
+/* o que a mesa e a ficha fazem sozinhas com cada escolha; quem não está aqui é "Só texto" */
+const TROCA_NO_ATAQUE = 'botão no ataque: tira a proficiência do acerto e soma no dano';
+const NO_COMBATE_SW = {
+  berserk_mastery: 'vantagem na salvaguarda contra ficar amedrontado',
+  covert_mastery: 'pergunta o dano extra ao acertar com vantagem',
+  defense_mastery: 'reduz o dano cinético e de energia que você sofre',
+  duelist_mastery: 'reação: soma a proficiência na CA',
+  equilibrium_mastery: 'reação: faz o ataque errar pela proficiência',
+  formation_mastery: 'reação: protege um aliado a 1,5 m',
+  formfighting_mastery: 'abre a escolha das formas',
+  great_weapon_mastery: TROCA_NO_ATAQUE,
+  guerrilla_mastery: 'pergunta o dano extra quando há um aliado colado no alvo',
+  gunning_mastery: 'a FOR exigida pelas armas cai um degrau',
+  mounted_mastery: 'pergunta o dano extra ao acertar',
+  onslaught_mastery: 'pergunta o dano extra ao acertar',
+  sentinel_mastery: 'ataque de oportunidade mesmo contra quem Desengaja',
+  sharpshooter_mastery: 'longo alcance sem desvantagem, cobertura menor e ' + TROCA_NO_ATAQUE,
+  shield_mastery: 'escudo nas salvaguardas de DES e reação que reduz o dano',
+  snapshot_mastery: 'a até 9 m, cobertura menor',
+  split_mastery: TROCA_NO_ATAQUE,
+  superiority_mastery: 'abre as manobras e soma os dados nos Recursos',
+  throwing_mastery: 'arremesso no longo alcance sem desvantagem',
+  twin_blade_mastery: TROCA_NO_ATAQUE,
+  versatile_mastery: TROCA_NO_ATAQUE,
+  bendu: 'soma SAB e CAR nos pontos de Força',
+  'hab:Causar Dano': 'botão em Recursos',
+  'hab:Prestar Auxílio': 'botão em Recursos',
+  'hab:Matador de Colossos': 'pergunta o dano extra contra quem está ferido',
+  'hab:Escapar da Horda': 'desvantagem nos ataques de oportunidade contra você',
+  'hab:Vontade de Aço': 'vantagem na salvaguarda contra ficar amedrontado',
+  'hab:Evasão': 'nada de dano ao passar em DES, metade ao falhar',
+  'hab:Esquiva Sobrenatural': 'reação: metade do dano',
+  'hab:Campo Defensivo': 'contador e botão em Recursos',
+  'hab:Camada Defletora': '+1 na CA',
+  'hab:Cabo de Captura': 'botão na aba de ações',
+  'hab:Interface Neural': 'imune a enfeitiçado e amedrontado',
+  'hab:Sonar Integrado': 'contador em Recursos'
+};
+const GRUPOS_COM_AVISO =
+  /^sw_(maestrias|d_(mae_estrategista|canalizar|afinidade|presa|defensivas|multiplo|superior|personalizada|adepto_elem|mestre_elem|paradigma))$/;
+/* "No combate: ..." ou "Só texto" embaixo da opção (abreEscolha, mod/ficha/130) */
+function avisoNoCombateSw(grupo, [chave]) {
+  if (chave.startsWith('adepto:')) return 'No combate: seus poderes ignoram a resistência e o 1 vira 2.';
+  if (!GRUPOS_COM_AVISO.test(grupo.id)) return '';
+  const botao = ACOES_DOS_LIVROS.find(acao => 'hab:' + acao.n === chave);
+  const texto = NO_COMBATE_SW[chave] || (botao && 'botão em Recursos');
+  return texto ? 'No combate: ' + texto + '.' : 'Só texto: aplique na mesa.';
+}

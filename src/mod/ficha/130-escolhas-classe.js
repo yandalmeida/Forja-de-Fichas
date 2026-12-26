@@ -39,6 +39,7 @@ function abreEscolha(gid) {
             `<div><b>${esc(o[1])}</b> ` +
             `<span class="mute" style="font-size:13px">${o[2] > 1 ? o[2] + 'º' : ''}${o[5] ? ' · ' + esc(NOME_DOS_PACOTES[o[5]] || o[5]) : ''}` +
             `</span><div class="mute" style="font-size:14px">${esc(o[3])}</div>` +
+            (grupo.sw && avisoNoCombateSw(grupo, o) ? `<div style="font-size:13px;margin-top:4px">${esc(avisoNoCombateSw(grupo, o))}</div>` : '') +
             (why ? `<div style="font-size:13px;color:var(--acc)">${esc(why)}</div>` : '') +
             `</div>` +
             (why ? '' : `<button class="btn sm pri" data-a="escadd" data-g="${gid}" data-v="${o[0]}">Escolher</button>`) +

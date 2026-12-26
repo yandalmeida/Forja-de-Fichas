@@ -340,11 +340,13 @@ const concentracaoFoca = f => {
   const d = MAGIAS_DND.porNome[String(f.conc || '').toLowerCase()];
   return !!d && /^conj|^con$/i.test(d.e || d.esc || '') && opcoesDeFeitico(f).some(x => /^Conjuração Focada$/i.test(x.n));
 };
+/* as do SW5e: Segundo e Três Corações (espécies), Marcado pela Guerra (talento) e as armaduras modificadas */
+const FICA_COM_1_PV = /^(Resistência Implacável|Segundo Coração|Três Corações|Marcado pela Guerra|Vigor Aprimorado|Autodesfibrilador)/i;
 function quedaSegura(ficha, contas) {
-  const r = recursosDaFicha(ficha, contas).find(z => /^Resistência Implacável/i.test(z.n) && z.max - (+(ficha.res || {})[z.id] || 0) > 0);
+  const r = recursosDaFicha(ficha, contas).find(z => FICA_COM_1_PV.test(z.n) && z.max - (+(ficha.res || {})[z.id] || 0) > 0);
   if (r) {
     ficha.res = { ...(ficha.res || {}), [r.id]: (+(ficha.res || {})[r.id] || 0) + 1 };
-    return { hp: 1, tx: 'Resistência Implacável: ficou com 1 PV' };
+    return { hp: 1, tx: r.n.replace(/ \(.*/, '') + ': ficou com 1 PV' };
   }
   if ((ficha.dmgX || {}).furia && opcoesDeFeitico(ficha).some(x => /^Fúria Implacável$/i.test(x.n))) {
     const n = +(ficha.rx || {}).implac || 0,

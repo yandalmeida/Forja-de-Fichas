@@ -328,7 +328,8 @@ const FONTES_DE_DANO_EXTRA = [
   (conta, add) => typeof danosDosOficiais === 'function' && danosDosOficiais(conta, add), // outros livros oficiais (40-ficha/215)
   (conta, add) => typeof danosDosFas === 'function' && danosDosFas(conta, add), // livros de fãs (40-ficha/216)
   (conta, add) => typeof danosDoPrestigio === 'function' && danosDoPrestigio(conta, add), // 40-ficha/217
-  (conta, add) => typeof danosDoAdepto === 'function' && danosDoAdepto(conta, add) // 40-ficha/217
+  (conta, add) => typeof danosDoAdepto === 'function' && danosDoAdepto(conta, add), // 40-ficha/217
+  (conta, add) => typeof danosDoSw5e === 'function' && danosDoSw5e(conta, add) // maestrias do SW5e (40-ficha/223)
 ];
 function danosExtras(ficha, contas) {
   const conta = {

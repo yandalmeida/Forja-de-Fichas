@@ -109,6 +109,7 @@ function resilienciaCelestial() {
 function escaparDaHorda(alvo, oa) {
   const ficha = oa && alvo && infoDoToken(alvo).f;
   if (!ficha) return false;
+  if (temEscolhaSw(ficha, 'hab:Escapar da Horda')) return true; // Técnica do Caçador do SW5e
   const escolhas = ficha.esc || {};
   return [...(escolhas.cacador14 || []), ...(escolhas.cacador24 || [])].includes('escapar');
 }
