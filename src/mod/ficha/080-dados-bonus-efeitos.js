@@ -43,7 +43,7 @@ const vantagemDaEspecie = (ficha, V) => {
   if (temTalento(ficha, ['duravel'])) V.v.push('Durável');
   return V;
 };
-function morteRola() {
+async function morteRola() {
   const ficha = minhaFicha();
   if (!ficha || (+ficha.pv.atual || 0) > 0) return;
   ficha.morte = ficha.morte || { s: 0, f: 0 };
@@ -52,10 +52,19 @@ function morteRola() {
     modo = juntaVantagem(V, modoDoD20 === 1, modoDoD20 === -1),
     primeiro = typeof d20DaFicha === 'function' ? d20DaFicha(ficha) : sorteiaFace(20), // Sortudo do halfling (40-ficha/199)
     segundo = modo ? (typeof d20DaFicha === 'function' ? d20DaFicha(ficha) : sorteiaFace(20)) : primeiro,
-    natural = modo > 0 ? Math.max(primeiro, segundo) : Math.min(primeiro, segundo),
-    extras = rolaDadosExtras(V.dd),
-    tot = natural + V.pen + extras.v;
-  let texto;
+    extras = rolaDadosExtras(V.dd);
+  let natural = modo > 0 ? Math.max(primeiro, segundo) : Math.min(primeiro, segundo),
+    tot = natural + V.pen + extras.v,
+    texto;
+  if (natural === 1 || (natural !== 20 && tot < 10)) {
+    const outro = modo ? Math.max(primeiro, segundo) : null;
+    const chance = await inspiracaoNaFalha(ficha, { nat: natural, outro, modo }, `Teste contra a morte: <b>${tot}</b>, precisava de 10.`); // mod/mesa/130
+    if (chance) {
+      extras.txt = [extras.txt, `Inspiração: d20[${chance.novo}]`].filter(Boolean).join(' · ');
+      natural = chance.nat;
+      tot = natural + V.pen + extras.v;
+    }
+  }
   if (natural === 20) {
     ficha.pv.atual = 1;
     ficha.morte = { s: 0, f: 0 };

@@ -188,6 +188,12 @@ Object.assign(act, {
     situacaoAplica(S.p, S.q);
     desenhaIniciativa();
   },
+  inspusa() {
+    usaInspiracaoNoResultado();
+  },
+  inspataque() {
+    usaInspiracaoNoAtaque();
+  },
   siterro(b) {
     const E_ = COMBATE.sitE,
       x = E_ && E_.L.find(y => y.d.id === b.dataset.v);

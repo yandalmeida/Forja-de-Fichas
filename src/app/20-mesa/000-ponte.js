@@ -719,6 +719,9 @@ function saqueModalHTML(...a) {
 function saques(...a) {
   return mesaChama('saques', a);
 }
+function inspiracaoNaFalha(...a) {
+  return mesaChama('inspiracaoNaFalha', a);
+}
 function semConcentracaoRola(...a) {
   return mesaChama('semConcentracaoRola', a);
 }

@@ -710,32 +710,39 @@ const situacaoSelecionado = m =>
     .map(([k, n]) => `<option value="${k}"${(m || '') === k ? ' selected' : ''}>${n}</option>`)
     .join('');
 const SITUACAO_ERRO = { preciso: 1, golpeg: 1, golpecq: 1, mirafoc: 1 };
-function situacaoErro(ficha, w, src, alvo, falta, refaz) {
-  const contas = calcula(ficha);
-  if (!situacaoLigada(src)) return;
-  const lista = danosExtras(ficha, contas)
-    .filter(d => SITUACAO_ERRO[d.id] && modoDaOportunidade(ficha, d.id) !== 'n')
-    .map(d => {
-      const R_ = recursosDaFicha(ficha, contas).find(x => x.id === d.gastaAtk),
-        q = R_ ? R_.max - (+(ficha.res || {})[d.gastaAtk] || 0) : 0,
-        mx = d.hit || +(String(d.hitD).match(/d(\d+)/) || [])[1] || 0;
-      return { d, q, mx };
-    })
-    .filter(x => x.q > 0 && x.mx >= falta);
-  if (!lista.length) return;
+function situacaoErro(ficha, w, src, alvo, falta, refaz, inspiracao) {
+  const lista = situacaoLigada(src) ? ajudasNoErro(ficha, falta) : [];
+  if (!lista.length && !inspiracao) return;
   COMBATE.sitE = { refaz, L: lista, f: ficha.id };
-  {
-    const tt = $('#toast');
-    if (tt) tt.classList.remove('show');
-  }
-  const un = lista.length === 1 && modoDaOportunidade(ficha, lista[0].d.id) === 's';
-  if (un) {
+  const soUma = lista.length === 1 && modoDaOportunidade(ficha, lista[0].d.id) === 's';
+  if (soUma) {
+    const aviso = $('#toast');
+    if (aviso) aviso.classList.remove('show');
     act.siterro({ dataset: { v: lista[0].d.id } });
     return;
   }
+  janelaDoErro(alvo, lista, inspiracao);
+}
+/* o que soma ao ataque e ainda pode alcançar a CA (falta: quanto faltou) */
+function ajudasNoErro(ficha, falta) {
+  const contas = calcula(ficha);
+  return danosExtras(ficha, contas)
+    .filter(d => SITUACAO_ERRO[d.id] && modoDaOportunidade(ficha, d.id) !== 'n')
+    .map(d => {
+      const recurso = recursosDaFicha(ficha, contas).find(x => x.id === d.gastaAtk);
+      const q = recurso ? recurso.max - (+(ficha.res || {})[d.gastaAtk] || 0) : 0;
+      return { d, q, mx: d.hit || +(String(d.hitD).match(/d(\d+)/) || [])[1] || 0 };
+    })
+    .filter(x => x.q > 0 && x.mx >= falta);
+}
+/* inspiracao: o que inspiracaoNoAtaque (093) devolve, ou null */
+function janelaDoErro(alvo, lista, inspiracao) {
+  COMBATE.inspAtaque = inspiracao;
+  const aviso = $('#toast');
+  if (aviso) aviso.classList.remove('show');
   abreJanela(
-    `<h3>🎯 Errou por pouco</h3><p>O ataque contra <b>${esc(nomeVisto(alvo))}</b> quase acertou. Quer usar algo?</p>` +
-      `<div style="display:grid;gap:8px">` +
+    `<h3>🎯 Errou${lista.length ? ' por pouco' : ''}</h3><p>O ataque contra <b>${esc(nomeVisto(alvo))}</b> ${lista.length ? 'quase acertou' : 'errou'}. ` +
+      `Quer usar algo?</p><div style="display:grid;gap:8px">` +
       lista
         .map(
           x =>
@@ -744,6 +751,7 @@ function situacaoErro(ficha, w, src, alvo, falta, refaz) {
             `<small class="mute">(restam ${x.q})</small></b></button>`
         )
         .join('') +
+      (inspiracao ? botaoDaInspiracaoNoAtaque(inspiracao) : '') +
       `<button class="btn ghost" data-a="fechamodal">Deixar errar</button></div>`
   );
 }
@@ -762,7 +770,7 @@ const REACAO_AJUDA =
   /^(Interceptação|Proteção|Escudo Espiritual|Palavras (Cortantes|de Interrupção)|Espiral Protetora|Clarão Protetor|Labareda Protetora|Proteção Entrópica|Evasiva Sombria|Sentinela na Porta da Morte|Escudo Rúnico|Manobra de Proteção|Proteção Projetada|Lealdade Divina|Aura do Guardião|Contraencanto|Lampejo de Genialidade|Retaliação)$/i;
 function reacaoLista(ficha, contas) {
   const vis = new Map(),
-    chei = { ...ficha, res: {}, slots: {}, pactUsed: 0, rx: {}, reaM: {}, magias: (ficha.magias || []).map(m => ({ ...m, prep: true })) },
+    chei = { ...ficha, insp: true, res: {}, slots: {}, pactUsed: 0, rx: {}, reaM: {}, magias: (ficha.magias || []).map(m => ({ ...m, prep: true })) },
     tenta = ficha => {
       const nomes = new Set();
       for (const q of [

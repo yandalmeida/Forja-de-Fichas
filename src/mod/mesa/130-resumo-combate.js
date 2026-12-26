@@ -416,7 +416,7 @@ function feridoPorMatadorDeMagos() {
   const atacante = fonte ? infoDoToken(fonte).f : null;
   return !!atacante && temTalento(atacante, ['matamagos', 'matamagos14']);
 }
-function semConcentracaoRola(dc, matador) {
+async function semConcentracaoRola(dc, matador) {
   const ficha = minhaFicha();
   if (!ficha) return;
   const contas = calcula(ficha),
@@ -429,9 +429,13 @@ function semConcentracaoRola(dc, matador) {
     primeiro = Math.max(piso, sorteiaFace(20)),
     segundo = vm ? Math.max(piso, sorteiaFace(20)) : null,
     nat = vm === 1 ? Math.max(primeiro, segundo) : vm === -1 ? Math.min(primeiro, segundo) : primeiro,
-    total = nat + contas.sv.con + aura.v + vantagem.pen + extras.v,
-    ok = total >= dc,
+    bonus = contas.sv.con + aura.v + vantagem.pen + extras.v,
     nome = ficha.conc;
+  const teste = { n: nat, tot: nat + bonus, b: bonus, cd: dc, modo: vm, outro: segundo == null ? null : primeiro === nat ? segundo : primeiro, tx: '' };
+  if (teste.tot < dc && regraLigada('rea'))
+    await salvaguardaResgata(ficha, contas, meuTokenNaCena(), { dados: { at: 'con', nome: 'a perda da concentração' } }, teste);
+  const total = teste.tot,
+    ok = total >= dc;
   if (!ok) {
     ficha.conc = '';
     salvaFicha(ficha);
@@ -444,9 +448,10 @@ function semConcentracaoRola(dc, matador) {
     total: total,
     det:
       `d20[${primeiro}${segundo ? ',' + segundo : ''}] ${comSinal(contas.sv.con + aura.v)}${aura.v ? ' (inclui ' + esc(aura.n) + ')' : ''} · ` +
+      (teste.tx ? esc(teste.tx) + ' · ' : '') +
       (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)) +
       ([textoDaVantagem(vantagem), extras.txt].filter(Boolean).length ? '<br>' + [textoDaVantagem(vantagem), extras.txt].filter(Boolean).join(' · ') : ''),
-    nat
+    nat: teste.n
   });
 }
 /* processa pedidos de dano dos outros */
@@ -684,6 +689,14 @@ function salvaguardaAjudaUsa(pedido, opcao, resp) {
   desenhaIniciativa();
   resp({ n: opcao.n, soma: opcao.soma || 0, van: opcao.van ? 1 : 0 });
 }
+/* um d20 meu que falhou fora de salvaguarda (morte, agarrar, esconder): pergunta se gasta a Inspiração; devolve { novo, nat } ou null */
+async function inspiracaoNaFalha(ficha, teste, texto) {
+  if (!podeUsarInspiracao(ficha, teste.modo || 0)) return null;
+  const k = await reacaoEscolhe('✨ Falhou', texto + ' Quer usar a sua Inspiração?', [{ n: nomeDaInspiracao(ficha), d: textoDaInspiracao(ficha) }], ficha);
+  if (k < 0 || !ficha.insp) return null;
+  gastaInspiracao(ficha);
+  return rolaComInspiracao(ficha, teste);
+}
 /* falhou: oferece o que ainda pode virar o resultado */
 async function salvaguardaResgata(f, contas, token, sv, rolagem) {
   const ja = new Set(),
@@ -735,9 +748,14 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
       const q = rolaExpressao(opcao.soma);
       rolagem.tot += q.total;
       texto.push('+' + q.total + ' = ' + rolagem.tot);
+    } else if (opcao.insp) {
+      const chance = rolaComInspiracao(f, { nat: rolagem.n, outro: rolagem.outro, modo: rolagem.modo }); // 10-nucleo/093
+      rolagem.n = chance.nat;
+      rolagem.tot = chance.nat + rolagem.b;
+      texto.push('novo d20[' + chance.novo + '] = ' + rolagem.tot);
     } else refaz(false, opcao.b, opcao.maior);
   }
-  if (rolagem.tot < rolagem.cd && regraLigada('aju')) {
+  if (token && rolagem.tot < rolagem.cd && regraLigada('aju')) {
     const ds = { t: token.id, at: dados.at, cd: rolagem.cd, tot: rolagem.tot, cond: dados.cond || [], nome: dados.nome || '' },
       lista = [...MAPA.toks.values()].filter(E => {
         try {

@@ -172,6 +172,14 @@ function inspiracaoDeBardo() {
 const SINAIS_DE_AVISO = new Set(['✓', '—', '✗', '✕', '!', '❗', '🔗']);
 function ofereceDepoisDoD20(rolagem, el) {
   {
+    testeParaInspiracao = rolagem.insp || null;
+    if (rolagem.insp) {
+      const elemento = document.createElement('div');
+      elemento.className = 'row';
+      elemento.style.cssText = 'justify-content:center;margin-top:8px';
+      elemento.innerHTML = botaoDaInspiracaoHTML(rolagem.insp);
+      el.appendChild(elemento);
+    }
     const bi = SESSAO && rolagem.nat != null && typeof rolagem.total === 'number' && inspiracaoDeBardo();
     if (bi) {
       ultimaInspiracao = { l: rolagem.label, t: rolagem.total };
@@ -289,7 +297,7 @@ function mostraRolagem(rolagem) {
   dados3dMostra(rolagem.det);
   if (SESSAO && typeof rolagem.total === 'number' && !rolagem.mudo) publicaNaMesa(rolagem);
   clearTimeout(relogioDoAviso);
-  relogioDoAviso = setTimeout(() => el.classList.remove('show'), rolagem.after || rolagem.aplica || rolagem.fica ? 12000 : 4500);
+  relogioDoAviso = setTimeout(() => el.classList.remove('show'), rolagem.after || rolagem.aplica || rolagem.fica || rolagem.insp ? 12000 : 4500);
 }
 let danoEsperando = null;
 function desenhaHistorico() {

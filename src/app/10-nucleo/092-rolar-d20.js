@@ -226,22 +226,31 @@ function ofereceVirarOErro(rolagem, after, ficha, ataque) {
   const { label, extra, src, alvos, modos } = rolagem;
   const alvo = alvos[0];
   const { ca, t: total } = ataque.ATQ[alvo.id] || {};
-  if (ca == null || !(ca > total)) return;
-  const refaz = (valor, texto) => {
+  const natural1 = ataque.ATQ[alvo.id] && ataque.ATQ[alvo.id].n === 1;
+  if (ca == null || !(natural1 || ca > total)) return;
+  // nat: o novo d20, quando a ajuda rola de novo (20 acerta sempre, 1 erra sempre)
+  const refaz = (valor, texto, nat) => {
     const novoTotal = total + valor;
-    const acertou = novoTotal >= ca;
-    const depois = acertou ? { ...after, errou: false, alvos: [alvo.id] } : undefined;
-    if (depois) poeSituacoes(depois, ficha, rolagem, depois.alvos, () => modos[0] || 0);
+    const acertou = nat !== 1 && (nat === 20 || novoTotal >= ca);
+    const depois = acertou && after ? { ...after, errou: false, alvos: [alvo.id] } : undefined;
+    if (depois && ficha) poeSituacoes(depois, ficha, rolagem, depois.alvos, () => modos[0] || 0);
     const resultado = acertou ? '<b style="color:#2f9e6a">ACERTOU</b>' : '<b style="color:var(--acc)">ERROU</b>';
     mostraRolagem({
       label: label + ' + ' + texto,
       total: novoTotal,
-      det: '🎯 ' + esc(nomeVisto(alvo)) + ': ' + resultado + ' (' + total + ' + ' + valor + ')',
+      det: '🎯 ' + esc(nomeVisto(alvo)) + ': ' + resultado + ' (' + total + ' ' + comSinal(valor) + ')',
+      nat,
+      isCrit: acertou && nat >= rolagem.critico,
       after: depois
     });
   };
-  if (typeof novaChanceNoErro === 'function' && novaChanceNoErro(ficha, rolagem, ataque.ATQ[alvo.id], refaz)) return; // 40-ficha/203
-  setTimeout(() => situacaoErro(ficha, extra.sitW, src, alvo, ca - total, refaz), 500);
+  const inspiracao = inspiracaoNoAtaque(rolagem, ataque.ATQ[alvo.id], refaz); // 093
+  if (natural1 || !ficha) {
+    if (inspiracao) setTimeout(() => janelaDoErro(alvo, [], inspiracao), 500);
+    return;
+  }
+  if (typeof novaChanceNoErro === 'function' && novaChanceNoErro(ficha, rolagem, ataque.ATQ[alvo.id], refaz, inspiracao)) return; // 40-ficha/203
+  setTimeout(() => situacaoErro(ficha, extra.sitW, src, alvo, ca - total, refaz, inspiracao), 500);
 }
 
 /* compara com cada alvo, dispara os efeitos do ataque e devolve { linhas, critN, critTxt, after } */
@@ -283,8 +292,8 @@ function ataqueNosAlvos(rolagem, nat) {
   if (ficha && src && typeof armaduraAcertou === 'function') armaduraAcertou(ficha, src, acertos, extra.sitW); // Armeiro (40-ficha/204)
   if (after && ficha && src) {
     if (acertos.length) poeSituacoes(after, ficha, rolagem, acertos, id => modos[alvos.findIndex(t => t.id === id)] || 0);
-    else if (alvos.length === 1 && nat !== 1) ofereceVirarOErro(rolagem, after, ficha, ataque);
   }
+  if (src && alvos.length === 1 && !acertos.length) ofereceVirarOErro(rolagem, after, after && ficha, ataque);
   return { linhas, critN, critTxt: critN ? ataque.critTxt : '', after };
 }
 
@@ -308,6 +317,7 @@ function rolaD20(label, bonus, extra) {
     nat,
     isCrit: resultado.critN,
     critTxt: nat >= critico ? '' : resultado.critTxt,
-    after: resultado.after
+    after: resultado.after,
+    insp: inspiracaoNoResultado(rolagem, resultado.after) // 093
   });
 }

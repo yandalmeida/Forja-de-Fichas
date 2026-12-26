@@ -674,7 +674,10 @@ Object.assign(act, {
       MAPA.svPrompt = null;
       fechaJanela();
       if (!ok && !vantagem.falha && regraLigada('rea')) {
-        const r = await salvaguardaResgata(ficha, contas, token, objeto, { n: natural, tot, b: bonus, cd: +objeto.dados.cd });
+        const r = await salvaguardaResgata(ficha, contas, token, objeto, {
+          ...{ n: natural, tot, b: bonus, cd: +objeto.dados.cd },
+          ...{ modo: presagio ? 0 : m, outro: segundo == null ? null : primeiro === natural ? segundo : primeiro }
+        });
         natural = r.n;
         tot = r.tot;
         ok = tot >= objeto.dados.cd;

@@ -127,8 +127,17 @@ const rolaDisputa = (token, k) => {
     x = m ? sorteiaFace(20) : a,
     n = m > 0 ? Math.max(a, x) : Math.min(a, x),
     b = bonusDaDisputa(token, k) + V.pen;
-  return { t: n + b, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b) };
+  return { t: n + b, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b), nat: n, outro: m ? (n === a ? x : a) : null, modo: m, b };
 };
+/* a disputa que o meu personagem perdeu pode ser refeita com a Inspiração (130); passou: diz se um total dá certo */
+async function disputaComInspiracao(token, disputa, passou, titulo) {
+  const ficha = token.membro === usuarioLogado.id && minhaFicha();
+  if (!ficha || passou(disputa.t)) return disputa;
+  const chance = await inspiracaoNaFalha(ficha, disputa, `${titulo}: <b>${disputa.t}</b> não foi o bastante.`);
+  if (!chance) return disputa;
+  const total = chance.nat + disputa.b;
+  return { ...disputa, nat: chance.nat, t: total, tx: `${disputa.tx} · Inspiração d20[${chance.novo}] = ${total}` };
+}
 const disputaMelhor = t => (bonusDaDisputa(t, 'acro') > bonusDaDisputa(t, 'atle') ? 'acro' : 'atle');
 const inimigosPerto = token =>
   [...MAPA.toks.values()].filter(
@@ -220,7 +229,7 @@ function empurra(token, sid, mt) {
   zonaAndou(token, x0, y0);
   avisaNaMesa('✊ ' + esc(infoDoToken(token).nome) + (puxa ? ' foi puxado ' : ' foi empurrado ') + textoEmMetros(Math.abs(+mt || 1.5)) + '.');
 }
-function disputaResolve(token, alvo, v) {
+async function disputaResolve(token, alvo, v) {
   const nome = { aga: 'Agarrar', der: 'Derrubar', emp: 'Empurrar' }[v],
     cd = cdDaDisputa(token),
     cond = v === 'aga' ? ['agarrado'] : v === 'der' ? ['caido'] : [],
@@ -233,9 +242,9 @@ function disputaResolve(token, alvo, v) {
     pedeSalvaguarda({ at: disputaAt(alvo), cd, nome: nome, alvos: [alvo.id], cond, ef: ef || { src: token.id }, src: token.id });
     return;
   }
-  const disputa = rolaDisputa(token, 'atle'),
-    k = disputaMelhor(alvo),
+  const k = disputaMelhor(alvo),
     B_ = rolaDisputa(alvo, k),
+    disputa = await disputaComInspiracao(token, rolaDisputa(token, 'atle'), total => total > B_.t, nome),
     ok = disputa.t > B_.t,
     det =
       `Atletismo ${disputa.tx}<br>${esc(nomeVisto(alvo))}: ${k === 'acro' ? 'Acrobacia' : 'Atletismo'} ${B_.tx}<br>` +
@@ -244,15 +253,16 @@ function disputaResolve(token, alvo, v) {
   publicaNaMesa({ label: infoDoToken(token).nome + ' · ' + nome, total: disputa.t, det });
   if (ok) pedeCondicoes([alvo.id], cond, nome, ef);
 }
-function disputaEscapa(token) {
+async function disputaEscapa(token) {
   const e = efeitosDoToken(token).find(x => (x.cond || []).includes('agarrado')),
     fonte = e && MAPA.toks.get(e.src),
     pericia = disputaMelhor(token),
-    disputa = rolaDisputa(token, pericia),
     v14 = regraDe(token) === '2014',
     contraria = v14 && fonte ? rolaDisputa(fonte, 'atle') : null,
     cd = contraria ? contraria.t : (e && e.esc) || (fonte ? cdDaDisputa(fonte) : 0),
-    ok = cd ? (v14 && contraria ? disputa.t > cd : disputa.t >= cd) : null;
+    passou = total => !cd || (contraria ? total > cd : total >= cd),
+    disputa = await disputaComInspiracao(token, rolaDisputa(token, pericia), passou, 'Soltar-se'),
+    ok = cd ? passou(disputa.t) : null;
   if (ok) {
     if (e) tiraEfeito(token.id, [e.id]);
     else salvaDadosDoToken(token, { cond: ((token.dados || {}).cond || []).filter(x => x !== 'agarrado') });
@@ -284,16 +294,16 @@ function usaAjuda(token, a) {
     { src: token }
   );
 }
-function esconde(token) {
+async function esconde(token) {
   const v14 = regraDe(token) === '2014',
-    disputa = rolaDisputa(token, 'furt'),
     lista = [...MAPA.toks.values()].filter(x => opostos(x, token) && !incapacitadoPor(x) && estaDePe(x)),
     pas = x => {
       const f = infoDoToken(x).f;
       return f ? +calcula(f).pas || 10 : 10 + bonusDaDisputa(x, 'perc');
     },
     cd = v14 ? Math.max(0, ...lista.map(pas)) : 15,
-    ok = v14 ? disputa.t >= cd : disputa.t >= 15;
+    disputa = await disputaComInspiracao(token, rolaDisputa(token, 'furt'), total => total >= cd, 'Esconder'),
+    ok = disputa.t >= cd;
   if (ok) poeEfeito(token, ['invisivel'], 'Escondido', { src: token.id, atk: 2, livre: 1 });
   const O = {
     label: infoDoToken(token).nome + ' · Esconder',

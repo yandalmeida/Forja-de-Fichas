@@ -211,7 +211,7 @@ function aoAtacarSubclasses14b(extra, src, alvos, acertos) {
 /* ================= errou: rolar de novo (ofereceVirarOErro, 10-nucleo/092) =================
    Mestre Duelista (Espadachim, 17º, 1×/descanso curto): de novo com vantagem. Precisão Infalível (Kensei, 17º) e Agitação
    Perseguidora (Perseguidor Obscuro, 11º): 1×/turno, de novo. Devolve true se ofereceu (a janela de "errou por pouco" fica de fora). */
-function novaChanceNoErro(ficha, rolagem, doAlvo, refaz) {
+function novaChanceNoErro(ficha, rolagem, doAlvo, refaz, inspiracao) {
   if (!doAlvo || doAlvo.n == null || !rolagem.src) return false;
   const contas = calcula(ficha);
   const duelista = temSub14(ficha, 'ladino', 'xge', 'espadachim', 17) && recursoDaSub14(ficha, contas, 'Mestre Duelista');
@@ -221,12 +221,14 @@ function novaChanceNoErro(ficha, rolagem, doAlvo, refaz) {
   if (temSub14(ficha, 'patrulheiro', 'xge', 'perseguidor', 11) && !situacaoUsou(rolagem.src, 'agitacao'))
     opcoes.push(['agitacao', 'Agitação Perseguidora (outro ataque, 1×/turno)']);
   if (!opcoes.length) return false;
+  COMBATE.inspAtaque = inspiracao;
   COMBATE.novaChance = { refaz, antigo: doAlvo.t, bonus: doAlvo.t - doAlvo.n, src: rolagem.src.id, duelista: duelista && duelista.id };
   setTimeout(
     () =>
       abreJanela(
         '<h3>🎯 Errou</h3><p>Quer rolar o ataque de novo?</p><div style="display:grid;gap:8px">' +
           opcoes.map(([k, n]) => `<button class="btn" data-a="novachance" data-v="${k}">${esc(n)}</button>`).join('') +
+          (inspiracao ? botaoDaInspiracaoNoAtaque(inspiracao) : '') +
           '<button class="btn ghost" data-a="fechamodal">Deixar errar</button></div>'
       ),
     500

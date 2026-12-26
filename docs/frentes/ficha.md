@@ -41,3 +41,10 @@ classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vi
 - Truques com arma (Lâmina Estrondosa e afins) e transformações agora usam a margem da arma, e não só a da classe.
 - Falta: ataques de monstro continuam com crítico só no 20. Cyberpunk não usa margem (o crítico de lá é dois 6 no dano).
 - Teste: `testes/critico_da_arma.py`.
+
+## Inspiração quando o teste falha (26/12/2026, conta 3)
+- `10-nucleo/093-inspiracao.js`: `podeUsarInspiracao(ficha, modo)`, `rolaComInspiracao`, `gastaInspiracao`. 2024: rola de novo e vale o novo; 2014 e SW5e: mais um d20, vale o maior (não aparece para quem já rolou com vantagem).
+- O site sabe que falhou: pergunta na hora. Salvaguarda da mesa (`salvaguardaOpcoes`), concentração (`semConcentracaoRola`, que agora também oferece Indomável, Sortudo etc.), morte (`morteRola`),
+  disputas (`disputaComInspiracao`: agarrar, derrubar e empurrar em 2014, soltar-se, esconder) e ataque contra um alvo (`janelaDoErro`, inclusive com 1 natural).
+- Só o mestre sabe a CD (atributo, perícia, ferramenta, salvaguarda e iniciativa roladas na ficha, ataque sem alvo): botão "Falhou? Usar Inspiração" no resultado (`rolagem.insp`; a rolagem da ficha passa `daFicha`).
+- "Não oferecer" nas reações da ficha desliga tudo. Fora: ataque contra vários alvos de uma vez. Teste: `testes/inspiracao.py`.

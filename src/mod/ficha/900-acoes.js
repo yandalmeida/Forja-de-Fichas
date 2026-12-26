@@ -151,6 +151,7 @@ Object.assign(act, {
       k = botao.dataset.v,
       d = PROFS.FN[k] || [k, k, 'int'];
     rolaD20(d[1], ferramentaBonus(ficha, contas, k), {
+      daFicha: fichaAberta().id,
       ...comVantagem(tokenDaFichaAberta(), 'chk', '', desvantagemDaArmadura(contas, (ficha.ferA || {})[k] || d[2])),
       ...minimoDoDragao(ficha, (ficha.ferA || {})[k] || d[2])
     });
@@ -159,6 +160,7 @@ Object.assign(act, {
     const contas = calcula(fichaAberta()),
       a = b.dataset.v;
     rolaD20('Teste de ' + NOME_DO_ATRIBUTO[a], contas.m[a] + contas.it.chk, {
+      daFicha: fichaAberta().id,
       ...comVantagem(tokenDaFichaAberta(), 'chk', a, desvantagemDaArmadura(contas, a)),
       ...minimoDoDragao(fichaAberta(), a),
       ...(a === 'car' && (fichaAberta().dmgX || {}).labia ? { min: 15 } : {}), // magia Lábia
@@ -171,6 +173,7 @@ Object.assign(act, {
       mf = minhaFicha(),
       AB = SESSAO && mf && fichaAberta() && mf.id === fichaAberta().id ? auraMinha() : { v: 0 };
     rolaD20('Salvaguarda de ' + NOME_DO_ATRIBUTO[a] + (AB.v ? ' (' + AB.n + ' ' + comSinal(AB.v) + ')' : ''), contas.sv[a] + AB.v, {
+      daFicha: fichaAberta().id,
       ...comVantagem(tokenDaFichaAberta(), 'sv', a, desvantagemDaArmadura(contas, a)),
       ...poderIndomavel(fichaAberta(), a, contas.sv[a] + AB.v, true)
     });
@@ -181,6 +184,7 @@ Object.assign(act, {
       k = botao.dataset.v,
       sa = (ficha.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2];
     rolaD20(NOME_DA_PERICIA[k], contas.sk[k], {
+      daFicha: fichaAberta().id,
       ...comVantagem(tokenDaFichaAberta(), 'chk', sa, {
         ...desvantagemDaArmadura(contas, sa, k === 'furt' && contas.furtDes),
         ...(contas.it.skv && contas.it.skv[k] ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
@@ -193,7 +197,10 @@ Object.assign(act, {
   ini() {
     const f = fichaAberta(),
       c = calcula(f);
-    rolaD20('Iniciativa', c.ini, comVantagem(tokenDaFichaAberta(), 'ini', '', { adv: c.iniVant, ...desvantagemDaArmadura(c, f.iniA || 'des') }));
+    rolaD20('Iniciativa', c.ini, {
+      daFicha: f.id,
+      ...comVantagem(tokenDaFichaAberta(), 'ini', '', { adv: c.iniVant, ...desvantagemDaArmadura(c, f.iniA || 'des') })
+    });
     recuperaNaIniciativa(null); // Fúria Persistente, Metabolismo, Foco Perfeito... (40-ficha/201)
   },
   atk(botao) {
@@ -403,21 +410,40 @@ Object.assign(act, {
     }
     const mv = juntaVantagem(vantagemDaEspecie(fichaAberta(), { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
       r1 = d20DaFicha(fichaAberta()), // Sortudo do halfling (40-ficha/199)
-      natural = mv ? Math[mv > 0 ? 'max' : 'min'](r1, d20DaFicha(fichaAberta())) : r1;
-    mudaFicha(f => {
-      if (natural === 20) {
-        f.pv.atual = 1;
-        f.morte = { s: 0, f: 0 };
-      } else if (natural === 1) f.morte.f = Math.min(3, f.morte.f + 2);
-      else if (natural >= 10) f.morte.s = Math.min(3, f.morte.s + 1);
-      else f.morte.f = Math.min(3, f.morte.f + 1);
-    });
-    mostraRolagem({
-      label: 'Teste contra a morte',
-      total: natural,
-      det: natural === 20 ? 'Recupera 1 PV!' : natural === 1 ? 'Duas falhas' : natural >= 10 ? 'Sucesso' : 'Falha',
-      nat: natural
-    });
+      r2 = mv ? d20DaFicha(fichaAberta()) : r1,
+      natural = mv > 0 ? Math.max(r1, r2) : Math.min(r1, r2),
+      antes = { morte: clone(fichaAberta().morte), pv: fichaAberta().pv.atual },
+      dona = fichaAberta().id;
+    const aplica = (d20, titulo) => {
+      mudaFicha(f => {
+        f.morte = clone(antes.morte);
+        f.pv.atual = antes.pv;
+        if (d20 === 20) {
+          f.pv.atual = 1;
+          f.morte = { s: 0, f: 0 };
+        } else if (d20 === 1) f.morte.f = Math.min(3, f.morte.f + 2);
+        else if (d20 >= 10) f.morte.s = Math.min(3, f.morte.s + 1);
+        else f.morte.f = Math.min(3, f.morte.f + 1);
+      });
+      mostraRolagem({
+        label: titulo,
+        total: d20,
+        det: d20 === 20 ? 'Recupera 1 PV!' : d20 === 1 ? 'Duas falhas' : d20 >= 10 ? 'Sucesso' : 'Falha',
+        nat: d20,
+        insp:
+          d20 < 10 && podeUsarInspiracao(fichaAberta(), mv)
+            ? {
+                ficha: dona,
+                // desfaz a falha e conta só o novo resultado
+                refaz: ficha =>
+                  fichaAberta() &&
+                  fichaAberta().id === dona &&
+                  aplica(rolaComInspiracao(ficha, { nat: d20, outro: mv ? Math.max(r1, r2) : null, modo: mv }).nat, titulo + ' · ' + nomeDaInspiracao(ficha))
+              }
+            : null
+      });
+    };
+    aplica(natural, 'Teste contra a morte');
   },
   hd(b) {
     const ficha = fichaAberta(),
