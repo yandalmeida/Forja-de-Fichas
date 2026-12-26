@@ -44,6 +44,12 @@ conta: mesas, amigos, mensagens, sugestões). Escolhendo um sistema, o site inte
 - Botão `data-a="nome"` chama `act.nome(botao, evento)`; as ações ficam na pasta onde está o botão.
 - **Sistemas separados:** `modoDoSite()` devolve `dnd`, `sw5e` ou `cpr`. Código de D&D que percorre `fichas` usa `fichasDoModo` ou filtra `!ehCpr(f)`;
   listas de conteúdo do D&D deixam o SW5e de fora (`ehPacoteSw`, `allowedDnd`).
+- **Todo conteúdo entra com dois nomes: em português e o original em inglês.** Vale para tudo o que o jogador consulta (raça, classe, subclasse, característica,
+  talento, magia, item, monstro, condição...), dos livros oficiais e dos de fãs. O português é o nome principal; o inglês é o nome exato do livro, aparece no
+  verbete e a busca acha pelos dois. O nome em inglês vai no mesmo commit do conteúdo. Só fica sem ele o que nasceu em português. Onde escrever:
+  - raça, classe, subclasse, antecedente e talento: `src/mod/ingles/010-nomes-em-ingles.js`; característica, traço e condição: `030-caracteristicas.js`;
+  - magia: `MAGIA_EM_INGLES` (`40-ficha/160-magias.js`); item: `ferramentas/equipamento/`; monstro: campo `en`. Detalhes: `docs/frentes/busca-ingles.md`.
+  - Confira buscando pelo nome em inglês no Tomo e na ficha, e ponha um caso em `testes/busca_ingles.py`.
 - `config.js` tem só chaves públicas do Supabase (a proteção é a RLS).
 - `banco/`: `estrutura.sql` é a referência; os outros são migrações datadas, cada uma com um `testes/banco_*.mjs`.
   Tipo novo de objeto que o jogador grava entra na migração **e** no `OBJ_JOG` de `testes/banco_falso.js`.

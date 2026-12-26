@@ -20,3 +20,7 @@ uma linha "nome no site=nome oficial" (só conteúdo oficial; homebrew e Warcraf
 compara o nome em negrito de cada linha.
 
 Falta: homebrew, Warcraft e livros de fãs (sem nome oficial em inglês); características novas precisam de uma linha em 030.
+
+**Regra (26/12, dono):** conteúdo novo entra com o nome em português e o original em inglês, inclusive o de livros de fãs (CLAUDE.md, "Onde fica cada coisa").
+Ainda sem nome em inglês na tabela, medido em 26/12: 272 das 341 espécies e 427 dos 660 traços (a conta inclui SW5e, livros de fãs e nomes iguais nas duas
+línguas, como Kenku e Tabaxi). Dos oficiais, faltam as raças da leva de 25/12 (linhagens de tiefling, marcas de dragão, Plane Shift, variantes da Costa da Espada).

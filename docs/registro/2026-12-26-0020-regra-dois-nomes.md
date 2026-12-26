@@ -1,0 +1,1 @@
+- 26/12 00:20 · conta 5 · CLAUDE.md: todo conteúdo entra com o nome em português e o original em inglês, com o lugar de cada tabela.
