@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Mesa firme no celular",
+ "novo": [
+  "Se a internet cair no meio do jogo, a mesa guarda o que você fez, avisa e salva sozinha quando ela voltar"
+ ],
+ "melhor": [
+  "No celular, ao mirar uma magia de área, a caixa fica no pé da tela e o mapa mostra a área inteira, já em cima do inimigo mais perto",
+  "No celular, o botão de encerrar o combate aparece quando não sobra inimigo de pé"
+ ],
+ "corrigido": [
+  "Recarregar a página no meio da luta volta para o mapa, e não para a aba Mesa"
+ ]
+}
