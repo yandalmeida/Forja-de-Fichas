@@ -1,4 +1,4 @@
-import { emInglesDe } from 'mod/ingles'; // nomes em inglês de classes, subclasses, espécies, antecedentes e talentos
+import { emInglesDe, nomeDaCaracteristica } from 'mod/ingles'; // nomes em inglês de classes, subclasses, espécies, antecedentes e talentos
 /* ================= TOMO DAS BRASAS: enciclopédia de tudo o que está no site =================
    Endereços: #tomo · #tomo/<seção> · #tomo/<seção>/<verbete>[/2014] · #tomo/comparar/<seção>/<a>/<b>
    Nada é copiado: os verbetes são montados na hora, a partir dos mesmos catálogos que as fichas usam */
@@ -403,6 +403,7 @@ function indiceDoTomo(edicao) {
   poeRegras(edicao, add);
   lista.forEach(e => {
     if (!e.en) e.en = verbeteEmIngles(e);
+    else if (e.c === 'regras' && nomeDaCaracteristica(e.n)) e.en = nomeDaCaracteristica(e.n) + ' / ' + e.en; // Agarrado → Grappled
     e.r = String(e.r || '');
     e.bn = tiraAcentos(e.n);
     e.be = tiraAcentos(e.en);
@@ -443,7 +444,23 @@ function verbeteEmIngles(e) {
   if (e.c === 'itens' || (e.c === 'equipamento' && e.it)) return nomeEmIngles('item', e.id);
   if (e.c === 'equipamento' && e.w) return nomeEmIngles('arma', e.w[0]);
   if (e.c === 'equipamento' && e.a) return nomeEmIngles('armadura', e.k);
+  if (e.c === 'opcoes') return nomeDaCaracteristica(e.n); // manobras, invocações, metamagia, estilos de luta...
   return '';
+}
+/* nomes em inglês das características que o verbete traz (Rage no Bárbaro, Darkvision na espécie): contam como texto do verbete */
+function caracteristicasEmIngles(e) {
+  const nomes =
+    e.c === 'classes'
+      ? caracteristicasPorNivel(e.id, '', e.ed).map(x => x.n)
+      : e.c === 'subclasses'
+        ? (((REGRAS_DND.SUB[e.cl] || {})[e.id.slice(e.cl.length + 1)] || {}).f || []).map(x => x[1])
+        : e.c === 'especies'
+          ? [
+              ...((tracosDe({ sis: '20' + e.ed, especie: e.id }) || {}).tr || []).map(x => x[0]),
+              (tracosDe({ sis: '20' + e.ed, especie: e.id }) || {}).dv ? 'Visão no Escuro' : ''
+            ]
+          : [];
+  return nomes.map(nomeDaCaracteristica).filter(Boolean).join(' ');
 }
 function buscaNoTomo(q, edicao, c) {
   const P = tiraAcentos(q)
@@ -459,14 +476,15 @@ function buscaNoTomo(q, edicao, c) {
       for (const w of P) {
         let v = ini(verbete.bn, w) ? 12 : verbete.be && ini(verbete.be, w) ? 9 : ini(verbete.bm, w) ? 4 : 0;
         if (!v) {
-          if (verbete.bt === undefined) verbete.bt = tiraAcentos(verbete.r + ' ' + (verbete.b ? verbete.b() : ''));
+          if (verbete.bt === undefined) verbete.bt = tiraAcentos(verbete.r + ' ' + (verbete.b ? verbete.b() : '') + ' ' + caracteristicasEmIngles(verbete));
           v = ini(verbete.bt, w) ? 1 : 0;
         }
         if (!v) return null;
         pontos += v;
       }
       if (verbete.bn === bq) pontos += 30;
-      else if (verbete.be && verbete.be.split(' / ').includes(bq)) pontos += 25; // o nome exato em inglês ("wizard") vem antes de "Hat of Wizardry"
+      else if (verbete.be && verbete.be.split(' / ').includes(bq))
+        pontos += 25; // o nome exato em inglês ("wizard") vem antes de "Hat of Wizardry"
       else if (verbete.bn.startsWith(bq)) pontos += 8;
       return { e: verbete, p: pontos };
     })

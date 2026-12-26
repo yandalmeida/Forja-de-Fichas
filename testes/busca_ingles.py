@@ -26,6 +26,14 @@ with sync_playwright() as p:
                     ('battle master','subclasses','guerreiro.'),('hill dwarf','especies','anao'),('plate armor','equipamento','armadura-'),('rope','equipamento','')]:
         r=tomo(q,'14' if q=='hill dwarf' else '24')
         ok(f'Tomo: "{q}" acha {c}',bool(r) and r[0][0]==c and r[0][1].startswith(ida),r)
+    for q,c,nome in [('agonizing blast','opcoes','Explosão Agonizante'),('precision attack','opcoes','Ataque Preciso'),('quickened spell','opcoes','Magia Acelerada'),('great weapon fighting','opcoes','Combate com Armas Grandes')]:
+        r=json.loads(g.evaluate("q=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo(q,'24')||[]).slice(0,3).map(e=>[e.c,e.n])))",q))
+        ok(f'Tomo: "{q}" acha {nome}',bool(r) and r[0]==[c,nome],r)
+    for q,id_ in [('rage','barbaro'),('arcane recovery','mago'),('stonecunning','anao')]:
+        r=json.loads(g.evaluate("q=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo(q,'24')||[]).slice(0,8).map(e=>e.id)))",q))
+        ok(f'Tomo: "{q}" (característica) acha o verbete {id_}',any(x==id_ or x.startswith(id_) for x in r),r)
+    r=json.loads(g.evaluate("()=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo('grappled','24')||[]).slice(0,3).map(e=>[e.c,e.n])))"))
+    ok('Tomo: "grappled" acha a condição Agarrado',any(x[1].startswith('Agarrad') for x in r),r)
     r=tomo('wizard');ok('Tomo: mostra o nome em inglês sem os apelidos',bool(r) and r[0][2].split(' / ')[0]=='Wizard',r)
     ok('Tomo: a busca em português continua igual',(tomo('mago') or [[0,0]])[0][1]=='mago',tomo('mago'))
     # ---------- ficha de exemplo ----------
@@ -46,13 +54,18 @@ with sync_playwright() as p:
     # ficha aberta: características, magias e catálogo de itens
     E("idDaFichaAberta='fX';location.hash='#ficha';abreRota()");W(1500)
     E("document.querySelectorAll('#v-ficha [data-tab],#v-ficha [data-a=tab]').forEach(()=>0)")
+    E("abaDaFicha='carac';desenhaFicha()");W(600)
     E("buscaDeCaracteristicas='sentinel';filtraCaracteristicas()");W(1000);E("filtraCaracteristicas()")
     vis=E("[...document.querySelectorAll('#v-ficha .flmain .ft[data-tk]')].map(x=>x.dataset.tk+':'+(x.hidden?0:1)).join()")
-    ok('Características: "sentinel" mostra o talento Sentinela',vis=='' or 'sentinela:1' in vis,vis)
+    ok('Características: "sentinel" mostra o talento Sentinela','sentinela:1' in vis,vis)
+    E("buscaDeCaracteristicas='arcane recovery';filtraCaracteristicas()");W(800);E("filtraCaracteristicas()")
+    vis=E("[...document.querySelectorAll('#v-ficha .flmain .ft')].filter(x=>!x.hidden).map(x=>(x.querySelector('b')||{}).textContent).join('|')")
+    ok('Características: "arcane recovery" mostra Recuperação Arcana','Recuperação Arcana' in vis and len(vis.split('|'))<4,vis)
     E("buscaDeCaracteristicas='';filtraCaracteristicas()")
+    E("abaDaFicha='magias';desenhaFicha()");W(600)
     E("filtroDeMagias.q='fireball';magiaFiltra()")
     vis=E("[...document.querySelectorAll('#v-ficha .wp[data-en]')].map(w=>w.dataset.en+':'+(w.hidden?0:1)).join()")
-    ok('Magias da ficha: "fireball" deixa só a Bola de Fogo',vis=='' or ('fireball:1' in vis and 'magic missile:0' in vis),vis)
+    ok('Magias da ficha: "fireball" deixa só a Bola de Fogo','fireball:1' in vis and 'magic missile:0' in vis,vis)
     E("filtroDeMagias.q='';magiaFiltra()")
     ok('Catálogo de itens: a opção leva o nome em inglês',E("(()=>{const d=document.createElement('select');d.innerHTML=opcoesDoCatalogoHTML(fichaAberta());return [...d.options].some(o=>/healing/i.test(o.dataset.en||''))})()"))
     # ---------- tokens genéricos da mesa ----------

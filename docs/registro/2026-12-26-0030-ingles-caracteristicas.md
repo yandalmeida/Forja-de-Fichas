@@ -1,0 +1,1 @@
+- 26/12 00:30 · conta 2 · Busca em inglês das características de classe e subclasse, traços de espécie, manobras, invocações, metamagia, estilos e condições (src/mod/ingles/030, ~1000 nomes oficiais).

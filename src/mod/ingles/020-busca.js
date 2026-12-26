@@ -25,11 +25,10 @@ function indiceEmIngles() {
 }
 let INDICE_EM_INGLES = null;
 const maiusculas = nome => nome.replace(/(^|[\s-])([a-z])/g, (_, antes, letra) => antes + letra.toUpperCase());
-/* tipo: classe, subclasse ('classe/sk'), especie, antecedente ou talento. todos: todos os nomes (para buscar); sem ele, o principal */
+/* tipo: classe, subclasse ('classe/sk'), especie, antecedente, talento ou caracteristica (pelo nome). todos: todos os nomes (para buscar); sem ele, o principal */
 function emInglesDe(tipo, chave, todos) {
+  if (tipo === 'caracteristica') return nomeDaCaracteristica(chave); // chave = o nome no site (030)
   INDICE_EM_INGLES = INDICE_EM_INGLES || indiceEmIngles();
   const nomes = (INDICE_EM_INGLES[tipo] || {})[chave] || [];
   return todos ? nomes.join(' / ') : nomes.length ? maiusculas(nomes[0]) : '';
 }
-
-export { tabelaDeNomes, CLASSES_NO_PDF, PI_SUB, PI_ESPECIE, PI_ANTECEDENTE, PI_TALENTO, PI_T14, emInglesDe };

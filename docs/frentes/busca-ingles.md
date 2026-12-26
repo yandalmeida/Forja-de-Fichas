@@ -13,5 +13,10 @@ Onde ficam os nomes: `src/mod/ingles/` (tabelas "inglês = chave" que eram do le
 A base chega neles por `nomeEmInglesNaBusca(tipo, chave, refaz)` (10-nucleo/031): baixa o módulo na primeira busca e repete a busca quando chega.
 Teste: `testes/busca_ingles.py`.
 
-Falta (sem nomes em inglês no site ainda): características de classe e traços de espécie (Fúria/Rage, Visão no Escuro/Darkvision),
-manobras, invocações místicas, condições na ficha.
+Características, traços, manobras, invocações, metamagia, estilos de luta e condições (26/12): `src/mod/ingles/030-caracteristicas.js`,
+uma linha "nome no site=nome oficial" (só conteúdo oficial; homebrew e Warcraft ficam de fora). `nomeDaCaracteristica(nome)` entende
+"(2014)", "(6º)" e "Canalizar: ...". No Tomo, as opções ganham `en` e os nomes em inglês das características entram no texto do verbete
+(`caracteristicasEmIngles`: "rage" acha o Bárbaro); as regras ganham o nome da condição ("grappled"). Na ficha, a busca de características
+compara o nome em negrito de cada linha.
+
+Falta: homebrew, Warcraft e livros de fãs (sem nome oficial em inglês); características novas precisam de uma linha em 030.

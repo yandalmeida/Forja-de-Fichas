@@ -79,7 +79,13 @@ function filtraCaracteristicas() {
     elemento = $('#v-ficha');
   if (!elemento) return;
   elemento.querySelectorAll('.flmain .ft').forEach(x => {
-    const ingles = x.dataset.tk ? nomeEmInglesNaBusca('talento', x.dataset.tk, filtraCaracteristicas) : ''; // "Sentinel" acha Sentinela
+    // "Sentinel" acha o talento Sentinela; "Rage" e "Darkvision" acham a característica e o traço pelo nome em negrito
+    const nome = (x.querySelector('b') || {}).textContent || '';
+    const ingles = !busca
+      ? ''
+      : x.dataset.tk
+        ? nomeEmInglesNaBusca('talento', x.dataset.tk, filtraCaracteristicas)
+        : nomeEmInglesNaBusca('caracteristica', nome, filtraCaracteristicas);
     x.hidden = !!busca && !tiraAcentos((x.textContent + ' ' + ingles).toLowerCase()).includes(busca);
   });
   elemento.querySelectorAll('.flmain .card').forEach(c => {
@@ -719,7 +725,7 @@ function abaCaracteristicasHTML(ficha, contas) {
   const SD = ficha.semDesc !== false;
   html +=
     `<div class="ftbar">` +
-    `<input id="ft-q" type="search" placeholder="Procurar característica, traço ou talento"` +
+    `<input id="ft-q" type="search" placeholder="Procurar característica, traço ou talento (português ou inglês)"` +
     ` value="${esc(buscaDeCaracteristicas)}" autocomplete="off" aria-label="Procurar característica">` +
     `<button class="btn sm" data-a="semdesc" aria-pressed="${!SD}">${SD ? 'Texto completo' : 'Resumir'}</button></div>` +
     `<div class="cols${SD ? ' semdesc' : ''}"><div class="grid">` +
