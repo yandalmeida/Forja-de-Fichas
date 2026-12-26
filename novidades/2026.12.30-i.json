@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Lâmina Solar e dano contra criaturas",
+ "novo": [
+  "Lâmina Solar (Sun Blade) na loja e no Inventário, com o +1d8 radiante contra mortos-vivos automático",
+  "Criador de itens e de armas: dano a mais contra um tipo de criatura, como 2d8 radiante contra mortos-vivos, que entra sozinho no combate"
+ ],
+ "corrigido": [
+  "Arma mágica criada na Oficina e comprada na loja agora vira ataque na ficha",
+  "Arma mágica adicionada pelo Inventário não perde mais o poder dela"
+ ]
+}
