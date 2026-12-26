@@ -5,6 +5,8 @@ const GRUPOS_DE_ACAO = ['tr', 'ac', 'bo', 're', 'le'];
 function guardaAcoesDasFases(monstro) {
   if (!(monstro.fases || []).length) return monstro;
   monstro.guarda = [];
+  // as imagens não vão com o token (dados.mon viaja inteiro a cada mudança): ao virar, vêm da criação na Oficina (imagemNovaDoToken)
+  monstro.fases = monstro.fases.map(({ img, ...fase }) => (img ? { ...fase, temImg: 1 } : fase));
   GRUPOS_DE_ACAO.forEach(grupo => {
     const todas = monstro[grupo] || [];
     todas.filter(faseDaAcao).forEach(acao => monstro.guarda.push({ g: grupo, a: acao }));
@@ -75,8 +77,17 @@ async function viraFase(token, indice) {
     mu,
     fase: indice + 1
   });
+  const imagem = imagemNovaDoToken(dados.mon, fase, indice);
+  if (imagem) trocaImagemDoToken(vivo, imagem);
   anunciaFase(vivo, fase, indice);
   if (fase.tam && TAMANHO_EM_QUADRADOS[fase.tam]) await mudaTamanhoDoToken(vivo, TAMANHO_EM_QUADRADOS[fase.tam]);
+}
+/* a imagem enviada para a fase mora na criação do mestre; se ela foi apagada ou mudou, vale a arte pronta */
+function imagemNovaDoToken(monstro, fase, indice) {
+  const naOficina = ((CRIACOES[monstro.id] || {}).fases || []).filter(x => x.n);
+  const original = naOficina.find(x => x.n === fase.n && x.img) || naOficina[indice] || {};
+  if (fase.temImg && !imagemSegura(original.img)) avisaNaMesa('A imagem da fase “' + esc(fase.n) + '” não está mais na sua Oficina.');
+  return imagemDaFase({ arte: fase.arte, img: fase.temImg ? original.img : '' });
 }
 async function mudaTamanhoDoToken(token, quadrados) {
   token.tam = quadrados;

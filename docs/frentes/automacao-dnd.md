@@ -317,3 +317,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   Entra no ataque (`condicoesNoAtaque`) e no pedido de salvaguarda (`condicoesNaSalvaguarda`). `contE` (chefes) tem prioridade. Novo no molde: `tmx` (tamanho máximo), `exa`, `mais` em
   cadeia (`rot`); em `rep`: `falhaRep`, `falhaDur`. O que depende da cena (engolir, possuir, grudar) volta em `confere` e vira aviso. Investida: só com o movimento contado no combate.
   À mão: o dano extra da investida (o aviso lembra), "falha por 5 ou mais", auras (traços). Teste: `testes/condicoes_dos_monstros.py`.
+- **Imagem por fase (conta 4, 25/12 à noite):** `fase.img` (enviada, 256 px) ou `fase.arte` (nome em `TOKENS_GENERICOS`). A imagem não entra em `dados.mon` do token, que viaja inteiro a cada
+  mudança: ao virar, `imagemNovaDoToken` (mod/mesa/160) busca na criação da Oficina do mestre pelo id. Se a criação foi apagada, avisa e fica a arte pronta.

@@ -306,6 +306,10 @@ Object.assign(act, {
     chefeNovo = null;
     desenhaEditorDeCriacao();
   },
+  chefeimgtira(botao) {
+    delete criacaoAberta.fases[+botao.dataset.v].img;
+    desenhaEditorDeCriacao();
+  },
   chefefase() {
     criacaoAberta.fases = [...(criacaoAberta.fases || []), { n: '', quando: 'zero', pv: String(pvDoMonstro(criacaoAberta)), fala: '' }];
     desenhaEditorDeCriacao();
@@ -317,11 +321,43 @@ const campoDaFase = (i, chave, rotulo, valor, exemplo) =>
   `<div><label>${rotulo}</label><input data-hbl="fases.${i}.${chave}" value="${esc(valor || '')}" placeholder="${exemplo}"></div>`;
 const simOuNao = (campo, rotulo, valor) =>
   `<div><label>${rotulo}</label><select data-hbl="${campo}"><option value="">Não</option><option value="1"${valor ? ' selected' : ''}>Sim</option></select></div>`;
+/* imagem que o token mostra quando a fase vira: enviada pelo mestre ou uma arte pronta */
+function imagemDaFaseEditorHTML(fase, i) {
+  const prontas = ['Monstros', 'Bestas', 'Pessoas'].map(grupo => [grupo, TOKENS_GENERICOS.filter(arte => arte[0] === grupo).map(arte => arte[1])]);
+  return (
+    `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${retratoDaFase(fase, 48)}` +
+    `<label class="btn sm" style="cursor:pointer">🖼 ${fase.img ? 'Trocar imagem' : 'Imagem desta fase'}` +
+    `<input type="file" data-faseimg="${i}" accept="image/*" hidden></label>` +
+    (fase.img
+      ? `<button class="btn sm ghost" data-a="chefeimgtira" data-v="${i}">Tirar imagem</button>`
+      : `<select data-hbl="fases.${i}.arte" aria-label="Arte pronta da fase ${i + 2}" style="width:auto;flex:1;min-width:150px"><option value="">ou uma arte pronta…</option>` +
+        prontas
+          .map(
+            ([grupo, nomes]) =>
+              `<optgroup label="${grupo}">${nomes.map(n => `<option${fase.arte === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`
+          )
+          .join('') +
+        `</select>`) +
+    `</div>`
+  );
+}
+document.addEventListener('change', async evento => {
+  const campo = evento.target;
+  const i = campo.dataset && campo.dataset.faseimg;
+  if (i === undefined || !campo.files || !campo.files[0] || !criacaoAberta || !(criacaoAberta.fases || [])[+i]) return;
+  try {
+    criacaoAberta.fases[+i].img = await comprimeImagem(campo.files[0], 256, 0.82);
+    desenhaEditorDeCriacao();
+  } catch (erro) {
+    $('#hberr').textContent = 'Não foi possível abrir essa imagem.';
+  }
+});
 function faseEditorHTML(fase, i) {
   return (
     `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
     `<input data-hbl="fases.${i}.n" value="${esc(fase.n)}" placeholder="Nome da fase ${i + 2} (ex.: Forma Verdadeira)" aria-label="Nome da fase ${i + 2}">` +
     `<button class="x" data-a="hbrm" data-k="fases" data-v="${i}" aria-label="Remover fase">×</button></div>` +
+    imagemDaFaseEditorHTML(fase, i) +
     `<div class="mini"><div><label>Quando vira</label><select data-hbl="fases.${i}.quando">` +
     Object.entries(QUANDO_VIRA_A_FASE)
       .map(([k, n]) => `<option value="${k}"${(fase.quando || 'zero') === k ? ' selected' : ''}>${n[0].toUpperCase() + n.slice(1)}</option>`)

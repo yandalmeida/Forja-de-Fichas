@@ -81,6 +81,7 @@ with sync_playwright() as p:
     E(G,"salvaDadosDoToken(MAPA.toks.get('%s'),{mu:{rl:3,rec:{},dia:{}}})"%a);W(300)
     E(G,"danoAplica('%s',9999,'','teste')"%a);W(1000);t=tok(a)
     ok('cairia a 0: vira urso Enorme com 200 PV',t['d']['hp']==200 and t['d']['max']==200 and t['d']['fase']==1 and t['tam']==3,(t['d'].get('hp'),t['d'].get('fase'),t['tam']))
+    ok('Alzzin vira urso também na imagem',E(G,"MAPA.imgs['%s']===imagemGenerica(tokenGenericoN('Urso'))"%a))
     ok('ganha a ação da fase e recupera a Resistência Lendária',any('Mardum' in n for n in nomes(a,'le')) and t['d']['mu']['rl']==0,(nomes(a,'le'),t['d']['mu']))
     E(G,"danoAplica('%s',50,'','teste')"%a);W(500);ok('dano comum continua normal',tok(a)['d']['hp']==150)
     E(G,"act.mpmonver({dataset:{v:'%s'}})"%a);W(300);tx=M2(G);ok('ficha no mapa mostra a fase e o botão',('fase 2 de 3' in tx) and 'Virar agora' in tx,tx[:200])
@@ -129,10 +130,22 @@ with sync_playwright() as p:
     m=J(P,"montaChefe({base:monstroDoSrd('ww_akumai'),tema:'gelo',vida:1,fases:0,lendarias:3,resistencias:1,covil:0,nome:''})")
     ok('base que já era chefe não deixa ação presa em fase que saiu',m['fases']==[] and not any(a.get('fase') for g in('ac','le','tr') for a in m[g]) and len(m['le'])==4,[a.get('fase') for a in m['le']])
 
+    # ---- imagem da fase: uma enviada, outra das prontas
+    E(P,"act.hbedit({dataset:{id:'%s'}})"%s_['id']);W(400)
+    import base64;PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8Dwn4GIwDiqkL4KAcT9GO0U4BxoAAAAAElFTkSuQmCC')
+    P.locator('[data-faseimg="0"]').set_input_files({'name':'a.png','mimeType':'image/png','buffer':PNG});W(700)
+    P.locator('[data-hbl="fases.1.arte"]').select_option('Demônio');W(300);ok('o editor mostra os dois retratos',P.locator('#modalroot .card img').count()==2,P.locator('#modalroot .card img').count())
+    P.locator('[data-hbl="fases.1.arte"]').scroll_into_view_if_needed();P.screenshot(path=os.path.join(SAIDA,'chefe_imagem.png'));P.locator('[data-a=hbsave]').click();W(900)
+    s_=J(P,"CRIACOES['%s']"%s_['id']);ok('a imagem fica salva na fase',s_['fases'][0]['img'].startswith('data:image/') and s_['fases'][1]['arte']=='Demônio',s_['fases'][0].get('img','')[:40])
+
     # ---- o chefe criado na mesa
     E(G,"window.__c=%s;CRIACOES[__c.id]=__c;act.mptokmon({dataset:{id:__c.id}})"%json.dumps(s_));W(1200)
     b_=J(G,"[...MAPA.toks.values()].filter(t=>t.nome==='Brasa, o Devorador').map(t=>t.id)")[0]
-    for _ in range(2): E(G,"danoAplica('%s',9999,'','teste')"%b_);W(900)
+    ok('o token no mapa não carrega a imagem dentro dos dados','data:image' not in json.dumps(tok(b_)['d']))
+    img=lambda g:E(g,"MAPA.imgs['%s']||''"%b_)
+    antes=img(G);E(G,"danoAplica('%s',9999,'','teste')"%b_);W(900);ok('ao virar a fase o token troca de imagem',img(G)==s_['fases'][0]['img']!=antes,img(G)[:40])
+    W(1500);ok('e o jogador vê a mesma',img(P)==img(G),img(P)[:40])
+    E(G,"danoAplica('%s',9999,'','teste')"%b_);W(900);ok('na outra fase, a arte pronta',img(G)==E(G,"imagemGenerica(tokenGenericoN('Demônio'))"))
     t=tok(b_);ok('na última fase causa dano a mais e resiste ao tema',t['d']['fase']==2 and any(e.get('dm')=='+1d6' for e in t['d']['efs']) and 'Fogo' in t['d']['mon']['res'] and t['d']['hp']==s_['pv'],(t['d'].get('fase'),t['d'].get('efs'),t['d']['mon']['res']))
     E(G,"act.chefecovil({dataset:{v:'%s'}})"%b_);W(900);ok('covil entra na iniciativa 20 com as três ações',J(G,"[objetoDoCovil().dados.L.length,entradasDaIniciativa().find(e=>e.id===idDoCovil()).dados.v]")==[3,20])
     ok('nenhum erro nas páginas',not errs,errs[:4]);b.close()

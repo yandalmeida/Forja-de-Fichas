@@ -1,18 +1,26 @@
 /* ---------- Chefes: fases e dano contínuo dos monstros (a parte que a ficha do monstro mostra) ----------
-   monstro.fases: [{ n, quando, pv, fala, ca, desl, tam, res, imu, dm, rl, limpa }] — cada uma acontece uma vez, na ordem.
+   monstro.fases: [{ n, quando, pv, fala, ca, desl, tam, res, imu, dm, rl, limpa, img, arte }] — cada uma acontece uma vez, na ordem.
      quando: 'zero' (cairia a 0 PV), 'metade' (chegou à metade) ou 'manual' (o mestre toca no botão)
      pv: '200' volta a 200 · '+100' recupera 100 · vazio não muda · dm: dado de dano a mais nos ataques
+     img: imagem enviada, que o token passa a mostrar · arte: nome de uma arte pronta (TOKENS_GENERICOS), usada quando não há img
    acao.fase: '1' = só aparece a partir da 1ª virada de fase · '1s' = só enquanto ela durar
    monstro.covil: ações de covil, uma por linha ("Nome: o que faz")
    acao.contE: dano contínuo (dado). contT tipo ('' = perde PV) · contN nome · contC condições ('envenenado,contido') · contSv e contCd: salvaguarda
      pedida depois do acerto · contRep: repete a salvaguarda (contAt, se o acerto não pede uma) no fim do turno · contCura: fecha com cura · contMin: dura 1 minuto · contOk: também quem passa
    Na mesa: mod/mesa/160-chefes.js. Para montar um chefe: mod/oficina/085-chefes.js. */
 const QUANDO_VIRA_A_FASE = { zero: 'quando cairia a 0 PV', metade: 'ao chegar à metade dos PV', manual: 'quando o mestre tocar no botão' };
+const imagemDaFase = (fase, lado) => imagemSegura(fase.img) || (fase.arte && imagemGenerica(tokenGenericoN(fase.arte), lado)) || '';
 const faseDaAcao = acao => parseInt(acao.fase, 10) || 0;
 const acaoSoNaFase = acao => /s$/.test(String(acao.fase || ''));
 const seloDaFase = acao => {
   const fase = faseDaAcao(acao);
   return fase ? ` <span class="mute" style="font-size:12px">(${acaoSoNaFase(acao) ? 'só na' : 'a partir da'} fase ${fase + 1})</span>` : '';
+};
+const retratoDaFase = (fase, lado) => {
+  const imagem = imagemDaFase(fase, 112);
+  return imagem
+    ? `<img src="${imagem}" alt="" style="width:${lado}px;height:${lado}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px">`
+    : '';
 };
 function fasesDoMonstroHTML(monstro) {
   const fases = (monstro.fases || []).filter(fase => fase.n);
@@ -40,7 +48,7 @@ function fasesDoMonstroHTML(monstro) {
         fases
           .map(
             (fase, i) =>
-              `<p style="margin:6px 0"><b><i>Fase ${i + 2}: ${esc(fase.n)}</i></b>, ${QUANDO_VIRA_A_FASE[fase.quando] || QUANDO_VIRA_A_FASE.zero}. ${esc(muda(fase))}</p>`
+              `<p style="margin:6px 0">${retratoDaFase(fase, 36)}<b><i>Fase ${i + 2}: ${esc(fase.n)}</i></b>, ${QUANDO_VIRA_A_FASE[fase.quando] || QUANDO_VIRA_A_FASE.zero}. ${esc(muda(fase))}</p>`
           )
           .join('')
       : '') + (covil.length ? titulo('Ações de covil') + covil.map(linha => `<p style="margin:6px 0">${esc(linha)}</p>`).join('') : '')
