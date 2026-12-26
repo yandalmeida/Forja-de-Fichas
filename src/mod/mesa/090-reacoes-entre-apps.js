@@ -508,7 +508,7 @@ function esperaReacaoDeCa(id, lista, lab, fim) {
       else if (Rs[i].cr0) cr0.push(x.t.id);
     });
     if (!SESSAO) return;
-    const Ps = [...new Set([espera.p, COMBATE.pend, danoEsperando])].filter(p => p && p.espera === id);
+    const Ps = [...new Set([espera.p, espera.grupo, COMBATE.pend, danoEsperando])].filter(p => p && p.espera === id);
     let vazio = false;
     Ps.forEach(pendente => {
       delete pendente.espera;

@@ -355,3 +355,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   `monacao` faz o mesmo que a ficha (`monatk`, `monsv`, `chamaPelaAcao`, `lancaMagiaDaAcao`). `alvosSugeridos` ordena por distância (fora: 0 PV, escondido, aliado; no fim: atrás de parede ou
   invisível). Alvo marcado à mão manda; o que o painel marca (`ALVO_DO_PAINEL`) vale só para aquela criatura e aquele turno. Aparece também para o jogador que controla uma criatura.
   À mão: andar até o alvo (o painel só diz quanto falta) e ação que é só texto. Teste: `testes/turno_do_monstro.py`.
+- **Ataque em grupo (conta 4, 26/12):** `mod/mesa/171`, botão embaixo de cada ataque no painel do monstro (170), só para o mestre. `grupoQueAtaca` junta quem está na mesma vez da iniciativa, tem o
+  mesmo ataque, ainda pode atacar e alcança o alvo. Cada toque é **um** ataque de cada um, rolado em sequência por `rolaDados20` + `ataqueNosAlvos`, esperando a reação do alvo (`espera.grupo`
+  em `esperaReacaoDeCa`, 090): o Escudo Arcano já vale para os golpes seguintes. `aplicaGolpesDoGrupo` aplica golpe a golpe e para quando o alvo cai. Alvo em Santuário ou mais de um alvo: um
+  por vez. O dono dispensou o botão de andar até o alvo. Teste: `testes/ataque_em_grupo.py`.

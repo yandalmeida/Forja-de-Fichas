@@ -126,9 +126,9 @@ function turnoDoMonstroHTML(token) {
   const magias = monstroMagiaHTML(monstro);
   const aberto = !!MAPA.magiasAb;
   return (
-    `<div class="atks">${acoes.some(({ jeito }) => jeito !== 'usar') ? emQuemHTML(token, alvos) : ''}` +
+    `<div class="atks">${golpesPendentesHTML()}${acoes.some(({ jeito }) => jeito !== 'usar') ? emQuemHTML(token, alvos) : ''}` +
     (varios ? `<small class="mute" style="font-size:12px">${esc(varios.t)}</small>` : '') +
-    acoes.map(acao => acaoNoPainelHTML(token, monstro, alvos, acao)).join('') +
+    acoes.map(acao => acaoNoPainelHTML(token, monstro, alvos, acao) + ataqueEmGrupoHTML(token, alvos, acao)).join('') +
     (magias ? `<button class="btn sm atkm" data-a="magpainel" aria-expanded="${aberto}">✨ Magias ${aberto ? '▴' : '▾'}</button>${aberto ? magias : ''}` : '') +
     `${proximoDoGrupoHTML(token)}<button class="btn sm ghost" data-a="mpmonver" data-v="${esc(token.id)}">Ver ficha completa</button></div>`
   );
