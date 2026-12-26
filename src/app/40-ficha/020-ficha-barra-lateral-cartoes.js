@@ -79,7 +79,8 @@ function filtraCaracteristicas() {
     elemento = $('#v-ficha');
   if (!elemento) return;
   elemento.querySelectorAll('.flmain .ft').forEach(x => {
-    x.hidden = !!busca && !tiraAcentos(x.textContent.toLowerCase()).includes(busca);
+    const ingles = x.dataset.tk ? nomeEmInglesNaBusca('talento', x.dataset.tk, filtraCaracteristicas) : ''; // "Sentinel" acha Sentinela
+    x.hidden = !!busca && !tiraAcentos((x.textContent + ' ' + ingles).toLowerCase()).includes(busca);
   });
   elemento.querySelectorAll('.flmain .card').forEach(c => {
     const L = c.querySelectorAll('.ft');
@@ -94,7 +95,7 @@ function magiaFiltra() {
     c = [...elemento.querySelectorAll('.flmain .card')].find(x => x.querySelector('[data-a=infomag]'));
   if (!c) return;
   c.querySelectorAll('.wp').forEach(w => {
-    const nm = tiraAcentos((w.querySelector('.rl2') || w).textContent.toLowerCase()),
+    const nm = tiraAcentos((w.querySelector('.rl2') || w).textContent.toLowerCase()) + ' ' + (w.dataset.en || ''),
       pr = !w.querySelector('[data-a=prep]') || w.querySelector('[data-a=prep].p1,[data-a=prep].p2'),
       tp = (w.querySelector('.rl2 small') || {}).textContent || '';
     w.hidden = (!!busca && !nm.includes(busca)) || (k === 'prep' && !pr) || (k && k !== 'prep' && !new RegExp('^' + k, 'i').test(tp));
@@ -364,7 +365,9 @@ function opcoesDoCatalogoHTML(ficha) {
         .filter(([, v]) => !v.oculto && fn(v) && (homebrewLiberado(ficha, v) || pacoteLiberado(ficha, v, 1)))
         .sort((a, b) => a[1].n.localeCompare(b[1].n));
       return o.length
-        ? `<optgroup label="${g}">${o.map(([k, v]) => `<option value="${k}">${esc(v.n)}${v.sint ? ' (sint.)' : ''}</option>`).join('')}</optgroup>`
+        ? `<optgroup label="${g}">` +
+            o.map(([k, v]) => `<option value="${k}" data-en="${esc(nomeEmIngles('item', k))}">${esc(v.n)}${v.sint ? ' (sint.)' : ''}</option>`).join('') +
+            `</optgroup>`
         : '';
     })
     .join('');
@@ -381,7 +384,7 @@ function adicionarItensHTML(ficha) {
     ` style="width:100%;min-height:52px;font-size:16px;margin-bottom:12px">💰 Abrir a loja</button><details data-itens>` +
     `<summary class="mute" style="cursor:pointer;font-size:14px;margin-bottom:8px">Adicionar do catálogo, sem a loja` +
     `</summary><div class="grid"><label for="it-k">Adicionar do catálogo</label>` +
-    `<input id="it-q" type="search" placeholder="Pesquisar item pelo nome" aria-label="Pesquisar item no catálogo"` +
+    `<input id="it-q" type="search" placeholder="Pesquisar item, em português ou inglês" aria-label="Pesquisar item no catálogo"` +
     ` autocomplete="off"><p id="it-n" class="mute" style="font-size:13px;margin:-4px 0 0" hidden></p><div class="expr">` +
     `<select id="it-k">` +
     `</select><button class="btn" data-a="itadd">Adicionar</button></div></div></details>` +
@@ -510,7 +513,8 @@ function magiasDoCirculoHTML(ficha, contas, nv) {
           .map(magia => {
             const magiaDoLivro = magiaDoCatalogo(ficha, magia.nome);
             return (
-              `<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px">` +
+              `<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px"` +
+              ` data-en="${esc(tiraAcentos(MAGIA_EM_INGLES[(magiaDoLivro && magiaDoLivro.n) || magia.nome] || ''))}">` + // a busca acha pelo nome em inglês
               (nv
                 ? `<button class="dot ${magia.prep ? 'p1' : ''}" data-a="prep" data-v="${magia.i}" aria-label="Preparada" title="Preparada"></button>`
                 : '<span></span>') +

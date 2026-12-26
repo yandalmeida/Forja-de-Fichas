@@ -293,7 +293,7 @@ function monstrosDaOficinaHTML(mons) {
       .map(
         h =>
           `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}"` +
-          ` data-n="${esc(tiraAcentos(h.nome))}">` +
+          ` data-n="${esc(tiraAcentos(h.nome + ' ' + (h.en || '')))}">` +
           (h.img
             ? `<img src="${imagemSegura(h.img)}" alt=""` +
               ` style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">`

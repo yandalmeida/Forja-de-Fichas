@@ -594,11 +594,12 @@ function tkGenHTML() {
     `<button class="chip on" data-a="tkgcat" data-v="">Todos</button>` +
     TOKENS_PRONTOS_CATEGORIAS.map(c => `<button class="chip" data-a="tkgcat" data-v="${esc(c)}">${esc(c)}</button>`).join('') +
     `</div>` +
-    `<input id="tk-gq" type="search" placeholder="🔎 Procurar (ex.: cavalo, baú)" aria-label="Procurar token genérico"` +
+    `<input id="tk-gq" type="search" placeholder="🔎 Procurar (ex.: cavalo, baú, horse)" aria-label="Procurar token genérico"` +
     ` style="margin-bottom:6px"><div class="tkgrid" id="tk-gl">` +
     TOKENS_GENERICOS.map(
       (x, i) =>
-        `<div class="tkg" data-c="${esc(x[0])}" data-n="${esc(tiraAcentos(x[1]))}">` +
+        // o nome do desenho é em inglês (horse-head, treasure-chest): a busca também acha "horse" ou "chest"
+        `<div class="tkg" data-c="${esc(x[0])}" data-n="${esc(tiraAcentos(x[1]) + ' ' + String(x[2] || '').replace(/-/g, ' '))}">` +
         `<button data-a="tkgcria" data-i="${i}" title="Colocar ${esc(x[1])} no mapa"><img class="tkgi" data-tka="${i}" alt="">` +
         `<span class="tkgn">${esc(x[1])}</span></button>` +
         `<button class="tkgs" data-a="tkgsalva" data-i="${i}" title="Guardar na sua biblioteca"` +
