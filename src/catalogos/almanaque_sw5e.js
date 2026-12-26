@@ -31,8 +31,8 @@ Além dos tipos do 5e, o SW5e usa outros:
 - **Verdadeiro:** dano que quase nada resiste.
 - **Força:** a própria Força, usado por alguns poderes.
 Muitos inimigos resistem ou são vulneráveis a esses tipos; confira a ficha de cada um.
-# Chocado ~ chocado condição choque ion eletricidade reação deslocamento
-Uma criatura **chocada** tem o **deslocamento pela metade** e **não pode usar reações**. Na mesa, a condição Chocado já corta as reações e o movimento.
+# Chocado ~ chocado condição choque ion eletricidade reação ação bônus
+Uma criatura **chocada** **não pode usar reações** e, no turno dela, usa **só a ação ou só a ação bônus**, nunca as duas. O deslocamento não muda. Na mesa, a condição Chocado já faz valer as duas coisas.
 # Propriedades das armas ~ rajada disparo rapido recarga força propriedade blaster vibro sabre
 As armas do SW5e trazem propriedades próprias além das do 5e, como **rajada** (atira em área, os alvos fazem salvaguarda), **disparo rápido** (gasta mais munição para causar mais dano), **recarga N** (tiros antes de recarregar) e **Força N** (precisa de Força mínima para usar sem desvantagem). O texto de cada propriedade fica na ficha da arma.
 ## Equipamento e dinheiro|user

@@ -60,7 +60,7 @@ function efeitoDoExplosivo(texto, at, cd) {
   const repete = /Repete a salvaguarda no (fim|começo)/.exec(texto);
   const umMinuto = { n: 10, q: 'fim', anc: 'alvo', ...(repete ? { rep: { at, cd, q: repete[1] === 'fim' ? 'fim' : 'ini' } } : {}) };
   const umTurno = { n: 1, q: 'fim', anc: 'alvo' };
-  const lento = /1 nível de lent/.test(texto) ? { vp: -3, nt: '1 nível de lento' } : null;
+  const lento = /1 nível de lent/.test(texto) ? { vp: -4.5, nt: '1 nível de lento' } : null;
   const atrapalha = /desvantagem no primeiro ataque/.test(texto) ? { aa: -1, atk: 1 } : null;
   if (!cond.length && !lento && !atrapalha) return null;
   if (cond.includes('caido')) return { cond, ef: {} };

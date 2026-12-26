@@ -115,6 +115,20 @@ Object.assign(PASSOS_DOS_LIVROS, {
   mg_antecipa: golpeSw('re', 'mg_antecipa', 'Contra-ataque', {
     mais: eu => ({ efn: 'Contra-ataque', ef: { src: eu.id, aa: -1, atk: 1, n: 1, q: 'fim', anc: 'alvo' } })
   }),
+  mg_postura: { eco: 'bo', mesa: true, faz: ({ eu, contas }) => gravaEconomia(eu, { opx: contas.pb }) },
+  tempolento: {
+    eco: '',
+    mesa: true,
+    impede: ({ eu, contas }) =>
+      usouNaRodada(eu, 'tempolento') ? 'já usado nesta rodada.' : (((contas.swp || {}).forca || {}).resta || 0) < 1 ? 'sem pontos de Força.' : '',
+    faz({ eu, ficha }) {
+      const { total } = rolaExpressao('1' + swDadoPorNivel(nivelNaClasse(ficha, 'sw_sentinela')));
+      gastaDanoExtra([{ res: 'swforca' }]);
+      situacaoMarca(eu, 'tempolento');
+      pedeCondicoes([eu.id], [], 'Tempo Lento', { ...ateOFimDesteTurno(eu), vp: 1.5 * total });
+      avisaNaMesa('💨 Tempo Lento: +' + metrosPorExtenso(1.5 * total) + ' de deslocamento neste turno.');
+    }
+  },
   mg_horda: golpeSw('', 'mg_horda', 'Quebra-Hordas', { ...umPorTurno, pena: false, serve: () => true, metros: 180 })
 });
 
@@ -153,7 +167,7 @@ const NO_COMBATE_SW = {
   gunning_mastery: 'a FOR exigida pelas armas cai um degrau',
   mounted_mastery: 'pergunta o dano extra ao acertar',
   onslaught_mastery: 'ataque de oportunidade em quem cai ou se levanta ao lado, e pergunta o dano extra ao acertar',
-  sentinel_mastery: 'ataque de oportunidade mesmo contra quem Desengaja',
+  sentinel_mastery: 'ataque de oportunidade mesmo contra quem Desengaja, botão da postura defensiva e duas reações por rodada ao Esquivar',
   sharpshooter_mastery: 'longo alcance sem desvantagem, cobertura menor e ' + TROCA_NO_ATAQUE,
   shield_mastery: 'escudo nas salvaguardas de DES e reação que reduz o dano',
   snapshot_mastery: 'reação contra quem chega a 9 m, botão do tiro extra e cobertura menor de perto',
@@ -168,6 +182,8 @@ const NO_COMBATE_SW = {
   'hab:Causar Dano': 'botão em Recursos',
   'hab:Prestar Auxílio': 'botão em Recursos',
   'hab:Matador de Colossos': 'pergunta o dano extra contra quem está ferido',
+  'hab:Defesa contra Ataques Múltiplos': '+4 na CA contra quem o acertou, até o fim do turno',
+  'hab:Resistir à Maré': 'reação que joga o ataque errado em outra criatura',
   'hab:Escapar da Horda': 'desvantagem nos ataques de oportunidade contra você',
   'hab:Vontade de Aço': 'vantagem na salvaguarda contra ficar amedrontado',
   'hab:Evasão': 'nada de dano ao passar em DES, metade ao falhar',

@@ -36,7 +36,7 @@ with sync_playwright() as p:
     r=J("""Object.entries(TALENTOS_E_ITENS.I).filter(([k,i])=>/^sw5e_/.test(k)&&EXPLOSIVO_DE_USAR.test(k)&&!lerExplosivo(k)).map(x=>x[0])"""); ok('todo item com o botão Usar é entendido',not r,r[:6])
     r=L('sw5e_thermal_detonator'); ok('detonador térmico: dois danos, raio de 6 m e derruba',(r['dano'],r['areas'][0]['area']['m'],r['ef']['cond'])==({'expr':'2d6+2d10','tipo':'fogo e cinético','metade':True},6,['caido']),r)
     r=L('sw5e_grenade_stun'); ok('atordoante: atordoado até o fim do turno e inconsciente por 1 minuto, repetindo',(r['ef']['cond'],r['ef']['ef']['n'],r['ef']['ef']['mais']['cond'],r['ef']['ef']['mais']['rep'])==(['atordoado'],1,['inconsciente'],{'at':'con','cd':14,'q':'fim'}),r)
-    r=L('sw5e_grenade_cryo'); ok('criogênica: −3 m de deslocamento por 1 minuto',(r['ef']['cond'],r['ef']['ef']['vp'],r['ef']['ef']['n'])==([],-3,10),r)
+    r=L('sw5e_grenade_cryo'); ok('criogênica: −4,5 m de deslocamento por 1 minuto',(r['ef']['cond'],r['ef']['ef']['vp'],r['ef']['ef']['n'])==([],-4.5,10),r)
     r=L('sw5e_mine_gas'); ok('mina de gás: 2d6, área de 4,5 m que fica',(r['dano']['expr'],r['fica'],r['areas'][0]['area']['m'])==('2d6',True,4.5),r)
     r=L('sw5e_ap_grenade_gas_3'); ok('granada de gás mortal: CD 20, 8d6, envenenado na névoa',(r['cd'],r['dano']['expr'],r['ef'])==(20,'8d6',{'cond':['envenenado'],'ef':{'zn':1}}),r)
     r=L('sw5e_projector_canister_corrosive'); ok('cilindro corrosivo: linha (3 usos) ou cone, desvantagem no próximo ataque',([a['usos'] for a in r['areas']],r['ef']['ef'].get('aa'))==([3,1],-1),r)
@@ -138,7 +138,7 @@ with sync_playwright() as p:
 
     # cartucho projetor: três linhas ou um cone; a cobertura cai um passo
     novo_turno(); i_=str(idx('projector_canister_cryo')); A_(P,'explosivovai',v=i_,t='0'); W(300); E(P,"(a=>{a.a={x:315,y:315};a.b={x:315+a.L,y:315}})(MAPA.aoe)"); confirma(); r=svs()
-    ok('cilindro criogênico em linha: só o Orc, CD 16, −3 m',len(r)==1 and r[0]['alvos']==['tO'] and r[0]['cd']==16 and r[0].get('cobMenos')==1 and r[0]['ef']['vp']==-3,r)
+    ok('cilindro criogênico em linha: só o Orc, CD 16, −4,5 m',len(r)==1 and r[0]['alvos']==['tO'] and r[0]['cd']==16 and r[0].get('cobMenos')==1 and r[0]['ef']['vp']==-4.5,r)
     ok('sobram dois disparos',E(P,"fichas.fA.itens[%s].disparos"%i_)==2)
     r=J_=E(P,"(c=>{const g=cobertura;return [5,2].map(v=>{cobertura=()=>v;const x=[salvaguardaCobre(MAPA.toks.get('tO'),{dados:{at:'des',org:{x:1,y:1}}}),salvaguardaCobre(MAPA.toks.get('tO'),{dados:{at:'des',org:{x:1,y:1},cobMenos:1}})];cobertura=g;return x}).join('|')})()"); ok('três quartos vira metade, e metade some',r=='5,2|2,0',r)
     novo_turno(); maes('poisoner_mastery')

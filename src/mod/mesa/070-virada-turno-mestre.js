@@ -348,8 +348,8 @@ function quemTemOportunidade(token, x0, y0, x1, y1, alturaAntes) {
       (des && !temTalento(infoDoToken(inimigo).f, ['sentinela', 'sentinela14']) && !maestriaDeSentinela(inimigo)) ||
       fe.includes(inimigo.id) ||
       !economiaLigada(inimigo) ||
-      economiaDe(inimigo).re ||
-      motivoDeNaoAgir(inimigo) ||
+      (economiaDe(inimigo).re && !economiaDe(inimigo).opx) ||
+      semReacoes(inimigo) ||
       condicoesDe(inimigo).includes('cego') ||
       planoDe(inimigo) !== planoDe(token) ||
       (condicoesDe(token).includes('invisivel') && !veInvisivel(inimigo, token)) ||
@@ -375,8 +375,11 @@ function quemTemOportunidade(token, x0, y0, x1, y1, alturaAntes) {
   });
 }
 MAPA.oa = [];
+/* paga a reação? A Postura defensiva (opx, SW5e) paga só o ataque de oportunidade comum; mot.gratis não gasta nada (Resistir à Maré) */
+const pagaComAPostura = (o, token) => !o.mot && +economiaDe(token).opx > 0;
+const oportunidadePaga = (o, token) => (o.mot && o.mot.gratis) || !economiaDe(token).re || pagaComAPostura(o, token);
 const oportunidadeVivas = () =>
-  MAPA.oa.filter(o => Date.now() - o.ts < 180000 && MAPA.toks.has(o.e) && MAPA.toks.has(o.a) && !economiaDe(MAPA.toks.get(o.e)).re);
+  MAPA.oa.filter(o => Date.now() - o.ts < 180000 && MAPA.toks.has(o.e) && MAPA.toks.has(o.a) && oportunidadePaga(o, MAPA.toks.get(o.e)));
 /* ---- gatilhos: movimento, ataque e conjuração ---- */
 const alcanceArmaM = w => ((w.props || []).includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || '') ? 3 : 1.5);
 const podeVer = (E, t) =>
@@ -832,10 +835,11 @@ function oportunidadeCard(oportunidade, so) {
     alvo = MAPA.toks.get(oportunidade.a),
     info = infoDoToken(token),
     L = info.f
-      ? (info.f.armas || []).map((w, k) => [k, w.nome, !armaServeNoRevide(oportunidade.mot, w)])
+      ? (info.f.armas || []).map((w, k) => [k, w.nome, (oportunidade.mot && oportunidade.mot.mare) || !armaServeNoRevide(oportunidade.mot, w)])
       : ((info.mon && info.mon.ac) || []).map((x, k) => [k, x.n, x.atk === '' || x.atk == null || !/alcance/i.test(x.al || '')]);
   if (oportunidade.mot && oportunidade.mot.prep) return preparadaCard(oportunidade, token, alvo, so);
   const ataques =
+    (oportunidade.mot && oportunidade.mot.mare ? botoesDaMareHTML(oportunidade) : '') + // Resistir à Maré (223)
     L.filter(x => !x[2] && !(oportunidade.mot && oportunidade.mot.haste && info.f && !armaHaste(info.f.armas[x[0]], info.f)))
       .slice(0, 6)
       .map(([k, n]) => `<button class="btn sm pri" data-a="oaatk" data-v="${esc(oportunidade.id)}" data-k="${k}">⚔ ${esc(n)}</button>`)
@@ -851,7 +855,7 @@ function oportunidadeCard(oportunidade, so) {
       : '');
   const h =
     `<p style="margin:0 0 8px;font-size:14px"><b>${esc(nomeVisto(alvo))}</b> ${oportunidade.mot ? esc(oportunidade.mot.tx) : 'saiu do alcance de'} ` +
-    `<b>${esc(info.nome)}</b>. ${oportunidade.mot ? esc(oportunidade.mot.d) : 'Gasta a reação.'}` +
+    `<b>${esc(info.nome)}</b>. ${oportunidade.mot ? esc(oportunidade.mot.d) : pagaComAPostura(oportunidade, token) ? 'Sai da Postura defensiva, sem gastar a reação.' : 'Gasta a reação.'}` +
     (token.membro && token.membro !== usuarioLogado.id ? ' <span class="mute">O jogador também recebeu o aviso; use aqui se ele não puder.</span>' : '') +
     `</p><div class="row" style="gap:6px;flex-wrap:wrap">` +
     (ataques || `<button class="btn sm pri" data-a="oaatk" data-v="${esc(oportunidade.id)}" data-k="-1">⚡ Marcar reação</button>`) +

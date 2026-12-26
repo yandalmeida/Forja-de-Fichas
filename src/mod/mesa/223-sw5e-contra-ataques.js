@@ -17,6 +17,55 @@ function revidaErroSw(token, agressor, ficha) {
     pedeRevide(token, agressor, { n: 'Revide: Equilíbrio', tx: 'errou um ataque contra', d: SEM_PROFICIENCIA, pen: calcula(ficha).pb });
   if (matadorDeGigantes(token, ficha, agressor))
     pedeRevide(token, agressor, { n: 'Revide: Matador de Gigantes', tx: 'errou um ataque contra', d: GASTA_A_REACAO });
+  ofereceMareSw(token, agressor, ficha);
+}
+/* Resistir à Maré (caçador do batedor, 15º): o ataque que errou vai para outra criatura ao alcance do agressor */
+const alvosDaMare = (token, agressor) =>
+  [...MAPA.toks.values()].filter(
+    outro =>
+      outro.id !== token.id &&
+      outro.id !== agressor.id &&
+      !semVida(outro) &&
+      andarDe(outro) === andarDe(agressor) &&
+      podeVer(token, outro) &&
+      metrosEntre(agressor, outro) <= Math.max(1.5, temArmaDeAlcance(agressor)) + 0.01
+  );
+function ofereceMareSw(token, agressor, ficha) {
+  if (!temEscolhaSw(ficha, 'hab:Resistir à Maré') || !alvosDaMare(token, agressor).length) return;
+  const d = 'Gasta a reação: ele repete o ataque contra quem você escolher.';
+  pedeRevide(token, agressor, { n: 'Revide: Resistir à Maré', tx: 'errou um ataque corpo a corpo contra', d, mare: 1 });
+}
+const botoesDaMareHTML = ({ id, e, a }) =>
+  alvosDaMare(MAPA.toks.get(e), MAPA.toks.get(a))
+    .slice(0, 6)
+    .map(outro => `<button class="btn sm pri" data-a="maresw" data-v="${esc(id)}" data-t="${esc(outro.id)}">🌊 ${esc(nomeVisto(outro))}</button>`)
+    .join('');
+act.maresw = botao => {
+  const pedido = MAPA.oa.find(o => o.id === botao.dataset.v);
+  const novoAlvo = MAPA.toks.get(botao.dataset.t);
+  MAPA.oa = MAPA.oa.filter(o => o !== pedido);
+  if ($('#oam')) fechaReacao();
+  fechaJanela();
+  desenhaSalvaguardas();
+  const token = pedido && MAPA.toks.get(pedido.e);
+  const agressor = pedido && MAPA.toks.get(pedido.a);
+  if (!token || !agressor || !novoAlvo) return;
+  if (!temReacaoLivre(token)) return avisaNaMesa('A reação já foi usada.');
+  gravaEconomia(token, { re: 1 });
+  COMBATE.reac = true;
+  desenhaIniciativa();
+  avisaNaMesa('🌊 Resistir à Maré: ' + esc(nomeVisto(agressor)) + ' repete o ataque contra ' + esc(nomeVisto(novoAlvo)) + '.');
+  avisaOportunidade(novoAlvo, [agressor], { n: 'Resistir à Maré', tx: 'virou o alvo de', d: 'Repita o mesmo ataque contra ele, sem gastar nada.', gratis: 1 });
+};
+/* Defesa contra Ataques Múltiplos (caçador do batedor, 7º): +4 na CA contra quem acertou, até o fim do turno dele (092-rolar-d20) */
+const DEFESA_MULTIPLA = 'Defesa contra Ataques Múltiplos';
+function defendeDeMultiplosSw(src, atingidos) {
+  if (!iniciativaLigada() || !ehAVezDoToken(src)) return;
+  const defendem = atingidos.filter(id => {
+    const { f: ficha } = infoDoToken(MAPA.toks.get(id));
+    return ficha && !ehCpr(ficha) && temEscolhaSw(ficha, 'hab:' + DEFESA_MULTIPLA);
+  });
+  if (defendem.length) pedeCondicoes(defendem, [], DEFESA_MULTIPLA, { ...ateOFimDesteTurno(src), dcs: 4 });
 }
 /* feriram a mim de perto (respostaAoFerimento, 090) */
 function revidaFerimentoSw(token, agressor, ficha) {

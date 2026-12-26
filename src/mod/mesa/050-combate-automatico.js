@@ -950,6 +950,7 @@ function economiaHTML() {
   const resta = Math.max(0, lim - (+economia.mv || 0)),
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
     ac = (+economia.acx || 0) + 1 - (+economia.ac || 0);
+  const choque = condicoesDe(token).includes('chocado');
   const botao = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(token.id)}" title="${tt}">${n}</button>`;
   return (
     `<div class="ecob">${grupo.length > 1 ? grupoDaVezHTML(grupo, token) : ''}` +
@@ -958,7 +959,9 @@ function economiaHTML() {
       : '') +
     (inc ? `<div style="font-size:13px;color:#f87171;margin-bottom:4px">🚫 ${nomeDaCondicao(inc)}: não pode agir.</div>` : '') +
     `\n ` +
-    `<div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}${ch('re', '⚡', 'Reação', !!economia.re)}` +
+    (choque ? `<div style="font-size:13px;color:#38bdf8;margin-bottom:4px">⚡ Chocado: só a ação ou só a ação bônus, sem reações.</div>` : '') +
+    `<div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}` +
+    ch('re', '⚡', reacaoDobradaSw(token) ? 'Reação ×2' : 'Reação', !!economia.re) +
     `</div>\n ${mv ? ataqueLinha(token, economia) + ataquesNoPainelHTML(token) + turnoDoMonstroHTML(token) : ''}${souMestre && mv ? monstroEspecieHTML(token) : ''}\n ` +
     (mv ? movimentoEAcoesHTML(token, economia, lim, deslocamento, resta, pct, botao) : '') +
     `\n ` +
@@ -969,9 +972,16 @@ function economiaHTML() {
         `${botao('prepx', 'Desistir', 'Perde a ação preparada')}</span></div>`
       : '') +
     `\n ` +
-    (economia.esq || economia.des || economia.dx
+    (economia.esq || economia.des || economia.dx || economia.opx
       ? `<div class="mute" style="font-size:12px;margin-top:4px">` +
-        [economia.esq && '🛡 Esquivando', economia.des && '↩ Desengajado', economia.dx && '🏃 Em disparada'].filter(Boolean).join(' · ') +
+        [
+          economia.esq && '🛡 Esquivando',
+          economia.des && '↩ Desengajado',
+          economia.dx && '🏃 Em disparada',
+          economia.opx && '⚔ Postura defensiva: ' + economia.opx + ' ataque(s) de oportunidade a mais'
+        ]
+          .filter(Boolean)
+          .join(' · ') +
         `</div>`
       : '') +
     `\n ` +

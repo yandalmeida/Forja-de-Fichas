@@ -178,6 +178,7 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, criticos, ATQ 
       mandaReacao({ k: 'er', id: 'er', e: alvo.id, a: src.id }, donoDaReacao(alvo));
     }
   });
+  defendeDeMultiplosSw(src, atingidos); // mod/mesa/223
   if (extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alvos, atingidos);
   if (extra.swAcerto) swAoAcertar(extra.swAcerto, src, atingidos, criticos);
   if (extra.swMunicao) {

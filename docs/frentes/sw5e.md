@@ -227,8 +227,7 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Também: Matador de Colossos, Escapar da Horda, Vontade de Aço, Evasão e Esquiva Sobrenatural (só a escolhida vale), Armadura Personalizada, seis técnicas elementais, Adepto de Poderes,
     Causar Dano e Prestar Auxílio, Escudo da Força, Deflexão, Calmo e Controlado, Segundo Coração e parecidos.
   - A mesa agora entende cinético, íon e sônico no texto das defesas (`TIPOS_DE_DANO_NO_TEXTO`).
-  - Falta: Resistir à Maré, reações extras da Maestria de Sentinela, Defesa contra Ataques Múltiplos, Golpe Duplo do sentinela,
-    CD própria de explosivos e venenos.
+  - Falta: usos do Droide Companheiro e da Estrutura Portátil.
   - Teste: `testes/sw5e_maestrias.py`.
 - **Contra-ataques, golpes extras e linhagens ✅ (26/12, conta 5).**
   - Revides em `mod/mesa/223-sw5e-contra-ataques.js`: usam a caixa do ataque de oportunidade, com `mot.pen` (tira a proficiência, `COMBATE.pena`), `mot.dado` (soma no dano), `mot.blaster` e `mot.todas`
@@ -247,4 +246,11 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - `comecaArea` aceita `paga(area, continua)` (o preço só sai ao confirmar o lugar), `depois(alvos)` e `naSalvaguarda(ids)`.
   - Só texto: desintegração e carbonita ao cair a 0 PV (aviso na mesa), torpedos, laço, calibradores e colimadores; as maestrias de Assistência, Luta às
     Cegas e Observação.
-  - A conferir: em 2020 o SW5e mudou "chocado" (não reduz mais o deslocamento; deixa só ação ou ação bônus). O site ainda usa metade do deslocamento.
+- **Chocado, batedor e sentinela ✅ (26/12, conta 5).** Teste: `testes/sw5e_chocado_e_classes.py`. Condições conferidas em sw5e.com/rules/phb/conditions.
+  - Chocado: sem reações (nem ataque de oportunidade) e só ação ou só ação bônus (`chocadoImpede`, 20-mesa/050); o deslocamento não muda.
+    1 nível de lento tira 4,5 m (2: 7,5 m; 3: 9 m; 4: parado). Exaustão na mesa de SW5e: 2 a 4 vale 1 nível de lento, 5 para.
+  - Defesa contra Ataques Múltiplos: efeito `dcs` no alvo (−4 só nos ataques de quem pôs). Resistir à Maré: `mot.mare` escolhe o novo alvo e o mestre
+    recebe uma oportunidade com `mot.gratis` (não gasta reação).
+  - Maestria de Sentinela: Postura defensiva é `eco.opx` (ataques de oportunidade a mais); ao Esquivar, a 1ª reação vira `eco.rx2` (`gravaEconomia`).
+  - Sentinela: Golpe Duplo (`golpeduplo`, gasta `swforca`), de graça com 1d4 pelo Fluxo Focado, e Tempo Lento. Uma vez por rodada: `usouNaRodada`.
+  - No caçador do D&D de 2014, as mesmas escolhas (`cacador14`) ainda são só texto: dá para reusar estas funções.

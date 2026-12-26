@@ -4,6 +4,14 @@
    janela de escolha (NO_COMBATE_SW, mod/ficha/223). */
 const temEscolhaSw = (ficha, chave) => ehSw(ficha) && swVezesEscolhida(ficha, chave) > 0;
 
+const temFluxoFocado = ficha => ehSw(ficha) && daClasseSw('sw_sentinela', 'path_of_focus', 13)(ficha).vezes > 0;
+/* Maestria de Sentinela: esquivando, a primeira reação da rodada não acaba com a reação (gravaEconomia, 20-mesa/050) */
+function reacaoDobradaSw(token) {
+  const { esq, rx2, re } = economiaDe(token);
+  const { f: ficha } = esq && !rx2 && !re ? infoDoToken(token) : {};
+  return !!ficha && !ehCpr(ficha) && temEscolhaSw(ficha, 'sentinel_mastery');
+}
+
 /* ---- ataque e dano (última entrada de FONTES_DE_DANO_EXTRA, 10-nucleo/081) ----
    "abre mão da proficiência": tira o bônus do ataque e soma no dano; liga e desliga no botão do ataque */
 function danosDoSw5e({ ficha, contas }, add) {
@@ -32,6 +40,10 @@ function danosDoSw5e({ ficha, contas }, add) {
   if (tem('guerrilla_mastery')) umaPorTurno('mae_guerrilha', 'Maestria de Guerrilha', 2 * pb, null, 'com outro inimigo do alvo a 1,5 m dele');
   if (tem('onslaught_mastery')) umaPorTurno('mae_investida', 'Maestria de Investida', pb, W => W.corpo, 'depois de andar 3 m em linha reta até o alvo');
   if (tem('mounted_mastery')) umaPorTurno('mae_montada', 'Maestria Montada', pb, W => W.corpo, 'montado, contra alguém a pé menor que a montaria');
+  // Golpe Duplo (sentinela 2º): 1 ponto de Força; com o Fluxo Focado (13º), pode ser 1d4 de graça
+  const sentinela = nivelNaClasse(ficha, 'sw_sentinela');
+  if (sentinela >= 2) add({ id: 'golpeduplo', n: 'Golpe Duplo', e: '1' + swDadoPorNivel(sentinela), gasta: 'swforca', q: '1×/rodada, gasta 1 ponto de Força' });
+  if (temFluxoFocado(ficha)) add({ id: 'golpefocado', n: 'Golpe Duplo (Fluxo Focado)', e: '1d4', q: '1×/rodada, sem gastar pontos' });
   if (tem('hab:Matador de Colossos')) umaPorTurno('colosso', 'Matador de Colossos', '1d8', null, 'alvo já ferido');
 }
 
@@ -176,6 +188,18 @@ ACOES_DOS_LIVROS.push(
     'counterstrike_mastery',
     'Reação, quando você for o alvo: ataca antes, sem a proficiência; se acertar, o próximo ataque dele tem desvantagem'
   ),
+  golpeDaMaestria(
+    'mg_postura',
+    'Postura defensiva',
+    'sentinel_mastery',
+    'Ação bônus: até o seu próximo turno, ataques de oportunidade a mais, iguais ao bônus de proficiência, sem gastar a reação'
+  ),
+  {
+    id: 'tempolento',
+    n: 'Tempo Lento',
+    dica: '1×/rodada, 1 ponto de Força: anda 1,5 m a mais por ponto do dado de Combate Cinético, até o fim do turno',
+    quando: ficha => ehSw(ficha) && nivelNaClasse(ficha, 'sw_sentinela') >= 2
+  },
   golpeDaMaestria('mg_horda', 'Quebra-Hordas', 'hab:Quebra-Hordas', '1×/turno: a mesma arma ataca outra criatura a 1,5 m do primeiro alvo')
 );
 
@@ -208,8 +232,9 @@ const REVIDES_SW = [
   ['onslaught_mastery', 'Investida'],
   ['snapshot_mastery', 'Tiro Rápido'],
   ['disruption_mastery', 'Interrupção'],
-  ['hab:Matador de Gigantes', 'Matador de Gigantes']
+  ['hab:Matador de Gigantes', 'Matador de Gigantes'],
+  ['hab:Resistir à Maré', 'Resistir à Maré']
 ];
 const revidesDoSw5e = ficha => REVIDES_SW.filter(([chave]) => temEscolhaSw(ficha, chave)).map(([, nome]) => 'Revide: ' + nome);
 
-/* exported danosDoSw5e, reacoesDoSw5e, vantagemDoSw5eNaSalvaguarda, calmoEControlado, caDoSw5e, botaoDoExplosivoHTML */
+/* exported danosDoSw5e, reacoesDoSw5e, vantagemDoSw5eNaSalvaguarda, calmoEControlado, caDoSw5e, botaoDoExplosivoHTML, reacaoDobradaSw */

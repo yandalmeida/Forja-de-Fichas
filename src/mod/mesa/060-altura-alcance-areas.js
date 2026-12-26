@@ -468,6 +468,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   if (alvo)
     efeitosDoToken(alvo).forEach(e => {
       if (e.dc) conta.db.push([e.dc, e.n]);
+      if (e.dcs && atacante && e.src === atacante.id) conta.db.push(['-' + e.dcs, e.n]);
     });
   // Vento Protetor e Investidura de Vento (mod/ficha/219): só armas à distância
   if (alvo && alc && alc.t === 'dist' && !alc.mag && efeitosDoToken(alvo).some(e => e.adist)) conta.d.push('Vento');
@@ -613,6 +614,7 @@ function efeitoMonta(token, conds, de, molde) {
     'gm',
     'pres',
     'adist',
+    'dcs', // tira isto dos ataques de quem pôs o efeito (Defesa contra Ataques Múltiplos, SW5e)
     'crt', // crítico a partir deste número contra o token (40-ficha/221)
     'semres',
     'eng', // engolido (mod/mesa/162)

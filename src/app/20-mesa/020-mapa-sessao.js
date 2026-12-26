@@ -218,7 +218,7 @@ const CONDICOES = [
   ['paralisado', '🧊', 'Paralisado'],
   ['petrificado', '🗿', 'Petrificado'],
   ['surdo', '🙉', 'Surdo'],
-  ['chocado', '⚡', 'Chocado'], // só no SW5e (condicoesDoSistema): metade do deslocamento e sem reações
+  ['chocado', '⚡', 'Chocado'], // só no SW5e (condicoesDoSistema): sem reações, e só ação ou ação bônus (chocadoImpede, 050)
   ['concentrando', '🎯', 'Concentrando'],
   ['morto', '💀', 'Morto']
 ];

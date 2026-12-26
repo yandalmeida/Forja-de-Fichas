@@ -245,7 +245,9 @@ Object.assign(act, {
     const token = MAPA.toks.get(oportunidade.e);
     let indice = +botao.dataset.k;
     if (!token || !MAPA.toks.has(oportunidade.a) || !podeMexerNoToken(token)) return;
-    if (economiaDe(token).re) {
+    const gratis = !!(oportunidade.mot && oportunidade.mot.gratis);
+    const postura = pagaComAPostura(oportunidade, token);
+    if (!oportunidadePaga(oportunidade, token)) {
       avisaNaMesa('A reação já foi usada.');
       return;
     }
@@ -263,15 +265,18 @@ Object.assign(act, {
       oportunidadeMagia(token, oportunidade.a, +botao.dataset.k.slice(1));
       return;
     }
-    gravaEconomia(token, { re: 1 });
-    if (token.membro === usuarioLogado.id) COMBATE.reac = true;
+    if (postura) gravaEconomia(token, { opx: economiaDe(token).opx - 1 || undefined });
+    else if (!gratis) {
+      gravaEconomia(token, { re: 1 });
+      if (token.membro === usuarioLogado.id) COMBATE.reac = true;
+    }
     desenhaIniciativa();
     if (indice < 0) return;
     marcaAlvos([oportunidade.a]);
-    COMBATE.oa = true;
+    COMBATE.oa = !gratis;
     COMBATE.passe = true;
     COMBATE.livre = true;
-    COMBATE.viaReac = true;
+    COMBATE.viaReac = !gratis;
     COMBATE.pena = (oportunidade.mot && +oportunidade.mot.pen) || 0;
     try {
       atacaComAReacao(token, oportunidade, indice);

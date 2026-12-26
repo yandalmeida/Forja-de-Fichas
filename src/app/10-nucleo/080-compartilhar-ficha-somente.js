@@ -464,7 +464,10 @@ const OPORTUNIDADES_DE_DANO = {
   mae_furtiva: { t: 1, van: 'ataque com vantagem: vale se você estava escondido' },
   mae_guerrilha: { t: 1, perto: 1 },
   mae_investida: { t: 1 },
-  mae_montada: { t: 1 }
+  mae_montada: { t: 1 },
+  // Golpe Duplo do sentinela: um dos dois por rodada (ou)
+  golpeduplo: { t: 1, rodada: 1, ou: 'golpefocado' },
+  golpefocado: { t: 1, rodada: 1, ou: 'golpeduplo' }
 };
 const situacaoLigada = t => !!t && regraLigada('sit') && iniciativaLigada();
 const situacaoTurno = () => {
@@ -481,6 +484,13 @@ function situacaoMarca(token, id) {
   COMBATE.us = { ...(COMBATE.us || {}), [id]: k };
   if (idDoTurnoAtual(token)) gravaEconomia(token, { us: { ...(economiaDe(token).us || {}), [id]: k } });
 }
+/* já usou nesta rodada, mesmo que na vez de outra criatura? */
+const rodadaDaChave = chave => String(chave || '').replace(/\|.*\|/, '|');
+const usouNaRodada = (token, id) => {
+  const agora = situacaoTurno();
+  const marcas = [((idDoTurnoAtual(token) && economiaDe(token).us) || {})[id], (COMBATE.us || {})[id]];
+  return !!agora && marcas.some(chave => chave && rodadaDaChave(chave) === rodadaDaChave(agora));
+};
 const modoDaOportunidade = (f, id) => (f.sit || {})[id] || (id !== 'smite' && OPORTUNIDADES_DE_DANO[id] && (f.dmgX || {})[id] ? 's' : '');
 /* aliado em pé a 1,5 m do alvo, que não seja o atacante */
 const situacaoAliado = (src, alvo) =>
@@ -526,6 +536,7 @@ function poeGolpesAstutos(ficha, contas, lad, o) {
 }
 /* quantas vezes ainda dá para gastar o recurso do dano extra */
 function usosQueRestam(ficha, contas, d) {
+  if (d.gasta === 'swforca') return { n: 'pontos de Força', q: ((contas.swp || {}).forca || {}).resta || 0 };
   return d.gasta === 'pacto'
     ? { n: 'espaço de pacto', q: contas.pact ? contas.pact.q - (+ficha.pactUsed || 0) : 0 }
     : (x => (x ? { n: x.n, q: x.max - (+(ficha.res || {})[d.gasta] || 0) } : { q: 0 }))(recursosDaFicha(ficha, contas).find(x => x.id === d.gasta));
@@ -542,6 +553,7 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
     const regra = OPORTUNIDADES_DE_DANO[dano.id];
     if (!regra || modoDaOportunidade(ficha, dano.id) === 'n' || (dano.w && !dano.w(arma))) continue;
     if ((regra.t || (dano.id === 'smite' && !v14)) && situacaoUsou(src, dano.id)) continue;
+    if (regra.rodada && (usouNaRodada(src, dano.id) || usouNaRodada(src, regra.ou))) continue;
     if (regra.furia && !(ficha.dmgX || {}).furia) continue;
     let mot = '',
       ids;
@@ -975,7 +987,8 @@ function gastaDanoExtra(g) {
     g.forEach(x => {
       if (x.slot) f.slots[x.slot] = (+f.slots[x.slot] || 0) + 1;
       if (x.pacto) f.pactUsed = (+f.pactUsed || 0) + 1;
-      if (x.res) {
+      if (x.res === 'swforca') f.swPts = { ...f.swPts, forca: (+(f.swPts || {}).forca || 0) + 1 };
+      else if (x.res) {
         f.res = f.res || {};
         f.res[x.res] = (+f.res[x.res] || 0) + 1;
       }

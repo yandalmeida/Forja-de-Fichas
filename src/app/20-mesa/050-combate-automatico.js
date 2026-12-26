@@ -48,6 +48,7 @@ function economiaDe(t) {
 function gravaEconomia(token, p) {
   const k = idDoTurnoAtual(token);
   if (!k || !podeMexerNoToken(token)) return;
+  if (p.re === 1 && reacaoDobradaSw(token)) p = { ...p, re: undefined, rx2: 1 }; // Maestria de Sentinela (40-ficha/223)
   pvDaFichaEconomia(token, (token.dados || {}).eco, { ...economiaDe(token), ...p, k });
   return salvaDadosDoToken(token, { eco: { ...economiaDe(token), ...p, k } });
 }
@@ -133,6 +134,15 @@ function gastoPossivel(tipo, economia, temA, mm) {
           ? null
           : { tp: tipo };
 }
+/* Chocado (SW5e): sem reações e, no turno, só a ação ou só a ação bônus. Devolve o que explicar, ou '' */
+function chocadoImpede(token, tipo) {
+  if (!condicoesDe(token).includes('chocado')) return '';
+  const { ac, bo, atq } = economiaDe(token);
+  if (tipo === 're') return 'Quem está Chocado não usa reações.';
+  if (tipo === 'bo' && +ac > 0) return 'Quem está Chocado usa só a ação ou só a ação bônus, e a ação já foi usada.';
+  if (tipo !== 'bo' && bo && !(tipo === 'atk' && +atq > 0)) return 'Quem está Chocado usa só a ação ou só a ação bônus, e a ação bônus já foi usada.';
+  return '';
+}
 function pedeAcao(tipo, cb, o = {}) {
   const token = o.src || meuTokenNaCena();
   if (COMBATE.livre) {
@@ -169,7 +179,8 @@ function pedeAcao(tipo, cb, o = {}) {
   if (fora) tipo = 're'; /* mestre agindo fora da vez da criatura = reação */
   const temA = (+economia.atq || 0) > 0,
     mm = !token.membro && info.mon ? ataquesDoMonstro(info.mon) : null;
-  const gasto = gastoPossivel(tipo, economia, temA, mm);
+  const choque = chocadoImpede(token, tipo);
+  const gasto = choque ? null : gastoPossivel(tipo, economia, temA, mm);
   if (gasto && !inc) {
     if (fora) avisaNaMesa('⚡ ' + quem + ' usou a reação.');
     cb(gasto);
@@ -179,7 +190,9 @@ function pedeAcao(tipo, cb, o = {}) {
     avisaNaMesa(
       inc
         ? '⚠ ' + quem + ' está ' + nomeDaCondicao(inc) + ' e não poderia agir.'
-        : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tipo] + ' neste turno.'
+        : choque
+          ? '⚠ ' + quem + ': ' + choque
+          : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tipo] + ' neste turno.'
     );
     cb(gasto);
     return;
@@ -192,11 +205,11 @@ function pedeAcao(tipo, cb, o = {}) {
     A_ = f ? ataquesPorAcao(f) : { bo: [] },
     bos = tipo === 'atk' && !economia.bo ? A_.bo : [];
   COMBATE.eco = { cb, tp: tipo, t: token.id, bos };
-  const tit = tituloDoBloqueio(tipo, souMestre, inc, quem, acao);
-  const txt = motivoDoBloqueio(tipo, inc, acao);
+  const tit = tituloDoBloqueio(tipo, souMestre, inc || (choque && 'chocado'), quem, acao);
+  const txt = inc || !choque ? motivoDoBloqueio(tipo, inc, acao) : choque;
   const bt = (v, n, pri, k) =>
     `<button class="btn${pri ? ' pri' : ''}" data-a="ecoesc" data-v="${v}"${k !== undefined ? ` data-k="${k}"` : ''}` + ` style="width:100%">${n}</button>`;
-  abreJanela(acaoUsadaHTML(tipo, souMestre, economia, inc, lim, sl, acao, bos, tit, txt, bt));
+  abreJanela(acaoUsadaHTML(tipo, souMestre, economia, inc || choque, lim, sl, acao, bos, tit, txt, bt));
 }
 /* deslocamento que vale agora */
 function deslocamentoDe(token) {
@@ -239,16 +252,16 @@ function deslocamentoDe(token) {
     if (+e.vp) velocidade += +e.vp;
   }
   velocidade *= acelera * freia;
-  const chocado = L.includes('chocado'); // SW5e: metade do deslocamento
-  if (chocado) velocidade /= 2;
   const x = exaustaoDe(token);
   if (x) {
+    // SW5e: exausto 2 é 1 nível de lento (−4,5 m), e exausto 5 são 4 níveis (parado)
+    if (mundoDaMesa(SESSAO) === 'sw5e' && x < 5) return x < 2 ? { v: velocidade, mot: '' } : { v: Math.max(0, velocidade - 4.5), mot: 'Exausto ' + x };
     if (r14) {
       if (x >= 5) return { v: 0, mot: 'Exausto ' + x };
       if (x >= 2) return { v: velocidade / 2, mot: 'Exausto ' + x };
     } else return { v: Math.max(0, velocidade - 1.5 * x), mot: 'Exausto ' + x };
   }
-  return { v: velocidade, mot: chocado ? 'Chocado' : '' };
+  return { v: velocidade, mot: '' };
 }
 function vinculoVital(ids, p, k) {
   if (!SESSAO || !MAPA.toks) return;
