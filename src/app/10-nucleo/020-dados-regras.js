@@ -445,7 +445,7 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     op: Object.fromEntries(
       Object.entries(window.TRACOS.draconato_14.esc.op).map(([cor, [nome, tipo]]) => {
         const sopro = tipoFixo === 1 ? tipo : tipoFixo;
-        return [cor, [`${nome} (sopro: ${sopro})`, '', { sopro }]];
+        return [cor, [`${nome} (sopro: ${sopro})`, '', { tr: 'Ancestral Dracônico', tx: 'Define a área do sopro, de dano ' + sopro + '.', sopro }]];
       })
     )
   });
