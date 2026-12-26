@@ -33,6 +33,14 @@ const juntaPorChave = (pares, prefixo = '') => {
   return nomes;
 };
 const paresDoTexto = texto => Object.entries(tabelaDeNomes(texto));
+/* o primeiro nome é o que aparece no site: o do livro (011 e 012) ou, sem ele, o do leitor de PDF (010); os outros são apelidos da busca */
+function especiesEmIngles() {
+  const doLivro = { ...ESPECIES_SW_EM_INGLES, ...nomesPorLinha(RACAS_EM_INGLES) };
+  const apelidos = juntaPorChave([...paresDoTexto(PI_ESPECIE), ...paresDoTexto(ESPECIES_SO_DA_BUSCA)]);
+  const nomes = { ...apelidos };
+  for (const [chave, nome] of Object.entries(doLivro)) nomes[chave] = [nome, ...(apelidos[chave] || []).filter(x => x !== nome.toLowerCase())];
+  return nomes;
+}
 function indiceEmIngles() {
   const talentos = juntaPorChave(Object.entries(PI_TALENTO));
   // os talentos de 2014 têm chave própria (taverna14...), com o mesmo nome em inglês
@@ -42,17 +50,18 @@ function indiceEmIngles() {
   return {
     classe: juntaPorChave(Object.entries(CLASSES_NO_PDF)),
     subclasse: subclasses,
-    especie: juntaPorChave([...paresDoTexto(PI_ESPECIE), ...paresDoTexto(ESPECIES_SO_DA_BUSCA)]),
+    especie: especiesEmIngles(),
     antecedente: juntaPorChave(paresDoTexto(PI_ANTECEDENTE)),
     talento: talentos
   };
 }
 let INDICE_EM_INGLES = null;
-const maiusculas = nome => nome.replace(/(^|[\s-])([a-z])/g, (_, antes, letra) => antes + letra.toUpperCase());
+/* as tabelas do leitor de PDF são em minúsculas; quem já vem com maiúscula (011, 012) fica como está: "Mark of Storm" */
+const maiusculas = nome => (nome !== nome.toLowerCase() ? nome : nome.replace(/(^|[\s-])([a-z])/g, (_, antes, letra) => antes + letra.toUpperCase()));
 /* tipo: classe, subclasse ('classe/sk'), especie, antecedente, talento ou caracteristica (pelo nome). todos: todos os nomes (para buscar); sem ele, o principal */
 function emInglesDe(tipo, chave, todos) {
   if (tipo === 'caracteristica') return nomeDaCaracteristica(chave); // chave = o nome no site (030)
   INDICE_EM_INGLES = INDICE_EM_INGLES || indiceEmIngles();
   const nomes = (INDICE_EM_INGLES[tipo] || {})[chave] || [];
-  return todos ? nomes.join(' / ') : nomes.length ? maiusculas(nomes[0]) : '';
+  return todos ? nomes.join(' / ').toLowerCase() : nomes.length ? maiusculas(nomes[0]) : '';
 }

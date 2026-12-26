@@ -36,6 +36,18 @@ with sync_playwright() as p:
     ok('Tomo: "grappled" acha a condição Agarrado',any(x[1].startswith('Agarrad') for x in r),r)
     for q,ida,ed in [('zariel tiefling','tiefling_zariel','14'),('mark of shadow','marca_sombra','14'),('ixalan vampire','vampiro_ixalan','14'),('wildhunt shifter','transmorfo24_caca','24')]:
         r=tomo(q,ed);ok(f'Tomo: raça "{q}" acha {ida}',bool(r) and r[0][1]==ida,r)
+    # raças que só as buscas conhecem (011) e raças achadas pelo nome do traço
+    for q,ida,ed in [('mark of storm','marca_tempestade','14'),('loxodon','loxodonte','14'),('mammon tiefling','tiefling_mamon','14'),('green merfolk','merfolk_verde','14'),('nightborne','elfo_ww_filho','24'),('earthen','terrano','24')]:
+        r=tomo(q,ed);ok(f'Tomo: "{q}" acha {ida}',any(x[0]=='especies' and x[1]==ida for x in r),r)
+    r=[x for x in tomo('mark of storm','14') if x[1]=='marca_tempestade'];ok('Tomo: o nome oficial mantém as minúsculas (Mark of Storm)',bool(r) and r[0][2].split(' / ')[0]=='Mark of Storm',r)
+    for q,ida,ed in [('grovel','kobold','14'),('quaking palm','pandaren','24'),('labyrinthine recall','minotauro','24')]:
+        r=json.loads(g.evaluate("([q,ed])=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo(q,ed)||[]).slice(0,8).map(e=>e.id)))",[q,ed]))
+        ok(f'Tomo: "{q}" (traço) acha {ida}',ida in r,r)
+    # nenhuma raça oficial sem nome em inglês; traço novo sem nome aparece aqui
+    r=json.loads(g.evaluate("""()=>modulo('ingles').then(M=>window.__ev("(E=>JSON.stringify(Object.entries({...PHB_2014.RACAS,...ESPECIES}).filter(([k,v])=>v.pk!=='md'&&!E('especie',k)).map(([k])=>k)))")(M.emInglesDe))"""))
+    ok('Toda raça tem o nome original em inglês (src/mod/ingles/011-racas.js)',r==[],r)
+    r=json.loads(g.evaluate("()=>modulo('ingles').then(M=>JSON.stringify([M.emInglesDe('especie','twi_lek'),M.emInglesDe('especie','flesh_raider'),M.emInglesDe('caracteristica','Couro Grosso')]))"))
+    ok('SW5e: espécies e traços com o nome original',r[0]=="Twi'lek" and r[1]=='Flesh Raider' and bool(r[2]),r)
     r=tomo('wizard');ok('Tomo: mostra o nome em inglês sem os apelidos',bool(r) and r[0][2].split(' / ')[0]=='Wizard',r)
     ok('Tomo: a busca em português continua igual',(tomo('mago') or [[0,0]])[0][1]=='mago',tomo('mago'))
     # ---------- ficha de exemplo ----------

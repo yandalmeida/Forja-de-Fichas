@@ -457,7 +457,8 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     const e = conteudo.RACAS[k],
       b = { n: e.n, m: e.m, nota: e.nota, pk: e.pk, mov: e.mov, ...(e.skF ? { skF: e.skF } : {}), ...(e.pv ? { pv: e.pv } : {}) };
     if (e.v !== '24') PHB_2014.RACAS[k] = { ...b, a: e.a || {}, esc: e.esc, sk: e.sk, ex: e.ex, talento: e.talento };
-    if (e.v !== '14') ESPECIES[k] = { ...b, ex: e.ex || (e.sk ? { k: e.sk.length, of: e.sk } : undefined) };
+    // de24: o que a versão de 2024 (Mordenkainen Presents) muda; os traços antigos vão em t14
+    if (e.v !== '14') ESPECIES[k] = { ...b, ex: e.ex || (e.sk ? { k: e.sk.length, of: e.sk } : undefined), ...e.de24 };
     window.TRACOS[k] = typeof e.t.esc === 'string' ? { ...e.t, esc: { lab: 'Ancestral dracônico', op: TIPOS_DO_DRAGAO[e.t.esc] } } : e.t;
     if (e.t14) window.TRACOS[k + '_14'] = e.t14; // traços de 2014 diferentes dos de 2024
     // draconatos sem a resistência do ancestral (Wildemount, Revenant): ele define só o sopro. ancestral14 = 1 ou o tipo de dano fixo

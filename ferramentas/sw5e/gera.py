@@ -241,4 +241,16 @@ open(os.path.join(RAIZ,'src','mod','bestiario-sw5e','010-inimigos.js'),'w',encod
     '/* Bestiário do SW5e. GERADO por ferramentas/sw5e/gera.py; não edite à mão. Mesmo formato dos monstros do SRD (SRDMON).\n'
     '   Números do sistema SW5e para Foundry VTT (GPL-3.0); nomes e resumos em português com palavras próprias. */\n'
     'const INIMIGOS = '+json.dumps(INIMIGOS,ensure_ascii=False,separators=(',',':'))+';\n\nexport { INIMIGOS };\n')
+# nomes originais das espécies e dos traços, para a busca em inglês (mod/ingles); um traço com dois originais guarda os dois
+def tracos_em_ingles():
+    nomes={}
+    for k,e in base['especies'].items():
+        for tr,original in zip((texto(k,'espécie '+k) or {}).get('tr',[]),e.get('ordem_tr',[])):
+            achados=nomes.setdefault(tr[0],[])
+            if original not in achados:achados.append(original)
+    return {n:' / '.join(v) for n,v in nomes.items()}
+open(os.path.join(RAIZ,'src','mod','ingles','012-especies-sw5e.js'),'w',encoding='utf8').write(
+    '/* Nomes em inglês das espécies e traços do SW5e. GERADO por ferramentas/sw5e/gera.py; não edite à mão. */\n'
+    'const ESPECIES_SW_EM_INGLES = '+json.dumps({k:e['nome'] for k,e in base['especies'].items()},ensure_ascii=False,indent=2)+';\n'
+    'const TRACOS_SW_EM_INGLES = '+json.dumps(tracos_em_ingles(),ensure_ascii=False,indent=2)+';\n')
 print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {len(APRIMORADOS)} itens aprimorados ({sum(len(f["v"]) for f in APRIMORADOS.values())} graus), {len(MODIFICACOES)} modificações ({sum(len(f["v"]) for f in MODIFICACOES.values())} graus), {sum(len(v) for v in OPCOES.values())} opções de combate, {len(INIMIGOS)} inimigos, {len(js)//1024} KB + {len(js_ec)//1024} KB do expandido'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))

@@ -30,5 +30,7 @@ característica tem usos. Uma classe por vez, na ordem do wikidot; uma versão n
   bugbear, goblin, hobgoblin, kobold, povo lagarto, yuan-ti, orc de Volo, dhampir, sangue de bruxo, renascido, transmorfos, metamorfo e centauro.
   `esc.ou21` = atributos flexíveis (+2/+1 ou +1 em três). Táticas de Matilha sai sozinha (`taticasDeMatilha`, mod/ficha/208).
 - **Dúvida:** resistência a frio do elfo marinho de 2014 (o wikidot não traz; ficou).
-- **Falta abrir a página de:** fada, harengon, locathah, owlin, sátiro, tortle, verdan, grung, minotauro, kender, kalashtar, forjado bélico, loxodon,
-  híbrido simic, vedalkeano, autognomo, giff, hadozee, plasmoide, thri-kreen e leonino.
+- **Mais 15 raças conferidas ✅ (26/12, conta 5):** harengon, fada, tortle, sátiro, minotauro, kalashtar, forjado bélico, loxodonte, híbrido simic, vedalken, leonino,
+  locathah, grung, verdan e plasmoide. Mudaram: tortle, sátiro e minotauro (versão de 2024 separada, campos `de24` e `t14` em `RACAS`, conteudo.js) e o cuspe
+  ácido do híbrido simic (usos = CON por descanso longo; dano cresce no 11º e 17º). As outras já batiam.
+- **Falta abrir a página de:** owlin, kender, autognomo, giff, hadozee e thri-kreen.

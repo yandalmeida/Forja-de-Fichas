@@ -226,6 +226,10 @@ with sync_playwright() as p:
     r = J("[['for','con'],['for','con','sab'],['for']].map(re=>bonusRaca({sis:'2014',especie:'dhampir',re}))"); ok('raças flexíveis: +2/+1 com dois atributos, +1 em cada com três', r == [{'for': 2, 'con': 1}, {'for': 1, 'con': 1, 'sab': 1}, {'for': 2}], r)
     ficha(luta, 'povo_lagarto'); E(P, "mudaFicha(f=>{f.attr.con=12})"); usa('mandibulas'); ok('Mandíbulas de 2014: PV temporários = CON', temp() == 1, temp())
 
+    # tortle, sátiro e minotauro: a versão de 2024 também é diferente
+    v, n = dupla('tortuga'); ok('Tortle: garra 1d4 e Sobrevivência em 2014; 1d6 e uma perícia à escolha em 2024', [J("TRACOS.tortuga_14.nat[0].dado"), v['sk'], J("TRACOS.tortuga.nat[0].dado"), n['ex']] == ['1d4', ['sobr'], '1d6', 1], [v, n])
+    v, n = dupla('satiro'); ok('Sátiro: chifrada 1d4 em 2014 e 1d6 em 2024, com as duas perícias', [J("TRACOS.satiro_14.nat[0].dado"), v['sk'], J("TRACOS.satiro.nat[0].dado"), n['ex']] == ['1d4', ['atua', 'pers'], '1d6', 2], [v, n])
+    v, n = dupla('minotauro'); ok('Minotauro: Presença Imponente só em 2014, Memória do Labirinto em 2024', v['ex'] == 1 and n['ex'] == 0 and J("[TRACOS.minotauro_14,TRACOS.minotauro].map(t=>t.tr.map(x=>x[0]).pop())") == ['Presença Imponente', 'Memória do Labirinto'], [v, n])
     # duração, no próprio turno: rest 1 = acaba no fim deste turno; 2 = no fim do próximo
     ficha(luta, 'kobold'); usa('rastejar'); r = [(ef('tO', 'Rastejar e Implorar') or {}).get('rest')]
     ficha(luta, 'tabaxi'); usa('felina'); r.append((ef('tA', 'Agilidade Felina') or {}).get('rest')); ficha(luta, 'naga'); usa('impulsonaga'); r.append((ef('tA', 'Impulso Veloz') or {}).get('rest'))
@@ -259,7 +263,7 @@ with sync_playwright() as p:
         ficha(luta, 'vampiro_ixalan'); E(P, "mudaFicha(f=>{f.pv.atual=10})"); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{cond:['agarrado'],ca:1})"); W(400); usa('bebersangue', ['tO'])
         if hp('tO') < 60: break
     perdeu = 60 - hp('tO'); ganhou = E(P, "fichaAberta().pv.atual") - 10
-    ok('agarrado: 1 + 1d6, e você recupera o necrótico', 2 <= perdeu <= 7 and ganhou == perdeu - 1, [perdeu, ganhou])
+    ok('agarrado: 1 + 1d6 (2d6 no crítico), e você recupera o necrótico', 2 <= perdeu <= 13 and ganhou == perdeu - 1, [perdeu, ganhou])
     ok('Banquete de Sangue: +3 m por 1 minuto', (ef('tA', 'Banquete de Sangue') or {}).get('vp') == 3, efs('tA'))
     ficha(luta, 'vampiro_zendikar'); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{cond:['agarrado'],ca:1})"); W(400); usa('bebersangue', ['tO']); ok('o de Zendikar não tem o Banquete', not ef('tA', 'Banquete de Sangue'))
     ficha(luta, 'glitchling', '2024'); usa('asasvestigiais'); ok('Asas Vestigiais: voo e um uso gasto', (ef('tA', 'Asas Vestigiais') or {}).get('vv') == 9 and 1 in J("Object.values(fichaAberta().res)"), [efs('tA'), J("fichaAberta().res")])

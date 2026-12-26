@@ -22,8 +22,6 @@ compara o nome em negrito de cada linha.
 Falta: homebrew, Warcraft e livros de fãs (sem nome oficial em inglês); características novas precisam de uma linha em 030.
 
 **Regra (26/12, dono):** conteúdo novo entra com o nome em português e o original em inglês, inclusive o de livros de fãs (CLAUDE.md, "Onde fica cada coisa").
-Ainda sem nome em inglês na tabela, medido em 26/12: 272 das 341 espécies e 427 dos 660 traços (a conta inclui SW5e, livros de fãs e nomes iguais nas duas
-línguas, como Kenku e Tabaxi). Dos oficiais, faltam as raças da leva de 25/12 (linhagens de tiefling, marcas de dragão, Plane Shift, variantes da Costa da Espada).
 
 Ficha e Holocron (26/12):
 - Aba Características da ficha: o nome oficial em inglês aparece embaixo de cada característica, traço e talento (`mostraNomesEmIngles`,
@@ -37,3 +35,9 @@ Magias da ficha, Holocron e raças (26/12, conta 2):
   talentos, poderes, opções de combate e equipamento, quando é diferente do português. O verbete mostra o `en` embaixo do título (`.hc-en`).
 - Raças conferidas em 25/12: `ESPECIES_SO_DA_BUSCA` (mod/ingles/020), só para a busca, para não mudar o leitor de PDF (versões de 2024 com o
   mesmo nome em inglês e variantes como "half-elf" roubariam o nome da principal na tabela do PDF).
+
+**Raças e traços (26/12, conta 5):** o nome principal vem de `011`/`012`; `ESPECIES_SO_DA_BUSCA` (020) ficou como apelidos. `011-racas.js` (raças que só a busca usa; as de 010 servem também ao leitor de PDF) e `012-especies-sw5e.js` (espécies e traços do
+SW5e, GERADO por `ferramentas/sw5e/gera.py`). O teste falha se uma raça ficar sem nome. Sem nome de propósito: Meio-Dragão (homebrew) e 20 traços cujo
+original não foi confirmado: Magia do Fogo Frio, Imitador Encantador, Marrada, Instintos de Andarilho, Magia Interior, Pisão de Guerra, Investida da Montanha,
+Couro do Inverno, Vigor Amani, Favor dos Loa, Sombras da Noite, Vida Breve, Caminhos do Povo do Mar (3), Criar Nulos, Corpo Esguio, Tribo, Nascido no Gelo, Herança Élfica.
+Não medidos ainda: Cyberpunk e livros de fãs.

@@ -1,0 +1,1 @@
+- 26/12 01:10 · conta 5 · Nome em inglês em todas as raças oficiais e do SW5e e em quase todos os traços; mais 15 raças conferidas com o wikidot (tortle, sátiro e minotauro com a versão de 2024 separada).
