@@ -1,0 +1,1 @@
+- 26/12 19:20 · conta 2 · Ficha da montaria do paladino: o corcel ganha ficha de criatura (no token e no cartão Montaria da aba Combate).

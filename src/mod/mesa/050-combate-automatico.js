@@ -342,18 +342,7 @@ function montariaPainel0(token, pode) {
         `</div>`
     : '';
 }
-/* Encontrar Montaria: cria (ou renova) o corcel ao lado do conjurador */
-const TIPOS_DE_CORCEL = {
-  cel: ['Celestial', 'radiante', 'Toque Curativo', '✨', 'Cura 2d8 + o círculo da magia em uma criatura a até 1,5 m do corcel.'],
-  fey: ['Feérico', 'psíquico', 'Passo Feérico', '🌀', 'Teleporta o corcel, com o cavaleiro, para um ponto a até 18 m.'],
-  dem: [
-    'Infernal',
-    'necrótico',
-    'Olhar Funesto',
-    '👁',
-    'Uma criatura a até 18 m faz SAB contra a sua CD de magia ou fica Amedrontada até o fim do seu próximo turno.'
-  ]
-};
+/* Encontrar Montaria: cria (ou renova) o corcel ao lado do conjurador. TIPOS_DE_CORCEL fica em 40-ficha/194 (o cartão da ficha usa) */
 /* Encontrar Montaria (2024): escolher o tipo do corcel antes de ele surgir */
 function corcelTipoHTML(ficha, nivel) {
   return (
@@ -408,6 +397,12 @@ async function corcelCria(ficha, nivel, tipo) {
         g.corcelTipo = tipo;
       });
   }
+  // a ficha completa do corcel (mod/ficha/197): quem clica no token vê CA, atributos, Investida e a ação bônus do tipo
+  if (typeof corcelMonstro === 'function') ex.mon = corcelMonstro(ficha, nivel, tipo);
+  if (+ficha.corcelLv !== nivel)
+    mudaFicha(g => {
+      g.corcelLv = nivel; // o cartão Montaria da ficha mostra o corcel do círculo usado
+    });
   const nome = 'Corcel ' + (v14 ? '' : TIPOS_DE_CORCEL[tipo][0] + ' ') + 'de ' + (ficha.nome || 'Paladino'),
     dd = { hp: pv, max: pv, ca, pub: true, corcelDe: ficha.id, desl: 18, ...ex },
     x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((1 + (+eu.tam || 1)) / 2) * celula)),

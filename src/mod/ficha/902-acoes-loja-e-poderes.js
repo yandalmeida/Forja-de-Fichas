@@ -313,6 +313,7 @@ Object.assign(act, {
     pedeCondicoes([token.id], [], 'Sentido Divino', { src: token.id, anc: 'src', ...duracao, sn: sente, nt: nota });
     const achados = [...MAPA.toks.values()]
       .filter(t => !(t.oculto && !SESSAO.souMestre) && sentidoAlcanca(token, t, sente))
+      .filter(t => !(t.dados && t.dados.corcelDe && t.dados.corcelDe === (fichaAberta() || {}).id)) // o próprio corcel celestial não entra na lista
       .map(t => ({ t, metros: metrosEntre(token, t) }))
       .sort((a, b) => a.metros - b.metros);
     const linha = ({ t, metros }) => `<b>${esc(nomeVisto(t))}</b> (${esc(tipoDaCriatura(t).split(' (')[0].toLowerCase())}, ${Math.round(metros)} m)`;

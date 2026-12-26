@@ -1031,5 +1031,18 @@ Object.assign(act, {
       total: t,
       det: 'd20 (' + d + ') + CA ' + contas.ca + ' · ' + (d === 1 ? 'acerto crítico!' : t >= cd ? 'evitou o ataque' : 'foi atingido')
     });
+  },
+  /* a ficha do corcel do paladino (40-ficha/194 e mod/ficha/197) */
+  corcelficha() {
+    const ficha = fichaAberta();
+    if (ficha) abreJanela(corcelFichaHTML(ficha));
+  },
+  corcelescolhe(botao) {
+    const tipo = botao.dataset.v;
+    if (!TIPOS_DE_CORCEL[tipo]) return;
+    mudaFicha(ficha => {
+      ficha.corcelTipo = tipo;
+    });
+    abreJanela(corcelFichaHTML(fichaAberta()));
   }
 });

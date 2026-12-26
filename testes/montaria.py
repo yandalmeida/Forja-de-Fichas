@@ -43,6 +43,19 @@ with sync_playwright() as p:
     ok('deslocamento do corcel 18 m',E(P,"deslocamentoDe(MAPA.toks.get('%s')).v"%c['id'])==18)
     E(P,"conjuraMagia(0,'slot',3)");W(500);E(P,"act.corceltipo({dataset:{v:'cel',l:'3'}})");W(900);ok('conjurar de novo renova o mesmo corcel (3º: CA 13, 35 PV)',len([t for t in st(P) if t['d'].get('corcelDe')=='fA'])==1 and cor(P)['d'].get('ca')==13 and cor(P)['d'].get('max')==35,cor(P))
     cid=c['id']
+    # 1b) a ficha do corcel: no token e na aba Combate da ficha
+    mon=E(P,"JSON.stringify((MAPA.toks.get('%s').dados||{}).mon||null)"%cid);mon=json.loads(mon)
+    ok('o token do corcel leva a ficha completa (3º: CA 13, 35 PV, Investida 1d8+3 radiante)',bool(mon) and mon['ca']==13 and mon['pv']==35 and mon['ac'][0]['dano']=='1d8+3' and mon['ac'][0]['td']=='radiante' and mon['tipoM']=='Celestial',mon)
+    ok('o círculo usado fica guardado na ficha',E(P,"minhaFicha().corcelLv")==3,E(P,"minhaFicha().corcelLv"))
+    card=E(P,"(()=>{const d=document.createElement('div');d.innerHTML=abaCombateHTML(minhaFicha(),calcula(minhaFicha()));document.body.append(d);const t=(d.querySelector('.card.montaria')||{}).innerText||'';d.remove();return t})()")
+    ok('aba Combate mostra o cartão Montaria',card.startswith('♞ Montaria') and 'CA 13' in card and '35 PV' in card and 'Celestial' in card,card)
+    E(P,"act.corcelficha()");W(900)
+    jan=E(P,"(document.querySelector('#modalroot')||{}).innerText||''")
+    ok('Ver a ficha do corcel abre a ficha de criatura',('Investida Sobrenatural' in jan) and ('Vínculo Vital' in jan) and ('Toque Curativo' in jan),jan[:300])
+    os.makedirs(os.path.join(AQUI,'saida'),exist_ok=True);P.locator('#modalroot [role=dialog]').screenshot(path=os.path.join(AQUI,'saida','montaria_ficha.png'))
+    P.locator('#modalroot [data-a=corcelescolhe][data-v=fey]').click();W(600)
+    ok('trocar o tipo na ficha do corcel',E(P,"minhaFicha().corcelTipo")=='fey' and 'Passo Feérico' in E(P,"document.querySelector('#modalroot').innerText"))
+    E(P,"fechaJanela();mudaFicha(f=>{f.corcelTipo='cel'})");W(500)
     # 2) montar
     E(P,"MAPA.sel='tA';desenhaMapaTokens()");W(300)
     ok('botão Montar no painel',P.locator('[data-a=montar][data-m="%s"]'%cid).count()==1)

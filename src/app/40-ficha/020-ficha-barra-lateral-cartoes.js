@@ -897,7 +897,9 @@ function abaCombateHTML(ficha, contas) {
     `<div class="row" style="margin-top:12px;gap:8px;align-items:center">` +
     `<span class="mute dica" style="font-size:13px;flex:1;min-width:160px">Adicione armas e escolha quais ficam ativas no` +
     ` Inventário.</span><button class="btn sm ghost" data-a="atrtest">⚙ Atributos</button>` +
-    `<button class="btn sm" data-a="tab" data-v="inv">Ir ao Inventário</button></div></div></div>`;
+    `<button class="btn sm" data-a="tab" data-v="inv">Ir ao Inventário</button></div></div>` +
+    montariaHTML(ficha) + // o corcel do paladino (40-ficha/194)
+    `</div>`;
   return html;
 }
 function ferramentasHTML(ficha, contas) {

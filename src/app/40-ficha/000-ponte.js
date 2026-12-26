@@ -143,6 +143,8 @@ for (const a of [
   'cmpack',
   'companheiro',
   'compcria',
+  'corcelescolhe',
+  'corcelficha',
   'curto',
   'dadoscura',
   'dadoscurafaz',
