@@ -26,6 +26,11 @@ CORPO='''
     G.fill('#mpConv .chatf input','escrevendo');rola(P,'ana','Furtividade',9);W(600);ok('o que se está escrevendo não some quando chega algo',G.input_value('#mpConv .chatf input')=='escrevendo')
     G.fill('#mpConv .chatf input','vejam a torre');G.press('#mpConv .chatf input','Enter');W(900);ok('mandar pelo mapa',G.locator('#mpConvL').inner_text().count('vejam a torre')==1 and G.input_value('#mpConv .chatf input')=='',G.locator('#mpConvL').inner_text()[-80:]);ok('a jogadora recebe no mapa','vejam a torre' in ' '.join(av(P)),av(P))
     G.click('#mpConv [data-a=mpconvfiltro][data-v=rol]');W(200);t2=G.locator('#mpConvL').inner_text();ok('filtro de rolagens','Percepção' in t2 and 'cuidado' not in t2);G.click('#mpConv [data-a=mpconvfiltro][data-v=msg]');W(200);t2=G.locator('#mpConvL').inner_text();ok('filtro de mensagens','Percepção' not in t2 and 'cuidado' in t2);G.click('#mpConv [data-a=mpconvfiltro][data-v=""]')
+    # rolagem com detalhe comprido: o total fica numa linha só ("38", não "3" em cima de "8")
+    G.click('#mpConv [data-a=mpconvfiltro][data-v=todos]') if G.locator('#mpConv [data-a=mpconvfiltro][data-v=todos]').count() else None
+    rola(P,'ana','Dano · Machado Gélido (Cortante)',38,det='2d12[5,12] +6 cortante + 2d8[8,7] frio · 23 cortante + 15 frio');W(700)
+    alto=G.evaluate("()=>{const t=[...document.querySelectorAll('#mpConvL .cvr .tot')].find(e=>e.textContent==='38');if(!t)return -1;return Math.round(t.getBoundingClientRect().height/parseFloat(getComputedStyle(t).lineHeight||24))}")
+    ok('total de dois dígitos numa linha só, mesmo com detalhe comprido',alto==1,alto)
     G.click('#mpConv [aria-label="Fechar a conversa"]');W(200);ok('fecha',G.locator('#mpConv > *').count()==0)
     fala(P,'ana','só para o mestre',para='gm');W(600);ok('mensagem privada diz que é privada','só para você' in ' '.join(av(G)),av(G));W(7600);ok('o aviso some sozinho, o contador fica',av(G)==[] and cont(G)==['1'],(av(G),cont(G)))
     # outra aba da mesa: aviso comum; na aba Mesa, nada

@@ -15,7 +15,7 @@
 .cvlista>.mute{margin:auto;font-size:14px;text-align:center}
 .cvi{font-size:14px;overflow-wrap:anywhere}.cvq{display:flex;gap:6px;align-items:baseline;font-size:13px}.cvq time{margin-left:auto;color:var(--mute);font-size:12px}.cvi.eu .cvq b{color:var(--sup)}
 .cvi.priv{padding-left:8px;border-left:3px solid var(--gold)}
-.cvi.rol{padding:6px 10px;border:1px solid var(--line);border-radius:10px}.cvr{display:flex;gap:10px;align-items:center;justify-content:space-between}.cvr small{display:block;color:var(--mute);font-size:12px}.cvr .tot{font-size:20px}
+.cvi.rol{padding:6px 10px;border:1px solid var(--line);border-radius:10px}.cvr{display:flex;gap:10px;align-items:center;justify-content:space-between}.cvr small{display:block;color:var(--mute);font-size:12px}.cvr>span{min-width:0}.cvr .tot{font-size:20px;flex:none;white-space:nowrap} /* o total nunca encolhe nem quebra: "38" não vira "3" em cima de "8" */
 .cvpe{padding:0 10px 10px;border-top:1px solid var(--line)}.cvpe .chatf input{min-width:0}
 #mapaWrap.mpcheio .cvcard,#mapaWrap.mpcheio .mpaviso{background:rgb(20 16 14/.86);color:#fff;border-color:rgb(255 255 255/.55)}#mapaWrap.mpcheio :is(.cvi,.cvcard) :is(small,time,.mute){color:rgb(255 255 255/.8)!important}
 #mapaWrap.mpcheio .cvtabs button.on{border-color:#f5c542;color:#f5c542}#mapaWrap.mpcheio .cvi .tot.falha{color:#fca5a5}#mapaWrap.mpcheio .cvi .tot.crit,#mapaWrap.mpcheio .mpaviso .tot.crit{color:#f5c542}

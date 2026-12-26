@@ -1,0 +1,1 @@
+- 26/12 18:45 · conta 2 · Conversa no mapa: o total da rolagem não quebra mais em dois ("38" virava "3" em cima de "8" com detalhe comprido). Teste em mesa_conversa.py.
