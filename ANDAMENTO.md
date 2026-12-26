@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | livre (antes: magias lançadas por monstros publicadas em 26/12, versão 2026.12.29-d; imagem por fase, auras e engolir publicados em 25/12, versão 2026.12.29-a; condições dos monstros publicadas em 25/12, versão 2026.12.28-w; chefes publicados em 25/12, versão 2026.12.28-t; livro de Warcraft publicado em 25/12, versão 2026.12.28-r; monstros do livro na 2026.12.28-s; fechada em 25/12 pela conta 4, versão 2026.12.28-p). O que fica como texto e o que espera regra do dono está no fim de `docs/frentes/automacao-dnd.md`. **A todas as contas:** `testes/modulos.js` agora acusa nome de função repetido entre `src/app` e `src/mod` |
+| automacao-dnd | conta 4 · claude/criacao-automatica · 26/12 00:25 (criação de monstros e chefes no combate automático) (antes: magias lançadas por monstros publicadas em 26/12, versão 2026.12.29-d; imagem por fase, auras e engolir publicados em 25/12, versão 2026.12.29-a; condições dos monstros publicadas em 25/12, versão 2026.12.28-w; chefes publicados em 25/12, versão 2026.12.28-t; livro de Warcraft publicado em 25/12, versão 2026.12.28-r; monstros do livro na 2026.12.28-s; fechada em 25/12 pela conta 4, versão 2026.12.28-p). O que fica como texto e o que espera regra do dono está no fim de `docs/frentes/automacao-dnd.md`. **A todas as contas:** `testes/modulos.js` agora acusa nome de função repetido entre `src/app` e `src/mod` |
 | dnd-A-itens | publicado na 2026.12.27-s |
 | dnd-B-talentos | publicado na 2026.12.27-r (conta 4, a pedido do dono: a Revelação Celestial depende dele) |
 | dnd-C-classes-altas | publicado na 2026.12.27-s |
