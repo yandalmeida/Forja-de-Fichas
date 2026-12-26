@@ -177,7 +177,7 @@ function encontroMeioHTML() {
         `<button class="btn sm ghost" data-a="encq" data-i="${i}" data-v="1" aria-label="Mais um">+</button></div>`
       );
     }).join('') || '<p class="mute" style="font-size:14px;margin:4px 0">Toque nas criaturas para montar o encontro.</p>'
-  }${encontroRecursoHTML()}`;
+  }${encontroRecursoHTML()}${perigoAoMontarHTML(encontroCalcula(ENCONTRO.sis, ENCONTRO.pcs, linhasParaConta(ENCONTRO.L)))}`;
 }
 function encontroHTML() {
   if (!ENCONTRO.sis)

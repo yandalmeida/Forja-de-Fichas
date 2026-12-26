@@ -756,11 +756,13 @@ Object.assign(act, {
     const dados = objeto.dados,
       porT = new Map(respostasDaSalvaguarda(objeto.id).map(x => [x.dados.tok, x.dados]));
     const out = [];
+    const linhas = [];
     for (const tid of dados.alvos || []) {
       const token = MAPA.toks.get(tid);
       if (!token) continue;
       const rr = porT.get(tid);
       const v = danoDaSalvaguarda(dados, rr, rolagem.total);
+      linhas.push({ token, resposta: rr, valor: v });
       if (v > 0) {
         await aplicaDanoDe(
           dados.src || ([...MAPA.toks.values()].find(x => x.membro && x.membro === objeto.dono) || {}).id,
@@ -789,6 +791,7 @@ Object.assign(act, {
       det: `${rolagem.det}<br>${esc(out.join(' · ') || 'ninguém sofreu dano')}`
     });
     if (SESSAO) publicaNaMesa({ label: (dados.nome || 'Dano') + ' · ' + dados.dano.expr, total: rolagem.total, det: out.join(' · ') });
+    mostraResultadoDaSalvaguarda(dados, linhas, rolagem, tpD); // mod/mesa/172
     apagaObjetos([objeto.id, ...respostasDaSalvaguarda(objeto.id).map(x => x.id)]);
   },
   svcond(b) {
@@ -807,6 +810,8 @@ Object.assign(act, {
       total: '🎭 ' + fal.length,
       det: fal.length ? fal.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') : 'Ninguém falhou.'
     });
+    const linhas = (dados.alvos || []).filter(id => MAPA.toks.has(id)).map(id => ({ token: MAPA.toks.get(id), resposta: porT.get(id), valor: 0 }));
+    if (!condicoesJaPostas.has(objeto.id)) mostraResultadoDaSalvaguarda(dados, linhas); // mod/mesa/172; a que entra sozinha não abre janela
     apagaObjetos([objeto.id, ...respostasDaSalvaguarda(objeto.id).map(x => x.id)]);
   },
   svfecha(b) {

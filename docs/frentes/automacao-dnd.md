@@ -359,3 +359,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   mesmo ataque, ainda pode atacar e alcança o alvo. Cada toque é **um** ataque de cada um, rolado em sequência por `rolaDados20` + `ataqueNosAlvos`, esperando a reação do alvo (`espera.grupo`
   em `esperaReacaoDeCa`, 090): o Escudo Arcano já vale para os golpes seguintes. `aplicaGolpesDoGrupo` aplica golpe a golpe e para quando o alvo cai. Alvo em Santuário ou mais de um alvo: um
   por vez. O dono dispensou o botão de andar até o alvo. Teste: `testes/ataque_em_grupo.py`.
+- **Resultado da salvaguarda em grupo (conta 4, 26/12):** `mod/mesa/172`, chamado no fim de `svdano` e `svcond` (903). Com dois ou mais alvos, uma janela separa quem falhou de quem passou, com o dano
+  já com as resistências, a condição e a vida das criaturas (só para o mestre). Não abre com um alvo só, por cima de outra janela, nem na condição que entra sozinha. Teste: `testes/salvaguarda_em_grupo.py`.
+- **Perigo do encontro (conta 4, 26/12):** `mod/mesa/173`. `perigoDoEncontro` parte da faixa de XP (`encontroCalcula`) e sobe quando o grupo está com menos de metade da vida ou quando um golpe médio
+  derruba metade dele; diz os motivos. Aparece ao montar o encontro (164) e no painel enquanto se prepara o combate (168). São estimativas do site. Teste: `testes/perigo_do_encontro.py`.

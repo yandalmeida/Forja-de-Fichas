@@ -1,0 +1,1 @@
+Resultado das salvaguardas de vários alvos numa janela só (`mod/mesa/172`) e leitura do perigo do encontro pela vida atual do grupo (`mod/mesa/173`). Testes novos `salvaguarda_em_grupo` e `perigo_do_encontro`. Sem mudança no banco.

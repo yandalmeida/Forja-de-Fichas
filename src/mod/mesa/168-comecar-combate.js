@@ -14,14 +14,15 @@ const botaoDeComecarHTML = () => {
 function encontroEscondidoHTML() {
   if (!SESSAO.souMestre || mesaEhCyberpunk(SESSAO)) return '';
   const criaturas = encontroEscondido();
-  if (!criaturas.length) return '';
+  const perigo = perigoNoMapaHTML(); // mod/mesa/173
+  if (!criaturas.length) return perigo && iniciativaAberta() ? `<div style="margin:8px 10px">${perigo}</div>` : '';
   const porNome = {};
   criaturas.forEach(t => (porNome[nomeDoGrupo(t)] = (porNome[nomeDoGrupo(t)] || 0) + 1));
   const quais = Object.entries(porNome).map(([nome, quantas]) => (quantas > 1 ? quantas + ' × ' : '') + nome);
   return (
     `<div class="card" style="margin:8px 10px;padding:10px"><b>👥 Encontro escondido</b>` +
     `<p class="mute" style="font-size:13px;margin:4px 0 8px">${esc(quais.join(', '))}</p>` +
-    `${botaoDeComecarHTML()}</div>`
+    `${perigo ? `<div style="margin-bottom:8px">${perigo}</div>` : ''}${botaoDeComecarHTML()}</div>`
   );
 }
 async function mostraEncontro(criaturas) {
