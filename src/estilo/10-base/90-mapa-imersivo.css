@@ -166,3 +166,11 @@ body.tv{background:#000;overflow:hidden;padding:0}body.tv>*:not(main):not(#sesAv
 .svl{display:inline-flex;gap:4px;align-items:center;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:999px}
 .svl.ok{border-color:#2f9e6a}.svl.no{border-color:var(--acc)}
 #mapaWrap.mpcheio .alvochip{background:transparent;text-shadow:0 1px 3px #000}
+.encsu{display:flex;gap:4px}.encsu>.enci{flex:1;min-width:0}.encsu>.btn{min-width:48px}
+.encmodo{width:100%;margin-bottom:8px;flex-wrap:nowrap}.encmodo button{flex:1;min-width:0;padding-inline:8px}.encmodo button:disabled{opacity:.5}
+.encpcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.encpc{text-align:left;display:grid;gap:4px;align-content:start;min-height:44px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--mute)}
+.encpc.on{border:1px solid var(--acc);background:var(--bg);color:inherit}
+.encpc small{color:var(--mute);line-height:1.35}
+.encforca{display:flex;align-items:center;gap:8px;min-height:36px;margin:8px 0 0;font-size:14px;font-weight:400}
+.encforca input{width:20px;height:20px;min-height:0;padding:0;margin:0}

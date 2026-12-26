@@ -171,5 +171,6 @@ Object.assign(act, {
     if (linha.chefe) delete linha.chefe;
     else Object.assign(linha, { q: 1, chefe: chefeParaOGrupo(criatura, ENCONTRO.pcs.length) });
     desenhaEncontro();
+    desenhaSugestoes();
   }
 });

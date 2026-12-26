@@ -91,15 +91,6 @@ function encontroCalcula(sis, pcs, L) {
     cada: pcs.length ? Math.floor(L.reduce((soma, x) => soma + (XP_POR_DESAFIO[x.nd] || 0) * x.q, 0) / pcs.length) : 0
   };
 }
-const encontroPcs = () => {
-  const lista = membrosDaMesa
-    .filter(m => m.user_id !== SESSAO.mestre)
-    .map(m => fichaDoMembro(m.user_id).f)
-    .filter(Boolean)
-    .map(nivelDaFicha)
-    .filter(Boolean);
-  return lista.length ? lista : [1, 1, 1, 1];
-};
 const monstroDoEncontro = k => (k.startsWith('h:') ? CRIACOES[k.slice(2)] : monstrosDoModo()[k.slice(2)]);
 function encontroTodos() {
   const lista = Object.values(CRIACOES)
@@ -156,14 +147,12 @@ function encontroHTML() {
         .every(f => f.sis === '2014') && membrosDaMesa.some(m => fichaDoMembro(m.user_id).f)
         ? '2014'
         : '2024';
-  if (!ENCONTRO.pcs) ENCONTRO.pcs = encontroPcs();
+  atualizaGrupoDoEncontro(); // mod/mesa/176
   const salvos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'enc' && o.dados).sort((a, b) => String(a.dados.n).localeCompare(String(b.dados.n)));
   return (
     `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap">` +
     `<h3 style="margin:0">Montar encontro</h3><button class="x" data-a="fechamodal" aria-label="Fechar">×</button></div>\n ` +
-    `<div class="row" style="gap:10px;align-items:flex-end;margin:10px 0"><div style="flex:1;min-width:200px">` +
-    `<label for="enc-p">Níveis do grupo</label>` +
-    `<input id="enc-p" inputmode="numeric" value="${esc(ENCONTRO.pcs.join(', '))}" placeholder="Ex.: 5, 5, 4, 5"></div>` +
+    `<div class="row" style="gap:10px;align-items:flex-start;margin:10px 0"><div id="encG" style="flex:1;min-width:200px">${grupoDoEncontroHTML()}</div>` +
     `<div class="seg" style="width:auto">` +
     ['2014', '2024']
       .map(s => `<button data-a="encsis" data-v="${s}" class="${ENCONTRO.sis === s ? 'on' : ''}" aria-pressed="${ENCONTRO.sis === s}">${s}</button>`)
@@ -237,10 +226,12 @@ Object.assign(act, {
   },
   encmais(b) {
     const k = b.dataset.v,
+      quantas = +b.dataset.q || 1,
       x = ENCONTRO.L.find(y => y.k === k && !y.chefe);
-    if (x) x.q = Math.min(20, x.q + 1);
-    else if (ENCONTRO.L.length < 15) ENCONTRO.L.push({ k, q: 1 });
+    if (x) x.q = Math.min(20, x.q + quantas);
+    else if (ENCONTRO.L.length < 15) ENCONTRO.L.push({ k, q: quantas });
     desenhaEncontro();
+    sugestoesDaquiAPouco(); // 175
   },
   encq(botao) {
     const x = ENCONTRO.L[+botao.dataset.i];
@@ -249,6 +240,7 @@ Object.assign(act, {
     if (x.q < 1) ENCONTRO.L.splice(+botao.dataset.i, 1);
     else x.q = Math.min(20, x.q);
     desenhaEncontro();
+    desenhaSugestoes();
   },
   encabre(b) {
     const objeto = OBJETOS_DA_MESA.m.get(b.dataset.v);

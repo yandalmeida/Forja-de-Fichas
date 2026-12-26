@@ -32,7 +32,8 @@ function linhasDoResultado({ criaturas, sorteio }) {
   if (!sorteio) return linhas;
   if (!ENCONTRO.sis) encontroHTML(); // escolhe a edição e lê os níveis do grupo
   const jeito = escolheUm(Object.keys(JEITOS_DE_ENCONTRO));
-  const pedido = { sis: ENCONTRO.sis, pcs: encontroPcs(), dificuldade: sorteio - 1, familia: '' };
+  atualizaGrupoDoEncontro(); // 176
+  const pedido = { sis: ENCONTRO.sis, pcs: ENCONTRO.pcs, dificuldade: sorteio - 1, familia: '' };
   return [...linhas, ...(sorteiaEncontro({ ...pedido, jeito }) || sorteiaEncontro({ ...pedido, jeito: 'bando' }) || [])];
 }
 /* rolou na mesa: só o mestre põe criaturas, e só com o mapa aberto */

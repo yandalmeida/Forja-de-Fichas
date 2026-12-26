@@ -51,7 +51,7 @@ with sync_playwright() as p:
     # na janela de montar
     E(G,"abreEncontro()");W(500);ok('vazio nao da palpite','Luta' not in M2(),M2()[-300:]);E(G,"act.encmais({dataset:{v:'s:'+SRDMON.find(m=>m.nome==='Ogro').id}})");W(300);tx=M2();ok('a leitura aparece ao escolher','Para o grupo agora: Luta ' in tx,tx[-500:])
     E(P,"(()=>{const f=fichas.fA;f.pv.atual=4;salvaFicha(f)})()");W(1500);E(G,"desenhaEncontro()");tx=M2();ok('usa a vida de agora','Lia' in tx and 'derrubar' in tx,tx[-500:])
-    G.locator('#encM').scroll_into_view_if_needed();G.screenshot(path=os.path.join(SAIDA,'perigo1.png'));G.fill('#enc-p','3, 3, 3');W(300);ok('niveis mudados a mao: nao fala da vida de agora','derrubar' not in G.locator('#encM').inner_text())
+    G.locator('#encM').scroll_into_view_if_needed();G.screenshot(path=os.path.join(SAIDA,'perigo1.png'));G.click('[data-a=encgrupo][data-v=niveis]');G.fill('#enc-p','3, 3, 3');W(300);ok('niveis mudados a mao: nao fala da vida de agora','derrubar' not in G.locator('#encM').inner_text())
     G.set_viewport_size({'width':390,'height':844});W(300);G.locator('#encM').scroll_into_view_if_needed();G.screenshot(path=os.path.join(SAIDA,'perigo2.png'));ok('cabe no celular',G.evaluate("()=>document.documentElement.scrollWidth<=391"));G.set_viewport_size({'width':1400,'height':900});E(G,"fechaJanela()")
     # no painel, antes de comecar
     E(G,"MAPA.iniAb=true;desenhaIniciativa()");W(300);pn=lambda g:g.evaluate("()=>[...document.querySelectorAll('.mpov')].map(x=>x.innerText).join(' ')")

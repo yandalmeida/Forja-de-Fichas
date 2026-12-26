@@ -66,7 +66,7 @@ with sync_playwright() as p:
     ok('o tema do chefe segue o dano da criatura',J(G,"['Dragão Vermelho Jovem','Dragão Branco Jovem','Ogro'].map(n=>temaDaCriatura(monstrosDoLivro().find(m=>m.nome===n)))")==['fogo','gelo','bruto'],J(G,"['Dragão Vermelho Jovem','Dragão Branco Jovem','Ogro'].map(n=>{const m=monstrosDoLivro().find(m=>m.nome===n);return m&&temaDaCriatura(m)})"))
 
     # ---- na janela
-    E(G,"act.encabrir()");W(400);m=G.locator('#modalroot');G.fill('#enc-p','5, 5, 5, 5')
+    E(G,"act.encabrir()");W(400);m=G.locator('#modalroot');G.click('[data-a=encgrupo][data-v=niveis]');G.fill('#enc-p','5, 5, 5, 5')
     m.locator('[data-encp=jeito]').select_option('chefe');m.locator('[data-encp=dificuldade]').select_option('1');m.locator('[data-a=encsorteia]').click();W(500)
     ok('sortear enche o encontro na dificuldade certa',m.locator('.encx').count()==2 and 'Moderada' in m.locator('.encd').inner_text(),m.locator('#encM').inner_text())
     if not J(G,"!!ENCONTRO.L[0].chefe"):  # saiu uma criatura que já é chefe: troca por uma comum

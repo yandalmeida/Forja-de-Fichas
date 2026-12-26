@@ -47,7 +47,7 @@ with sync_playwright() as p:
     hp=lambda i:E(G,"+(infoDoToken(MAPA.toks.get('%s')).pv||[0])[0]"%i)
     dado(G,5);dado(P,18);dado(B,17)
     # 1) o mestre monta o encontro com o painel de combate ja aberto
-    E(G,"MAPA.iniAb=true;desenhaIniciativa();act.encabrir()");W(1200);ok('niveis lidos das fichas',G.input_value('#enc-p')=='5, 5',G.input_value('#enc-p'))
+    E(G,"MAPA.iniAb=true;desenhaIniciativa();act.encabrir()");W(1200);gr=G.locator('#encG').inner_text();ok('grupo lido das fichas da mesa',gr.count('nível 5')==2,gr)
     for nome,q in(('Goblin Guerreiro',4),('Ogro',1)):
         G.fill('#enc-q',nome);W(300)
         for _ in range(q): G.locator('.enci').filter(has_text=nome).first.click();W(100)

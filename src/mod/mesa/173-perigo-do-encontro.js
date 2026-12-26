@@ -7,9 +7,16 @@ const GRUPO_FERIDO = 0.5;
 const personagensDaMesa = () =>
   membrosDaMesa
     .filter(m => m.user_id !== SESSAO.mestre)
-    .map(m => fichaDoMembro(m.user_id))
-    .filter(({ f, c }) => f && c && !ehCpr(f))
-    .map(({ f, c }) => ({ nome: f.nome || 'Personagem', nivel: nivelDaFicha(f), pv: Math.max(0, +f.pv.atual || 0) + (+f.pv.temp || 0), max: +c.pv || 1 }));
+    .map(m => ({ id: m.user_id, ...fichaDoMembro(m.user_id) }))
+    .filter(({ f, c }) => f && c && !ehCpr(f) && nivelDaFicha(f))
+    .map(({ id, f, c }) => ({
+      id,
+      forca: forcaDoPersonagem(f, c),
+      nome: f.nome || 'Personagem',
+      nivel: nivelDaFicha(f),
+      pv: Math.max(0, +f.pv.atual || 0) + (+f.pv.temp || 0),
+      max: +c.pv || 1
+    }));
 
 /* "2d6+3" → 10 */
 function mediaDosDados(expr) {
@@ -70,12 +77,12 @@ const perigoHTML = ({ nivel, nome, motivos }, antes = '') =>
   (motivos.length ? `<ul style="margin:6px 0 0;padding-left:18px;font-size:13px">${motivos.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '') +
   `</div>`;
 
-/* ao montar (164): se o mestre mudou os níveis à mão, o encontro é para outro grupo e a vida de agora não conta */
+/* ao montar (164): se o mestre escreveu os níveis à mão, o encontro é para outro grupo e a vida de agora não conta */
 function perigoAoMontarHTML(conta) {
   if (!conta.n || !ENCONTRO.pcs.length) return '';
   const criaturas = ENCONTRO.L.map(({ k, q, chefe }) => ({ criatura: monstroDoEncontro(k), q, chefe })).filter(({ criatura }) => criatura);
-  const mesmoGrupo = ENCONTRO.pcs.join() === encontroPcs().join();
-  const perigo = perigoDoEncontro(conta, criaturas, ENCONTRO.pcs, mesmoGrupo ? personagensDaMesa() : []);
+  const mesmoGrupo = grupoVemDaMesa(); // 176
+  const perigo = perigoDoEncontro(conta, criaturas, ENCONTRO.pcs, mesmoGrupo ? personagensQueLutam() : []);
   // sem nada a acrescentar, a barra de XP logo acima já diz tudo
   return perigo.motivos.length ? `<div class="encr">${perigoHTML(perigo, mesmoGrupo ? 'Para o grupo agora: ' : 'Para esse grupo: ')}</div>` : '';
 }
@@ -96,7 +103,7 @@ function perigoNoMapaHTML() {
   if (!inimigos.length || !personagens.length) return '';
   const criaturas = inimigos.map(t => ({ criatura: { ...t.dados.mon, nome: nomeDoGrupo(t) }, q: 1 }));
   const fichasDaMesa = membrosDaMesa.map(m => fichaDoMembro(m.user_id).f).filter(Boolean);
-  const niveis = personagens.map(({ nivel }) => nivel);
+  const niveis = personagens.map(({ forca }) => forca.nivel);
   const conta = encontroCalcula(
     fichasDaMesa.every(f => f.sis === '2014') ? '2014' : '2024',
     niveis,
