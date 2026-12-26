@@ -29,7 +29,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | busca-ingles | livre (Cyberpunk e livros de fãs publicados na 2026.12.29-m; o que falta está em docs/frentes/busca-ingles.md) |
 | cyberpunk | pausada (decisão do dono, 24/12): só revisão e regras opcionais, retomar depois do D&D. Último: 2026.12.26-l |
 | ficha | livre (transformação ligada a poderes publicada na 2026.12.27-r) |
-| importar-pdf | livre |
+| importar-pdf | conta 4 · claude/importar-homebrewery · 26/12 19:04 (calibrar com ficha do Homebrewery impressa pelo Windows) |
 | organizacao | livre (publicado até 2026.12.27-e). Aviso às contas 2 e 3: `mod/mesa/900-acoes.js` e `mod/ficha/900-acoes.js` agora são 900 a 903, por assunto; a `999-ponte.js` não tem mais lista de nomes; rode também `node testes/modulos.js`. **25/12, conta 3, a todas as contas:** testes do GitHub em ~3 min 30 s (eram 13). Rebase no `main` para ganhar isso no seu branch. Teste novo entra sozinho; não edite mais `testes/grupo.sh` (arquivo de apoio termina em `_apoio.py`). Regras no topo de `testes/roda.py`. **25/12 06:30, conta 3:** testes agora em ~3 min; para publicar, rode `node ferramentas/publicar.js` no seu branch (rebase, testes, `main` e Vercel; não repete os testes quando só entrou documentação). Quem precisar segurar as publicações: a frase que faz a ferramenta parar está em `pedidoDeVez`, dentro dela; apague do quadro ao terminar |
 | oculto-e-sentidos (monstro oculto na mesa) | conta 5 · claude/oculto-e-sentidos · 26/12 19:05 |
 | sw5e | conta 3 · claude/sw5e-expandido · 2026-12-24 18:50 (automação: classes e poderes) |
