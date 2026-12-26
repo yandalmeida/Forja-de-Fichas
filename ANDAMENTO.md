@@ -25,7 +25,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-S-prestigio (classes de prestígio, Adepto, Cozinheiro, Místico) | livre (feito em 25/12, versão 2026.12.28-k) |
 | dnd-K-livros | publicado na 2026.12.27-r (conta 4), partes 1 e 2. Conta 1: junte pelo `main`, não pelo claude/dnd-livros; os blocos A, C, D, E e F seguem só no seu claude/dnd-conta1 |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
-| conteudo-2014 | conta 5 · claude/racas-ingles · 26/12 00:20 (nomes em inglês das raças e traços; conferir as 21 raças que faltam) |
+| conteudo-2014 | livre (nomes em inglês das raças e mais 15 raças conferidas na 2026.12.29-j; falta abrir owlin, kender, autognomo, giff, hadozee e thri-kreen) |
 | cyberpunk | pausada (decisão do dono, 24/12): só revisão e regras opcionais, retomar depois do D&D. Último: 2026.12.26-l |
 | ficha | livre (transformação ligada a poderes publicada na 2026.12.27-r) |
 | importar-pdf | livre |
