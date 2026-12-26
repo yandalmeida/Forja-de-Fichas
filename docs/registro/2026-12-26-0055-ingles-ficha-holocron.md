@@ -1,0 +1,1 @@
+- 26/12 00:55 · conta 2 · Nome em inglês embaixo das características na ficha; busca do Holocron (SW5e) em inglês.
