@@ -40,6 +40,24 @@ const normal = t =>
     .toLowerCase()
     .trim();
 
+/* busca em inglês: as chaves do catálogo do SW5e já são o nome original ("affect_mind", "bounty_hunter", "assault_cannon");
+   viram palavras para a busca. As classes têm chave em português (sw_engenheiro): o nome original fica aqui. */
+const CLASSES_SW_EM_INGLES = {
+  sw_berserker: 'berserker',
+  sw_consular: 'consular',
+  sw_engenheiro: 'engineer',
+  sw_guerreiro: 'fighter',
+  sw_guardiao: 'guardian',
+  sw_monge: 'monk',
+  sw_operativo: 'operative',
+  sw_erudito: 'scholar',
+  sw_batedor: 'scout',
+  sw_sentinela: 'sentinel'
+};
+const chaveEmIngles = chave =>
+  String(chave || '')
+    .replace(/^[adipmfexc]_(?=[a-z])/, '') // prefixo da seção (a_ arma, m_ manobra...)
+    .replace(/_/g, ' ');
 /* ---------- os verbetes: cada seção vira uma lista de {sec, id, n, sub (linha de baixo), texto (para a busca), corpo()} ---------- */
 function verbetes() {
   const catalogo = window.SW5E;
@@ -50,7 +68,8 @@ function verbetes() {
       id,
       n: c.n,
       sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`,
-      texto: [c.r, ...Object.values(c.sub || {}).map(x => x.n)].join(' '),
+      texto: [c.r, ...Object.values(c.sub || {}).map(x => x.n), ...Object.keys(c.sub || {}).map(chaveEmIngles)].join(' '),
+      en: CLASSES_SW_EM_INGLES[id] || '',
       corpo: () => classeHTML(id, c)
     });
   }
@@ -132,6 +151,7 @@ function verbetes() {
       lista.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => fichaDoMonstroHTML(monstroDoSrd(m.id) || m) });
     }
   }
+  for (const verbete of lista) if (!verbete.en && verbete.sec !== 'bestiario') verbete.en = chaveEmIngles(verbete.id);
   return lista;
 }
 let INDICE = null;
@@ -356,7 +376,7 @@ const topo = (titulo, volta) =>
   `</header>`;
 const caixaBusca = () =>
   `<input id="hcq" class="hc-busca" type="search"` +
-  ` placeholder="Procurar no Holocron (ex.: wookiee, sabre, empurrão da Força)" value="${esc(busca.q)}"` +
+  ` placeholder="Procurar no Holocron, em português ou inglês (ex.: wookiee, sabre, force push)" value="${esc(busca.q)}"` +
   ` autocomplete="off" aria-label="Procurar no Holocron">`;
 const nomeDoLivro = l => SW_PACOTES['sw5e_' + l] || 'Livro básico';
 const linha = v =>
@@ -385,8 +405,9 @@ function capaHTML() {
 function resultadosHTML() {
   const q = normal(busca.q);
   if (!q) return '';
-  const achados = indice().filter(v => normal(v.n).includes(q) || normal(v.texto).includes(q));
-  achados.sort((a, b) => (normal(b.n).includes(q) ? 1 : 0) - (normal(a.n).includes(q) ? 1 : 0));
+  const noNome = v => normal(v.n).includes(q) || normal(v.en).includes(q); // português ou o nome original em inglês
+  const achados = indice().filter(v => noNome(v) || normal(v.texto).includes(q));
+  achados.sort((a, b) => (noNome(b) ? 1 : 0) - (noNome(a) ? 1 : 0));
   if (!achados.length) return '<p class="mute">Nada encontrado.</p>';
   return (
     `<div class="hc-lista">${achados.slice(0, 60).map(linha).join('')}</div>` +
