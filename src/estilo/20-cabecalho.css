@@ -58,7 +58,12 @@ html:not(.dicas) .dica{display:none!important}
 .card.fc .ofdel:hover,.card.fc .ofdel:focus-visible{color:var(--acc)}
 /* token de personagem na Oficina: só a lixeira, no canto */
 .card.fc .ofdel.so{right:8px}.card.fc:has(.ofdel.so){padding-right:52px}
-.card.fc:has(.ofdel)>div:last-child{padding-right:84px}.card.fc:has(.ofdel + .ofmv + [data-a=crshare])>div:last-child{padding-right:124px}
+/* os botões ficam só no alto do cartão: só o título abre espaço para eles; a linha de baixo usa a largura toda */
+.card.fc:has(.ofdel)>div:last-child>h3{padding-right:84px}.card.fc:has(.ofdel + .ofmv + [data-a=crshare])>div:last-child>h3{padding-right:124px}
+/* o texto ocupa a largura que sobra; cartão estreito (letra Grande/Maior, zoom do navegador ou tela pequena): os botões ganham uma
+   faixa própria em cima e o título usa a largura toda, em vez de quebrar no meio da palavra */
+.card.fc[data-ofid]{container-type:inline-size}.card.fc:has(.ofdel)>div:last-child{flex:1;min-width:0}
+@container (max-width:340px){.card.fc:has(.ofdel)>div:last-child{padding-top:34px}.card.fc:has(.ofdel)>div:last-child>h3,.card.fc:has(.ofdel + .ofmv + [data-a=crshare])>div:last-child>h3{padding-right:0}}
 .card.fc .ofmv{right:8px;font-size:16px;opacity:.75}.card.fc .ofmv:has(+ [data-a=crshare]){right:48px}.card.fc:hover .ofmv{opacity:1}.card.fc.arr{opacity:.5}
 .fcmenu{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer}.fcmenu:hover,.fcmenu:focus-visible{border-color:var(--line);background:var(--panel2);color:var(--ink)}
 .fc h3{padding-right:34px}

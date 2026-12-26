@@ -1,0 +1,7 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Cartões da Oficina sem texto espremido",
+ "corrigido": [
+  "Na Oficina, o nome e o resumo das criações não ficam mais espremidos numa coluna fina quando a letra está Grande ou Maior, no zoom do navegador ou em tela pequena."
+ ]
+}

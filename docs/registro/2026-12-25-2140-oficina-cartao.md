@@ -1,0 +1,1 @@
+- 25/12 21:40 · conta 2 · Cartões da Oficina espremidos com letra Grande/Maior ou tela estreita: o texto reservava a largura dos três botões em toda a altura. Agora só o título abre espaço e, em cartão estreito, os botões ganham faixa própria. Teste: testes/oficina_cartao.py.
