@@ -422,6 +422,7 @@ Object.assign(act, {
       nome = infoDoToken(token).nome,
       botaoFalso = { id: 'tk_' + token.id, g: 'le', i: String(i) };
     monstrosMostrados[botaoFalso.id] = { ...monstroVazio(), ...monstro, id: botaoFalso.id, nome };
+    if (lancaMagiaDaAcao(token, 'le', i)) return; // "lança Medo": mod/mesa/163
     const indice = acao.atk !== '' && acao.atk != null ? -2 : leAtaque(monstro, acao);
     if (indice === -2) {
       act.monatk({ dataset: botaoFalso });

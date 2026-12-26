@@ -107,6 +107,7 @@ function facaDeGeloExplode(conj) {
   const dados = 2 + Math.max(0, (+conj.lv || 1) - 1);
   pedeSalvaguarda({
     mg: 1,
+    ...(conj.token ? { src: conj.token.id } : {}),
     at: 'des',
     cd: conj.st.dc,
     nome: conj.magia.nome + ' (explosão)',

@@ -67,22 +67,44 @@ function gastaAcaoDaMagia({ modo, nv, token, acao, economiaDeAntes }) {
 }
 
 /* muda algo no meu token e explica na mesa */
-function marcaMeuToken(dados, aviso) {
-  const token = meuTokenNaCena();
+function marcaMeuToken(dados, aviso, token = meuTokenNaCena()) {
   if (token) salvaDadosDoToken(token, dados).then(() => avisaNaMesa(aviso));
 }
+/* magias que só ligam uma marca no token de quem conjura: Forma Etérea, Piscar, Ver o Invisível. Vale também para monstro (mod/mesa/163) */
+function marcaDaMagiaNoToken(rotulo, em2014, token = meuTokenNaCena()) {
+  const nome = String(rotulo || '').toLowerCase();
+  if (/forma et[ée]rea|etereidade|etherealness/.test(nome)) {
+    marcaMeuToken(
+      { plano: 'etereo' },
+      '👻 Você está no Plano Etéreo: vê o Plano Material desbotado e só criaturas etéreas ' +
+        '(ou quem enxerga o invisível) te veem. Volte em seu token → 🌀 Plano.',
+      token
+    );
+  }
+  if (/^piscar$|^blink$/.test(nome)) {
+    marcaMeuToken(
+      { piscar: { on: true, sis: em2014 ? '2014' : '2024' } },
+      `👻 Piscar ativo: no fim de cada turno seu o app rola ${em2014 ? '1d6 (4+)' : '1d20 (11+)'}` +
+        ' para ver se você some para o Plano Etéreo até o seu próximo turno. Desligue no seu token.',
+      token
+    );
+  }
+  if (/ver o invis|enxergar (o )?invis|see invis|vis[ãa]o da verdade|true seeing/.test(nome)) {
+    const verdade = /verdade|true/.test(nome);
+    marcaMeuToken(
+      { vinv: { on: true, r: verdade ? 36 : 0, de: rotulo } },
+      `👁 ${rotulo}: você agora enxerga criaturas invisíveis${verdade ? ' a até 36 m' : ''}. Para desligar, toque no seu token → “Vê invisível”.`,
+      token
+    );
+  }
+}
+
 /* magias que o app resolve sozinho na mesa: Forma Etérea, Encontrar Montaria, invocações, Piscar, Ver o Invisível... */
 function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
   if (!SESSAO) return;
   const nome = String(magia.nome || '').toLowerCase();
   const em2014 = ficha.sis === '2014';
-  if (/forma et[ée]rea|etereidade|etherealness/.test(nome)) {
-    marcaMeuToken(
-      { plano: 'etereo' },
-      '👻 Você está no Plano Etéreo: vê o Plano Material desbotado e só criaturas etéreas ' +
-        '(ou quem enxerga o invisível) te veem. Volte em seu token → 🌀 Plano.'
-    );
-  }
+  marcaDaMagiaNoToken(magia.nome, em2014);
   if (/^encontrar montaria$|^find steed$/.test(nome)) corcelCria(ficha, nivel);
   if (/^dissipar magia$|^dispel magic$/.test(nome)) dissiparMagia(ficha, contas, magia, nivel); // 167-dissipar-reviver
   if (magiaDeReviver(nome)) revivificar(magia); // 167-dissipar-reviver
@@ -95,20 +117,6 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
   }
   teleporteDaMagia(nome, magia.nome);
   if (/^animar mortos$|^animate dead$/.test(nome) && $('#mapa')) setTimeout(() => abreJanela(mortosAnimadosHTML(nivel, magia.nome)), 80);
-  if (/^piscar$|^blink$/.test(nome)) {
-    marcaMeuToken(
-      { piscar: { on: true, sis: em2014 ? '2014' : '2024' } },
-      `👻 Piscar ativo: no fim de cada turno seu o app rola ${em2014 ? '1d6 (4+)' : '1d20 (11+)'}` +
-        ' para ver se você some para o Plano Etéreo até o seu próximo turno. Desligue no seu token.'
-    );
-  }
-  if (/ver o invis|enxergar (o )?invis|see invis|vis[ãa]o da verdade|true seeing/.test(nome)) {
-    const verdade = /verdade|true/.test(nome);
-    marcaMeuToken(
-      { vinv: { on: true, r: verdade ? 36 : 0, de: magia.nome } },
-      `👁 ${magia.nome}: você agora enxerga criaturas invisíveis${verdade ? ' a até 36 m' : ''}. Para desligar, toque no seu token → “Vê invisível”.`
-    );
-  }
 }
 
 /* magias de teleporte: alcance em metros; leva = pode levar um aliado marcado a até 1,5 m (mod/mesa/155-teleporte) */
@@ -118,9 +126,9 @@ const MAGIAS_DE_TELEPORTE = [
   { re: /^porta dimensional$|^dimension door$/, m: 150, leva: true },
   { re: /^passo distante$|^far step$/, m: 18 }
 ];
-function teleporteDaMagia(nome, rotulo) {
+function teleporteDaMagia(nome, rotulo, quemConjura = meuTokenNaCena()) {
   const regra = MAGIAS_DE_TELEPORTE.find(t => t.re.test(nome));
-  const eu = regra && meuTokenNaCena();
+  const eu = regra && quemConjura;
   if (!eu) return;
   const perto = regra.leva ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).find(t => t && t.id !== eu.id && metrosEntre(eu, t) <= 1.6) : null;
   setTimeout(() => comecaTeleporte(eu, regra.m, rotulo, perto ? perto.id : null), 300);

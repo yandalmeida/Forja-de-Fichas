@@ -8,6 +8,8 @@ const reacaoSelecionado = (n, v) =>
   `</select>`;
 const esperasDaReacao = new Map();
 const MODELOS_DE_MONSTRO = new Map();
+/* nomes que aparecem nas fichas de monstro e são outros no catálogo de magias */
+const MAGIAS_COM_OUTRO_NOME = { 'caminhar no vento': 'Andar no Vento', 'mudança de plano': 'Viagem Planar', 'passos largos': 'Passos Longos' };
 function monstroMagias(m) {
   if (!m) return null;
   for (const g of ['ac', 'tr', 'bo', 're'])
@@ -18,7 +20,7 @@ function monstroMagias(m) {
       const cd = +(texto.match(/CD[^\d.;:]{0,60}(\d+)/i) || [])[1] || 0,
         ak = +(texto.match(/\+\s?(\d+)[^.;:)]{0,20}(?:acertar|ataque|atingir)/i) || [])[1] || (cd ? cd - 8 : 0),
         lista = [];
-      const re = /(à vontade|(\d+)\s*\/\s*dia(?:\s*cada)?|(\d)º\s*(?:nível|círculo)\s*(?:\((\d+) espaços?\))?)[^:—•\n]{0,30}:/gi,
+      const re = /(à vontade|\d+ cargas?(?:\s*cada)?|(\d+)\s*\/\s*dia(?:\s*cada)?|(\d)º\s*(?:nível|círculo)\s*(?:\((\d+) espaços?\))?)[^:—•\n]{0,30}:/gi,
         M = [...texto.matchAll(re)];
       M.forEach((trecho, j) => {
         const tr = texto.slice(trecho.index + trecho[0].length, j + 1 < M.length ? M[j + 1].index : undefined).split(/\n|•|\.\s+[A-ZÁÉÍÓÚ]/)[0];
@@ -30,10 +32,11 @@ function monstroMagias(m) {
               .replace(/[.*_]/g, '')
               .trim();
             const ob = (z.match(/\(([^)]*)\)/) || [])[1] || '',
-              nome = z
+              escrito = z
                 .replace(/\([^)]*\)/g, '')
                 .trim()
-                .replace(/^e /, '');
+                .replace(/^e /, ''),
+              nome = MAGIAS_COM_OUTRO_NOME[escrito.toLowerCase()] || escrito;
             if (!nome || nome.length > 50) return;
             const d = MAGIAS_DND.porNome[nome.toLowerCase()],
               nv = d ? +d.nv || 0 : +trecho[3] || 1;
@@ -67,7 +70,7 @@ function monstroMagiaHTML(criacao) {
       (x, i) =>
         `<button class="chip" data-a="moncast" data-id="${esc(t.id)}"` +
         ` data-v="${i}"${monstroMagiaLivre(t, x) ? '' : ' style="opacity:.5"'}` +
-        ` title="${esc(x.ob)}">✦ ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}` +
+        ` title="${esc(x.ob)}">${continuaMagiaDoMonstro(t, x.n) ? '↻' : '✦'} ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}` +
         (x.max ? ` <small>${x.max - monstroMagiaUso(t, x)}/${x.max}</small>` : '') +
         `</button>`
     ).join('') +

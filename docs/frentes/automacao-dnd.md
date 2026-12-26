@@ -323,3 +323,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   do monstro, ou de quem começa/termina o próprio ali. Salvaguarda com `auto: 1` entra sozinha; quem passa ganha o efeito "<aura>: imune". Círculo no mapa por `circulosDoMonstro`.
   `leEngolir` (Behir, Kraken, Remorhaz, Tarrasque, Verme Púrpura): `efeito.eng` no engolido, dano por turno, `dados.engD` soma o dano de dentro e o monstro faz CON no fim do turno.
   À mão: arrastar o engolido junto do monstro, sapos gigantes, Cubo Gelatinoso, Balbucio, terreno difícil de aura. Teste: `testes/auras_dos_monstros.py`.
+- **Magias lançadas por monstros (conta 4, 26/12):** `mod/mesa/163` (saiu de `mod/mesa/090`). Duas entradas, um caminho: `monstroConjura` (lista "Conjuração") e `lancaMagiaDaAcao`, para as ~50
+  ações que dizem "lança Medo" (`magiasDaAcao` lê o texto: magias, nível, CD, "em si", "duas vezes"). `lancaMagiaDoMonstro` pergunta a escolha (Comando...), gasta uso e ação e passa pela
+  Contramágica; `monstroMagiaVai` resolve com as tabelas dos jogadores. `dados.concMag` = em que magia o monstro se concentra (nova apaga efeitos e áreas da antiga; Esquentar Metal vira "↻
+  usar de novo"). `COMBATE.repeteMagia` = raios ou vezes que faltam. `MAGIAS_COM_OUTRO_NOME` (20-mesa/090): nome da ficha de monstro → nome do catálogo.
+  À mão: invocações e Animar Mortos, o dano extra do Dissipar da Revoada Azul, prazos diferentes dos da magia (o encanto de 24 h do vampiro). Teste: `testes/magias_dos_monstros.py`.
