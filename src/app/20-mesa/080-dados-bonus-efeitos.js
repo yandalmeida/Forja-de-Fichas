@@ -118,7 +118,8 @@ function confirmaAtaque(alc, src, go, opcoes = {}) {
           token.id !== src.id &&
           andarDe(token) === andarDe(src) &&
           (SESSAO.souMestre ||
-            (!token.oculto && tokenVisivel(token) && planoVisivel(token) && (token.dono === usuarioLogado.id || !nevoaTapa(token.x, token.y)))) &&
+            (!token.oculto && tokenVisivel(token) && planoVisivel(token) && (token.dono === usuarioLogado.id || !nevoaTapa(token.x, token.y))) ||
+            !!presencaParaMim(token)) && // sinto onde está, sem ver (mod/mesa/225)
           !infoDoToken(token).cond.includes('morto') &&
           !(infoDoToken(token).pv && infoDoToken(token).pv[0] <= 0 && !token.membro)
       )

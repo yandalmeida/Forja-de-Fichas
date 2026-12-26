@@ -7,15 +7,7 @@ function visaoDoInvisivel(t) {
 }
 function podeVerInvocacao(token) {
   if (!SESSAO || SESSAO.souMestre || tokenEhMeu(token)) return true;
-  const cel = tamanhoDaCelula(),
-    m = +gradeDoMapa().m || 1.5;
-  return [...MAPA.toks.values()].some(o => {
-    if (!tokenEhMeu(o)) return false;
-    const v = visaoDoInvisivel(o);
-    if (!v) return false;
-    if (!+v.r) return true;
-    return (Math.hypot(o.x - token.x, o.y - token.y) / cel) * m <= +v.r + 0.01;
-  });
+  return [...MAPA.toks.values()].some(meu => tokenEhMeu(meu) && andarDe(meu) === andarDe(token) && veInvisivel(meu, token) === true);
 }
 const tokenVisivel = t => !tokenInvisivel(t) || podeVerInvocacao(t);
 const nomeVisto = t => (t ? (tokenVisivel(t) && planoVisivel(t) ? infoDoToken(t).nome : 'Criatura não vista') : '?');

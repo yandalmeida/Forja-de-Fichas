@@ -158,6 +158,26 @@ function recuperaDisparoOuEspirito(ficha, notas) {
 }
 
 Object.assign(PASSOS_DOS_LIVROS, {
+  /* sentir sem ver (mod/mesa/225) */
+  olhossepultura: {
+    eco: 'ac',
+    mesa: true,
+    faz: ({ eu }) =>
+      pedeCondicoes([eu.id], [], 'Olhos da Sepultura', {
+        ...ateMeuProximoTurno(eu, true),
+        sn: { m: 18, q: 'mortos', cob: 1 },
+        nt: 'sente onde estão os mortos-vivos a até 18 m'
+      })
+  },
+  cheiro: {
+    eco: 'bo',
+    mesa: true,
+    impede: ({ eu }) => (marcadosNoAlcance(eu, 3).length ? '' : 'marque (🎯) uma criatura a até 3 m.'),
+    faz: ({ eu }) => {
+      const [alvo] = marcadosNoAlcance(eu, 3);
+      pedeCondicoes([alvo.id], [], 'Cheiro Marcado', { src: eu.id, loc: { m: 18, so: 1 }, nt: 'quem marcou sabe onde ele está a até 18 m' });
+    }
+  },
   magiafort: {
     eco: 'ac',
     mesa: true,

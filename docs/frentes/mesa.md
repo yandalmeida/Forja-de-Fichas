@@ -94,3 +94,16 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 
 ## Ideias que sobraram
 - Conferir num celular de verdade. Armas dos monstros do mestre com a mesma mira.
+
+## Sentir sem ver (feito, pedido do dono em 26/12)
+- `mod/mesa/225-sentir-sem-ver.js`. Três graus: enxergar o invisível (`veInvisivel`), saber onde está (`presencaSentida`) e nada. No segundo, só quem sente vê
+  uma marca no lugar (`desenhaPresencas`); a criatura continua invisível e o ataque continua com desvantagem. Tocar na marca escolhe o alvo.
+- Efeito em quem sente: `sn { m, q, cob, tipo, chao }` (`q` em `SENTE_QUEM`). No alvo: `loc { m, so }`. Enxergar: `vi` (metros) e `vo` (vê o invisível).
+- Usam: Sentido Divino, Olhos da Sepultura, Marcar o Cheiro, Detectar o Bem e o Mal, Detectar Pensamentos, Detectar Vida, Ponta Mental; no SW5e, Visão da Força,
+  Visão Verdadeira e Detectar Invisibilidade.
+- `sentidosDaFicha` lê do texto das habilidades o que vale o tempo todo: percepção às cegas, visão verdadeira, sentido sísmico, Sentido Cego, Sentidos Selvagens.
+  A frase precisa começar pelo sentido; o que depende de ligar (fúria, ação, minutos) fica de fora.
+- Monstros: `monstroPercebe` usa os mesmos sentidos (linha Sentidos do monstro).
+- `#mapaSinais` é a camada do ping e dos números que sobem; `#mapaFx` é só a tela dos efeitos de magia (os dois tinham o mesmo nome e nada aparecia).
+- Falta: Localizar Criatura e Sentir a Força (só a direção), percepção às cegas dada por talentos e por habilidades que se ligam (fúria do SW5e, Tremor psiônico).
+- Teste: `testes/sentir_sem_ver.py`.

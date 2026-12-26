@@ -53,7 +53,8 @@ function visaoEspecie(t) {
     v = visaoDoInvisivel(t);
   let r = v && +v.r ? +v.r : 0;
   if (m) for (const x of String(m.sent || '').matchAll(VISAO_NO_TEXTO)) r = Math.max(r, +x[1].replace(',', '.'));
-  return r;
+  efeitosDoToken(t).forEach(e => (r = Math.max(r, +e.vi || 0))); // Visão da Força (SW5e)
+  return Math.max(r, sentidosDoToken(t).ve); // espécie, estilo de luta e habilidades (225)
 }
 function iluminado(token) {
   const celula = tamanhoDaCelula(),
@@ -309,7 +310,9 @@ function esconde(token) {
 /* distância entre as bordas dos tokens; 1 = adjacentes */
 const veInvisivel = (a, b) => {
   const v = visaoDoInvisivel(a);
-  return !!v && (!+v.r || metrosEntre(a, b) <= +v.r + 0.01);
+  if (v && (!+v.r || metrosEntre(a, b) <= +v.r + 0.01)) return true;
+  if (efeitosDoToken(a).some(e => e.vo)) return true;
+  return metrosEntre(a, b) <= visaoEspecie(a) + 0.01 && cobertura(a, b) !== 9; // percepção às cegas não passa de parede
 };
 /* regra opcional: você e um aliado em lados ou cantos opostos do mesmo inimigo */
 function flanco(atacante, alvo) {
@@ -374,11 +377,12 @@ function vantagemContraOAlvo(atacante, alvo, pt, conta) {
     });
     const perto = pt ? true : atacante ? metrosEntre(atacante, alvo) <= 1.51 : null;
     if (condicoes.includes('caido') && perto !== null) perto ? conta.v.push(n('caido')) : conta.d.push(n('caido') + ' e longe');
-    if (condicoes.includes('invisivel') && !(atacante && veInvisivel(atacante, alvo))) conta.d.push(n('invisivel'));
+    const semVer = !!atacante && atacaSemVer(atacante, alvo); // Sentidos Selvagens, Ponta Mental (225)
+    if (condicoes.includes('invisivel') && !semVer && !(atacante && veInvisivel(atacante, alvo))) conta.d.push(n('invisivel'));
     if (atacante) {
       const s1 = motivoDeNaoVer(atacante, alvo),
         s2 = motivoDeNaoVer(alvo, atacante);
-      if (s1) conta.d.push('não enxerga o alvo (' + s1 + ')');
+      if (s1 && !semVer) conta.d.push('não enxerga o alvo (' + s1 + ')');
       if (s2) conta.v.push('alvo não enxerga você (' + s2 + ')');
     }
     if (
@@ -415,7 +419,7 @@ function vantagemDoAtacante(atacante, alvo, conta) {
         if (x >= 3) conta.d.push('Exausto ' + x);
       } else conta.pen -= 2 * x;
     }
-    if (condicoes.includes('invisivel') && !(alvo && veInvisivel(alvo, atacante))) conta.v.push('Invisível');
+    if (condicoes.includes('invisivel') && !(alvo && (veInvisivel(alvo, atacante) || estaMarcadoPor(alvo, atacante)))) conta.v.push('Invisível');
     efeitosDoToken(atacante).forEach(e => {
       if (+e.aa > 0) conta.v.push(e.n);
       if (+e.aa < 0 || (e.due && alvo && e.src && alvo.id !== e.src) || (e.dsrc && alvo && alvo.id === e.src)) conta.d.push(e.n);
@@ -614,6 +618,10 @@ function efeitoMonta(token, conds, de, molde) {
     'gm',
     'pres',
     'adist',
+    'sn', // sente onde estão as criaturas, sem ver (225)
+    'vi', // percepção às cegas ou visão verdadeira, em metros
+    'vo', // vê o invisível
+    'loc', // quem pôs o efeito sabe onde o token está
     'dcs', // tira isto dos ataques de quem pôs o efeito (Defesa contra Ataques Múltiplos, SW5e)
     'crt', // crítico a partir deste número contra o token (40-ficha/221)
     'semres',

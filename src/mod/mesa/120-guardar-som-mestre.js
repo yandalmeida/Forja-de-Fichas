@@ -1119,7 +1119,7 @@ const defesaGuarda = () => {
 /* magias com tipo à escolha: pergunta antes de gastar; as aleatórias sorteiam */
 function numeroFlutuante(tid, txt, cor) {
   const token = MAPA.toks.get(tid),
-    elemento = $('#mapaFx');
+    elemento = $('#mapaSinais');
   if (!token || !elemento) return;
   const el = document.createElement('div');
   el.className = 'flt';

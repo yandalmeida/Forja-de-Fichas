@@ -16,6 +16,10 @@ const efeitoTemNumero = efeito =>
       efeito.ic ||
       efeito.adist ||
       efeito.dcs ||
+      efeito.sn ||
+      efeito.vi ||
+      efeito.vo ||
+      efeito.loc ||
       efeito.crt ||
       efeito.semres ||
       efeito.nt ||
@@ -171,7 +175,21 @@ const EFEITO_MAGIA = {
   'chicote mental de tasha': { cond: [], sr: 1, dur: ATE_O_TURNO_DO_ALVO, nt: 'no próximo turno, só se move, ou usa uma ação, ou uma ação bônus' },
   'prender à terra': { cond: [], nt: 'deslocamento de voo 0; no ar, desce 18 m por rodada sem se ferir' },
   levitação: { cond: [], vel0: 1, nt: 'flutua até 6 m do chão; só se move empurrando ou puxando algo firme' },
-  'ponta mental': { cond: [], nt: 'não se esconde de quem conjurou nem fica invisível para ele' },
+  // sabem onde a criatura está, mas não a revelam (mod/mesa/225)
+  'detectar o bem e o mal': {
+    cond: [],
+    quando: 'sempre',
+    eu: 2,
+    sn: { m: 9, q: 'bemEMal', tipo: 1, cob: 1 },
+    nt: 'sente onde estão aberrações, celestiais, corruptores, elementais, fadas e mortos-vivos a até 9 m'
+  },
+  'detectar pensamentos': { cond: [], quando: 'sempre', eu: 2, sn: { m: 9, q: 'pensantes', cob: 1 }, nt: 'sente onde há mentes que pensam a até 9 m' },
+  'detectar vida': { cond: [], quando: 'sempre', eu: 2, sn: { m: 9, q: 'vivos' }, nt: 'sente criaturas vivas a até 9 m' },
+  // SW5e: estes enxergam mesmo o invisível
+  'visão da força': { cond: [], quando: 'sempre', eu: 2, vi: 9, nt: 'percepção às cegas de 9 m' },
+  'visão verdadeira': { cond: [], quando: 'sempre', eu: 2, vi: 36, nt: 'visão verdadeira de 36 m' },
+  'detectar invisibilidade': { cond: [], quando: 'sempre', eu: 2, vo: 1, nt: 'vê criaturas invisíveis' },
+  'ponta mental': { cond: [], loc: {}, nt: 'não se esconde de quem conjurou nem fica invisível para ele' },
   'vinha agarradora': { cond: ['agarrado'], quando: 'acerto', nt: 'puxado até 9 m na direção da vinha; escapa contra a CD da magia', v24: 1 },
   'esfera vitriólica': { cond: [], per: { q: 'fim', e: '5d4', tp: 'ácido' }, dur: ATE_O_TURNO_DO_ALVO },
   'assassino fantasmagórico': {
@@ -325,6 +343,10 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'vel0',
     'dk',
     'adist', // desvantagem em ataques com arma à distância contra o token (Vento Protetor)
+    'sn',
+    'vi',
+    'vo',
+    'loc', // sentir sem ver (mod/mesa/225)
     'semres' // tipo de dano cuja resistência o token perde (Ruína Elemental)
   ].forEach(k => {
     if (ef[k]) molde[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];

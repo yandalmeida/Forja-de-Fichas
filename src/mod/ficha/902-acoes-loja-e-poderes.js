@@ -307,28 +307,21 @@ Object.assign(act, {
       mostraRolagem({ label: '✦ Sentido Divino', total: '18 m', det: esc(txt), mudo: true });
       return;
     }
-    const TIPO = /^(celestial|corruptor|morto-vivo|enxame de mortos-vivos)/i,
-      ach = [...MAPA.toks.values()]
-        .filter(
-          t =>
-            t.id !== token.id && !(t.oculto && !SESSAO.souMestre) && t.dados && t.dados.mon && TIPO.test(t.dados.mon.tipoM || '') && metrosEntre(token, t) <= 18
-        )
-        .sort((a, b) => metrosEntre(token, a) - metrosEntre(token, b));
-    ach.forEach(t => {
-      try {
-        mostraPing({ x: t.x, y: t.y, n: 'Sentido Divino', c: '#f5c542' });
-      } catch (e) {}
-    });
+    const sente = { m: 18, q: 'divino', cob: 1, tipo: 1 };
+    const duracao = v14 ? { n: 1, q: 'fim' } : { n: 100, q: 'ini' };
+    const nota = 'sente onde estão celestiais, corruptores e mortos-vivos a até 18 m';
+    pedeCondicoes([token.id], [], 'Sentido Divino', { src: token.id, anc: 'src', ...duracao, sn: sente, nt: nota });
+    const achados = [...MAPA.toks.values()]
+      .filter(t => !(t.oculto && !SESSAO.souMestre) && sentidoAlcanca(token, t, sente))
+      .map(t => ({ t, metros: metrosEntre(token, t) }))
+      .sort((a, b) => a.metros - b.metros);
+    const linha = ({ t, metros }) => `<b>${esc(nomeVisto(t))}</b> (${esc(tipoDaCriatura(t).split(' (')[0].toLowerCase())}, ${Math.round(metros)} m)`;
     mostraRolagem({
       label: '✦ Sentido Divino',
-      total: ach.length ? String(ach.length) : 'nada',
+      total: achados.length ? String(achados.length) : 'nada',
       det:
-        (ach.length
-          ? ach
-              .map(t => `<b>${esc(nomeVisto(t))}</b> (${esc(String(t.dados.mon.tipoM).split(' (')[0].toLowerCase())}, ${Math.round(metrosEntre(token, t))} m)`)
-              .join(' · ') + `<br>`
-          : 'Nenhum celestial, corruptor ou morto-vivo a até 18 m.<br>') +
-        `<span class="mute">${esc(txt)} Quem estiver atrás de cobertura total não aparece: o mestre confere.</span>`,
+        (achados.length ? achados.map(linha).join(' · ') : 'Nenhum celestial, corruptor ou morto-vivo a até 18 m.') +
+        `<br><span class="mute">${esc(txt)} Quem você sente e não vê fica com uma marca no mapa enquanto o sentido durar.</span>`,
       mudo: true
     });
   },

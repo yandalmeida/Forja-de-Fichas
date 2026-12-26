@@ -675,7 +675,7 @@ function tokenAparece(token) {
   }
   if (souMestre || token.dono === usuarioLogado.id) return true;
   if (nevoaTapa(token.x, token.y)) return false;
-  return !MAPA.dinVis || token.membro === usuarioLogado.id || luzVeNoPonto(token.x, token.y);
+  return !MAPA.dinVis || token.membro === usuarioLogado.id || luzVeNoPonto(token.x, token.y) || percebidoAsCegas(token);
 }
 /* o elemento do token no mapa; cria se for novo */
 function elementoDoToken(box, token) {
@@ -792,6 +792,7 @@ function desenhaMapaTokens() {
   box.querySelectorAll('.tok').forEach(el => {
     if (!vivos.has(el.dataset.tok)) el.remove();
   });
+  desenhaPresencas(box, cel); // quem eu sinto e não vejo (225)
   desenhaPainelDoToken();
   montariaVigia();
   acompanhaChegada();

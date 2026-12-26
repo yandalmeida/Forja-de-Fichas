@@ -18,7 +18,9 @@ function alvosMarcadosPara(token) {
   const doPainel = alvos.length === 1 && alvos[0].id === ALVO_DO_PAINEL.alvo;
   return doPainel && (ALVO_DO_PAINEL.vez !== vezDaCriatura(token) || semVida(alvos[0])) ? [] : alvos;
 }
-const monstroPercebe = (token, alvo) => cobertura(token, alvo) !== 9 && !(condicoesDe(alvo).includes('invisivel') && !veInvisivel(alvo, token));
+/* vê o alvo ou, se ele está invisível, enxerga o invisível ou sente onde ele está (225) */
+const monstroPercebe = (token, alvo) =>
+  cobertura(token, alvo) !== 9 && (!condicoesDe(alvo).includes('invisivel') || veInvisivel(token, alvo) || !!presencaSentida(token, alvo));
 /* do mais perto para o mais longe; quem está atrás de parede ou invisível fica no fim */
 function alvosSugeridos(token) {
   return [...MAPA.toks.values()]

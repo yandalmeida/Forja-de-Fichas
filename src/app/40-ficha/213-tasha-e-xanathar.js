@@ -157,6 +157,20 @@ ACOES_DOS_LIVROS.push(
   },
   /* Clérigo */
   {
+    id: 'olhossepultura',
+    n: 'Olhos da Sepultura',
+    dica: 'Ação: até o fim do seu próximo turno, uma marca no mapa mostra onde está cada morto-vivo a até 18 m, mesmo invisível',
+    quando: deSuplemento('clerigo', 'sepultura', 1),
+    recurso: 'Olhos da Sepultura'
+  },
+  {
+    id: 'cheiro',
+    n: 'Marcar o Cheiro',
+    dica: 'Ação bônus: marca (🎯) uma criatura a até 3 m; você sabe onde ela está a até 18 m, mesmo invisível',
+    quando: f => f.especie === 'transmorfo_caca',
+    recurso: 'Marcar o Cheiro'
+  },
+  {
     id: 'guardalmas',
     n: 'Guardião das Almas',
     dica: 'Quando um inimigo morre a até 9 m: você ou o aliado marcado recupera PV iguais aos dados de vida dele',

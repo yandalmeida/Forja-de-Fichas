@@ -999,7 +999,7 @@ function mapaPing(w) {
     } catch (e) {}
 }
 function mostraPing(p) {
-  const elemento = $('#mapaFx');
+  const elemento = $('#mapaSinais'); // o #mapaFx é a tela dos efeitos de magia
   if (!elemento || !isFinite(p.x) || !isFinite(p.y)) return;
   const c = tamanhoDaCelula() * 1.6,
     el = document.createElement('div');
