@@ -140,6 +140,7 @@ function categoriaNaLoja(d, k) {
   if (d.cat === 'Equipamento' && ['montaria', 'arreio', 'veiculo'].includes(d.grupo)) return 'montarias';
   if (d.cat === 'Equipamento') return /^p_/.test(k) ? 'pocoes' : 'equip';
   if (d.cat === 'Poção' || (d.cat === 'Mágico' && d.uso)) return 'pocoes';
+  if (d.cat === 'Mágico' && /^m_(p|oleo|filtro)_/.test(k)) return 'pocoes';
   if (d.cat === 'Mágico') return 'magicos';
   if (d.cat === 'Alquímico') return 'alquimia';
   return 'homebrew';

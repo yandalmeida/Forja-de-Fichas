@@ -85,13 +85,13 @@ function ganhaArma(ficha, arma, dados) {
 function ganhaArmaMagica(ficha, chave, item, armaBase) {
   const { fixa } = item; // { base, tipo, flag, profComo }: arma que é sempre a mesma, como a Lâmina Solar
   const arma = (fixa && ARMAS_DND.find(x => x[0] === fixa.base)) || ARMAS_DND[armaBase ?? 17] || ARMAS_DND[0];
-  const nome = fixa ? item.n : item.arma ? `${arma[0]} +${item.arma}` : `${item.n} (${arma[0]})`;
+  const nome = fixa ? item.n : /^m_arma\d$/.test(chave) ? `${arma[0]} +${item.arma}` : `${item.n} (${arma[0]})`;
   if (item.dano || item.cargas || item.cd) {
     adicionaItem(ficha, chave);
     ficha.itens[ficha.itens.length - 1].n = nome;
   }
   const bonus = +item.arma || 0;
-  const obs = item.arma && !fixa ? '' : String(item.r || '');
+  const obs = /^m_arma\d$/.test(chave) ? '' : String(item.r || '');
   ganhaArma(ficha, arma, { nome, dado: arma[1], bonus, bdano: bonus, fx: item.fx || null, sintReq: !!item.sint, sint: false, obs, mk: chave, ...(fixa || {}) });
 }
 function ganhaItemDoCatalogo(ficha, chave, base) {

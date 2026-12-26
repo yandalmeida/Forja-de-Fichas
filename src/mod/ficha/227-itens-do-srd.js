@@ -1,0 +1,104 @@
+/* ---------- Itens mágicos que conjuram, chamam criaturas ou matam no 20 (catálogo itens_srd.js; contas em app/40-ficha/227) ----------
+   poder.mg = { nv, cd, atk }: conjura a magia de nome poder.n, com a CD e o ataque do item (sem eles, valem os seus), sem gastar espaço.
+   poder.inv = { ids, q }: põe no mapa criaturas do bestiário; com mais de uma em ids, a pessoa escolhe.
+   poder.cg: quantas cargas do item cada uso gasta. */
+const poderPeloId = (ficha, id) => poderesDosItens(ficha).find(({ p }) => p.id === id);
+
+/* por que não dá para usar agora, ou '' */
+function impedeOPoder(ficha, { p: poder, x: item, nome, on, falta }) {
+  if (!on) return 'Para usar, ' + falta + ' o item ' + nome + '.';
+  if (+poder.max && +((ficha.res || {})['ip_' + poder.id] || 0) >= +poder.max) return 'Sem usos: ' + TEXTO_DA_RECARGA[poder.rest || 'longo'] + '.';
+  if (+poder.cg && +(item.cg || 0) < +poder.cg) return 'Faltam cargas: precisa de ' + poder.cg + ' e restam ' + (+item.cg || 0) + '.';
+  return '';
+}
+function gastaUsoDoPoder(ficha, { p: poder, x: item }) {
+  ficha.res = ficha.res || {};
+  if (+poder.max) ficha.res['ip_' + poder.id] = (+ficha.res['ip_' + poder.id] || 0) + 1;
+  if (+poder.cg) item.cg = Math.max(0, +item.cg - +poder.cg);
+}
+/* usaPoder (10-nucleo/050) entrega para cá os poderes que não cabem lá */
+function poderDoItem(id, escolha) {
+  const ficha = fichaAberta();
+  const dono = ficha && poderPeloId(ficha, id);
+  if (!dono) return;
+  const impede = impedeOPoder(ficha, dono);
+  if (impede) return mostraAviso(impede);
+  if (dono.p.ef === 'magia') conjuraDoItem(ficha, dono, escolha);
+  else invocaDoItem(dono, escolha);
+}
+const escolhasDoPoderHTML = (id, titulo, opcoes) =>
+  `<h3>✨ ${esc(titulo)}</h3><p>O que escolher?</p><div class="chips">` +
+  opcoes.map(([valor, nome]) => `<button class="chip" data-a="itpoder" data-v="${esc(id)}" data-k="${esc(valor)}">${esc(nome)}</button>`).join('') +
+  '</div>';
+
+/* ---- conjurar pelo item ---- */
+function conjuraDoItem(ficha, { p: poder }, tipoEscolhido) {
+  const doLivro = magiaDoCatalogo(ficha, poder.n);
+  if (!doLivro) return mostraAviso('A magia ' + poder.n + ' não está no catálogo.');
+  const tipos = !tipoEscolhido && tipoPergunta(doLivro);
+  if (tipos)
+    return abreJanela(
+      escolhasDoPoderHTML(
+        poder.id,
+        doLivro.n,
+        tipos.map(t => [t, t])
+      )
+    );
+  fechaJanela();
+  const tempo = /b[ôo]nus/i.test(doLivro.t) ? 'bo' : /rea[çc]/i.test(doLivro.t) ? 're' : poder.ac || 'ac';
+  pedeAcao(SESSAO && economiaLigada(tokenDaFichaAberta()) ? tempo : null, gasto => {
+    const daVez = fichaAberta();
+    const { nv, cd, atk } = poder.mg;
+    gastaUsoDoPoder(daVez, poderPeloId(daVez, poder.id));
+    limpaMagiasDePergaminho(daVez); // mesma marca do pergaminho: some na próxima leitura e no descanso longo
+    const contas = calcula(daVez);
+    daVez.magias.push({ nome: doLivro.n, nv: doLivro.nv, dano: '', prep: true, cls: classeQueConjura(daVez, contas), tag: 'Pergaminho', def: { cd, atk } });
+    const i = daVez.magias.length - 1;
+    COMBATE.mag = gasto ? { i, g: gasto } : null;
+    COMBATE.tpE = tipoEscolhido ? { i, t: tipoEscolhido, ok: 1 } : null;
+    conjuraMagia(i, 'free', Math.max(nv, doLivro.nv));
+  });
+}
+
+/* ---- chamar criaturas ---- */
+function invocaDoItem({ p: poder }, escolhida) {
+  const doBestiario = poder.inv.ids.map(id => SRDMON.find(m => m.id === id)).filter(Boolean);
+  const monstro = doBestiario.length === 1 ? doBestiario[0] : doBestiario.find(m => m.id === escolhida);
+  const eu = SESSAO && meuTokenNaCena();
+  if (!eu) return mostraAviso('Abra a mesa e ponha o seu token no mapa: a criatura aparece ao seu lado.');
+  if (!monstro)
+    return abreJanela(
+      escolhasDoPoderHTML(
+        poder.id,
+        poder.n,
+        doBestiario.map(m => [m.id, m.nome])
+      )
+    );
+  fechaJanela();
+  pedeAcao(economiaLigada(eu) ? poder.ac || 'ac' : null, async gasto => {
+    if (gasto) gastaAcao(gasto, eu);
+    mudaFicha(ficha => gastaUsoDoPoder(ficha, poderPeloId(ficha, poder.id)));
+    const { nome } = fichaAberta();
+    const quantos = Math.max(1, rolaExpressao(poder.inv.q || '1').total);
+    await poeVariasCriaturas(eu, monstro, quantos, ' de ' + (nome || '?'), { itemDe: fichaAberta().id });
+    avisaNaMesa('✨ ' + esc(poder.n) + ': ' + (quantos > 1 ? quantos + '× ' : '') + esc(monstro.nome) + ' ao lado de ' + esc(nome || '?') + '.');
+  });
+}
+
+/* ---- Ladra de Nove Vidas: 20 natural (ataqueNosAlvos, 10-nucleo/092) ---- */
+const VIDA_QUE_A_LADRA_LEVA = 100;
+function ladraDeNoveVidas(eu, acertos) {
+  const alvos = acertos.filter(id => {
+    const token = MAPA.toks.get(id);
+    const tipo = tipoDaCriaturaDoToken(token);
+    const { pv } = infoDoToken(token);
+    return pv && pv[0] < VIDA_QUE_A_LADRA_LEVA && !ehDoTipo(tipo, 'Constructo') && !ehDoTipo(tipo, 'Morto-vivo');
+  });
+  if (alvos.length) pedeSalvaguarda({ alvos, at: 'con', cd: 15, nome: 'Ladra de Nove Vidas', cond: ['morto'], src: eu.id });
+}
+
+Object.assign(act, {
+  itpoder({ dataset }) {
+    poderDoItem(dataset.v, dataset.k);
+  }
+});

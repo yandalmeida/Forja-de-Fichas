@@ -113,6 +113,7 @@ for (const a of [
   'abjurar',
   'acendearma',
   'contraarma',
+  'itpoder',
   'mwok',
   'fimarmamagica',
   'fimpocao',
@@ -397,6 +398,12 @@ function desenhaPericiasNovas(...a) {
 function desenhaEditorDeTransformacao(...a) {
   return fichaChama('desenhaEditorDeTransformacao', a);
 }
+function ladraDeNoveVidas(...a) {
+  return fichaChama('ladraDeNoveVidas', a);
+}
+function poderDoItem(...a) {
+  return fichaChama('poderDoItem', a);
+}
 function vorpalDecapita(...a) {
   return fichaChama('vorpalDecapita', a);
 }
@@ -436,4 +443,4 @@ function municaoExplode(...a) {
 function municaoNaArma(...a) {
   return fichaChama('municaoNaArma', a);
 }
-/* exported municaoAcerta, municaoExplode, municaoNaArma, masmorraAlcanceGuess, areaDaDefesa, efeitoTemX, golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+/* exported ladraDeNoveVidas, poderDoItem, municaoAcerta, municaoExplode, municaoNaArma, masmorraAlcanceGuess, areaDaDefesa, efeitoTemX, golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

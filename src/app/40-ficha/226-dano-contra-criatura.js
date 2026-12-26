@@ -42,7 +42,11 @@ function alvosDoTipo(tipo) {
     return !!token && ehDoTipo(tipoDaCriaturaDoToken(token), tipo);
   });
 }
-const danosContraDaArma = arma => [...((ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)] || {}).contra || []), ...((arma && arma.contra) || [])];
+const danosContraDaArma = arma => [
+  ...((ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)] || {}).contra || []),
+  ...((arma && (TALENTOS_E_ITENS.I[arma.mk] || {}).contra) || []),
+  ...((arma && arma.contra) || [])
+];
 const danoContraPorExtenso = ({ d, t, q }) => `+${d}${t ? ' ' + t : ''} contra ${q}`;
 
 /* soma aos extras do ataque (extrasDaArmaEspecial, 197) */

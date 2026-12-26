@@ -141,7 +141,15 @@ const poderEfeitoTexto = p =>
         ? p.v + ' PV temporários'
         : p.ef === 'rola'
           ? p.v
-          : '';
+          : p.ef === 'magia'
+            ? 'conjura' +
+              (p.mg.cd ? ' com CD ' + p.mg.cd : p.mg.atk ? ' com ' + comSinal(p.mg.atk) : '') +
+              (p.cg ? ', ' + p.cg + (p.cg > 1 ? ' cargas' : ' carga') : '')
+            : p.ef === 'sv'
+              ? 'CD ' + p.sv.cd + ' de ' + NOME_DO_ATRIBUTO[p.sv.at] + (p.sv.dano ? ', ' + p.sv.dano + ' ' + p.sv.tipo : '')
+              : p.cg
+                ? p.cg + (p.cg > 1 ? ' cargas' : ' carga')
+                : '';
 const poderAcaoTexto = p => (PODER_ACAO.find(a => a[0] === (p.ac || '')) || PODER_ACAO[3])[1];
 const recursosDosPoderesDoItem = f =>
   poderesDosItens(f)
@@ -158,16 +166,19 @@ function poderLinhas(ficha, x) {
   const L = poderesDosItens(ficha).filter(o => o.x === x);
   return L.map(({ p, nome, on, falta }) => {
     const r = +p.max || 0,
-      left = r - Math.min(r, +(ficha.res || {})['ip_' + p.id] || 0);
+      left = r - Math.min(r, +(ficha.res || {})['ip_' + p.id] || 0),
+      semCarga = +p.cg > (+x.cg || 0);
     return (
       `<div class="itpw"><span><b>✦ ${esc(p.n || nome)}</b> <small>` +
       esc(
-        [poderAcaoTexto(p), poderEfeitoTexto(p), r ? left + '/' + r + ' · ' + TEXTO_DA_RECARGA[p.rest || 'longo'] : 'à vontade'].filter(Boolean).join(' · ')
+        [poderAcaoTexto(p), poderEfeitoTexto(p), r ? left + '/' + r + ' · ' + TEXTO_DA_RECARGA[p.rest || 'longo'] : p.cg ? '' : 'à vontade']
+          .filter(Boolean)
+          .join(' · ')
       ) +
       `</small></span>` +
       `<button class="btn sm" data-a="ipuse"` +
-      ` data-v="${esc(p.id)}"${on && (!r || left > 0) ? '' : ' disabled'}` +
-      `>${!on ? '⚠ ' + falta : r && left <= 0 ? 'Usada' : 'Usar'}</button></div>`
+      ` data-v="${esc(p.id)}"${on && (!r || left > 0) && !semCarga ? '' : ' disabled'}` +
+      `>${!on ? '⚠ ' + falta : r && left <= 0 ? 'Usada' : semCarga ? 'Sem carga' : 'Usar'}</button></div>`
     );
   }).join('');
 }
@@ -263,6 +274,8 @@ function usaPoder(id, esp) {
     }
     esp = lista[0][0];
   }
+  if (poder.ef === 'magia' || poder.ef === 'invoca') return poderDoItem(id); // mod/ficha/227
+  if (+poder.cg && (+O.x.cg || 0) < +poder.cg) return nada('Faltam cargas no item.');
   const token = tokenDaFichaAberta();
   if (token && iniciativaLigada() && poder.ac && poder.ac !== 're' && !podeAgir(() => usaPoder(id, esp))) return;
   const vai = g => {
@@ -272,6 +285,7 @@ function usaPoder(id, esp) {
     mudaFicha(ficha => {
       ficha.res = ficha.res || {};
       if (+poder.max) ficha.res[recurso] = (+ficha.res[recurso] || 0) + 1;
+      if (+poder.cg) poderesDosItens(ficha).find(o => o.p.id === id).x.cg -= +poder.cg;
       if (poder.ef === 'slot') {
         if (esp === 'p') {
           ficha.pactUsed = Math.max(0, (+ficha.pactUsed || 0) - 1);
@@ -293,7 +307,7 @@ function usaPoder(id, esp) {
         det = rolagem.det + ' · ' + q.txt;
       } else if (poder.ef === 'mesa') {
         // efeito no seu token da mesa (Botas da Velocidade, Capa do Deslocamento): poder.m no formato dos efeitos (vel, ac, n...)
-        if (token) pedeCondicoes([token.id], [], nome, { src: token.id, q: 'ini', anc: 'src', ...(poder.m || {}) });
+        if (token) pedeCondicoes([token.id], poder.cond || [], nome, { src: token.id, q: 'ini', anc: 'src', ...(poder.m || {}) });
         det = poder.txt || (token ? 'efeito no seu token' : 'use na mesa para o efeito valer');
       } else if (poder.ef === 'sv') {
         salvaguardaDoItem(poder, nome, token); // mod/ficha/214

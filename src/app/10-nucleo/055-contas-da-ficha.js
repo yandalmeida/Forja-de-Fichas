@@ -23,7 +23,8 @@ function somaDosItens(fontes) {
     skv: {},
     iniVant: false,
     ini: 0,
-    pb: 0
+    pb: 0,
+    pvNivel: 0
   };
   fontes.forEach(([, efeito]) => {
     ['ca', 'sv', 'caSem', 'chk', 'atkMag', 'cd'].forEach(k => {
@@ -45,6 +46,7 @@ function somaDosItens(fontes) {
     if (efeito.iniVant) it.iniVant = true;
     if (efeito.ini) it.ini += +efeito.ini || 0;
     if (efeito.pb) it.pb += +efeito.pb || 0; // Pedra Ioun de Maestria
+    if (efeito.pvNivel) it.pvNivel += +efeito.pvNivel || 0; // Machado do Berserker
     if (efeito.set) for (const a in efeito.set) it.set[a] = Math.max(it.set[a] || 0, efeito.set[a]);
     /* mais: { for: [quanto, quanto sobe o máximo] } */
     if (efeito.mais)
@@ -416,10 +418,10 @@ function pvDosDados({ ficha, m }) {
   return pv;
 }
 function pvNaConta(conta) {
-  const { ficha, lvl, especie, ft } = conta;
+  const { ficha, lvl, especie, ft, it } = conta;
   const robustez = tracosRemovidos(ficha).some(n => /^robustez/i.test(n)) ? 0 : especie.pv || 0;
   // Robustez Abissal (tiefling abissal) é meio PV por nível, no mínimo 1
-  const pvPorNivel = Math.max(robustez ? 1 : 0, Math.floor(lvl * robustez)) + lvl * ft.pvNivel;
+  const pvPorNivel = Math.max(robustez ? 1 : 0, Math.floor(lvl * robustez)) + lvl * (ft.pvNivel + it.pvNivel);
   let pv = pvDosDados(conta) + pvPorNivel + ft.pv;
   pv += (+ficha.pv.bonus || 0) + (+ficha.pv.auxilio || 0) + (+ficha.pv.ashla || 0); // magia Auxílio (40-ficha/196) e Ashla (mod/ficha/225)
   const academico = ficha.classes.find(x => x.c === 'academico');

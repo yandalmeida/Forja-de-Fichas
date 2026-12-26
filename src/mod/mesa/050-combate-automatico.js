@@ -84,6 +84,7 @@ function ataquesPorAcao(ficha) {
   // Aljava Veloz: enquanto concentra nela, a ação bônus faz dois ataques com arco ou besta
   if (/^aljava veloz$/i.test(ficha.conc || '') && (ficha.armas || []).some(w => /arco|besta/i.test(armaBase(w) || w.nome || '')))
     bo.unshift({ n: 'Aljava Veloz', q: 2 });
+  if (temArmaDoCatalogo(ficha, 'cimitarra_veloz')) bo.unshift({ n: 'Cimitarra da Velocidade', q: 1 }); // catálogo itens_srd
   const classe = (ficha.classes || []).find(x => x.c === 'monge');
   if (classe) {
     bo.unshift({ n: 'Artes Marciais', q: 1 });

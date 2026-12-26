@@ -8,6 +8,23 @@
    rodadas: duração na mesa (600 = 1 hora); escolhe: pergunta um tipo de dano antes */
 const POCOES_COM_EFEITO = {
   p_forca_colina: { ficha: { set: { for: 21 } }, txt: 'Força 21 por 1 hora' },
+  p_forca_gelo: { ficha: { set: { for: 23 } }, txt: 'Força 23 por 1 hora' },
+  p_forca_nuvem: { ficha: { set: { for: 27 } }, txt: 'Força 27 por 1 hora' },
+  p_forca_tempestade: { ficha: { set: { for: 29 } }, txt: 'Força 29 por 1 hora' },
+  p_diminuir: {
+    mesa: { dm: '-1d4', nt: 'uma categoria de tamanho menor, desvantagem em Força' },
+    rodadas: 1500,
+    txt: 'encolhe: −1d4 no dano com armas e desvantagem em Força'
+  },
+  p_gasosa: {
+    mesa: { vv: 3, res: 'concussão, cortante, perfurante', nt: 'forma de névoa: não pode atacar nem conjurar' },
+    rodadas: 600,
+    txt: 'vira névoa por 1 hora: voo de 3 m e resistência a dano não mágico'
+  },
+  p_mente: { mesa: { nt: 'Detectar Pensamentos, CD 13' }, rodadas: 100, txt: 'Detectar Pensamentos (CD 13) por 10 minutos' },
+  p_clarividencia: { mesa: { nt: 'Clarividência' }, rodadas: 100, txt: 'Clarividência por 10 minutos, sem se concentrar' },
+  oleo_escorrega: { mesa: { nt: 'Movimentação Livre' }, rodadas: 4800, txt: 'Movimentação Livre por 8 horas' },
+  filtro_amor: { cond: ['enfeiticado'], rodadas: 600, txt: 'enfeitiçado por 1 hora pela primeira criatura que vir' },
   p_forca_fogo: { ficha: { set: { for: 25 } }, txt: 'Força 25 por 1 hora' },
   p_heroismo: { temp: 10, mesa: { da: '1d4', ds: '1d4' }, rodadas: 600, txt: '10 PV temporários e +1d4 em ataques e salvaguardas por 1 hora' },
   p_invis: { mesa: { atk: 2 }, cond: ['invisivel'], rodadas: 600, txt: 'invisível por 1 hora (acaba ao atacar ou conjurar)' },
@@ -104,6 +121,7 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
     extras.labs.push(rotulo);
   };
   somaDanoContra(arma, soma); // 226
+  somaArmaDoSrd(ficha, arma, extras, soma); // 227
   const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
   if (!especial || !itemFunciona(arma)) return;
   if (especial.acende && arma.acesa) soma('2d6', 'fogo', 'chamas');

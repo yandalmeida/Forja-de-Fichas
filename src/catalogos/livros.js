@@ -248,7 +248,7 @@ const ITM={
  perg1:{n:'Pergaminho de Magia (truque/1º)',rar:R,r:'Conjura a magia escrita uma vez (CD 13, +5).'},
  perg3:{n:'Pergaminho de Magia (3º)',rar:I2,r:'Conjura a magia escrita uma vez (CD 15, +7).'},
  perg5:{n:'Pergaminho de Magia (5º)',rar:RA,r:'Conjura a magia escrita uma vez (CD 17, +9).'},
- bolsa:{n:'Bolsa Devoradora',rar:I2,kg:7,r:'Guarda até 250 kg sem pesar mais.'},
+ bolsa:{n:'Bolsa de Carga',rar:I2,kg:7,r:'Guarda até 250 kg sem pesar mais.'},
  mochila_handy:{n:'Mochila Prática de Heward',rar:RA,kg:2.5,r:'O item desejado sempre fica por cima.'},
  buraco:{n:'Buraco Portátil',rar:RA,r:'Buraco extradimensional de 3 m de profundidade.'},
  corda_escalar:{n:'Corda de Escalada',rar:I2,kg:1.5,r:'Corda que se move e se amarra sozinha.'},

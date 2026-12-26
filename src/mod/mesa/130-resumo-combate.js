@@ -597,6 +597,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
     if ((dados.van || []).includes(token.id)) vv(dados.vanN);
     if ((dados.des || []).includes(token.id)) vantagem.d.push(dados.desN);
     if (dados.elev && dados.elev === token.id) vantagem.d.push('Magia Elevada');
+    if (mg && itemResisteAMagia(token)) vv('Item contra magia'); // 40-ficha/227
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     const ficha = info.f;

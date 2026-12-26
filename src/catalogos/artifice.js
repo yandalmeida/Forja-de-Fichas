@@ -48,7 +48,7 @@ const INF=[['propulsao','Armadura de Propulsão Arcana',14,'Armadura: +1,5 m, pu
  ['resistente','Armadura Resistente',6,'Resistência a um tipo de dano escolhido.'],
  ['retorno','Arma Retornável',2,'Arma de arremesso: +1 no ataque e dano e volta para a mão.'],
  ['anel','Anel de Recarga de Magia',6,'1×/dia recupera um espaço de até 3º círculo.'],
- ['rep2','Replicar Item Mágico (2º)',2,'Copia um item comum ou incomum da lista do 2º nível (ex.: Bolsa Devoradora, Óculos da Noite, Botas Élficas, Garrafa Sem Fundo).'],
+ ['rep2','Replicar Item Mágico (2º)',2,'Copia um item comum ou incomum da lista do 2º nível (ex.: Bolsa de Carga, Óculos da Noite, Botas Élficas, Garrafa Sem Fundo).'],
  ['rep2b','Replicar Item Mágico (2º, outra cópia)',2,'Outra replicação de item do 2º nível.'],
  ['rep6','Replicar Item Mágico (6º)',6,'Copia um item da lista do 6º nível (ex.: Botas da Rapidez Élfica, Capa do Arraia-Manta, Anel de Saltos).'],
  ['rep10','Replicar Item Mágico (10º)',10,'Copia um item da lista do 10º nível (ex.: Botas de Levitação, Braceletes de Defesa, Elmo da Telepatia).'],

@@ -477,6 +477,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   // Vento Protetor e Investidura de Vento (mod/ficha/219): só armas à distância
   if (alvo && alc && alc.t === 'dist' && !alc.mag && efeitosDoToken(alvo).some(e => e.adist)) conta.d.push('Vento');
   if (escudoApanhaFlechas(alvo, alc)) conta.db.push(['-2', 'Escudo Apanha-Flechas']); // 40-ficha/214
+  if (itemAtrapalhaMagia(alvo, alc)) conta.d.push('Escudo Guarda-Magia'); // 40-ficha/227
   vantagemPeloAlcance(conta, atacante, alvo, alc, pt);
   if (!regraLigada('van')) return conta;
   if (atacante && alvo && regraMarcada('flq') && quadradosEntre(atacante, alvo) <= 1 && !(alc && alc.t === 'dist') && flanco(atacante, alvo))

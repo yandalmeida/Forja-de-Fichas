@@ -175,7 +175,7 @@ const I={
  guerra3:{n:'Varinha do Mago de Guerra +3',cat:'Mágico',sint:1,fx:{atkMag:3},r:'+3 em ataques mágicos.'},
  pacto1:{n:'Bastão do Guardião do Pacto +1',cat:'Mágico',sint:1,fx:{atkMag:1,cd:1},r:'+1 em ataques mágicos e na CD de magias.'},
  pacto2:{n:'Bastão do Guardião do Pacto +2',cat:'Mágico',sint:1,fx:{atkMag:2,cd:2},r:'+2 em ataques mágicos e na CD de magias.'},
- bolsa:{n:'Bolsa Devoradora',cat:'Mágico',kg:7,r:'Guarda até 250 kg sem pesar mais (o conteúdo não conta na carga).'},
+ bolsa:{n:'Bolsa de Carga',cat:'Mágico',kg:7,r:'Guarda até 250 kg sem pesar mais (o conteúdo não conta na carga).'},
  botas_vel:{n:'Botas da Velocidade',cat:'Mágico',sint:1,r:'Ação bônus: dobra o deslocamento por até 10 minutos por dia.'},
  capa_elf:{n:'Capa Élfica',cat:'Mágico',sint:1,r:'Vantagem em Furtividade e ataques para percebê-lo têm desvantagem.'}
 };
