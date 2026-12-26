@@ -1,0 +1,8 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Ataque em grupo",
+ "novo": [
+  "Monstros que agem na mesma vez podem atacar juntos o mesmo alvo com um toque: cada um rola o seu ataque e o resultado sai numa janela só",
+  "O mestre aplica o dano de todos de uma vez, e o site para quando o alvo cai"
+ ]
+}
