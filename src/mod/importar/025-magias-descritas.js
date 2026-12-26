@@ -92,6 +92,8 @@ function completaMagiasDescritas({ D: folha, O: resumo }) {
       if (!achada) return;
       usadas.add(achada);
       magia.def = achada.def;
+      // "Lançade Orvalho" na lista: o título da descrição, em letra maior, saiu com os espaços certos
+      if (achada.nome !== achada.nome.toUpperCase() && soLetrasENumeros(magia.n) === soLetrasENumeros(achada.nome)) magia.n = achada.nome;
     });
   // o que não está em lista nenhuma nem no catálogo continua nas anotações, para não sumir
   return descritas.filter(

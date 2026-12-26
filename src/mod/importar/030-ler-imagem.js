@@ -140,7 +140,9 @@ function sobraNaPonta({ text, confidence }) {
   return confidence < (PALAVRAS_CURTAS.test(text.replace(/[.,;:)\]]/g, '')) || text.length > 2 ? 50 : 85);
 }
 /* a sigla que abre a linha no recuo do texto ("CD de Feitiço") fica, mesmo mal lida */
+const ehFileiraDeNumeros = palavras => palavras.filter(p => /^\d{1,2}(\D|$)/.test(p.text)).length > 3;
 function semSobras(palavras, comecaNoRecuo = () => false) {
+  if (ehFileiraDeNumeros(palavras)) return palavras; // os valores dos atributos: um que falte viraria 10
   const abreALinha = ({ text, bbox }) => /^[A-ZÀ-Ú]{2}$/.test(text) && comecaNoRecuo(bbox.x0);
   let de = 0;
   let ate = palavras.length;
@@ -165,7 +167,7 @@ const semMarcadorSolto = (palavras, comecaNoRecuo) =>
 const linhaConfiavel = (palavras, comecaNoRecuo) =>
   !palavras.some(p => /[—_]{3}/.test(p.text)) && // um friso da arte, lido como traços
   (palavras.some(palavraBoa) ||
-    palavras.filter(p => /^\d{1,2}\b/.test(p.text)).length >= 4 ||
+    ehFileiraDeNumeros(palavras) ||
     (/[A-Za-zÀ-ú]{3}/.test(palavras.map(p => p.text).join('')) && comecaNoRecuo(palavras[0].bbox.x0)));
 /* palavra pouco confiável, depois de um vão largo no fim da linha, é o desenho ao lado */
 function semArteNoFim(palavras) {
@@ -271,7 +273,10 @@ function limiteDoNegrito(espessuras) {
 /* linha só de maiúsculas e números parece mais alta do que é: a tabela de atributos e o dinheiro nunca são título */
 const SIGLAS_DE_ATRIBUTO = /\b(FOR|DES|CON|INT|SAB|CAR|STR|DEX|WIS|CHA)\b/g;
 const nuncaEhTitulo = texto =>
-  (texto.match(SIGLAS_DE_ATRIBUTO) || []).length > 3 || (texto.match(/(^|\s)\d{1,2}(?=\s|\(|$)/g) || []).length > 3 || /\d\s*(PO|PP|PC|GP|SP|CP)\b/.test(texto);
+  /^(FOR|DES|CON|INT|SAB|CAR|STR|DEX|WIS|CHA) ?\(/.test(texto) || // "SAB(+4)": o fim da lista de perícias
+  (texto.match(SIGLAS_DE_ATRIBUTO) || []).length > 3 ||
+  (texto.match(/(^|\s)\d{1,2}(?=\s|\(|$)/g) || []).length > 3 ||
+  /\d\s*(PO|PP|PC|GP|SP|CP)\b/.test(texto);
 function acertaAlturas(textos, corpo) {
   const porLinha = new Map();
   textos.forEach(t => porLinha.set(t.linha, [...(porLinha.get(t.linha) || []), t]));
@@ -279,10 +284,30 @@ function acertaAlturas(textos, corpo) {
     if (nuncaEhTitulo(daLinha.map(t => t.s).join(' '))) daLinha.forEach(t => (t.h = Math.min(t.h, corpo)));
   });
 }
+/* a fileira de valores embaixo de FOR DES CON INT SAB CAR: se há um valor para cada nome, casa pela ordem (as colunas da imagem nem sempre
+   ficam alinhadas) e refaz o modificador pela conta, porque o "+1" pequeno costuma sair "41" ou "l" */
+const porX = (a, b) => a.x - b.x;
+function casaAtributos(textos) {
+  const nomes = textos.filter(t => /^(FOR|DES|CON|INT|SAB|CAR|STR|DEX|WIS|CHA)$/.test(t.s)).sort(porX);
+  const daFileira = nomes.filter(t => t.linha === (nomes[0] || {}).linha);
+  if (daFileira.length !== 6) return;
+  const [{ y, h, x }] = daFileira;
+  const direita = daFileira[5].x + 40;
+  const embaixo = textos.filter(t => y - t.y > 2 && y - t.y < h * 2.6 && t.x > x - 12 && t.x < direita).sort(porX);
+  const valores = embaixo.filter(t => /^\d/.test(t.s));
+  if (valores.length !== 6) return;
+  valores.forEach((t, i) => {
+    const valor = +t.s.match(/^\d{1,2}/)[0];
+    const modificador = Math.floor((valor - 10) / 2);
+    Object.assign(t, { s: `${valor}(${modificador < 0 ? '' : '+'}${modificador})`, x: daFileira[i].x, w: daFileira[i].w });
+  });
+  embaixo.filter(t => /^\(/.test(t.s)).forEach(t => textos.splice(textos.indexOf(t), 1));
+}
 /* f: 'titulo', 'negrito' ou 'comum'. Palavra sem medida (número, sinal) segue a próxima da mesma linha, ou a anterior; o número que fecha a linha é o valor do rótulo */
 function marcaNegrito(textos) {
   const corpo = mediana(textos.map(t => t.h));
   acertaAlturas(textos, corpo);
+  casaAtributos(textos);
   const ehTitulo = t => t.h > corpo * 1.2;
   const limite = limiteDoNegrito(textos.filter(t => t.traco && !ehTitulo(t)).map(t => t.traco));
   const tipo = t => (ehTitulo(t) ? 'titulo' : t.traco ? (t.traco > limite ? 'negrito' : 'comum') : '');

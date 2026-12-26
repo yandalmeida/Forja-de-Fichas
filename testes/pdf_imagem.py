@@ -107,6 +107,8 @@ with sync_playwright() as p:
     propria = (magias.get('Lança de Orvalho') or {}).get('def') or {}
     ok('magia própria entra pronta para o combate', (propria.get('kind'), propria.get('dado'), propria.get('tipo')) == ('ATQ', '3d6', 'frio') and propria['alc'].get('m') == 18, propria)
     ok('sem erro na página', not erros, erros)
+    if F[1]:  # as letras mudam de um computador para outro: mostra o que foi lido
+        print(g.evaluate("()=>(window.__F.t||[]).map(t=>t.f[0]+Math.round(t.h)+':'+t.s).join(' ')"))
     b.close()
 print(f'{F[0]} ok, {F[1]} falhas')
 raise SystemExit(1 if F[1] else 0)

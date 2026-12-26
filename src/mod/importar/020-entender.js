@@ -157,7 +157,10 @@ function itemPeloNomeColado(nome) {
   if (colado.length < 6) return '';
   const doCatalogo = Object.entries(TALENTOS_E_ITENS.I).filter(([, v]) => !v.oculto && v.n);
   const chaves = doCatalogo.filter(([k, v]) => [v.n, ...nomeEmIngles('item', k).split(' / ')].some(n => n && soLetrasENumeros(n) === colado)).map(([k]) => k);
-  const apelido = [...Object.entries(PACOTES_NO_PDF), ...Object.entries(ITENS_NO_PDF)].find(([e]) => soLetrasENumeros(e) === colado);
+  const apelidos = [...Object.entries(PACOTES_NO_PDF), ...Object.entries(ITENS_NO_PDF)];
+  // nome comprido com uma ou duas letras trocadas ("Porções de Raçê") ainda é o mesmo item
+  const apelido =
+    apelidos.find(([e]) => soLetrasENumeros(e) === colado) || (colado.length > 11 && apelidos.find(([e]) => piDistancia(soLetrasENumeros(e), colado) <= 2));
   return chaves.find(k => /^m_/.test(k)) || chaves[0] || (apelido ? apelido[1] : '');
 }
 /* "Pergaminhos de Armadura Arcana": o pergaminho do círculo certo, já com a magia escrita */
