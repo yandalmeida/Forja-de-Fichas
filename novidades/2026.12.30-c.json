@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Consertos da mesa",
+ "melhor": [
+  "Ao começar a luta, dá para escolher que monstros iguais ajam na mesma vez; assim eles podem atacar juntos",
+  "O descanso avisa quando alguém está com 0 de vida e mostra a vida certa de quem já descansou"
+ ],
+ "corrigido": [
+  "O inimigo que cai deixa de ser o alvo marcado; antes, o próximo ataque podia ir para ele",
+  "O botão de começar a luta aparece mesmo com o painel de combate já aberto, e o guia de preparar a mesa não cobre mais as criaturas",
+  "O aviso de reação mostra a arma do monstro, em vez de repetir o nome dele"
+ ]
+}
