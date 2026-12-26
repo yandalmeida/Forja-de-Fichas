@@ -27,7 +27,7 @@ poderes de Força/Tecnologia pagos com pontos.
     classes: sw_berserker, sw_consular, sw_engenheiro, sw_guerreiro, sw_guardiao, sw_monge, sw_operativo, sw_erudito, sw_batedor, sw_sentinela.
   - Filtro por mundo: `pacotesDaFicha`, `okPk` (010) e `spOk` (020): ficha de SW5e só vê pacotes `sw5e*`; ficha de D&D nunca vê. `opcoesComSelo` sem
     grupos nem nome de livro e `seloHTML` sem selo para o SW5e.
-  - Perícias: `SW_PERICIAS` (070): Arcanismo→Tecnologia, História→Saber, Religião→Piedade (SAB); `periciasDoModo()` troca os nomes (e a lista de
+  - Perícias: `SW_PERICIAS` (070): Arcanismo→Tecnologia, História→Saber, Religião→Pilotagem (INT); `periciasDoModo()` troca os nomes (e a lista de
     idiomas, `SW_IDIOMAS` em 025) no modo SW5e; `calc` usa o atributo do SW5e quando `ehSw(f)`.
   - Assistente (060): `swNovoRascunho()` (95-sw5e) cria o rascunho com `mundo:'sw5e'`, `sis:'2014'`, `packs:['sw5e']`; sem escolha de edição nem
     de livros; "Espécie e antecedente"; escolha de atributo restrita (`esc.de`, ex. droides "SAB ou CAR"); antecedente com escolha de perícias
@@ -160,7 +160,7 @@ poderes de Força/Tecnologia pagos com pontos.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de
-superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dano cinético/energia/íon/sônico, Saber, Tecnologia, Piedade.
+superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dano cinético/energia/íon/sônico, Saber, Tecnologia, Pilotagem.
 - **Conteúdo expandido, leva 4a ✅ (24/12, conta 3): 143 armas, 12 armaduras e escudos e 162 itens** (80 armas e 39 itens do EC; o resto é do Submundo).
   - Textos em `pt/equipamento_ec.json`; nome e explicação de cada propriedade de arma e armadura em `pt/propriedades.json` (vira `SW5E.PROPS`; o Holocron mostra).
   - `extrai.py`: arma que só existe na fonte como modo "(Burst)"/"(Rapid)" entra com o nome sem o modo (dado do Rapid pela metade); `completa_props` busca no texto
@@ -208,3 +208,5 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Falta: os modos usam sempre o número inteiro (a regra diz "até"); desintegrante, disruptiva e silenciosa; contar os disparos até recarregar; a
     queimadura do segundo turno (radiante) e o bloqueio de cura (corruptora) são só aviso; resistência a dano sônico e cinético na mesa.
   - Próxima: habilidades de classe e poderes mais usados.
+- **Importar do sw5e.com ✅ (25/12, conta 3):** ver `importar-pdf.md`. Junto: a perícia que aparecia como "Piedade (SAB)" é **Pilotagem (INT)**, como no livro e no sw5e.com (chave `reli`), e o
+  Crítico Aprimorado do Especialista de Assalto entra na conta (`swMargemDoArquetipo`, soma com arma afiada). Só como texto: a margem e o +1 de ataque da Supremacia em armas, o dano da Força Bruta.

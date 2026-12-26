@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-25",
+ "titulo": "Traga sua ficha do sw5e.com",
+ "novo": [
+  "Importar ficha: agora aceita o arquivo .json do criador de personagens do sw5e.com. Espécie, classe, talentos, manobras, poderes e equipamento entram em português, e você confere tudo antes de criar."
+ ],
+ "melhor": [
+  "SW5e: o Crítico Aprimorado do Especialista de Assalto já entra na conta das armas."
+ ],
+ "corrigido": [
+  "SW5e: a perícia Pilotagem (INT) aparecia como Piedade (SAB)."
+ ]
+}

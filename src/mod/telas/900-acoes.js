@@ -250,9 +250,9 @@ Object.assign(act, {
               : 'a ficha preenchida no computador ou exportada do D&D Beyond.') +
             ` O site lê, você confere e ele cria a ficha. O arquivo não sai do seu aparelho.<br>`
           : '<b>PDF:</b> ainda não lê fichas de SW5e em PDF.<br>') +
-        `<b>.json:</b> uma ficha exportada da Forja.</p></div><details>` +
+        `<b>.json:</b> uma ficha exportada da Forja ou do criador de fichas do sw5e.com.</p></div><details>` +
         `<summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Colar o texto` +
-        ` exportado da Forja</summary><label for="imp" class="so-leitor">Texto exportado</label>` +
+        ` da ficha</summary><label for="imp" class="so-leitor">Texto exportado</label>` +
         `<textarea id="imp" style="min-height:140px;font-size:13px"></textarea></details>` +
         `<p id="imperr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:flex-end">` +
         `<button class="btn" data-a="fechamodal">Cancelar</button>` +

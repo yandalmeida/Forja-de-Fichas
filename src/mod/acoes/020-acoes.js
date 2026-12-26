@@ -948,6 +948,7 @@ Object.assign(act, {
       });
   },
   doimport() {
+    if (importaDeOutroSite($('#imp').value)) return;
     try {
       const importada = JSON.parse($('#imp').value);
       if (importada && importada.sis === 'cpr' && importada.cp) {

@@ -82,7 +82,7 @@ with sync_playwright() as p:
     ok('idiomas da galáxia (sem o Comum do D&D)','Shyriiwook' in f['idi'] and 'Básico Galáctico' in f['idi'] and 'Comum' not in f['idi'],f['idi'])
     ok('ficha: arquétipo e espécie no cabeçalho','Guardião' in g.inner_text('#v-ficha') and 'Wookiee' in g.inner_text('#v-ficha'))
     g.click('#v-ficha [data-a=tab][data-v=geral]'); W(250)
-    tx=g.inner_text('#v-ficha');ok('ficha: perícias com os nomes do SW5e',all(n in tx for n in ['Tecnologia','Saber','Piedade']) and 'Arcanismo' not in tx,[n for n in ['Tecnologia','Saber','Piedade','Arcanismo'] if n in tx])
+    tx=g.inner_text('#v-ficha');ok('ficha: perícias com os nomes do SW5e',all(n in tx for n in ['Tecnologia','Saber','Pilotagem']) and 'Arcanismo' not in tx,[n for n in ['Tecnologia','Saber','Piedade','Arcanismo'] if n in tx])
     ok('ficha: a aba se chama Poderes',g.locator('#v-ficha [data-a=tab][data-v=magias]').inner_text()=='Poderes')
     # poderes: o Guardião 5 conjura com a Força (2 × 5 + SAB pontos, círculo máximo 2º)
     g.click('#v-ficha [data-a=tab][data-v=magias]'); W(300)

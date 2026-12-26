@@ -33,7 +33,7 @@ def limpa(t):
     t=re.sub(r'[ \t]+',' ',t);t=re.sub(r'\n\s*\n+','\n',t)
     return t.strip()
 
-# perícias do SW5e → chaves do motor do D&D (Tecnologia ocupa Arcanismo, Saber ocupa História, Piedade ocupa Religião)
+# perícias do SW5e → chaves do motor do D&D (Tecnologia ocupa Arcanismo, Saber ocupa História, Pilotagem ocupa Religião)
 PER={'acr':'acro','ani':'ades','ath':'atle','dec':'enga','ins':'intu','itm':'inti','inv':'inve','lor':'hist','med':'medi','nat':'natu',
      'prc':'perc','prf':'atua','per':'pers','pil':'reli','slt':'pres','ste':'furt','sur':'sobr','tec':'arca'}
 PER_EN={'acrobatics':'acro','animal handling':'ades','athletics':'atle','deception':'enga','insight':'intu','intimidation':'inti',

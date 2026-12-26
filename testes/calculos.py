@@ -120,7 +120,7 @@ with sync_playwright() as p:
     c=C(sw({'classes':[cl('sw_consular',3)],'attr':{'for':10,'des':10,'con':12,'int':10,'sab':10,'car':10}}))
     ok('SW5e: PV do Consular 3 (d6) com CON 12 = 17',c['pv']==17,c['pv'])
     c=C(sw({'classes':[cl('sw_berserker',1)],'attr':{'for':10,'des':10,'con':10,'int':16,'sab':14,'car':10},'skills':{'reli':1,'arca':1}}))
-    ok('SW5e: Piedade usa SAB (+2 +2 = +4)',c['sk']['reli']==4,c['sk']['reli'])
+    ok('SW5e: Pilotagem usa INT (+3 +2 = +5)',c['sk']['reli']==5,c['sk']['reli'])
     ok('SW5e: Tecnologia usa INT (+3 +2 = +5)',c['sk']['arca']==5,c['sk']['arca'])
     ok('D&D: Religião continua com INT (+3)',C({'classes':[cl('clerigo',1)],'attr':{'for':10,'des':10,'con':10,'int':16,'sab':14,'car':10}})['sk']['reli']==3)
     ok('SW5e: Guerreiro tem aumentos de atributo também no 6º e 14º nível',g.evaluate("()=>window.__ev(`[6,14].every(n=>REGRAS_DND.asiEm('sw_guerreiro',n,'2014'))&&!REGRAS_DND.asiEm('sw_guardiao',6,'2014')`)"))

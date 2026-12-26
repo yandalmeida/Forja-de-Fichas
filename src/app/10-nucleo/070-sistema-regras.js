@@ -75,10 +75,10 @@ function telasDoModo() {
   }
   document.querySelectorAll('[data-a=exemplo]').forEach(b => (b.hidden = !sistema.exemplo));
 }
-/* SW5e troca três perícias do D&D: Arcanismo vira Tecnologia, História vira Saber e Religião vira Piedade (de SAB).
+/* SW5e troca três perícias do D&D: Arcanismo vira Tecnologia, História vira Saber e Religião vira Pilotagem (de INT).
    As chaves continuam as mesmas (arca, hist, reli); no modo SW5e os nomes da tela mudam (periciasDoModo) e o cálculo da
    ficha usa o atributo daqui quando a ficha é de SW5e (050-calculos-automaticos). */
-const SW_PERICIAS = { arca: ['Tecnologia', 'int'], hist: ['Saber', 'int'], reli: ['Piedade', 'sab'] };
+const SW_PERICIAS = { arca: ['Tecnologia', 'int'], hist: ['Saber', 'int'], reli: ['Pilotagem', 'int'] };
 const PERICIAS_DND = PERICIAS.map(s => [...s]);
 const IDIOMAS_DND = { comuns: [...PROFS.IDI.comuns], raros: [...PROFS.IDI.raros] };
 function periciasDoModo() {

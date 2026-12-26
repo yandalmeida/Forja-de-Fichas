@@ -74,6 +74,11 @@ function swAtributoDaArma(ficha, arma, contas) {
   if (!ehSw(ficha) || arma.flag !== 'r' || (arma.attr && arma.attr !== 'auto')) return null;
   return swPropriedadesDaArma(arma).tem.has('mig') ? swMaiorEntre(contas, 'for', 'des') : null;
 }
+/* Crítico Aprimorado do Especialista de Assalto (3º nível): a margem de crítico com armas aumenta em 1 e soma com a da arma afiada */
+const swMargemDoArquetipo = ficha =>
+  ficha.classes.some(classe => /assault_specialist$/.test(classe.sk || '') && +classe.n >= 3 && !caracteristicaSem(ficha, classe.c, /^crítico aprimorado/i, 3))
+    ? 1
+    : 0;
 /* o que as modificações e propriedades somam num ataque com a arma: { at, dn, dados, brutal, afiada, viciosa, notas }.
    mod e pb: os da arma inteligente, no lugar dos da ficha · escolhido: parte de at que vem de cruel ou perfurante */
 function swContaDaArma(ficha, arma, atributo, contas) {
@@ -94,7 +99,7 @@ function swContaDaArma(ficha, arma, atributo, contas) {
     conta.pb = inteligente[1];
   }
   conta.brutal = +valores.bru || 0;
-  conta.afiada = +valores.ken || 0;
+  conta.afiada = (+valores.ken || 0) + swMargemDoArquetipo(ficha);
   conta.viciosa = +valores.vic || 0;
   if (tem.has('hvy') && atributo === 'for') conta.dn += Math.max(1, Math.ceil(contas.m.for / 2));
   return conta;
