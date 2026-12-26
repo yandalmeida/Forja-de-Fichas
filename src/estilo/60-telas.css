@@ -190,6 +190,17 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 @media (min-width:601px){#v-sessao.topoCurto .mpov:not(.min) .inipe{padding-right:72px}}
 /* com a ficha aberta ao lado não sobra largura para o topo em uma linha */
 @media (max-width:1480px){body.frab #v-sessao.topoCurto:not([hidden]){display:block}body.frab #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 220px)}}
+/* computador e tablet: topo do site, nome da mesa e abas mais baixos, para sobrar mapa. Nada some */
+@media (min-width:601px) and (min-height:501px){
+  body:has(#v-sessao.topoCurto:not([hidden])) .top{min-height:48px}
+  #v-sessao.topoCurto :is(.sescomp,.sesabas){margin:6px 0 0}#v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mpstage{margin-top:6px}
+  #v-sessao.topoCurto .sescomp{padding:2px 8px!important}#v-sessao.topoCurto .sescomp>div{display:flex;align-items:baseline;gap:10px}
+  #v-sessao.topoCurto .sesabas{padding:2px}#v-sessao.topoCurto .sesabas button{min-height:38px}
+  body:not(.frab) #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 160px)}
+}
+@media (min-width:601px) and (max-width:1480px) and (min-height:501px){body.frab #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 160px)}}
+@media (min-width:1080px) and (min-height:501px){body:not(.frab) #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 112px)}}
+@media (min-width:1481px) and (min-height:501px){body.frab #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 112px)}}
 @media (max-width:600px){
   /* no celular o topo do site dá lugar ao mapa; ele volta nas outras abas da mesa */
   body:has(#v-sessao.topoCurto:not([hidden])) claude-header{display:none}

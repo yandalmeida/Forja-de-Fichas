@@ -34,8 +34,8 @@ CORPO='''
     n3=E(G,"[nomeNaFilaHTML(`Esqueleto Guerreiro 12`),nomeNaFilaHTML(`Orc`),iniciaisDaFila(`Esqueleto Guerreiro 3`),iniciaisDaFila(``)].join(`|`)");ok('nome cortado mantém o número',n3=='<span class="fin"><span>Esqueleto Guerreiro</span><b>12</b></span>|<span class="fin"><span>Orc</span></span>|EG|?',n3)
     # ---- barra de quem joga
     vb=lambda g:[x.strip().split(chr(10))[-1] for x in g.locator('.mprail .mpt:visible').all_inner_texts()]
-    ok('jogadora: só o do dia a dia',vb(P)==['Ficha','Notas','Conversa','Combate','Medir','Mais'],vb(P));m=vb(G);ok('mestre: tudo à vista',all(x in ' '.join(m) for x in('Conversa','Regras','Sons','Seleção','Cena','Tokens','Medir','Combate','Mesa')) and 'Mais' not in m,m)
-    P.click('[data-a=mpbarramais]');W(200);ok('"Mais" mostra o resto',all(x in vb(P) for x in('Tokens','Seleção','Regras','Mesa','Menos')),vb(P));P.reload();P.wait_for_timeout(2500);E(P,"abaDaSessao='mapa';desenhaMesa()");P.wait_for_timeout(900);ok('e a escolha fica guardada','Menos' in vb(P),vb(P));P.click('[data-a=mpbarramais]');W(200);ok('volta ao principal','Regras' not in vb(P))
+    ok('jogadora: só o do dia a dia',vb(P)==['Ficha','Notas','Conversa','Combate','Medir','Mais'],vb(P));m=vb(G);ok('mestre: tudo à vista',all(x in ' '.join(m) for x in('Conversa','Regras','Sons','Seleção','Cena','Tokens','Medir','Combate','Extras')) and 'Mais' not in m,m)
+    P.click('[data-a=mpbarramais]');W(200);ok('"Mais" mostra o resto',all(x in vb(P) for x in('Tokens','Seleção','Regras','Extras','Menos')),vb(P));P.reload();P.wait_for_timeout(2500);E(P,"abaDaSessao='mapa';desenhaMesa()");P.wait_for_timeout(900);ok('e a escolha fica guardada','Menos' in vb(P),vb(P));P.click('[data-a=mpbarramais]');W(200);ok('volta ao principal','Regras' not in vb(P))
     E(G,"tokenApagar(['tA'])");W(900);E(P,"desenhaBarraDaMesa()");ok('sem token no mapa, "Tokens" aparece para ela',  'Tokens' in vb(P),vb(P))
     ok('nenhum erro na página',not errs,errs[:3]);b.close()
 print(F);sys.exit(1 if F[1] else 0)

@@ -560,6 +560,16 @@ Object.assign(act, {
     const tk = MAPA.toks.get(b.dataset.v);
     if (tk) salvaDadosDoToken(tk, { auraAutoOff: undefined });
   },
+  mselcopia(botao) {
+    copiaTokens(botao);
+  },
+  mseldup(botao) {
+    duplicaTokens(botao);
+  },
+  mpcola() {
+    MAPA.grp = null;
+    colaTokens();
+  },
   mselimpa() {
     MAPA.msel = new Set();
     desenhaSelecao();

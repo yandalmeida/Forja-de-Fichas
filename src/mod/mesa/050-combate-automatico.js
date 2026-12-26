@@ -160,44 +160,6 @@ function paredeCorta(token, sx, sy, x, y) {
   }
   return [sx, sy];
 }
-/* curva: parar um instante com o token (ou tecla Q) prende o trecho; voltar ao começo limpa */
-function arrastaPonto() {
-  const arrasto = MAPA.drag,
-    token = arrasto && MAPA.toks.get(arrasto.id);
-  if (!token || !arrasto.moved) return;
-  const q = { x: token.x, y: token.y, tam: token.tam };
-  encaixaNaGrade(q);
-  const S = arrasto.P[arrasto.P.length - 1];
-  if (Math.hypot(q.x - S[0], q.y - S[1]) < tamanhoDaCelula() * 0.5) return;
-  if (muroSegura(token) && cruzaMuro(S[0], S[1], q.x, q.y)) return;
-  arrasto.gasto = (arrasto.gasto || 0) + movimentoDistancia(token, S[0], S[1], q.x, q.y);
-  arrasto.P.push([q.x, q.y]);
-  arrasto.sx = q.x;
-  arrasto.sy = q.y;
-  if (arrasto.r !== undefined && isFinite(arrasto.r)) {
-    arrasto.r = alcanceDoMovimento(token, arrasto.gasto);
-    caixaDeMovimento({ r: arrasto.r, x0: arrasto.sx, y0: arrasto.sy }, token);
-  }
-  if (navigator.vibrate)
-    try {
-      navigator.vibrate(20);
-    } catch (e) {}
-  desenhaMapaRegua();
-}
-function arrastaLimpa() {
-  const D = MAPA.drag,
-    token = D && MAPA.toks.get(D.id);
-  if (!token) return;
-  D.P = [[D.x0, D.y0]];
-  D.sx = D.x0;
-  D.sy = D.y0;
-  D.gasto = 0;
-  if (D.r !== undefined && isFinite(D.r)) {
-    D.r = alcanceDoMovimento(token);
-    caixaDeMovimento({ r: D.r, x0: D.sx, y0: D.sy }, token);
-  }
-  desenhaMapaRegua();
-}
 /* quem está agarrado vai junto */
 function levaPreso(token, dx, dy) {
   if (Math.hypot(dx, dy) < 1) return;

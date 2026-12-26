@@ -614,6 +614,7 @@ function mapaGrupos() {
       lb: 'Tokens',
       t: [
         ferramenta('mptoknovo', '＋', souMestre ? 'Novo token' : 'Invocação'),
+        !!quantosParaColar() && ferramenta('mpcola', '📋', quantosParaColar() > 1 ? `Colar ${quantosParaColar()} tokens` : 'Colar token'),
         !temMeu && ferramenta('mpmeu', '🧍', 'Meu token'),
         souMestre && ferramenta('mpsaque', '🎁', 'Saques'),
         !souMestre && quantos && ferramenta('sqver', '🎁', 'Saque recebido (' + quantos + ')', true),
@@ -651,7 +652,7 @@ function mapaGrupos() {
     {
       k: 'mesa',
       ic: '📜',
-      lb: 'Mesa',
+      lb: 'Extras',
       t: [
         ferramenta('mptab', '📜', 'Tabelas aleatórias'),
         souMestre && ferramenta('tvabre', '🖼', 'Tela para TV'),
@@ -680,6 +681,9 @@ function trocaBarraEnxuta() {
   } catch (e) {}
   desenhaBarraDaMesa();
 }
+/* Preferências ficam ligadas quase sempre: marcá-las deixava a bolinha acesa sem motivo. Ela só avisa do que está em uso agora */
+const PREFERENCIAS_DO_MAPA = ['snaptog', 'fxtog', 'areatog', 'cbtrava'];
+const emUsoNoGrupo = grupo => grupo.t.filter(t => t.on && !PREFERENCIAS_DO_MAPA.includes(t.a)).map(t => t.lb.replace(/: ligado$/, ''));
 /* item = { acao, icone, nome, dica, ligado, marca (bolinha), secundaria, extra (outros atributos) } */
 function ferramentaDaBarraHTML(item) {
   const classe = `mpt${item.ligado ? ' on' : ''}${item.marca ? ' tem' : ''}${item.secundaria ? ' sec' : ''}`;
@@ -695,14 +699,15 @@ function barraDeFerramentasHTML(grupos) {
     const g = grupos.find(x => x.k === chave);
     // sem token no mapa, ou com saque esperando, "Tokens" é justamente o que a pessoa procura
     const principal = souMestre || chave === 'cmb' || chave === 'med' || (chave === 'tok' && (!temMeu || !!saquesPendentes().length));
+    const emUso = g ? emUsoNoGrupo(g) : [];
     return g
       ? ferramentaDaBarraHTML({
           acao: 'mpgrp',
           icone: g.ic,
           nome: g.lb.split(' ')[0],
-          dica: g.lb,
+          dica: g.lb + (emUso.length ? ` (em uso: ${esc(emUso.join(', '))})` : ''),
           ligado: MAPA.grp === g.k,
-          marca: g.t.some(t => t.on),
+          marca: !!emUso.length,
           secundaria: !principal,
           extra: ` data-v="${g.k}" aria-expanded="${MAPA.grp === g.k}"`
         })
@@ -836,7 +841,6 @@ document.addEventListener('change', e => {
   }
 });
 addEventListener('keydown', evento => {
-  if (MAPA.drag && MAPA.drag.moved && /^q$/i.test(evento.key)) arrastaPonto();
   if (evento.key === 'Alt') MAPA.altSnap = true;
   if (
     evento.code === 'Space' &&

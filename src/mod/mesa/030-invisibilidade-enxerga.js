@@ -835,10 +835,8 @@ function desenhaMapaRegua() {
   elemento.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
   const lista = [];
   if (MAPA.rg) lista.push({ ...MAPA.rg, eu: 1 });
-  if (MAPA.drag && MAPA.drag.P && MAPA.drag.P.length > 1) {
-    const t = MAPA.toks.get(MAPA.drag.id);
-    if (t) lista.push({ pts: MAPA.drag.P.map(p => ({ x: p[0], y: p[1] })), b: { x: t.x, y: t.y } });
-  }
+  const arraste = linhaDoArraste(); // 107-caminho-do-token.js
+  if (arraste) lista.push(arraste);
   Object.values(MAPA.rgOut).forEach(x => {
     if (x && (x.pts || x.a) && x.b) lista.push(x);
   });
@@ -856,16 +854,18 @@ function desenhaMapaRegua() {
         m = String(Math.round(mt * 10) / 10).replace('.', ','),
         fs = 15 / zoom,
         passou = regua.eu && meuDesl && mt > meuDesl + 0.01,
-        cor = regua.eu ? (passou ? '#f87171' : '#f5c542') : '#7dd3fc';
+        cor = regua.cor || (regua.eu ? (passou ? '#f87171' : '#f5c542') : '#7dd3fc');
       return (
         `<polyline points="${pontos.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${cor}" stroke-width="${3 / zoom}"` +
         ` stroke-dasharray="${9 / zoom} ${6 / zoom}" stroke-linecap="round" stroke-linejoin="round"/>` +
         pontos.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${(i === 0 || i === pontos.length - 1 ? 5 : 3.5) / zoom}" fill="${cor}"/>`).join('') +
-        `<text x="${regua.b.x + 12 / zoom}" y="${regua.b.y - 12 / zoom}" font-size="${fs}" fill="#fff" stroke="#000"` +
-        ` stroke-width="${3.5 / zoom}" paint-order="stroke" font-family="system-ui,sans-serif"` +
-        ` font-weight="800">${quadrados} ${quadrados === 1 ? 'quadrado' : 'quadrados'} · ${m} m` +
-        (regua.eu && meuDesl ? ' de ' + String(meuDesl).replace('.', ',') + ' m' : '') +
-        `${regua.n && !regua.eu ? ' · ' + esc(regua.n) : ''}</text>` +
+        (regua.rotulo
+          ? rotuloDoArrasteSVG(regua, zoom)
+          : `<text x="${regua.b.x + 12 / zoom}" y="${regua.b.y - 12 / zoom}" font-size="${fs}" fill="#fff" stroke="#000"` +
+            ` stroke-width="${3.5 / zoom}" paint-order="stroke" font-family="system-ui,sans-serif"` +
+            ` font-weight="800">${quadrados} ${quadrados === 1 ? 'quadrado' : 'quadrados'} · ${m} m` +
+            (regua.eu && meuDesl ? ' de ' + String(meuDesl).replace('.', ',') + ' m' : '') +
+            `${regua.n && !regua.eu ? ' · ' + esc(regua.n) : ''}</text>`) +
         (regua.eu && regua.fim && pontos.length
           ? `<text x="${regua.b.x + 12 / zoom}" y="${regua.b.y + 8 / zoom}" font-size="${11 / zoom}" fill="#fff" stroke="#000"` +
             ` stroke-width="${3 / zoom}" paint-order="stroke"` +
@@ -1113,6 +1113,13 @@ function mapaSelecionadoExtra(token, info, pode) {
       `<small class="mute">${esc(dd || 'nenhuma')}</small></div>`;
   }
   maximo += aneisDeMarcacaoHTML(token, pode);
+  if (podeCopiar(token))
+    maximo +=
+      `<div class="row" style="gap:6px;margin-top:10px"><button class="btn sm ghost" data-a="mselcopia" title="Copiar (Ctrl+C); cole com Ctrl+V">⧉ Copiar</button>` +
+      (mesaEhCyberpunk(SESSAO) && souMestre // lá o editor do inimigo já tem o seu Duplicar, com outro apelido
+        ? ''
+        : `<button class="btn sm ghost" data-a="mseldup" title="Põe uma cópia ao lado (Ctrl+D)">➕ Duplicar</button>`) +
+      `</div>`;
   if (pode && mapaTransforma(token)) maximo += segundaFormaHTML(token, info, dados);
   return { main: html, mais: maximo };
 }
@@ -1573,6 +1580,13 @@ function mapaAperta(evento) {
     desenhaMapaRegua();
     return;
   }
+  if (t && MAPA.msel.has('tk:' + t.id)) {
+    const juntos = selecaoEncaixe();
+    if (juntos.T.length > 1 && juntos.T.some(x => x.id === t.id)) {
+      MAPA.gd = { w0: pontoNoMapa(evento.clientX, evento.clientY), moved: false, it: juntos, abre: tocado.id };
+      return;
+    }
+  } /* um dos escolhidos leva todos, mesmo com a ferramenta desligada */
   if (t && podeMexerNoToken(t) && !(t.dados && t.dados.trava)) {
     const w = pontoNoMapa(evento.clientX, evento.clientY);
     MAPA.drag = { id: t.id, dx: t.x - w.x, dy: t.y - w.y, x0: t.x, y0: t.y, sx: t.x, sy: t.y, P: [[t.x, t.y]], moved: false, last: 0, o: tocado.id };
@@ -1626,7 +1640,7 @@ function arrastaToken(evento, longe) {
   token.y = w.y + MAPA.drag.dy;
   {
     const arrasto = MAPA.drag;
-    if (arrasto.P.length > 1 && Math.hypot(token.x - arrasto.x0, token.y - arrasto.y0) < tamanhoDaCelula() * 0.35) arrastaLimpa();
+    caminhoDeVolta(arrasto, token);
     if (!arrasto.q || Math.hypot(evento.clientX - arrasto.q[0], evento.clientY - arrasto.q[1]) > 6) {
       arrasto.q = [evento.clientX, evento.clientY];
       clearTimeout(arrasto.pt);
@@ -1646,7 +1660,7 @@ function arrastaToken(evento, longe) {
       token.x = P[0];
       token.y = P[1];
     }
-    if (arrasto.P.length > 1) desenhaMapaRegua();
+    desenhaMapaRegua();
   }
   posicionaToken(token);
   if (zonas().some(o => o.dados.z.em && o.dados.z.src === token.id)) desenhaMapaObjetos();
@@ -1759,6 +1773,7 @@ const FIM_DOS_GESTOS = [
     (grupo, cancelado) => {
       if (grupo.moved) selecaoSoltar(grupo, cancelado);
       else if (grupo.tira && !cancelado) selecaoTog(grupo.tira);
+      else if (grupo.abre && !cancelado) escolheToken(grupo.abre);
     }
   ],
   [
@@ -1892,7 +1907,7 @@ async function mapaArrastaFim(cancel) {
   arrasto.P = arrasto.P || [[arrasto.x0, arrasto.y0]];
   arrasto.sx ??= arrasto.x0;
   arrasto.sy ??= arrasto.y0;
-  if (arrasto.P.length > 1) desenhaMapaRegua();
+  if (arrasto.moved) desenhaMapaRegua();
   const token = MAPA.toks.get(arrasto.id);
   document.querySelectorAll('.tok.arr').forEach(x => x.classList.remove('arr'));
   if (!token) return;

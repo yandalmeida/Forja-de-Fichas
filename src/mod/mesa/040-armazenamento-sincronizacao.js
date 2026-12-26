@@ -38,9 +38,11 @@ function horizonteUltimo() {
     d = desfazerUltimo(),
     o = objetosParaDesfazer(),
     ficha = !SESSAO.souMestre && minhaFicha(),
+    copia = copiaParaDesfazer(),
     u = ficha && ultimaMudanca(ficha.id);
   if (d) lista.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: desfazerTexto(d), fn: () => desfazerVolta(1) });
   if (o.length) lista.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: desfazObjeto });
+  if (copia) lista.push({ t: copia.t, tx: copia.ids.length > 1 ? 'tokens colados' : 'token colado', fn: desfazCopia });
   if (u) lista.push({ t: u.t, tx: textoDaMudanca(u), fn: () => desfazNaFicha(ficha.id) });
   return lista.sort((a, b) => b.t - a.t)[0] || null;
 }

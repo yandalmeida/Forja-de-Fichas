@@ -71,7 +71,20 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - **Mesa nova** (`118-guia-da-mesa-nova.js`, `#mpGuia`): três passos para o mestre, no lugar da dica de uma linha. Fecha sozinho ou no × (`localStorage['guiaMesa.<mesa>']`).
 - **Vista que acompanha a tela** (`vistaAcompanhaTamanho`, 035): girar o celular ou abrir a ficha mantém o centro. Celular deitado: topo em uma linha e mapa na altura toda.
 - Testes: `mesa_conversa.py`, `mesa_fila.py`, `mesa_nova.py`.
-- **Segunda leva (falta):** copiar e colar tokens, caminho com curvas ao arrastar, topo mais baixo no computador, trocar o nome do grupo "Mesa" da barra, explicar a bolinha amarela.
+- **Segunda leva:** feita (26/12, abaixo).
+
+## Segunda leva da mesa (26/12/2026, conta 3)
+- **Copiar, colar e duplicar tokens** (`mod/mesa/106-copiar-tokens.js`): Ctrl+C, Ctrl+V, Ctrl+D; botões no cartão da seleção e em "Mais opções" do cartão do token; "Colar" no grupo Tokens.
+  A cópia nasce com PV cheios e sem `ESTADO_DO_ORIGINAL` nem chaves terminadas em `De`/`Src` (**estado novo de token entra nessa lista**). Personagem não é copiado; quem joga só copia o que é seu.
+  Cola sob o mouse ou no meio da tela, mantém a formação, não cai em cima de ninguém e serve entre cenas, andares e mesas do mesmo sistema (`copiados` fica na memória da página).
+  Ctrl+Z logo depois tira as cópias (`copiaParaDesfazer`, usada por `horizonteUltimo`).
+- **Escolhidos andam juntos** ao arrastar um deles, mesmo com a ferramenta Seleção desligada (`MAPA.gd.abre`: clicar sem arrastar ainda abre o cartão).
+- **Caminho ao arrastar** (`107-caminho-do-token.js`; as curvas já existiam, mas nada na tela contava): a linha aparece sempre, com a distância que o turno vai cobrar e, na vez, quanto resta.
+  Parar um instante ou Q prende uma curva; voltar sobre ela ou Backspace solta; Esc cancela o movimento. A dica some depois de três curvas (`localStorage.curvasFeitas`). Vários tokens juntos seguem sem curva.
+- **Topo mais baixo** a partir de 601 px: de 148 para 103 px (duas linhas: 151 px). Nenhum botão saiu.
+- **Barra:** o grupo "Mesa" virou "Extras" (a aba já se chama Mesa). A bolinha amarela só acende para o que está em uso agora, e a dica do botão diz o quê (`emUsoNoGrupo`; preferências como a grade imantada não contam).
+- Cartão da seleção: sem largura, os botões secundários ficam só com o ícone, e os avisos de baixo sobem, para o "Remover" continuar à vista.
+- Teste: `mesa_copiar.py`.
 
 ## Cuidado
 - **Nome de ação (`act.nome`) é único no site inteiro**: repetido, vale o que carregar por último. `testes/modulos.js` recusa.

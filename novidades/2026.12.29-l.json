@@ -1,0 +1,13 @@
+{
+  "data": "2026-12-26",
+  "titulo": "Copiar tokens e mapa maior",
+  "novo": [
+    "Copie, cole e duplique tokens no mapa: Ctrl+C, Ctrl+V e Ctrl+D, ou pelos botões do cartão. A cópia nasce com vida cheia e o próximo número no nome.",
+    "Ao arrastar um token, uma linha mostra a distância e, na sua vez, quanto ainda resta. Pare um instante para fazer uma curva no caminho; Esc cancela."
+  ],
+  "melhor": [
+    "O topo da mesa ficou mais baixo no computador e no tablet: sobra mais mapa, sem tirar nenhum botão.",
+    "Com vários tokens escolhidos, arrastar um leva todos.",
+    "O grupo Mesa da barra agora se chama Extras, e a bolinha amarela só acende quando há algo em uso (a dica do botão diz o quê)."
+  ]
+}

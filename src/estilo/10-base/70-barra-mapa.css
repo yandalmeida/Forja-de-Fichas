@@ -72,6 +72,12 @@
 .mpstage:has(.mpov:not(.min):not([hidden])) #mpMselBox{right:332px}
 .mselcard{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:2px solid #22d3ee;border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--sombra2)}
 .mseln{font-size:14px;padding:0 6px}.mselcard select{width:auto;min-height:34px;max-width:150px}
+/* sem largura, saem os nomes (ficam o ícone e a dica): o "Remover" tem de continuar na mesma linha */
+@container (max-width:1500px){.mselnome.curto{display:none}}
+@container (max-width:1400px){.mselnome{display:none}}
+/* os avisos de baixo sobem para não tapar os botões do cartão */
+@media (min-width:601px){body:has(.mselcard) :is(#undoBar.on,#sesAv.show){bottom:96px}}
+@media (min-width:601px) and (max-width:1300px){body:has(.mselcard) :is(#undoBar.on,#sesAv.show){bottom:140px}}
 #mapaWrap.mpcheio .mselcard{background:rgb(20 16 14/.82);color:#fff}#mapaWrap.mexendo #mpMselBox{opacity:.25}
 @media (max-width:600px){
   /* no celular o pé é da gaveta do combate: a barra fica logo abaixo da linha da seleção e some com o submenu aberto */

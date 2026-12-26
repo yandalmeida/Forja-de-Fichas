@@ -372,9 +372,13 @@ function selecaoCaixaHTML() {
       : '') +
     (souMestre && itens.length
       ? `<button class="btn sm" data-a="mselini" title="Rolar iniciativa">⚔ Iniciativa</button>` +
-        `<button class="btn sm ghost" data-a="mselocul">👁 Ocultar/mostrar</button>` +
+        `<button class="btn sm ghost" data-a="mselocul" title="Ocultar ou mostrar aos jogadores" aria-label="Ocultar ou mostrar">👁<span class="mselnome"> Ocultar</span></button>` +
         `<button class="btn sm ghost" data-a="mselbarra"` +
-        ` title="Mostra aos jogadores só a barra de vida, sem números">❤ Barra de vida</button>`
+        ` title="Mostra aos jogadores só a barra de vida, sem números" aria-label="Barra de vida">❤<span class="mselnome"> Barra de vida</span></button>`
+      : '') +
+    (itens.some(podeCopiar)
+      ? `<button class="btn sm ghost" data-a="mselcopia" title="Copiar (Ctrl+C); cole com Ctrl+V" aria-label="Copiar">⧉<span class="mselnome curto"> Copiar</span></button>` +
+        `<button class="btn sm ghost" data-a="mseldup" title="Põe uma cópia ao lado (Ctrl+D)" aria-label="Duplicar">➕<span class="mselnome curto"> Duplicar</span></button>`
       : '') +
     `\n ` +
     (podeT.length
