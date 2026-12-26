@@ -62,6 +62,10 @@ with sync_playwright() as p:
     vis=E("[...document.querySelectorAll('#v-ficha .flmain .ft')].filter(x=>!x.hidden).map(x=>(x.querySelector('b')||{}).textContent).join('|')")
     ok('Características: "arcane recovery" mostra Recuperação Arcana','Recuperação Arcana' in vis and len(vis.split('|'))<4,vis)
     E("buscaDeCaracteristicas='';filtraCaracteristicas()")
+    E("buscaDeCaracteristicas='';desenhaFicha()");W(1200)
+    en=E("[...document.querySelectorAll('#v-ficha .ft .fen')].map(x=>x.textContent).join('|')")
+    ok('Ficha: o nome em inglês aparece embaixo das características','Arcane Recovery' in en and 'Sentinel' in en,en[:300])
+    g.locator('#v-ficha .flmain').first.screenshot(path=os.path.join(AQUI,'saida','busca_ingles_ficha.png'))
     E("abaDaFicha='magias';desenhaFicha()");W(600)
     E("filtroDeMagias.q='fireball';magiaFiltra()")
     vis=E("[...document.querySelectorAll('#v-ficha .wp[data-en]')].map(w=>w.dataset.en+':'+(w.hidden?0:1)).join()")
@@ -69,6 +73,16 @@ with sync_playwright() as p:
     E("filtroDeMagias.q='';magiaFiltra()")
     ok('Catálogo de itens: a opção leva o nome em inglês',E("(()=>{const d=document.createElement('select');d.innerHTML=opcoesDoCatalogoHTML(fichaAberta());return [...d.options].some(o=>/healing/i.test(o.dataset.en||''))})()"))
     # ---------- tokens genéricos da mesa ----------
+    # ---------- Holocron (SW5e): o nome original em inglês ----------
+    g.evaluate("()=>window.__ev(`poeModo('sw5e')`)");W(1500)
+    E("location.hash='#tomo';abreRota()");W(2500)
+    if g.locator('#hcq').count():
+        for q,nome in [('force push','Empurrão'),('bounty hunter','Caçador de Recompensas'),('engineer','Engenheiro')]:
+            g.fill('#hcq',q);W(700)
+            r=E("[...document.querySelectorAll('#hcres .hc-lista > *')].slice(0,4).map(e=>e.innerText.split('\\n')[0]).join('|')")
+            ok(f'Holocron: "{q}" acha {nome}',nome.lower() in r.lower(),r)
+    else: ok('Holocron: abre a busca',False,E("location.hash+' '+view"))
+    g.evaluate("()=>window.__ev(`poeModo('dnd')`)");W(500)
     ok('Tokens genéricos: o nome do desenho em inglês entra na busca',E("TOKENS_GENERICOS.some(x=>x[1]==='Cavalo'&&x[2]==='horse-head')"))
     ok('Sem erros na página',not erros,erros)
     print(F);sys.exit(1 if F[1] else 0)

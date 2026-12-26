@@ -1325,4 +1325,21 @@ function nomeDaCaracteristica(nome) {
   return '';
 }
 
-export { tabelaDeNomes, CLASSES_NO_PDF, PI_SUB, PI_ESPECIE, PI_ANTECEDENTE, PI_TALENTO, PI_T14, emInglesDe, nomeDaCaracteristica };
+/* põe o nome em inglês embaixo do nome de cada linha da aba Características (aba que a ficha acabou de desenhar) */
+function poeNomesEmInglesNaFicha(elemento) {
+  if (!elemento) return;
+  for (const linha of elemento.querySelectorAll('.ft')) {
+    const nome = linha.querySelector('b');
+    if (!nome || linha.querySelector('.fen')) continue;
+    const ingles = linha.dataset.tk ? emInglesDe('talento', linha.dataset.tk) : nomeDaCaracteristica(nome.textContent);
+    if (!ingles || tiraAcentos(ingles.toLowerCase()) === tiraAcentos(nome.textContent.trim().toLowerCase())) continue;
+    const etiqueta = document.createElement('i');
+    etiqueta.className = 'mute fen';
+    etiqueta.lang = 'en';
+    etiqueta.style.cssText = 'display:block;font-size:12.5px;margin:1px 0 2px';
+    etiqueta.textContent = ingles;
+    nome.after(etiqueta);
+  }
+}
+
+export { tabelaDeNomes, CLASSES_NO_PDF, PI_SUB, PI_ESPECIE, PI_ANTECEDENTE, PI_TALENTO, PI_T14, emInglesDe, nomeDaCaracteristica, poeNomesEmInglesNaFicha };
