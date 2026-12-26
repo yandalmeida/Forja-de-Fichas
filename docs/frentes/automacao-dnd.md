@@ -363,3 +363,6 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   já com as resistências, a condição e a vida das criaturas (só para o mestre). Não abre com um alvo só, por cima de outra janela, nem na condição que entra sozinha. Teste: `testes/salvaguarda_em_grupo.py`.
 - **Perigo do encontro (conta 4, 26/12):** `mod/mesa/173`. `perigoDoEncontro` parte da faixa de XP (`encontroCalcula`) e sobe quando o grupo está com menos de metade da vida ou quando um golpe médio
   derruba metade dele; diz os motivos. Aparece ao montar o encontro (164) e no painel enquanto se prepara o combate (168). São estimativas do site. Teste: `testes/perigo_do_encontro.py`.
+- **Descanso do grupo (conta 4, 26/12):** `mod/mesa/174` (o que já existia no relógio, 120 e 903, veio para cá). O mestre escolhe curto ou longo e quem descansa (`rel.dados.desc.para`); as criaturas
+  aliadas dele recuperam junto. O jogador termina o descanso na própria ficha, gastando dados de vida na janela, e responde com um objeto `sqok` (`dados.desc`), tipo que o banco já aceita; o
+  mestre vê quem falta e pode avisar de novo (`desc.rv`). O pedido vale 24 h. Entradas: painel de combate parado, Extras e relógio. Teste: `testes/descanso_do_grupo.py`.

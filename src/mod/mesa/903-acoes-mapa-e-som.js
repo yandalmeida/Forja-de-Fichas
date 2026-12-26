@@ -392,26 +392,6 @@ Object.assign(act, {
     if (b) b.textContent = MUSICA.mudo ? '🔇 Mudo' : '🔊';
     desenhaBarraDaMesa();
   },
-  grupodesc(b) {
-    const tipo = ['curto', 'longo', 'dia'].includes(b.dataset.v) ? b.dataset.v : 'curto';
-    descansoDoGrupo(tipo);
-  },
-  async grupodescaplica(botao) {
-    fechaJanela();
-    const ficha = minhaFicha();
-    if (!ficha) return;
-    idDaFichaAberta = ficha.id; // o descanso age na ficha aberta (F())
-    /* Cyberpunk: um dia de descanso (cpr-abas/025); nunca o descanso curto ou longo do D&D numa ficha de Cyberpunk */
-    if (ehCpr(ficha)) {
-      if (botao.dataset.v !== 'dia') return;
-      await moduloCpr('cpr-abas');
-      if (act.cpsDescanso) act.cpsDescanso();
-      return;
-    }
-    if (botao.dataset.v === 'dia') return;
-    if (botao.dataset.v === 'longo') act.longo();
-    else act.curto();
-  },
   relmais(botao) {
     const r = objetoDeAmbiente('rel');
     gravaCalendario(((r && +r.dados.min) || 480) + +botao.dataset.v).then(() => abreJanela(ambienteJanelaHTML()));

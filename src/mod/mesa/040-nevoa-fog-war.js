@@ -1413,7 +1413,7 @@ function iniciativaHTML() {
       : '') +
     encontroEscondidoHTML() + // mod/mesa/168
     `${botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab)} <div class="sec-ordem">` +
-    (souMestre && !on && !prep ? ativarCombateHTML() : '') +
+    (souMestre && !on && !prep ? ativarCombateHTML() + `<div class="row" style="margin-top:8px">${botoesDeDescansoDoGrupo()}</div>` : '') +
     ordemDaIniciativaHTML(on, prep, souMestre, entradas, trava, lin) +
     `\n ` +
     (temFicha && !on && (souMestre ? 1 : prep ? meu : !trava)

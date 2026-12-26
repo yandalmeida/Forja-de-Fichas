@@ -408,7 +408,7 @@ function calendarioHTML() {
       [-60, '−1 h'],
       [10, '+10 min'],
       [60, '+1 h'],
-      [480, '+8 h (descanso longo)'],
+      [480, '+8 h'],
       [1440, '+1 dia']
     ]
       .map(([v, n]) => `<button class="btn sm" data-a="relmais" data-v="${v}">${n}</button>`)
@@ -433,49 +433,6 @@ function gravaCalendario(min, extra) {
   const r = objetoDeAmbiente('rel'),
     d = { ...((r && r.dados) || { meses: MESES_PADRAO, dm: 30, ano: 1 }), min: Math.max(0, min), ...(extra || {}) };
   return gravaObjeto({ id: 'rel-' + SESSAO.id, tipo: 'rel', dados: d });
-}
-/* Descanso do grupo: o mestre adianta o relógio (1 h ou 8 h) e deixa um pedido no próprio relógio (dados.desc);
-   cada jogador vê o pedido uma vez e escolhe aplicar o descanso na ficha (descansoDoGrupoConfere, a cada atualização) */
-/* o descanso do grupo segue as regras do sistema da mesa: no Cyberpunk não há descanso curto ou longo, e sim dias de descanso
-   (cura PV igual à TCO por dia, cpsDescanso em cpr-abas/025); no D&D e no SW5e, curto e longo */
-function botoesDeDescansoDoGrupo() {
-  if (mesaEhCyberpunk(SESSAO)) return '<button class="btn sm" data-a="grupodesc" data-v="dia">🌙 Um dia de descanso do grupo</button>';
-  return (
-    `<button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>` +
-    `<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button>`
-  );
-}
-const NOME_DO_DESCANSO = { curto: 'curto', longo: 'longo', dia: 'de um dia' };
-const MINUTOS_DO_DESCANSO = { curto: 60, longo: 480, dia: 1440 };
-function descansoDoGrupo(tipo) {
-  const r = objetoDeAmbiente('rel');
-  const minutos = MINUTOS_DO_DESCANSO[tipo] || 60;
-  gravaCalendario(((r && +r.dados.min) || 480) + minutos, { desc: { t: tipo, id: uid(), ts: Date.now() } }).then(() => abreJanela(ambienteJanelaHTML()));
-  efeitosPassamTempo(minutos);
-  avisaNaMesa('🌙 Descanso ' + NOME_DO_DESCANSO[tipo] + ' do grupo pedido: cada jogador confirma na própria ficha.');
-}
-function descansoDoGrupoConfere() {
-  const r = objetoDeAmbiente('rel');
-  const pedido = r && r.dados && r.dados.desc;
-  if (!pedido || !SESSAO || SESSAO.souMestre || Date.now() - (+pedido.ts || 0) > 30 * 60 * 1000) return;
-  const chave = 'forja.desc.' + SESSAO.id;
-  let visto = '';
-  try {
-    visto = localStorage.getItem(chave) || '';
-  } catch (e) {}
-  if (visto === pedido.id || !minhaFicha()) return;
-  try {
-    localStorage.setItem(chave, pedido.id);
-  } catch (e) {}
-  const tipo = NOME_DO_DESCANSO[pedido.t] ? pedido.t : 'curto';
-  /* descanso de outro sistema (uma mesa antiga, por exemplo) não vale para esta ficha */
-  if ((tipo === 'dia') !== ehCpr(minhaFicha())) return;
-  abreJanela(
-    `<h3>🌙 Descanso ${NOME_DO_DESCANSO[tipo]}</h3>` +
-      `<p>O mestre encerrou um descanso ${NOME_DO_DESCANSO[tipo]} do grupo. Aplicar na sua ficha?</p>` +
-      `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Agora não</button>` +
-      `<button class="btn pri" data-a="grupodescaplica" data-v="${tipo}">Aplicar</button></div>`
-  );
 }
 /* clima */
 const CLIMAS = [

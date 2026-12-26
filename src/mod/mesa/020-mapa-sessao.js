@@ -655,6 +655,7 @@ function mapaGrupos() {
       lb: 'Extras',
       t: [
         ferramenta('mptab', '📜', 'Tabelas aleatórias'),
+        souMestre && ferramenta('descabre', '🌙', 'Descanso do grupo'), // mod/mesa/174
         souMestre && ferramenta('tvabre', '🖼', 'Tela para TV'),
         souMestre && ferramenta('tvsegue', '👁', MAPA.tvS ? 'TV segue minha visão: ligado' : 'TV segue minha visão: desligado', MAPA.tvS),
         ferramenta('fxtog', '✨', efeitosVisuaisLigados() ? 'Efeitos animados: ligados' : 'Efeitos animados: desligados', efeitosVisuaisLigados()),
