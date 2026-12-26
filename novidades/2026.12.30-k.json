@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Sentir sem ver",
+ "novo": [
+  "Sentido Divino: quem você sente e não vê ganha uma marca no mapa, que acompanha a criatura enquanto o efeito durar. Ela continua invisível, e só você vê a marca.",
+  "A mesma marca vale para Detectar o Bem e o Mal, Detectar Pensamentos, Detectar Vida, Ponta Mental, Olhos da Sepultura, Marcar o Cheiro, sentido sísmico, Sentido Cego e Sentidos Selvagens.",
+  "Toque na marca para escolher a criatura como alvo. O ataque continua com desvantagem."
+ ],
+ "corrigido": [
+  "Percepção às cegas e visão verdadeira da ficha agora enxergam criaturas invisíveis no alcance, sem precisar ligar nada.",
+  "Monstros com percepção às cegas ou sentido sísmico percebem heróis invisíveis.",
+  "O ping e os números de dano voltaram a aparecer no mapa."
+ ]
+}
