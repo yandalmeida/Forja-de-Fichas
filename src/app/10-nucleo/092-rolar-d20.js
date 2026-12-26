@@ -191,7 +191,9 @@ function esperaReacoesDeCa({ label, extra, src }, ataque, depois) {
   let quem = [];
   try {
     if (ataque.acertos.length && src && regraLigada('rea')) {
-      const semTitulo = label.replace(/^.*?Ataque( mágico)? ?· ?/, '').replace(/ · .*/, '');
+      // o monstro rola com "Goblin · Cimitarra"; o personagem, com "Ataque · Espada"
+      const doMonstro = infoDoToken(src).nome + ' · ';
+      const semTitulo = (label.startsWith(doMonstro) ? label.slice(doMonstro.length) : label).replace(/^.*?Ataque( mágico)? ?· ?/, '').replace(/ · .*/, '');
       const dados = { s: src.id, tipo: extra.tipo || (extra.after && extra.after.tipo) || '', de: semTitulo.slice(0, 60) };
       quem = quemReageACa(src, ataque.acertos, ataque.ATQ, dados);
     }

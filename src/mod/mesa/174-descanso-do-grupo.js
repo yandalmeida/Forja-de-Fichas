@@ -37,11 +37,22 @@ function quemDescansaHTML() {
     })
     .join('');
 }
+/* 2024 pede 1 PV para começar qualquer descanso; 2014, só para o longo. O site avisa e deixa com o mestre */
+function semVidaParaDescansar(tipo) {
+  return jogadoresComFicha()
+    .filter(m => !DESCANSO_ESCOLHIDO.fora.has(m.user_id))
+    .filter(m => {
+      const { f: ficha } = fichaDoMembro(m.user_id);
+      return ficha && !ehCpr(ficha) && !((+ficha.pv.atual || 0) > 0) && (tipo === 'longo' || ficha.sis !== '2014');
+    })
+    .map(nomeDoJogador);
+}
 function escolhaDoDescansoHTML() {
   const { tipo, criaturas } = DESCANSO_ESCOLHIDO;
   const jogadores = jogadoresComFicha();
   const aliadas = criaturasQueDescansam();
   const cyberpunk = mesaEhCyberpunk(SESSAO);
+  const caidos = semVidaParaDescansar(tipo);
   const tipos = [
     ['curto', 'Curto · 1 h'],
     ['longo', 'Longo · 8 h']
@@ -56,6 +67,9 @@ function escolhaDoDescansoHTML() {
           .join('') +
         `</div>`) +
     `<b>Quem descansa</b><div class="chips" style="margin:6px 0 10px">${jogadores.length ? quemDescansaHTML() : '<span class="mute">Nenhum jogador escolheu personagem nesta mesa.</span>'}</div>` +
+    (caidos.length
+      ? `<p style="font-size:14px;margin:0 0 10px">⚠ ${esc(emLista(caidos))} com 0 PV: pela regra, é preciso ter pelo menos 1 PV para começar este descanso. Você decide.</p>`
+      : '') +
     (aliadas.length && !cyberpunk
       ? `<label class="row" style="gap:8px;flex-wrap:nowrap;cursor:pointer;margin:0 0 10px"><input type="checkbox" id="descCriaturas"${criaturas ? ' checked' : ''}` +
         ` style="width:20px;min-height:20px;flex:none"> <span>Criaturas aliadas também: ${esc(aliadas.map(t => infoDoToken(t).nome).join(', '))}</span></label>`
@@ -100,7 +114,7 @@ function abreJanelaDoDescanso() {
   abreJanela(descansoDesenhado);
 }
 const redesenhaDescanso = () => {
-  if ($('#descGrupo') && janelaDoDescansoHTML() !== descansoDesenhado) abreJanelaDoDescanso();
+  if (SESSAO && SESSAO.souMestre && $('#descGrupo') && janelaDoDescansoHTML() !== descansoDesenhado) abreJanelaDoDescanso();
 };
 
 /* ---- o pedido ---- */

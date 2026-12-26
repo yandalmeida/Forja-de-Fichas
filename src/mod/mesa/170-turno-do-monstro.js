@@ -118,7 +118,7 @@ function proximoDoGrupoHTML(token) {
 }
 /* chamada por economiaHTML (050) */
 function turnoDoMonstroHTML(token) {
-  if (!infoDoToken(token).mon || token.membro || !podeMexerNoToken(token) || mesaEhCyberpunk(SESSAO)) return '';
+  if (!infoDoToken(token).mon || token.membro || !podeMexerNoToken(token) || mesaEhCyberpunk(SESSAO) || incapacitadoPor(token)) return '';
   const monstro = monstroDoToken(token);
   const alvos = alvosDaVez(token);
   const acoes = acoesComBotao(token, monstro);

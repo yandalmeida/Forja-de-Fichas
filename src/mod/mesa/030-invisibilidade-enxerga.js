@@ -769,6 +769,8 @@ function desenhaMapaTokens() {
   if (!box) {
     return;
   }
+  cuidaDosAlvosMarcados(); // mod/mesa/055
+  redesenhaDescanso(); // a vida de quem descansou chega depois da resposta (174)
   desenhaGuiaDaMesa();
   andAuto();
   if (iniciativaLigada() && !MAPA.iniAg) {

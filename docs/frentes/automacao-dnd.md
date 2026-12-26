@@ -366,3 +366,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Descanso do grupo (conta 4, 26/12):** `mod/mesa/174` (o que já existia no relógio, 120 e 903, veio para cá). O mestre escolhe curto ou longo e quem descansa (`rel.dados.desc.para`); as criaturas
   aliadas dele recuperam junto. O jogador termina o descanso na própria ficha, gastando dados de vida na janela, e responde com um objeto `sqok` (`dados.desc`), tipo que o banco já aceita; o
   mestre vê quem falta e pode avisar de novo (`desc.rv`). O pedido vale 24 h. Entradas: painel de combate parado, Extras e relógio. Teste: `testes/descanso_do_grupo.py`.
+- **Sessão inteira simulada (conta 4, 26/12):** `testes/sessao_inteira.py` joga uma noite com mestre e dois jogadores pelos botões (encontro, luta, reação, Bola de Fogo, fim, saque e descanso). Consertos
+  que saíram dela: o painel já aberto oferece começar a luta (164); "Monstros iguais agem na mesma vez" aparece no cartão do encontro (168, mesma regra `grp` dos ajustes; sem ela o ataque em grupo
+  não aparece); o guia da mesa nova sai da frente (118); alvo que cai ou some é desmarcado e o fim da luta limpa os alvos (`cuidaDosAlvosMarcados`, 055); aviso de reação com o nome da arma do monstro
+  (092); vida atualizada e aviso de 0 PV no descanso (174); inconsciente não vê botões de ataque (055 e 170).

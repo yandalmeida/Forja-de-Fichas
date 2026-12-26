@@ -1,0 +1,1 @@
+Simulação de uma sessão inteira (`testes/sessao_inteira.py`) e consertos: alvo morto desmarcado, começo da luta no painel aberto, iguais na mesma vez, arma certa no aviso de reação, vida no descanso. Sem mudança no banco.

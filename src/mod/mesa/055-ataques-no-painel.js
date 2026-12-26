@@ -138,9 +138,27 @@ function conjuraPeloPainel(indice) {
   act.cast({ dataset: { v: String(indice) } });
 }
 
+/* Alvo que some do mapa ou cai deixa de ser alvo, e o fim da luta limpa as marcas: antes, o próximo ataque ia para um morto.
+   Personagem caído continua marcado (é quem se cura), e também a criatura que já estava caída ao ser marcada. No Cyberpunk, 0 PV ainda luta. */
+const ALVOS_DE_PE = new Set();
+let haviaLuta = false;
+function cuidaDosAlvosMarcados() {
+  if (!SESSAO || !MAPA.toks.size) return;
+  const acabou = haviaLuta && !iniciativaLigada();
+  haviaLuta = iniciativaLigada();
+  const ficam = [...MAPA.alvos].filter(id => {
+    const token = MAPA.toks.get(id);
+    if (!token || acabou) return false;
+    if (token.membro || mesaEhCyberpunk(SESSAO)) return true;
+    if (!semVida(token)) ALVOS_DE_PE.add(id);
+    return !semVida(token) || !ALVOS_DE_PE.has(id);
+  });
+  ALVOS_DE_PE.forEach(id => !ficam.includes(id) && ALVOS_DE_PE.delete(id));
+  if (ficam.length !== MAPA.alvos.size) marcaAlvos(ficam);
+}
 function ataquesNoPainelHTML(token) {
   const ficha = token.membro === usuarioLogado.id ? minhaFicha() : null;
-  if (!ficha || ehCpr(ficha)) return '';
+  if (!ficha || ehCpr(ficha) || incapacitadoPor(token)) return '';
   const contas = calcula(ficha);
   const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(alvo => alvo && alvo.id !== token.id);
   const armas = (ficha.armas || []).map((arma, i) => (arma.ativa === false ? '' : ataqueNoPainelHTML(ficha, contas, arma, i, alvos))).join('');

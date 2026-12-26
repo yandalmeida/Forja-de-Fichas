@@ -258,6 +258,7 @@ async function poeEncontroNoMapa(linhas) {
     fileira += Math.max(1, token.tam);
     postas.push([linha.q, doLivro.nome]);
   }
+  if (postas.length) desenhaIniciativa(); // o painel já aberto passa a oferecer o começo da luta (168)
   return postas;
 }
 Object.assign(act, {

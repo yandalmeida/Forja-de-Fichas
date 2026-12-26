@@ -10,6 +10,10 @@ const botaoDeComecarHTML = () => {
     '</span>'
   );
 };
+/* a regra "Agrupar monstros iguais" dos ajustes, oferecida aqui porque é na hora de rolar a iniciativa que ela conta; só junta, também, quem pode atacar em grupo (171) */
+const iguaisJuntosHTML = () =>
+  `<label class="row" style="gap:8px;flex-wrap:nowrap;cursor:pointer;margin:0 0 8px"><input type="checkbox" data-a="cbopt" data-v="grp"${regraMarcada('grp') ? ' checked' : ''}` +
+  ` style="width:20px;min-height:20px;flex:none"> <span>Monstros iguais agem na mesma vez</span></label>`;
 /* cartão no painel de combate (iniciativaHTML, 040) */
 function encontroEscondidoHTML() {
   if (!SESSAO.souMestre || mesaEhCyberpunk(SESSAO)) return '';
@@ -18,11 +22,12 @@ function encontroEscondidoHTML() {
   if (!criaturas.length) return perigo && iniciativaAberta() ? `<div style="margin:8px 10px">${perigo}</div>` : '';
   const porNome = {};
   criaturas.forEach(t => (porNome[nomeDoGrupo(t)] = (porNome[nomeDoGrupo(t)] || 0) + 1));
+  const temIguais = Object.values(porNome).some(quantas => quantas > 1);
   const quais = Object.entries(porNome).map(([nome, quantas]) => (quantas > 1 ? quantas + ' × ' : '') + nome);
   return (
     `<div class="card" style="margin:8px 10px;padding:10px"><b>👥 Encontro escondido</b>` +
     `<p class="mute" style="font-size:13px;margin:4px 0 8px">${esc(quais.join(', '))}</p>` +
-    `${perigo ? `<div style="margin-bottom:8px">${perigo}</div>` : ''}${botaoDeComecarHTML()}</div>`
+    `${perigo ? `<div style="margin-bottom:8px">${perigo}</div>` : ''}${temIguais ? iguaisJuntosHTML() : ''}${botaoDeComecarHTML()}</div>`
   );
 }
 async function mostraEncontro(criaturas) {

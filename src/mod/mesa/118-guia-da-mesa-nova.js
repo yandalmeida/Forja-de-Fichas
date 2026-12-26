@@ -38,7 +38,7 @@ function passosDoGuia() {
   ];
 }
 function guiaDaMesaHTML() {
-  if (!guiaLigado()) return '';
+  if (!guiaLigado() || iniciativaAberta() || iniciativaLigada()) return ''; // a luta começou sem mapa: o guia não pode tapar as criaturas
   const passos = passosDoGuia();
   if (passos.every(passo => passo.feito)) return '';
   const proximo = passos.findIndex(passo => !passo.feito);
@@ -52,9 +52,9 @@ function guiaDaMesaHTML() {
       `<div><b>${passo.titulo}</b>${passo.feito ? '<span class="sr"> (feito)</span>' : `<small>${esc(passo.texto)}</small><div class="gub">${botoes}</div>`}</div></li>`
     );
   });
-  // com a imagem no lugar, o guia sai do meio para não tapar o mapa
+  // com a imagem ou as criaturas no lugar, o guia sai do meio para não tapar o mapa
   return (
-    `<section class="guia${MAPA.img ? ' canto' : ''}" aria-label="Preparar a mesa"><div class="gut"><b>Preparar a mesa</b>` +
+    `<section class="guia${MAPA.img || temCriatura() ? ' canto' : ''}" aria-label="Preparar a mesa"><div class="gut"><b>Preparar a mesa</b>` +
     `<button class="x" data-a="mpguiafecha" aria-label="Fechar o guia" title="Fechar o guia">×</button></div><ol>${linhas.join('')}</ol></section>`
   );
 }
