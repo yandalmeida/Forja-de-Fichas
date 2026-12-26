@@ -116,3 +116,24 @@ function corcelFichaHTML(ficha) {
           `</div>`;
   return `<h3>♞ Ficha do corcel</h3>${tipos}${fichaDoMonstroHTML(corcelMonstro(ficha, nivel, ficha.corcelTipo || 'cel'))}`;
 }
+
+/* a ficha de uma montaria da aba Combate: o corcel (com a troca de tipo) ou a criatura do bestiário da montaria comprada */
+async function abreFichaDaMontaria(ficha, id) {
+  if (id === 'corcel') return abreJanela(corcelFichaHTML(ficha));
+  if (!MONTARIAS_DA_LOJA[id]) return;
+  await dadosCarrega();
+  const monstro = monstroDoSrd(MONTARIAS_DA_LOJA[id]);
+  if (monstro) abreJanela(`<h3>♞ ${esc((ficha.itens || []).find(i => i.k === id)?.n || monstro.nome)}</h3>${fichaDoMonstroHTML(monstro)}`);
+}
+/* dano (sinal -1) ou cura (+1) com o valor do campo da linha; guarda só o dano sofrido, sem passar dos PV máximos */
+function mudaPvDaMontaria(id, sinal) {
+  const campo = document.getElementById('montq-' + id),
+    valor = Math.max(0, Math.floor(+(campo && campo.value) || 0));
+  if (!valor) return;
+  const montaria = montariasDaFicha(fichaAberta()).find(m => m.id === id);
+  if (!montaria || !montaria.max) return;
+  mudaFicha(ficha => {
+    const guardado = ((ficha.montarias = ficha.montarias || {})[id] = ficha.montarias[id] || {});
+    guardado.dano = Math.min(montaria.max, Math.max(0, (+guardado.dano || 0) - sinal * valor));
+  });
+}

@@ -488,6 +488,7 @@ Object.assign(act, {
       ashlaNaFicha(ficha, 0); // mod/ficha/225
       delete ficha.armaMagica; // Arma Mágica (40-ficha/196)
       delete ficha.pocoes; // poções de 1 hora (40-ficha/197)
+      delete ficha.montarias; // as montarias voltam com PV cheios e a ação bônus do corcel (40-ficha/194)
       ficha.pv.atual = calcula(ficha).pv;
       ficha.pv.temp = 0;
       ficha.slots = {};
@@ -1030,6 +1031,23 @@ Object.assign(act, {
       label: 'Defesa ativa · CD ' + cd,
       total: t,
       det: 'd20 (' + d + ') + CA ' + contas.ca + ' · ' + (d === 1 ? 'acerto crítico!' : t >= cd ? 'evitou o ataque' : 'foi atingido')
+    });
+  },
+  /* montarias da ficha (40-ficha/194, mod/ficha/197): ficha, dano, cura e a ação bônus do corcel */
+  montficha(botao) {
+    const ficha = fichaAberta();
+    if (ficha) abreFichaDaMontaria(ficha, botao.dataset.m);
+  },
+  montdano(botao) {
+    mudaPvDaMontaria(botao.dataset.m, -1);
+  },
+  montcura(botao) {
+    mudaPvDaMontaria(botao.dataset.m, 1);
+  },
+  montacao() {
+    mudaFicha(ficha => {
+      const corcel = ((ficha.montarias = ficha.montarias || {}).corcel = ficha.montarias.corcel || {});
+      corcel.uso = !corcel.uso;
     });
   },
   /* a ficha do corcel do paladino (40-ficha/194 e mod/ficha/197) */

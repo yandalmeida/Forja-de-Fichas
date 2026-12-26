@@ -388,3 +388,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   essa ficha em `dados.mon` (`corcelCria`, mod/mesa/050) e o círculo fica em `ficha.corcelLv`. Na aba Combate, o cartão Montaria (`montariaHTML`,
   40-ficha/194, onde agora mora `TIPOS_DE_CORCEL`) mostra o corcel e abre a ficha (`act.corcelficha`), com a troca de tipo (`act.corcelescolhe`).
   O Sentido Divino não lista o próprio corcel. Teste: `testes/montaria.py`.
+- Montarias (26/12, conta 2): o cartão da aba Combate virou "Montarias" (`montariasDaFicha`, 40-ficha/194): o corcel e as montarias compradas na
+  loja (`MONTARIAS_DA_LOJA`: item → criatura do SRD, como `srd_cavalo_guerra` → `srd_warhorse`). Cada linha tem PV (o dano fica em
+  `ficha.montarias[id].dano`), Dano/Cura, a ação bônus do corcel (`ficha.montarias.corcel.uso`) e "Ver a ficha" (`abreFichaDaMontaria`,
+  mod/ficha/197). O descanso longo apaga `ficha.montarias`; chamar o corcel de novo zera o dano dele.

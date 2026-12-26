@@ -399,10 +399,10 @@ async function corcelCria(ficha, nivel, tipo) {
   }
   // a ficha completa do corcel (mod/ficha/197): quem clica no token vê CA, atributos, Investida e a ação bônus do tipo
   if (typeof corcelMonstro === 'function') ex.mon = corcelMonstro(ficha, nivel, tipo);
-  if (+ficha.corcelLv !== nivel)
-    mudaFicha(g => {
-      g.corcelLv = nivel; // o cartão Montaria da ficha mostra o corcel do círculo usado
-    });
+  mudaFicha(g => {
+    g.corcelLv = nivel; // o cartão Montaria da ficha mostra o corcel do círculo usado
+    if (g.montarias) delete g.montarias.corcel; // chamado de novo, o corcel volta inteiro
+  });
   const nome = 'Corcel ' + (v14 ? '' : TIPOS_DE_CORCEL[tipo][0] + ' ') + 'de ' + (ficha.nome || 'Paladino'),
     dd = { hp: pv, max: pv, ca, pub: true, corcelDe: ficha.id, desl: 18, ...ex },
     x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((1 + (+eu.tam || 1)) / 2) * celula)),

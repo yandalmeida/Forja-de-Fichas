@@ -1,0 +1,8 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Montarias com ficha",
+ "novo": [
+  "Montarias compradas na loja (cavalo, pônei, camelo, mula, mastim, elefante) aparecem no cartão Montarias da aba Combate, com a ficha da criatura.",
+  "O cartão guarda os PV de cada montaria (com Dano e Cura) e se a ação bônus do corcel já foi usada; o descanso longo devolve tudo."
+ ]
+}
