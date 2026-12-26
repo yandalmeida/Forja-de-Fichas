@@ -282,7 +282,9 @@ async function gravaColunasDoToken(id, cols) {
   marcaGravacao(id, 'c', cols, true);
   const agora = () => Object.fromEntries(ks.map(k => [k, gravacoesDe(id).c[k].v]));
   try {
-    return await insisteNaRede(() => SUPABASE.from('sessao_tokens').update(agora()).eq('id', id));
+    const resposta = await insisteNaRede(() => SUPABASE.from('sessao_tokens').update(agora()).eq('id', id));
+    if (cols.oculto && !(resposta && resposta.error)) mandaParaMesa('tkoc', { id });
+    return resposta;
   } finally {
     gravacaoSolta(id, 'c', ks);
   }

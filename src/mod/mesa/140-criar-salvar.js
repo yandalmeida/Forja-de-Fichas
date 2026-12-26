@@ -367,7 +367,8 @@ function mapaTokenJanelaHTML() {
     `<span class="mute" id="tk-fs" style="font-size:13px"></span></div>\n ` +
     (souMestre
       ? `<label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0">` +
-        `<input type="checkbox" id="tk-o" style="width:20px;min-height:20px"> Ocultar dos jogadores (só você vê)</label>`
+        `<input type="checkbox" id="tk-o" style="width:20px;min-height:20px"> Ocultar dos jogadores (só você vê)</label>` +
+        `<p class="mute" style="font-size:12px;margin:2px 0 0 28px">Se um jogador puder sentir a criatura, você recebe um aviso e decide.</p>`
       : '') +
     `<div class="mini" style="margin-top:8px"><div><label for="tk-pv">PV (opcional)</label>` +
     `<input id="tk-pv" type="number" inputmode="numeric" min="1"></div>` +

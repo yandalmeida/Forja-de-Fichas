@@ -321,8 +321,8 @@ Object.assign(act, {
       label: '✦ Sentido Divino',
       total: achados.length ? String(achados.length) : 'nada',
       det:
-        (achados.length ? achados.map(linha).join(' · ') : 'Nenhum celestial, corruptor ou morto-vivo a até 18 m.') +
-        `<br><span class="mute">${esc(txt)} Quem você sente e não vê fica com uma marca no mapa enquanto o sentido durar.</span>`,
+        (achados.length ? achados.map(linha).join(' · ') : 'Nenhum celestial, corruptor ou morto-vivo a até 18 m, por enquanto.') +
+        `<br><span class="mute">${esc(txt)} Quem você sente e não vê fica com uma marca no mapa enquanto o sentido durar. Se houver alguém que o mestre escondeu, ele é avisado.</span>`,
       mudo: true
     });
   },

@@ -242,6 +242,13 @@ const SINAIS_DA_MESA = {
       desenhaObjetos();
     }
   },
+  /* o mestre ocultou: o banco não avisa quem deixou de poder ver, e a tela do jogador guardaria a criatura até a próxima conferência */
+  tkoc: p => {
+    if (!p || !p.id || SESSAO.souMestre) return;
+    MAPA.toks.delete(p.id);
+    if (MAPA.alvos.has(p.id)) marcaAlvos([...MAPA.alvos].filter(id => id !== p.id));
+    desenhaMapaTokens();
+  },
   /* objeto do mapa saiu */
   objdel: p => {
     if (p && p.id) {

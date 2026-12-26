@@ -94,7 +94,7 @@ function presencaSentida(quem, alvo) {
   const marcado = efeitosDoToken(alvo).find(efeito => efeito.loc && efeito.src === quem.id && !(metros > +efeito.loc.m));
   if (marcado) return { n: marcado.n, tipo: '' };
   const ativo = efeitosDoToken(quem).find(efeito => efeito.sn && sentidoAlcanca(quem, alvo, efeito.sn));
-  if (ativo) return { n: ativo.n, tipo: ativo.sn.tipo ? tipoDaCriatura(alvo).split(' (')[0] : '' };
+  if (ativo) return { n: ativo.n, ef: ativo.id, tipo: ativo.sn.tipo ? tipoDaCriatura(alvo).split(' (')[0] : '' };
   const { chao, sabe, sabeEscondido, precisaVer } = sentidosDoToken(quem);
   if (chao && metros <= chao + 0.01 && !alturaDe(quem) && !alturaDe(alvo)) return { n: 'Sentido sísmico', tipo: '' };
   const condicoes = condicoesDe(quem);

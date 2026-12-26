@@ -319,6 +319,8 @@ async function esconde(token) {
 /* ---- vantagem e desvantagem pelas condições ---- */
 /* distância entre as bordas dos tokens; 1 = adjacentes */
 const veInvisivel = (a, b) => {
+  // 2014: esconder-se não é ficar invisível, então enxergar o invisível não acha quem está escondido (em 2024, acha)
+  if (estaEscondido(b) && regraDe(a) === '2014') return false;
   const v = visaoDoInvisivel(a);
   if (v && (!+v.r || metrosEntre(a, b) <= +v.r + 0.01)) return true;
   if (efeitosDoToken(a).some(e => e.vo)) return true;

@@ -107,3 +107,12 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - `#mapaSinais` é a camada do ping e dos números que sobem; `#mapaFx` é só a tela dos efeitos de magia (os dois tinham o mesmo nome e nada aparecia).
 - Falta: Localizar Criatura e Sentir a Força (só a direção), percepção às cegas dada por talentos e por habilidades que se ligam (fúria do SW5e, Tremor psiônico).
 - Teste: `testes/sentir_sem_ver.py`.
+
+## Criatura oculta e os sentidos (feito, pedido do dono em 26/12)
+- "Ocultar dos jogadores" não é regra do jogo: o banco nem entrega o token a eles, então nenhum sentido do jogador o acha. Quem confere é o aparelho do mestre:
+  `mod/mesa/226-ocultos-e-sentidos.js` (`ocultosSentidos`, `sentidoQueAcha`) mostra um cartão só para ele em `#mpSvBox`, com ou sem iniciativa.
+  - **Deixar sentir / Deixar ver** (`ocultosente`): tira o `oculto` e põe a condição Invisível. O efeito se chama "Escondido" quando só sentem, "Fora de vista" quando veriam.
+  - **Não contar** (`ocultocala`): guarda a chave do uso em `dados.calado`; usar o sentido de novo pergunta de novo.
+- Ocultar com a mesa aberta avisa os outros na hora (`tkoc`). Antes a tela do jogador ficava com uma cópia velha, e o Sentido Divino falava de quem já não estava lá.
+- Escondido × Ver o Invisível (`veInvisivel`): em 2024 acha, em 2014 não.
+- Teste: `testes/ocultos_e_sentidos.py`.

@@ -793,6 +793,7 @@ function desenhaMapaTokens() {
     if (!vivos.has(el.dataset.tok)) el.remove();
   });
   desenhaPresencas(box, cel); // quem eu sinto e não vejo (225)
+  confereOcultos(); // quem os jogadores sentiriam (226)
   desenhaPainelDoToken();
   montariaVigia();
   acompanhaChegada();
@@ -1262,7 +1263,7 @@ function desenhaPainelDoToken() {
           ` title="Guardar este token pronto para usar em outras sessões">⭐ Biblioteca</button>`
         : '') +
       (souMestre
-        ? `<button class="btn sm ghost" data-a="mpocul" data-v="${esc(token.id)}">` +
+        ? `<button class="btn sm ghost" data-a="mpocul" data-v="${esc(token.id)}" title="Oculto não existe para os jogadores, nem para os sentidos deles. Para quem está ali sem ser visto, use a condição Invisível">` +
           (token.oculto ? '👁 Mostrar aos jogadores' : '🙈 Ocultar dos jogadores') +
           `</button>`
         : '') +

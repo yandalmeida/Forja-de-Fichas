@@ -69,7 +69,7 @@ with sync_playwright() as p:
         t0=E(g,f"(()=>{{const t=MAPA.toks.get('{tk}');return[t.x,t.y,t.tam]}})()")
         E(g,f"MAPA.iniAb=false;desenhaIniciativa();MAPA.selAb=true;MAPA.sel='{tk}';MAPA.selH='';desenhaMapaTokens()");g.wait_for_timeout(200)
         g.evaluate("()=>document.querySelectorAll('#mapaSel details').forEach(d=>d.open=true)")
-        se=g.locator(f'[data-mptam={tk}]');ok(q+': tem o controle de tamanho',se.count()==1,g.locator('#mapaSel').inner_text()[:300]);se.scroll_into_view_if_needed()
+        se=g.locator(f'[data-mptam={tk}]');ok(q+': tem o controle de tamanho',se.count()==1,g.locator('#mapaSel').inner_text()[:300]);g.evaluate("s=>document.querySelector(s).scrollIntoView({block:'nearest'})",f'[data-mptam={tk}]')  # sem esperar parado: a lista de membros redesenha o painel no meio
         ok(q+': campo livre comeca escondido',not g.locator('#mapaSel .tamx').is_visible());se.select_option(label='Personalizado…');g.wait_for_timeout(300)
         ok(q+': Personalizado abre o campo',g.locator('#mapaSel .tamx').is_visible())
         n=g.locator('#mapaSel .tamx input[type=number]');n.fill('2.7');g.wait_for_timeout(100);larg=lambda:E(g,f"parseFloat(document.querySelector('#mapaToks [data-tok={tk}]').style.width)/tamanhoDaCelula()")

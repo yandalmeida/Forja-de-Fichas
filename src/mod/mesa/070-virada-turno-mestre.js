@@ -1080,12 +1080,13 @@ const resistenciasLendarias = token => {
   return x ? Math.max(0, usosDoMonstro(x).dia - (+usosDoToken(token).rl || 0)) : 0;
 };
 const combateExtraHTML = () =>
-  SESSAO && iniciativaLigada()
+  avisoDeOcultosHTML() + // quem os jogadores sentiriam (226)
+  (SESSAO && iniciativaLigada()
     ? oportunidadeVivas()
         .filter(o => !$(`#oam [data-v="${CSS.escape(o.id)}"]`))
         .map(o => oportunidadeCard(o))
         .join('') + leHTML()
-    : '';
+    : '');
 
 /* falhou de novo na salvaguarda repetida: a condição piora. rep.falhaRep: continua podendo repetir · rep.falhaDur: rodadas que dura */
 function segundaFalha(efeito, condicao, token) {
