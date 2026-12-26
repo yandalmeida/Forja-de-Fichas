@@ -1,0 +1,16 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Encontro pronto",
+ "novo": [
+  "Encontro pronto: escolha a dificuldade e o jeito (chefe e capangas, líder e bando, bando ou uma criatura só) e o site monta o combate para o nível do grupo. Está em Montar encontro, no mapa.",
+  "No encontro, a coroa transforma qualquer criatura em chefe, com fases e ações lendárias.",
+  "Tabelas da Oficina podem levar criaturas: quando o mestre rola e o resultado sai, elas entram no mapa, escondidas. Também dá para a tabela sortear um encontro pronto."
+ ],
+ "melhor": [
+  "O editor de tabelas mostra a chance de cada resultado e o que ele põe no mapa."
+ ],
+ "corrigido": [
+  "Chefe colocado no mapa pelo Montar encontro perdia as fases.",
+  "Avisos da mesa mostravam códigos estranhos no lugar de apóstrofos."
+ ]
+}
