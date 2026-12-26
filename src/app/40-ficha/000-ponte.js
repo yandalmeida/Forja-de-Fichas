@@ -347,6 +347,15 @@ function abateAvisa(...a) {
 function abateRecebe(...a) {
   return fichaChama('abateRecebe', a);
 }
+function masmorraAlcanceGuess(...a) {
+  return fichaChama('masmorraAlcanceGuess', a);
+}
+function areaDaDefesa(...a) {
+  return fichaChama('areaDaDefesa', a);
+}
+function efeitoTemX(...a) {
+  return fichaChama('efeitoTemX', a);
+}
 function areaDaMagia(...a) {
   return fichaChama('areaDaMagia', a);
 }
@@ -416,4 +425,4 @@ function golpeDeWarcraftAplica(...a) {
 function aoLigarDanoDosLivros(...a) {
   return fichaChama('aoLigarDanoDosLivros', a);
 }
-/* exported golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+/* exported masmorraAlcanceGuess, areaDaDefesa, efeitoTemX, golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

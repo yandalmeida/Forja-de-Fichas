@@ -50,6 +50,11 @@ conta: mesas, amigos, mensagens, sugestões). Escolhendo um sistema, o site inte
   - raça, classe, subclasse, antecedente e talento: `src/mod/ingles/010-nomes-em-ingles.js`; característica, traço e condição: `030-caracteristicas.js`;
   - magia: `MAGIA_EM_INGLES` (`40-ficha/160-magias.js`); item: `ferramentas/equipamento/`; monstro: campo `en`. Detalhes: `docs/frentes/busca-ingles.md`.
   - Confira buscando pelo nome em inglês no Tomo e na ficha, e ponha um caso em `testes/busca_ingles.py`.
+- **Toda criação funciona no combate automático.** Vale para tudo o que se cria no site (monstro, chefe, covil, magia, arma, item, espécie, e o que vier) e para
+  todo conteúdo novo dos livros. O que o combate usa é campo de escolha, nunca texto livre: tipo de dano (`opcoesDeTipoDeDano`), alcance e área em metros (`arF`,
+  `arM`, `arW`, para a mira abrir no mapa), salvaguarda e CD, condição, duração, usos. Texto livre só descreve.
+  - O editor mostra o que o combate entendeu ("No combate: ...") e não deixa salvar pela metade. Efeito que ainda não dá para automatizar aparece como "Só texto".
+  - Campo novo: entra no texto que o combate lê (`mod/oficina/081`) e ganha um caso em `testes/criacao_automatica.py`, que confere todos os campos e editores.
 - `config.js` tem só chaves públicas do Supabase (a proteção é a RLS).
 - `banco/`: `estrutura.sql` é a referência; os outros são migrações datadas, cada uma com um `testes/banco_*.mjs`.
   Tipo novo de objeto que o jogador grava entra na migração **e** no `OBJ_JOG` de `testes/banco_falso.js`.

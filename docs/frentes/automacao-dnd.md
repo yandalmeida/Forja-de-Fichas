@@ -328,3 +328,10 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   Contramágica; `monstroMagiaVai` resolve com as tabelas dos jogadores. `dados.concMag` = em que magia o monstro se concentra (nova apaga efeitos e áreas da antiga; Esquentar Metal vira "↻
   usar de novo"). `COMBATE.repeteMagia` = raios ou vezes que faltam. `MAGIAS_COM_OUTRO_NOME` (20-mesa/090): nome da ficha de monstro → nome do catálogo.
   À mão: invocações e Animar Mortos, o dano extra do Dissipar da Revoada Azul, prazos diferentes dos da magia (o encanto de 24 h do vampiro). Teste: `testes/magias_dos_monstros.py`.
+- **Criação que funciona no combate (conta 4, 26/12):** regra nova no CLAUDE.md. `mod/oficina/081` transforma os campos de escolha de uma ação (`acao.k`: atk, sv, mg, ata, aura, zona, tx) no
+  texto regrado que a mesa já lê (161, 162, 163): um leitor só para bestiário e Oficina. `monstroPronto` roda ao salvar; `leituraDoCombate` = linha "No combate:" de cada cartão;
+  `faltaNoMonstro` barra o que está pela metade. Ação de livro (sem `k`) fica como texto, com o botão "Trocar o texto por campos" (`textoViraCampos`). Telas em `082`; magia em `095`
+  (alcance, área, tempo, duração; grava `ar`). Listas novas: `monstro.mags` (vira a ação Conjuração, `conj: 1`) e `monstro.cov` (vira `covil`).
+  Na mesa: `areaDaAcao` (161), `soInimigos` na área, `resolveAcaoDeCovil` (160: salvaguarda, área, escuridão e terreno difícil). Os 8 temas de chefe foram refeitos por campos.
+  Corrigido: "Também causa X de dano" (158 ataques do bestiário) não somava no acerto (`danosExtrasDoTexto`, 50-oficina/080).
+  À mão: Reposicionar e Reforços do chefe; reações com gatilho; arma com tipo "outro". Teste: `testes/criacao_automatica.py`.

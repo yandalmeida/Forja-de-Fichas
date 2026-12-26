@@ -141,6 +141,29 @@ const leAcoesDeCovil = texto =>
       const i = linha.indexOf(':');
       return i > 0 && i < 60 ? { n: linha.slice(0, i).trim(), t: linha.slice(i + 1).trim() } : { n: linha.slice(0, 60), t: linha.slice(60) };
     });
+/* Ação de covil na mesa: a salvaguarda, o dano, a condição e a área saem do texto, como nas ações do monstro.
+   "Terreno Difícil" e "Escuridão" com uma área viram zona no mapa, que sai quando o covil age de novo. true = o app já resolveu */
+function resolveAcaoDeCovil({ n, t }) {
+  apagaObjetos(
+    zonas()
+      .filter(({ dados }) => dados.z.covil)
+      .map(objeto => objeto.id)
+  );
+  const pedida = /[Ss]alvaguarda de (Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma):? CD (\d+)/.exec(t);
+  if (pedida) {
+    const dano = danoDoTexto(t) || { expr: '', tipo: '' };
+    const acao = { n, t, atk: '', sv: ATRIBUTO_NO_TEXTO[pedida[1]], cd: +pedida[2], dano: dano.expr, td: dano.tipo };
+    monstrosMostrados.covil = { ...monstroVazio(), id: 'covil', nome: 'Covil', ac: [acao] };
+    act.monsv_({ dataset: { id: 'covil', g: 'ac', i: '0' } });
+    return true;
+  }
+  const escurece = /Escuridão|Obscurecid/.test(t);
+  const area = (escurece || /Terreno Difícil/.test(t)) && areaDe(t, '');
+  if (!area) return false;
+  // rest 2: se o covil não agir na rodada seguinte, a zona acaba sozinha
+  const zona = { n: (escurece ? 'Escuridão · ' : '') + n, src: null, anc: null, tr: [], covil: 1, rest: 2, q: 'ini', ...(escurece ? {} : { dif: 1 }) };
+  return comecaArea({ ...area, em: 0, nome: 'Covil · ' + n, z: zona, livre: 1 });
+}
 async function poeCovilNaIniciativa(lista) {
   const covil = objetoDoCovil();
   if (await gravaObjeto({ id: 'cov-' + SESSAO.id, tipo: 'cov', oculto: true, dados: { ...((covil || {}).dados || {}), L: lista } }))

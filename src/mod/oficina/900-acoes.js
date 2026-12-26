@@ -121,9 +121,19 @@ Object.assign(act, {
       criacaoAberta[chave] = criacaoAberta[chave] || [];
       criacaoAberta[chave].push(
         chave === 'tr'
-          ? { n: '', t: '' }
-          : { n: '', atk: chave === 're' || chave === 'le' ? '' : 'auto', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
+          ? { n: '', k: 'tx', t: '' }
+          : chave === 'ac' || chave === 'bo'
+            ? { n: '', k: 'atk', atk: 'auto', a: 'for', al: '', alT: 'cac', alN: '1,5', dano: '', td: '', cd: '', sv: '', t: '' }
+            : { n: '', k: 'tx', atk: '', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
       );
+      desenhaEditorDeCriacao();
+      return;
+    }
+    if (chave === 'mags' || chave === 'cov') {
+      criacaoAberta[chave] = [
+        ...(criacaoAberta[chave] || []),
+        chave === 'mags' ? { n: '', u: '', lv: '' } : { n: '', k: 'sv', sv: 'des', cd: '15', met: 'metade', a: 'for' }
+      ];
       desenhaEditorDeCriacao();
       return;
     }
@@ -161,6 +171,9 @@ Object.assign(act, {
       }
     }
     if (criacao.tipo === 'mon') {
+      const problemas = faltaNoMonstro(criacao); // mod/oficina/081: nada fica pela metade no combate
+      if (problemas.length) return err('Para funcionar no combate automático, ' + problemas.slice(0, 4).join(' · ') + '.');
+      Object.assign(criacao, monstroPronto(criacao));
       for (const g of GRUPOS_DE_MONSTRO) {
         for (const t of criacao[g[0]] || []) {
           const d = danoDoMonstro(criacao, t);
@@ -190,6 +203,9 @@ Object.assign(act, {
       }
     }
     if (criacao.tipo === 'mag') {
+      const falta = faltaNaMagia(criacao); // mod/oficina/095
+      if (falta.length) return err('Para funcionar no combate automático, falta ' + comVirgulas(falta) + '.');
+      Object.assign(criacao, magiaPronta(criacao));
       const o = MAGIAS_DND.porNome[criacao.nome.trim().toLowerCase()];
       if (o && !(o.pk === 'hb' && CRIACOES[criacao.id] && CRIACOES[criacao.id].nome.trim().toLowerCase() === criacao.nome.trim().toLowerCase()))
         return err('Já existe uma magia com esse nome.');

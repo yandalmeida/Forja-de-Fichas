@@ -88,13 +88,14 @@ function monstroVazio() {
     nd: '1',
     ini: '',
     tr: [],
-    ac: [{ n: '', atk: 'auto', a: 'for', al: '1,5 m', dano: '', td: '', t: '' }],
+    ac: [{ n: '', k: 'atk', atk: 'auto', a: 'for', al: '1,5 m', alT: 'cac', alN: '1,5', dano: '', td: '', t: '' }],
     bo: [],
     re: [],
     le: [],
     leN: 3,
     fases: [], // chefes (50-oficina/085)
     covil: '',
+    // `cov` e `mags` (covil e magias em campos, mod/oficina/081) só existem em quem passou pelo editor
     r: ''
   };
 }
@@ -220,13 +221,22 @@ function partesDoAtaqueTexto(x) {
   });
   return o;
 }
+/* "Também causa 17 (5d6) de dano de Veneno.": o segundo dano de um ataque, que soma no acerto. Com condição ("se...") fica com o mestre */
+function danosExtrasDoTexto(acao) {
+  const frases = String(acao.t || '').match(/Também causa (?:\d+(?: \([^)]*\))? de dano (?:de )?[A-Za-zÀ-ú]+(?: (?:e|mais) )?)+(?=[.,])(?! se )/g) || [];
+  return frases.flatMap(frase =>
+    [...frase.matchAll(/(\d+)(?: \(([^)]*)\))? de dano (?:de )?([A-Za-zÀ-ú]+)/g)]
+      .map(([, media, dados, tipo]) => [String(dados || media).replace(/\s+/g, ''), tiposDe(tipo)[0]])
+      .filter(([, tipo]) => tipo)
+  );
+}
 function monstroPartes(h, x) {
   const P = partesDoAtaqueTexto(x),
     d = danoDoMonstro(h, x);
   if (!String(x.dano || '').trim()) return P;
   const base = partesDoDano(d, x.td),
     ja = base.flatMap(p => tiposDe(p[1]));
-  return [...base, ...P.slice(1).filter(p => !ja.includes(p[1]))];
+  return [...base, ...P.slice(1).filter(p => !ja.includes(p[1])), ...danosExtrasDoTexto(x)];
 }
 function danoDoMonstro(criacao, x) {
   const d = String(x.dano || '').trim();
@@ -298,7 +308,7 @@ function fichaDoMonstroHTML(criacao) {
                 `<button class="chip" data-a="monatk" data-id="${esc(criacao.id)}" data-g="${grupo}"` +
                 ` data-i="${i}">${comSinal(at)} para acertar</button> `
               : '') +
-            (acao.cd && acao.sv
+            (acao.cd && acao.sv && acao.k !== 'atk' // no ataque, a salvaguarda é pedida sozinha ao acertar
               ? `<button class="chip" data-a="monsv" data-id="${esc(criacao.id)}" data-g="${grupo}" data-i="${i}"` +
                 ` title="Pede a salvaguarda aos alvos marcados no mapa">🛡 ${NOME_DO_ATRIBUTO[acao.sv]} CD ${esc(acao.cd)}</button> `
               : '') +

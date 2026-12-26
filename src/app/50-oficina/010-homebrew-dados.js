@@ -126,6 +126,7 @@ function registraMagiaCriada(criacao, nm) {
     dado: criacao.dado || '',
     tipo: criacao.tipo2 || '',
     up: criacao.up || '',
+    ...(criacao.ar ? { ar: criacao.ar } : {}),
     res: criacao.r || '',
     ef: criacao.ef || null,
     pk: pacoteDaCriacao(criacao)

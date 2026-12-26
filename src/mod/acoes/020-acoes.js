@@ -212,7 +212,7 @@ Object.assign(act, {
       : SESSAO
         ? condicoesNaSalvaguarda(acao, (tokenDoMonstro(monstro.id) || {}).id) // mod/mesa/161
         : {};
-    const ar = areaMarcaSozinha() ? areaDe(acao.t, acao.n) : null;
+    const ar = areaMarcaSozinha() ? areaDaAcao(acao) : null; // mod/mesa/161
     if (
       ar &&
       SESSAO &&
@@ -226,6 +226,7 @@ Object.assign(act, {
         tok: String(monstro.id || '').startsWith('tk_') ? String(monstro.id).slice(3) : null,
         ...continuo,
         inst: true,
+        soInimigos: acao.quem === 'inimigos',
         estorna: () => devolveUsoDoMonstro(volta)
       })
     )

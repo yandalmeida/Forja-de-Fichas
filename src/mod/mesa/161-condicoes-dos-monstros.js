@@ -185,6 +185,11 @@ function condicoesNoAtaque(acao, src) {
     ...(aviso.length ? { avisoNoAcerto: () => avisaOQueConferir(acao, aviso) } : {})
   };
 }
+/* a área da ação: os campos da Oficina (arF, arM, arW) ou, no texto de livro, o que está escrito */
+function areaDaAcao(acao) {
+  if (acao.k && acao.k !== 'tx') return areaDaDefesa({ f: acao.arF, m: numeroDoAlcance(acao.arM || '0'), w: numeroDoAlcance(acao.arW || '0') });
+  return areaDe(acao.t, acao.n);
+}
 /* para o pedido de salvaguarda ou a área (monsv_, mod/acoes) */
 function condicoesNaSalvaguarda(acao, src) {
   if (!SESSAO || acao.contE) return {};

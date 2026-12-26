@@ -1,48 +1,4 @@
 const TAMANHOS_DE_MONSTRO = ['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso'];
-/* um traço, ação ou reação: nome, ataque, dano e o texto */
-function tracoDoMonstroHTML(grupo, acao, i, ata, monstro) {
-  return (
-    `<div class="card" style="padding:10px;display:grid;gap:8px">` +
-    `<div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
-    `<input data-hbl="${grupo}.${i}.n" value="${esc(acao.n)}" placeholder="Nome (ex.: ` +
-    (grupo === 'tr' ? 'Faro Aguçado' : grupo === 're' ? 'Aparar' : 'Mordida') +
-    `)" aria-label="Nome">` +
-    `<button class="x" data-a="hbrm" data-k="${grupo}" data-v="${i}" aria-label="Remover">×</button></div>\n  ` +
-    (ata
-      ? `<div class="mini"><div><label>Ataque</label><select data-hbl="${grupo}.${i}.atk">` +
-        [
-          ['', 'Sem rolagem de ataque'],
-          ['auto', 'Automático (mod + prof.)'],
-          ['fixo', 'Bônus fixo']
-        ]
-          .map(
-            ([k, nn]) =>
-              `<option value="${k}"` +
-              ((k === 'fixo' ? acao.atk !== '' && acao.atk !== 'auto' && acao.atk != null : String(acao.atk ?? '') === k) ? ' selected' : '') +
-              `>${nn}</option>`
-          )
-          .join('') +
-        `</select></div>` +
-        (acao.atk !== '' && acao.atk !== 'auto' && acao.atk != null
-          ? `<div><label>Bônus</label><input type="number" data-hbl="${grupo}.${i}.atk" value="${esc(acao.atk === 'fixo' ? '' : acao.atk)}"></div>`
-          : '') +
-        `<div><label>Atributo</label><select data-hbl="${grupo}.${i}.a">` +
-        ATRIBUTOS.map(a => `<option value="${a}"${(acao.a || 'for') === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
-        `</select></div><div><label>Alcance</label>` +
-        `<input data-hbl="${grupo}.${i}.al" value="${esc(acao.al || '')}" placeholder="1,5 m ou 24/96 m"></div>` +
-        `<div><label>Dano</label><input data-hbl="${grupo}.${i}.dano" value="${esc(acao.dano || '')}" placeholder="2d6+mod"></div>` +
-        `<div><label>Tipo de dano</label>` +
-        `<input data-hbl="${grupo}.${i}.td" value="${esc(acao.td || '')}" placeholder="cortante"></div>` +
-        `<div><label>CD de salvaguarda</label><input data-hbl="${grupo}.${i}.cd" value="${esc(acao.cd || '')}" placeholder="13"></div>` +
-        `<div><label>Salvaguarda de</label><select data-hbl="${grupo}.${i}.sv"><option value="">—</option>` +
-        ATRIBUTOS.map(a => `<option value="${a}"${acao.sv === a ? ' selected' : ''}>${SIGLA_DO_ATRIBUTO[a]}</option>`).join('') +
-        `</select></div></div>`
-      : '') +
-    `\n  ` +
-    `<textarea data-hbl="${grupo}.${i}.t" style="min-height:56px" placeholder="O que faz"` +
-    ` aria-label="Descrição">${esc(acao.t || '')}</textarea>${acaoDeChefeHTML(grupo, acao, i, monstro)}</div>`
-  );
-}
 /* os tipos do livro, ou "Outro" com o nome escrito à mão */
 function tipoDoMonstroHTML(h) {
   const out = h.tipoOutro || (h.tipoM && !MONSTRO_TIPOS.includes(h.tipoM));
@@ -55,6 +11,8 @@ function tipoDoMonstroHTML(h) {
   );
 }
 function monstroEditorHTML(monstro, inp, tog) {
+  preparaMonstroParaEditar(monstro); // mod/oficina/081
+  if (!window.mesaCarregada) carregaMesa().then(atualizaLeituras); // os leitores do combate moram na mesa
   const sl = (k, lab, L) =>
     `<div><label for="hb-${k}">${lab}</label><select id="hb-${k}" data-hb="${k}">` +
     L.map(v => `<option${String(monstro[k]) === v ? ' selected' : ''}>${v}</option>`).join('') +
@@ -119,18 +77,16 @@ function monstroEditorHTML(monstro, inp, tog) {
         : '') +
       `</label>` +
       (monstro[grupo] || [])
-        .map((t, i) => {
-          const ata = grupo !== 'tr';
-          return tracoDoMonstroHTML(grupo, t, i, ata, monstro);
-        })
+        .map((acao, i) => (acao.conj ? '' : acaoEditorHTML(grupo, acao, i, monstro))) // mod/oficina/082
         .join('') +
       `<button class="btn sm" data-a="hbadd" data-k="${grupo}">+ ${nomeDeUm}</button>`;
   });
   html +=
+    magiasDoMonstroHTML(monstro) +
     chefeEditorHTML(monstro) + // mod/oficina/085
     `<p class="mute" style="font-size:13px;margin:0">No dano, ` +
     `<b>mod</b> vira o modificador do atributo escolhido (ex.: 2d6+mod). O ataque automático soma esse modificador e o` +
     ` bônus de proficiência do ND.</p><div><label for="hb-r">Notas e história</label>` +
-    `<textarea id="hb-r" data-hb="r">${esc(monstro.r || '')}</textarea></div>`;
+    `<textarea id="hb-r" data-hb="r">${esc(monstro.r || '')}</textarea></div>${listaDeMagiasHTML()}`;
   return html;
 }

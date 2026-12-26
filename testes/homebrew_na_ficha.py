@@ -77,6 +77,8 @@ with sync_playwright() as p:
     pagina.locator('#modalroot [data-hb="nv"]').select_option('1')
     pagina.locator('#modalroot [data-hb="kind"]').select_option('ATQ')
     pagina.locator('#modalroot [data-hb="dado"]').fill('2d6')
+    pagina.locator('#modalroot [data-hb="tipo2"]').select_option('fogo')
+    pagina.locator('#modalroot [data-hb="alM"]').fill('18')
     pagina.locator('#modalroot .chips button:has-text("Mago")').first.click(); espera(300)
     pagina.locator('#modalroot [data-a="hbsave"]').click(); espera(700)
     ok('a magia criada na tela fica salva', E("!!MAGIAS_DND.porNome['raio do teste']"), janela()[-200:])

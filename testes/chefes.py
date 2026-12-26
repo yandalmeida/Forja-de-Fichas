@@ -146,7 +146,7 @@ with sync_playwright() as p:
     antes=img(G);E(G,"danoAplica('%s',9999,'','teste')"%b_);W(900);ok('ao virar a fase o token troca de imagem',img(G)==s_['fases'][0]['img']!=antes,img(G)[:40])
     W(1500);ok('e o jogador vê a mesma',img(P)==img(G),img(P)[:40])
     E(G,"danoAplica('%s',9999,'','teste')"%b_);W(900);ok('na outra fase, a arte pronta',img(G)==E(G,"imagemGenerica(tokenGenericoN('Demônio'))"))
-    t=tok(b_);ok('na última fase causa dano a mais e resiste ao tema',t['d']['fase']==2 and any(e.get('dm')=='+1d6' for e in t['d']['efs']) and 'Fogo' in t['d']['mon']['res'] and t['d']['hp']==s_['pv'],(t['d'].get('fase'),t['d'].get('efs'),t['d']['mon']['res']))
+    t=tok(b_);ok('na última fase causa dano a mais e resiste ao tema',t['d']['fase']==2 and any(e.get('dm')=='+1d6' for e in t['d']['efs']) and 'fogo' in t['d']['mon']['res'].lower() and t['d']['hp']==s_['pv'],(t['d'].get('fase'),t['d'].get('efs'),t['d']['mon']['res']))
     E(G,"act.chefecovil({dataset:{v:'%s'}})"%b_);W(900);ok('covil entra na iniciativa 20 com as três ações',J(G,"[objetoDoCovil().dados.L.length,entradasDaIniciativa().find(e=>e.id===idDoCovil()).dados.v]")==[3,20])
     ok('nenhum erro nas páginas',not errs,errs[:4]);b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas');sys.exit(1 if F[1] else 0)

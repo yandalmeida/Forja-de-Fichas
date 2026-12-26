@@ -121,6 +121,7 @@ function alvosDaArea(todos) {
     .filter(
       t =>
         andarDe(t) === AN_ &&
+        !(area.soInimigos && area.tok && MAPA.toks.get(area.tok) && !opostos(t, MAPA.toks.get(area.tok))) &&
         (SESSAO.souMestre || !t.oculto) &&
         !(pA && planoDe(t) !== pA) &&
         !((area.em || area.f === 'cone' || area.f === 'linha') && t.id === area.tok)

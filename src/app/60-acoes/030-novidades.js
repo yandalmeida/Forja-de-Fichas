@@ -426,11 +426,7 @@ const REGRAS_DOS_CAMPOS = [
     quando: campo => campo.dataset.hb !== undefined && criacaoAberta,
     muda(campo, commit) {
       criacaoAberta[campo.dataset.hb] = campo.value;
-      if (
-        commit &&
-        (criacaoAberta.tipo === 'mon' || criacaoAberta.tipo === 'bg') &&
-        (campo.tagName === 'SELECT' || ['pv', 'pvD', 'ini'].includes(campo.dataset.hb))
-      )
+      if (commit && ['mon', 'bg', 'mag'].includes(criacaoAberta.tipo) && (campo.tagName === 'SELECT' || ['pv', 'pvD', 'ini'].includes(campo.dataset.hb)))
         desenhaEditorDeCriacao();
     }
   },

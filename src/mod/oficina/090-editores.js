@@ -21,6 +21,8 @@ function armaNaturalHTML(criacao) {
     )
     .join('');
 }
+/* nomes do catálogo, para completar enquanto digita */
+const listaDeMagiasHTML = () => `<datalist id="hb-maglist">${MAGIAS_DND.lista.map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>`;
 function magiaDaEspecieHTML(magia, i) {
   return (
     `<div class="card" style="padding:10px">` +
@@ -147,12 +149,7 @@ function especieEditHTML(criacao, inp, tog) {
     (ehCriacaoSw(criacao) ? 'Poderes da espécie' : 'Magias da espécie') +
     `</label>` +
     (criacao.emag || []).map((t, i) => magiaDaEspecieHTML(t, i)).join('') +
-    `\n <datalist id="hb-maglist">` +
-    MAGIAS_DND.lista
-      .slice(0, 600)
-      .map(x => `<option value="${esc(x.n)}">`)
-      .join('') +
-    `</datalist>\n <button class="btn sm" data-a="hbadd" data-k="emag">+ Magia</button>\n ` +
+    `\n ${listaDeMagiasHTML()}\n <button class="btn sm" data-a="hbadd" data-k="emag">+ Magia</button>\n ` +
     `<label>Recursos com usos ` +
     `<span class="mute" style="font-weight:500">(aparecem em Combate → Recursos)</span></label>${rs}` +
     `<button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>\n ` +
@@ -208,7 +205,7 @@ function circuloDaMagiaHTML(sw, magia, inp, tog) {
       .join('') +
     `</select></div>` +
     (sw ? swEscolaHTML(magia) : inp('esc', 'Escola', { ph: 'Evocação' })) +
-    `${inp('t', 'Tempo', { ph: 'Ação' })}${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}` +
+    alcanceDaMagiaHTML(magia) + // mod/oficina/095
     `</div>\n  <div><label>Classes que têm ${sw ? 'o poder' : 'a magia'}</label><div class="chips">` +
     Object.entries(sw ? swClasses() : classesDnd())
       .filter(([, v]) => v.cast || v.listaMag)
@@ -286,11 +283,13 @@ function tabelaEditorHTML(h) {
   );
 }
 function magiaEditorHTML(sw, h, inp, tog) {
+  preparaMagiaParaEditar(h); // mod/oficina/095
   return (
     circuloDaMagiaHTML(sw, h, inp, tog) +
     efeitoDaMagiaHTML(h) +
-    `</div>${inp('dado', 'Dados', { ph: '3d8 ou 2d4+mod' })}${inp('tipo2', 'Tipo de dano', { ph: 'fogo' })}${inp('up', 'Por círculo acima', { ph: '1d8' })}` +
+    `</div>${inp('dado', 'Dados', { ph: '3d8 ou 2d4+mod' })}<div><label for="hb-tipo2">Tipo de dano</label><select id="hb-tipo2" data-hb="tipo2">${opcoesDeTipoDeDano(h.tipo2, 'Nenhum')}</select></div>${inp('up', 'Por círculo acima', { ph: '1d8' })}` +
     `</div>\n  <div><label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>` +
+    `<p id="leitura-mag" class="mute" style="font-size:13px;margin:0" aria-live="polite">${leituraDaMagiaHTML(h)}</p>` +
     (() => {
       h.ef = h.ef || {};
       efeitoEditado = h.ef;

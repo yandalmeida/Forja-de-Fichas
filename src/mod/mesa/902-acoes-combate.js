@@ -193,7 +193,7 @@ Object.assign(act, {
     if (!x || !iniciativa) return;
     gravaObjeto({ ...o, dados: { ...o.dados, u: i, r: +iniciativa.dados.r || 1 } });
     const O = { label: 'Ação de covil · ' + x.n, total: '⚡', det: esc(x.t) };
-    mostraRolagem(O);
+    if (!resolveAcaoDeCovil(x)) mostraRolagem(O); // mod/mesa/160
     publicaNaMesa(O);
     desenhaIniciativa();
   },

@@ -360,6 +360,20 @@ function textoDosEfeitos(efeito) {
   });
   return partes.join(', ');
 }
+/* os do SW5e que não existem no D&D */
+const TIPOS_DO_SW = ['cinético', 'íon', 'sônico'];
+/* opções de tipo de dano para qualquer editor: tipo escrito à mão não casa com resistência nem com o combate automático.
+   Um valor de antes que não esteja na lista continua aparecendo. */
+function opcoesDeTipoDeDano(atual, vazio = 'Escolha…') {
+  const tipos = [...TIPOS_DE_DANO, ...(modoDoSite() === 'sw5e' ? TIPOS_DO_SW : [])];
+  const valor = String(atual || '').trim();
+  const daLista = tipos.find(tipo => tipo === valor.toLowerCase());
+  return (
+    `<option value="">${vazio}</option>` +
+    tipos.map(tipo => `<option${tipo === daLista ? ' selected' : ''}>${tipo}</option>`).join('') +
+    (valor && !daLista ? `<option selected>${esc(valor)}</option>` : '')
+  );
+}
 const defesaOpcoes = v =>
   `<option value="">—</option>` +
   TIPOS_DE_DANO.map(n => `<option${v === n ? ' selected' : ''}>${n}</option>`).join('') +

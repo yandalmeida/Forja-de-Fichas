@@ -3,79 +3,80 @@
    ações lendárias, Resistência Lendária e covil, no tema escolhido. O resultado abre no editor de monstro, onde tudo pode ser mudado.
    Os números são sugestão do site, tirados do nível de desafio; não vêm de livro nenhum. O formato das fases está em 50-oficina/085. */
 
-/* tema: [nome, tipo de dano, salvaguarda da explosão, nome da explosão, o que faz a mais, nomes das fases, falas, covil] */
+/* golpe: nome da explosão e o que ela faz além do dano, nos campos da ação (081) · covil: duas ações, a primeira num alvo e a segunda no terreno
+   ou em área. Tudo aqui precisa funcionar sozinho no combate automático: nada de efeito só no texto. */
 const TEMAS_DE_CHEFE = {
   fogo: {
     n: 'Fogo',
-    td: 'Fogo',
+    td: 'fogo',
     sv: 'des',
-    golpe: ['Explosão de Chamas', ''],
+    golpe: ['Explosão de Chamas', {}],
     fases: ['Corpo em Chamas', 'Coração do Vulcão'],
     falas: ['O calor racha o chão em volta.', 'Tudo o que toca vira brasa.'],
-    covil: ['Gêiser de lava', 'Fumaça sufocante: até a próxima iniciativa 20, um círculo de 6 m de raio fica Totalmente Obscurecido.']
+    covil: ['Gêiser de lava', { n: 'Fumaça sufocante', k: 'zona', zona: 'escuro' }]
   },
   gelo: {
     n: 'Gelo',
-    td: 'Frio',
+    td: 'frio',
     sv: 'con',
-    golpe: ['Nevasca', ', e o Deslocamento do alvo cai 3 m até o fim do próximo turno dele'],
+    golpe: ['Nevasca', { mais: 'lento' }],
     fases: ['Armadura de Gelo', 'Inverno Eterno'],
     falas: ['O ar congela a cada respiração.', 'O silêncio da neve cobre o campo.'],
-    covil: ['Lanças de gelo', 'Chão congelado: até a próxima iniciativa 20, um círculo de 6 m de raio é Terreno Difícil.']
+    covil: ['Lanças de gelo', { n: 'Chão congelado', k: 'zona', zona: 'dif' }]
   },
   raio: {
     n: 'Tempestade',
-    td: 'Elétrico',
+    td: 'elétrico',
     sv: 'des',
-    golpe: ['Descarga', ', e o alvo não pode usar Reações até o fim do próximo turno dele'],
+    golpe: ['Descarga', { mais: 'semReacao' }],
     fases: ['Olho da Tempestade', 'Fúria dos Céus'],
     falas: ['Faíscas correm pela pele.', 'O trovão responde a cada passo.'],
-    covil: ['Raio do alto', 'Vento cortante: ataques à distância com arma têm Desvantagem até a próxima iniciativa 20.']
+    covil: ['Raio do alto', { n: 'Vento cortante', k: 'sv', sv: 'for', cond: 'caido', emp: '3' }]
   },
   sombra: {
     n: 'Sombras e morte',
-    td: 'Necrótico',
+    td: 'necrótico',
     sv: 'con',
-    golpe: ['Onda de Trevas', ', e o alvo não pode recuperar PV até o fim do próximo turno dele'],
+    golpe: ['Onda de Trevas', { mais: 'semCura' }],
     fases: ['Véu da Morte', 'Fome sem Fim'],
     falas: ['As sombras se erguem do chão.', 'A luz foge do lugar.'],
-    covil: ['Mãos do túmulo', 'Escuridão viva: até a próxima iniciativa 20, uma Esfera de 6 m de raio fica em Escuridão mágica.']
+    covil: ['Mãos do túmulo', { n: 'Escuridão viva', k: 'zona', zona: 'escuro' }]
   },
   veneno: {
     n: 'Veneno',
-    td: 'Veneno',
+    td: 'veneno',
     sv: 'con',
-    golpe: ['Nuvem Tóxica', ', e o alvo fica com a condição Envenenado até o fim do próximo turno dele'],
+    golpe: ['Nuvem Tóxica', { cond: 'envenenado' }],
     fases: ['Sangue Corrosivo', 'Praga Viva'],
     falas: ['As feridas soltam um vapor verde.', 'O chão apodrece onde ele pisa.'],
-    covil: ['Esporos', 'Gás rasteiro: até a próxima iniciativa 20, quem começa o turno no chão tem Desvantagem no primeiro ataque.']
+    covil: ['Esporos', { n: 'Gás rasteiro', k: 'sv', sv: 'con', cond: 'envenenado' }]
   },
   mente: {
     n: 'Mente',
-    td: 'Psíquico',
+    td: 'psíquico',
     sv: 'sab',
-    golpe: ['Grito Mental', ', e o alvo tem Desvantagem no próximo ataque que fizer até o fim do próximo turno dele'],
+    golpe: ['Grito Mental', { mais: 'desvAtaque' }],
     fases: ['Mente Partida', 'Pesadelo Desperto'],
     falas: ['Uma voz fala dentro da cabeça de todos.', 'A sala deixa de fazer sentido.'],
-    covil: ['Lembrança cruel', 'Ilusões: até a próxima iniciativa 20, ninguém tem Vantagem em testes de Percepção.']
+    covil: ['Lembrança cruel', { n: 'Ilusões', k: 'sv', sv: 'sab', cond: 'amedrontado' }]
   },
   sagrado: {
     n: 'Luz sagrada',
-    td: 'Radiante',
+    td: 'radiante',
     sv: 'con',
-    golpe: ['Clarão', ', e o alvo fica com a condição Cego até o fim do próximo turno dele'],
+    golpe: ['Clarão', { cond: 'cego' }],
     fases: ['Asas de Luz', 'Julgamento Final'],
     falas: ['Uma luz dura apaga as sombras.', 'A sentença ecoa por toda parte.'],
-    covil: ['Coluna de luz', 'Terra santa: até a próxima iniciativa 20, ninguém pode ficar Invisível.']
+    covil: ['Coluna de luz', { n: 'Peso da culpa', k: 'sv', sv: 'car', mais: 'metade' }]
   },
   bruto: {
     n: 'Força bruta',
-    td: 'Concussão',
+    td: 'concussão',
     sv: 'for',
-    golpe: ['Pisada Esmagadora', ', e o alvo fica com a condição Caído'],
+    golpe: ['Pisada Esmagadora', { cond: 'caido' }],
     fases: ['Sangue Quente', 'Último Fôlego'],
     falas: ['A dor só o deixa mais furioso.', 'Ele luta como quem não tem amanhã.'],
-    covil: ['Desabamento', 'Tremor: até a próxima iniciativa 20, o chão a até 18 m é Terreno Difícil.']
+    covil: ['Desabamento', { n: 'Tremor', k: 'zona', zona: 'dif' }]
   }
 };
 const VIDA_DO_CHEFE = [
@@ -91,37 +92,30 @@ const dadosDoChefe = monstro => Math.min(16, Math.max(2, Math.round(2 + desafioD
 const cdDoChefe = monstro => 8 + proficienciaDoDesafio(monstro.nd) + Math.max(...ATRIBUTOS.map(a => modificadorDoMonstro(monstro, a)));
 /* vida de cada fase: o total dividido por igual */
 const vidaPorFase = ({ base, vida, fases }) => Math.max(1, Math.round((pvDoMonstro(base) * vida) / (fases + 1)));
-const mediaDosDados = quantos => Math.floor(quantos * 3.5);
-const danoEscrito = (quantos, tipo) => `${mediaDosDados(quantos)} (${quantos}d6) de dano ${/^(Fogo|Frio|Veneno|Concussão)$/.test(tipo) ? 'de ' : ''}${tipo}`;
+const ACAO_VAZIA = { atk: '', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', dur: 'fimAlvo' };
 
 /* explosão em volta do chefe: ação lendária desde o começo; na 2ª fase, uma versão maior com recarga */
-function explosaoDoTema(tema, monstro, quantos, metros, extras) {
-  const cd = cdDoChefe(monstro);
-  return {
-    n: tema.golpe[0],
-    atk: '',
-    a: 'for',
-    al: '',
-    dano: quantos + 'd6',
-    td: tema.td,
-    sv: tema.sv,
-    cd,
-    t:
-      `Salvaguarda de ${NOME_DO_ATRIBUTO[tema.sv]}: CD ${cd}, cada criatura à escolha do chefe numa Emanação de ${metros} m a partir dele. ` +
-      `Falha: ${danoEscrito(quantos, tema.td)}${tema.golpe[1]}. Sucesso: Apenas metade do dano.` +
-      (extras.t || ''),
-    ...extras.campos
-  };
-}
+const explosaoDoTema = (tema, monstro, quantos, metros) => ({
+  ...ACAO_VAZIA,
+  n: tema.golpe[0],
+  k: 'sv',
+  sv: tema.sv,
+  cd: String(cdDoChefe(monstro)),
+  arF: 'emanacao',
+  arM: String(metros),
+  quem: 'inimigos',
+  dano: quantos + 'd6',
+  td: tema.td,
+  met: 'metade',
+  ...tema.golpe[1]
+});
 function lendariasDoChefe(monstro, tema) {
   const ataque = (monstro.ac || []).find(acao => acao.n && ataqueDoMonstro(monstro, acao) != null);
-  const simples = (n, t) => ({ n, atk: '', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t });
+  const quantos = Math.max(2, Math.round(dadosDoChefe(monstro) / 2));
   return [
-    ...(ataque ? [simples('Golpe Rápido', 'O chefe faz um ataque de ' + ataque.n + '.')] : []),
-    simples('Reposicionar', 'O chefe anda até metade do Deslocamento dele sem provocar Ataques de Oportunidade.'),
-    explosaoDoTema(tema, monstro, Math.max(2, Math.round(dadosDoChefe(monstro) / 2)), 3, {
-      t: ' Falha ou Sucesso: O chefe não pode usar esta ação de novo até o início do próximo turno dele.'
-    })
+    ...(ataque ? [{ ...ACAO_VAZIA, n: 'Golpe Rápido', k: 'ata', rAt: ataque.n.replace(/\s*\(.*/, ''), rN: '1' }] : []),
+    { ...ACAO_VAZIA, n: 'Reposicionar', k: 'tx', nt: 'O chefe anda até metade do Deslocamento dele sem provocar Ataques de Oportunidade.' },
+    { ...explosaoDoTema(tema, monstro, quantos, 3), nt: 'O chefe não pode usar esta ação de novo até o início do próximo turno dele.' }
   ];
 }
 function fasesDoTema({ base, tema, fases, ...resto }) {
@@ -138,12 +132,13 @@ function fasesDoTema({ base, tema, fases, ...resto }) {
   }));
 }
 function covilDoTema(tema, monstro) {
+  const cd = String(cdDoChefe(monstro));
   const quantos = Math.max(2, Math.round(dadosDoChefe(monstro) / 2));
   return [
-    `${tema.covil[0]}: uma criatura a até 18 m do chefe faz uma salvaguarda de ${NOME_DO_ATRIBUTO[tema.sv]} CD ${cdDoChefe(monstro)} ou sofre ${danoEscrito(quantos, tema.td)}.`,
-    tema.covil[1],
-    'Reforços: um ou dois capangas fracos aparecem na borda do mapa (o mestre escolhe quais).'
-  ].join('\n');
+    { ...ACAO_VAZIA, k: 'sv', n: tema.covil[0], sv: tema.sv, cd, ate: '18', dano: quantos + 'd6', td: tema.td, met: 'nada' },
+    { ...ACAO_VAZIA, cd, arF: 'esfera', arM: '6', ...tema.covil[1] },
+    { ...ACAO_VAZIA, k: 'tx', n: 'Reforços', nt: 'Um ou dois capangas fracos aparecem na borda do mapa. O mestre escolhe quais.' }
+  ];
 }
 /* o monstro pronto, para o editor */
 function montaChefe(pedido) {
@@ -164,11 +159,11 @@ function montaChefe(pedido) {
   chefe.leN = lendarias || 0;
   if (!lendarias) chefe.le = [];
   if (fases) {
-    const grande = explosaoDoTema(tema, chefe, dadosDoChefe(chefe), 9, { campos: { fase: '1' } });
-    chefe.ac = [...(chefe.ac || []), { ...grande, n: grande.n + ' Maior (Recarga 5–6)' }];
+    const grande = explosaoDoTema(tema, chefe, dadosDoChefe(chefe), 9);
+    chefe.ac = [...(chefe.ac || []), { ...grande, fase: '1', n: grande.n + ' Maior (Recarga 5–6)' }];
   }
-  chefe.covil = covil ? covilDoTema(tema, chefe) : '';
-  return chefe;
+  chefe.cov = covil ? covilDoTema(tema, chefe) : [];
+  return monstroPronto(preparaMonstroParaEditar(chefe)); // mod/oficina/081
 }
 
 /* ---- janelas ---- */
@@ -277,7 +272,7 @@ Object.assign(act, {
         nome: '',
         nd: '5',
         pvD: '12d10+36',
-        ac: [{ n: 'Pancada', atk: 'auto', a: 'for', al: '3 m', dano: '2d8+mod', td: 'Concussão', t: '' }]
+        ac: [{ n: 'Pancada', k: 'atk', atk: 'auto', a: 'for', al: '3 m', alT: 'cac', alN: '3', dano: '2d8+mod', td: 'concussão', t: '' }]
       };
     const doLivro = (base.tr || []).map(traco => /^resist[êe]ncia lend[áa]ria \((\d)/i.exec(traco.n || '')).find(Boolean);
     chefeNovo = {
@@ -319,6 +314,8 @@ Object.assign(act, {
 /* ---- editor de monstro: fases, covil e os campos de cada ação ---- */
 const campoDaFase = (i, chave, rotulo, valor, exemplo) =>
   `<div><label>${rotulo}</label><input data-hbl="fases.${i}.${chave}" value="${esc(valor || '')}" placeholder="${exemplo}"></div>`;
+const tipoDaFase = (i, chave, rotulo, valor) =>
+  `<div><label>${rotulo}</label><select data-hbl="fases.${i}.${chave}">${opcoesDeTipoDeDano(valor, 'Nenhuma')}</select></div>`;
 const simOuNao = (campo, rotulo, valor) =>
   `<div><label>${rotulo}</label><select data-hbl="${campo}"><option value="">Não</option><option value="1"${valor ? ' selected' : ''}>Sim</option></select></div>`;
 /* imagem que o token mostra quando a fase vira: enviada pelo mestre ou uma arte pronta */
@@ -370,8 +367,8 @@ function faseEditorHTML(fase, i) {
     TAMANHOS_DE_MONSTRO.map(t => `<option${fase.tam === t ? ' selected' : ''}>${t}</option>`).join('') +
     `</select></div>` +
     campoDaFase(i, 'dm', 'Dano a mais nos ataques', fase.dm, '1d6') +
-    campoDaFase(i, 'res', 'Resistência nova', fase.res, 'fogo') +
-    campoDaFase(i, 'imu', 'Imunidade nova', fase.imu, 'veneno') +
+    tipoDaFase(i, 'res', 'Resistência nova', fase.res) +
+    tipoDaFase(i, 'imu', 'Imunidade nova', fase.imu) +
     simOuNao(`fases.${i}.rl`, 'Recupera Resistência Lendária', fase.rl) +
     simOuNao(`fases.${i}.limpa`, 'Livra-se das condições', fase.limpa) +
     `</div><input data-hbl="fases.${i}.fala" value="${esc(fase.fala || '')}" placeholder="O que a mesa lê quando a fase vira" aria-label="Texto da fase ${i + 2}"></div>`
@@ -383,8 +380,9 @@ function chefeEditorHTML(monstro) {
     `<label style="margin-top:6px">👑 Fases de chefe <span class="mute" style="font-weight:500">(o monstro começa na fase 1)</span></label>` +
     fases.map(faseEditorHTML).join('') +
     `<button class="btn sm" data-a="chefefase">+ Fase</button>` +
-    `<div><label for="hb-covil">Ações de covil (uma por linha: “Nome: o que faz”)</label>` +
-    `<textarea id="hb-covil" data-hb="covil" style="min-height:56px" placeholder="Tremor: o chão a até 18 m vira terreno difícil">${esc(monstro.covil || '')}</textarea></div>`
+    `<label style="margin-top:6px">🏰 Ações de covil <span class="mute" style="font-weight:500">(uma por rodada, na iniciativa 20)</span></label>` +
+    (monstro.cov || []).map((acao, i) => acaoEditorHTML('cov', acao, i, monstro)).join('') +
+    `<button class="btn sm" data-a="hbadd" data-k="cov">+ Ação de covil</button>`
   );
 }
 /* em que fase a ação aparece, e o dano contínuo; ficam recolhidos para não encher o editor */
@@ -410,7 +408,7 @@ function acaoDeChefeHTML(grupo, acao, i, monstro) {
     (escolheFase ? `<div class="mini">${escolheFase}</div>` : '') +
     `<details${acao.contE ? ' open' : ''}><summary style="cursor:pointer;font-size:14px">🩸 Dano contínuo (sangrar, queimar, veneno)</summary><div class="mini" style="margin-top:6px">` +
     texto('contE', 'Dano por turno', '1d6') +
-    texto('contT', 'Tipo (vazio: perde PV)', 'fogo') +
+    `<div><label>Tipo</label><select data-hbl="${campo('contT')}">${opcoesDeTipoDeDano(acao.contT, 'Perde PV, sem tipo')}</select></div>` +
     texto('contN', 'Nome do efeito', 'Sangramento') +
     texto('contC', 'Condições', 'envenenado') +
     (acao.atk !== '' && acao.atk != null

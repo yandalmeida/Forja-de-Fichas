@@ -269,12 +269,15 @@ function areaDaDefesa(ar) {
   );
 }
 function areaDaMagia(ficha, magiaDoLivro, magia) {
+  // magia da Oficina de antes dos campos de área: o formato pode estar escrito no alcance ("Pessoal (cone de 4,5 m)")
+  const daOficina = magiaDoLivro && ['hb', 'sw5e_hb'].includes(magiaDoLivro.pk) && areaDe(magiaDoLivro.a);
   return magiaDoLivro && magiaDoLivro.ar && magiaDoLivro.ar.f
     ? areaDaDefesa(magiaDoLivro.ar)
-    : areaDe(
-        srdTxt(ficha, (magiaDoLivro && magiaDoLivro.n) || (magia && magia.nome)) || (magiaDoLivro && magiaDoLivro.res) || (magia && magia.desc) || '',
-        (magiaDoLivro && magiaDoLivro.n) || (magia && magia.nome)
-      );
+    : daOficina ||
+        areaDe(
+          srdTxt(ficha, (magiaDoLivro && magiaDoLivro.n) || (magia && magia.nome)) || (magiaDoLivro && magiaDoLivro.res) || (magia && magia.desc) || '',
+          (magiaDoLivro && magiaDoLivro.n) || (magia && magia.nome)
+        );
 }
 function alcanceDeMasmorraHTML(ficha, defesa) {
   const palpite = masmorraAlcanceGuess(defesa),
@@ -355,8 +358,7 @@ function magiaPropriaHTML(i) {
     `</select></div><div><label for="mc-d">Dados</label>` +
     `<input id="mc-d" value="${esc(definicao.dado || (sp && sp.dano) || '')}" placeholder="3d8 ou 2d4+mod"></div>` +
     `<div><label for="mc-tp">Tipo de dano</label>` +
-    `<input id="mc-tp" value="${esc(definicao.tipo || '')}" placeholder="fogo" list="mc-tps">` +
-    `<datalist id="mc-tps">${TIPOS_DE_DANO.map(x => `<option value="${x}">`).join('')}</datalist></div>` +
+    `<select id="mc-tp">${opcoesDeTipoDeDano(definicao.tipo, 'Nenhum')}</select></div>` +
     `<div><label for="mc-up">Por círculo acima</label>` +
     `<input id="mc-up" value="${esc(definicao.up || '')}" placeholder="1d8"></div></div>\n <div><label for="mc-r">Descrição</label>` +
     `<textarea id="mc-r" style="min-height:90px"` +
