@@ -9,6 +9,7 @@ const SINAIS_DE_2024 = new RegExp(
     'golpes? aben[cç]oados?|blessed strikes|centelha divina|divine spark|mente t[aá]tica|tactical mind|mestre t[aá]tico|tactical master',
     'ancestralidade gigante|giant ancestry|forma grande|large form|ast[uú]cia m[aá]gica|magical cunning|heroic inspiration|origin feat',
     'talento de origem|abjurar inimigos|abjure foes|feiti[çc]aria inata|innate sorcery|pontos de foco|focus points',
+    'aprimoramento de truque|adepto de ritual|memorizar magia|a[cç][aã]o (?:usar magia|influenciar)|espa[cç]o de magia de c[ií]rculo superior',
     'metabolismo (?:incomum|extraordin[aá]rio)|uncanny metabolism|^maestrias?[.:]|\\(nick\\)'
   ].join('|'),
   'im'
@@ -26,7 +27,7 @@ function abreLeitura(folha) {
   const temCampos = Object.keys(campos).length > 0;
   const rotulos = piRotulos(temCampos ? { t: [] } : folha);
   const usados = new Set();
-  const textos = [...Object.values(campos).map(x => x.v)].join('\n') + '\n' + folha.t.map(i => i.s).join('\n');
+  const textos = [...Object.values(campos).map(x => x.v)].join('\n') + '\n' + (folha.imagem ? linhasDoPdf(folha.t) : folha.t).map(i => i.s).join('\n'); // da imagem cada palavra vem solta
   return {
     D: folha,
     C: campos,
@@ -35,7 +36,7 @@ function abreLeitura(folha) {
     usados,
     duvidas: new Set(),
     tudo: textos,
-    O: { fonte: folha.bloco ? 'bloco' : folha.molde ? 'molde' : temCampos ? 'campos' : 'texto', n: folha.n },
+    O: { fonte: folha.bloco ? 'bloco' : folha.molde ? 'molde' : temCampos ? 'campos' : 'texto', n: folha.n, imagem: folha.imagem || 0 },
     /* o valor do primeiro campo com um desses nomes; sem campos, o que estava perto do rótulo no texto */
     campo(rotulo, nomes) {
       const achado = Object.keys(campos).find(k => nomes.test(k));
@@ -77,6 +78,12 @@ function leEspecieEAntecedente({ D, O: resumo, duvidas }, especie, antecedente) 
   resumo.especie = achada ? especieNaEdicao(resumo, especies, achada.k) : '';
   if (!resumo.especie && especie && especie.length < 40) resumo.espNova = especie.replace(/\s+/g, ' ').trim();
   if (achada && resumo.especie !== achada.k) duvidas.add('especie');
+  /* "Meio-feérico (Humano)": a espécie da mesa não existe aqui; a dos parênteses serve de base, como palpite */
+  const [, daMesa] = String(especie).match(/^([^(]{3,40})\(/) || [];
+  if (achada && daMesa && !achaNoTexto(daMesa, [...nomesDoPdf(PI_ESPECIE), ...nomesDeEspecie])) {
+    duvidas.add('especie');
+    resumo.espDaMesa = especie.trim();
+  }
   resumo.bgTx = antecedente;
   const nomesDeAntecedente = Object.entries(antecedentes).map(([k, v]) => [v.n, k]);
   const { k } = achaNoTexto(antecedente, [...nomesDoPdf(PI_ANTECEDENTE), ...nomesDeAntecedente]) || {};
@@ -285,6 +292,7 @@ function leEquipamentoEMagias(leitura) {
   leItensSintonizados(campos, folha.marca, usados, resumo);
   if (!temCampos) leLinhasSoltas(rotulos, coleta.magia, coleta.arma);
   leMagiasDaFolha(folha, resumo);
+  resumo.semLista = completaMagiasDescritas(leitura); // 025
   leTruquesNosTracos(resumo);
   resumo.cdM = primeiroNumero(campo('', /^spellsavedc\d?$/));
   resumo.atM = primeiroNumero(campo('', /^(spellattackbonus|spellatkbonus|spellattack)\d?$/));
@@ -314,6 +322,18 @@ function leIdiomasDaFolha({ D, C, O, usados }) {
   if (D.bloco) usados.add('languages');
 }
 
+/* "Talentos: Haki do Rei, Mantra": os que só existem na mesa viram características da ficha, para não se perderem nas anotações */
+function talentosDaMesa({ D, C, O, usados }) {
+  if (!D.bloco || !C.talentos || /[:\n]/.test(C.talentos.v)) return;
+  const nomes = C.talentos.v.split(/\s*[,;]\s*/).map(n => n.replace(/[.\s]+$/, ''));
+  if (nomes.some(n => n.length > 45)) return;
+  usados.add('talentos');
+  const achados = O.tal.map(k => tiraAcentos(O.talN[k] || TALENTOS_E_ITENS.T[k].n));
+  nomes
+    .filter(n => n.length > 2 && !achados.includes(tiraAcentos(n)) && !O.car.some(c => tiraAcentos(c.n) === tiraAcentos(n)))
+    .forEach(n => O.car.push({ n, t: 'Talento escrito na ficha do PDF, sem descrição.' }));
+}
+
 /* o que sobrou com texto vai para as anotações, com o nome do campo */
 function guardaNotas({ D, C, O, usados, temCampos }) {
   const notas = new Map();
@@ -324,7 +344,8 @@ function guardaNotas({ D, C, O, usados, temCampos }) {
       .join('\n');
     if (texto) notas.set('Texto do PDF', texto.slice(0, 9000));
   }
-  if (!O.especie && O.espTx && D.bloco) notas.set('Espécie no PDF', O.espTx);
+  if ((!O.especie || O.espDaMesa) && O.espTx && D.bloco) notas.set('Espécie no PDF', O.espTx);
+  (O.semLista || []).forEach(({ nome, def }) => notas.set('Magia no PDF: ' + nome, def.res));
   O.notas = [...notas].map(([t, x]) => ({ t: t.slice(0, 60), x: x.slice(0, 9000) }));
 }
 
@@ -332,6 +353,12 @@ function pdfEntende(folha) {
   const leitura = abreLeitura(folha);
   const { C: campos, O: resumo, campo, duvidas, tudo } = leitura;
   resumo.nome = campo('nome', /^(charactername|nomedopersonagem|charname|nome|name|personagem)\d?$/);
+  // título em versalete: a leitura da imagem só vê maiúsculas
+  if (folha.imagem && resumo.nome === resumo.nome.toUpperCase())
+    resumo.nome = resumo.nome
+      .toLowerCase()
+      .replace(/(^|[\s'’-])([a-zà-ú])/g, (_, antes, letra) => antes + letra.toUpperCase())
+      .replace(/ (D[aeo]s?|E) /g, m => m.toLowerCase());
   resumo.jogador = campo('jogador', /^(playername|nomedojogador|jogador|player)$/);
   const especie = campo('especie', /^(race|species|raca|especie|racename|speciesname)$/);
   const antecedente = campo('bg', /^(background|antecedente)$/);
@@ -364,6 +391,7 @@ function pdfEntende(folha) {
   leIdiomasDaFolha(leitura);
   leFerramentasDaFolha(campos, resumo); // ferramentas, estilo de luta e maestrias escritos por extenso
   leTalentosDaFolha(campos, resumo); // só linhas que são o nome, para não confundir com o texto
+  talentosDaMesa(leitura);
   guardaNotas(leitura);
   escolheEspacosDoGestalt(resumo);
   resumo.dv = duvidas;

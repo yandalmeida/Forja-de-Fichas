@@ -151,6 +151,23 @@ const achaMagia = s => {
     M = piMagias();
   return t.length > 2 ? M.get(t) || M.get(t.replace(/'/g, '’')) || '' : '';
 };
+/* nome sem espaço nem acento: acha "BagofHolding" e "Sacode Dormir", que a leitura de imagem gruda, e também o nome em inglês do catálogo */
+function itemPeloNomeColado(nome) {
+  const colado = soLetrasENumeros(nome.replace(/\(.*?\)/g, ''));
+  if (colado.length < 6) return '';
+  const doCatalogo = Object.entries(TALENTOS_E_ITENS.I).filter(([, v]) => !v.oculto && v.n);
+  const chaves = doCatalogo.filter(([k, v]) => [v.n, ...nomeEmIngles('item', k).split(' / ')].some(n => n && soLetrasENumeros(n) === colado)).map(([k]) => k);
+  const apelido = [...Object.entries(PACOTES_NO_PDF), ...Object.entries(ITENS_NO_PDF)].find(([e]) => soLetrasENumeros(e) === colado);
+  return chaves.find(k => /^m_/.test(k)) || chaves[0] || (apelido ? apelido[1] : '');
+}
+/* "Pergaminhos de Armadura Arcana": o pergaminho do círculo certo, já com a magia escrita */
+function pergaminhoComMagia(nome) {
+  const [, escrita] = nome.match(/^pergaminhos?\s+(?:de\s+|da\s+magia\s+)?(.{4,})$/i) || [];
+  const magia = escrita && MAGIAS_DND.porNome[(piMagiaF(escrita, null) || '').toLowerCase()];
+  if (!magia) return null;
+  const chave = 'm_perg' + Math.max(1, magia.nv);
+  return TALENTOS_E_ITENS.I[chave] ? { k: chave, n: TALENTOS_E_ITENS.I[chave].n, magia: magia.n } : null;
+}
 function piItem(nome, quantos) {
   nome = String(nome || '')
     .replace(/^[\s•*\-–]+/, '')
@@ -191,8 +208,12 @@ function piItem(nome, quantos) {
         chave = z;
         break;
       }
+  if (!chave) chave = itemPeloNomeColado(nome);
+  if (!chave && /^po[cç][aã]o de resist[eê]ncia/i.test(nome)) return { k: '', n: nome, q: Math.max(1, quantos || 1), sint: 0 };
   if (chave && !TALENTOS_E_ITENS.I[chave]) chave = '';
   quantos = Math.max(1, Math.min(999, quantos || 1));
+  const pergaminho = !chave && pergaminhoComMagia(nome);
+  if (pergaminho) return { ...pergaminho, q: quantos, sint: 0 };
   if (!chave && quantos > 1 && /^[^\s]+[aeo]s$/i.test(nome)) nome = nome.slice(0, -1);
   return { k: chave, n: chave ? TALENTOS_E_ITENS.I[chave].n : nome, q: quantos, sint: /sintoniz|attuned/i.test(par) ? 1 : 0 };
 }
@@ -281,6 +302,12 @@ function leTalentosDaFolha(campos, resumo) {
       if (TALENTOS_E_ITENS.T[k] && !resumo.tal.includes(k)) resumo.tal.push(k);
     });
 }
+function idiomaEntreParenteses(texto, nome) {
+  const resto = texto.slice(texto.indexOf(nome) + nome.length);
+  const [, dentro] = resto.match(/^\s*\(([^)]*)\)/) || [];
+  const conhecidos = [...Object.keys(IDIOMAS_NO_PDF), ...Object.values(IDIOMAS_NO_PDF).map(tiraAcentos)];
+  return !!dentro && conhecidos.includes(tiraAcentos(dentro).trim());
+}
 function leIdiomasDoBloco(D, resumo, lg) {
   if (D.bloco)
     lg.split(/[,;\n]|\se\s|\sand\s/)
@@ -290,6 +317,7 @@ function leIdiomasDoBloco(D, resumo, lg) {
           .replace(/[.\s]+$/, '')
           .trim()
       )
+      .filter(x => !(lg.includes(x + ' (') || lg.includes(x + '(')) || !idiomaEntreParenteses(lg, x)) // "Ameno (Élfico)": o nome de mesa de um idioma do site
       .forEach(x => {
         const busca = tiraAcentos(x);
         if (
@@ -321,7 +349,14 @@ function metamagiasNoTexto(O, busca) {
         .filter(x => new RegExp('^\\W*(?:(?:feitico|magia|metamagia)\\s+)?(?:' + x[0] + ')', 'm').test(busca))
         .map(x => x[1]);
 }
+/* na lista, umas em negrito e outras não: as em negrito são as preparadas. Truque não conta, e tudo igual não diz nada */
+function negritoDizPreparada(lidas) {
+  const comCirculo = lidas.filter(m => m.nv > 0);
+  const emNegrito = comCirculo.filter(m => m.f === 'negrito').length;
+  return emNegrito > 0 && emNegrito < comCirculo.length;
+}
 function leMagiasDaFolha(D, O) {
+  const peloNegrito = negritoDizPreparada(D.mag || []);
   (D.mag || []).forEach(lida => {
     const n = piMagiaF(lida.n, lida.nv),
       magia = n && MAGIAS_DND.porNome[n.toLowerCase()],
@@ -333,7 +368,7 @@ function leMagiasDaFolha(D, O) {
     O.magias.push({
       n: nome,
       nv: magia ? magia.nv : lida.nv,
-      p: true,
+      p: !peloNegrito || !lida.nv || lida.f === 'negrito',
       x: magia ? 0 : 1,
       cls: classe ? classe.c : '',
       livre: ini || (!!classe && busca.length > 3),
@@ -428,11 +463,11 @@ function leItemDaFolha(resumo, ap, addW, moLinha, nome, quantos) {
   }
   const x = piItem(nome, quantos);
   if (!x) return;
-  const item = resumo.itens.find(z => z.n === x.n);
+  const item = resumo.itens.find(z => z.n === x.n && z.magia === x.magia);
   if (item) {
     item.q += x.q;
     item.sint = item.sint || x.sint;
-  } else if (resumo.itens.length < 150) resumo.itens.push(x);
+  } else if (resumo.itens.length < 150) resumo.itens.push({ ...x, n: x.n.replace(/\s*\((?:sintonizad[oa]|attuned)\)$/i, '') });
 }
 function procuraSubclasseNoTexto(dv, resumo, texto, classe) {
   if (classe.sk || classe.n < REGRAS_DND.subNv(classe.c, resumo.sis)) return;
@@ -684,7 +719,8 @@ function marcaSalvaguardas(O, pb, md, sv_) {
     });
     if (!mk && Object.keys(O.saves).length !== 2 && O.classes[0]) {
       const cs = CLASSES[O.classes[0].c].sv || [];
-      if (!Object.keys(O.saves).length || Object.keys(O.saves).length > 3) {
+      const soUmaDaClasse = Object.keys(O.saves).length === 1 && cs.includes(Object.keys(O.saves)[0]); // o outro número ficou desatualizado na folha
+      if (!Object.keys(O.saves).length || Object.keys(O.saves).length > 3 || soUmaDaClasse) {
         O.saves = {};
         cs.forEach(a => (O.saves[a] = 1));
       }
@@ -717,7 +753,7 @@ async function pdfAbre(arq) {
     if (!Object.keys(folha.c).length && folha.t.length < 12)
       throw {
         m:
-          'Esse PDF não tem texto: é uma foto ou um escaneamento da ficha, e o site não lê imagens. ' +
+          'Esse PDF é uma imagem, e não consegui reconhecer letras nela. ' +
           'Use o arquivo original (o PDF preenchido no computador ou exportado do D&D Beyond), ' +
           'ou crie a ficha pelo passo a passo.'
       };
@@ -778,6 +814,7 @@ function classeNaConferenciaHTML(resumo, ficha, au, op, classe, i) {
 function topoDaConferenciaHTML(resumo, falta) {
   return (
     `<div class="pimp"><h3>Confira a ficha</h3><p class="mute">` +
+    (resumo.imagem ? '<b>Esta ficha é uma imagem: reconheci as letras pelo desenho, e alguma pode ter saído trocada.</b> ' : '') +
     (resumo.fonte === 'campos'
       ? 'Li os campos preenchidos do PDF.'
       : resumo.fonte === 'bloco'
@@ -956,27 +993,49 @@ function poeDefesasDaFolha(ficha, resumo) {
     }
   }
 }
-function poeCaracteristicasDaFolha(ficha, O) {
-  (O.car || []).forEach(caracteristica => {
-    ficha.feats.push({ n: caracteristica.n.slice(0, 80), t: caracteristica.t.slice(0, 3000), nv: '' });
-    const busca = tiraAcentos(caracteristica.t),
-      m = busca.match(/(?:somar|acrescentar|adicionar|causar|causo|soma|adiciona|acrescenta)\s+(?:mais\s+)?\+?(\d*d\d+(?:\+\d+)?|\d+)\b[^.;]{0,40}\bdano/);
-    if (m) {
-      const tipo = TIPOS_DE_DANO.find(q =>
-        new RegExp('dano (?:de |extra de |adicional de )?' + tiraAcentos(q) + '|' + tiraAcentos(q) + ' adicional').test(busca.slice(m.index))
-      );
-      (ficha.dmgCustom = ficha.dmgCustom || []).push({
-        id: 'cx' + uid(),
-        n: caracteristica.n.slice(0, 40),
-        e: m[1],
-        so: '',
-        q: (tipo ? tipo + ' · ' : '') + (/uma vez por turno|1x ?\/ ?turno/.test(busca) ? 'uma vez por turno' : 'do PDF')
-      });
-    }
-    const rd = busca.match(/reduz\w*[^.;]{0,30}\bdano\b[^.;]{0,25}\bem\s+\+?(\d+)\s*(\(prof)?/);
-    if (rd && !ficha.redD)
-      ficha.redD = rd[2] ? { on: true, n: caracteristica.n.slice(0, 40), m: 'pb' } : { on: true, n: caracteristica.n.slice(0, 40), m: 'fixo', v: +rd[1] };
+/* como outras traduções chamam as mesmas características, sem plural */
+const OUTROS_NOMES_DE_CARACTERISTICA = { academico: 'erudito', livromagiadesperto: 'grimoriodesperto' };
+const chaveDaCaracteristica = nome => {
+  const chave = tiraAcentos(nome)
+    .replace(/[^a-z0-9 ]/g, '')
+    .split(' ')
+    .filter(palavra => !/^d[aeo]s?$/.test(palavra))
+    .map(palavra => palavra.replace(/ais$/, 'al').replace(/s$/, ''))
+    .join('');
+  return OUTROS_NOMES_DE_CARACTERISTICA[chave] || chave;
+};
+/* os nomes que a própria ficha já mostra pelas classes: copiados do PDF, sairiam em dobro */
+function nomesDasClasses(ficha) {
+  const nomes = new Set();
+  ficha.classes.forEach(classe => {
+    for (let nivel = 1; nivel <= +classe.n; nivel++) doNivelF(ficha, classe, nivel).forEach(({ n }) => nomes.add(chaveDaCaracteristica(n)));
   });
+  return nomes;
+}
+function poeCaracteristicasDaFolha(ficha, O) {
+  const daClasse = O.fonte === 'bloco' ? nomesDasClasses(ficha) : new Set();
+  (O.car || [])
+    .filter(({ n }) => !daClasse.has(chaveDaCaracteristica(n)))
+    .forEach(caracteristica => {
+      ficha.feats.push({ n: caracteristica.n.slice(0, 80), t: caracteristica.t.slice(0, 3000), nv: '' });
+      const busca = tiraAcentos(caracteristica.t),
+        m = busca.match(/(?:somar|acrescentar|adicionar|causar|causo|soma|adiciona|acrescenta)\s+(?:mais\s+)?\+?(\d*d\d+(?:\+\d+)?|\d+)\b[^.;]{0,40}\bdano/);
+      if (m) {
+        const tipo = TIPOS_DE_DANO.find(q =>
+          new RegExp('dano (?:de |extra de |adicional de )?' + tiraAcentos(q) + '|' + tiraAcentos(q) + ' adicional').test(busca.slice(m.index))
+        );
+        (ficha.dmgCustom = ficha.dmgCustom || []).push({
+          id: 'cx' + uid(),
+          n: caracteristica.n.slice(0, 40),
+          e: m[1],
+          so: '',
+          q: (tipo ? tipo + ' · ' : '') + (/uma vez por turno|1x ?\/ ?turno/.test(busca) ? 'uma vez por turno' : 'do PDF')
+        });
+      }
+      const rd = busca.match(/reduz\w*[^.;]{0,30}\bdano\b[^.;]{0,25}\bem\s+\+?(\d+)\s*(\(prof)?/);
+      if (rd && !ficha.redD)
+        ficha.redD = rd[2] ? { on: true, n: caracteristica.n.slice(0, 40), m: 'pb' } : { on: true, n: caracteristica.n.slice(0, 40), m: 'fixo', v: +rd[1] };
+    });
 }
 /* liga o que explica os números do PDF: itens em uso, estilo, maestrias, atributo e bônus de cada arma */
 function piAfina(ficha, resumo) {
@@ -1159,7 +1218,8 @@ function poeMagiasDaFolha(O, C0, f, contas) {
       cls,
       ab: '',
       tag: magia.tag || '',
-      livre: !!magia.livre
+      livre: !!magia.livre,
+      ...(!s && magia.def ? { def: clone(magia.def) } : {})
     });
   });
 }
@@ -1237,7 +1297,8 @@ function pdfCria(resumo) {
     const quantos = ficha.itens.length;
     if (item.k) {
       for (let i = 0; i < (TALENTOS_E_ITENS.I[item.k].cat === 'Mágico' ? 1 : item.q) && i < 99; i++) adicionaItem(ficha, item.k);
-    } else ficha.itens.push({ k: '', n: item.n, q: item.q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
+    } else ficha.itens.push({ k: '', n: item.n, q: item.q, kg: 0, eq: false, sint: false, max: 0, cg: 0, ...(item.sint ? { sintReq: true } : {}) });
+    if (item.magia) Object.assign(ficha.itens[ficha.itens.length - 1], { magia: item.magia, q: item.q });
     ficha.itens.slice(quantos).forEach(i => {
       i.eq = !!item.sint;
       i.sint = !!item.sint;

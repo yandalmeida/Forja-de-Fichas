@@ -73,7 +73,7 @@ const ITENS_NO_PDF = tabelaDeNomes(
     'rod=m_cajado_def|wand of magic missiles=m_varinha_mm|wand of web=m_varinha_teia'
 );
 const IDIOMAS_NO_PDF = tabelaDeNomes(
-  'comun=Comum|common=Comum|common sign language=Língua de Sinais Comum|dwarvish=Anão|draconic=Dracônico|elvish=Élfico|giant=Gigante|gnomish=Gnômico|goblin=Goblin|halfling=Halfling|orc=Orc|orcish=Orc|abyssal=Abissal|celestial=Celestial|deep ' +
+  'alto elfico=Élfico|comun=Comum|common=Comum|common sign language=Língua de Sinais Comum|dwarvish=Anão|draconic=Dracônico|elvish=Élfico|giant=Gigante|gnomish=Gnômico|goblin=Goblin|halfling=Halfling|orc=Orc|orcish=Orc|abyssal=Abissal|celestial=Celestial|deep ' +
     "speech=Dialeto Subterrâneo|infernal=Infernal|primordial=Primordial|sylvan=Silvestre|undercommon=Subcomum|druidic=Druídico|thieves' " +
     'cant=Gíria de Ladrão'
 );
@@ -111,7 +111,7 @@ const TIPOS_DE_DANO_ABREVIADOS = tabelaDeNomes(
   'perf=perfurante|cort=cortante|corte=cortante|conc=concussão|contundente=concussão|cont=concussão|impacto=concussão|raio=elétrico|gelo=frio|gelido=frio|energetico=energia|forca=energia|radiante=radiante|pier=perfurante|slash=cortante|bludg=concussão|b=concussão|p=perfurante|s=cortante'
 );
 const PACOTES_NO_PDF = tabelaDeNomes(
-  'pacote de aventureiro=pac_masmorra|kit de aventureiro=pac_masmorra|pacote de explorador ' +
+  'livro de magia=grimorio|caixa para fogo=pederneira|caixa de fogo=pederneira|isqueiro=pederneira|pote de oleo=oleo|potes de oleo=oleo|frascos de oleo=oleo|folha de pergaminho=srd_pergaminho|folhas de pergaminho=srd_pergaminho|porcao de racao=racoes|porcoes de racao=racoes|lampada=srd_lamparina|incenso=srd_incenso|caneta tinteiro=srd_pena|pacote de aventureiro=pac_masmorra|kit de aventureiro=pac_masmorra|pacote de explorador ' +
     'de masmorras=pac_masmorra|kit de explorador=pac_explorador|pacote de erudito=pac_estudioso|cantil=odre|odre ' +
     'de agua=odre|corda de canhamo=corda|corda de seda=corda|corda=corda|saco de dormir=saco|lampiao ' +
     'coberto=lanterna|lanterna=lanterna|tochas=tocha|racoes de viagem=racoes|racao de ' +
@@ -147,7 +147,7 @@ const PI_ESTILO = [
   ['desarmado', 'desarmado', 'luta desarmada|combate desarmado|unarmed fighting']
 ];
 const FERRAMENTAS_NO_PDF = tabelaDeNomes(
-  'ferramentas de herbalismo=herbalismo|kit de herbalismo=herbalismo|jogos de dados=dados|ferramenta ' +
+  'suprimento de caligrafo=caligrafo|suprimentos de caligrafo=caligrafo|ferramentas de herbalismo=herbalismo|kit de herbalismo=herbalismo|jogos de dados=dados|ferramenta ' +
     "do ladrao=ladrao|ferramentas do ladrao=ladrao|ferramentas de ladrao=ladrao|thieves' " +
     'tools=ladrao|thieves tools=ladrao|ferr. de ladrao=ladrao|ferram. de ladrao=ladrao|ferramenta ' +
     "de ladrao=ladrao|disguise kit=disfarce|forgery kit=falsificacao|herbalism kit=herbalismo|poisoner's " +
@@ -269,6 +269,7 @@ async function pdfLe(arq) {
           });
       });
     }
+    if (!Object.keys(folha.c).length && folha.t.length < 12) await leImagemDoPdf(doc, folha); // 030: a ficha é uma imagem
   } finally {
     try {
       tarefa.destroy();
@@ -378,7 +379,7 @@ function piMolde(folha) {
 }
 /* nomes de magia que aparecem em outras traduções → nome em inglês */
 const MAGIAS_EM_PORTUGUES = tabelaDeNomes(
-  'estabilizar=spare the dying|ataque certeiro=true strike|palavra do esplendor=word ' +
+  'talho mental=mind sliver|espinho mental=mind spike|pequeno refugio de leomund=tiny hut|refugio de leomund=tiny hut|cabana de leomund=tiny hut|convocar familiar=find familiar|estabilizar=spare the dying|ataque certeiro=true strike|palavra do esplendor=word ' +
     'of radiance|palavra de esplendor=word of radiance|barreira de chamas=wall of fire|nuvem ' +
     'de fumaca=fog cloud|chamas verde=green-flame blade|chamas verdes=green-flame blade|criar ' +
     'chamas=produce flame|criar chama=produce flame|produzir chama=produce flame|explosao ' +
@@ -560,7 +561,7 @@ function leMagiasDaSecao(D, ORD, busca, L) {
     q.t.split(/\n/).forEach(l => {
       const m = l.replace(/^[\s•*·–-]+/, '').match(/^(?:\(([A-Za-zÀ-ú]{2,6})\)\s*)?([^(\[]+)/);
       (m && n == null && /,/.test(m[2]) ? m[2].split(',') : [m && m[2]]).forEach(x => {
-        if (x && x.trim().length > 2) D.mag.push({ s: m[1] || '', n: x.trim().replace(/[.:]$/, ''), nv: n });
+        if (x && x.trim().length > 2) D.mag.push({ s: m[1] || '', n: x.trim().replace(/[.:]$/, ''), nv: n, f: q.f });
       });
     })
   );

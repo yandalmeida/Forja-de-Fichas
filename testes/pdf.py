@@ -74,7 +74,7 @@ with sync_playwright() as p:
     # classe desconhecida: não cria sem escolher
     E("location.hash='#inicio'");W();manda(pdfs.campos({'CharacterName':'X','ClassLevel':'Gunslinger 3','Race ':'Moon Rabbit','STR':'10','STRmod':'+0','DEX':'16','DEXmod ':'+3','AC':'14','HPMax':'25'}));ok('classe que o site nao tem pede escolha',g.locator('[data-a=picria]').is_disabled() and 'Gunslinger 3' in g.inner_text('.pimp') and 'Moon Rabbit' in g.inner_text('.pimp'));g.select_option('#pi-c0','guerreiro');W();ok('libera ao escolher',g.locator('[data-a=picria]').is_enabled());E('fechaJanela()')
     n=E("Object.keys(fichas).length")
-    for nome,d,t in(('foto',pdfs.foto(),'não lê imagens'),('outro documento',pdfs.outro(),'não reconheci uma ficha'),('arquivo quebrado',b'%PDF-1.4 lixo','não abriu como PDF'),('vazio',b'','não abriu como PDF')):
+    for nome,d,t in(('foto',pdfs.foto(),'é uma imagem'),('outro documento',pdfs.outro(),'não reconheci uma ficha'),('arquivo quebrado',b'%PDF-1.4 lixo','não abriu como PDF'),('vazio',b'','não abriu como PDF')):
         manda(d);ok(nome+': explica',t in g.inner_text('.pimp'),g.inner_text('.pimp'))
     ok('arquivo ruim nao cria ficha',E("Object.keys(fichas).length")==n)
     E("act.importar()");g.set_input_files('#impf',{'name':'f.json','mimeType':'application/json','buffer':E("JSON.stringify(fichaAberta())").encode()});W();E("act.doimport()");W();ok('json continua funcionando',E("Object.keys(fichas).length")==n+1)

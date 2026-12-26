@@ -11,6 +11,16 @@ Gestalt (25/12, `mod/importar/022`): `//` ou `||` entre os lados, a palavra gest
 Lê `SlotsTotal 19` a `27` e "1º círculo (4 espaços)", confere os espaços e descobre como a mesa os conta.
 Ficou para depois: escolhas de classe (`f.esc`, ex. Ordem Divina → Taumaturgo) e ataque com atributo + bônus (`piAfina`).
 
+## Ficha que é imagem (26/12/2026, conta 4)
+- PDF sem campos e com menos de 12 textos (foto, escaneado, "Microsoft Print to PDF") passa por `mod/importar/030-ler-imagem.js`: o tesseract.js de `lib/ocr/` (~5,4 MB, só
+  baixado nesse caso) lê as letras no aparelho da pessoa e devolve a mesma `folha.t` de um PDF comum. O resto do importador não sabe a diferença, fora `folha.imagem`.
+- Duas passadas por página: 120 pontos por polegada acham as colunas, 250 leem cada coluna. O papel é limpo dividindo pela média em volta (o fundo do Homebrewery é manchado).
+- **Negrito** sai da espessura do traço (`marcaNegrito`): dá os rótulos, onde cada característica começa e as magias preparadas (`negritoDizPreparada`).
+- Cuidados: palavra solta na borda é sobra da arte; fileira de números e siglas nunca é título; a bolinha da lista vira "e" ou "o".
+- `025-magias-descritas.js`: magia que só existe na mesa, descrita na ficha, entra com dado, tipo, alcance, área, salvaguarda e duração, pronta para o combate.
+- Medido com uma ficha real de 9 páginas do dono: ~70 s, as 24 magias, 24 itens e números certos. Teste `testes/pdf_imagem.py` (ficha inventada, desenhada na hora).
+- Falta: "3/3" pode sair "3/5" (hoje não muda nada na ficha); folha oficial escaneada (caixas soltas) não foi testada; espécie da mesa entra como a espécie base e fica nas Anotações.
+
 ## Ficha .json do sw5e.com (25/12/2026, conta 3)
 - Módulo `src/mod/importar-sw5e/`: `010` nomes em inglês → chaves, `020` monta a ficha (`fichaDoSw5e(arquivo)` → `{ ficha, avisos, contas }`), `030` tela "Confira a ficha".
   `importaDeOutroSite(texto)` (`80-importar/010`) reconhece o arquivo ao escolher ou colar; o resto segue o caminho de sempre.

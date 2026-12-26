@@ -7,7 +7,7 @@ def ok(n,c,x=''):
 constroi=lambda **amb:subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True,env={**os.environ,**amb})
 r=constroi(SEM_COMPACTAR='1');ok('construir.js termina sem erro',r.returncode==0,r.stderr)
 le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
-src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj if not f.endswith('.woff2'))
+src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj if '.' in f and not f.endswith('.woff2'))
 falt=[m[:60] for a,m in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',src) if 'importmap' not in a and m.strip() and m.lstrip('\n') not in tudo+html];ok('nenhum script do index.html ficou de fora',not falt,falt)
 ok('cada módulo de src/mod/ vira um arquivo e entra no mapa de módulos',all(any(f.startswith('mod-'+n+'-') for f in dj) and '"mod/'+n+'"' in html for n in os.listdir(os.path.join(RAIZ,'src','mod'))) and '<script type="importmap">' in html)
 # a página leva só o HTML das telas (o CSS vai num arquivo com hash); o limite acusa se um catálogo ou o CSS vazar para dentro dela
@@ -26,7 +26,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if 'srd' in p:time.sleep(MODO['atraso'])
         f=os.path.join(PUB,p)
         if (MODO['cai'] and MODO['cai'] in p) or not os.path.isfile(f):s.send_response(404);s.end_headers();return
-        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css','webp':'image/webp','woff2':'font/woff2'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
+        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css','webp':'image/webp','woff2':'font/woff2','gz':'application/gzip'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
         try:s.wfile.write(b)
         except OSError:pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{srv.server_port}/'
@@ -41,6 +41,10 @@ with sync_playwright() as p:
     ok('letras vêm do próprio site, sem pedir nada ao Google',{'Manrope','Cinzel'}<=set(letras) and 'googleapis.com/css2' not in html and any('letra-manrope-' in x for x in PED),letras)
     ok('dados pesados chegam sozinhos',g.evaluate("!!window.SRD52&&typeof SRDMON!=='undefined'"));ok('biblioteca do banco vem do próprio site',g.evaluate("!!(window.supabase&&window.supabase.createClient)") and any('supabase' in x for x in PED));g.context.close()
     g=abre();x=g.evaluate("()=>new Promise(r=>{window.__x=0;const v=[];document.addEventListener('securitypolicyviolation',e=>v.push(e.violatedDirective));const d=document.createElement('div');d.innerHTML='<img src=x onerror=\"window.__x=1\">';document.body.appendChild(d);const s=document.createElement('script');s.textContent='window.__x=2';document.body.appendChild(s);const z=document.createElement('script');z.src='https://cdn.jsdelivr.net/npm/x';document.body.appendChild(z);setTimeout(()=>r([window.__x,v.length]),600)})");ok('navegador recusa código que não é do site',x[0]==0 and x[1]>=3,x);g.context.close()
+    # o leitor de letras (ficha em PDF que é imagem) abre e lê com as regras de segurança do site publicado
+    g=abre();PED.clear();x=g.evaluate('''async()=>{const U=window.OCR_URL,E=n=>new URL(U[n],document.baseURI).href;const {default:T}=await import(E('tesseract.esm.min.js'));const w=await new Promise((ok,ruim)=>T.createWorker('por',1,{workerPath:E('worker.min.js'),corePath:E('tesseract-core-simd-lstm.wasm.js'),langPath:E('por.traineddata.gz').replace(/\\/[^/]*$/,''),workerBlobURL:false,cacheMethod:'none',errorHandler:ruim}).then(ok,ruim));
+      const c=document.createElement('canvas');c.width=600;c.height=120;const k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,600,120);k.fillStyle='#000';k.font='48px serif';k.fillText('Mochila de couro',40,75);const r=await w.recognize(c);await w.terminate();return r.data.text.trim()}''')
+    ok('leitor de letras funciona no site publicado',x=='Mochila de couro' and not g.errs and all('d/ocr/' in y for y in PED if 'tesseract' in y or 'traineddata' in y),[x,g.errs,PED]);g.context.close()
     # página aberta desde antes de uma publicação: o arquivo do módulo sumiu do site
     g=abre();g.evaluate("APP_VER");MODO['cai']='mod-holocron';g.route('**/versao.json*',lambda r:r.fulfill(json={'v':'2099.01.01-a','t':'Teste'}))
     g.evaluate("modulo('holocron').then(()=>0,()=>1)");g.wait_for_timeout(900);tx=g.locator('#verBar').inner_text() if g.locator('#verBar').count() else ''
