@@ -179,6 +179,8 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 /* ---- mesa com o mapa aberto: ele usa a largura e a altura da tela ---- */
 .sesabas{margin:14px 0 4px}
 #v-sessao.mapaAberto{max-width:none}
+/* a página termina com o mapa: o espaço do dado flutuante só criava uma faixa vazia e uma rolagem à toa */
+body:has(#v-sessao.mapaAberto:not([hidden])){padding-bottom:8px}
 #v-sessao.topoCurto #mapaWrap:not(.mpcheio) .mapa{height:calc(100dvh - 162px)}
 @media (min-width:1080px){
   #v-sessao.topoCurto:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,560px);gap:0 12px;align-items:center}

@@ -60,6 +60,16 @@ CORPO='''
             r=g.evaluate("()=>{const m=document.querySelector('.mpstage').getBoundingClientRect(),c=document.querySelector('.sescomp'),b=[...document.querySelectorAll('.top>*:not([hidden]),.sescomp>*,.sesabas button')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect());return{topo:m.top,sobra:innerHeight-m.bottom,corta:document.documentElement.scrollWidth>innerWidth||b.some(q=>q.right>innerWidth+1||q.bottom>m.top+1),botoes:c.querySelectorAll('.btn').length}}")
             ok(f'{quem} {w}px: topo baixo, tudo à vista',r['topo']<=teto and 0<=r['sobra']<16 and not r['corta'],r)
             if w in(900,):foto(g,f'topo_{quem}_{w}')
+    # ---- a página acaba junto com o mapa
+    for w,al in((1865,936),(1366,768),(900,700),(390,800),(844,390)):
+        for quem,g in(('mestre',G),('jogadora',P)):
+            g.set_viewport_size({'width':w,'height':al});r=[]
+            for ficha in(False,True):
+                if ficha and quem=='mestre':continue
+                E(g,"MAPA.iniAb=true;desenhaMesa()");E(g,"FICHA_RAPIDA.ab!==%s&&act.mpficha({dataset:{},classList:{toggle(){}},setAttribute(){}})"%('true' if ficha else 'false'));g.wait_for_timeout(400)
+                r.append(g.evaluate("()=>document.documentElement.scrollHeight-innerHeight"))
+            ok(f'{quem} {w}x{al}: sem faixa vazia nem rolagem embaixo do mapa',max(r)<=0,r)
+    E(P,"FICHA_RAPIDA.ab&&act.mpficha({dataset:{},classList:{toggle(){}},setAttribute(){}})");E(G,"MAPA.iniAb=false;abaDaSessao='diario';desenhaMesa()");ok('nas outras abas o espaço do dado continua',G.evaluate("()=>getComputedStyle(document.body).paddingBottom")=='96px');E(G,"abaDaSessao='mapa';desenhaMesa()")
     CARTAO="()=>{const c=document.querySelector('.mselcard').getBoundingClientRect(),x=document.querySelector('.mselcard [data-a=mselrm]'),r=x.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const t=[...document.querySelectorAll('#undoBar.on,#sesAv.show')].some(q=>{const b=q.getBoundingClientRect();return b.left<c.right&&b.right>c.left&&b.top<c.bottom&&b.bottom>c.top});return[Math.round(c.height),!!e&&x.contains(e)&&!t]}"
     for w in(1920,1366,1180):
         G.set_viewport_size({'width':w,'height':768});E(G,"desenhaMesa();MAPA.msel=new Set(['tk:tO','tk:tG']);desenhaSelecao();desfaz('Teste.',()=>0);avisaNaMesa('Teste')");W(600);r=G.evaluate(CARTAO);ok(f'{w}px: Remover à vista, sem aviso por cima',r[0]<(110 if w<1300 else 70) and r[1],r);foto(G,f'cartao_{w}')

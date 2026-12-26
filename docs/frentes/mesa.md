@@ -84,6 +84,7 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - **Topo mais baixo** a partir de 601 px: de 148 para 103 px (duas linhas: 151 px). Nenhum botão saiu.
 - **Barra:** o grupo "Mesa" virou "Extras" (a aba já se chama Mesa). A bolinha amarela só acende para o que está em uso agora, e a dica do botão diz o quê (`emUsoNoGrupo`; preferências como a grade imantada não contam).
 - Cartão da seleção: sem largura, os botões secundários ficam só com o ícone, e os avisos de baixo sobem, para o "Remover" continuar à vista.
+- **Sem faixa embaixo do mapa** (pedido do dono): com o mapa aberto a página não guarda o espaço do dado flutuante (96 px no `body`) e não rola.
 - Teste: `mesa_copiar.py`.
 
 ## Cuidado
