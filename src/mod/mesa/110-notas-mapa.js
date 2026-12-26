@@ -489,6 +489,7 @@ function saquesPendentes() {
   return saques().filter(o => {
     const p = o.dados.para;
     if (p !== 'todos' && p !== usuarioLogado.id) return false;
+    if (o.dados.so && !o.dados.so.includes(usuarioLogado.id)) return false; // só para alguns (fim do combate, 169)
     const pg = quemPegouSaque(o.id);
     return p === 'todos' ? !pg.length : !pg.some(x => x.dono === usuarioLogado.id);
   });

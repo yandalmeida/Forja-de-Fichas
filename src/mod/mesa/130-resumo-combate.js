@@ -46,6 +46,9 @@ function resumoPoe(evento) {
     ...(evento.cura ? { cura: 1 } : {}),
     ...(f ? { s: f.id, sn: infoDoToken(f).nome } : {}),
     ...(evento.ko ? { ko: 1, xp: !token.membro && info.mon && ladoDe(token) !== 'ali' ? XP_POR_DESAFIO[info.mon.nd] || 0 : 0 } : {}),
+    ...(evento.ko && !token.membro && info.mon && ladoDe(token) !== 'ali'
+      ? { nd: info.mon.nd, tp: info.mon.tipoM, ...(jaEhChefe(info.mon) || (token.dados || {}).fase ? { chefe: 1 } : {}) } // para o tesouro (169)
+      : {}),
     ...(evento.oid ? { oid: String(evento.oid) } : {}),
     ts: Date.now()
   });
@@ -59,6 +62,15 @@ function desfazNoResumo(E_) {
     n = resumoDoCombate.ev.length;
   resumoDoCombate.ev = resumoDoCombate.ev.filter(e => !(e.oid && o.has(e.oid)) && !(h.has(e.tok) && e.ts >= E_.h - 200 && e.ts <= E_.t + 600));
   if (resumoDoCombate.ev.length !== n) gravaResumo();
+}
+/* inimigos que caíram e não voltaram, uma vez cada: [{ nd, tp, chefe }] */
+function derrotadosDoResumo() {
+  const caidos = new Map();
+  resumoDoCombate.ev.forEach(({ tok, cura, ko, nd, tp, chefe }) => {
+    if (cura) caidos.delete(tok);
+    else if (ko && nd != null) caidos.set(tok, { nd, tp, chefe });
+  });
+  return [...caidos.values()];
 }
 function somaResumo() {
   const tokens = new Map(),
@@ -94,7 +106,8 @@ function somaResumo() {
 }
 function resumoHTML(resumo, souMestre) {
   const numero = v => Math.max(0, Math.round(+v) || 0),
-    lista = (resumo.L || []).filter(Array.isArray).slice(0, 40);
+    lista = (resumo.L || []).filter(Array.isArray).slice(0, 40),
+    entrega = souMestre && SESSAO.souMestre && leResumo() && resumoDoCombate.fim && !mesaEhCyberpunk(SESSAO);
   return (
     `<h3>🏁 Resumo do combate</h3>` +
     `<p class="mute" style="margin:0 0 10px">${numero(resumo.r)} rodada${numero(resumo.r) === 1 ? '' : 's'} · ${numero(resumo.min)} min</p>` +
@@ -102,20 +115,16 @@ function resumoHTML(resumo, souMestre) {
     `<th>Curou</th><th>Derrubou</th></tr></thead><tbody>` +
     lista.map(x => `<tr><td>${esc(String(x[0]).slice(0, 60))}</td>${[1, 2, 3, 4].map(i => `<td>${numero(x[i]) || '—'}</td>`).join('')}</tr>`).join('') +
     `</tbody></table></div>` +
-    (souMestre && resumo.xp
-      ? `<p style="margin:10px 0 0">⭐ <b>${numero(resumo.xp).toLocaleString('pt-BR')} XP</b> dos inimigos derrotados` +
-        (resumo.pj > 1 ? ' · ' + Math.floor(resumo.xp / resumo.pj).toLocaleString('pt-BR') + ' para cada um dos ' + resumo.pj + ' personagens' : '') +
-        ` <span class="mute" style="font-size:13px">(só você vê)</span>` +
-        ((regrasDaMesa() || {}).prog === 'xp' ? ` <button class="btn sm" data-a="rgxp" data-v="${numero(resumo.xp)}">Dar este XP à mesa</button>` : '') +
-        `</p>`
-      : '') +
     (souMestre
       ? `<p class="mute" style="font-size:13px;margin:8px 0 0">Conta o dano e a cura aplicados pela mesa durante o combate. PV` +
         ` mudados direto na ficha não entram.</p>`
       : '') +
+    (entrega ? fimDoCombateHTML(resumo) : '') + // mod/mesa/169
     `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">` +
     (souMestre ? '<button class="btn" data-a="rsmostra">Mostrar para a mesa</button>' : '') +
-    `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
+    `<button class="btn${entrega ? '' : ' pri'}" data-a="fechamodal">Fechar</button>` +
+    (entrega ? '<button class="btn pri" data-a="fimconclui">Concluir</button>' : '') +
+    `</div>`
   );
 }
 function resumoFecha() {

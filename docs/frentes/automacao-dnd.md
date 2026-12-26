@@ -347,3 +347,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   À mão: quem se ergue horas depois (Sombra, Aparição, Vampiro), o olhar dos Olhos, a cura do Totem, os 15 de dano cortante do Troll.
 - **Começar com um toque (conta 4, 26/12):** `mod/mesa/168`. Token de encontro nasce com `dados.enc = 1`; `encomeca` mostra todos, rola a iniciativa (`inimapa` com `MAPA._iniSo`) e começa, ou espera
   os jogadores rolarem. Teste das duas: `testes/invocacoes_dos_monstros.py`.
+- **Fim do combate (conta 4, 26/12):** `mod/mesa/169`, embaixo do resumo (`resumoHTML`, 130) quando o combate acabou; só o mestre vê e nada sai sem "Concluir". `FIM_DO_COMBATE` guarda as escolhas
+  por combate (`cid`): XP e tesouro com caixinha e destinatários próprios (`quemXp`, `quemTesouro`), item para um só ou livre, e a limpeza dos caídos (`tokenApagar`, com desfazer). XP vai pelo
+  tema da sessão; tesouro vira `saque` (o livre leva `so: [quem pode pegar]`). `sorteiaTesouro` usa contas do site pelo ND (sem tabela de livro) e só itens oficiais; créditos no SW5e. O
+  resumo guarda `nd`, `tp` e `chefe` de quem caiu. `resumoDoCombate.ent` marca o já entregue. Cyberpunk segue só com o resumo. Teste: `testes/fim_do_combate.py`.
