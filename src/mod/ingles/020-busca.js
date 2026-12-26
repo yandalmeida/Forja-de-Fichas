@@ -1,3 +1,27 @@
+/* nomes em inglês de espécies que só a busca usa (não o leitor de PDF): versões de 2024 com o mesmo nome da de 2014 e variantes que,
+   na tabela do PDF, roubariam o nome da espécie principal ("half-elf", "changeling"). Raças conferidas em 25/12: linhagens de tiefling,
+   marcas de dragão, Plane Shift, Costa da Espada, Eberron e Ravenloft de 2024 e Warcraft. */
+const ESPECIES_SO_DA_BUSCA =
+  'baalzebul tiefling=tiefling_baalzebul|dispater tiefling=tiefling_dispater|fierna tiefling=tiefling_fierna|glasya tiefling=tiefling_glasya|' +
+  'levistus tiefling=tiefling_levistus|mammon tiefling=tiefling_mamon|mephistopheles tiefling=tiefling_mefistofeles|zariel tiefling=tiefling_zariel|' +
+  "devil's tongue tiefling=tiefling_lingua|hellfire tiefling=tiefling_chamas|winged tiefling=tiefling_alado|feral tiefling=tiefling_legado_feral|" +
+  "feral tiefling devil's tongue=tiefling_lingua_feral|feral tiefling hellfire=tiefling_chamas_feral|feral tiefling winged=tiefling_alado_feral|" +
+  'abyssal tiefling=tiefling_abissal|mark of detection half-elf=marca_deteccao|mark of storm half-elf=marca_tempestade|mark of finding=marca_localizacao|' +
+  'mark of handling human=marca_trato|mark of making human=marca_criacao|mark of passage human=marca_passagem|mark of sentinel human=marca_sentinela|' +
+  'mark of healing halfling=marca_cura|mark of hospitality halfling=marca_hospitalidade|mark of scribing gnome=marca_escrita|mark of shadow elf=marca_sombra|' +
+  'mark of warding dwarf=marca_guarda|ghostwise halfling=halfling_fantasmagorico|aquatic half-elf=meio_elfo_aquatico|half-elf=meio_elfo_heranca|' +
+  'half-elf=meio_elfo_ligeiro|ibis-headed aven=aven_ibis|hawk-headed aven=aven_falcao|kor=kor|green merfolk=merfolk_verde|blue merfolk=merfolk_azul|' +
+  'emeria merfolk=merfolk_emeria|ula merfolk=merfolk_ula|cosi merfolk=merfolk_cosi|ixalan vampire=vampiro_ixalan|zendikar vampire=vampiro_zendikar|' +
+  'kaladesh dwarf=anao_kaladesh|ixalan orc=orc_ixalan|dankwood goblin=goblin_dankwood|ixalan goblin=goblin_ixalan|zendikar goblin=goblin_zendikar|' +
+  'kessig human=humano_kessig|nephalia human=humano_nephalia|stensia human=humano_stensia|keldon human=humano_keldon|bishtahar elf=elfo_bishtahar|' +
+  'tirahar elf=elfo_bishtahar|vahadar elf=elfo_vahadar|tajuru elf=elfo_tajuru|joraga elf=elfo_juraga|mul daya elf=elfo_muldaya|avariel=elfo_avariel|' +
+  'grugach=elfo_grugach|revenant=revenant_humano|revenant=revenant_draconato|changeling=metamorfo24|warforged=forjado24|khoravar=khoravar|' +
+  'kalashtar=kalashtar24|hexblood=sangue_bruxo24|reborn=renascido24|dhampir=dhampir24|beasthide shifter=transmorfo24_besta|' +
+  'longtooth shifter=transmorfo24_presas|swiftstride shifter=transmorfo24_passos|wildhunt shifter=transmorfo24_caca|changeling=metamorfo_lorwyn|' +
+  'goliath=golias14|krokul=draenei_krokul|lightforged draenei=draenei_forjadoluz|man’ari eredar=draenei_manari|tauren=tauren_mulgore|' +
+  'highmountain tauren=tauren_altamontanha|taunka=tauren_taunka|amani troll=troll_amani|darkspear troll=troll_lancanegra|zandalari troll=troll_zandalari|' +
+  'earthen=terrano|blood elf=elfo_ww_sangue|high elf=elfo_ww_alto|night elf=elfo_ww_noturno|nightborne=elfo_ww_filho|void elf=elfo_ww_caotico|' +
+  'forsaken=renegado|gnome=gnomo_ww|mechagnome=mecagnomo|goblin=goblin_ww';
 /* ---- o caminho inverso, para as buscas: chave do site → nomes em inglês ----
    Uma chave pode ter vários nomes (gloom stalker; half-elf e half elf): a busca usa todos, o Tomo mostra o primeiro. */
 const juntaPorChave = (pares, prefixo = '') => {
@@ -18,7 +42,7 @@ function indiceEmIngles() {
   return {
     classe: juntaPorChave(Object.entries(CLASSES_NO_PDF)),
     subclasse: subclasses,
-    especie: juntaPorChave(paresDoTexto(PI_ESPECIE)),
+    especie: juntaPorChave([...paresDoTexto(PI_ESPECIE), ...paresDoTexto(ESPECIES_SO_DA_BUSCA)]),
     antecedente: juntaPorChave(paresDoTexto(PI_ANTECEDENTE)),
     talento: talentos
   };

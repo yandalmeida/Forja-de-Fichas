@@ -1,0 +1,1 @@
+- 26/12 01:30 · conta 2 · Nome em inglês nas magias da ficha e no verbete do Holocron (gera.py grava en); raças conferidas em 25/12 com nome em inglês.

@@ -34,6 +34,8 @@ with sync_playwright() as p:
         ok(f'Tomo: "{q}" (característica) acha o verbete {id_}',any(x==id_ or x.startswith(id_) for x in r),r)
     r=json.loads(g.evaluate("()=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo('grappled','24')||[]).slice(0,3).map(e=>[e.c,e.n])))"))
     ok('Tomo: "grappled" acha a condição Agarrado',any(x[1].startswith('Agarrad') for x in r),r)
+    for q,ida,ed in [('zariel tiefling','tiefling_zariel','14'),('mark of shadow','marca_sombra','14'),('ixalan vampire','vampiro_ixalan','14'),('wildhunt shifter','transmorfo24_caca','24')]:
+        r=tomo(q,ed);ok(f'Tomo: raça "{q}" acha {ida}',bool(r) and r[0][1]==ida,r)
     r=tomo('wizard');ok('Tomo: mostra o nome em inglês sem os apelidos',bool(r) and r[0][2].split(' / ')[0]=='Wizard',r)
     ok('Tomo: a busca em português continua igual',(tomo('mago') or [[0,0]])[0][1]=='mago',tomo('mago'))
     # ---------- ficha de exemplo ----------
@@ -68,9 +70,10 @@ with sync_playwright() as p:
     g.locator('#v-ficha .flmain').first.screenshot(path=os.path.join(AQUI,'saida','busca_ingles_ficha.png'))
     E("abaDaFicha='magias';desenhaFicha()");W(600)
     E("filtroDeMagias.q='fireball';magiaFiltra()")
-    vis=E("[...document.querySelectorAll('#v-ficha .wp[data-en]')].map(w=>w.dataset.en+':'+(w.hidden?0:1)).join()")
+    vis=E("[...document.querySelectorAll('#v-ficha .wp[data-en]')].map(w=>w.dataset.en.toLowerCase()+':'+(w.hidden?0:1)).join()")
     ok('Magias da ficha: "fireball" deixa só a Bola de Fogo','fireball:1' in vis and 'magic missile:0' in vis,vis)
     E("filtroDeMagias.q='';magiaFiltra()")
+    ok('Magias da ficha: o nome em inglês aparece embaixo','Fireball' in E("[...document.querySelectorAll('#v-ficha .wp .fen')].map(x=>x.textContent).join('|')"))
     ok('Catálogo de itens: a opção leva o nome em inglês',E("(()=>{const d=document.createElement('select');d.innerHTML=opcoesDoCatalogoHTML(fichaAberta());return [...d.options].some(o=>/healing/i.test(o.dataset.en||''))})()"))
     # ---------- tokens genéricos da mesa ----------
     # ---------- Holocron (SW5e): o nome original em inglês ----------
@@ -81,6 +84,11 @@ with sync_playwright() as p:
             g.fill('#hcq',q);W(700)
             r=E("[...document.querySelectorAll('#hcres .hc-lista > *')].slice(0,4).map(e=>e.innerText.split('\\n')[0]).join('|')")
             ok(f'Holocron: "{q}" acha {nome}',nome.lower() in r.lower(),r)
+        E("location.hash='#tomo/antecedentes/bounty_hunter';abreRota()");W(1500)
+        ok('Holocron: o antecedente mostra "Bounty Hunter"',E("(document.querySelector('.hc-en')||{}).textContent||''")=='Bounty Hunter',E("(document.querySelector('.hc-en')||{}).textContent"))
+        E("location.hash='#tomo/poderes/force_push_pull';abreRota()");W(1500)
+        g.screenshot(path=os.path.join(AQUI,'saida','busca_ingles_holocron.png'))
+        ok('Holocron: o poder mostra "Force Push/Pull"','Force Push' in (E("(document.querySelector('.hc-en')||{}).textContent||''")),E("(document.querySelector('.hc-en')||{}).textContent"))
     else: ok('Holocron: abre a busca',False,E("location.hash+' '+view"))
     g.evaluate("()=>window.__ev(`poeModo('dnd')`)");W(500)
     ok('Tokens genéricos: o nome do desenho em inglês entra na busca',E("TOKENS_GENERICOS.some(x=>x[1]==='Cavalo'&&x[2]==='horse-head')"))

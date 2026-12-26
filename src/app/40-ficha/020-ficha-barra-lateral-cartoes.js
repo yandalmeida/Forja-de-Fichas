@@ -107,7 +107,7 @@ function magiaFiltra() {
     c = [...elemento.querySelectorAll('.flmain .card')].find(x => x.querySelector('[data-a=infomag]'));
   if (!c) return;
   c.querySelectorAll('.wp').forEach(w => {
-    const nm = tiraAcentos((w.querySelector('.rl2') || w).textContent.toLowerCase()) + ' ' + (w.dataset.en || ''),
+    const nm = tiraAcentos(((w.querySelector('.rl2') || w).textContent + ' ' + (w.dataset.en || '')).toLowerCase()),
       pr = !w.querySelector('[data-a=prep]') || w.querySelector('[data-a=prep].p1,[data-a=prep].p2'),
       tp = (w.querySelector('.rl2 small') || {}).textContent || '';
     w.hidden = (!!busca && !nm.includes(busca)) || (k === 'prep' && !pr) || (k && k !== 'prep' && !new RegExp('^' + k, 'i').test(tp));
@@ -526,15 +526,18 @@ function magiasDoCirculoHTML(ficha, contas, nv) {
         l
           .map(magia => {
             const magiaDoLivro = magiaDoCatalogo(ficha, magia.nome);
+            const emIngles = MAGIA_EM_INGLES[(magiaDoLivro && magiaDoLivro.n) || magia.nome] || ''; // aparece embaixo do nome e a busca acha por ele
             return (
-              `<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px"` +
-              ` data-en="${esc(tiraAcentos(MAGIA_EM_INGLES[(magiaDoLivro && magiaDoLivro.n) || magia.nome] || ''))}">` + // a busca acha pelo nome em inglês
+              `<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px" data-en="${esc(emIngles)}">` +
               (nv
                 ? `<button class="dot ${magia.prep ? 'p1' : ''}" data-a="prep" data-v="${magia.i}" aria-label="Preparada" title="Preparada"></button>`
                 : '<span></span>') +
               `<button class="dot livre ${magia.livre ? 'on' : ''}" data-a="livre" data-v="${magia.i}" aria-label="Sem custo"` +
               ` aria-pressed="${!!magia.livre}" title="Sem custo: não conta no limite de ${nv ? 'preparadas' : 'truques'}"></button>` +
               `<button class="rl2" data-a="infomag" data-v="${magia.i}" style="min-height:40px"><b>${esc(magia.nome)}</b>` +
+              (emIngles && tiraAcentos(emIngles.toLowerCase()) !== tiraAcentos(magia.nome.toLowerCase())
+                ? `<i class="mute fen" lang="en" style="display:block;font-size:12.5px">${esc(emIngles)}</i>`
+                : '') +
               (magia.usos && +magia.usos.max
                 ? `<span class="usos" aria-label="${+magia.usos.max - (+magia.usos.u || 0)} de ${magia.usos.max} usos sem espaço">` +
                   Array.from(

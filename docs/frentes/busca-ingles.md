@@ -30,3 +30,10 @@ Ficha e Holocron (26/12):
   40-ficha/020, chama `poeNomesEmInglesNaFicha` de mod/ingles). Só onde há nome oficial e ele é diferente do português.
 - Holocron (SW5e): as chaves do catálogo já são o nome original ("affect_mind", "bounty_hunter"); `chaveEmIngles` as transforma em palavras
   e a busca compara com elas. As classes, de chave em português, têm `CLASSES_SW_EM_INGLES`.
+
+Magias da ficha, Holocron e raças (26/12, conta 2):
+- Magias da ficha: o nome em inglês aparece embaixo do nome (`emIngles` em `magiasDoCirculoHTML`, 40-ficha/020).
+- Holocron: `ferramentas/sw5e/gera.py` grava `en` (o nome do livro, de `dados/base.json`) em classes, arquétipos, espécies, antecedentes,
+  talentos, poderes, opções de combate e equipamento, quando é diferente do português. O verbete mostra o `en` embaixo do título (`.hc-en`).
+- Raças conferidas em 25/12: `ESPECIES_SO_DA_BUSCA` (mod/ingles/020), só para a busca, para não mudar o leitor de PDF (versões de 2024 com o
+  mesmo nome em inglês e variantes como "half-elf" roubariam o nome da principal na tabela do PDF).

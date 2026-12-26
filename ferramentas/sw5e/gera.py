@@ -201,6 +201,15 @@ for k,m in base.get('inimigos',{}).items():
 INIMIGOS.sort(key=lambda x:x['nome'])
 if faltas and '--rascunho' not in sys.argv:
     print('Faltam textos em português:');[print('  -',x) for x in faltas];sys.exit(1)
+# o nome original em inglês ('en') de cada coisa, quando é diferente do português: aparece no verbete do Holocron e a busca acha por ele
+def poe_en(destino,origem):
+    for k,v in destino.items():
+        en=(origem.get(k) or {}).get('nome')
+        if en and en!=v.get('n'):v['en']=en
+for destino,origem in ((CLASSES,base['classes']),(RACAS,base['especies']),(BGS,base['antecedentes']),(TALENTOS,base.get('talentos',{})),(PODERES,base.get('poderes',{})),
+                       (ARMAS,EQ['armas']),(ARMADURAS,EQ['armaduras']),(ITENS,EQ['itens']),(APRIMORADOS,EQ.get('aprimorados',{})),(MODIFICACOES,EQ.get('modificacoes',{}))):poe_en(destino,origem)
+for k,c in CLASSES.items():poe_en(c.get('sub',{}),base['classes'][k].get('arquetipos') or {})
+for g,itens in OPCOES.items():poe_en(itens,base.get('opcoes',{}).get(g,{}))
 # dois arquivos: sw5e.js (livro básico, sempre) e sw5e_ec.js (tudo o que tem 'pk'; no site só chega para quem usa, 95-sw5e/050)
 def separa(tabela):return {k:v for k,v in tabela.items() if not v.get('pk')},{k:v for k,v in tabela.items() if v.get('pk')}
 BASICO,EXTRA={},{}

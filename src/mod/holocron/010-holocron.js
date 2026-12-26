@@ -40,20 +40,8 @@ const normal = t =>
     .toLowerCase()
     .trim();
 
-/* busca em inglês: as chaves do catálogo do SW5e já são o nome original ("affect_mind", "bounty_hunter", "assault_cannon");
-   viram palavras para a busca. As classes têm chave em português (sw_engenheiro): o nome original fica aqui. */
-const CLASSES_SW_EM_INGLES = {
-  sw_berserker: 'berserker',
-  sw_consular: 'consular',
-  sw_engenheiro: 'engineer',
-  sw_guerreiro: 'fighter',
-  sw_guardiao: 'guardian',
-  sw_monge: 'monk',
-  sw_operativo: 'operative',
-  sw_erudito: 'scholar',
-  sw_batedor: 'scout',
-  sw_sentinela: 'sentinel'
-};
+/* busca em inglês: cada coisa do catálogo traz o nome original em 'en' (ferramentas/sw5e/gera.py), que aparece no verbete;
+   a chave do catálogo ("affect_mind", "bounty_hunter") vira palavras e também entra na busca. */
 const chaveEmIngles = chave =>
   String(chave || '')
     .replace(/^[adipmfexc]_(?=[a-z])/, '') // prefixo da seção (a_ arma, m_ manobra...)
@@ -69,24 +57,43 @@ function verbetes() {
       n: c.n,
       sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`,
       texto: [c.r, ...Object.values(c.sub || {}).map(x => x.n), ...Object.keys(c.sub || {}).map(chaveEmIngles)].join(' '),
-      en: CLASSES_SW_EM_INGLES[id] || '',
+      en: c.en || '',
       corpo: () => classeHTML(id, c)
     });
   }
   for (const [id, e] of Object.entries(catalogo.RACAS)) {
-    lista.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, livro: e.pk, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
+    lista.push({
+      sec: 'especies',
+      id,
+      n: e.n,
+      en: e.en,
+      sub: atributosTexto(e.a) || e.tam,
+      livro: e.pk,
+      texto: e.bio + ' ' + e.nota,
+      corpo: () => especieHTML(e)
+    });
   }
   for (const [id, b] of Object.entries(catalogo.BGS)) {
-    lista.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, livro: b.pk, texto: b.r, corpo: () => antecedenteHTML(b) });
+    lista.push({ sec: 'antecedentes', id, n: b.n, en: b.en, sub: b.caract, livro: b.pk, texto: b.r, corpo: () => antecedenteHTML(b) });
   }
   for (const [id, t] of Object.entries(catalogo.TALENTOS)) {
-    lista.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', livro: t.pk, texto: t.r, corpo: () => talentoHTML(t) });
+    lista.push({
+      sec: 'talentos',
+      id,
+      n: t.n,
+      en: t.en,
+      sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento',
+      livro: t.pk,
+      texto: t.r,
+      corpo: () => talentoHTML(t)
+    });
   }
   for (const [id, p] of Object.entries(catalogo.PODERES)) {
     lista.push({
       sec: 'poderes',
       id,
       n: p.n,
+      en: p.en,
       sub: (p.nv ? p.nv + 'º círculo' : 'À vontade') + ' · ' + p.esc,
       livro: p.pk,
       texto: p.res,
@@ -98,7 +105,7 @@ function verbetes() {
   for (const [grupo, prefixo, nome] of OPCOES_DE_COMBATE) {
     for (const [id, o] of Object.entries((catalogo.OPCOES || {})[grupo] || {})) {
       const sub = o.cls ? quemUsaOpcao(o) : [nome + (o.tipo ? ' ' + o.tipo : ''), o.ativ].filter(Boolean).join(' · ');
-      lista.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, livro: o.pk, texto: o.r, corpo: () => opcaoHTML(o, nome) });
+      lista.push({ sec: 'combate', id: prefixo + id, n: o.n, en: o.en, sub, livro: o.pk, texto: o.r, corpo: () => opcaoHTML(o, nome) });
     }
   }
   const equipamento = catalogo.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
@@ -107,6 +114,7 @@ function verbetes() {
       sec: 'equipamento',
       id: 'a_' + id,
       n: a.n,
+      en: a.en,
       sub: `${GRUPO_ARMA[a.grupo]} ${a.cat} · ${swDanoTxt(a)}`,
       livro: a.pk,
       texto: a.ptxt,
@@ -115,13 +123,14 @@ function verbetes() {
   }
   for (const [id, a] of Object.entries(equipamento.ARMADURAS)) {
     const sub = a.tipo === 'e' ? `Escudo · +${a.ca} na CA` : `Armadura ${TIPO_ARMADURA[a.tipo]} · CA ${a.ca}`;
-    lista.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, livro: a.pk, texto: a.ptxt || '', corpo: () => armaduraHTML(a) });
+    lista.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, en: a.en, sub, livro: a.pk, texto: a.ptxt || '', corpo: () => armaduraHTML(a) });
   }
   for (const [id, it] of Object.entries(equipamento.ITENS)) {
     lista.push({
       sec: 'equipamento',
       id: 'i_' + id,
       n: it.n,
+      en: it.en,
       sub: (it.grupo ? it.grupo[0].toUpperCase() + it.grupo.slice(1) : 'Item') + ' · ' + creditos(it.preco),
       livro: it.pk,
       texto: it.r,
@@ -137,6 +146,7 @@ function verbetes() {
         sec: 'equipamento',
         id: prefixo + id,
         n: familia.n,
+        en: familia.en,
         sub: `${rotulo} · ${familia.grupo} · ${raridadesTexto(familia)}`,
         livro: familia.pk,
         texto: familia.r,
@@ -148,10 +158,18 @@ function verbetes() {
   if (bestiarioPronto) {
     for (const m of Object.values(monstrosDoModo())) {
       const sub = `ND ${m.nd} · ${m.tam} · ${m.tipoM}`;
-      lista.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => fichaDoMonstroHTML(monstroDoSrd(m.id) || m) });
+      lista.push({
+        sec: 'bestiario',
+        id: m.id.replace(/^sw5e_/, ''),
+        n: m.nome,
+        en: m.en,
+        sub,
+        texto: m.en,
+        corpo: () => fichaDoMonstroHTML(monstroDoSrd(m.id) || m)
+      });
     }
   }
-  for (const verbete of lista) if (!verbete.en && verbete.sec !== 'bestiario') verbete.en = chaveEmIngles(verbete.id);
+  for (const verbete of lista) if (verbete.sec !== 'bestiario') verbete.chave = chaveEmIngles(verbete.id);
   return lista;
 }
 let INDICE = null;
@@ -405,7 +423,7 @@ function capaHTML() {
 function resultadosHTML() {
   const q = normal(busca.q);
   if (!q) return '';
-  const noNome = v => normal(v.n).includes(q) || normal(v.en).includes(q); // português ou o nome original em inglês
+  const noNome = v => normal(v.n).includes(q) || normal(v.en).includes(q) || normal(v.chave).includes(q); // português ou o original em inglês
   const achados = indice().filter(v => noNome(v) || normal(v.texto).includes(q));
   achados.sort((a, b) => (noNome(b) ? 1 : 0) - (noNome(a) ? 1 : 0));
   if (!achados.length) return '<p class="mute">Nada encontrado.</p>';
@@ -455,6 +473,7 @@ function verbeteHTML(sec, id) {
   const lado = ladoDe(v);
   return (
     `<div class="hc-proj"${lado ? ` data-lado="${lado}"` : ''}>${topo(esc(v.n), '#tomo/' + sec)}` +
+    (v.en ? `<p class="hc-sub hc-en" lang="en" style="font-style:italic;margin-top:-6px">${esc(v.en)}</p>` : '') +
     `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</p>` +
     `<div class="row hc-acoes" style="gap:8px;margin:0 0 12px">${botaoFavorito(sec + '/' + id)}` +
     `<button class="btn sm" data-a="hclink">🔗 Copiar link</button></div>` +
