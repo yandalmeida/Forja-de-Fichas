@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Importar ficha que é imagem",
+ "novo": [
+  "O importador lê fichas em PDF que são só imagem, como as impressas pelo Windows. As letras são reconhecidas no seu aparelho; leva cerca de um minuto, com aviso de cada página",
+  "Magia própria descrita na ficha entra com dano, alcance, área e salvaguarda, pronta para o combate"
+ ],
+ "melhor": [
+  "Reconhece mais nomes de magias e itens de outras traduções, quais magias estão preparadas pelo negrito e os talentos da mesa"
+ ],
+ "corrigido": [
+  "Características da classe copiadas no PDF não entram mais em dobro"
+ ]
+}
