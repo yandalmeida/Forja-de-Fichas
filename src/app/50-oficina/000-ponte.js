@@ -73,10 +73,13 @@ function oficinaChama(nome, args) {
   carregaOficina().then(() => window[nome](...args));
   return undefined;
 }
+function montaChefe(...a) {
+  return oficinaChama('montaChefe', a); // mod/mesa/164 carrega a Oficina antes de chamar
+}
 function abreCriacaoRecebida(...a) {
   return oficinaChama('abreCriacaoRecebida', a);
 }
 function desenhaEditorDeCriacao(...a) {
   return oficinaChama('desenhaEditorDeCriacao', a);
 }
-/* exported carregaOficina, abreCriacaoRecebida, desenhaEditorDeCriacao */
+/* exported montaChefe, carregaOficina, abreCriacaoRecebida, desenhaEditorDeCriacao */

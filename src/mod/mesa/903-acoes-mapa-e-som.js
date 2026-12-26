@@ -478,8 +478,15 @@ Object.assign(act, {
       }
     }
     fechaJanela();
-    mostraRolagem({ label: 'Tabela · ' + (criacao.nome || ''), total: '📜', det: `<b style="font-size:16px">${esc(res.t)}</b><br>d${total} = ${sorteado}` });
-    if (SESSAO) publicaNaMesa({ label: 'Tabela · ' + (criacao.nome || ''), total: sorteado, det: 'd' + total + ' → ' + res.t });
+    const lido = leResultadoDaTabela(res.t); // mod/mesa/166
+    const resultado = {
+      label: 'Tabela · ' + (criacao.nome || ''),
+      total: '📜',
+      det: `<b style="font-size:16px">${esc(lido.frase)}</b><br>d${total} = ${sorteado}`
+    };
+    mostraRolagem(resultado);
+    if (SESSAO) publicaNaMesa({ label: resultado.label, total: sorteado, det: 'd' + total + ' → ' + lido.frase });
+    criaturasDaTabelaNoMapa(lido, resultado);
   },
   mpmur() {
     if (!SESSAO.souMestre) return;

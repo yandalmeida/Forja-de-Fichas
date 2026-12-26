@@ -148,29 +148,34 @@ document.addEventListener(
   true
 );
 /* h = monstro da Oficina ou do SRD. Fora de act: o clique manda o evento como segundo argumento */
-async function tokenMonstroCria(botao, h) {
-  const monstro = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } },
-    snap = guardaAcoesDasFases(clone(monstro)); // chefes: mod/mesa/160
-  delete snap.img;
-  delete snap.updatedAt;
-  const quantos = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1)),
-    pv = pvDoMonstro(monstro);
+/* os dados de um token de monstro: a ficha vai junto, sem a imagem, e as ações das próximas fases ficam guardadas (mod/mesa/160) */
+function tokenDeMonstro(doLivro) {
+  const monstro = { ...monstroVazio(), ...doLivro, at: { ...monstroVazio().at, ...(doLivro.at || {}) } };
+  const { img, updatedAt, ...ficha } = guardaAcoesDasFases(clone(monstro));
+  const pv = pvDoMonstro(monstro);
+  return {
+    dono: usuarioLogado.id,
+    nome: monstro.nome,
+    cor: null,
+    img: imagemSegura(monstro.img) || arteDoMonstro(monstro),
+    tam: TAMANHO_EM_QUADRADOS[monstro.tam] || 1,
+    dados: { mon: ficha, hp: pv, max: pv, ca: +monstro.ca || 10, temp: 0, cond: [], pub: !SESSAO.souMestre }
+  };
+}
+async function tokenMonstroCria(botao, doLivro) {
+  const token = tokenDeMonstro(doLivro);
+  const quantos = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1));
   botao.disabled = true;
-  if (
-    await novoToken(
-      {
-        dono: usuarioLogado.id,
-        nome: monstro.nome,
-        cor: $('#tk-c') ? $('#tk-c').value : null,
-        img: imagemSegura(monstro.img) || imagemDoToken || arteDoMonstro(monstro),
-        tam: TAMANHO_EM_QUADRADOS[monstro.tam] || 1,
-        oculto: !!($('#tk-o') && $('#tk-o').checked),
-        dados: { mon: snap, hp: pv, max: pv, ca: +monstro.ca || 10, temp: 0, cond: [], pub: !SESSAO.souMestre }
-      },
-      quantos
-    )
-  )
-    fechaJanela();
+  const criou = await novoToken(
+    {
+      ...token,
+      cor: $('#tk-c') ? $('#tk-c').value : null,
+      img: imagemSegura(doLivro.img) || imagemDoToken || token.img,
+      oculto: !!($('#tk-o') && $('#tk-o').checked)
+    },
+    quantos
+  );
+  if (criou) fechaJanela();
   else botao.disabled = false;
 }
 function tokenBibliotecaHTML() {

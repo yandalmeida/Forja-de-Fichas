@@ -141,6 +141,9 @@ for (const a of [
   'maoab',
   'mesaperso',
   'moncast',
+  'tabtira',
+  'encsorteia',
+  'encchefe',
   'monlanca',
   'monescolhe',
   'monlib',
@@ -436,6 +439,15 @@ function areaDaAcao(...a) {
 }
 function leAtaque(...a) {
   return mesaChama('leAtaque', a);
+}
+function leResultadoDaTabela(...a) {
+  return mesaChama('leResultadoDaTabela', a);
+}
+function encontroTodos(...a) {
+  return mesaChama('encontroTodos', a);
+}
+function criaturaPeloNome(...a) {
+  return mesaChama('criaturaPeloNome', a);
 }
 function conjuracaoReage(...a) {
   return mesaChama('conjuracaoReage', a);
@@ -764,4 +776,4 @@ function verMembro(...a) {
 function zonaVigia(...a) {
   return mesaChama('zonaVigia', a);
 }
-/* exported leAcaoDoMonstro, leAura, magiasDaAcao, areaDaAcao, leAtaque, condicoesNoAtaque, condicoesNaSalvaguarda, carregaMesa, esperaReacaoDeCa, quemReageACa, usaAjuda, marcaAlvos, gravaAndar, janelaDeAndares, andares, animarObjetosHTML, comecaArea, avisoDoAtaque, ataquesPorAcao, reacoesAoAtaque, auraDados, auraFontes, auraPerto, publicaAuras, raioDaAura, auraSalvaguardaBonus, gastaReacao, nomeDeQuemEstaNaVez, cenasJanelaHTML, chatEnvia, opcoesDeContramagica, podeContramagica, companheiroCria, companheiroHTML, cuidaDaMinhaConcentracao, conjuracaoReage, corcelCria, cruzaMuro, jaResolvidos, marcaResolvido, danoAplica, aplicaDanoDe, divideMoedas, desfazerAplica, desenhaDesfazerDoMestre, temAcaoSobrando, efeitoDanoMuda, imagemDesvia, poeEfeito, efeitoRevida, tiraEfeito, empurra, barreiraContraMagia, imuneCondicao, abreEncontro, coresDoEfeito, mostraEfeitoVisual, tiraDoGrupo, imagemGradeHTML, abreImagem, iniciativaAvanca, iniciativaAberta, desenhaIniciativa, tiraDaIniciativa, criaInvocacao, mesaAplica, apagaObjetos, carregaObjetosDaMesa, podeMexerNoObjeto, gravaObjeto, gravaVariosObjetos, antesDoAtaqueDoMonstro, ataquesDoMonstro, devolveUsoDoMonstro, podeMontar, carregaMeta, carregaTokens, centroDaTela, salvaDadosDoToken, fechaFerramentas, numeroFlutuante, nevoaTapa, mapaGradeCaixaHTML, janelaDoMapaHTML, pontoNoMapa, novoToken, mostraPing, desenhaMapa, desenhaPainelDoToken, mandaParaMesa, encaixaNaGrade, fechaPaineis, desenhaMapaTokens, trocaImagemDoToken, desligaCanal, desenhaSelecao, textoEmMetros, quantosAtaques, nickMembro, recebeOportunidade, desfazObjeto, motivoDeNaoAgir, marcaRecarga, desenhaMesa, desenhaBarraDaMesa, desenhaListaDeMesas, gravaRegras, leRegrasDaTela, donoDaReacao, mandaReacao, pedeReacao, desfazNoResumo, registraNoResumo, saqueModalHTML, saques, semConcentracaoRola, abreMesa, mesaCodigo, desenhaBotaoDaMesa, mesaFichasAtualiza, publicaNaMesa, puxaMembros, fechaSons, paraSons, saqueItensTexto, quemPegouSaque, saqueRecebeJanela, salvaguardaDeCon, pedeSalvaguarda, temRecarga, desenhaArteDosTokens, gravaColunasDoToken, tokenMonstroCria, passagemCaixaHTML, desenhaPassagens, passagensDoMapa, ligaTv, mandaParaTv, usaEscudo, vantagemNoAtaque, verMembro, zonaVigia */
+/* exported leResultadoDaTabela, encontroTodos, criaturaPeloNome, leAcaoDoMonstro, leAura, magiasDaAcao, areaDaAcao, leAtaque, condicoesNoAtaque, condicoesNaSalvaguarda, carregaMesa, esperaReacaoDeCa, quemReageACa, usaAjuda, marcaAlvos, gravaAndar, janelaDeAndares, andares, animarObjetosHTML, comecaArea, avisoDoAtaque, ataquesPorAcao, reacoesAoAtaque, auraDados, auraFontes, auraPerto, publicaAuras, raioDaAura, auraSalvaguardaBonus, gastaReacao, nomeDeQuemEstaNaVez, cenasJanelaHTML, chatEnvia, opcoesDeContramagica, podeContramagica, companheiroCria, companheiroHTML, cuidaDaMinhaConcentracao, conjuracaoReage, corcelCria, cruzaMuro, jaResolvidos, marcaResolvido, danoAplica, aplicaDanoDe, divideMoedas, desfazerAplica, desenhaDesfazerDoMestre, temAcaoSobrando, efeitoDanoMuda, imagemDesvia, poeEfeito, efeitoRevida, tiraEfeito, empurra, barreiraContraMagia, imuneCondicao, abreEncontro, coresDoEfeito, mostraEfeitoVisual, tiraDoGrupo, imagemGradeHTML, abreImagem, iniciativaAvanca, iniciativaAberta, desenhaIniciativa, tiraDaIniciativa, criaInvocacao, mesaAplica, apagaObjetos, carregaObjetosDaMesa, podeMexerNoObjeto, gravaObjeto, gravaVariosObjetos, antesDoAtaqueDoMonstro, ataquesDoMonstro, devolveUsoDoMonstro, podeMontar, carregaMeta, carregaTokens, centroDaTela, salvaDadosDoToken, fechaFerramentas, numeroFlutuante, nevoaTapa, mapaGradeCaixaHTML, janelaDoMapaHTML, pontoNoMapa, novoToken, mostraPing, desenhaMapa, desenhaPainelDoToken, mandaParaMesa, encaixaNaGrade, fechaPaineis, desenhaMapaTokens, trocaImagemDoToken, desligaCanal, desenhaSelecao, textoEmMetros, quantosAtaques, nickMembro, recebeOportunidade, desfazObjeto, motivoDeNaoAgir, marcaRecarga, desenhaMesa, desenhaBarraDaMesa, desenhaListaDeMesas, gravaRegras, leRegrasDaTela, donoDaReacao, mandaReacao, pedeReacao, desfazNoResumo, registraNoResumo, saqueModalHTML, saques, semConcentracaoRola, abreMesa, mesaCodigo, desenhaBotaoDaMesa, mesaFichasAtualiza, publicaNaMesa, puxaMembros, fechaSons, paraSons, saqueItensTexto, quemPegouSaque, saqueRecebeJanela, salvaguardaDeCon, pedeSalvaguarda, temRecarga, desenhaArteDosTokens, gravaColunasDoToken, tokenMonstroCria, passagemCaixaHTML, desenhaPassagens, passagensDoMapa, ligaTv, mandaParaTv, usaEscudo, vantagemNoAtaque, verMembro, zonaVigia */

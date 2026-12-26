@@ -25,7 +25,8 @@ function elementoDoAviso() {
 }
 function avisaNaMesa(t) {
   const el = elementoDoAviso();
-  el.textContent = t;
+  // vários avisos chegam com o texto já protegido por esc(): "Cho&#39;Rush" volta a ser "Cho'Rush". textContent não executa nada
+  el.textContent = String(t).replace(/&(amp|lt|gt|quot|#39);/g, (_, nome) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[nome]);
   el.className = 'show';
   clearTimeout(el._t);
   el._t = setTimeout(() => (el.className = ''), 6000);

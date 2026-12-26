@@ -335,3 +335,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   Na mesa: `areaDaAcao` (161), `soInimigos` na área, `resolveAcaoDeCovil` (160: salvaguarda, área, escuridão e terreno difícil). Os 8 temas de chefe foram refeitos por campos.
   Corrigido: "Também causa X de dano" (158 ataques do bestiário) não somava no acerto (`danosExtrasDoTexto`, 50-oficina/080).
   À mão: Reposicionar e Reforços do chefe; reações com gatilho; arma com tipo "outro". Teste: `testes/criacao_automatica.py`.
+- **Encontro pronto e tabelas no mapa (conta 4, 26/12):** o Montar encontro saiu de `mod/mesa/040` e `902` para `164-encontro.js`. `165`: `sorteiaEncontro({ sis, pcs, dificuldade, jeito, familia })`
+  (chefe, líder, bando ou sozinho) devolve as linhas; `linha.chefe` = pedido de `montaChefe`, feito só ao pôr no mapa (`poeEncontroNoMapa`). O peso do chefe na conta (vida ×1,5 a ×3) e os
+  tetos de ND são escolhas do site; a recompensa usa o XP normal. `166`: tabela com `[2d4 Lobo, 1 Ogro]` ou `[encontro 2]` põe criaturas escondidas quando o mestre rola; o editor
+  (`mod/oficina/096`) escreve os colchetes e mostra a leitura. `tokenDeMonstro` (140) serve às duas portas. Corrigido: chefe com fases posto pelo encontro perdia as fases.
+  Fica com o mestre: posicionar no mapa e pôr na iniciativa. Teste: `testes/encontro_pronto.py`.

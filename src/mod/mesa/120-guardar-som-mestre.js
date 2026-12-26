@@ -681,11 +681,13 @@ function tabelaJanelaHTML() {
       ? `<div style="display:grid;gap:6px;max-height:55vh;overflow:auto">` +
         lista
           .map(criacao => {
-            const quantos = tabelaLinhas(criacao).length;
+            const resultados = tabelaLinhas(criacao);
+            const quantos = resultados.length;
+            const comCriaturas = SESSAO && SESSAO.souMestre && resultados.some(({ t }) => /\[[^\]]+\]/.test(t));
             return (
               `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
               `<span style="flex:1;min-width:0"><b>${esc(criacao.nome || 'Tabela')}</b> ` +
-              `<span class="mute" style="font-size:12px">${quantos} resultado${quantos === 1 ? '' : 's'}</span></span>` +
+              `<span class="mute" style="font-size:12px">${quantos} resultado${quantos === 1 ? '' : 's'}${comCriaturas ? ' · 👥 põe criaturas no mapa' : ''}</span></span>` +
               `<button class="btn sm pri" data-a="tabrola" data-id="${esc(criacao.id)}">🎲 Rolar</button></div>`
             );
           })

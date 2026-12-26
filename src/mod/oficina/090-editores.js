@@ -272,16 +272,6 @@ function tokenEditorHTML(h, inp) {
     ` direto do mapa, use ⭐ Biblioteca no card dele.</p>`
   );
 }
-function tabelaEditorHTML(h) {
-  return (
-    `<div><label for="hb-linhas">Resultados ` +
-    `<span class="mute" style="font-weight:500">(um por linha; "3x Goblins" deixa um resultado 3 vezes mais provável)` +
-    `</span></label>` +
-    `<textarea id="hb-linhas" data-hb="linhas" style="min-height:200px"` +
-    ` placeholder="Um mercador perdido&#10;3x Lobos famintos&#10;Uma tempestade repentina">${esc(h.linhas || '')}` +
-    `</textarea></div><p class="mute" style="font-size:13px;margin:0">Role pelo botão 📜 Tabelas no mapa da sessão.</p>`
-  );
-}
 function magiaEditorHTML(sw, h, inp, tog) {
   preparaMagiaParaEditar(h); // mod/oficina/095
   return (

@@ -202,6 +202,10 @@ Object.assign(act, {
         }
       }
     }
+    if (criacao.tipo === 'tab' && window.mesaCarregada) {
+      const perdidas = errosDaTabela(criacao); // mod/oficina/096
+      if (perdidas.length) return err('Não achei no bestiário: ' + perdidas.join(', ') + '.');
+    }
     if (criacao.tipo === 'mag') {
       const falta = faltaNaMagia(criacao); // mod/oficina/095
       if (falta.length) return err('Para funcionar no combate automático, falta ' + comVirgulas(falta) + '.');
