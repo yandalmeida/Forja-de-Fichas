@@ -3,6 +3,7 @@ const TEXTO_DA_RECARGA = {
   curto: 'volta no descanso curto',
   curto1: '1 volta no curto, todos no longo',
   longo: 'volta no descanso longo',
+  longo1d4: 'volta 1d4 no descanso longo',
   combate: 'zera ao fim do combate',
   nunca: 'não volta sozinho'
 };

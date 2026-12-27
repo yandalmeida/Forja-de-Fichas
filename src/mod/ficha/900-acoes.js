@@ -531,7 +531,8 @@ Object.assign(act, {
         const g = {};
         poderesDosItens(ficha).forEach(({ p }) => {
           const k = 'ip_' + p.id;
-          if (p.rest === 'nunca' && ficha.res[k]) g[k] = ficha.res[k];
+          const sobram = ficha.res[k] && gastosDepoisDoDescanso(p, +ficha.res[k]); // mod/ficha/227
+          if (sobram) g[k] = sobram;
         });
         recursosDaFicha(ficha, calcula(ficha)).forEach(r => {
           if (r.rest === 'nunca' && ficha.res[r.id]) g[r.id] = ficha.res[r.id];

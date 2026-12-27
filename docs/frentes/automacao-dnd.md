@@ -455,3 +455,11 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   recurso chamado "<magia> grátis" (marcas do dragão, pactos, runas...): vale na janela de conjurar e nas reações. O Escudo Arcano oferece as duas opções.
 - Corrigido: reação paga com uso próprio da magia não descontava o uso (`pagaSemEspaco`, mod/mesa/080).
 - Teste: `testes/montado_na_luta.py`.
+
+## Escudo de Repulsão (27/12/2026, conta 3)
+- Poder de item novo: `pw` com `ef: 'repele'` (catálogo `itens_oficiais.js`). Escudo do catálogo agora usa as habilidades dele pelo `mk` (`poderesDosItens`, 10-nucleo/050), como as armas.
+- Na mesa: `reacaoDoEscudoDeRepulsao` (40-ficha/214) entra em `reacoesDeItens`. Acertado corpo a corpo por alguém Grande ou menor a até 1,5 m, com carga: o dano entra e `empurra` joga
+  o atacante a 4,5 m. Sem pergunta da mesa: botão "Usar" na ficha com o atacante marcado (`repeleMarcado`, mod/ficha/227).
+- Recarga nova para qualquer item, inclusive na Oficina: `rest: 'longo1d4'` (volta 1d4 no descanso longo, `gastosDepoisDoDescanso`, mod/ficha/227).
+- `empurra` (mod/mesa/060) vai até onde a parede ou a borda deixa; antes, com parede no caminho, o alvo nem saía do lugar. Vale para todo empurrão.
+- Outros itens de Eberron e Tasha com cargas de reação (Emblema Guardião, Afiador de Mente, Bastão da Retribuição) ainda são só texto. Teste: `testes/escudo_de_repulsao.py`.

@@ -23,6 +23,7 @@ function poderDoItem(id, escolha) {
   if (!dono) return;
   const impede = impedeOPoder(ficha, dono);
   if (impede) return mostraAviso(impede);
+  if (dono.p.ef === 'repele') return repeleMarcado(dono);
   if (dono.p.ef === 'magia') conjuraDoItem(ficha, dono, escolha);
   else invocaDoItem(dono, escolha);
 }
@@ -30,6 +31,21 @@ const escolhasDoPoderHTML = (id, titulo, opcoes) =>
   `<h3>✨ ${esc(titulo)}</h3><p>O que escolher?</p><div class="chips">` +
   opcoes.map(([valor, nome]) => `<button class="chip" data-a="itpoder" data-v="${esc(id)}" data-k="${esc(valor)}">${esc(nome)}</button>`).join('') +
   '</div>';
+
+/* Escudo de Repulsão pelo botão da ficha, para quando a mesa não perguntou (o mestre aplicou o dano à mão) */
+function repeleMarcado(dono) {
+  const eu = SESSAO && tokenDaFichaAberta();
+  const marcados = eu ? marcadosSemMim(eu) : [];
+  if (marcados.length !== 1) return mostraAviso(dono.nome + ': marque (🎯) quem acertou você.');
+  if (!podeSerRepelido(eu, marcados[0])) return mostraAviso(dono.nome + ': só alguém Grande ou menor, a até 1,5 m.');
+  pedeAcao(economiaLigada(eu) ? 're' : null, () => {
+    mudaFicha(ficha => gastaUsoDoPoder(ficha, poderPeloId(ficha, dono.p.id)));
+    empurra(marcados[0], eu.id, REPULSAO.metros);
+  });
+}
+/* cargas gastas que sobram depois do descanso longo: em "longo1d4" só volta 1d4 (act.longo, mod/ficha/900) */
+const gastosDepoisDoDescanso = (poder, gastos) =>
+  poder.rest === 'nunca' ? gastos : poder.rest === 'longo1d4' ? Math.max(0, gastos - rolaExpressao('1d4').total) : 0;
 
 /* ---- conjurar pelo item ---- */
 function conjuraDoItem(ficha, { p: poder }, tipoEscolhido) {

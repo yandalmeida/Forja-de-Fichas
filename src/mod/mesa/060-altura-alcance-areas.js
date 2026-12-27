@@ -198,7 +198,13 @@ function disputaHTML(token) {
     `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
   );
 }
-/* quem controla o alvo move o token um quadrado para longe, se não houver parede */
+function caminhoLivreDoEmpurrao(token, x, y) {
+  if (x < 0 || y < 0 || x > larguraDoMapa() || y > alturaDoMapa()) return false;
+  return !muros(andarDe(token)).some(
+    o => !(o.dados.porta && o.dados.aberta) && o.dados.pts.some((p, i) => i && segmentosCruzam([token.x, token.y], [x, y], o.dados.pts[i - 1], p))
+  );
+}
+/* quem controla o alvo move o token para longe (mt metros), até onde não houver parede */
 function empurra(token, sid, mt) {
   const s = MAPA.toks.get(sid);
   if (!token || !s) return;
@@ -212,31 +218,28 @@ function empurra(token, sid, mt) {
     dx = token.x - s.x,
     dy = token.y - s.y,
     m = Math.max(Math.abs(dx), Math.abs(dy)) || 1,
-    passos0 = Math.max(1, Math.round(Math.abs(+mt || 1.5) / (+gradeDoMapa().m || 1.5))),
-    passos = puxa ? Math.min(passos0, Math.round(m / tamanhoDaCelula()) - 1) : passos0,
-    c = tamanhoDaCelula() * passos * (puxa ? -1 : 1);
+    metrosPorQuadrado = +gradeDoMapa().m || 1.5,
+    pedidos = Math.max(1, Math.round(Math.abs(+mt || 1.5) / metrosPorQuadrado)),
+    passos = puxa ? Math.min(pedidos, Math.round(m / tamanhoDaCelula()) - 1) : pedidos;
   if (passos <= 0) return;
-  const x = token.x + (Math.abs(dx) > m * 0.4 ? Math.sign(dx) * c : 0),
-    y = token.y + (Math.abs(dy) > m * 0.4 ? Math.sign(dy) * c : 0);
-  if (
-    x < 0 ||
-    y < 0 ||
-    x > larguraDoMapa() ||
-    y > alturaDoMapa() ||
-    muros(andarDe(token)).some(
-      o => !(o.dados.porta && o.dados.aberta) && o.dados.pts.some((p, i) => i && segmentosCruzam([token.x, token.y], [x, y], o.dados.pts[i - 1], p))
-    )
-  ) {
+  // cada eixo só anda se o empurrão for de fato naquela direção (reto ou na diagonal)
+  const lado = d => (Math.abs(d) > m * 0.4 ? Math.sign(d) * (puxa ? -1 : 1) : 0);
+  const destino = quadrados => [token.x + lado(dx) * tamanhoDaCelula() * quadrados, token.y + lado(dy) * tamanhoDaCelula() * quadrados];
+  // com parede ou borda no caminho, vai até onde dá
+  let andados = passos;
+  while (andados && !caminhoLivreDoEmpurrao(token, ...destino(andados))) andados--;
+  if (!andados) {
     avisaNaMesa('🧱 ' + esc(infoDoToken(token).nome) + ' não tem para onde ser empurrado.');
     return;
   }
+  const [x, y] = destino(andados);
   const x0 = token.x,
     y0 = token.y;
   token.x = x;
   token.y = y;
   gravaMovimento(token);
   zonaAndou(token, x0, y0);
-  avisaNaMesa('✊ ' + esc(infoDoToken(token).nome) + (puxa ? ' foi puxado ' : ' foi empurrado ') + textoEmMetros(Math.abs(+mt || 1.5)) + '.');
+  avisaNaMesa('✊ ' + esc(infoDoToken(token).nome) + (puxa ? ' foi puxado ' : ' foi empurrado ') + textoEmMetros(andados * metrosPorQuadrado) + '.');
 }
 async function disputaResolve(token, alvo, v) {
   const nome = { aga: 'Agarrar', der: 'Derrubar', emp: 'Empurrar' }[v],

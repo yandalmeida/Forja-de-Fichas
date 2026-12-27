@@ -109,6 +109,7 @@ const PODER_ACAO = [
   PODER_RE = [
     ['longo', 'Descanso longo'],
     ['curto', 'Descanso curto ou longo'],
+    ['longo1d4', '1d4 por descanso longo'],
     ['nunca', 'Não volta sozinho']
   ];
 const itemDefesa = x => {
@@ -130,7 +131,9 @@ function poderesDosItens(ficha) {
   const daArma = x => x.pw || (TALENTOS_E_ITENS.I[x.mk] || {}).pw || [];
   (ficha.armas || []).forEach(x => add(x, x.nome, x.ativa !== false, 'ative', !!x.sintReq, daArma(x)));
   const U = defesasEmUso(ficha);
-  (ficha.defesa || []).forEach(x => add(x, x.n, U.includes(x), 'vista ou empunhe', !!x.sintReq, x.pw || []));
+  // escudo do catálogo (Escudo de Repulsão): o editor grava uma lista vazia, que não apaga as habilidades dele
+  const daDefesa = x => ((x.pw || []).length ? x.pw : (TALENTOS_E_ITENS.I[x.mk] || {}).pw || []);
+  (ficha.defesa || []).forEach(x => add(x, x.n, U.includes(x), 'vista ou empunhe', !!x.sintReq, daDefesa(x)));
   return o;
 }
 const poderEfeitoTexto = p =>
@@ -146,15 +149,17 @@ const poderEfeitoTexto = p =>
             ? 'conjura' +
               (p.mg.cd ? ' com CD ' + p.mg.cd : p.mg.atk ? ' com ' + comSinal(p.mg.atk) : '') +
               (p.cg ? ', ' + p.cg + (p.cg > 1 ? ' cargas' : ' carga') : '')
-            : p.ef === 'sv'
-              ? 'CD ' +
-                p.sv.cd +
-                ' de ' +
-                NOME_DO_ATRIBUTO[p.sv.at] +
-                (p.sv.dano ? ', ' + p.sv.dano + ' ' + (p.sv.tipo === 'sopro' ? 'do tipo do sopro' : p.sv.tipo) : '')
-              : p.cg
-                ? p.cg + (p.cg > 1 ? ' cargas' : ' carga')
-                : '';
+            : p.ef === 'repele'
+              ? 'joga o atacante a até 4,5 m'
+              : p.ef === 'sv'
+                ? 'CD ' +
+                  p.sv.cd +
+                  ' de ' +
+                  NOME_DO_ATRIBUTO[p.sv.at] +
+                  (p.sv.dano ? ', ' + p.sv.dano + ' ' + (p.sv.tipo === 'sopro' ? 'do tipo do sopro' : p.sv.tipo) : '')
+                : p.cg
+                  ? p.cg + (p.cg > 1 ? ' cargas' : ' carga')
+                  : '';
 const poderAcaoTexto = p => (PODER_ACAO.find(a => a[0] === (p.ac || '')) || PODER_ACAO[3])[1];
 const recursosDosPoderesDoItem = f =>
   poderesDosItens(f)
@@ -279,7 +284,7 @@ function usaPoder(id, esp) {
     }
     esp = lista[0][0];
   }
-  if (poder.ef === 'magia' || poder.ef === 'invoca') return poderDoItem(id); // mod/ficha/227
+  if (['magia', 'invoca', 'repele'].includes(poder.ef)) return poderDoItem(id); // mod/ficha/227
   if (+poder.cg && (+O.x.cg || 0) < +poder.cg) return nada('Faltam cargas no item.');
   const token = tokenDaFichaAberta();
   if (token && iniciativaLigada() && poder.ac && poder.ac !== 're' && !podeAgir(() => usaPoder(id, esp))) return;

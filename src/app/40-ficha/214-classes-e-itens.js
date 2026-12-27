@@ -37,9 +37,36 @@ function escudoApanhaFlechas(alvo, alcance) {
   return !!ficha && itemVestido(ficha, 'escudo_flechas');
 }
 
+/* Escudo de Repulsão: acertado de perto por alguém Grande ou menor, gasta 1 carga e joga o atacante para longe. O dano entra do mesmo jeito */
+const REPULSAO = { metros: 4.5, alcance: 1.51, tamanhoMaximo: 2 };
+const podeSerRepelido = (eu, atacante) => !!eu && !!atacante && (+atacante.tam || 1) <= REPULSAO.tamanhoMaximo && metrosEntre(eu, atacante) <= REPULSAO.alcance;
+function cargasDaRepulsao(ficha) {
+  const achado = poderesDosItens(ficha).find(({ p: poder, on }) => on && poder.ef === 'repele');
+  if (!achado) return null;
+  const recurso = 'ip_' + achado.p.id;
+  return { recurso, nome: achado.nome, restam: achado.p.max - (+(ficha.res || {})[recurso] || 0) };
+}
+function reacaoDoEscudoDeRepulsao(ficha, ataque) {
+  const cargas = cargasDaRepulsao(ficha);
+  const eu = SESSAO && meuTokenNaCena(),
+    atacante = ataque.s && MAPA.toks.get(ataque.s);
+  if (!cargas || cargas.restam < 1 || !podeSerRepelido(eu, atacante)) return [];
+  return [
+    {
+      n: cargas.nome,
+      d: `sofre o dano e joga ${nomeVisto(atacante)} a até ${textoEmMetros(REPULSAO.metros)} · gasta 1 carga (${cargas.restam})`,
+      fx: dano => dano,
+      res: cargas.recurso,
+      apos: () => empurra(MAPA.toks.get(atacante.id), eu.id, REPULSAO.metros)
+    }
+  ];
+}
+
 /* reações dadas por item (reacaoFicha, 20-mesa/080) */
 function reacoesDeItens(ficha, contas, ataque) {
-  if (!ataque || ataque.c !== false || !itemVestido(ficha, 'luvas_projeteis')) return [];
+  if (!ataque) return [];
+  if (ataque.c !== false) return reacaoDoEscudoDeRepulsao(ficha, ataque);
+  if (!itemVestido(ficha, 'luvas_projeteis')) return [];
   const expressao = '1d10' + comSinal(contas.m.des);
   return [{ n: 'Luvas Apanha-Projéteis', d: 'reduz ' + expressao + ' do projétil', fx: reduzDano(expressao) }];
 }

@@ -441,7 +441,7 @@ Object.assign(window.LIVROS.ITM, {
   ef_elmo_atencao:{n:'Elmo da Atenção',rar:'incomum',fx:{iniVant:1},pk:'ef24',r:'Vantagem na iniciativa.'},
   ef_ferramenta:{n:'Ferramenta Múltipla',rar:'comum',sint:1,pk:'ef24',r:'Ação mágica: vira as ferramentas de artesão que quiser, com proficiência.'},
   ef_afiador:{n:'Afiador de Mente',rar:'incomum',sint:1,cargas:4,pk:'ef24',r:'4 cargas (volta 1d4): reação ao falhar a salvaguarda de concentração, passa.'},
-  ef_escudo_repulsao:{n:'Escudo de Repulsão',rar:'incomum',escudo:1,cargas:4,pk:'ef24',r:'+1 na CA além do escudo. 4 cargas: reação ao ser acertado corpo a corpo por algo Grande ou menor, empurra 4,5 m.'},
+  ef_escudo_repulsao:{n:'Escudo de Repulsão',rar:'incomum',escudo:1,pw:[{id:'repulsao',n:'Repelir o atacante',ac:'re',ef:'repele',max:4,rest:'longo1d4'}],pk:'ef24',r:'+1 na CA além do escudo. 4 cargas (volta 1d4 por dia): reação, quando alguém Grande ou menor a até 1,5 m acerta você corpo a corpo, joga o atacante a até 4,5 m.'},
   ef_anel_reabastecer:{n:'Anel de Reabastecimento',rar:'incomum',sint:1,pk:'ef24',r:'Uma vez por dia, ação bônus: recupera um espaço de magia de 3º círculo ou menor.'},
   ef_arma_ofuscante:{n:'Arma Ofuscante',rar:'raro',sint:1,arma:1,pk:'ef24',r:'+1 no ataque e no dano (há versões melhores). Ação bônus: brilha; ao acertar, o alvo faz CON ou fica cego até o seu próximo turno.'},
   ef_tiro_repetido:{n:'Tiro Repetido',rar:'incomum',sint:1,arma:1,pk:'ef24',r:'+1 no ataque e no dano à distância, ignora a recarga e cria a própria munição.'},

@@ -820,7 +820,9 @@ function reacaoResolve(k) {
           ? opcao.cast || /erra$/.test(opcao.d) || /errou$/.test(resultado.tx)
             ? 'o ataque errou'
             : 'anulou o dano'
-          : 'dano caiu de ' + it.v + ' para ' + resultado.v) + (resultado.tx ? ' · ' + resultado.tx : '');
+          : resultado.v === it.v
+            ? 'sofre ' + it.v + ' de dano'
+            : 'dano caiu de ' + it.v + ' para ' + resultado.v) + (resultado.tx ? ' · ' + resultado.tx : '');
   if (resultado.v <= 0) mostraRolagem({ label: nome + ' · ' + opcao.n, total: '⚡', det: esc(texto) });
   else avisaNaMesa('⚡ ' + nome + ' · ' + opcao.n + ': ' + texto);
   if (!token.oculto) publicaNaMesa({ label: nome + ' · ⚡ ' + opcao.n, total: resultado.v <= 0 ? '0' : resultado.v, det: esc(texto) });
