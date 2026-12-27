@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Montarias pela Oficina",
+ "novo": [
+  "Imagem sua montado em cada montaria, normal e com armadura: troca sozinha no mapa quando ela leva uma barda"
+ ],
+ "melhor": [
+  "As imagens de montaria saíram do editor de token e foram para a ficha de cada montaria; o editor de token da Oficina agora abre as montarias do personagem"
+ ]
+}
