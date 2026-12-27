@@ -412,4 +412,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
     O token montado usa `imagemMontadoDe` (20-mesa/020): a da montaria em que está (com armadura se ela leva barda), senão a antiga `tokImgMont`.
     As antigas (`tokImgCorcel`, `tokImgMont`) saíram do editor de token e passam para as montarias na primeira troca (`passaImagensAntigas`).
     O editor de token da Oficina lista as montarias (`montariasDoTokenHTML`) e abre a ficha delas fora da ficha aberta: os botões levam `data-f`
-    (`fichaDoBotao`) e as mudanças passam por `mudaFichaDaMontaria`.
+    (`fichaDoBotao`) e as mudanças passam por `mudaFichaDaMontaria`.- Dados em perícias (27/12, conta 1): `fx.skd = { perícia: '1d4' }` em talentos (Marcas do Dragão e parecidos). `dadosNaPericia` (mod/ficha/214) monta
+  `extra.dd` do `rolaD20` no `act.skr`; o resultado mostra "Marca da Sentinela +1d4[n]". Hotfix: só a Marca da Sentinela; o resto vem em seguida. Teste: `testes/dados_nas_pericias.py`.

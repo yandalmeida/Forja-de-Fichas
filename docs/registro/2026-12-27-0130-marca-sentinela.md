@@ -1,0 +1,1 @@
+- 27/12 01:30 · conta 1 · Hotfix: a Marca da Sentinela soma 1d4 sozinha nos testes de Intuição e Percepção (fx.skd, dadosNaPericia).

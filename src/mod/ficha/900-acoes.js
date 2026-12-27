@@ -182,13 +182,15 @@ Object.assign(act, {
     const ficha = fichaAberta(),
       contas = calcula(ficha),
       k = botao.dataset.v,
-      sa = (ficha.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2];
-    rolaD20(NOME_DA_PERICIA[k], contas.sk[k], {
-      daFicha: fichaAberta().id,
-      ...comVantagem(tokenDaFichaAberta(), 'chk', sa, {
+      sa = (ficha.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2],
+      vantagem = comVantagem(tokenDaFichaAberta(), 'chk', sa, {
         ...desvantagemDaArmadura(contas, sa, k === 'furt' && contas.furtDes),
         ...(contas.it.skv && contas.it.skv[k] ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
-      }),
+      });
+    rolaD20(NOME_DA_PERICIA[k], contas.sk[k], {
+      daFicha: fichaAberta().id,
+      ...vantagem,
+      dd: [...(vantagem.dd || []), ...dadosNaPericia(ficha, k)], // 1d4 da Marca do Dragão e parecidos (mod/ficha/214)
       ...minimoDoDragao(ficha, sa),
       ...pisoDaPericia(ficha, k), // Talento Confiável, Língua de Prata (40-ficha/214)
       ...poderIndomavel(ficha, sa, contas.sk[k]) // 40-ficha/201
