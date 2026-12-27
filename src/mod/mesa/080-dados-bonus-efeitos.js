@@ -844,5 +844,5 @@ function reacaoResolve(k) {
 /* Lança de montaria na regra de 2014: atacar alguém a até 1,5 m tem desvantagem (na de 2024 a regra saiu) */
 function lancaDeMontariaColada(ficha, atacante, alvo, alcance) {
   if (!ficha || ficha.sis !== '2014' || !alvo || !alcance || alcance.t !== 'cac' || alcance.base !== 'Lança de montaria') return false;
-  return quadradosEntre(atacante, alvo) <= 1;
+  return metrosEntre(atacante, alvo) <= 1.51; // montado, conta do corpo da montaria (corpoDe)
 }
