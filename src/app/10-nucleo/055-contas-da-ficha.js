@@ -605,6 +605,7 @@ function calcula(ficha) {
     pv: pvNaConta(conta),
     ini: modificadores[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini + it.ini,
     desl,
+    armT: vestida.semAr ? '' : vestida.armadura[2], // 'l', 'm' ou 'p'
     pas: 10 + sk.perc + ft.pas,
     casters,
     slots,

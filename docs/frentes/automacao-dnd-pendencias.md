@@ -1,25 +1,25 @@
 # D&D: o que ainda é só texto
 
-Levantamento de 27/12/2026 (conta 2), feito pelo código e pelos documentos. **Só leitura: nada foi mudado.**
+Levantamento de 27/12/2026 (conta 2), feito pelo código e pelos documentos. 
 Conta como "falta" a característica que mexe no combate ou nos números e cujo nome, classe e nível não aparecem no código, nem é lida do texto (resistência, imunidade).
 **É uma lista de suspeitos:** a amostra conferida à mão teve alguns itens já feitos com outro nome. Antes de fazer cada um, `grep`. Riscar aqui o que for feito.
 
-## 1. Regras que a ficha promete e não aplica (vale para várias subclasses de uma vez)
+## 1. O que a ficha lê do texto ✅ (27/12)
 
-- **Deslocamento vindo de classe ou subclasse** (voo, natação, escalada): `movimentoDe` (40-ficha/090) só lê espécie, talento, item e transformação. Ficam sem: Ladrão, Coração Selvagem (Pantera, Salmão), Círculo do Mar, Insondável, Alma Bestial, Domínio da Tempestade 2014, Alma do Vento, Fúria dos Deuses, Forma Estrelada (Dragão), Revelação na Carne, Juramento do Mar Aberto (Tal'Dorei), Kraken e Profundezas, Domínio do Ar, Guerreiro Urso. Também o Voo da Gema (draconato) e a natação do meio-elfo aquático.
-- **Visão no escuro vinda de subclasse:** `visaoNoEscuro` (mod/mesa/120) só lê espécie e transformação. Ficam sem: Vigia Sombrio e Perseguidor Obscuro (Visão Umbral), Feitiçaria das Sombras, Domínio do Crepúsculo, Ceifador (Espadachim Espiritual), Coruja do Coração Selvagem, O Terceiro Olho.
-- **Vantagem em salvaguarda contra condição:** `SALVAGUARDA_CONDICAO` (mod/mesa/130) não conhece atordoado, surdo nem inconsciente (Vontade do Leviatã, Fortitude Psiônica).
+`src/app/40-ficha/229-movimento-e-visao.js`: voo, natação, escalada, visão no escuro e vantagem em salvaguarda contra condição, veneno ou magia saem do próprio
+texto da classe, subclasse, traço, talento, invocação ou escolha (`movimentoNoTexto`, `visaoNoTexto`, `vantagensNoTexto`). Só o que é permanente. "Igual ao
+deslocamento" usa o deslocamento da ficha. O voo vale também no mapa (`deslocamentoDe`).
+Botões novos: Fúria dos Deuses, Voo da Gema e, na Ira do Mar, Nascido da Tempestade.
+`testes/movimento_e_visao.py` confere o catálogo inteiro e guarda a lista `AINDA_SO_TEXTO` (Alma Bestial, O Terceiro Olho, Pedra do Transmutador, Passada dos
+Elementos, Forma Corrompida...).
 
-## 2. Antecedentes (nunca revisados: 77 de 2024 e 76 de 2014)
+## 2. Antecedentes
 
-2024: perícias, atributos, talento, ferramentas, itens e ouro entram sozinhos nos 77. Falta conferir os números com o livro.
-
-2014:
-- **15 dão talento e a ficha não põe:** Recompensado, Arruinado, Criado por Gigantes, Entalhador de Runas, Cavaleiro de Solâmnia, Mago da Alta Feitiçaria, Guardião de Portal, Filósofo Planar, os 5 de Strixhaven, À Deriva no Astral, Navegante do Espaço (`BGTAL` só vale para 2024; `talentoDeOrigem` devolve nulo em 2014).
-- **13 do Livro do Jogador estão sem a característica** (Acólito, Artesão de Guilda, Artista, Charlatão, Criminoso, Eremita, Forasteiro, Herói do Povo, Marinheiro, Nobre, Órfão, Sábio, Soldado).
-- **Nos outros 63 a característica é só o nome ou uma frase, e o equipamento é sempre "Roupas comuns"** mais o ouro (`BG14`, 10-nucleo/020).
-- A característica aparece ao criar a ficha e no Tomo, mas **não na ficha pronta**.
-- Perícia à escolha não funciona em Erudito Enclausurado, Herdeiro, Cavaleiro da Ordem e Agente de Facção (a segunda vem fixa).
+- ✅ (27/12) 2014: os 15 que dão talento abrem a janela com os certos (`talentos`), ao criar e ao trocar na ficha; os 13 do Livro do Jogador têm a
+  característica; ela aparece na aba Características, com o nome em inglês; oito têm perícia à escolha (`skQ` e `skFixa`). Teste: `testes/antecedentes.py`.
+- **Falta o equipamento de 63 de 2014** (hoje "Roupas comuns" mais o ouro) e completar a característica de quem só tem o nome. O wikidot recusou a leitura;
+  o resumo de uma página de fã veio com número que não bate (Cortesão): conferir cada um em duas fontes ou no livro.
+- Falta conferir com o livro os números dos 77 de 2024 (o que entra sozinho está completo nos 77).
 - Magias das guildas de Ravnica (10 antecedentes) não entram na lista do conjurador.
 
 ## 3. Raças e espécies (269 somando as duas edições; números já conferidos em 25 e 26/12)
@@ -32,7 +32,6 @@ Traços de combate só em texto:
 - **Draconato Draconblood:** Presença Vigorosa.
 - **Draconato Metálico:** Sopro Metálico.
 - **Draconato Ravenita:** Investida Vingativa.
-- **Draconato de Gema:** Voo da Gema.
 - **Dracthyr:** Asas Planadoras.
 - **Draenei:** Presença Heroica.
 - **Draenei: Forjado pela Luz:** Presença Heroica.
@@ -53,7 +52,6 @@ Traços de combate só em texto:
 - **Khenra:** Gêmeos Khenra.
 - **Khoravar:** Resiliência à Letargia.
 - **Leonino:** Rugido Assustador.
-- **Locathah:** Vontade do Leviatã.
 - **Lupino:** Bote Feral.
 - **Mecagnomo:** Feito para o Sucesso; Trava de Emergência.
 - **Metamorfo de Lorwyn:** Movimento Imprevisível.
@@ -111,8 +109,6 @@ Classes de fãs e de prestígio:
 
 **Livro do Jogador 2024**
 
-- Bárbaro, Caminho do Coração Selvagem: Aspecto do Selvagem (6º)
-- Bárbaro, Caminho do Fanático: Fúria dos Deuses (14º)
 - Bardo, Colégio da Dança: Passos em Conjunto (6º)
 - Bardo, Colégio do Glamour: Manto de Majestade (6º)
 - Bardo, Colégio do Conhecimento: Perícia Inigualável (14º)
@@ -120,7 +116,6 @@ Classes de fãs e de prestígio:
 - Bruxo, Patrono Corruptor: Resiliência Infernal (10º)
 - Bruxo, Patrono Grande Antigo: Mente Desperta (3º), Maldição Mística (10º), Escudo de Pensamentos (10º)
 - Druida, Círculo da Lua: Formas do Círculo Aprimoradas (6º)
-- Druida, Círculo do Mar: Afinidade Aquática (6º), Nascido da Tempestade (10º)
 - Druida, Círculo das Estrelas: Mapa Estelar (3º)
 - Feiticeiro, Feitiçaria Aberrante: Fala Telepática (3º)
 - Feiticeiro, Feitiçaria Mecânica: Cavalgada Mecânica (18º)
@@ -130,7 +125,7 @@ Classes de fãs e de prestígio:
 - Guerreiro, Guerreiro Psiônico: Mestre Telecinético (18º)
 - Ladino, Trapaceiro Arcano: Prestidigitação da Mão Mágica (3º), Emboscada Mágica (9º)
 - Ladino, Assassino: Envenenar Armas (13º)
-- Ladino, Ladrão: Mãos Rápidas (3º), Trabalho de Andar Superior (3º), Furtividade Suprema (9º), Reflexos de Ladrão (17º)
+- Ladino, Ladrão: Mãos Rápidas (3º), Furtividade Suprema (9º), Reflexos de Ladrão (17º)
 - Mago, Abjurador: Quebra-Feitiços (10º)
 - Mago, Adivinho: Adivinhação Especializada (6º), O Terceiro Olho (10º)
 - Mago, Ilusionista: Ilusões Aprimoradas (3º), Criaturas Fantasmagóricas (6º)
@@ -151,7 +146,6 @@ Classes de fãs e de prestígio:
 - Bruxo, O Grande Antigo: Escudo de Pensamentos (10º)
 - Clérigo, Domínio do Conhecimento: Canalizar: Conhecimento das Eras (2º), Canalizar: Ler Pensamentos (6º), Visões do Passado (17º)
 - Clérigo, Domínio da Natureza: Senhor da Natureza (17º)
-- Clérigo, Domínio da Tempestade: Filho da Tempestade (17º)
 - Clérigo, Domínio da Guerra: Canalizar: Ataque Dirigido (2º)
 - Druida, Círculo da Terra: Caminho da Floresta (6º), Proteção Natural (10º), Santuário Natural (14º)
 - Druida, Círculo da Lua: Ataque Primitivo (6º)
@@ -174,7 +168,7 @@ Classes de fãs e de prestígio:
 - Bardo, Colégio da Criação: Performance da Criação (3º), Crescendo Criativo (14º)
 - Bardo, Colégio da Eloquência: Inspiração Infalível (6º), Discurso Universal (6º)
 - Bruxo, Patrono Gênio: Recipiente do Gênio (3º), Santuário Compartilhado (10º), Desejo Limitado (14º)
-- Bruxo, Patrono Insondável: Dádiva do Mar (3º), Alma Oceânica (6º), Mergulho Insondável (14º)
+- Bruxo, Patrono Insondável: Alma Oceânica (6º), Mergulho Insondável (14º)
 - Clérigo, Domínio da Ordem: Encarnação da Lei (6º)
 - Clérigo, Domínio da Paz: Vínculo Expansivo (17º)
 - Druida, Círculo do Fogo Selvagem: Invocar Espírito do Fogo Selvagem (3º)
@@ -198,7 +192,7 @@ Classes de fãs e de prestígio:
 - Druida, Círculo dos Sonhos: Caminhante dos Sonhos (14º)
 - Druida, Círculo do Pastor: Invocador Poderoso (6º), Chamado de Fidelidade (14º)
 - Feiticeiro, Alma Favorecida: Magia Divina (3º), Cura Fortalecida (6º)
-- Feiticeiro, Feiticeiro da Tempestade: Guia da Tempestade (6º), Alma do Vento (18º)
+- Feiticeiro, Feiticeiro da Tempestade: Guia da Tempestade (6º)
 - Guerreiro, Arqueiro Arcano: Disparo Arcano Aprimorado (18º)
 - Guerreiro, Cavaleiro (Cavalier): Nascido para a Sela (3º)
 - Ladino, Inquiridor: Olhar do Detalhe (3º), Olhar Constante (9º), Olhar Inflexível (13º)
@@ -421,7 +415,6 @@ Classes de fãs e de prestígio:
 - Clérigo, Domínio da Criação: Corpo de Adamante (17º)
 - Clérigo, Domínio da Mente: Surto Psíquico (3º)
 - Clérigo, Domínio da Terra: Deslizar na Terra (17º)
-- Clérigo, Domínio do Ar: Andar no Ar (17º)
 - Clérigo, Domínio do Tempo: Surto Temporal (3º), Voltar no Tempo (17º)
 - Druida, Círculo das Fadas: Personalidade Feérica (3º)
 - Druida, Círculo das Feras: Chamado Selvagem (3º), Vínculo Selvagem (6º)
@@ -452,8 +445,8 @@ Classes de fãs e de prestígio:
 
 ## Ordem de ataque sugerida
 
-1. Seção 1 (deslocamento, visão, salvaguardas): três consertos que valem para dezenas de subclasses.
-2. Antecedentes.
+1. ~~Seção 1~~ ✅
+2. Antecedentes (falta o equipamento dos de 2014).
 3. Raças.
 4. Subclasses do Livro do Jogador, 2024 e 2014.
 5. Tasha e Xanathar; depois os outros oficiais.

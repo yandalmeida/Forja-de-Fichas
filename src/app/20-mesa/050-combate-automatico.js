@@ -230,7 +230,7 @@ function deslocamentoDe(token) {
     const mv = contas && contas.at ? contas.at.mov : +(token.dados || {}).mov || 5;
     return { v: mv * 2, mot: contas && contas.ferido === 'mortal' ? 'Mortalmente ferido (−6 MOV)' : '' };
   }
-  if (contas) velocidade = Math.max(+contas.desl || 0, +contas.voo || 0);
+  if (contas) velocidade = Math.max(+contas.desl || 0, +(info.f && movimentoDe(info.f, contas).voo) || 0);
   else if (info.mon) velocidade = Math.max(0, ...(String(info.mon.desl || '').match(/\d+(?:[.,]\d+)?/g) || []).map(x => +x.replace(',', '.')));
   if (!velocidade && +(token.dados || {}).desl) velocidade = +token.dados.desl;
   if (!velocidade) velocidade = 9;

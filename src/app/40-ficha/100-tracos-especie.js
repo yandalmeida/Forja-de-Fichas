@@ -20,8 +20,8 @@ function defesaEspecieHTML(ficha) {
     it.push(['Percepção às cegas', Math.max(+tracos.vcega || 0, (transformacao && +transformacao.vcega) || 0) + ' m']);
   if (ehPacoteDaOficina(especie.pk) && (especie.idi || []).length)
     it.push(['Idiomas da espécie', especie.idi.join(', ') + (especie.idiX ? ' + ' + especie.idiX + ' à escolha' : '')]);
-  if (tracos.dv || (transformacao && +transformacao.dv))
-    it.push(['Visão no escuro', Math.max(+tracos.dv || 0, (transformacao && +transformacao.dv) || 0) + ' m']);
+  const noEscuro = visaoNoEscuroDaFicha(ficha); // 40-ficha/229
+  if (noEscuro) it.push(['Visão no escuro', String(noEscuro).replace('.', ',') + ' m']);
   if (rr.length) it.push(['Resistências', rr.join(', ')]);
   if (tracos.imu && tracos.imu.length) it.push(['Imunidades', tracos.imu.join(', ')]);
   if (tracos.van && tracos.van.length) it.push(['Vantagem em', tracos.van.join('; ')]);

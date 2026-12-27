@@ -139,6 +139,26 @@ with sync_playwright() as p:
     s24('patrulheiro', 15, 'sombrio'); ok('Esquiva Sombria: o atacante rola de novo', A('Esquiva Sombria', 'cortante'))
     s24('patrulheiro', 11, 'cacador'); usa('presasuperior', ['tG']); ok('Presa Superior: 1d6 na outra criatura', 1 <= 60 - hp('tG') <= 6, hp('tG'))
 
+    # ---- movimento e visão que vêm da subclasse e da espécie (40-ficha/229) valem no token
+    anda = lambda: E(P, "deslocamentoDe(MAPA.toks.get('tA')).v")
+    ve_no_escuro = lambda: E(P, "visaoNoEscuro(MAPA.toks.get('tA'))")
+    s24('barbaro', 14, 'fanatico', dmgX={'furia': True}); usa('furiadeuses'); x = ef('tA', 'Fúria dos Deuses') or {}
+    ok('Fúria dos Deuses: voo e resistência por 1 minuto, 1×', x.get('vv') == 12 and 'necrótico' in x.get('res', '') and gastos('Fúria dos Deuses') == 1, [x, gastos('Fúria dos Deuses')])
+    s24('druida', 10, 'mar'); E(P, 'act.iramar()'); W(700); x = ef('tA', 'Nascido da Tempestade') or {}
+    ok('Ira do Mar no 10º: voo e resistências', x.get('vv') == 9 and 'trovejante' in x.get('res', ''), x)
+    s24('druida', 9, 'mar'); E(P, 'act.iramar()'); W(700); ok('no 9º, ainda não', not ef('tA', 'Nascido da Tempestade'))
+    s14('guerreiro', 1, '', especie='aarakocra', armadura=''); ok('aarakocra anda o voo dela no mapa', anda() == 15, anda())
+    s24('guerreiro', 5, '', especie='draconato_gema'); E(P, "act.voodrac({dataset:{v:'Voo da Gema'}})"); W(700); x = ef('tA', 'Voo da Gema') or {}
+    ok('Voo da Gema: 1 minuto de voo', x.get('vv') == 9, x)
+    s24('patrulheiro', 3, 'sombrio', especie='humano'); ok('Visão Umbral vale no escuro do mapa', ve_no_escuro() == 18, ve_no_escuro())
+
+    # ---- vantagem em salvaguarda contra uma condição, lida do texto
+    vant = lambda at='sab', **d: J("ajusteDaSalvaguarda({v:[],d:[],dd:[]},MAPA.toks.get('tA'),{dados:%s}).v" % json.dumps({'at': at, **d}))
+    s24('feiticeiro', 6, 'aberrante', especie='humano'); r = [vant(cond=['amedrontado']), vant(cond=['cego']), vant()]; ok('Defesas Psíquicas: contra amedrontado, não contra cego', r == [['Defesas Psíquicas'], [], []], r)
+    s24('guerreiro', 1, '', especie='duergar'); r = [vant('con', cond=['atordoado']), vant('con', cond=['caido'])]; ok('duergar: Fortitude Psiônica contra atordoado', len(r[0]) == 1 and not r[1], r)
+    s24('mago', 14, 'abjurador', especie='humano'); r = [vant(mg=1), vant()]; ok('Resistência a Magia aparece uma vez só', r == [['Resistência a Magia'], []], r)
+    s24('bardo', 7, 'danca', especie='humano'); ok('Contraencanto não vale sem ser usado', not vant(cond=['amedrontado']))
+
     # ---- nada disso vaza para subclasses de livros extras com nome parecido
     for c, sk in (('clerigo', 'ww24_sombra'), ('paladino', 'ww24_sagrado'), ('barbaro', 'ww24_elementos')):
         s24(c, 20, sk); r = J("ACOES_DOS_LIVROS.filter(a=>a.quando(fichaAberta())).map(a=>a.id)"); ok(sk + ': só as ações dela', not set(r) & {'mantosombra24', 'intimida24', 'atleta', 'duplicidade'}, r)

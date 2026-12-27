@@ -137,6 +137,7 @@ function botoesDaEspecieNoRecurso(ficha, recurso, desligado) {
       (temTalento(ficha, ['x_medo_dragao', 'md_rugido']) ? botao('rugidodragao', 'Rugir', 'Gasta o sopro: SAB ou amedrontado por 1 minuto') : '')
     );
   if (nome === 'Voo Dracônico') return botao('voodrac', 'Voar', 'Ação bônus: voo igual ao deslocamento por 10 minutos');
+  if (nome === 'Voo da Gema') return botao('voodrac', 'Voar', 'Ação bônus: voo igual ao deslocamento por 1 minuto, pairando', ' data-v="Voo da Gema"');
   if (nome === 'Explosão de Adrenalina') return botao('adrenalina', 'Usar', 'Ação bônus: Disparada e PV temporários');
   if (nome === 'Passo Feérico') return botao('passoesp', 'Teleportar', 'Ação bônus: teletransporte de até 9 m', ' data-v="Passo Feérico"');
   if (nome === 'Ancestral Gigante' && ficha.espEsc === 'nuvem')

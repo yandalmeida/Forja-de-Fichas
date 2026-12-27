@@ -182,6 +182,16 @@ Object.assign(PASSOS_DOS_LIVROS, {
     ],
     faz: usaPoderSelvagem
   },
+  furiadeuses: {
+    mesa: true,
+    faz: ({ eu, contas }) =>
+      pedeCondicoes([eu.id], [], 'Fúria dos Deuses', {
+        ...porUmMinuto(eu),
+        vv: contas.desl,
+        res: 'necrótico, psíquico, radiante',
+        nt: 'reação e um uso de Fúria: quem cairia a 0 PV a até 9 m fica com PV iguais ao seu nível de bárbaro'
+      })
+  },
   viagemarvore: {
     eco: 'bo',
     mesa: true,

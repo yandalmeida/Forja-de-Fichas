@@ -107,6 +107,13 @@ ACOES_DOS_LIVROS.push(
     quando: naFuria(daBase('barbaro', 'coracao', NUNCA, 14))
   },
   {
+    id: 'furiadeuses',
+    n: 'Assumir',
+    dica: 'Em fúria, 1 minuto: voo igual ao deslocamento, pairando, e resistência a necrótico, psíquico e radiante',
+    quando: naFuria(daBase('barbaro', 'fanatico', NUNCA, 14)),
+    recurso: 'Fúria dos Deuses'
+  },
+  {
     id: 'viagemarvore',
     n: 'Viagem pela Árvore',
     dica: 'Em fúria, ação bônus: teletransporte de até 18 m (uma vez por fúria, até 45 m, com até seis aliados)',

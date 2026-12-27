@@ -210,7 +210,8 @@ function espiritoGuerreiro() {
 }
 
 /* Ira do Mar (druida do Mar, 2024, 3º): ação bônus, gasta uma Forma Selvagem; um alvo marcado a até 1,5 m faz CON ou sofre
-   SAB d6 de frio (mínimo 1d6) e é empurrado 4,5 m; quem passa não sofre nada. */
+   SAB d6 de frio (mínimo 1d6) e é empurrado 4,5 m; quem passa não sofre nada. No 10º (Nascido da Tempestade), enquanto dura,
+   voo igual ao deslocamento e resistência a elétrico, frio e trovejante. */
 function iraDoMar() {
   const ficha = fichaAberta();
   if (!ficha || !temSubclasse(ficha, 'druida', 'mar', 99, 3)) return;
@@ -220,6 +221,15 @@ function iraDoMar() {
   const eu = SESSAO && tokenDaFichaAberta();
   const alvos = eu ? [...MAPA.alvos].filter(id => MAPA.toks.has(id) && metrosEntre(eu, MAPA.toks.get(id)) <= 1.6) : [];
   gastaRecurso('forma');
+  if (eu && temSubclasse(ficha, 'druida', 'mar', 99, 10))
+    pedeCondicoes([eu.id], [], 'Nascido da Tempestade', {
+      src: eu.id,
+      vv: contas.desl,
+      res: 'elétrico, frio, trovejante',
+      n: 100,
+      q: 'ini',
+      anc: 'src'
+    });
   if (!eu || !alvos.length)
     return mostraAviso('Ira do Mar: o borrifo fica a até 1,5 m de você por 10 minutos. Na mesa, marque (🎯) quem está nele antes de usar.');
   pedeSalvaguarda({

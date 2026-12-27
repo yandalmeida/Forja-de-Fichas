@@ -2,12 +2,15 @@
 function transformacaoAtiva(f) {
   return (f && f.tfAtiva && (f.tfs || []).find(x => x.id === f.tfAtiva)) || null;
 }
-function movimentoDe(ficha) {
+/* voo, natação e escalada que valem agora. "Igual ao deslocamento" é o da conta (monge, bárbaro, talentos), não só o da espécie */
+function movimentoDe(ficha, contas = calcula(ficha)) {
   const mv = { ...(especieDe(ficha).mov || {}), ...((tracosDe(ficha) || {}).movL || {}) },
-    transformacao = transformacaoAtiva(ficha);
+    transformacao = transformacaoAtiva(ficha),
+    aPe = +contas.desl || 0;
+  semOMovimentoProibido(ficha, contas, mv); // 40-ficha/229
   {
     const L = (ficha.tl || []).map(t => (TALENTOS_E_ITENS.T[t.k] || {}).fx || {});
-    if (L.some(e => e.nado)) mv.nado = Math.max(+mv.nado || 0, (+especieDe(ficha).m || 9) + L.reduce((a, e) => a + (+e.desl || 0), 0));
+    if (L.some(e => e.nado)) mv.nado = Math.max(+mv.nado || 0, aPe);
   }
   if (transformacao)
     TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {
@@ -15,19 +18,17 @@ function movimentoDe(ficha) {
     });
   if (transformacao && transformacao.paira && mv.voo) mv.paira = true;
   // Sintonia Totêmica da Águia (bárbaro de 2014, 14º): em fúria, voa no deslocamento normal (40-ficha/192)
-  if (!transformacao && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(ficha)) mv.voo = Math.max(+mv.voo || 0, +especieDe(ficha).m || 9);
+  if (!transformacao && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(ficha)) mv.voo = Math.max(+mv.voo || 0, aPe);
   // itens com voo, natação ou escalada (fx voo/nado/escal; 'desl' = igual ao deslocamento a pé)
   const doItem = somaDosItens(fontesFx(ficha)).mov;
-  const aPe = +especieDe(ficha).m || 9;
   for (const q in doItem) mv[q] = Math.max(+mv[q] || 0, doItem[q] === 'desl' ? aPe : +doItem[q] || 0);
   // Poção de Voo (40-ficha/197)
-  if (typeof pocaoDeVooAtiva === 'function' && pocaoDeVooAtiva(ficha)) mv.voo = Math.max(+mv.voo || 0, +especieDe(ficha).m || 9);
+  if (typeof pocaoDeVooAtiva === 'function' && pocaoDeVooAtiva(ficha)) mv.voo = Math.max(+mv.voo || 0, aPe);
   if (!transformacao && ehExploradorHabil(ficha) >= 6) {
-    const b = (+especieDe(ficha).m || 9) + 1.5;
-    mv.nado = Math.max(+mv.nado || 0, b);
-    mv.escal = Math.max(+mv.escal || 0, b);
+    mv.nado = Math.max(+mv.nado || 0, aPe);
+    mv.escal = Math.max(+mv.escal || 0, aPe);
   }
-  return mv;
+  return somaMovimentoDosTextos(ficha, contas, mv); // 40-ficha/229
 }
 function transformacaoHTML(ficha, contas) {
   const L = ficha.tfs || [],

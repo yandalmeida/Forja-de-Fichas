@@ -373,3 +373,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,3% (igual) depois do alcance de quem está montado.
 - 27/12: 91,2% (era 91,3%) depois das magias sempre preparadas, das escolhas dos talentos e dos itens que reagem (40-ficha/161 e 214).
 - 27/12: 91,3% (igual) depois dos botões da ficha que gastam a ação.
+- 27/12: 91,2% (−0,1) depois do movimento, da visão e das vantagens lidos do texto e dos antecedentes de 2014 (contas da ficha, na base).

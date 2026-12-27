@@ -79,15 +79,17 @@ function rugidoDoDragao() {
   });
 }
 
-/* Voo Dracônico (draconato de 2024, 5º): ação bônus; voo igual ao deslocamento por 10 minutos */
-function vooDraconico() {
+/* Voo Dracônico (draconato de 2024 e dracthyr, 5º): ação bônus; voo igual ao deslocamento por 10 minutos.
+   Voo da Gema (draconato de gema, 5º): o mesmo por 1 minuto, pairando */
+function vooDraconico(nome = 'Voo Dracônico') {
   const ficha = fichaAberta();
-  const recurso = ficha && recursoDaEspecie(ficha, null, 'Voo Dracônico');
-  if (!restaUso(ficha, recurso)) return mostraAviso('Voo Dracônico: já usado (volta no descanso longo).');
+  const recurso = ficha && recursoDaEspecie(ficha, null, nome);
+  if (!restaUso(ficha, recurso)) return mostraAviso(nome + ': já usado (volta no descanso longo).');
+  const minutos = nome === 'Voo da Gema' ? 1 : 10;
   comAcao('bo', token => {
     gastaRecurso(recurso.id);
-    if (token) pedeCondicoes([token.id], [], 'Voo Dracônico', { src: token.id, vv: deslocamentoDe(token).v || 9, n: 100, q: 'ini', anc: 'src' });
-    mostraAviso('✨ Voo Dracônico: asas por 10 minutos, voo igual ao seu deslocamento.');
+    if (token) pedeCondicoes([token.id], [], nome, { src: token.id, vv: deslocamentoDe(token).v || 9, n: minutos * 10, q: 'ini', anc: 'src' });
+    mostraAviso('✨ ' + nome + ': asas por ' + (minutos === 1 ? '1 minuto' : minutos + ' minutos') + ', voo igual ao seu deslocamento.');
   });
 }
 
@@ -337,8 +339,8 @@ Object.assign(act, {
   rugidodragao() {
     rugidoDoDragao();
   },
-  voodrac() {
-    vooDraconico();
+  voodrac(botao) {
+    vooDraconico(botao.dataset.v);
   },
   adrenalina() {
     explosaoDeAdrenalina();

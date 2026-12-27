@@ -721,11 +721,7 @@ function visaoNoEscuro(token) {
   const d = token.dados || {};
   if (d.ve !== undefined && d.ve !== '') return Math.max(0, +d.ve || 0);
   const info = infoDoToken(token);
-  if (info.f) {
-    const T = tracosDe(info.f),
-      tf = transformacaoAtiva(info.f);
-    return Math.max((T && +T.dv) || 0, (tf && +tf.dv) || 0);
-  }
+  if (info.f) return visaoNoEscuroDaFicha(info.f); // 40-ficha/229
   if (info.mon) {
     const m = String(info.mon.sent || '').match(/vis[ãa]o no escuro\s*(\d+(?:[.,]\d+)?)/i);
     return m ? +m[1].replace(',', '.') : 0;
