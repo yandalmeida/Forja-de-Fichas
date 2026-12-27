@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Espaços de magia ajustáveis e itens que ativam visão",
+ "novo": [
+  "Ficha: botão Ajustar nos espaços de magia, para pôr ou tirar espaços em cada círculo e no pacto"
+ ],
+ "melhor": [
+  "Arma, Armadura e Cajado Encantados: escolha a magia guardada, veja qual é no botão e troque quando quiser. Gema da Visão dá visão verdadeira no token; Olho de Vecna com visão verdadeira de 72 m e CD 18. Montado, a Lança de montaria aparece como de uma mão na ficha"
+ ],
+ "corrigido": [
+  "Manto dos Olhos com a visão verdadeira da regra de 2024; Anel de Raios X e Varinha de Detectar Inimigos agora marcam o efeito no token"
+ ]
+}
