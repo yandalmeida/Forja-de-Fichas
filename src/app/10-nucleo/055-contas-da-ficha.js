@@ -518,7 +518,19 @@ function conjuradoresNaConta(conta) {
   const slots = espacosDosLados.length > 1 ? juntaEspacos(ficha, espacosDosLados) : espacosDosLados[0];
   if (window.EPICO) somaEspacosEpicos(ficha, slots);
   if (pact && nivel('bruxo') >= 22) pact.lv = 6;
+  ajustaEspacosDaFicha(ficha, slots, pact);
   return { casters, slots, pact };
+}
+/* espaços a mais ou a menos que o jogador pôs na ficha (ficha.ajEsp = { 1: +1, 3: -1, p: +1 }; janela em mod/ficha/162) */
+function ajustaEspacosDaFicha(ficha, slots, pact) {
+  const ajuste = ficha.ajEsp || {};
+  for (let circulo = 1; circulo <= 9; circulo++) {
+    if (!+ajuste[circulo]) continue;
+    while (slots.length < circulo) slots.push(0);
+    slots[circulo - 1] = Math.max(0, slots[circulo - 1] + +ajuste[circulo]);
+  }
+  while (slots.length && !slots[slots.length - 1]) slots.pop();
+  if (pact && +ajuste.p) pact.q = Math.max(0, pact.q + +ajuste.p);
 }
 /* níveis acima de 20 (opção Épico) */
 function somaEspacosEpicos(ficha, slots) {

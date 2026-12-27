@@ -580,11 +580,16 @@ function magiaDePactoHTML(ficha, contas) {
         `</div></div>`
     : '';
 }
+/* o cartão aparece para quem conjura ou já ajustou os espaços; "Ajustar" abre a janela (act.ajesp, mod/ficha/162) */
 function espacosDeMagiaHTML(ficha, contas) {
-  return contas.slots.length
-    ? `<div class="card"><h3>Espaços de magia</h3>` +
+  const ajustados = Object.values(ficha.ajEsp || {}).some(Number);
+  return contas.slots.length || (!ehSw(ficha) && (contas.casters.length || ajustados))
+    ? `<div class="card"><h3>Espaços de magia <button class="btn sm ghost" data-a="ajesp">Ajustar</button></h3>` +
+        (ajustados ? `<p class="mute" style="margin:0 0 8px;font-size:14px">Com ajuste seu.</p>` : '') +
+        (contas.slots.some(Number) ? '' : `<p class="mute" style="margin:0;font-size:14px">Nenhum espaço.</p>`) +
         contas.slots
           .map((q, i) => {
+            if (!q) return '';
             const used = +(ficha.slots[i + 1] || 0);
             return (
               `<div class="sl"><b>${i + 1}º círculo</b><div class="pips">` +

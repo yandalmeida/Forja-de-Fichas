@@ -66,3 +66,6 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - Lança de montaria montada: a linha do ataque na ficha mostra "uma mão (montado)" (`propriedadesNaLinhaDoAtaque`, 40-ficha/020).
 - Magia guardada (Arma, Armadura e Cajado Encantados): `poder.mg.guarda = { nv, esc }`. Na primeira vez a pessoa escolhe a magia (lista do círculo e das
   escolas), que fica em `item.mag`; depois conjura direto com a CD e o ataque do item (`magiaQueOPoderConjura`, mod/ficha/227). Teste `magia_guardada.py`.
+- Espaços de magia ajustáveis (pedido do dono, 27/12): botão "Ajustar" no cartão de espaços abre a janela com − e + por círculo (1º a 9º) e no pacto.
+  Guarda só a diferença em `ficha.ajEsp` ({1:+1, p:+1}); `ajustaEspacosDaFicha` (10-nucleo/055) soma na conta, então subir de nível continua somando.
+  Nunca abaixo de zero; o gasto acompanha o total; quem não conjura também pode ganhar espaços. Janela em `mod/ficha/162`. Teste `espacos_ajustados.py`.
