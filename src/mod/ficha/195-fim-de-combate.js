@@ -61,6 +61,7 @@ function combateAcabouNaMinhaFicha() {
   combateEmCurso = false;
   const ficha = minhaFicha();
   if (!ficha || ehCpr(ficha) || soLeitura) return;
+  ofereceRecolher(ficha); // mod/ficha/228
   if (fimDeCombateNaFicha(ficha)) {
     salvaFicha(ficha);
     if (view === 'ficha' && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();

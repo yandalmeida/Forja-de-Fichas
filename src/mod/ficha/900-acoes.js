@@ -216,6 +216,7 @@ Object.assign(act, {
     if (situacaoLigada(sT)) ataque.sit = 1;
     const extras = extrasDoAtaque(ficha, contas, arma, ataque);
     if (!municaoPode(ficha, arma, () => act.atk(botao), swMunicaoDoAtaque(ficha, arma))) return;
+    if (!temArmaNaMao(ficha, arma, () => act.atk(botao))) return;
     if (!podeAgir(() => act.atk(botao))) return;
     if (!confirmaAtaque(alcanceDoGolpe(ficha, arma), tokenDaFichaAberta(), () => act.atk(botao))) return;
     if (!recargaPode(ficha, arma, () => act.atk(botao))) return;
@@ -225,6 +226,7 @@ Object.assign(act, {
         gastaAcao(g_);
         marcaRecarga(g_, ficha, arma);
         municaoGasta(ficha, arma, swMunicaoDoAtaque(ficha, arma));
+        arremessaArma(ficha, arma);
         const BD = bonusAtaque(extras);
         if (extras.gAtk.length)
           setTimeout(() => {

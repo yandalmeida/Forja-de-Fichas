@@ -161,7 +161,9 @@ function ataquesNoPainelHTML(token) {
   if (!ficha || ehCpr(ficha) || incapacitadoPor(token)) return '';
   const contas = calcula(ficha);
   const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(alvo => alvo && alvo.id !== token.id);
-  const armas = (ficha.armas || []).map((arma, i) => (arma.ativa === false ? '' : ataqueNoPainelHTML(ficha, contas, arma, i, alvos))).join('');
+  const armas = (ficha.armas || [])
+    .map((arma, i) => (arma.ativa === false ? '' : ataqueNoPainelHTML(ficha, contas, arma, i, alvos) + noChaoHTML(ficha, arma, i)))
+    .join('');
   const magias = magiasNoPainelHTML(ficha);
   if (!armas && !magias) return '';
   return `<div class="atks">${armas ? tituloDosAtaquesHTML(alvos) + armas : ''}${magias}</div>`;

@@ -850,7 +850,7 @@ function armaduraLinhaHTML(ficha, arma, i, c) {
       .filter(Boolean)
       .map(esc)
       .join(' · ') +
-    `</small></div><div class="ctl">` +
+    `</small>${noChaoHTML(ficha, arma, i)}</div><div class="ctl">` +
     grupoSelecionadoHTML(ficha, arma.grupo, `data-egrp="w:${i}"`, arma.nome) +
     swBotaoModificar(ficha, arma, 'w', i) +
     `<button class="chip ${on ? 'on' : ''}" data-a="armativa" data-v="${i}"` +

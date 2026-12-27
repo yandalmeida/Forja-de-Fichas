@@ -535,7 +535,10 @@ Object.assign(act, {
   armaquantas(b) {
     mudaFicha(f => {
       const arma = f.armas[+b.dataset.v];
-      if (arma) arma.q = Math.min(999, Math.max(1, quantasArmas(arma) + +b.dataset.d));
+      if (!arma) return;
+      // com armas no chão, tirar uma é dizer que ela se perdeu
+      if (+b.dataset.d < 0 && quantasArmas(arma) > 1 && arma.arremessadas) arma.arremessadas = quantasNoChao(arma) - 1;
+      arma.q = Math.min(999, Math.max(1, quantasArmas(arma) + +b.dataset.d));
     });
   },
   armedit(b) {

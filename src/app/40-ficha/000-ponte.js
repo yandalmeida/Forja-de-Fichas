@@ -112,6 +112,8 @@ for (const a of [
   'livroconto',
   'abjurar',
   'acendearma',
+  'recolhearma',
+  'recolhetudo',
   'contraarma',
   'itpoder',
   'mwok',

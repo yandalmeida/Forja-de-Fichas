@@ -6,9 +6,25 @@
 /* armas que uma característica põe e tira sozinha da ficha: quem cuida delas é a própria característica */
 const MARCAS_DE_ARMA_AUTOMATICA = ['livro', 'psi', 'bst', 'arm', 'solar', 'tent', 'estrela'];
 const quantasArmas = arma => Math.max(1, Math.floor(+arma.q) || 1);
-const pesoDaPilha = arma => pesoDaArma(arma) * quantasArmas(arma);
+/* arma.arremessadas = quantas estão no chão do combate (mod/ficha/228); o resto está na mão */
+const quantasNoChao = arma => Math.min(quantasArmas(arma), Math.max(0, +arma.arremessadas || 0));
+const quantasNaMao = arma => quantasArmas(arma) - quantasNoChao(arma);
+const pesoDaPilha = arma => pesoDaArma(arma) * quantasNaMao(arma);
 /* "Azagaia ×10" */
 const nomeDaPilha = arma => (arma.nome || '') + (quantasArmas(arma) > 1 ? ' ×' + quantasArmas(arma) : '');
+
+/* "2 no chão · Recolher", embaixo do ataque. No meio da luta pega-se uma por vez */
+function noChaoHTML(ficha, arma, indice) {
+  const noChao = quantasNoChao(arma);
+  if (!noChao) return '';
+  const soLer = soLeitura && ficha.id === ID_SO_LEITURA;
+  const rotulo = iniciativaLigada() ? 'Pegar uma' : noChao > 1 ? 'Recolher ' + noChao : 'Recolher';
+  return (
+    `<span class="munl"><span>${noChao} no chão, ${quantasNaMao(arma) || 'nenhuma'} na mão</span>` +
+    (soLer ? '' : `<button class="btn sm ghost" data-a="recolhearma" data-f="${ficha.id}" data-v="${indice}">↩ ${rotulo}</button>`) +
+    `</span>`
+  );
+}
 
 /* arma com sintonia, efeito em quem usa, habilidade, carga ou modificação é contada uma a uma */
 function podeEmpilhar(arma) {
@@ -20,7 +36,7 @@ function podeEmpilhar(arma) {
 const campoVazio = valor => !valor || (typeof valor === 'object' && !Object.keys(valor).length);
 /* tudo o que faz uma arma ser diferente de outra, em texto. Os campos opcionais entram com o valor que a conta usaria */
 function retratoDaArma(arma) {
-  const { q, ativa, grupo, mun, base, props, bdano, kg, attr, prof, profMan, ...resto } = arma;
+  const { q, arremessadas, ativa, grupo, mun, base, props, bdano, kg, attr, prof, profMan, ...resto } = arma;
   const modelo = armaBase(arma) || arma.nome || '';
   const outros = Object.keys(resto)
     .filter(campo => !campoVazio(resto[campo]))
@@ -47,6 +63,8 @@ function juntaArmasIguais(ficha) {
   ficha.armas.forEach(arma => {
     const pilha = pilhas.find(outra => armasIguais(outra, arma));
     if (!pilha) return pilhas.push(arma);
+    const noChao = quantasNoChao(pilha) + quantasNoChao(arma);
+    if (noChao) pilha.arremessadas = noChao;
     pilha.q = quantasArmas(pilha) + quantasArmas(arma);
     pilha.ativa = pilha.ativa !== false || arma.ativa !== false;
     pilha.grupo = pilha.grupo || arma.grupo;
@@ -61,6 +79,7 @@ function separaUmaArma(ficha, indice) {
   if (!pilha || quantasArmas(pilha) < 2) return pilha;
   const sozinha = clone(pilha);
   delete sozinha.q;
+  delete sozinha.arremessadas;
   pilha.q = quantasArmas(pilha) - 1;
   ficha.armas.splice(indice, 0, sozinha);
   return sozinha;
