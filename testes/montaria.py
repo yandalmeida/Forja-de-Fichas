@@ -113,8 +113,8 @@ with sync_playwright() as p:
     E(P,"tokenApagar(['%s'])"%cid);W(1200);ok('montaria removida: cavaleiro desmonta',not E(P,"(MAPA.toks.get('tA').dados||{}).mont"))
     # 8) 2014 e Oficina
     E(P,"minhaFicha().sis='2014';conjuraMagia(0,'slot',2)");W(1000);c=cor(P);ok('2014: corcel de cavalo de guerra (CA 11, 19 PV)',c and c['d'].get('ca')==11 and c['d'].get('max')==19,c)
-    E(P,"abreJanela(tokenDaFichaEditorHTML('fA'))");W(300);ok('Oficina: botão de imagem montado',P.locator('[data-ftokm]').count()==1 and P.locator('[data-k=tokImgMont]').count()==1)
-    ok('Oficina: botão de imagem da montaria',P.locator('[data-ftokc]').count()==1)
+    E(P,"abreJanela(tokenDaFichaEditorHTML('fA'))");W(300);ok('Oficina: imagens de montaria saíram do editor de token',P.locator('[data-ftokm]').count()==0 and P.locator('[data-ftokc]').count()==0)
+    ok('Oficina: editor de token abre as montarias do personagem',P.locator('#modalroot [data-a=montficha][data-m=corcel][data-f=fA]').count()==1 and P.locator('#modalroot [data-a=montnova][data-f=fA]').count()==1)
     E(P,"fechaJanela&&fechaJanela();const f=minhaFicha();f.tokImgCorcel=%s;salvaFicha(f);conjuraMagia(0,'slot',2)"%json.dumps(PNG));W(1200);c=cor(P)
     ok('montaria com a imagem escolhida',c and E(P,"MAPA.imgs['%s']"%c['id'])==PNG,c and E(P,"(MAPA.imgs['%s']||'').slice(0,40)"%c['id']))
     # combate: montar custa metade do deslocamento no turno

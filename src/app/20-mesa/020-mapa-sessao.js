@@ -111,10 +111,20 @@ const cavaleiroDe = m => {
   for (const t of MAPA.toks.values()) if (t !== m && t.dados && t.dados.mont === m.id) return t;
   return null;
 };
+/* a imagem do cavaleiro montado: a escolhida na ficha daquela montaria (com armadura, se ela leva barda; 40-ficha/194),
+   ou a antiga do editor de token, que vale para qualquer montaria */
+function imagemMontadoDe(ficha, montaria) {
+  if (!ficha || !montaria) return '';
+  const dados = montaria.dados || {},
+    id = (dados.montDe && dados.montDe.f === ficha.id && dados.montDe.m) || (dados.corcelDe === ficha.id ? 'corcel' : ''),
+    doEstabulo = (id && (ficha.estabulo || {})[id]) || {},
+    armada = id && typeof montariaArmada === 'function' && montariaArmada(ficha, id);
+  return imagemSegura((armada && doEstabulo.imgMontArm) || doEstabulo.imgMont || ficha.tokImgMont || '');
+}
 const montariaImagemDe = r => {
   const F_ = r && r.membro ? fichaDoMembro(r.membro) : {};
   if (!F_.f) return !!(r.dados && r.dados.vis && r.dados.vis.mont); // ficha privada: vale o que o dono publicou
-  return !!(F_.f.tokImgMont && !(r.dados && r.dados.forma));
+  return !!(imagemMontadoDe(F_.f, montariaDe(r)) && !(r.dados && r.dados.forma));
 };
 const montariaInfo = token => {
   const m = montariaDe(token),
@@ -173,7 +183,7 @@ function infoDoToken(token) {
       0
     ),
     ca = ca0 == null ? null : Math.max(ca0 + caB, caM);
-  const imgM = !segundaForma && ficha && ficha.tokImgMont && montariaDe(token) ? imagemSegura(ficha.tokImgMont) : '';
+  const imgM = !segundaForma && ficha ? imagemMontadoDe(ficha, montariaDe(token)) : '';
   return {
     nome: segundaForma && dados.nome2 ? dados.nome2 : nome0,
     nome0,

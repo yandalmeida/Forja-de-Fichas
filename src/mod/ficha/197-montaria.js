@@ -8,6 +8,13 @@
 const TIPO_DA_CRIATURA_DO_CORCEL = { cel: 'Celestial', fey: 'Fada', dem: 'Corruptor' };
 const NOMES_EN_DO_CORCEL = { cel: 'Celestial Steed', fey: 'Fey Steed', dem: 'Fiend Steed' };
 
+/* a ficha de que a janela fala: a do botão (data-f, quando vem da Oficina) ou a aberta */
+const fichaDoBotao = botao => (botao && botao.dataset && botao.dataset.f && fichas[botao.dataset.f]) || fichaAberta();
+/* muda a ficha da montaria: a aberta redesenha a ficha; a que veio da Oficina salva e redesenha a Oficina (mudaTokenDaFicha) */
+function mudaFichaDaMontaria(ficha, fn) {
+  if (fichaAberta() === ficha) return mudaFicha(fn);
+  mudaTokenDaFicha(ficha.id, fn);
+}
 /* bônus de ataque e CD das magias do paladino, para a Investida do corcel e o Olhar Funesto */
 function contaDaMagiaDoCorcel(ficha) {
   try {
@@ -135,41 +142,56 @@ async function fichaDaMontaria(ficha, id) {
 
 /* ---------- a janela da ficha: troca de tipo do corcel, personalizar, voltar ao original e tirar do estábulo ---------- */
 function botoesDaMontariaHTML(ficha, id) {
-  const doEstabulo = (ficha.estabulo || {})[id] || {};
+  const doEstabulo = (ficha.estabulo || {})[id] || {},
+    alvo = `data-m="${esc(id)}" data-f="${esc(ficha.id)}"`;
   return (
     `<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 10px">` +
-    `<button class="btn sm" data-a="montperso" data-m="${esc(id)}">✎ Personalizar</button>` +
-    `<button class="btn sm ghost" data-a="montitens" data-m="${esc(id)}">🎒 Itens</button>` +
+    `<button class="btn sm" data-a="montperso" ${alvo}>✎ Personalizar</button>` +
+    `<button class="btn sm ghost" data-a="montitens" ${alvo}>🎒 Itens</button>` +
     (doEstabulo.mon && !doEstabulo.extra
-      ? `<button class="btn sm ghost" data-a="montoriginal" data-m="${esc(id)}" title="Desfaz a personalização">↺ Voltar ao original</button>`
+      ? `<button class="btn sm ghost" data-a="montoriginal" ${alvo} title="Desfaz a personalização">↺ Voltar ao original</button>`
       : '') +
-    (doEstabulo.extra ? `<button class="btn sm ghost" data-a="monttira" data-m="${esc(id)}" style="color:var(--acc)">Tirar das montarias</button>` : '') +
+    (doEstabulo.extra ? `<button class="btn sm ghost" data-a="monttira" ${alvo} style="color:var(--acc)">Tirar das montarias</button>` : '') +
     `</div>`
   );
 }
-/* as duas imagens do token: a normal e a com armadura (vale quando ela leva uma barda) */
+/* as imagens do token: a montaria e você montado nela, cada uma normal e com armadura (vale quando ela leva uma barda).
+   As antigas do editor de token (tokImgCorcel, tokImgMont) continuam valendo até serem trocadas aqui. */
+const VAGAS_DE_IMAGEM_DA_MONTARIA = [
+  ['img', 'Montaria', 'no mapa e no cartão'],
+  ['imgArm', 'Montaria com armadura', 'quando ela leva uma barda'],
+  ['imgMont', 'Você montado', 'seu token, do tamanho dela'],
+  ['imgMontArm', 'Você montado com armadura', 'montado e ela com barda']
+];
+function imagemAtualDaVaga(ficha, id, campo) {
+  const doEstabulo = (ficha.estabulo || {})[id] || {};
+  if (campo === 'img') return doEstabulo.img || (id === 'corcel' && ficha.tokImgCorcel) || '';
+  if (campo === 'imgMont') return doEstabulo.imgMont || ficha.tokImgMont || '';
+  return doEstabulo[campo] || '';
+}
 function imagensDaMontariaHTML(ficha, id) {
-  const doEstabulo = (ficha.estabulo || {})[id] || {},
-    montaria = montariasDaFicha(ficha).find(m => m.id === id) || { id },
-    vaga = (campo, rotulo, ajuda) => {
-      const atual = campo === 'img' ? imagemDaMontaria(ficha, montaria, { temBarda: false }) : doEstabulo.imgArm,
-        imagem = imagemSegura(atual);
-      return (
-        `<div style="text-align:center;min-width:120px">` +
-        (imagem
-          ? `<img src="${imagem}" alt="${esc(rotulo)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`
-          : `<div class="mute" style="width:64px;height:64px;border-radius:50%;border:1px dashed var(--line);margin:0 auto;display:grid;place-items:center">♞</div>`) +
-        `<div style="font-size:13px;font-weight:600;margin:4px 0 2px">${rotulo}</div>` +
-        `<label class="btn sm ghost" style="cursor:pointer">${doEstabulo[campo] ? 'Trocar' : '+ Imagem'}` +
-        `<input type="file" accept="image/*" hidden data-montimg="${esc(id)}|${campo}" aria-label="${esc(rotulo)}"></label>` +
-        (doEstabulo[campo] ? `<button class="btn sm ghost" data-a="montimgrm" data-m="${esc(id)}" data-k="${campo}">Tirar</button>` : '') +
-        `<div class="mute" style="font-size:12px;margin-top:2px">${ajuda}</div></div>`
-      );
-    };
+  const vaga = ([campo, rotulo, ajuda]) => {
+    const imagem = imagemSegura(imagemAtualDaVaga(ficha, id, campo)),
+      propria = !!((ficha.estabulo || {})[id] || {})[campo];
+    return (
+      `<div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap">` +
+      (imagem
+        ? `<img src="${imagem}" alt="${esc(rotulo)}" style="width:56px;height:56px;flex:none;border-radius:50%;object-fit:cover">`
+        : `<div class="mute" style="width:56px;height:56px;flex:none;border-radius:50%;border:1px dashed var(--line);display:grid;place-items:center">♞</div>`) +
+      `<div style="min-width:0"><div style="font-size:14px;font-weight:600">${rotulo}</div>` +
+      `<div class="mute" style="font-size:12px;margin-bottom:4px">${ajuda}</div><div class="row" style="gap:4px">` +
+      `<label class="btn sm ghost" style="cursor:pointer">${imagem ? 'Trocar' : '+ Imagem'}` +
+      `<input type="file" accept="image/*" hidden data-montimg="${esc(ficha.id)}|${esc(id)}|${campo}" aria-label="${esc(rotulo)}"></label>` +
+      (imagem
+        ? `<button class="btn sm ghost" data-a="montimgrm" data-m="${esc(id)}" data-f="${esc(ficha.id)}" data-k="${campo}"` +
+          `${propria ? '' : ' title="Imagem antiga do editor de token"'}>Tirar</button>`
+        : '') +
+      `</div></div></div>`
+    );
+  };
   return (
-    `<div class="row" style="gap:16px;justify-content:center;flex-wrap:wrap;margin:0 0 12px">` +
-    vaga('img', 'Imagem', 'no mapa e no cartão') +
-    vaga('imgArm', 'Com armadura', 'troca sozinha quando ela leva uma barda') +
+    `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 14px">` +
+    VAGAS_DE_IMAGEM_DA_MONTARIA.map(vaga).join('') +
     `</div>`
   );
 }
@@ -177,21 +199,38 @@ document.addEventListener('change', evento => {
   const campo = evento.target.dataset && evento.target.dataset.montimg,
     arquivo = campo && evento.target.files && evento.target.files[0];
   if (!arquivo) return;
-  const [id, chave] = campo.split('|');
+  const [idDaFicha, id, chave] = campo.split('|');
   evento.target.value = '';
   comprimeImagem(arquivo, 200, 0.85)
-    .then(endereco => trocaImagemDaMontaria(id, chave, endereco))
+    .then(endereco => fichas[idDaFicha] && trocaImagemDaMontaria(fichas[idDaFicha], id, chave, endereco))
     .catch(() => mostraAviso('Não foi possível abrir essa imagem.'));
 });
-function trocaImagemDaMontaria(id, chave, endereco) {
-  if (!['img', 'imgArm'].includes(chave)) return;
-  mudaFicha(ficha => {
-    const doEstabulo = ((ficha.estabulo = ficha.estabulo || {})[id] = ficha.estabulo[id] || {});
+/* as imagens antigas (uma do corcel, uma "montado" para todas) passam para as montarias, para cada uma poder ter a sua */
+function passaImagensAntigas(ficha) {
+  const estabulo = (ficha.estabulo = ficha.estabulo || {});
+  if (ficha.tokImgCorcel && temCorcel(ficha)) {
+    estabulo.corcel = estabulo.corcel || {};
+    if (!estabulo.corcel.img) estabulo.corcel.img = ficha.tokImgCorcel;
+  }
+  if (ficha.tokImgMont)
+    montariasDaFicha(ficha).forEach(m => {
+      estabulo[m.id] = estabulo[m.id] || {};
+      if (!estabulo[m.id].imgMont) estabulo[m.id].imgMont = ficha.tokImgMont;
+    });
+  delete ficha.tokImgCorcel;
+  delete ficha.tokImgMont;
+}
+function trocaImagemDaMontaria(ficha, id, chave, endereco) {
+  if (!VAGAS_DE_IMAGEM_DA_MONTARIA.some(v => v[0] === chave)) return;
+  mudaFichaDaMontaria(ficha, f => {
+    passaImagensAntigas(f);
+    const doEstabulo = (f.estabulo[id] = f.estabulo[id] || {});
     if (endereco) doEstabulo[chave] = endereco;
     else delete doEstabulo[chave];
   });
-  montariaMandaPvAoToken(fichaAberta(), id); // mod/mesa/156: o token no mapa troca de imagem
-  if (document.querySelector('#modalroot [data-montimg]')) abreJanela(fichaDaMontariaHTML(fichaAberta(), id));
+  montariaMandaPvAoToken(ficha, id); // mod/mesa/156: o token no mapa troca de imagem
+  if (typeof desenhaMapaTokens === 'function' && typeof SESSAO !== 'undefined' && SESSAO) desenhaMapaTokens(); // a imagem montado
+  if (document.querySelector('#modalroot [data-montimg]')) abreJanela(fichaDaMontariaHTML(ficha, id));
 }
 function corcelFichaHTML(ficha) {
   return fichaDaMontariaHTML(ficha, 'corcel');
@@ -207,7 +246,7 @@ function fichaDaMontariaHTML(ficha, id) {
           Object.entries(TIPOS_DE_CORCEL)
             .map(
               ([k, x]) =>
-                `<button class="btn sm${ficha.corcelTipo === k ? ' pri' : ''}" data-a="corcelescolhe" data-v="${k}"` +
+                `<button class="btn sm${ficha.corcelTipo === k ? ' pri' : ''}" data-a="corcelescolhe" data-v="${k}" data-f="${esc(ficha.id)}"` +
                 ` aria-pressed="${ficha.corcelTipo === k}">${x[3]} ${x[0]}</button>`
             )
             .join('') +
@@ -220,7 +259,7 @@ function fichaDaMontariaHTML(ficha, id) {
 }
 async function abreFichaDaMontaria(ficha, id) {
   if (id !== 'corcel') await dadosCarrega();
-  abreJanela(fichaDaMontariaHTML(fichaAberta() || ficha, id));
+  abreJanela(fichaDaMontariaHTML(fichas[ficha.id] || ficha, id));
 }
 
 /* ---------- personalizar: o editor de criatura da Oficina, guardando a cópia na ficha ---------- */
@@ -246,11 +285,11 @@ async function personalizaMontaria(ficha, id, nova) {
 /* chamada pelo Salvar do editor (mod/oficina/900) quando a criatura é de uma montaria */
 function guardaMontariaPersonalizada(criacao) {
   const { paraMontaria, tipo, id: _id, updatedAt, deleted, ...monstro } = clone(criacao),
-    ficha = fichaAberta();
+    ficha = fichas[paraMontaria.f];
   criacaoAberta = null;
   fechaJanela();
-  if (!ficha || ficha.id !== paraMontaria.f) return mostraAviso('Abra a ficha da montaria para salvar.');
-  mudaFicha(f => {
+  if (!ficha) return mostraAviso('Não achei a ficha dessa montaria.');
+  mudaFichaDaMontaria(ficha, f => {
     const estabulo = (f.estabulo = f.estabulo || {});
     if (paraMontaria.nova) estabulo[paraMontaria.m] = { extra: true, fonte: 'novo', mon: monstro, nome: monstro.nome };
     else estabulo[paraMontaria.m] = { ...(estabulo[paraMontaria.m] || {}), mon: monstro, nome: monstro.nome };
@@ -260,7 +299,8 @@ function guardaMontariaPersonalizada(criacao) {
 }
 
 /* ---------- acrescentar uma criatura qualquer como montaria ---------- */
-async function escolheMontariaNova() {
+async function escolheMontariaNova(ficha) {
+  const alvo = `data-f="${esc(ficha.id)}"`;
   abreJanela('<p class="mute">Carregando o bestiário…</p>');
   await dadosCarrega();
   const minhas = Object.values(CRIACOES)
@@ -273,10 +313,10 @@ async function escolheMontariaNova() {
   abreJanela(
     `<h3>♞ Nova montaria</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Escolha a criatura. Depois dá para personalizar` +
       ` a ficha dela e pôr barda, sela e outros itens.</p>` +
-      `<button class="btn" data-a="montaddnova" style="width:100%;margin-bottom:10px">✎ Criar do zero</button>` +
+      `<button class="btn" data-a="montaddnova" ${alvo} style="width:100%;margin-bottom:10px">✎ Criar do zero</button>` +
       (minhas.length
         ? `<b>Suas criaturas da Oficina</b><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 12px">` +
-          minhas.map(m => `<button class="btn sm" data-a="montadd" data-h="${esc(m.id)}">${esc(m.nome || 'Sem nome')}</button>`).join('') +
+          minhas.map(m => `<button class="btn sm" data-a="montadd" ${alvo} data-h="${esc(m.id)}">${esc(m.nome || 'Sem nome')}</button>`).join('') +
           `</div>`
         : '') +
       `<b>${nomeDoBestiario()}</b><input id="mont-q" type="search" placeholder="🔎 Nome, tipo ou tamanho (grifo, fera, enorme)"` +
@@ -288,7 +328,7 @@ async function escolheMontariaNova() {
             `<div class="row montc" data-n="${esc(tiraAcentos((m.nome + ' ' + m.en + ' ' + m.tipoM + ' ' + m.tam).toLowerCase()))}"` +
             ` style="gap:6px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)">` +
             `<span style="min-width:0"><b>${esc(m.nome)}</b> <span class="mute" style="font-size:12px">${esc(m.tam)} · ${esc(m.tipoM)} · ` +
-            `${esc(m.desl)}</span></span><button class="btn sm" data-a="montadd" data-id="${esc(m.id)}">Escolher</button></div>`
+            `${esc(m.desl)}</span></span><button class="btn sm" data-a="montadd" ${alvo} data-id="${esc(m.id)}">Escolher</button></div>`
         )
         .join('') +
       `</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
@@ -308,7 +348,7 @@ function acrescentaMontaria(botao) {
   const { tipo, id: _id, updatedAt, deleted, ...monstro } = clone(base),
     id = 'mx_' + uid();
   fechaJanela();
-  mudaFicha(ficha => {
+  mudaFichaDaMontaria(fichaDoBotao(botao), ficha => {
     (ficha.estabulo = ficha.estabulo || {})[id] = {
       extra: true,
       fonte: daOficina ? 'oficina:' + daOficina : 'livro:' + botao.dataset.id,
@@ -318,11 +358,10 @@ function acrescentaMontaria(botao) {
   });
   mostraAviso('♞ ' + monstro.nome + ' entrou nas montarias da ficha (aba Combate).');
 }
-function tiraMontaria(id) {
-  const ficha = fichaAberta(),
-    nome = (((ficha && ficha.estabulo) || {})[id] || {}).nome || 'A montaria';
+function tiraMontaria(ficha, id) {
+  const nome = (((ficha && ficha.estabulo) || {})[id] || {}).nome || 'A montaria';
   fechaJanela();
-  mudaFicha(f => {
+  mudaFichaDaMontaria(ficha, f => {
     if (f.estabulo) delete f.estabulo[id];
     if (f.montarias) delete f.montarias[id];
     (f.itens || []).forEach(item => {
@@ -331,14 +370,14 @@ function tiraMontaria(id) {
   });
   mostraAviso(nome + ' saiu das montarias. Os itens dela voltaram para o seu inventário.');
 }
-function voltaMontariaAoOriginal(id) {
-  mudaFicha(ficha => {
+function voltaMontariaAoOriginal(fichaAlvo, id) {
+  mudaFichaDaMontaria(fichaAlvo, ficha => {
     const doEstabulo = (ficha.estabulo || {})[id];
     if (!doEstabulo || doEstabulo.extra) return;
     delete ficha.estabulo[id];
     if (ficha.montarias && ficha.montarias[id]) delete ficha.montarias[id].dano;
   });
-  abreFichaDaMontaria(fichaAberta(), id);
+  abreFichaDaMontaria(fichaAlvo, id);
 }
 
 /* ---------- itens na montaria ---------- */
@@ -370,25 +409,27 @@ function itensDaMontariaHTML(ficha, id) {
               `<span style="min-width:0">${esc(item.n)}${+item.q > 1 ? ` <span class="mute">×${item.q}</span>` : ''}` +
               (outra ? ' <span class="mute" style="font-size:13px">· em outra montaria</span>' : '') +
               (item.kg ? ` <span class="mute" style="font-size:13px">· ${kgDaMontaria((+item.kg || 0) * (+item.q || 1))} kg</span>` : '') +
-              `</span><button class="chip ${aqui ? 'on' : ''}" data-a="montitem" data-m="${esc(id)}" data-v="${i}" aria-pressed="${aqui}">` +
+              `</span><button class="chip ${aqui ? 'on' : ''}" data-a="montitem" data-m="${esc(id)}" data-f="${esc(ficha.id)}" data-v="${i}" aria-pressed="${aqui}">` +
               `${aqui ? '✓ Na montaria' : 'Pôr'}</button></div>`
             );
           })
           .join('')
       : '<p class="mute">O inventário está vazio. Compre barda, sela ou alforjes na loja (Montarias e veículos).</p>') +
-    `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn sm ghost" data-a="ljabre">💰 Loja</button>` +
+    `<div class="row" style="justify-content:space-between;margin-top:12px">` +
+    (fichaAberta() === ficha ? `<button class="btn sm ghost" data-a="ljabre">💰 Loja</button>` : '<span></span>') +
     `<button class="btn pri" data-a="fechamodal">Pronto</button></div>`
   );
 }
-function poeItemNaMontaria(i, id) {
-  mudaFicha(ficha => {
+function poeItemNaMontaria(fichaAlvo, i, id) {
+  mudaFichaDaMontaria(fichaAlvo, ficha => {
     const item = (ficha.itens || [])[i];
     if (!item) return;
     if (item.mont === id) delete item.mont;
     else item.mont = id;
   });
-  montariaMandaPvAoToken(fichaAberta(), id); // a barda pode trocar a imagem do token
-  abreJanela(itensDaMontariaHTML(fichaAberta(), id));
+  montariaMandaPvAoToken(fichaAlvo, id); // a barda pode trocar a imagem do token
+  if (typeof desenhaMapaTokens === 'function' && typeof SESSAO !== 'undefined' && SESSAO) desenhaMapaTokens(); // a imagem montado com armadura
+  abreJanela(itensDaMontariaHTML(fichaAlvo, id));
 }
 /* o botão "♞ Montaria" do inventário: com uma montaria, põe ou tira; com várias, pergunta qual */
 function itemParaMontaria(i) {

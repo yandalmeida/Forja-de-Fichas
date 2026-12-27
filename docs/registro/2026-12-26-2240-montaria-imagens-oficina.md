@@ -1,0 +1,1 @@
+- 26/12 22:40 · conta 1 · Montarias: imagens de montaria e de montado saíram do editor de token para a ficha da montaria (normal e com armadura); a Oficina abre as montarias.

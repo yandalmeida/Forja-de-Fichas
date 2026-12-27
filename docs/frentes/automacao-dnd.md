@@ -408,3 +408,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   - Imagens (26/12, conta 1): `ficha.estabulo[id].img` (normal) e `.imgArm` (com armadura). `imagemDaMontaria` (40-ficha/194) escolhe a com
     armadura quando ela leva uma barda; a normal cai para a do corcel na Oficina (`tokImgCorcel`) ou a da criatura. Vagas na ficha da montaria
     (`imagensDaMontariaHTML`, `trocaImagemDaMontaria`, mod/ficha/197); o token troca sozinho ao pôr ou tirar a barda (`montariaMandaPvAoToken`, mod/mesa/156).
+  - Imagens do cavaleiro e Oficina (26/12, conta 1): quatro vagas por montaria (`VAGAS_DE_IMAGEM_DA_MONTARIA`: img, imgArm, imgMont, imgMontArm).
+    O token montado usa `imagemMontadoDe` (20-mesa/020): a da montaria em que está (com armadura se ela leva barda), senão a antiga `tokImgMont`.
+    As antigas (`tokImgCorcel`, `tokImgMont`) saíram do editor de token e passam para as montarias na primeira troca (`passaImagensAntigas`).
+    O editor de token da Oficina lista as montarias (`montariasDoTokenHTML`) e abre a ficha delas fora da ficha aberta: os botões levam `data-f`
+    (`fichaDoBotao`) e as mudanças passam por `mudaFichaDaMontaria`.

@@ -111,16 +111,37 @@ with sync_playwright() as p:
     ok('cura pelo cartão chega ao token: 17 PV',E(G,"MAPA.toks.get('%s').dados.hp"%cav['id'])==17,E(G,"MAPA.toks.get('%s').dados.hp"%cav['id']))
     # 7b) imagem normal e imagem com armadura: troca sozinha com a barda
     PNG2=PNG[:-4]+'BBB='
-    E(P,"trocaImagemDaMontaria('srd_cavalo_guerra','img',%s);trocaImagemDaMontaria('srd_cavalo_guerra','imgArm',%s)"%(json.dumps(PNG),json.dumps(PNG2)));W(1200)
+    E(P,"trocaImagemDaMontaria(minhaFicha(),'srd_cavalo_guerra','img',%s);trocaImagemDaMontaria(minhaFicha(),'srd_cavalo_guerra','imgArm',%s)"%(json.dumps(PNG),json.dumps(PNG2)));W(1200)
     ok('com barda, o token usa a imagem com armadura',E(G,"MAPA.imgs['%s']"%cav['id'])==PNG2,E(G,"(MAPA.imgs['%s']||'').slice(-12)"%cav['id']))
     ok('o cartão mostra a imagem com armadura',PNG2 in E(P,"montariaHTML(minhaFicha())"))
     E(P,"act.montficha({dataset:{m:'srd_cavalo_guerra'}})");W(600)
-    ok('a ficha da montaria tem as duas vagas de imagem',P.locator('#modalroot [data-montimg]').count()==2 and 'Com armadura' in E(P,"document.querySelector('#modalroot').innerText"))
+    ok('a ficha da montaria tem as quatro vagas de imagem',P.locator('#modalroot [data-montimg]').count()==4 and 'com armadura' in E(P,"document.querySelector('#modalroot').innerText"))
     P.locator('#modalroot [role=dialog]').screenshot(path=os.path.join(AQUI,'saida','montarias_imagens.png'));E(P,"fechaJanela()")
     E(P,"act.montitem({dataset:{m:'srd_cavalo_guerra',v:'%d'}})"%idx('srd_barda_placas'));W(1200)
     ok('sem barda, volta a imagem normal',E(G,"MAPA.imgs['%s']"%cav['id'])==PNG,E(G,"(MAPA.imgs['%s']||'').slice(-12)"%cav['id']))
     E(P,"act.montimgrm({dataset:{m:'srd_cavalo_guerra',k:'imgArm'}})");W(300)
     ok('tirar a imagem com armadura',not E(P,"!!minhaFicha().estabulo.srd_cavalo_guerra.imgArm"))
+    # 7c) você montado: normal e com armadura, por montaria
+    PNG3=PNG[:-4]+'CCC=';PNG4=PNG[:-4]+'DDD='
+    E(P,"trocaImagemDaMontaria(minhaFicha(),'srd_cavalo_guerra','imgMont',%s);trocaImagemDaMontaria(minhaFicha(),'srd_cavalo_guerra','imgMontArm',%s)"%(json.dumps(PNG3),json.dumps(PNG4)));W(500)
+    E(P,"act.montar({dataset:{v:'tA',m:'%s'}})"%cav['id']);W(1200)
+    ok('montada sem barda: a imagem "você montado"',E(G,"infoDoToken(MAPA.toks.get('tA')).img")==PNG3,E(G,"infoDoToken(MAPA.toks.get('tA')).img.slice(-8)"))
+    E(P,"act.montitem({dataset:{m:'srd_cavalo_guerra',v:'%d'}})"%idx('srd_barda_placas'));W(1200)
+    ok('montada com barda: a imagem "você montado com armadura"',E(G,"infoDoToken(MAPA.toks.get('tA')).img")==PNG4,E(G,"infoDoToken(MAPA.toks.get('tA')).img.slice(-8)"))
+    E(P,"act.desmontar({dataset:{v:'tA'}})");W(800)
+    # 7d) imagens antigas do editor de token passam para as montarias
+    E(P,"mudaFicha(f=>{f.tokImgMont=%s;f.tokImgCorcel=%s})"%(json.dumps(PNG),json.dumps(PNG2)));W(300)
+    ok('imagem antiga "montado" aparece como a de cada montaria',E(P,"imagemAtualDaVaga(minhaFicha(),'corcel','imgMont')")==PNG and E(P,"imagemAtualDaVaga(minhaFicha(),'corcel','img')")==PNG2)
+    E(P,"trocaImagemDaMontaria(minhaFicha(),'corcel','imgArm',%s)"%json.dumps(PNG3));W(300)
+    ok('trocar uma imagem passa as antigas para as montarias',not E(P,"!!minhaFicha().tokImgMont") and E(P,"minhaFicha().estabulo.corcel.img")==PNG2 and E(P,"minhaFicha().estabulo.corcel.imgMont")==PNG)
+    # 7e) pela Oficina: editor de token lista as montarias e abre a ficha delas fora da ficha aberta
+    E(P,"abreJanela(tokenDaFichaEditorHTML('fA'))");W(300)
+    ok('editor de token tem a seção Montarias',P.locator('#modalroot [data-a=montficha][data-f=fA]').count()>=2)
+    E(P,"idDaFichaAberta=null");E(P,"act.montficha({dataset:{m:'srd_cavalo_guerra',f:'fA'}})");W(900)
+    ok('a ficha da montaria abre pela Oficina com as quatro imagens',P.locator('#modalroot [data-montimg]').count()==4,E(P,"document.querySelector('#modalroot').innerText.slice(0,200)"))
+    E(P,"act.montimgrm({dataset:{m:'srd_cavalo_guerra',f:'fA',k:'imgMontArm'}})");W(400)
+    ok('mudar pela Oficina grava na ficha certa',not E(P,"!!fichas['fA'].estabulo.srd_cavalo_guerra.imgMontArm"))
+    E(P,"fechaJanela();idDaFichaAberta=minhaFicha().id");W(300)
     # 8) corcel personalizado sai do jeito personalizado
     E(P,"mudaFicha(f=>{f.estabulo=f.estabulo||{};f.estabulo.corcel={mon:{...monstroVazio(),nome:'Aurora',tam:'Grande',ca:15,pv:40,desl:'24 m',at:{for:18,des:14,con:14,int:6,sab:12,car:8}},nome:'Aurora'}})");W(300)
     E(P,"corcelCria(minhaFicha(),2,'cel')");W(1500)

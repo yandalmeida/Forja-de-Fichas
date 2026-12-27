@@ -124,10 +124,12 @@ function montariaComItens(ficha, montaria) {
     capacidade = (+(m.at || {}).for || 10) * 7.5 * (CARGA_POR_TAMANHO[m.tam] || 1);
   return { ca, caDe, temBarda, desl, itens, avisos, carga, capacidade };
 }
-/* a imagem da montaria: com barda, a "com armadura" (se houver); sem, a normal (a do estábulo, a do corcel na Oficina ou a da criatura) */
+/* a montaria leva uma barda? (é o que troca as imagens para as "com armadura") */
+const montariaArmada = (ficha, id) => (ficha.itens || []).some(item => item.mont === id && (BARDAS[item.k] || /^barda/i.test(item.n || '')));
+/* a imagem da montaria: com barda, a "com armadura" (se houver); sem, a normal (a do estábulo, a do corcel antiga ou a da criatura) */
 function imagemDaMontaria(ficha, montaria, comItens) {
   const doEstabulo = (ficha.estabulo || {})[montaria.id] || {},
-    armada = (comItens || (montaria.monstro ? montariaComItens(ficha, montaria) : {})).temBarda;
+    armada = comItens ? comItens.temBarda : montariaArmada(ficha, montaria.id);
   if (armada && doEstabulo.imgArm) return doEstabulo.imgArm;
   return doEstabulo.img || (montaria.corcel && ficha.tokImgCorcel) || (montaria.monstro && montaria.monstro.img) || '';
 }

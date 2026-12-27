@@ -1059,9 +1059,9 @@ Object.assign(act, {
       det: 'd20 (' + d + ') + CA ' + contas.ca + ' · ' + (d === 1 ? 'acerto crítico!' : t >= cd ? 'evitou o ataque' : 'foi atingido')
     });
   },
-  /* montarias da ficha (40-ficha/194, mod/ficha/197): ficha, dano, cura e a ação bônus do corcel */
+  /* montarias (40-ficha/194, mod/ficha/197): a ficha vem do botão (data-f, quando a janela foi aberta pela Oficina) ou é a aberta */
   montficha(botao) {
-    const ficha = fichaAberta();
+    const ficha = fichaDoBotao(botao);
     if (ficha) abreFichaDaMontaria(ficha, botao.dataset.m);
   },
   montdano(botao) {
@@ -1076,42 +1076,44 @@ Object.assign(act, {
       corcel.uso = !corcel.uso;
     });
   },
-  /* a ficha do corcel do paladino (40-ficha/194 e mod/ficha/197) */
   corcelficha() {
     const ficha = fichaAberta();
     if (ficha) abreJanela(corcelFichaHTML(ficha));
   },
   corcelescolhe(botao) {
-    const tipo = botao.dataset.v;
-    if (!TIPOS_DE_CORCEL[tipo]) return;
-    mudaFicha(ficha => {
-      ficha.corcelTipo = tipo;
+    const tipo = botao.dataset.v,
+      ficha = fichaDoBotao(botao);
+    if (!TIPOS_DE_CORCEL[tipo] || !ficha) return;
+    mudaFichaDaMontaria(ficha, f => {
+      f.corcelTipo = tipo;
     });
-    abreJanela(corcelFichaHTML(fichaAberta()));
+    abreJanela(corcelFichaHTML(ficha));
   },
-  /* rework das montarias (40-ficha/194, mod/ficha/197): acrescentar, personalizar, itens e token no mapa */
-  montnova() {
-    escolheMontariaNova();
+  montnova(botao) {
+    const ficha = fichaDoBotao(botao);
+    if (ficha) escolheMontariaNova(ficha);
   },
   montadd(botao) {
     acrescentaMontaria(botao);
   },
-  montaddnova() {
-    const ficha = fichaAberta();
+  montaddnova(botao) {
+    const ficha = fichaDoBotao(botao);
     if (ficha) personalizaMontaria(ficha, 'mx_' + uid(), true);
   },
   montperso(botao) {
-    const ficha = fichaAberta();
+    const ficha = fichaDoBotao(botao);
     if (ficha) personalizaMontaria(ficha, botao.dataset.m);
   },
   montoriginal(botao) {
-    voltaMontariaAoOriginal(botao.dataset.m);
+    const ficha = fichaDoBotao(botao);
+    if (ficha) voltaMontariaAoOriginal(ficha, botao.dataset.m);
   },
   monttira(botao) {
-    tiraMontaria(botao.dataset.m);
+    const ficha = fichaDoBotao(botao);
+    if (ficha) tiraMontaria(ficha, botao.dataset.m);
   },
   montitens(botao) {
-    const ficha = fichaAberta();
+    const ficha = fichaDoBotao(botao);
     if (ficha) abreJanela(itensDaMontariaHTML(ficha, botao.dataset.m));
   },
   montitem(botao) {
@@ -1123,10 +1125,12 @@ Object.assign(act, {
       });
       return montariaMandaPvAoToken(fichaAberta(), botao.dataset.m); // a barda pode trocar a imagem do token
     }
-    poeItemNaMontaria(+botao.dataset.v, botao.dataset.m);
+    const ficha = fichaDoBotao(botao);
+    if (ficha) poeItemNaMontaria(ficha, +botao.dataset.v, botao.dataset.m);
   },
   montimgrm(botao) {
-    trocaImagemDaMontaria(botao.dataset.m, botao.dataset.k, '');
+    const ficha = fichaDoBotao(botao);
+    if (ficha) trocaImagemDaMontaria(ficha, botao.dataset.m, botao.dataset.k, '');
   },
   itmont(botao) {
     itemParaMontaria(+botao.dataset.v);

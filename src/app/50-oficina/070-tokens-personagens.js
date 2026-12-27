@@ -62,7 +62,7 @@ function estagioDeVidaHTML(id, ficha, estagio, k) {
     `</div>`
   );
 }
-/* imagem normal, 2ª forma, montado e a da montaria */
+/* imagem normal e 2ª forma (as de montaria ficam nas montarias: montariasDoTokenHTML) */
 function imagensDoTokenHTML(id, ficha) {
   return (
     `<label>Imagem</label><div class="row" style="gap:6px;flex-wrap:wrap">` +
@@ -72,17 +72,21 @@ function imagensDoTokenHTML(id, ficha) {
     (ficha.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : '') +
     `<label class="btn sm ghost" style="cursor:pointer">${ficha.tokImg2 ? 'Trocar 2ª forma' : '+ 2ª forma'}` +
     `<input type="file" accept="image/*" hidden data-ftok2="${esc(id)}"></label>` +
-    (ficha.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : '') +
-    `<label class="btn sm ghost" style="cursor:pointer"` +
-    ` title="Aparece no mapa, do tamanho da montaria, quando o personagem está montado">` +
-    (ficha.tokImgMont ? 'Trocar imagem montado' : '+ imagem montado') +
-    `<input type="file" accept="image/*" hidden data-ftokm="${esc(id)}"></label>` +
-    (ficha.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgMont">Tirar imagem montado</button>` : '') +
-    `<label class="btn sm ghost" style="cursor:pointer"` +
-    ` title="Imagem do corcel que aparece no mapa quando você conjura Encontrar Montaria">` +
-    (ficha.tokImgCorcel ? 'Trocar imagem da montaria' : '+ imagem da montaria') +
-    `<input type="file" accept="image/*" hidden data-ftokc="${esc(id)}"></label>` +
-    (ficha.tokImgCorcel ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgCorcel">Tirar imagem da montaria</button>` : '')
+    (ficha.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : '')
+  );
+}
+/* as montarias do personagem: as imagens delas e a dele montado (normal e com armadura) ficam na ficha de cada montaria (mod/ficha/197) */
+function montariasDoTokenHTML(id, ficha) {
+  if (typeof montariasDaFicha !== 'function' || ehCpr(ficha) || ehSw(ficha)) return '';
+  const alvo = `data-f="${esc(id)}"`;
+  return (
+    `<label style="margin-top:12px">♞ Montarias</label>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 6px">A imagem de cada montaria e a sua montado nela, normal e com armadura, ficam na ficha` +
+    ` da montaria. Lá também dá para personalizar a criatura e pôr itens nela.</p><div class="row" style="gap:6px;flex-wrap:wrap">` +
+    montariasDaFicha(ficha)
+      .map(m => `<button class="btn sm" data-a="montficha" data-m="${esc(m.id)}" ${alvo}>♞ ${esc(nomeDaMontaria(ficha, m))}</button>`)
+      .join('') +
+    `<button class="btn sm ghost" data-a="montnova" ${alvo}>+ Montaria</button></div>`
   );
 }
 function tokenDaFichaEditorHTML(id) {
@@ -105,14 +109,7 @@ function tokenDaFichaEditorHTML(id) {
     (ficha.tokImg2
       ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImg2)}` + `<small class="mute" style="display:block">2ª forma</small></span>`
       : '') +
-    (ficha.tokImgMont
-      ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImgMont)}` + `<small class="mute" style="display:block">montado</small></span>`
-      : '') +
-    (ficha.tokImgCorcel
-      ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImgCorcel)}` +
-        `<small class="mute" style="display:block">montaria</small></span>`
-      : '') +
-    `</div>\n ${imagensDoTokenHTML(id, ficha)}</div>\n ` +
+    `</div>\n ${imagensDoTokenHTML(id, ficha)}</div>${montariasDoTokenHTML(id, ficha)}\n ` +
     `<label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, anel.e)}\n ` +
     `<div class="mini" style="margin-top:8px"><div><label for="ftc-${esc(id)}">Cor principal</label>` +
     `<input id="ftc-${esc(id)}" type="color" data-ftokcor="${esc(id)}" value="${cor}" style="min-height:44px;padding:4px">` +
