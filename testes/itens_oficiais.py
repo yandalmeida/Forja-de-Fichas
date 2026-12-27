@@ -36,5 +36,7 @@ with sync_playwright() as p:
     ok('Cota do Efreeti: imunidade a fogo vale sozinha','fogo' in json.dumps(E("JSON.stringify(defesasDaFicha?defesasDaFicha(fichaAberta()):(calcula(fichaAberta()).imu||''))"),ensure_ascii=False),E("Object.keys(calcula(fichaAberta())).join(',')"))
     sel=json.loads(E("JSON.stringify(['skt','tftyp','pota'].map(k=>[seloDe(k),nomeDoPacote(k),NOMES_DE_PACOTES_OPCIONAIS.includes(k)]))"))
     ok('aventuras: selo oficial, nome do livro e nenhum botão de livro novo',all(x[0]=='of' and x[1] and not x[2] for x in sel),sel)
+    semLivro=E("(L=>L.filter(k=>!nomeDoPacote((window.LIVROS.ITM[k]||{}).pk||'dmg')))(%s)"%json.dumps(chaves))
+    ok('todo item novo mostra o nome do livro',not semLivro,semLivro[:10])
     ok('sem erros na página',not errs,errs)
     print(F[0],'ok,',F[1],'falhas');sys.exit(1 if F[1] else 0)

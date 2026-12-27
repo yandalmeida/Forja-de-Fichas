@@ -154,6 +154,13 @@ const NOME_DOS_PACOTES = {
   imr: 'Infernal Machine Rebuild',
   toa: 'Tomb of Annihilation',
   mm: 'Livro dos Monstros',
+  nrh: 'NERDS Restoring Harmony',
+  esk: 'Essentials Kit',
+  ditlcot: 'Descent into the Lost Caverns of Tsojcanth',
+  mismv2: "Mordenkainen's Monsters of the Multiverse",
+  jttrc: 'Journeys through the Radiant Citadel',
+  mcv2dc: 'Monstrous Compendium: Dragonlance',
+  hftt: 'Hunt for the Thessalhydra',
   hotdq: 'Hoard of the Dragon Queen',
   rotos: 'The Rise of Tiamat: Online Supplement',
   rot: 'The Rise of Tiamat',
@@ -236,7 +243,14 @@ const PACOTES_2024 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'l
     'veor',
     'aitfr',
     'kftgv',
-    'qftis'
+    'qftis',
+    'nrh',
+    'esk',
+    'ditlcot',
+    'mismv2',
+    'jttrc',
+    'mcv2dc',
+    'hftt'
   ],
   PACOTES_DE_TESTE = ['mi', 'uat', 'psa', 'psx', 'psk', 'psz', 'psi', 'psd'];
 const SELO = {
