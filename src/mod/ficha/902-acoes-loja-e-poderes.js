@@ -889,17 +889,22 @@ Object.assign(act, {
     const token = SESSAO ? tokenDaFichaAberta() : null,
       { alvo, erro } = token ? alvoDaCura(token) : {};
     if (erro) return avisaNaMesa(erro);
-    const rolagem = rolaExpressao(dadoArtesMarciais(ficha) + comSinal(contas.m.sab)),
-      v = Math.max(0, rolagem.total);
-    gastaUsos(id, 1);
-    curaNoAlvo(ficha, contas, alvo, v);
-    const tirou = alvo && nivelNaClasse(ficha, 'monge') >= 6 ? tiraCondicaoDoMedico(alvo) : '';
-    mostraRolagem({
-      label: '✋ Mão da Cura' + (alvo && alvo !== token ? ' · ' + infoDoToken(alvo).nome : ''),
-      total: '+' + v,
-      det: esc(rolagem.det || '') + (tirou ? ' · Toque do Médico: tirou ' + esc(nomeDaCondicao(tirou)) : ''),
-      mudo: true
-    });
+    const cura = () => {
+      const rolagem = rolaExpressao(dadoArtesMarciais(ficha) + comSinal(contas.m.sab)),
+        v = Math.max(0, rolagem.total);
+      gastaUsos(id, 1);
+      curaNoAlvo(ficha, contas, alvo, v);
+      const tirou = alvo && nivelNaClasse(ficha, 'monge') >= 6 ? tiraCondicaoDoMedico(alvo) : '';
+      mostraRolagem({
+        label: '✋ Mão da Cura' + (alvo && alvo !== token ? ' · ' + infoDoToken(alvo).nome : ''),
+        total: '+' + v,
+        det: esc(rolagem.det || '') + (tirou ? ' · Toque do Médico: tirou ' + esc(nomeDaCondicao(tirou)) : ''),
+        mudo: true
+      });
+    };
+    if (id === 'sb_raj')
+      cura(); // troca um golpe da Rajada, que já gastou a ação bônus
+    else usaGastando('ac', cura);
   },
   /* Luz Curativa e Guerreiro dos Deuses: escolher quantos dados gastar */
   dadoscura(botao) {
@@ -919,16 +924,18 @@ Object.assign(act, {
     const token = SESSAO ? tokenDaFichaAberta() : null,
       { alvo, erro } = token ? (cfg.outros ? alvoDaCura(token) : { alvo: token }) : {};
     if (erro) return avisaNaMesa(erro);
-    const rolagem = rolaExpressao(quantos + 'd' + cfg.lado),
-      v = Math.max(0, rolagem.total);
     fechaJanela();
-    gastaUsos(id, quantos);
-    curaNoAlvo(ficha, contas, alvo, v);
-    mostraRolagem({
-      label: '✨ ' + recurso.n.replace(/ \(d\d+\)$/, '') + (alvo && alvo !== token ? ' · ' + infoDoToken(alvo).nome : ''),
-      total: '+' + v,
-      det: esc(rolagem.det || quantos + 'd' + cfg.lado) + ' · restam ' + (resta - quantos),
-      mudo: true
+    usaGastando('bo', () => {
+      const rolagem = rolaExpressao(quantos + 'd' + cfg.lado),
+        v = Math.max(0, rolagem.total);
+      gastaUsos(id, quantos);
+      curaNoAlvo(ficha, contas, alvo, v);
+      mostraRolagem({
+        label: '✨ ' + recurso.n.replace(/ \(d\d+\)$/, '') + (alvo && alvo !== token ? ' · ' + infoDoToken(alvo).nome : ''),
+        total: '+' + v,
+        det: esc(rolagem.det || quantos + 'd' + cfg.lado) + ' · restam ' + (resta - quantos),
+        mudo: true
+      });
     });
   },
   /* Forma Estrelada (190-subclasses-mesa) */
@@ -945,14 +952,19 @@ Object.assign(act, {
     if (!trocando && usosRestantes(ficha, contas, 'forma').resta <= 0) return avisaNaMesa('Sem usos de Forma Selvagem.');
     const k = botao.dataset.v;
     fechaJanela();
-    mudaFicha(ficha => {
-      if (!trocando) {
-        ficha.res = ficha.res || {};
-        ficha.res.forma = (+ficha.res.forma || 0) + 1;
-      }
-      poeConstelacao(ficha, k);
-    });
-    avisaNaMesa('✨ Forma Estrelada: ' + CONSTELACOES[k].n + '. ' + CONSTELACOES[k].t);
+    const poe = () => {
+      mudaFicha(ficha => {
+        if (!trocando) {
+          ficha.res = ficha.res || {};
+          ficha.res.forma = (+ficha.res.forma || 0) + 1;
+        }
+        poeConstelacao(ficha, k);
+      });
+      avisaNaMesa('✨ Forma Estrelada: ' + CONSTELACOES[k].n + '. ' + CONSTELACOES[k].t);
+    };
+    if (trocando)
+      poe(); // trocar de constelação (10º) não gasta ação
+    else usaGastando('bo', poe);
   },
   estreladesliga() {
     mudaFicha(g => poeConstelacao(g, ''));

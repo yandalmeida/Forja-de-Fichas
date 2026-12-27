@@ -463,3 +463,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - Recarga nova para qualquer item, inclusive na Oficina: `rest: 'longo1d4'` (volta 1d4 no descanso longo, `gastosDepoisDoDescanso`, mod/ficha/227).
 - `empurra` (mod/mesa/060) vai até onde a parede ou a borda deixa; antes, com parede no caminho, o alvo nem saía do lugar. Vale para todo empurrão.
 - Outros itens de Eberron e Tasha com cargas de reação (Emblema Guardião, Afiador de Mente, Bastão da Retribuição) ainda são só texto. Teste: `testes/escudo_de_repulsao.py`.
+## Marca da Sentinela: Guardião Vigilante (27/12/2026, conta 2)
+- Regra em `REGRAS_DE_AJUDA` (20-mesa/091), para o talento de 2024 (proficiência por descanso longo) e a espécie de 2014 (1 uso). Aliado a até 1,5 m acertado por um ataque: quem tem
+  a marca pode trocar de lugar e sofrer o golpe, com o tipo do dano e o crítico (`troca: 1` em `ajudaUsa`, mod/mesa/090). O aliado é movido pelo app que aplica o dano (`vaiParaAVaga`).
+- Limites: quem está montado precisa arrastar os tokens à mão, e um efeito extra do golpe (veneno, por exemplo) ainda vai para o alvo original. Teste: `testes/reacoes.py`.

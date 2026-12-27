@@ -1,3 +1,16 @@
+/* usa uma habilidade da ficha gastando a ação do turno ('ac', 'bo' ou 're'). Fora da luta só usa; se já gastou, o site avisa e pergunta */
+function usaGastando(tempo, usa) {
+  const token = SESSAO ? tokenDaFichaAberta() : null;
+  if (!token) return usa();
+  pedeAcao(
+    tempo,
+    gasto => {
+      gastaAcao(gasto, token);
+      usa();
+    },
+    { src: token }
+  );
+}
 /* regra de Recarga: eco.rcs = armas com Recarga já disparadas nesta ação */
 function recargaPode(ficha, w, go) {
   const token = tokenDaFichaAberta();

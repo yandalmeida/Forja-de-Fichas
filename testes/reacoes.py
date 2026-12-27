@@ -103,6 +103,15 @@ with sync_playwright() as p:
     limpa();bate(9,15,10);usa(P,-1);ok('deixar passar: dano inteiro',hp()==51 and not eco(P,'tA').get('re'),hp())
     limpa();E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:1})");W(300);bate(9,15,10);ok('reacao ja usada: nao pergunta',not pede(P) and hp()==51,hp())
     limpa();ana("f.classes=[{c:'paladino',n:7,sk:'xge_redencao',sub:'Redenção'}]");pv=PV();bate(9,15,10);usa(P,0);ok('aura do guardiao recebe no lugar',hp()==60 and PV()==pv-9,(hp(),pv,PV()))
+    # Marca da Sentinela: os dois trocam de lugar e o golpe acerta quem protege, com o tipo do dano
+    ONDE="['tA','tG'].map(id=>{const t=MAPA.toks.get(id);return [t.x,t.y]})";USOS="(()=>{const f=minhaFicha(),c=calcula(f),r=recursosDaFicha(f,c).find(r=>/^Guardião Vigilante/.test(r.n));return r?[r.max,+(f.res||{})[r.id]||0]:null})()"
+    limpa();ana("f.sis='2024';f.classes=[{c:'guerreiro',n:9}];f.tl=[{k:'mk_sentinela'}];f.magias=[]");pv=PV();onde=E(G,ONDE);bate(9,15,10);ok('marca da sentinela: oferece a troca','Guardião Vigilante' in pede(P) and 'troca de lugar' in pede(P),pede(P));foto(P,'sentinela.png');usa(P,0);W(500)
+    ok('o golpe acerta quem protege',hp()==60 and PV()==pv-9,(hp(),pv,PV()));ok('trocaram de lugar, nas duas telas',E(G,ONDE)==onde[::-1] and E(P,ONDE)==onde[::-1],(onde,E(G,ONDE),E(P,ONDE)))
+    ok('gasta 1 uso (proficiencia por descanso longo) e a reacao',E(P,USOS)==[4,1] and eco(P,'tA').get('re')==1,(E(P,USOS),eco(P,'tA')))
+    limpa();E(P,"(()=>{const f=minhaFicha(),r=recursosDaFicha(f,calcula(f)).find(r=>/^Guardião Vigilante/.test(r.n));f.res[r.id]=4;salvaFicha(f)})()");W(900);bate(9,15,10);ok('sem usos: nao oferece',not pede(P) and hp()==51,(pede(P),hp()))
+    limpa();ana("");E(G,"danoAplica('tG',9,'fogo','Armadilha',false,true,0)");W(700);ok('dano que nao e ataque: nao oferece',not pede(P),pede(P))
+    limpa();ana("f.sis='2014';f.tl=[];f.especie='marca_sentinela'");bate(9,15,10);tx=pede(P);usa(P,0);ok('especie de 2014: 1 uso',"Guardião Vigilante" in tx and E(P,USOS)==[1,1],(tx,E(P,USOS)))
+    E(P,"(()=>{const f=minhaFicha();f.especie='humano';f.sis='2024';salvaFicha(f)})()");E(G,"['tA','tG'].forEach((id,i)=>{const t=MAPA.toks.get(id);[t.x,t.y]=%s[i];gravaMovimento(t)})"%json.dumps(onde));W(600)
     limpa();ana("f.classes=[{c:'mago',n:9,sk:'abjurador',sub:'Abjurador'}]");bate(9,15,10);usa(P,0);ok('protecao projetada absorve',hp()==60 and E(P,"+fichaAberta().res.protecao")==9,(hp(),E(P,"fichaAberta().res")))
     limpa();ana("f.classes=[{c:'bardo',n:9,sk:'conhecimento',sub:'Conhecimento'}]");bate(9,12,10);tx=pede(P);ok('palavras cortantes: ataque ou dano','no ataque' in tx and 'no dano' in tx,tx);usa(P,0);ok('12 contra CA 12: erra e gasta inspiracao',hp()==60 and E(P,"+fichaAberta().res.insp")==1,(hp(),E(P,"fichaAberta().res")))
     limpa();ana("f.classes=[{c:'clerigo',n:9,sk:'luz',sub:'Luz'}]");bate(9,30,15,-1);ok('ataque ja com desvantagem: clarao nao aparece',not pede(P) and hp()==51,hp());limpa();bate(9,20,18,1,2);usa(P,0);ok('com vantagem vale o primeiro dado',hp()==60 and E(P,"+fichaAberta().res.clarao")==1,(hp(),E(P,"fichaAberta().res")))

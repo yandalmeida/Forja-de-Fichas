@@ -622,6 +622,25 @@ function respostaAoFerimento(token, q, val) {
 const usaEscudo = f => (f.defesa ? defesasEmUso(f).some(x => x.id === f.defEsc) : !!f.escudo);
 const podeAjudar = (E, t) => E.id !== t.id && !!E.membro && ladoDe(E) === ladoDe(t) && podeReagirAoPedido(E, t);
 /* E protege t (ou a si mesmo). it = {v,tipo,de,cr,q} · fx devolve {v,tx} */
+/* quem protege vai para o lugar do aliado e devolve o lugar que deixou; quem aplica o dano leva o aliado para lá (ajudaFim), porque só o dono
+   do token e o mestre podem movê-lo. Não gasta deslocamento nem provoca ataque de oportunidade */
+function trocaComOAliado(token, aliado) {
+  if (montariaDe(token) || montariaDe(aliado)) {
+    avisaNaMesa('🤝 Quem está montado não troca de lugar sozinho: arraste os dois tokens.');
+    return null;
+  }
+  const vaga = { x: token.x, y: token.y };
+  Object.assign(token, { x: aliado.x, y: aliado.y });
+  encaixaNaGrade(token);
+  gravaMovimento(token);
+  return vaga;
+}
+function vaiParaAVaga(token, vaga) {
+  if (!token || !vaga || !Number.isFinite(+vaga.x) || !Number.isFinite(+vaga.y)) return;
+  Object.assign(token, { x: +vaga.x, y: +vaga.y });
+  encaixaNaGrade(token);
+  gravaMovimento(token);
+}
 function ajudaUsa(x, opcao, resp) {
   const token = MAPA.toks.get(x.e),
     t = MAPA.toks.get(x.ds.t),
@@ -640,12 +659,15 @@ function ajudaUsa(x, opcao, resp) {
   }
   salvaFicha(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
-  resp({ v: resultado.v, tx: resultado.tx, n: opcao.n, ...(resultado.cr0 ? { cr0: 1 } : {}) });
+  const vaga = opcao.troca && t ? trocaComOAliado(token, t) : null;
+  resp({ v: resultado.v, tx: resultado.tx, n: opcao.n, ...(resultado.cr0 ? { cr0: 1 } : {}), ...(vaga ? { vaga } : {}) });
   if (opcao.prot && t) pedeCondicoes([t.id], [], 'Proteção de ' + infoDoToken(token).nome, { src: token.id, ac: -1, n: 1, q: 'ini', anc: 'src' });
   if (opcao.toma) {
     COMBATE.semReac = true;
     try {
-      danoNaFicha(token, dano, '', opcao.n);
+      // na troca de lugar é o próprio ataque que acerta: valem o tipo do dano, as resistências e o crítico
+      if (opcao.troca) danoNaFicha(token, dano, x.ds.tipo || '', x.ds.de || opcao.n, false, x.ds.cr, x.ds.q);
+      else danoNaFicha(token, dano, '', opcao.n);
     } finally {
       COMBATE.semReac = false;
     }
@@ -698,6 +720,7 @@ function ajudaFim(it, R) {
   const v = R ? Math.max(0, Math.min(it.v, +R.r.v || 0)) : it.v;
   if (R) {
     const E = MAPA.toks.get(R.e);
+    vaiParaAVaga(MAPA.toks.get(it.tok), R.r.vaga);
     avisaNaMesa('🤝 ' + (E ? infoDoToken(E).nome : 'Aliado') + ' usou ' + String(R.r.n || '').slice(0, 60) + ': ' + String(R.r.tx || '').slice(0, 160));
   }
   reacaoAplica(R && R.r.cr0 ? semCritico(it) : it, v);

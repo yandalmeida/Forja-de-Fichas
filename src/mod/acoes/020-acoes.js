@@ -306,31 +306,38 @@ Object.assign(act, {
     fechaJanela();
     if (botao.dataset.k === 'cria') {
       if (R_.max - usados < CUSTO_DO_CIRCULO[nivel]) return;
-      mudaFicha(g => {
-        g.res = g.res || {};
-        g.res.pontos = usados + CUSTO_DO_CIRCULO[nivel];
-        g.slots[nivel] = (+g.slots[nivel] || 0) - 1;
-      });
-      mostraRolagem({
-        label: '✨ Fonte de Magia',
-        total: nivel + 'º',
-        det: 'Criou um espaço de ' + nivel + 'º círculo (−' + CUSTO_DO_CIRCULO[nivel] + ' pontos).',
-        mudo: true
+      usaGastando('bo', () => {
+        mudaFicha(g => {
+          g.res = g.res || {};
+          g.res.pontos = usados + CUSTO_DO_CIRCULO[nivel];
+          g.slots[nivel] = (+g.slots[nivel] || 0) - 1;
+        });
+        mostraRolagem({
+          label: '✨ Fonte de Magia',
+          total: nivel + 'º',
+          det: 'Criou um espaço de ' + nivel + 'º círculo (−' + CUSTO_DO_CIRCULO[nivel] + ' pontos).',
+          mudo: true
+        });
       });
       return;
     }
     const ganha = Math.min(nivel, usados);
-    mudaFicha(g => {
-      g.res = g.res || {};
-      g.res.pontos = usados - ganha;
-      g.slots[nivel] = (+g.slots[nivel] || 0) + 1;
-    });
-    mostraRolagem({
-      label: '✨ Fonte de Magia',
-      total: '+' + ganha,
-      det: 'Gastou um espaço de ' + nivel + 'º círculo e recuperou ' + ganha + ' ponto' + (ganha === 1 ? '' : 's') + '.',
-      mudo: true
-    });
+    const vira = () => {
+      mudaFicha(g => {
+        g.res = g.res || {};
+        g.res.pontos = usados - ganha;
+        g.slots[nivel] = (+g.slots[nivel] || 0) + 1;
+      });
+      mostraRolagem({
+        label: '✨ Fonte de Magia',
+        total: '+' + ganha,
+        det: 'Gastou um espaço de ' + nivel + 'º círculo e recuperou ' + ganha + ' ponto' + (ganha === 1 ? '' : 's') + '.',
+        mudo: true
+      });
+    };
+    if (ficha.sis === '2014')
+      usaGastando('bo', vira); // em 2024, espaço vira ponto sem gastar ação
+    else vira();
   },
   async centelhaV(b) {
     const ficha = fichaAberta();
@@ -493,44 +500,48 @@ Object.assign(act, {
     fechaJanela();
     const tid = botao.dataset.v,
       gasto = valor + 5 * cs.length;
-    mudaFicha(g => {
-      g.res = g.res || {};
-      g.res.maos = (+g.res.maos || 0) + gasto;
-      if (!tid && valor) g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + valor);
-    });
-    if (tid && SESSAO && valor) danoAplica(tid, valor, '', ficha.nome, true);
-    const meuToken = SESSAO ? tokenDaFichaAberta() : null;
-    if (meuToken) gastaAcao(ficha.sis === '2014' ? 'ac' : 'bo', meuToken);
-    if (cs.length && SESSAO) {
-      const t = tid ? MAPA.toks.get(tid) : tokenDaFichaAberta();
-      if (t) {
-        const d = t.dados || {},
-          cc = (d.cond || []).filter(k => !cs.includes(k));
-        if (podeMexerNoToken(t))
-          salvaDadosDoToken(t, { cond: cc, efs: efeitosDoToken(t).map(e => ({ ...e, cond: (e.cond || []).filter(z => !cs.includes(z)) })) });
-        else
-          publicaNaMesa({ label: 'Cura pelas Mãos · ' + ficha.nome, total: '✋', det: 'Mestre: tirar ' + cs.join(', ') + ' de ' + infoDoToken(t).nome + '.' });
-      }
-    }
-    const nmA = tid && MAPA.toks.get(tid) ? infoDoToken(MAPA.toks.get(tid)).nome : ficha.nome;
-    if (SESSAO)
-      publicaNaMesa({
-        label: 'Cura pelas Mãos · ' + ficha.nome + ' → ' + nmA,
-        total: valor,
-        det: 'Gastou ' + valor + ' da reserva (restam ' + (left - gasto) + ').'
+    usaGastando(ficha.sis === '2014' ? 'ac' : 'bo', () => {
+      mudaFicha(g => {
+        g.res = g.res || {};
+        g.res.maos = (+g.res.maos || 0) + gasto;
+        if (!tid && valor) g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + valor);
       });
-    mostraRolagem({
-      label: '✋ Cura pelas Mãos',
-      total: '+' + valor,
-      det: esc(
-        nmA +
-          (valor ? ' recupera ' + valor + ' PV' : '') +
-          (cs.length ? (valor ? ' e ' : ' ') + 'perde ' + cs.join(', ') : '') +
-          '. Restam ' +
-          (left - gasto) +
-          ' na reserva.'
-      ),
-      mudo: true
+      if (tid && SESSAO && valor) danoAplica(tid, valor, '', ficha.nome, true);
+      if (cs.length && SESSAO) {
+        const t = tid ? MAPA.toks.get(tid) : tokenDaFichaAberta();
+        if (t) {
+          const d = t.dados || {},
+            cc = (d.cond || []).filter(k => !cs.includes(k));
+          if (podeMexerNoToken(t))
+            salvaDadosDoToken(t, { cond: cc, efs: efeitosDoToken(t).map(e => ({ ...e, cond: (e.cond || []).filter(z => !cs.includes(z)) })) });
+          else
+            publicaNaMesa({
+              label: 'Cura pelas Mãos · ' + ficha.nome,
+              total: '✋',
+              det: 'Mestre: tirar ' + cs.join(', ') + ' de ' + infoDoToken(t).nome + '.'
+            });
+        }
+      }
+      const nmA = tid && MAPA.toks.get(tid) ? infoDoToken(MAPA.toks.get(tid)).nome : ficha.nome;
+      if (SESSAO)
+        publicaNaMesa({
+          label: 'Cura pelas Mãos · ' + ficha.nome + ' → ' + nmA,
+          total: valor,
+          det: 'Gastou ' + valor + ' da reserva (restam ' + (left - gasto) + ').'
+        });
+      mostraRolagem({
+        label: '✋ Cura pelas Mãos',
+        total: '+' + valor,
+        det: esc(
+          nmA +
+            (valor ? ' recupera ' + valor + ' PV' : '') +
+            (cs.length ? (valor ? ' e ' : ' ') + 'perde ' + cs.join(', ') : '') +
+            '. Restam ' +
+            (left - gasto) +
+            ' na reserva.'
+        ),
+        mudo: true
+      });
     });
   },
   maok(b) {

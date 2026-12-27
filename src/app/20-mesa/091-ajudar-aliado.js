@@ -171,9 +171,20 @@ const REGRAS_DE_AJUDA = [
       const alcance = /Aura/i.test(s.nome) ? (s.nivel >= 18 ? 9 : 3) : 1.5;
       s.oferece(alcance, 'você sofre os ' + s.dano.v + ' no lugar', () => ({ v: 0, tx: 'recebeu o dano no lugar' }), { mais: { toma: 1 } });
     }
+  },
+  {
+    // Marca da Sentinela (talento de 2024 e espécie de 2014): os dois trocam de lugar e o ataque acerta quem protege
+    nome: /^Guardião Vigilante$/,
+    vale: s => !s.eu && !!s.q,
+    ajuda: s =>
+      s.oferece(1.5, 'troca de lugar e você sofre os ' + s.dano.v, () => ({ v: 0, tx: 'trocou de lugar e recebeu o golpe' }), {
+        gasta: /^Guardião Vigilante/,
+        mais: { toma: 1, troca: 1 }
+      })
   }
 ];
 
+const temGuardiaoVigilante = ficha => temTalento(ficha, ['mk_sentinela']) || ficha.especie === 'marca_sentinela';
 /* características da ficha e os estilos de luta que vieram de talento */
 function caracteristicasQueAjudam(f, nivel) {
   const lista = opcoesDeFeitico(f);
@@ -183,6 +194,7 @@ function caracteristicasQueAjudam(f, nivel) {
   };
   poeTalento('intercepta', 'Interceptação', '');
   poeTalento('protecao', 'Proteção', 'escudo');
+  if (temGuardiaoVigilante(f) && !lista.some(x => x.n === 'Guardião Vigilante')) lista.push({ n: 'Guardião Vigilante', t: '', l: nivel });
   if (ehSw(f) && swVezesEscolhida(f, 'formation_mastery')) lista.push({ n: 'Maestria de Formação', t: '', l: nivel });
   return lista;
 }

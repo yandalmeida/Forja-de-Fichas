@@ -190,3 +190,5 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - O mestre filtra o monstro do mesmo jeito (`turnoDoMonstroHTML(token, filtro)`). Cyberpunk segue com o painel dele.
 - Corrigido: `gastaAcao('bo', token)`, com texto, não gastava nada (Expulsar, Sentido Divino, Retomar o Fôlego, Radiância...). Cura pelas Mãos também passou a gastar.
 - Teste: `testes/filtro_de_acoes.py`.
+- **Habilidades com janela (27/12):** `usaGastando(tempo, usa)` (mod/ficha/050) gasta a ação só quando a escolha é confirmada; se a ação já foi, o site avisa antes. Usam: Fonte de Magia
+  (criar espaço; em 2014, também virar ponto), Forma Estrelada, Mão da Cura (a da Rajada não gasta), Luz Curativa e parecidas, Cura pelas Mãos. Habilidade nova com janela: use essa função.
