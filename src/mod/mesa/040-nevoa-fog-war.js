@@ -710,6 +710,17 @@ async function carregaObjetosDaMesa() {
     }
     return;
   }
+  // lista igual à da consulta anterior: não refaz os objetos nem o mapa (a carga completa conta como feita)
+  const assinatura = (leve ? 'leve' : 'cheia') + sid + JSON.stringify(resposta.data || []);
+  const igualAoUltimo = assinatura === OBJETOS_DA_MESA.ultimaLista;
+  OBJETOS_DA_MESA.ultimaLista = assinatura;
+  if (igualAoUltimo) {
+    if (!leve) {
+      OBJETOS_DA_MESA.full = Date.now();
+      OBJETOS_DA_MESA.fullS = sid;
+    }
+    return;
+  }
   const vis = new Set();
   (resposta.data || []).forEach(o => {
     if (objetoApagado(o.id)) return;

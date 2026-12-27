@@ -22,6 +22,8 @@ function limpaMapa() {
   OBJETOS_DA_MESA.m = new Map();
   OBJETOS_DA_MESA.off = false;
   OBJETOS_DA_MESA.last = 0;
+  OBJETOS_DA_MESA.ultimaLista = ''; // ao voltar à mesa, a primeira consulta sempre refaz tudo
+  MAPA.ultimaLista = '';
   OBJETOS_DA_MESA.vez = undefined;
   Object.assign(MAPA, {
     meta: null,

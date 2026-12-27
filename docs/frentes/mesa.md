@@ -137,3 +137,11 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - **Ainda não feito** (depende de ver se o atraso reaparece): espaçar a busca completa de tokens a cada 10 s quando o canal está ligado; esticar a espera de 3 s dos avisos
   (`ESPERA_DA_CONFIRMACAO`, `037`) quando a internet é lenta.
 - Teste: `testes/mesa_suave.py`.
+
+## Revisão da mesa (26/12/2026, conta 4)
+- **Token que volta ao ser segurado** (corrigido): quem arrasta manda `mv` com `s: 1` a cada segundo (`comecaCoracaoDoArrasto`, `030`). O aviso não envelhece
+  enquanto esse sinal chega (`seguraAgora`, `037`). Medido antes: o token voltava em ~5 s parado.
+- **Redesenhos sem mudança** (corrigido): `carregaTokens` e `carregaObjetosDaMesa` comparam a lista com a da consulta anterior (`MAPA.ultimaLista`, `OBJETOS_DA_MESA.ultimaLista`);
+  `puxaMembros` refaz a mesa só se a lista de membros mudou. Ao sair da mesa a comparação é zerada (`limpaMapa`).
+- Teste: `testes/mesa_suave.py` (mesa parada refaz o mapa no máximo uma vez em 12 s; token segurado não volta).
+- **Ainda pendente:** imagem do token dentro da linha do banco (precisa do ok do dono); espaçar a busca no modo sem canal; esticar a espera de confirmação; dividir arquivos por assunto (etapa 1).

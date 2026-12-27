@@ -215,7 +215,7 @@ const SINAIS_DA_MESA = {
   /* token andando na tela de outra pessoa */
   mv: p => {
     const token = p && MAPA.toks.get(p.id);
-    if (!token || (MAPA.drag && MAPA.drag.id === p.id) || !aceitaAviso(p.id, { x: p.x, y: p.y })) return;
+    if (!token || (MAPA.drag && MAPA.drag.id === p.id) || !aceitaAviso(p.id, { x: p.x, y: p.y, segura: !!p.s })) return;
     token.x = p.x;
     token.y = p.y;
     guardaComoEstava(p.id, { x: p.x, y: p.y });
@@ -509,25 +509,20 @@ async function carregaTokens() {
     }
     return;
   }
+  // lista igual à da consulta anterior: nada mudou no banco, então não refaz a mesa (só confere o tamanho do próprio token)
+  const assinatura = SESSAO.id + JSON.stringify(r.data || []);
+  const igualAoUltimo = assinatura === MAPA.ultimaLista;
+  MAPA.ultimaLista = assinatura;
+  if (igualAoUltimo && MAPA.toks.size === (r.data || []).length && [...MAPA.toks.values()].every(t => t.id in MAPA.imgs)) {
+    confereTamanhoDoMeuToken();
+    return;
+  }
   const vis = new Set();
   (r.data || []).forEach(t => {
     vis.add(t.id);
     gatilhoVe(tokenRecebe(t), t.x, t.y);
   });
-  // o token do jogador acompanha o tamanho escolhido na ficha (40-ficha/195-tamanho-do-personagem.js):
-  // ao abrir a mesa, se a ficha tem tamanho escolhido, e depois sempre que o tamanho da ficha mudar
-  if (usuarioLogado) {
-    const minha = fichas[(membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id];
-    const escolhido = minha ? +minha.tokTam || 0 : 0;
-    if (MAPA.tamConferido !== SESSAO.id) {
-      MAPA.tamConferido = SESSAO.id;
-      MAPA.tamAplicado = escolhido;
-      if (escolhido) tamanhoSegueNaMesa(minha);
-    } else if (escolhido !== MAPA.tamAplicado) {
-      MAPA.tamAplicado = escolhido;
-      if (minha) tamanhoSegueNaMesa(minha);
-    }
-  }
+  confereTamanhoDoMeuToken();
   [...foraDeCena().keys()].filter(id => !vis.has(id)).forEach(id => foraDeCena().delete(id));
   [...MAPA.toks.keys()].forEach(id => {
     if (!vis.has(id)) {
@@ -549,6 +544,21 @@ async function carregaTokens() {
   }
   desenhaMapaTokens();
   mostraMeuTokenQuandoChega();
+}
+/* o token do jogador acompanha o tamanho escolhido na ficha (40-ficha/195-tamanho-do-personagem.js):
+   ao abrir a mesa, se a ficha tem tamanho escolhido, e depois sempre que o tamanho da ficha mudar */
+function confereTamanhoDoMeuToken() {
+  if (!usuarioLogado) return;
+  const minha = fichas[(membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id];
+  const escolhido = minha ? +minha.tokTam || 0 : 0;
+  if (MAPA.tamConferido !== SESSAO.id) {
+    MAPA.tamConferido = SESSAO.id;
+    MAPA.tamAplicado = escolhido;
+    if (escolhido) tamanhoSegueNaMesa(minha);
+  } else if (escolhido !== MAPA.tamAplicado) {
+    MAPA.tamAplicado = escolhido;
+    if (minha) tamanhoSegueNaMesa(minha);
+  }
 }
 function mapaPassa() {
   if (!SESSAO || MAPA.off || view !== 'sessao' || abaDaSessao !== 'mapa') return;

@@ -296,8 +296,10 @@ async function puxaMembros() {
     return;
   }
   linhas.forEach(mantemPvRecente);
+  // a lista chega a cada minuto: só refaz a mesa se alguém entrou, saiu ou mudou (ficha, PV, personagem)
+  const antes = JSON.stringify(membrosDaMesa);
   membrosDaMesa = linhas;
-  if (view === 'sessao') desenhaMesa(true);
+  if (view === 'sessao' && JSON.stringify(linhas) !== antes) desenhaMesa(true);
   setTimeout(publicaAuras, 0);
 }
 function publicaNaMesa(rolagem) {

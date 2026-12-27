@@ -1597,6 +1597,7 @@ function mapaAperta(evento) {
     const w = pontoNoMapa(evento.clientX, evento.clientY);
     MAPA.drag = { id: t.id, dx: t.x - w.x, dy: t.y - w.y, x0: t.x, y0: t.y, sx: t.x, sy: t.y, P: [[t.x, t.y]], moved: false, last: 0, o: tocado.id };
     elemento.classList.add('arr');
+    comecaCoracaoDoArrasto(t.id);
     return;
   }
   MAPA.tap = t ? t.id : '';
@@ -1903,8 +1904,23 @@ function alvoDuplo(id) {
   MAPA.lastTap = { id, ts: now, sel: MAPA.sel, selO: MAPA.selO };
   return false;
 }
+/* quem segura um token manda um sinal por segundo, mesmo parado. Sem ele, os outros acham que o aviso envelheceu,
+   conferem no banco (que só recebe a posição ao soltar) e voltam o token para o lugar antigo */
+let coracaoDoArrasto = 0;
+function comecaCoracaoDoArrasto(id) {
+  clearInterval(coracaoDoArrasto);
+  coracaoDoArrasto = setInterval(() => {
+    const t = MAPA.toks.get(id);
+    if (t && MAPA.drag && MAPA.drag.id === id) mandaParaMesa('mv', { id, x: t.x, y: t.y, s: 1 });
+  }, 1000);
+}
+function paraCoracaoDoArrasto() {
+  clearInterval(coracaoDoArrasto);
+  coracaoDoArrasto = 0;
+}
 async function mapaArrastaFim(cancel) {
   const arrasto = MAPA.drag;
+  paraCoracaoDoArrasto();
   MAPA.drag = null;
   caixaDeMovimento(null);
   if (!arrasto) return;

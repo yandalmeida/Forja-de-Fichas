@@ -14,6 +14,7 @@ function aceitaAviso(id, disse) {
   const agora = Date.now();
   const aviso = avisosSemConfirmar.get(id) || { desde: agora, disse: {} };
   aviso.ultimo = agora;
+  aviso.segura = !!disse.segura; // quem segura manda sinal a cada segundo (030)
   aviso.disse = { ...aviso.disse, ...disse, dados: { ...aviso.disse.dados, ...disse.dados } };
   avisosSemConfirmar.set(id, aviso);
   agendaConferencia();
@@ -51,7 +52,9 @@ function ordenaChaves(valor) {
 }
 async function confereAvisos() {
   const agora = Date.now();
-  const venceu = aviso => agora - aviso.ultimo >= ESPERA_DA_CONFIRMACAO || agora - aviso.desde >= LIMITE_SEM_CONFIRMAR;
+  // enquanto quem segura ainda manda sinal, o aviso não envelhece: a posição do banco só vem ao soltar
+  const seguraAgora = aviso => aviso.segura && agora - aviso.ultimo < 2500;
+  const venceu = aviso => !seguraAgora(aviso) && (agora - aviso.ultimo >= ESPERA_DA_CONFIRMACAO || agora - aviso.desde >= LIMITE_SEM_CONFIRMAR);
   const vencidos = [...avisosSemConfirmar].filter(([, aviso]) => venceu(aviso));
   if (!vencidos.length || !SESSAO) return;
   const { data, error } = await SUPABASE.from('sessao_tokens')

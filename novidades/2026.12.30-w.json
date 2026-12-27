@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Mesa firme",
+ "novo": [
+  "O token que alguém segura parado não volta mais na tela dos outros."
+ ],
+ "melhor": [
+  "A mesa refaz menos coisas quando nada mudou, então fica mais leve no celular."
+ ],
+ "corrigido": [
+  "Token voltava de lugar quando quem arrastava parava por alguns segundos."
+ ]
+}

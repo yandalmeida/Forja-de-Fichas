@@ -70,6 +70,18 @@ with sync_playwright() as p:
     txt = G.evaluate("() => document.querySelector('#mpVivo').textContent")
     ok('sinal avisa atualizando sem o canal', 'atualizando a cada 3 s' in txt, txt)
     ok('sinal fica visível', G.evaluate("() => !document.querySelector('#mpVivo').hidden"))
+    # quem segura um token parado não pode fazer ele voltar na tela dos outros (sinal a cada segundo)
+    P.evaluate("""()=>{const t=MAPA.toks.get('tA');t.x=700;t.y=400;posicionaToken(t);MAPA.drag={id:'tA',moved:true};comecaCoracaoDoArrasto('tA')}""")
+    G.wait_for_timeout(7000)
+    x_segurando = E(G, "MAPA.toks.get('tA').x")
+    P.evaluate("() => { paraCoracaoDoArrasto(); MAPA.drag = null }")
+    ok('token segurado parado não volta na tela dos outros', x_segurando == 700, x_segurando)
+
+    # mesa parada: a consulta periódica não refaz a mesa quando nada mudou no banco
+    E(G, """(() => { window.__redesenhos = 0; const antes = window.desenhaMapaTokens; window.desenhaMapaTokens = function(...a) { window.__redesenhos++; return antes.apply(this, a) } })()""")
+    G.wait_for_timeout(12000)
+    red = E(G, "window.__redesenhos")
+    ok('mesa parada refaz o mapa no máximo uma vez em 12 s', red <= 1, red)
     ok('sem erro na página', not errs, errs[:3])
     print(f'{F[0]} ok, {F[1]} falhas')
     b.close()
