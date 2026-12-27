@@ -588,11 +588,15 @@ async function pedeSalvaguarda(pedido) {
 /* vantagens que dependem de contra o quê é a salvaguarda */
 const SALVAGUARDA_CONDICAO = {
   enfeiticado: /enfeiti|encant/,
-  amedrontado: /amedront/,
+  amedrontado: /amedront|\bmedo\b/,
   envenenado: /venen/,
   paralisado: /paralis/,
   caido: /derrub|caid/,
-  cego: /cego/
+  cego: /cego/,
+  surdo: /surdo/,
+  atordoado: /atordo/,
+  petrificado: /petrific/,
+  inconsciente: /inconsc|\bsono\b|adormec/
 };
 function ajusteDaSalvaguarda(vantagem, token, objeto) {
   try {
@@ -614,6 +618,11 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
     if (mg && itemResisteAMagia(token)) vv('Item contra magia'); // 40-ficha/227
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
+    // contra = texto sem acentos: condições, veneno ou magia
+    const valeContra = contra =>
+      (/magias?\b/.test(contra) && mg) ||
+      condicoes.some(k => SALVAGUARDA_CONDICAO[k] && SALVAGUARDA_CONDICAO[k].test(contra)) ||
+      (/venen/.test(contra) && !!dados.dano && /veneno/.test(String(dados.dano.tipo || '')));
     const ficha = info.f;
     if (ficha) {
       const T = tracosDe(ficha);
@@ -623,14 +632,9 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
         const at_ = / de /.test(busca.split('contra')[0]) ? ATRIBUTOS.filter(a => new RegExp('\\b' + a + '\\b').test(busca.split('contra')[0])) : null;
         if (at_ && at_.length && !at_.includes(at)) return;
         const c = busca.split('contra')[1];
-        if (
-          !c ||
-          (/magia/.test(c) && mg) ||
-          condicoes.some(k => SALVAGUARDA_CONDICAO[k] && SALVAGUARDA_CONDICAO[k].test(c)) ||
-          (/venen/.test(c) && dados.dano && /veneno/.test(String(dados.dano.tipo || '')))
-        )
-          vv(especieDe(ficha).n);
+        if (!c || valeContra(c)) vv(especieDe(ficha).n);
       });
+      lidoDosTextos(ficha).vantagens.forEach(({ nome, contra }) => valeContra(contra) && vv(nome)); // 40-ficha/229
       if (at === 'des' && !incapacitadoPor(token) && opcoesDeFeitico(ficha).some(x => /^Sentido de Perigo$/i.test(x.n))) vv('Sentido de Perigo');
       if (at === 'for' && (ficha.dmgX || {}).furia) vv('Fúria');
       if (mg) {
