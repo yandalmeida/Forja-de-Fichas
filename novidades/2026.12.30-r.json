@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-26",
+ "titulo": "Mesa sem atraso",
+ "corrigido": [
+  "A mesa podia ficar gravando o mesmo token sem parar, e isso atrasava as ações de todos. Não acontece mais",
+  "Personagem feito com a mesa aberta em outra aba já aparece na lista para escolher, sem recarregar a página"
+ ],
+ "melhor": [
+  "Trocar de personagem, mudar a ficha ou entrar na mesa aparece para os outros quase na hora"
+ ]
+}
