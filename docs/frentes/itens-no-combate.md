@@ -12,6 +12,9 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 ## Feito
 - **Entrega 1** (27/12): 60 itens que lançam magia (varinhas, cajados, ídolos, Olho e Mão de Vecna, Varinha de Orcus, Anel do Inverno...).
 
+- **Entrega 2** (27/12): 27 itens com salvaguarda e dano (Rosas Cromáticas, Mangual de Tiamat, Garra Funesta...), cura (Berloque, Cachecol de Platina,
+  Arco do Lar Curador), PV temporários (Moeda de Alma, Medalha da Torta) e espaço de magia (Anel de Reabastecimento). Condição de derrubado é `caido`.
+
 ## Falta
-- Itens com salvaguarda e dano (cerca de 20), itens que curam (cerca de 25), armas com dano extra em texto (cerca de 50, em `ARMAS_ESPECIAIS`).
+- Armas com dano extra em texto (cerca de 50, em `ARMAS_ESPECIAIS`).
 - Magias que não estão no catálogo ficam só no texto (ex.: Espírito da Morte do Elmo da Caveira).

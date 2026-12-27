@@ -1,6 +1,6 @@
 /* poderes_dos_itens.js: poderes que o combate usa para itens que antes eram só texto (frente itens-no-combate).
    Cada chave é um item de window.LIVROS.ITM; os poderes daqui se somam aos que o item já tem, e as cargas só entram se o item não tiver.
-   Formato dos poderes igual ao de itens_srd.js (ef 'magia', 'sv', 'cura'...). Entrega 1: itens que lançam magia. */
+   Formato dos poderes igual ao de itens_srd.js (ef 'magia', 'sv', 'cura'...). Entrega 1: itens que lançam magia; entrega 2: salvaguardas, curas e espaço de magia. */
 (() => {
   const PODERES = {
   // entrega 1: itens que lançam magia
@@ -37,7 +37,7 @@
   au_idolo_oxidado:{pw:[{id:'pi_au_idolo_oxidado0',n:'Augúrio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
   au_idolo_dourado:{pw:[{id:'pi_au_idolo_dourado0',n:'Augúrio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}},{id:'pi_au_idolo_dourado1',n:'Adivinhação',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
   au_bastao_broto:{pw:[{id:'pi_au_bastao_broto0',n:'Druidismo',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_au_bastao_broto1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
-  au_bastao_flor:{pw:[{id:'pi_au_bastao_flor0',n:'Druidismo',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_au_bastao_flor1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
+  au_bastao_flor:{pw:[{id:'pi_au_bastao_flor0',n:'Druidismo',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_au_bastao_flor1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}},{id:'pi_au_bastao_flor2',n:'Flor que cura',ac:'ac',ef:'cura',v:'2d4',max:1,rest:'longo'}]},
   au_bastao_sono:{pw:[{id:'pi_au_bastao_sono0',n:'Sono',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}},{id:'pi_au_bastao_sono1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
   au_cajado_cranios_agourento:{pw:[{id:'pi_au_cajado_cranios_agourento0',n:'Toque Arrepiante',ac:'ac',ef:'magia',mg:{nv:0}}]},
   au_cajado_cranios_tagarela:{pw:[{id:'pi_au_cajado_cranios_tagarela0',n:'Toque Arrepiante',ac:'ac',ef:'magia',mg:{nv:0}}]},
@@ -64,6 +64,33 @@
   ck_globo_rachado:{pw:[{id:'pi_ck_globo_rachado0',n:'Luz',ac:'ac',ef:'magia',mg:{nv:0}}]},
   lk_cachimbo:{cargas:3,pw:[{id:'pi_lk_cachimbo0',n:'Encontrar Familiar',ac:'ac',ef:'magia',cg:1,mg:{nv:1}},{id:'pi_lk_cachimbo1',n:'Névoa Obscurecente',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
   gv_solitario:{pw:[{id:'pi_gv_solitario0',n:'Porta Dimensional',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
+  // entrega 2: salvaguardas com dano, curas, PV temporários e espaço de magia
+  dm_clava_trovao:{pw:[{id:'pi_dm_clava_trovao0',n:'Trovão no chão',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'con',cd:15,cond:['surdo']}}]},
+  dm_bastao_tentaculos:{pw:[{id:'pi_dm_bastao_tentaculos0',n:'Tentáculos prendem',ac:'ac',ef:'sv',sv:{at:'des',cd:15,cond:['contido']}}]},
+  fz_pedra_ametista:{cargas:6,pw:[{id:'pi_fz_pedra_ametista0',n:'Puxar ou empurrar com gravidade',ac:'ac',ef:'sv',cg:1,sv:{at:'for',cd:15}}]},
+  fz_mangual_tiamat:{pw:[{id:'pi_fz_mangual_tiamat0',n:'Cone dos cinco dragões',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'des',cd:18,dano:'14d6',tipo:'fogo',metade:1}}]},
+  bm_garra_funesta:{pw:[{id:'pi_bm_garra_funesta0',n:'Clarão funesto (19 ou 20)',ac:'ac',ef:'sv',sv:{at:'con',cd:15,dano:'6d6',tipo:'necrótico',metade:1}}]},
+  eg_escudo_ariete:{cargas:3,pw:[{id:'pi_eg_escudo_ariete0',n:'Investida do escudo',ac:'ac',ef:'sv',cg:1,sv:{at:'for',cd:15,cond:['caido']}}]},
+  eg_esmaga_crepusculo:{pw:[{id:'pi_eg_esmaga_crepusculo0',n:'Luz contra mortos-vivos',ac:'ac',ef:'sv',sv:{at:'con',cd:15,cond:['atordoado'],n:1}}]},
+  eb_chicote_dyrrn:{pw:[{id:'pi_eb_chicote_dyrrn0',n:'Atordoar',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'sab',cd:16,cond:['atordoado'],n:1}}]},
+  bg_coroa_ira:{pw:[{id:'pi_bg_coroa_ira0',n:'Terror da runa',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'sab',cd:15,dano:'2d10',tipo:'psíquico',cond:['amedrontado'],n:10}}]},
+  bg_chicote_imolacao:{pw:[{id:'pi_bg_chicote_imolacao0',n:'Chicote de chamas prende',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'for',cd:15,cond:['contido']}}]},
+  bg_trovejadeira:{pw:[{id:'pi_bg_trovejadeira0',n:'Cone de trovão',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'con',cd:15,dano:'3d8',tipo:'trovejante',metade:1}}]},
+  au_p_sopro:{pw:[{id:'pi_au_p_sopro0',n:'Sopro (enquanto durar a poção)',ac:'ac',ef:'sv',sv:{at:'des',cd:13,dano:'3d6',tipo:'fogo',metade:1}}]},
+  st_kukri:{pw:[{id:'pi_st_kukri0',n:'Lâmina envenenada',ac:'ac',ef:'sv',sv:{at:'con',cd:13,dano:'2d6',tipo:'veneno',cond:['envenenado'],n:1}}]},
+  tc_pilao:{cargas:12,pw:[{id:'pi_tc_pilao0',n:'Curar outra criatura (1d8 por carga)',ac:'ac',ef:'cura',v:'1d8',cg:1}]},
+  fz_cachecol_platina:{pw:[{id:'pi_fz_cachecol_platina0',n:'Arrancar escama: curar',ac:'ac',ef:'cura',v:'10d4',}]},
+  ef_anel_reabastecer:{pw:[{id:'pi_ef_anel_reabastecer0',n:'Recuperar espaço de magia',ac:'bo',ef:'slot',nv:3,max:1,rest:'longo'}]},
+  bg_arco_lar:{pw:[{id:'pi_bg_arco_lar0',n:'Flecha que cura',ac:'ac',ef:'cura',v:'2d10',}]},
+  ic_berloque:{cargas:9,pw:[{id:'pi_ic_berloque0',n:'Curar 1d8',ac:'ac',ef:'cura',v:'1d8',cg:1}]},
+  cn_torta:{pw:[{id:'pi_cn_torta0',n:'Morder a medalha',ac:'ac',ef:'temp',v:'2d4+2',max:1,rest:''}]},
+  av_moeda_alma:{pw:[{id:'pi_av_moeda_alma0',n:'Drenar a alma',ac:'ac',ef:'temp',v:'1d10',max:1,rest:''}]},
+  cs_lanca_sangue:{pw:[{id:'pi_cs_lanca_sangue0',n:'Sangue de quem caiu',ac:'ac',ef:'temp',v:'2d6',}]},
+  wl_rosa_preta:{pw:[{id:'pi_wl_rosa_preta0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'ácido',metade:1}}]},
+  wl_rosa_azul:{pw:[{id:'pi_wl_rosa_azul0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'elétrico',metade:1}}]},
+  wl_rosa_verde:{pw:[{id:'pi_wl_rosa_verde0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'veneno',metade:1}}]},
+  wl_rosa_vermelha:{pw:[{id:'pi_wl_rosa_vermelha0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'fogo',metade:1}}]},
+  wl_rosa_branca:{pw:[{id:'pi_wl_rosa_branca0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'frio',metade:1}}]},
   };
   for (const chave in PODERES) {
     const item = window.LIVROS.ITM[chave];
