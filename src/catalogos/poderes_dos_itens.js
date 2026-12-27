@@ -228,6 +228,12 @@
   au_armadura_energia:{arm:QUALQUER_ARMADURA},
   au_armadura_tramontana:{arm:QUALQUER_ARMADURA},
   cn_armadura_ruidio:{arm:QUALQUER_ARMADURA},
+  // escudos do SRD que entravam como item comum: com escudo, vão para as defesas e dão os +2 do escudo (pecaDeDefesaDoCatalogo, 40-ficha/229)
+  escudo_sentinela:{escudo:0},
+  escudo_flechas:{escudo:0},
+  escudo_anti:{escudo:0},
+  escudo_atrai:{escudo:0},
+  escudo_guarda:{escudo:0},
   };
   for (const chave in PODERES) {
     const item = window.LIVROS.ITM[chave];
@@ -236,6 +242,7 @@
     if (novo.cargas && !item.cargas) item.cargas = novo.cargas;
     if (novo.esp) item.esp = novo.esp;
     if (novo.arm) item.arm = novo.arm;
+    if (novo.escudo !== undefined && item.escudo === undefined) item.escudo = novo.escudo;
     if (novo.fx) item.fx = { ...(item.fx || {}), ...novo.fx };
     if (novo.pw) item.pw = (item.pw || []).concat(novo.pw);
   }

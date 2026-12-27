@@ -79,12 +79,13 @@ function escolheTipoDeResistencia(indice, tipo) {
     );
   fechaJanela();
   mudaFicha(f => {
-    const item = f.itens[indice];
+    const naDefesa = /^d/.test(String(indice)); // armadura vestida (40-ficha/229)
+    const item = naDefesa ? f.defesa[+String(indice).slice(1)] : f.itens[+indice];
     if (item) item.obs = 'Resistência a ' + tipo + '.';
   });
 }
 Object.assign(act, {
   itrestipo(b) {
-    escolheTipoDeResistencia(+b.dataset.v, b.dataset.t);
+    escolheTipoDeResistencia(b.dataset.v, b.dataset.t);
   }
 });

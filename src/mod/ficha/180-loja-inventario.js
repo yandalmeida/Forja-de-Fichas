@@ -89,6 +89,7 @@ function ganhaArmaMagica(ficha, chave, item, armaBase) {
   if (item.dano || item.cargas || item.cd) {
     adicionaItem(ficha, chave);
     ficha.itens[ficha.itens.length - 1].n = nome;
+    ficha.itens[ficha.itens.length - 1].fx = null; // o efeito vale pela arma; a linha só guarda cargas e botões
   }
   const bonus = +item.arma || 0;
   const obs = /^m_arma\d$/.test(chave) ? '' : String(item.r || '');
@@ -110,15 +111,11 @@ function ganhaItemDoCatalogo(ficha, chave, base) {
     const bonus = +item.fx.ca || 0;
     const nome = ARMADURAS[armadura][0] + ' +' + bonus;
     ganhaDefesa(ficha, { t: 'armadura', k: armadura, n: nome, bonus, kg: PESO_DA_ARMADURA[armadura] || 0, ...sintonia });
-  } else if (item.escudo !== undefined) {
-    // escudo mágico com algo a mais (Escudo do Dragão de Prata): vai para as defesas, com o bônus e o efeito (fx) valendo quando empunhado
-    ganhaDefesa(ficha, { t: 'escudo', n: item.n, base: 2, bonus: +item.escudo || 0, kg: 3, fx: item.fx || null, obs: item.r || '', mk: chave, ...sintonia });
+  } else if (pecaDeDefesaDoCatalogo(chave, item, base)) {
+    // escudo ou armadura mágica (Escudo Sentinela, Armadura de Adamante): vai para as defesas com a CA da base e o bônus (40-ficha/229)
+    ganhaDefesa(ficha, pecaDeDefesaDoCatalogo(chave, item, base));
   } else if (item.arma !== undefined) ganhaArmaMagica(ficha, chave, item, base);
-  else {
-    adicionaItem(ficha, chave);
-    // armadura mágica de base escolhida na loja (Armadura de Adamante): o nome diz de qual armadura ela é feita
-    if (Array.isArray(item.arm) && base && ARMADURAS[base]) ficha.itens[ficha.itens.length - 1].n = `${item.n} (${ARMADURAS[base][0]})`;
-  }
+  else adicionaItem(ficha, chave);
 }
 /* põe na ficha uma linha do carrinho: l = { id, q: quantos, b: base da arma ou armadura mágica } */
 function levarDaLoja(ficha, l) {

@@ -38,3 +38,15 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - Achados junto: 27 itens apareciam duas vezes na loja (a cópia antiga marcada `oculto` não era escondida) e as Poções de Cura também; a
   Armadura +1 e o Escudo +1 da loja (chave `m_arm1`) não pediam a armadura de base nem viravam defesa (`EH_ARMADURA_ANTIGA` aceita `m_`).
 - Teste: `testes/loja_preco_da_base.py`.
+
+## Armadura e escudo mágicos nas defesas (27/12, conta 1)
+- `pecaDeDefesaDoCatalogo` (40-ficha/229): item com `escudo` vira escudo (+2 e o bônus); item com `arm` vira armadura vestível com a CA da base
+  (lista = escolhida na loja). O `ca` do fx vira o bônus da peça, o resto do fx vai junto. A compra (`ganhaItemDoCatalogo`, mod/ficha/180) usa isso.
+- Fichas antigas: `defesasDoCatalogo` (chamada por `defesaItens`) passa a armadura ou o escudo que ficou na lista de itens para as defesas; se estava
+  equipado e a peça vestida é comum, veste o mágico; guarda a anotação do jogador; item na montaria fica com ela.
+- O erro recorrente do escudo: 5 escudos do SRD (Sentinela, Apanha-Flechas, Animado, Atrai-Projéteis, Guarda-Magia) não tinham `escudo` e caíam na
+  lista de itens, sem os +2. Agora têm (`poderes_dos_itens.js`); o teste confere que todo escudo do catálogo vai para as defesas.
+- Junto: `itemVestido` (40-ficha/197) olha também a armadura e o escudo vestidos (Mitral, Adamante, Apanha-Flechas); a escolha do tipo da Armadura de
+  Resistência funciona na linha da armadura (`data-v="d<índice>"`); a linha de cargas de arma ou peça não repete o efeito (`fx: null`).
+- Lembrete: em 2024, escudo sem treino não soma na CA (regra, não erro). Peça de defesa tem `k` = tipo de armadura; a chave do catálogo é `mk`.
+- Teste: `testes/defesas_do_catalogo.py`.

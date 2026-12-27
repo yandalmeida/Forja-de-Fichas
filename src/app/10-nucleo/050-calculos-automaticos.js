@@ -36,6 +36,7 @@ function atualizaDefesas(ficha) {
 }
 /* escudo ou armadura mágica no inventário vira (ou melhora) o da defesa: "Escudo +1" = escudo de +2 com +1 */
 function defesaItens(ficha) {
+  if (typeof defesasDoCatalogo === 'function') defesasDoCatalogo(ficha); // armadura e escudo mágicos da lista de itens vão para as defesas (40-ficha/229)
   (ficha.itens || []).slice().forEach(item => {
     const doCatalogo = TALENTOS_E_ITENS.I[item.k] || {},
       efeito = item.fx || doCatalogo.fx;
@@ -836,6 +837,7 @@ function defesaLinhaHTML(ficha, defesa, i) {
     `</small></div><div class="ctl">` +
     grupoSelecionadoHTML(ficha, defesa.grupo, `data-egrp="d:${i}"`, defesa.n) +
     swBotaoModificar(ficha, defesa, 'd', i) +
+    (typeof botaoDoTipoDeResistenciaHTML === 'function' ? botaoDoTipoDeResistenciaHTML(defesa, 'd' + i) : '') + // Armadura de Resistência (40-ficha/197)
     `<button class="chip ${uso ? 'on' : ''}" data-a="defuso" data-v="${i}">` +
     (uso ? (arm ? 'Vestida' : 'Empunhado') : arm ? 'Vestir' : 'Empunhar') +
     `</button>` +

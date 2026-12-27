@@ -93,7 +93,7 @@ with sync_playwright() as p:
     r = J("""(()=>{const f=fichaAberta();f.sis='2024';const m=k=>({k:'m_'+k,n:TALENTOS_E_ITENS.I['m_'+k].n,q:1,eq:true,sint:true});
       f.itens=[m('botas_aladas'),m('anel_nadar'),m('escudo_sentinela'),m('capa_elfica'),m('botas_saltar'),m('cint_anao')];f.attr.con=14;salvaFicha(f);
       const c=calcula(f),mv=movimentoDe(f);const txt=textoDosEfeitos(TALENTOS_E_ITENS.I.m_botas_aladas.fx);
-      f.itens=[m('arm_resist')];const html=itemLinhaHTML(f,f.itens[0],0);salvaFicha(f);act.itrestipo({dataset:{v:'0',t:'fogo'}});const obs=fichaAberta().itens[0].obs;
+      f.itens=[];f.defesa=[];f.defArm='';ganhaItemDoCatalogo(f,'m_arm_resist','placas');const html=defesaLinhaHTML(f,f.defesa[0],0);salvaFicha(f);act.itrestipo({dataset:{v:'d0',t:'fogo'}});const obs=fichaAberta().defesa[0].obs;
       return JSON.stringify([mv.voo,mv.nado,c.iniVant,!!c.it.skv.furt,!!c.it.skv.perc,c.desl>=9,c.at.con,txt,html.includes('itrestipo'),obs])})()""")
     ok('Botas Aladas e Anel da Natação dão voo e natação', r[0] >= 9 and r[1] == 12, r)
     ok('Escudo Sentinela e Capa Élfica: vantagem na iniciativa, Percepção e Furtividade', r[2] is True and r[3] and r[4], r)

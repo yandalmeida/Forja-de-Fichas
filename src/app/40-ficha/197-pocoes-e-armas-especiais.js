@@ -185,13 +185,20 @@ function botaoDaArmaEspecialHTML(ficha, arma, indice) {
 }
 /* Armadura e Anel de Resistência: o tipo de dano é escolhido no inventário e fica no texto do item (obs), que itemDefesa lê */
 const ITENS_DE_RESISTENCIA_ESCOLHIDA = ['arm_resist', 'anel_resist'];
+/* vale para a linha do item (indice = número) e para a armadura vestida nas defesas (item.mk, indice = 'd' + número) */
 function botaoDoTipoDeResistenciaHTML(item, indice) {
-  if (!ITENS_DE_RESISTENCIA_ESCOLHIDA.includes(semPrefixo(item.k))) return '';
-  const tipo = (String(item.obs || '').match(/Resistência a ([^.]+)/) || [])[1];
+  const chave = item.mk || item.k; // na armadura vestida, k é o tipo de armadura (placas); a chave do catálogo é mk
+  if (!ITENS_DE_RESISTENCIA_ESCOLHIDA.includes(semPrefixo(chave))) return '';
+  const doCatalogo = TALENTOS_E_ITENS.I[chave] || {};
+  const anotado = item.obs === doCatalogo.r ? '' : String(item.obs || ''); // o texto do catálogo ("um tipo de dano") não é escolha
+  const tipo = (anotado.match(/Resistência a ([^.]+)/) || [])[1];
   return `<button class="chip${tipo ? ' on' : ''}" data-a="itrestipo" data-v="${indice}">${tipo ? 'Resiste a ' + esc(tipo) : 'Escolher o tipo'}</button>`;
 }
 /* a ficha tem o item do catálogo (chave sem m_) e, se ele pedir, está sintonizado */
-const itemVestido = (ficha, chave) => !!((ficha && ficha.itens) || []).find(x => semPrefixo(x.k) === chave && !(pedeSintonia(x) && !x.sint));
+/* o item do catálogo está em uso: na lista de itens (vestido e sintonizado se pede) ou como armadura ou escudo vestido (40-ficha/229) */
+const itemVestido = (ficha, chave) =>
+  !!((ficha && ficha.itens) || []).find(x => semPrefixo(x.k) === chave && !(pedeSintonia(x) && !x.sint)) ||
+  (!!ficha && defesasEmUso(ficha).some(peca => semPrefixo(peca.mk) === chave && itemFunciona(peca)));
 /* Armadura de Adamante: chamada por resultadoNoAlvo (10-nucleo/092) com o token atingido */
 function criticoViraNormal(token) {
   const ficha = token && infoDoToken(token).f;

@@ -323,6 +323,7 @@ function defesasDaFicha(ficha) {
     const d = TALENTOS_E_ITENS.I[x.k] || {};
     if (x.eq && !(pedeSintonia(x) && !x.sint)) item(x, x.n, efeitosDoItem(x), [x.obs, d.r].filter(Boolean).join('. '), 'it.' + tiraAcentos(x.n));
   });
+
   (ficha.armas || []).forEach(a => {
     if (a.ativa !== false && itemFunciona(a)) item(a, a.nome, a.fx, a.obs, 'ar.' + tiraAcentos(a.nome));
   });

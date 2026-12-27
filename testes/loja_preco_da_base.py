@@ -57,7 +57,7 @@ with sync_playwright() as p:
     ok('item que não vem de item comum fica só com a raridade (Manto de Proteção)', produto('m_manto_protecao')['pr'] == 400 if produto('m_manto_protecao') else True, produto('m_manto_protecao'))
     E("LOJA.pagar=false;act.ljok()")
     g.wait_for_timeout(500)
-    nome = E("(fichaAberta().itens.find(i=>i.k==='m_arm_adamante')||{}).n")
+    nome = E("(fichaAberta().defesa.find(d=>d.mk==='m_arm_adamante')||{}).n")
     ok('na ficha, o nome diz a armadura de base', nome == 'Armadura de Adamante (Placas)', nome)
     ok('sem erros na página', not errs, errs)
     print(F[0], 'ok,', F[1], 'falhas')

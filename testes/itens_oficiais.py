@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E("mudaFicha(f=>{ganhaItemDoCatalogo(f,'m_dm_capa_invisibilidade');const it=f.itens[f.itens.length-1];it.eq=true;it.sint=true})");g.wait_for_timeout(200)
     pw=json.loads(E("JSON.stringify(poderesDosItens(fichaAberta()).filter(o=>o.on).map(o=>o.p.n))"))
     ok('Capa da Invisibilidade: o poder aparece com cargas',('Ficar invisível (1 hora)' in pw) and E("(fichaAberta().itens.find(i=>i.k==='m_dm_capa_invisibilidade')||{}).cg")==3,[pw,E("JSON.stringify(fichaAberta().itens.slice(-1)[0])")])
-    E("mudaFicha(f=>{ganhaItemDoCatalogo(f,'m_dm_cota_efreeti');const it=f.itens[f.itens.length-1];it.eq=true;it.sint=true})");g.wait_for_timeout(200)
+    E("mudaFicha(f=>{ganhaItemDoCatalogo(f,'m_dm_cota_efreeti');const peca=f.defesa[f.defesa.length-1];f.defArm=peca.id;peca.sint=true})");g.wait_for_timeout(200)
     ok('Cota do Efreeti: imunidade a fogo vale sozinha','fogo' in json.dumps(E("JSON.stringify(defesasDaFicha?defesasDaFicha(fichaAberta()):(calcula(fichaAberta()).imu||''))"),ensure_ascii=False),E("Object.keys(calcula(fichaAberta())).join(',')"))
     sel=json.loads(E("JSON.stringify(['skt','tftyp','pota'].map(k=>[seloDe(k),nomeDoPacote(k),NOMES_DE_PACOTES_OPCIONAIS.includes(k)]))"))
     ok('aventuras: selo oficial, nome do livro e nenhum botão de livro novo',all(x[0]=='of' and x[1] and not x[2] for x in sel),sel)
