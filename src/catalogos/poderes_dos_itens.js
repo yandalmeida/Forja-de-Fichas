@@ -1,6 +1,7 @@
 /* poderes_dos_itens.js: poderes que o combate usa para itens que antes eram só texto (frente itens-no-combate).
    Cada chave é um item de window.LIVROS.ITM; os poderes daqui se somam aos que o item já tem, e as cargas só entram se o item não tiver.
-   Formato dos poderes igual ao de itens_srd.js (ef 'magia', 'sv', 'cura'...). Entrega 1: itens que lançam magia; entrega 2: salvaguardas, curas e espaço de magia. */
+   Formato dos poderes igual ao de itens_srd.js (ef 'magia', 'sv', 'cura'...). Entrega 1: itens que lançam magia; entrega 2: salvaguardas, curas e espaço de magia;
+   entrega 3: esp (dano extra de arma: sempre, contra um tipo de criatura, crit), lido por especialDaArma (40-ficha/197). */
 (() => {
   const PODERES = {
   // entrega 1: itens que lançam magia
@@ -68,13 +69,13 @@
   dm_clava_trovao:{pw:[{id:'pi_dm_clava_trovao0',n:'Trovão no chão',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'con',cd:15,cond:['surdo']}}]},
   dm_bastao_tentaculos:{pw:[{id:'pi_dm_bastao_tentaculos0',n:'Tentáculos prendem',ac:'ac',ef:'sv',sv:{at:'des',cd:15,cond:['contido']}}]},
   fz_pedra_ametista:{cargas:6,pw:[{id:'pi_fz_pedra_ametista0',n:'Puxar ou empurrar com gravidade',ac:'ac',ef:'sv',cg:1,sv:{at:'for',cd:15}}]},
-  fz_mangual_tiamat:{pw:[{id:'pi_fz_mangual_tiamat0',n:'Cone dos cinco dragões',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'des',cd:18,dano:'14d6',tipo:'fogo',metade:1}}]},
+  fz_mangual_tiamat:{esp:{sempre:['5d4','fogo']},pw:[{id:'pi_fz_mangual_tiamat0',n:'Cone dos cinco dragões',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'des',cd:18,dano:'14d6',tipo:'fogo',metade:1}}]},
   bm_garra_funesta:{pw:[{id:'pi_bm_garra_funesta0',n:'Clarão funesto (19 ou 20)',ac:'ac',ef:'sv',sv:{at:'con',cd:15,dano:'6d6',tipo:'necrótico',metade:1}}]},
   eg_escudo_ariete:{cargas:3,pw:[{id:'pi_eg_escudo_ariete0',n:'Investida do escudo',ac:'ac',ef:'sv',cg:1,sv:{at:'for',cd:15,cond:['caido']}}]},
   eg_esmaga_crepusculo:{pw:[{id:'pi_eg_esmaga_crepusculo0',n:'Luz contra mortos-vivos',ac:'ac',ef:'sv',sv:{at:'con',cd:15,cond:['atordoado'],n:1}}]},
-  eb_chicote_dyrrn:{pw:[{id:'pi_eb_chicote_dyrrn0',n:'Atordoar',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'sab',cd:16,cond:['atordoado'],n:1}}]},
+  eb_chicote_dyrrn:{esp:{sempre:['2d6','psíquico']},pw:[{id:'pi_eb_chicote_dyrrn0',n:'Atordoar',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'sab',cd:16,cond:['atordoado'],n:1}}]},
   bg_coroa_ira:{pw:[{id:'pi_bg_coroa_ira0',n:'Terror da runa',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'sab',cd:15,dano:'2d10',tipo:'psíquico',cond:['amedrontado'],n:10}}]},
-  bg_chicote_imolacao:{pw:[{id:'pi_bg_chicote_imolacao0',n:'Chicote de chamas prende',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'for',cd:15,cond:['contido']}}]},
+  bg_chicote_imolacao:{esp:{sempre:['1d6','fogo']},pw:[{id:'pi_bg_chicote_imolacao0',n:'Chicote de chamas prende',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'for',cd:15,cond:['contido']}}]},
   bg_trovejadeira:{pw:[{id:'pi_bg_trovejadeira0',n:'Cone de trovão',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'con',cd:15,dano:'3d8',tipo:'trovejante',metade:1}}]},
   au_p_sopro:{pw:[{id:'pi_au_p_sopro0',n:'Sopro (enquanto durar a poção)',ac:'ac',ef:'sv',sv:{at:'des',cd:13,dano:'3d6',tipo:'fogo',metade:1}}]},
   st_kukri:{pw:[{id:'pi_st_kukri0',n:'Lâmina envenenada',ac:'ac',ef:'sv',sv:{at:'con',cd:13,dano:'2d6',tipo:'veneno',cond:['envenenado'],n:1}}]},
@@ -91,12 +92,60 @@
   wl_rosa_verde:{pw:[{id:'pi_wl_rosa_verde0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'veneno',metade:1}}]},
   wl_rosa_vermelha:{pw:[{id:'pi_wl_rosa_vermelha0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'fogo',metade:1}}]},
   wl_rosa_branca:{pw:[{id:'pi_wl_rosa_branca0',n:'Sopro da rosa',ac:'ac',ef:'sv',max:1,rest:'',sv:{at:'des',cd:15,dano:'3d10',tipo:'frio',metade:1}}]},
+  // entrega 3: armas com dano extra (lido por especialDaArma, 40-ficha/197)
+  fz_lanca_dragao:{esp:{contra:[{d:'3d6',t:'energia',q:'Dragão'}]}},
+  bm_tesoura_destino:{esp:{sempre:['1d6','energia']}},
+  bm_cajado_sol:{esp:{sempre:['1d8','fogo']}},
+  bm_arco_conflagracao:{esp:{sempre:['1d6','fogo']}},
+  bm_arco_lua:{esp:{sempre:['1d6','radiante']}},
+  eg_chicote_sombras:{esp:{sempre:['1d6','veneno']}},
+  eg_maca_coroa:{esp:{sempre:['1d6','fogo']}},
+  eg_seda_rancor:{esp:{sempre:['1d6','veneno']}},
+  eg_lamina_aqueronte:{esp:{crit:['1d10c','necrótico']}},
+  th_akmon:{esp:{sempre:['2d6','fogo']}},
+  th_ephixis:{esp:{sempre:['2d6','perfurante']}},
+  th_khrusor:{esp:{sempre:['2d6','radiante']}},
+  th_mastix:{esp:{sempre:['2d6','necrótico']}},
+  th_dekella:{esp:{sempre:['2d6','elétrico']}},
+  bg_grito_ceifador:{esp:{sempre:['2d6','necrótico']}},
+  ca_ranseur:{esp:{sempre:['2d10','fogo']}},
+  ca_gelo_verdadeiro:{esp:{sempre:['2d6','frio']}},
+  ic_lamina_sangue:{esp:{sempre:['2d6','veneno']}},
+  ic_vinganca_luz:{esp:{sempre:['2d8','radiante']}},
+  ic_lamento_sombrio:{esp:{sempre:['3d6','necrótico']}},
+  ic_gume_sombrio:{esp:{sempre:['2d6','necrótico']}},
+  au_ceifador:{esp:{sempre:['2d8','necrótico']}},
+  au_lamina_vida:{esp:{sempre:['1d6','necrótico']}},
+  ap_afogar:{esp:{sempre:['1d10','frio']}},
+  ap_presa_ferro:{esp:{sempre:['1d8','trovejante']}},
+  ap_toca_faisca:{esp:{sempre:['2d6','fogo']}},
+  ap_cata_vento:{esp:{sempre:['1d6','elétrico']}},
+  ty_waythe:{esp:{contra:[{d:'2d6',t:'cortante',q:'Gigante'}]}},
+  cn_arma_ruidio:{esp:{sempre:['2d6','psíquico']}},
+  av_come_templos:{esp:{crit:['2d6c','necrótico']}},
+  av_espada_zariel:{esp:{sempre:['1d10','radiante']}},
+  ob_picareta_luminosa:{esp:{contra:[{d:'1d6',t:'radiante',q:'Aberração'}]}},
+  ob_mata_devorador:{esp:{contra:[{d:'2d6',q:'Aberração'}]}},
+  im_lamina_ruina:{esp:{sempre:['2d6','necrótico']}},
+  td_adaga_dente:{esp:{sempre:['1d6','ácido']}},
+  td_hazirawn:{esp:{sempre:['1d6','necrótico']}},
+  lm_portador_luz:{esp:{contra:[{d:'1d6',t:'radiante',q:'Morto-vivo'}]}},
+  is_herege:{esp:{contra:[{d:'2d10',t:'necrótico',q:'Celestial'}]}},
+  rv_ebonbane:{esp:{sempre:['2d8','necrótico']}},
+  vr_nepenthe:{esp:{contra:[{d:'2d10',t:'radiante',q:'Corruptor'},{d:'2d10',t:'radiante',q:'Morto-vivo'}]}},
+  dc_portador_noite:{esp:{sempre:['2d8','necrótico']}},
+  fz_lamina_cristal:{esp:{sempre:['1d8','radiante']}},
+  fz_arco_asa:{esp:{sempre:['1d6','fogo']}},
+  eg_machado_sangue:{esp:{sempre:['1d6','necrótico']}},
+  bg_lanca_elfica:{esp:{contra:[{d:'2d6',q:'Gigante'}]}},
+  bg_manoplas_serpe:{esp:{contra:[{d:'1d6',q:'Dragão'}]}},
   };
   for (const chave in PODERES) {
     const item = window.LIVROS.ITM[chave];
     if (!item) continue;
     const novo = PODERES[chave];
     if (novo.cargas && !item.cargas) item.cargas = novo.cargas;
-    item.pw = (item.pw || []).concat(novo.pw);
+    if (novo.esp) item.esp = novo.esp;
+    if (novo.pw) item.pw = (item.pw || []).concat(novo.pw);
   }
 })();

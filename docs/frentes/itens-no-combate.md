@@ -14,7 +14,9 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 
 - **Entrega 2** (27/12): 27 itens com salvaguarda e dano (Rosas Cromáticas, Mangual de Tiamat, Garra Funesta...), cura (Berloque, Cachecol de Platina,
   Arco do Lar Curador), PV temporários (Moeda de Alma, Medalha da Torta) e espaço de magia (Anel de Reabastecimento). Condição de derrubado é `caido`.
+- **Entrega 3** (27/12): 49 armas ganharam o dano extra que o texto descreve (campo `esp` no `poderes_dos_itens.js`: `sempre`, `contra` um tipo de
+  criatura, `crit`). `especialDaArma(arma)` (40-ficha/197) lê a tabela `ARMAS_ESPECIAIS` e, se a arma não estiver nela, o `esp` do item no catálogo.
+  Ficaram de fora o que depende de escolha ou de cargas (Arco Juramentado, Cajado do Golpe, Faca Rakdos, Machado de Gurt contra humanos).
 
 ## Falta
-- Armas com dano extra em texto (cerca de 50, em `ARMAS_ESPECIAIS`).
 - Magias que não estão no catálogo ficam só no texto (ex.: Espírito da Morte do Elmo da Caveira).

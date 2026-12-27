@@ -116,13 +116,20 @@ const TIPOS_DE_SOPRO = ['ácido', 'elétrico', 'fogo', 'frio', 'veneno', 'energi
 const tipoDoSopro = arma => (TIPOS_DE_SOPRO.includes(arma && arma.sopro) ? arma.sopro : 'fogo');
 /* 20 no ataque com a Arma da Fúria do Dragão: cada inimigo a até 1,5 m do alvo sofre 5 do tipo do sopro (ataqueNosAlvos, 10-nucleo/092) */
 function furiaDoDragaoNo20(arma, atacante, alvos) {
-  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  const especial = especialDaArma(arma);
   if (!especial || especial.sopro === undefined || !itemFunciona(arma)) return;
   const perto = [...MAPA.toks.values()].filter(
     token => !alvos.includes(token) && token !== atacante && opostos(token, atacante) && alvos.some(alvo => metrosEntre(token, alvo) <= 1.51)
   );
   perto.forEach(token => danoAplica(token.id, 5, tipoDoSopro(arma), especial.nome));
   if (perto.length) avisaNaMesa(`🔥 ${especial.nome}: 20 no ataque, 5 de ${tipoDoSopro(arma)} em ${perto.map(nomeVisto).map(esc).join(', ')}.`);
+}
+/* arma especial pela tabela acima ou pelo campo esp do item no catálogo (catalogos/poderes_dos_itens.js) */
+function especialDaArma(arma) {
+  const daTabela = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  if (daTabela) return daTabela;
+  const doCatalogo = arma && arma.mk && TALENTOS_E_ITENS.I[arma.mk];
+  return doCatalogo && doCatalogo.esp ? { nome: doCatalogo.n, ...doCatalogo.esp } : undefined;
 }
 /* chave da arma especial: arma.mk, ou o nome do catálogo no nome da arma (fichas de antes) */
 function chaveDaArmaEspecial(arma) {
@@ -145,7 +152,7 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
   };
   somaDanoContra(arma, soma); // 226
   somaArmaDoSrd(ficha, arma, extras, soma); // 227
-  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  const especial = especialDaArma(arma);
   if (!especial || !itemFunciona(arma)) return;
   if (especial.acende && arma.acesa) soma('2d6', 'fogo', 'chamas');
   if (especial.crit) soma(especial.crit[0], especial.crit[1], especial.nome + ' (no crítico)');
@@ -155,13 +162,13 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
 /* ao acertar (ataqueNosAlvos, 10-nucleo/092): a Espada do Ferimento abre uma ferida que causa 1d4 necrótico no começo de cada turno
    do alvo até ser tratada (o mestre tira o efeito; aqui dura até 10 minutos) */
 function armaEspecialNoAcerto(arma, atacante, acertos) {
-  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  const especial = especialDaArma(arma);
   if (!especial || !especial.ferida || !itemFunciona(arma)) return;
   pedeCondicoes(acertos, [], 'Ferida da ' + especial.nome, { src: atacante.id, per: { ...especial.ferida }, n: 100, q: 'ini', anc: 'alvo' });
 }
 /* botão de acender a Espada Flamejante, ao lado do ataque */
 function botaoDaArmaEspecialHTML(ficha, arma, indice) {
-  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  const especial = especialDaArma(arma);
   const contra = danoContraNaFichaHTML(arma, indice); // 226
   if (especial && especial.sopro !== undefined)
     return (

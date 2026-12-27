@@ -43,7 +43,7 @@ function alvosDoTipo(tipo) {
   });
 }
 const danosContraDaArma = arma => [
-  ...((ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)] || {}).contra || []),
+  ...((especialDaArma(arma) || {}).contra || []),
   ...((arma && (TALENTOS_E_ITENS.I[arma.mk] || {}).contra) || []),
   ...((arma && arma.contra) || [])
 ];

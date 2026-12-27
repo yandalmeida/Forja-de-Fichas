@@ -10,7 +10,7 @@ k = '\nabreRota();\n}'
 i = h.rindex(k)
 h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len(k):]
 fonte = open(os.path.join(RAIZ, 'src', 'catalogos', 'poderes_dos_itens.js'), encoding='utf8').read()
-chaves = re.findall(r'^ {2,4}(\w+): ?\{(?:cargas|pw)', fonte, re.M)
+chaves = re.findall(r'^ {2,4}(\w+): ?\{(?:cargas|pw|esp)', fonte, re.M)
 F = [0, 0]
 
 
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     ok('nenhum item aparece duas vezes (a segunda apagaria a primeira)', not repetidas, repetidas)
     faltam = E("(L=>L.filter(k=>!window.LIVROS.ITM[k]))(%s)" % json.dumps(chaves))
     ok('toda chave é um item do catálogo', not faltam, faltam)
-    sem = E("(L=>L.filter(k=>!(TALENTOS_E_ITENS.I['m_'+k].pw||[]).some(p=>/^pi_/.test(p.id))))(%s)" % json.dumps(chaves))
+    sem = E("(L=>L.filter(k=>{const it=TALENTOS_E_ITENS.I['m_'+k];return !it.esp&&!(it.pw||[]).some(p=>/^pi_/.test(p.id))}))(%s)" % json.dumps(chaves))
     ok('todo item ganhou os poderes na loja', not sem, sem)
     ruins = json.loads(E("""JSON.stringify((L=>{const r=[],ids={};L.forEach(k=>{const it=TALENTOS_E_ITENS.I['m_'+k];(it.pw||[]).forEach(p=>{
         if(ids[p.id])r.push('id repetido '+p.id);ids[p.id]=1;
@@ -71,6 +71,14 @@ with sync_playwright() as p:
     g.wait_for_timeout(800)
     x = json.loads(E("JSON.stringify([fichaAberta().pv.atual,(fichaAberta().itens.find(i=>i.k==='m_ic_berloque')||{}).cg])"))
     ok('Berloque do Sangue Verdadeiro: cura 1d8 e gasta 1 carga', x[0] > 1 and x[1] == 8, x)
+    x = json.loads(E("""JSON.stringify((()=>{const f=fichaAberta();const c=calcula(f);
+      const arma=k=>({nome:'Arma',mk:k,dado:'1d8',tipo:'cortante',flag:'',attr:'for',bonus:0,ativa:true,prof:true,eq:true,sint:true});
+      const ex=k=>{const a=arma(k),e=extrasDoAtaque(f,c,a,contaDoAtaque(f,a,c));return e.e.map((d,i)=>d+' '+((e.et||[])[i]||''))};
+      return [ex('m_th_akmon'),ex('m_eg_lamina_aqueronte'),ex('m_ty_waythe'),ex('m_bm_garra_funesta')]})())"""))
+    ok('Akmon soma +2d6 de fogo a cada acerto', '2d6 fogo' in x[0], x[0])
+    ok('Lâmina de Aqueronte soma 1d10 necrótico só no crítico', '1d10c necrótico' in x[1], x[1])
+    ok('Waythe: dano contra gigantes só aparece com gigante no alvo', not any('2d6' in d for d in x[2]), x[2])
+    ok('arma sem esp não ganha dano extra', x[3] == [], x[3])
     ok('sem erros na página', not errs, errs)
     print(F[0], 'ok,', F[1], 'falhas')
     sys.exit(1 if F[1] else 0)
