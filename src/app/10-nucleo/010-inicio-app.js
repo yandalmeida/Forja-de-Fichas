@@ -139,6 +139,7 @@ const NOME_DOS_PACOTES = {
   au24: 'Arcana Unleashed',
   dd24: 'D&D Beyond Drops',
   ww24: 'World of Warcraft',
+  coa: 'Chains of Asmodeus',
   as24: 'Livro das Fomes de Astarion',
   lw24: 'Lorwyn: Primeira Luz',
   pl24: 'Project Lamordia',

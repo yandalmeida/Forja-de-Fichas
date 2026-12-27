@@ -30,7 +30,13 @@ tipos de resistência, etapas da Fúria do Dragão). Só os nomes servem de refe
   baralhos, armas e armaduras novas. 
 - **Bloco 4 — livros de cenário: feito** (27/12, conta 1): 132 itens (chaves `eg_` Wildemount, `gr_` Ravnica, `eb_` Eberron e Forge of the
   Artificer `ef_`, `th_` Theros, `sx_` Strixhaven): selos de guilda (com a magia), runas-chave (invocam a criatura quando ela existe no bestiário),
-  armas vestígio de Wildemount, armas dos deuses de Theros, cartilhas de Strixhaven. Próximo: livros de parceiros (Arcana Unleashed, Warcraft, ICC, Chains of Asmodeus) e Bigby.
+  armas vestígio de Wildemount, armas dos deuses de Theros, cartilhas de Strixhaven.
+- **Bloco 5 — Bigby, Chains of Asmodeus, Warcraft e ICC: feito** (27/12, conta 1): 84 itens (chaves `bg_`, `ca_`, `ic_`): runas dos
+  gigantes, artefatos dos arquiduques (`pk:'coa'`, novo nome em `NOME_DOS_PACOTES`), os 20 Aros Cinzentos do Veredito (4 níveis × 5) e as armas de
+  Icecrown. **Cuidado:** o relatório dava como faltando 10 itens do Warcraft que já existiam em `src/catalogos/warcraft.js` com outro nome; antes de
+  criar, procure pelo nome em português também. Os que já existiam ganharam só o nome em inglês.
+  Os códigos de livro dos blocos anteriores foram corrigidos (`ebr` para Eberron, `ef24` para Forge of the Artificer), para o Tomo mostrar o livro.
+  Próximo: Arcana Unleashed (78) e depois as aventuras.
 - **Nomes em inglês:** os 14 itens do Warcraft que estavam sem ele já têm. As 25 poções Buck-A-Batch (pacote `pm`) continuam sem: o nome exato
   depende do PDF original, que não está no Drive conectado.
 - Como continuar: novo bloco = novas chaves no mesmo arquivo (prefixo do livro: `xg_`, `tc_`, `fz_`...), nome em inglês no `en_magicos.json`,
