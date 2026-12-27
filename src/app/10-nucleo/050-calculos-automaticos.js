@@ -168,13 +168,15 @@ const poderEfeitoTexto = p =>
                 : p.cg
                   ? p.cg + (p.cg > 1 ? ' cargas' : ' carga')
                   : p.txt || '';
+/* nome do botão; a magia guardada no item aparece junto (Arma Encantada: "Conjurar a magia guardada: Bola de Fogo") */
+const nomeDoPoder = (p, item, nome) => (p.n || nome) + (p.mg && p.mg.guarda && item && item.mag ? ': ' + item.mag : '');
 const poderAcaoTexto = p => (PODER_ACAO.find(a => a[0] === (p.ac || '')) || PODER_ACAO[3])[1];
 const recursosDosPoderesDoItem = f =>
   poderesDosItens(f)
     .filter(o => o.on)
-    .map(({ p, nome }) => ({
+    .map(({ p, nome, x }) => ({
       id: 'ip_' + p.id,
-      n: p.n || nome,
+      n: nomeDoPoder(p, x, nome),
       max: +p.max || 0,
       rest: +p.max ? p.rest || 'longo' : '',
       info: [p.n && p.n !== nome ? nome : '', poderAcaoTexto(p), poderEfeitoTexto(p)].filter(Boolean).join(' · '),
@@ -187,7 +189,7 @@ function poderLinhas(ficha, x) {
       left = r - Math.min(r, +(ficha.res || {})['ip_' + p.id] || 0),
       semCarga = +p.cg > (+x.cg || 0);
     return (
-      `<div class="itpw"><span><b>✦ ${esc(p.n || nome)}</b> <small>` +
+      `<div class="itpw"><span><b>✦ ${esc(nomeDoPoder(p, x, nome))}</b> <small>` +
       esc(
         [poderAcaoTexto(p), poderEfeitoTexto(p), r ? left + '/' + r + ' · ' + TEXTO_DA_RECARGA[p.rest || 'longo'] : p.cg ? '' : 'à vontade']
           .filter(Boolean)
@@ -196,7 +198,9 @@ function poderLinhas(ficha, x) {
       `</small></span>` +
       `<button class="btn sm" data-a="ipuse"` +
       ` data-v="${esc(p.id)}"${on && (!r || left > 0) && !semCarga ? '' : ' disabled'}` +
-      `>${!on ? '⚠ ' + falta : r && left <= 0 ? 'Usada' : semCarga ? 'Sem carga' : 'Usar'}</button></div>`
+      `>${!on ? '⚠ ' + falta : r && left <= 0 ? 'Usada' : semCarga ? 'Sem carga' : 'Usar'}</button>` +
+      (p.mg && p.mg.guarda && x.mag ? `<button class="btn sm ghost" data-a="ipmagtroca" data-v="${esc(p.id)}">Trocar magia</button>` : '') +
+      `</div>`
     );
   }).join('');
 }

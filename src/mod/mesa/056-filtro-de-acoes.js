@@ -148,10 +148,10 @@ function poderesDeItemDoTempo(ficha, tempo) {
       const gastos = +(ficha.res || {})['ip_' + poder.id] || 0;
       return on && poder.ac === tempo && !(+poder.max && gastos >= +poder.max) && !(+poder.cg > (+item.cg || 0));
     })
-    .map(({ p: poder, nome }) => ({
+    .map(({ p: poder, nome, x: item }) => ({
       acao: 'ipuse',
       dados: { v: poder.id },
-      nome: poder.n || nome,
+      nome: nomeDoPoder(poder, item, nome),
       detalhe: [poder.n && poder.n !== nome && nome, poderEfeitoTexto(poder)].filter(Boolean).join(' · '),
       tempo
     }));

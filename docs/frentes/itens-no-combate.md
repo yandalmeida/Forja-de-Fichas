@@ -69,3 +69,5 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - Espaços de magia ajustáveis (pedido do dono, 27/12): botão "Ajustar" no cartão de espaços abre a janela com − e + por círculo (1º a 9º) e no pacto.
   Guarda só a diferença em `ficha.ajEsp` ({1:+1, p:+1}); `ajustaEspacosDaFicha` (10-nucleo/055) soma na conta, então subir de nível continua somando.
   Nunca abaixo de zero; o gasto acompanha o total; quem não conjura também pode ganhar espaços. Janela em `mod/ficha/162`. Teste `espacos_ajustados.py`.
+- Magia guardada à vista: o botão do item mostra "Conjurar a magia guardada: <magia>" (`nomeDoPoder`, 10-nucleo/050), na ficha, nos recursos e
+  no filtro de ações da mesa; "Trocar magia" escolhe outra sem conjurar nem gastar carga (`act.ipmagtroca`/`ipmaggrava`, mod/ficha/227).

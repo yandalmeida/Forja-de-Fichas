@@ -135,7 +135,30 @@ function ladraDeNoveVidas(eu, acertos) {
   if (alvos.length) pedeSalvaguarda({ alvos, at: 'con', cd: 15, nome: 'Ladra de Nove Vidas', cond: ['morto'], src: eu.id });
 }
 
+/* trocar a magia guardada sem conjurar (botão "Trocar magia" da linha do item, poderLinhas em 10-nucleo/050) */
+function janelaDeTrocaDaMagiaHTML(poder, atual) {
+  const opcoes = magiasQueCabemNoItem(poder.mg.guarda);
+  return (
+    `<h3>✨ Trocar a magia guardada</h3><p>Agora: <b>${esc(atual || 'nenhuma')}</b>. Qual fica no lugar?</p><div class="chips">` +
+    opcoes
+      .map(
+        magia =>
+          `<button class="chip${magia.n === atual ? ' on' : ''}" data-a="ipmaggrava" data-v="${esc(poder.id)}" data-k="${esc(magia.n)}">${esc(magia.n)}</button>`
+      )
+      .join('') +
+    '</div>'
+  );
+}
+
 Object.assign(act, {
+  ipmagtroca({ dataset }) {
+    const dono = poderPeloId(fichaAberta(), dataset.v);
+    if (dono && dono.p.mg && dono.p.mg.guarda) abreJanela(janelaDeTrocaDaMagiaHTML(dono.p, dono.x.mag));
+  },
+  ipmaggrava({ dataset }) {
+    mudaFicha(ficha => (poderPeloId(ficha, dataset.v).x.mag = dataset.k));
+    fechaJanela();
+  },
   itpoder({ dataset }) {
     poderDoItem(dataset.v, dataset.k);
   }
