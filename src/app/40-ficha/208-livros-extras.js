@@ -383,7 +383,7 @@ const danoDoElemento = ficha => (ELEMENTOS_DA_FURIA[ficha.elemFuria] || ['', '']
 /* Despertar do Elemento (3º, resistência) e Apogeu Elemental (14º, imunidade); chamada por defesasDaFicha (20-mesa/120) */
 function defesasDosLivros(ficha) {
   const tipo = danoDoElemento(ficha);
-  if (!tipo || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return [...defesasDosPatronos(ficha), ...defesasDasOrigens(ficha)]; // 40-ficha/232 e 235
+  if (!tipo || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return [...defesasDosPatronos(ficha), ...defesasDasOrigens(ficha), ...defesasDosMonges(ficha)]; // 40-ficha/232, 235 e 239
   const imune = nivelNaClasse(ficha, 'barbaro') >= 14;
   return [{ k: 'livro.elem', n: imune ? 'Apogeu Elemental' : 'Despertar do Elemento', tp: imune ? 'imu' : 'res', t: [tipo] }];
 }

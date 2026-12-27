@@ -48,7 +48,8 @@ function alturaFora(A_, token) {
 }
 /* ---- escuridão e névoa: quem enxerga quem ---- */
 const VISAO_NO_TEXTO = /(?:percep[çc][ãa]o [àa]s cegas|vis[ãa]o verdadeira)\s*(\d+(?:[.,]\d+)?)/gi;
-const MAGIAS_QUE_TAPAM = /^(nuvem de insetos|muralha de areia|escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora|chuva [áa]cida|bast[ãa]o de fuma[çc]a|bomba fumegante)/i;
+const MAGIAS_QUE_TAPAM =
+  /^(nuvem de insetos|muralha de areia|escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora|chuva [áa]cida|bast[ãa]o de fuma[çc]a|bomba fumegante)/i;
 function visaoEspecie(t) {
   const m = infoDoToken(t).mon,
     v = visaoDoInvisivel(t);
@@ -657,7 +658,8 @@ function efeitoMonta(token, conds, de, molde) {
     'vul',
     'vx',
     'sr',
-    'dadosMg', // dados da Magia da Espada (40-ficha/235)
+    'dadosMg', // dano a mais de um golpe (40-ficha/235, 236 e 239)
+    'critMeu', // margem de crítico de um golpe: Punho de Ferro (40-ficha/239)
     'vmg', // vantagem em salvaguardas contra magia
     'semcrit', // críticos contra ele viram acertos comuns
     'hxt', // tipo do dano de hx

@@ -9,7 +9,7 @@ const CATEGORIA_DE_TALENTO = {
   marca: 'Marca do Dragão',
   pacto: 'Pacto Planar'
 };
-const recursosDaFicha = (f, c) => recursoEdita(f, c, recursosSemEdicao(f, c));
+const recursosDaFicha = (f, c) => pocoDoSadhaka(f, recursoEdita(f, c, recursosSemEdicao(f, c))); // pocoDoSadhaka: 40-ficha/239
 const recursosSemEdicao = (ficha, contas) =>
   REGRAS_DND.recursos(ficha, contas).concat(
     recursosDasEscolhas(ficha, contas),

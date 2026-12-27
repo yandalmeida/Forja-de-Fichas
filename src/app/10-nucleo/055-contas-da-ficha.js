@@ -352,7 +352,8 @@ function caNaConta(conta, vestida, caPesada) {
   const { armadura, semAr, trEsc } = vestida;
   const proprios = bonusDeCaProprios(ficha);
   proprios.forEach(([n, v]) => auto.push(n + ': ' + comSinal(v) + ' na CA'));
-  let ca = caBaseDaArmadura(armadura, m.des, ft.medMax);
+  const deFerro = !semAr && typeof mongeDeFerro === 'function' && mongeDeFerro(ficha); // Monge de Ferro (40-ficha/239): DES ou SAB
+  let ca = caBaseDaArmadura(armadura, deFerro ? Math.max(m.des, m.sab) : m.des, ft.medMax);
   if (semAr) ca = caSemArmadura(conta, ca);
   const sabio = ficha.classes.some(c => c.c === 'adepto' && /sabio$/.test(c.sk || ''));
   if ((semAr || armadura[2] === 'l') && !ficha.escudo && sabio && !sem('adepto', /^defesa intuitiva/i)) {
@@ -385,7 +386,8 @@ function deslocamentoNaConta(conta, vestida, daSubclasse) {
   const pesada = vestida.armadura[2] === 'p';
   let desl = (especie.m || 9) + (+(tracosDe(ficha) || {}).mM || 0);
   const monge = sem('monge', /^movimento sem armadura/i) ? 0 : nivel('monge');
-  if (monge >= 2 && vestida.semAr && !ficha.escudo) {
+  const comArmadura = !vestida.semAr && !pesada && typeof mongeDeFerro === 'function' && mongeDeFerro(ficha); // 40-ficha/239
+  if (monge >= 2 && (vestida.semAr || comArmadura) && !ficha.escudo) {
     const porNivel = [
       [18, 9],
       [14, 7.5],
@@ -448,7 +450,7 @@ function criticoNaConta(ficha) {
       if (+classe.n >= nivel && !caracteristicaSem(ficha, classe.c, /crítico/i, nivel)) crit = Math.min(crit, valor);
     });
   });
-  return typeof criticoDaLaminaEncantada === 'function' ? Math.min(crit, criticoDaLaminaEncantada(ficha)) : crit; // 40-ficha/235
+  return typeof criticoDaLaminaEncantada === 'function' ? Math.min(crit, criticoDaLaminaEncantada(ficha), criticoDoPunhoDeFerro(ficha)) : crit; // 40-ficha/235 e 239
 }
 
 /* tipo de conjurador de uma classe, com o que a subclasse muda (Cavaleiro Arcano, Trapaceiro Arcano...); tipo vazio = não conjura */

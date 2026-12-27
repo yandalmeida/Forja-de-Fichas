@@ -467,7 +467,7 @@ Object.assign(act, {
       contas = calcula(ficha),
       d = CLASSES[ficha.classes[i].c].d;
     const r = (tracosDe(ficha) || {}).hd ? { total: d, det: 'máximo de d' + d + ' (Cura Troll)' } : rolaExpressao('1d' + d);
-    const hx = (tracosDe(ficha) || {}).hdx || 0,
+    const hx = ((tracosDe(ficha) || {}).hdx || 0) + curaDoSadhaka(ficha), // Concentração Inabalável (40-ficha/239)
       heal = curaMinimaDoDuravel(ficha, contas, Math.max(0, r.total + contas.m.con + hx)); // Durável de 2014 (40-ficha/199)
     mudaFicha(x => {
       x.hd[i] = (+x.hd[i] || 0) + 1;
@@ -476,7 +476,7 @@ Object.assign(act, {
     mostraRolagem({
       label: 'Dado de vida (cura)',
       total: heal,
-      det: r.det + ' ' + comSinal(contas.m.con) + ' CON' + (hx ? ' +' + hx + ' ' + especieDe(ficha).n : '')
+      det: r.det + ' ' + comSinal(contas.m.con) + ' CON' + (hx ? ' +' + hx + ' ' + (curaDoSadhaka(ficha) ? 'Concentração Inabalável' : especieDe(ficha).n) : '')
     });
   },
   curto() {

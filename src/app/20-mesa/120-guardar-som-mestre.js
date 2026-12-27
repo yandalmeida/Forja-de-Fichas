@@ -288,7 +288,7 @@ function defesasDaFicha(ficha) {
   // Totem do Urso (bárbaro Totêmico de 2014, escolha 'totem'): em fúria, resistência a tudo menos psíquico
   if (typeof totemEmFuria === 'function' && totemEmFuria(ficha, 'urso'))
     add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: TIPOS_DE_DANO.filter(x => x !== 'psíquico'), fur: true });
-  if (typeof defesasDosLivros === 'function') defesasDosLivros(ficha).forEach(d => add(d.k, d.n, { tp: d.tp, t: d.t })); // 40-ficha/208
+  if (typeof defesasDosLivros === 'function') defesasDosLivros(ficha).forEach(({ k, n, ...defesa }) => add(k, n, defesa)); // 40-ficha/208
   defesasDasEscolhas(ficha).forEach(({ k, n, ...defesa }) => add(k, n, defesa)); // SW5e (10-nucleo/026)
   // Caçador de Sangue, Cavaleiro do Dragão e Warcraft (40-ficha/209, 210 e 211) e livros oficiais (215)
   if (typeof defesasDoWarcraft === 'function')

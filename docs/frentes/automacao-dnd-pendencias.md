@@ -417,14 +417,11 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   copiada (Mimetizador), o espaço que o alvo perdeu (Larápio), a fome de vida do dia, a desvantagem em Persuasão, para quem exatamente o ladino some (Lâmina Invisível).
 - ✅ **Mago (6)**, 27/12, em `40-ficha/238` e `mod/ficha/238` (`testes/novos_arquetipos_mago.py`). Autômatos, corruptores e homúnculo saem do bestiário do SRD. À mão: criação de itens, fórmulas,
   poções e pedra filosofal (custos e dias), negociar com o corruptor sem nome, a asfixia da bomba fumegante, a segunda DES da bomba ácida, resistência só contra os nativos do plano (Viajante dos Planos).
+- ✅ **Monge (6)**, 27/12, em `40-ficha/239` e `mod/ficha/239` (`testes/novos_arquetipos_monge.py`). À mão: abrir mão dos ataques extras no Punho de Ferro, a desvantagem em Percepção do bêbado,
+  a escalada do Macaco e do ninja no mapa, sair da fumaça, as magias dos dois domínios (Punho Sagrado) e o fim do mantra ao descansar.
 
 **Novos Arquétipos (homebrew)**
 
-- Monge, Caminho do Mestre Bêbado: Sempre Bêbado (17º)
-- Monge, Caminho do Monge Tatuado: Tatuagem Mística (3º), Desencarnar Tatuagem (17º)
-- Monge, Caminho do Ninjútsu: Técnicas de Ninjútsu (6º), Mestre do Ocultismo (11º)
-- Monge, Caminho do Punho Sagrado: Energia Divina Interior (3º), Punho de Chamas Divinas (6º), Rajada de Chamas Divinas (11º)
-- Monge, Caminho do Sadhaka: Akasha Interior (6º), Concentração Inabalável (11º)
 
 ## Ordem de ataque sugerida
 

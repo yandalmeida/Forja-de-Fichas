@@ -62,7 +62,7 @@ function circuloComSangue(conj) {
   if (!sangue || conj.deNovo || circulo < 1 || circulo > 5) return conj.lv;
   COMBATE.sangue = null;
   if (eu && idDoTurnoAtual(eu) !== sangue.turno) return conj.lv;
-  return Math.max(circulo, Math.min(circulo + sangue.acima, maiorCirculoComEspacos(conj.contas)));
+  return Math.max(circulo, Math.min(circulo + sangue.acima, sangue.teto || maiorCirculoComEspacos(conj.contas))); // teto: Energia Divina Interior (239)
 }
 function explodeOSangue(situacao) {
   const { eu, escolha } = situacao;

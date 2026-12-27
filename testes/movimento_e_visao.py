@@ -35,12 +35,12 @@ COM_BOTAO_OU_DE_CRIATURA = {
     'Adepto Telecinético', 'Mobilidade Superior', 'Caminhada Fantasmal', 'Caminhada Fantasma', 'Artes Sombrias', 'Asas Abertas', 'Forma Psíquica',
     'Anjo Vingador', 'Herdeiro Nobre', 'Maré Rastejante', 'Laço de Presa e Escama', 'Voo Mítico', 'Elixir Experimental', 'Reanimação Aprimorada',
     'Defensor de Aço', 'Revelação Celestial', 'Voo Dracônico', 'Alma Radiante', 'Voo da Gema', 'Asas Vestigiais', 'Cavalgar o Vento',
-    'Investidura do Mestre das Correntes', 'Vínculo Titânico', 'Projeção Espiritual', 'Montaria Fiel', 'Montaria Incansável',
+    'Investidura do Mestre das Correntes', 'Vínculo Titânico', 'Projeção Espiritual', 'Montaria Fiel', 'Montaria Incansável', 'Técnicas de Ninjútsu', 'Tatuagem Mística',
 }
 # ainda só texto (docs/frentes/automacao-dnd-pendencias.md): ao automatizar, passe para a lista de cima
 AINDA_SO_TEXTO = {
     'Alma Bestial', 'Forma Prodigiosa', 'Enxame Fortalecido', 'Forma Corrompida', 'O Terceiro Olho',
-    'Pedra de Transmutação', 'Pedra do Transmutador', 'Passada dos Elementos', 'Técnicas de Ninjútsu', 'Espadachim Mítico', 'Adaptação Animal (1º)',
+    'Pedra de Transmutação', 'Pedra do Transmutador', 'Passada dos Elementos', 'Espadachim Mítico', 'Adaptação Animal (1º)',
     'Traço Variável', 'Aspecto Dracônico Aprimorado', 'Transformação Bêntica', 'Dádiva da Fuga Nebulosa',
 }
 
