@@ -53,11 +53,13 @@ function bonusAntecedente(ficha) {
   }
   return b;
 }
-/* perícias que o antecedente dá: todas as da lista, ou as escolhidas (d.bgSk) quando ele manda escolher algumas (skQ, no SW5e) */
+/* perícias que o antecedente dá: todas as da lista, ou as escolhidas (d.bgSk) quando ele manda escolher algumas (skQ). As de skFixa
+   vêm sempre */
 function periciasDoAntecedente(ficha) {
   const bg = antecedenteDe(ficha);
   if (!bg.skQ || bg.skQ >= bg.sk.length) return bg.sk;
-  ficha.bgSk = (ficha.bgSk || []).filter(k => bg.sk.includes(k)).slice(0, bg.skQ);
+  const fixas = bg.skFixa || [];
+  ficha.bgSk = [...fixas, ...(ficha.bgSk || []).filter(k => bg.sk.includes(k) && !fixas.includes(k))].slice(0, bg.skQ);
   return ficha.bgSk;
 }
 function bonusRaca(ficha) {
@@ -1566,11 +1568,12 @@ function criar() {
   salvaFicha(ficha);
   if (dados.mesa && SESSAO && SESSAO.id === dados.mesa) escolhePersonagemDaMesa(ficha.id);
   const vt = dados.sis === '2014' && especieDe(dados).talento && especieDe(dados).n,
-    bgTal = ehSw(dados) && (antecedente.talentos || []).length ? antecedente : null;
+    bgTal = (ehSw(dados) || dados.sis === '2014') && (antecedente.talentos || []).length ? antecedente : null,
+    talentoDoAntecedente = bgTal && (() => abreEscolhaDeTalento({ src: bgTal.n, so: bgTal.talentos }));
   rascunho = null;
   abreFicha(ficha.id);
-  if (vt) abreEscolhaDeTalento({ src: vt, cats: ['geral'] });
-  else if (bgTal) abreEscolhaDeTalento({ src: bgTal.n, so: bgTal.talentos });
+  if (vt) abreEscolhaDeTalento({ src: vt, cats: ['geral'], depois: talentoDoAntecedente });
+  else if (bgTal) talentoDoAntecedente();
 }
 function exemplo() {
   const ficha = {

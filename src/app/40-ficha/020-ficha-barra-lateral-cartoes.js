@@ -732,6 +732,18 @@ function cartaoDaClasseHTML(ficha, classe, i) {
   );
 }
 /* aba Características */
+/* a característica do antecedente de 2014 ("Característica: Nome. Texto" ou "Nome: texto", no catálogo) */
+function antecedenteHTML(ficha) {
+  const { n, r } = antecedenteDe(ficha);
+  if (!r) return '';
+  const [, nome, texto] = /^Característica: ([^.:]+)[.:]?\s*([^]*)$/.exec(r) || [null, '', r];
+  return (
+    `<div class="card"><h3>Antecedente: ${esc(n)}</h3><div class="ft"><span class="lv">—</span><div>` +
+    (nome ? `<b data-a="togdesc">${esc(nome)}</b>` : '') +
+    (texto ? `<p>${esc(texto.charAt(0).toUpperCase() + texto.slice(1))}</p>` : '') +
+    `</div></div></div>`
+  );
+}
 function abaCaracteristicasHTML(ficha, contas) {
   let html = '';
   const SD = ficha.semDesc !== false;
@@ -742,7 +754,7 @@ function abaCaracteristicasHTML(ficha, contas) {
     `<button class="btn sm" data-a="semdesc" aria-pressed="${!SD}">${SD ? 'Texto completo' : 'Resumir'}</button></div>` +
     `<div class="cols${SD ? ' semdesc' : ''}"><div class="grid">` +
     ficha.classes.map((classe, i) => cartaoDaClasseHTML(ficha, classe, i)).join('') +
-    `</div>\n  <div class="grid">${escHTML(ficha, contas)}${especieHTML(ficha, contas)}${talentosHTML(ficha, contas)}` +
+    `</div>\n  <div class="grid">${escHTML(ficha, contas)}${especieHTML(ficha, contas)}${antecedenteHTML(ficha)}${talentosHTML(ficha, contas)}` +
     (contas.auto.length || contas.jack || contas.crit < 20
       ? `<div class="card"><h3>Aplicado automaticamente</h3><ul style="margin:0;padding-left:20px">` +
         (contas.crit < 20 ? `<li>Crítico com ${contas.crit}–20 nos ataques</li>` : '') +
@@ -1063,7 +1075,7 @@ function topoDaFichaHTML(ficha, contas, pendSub) {
     `</small><b>${comSinal(contas.ini)}</b></button>\n ` +
     `<div class="stat"><small>Deslocamento</small><b>${String(contas.desl).replace('.', ',')} m</b>` +
     (() => {
-      const mv = movimentoDe(ficha),
+      const mv = movimentoDe(ficha, contas),
         L = TIPOS_DE_DESLOCAMENTO.filter(([q]) => mv[q]).map(([q, n]) => n.toLowerCase() + ' ' + String(mv[q]).replace('.', ','));
       return L.length ? `<small style="display:block;font-size:12px;margin-top:2px">${esc(L.join(' · '))} m</small>` : '';
     })() +

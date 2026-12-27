@@ -483,7 +483,15 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
   }
   for (const k in conteudo.BG14) {
     const [n, pk, sk, x, c, o] = conteudo.BG14[k];
-    PHB_2014.BGS[k] = { n, sk, pk: pk === 'phb14' ? undefined : pk, r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c + '. ') + (o || '') };
+    PHB_2014.BGS[k] = {
+      n,
+      sk,
+      skQ: x.q,
+      skFixa: x.fixa,
+      talentos: x.tal,
+      pk: pk === 'phb14' ? undefined : pk,
+      r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c + '. ') + (o || '')
+    };
     PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: 1, de: x.esc } : undefined, it: [['Roupas comuns', 1, 1.5]], po: x.po };
   }
 }

@@ -845,6 +845,7 @@ const REGRAS_DOS_CAMPOS = [
       if (campo.hasAttribute('data-bool')) v = !!v;
       if (campo.hasAttribute('data-r') && !commit) return;
       const old = calcula(ficha).pv;
+      const antes = antecedenteDe(ficha);
       setPath(ficha, campo.dataset.f, v);
       if (campo.dataset.f === 'bg' && ficha.sis !== '2014' && v !== 'custom') {
         const i = ficha.tl.findIndex(x => x.src === 'bg');
@@ -852,11 +853,18 @@ const REGRAS_DOS_CAMPOS = [
         const k = TALENTOS_E_ITENS.BGTAL[v];
         if (k) adicionaTalento(ficha, k, { src: 'bg' });
       }
+      // antecedente de 2014 que dá talento: o do antigo sai, e o novo é escolhido na janela
+      const talentos14 = campo.dataset.f === 'bg' && ficha.sis === '2014' ? antecedenteDe(ficha).talentos || [] : null;
+      if (talentos14) {
+        const i = ficha.tl.findIndex(x => (antes.talentos || []).length && x.src === antes.n);
+        if (i >= 0) tiraTalento(ficha, i);
+      }
       if (campo.hasAttribute('data-r')) {
         const nw = calcula(ficha).pv;
         if (nw > old) ficha.pv.atual += nw - old;
         salvaFicha(ficha);
         desenhaFicha();
+        if (talentos14 && talentos14.length) abreEscolhaDeTalento({ src: antecedenteDe(ficha).n, so: talentos14 });
       } else {
         salvaFicha(ficha);
         if (campo.hasAttribute('data-h') && commit) desenhaFicha();
