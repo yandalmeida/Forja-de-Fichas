@@ -24,7 +24,7 @@ async function novoToken(dadosDoToken, indice) {
     encaixaNaGrade(token);
     rows.push(token);
   }
-  const resposta = await insereInsistindo('sessao_tokens', rows);
+  const resposta = await insereTokensComFotos(rows, linhas => insereInsistindo('sessao_tokens', linhas)); // a foto vai para sessao_fotos (108)
   if (resposta && resposta.error) {
     if (/dados/i.test(resposta.error.message || '')) {
       MAPA.v2 = false;

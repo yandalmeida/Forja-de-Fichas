@@ -194,11 +194,7 @@ async function trocaImagemDoToken(token, u) {
   MAPA.imgs[token.id] = u || '';
   desenhaMapaTokens();
   mandaParaMesa('dd', { id: token.id, d: token.dados || {}, i1: u || '' });
-  const resposta = await insisteNaRede(() =>
-    SUPABASE.from('sessao_tokens')
-      .update({ img: MAPA.imgs[token.id] || null })
-      .eq('id', token.id)
-  );
+  const resposta = await gravaFotoDoToken(token, 'img', MAPA.imgs[token.id]); // sessao_fotos (108)
   if (resposta && resposta.error) avisaNaMesa('Não foi possível trocar a imagem: ' + resposta.error.message);
 }
 /* depois de uma gravação minha, ignora por instantes as cópias antigas que ainda chegam do banco */
@@ -311,11 +307,12 @@ async function tokenGravaDados(token, patch, extra) {
       else p[k] = patch[k];
     }
     const r = await insisteNaRede(() => SUPABASE.rpc('token_dados', { p_id: token.id, p_patch: p, p_tira: rm }));
-    if (!r.error) return segundaImagem ? grava(segundaImagem) : r;
+    if (!r.error) return segundaImagem ? gravaFotoDoToken(token, 'img2', segundaImagem.img2) : r; // sessao_fotos (108)
     if (!/token_dados|PGRST202|schema cache/i.test((r.error.code || '') + ' ' + (r.error.message || ''))) return r;
     MAPA.semRpc = true;
   }
-  return grava({ dados: token.dados, ...(segundaImagem || {}) });
+  const gravou = await grava({ dados: token.dados });
+  return segundaImagem && !gravou.error ? gravaFotoDoToken(token, 'img2', segundaImagem.img2) : gravou;
 }
 async function salvaDadosDoToken(token, patch, extra) {
   const id = token.id,

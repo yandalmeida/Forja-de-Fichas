@@ -346,7 +346,7 @@ function linhasDeTokensDaCena(G, an) {
 }
 async function cenaCriaTokens(rows) {
   if (rows.length) {
-    const ri = await SUPABASE.from('sessao_tokens').insert(rows);
+    const ri = await insereTokensComFotos(rows, linhas => SUPABASE.from('sessao_tokens').insert(linhas)); // a foto vai para sessao_fotos (108)
     if (ri && ri.error) avisaNaMesa('Alguns tokens da cena não puderam ser criados: ' + ri.error.message);
     else
       rows.forEach(t => {

@@ -8,3 +8,5 @@ Mudança no banco só com o ok do dono, sempre com o arquivo SQL em `banco/` e o
   `pv_publico` põe `card.pv` = `data.pvPub` {a,m,t,ca} na `membros_sessao` para fichas privadas; `salvaFicha(f)` grava `pvPub`, `infoDoToken` usa `cd_.pv`).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
+- 27/12/2026 (conta 1, com o ok do dono): `2026-12-27_fotos-dos-tokens.sql` aplicada pelo conector (`sessao_fotos`, 8 fotos copiadas, 0 faltando,
+  no tempo real). **`2026-12-28_fotos-tira-da-linha.sql` ainda não**: roda depois do app novo publicado, com a consulta de conferência dando 0.

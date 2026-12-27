@@ -485,6 +485,9 @@ function conjuracaoReage(...a) {
 function corcelCria(...a) {
   return mesaChama('corcelCria', a);
 }
+function insereTokensComFotos(...a) {
+  return mesaChama('insereTokensComFotos', a); // mod/mesa/108
+}
 function montariaNoMapa(...a) {
   return mesaChama('montariaNoMapa', a); // mod/mesa/156
 }

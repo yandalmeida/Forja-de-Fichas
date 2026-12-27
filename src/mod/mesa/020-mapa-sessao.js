@@ -330,6 +330,7 @@ const SINAIS_DA_MESA = {
 function ouveAMesa(canal) {
   canal.on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_tokens', filter: 'sessao=eq.' + SESSAO.id }, ouveTokenDoBanco);
   canal.on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_objs', filter: 'sessao=eq.' + SESSAO.id }, ouveObjetoDoBanco);
+  canal.on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_fotos', filter: 'sessao=eq.' + SESSAO.id }, ouveFotoDoBanco); // 108
   for (const [sinal, ouve] of Object.entries(SINAIS_DA_MESA)) canal.on('broadcast', { event: sinal }, ({ payload }) => ouve(payload));
   return canal;
 }
@@ -533,13 +534,7 @@ async function carregaTokens() {
   const falta = [...MAPA.toks.values()].filter(t => !(t.id in MAPA.imgs) || imagemFicouVelha(t)).map(t => t.id);
   if (falta.length) {
     try {
-      const resposta = await SUPABASE.from('sessao_tokens')
-        .select('id,img' + (MAPA.v2 === false ? '' : ',img2'))
-        .in('id', falta);
-      (resposta.data || []).forEach(x => {
-        MAPA.imgs[x.id] = x.img || '';
-        if ('img2' in x) MAPA.imgs2[x.id] = x.img2 || '';
-      });
+      await buscaFotosDosTokens(falta); // sessao_fotos, ou a linha do token se a foto ainda estiver lá (108)
     } catch (e) {}
   }
   desenhaMapaTokens();

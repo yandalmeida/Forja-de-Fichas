@@ -213,7 +213,8 @@ async function tokenApagar(ids) {
       if (!o.tam) o.tam = 1;
       return o;
     });
-    const q = await SUPABASE.from('sessao_tokens').insert(rows);
+    const insere = linhas => SUPABASE.from('sessao_tokens').insert(linhas),
+      q = await insereTokensComFotos(rows, insere); // a foto vai para sessao_fotos (mod/mesa/108)
     if (q && q.error) {
       avisaNaMesa('Não foi possível restaurar: ' + q.error.message);
       return;

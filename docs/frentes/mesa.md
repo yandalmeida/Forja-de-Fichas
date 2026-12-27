@@ -170,4 +170,11 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   - `040-nevoa-fog-war.js` (`trocaImagemDoToken` ~193-199 e a segunda imagem ~305);
   - leitura: `020-mapa-sessao.js` (busca de imagens que faltam, ~537) passa a ler `sessao_fotos`, com volta à coluna antiga se a tabela não existir.
 - **Ordem:** 1) ok do dono; 2) aplicar o passo 1; 3) publicar o app novo; 4) aplicar o passo 2 com a conferência (tem que dar 0).
-- Nada disso foi publicado ainda. Branch: `claude/mesa-imagem`.
+- **Feito (27/12, conta 1, assumida da conta 4):** passo 1 aplicado no banco; app em `mod/mesa/108-fotos-dos-tokens.js`:
+  - `fotosSeparadas()` pergunta uma vez por mesa se a tabela existe (sem ela, tudo como antes, na linha do token);
+  - `insereTokensComFotos(linhas, insere)` (criar, colar/duplicar, cena, desfazer o apagar) e `gravaFotoDoToken(token, campo, valor)` (trocar a imagem,
+    2ª forma), com volta à linha do token se a tabela recusar;
+  - `buscaFotosDosTokens(ids)` lê `sessao_fotos` e, para o que não estiver lá, a linha do token (app velho);
+  - `ouveFotoDoBanco`: tempo real de `sessao_fotos`, para quem perdeu o sinal ao vivo `dd`.
+  - Testes: `testes/mesa_fotos_tokens.py` (duas telas, inclusive banco sem a tabela: `window.__semFotos` no banco falso) e `testes/banco_fotos_dos_tokens.mjs`.
+- **Falta:** passo 2 depois da publicação (conferência = 0). App aberto antes da publicação ainda grava a foto na linha até recarregar.

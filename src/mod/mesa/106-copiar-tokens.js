@@ -80,7 +80,7 @@ async function poeCopias(moldes, dx, dy, verbo) {
     encaixaNaGrade(linha);
     return linha;
   });
-  const { error } = await insereInsistindo('sessao_tokens', linhas);
+  const { error } = await insereTokensComFotos(linhas, semFoto => insereInsistindo('sessao_tokens', semFoto)); // a foto vai para sessao_fotos (108)
   if (error) {
     avisaNaMesa('Não foi possível colar: ' + error.message);
     return;

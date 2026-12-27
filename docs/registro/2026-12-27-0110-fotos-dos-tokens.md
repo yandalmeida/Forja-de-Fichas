@@ -1,0 +1,1 @@
+- 27/12 01:10 · conta 1 (assumida da conta 4) · Mesa mais leve: a foto do token sai da linha do token e vai para sessao_fotos; mover e mudar PV não mandam mais a imagem a todos. Passo 1 do banco aplicado com o ok do dono.
