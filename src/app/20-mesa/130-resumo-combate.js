@@ -70,8 +70,7 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (anel) de('Anel da Evasão', anel.texto, anel);
   const fortitude = fortitudeAberrante(ficha, contas, at, teste); // 40-ficha/230
   if (fortitude) de('Fortitude Aberrante', fortitude.d, fortitude);
-  const sorte = typeof itemQueRefaz === 'function' && itemQueRefaz(ficha); // Lâmina da Sorte (40-ficha/214)
-  if (sorte) de(sorte.n, sorte.d, sorte);
+  if (typeof itensQueSalvam === 'function') itensQueSalvam(ficha).forEach(o => de(o.n, o.d, o)); // Lâmina da Sorte, Máscaras do Dragão (40-ficha/214)
   const afiador = typeof afiadorDeMente === 'function' && afiadorDeMente(ficha, teste); // 40-ficha/214
   if (afiador) de(afiador.n, afiador.d, afiador);
   const calmo = typeof calmoEControlado === 'function' && calmoEControlado(ficha, contas, teste); // SW5e (40-ficha/223)

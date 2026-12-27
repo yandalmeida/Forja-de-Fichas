@@ -78,3 +78,7 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - Cajado do Enxame de Insetos: `poder.area = { r, n, rodadas }` com `ef:'mesa'` põe uma zona sem gatilho no mapa (`criaAreaDoPoder`, mod/mesa/227);
   "nuvem de insetos" entrou em `MAGIAS_QUE_TAPAM`, então ninguém enxerga através dela. Teste `itens_que_reagem.py`.
 - Escaravelho da Proteção já tinha sido feito pela conta 3 (RESGATES_QUE_FALTAVAM, 40-ficha/232).
+- Máscaras do Dragão (5 cores): resistência lendária 1× por dia (`reage:'passa'`); `itensQueSalvam` (40-ficha/214) junta 'refaz' e 'passa' para
+  `salvaguardaOpcoes`. Braçadeiras de Asmodeus (`caSem:2`) e Torre de Ferro Forjado (`ca:2` empunhada) com a CA que estava só no texto.
+- Fica de fora: Faixas do Golpe Desarmado e a manopla da Armadura Demoníaca (o golpe desarmado não tem campo de bônus de item); Cinturão de Couro
+  de Dragão (+CD do monge, sem campo); efeitos de situação (Machado da Fúria Sangrenta com metade dos PV, Cajado da Égide contra distância).

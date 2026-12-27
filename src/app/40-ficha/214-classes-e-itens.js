@@ -98,10 +98,17 @@ function afiadorDeMente(ficha, teste) {
   return item ? { n: item.nome, d: 'mantém a concentração · usa a reação e 1 carga (' + item.restam + ')', res: item.recurso, passa: 1, reacao: 1 } : null;
 }
 
-/* Lâmina da Sorte: uma vez por dia rola de novo a salvaguarda que falhou; não gasta a reação (salvaguardaOpcoes, 20-mesa/130) */
-function itemQueRefaz(ficha) {
-  const item = itemQueReage(ficha, 'refaz');
-  return item ? { n: item.nome, d: 'rola de novo · vale o novo resultado · ' + item.restam + ' uso(s)', res: item.recurso, de_novo: 1 } : null;
+/* itens que salvam uma salvaguarda que falhou, sem gastar a reação (salvaguardaOpcoes, 20-mesa/130):
+   reage 'refaz' rola de novo (Lâmina da Sorte); reage 'passa' vira sucesso (resistência lendária das Máscaras do Dragão) */
+function itensQueSalvam(ficha) {
+  return ['refaz', 'passa'].flatMap(quando => {
+    const item = itemQueReage(ficha, quando);
+    if (!item) return [];
+    const usos = ' · ' + item.restam + ' uso(s)';
+    return quando === 'refaz'
+      ? [{ n: item.nome, d: 'rola de novo · vale o novo resultado' + usos, res: item.recurso, de_novo: 1 }]
+      : [{ n: item.nome + ' (' + item.poder.n + ')', d: 'passa na salvaguarda' + usos, res: item.recurso, passa: 1 }];
+  });
 }
 
 /* reações dadas por item (reacaoFicha, 20-mesa/080) */

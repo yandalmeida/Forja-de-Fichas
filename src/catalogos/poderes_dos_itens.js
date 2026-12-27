@@ -177,6 +177,14 @@
   bm_egide_euriale:{fx:{ic:['petrificado']}},
   mt_espada_prata:{fx:{ic:['enfeiticado']}},
   dm_espada_negra:{fx:{ic:['enfeiticado','amedrontado'],sent:'Percepção às cegas 9 m'}},
+  // Máscaras do Dragão: resistência lendária 1× por dia, oferecida quando a salvaguarda falha (itensQueSalvam, 40-ficha/214)
+  td_mascara_preta:{pw:[{id:'pi_td_mascara_preta',n:'Resistência lendária',ac:'',ef:'',reage:'passa',max:1,rest:'longo',txt:'na mesa, aparece quando uma salvaguarda falha'}]},
+  td_mascara_azul:{pw:[{id:'pi_td_mascara_azul',n:'Resistência lendária',ac:'',ef:'',reage:'passa',max:1,rest:'longo',txt:'na mesa, aparece quando uma salvaguarda falha'}]},
+  td_mascara_verde:{pw:[{id:'pi_td_mascara_verde',n:'Resistência lendária',ac:'',ef:'',reage:'passa',max:1,rest:'longo',txt:'na mesa, aparece quando uma salvaguarda falha'}]},
+  td_mascara_vermelha:{pw:[{id:'pi_td_mascara_vermelha',n:'Resistência lendária',ac:'',ef:'',reage:'passa',max:1,rest:'longo',txt:'na mesa, aparece quando uma salvaguarda falha'}]},
+  td_mascara_branca:{pw:[{id:'pi_td_mascara_branca',n:'Resistência lendária',ac:'',ef:'',reage:'passa',max:1,rest:'longo',txt:'na mesa, aparece quando uma salvaguarda falha'}]},
+  ca_bracadeiras_asmodeus:{fx:{caSem:2}},
+  ca_torre_ferro:{fx:{ca:2}},
   // sentidos que a mesa usa: visão no escuro na névoa e na luz, ver o invisível nos ataques (mod/mesa/225)
   oculos_noite:{fx:{sent:'Visão no escuro 18 m (ou +18 m)'}},
   cint_anao:{fx:{sent:'Visão no escuro 18 m'}},
