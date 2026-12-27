@@ -38,7 +38,10 @@ tipos de resistência, etapas da Fúria do Dragão). Só os nomes servem de refe
   Os códigos de livro dos blocos anteriores foram corrigidos (`ebr` para Eberron, `ef24` para Forge of the Artificer), para o Tomo mostrar o livro.
 - **Bloco 6 — Arcana Unleashed: feito** (27/12, conta 1): 78 itens (chaves `au_`, `pk:'au24'`), incluindo Deadfall. Os itens em degraus
   (ídolos, cajados de crânios, bastões de flor, varinhas celestiais, adagas de fechaduras, armas das ondas) entram um por degrau.
-  Próximo: itens de aventuras (cerca de 280; o relatório pode ter falsos faltando, então procure antes pelo nome em português).
+- **Bloco 7 — aventuras I: feito** (27/12, conta 1, branch `claude/itens-aventuras`, no lote ainda sem publicar): 69 itens de Princes of the
+  Apocalypse (`ap_`, `pk:'pota'`), Tales from the Yawning Portal (`ty_`, `pk:'tftyp'`), Storm King's Thunder (`sk_`, `pk:'skt'`) e Witchlight
+  (`wl_`, `pk:'wbw'`). Aventura nova ganha nome em `NOME_DOS_PACOTES` e entra em `AVENTURAS_OFICIAIS` (010-inicio-app): selo de oficial, sem
+  botão de livro na ficha. Teste em `testes/itens_oficiais.py`.
 - **Nomes em inglês:** os 14 itens do Warcraft que estavam sem ele já têm. As 25 poções Buck-A-Batch (pacote `pm`) continuam sem: o nome exato
   depende do PDF original, que não está no Drive conectado.
 - Como continuar: novo bloco = novas chaves no mesmo arquivo (prefixo do livro: `xg_`, `tc_`, `fz_`...), nome em inglês no `en_magicos.json`,

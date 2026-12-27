@@ -140,6 +140,10 @@ const NOME_DOS_PACOTES = {
   dd24: 'D&D Beyond Drops',
   ww24: 'World of Warcraft',
   coa: 'Chains of Asmodeus',
+  /* aventuras oficiais: só dão nome ao livro de itens e monstros; não viram botão de livro na ficha (ver AVENTURAS_OFICIAIS) */
+  pota: 'Princes of the Apocalypse',
+  tftyp: 'Tales from the Yawning Portal',
+  skt: "Storm King's Thunder",
   as24: 'Livro das Fomes de Astarion',
   lw24: 'Lorwyn: Primeira Luz',
   pl24: 'Project Lamordia',
@@ -178,6 +182,8 @@ const PACOTES_2024 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'l
     'dmo',
     'muk'
   ],
+  /* aventuras oficiais: selo de oficial, mas sem botão de livro (não estão em NOMES_DE_PACOTES_OPCIONAIS) */
+  AVENTURAS_OFICIAIS = ['pota', 'tftyp', 'skt'],
   PACOTES_DE_TESTE = ['mi', 'uat', 'psa', 'psx', 'psk', 'psz', 'psi', 'psd'];
 const SELO = {
   of: ['Oficial', 'Publicado pela Wizards of the Coast'],
@@ -187,7 +193,7 @@ const SELO = {
 const baseP = p => (NOME_DOS_PACOTES[p] && /14$/.test(p) && p !== 'phb14' ? p.slice(0, -2) : p);
 const seloDe = pk => {
   const p = baseP(pk || 'phb24');
-  return ['phb24', 'phb14', 'phb', 'dmg'].includes(p) || PACOTES_2024.includes(p) || PACOTES_2014.includes(p)
+  return ['phb24', 'phb14', 'phb', 'dmg'].includes(p) || PACOTES_2024.includes(p) || PACOTES_2014.includes(p) || AVENTURAS_OFICIAIS.includes(p)
     ? 'of'
     : PACOTES_DE_TESTE.includes(p)
       ? 'ua'
