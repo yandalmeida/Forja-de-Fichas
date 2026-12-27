@@ -37,4 +37,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | otimizacao | livre (velocidade de uso publicada na 2026.12.27-w, conta 4). Medir gestos da ficha: `python ferramentas/medir-uso.py` |
 | modernizacao | livre (publicado na 2026.12.27-t, conta 4). **A todas as contas:** 250 KB do D&D saíram de `src/app/` para `src/mod/ficha` e `src/mod/mesa`; função que sumiu da base: `grep -rn` em `src/mod`. **Código novo nasce em `src/mod/`:** o teste `base_enxuta.js` (no `main` desde 25/12) falha no GitHub se passar de 3 KB na base; conserto: `node ferramentas/leva-para-modulo.js --aplica` |
 | mesa-experiencia | livre (tokens deslizam e sinal ao vivo publicados na 2026.12.30-u, conta 4) (reforma do mapa publicada na 2026.12.28-u, conta 3; segunda leva em `docs/frentes/mesa.md`) |
-| montarias (rework: personalizar, qualquer criatura, itens na montaria) | livre (imagem com armadura publicada em 26/12, versão 2026.12.30-t) |
+| montarias (rework: personalizar, qualquer criatura, itens na montaria) | conta 1 · claude/montaria-oficina · 26/12 22:10 |
