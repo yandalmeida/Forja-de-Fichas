@@ -33,7 +33,8 @@ const recursosSemEdicao = (ficha, contas) =>
                   roll: r.roll
                 }
           )
-          .filter(Boolean);
+          .filter(Boolean)
+          .map(recurso => melhoraRecursoDaMarca(ficha, contas, recurso)); // 40-ficha/230
       })
       .flat()
   );
@@ -106,7 +107,8 @@ function abreEscolhaDeTalento(o) {
 let talentoNovo = null;
 function talentoEscolhidoHTML(ficha) {
   const talento = TALENTOS_E_ITENS.T[escolhaDeTalento.k],
-    as = talento.a === 'todos' ? ATRIBUTOS : talento.a || [];
+    marca = talento.pede === 'marca' && marcaDaFicha(ficha), // Marca Potente: só o atributo com que a marca conjura
+    as = marca ? [atributoDaMarca(ficha, marca)] : talento.a === 'todos' ? ATRIBUTOS : talento.a || [];
   if (as.length && !as.includes(escolhaDeTalento.a))
     escolhaDeTalento.a = as.reduce((b, a) => (ficha.attr[a] < 20 && (!b || ficha.attr[a] > ficha.attr[b]) ? a : b), '') || as[0];
   const escolhas = talento.esc || {};
@@ -179,11 +181,13 @@ function redesenhaBuscaDeTalento() {
   }
 }
 function listaDeTalentosHTML(ficha) {
+  const classes = ficha.classes.map(classe => classe.c),
+    talentos = (ficha.tl || []).map(talento => talento.k);
   const list = Object.entries(TALENTOS_E_ITENS.T).filter(
     ([k, d]) =>
       (homebrewLiberado(ficha, d) || pacoteLiberado(ficha, d)) &&
       (!escolhaDeTalento.cats || escolhaDeTalento.cats.includes(d.cat)) &&
-      (!d.soClasse || ficha.classes.some(classe => classe.c === d.soClasse)) &&
+      (talentoServe(d, classes, talentos) || (d.pede && escolhaDeTalento.q)) && // o que falta aparece só na busca (40-ficha/230)
       (!escolhaDeTalento.so || escolhaDeTalento.so.includes(k)) &&
       (!escolhaDeTalento.cat || d.cat === escolhaDeTalento.cat) &&
       (!escolhaDeTalento.q || talentoAchado(k, d, escolhaDeTalento.q)) &&
@@ -206,7 +210,8 @@ function listaDeTalentosHTML(ficha) {
     (list
       .map(
         ([k, d]) =>
-          `<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px">` +
+          `<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"${talentoServe(d, classes, talentos) ? '' : ' disabled'}>` +
+          (talentoServe(d, classes, talentos) ? '' : `<b style="color:var(--acc)">Falta ${esc(nomeDoQueFalta(d))} · </b>`) +
           `<b>${esc(d.n)}</b> ${seloHTML(d.pk)} ` +
           `<span class="mute" style="font-size:13px">${ehSw(ficha) ? '' : CATEGORIA_DE_TALENTO[d.cat]}${ehSw(ficha) ? '' : esc(etiquetaDoLivro(d.pk, ficha))}` +
           (d.a ? (ehSw(ficha) ? '' : ' · ') + '+1 ' + (d.a === 'todos' ? 'qualquer atributo' : d.a.map(a => SIGLA_DO_ATRIBUTO[a]).join('/')) : '') +

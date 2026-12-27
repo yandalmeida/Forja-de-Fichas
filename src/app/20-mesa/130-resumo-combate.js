@@ -68,6 +68,8 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (aparencias) de('Salvar as Aparências', aparencias.texto, { res: aparencias.res, soma: aparencias.soma });
   const anel = typeof anelDaEvasao === 'function' && anelDaEvasao(ficha, at); // 40-ficha/214
   if (anel) de('Anel da Evasão', anel.texto, anel);
+  const fortitude = fortitudeAberrante(ficha, contas, at, teste); // 40-ficha/230
+  if (fortitude) de('Fortitude Aberrante', fortitude.d, fortitude);
   const afiador = typeof afiadorDeMente === 'function' && afiadorDeMente(ficha, teste); // 40-ficha/214
   if (afiador) de(afiador.n, afiador.d, afiador);
   const calmo = typeof calmoEControlado === 'function' && calmoEControlado(ficha, contas, teste); // SW5e (40-ficha/223)

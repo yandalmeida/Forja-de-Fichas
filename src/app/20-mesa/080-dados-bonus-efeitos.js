@@ -216,7 +216,9 @@ function pagamentosDaMagia(ficha, contas, nome) {
   if (conjuraAVontade(ficha, magia)) formas.push({ i, modo: 'free', lv: nivel, tx: 'nada (Maestria em Magia)' });
   if (magia.usos && +magia.usos.max > (+magia.usos.u || 0)) formas.push({ i, modo: 'uso', lv: nivel, tx: 'uso sem espaço' });
   const res = recursoDaMagiaGratis(ficha, contas, magia.nome);
-  if (res && usosLivres(ficha, contas, res) > 0) formas.push({ i, modo: 'res', res, lv: nivel, tx: 'o uso grátis' });
+  if (res && usosLivres(ficha, contas, res) > 0) formas.push({ i, modo: 'res', res, lv: circuloPelaMarca(ficha, res, magia) || nivel, tx: 'o uso grátis' });
+  const daMarca = espacoDaMarca(ficha, contas, magia); // 40-ficha/230
+  if (daMarca && daMarca.sobra > 0) formas.push({ i, modo: 'res', res: daMarca.res, lv: daMarca.lv, tx: 'o Espaço da Marca' });
   if (ehSw(ficha)) return [...formas, swPoderBarato(ficha, contas, i, nivel)].filter(Boolean);
   const circulo = contas.slots.findIndex((quantos, k) => k + 1 >= nivel && quantos - (+ficha.slots[k + 1] || 0) > 0) + 1;
   if (circulo) formas.push({ i, modo: 'slot', lv: circulo, tx: 'espaço de ' + circulo + 'º' });

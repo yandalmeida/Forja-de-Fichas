@@ -678,6 +678,18 @@ function ajudaUsa(x, opcao, resp) {
   salvaFicha(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   const vaga = opcao.troca && t ? trocaComOAliado(token, t) : null;
+  const agressor = opcao.troca && temMarcaMaior(ficha, 'sentinela') && x.ds.q && MAPA.toks.get(x.ds.q.s);
+  if (agressor)
+    setTimeout(
+      () =>
+        pedeRevide(token, agressor, {
+          n: 'Marca Maior da Sentinela',
+          tx: 'atacou o seu aliado:',
+          gratis: 1,
+          d: 'Um ataque na mesma reação do Guardião Vigilante.'
+        }),
+      900
+    );
   resp({ v: resultado.v, tx: resultado.tx, n: opcao.n, ...(resultado.cr0 ? { cr0: 1 } : {}), ...(vaga ? { vaga } : {}) });
   if (opcao.prot && t) pedeCondicoes([t.id], [], 'Proteção de ' + infoDoToken(token).nome, { src: token.id, ac: -1, n: 1, q: 'ini', anc: 'src' });
   if (opcao.toma && x.tp !== 'ac') {

@@ -296,6 +296,7 @@ function ataqueNosAlvos(rolagem, nat) {
     };
   const ficha = extra.sitW && fichas[extra.sitF];
   if (after && ficha) after.minArma = minimoDaArma(ficha, extra.sitW); // 40-ficha/065
+  if (after && ficha) after.corpoACorpo = extra.sitW.flag !== 'r'; // Marca Maior do Trato (mod/ficha/230)
   // Golpe Místico (Cavaleiro Arcano): quem foi acertado com arma tem desvantagem na próxima salvaguarda contra magia dele (40-ficha/192)
   if (ficha && src && acertos.length && typeof golpeMisticoMarca === 'function') golpeMisticoMarca(ficha, src, acertos);
   if (ficha && src && acertos.length && typeof armaEspecialNoAcerto === 'function') armaEspecialNoAcerto(extra.sitW, src, acertos); // 40-ficha/197

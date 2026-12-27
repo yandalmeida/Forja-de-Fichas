@@ -9,7 +9,7 @@ function fontesDeDadosNosTestes(ficha) {
   const fontes = [];
   for (const escolhido of ficha.tl || []) {
     const talento = TALENTOS_E_ITENS.T[escolhido.k];
-    if (talento && talento.fx && (talento.fx.skd || talento.fx.fd)) fontes.push([talento.n, talento.fx]);
+    if (talento && talento.fx && (talento.fx.skd || talento.fx.fd)) fontes.push([talento.n, dadoDaMarca(ficha, escolhido.k, talento.fx)]); // 40-ficha/230
   }
   const especie = especieDe(ficha),
     tracos = tracosDe(ficha); // os traços da espécie (10-nucleo/010)

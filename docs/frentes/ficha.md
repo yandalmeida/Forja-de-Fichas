@@ -74,3 +74,11 @@ classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vi
   Consciência Primal (patrulheiro de 2014) dá magias fixas: `CONSCIENCIA_PRIMAL`.
 - Guerreiro Abençoado e Druídico de 2024 são talentos de estilo (`es_abencoado`, `es_druidico`) com `soClasse`: só aparecem na lista para a classe deles.
 - Teste: `testes/magias_sempre_preparadas.py`.
+
+## Marcas do dragão e evoluções (27/12/2026, conta 3)
+- Talentos `gm_*` em `catalogos/conteudo.js`; `pede` = marca exigida (`'marca'` = qualquer uma). Sem ela, o talento só aparece na busca, apagado (`talentoServe`). `marca: [...]` nas `mk_*` = magias
+  que entram na lista da classe.
+- Contas e botões: `app/40-ficha/230`. O que acontece ao conjurar pela marca, os botões e a reação da montaria: `mod/ficha/230` (`AO_CONJURAR_PELA_MARCA`). Quem pagou a magia vem em `COMBATE.usoGratis`.
+- Reações: Proteção Aprimorada e o ataque da Sentinela em `20-mesa/091` e `mod/mesa/090`; Fortitude Aberrante em `salvaguardaOpcoes`.
+- À mão: o aliado que se teletransporta com a Passagem e a montaria do mestre só recebem o aviso; a telepatia da Escrita é texto no efeito.
+- Teste: `testes/marcas_do_dragao.py`.

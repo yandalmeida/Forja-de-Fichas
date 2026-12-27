@@ -643,12 +643,15 @@ function aumentoHTML(ficha) {
   const sl = aumentosDeAtributo(ficha);
   if (!sl.length) return '';
   const pre = atributosFinais(ficha);
+  const classes = [ficha.classe, ...(ficha.mc || []).map(x => x.c)],
+    talentos = [talentoDeOrigem(ficha), talentoDaOrigem(ficha, 'hum'), ...ficha.asis.map(x => x.k)].filter(Boolean);
   const feats = ep =>
     Object.entries(TALENTOS_E_ITENS.T)
       .filter(
         ([k, t]) =>
           (ficha.sis === '2014' ? pacoteLiberado(ficha, t) || homebrewLiberado(ficha, t) : pacoteLiberado(ficha, t, true)) &&
-          (ep ? t.cat === 'epica' : ['geral', 'origem', 'estilo', 'racial'].includes(t.cat))
+          (ep ? t.cat === 'epica' : ['geral', 'origem', 'estilo', 'racial'].includes(t.cat)) &&
+          (talentoServe(t, classes, talentos) || talentos.includes(k))
       )
       .sort((a, b) => a[1].n.localeCompare(b[1].n));
   const opA = (sel, dis) =>

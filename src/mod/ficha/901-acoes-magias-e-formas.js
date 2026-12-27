@@ -583,6 +583,7 @@ Object.assign(act, {
           COMBATE.mag = g;
           COMBATE.tpE = tipoEscolhido;
           COMBATE.cmA = marcarArea;
+          COMBATE.usoGratis = circulo === 'res' ? botao.dataset.r : null; // quem pagou: marca do dragão (mod/ficha/230)
           conjuraMagia(i, circulo === 'uso' || circulo === 'res' ? 'free' : circulo, indice);
         }),
       dev =>

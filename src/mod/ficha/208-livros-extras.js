@@ -224,6 +224,7 @@ function depoisDoDanoDosLivros(pendente) {
   if (eu && alvo && pendente.atq) escudoEspiritualNoAcerto(eu, calcula(ficha)); // Xamã (209)
   if (eu) acertoDosArquetipos(pendente, ficha, eu); // 230
   if (eu) acertoDosPatronos(pendente, ficha, eu); // 232
+  if (eu && alvo && pendente.atq) montariaReage(eu, ficha, pendente); // Marca Maior do Trato (230)
   if (
     !eu ||
     !alvo ||

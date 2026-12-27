@@ -80,6 +80,8 @@ function desenhaCatalogoDeMagias() {
   const ficha = fichaAberta(),
     busca = tiraAcentos(catalogoDeMagias.q.trim()),
     regra = catalogoDeMagias.esc && escolhasDeMagia(ficha).find(r => r.id === catalogoDeMagias.esc), // escolha de talento ou subclasse (40-ficha/161)
+    daMarca = magiasDaListaDaMarca(ficha), // entram na lista de cada classe que conjura (40-ficha/230)
+    conjuradoras = calcula(ficha).casters.map(classe => classe.c),
     // numa escolha, a que já está na ficha como preparada comum ainda pode ser escolhida
     tem = new Set(ficha.magias.filter(m => !regra || m.tag || m.escolha).map(m => String(m.nome).toLowerCase()));
   const lista = MAGIAS_DND.lista.filter(
@@ -87,7 +89,7 @@ function desenhaCatalogoDeMagias() {
       pacoteLiberado(ficha, s, 1) &&
       magiaServeNaSubclasse(ficha, s.n) && // 40-ficha/222
       (!regra || regraAceita(ficha, regra, s)) &&
-      magiaEhDaClasse(s, catalogoDeMagias.cl) &&
+      (magiaEhDaClasse(s, catalogoDeMagias.cl) || (daMarca.includes(s.n) && conjuradoras.includes(catalogoDeMagias.cl))) &&
       (catalogoDeMagias.nv === '' || s.nv === +catalogoDeMagias.nv) &&
       magiaBate(s, busca)
   );
@@ -497,7 +499,13 @@ function poeOpcaoGratis(i, ficha, contas, magia, nv, op) {
     if (rk && recursosDaFicha(ficha, contas).some(x => x.id === rk))
       op.unshift(
         `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}"` +
-          ` data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span style="opacity:.8">(${q} até o descanso longo)</span></button>`
+          ` data-l="${circuloPelaMarca(ficha, rk, magia) || nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span style="opacity:.8">(${q} até o descanso longo)</span></button>`
+      );
+    const daMarca = espacoDaMarca(ficha, contas, magia); // Marca do Dragão Potente (40-ficha/230)
+    if (daMarca)
+      op.push(
+        `<button class="btn" data-a="docast" data-v="${i}" data-k="res" data-r="${daMarca.res}" data-l="${daMarca.lv}"` +
+          ` ${daMarca.sobra > 0 ? '' : 'disabled'}>Espaço da Marca ${daMarca.lv}º <span class="mute">(${daMarca.sobra})</span></button>`
       );
   }
 }
@@ -520,9 +528,14 @@ function pedeAcaoParaConjurar(i, ficha, magia, nv, magiaDoLivro) {
           !destruicaoDe(magiaDoLivro.n))) &&
         !areaDaMagia(ficha, magiaDoLivro, magia) &&
         !zonaDe(magiaDoLivro, magia))) &&
-    !confirmaAtaque(magiaDoLivro.kind === 'ATQ' || MAPA.alvos.size ? alcanceMagia(magiaDoLivro) : null, token, () => menuDeConjurar(i), {
-      varios: magiaDoLivro.kind !== 'ATQ'
-    })
+    !confirmaAtaque(
+      magiaDoLivro.kind === 'ATQ' || MAPA.alvos.size ? alcancePelaMarca(ficha, magia, alcanceMagia(magiaDoLivro)) : null,
+      token,
+      () => menuDeConjurar(i),
+      {
+        varios: magiaDoLivro.kind !== 'ATQ'
+      }
+    )
   )
     return;
   const seg = g => {

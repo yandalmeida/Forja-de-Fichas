@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # ---------- Tomo ----------
     def tomo(q,ed='24'):
         return json.loads(g.evaluate("([q,ed])=>modulo('tomo').then(M=>JSON.stringify((M.buscaNoTomo(q,ed)||[]).slice(0,3).map(e=>[e.c,e.id,e.en])))",[q,ed]))
-    for q,c,ida in [('wizard','classes','mago'),('sentinel','talentos','sentinela'),('war caster','talentos','guerra'),('acolyte','antecedentes','acolito'),
+    for q,c,ida in [('wizard','classes','mago'),('sentinel','talentos','sentinela'),('war caster','talentos','guerra'),('greater mark of storm','talentos','gm_tempestade'),('acolyte','antecedentes','acolito'),
                     ('battle master','subclasses','guerreiro.'),('hill dwarf','especies','anao'),('plate armor','equipamento','armadura-'),('rope','equipamento','')]:
         r=tomo(q,'14' if q=='hill dwarf' else '24')
         ok(f'Tomo: "{q}" acha {c}',bool(r) and r[0][0]==c and r[0][1].startswith(ida),r)

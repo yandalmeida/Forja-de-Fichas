@@ -227,10 +227,12 @@ function ataqueDaMagia(conj, textoDoRaio) {
   if (efC && efQ === 'sempre' && temAlvosMarcados()) pedeCondicoes([...MAPA.alvos], efC, magia.nome, efM);
 }
 
+/* menor valor de cada dado de cura: Curandeiro (2024) e Marca Maior da Cura */
+const pisoDaCura = (ficha, magia) =>
+  temMarcaMaior(ficha, 'cura') && semMaiusculas(magia.nome) === 'curar ferimentos' ? 3 : ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0;
 function rolaCuraDaMagia({ modo, lv: nivel, ficha, contas, magia, aviso, dm, lab }) {
   try {
-    // Curandeiro (2024): 1 nos dados de cura vira 2 (rola de novo, aqui como piso)
-    const rolagem = rolaExpressao(dm, false, curaSuprema(ficha) ? 99 : ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0); // Cura Suprema: 40-ficha/201
+    const rolagem = rolaExpressao(dm, false, curaSuprema(ficha) ? 99 : pisoDaCura(ficha, magia)); // Cura Suprema: 40-ficha/201
     const clerigo = nivelNaClasse(ficha, 'clerigo');
     const daVida = subclasseDe(ficha, 'clerigo') === 'vida' && clerigo >= (ficha.sis === '2014' ? 1 : 3) && +nivel >= 1 ? 2 + +nivel : 0;
     const total = rolagem.total + daVida;
@@ -414,9 +416,12 @@ function conjuraMagia(i, modo, nivel) {
   const deNovo = COMBATE.deNovo && COMBATE.deNovo.nome === magia.nome ? COMBATE.deNovo : null;
   const doLivro = magiaConvertida(magia, magiaComTipo(i, ficha, magia, deNovo)); // Conjuração Elemental, Manipulação de Energia (232)
   COMBATE.deNovo = null;
+  const usoGratis = COMBATE.usoGratis;
+  COMBATE.usoGratis = null;
   const nv = +magia.nv;
   const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d: doLivro, deNovo };
   if (!pagaMagia(conj)) return;
+  if (!deNovo) setTimeout(() => marcaAoConjurar(conj, usoGratis), 900); // evoluções das marcas do dragão (mod/ficha/230)
   if (!deNovo) setTimeout(() => ashlaAoConjurar(fichaAberta(), magia, conj.lv), 720); // Ashla, SW5e (mod/ficha/225)
   if (!COMBATE.semConj && SESSAO && !deNovo) conjuracaoReage(tokenDaFichaAberta());
   const token = tokenDaFichaAberta();

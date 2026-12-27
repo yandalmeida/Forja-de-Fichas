@@ -233,6 +233,8 @@ function magiasSempreDaFicha(ficha) {
     const d = TALENTOS_E_ITENS.T[talento.k];
     if (d && d.mag) junta(d.mag, d.magCirc ? maiorCirculo(ficha) : nivelDaFicha(ficha), (ficha.classes[0] || {}).c, atributoDoTalento(ficha, talento, d));
   });
+  const marca = temMarcaMaior(ficha, 'potente') && marcaDaFicha(ficha); // Marca Potente: a lista da marca fica pronta (40-ficha/230)
+  if (marca) junta({ 1: magiasDaListaDaMarca(ficha) }, 1, (ficha.classes[0] || {}).c, atributoDaMarca(ficha, marca));
   return devidas;
 }
 const ATRIBUTO_SEM_CONJURACAO = { monge: 'sab', guerreiro: 'int' };

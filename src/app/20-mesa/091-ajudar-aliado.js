@@ -188,15 +188,26 @@ const REGRAS_DE_AJUDA = [
     }
   },
   {
+    // Marca Maior da Proteção
+    nome: /^Proteção Aprimorada$/,
+    vale: cabeDesvantagem,
+    ajuda: s => s.oferece(9, NOVA_ROLAGEM, atacanteRolaDeNovo(s), { gasta: /^Proteção Aprimorada/ })
+  },
+  {
     // Marca da Sentinela (talento de 2024 e espécie de 2014): os dois trocam de lugar e o ataque acerta quem protege
     nome: /^Guardião Vigilante$/,
     vale: s => !s.eu && !!s.q,
     ajuda: s =>
-      s.oferece(1.5, 'troca de lugar e o ataque acerta você', () => ({ v: 0, tx: 'trocou de lugar e recebeu o golpe' }), {
-        gasta: /^Guardião Vigilante/,
-        // ac: vale já no acerto, antes do dano, para o golpe inteiro mudar de alvo (veneno e outros efeitos também)
-        mais: { toma: 1, troca: 1, ac: 1 }
-      })
+      s.oferece(
+        1.5,
+        'troca de lugar e o ataque acerta você' + (temMarcaMaior(s.f, 'sentinela') ? ' · e você ataca na mesma reação' : ''),
+        () => ({ v: 0, tx: 'trocou de lugar e recebeu o golpe' }),
+        {
+          gasta: /^Guardião Vigilante/,
+          // ac: vale já no acerto, antes do dano, para o golpe inteiro mudar de alvo (veneno e outros efeitos também)
+          mais: { toma: 1, troca: 1, ac: 1 }
+        }
+      )
   },
   {
     // Protetor Tribal (Novos Arquétipos, 3º), em fúria e com escudo: a mesma troca, só contra ataque corpo a corpo
@@ -220,6 +231,7 @@ function caracteristicasQueAjudam(f, nivel) {
   poeTalento('intercepta', 'Interceptação', '');
   poeTalento('protecao', 'Proteção', 'escudo');
   if (temGuardiaoVigilante(f) && !lista.some(x => x.n === 'Guardião Vigilante')) lista.push({ n: 'Guardião Vigilante', t: '', l: nivel });
+  if (temMarcaMaior(f, 'protecao')) lista.push({ n: 'Proteção Aprimorada', t: '', l: nivel });
   if (itemQueReage(f, 'critico')) lista.push({ n: 'Emblema Guardião', t: '', l: nivel });
   if (ehSw(f) && swVezesEscolhida(f, 'formation_mastery')) lista.push({ n: 'Maestria de Formação', t: '', l: nivel });
   return lista;
