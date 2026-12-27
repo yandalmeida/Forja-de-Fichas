@@ -21,8 +21,13 @@ tipos de resistência, etapas da Fúria do Dragão). Só os nomes servem de refe
 
 ## Andamento
 
-- **Bloco 1 — Guia do Mestre: feito** (27/12, conta 1, 2026.12.31-g): 102 itens em `src/catalogos/itens_oficiais.js` (chaves `dm_`), nomes em inglês
+- **Bloco 1 — Guia do Mestre: feito** (27/12, conta 1, 2026.12.31-h): 102 itens em `src/catalogos/itens_oficiais.js` (chaves `dm_`), nomes em inglês
   em `en_magicos.json`, dano extra das armas em `ARMAS_ESPECIAIS` (40-ficha/197). Teste: `testes/itens_oficiais.py`.
+- **Bloco 2 — Tasha e Xanathar: feito** (27/12, conta 1): 51 itens (chaves `tc_` e `xg_`): focos +1/+2/+3, Ferramenta Multiuso, grimórios,
+  fragmentos de feiticeiro, tatuagens, artefatos e itens comuns de Xanathar.
+- **Bloco 3 — Fizban e Book of Many Things: feito** (27/12, conta 1): 105 itens (chaves `fz_` e `bm_`): as quatro etapas dos itens de dragão
+  (foco, ornamento, vaso), cinturões, Mangual de Tiamat, Lança do Dragão; cartas do Baralho de Muitas Mais Coisas (com poderes e salvaguardas),
+  baralhos, armas e armaduras novas. Próximo: livros de cenário (Wildemount, Eberron, Ravnica, Theros, Strixhaven).
 - **Nomes em inglês:** os 14 itens do Warcraft que estavam sem ele já têm. As 25 poções Buck-A-Batch (pacote `pm`) continuam sem: o nome exato
   depende do PDF original, que não está no Drive conectado.
 - Como continuar: novo bloco = novas chaves no mesmo arquivo (prefixo do livro: `xg_`, `tc_`, `fz_`...), nome em inglês no `en_magicos.json`,
