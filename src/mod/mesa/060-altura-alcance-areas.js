@@ -566,6 +566,7 @@ function efeitoDetalhe(efeito) {
   if (efeito.vel0) partes.push('deslocamento 0');
   if (efeito.sr) partes.push('sem reações');
   if (efeito.sbo) partes.push('sem ações bônus');
+  if (efeito.vmg) partes.push('vantagem em salvaguardas contra magia');
   if (efeito.uds) partes.push('só na próxima salvaguarda');
   if (efeito.hxq) partes.push('+' + efeito.hxq + ' de dano em cada ataque que o acerta');
   if (efeito.tkn) partes.push('desvantagem em testes de ' + efeito.tkn.toUpperCase().split(' ').join(', '));
@@ -655,6 +656,7 @@ function efeitoMonta(token, conds, de, molde) {
     'vul',
     'vx',
     'sr',
+    'vmg', // vantagem em salvaguardas contra magia
     'semcrit', // críticos contra ele viram acertos comuns
     'hxt', // tipo do dano de hx
     'sarma', // aa só com arma

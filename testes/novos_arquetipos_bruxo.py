@@ -98,7 +98,7 @@ with sync_playwright() as p:
     usa('toquemortal', ['tO']); ok('Toque Mortal: só em quem está a 0 PV, e não gasta', gastos('Toque Mortal') == 0)
     monstro('tO', tipoM='Humanoide'); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{hp:0})"); W(400); usa('toquemortal', ['tO']); W(1200)
     z = J("[...MAPA.toks.values()].filter(t=>t.dados.toqueMortal).map(t=>infoDoToken(t).nome)"); ok('e o zumbi se levanta', len(z) == 1 and 'Zumbi' in z[0] and gastos('Toque Mortal') == 1, z)
-    N('bruxo', 14, 'morte'); monstro('tO', tipoM='Morto-vivo', nd='10'); usa('dancamorte', ['tO']); ok('Comandar morto-vivo: Persuasão contra 10 + ND', not ef('tO', 'Dança da Morte'), [efs('tO'), E(P, "calcula(fichaAberta()).sk.pers"), E(P, "desafioDe(MAPA.toks.get('tO'))")]); fixa(P, 18); vez(); usa('dancamorte', ['tO']); ok('passou: cumpre a ordem', ef('tO', 'Dança da Morte')); fixa(P)
+    N('bruxo', 14, 'morte'); monstro('tO', tipoM='Morto-vivo', nd='10'); usa('dancamorte', ['tO']); ok('Comandar morto-vivo: Persuasão contra 10 + ND', not ef('tO', 'Dança da Morte')); fixa(P, 18); vez(); usa('dancamorte', ['tO']); ok('passou: cumpre a ordem', ef('tO', 'Dança da Morte')); fixa(P)
     N('bruxo', 10, 'morte'); E(P, "mudaFicha(f=>{f.pv.atual=5})"); W(400); E(P, "danoNaFicha(MAPA.toks.get('tA'),8,'fogo','Orc',false,false,null)"); W(700); r = J("[fichaAberta().pv.atual,fichaAberta().morte]"); ok('Rigor Mortis: cai estável', r[0] == 0 and r[1]['s'] == 3 and r[1]['f'] == 0, r)
 
     # ---- O Arcanjo Vingador

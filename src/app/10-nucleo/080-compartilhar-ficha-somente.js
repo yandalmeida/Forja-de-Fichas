@@ -1012,7 +1012,7 @@ function recargaDe(f, recurso) {
   if (recurso.id === 'recup') return { orc: Math.ceil(nivelNaClasse(f, 'mago') / 2), max: 5 };
   if (/^Recuperação Natural(?! \(magia)/.test(recurso.n || '') && nivelNaClasse(f, 'druida')) return { orc: Math.ceil(nivelNaClasse(f, 'druida') / 2), max: 5 };
   if (recurso.id === 'astucia') return { pact: 1 };
-  return null;
+  return drenarEnergia(f, recurso); // 40-ficha/234
 }
 const usosLivres = (f, c, id) => {
   const R_ = recursosDaFicha(f, c).find(x => x.id === id);

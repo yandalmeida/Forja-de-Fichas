@@ -404,15 +404,14 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   ao sofrer dano (Faça-os Rir), o d6 do último azar da Roda, a troca de perícia repetida (Proficiência Adicional).
 - ✅ **Bruxo (6)**, 27/12, em `40-ficha/232` e `mod/ficha/232` (`testes/novos_arquetipos_bruxo.py`). À mão: ordens aos zumbis, o ataque extra na ação bônus do Avatar
   Espiritual, a espera de 7 dias do Desejo, o tamanho Grande e o fim do Pseudo-Titã (botão), quem está bem no espaço da Esfera (4d6 sem salvaguarda) e ser sugado por ela.
-- ✅ **Clérigo (6)**, 27/12, em `40-ficha/233` e `mod/ficha/233` (`testes/novos_arquetipos_clerigo.py`), com as magias de domínio sempre preparadas. À mão: a ficha do
-  constructo criado (mestre), devolver o efeito na Deflexão Mental, desfazer o turno no Voltar no Tempo, tirar a Pedra Encantada depois de 1 minuto (botão).
+- ✅ **Clérigo (6)**, 27/12, em `40-ficha/233` e `mod/ficha/233` (`testes/novos_arquetipos_clerigo.py`), com as magias de domínio sempre preparadas. À mão: devolver o efeito na Deflexão Mental, desfazer o turno no Voltar no Tempo, tirar a Pedra Encantada depois de 1 minuto (botão).
+- ✅ **Druida (6)**, 27/12, em `40-ficha/234` e `mod/ficha/234` (`testes/novos_arquetipos_druida.py`). As criaturas chamadas saem do bestiário do SRD
+  (`criaturasAte` e `poeCriaturaDoLivro`, que servem para outras subclasses). **Falta:** plantas na lista da Forma Selvagem (Forma de Planta) e nativas de outro plano na
+  Metamorfose (Forma Nativa). À mão: as fichas dos infectados e do pixie (não estão no SRD), a magia dividida do Vínculo Selvagem, a penalidade da Renovação do Ciclo,
+  sair da Aura Antinatural ao se afastar.
 
 **Novos Arquétipos (homebrew)**
 
-- Druida, Círculo das Fadas: Personalidade Feérica (3º)
-- Druida, Círculo das Feras: Chamado Selvagem (3º), Vínculo Selvagem (6º)
-- Druida, Círculo dos Mundos: Eremita dos Planos (3º)
-- Druida, Círculo Verdejante: Aspecto de Árvore (3º), Crescimento Virente (10º), Chamado do Senhor Verdejante (14º)
 - Feiticeiro, Feitiçaria da Espada: Estilo Místico de Batalha (6º)
 - Feiticeiro, Feitiçaria do Sangue: Energia Revigorante (6º)
 - Feiticeiro, Origem Aberrante: Olhar Enlouquecedor (6º)

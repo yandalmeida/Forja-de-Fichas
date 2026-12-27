@@ -47,7 +47,7 @@ ACOES_DOS_LIVROS.push(
   {
     id: 'criaconstructo',
     n: 'Criar Constructo',
-    dica: 'Ação: um constructo de ND até um terço do nível de clérigo, por 1 minuto; o mestre põe a ficha dele no mapa',
+    dica: 'Ação: um constructo de ND até um terço do nível de clérigo, entra no mapa por 1 minuto, sob o seu comando',
     quando: doDominio('criacao', 6),
     recurso: 'canal_c'
   },

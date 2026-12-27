@@ -104,7 +104,7 @@ with sync_playwright() as p:
 
     # ---- Criação
     N('clerigo', 17, 'criacao'); ok('antes, crítico normal', not critico()); usa('corpoadamante'); W(300); ok('Corpo de Adamante: CA 23, sem críticos, resistência não mágica', critico() and E(P, "infoDoToken(MAPA.toks.get('tA')).ca") == 23 and [defesa('cortante'), defesa('cortante;m')] == [10, 20], E(P, "infoDoToken(MAPA.toks.get('tA')).ca"))
-    vez(); usa('criaconstructo'); ok('Criar Constructo: ND até 5 no 17º', 'ND até 5' in P.locator('body').inner_text())
+    vez(); usa('criaconstructo'); ok('Criar Constructo: escolhe entre os de ND até 5', 'ND 5' in M2(P) and 'ND 9' not in M2(P), M2(P)); usa_com('criaconstructo', 'srd_animated_armor'); W(1500); r = J("[...MAPA.toks.values()].filter(t=>t.dados.invMag==='Criar Constructo').length"); ok('e ele entra no mapa', r == 1, r)
 
     # ---- Mente
     N('clerigo', 17, 'mente'); usa('surtopsiq', ['tO']); W(900); ok('Surto Psíquico: 12, sem salvaguarda acima da metade', hp('tO') == 48 and not sv('Surto'), hp('tO'))

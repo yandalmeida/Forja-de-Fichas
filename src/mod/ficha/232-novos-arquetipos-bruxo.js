@@ -21,17 +21,12 @@ function ergueZumbi({ eu, ficha }) {
 }
 function comandaMortoVivo({ eu, contas }) {
   const alvo = umInimigoPerto(eu, 36);
-  const nd = Math.max(1, Math.floor(desafioDe(alvo)));
+  const nd = Math.max(1, Math.floor(ndEmNumero((infoDoToken(alvo).mon || {}).nd)));
   const natural = sorteiaFace(20);
   const total = natural + (+contas.sk.pers || 0);
   const obedece = total >= 10 + nd;
   mostraRolagem({ label: 'Dança da Morte · Persuasão', total, nat: natural, det: 'CD ' + (10 + nd) + (obedece ? ': obedece' : ': não obedece') });
   if (obedece) pedeCondicoes([alvo.id], [], 'Dança da Morte', { ...fimDoTurnoDele(eu), nt: 'cumpre a ordem recebida, como na magia Comando' });
-}
-/* ND escrito como "1/4" ou "5" */
-function desafioDe(token) {
-  const [parte, divisor = 1] = String((infoDoToken(token).mon || {}).nd || '0').split('/');
-  return (+parte || 0) / (+divisor || 1);
 }
 /* Rigor Mortis (10º): cai, mas já estável (quedaDosLivros, mod/ficha/208) */
 function quedaDosPatronos(ficha) {

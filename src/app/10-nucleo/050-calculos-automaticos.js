@@ -358,7 +358,8 @@ function fontesFx(ficha) {
   if (typeof fontesDasPocoes === 'function') o.push(...fontesDasPocoes(ficha)); // poções (40-ficha/197)
   if (typeof fontesDoArtifice === 'function') o.push(...fontesDoArtifice(ficha)); // Armeiro Infiltrador (40-ficha/204)
   if (typeof fontesDosMutagenicos === 'function') o.push(...fontesDosMutagenicos(ficha)); // Ordem do Mutante (40-ficha/209)
-  if (typeof fontesDosArquetipos === 'function') o.push(...fontesDosArquetipos(ficha), ...fontesDoBardoDosArquetipos(ficha), ...fontesDosPatronos(ficha)); // 40-ficha/230 a 232
+  if (typeof fontesDosArquetipos === 'function')
+    o.push(...fontesDosArquetipos(ficha), ...fontesDoBardoDosArquetipos(ficha), ...fontesDosPatronos(ficha), ...fontesDosCirculos(ficha)); // 40-ficha/230 a 234
   return o;
 }
 function textoDosEfeitos(efeito) {

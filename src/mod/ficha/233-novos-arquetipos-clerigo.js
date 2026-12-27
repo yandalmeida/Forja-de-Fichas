@@ -89,10 +89,9 @@ Object.assign(PASSOS_DOS_LIVROS, {
   desconstruir: { eco: 'ac', faz: avisaSo('🧱 Desconstruir: o objeto vira cubos de matéria-prima (até 3 metros cúbicos e 50 kg).') },
   criaconstructo: {
     eco: 'ac',
-    faz: ({ ficha }) =>
-      avisaNaMesa(
-        '⚙ Criar Constructo: um constructo de ND até ' + Math.floor(nivelNaClasse(ficha, 'clerigo') / 3) + ' por 1 minuto. O mestre escolhe e põe no mapa.'
-      )
+    mesa: true,
+    escolhas: ({ ficha }) => criaturasAte(['Constructo'], Math.floor(nivelNaClasse(ficha, 'clerigo') / 3)), // 234
+    faz: situacao => poeCriaturaDoLivro(situacao, 'Criar Constructo', { semConc: true })
   },
   corpoadamante: {
     eco: 'ac',
