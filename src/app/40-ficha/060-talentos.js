@@ -23,7 +23,7 @@ const recursosSemEdicao = (ficha, contas) =>
         return []
           .concat(d.fx.res)
           .map((r, i) =>
-            (r.nv || 1) > nivel
+            (r.nv || 1) > nivel || contadorSubstituido(ficha, talento, r)
               ? null
               : {
                   id: 'ft_' + talento.k + (i ? '_' + i : ''),
@@ -39,23 +39,8 @@ const recursosSemEdicao = (ficha, contas) =>
   );
 const talentoMagia = (f, d) =>
   ((d.mag || {})[1] || []).filter(m => MAGIAS_DND.porNome[m.toLowerCase()] && !f.magias.some(x => String(x.nome).toLowerCase() === m.toLowerCase()));
-/* talentos em que o jogador escolhe magias → lista da classe que abre no catálogo ('todas' quando ele também escolhe a lista) */
-const LISTA_DO_TALENTO = {
-  iniciado14: 'todas',
-  ritualista: 'todas',
-  sombras: 'todas',
-  fadas: 'todas',
-  t_tocado_sombras: 'todas',
-  t_tocado_fadas: 'todas',
-  scc_iniciado: 'todas',
-  dlq_iniciado: 'mago',
-  dlq_favor: 'todas',
-  ag_conhecedor: 'todas',
-  as_vampiro: 'todas',
-  es_arcano: 'mago',
-  de_siberys: 'feiticeiro'
-};
-const listaDoTalento = (chave, doCatalogo) => (doCatalogo.fx || {}).lista || LISTA_DO_TALENTO[chave] || '';
+/* talento criado na Oficina com lista de magias; os dos livros estão em MAGIAS_DO_TALENTO (40-ficha/161) */
+const listaDoTalento = doCatalogo => (doCatalogo.fx || {}).lista || '';
 function talentosHTML(ficha, c) {
   return (
     `<div class="card"><h3>Talentos <button class="btn sm pri" data-a="ftpick">+ Talento</button></h3>` +
@@ -80,8 +65,11 @@ function talentosHTML(ficha, c) {
           `</b> ${seloDe(doCatalogo.pk) === 'of' ? '' : seloHTML(doCatalogo.pk) + ' '}` +
           `<em>${esc(info)}${talento.rx != null ? ' · texto editado' : ''}</em>` +
           `<p>${esc(talento.rx != null ? talento.rx : doCatalogo.r)}</p>` +
-          (listaDoTalento(talento.k, doCatalogo)
-            ? `<button class="btn sm" data-a="catmag" data-l="${listaDoTalento(talento.k, doCatalogo)}" data-ab="${talento.ab || talento.a || ''}" data-tag="${esc(doCatalogo.n)}">Escolher magias</button>`
+          escolhasDoTalento(ficha, talento)
+            .map(regra => corpoDaEscolhaHTML(ficha, regra))
+            .join('') +
+          (listaDoTalento(doCatalogo) && !regrasDoTalento(talento.k).length
+            ? `<button class="btn sm" data-a="catmag" data-l="${listaDoTalento(doCatalogo)}" data-ab="${talento.ab || talento.a || ''}" data-tag="${esc(doCatalogo.n)}">Escolher magias</button>`
             : '') +
           talentoMagia(ficha, doCatalogo)
             .map(m => `<button class="btn sm" data-a="talmag" data-v="${i}">Adicionar ${esc(m)} às magias</button>`)

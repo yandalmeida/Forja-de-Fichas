@@ -79,11 +79,14 @@ const criadasPrimeiro = magias => [...magias.filter(m => ehPacoteDaOficina(m.pk)
 function desenhaCatalogoDeMagias() {
   const ficha = fichaAberta(),
     busca = tiraAcentos(catalogoDeMagias.q.trim()),
-    tem = new Set(ficha.magias.map(m => String(m.nome).toLowerCase()));
+    regra = catalogoDeMagias.esc && escolhasDeMagia(ficha).find(r => r.id === catalogoDeMagias.esc), // escolha de talento ou subclasse (40-ficha/161)
+    // numa escolha, a que já está na ficha como preparada comum ainda pode ser escolhida
+    tem = new Set(ficha.magias.filter(m => !regra || m.tag || m.escolha).map(m => String(m.nome).toLowerCase()));
   const lista = MAGIAS_DND.lista.filter(
     s =>
       pacoteLiberado(ficha, s, 1) &&
       magiaServeNaSubclasse(ficha, s.n) && // 40-ficha/222
+      (!regra || regraAceita(ficha, regra, s)) &&
       magiaEhDaClasse(s, catalogoDeMagias.cl) &&
       (catalogoDeMagias.nv === '' || s.nv === +catalogoDeMagias.nv) &&
       magiaBate(s, busca)

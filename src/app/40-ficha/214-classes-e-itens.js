@@ -62,18 +62,58 @@ function reacaoDoEscudoDeRepulsao(ficha, ataque) {
   ];
 }
 
+/* item com poder que age sozinho numa hora certa (poder.reage: 'critico', 'dano' ou 'concentracao'), em uso e com carga; ou null */
+function itemQueReage(ficha, quando) {
+  for (const { p: poder, nome, on } of poderesDosItens(ficha)) {
+    const recurso = 'ip_' + poder.id,
+      restam = (+poder.max || 0) - (+(ficha.res || {})[recurso] || 0);
+    if (on && poder.reage === quando && restam > 0) return { poder, nome, recurso, restam };
+  }
+  return null;
+}
+/* Bastão da Retribuição: sofre o dano, e quem o causou, a até 18 m, faz a salvaguarda do bastão */
+const ALCANCE_DA_RETRIBUICAO = 18.01;
+function reacaoDoBastaoDaRetribuicao(ficha, ataque) {
+  const item = itemQueReage(ficha, 'dano'),
+    eu = SESSAO && meuTokenNaCena(),
+    atacante = ataque.s && MAPA.toks.get(ataque.s);
+  if (!item || !eu || !atacante || atacante.id === eu.id || metrosEntre(eu, atacante) > ALCANCE_DA_RETRIBUICAO) return [];
+  const { at, cd, dano, tipo } = item.poder.sv;
+  return [
+    {
+      n: item.nome,
+      d: `sofre o dano, e ${nomeVisto(atacante)} faz ${SIGLA_DO_ATRIBUTO[at]} (CD ${cd}) ou sofre ${dano} ${tipo} · gasta 1 carga (${item.restam})`,
+      fx: valor => valor,
+      res: item.recurso,
+      apos: () => pedeSalvaguarda({ alvos: [atacante.id], at, cd, nome: item.nome, src: eu.id, dano: { expr: dano, tipo, metade: true } })
+    }
+  ];
+}
+/* a pessoa ainda pode usar a reação? Fora da mesa, ninguém controla */
+const reacaoSobrando = () => {
+  const eu = SESSAO && meuTokenNaCena();
+  return !eu || !window.temReacaoLivre || window.temReacaoLivre(eu); // mod/mesa/090
+};
+/* Afiador de Mente: falhou em manter a concentração, gasta uma carga e a reação e mantém (salvaguardaOpcoes, 20-mesa/130) */
+function afiadorDeMente(ficha, teste) {
+  const item = teste.concentracao && reacaoSobrando() && itemQueReage(ficha, 'concentracao');
+  return item ? { n: item.nome, d: 'mantém a concentração · usa a reação e 1 carga (' + item.restam + ')', res: item.recurso, passa: 1, reacao: 1 } : null;
+}
+
 /* reações dadas por item (reacaoFicha, 20-mesa/080) */
-function reacoesDeItens(ficha, contas, ataque) {
-  if (!ataque) return [];
-  if (ataque.c !== false) return reacaoDoEscudoDeRepulsao(ficha, ataque);
+const reacoesDeItens = (ficha, contas, ataque) =>
+  ataque
+    ? [...reacaoDoBastaoDaRetribuicao(ficha, ataque), ...(ataque.c !== false ? reacaoDoEscudoDeRepulsao(ficha, ataque) : reacaoDasLuvas(ficha, contas))]
+    : [];
+function reacaoDasLuvas(ficha, contas) {
   if (!itemVestido(ficha, 'luvas_projeteis')) return [];
   const expressao = '1d10' + comSinal(contas.m.des);
   return [{ n: 'Luvas Apanha-Projéteis', d: 'reduz ' + expressao + ' do projétil', fx: reduzDano(expressao) }];
 }
 /* Anel da Evasão: depois de falhar em DES, gasta uma carga e passa (salvaguardaOpcoes, 20-mesa/130) */
 function anelDaEvasao(ficha, atributo) {
-  const anel = atributo === 'des' && itemVestido(ficha, 'anel_evasao') && cargasDaArma(ficha, 'anel_evasao');
-  return anel ? { anel: 1, passa: 1, texto: 'passa na salvaguarda · gasta 1 carga (' + anel.cg + ')' } : null;
+  const anel = atributo === 'des' && reacaoSobrando() && itemVestido(ficha, 'anel_evasao') && cargasDaArma(ficha, 'anel_evasao');
+  return anel ? { anel: 1, passa: 1, reacao: 1, texto: 'passa na salvaguarda · usa a reação e 1 carga (' + anel.cg + ')' } : null;
 }
 
 ACOES_DOS_LIVROS.push(
@@ -128,4 +168,4 @@ const semFormaSobrando = ficha => {
   return !!forma && usosQueSobram(ficha, forma) < 1;
 };
 
-/* exported danosDeItens, caDaTatuagem, escudoApanhaFlechas, reacoesDeItens, anelDaEvasao */
+/* exported danosDeItens, caDaTatuagem, escudoApanhaFlechas, reacoesDeItens, anelDaEvasao, afiadorDeMente, itemQueReage */

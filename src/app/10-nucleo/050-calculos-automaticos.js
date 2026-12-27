@@ -117,7 +117,9 @@ const itemDefesa = x => {
   return !d.uso && !/^Poção/i.test(x.n || '') && defesasNoTexto([x.obs, d.r].filter(Boolean).join('. ')).length > 0;
 };
 const poderesDoItem = x => {
-  const L = x.pw !== undefined ? x.pw : (TALENTOS_E_ITENS.I[x.k] || {}).pw;
+  const doCatalogo = TALENTOS_E_ITENS.I[x.k] || {};
+  // pwFixo: a regra do item foi corrigida no catálogo e vale também para quem já o tinha na ficha
+  const L = x.pw !== undefined && !doCatalogo.pwFixo ? x.pw : doCatalogo.pw;
   return Array.isArray(L) ? L : [];
 };
 const copiaPoderes = L => (L || []).map(p => ({ ...p, id: uid() }));
@@ -159,7 +161,7 @@ const poderEfeitoTexto = p =>
                   (p.sv.dano ? ', ' + p.sv.dano + ' ' + (p.sv.tipo === 'sopro' ? 'do tipo do sopro' : p.sv.tipo) : '')
                 : p.cg
                   ? p.cg + (p.cg > 1 ? ' cargas' : ' carga')
-                  : '';
+                  : p.txt || '';
 const poderAcaoTexto = p => (PODER_ACAO.find(a => a[0] === (p.ac || '')) || PODER_ACAO[3])[1];
 const recursosDosPoderesDoItem = f =>
   poderesDosItens(f)

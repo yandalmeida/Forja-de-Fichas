@@ -462,7 +462,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   o atacante a 4,5 m. Sem pergunta da mesa: botão "Usar" na ficha com o atacante marcado (`repeleMarcado`, mod/ficha/227).
 - Recarga nova para qualquer item, inclusive na Oficina: `rest: 'longo1d4'` (volta 1d4 no descanso longo, `gastosDepoisDoDescanso`, mod/ficha/227).
 - `empurra` (mod/mesa/060) vai até onde a parede ou a borda deixa; antes, com parede no caminho, o alvo nem saía do lugar. Vale para todo empurrão.
-- Outros itens de Eberron e Tasha com cargas de reação (Emblema Guardião, Afiador de Mente, Bastão da Retribuição) ainda são só texto. Teste: `testes/escudo_de_repulsao.py`.
+- Teste: `testes/escudo_de_repulsao.py`.
 ## Marca da Sentinela: Guardião Vigilante (27/12/2026, conta 2)
 - Regra em `REGRAS_DE_AJUDA` (20-mesa/091), para o talento de 2024 (proficiência por descanso longo) e a espécie de 2014 (1 uso). Aliado a até 1,5 m acertado por um ataque: quem tem
   a marca pode trocar de lugar e sofrer o golpe, com o tipo do dano e o crítico (`troca: 1` em `ajudaUsa`, mod/mesa/090). O aliado é movido pelo app que aplica o dano (`vaiParaAVaga`).
@@ -479,3 +479,12 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   criaturas invocadas que nasciam em cima dela, desmontar no ar e o botão Cair.
 - **Conta nova de distância ou tamanho na mesa: use `metrosEntre` ou `corpoDe(token).tam`**, nunca `token.tam` direto. Área que pega o cavaleiro continua pelo lugar da miniatura dele.
 - Teste: `testes/montado_na_luta.py`.
+
+## Itens que agem na reação (27/12/2026, conta 3)
+- Poder de item com `reage`: `'critico'` (Emblema Guardião), `'dano'` (Bastão da Retribuição) ou `'concentracao'` (Afiador de Mente). `itemQueReage(ficha, quando)` (40-ficha/214) acha o item
+  em uso, sintonizado e com carga. As cargas são os usos do poder (`max`/`rest`), porque `cargas` do item não volta sozinha no descanso.
+- Emblema: regra em `REGRAS_DE_AJUDA` (20-mesa/091), para si e aliados a 9 m. Afiador: `salvaguardaOpcoes`, só no teste marcado com `concentracao`. Bastão: `reacoesDeItens`, revide em `apos`.
+- `opcao.reacao: 1` numa opção de salvaguarda gasta a reação (`salvaguardaResgata`). O Anel da Evasão não gastava: corrigido.
+- Mesma causa, corrigido junto: Sentinela na Porta da Morte (domínio da Sepultura) não era oferecida quando o crítico era na própria pessoa. `foiCritico(s)` olha a conta do dano, não a marca `cr`.
+- `pwFixo: 1` no catálogo: o item já copiado para a ficha passa a usar o poder corrigido. O bastão causava "energia" (o certo é elétrico) e a carga nunca voltava.
+- Falta: dano de magia com salvaguarda não diz à ficha quem o causou, então o bastão não é perguntado nesse caso (o botão "Usar" do item funciona). Teste: `testes/itens_que_reagem.py`.

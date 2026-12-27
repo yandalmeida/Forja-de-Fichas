@@ -16,6 +16,12 @@ const comAncestraisVingativos = (s, reduz) => v => {
 };
 /* a parte do dano que ficaria se o acerto não fosse crítico */
 const danoSemCritico = (q, v) => (q && q.vt > 0 && q.vn != null ? Math.min(v, Math.floor((v * q.vn) / q.vt)) : v);
+/* só o golpe crítico traz as duas contas: vt = total rolado, vn = o que seria sem o crítico */
+const foiCritico = s => !!s.q && s.q.vt > 0 && s.q.vn != null;
+function tiraOCritico(s, comoPaga) {
+  const semCritico = v => ({ v: danoSemCritico(s.q, v), tx: 'o crítico virou acerto normal', cr0: 1 });
+  s.oferece(9, 'o crítico vira acerto normal: ' + danoSemCritico(s.q, s.dano.v) + ' de dano', semCritico, comoPaga);
+}
 /* o atacante rola de novo. Com vantagem, a desvantagem anula e vale o primeiro dado */
 function atacanteRolaDeNovo({ q, ca }, pior = true) {
   return v => {
@@ -140,11 +146,14 @@ const REGRAS_DE_AJUDA = [
   },
   {
     nome: /^Sentinela na Porta da Morte$/i,
-    vale: s => s.dano.cr && s.q && s.q.vt > 0 && s.q.vn != null,
-    ajuda(s) {
-      const semCritico = v => ({ v: danoSemCritico(s.q, v), tx: 'o crítico virou acerto normal', cr0: 1 });
-      s.oferece(9, 'o crítico vira acerto normal: ' + danoSemCritico(s.q, s.dano.v) + ' de dano', semCritico, { gasta: /^Sentinela na Porta/i });
-    }
+    vale: foiCritico,
+    ajuda: s => tiraOCritico(s, { gasta: /^Sentinela na Porta/i })
+  },
+  {
+    // item da Tasha, preso na armadura ou no escudo (poder.reage: 'critico')
+    nome: /^Emblema Guardião$/,
+    vale: s => foiCritico(s) && !!itemQueReage(s.f, 'critico'),
+    ajuda: s => tiraOCritico(s, { recurso: itemQueReage(s.f, 'critico').recurso })
   },
   {
     nome: /^Escudo Rúnico$/i,
@@ -196,6 +205,7 @@ function caracteristicasQueAjudam(f, nivel) {
   poeTalento('intercepta', 'Interceptação', '');
   poeTalento('protecao', 'Proteção', 'escudo');
   if (temGuardiaoVigilante(f) && !lista.some(x => x.n === 'Guardião Vigilante')) lista.push({ n: 'Guardião Vigilante', t: '', l: nivel });
+  if (itemQueReage(f, 'critico')) lista.push({ n: 'Emblema Guardião', t: '', l: nivel });
   if (ehSw(f) && swVezesEscolhida(f, 'formation_mastery')) lista.push({ n: 'Maestria de Formação', t: '', l: nivel });
   return lista;
 }
@@ -224,11 +234,11 @@ function opcoesDeAjuda(token, alvo, dano) {
       const r = recursos.find(z => nome.test(z.n) && +z.max > 0);
       return r ? { id: r.id, r, sobra: r.max - (+(ficha.res || {})[r.id] || 0) } : null;
     },
-    /* alcance em metros · gasta: nome do recurso usado · mais: marcas para quem aplica a reação */
-    oferece(alcance, texto, efeito, { nome = situacao.nome, gasta, mais } = {}) {
+    /* alcance em metros · gasta: nome do recurso usado, ou recurso: o id dele (item) · mais: marcas para quem aplica a reação */
+    oferece(alcance, texto, efeito, { nome = situacao.nome, gasta, recurso: idDoRecurso, mais } = {}) {
       if (situacao.distancia > alcance + 0.01 || situacao.oferecidas.has(nome)) return;
       situacao.oferecidas.add(nome);
-      const recurso = gasta ? situacao.recurso(gasta) : null;
+      const recurso = gasta ? situacao.recurso(gasta) : idDoRecurso ? { id: idDoRecurso, sobra: itemQueReage(ficha, 'critico').restam } : null;
       if (recurso && recurso.sobra < 1) return;
       situacao.opcoes.push({
         n: nome,

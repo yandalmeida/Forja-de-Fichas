@@ -65,5 +65,10 @@ classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vi
 - **Subclasse ou talento novo com magia sempre preparada: basta preencher `mag:{nível:[nomes]}`**, nunca só o texto. Lista que o jogador escolhe entre opções prontas: `terr`.
 - Magia escolhida pelo jogador (Maestria em Magia, Magias Assinatura, Descobertas Mágicas do Conhecimento, Domínio Arcano 17): uma linha em `MAGIAS_A_ESCOLHER`; botões em `mod/ficha/229`.
 - Maestria sai de graça no menu de conjurar e nas reações da mesa (`conjuraAVontade`); Assinatura usa `magia.usos` (descanso curto).
-- À mão: a magia extra "à escolha" dos talentos (Tocado pelas Fadas e parecidos) e as runas do Juramento da Lâmina de Ébano.
+- Talento com magia ou truque à escolha: uma linha em `MAGIAS_DO_TALENTO` (mesma forma de `MAGIAS_A_ESCOLHER`, com `escolas`, `ritual`, `nomes`, `uso`). As linhas aparecem no talento e na aba
+  Magias; o catálogo só mostra as que servem; a escolhida ganha o próprio uso grátis e o contador antigo do talento some (`recurso`).
+- Ficha de antes: magia posta pelo botão antigo do talento (marca com o nome dele) é reconhecida por `reconheceEscolhasAntigas`.
+- Truques dados por subclasse (Natureza, Arcano, Morte, Terra de 2014, Colégio da Lua) e pelos estilos de 2014 (Guerreiro Abençoado e Druídico) seguem a mesma tabela.
+- Runas da Lâmina de Ébano (Sangue, Gelo, Profana) são `terr`, como o terreno do druida: trocar a runa troca as magias.
+- À mão: Guerreiro Abençoado e Druídico em 2024, e o truque a mais do Taumaturgo (clérigo) e do Mago (druida): a ficha de 2024 não guarda essa escolha.
 - Teste: `testes/magias_sempre_preparadas.py`.

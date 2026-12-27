@@ -57,14 +57,14 @@ with sync_playwright() as p:
         E("abaDaFicha='carac';desenhaFicha()") if E("typeof abaDaFicha!=='undefined'") else None
         botao = E("talentosHTML(fichaAberta(),calcula(fichaAberta()))") if E("typeof talentosHTML==='function'") else ''
         ok(sis + ': o talento tem o botão de escolher magias', 'data-a="catmag"' in botao, botao[:200])
-        clica('catmag', l='mago', ab='int', tag='Iniciado em Magia (Mago)')
+        clica('catmag', l='mago', ab='int', tag=E("TALENTOS_E_ITENS.T.%s.n" % talento))
         texto = janela()
         ok(sis + ': a magia homebrew de mago aparece no Iniciado em Magia', 'Faísca do Yan' in texto, texto[:200])
         ok(sis + ': a que ficou sem classe marcada também', 'Bruma sem Dono' in texto)
         ok(sis + ': a de outra classe não, nem o poder de Star Wars', 'Canto do Yan' not in texto and 'Poder do Yan' not in texto)
         clica('cmadd', v='Faísca do Yan')
         magia = E("fichaAberta().magias[0]") or {}
-        ok(sis + ': escolher põe na ficha, ligada ao talento', magia.get('nome') == 'Faísca do Yan' and magia.get('ab') == 'int' and 'Iniciado' in magia.get('tag', ''), magia)
+        ok(sis + ': escolher põe na ficha, ligada ao talento', magia.get('nome') == 'Faísca do Yan' and magia.get('ab') == 'int' and str(magia.get('escolha')).startswith('tl.iniciado'), magia)
         E("fechaJanela()")
         ok(sis + ': a subclasse homebrew aparece', 'Escola do Yan' in E("opcoesDeSubclasse('guerreiro','',fichaAberta())"))
         ok(sis + ': talento, item, espécie e antecedente homebrew liberados', E(
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     ok('a magia criada na tela fica salva', E("!!MAGIAS_DND.porNome['raio do teste']"), janela()[-200:])
     E("abreFicha(Object.keys(fichas)[0])"); espera(600)
     pagina.evaluate("h=>{const d=document.createElement('div');d.id='zz';d.innerHTML=h;document.querySelector('#v-ficha').append(d)}", E("talentosHTML(fichaAberta(),calcula(fichaAberta()))"))
-    pagina.locator('#zz [data-a="catmag"]').click(); espera(600)
+    pagina.locator('#zz [data-a="catmag"][data-nv="1"]').click(); espera(600)
     primeira = pagina.locator('#cmres .card b').all_text_contents()
     ok('aparece ao tocar em Escolher magias, no alto do círculo dela', 'Raio do Teste' in primeira and primeira.index('Raio do Teste') < primeira.index('Mísseis Mágicos'), primeira[:12])
     pagina.screenshot(path=os.path.join(os.environ.get('SAIDA', '/tmp'), 'iniciado.png'))

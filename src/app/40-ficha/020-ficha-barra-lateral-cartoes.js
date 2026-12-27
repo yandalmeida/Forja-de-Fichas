@@ -550,7 +550,7 @@ function magiasDoCirculoHTML(ficha, contas, nv) {
               [
                 magiaDoLivro && magiaDoLivro.conc ? 'Concentração' : '',
                 magiaDoLivro && magiaDoLivro.rit ? 'Ritual' : '',
-                magia.tag === 'sempre' ? 'Sempre preparada' : magia.tag || '',
+                magia.tag === 'sempre' ? (nv ? 'Sempre preparada' : 'Fora do limite') : magia.tag || '',
                 contas.casters.length > 1 && magia.cls && CLASSES[magia.cls] ? CLASSES[magia.cls].n : '',
                 magiaDoLivro ? esc(magiaDoLivro.t) : magia.dano ? esc(magia.dano) : ''
               ]

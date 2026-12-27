@@ -431,7 +431,16 @@ async function semConcentracaoRola(dc, matador) {
     nat = vm === 1 ? Math.max(primeiro, segundo) : vm === -1 ? Math.min(primeiro, segundo) : primeiro,
     bonus = contas.sv.con + aura.v + vantagem.pen + extras.v,
     nome = ficha.conc;
-  const teste = { n: nat, tot: nat + bonus, b: bonus, cd: dc, modo: vm, outro: segundo == null ? null : primeiro === nat ? segundo : primeiro, tx: '' };
+  const teste = {
+    n: nat,
+    tot: nat + bonus,
+    b: bonus,
+    cd: dc,
+    modo: vm,
+    outro: segundo == null ? null : primeiro === nat ? segundo : primeiro,
+    tx: '',
+    concentracao: 1
+  };
   if (teste.tot < dc && regraLigada('rea'))
     await salvaguardaResgata(ficha, contas, meuTokenNaCena(), { dados: { at: 'con', nome: 'a perda da concentração' } }, teste);
   const total = teste.tot,
@@ -733,6 +742,10 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
     if (opcao.insp) ficha.insp = false;
     if (opcao.pressagio) pressagioGasta(ficha, opcao.pressagio);
     if (opcao.anel) tiraCargas(ficha, 'anel_evasao', 1); // 40-ficha/214
+    if (opcao.reacao && token) {
+      gravaEconomia(token, { re: 1 });
+      COMBATE.reac = true;
+    }
     salvaFicha(ficha);
     f = ficha;
     texto.push(opcao.n);

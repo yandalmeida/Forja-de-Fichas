@@ -5,23 +5,21 @@ function tiraMagia(ficha, indice) {
   const [magia] = ficha.magias.splice(indice, 1);
   if (magia && magia.auto && !magia.escolha) ficha.semSempre = [...new Set([...(ficha.semSempre || []), semMaiusculas(magia.nome)])];
 }
-function marcaEscolha(magia, regra) {
-  magia.escolha = regra.id;
-  if (regra.id === 'assinatura') magia.usos = { max: 1, u: 0, r: 'curto' };
-}
 function escolheDoCatalogo(doLivro) {
   const ficha = fichaAberta(),
     regra = escolhasDeMagia(ficha).find(r => r.id === catalogoDeMagias.esc);
   if (!regra) return;
-  const vagas = vagasDaEscolha(regra, doLivro.nv);
-  if (!vagas) return mostraAviso(`${regra.nome} não aceita magia de ${doLivro.nv}º círculo.`);
-  if (regra.id === 'descobertas' && doLivro.nv > maiorCirculo(ficha)) return mostraAviso(`Você ainda não alcança o ${doLivro.nv}º círculo.`);
-  if (escolhidasNaMagia(ficha, regra, doLivro.nv).length >= vagas) return mostraAviso('Você já escolheu todas. Toque numa escolhida para trocar.');
-  if (magiaPropria(ficha, doLivro.n)) return mostraAviso('Esta magia já está na sua lista.');
+  if (!regraAceita(ficha, regra, doLivro)) return mostraAviso(`${regra.nome}: esta magia não serve aqui.`);
+  if (escolhidasNaMagia(ficha, regra, doLivro.nv).length >= vagasDaEscolha(ficha, regra, doLivro.nv))
+    return mostraAviso('Você já escolheu todas. Toque numa escolhida para trocar.');
   mudaFicha(f => {
-    const magia = { nome: doLivro.n, nv: doLivro.nv, dano: '', prep: true, cls: regra.classe, ab: '', tag: 'sempre', auto: 'nova' };
+    // a que o jogador já tinha como preparada comum só ganha a marca
+    let magia = f.magias.find(m => semMaiusculas(m.nome) === semMaiusculas(doLivro.n) && !m.tag && !m.escolha);
+    if (!magia) {
+      magia = { nome: doLivro.n, nv: doLivro.nv, dano: '', prep: true, cls: regra.classe, ab: regra.ab || '', tag: 'sempre', auto: 'nova' };
+      f.magias.push(magia);
+    }
     marcaEscolha(magia, regra);
-    f.magias.push(magia);
   });
   desenhaCatalogoDeMagias();
 }
@@ -29,12 +27,12 @@ Object.assign(act, {
   /* toque numa magia do cartão: escolhe ou desfaz. Sem vaga, a escolha mais antiga dá lugar à nova */
   magescolhe(botao) {
     mudaFicha(f => {
-      const regra = MAGIAS_A_ESCOLHER.find(r => r.id === botao.dataset.k),
+      const regra = escolhasDeMagia(f).find(r => r.id === botao.dataset.k),
         magia = f.magias[+botao.dataset.v];
       if (!regra || !magia) return;
       if (magia.escolha === regra.id) return void desfazEscolha(magia); // poeMagiasSempre tira a marca (ou a magia, se veio do catálogo)
       const ocupadas = escolhidasNaMagia(f, regra, magia.nv);
-      if (ocupadas.length >= vagasDaEscolha(regra, magia.nv)) desfazEscolha(ocupadas[0]);
+      if (ocupadas.length >= vagasDaEscolha(f, regra, magia.nv)) desfazEscolha(ocupadas[0]);
       marcaEscolha(magia, regra);
     });
   }

@@ -371,4 +371,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,3% (igual) depois do Escudo de Repulsão automático.
 - 27/12: 91,3% (igual) depois das habilidades com janela e da Marca da Sentinela.
 - 27/12: 91,3% (igual) depois do alcance de quem está montado.
-- 27/12: 91,2% (era 91,3%) depois das magias sempre preparadas (40-ficha/161 e mod/ficha/229).
+- 27/12: 91,2% (era 91,3%) depois das magias sempre preparadas, das escolhas dos talentos e dos itens que reagem (40-ficha/161 e 214).
