@@ -1,7 +1,8 @@
 /* ================= CÁLCULOS AUTOMÁTICOS ================= */
 /* ---------- Armas, armaduras e escudos que o personagem possui ---------- */
-const EH_ESCUDO_ANTIGO = /^esc[123]$/,
-  EH_ARMADURA_ANTIGA = /^arm[123]$/;
+// Escudo +1 a +3 e Armadura +1 a +3: chave antiga (talentos.js) ou a do catálogo dos livros (m_arm1), que é a que a loja mostra
+const EH_ESCUDO_ANTIGO = /^(m_)?esc[123]$/,
+  EH_ARMADURA_ANTIGA = /^(m_)?arm[123]$/;
 const bonusDeDanoDe = a => (a.bdano !== undefined && a.bdano !== '' ? +a.bdano || 0 : +a.bonus || 0);
 const bonusDoEscudo = x => (x.base === undefined || x.base === '' ? 2 : +x.base || 0);
 const itemFunciona = x => !(x.sintReq && !x.sint);

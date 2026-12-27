@@ -517,6 +517,13 @@ const opcoesDeClasse = (ficha, sel, semPrest) =>
     const v = LIVROS_DND.ITM[k];
     TALENTOS_E_ITENS.I['m_' + k] = { ...v, cat: 'Mágico', pk: v.pk || 'dmg', fx: v.fx || null, cargas: v.cargas || 0 };
   }
+  // poção que já existe na lista de poções (Poção de Cura, p_cura): a loja mostra só essa (a cópia dos livros fica escondida)
+  const pocoes = new Set(
+    Object.values(TALENTOS_E_ITENS.I)
+      .filter(v => v.cat === 'Poção')
+      .map(v => v.n.toLowerCase())
+  );
+  for (const k in LIVROS_DND.ITM) if (pocoes.has(LIVROS_DND.ITM[k].n.toLowerCase())) TALENTOS_E_ITENS.I['m_' + k].oculto = 1;
 }
 const especieLiberada = (ficha, v) =>
   ehSw(ficha)

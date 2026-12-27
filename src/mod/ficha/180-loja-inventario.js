@@ -114,7 +114,11 @@ function ganhaItemDoCatalogo(ficha, chave, base) {
     // escudo mágico com algo a mais (Escudo do Dragão de Prata): vai para as defesas, com o bônus e o efeito (fx) valendo quando empunhado
     ganhaDefesa(ficha, { t: 'escudo', n: item.n, base: 2, bonus: +item.escudo || 0, kg: 3, fx: item.fx || null, obs: item.r || '', mk: chave, ...sintonia });
   } else if (item.arma !== undefined) ganhaArmaMagica(ficha, chave, item, base);
-  else adicionaItem(ficha, chave);
+  else {
+    adicionaItem(ficha, chave);
+    // armadura mágica de base escolhida na loja (Armadura de Adamante): o nome diz de qual armadura ela é feita
+    if (Array.isArray(item.arm) && base && ARMADURAS[base]) ficha.itens[ficha.itens.length - 1].n = `${item.n} (${ARMADURAS[base][0]})`;
+  }
 }
 /* põe na ficha uma linha do carrinho: l = { id, q: quantos, b: base da arma ou armadura mágica } */
 function levarDaLoja(ficha, l) {

@@ -2,8 +2,15 @@
    Cada chave é um item de window.LIVROS.ITM; os poderes daqui se somam aos que o item já tem, e as cargas só entram se o item não tiver.
    Formato dos poderes igual ao de itens_srd.js (ef 'magia', 'sv', 'cura'...). Entrega 1: itens que lançam magia; entrega 2: salvaguardas, curas e espaço de magia;
    entrega 3: esp (dano extra de arma: sempre, contra um tipo de criatura, crit), lido por especialDaArma (40-ficha/197);
-   entrega 4: fx somado ao do item (ic = imunidade a condição, lida por condicaoImunidadeFicha, 20-mesa/060). */
+   entrega 4: fx somado ao do item (ic = imunidade a condição, lida por condicaoImunidadeFicha, 20-mesa/060);
+   arm: a armadura comum de base (texto) ou as que podem ser a base (lista), para o preço da loja. */
 (() => {
+  const LEVES = ['acolchoada','couro','couro_batido'],
+    MEDIAS = ['gibao','camisao','brunea','peitoral','meia'],
+    PESADAS = ['aneis','malha','talas','placas'],
+    MEDIA_OU_PESADA = [...MEDIAS.slice(1), ...PESADAS], // média ou pesada, menos o gibão de peles
+    LEVE_OU_MEDIA = [...LEVES, ...MEDIAS],
+    QUALQUER_ARMADURA = [...LEVES, ...MEDIAS, ...PESADAS];
   const PODERES = {
   // entrega 1: itens que lançam magia
   anel_tres_desejos:{cargas:3,pw:[{id:'pi_anel_tres_desejos0',n:'Desejo',ac:'ac',ef:'magia',cg:1,mg:{nv:9}}]},
@@ -22,12 +29,12 @@
   tc_ramo_sinos:{cargas:3,pw:[{id:'pi_tc_ramo_sinos0',n:'Proteção contra o Bem e o Mal',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
   tc_lira:{pw:[{id:'pi_tc_lira0',n:'Consertar',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_tc_lira1',n:'Fabricar',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}},{id:'pi_tc_lira2',n:'Mover Terra',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:6}},{id:'pi_tc_lira3',n:'Invocar Constructo',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
   tc_tat_mascara:{pw:[{id:'pi_tc_tat_mascara0',n:'Disfarçar-se',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}}]},
-  bm_armadura_caidos:{pw:[{id:'pi_bm_armadura_caidos0',n:'Falar com os Mortos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}},{id:'pi_bm_armadura_caidos1',n:'Animar Mortos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
-  bm_armadura_feerica:{cargas:3,pw:[{id:'pi_bm_armadura_feerica0',n:'Enfeitiçar Pessoa',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
-  bm_armadura_sombria:{cargas:3,pw:[{id:'pi_bm_armadura_sombria0',n:'Acalmar Emoções',ac:'ac',ef:'magia',cg:1,mg:{nv:2}}]},
+  bm_armadura_caidos:{arm:QUALQUER_ARMADURA,pw:[{id:'pi_bm_armadura_caidos0',n:'Falar com os Mortos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}},{id:'pi_bm_armadura_caidos1',n:'Animar Mortos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
+  bm_armadura_feerica:{arm:LEVE_OU_MEDIA,cargas:3,pw:[{id:'pi_bm_armadura_feerica0',n:'Enfeitiçar Pessoa',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
+  bm_armadura_sombria:{arm:QUALQUER_ARMADURA,cargas:3,pw:[{id:'pi_bm_armadura_sombria0',n:'Acalmar Emoções',ac:'ac',ef:'magia',cg:1,mg:{nv:2}}]},
   bm_arma_trono:{cargas:5,pw:[{id:'pi_bm_arma_trono0',n:'Comando',ac:'ac',ef:'magia',cg:1,mg:{nv:1}},{id:'pi_bm_arma_trono1',n:'Imobilizar Pessoa',ac:'ac',ef:'magia',cg:2,mg:{nv:2}}]},
   eg_oculos_leitura:{fx:{skv:{arca:1}},pw:[{id:'pi_eg_oculos_leitura0',n:'Identificar',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}}]},
-  eg_couro_guardiao:{pw:[{id:'pi_eg_couro_guardiao0',n:'Falar com Animais',ac:'ac',ef:'magia',mg:{nv:1}}]},
+  eg_couro_guardiao:{arm:'couro_batido',pw:[{id:'pi_eg_couro_guardiao0',n:'Falar com Animais',ac:'ac',ef:'magia',mg:{nv:1}}]},
   eg_agulha_reparo:{pw:[{id:'pi_eg_agulha_reparo0',n:'Consertar',ac:'ac',ef:'magia',mg:{nv:0}}]},
   eg_cajado_dunamancia:{cargas:10,pw:[{id:'pi_eg_cajado_dunamancia0',n:'Lentidão',ac:'ac',ef:'magia',cg:3,mg:{nv:3}},{id:'pi_eg_cajado_dunamancia1',n:'Velocidade',ac:'ac',ef:'magia',cg:3,mg:{nv:3}}]},
   eb_verme_orelha:{pw:[{id:'pi_eb_verme_orelha0',n:'Compreender Idiomas',ac:'ac',ef:'magia',mg:{nv:1}},{id:'pi_eb_verme_orelha1',n:'Detectar Pensamentos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
@@ -142,7 +149,7 @@
   bg_manoplas_serpe:{esp:{contra:[{d:'1d6',q:'Dragão'}]}},
   // entrega 4: efeitos passivos (fx): vantagem em perícia, voo, visão no escuro, atributo fixo, imunidade a condição (ic)
   tc_tat_sombra:{fx:{skv:{furt:1},sent:'Visão no escuro 18 m'}},
-  bg_armadura_zefiro:{fx:{skv:{acro:1}}},
+  bg_armadura_zefiro:{arm:QUALQUER_ARMADURA,fx:{skv:{acro:1}}},
   ai_engrenagem:{fx:{skv:{inti:1}}},
   oa_piwafwi:{fx:{skv:{furt:1}}},
   ck_elmo_atento:{fx:{skv:{perc:1}}},
@@ -156,7 +163,7 @@
   eb_coroa_beholder:{fx:{sent:'Visão no escuro 36 m'}},
   ai_laco:{fx:{sent:'Visão no escuro 18 m'}},
   gs_elmo_submerso:{fx:{nado:9,sent:'Visão no escuro 18 m'}},
-  lk_armadura_motorizada:{fx:{ca:3,set:{for:18}}},
+  lk_armadura_motorizada:{arm:'placas',fx:{ca:3,set:{for:18}}},
   ca_amuleto_aparencia:{fx:{ic:['amedrontado','envenenado']}},
   eb_lodo_kyrzin:{fx:{ic:['envenenado']}},
   ic_aro_coragem_maior:{fx:{ic:['amedrontado']}},
@@ -174,6 +181,53 @@
   tc_cronica:{pw:[{id:'pi_tc_cronica0',n:'Mão Mágica',ac:'ac',ef:'magia',mg:{nv:0}}]},
   lk_lamina_polimorfia:{pw:[{id:'pi_lk_lamina_polimorfia0',n:'Polimorfia no 20',ac:'ac',ef:'sv',sv:{at:'sab',cd:15,n:600}}]},
   lk_lamina_medusa:{pw:[{id:'pi_lk_lamina_medusa0',n:'Petrificar no 20',ac:'ac',ef:'sv',sv:{at:'con',cd:15,cond:['petrificado']}}]},
+  // preço: a armadura comum de que a mágica é feita
+  /* armaduras mágicas feitas de uma armadura comum: arm = a base fixa, ou a lista das que podem ser a base (o jogador escolhe na loja).
+     A loja soma o preço da base ao da raridade (precoDaBaseDoItem, 40-ficha/180) */
+  arm_invuln:{arm:'placas'},
+  arm_vulner:{arm:'placas'},
+  arm_demonio:{arm:'placas'},
+  arm_escamas:{arm:'brunea'},
+  arm_ana:{arm:'placas'},
+  arm_elfica:{arm:'camisao'},
+  arm_disfarce:{arm:'couro_batido'},
+  arm_eterea:{arm:'placas'},
+  dm_couro_glamour:{arm:'couro_batido'},
+  dm_cota_efreeti:{arm:'malha'},
+  bm_peitoral_equilibrio:{arm:'peitoral'},
+  bm_armadura_vazio:{arm:'couro_batido'},
+  bm_armadura_engrenagens:{arm:'placas'},
+  bm_armadura_irmandade:{arm:'placas'},
+  bg_peitoral_pedra:{arm:'peitoral'},
+  ca_placas_infernais:{arm:'placas'},
+  mm_camisa_vanrak:{arm:'camisao'},
+  av_placas_obsidiana:{arm:'placas'},
+  mn_armadura_drow1:{arm:'camisao'},
+  mn_armadura_drow2:{arm:'camisao'},
+  mn_armadura_drow3:{arm:'camisao'},
+  ta_armadura_escorpiao:{arm:'placas'},
+  ck_escamas_serpente:{arm:'brunea'},
+  lk_armadura_heward:{arm:'couro'},
+  lk_armadura_golem:{arm:'couro'},
+  lm_guarda_dragao:{arm:'peitoral'},
+  arm_adamante:{arm:MEDIA_OU_PESADA},
+  arm_mithral:{arm:MEDIA_OU_PESADA},
+  x_armadura_brilho:{arm:MEDIA_OU_PESADA},
+  gr_armadura_mizzium:{arm:MEDIA_OU_PESADA},
+  vg_carapaca:{arm:PESADAS},
+  arm_resist:{arm:QUALQUER_ARMADURA},
+  dm_armadura_encantada:{arm:QUALQUER_ARMADURA},
+  dm_armadura_descartavel:{arm:QUALQUER_ARMADURA},
+  dm_armadura_fumegante:{arm:QUALQUER_ARMADURA},
+  dm_armadura_marinheiro:{arm:QUALQUER_ARMADURA},
+  bm_armadura_antimagia:{arm:QUALQUER_ARMADURA},
+  bm_armadura_esporos:{arm:QUALQUER_ARMADURA},
+  bm_armadura_leveza:{arm:QUALQUER_ARMADURA},
+  eg_armadura_ultima:{arm:QUALQUER_ARMADURA},
+  bg_armadura_salvaguarda:{arm:QUALQUER_ARMADURA},
+  au_armadura_energia:{arm:QUALQUER_ARMADURA},
+  au_armadura_tramontana:{arm:QUALQUER_ARMADURA},
+  cn_armadura_ruidio:{arm:QUALQUER_ARMADURA},
   };
   for (const chave in PODERES) {
     const item = window.LIVROS.ITM[chave];
@@ -181,6 +235,7 @@
     const novo = PODERES[chave];
     if (novo.cargas && !item.cargas) item.cargas = novo.cargas;
     if (novo.esp) item.esp = novo.esp;
+    if (novo.arm) item.arm = novo.arm;
     if (novo.fx) item.fx = { ...(item.fx || {}), ...novo.fx };
     if (novo.pw) item.pw = (item.pw || []).concat(novo.pw);
   }

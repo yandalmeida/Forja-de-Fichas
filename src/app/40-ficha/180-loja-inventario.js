@@ -148,6 +148,7 @@ function categoriaNaLoja(d, k) {
 function poeItensNaLoja(lista) {
   Object.entries(TALENTOS_E_ITENS.I).forEach(([chave, doCatalogo]) => {
     if (!doCatalogo || !doCatalogo.n || ehPacoteSw(doCatalogo.pk)) return; // itens do SW5e só na loja das fichas de SW5e
+    if (doCatalogo.oculto) return; // cópia antiga de um item que o catálogo dos livros também tem (10-nucleo/020): a loja mostra uma só
     const cat = categoriaNaLoja(doCatalogo, chave),
       nb = EH_ARMADURA_ANTIGA.test(chave) || EH_ESCUDO_ANTIGO.test(chave) ? +String(chave).slice(-1) : +doCatalogo.arma || 0,
       rar =
@@ -159,8 +160,16 @@ function poeItensNaLoja(lista) {
       meia = doCatalogo.uso || (doCatalogo.cargas && !doCatalogo.fx);
     let pr = PRECO_EQUIPAMENTO[chave];
     if (pr == null && doCatalogo.preco != null) pr = +doCatalogo.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
-    if (pr == null) pr = rar ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
-    const base = EH_ARMADURA_ANTIGA.test(chave) ? 'a' : doCatalogo.arma !== undefined && !doCatalogo.fixa ? 'w' : EH_ESCUDO_ANTIGO.test(chave) ? '' : '';
+    if (pr == null)
+      pr = rar
+        ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) + precoDaBaseDoItem(chave, doCatalogo)
+        : cat === 'alquimia'
+          ? 25
+          : cat === 'homebrew'
+            ? 0
+            : 1;
+    const opcoes = armadurasDeBase(doCatalogo);
+    const base = EH_ARMADURA_ANTIGA.test(chave) || opcoes ? 'a' : doCatalogo.arma !== undefined && !doCatalogo.fixa ? 'w' : '';
     lista.push({
       id: 'i' + chave,
       kind: 'i',
@@ -184,10 +193,23 @@ function poeItensNaLoja(lista) {
       kg: +doCatalogo.kg || 0,
       r: doCatalogo.r || '',
       en: nomeEmIngles('item', chave),
-      base
+      base,
+      ...(opcoes ? { opcoes } : {})
     });
   });
 }
+/* item mágico feito de um item comum custa a raridade mais o item comum (Armadura de Adamante de placas = 400 + 1.500).
+   Aqui entra a base fixa: armadura (doCatalogo.arm em texto), arma (fixa.base) ou escudo. A base que o jogador escolhe na cesta
+   (Arma +1, Armadura +1, armaduras com arm em lista) é somada lá, quando ele escolhe */
+const PRECO_DO_ESCUDO = 10;
+function precoDaBaseDoItem(chave, doCatalogo) {
+  if (typeof doCatalogo.arm === 'string') return PRECO_ARMADURAS[doCatalogo.arm] || 0;
+  if (doCatalogo.fixa && doCatalogo.fixa.base) return PRECO_ARMAS[doCatalogo.fixa.base] || 0;
+  if (doCatalogo.escudo !== undefined || EH_ESCUDO_ANTIGO.test(chave)) return PRECO_DO_ESCUDO;
+  return 0;
+}
+/* as armaduras que podem ser a base, para a cesta oferecer só essas (doCatalogo.arm em lista) */
+const armadurasDeBase = doCatalogo => (Array.isArray(doCatalogo.arm) ? doCatalogo.arm : null);
 function poeArmadurasNaLoja(lista) {
   armaduraDoModo(fichaAberta())
     .filter(([k]) => k !== 'nenhuma')
@@ -342,7 +364,7 @@ function cestaHTML(ficha) {
                 : linha.base === 'a'
                   ? `<select data-ljbase="${i}" aria-label="Armadura base">` +
                     armaduraDoModo(fichaAberta())
-                      .filter(([q]) => q !== 'nenhuma')
+                      .filter(([q]) => q !== 'nenhuma' && (!linha.opcoes || linha.opcoes.includes(q)))
                       .map(([q, v]) => `<option value="${q}"${linha.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
                       .join('') +
                     `</select>`

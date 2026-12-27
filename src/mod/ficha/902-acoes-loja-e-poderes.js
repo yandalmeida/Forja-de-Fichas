@@ -23,14 +23,16 @@ Object.assign(act, {
     const L = LOJA.cesta.find(l => l.id === produto.id && !produto.base);
     if (L) L.q++;
     else {
-      const bw = produto.base === 'w' ? 17 : produto.base === 'a' ? 'malha' : null;
+      const armaduraInicial = produto.opcoes ? (produto.opcoes.includes('malha') ? 'malha' : produto.opcoes[0]) : 'malha';
+      const bw = produto.base === 'w' ? 17 : produto.base === 'a' ? armaduraInicial : null;
       LOJA.cesta.push({
         id: produto.id,
         n: produto.n,
         q: 1,
         base: produto.base || '',
         b: bw,
-        pr: produto.pr + (produto.base === 'w' ? PRECO_ARMAS[ARMAS_DND[17][0]] || 0 : produto.base === 'a' ? PRECO_ARMADURAS.malha || 0 : 0)
+        ...(produto.opcoes ? { opcoes: produto.opcoes } : {}),
+        pr: produto.pr + (produto.base === 'w' ? PRECO_ARMAS[ARMAS_DND[17][0]] || 0 : produto.base === 'a' ? PRECO_ARMADURAS[armaduraInicial] || 0 : 0)
       });
     }
     desenhaCesta();

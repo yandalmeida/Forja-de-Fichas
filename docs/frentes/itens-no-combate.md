@@ -30,3 +30,11 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 ## Falta
 - Efeitos de escolha, de reputação ou com várias opções seguem em texto (Runa Prismática, Arco Juramentado, máscaras com resistência lendária).
 - Magias que não estão no catálogo ficam só no texto (ex.: Espírito da Morte do Elmo da Caveira).
+
+## Preço de item mágico feito de item comum (27/12, conta 1)
+- Regra: raridade + o item comum (Armadura de Adamante de placas = 400 + 1.500). `precoDaBaseDoItem` (40-ficha/180) soma a base fixa: armadura
+  (`arm` em texto), arma (`fixa.base`) ou escudo (10). Base escolhida na cesta (Arma +1, Armadura +1, armaduras com `arm` em lista) soma lá;
+  a lista da cesta só oferece as permitidas (`opcoes`). O `arm` de 51 armaduras está em `poderes_dos_itens.js`.
+- Achados junto: 27 itens apareciam duas vezes na loja (a cópia antiga marcada `oculto` não era escondida) e as Poções de Cura também; a
+  Armadura +1 e o Escudo +1 da loja (chave `m_arm1`) não pediam a armadura de base nem viravam defesa (`EH_ARMADURA_ANTIGA` aceita `m_`).
+- Teste: `testes/loja_preco_da_base.py`.
