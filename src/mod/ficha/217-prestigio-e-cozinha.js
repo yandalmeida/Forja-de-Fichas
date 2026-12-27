@@ -43,7 +43,7 @@ const PETISCOS_NA_MESA = {
   'Mingau Encorpado': aliadoGanha(10, { cm: 17 }),
   'Chá de Camomila': { quem: 'inimigo', faz: prato => porMin(prato, 1, { dm: '-1d6' }) },
   'Folhas de Cânhamo': inimigoTesta(({ eu }) => ({ at: 'sab', cond: [], ef: { ...porUmMinuto(eu), nt: 'indiferente a todos; termina com dano' } })),
-  'Cerveja Forte': aliadoGanha(1, { res: FISICOS, nt: 'só contra armas não mágicas' }),
+  'Cerveja Forte': aliadoGanha(1, { res: FISICOS + ' não mágico' }),
   'Língua de Hidra': aliadoGanha(1, ({ expr }) => ({ per: { e: expr, tp: 'temp', q: 'ini' }, nt: 'segunda cabeça: reação extra para oportunidade' })),
   'Torta Elemental': aliadoGanha(1, ({ alvo }) => ({ res: 'ácido, elétrico, fogo, trovejante, veneno', vv: (infoDoToken(alvo).c || {}).desl || 9 })),
   'Cauda de Dragão Cozida': aliadoGanha(1, { ca: 1, nt: 'cauda de fogo: rugido (SAB) ou ataque +8, 4d8 de fogo' }),

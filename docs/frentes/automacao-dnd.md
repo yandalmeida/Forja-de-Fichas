@@ -495,3 +495,6 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - Novo: montado, a lança conta como arma de uma mão (`lancaComUmaMao`/`fichaEstaMontada`, 20-mesa/020): o estilo Duelo soma, o de Armas Grandes
   não (`contaDoAtaque`, 10-nucleo/080; `minimoDaArma`, 40-ficha/065). Na 2014, atacar alguém a até 1,5 m tem desvantagem (`lancaDeMontariaColada`,
   mod/mesa/080; o alcance da arma agora leva `base`). Teste: `testes/lanca_de_montaria.py`.
+- **Efeitos novos (conta 2, 27/12):** `sbo` (sem ações bônus), `tkn` ('int sab': desvantagem só nos testes), `uds` (sai depois da próxima salvaguarda, `gastaNaSalvaguarda`),
+  `hxq` (dano extra de qualquer ataque que acerte), `dve` (visão no escuro em metros), `fere`/`zera` (dano ao pôr o efeito). `res`, `imu` e `vul` de um efeito aceitam
+  "não mágico" e "dano de magias" (`defesaLista`, mod/ficha/120).

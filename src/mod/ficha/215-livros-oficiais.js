@@ -628,7 +628,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
       const { eu, escolha, recurso } = situacao;
       const alvo = umInimigoPerto(eu, 36);
       fereUm(situacao, recurso.roll, 'psíquico', 'Golpe Desesperador');
-      if (escolha === 'pavor') pedeCondicoes([alvo.id], [], 'Pavor', { ...ateMeuProximoTurno(eu), sm: -1, nt: 'só na próxima salvaguarda' });
+      if (escolha === 'pavor') pedeCondicoes([alvo.id], [], 'Pavor', { ...ateMeuProximoTurno(eu), sm: -1, uds: 1 });
       if (escolha === 'abandonado')
         testeDe(situacao, [alvo], 'sab', {
           at: 'int',

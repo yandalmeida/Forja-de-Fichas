@@ -564,7 +564,8 @@ const PASSOS_DOS_LIVROS = {
   exaltado: {
     eco: 'ac',
     mesa: true,
-    faz: ({ eu }) => pedeCondicoes([eu.id], [], CAMPEAO_EXALTADO, { src: eu.id, res: 'concussão, cortante e perfurante', n: 600, q: 'ini', anc: 'src' })
+    faz: ({ eu }) =>
+      pedeCondicoes([eu.id], [], CAMPEAO_EXALTADO, { src: eu.id, res: 'concussão, cortante e perfurante não mágico', n: 600, q: 'ini', anc: 'src' })
   },
   abjuracao: {
     eco: 'ac',

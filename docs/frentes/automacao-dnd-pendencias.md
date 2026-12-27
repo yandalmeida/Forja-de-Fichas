@@ -400,15 +400,11 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
 
 - ✅ **Bárbaro (6)**, 27/12. À mão: cura mágica pela metade e desligar item mágico (Desistente), truque da Magia Instintiva, tamanho Grande do urso no 11º, ficar no
   espaço do aliado e protegê-lo da área (Defensor da Tribo), o círculo a mais da Cicatriz.
+- ✅ **Bardo (6)**, 27/12, em `40-ficha/231` e `mod/ficha/231` (`testes/novos_arquetipos_bardo.py`). À mão: levar os aliados na Ária, a imunidade de 24 h e o fim do riso
+  ao sofrer dano (Faça-os Rir), o d6 do último azar da Roda, a troca de perícia repetida (Proficiência Adicional).
 
 **Novos Arquétipos (homebrew)**
 
-- Bardo, Colégio da Busca da Canção: Canções de Desbravador (3º), Refrão de Desbravador (6º), Combinar Canções (14º)
-- Bardo, Colégio da Comédia: Satirizar (3º), Faça-os Rir (6º), A Piada Mortal (14º)
-- Bardo, Colégio da Fortuna: Manipular a Sorte (6º), Roda do Infortúnio (14º)
-- Bardo, Colégio da Quietude: Inspiração Subconsciente (3º), Magia Imperceptível (6º)
-- Bardo, Colégio do Pavor: Melodia Lamuriante (3º), Canção Assustadora (6º), Música Mística Atormentadora (14º)
-- Bardo, Colégio do Virtuosismo: Personalidade Forte (3º), Acorde Distrativo (6º), Música de Revelação (14º)
 - Bruxo, Patrono: A Morte: Cria da Não-Vida (3º), Dança da Morte (14º)
 - Bruxo, Patrono: O Arcanjo Vingador: Servo dos Anjos (3º), Virtudes Celestiais (10º)
 - Bruxo, Patrono: O Espírito Heroico: Retaliação Resoluta (3º), Salvaguarda Heroica (10º), Avatar Espiritual (14º)

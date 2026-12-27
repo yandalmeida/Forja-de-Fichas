@@ -17,7 +17,7 @@ const POCOES_COM_EFEITO = {
     txt: 'encolhe: −1d4 no dano com armas e desvantagem em Força'
   },
   p_gasosa: {
-    mesa: { vv: 3, res: 'concussão, cortante, perfurante', nt: 'forma de névoa: não pode atacar nem conjurar' },
+    mesa: { vv: 3, res: 'concussão, cortante, perfurante não mágico', nt: 'forma de névoa: não pode atacar nem conjurar' },
     rodadas: 600,
     txt: 'vira névoa por 1 hora: voo de 3 m e resistência a dano não mágico'
   },

@@ -2,9 +2,9 @@
    Botões e contas em 40-ficha/211; o mecanismo (usaAcaoDoLivro e PASSOS_DOS_LIVROS), em mod/ficha/208. */
 
 /* ataque mágico feito por um botão: rola contra a CA do alvo e aplica o dano se acertar */
-function ataqueDoBotao({ eu, contas }, alvo, { nome, atributo, dano, tipo }) {
+function ataqueDoBotao({ eu, contas }, alvo, { nome, atributo, dano, tipo, bonus = 0 }) {
   const natural = sorteiaFace(20);
-  const total = natural + contas.pb + contas.m[atributo];
+  const total = natural + contas.pb + contas.m[atributo] + bonus;
   const { ca } = infoDoToken(alvo);
   const acertou = natural === 20 || (natural !== 1 && (ca == null || total >= ca));
   const rolagem = acertou ? rolaExpressao(dano, natural === 20) : null;
@@ -129,8 +129,7 @@ function soltaEspiralDaMorte({ eu, ficha, contas, escolha }) {
 }
 function usaPoderRunico({ eu, escolha }) {
   const alvo = umInimigoPerto(eu, 18);
-  if (escolha === 'profana')
-    return pedeCondicoes([alvo.id], [], 'Runa Profana', { ...porUmMinuto(eu), ds: '-1d6', nt: 'na próxima salvaguarda; tire depois dela' });
+  if (escolha === 'profana') return pedeCondicoes([alvo.id], [], 'Runa Profana', { ...porUmMinuto(eu), ds: '-1d6', uds: 1 });
   const atingidos = [...MAPA.toks.values()].filter(token => opostos(token, eu) && estaDePe(token) && metrosEntre(alvo, token) <= 3.1);
   const { total } = rolaExpressao('2d6');
   atingidos.forEach(token => aplicaDanoDe(eu.id, token.id, total, 'frio', 'Runa do Gelo'));

@@ -174,7 +174,7 @@ function palavrasPerturbadoras() {
   if (!alvo || metrosEntre(eu, alvo) > 18.01) return mostraAviso('Palavras Perturbadoras: marque (🎯) alguém a até 18 m.');
   comAcaoDaMesa('bo', () => {
     gastaRecurso('insp');
-    pedeCondicoes([alvo.id], [], 'Palavras Perturbadoras', { src: eu.id, ds: '-' + dado, n: 1, q: 'ini', anc: 'src' });
+    pedeCondicoes([alvo.id], [], 'Palavras Perturbadoras', { src: eu.id, ds: '-' + dado, uds: 1, n: 1, q: 'ini', anc: 'src' });
     avisaNaMesa('✨ Palavras Perturbadoras: ' + esc(nomeVisto(alvo)) + ' subtrai ' + dado + ' da próxima salvaguarda.');
   });
 }

@@ -63,7 +63,7 @@ function vantagemNoTeste(token, tipo, at) {
     if (tipo === 'chk' && at)
       efeitosDoToken(token).forEach(e => {
         if (e.tp === at || e.tk === at) conta.v.push(e.n); // tk: só nos testes (Aprimorar Atributo)
-        if (e.tn === at) conta.d.push(e.n);
+        if (e.tn === at || String(e.tkn || '').includes(at)) conta.d.push(e.n); // tkn: atributos com desvantagem só nos testes
       });
     if (tipo === 'ini' && !r14) {
       if (condicoes.includes('invisivel')) conta.v.push('Invisível');

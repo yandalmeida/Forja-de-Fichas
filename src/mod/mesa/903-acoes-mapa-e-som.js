@@ -665,6 +665,7 @@ Object.assign(act, {
       natural = sorteiaFace(20);
       hl = 'Sorte de halfling: o 1 virou ' + natural;
     }
+    gastaNaSalvaguarda(token);
     let tot = natural + bonus,
       ok = !vantagem.falha && tot >= objeto.dados.cd,
       rsg = '';

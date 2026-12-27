@@ -565,6 +565,10 @@ function efeitoDetalhe(efeito) {
   if (efeito.vel) partes.push('deslocamento ×' + String(efeito.vel).replace('.', ','));
   if (efeito.vel0) partes.push('deslocamento 0');
   if (efeito.sr) partes.push('sem reações');
+  if (efeito.sbo) partes.push('sem ações bônus');
+  if (efeito.uds) partes.push('só na próxima salvaguarda');
+  if (efeito.hxq) partes.push('+' + efeito.hxq + ' de dano em cada ataque que o acerta');
+  if (efeito.tkn) partes.push('desvantagem em testes de ' + efeito.tkn.toUpperCase().split(' ').join(', '));
   if (efeito.scura) partes.push('não recupera PV');
   if (efeito.due) partes.push('desvantagem para atacar outros' + (efeito.src ? ' que não ' + nomeVisto(MAPA.toks.get(efeito.src)) : ''));
   if (efeito.san) partes.push('quem atacar faz ' + SIGLA_DO_ATRIBUTO[efeito.sanA || 'sab'] + (efeito.san > 1 ? ' CD ' + efeito.san : ''));
@@ -648,6 +652,10 @@ function efeitoMonta(token, conds, de, molde) {
     'vul',
     'vx',
     'sr',
+    'sbo', // sem ações bônus
+    'uds', // sai depois da próxima salvaguarda (gastaNaSalvaguarda)
+    'tkn', // atributos com desvantagem nos testes
+    'hxq', // dano extra de qualquer ataque que acerte
     'scura',
     'bi',
     'gm',
@@ -704,7 +712,22 @@ function efeitoDanoMuda(pendente) {
     partes().push([hx.hx, 'necrótico']);
     nome.push(hx.n + ' +' + hx.hx);
   }
+  const extraDeTodos = efeitosDoToken(MAPA.toks.get(pendente.alvos[0])).find(e => e.hxq); // Roda do Infortúnio: qualquer atacante
+  if (extraDeTodos && pendente.alvos.length === 1) {
+    const [primeira] = partes();
+    partes().push([extraDeTodos.hxq, primeira[1]]);
+    nome.push(extraDeTodos.n + ' +' + extraDeTodos.hxq);
+  }
   if (nome.length) pendente.label += ' · ' + nome.join(' · ');
+}
+/* efeitos que valem só na próxima salvaguarda (uds) saem depois que ela é rolada */
+function gastaNaSalvaguarda(token) {
+  const usados = efeitosDoToken(token).filter(efeito => efeito.uds);
+  if (!usados.length) return;
+  tiraEfeito(
+    token.id,
+    usados.map(efeito => efeito.id)
+  );
 }
 /* palavras de poder: quem controla o alvo confere os PV e aplica o efeito certo */
 function resolvePericiaPassiva(token, de, molde) {
@@ -768,6 +791,15 @@ function poeEfeito(token, conds, de, molde) {
   const { rot = ' (começo)', ...outro } = molde.mais;
   return [...postas, ...poeEfeito(MAPA.toks.get(token.id) || token, outro.cond || [], de + rot, outro)];
 }
+/* fere: { e, tp } rola o dano na hora; zera: tira todos os PV (A Piada Mortal, mod/ficha/231) */
+function fereAoPor(token, de, { src, fere, zera }) {
+  const { pv, temp } = infoDoToken(token);
+  const rolagem = fere ? rolaExpressao(fere.e) : null;
+  const total = rolagem ? rolagem.total : (pv ? pv[0] : 0) + (+temp || 0);
+  if (!total) return;
+  avisaNaMesa('🎭 ' + de + ': ' + esc(nomeVisto(token)) + (zera ? ' cai a 0 PV.' : ' sofre ' + total + ' de ' + fere.tp + ' (' + rolagem.det + ').'));
+  aplicaDanoDe(src, token.id, total, fere ? fere.tp : '', de, false, true);
+}
 function poeUmEfeito(token, conds, de, molde) {
   if (molde && molde.eng) soltaAgarrao(token); // mod/mesa/162
   if (molde && molde.exa) {
@@ -780,6 +812,10 @@ function poeUmEfeito(token, conds, de, molde) {
   }
   if (molde && molde.ash) {
     ashlaNoToken(token, +molde.ash); // SW5e (mod/ficha/225)
+    return [];
+  }
+  if (molde && (molde.fere || molde.zera)) {
+    fereAoPor(token, de, molde);
     return [];
   }
   if (molde && molde.seg) {

@@ -548,7 +548,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     faz({ eu, escolha }) {
       const duracao = ateMeuProximoTurno(eu, true);
       if (escolha === 'ataque') return pedeCondicoes([eu.id], [], 'Golpe Perspicaz', { ...duracao, da: '+1d6', uma: 1 });
-      pedeCondicoes([umInimigoPerto(eu, 9).id], [], 'Golpe Perspicaz', { ...duracao, ds: '-1d6', nt: 'só na próxima, contra uma magia sua' });
+      pedeCondicoes([umInimigoPerto(eu, 9).id], [], 'Golpe Perspicaz', { ...duracao, ds: '-1d6', uds: 1, nt: 'contra uma magia sua' });
     }
   },
   /* Druida */

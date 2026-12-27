@@ -21,6 +21,9 @@ const efeitoTemNumero = efeito =>
       efeito.vo ||
       efeito.dve ||
       efeito.loc ||
+      efeito.sbo ||
+      efeito.tkn ||
+      efeito.hxq ||
       efeito.crt ||
       efeito.semres ||
       efeito.nt ||
@@ -103,11 +106,11 @@ const EFEITO_MAGIA = {
   pirotecnia: { cond: ['cego'], dur: ATE_O_TURNO_DE_QUEM_FEZ },
   laço: { cond: ['contido'], rep: 1 },
   'esfera aquática': { cond: ['contido'], rep: 1 },
-  'pele de pedra': { cond: [], quando: 'sempre', eu: 1, res: 'físico' },
+  'pele de pedra': { cond: [], quando: 'sempre', eu: 1, res: 'físico', v14: { res: 'físico não mágico' } },
   'proteção contra energia': { cond: [], quando: 'sempre', eu: 1, res: '?' },
   'proteção contra veneno': { cond: [], quando: 'sempre', eu: 1, res: 'veneno' },
-  'forma gasosa': { cond: [], quando: 'sempre', eu: 1, res: 'físico' },
-  'investidura de pedra': { cond: [], quando: 'sempre', eu: 1, res: 'físico' },
+  'forma gasosa': { cond: [], quando: 'sempre', eu: 1, res: 'físico', v14: { res: 'físico não mágico' } },
+  'investidura de pedra': { cond: [], quando: 'sempre', eu: 1, res: 'físico não mágico' },
   'investidura de gelo': { cond: [], quando: 'sempre', eu: 1, imu: 'frio' },
   'investidura de chamas': { cond: [], quando: 'sempre', eu: 1, imu: 'fogo' },
   invulnerabilidade: { cond: [], quando: 'sempre', eu: 1, imu: 'todos' },
@@ -156,7 +159,7 @@ const EFEITO_MAGIA = {
   'raio de gelo': { cond: [], quando: 'acerto', vp: -3, dur: { n: 1, q: 'ini', anc: 'src' } },
   'toque arrepiante': { cond: [], quando: 'acerto', scura: 1, dur: ATE_O_TURNO_DE_QUEM_FEZ, v14: { dur: { n: 1, q: 'ini', anc: 'src' } } },
   'chicote de espinhos': { cond: [], quando: 'acerto', emp: 1, mt: -3 },
-  'lasca mental': { cond: [], ds: '-1d4', dur: ATE_O_TURNO_DE_QUEM_FEZ },
+  'lasca mental': { cond: [], ds: '-1d4', uds: 1, dur: ATE_O_TURNO_DE_QUEM_FEZ },
   'raio guiador': { cond: [], ac: 1, uma: 1, quando: 'acerto', dur: ATE_O_TURNO_DE_QUEM_FEZ },
   'flecha ácida': { cond: [], per: { q: 'fim', e: '2d4', tp: 'ácido' }, quando: 'acerto', dur: ATE_O_TURNO_DO_ALVO },
   invisibilidade: { cond: ['invisivel'], quando: 'sempre', eu: 1, atk: 2 },
@@ -341,6 +344,7 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'vul',
     'emp', // empurrão: quem falhar é movido mt metros para longe (empurra)
     'mt',
+    'uds', // só na próxima salvaguarda
     'sr', // sem reações (Toque Chocante, Braços de Hadar)
     'scura',
     'vel0',

@@ -4,7 +4,14 @@ const defesaLista = (tx, tipo, n) =>
   String(tx || '')
     .split(/[;.]/)
     .filter(x => x.trim() && !/empunhad/i.test(x))
-    .map(x => ({ tp: tipo, t: tiposDe(x), nm: /n[ãa]o[- ]m[áa]gic/i.test(x), n, on: true }))
+    .map(x => ({
+      tp: tipo,
+      t: tiposDe(/dano de magias/i.test(x) ? 'todo dano' : x),
+      sp: /dano de magias/i.test(x),
+      nm: /n[ãa]o[- ]m[áa]gic/i.test(x),
+      n,
+      on: true
+    }))
     .filter(x => x.t.length);
 function defesasDoToken(token) {
   const info = infoDoToken(token),
@@ -15,7 +22,7 @@ function defesasDoToken(token) {
   ['res', 'imu', 'vul'].forEach(k => defesas.push(...defesaLista(dados[k], k, '')));
   efeitosDoToken(token).forEach(e => {
     ['res', 'imu', 'vul'].forEach(k => {
-      if (e[k]) defesas.push({ tp: k, t: tiposDe(e[k]), n: e.n, on: true });
+      if (e[k]) defesas.push(...defesaLista(e[k], k, e.n)); // "não mágico" e "dano de magias" também valem nos efeitos
     });
   });
   // Ruína Elemental (mod/ficha/219): perde a resistência ao tipo escolhido

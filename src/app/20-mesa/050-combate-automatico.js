@@ -138,6 +138,8 @@ function gastoPossivel(tipo, economia, temA, mm) {
 }
 /* Chocado (SW5e): sem reações e, no turno, só a ação ou só a ação bônus. Devolve o que explicar, ou '' */
 function chocadoImpede(token, tipo) {
+  const semBonus = tipo === 'bo' && efeitosDoToken(token).find(efeito => efeito.sbo); // Satirizar, Melodia Lamuriante
+  if (semBonus) return semBonus.n + ': sem ações bônus.';
   if (!condicoesDe(token).includes('chocado')) return '';
   const { ac, bo, atq } = economiaDe(token);
   if (tipo === 're') return 'Quem está Chocado não usa reações.';

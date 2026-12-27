@@ -31,7 +31,14 @@ Object.assign(EFEITO_MAGIA, {
   'inverter a gravidade': { cond: [], vel0: 1, nt: 'caiu para cima e flutua no topo; cai de volta quando a magia acabar' },
   'transmutar rocha': { cond: ['contido'], nt: 'gasta a ação para se soltar da lama' },
   dispersar: { cond: [], dur: ATE_O_TURNO_DE_QUEM_FEZ, nt: 'teletransportado: quem conjurou escolhe um lugar no chão a até 36 m' },
-  'andar no vento': { ...EM_ALIADOS, vv: 90, res: 'físico', ic: 'caido', nt: 'nuvem: só pode Disparar ou começar a voltar à forma normal (1 minuto)' },
+  'andar no vento': {
+    ...EM_ALIADOS,
+    vv: 90,
+    res: 'físico',
+    v14: { res: 'físico não mágico' },
+    ic: 'caido',
+    nt: 'nuvem: só pode Disparar ou começar a voltar à forma normal (1 minuto)'
+  },
   'investidura de vento': { ...DE_QUEM_CONJURA, vv: 18, adist: 1, kd: '' },
   'antipatia/simpatia': { cond: [] },
   aprisionamento: { cond: [] },

@@ -812,6 +812,7 @@ function salvaguardaRolaMonstro(objeto, token) {
     n = presagio ? +presagio.pres : vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2),
     tot = n + mod;
   if (presagio) tiraEfeito(token.id, [presagio.id]);
+  gastaNaSalvaguarda(token);
   return gravaObjeto({
     id: 'svr-' + objeto.id + '-' + token.id,
     tipo: 'svr',
