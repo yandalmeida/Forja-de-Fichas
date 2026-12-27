@@ -266,6 +266,7 @@ const CRIATURAS_DO_BESTIARIO = {
   // Forja do Artífice: um só por vez, sem concentração
   'servo homúnculo': {
     nv: 2,
+    um: 1,
     op: circulo => ({ 'Servo Homúnculo': { quantos: 1, molde: () => servoHomunculo(circulo) } }),
     ajusta: (monstro, conta) => ({ ...monstro, ac: monstro.ac.map(ataque => ({ ...ataque, atk: conta.atk })) })
   },
@@ -336,6 +337,10 @@ async function poeCriaturasDaMagia(nome) {
   const monstro = regra.ajusta ? regra.ajusta(base, conta) : base;
   const doLivro = magiaDoCatalogo(ficha, magia.nome);
   const some = doLivro && doLivro.conc ? { invDe: ficha.id, invSrc: eu.id, invMag: magia.nome } : { animDe: ficha.id, animSrc: eu.id };
+  if (regra.um) {
+    const anteriores = [...MAPA.toks.values()].filter(t => t.dados && t.dados.animDe === ficha.id && (t.dados.mon || {}).id === monstro.id);
+    if (anteriores.length) await tokenApagar(anteriores.map(t => t.id)); // só um por vez: o novo toma o lugar
+  }
   await poeVariasCriaturas(eu, monstro, escolha.quantos, regra.hostil ? '' : ' de ' + (ficha.nome || '?'), {
     ...some,
     ...(regra.hostil ? { lado: 'ini' } : {})

@@ -28,6 +28,7 @@ BASE = '''window.__M=o=>{exemplo();const f=clone(Object.values(fichas)[0]);
 # uma criatura companheira. Conteúdo novo que caia aqui precisa de botão próprio, ou de um texto que a ficha leia.
 COM_BOTAO_OU_DE_CRIATURA = {
     'Ritual de Misticismo', 'Trilha Primordial',
+    'Armadura Aperfeiçoada', 'Marca Maior da Tempestade',  # botão Voar do Infiltrador; Lufada de Vento pela marca (testes/artifice_2024 e marcas_do_dragao)
     'Forma Selvagem', 'Guia da Lâmina', 'Aspecto do Selvagem', 'Poder do Selvagem', 'Fúria dos Deuses', 'Sintonia Totêmica', 'Performance Animadora',
     'Dádiva Elemental', 'Pavor Superior', 'Companheiro Vestígio', 'Passos da Noite', 'Dispersão', 'Nascido da Tempestade', 'Constelações Cintilantes',
     'Invocar Espírito do Fogo Selvagem', 'Revelação na Carne', 'Asas de Dragão', 'Asas Transcendentais', 'Coroa de Fogo Mágico', 'Exemplar Arcano',

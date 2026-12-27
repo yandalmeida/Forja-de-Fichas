@@ -152,6 +152,8 @@ with sync_playwright() as p:
     vira('ef24_ferreiro', 5); E(P, "criaturasDaMagia({ficha:minhaFicha(),magia:{nome:'Servo Homúnculo',cls:'artifice'},lv:2})"); W(1500)
     s = J(P, "[...MAPA.toks.values()].filter(t=>(t.dados.mon||{}).id==='servo_homunculo').map(t=>[t.dados.hp,t.dados.ca,t.dados.mon.ac[0].dano,t.dados.mon.ac[0].atk])"); ok('Servo Homúnculo no mapa: CA 13, 15 PV, 1d6 + 2', s == [[15, 13, '1d6+2', ficha('c.casters[0].atk')]], s)
 
+    E(P, "criaturasDaMagia({ficha:minhaFicha(),magia:{nome:'Servo Homúnculo',cls:'artifice'},lv:3})"); W(1800); ok('conjurar de novo troca o homúnculo', J(P, "[...MAPA.toks.values()].filter(t=>(t.dados.mon||{}).id==='servo_homunculo').map(t=>t.dados.hp)") == [20])
+
     # ---- telas
     vira('ef24_ferreiro', 6, planosArt=['m_ef_afiador', 'm_bolsa'], itens=[]); E(P, "abreFicha(minhaFicha().id)"); W(900); E(P, "abaDaFicha='caract';desenhaFicha()"); W(500)
     A_(P, 'planocria', v='m_bolsa'); W(400); A_(P, 'planoabre'); W(300); P.fill('#planoq', 'winding path'); W(300); ok('procura o plano pelo nome em inglês', 'Botas do Caminho Sinuoso' in P.locator('#planolista').inner_text(), P.locator('#planolista').inner_text()[:200])
