@@ -255,7 +255,8 @@ function quedaDosLivros(ficha, contas) {
     renasceNoFogo(ficha, contas) ||
     quedaDosOficiais(ficha, contas) ||
     quedaDosArquetipos(ficha, contas) ||
-    quedaDosPatronos(ficha); // 212, 213, 215, 230 e 232
+    quedaDosPatronos(ficha) ||
+    enganaAMorte(ficha, contas); // 212, 213, 215, 230, 231 e 232
   if (sentinela) return sentinela;
   const paga = recurso => {
     ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };

@@ -176,6 +176,7 @@ function iniciativaDaInvocacao(eu, mag) {
 /* some quando a concentração acaba ou quando chega a 0 PV (chamado por cuidaDaMinhaConcentracao) */
 function invocacaoVigia(token, ficha) {
   if (!token || !ficha || !MAPA.toks) return;
+  canhaoSofreuDano(token, ficha); // Canhão Explosivo de 2024 (mod/ficha/231)
   const fora = [...MAPA.toks.values()].filter(t => {
     const d = t.dados || {};
     return (

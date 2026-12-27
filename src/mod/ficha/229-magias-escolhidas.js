@@ -19,7 +19,7 @@ function escolheDoCatalogo(doLivro) {
       magia = { nome: doLivro.n, nv: doLivro.nv, dano: '', prep: true, cls: regra.classe, ab: regra.ab || '', tag: 'sempre', auto: 'nova' };
       f.magias.push(magia);
     }
-    marcaEscolha(magia, regra);
+    marcaEscolha(magia, regra, f);
   });
   desenhaCatalogoDeMagias();
 }
@@ -33,7 +33,7 @@ Object.assign(act, {
       if (magia.escolha === regra.id) return void desfazEscolha(magia); // poeMagiasSempre tira a marca (ou a magia, se veio do catálogo)
       const ocupadas = escolhidasNaMagia(f, regra, magia.nv);
       if (ocupadas.length >= vagasDaEscolha(f, regra, magia.nv)) desfazEscolha(ocupadas[0]);
-      marcaEscolha(magia, regra);
+      marcaEscolha(magia, regra, f);
     });
   }
 });

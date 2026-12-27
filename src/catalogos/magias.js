@@ -458,7 +458,8 @@ const L=[
 ['Investidura de Chamas',6,'Tra','dfkm','Ação','Pessoal','10 minutos','C','DES 4d8 fogo','Imunidade a Fogo e Resistência a Frio. Quem chega perto sofre 1d10 de Fogo. Com a ação, uma linha de fogo com 4,5 m de comprimento e 1,5 m de largura: salvaguarda de Destreza, 4d8 ou metade.','xge'],
 ['Grito Psíquico',9,'Enc','bfkm','Ação','27 m','Instantânea','','INT 14d6 psíquico','Até 10 criaturas fazem salvaguarda de Inteligência: 14d6 Psíquico e Atordoado, ou metade sem atordoar. Repetem a salvaguarda no fim de cada turno.','xge'],
 ['Murchar Horrendo de Abi-Dalzim',8,'Nec','fm','Ação','45 m','Instantânea','','CON 12d8 necrótico','Num Cubo de 9 m, cada criatura faz salvaguarda de Constituição: 12d8 Necrótico, ou metade. Não afeta Constructos nem Mortos-vivos.','xge'],
-['Palavra de Poder: Dor',7,'Enc','fkm','Ação','18 m','Instantânea','','','Um alvo com 100 PV ou menos fica com Deslocamento máximo de 3 m, Desvantagem em quase tudo e pode perder as magias que conjura, até passar numa salvaguarda de Constituição no fim de um turno.','xge']
+['Palavra de Poder: Dor',7,'Enc','fkm','Ação','18 m','Instantânea','','','Um alvo com 100 PV ou menos fica com Deslocamento máximo de 3 m, Desvantagem em quase tudo e pode perder as magias que conjura, até passar numa salvaguarda de Constituição no fim de um turno.','xge'],
+['Servo Homúnculo',2,'Con','','1 hora','3 m','Instantânea','R','','Com uma gema de 100 PO ou mais, cria um homúnculo Miúdo que obedece a você: CA 13, PV 5 + 5 por círculo, 6 m, voo 9 m. Divide a sua iniciativa e age logo depois de você. Golpe de Força: 1d6 + o círculo de energia. Só um por vez.','ef24']
 ];
 const CLS={b:'bardo',c:'clerigo',d:'druida',p:'paladino',r:'patrulheiro',f:'feiticeiro',k:'bruxo',m:'mago'};
 const conv=(x,i)=>{

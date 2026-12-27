@@ -396,6 +396,7 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
       k: classe.k,
       sk: classe.sk,
       pk: classe.pk,
+      tambem: classe.tambem, // outro livro que também traz a classe (Artífice: Forja do Artífice)
       cast: classe.cast,
       ca: classe.ca,
       listaMag: classe.listaMag,
@@ -417,7 +418,7 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     const s = MAGIAS_DND.porNome[x[0].toLowerCase()];
     if (s) s.cl = ['ninja'];
   });
-  window.ARTIF.LISTA.forEach(n => {
+  [...window.ARTIF.LISTA, ...window.ARTIF.LISTA24].forEach(n => {
     const s = MAGIAS_DND.porNome[n.toLowerCase()];
     if (s && !s.cl.includes('artifice')) s.cl.push('artifice');
   });
@@ -530,7 +531,11 @@ const especieLiberada = (ficha, v) =>
     ? ehPacoteSw(v.pk) && pacotesDaFicha(ficha).has(v.pk)
     : ehPacoteSw(v.pk)
       ? false
-      : !v.pk || v.pk === 'hb' || (ficha && ficha.sis === 'hb') || ((ficha && ficha.packs) || []).includes(v.pk);
+      : !v.pk ||
+        v.pk === 'hb' ||
+        (ficha && ficha.sis === 'hb') ||
+        ((ficha && ficha.packs) || []).includes(v.pk) ||
+        (!!v.tambem && ficha && ficha.sis !== '2014' && (ficha.packs || []).includes(v.tambem));
 const opcoesDeMagia = (ficha, sel) =>
   opcoesComSelo(
     Object.entries(especiesDaEdicao(ficha)).filter(([k, v]) => especieLiberada(ficha, v) || k === sel),

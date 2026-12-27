@@ -2,6 +2,12 @@
    Uma linha por nome: "nome no site = nome oficial em inglês". Só o conteúdo oficial (livros da Wizards); homebrew fica de fora.
    A chave é comparada sem acentos e sem maiúsculas; "(2014)", "(2)" e "Canalizar: ..." são tratados em nomeDaCaracteristica. */
 const CARACTERISTICAS_EM_INGLES = `
+Magia do Funileiro=Tinker's Magic
+Ajustar Item Mágico=Magic Item Tinker
+Artifício Avançado=Advanced Artifice
+Agentes Restauradores=Restorative Reagents
+Armeiro Aprimorado=Improved Armorer
+Encouraçado=Dreadnaught
 Fúria=Rage
 Defesa sem Armadura=Unarmored Defense
 Maestria em Armas=Weapon Mastery

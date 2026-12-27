@@ -66,7 +66,7 @@ function desenhaSubida() {
   const dado = Math.max(CLASSES[cls].d, passo ? passo.dadoDoOutro : 0),
     asi = !subidaDeNivel.semAumento && REGRAS_DND.asiEm(cls, nv, ficha.sis),
     epic = !subidaDeNivel.semAumento && nv === 19 && ficha.sis !== '2014';
-  const gains = REGRAS_DND.doNivel(cls, nv, sk, ficha.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
+  const gains = REGRAS_DND.doNivel(cls, nv, sk, edicaoDaClasse(ficha, cls, sk)).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
   const livres = Object.keys(CLASSES).filter(k => !ficha.classes.some(x => x.c === k) && especieLiberada(ficha, CLASSES[k]));
   if (livres.length && !livres.includes(subidaDeNivel.nc)) subidaDeNivel.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
   const attrOpts = sel => ATRIBUTOS.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${ficha.attr[a]})</option>`).join('');
@@ -194,7 +194,7 @@ function aplicaSubida() {
     if (ficha.attr[a] !== antes[a]) at[a] = ficha.attr[a] - antes[a];
   });
   ficha.nvh = [...(ficha.nvh || []), { c: cls, n: nv, L: contas.lvl, at, ...(hbx ? { hb: hbx } : {}) }].slice(-40);
-  const gains = REGRAS_DND.doNivel(cls, nv, cl.sk, ficha.sis)
+  const gains = REGRAS_DND.doNivel(cls, nv, cl.sk, edicaoDaClasse(ficha, cls))
     .filter(t => !t.sub)
     .map(t => t.n);
   salvaFicha(ficha);

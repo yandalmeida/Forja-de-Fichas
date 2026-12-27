@@ -89,7 +89,8 @@ function desenhaCatalogoDeMagias() {
       pacoteLiberado(ficha, s, 1) &&
       magiaServeNaSubclasse(ficha, s.n) && // 40-ficha/222
       (!regra || regraAceita(ficha, regra, s)) &&
-      (magiaEhDaClasse(s, catalogoDeMagias.cl) || (daMarca.includes(s.n) && conjuradoras.includes(catalogoDeMagias.cl))) &&
+      ((magiaEhDaClasse(s, catalogoDeMagias.cl) && (catalogoDeMagias.cl !== 'artifice' || window.ARTIF.novo(ficha) || !window.ARTIF.LISTA24.includes(s.n))) ||
+        (daMarca.includes(s.n) && conjuradoras.includes(catalogoDeMagias.cl))) &&
       (catalogoDeMagias.nv === '' || s.nv === +catalogoDeMagias.nv) &&
       magiaBate(s, busca)
   );
@@ -606,7 +607,10 @@ function menuDeConjurar(i, pronto) {
     return;
   }
   const op = ehSw(ficha) ? swOpcoesPontos(ficha, contas, i, nv) : []; /* SW5e: um botão por círculo, pago com pontos */
+  const regra = magia.escolha && escolhasDeMagia(ficha).find(r => r.id === magia.escolha),
+    soPeloUso = !!(regra && regra.soPeloUso); // guardada num objeto: não gasta os seus espaços (Item de Armazenar Magia)
   contas.slots.forEach((q, j) => {
+    if (soPeloUso) return;
     const L = j + 1,
       left = q - (+ficha.slots[L] || 0);
     if (L >= nv && left > 0)

@@ -2,7 +2,7 @@
 /* Forja de Fichas — Artífice (Caldeirão de Tasha). Resumos próprios. */
 window.ARTIF=(()=>{
 const sp=(t)=>[3,'Magias de '+t,'Sempre preparadas, contam como magias de artífice e não entram no limite. A lista está na aba Magias.'];
-const CLASSES={artifice:{n:'Artífice',d:8,sv:['con','int'],k:2,sk:['arca','hist','inve','medi','natu','perc','pres'],pk:'tce',cast:'artif',ca:'int',listaMag:true,
+const CLASSES={artifice:{n:'Artífice',d:8,sv:['con','int'],k:2,sk:['arca','hist','inve','medi','natu','perc','pres'],pk:'tce',tambem:'ef24',cast:'artif',ca:'int',listaMag:true,
  f:[[1,'Engenhoca Mágica','Ação, com ferramentas de ladrão ou de artesão na mão: toca um objeto Minúsculo não mágico e dá a ele uma propriedade, que dura até você encerrá-la com uma ação: luz plena de 1,5 m e mais 1,5 m de penumbra; uma mensagem gravada de até 6 segundos, ouvida a até 3 m; um cheiro ou som contínuo, percebido a até 3 m; ou uma imagem ou texto de até 25 palavras. Mantém INT objetos ao mesmo tempo (mínimo 1); um a mais encerra o mais antigo.'],
   [1,'Conjuração','Conjura magias de artífice com INT e já tem espaços no 1º nível. Depois de um descanso longo, prepara INT + metade do nível de artífice magias da lista (mínimo 1). Precisa ter na mão, como foco, ferramentas de ladrão ou de artesão em que seja proficiente. As preparadas com a marca de ritual podem ser feitas como ritual.'],
   [2,'Infundir Item','Aprende 4 infusões (6 no 6º, 8 no 10º, 10 no 14º, 12 no 18º); escolha em Escolhas de classe. Num descanso longo, toca objetos não mágicos e os torna mágicos: até 2 ao mesmo tempo (3 no 6º, 4 no 10º, 5 no 14º, 6 no 18º), cada um com uma infusão diferente. Pode se sintonizar na hora. Um item a mais encerra o mais antigo, e as infusões somem INT dias depois da sua morte.'],
@@ -53,10 +53,39 @@ const INF=[['propulsao','Armadura de Propulsão Arcana',14,'Armadura: +1,5 m, pu
  ['rep6','Replicar Item Mágico (6º)',6,'Copia um item da lista do 6º nível (ex.: Botas da Rapidez Élfica, Capa do Arraia-Manta, Anel de Saltos).'],
  ['rep10','Replicar Item Mágico (10º)',10,'Copia um item da lista do 10º nível (ex.: Botas de Levitação, Braceletes de Defesa, Elmo da Telepatia).'],
  ['rep14','Replicar Item Mágico (14º)',14,'Copia um item da lista do 14º nível (ex.: Anel de Ação Livre, Manto do Deslocamento, Botas Aladas).']];
-const GRUPOS=[{id:'infusoes',n:'Infusões',cls:'artifice',v:'*',qtd:[[2,4],[6,6],[10,8],[14,10],[18,12]],dica:'Itens infundidos ao mesmo tempo: 2 no 2º, 3 no 6º, 4 no 10º, 5 no 14º e 6 no 18º.',o:INF},
- {id:'modeloArm',n:'Modelo de Armadura',cls:'artifice',sub:/(^|_)armeiro$/,v:'*',qtd:[[3,1]],dica:'Pode trocar o modelo num descanso curto ou longo usando ferramentas de ferreiro.',o:[
+const GRUPOS=[{id:'infusoes',n:'Infusões',cls:'artifice',v:'*',serve:f=>!novo(f),qtd:[[2,4],[6,6],[10,8],[14,10],[18,12]],dica:'Itens infundidos ao mesmo tempo: 2 no 2º, 3 no 6º, 4 no 10º, 5 no 14º e 6 no 18º.',o:INF},
+ {id:'modeloArm',n:'Modelo de Armadura',cls:'artifice',sub:/^tce(14)?_armeiro$/,v:'*',qtd:[[3,1]],dica:'Pode trocar o modelo num descanso curto ou longo usando ferramentas de ferreiro.',o:[
   ['guardiao','Guardião',3,'Manoplas Trovejantes (1d8 trovejante; o alvo tem desvantagem contra outros) e Campo Defensivo (ação bônus: PV temp iguais ao nível, PB vezes por descanso longo).',{rs:{n:'Campo Defensivo',max:'pb',rest:'longo',roll:'nivelArt'},roll:'1d8'}],
-  ['infiltrador','Infiltrador',3,'Lançador de Raios (1d6 elétrico a 27 m, +1d6 1×/turno), Passos Motorizados (+1,5 m) e Campo Amortecedor (vantagem em Furtividade).',{roll:'1d6',nota:'Infiltrador: +1,5 m e vantagem em Furtividade'}]]}];
-return{CLASSES,LISTA,GRUPOS}})();
+  ['infiltrador','Infiltrador',3,'Lançador de Raios (1d6 elétrico a 27 m, +1d6 1×/turno), Passos Motorizados (+1,5 m) e Campo Amortecedor (vantagem em Furtividade).',{roll:'1d6',nota:'Infiltrador: +1,5 m e vantagem em Furtividade'}]]},
+ {id:'modeloArm24',n:'Modelo de Armadura',cls:'artifice',sub:/^ef24_armeiro$/,v:'*',qtd:[[3,1]],dica:'Pode trocar o modelo num descanso curto ou longo, com ferramentas de ferreiro na mão.',o:[
+  ['encouracado','Encouraçado',3,'Demolidor de Força (corpo a corpo com alcance, 1d10 de energia, 2d6 no 15º): empurra ou puxa até 3 m quem for menor que você. Estatura Gigante: ação bônus, 1 minuto Grande e com mais 1,5 m de alcance (no 15º, Grande ou Enorme, mais 3 m e vantagem em FOR). INT vezes por descanso longo.',{rs:{n:'Estatura Gigante',max:c=>Math.max(1,c.m.int),rest:'longo'}}],
+  ['guardiao','Guardião',3,'Pulso Trovejante (corpo a corpo, 1d8 trovejante, 1d10 no 15º): quem é acertado tem desvantagem para atacar outros até o seu próximo turno. Campo Defensivo: ferido, com metade dos PV ou menos, ação bônus para ganhar PV temporários iguais ao nível de artífice.',{rs:{n:'Puxão do Guardião',max:(c,n)=>n>=15?Math.max(1,c.m.int):-1,rest:'longo'}}],
+  ['infiltrador','Infiltrador',3,'Lançador de Raios (27/90 m, 1d6 elétrico, 2d6 no 15º, e mais 1d6 uma vez por turno), +1,5 m de deslocamento e vantagem em Furtividade.',{rs:{n:'Voo do Infiltrador',max:(c,n)=>n>=15?Math.max(1,c.m.int):-1,rest:'longo'}}]]}];
+/* ---- Artífice de 2024 (Eberron: Forja do Artífice). As subclasses dele estão em conteudo.js (ef24) ----
+   A ficha usa a versão nova quando é de 2024 e tem subclasse nova ou o livro ligado. Quem já escolheu uma subclasse da Tasha continua como estava. */
+const nivelEm=f=>+((f.classes||[]).find(c=>c.c==='artifice')||{}).n||0;
+const novo=f=>{const c=((f&&f.classes)||[]).find(x=>x.c==='artifice');if(!f||!c||f.sis==='2014'||/^tce/.test(c.sk||''))return false;return /^(ef24|rv24)_/.test(c.sk||'')||f.sis==='hb'||(f.packs||[]).includes('ef24')};
+const F24=[[1,'Conjuração','Conjura magias de artífice com INT. O número de magias preparadas e de truques está na tabela da classe. Num descanso longo, troca quantas preparadas quiser e um truque. Precisa ter na mão, como foco, ferramentas de ladrão, de funileiro ou de artesão em que seja proficiente.'],
+ [1,'Magia do Funileiro','Conhece Consertar. Ação de Magia, com ferramentas de funileiro na mão: cria a até 1,5 m um objeto simples da lista (corda, tocha, estrepes, pé de cabra, rede...), que some no próximo descanso longo. INT vezes (mínimo 1) por descanso longo.'],
+ [2,'Replicar Item Mágico','Conhece 4 planos de itens mágicos (5 no 6º, 6 no 10º, 7 no 14º, 8 no 18º) e pode trocar um a cada nível. No fim de um descanso longo, com ferramentas de funileiro, cria um ou dois itens de planos diferentes e pode se sintonizar na hora. Mantém 2 itens (3 no 6º, 4 no 10º, 5 no 14º, 6 no 18º): um a mais apaga o mais antigo. Varinhas e armas criadas assim servem de foco.'],
+ [6,'Ajustar Item Mágico','Carregar: ação bônus, gasta um espaço de magia e devolve a um item criado cargas iguais ao círculo. Drenar: ação bônus, 1×/descanso longo, desfaz um item criado e ganha um espaço de 1º círculo (item comum) ou de 2º (incomum ou raro), até o próximo descanso longo. Transmutar: ação de Magia, 1×/descanso longo, troca um item criado pelo de outro plano que você conhece.'],
+ [7,'Lampejo de Genialidade','Reação quando você ou alguém que veja a até 9 m falha num teste de atributo ou salvaguarda: soma INT (mínimo 1), o que pode virar um sucesso. INT vezes (mínimo 1) por descanso longo.'],
+ [10,'Adepto em Itens Mágicos','Pode se sintonizar com até 4 itens mágicos.'],
+ [11,'Item de Armazenar Magia','No fim de um descanso longo, guarda numa arma simples ou marcial, ou num foco, uma magia de artífice de 1º a 3º círculo com tempo de uma ação e sem material consumido, mesmo sem tê-la preparada. Quem estiver com o objeto usa a ação de Magia para conjurá-la com o seu INT. Vale 2 × INT vezes (mínimo 2).'],
+ [14,'Artifício Avançado','Pode se sintonizar com até 5 itens mágicos. Num descanso curto, recupera um uso de Lampejo de Genialidade.'],
+ [18,'Mestre em Itens Mágicos','Pode se sintonizar com até 6 itens mágicos.'],
+ [20,'Alma do Artifício','Enganar a Morte: ao cair a 0 PV sem morrer na hora, desfaz itens incomuns ou raros que criou e fica com 20 PV por item. Orientação Mágica: sintonizado com algum item mágico, recupera todos os usos de Lampejo de Genialidade num descanso curto.']];
+const PREPARADAS24=[2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15];
+/* magias que só a lista de 2024 tem */
+const LISTA24=['Elementalismo','Golpe Certeiro','Vigor Arcano','Sopro do Dragão','Servo Homúnculo','Círculo de Poder'];
+/* planos de Replicar Item Mágico: nível de artífice → itens do catálogo (TALENTOS.I). Os planos abertos (qualquer item comum, maravilhoso
+   incomum no 10º e maravilhoso raro no 14º) saem da raridade, em app/40-ficha/231 */
+const PLANOS={2:['m_dm_jarra_alquimia','m_bolsa','m_dm_gorro_agua','m_oculos_noite','m_ef_ferramenta','m_ef_tiro_repetido','m_ef_arma_retorno','m_corda_escalar','m_dm_pedras_mensageiras','esc1','m_varinha_detectar','m_varinha_segredos','m_guerra1','m_arma1','m_dm_faixas1'],
+ 6:['arm1','m_botas_elficas','m_ef_botas_caminho','m_capa_elfica','m_capa_raia','m_ef_arma_ofuscante','m_olhos_encanto','m_olhos_minucia','m_luvas_ladrao','m_ef_elmo_atencao','m_lanterna_revel','m_ef_afiador','m_colar_adapta','m_flauta_medo','m_ef_escudo_repulsao','m_anel_nadar','m_anel_aguas','m_escudo_sentinela','m_ef_anel_reabastecer','m_varinha_mm','m_varinha_teia','m_x_arma_aviso'],
+ 10:['m_arm_resist','m_adaga_veneno','m_arm_elfica','m_anel_queda','m_anel_saltar','m_anel_escudo_mental','esc2','m_guerra2','m_arma2','m_dm_faixas2'],
+ 14:['arm2','m_escudo_flechas','m_esp_flamejante','m_anel_livre','m_anel_prot','m_anel_ariete']};
+/* objetos da Magia do Funileiro (chaves do catálogo de itens) */
+const MIUDEZAS=['esferas','srd_cesto','saco','srd_sino','cobertor','srd_roldana','srd_garrafa','srd_balde','estrepes','vela','pecabra','srd_frasco','arpeu','srd_armadilha_cacador','srd_jarro','srd_lamparina','algemas','oleo','srd_papel','srd_pergaminho','srd_vara','srd_bolsa','corda','srd_saco','srd_pa','srd_cravos','srd_barbante','pederneira','tocha','srd_frasquinho'];
+return{CLASSES,LISTA,GRUPOS,novo,nivelEm,F24:{artifice:F24},PREPARADAS24,LISTA24,PLANOS,MIUDEZAS}})();
 if(window.ESC)window.ESC.G.push(...window.ARTIF.GRUPOS);
 

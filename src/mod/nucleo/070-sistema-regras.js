@@ -43,7 +43,7 @@ function caracteristicaAcervo(ficha) {
   for (const c in CLASSES)
     for (const k of ['', ...Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(ficha, REGRAS_DND.SUB[c][k]))])
       for (let l = 1; l <= 20; l++)
-        (REGRAS_DND.doNivel(c, l, k, ficha.sis) || []).forEach(t => {
+        (REGRAS_DND.doNivel(c, l, k, edicaoDaClasse(ficha, c, k)) || []).forEach(t => {
           if (t.sub || /^Aumento no Valor|^Dádiva Épica/.test(t.n) || (k && !t.de)) return;
           add(CLASSES[c].n + (t.de ? ' · ' + t.de : ''), t.n, t.t, l);
         });

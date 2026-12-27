@@ -30,6 +30,14 @@ function salvaEquipamentoDaOficina(item, fim) {
   fim();
   if (view === 'oficina') desenhaOficina();
 }
+function avisaSintoniaCheia(ficha) {
+  const limite = limiteDeSintonia(ficha);
+  mostraRolagem({
+    label: 'Sintonização',
+    total: limite + '/' + limite,
+    det: `Você já está sintonizado com ${limite} itens. Desfaça uma sintonização primeiro.`
+  });
+}
 /* rola o dano para os alvos marcados e deixa pronto para aplicar */
 function rolaDanoNosAlvos(pendente) {
   // dano extra de 1×/turno que entrou numa magia (Ira do Gênio): conta como usado neste turno (10-nucleo/081)
@@ -553,8 +561,8 @@ Object.assign(act, {
       arr = botao.dataset.t === 'w' ? ficha.armas : ficha.defesa,
       x = arr[+botao.dataset.v];
     if (!x) return;
-    if (!x.sint && itensSintonizados(ficha) >= 3) {
-      mostraRolagem({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
+    if (!x.sint && itensSintonizados(ficha) >= limiteDeSintonia(ficha)) {
+      avisaSintoniaCheia(ficha);
       return;
     }
     mudaFicha(f => {
@@ -574,8 +582,8 @@ Object.assign(act, {
   itsint(b) {
     const f = fichaAberta(),
       item = f.itens[+b.dataset.v];
-    if (!item.sint && itensSintonizados(f) >= 3) {
-      mostraRolagem({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
+    if (!item.sint && itensSintonizados(f) >= limiteDeSintonia(f)) {
+      avisaSintoniaCheia(f);
       return;
     }
     mudaFicha(ficha => {
@@ -1085,7 +1093,7 @@ Object.assign(act, {
       adicionaItem(ficha, 'hb_' + o.id);
       {
         const item = ficha.itens[ficha.itens.length - 1];
-        if (item && o.sint && itensSintonizados(ficha) < 3) {
+        if (item && o.sint && itensSintonizados(ficha) < limiteDeSintonia(ficha)) {
           item.sint = true;
           item.eq = true;
         } else if (item && !o.sint && (o.pw.length || (TALENTOS_E_ITENS.I['hb_' + o.id] || {}).fx)) item.eq = true;

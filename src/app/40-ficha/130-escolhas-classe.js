@@ -7,6 +7,7 @@ function escGrupos(ficha) {
   escolhas.G.forEach(grupo => {
     if (v === '24' && grupo.o24) grupo = { ...grupo, o: grupo.o24 };
     if (!(grupo.v === '*' || v === '*' || grupo.v === v)) return;
+    if (grupo.serve && !grupo.serve(ficha)) return; // Infusões: só o Artífice da Tasha (catalogos/artifice.js)
     if (v === '*' && grupo.v !== '*' && escolhas.G.some(h => h !== grupo && h.n === grupo.n && h.cls === grupo.cls && h.v === '14') && grupo.v === '24') return;
     // SW5e: escolha aberta por outra escolha, talento, arquétipo ou espécie (10-nucleo/026-sw5e-opcoes-dentro.js)
     if (grupo.quantas) {

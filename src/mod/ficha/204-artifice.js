@@ -85,6 +85,9 @@ const TIPOS_DE_CANHAO = {
   balista: { n: 'Balista de Força', d: 'ataque mágico a até 36 m, energia, empurra 1,5 m' },
   protetor: { n: 'Protetor', d: '1d8 + INT PV temporários para você e aliados a até 3 m' }
 };
+/* em 2024 o canhão é um só e escolhe a opção na hora do disparo */
+const CANHAO_LIVRE = { n: 'escolhe ao disparar', d: 'Lança-chamas, Balista de Força ou Protetor, escolhido a cada disparo' };
+const tipoDoCanhao = tipo => TIPOS_DE_CANHAO[tipo] || CANHAO_LIVRE;
 /* o dano do disparo sobe no 9º (Canhão Explosivo) */
 const dadosDoCanhao = ficha => (nivelDeArtifice(ficha) >= 9 ? '3d8' : '2d8');
 const limiteDeCanhoes = ficha => (nivelDeArtifice(ficha) >= 15 ? 2 : 1);
@@ -94,7 +97,7 @@ function monstroDoCanhao(ficha, tipo) {
   return {
     ...monstroVazio(),
     id: 'canhao_' + tipo,
-    nome: 'Canhão (' + TIPOS_DE_CANHAO[tipo].n + ')',
+    nome: TIPOS_DE_CANHAO[tipo] ? 'Canhão (' + TIPOS_DE_CANHAO[tipo].n + ')' : 'Canhão Místico',
     tam: 'Pequeno',
     tipoM: 'Objeto',
     ali: 'Sem tendência',
@@ -106,7 +109,7 @@ function monstroDoCanhao(ficha, tipo) {
     imu: 'veneno, psíquico',
     tr: [
       { n: 'Canhão Místico', t: 'Dura 1 hora ou até cair a 0 PV. Consertar devolve 2d6 PV. Age com a ação bônus do artífice, a até 18 m.' },
-      { n: TIPOS_DE_CANHAO[tipo].n, t: TIPOS_DE_CANHAO[tipo].d + '.' }
+      ...(TIPOS_DE_CANHAO[tipo] ? [tipo] : Object.keys(TIPOS_DE_CANHAO)).map(k => ({ n: TIPOS_DE_CANHAO[k].n, t: TIPOS_DE_CANHAO[k].d + '.' }))
     ],
     r: 'Canhão Místico de ' + (ficha.nome || 'artífice') + ' (' + nivel + 'º nível)'
   };
@@ -116,7 +119,7 @@ function canhaoHTML(ficha) {
   const recurso = recursoDoArtifice(ficha, 'Canhão Místico');
   const vivos = criaturasDoArtifice(ficha, 'canhao');
   const custo = sobraNoArtifice(ficha, recurso) > 0 ? 'usa o do descanso longo' : 'gasta o menor espaço de magia livre';
-  const criar = Object.entries(TIPOS_DE_CANHAO)
+  const criar = (artificeNovo(ficha) ? [['livre', { ...CANHAO_LIVRE, n: 'Criar o canhão' }]] : Object.entries(TIPOS_DE_CANHAO))
     .map(
       ([k, tipo]) =>
         `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px"` +
@@ -126,11 +129,16 @@ function canhaoHTML(ficha) {
   const linhas = vivos
     .map(
       t =>
-        `<div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(TIPOS_DE_CANHAO[t.dados.canT].n)}</b> · ` +
+        `<div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(TIPOS_DE_CANHAO[t.dados.canT] ? TIPOS_DE_CANHAO[t.dados.canT].n : 'Canhão Místico')}</b> · ` +
         `${pvDaCriatura(t)}/${+t.dados.max} PV</span><span class="row" style="gap:6px">` +
-        `<button class="btn sm pri" data-a="artdispara" data-k="${t.id}" title="Ação bônus">Disparar</button>` +
+        (TIPOS_DE_CANHAO[t.dados.canT] ? [''] : Object.keys(TIPOS_DE_CANHAO))
+          .map(
+            modo =>
+              `<button class="btn sm pri" data-a="artdispara" data-k="${t.id}" data-t="${modo}" title="Ação bônus">${modo ? TIPOS_DE_CANHAO[modo].n : 'Disparar'}</button>`
+          )
+          .join('') +
         (nivelDeArtifice(ficha) >= 9
-          ? `<button class="btn sm" data-a="artdetona" data-k="${t.id}" title="Ação: 3d8 de energia a até 6 m">Detonar</button>`
+          ? `<button class="btn sm" data-a="artdetona" data-k="${t.id}" title="${artificeNovo(ficha) ? 'Reação, quando o canhão sofre dano: 3d10' : 'Ação: 3d8'} de energia a até 6 m">Detonar</button>`
           : '') +
         `<button class="btn sm ghost" data-a="artdispensa" data-k="${t.id}" title="Ação">Dispensar</button></span></div>`
     )
@@ -152,7 +160,7 @@ const mesmoTurnoDoCanhao = chave => !!situacaoTurno() && CANHOES_DO_TURNO[chave]
 function canhaoCria(tipo) {
   const ficha = fichaAberta();
   const eu = SESSAO && meuTokenNaCena();
-  if (!ficha || !ehArtifice(ficha, 'artilheiro', 3) || !TIPOS_DE_CANHAO[tipo]) return;
+  if (!ficha || !ehArtifice(ficha, 'artilheiro', 3) || !(TIPOS_DE_CANHAO[tipo] || (tipo === 'livre' && artificeNovo(ficha)))) return;
   if (!eu || !$('#mapa')) return mostraAviso('Canhão Místico: abra a mesa e ponha o seu token no mapa.');
   if (criaturasDoArtifice(ficha, 'canhao').length >= limiteDeCanhoes(ficha)) return avisaNaMesa('Você já tem o máximo de canhões.');
   const recurso = recursoDoArtifice(ficha, 'Canhão Místico');
@@ -165,7 +173,7 @@ function canhaoCria(tipo) {
     if (!(await poeCriaturaNoMapa(ficha, eu, monstroDoCanhao(ficha, tipo), { artT: 'canhao', canT: tipo, forte }, '#b5622d'))) return;
     if (temUso) gastaRecurso(recurso.id);
     else gasto = gastaMenorEspaco();
-    avisaNaMesa(`🔥 ${TIPOS_DE_CANHAO[tipo].n} ao seu lado (${gasto}).`);
+    avisaNaMesa(`🔥 ${tipo === 'livre' ? 'Canhão Místico' : tipoDoCanhao(tipo).n} ao seu lado (${gasto}).`);
   };
   if (nivelDeArtifice(ficha) >= 15 && mesmoTurnoDoCanhao('criou')) return cria();
   comAcaoDoArtifice('ac', cria);
@@ -210,7 +218,7 @@ function disparaProtetor(ficha, canhao, conta) {
   const escolhidos = perto.filter(t => t.id === canhao.id || MAPA.alvos.has(t.id));
   const alvos = escolhidos.length > 1 ? escolhidos : perto;
   return () => {
-    const rolagem = rolaExpressao('1d8+' + Math.max(0, conta.md));
+    const rolagem = rolaExpressao((artificeNovo(ficha) && nivelDeArtifice(ficha) >= 9 ? '2d8+' : '1d8+') + Math.max(0, conta.md)); // Canhão Explosivo de 2024 soma 1d8
     alvos.forEach(t => aplicaDanoDe(canhao.id, t.id, rolagem.total, 'temp', 'Canhão Protetor', true));
     mostraRolagem({ label: '🛡 Canhão Protetor', total: rolagem.total, det: rolagem.det + ' PV temporários · ' + alvos.map(t => esc(nomeVisto(t))).join(', ') });
   };
@@ -226,11 +234,11 @@ function canhaoNoAlcance(ficha, id) {
   avisaNaMesa(pvDaCriatura(canhao) > 0 ? 'O canhão está a mais de 18 m de você.' : 'O canhão foi destruído.');
   return null;
 }
-function canhaoDispara(id) {
+function canhaoDispara(id, modo) {
   const ficha = fichaAberta();
   const canhao = canhaoNoAlcance(ficha, id);
   if (!canhao) return;
-  const dispara = DISPAROS[canhao.dados.canT](ficha, canhao, contaDeArtifice(ficha, calcula(ficha)));
+  const dispara = (DISPAROS[canhao.dados.canT] || DISPAROS[modo] || DISPAROS.balista)(ficha, canhao, contaDeArtifice(ficha, calcula(ficha)));
   if (!dispara) return;
   const outroNoMesmoTurno = mesmoTurnoDoCanhao('disparou') && !CANHOES_DO_TURNO.ids.includes(id);
   const segue = () => {
@@ -244,18 +252,20 @@ function canhaoDispara(id) {
 /* Canhão Explosivo (9º): ação, o canhão some e cada criatura a até 6 m faz DES */
 function canhaoDetona(id) {
   const ficha = fichaAberta();
-  const canhao = canhaoNoAlcance(ficha, id);
+  const em2024 = artificeNovo(ficha);
+  // em 2024 a reação responde ao dano, mesmo o que derrubou o canhão
+  const canhao = em2024 ? criaturasDoArtifice(ficha, 'canhao').find(t => t.id === id && metrosEntre(meuTokenNaCena(), t) <= 18.01) : canhaoNoAlcance(ficha, id);
   if (!canhao || nivelDeArtifice(ficha) < 9) return;
   const alvos = [...MAPA.toks.values()].filter(t => t.id !== id && estaDePe(t) && metrosEntre(canhao, t) <= 6.01).map(t => t.id);
   const cd = contaDeArtifice(ficha, calcula(ficha)).dc;
-  comAcaoDoArtifice('ac', async eu => {
+  comAcaoDoArtifice(em2024 ? 're' : 'ac', async eu => {
     if (alvos.length)
       await pedeSalvaguarda({
         alvos,
         at: 'des',
         cd,
         nome: 'Canhão detonado',
-        dano: { expr: '3d8', tipo: 'energia', metade: true },
+        dano: { expr: em2024 ? '3d10' : '3d8', tipo: 'energia', metade: true },
         src: eu ? eu.id : undefined
       });
     else avisaNaMesa('🔥 O canhão explode, mas não havia ninguém a até 6 m.');
@@ -277,6 +287,9 @@ const REPAROS_POR_DIA = 3;
 function monstroDoDefensor(ficha, contas) {
   const nivel = nivelDeArtifice(ficha);
   const conta = contaDeArtifice(ficha, contas);
+  const em2024 = artificeNovo(ficha),
+    int = contas.m.int,
+    cura = em2024 ? int : contas.pb;
   return {
     ...monstroVazio(),
     id: 'defensor_aco',
@@ -284,9 +297,9 @@ function monstroDoDefensor(ficha, contas) {
     tam: 'Médio',
     tipoM: 'Constructo',
     ali: 'Neutro',
-    ca: nivel >= 15 ? 17 : 15,
+    ca: em2024 ? 12 + int : nivel >= 15 ? 17 : 15,
     caN: 'armadura natural',
-    pv: Math.max(1, 2 + contas.m.int + 5 * nivel),
+    pv: em2024 ? 5 + 5 * nivel : Math.max(1, 2 + int + 5 * nivel),
     desl: '12 m',
     at: { for: 14, des: 12, con: 14, int: 4, sab: 10, car: 6 },
     nd: '—',
@@ -296,8 +309,10 @@ function monstroDoDefensor(ficha, contas) {
     idi: 'entende os idiomas que você fala',
     tr: [
       { n: 'Sob comando', t: 'Age logo depois de você e só se Esquiva, a menos que você use a ação bônus para mandar outra ação.' },
-      { n: 'Vigilante', t: 'Nunca é surpreendido.' },
-      { n: 'Reparo (3/dia)', t: 'Ação: um construto ou objeto a até 1,5 m, ou ele mesmo, recupera 2d8 + ' + contas.pb + ' PV.' }
+      em2024
+        ? { n: 'Laço de Aço', t: 'Soma ' + contas.pb + ' (a sua proficiência) a todo teste de atributo e salvaguarda.' }
+        : { n: 'Vigilante', t: 'Nunca é surpreendido.' },
+      { n: 'Reparo (3/dia)', t: 'Ação: um construto ou objeto a até 1,5 m, ou ele mesmo, recupera 2d8 + ' + cura + ' PV.' }
     ],
     ac: [
       {
@@ -305,7 +320,7 @@ function monstroDoDefensor(ficha, contas) {
         atk: conta.atk,
         a: 'mag',
         al: 'alcance 1,5 m',
-        dano: '1d8+' + contas.pb,
+        dano: '1d8+' + (em2024 ? 2 + int : contas.pb),
         td: 'Energia',
         t: 'O seu ataque mágico.'
       }
@@ -323,7 +338,10 @@ function defensorHTML(ficha, contas) {
   if (defensor && pvDaCriatura(defensor) > 0)
     botoes =
       `<button class="btn pri" data-a="artcomanda" title="Ação bônus">Dilacerar</button>` +
-      `<button class="btn" data-a="artreparo"${reparos > 0 ? '' : ' disabled'} title="Ação bônus: 2d8 + proficiência PV">Reparo (${reparos})</button>`;
+      (artificeNovo(ficha) && nivelDeArtifice(ficha) >= 5
+        ? `<button class="btn" data-a="artcomanda" data-t="ataque" title="Troca um dos seus ataques deste turno">Dilacerar no lugar de um ataque</button>`
+        : '') +
+      `<button class="btn" data-a="artreparo"${reparos > 0 ? '' : ' disabled'} title="Ação bônus: 2d8 + ${artificeNovo(ficha) ? 'INT' : 'proficiência'} PV">Reparo (${reparos})</button>`;
   else if (defensor)
     botoes =
       `<button class="btn pri" data-a="artdefensor" data-t="volta" title="Ação e um espaço, até 1 hora depois">Reanimar</button>` +
@@ -373,11 +391,12 @@ function defensorCria(modo) {
     poe();
   });
 }
-function defensorComanda() {
+/* noLugar: em 2024, do 5º em diante, um dos ataques da ação Atacar vira o Dilacerar do defensor */
+function defensorComanda(noLugar) {
   const defensor = defensorDePe(fichaAberta());
   if (!defensor) return avisaNaMesa('O Defensor de Aço não está de pé no mapa.');
   if (!marcadosNaMesa().length) return avisaNaMesa('Marque o alvo (🎯) antes de mandar o defensor atacar.');
-  comAcaoDoArtifice('bo', eu => {
+  comAcaoDoArtifice(noLugar ? 'atk' : 'bo', eu => {
     if (eu) defensorNaIniciativa(eu, defensor);
     window.abreAtaqueDoToken(defensor, 0);
   });
@@ -391,7 +410,7 @@ function defensorRepara() {
   const alvo = marcadosNaMesa().find(t => construto(t) && !opostos(t, defensor) && metrosEntre(defensor, t) <= 1.51) || defensor;
   comAcaoDoArtifice('bo', () => {
     gastaRecurso('art_reparo');
-    const rolagem = rolaExpressao('2d8+' + calcula(ficha).pb);
+    const rolagem = rolaExpressao('2d8+' + (artificeNovo(ficha) ? calcula(ficha).m.int : calcula(ficha).pb));
     aplicaDanoDe(defensor.id, alvo.id, rolagem.total, '', 'Reparo', true, true);
     mostraRolagem({ label: '🛡 Reparo em ' + nomeVisto(alvo), total: '+' + rolagem.total, det: rolagem.det + ' PV' });
   });
@@ -431,7 +450,8 @@ function danoDoArtificeNaMagia(ficha, contas, doLivro, magia, expressao) {
   if (raio && raio.n === magia.nome) return expressao;
   const cura = doLivro.kind === 'CURA';
   if (ehArtifice(ficha, 'artilheiro', 5) && !cura && doLivro.kind !== 'TEMP') return expressao + '+1d8';
-  const tipoCerto = tiposDe(doLivro.tipo || '').some(tipo => TIPOS_DO_ALQUIMISTA.includes(tipo));
+  // em 2024 o necrótico saiu da lista
+  const tipoCerto = tiposDe(doLivro.tipo || '').some(tipo => TIPOS_DO_ALQUIMISTA.includes(tipo) && !(tipo === 'necrótico' && artificeNovo(ficha)));
   if (ehArtifice(ficha, 'alquimista', 5) && (cura || tipoCerto)) return expressao + '+' + Math.max(1, contas.m.int);
   return expressao;
 }
@@ -446,16 +466,44 @@ const ELIXIRES = {
   5: { n: 'Voo', d: 'voo de 3 m por 10 minutos', mesa: { vv: 3, n: 100 } },
   6: { n: 'Transformação', d: 'como Alterar-se, por 10 minutos', mesa: { livre: 1, n: 100 } }
 };
-function elixirHTML(ficha) {
+/* em 2024 os efeitos crescem no 9º e no 15º, beber é ação bônus e o 6 deixa escolher */
+function elixiresDaFicha(ficha) {
+  if (!artificeNovo(ficha)) return ELIXIRES;
+  const nivel = nivelDeArtifice(ficha),
+    porNivel = (no3, no9, no15) => (nivel >= 15 ? no15 : nivel >= 9 ? no9 : no3);
+  const passo = porNivel(3, 4.5, 6),
+    voo = porNivel(3, 6, 9);
+  return {
+    1: { n: 'Cura', d: `recupera ${porNivel(2, 3, 4)}d8 + INT PV`, cura: porNivel('2d8', '3d8', '4d8') },
+    2: { n: 'Rapidez', d: `+${textoEmMetros(passo)} de deslocamento por 1 hora`, mesa: { vp: passo, n: 600 } },
+    3: { n: 'Resiliência', d: '+1 na CA por ' + porNivel('10 minutos', '1 hora', '8 horas'), mesa: { ca: 1, n: porNivel(100, 600, 4800) } },
+    4: {
+      n: 'Ousadia',
+      d: '+1d4 em ataques e salvaguardas por ' + porNivel('1 minuto', '10 minutos', '1 hora'),
+      mesa: { da: '1d4', ds: '1d4', n: porNivel(10, 100, 600) }
+    },
+    5: { n: 'Voo', d: `voo de ${textoEmMetros(voo)} por 10 minutos`, mesa: { vv: voo, n: 100 } }
+  };
+}
+function elixirHTML(ficha, escolheDoDado) {
+  const lista = elixiresDaFicha(ficha);
+  if (escolheDoDado)
+    return (
+      `<h3>✨ Saiu 6: escolha o efeito</h3><div style="display:grid;gap:8px">` +
+      Object.entries(lista)
+        .map(([k, elixir]) => `<button class="btn" data-a="artelixir" data-t="${k}" data-gratis="1">${elixir.n}: ${elixir.d}</button>`)
+        .join('') +
+      `</div>`
+    );
   const doDia = sobraNoArtifice(ficha, recursoDoArtifice(ficha, 'Elixir Experimental'));
   const prontos = (ficha.elixires || [])
     .map(
       (k, i) =>
-        `<div class="row" style="justify-content:space-between;gap:8px"><span><b>${ELIXIRES[k].n}</b><br><small class="mute">${ELIXIRES[k].d}</small></span>` +
-        `<button class="btn sm pri" data-a="artbebe" data-v="${i}" title="Ação: quem estiver marcado, ou você">Usar</button></div>`
+        `<div class="row" style="justify-content:space-between;gap:8px"><span><b>${(lista[k] || ELIXIRES[k]).n}</b><br><small class="mute">${(lista[k] || ELIXIRES[k]).d}</small></span>` +
+        `<button class="btn sm pri" data-a="artbebe" data-v="${i}" title="${artificeNovo(ficha) ? 'Ação bônus' : 'Ação'}: quem estiver marcado, ou você">Usar</button></div>`
     )
     .join('');
-  const escolhas = Object.entries(ELIXIRES)
+  const escolhas = Object.entries(lista)
     .map(([k, elixir]) => `<button class="btn sm" data-a="artelixir" data-t="${k}" title="${elixir.d}">${elixir.n}</button>`)
     .join('');
   return (
@@ -466,8 +514,9 @@ function elixirHTML(ficha) {
     `<div class="row" style="gap:6px;flex-wrap:wrap">${escolhas}</div>`
   );
 }
-function elixirFaz(qual) {
-  const ficha = fichaAberta();
+function elixirFaz(qual, gratis) {
+  const ficha = fichaAberta(),
+    lista = ficha && elixiresDaFicha(ficha);
   if (!ficha || !ehArtifice(ficha, 'alquimista', 3)) return;
   const guarda = k => {
     mudaFicha(g => (g.elixires = [...(g.elixires || []), k]));
@@ -478,10 +527,13 @@ function elixirFaz(qual) {
     if (sobraNoArtifice(ficha, recurso) < 1) return mostraAviso('Os elixires do dia já foram feitos.');
     const face = sorteiaFace(6);
     gastaRecurso(recurso.id);
-    mostraRolagem({ label: '✨ Elixir Experimental', total: face, det: ELIXIRES[face].n + ': ' + ELIXIRES[face].d });
+    const saiu = lista[face];
+    mostraRolagem({ label: '✨ Elixir Experimental', total: face, det: saiu ? saiu.n + ': ' + saiu.d : 'Você escolhe o efeito.' });
+    if (!saiu) return abreJanela(elixirHTML(fichaAberta(), true));
     return guarda(String(face));
   }
-  if (!ELIXIRES[qual]) return;
+  if (!lista[qual]) return;
+  if (gratis) return guarda(qual); // o 6 do dado, em 2024
   if (!espacosLivres(ficha, calcula(ficha)).length) return mostraAviso('Escolher o efeito pede um espaço de magia.');
   comAcaoDoArtifice('ac', () => {
     gastaMenorEspaco();
@@ -491,7 +543,7 @@ function elixirFaz(qual) {
 
 /* o que o elixir faz em quem bebe: na mesa, no token; fora dela, na própria ficha */
 function elixirNoAlvo(ficha, chave, eu, alvo) {
-  const elixir = ELIXIRES[chave];
+  const elixir = elixiresDaFicha(ficha)[chave] || ELIXIRES[chave];
   const int = calcula(ficha).m.int;
   const nome = 'Elixir: ' + elixir.n;
   const partes = [];
@@ -504,9 +556,9 @@ function elixirNoAlvo(ficha, chave, eu, alvo) {
       else g.pv.atual = Math.min(calcula(g).pv, (+g.pv.atual || 0) + total);
     });
   };
-  if (chave === '1') rola('2d4' + comSinal(int));
+  if (chave === '1') rola((elixir.cura || '2d4') + comSinal(int));
   else partes.push(elixir.d);
-  if (nivelDeArtifice(ficha) >= 9) rola('2d6' + comSinal(int), true); // Reagentes Restauradores
+  if (nivelDeArtifice(ficha) >= 9 && !artificeNovo(ficha)) rola('2d6' + comSinal(int), true); // Reagentes Restauradores
   if (elixir.mesa && alvo) pedeCondicoes([alvo.id], [], nome, { src: eu.id, q: 'ini', anc: 'src', ...elixir.mesa });
   mostraRolagem({ label: '✨ ' + nome + (alvo ? ' · ' + nomeVisto(alvo) : ''), total: '✦', det: partes.map(esc).join(' · ') });
 }
@@ -518,7 +570,7 @@ function elixirUsa(indice) {
   const marcado = eu && marcadosNaMesa().find(t => !opostos(t, eu));
   if (marcado && metrosEntre(eu, marcado) > 1.51) return avisaNaMesa('Elixir: ' + esc(nomeVisto(marcado)) + ' está a mais de 1,5 m.');
   fechaJanela();
-  comAcaoDoArtifice('ac', () => {
+  comAcaoDoArtifice(artificeNovo(ficha) ? 'bo' : 'ac', () => {
     mudaFicha(g => (g.elixires = (g.elixires || []).filter((k, i) => i !== indice)));
     elixirNoAlvo(fichaAberta(), chave, eu, eu ? marcado || eu : null);
   });
@@ -583,7 +635,7 @@ Object.assign(act, {
   },
   artdispara(b) {
     fechaJanela();
-    canhaoDispara(b.dataset.k);
+    canhaoDispara(b.dataset.k, b.dataset.t);
   },
   artdetona(b) {
     fechaJanela();
@@ -601,9 +653,9 @@ Object.assign(act, {
     fechaJanela();
     defensorCria(b.dataset.t);
   },
-  artcomanda() {
+  artcomanda(b) {
     fechaJanela();
-    defensorComanda();
+    defensorComanda(b.dataset.t === 'ataque');
   },
   artreparo() {
     fechaJanela();
@@ -619,7 +671,7 @@ Object.assign(act, {
     abreJanela(elixirHTML(fichaAberta()));
   },
   artelixir(b) {
-    elixirFaz(b.dataset.t);
+    elixirFaz(b.dataset.t, !!b.dataset.gratis);
   },
   artbebe(b) {
     elixirUsa(+b.dataset.v);

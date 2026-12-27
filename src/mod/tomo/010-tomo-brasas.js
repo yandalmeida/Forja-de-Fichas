@@ -419,7 +419,7 @@ function caracteristicasPorNivel(c, sk, edicao, ate) {
   const o = [],
     pr = (CLASSES[c] || {}).prest;
   for (let l = 1; l <= (ate || 20); l++)
-    (REGRAS_DND.doNivel(c, l, sk || '', '20' + edicao) || []).forEach(t => {
+    (REGRAS_DND.doNivel(c, l, sk || '', c === 'artifice' && edicao === '24' && !/^tce/.test(sk || '') ? '2024ef' : '20' + edicao) || []).forEach(t => {
       if (pr && /^Aumento no Valor|^Dádiva Épica|^Subclasse$/.test(t.n)) return;
       o.push({ ...t, nv: l });
     });

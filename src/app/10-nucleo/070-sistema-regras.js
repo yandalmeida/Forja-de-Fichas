@@ -647,7 +647,7 @@ const opcionaisTirados = (ficha, c) => {
   return g ? g.o.filter(o => L.includes(o[0]) && o[4] && o[4].tira && nivelNaClasse(ficha, c) >= o[2]).map(o => o[4].tira) : [];
 };
 const doNivelO = (f, x, l) => {
-  const L = REGRAS_DND.doNivel(x.c, l, x.sk, f.sis) || [],
+  const L = REGRAS_DND.doNivel(x.c, l, x.sk, edicaoDaClasse(f, x.c)) || [],
     T = opcionaisTirados(f, x.c);
   return T.length ? L.filter(t => !T.some(re => re.test(t.n))) : L;
 };
@@ -824,7 +824,7 @@ function caracteristicaSem(ficha, cls, re, nv) {
     if (cls && classe.c !== cls) continue;
     for (let l = 1; l <= Math.min(30, +classe.n || 0); l++) {
       if (nv && l !== nv) continue;
-      for (const t of REGRAS_DND.doNivel(classe.c, l, classe.sk, ficha.sis) || [])
+      for (const t of REGRAS_DND.doNivel(classe.c, l, classe.sk, edicaoDaClasse(ficha, classe.c)) || [])
         if (re.test(t.n)) {
           if (edicaoDaCaracteristica(ficha, chaveDaCaracteristica(classe.c, t)).off) tirou = true;
           else return false;
@@ -851,7 +851,7 @@ function caracteristicaRecursoFora(ficha, recursos) {
     vivas = new Set();
   (ficha.classes || []).forEach(classe => {
     for (let l = 1; l <= Math.min(30, +classe.n || 0); l++)
-      (REGRAS_DND.doNivel(classe.c, l, classe.sk, ficha.sis) || []).forEach(t => {
+      (REGRAS_DND.doNivel(classe.c, l, classe.sk, edicaoDaClasse(ficha, classe.c)) || []).forEach(t => {
         const e = edicaoDaCaracteristica(ficha, chaveDaCaracteristica(classe.c, t));
         if (e.off) {
           nomes.push(nomeSemUsos(t.n));

@@ -476,7 +476,7 @@ function abaInventarioHTML(ficha, contas) {
     `<button class="btn sm" data-a="ljabre">💰 Loja</button></h3>\n  ` +
     `<div class="mini" style="margin-bottom:12px">${cargaDoInventarioHTML(ficha, contas, peso, cap)}` +
     `<div><small class="mute" style="font-weight:700">Sintonização</small>` +
-    `<div style="font-family:var(--ff);font-size:26px;color:${ns > 3 ? 'var(--acc)' : 'inherit'}">${ns}/3</div></div>` +
+    `<div style="font-family:var(--ff);font-size:26px;color:${ns > limiteDeSintonia(ficha) ? 'var(--acc)' : 'inherit'}">${ns}/${limiteDeSintonia(ficha)}</div></div>` +
     `</div>\n  <div class="seg" style="margin:4px 0 12px" role="group" aria-label="Organização do inventário">` +
     `<button data-a="invmodo" data-v="auto" class="${ficha.invModo !== 'manual' ? 'on' : ''}">Automático</button>` +
     `<button data-a="invmodo" data-v="manual" class="${ficha.invModo === 'manual' ? 'on' : ''}">Meus grupos</button>` +
@@ -589,8 +589,10 @@ function espacosDeMagiaHTML(ficha, contas) {
         (contas.slots.some(Number) ? '' : `<p class="mute" style="margin:0;font-size:14px">Nenhum espaço.</p>`) +
         contas.slots
           .map((q, i) => {
+            const gasto = +(ficha.slots[i + 1] || 0);
+            const used = Math.max(0, gasto);
+            q += Math.max(0, -gasto); // espaço a mais (Drenar Item Mágico, mod/ficha/231)
             if (!q) return '';
-            const used = +(ficha.slots[i + 1] || 0);
             return (
               `<div class="sl"><b>${i + 1}º círculo</b><div class="pips">` +
               Array.from(
@@ -606,10 +608,15 @@ function espacosDeMagiaHTML(ficha, contas) {
         `</div>`
     : '';
 }
+/* truques que a classe dá: o artífice ganha os dele no 10º e no 14º; as outras, no 4º e no 10º */
+function truquesConhecidos({ c: classe, third, lv: nivel }) {
+  if (classe === 'artifice') return 2 + (nivel >= 10) + (nivel >= 14);
+  return TRUQUES_CONHECIDOS[classe] && !third ? TRUQUES_CONHECIDOS[classe] + (nivel >= 4) + (nivel >= 10) : null;
+}
 function cartaoDoConjuradorHTML(ficha, contas, dc0, conjurador) {
   const limite = limiteMagia(ficha, contas, conjurador),
     lim = limite ? limite.n : null,
-    cm = TRUQUES_CONHECIDOS[conjurador.c] && !conjurador.third ? TRUQUES_CONHECIDOS[conjurador.c] + (conjurador.lv >= 4) + (conjurador.lv >= 10) : null;
+    cm = truquesConhecidos(conjurador);
   const mine = ficha.magias.filter(m => (m.cls || dc0) === conjurador.c && !m.tag && !m.livre),
     quantos = mine.filter(m => +m.nv > 0 && m.prep).length,
     nc = mine.filter(m => +m.nv === 0).length;
@@ -699,7 +706,7 @@ function cartaoDaClasseHTML(ficha, classe, i) {
   });
   let prox = null;
   for (let l = +classe.n + 1; l <= 20 && !prox; l++) {
-    const p = REGRAS_DND.doNivel(classe.c, l, classe.sk, ficha.sis);
+    const p = REGRAS_DND.doNivel(classe.c, l, classe.sk, edicaoDaClasse(ficha, classe.c));
     if (p.length) prox = { l, p };
   }
   return (
@@ -759,7 +766,7 @@ function abaCaracteristicasHTML(ficha, contas) {
     `<button class="btn sm" data-a="semdesc" aria-pressed="${!SD}">${SD ? 'Texto completo' : 'Resumir'}</button></div>` +
     `<div class="cols${SD ? ' semdesc' : ''}"><div class="grid">` +
     ficha.classes.map((classe, i) => cartaoDaClasseHTML(ficha, classe, i)).join('') +
-    `</div>\n  <div class="grid">${escHTML(ficha, contas)}${especieHTML(ficha, contas)}${antecedenteHTML(ficha)}${talentosHTML(ficha, contas)}` +
+    `</div>\n  <div class="grid">${escHTML(ficha, contas)}${planosDoArtificeHTML(ficha)}${especieHTML(ficha, contas)}${antecedenteHTML(ficha)}${talentosHTML(ficha, contas)}` +
     (contas.auto.length || contas.jack || contas.crit < 20
       ? `<div class="card"><h3>Aplicado automaticamente</h3><ul style="margin:0;padding-left:20px">` +
         (contas.crit < 20 ? `<li>Crítico com ${contas.crit}–20 nos ataques</li>` : '') +

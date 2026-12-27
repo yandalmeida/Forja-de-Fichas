@@ -7,6 +7,8 @@
 
 const nivelDeArtifice = ficha => nivelNaClasse(ficha, 'artifice');
 const ehArtifice = (ficha, subclasse, nivel) => temSubclasse(ficha, 'artifice', subclasse, nivel, nivel);
+/* subclasse do livro novo (Forja do Artífice): os números mudam, os botões são os mesmos */
+const artificeNovo = ficha => /^ef24_/.test(subclasseDe(ficha, 'artifice') || '');
 const recursoDoArtifice = (ficha, nome) => recursosDaFicha(ficha, calcula(ficha)).find(r => r.n.startsWith(nome)) || null;
 
 /* ---------- criaturas do artífice: canhão e defensor ----------
@@ -96,10 +98,25 @@ embrulhaAcao('longo', original => {
 });
 
 /* ---------- Armeiro ---------- */
-const modeloDaArmadura = ficha => (ehArtifice(ficha, 'armeiro', 3) ? escolhaDe(ficha, 'modeloArm') : '');
+const modeloDaArmadura = ficha => (ehArtifice(ficha, 'armeiro', 3) ? escolhaDe(ficha, artificeNovo(ficha) ? 'modeloArm24' : 'modeloArm') : '');
 ALCANCE_D['Lançador de Raios'] = [27, 90];
+/* as armas do modelo em 2024: arm guarda a versão, para trocar sozinha quando o nível ou o tamanho muda */
+function armasDaArmadura24(ficha, comum) {
+  const nivel = nivelDeArtifice(ficha),
+    perfeita = nivel >= 15,
+    mais = nivel >= 9 ? 1 : 0; // Armeiro Aprimorado
+  const [arma] = {
+    encouracado: [{ nome: 'Demolidor de Força', dado: perfeita ? '2d6' : '1d10', tipo: 'energia', flag: '', props: ['alcance'] }],
+    guardiao: [{ nome: 'Pulso Trovejante', dado: perfeita ? '1d10' : '1d8', tipo: 'trovão', flag: '' }],
+    infiltrador: [{ nome: 'Lançador de Raios', base: 'Lançador de Raios', dado: perfeita ? '2d6' : '1d6', tipo: 'elétrico', flag: 'r' }]
+  }[modeloDaArmadura(ficha)] || [null];
+  if (!arma) return [];
+  const alcMais = arma.props && ficha.artGigante ? (perfeita ? 3 : 1.5) : 0;
+  return [{ ...comum, ...arma, bonus: mais, bdano: mais, ...(alcMais ? { alcMais } : {}), arm: [arma.nome, arma.dado, mais, alcMais].join('|') }];
+}
 function armasDaArmadura(ficha) {
   const comum = { attr: 'auto', prof: true, bonus: 0, props: [], ativa: true, arm: 1 };
+  if (artificeNovo(ficha)) return armasDaArmadura24(ficha, comum);
   const modelo = modeloDaArmadura(ficha);
   if (modelo === 'guardiao') return [{ ...comum, nome: 'Manoplas Trovejantes', dado: '1d8', tipo: 'trovão', flag: '' }];
   if (modelo === 'infiltrador') return [{ ...comum, nome: 'Lançador de Raios', base: 'Lançador de Raios', dado: '1d6', tipo: 'elétrico', flag: 'r' }];
@@ -109,7 +126,7 @@ function armasDaArmadura(ficha) {
 function sincronizaArmasDaArmadura(ficha) {
   const devia = armasDaArmadura(ficha);
   const tem = (ficha.armas || []).filter(arma => arma.arm);
-  if (devia.length === tem.length && devia.every((arma, i) => (tem[i].flag || '') === arma.flag)) return;
+  if (devia.length === tem.length && devia.every((arma, i) => (tem[i].flag || '') === arma.flag && tem[i].arm === arma.arm)) return;
   ficha.armas = [...(ficha.armas || []).filter(arma => !arma.arm), ...devia];
   salvaFicha(ficha);
 }
@@ -121,9 +138,12 @@ function fontesDoArtifice(ficha) {
 function armaduraAcertou(ficha, src, acertados, arma) {
   if (!SESSAO || !src || !arma || !arma.arm || !acertados.length) return;
   const ateMeuTurno = { src: src.id, n: 1, q: 'ini', anc: 'src' };
-  if (modeloDaArmadura(ficha) === 'guardiao') pedeCondicoes(acertados.slice(), [], 'Manoplas Trovejantes', { ...ateMeuTurno, due: 1 });
+  if (modeloDaArmadura(ficha) === 'encouracado') return ofereceEmpurrao(src, acertados); // mod/ficha/231
+  if (modeloDaArmadura(ficha) === 'guardiao')
+    pedeCondicoes(acertados.slice(), [], artificeNovo(ficha) ? 'Pulso Trovejante' : 'Manoplas Trovejantes', { ...ateMeuTurno, due: 1 });
   else if (nivelDeArtifice(ficha) >= 15) {
     pedeCondicoes(acertados.slice(), [], 'Brilho do Infiltrador', { ...ateMeuTurno, dsrc: 1 });
+    if (artificeNovo(ficha)) return; // em 2024 o próximo ataque não ganha nada
     pedeCondicoes(acertados.slice(), [], 'Brilho: +1d6 elétrico se acertar', { ...ateMeuTurno, ac: 1, uma: 1 });
   }
 }

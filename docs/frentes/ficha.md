@@ -82,3 +82,13 @@ classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vi
 - Reações: Proteção Aprimorada e o ataque da Sentinela em `20-mesa/091` e `mod/mesa/090`; Fortitude Aberrante em `salvaguardaOpcoes`.
 - À mão: o aliado que se teletransporta com a Passagem e a montaria do mestre só recebem o aviso; a telepatia da Escrita é texto no efeito.
 - Teste: `testes/marcas_do_dragao.py`.
+
+## Artífice de 2024 (27/12/2026, conta 3)
+- Duas versões com a mesma chave `artifice`: `window.ARTIF.novo(ficha)` (catalogos/artifice.js) diz se é a nova. Subclasse `tce_*` ou regras de 2014 = Tasha; subclasse `ef24_*`/`rv24_*` ou o livro `ef24` ligado = nova.
+  `edicaoDaClasse(ficha, classe)` devolve a edição que `REGRAS_DND.doNivel` pede ('2024ef' na nova): use-a no lugar de `ficha.sis`.
+- Planos: `ficha.planosArt` (chaves de itens); item criado leva `art: { k, id, ts }`. Cartão e contas em `app/40-ficha/231`; criar, carregar, drenar e transmutar em `mod/ficha/231`.
+- Subclasses: os mesmos botões do 204, com os números da versão (`artificeNovo(ficha)`).
+- Espaço a mais do Drenar = `ficha.slots[n]` negativo até o descanso longo.
+- `limiteDeSintonia(ficha)`: artífice 4/5/6, ladrão de 2024 no 13º 4. `embrulhaAcao` aceita mais de uma regra na mesma ação.
+- À mão: o fim da Estatura Gigante (botão), outra criatura usar o Item de Armazenar Magia, o bônus das Faixas do Golpe Desarmado. Enganar a Morte gasta um item só, o mais antigo.
+- Testes: `testes/artifice_2024.py` e `testes/artifice.py` (Tasha).

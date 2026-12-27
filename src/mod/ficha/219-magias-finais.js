@@ -233,6 +233,26 @@ const SERVO_MINUSCULO = () =>
     sent: 'Visão às cegas 18 m',
     ac: [{ n: 'Pancada', atk: 5, a: 'des', al: 'alcance 1,5 m', dano: '1d4+3', td: 'Concussão', t: '' }]
   });
+const servoHomunculo = circulo => ({
+  ...monstroVazio(),
+  id: 'servo_homunculo',
+  nome: 'Servo Homúnculo',
+  tam: 'Miúdo',
+  tipoM: 'Constructo',
+  ali: 'Neutro',
+  ca: 13,
+  pv: 5 + 5 * circulo,
+  desl: '6 m, Voo 9 m',
+  at: { for: 4, des: 15, con: 12, int: 10, sab: 10, car: 7 },
+  nd: '—',
+  imu: 'veneno',
+  imuC: 'exausto, envenenado',
+  sent: 'Visão no escuro 18 m',
+  idi: 'entende os idiomas que você fala',
+  tr: [{ n: 'Servo', t: 'Divide a iniciativa com quem o criou e age logo depois.' }],
+  ac: [{ n: 'Golpe de Força', atk: 0, a: 'mag', al: 'alcance 9 m', dano: '1d6+' + circulo, td: 'Energia', t: 'O seu ataque mágico.' }],
+  r: 'Magia Servo Homúnculo, ' + circulo + 'º círculo'
+});
 const CRIATURAS_DO_BESTIARIO = {
   'dança macabra': {
     nv: 5,
@@ -243,6 +263,12 @@ const CRIATURAS_DO_BESTIARIO = {
     ajusta: (monstro, conta) => somaNosAtaques(monstro, conta.md)
   },
   'criar mortos-vivos': { nv: 6, op: mortosCriados },
+  // Forja do Artífice: um só por vez, sem concentração
+  'servo homúnculo': {
+    nv: 2,
+    op: circulo => ({ 'Servo Homúnculo': { quantos: 1, molde: () => servoHomunculo(circulo) } }),
+    ajusta: (monstro, conta) => ({ ...monstro, ac: monstro.ac.map(ataque => ({ ...ataque, atk: conta.atk })) })
+  },
   'inseto gigante': {
     so2014: 1,
     nv: 4,

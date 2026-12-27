@@ -23,7 +23,7 @@ function descidaInfo(ficha, ci) {
     L,
     tl,
     at,
-    perde: REGRAS_DND.doNivel(classe.c, nivel, classe.sk, ficha.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n)),
+    perde: REGRAS_DND.doNivel(classe.c, nivel, classe.sk, edicaoDaClasse(ficha, classe.c)).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n)),
     sub: classe.sk && nivel - 1 < REGRAS_DND.subNv(classe.c, ficha.sis),
     fora: nivel === 1
   };

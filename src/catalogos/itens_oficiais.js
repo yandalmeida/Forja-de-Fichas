@@ -6,6 +6,8 @@
    valem sozinhas (defesasNoTexto). Bloco 1: Guia do Mestre (2024 e 2014); bloco 2: Tasha e Xanathar; bloco 3: Fizban e Book of Many Things; bloco 4: livros de cenário; bloco 5: Bigby, Chains of Asmodeus e Warcraft; bloco 6: Arcana Unleashed; bloco 7 em diante: aventuras. */
 Object.assign(window.LIVROS.ITM, {
   // ---------- Guia do Mestre: armas e armaduras ----------
+  dm_faixas1:{n:'Faixas do Golpe Desarmado +1',rar:'incomum',r:'+1 no ataque e no dano dos golpes desarmados, que podem causar energia em vez do tipo normal.'},
+  dm_faixas2:{n:'Faixas do Golpe Desarmado +2',rar:'raro',r:'+2 no ataque e no dano dos golpes desarmados, que podem causar energia em vez do tipo normal.'},
   dm_faixas3:{n:'Faixas do Golpe Desarmado +3',rar:'muito raro',r:'+3 no ataque e no dano dos golpes desarmados, que podem causar energia em vez do tipo normal.'},
   dm_arma_adamante:{n:'Arma de Adamante',rar:'incomum',arma:0,r:'Arma ou munição de adamante: todo acerto contra um objeto é crítico.'},
   dm_arma_prata:{n:'Arma Prateada',rar:'comum',arma:0,r:'Prata ligada à arma por alquimia: no crítico contra uma criatura que mudou de forma, causa um dado de dano a mais.'},

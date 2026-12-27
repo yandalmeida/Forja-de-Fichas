@@ -181,7 +181,7 @@ const TREINO = {
       bardo: { bravura: ['m', 'm,e'] },
       bruxo: { laminamaldita: ['m', 'm,e'] },
       mago: { cantante: ['', 'l'] },
-      artifice: { armeiro: ['', 'p'], ferreiro: ['m', ''] },
+      artifice: { armeiro: ['', 'p'], ferreiro: ['m', ''], ef24_artilheiro: ['Arco longo,Besta de mão,Besta pesada,Zarabatana,Mosquete,Pistola', ''] },
       clerigo: { forja: ['', 'p'], ordem: ['', 'p'], crepusculo: ['m', 'p'], tempestade: ['m', 'p'] }
     }
   },
@@ -220,7 +220,7 @@ const TREINO = {
       bardo: { bravura: ['m', 'm,e'], espadas: ['Cimitarra', 'm'] },
       bruxo: { laminamaldita: ['m', 'm,e'] },
       mago: { cantante: ['', 'l'] },
-      artifice: { armeiro: ['', 'p'], ferreiro: ['m', ''] },
+      artifice: { armeiro: ['', 'p'], ferreiro: ['m', ''], ef24_artilheiro: ['Arco longo,Besta de mão,Besta pesada,Zarabatana,Mosquete,Pistola', ''] },
       clerigo: { vida: ['', 'p'], natureza: ['', 'p'], tempestade: ['m', 'p'], guerra: ['m', 'p'], forja: ['', 'p'], ordem: ['', 'p'], crepusculo: ['m', 'p'] }
     },
     esp: {
@@ -363,7 +363,9 @@ function treinoDe(ficha) {
       return;
     }
     dar(tab[k], (CLASSES[k] || { n: k }).n + (primeira ? '' : ' (multiclasse)'));
-    const sb = tabela.sub[k] && classe.sk && tabela.sub[k][classe.sk];
+    // a chave da ficha traz o livro (tce_armeiro, phb14_vida); a da tabela, só o nome
+    const daClasse = tabela.sub[k] || {},
+      sb = classe.sk && (daClasse[classe.sk] || daClasse[classe.sk.replace(/^[a-z]+\d*_/, '')]);
     if (sb) {
       const S = (REGRAS_DND.SUB[k] || {})[classe.sk];
       dar(sb, S ? S.n : classe.sk);

@@ -20,7 +20,10 @@ function achaNoTexto(txt, L) {
 function achaSubclasse(classe, txt, sis) {
   if (!txt || !classe) return '';
   const f = { sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
-    K = Object.keys(REGRAS_DND.SUB[classe] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[classe][k])),
+    K = Object.keys(REGRAS_DND.SUB[classe] || {}).filter(
+      // folha de 2024: o Artífice é o da Forja do Artífice, não o da Tasha
+      k => pacoteLiberado(f, REGRAS_DND.SUB[classe][k]) && !(classe === 'artifice' && sis !== '2014' && /^tce_/.test(k))
+    ),
     base = k => k.replace(/^[a-z]+\d*_/, '').replace(/24$/, ''),
     achada = achaNoTexto(
       txt,
@@ -1236,7 +1239,7 @@ function fichaNovaDaFolha(resumo, C0, bg0) {
       ...new Set(
         [
           ...C0.map(x => (REGRAS_DND.SUB[x.c][x.sk] || {}).pk),
-          ...C0.map(x => CLASSES[x.c].pk),
+          ...C0.map(x => (x.c === 'artifice' && resumo.sis !== '2014' && !/^tce/.test(x.sk || '') ? CLASSES.artifice.tambem : CLASSES[x.c].pk)),
           ((resumo.sis === '2014' ? PHB_2014.RACAS : ESPECIES)[resumo.especie] || {}).pk,
           (bg0 || {}).pk,
           ...resumo.magias.map(m => (MAGIAS_DND.porNome[m.n.toLowerCase()] || {}).pk),

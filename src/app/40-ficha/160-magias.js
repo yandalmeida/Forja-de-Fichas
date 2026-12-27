@@ -5,6 +5,7 @@ function limiteMagia(ficha, contas, conjurador) {
   const nivel = conjurador.lv,
     md = contas.m[conjurador.a];
   if (window.LIVROS3.KNOWN[conjurador.c]) return { lab: 'Conhecidas', n: window.LIVROS3.KNOWN[conjurador.c][nivel - 1] };
+  if (conjurador.c === 'artifice' && window.ARTIF.novo(ficha)) return { lab: 'Preparadas', n: window.ARTIF.PREPARADAS24[Math.min(20, nivel) - 1] };
   if (conjurador.c === 'artifice') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(nivel / 2)) };
   if (conjurador.c === 'cacador') return nivel >= 3 ? { lab: 'Conhecidas', n: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11][nivel - 3] } : null;
   if (ficha.sis === '2014') {
@@ -52,6 +53,7 @@ function danoDaMagia(magia, magiaDoLivro, contas, conta, nivel) {
   return expressao;
 }
 const MAGIA_EM_INGLES = {
+  'Servo Homúnculo': 'Homunculus Servant',
   'Caldeirão Borbulhante': "Tasha's Bubbling Cauldron",
   'Portal Arcano': 'Arcane Gate',
   Telepatia: 'Telepathy',

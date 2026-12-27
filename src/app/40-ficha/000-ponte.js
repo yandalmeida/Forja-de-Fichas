@@ -446,6 +446,9 @@ function salvaguardaDoItem(...a) {
 function bebePocao(...a) {
   return fichaChama('bebePocao', a);
 }
+function ofereceEmpurrao(...a) {
+  return fichaChama('ofereceEmpurrao', a);
+}
 function depoisDoDanoDosLivros(...a) {
   return fichaChama('depoisDoDanoDosLivros', a);
 }

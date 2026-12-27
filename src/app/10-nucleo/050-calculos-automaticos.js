@@ -84,6 +84,19 @@ function defesaCA(ficha) {
   if (e) s += escTotal(e);
   return s;
 }
+/* com quantos itens dá para se sintonizar: 3; artífice 4 no 10º, 5 no 14º e 6 no 18º; ladrão de 2024 (Usar Dispositivo Mágico, 13º) 4 */
+function limiteDeSintonia(ficha) {
+  const nivel = c => +((ficha.classes || []).find(x => x.c === c) || {}).n || 0,
+    artifice = nivel('artifice'),
+    ladrao = ficha.sis !== '2014' && nivel('ladino') >= 13 && /(^|_)(ladrao|gatuno)$/.test((ficha.classes.find(x => x.c === 'ladino') || {}).sk || '');
+  return Math.max(artifice >= 18 ? 6 : artifice >= 14 ? 5 : artifice >= 10 ? 4 : 3, ladrao ? 4 : 3);
+}
+/* a versão das regras de uma classe: '2014', '2024' ou, para o Artífice da Forja do Artífice, '2024ef' (REGRAS_DND.doNivel) */
+function edicaoDaClasse(ficha, classe, subclasse) {
+  if (classe !== 'artifice') return ficha.sis;
+  const vista = subclasse === undefined && ficha.classes.some(c => c.c === classe) ? ficha : { ...ficha, classes: [{ c: classe, n: 1, sk: subclasse }] };
+  return window.ARTIF.novo(vista) ? '2024ef' : ficha.sis;
+}
 const itensSintonizados = f =>
   (f.itens || []).filter(x => x.sint).length + (f.armas || []).filter(x => x.sint).length + (f.defesa || []).filter(x => x.sint).length;
 const pedeSintonia = x => {
@@ -454,7 +467,7 @@ function equipamentoDeCriacao(ficha, criacao) {
   if (criacao.dimu) fx.imu = criacao.dimu;
   if (criacao.setA && +criacao.setV) fx.set = { [criacao.setA]: +criacao.setV };
   const sr = !!criacao.sint,
-    sint = sr && itensSintonizados(ficha) < 3,
+    sint = sr && itensSintonizados(ficha) < limiteDeSintonia(ficha),
     ob = criacao.r || '',
     id = uid();
   if (criacao.sub === 'arma') {
@@ -1588,7 +1601,7 @@ const PROPRIEDADES_DA_ARMA = [
   ['municao', 'Munição'],
   ['recarga', 'Recarga']
 ];
-const ferramentaExpAuto = f => f.classes.some(x => x.c === 'artifice' && +x.n >= 6);
+const ferramentaExpAuto = f => !window.ARTIF.novo(f) && f.classes.some(x => x.c === 'artifice' && +x.n >= 6); // só o da Tasha dobra ferramentas
 /* ---------- Tema por ficha ---------- */
 const CORES = [
   ['', 'Padrão', '#b0172d'],

@@ -69,6 +69,23 @@ const MAGIAS_A_ESCOLHER = [
     uso: 'longo',
     ab: 'int'
   },
+  // Item de Armazenar Magia do Artífice de 2024 (catalogos/artifice.js); vezes: quantos usos sem espaço
+  {
+    id: 'armazenar',
+    classe: 'artifice',
+    nivel: 11,
+    quando: ficha => window.ARTIF.novo(ficha),
+    nome: 'Item de Armazenar Magia',
+    quantas: 1,
+    minimo: 1,
+    maximo: 3,
+    lista: 'artifice',
+    acao: 1,
+    uso: 'longo',
+    vezes: ficha => 2 * Math.max(1, calcula(ficha).m.int),
+    soPeloUso: 1,
+    dica: 'Tempo de uma ação e sem material consumido. Quem estiver com o objeto gasta a ação de Magia e conjura com o seu INT.'
+  },
   // Pacto do Tomo: em 2024 vem também com dois rituais
   { id: 'tomo', classe: 'bruxo', nivel: 1, quando: ficha => pactoDe(ficha).has('tomo'), nome: 'Livro das Sombras', circulos: { 0: 3 }, lista: 'todas' },
   {
@@ -177,6 +194,7 @@ const regraAceita = (ficha, regra, doLivro) =>
   (!regra.escolas || regra.escolas.includes(doLivro.esc)) &&
   (!regra.nomes || regra.nomes.includes(doLivro.n)) &&
   (!regra.ritual || doLivro.rit) &&
+  (!regra.acao || /^Ação$/i.test(String(doLivro.t || '').trim())) &&
   (regra.id !== 'descobertas' || doLivro.nv <= maiorCirculo(ficha));
 /* Maestria em Magia e afins: no círculo dela, esta magia não gasta nada */
 const conjuraAVontade = (ficha, magia) => {
@@ -188,10 +206,10 @@ const contadorSubstituido = (ficha, talento, recurso) =>
   escolhasDoTalento(ficha, talento).some(
     regra => regra.recurso && regra.recurso.test(recurso.n) && (ficha.magias || []).some(m => m.escolha === regra.id && m.usos)
   );
-function marcaEscolha(magia, regra) {
+function marcaEscolha(magia, regra, ficha) {
   magia.escolha = regra.id;
   if (regra.uso && +magia.nv > 0 && !magia.usos) {
-    magia.usos = { max: 1, u: 0, r: regra.uso };
+    magia.usos = { max: regra.vezes && ficha ? regra.vezes(ficha) : 1, u: 0, r: regra.uso };
     magia.usoDaEscolha = 1;
   }
 }
@@ -203,7 +221,7 @@ function reconheceEscolhasAntigas(ficha, regras) {
       const doLivro = MAGIAS_DND.porNome[semMaiusculas(m.nome)];
       if (!doLivro || !regraAceita(ficha, regra, doLivro) || escolhidasNaMagia(ficha, regra, m.nv).length >= vagasDaEscolha(ficha, regra, m.nv)) return;
       m.auto = 'nova';
-      marcaEscolha(m, regra);
+      marcaEscolha(m, regra, ficha);
     })
   );
 }
@@ -226,6 +244,7 @@ function magiasSempreDaFicha(ficha) {
   ficha.classes.forEach(classe => {
     if (!CLASSES[classe.c]) return;
     if (ficha.sis !== '2014') junta(SEMPRE_DA_CLASSE[classe.c], +classe.n, classe.c);
+    if (classe.c === 'artifice' && window.ARTIF.novo(ficha)) junta({ 1: ['Consertar'] }, +classe.n, classe.c); // Magia do Funileiro (40-ficha/231)
     if (classe.c === 'patrulheiro' && marcouOpcao(ficha, ['opc_patrulheiro', 'consprimal'])) junta(CONSCIENCIA_PRIMAL, +classe.n, classe.c);
     junta((magiasDaSubclasse(ficha, classe).S || {}).mag, +classe.n, classe.c, ATRIBUTO_SEM_CONJURACAO[classe.c]);
   });
@@ -322,7 +341,7 @@ function corpoDaEscolhaHTML(ficha, regra) {
         ? 'Ficam sempre preparadas e não contam no limite.'
         : 'Precisam estar preparadas.',
     regra.uso
-      ? `Cada ${circulos.includes('0') ? 'magia de 1º círculo ou maior' : 'uma'} sai 1× sem espaço por descanso ${regra.uso === 'curto' ? 'curto ou longo' : 'longo'}.`
+      ? `Cada ${circulos.includes('0') ? 'magia de 1º círculo ou maior' : 'uma'} sai ${regra.vezes ? regra.vezes(ficha) : 1}× sem espaço por descanso ${regra.uso === 'curto' ? 'curto ou longo' : 'longo'}.`
       : '',
     regra.escolas ? 'Escola: ' + regra.escolas.join(' ou ') + '.' : '',
     regra.dica || ''
