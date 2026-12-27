@@ -50,3 +50,13 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
   Resistência funciona na linha da armadura (`data-v="d<índice>"`); a linha de cargas de arma ou peça não repete o efeito (`fx: null`).
 - Lembrete: em 2024, escudo sem treino não soma na CA (regra, não erro). Peça de defesa tem `k` = tipo de armadura; a chave do catálogo é `mk`.
 - Teste: `testes/defesas_do_catalogo.py`.
+
+## Visão na mesa (27/12, conta 1)
+- Sentidos de item (`fx.sent`) agora entram em "Aplicado automaticamente" (`calcula`, 10-nucleo/055), uma linha por sentido; antes não chegavam à mesa.
+- `sentidosDosTextos` (mod/mesa/225) lê também `escuro`, `escuroMais` ("ou +18 m"), `diabo` (Visão do Diabo) e `vinv` ("Vê o invisível N m").
+  A chave do cache de `sentidosDaFicha` inclui itens, defesas e armas (equipar ou sintonizar muda na hora).
+- `visaoNoEscuro` (mod/mesa/120) soma espécie, habilidades (Visão Umbral), invocações e itens; a Visão do Diabo vale como visão no escuro (névoa da luz).
+  `motivoDeNaoVer` aceita Visão do Diabo vinda de item; `veInvisivel` usa `vinv`.
+- Itens: Óculos da Noite, Cinturão Anão, Manto dos Olhos (vê o invisível, texto corrigido), Espada Negra (percepção às cegas 9 m).
+- Fica de fora: o cartão da espécie mostra só a visão da espécie (a dos itens está em "Aplicado automaticamente"); Gema da Visão e Olho de Vecna
+  dependem de ativar. Teste: `testes/visao_na_mesa.py`.

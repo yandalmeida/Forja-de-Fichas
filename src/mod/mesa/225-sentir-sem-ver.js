@@ -33,13 +33,30 @@ const SENTIDO_NO_TEXTO =
 const PRECISA_LIGAR = /ação|minuto|\bhora|fúria|\bki\b|ponto|forma/i;
 const SABE_ONDE_ESTA = /sabe onde está qualquer criatura (escondida ou )?invisível a até ([\d,]+) m/i;
 const NAO_VER_NAO_ATRAPALHA = /não ver o alvo não dá desvantagem|não sofre desvantagem por não ver o alvo/i;
+/* visão no escuro e afins, também no começo da frase: "Visão no escuro de 18 m (ou +18 m)" soma 18 a quem já tem */
+const VISAO_NO_ESCURO_NO_TEXTO = /^\s*(?:você (?:ganha|tem) )?visão no escuro(?: superior)?(?: de| até)? ([\d,]+) m(?:,? \(?ou \+([\d,]+) m)?/i;
+const VISAO_DO_DIABO_NO_TEXTO = /^\s*visão do diabo(?: de| até)? ([\d,]+) m/i;
+const VER_O_INVISIVEL_NO_TEXTO = /^\s*(?:você )?(?:vê|ver) (?:o |criaturas e objetos )?invisíve(?:l|is)(?: de| até| a)? ([\d,]+) m/i;
 const emNumero = texto => +String(texto).replace(',', '.') || 0;
+/* o que a frase diz de enxergar no escuro e o invisível; guarda o maior alcance de cada um */
+function anotaVisaoDaFrase(sentidos, frase) {
+  const escuro = VISAO_NO_ESCURO_NO_TEXTO.exec(frase);
+  if (escuro) {
+    sentidos.escuro = Math.max(sentidos.escuro, emNumero(escuro[1]));
+    if (escuro[2]) sentidos.escuroMais = Math.max(sentidos.escuroMais, emNumero(escuro[2]));
+  }
+  const diabo = VISAO_DO_DIABO_NO_TEXTO.exec(frase);
+  if (diabo) sentidos.diabo = Math.max(sentidos.diabo, emNumero(diabo[1]));
+  const invisivel = VER_O_INVISIVEL_NO_TEXTO.exec(frase);
+  if (invisivel) sentidos.vinv = Math.max(sentidos.vinv, emNumero(invisivel[1]));
+}
 function sentidosDosTextos(textos) {
-  const sentidos = { ve: 0, chao: 0, sabe: 0, sabeEscondido: false, precisaVer: false, semPena: false };
+  const sentidos = { ve: 0, chao: 0, sabe: 0, sabeEscondido: false, precisaVer: false, semPena: false, escuro: 0, escuroMais: 0, diabo: 0, vinv: 0 };
   textos.forEach(texto => {
-    texto.split(/[.;]/).forEach(frase => {
+    texto.split(/(?<!\d)[.;]|[.;](?!\d)/).forEach(frase => {
       const [comeco, ...resto] = frase.split(':');
       const candidatas = resto.length && !PRECISA_LIGAR.test(comeco) ? [comeco, ...resto] : [comeco];
+      candidatas.forEach(parte => anotaVisaoDaFrase(sentidos, parte));
       const [, nome, metros] = candidatas.map(parte => SENTIDO_NO_TEXTO.exec(parte)).find(Boolean) || [];
       if (!nome) return;
       const onde = /s[íi]smico/i.test(nome) ? 'chao' : 've';
@@ -56,7 +73,21 @@ const SENTIDOS_GUARDADOS = new Map();
 function sentidosDaFicha(ficha) {
   if (!ficha || ehCpr(ficha)) return sentidosDosTextos([]);
   const forma = transformacaoAtiva(ficha) || {};
-  const chave = JSON.stringify([ficha.sis, ficha.classes, ficha.especie, ficha.espEsc, ficha.esc, ficha.inv, ficha.tal, ficha.feats, forma.vcega]);
+  const usados = lista => (lista || []).map(item => [item.mk || item.k || item.n || item.nome, item.eq, item.sint, item.ativa, item.fx]);
+  const itens = [usados(ficha.itens), usados(ficha.defesa), usados(ficha.armas), ficha.defArm, ficha.defEsc];
+  const chave = JSON.stringify([
+    ficha.sis,
+    ficha.classes,
+    ficha.especie,
+    ficha.espEsc,
+    ficha.esc,
+    ficha.inv,
+    ficha.tal,
+    ficha.feats,
+    forma.vcega,
+    forma.dv,
+    itens
+  ]);
   const guardado = SENTIDOS_GUARDADOS.get(ficha.id);
   if (guardado && guardado.chave === chave) return guardado.sentidos;
   const tracos = tracosDe(ficha) || {};

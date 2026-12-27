@@ -721,10 +721,11 @@ function visaoNoEscuro(token) {
   const d = token.dados || {};
   if (d.ve !== undefined && d.ve !== '') return Math.max(0, +d.ve || 0);
   const info = infoDoToken(token);
-  if (info.f) return visaoNoEscuroDaFicha(info.f); // 40-ficha/229
+  // a Visão do Diabo (invocação ou item, sentidosDaFicha em mod/mesa/225) também enxerga no escuro comum
+  if (info.f) return Math.max(visaoNoEscuroDaFicha(info.f), sentidosDaFicha(info.f).diabo); // 40-ficha/229
   if (info.mon) {
     const m = String(info.mon.sent || '').match(/vis[ãa]o no escuro\s*(\d+(?:[.,]\d+)?)/i);
-    return m ? +m[1].replace(',', '.') : 0;
+    return Math.max(m ? +m[1].replace(',', '.') : 0, sentidosDoToken(token).diabo);
   }
   return 0;
 }

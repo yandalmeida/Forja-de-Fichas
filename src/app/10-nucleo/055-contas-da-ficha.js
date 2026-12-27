@@ -549,6 +549,8 @@ function calcula(ficha) {
   fontes.forEach(([nome, efeito]) => {
     const texto = textoDosEfeitos(efeito);
     if (texto) auto.push(nome + ': ' + texto);
+    // sentidos do item (visão no escuro, visão verdadeira...): cada um numa linha, que a mesa lê (sentidosDosTextos, mod/mesa/225)
+    if (efeito.sent) auto.push(...String(efeito.sent).split(/,\s*/));
   });
   const conta = {
     ficha,

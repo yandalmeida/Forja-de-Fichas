@@ -172,7 +172,11 @@
   ty_bracelete_pedra:{fx:{ic:['petrificado']}},
   bm_egide_euriale:{fx:{ic:['petrificado']}},
   mt_espada_prata:{fx:{ic:['enfeiticado']}},
-  dm_espada_negra:{fx:{ic:['enfeiticado','amedrontado']}},
+  dm_espada_negra:{fx:{ic:['enfeiticado','amedrontado'],sent:'Percepção às cegas 9 m'}},
+  // sentidos que a mesa usa: visão no escuro na névoa e na luz, ver o invisível nos ataques (mod/mesa/225)
+  oculos_noite:{fx:{sent:'Visão no escuro 18 m (ou +18 m)'}},
+  cint_anao:{fx:{sent:'Visão no escuro 18 m'}},
+  manto_olhos:{fx:{sent:'Visão no escuro 36 m, Vê o invisível 36 m'}},
   // entrega 5: os últimos itens que lançam magia e as lâminas que agem no 20
   eb_lanterna:{pw:[{id:'pi_eb_lanterna0',n:'Chama Contínua',ac:'ac',ef:'magia',mg:{nv:2}}]},
   dm_caldeirao_renascer:{pw:[{id:'pi_dm_caldeirao_renascer0',n:'Vidência',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:5}}]},

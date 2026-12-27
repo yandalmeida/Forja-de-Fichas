@@ -196,7 +196,7 @@ const ITM={
  elmo_brilho:{n:'Elmo do Brilho',rar:MR,sint:1,r:'Gemas com Bola de Fogo, Luz do Dia, Muralha de Fogo e Raio Solar.'},
  chapeu_disfarce:{n:'Chapéu do Disfarce',rar:I2,sint:1,r:'Disfarçar-se à vontade.'},
  chapeu_mago:{n:'Chapéu de Magia',rar:'comum',sint:1,r:'Foco arcano e um truque de mago extra 1x por dia.',pk:'xge'},
- oculos_noite:{n:'Óculos da Noite',rar:I2,r:'Visão no escuro de 18 m.'},
+ oculos_noite:{n:'Óculos da Noite',rar:I2,r:'Visão no escuro de 18 m; se já tiver, ela aumenta em 18 m.'},
  lentes_aguia:{n:'Olhos de Águia',rar:I2,sint:1,fx:{skv:{perc:1}},r:'Vantagem em Percepção pela visão.'},
  broche_escudo:{n:'Broche Escudo',rar:I2,sint:1,r:'Resistência a energia e imune a Mísseis Mágicos.'},
  colar_bolas:{n:'Colar de Bolas de Fogo',rar:RA,dano:'8d6',cd:'DES 15',r:'Contas que explodem como Bola de Fogo (cada conta é um uso; a quantidade é o número de contas).'},

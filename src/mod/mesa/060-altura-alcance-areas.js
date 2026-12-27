@@ -74,10 +74,12 @@ function motivoDeNaoVer(quemOlha, alvo) {
     if (!SESSAO || !regraLigada('luz') || !quemOlha || !alvo || quemOlha.id === alvo.id) return '';
     const distancia = metrosEntre(quemOlha, alvo);
     if (distancia <= visaoEspecie(quemOlha)) return '';
+    // Visão do Diabo: da invocação ou de um item (sentidosDoToken, mod/mesa/225)
     const diabo =
-      infoDoToken(quemOlha).f &&
-      (infoDoToken(quemOlha).f.inv || []).some(x => /vis[ãa]o d[oe] diabo/i.test(((window.INV || {})[String(x).split('#')[0]] || {}).n || '')) &&
-      distancia <= 36.01;
+      distancia <= sentidosDoToken(quemOlha).diabo + 0.01 ||
+      (!!infoDoToken(quemOlha).f &&
+        (infoDoToken(quemOlha).f.inv || []).some(x => /vis[ãa]o d[oe] diabo/i.test(((window.INV || {})[String(x).split('#')[0]] || {}).n || '')) &&
+        distancia <= 36.01);
     for (const objeto of OBJETOS_DA_MESA.m.values()) {
       if (objeto.tipo !== 'area' || !objeto.dados || !objeto.dados.a || andarDoObjeto(objeto) !== andarDe(alvo)) continue;
       const n = String((objeto.dados.z && objeto.dados.z.n) || objeto.dados.n || '');
@@ -337,6 +339,7 @@ const veInvisivel = (a, b) => {
   const v = visaoDoInvisivel(a);
   if (v && (!+v.r || metrosEntre(a, b) <= +v.r + 0.01)) return true;
   if (efeitosDoToken(a).some(e => e.vo)) return true;
+  if (metrosEntre(a, b) <= sentidosDoToken(a).vinv + 0.01) return true; // item que vê o invisível (Manto dos Olhos)
   return metrosEntre(a, b) <= visaoEspecie(a) + 0.01 && cobertura(a, b) !== 9; // percepção às cegas não passa de parede
 };
 /* regra opcional: você e um aliado em lados ou cantos opostos do mesmo inimigo */

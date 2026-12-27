@@ -150,7 +150,9 @@ function somaMovimentoDosTextos(ficha, contas, mv) {
 /* visão no escuro, em metros: espécie, forma ativa e o que os textos dão */
 function visaoNoEscuroDaFicha(ficha) {
   const daEspecie = Math.max(+(tracosDe(ficha) || {}).dv || 0, +(transformacaoAtiva(ficha) || {}).dv || 0);
-  const { visoes } = lidoDosTextos(ficha);
+  // os itens em uso também ("Visão no escuro 18 m (ou +18 m)" dos Óculos da Noite), um sentido por linha
+  const dosItens = fontesFx(ficha).flatMap(([, efeito]) => (efeito.sent ? String(efeito.sent).split(/,\s*/).flatMap(visaoNoTexto) : []));
+  const visoes = [...lidoDosTextos(ficha).visoes, ...dosItens];
   const semSoma = visoes.filter(({ mais }) => !mais).map(({ metros }) => metros);
   return visoes
     .filter(({ mais }) => mais)
