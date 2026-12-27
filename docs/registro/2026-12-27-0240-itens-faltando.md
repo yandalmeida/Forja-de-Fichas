@@ -1,0 +1,1 @@
+- 27/12 02:40 · conta 1 · Levantamento dos itens mágicos oficiais que faltam (844 famílias) e por quê: docs/frentes/itens-faltando.md.
