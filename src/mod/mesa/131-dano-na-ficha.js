@@ -93,14 +93,16 @@ function curaNosPv(token, ficha, contas, v) {
 }
 
 /* dano massivo mata na hora; dano em quem já está a 0 PV conta falha contra a morte (crítico conta duas) */
-function falhasContraAMorte(morte, dano, pvAntes, pvMaximo, critico, notas) {
+function falhasContraAMorte(ficha, dano, pvAntes, pvMaximo, critico, notas) {
+  const { morte } = ficha;
+  const limite = falhasQueMatam(ficha); // cinco para o Furioso Imortal (40-ficha/230)
   if (dano - pvAntes >= pvMaximo) {
-    morte.f = 3;
+    morte.f = limite;
     notas.push('💀 dano massivo: morte instantânea');
-  } else if (pvAntes === 0 && morte.f < 3) {
+  } else if (pvAntes === 0 && morte.f < limite) {
     if (morte.s >= 3) morte.s = 0;
-    morte.f = Math.min(3, morte.f + (critico ? 2 : 1));
-    notas.push('💀 ' + (critico ? 'duas falhas' : 'uma falha') + ' contra a morte (' + morte.f + '/3)');
+    morte.f = Math.min(limite, morte.f + (critico ? 2 : 1));
+    notas.push('💀 ' + (critico ? 'duas falhas' : 'uma falha') + ' contra a morte (' + morte.f + '/' + limite + ')');
   }
 }
 
@@ -115,10 +117,10 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   const queda = !salvouDaQueda && cairia && dano - antes < contas.pv ? quedaSegura(ficha, contas) || forcaDoTumulo(ficha, contas, dano, critico) : null; // 40-ficha/202
   if (salvouDaQueda) efeitoSalvou(token, salvouDaQueda);
   if (queda) notas.push(esc(queda.tx));
-  if (dano > 0 && !salvouDaQueda) falhasContraAMorte(morte, dano, antes, contas.pv, critico, notas);
+  if (dano > 0 && !salvouDaQueda) falhasContraAMorte(ficha, dano, antes, contas.pv, critico, notas);
   ficha.pv.temp = (+ficha.pv.temp || 0) - dosTemporarios;
   ficha.pv.atual = Math.max(salvouDaQueda ? 1 : queda ? queda.hp : 0, antes - dano);
-  if (ficha.pv.atual === 0 && antes > 0 && ataque && ataque.nl && morte.f < 3) {
+  if (ficha.pv.atual === 0 && antes > 0 && ataque && ataque.nl && morte.f < falhasQueMatam(ficha)) {
     if (ficha.sis === '2014') morte.s = 3;
     else {
       ficha.pv.atual = 1;

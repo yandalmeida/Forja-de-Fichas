@@ -506,6 +506,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   if (alvo && alc && alc.t === 'dist' && !alc.mag && efeitosDoToken(alvo).some(e => e.adist)) conta.d.push('Vento');
   if (escudoApanhaFlechas(alvo, alc)) conta.db.push(['-2', 'Escudo Apanha-Flechas']); // 40-ficha/214
   if (itemAtrapalhaMagia(alvo, alc)) conta.d.push('Escudo Guarda-Magia'); // 40-ficha/227
+  if (furiaAtrapalhaMagia(alvo, alc)) conta.d.push('Fúria Absorvente'); // 40-ficha/230
   vantagemPeloAlcance(conta, atacante, alvo, alc, pt);
   if (!regraLigada('van')) return conta;
   if (atacante && alvo && regraMarcada('flq') && quadradosEntre(atacante, alvo) <= 1 && !(alc && alc.t === 'dist') && flanco(atacante, alvo))
@@ -583,6 +584,7 @@ function efeitoDetalhe(efeito) {
   if (efeito.dw) partes.push('na primeira vez que cairia a 0 PV, fica com 1');
   if (efeito.cm) partes.push(efeito.cm === 'arc' ? 'CA 13 + DES sem armadura' : 'CA mínima ' + efeito.cm);
   if (efeito.vv) partes.push('voo ' + efeito.vv + ' m');
+  if (efeito.dve) partes.push('visão no escuro ' + efeito.dve + ' m');
   if (efeito.pz) partes.push('desvantagem para aberrações, celestiais, corruptores, elementais, fadas e mortos-vivos que o ataquem');
   if (efeito.tp) partes.push('vantagem em testes e salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tp]);
   if (efeito.tps) partes.push('vantagem em salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tps]);
@@ -654,6 +656,7 @@ function efeitoMonta(token, conds, de, molde) {
     'sn', // sente onde estão as criaturas, sem ver (225)
     'vi', // percepção às cegas ou visão verdadeira, em metros
     'vo', // vê o invisível
+    'dve', // visão no escuro, em metros
     'loc', // quem pôs o efeito sabe onde o token está
     'dcs', // tira isto dos ataques de quem pôs o efeito (Defesa contra Ataques Múltiplos, SW5e)
     'crt', // crítico a partir deste número contra o token (40-ficha/221)

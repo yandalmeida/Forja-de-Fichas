@@ -347,13 +347,14 @@ function danosDosLivrosExtras({ ficha, contas }, add) {
       tp: 'radiante',
       q: 'primeiro acerto do turno · 2d8 contra corruptores e mortos-vivos · radiante'
     });
-  if (ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) {
+  if (ehDoLivro(ficha, 'barbaro', 'na_elemental', 3) && (ficha.dmgX || {}).furia) {
     const nivel = nivelNaClasse(ficha, 'barbaro');
     add({
       id: 'elemfuria',
       n: 'Fúria Elemental',
       e: nivel >= 16 ? '1d10' : nivel >= 9 ? '1d8' : '1d6',
       w: W => W.corpo,
+      sempre: true,
       tp: danoDoElemento(ficha),
       q: 'em fúria, no lugar do Dano de Fúria · ' + (danoDoElemento(ficha) || 'escolha o elemento em Combate')
     });
@@ -373,9 +374,10 @@ function aindaNaoTeveAVez(token) {
 }
 const alvoProfano = () =>
   !!SESSAO && MAPA.toks && tokensMarcados().some(t => /corruptor|morto-vivo|mortos-vivos/i.test(((t.dados || {}).mon || {}).tipoM || ''));
-/* o Dano de Fúria (danosDoBarbaro, 10-nucleo/081): dobra na Ira Sangrenta; na Fúria Elemental dá lugar ao dado do elemento */
+/* o Dano de Fúria (danosDoBarbaro, 10-nucleo/081): dobra na Ira Sangrenta; na Fúria Elemental dá lugar ao dado do elemento, e a Forma de Urso
+   troca os benefícios da fúria pelos dela */
 function danoDaFuriaDosLivros(ficha, base) {
-  if (ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return '';
+  if (ehDoLivro(ficha, 'barbaro', 'na_elemental', 3) || ehDoLivro(ficha, 'barbaro', 'na_urso', 3)) return '';
   return ehDoLivro(ficha, 'barbaro', 'na_imortal', 10) ? base * 2 : base;
 }
 
@@ -402,12 +404,10 @@ function toqueDaMorteFonte(ficha, contas) {
    Quem já anotou uma arma com o mesmo nome fica com a sua. Chamada por desenhaFicha */
 function armasDosLivros(ficha) {
   const ataque = (nome, dado, tipo, attr = 'for') => ({ nome, dado, tipo, flag: '', attr, prof: true, bonus: 0, props: [], ativa: true, kg: 0, livro: 1 });
-  const emFuria = !!(ficha.dmgX || {}).furia;
   const de2014 = ficha.sis === '2014';
   const armas = [];
   if (ehDoLivro(ficha, 'barbaro', 'scag_batalha', 3)) armas.push(ataque('Espinhos da armadura (ação bônus, em fúria)', '1d4', 'perfurante'));
-  if (emFuria && ehDoLivro(ficha, 'barbaro', 'na_urso', 3))
-    armas.push(ataque('Mordida de urso', '1d8', 'perfurante'), ataque('Garras de urso', '2d6', 'cortante'));
+  armas.push(...armasDoUrso(ficha).map(arma => ataque(...arma))); // 40-ficha/230
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', de2014 ? '1d4' : '1d6', 'cortante'));
   if (ehDaEspecie(ficha, 'aarakocra')) armas.push(ataque('Garras', de2014 ? '1d4' : '1d6', 'cortante'));
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', de2014 ? 'perfurante' : 'cortante'));

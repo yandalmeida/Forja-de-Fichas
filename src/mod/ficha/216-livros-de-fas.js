@@ -279,7 +279,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     faz: situacao => recebeDoLivro(situacao, Math.max(1, situacao.contas.m.con + nivelNaClasse(situacao.ficha, 'barbaro')), 'Descanso Revigorante')
   },
   furiaprotet: {
-    ...emMim('bo', 'Fúria Protetora', porUmMinuto, { ca: 2, nt: 'só contra ataques corpo a corpo' }),
+    ...emMim('bo', 'Fúria Protetora', eu => ateMeuProximoTurno(eu), { ca: 2, nt: 'só contra ataques corpo a corpo' }),
     impede: ({ ficha }) => (ficha.escudo ? '' : 'precisa de um escudo.')
   },
   /* Bardo */

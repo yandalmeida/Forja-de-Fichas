@@ -105,7 +105,7 @@ with sync_playwright() as p:
     # ---- Bárbaro
     ficha(um('barbaro',10,'arvore'),sis='2024',armas=espada);ok('Raízes Golpeadoras: +3 m na sua vez',J("alcanceDoGolpe(fichaAberta(),fichaAberta().armas[0]).n")==4.5,J("alcanceDoGolpe(fichaAberta(),fichaAberta().armas[0])"))
     ficha(um('barbaro',14,'xge_fanatico'),dmgX={'furia':True});E(P,"mudaFicha(f=>{f.pv.atual=0})");W(500);ok('Fúria Além da Morte: 0 PV em fúria não derruba',not E(P,"infoDoToken(MAPA.toks.get('tA')).cond.includes('inconsciente')"));E(P,"mudaFicha(f=>{f.dmgX={}})");W(500);ok('acabou a fúria, cai',E(P,"infoDoToken(MAPA.toks.get('tA')).cond.includes('inconsciente')"))
-    ficha(um('barbaro',9,'na_elemental'),dmgX={'furia':True});ok('Fúria Elemental: 1d8 no 9º',danos().get('furiaelem',{}).get('e')=='1d8')
+    ficha(um('barbaro',9,'na_elemental'),dmgX={'furia':True},elemFuria='agua');d=danos();ok('Fúria Elemental: 1d8 no 9º, uma vez só',d.get('elemfuria',{}).get('e')=='1d8' and 'furiaelem' not in d)
 
     # ---- Druida e espadachim: áreas
     ficha(um('druida',14,'tce_esporos'),dmgX={'simbiose':True});usa('esporosesp');poe();z=zona('Esporos Espalhados');ok('Esporos Espalhados: cubo que pede CON, 2d10',z and z['tr'][0]['sv']=='con' and z['tr'][0]['dano']['expr']=='2d10' and z['rest']==10,z)

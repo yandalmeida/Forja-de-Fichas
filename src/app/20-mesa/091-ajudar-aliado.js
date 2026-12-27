@@ -191,6 +191,15 @@ const REGRAS_DE_AJUDA = [
         // ac: vale já no acerto, antes do dano, para o golpe inteiro mudar de alvo (veneno e outros efeitos também)
         mais: { toma: 1, troca: 1, ac: 1 }
       })
+  },
+  {
+    // Protetor Tribal (Novos Arquétipos, 3º), em fúria e com escudo: a mesma troca, só contra ataque corpo a corpo
+    nome: /^Fúria Protetora$/,
+    vale: s => !s.eu && !!s.q && s.q.c !== false && !!(s.f.dmgX || {}).furia && usaEscudo(s.f),
+    ajuda: s =>
+      s.oferece(1.5, 'troca de lugar e o ataque acerta você', () => ({ v: 0, tx: 'trocou de lugar e recebeu o golpe' }), {
+        mais: { toma: 1, troca: 1, ac: 1 }
+      })
   }
 ];
 

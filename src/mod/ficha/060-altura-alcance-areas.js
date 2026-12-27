@@ -19,6 +19,7 @@ const efeitoTemNumero = efeito =>
       efeito.sn ||
       efeito.vi ||
       efeito.vo ||
+      efeito.dve ||
       efeito.loc ||
       efeito.crt ||
       efeito.semres ||
@@ -70,6 +71,7 @@ const EFEITO_MAGIA = {
   'proteção contra o bem e o mal': { cond: [], quando: 'sempre', eu: 1, pz: 1 },
   'sinal de esperança': { cond: [], quando: 'sempre', eu: 1, tps: 'sab', nt: 'vantagem contra a morte e cura máxima' },
   voo: { cond: [], quando: 'sempre', eu: 1, vv: 18 },
+  'visão no escuro': { cond: [], quando: 'sempre', eu: 1, dve: 45, v14: { dve: 18 } },
   'disfarce de outro mundo de tasha': { cond: [], quando: 'sempre', eu: 2, vv: 12, ca: 2 },
   'esfera resiliente': { cond: [], imu: 'todos', nt: 'nada entra nem sai da esfera' },
   telecinésia: { cond: ['contido'], dur: ATE_O_TURNO_DE_QUEM_FEZ },
@@ -347,6 +349,7 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'sn',
     'vi',
     'vo',
+    'dve',
     'loc', // sentir sem ver (mod/mesa/225)
     'semres' // tipo de dano cuja resistência o token perde (Ruína Elemental)
   ].forEach(k => {

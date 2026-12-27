@@ -17,7 +17,8 @@ const surpresaDe = token => {
     e = I && entradaDoToken(token);
   return !!(e && e.dados.sur && !(+(I.dados.tf || {})[e.id] || 0) && regraDe(token) === '2014');
 };
-const exaustaoDe = t => (condicoesDe(t).includes('exausto') ? Math.max(1, +(t.dados || {}).exa || 1) : 0);
+/* os níveis de exaustão que atrapalham: o Furioso Imortal ignora o primeiro (40-ficha/230) */
+const exaustaoDe = t => (condicoesDe(t).includes('exausto') ? Math.max(0, Math.max(1, +(t.dados || {}).exa || 1) - exaustaoQueNaoConta(infoDoToken(t).f)) : 0);
 function regraDe(t) {
   const f = t && infoDoToken(t).f;
   if (f) return f.sis === '2014' ? '2014' : '2024';

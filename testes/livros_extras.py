@@ -301,7 +301,7 @@ with sync_playwright() as p:
     E(P, "mudaFicha(f=>{f.classes[0].n=14})"); W(300)
     ok('Apogeu Elemental (14º): imunidade', defesas() == [['imu', 'fogo']], defesas())
     ficha(um('barbaro', 10, 'na14_urso')); E(P, "act.dxtog({dataset:{v:'furia'}})"); W(600); E(P, "sincronizaArmasDosLivros(fichaAberta())")
-    ok('Forma de Urso: mordida 1d8, garras 2d6 e +1 na CA', J("fichaAberta().armas.map(a=>a.dado)") == ['1d8', '2d6'] and (ef('tA', 'Forma de Urso') or {}).get('ca') == 1, J("fichaAberta().armas"))
+    ok('Forma de Urso: mordida 1d8, garras 2d4 no 10º (dois ataques) e +1 na CA', J("fichaAberta().armas.map(a=>a.dado)") == ['1d8', '2d4'] and (ef('tA', 'Forma de Urso') or {}).get('ca') == 1, J("fichaAberta().armas"))
     usa('abracourso', ['tO'])
     ok('Abraço Esmagador: 2d8 + FOR', 41 <= hp('tO') <= 55, hp('tO'))
     E(P, "act.dxtog({dataset:{v:'furia'}})"); W(600); E(P, "sincronizaArmasDosLivros(fichaAberta())")

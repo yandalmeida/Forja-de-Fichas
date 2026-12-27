@@ -9,7 +9,7 @@ const TIPO_DE_MOVIMENTO_ESCRITO = { voo: 'voo', natacao: 'nado', escalada: 'esca
 const DEPENDE_DE_LIGAR =
   /\b(acao|reacao|minutos?|horas?|\d+ h|rodadas?|turno|enquanto|ativ[ao]|furia|formas?|transform\w*|familiar|companheiro|construto|enxame|draco|ele|ela)\b/;
 const FICHA_DE_CRIATURA = /\b(ca|pv) \d/;
-const PEDE_ESCOLHA = /\bescolha (um|uma)\b|\bescolha:|\bum beneficio\b|\bescolha visao\b/;
+const PEDE_ESCOLHA = /\bescolha (um|uma)\b|\bescolha:|\bum beneficio\b|\bconforme o elemento\b|\bescolha visao\b/;
 const MOVIMENTO_ESCRITO =
   /(?:^|, (?:e )?|\be )(?:deslocamento de )?((?:voo|natacao|escalada)(?: e (?:voo|natacao|escalada))?)(?: de)? (?:(\d+(?:,\d+)?) m\b|igua(?:l|is) ao (?:seu )?(?:deslocamento|normal)\b)(.*)/;
 const VISAO_ESCRITA = /(?:^|\be )visao no escuro (?:de )?(\d+(?:,\d+)?) m\b(?:,? ?\(?ou \+(\d+(?:,\d+)?) m)?/;
@@ -121,6 +121,8 @@ function movimentoDoQueEstaLigado(ficha, contas) {
     ligados.push(['voo', aPe]);
   // Arauto da Tempestade no mar (6º)
   if (temSub14a(ficha, 'barbaro', 'arauto', 6) && escolhaDe(ficha, 'arauto') === 'mar') ligados.push(['nado', 9]);
+  // Trilha Primordial (Raivoso Elemental, 40-ficha/230)
+  if (trilhaPrimordial(ficha)) ligados.push(trilhaPrimordial(ficha));
   // Forma Estrelada, constelação do Dragão (10º)
   if (ficha.estrela === 'dragao' && nivelNaClasse(ficha, 'druida') >= 10) ligados.push(['voo', 6, true]);
   return ligados;

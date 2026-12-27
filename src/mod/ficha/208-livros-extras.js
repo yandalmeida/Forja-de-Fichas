@@ -221,6 +221,7 @@ function depoisDoDanoDosLivros(pendente) {
   const eu = ficha && tokenDaFichaAberta();
   const [alvo] = pendente.alvos || [];
   if (eu && alvo && pendente.atq) escudoEspiritualNoAcerto(eu, calcula(ficha)); // Xamã (209)
+  if (eu) acertoDosArquetipos(pendente, ficha, eu); // 230
   if (
     !eu ||
     !alvo ||
@@ -246,7 +247,7 @@ function depoisDoDanoDosLivros(pendente) {
 /* ---- cair a 0 PV (quedaSegura, mod/mesa/130): { hp, tx } ou null ----
    Domínio da Morte (Longa Morte 11º): 1 ki. Casca Necrótica (Morto-Vivo 10º): explode em volta e dá exaustão */
 function quedaDosLivros(ficha, contas) {
-  const sentinela = sentinelaImortal(ficha, contas) || renasceNoFogo(ficha, contas) || quedaDosOficiais(ficha, contas); // 212, 213 e 215
+  const sentinela = sentinelaImortal(ficha, contas) || renasceNoFogo(ficha, contas) || quedaDosOficiais(ficha, contas) || quedaDosArquetipos(ficha, contas); // 212, 213, 215 e 230
   if (sentinela) return sentinela;
   const paga = recurso => {
     ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };
@@ -342,6 +343,7 @@ function vantagemDosLivrosNaSalvaguarda(token, atributo, condicoes) {
   if (firme) return 'Propósito Inabalável';
   const doSw5e = ficha && vantagemDoSw5eNaSalvaguarda(ficha, condicoes);
   if (doSw5e) return doSw5e;
+  if (vantagemDosArquetipos(ficha, atributo)) return vantagemDosArquetipos(ficha, atributo); // 230
   if (atributo !== 'sab') return '';
   const exaltado = [...MAPA.toks.values()].some(
     t => (t.id === token.id || !opostos(t, token)) && metrosEntre(t, token) <= 9.1 && efeitosDoToken(t).some(e => e.n === CAMPEAO_EXALTADO)
@@ -701,11 +703,11 @@ const PASSOS_DOS_LIVROS = {
       pedeSalvaguarda({
         alvos: idsDos(inimigosDoBotao(eu, 18)),
         at: 'sab',
-        cd: cdDaClasse(contas, 'for'),
+        cd: cdDaClasse(contas, 'car'),
         nome: 'Bastião Incansável',
         cond: [],
         src: eu.id,
-        ef: { ...porUmMinuto(eu), due: 1 }
+        ef: { ...porUmMinuto(eu), due: 1, rep: { at: 'sab', cd: cdDaClasse(contas, 'car') } }
       });
     }
   },

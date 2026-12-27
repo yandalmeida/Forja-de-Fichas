@@ -70,16 +70,16 @@ async function morteRola() {
     ficha.morte = { s: 0, f: 0 };
     texto = 'Recupera 1 PV e acorda!';
   } else if (natural === 1) {
-    ficha.morte.f = Math.min(3, ficha.morte.f + 2);
+    ficha.morte.f = Math.min(falhasQueMatam(ficha), ficha.morte.f + 2);
     texto = 'Duas falhas';
   } else if (tot >= 10) {
     ficha.morte.s = Math.min(3, ficha.morte.s + 1);
     texto = 'Sucesso';
   } else {
-    ficha.morte.f = Math.min(3, ficha.morte.f + 1);
+    ficha.morte.f = Math.min(falhasQueMatam(ficha), ficha.morte.f + 1);
     texto = 'Falha';
   }
-  if (ficha.morte.f >= 3) texto += ' · 💀 morreu';
+  if (ficha.morte.f >= falhasQueMatam(ficha)) texto += ' · 💀 morreu';
   else if (ficha.morte.s >= 3) texto += ' · estável';
   else if (natural !== 20) texto += ` · ${ficha.morte.s} sucesso(s), ${ficha.morte.f} falha(s)`;
   salvaFicha(ficha);

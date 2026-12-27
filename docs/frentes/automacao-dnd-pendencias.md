@@ -392,15 +392,17 @@ Classes de fãs e de prestígio:
 - Acadêmico, Médico: Cirurgião de Campo (6º)
 - Acadêmico, Político: Presença Sedutora (11º)
 
-### Novos Arquétipos: precisa do texto do livro (o catálogo só tem um resumo, muitas vezes sem dado, CD ou duração; não inventar): 102 características em 61 subclasses
+### Novos Arquétipos (o dono mandou o PDF em 27/12)
+
+Uma classe por vez: conferir o texto do catálogo (`livros6.js`) com o livro, escrever com palavras próprias (dado, CD, duração) e automatizar em `40-ficha/230` e
+`mod/ficha/230`, com teste em `testes/novos_arquetipos.py`. Páginas do PDF: bárbaro 6-12, bardo 14-20, bruxo 22-27, clérigo 29-34, druida 36-41, feiticeiro 43-48,
+guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulheiro 87-92.
+
+- ✅ **Bárbaro (6)**, 27/12. À mão: cura mágica pela metade e desligar item mágico (Desistente), truque da Magia Instintiva, tamanho Grande do urso no 11º, ficar no
+  espaço do aliado e protegê-lo da área (Defensor da Tribo), o círculo a mais da Cicatriz.
 
 **Novos Arquétipos (homebrew)**
 
-- Bárbaro, Caminho das Cicatrizes Rúnicas: Magia Furiosa (3º), Ritual de Misticismo (6º), Magia Instintiva (10º), Cicatriz Ritualística (14º)
-- Bárbaro, Caminho do Desistente: Aversão à Magia (3º), Supersticioso Revoltado (10º), Fúria Absorvente (14º)
-- Bárbaro, Caminho do Furioso Imortal: Guerreiro do Fogo e Gelo (6º), Fortitude Instintiva (14º)
-- Bárbaro, Caminho do Protetor Tribal: Ligação com a Terra Natal (6º), Defensor da Tribo (10º)
-- Bárbaro, Caminho do Raivoso Elemental: Trilha Primordial (6º), Ira Primitiva (10º)
 - Bardo, Colégio da Busca da Canção: Canções de Desbravador (3º), Refrão de Desbravador (6º), Combinar Canções (14º)
 - Bardo, Colégio da Comédia: Satirizar (3º), Faça-os Rir (6º), A Piada Mortal (14º)
 - Bardo, Colégio da Fortuna: Manipular a Sorte (6º), Roda do Infortúnio (14º)
@@ -452,4 +454,4 @@ Classes de fãs e de prestígio:
 3. Raças.
 4. Subclasses do Livro do Jogador, 2024 e 2014.
 5. Tasha e Xanathar; depois os outros oficiais.
-6. Classes e subclasses de fãs; Novos Arquétipos quando o dono mandar o livro.
+6. Classes e subclasses de fãs; Novos Arquétipos (em andamento).

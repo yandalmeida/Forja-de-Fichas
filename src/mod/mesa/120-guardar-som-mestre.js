@@ -721,13 +721,14 @@ function visaoNoEscuro(token) {
   const d = token.dados || {};
   if (d.ve !== undefined && d.ve !== '') return Math.max(0, +d.ve || 0);
   const info = infoDoToken(token);
+  const doEfeito = Math.max(0, ...efeitosDoToken(token).map(efeito => +efeito.dve || 0)); // magia Visão no Escuro, Ritual de Misticismo
   // a Visão do Diabo (invocação ou item, sentidosDaFicha em mod/mesa/225) também enxerga no escuro comum
-  if (info.f) return Math.max(visaoNoEscuroDaFicha(info.f), sentidosDaFicha(info.f).diabo); // 40-ficha/229
+  if (info.f) return Math.max(doEfeito, visaoNoEscuroDaFicha(info.f), sentidosDaFicha(info.f).diabo); // 40-ficha/229
   if (info.mon) {
     const m = String(info.mon.sent || '').match(/vis[ãa]o no escuro\s*(\d+(?:[.,]\d+)?)/i);
-    return Math.max(m ? +m[1].replace(',', '.') : 0, sentidosDoToken(token).diabo);
+    return Math.max(doEfeito, m ? +m[1].replace(',', '.') : 0, sentidosDoToken(token).diabo);
   }
-  return 0;
+  return doEfeito;
 }
 function luzMeus() {
   if (!SESSAO) return [];

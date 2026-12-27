@@ -366,10 +366,10 @@ Object.assign(act, {
       ficha.morte = ficha.morte || { s: 0, f: 0 };
       // regras de dano com 0 PV: o que sobra igual ou maior que o máximo de PV mata na hora; dano já caído conta uma falha
       if (!jaCaido && sobra >= calcula(ficha).pv) {
-        ficha.morte.f = 3;
+        ficha.morte.f = falhasQueMatam(ficha);
         avisoMorte = 'O dano que passou de 0 PV é igual ou maior que o máximo de PV: morte instantânea.';
       } else if (jaCaido) {
-        ficha.morte.f = Math.min(3, (+ficha.morte.f || 0) + 1);
+        ficha.morte.f = Math.min(falhasQueMatam(ficha), (+ficha.morte.f || 0) + 1);
         avisoMorte = 'Dano com 0 PV conta uma falha no teste contra a morte (um acerto crítico conta duas).';
       }
     });
@@ -427,9 +427,9 @@ Object.assign(act, {
         if (d20 === 20) {
           f.pv.atual = 1;
           f.morte = { s: 0, f: 0 };
-        } else if (d20 === 1) f.morte.f = Math.min(3, f.morte.f + 2);
+        } else if (d20 === 1) f.morte.f = Math.min(falhasQueMatam(f), f.morte.f + 2);
         else if (d20 >= 10) f.morte.s = Math.min(3, f.morte.s + 1);
-        else f.morte.f = Math.min(3, f.morte.f + 1);
+        else f.morte.f = Math.min(falhasQueMatam(f), f.morte.f + 1);
       });
       mostraRolagem({
         label: titulo,

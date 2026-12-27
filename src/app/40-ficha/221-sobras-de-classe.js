@@ -43,16 +43,6 @@ function minimoDoTranse(atacante) {
 /* Fúria Além da Morte (Fanático 14º): com 0 PV em fúria, continua de pé */
 const furiaAlemDaMorte = ficha => !!(ficha.dmgX || {}).furia && (ficha.morte || {}).f < 3 && temHabilidade(ficha, 'Fúria Além da Morte');
 
-function danosDasSobras({ ficha, contas }, add) {
-  // Caminho Elemental: em fúria, o dado do elemento entra no lugar do Dano de Fúria
-  if ((ficha.dmgX || {}).furia && nivelNaClasse(ficha, 'barbaro') >= 3 && temHabilidade(ficha, 'Fúria Elemental')) {
-    const nivel = nivelNaClasse(ficha, 'barbaro');
-    const dado = nivel >= 16 ? '1d10' : nivel >= 9 ? '1d8' : '1d6';
-    add({ id: 'furiaelem', n: 'Fúria Elemental', e: dado, q: 'no lugar do Dano de Fúria: desligue o bônus da Fúria · do seu elemento' });
-  }
-}
-FONTES_DE_DANO_EXTRA.push(danosDasSobras);
-
 ACOES_DOS_LIVROS.push(
   {
     id: 'mantomaj',

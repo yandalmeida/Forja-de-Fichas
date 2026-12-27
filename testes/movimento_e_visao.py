@@ -27,6 +27,7 @@ BASE = '''window.__M=o=>{exemplo();const f=clone(Object.values(fichas)[0]);
 # textos do catálogo que falam de voo, natação, escalada ou visão no escuro e não são permanentes: têm botão, pedem ação ou são de
 # uma criatura companheira. Conteúdo novo que caia aqui precisa de botão próprio, ou de um texto que a ficha leia.
 COM_BOTAO_OU_DE_CRIATURA = {
+    'Ritual de Misticismo', 'Trilha Primordial',
     'Forma Selvagem', 'Guia da Lâmina', 'Aspecto do Selvagem', 'Poder do Selvagem', 'Fúria dos Deuses', 'Sintonia Totêmica', 'Performance Animadora',
     'Dádiva Elemental', 'Pavor Superior', 'Companheiro Vestígio', 'Passos da Noite', 'Dispersão', 'Nascido da Tempestade', 'Constelações Cintilantes',
     'Invocar Espírito do Fogo Selvagem', 'Revelação na Carne', 'Asas de Dragão', 'Asas Transcendentais', 'Coroa de Fogo Mágico', 'Exemplar Arcano',
@@ -37,7 +38,7 @@ COM_BOTAO_OU_DE_CRIATURA = {
 }
 # ainda só texto (docs/frentes/automacao-dnd-pendencias.md): ao automatizar, passe para a lista de cima
 AINDA_SO_TEXTO = {
-    'Alma Bestial', 'Ritual de Misticismo', 'Trilha Primordial', 'Forma Prodigiosa', 'Enxame Fortalecido', 'Forma Corrompida', 'O Terceiro Olho',
+    'Alma Bestial', 'Forma Prodigiosa', 'Enxame Fortalecido', 'Forma Corrompida', 'O Terceiro Olho',
     'Pedra de Transmutação', 'Pedra do Transmutador', 'Passada dos Elementos', 'Técnicas de Ninjútsu', 'Espadachim Mítico', 'Adaptação Animal (1º)',
     'Traço Variável', 'Aspecto Dracônico Aprimorado', 'Transformação Bêntica', 'Dádiva da Fuga Nebulosa',
 }

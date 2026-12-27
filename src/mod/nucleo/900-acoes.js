@@ -66,6 +66,7 @@ function rolaDanoNosAlvos(pendente) {
     tps,
     cr: mis ? pendente.misto : !!pendente.crit,
     tipo: rolagem.tipo,
+    rotulo: pendente.label || '', // o nome do ataque
     de: pendente.de || meuApelido()
   };
   mostraRolagem({

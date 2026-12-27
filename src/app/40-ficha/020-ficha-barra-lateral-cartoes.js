@@ -803,7 +803,7 @@ function testesDeMorteHTML(ficha) {
           .map(i => `<button class="dot ${i < ficha.morte.s ? 's' : ''}" data-a="morte" data-k="s" data-v="${i}" aria-label="Sucesso ${i + 1}"></button>`)
           .join('') +
         `</div><div class="ds">Falhas ` +
-        [0, 1, 2]
+        Array.from({ length: falhasQueMatam(ficha) }, (_, i) => i)
           .map(i => `<button class="dot ${i < ficha.morte.f ? 'f' : ''}" data-a="morte" data-k="f" data-v="${i}" aria-label="Falha ${i + 1}"></button>`)
           .join('') +
         `</div><button class="btn sm pri" data-a="rmorte">Rolar teste</button></div></div>`
