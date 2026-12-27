@@ -178,4 +178,4 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   - `ouveFotoDoBanco`: tempo real de `sessao_fotos`, para quem perdeu o sinal ao vivo `dd`.
   - `ouveTokenDoBanco` (020): com as fotos fora da linha, a coluna `img` vazia do aviso não apaga a foto da tela (só imagem de verdade, de app antigo, entra).
   - Testes: `testes/mesa_fotos_tokens.py` (duas telas, inclusive banco sem a tabela: `window.__semFotos` no banco falso) e `testes/banco_fotos_dos_tokens.mjs`.
-- **Falta:** passo 2 depois da publicação (conferência = 0). App aberto antes da publicação ainda grava a foto na linha até recarregar.
+- **Passo 2 aplicado** (27/12, depois da 2026.12.30-y): nenhuma linha de token com imagem. App aberto antes da publicação ainda pode gravar a foto na linha até recarregar; a mesa nova lê assim mesmo.

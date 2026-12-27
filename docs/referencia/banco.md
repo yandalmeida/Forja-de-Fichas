@@ -9,5 +9,5 @@ Mudança no banco só com o ok do dono, sempre com o arquivo SQL em `banco/` e o
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 - 27/12/2026 (conta 1, com o ok do dono): `2026-12-27_fotos-dos-tokens.sql` aplicada pelo conector (`sessao_fotos`, 8 fotos copiadas, 0 faltando,
-  no tempo real). **`2026-12-28_fotos-tira-da-linha.sql` ainda não**: roda depois do app novo publicado, com a consulta de conferência dando 0.
+  no tempo real). `2026-12-28_fotos-tira-da-linha.sql` também aplicada, depois da publicação da 2026.12.30-y (conferência deu 0; 0 linhas com imagem, 8 fotos).
 - 27/12/2026 (conta 2, com o ok do dono): `2026-12-27_foto-do-perfil.sql` aplicada pelo conector. Só acrescenta `perfis.avatar`.
