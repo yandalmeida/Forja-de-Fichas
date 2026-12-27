@@ -376,3 +376,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% (−0,1) depois do movimento, da visão e das vantagens lidos do texto e dos antecedentes de 2014 (contas da ficha, na base).
 - 27/12: 91,2% (igual) depois do bárbaro dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do bardo dos Novos Arquétipos.
+- 27/12: 91,2% (igual) depois do bruxo dos Novos Arquétipos.

@@ -203,6 +203,7 @@ function danoDosLivrosNaMagia(ficha, contas, doLivro, magia) {
   const dominio = ['scag_arcano', 'na_criacao', 'na_mente', 'na_tempo'].some(chave => ehDoLivro(ficha, 'clerigo', chave, 8));
   const deClerigo = !magia.cls || magia.cls === 'clerigo';
   if (dominio && deClerigo && ficha.sis === '2014' && !(+doLivro.nv > 0) && contas.m.sab > 0) return '+' + contas.m.sab;
+  if (doLivro.dadoExtra && doLivro.kind !== 'ATQ') return doLivro.dadoExtra; // Conjuração Elemental (232)
   const daSombra = danoDaFormaSombria(ficha, doLivro); // Warcraft (211)
   if (daSombra) return daSombra;
   const doFogo = danoDoVinculoAprimorado(ficha, doLivro); // Fogo Selvagem (213)
@@ -222,6 +223,7 @@ function depoisDoDanoDosLivros(pendente) {
   const [alvo] = pendente.alvos || [];
   if (eu && alvo && pendente.atq) escudoEspiritualNoAcerto(eu, calcula(ficha)); // Xamã (209)
   if (eu) acertoDosArquetipos(pendente, ficha, eu); // 230
+  if (eu) acertoDosPatronos(pendente, ficha, eu); // 232
   if (
     !eu ||
     !alvo ||
@@ -247,7 +249,12 @@ function depoisDoDanoDosLivros(pendente) {
 /* ---- cair a 0 PV (quedaSegura, mod/mesa/130): { hp, tx } ou null ----
    Domínio da Morte (Longa Morte 11º): 1 ki. Casca Necrótica (Morto-Vivo 10º): explode em volta e dá exaustão */
 function quedaDosLivros(ficha, contas) {
-  const sentinela = sentinelaImortal(ficha, contas) || renasceNoFogo(ficha, contas) || quedaDosOficiais(ficha, contas) || quedaDosArquetipos(ficha, contas); // 212, 213, 215 e 230
+  const sentinela =
+    sentinelaImortal(ficha, contas) ||
+    renasceNoFogo(ficha, contas) ||
+    quedaDosOficiais(ficha, contas) ||
+    quedaDosArquetipos(ficha, contas) ||
+    quedaDosPatronos(ficha); // 212, 213, 215, 230 e 232
   if (sentinela) return sentinela;
   const paga = recurso => {
     ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };
@@ -758,22 +765,6 @@ const PASSOS_DOS_LIVROS = {
     mesa: true,
     impede: ({ eu }) => (umInimigoPerto(eu, 36) ? '' : 'marque (🎯) quem está preso no Abraço da Terra.'),
     faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.sab), 'concussão', 'Esmagamento Rochoso')
-  },
-  vinganca: {
-    eco: 'ac',
-    mesa: true,
-    impede: ({ eu }) => (umInimigoPerto(eu, 18) ? '' : 'marque (🎯) um alvo a até 18 m.'),
-    faz({ eu, contas }) {
-      pedeSalvaguarda({
-        alvos: [umInimigoPerto(eu, 18).id],
-        at: 'car',
-        cd: cdDaClasse(contas, 'car'),
-        nome: 'Marca da Vingança',
-        cond: [],
-        src: eu.id,
-        ef: { ...porUmMinuto(eu), vul: 'radiante' }
-      });
-    }
   },
   fontesangue: {
     eco: 'ac',

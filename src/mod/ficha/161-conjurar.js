@@ -188,6 +188,10 @@ const temAlvosMarcados = () => !!(SESSAO && MAPA.alvos && MAPA.alvos.size);
 function danoDoAtaqueMagico({ ficha, contas, lab, dm, d, token }) {
   const tipo = (d && d.tipo) || '';
   const extras = extrasDoAtaqueMagico(ficha, contas, token);
+  if (d && d.dadoExtra) {
+    extras.partes.push([d.dadoExtra.slice(1), tipo]);
+    extras.nomes.push(d.dadoExtra);
+  }
   const dano = { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + marcasDaMagia(ficha, d), ...magiaPotencializada(ficha) };
   if (!extras.partes.length) return dano;
   return {
@@ -408,7 +412,7 @@ function conjuraMagia(i, modo, nivel) {
   const magia = ficha.magias[i];
   // "Usar de novo" enquanto concentra (166-magia-de-novo): sem contramágica, invocação, zona nem nova concentração
   const deNovo = COMBATE.deNovo && COMBATE.deNovo.nome === magia.nome ? COMBATE.deNovo : null;
-  const doLivro = magiaComTipo(i, ficha, magia, deNovo);
+  const doLivro = magiaConvertida(magia, magiaComTipo(i, ficha, magia, deNovo)); // Conjuração Elemental, Manipulação de Energia (232)
   COMBATE.deNovo = null;
   const nv = +magia.nv;
   const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d: doLivro, deNovo };

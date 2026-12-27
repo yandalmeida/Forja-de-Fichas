@@ -61,7 +61,16 @@ async function efeitosNoTurnoSemZonas(ent, momento, volta) {
       id: 'sv' + uid(),
       tipo: 'sv',
       oculto: !!t.oculto,
-      dados: { at: e.rep.at, cd: e.rep.cd, nome: e.n + ' (repetir)', alvos: [t.id], efx: e.id, de: meuApelido(), ts: Date.now() }
+      dados: {
+        at: e.rep.at,
+        cd: e.rep.cd,
+        nome: e.n + ' (repetir)',
+        alvos: [t.id],
+        efx: e.id,
+        ...(e.rep.des ? { des: [t.id], desN: e.n } : {}),
+        de: meuApelido(),
+        ts: Date.now()
+      }
     });
   }
   if (out.length) {

@@ -25,11 +25,13 @@ function defesasDoToken(token) {
       if (e[k]) defesas.push(...defesaLista(e[k], k, e.n)); // "não mágico" e "dano de magias" também valem nos efeitos
     });
   });
-  // Ruína Elemental (mod/ficha/219): perde a resistência ao tipo escolhido
-  const semResistir = efeitosDoToken(token)
-    .map(e => e.semres)
-    .filter(Boolean);
-  if (semResistir.length) defesas = defesas.map(x => (x.tp === 'res' ? { ...x, t: x.t.filter(t => !semResistir.includes(t)) } : x));
+  // Ruína Elemental (mod/ficha/219) e Marca da Vingança (mod/ficha/232): perde a resistência ao tipo; com semimu, a imunidade também
+  efeitosDoToken(token)
+    .filter(e => e.semres)
+    .forEach(({ semres, semimu }) => {
+      const perde = defesa => defesa.tp === 'res' || (semimu && defesa.tp === 'imu');
+      defesas = defesas.map(defesa => (perde(defesa) ? { ...defesa, t: defesa.t.filter(t => t !== semres) } : defesa));
+    });
   if (info.cond.includes('petrificado')) {
     defesas.push({ tp: 'res', t: TIPOS_DE_DANO, n: 'Petrificado', on: true });
     if (regraDe(token) === '2014') defesas.push({ tp: 'imu', t: ['veneno'], n: 'Petrificado', on: true });

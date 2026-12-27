@@ -275,7 +275,7 @@ function zonaPode(objeto, token) {
   const k = vezDaZona(),
     z = objeto.dados.z;
   if (!k) return false;
-  if (z.em && token.id === z.src) return false;
+  if ((z.em && token.id === z.src) || z.poupa === token.id) return false; // poupa: imune à própria área (Esfera de Obliteração)
   const s = z.src && MAPA.toks.get(z.src);
   if (z.op && s && !opostos(s, token)) return false;
   if (andarDoObjeto(objeto) !== andarDe(token) || (s && planoBase(s) !== planoBase(token))) return false;

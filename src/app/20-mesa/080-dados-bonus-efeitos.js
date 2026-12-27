@@ -354,8 +354,9 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
     O.push(
       ...reacoesDosOficiais(ficha, contas, ataque),
       ...reacoesDosFas(ficha, contas, ataque, dano, tipo),
-      ...reacoesDoPrestigio(ficha, contas, ataque, dano, tipo)
-    ); // 40-ficha/215 a 217
+      ...reacoesDoPrestigio(ficha, contas, ataque, dano, tipo),
+      ...reacoesDosPatronos(ficha, contas, ataque, dano)
+    ); // 40-ficha/215 a 217 e 232
   if (typeof reacoesDoSw5e === 'function') O.push(...reacoesDoSw5e(ficha, contas, ataque, dano)); // maestrias do SW5e (40-ficha/223)
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
   if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, ataque)); // Pedra e Tempestade do golias (40-ficha/199)

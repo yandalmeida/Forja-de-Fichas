@@ -498,3 +498,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Efeitos novos (conta 2, 27/12):** `sbo` (sem ações bônus), `tkn` ('int sab': desvantagem só nos testes), `uds` (sai depois da próxima salvaguarda, `gastaNaSalvaguarda`),
   `hxq` (dano extra de qualquer ataque que acerte), `dve` (visão no escuro em metros), `fere`/`zera` (dano ao pôr o efeito). `res`, `imu` e `vul` de um efeito aceitam
   "não mágico" e "dano de magias" (`defesaLista`, mod/ficha/120).
+- **Mais para o motor (bruxo dos Novos Arquétipos):** `COMBATE.conversao` + `magiaConvertida` (mod/ficha/232) trocam o tipo da próxima magia e somam um dado; `rep.des`
+  (repete com desvantagem), `semimu` (com `semres`), `sarma` (`aa` só com arma), `hxt: '='` (`hx` com o tipo do ataque), `poupa` na zona (não fere esse token).

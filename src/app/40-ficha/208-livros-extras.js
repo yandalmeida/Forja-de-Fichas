@@ -232,7 +232,8 @@ const ACOES_DOS_LIVROS = [
     id: 'vinganca',
     n: 'Marca da Vingança',
     dica: 'Ação: um alvo a até 18 m faz CAR ou fica vulnerável a dano radiante por 1 minuto',
-    quando: f => ehDoLivro(f, 'bruxo', 'na_arcanjo', 14)
+    quando: f => ehDoLivro(f, 'bruxo', 'na_arcanjo', 14),
+    recurso: 'Marca da Vingança'
   },
   {
     id: 'fontesangue',
@@ -343,9 +344,9 @@ function danosDosLivrosExtras({ ficha, contas }, add) {
     add({
       id: 'angelical',
       n: 'Poder Angelical',
-      e: alvoProfano() ? '2d8' : '1d8',
+      e: (alvoProfano() ? 2 : 1) * (nivelNaClasse(ficha, 'bruxo') >= 12 ? 2 : 1) + 'd8',
       tp: 'radiante',
-      q: 'primeiro acerto do turno · 2d8 contra corruptores e mortos-vivos · radiante'
+      q: 'primeiro acerto do turno · dobra contra corruptores e mortos-vivos · radiante'
     });
   if (ehDoLivro(ficha, 'barbaro', 'na_elemental', 3) && (ficha.dmgX || {}).furia) {
     const nivel = nivelNaClasse(ficha, 'barbaro');
@@ -387,7 +388,7 @@ const danoDoElemento = ficha => (ELEMENTOS_DA_FURIA[ficha.elemFuria] || ['', '']
 /* Despertar do Elemento (3º, resistência) e Apogeu Elemental (14º, imunidade); chamada por defesasDaFicha (20-mesa/120) */
 function defesasDosLivros(ficha) {
   const tipo = danoDoElemento(ficha);
-  if (!tipo || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return [];
+  if (!tipo || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return defesasDosPatronos(ficha); // 40-ficha/232
   const imune = nivelNaClasse(ficha, 'barbaro') >= 14;
   return [{ k: 'livro.elem', n: imune ? 'Apogeu Elemental' : 'Despertar do Elemento', tp: imune ? 'imu' : 'res', t: [tipo] }];
 }

@@ -402,15 +402,11 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   espaço do aliado e protegê-lo da área (Defensor da Tribo), o círculo a mais da Cicatriz.
 - ✅ **Bardo (6)**, 27/12, em `40-ficha/231` e `mod/ficha/231` (`testes/novos_arquetipos_bardo.py`). À mão: levar os aliados na Ária, a imunidade de 24 h e o fim do riso
   ao sofrer dano (Faça-os Rir), o d6 do último azar da Roda, a troca de perícia repetida (Proficiência Adicional).
+- ✅ **Bruxo (6)**, 27/12, em `40-ficha/232` e `mod/ficha/232` (`testes/novos_arquetipos_bruxo.py`). À mão: ordens aos zumbis, o ataque extra na ação bônus do Avatar
+  Espiritual, a espera de 7 dias do Desejo, o tamanho Grande e o fim do Pseudo-Titã (botão), quem está bem no espaço da Esfera (4d6 sem salvaguarda) e ser sugado por ela.
 
 **Novos Arquétipos (homebrew)**
 
-- Bruxo, Patrono: A Morte: Cria da Não-Vida (3º), Dança da Morte (14º)
-- Bruxo, Patrono: O Arcanjo Vingador: Servo dos Anjos (3º), Virtudes Celestiais (10º)
-- Bruxo, Patrono: O Espírito Heroico: Retaliação Resoluta (3º), Salvaguarda Heroica (10º), Avatar Espiritual (14º)
-- Bruxo, Patrono: O Supragênio: Forma Prodigiosa (10º)
-- Bruxo, Patrono: O Titã Caído: Manipulação de Energia (3º), Incentivo Titânico (6º), Bênção do Empíreo (10º), Pseudo-Titã (14º)
-- Bruxo, Patrono: O Vazio: Proteção do Vácuo (6º), Manto do Esquecimento (10º)
 - Clérigo, Domínio da Água: Água Revigorante (6º), Chuva Ácida (17º)
 - Clérigo, Domínio da Criação: Corpo de Adamante (17º)
 - Clérigo, Domínio da Mente: Surto Psíquico (3º)

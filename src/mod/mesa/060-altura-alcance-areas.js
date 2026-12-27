@@ -429,7 +429,7 @@ function vantagemContraOAlvo(atacante, alvo, pt, conta) {
     if (perto && (condicoes.includes('paralisado') || condicoes.includes('inconsciente'))) conta.crit = true;
   }
 }
-function vantagemDoAtacante(atacante, alvo, conta) {
+function vantagemDoAtacante(atacante, alvo, conta, mag) {
   if (atacante) {
     const condicoes = condicoesDe(atacante),
       r14 = regraDe(atacante) === '2014';
@@ -449,7 +449,7 @@ function vantagemDoAtacante(atacante, alvo, conta) {
     }
     if (condicoes.includes('invisivel') && !(alvo && (veInvisivel(alvo, atacante) || estaMarcadoPor(alvo, atacante)))) conta.v.push('Invisível');
     efeitosDoToken(atacante).forEach(e => {
-      if (+e.aa > 0) conta.v.push(e.n);
+      if (+e.aa > 0 && !(e.sarma && mag)) conta.v.push(e.n); // sarma: só com arma (Avatar Espiritual)
       if (+e.aa < 0 || (e.due && alvo && e.src && alvo.id !== e.src) || (e.dsrc && alvo && alvo.id === e.src)) conta.d.push(e.n);
     });
     if (alvo && infoDoToken(atacante).mon && /aberra|celest|elemental|fada|fe[ée]ric|corruptor|[íi]nfero|morto/i.test(infoDoToken(atacante).mon.tipoM || ''))
@@ -512,7 +512,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   if (atacante && alvo && regraMarcada('flq') && quadradosEntre(atacante, alvo) <= 1 && !(alc && alc.t === 'dist') && flanco(atacante, alvo))
     conta.v.push('Flanqueando');
   vantagemPorTracos(atacante, alvo, pt, conta);
-  vantagemDoAtacante(atacante, alvo, conta);
+  vantagemDoAtacante(atacante, alvo, conta, !!alc && !!alc.mag);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
   if (taticasDeMatilha(atacante, alvo)) conta.v.push('Táticas de Matilha'); // mod/ficha/208
@@ -592,10 +592,13 @@ function efeitoDetalhe(efeito) {
   if (efeito.pz) partes.push('desvantagem para aberrações, celestiais, corruptores, elementais, fadas e mortos-vivos que o ataquem');
   if (efeito.tp) partes.push('vantagem em testes e salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tp]);
   if (efeito.tps) partes.push('vantagem em salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tps]);
-  if (efeito.tk) partes.push('vantagem em testes de ' + NOME_DO_ATRIBUTO[efeito.tk]);
+  if (efeito.tk) partes.push(efeito.tk.length > 3 ? 'vantagem em testes' : 'vantagem em testes de ' + NOME_DO_ATRIBUTO[efeito.tk]);
   if (efeito.tn) partes.push('desvantagem em testes e salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tn]);
   if (efeito.dm) partes.push('dano dele: ' + String(efeito.dm).replace('-', '−'));
-  if (efeito.hx) partes.push('+' + efeito.hx + ' necrótico quando ' + (efeito.src ? nomeVisto(MAPA.toks.get(efeito.src)) : 'quem amaldiçoou') + ' acerta');
+  if (efeito.hx)
+    partes.push(
+      '+' + efeito.hx + (efeito.hxt ? '' : ' necrótico') + ' quando ' + (efeito.src ? nomeVisto(MAPA.toks.get(efeito.src)) : 'quem amaldiçoou') + ' acerta'
+    );
   if (efeito.dsrc) partes.push('desvantagem para atacar ' + (efeito.src ? nomeVisto(MAPA.toks.get(efeito.src)) : 'quem amaldiçoou'));
   if (efeito.ic) partes.push('imune a ' + [].concat(efeito.ic).map(nomeDaCondicao).join(' e '));
   if (efeito.adist) partes.push('desvantagem em ataques com arma à distância contra ele');
@@ -652,6 +655,9 @@ function efeitoMonta(token, conds, de, molde) {
     'vul',
     'vx',
     'sr',
+    'hxt', // tipo do dano de hx
+    'sarma', // aa só com arma
+    'semimu', // com semres: perde também a imunidade
     'sbo', // sem ações bônus
     'uds', // sai depois da próxima salvaguarda (gastaNaSalvaguarda)
     'tkn', // atributos com desvantagem nos testes
@@ -709,7 +715,7 @@ function efeitoDanoMuda(pendente) {
   });
   const hx = efeitosDoToken(MAPA.toks.get(pendente.alvos[0])).find(e => e.hx && e.src === token.id);
   if (hx && pendente.alvos.every(id => efeitosDoToken(MAPA.toks.get(id)).some(e => e.hx && e.src === token.id))) {
-    partes().push([hx.hx, 'necrótico']);
+    partes().push([hx.hx, hx.hxt === '=' ? partes()[0][1] : 'necrótico']); // hxt '=': o tipo do ataque (Retaliação Resoluta)
     nome.push(hx.n + ' +' + hx.hx);
   }
   const extraDeTodos = efeitosDoToken(MAPA.toks.get(pendente.alvos[0])).find(e => e.hxq); // Roda do Infortúnio: qualquer atacante
