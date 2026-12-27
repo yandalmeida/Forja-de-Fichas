@@ -1,0 +1,1 @@
+- 27/12 03:00 · conta 1 · Itens oficiais, bloco 1: os 99 que faltavam do Guia do Mestre (2024/2014) e nomes em inglês dos itens do Warcraft.

@@ -19,6 +19,15 @@ tipos de resistência, etapas da Fúria do Dragão). Só os nomes servem de refe
 4. **Cada item custa trabalho de verdade.** A regra do site pede texto próprio e automação no combate (campos de escolha, não texto),
    então não dá para copiar uma lista: cada item precisa de efeito, dano, salvaguarda, cargas e um teste.
 
+## Andamento
+
+- **Bloco 1 — Guia do Mestre: feito** (27/12, conta 1, 2026.12.31-g): 102 itens em `src/catalogos/itens_oficiais.js` (chaves `dm_`), nomes em inglês
+  em `en_magicos.json`, dano extra das armas em `ARMAS_ESPECIAIS` (40-ficha/197). Teste: `testes/itens_oficiais.py`.
+- **Nomes em inglês:** os 14 itens do Warcraft que estavam sem ele já têm. As 25 poções Buck-A-Batch (pacote `pm`) continuam sem: o nome exato
+  depende do PDF original, que não está no Drive conectado.
+- Como continuar: novo bloco = novas chaves no mesmo arquivo (prefixo do livro: `xg_`, `tc_`, `fz_`...), nome em inglês no `en_magicos.json`,
+  `python3 ferramentas/equipamento/gera.py`, e rodar `testes/itens_do_srd.py` (confere magias, criaturas e condições citadas) e `testes/itens_oficiais.py`.
+
 ## Sugestão de ordem (blocos para dividir entre contas)
 
 1. Guia do Mestre 2024 e 2014 (99 famílias): os que mais aparecem em mesa (Capa da Invisibilidade, Pedras Mensageiras, Anel de Resistência por

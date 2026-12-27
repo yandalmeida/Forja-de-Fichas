@@ -100,6 +100,12 @@ const ARMAS_ESPECIAIS = {
   esp_sagrada: { nome: 'Vingadora Sagrada', contra: ['Corruptor', 'Morto-vivo'].map(q => ({ d: '2d10', t: 'radiante', q })) },
   esp_solar: { nome: 'Lâmina Solar', contra: [{ d: '1d8', t: 'radiante', q: 'Morto-vivo' }] },
   esp_ferimento: { nome: 'Espada do Ferimento', ferida: { q: 'ini', e: '1d4', tp: 'necrótico' } },
+  // Guia do Mestre (catalogos/itens_oficiais.js)
+  dm_alaude_trovao: { nome: 'Alaúde do Trovão Retumbante', sempre: ['2d8', 'trovejante'] },
+  dm_clava_trovao: { nome: 'Clava Grande Trovejante', sempre: ['1d8', 'trovejante'] },
+  dm_varinha_orcus: { nome: 'Varinha de Orcus', sempre: ['2d12', 'necrótico'] },
+  dm_espada_kas: { nome: 'Espada de Kas', contra: [{ d: '2d10', t: 'cortante', q: 'Morto-vivo' }] },
+  dm_machado_lenhador: { nome: 'Machado do Lenhador', contra: [{ d: '2d6', q: 'Planta' }] },
   // Arma da Fúria do Dragão (Fizban): o tipo do sopro fica em arma.sopro (escolhido no botão ao lado do ataque)
   furia_dragao_1: { nome: 'Fúria do Dragão', sopro: '' },
   furia_dragao_2: { nome: 'Fúria do Dragão', sopro: '1d6' },
