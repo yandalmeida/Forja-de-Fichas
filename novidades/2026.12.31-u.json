@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Itens mágicos no combate e visão na mesa",
+ "novo": [
+  "Lança de montaria: com uma mão quando montado; na 2014, desvantagem contra quem está colado"
+ ],
+ "melhor": [
+  "Fichas antigas ganham sozinhas os poderes e cargas novos dos itens. Na loja, item mágico custa a raridade mais o item comum de base (Armadura de Placas +1 = 400 + 1500). Óculos da Noite, Cinturão Anão, Manto dos Olhos e outros itens agora dão visão no escuro na mesa; Visão Umbral soma com a da espécie"
+ ],
+ "corrigido": [
+  "Armaduras e escudos mágicos vão para as defesas e somam na CA (o escudo mágico ficava na lista de itens sem os +2). A Visão do Diabo agora clareia a névoa da luz no mapa"
+ ]
+}
