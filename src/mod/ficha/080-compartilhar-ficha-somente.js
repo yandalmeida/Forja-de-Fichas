@@ -35,21 +35,3 @@ function bonusAtaque(extras) {
   }
   return { v: total, txt: partes.join(', ') };
 }
-/* magia que uma característica deixa conjurar de graça: nome da magia (sem acento) → recurso(s) que pagam; vale o primeiro que a ficha tiver */
-const RECURSO_MAGIA = {
-  'destruicao divina': 'destgr',
-  'encontrar montaria': 'corcel',
-  'marca do cacador': 'marca',
-  'contatar outro plano': 'patrono',
-  'encontrar familiar': 'forma',
-  'passo nebuloso': ['sb_passo', 'sb_nev', 'sb_luar'], // Passos Feéricos (arquifada), Andarilho Nebuloso (feérico), Passo do Luar (Lua)
-  'raio guiador': 'sb_raio',
-  'invocar dragao': 'sb_drag',
-  telecinesia: 'sb_tele',
-  'invocar fada': ['sb_ref', 'sb_fant'],
-  'invocar fera': 'sb_fant',
-  escuridao: 'foco' // Artes das Sombras (monge da Sombra de 2024): 1 Foco
-};
-/* o recurso que paga a magia grátis nesta ficha (ou null) */
-const recursoDaMagiaGratis = (f, c, nome) =>
-  [].concat(RECURSO_MAGIA[tiraAcentos(String(nome)).toLowerCase().trim()] || []).find(id => recursosDaFicha(f, c).some(x => x.id === id)) || null;

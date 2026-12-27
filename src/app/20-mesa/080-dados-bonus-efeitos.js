@@ -199,25 +199,30 @@ const NOME_DA_MAGIA_EM_PORTUGUES = new Proxy(
     }
   }
 );
-/* espaço mais barato para uma magia */
-function magiaMaisBarata(ficha, contas, nome) {
-  const i = (ficha.magias || []).findIndex(
-    magia =>
-      (q => q === nome || NOME_DA_MAGIA_EM_PORTUGUES[q] === nome)(
-        String(magia.nome || '')
-          .trim()
-          .toLowerCase()
-      ) && magia.prep !== false
-  );
-  if (i < 0) return null;
-  const sp = ficha.magias[i],
-    nv = +sp.nv || 1;
-  if (sp.usos && +sp.usos.max > (+sp.usos.u || 0)) return { i, modo: 'uso', lv: nv, tx: 'uso sem espaço' };
-  if (ehSw(ficha)) return swPoderBarato(ficha, contas, i, nv);
-  for (let L = nv; L <= 9; L++) if ((contas.slots[L - 1] || 0) - (+ficha.slots[L] || 0) > 0) return { i, modo: 'slot', lv: L, tx: 'espaço de ' + L + 'º' };
-  if (contas.pact && contas.pact.lv >= nv && contas.pact.q - (+ficha.pactUsed || 0) > 0) return { i, modo: 'pact', lv: contas.pact.lv, tx: 'espaço de pacto' };
-  return null;
+/* as formas de pagar uma magia, da mais barata para a mais cara: { i, modo, lv, tx, res? }. Sem nenhuma, [] */
+function pagamentosDaMagia(ficha, contas, nome) {
+  const mesmoNome = magia => {
+    const escrito = String(magia.nome || '')
+      .trim()
+      .toLowerCase();
+    return escrito === nome || NOME_DA_MAGIA_EM_PORTUGUES[escrito] === nome;
+  };
+  const i = (ficha.magias || []).findIndex(magia => mesmoNome(magia) && magia.prep !== false);
+  if (i < 0) return [];
+  const magia = ficha.magias[i],
+    nivel = +magia.nv || 1,
+    formas = [];
+  if (magia.usos && +magia.usos.max > (+magia.usos.u || 0)) formas.push({ i, modo: 'uso', lv: nivel, tx: 'uso sem espaço' });
+  const res = recursoDaMagiaGratis(ficha, contas, magia.nome);
+  if (res && usosLivres(ficha, contas, res) > 0) formas.push({ i, modo: 'res', res, lv: nivel, tx: 'o uso grátis' });
+  if (ehSw(ficha)) return [...formas, swPoderBarato(ficha, contas, i, nivel)].filter(Boolean);
+  const circulo = contas.slots.findIndex((quantos, k) => k + 1 >= nivel && quantos - (+ficha.slots[k + 1] || 0) > 0) + 1;
+  if (circulo) formas.push({ i, modo: 'slot', lv: circulo, tx: 'espaço de ' + circulo + 'º' });
+  else if (contas.pact && contas.pact.lv >= nivel && contas.pact.q - (+ficha.pactUsed || 0) > 0)
+    formas.push({ i, modo: 'pact', lv: contas.pact.lv, tx: 'espaço de pacto' });
+  return formas;
 }
+const magiaMaisBarata = (ficha, contas, nome) => pagamentosDaMagia(ficha, contas, nome)[0] || null;
 function poeAparar(ficha, contas, q, O, recursos) {
   {
     const g = recursos.find(z => z.id === 'sup'),
@@ -280,16 +285,18 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
     busca = tiraAcentos(tipo || ''),
     ele = ELEM.some(e => busca.includes(e)),
     ca = ataque ? (ataque.ca ?? contas.ca) : contas.ca;
-  const M = magiaMaisBarata(ficha, contas, 'escudo arcano');
-  if (M && (ev(5) || /mísseis mágicos/i.test(de || '')))
+  // com uso grátis e espaço ao mesmo tempo, a pessoa escolhe qual gastar
+  const escudoServe = ev(5) || /mísseis mágicos/i.test(de || '');
+  (escudoServe ? pagamentosDaMagia(ficha, contas, 'escudo arcano') : []).forEach((M, k) =>
     O.push({
-      n: 'Escudo Arcano',
+      n: 'Escudo Arcano' + (k ? ' (com espaço)' : ''),
       d: ataque ? `CA ${ca + 5} contra ${ataque.t}: o ataque erra · gasta ${M.tx}` : 'anula os mísseis · gasta ' + M.tx,
       fx: () => 0,
       mag: M,
       cast: 1,
       ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
-    });
+    })
+  );
   const opcoes = opcoesDeFeitico(ficha),
     recursos = recursosDaFicha(ficha, contas),
     vis = new Set(),

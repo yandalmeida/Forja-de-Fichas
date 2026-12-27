@@ -98,7 +98,7 @@ Object.assign(act, {
     const objeto = OBJETOS_DA_MESA.m.get(b.dataset.v);
     if (!SESSAO.souMestre || !objeto) return;
     const entrada = { ...objeto.dados },
-      token = MAPA.toks.get(entrada.tok) || [...MAPA.toks.values()].find(x => entradaTemToken(objeto, x));
+      token = MAPA.toks.get(entrada.tok) || tokensDaEntrada(objeto)[0];
     if (!token) return;
     let texto;
     if (entrada.sur) {
@@ -822,7 +822,7 @@ Object.assign(act, {
       return;
     }
     MAPA.pediuFim = 0;
-    const ids = entradasDaIniciativa().map(e => e.id),
+    const ids = todasAsEntradas().map(e => e.id),
       rs = resumoFecha();
     const I = objetoDaIniciativa();
     if (I) ids.push(I.id);

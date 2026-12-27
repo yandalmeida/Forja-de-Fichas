@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Montaria e reações",
+ "corrigido": [
+  "Montado, a montaria anda só até o deslocamento dela em cada turno (antes não tinha limite)",
+  "A montaria joga junto com o dono, na mesma vez da iniciativa",
+  "A reação do Escudo Arcano oferece o uso grátis da Marca da Sentinela, e magias com uso próprio descontam o uso certo"
+ ],
+ "melhor": [
+  "Magias que um talento ou uma marca deixa conjurar de graça mostram o botão Grátis na hora de conjurar",
+  "Montado, a Disparada e o Desengajar são da montaria, e a sua ação fica livre"
+ ]
+}

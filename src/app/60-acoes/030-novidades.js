@@ -190,7 +190,7 @@ async function tokenApagar(ids) {
     if (MAPA.alvos) MAPA.alvos.delete(t.id);
   });
   const entB = entradasDaIniciativa()
-    .filter(e => lista.some(t => !t.membro && entradaTemToken(e, t)) && podeMexerNoObjeto(e))
+    .filter(e => lista.some(t => !t.membro && entradaPropria(e, t)) && podeMexerNoObjeto(e))
     .map(e => JSON.parse(JSON.stringify(e)));
   {
     const fora = [],

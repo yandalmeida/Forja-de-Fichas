@@ -476,14 +476,14 @@ function janelaDeConjurarHTML(ficha, magia, nv, magiaDoLivro, op) {
 function poeOpcaoGratis(i, ficha, contas, magia, nv, op) {
   {
     const rk =
-        ficha.sis !== '2014' &&
-        (recursoDaMagiaGratis(ficha, contas, magia.nome) ||
-          ((magia.cls || classeQueConjura(ficha, contas)) === 'clerigo' &&
-          +magia.nv >= 1 &&
-          +magia.nv <= 5 &&
-          recursosDaFicha(ficha, contas).some(x => x.id === 'interv')
-            ? 'interv'
-            : null)),
+        recursoDaMagiaGratis(ficha, contas, magia.nome) ||
+        (ficha.sis !== '2014' &&
+        (magia.cls || classeQueConjura(ficha, contas)) === 'clerigo' &&
+        +magia.nv >= 1 &&
+        +magia.nv <= 5 &&
+        recursosDaFicha(ficha, contas).some(x => x.id === 'interv')
+          ? 'interv'
+          : null),
       q = rk ? usosLivres(ficha, contas, rk) : 0;
     if (rk && recursosDaFicha(ficha, contas).some(x => x.id === rk))
       op.unshift(

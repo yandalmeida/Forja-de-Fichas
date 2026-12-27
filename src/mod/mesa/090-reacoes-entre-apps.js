@@ -353,7 +353,14 @@ function opcoesDeContramagica(token) {
       };
     if (!v14)
       return [
-        { ...base, modo: contramagica.modo, lv: contramagica.lv, n: 'Contramágica', d: 'salvaguarda de CON, CD ' + conta.dc + ' · gasta ' + contramagica.tx }
+        {
+          ...base,
+          modo: contramagica.modo,
+          res: contramagica.res,
+          lv: contramagica.lv,
+          n: 'Contramágica',
+          d: 'salvaguarda de CON, CD ' + conta.dc + ' · gasta ' + contramagica.tx
+        }
       ];
     const opcoes = [],
       texto = 'até o ';

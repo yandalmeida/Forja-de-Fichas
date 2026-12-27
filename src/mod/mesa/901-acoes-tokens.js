@@ -751,6 +751,7 @@ Object.assign(act, {
       gs = new Map();
     for (const token of MAPA.toks.values()) {
       if (MAPA._iniSo && !MAPA._iniSo.has(token.id)) continue;
+      if (quemLevaNaVez(token) || ((token.dados || {}).montDe && !token.membro)) continue; // a montaria joga na vez do dono
       if (token.membro) {
         if (ja.has('u:' + token.membro) || ja.has(token.id)) continue;
         const X = iniciativaDoToken(token);

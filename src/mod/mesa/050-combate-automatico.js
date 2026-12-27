@@ -578,16 +578,14 @@ async function gravaMovimento(token) {
   if (r && r.error) avisaNaMesa('Não foi possível mover: ' + r.error.message);
   levaEngolidos(token); // 162
 }
+/* o mestre mexe livre no personagem de um jogador, e na montaria dele também */
+function deOutroJogador(token) {
+  const { membro } = quemLevaNaVez(token) || token;
+  return SESSAO.souMestre && !!membro && membro !== usuarioLogado.id;
+}
 /* até onde o token pode ser arrastado agora, em pixels (Infinity = sem limite) */
 function alcanceDoMovimento(token, ja = 0) {
-  if (
-    !token ||
-    !limiteDeAcoesLigado() ||
-    !economiaLigada(token) ||
-    !ehAVezDoToken(token) ||
-    (SESSAO.souMestre && token.membro && token.membro !== usuarioLogado.id)
-  )
-    return Infinity;
+  if (!token || !limiteDeAcoesLigado() || !economiaLigada(token) || !ehAVezDoToken(token) || deOutroJogador(token)) return Infinity;
   const q = Math.max(0, limiteDeMovimento(token) - (+economiaDe(token).mv || 0) - ja) / (+gradeDoMapa().m || 1.5) / custoDoPasso(token);
   return (gradeDoMapa().on && gradeImantada() ? Math.floor(q + 0.02) : q) * tamanhoDaCelula();
 }
@@ -633,7 +631,7 @@ function perguntaMovimentoInsuficiente(token, limite, lim, ja, V, dash) {
 function movimentoConta(token, x0, y0, P) {
   if (!economiaLigada(token) || !ehAVezDoToken(token)) return true;
   const segmentos = movimentoSegundos(token, x0, y0, P),
-    alheio = SESSAO.souMestre && !!token.membro && token.membro !== usuarioLogado.id,
+    alheio = deOutroJogador(token),
     distancia = segmentos.reduce((a, s) => a + movimentoDistancia(token, ...s), 0);
   if (distancia < 0.05) return true;
   if (!alheio && regraLigada('efx')) {
@@ -899,13 +897,22 @@ function economiaClasse(token, acao) {
 }
 /* quanto ainda anda e as ações do turno */
 function movimentoEAcoesHTML(token, economia, lim, V, resta, pct, botao) {
+  const montaria = montariaDe(token),
+    andou = montaria ? economiaDe(montaria) : economia;
+  const daMontaria = (acao, nome, dica) =>
+    `<button class="btn sm" data-a="ecoac" data-v="${acao}" data-id="${esc(montaria.id)}" title="${dica}">${nome}</button>`;
   return (
+    (montaria ? `<div class="mute" style="font-size:12px;margin-top:4px">♞ Montado em ${esc(nomeVisto(montaria))}: quem anda é a montaria.</div>` : '') +
     `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
     `<b style="width:${pct}%"></b></i></div>` +
     (V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : '') +
-    `\n <div class="ecog">${botao('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}` +
+    `\n <div class="ecog">` +
+    (montaria
+      ? daMontaria('dash', '♞ Disparada', 'Ação da montaria: dobra o movimento dela neste turno. A sua ação continua livre') +
+        daMontaria('des', '♞ Desengajar', 'Ação da montaria: andar não provoca ataques de oportunidade')
+      : botao('dash', '🏃 Disparada', 'Dobra o movimento deste turno')) +
     botao('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno') +
-    botao('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno') +
+    (montaria ? '' : botao('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno')) +
     botao('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer') +
     botao('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque') +
     botao('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem') +
@@ -913,7 +920,11 @@ function movimentoEAcoesHTML(token, economia, lim, V, resta, pct, botao) {
     economiaClasseHTML(token, botao) +
     (condicoesDe(token).includes('agarrado') ? botao('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : '') +
     (condicoesDe(token).includes('caido') ? botao('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : '') +
-    ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? botao('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
+    ((+andou.mv || 0) > (+andou.mb || 0) && andou.x0 != null
+      ? montaria
+        ? daMontaria('volta', '⟲ Refazer', 'A montaria volta para onde o turno começou')
+        : botao('volta', '⟲ Refazer', 'Volta para onde o turno começou')
+      : '') +
     `</div>`
   );
 }
@@ -937,23 +948,26 @@ function economiaHTML() {
   const souMestre = SESSAO.souMestre,
     I = objetoDaIniciativa(),
     ev = OBJETOS_DA_MESA.m.get(I.dados.vez);
-  const grupo = souMestre && ev ? tokensDaEntrada(ev) : [],
+  // quem joga também escolhe entre o seu personagem e a montaria que não está montando
+  const daVez = ev ? tokensDaEntrada(ev).filter(x => !cavaleiroDe(x)) : [],
+    grupo = souMestre ? daVez : daVez.filter(x => x.dono === usuarioLogado.id),
     token = souMestre
       ? grupo.find(x => x.id === MAPA.vezTok && estaDePe(x)) || grupo.find(estaDePe) || grupo[0]
-      : [...MAPA.toks.values()].find(x => ehAVezDoToken(x) && x.dono === usuarioLogado.id) || meuTokenNaCena();
+      : grupo.find(x => x.id === MAPA.vezTok) || grupo[0] || meuTokenNaCena();
   if (!token || !idDoTurnoAtual(token)) return '';
   if (mesaEhCyberpunk(SESSAO)) return cpEcoHTML(token, souMestre);
   const mv = ehAVezDoToken(token),
     economia = economiaDe(token),
-    lim = limiteDeMovimento(token),
+    anda = montariaDe(token) || token, // montado, quem gasta movimento é a montaria
+    lim = limiteDeMovimento(anda),
     inc = motivoDeNaoAgir(token),
-    deslocamento = deslocamentoDe(token);
+    deslocamento = deslocamentoDe(anda);
   const ch = (k, ic, n, us) =>
     `<button class="ecoc${us ? ' us' : ''}" data-a="ecotog" data-v="${k}" data-id="${esc(token.id)}"` +
     ` aria-pressed="${us ? 'true' : 'false'}" title="` +
     (us ? 'Usada. Toque para devolver' : 'Disponível. Toque para marcar como usada') +
     `">${ic} ${n}</button>`;
-  const resta = Math.max(0, lim - (+economia.mv || 0)),
+  const resta = Math.max(0, lim - (+economiaDe(anda).mv || 0)),
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
     ac = (+economia.acx || 0) + 1 - (+economia.ac || 0);
   const choque = condicoesDe(token).includes('chocado');

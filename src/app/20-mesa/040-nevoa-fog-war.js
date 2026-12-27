@@ -81,15 +81,35 @@ function podeAgir(go) {
   );
   return false;
 }
+const todasAsEntradas = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'ie');
+const entradaPropria = (e, t) =>
+  !!(e && e.dados && t) && (e.dados.tok === t.id || (e.dados.toks || []).includes(t.id) || (!!e.dados.u && t.membro === e.dados.u));
+/* a montaria age na vez de quem a leva: o dono dela (montada ou não) ou quem está em cima. Devolve o token dessa pessoa, ou null.
+   Criatura do mestre que leva outra e já tem lugar próprio na fila continua com o seu */
+function quemLevaNaVez(token) {
+  if (!token || token.membro || !SESSAO || mesaEhCyberpunk(SESSAO)) return null;
+  const naFila = t => todasAsEntradas().some(e => entradaPropria(e, t));
+  const idDaFicha = ((token.dados || {}).montDe || {}).f || (token.dados || {}).corcelDe;
+  const dono = idDaFicha && membrosDaMesa.find(membro => membro.ficha_id === idDaFicha);
+  const cavaleiro = cavaleiroDe(token);
+  const donoNoMapa = dono && [...MAPA.toks.values()].find(t => t.membro === dono.user_id);
+  const quem = cavaleiro && cavaleiro.membro ? cavaleiro : donoNoMapa || cavaleiro;
+  if (!quem || !naFila(quem)) return null;
+  return quem.membro || !naFila(token) ? quem : null;
+}
+/* linha antiga só da montaria: some da fila, porque ela já joga na vez de quem a leva */
+const soDeMontaria = e => {
+  const ids = [e.dados.tok, ...(e.dados.toks || [])].filter(Boolean);
+  return !e.dados.u && ids.length > 0 && ids.every(id => quemLevaNaVez(MAPA.toks && MAPA.toks.get(id)));
+};
 const entradasDaIniciativa = () =>
-  [...OBJETOS_DA_MESA.m.values()]
-    .filter(o => o.tipo === 'ie')
+  todasAsEntradas()
+    .filter(e => !soDeMontaria(e))
     .sort(
       (a, b) => (+b.dados.v || 0) - (+a.dados.v || 0) || (+b.dados.d || 0) - (+a.dados.d || 0) || String(a.dados.n || '').localeCompare(String(b.dados.n || ''))
     );
 /* uma entrada pode valer por um grupo: dados.toks */
-const entradaTemToken = (e, t) =>
-  !!(e && e.dados && t) && (e.dados.tok === t.id || (e.dados.toks || []).includes(t.id) || (!!e.dados.u && t.membro === e.dados.u));
+const entradaTemToken = (e, t) => entradaPropria(e, quemLevaNaVez(t) || t);
 function ehAVezDoToken(token) {
   const I = objetoDaIniciativa();
   if (!I || !I.dados.on) return false;

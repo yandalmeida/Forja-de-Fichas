@@ -966,7 +966,32 @@ function juntaDano(base, ex) {
   });
   return d.map((t, i) => (i && t[0] !== '-' ? '+' + t : t)).join('') + (k ? comSinal(k) : '') || '0';
 }
-/* usos grátis de recursos que valem como conjuração sem espaço */
+/* magia que uma característica deixa conjurar de graça: nome da magia (sem acento) → recurso(s) que pagam; vale o primeiro que a ficha tiver */
+const RECURSO_MAGIA = {
+  'destruicao divina': 'destgr',
+  'encontrar montaria': 'corcel',
+  'marca do cacador': 'marca',
+  'contatar outro plano': 'patrono',
+  'encontrar familiar': 'forma',
+  'passo nebuloso': ['sb_passo', 'sb_nev', 'sb_luar'], // Passos Feéricos (arquifada), Andarilho Nebuloso (feérico), Passo do Luar (Lua)
+  'raio guiador': 'sb_raio',
+  'invocar dragao': 'sb_drag',
+  telecinesia: 'sb_tele',
+  'invocar fada': ['sb_ref', 'sb_fant'],
+  'invocar fera': 'sb_fant',
+  escuridao: 'foco' // Artes das Sombras (monge da Sombra de 2024): 1 Foco
+};
+const nomeSimples = nome =>
+  tiraAcentos(String(nome || ''))
+    .toLowerCase()
+    .trim();
+/* o recurso que paga a magia grátis nesta ficha (ou null): o da tabela, ou o que se chama "<magia> grátis", como "Escudo Arcano grátis (marca)" */
+function recursoDaMagiaGratis(ficha, contas, nome) {
+  const recursos = recursosDaFicha(ficha, contas);
+  const daTabela = ficha.sis === '2014' ? [] : [].concat(RECURSO_MAGIA[nomeSimples(nome)] || []);
+  const peloNome = recursos.find(recurso => nomeSimples(recurso.n).startsWith(nomeSimples(nome) + ' gratis'));
+  return daTabela.find(id => recursos.some(recurso => recurso.id === id)) || (peloNome && peloNome.id) || null;
+}
 /* recursos cujo botão de dado também gasta o uso e aplica o efeito na ficha (ou no token da mesa) */
 const RECURSOS_DE_USAR = {
   sb_int: { k: 'cura', eco: 'bo', ic: '', tx: () => '' },

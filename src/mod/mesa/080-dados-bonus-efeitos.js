@@ -603,11 +603,14 @@ function zonaJanelaHTML(objeto) {
 
 /* ---- reações de defesa: oferecidas antes de o dano entrar ----
    q = dados do ataque {t:total, n:dado, ca, c:corpo a corpo, s:token atacante} */
+/* paga com o uso grátis da própria magia ('uso') ou de uma característica ('res') */
+const pagaSemEspaco = pagamento => pagamento.modo === 'uso' || pagamento.modo === 'res';
 function gastaMagia(ficha, m) {
   const magia = ficha.magias[m.i];
   if (m.modo === 'slot') ficha.slots[m.lv] = (+ficha.slots[m.lv] || 0) + 1;
   else if (m.modo === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;
   else if (m.modo === 'uso') magia.usos.u = (+magia.usos.u || 0) + 1;
+  else if (m.modo === 'res') ficha.res = { ...ficha.res, [m.res]: (+(ficha.res || {})[m.res] || 0) + 1 };
   else if (m.modo === 'pontos') swGastaPontos(ficha, calcula(ficha), magia, m.lv);
 }
 /* opções do jogador. fx(v) devolve o novo dano */
@@ -770,7 +773,9 @@ function reacaoPaga(token, opcao, resultado) {
         idDaFichaAberta = ficha.id;
         COMBATE.mag = null;
         try {
-          conjuraMagia(opcao.mag.i, opcao.mag.modo, opcao.mag.lv);
+          // o uso grátis é gasto aqui: conjuraMagia só desconta espaço, pacto, pontos e carga
+          if (pagaSemEspaco(opcao.mag)) gastaMagia(ficha, opcao.mag);
+          conjuraMagia(opcao.mag.i, pagaSemEspaco(opcao.mag) ? 'free' : opcao.mag.modo, opcao.mag.lv);
         } finally {
           if (view !== 'sessao') idDaFichaAberta = c0;
         }

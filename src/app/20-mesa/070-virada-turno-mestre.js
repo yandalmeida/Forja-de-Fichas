@@ -1,5 +1,7 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
-const tokensDaEntrada = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)) : []);
+/* quem joga nesta vez; a montaria vem depois de quem a leva */
+const tokensDaEntrada = e =>
+  e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)).sort((a, b) => entradaPropria(e, b) - entradaPropria(e, a)) : [];
 let ultimaConcentracao = null;
 function concentracaoMudou(ficha) {
   if (!SESSAO || !ficha || ehCpr(ficha)) return;

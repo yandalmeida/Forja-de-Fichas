@@ -444,3 +444,14 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - "Falha por 5 ou mais" só existe em 2 dos 414 monstros (homúnculo e pseudodragão): fica como texto.
 - À mão: o ataque extra do alossauro depois de derrubar; a desvantagem nas salvaguardas de quem passa na Majestade de 2014.
 - Testes: `condicoes_dos_monstros.py`, `auras_dos_monstros.py`.
+
+## Montaria na vez do dono e magia com uso grátis (27/12/2026, conta 2)
+- `quemLevaNaVez(token)` (20-mesa/040): a montaria joga na vez do dono (`montDe.f` ou `corcelDe`), montada ou não, ou na de quem está em cima. `entradaTemToken` já considera isso;
+  `entradaPropria` olha só o que está escrito na linha. Linha antiga da montaria some da fila (`soDeMontaria`); `todasAsEntradas` traz também as escondidas (limpar a
+  iniciativa usa essa). Criatura do mestre que leva outra e já tem linha própria continua com a dela. Cyberpunk (veículos) fica de fora.
+- Antes, na vez do cavaleiro o site achava que não era a vez da montaria e não contava o movimento. Agora ela anda até o deslocamento dela; no painel, Disparada, Desengajar e
+  Refazer são da montaria, e a ação do cavaleiro fica livre. O mestre continua movendo sem limite a montaria de um jogador (`deOutroJogador`, mod/mesa/050).
+- `pagamentosDaMagia` (20-mesa/080): todas as formas de pagar, da mais barata para a mais cara; `magiaMaisBarata` é a primeira. `recursoDaMagiaGratis` (10-nucleo/080) acha também o
+  recurso chamado "<magia> grátis" (marcas do dragão, pactos, runas...): vale na janela de conjurar e nas reações. O Escudo Arcano oferece as duas opções.
+- Corrigido: reação paga com uso próprio da magia não descontava o uso (`pagaSemEspaco`, mod/mesa/080).
+- Teste: `testes/montado_na_luta.py`.

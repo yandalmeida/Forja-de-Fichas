@@ -566,11 +566,11 @@ function oportunidadeMagia(token, alvo, i) {
     magia.nome,
     magiaPreparada.lv,
     () => {
-      if (magiaPreparada.modo === 'uso') {
+      if (pagaSemEspaco(magiaPreparada)) {
         gastaMagia(ficha, magiaPreparada);
         salvaFicha(ficha);
       }
-      magiaSolta(ficha, i, magiaPreparada.modo === 'uso' ? 'free' : magiaPreparada.modo, magiaPreparada.lv, alvo);
+      magiaSolta(ficha, i, pagaSemEspaco(magiaPreparada) ? 'free' : magiaPreparada.modo, magiaPreparada.lv, alvo);
     },
     perde
   );
@@ -696,7 +696,7 @@ function fazPreparada(token, preparada) {
       }
       const ficha = minhaFicha();
       if (!ficha) return;
-      const M = { i: preparada.r.i, modo: preparada.r.modo, lv: preparada.r.lv },
+      const M = { i: preparada.r.i, modo: preparada.r.modo, lv: preparada.r.lv, res: preparada.r.res },
         paga = () => {
           gastaAcao(gasto, token);
           if (M.modo === 'slot' || M.modo === 'pact') gravaEconomia(token, { mgs: 1 });
