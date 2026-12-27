@@ -189,7 +189,7 @@ with sync_playwright() as p:
     ok('Ira da Natureza: FOR ou contido, repetindo no fim do turno',E(P,"+(fichaAberta().res.canal_p||0)")==1 and '"at":"for"' in sv and 'contido' in sv and '"rep"' in sv,sv[:300])
     E(P,"OBJETOS_DA_MESA.m.forEach((o,k)=>{if(o.tipo==='sv')OBJETOS_DA_MESA.m.delete(k)});const f=minhaFicha();f.classes=[{c:'clerigo',n:3,sk:'vida'}];f.magias=[{nome:'Curar Ferimentos',nv:1}];f.slots={};salvaFicha(f);MAPA.alvos=new Set(['tA'])");W(400)
     E(P,"conjuraMagia(0,'slot',1)");W(600);dp=E(P,"JSON.stringify(MAPA.dnPend||{})")
-    ok('Discípulo da Vida: a cura soma 2 + círculo',('Discípulo' in P.locator('#toast').inner_text()) and json.loads(dp).get('v',0)>=3 and not json.loads(dp).get('cv'),dp)
+    ok('Discípulo da Vida: a cura soma 2 + círculo',('Discípulo' in P.locator('#toast').inner_text()) and json.loads(dp).get('v',0)>=3 and not json.loads(dp).get('cv'),[dp,P.locator('#toast').inner_text()])
     E(P,"const f=minhaFicha();f.classes=[{c:'clerigo',n:6,sk:'vida'}];f.slots={};salvaFicha(f)");W(300);E(P,"conjuraMagia(0,'slot',2)");W(600)
     ok('Curandeiro Abençoado (6º): marca a cura de volta para o clérigo',json.loads(E(P,"JSON.stringify(MAPA.dnPend||{})")).get('cv')==4)
     ok('Integridade do Corpo: o botão do dado gasta e cura',E(P,"!!RECURSOS_DE_USAR.sb_int&&RECURSOS_DE_USAR.sb_int.k==='cura'"))
