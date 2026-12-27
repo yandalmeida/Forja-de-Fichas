@@ -382,8 +382,9 @@ function fontesFx(ficha) {
       ...fontesDoBardoDosArquetipos(ficha),
       ...fontesDosPatronos(ficha),
       ...fontesDosCirculos(ficha),
-      ...fontesDasOrigens(ficha)
-    ); // 40-ficha/230 a 235
+      ...fontesDasOrigens(ficha),
+      ...fontesDosGuerreiros(ficha)
+    ); // 40-ficha/230 a 236
   return o;
 }
 function textoDosEfeitos(efeito) {

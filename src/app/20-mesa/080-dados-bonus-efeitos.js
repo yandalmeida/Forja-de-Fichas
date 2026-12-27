@@ -31,7 +31,7 @@ const alcanceDaArma = w => {
   const b = armaBase(w) || '',
     P = w.props || [];
   const doSw5e = w.swk ? swAlcanceDaArma(w) : null;
-  if (w.flag === 'r') return { t: 'dist', r: doSw5e || ALCANCE_D[b] || null };
+  if (w.flag === 'r') return { t: 'dist', r: doSw5e || ALCANCE_D[b] || null, base: b };
   return {
     t: 'cac',
     n: (P.includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || '') ? 3 : 1.5) + (+w.alcMais || 0), // alcMais: Estatura Gigante (40-ficha/204)
@@ -253,7 +253,7 @@ function reacaoDeCaracteristica(ficha, contas, dano, ataque, ev, busca, ele, ca,
     if (
       !/rea[çc][ãa]o/i.test(texto) ||
       /aliado|acrobacia|crítico ou golpe|queda/i.test(texto) ||
-      /^(Canalizar Divindade|Espíritos do Além|Manobra de Proteção|Pele Reflexiva)$/i.test(opcao.n)
+      /^(Canalizar Divindade|Espíritos do Além|Manobra de Proteção|Pele Reflexiva|Postura Defensiva|Meditação da Lâmina|Cavaleiro Protetor)$/i.test(opcao.n)
     )
       return;
     if (/^Defesa Superior do Caçador$/i.test(opcao.n) && ficha.sis === '2014' && !((ficha.esc || {}).cacador14 || []).includes('esquivasob')) return;
@@ -366,7 +366,8 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
       ...reacoesDosFas(ficha, contas, ataque, dano, tipo),
       ...reacoesDoPrestigio(ficha, contas, ataque, dano, tipo),
       ...reacoesDosPatronos(ficha, contas, ataque, dano),
-      ...reacoesDasOrigens(ficha, contas, ataque, dano, tipo)
+      ...reacoesDasOrigens(ficha, contas, ataque, dano, tipo),
+      ...reacoesDosGuerreiros(ficha, contas, ataque)
     ); // 40-ficha/215 a 217, 232 e 235
   if (typeof reacoesDoSw5e === 'function') O.push(...reacoesDoSw5e(ficha, contas, ataque, dano)); // maestrias do SW5e (40-ficha/223)
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)

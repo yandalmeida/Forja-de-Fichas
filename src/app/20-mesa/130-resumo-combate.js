@@ -73,6 +73,8 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (typeof itensQueSalvam === 'function') itensQueSalvam(ficha).forEach(o => de(o.n, o.d, o)); // Lâmina da Sorte, Máscaras do Dragão (40-ficha/214)
   const afiador = typeof afiadorDeMente === 'function' && afiadorDeMente(ficha, teste); // 40-ficha/214
   if (afiador) de(afiador.n, afiador.d, afiador);
+  const surto = typeof surtoDefensivo === 'function' && surtoDefensivo(ficha, contas); // 40-ficha/236
+  if (surto) de('Surto Defensivo', surto.d, surto);
   const calmo = typeof calmoEControlado === 'function' && calmoEControlado(ficha, contas, teste); // SW5e (40-ficha/223)
   if (calmo) de('Calmo e Controlado', calmo.d, calmo);
   resgatesQueFaltavam(ficha, contas, at, teste).forEach(o => de(o.n, o.d, o)); // talentos, espécies e itens (40-ficha/232)

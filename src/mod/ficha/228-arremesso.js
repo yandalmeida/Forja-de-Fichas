@@ -11,7 +11,7 @@ function voltaSozinha(arma) {
 }
 /* este ataque, contra o alvo marcado, é um arremesso? */
 function vaiArremessar(ficha, arma) {
-  if (!iniciativaLigada() || voltaSozinha(arma)) return false;
+  if (!iniciativaLigada() || voltaSozinha(arma) || doGuerreiro('arremesso', 11)(ficha)) return false; // Ataque de Retorno (40-ficha/236)
   const alcance = alcanceDoGolpe(ficha, arma);
   if (alcance.t === 'dist') return (arma.props || propriedadesDaArma(armaBase(arma) || '')).includes('arremesso'); // dardo e rede
   if (!alcance.arr) return false;

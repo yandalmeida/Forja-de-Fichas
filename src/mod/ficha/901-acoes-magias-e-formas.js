@@ -97,7 +97,7 @@ Object.assign(act, {
       src: (tokenDaFichaAberta() || {}).id,
       ...(extras.adv ? { adv: true } : {}),
       ataque: true,
-      alc: alcanceDaArma(arma),
+      alc: alcanceDoGolpe(ficha, arma),
       fxMag: true,
       tipo: regra.ab ? arma.tipo || '' : regra.tp,
       crit: ataque.crit,

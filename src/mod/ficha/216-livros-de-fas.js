@@ -679,25 +679,6 @@ Object.assign(PASSOS_DOS_LIVROS, {
       if (nivelNaClasse(ficha, 'guerreiro') < 15) pedeCondicoes([eu.id], [], 'Tiro Rápido', { ...ateMeuProximoTurno(eu), aa: -1, uma: 1 });
     }
   },
-  umtiro: {
-    mesa: true,
-    impede({ eu }) {
-      const alvo = umInimigoPerto(eu, 180);
-      if (!alvo) return 'marque (🎯) quem você acertou.';
-      const [pv] = infoDoToken(alvo).pv || [99];
-      return pv > 0 && pv <= 20 ? '' : 'o alvo ainda tem mais de 20 PV.';
-    },
-    faz({ eu }) {
-      const alvo = umInimigoPerto(eu, 180);
-      aplicaDanoDe(eu.id, alvo.id, infoDoToken(alvo).pv[0], '', 'Um Tiro, uma Morte');
-    }
-  },
-  protegealiado: {
-    eco: 'bo',
-    mesa: true,
-    impede: situacao => (situacao.ficha.escudo ? umAliado(1.5)(situacao) : 'precisa de um escudo.'),
-    faz: ({ eu }) => pedeCondicoes([aliadosMarcados(eu, 1.5)[0].id], [], 'Proteger Aliado', { ...ateMeuProximoTurno(eu), ca: 2 })
-  },
   /* Ladino */
   aposta: {
     escolhas: () => [

@@ -223,10 +223,11 @@ function periciasNaConta(conta, jack) {
   if (glamour) auto.push('Glamour Sobrenatural: +' + glamour + ' nas perícias de Carisma');
   const daEspecie = new Set([...(especie.skHB || []), ...((tracosDe(ficha) || {}).skL || [])]);
   const dasInvocacoes = periciasDasInvocacoes(ficha, invocacoes);
+  const daSubclasse = k => typeof periciaDoGuerreiro === 'function' && periciaDoGuerreiro(ficha, k); // 40-ficha/236
   const sk = {};
   PERICIAS.forEach(([k, , atributoPadrao]) => {
     const atributo = (ficha.skA || {})[k] || (ehSw(ficha) && SW_PERICIAS[k] ? SW_PERICIAS[k][1] : atributoPadrao);
-    const treino = Math.max(ficha.skills[k] || 0, ft.todas || dasInvocacoes.has(k) || daEspecie.has(k) ? 1 : 0);
+    const treino = Math.max(ficha.skills[k] || 0, ft.todas || dasInvocacoes.has(k) || daEspecie.has(k) || daSubclasse(k) ? 1 : 0);
     sk[k] = modificadores[atributo] + (treino ? treino * pb : jack) + it.chk + (it.sk[k] || 0) + (atributo === 'car' ? glamour : 0);
     const extra = (ficha.skX || {})[k];
     if (extra && (extra.a || +extra.b)) {

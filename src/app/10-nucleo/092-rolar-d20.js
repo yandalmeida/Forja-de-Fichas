@@ -152,7 +152,8 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
     const perto = alvos.filter(t => metrosEntre(src, t) <= temArmaDeAlcance(src) + 0.01).map(t => t.id);
     if (perto.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...perto])] });
   }
-  efeitosDeQuemAtacou(src, alvos, false);
+  efeitosDeQuemAtacou(src, alvos, false, acertos.length > 0);
+  if (typeof anotaAtaqueDoGuerreiro === 'function') anotaAtaqueDoGuerreiro({ extra, src }, acertos); // 40-ficha/236
   if (extra.oa && src && acertos.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14'])) {
     pedeCondicoes(acertos, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
   }

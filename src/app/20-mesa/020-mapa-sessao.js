@@ -189,7 +189,7 @@ function infoDoToken(token) {
             ),
       0
     ),
-    ca = ca0 == null ? null : Math.max(ca0 + caB, caM);
+    ca = ca0 == null ? null : Math.max(ca0 + caB, caM) + bonusDoCavaleiro(token); // 40-ficha/236
   const imgM = !segundaForma && ficha ? imagemMontadoDe(ficha, montariaDe(token)) : '';
   return {
     nome: segundaForma && dados.nome2 ? dados.nome2 : nome0,

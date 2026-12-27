@@ -133,6 +133,12 @@ const REGRAS_DE_AJUDA = [
     vale: s => !s.eu && s.q && s.ca != null && s.q.n !== 20 && s.q.t - s.contas.pb < s.ca,
     ajuda: s => s.oferece(1.5, '−' + s.contas.pb + ' no ataque: ele erra', () => ({ v: 0, tx: 'o ataque errou' }), { mais: { ac: 1 } })
   },
+  {
+    // guerreiro Cavaleiro Implacável (Novos Arquétipos, 15º): só para a montaria que ele monta
+    nome: /^Cavaleiro Protetor$/i,
+    vale: s => !s.eu && montariaDe(s.token) === s.alvo,
+    ajuda: s => s.oferece(3, 'metade do dano na montaria: ' + Math.floor(s.dano.v / 2), v => ({ v: Math.floor(v / 2), tx: 'a montaria sofre metade' }))
+  },
   { nome: /^Clarão Protetor$/i, vale: cabeDesvantagem, ajuda: claraoProtetor },
   {
     // clérigo do Ar (Novos Arquétipos): só contra ataque à distância com arma

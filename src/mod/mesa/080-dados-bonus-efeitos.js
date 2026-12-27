@@ -61,7 +61,8 @@ function vantagemPeloAlcance(conta, atacante, alvo, alc, pt) {
     longe = alc.t === 'dist' || (!!alc.arr && alvo && distancia > alc.n + 0.01),
     alcance = alc.t === 'dist' ? alc.r : alc.arr;
   if (longe) {
-    if (!elite && !besta) {
+    const estremecedor = alc.t === 'cac' && efeitosDoToken(atacante).some(efeito => efeito.n === 'Arremesso Estremecedor'); // mod/ficha/236
+    if (!elite && !besta && !estremecedor) {
       const token = [...MAPA.toks.values()].find(
         token =>
           token.id !== atacante.id &&

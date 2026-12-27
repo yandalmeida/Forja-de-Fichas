@@ -45,8 +45,10 @@ const opostos = (a, b) => {
 const ARMADURA_ALCANCE = /^(alabarda|glaive|chicote|pique|lança de montaria)/i;
 function temArmaDeAlcance(t) {
   const info = infoDoToken(t);
-  if (info.f)
-    return (info.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || ''))) ? 3 : 1.5;
+  if (info.f) {
+    const longa = (info.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || '')));
+    return oportunidadeDoGuerreiro(t, info.f, longa ? 3 : 1.5); // 40-ficha/236
+  }
   if (info.mon)
     return Math.max(
       1.5,

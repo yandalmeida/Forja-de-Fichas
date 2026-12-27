@@ -89,7 +89,15 @@ function montariasDaFicha(ficha) {
     lista.push({ id: item.k, ...c, nome: c.nome || item.n, max: c.monstro ? pvDoMonstro(c.monstro) : 0 });
   }
   for (const [id, x] of Object.entries(estabulo))
-    if (x.extra && x.mon) lista.push({ id, extra: true, personalizada: true, monstro: x.mon, nome: x.nome || x.mon.nome, max: pvDoMonstro(x.mon) });
+    if (x.extra && x.mon)
+      lista.push({
+        id,
+        extra: true,
+        personalizada: true,
+        monstro: x.mon,
+        nome: x.nome || x.mon.nome,
+        max: Math.max(pvDoMonstro(x.mon), x.fiel ? 5 * nivelNaClasse(ficha, 'guerreiro') : 0)
+      }); // fiel: Montaria Fiel (236)
   return lista;
 }
 /* a montaria com o que leva: CA da barda, deslocamento das ferraduras, carga e avisos */

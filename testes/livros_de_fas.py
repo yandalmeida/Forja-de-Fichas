@@ -121,7 +121,6 @@ with sync_playwright() as p:
     # ---- Guerreiro
     N('guerreiro', 20, 'fan_renegado'); ok('Renegado: tiro do Pistoleiro', (arma('Pistoleiro') or {}).get('dado') == '1d6'); usa_com('formareneg', 'atirador'); ok('troca para o Atirador: 6d10', (arma('Atirador') or {}).get('dado') == '6d10' and not arma('Pistoleiro')); usa('fogoneles', ['tO']); x = sv('Fogo Neles'); ok('Fogo Neles: 12d6', x and x['dano']['expr'] == '12d6', x); E(P, "aoUsarRecursoDosLivros('folego',fichaAberta())"); W(500); ok('Aguentar Firme no Fôlego', (ef('tA', 'Aguentar') or {}).get('ca') == 1)
     N('guerreiro', 7, 'crm_pistoleiro'); usa_com('tirogarra', 'derrubar', ['tO']); x = sv('Derrubar'); ok('Tiro de Garra: FOR ou cai', x and x['cond'] == ['caido'] and gastos('Pontos de Garra') == 1, x)
-    N('guerreiro', 18, 'na_atirador'); usa('umtiro', ['tO']); a = hp('tO'); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{hp:18})"); W(500); usa('umtiro', ['tO']); ok('Um Tiro, uma Morte: só com 20 PV ou menos', a == 60 and hp('tO') == 0, [a, hp('tO')])
 
     # ---- Ladino e Mago
     N('ladino', 17, 'fan_curinga'); usa_com('aposta', 'dados'); r = reac("{t:16,n:10,ca:14,s:'tO',c:true}"); ok('Dados Viciados na reação', r == ['Dados Viciados'], r); usa_com('aposta', 'xadrez'); usa_com('xadrez', 'dragao', ['tB']); ok('Dragão: + nível no aliado', (ef('tB', 'Dragão') or {}).get('dm') == '+17'); usa_com('aposta', 'cartas')

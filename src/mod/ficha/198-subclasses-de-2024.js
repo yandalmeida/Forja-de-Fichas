@@ -28,7 +28,7 @@ function passoDasSombras() {
   if (!eu) return mostraAviso('Passo das Sombras: use na mesa, com o seu token no mapa.');
   pedeAcao('bo', g => {
     gastaAcao(g, eu);
-    pedeCondicoes([eu.id], [], 'Passo das Sombras', { src: eu.id, aa: 1, uma: 1, n: 1, q: 'fim', anc: 'src' });
+    pedeCondicoes([eu.id], [], 'Passo das Sombras', { src: eu.id, aa: 1, uma: 1, n: 1, q: 'fim', anc: 'src', ja: 1 });
     comecaTeleporte(eu, 18, 'Passo das Sombras'); // mod/mesa/155-teleporte
   });
 }

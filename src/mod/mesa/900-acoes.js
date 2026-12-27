@@ -204,7 +204,7 @@ function atacaComAReacao(token, oportunidade, indice) {
         cbOk: true,
         ecoOk: true,
         ataque: true,
-        alc: alcanceDaArma(arma),
+        alc: alcanceDoGolpe(f, arma),
         tipo: arma.tipo || '',
         crit: ataque.crit,
         src: token.id,

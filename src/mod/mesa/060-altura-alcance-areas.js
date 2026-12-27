@@ -515,6 +515,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemDoAtacante(atacante, alvo, conta, !!alc && !!alc.mag);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
+  if (pontariaAgucada(atacante, alc)) conta.v.push('Pontaria Aguçada'); // 40-ficha/236
   if (taticasDeMatilha(atacante, alvo)) conta.v.push('Táticas de Matilha'); // mod/ficha/208
   if (typeof desvantagemDeSubclasses14b === 'function') desvantagemDeSubclasses14b(atacante, alvo, conta); // Marca Inabalável (40-ficha/203)
   vantagemDasClassesAltas(atacante, alvo, conta); // Caçador Preciso, Elusivo (40-ficha/201)
@@ -716,6 +717,7 @@ function efeitoDanoMuda(pendente) {
     const L = partes();
     L[0] = [L[0][0] + (me ? x : '+' + x.replace(/^\+/, '')), L[0][1]];
     nome.push(e.n + ' ' + x.replace('-', '−'));
+    if (e.uma) setTimeout(() => tiraEfeito(token.id, [e.id]), 0); // Cólera Arcana: num ataque só
   });
   const hx = efeitosDoToken(MAPA.toks.get(pendente.alvos[0])).find(e => e.hx && e.src === token.id);
   if (hx && pendente.alvos.every(id => efeitosDoToken(MAPA.toks.get(id)).some(e => e.hx && e.src === token.id))) {

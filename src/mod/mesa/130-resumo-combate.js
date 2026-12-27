@@ -813,7 +813,7 @@ function salvaguardaRolaMonstro(objeto, token) {
     mon = dados.mon ? { ...monstroVazio(), ...dados.mon, at: { ...monstroVazio().at, ...(dados.mon.at || {}) } } : null,
     vantagem = ajusteDaSalvaguarda(vantagemNoTeste(token, 'sv', objeto.dados.at), token, objeto),
     DD = rolaDadosExtras(vantagem.dd),
-    mod = (mon ? salvaguardaDoMonstro(mon, objeto.dados.at) : +(dados.sv || {})[objeto.dados.at] || 0) + vantagem.pen + DD.v,
+    mod = (mon ? salvaguardaDoMonstro(mon, objeto.dados.at) : +(dados.sv || {})[objeto.dados.at] || 0) + bonusDoCavaleiro(token) + vantagem.pen + DD.v,
     vm = juntaVantagem(vantagem),
     n1 = sorteiaFace(20),
     n2 = vm ? sorteiaFace(20) : n1,

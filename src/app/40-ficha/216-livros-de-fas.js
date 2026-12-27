@@ -534,11 +534,10 @@ ACOES_DOS_LIVROS.push(
     dica: 'Ação bônus: mais um ataque com arma de munição (com desvantagem até o 15º)',
     quando: oficial('guerreiro', 'na_atirador', 3)
   },
-  { id: 'umtiro', n: 'Um Tiro, uma Morte', dica: 'Depois de acertar: quem ficou com 20 PV ou menos cai', quando: oficial('guerreiro', 'na_atirador', 18) },
   {
     id: 'protegealiado',
     n: 'Proteger Aliado',
-    dica: 'Com escudo, ação bônus: +2 na CA de um aliado a 1,5 m até o seu próximo turno',
+    dica: 'Com escudo, ação bônus: o bônus do escudo passa para um aliado a 1,5 m até o seu próximo turno',
     quando: oficial('guerreiro', 'na_defensor', 7)
   },
   /* ===== Ladino ===== */

@@ -11,7 +11,7 @@ const armaDaMira = () => {
 /* por que esta arma não pega neste token ('' = pega) */
 function foraDoAlcance(token, arma) {
   const eu = meuTokenNaCena();
-  return eu ? avisoDoAtaque(eu, token, alcanceDaArma(arma)) : '';
+  return eu ? avisoDoAtaque(eu, token, alcanceDoGolpe(minhaFicha(), arma)) : '';
 }
 function inimigosNaTela() {
   const eu = meuTokenNaCena();
