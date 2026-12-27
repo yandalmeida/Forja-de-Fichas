@@ -36,6 +36,6 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | design | livre (publicado até 2026.12.27-j). CSS com escala de medidas: `docs/guia-visual.md` e `node testes/medidas.js` |
 | otimizacao | livre (velocidade de uso publicada na 2026.12.27-w, conta 4). Medir gestos da ficha: `python ferramentas/medir-uso.py` |
 | modernizacao | livre (publicado na 2026.12.27-t, conta 4). **A todas as contas:** 250 KB do D&D saíram de `src/app/` para `src/mod/ficha` e `src/mod/mesa`; função que sumiu da base: `grep -rn` em `src/mod`. **Código novo nasce em `src/mod/`:** o teste `base_enxuta.js` (no `main` desde 25/12) falha no GitHub se passar de 3 KB na base; conserto: `node ferramentas/leva-para-modulo.js --aplica` |
-| mesa-experiencia | livre (imagem do token fora da linha publicada na 2026.12.30-y e os dois passos do banco aplicados, conta 1, 27/12) |
+| mesa-experiencia | conta 2 · claude/filtro-de-acoes · 27/12 03:15 (filtro Ação, Bônus e Reação no painel de combate; antes: livre (imagem do token fora da linha publicada na 2026.12.30-y e os dois passos do banco aplicados, conta 1, 27/12) |
 | montarias (rework: personalizar, qualquer criatura, itens na montaria) | livre (montaria na vez do dono e com limite de movimento, versão 2026.12.31-j, conta 2, 27/12; antes: montarias pela Oficina publicadas em 26/12, versão 2026.12.30-v) |
 | itens-oficiais (blocos em docs/frentes/itens-faltando.md) | conta 1 · claude/itens-oficiais · 27/12 03:00 (blocos 1–3 feitos: Mestre, Tasha, Xanathar, Fizban, Many Things; próximo: livros de cenário) |
