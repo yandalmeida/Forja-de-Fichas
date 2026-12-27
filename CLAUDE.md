@@ -11,7 +11,7 @@ Antes de acrescentar algo, veja se não cabe num destes lugares, que são lidos 
 | `docs/referencia/modernizacao.md` | ferramentas para renomear, dividir e conferir código antigo |
 | `docs/referencia/banco.md` | migrações já aplicadas no Supabase |
 | `docs/frentes/<frente>.md` | estado de cada frente: o que está feito, nomes no código, o que falta |
-| `docs/registro/` | histórico, um arquivo por sessão |
+| `docs/registro/` | histórico, um arquivo por entrega |
 | `docs/nomes-antigos.md` | nome antigo → nome atual, quando um registro cita algo que não existe mais |
 | branch `coordenacao` | `ANDAMENTO.md` (quem está em qual frente **agora**) e `DND-BLOCOS.md` (blocos da automação de D&D) |
 
@@ -24,7 +24,7 @@ conta: mesas, amigos, mensagens, sugestões). Escolhendo um sistema, o site inte
 ## Preferências do dono (yandalmeida)
 
 - Fale em **português, com palavras simples e sem jargão**.
-- Siga direto, sem pedir confirmação a cada passo, e publique sozinho ao fim de cada etapa grande, com os testes passando. **Exceção: mudança no banco, só com o ok dele.**
+- Siga direto, sem pedir confirmação a cada passo. **Publique só com pelo menos 5 entregas juntas ou quando ele mandar enviar** ("Publicar em lotes"). **Mudança no banco, só com o ok dele.**
 - **Nome da conversa:** quando o dono der uma função a uma conta (um número, uma frente, um bloco), acrescente a função ao nome da conversa, na
   hora, sem ele precisar pedir: `Conta 5 · Artífice (D&D)`. Função nova: acrescente; função terminada pode sair para o nome ficar curto.
   Se a sessão não tiver a ferramenta de renomear, diga a ele o nome sugerido.
@@ -68,7 +68,7 @@ conta: mesas, amigos, mensagens, sugestões). Escolhendo um sistema, o site inte
    `lint.js`, `npx prettier --write <só os arquivos mexidos>` e `node ferramentas/montar.js`.
 4. Rode no computador só os testes da área mexida: `python testes/roda.py mesa combate` (precisa de `pip install playwright reportlab && playwright install
    chromium`). O GitHub roda a suíte inteira a cada envio. Teste novo (`testes/<nome>.py`) entra sozinho; arquivo de apoio termina em `_apoio.py`.
-5. No mesmo commit: atualize `docs/frentes/<frente>.md` e crie `docs/registro/AAAA-MM-DD-hhmm-assunto.md` (uma ou duas linhas).
+5. No mesmo commit: atualize `docs/frentes/<frente>.md` e crie `docs/registro/AAAA-MM-DD-hhmm-assunto.md` (uma ou duas linhas, um arquivo por entrega).
    Commits em português, curtos, dizendo o resultado. Envie o branch (não gasta cota).
 6. Publique em lote (abaixo) e desmarque a frente.
 
@@ -78,12 +78,19 @@ como artifact só dele (sem login).
 ## Publicar em lotes
 
 A Vercel publica o `main` e aceita só **100 publicações por dia**, somando todas as contas. Todo envio ao `main` gasta uma, mesmo só de texto.
-- Publique ao fim de cada etapa grande, quando o dono pedir, ao pausar, ou se o lote passar de ~3 horas. Até ~20 por dia por conta.
+- **Junte pelo menos 5 entregas antes de publicar, ou espere o dono mandar enviar** (regra dele, 27/12/2026; sem horário marcado). Entrega = o que antes seria uma
+  publicação: um pedido, um erro ou um bloco pronto, testado e com o seu próprio arquivo em `docs/registro/`. O `publicar.js` conta esses arquivos e para se houver
+  menos de 5; `--dono-mandou` só quando ele mandou. Erro que atrapalha uma sessão em andamento: conserte, avise e pergunte se envia já.
+- Ao fim de cada entrega: commit, envio do branch e aviso ao dono ("pronto, 3 de 5 no lote, ainda não está no ar").
+- **Não fique parado esperando teste.** Com o lote enviado, comece a próxima tarefa num branch novo, a partir dele, e publique de outra pasta:
+  `git checkout -b claude/<próxima>`, `git worktree add ../forja-publica claude/<lote>`, `ln -s "$PWD/node_modules" ../forja-publica/`, e lá, em segundo plano,
+  `node ferramentas/publicar.js`. Depois: `git fetch origin && git rebase origin/main` no branch novo e `git worktree remove --force ../forja-publica`.
 - Antes: `git fetch origin main && git rebase origin/main`, **uma** versão para o lote
   (`node ferramentas/versao.js "Título" --novo "..." --melhor "..." --corrigido "..."`, textos simples, para quem joga), envie o branch e
   espere os testes do GitHub passarem. Aí junte ao `main`. **Nunca `push --force` no `main`.**
 - `node ferramentas/publicar.js` faz tudo isso depois da versão criada: rebase, testes, `main` e Vercel. Só repete os testes se o que mudou
-  desde a última execução verde do branch afeta o site ou os testes, e para se houver pedido de vez no quadro.
+  desde a última execução verde do branch afeta o site ou os testes, e para se houver pedido de vez no quadro. Se entrou só conteúdo de outra conta
+  (catálogos, nomes em inglês), ele publica com os testes rápidos e confere a bateria completa no `main`: se ficar vermelha, conserte na hora.
 - Sem ele: se o `main` andou enquanto isso, rebase e espere os testes de novo. Versão repetida: `node ferramentas/versao.js --renumera X`.
 - Publique só o que é seu ou o que o dono liberou; o lote de outra conta fica com ela.
 - Nada de envio ao `main` só com `docs/` ou marcação de frente.

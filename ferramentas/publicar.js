@@ -1,11 +1,15 @@
 // Leva o branch atual ao main: rebase, testes do GitHub e publicação. Só repete os testes quando precisa.
 // Uso:  node ferramentas/publicar.js              faz tudo; para e explica se houver conflito, teste vermelho ou aviso no quadro
 //       node ferramentas/publicar.js --confere    só diz se este branch precisa testar de novo (não envia nada)
+//       node ferramentas/publicar.js --dono-mandou  publica com menos de 5 entregas (só quando o dono mandar enviar)
 //       node ferramentas/publicar.js --mesmo-assim  publica apesar de um pedido de vez no quadro (só com o ok do dono)
 // Antes: tudo num commit, a versão do lote criada (ferramentas/versao.js) e a documentação feita.
 //
 // Quando não repete: a última execução verde deste branch testou exatamente o mesmo site. Entre ela e o que vai ao ar só mudou documentação,
 // tempos.json ou ferramenta que nem o site nem os testes usam (naoMudaNada, abaixo). Na dúvida, testa.
+// Também não repete se, desde o verde, entrou só conteúdo de outra conta (ehConteudo) em arquivos que este branch não toca: valem os testes
+// rápidos daqui, e a bateria completa roda no main logo depois. Se ela ficar vermelha, este programa avisa.
+// Entrega = um registro novo em docs/registro/. O lote sai com 5 ou quando o dono manda.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -13,6 +17,7 @@ const path = require('path');
 const RAIZ = path.join(__dirname, '..');
 const CONFERIDORES = ['sintaxe', 'ordem', 'modulos', 'base_enxuta', 'medidas', 'lint'];
 const ESPERA_MAXIMA = 25 * 60; // segundos
+const ENTREGAS_POR_LOTE = 5;
 
 const roda = (programa, ...args) => execFileSync(programa, args, { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).trim();
 const git = (...args) => roda('git', ...args);
@@ -49,10 +54,18 @@ function naoMudaNada(arquivo, usadas = ferramentasUsadas()) {
   return !!ferramenta && !usadas.has(ferramenta[1]);
 }
 
-/* a última execução verde deste branch cujo site é igual ao de agora, ou null */
+/* só dados que uma conta acrescenta: itens, magias, monstros, nomes em inglês, textos de versão e os testes disso */
+const ehConteudo = arquivo =>
+  /^src\/(catalogos|mod\/ingles|mod\/bestiario[\w-]*)\/[^/]+\.js$/.test(arquivo) || /^novidades\/[^/]+\.json$/.test(arquivo) || (/^testes\/\w+\.py$/.test(arquivo) && !/roda\.py$|_?apoio/.test(arquivo));
+/* o que mudou desde o verde veio de outra conta e é só conteúdo? meus: arquivos que este branch muda. A versão pode ser minha: ela só troca de número */
+const soConteudoDosOutros = (mudou, meus, usadas = ferramentasUsadas()) =>
+  mudou.every(arquivo => naoMudaNada(arquivo, usadas) || (ehConteudo(arquivo) && (!meus.includes(arquivo) || /^novidades\//.test(arquivo))));
+
+/* a última execução verde deste branch que ainda vale para o site de agora, ou null. noMain: falta a bateria completa, que roda no main */
 function jaTestado(branch) {
   const verdes = gh(`actions/runs?branch=${encodeURIComponent(branch)}&status=success&per_page=5`, '.workflow_runs[].head_sha').split('\n').filter(Boolean);
   const usadas = ferramentasUsadas();
+  const meus = git('diff', '--no-renames', '--name-only', 'origin/main...HEAD').split('\n').filter(Boolean);
   for (const commit of verdes) {
     let mudou;
     try {
@@ -62,6 +75,7 @@ function jaTestado(branch) {
       continue; // commit que esta cópia não tem
     }
     if (mudou.every(arquivo => naoMudaNada(arquivo, usadas))) return { commit, mudou };
+    if (soConteudoDosOutros(mudou, meus, usadas)) return { commit, mudou, noMain: true };
   }
   return null;
 }
@@ -108,6 +122,28 @@ async function testaNoGitHub(branch) {
   }
   para('os testes não terminaram a tempo');
 }
+/* depois de publicar com os testes rápidos: a bateria completa do main */
+async function confereMain() {
+  const commit = git('rev-parse', 'HEAD');
+  console.log('no ar. Esperando a bateria completa do main...');
+  for (let i = 0; i < ESPERA_MAXIMA / 10; i++) {
+    await espera(10);
+    let linha = '';
+    try {
+      linha = gh(`actions/runs?head_sha=${commit}&branch=main&per_page=1`, '.workflow_runs[0]|"\\(.status) \\(.conclusion) \\(.html_url)"');
+    } catch (e) {
+      continue; // falha passageira da rede
+    }
+    const [estado, resultado, endereco] = linha.split(' ');
+    if (estado !== 'completed') continue;
+    if (resultado === 'success') return console.log('main: tudo verde');
+    if (resultado === 'cancelled') return console.log('main: outra publicação entrou na frente; a bateria dela confere as duas');
+    para(`JÁ ESTÁ NO AR e o main ficou vermelho: conserte agora. ${endereco}`);
+  }
+  para('já está no ar, mas a bateria do main não terminou a tempo: confira');
+}
+/* registros novos deste branch: um por entrega */
+const entregasDoLote = () => git('diff', '--diff-filter=A', '--name-only', 'origin/main...HEAD', '--', 'docs/registro').split('\n').filter(Boolean);
 /* alguém pediu a vez de publicar no quadro? */
 function pedidoDeVez() {
   git('fetch', '-q', 'origin', 'coordenacao');
@@ -132,9 +168,14 @@ async function principal(opcoes) {
   if (git('status', '--short')) para('há mudanças sem commit:\n' + git('status', '--short'));
   if (opcoes.includes('--confere')) {
     const testado = jaTestado(branch);
-    console.log(testado ? `não precisa: ${testado.commit.slice(0, 7)} já testou este site` : 'precisa testar');
+    console.log(testado ? `não precisa: ${testado.commit.slice(0, 7)} já testou este site${testado.noMain ? ' (falta só conteúdo de outra conta)' : ''}` : 'precisa testar');
+    console.log(`lote: ${entregasDoLote().length} de ${ENTREGAS_POR_LOTE} entregas`);
     return;
   }
+  git('fetch', '-q', 'origin', 'main');
+  const entregas = entregasDoLote();
+  if (entregas.length < ENTREGAS_POR_LOTE && !opcoes.includes('--dono-mandou'))
+    para(`o lote tem ${entregas.length} de ${ENTREGAS_POR_LOTE} entregas. Siga juntando no branch, ou use --dono-mandou se o dono mandou enviar`);
   const pedido = pedidoDeVez();
   if (pedido && !opcoes.includes('--mesmo-assim')) para('há um pedido de vez no quadro:\n' + pedido);
   for (let volta = 1; volta <= 5; volta++) {
@@ -151,10 +192,11 @@ async function principal(opcoes) {
       continue; // alguém publicou neste instante
     }
     console.log('no main. Vercel: ' + (await esperaVercel()));
+    if (testado && testado.noMain) await confereMain();
     return;
   }
   para('o main andou cinco vezes seguidas; combine a vez no quadro');
 }
 
-module.exports = { naoMudaNada, ferramentasUsadas };
+module.exports = { naoMudaNada, ferramentasUsadas, soConteudoDosOutros };
 if (require.main === module) principal(process.argv.slice(2)).catch(erro => para(erro.stderr || erro.message));
