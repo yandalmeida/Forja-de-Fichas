@@ -74,8 +74,8 @@ with sync_playwright() as p:
     prepara(tam=3); bate(); ok('Enorme: não pergunta', E(P, "MAPA.toks.get('tO').tam") == 3 and not perguntou(), E(P, "MAPA.toks.get('tO').tam"))
     prepara(x=420, tam=2); bate(); ok('Grande: pergunta', perguntou(), E(P, "MAPA.toks.get('tO').tam"))
     prepara(cargas=4); bate(); ok('sem cargas: não pergunta', not perguntou())
-    prepara(); E(P, "mudaFicha(f=>{f.defEsc='';f.escudo=false})"); W(300); bate(); ok('escudo guardado: não pergunta', not perguntou())
-    E(P, "mudaFicha(f=>{f.defEsc=f.defesa[0].id;f.escudo=true})")
+    E(P, "mudaFicha(f=>{f.defEsc='';f.escudo=false})"); W(1500); prepara(); sem_escudo = E(P, "!reacoesDeItens(fichaDoMembro('ana').f,null,{s:'tO',c:true}).length"); bate(); ok('escudo guardado: não pergunta', sem_escudo and not perguntou(), sem_escudo)
+    E(P, "mudaFicha(f=>{f.defEsc=f.defesa[0].id;f.escudo=true})"); W(1500)
 
     prepara(); E(G, "gravaObjeto({id:'par1',tipo:'muro',dados:{pts:[[560,200],[560,450]]}})"); W(700); bate()
     P.locator('#rcm [data-a=reacusa]', has_text='Escudo de Repulsão').click(); W(1600)
