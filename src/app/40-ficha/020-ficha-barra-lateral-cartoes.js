@@ -550,7 +550,7 @@ function magiasDoCirculoHTML(ficha, contas, nv) {
               [
                 magiaDoLivro && magiaDoLivro.conc ? 'Concentração' : '',
                 magiaDoLivro && magiaDoLivro.rit ? 'Ritual' : '',
-                magia.tag || '',
+                magia.tag === 'sempre' ? 'Sempre preparada' : magia.tag || '',
                 contas.casters.length > 1 && magia.cls && CLASSES[magia.cls] ? CLASSES[magia.cls].n : '',
                 magiaDoLivro ? esc(magiaDoLivro.t) : magia.dano ? esc(magia.dano) : ''
               ]
@@ -636,6 +636,7 @@ function abaMagiasHTML(ficha, contas) {
   const dc0 = classeQueConjura(ficha, contas);
   const psiH =
     artificeHTML(ficha, contas) +
+    escolhasDeMagiaHTML(ficha) +
     talentoMagiaHTML(ficha) +
     invocacaoHTML(ficha, contas) +
     faceHTML(ficha, contas) +
@@ -1102,6 +1103,7 @@ function desenhaFicha() {
     return;
   }
   aplicaTema(ficha);
+  poeMagiasSempre(ficha); // classe, subclasse e talentos (161-magias-sempre-preparadas)
   aplicaEscolhas(ficha); // perícias, armas e poderes escolhidos no SW5e (40-ficha/130)
   sincronizaLaminasPsiquicas(ficha); // Lâmina da Alma (40-ficha/198)
   sincronizaArmasDaArmadura(ficha); // Armeiro (40-ficha/204)

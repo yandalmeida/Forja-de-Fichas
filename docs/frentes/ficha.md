@@ -58,3 +58,12 @@ classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vi
 - Na tela: `nomeDaPilha` ("Azagaia ×10"), `pesoDaPilha`, `quantidadeDaArmaHTML` (− e +). Kit inicial: "Azagaia (extra)" soma na pilha.
 - Não feito: descontar a arma arremessada na mesa e recolher depois da luta.
 - Teste: `testes/armas_empilhadas.py`.
+
+## Magias sempre preparadas (27/12/2026, conta 3)
+- `40-ficha/161-magias-sempre-preparadas.js`: `poeMagiasSempre(ficha)` roda em `desenhaFicha` e `salvaFicha`. Junta a tabela `mag` da subclasse (ou `terr`, com a opção escolhida em
+  `ficha.terr`), a dos talentos e `SEMPRE_DA_CLASSE` (2024). O cabeçalho do arquivo explica `tag`, `auto`, `escolha` e `semSempre`.
+- **Subclasse ou talento novo com magia sempre preparada: basta preencher `mag:{nível:[nomes]}`**, nunca só o texto. Lista que o jogador escolhe entre opções prontas: `terr`.
+- Magia escolhida pelo jogador (Maestria em Magia, Magias Assinatura, Descobertas Mágicas do Conhecimento, Domínio Arcano 17): uma linha em `MAGIAS_A_ESCOLHER`; botões em `mod/ficha/229`.
+- Maestria sai de graça no menu de conjurar e nas reações da mesa (`conjuraAVontade`); Assinatura usa `magia.usos` (descanso curto).
+- À mão: a magia extra "à escolha" dos talentos (Tocado pelas Fadas e parecidos) e as runas do Juramento da Lâmina de Ébano.
+- Teste: `testes/magias_sempre_preparadas.py`.

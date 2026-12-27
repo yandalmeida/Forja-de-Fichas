@@ -55,7 +55,14 @@ Object.assign(act, {
     });
   },
   catmag(b) {
-    catalogoMagia({ l: b.dataset.l || '', ab: b.dataset.ab || '', tag: b.dataset.tag || '', livre: b.dataset.livre === '1' });
+    catalogoMagia({
+      l: b.dataset.l || '',
+      ab: b.dataset.ab || '',
+      tag: b.dataset.tag || '',
+      livre: b.dataset.livre === '1',
+      esc: b.dataset.esc || '',
+      nv: b.dataset.nv || ''
+    });
   },
   lamatk(botao) {
     const lamina = laminaEscolhida;
@@ -442,6 +449,7 @@ Object.assign(act, {
   cmadd(b) {
     const s = MAGIAS_DND.porNome[b.dataset.v.toLowerCase()];
     if (!s) return;
+    if (catalogoDeMagias.esc) return escolheDoCatalogo(s); // mod/ficha/229
     mudaFicha(ficha => {
       const c = calcula(ficha);
       let cls = catalogoDeMagias.cl && c.casters.some(x => x.c === catalogoDeMagias.cl) ? catalogoDeMagias.cl : classeQueConjura(ficha, c);

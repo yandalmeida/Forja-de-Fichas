@@ -212,6 +212,7 @@ function pagamentosDaMagia(ficha, contas, nome) {
   const magia = ficha.magias[i],
     nivel = +magia.nv || 1,
     formas = [];
+  if (conjuraAVontade(ficha, magia)) formas.push({ i, modo: 'free', lv: nivel, tx: 'nada (Maestria em Magia)' });
   if (magia.usos && +magia.usos.max > (+magia.usos.u || 0)) formas.push({ i, modo: 'uso', lv: nivel, tx: 'uso sem espaço' });
   const res = recursoDaMagiaGratis(ficha, contas, magia.nome);
   if (res && usosLivres(ficha, contas, res) > 0) formas.push({ i, modo: 'res', res, lv: nivel, tx: 'o uso grátis' });

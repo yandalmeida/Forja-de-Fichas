@@ -311,7 +311,11 @@ au24:{
   [6,'Poder do Vestígio','O Poder Divino volta em descanso curto ou longo e ao usar Astúcia Mágica. A até 9 m do vestígio, você tem as mesmas resistências que ele.'],
   [10,'Recuperação do Vestígio','Reação e um espaço de pacto quando o vestígio cairia a 0 PV: ele fica com o máximo de PV e se teletransporta para até 9 m de você. 1×/descanso longo.'],
   [14,'Semelhança de Vida','Ação de Magia, 1 hora: o vestígio a até 27 m vira um Espírito Celestial, Corruptor ou Morto-Vivo das magias Invocar, com círculo igual a metade do seu nível de bruxo. Mantém PV, Poder Divino e personalidade e ganha os PV do espírito como temporários; se eles acabarem, a forma termina. 1×/descanso longo.']],
-  rs:[{n:'Poder Divino (descanso longo até o 5º)',max:1,rest:'curto',nv:3,roll:'2d8'},{n:'Golpe do Vestígio',max:0,nv:3,roll:'1d6+3'},{n:'Recuperação do Vestígio',max:1,rest:'longo',nv:10},{n:'Semelhança de Vida',max:1,rest:'longo',nv:14}]}},
+  rs:[{n:'Poder Divino (descanso longo até o 5º)',max:1,rest:'curto',nv:3,roll:'2d8'},{n:'Golpe do Vestígio',max:0,nv:3,roll:'1d6+3'},{n:'Recuperação do Vestígio',max:1,rest:'longo',nv:10},{n:'Semelhança de Vida',max:1,rest:'longo',nv:14}],
+  terr:{Vida:{3:['Auxílio','Bênção','Curar Ferimentos','Restauração Menor'],5:['Palavra Curativa em Massa','Revivificar'],7:['Aura de Vida','Proteção contra a Morte'],9:['Restauração Maior','Curar Ferimentos em Massa']},
+   Luz:{3:['Mãos Flamejantes','Fogo das Fadas','Raio Ardente','Ver o Invisível'],5:['Luz do Dia','Bola de Fogo'],7:['Olho Arcano','Muralha de Fogo'],9:['Coluna de Chamas','Vidência']},
+   Enganação:{3:['Enfeitiçar Pessoa','Disfarçar-se','Invisibilidade','Passos sem Rastro'],5:['Padrão Hipnótico','Não Detecção'],7:['Confusão','Porta Dimensional'],9:['Dominar Pessoa','Modificar Memória']},
+   Guerra:{3:['Raio Guiador','Arma Mágica','Escudo da Fé','Arma Espiritual'],5:['Manto do Cruzado','Guardiões Espirituais'],7:['Escudo de Fogo','Liberdade de Movimento'],9:['Imobilizar Monstro','Golpe do Vento de Aço']}}}},
  mago:{conjurador24:{n:'Conjurador (2024)',f:[
   [3,'Transposição Benigna','Ação bônus: teletransporta-se até 9 m ou troca de lugar com uma criatura voluntária Média ou menor nesse alcance.'],SAVANT('Conjuração'),
   [6,'Transposição Distante','O alcance vira 18 m. Pode gastar um espaço de 3º ou maior, sem ação, para recuperar um uso.'],
@@ -375,7 +379,10 @@ ww24:{
   [11,'Saber Illidari','Gasta 2 fragmentos para conjurar Contramágica, ou 1 fragmento, como ação bônus, para Arremessar Glaive sem espaço.'],
   [15,'Estilhaçar Almas','Clivar Almas causa 2d12 + SAB. Ao rolar iniciativa sem fragmentos, recupera um.'],
   [18,'Visão Espectral Aprimorada','Visão verdadeira de 9 m, no lugar de Sentidos Selvagens.']],
-  rs:[{n:'Fragmentos de Alma',max:'mod:sab',rest:'longo',nv:3,roll:'tabr:3=1d12,15=2d12'},{n:'Golpe Caótico',max:0,nv:7,roll:'1d8'}],mag:{3:['Arremessar Glaive'],5:['Sigilo de Chamas'],9:['Metamorfose'],13:['Nova do Caos'],17:['Onda Destrutiva']}}}}
+  rs:[{n:'Fragmentos de Alma',max:'mod:sab',rest:'longo',nv:3,roll:'tabr:3=1d12,15=2d12'},{n:'Golpe Caótico',max:0,nv:7,roll:'1d8'}],
+  terr:{Devorador:{3:['Arremessar Glaive','Consumir Alma'],5:['Sigilo de Chamas','Passo Nebuloso'],9:['Metamorfose','Ceifar Almas'],13:['Nova do Caos','Estrela em Colapso'],17:['Onda Destrutiva','Golpe do Vento de Aço']},
+   Devastação:{3:['Arremessar Glaive','Ímpeto Vil'],5:['Sigilo de Chamas','Raio Ocular'],9:['Metamorfose','Piscar'],13:['Nova do Caos','Escudo de Fogo'],17:['Onda Destrutiva','Conjurar Rajada']},
+   Vingança:{3:['Arremessar Glaive','Golpe Infernal'],5:['Sigilo de Chamas','Marca Ígnea'],9:['Metamorfose','Espinhos Demoníacos'],13:['Nova do Caos','Banimento'],17:['Onda Destrutiva','Sigilo das Correntes']}}}}}
 };
 for(const p in MAIS){const S=(SUB[p]=SUB[p]||{v:'24',sub:{}}).sub;for(const c in MAIS[p])S[c]={...S[c],...MAIS[p][c]}}
 /* homebrew e material de terceiros (níveis no formato 2014) */

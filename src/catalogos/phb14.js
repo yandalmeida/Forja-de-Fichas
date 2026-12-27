@@ -167,7 +167,7 @@ function recursos(f,c,L,at,sgn){
  if(n=L('ladino')){R.push({id:'furtivo',n:'Ataque Furtivo',max:0,roll:Math.ceil(n/2)+'d6',info:Math.ceil(n/2)+'d6'});if(n>=20)R.push({id:'gsorte',n:'Golpe de Sorte',max:1,rest:'curto'})}
  if((n=L('feiticeiro'))>=2)R.push({id:'pontos',n:'Pontos de Feitiçaria',max:n,rest:'longo'});
  if(n=L('bruxo')){if(n>=2)(f.inv||[]).forEach(k=>{const x=(window.INV||{})[k.split('#')[0]];if(x&&x.fx&&x.fx.rs){const r=x.fx.rs;R.push({id:'inv_'+k.split('#')[0],n:r.n,max:r.max==='pb'?c.pb:r.max,rest:r.rest,roll:r.roll==='tumba'?String(10*n):r.roll,info:r.roll==='tumba'?'PV temporários':undefined})}});if(n>=20)R.push({id:'mestre',n:'Mestre Místico',max:1,rest:'longo'})}
- if(n=L('mago')){R.push({id:'recup',n:'Recuperação Arcana',max:1,rest:'longo',info:'até '+Math.ceil(n/2)+' em círculos'});if(n>=20)R.push({id:'assin',n:'Assinatura Mágica',max:2,rest:'curto'})}
+ if(n=L('mago')){R.push({id:'recup',n:'Recuperação Arcana',max:1,rest:'longo',info:'até '+Math.ceil(n/2)+' em círculos'});if(n>=20&&!(f.magias||[]).some(x=>x.escolha==='assinatura'))R.push({id:'assin',n:'Assinatura Mágica',max:2,rest:'curto'})}
  return R;
 }
 return{RACAS,BGS,SUBNV,ASI,FEAT,SUB,TAL,MAG,KNOWN,recursos};

@@ -41,7 +41,8 @@ function catalogoMagia(o) {
   catalogoDeMagias = {
     q: '',
     cl: o.l === 'todas' ? '' : o.l || (o.livre && o.tag ? '' : dc0 === 'cacador' ? 'bruxo' : dc0) || '',
-    nv: '',
+    nv: o.nv || '',
+    esc: o.esc || '',
     ab: o.ab || '',
     tag: o.tag || '',
     livre: !!o.livre
@@ -60,7 +61,12 @@ function catalogoMagia(o) {
         .map(([k, v]) => `<option value="${k}"${catalogoDeMagias.cl === k ? ' selected' : ''}>${esc(v.n)}</option>`)
         .join('') +
       `</select><select id="cmn" aria-label="Círculo"><option value="">Todos os círculos</option>` +
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}">${n ? n + 'º círculo' : ehSw(fichaAberta()) ? 'À vontade' : 'Truques'}</option>`).join('') +
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .map(
+          n =>
+            `<option value="${n}"${String(n) === catalogoDeMagias.nv ? ' selected' : ''}>${n ? n + 'º círculo' : ehSw(fichaAberta()) ? 'À vontade' : 'Truques'}</option>`
+        )
+        .join('') +
       `</select></div>\n <div id="cmres" class="grid" style="gap:8px"></div>` +
       `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
@@ -605,6 +611,10 @@ function menuDeConjurar(i, pronto) {
         `<span style="opacity:.8">(${cgIt.max ? (+cgIt.cg || 0) + '/' + cgIt.max + ' · ' : ''}${esc(cgIt.n)})</span></button>`
     );
   poeOpcaoGratis(i, ficha, contas, magia, nv, op);
+  if (conjuraAVontade(ficha, magia))
+    op.unshift(
+      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="free" data-l="${nv}">À vontade <span style="opacity:.8">(Maestria em Magia)</span></button>`
+    );
   if (magia.usos && +magia.usos.max) {
     const lf = +magia.usos.max - (+magia.usos.u || 0);
     op.unshift(

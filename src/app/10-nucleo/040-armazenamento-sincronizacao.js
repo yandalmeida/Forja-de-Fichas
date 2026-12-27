@@ -247,6 +247,7 @@ function guardaParaDesfazer(ficha) {
   if (!anterior || HISTORICO_DA_FICHA.mudo || COMBATE.ref || anterior.nv !== agora.nv || mesmoConteudo(anterior, agora)) return;
   const m = (x, y) => mesmosNomes(x, y) || mesmoConteudo(x, y);
   if (!m(anterior.it, agora.it) && mesmoConteudo({ ...anterior, it: 0 }, { ...agora, it: 0 })) return;
+  if (!m(anterior.mu, agora.mu) && mesmoConteudo({ ...anterior, mu: 0 }, { ...agora, mu: 0 })) return; // magia posta ou tirada: o desfazer só volta usos
   if (!m(anterior.cm || [], agora.cm || []) && mesmoConteudo({ ...anterior, cm: 0 }, { ...agora, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
   const t = Date.now(),
     u = HISTORICO_DA_FICHA.L[HISTORICO_DA_FICHA.L.length - 1];
@@ -419,6 +420,7 @@ function desenhaDesfazer() {
 }
 function salvaFicha(ficha) {
   if (soLeitura && ficha.id === ID_SO_LEITURA) return;
+  poeMagiasSempre(ficha); // 40-ficha/161
   try {
     guardaParaDesfazer(ficha);
   } catch (e) {}

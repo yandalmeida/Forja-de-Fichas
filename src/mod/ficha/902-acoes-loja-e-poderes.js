@@ -738,7 +738,7 @@ Object.assign(act, {
     const i = +b.dataset.v;
     fechaJanela();
     mudaFicha(f => {
-      f.magias.splice(i, 1);
+      tiraMagia(f, i); // mod/ficha/229
     });
   },
   musalva(b) {
@@ -841,13 +841,15 @@ Object.assign(act, {
     });
   },
   prep(b) {
+    if (fichaAberta().magias[+b.dataset.v].tag === 'sempre' && !ehSw(fichaAberta()))
+      return mostraAviso('Esta magia está sempre preparada e não conta no limite.');
     mudaFicha(f => {
       const m = f.magias[+b.dataset.v];
       m.prep = !m.prep;
     });
   },
   rmmag(b) {
-    mudaFicha(f => f.magias.splice(+b.dataset.v, 1));
+    mudaFicha(f => tiraMagia(f, +b.dataset.v));
   },
   rmclasse(b) {
     mudaFicha(f => {

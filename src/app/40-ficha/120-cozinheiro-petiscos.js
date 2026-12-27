@@ -75,12 +75,11 @@ function talentoMagiaHTML(ficha) {
   const nivel = nivelDaFicha(ficha),
     lista = (ficha.tl || []).map(t => [t, TALENTOS_E_ITENS.T[t.k]]).filter(([t, d]) => d && d.mag);
   if (!lista.length) return '';
-  const mel = ['int', 'sab', 'car'].reduce((b, a) => ((+ficha.attr[a] || 0) > (+ficha.attr[b] || 0) ? a : b));
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Magias de talentos</h3>` +
     lista
       .map(([t, d]) => {
-        const ab = d.magAb || t.ab || (['int', 'sab', 'car'].includes(t.a) ? t.a : mel),
+        const ab = atributoDoTalento(ficha, t, d),
           ms = Object.entries(d.mag)
             .filter(([l]) => (d.magCirc ? maiorCirculo(ficha) : nivel) >= +l)
             .flatMap(x => x[1]);
@@ -98,18 +97,14 @@ function talentoMagiaHTML(ficha) {
         );
       })
       .join('') +
-    `<p class="mute" style="font-size:13px;margin:8px 0 0">Toque para adicionar à lista da ficha. Entram com o seu maior` +
+    `<p class="mute" style="font-size:13px;margin:8px 0 0">Entram sozinhas na lista. Se tirar alguma, toque nela para voltar. Usam o seu maior` +
     ` atributo entre INT, SAB e CAR; dá para mudar na própria magia.</p></div>`
   );
 }
 function artificeHTML(ficha, c) {
   return ficha.classes
     .map(classe => {
-      const a = classe.c === 'artifice' && window.ARTIF.CLASSES.artifice.sub[(classe.sk || '').replace(/^tce(14)?_/, '')],
-        S0 = a || REGRAS_DND.subDe(classe),
-        tr = S0 && S0.terr,
-        terreno = tr && (tr[ficha.terr] ? ficha.terr : Object.keys(tr)[0]),
-        S = tr ? { n: S0.n, mag: tr[terreno] } : S0;
+      const { S, tr, terreno } = magiasDaSubclasse(ficha, classe); // 40-ficha/161
       if (!S || !S.mag) return '';
       const n = +classe.n;
       const rows = Object.entries(S.mag).filter(([l]) => n >= +l);
@@ -141,7 +136,7 @@ function artificeHTML(ficha, c) {
               .join('') +
             `</span>`
           : '') +
-        `Não contam no limite de magias. Toque para adicionar à lista da ficha.` +
+        `Entram sozinhas na lista e não contam no limite. Se tirar alguma, toque nela para voltar.` +
         (rows.flatMap(x => x[1]).some(m => MAGIAS_DND.porNome[m.toLowerCase()] && !ficha.magias.some(y => String(y.nome).toLowerCase() === m.toLowerCase()))
           ? ` <button class="btn sm" data-a="artmagt" data-k="${classe.c}" data-v="${esc(rows.flatMap(x => x[1]).join('|'))}">Adicionar todas</button>`
           : '') +
