@@ -70,7 +70,7 @@ with sync_playwright() as p:
     # a mesa busca as fichas quando alguem avisa que mudou, nao a cada 15 s
     E(G,"window.__n=0;const o=puxaMembros;puxaMembros=function(){window.__n++;return o()};relogioDosMembros=Date.now()-5000");E(P,"(()=>{const f=minhaFicha();filaDeAvisos.k[f.id]=null;f.notas='a';salvaFicha(f)})()");P.wait_for_timeout(5000);E(G,"window.__n=0;relogioDosMembros=Date.now()-5000")
     E(P,"(()=>{const f=minhaFicha();f.pv.atual=Math.max(1,f.pv.atual-1);salvaFicha(f)})()");P.wait_for_timeout(5000);ok('PV nao faz a mesa baixar tudo',E(G,"window.__n")==0,E(G,"window.__n"))
-    E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';salvaFicha(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos',E(G,"window.__n")==1 and E(G,"fichaDoMembro('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"fichaDoMembro('ana').f.nome")))
+    E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';salvaFicha(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos, sem baixar as fichas de todos',E(G,"window.__n")==0 and E(G,"fichaDoMembro('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"fichaDoMembro('ana').f.nome")))
     b.close()
 print(F)
 sys.exit(1 if F[1] else 0)
