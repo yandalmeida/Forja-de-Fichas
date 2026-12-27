@@ -128,3 +128,12 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   busca o cartão, no máximo a cada 3 s (antes esperava os 60 s).
 - As abas do mesmo aparelho se avisam (`outrasAbas`, BroadcastChannel) quando uma ficha sobe, e `mesaFichasAtualiza` renova também a lista do alto da mesa.
 - Teste: `testes/mesa_ao_vivo.py`. Para medir de novo no banco: contar `token_dados` por 15 minutos nos registros do Supabase; com a mesa parada deve dar zero.
+
+## Terceira leva: mesa mais lisa (26/12/2026, conta 4)
+- **Tokens deslizam** (`src/estilo/60-telas.css`, `.tok`): 0,12 s ao mudar de lugar, para quem vê o token de outro jogador andar. Não desliza o token
+  arrastado (`.tok.arr`) nem o que nasce (`.tok.nasce`, tirado no quadro seguinte em `posicionaToken`). Movimento reduzido do sistema desliga tudo (regra de `20-fundamentos.css`), de propósito.
+- **Sinal ao vivo** (`mod/mesa/047-sinal-ao-vivo.js`, `#mpVivo`): "● ao vivo" ou "● atualizando a cada 3 s", no canto de baixo do mapa. Atualiza junto com `mapaPassa`.
+- Medido antes, sem mudar: redesenhar todos os tokens leva ~1 ms com 40 a 80 tokens; movimento entre jogadores chega na hora; com 4 s de atraso no banco, o token não volta atrás.
+- **Ainda não feito** (depende de ver se o atraso reaparece): espaçar a busca completa de tokens a cada 10 s quando o canal está ligado; esticar a espera de 3 s dos avisos
+  (`ESPERA_DA_CONFIRMACAO`, `037`) quando a internet é lenta.
+- Teste: `testes/mesa_suave.py`.

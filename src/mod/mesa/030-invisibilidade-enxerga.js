@@ -682,7 +682,7 @@ function elementoDoToken(box, token) {
   const existente = box.querySelector(`[data-tok="${CSS.escape(token.id)}"]`);
   if (existente) return existente;
   const el = document.createElement('div');
-  el.className = 'tok';
+  el.className = 'tok nasce'; // sem deslizar: o primeiro lugar não vem do canto da tela
   el.dataset.tok = token.id;
   box.appendChild(el);
   return el;
@@ -814,6 +814,7 @@ function posicionaToken(token, el) {
   if (!el) return;
   const s = ((MAPA.tv && MAPA.tv.get(token.id)) || +token.tam || 1) * tamanhoDaCelula();
   el.style.transform = `translate(${token.x - s / 2}px,${token.y - s / 2}px)`;
+  if (el.classList.contains('nasce')) requestAnimationFrame(() => el.classList.remove('nasce'));
   if (MAPA.sel === token.id) requestAnimationFrame(posicionaPainelDoToken);
 }
 function encaixaNaGrade(token) {

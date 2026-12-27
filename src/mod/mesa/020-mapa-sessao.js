@@ -552,6 +552,7 @@ async function carregaTokens() {
 }
 function mapaPassa() {
   if (!SESSAO || MAPA.off || view !== 'sessao' || abaDaSessao !== 'mapa') return;
+  mostraSinalAoVivo();
   if (!MAPA.rt || Date.now() - MAPA.lastPoll > 10000) carregaTokens();
   if (Date.now() - MAPA.lastMeta > (MAPA.rt ? 20000 : 6000)) carregaMeta();
 }
@@ -592,7 +593,7 @@ function mapaAbaHTML() {
     `<svg id="mapaTp" aria-hidden="true"></svg><div id="mapaToks"></div><div id="mapaNotas"></div>` +
     `<svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true"></svg>` +
     `<svg id="mapaMsel" aria-hidden="true"></svg>` +
-    `<div id="mapaSinais"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div>` +
+    `<div id="mapaSinais"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div><div class="mpvivo" id="mpVivo" hidden></div>` +
     `<div class="mpov${MAPA.iniAb ? '' : ' min'}"` +
     ` id="mpIni"${MAPA.iniAb || iniciativaAberta() ? '' : ' hidden'}>${iniciativaHTML()}</div></div>` +
     `<div id="mapaSel"></div><div id="mpGuia"></div><div id="mpFila"></div><div id="mpAvisos" role="status" aria-live="polite">${avisosNoMapaHTML()}</div><div id="mpConv">${conversaNoMapaHTML()}</div></div></div>`
