@@ -430,5 +430,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - Teste: `testes/arremesso.py`.
 - Itens de dragão (27/12, conta 1): Arma da Fúria do Dragão (Fizban, `m_furia_dragao_1..4`: +0/+1/+2/+3, +0/1d6/2d6/3d6 do tipo do sopro,
   20 no ataque = 5 de dano nos inimigos a 1,5 m do alvo `furiaDoDragaoNo20`, cone 1×/dia nas duas últimas com `sv.tipo:'sopro'`). O tipo fica em
-  `arma.sopro` (botão "🐉 Sopro" ao lado do ataque, `act.soproescolhe`). Escudo do Dragão de Prata (CoS, `m_escudo_dragao_prata`): item com
+  `arma.sopro` (botão "🔥 Sopro" ao lado do ataque, `act.soproescolhe`). Escudo do Dragão de Prata (CoS, `m_escudo_dragao_prata`): item com
   `escudo: 2` entra nas defesas como escudo com `fx` (ini +2) — `ganhaItemDoCatalogo` (mod/ficha/180). Teste: `testes/itens_dragao.py`.

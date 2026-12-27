@@ -116,7 +116,7 @@ function furiaDoDragaoNo20(arma, atacante, alvos) {
     token => !alvos.includes(token) && token !== atacante && opostos(token, atacante) && alvos.some(alvo => metrosEntre(token, alvo) <= 1.51)
   );
   perto.forEach(token => danoAplica(token.id, 5, tipoDoSopro(arma), especial.nome));
-  if (perto.length) avisaNaMesa(`🐉 ${especial.nome}: 20 no ataque, 5 de ${tipoDoSopro(arma)} em ${perto.map(nomeVisto).map(esc).join(', ')}.`);
+  if (perto.length) avisaNaMesa(`🔥 ${especial.nome}: 20 no ataque, 5 de ${tipoDoSopro(arma)} em ${perto.map(nomeVisto).map(esc).join(', ')}.`);
 }
 /* chave da arma especial: arma.mk, ou o nome do catálogo no nome da arma (fichas de antes) */
 function chaveDaArmaEspecial(arma) {
@@ -161,7 +161,7 @@ function botaoDaArmaEspecialHTML(ficha, arma, indice) {
     return (
       contra +
       `<div style="margin-top:4px"><button class="chip${arma.sopro ? ' on' : ''}" data-a="soproescolhe" data-v="${indice}"` +
-      ` title="O tipo de dano do sopro do dragão que a arma absorveu">🐉 Sopro: ${esc(arma.sopro ? arma.sopro : 'escolher (fogo)')}</button></div>`
+      ` title="O tipo de dano do sopro do dragão que a arma absorveu">🔥 Sopro: ${esc(arma.sopro ? arma.sopro : 'escolher (fogo)')}</button></div>`
     );
   if (!especial || !especial.acende) return contra;
   return (

@@ -995,7 +995,7 @@ Object.assign(act, {
       arma = (fichaAberta().armas || [])[indice];
     if (!arma) return;
     abreJanela(
-      `<h3>🐉 ${esc(arma.nome)}</h3><p class="mute" style="font-size:14px">Qual o tipo de dano do sopro do dragão que a arma absorveu?</p>` +
+      `<h3>🔥 ${esc(arma.nome)}</h3><p class="mute" style="font-size:14px">Qual o tipo de dano do sopro do dragão que a arma absorveu?</p>` +
         `<div class="row" style="gap:6px;flex-wrap:wrap">` +
         TIPOS_DE_SOPRO.map(
           tipo => `<button class="btn${arma.sopro === tipo ? ' pri' : ''}" data-a="soprotipo" data-v="${indice}" data-k="${tipo}">${tipo}</button>`
