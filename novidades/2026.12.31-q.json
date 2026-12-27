@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Montaria, Marca da Sentinela e ações",
+ "novo": [
+  "Marca da Sentinela: quando um aliado ao seu lado é acertado, você pode trocar de lugar com ele e receber o golpe inteiro, com veneno e outros efeitos. Funciona também montado"
+ ],
+ "melhor": [
+  "Forma Estrelada, Mão da Cura, Luz Curativa e criar espaço com Pontos de Feitiçaria gastam a ação do turno ao confirmar",
+  "Cura pelas Mãos avisa quando a ação bônus já foi usada"
+ ],
+ "corrigido": [
+  "Montado, você alcança todos os quadrados em volta da montaria, e quem está ao lado dela alcança você",
+  "Montado, aura, flanco, cone e altura de voo também contam a partir da montaria, e criaturas invocadas não nascem mais em cima dela"
+ ]
+}
