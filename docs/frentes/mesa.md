@@ -192,3 +192,6 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - Teste: `testes/filtro_de_acoes.py`.
 - **Habilidades com janela (27/12):** `usaGastando(tempo, usa)` (mod/ficha/050) gasta a ação só quando a escolha é confirmada; se a ação já foi, o site avisa antes. Usam: Fonte de Magia
   (criar espaço; em 2014, também virar ponto), Forma Estrelada, Mão da Cura (a da Rajada não gasta), Luz Curativa e parecidas, Cura pelas Mãos. Habilidade nova com janela: use essa função.
+- **Botões tocados na própria ficha (27/12):** `gastaPelaFicha` (mod/mesa/056), chamada pelo clique geral (60-acoes/030), desconta a ação dos botões de `PAINEL_DESCONTA` quando o
+  jogador toca neles pela ficha durante a luta. Só desconta se o uso aconteceu, e avisa antes se a ação já foi. Desligar Fúria ou Feitiçaria Inata é livre.
+  Itens (`gastoDoItem`): em 2014, a ação; em 2024, poção e veneno são ação bônus, e frasco de arremesso troca um dos ataques. Botão novo que não desconta sozinho: entre em `PAINEL_DESCONTA`.

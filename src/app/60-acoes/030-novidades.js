@@ -296,7 +296,13 @@ document.addEventListener('click', evento => {
     return;
   }
   const fn = act[elemento.dataset.a];
-  if (fn && !dadosEspera(elemento.dataset.a, () => fn(elemento, evento))) fn(elemento, evento);
+  if (!fn) return;
+  const usa = () => {
+    // na luta, alguns botões da ficha gastam a ação do turno (mod/mesa/056, que só existe com a mesa carregada)
+    if (typeof window.gastaPelaFicha === 'function' && window.gastaPelaFicha(elemento, () => fn(elemento, evento))) return;
+    fn(elemento, evento);
+  };
+  if (!dadosEspera(elemento.dataset.a, usa)) usa();
 });
 document.addEventListener('keydown', evento => {
   if (evento.key === 'Enter' && evento.target && (evento.target.id === 'cx-e' || evento.target.id === 'cx-s')) {

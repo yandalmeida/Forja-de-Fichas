@@ -22,12 +22,21 @@ function tempoPeloTexto(texto) {
   return /b[ôo]nus/i.test(achado[1]) ? 'bo' : 'ac';
 }
 const acaoAte2014 = ficha => (ficha.sis === '2014' ? 'ac' : 'bo');
+/* item de usar: em 2014, sempre a ação; em 2024, frasco de arremesso troca um dos ataques e veneno na lâmina é ação bônus */
+function gastoDoItem(ficha, indice) {
+  const item = (ficha.itens || [])[+indice] || {};
+  if (ficha.sis === '2014') return 'ac';
+  if (/veneno/i.test(item.n)) return 'bo';
+  return (TALENTOS_E_ITENS.I[item.k] || {}).dano ? 'atk' : 'ac';
+}
 /* botões da ficha que não dizem o tempo na explicação */
 const TEMPO_DO_BOTAO = {
   maosUsar: acaoAte2014,
   itusar: acaoAte2014, // beber poção
-  italq: () => 'ac',
-  inata: () => 'bo',
+  italq: (ficha, botao) => (gastoDoItem(ficha, botao.dataset.v) === 'bo' ? 'bo' : 'ac'),
+  inata: ficha => (ficha.inataOn ? '' : 'bo'), // desligar é livre
+  dxtog: (ficha, { dataset }) => (dataset.v === 'furia' && !(ficha.dmgX || {}).furia ? 'bo' : ''),
+  palmavibra: (_, { dataset }) => (dataset.v ? 'ac' : ''),
   fonte: () => 'bo',
   estrela: () => 'bo',
   dadoscura: () => 'bo',
@@ -42,9 +51,9 @@ const TEMPO_DO_BOTAO = {
   ajudaterra: () => 'ac',
   explosaoel: () => 'ac'
 };
-/* estes botões da ficha não descontam a ação do turno: quem desconta é o painel, e só se o uso aconteceu */
+/* estes botões não descontam a ação por conta própria: quem desconta é gastaPelaFicha (toque na ficha) ou o painel, e só se o uso aconteceu */
 const PAINEL_DESCONTA = new Set(
-  'dxtog inata itusar italq espguerreiro iramar espurso esppastor mantoinsp preservarvida santuario ajudaterra explosaoel'.split(' ')
+  'dxtog inata palmavibra itusar italq espguerreiro iramar espurso esppastor mantoinsp preservarvida santuario ajudaterra explosaoel'.split(' ')
 );
 function tempoDoBotao(ficha, botao) {
   const { a: acao, v, r } = botao.dataset;
@@ -128,7 +137,7 @@ function itensDoTempo(ficha, tempo) {
     const quantos = item.q === undefined || item.q === '' ? 1 : +item.q || 0;
     if (quantos < 1 || !(seBebe || doCatalogo.dano || doCatalogo.cd)) return [];
     const acao = seBebe ? 'itusar' : 'italq';
-    if (TEMPO_DO_BOTAO[acao](ficha) !== tempo) return [];
+    if (TEMPO_DO_BOTAO[acao](ficha, { dataset: { v: indice } }) !== tempo) return [];
     const detalhe = [quantos > 1 && '×' + quantos, doCatalogo.uso && 'cura ' + doCatalogo.uso].filter(Boolean).join(' · ');
     return [{ acao, dados: { v: indice }, nome: item.n, detalhe, tempo }];
   });
@@ -294,7 +303,7 @@ function opcoesDaFichaHTML(token, tempo) {
 
 /* ---- toques ---- */
 /* o que muda na ficha quando algo é usado de verdade */
-const retratoDoUso = ficha => JSON.stringify([ficha.res, ficha.itens, ficha.dmgX, ficha.inataOn, ficha.slots]);
+const retratoDoUso = ficha => JSON.stringify([ficha.res, ficha.itens, ficha.dmgX, ficha.inataOn, ficha.slots, ficha.palma]);
 function usaEDesconta(token, tempo, usa) {
   pedeAcao(
     tempo,
@@ -306,6 +315,20 @@ function usaEDesconta(token, tempo, usa) {
     },
     { src: token }
   );
+}
+/* o que pedir a pedeAcao: igual ao tempo do botão, menos quando o item troca um ataque */
+const gastoDoBotao = (ficha, acao, botao, tempo) => (acao === 'italq' ? gastoDoItem(ficha, botao.dataset.v) : tempo);
+/* toque num botão da própria ficha, durante a luta; true = esta função cuidou do toque (chamada pelo clique geral, 60-acoes/030) */
+function gastaPelaFicha(botao, usa) {
+  const { a: acao } = botao.dataset;
+  if (!PAINEL_DESCONTA.has(acao)) return false;
+  const token = tokenDaFichaAberta();
+  if (!token || !economiaLigada(token)) return false;
+  const ficha = minhaFicha();
+  const tempo = tempoDoBotao(ficha, botao);
+  if (!tempo) return false;
+  usaEDesconta(token, gastoDoBotao(ficha, acao, botao, tempo), usa);
+  return true;
 }
 Object.assign(act, {
   ecofiltro({ dataset: { id, v: tempo } }) {
@@ -322,7 +345,7 @@ Object.assign(act, {
     const token = meuTokenNaCena();
     if (!ficha || !token || !act[faz]) return;
     idDaFichaAberta = ficha.id; // as ações da ficha usam a ficha aberta
-    if (PAINEL_DESCONTA.has(faz)) usaEDesconta(token, tempo, () => act[faz](botao));
+    if (PAINEL_DESCONTA.has(faz)) usaEDesconta(token, gastoDoBotao(ficha, faz, botao, tempo), () => act[faz](botao));
     else act[faz](botao);
   },
   ataquebonus({ dataset: { v: indice } }) {

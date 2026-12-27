@@ -206,6 +206,39 @@ with sync_playwright() as p:
     W(500)
     ok('com a ação bônus já usada, avisa e não cura de novo', 'bônus' in P.locator('#modalroot').inner_text() and J(P, 'minhaFicha().res.maos') == 5, P.locator('#modalroot').inner_text())
     E(P, limpa + '1')
+    # os mesmos botões, tocados na própria ficha (o clique passa pelo clique geral do site)
+    toca = lambda acao, **d: (P.evaluate("([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.assign(b.dataset,d);document.body.append(b);b.click();b.remove()}", [acao, d]), W(400))
+    casos = [
+        ('bárbaro: Fúria', 'barbaro', 5, '', '2024', 'dxtog', {'v': 'furia'}, [0, 1]),
+        ('feiticeiro: Feitiçaria Inata', 'feiticeiro', 5, '', '2024', 'inata', {}, [0, 1]),
+        ('samurai: Espírito de Luta', 'guerreiro', 5, 'xge_samurai', '2014', 'espguerreiro', {}, [0, 1]),
+    ]
+    for nome, classe, nivel, sk, sis, acao, dados, esperado in casos:
+        vira(classe, nivel, sk, sis)
+        toca(acao, **dados)
+        ok('pela ficha, ' + nome + ' gasta', gastou() == esperado, (gastou(), J(P, '[minhaFicha().res,minhaFicha().classes]')))
+    vira('feiticeiro', 5)
+    E(P, 'minhaFicha().inataOn=true')
+    toca('inata')
+    ok('desligar a Feitiçaria Inata é livre', gastou() == [0, 0] and not J(P, '!!minhaFicha().inataOn'), gastou())
+    frasco = J(P, "Object.keys(TALENTOS_E_ITENS.I).find(k=>/^Ácido/.test(TALENTOS_E_ITENS.I[k].n))")
+    veneno = J(P, "Object.keys(TALENTOS_E_ITENS.I).find(k=>/^Veneno Básico/.test(TALENTOS_E_ITENS.I[k].n))")
+    bolsa = lambda: E(P, "minhaFicha().itens=[{id:'p',k:'%s',n:'Poção de Cura',q:9},{id:'a',k:'%s',n:'Ácido (frasco)',q:9},{id:'v',k:'%s',n:'Veneno Básico',q:9}];1" % (chave[0], frasco, veneno))
+    for sis, esperados in (('2024', ([0, 1], [1, 0], [0, 1])), ('2014', ([1, 0], [1, 0], [1, 0]))):
+        for indice, (item, acao) in enumerate((('poção', 'itusar'), ('ácido', 'italq'), ('veneno', 'italq'))):
+            vira('guerreiro', 5, '', sis)
+            bolsa()
+            toca(acao, v=str(indice))
+            ok('pela ficha, %s em %s' % (item, sis), gastou() == esperados[indice] and J(P, 'minhaFicha().itens[%d].q' % indice) == 8, (gastou(), J(P, 'minhaFicha().itens')))
+            if item == 'ácido':
+                ok('ácido em %s: %s' % (sis, 'troca um ataque e sobra outro' if sis == '2024' else 'gasta a ação toda'), (eco().get('atq') or 0) == (1 if sis == '2024' else 0), eco())
+    vira('guerreiro', 5)
+    bolsa()
+    E(P, "gravaEconomia(MAPA.toks.get('tA'),{bo:1});1")
+    W()
+    toca('itusar', v='0')
+    ok('sem ação bônus, a ficha avisa e não gasta a poção', J(P, 'minhaFicha().itens[0].q') == 9 and P.locator('#modalroot').inner_text() != '', J(P, 'minhaFicha().itens[0]'))
+    E(P, limpa + "minhaFicha().itens=[];1")
     vira('ladino', 5)
     if os.environ.get('RUIDO'):
         for c in ('barbaro','bardo','bruxo','clerigo','druida','feiticeiro','guerreiro','ladino','mago','monge','paladino','patrulheiro','artifice'):
