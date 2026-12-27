@@ -149,10 +149,12 @@ Object.assign(act, {
     const ficha = fichaAberta(),
       contas = calcula(ficha),
       k = botao.dataset.v,
-      d = PROFS.FN[k] || [k, k, 'int'];
+      d = PROFS.FN[k] || [k, k, 'int'],
+      vantagem = comVantagem(tokenDaFichaAberta(), 'chk', '', desvantagemDaArmadura(contas, (ficha.ferA || {})[k] || d[2]));
     rolaD20(d[1], ferramentaBonus(ficha, contas, k), {
       daFicha: fichaAberta().id,
-      ...comVantagem(tokenDaFichaAberta(), 'chk', '', desvantagemDaArmadura(contas, (ficha.ferA || {})[k] || d[2])),
+      ...vantagem,
+      dd: [...(vantagem.dd || []), ...dadosNaFerramenta(ficha, k)], // 1d4 da Marca do Dragão com ferramentas (40-ficha/218)
       ...minimoDoDragao(ficha, (ficha.ferA || {})[k] || d[2])
     });
   },
@@ -190,7 +192,7 @@ Object.assign(act, {
     rolaD20(NOME_DA_PERICIA[k], contas.sk[k], {
       daFicha: fichaAberta().id,
       ...vantagem,
-      dd: [...(vantagem.dd || []), ...dadosNaPericia(ficha, k)], // 1d4 da Marca do Dragão e parecidos (mod/ficha/214)
+      dd: [...(vantagem.dd || []), ...dadosNaPericia(ficha, k)], // 1d4 da Marca do Dragão e parecidos (40-ficha/218)
       ...minimoDoDragao(ficha, sa),
       ...pisoDaPericia(ficha, k), // Talento Confiável, Língua de Prata (40-ficha/214)
       ...poderIndomavel(ficha, sa, contas.sk[k]) // 40-ficha/201

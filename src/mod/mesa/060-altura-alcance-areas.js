@@ -126,8 +126,17 @@ const rolaDisputa = (token, k) => {
     a = sorteiaFace(20),
     x = m ? sorteiaFace(20) : a,
     n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-    b = bonusDaDisputa(token, k) + V.pen;
-  return { t: n + b, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b), nat: n, outro: m ? (n === a ? x : a) : null, modo: m, b };
+    ficha = infoDoToken(token).f,
+    dados = rolaDadosExtras(ficha ? dadosNaPericia(ficha, k) : []), // Marca da Passagem e parecidos (40-ficha/218)
+    b = bonusDaDisputa(token, k) + V.pen + dados.v;
+  return {
+    t: n + b,
+    tx: 'd20[' + n + '] ' + comSinal(b - dados.v) + (dados.txt ? ' ' + dados.txt : '') + ' = ' + (n + b),
+    nat: n,
+    outro: m ? (n === a ? x : a) : null,
+    modo: m,
+    b
+  };
 };
 /* a disputa que o meu personagem perdeu pode ser refeita com a Inspiração (130); passou: diz se um total dá certo */
 async function disputaComInspiracao(token, disputa, passou, titulo) {

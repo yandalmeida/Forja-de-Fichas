@@ -25,5 +25,27 @@ with sync_playwright() as p:
     E("act.skr({dataset:{v:'atle'}})");g.wait_for_timeout(500)
     r=json.loads(E("JSON.stringify(window.__rol.pop())"))
     ok('o teste de Atletismo não soma a marca','Marca' not in r['det'],r['det'])
+    ok('a linha de Percepção mostra o +1d4',E("abaGeralHTML(fichaAberta(),calcula(fichaAberta())).includes('+1d4')"))
+    # Marcas de 2024 com ferramenta: a Marca da Criação vale em qualquer ferramenta de artesão
+    E("mudaFicha(f=>{f.tl=f.tl.filter(t=>t.k!=='mk_sentinela');f.tl.push({k:'mk_criacao',n:'Marca da Criação'})})")
+    ok('Marca da Criação: 1d4 em Arcanismo',E("dadosNaPericia(fichaAberta(),'arca').length")==1)
+    ok('Marca da Criação: 1d4 com ferramentas de ferreiro (artesão)',E("dadosNaFerramenta(fichaAberta(),'ferreiro').length")==1)
+    ok('Marca da Criação: nada com ferramentas de ladrão',E("dadosNaFerramenta(fichaAberta(),'ladrao').length")==0)
+    E("act.ferr({dataset:{v:'ferreiro'}})");g.wait_for_timeout(400)
+    r=json.loads(E("JSON.stringify(window.__rol.pop())"))
+    ok('o teste com ferramentas de ferreiro soma o 1d4 da marca','Marca da Criação +1d4' in r['det'],r['det'])
+    # todas as marcas de 2024 e os talentos de origem com 1d4
+    esperado={'mk_criacao':['arca'],'mk_sentinela':['intu','perc'],'mk_hospitalidade':['pers'],'mk_cura':['medi'],'mk_protecao':['inve'],'mk_tempestade':['acro'],'mk_deteccao':['inve','intu'],'mk_passagem':['atle','acro'],'mk_sombra':['furt','atua'],'mk_escrita':['hist'],'mk_localizacao':['perc','sobr'],'mk_trato':['natu','ades'],'au_eloquencia':['enga','inti','pers'],'au_coveiro':['hist','medi']}
+    tem=json.loads(E("JSON.stringify(Object.fromEntries(%s.map(k=>[k,Object.keys((TALENTOS_E_ITENS.T[k].fx||{}).skd||{}).sort()])))"%json.dumps(list(esperado))))
+    ok('todas as Marcas do Dragão de 2024, Eloquência e Coveiro com as perícias certas',all(tem[k]==sorted(v) for k,v in esperado.items()),{k:tem[k] for k in esperado if tem[k]!=sorted(esperado[k])})
+    # marcas de 2014 (espécies)
+    E("mudaFicha(f=>{f.sis='2014';f.tl=[];f.especie='marca_passagem'})")
+    ok('Marca da Passagem (2014, espécie): 1d4 em Acrobacia',E("JSON.stringify(dadosNaPericia(fichaAberta(),'acro'))")=='[["1d4","Marca da Passagem (humano)"]]',E("JSON.stringify(dadosNaPericia(fichaAberta(),'acro'))"))
+    ok('Marca da Passagem (2014): 1d4 com veículos terrestres',E("dadosNaFerramenta(fichaAberta(),'vterrestre').length")==1)
+    marcas14=json.loads(E("JSON.stringify(Object.entries(window.TRACOS).filter(([k])=>k.startsWith('marca_')).map(([k,t])=>[k,Object.keys(t.skd||{}).length]))"))
+    ok('todas as marcas de 2014 somam em ao menos uma perícia',marcas14 and all(n>=1 for k,n in marcas14),marcas14)
+    # vedalken: na perícia escolhida da espécie
+    E("mudaFicha(f=>{f.especie='vedalken';f.skE=['medi']})")
+    ok('Vedalken: 1d4 na perícia escolhida (Medicina) e não nas outras',E("dadosNaPericia(fichaAberta(),'medi').length")==1 and E("dadosNaPericia(fichaAberta(),'arca').length")==0)
     ok('sem erros na página',not errs,errs)
     print(F[0],'ok,',F[1],'falhas');sys.exit(1 if F[1] else 0)

@@ -1,0 +1,1 @@
+- 27/12 02:30 · conta 1 · Dados nos testes: todas as Marcas do Dragão (2024 e 2014), Eloquência Arcana, Coveiro Arcano e vedalken somam o 1d4 sozinhos em perícias e ferramentas; a ficha mostra o +1d4.

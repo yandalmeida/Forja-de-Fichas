@@ -413,4 +413,10 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
     As antigas (`tokImgCorcel`, `tokImgMont`) saíram do editor de token e passam para as montarias na primeira troca (`passaImagensAntigas`).
     O editor de token da Oficina lista as montarias (`montariasDoTokenHTML`) e abre a ficha delas fora da ficha aberta: os botões levam `data-f`
     (`fichaDoBotao`) e as mudanças passam por `mudaFichaDaMontaria`.- Dados em perícias (27/12, conta 1): `fx.skd = { perícia: '1d4' }` em talentos (Marcas do Dragão e parecidos). `dadosNaPericia` (mod/ficha/214) monta
-  `extra.dd` do `rolaD20` no `act.skr`; o resultado mostra "Marca da Sentinela +1d4[n]". Hotfix: só a Marca da Sentinela; o resto vem em seguida. Teste: `testes/dados_nas_pericias.py`.
+  `extra.dd` do `rolaD20` no `act.skr`; o resultado mostra "Marca da Sentinela +1d4[n]". Teste: `testes/dados_nas_pericias.py`.
+  - Depois do hotfix: o mecanismo foi para a base (`40-ficha/218-dados-nos-testes.js`: `dadosNaPericia`, `dadosNaFerramenta`, `dadosNaLinhaHTML`).
+    `fx.fd = { ferramenta: '1d4' }` ('artesao' = qualquer ferramenta de artesão). Espécies: `t.skd`/`t.fd` (as 12 marcas de 2014, tirados do texto
+    da marca em `conteudo.js`) e `t.skdEx` (vedalken: na perícia escolhida em `ficha.skE`). Com dado: as 12 marcas de 2024, Eloquência Arcana,
+    Coveiro Arcano. A linha da perícia e da ferramenta mostra "+1d4"; as disputas da mesa (`rolaDisputa`, mod/mesa/060) somam o dado.
+  - Fica de fora (dependem de situação): "ao usar Procurar" (Vigias, Ravenloft), Mestre Comandante (dado para aliados), a ferramenta do vedalken
+    (não há escolha guardada), e os do SW5e (frente da conta 3). Talento criado na Oficina ainda não tem campo para o dado.

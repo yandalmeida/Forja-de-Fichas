@@ -10,17 +10,6 @@ function pisoDaPericia(ficha, pericia) {
   if ((ficha.dmgX || {}).labia && ['pers', 'enga', 'inti', 'atua'].includes(pericia)) return { min: 15 }; // magia Lábia (mod/ficha/219)
   return confiavel || eloquente ? { min: 10 } : {};
 }
-/* dados que talentos somam a testes de perícia: fx.skd = { perícia: '1d4' } (Marcas do Dragão, talentos de origem como Eloquência Arcana).
-   Vão em extra.dd do rolaD20, um por fonte: [['1d4', 'Marca da Sentinela'], ...]. Chamada por act.skr (mod/ficha/900) */
-function dadosNaPericia(ficha, pericia) {
-  const dados = [];
-  for (const escolhido of ficha.tl || []) {
-    const talento = TALENTOS_E_ITENS.T[escolhido.k],
-      dado = talento && talento.fx && talento.fx.skd && talento.fx.skd[pericia];
-    if (dado) dados.push([dado, talento.n]);
-  }
-  return dados;
-}
 /* Bote Instintivo (bárbaro 7º em 2024): meio deslocamento a mais ao entrar em fúria (aoEntrarEmFuria, mod/ficha/190) */
 function boteInstintivo(ficha) {
   const eu = SESSAO && tokenDaFichaAberta();

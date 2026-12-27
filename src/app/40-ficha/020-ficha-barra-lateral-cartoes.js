@@ -914,7 +914,8 @@ function ferramentasHTML(ficha, contas) {
             ` aria-label="Nível de proficiência em ${esc(d[1])}"></button>` +
             `<button class="rl" data-a="ferr" data-v="${esc(k)}">` +
             `<span>${esc(d[1])}<em${(ficha.ferA || {})[k] ? ' style="color:var(--gold)"' : ''}` +
-            `>${SIGLA_DO_ATRIBUTO[(ficha.ferA || {})[k] || d[2]]}</em></span><b>${comSinal(b)}</b></button>` +
+            `>${SIGLA_DO_ATRIBUTO[(ficha.ferA || {})[k] || d[2]]}</em>${dadosNaLinhaHTML(dadosNaFerramenta(ficha, k))}</span>` +
+            `<b>${comSinal(b)}</b></button>` +
             `<button class="x" data-a="ferrm" data-v="${esc(k)}" aria-label="Remover ${esc(d[1])}">×</button></div>`
           );
         })
@@ -933,6 +934,7 @@ function linhasDePericiaHTML(ficha, contas, chave, n, a0) {
       const X = (ficha.skX || {})[chave];
       return X && (X.a || +X.b) ? `<em class="skx" style="color:var(--gold)" title="Bônus próprio">${esc(extraDaPericia(X))}</em>` : '';
     })() +
+    dadosNaLinhaHTML(dadosNaPericia(ficha, chave)) + // 40-ficha/218
     `</span><b>${comSinal(contas.sk[chave])}</b></button><span></span></div>`
   );
 }
