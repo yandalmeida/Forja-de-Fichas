@@ -205,8 +205,8 @@ const ACOES_DOS_LIVROS = [
   {
     id: 'ventocortante',
     n: 'Vento Cortante',
-    dica: 'Linha de 18 m: os marcados fazem DES ou sofrem 5d10 cortante (metade se passarem)',
-    quando: f => ehDoLivro(f, 'clerigo', 'na_ar', 6),
+    dica: 'Ação: linha de 9 m, DES ou 2d10 cortante e cai; no 6º, 18 m e 5d10',
+    quando: f => ehDoLivro(f, 'clerigo', 'na_ar', 2),
     recurso: 'canal_c'
   },
   {
@@ -221,12 +221,6 @@ const ACOES_DOS_LIVROS = [
     n: 'Abraço Esmagador',
     dica: 'Em fúria, ação bônus: 2d8 + FOR em quem você está agarrando',
     quando: f => ehDoLivro(f, 'barbaro', 'na_urso', 10) && !!(f.dmgX || {}).furia
-  },
-  {
-    id: 'esmagamento',
-    n: 'Esmagamento Rochoso',
-    dica: 'Quem termina o turno preso no seu Abraço da Terra sofre 2d8 + SAB',
-    quando: f => ehDoLivro(f, 'clerigo', 'na_terra', 6)
   },
   {
     id: 'vinganca',
@@ -360,7 +354,7 @@ function danosDosLivrosExtras({ ficha, contas }, add) {
       q: 'em fúria, no lugar do Dano de Fúria · ' + (danoDoElemento(ficha) || 'escolha o elemento em Combate')
     });
   }
-  const golpeDivino = { na_agua: 'elemental', na_terra: 'ácido', na_ar: 'elétrico' }[chaveComLivro(ficha, 'clerigo')];
+  const golpeDivino = tipoDoGolpeDivino(ficha); // 40-ficha/233
   const nivelDeClerigo = nivelNaClasse(ficha, 'clerigo');
   if (golpeDivino && ficha.sis === '2014' && nivelDeClerigo >= 8 && !temOpcionalDeClasse(ficha, 'clerigo', 'golpesabenc'))
     add({ id: 'golpecl', n: 'Golpe Divino', e: (nivelDeClerigo >= 14 ? 2 : 1) + 'd8', q: '1×/turno · ' + golpeDivino });
@@ -409,6 +403,7 @@ function armasDosLivros(ficha) {
   const armas = [];
   if (ehDoLivro(ficha, 'barbaro', 'scag_batalha', 3)) armas.push(ataque('Espinhos da armadura (ação bônus, em fúria)', '1d4', 'perfurante'));
   armas.push(...armasDoUrso(ficha).map(arma => ataque(...arma))); // 40-ficha/230
+  if (temPedraEncantada(ficha)) armas.push({ ...ataque('Pedra Encantada (9/27 m)', '1d10', 'concussão mágico'), props: ['leve', 'arremesso'] }); // 40-ficha/233
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', de2014 ? '1d4' : '1d6', 'cortante'));
   if (ehDaEspecie(ficha, 'aarakocra')) armas.push(ataque('Garras', de2014 ? '1d4' : '1d6', 'cortante'));
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', de2014 ? 'perfurante' : 'cortante'));

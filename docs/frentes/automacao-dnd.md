@@ -500,3 +500,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   "não mágico" e "dano de magias" (`defesaLista`, mod/ficha/120).
 - **Mais para o motor (bruxo dos Novos Arquétipos):** `COMBATE.conversao` + `magiaConvertida` (mod/ficha/232) trocam o tipo da próxima magia e somam um dado; `rep.des`
   (repete com desvantagem), `semimu` (com `semres`), `sarma` (`aa` só com arma), `hxt: '='` (`hx` com o tipo do ataque), `poupa` na zona (não fere esse token).
+- **E do clérigo:** `semcrit` (crítico vira acerto comum), `volta` (devolve o token ao começo do turno), Escavação lida do texto (40-ficha/229), Sopro Defletor em
+  `REGRAS_DE_AJUDA` (só ataque à distância com arma), `ataqueDoBotao` sem `dano` só diz se acertou.

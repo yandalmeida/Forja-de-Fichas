@@ -377,3 +377,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% (igual) depois do bárbaro dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do bardo dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do bruxo dos Novos Arquétipos.
+- 27/12: 91,2% (igual) depois do clérigo dos Novos Arquétipos.

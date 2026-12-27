@@ -48,7 +48,7 @@ function alturaFora(A_, token) {
 }
 /* ---- escuridão e névoa: quem enxerga quem ---- */
 const VISAO_NO_TEXTO = /(?:percep[çc][ãa]o [àa]s cegas|vis[ãa]o verdadeira)\s*(\d+(?:[.,]\d+)?)/gi;
-const MAGIAS_QUE_TAPAM = /^(muralha de areia|escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora)/i;
+const MAGIAS_QUE_TAPAM = /^(muralha de areia|escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora|chuva [áa]cida)/i;
 function visaoEspecie(t) {
   const m = infoDoToken(t).mon,
     v = visaoDoInvisivel(t);
@@ -655,6 +655,7 @@ function efeitoMonta(token, conds, de, molde) {
     'vul',
     'vx',
     'sr',
+    'semcrit', // críticos contra ele viram acertos comuns
     'hxt', // tipo do dano de hx
     'sarma', // aa só com arma
     'semimu', // com semres: perde também a imunidade
@@ -797,6 +798,15 @@ function poeEfeito(token, conds, de, molde) {
   const { rot = ' (começo)', ...outro } = molde.mais;
   return [...postas, ...poeEfeito(MAPA.toks.get(token.id) || token, outro.cond || [], de + rot, outro)];
 }
+/* Vórtice Temporal (mod/ficha/233): volta para onde estava antes do primeiro passo do turno */
+function devolveAoComecoDoTurno(token) {
+  const { x0, y0 } = economiaDe(token);
+  if (x0 == null || y0 == null || (x0 === token.x && y0 === token.y)) return avisaNaMesa('🌀 ' + esc(nomeVisto(token)) + ' não se moveu neste turno.');
+  token.x = x0;
+  token.y = y0;
+  gravaMovimento(token);
+  avisaNaMesa('🌀 ' + esc(nomeVisto(token)) + ' volta para onde começou o turno.');
+}
 /* fere: { e, tp } rola o dano na hora; zera: tira todos os PV (A Piada Mortal, mod/ficha/231) */
 function fereAoPor(token, de, { src, fere, zera }) {
   const { pv, temp } = infoDoToken(token);
@@ -818,6 +828,10 @@ function poeUmEfeito(token, conds, de, molde) {
   }
   if (molde && molde.ash) {
     ashlaNoToken(token, +molde.ash); // SW5e (mod/ficha/225)
+    return [];
+  }
+  if (molde && molde.volta) {
+    devolveAoComecoDoTurno(token);
     return [];
   }
   if (molde && (molde.fere || molde.zera)) {

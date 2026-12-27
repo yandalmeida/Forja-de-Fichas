@@ -135,6 +135,12 @@ const REGRAS_DE_AJUDA = [
   },
   { nome: /^Clarão Protetor$/i, vale: cabeDesvantagem, ajuda: claraoProtetor },
   {
+    // clérigo do Ar (Novos Arquétipos): só contra ataque à distância com arma
+    nome: /^Sopro Defletor$/i,
+    vale: s => cabeDesvantagem(s) && s.q.c === false && !/;[^!]*s/.test(String((s.dano || {}).tipo || '')),
+    ajuda: s => s.oferece(9, NOVA_ROLAGEM, atacanteRolaDeNovo(s), { gasta: /^Sopro Defletor/i })
+  },
+  {
     nome: /^Labareda Protetora$/i,
     vale: s => cabeDesvantagem(s) && (s.eu || s.nivel >= 6),
     ajuda: s => s.oferece(9, NOVA_ROLAGEM, atacanteRolaDeNovo(s), { gasta: /^Labareda Protetora/i })

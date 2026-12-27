@@ -7,8 +7,8 @@ function ataqueDoBotao({ eu, contas }, alvo, { nome, atributo, dano, tipo, bonus
   const total = natural + contas.pb + contas.m[atributo] + bonus;
   const { ca } = infoDoToken(alvo);
   const acertou = natural === 20 || (natural !== 1 && (ca == null || total >= ca));
-  const rolagem = acertou ? rolaExpressao(dano, natural === 20) : null;
-  const resultado = rolagem ? ' sofre ' + rolagem.total + ' de ' + tipo + ' (' + rolagem.det + ')' : ': errou';
+  const rolagem = acertou && dano ? rolaExpressao(dano, natural === 20) : null;
+  const resultado = rolagem ? ' sofre ' + rolagem.total + ' de ' + tipo + ' (' + rolagem.det + ')' : acertou ? ': acertou' : ': errou';
   mostraRolagem({ label: nome, total, nat: natural, det: esc('d20 ' + natural + ' · ' + nomeVisto(alvo) + resultado) });
   if (rolagem) aplicaDanoDe(eu.id, alvo.id, Math.max(1, rolagem.total), tipo, nome);
   return acertou;

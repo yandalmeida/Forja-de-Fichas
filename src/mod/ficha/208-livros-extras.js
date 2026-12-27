@@ -736,22 +736,6 @@ const PASSOS_DOS_LIVROS = {
       avisaNaMesa('👻 Pesadelo Interior: se falhar, o alvo também passa a ter medo de um aliado dele, à sua escolha.');
     }
   },
-  ventocortante: {
-    eco: 'ac',
-    mesa: true,
-    impede: ({ eu }) => (tokensMarcados().some(t => t.id !== eu.id && metrosEntre(eu, t) <= 18.1) ? '' : 'marque (🎯) quem está na linha de 18 m.'),
-    faz({ eu, contas }) {
-      pedeSalvaguarda({
-        alvos: idsDos(inimigosDoBotao(eu, 18)),
-        at: 'des',
-        cd: cdDaClasse(contas, 'sab'),
-        nome: 'Vento Cortante',
-        dano: { expr: '5d10', tipo: 'cortante', metade: true },
-        cond: [],
-        src: eu.id
-      });
-    }
-  },
   elemento: {
     faz: escolheElemento
   },
@@ -760,11 +744,6 @@ const PASSOS_DOS_LIVROS = {
     mesa: true,
     impede: ({ eu }) => (umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você está agarrando.'),
     faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.for), 'concussão', 'Abraço Esmagador')
-  },
-  esmagamento: {
-    mesa: true,
-    impede: ({ eu }) => (umInimigoPerto(eu, 36) ? '' : 'marque (🎯) quem está preso no Abraço da Terra.'),
-    faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.sab), 'concussão', 'Esmagamento Rochoso')
   },
   fontesangue: {
     eco: 'ac',

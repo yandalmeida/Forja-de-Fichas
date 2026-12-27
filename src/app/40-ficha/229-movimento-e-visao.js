@@ -5,13 +5,13 @@
    Só vale o que é permanente. O que pede ação, dura um tempo ou é de uma criatura companheira fica de fora: tem botão próprio.
    Quem usa: movimentoDe (40-ficha/090), visaoNoEscuroDaFicha (a ficha e o mapa) deslocamentoDe (20-mesa/050)
    e ajusteDaSalvaguarda (mod/mesa/130). */
-const TIPO_DE_MOVIMENTO_ESCRITO = { voo: 'voo', natacao: 'nado', escalada: 'escal' };
+const TIPO_DE_MOVIMENTO_ESCRITO = { voo: 'voo', natacao: 'nado', escalada: 'escal', escavacao: 'cav' };
 const DEPENDE_DE_LIGAR =
   /\b(acao|reacao|minutos?|horas?|\d+ h|rodadas?|turno|enquanto|ativ[ao]|furia|formas?|transform\w*|familiar|companheiro|construto|enxame|draco|ele|ela)\b/;
 const FICHA_DE_CRIATURA = /\b(ca|pv) \d/;
 const PEDE_ESCOLHA = /\bescolha (um|uma)\b|\bescolha:|\bum beneficio\b|\bconforme o elemento\b|\bescolha visao\b/;
 const MOVIMENTO_ESCRITO =
-  /(?:^|, (?:e )?|\be )(?:deslocamento de )?((?:voo|natacao|escalada)(?: e (?:voo|natacao|escalada))?)(?: de)? (?:(\d+(?:,\d+)?) m\b|igua(?:l|is) ao (?:seu )?(?:deslocamento|normal)\b)(.*)/;
+  /(?:^|, (?:e )?|\be )(?:deslocamento de )?((?:voo|natacao|escalada|escavacao)(?: e (?:voo|natacao|escalada|escavacao))?)(?: de)? (?:(\d+(?:,\d+)?) m\b|igua(?:l|is) ao (?:seu )?(?:deslocamento|normal)\b)(.*)/;
 const VISAO_ESCRITA = /(?:^|\be )visao no escuro (?:de )?(\d+(?:,\d+)?) m\b(?:,? ?\(?ou \+(\d+(?:,\d+)?) m)?/;
 const numeroEmMetros = texto => +String(texto || 0).replace(',', '.');
 

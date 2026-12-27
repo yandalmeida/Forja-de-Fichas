@@ -404,14 +404,11 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   ao sofrer dano (Faça-os Rir), o d6 do último azar da Roda, a troca de perícia repetida (Proficiência Adicional).
 - ✅ **Bruxo (6)**, 27/12, em `40-ficha/232` e `mod/ficha/232` (`testes/novos_arquetipos_bruxo.py`). À mão: ordens aos zumbis, o ataque extra na ação bônus do Avatar
   Espiritual, a espera de 7 dias do Desejo, o tamanho Grande e o fim do Pseudo-Titã (botão), quem está bem no espaço da Esfera (4d6 sem salvaguarda) e ser sugado por ela.
+- ✅ **Clérigo (6)**, 27/12, em `40-ficha/233` e `mod/ficha/233` (`testes/novos_arquetipos_clerigo.py`), com as magias de domínio sempre preparadas. À mão: a ficha do
+  constructo criado (mestre), devolver o efeito na Deflexão Mental, desfazer o turno no Voltar no Tempo, tirar a Pedra Encantada depois de 1 minuto (botão).
 
 **Novos Arquétipos (homebrew)**
 
-- Clérigo, Domínio da Água: Água Revigorante (6º), Chuva Ácida (17º)
-- Clérigo, Domínio da Criação: Corpo de Adamante (17º)
-- Clérigo, Domínio da Mente: Surto Psíquico (3º)
-- Clérigo, Domínio da Terra: Deslizar na Terra (17º)
-- Clérigo, Domínio do Tempo: Surto Temporal (3º), Voltar no Tempo (17º)
 - Druida, Círculo das Fadas: Personalidade Feérica (3º)
 - Druida, Círculo das Feras: Chamado Selvagem (3º), Vínculo Selvagem (6º)
 - Druida, Círculo dos Mundos: Eremita dos Planos (3º)
