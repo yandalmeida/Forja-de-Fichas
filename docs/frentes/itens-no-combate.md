@@ -20,6 +20,9 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - **Entrega 4** (27/12): 31 itens com efeitos passivos que só estavam no texto (campo `fx` somado ao do item): vantagem em perícia (`skv`),
   voo e nado, visão no escuro (`sent`), atributo fixo (`set`, `mais`) e imunidade a condição (`ic`, nova). `condicaoImunidadeFicha` (20-mesa/060)
   agora lê o `ic` dos itens em uso, então a mesa avisa "é imune a..." e não põe a condição. `testes/itens_do_srd.py` aceita `sent` e `ic`.
+- **Entrega 5** (27/12): os últimos itens que lançam magia (Lanterna Sempre-Acesa, Símbolo Sagrado dos Corvos, Bastão das Sete Partes,
+  Lâmina de Cristal...) e as Lâminas da Medusa e da Polimorfia (salvaguarda no 20). No total, 164 itens ganharam poderes ou efeitos nesta frente.
 
 ## Falta
+- Efeitos de escolha, de reputação ou com várias opções seguem em texto (Runa Prismática, Arco Juramentado, máscaras com resistência lendária).
 - Magias que não estão no catálogo ficam só no texto (ex.: Espírito da Morte do Elmo da Caveira).

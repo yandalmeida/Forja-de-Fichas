@@ -135,7 +135,7 @@
   rv_ebonbane:{esp:{sempre:['2d8','necrótico']}},
   vr_nepenthe:{esp:{contra:[{d:'2d10',t:'radiante',q:'Corruptor'},{d:'2d10',t:'radiante',q:'Morto-vivo'}]}},
   dc_portador_noite:{esp:{sempre:['2d8','necrótico']}},
-  fz_lamina_cristal:{esp:{sempre:['1d8','radiante']}},
+  fz_lamina_cristal:{cargas:3,pw:[{id:'pi_fz_lamina_cristal0',n:'Luz do Dia',ac:'ac',ef:'magia',cg:1,mg:{nv:3}}],esp:{sempre:['1d8','radiante']}},
   fz_arco_asa:{esp:{sempre:['1d6','fogo']}},
   eg_machado_sangue:{esp:{sempre:['1d6','necrótico']}},
   bg_lanca_elfica:{esp:{contra:[{d:'2d6',q:'Gigante'}]}},
@@ -166,6 +166,14 @@
   bm_egide_euriale:{fx:{ic:['petrificado']}},
   mt_espada_prata:{fx:{ic:['enfeiticado']}},
   dm_espada_negra:{fx:{ic:['enfeiticado','amedrontado']}},
+  // entrega 5: os últimos itens que lançam magia e as lâminas que agem no 20
+  eb_lanterna:{pw:[{id:'pi_eb_lanterna0',n:'Chama Contínua',ac:'ac',ef:'magia',mg:{nv:2}}]},
+  dm_caldeirao_renascer:{pw:[{id:'pi_dm_caldeirao_renascer0',n:'Vidência',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:5}}]},
+  cs_simbolo_corvo:{cargas:10,pw:[{id:'pi_cs_simbolo_corvo0',n:'Luz do Dia',ac:'ac',ef:'magia',cg:5,mg:{nv:3}}]},
+  vr_bastao_sete:{pw:[{id:'pi_vr_bastao_sete0',n:'Voo',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}},{id:'pi_vr_bastao_sete1',n:'Curar',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:6}}]},
+  tc_cronica:{pw:[{id:'pi_tc_cronica0',n:'Mão Mágica',ac:'ac',ef:'magia',mg:{nv:0}}]},
+  lk_lamina_polimorfia:{pw:[{id:'pi_lk_lamina_polimorfia0',n:'Polimorfia no 20',ac:'ac',ef:'sv',sv:{at:'sab',cd:15,n:600}}]},
+  lk_lamina_medusa:{pw:[{id:'pi_lk_lamina_medusa0',n:'Petrificar no 20',ac:'ac',ef:'sv',sv:{at:'con',cd:15,cond:['petrificado']}}]},
   };
   for (const chave in PODERES) {
     const item = window.LIVROS.ITM[chave];
