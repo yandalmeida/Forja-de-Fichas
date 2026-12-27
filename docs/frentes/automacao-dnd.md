@@ -525,3 +525,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **E do ladino:** `testaPericia` (mod/ficha/237: teste de perícia de um botão, com CD), `PERICIAS_DOS_ARQUETIPOS` (40-ficha/230: perícia que a subclasse treina),
   `golpeComArma` com `semRevelar` e `comOportunidades`, efeito com `fura` (condição que passa pela imunidade), `senteArmadilha` nos gatilhos do mapa, `dados.umbra` (volta do
   Plano das Sombras no começo do turno). Um const que o módulo usa ao carregar fica no topo do arquivo: `leva-para-modulo.js` põe no fim.
+- **E do mago:** treino de arma e armadura por subclasse de `na_` (`TREINO[edição].sub`, 40-ficha/238), `flechaDeEnergia` (ataque sem munição), `contaNoLimite` em `MAGIAS_A_ESCOLHER`
+  (escolhe de outra lista, mas prepara como as próprias), `liberaProximaConjuracao`, `demonologiaNaSalvaguarda`, `golpeDeArma` com `semLonge`.

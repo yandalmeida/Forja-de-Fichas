@@ -55,6 +55,22 @@ const MAGIAS_A_ESCOLHER = [
   { id: 'truquearcano', classe: 'clerigo', sub: /arcano/, nivel: 1, nome: 'Truques de mago do Domínio Arcano', circulos: { 0: 2 }, lista: 'mago' },
   { id: 'truquemorte', classe: 'clerigo', sub: /^dmo(14)?_morte$/, nivel: 1, nome: 'Ceifador', circulos: { 0: 1 }, lista: 'todas', escolas: ['Necromancia'] },
   { id: 'truqueterra', classe: 'druida', sub: /^phb14_terra$/, nivel: 2, nome: 'Truque Adicional', circulos: { 0: 1 }, lista: 'druida' },
+  // Teurgia Mística (Novos Arquétipos): as magias de clérigo entram no grimório e contam no limite como as outras
+  { id: 'teurgiatruque', classe: 'mago', sub: /^na(14)?_teurgia$/, nivel: 2, nome: 'Adepto Divino', circulos: { 0: 2 }, lista: 'clerigo', ab: 'int' },
+  {
+    id: 'teurgiamagia',
+    classe: 'mago',
+    sub: /^na(14)?_teurgia$/,
+    nivel: 2,
+    nome: 'Magias de clérigo do Adepto Divino',
+    quantas: ficha => Math.max(1, Math.floor(((+ficha.attr.sab || 10) - 10) / 2) + Math.floor(nivelNaClasse(ficha, 'mago') / 2)),
+    minimo: 1,
+    maximo: 5,
+    lista: 'clerigo',
+    ab: 'int',
+    contaNoLimite: 1,
+    dica: 'Entram no grimório: prepare como as de mago.'
+  },
   // opções marcadas em Escolhas de classe: opcao = [grupo, chave] (catalogos/escolhas.js e profs.js)
   { id: 'taumaturgo', classe: 'clerigo', nivel: 1, opcao: ['ordemD', 'taumaturgo'], nome: 'Ordem Divina: Taumaturgo', circulos: { 0: 1 }, lista: 'clerigo' },
   { id: 'ordemago', classe: 'druida', nivel: 1, opcao: ['ordemP', 'mago'], nome: 'Ordem Primal: Mago', circulos: { 0: 1 }, lista: 'druida' },
@@ -179,7 +195,7 @@ const escolhasDeMagia = ficha =>
       (!regra.quando || regra.quando(ficha))
   ).concat((ficha.tl || []).flatMap(talento => escolhasDoTalento(ficha, talento)));
 /* em 2014, a magia da Maestria só sai de graça se estiver preparada: ela continua contando no limite */
-const escolhaFicaPronta = (ficha, regra) => !(regra.id === 'maestria' && ficha.sis === '2014');
+const escolhaFicaPronta = (ficha, regra) => !regra.contaNoLimite && !(regra.id === 'maestria' && ficha.sis === '2014');
 const totalDaEscolha = (ficha, regra) => (typeof regra.quantas === 'function' ? regra.quantas(ficha) : regra.quantas);
 const vagasDaEscolha = (ficha, regra, circulo) =>
   regra.circulos
@@ -296,6 +312,10 @@ function poeMagiasSempre(ficha) {
       m.auto = m.auto || 'ja';
       m.tag = 'sempre';
       m.prep = true;
+    }
+    if (m.escolha && regras[m.escolha].contaNoLimite) {
+      m.tag = ''; // escolhida para o grimório: fica, mas conta no limite
+      return true;
     }
     if (!m.auto || escolhida || prontas.has(semMaiusculas(m.nome))) return true;
     const daTela = m.auto === 'nova';

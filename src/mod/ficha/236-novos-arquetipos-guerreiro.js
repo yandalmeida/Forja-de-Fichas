@@ -2,13 +2,14 @@
    O que os botões de 40-ficha/236 fazem e o que vem com o acerto. */
 
 /* ---- um ataque inteiro com uma arma da ficha e uma rolagem só para este alvo: para os botões que atacam cada inimigo em volta.
-   Para um alvo só, golpeComArma (mod/ficha/221). Devolve se acertou ---- */
+   Para um alvo só, golpeComArma (mod/ficha/221). semLonge: a distância longa não atrapalha. Devolve se acertou ---- */
 /* ---- Mestre das Correntes: as armas entram sozinhas na lista (armasDosLivros, 40-ficha/208) ---- */
 const CORRENTES = /^(chicote|corrente|corda com gancho|mangual)/i;
 const ehArmaDeCorrente = arma => CORRENTES.test(armaBase(arma) || arma.nome || '');
-function golpeDeArma({ eu, ficha, contas }, alvo, arma, nome) {
+function golpeDeArma({ eu, ficha, contas }, alvo, arma, nome, { semLonge = false } = {}) {
   const conta = contaDoAtaque(ficha, arma, contas);
   const situacao = vantagemNoAtaque(eu, alvo, null, alcanceDoGolpe(ficha, arma));
+  if (semLonge) situacao.d = situacao.d.filter(motivo => motivo !== 'longo alcance');
   const modo = juntaVantagem(situacao);
   const dados = modo ? [sorteiaFace(20), sorteiaFace(20)] : [sorteiaFace(20)];
   const natural = modo > 0 ? Math.max(...dados) : Math.min(...dados);

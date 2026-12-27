@@ -215,7 +215,8 @@ Object.assign(act, {
       sT = tokenDaFichaAberta();
     if (situacaoLigada(sT)) ataque.sit = 1;
     const extras = extrasDoAtaque(ficha, contas, arma, ataque);
-    if (!municaoPode(ficha, arma, () => act.atk(botao), swMunicaoDoAtaque(ficha, arma))) return;
+    const criaFlecha = flechaDeEnergia(ficha, contas, arma); // Tiro Arcano (40-ficha/238): sem munição
+    if (!criaFlecha && !municaoPode(ficha, arma, () => act.atk(botao), swMunicaoDoAtaque(ficha, arma))) return;
     if (!temArmaNaMao(ficha, arma, () => act.atk(botao))) return;
     if (!podeAgir(() => act.atk(botao))) return;
     if (!confirmaAtaque(alcanceDoGolpe(ficha, arma), tokenDaFichaAberta(), () => act.atk(botao))) return;
@@ -225,7 +226,7 @@ Object.assign(act, {
       g_ => {
         gastaAcao(g_);
         marcaRecarga(g_, ficha, arma);
-        municaoGasta(ficha, arma, swMunicaoDoAtaque(ficha, arma));
+        if (!criaFlecha) municaoGasta(ficha, arma, swMunicaoDoAtaque(ficha, arma));
         arremessaArma(ficha, arma);
         const BD = bonusAtaque(extras);
         if (extras.gAtk.length)
@@ -255,7 +256,12 @@ Object.assign(act, {
             ],
             fl:
               (itemFunciona(arma) &&
-              (+arma.bonus || bonusDeDanoDe(arma) || arma.fx || espadaDoFeiticeiroEhMagica(ficha, contas, arma) || armaDrenouMagia(ficha, arma))
+              (+arma.bonus ||
+                bonusDeDanoDe(arma) ||
+                arma.fx ||
+                espadaDoFeiticeiroEhMagica(ficha, contas, arma) ||
+                armaDrenouMagia(ficha, arma) ||
+                tiroEhMagico(ficha, contas, arma))
                 ? 'm'
                 : '') + defesasIgnoradas(ficha, { w: arma }),
             gasta: extras.gasta,

@@ -620,6 +620,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
     if (mg && itemResisteAMagia(token)) vv('Item contra magia'); // 40-ficha/227
     if (mg) efeitosDoToken(token).forEach(efeito => efeito.vmg && vv(efeito.n)); // Criatura de Faéria (mod/ficha/234)
     if (info.f && personalidadeFeerica(info.f, dados.src)) vv('Personalidade Feérica'); // mod/ficha/234
+    demonologiaNaSalvaguarda(token, dados, vantagem); // mod/ficha/238
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     // contra = texto sem acentos: condições, veneno ou magia

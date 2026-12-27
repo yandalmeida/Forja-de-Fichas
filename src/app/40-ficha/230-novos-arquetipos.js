@@ -8,7 +8,11 @@ const estaNaFuria = ficha => !!((ficha || {}).dmgX || {}).furia;
 const PERICIAS_DOS_ARQUETIPOS = [
   ['guerreiro', 'atirador', 7, ['acro']],
   ['ladino', 'face', 3, ['inti']],
-  ['ladino', 'mimetizador', 3, ['enga', 'intu']]
+  ['ladino', 'mimetizador', 3, ['enga', 'intu']],
+  ['mago', 'arquearia', 2, ['perc']],
+  ['mago', 'demonologia', 2, ['pers', 'enga']],
+  ['mago', 'planar', 2, ['arca']],
+  ['mago', 'teurgia', 2, ['reli']]
 ];
 const periciaDoArquetipo = (ficha, pericia) =>
   PERICIAS_DOS_ARQUETIPOS.some(([classe, chave, nivel, pericias]) => pericias.includes(pericia) && doNovoArquetipo(classe, chave, nivel)(ficha));

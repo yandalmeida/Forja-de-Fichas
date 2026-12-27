@@ -386,3 +386,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% (igual) depois do feiticeiro dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do guerreiro dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do ladino dos Novos Arquétipos.
+- 27/12: 91,2% (igual) depois do mago dos Novos Arquétipos.

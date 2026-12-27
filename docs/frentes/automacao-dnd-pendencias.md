@@ -415,13 +415,11 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   ferramentas (Kensai), dado maior da versátil arremessada, desvantagem nas oportunidades contra a montaria que atropela e quem é maior que ela, fim da provocação quando um aliado ataca.
 - ✅ **Ladino (6)**, 27/12, em `40-ficha/237` e `mod/ficha/237` (`testes/novos_arquetipos_ladino.py`). A luz do lugar é dita no botão "Onde estou". À mão: usar de fato a habilidade
   copiada (Mimetizador), o espaço que o alvo perdeu (Larápio), a fome de vida do dia, a desvantagem em Persuasão, para quem exatamente o ladino some (Lâmina Invisível).
+- ✅ **Mago (6)**, 27/12, em `40-ficha/238` e `mod/ficha/238` (`testes/novos_arquetipos_mago.py`). Autômatos, corruptores e homúnculo saem do bestiário do SRD. À mão: criação de itens, fórmulas,
+  poções e pedra filosofal (custos e dias), negociar com o corruptor sem nome, a asfixia da bomba fumegante, a segunda DES da bomba ácida, resistência só contra os nativos do plano (Viajante dos Planos).
 
 **Novos Arquétipos (homebrew)**
 
-- Mago, Arquearia Arcana: Flecha Encantada (10º)
-- Mago, Iniciação em Demonologia: Conhecimento Obscuro (3º), Ludibriar Corruptor (3º)
-- Mago, Maestria dos Autômatos: Reconstrução Mística (6º), Reforçar Autômato (10º)
-- Mago, Navegação Planar: Afinidade Planar (3º), Viajante dos Planos (14º)
 - Monge, Caminho do Mestre Bêbado: Sempre Bêbado (17º)
 - Monge, Caminho do Monge Tatuado: Tatuagem Mística (3º), Desencarnar Tatuagem (17º)
 - Monge, Caminho do Ninjútsu: Técnicas de Ninjútsu (6º), Mestre do Ocultismo (11º)
