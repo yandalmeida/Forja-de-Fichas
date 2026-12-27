@@ -2,7 +2,7 @@
    Ao conjurar, o mapa espera um toque: o seu token aparece lá se o ponto estiver ao alcance. Teleporte não gasta deslocamento nem
    provoca ataque de oportunidade (gravaMovimento, sem movimentoConta). levar: um aliado a até 1,5 m que vai junto (Porta Dimensional),
    se você puder mexer no token dele; senão, avisa para o mestre ou o jogador arrastar. Chamada por teleporteDaMagia (mod/ficha/161)
-   e pelo Passo Distante (mod/ficha/190). O toque chega por ferramentaAperta (030-invisibilidade-enxerga). */
+   e pelo Passo Distante (mod/ficha/190). O toque chega por ferramentaAperta (034-gestos-do-mapa). */
 function comecaTeleporte(token, alcance, nome, levar) {
   if (!token) return;
   MAPA.tele = { tok: token.id, alcance, nome, levar: levar || null };

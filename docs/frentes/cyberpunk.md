@@ -162,7 +162,7 @@ Botão ⚡ na barra do mapa (`cpNetBotaoDoMapa` em `075-net-no-mapa.js`, chamado
 `cpNetComecaAPor`, toque capturado no `pointerdown`), com ícone de terminal em PNG (`cpNetIcone`; pontos antigos trocam sozinhos no app do mestre)
 e opção "Escondido" com DV (`dados.peOc`/`peDv` na arquitetura, `dados.netdv` no token). Scanner (Ação Carnal) no painel do próprio token
 (`act.cpNetScanner` grava `dados.scan`; o app do mestre revela os pontos com DV abaixo do resultado em `revelarPeloScanner`). Anel ⚡ no token conectado
-(classe `netlig`, uma linha em `030-invisibilidade-enxerga.js`). Parede entre o netrunner e o ponto bloqueia conectar (`cpNetParedeEntre` com `cruzaMuro`);
+(classe `netlig`, uma linha em `032-desenho-dos-tokens.js`). Parede entre o netrunner e o ponto bloqueia conectar (`cpNetParedeEntre` com `cruzaMuro`);
 Range Upgrade dá 8 m (`alcanceDe`). Deck acima dos espaços não conecta.
 Iniciativa: Black ICE que persegue e demônio de arquitetura com alguém conectado entram sozinhos no topo da fila (`sincronizarIniciativa`, entradas
 `ie-net-<arquitetura>-<chave>` com `dados.net = {a, k}`; netrunner inimigo entra quando alguém chega no andar); saem quando derrubados ou sem ninguém dentro.

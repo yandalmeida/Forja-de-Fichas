@@ -740,6 +740,17 @@ function luzMeus() {
     t => andarDe(t) === (MAPA.and || '') && (M ? MAPA.dinVerJog && !!t.membro : t.dono === usuarioLogado.id || t.membro === usuarioLogado.id)
   );
 }
+const LUZ_TELAS = {};
+/* uma tela por uso, guardada; mudar o tamanho já limpa, senão limpa à mão */
+function telaDaLuz(chave, largura, altura) {
+  let tela = LUZ_TELAS[chave];
+  if (!tela) LUZ_TELAS[chave] = tela = document.createElement('canvas');
+  if (tela.width !== largura || tela.height !== altura) {
+    tela.width = largura;
+    tela.height = altura;
+  } else tela.getContext('2d').clearRect(0, 0, largura, altura);
+  return tela;
+}
 function luzMask() {
   const largura = larguraDoMapa(),
     altura = alturaDoMapa(),
@@ -750,13 +761,10 @@ function luzMask() {
     segmentos = luzSegundos(),
     celula = tamanhoDaCelula(),
     mpc = celula / (+gradeDoMapa().m || 1.5);
-  const elemento = document.createElement('canvas');
-  elemento.width = largurinha;
-  elemento.height = alturinha;
+  // as duas telas são reaproveitadas: criar canvas grande a cada cálculo custava memória e tempo
+  const elemento = telaDaLuz('maximo', largurinha, alturinha);
   const maximo = elemento.getContext('2d');
-  const mascara = document.createElement('canvas');
-  mascara.width = largurinha;
-  mascara.height = alturinha;
+  const mascara = telaDaLuz('mascara', largurinha, alturinha);
   const texto = mascara.getContext('2d');
   const Ls = luzes().map(o => ({ x: +o.dados.x, y: +o.dados.y, r: (+o.dados.r || 6) * mpc, r2: (+o.dados.r2 || 0) * mpc }));
   const visaoDasLuzes = Ls.map(l => linhaDeVisaoPoligono(l.x, l.y, segmentos));

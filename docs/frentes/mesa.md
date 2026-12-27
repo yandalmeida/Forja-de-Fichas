@@ -145,3 +145,14 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   `puxaMembros` refaz a mesa só se a lista de membros mudou. Ao sair da mesa a comparação é zerada (`limpaMapa`).
 - Teste: `testes/mesa_suave.py` (mesa parada refaz o mapa no máximo uma vez em 12 s; token segurado não volta).
 - **Ainda pendente:** imagem do token dentro da linha do banco (precisa do ok do dono); espaçar a busca no modo sem canal; esticar a espera de confirmação; dividir arquivos por assunto (etapa 1).
+
+## Reorganização (26/12/2026, conta 4)
+- `030-invisibilidade-enxerga.js` foi dividido em cinco arquivos, por assunto:
+  - `030-andares.js`: andares (troca de andar, imagem por andar, janela de andares).
+  - `031-auras-e-efeitos.js`: auras dos tokens, efeitos de magia e ataque e a animação deles (`EFEITOS_VISUAIS`).
+  - `032-desenho-dos-tokens.js`: cada token no mapa, anéis, barra de vida, condições, régua e `desenhaMapaTokens`.
+  - `033-painel-do-token.js`: o cartão do token (HTML e posicionamento).
+  - `034-gestos-do-mapa.js`: toque, pinça, arrastar o mapa e os tokens, ferramentas de desenho e medição, `alvoDuplo`, o sinal de arrasto (`comecaCoracaoDoArrasto`).
+  Nomes antigos nas docs: `030-invisibilidade-enxerga` vira o arquivo do assunto correspondente acima.
+- `120-guardar-som-mestre.js`: `luzMask` reaproveita as duas telas (`telaDaLuz`) em vez de criar canvas a cada cálculo.
+- Não mexido por ora (precisa de cuidado): `040-nevoa-fog-war.js` (ainda mistura névoa, gravação dos tokens e iniciativa), `110-notas-mapa.js`, `010-sessao.js`.
