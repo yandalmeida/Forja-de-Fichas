@@ -681,6 +681,7 @@ function ajudasNaSalvaguarda(token, t, d) {
     O.push({ n: 'Lampejo de Genialidade', d: 'soma ' + b + ': ' + (+d.tot + b) + ' contra CD ' + +d.cd + ' · gasta 1 uso (' + n + ')', res: r.id, soma: b });
   if (f.sis !== '2014' && (d.cond || []).some(k => k === 'enfeiticado' || k === 'amedrontado') && opcoesDeFeitico(f).some(x => /^Contraencanto$/i.test(x.n)))
     O.push({ n: 'Contraencanto', d: 'rola de novo, com vantagem', van: 1 });
+  O.push(...ajudasQueFaltavamNaSalvaguarda(f, c, +d.cd - +d.tot)); // 40-ficha/232
   return O.filter(o => modoDaReacao(f, o.n) !== 'n');
 }
 function salvaguardaAjudaUsa(pedido, opcao, resp) {
@@ -696,15 +697,17 @@ function salvaguardaAjudaUsa(pedido, opcao, resp) {
     ficha.res = ficha.res || {};
     ficha.res[opcao.res] = (+ficha.res[opcao.res] || 0) + 1;
   }
+  if (opcao.paga) opcao.paga(ficha);
+  const soma = opcao.dado ? rolaExpressao(opcao.dado).total : opcao.soma || 0;
   salvaFicha(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   publicaNaMesa({
     label: infoDoToken(token).nome + ' · 🤝 ' + opcao.n,
-    total: opcao.soma ? '+' + opcao.soma : '▲',
+    total: soma ? '+' + soma : '▲',
     det: esc('na salvaguarda de ' + nomeVisto(MAPA.toks.get(pedido.ds.t)))
   });
   desenhaIniciativa();
-  resp({ n: opcao.n, soma: opcao.soma || 0, van: opcao.van ? 1 : 0 });
+  resp({ n: opcao.n, soma, van: opcao.van ? 1 : 0 });
 }
 /* um d20 meu que falhou fora de salvaguarda (morte, agarrar, esconder): pergunta se gasta a Inspiração; devolve { novo, nat } ou null */
 async function inspiracaoNaFalha(ficha, teste, texto) {
@@ -728,6 +731,7 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
       rolagem.tot = n + rolagem.b + (b || 0);
       texto.push('novo d20[' + a + (van ? ',' + x : '') + ']' + (b ? ' +' + b : '') + ' = ' + rolagem.tot);
     };
+  Object.assign(rolagem, { cond: dados.cond || [], mg: dados.mg || (dados.dano && dados.dano.mg), src: dados.src });
   for (let i = 0; i < 6 && rolagem.tot < rolagem.cd; i++) {
     const O = salvaguardaOpcoes(f, contas, dados.at, rolagem, ja);
     if (!O.length) break;
@@ -747,6 +751,7 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
       ficha.res[opcao.res] = (+ficha.res[opcao.res] || 0) + 1;
     }
     if (opcao.rx) ficha.rx = { ...(ficha.rx || {}), [opcao.rx[0]]: opcao.rx[1] };
+    if (opcao.paga) opcao.paga(ficha);
     if (opcao.insp) ficha.insp = false;
     if (opcao.pressagio) pressagioGasta(ficha, opcao.pressagio);
     if (opcao.anel) tiraCargas(ficha, 'anel_evasao', 1); // 40-ficha/214

@@ -12,6 +12,10 @@
     LEVE_OU_MEDIA = [...LEVES, ...MEDIAS],
     QUALQUER_ARMADURA = [...LEVES, ...MEDIAS, ...PESADAS];
   const PODERES = {
+  // reações que o combate oferece na hora certa (40-ficha/232)
+  mm_escudo_uven:{pw:[{id:'pi_mm_escudo_uven_re',n:'Runa Uven',ac:'re',ef:'',max:1,rest:'longo',txt:'zera o dano de um ataque'}]},
+  sk_lingote_skold:{pw:[{id:'pi_sk_lingote_skold_re',n:'Runa Skold',ac:'re',ef:'',max:1,rest:'longo',txt:'desvantagem num ataque contra você ou um aliado'}]},
+  cn_tartaruga:{pw:[{id:'pi_cn_tartaruga_re',n:'Medalha da Tartaruga',ac:'re',ef:'',max:1,rest:'nunca',txt:'+5 na CA até o seu próximo turno (uso único)'}]},
   // entrega 1: itens que lançam magia
   anel_tres_desejos:{cargas:3,pw:[{id:'pi_anel_tres_desejos0',n:'Desejo',ac:'ac',ef:'magia',cg:1,mg:{nv:9}}]},
   anel_chuva_esp:{pw:[{id:'pi_anel_chuva_esp0',n:'Luz',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_anel_chuva_esp1',n:'Fogo das Fadas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}}]},
@@ -148,7 +152,7 @@
   bg_lanca_elfica:{esp:{contra:[{d:'2d6',q:'Gigante'}]}},
   bg_manoplas_serpe:{esp:{contra:[{d:'1d6',q:'Dragão'}]}},
   // entrega 4: efeitos passivos (fx): vantagem em perícia, voo, visão no escuro, atributo fixo, imunidade a condição (ic)
-  tc_tat_sombra:{fx:{skv:{furt:1},sent:'Visão no escuro 18 m'}},
+  tc_tat_sombra:{pw:[{id:'pi_tc_tat_sombra_re',n:'Marca Sombria',ac:'re',ef:'',max:1,rest:'longo',txt:'metade do dano sofrido'}],fx:{skv:{furt:1},sent:'Visão no escuro 18 m'}},
   bg_armadura_zefiro:{arm:QUALQUER_ARMADURA,fx:{skv:{acro:1}}},
   ai_engrenagem:{fx:{skv:{inti:1}}},
   oa_piwafwi:{fx:{skv:{furt:1}}},
@@ -225,7 +229,7 @@
   dm_armadura_descartavel:{arm:QUALQUER_ARMADURA},
   dm_armadura_fumegante:{arm:QUALQUER_ARMADURA},
   dm_armadura_marinheiro:{arm:QUALQUER_ARMADURA},
-  bm_armadura_antimagia:{arm:QUALQUER_ARMADURA},
+  bm_armadura_antimagia:{pw:[{id:'pi_bm_armadura_antimagia_re',n:'Vantagem contra magia',ac:'re',ef:'',max:1,rest:'longo',txt:'vantagem numa salvaguarda contra magia'}],arm:QUALQUER_ARMADURA},
   bm_armadura_esporos:{arm:QUALQUER_ARMADURA},
   bm_armadura_leveza:{arm:QUALQUER_ARMADURA},
   eg_armadura_ultima:{arm:QUALQUER_ARMADURA},

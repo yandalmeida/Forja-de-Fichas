@@ -239,8 +239,12 @@ const soNoTextoHTML = (lista, tempo) =>
 /* reacaoLista também traz o que se usa numa salvaguarda que falhou sem gastar a reação (Inspiração Heroica, Indomável...) */
 function semGastarReacao(ficha, contas) {
   const teste = { tot: 5, cd: 15, n: 5, b: 20 };
-  const nomes = ['des', 'sab'].flatMap(atributo => salvaguardaOpcoes(ficha, contas, atributo, teste, new Set()).map(opcao => opcao.n));
-  return nomes.filter(nome => nome !== 'Anel da Evasão');
+  const nomes = ['des', 'sab'].flatMap(atributo =>
+    salvaguardaOpcoes(ficha, contas, atributo, teste, new Set())
+      .filter(opcao => !opcao.reacao)
+      .map(opcao => opcao.n)
+  );
+  return nomes;
 }
 function reacoesSozinhas(ficha, contas, jaTem) {
   const livres = semGastarReacao(ficha, contas);

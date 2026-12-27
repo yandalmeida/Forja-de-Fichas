@@ -470,4 +470,7 @@ function municaoNaArma(...a) {
 function usaGastando(...a) {
   return fichaChama('usaGastando', a);
 }
-/* exported usaGastando, ladraDeNoveVidas, poderDoItem, municaoAcerta, municaoExplode, municaoNaArma, masmorraAlcanceGuess, areaDaDefesa, efeitoTemX, golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+function depoisDaReacao(...a) {
+  return fichaChama('depoisDaReacao', a);
+}
+/* exported depoisDaReacao, usaGastando, ladraDeNoveVidas, poderDoItem, municaoAcerta, municaoExplode, municaoNaArma, masmorraAlcanceGuess, areaDaDefesa, efeitoTemX, golpeDeWarcraftAplica, salvaguardaDoItem, aoLigarDanoDosLivros, depoisDoDanoDosLivros, bebePocao, aoEntrarEmFuria, entraNaTransformacao, saiDaTransformacao, carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, restauraCondicao, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

@@ -504,3 +504,16 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   (repete com desvantagem), `semimu` (com `semres`), `sarma` (`aa` só com arma), `hxt: '='` (`hx` com o tipo do ataque), `poupa` na zona (não fere esse token).
 - **E do clérigo:** `semcrit` (crítico vira acerto comum), `volta` (devolve o token ao começo do turno), Escavação lida do texto (40-ficha/229), Sopro Defletor em
   `REGRAS_DE_AJUDA` (só ataque à distância com arma), `ataqueDoBotao` sem `dano` só diz se acertou.
+
+## Reações de talento, espécie e item (27/12/2026, conta 3)
+- Causa: `reacaoDeCaracteristica` (20-mesa/080) só lê o texto do que vem da classe. Reação de talento, traço de espécie ou item sem `reage` nunca era oferecida.
+- Tabelas em `40-ficha/232`: `REACOES_AO_DANO` (sofreu dano ou foi acertado), `AJUDAS_QUE_FALTAVAM` + `REGRAS_DE_AJUDA` (para si ou aliado), `RESGATES_QUE_FALTAVAM`
+  (salvaguarda que falhou) e `REVIDES_QUE_FALTAVAM` (ataque de resposta). Reação nova: uma linha na tabela certa e um caso no teste.
+- `uso`: o recurso da ficha ou o nome do poder do item (`usoDaReacao`). `paga(ficha)`: outro custo (dado de vida, carga, espaço). `apos`: efeito em `DEPOIS_DA_REACAO` (mod/ficha/232).
+- mod/mesa/232: revides, Alvo Evanescente (erraram você) e Surto Vingativo (passou na salvaguarda). `mot.van` dá vantagem no revide e `mot.mk` limita à arma do item.
+- Defesas Sedutoras de 2024: faltava o atacante fazer SAB ou sofrer o mesmo dano em psíquico.
+- Desvanecer e Segunda Chance não tinham contador: agora 1×/descanso curto.
+- Falta: reações do fim do turno de um inimigo ao lado (Escaramuça, Diplomata do Elísio, Voo Sombrio, Transformação do transmorfo), a Cauda Chicoteante do viashino,
+  Tocado por Mythal (tabela de d20), Fúria Orc, Sorte Farta, Dádiva do Bebedor de Almas e Dádiva do Terror, Pedra Ioun da Absorção, Tiros Magistrais, e as de subclasses de fãs.
+  Ornamentos Escamados, Escudo de Ruídio e Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
+- Espada da Resposta: o dano que ignora resistência e imunidade ainda é ajustado à mão. Teste: `testes/reacoes_que_faltavam.py`.

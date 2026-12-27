@@ -233,6 +233,7 @@ function caracteristicasQueAjudam(f, nivel) {
   if (temGuardiaoVigilante(f) && !lista.some(x => x.n === 'Guardião Vigilante')) lista.push({ n: 'Guardião Vigilante', t: '', l: nivel });
   if (temMarcaMaior(f, 'protecao')) lista.push({ n: 'Proteção Aprimorada', t: '', l: nivel });
   if (itemQueReage(f, 'critico')) lista.push({ n: 'Emblema Guardião', t: '', l: nivel });
+  ajudasQueFaltavam(f).forEach(nome => lista.push({ n: nome, t: '', l: nivel })); // talentos, espécies e itens (40-ficha/232)
   if (ehSw(f) && swVezesEscolhida(f, 'formation_mastery')) lista.push({ n: 'Maestria de Formação', t: '', l: nivel });
   return lista;
 }

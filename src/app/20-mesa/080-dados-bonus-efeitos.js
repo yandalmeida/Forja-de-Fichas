@@ -34,9 +34,9 @@ const alcanceDaArma = w => {
   if (w.flag === 'r') return { t: 'dist', r: doSw5e || ALCANCE_D[b] || null };
   return {
     t: 'cac',
-      n: (P.includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || '') ? 3 : 1.5) + (+w.alcMais || 0), // alcMais: Estatura Gigante (40-ficha/204)
-      arr: doSw5e || ALCANCE_A[b] || (P.includes('arremesso') ? [6, 18] : null),
-      base: b // a arma de base: a Lança de montaria tem regra própria de perto (lancaDeMontariaColada, mod/mesa/080)
+    n: (P.includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || '') ? 3 : 1.5) + (+w.alcMais || 0), // alcMais: Estatura Gigante (40-ficha/204)
+    arr: doSw5e || ALCANCE_A[b] || (P.includes('arremesso') ? [6, 18] : null),
+    base: b // a arma de base: a Lança de montaria tem regra própria de perto (lancaDeMontariaColada, mod/mesa/080)
   };
 };
 const numeroDoAlcance = s => +String(s).replace(',', '.');
@@ -371,6 +371,8 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
   if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, autor)); // Pedra e Tempestade do golias (40-ficha/199)
   if (typeof reacoesDasSubclasses14A === 'function') O.push(...reacoesDasSubclasses14A(ficha, contas, token, dano, tipo, ataque)); // 40-ficha/202
+  O.push(...reacoesQueFaltavam(ficha, contas, token, dano, tipo, ataque, autor)); // talentos, espécies e itens (40-ficha/232)
+  completaDefesasSedutoras(O, ficha, contas, token, autor);
   return O.filter(o => modoDaReacao(ficha, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

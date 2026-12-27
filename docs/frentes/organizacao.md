@@ -382,3 +382,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% depois dos estilos e ordens com truques e do revide a qualquer dano.
 - 27/12: 91,2% (igual) depois das evoluções das marcas do dragão.
 - 27/12: 91,1% depois do Artífice de 2024.
+- 27/12: 91,1% (igual) depois das reações de talento, espécie e item.

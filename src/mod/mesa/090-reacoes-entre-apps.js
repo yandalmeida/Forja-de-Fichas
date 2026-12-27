@@ -585,6 +585,7 @@ function acaoUsa(x, opcao, resp) {
       det: esc(texto + (er && resultado.tx && !/err/.test(resultado.tx) ? ' · o ataque errou' : ''))
     });
   desenhaIniciativa();
+  if (opcao.apos) setTimeout(() => opcao.apos({ v: +x.ds.v || 0, q: x.ds.q }), 500);
   resp({ v: resultado.v, tx: texto, n: opcao.n, ...(resultado.cr0 ? { cr0: 1 } : {}) });
 }
 
@@ -595,6 +596,7 @@ function respostaAoErro(token, ajudante) {
     if (!token || !ajudante || !regraLigada('rea') || !temReacaoLivre(token) || token.membro !== usuarioLogado.id) return;
     const ficha = minhaFicha();
     if (ficha && ehSw(ficha) && (+ficha.pv.atual || 0) > 0) revidaErroSw(token, ajudante, ficha); // 223
+    if (ficha && (+ficha.pv.atual || 0) > 0) alvoEvanescente(token, ficha); // 232
     if (
       !ficha ||
       (+ficha.pv.atual || 0) <= 0 ||
@@ -619,6 +621,7 @@ function respostaAoFerimento(token, q, val) {
     const A_ = MAPA.toks.get(q.s),
       ficha = minhaFicha();
     if (A_ && ficha && ehSw(ficha) && (+ficha.pv.atual || 0) > 0) revidaFerimentoSw(token, A_, ficha); // 223
+    if (A_ && ficha && token.membro === usuarioLogado.id && (+ficha.pv.atual || 0) > 0) revidesQueFaltavam(token, A_, ficha); // 232
     if (
       !A_ ||
       !ficha ||
@@ -675,6 +678,7 @@ function ajudaUsa(x, opcao, resp) {
     ficha.res = ficha.res || {};
     ficha.res[opcao.res] = (+ficha.res[opcao.res] || 0) + (opcao.rq || 1);
   }
+  if (opcao.paga) opcao.paga(ficha);
   salvaFicha(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   const vaga = opcao.troca && t ? trocaComOAliado(token, t) : null;

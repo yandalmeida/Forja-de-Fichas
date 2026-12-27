@@ -74,6 +74,7 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (afiador) de(afiador.n, afiador.d, afiador);
   const calmo = typeof calmoEControlado === 'function' && calmoEControlado(ficha, contas, teste); // SW5e (40-ficha/223)
   if (calmo) de('Calmo e Controlado', calmo.d, calmo);
+  resgatesQueFaltavam(ficha, contas, at, teste).forEach(o => de(o.n, o.d, o)); // talentos, espécies e itens (40-ficha/232)
   if (typeof favorecidoNaSalvaguarda === 'function') favorecidoNaSalvaguarda(ficha, teste, ja).forEach(o => de(o.n, o.d, o)); // Alma Favorecida (40-ficha/202)
   return opcoes;
 }

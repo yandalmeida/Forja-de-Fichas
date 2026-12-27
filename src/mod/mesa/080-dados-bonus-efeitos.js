@@ -785,11 +785,12 @@ function reacaoPaga(token, opcao, resultado) {
         salvaFicha(ficha);
       }
     }
+    if (opcao.paga) opcao.paga(ficha); // dado de vida, carga ou espaço de magia (40-ficha/232)
     if (opcao.res) {
       ficha.res = ficha.res || {};
       ficha.res[opcao.res] = (+ficha.res[opcao.res] || 0) + 1;
-      salvaFicha(ficha);
     }
+    if (opcao.paga || opcao.res) salvaFicha(ficha);
     if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   } else {
     gravaEconomia(token, { re: 1 });

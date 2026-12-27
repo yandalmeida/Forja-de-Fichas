@@ -806,6 +806,7 @@ function reacaoLista(ficha, contas) {
   ].forEach(([k, n]) => {
     if (temTalento(ficha, k)) vis.set(n, n === 'Ataque Reativo' && !(ficha.armas || []).some(w => armaHaste(w, ficha)) ? 'sem arma de haste em uso' : '');
   });
+  nomesDasReacoesQueFaltavam(ficha, contas).forEach(([nome, falta]) => vis.set(nome, falta)); // 40-ficha/232
   if (temGuardiaoVigilante(ficha)) {
     const usos = recursosDaFicha(ficha, contas).find(recurso => /^Guardião Vigilante/.test(recurso.n));
     vis.set('Guardião Vigilante', usos && usosLivres(ficha, contas, usos.id) < 1 ? 'sem uso agora' : '');

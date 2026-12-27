@@ -699,6 +699,7 @@ Object.assign(act, {
         ...(vantagem.falha ? { vt: 'falha automática: ' + vantagem.falha } : {})
       }
     });
+    if (ok && !por) surtoVingativo(token, objeto); // Baluarte Infernal (232)
     mostraRolagem({
       label: (por ? infoDoToken(token).nome + ' · ' : '') + 'Salvaguarda de ' + NOME_DO_ATRIBUTO[at] + ' · CD ' + objeto.dados.cd,
       total: tot,
