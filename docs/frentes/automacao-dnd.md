@@ -432,3 +432,15 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   20 no ataque = 5 de dano nos inimigos a 1,5 m do alvo `furiaDoDragaoNo20`, cone 1×/dia nas duas últimas com `sv.tipo:'sopro'`). O tipo fica em
   `arma.sopro` (botão "🔥 Sopro" ao lado do ataque, `act.soproescolhe`). Escudo do Dragão de Prata (CoS, `m_escudo_dragao_prata`): item com
   `escudo: 2` entra nas defesas como escudo com `fx` (ini +2) — `ganhaItemDoCatalogo` (mod/ficha/180). Teste: `testes/itens_dragao.py`.
+
+## Três coisas que ficavam com o mestre (27/12/2026, conta 2)
+- **Dano da corrida** (`danoDaCorrida`, `mod/mesa/161`): Chifrada, Aríete, Cascos... somam sozinhos o dano a mais quando o combate conta o movimento e o monstro andou o
+  bastante no turno, se o tamanho do alvo permite. O do cavalo-marinho entra no lugar do normal. `danoComCorrida` (50-oficina/080) junta nas partes: dobra no crítico e
+  respeita resistência. O site mede quanto andou, não se foi em linha reta: como no tombo, que já era assim. Sem contagem de movimento, segue o lembrete.
+- **Engolido anda junto** (`levaEngolidos`, `mod/mesa/162`): a cada movimento do monstro e no começo do turno dele.
+- **Majestade Inquebrável:** 2024 = `efeito.maj` (CD), testada no primeiro acerto do turno (`majestadeDesvia`, 20-mesa/080); 2014 = `efeito.san` com `sanA` (atributo) e `sanN` (nome),
+  pelo caminho do Santuário. `rolaSalvaguardaNaHora` serve para qualquer salvaguarda sem pedido. **Campo novo de efeito** entra em duas listas: `efeitoTemNumero` (mod/ficha/060) e a
+  dos campos guardados (mod/mesa/060); fora delas, some.
+- "Falha por 5 ou mais" só existe em 2 dos 414 monstros (homúnculo e pseudodragão): fica como texto.
+- À mão: o ataque extra do alossauro depois de derrubar; a desvantagem nas salvaguardas de quem passa na Majestade de 2014.
+- Testes: `condicoes_dos_monstros.py`, `auras_dos_monstros.py`.

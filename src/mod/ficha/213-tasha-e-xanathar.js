@@ -210,7 +210,10 @@ Object.assign(PASSOS_DOS_LIVROS, {
     faz: ({ eu, contas }) =>
       pedeCondicoes([eu.id], [], 'Majestade Inquebrável', {
         ...porUmMinuto(eu),
-        nt: 'quem atacar pela 1ª vez no turno faz CAR (CD ' + cdDaClasse(contas, 'car') + ') ou perde o ataque'
+        san: cdDaClasse(contas, 'car'),
+        sanA: 'car',
+        sanN: 'Majestade Inquebrável',
+        nt: 'quem passar tem desvantagem nas salvaguardas contra as suas magias no seu próximo turno'
       })
   },
   floreio: { mesa: true, impede: umMarcado(36), escolhas: FLOREIOS, faz: situacao => fazFloreio(situacao, situacao.recurso.roll) },

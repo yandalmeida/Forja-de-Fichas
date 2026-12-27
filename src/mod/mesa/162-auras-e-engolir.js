@@ -140,6 +140,17 @@ function leEngolir(acao) {
   };
 }
 const engolidosPor = monstro => [...MAPA.toks.values()].filter(token => efeitosDoToken(token).some(efeito => efeito.eng && efeito.src === monstro.id));
+/* quem está dentro vai para o lugar do monstro sempre que ele se move (gravaMovimento, 050). O aparelho do mestre cuida */
+function levaEngolidos(monstro) {
+  if (!SESSAO.souMestre || mesaEhCyberpunk(SESSAO)) return;
+  engolidosPor(monstro)
+    .filter(token => token.x !== monstro.x || token.y !== monstro.y)
+    .forEach(token => {
+      token.x = monstro.x;
+      token.y = monstro.y;
+      gravaMovimento(token);
+    });
+}
 function soltaAgarrao(token) {
   const agarroes = efeitosDoToken(token).filter(efeito => (efeito.cond || []).includes('agarrado'));
   if (agarroes.length)
@@ -174,6 +185,7 @@ function contaDanoDeDentro(monstro, valor, origem) {
 async function engolidosNoTurno(entrada, momento) {
   if (!SESSAO || !SESSAO.souMestre || mesaEhCyberpunk(SESSAO)) return;
   const daVez = new Set(tokensDaEntrada(entrada).map(token => token.id));
+  if (momento === 'ini') daVez.forEach(id => levaEngolidos(MAPA.toks.get(id)));
   if (momento === 'ini')
     for (const token of [...MAPA.toks.values()])
       for (const efeito of efeitosDoToken(token).filter(e => e.eng && daVez.has(e.eng.de === 'alvo' ? token.id : e.src)))

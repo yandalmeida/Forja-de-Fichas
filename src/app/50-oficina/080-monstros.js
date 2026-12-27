@@ -238,6 +238,18 @@ function monstroPartes(h, x) {
     ja = base.flatMap(p => tiposDe(p[1]));
   return [...base, ...P.slice(1).filter(p => !ja.includes(p[1])), ...danosExtrasDoTexto(x)];
 }
+/* a expressão e as partes do dano, com o da corrida até o alvo (somaCorrida, mod/mesa/161) */
+function danoComCorrida(expr, partes, { somaCorrida }) {
+  if (!somaCorrida) return { expr, partes };
+  const todas = somaCorrida(partes);
+  return {
+    expr: todas
+      .map(([dado]) => dado)
+      .join('+')
+      .replace(/\+-/g, '-'),
+    partes: todas
+  };
+}
 function danoDoMonstro(criacao, x) {
   const d = String(x.dano || '').trim();
   if (!d) {

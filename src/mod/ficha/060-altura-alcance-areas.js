@@ -26,6 +26,7 @@ const efeitoTemNumero = efeito =>
       efeito.pp ||
       efeito.due ||
       efeito.san ||
+      efeito.maj ||
       efeito.vp ||
       efeito.img ||
       efeito.ret ||

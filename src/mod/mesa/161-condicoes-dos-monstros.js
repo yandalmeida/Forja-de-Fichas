@@ -163,16 +163,30 @@ const correuNoTurno = (token, metros) => !!token && economiaLigada(token) && (+e
 function avisaOQueConferir(acao, frases) {
   if (frases.length) avisaNaMesa('✋ ' + esc(acao.n) + ', confira: ' + esc(frases.join(' ')));
 }
+/* dano a mais (ou no lugar do normal) de quem correu até o alvo: "tiver se movido 6 m ou mais ..., o alvo sofre 9 (2d8) de dano Perfurante
+   extra" ou ", ou 11 (2d8 + 2) de dano de Concussão se o cavalo-marinho tiver se movido 6 m ou mais" */
+const DANO_DA_CORRIDA_NO_LUGAR = /, ou \d+ \(([^)]*)\) de dano (?:de )?([A-Za-zÀ-ú]+) se [^.]*?movido (\d+(?:,\d+)?) m ou mais/;
+function danoDaCorrida(acao, src) {
+  const token = MAPA.toks.get(src);
+  const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean);
+  const cabe = efeito => efeito.tmx == null || (alvos.length === 1 && !grandeDemais(alvos[0], efeito));
+  const noLugar = DANO_DA_CORRIDA_NO_LUGAR.exec(String(acao.t || ''));
+  if (noLugar && correuNoTurno(token, emMetros(noLugar[3]))) return { partes: [[noLugar[1].replace(/\s/g, ''), tiposDe(noLugar[2])[0]]], troca: true };
+  const comDano = leAcaoDoMonstro(acao).acerto.find(efeito => efeito.corrida && efeito.extra && cabe(efeito) && correuNoTurno(token, efeito.corrida));
+  const lido = comDano && /\(([^)]*)\) de dano (?:de )?([A-Za-zÀ-ú]+)/.exec(comDano.extra);
+  return { partes: lido ? [[lido[1].replace(/\s/g, ''), tiposDe(lido[2])[0]]] : [], troca: false };
+}
 /* para a rolagem de ataque (monatk_, mod/acoes) */
 function condicoesNoAtaque(acao, src) {
   if (!SESSAO || acao.contE) return {};
   const { acerto, salva, confere } = leAcaoDoMonstro(acao);
   const valem = acerto.filter(efeito => !efeito.corrida || correuNoTurno(MAPA.toks.get(src), efeito.corrida));
+  const corrida = danoDaCorrida(acao, src);
   const corridas = acerto
     .filter(efeito => efeito.corrida)
     .map(efeito => {
       const soma = efeito.extra ? 'some ' + efeito.extra : '';
-      if (valem.includes(efeito)) return soma && 'correu até o alvo: ' + soma + '.';
+      if (valem.includes(efeito)) return soma && !corrida.partes.length ? 'correu até o alvo: ' + soma + ' se o tamanho dele permitir.' : '';
       return 'se correu ' + String(efeito.corrida).replace('.', ',') + ' m até o alvo, ele fica Caído' + (soma && ' e ' + soma) + '.';
     })
     .filter(Boolean);
@@ -180,6 +194,7 @@ function condicoesNoAtaque(acao, src) {
   const molde = moldeDosEfeitos(valem, src);
   const daSalvaguarda = salva && moldeDosEfeitos(salva.efeitos, src);
   return {
+    ...(corrida.partes.length ? { somaCorrida: partes => (corrida.troca ? corrida.partes : [...partes, ...corrida.partes]) } : {}),
     ...(molde ? { cond: molde.cond, ef: molde, efn: acao.n } : {}),
     ...(daSalvaguarda ? { feridaNoAcerto: { at: salva.at, cd: salva.cd, nome: acao.n, cond: daSalvaguarda.cond, ef: daSalvaguarda, src } } : {}),
     ...(aviso.length ? { avisoNoAcerto: () => avisaOQueConferir(acao, aviso) } : {})

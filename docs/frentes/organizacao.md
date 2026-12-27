@@ -366,3 +366,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 25/12, noite: 90,7% depois do gestalt (054) e das classes de prestígio (217).
 - 26/12, noite: 91,3% depois do rework das montarias (código novo em mod/ficha/197 e mod/mesa/156).
 - 27/12, madrugada: 91,3% (igual) depois das armas empilhadas (10-nucleo/052).
+- 27/12: 91,3% (igual) depois do arremesso, das fotos dos amigos e das investidas.

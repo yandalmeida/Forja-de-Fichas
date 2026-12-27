@@ -576,6 +576,7 @@ async function gravaMovimento(token) {
   mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
   const r = await gravaColunasDoToken(token.id, { x: token.x, y: token.y, atualizado: new Date().toISOString() });
   if (r && r.error) avisaNaMesa('Não foi possível mover: ' + r.error.message);
+  levaEngolidos(token); // 162
 }
 /* até onde o token pode ser arrastado agora, em pixels (Infinity = sem limite) */
 function alcanceDoMovimento(token, ja = 0) {

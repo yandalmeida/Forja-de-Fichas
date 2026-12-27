@@ -197,7 +197,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     faz: ({ eu, contas }) =>
       pedeCondicoes([eu.id], [], 'Majestade Inquebrável', {
         ...porUmMinuto(eu),
-        nt: 'primeiro acerto do turno: o atacante faz CAR (CD ' + cdDaClasse(contas, 'car') + ') ou erra'
+        maj: cdDaClasse(contas, 'car')
       })
   },
   presfeerica: {

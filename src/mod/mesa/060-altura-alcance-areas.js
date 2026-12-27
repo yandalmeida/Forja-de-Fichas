@@ -559,7 +559,8 @@ function efeitoDetalhe(efeito) {
   if (efeito.sr) partes.push('sem reações');
   if (efeito.scura) partes.push('não recupera PV');
   if (efeito.due) partes.push('desvantagem para atacar outros' + (efeito.src ? ' que não ' + nomeVisto(MAPA.toks.get(efeito.src)) : ''));
-  if (efeito.san) partes.push('quem atacar faz SAB' + (efeito.san > 1 ? ' CD ' + efeito.san : ''));
+  if (efeito.san) partes.push('quem atacar faz ' + SIGLA_DO_ATRIBUTO[efeito.sanA || 'sab'] + (efeito.san > 1 ? ' CD ' + efeito.san : ''));
+  if (efeito.maj) partes.push('no primeiro acerto do turno, o atacante faz CAR CD ' + efeito.maj + ' ou erra');
   if (efeito.vp) partes.push('deslocamento ' + comSinal(+efeito.vp) + ' m');
   if (efeito.img) partes.push(efeito.img + (efeito.img > 1 ? ' duplicatas' : ' duplicata'));
   if (efeito.ret) partes.push('quem acertar de perto sofre ' + efeito.ret + (efeito.rtp ? ' de ' + efeito.rtp : ''));
@@ -614,6 +615,9 @@ function efeitoMonta(token, conds, de, molde) {
     'rtmp',
     'due',
     'san',
+    'sanA',
+    'sanN',
+    'maj',
     'dw',
     'cm',
     'vv',

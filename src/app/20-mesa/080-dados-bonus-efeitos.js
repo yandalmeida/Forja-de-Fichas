@@ -47,40 +47,38 @@ function alcanceDoMonstro(x) {
   return c ? { t: 'cac', n: numeroDoAlcance(c[1]), arr: r } : r ? { t: 'dist', r } : null;
 }
 const temTalento = (f, L) => !!f && (f.tl || []).some(x => L.includes(x.k));
+/* o atacante faz uma salvaguarda na hora, sem pedido na tela: { ok, tx } */
+function rolaSalvaguardaNaHora(token, atributo, cd) {
+  const { f: ficha } = infoDoToken(token);
+  const vantagem = vantagemNoTeste(token, 'sv', atributo);
+  const modo = juntaVantagem(vantagem);
+  const dados = modo ? [sorteiaFace(20), sorteiaFace(20)] : [sorteiaFace(20)];
+  const dado = modo > 0 ? Math.max(...dados) : Math.min(...dados);
+  const { mon, sv = {} } = token.dados || {};
+  const vazio = monstroVazio();
+  let bonus = +sv[atributo] || 0;
+  if (ficha) bonus = calcula(ficha).sv[atributo] + auraSalvaguardaBonus(token).v;
+  else if (mon) bonus = salvaguardaDoMonstro({ ...vazio, ...mon, at: { ...vazio.at, ...(mon.at || {}) } }, atributo);
+  bonus += vantagem.pen + rolaDadosExtras(vantagem.dd).v;
+  return { ok: dado + bonus >= cd, tx: 'd20[' + dado + '] ' + comSinal(bonus) + ' = ' + (dado + bonus) };
+}
+/* quem ataca alguém protegido faz uma salvaguarda antes: efeito.san = CD (Santuário, SAB); Majestade Inquebrável de 2014 traz também
+   sanA (o atributo) e sanN (o nome). Passou: não testa de novo contra ele neste turno */
 const santuarioJaTestado = new Set();
 function santuarioDeixaAtacar(src, go) {
   if (!SESSAO || !src || !iniciativaLigada() || !regraLigada('efx') || COMBATE.livre) return true;
   for (const id of MAPA.alvos) {
     const token = MAPA.toks.get(id),
-      e = token && efeitosDoToken(token).find(x => x.san);
-    if (!e || id === src.id) continue;
-    const chave = src.id + '|' + id + '|' + situacaoTurno() + '|' + e.id;
+      protecao = token && efeitosDoToken(token).find(x => x.san);
+    if (!protecao || id === src.id) continue;
+    const chave = src.id + '|' + id + '|' + situacaoTurno() + '|' + protecao.id;
     if (santuarioJaTestado.has(chave)) continue;
-    const info = infoDoToken(src),
-      cd = Math.max(1, +e.san || 13);
-    let resultado;
-    if (info.f) {
-      const contas = calcula(info.f),
-        AB = auraSalvaguardaBonus(src),
-        V = vantagemNoTeste(src, 'sv', 'sab'),
-        m = juntaVantagem(V),
-        a = sorteiaFace(20),
-        x = m ? sorteiaFace(20) : a,
-        n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-        b = contas.sv.sab + AB.v + V.pen + rolaDadosExtras(V.dd).v;
-      resultado = { ok: n + b >= cd, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b) };
-    } else {
-      const dados = src.dados || {},
-        mon = dados.mon ? { ...monstroVazio(), ...dados.mon, at: { ...monstroVazio().at, ...(dados.mon.at || {}) } } : null,
-        V = vantagemNoTeste(src, 'sv', 'sab'),
-        m = juntaVantagem(V),
-        a = sorteiaFace(20),
-        x = m ? sorteiaFace(20) : a,
-        n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-        b = (mon ? salvaguardaDoMonstro(mon, 'sab') : +(dados.sv || {}).sab || 0) + V.pen + rolaDadosExtras(V.dd).v;
-      resultado = { ok: n + b >= cd, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b) };
-    }
-    const tx = '🛡 Santuário protege ' + esc(nomeVisto(token)) + ': SAB CD ' + cd + ', ' + resultado.tx;
+    const cd = Math.max(1, +protecao.san || 13);
+    const atributo = ATRIBUTOS.includes(protecao.sanA) ? protecao.sanA : 'sab';
+    const nome = esc(protecao.sanN || 'Santuário'); // o efeito pode vir do aparelho de outra pessoa
+    const sigla = SIGLA_DO_ATRIBUTO[atributo];
+    const resultado = rolaSalvaguardaNaHora(src, atributo, cd);
+    const tx = '🛡 ' + nome + ' protege ' + esc(nomeVisto(token)) + ': ' + sigla + ' CD ' + cd + ', ' + resultado.tx;
     avisaNaMesa(tx + (resultado.ok ? '. Pode atacar.' : '. Precisa escolher outro alvo.'));
     if (resultado.ok) {
       santuarioJaTestado.add(chave);
@@ -89,10 +87,10 @@ function santuarioDeixaAtacar(src, go) {
     COMBATE.confGo = go;
     COMBATE.confSrc = src.id;
     abreJanela(
-      `<h3>🛡 Santuário</h3>` +
+      `<h3>🛡 ${nome}</h3>` +
         `<p>` +
         `<b>${esc(nomeVisto(token))}` +
-        `</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(resultado.tx)}, CD ${cd}).</p>` +
+        `</b> está sob ${nome} e ${esc(nomeVisto(src))} falhou na salvaguarda de ${sigla} (${esc(resultado.tx)}, CD ${cd}).</p>` +
         `<p class="mute" style="font-size:13px">Nada foi gasto. Escolha outro alvo ou perca o ataque.</p>` +
         `<div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button>` +
         `<button class="btn" data-a="fechamodal">Perder o ataque</button></div>`
@@ -100,6 +98,20 @@ function santuarioDeixaAtacar(src, go) {
     return false;
   }
   return true;
+}
+/* Majestade Inquebrável de 2024 (efeito.maj = CD): no primeiro acerto do turno, o atacante faz CAR ou o ataque erra.
+   Devolve o texto do erro, ou '' se o acerto vale (resultadoNoAlvo, 10-nucleo/092) */
+const majestadeJaTestada = new Set();
+function majestadeDesvia(token, src) {
+  const majestade = src && iniciativaLigada() && efeitosDoToken(token).find(x => x.maj);
+  if (!majestade || incapacitadoPor(token)) return '';
+  const chave = token.id + '|' + situacaoTurno() + '|' + majestade.id;
+  if (majestadeJaTestada.has(chave)) return '';
+  majestadeJaTestada.add(chave);
+  const cd = +majestade.maj || 10;
+  const resultado = rolaSalvaguardaNaHora(src, 'car', cd);
+  avisaNaMesa(`👑 Majestade Inquebrável: ${esc(nomeVisto(src))} faz CAR CD ${cd}, ${resultado.tx}. ${resultado.ok ? 'O ataque vale.' : 'O ataque erra.'}`);
+  return resultado.ok ? '' : '<b style="color:#a78bfa">👑 a Majestade fez errar</b>';
 }
 function confirmaAtaque(alc, src, go, opcoes = {}) {
   if (!opcoes.varios && !santuarioDeixaAtacar(src, go)) return false;

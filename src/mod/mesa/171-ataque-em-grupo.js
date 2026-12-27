@@ -57,6 +57,10 @@ async function golpeDoMonstro(token, i, alvo, aviso) {
   const monstro = monstroDoToken(token);
   const acao = monstro.ac[i];
   const expr = danoDoMonstro(monstro, acao);
+  const marcadosDoMestre = MAPA.alvos;
+  MAPA.alvos = new Set([alvo.id]); // o dano da corrida confere o tamanho do alvo
+  const noAtaque = condicoesNoAtaque(acao, token.id);
+  MAPA.alvos = marcadosDoMestre;
   pedeAcao('atk', gasto => gastaAcao(gasto, token), { src: token });
   marcaUsoDoMonstro(token, 'ac', i);
   const extra = {
@@ -66,8 +70,8 @@ async function golpeDoMonstro(token, i, alvo, aviso) {
     tipo: acao.td || '',
     crit: 20,
     ...continuoDoAtaque(acao, token.id),
-    ...condicoesNoAtaque(acao, token.id),
-    after: { label: 'Dano · ' + acao.n, expr: expr || '0', partes: expr ? monstroPartes(monstro, acao) : null }
+    ...noAtaque,
+    after: { label: 'Dano · ' + acao.n, ...(expr ? danoComCorrida(expr, monstroPartes(monstro, acao), noAtaque) : { expr: '0', partes: null }) }
   };
   if (extra.avisoNoAcerto) extra.avisoNoAcerto = aviso(extra.avisoNoAcerto);
   const marcadosAntes = MAPA.alvos;

@@ -268,6 +268,7 @@ Object.assign(act, {
       x = h[botao.dataset.g][+botao.dataset.i],
       dn = danoDoMonstro(h, x),
       tk_ = MAPA.atkTok && MAPA.toks.get(MAPA.atkTok);
+    const noAtaque = SESSAO ? condicoesNoAtaque(x, MAPA.atkTok) : {}; // mod/mesa/161
     if (tk_ || !h.nome) h.nome = tk_ ? infoDoToken(tk_).nome : 'Criatura';
     rolaD20(h.nome + ' · ' + x.n, ataqueDoMonstro(h, x), {
       ataque: true,
@@ -276,8 +277,8 @@ Object.assign(act, {
       tipo: x.td || '',
       crit: 20,
       ...continuoDoAtaque(x, MAPA.atkTok), // 50-oficina/085
-      ...(SESSAO ? condicoesNoAtaque(x, MAPA.atkTok) : {}), // mod/mesa/161
-      after: dn ? { label: 'Dano · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), expr: dn, partes: monstroPartes(h, x) } : null
+      ...noAtaque,
+      after: dn ? { label: 'Dano · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), ...danoComCorrida(dn, monstroPartes(h, x), noAtaque) } : null
     });
   },
   conta() {

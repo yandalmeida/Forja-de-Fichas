@@ -118,6 +118,7 @@ with sync_playwright() as p:
     E(G,"pedeCondicoes(['tG'],['agarrado'],'Mordida',{src:'%s',livre:1,esc:19})"%v);W(500)
     E(G,"(c=>pedeCondicoes(['tG'],c.cond,'Engolir',c.ef))(condicoesNaSalvaguarda(MAPA.toks.get('%s').dados.mon.bo.find(a=>a.n.startsWith('Engolir')),'%s'))"%(v,v));W(900)
     c=sorted(tok('tG')['d']['cond']);ok('engolido: cego e contido, e o agarrão acaba',c==['cego','contido'],c)
+    E(G,"(t=>{t.x=905;t.y=560;gravaMovimento(t)})(MAPA.toks.get('%s'))"%v);W(700);r=J(G,"['tG','%s'].map(i=>[MAPA.toks.get(i).x,MAPA.toks.get(i).y])"%v);ok('o engolido anda junto com o monstro',r[0]==r[1]==[905,560],r)
     hp=tok('tG')['d']['hp'];turno(v,'ini');ok('sofre ácido no começo do turno do verme',tok('tG')['d']['hp']<hp,tok('tG')['d']['hp'])
     E(G,"aplicaDanoDe('tG','%s',40,'Cortante','Espada')"%v);W(700);ok('o dano de dentro é contado',tok(v)['d'].get('engD',{}).get('v')==40,tok(v)['d'].get('engD'))
     E(G,"window.__s=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>{a.fill(0);return a}");turno(v,'fim');E(G,"crypto.getRandomValues=window.__s");c=tok('tG')['d'].get('cond');ok('passou de 30 e falhou em CON: solta o goblin, Caído',c==['caido'] and not efs('tG'),(c,efs('tG')))
