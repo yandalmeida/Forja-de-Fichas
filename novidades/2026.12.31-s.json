@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Magias sempre preparadas e itens que reagem",
+ "novo": [
+  "Talentos que dão magia à escolha (Tocado pelas Fadas, Iniciado em Magia, Conjurador Ritualista e outros) mostram quantas faltam e só as que servem, com uso grátis próprio.",
+  "Mago: escolha na aba Magias as magias da Maestria em Magia (saem à vontade) e das Magias Assinatura.",
+  "Cavaleiro da morte: a runa de Sangue, Gelo ou Profana põe as magias dela na ficha.",
+  "Emblema Guardião, Afiador de Mente e Bastão da Retribuição funcionam sozinhos: a mesa pergunta na hora certa."
+ ],
+ "melhor": [
+  "Magias sempre preparadas da classe, da subclasse e dos talentos entram sozinhas na ficha."
+ ],
+ "corrigido": [
+  "Magias sempre preparadas não gastam mais vaga no limite, também nas fichas que já existem.",
+  "Sentinela na Porta da Morte vale quando o crítico é em você, e o Anel da Evasão gasta a reação."
+ ]
+}
