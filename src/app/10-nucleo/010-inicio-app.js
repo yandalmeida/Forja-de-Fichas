@@ -144,6 +144,9 @@ const NOME_DOS_PACOTES = {
   pota: 'Princes of the Apocalypse',
   tftyp: 'Tales from the Yawning Portal',
   skt: "Storm King's Thunder",
+  wdmm: 'Waterdeep: Dungeon of the Mad Mage',
+  cotn: 'Critical Role: Call of the Netherdeep',
+  wdh: 'Waterdeep: Dragon Heist',
   as24: 'Livro das Fomes de Astarion',
   lw24: 'Lorwyn: Primeira Luz',
   pl24: 'Project Lamordia',
@@ -183,7 +186,7 @@ const PACOTES_2024 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'l
     'muk'
   ],
   /* aventuras oficiais: selo de oficial, mas sem botão de livro (não estão em NOMES_DE_PACOTES_OPCIONAIS) */
-  AVENTURAS_OFICIAIS = ['pota', 'tftyp', 'skt'],
+  AVENTURAS_OFICIAIS = ['pota', 'tftyp', 'skt', 'wdmm', 'cotn', 'wdh'],
   PACOTES_DE_TESTE = ['mi', 'uat', 'psa', 'psx', 'psk', 'psz', 'psi', 'psd'];
 const SELO = {
   of: ['Oficial', 'Publicado pela Wizards of the Coast'],

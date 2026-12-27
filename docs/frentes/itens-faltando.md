@@ -42,6 +42,10 @@ tipos de resistência, etapas da Fúria do Dragão). Só os nomes servem de refe
   Apocalypse (`ap_`, `pk:'pota'`), Tales from the Yawning Portal (`ty_`, `pk:'tftyp'`), Storm King's Thunder (`sk_`, `pk:'skt'`) e Witchlight
   (`wl_`, `pk:'wbw'`). Aventura nova ganha nome em `NOME_DOS_PACOTES` e entra em `AVENTURAS_OFICIAIS` (010-inicio-app): selo de oficial, sem
   botão de livro na ficha. Teste em `testes/itens_oficiais.py`.
+- **Bloco 8 — aventuras II: feito** (27/12, conta 1, no lote): 63 itens de Acquisitions Incorporated (`ai_`, `pk:'aci'`), Dungeon of the Mad Mage
+  (`mm_`, `wdmm`), Call of the Netherdeep (`cn_`, `cotn`) e Dragon Heist (`dh_`, `wdh`). Ficaram de fora "Mithral +1 Armor" e "Vicious +1 Weapon":
+  são combinações de itens que o site já tem (Armadura de Mitral, armadura +1, Arma Cruel). Bônus de salvaguarda de um atributo só fica em texto
+  (o `fx.sv` vale para todas).
 - **Nomes em inglês:** os 14 itens do Warcraft que estavam sem ele já têm. As 25 poções Buck-A-Batch (pacote `pm`) continuam sem: o nome exato
   depende do PDF original, que não está no Drive conectado.
 - Como continuar: novo bloco = novas chaves no mesmo arquivo (prefixo do livro: `xg_`, `tc_`, `fz_`...), nome em inglês no `en_magicos.json`,
