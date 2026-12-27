@@ -20,8 +20,8 @@ MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SUPABASE=
 
 # banco de mentira para as telas de amigos e perfil (sem rede)
 BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',frase:'Mestre de terça',sistemas:['dnd','cpr'],papel:'ambos',codigo:'FORJA-7K2QXM',msg_de:'amigos',criado:'2026-12-01'};
-  const perfis={u1:eu,u2:{user_id:'u2',nome:'Luana Prado',frase:'Netrunner nas horas vagas',sistemas:['cpr'],papel:'jogador',criado:'2026-12-10'}};
-  const lista=[{user_id:'u2',nome:'Luana Prado',estado:'aceito',eu_pedi:true,online:true,presenca:'online',visto:new Date().toISOString()},
+  const perfis={u1:eu,u2:{user_id:'u2',avatar:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',nome:'Luana Prado',frase:'Netrunner nas horas vagas',sistemas:['cpr'],papel:'jogador',criado:'2026-12-10'}};
+  const lista=[{user_id:'u2',nome:'Luana Prado',frase:'Netrunner nas horas vagas',estado:'aceito',eu_pedi:true,online:true,presenca:'online',visto:new Date().toISOString()},
     {user_id:'u3',nome:'Thiago',estado:'aceito',eu_pedi:false,online:false,presenca:'ausente',visto:new Date(Date.now()-7200000).toISOString()},
     {user_id:'u4',nome:'Bia Souza',estado:'pedido',eu_pedi:false,online:false},{user_id:'u5',nome:'Rafa',estado:'pedido',eu_pedi:true,online:false}];
   const tabelas={sugestoes:[{id:1,tipo:'bug',texto:'A lista de magias some',estado:'nova',criada:'2026-12-23',contexto:{versao:'2026.12.26-b',tela:'ficha'}}],
@@ -175,18 +175,35 @@ with sync_playwright() as p:
     ok('página principal sem erros', not g.erros, g.erros)
     g.close()
 
+    # a foto da conta vai para o perfil que os outros veem (perfis.avatar)
+    g = abre('#hub')
+    enviadas = "()=>__chamadas.filter(c=>c[0]==='update'&&'avatar' in c[2]).map(c=>c[2].avatar&&c[2].avatar.slice(0,10))"
+    g.evaluate("()=>{PERFIL.foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=='}")
+    g.evaluate(BANCO_FALSO)
+    g.wait_for_timeout(1200)
+    ok('minha foto vai para o perfil que os outros veem', g.evaluate(enviadas) == ['data:image'], g.evaluate(enviadas))
+    g.evaluate("()=>act.pffotorm({dataset:{}})")
+    g.wait_for_timeout(300)
+    ok('tirar a foto tira do perfil também', g.evaluate(enviadas) == ['data:image', None], g.evaluate(enviadas))
+    g.close()
+
     # amigos, perfil e medalhas (etapa 3)
     g = abre('#hub')
     g.evaluate(BANCO_FALSO)
     g.wait_for_timeout(1200)
     texto = g.inner_text('#v-hub')
     ok('amigos: lista os amigos e quem está online', 'Luana Prado' in texto and 'online agora' in texto and '1 online' in texto, texto[:300])
+    amiga = g.locator('#v-hub .hubAmigo', has_text='Luana Prado').first
+    ok('a foto da amiga aparece na lista', amiga.locator('.hubAv img').count() == 1)
+    ok('a frase da amiga aparece na lista', 'Netrunner nas horas vagas' in amiga.inner_text(), amiga.inner_text())
+    ok('amigo sem foto fica com as iniciais', g.locator('#v-hub .hubAmigo', has_text='Thiago').first.locator('.hubAv').inner_text() == 'T')
+    g.screenshot(path=os.path.join(RAIZ, 'testes', 'saida', 'hub_amigos.png'))
     ok('meu cartão: nome, frase e status', g.locator('#v-hub .meuCartao').count() == 1 and 'Mestre de terça' in g.inner_text('#v-hub .meuCartao'))
     ok('mundos no topo, antes das mesas', g.evaluate("()=>{const m=document.querySelector('#v-hub .hubMundosTopo'),g=document.querySelector('#v-hub .hubGrade');return !!m&&!!g&&!!(m.compareDocumentPosition(g)&4)}"))
     g.evaluate("()=>{PERFIL.foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';renderHub()}")
     g.wait_for_timeout(600)
     ok('minha foto aparece no meu cartão', g.locator('#v-hub .meuCartao .hubAv img').count() == 1)
-    g.evaluate("()=>{delete PERFIL.foto;renderHub()}")
+    g.evaluate("()=>{delete PERFIL.foto;delete PERFIL.semFoto;renderHub()}")
     g.wait_for_timeout(600)
     ok('amigo ausente aparece como ausente', 'ausente' in g.inner_text('#v-hub .meuCartao ~ .hubAmigos'))
     g.click('#bugBt')

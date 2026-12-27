@@ -76,3 +76,11 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 ## Revisão visual (conta 3, 2026.12.26-n)
 - A mesa em destaque vem antes dos mundos, com um só botão laranja, e o fundo tem uma luz na cor do sistema dela. Vale sobre o que está dito acima
   sobre ordem, três luzes e cartões da apresentação. Detalhes em `design.md`.
+
+## Foto e frase dos amigos (27/12/2026, conta 2)
+- A lista de amigos mostra a frase (`.hubFrase`) embaixo da presença; antes ela só aparecia ao abrir o perfil.
+- Foto: `perfis.avatar` (`banco/2026-12-27_foto-do-perfil.sql`, **espera o ok do dono para aplicar**), cópia da foto da conta (`PERFIL.foto`, 192 px).
+  `publicaMinhaFoto` (`10-nucleo/070`) manda ao trocar ou tirar; `PERFIL.semFoto` marca que a pessoa tirou de propósito.
+- `src/mod/hub/042-fotos-dos-perfis.js`: pede cada foto uma vez por visita (`meus_amigos()` roda a cada minuto e não a devolve, de propósito) e, se a do
+  banco for diferente da minha, manda a certa: quem já tinha foto a publica ao abrir o hub. Sem a coluna no banco, ficam as iniciais, sem erro.
+- `avatarHTML(pessoa)` já busca a foto sozinho: vale em amigos, perfil, mensagens, grupos e pedidos de mesa.

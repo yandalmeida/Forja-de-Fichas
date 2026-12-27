@@ -204,6 +204,15 @@ async function PFpuxa() {
   } catch (e) {}
 }
 const minhaFoto = () => (PERFIL.foto && imagemSegura(PERFIL.foto)) || '';
+/* a cópia que as outras contas veem (perfis.avatar). Sem foto, só apaga se a pessoa tirou mesmo (semFoto), não se ainda está carregando */
+async function publicaMinhaFoto() {
+  if (!SUPABASE || !usuarioLogado || (!PERFIL.foto && !PERFIL.semFoto)) return;
+  try {
+    await SUPABASE.from('perfis')
+      .update({ avatar: minhaFoto() || null })
+      .eq('user_id', usuarioLogado.id);
+  } catch (e) {} // sem internet: o hub compara e manda de novo na próxima visita (mod/hub/042)
+}
 function contaPinta() {
   const elemento = $('#contaBtn');
   if (!elemento) return;
@@ -387,7 +396,9 @@ document.addEventListener('change', async evento => {
       elemento.textContent = 'Preparando a foto…';
       let u = await imagemQuadrada(evento.target.files[0], 192);
       PERFIL.foto = u;
+      delete PERFIL.semFoto;
       guardaPerfil();
+      publicaMinhaFoto();
       desenhaConta();
     } catch (x) {
       elemento.textContent = (x && x.message) || 'Não foi possível abrir essa imagem.';

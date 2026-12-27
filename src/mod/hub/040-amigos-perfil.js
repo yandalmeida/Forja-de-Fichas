@@ -72,9 +72,9 @@ const iniciais = nome =>
 const corDoNome = nome => ['dnd', 'sw5e', 'cpr'][[...String(nome || '')].reduce((soma, c) => soma + c.charCodeAt(0), 0) % 3];
 
 /* presença: true/'online' = verde, 'ausente' = amarelo, o resto sem bolinha */
-function avatarHTML(pessoa, presenca, foto) {
+function avatarHTML(pessoa, presenca, foto = fotoDoPerfil(pessoa.user_id)) {
   const marca = presenca === true || presenca === 'online' ? ' data-on' : presenca === 'ausente' ? ' data-ausente' : '';
-  // foto: a da própria conta (a mesma do topo, minhaFoto); os outros aparecem com as iniciais
+  // foto: a da própria conta (minhaFoto) ou a do perfil da pessoa (042-fotos-dos-perfis.js); sem foto, as iniciais
   const dentro = foto ? `<img src="${esc(foto)}" alt="">` : esc(iniciais(pessoa.nome));
   return `<span class="hubAv${foto ? ' comFoto' : ''}" data-s="${corDoNome(pessoa.nome)}"${marca}>${dentro}</span>`;
 }
@@ -100,7 +100,7 @@ function meuCartaoHTML() {
   const sistemas = (perfil.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
   return (
     `<div class="meuCartao"><div class="meuTopo">` +
-    avatarHTML(perfil, status === 'invisivel' ? '' : status, minhaFoto()) +
+    avatarHTML(perfil, status === 'invisivel' ? '' : status) +
     `<div><b>${esc(perfil.nome)}</b><small>${esc(perfil.frase || PAPEL_TX[perfil.papel] || 'Sem frase ainda')}</small></div>` +
     `<button class="btn sm hubSec" data-a="perfilmeu">Configurar</button>` +
     `</div>${sistemas ? `<div class="hubTags">${sistemas}</div>` : ''}` +
@@ -169,6 +169,7 @@ async function carregaPerfil() {
 async function carregaAmigos(redesenha = true) {
   const [resposta] = await Promise.all([SUPABASE.rpc('meus_amigos'), carregaConversas(), carregaVitrine()]);
   amigos.lista = resposta.error ? [] : resposta.data || [];
+  buscaFotosDosPerfis(); // chegam depois e redesenham sozinhas
   if (!redesenha) return;
   escutaMensagens();
   if (view === 'hub' && !$('#modalroot .modal')) desenhaHub();
@@ -201,7 +202,7 @@ function amigosHTML() {
   const linha = (a, direita, sub) =>
     `<div class="hubAmigo">${avatarHTML(a, a.presenca || a.online)}` +
     `<button class="hubAmigoNome" data-a="perfilver" data-v="${a.user_id}"><b>${esc(a.nome)}</b>` +
-    `<small>${esc(sub)}</small></button>${direita}</div>`;
+    `<small>${esc(sub)}</small>${a.frase ? `<small class="hubFrase" title="${esc(a.frase)}">${esc(a.frase)}</small>` : ''}</button>${direita}</div>`;
   const pedidos = recebidos
     .map(a =>
       linha(
@@ -279,7 +280,8 @@ async function abrePerfil(userId) {
   const resposta = await SUPABASE.from('perfis').select('user_id,nome,foto,frase,sistemas,papel,msg_de,criado').eq('user_id', userId).maybeSingle();
   const pessoa = resposta.data;
   if (!pessoa) return avisoHub('Esse perfil não está disponível.');
-  const medalhas = (await SUPABASE.rpc('medalhas_de', { p_user: userId })).data || [];
+  const [{ data: medalhasDela }] = await Promise.all([SUPABASE.rpc('medalhas_de', { p_user: userId }), pedeFotos([userId])]);
+  const medalhas = medalhasDela || [];
   const amizade = (amigos.lista || []).find(a => a.user_id === userId);
   const sou = userId === usuarioLogado.id;
   // o código só sai para amigo aceito (codigo_do_amigo, banco/2026-12-23_codigo_do_amigo.sql); sem a função, o perfil abre sem ele
@@ -304,7 +306,7 @@ async function abrePerfil(userId) {
       `<button class="btn ghost" data-a="perfildenuncia" data-v="${userId}">Denunciar</button>`;
   abreJanela(
     `<div class="perfilTopo">` +
-      avatarHTML(pessoa, amizade && amizade.online, sou ? minhaFoto() : '') +
+      avatarHTML(pessoa, amizade && amizade.online) +
       `<div><h3>${esc(pessoa.nome)}</h3>` +
       `<p class="mute">${esc(PAPEL_TX[pessoa.papel] || '')}${pessoa.papel ? ' · ' : ''}na Forja desde ` +
       new Date(pessoa.criado).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) +
@@ -323,7 +325,7 @@ function editaPerfilHTML() {
   const perfil = amigos.perfil;
   const marca = s => ((perfil.sistemas || []).includes(s) ? ' checked' : '');
   return (
-    `<h3>Meu perfil</h3><label for="pf-nome">Nome</label><input id="pf-nome" maxlength="40" value="${esc(perfil.nome)}">` +
+    `<h3>Meu perfil</h3><p class="mute" style="margin:0 0 8px">Nome, foto e frase aparecem para quem tem conta na Forja. A foto é a da sua Conta.</p><label for="pf-nome">Nome</label><input id="pf-nome" maxlength="40" value="${esc(perfil.nome)}">` +
     `<label for="pf-frase">Uma frase sobre você</label>` +
     `<input id="pf-frase" maxlength="160" value="${esc(perfil.frase || '')}" placeholder="Ex.: Mestre de terror nas sextas.">` +
     `<p class="mute" style="margin:12px 0 4px">Sistemas que você joga</p><div class="row" style="gap:12px;flex-wrap:wrap">` +

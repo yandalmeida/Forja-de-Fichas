@@ -392,3 +392,8 @@ label.grupoAmigo .hubAv{display:grid;place-items:center;line-height:1}
 .medalhaPainel{max-height:46vh;overflow:auto;padding:2px}
 .hubBt[aria-busy=true],#contaBtn[aria-busy=true],.hubPorta[aria-busy=true]{opacity:.7;cursor:progress}
 @media (max-width:420px){.meuStatus{flex-wrap:nowrap}.meuStatus button{flex:1 1 auto;justify-content:center;gap:6px;padding:6px 8px;white-space:nowrap}.meuMedalhas{gap:8px;padding:8px 10px}}
+
+/* a frase do amigo, embaixo do "online agora" */
+.hubAmigoNome{overflow:hidden}
+.hubAmigoNome small{display:block}
+.hubAmigoNome .hubFrase{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic;opacity:.85}

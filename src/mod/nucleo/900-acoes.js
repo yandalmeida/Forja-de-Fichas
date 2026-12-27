@@ -430,7 +430,9 @@ Object.assign(act, {
   },
   pffotorm() {
     delete PERFIL.foto;
+    PERFIL.semFoto = true;
     guardaPerfil();
+    publicaMinhaFoto();
     desenhaConta();
   },
   lgmodo(b) {
