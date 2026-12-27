@@ -27,7 +27,10 @@ tipos de resistência, etapas da Fúria do Dragão). Só os nomes servem de refe
   fragmentos de feiticeiro, tatuagens, artefatos e itens comuns de Xanathar.
 - **Bloco 3 — Fizban e Book of Many Things: feito** (27/12, conta 1): 105 itens (chaves `fz_` e `bm_`): as quatro etapas dos itens de dragão
   (foco, ornamento, vaso), cinturões, Mangual de Tiamat, Lança do Dragão; cartas do Baralho de Muitas Mais Coisas (com poderes e salvaguardas),
-  baralhos, armas e armaduras novas. Próximo: livros de cenário (Wildemount, Eberron, Ravnica, Theros, Strixhaven).
+  baralhos, armas e armaduras novas. 
+- **Bloco 4 — livros de cenário: feito** (27/12, conta 1): 132 itens (chaves `eg_` Wildemount, `gr_` Ravnica, `eb_` Eberron e Forge of the
+  Artificer `ef_`, `th_` Theros, `sx_` Strixhaven): selos de guilda (com a magia), runas-chave (invocam a criatura quando ela existe no bestiário),
+  armas vestígio de Wildemount, armas dos deuses de Theros, cartilhas de Strixhaven. Próximo: livros de parceiros (Arcana Unleashed, Warcraft, ICC, Chains of Asmodeus) e Bigby.
 - **Nomes em inglês:** os 14 itens do Warcraft que estavam sem ele já têm. As 25 poções Buck-A-Batch (pacote `pm`) continuam sem: o nome exato
   depende do PDF original, que não está no Drive conectado.
 - Como continuar: novo bloco = novas chaves no mesmo arquivo (prefixo do livro: `xg_`, `tc_`, `fz_`...), nome em inglês no `en_magicos.json`,
