@@ -1,0 +1,1 @@
+- 26/12 21:30 · conta 1 · Montarias: personalizar no editor de criatura, acrescentar qualquer criatura, itens na montaria (barda, sela, ferraduras, alforjes), token no mapa com PV ligado à ficha.

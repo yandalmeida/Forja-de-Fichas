@@ -889,7 +889,7 @@ function abaCombateHTML(ficha, contas) {
     `</select></div></div>` +
     `<p class="mute dica" style="font-size:13px;margin:8px 0 0">Armaduras e escudos são adicionados e editados no` +
     ` Inventário.</p>${extrasDaCaHTML(ficha)}${avisoArmadura(ficha, contas)}</div>${treinoHTML(ficha, contas)}\n  ` +
-    `</div>\n  <div class="card atq"><h3>Ataques</h3>${danosExtrasHTML(ficha, contas)}` +
+    `</div>\n  <div class="grid"><div class="card atq"><h3>Ataques</h3>${danosExtrasHTML(ficha, contas)}` +
     (ficha.armas.some(x => x.ativa !== false)
       ? ficha.armas.map((arma, i) => linhaDoAtaqueHTML(ficha, contas, arma, i)).join('')
       : '<p class="mute">Nenhuma arma ativa.</p>') +
@@ -898,8 +898,8 @@ function abaCombateHTML(ficha, contas) {
     `<span class="mute dica" style="font-size:13px;flex:1;min-width:160px">Adicione armas e escolha quais ficam ativas no` +
     ` Inventário.</span><button class="btn sm ghost" data-a="atrtest">⚙ Atributos</button>` +
     `<button class="btn sm" data-a="tab" data-v="inv">Ir ao Inventário</button></div></div>` +
-    montariaHTML(ficha) + // o corcel do paladino (40-ficha/194)
-    `</div>`;
+    montariaHTML(ficha) + // as montarias, na mesma coluna dos ataques (40-ficha/194)
+    `</div></div>`;
   return html;
 }
 function ferramentasHTML(ficha, contas) {

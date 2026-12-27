@@ -796,6 +796,7 @@ function desenhaMapaTokens() {
   confereOcultos(); // quem os jogadores sentiriam (226)
   desenhaPainelDoToken();
   montariaVigia();
+  montariaDevolvePv(); // o dano da montaria volta para a ficha (156)
   acompanhaChegada();
   agendaAparencias();
 }

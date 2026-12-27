@@ -485,6 +485,12 @@ function conjuracaoReage(...a) {
 function corcelCria(...a) {
   return mesaChama('corcelCria', a);
 }
+function montariaNoMapa(...a) {
+  return mesaChama('montariaNoMapa', a); // mod/mesa/156
+}
+function montariaMandaPvAoToken(...a) {
+  return mesaChama('montariaMandaPvAoToken', a);
+}
 function cruzaMuro(...a) {
   return mesaChama('cruzaMuro', a);
 }

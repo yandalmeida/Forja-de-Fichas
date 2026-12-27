@@ -368,9 +368,9 @@ async function corcelCria(ficha, nivel, tipo) {
   if (!SESSAO || !eu || MAPA.v2 === false || mesaEhCyberpunk(SESSAO) || !$('#mapa')) return;
   nivel = Math.max(2, +nivel || 2);
   const v14 = ficha.sis === '2014',
-    ca = v14 ? 11 : 10 + nivel,
-    pv = v14 ? 19 : 5 + 10 * nivel,
     celula = tamanhoDaCelula();
+  let ca = v14 ? 11 : 10 + nivel,
+    pv = v14 ? 19 : 5 + 10 * nivel;
   if (!v14 && !TIPOS_DE_CORCEL[tipo]) {
     setTimeout(() => abreJanela(corcelTipoHTML(ficha, nivel)), 80);
     return;
@@ -399,12 +399,21 @@ async function corcelCria(ficha, nivel, tipo) {
   }
   // a ficha completa do corcel (mod/ficha/197): quem clica no token vê CA, atributos, Investida e a ação bônus do tipo
   if (typeof corcelMonstro === 'function') ex.mon = corcelMonstro(ficha, nivel, tipo);
+  // personalizado ou com barda e ferraduras (mod/ficha/197): a ficha pronta manda na CA, nos PV e no deslocamento
+  const pronta =
+    typeof fichaDaMontariaPronta === 'function' ? fichaDaMontariaPronta({ ...ficha, corcelLv: nivel, corcelTipo: tipo || ficha.corcelTipo }, 'corcel') : null;
+  if (pronta) {
+    ex.mon = pronta;
+    ca = +pronta.ca || ca;
+    if (((ficha.estabulo || {}).corcel || {}).mon) pv = pvDoMonstro(pronta);
+    Object.assign(ex, deslocamentosDaMontaria(pronta.desl)); // mod/mesa/156
+  }
   mudaFicha(g => {
     g.corcelLv = nivel; // o cartão Montaria da ficha mostra o corcel do círculo usado
     if (g.montarias) delete g.montarias.corcel; // chamado de novo, o corcel volta inteiro
   });
   const nome = 'Corcel ' + (v14 ? '' : TIPOS_DE_CORCEL[tipo][0] + ' ') + 'de ' + (ficha.nome || 'Paladino'),
-    dd = { hp: pv, max: pv, ca, pub: true, corcelDe: ficha.id, desl: 18, ...ex },
+    dd = { hp: pv, max: pv, ca, pub: true, corcelDe: ficha.id, montDe: { f: ficha.id, m: 'corcel' }, desl: 18, ...ex },
     x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((1 + (+eu.tam || 1)) / 2) * celula)),
     y = eu.y;
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.corcelDe === ficha.id && podeMexerNoToken(t));

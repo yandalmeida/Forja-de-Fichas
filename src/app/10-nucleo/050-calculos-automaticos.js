@@ -328,7 +328,7 @@ function fontesFx(ficha) {
   const o = [];
   (ficha.itens || []).forEach(x => {
     const e = efeitosDoItem(x);
-    if (e && x.eq && !(pedeSintonia(x) && !x.sint)) o.push([x.n, e]);
+    if (e && x.eq && !(pedeSintonia(x) && !x.sint) && !(typeof itemNaMontaria === 'function' && itemNaMontaria(ficha, x))) o.push([x.n, e]);
   });
   (ficha.armas || []).forEach(a => {
     if (a.fx && a.ativa !== false && itemFunciona(a)) o.push([a.nome, a.fx]);
@@ -531,6 +531,7 @@ function itemLinhaHTML(ficha, item, i) {
     grupoSelecionadoHTML(ficha, item.grupo, `data-igrp="${i}"`, item.n) +
     (typeof botaoDoTipoDeResistenciaHTML === 'function' ? botaoDoTipoDeResistenciaHTML(item, i) : '') + // 40-ficha/197
     botaoDoExplosivoHTML(ficha, item, i) + // SW5e (40-ficha/223)
+    (typeof botaoDaMontariaNoItemHTML === 'function' ? botaoDaMontariaNoItemHTML(ficha, item, i) : '') + // 40-ficha/194
     (typeof botaoDoPergaminhoHTML === 'function' ? botaoDoPergaminhoHTML(item, i) : '') + // 40-ficha/220
     (fxI || poderesDoItem(item).length || itemDefesa(item)
       ? `<button class="chip ${item.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${item.eq ? 'Equipado' : 'Guardado'}</button>`

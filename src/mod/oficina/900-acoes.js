@@ -193,6 +193,8 @@ Object.assign(act, {
         return err('Dados de vida inválidos: ' + criacao.pvD);
       }
     }
+    // criatura de uma montaria (mod/ficha/197): a cópia vai para a ficha, não para as criações
+    if (criacao.paraMontaria && typeof guardaMontariaPersonalizada === 'function') return guardaMontariaPersonalizada(criacao);
     for (const r of criacao.rs || []) {
       if (r.roll) {
         try {

@@ -356,7 +356,10 @@ function desenhaEditorDeCriacao() {
       ` value="${esc(criacao[k] ?? '')}` +
       `"${o.n ? ' type="number" inputmode="numeric"' : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}></div>`;
   const tog = (k, v, lab, on) => `<button class="chip ${on ? 'on' : ''}" data-a="hbtog" data-k="${k}"${v !== null ? ` data-v="${v}"` : ''}>${lab}</button>`;
-  let html = `<h3>${CRIACOES[criacao.id] ? 'Editar' : 'Criar'} ${TIPOS[criacao.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
+  const titulo = criacao.paraMontaria
+    ? '♞ ' + (criacao.paraMontaria.nova ? 'Nova montaria' : 'Personalizar montaria')
+    : `${CRIACOES[criacao.id] ? 'Editar' : 'Criar'} ${TIPOS[criacao.tipo][0].toLowerCase()}`;
+  let html = `<h3>${titulo}</h3>${inp('nome', 'Nome')}`;
   if (criacao.tipo === 'sub') {
     html += subclasseEditorHTML(sw, criacao);
   } else if (criacao.tipo === 'esp') {

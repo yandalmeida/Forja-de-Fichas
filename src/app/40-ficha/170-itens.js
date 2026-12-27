@@ -64,7 +64,8 @@ const pesoDaArma = arma =>
 const combatePeso = f =>
   (f.armas || []).reduce((s, a) => s + pesoDaArma(a), 0) +
   (f.defesa ? f.defesa.reduce((s, x) => s + (+x.kg || 0), 0) : (PESO_DA_ARMADURA[f.armadura] || 0) + (f.escudo ? 3 : 0));
-const pesoDoInventario = f => f.itens.reduce((s, x) => s + (+x.kg || 0) * (+x.q || 1), 0) + combatePeso(f);
+/* o que vai na montaria não pesa para o personagem (40-ficha/194) */
+const pesoDoInventario = f => f.itens.reduce((s, x) => s + (itemNaMontaria(f, x) ? 0 : (+x.kg || 0) * (+x.q || 1)), 0) + combatePeso(f);
 
 /* ---------- Rede ----------
    Não causa dano. 2014: ataque à distância (1,5/4,5 m); se acertar, uma criatura Grande ou menor fica contida.

@@ -392,3 +392,16 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   loja (`MONTARIAS_DA_LOJA`: item → criatura do SRD, como `srd_cavalo_guerra` → `srd_warhorse`). Cada linha tem PV (o dano fica em
   `ficha.montarias[id].dano`), Dano/Cura, a ação bônus do corcel (`ficha.montarias.corcel.uso`) e "Ver a ficha" (`abreFichaDaMontaria`,
   mod/ficha/197). O descanso longo apaga `ficha.montarias`; chamar o corcel de novo zera o dano dele.
+
+- Rework das montarias (26/12, conta 1): tudo na própria ficha, sem mudança no banco.
+  - `ficha.estabulo[id] = { mon, nome, extra, fonte }`: `mon` é a ficha de criatura personalizada (ou a da montaria acrescentada, com `extra`).
+    `ficha.montarias[id]` continua só com dano e uso (o descanso longo zera). `item.mont = id`: o item vai na montaria.
+  - Contas e cartão (40-ficha/194): `montariasDaFicha`, `montariaComItens` (barda pela tabela `BARDAS`: leve +DES, média +DES até 2, pesada fixa,
+    vale a maior entre ela e a CA natural; `fx.ca`/`fx.desl` de item mágico; Ferraduras da Velocidade +9 m; carga FOR × 7,5 kg × tamanho),
+    `itemNaMontaria` (tira o item do peso e das contas do personagem: `pesoDoInventario`, `fontesFx`), `botaoDaMontariaNoItemHTML` (inventário).
+  - Botões (mod/ficha/197): `fichaDaMontariaPronta` (personalização + itens), `personalizaMontaria` (abre o editor de criatura da Oficina com
+    `criacaoAberta.paraMontaria`; o Salvar chama `guardaMontariaPersonalizada`), `escolheMontariaNova` (bestiário, Oficina ou do zero),
+    `itensDaMontariaHTML`, `tiraMontaria`, `voltaMontariaAoOriginal`.
+  - Mapa (mod/mesa/156): `montariaNoMapa` põe o token ao lado do seu, com `dados.montDe = {f, m}`; `montariaDevolvePv` (dano no mapa → cartão)
+    e `montariaMandaPvAoToken` (cartão → token). O corcel continua em `corcelCria`, que agora lê a ficha pronta.
+  - O cartão aparece sempre no D&D (com "+ Montaria"); no SW5e só com montaria. Teste: `testes/montarias_rework.py`.

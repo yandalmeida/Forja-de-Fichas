@@ -1088,5 +1088,47 @@ Object.assign(act, {
       ficha.corcelTipo = tipo;
     });
     abreJanela(corcelFichaHTML(fichaAberta()));
+  },
+  /* rework das montarias (40-ficha/194, mod/ficha/197): acrescentar, personalizar, itens e token no mapa */
+  montnova() {
+    escolheMontariaNova();
+  },
+  montadd(botao) {
+    acrescentaMontaria(botao);
+  },
+  montaddnova() {
+    const ficha = fichaAberta();
+    if (ficha) personalizaMontaria(ficha, 'mx_' + uid(), true);
+  },
+  montperso(botao) {
+    const ficha = fichaAberta();
+    if (ficha) personalizaMontaria(ficha, botao.dataset.m);
+  },
+  montoriginal(botao) {
+    voltaMontariaAoOriginal(botao.dataset.m);
+  },
+  monttira(botao) {
+    tiraMontaria(botao.dataset.m);
+  },
+  montitens(botao) {
+    const ficha = fichaAberta();
+    if (ficha) abreJanela(itensDaMontariaHTML(ficha, botao.dataset.m));
+  },
+  montitem(botao) {
+    if (botao.dataset.fecha) {
+      fechaJanela();
+      return mudaFicha(ficha => {
+        const item = (ficha.itens || [])[+botao.dataset.v];
+        if (item) item.mont = botao.dataset.m;
+      });
+    }
+    poeItemNaMontaria(+botao.dataset.v, botao.dataset.m);
+  },
+  itmont(botao) {
+    itemParaMontaria(+botao.dataset.v);
+  },
+  async montmapa(botao) {
+    const ficha = fichaAberta();
+    if (ficha) montariaNoMapa(ficha, botao.dataset.m); // mod/mesa/156
   }
 });
