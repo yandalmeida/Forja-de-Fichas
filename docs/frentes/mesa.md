@@ -156,3 +156,18 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   Nomes antigos nas docs: `030-invisibilidade-enxerga` vira o arquivo do assunto correspondente acima.
 - `120-guardar-som-mestre.js`: `luzMask` reaproveita as duas telas (`telaDaLuz`) em vez de criar canvas a cada cálculo.
 - Não mexido por ora (precisa de cuidado): `040-nevoa-fog-war.js` (ainda mistura névoa, gravação dos tokens e iniciativa), `110-notas-mapa.js`, `010-sessao.js`.
+
+## Imagem do token fora da linha (27/12/2026, conta 4): em preparação, aguarda o ok do banco
+- **Problema:** a foto do token (até 200 mil letras) vive em `sessao_tokens.img` e `img2`. Cada movimento ou troca de PV manda a linha inteira, com a foto,
+  para todos (`postgres_changes`, `020-mapa-sessao.js` ~173-189).
+- **Plano:** `sessao_fotos` (uma linha por token, mesma regra de acesso da linha do token). Passo 1 em `banco/2026-12-27_fotos-dos-tokens.sql` (cria e copia);
+  passo 2 em `banco/2026-12-28_fotos-tira-da-linha.sql` (esvazia a coluna na linha, só depois do app novo).
+- **Pontos do app que mudam junto** (o app grava a foto em `sessao_tokens` em todos eles):
+  - `140-criar-salvar.js` (criar token: `img`, `img2`);
+  - `106-copiar-tokens.js` (copiar: `img2`, `img`);
+  - `110-notas-mapa.js` (importar mapa: insert com `img`/`img2`, ~342 e ~349);
+  - `app/60-acoes/030-novidades.js` (insert, ~216);
+  - `040-nevoa-fog-war.js` (`trocaImagemDoToken` ~193-199 e a segunda imagem ~305);
+  - leitura: `020-mapa-sessao.js` (busca de imagens que faltam, ~537) passa a ler `sessao_fotos`, com volta à coluna antiga se a tabela não existir.
+- **Ordem:** 1) ok do dono; 2) aplicar o passo 1; 3) publicar o app novo; 4) aplicar o passo 2 com a conferência (tem que dar 0).
+- Nada disso foi publicado ainda. Branch: `claude/mesa-imagem`.
