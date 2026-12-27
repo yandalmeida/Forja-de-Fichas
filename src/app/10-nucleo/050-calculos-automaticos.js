@@ -343,6 +343,7 @@ function usaPoder(id, esp) {
       } else if (poder.ef === 'mesa') {
         // efeito no seu token da mesa (Botas da Velocidade, Capa do Deslocamento): poder.m no formato dos efeitos (vel, ac, n...)
         if (token) pedeCondicoes([token.id], poder.cond || [], nome, { src: token.id, q: 'ini', anc: 'src', ...(poder.m || {}) });
+        if (token && poder.area && window.criaAreaDoPoder) window.criaAreaDoPoder(token, poder); // Cajado dos Insetos (mod/mesa/227)
         det = poder.txt || (token ? 'efeito no seu token' : 'use na mesa para o efeito valer');
       } else if (poder.ef === 'sv') {
         salvaguardaDoItem(poder, nome, token, O.x); // mod/ficha/214

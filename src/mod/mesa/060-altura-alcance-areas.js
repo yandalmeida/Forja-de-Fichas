@@ -48,7 +48,7 @@ function alturaFora(A_, token) {
 }
 /* ---- escuridão e névoa: quem enxerga quem ---- */
 const VISAO_NO_TEXTO = /(?:percep[çc][ãa]o [àa]s cegas|vis[ãa]o verdadeira)\s*(\d+(?:[.,]\d+)?)/gi;
-const MAGIAS_QUE_TAPAM = /^(muralha de areia|escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora|chuva [áa]cida)/i;
+const MAGIAS_QUE_TAPAM = /^(nuvem de insetos|muralha de areia|escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora|chuva [áa]cida)/i;
 function visaoEspecie(t) {
   const m = infoDoToken(t).mon,
     v = visaoDoInvisivel(t);

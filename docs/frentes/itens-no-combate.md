@@ -71,3 +71,10 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
   Nunca abaixo de zero; o gasto acompanha o total; quem não conjura também pode ganhar espaços. Janela em `mod/ficha/162`. Teste `espacos_ajustados.py`.
 - Magia guardada à vista: o botão do item mostra "Conjurar a magia guardada: <magia>" (`nomeDoPoder`, 10-nucleo/050), na ficha, nos recursos e
   no filtro de ações da mesa; "Trocar magia" escolhe outra sem conjurar nem gastar carga (`act.ipmagtroca`/`ipmaggrava`, mod/ficha/227).
+
+## Itens que só gastavam o uso (27/12, conta 1, claude/itens-reacoes)
+- Lâmina da Sorte: `reage:'refaz'` → `itemQueRefaz` (40-ficha/214) entra em `salvaguardaOpcoes` (20-mesa/130): rola de novo a salvaguarda, 1× por dia, sem reação.
+  O "Desejo guardado" conjura a magia Desejo (`ef:'magia'`, nv 9).
+- Cajado do Enxame de Insetos: `poder.area = { r, n, rodadas }` com `ef:'mesa'` põe uma zona sem gatilho no mapa (`criaAreaDoPoder`, mod/mesa/227);
+  "nuvem de insetos" entrou em `MAGIAS_QUE_TAPAM`, então ninguém enxerga através dela. Teste `itens_que_reagem.py`.
+- Escaravelho da Proteção já tinha sido feito pela conta 3 (RESGATES_QUE_FALTAVAM, 40-ficha/232).
