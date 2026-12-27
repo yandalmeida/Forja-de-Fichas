@@ -232,8 +232,9 @@ const ACOES_DOS_LIVROS = [
   {
     id: 'fontesangue',
     n: 'Fonte de Sangue',
-    dica: 'Ação: sofre 1d6 e recupera 1 ponto de feitiçaria',
-    quando: f => ehDoLivro(f, 'feiticeiro', 'na_sangue', 14)
+    dica: 'Ação: sofre de 1d6 a 5d6 e recupera 1 ponto de feitiçaria por dado',
+    quando: f => ehDoLivro(f, 'feiticeiro', 'na_sangue', 14),
+    recurso: 'Fonte de Sangue'
   },
   /* mais espécies */
   {
@@ -382,7 +383,7 @@ const danoDoElemento = ficha => (ELEMENTOS_DA_FURIA[ficha.elemFuria] || ['', '']
 /* Despertar do Elemento (3º, resistência) e Apogeu Elemental (14º, imunidade); chamada por defesasDaFicha (20-mesa/120) */
 function defesasDosLivros(ficha) {
   const tipo = danoDoElemento(ficha);
-  if (!tipo || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return defesasDosPatronos(ficha); // 40-ficha/232
+  if (!tipo || !ehDoLivro(ficha, 'barbaro', 'na_elemental', 3)) return [...defesasDosPatronos(ficha), ...defesasDasOrigens(ficha)]; // 40-ficha/232 e 235
   const imune = nivelNaClasse(ficha, 'barbaro') >= 14;
   return [{ k: 'livro.elem', n: imune ? 'Apogeu Elemental' : 'Despertar do Elemento', tp: imune ? 'imu' : 'res', t: [tipo] }];
 }
@@ -404,6 +405,7 @@ function armasDosLivros(ficha) {
   if (ehDoLivro(ficha, 'barbaro', 'scag_batalha', 3)) armas.push(ataque('Espinhos da armadura (ação bônus, em fúria)', '1d4', 'perfurante'));
   armas.push(...armasDoUrso(ficha).map(arma => ataque(...arma))); // 40-ficha/230
   if (temPedraEncantada(ficha)) armas.push({ ...ataque('Pedra Encantada (9/27 m)', '1d10', 'concussão mágico'), props: ['leve', 'arremesso'] }); // 40-ficha/233
+  if (daOrigem('aberrante', 1)(ficha)) armas.push({ ...ataque('Tentáculo (ação bônus)', '1d4', 'concussão'), flag: 'f' }); // 40-ficha/235
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', de2014 ? '1d4' : '1d6', 'cortante'));
   if (ehDaEspecie(ficha, 'aarakocra')) armas.push(ataque('Garras', de2014 ? '1d4' : '1d6', 'cortante'));
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', de2014 ? 'perfurante' : 'cortante'));

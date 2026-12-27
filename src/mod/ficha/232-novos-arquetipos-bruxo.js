@@ -30,9 +30,10 @@ function comandaMortoVivo({ eu, contas }) {
 }
 /* Rigor Mortis (10º): cai, mas já estável (quedaDosLivros, mod/ficha/208) */
 function quedaDosPatronos(ficha) {
-  if (!doPatrono('morte', 10)(ficha)) return null;
+  const nome = doPatrono('morte', 10)(ficha) ? 'Rigor Mortis' : mutacaoSobrevivente(ficha) ? 'Mutação Sobrevivente' : '';
+  if (!nome) return null;
   ficha.morte = { s: 3, f: 0 };
-  return { hp: 0, tx: 'Rigor Mortis: caiu, mas está estável' };
+  return { hp: 0, tx: nome + ': caiu, mas está estável' };
 }
 
 /* ---- O Espírito Heroico ---- */
@@ -43,11 +44,12 @@ function marcaParaRetaliar(atacante) {
 }
 
 /* ---- a próxima magia troca de elemento (Conjuração Elemental e Manipulação de Energia) ----
-   COMBATE.conversao = { tipo, extra, soAtaque, turno, magia }: vale para uma magia só, neste turno; nos outros raios dela, sem o dado extra */
+   COMBATE.conversao = { tipo, extra, soAtaque, soTruque, turno, magia }: vale para uma magia só, neste turno; nos outros raios dela, sem o dado extra */
 const ENERGIAS_DO_TITA = ['ácido', 'elétrico', 'energia', 'fogo', 'frio', 'radiante', 'trovejante'];
 function armaConversao(eu, conversao, nome) {
   COMBATE.conversao = { ...conversao, turno: idDoTurnoAtual(eu) };
-  avisaNaMesa('✨ ' + nome + ': a próxima magia de dano deste turno causa ' + conversao.tipo + ', com +' + conversao.extra + '.');
+  const muda = [conversao.tipo && 'causa ' + conversao.tipo, conversao.extra && 'ganha +' + conversao.extra].filter(Boolean).join(' e ');
+  avisaNaMesa('✨ ' + nome + ': ' + (conversao.soTruque ? 'o próximo truque' : 'a próxima magia') + ' de dano deste turno ' + muda + '.');
 }
 /* chamada por conjuraMagia (mod/ficha/161) com a magia já com o tipo escolhido */
 function magiaConvertida(magia, doLivro) {
@@ -61,8 +63,9 @@ function magiaConvertida(magia, doLivro) {
     return doLivro;
   }
   if (conversao.soAtaque && (doLivro.kind !== 'ATQ' || !tipos.some(tipo => ENERGIAS_DO_TITA.includes(tipo)))) return doLivro;
+  if (conversao.soTruque && +doLivro.nv > 0) return doLivro;
   conversao.magia = magia.nome;
-  return { ...doLivro, tipo: conversao.tipo, dadoExtra: outroRaio ? '' : '+' + conversao.extra };
+  return { ...doLivro, tipo: conversao.tipo || doLivro.tipo, dadoExtra: outroRaio || !conversao.extra ? '' : '+' + conversao.extra };
 }
 
 /* ---- O Titã Caído ---- */
@@ -102,7 +105,9 @@ function acertoDosPatronos(pendente, ficha, eu) {
   const [alvo] = pendente.alvos || [];
   const ataque = (pendente.atq || {})[alvo];
   const deMagia = /;[^!]*s/.test(String(pendente.tipo || ''));
-  if (!ataque || ataque.c === false || deMagia || !ehPseudoTita(ficha) || !MAPA.toks.has(alvo)) return;
+  if (!ataque || deMagia || !MAPA.toks.has(alvo)) return;
+  laminaVampirica(ficha, eu, alvo); // 235
+  if (ataque.c === false || !ehPseudoTita(ficha)) return;
   setTimeout(
     () => pedeSalvaguarda({ alvos: [alvo], at: 'con', cd: 15, nome: PSEUDO_TITA, cond: ['atordoado'], src: eu.id, ef: ateMeuProximoTurno(eu, true) }),
     600

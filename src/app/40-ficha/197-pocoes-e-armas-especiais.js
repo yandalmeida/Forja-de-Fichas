@@ -203,6 +203,9 @@ const itemVestido = (ficha, chave) =>
 function criticoViraNormal(token) {
   if (token && efeitosDoToken(token).some(efeito => efeito.semcrit)) return true; // Corpo de Adamante (mod/ficha/233)
   const ficha = token && infoDoToken(token).f;
-  return !!ficha && (corpoFungico(ficha) || itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')));
+  return (
+    !!ficha &&
+    (corpoFungico(ficha) || mutacaoSobrevivente(ficha) || itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')))
+  );
 }
 /* exported furiaDoDragaoNo20, tipoDoSopro, TIPOS_DE_SOPRO, armaEspecialNoAcerto, criticoViraNormal, botaoDoTipoDeResistenciaHTML, itemVestido, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */

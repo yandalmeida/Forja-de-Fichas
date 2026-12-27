@@ -747,20 +747,6 @@ const PASSOS_DOS_LIVROS = {
     impede: ({ eu }) => (umInimigoPerto(eu, 1.5) ? '' : 'marque (🎯) quem você está agarrando.'),
     faz: situacao => fereUm(situacao, '2d8' + comSinal(situacao.contas.m.for), 'concussão', 'Abraço Esmagador')
   },
-  fontesangue: {
-    eco: 'ac',
-    impede: ({ ficha, contas }) => (pontosDeFeiticaria(ficha, contas) ? '' : 'nenhum ponto de feitiçaria gasto.'),
-    faz({ ficha, contas }) {
-      const recurso = pontosDeFeiticaria(ficha, contas);
-      const rolagem = rolaExpressao('1d6');
-      mudaFicha(f => {
-        f.res[recurso.id] -= 1;
-        // o sangue é seu: não passa por resistências
-        f.pv.atual = Math.max(0, (+f.pv.atual || 0) - rolagem.total);
-      });
-      mostraRolagem({ label: 'Fonte de Sangue', total: '−' + rolagem.total, det: 'PV · recuperou 1 ponto de feitiçaria', mudo: true });
-    }
-  },
   /* mais espécies */
   presente: {
     eco: 'bo',

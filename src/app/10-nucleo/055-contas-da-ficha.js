@@ -447,7 +447,7 @@ function criticoNaConta(ficha) {
       if (+classe.n >= nivel && !caracteristicaSem(ficha, classe.c, /crítico/i, nivel)) crit = Math.min(crit, valor);
     });
   });
-  return crit;
+  return typeof criticoDaLaminaEncantada === 'function' ? Math.min(crit, criticoDaLaminaEncantada(ficha)) : crit; // 40-ficha/235
 }
 
 /* tipo de conjurador de uma classe, com o que a subclasse muda (Cavaleiro Arcano, Trapaceiro Arcano...); tipo vazio = não conjura */

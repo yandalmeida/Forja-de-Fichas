@@ -110,6 +110,7 @@ function defesasIgnoradas(ficha, origem = {}) {
       ignoradas.add(n);
       ignoradas.add('^' + n);
     });
+  if (origem.mag && elementoQuePenetra(ficha)) ignoradas.add(elementoQuePenetra(ficha)); // 40-ficha/235
   // Adepto de Poderes (SW5e): os tipos escolhidos ignoram resistência, e 1 no dado vale 2
   if (origem.mag && ehSw(ficha) && swGrupoVale(ficha, 'sw_d_adepto'))
     ((ficha.esc || {}).sw_d_adepto || []).forEach(k => {

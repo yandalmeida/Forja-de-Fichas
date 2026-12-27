@@ -136,6 +136,39 @@ for (const arquivo of [...arquivosJs(path.join(__dirname, '../src/app')), ...arq
   for (const nome of new Set(nomes)) donosDasAcoes.set(nome, [...(donosDasAcoes.get(nome) || []), path.relative(path.join(__dirname, '..'), arquivo)]);
 }
 for (const [nome, donos] of donosDasAcoes) if (donos.length > 1 && !PROVISORIAS.has(nome)) erros.push(`a ação act.${nome} existe em ${donos.join(' e ')}: dê outro nome a uma delas`);
+/* Botões das características (ACOES_DOS_LIVROS) e o que eles fazem (PASSOS_DOS_LIVROS) também dividem um objeto só: com o mesmo id em dois livros,
+   um botão passa a fazer o do outro. Foi assim que a Dádiva Elemental do feiticeiro (Novos Arquétipos) quase trocou a do Tasha. */
+const donosDosBotoes = { ACOES_DOS_LIVROS: new Map(), PASSOS_DOS_LIVROS: new Map() };
+const anotaDono = (lista, nome, arquivo) => donosDosBotoes[lista].set(nome, [...(donosDosBotoes[lista].get(nome) || []), path.relative(path.join(__dirname, '..'), arquivo)]);
+const semNulos = lista => (lista || []).filter(Boolean);
+function anotaBotoes(valor, arquivo) {
+  for (const botao of semNulos(valor && valor.elements)) {
+    const id = semNulos(botao.properties).find(p => p.key && p.key.name === 'id');
+    if (id) anotaDono('ACOES_DOS_LIVROS', id.value.value, arquivo);
+  }
+}
+function anotaPassos(valor, arquivo) {
+  for (const p of semNulos(valor && valor.properties)) if (p.key) anotaDono('PASSOS_DOS_LIVROS', p.key.name || p.key.value, arquivo);
+}
+for (const arquivo of [...arquivosJs(path.join(__dirname, '../src/app')), ...arquivosJs(path.join(__dirname, '../src/mod'))]) {
+  const texto = fs.readFileSync(arquivo, 'utf8');
+  if (!/ACOES_DOS_LIVROS|PASSOS_DOS_LIVROS/.test(texto)) continue;
+  for (const parte of arvore(texto).body) {
+    for (const d of parte.declarations || []) {
+      if (d.id.name === 'ACOES_DOS_LIVROS') anotaBotoes(d.init, arquivo);
+      if (d.id.name === 'PASSOS_DOS_LIVROS') anotaPassos(d.init, arquivo);
+    }
+    const chamada = parte.expression;
+    if (!chamada || chamada.type !== 'CallExpression' || !chamada.callee.property) continue;
+    const [primeiro, ...resto] = chamada.arguments;
+    if (chamada.callee.property.name === 'push' && chamada.callee.object.name === 'ACOES_DOS_LIVROS') anotaBotoes({ elements: chamada.arguments }, arquivo);
+    if (chamada.callee.property.name === 'assign' && primeiro && primeiro.name === 'PASSOS_DOS_LIVROS') resto.forEach(r => anotaPassos(r, arquivo));
+  }
+}
+for (const [lista, donos] of Object.entries(donosDosBotoes)) {
+  if (donos.size < 300) erros.push(`${lista}: só achei ${donos.size} nomes; a leitura deste teste quebrou`);
+  for (const [nome, onde] of donos) if (onde.length > 1) erros.push(`${lista}: "${nome}" existe em ${onde.join(' e ')}: dê outro id a um deles`);
+}
 erros.forEach(e => console.log('FALHA ' + e));
 console.log(erros.length ? `${erros.length} problema(s)` : 'módulos em pedaços ok');
 process.exit(erros.length ? 1 : 0);

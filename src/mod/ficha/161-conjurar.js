@@ -421,6 +421,7 @@ function conjuraMagia(i, modo, nivel) {
   const nv = +magia.nv;
   const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d: doLivro, deNovo };
   if (!pagaMagia(conj)) return;
+  conj.lv = circuloComSangue(conj); // Magia do Sangue (mod/ficha/235)
   if (!deNovo) setTimeout(() => marcaAoConjurar(conj, usoGratis), 900); // evoluções das marcas do dragão (mod/ficha/230)
   if (!deNovo) setTimeout(() => ashlaAoConjurar(fichaAberta(), magia, conj.lv), 720); // Ashla, SW5e (mod/ficha/225)
   if (!COMBATE.semConj && SESSAO && !deNovo) conjuracaoReage(tokenDaFichaAberta());

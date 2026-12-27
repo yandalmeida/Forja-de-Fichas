@@ -517,3 +517,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   Tocado por Mythal (tabela de d20), Fúria Orc, Sorte Farta, Dádiva do Bebedor de Almas e Dádiva do Terror, Pedra Ioun da Absorção, Tiros Magistrais, e as de subclasses de fãs.
   Ornamentos Escamados, Escudo de Ruídio e Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
 - Espada da Resposta: o dano que ignora resistência e imunidade ainda é ajustado à mão. Teste: `testes/reacoes_que_faltavam.py`.
+- **E do feiticeiro:** `ficha.laminaEnc` (benefício da Lâmina Encantada, vale enquanto houver concentração), `circuloComSangue` (a próxima magia conta como de círculo
+  maior), `dadosMg` (área com dado por círculo), `elementoQuePenetra` e `mutacaoSobrevivente`. `testes/modulos.js` acusa dois botões com o mesmo id.

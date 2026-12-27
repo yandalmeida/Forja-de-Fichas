@@ -656,6 +656,7 @@ function efeitoMonta(token, conds, de, molde) {
     'vul',
     'vx',
     'sr',
+    'dadosMg', // dados da Magia da Espada (40-ficha/235)
     'vmg', // vantagem em salvaguardas contra magia
     'semcrit', // críticos contra ele viram acertos comuns
     'hxt', // tipo do dano de hx

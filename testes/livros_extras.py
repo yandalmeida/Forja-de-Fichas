@@ -313,7 +313,7 @@ with sync_playwright() as p:
     ficha(um('feiticeiro', 14, 'na14_sangue')); r = J("recursosDaFicha(fichaAberta(),calcula(fichaAberta())).filter(r=>/feiti/i.test(r.n)).map(r=>r.id)")
     a = E(P, "fichaAberta().pv.atual"); usa('fontesangue')
     ok('Fonte de Sangue: sem ponto gasto, não faz nada', E(P, "fichaAberta().pv.atual") == a)
-    E(P, "mudaFicha(f=>{f.res['%s']=2})" % r[0]); usa('fontesangue')
+    E(P, "mudaFicha(f=>{f.res['%s']=2})" % r[0]); E(P, "usaAcaoDoLivro('fontesangue',0,'1')"); W(700)
     ok('Fonte de Sangue: 1d6 de dano e 1 ponto de volta', 1 <= a - E(P, "fichaAberta().pv.atual") <= 6 and E(P, "fichaAberta().res['%s']" % r[0]) == 1)
     ficha(um('guerreiro', 5, 'campeao'), 'hobgoblin', '2024'); usa('presente', ['tG'])
     ok('Presente Feérico: ajuda a até 9 m, só no próximo ataque', (ef('tG', 'Presente Feérico') or {}).get('uma') == 1)
