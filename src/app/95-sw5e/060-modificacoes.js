@@ -88,8 +88,8 @@ Object.assign(act, {
   swmodpoe(botao) {
     const { t: onde, v, k: chave } = botao.dataset;
     mudaFicha(ficha => {
-      const peca = swPeca(ficha, onde, +v);
-      if (!peca || !swGastaDaMochila(ficha, chave)) return;
+      if (!swPeca(ficha, onde, +v) || !swGastaDaMochila(ficha, chave)) return;
+      const peca = onde === 'w' ? separaUmaArma(ficha, +v) : swPeca(ficha, onde, +v); // numa pilha, só uma ganha a modificação
       peca.mods = [...(peca.mods || []), chave];
       if (onde === 'w') swAplicaNaArma(peca);
     });

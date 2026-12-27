@@ -1363,7 +1363,12 @@ function daEquipamentoInicial(d, ficha) {
       ficha.escudo = !!kit.esc;
       ficha.armas = kit.armas.map(wpOf).filter(Boolean);
       kit.it.forEach(x => adicionaItem(ficha, x));
-      kit.ex.forEach(([n, q, kg]) => ficha.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 }));
+      kit.ex.forEach(([n, q, kg]) => {
+        // "Azagaia (extra)": soma na azagaia que já está nas armas
+        const pilha = ficha.armas.find(arma => arma.nome + ' (extra)' === n);
+        if (pilha) pilha.q = quantasArmas(pilha) + q;
+        else ficha.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 });
+      });
       ficha.moedas.po += kit.po;
     } else if (modo === 'ouro') {
       ficha.armadura = 'nenhuma';
@@ -1383,7 +1388,8 @@ function daEquipamentoInicial(d, ficha) {
     else {
       (doAntecedente.armas || []).forEach(arma => {
         const w2 = wpOf(arma);
-        if (w2 && !ficha.armas.some(a => a.nome === arma)) ficha.armas.push(w2);
+        if (w2)
+          ficha.armas.push(w2); // repetida, junta na pilha (10-nucleo/052)
         else itC(arma + ' (extra)', 1, PESO_DA_ARMA[arma] || 0);
       });
       (doAntecedente.it || []).forEach(x => {

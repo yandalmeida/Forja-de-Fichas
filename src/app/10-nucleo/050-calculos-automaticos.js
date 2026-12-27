@@ -12,6 +12,7 @@ function atualizaDefesas(ficha) {
     if (a.ativa === undefined) a.ativa = true;
     if (ehSw(ficha)) swReconheceArma(a);
   });
+  juntaArmasIguais(ficha); // 052
   if (ficha.defesa) {
     defesaItens(ficha);
     return;
@@ -593,7 +594,7 @@ function atualizaGruposDoInventario(ficha) {
 function entradasDoInventario(ficha) {
   const e = [];
   (ficha.defesa || []).forEach((x, i) => e.push({ k: 'd', i, t: x.t === 'armadura' ? 'armadura' : 'escudo', o: x, kg: +x.kg || 0 }));
-  (ficha.armas || []).forEach((x, i) => e.push({ k: 'w', i, t: 'arma', o: x, kg: pesoDaArma(x) }));
+  (ficha.armas || []).forEach((x, i) => e.push({ k: 'w', i, t: 'arma', o: x, kg: pesoDaPilha(x) }));
   (ficha.itens || []).forEach((x, i) => e.push({ k: 'i', i, t: AUTO2T[grupoAuto(x)] || 'outro', o: x, kg: (+x.kg || 0) * (+x.q || 1) }));
   return e;
 }
@@ -832,9 +833,10 @@ function defesaLinhaHTML(ficha, defesa, i) {
 }
 function armaduraLinhaHTML(ficha, arma, i, c) {
   const on = arma.ativa !== false,
-    ataque = contaDoAtaque(ficha, arma, c);
+    ataque = contaDoAtaque(ficha, arma, c),
+    quantas = quantasArmas(arma);
   return (
-    `<div class="rs"><div><b>${esc(arma.nome)}</b>` +
+    `<div class="rs"><div><b>${esc(nomeDaPilha(arma))}</b>` +
     nomeEmInglesNoInventario(typeof nomeEmIngles === 'function' ? nomeEmIngles('arma', arma.base || arma.nome) : '', arma.nome) +
     `<small>` +
     [
@@ -843,7 +845,7 @@ function armaduraLinhaHTML(ficha, arma, i, c) {
       ataque.crit < 20 && margemDaArma(arma) ? `crítico com ${textoDoCritico(ataque.crit)}` : '',
       textoDosEfeitos(arma.fx),
       arma.sintReq && !arma.sint ? '⚠ sintonize para valer o bônus' : '',
-      kgTxt(pesoDaArma(arma))
+      kgTxt(pesoDaPilha(arma)) + (quantas > 1 ? ` (${kgTxt(pesoDaArma(arma))} cada)` : '')
     ]
       .filter(Boolean)
       .map(esc)
@@ -856,8 +858,9 @@ function armaduraLinhaHTML(ficha, arma, i, c) {
     (arma.sintReq
       ? `<button class="chip ${arma.sint ? 'on' : ''}" data-a="eqsint" data-t="w" data-v="${i}">${arma.sint ? 'Sintonizado' : 'Sintonizar'}</button>`
       : '') +
+    quantidadeDaArmaHTML(arma, i) +
     `<button class="x" data-a="armedit" data-v="${i}" aria-label="Editar ${esc(arma.nome)}" title="Editar">✎</button>` +
-    `<button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(arma.nome)}">×</button>` +
+    `<button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(nomeDaPilha(arma))}">×</button>` +
     `</div>${poderLinhas(ficha, arma)}${itemDescricao(arma.obs)}</div>`
   );
 }
@@ -1227,6 +1230,8 @@ function equipamentoArma(arma, modo, i) {
     props: arma.props ? arma.props.slice() : propriedadesDaArma(base),
     pm: arma.profMan === true ? '1' : arma.profMan === false || ((arma.profMan === undefined || arma.profMan === '') && arma.prof === false) ? '0' : '',
     sint: !!arma.sintReq,
+    quantas: modo === 'edit' ? quantasArmas(arma) : 1,
+    quais: 'todas',
     kg: modo === 'edit' ? pesoDaArma(arma) : (arma.kg ?? 1),
     r: (modo === 'hb' ? arma.r : arma.obs) || '',
     pw: clone(arma.pw || []),
@@ -1348,6 +1353,19 @@ function detalhesDoEquipamentoHTML(item, arma, hb, segs) {
 /* modelo, dano, alcance, bônus mágico e propriedades */
 function camposDaArmaHTML(arma, segs, nome) {
   return (
+    (arma.quantas > 1
+      ? `<section class="ies"><div class="ie2">` +
+        segs(
+          'quais',
+          [
+            ['todas', `Todas as ${arma.quantas}`],
+            ['uma', 'Só uma', 'Ela sai da pilha']
+          ],
+          arma.quais,
+          'O que você quer mudar?'
+        ) +
+        `</div></section>`
+      : '') +
     `<section class="ies"><div><label for="ie-base">Arma modelo</label>` +
     `<select id="ie-base" data-ie="base">${armaOpcoes(arma.base)}</select>` +
     `<p class="mute" id="ie-bi" style="font-size:14px;line-height:1.5;margin:8px 0 0">` +

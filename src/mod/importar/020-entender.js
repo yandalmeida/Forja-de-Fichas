@@ -460,7 +460,7 @@ function leItemDaFolha(resumo, ap, addW, moLinha, nome, quantos) {
         j = resumo.armas.find(z => z.nome === x.nome) || resumo.armas.find(z => z.base === x.base && z.bonus === x.bonus);
       if (!j) addW(x);
       const y = j || x;
-      if (N > 1 && !/Quantidade:/.test(y.obs || '')) y.obs = [y.obs, 'Quantidade: ' + N].filter(Boolean).join(' · ');
+      y.q = Math.max(quantasArmas(y), N);
       return;
     }
   }
@@ -787,7 +787,7 @@ function listasDaConferencia(O) {
       'armas',
       'Armas',
       O.armas,
-      x => x.nome + ' · ' + x.dado + ' ' + x.tipo + (x.base && !tiraAcentos(x.nome).includes(tiraAcentos(x.base)) ? ' · usa ' + x.base : '')
+      x => nomeDaPilha(x) + ' · ' + x.dado + ' ' + x.tipo + (x.base && !tiraAcentos(x.nome).includes(tiraAcentos(x.base)) ? ' · usa ' + x.base : '')
     ],
     ['magias', 'Magias', O.magias, x => x.n + (x.nv ? ' · ' + x.nv + 'º' : ' · truque') + (x.x ? ' · fora do catálogo' : x.o ? ' (no PDF: ' + x.o + ')' : '')],
     ['tal', 'Talentos', O.tal, k => TALENTOS_E_ITENS.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],

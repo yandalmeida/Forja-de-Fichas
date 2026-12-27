@@ -48,3 +48,13 @@ classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vi
   disputas (`disputaComInspiracao`: agarrar, derrubar e empurrar em 2014, soltar-se, esconder) e ataque contra um alvo (`janelaDoErro`, inclusive com 1 natural).
 - Só o mestre sabe a CD (atributo, perícia, ferramenta, salvaguarda e iniciativa roladas na ficha, ataque sem alvo): botão "Falhou? Usar Inspiração" no resultado (`rolagem.insp`; a rolagem da ficha passa `daFicha`).
 - "Não oferecer" nas reações da ficha desliga tudo. Fora: ataque contra vários alvos de uma vez. Teste: `testes/inspiracao.py`.
+
+## Armas iguais numa linha só (27/12/2026, conta 2)
+- `arma.q` = quantas (sem `q` = uma). `juntaArmasIguais` (`10-nucleo/052`) é chamada por `atualizaDefesas`, que toda conta da ficha atravessa: loja, Inventário,
+  importação e fichas antigas juntam sozinhas. Só junta o que é igual em tudo (`retratoDaArma`); arma com sintonia, efeito (`fx`), habilidade (`pw`), carga,
+  modificação ou posta por característica (`MARCAS_DE_ARMA_AUTOMATICA`) fica separada. **Marca nova de arma automática entra nessa lista.**
+- **Quem muda uma arma só** chama antes `separaUmaArma(ficha, indice)`: a separada fica no mesmo índice. Já usam: editor ("Só uma"), Bênção da Forja, veneno e
+  modificações do SW5e. Se ela voltar a ser igual, volta para a pilha.
+- Na tela: `nomeDaPilha` ("Azagaia ×10"), `pesoDaPilha`, `quantidadeDaArmaHTML` (− e +). Kit inicial: "Azagaia (extra)" soma na pilha.
+- Não feito: descontar a arma arremessada na mesa e recolher depois da luta.
+- Teste: `testes/armas_empilhadas.py`.

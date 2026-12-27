@@ -87,7 +87,7 @@ export function fichaPdfValores(f, c) {
   (f.armas || []).slice(0, FP_ARMAS.length).forEach((w, i) => {
     const [nome, ataque, dano] = FP_ARMAS[i];
     const a = contaDoAtaque(f, w, c);
-    V[nome] = w.nome || '';
+    V[nome] = (w.nome || '') + (quantasArmas(w) > 1 ? ` (${quantasArmas(w)})` : '');
     V[ataque] = comSinal(a.hit);
     V[dano] = a.dmg;
   });

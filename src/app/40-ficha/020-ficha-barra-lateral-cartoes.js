@@ -761,7 +761,7 @@ function linhaDoAtaqueHTML(ficha, contas, arma, i) {
     extras = extrasDoAtaque(ficha, contas, arma, ataque);
   return (
     `<div class="wp">` +
-    `<div><b>${esc(arma.nome)}</b><small>${esc(arma.dado)} ${esc(arma.tipo || '')} · ${SIGLA_DO_ATRIBUTO[ataque.a]}` +
+    `<div><b>${esc(nomeDaPilha(arma))}</b><small>${esc(arma.dado)} ${esc(arma.tipo || '')} · ${SIGLA_DO_ATRIBUTO[ataque.a]}` +
     (ataque.pr ? '' : ' · <b style="color:var(--acc)">sem proficiência</b>') +
     (arma.flag === 'f' ? ' · acuidade' : arma.flag === 'r' ? ' · à distância' : '') +
     ((arma.props || []).length ? ' · ' + arma.props.map(p => (PROPRIEDADES_DA_ARMA.find(y => y[0] === p) || [0, p])[1].toLowerCase()).join(', ') : '') +

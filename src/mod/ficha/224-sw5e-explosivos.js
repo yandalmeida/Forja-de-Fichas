@@ -215,7 +215,7 @@ function passaVeneno(indice, naArma, conta) {
     if (gasto) gastaAcao(gasto, eu);
     const item = fichaAberta().itens[indice];
     const dose = { n: item.n, cd: conta.cd, expr: conta.dano.expr, tipo: conta.dano.tipo, resta: conta.mestre ? 2 : 1, ...(conta.mestre ? { mestre: 1 } : {}) };
-    mudaFicha(ficha => (ficha.armas[naArma].veneno = dose));
+    mudaFicha(ficha => (separaUmaArma(ficha, naArma).veneno = dose)); // a dose dá para uma arma só
     gastaExplosivo(indice, 1);
     mostraAviso('☠ ' + dose.n + ' em ' + fichaAberta().armas[naArma].nome + ': vale para ' + (dose.resta > 1 ? 'os próximos 2 acertos.' : 'o próximo acerto.'));
   };

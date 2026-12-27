@@ -277,7 +277,7 @@ function bencaoDaForja(escolha) {
   gastaRecurso(recurso.id);
   mudaFicha(f => {
     if (escolha === 'ca') f.caX = [...(f.caX || []), { n: 'Bênção da Forja', v: 1, on: true, bforja: 1 }];
-    const arma = escolha !== 'ca' && (f.armas || [])[+escolha];
+    const arma = escolha !== 'ca' && separaUmaArma(f, +escolha); // só uma da pilha recebe a bênção
     if (arma) {
       arma.bonus = (+arma.bonus || 0) + 1;
       arma.bforja = 1;

@@ -93,7 +93,7 @@ function ataqueNoPainelHTML(ficha, contas, arma, indice, alvos) {
   const aviso = alvos.length === 1 ? foraDoAlcance(alvos[0], arma) : '';
   return (
     `<button class="atkb${mirando ? ' on' : ''}" data-a="atkmapa" data-v="${indice}" aria-pressed="${mirando}" title="Atacar com ${esc(arma.nome)}">` +
-    `<b>${esc(arma.nome)}</b><span>${esc(acerto)}</span><small>${esc(dano)} ${esc(arma.tipo || '')}` +
+    `<b>${esc(nomeDaPilha(arma))}</b><span>${esc(acerto)}</span><small>${esc(dano)} ${esc(arma.tipo || '')}` +
     (aviso ? `<em>${esc(aviso)}</em>` : '') +
     `</small></button>`
   );

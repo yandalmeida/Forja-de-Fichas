@@ -314,13 +314,13 @@ Object.assign(act, {
       fim();
       mudaFicha(f => {
         if (old) {
-          const a = f.armas[wi];
+          const a = item.quais === 'uma' ? separaUmaArma(f, wi) : f.armas[wi];
           Object.assign(a, o);
           if (!a.sintReq) a.sint = false;
         } else f.armas.push({ ...o, ativa: true, sint: false });
       });
       const ficha = fichaAberta(),
-        k = old ? wi : ficha.armas.length - 1,
+        k = old ? Math.min(wi, ficha.armas.length - 1) : ficha.armas.findLastIndex(arma => arma.nome === o.nome),
         w = ficha.armas[k];
       if (w && usaMunicao(w) && w.mun === undefined) abreJanela(municaoJanelaHTML(ficha, k));
       return;
@@ -527,6 +527,13 @@ Object.assign(act, {
     mudaFicha(f => {
       const a = f.armas[+b.dataset.v];
       if (a) a.ativa = a.ativa === false;
+    });
+  },
+  /* − e + da pilha de armas iguais (10-nucleo/052) */
+  armaquantas(b) {
+    mudaFicha(f => {
+      const arma = f.armas[+b.dataset.v];
+      if (arma) arma.q = Math.min(999, Math.max(1, quantasArmas(arma) + +b.dataset.d));
     });
   },
   armedit(b) {

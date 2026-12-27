@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Armas iguais numa linha só",
+ "novo": [
+  "Armas iguais agora ficam juntas no inventário: 10 azagaias viram uma linha só, com quantidade e botões de mais e menos",
+  "Ao editar uma arma que você tem várias, dá para mudar todas ou só uma"
+ ],
+ "melhor": [
+  "Fichas que já tinham armas repetidas juntam tudo sozinhas, e quem começa com azagaias ou adagas extras já as recebe na mesma pilha"
+ ]
+}
