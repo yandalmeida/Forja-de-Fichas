@@ -13,6 +13,7 @@ function atualizaDefesas(ficha) {
     if (ehSw(ficha)) swReconheceArma(a);
   });
   juntaArmasIguais(ficha); // 052
+  if (typeof itensPegamDoCatalogo === 'function') itensPegamDoCatalogo(ficha); // poderes e cargas novos do catálogo (40-ficha/229)
   if (ficha.defesa) {
     defesaItens(ficha);
     return;
@@ -129,12 +130,15 @@ function poderesDosItens(ficha) {
     add = (x, nome, usa, tx, rq, arr) =>
       arr.forEach(p => o.push({ p, x, nome, on: usa && !(rq && !x.sint), falta: !usa ? tx : rq && !x.sint ? 'sintonize' : '' }));
   (ficha.itens || []).forEach(x => add(x, x.n, !!x.eq, 'equipe', pedeSintonia(x), poderesDoItem(x)));
-  // arma mágica do catálogo (mk): usa as habilidades do catálogo se não tiver as próprias
-  const daArma = x => x.pw || (TALENTOS_E_ITENS.I[x.mk] || {}).pw || [];
+  // arma mágica do catálogo (mk): usa as habilidades do catálogo se não tiver as próprias. Com cargas, a linha do inventário do mesmo
+  // item (k = mk) já mostra os botões e guarda as cargas: a arma não repete
+  const temLinha = x => !!x.mk && (ficha.itens || []).some(item => item.k === x.mk);
+  const doCatalogoSemLinha = x => (temLinha(x) ? [] : (TALENTOS_E_ITENS.I[x.mk] || {}).pw || []);
+  const daArma = x => x.pw || doCatalogoSemLinha(x);
   (ficha.armas || []).forEach(x => add(x, x.nome, x.ativa !== false, 'ative', !!x.sintReq, daArma(x)));
   const U = defesasEmUso(ficha);
   // escudo do catálogo (Escudo de Repulsão): o editor grava uma lista vazia, que não apaga as habilidades dele
-  const daDefesa = x => ((x.pw || []).length ? x.pw : (TALENTOS_E_ITENS.I[x.mk] || {}).pw || []);
+  const daDefesa = x => ((x.pw || []).length ? x.pw : doCatalogoSemLinha(x));
   (ficha.defesa || []).forEach(x => add(x, x.n, U.includes(x), 'vista ou empunhe', !!x.sintReq, daDefesa(x)));
   return o;
 }

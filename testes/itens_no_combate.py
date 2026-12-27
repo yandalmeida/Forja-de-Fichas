@@ -84,6 +84,23 @@ with sync_playwright() as p:
     x = json.loads(E("JSON.stringify([condicaoImunidadeFicha(fichaAberta()),fontesFx(fichaAberta()).map(([n,e])=>e.skv||null).filter(Boolean)])"))
     ok('Amuleto da Aparência dá imunidade a amedrontado e envenenado', 'amedrontado' in x[0] and 'envenenado' in x[0], x[0])
     ok('Elmo Atento dá vantagem em Percepção', {'perc': 1} in x[1], x[1])
+    # fichas de antes: o item copiado antes de o catálogo ganhar poderes e cargas pega o que falta (40-ficha/229)
+    x = json.loads(E("""JSON.stringify((()=>{const f=fichaAberta();
+      f.itens=[{k:'m_ic_berloque',n:'Berloque',q:1,eq:true,sint:true,max:0,cg:0},
+               {k:'m_au_bastao_flor',n:'Bastão',q:1,eq:true,sint:true,max:0,cg:0,pw:[{id:'velho',n:'Druidismo',ac:'ac',ef:'magia',mg:{nv:0}}]}];
+      f.armas=[{base:'Espada longa',nome:'Lâmina de Cristal',mk:'m_fz_lamina_cristal',dado:'1d8',tipo:'cortante',ativa:true,sint:true,sintReq:true,props:[]},
+               {base:'Bordão',nome:'Cajado do Viajante',mk:'m_gr_cajado_viajante',dado:'1d6',tipo:'concussão',ativa:true,sint:true,sintReq:true,props:[]}];
+      atualizaDefesas(f);const flor=f.itens[1];const antes=flor.pw.map(p=>p.n);
+      flor.pw=flor.pw.filter(p=>p.n!=='Crescimento de Plantas');atualizaDefesas(f);
+      const nomes=poderesDosItens(f).map(o=>o.p.n);
+      return [f.itens[0].max,f.itens[0].cg,antes,flor.pw.map(p=>p.n),f.itens.map(i=>i.k),nomes.filter(n=>n==='Luz do Dia').length,nomes.filter(n=>n==='Passo Nebuloso').length,
+        (f.itens.find(i=>i.k==='m_fz_lamina_cristal')||{}).cg]})())"""))
+    ok('ficha antiga: o item ganha as cargas do catálogo', x[0] == 9 and x[1] == 9, x[:2])
+    ok('ficha antiga: o item ganha os poderes novos sem repetir o que já tinha', x[2].count('Druidismo') == 1 and 'Crescimento de Plantas' in x[2] and 'Flor que cura' in x[2], x[2])
+    ok('o poder que o jogador apagou não volta', 'Crescimento de Plantas' not in x[3], x[3])
+    ok('arma antiga com cargas no catálogo ganha a linha que guarda as cargas', 'm_fz_lamina_cristal' in x[4] and x[7] == 3, [x[4], x[7]])
+    ok('arma com a linha das cargas não repete os botões', x[5] == 1, x[5])
+    ok('arma sem linha (Cajado do Viajante ganha a linha) mostra cada botão uma vez', x[6] == 1, x[6])
     ok('sem erros na página', not errs, errs)
     print(F[0], 'ok,', F[1], 'falhas')
     sys.exit(1 if F[1] else 0)

@@ -22,6 +22,10 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
   agora lê o `ic` dos itens em uso, então a mesa avisa "é imune a..." e não põe a condição. `testes/itens_do_srd.py` aceita `sent` e `ic`.
 - **Entrega 5** (27/12): os últimos itens que lançam magia (Lanterna Sempre-Acesa, Símbolo Sagrado dos Corvos, Bastão das Sete Partes,
   Lâmina de Cristal...) e as Lâminas da Medusa e da Polimorfia (salvaguarda no 20). No total, 164 itens ganharam poderes ou efeitos nesta frente.
+- **Fichas antigas** (27/12, branch `claude/itens-atualizam`): `itensPegamDoCatalogo` (40-ficha/229), chamada por `atualizaDefesas`, dá ao item da
+  ficha os poderes do catálogo que ele ainda não tem (pelo nome; `item.pwDe` guarda os já oferecidos, então o que o jogador apagar não volta) e as
+  cargas, se não tinha nenhuma. Arma ou escudo do catálogo com cargas ganha a linha do inventário que guarda as cargas. Achado junto: arma com
+  essa linha mostrava os botões duas vezes (ex.: Cajado do Viajante); `poderesDosItens` (10-nucleo/050) agora não repete.
 
 ## Falta
 - Efeitos de escolha, de reputação ou com várias opções seguem em texto (Runa Prismática, Arco Juramentado, máscaras com resistência lendária).
