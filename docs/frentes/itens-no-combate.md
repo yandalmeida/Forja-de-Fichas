@@ -82,3 +82,4 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
   `salvaguardaOpcoes`. Braçadeiras de Asmodeus (`caSem:2`) e Torre de Ferro Forjado (`ca:2` empunhada) com a CA que estava só no texto.
 - Fica de fora: Faixas do Golpe Desarmado e a manopla da Armadura Demoníaca (o golpe desarmado não tem campo de bônus de item); Cinturão de Couro
   de Dragão (+CD do monge, sem campo); efeitos de situação (Machado da Fúria Sangrenta com metade dos PV, Cajado da Égide contra distância).
+- Amuleto de Engrenagens: o botão põe no token o efeito `pres:10` (o mesmo do Presságio, `pressagioDoToken`): o próximo ataque tira 10 no d20.

@@ -73,5 +73,13 @@ with sync_playwright() as p:
     ganha('ca_torre_ferro')
     ca2=E(P,"calcula(fichaAberta()).ca")
     ok('Torre de Ferro Forjado empunhada: +2 na CA',ca2-ca0==2,[ca0,ca2,E(P,"JSON.stringify(fichaAberta().armas.map(a=>[a.nome,a.fx,a.ativa]))")])
+    # Amuleto de Engrenagens: o próximo ataque tira 10 no d20
+    E(G,"gravaObjeto({id:'din-S',tipo:'din',dados:{on:false}})");W(300)
+    ganha('x_amuleto_relogio')
+    E(P,"usaPoder('%s')"%pid('O d20 do ataque vira 10'));W(1200)
+    ok('Amuleto de Engrenagens: o token fica marcado com o d20 = 10',E(P,"(pressagioDoToken(MAPA.toks.get('tA'))||{}).pres")==10,E(P,"JSON.stringify(efeitosDoToken(MAPA.toks.get('tA')))")[:300])
+    nat=E(P,"(()=>{const r=rolaDados20('teste',5,{ataque:true,src:'tA'});return r.dadoNoModo(r.modo)})()")
+    ok('o ataque seguinte tira 10 no d20',nat==10,nat)
+    ok('e a marca some depois do ataque',E(P,"!pressagioDoToken(MAPA.toks.get('tA'))"))
     ok('sem erros na página',not errs,errs)
     print(F[0],'ok,',F[1],'falhas');sys.exit(1 if F[1] else 0)

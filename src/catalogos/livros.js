@@ -280,7 +280,7 @@ const ITM={
  x_lua:{n:'Espada Tocada pela Lua',rar:R,arma:0,r:'Na escuridão, a lâmina emite luz de luar.',pk:'xge'},
  x_grimorio:{n:'Grimório Durável',rar:R,r:'Grimório que não molha nem queima.',pk:'xge'},
  x_cristal_rubi:{n:'Ruby do Mago de Guerra',rar:R,sint:1,r:'Arma vira foco arcano.',pk:'xge'},
- x_amuleto_relogio:{n:'Amuleto de Engrenagens',rar:R,pw:[{id:'engren',n:'O d20 do ataque vira 10',ac:'',ef:'',max:1,rest:'longo'}],r:'1x por dia, trata o d20 de um ataque como 10.',pk:'xge'},
+ x_amuleto_relogio:{n:'Amuleto de Engrenagens',rar:R,pw:[{id:'engren',n:'O d20 do ataque vira 10',ac:'',ef:'mesa',max:1,rest:'longo',m:{pres:10,n:10,nt:'o próximo ataque tira 10 no d20'},txt:'use antes de atacar: o próximo ataque tira 10 no d20'}],r:'1x por dia, trata o d20 de um ataque como 10.',pk:'xge'},
  // Tasha
  t_foice:{n:'Foice Lunar +1',rar:I2,sint:1,arma:1,fx:{atkMag:1,cd:1},r:'+1 em ataque, dano, ataques mágicos e CD (druida e patrulheiro); curas +1d4.',pk:'tce'},
  t_amuleto_devoto:{n:'Amuleto do Devoto +1',rar:I2,sint:1,fx:{atkMag:1,cd:1},r:'+1 em ataques mágicos e CD (clérigo e paladino); Canalizar extra 1x.',pk:'tce'},
