@@ -72,12 +72,10 @@ function itemQueReage(ficha, quando) {
   return null;
 }
 /* Bastão da Retribuição: sofre o dano, e quem o causou, a até 18 m, faz a salvaguarda do bastão */
-const ALCANCE_DA_RETRIBUICAO = 18.01;
-function reacaoDoBastaoDaRetribuicao(ficha, ataque) {
-  const item = itemQueReage(ficha, 'dano'),
-    eu = SESSAO && meuTokenNaCena(),
-    atacante = ataque.s && MAPA.toks.get(ataque.s);
-  if (!item || !eu || !atacante || atacante.id === eu.id || metrosEntre(eu, atacante) > ALCANCE_DA_RETRIBUICAO) return [];
+function reacaoDoBastaoDaRetribuicao(ficha, atacante) {
+  const item = atacante && itemQueReage(ficha, 'dano'),
+    eu = item && SESSAO && meuTokenNaCena();
+  if (!eu) return [];
   const { at, cd, dano, tipo } = item.poder.sv;
   return [
     {
@@ -101,10 +99,10 @@ function afiadorDeMente(ficha, teste) {
 }
 
 /* reações dadas por item (reacaoFicha, 20-mesa/080) */
-const reacoesDeItens = (ficha, contas, ataque) =>
-  ataque
-    ? [...reacaoDoBastaoDaRetribuicao(ficha, ataque), ...(ataque.c !== false ? reacaoDoEscudoDeRepulsao(ficha, ataque) : reacaoDasLuvas(ficha, contas))]
-    : [];
+function reacoesDeItens(ficha, contas, ataque, autor) {
+  const doAtaque = !ataque ? [] : ataque.c !== false ? reacaoDoEscudoDeRepulsao(ficha, ataque) : reacaoDasLuvas(ficha, contas);
+  return [...reacaoDoBastaoDaRetribuicao(ficha, autor), ...doAtaque];
+}
 function reacaoDasLuvas(ficha, contas) {
   if (!itemVestido(ficha, 'luvas_projeteis')) return [];
   const expressao = '1d10' + comSinal(contas.m.des);

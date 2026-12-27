@@ -446,6 +446,7 @@ function estilosDeLutaHTML(ficha) {
         `<label style="margin-top:14px" for="w-est${i}">Estilo de Luta (${esc(CLASSES[c].n)})</label>` +
         `<select id="w-est${i}" data-west="${i}"><option value="">— escolher —</option>` +
         ops
+          .filter(([, tt]) => !tt.soClasse || tt.soClasse === c)
           .map(
             ([kk, tt]) =>
               `<option value="${kk}"${kk === k ? ' selected' : ''}${ficha.estilos.includes(kk) && kk !== k ? ' disabled' : ''}>${esc(tt.n)}</option>`

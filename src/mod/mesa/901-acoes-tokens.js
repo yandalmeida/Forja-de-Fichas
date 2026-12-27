@@ -338,7 +338,7 @@ Object.assign(act, {
       const rolagem = rolaExpressao(q + 'd6');
       mostraRolagem({ label: infoDoToken(token).nome + ' · Queda de ' + textoEmMetros(a), total: rolagem.total, det: rolagem.det + ' de concussão' });
       publicaNaMesa({ label: infoDoToken(token).nome + ' · Queda de ' + textoEmMetros(a), total: rolagem.total, det: rolagem.det + ' de concussão' });
-      danoAplica(token.id, rolagem.total, 'concussão', 'Queda', false, true);
+      aplicaDanoDe(SEM_AUTOR, token.id, rolagem.total, 'concussão', 'Queda', false, true);
     } else avisaNaMesa(esc(infoDoToken(token).nome) + ' desceu ao chão.');
     desenhaMapaTokens();
   },

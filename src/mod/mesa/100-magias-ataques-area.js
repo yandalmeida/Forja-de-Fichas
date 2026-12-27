@@ -659,6 +659,7 @@ async function gatilhoDispara(objeto, token) {
       cd: +dados.cd || 10,
       nome: dados.n || 'Armadilha',
       alvos: [token.id],
+      src: SEM_AUTOR,
       dano: dados.dano ? { expr: dados.dano, tipo: dados.tp || '', metade: 1 } : null,
       cond,
       ef: cond ? { livre: 1 } : null
@@ -667,7 +668,7 @@ async function gatilhoDispara(objeto, token) {
     if (dados.dano) {
       try {
         const r = rolaExpressao(dados.dano);
-        danoAplica(token.id, r.total, dados.tp || '', dados.n || 'Armadilha');
+        aplicaDanoDe(SEM_AUTOR, token.id, r.total, dados.tp || '', dados.n || 'Armadilha');
       } catch (e) {}
     }
     if (cond) pedeCondicoes([token.id], cond, dados.n || 'Armadilha', { livre: 1 });

@@ -49,7 +49,7 @@ function escOpcoes(ficha) {
 }
 function recursosDasEscolhas(ficha, contas) {
   return escOpcoes(ficha)
-    .filter(([o]) => o[4] && o[4].rs)
+    .filter(([o, g]) => o[4] && o[4].rs && !(g.id === 'descAcad' && o[0] === 'arcano' && (ficha.magias || []).some(m => m.escolha === 'amador' && m.usos))) // o uso já aparece na magia
     .map(([o, g]) => {
       const recurso = o[4].rs;
       const art = (ficha.classes.find(x => x.c === 'artifice') || {}).n;

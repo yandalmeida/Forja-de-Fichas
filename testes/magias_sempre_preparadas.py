@@ -99,12 +99,22 @@ with sync_playwright() as p:
     ficha('clerigo',3,'phb14_natureza',sis='2014'); ok('subclasse que dá truque à escolha','truquenatureza' in escolhas(),escolhas())
     ficha('paladino',2,sis='2014'); semEstilo=escolhas(); E("fichaAberta().esc={estP:['abencoado']};desenhaFicha()"); pega('abencoado',0,'Chama Sagrada','Luz')
     ok('Guerreiro Abençoado: dois truques com CAR',semEstilo==[] and nomes()==['Chama Sagrada','Luz'] and E("fichaAberta().magias.every(m=>m.ab==='car')"),(semEstilo,nomes())); E("fichaAberta().esc={}")
+    # as mesmas escolhas em 2024 e noutras classes
+    estilos=lambda c:E("(()=>{fichaAberta().classes=[{c:'%s',n:5,sk:''}];abreEscolhaDeTalento({src:'Estilo de Luta',cats:['estilo']});const r=[...document.querySelectorAll('#ftlist [data-a=ftsel]')].map(b=>b.dataset.v).filter(k=>/abencoado|druidico/.test(k));fechaJanela();return r})()"%c)
+    ficha('paladino',5); ok('2024: cada estilo de truques só aparece para a classe dele',[estilos(c) for c in ('paladino','patrulheiro','guerreiro')]==[['es_abencoado'],['es_druidico'],[]],[estilos(c) for c in ('paladino','patrulheiro','guerreiro')])
+    E("fichaAberta().classes=[{c:'patrulheiro',n:5,sk:''}];fichaAberta().tl=[{k:'es_druidico'}];fichaAberta().magias=[];desenhaFicha()"); pega('tl.es_druidico',0,'Druidismo','Orientação')
+    ok('Guerreiro Druídico de 2024: dois truques com SAB',{'Druidismo','Orientação'}<=set(nomes()) and E("fichaAberta().magias.filter(m=>m.escolha).every(m=>m.ab==='sab'&&m.cls==='patrulheiro')"),nomes())
+    for c,grupo,op,regra,truque in (('clerigo','ordemD','taumaturgo','taumaturgo','Luz'),('druida','ordemP','mago','ordemago','Druidismo')):
+        ficha(c,1); sem=regra in escolhas(); E("fichaAberta().esc={%s:['%s']};desenhaFicha()"%(grupo,op)); pega(regra,0,truque)
+        ok(f'{op}: o truque a mais fica fora do limite',not sem and truque in sempre() and '0/' in g.locator('.cols.magias').inner_text().split('Truques')[1][:8],(sem,sempre()))
+    E("fichaAberta().esc={}"); ficha('bruxo',2); E("fichaAberta().inv=['pactotomo24'];desenhaFicha()"); a=escolhas(); E("fichaAberta().inv=[];desenhaFicha()"); ok('Pacto do Tomo: três truques e dois rituais',a==['tomo','tomoritual'] and escolhas()==[],a)
+    ficha('patrulheiro',9,sis='2014'); E("fichaAberta().packs=['tce14'];fichaAberta().esc={opc_patrulheiro:['consprimal']};desenhaFicha()"); ok('Consciência Primal: três magias até o 9º',sempre()==['Falar com Animais','Falar com Plantas','Sentido das Feras'],sempre()); E("fichaAberta().esc={}")
     erradas=E("""(()=>{const f=fichaAberta(),falta=[],T=TALENTOS_E_ITENS.T;for(const k in T){if(!regrasDoTalento(k).length)continue;f.tl=[{k,a:'int'}];for(const r of escolhasDeMagia(f).filter(r=>r.id.startsWith('tl')))for(const c of r.circulos?Object.keys(r.circulos):[r.minimo])if(!MAGIAS_DND.lista.some(s=>s.nv===+c&&regraAceita(f,r,s)&&(r.lista==='todas'||s.cl.includes(r.lista))))falta.push(k+' '+c)}for(const k in MAGIAS_DO_TALENTO)if(!T[k])falta.push('sem talento '+k);f.tl=[];return falta})()""")
     ok('toda escolha de talento tem opção no catálogo',erradas==[],erradas)
 
     # runas da Lâmina de Ébano
     ficha('paladino',17,'ww24_ebano'); acao('setterr',v='Gelo'); gelo=sempre(); acao('setterr',v='Profana')
     ok('runa do Gelo e runa Profana trocam as magias',{'Golpe da Runa','Garra da Morte','Círculo de Poder','Foice Gélida','Cone de Frio'}<=set(gelo) and 'Contágio' in sempre() and 'Golpe da Runa' in sempre() and 'Cone de Frio' not in sempre(),(gelo,sempre()))
-    ok('toda magia prometida existe no catálogo',E(r"""(()=>{const falta=[],ve=t=>Object.values(t||{}).flat().forEach(n=>MAGIAS_DND.porNome[n.toLowerCase()]||falta.push(n));Object.values(SEMPRE_DA_CLASSE).forEach(ve);Object.values(REGRAS_DND.SUB).forEach(c=>Object.values(c).forEach(s=>{ve(s.mag);Object.values(s.terr||{}).forEach(ve)}));Object.values(TALENTOS_E_ITENS.T).forEach(t=>ve(t.mag));return falta})()""")==[])
+    ok('toda magia prometida existe no catálogo',E(r"""(()=>{const falta=[],ve=t=>Object.values(t||{}).flat().forEach(n=>MAGIAS_DND.porNome[n.toLowerCase()]||falta.push(n));Object.values(SEMPRE_DA_CLASSE).forEach(ve);ve(CONSCIENCIA_PRIMAL);Object.values(REGRAS_DND.SUB).forEach(c=>Object.values(c).forEach(s=>{ve(s.mag);Object.values(s.terr||{}).forEach(ve)}));Object.values(TALENTOS_E_ITENS.T).forEach(t=>ve(t.mag));return falta})()""")==[])
     ok('sem erros de página',not errs,errs); b.close()
 print(f'{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

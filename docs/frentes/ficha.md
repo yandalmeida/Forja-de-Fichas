@@ -70,5 +70,7 @@ classes; para o texto das classes, `nomesDasClasses(ficha)`; para os dados de vi
 - Ficha de antes: magia posta pelo botão antigo do talento (marca com o nome dele) é reconhecida por `reconheceEscolhasAntigas`.
 - Truques dados por subclasse (Natureza, Arcano, Morte, Terra de 2014, Colégio da Lua) e pelos estilos de 2014 (Guerreiro Abençoado e Druídico) seguem a mesma tabela.
 - Runas da Lâmina de Ébano (Sangue, Gelo, Profana) são `terr`, como o terreno do druida: trocar a runa troca as magias.
-- À mão: Guerreiro Abençoado e Druídico em 2024, e o truque a mais do Taumaturgo (clérigo) e do Mago (druida): a ficha de 2024 não guarda essa escolha.
+- Opção marcada em Escolhas de classe também abre escolha: campo `opcao: [grupo, chave]` (Taumaturgo, Mago do druida, Amador Arcano, estilos de 2014) ou `quando` (Pacto do Tomo).
+  Consciência Primal (patrulheiro de 2014) dá magias fixas: `CONSCIENCIA_PRIMAL`.
+- Guerreiro Abençoado e Druídico de 2024 são talentos de estilo (`es_abencoado`, `es_druidico`) com `soClasse`: só aparecem na lista para a classe deles.
 - Teste: `testes/magias_sempre_preparadas.py`.

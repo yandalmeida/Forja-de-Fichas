@@ -664,7 +664,7 @@ function opcoesDeReacao(it) {
     if (token.membro !== usuarioLogado.id) return [];
     const f = minhaFicha();
     if (!f || (+f.pv.atual || 0) <= 0) return [];
-    return so(reacaoFicha(f, calcula(f), token, it.v, textoDoTipoDeDano(String(it.tipo).replace(/=\d+/g, '')), it.q, it.de));
+    return so(reacaoFicha(f, calcula(f), token, it.v, textoDoTipoDeDano(String(it.tipo).replace(/=\d+/g, '')), it.q, it.de, it.s));
   }
   return SESSAO.souMestre && it.q ? so(reacaoMonstro(token, it.v, it.q)) : [];
 }
@@ -835,7 +835,7 @@ function reacaoResolve(k) {
       setTimeout(() => {
         if (view === 'sessao') idDaFichaAberta = ficha.id;
         if (!fichaAberta() || fichaAberta().id !== ficha.id) return;
-        marcaAlvos([it.q.s]);
+        marcaAlvos([opcao.contra]);
         menuDeConjurar(opcao.depois);
       }, 500);
   }

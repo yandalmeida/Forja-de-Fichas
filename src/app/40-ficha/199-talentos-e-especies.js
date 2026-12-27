@@ -94,7 +94,7 @@ function efeitoDaEspecieNoAcerto(extra, src, pendente) {
 /* ================= reações ao sofrer dano (reacaoFicha, 20-mesa/080) =================
    Resistência da Pedra (golias de 2014) e Ancestral Gigante da Pedra (2024): reduz 1d12 + CON.
    Ancestral Gigante da Tempestade (2024): quem causou o dano, a até 18 m, sofre 1d8 trovejante. */
-function reacoesDaEspecie(ficha, contas, ataque) {
+function reacoesDaEspecie(ficha, contas, fonte) {
   const opcoes = [];
   const reduzComPedra = (nome, recurso) => ({
     n: nome,
@@ -110,9 +110,8 @@ function reacoesDaEspecie(ficha, contas, ataque) {
   const gigante = recursoDaEspecie(ficha, contas, 'Ancestral Gigante');
   if (!restaUso(ficha, gigante)) return opcoes;
   if (ficha.espEsc === 'pedra') opcoes.push(reduzComPedra('Ancestral Gigante (Pedra)', gigante));
-  const fonte = ataque && ataque.s && MAPA.toks.get(ataque.s);
   const eu = tokenDaFichaAberta();
-  if (ficha.espEsc === 'tempestade' && fonte && eu && metrosEntre(eu, fonte) <= 18.01)
+  if (ficha.espEsc === 'tempestade' && fonte && eu)
     opcoes.push({
       n: 'Ancestral Gigante (Tempestade)',
       d: '1d8 trovejante em ' + nomeVisto(fonte) + ' · sofre o dano · gasta 1 uso',

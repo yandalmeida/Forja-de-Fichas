@@ -13,6 +13,14 @@ const SEMPRE_DA_CLASSE = {
   paladino: { 2: ['Destruição Divina'], 5: ['Encontrar Montaria'] },
   patrulheiro: { 1: ['Marca do Caçador'] }
 }; // só nas regras de 2024: em 2014 estas magias se preparam como as outras
+/* Consciência Primal (patrulheiro de 2014, opcional da Tasha) */
+const CONSCIENCIA_PRIMAL = {
+  3: ['Falar com Animais'],
+  5: ['Sentido das Feras'],
+  9: ['Falar com Plantas'],
+  13: ['Localizar Criatura'],
+  17: ['Comunhão com a Natureza']
+};
 
 /* poderes em que o jogador escolhe quais ficam prontas (ou quais truques ganha fora do limite).
    circulos: { círculo: quantas }, ou quantas: total de qualquer círculo até maximo. "quantas" pode ser uma conta: ficha => número.
@@ -47,9 +55,35 @@ const MAGIAS_A_ESCOLHER = [
   { id: 'truquearcano', classe: 'clerigo', sub: /arcano/, nivel: 1, nome: 'Truques de mago do Domínio Arcano', circulos: { 0: 2 }, lista: 'mago' },
   { id: 'truquemorte', classe: 'clerigo', sub: /^dmo(14)?_morte$/, nivel: 1, nome: 'Ceifador', circulos: { 0: 1 }, lista: 'todas', escolas: ['Necromancia'] },
   { id: 'truqueterra', classe: 'druida', sub: /^phb14_terra$/, nivel: 2, nome: 'Truque Adicional', circulos: { 0: 1 }, lista: 'druida' },
-  // estilos de luta de 2014
-  { id: 'abencoado', classe: 'paladino', nivel: 2, estilo: 'abencoado', nome: 'Guerreiro Abençoado', circulos: { 0: 2 }, lista: 'clerigo', ab: 'car' },
-  { id: 'druidico', classe: 'patrulheiro', nivel: 2, estilo: 'druidico', nome: 'Guerreiro Druídico', circulos: { 0: 2 }, lista: 'druida', ab: 'sab' }
+  // opções marcadas em Escolhas de classe: opcao = [grupo, chave] (catalogos/escolhas.js e profs.js)
+  { id: 'taumaturgo', classe: 'clerigo', nivel: 1, opcao: ['ordemD', 'taumaturgo'], nome: 'Ordem Divina: Taumaturgo', circulos: { 0: 1 }, lista: 'clerigo' },
+  { id: 'ordemago', classe: 'druida', nivel: 1, opcao: ['ordemP', 'mago'], nome: 'Ordem Primal: Mago', circulos: { 0: 1 }, lista: 'druida' },
+  {
+    id: 'amador',
+    classe: 'academico',
+    nivel: 2,
+    opcao: ['descAcad', 'arcano'],
+    nome: 'Amador Arcano',
+    circulos: { 1: 1 },
+    lista: 'mago',
+    uso: 'longo',
+    ab: 'int'
+  },
+  // Pacto do Tomo: em 2024 vem também com dois rituais
+  { id: 'tomo', classe: 'bruxo', nivel: 1, quando: ficha => pactoDe(ficha).has('tomo'), nome: 'Livro das Sombras', circulos: { 0: 3 }, lista: 'todas' },
+  {
+    id: 'tomoritual',
+    classe: 'bruxo',
+    nivel: 1,
+    quando: ficha => ficha.sis !== '2014' && pactoDe(ficha).has('tomo'),
+    nome: 'Rituais do Livro das Sombras',
+    circulos: { 1: 2 },
+    lista: 'todas',
+    ritual: 1
+  },
+  // estilos de luta de 2014; os de 2024 são talentos (MAGIAS_DO_TALENTO)
+  { id: 'abencoado', classe: 'paladino', nivel: 2, opcao: ['estP', 'abencoado'], nome: 'Guerreiro Abençoado', circulos: { 0: 2 }, lista: 'clerigo', ab: 'car' },
+  { id: 'druidico', classe: 'patrulheiro', nivel: 2, opcao: ['estR', 'druidico'], nome: 'Guerreiro Druídico', circulos: { 0: 2 }, lista: 'druida', ab: 'sab' }
 ];
 /* o mesmo, para talentos: a chave é a do talento, sem o "_14" da versão de 2014 */
 const FEERICAS = ['Adivinhação', 'Encantamento'],
@@ -85,6 +119,8 @@ const MAGIAS_DO_TALENTO = {
   au_coveiro: [{ circulos: { 0: 1 }, escolas: ['Necromancia'], dica: 'Da lista de clérigo ou mago.' }],
   ag_conhecedor: [{ circulos: { 1: 1, 2: 1 }, uso: 'longo', recurso: /^Conhecedor: magia/, dica: 'Da mesma lista do seu Iniciado em Magia.' }],
   es_arcano: [{ circulos: { 0: 2 }, lista: 'mago' }],
+  es_abencoado: [{ circulos: { 0: 2 }, classe: 'paladino', lista: 'clerigo', ab: 'car' }],
+  es_druidico: [{ circulos: { 0: 2 }, classe: 'patrulheiro', lista: 'druida', ab: 'sab' }],
   de_siberys: [
     {
       quantas: 1,
@@ -113,16 +149,17 @@ function escolhasDoTalento(ficha, talento) {
     ...regra,
     id: ['tl', talento.k, vez || '', i || ''].filter(Boolean).join('.'),
     nome: d.n,
-    classe: (ficha.classes[0] || {}).c,
+    classe: regra.classe || (ficha.classes[0] || {}).c,
     ab: regra.ab || atributoDoTalento(ficha, talento, d)
   }));
 }
-const temEstilo = (ficha, estilo) => Object.values(ficha.esc || {}).some(lista => Array.isArray(lista) && lista.includes(estilo));
+const marcouOpcao = (ficha, [grupo, chave]) => escOpcoes(ficha).some(([opcao, g]) => g.id === grupo && opcao[0] === chave);
 const escolhasDeMagia = ficha =>
   MAGIAS_A_ESCOLHER.filter(
     regra =>
       ficha.classes.some(k => k.c === regra.classe && +k.n >= regra.nivel && (!regra.sub || regra.sub.test(k.sk || ''))) &&
-      (!regra.estilo || (ficha.sis === '2014' && temEstilo(ficha, regra.estilo)))
+      (!regra.opcao || marcouOpcao(ficha, regra.opcao)) &&
+      (!regra.quando || regra.quando(ficha))
   ).concat((ficha.tl || []).flatMap(talento => escolhasDoTalento(ficha, talento)));
 /* em 2014, a magia da Maestria só sai de graça se estiver preparada: ela continua contando no limite */
 const escolhaFicaPronta = (ficha, regra) => !(regra.id === 'maestria' && ficha.sis === '2014');
@@ -189,6 +226,7 @@ function magiasSempreDaFicha(ficha) {
   ficha.classes.forEach(classe => {
     if (!CLASSES[classe.c]) return;
     if (ficha.sis !== '2014') junta(SEMPRE_DA_CLASSE[classe.c], +classe.n, classe.c);
+    if (classe.c === 'patrulheiro' && marcouOpcao(ficha, ['opc_patrulheiro', 'consprimal'])) junta(CONSCIENCIA_PRIMAL, +classe.n, classe.c);
     junta((magiasDaSubclasse(ficha, classe).S || {}).mag, +classe.n, classe.c, ATRIBUTO_SEM_CONJURACAO[classe.c]);
   });
   (ficha.tl || []).forEach(talento => {

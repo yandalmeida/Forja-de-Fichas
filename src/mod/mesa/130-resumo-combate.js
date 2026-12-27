@@ -150,6 +150,8 @@ function danoAutor() {
     t = L.find(x => x.id === MAPA.vezTok) || L.find(estaDePe);
   return t ? t.id : null;
 }
+/* dano sem autor (queda, armadilha): danoAutor daria a culpa a quem está na vez */
+const SEM_AUTOR = 'ambiente';
 function aplicaDanoDe(src, ...a) {
   const k = COMBATE.fonte;
   COMBATE.fonte = src || null;

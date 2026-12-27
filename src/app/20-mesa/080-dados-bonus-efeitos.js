@@ -281,7 +281,15 @@ function reacaoDeCaracteristica(ficha, contas, dano, ataque, ev, busca, ele, ca,
     }
   });
 }
-function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
+/* reações ao dano que servem para qualquer dano, não só o de um ataque: precisam de quem o causou, a até 18 m.
+   ataque.s = quem atacou; fonte = quem conjurou, soprou... (it.s, reacaoSegura em mod/mesa/080) */
+const ALCANCE_DO_REVIDE = 18.01;
+function quemCausouODano(token, ataque, fonte) {
+  const autor = token && MAPA.toks.get((ataque && ataque.s) || fonte);
+  return autor && autor.id !== token.id && metrosEntre(token, autor) <= ALCANCE_DO_REVIDE ? autor : null;
+}
+function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
+  const autor = quemCausouODano(token, ataque, fonte);
   const O = [],
     ev = b => ataque && ataque.n !== 20 && ataque.t < (ataque.ca ?? contas.ca) + b,
     busca = tiraAcentos(tipo || ''),
@@ -337,8 +345,8 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
       fx: y => ({ v: Math.floor(y / 2), tx: `seu próximo acerto corpo a corpo causa +${E_.lv}d6 ${tipo}` }),
       mag: E_
     });
-  const I_ = ataque && ataque.s && MAPA.toks.has(ataque.s) && magiaMaisBarata(ficha, contas, 'repreensão infernal');
-  if (I_) O.push({ n: 'Repreensão Infernal', d: 'sofre o dano e revida contra ' + nomeVisto(MAPA.toks.get(ataque.s)), fx: y => y, depois: I_.i });
+  const I_ = autor && magiaMaisBarata(ficha, contas, 'repreensão infernal');
+  if (I_) O.push({ n: 'Repreensão Infernal', d: 'sofre o dano e revida contra ' + nomeVisto(autor), fx: y => y, depois: I_.i, contra: autor.id });
   const ira = iraDaTempestadeOpcao(ficha, contas, ataque); // 40-ficha/192
   if (ira) O.push(ira);
   const defesa = inspiracaoDefesaOpcao(token, contas, ataque); // 40-ficha/192
@@ -349,7 +357,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
   if (typeof reacoesDoHomebrew2 === 'function') O.push(...reacoesDoHomebrew2(ficha, contas, ataque, dano, tipo)); // 40-ficha/210
   if (typeof reacoesDoWarcraft === 'function') O.push(...reacoesDoWarcraft(ficha, contas, ataque), ...reacoesEmMagiaDoWarcraft(ficha, contas, dano)); // 40-ficha/211 e 222
   if (typeof reacoesDaBase === 'function')
-    O.push(...reacoesDaBase(ficha), ...reacoesDeSuplementos(ficha, contas, ataque, dano, tipo), ...reacoesDeItens(ficha, contas, ataque)); // 40-ficha/212 a 214
+    O.push(...reacoesDaBase(ficha), ...reacoesDeSuplementos(ficha, contas, ataque, dano, tipo), ...reacoesDeItens(ficha, contas, ataque, autor)); // 40-ficha/212 a 214
   if (typeof reacoesDosOficiais === 'function')
     O.push(
       ...reacoesDosOficiais(ficha, contas, ataque),
@@ -359,7 +367,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
     ); // 40-ficha/215 a 217 e 232
   if (typeof reacoesDoSw5e === 'function') O.push(...reacoesDoSw5e(ficha, contas, ataque, dano)); // maestrias do SW5e (40-ficha/223)
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
-  if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, ataque)); // Pedra e Tempestade do golias (40-ficha/199)
+  if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, autor)); // Pedra e Tempestade do golias (40-ficha/199)
   if (typeof reacoesDasSubclasses14A === 'function') O.push(...reacoesDasSubclasses14A(ficha, contas, token, dano, tipo, ataque)); // 40-ficha/202
   return O.filter(o => modoDaReacao(ficha, o.n) !== 'n');
 }

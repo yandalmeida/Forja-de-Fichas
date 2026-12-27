@@ -379,3 +379,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% (igual) depois do bruxo dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do clérigo dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do druida dos Novos Arquétipos.
+- 27/12: 91,2% depois dos estilos e ordens com truques e do revide a qualquer dano.

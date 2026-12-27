@@ -60,6 +60,8 @@ const T={
  guerra:{n:'Conjurador de Guerra',cat:'geral',a:['int','sab','car'],r:'Vantagem em salvaguardas de CON para manter a concentração. No lugar de um ataque de oportunidade, conjura uma magia de uma ação que tenha só aquela criatura como alvo. Faz componentes somáticos com arma ou escudo nas mãos.'},
  mestrearmas:{n:'Mestre de Armas',cat:'geral',a:['for','des'],r:'Usa a maestria de um tipo de arma simples ou marcial em que seja proficiente. Pode trocar no descanso longo.'},
  // ----- Estilo de Luta -----
+ es_abencoado:{n:'Estilo: Guerreiro Abençoado',cat:'estilo',soClasse:'paladino',r:'Só para paladinos, no lugar de outro estilo. Aprende dois truques de clérigo, conjurados com CAR, que contam como de paladino. Ao subir de nível de paladino, pode trocar um.'},
+ es_druidico:{n:'Estilo: Guerreiro Druídico',cat:'estilo',soClasse:'patrulheiro',r:'Só para patrulheiros, no lugar de outro estilo. Aprende dois truques de druida, conjurados com SAB, que contam como de patrulheiro. Ao subir de nível de patrulheiro, pode trocar um.'},
  arquearia:{n:'Estilo: Arquearia',cat:'estilo',fx:{atkDist:2},r:'+2 em ataques com armas à distância. Aplicado automaticamente.'},
  cego:{n:'Estilo: Luta às Cegas',cat:'estilo',r:'Percepção às cegas de 3 m.'},
  defesa:{n:'Estilo: Defesa',cat:'estilo',fx:{caArm:1},r:'+1 na CA usando armadura. Aplicado automaticamente.'},

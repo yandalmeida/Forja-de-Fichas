@@ -183,6 +183,7 @@ function listaDeTalentosHTML(ficha) {
     ([k, d]) =>
       (homebrewLiberado(ficha, d) || pacoteLiberado(ficha, d)) &&
       (!escolhaDeTalento.cats || escolhaDeTalento.cats.includes(d.cat)) &&
+      (!d.soClasse || ficha.classes.some(classe => classe.c === d.soClasse)) &&
       (!escolhaDeTalento.so || escolhaDeTalento.so.includes(k)) &&
       (!escolhaDeTalento.cat || d.cat === escolhaDeTalento.cat) &&
       (!escolhaDeTalento.q || talentoAchado(k, d, escolhaDeTalento.q)) &&

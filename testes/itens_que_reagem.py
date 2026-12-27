@@ -49,7 +49,8 @@ with sync_playwright() as p:
     livre = lambda: E(P, "!economiaDe(MAPA.toks.get('tA')).re")
 
     def poe(chave, sint=True, usadas=0):
-        E(P, "idDaFichaAberta='fA';mudaFicha(f=>{f.itens=[];f.res={};adicionaItem(f,'%s');const x=f.itens[0];x.eq=true;x.sint=%s;f.res['ip_'+poderesDoItem(x)[0].id]=%d;f.pv.atual=40;f.conc=''});gravaEconomia(MAPA.toks.get('tA'),{re:undefined});fechaReacao()" % (chave, 'true' if sint else 'false', usadas)); W(900)
+        while P.locator('.reanao').count(): P.locator('.reanao').first.click(); W(1300)  # a pergunta de antes não pode sobrar para o próximo caso
+        E(P, "idDaFichaAberta='fA';mudaFicha(f=>{f.itens=[];f.res={};adicionaItem(f,'%s');const x=f.itens[0];x.eq=true;x.sint=%s;f.res['ip_'+poderesDoItem(x)[0].id]=%d;f.pv.atual=40;f.conc='';f.insp=false});gravaEconomia(MAPA.toks.get('tA'),{re:undefined});fechaReacao()" % (chave, 'true' if sint else 'false', usadas)); W(900)
 
     def escolhe(texto):
         P.locator('button', has_text=texto).last.click(); W(1500)
@@ -77,6 +78,21 @@ with sync_playwright() as p:
     ok('gasta 1 das 3 cargas e a reação', gastas('dano') == 1 and not livre(), gastas('dano'))
     poe('m_eg_bastao_retribuicao'); bate(c=False, s='tG'); ok('de longe, a até 18 m, também', 'Bastão da Retribuição' in tela(), tela())
     ok('quem já tinha o bastão na ficha passa a ter o dano certo e a recarga', json.loads(E(P, "JSON.stringify(poderesDoItem({k:'m_eg_bastao_retribuicao',pw:[{id:'velho',ef:'sv',cg:1,sv:{tipo:'energia'}}]})[0])")).get('max') == 3)
+
+    # dano sem ataque (magia com salvaguarda, sopro): a mesa sabe quem causou
+    def salva(src='tO'):
+        E(G, "pedeSalvaguarda({alvos:['tA'],at:'des',cd:40,nome:'Bola de Fogo',src:%s,dano:{expr:'7',tipo:'fogo',metade:true}})" % json.dumps(src)); W(1200)
+        P.locator('#svpm button', has_text='Rolar').first.click(); W(1500)
+        pedida = E(G, "[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='sv'&&o.dados.nome==='Bola de Fogo').sort((a,b)=>b.dados.ts-a.dados.ts)[0].id")
+        A_(G, 'svdano', v=pedida, ok='1'); W(1500)
+    poe('m_eg_bastao_retribuicao'); salva(); ok('dano de magia com salvaguarda: também pergunta', 'Bastão da Retribuição' in tela(), tela())
+    escolhe('Bastão da Retribuição'); ok('e quem conjurou faz a salvaguarda', E(G, "[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='sv'&&o.dados.nome==='Bastão da Retribuição').filter(o=>o.dados.alvos[0]==='tO').length") == 2 and gastas('dano') == 1, gastas('dano'))
+    poe('m_eg_bastao_retribuicao'); salva('ambiente'); ok('armadilha não tem dono: não pergunta', 'Bastão' not in tela() and pv() < 40, [tela(), pv()])
+    opcoes_ao_dano = lambda ajuste, fonte: json.loads(E(P, "(()=>{const f=clone(minhaFicha());f.itens=[];(f=>{%s})(f);return JSON.stringify(reacaoFicha(f,calcula(f),MAPA.toks.get('tA'),7,'fogo',null,'Bola de Fogo',%s).map(o=>[o.n,o.contra||'']))})()" % (ajuste, json.dumps(fonte))))
+    infernal = "f.classes=[{c:'bruxo',n:5,sk:''}];f.magias=[{nome:'Repreensão Infernal',nv:1,prep:true}];f.pactUsed=0"
+    ok('Repreensão Infernal responde a qualquer dano, contra quem o causou', ['Repreensão Infernal', 'tO'] in opcoes_ao_dano(infernal, 'tO') and not opcoes_ao_dano(infernal, 'ambiente') and not opcoes_ao_dano(infernal, 'tA'), opcoes_ao_dano(infernal, 'tO'))
+    golias = "f.sis='2024';f.especie='golias';f.espEsc='tempestade'"
+    ok('golias da Tempestade também', any('Tempestade' in o[0] for o in opcoes_ao_dano(golias, 'tO')) and not any('Tempestade' in o[0] for o in opcoes_ao_dano(golias, None)), opcoes_ao_dano(golias, 'tO'))
 
     # ---- Afiador de Mente ----
     poe('m_ef_afiador'); E(P, "mudaFicha(f=>{f.conc='Bênção'})"); W()
