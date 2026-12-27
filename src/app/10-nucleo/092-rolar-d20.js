@@ -287,6 +287,7 @@ function ataqueNosAlvos(rolagem, nat) {
   if (ficha && src && acertos.length && typeof golpeMisticoMarca === 'function') golpeMisticoMarca(ficha, src, acertos);
   if (ficha && src && acertos.length && typeof armaEspecialNoAcerto === 'function') armaEspecialNoAcerto(extra.sitW, src, acertos); // 40-ficha/197
   if (ficha && src && acertos.length && nat === 20 && ehArmaDoCatalogo(extra.sitW, 'esp_vorpal')) vorpalDecapita(acertos); // mod/ficha/220
+  if (ficha && src && nat === 20 && typeof furiaDoDragaoNo20 === 'function') furiaDoDragaoNo20(extra.sitW, src, alvos); // 40-ficha/197
   if (ficha && src && acertos.length && nat === 20 && ehArmaDoCatalogo(extra.sitW, 'nove_vidas')) ladraDeNoveVidas(src, acertos); // mod/ficha/227
   if (ficha && src && typeof acertoComArma14A === 'function') acertoComArma14A(ficha, src, acertos, extra); // subclasses de 2014 (40-ficha/202)
   if (ficha && src && typeof armaduraAcertou === 'function') armaduraAcertou(ficha, src, acertos, extra.sitW); // Armeiro (40-ficha/204)

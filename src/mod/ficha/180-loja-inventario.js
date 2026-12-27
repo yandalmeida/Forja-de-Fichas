@@ -110,6 +110,9 @@ function ganhaItemDoCatalogo(ficha, chave, base) {
     const bonus = +item.fx.ca || 0;
     const nome = ARMADURAS[armadura][0] + ' +' + bonus;
     ganhaDefesa(ficha, { t: 'armadura', k: armadura, n: nome, bonus, kg: PESO_DA_ARMADURA[armadura] || 0, ...sintonia });
+  } else if (item.escudo !== undefined) {
+    // escudo mágico com algo a mais (Escudo do Dragão de Prata): vai para as defesas, com o bônus e o efeito (fx) valendo quando empunhado
+    ganhaDefesa(ficha, { t: 'escudo', n: item.n, base: 2, bonus: +item.escudo || 0, kg: 3, fx: item.fx || null, obs: item.r || '', mk: chave, ...sintonia });
   } else if (item.arma !== undefined) ganhaArmaMagica(ficha, chave, item, base);
   else adicionaItem(ficha, chave);
 }

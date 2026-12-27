@@ -990,6 +990,26 @@ Object.assign(act, {
     if (f) galhosDaArvore(f);
   },
   /* Espada Flamejante: acende ou apaga (ação bônus na regra; 40-ficha/197) */
+  soproescolhe(b) {
+    const indice = +b.dataset.v,
+      arma = (fichaAberta().armas || [])[indice];
+    if (!arma) return;
+    abreJanela(
+      `<h3>🐉 ${esc(arma.nome)}</h3><p class="mute" style="font-size:14px">Qual o tipo de dano do sopro do dragão que a arma absorveu?</p>` +
+        `<div class="row" style="gap:6px;flex-wrap:wrap">` +
+        TIPOS_DE_SOPRO.map(
+          tipo => `<button class="btn${arma.sopro === tipo ? ' pri' : ''}" data-a="soprotipo" data-v="${indice}" data-k="${tipo}">${tipo}</button>`
+        ).join('') +
+        `</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button></div>`
+    );
+  },
+  soprotipo(b) {
+    fechaJanela();
+    mudaFicha(f => {
+      const arma = f.armas[+b.dataset.v];
+      if (arma && TIPOS_DE_SOPRO.includes(b.dataset.k)) arma.sopro = b.dataset.k;
+    });
+  },
   acendearma(b) {
     mudaFicha(f => {
       const arma = f.armas[+b.dataset.v];

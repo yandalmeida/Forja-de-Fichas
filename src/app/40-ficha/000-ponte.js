@@ -114,6 +114,8 @@ for (const a of [
   'acendearma',
   'recolhearma',
   'recolhetudo',
+  'soproescolhe',
+  'soprotipo',
   'contraarma',
   'itpoder',
   'mwok',

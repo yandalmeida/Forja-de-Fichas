@@ -147,7 +147,11 @@ const poderEfeitoTexto = p =>
               (p.mg.cd ? ' com CD ' + p.mg.cd : p.mg.atk ? ' com ' + comSinal(p.mg.atk) : '') +
               (p.cg ? ', ' + p.cg + (p.cg > 1 ? ' cargas' : ' carga') : '')
             : p.ef === 'sv'
-              ? 'CD ' + p.sv.cd + ' de ' + NOME_DO_ATRIBUTO[p.sv.at] + (p.sv.dano ? ', ' + p.sv.dano + ' ' + p.sv.tipo : '')
+              ? 'CD ' +
+                p.sv.cd +
+                ' de ' +
+                NOME_DO_ATRIBUTO[p.sv.at] +
+                (p.sv.dano ? ', ' + p.sv.dano + ' ' + (p.sv.tipo === 'sopro' ? 'do tipo do sopro' : p.sv.tipo) : '')
               : p.cg
                 ? p.cg + (p.cg > 1 ? ' cargas' : ' carga')
                 : '';
@@ -311,7 +315,7 @@ function usaPoder(id, esp) {
         if (token) pedeCondicoes([token.id], poder.cond || [], nome, { src: token.id, q: 'ini', anc: 'src', ...(poder.m || {}) });
         det = poder.txt || (token ? 'efeito no seu token' : 'use na mesa para o efeito valer');
       } else if (poder.ef === 'sv') {
-        salvaguardaDoItem(poder, nome, token); // mod/ficha/214
+        salvaguardaDoItem(poder, nome, token, O.x); // mod/ficha/214
         det = 'salvaguarda pedida aos alvos marcados';
       } else if (poder.ef === 'rola') {
         const r = rolaExpressao(poder.v);

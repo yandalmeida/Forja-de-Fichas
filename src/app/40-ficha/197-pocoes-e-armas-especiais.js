@@ -99,8 +99,25 @@ const ARMAS_ESPECIAIS = {
   marca_gelo: { nome: 'Marca do Gelo', sempre: ['1d6', 'frio'] },
   esp_sagrada: { nome: 'Vingadora Sagrada', contra: ['Corruptor', 'Morto-vivo'].map(q => ({ d: '2d10', t: 'radiante', q })) },
   esp_solar: { nome: 'Lâmina Solar', contra: [{ d: '1d8', t: 'radiante', q: 'Morto-vivo' }] },
-  esp_ferimento: { nome: 'Espada do Ferimento', ferida: { q: 'ini', e: '1d4', tp: 'necrótico' } }
+  esp_ferimento: { nome: 'Espada do Ferimento', ferida: { q: 'ini', e: '1d4', tp: 'necrótico' } },
+  // Arma da Fúria do Dragão (Fizban): o tipo do sopro fica em arma.sopro (escolhido no botão ao lado do ataque)
+  furia_dragao_1: { nome: 'Fúria do Dragão', sopro: '' },
+  furia_dragao_2: { nome: 'Fúria do Dragão', sopro: '1d6' },
+  furia_dragao_3: { nome: 'Fúria do Dragão', sopro: '2d6' },
+  furia_dragao_4: { nome: 'Fúria do Dragão', sopro: '3d6' }
 };
+const TIPOS_DE_SOPRO = ['ácido', 'elétrico', 'fogo', 'frio', 'veneno', 'energia', 'necrótico', 'psíquico', 'radiante', 'trovejante'];
+const tipoDoSopro = arma => (TIPOS_DE_SOPRO.includes(arma && arma.sopro) ? arma.sopro : 'fogo');
+/* 20 no ataque com a Arma da Fúria do Dragão: cada inimigo a até 1,5 m do alvo sofre 5 do tipo do sopro (ataqueNosAlvos, 10-nucleo/092) */
+function furiaDoDragaoNo20(arma, atacante, alvos) {
+  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  if (!especial || especial.sopro === undefined || !itemFunciona(arma)) return;
+  const perto = [...MAPA.toks.values()].filter(
+    token => !alvos.includes(token) && token !== atacante && opostos(token, atacante) && alvos.some(alvo => metrosEntre(token, alvo) <= 1.51)
+  );
+  perto.forEach(token => danoAplica(token.id, 5, tipoDoSopro(arma), especial.nome));
+  if (perto.length) avisaNaMesa(`🐉 ${especial.nome}: 20 no ataque, 5 de ${tipoDoSopro(arma)} em ${perto.map(nomeVisto).map(esc).join(', ')}.`);
+}
 /* chave da arma especial: arma.mk, ou o nome do catálogo no nome da arma (fichas de antes) */
 function chaveDaArmaEspecial(arma) {
   if (!arma) return '';
@@ -127,6 +144,7 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
   if (especial.acende && arma.acesa) soma('2d6', 'fogo', 'chamas');
   if (especial.crit) soma(especial.crit[0], especial.crit[1], especial.nome + ' (no crítico)');
   if (especial.sempre) soma(especial.sempre[0], especial.sempre[1], especial.nome);
+  if (especial.sopro) soma(especial.sopro, tipoDoSopro(arma), especial.nome);
 }
 /* ao acertar (ataqueNosAlvos, 10-nucleo/092): a Espada do Ferimento abre uma ferida que causa 1d4 necrótico no começo de cada turno
    do alvo até ser tratada (o mestre tira o efeito; aqui dura até 10 minutos) */
@@ -139,6 +157,12 @@ function armaEspecialNoAcerto(arma, atacante, acertos) {
 function botaoDaArmaEspecialHTML(ficha, arma, indice) {
   const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
   const contra = danoContraNaFichaHTML(arma, indice); // 226
+  if (especial && especial.sopro !== undefined)
+    return (
+      contra +
+      `<div style="margin-top:4px"><button class="chip${arma.sopro ? ' on' : ''}" data-a="soproescolhe" data-v="${indice}"` +
+      ` title="O tipo de dano do sopro do dragão que a arma absorveu">🐉 Sopro: ${esc(arma.sopro ? arma.sopro : 'escolher (fogo)')}</button></div>`
+    );
   if (!especial || !especial.acende) return contra;
   return (
     contra +
@@ -160,4 +184,4 @@ function criticoViraNormal(token) {
   const ficha = token && infoDoToken(token).f;
   return !!ficha && (corpoFungico(ficha) || itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')));
 }
-/* exported armaEspecialNoAcerto, criticoViraNormal, botaoDoTipoDeResistenciaHTML, itemVestido, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */
+/* exported furiaDoDragaoNo20, tipoDoSopro, TIPOS_DE_SOPRO, armaEspecialNoAcerto, criticoViraNormal, botaoDoTipoDeResistenciaHTML, itemVestido, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */

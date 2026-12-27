@@ -38,10 +38,11 @@ const gastaCargas = (chave, quantas) => mudaFicha(ficha => tiraCargas(ficha, cha
 
 /* habilidade de item que pede salvaguarda dos marcados (usaPoder, 10-nucleo/050).
    poder.sv: { at, cd, dano, tipo, metade, cond, rep, n, m } */
-function salvaguardaDoItem(poder, nome, token) {
+function salvaguardaDoItem(poder, nome, token, item) {
   const alvos = token ? idsDos(marcadosSemMim(token)) : [];
   if (!alvos.length) return mostraAviso(nome + ': marque (🎯) os alvos e peça a salvaguarda na mesa (CD ' + poder.sv.cd + ').');
-  const { at, cd, dano, tipo, metade, cond = [], rep, n, m } = poder.sv;
+  const { at, cd, dano, metade, cond = [], rep, n, m } = poder.sv,
+    tipo = poder.sv.tipo === 'sopro' ? tipoDoSopro(item) : poder.sv.tipo; // Arma da Fúria do Dragão: o tipo escolhido na arma (40-ficha/197)
   pedeSalvaguarda({
     alvos,
     at,
