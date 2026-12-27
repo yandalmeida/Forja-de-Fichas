@@ -1118,7 +1118,9 @@ function contaDoAtaque(ficha, w, contas) {
   const bordao = bordaoMistico(ficha, w, contas); // 40-ficha/196
   const a = bordao ? bordao.a : w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || daClasse || automatico;
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
-    duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? contas.ft.duelo : 0,
+    umaMao = !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas'),
+    lancaMontada = typeof lancaComUmaMao === 'function' && lancaComUmaMao(ficha, w), // 20-mesa/020
+    duo = !dist && (umaMao || lancaMontada) ? contas.ft.duelo : 0,
     magica = typeof armaMagicaBonus === 'function' ? armaMagicaBonus(ficha, w) : 0, // magia Arma Mágica (40-ficha/196)
     bA = (itemFunciona(w) ? +w.bonus || 0 : 0) + magica,
     bD = (itemFunciona(w) ? bonusDeDanoDe(w) : 0) + magica;

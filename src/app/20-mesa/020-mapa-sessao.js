@@ -113,6 +113,11 @@ const cavaleiroDe = m => {
   for (const t of MAPA.toks.values()) if (t !== m && t.dados && t.dados.mont === m.id) return t;
   return null;
 };
+/* o personagem desta ficha está montado num token do mapa */
+const fichaEstaMontada = ficha =>
+  !!SESSAO && !!ficha && !!MAPA.toks && [...MAPA.toks.values()].some(token => (infoDoToken(token).f || {}).id === ficha.id && !!montariaDe(token));
+/* Lança de montaria: pede as duas mãos, menos montado (aí conta como arma de uma mão: Duelo vale, Armas Grandes não) */
+const lancaComUmaMao = (ficha, arma) => armaBase(arma) === 'Lança de montaria' && fichaEstaMontada(ficha);
 /* a imagem do cavaleiro montado: a escolhida na ficha daquela montaria (com armadura, se ela leva barda; 40-ficha/194),
    ou a antiga do editor de token, que vale para qualquer montaria */
 function imagemMontadoDe(ficha, montaria) {

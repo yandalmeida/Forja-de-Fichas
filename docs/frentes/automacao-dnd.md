@@ -490,3 +490,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - Mesma causa, corrigido junto: Sentinela na Porta da Morte (domínio da Sepultura) não era oferecida quando o crítico era na própria pessoa. `foiCritico(s)` olha a conta do dano, não a marca `cr`.
 - `pwFixo: 1` no catálogo: o item já copiado para a ficha passa a usar o poder corrigido. O bastão causava "energia" (o certo é elétrico) e a carga nunca voltava.
 - Falta: dano de magia com salvaguarda não diz à ficha quem o causou, então o bastão não é perguntado nesse caso (o botão "Usar" do item funciona). Teste: `testes/itens_que_reagem.py`.
+## Lança de montaria (27/12, conta 1)
+- Já existia: 1d10 perfurante (1d12 na 2014), pesada, alcance, duas mãos, maestria Derrubar, nome em inglês Lance.
+- Novo: montado, a lança conta como arma de uma mão (`lancaComUmaMao`/`fichaEstaMontada`, 20-mesa/020): o estilo Duelo soma, o de Armas Grandes
+  não (`contaDoAtaque`, 10-nucleo/080; `minimoDaArma`, 40-ficha/065). Na 2014, atacar alguém a até 1,5 m tem desvantagem (`lancaDeMontariaColada`,
+  mod/mesa/080; o alcance da arma agora leva `base`). Teste: `testes/lanca_de_montaria.py`.

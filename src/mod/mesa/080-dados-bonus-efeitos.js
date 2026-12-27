@@ -82,6 +82,7 @@ function vantagemPeloAlcance(conta, atacante, alvo, alc, pt) {
     }
   } else if (alvo && !pt && distancia > alc.n + 0.01)
     conta.av = 'fora do alcance corpo a corpo (' + textoEmMetros(distancia) + ' de ' + textoEmMetros(alc.n) + ')';
+  if (lancaDeMontariaColada(ficha, atacante, alvo, alc)) conta.d.push('Lança de montaria colada');
   if (alvo && !pt) {
     const k = cobertura(atacante, alvo);
     if (k === 9) conta.av = [conta.av, 'sem linha de visão (parede no caminho)'].filter(Boolean).join(' · ');
@@ -839,4 +840,9 @@ function reacaoResolve(k) {
       }, 500);
   }
   setTimeout(reacaoMostra, 900);
+}
+/* Lança de montaria na regra de 2014: atacar alguém a até 1,5 m tem desvantagem (na de 2024 a regra saiu) */
+function lancaDeMontariaColada(ficha, atacante, alvo, alcance) {
+  if (!ficha || ficha.sis !== '2014' || !alvo || !alcance || alcance.t !== 'cac' || alcance.base !== 'Lança de montaria') return false;
+  return quadradosEntre(atacante, alvo) <= 1;
 }

@@ -99,6 +99,7 @@ function melhorDeDuas(rola) {
 const ARMAS_DUAS_MAOS = ['alabarda', 'espada grande', 'glaive', 'machado grande', 'malho', 'pique', 'lanca de montaria'];
 const ARMAS_VERSATEIS = ['bordao', 'lanca', 'tridente', 'espada longa', 'machado de batalha', 'martelo de guerra'];
 function minimoDaArma(f, nome) {
+  if (typeof lancaComUmaMao === 'function' && lancaComUmaMao(f, nome)) return 0; // montado, a Lança de montaria é de uma mão (20-mesa/020)
   // 2014: o estilo de luta Combate com Armas Grandes (escolha 'grandes') rerrola 1 e 2 uma vez: devolve -2 (sorteiaComPiso, 090-dados)
   const estilo2014 = f.sis === '2014' && Object.values(f.esc || {}).some(lista => Array.isArray(lista) && lista.includes('grandes'));
   if (estilo2014 && nome.flag !== 'r') return armaGrandeOuVersatil(nome) ? -2 : 0;
