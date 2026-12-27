@@ -213,7 +213,7 @@ function publicaAuras() {
       });
     }
     const a = (token.dados || {}).aup || [];
-    if (JSON.stringify(a) !== JSON.stringify(lista)) salvaDadosDoToken(token, { aup: lista.length ? lista : undefined });
+    if (!iguaisEmJson(a, lista)) salvaDadosDoToken(token, { aup: lista.length ? lista : undefined });
   } catch (e) {}
 }
 const auraDados = t => {

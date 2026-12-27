@@ -379,8 +379,11 @@ async function mapaSub() {
         if (st !== 'SUBSCRIBED') OBJETOS_DA_MESA.full = 0;
         else if (MAPA.rt === false && MAPA.rtJa) redeVoltou(); // o canal caiu e voltou: busca o que passou nesse meio-tempo (038)
         MAPA.rt = st === 'SUBSCRIBED';
+        const acabouDeEntrar = MAPA.rt && MAPA.avisouEntrada !== sid;
         MAPA.rtJa = MAPA.rtJa || MAPA.rt;
         if (MAPA.rt) {
+          MAPA.avisouEntrada = sid;
+          if (acabouDeEntrar) mandaParaMesa('mb', {}); // quem já estava na mesa vê a pessoa e o personagem dela na hora
           if (TV) mandaParaMesa('tv?', {});
           avisaMinhaVersao();
           mandaParaMesa('ver?', {});

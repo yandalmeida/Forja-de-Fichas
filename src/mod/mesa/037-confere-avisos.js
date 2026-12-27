@@ -37,7 +37,7 @@ function agendaConferencia() {
 function foiDesmentido(disse, linha) {
   if (disse.x !== undefined && Math.hypot(disse.x - linha.x, disse.y - linha.y) > 1) return true;
   const gravados = linha.dados || {};
-  return linha.dados !== undefined && Object.keys(disse.dados).some(k => !iguaisEmJson(ordenaChaves(disse.dados[k]), ordenaChaves(gravados[k])));
+  return linha.dados !== undefined && Object.keys(disse.dados).some(k => !iguaisEmJson(disse.dados[k], gravados[k]));
 }
 /* o banco devolve as chaves em outra ordem: compara sem depender dela */
 function ordenaChaves(valor) {

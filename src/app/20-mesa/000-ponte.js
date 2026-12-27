@@ -374,6 +374,9 @@ function animarObjetosHTML(...a) {
 function comecaArea(...a) {
   return mesaChama('comecaArea', a);
 }
+function escolhePersonagemDaMesa(...a) {
+  return mesaChama('escolhePersonagemDaMesa', a);
+}
 function insisteNaRede(...a) {
   return mesaChama('insisteNaRede', a);
 }

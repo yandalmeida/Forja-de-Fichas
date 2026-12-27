@@ -239,7 +239,8 @@ const gravacaoConfere = () => {
     if (SESSAO && !MAPA.off) carregaTokens();
   }, ESPERA_DA_GRAVACAO + 300);
 };
-const iguaisEmJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+/* o banco (jsonb) devolve as chaves em outra ordem: comparar só o texto acusaria mudança onde não há, e a mesa regravaria a mesma coisa sem parar */
+const iguaisEmJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b) || JSON.stringify(ordenaChaves(a)) === JSON.stringify(ordenaChaves(b));
 /* junta uma linha do banco no token, sempre no mesmo objeto, para ninguém ficar com uma cópia velha na mão */
 function tokenRecebe(row) {
   const token = MAPA.toks.get(row.id) || foraDeCena().get(row.id) || {},

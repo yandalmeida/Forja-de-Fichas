@@ -952,6 +952,7 @@ Object.assign(act, {
     if (resposta && resposta.error && resposta.error.code !== '23505') avisaNaMesa('Removido, mas não foi possível impedir a volta: ' + resposta.error.message);
     await mesaBloqueioPuxa();
     puxaMembros();
+    mandaParaMesa('mb', {});
   },
   async seslibera(botao) {
     if (!SESSAO) return;

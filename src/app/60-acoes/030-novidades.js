@@ -775,14 +775,7 @@ const REGRAS_DOS_CAMPOS = [
   {
     quando: campo => campo.dataset.sesf !== undefined,
     muda(campo, commit) {
-      if (commit && SESSAO) {
-        Promise.resolve(
-          SUPABASE.from('sessao_membros')
-            .update({ ficha_id: campo.value || null, nick: meuApelido() })
-            .eq('sessao', SESSAO.id)
-            .eq('user_id', usuarioLogado.id)
-        ).then(() => puxaMembros());
-      }
+      if (commit && SESSAO) escolhePersonagemDaMesa(campo.value);
     }
   },
   {

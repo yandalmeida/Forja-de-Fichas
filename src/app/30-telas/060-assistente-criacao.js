@@ -1558,10 +1558,7 @@ function criar() {
   ficha.pv.atual = calcula(ficha).pv;
   if (ehSw(dados)) swCriarEquip(ficha, dados); /* SW5e: armas, armadura, escudo e créditos do assistente */
   salvaFicha(ficha);
-  if (dados.mesa && SESSAO && SESSAO.id === dados.mesa)
-    Promise.resolve(
-      SUPABASE.from('sessao_membros').update({ ficha_id: ficha.id, nick: meuApelido() }).eq('sessao', SESSAO.id).eq('user_id', usuarioLogado.id)
-    ).then(() => setTimeout(puxaMembros, 1500));
+  if (dados.mesa && SESSAO && SESSAO.id === dados.mesa) escolhePersonagemDaMesa(ficha.id);
   const vt = dados.sis === '2014' && especieDe(dados).talento && especieDe(dados).n,
     bgTal = ehSw(dados) && (antecedente.talentos || []).length ? antecedente : null;
   rascunho = null;

@@ -116,3 +116,15 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - Ocultar com a mesa aberta avisa os outros na hora (`tkoc`). Antes a tela do jogador ficava com uma cópia velha, e o Sentido Divino falava de quem já não estava lá.
 - Escondido × Ver o Invisível (`veInvisivel`): em 2024 acha, em 2014 não.
 - Teste: `testes/ocultos_e_sentidos.py`.
+
+## Atraso entre as telas (26/12/2026, conta 4)
+- **O banco (jsonb) devolve as chaves em outra ordem.** Comparar dado do banco com `JSON.stringify` acusa mudança que não existe. Use sempre `iguaisEmJson`
+  (040-nevoa-fog-war), que não liga para a ordem. Era o que fazia um token com foto enquadrada e anel ser regravado a cada 3 s, sem fim, em toda tela aberta
+  do dono: 4.900 gravações e 10.000 leituras num dia, cada uma redesenhando o mapa de todos. A aura (`publicaAuras`) tinha o mesmo erro.
+- `testes/banco_falso.js` agora embaralha as chaves como o banco de verdade: erro desse tipo aparece nos testes.
+- Trocar de personagem passa por `escolhePersonagemDaMesa` (040-armazenamento-sincronizacao): espera a ficha subir, grava e manda o sinal `mb`. Sem o sinal, os
+  outros só viam a troca na conferência de 60 s. Entrar na mesa e remover alguém também mandam `mb`.
+- `fm` (ficha mudou): quem pode ler busca só aquela ficha, em 250 ms (`buscaFichaDoMembro`); antes buscava todas, com espera de até 3 s. Colega de ficha privada
+  busca o cartão, no máximo a cada 3 s (antes esperava os 60 s).
+- As abas do mesmo aparelho se avisam (`outrasAbas`, BroadcastChannel) quando uma ficha sobe, e `mesaFichasAtualiza` renova também a lista do alto da mesa.
+- Teste: `testes/mesa_ao_vivo.py`. Para medir de novo no banco: contar `token_dados` por 15 minutos nos registros do Supabase; com a mesa parada deve dar zero.

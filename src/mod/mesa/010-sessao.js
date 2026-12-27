@@ -295,14 +295,7 @@ async function puxaMembros() {
     if (view === 'sessao') desenhaMesa();
     return;
   }
-  /* a ficha do banco pode ser mais velha que o último aviso de PV e concentração */
-  linhas.forEach(m => {
-    const x = PV_REGISTRADO.get(m.user_id);
-    if (x && m.ficha && Date.now() - x.t < 4000) {
-      pvForcadoAplica(m.ficha, x.p);
-      delete fichasEmCache[m.user_id];
-    }
-  });
+  linhas.forEach(mantemPvRecente);
   membrosDaMesa = linhas;
   if (view === 'sessao') desenhaMesa(true);
   setTimeout(publicaAuras, 0);
@@ -632,15 +625,16 @@ function regraMudou(campo) {
     desenhaFicha();
 }
 function mesaFichasAtualiza() {
-  const lista = $('#ses-f');
-  if (!lista) return;
-  const escolhida = lista.value;
-  lista.innerHTML =
-    `<option value="">Nenhum (só assistir)</option>` +
-    mesaFichas()
-      .map(f => `<option value="${esc(f.id)}">${esc(f.nome || 'Sem nome')}</option>`)
-      .join('');
-  lista.value = escolhida;
+  // a lista de quem vai entrar numa mesa e a do alto da mesa já aberta
+  document.querySelectorAll('#ses-f, [data-sesf]').forEach(lista => {
+    const escolhida = lista.value;
+    lista.innerHTML =
+      `<option value="">Nenhum (só assistir)</option>` +
+      mesaFichas()
+        .map(f => `<option value="${esc(f.id)}">${esc(f.nome || 'Sem nome')}</option>`)
+        .join('');
+    lista.value = escolhida;
+  });
 }
 function minhasMesasHTML() {
   if (minhasMesas === null || Date.now() - relogioDaLista > 60000) {

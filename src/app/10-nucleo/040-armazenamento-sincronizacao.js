@@ -60,6 +60,8 @@ let nuvemDasFichas = null,
   ultimaEdicao = 0,
   meuId = null,
   nuvemOk = false;
+/* as outras abas do site neste aparelho: ficha feita numa aparece na lista da mesa aberta na outra */
+const outrasAbas = window.BroadcastChannel ? new BroadcastChannel('forja-fichas') : { postMessage() {}, addEventListener() {} };
 const enviando = {},
   enviarDeNovo = {},
   relogiosDeEnvio = {},
@@ -182,13 +184,13 @@ function enviaFicha(id) {
   if (!nuvemDasFichas || !fichas[id] || id === ID_SO_LEITURA || fichas[id].dono !== meuId) return;
   if (enviando[id]) {
     enviarDeNovo[id] = 1;
-    return;
+    return enviando[id]; // quem espera o envio espera também a volta seguinte
   }
-  enviando[id] = 1;
-  return Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/' + id).set(clone(fichas[id])))
+  enviando[id] = Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/' + id).set(clone(fichas[id])))
     .then(() => {
       horaNaNuvem[id] = fichas[id] && fichas[id].updatedAt;
       mostraSincronia('nuvem');
+      outrasAbas.postMessage({ enviou: id });
       try {
         fichaAvisa(id);
       } catch (e) {}
@@ -198,9 +200,10 @@ function enviaFicha(id) {
       enviando[id] = 0;
       if (enviarDeNovo[id]) {
         enviarDeNovo[id] = 0;
-        enviaFicha(id);
+        return enviaFicha(id);
       }
     });
+  return enviando[id];
 }
 /* manda já as fichas que ainda esperavam a hora de subir (saindo da conta, trocando de aba); espera no máximo 4 s */
 function enviaFichasPendentes() {
@@ -799,6 +802,7 @@ function bancoDaConta(sb, uid) {
           const confere = () => {
             if (usuarioLogado && !document.hidden) load();
           };
+          outrasAbas.addEventListener('message', () => usuarioLogado && load()); // mesmo escondida: a pessoa volta e já encontra
           setInterval(confere, 60000);
           addEventListener('focus', confere);
           document.addEventListener('visibilitychange', confere);
