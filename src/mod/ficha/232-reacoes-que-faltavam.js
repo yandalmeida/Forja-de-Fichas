@@ -77,3 +77,29 @@ const DEPOIS_DA_REACAO = {
 function depoisDaReacao(chave, situacao) {
   if (SESSAO && situacao.eu) DEPOIS_DA_REACAO[chave](situacao);
 }
+
+/* ================= transformação dos transmorfos (Eberron) e do worgen: 1 minuto, a reação de andar fica em mod/mesa/235 ================= */
+const BENEFICIO_DA_LINHAGEM = {
+  besta: { ca: 1 },
+  presas: { nt: 'ação bônus: mordida de 1d6 + FOR perfurante' },
+  passos: { vp: 3 },
+  caca: { tk: 'sab', nt: 'ninguém a até 9 m ataca você com vantagem' }
+};
+function transforma({ eu }, nome, efeito, valor) {
+  const texto = ganhaTemporarios(Math.max(1, valor), nome);
+  if (eu) pedeCondicoes([eu.id], [], nome, { ...porUmMinuto(eu), ...efeito });
+  mostraRolagem({ label: nome, total: valor, det: texto });
+}
+Object.assign(PASSOS_DOS_LIVROS, {
+  transmorfa: {
+    eco: 'bo',
+    faz(situacao) {
+      const { ficha, contas } = situacao;
+      const linhagem = ficha.especie.split('_')[1];
+      const base = /^transmorfo24/.test(ficha.especie) ? 2 * contas.pb : contas.lvl + contas.m.con;
+      const daBesta = linhagem === 'besta' ? sorteiaFace(6) : 0;
+      transforma(situacao, 'Transformação', BENEFICIO_DA_LINHAGEM[linhagem] || {}, base + daBesta);
+    }
+  },
+  voosombrio: { eco: 'bo', faz: situacao => transforma(situacao, 'Voo Sombrio', { vp: 3, res: 'necrótico' }, 2 * situacao.contas.pb) }
+});

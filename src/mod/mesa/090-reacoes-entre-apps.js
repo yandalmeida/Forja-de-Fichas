@@ -596,7 +596,10 @@ function respostaAoErro(token, ajudante) {
     if (!token || !ajudante || !regraLigada('rea') || !temReacaoLivre(token) || token.membro !== usuarioLogado.id) return;
     const ficha = minhaFicha();
     if (ficha && ehSw(ficha) && (+ficha.pv.atual || 0) > 0) revidaErroSw(token, ajudante, ficha); // 223
-    if (ficha && (+ficha.pv.atual || 0) > 0) alvoEvanescente(token, ficha); // 232
+    if (ficha && (+ficha.pv.atual || 0) > 0) {
+      alvoEvanescente(token, ficha); // 232
+      tirosMagistrais(token, ajudante, ficha); // 235
+    }
     if (
       !ficha ||
       (+ficha.pv.atual || 0) <= 0 ||

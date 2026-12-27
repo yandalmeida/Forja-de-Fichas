@@ -3,6 +3,7 @@ function abateRecebe(aviso) {
     const ficha = minhaFicha();
     if (!ficha || !aviso) return;
     abateDosLivros(ficha, calcula(ficha), aviso); // Toque da Morte (40-ficha/208)
+    sugaAVida(ficha, calcula(ficha), aviso); // Bebedor de Almas (mod/mesa/235)
     const c = calcula(ficha),
       src = temporarioFontes(ficha, c).find(x => x.k === 'sombrio');
     if (!src) return;

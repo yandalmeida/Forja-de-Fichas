@@ -412,6 +412,7 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'povo_lagarto')) armas.push(ataque('Mordida', '1d6', de2014 ? 'perfurante' : 'cortante'));
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
   if (ehDaEspecie(ficha, 'naga')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Constrição', '1d6', 'concussão'));
+  if (/^transmorfo(24)?_presas$/.test(ficha.especie || '')) armas.push(ataque('Mordida (transformado, ação bônus)', '1d6', 'perfurante'));
   if (ehDaEspecie(ficha, 'viashino')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Cauda Chicoteante (reação)', '1d4', 'cortante'));
   // Caçador de Sangue (209), Místico (210) livros de fãs (216) e prestígio (217)
   [...armasDoCacadorDeSangue(ficha), ...armasDoHomebrew2(ficha), ...armasDosFas(ficha, calcula(ficha)), ...armasDoPrestigio(ficha, calcula(ficha))].forEach(

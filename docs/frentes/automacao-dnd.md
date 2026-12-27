@@ -513,9 +513,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - mod/mesa/232: revides, Alvo Evanescente (erraram você) e Surto Vingativo (passou na salvaguarda). `mot.van` dá vantagem no revide e `mot.mk` limita à arma do item.
 - Defesas Sedutoras de 2024: faltava o atacante fazer SAB ou sofrer o mesmo dano em psíquico.
 - Desvanecer e Segunda Chance não tinham contador: agora 1×/descanso curto.
-- Falta: reações do fim do turno de um inimigo ao lado (Escaramuça, Diplomata do Elísio, Voo Sombrio, Transformação do transmorfo), a Cauda Chicoteante do viashino,
-  Tocado por Mythal (tabela de d20), Fúria Orc, Sorte Farta, Dádiva do Bebedor de Almas e Dádiva do Terror, Pedra Ioun da Absorção, Tiros Magistrais, e as de subclasses de fãs.
-  Ornamentos Escamados, Escudo de Ruídio e Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
+- Falta: Tocado por Mythal (tabela de d20), Fúria Orc, Sorte Farta, Pedra Ioun da Absorção e as de subclasses de fãs. Ornamentos Escamados, Escudo de Ruídio e
+  Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
 - Espada da Resposta: o dano que ignora resistência e imunidade ainda é ajustado à mão. Teste: `testes/reacoes_que_faltavam.py`.
 - **E do feiticeiro:** `ficha.laminaEnc` (benefício da Lâmina Encantada, vale enquanto houver concentração), `circuloComSangue` (a próxima magia conta como de círculo
   maior), `dadosMg` (área com dado por círculo), `elementoQuePenetra` e `mutacaoSobrevivente`. `testes/modulos.js` acusa dois botões com o mesmo id.
@@ -530,3 +529,12 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **E do monge:** `critMeu` (margem de crítico de um golpe só), `pocoDoSadhaka` (muda o máximo de pontos, 40-ficha/060), `mongeDeFerro` (CA e deslocamento de armadura),
   `tatuagemNaSalvaguarda`, `disputaEDerruba`, `golpeDesarmado`. `testes/modulos.js` acusa nome de módulo igual ao de um
   catálogo do window. As defesas de `defesasDosLivros` agora levam `nm` (só não mágico) e `sp` (só de magias).
+
+## Reações na virada dos turnos (27/12/2026, conta 3)
+- `mod/mesa/235`: `turnosViraram(iniciativa)` compara `tt` e `tf` (turnos começados e encerrados) com o que o app já viu; voltar a vez não conta. Cada jogador
+  pergunta no próprio app. Reação nova: uma linha em `REACOES_DA_VIRADA` (`quando` 'fim' ou 'ini', `alcance`, `tem`, `uso`, `faz`; `noBotao` = o botão já gasta a reação).
+- Andar com a reação: `comecaCaminhada(token, metros, nome)` (mod/mesa/155) espera um toque no mapa. Conta terreno difícil, para na parede, entra nas áreas do caminho, não
+  gasta o deslocamento do turno nem provoca ataque. `{ anda: 1 }` num efeito convida outro jogador (Movimento Inspirador).
+- Achado junto: a transformação dos transmorfos (8 linhagens) e o Voo Sombrio do worgen só tinham o contador. Agora têm botão, PV temporários e efeito de 1 minuto.
+- Também: Tiros Magistrais, Dádiva do Bebedor de Almas e Cauda Chicoteante do viashino. Teste: `testes/reacoes_da_virada.py`.
+- Falta: o Halo de Esporos também vale quando alguém entra a 3 m (por enquanto, só o botão); "ninguém a 9 m ataca com vantagem" do transmorfo da caça é só nota.

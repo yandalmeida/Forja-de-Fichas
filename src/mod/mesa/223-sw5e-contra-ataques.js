@@ -133,6 +133,7 @@ function quedaReageSw(ids, levantou) {
 function armaServeNoRevide(mot, arma) {
   const aDistancia = arma.flag === 'r';
   if (mot && mot.blaster) return aDistancia && (swArmaDoCatalogo(arma) || {}).grupo === 'blaster';
+  if (mot && mot.soCom) return arma.nome === mot.soCom; // Cauda Chicoteante (232)
   if (mot && mot.mk) return ehArmaDoCatalogo(arma, mot.mk); // só a arma do item que revida (40-ficha/232)
   return !aDistancia || !!(mot && mot.todas);
 }

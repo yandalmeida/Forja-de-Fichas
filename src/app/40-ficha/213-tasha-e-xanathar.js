@@ -164,6 +164,20 @@ ACOES_DOS_LIVROS.push(
     recurso: 'Olhos da Sepultura'
   },
   {
+    id: 'transmorfa',
+    n: 'Transformar',
+    dica: 'Ação bônus, 1 minuto: PV temporários e o benefício da sua linhagem',
+    quando: f => /^transmorfo/.test(f.especie || ''),
+    recurso: 'Transformação'
+  },
+  {
+    id: 'voosombrio',
+    n: 'Transformar',
+    dica: 'Ação bônus, 1 minuto: PV temporários, +3 m de deslocamento e resistência a necrótico',
+    quando: f => f.especie === 'worgen',
+    recurso: 'Voo Sombrio'
+  },
+  {
     id: 'cheiro',
     n: 'Marcar o Cheiro',
     dica: 'Ação bônus: marca (🎯) uma criatura a até 3 m; você sabe onde ela está a até 18 m, mesmo invisível',

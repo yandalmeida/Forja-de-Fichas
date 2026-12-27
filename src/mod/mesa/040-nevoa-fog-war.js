@@ -1605,6 +1605,7 @@ function minhasCondicoesNaVez() {
 function iniciativaAnuncia() {
   const iniciativa = objetoDaIniciativa(),
     vez = iniciativa && iniciativa.dados.on ? iniciativa.dados.vez + '|' + (iniciativa.dados.r || 1) : null;
+  turnosViraram(iniciativa); // reações do fim e do começo do turno dos outros (235)
   if (OBJETOS_DA_MESA.vez === undefined) {
     OBJETOS_DA_MESA.vez = vez;
     return;
@@ -1624,6 +1625,7 @@ function iniciativaAnuncia() {
   const objeto = OBJETOS_DA_MESA.m.get(iniciativa.dados.vez),
     nome = objeto ? objeto.dados.n : 'um inimigo';
   if (ehMinhaVez()) COMBATE.reac = false;
+  if (ehMinhaVez() && MAPA.tele && MAPA.tele.andando) MAPA.tele = null; // a caminhada da reação não passa para o meu turno
   if (objeto && objeto.dados.u === usuarioLogado.id)
     setTimeout(() => {
       if (ehMinhaVez()) pedeSalvaguardaDeMorte();

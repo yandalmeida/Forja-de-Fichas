@@ -442,6 +442,12 @@ const REVIDES_QUE_FALTAVAM = [
     d: 'Gasta a reação para um ataque com a sua arma.'
   },
   {
+    n: 'Cauda Chicoteante',
+    soCom: 'Cauda Chicoteante (reação)',
+    tem: daEspecieComTraco('Cauda Chicoteante'),
+    d: 'Gasta a reação para um ataque com a cauda.'
+  },
+  {
     n: 'Espada da Resposta',
     arma: 'dm_espada_resposta',
     tem: comArmaDoLivro('dm_espada_resposta'),
@@ -466,6 +472,14 @@ function nomesDasReacoesQueFaltavam(ficha, contas) {
   comTalento('au_pressagios', 'Premonição Prestativa', 'Premonição Prestativa');
   comTalento('pp_sentinela', 'Alvo Evanescente', 'Alvo Evanescente');
   comTalento('pp_baluarte', 'Surto Vingativo', 'Surto Vingativo');
+  comTalento('de_almas', 'Sugar a Vida', 'Sugar a Vida');
+  comTalento('de_terror', 'Fujam, Tolos!', 'Fujam, Tolos!');
+  if (temTalento(ficha, ['pp_elisio'])) nomes.push(['Diplomata do Elísio', '']);
+  ['Escaramuça', 'Movimento Inspirador', 'Galhos da Árvore', 'Halo de Esporos', 'Puxão do Guardião', 'Tiros Magistrais'].forEach(nome => {
+    if (temHabilidade(ficha, nome)) nomes.push([nome, '']);
+  });
+  if (ficha.especie === 'worgen') nomes.push(['Voo Sombrio', '']);
+  if (/^transmorfo(24)?_passos$/.test(ficha.especie)) nomes.push(['Transformação (Passos Longos)', '']);
   return nomes;
 }
 /* exported reacoesQueFaltavam, completaDefesasSedutoras, ajudasQueFaltavam, resgatesQueFaltavam, nomesDasReacoesQueFaltavam, REVIDES_QUE_FALTAVAM */

@@ -845,6 +845,10 @@ function poeUmEfeito(token, conds, de, molde) {
     fereAoPor(token, de, molde);
     return [];
   }
+  if (molde && molde.anda) {
+    convidaParaAndar(token, de); // Movimento Inspirador (235)
+    return [];
+  }
   if (molde && molde.seg) {
     segue(token, +molde.seg[0] || 0, +molde.seg[1] || 0);
     return [];

@@ -227,10 +227,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     }
   },
   esporosesp: { eco: 'bo', mesa: true, faz: espalhaEsporos },
-  movinsp: avisoNaMesa(
-    're',
-    '💃 Movimento Inspirador: o bardo anda até metade do deslocamento, e um aliado a até 9 m pode usar a reação para fazer o mesmo. Nada disso provoca ataques de oportunidade.'
-  ),
+  movinsp: { eco: 're', mesa: true, faz: ({ eu }) => movimentoInspirador(eu) }, // mod/mesa/235
   ladraomag: comLimite('ladraomag', () => 1, {
     eco: 're',
     mesa: true,

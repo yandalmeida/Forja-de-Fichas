@@ -2,9 +2,11 @@
    As tabelas e os usos estão em app/40-ficha/232. */
 
 /* ================= feriram a pessoa: ataque de resposta (respostaAoFerimento, mod/mesa/090) ================= */
+const revideServe = (revide, arma) => (revide.arma ? ehArmaDoCatalogo(arma, revide.arma) : !revide.soCom || arma.nome === revide.soCom);
 /* alcance corpo a corpo da pessoa: 3 m se alguma arma tem Alcance (ou só a arma do próprio revide) */
 function alcancaParaRevidar(ficha, revide, token, autor) {
-  const armas = (ficha.armas || []).filter(arma => arma.ativa !== false && arma.flag !== 'r' && (!revide.arma || ehArmaDoCatalogo(arma, revide.arma)));
+  const armas = (ficha.armas || []).filter(arma => arma.ativa !== false && arma.flag !== 'r' && revideServe(revide, arma));
+  if (revide.soCom && !armas.length) return false;
   const metros = armas.map(arma => +alcanceDaArma(arma).n || 1.5);
   return metrosEntre(token, autor) <= Math.max(1.5, ...metros) + 0.01;
 }
@@ -14,7 +16,7 @@ function revidesQueFaltavam(token, autor, ficha) {
     if (!revide.tem(ficha) || modoDaReacao(ficha, revide.n) === 'n') continue;
     const uso = revide.uso && usoDaReacao(ficha, contas, revide.uso);
     if ((revide.uso && !(uso && uso.sobra > 0)) || !alcancaParaRevidar(ficha, revide, token, autor)) continue;
-    pedeRevide(token, autor, { n: revide.n, tx: 'feriu', d: revide.d, res: uso ? uso.id : undefined, mk: revide.arma, van: revide.van });
+    pedeRevide(token, autor, { n: revide.n, tx: 'feriu', d: revide.d, res: uso ? uso.id : undefined, mk: revide.arma, soCom: revide.soCom, van: revide.van });
   }
 }
 
@@ -44,7 +46,7 @@ function gastaReacaoDaFicha(token, uso) {
   const ficha = minhaFicha();
   gravaEconomia(token, { re: 1 });
   COMBATE.reac = true;
-  ficha.res = { ...(ficha.res || {}), [uso.id]: (+(ficha.res || {})[uso.id] || 0) + 1 };
+  if (uso) ficha.res = { ...(ficha.res || {}), [uso.id]: (+(ficha.res || {})[uso.id] || 0) + 1 };
   salvaFicha(ficha);
   desenhaIniciativa();
 }
