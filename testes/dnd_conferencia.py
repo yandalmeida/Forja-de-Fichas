@@ -173,7 +173,8 @@ with sync_playwright() as p:
         if E(G,"ehAVezDoToken(MAPA.toks.get('tO'))"): break
         A_(G,'inipasso',v='1');W(700)
     E(P,"fechaJanela()");W(200)
-    mv(G,'tO',70*3,0);W(900)
+    mv(G,'tO',70*3,0)
+    espera(lambda:P.locator('#reaRoot [data-a=oaatk]').count())  # o pedido demora com a máquina ocupada
     tem=P.locator('#reaRoot [data-a=oaatk]').count()
     ok('Vingador: a paladina recebe o ataque de oportunidade',tem>=1,P.locator('#reaRoot').inner_text()[:200])
     if tem:
@@ -182,8 +183,10 @@ with sync_playwright() as p:
             P.locator('#reaRoot [data-a=oaatk]').first.click()
             # com a máquina ocupada (testes em paralelo) o aviso demora: espera até 5 s
             if espera(lambda:'Vingador Implacável' in E(P,"document.body.innerText")): acertou=True;break
-            E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:undefined})");mv(G,'tO',-70*3,0);mv(G,'tO',70*3,0);W(600)
-            if not P.locator('#reaRoot [data-a=oaatk]').count(): break
+            # errou: fecha a janela "Quer usar algo?", que segura o ataque, e o orc volta e provoca de novo, com o movimento do turno zerado
+            E(P,"fechaJanela()");E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:undefined})");W(400)
+            E(G,"(t=>{t.x=385;t.y=315;gravaMovimento(t);gravaEconomia(t,{mv:0})})(MAPA.toks.get('tO'))");W(400);mv(G,'tO',70*3,0)
+            if not espera(lambda:P.locator('#reaRoot [data-a=oaatk]').count()): break
         ok('Vingador: ao acertar avisa que pode andar metade do deslocamento',acertou,E(P,"document.body.innerText.slice(-300)"))
         espera(lambda:any(x.get('n')=='Vingador Implacável' for x in efs(G,'tO')));e=efs(G,'tO');ok('Vingador (2024): o orc atingido fica com deslocamento 0',any(x.get('n')=='Vingador Implacável' and x.get('vel0') for x in e),e)
     # ---------- poções com efeito, bebidas na mesa ----------
