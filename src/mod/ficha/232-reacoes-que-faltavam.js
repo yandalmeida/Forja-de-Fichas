@@ -2,6 +2,13 @@
    Os ataques de resposta e o que se usa quando erram a pessoa ou ela passa numa salvaguarda estão em mod/mesa/232.
    s: { ficha, contas, eu, autor, ataque, dano, tipo } */
 
+/* o atributo do aumento do talento manda na CD */
+function atributoDoAumento(ficha, chave, opcoes) {
+  const { a } = (ficha.tl || []).find(talento => talento.k === chave) || {};
+  return opcoes.includes(a) ? a : opcoes.reduce((melhor, at) => ((+ficha.attr[at] || 0) > (+ficha.attr[melhor] || 0) ? at : melhor));
+}
+const cdDoTalento = (ficha, contas, chave, opcoes) => 8 + contas.pb + contas.m[atributoDoAumento(ficha, chave, opcoes)];
+
 const umaSalvaguardaDoAutor = (s, pedido) => pedeSalvaguarda({ alvos: [s.autor.id], src: s.eu.id, ...pedido });
 const teleportaAte = (metros, nome) => s => comecaTeleporte(s.eu, metros, nome);
 

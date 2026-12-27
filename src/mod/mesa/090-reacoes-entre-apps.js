@@ -682,7 +682,7 @@ function ajudaUsa(x, opcao, resp) {
   salvaFicha(ficha);
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   const vaga = opcao.troca && t ? trocaComOAliado(token, t) : null;
-  const agressor = opcao.troca && temMarcaMaior(ficha, 'sentinela') && x.ds.q && MAPA.toks.get(x.ds.q.s);
+  const agressor = opcao.n === 'Guardião Vigilante' && temMarcaMaior(ficha, 'sentinela') && x.ds.q && MAPA.toks.get(x.ds.q.s);
   if (agressor)
     setTimeout(
       () =>

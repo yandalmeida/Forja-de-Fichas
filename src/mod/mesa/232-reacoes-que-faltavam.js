@@ -48,3 +48,16 @@ function gastaReacaoDaFicha(token, uso) {
   salvaFicha(ficha);
   desenhaIniciativa();
 }
+
+/* ================= a salvaguarda falhou: o que soma 1d4 ================= */
+/* de outra pessoa a até 9 m, ou minhas (ajudasNaSalvaguarda, mod/mesa/130). dado: rolado só quando a pessoa usa */
+function ajudasQueFaltavamNaSalvaguarda(ficha, contas, falta) {
+  if (falta > 4) return [];
+  const opcoes = [];
+  const premonicao = temTalento(ficha, ['au_pressagios']) && usoDaReacao(ficha, contas, 'Premonição Prestativa');
+  if (premonicao && premonicao.sobra > 0)
+    opcoes.push({ n: 'Premonição Prestativa', d: `soma 1d4 · gasta 1 uso (${premonicao.sobra})`, res: premonicao.id, dado: '1d4' });
+  if (comCarga('tc_arquivo_astros')(ficha))
+    opcoes.push({ n: 'Arquivo da Astromancia', d: 'soma 1d4 · gasta 1 carga', dado: '1d4', paga: gastaUmaCarga('tc_arquivo_astros') });
+  return opcoes;
+}

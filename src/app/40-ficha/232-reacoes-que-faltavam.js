@@ -38,13 +38,6 @@ function gastaUmaCarga(chave) {
     if (item) item.cg = Math.max(0, +item.cg - 1);
   };
 }
-/* o atributo do aumento do talento manda na CD */
-function atributoDoAumento(ficha, chave, opcoes) {
-  const { a } = (ficha.tl || []).find(talento => talento.k === chave) || {};
-  return opcoes.includes(a) ? a : opcoes.reduce((melhor, at) => ((+ficha.attr[at] || 0) > (+ficha.attr[melhor] || 0) ? at : melhor));
-}
-const cdDoTalento = (ficha, contas, chave, opcoes) => 8 + contas.pb + contas.m[atributoDoAumento(ficha, chave, opcoes)];
-
 /* ================= quando a pessoa sofre dano (reacaoFicha, 20-mesa/080) =================
    n nome · uso o recurso gasto · tem(ficha) · vale(s) · d(s) o que o botão diz · fx(s) muda o dano · ca bônus que pode fazer errar
    apos: nome do efeito em DEPOIS_DA_REACAO (mod/ficha/232) · paga: o que mais ela gasta
@@ -440,18 +433,6 @@ function resgatesQueFaltavam(ficha, contas, at, teste) {
     return [{ n: regra.n, d: d + ' · usa a reação' + (uso ? ` e 1 uso (${uso.sobra})` : ''), reacao: 1, ...(uso ? { res: uso.id } : {}), ...efeito }];
   });
 }
-/* de outra pessoa a até 9 m, ou minhas (ajudasNaSalvaguarda, mod/mesa/130). dado: rolado só quando a pessoa usa */
-function ajudasQueFaltavamNaSalvaguarda(ficha, contas, falta) {
-  if (falta > 4) return [];
-  const opcoes = [];
-  const premonicao = temTalento(ficha, ['au_pressagios']) && usoDaReacao(ficha, contas, 'Premonição Prestativa');
-  if (premonicao && premonicao.sobra > 0)
-    opcoes.push({ n: 'Premonição Prestativa', d: `soma 1d4 · gasta 1 uso (${premonicao.sobra})`, res: premonicao.id, dado: '1d4' });
-  if (comCarga('tc_arquivo_astros')(ficha))
-    opcoes.push({ n: 'Arquivo da Astromancia', d: 'soma 1d4 · gasta 1 carga', dado: '1d4', paga: gastaUmaCarga('tc_arquivo_astros') });
-  return opcoes;
-}
-
 /* ================= revides: reações que são um ataque (respostaAoFerimento, mod/mesa/090) ================= */
 const REVIDES_QUE_FALTAVAM = [
   {
@@ -487,4 +468,4 @@ function nomesDasReacoesQueFaltavam(ficha, contas) {
   comTalento('pp_baluarte', 'Surto Vingativo', 'Surto Vingativo');
   return nomes;
 }
-/* exported reacoesQueFaltavam, completaDefesasSedutoras, ajudasQueFaltavam, resgatesQueFaltavam, ajudasQueFaltavamNaSalvaguarda, nomesDasReacoesQueFaltavam, REVIDES_QUE_FALTAVAM */
+/* exported reacoesQueFaltavam, completaDefesasSedutoras, ajudasQueFaltavam, resgatesQueFaltavam, nomesDasReacoesQueFaltavam, REVIDES_QUE_FALTAVAM */
