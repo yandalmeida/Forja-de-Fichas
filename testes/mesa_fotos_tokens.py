@@ -58,6 +58,10 @@ with sync_playwright() as p:
     ok('a jogadora vê a imagem nova',img(P,lid)==PNG2)
     E(G,"salvaDadosDoToken(MAPA.toks.get('%s'),{forma:1},{i2:%s})"%(lid,json.dumps(PNG)));W(1500)
     ok('trocar a 2ª forma grava em sessao_fotos',foto(lid)['img2']==PNG and foto(lid)['img']==PNG2 and not linha(lid).get('img2'),foto(lid))
+    # 3b) o aviso do banco ao mover traz a coluna vazia: não pode apagar a foto na tela dos outros
+    E(G,"trocaImagemDoToken(MAPA.toks.get('tU'),%s)"%json.dumps(PNG));W(1200)
+    E(G,"(()=>{const t=MAPA.toks.get('tU');t.x=770;gravaMovimento(t)})()");W(1500)
+    ok('mover não apaga a foto na tela dos outros',img(P,'tU')==PNG and img(G,'tU')==PNG,[img(P,'tU')[-6:],img(G,'tU')[-6:]])
     # 4) trocar a imagem do token antigo passa a foto para a tabela nova
     E(G,"trocaImagemDoToken(MAPA.toks.get('tV'),%s)"%json.dumps(PNG));W(1200)
     ok('token antigo: a imagem nova vai para sessao_fotos',foto('tV') and foto('tV')['img']==PNG,foto('tV'))

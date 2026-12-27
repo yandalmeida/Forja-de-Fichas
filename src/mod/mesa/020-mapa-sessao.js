@@ -180,12 +180,14 @@ function ouveTokenDoBanco(p) {
   } else {
     const t = { ...(p.new || {}) };
     if (!t.id) return;
+    // com as fotos em sessao_fotos (108), a coluna vem vazia em todo aviso: vazio não apaga a foto da tela, só imagem de verdade (app antigo) entra
+    const fotosForaDaLinha = FOTOS_DA_SESSAO.sessao === SESSAO.id && FOTOS_DA_SESSAO.separadas;
     if ('img' in t) {
-      MAPA.imgs[t.id] = t.img || '';
+      if (t.img || !fotosForaDaLinha) MAPA.imgs[t.id] = t.img || '';
       delete t.img;
     }
     if ('img2' in t) {
-      MAPA.imgs2[t.id] = t.img2 || '';
+      if (t.img2 || !fotosForaDaLinha) MAPA.imgs2[t.id] = t.img2 || '';
       delete t.img2;
     }
     avisoConfirmado(t.id);
@@ -487,6 +489,7 @@ async function carregaMeta() {
 }
 async function carregaTokens() {
   if (!SESSAO || MAPA.off) return;
+  await fotosSeparadas(); // decide antes dos avisos do banco se a foto mora em sessao_fotos (108)
   let r;
   const q = () =>
     SUPABASE.from('sessao_tokens')
