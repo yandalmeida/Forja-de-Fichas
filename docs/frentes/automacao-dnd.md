@@ -420,3 +420,11 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
     Coveiro Arcano. A linha da perícia e da ferramenta mostra "+1d4"; as disputas da mesa (`rolaDisputa`, mod/mesa/060) somam o dado.
   - Fica de fora (dependem de situação): "ao usar Procurar" (Vigias, Ravenloft), Mestre Comandante (dado para aliados), a ferramenta do vedalken
     (não há escolha guardada), e os do SW5e (frente da conta 3). Talento criado na Oficina ainda não tem campo para o dado.
+
+## Arremesso na mesa (27/12/2026, conta 2)
+- `arma.arremessadas` = quantas estão no chão (`quantasNoChao`, `quantasNaMao`, `noChaoHTML` em `10-nucleo/052`; ações em `mod/ficha/228`).
+- `arremessaArma` roda em `act.atk`, só com a iniciativa ligada, quando o alvo está além do alcance corpo a corpo (dardo e rede contam sempre).
+  Arma que diz "volta para a mão" e as postas por característica não contam (`voltaSozinha`).
+- Sem nenhuma na mão, `temArmaNaMao` oferece "Pegar uma e atacar". Na luta pega-se uma por vez; no fim, `ofereceRecolher` pergunta se recolhe tudo.
+  O − do inventário, com armas no chão, tira uma das perdidas. Não medimos onde a arma caiu: quem joga decide se dá para pegar.
+- Teste: `testes/arremesso.py`.

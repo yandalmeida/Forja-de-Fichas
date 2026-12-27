@@ -20,7 +20,7 @@ function noChaoHTML(ficha, arma, indice) {
   const soLer = soLeitura && ficha.id === ID_SO_LEITURA;
   const rotulo = iniciativaLigada() ? 'Pegar uma' : noChao > 1 ? 'Recolher ' + noChao : 'Recolher';
   return (
-    `<span class="munl"><span>${noChao} no chão, ${quantasNaMao(arma) || 'nenhuma'} na mão</span>` +
+    `<span class="munl noChao"><span>${noChao} no chão, ${quantasNaMao(arma) || 'nenhuma'} na mão</span>` +
     (soLer ? '' : `<button class="btn sm ghost" data-a="recolhearma" data-f="${ficha.id}" data-v="${indice}">↩ ${rotulo}</button>`) +
     `</span>`
   );
