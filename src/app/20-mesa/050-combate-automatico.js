@@ -58,6 +58,7 @@ const limiteDeAcoesLigado = () => regraLigada('eco') && configDoCombate().lim !=
 function gastaAcao(gasto, token) {
   token = token || meuTokenNaCena();
   if (!gasto || !token || !idDoTurnoAtual(token)) return;
+  if (typeof gasto === 'string') gasto = { tp: gasto }; // gastaAcao('bo', token)
   const economia = economiaDe(token);
   if (gasto.tp === 'atkc') {
     gravaEconomia(token, { atq: Math.max(0, (+economia.atq || 0) - 1) });

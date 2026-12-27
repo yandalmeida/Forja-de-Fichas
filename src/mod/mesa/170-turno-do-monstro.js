@@ -118,14 +118,20 @@ function proximoDoGrupoHTML(token) {
   const proximo = entrada && tokensDaEntrada(entrada).find(outro => outro.id !== token.id && !semVida(outro) && temAcaoSobrando(economiaDe(outro)));
   return proximo ? `<button class="btn sm pri" data-a="veztok" data-v="${esc(proximo.id)}">Agora ${esc(nomeVisto(proximo))} ▶</button>` : '';
 }
-/* chamada por economiaHTML (050) */
-function turnoDoMonstroHTML(token) {
+const reacoesDoMonstroHTML = monstro =>
+  (monstro.re || [])
+    .filter(reacao => reacao.n)
+    .map(reacao => `<p class="filtroReacao"><b>${esc(reacao.n)}</b> ${esc(reacao.t || '')}</p>`)
+    .join('') || '<p class="mute filtroReacao">Nenhuma reação escrita, só o ataque de oportunidade.</p>';
+/* chamada por economiaHTML (050). filtro: 'ac', 'bo' ou 're' mostra só o que gasta aquilo (056) */
+function turnoDoMonstroHTML(token, filtro = '') {
   if (!infoDoToken(token).mon || token.membro || !podeMexerNoToken(token) || mesaEhCyberpunk(SESSAO) || incapacitadoPor(token)) return '';
   const monstro = monstroDoToken(token);
   const alvos = alvosDaVez(token);
-  const acoes = acoesComBotao(token, monstro);
-  const varios = (monstro.ac || []).find(acao => /ataques? m[uú]ltiplos|multiataque/i.test(acao.n || ''));
-  const magias = monstroMagiaHTML(monstro);
+  if (filtro === 're') return reacoesDoMonstroHTML(monstro);
+  const acoes = acoesComBotao(token, monstro).filter(({ grupo }) => !filtro || grupo === filtro);
+  const varios = filtro !== 'bo' && (monstro.ac || []).find(acao => /ataques? m[uú]ltiplos|multiataque/i.test(acao.n || ''));
+  const magias = filtro === 'bo' ? '' : monstroMagiaHTML(monstro);
   const aberto = !!MAPA.magiasAb;
   return (
     `<div class="atks">${golpesPendentesHTML()}${acoes.some(({ jeito }) => jeito !== 'usar') ? emQuemHTML(token, alvos) : ''}` +

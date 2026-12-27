@@ -499,6 +499,8 @@ Object.assign(act, {
       if (!tid && valor) g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + valor);
     });
     if (tid && SESSAO && valor) danoAplica(tid, valor, '', ficha.nome, true);
+    const meuToken = SESSAO ? tokenDaFichaAberta() : null;
+    if (meuToken) gastaAcao(ficha.sis === '2014' ? 'ac' : 'bo', meuToken);
     if (cs.length && SESSAO) {
       const t = tid ? MAPA.toks.get(tid) : tokenDaFichaAberta();
       if (t) {

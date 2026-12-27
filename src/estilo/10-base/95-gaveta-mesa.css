@@ -12,7 +12,7 @@
   .mpov.mpov .inicorpo:last-child{padding-bottom:12px}
   .mpov .ecoc{min-height:44px}
   .mpov .initabs:not(.aberta){display:none}
-  .mpov .inicorpo.curta :is(.ecog,.atkp){display:none}
+  .mpov .inicorpo.curta .ecob:not(.filtrando) :is(.ecog,.atkp){display:none}
   /* o cartão do token toma o lugar do painel */
   .mpstage:has(>#mapaSel>*) #mpIni{display:none}
   #mapaSel.gaveta,.mpstage>#mapaSel:not(:empty){left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:56%;border-radius:18px;animation:gavetaSobe .2s ease-out}

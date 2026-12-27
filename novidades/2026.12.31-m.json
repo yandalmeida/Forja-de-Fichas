@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Filtro de ações no combate",
+ "novo": [
+  "No painel de Combate, toque em Ação, Bônus ou Reação para ver só o que dá para usar com aquilo: armas, magias, habilidades, poções e itens",
+  "Os ataques da ação bônus (segunda arma, Rajada de Golpes...) têm botão próprio no filtro Bônus"
+ ],
+ "melhor": [
+  "Para marcar uma ação como usada, toque nela e depois em Já usei",
+  "O mestre filtra as ações do monstro do mesmo jeito"
+ ],
+ "corrigido": [
+  "Expulsar Mortos-Vivos, Sentido Divino, Retomar o Fôlego e Cura pelas Mãos agora gastam a ação do turno"
+ ]
+}

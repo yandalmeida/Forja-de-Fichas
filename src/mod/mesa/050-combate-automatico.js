@@ -899,8 +899,9 @@ function economiaClasse(token, acao) {
 function movimentoEAcoesHTML(token, economia, lim, V, resta, pct, botao) {
   const montaria = montariaDe(token),
     andou = montaria ? economiaDe(montaria) : economia;
+  const filtro = filtroDeAcao(token); // com um filtro ligado, só o que gasta a ação do personagem
   const daMontaria = (acao, nome, dica) =>
-    `<button class="btn sm" data-a="ecoac" data-v="${acao}" data-id="${esc(montaria.id)}" title="${dica}">${nome}</button>`;
+    filtro ? '' : `<button class="btn sm" data-a="ecoac" data-v="${acao}" data-id="${esc(montaria.id)}" title="${dica}">${nome}</button>`;
   return (
     (montaria ? `<div class="mute" style="font-size:12px;margin-top:4px">♞ Montado em ${esc(nomeVisto(montaria))}: quem anda é a montaria.</div>` : '') +
     `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
@@ -962,28 +963,29 @@ function economiaHTML() {
     lim = limiteDeMovimento(anda),
     inc = motivoDeNaoAgir(token),
     deslocamento = deslocamentoDe(anda);
-  const ch = (k, ic, n, us) =>
-    `<button class="ecoc${us ? ' us' : ''}" data-a="ecotog" data-v="${k}" data-id="${esc(token.id)}"` +
-    ` aria-pressed="${us ? 'true' : 'false'}" title="` +
-    (us ? 'Usada. Toque para devolver' : 'Disponível. Toque para marcar como usada') +
-    `">${ic} ${n}</button>`;
   const resta = Math.max(0, lim - (+economiaDe(anda).mv || 0)),
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
     ac = (+economia.acx || 0) + 1 - (+economia.ac || 0);
   const choque = condicoesDe(token).includes('chocado');
+  const filtro = filtroDeAcao(token);
   const botao = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(token.id)}" title="${tt}">${n}</button>`;
+  const botaoFiltrado = (v, n, tt) => (!filtro || tempoDaAcaoDoTurno(token, v) === filtro ? botao(v, n, tt) : '');
+  const daFicha = filtro ? opcoesDaFichaHTML(token, filtro) : ataquesNoPainelHTML(token);
+  const escolhas = (!filtro || filtro === 'ac' ? ataqueLinha(token, economia) : '') + daFicha + turnoDoMonstroHTML(token, filtro);
   return (
-    `<div class="ecob">${grupo.length > 1 ? grupoDaVezHTML(grupo, token) : ''}` +
+    `<div class="ecob${filtro ? ' filtrando' : ''}">${grupo.length > 1 ? grupoDaVezHTML(grupo, token) : ''}` +
     (souMestre || token.membro !== usuarioLogado.id
       ? `<div class="mute" style="font-size:12px;margin-bottom:4px">Ações de ${esc(infoDoToken(token).nome)}</div>`
       : '') +
     (inc ? `<div style="font-size:13px;color:#f87171;margin-bottom:4px">🚫 ${nomeDaCondicao(inc)}: não pode agir.</div>` : '') +
     `\n ` +
     (choque ? `<div style="font-size:13px;color:#38bdf8;margin-bottom:4px">⚡ Chocado: só a ação ou só a ação bônus, sem reações.</div>` : '') +
-    `<div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}` +
-    ch('re', '⚡', reacaoDobradaSw(token) ? 'Reação ×2' : 'Reação', !!economia.re) +
-    `</div>\n ${mv ? ataqueLinha(token, economia) + ataquesNoPainelHTML(token) + turnoDoMonstroHTML(token) : ''}${souMestre && mv ? monstroEspecieHTML(token) : ''}\n ` +
-    (mv ? movimentoEAcoesHTML(token, economia, lim, deslocamento, resta, pct, botao) : '') +
+    `<div class="ecol">${botaoDoFiltro(token, economia, 'ac', ac > 1 ? '⚔ Ação ×' + ac : '⚔ Ação')}${botaoDoFiltro(token, economia, 'bo', '✦ Bônus')}` +
+    botaoDoFiltro(token, economia, 're', reacaoDobradaSw(token) ? '⚡ Reação ×2' : '⚡ Reação') +
+    `</div>${filtro ? topoDoFiltroHTML(token, economia, filtro, mv) : ''}\n ` +
+    (mv || filtro === 're' ? escolhas : filtro ? `<fieldset class="filtroEspera" disabled>${escolhas}</fieldset>` : '') +
+    `${souMestre && mv && !filtro ? monstroEspecieHTML(token) : ''}\n ` +
+    (mv ? movimentoEAcoesHTML(token, economia, lim, deslocamento, resta, pct, botaoFiltrado) : '') +
     `\n ` +
     (economia.prep && economia.prep.r && podeMexerNoToken(token)
       ? `<div class="prepl"><span>⏳ <b>Preparado:</b> ${esc(preparadaTexto(economia.prep))}</span>` +

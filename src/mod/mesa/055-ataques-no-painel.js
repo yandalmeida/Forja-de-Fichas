@@ -156,15 +156,17 @@ function cuidaDosAlvosMarcados() {
   ALVOS_DE_PE.forEach(id => !ficam.includes(id) && ALVOS_DE_PE.delete(id));
   if (ficam.length !== MAPA.alvos.size) marcaAlvos(ficam);
 }
-function ataquesNoPainelHTML(token) {
-  const ficha = token.membro === usuarioLogado.id ? minhaFicha() : null;
-  if (!ficha || ehCpr(ficha) || incapacitadoPor(token)) return '';
-  const contas = calcula(ficha);
+function armasNoPainelHTML(token, ficha, contas) {
   const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(alvo => alvo && alvo.id !== token.id);
   const armas = (ficha.armas || [])
     .map((arma, i) => (arma.ativa === false ? '' : ataqueNoPainelHTML(ficha, contas, arma, i, alvos) + noChaoHTML(ficha, arma, i)))
     .join('');
+  return armas ? tituloDosAtaquesHTML(alvos) + armas : '';
+}
+function ataquesNoPainelHTML(token) {
+  const ficha = token.membro === usuarioLogado.id ? minhaFicha() : null;
+  if (!ficha || ehCpr(ficha) || incapacitadoPor(token)) return '';
+  const armas = armasNoPainelHTML(token, ficha, calcula(ficha));
   const magias = magiasNoPainelHTML(ficha);
-  if (!armas && !magias) return '';
-  return `<div class="atks">${armas ? tituloDosAtaquesHTML(alvos) + armas : ''}${magias}</div>`;
+  return armas || magias ? `<div class="atks">${armas}${magias}</div>` : '';
 }

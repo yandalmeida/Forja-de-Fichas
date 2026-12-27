@@ -489,21 +489,7 @@ Object.assign(act, {
     }
     if (escolha === 'bo') {
       const bonus = (pedido.bos || [])[+botao.dataset.k];
-      if (bonus && bonus.res) {
-        const ficha = minhaFicha(),
-          c = ficha && calcula(ficha),
-          q = ficha && recursosDaFicha(ficha, c).find(z => bonus.res.includes(z.id));
-        if (q) {
-          if (q.max - (+(ficha.res || {})[q.id] || 0) < 1) {
-            avisaNaMesa('Sem ' + q.n + ' para ' + bonus.n + '.');
-            return;
-          }
-          ficha.res = ficha.res || {};
-          ficha.res[q.id] = (+ficha.res[q.id] || 0) + 1;
-          salvaFicha(ficha);
-          if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
-        }
-      }
+      if (!pagaAtaqueBonus(bonus)) return; // 056
       pedido.cb({ tp: 'bo', q: bonus ? bonus.q : 1 });
       return;
     }

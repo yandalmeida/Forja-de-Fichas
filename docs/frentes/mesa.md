@@ -179,3 +179,14 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   - `ouveTokenDoBanco` (020): com as fotos fora da linha, a coluna `img` vazia do aviso não apaga a foto da tela (só imagem de verdade, de app antigo, entra).
   - Testes: `testes/mesa_fotos_tokens.py` (duas telas, inclusive banco sem a tabela: `window.__semFotos` no banco falso) e `testes/banco_fotos_dos_tokens.mjs`.
 - **Passo 2 aplicado** (27/12, depois da 2026.12.30-y): nenhuma linha de token com imagem. App aberto antes da publicação ainda pode gravar a foto na linha até recarregar; a mesa nova lê assim mesmo.
+
+## Filtro Ação, Bônus e Reação no painel de Combate (27/12/2026, conta 2)
+- `mod/mesa/056-filtro-de-acoes.js`. Tocar em Ação, Bônus ou Reação (`act.ecofiltro`) mostra só o que gasta aquilo e dá para usar agora: armas, ataques bônus, magias que a ficha
+  consegue pagar, habilidades com uso, poderes de item, poções e as ações comuns. Tocar de novo volta; o filtro (`MAPA.filtroAcao`) cai quando a vez muda. Antes o toque marcava a
+  ação como usada: isso agora é o botão "Já usei"/"Devolver" (`act.ecotog`). Fora da vez, Ação e Bônus aparecem parados, para planejar.
+- O tempo de cada botão da ficha vem do começo da explicação dele ("Ação bônus: ..."), do `eco` da ação de livro ou de `TEMPO_DO_BOTAO`. **Botão novo na ficha: comece o `title` pelo
+  tempo** e ele entra no filtro sozinho. `PAINEL_DESCONTA`: botões que não gastam a ação por conta própria; o painel desconta se o uso aconteceu.
+- Habilidade sem botão aparece em "Também na ficha, para ler". Reações automáticas ficam em "O site pergunta na hora certa".
+- O mestre filtra o monstro do mesmo jeito (`turnoDoMonstroHTML(token, filtro)`). Cyberpunk segue com o painel dele.
+- Corrigido: `gastaAcao('bo', token)`, com texto, não gastava nada (Expulsar, Sentido Divino, Retomar o Fôlego, Radiância...). Cura pelas Mãos também passou a gastar.
+- Teste: `testes/filtro_de_acoes.py`.
