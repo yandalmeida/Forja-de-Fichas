@@ -331,3 +331,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported laminaVampirica, circuloComSangue, auraDeFogoQueima, mutacaoRecupera, perguntaSeReflete */
+
+/* corpo a corpo conta como mágico enquanto houver espaço de magia (rolagem de dano, mod/ficha/900) */
+const espadaDoFeiticeiroEhMagica = (ficha, contas, arma) =>
+  arma.flag !== 'r' && daOrigem('espada', 1)(ficha) && espacosLivres(ficha, contas).some(espaco => +espaco > 0);

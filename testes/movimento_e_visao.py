@@ -35,7 +35,7 @@ COM_BOTAO_OU_DE_CRIATURA = {
     'Adepto Telecinético', 'Mobilidade Superior', 'Caminhada Fantasmal', 'Caminhada Fantasma', 'Artes Sombrias', 'Asas Abertas', 'Forma Psíquica',
     'Anjo Vingador', 'Herdeiro Nobre', 'Maré Rastejante', 'Laço de Presa e Escama', 'Voo Mítico', 'Elixir Experimental', 'Reanimação Aprimorada',
     'Defensor de Aço', 'Revelação Celestial', 'Voo Dracônico', 'Alma Radiante', 'Voo da Gema', 'Asas Vestigiais', 'Cavalgar o Vento',
-    'Investidura do Mestre das Correntes', 'Vínculo Titânico', 'Projeção Espiritual',
+    'Investidura do Mestre das Correntes', 'Vínculo Titânico', 'Projeção Espiritual', 'Montaria Fiel', 'Montaria Incansável',
 }
 # ainda só texto (docs/frentes/automacao-dnd-pendencias.md): ao automatizar, passe para a lista de cima
 AINDA_SO_TEXTO = {

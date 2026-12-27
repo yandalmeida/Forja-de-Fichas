@@ -84,14 +84,6 @@ function reacoesDoSw5e(ficha, contas, ataque, dano) {
   }
   return opcoes;
 }
-
-/* ---- salvaguardas ---- */
-/* motivo da vantagem contra estas condições, ou '' (vantagemDosLivrosNaSalvaguarda, mod/ficha/208) */
-function vantagemDoSw5eNaSalvaguarda(ficha, condicoes) {
-  if (!condicoes.includes('amedrontado')) return '';
-  if (temEscolhaSw(ficha, 'berserk_mastery')) return 'Maestria Berserker';
-  return temEscolhaSw(ficha, 'hab:Vontade de Aço') ? 'Vontade de Aço' : '';
-}
 /* Calmo e Controlado (erudito 14º): soma INT depois de falhar (salvaguardaOpcoes, 20-mesa/130) */
 function calmoEControlado(ficha, contas, teste) {
   const recurso = ehSw(ficha) && recursosDaFicha(ficha, contas).find(r => r.n === 'Calmo e Controlado');
@@ -237,4 +229,4 @@ const REVIDES_SW = [
 ];
 const revidesDoSw5e = ficha => REVIDES_SW.filter(([chave]) => temEscolhaSw(ficha, chave)).map(([, nome]) => 'Revide: ' + nome);
 
-/* exported danosDoSw5e, reacoesDoSw5e, vantagemDoSw5eNaSalvaguarda, calmoEControlado, caDoSw5e, botaoDoExplosivoHTML, reacaoDobradaSw */
+/* exported danosDoSw5e, reacoesDoSw5e, calmoEControlado, caDoSw5e, botaoDoExplosivoHTML, reacaoDobradaSw */

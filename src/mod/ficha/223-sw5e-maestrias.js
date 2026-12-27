@@ -204,3 +204,11 @@ function avisoNoCombateSw(grupo, [chave]) {
   const texto = NO_COMBATE_SW[chave] || (botao && 'botão em Recursos');
   return texto ? 'No combate: ' + texto + '.' : 'Só texto: aplique na mesa.';
 }
+
+/* ---- salvaguardas ---- */
+/* motivo da vantagem contra estas condições, ou '' (vantagemDosLivrosNaSalvaguarda, mod/ficha/208) */
+function vantagemDoSw5eNaSalvaguarda(ficha, condicoes) {
+  if (!condicoes.includes('amedrontado')) return '';
+  if (temEscolhaSw(ficha, 'berserk_mastery')) return 'Maestria Berserker';
+  return temEscolhaSw(ficha, 'hab:Vontade de Aço') ? 'Vontade de Aço' : '';
+}

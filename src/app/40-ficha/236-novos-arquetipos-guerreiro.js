@@ -16,12 +16,6 @@ function fontesDosGuerreiros(ficha) {
   if (meditaCom(ficha, 'intuicao')) fontes.push(['Intuição Extraordinária', { iniVant: true }]);
   return fontes;
 }
-/* proficiência que vem da subclasse (periciasNaConta, 10-nucleo/055) */
-const periciaDoGuerreiro = (ficha, pericia) => pericia === 'acro' && doGuerreiro('atirador', 7)(ficha);
-
-/* ---- Mestre das Correntes: as armas entram sozinhas na lista (armasDosLivros, 40-ficha/208) ---- */
-const CORRENTES = /^(chicote|corrente|corda com gancho|mangual)/i;
-const ehArmaDeCorrente = arma => CORRENTES.test(armaBase(arma) || arma.nome || '');
 function armasDeCorrente(ficha) {
   if (!doGuerreiro('correntes', 3)(ficha)) return [];
   const corrente = (nome, dado, tipo, props) => ({ nome, dado, tipo, props });
@@ -31,14 +25,6 @@ function armasDeCorrente(ficha) {
     corrente('Corrente', '1d10', 'concussão', pesada),
     ...(doGuerreiro('correntes', 10)(ficha) ? [corrente('Corrente farpada', '1d10', 'cortante', pesada)] : [])
   ];
-}
-/* alcance das armas do guerreiro (alcanceDoGolpe, 40-ficha/221): Alcance Estendido e Arremesso Versátil */
-function alcanceDoGuerreiro(ficha, arma, alcance) {
-  if (alcance.t !== 'cac') return alcance;
-  if (doGuerreiro('correntes', 15)(ficha) && ehArmaDeCorrente(arma) && !/^mangual/i.test(armaBase(arma) || arma.nome || ''))
-    return { ...alcance, n: Math.max(alcance.n, 4.5) };
-  if (doGuerreiro('arremesso', 3)(ficha) && !alcance.arr) return { ...alcance, arr: [6, 18] };
-  return alcance;
 }
 /* até onde vai o ataque de oportunidade (temArmaDeAlcance, 20-mesa/070) */
 function oportunidadeDoGuerreiro(token, ficha, alcance) {
@@ -249,5 +235,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported fontesDosGuerreiros, periciaDoGuerreiro, armasDeCorrente, alcanceDoGuerreiro, oportunidadeDoGuerreiro, bonusDoCavaleiro, reacoesDosGuerreiros,
-   surtoDefensivo, anotaAtaqueDoGuerreiro */
+/* exported fontesDosGuerreiros, armasDeCorrente, oportunidadeDoGuerreiro, bonusDoCavaleiro, reacoesDosGuerreiros, surtoDefensivo, anotaAtaqueDoGuerreiro */

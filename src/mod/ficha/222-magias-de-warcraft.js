@@ -391,3 +391,9 @@ function gastaVidaNoLacaio({ eu, ficha, contas, escolha }) {
   const { total } = rolaExpressao(quantos + 'd8' + comSinal(quantos * contas.m.car));
   aplicaDanoDe(eu.id, aliadosMarcados(eu, 99)[0].id, Math.max(1, total), 'temp', 'Funil de Vida', true);
 }
+
+/* magias que o livro dá só a uma subclasse (cavaleiro da morte, caçador de demônios): fora dela, não aparecem no catálogo da ficha */
+function magiaServeNaSubclasse(ficha, nome) {
+  const subclasse = window.WARCRAFT.SO[nome];
+  return !subclasse || ficha.sis === 'hb' || (ficha.classes || []).some(classe => classe.sk === subclasse);
+}

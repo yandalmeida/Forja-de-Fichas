@@ -5,12 +5,6 @@ Object.assign(MAGIA_EM_INGLES, window.WARCRAFT.EN);
 /* o dano destas não cai à metade para quem passa (metadeNoSucesso, mod/ficha/080) */
 ['nova do caos', 'maldição da agonia'].forEach(nome => (MAGIAS_DND.porNome[nome].met = 2));
 
-/* magias que o livro dá só a uma subclasse (cavaleiro da morte, caçador de demônios): fora dela, não aparecem no catálogo da ficha */
-function magiaServeNaSubclasse(ficha, nome) {
-  const subclasse = window.WARCRAFT.SO[nome];
-  return !subclasse || ficha.sis === 'hb' || (ficha.classes || []).some(classe => classe.sk === subclasse);
-}
-
 /* golpes conjurados logo depois de acertar: entram no quadro de dano do acerto (DESTRUICOES, 40-ficha/165) */
 Object.assign(DESTRUICOES, {
   'golpe da runa': { corpo: true, aviso: 'o golpe leva a energia da runa (contra celestial, some 1d8)' },
@@ -143,4 +137,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported magiaServeNaSubclasse, reacoesEmMagiaDoWarcraft */
+/* exported reacoesEmMagiaDoWarcraft */

@@ -2,11 +2,6 @@
    Aqui, as contas do ataque e das defesas. Conjurar pelo item, chamar criaturas e a Ladra de Nove Vidas ficam em mod/ficha/227.
    Item com a habilidade 'magia' ou 'invoca' (pw) não precisa de código: o catálogo diz tudo. */
 
-/* algum item em uso dá esse efeito (fx)? rm: vantagem contra magia; dmag: ataque mágico contra você com desvantagem */
-const itemDaEfeito = (ficha, efeito) => !!ficha && fontesFx(ficha).some(([, fx]) => fx[efeito]);
-const itemResisteAMagia = token => itemDaEfeito(infoDoToken(token).f, 'rm');
-const itemAtrapalhaMagia = (alvo, alcance) => !!alvo && !!alcance && !!alcance.mag && itemDaEfeito(infoDoToken(alvo).f, 'dmag');
-
 /* o alvo marcado está longe demais para um golpe de perto: a arma foi arremessada */
 function foiArremessada(ficha) {
   if (!SESSAO || !MAPA.alvos || !MAPA.alvos.size) return false;

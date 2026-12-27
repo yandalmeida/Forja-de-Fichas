@@ -165,10 +165,12 @@ function condicaoImunidadeFicha(ficha) {
 /* o efeito com `uma` e um ajuste nos ataques do próprio dono (Mirar, Tiro Rápido, Passo das Sombras...) vale num ataque só.
    O que também mexe no dano (dm) espera o dano: sai em danoDosEfeitos (mod/mesa/060), ou aqui, se errou */
 const valeUmAtaque = (efeito, acertou) => !!efeito.uma && !!(efeito.aa || efeito.da) && !(efeito.dm && acertou);
-function efeitosDeQuemAtacou(token, alvos, mag, acertou) {
+function efeitosDeQuemAtacou(token, alvos, mag, acertou, semRevelar) {
   if (!SESSAO || !regraLigada('efx')) return;
   if (token) {
-    const s = efeitosDoToken(token).filter(e => e.atk === 2 || (!mag && (e.atk === 1 || valeUmAtaque(e, acertou))));
+    const s = efeitosDoToken(token).filter(
+      e => (e.atk === 2 && !(semRevelar && (e.cond || []).includes('invisivel'))) || (!mag && (e.atk === 1 || valeUmAtaque(e, acertou)))
+    );
     if (s.length) {
       tiraEfeito(
         token.id,

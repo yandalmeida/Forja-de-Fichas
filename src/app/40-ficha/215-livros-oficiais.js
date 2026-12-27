@@ -8,7 +8,6 @@
 const oficial = (classe, chave, nivel) => ficha => ehDoLivro(ficha, classe, chave, nivel);
 const comFuria = regra => ficha => !!(ficha.dmgX || {}).furia && regra(ficha);
 const DEUSES_DA_ALIANCA = { bane: ['Bane', 'psíquico'], bhaal: ['Bhaal', 'veneno'], myrkul: ['Myrkul', 'necrótico'] };
-const ELEMENTOS_DO_GIGANTE = ['ácido', 'elétrico', 'fogo', 'frio', 'trovejante'];
 
 function danosDosOficiais({ ficha, contas }, add) {
   const nivelDe = classe => nivelNaClasse(ficha, classe);
@@ -143,10 +142,6 @@ REGRAS_DE_AJUDA.push({
       gasta: /^Sentinela às Portas/i
     })
 });
-
-function descansoDosOficiais(ficha) {
-  delete ficha.conto24;
-}
 
 /* ---- os botões ---- */
 ACOES_DOS_LIVROS.push(
@@ -631,4 +626,4 @@ const ESPIRITOS_DE_2024 = [
   'Sacerdote'
 ];
 
-/* exported danosDosOficiais, defesasDosOficiais, reacoesDosOficiais, descansoDosOficiais */
+/* exported danosDosOficiais, defesasDosOficiais, reacoesDosOficiais */

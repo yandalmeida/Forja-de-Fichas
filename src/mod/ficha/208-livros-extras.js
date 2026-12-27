@@ -356,6 +356,7 @@ function vantagemDosLivrosNaSalvaguarda(token, atributo, condicoes) {
   if (vantagemDosArquetipos(ficha, atributo)) return vantagemDosArquetipos(ficha, atributo); // 230
   const deGuerreiro = vantagemDosGuerreiros(token, ficha, atributo, condicoes); // 236
   if (deGuerreiro) return deGuerreiro;
+  if (fogeDaPrisao(ficha, condicoes)) return 'Fuga Sobrenatural'; // 237
   if (atributo !== 'sab') return '';
   const exaltado = [...MAPA.toks.values()].some(
     t => (t.id === token.id || !opostos(t, token)) && metrosEntre(t, token) <= 9.1 && efeitosDoToken(t).some(e => e.n === CAMPEAO_EXALTADO)

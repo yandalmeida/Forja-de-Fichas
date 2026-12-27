@@ -13,8 +13,9 @@ const armasDoGolpe =
       .map((arma, i) => [String(i), arma.nome || 'Arma', arma])
       .filter(([, , arma]) => arma.ativa !== false && (alcanceDaArma(arma).t === 'dist') === soDistancia)
       .map(([i, nome]) => [i, nome]);
-/* mais: { pen } tira do ataque; { ef, efn } vai em quem for acertado; maisDano: expressão somada ao dano */
-function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, ...mais } = {}) {
+/* mais: { pen } tira do ataque; { ef, efn } vai em quem for acertado; maisDano: expressão somada ao dano;
+   comOportunidades: pergunta pelo que entra no dano, como o Ataque Furtivo (situacaoOpcoes, 10-nucleo/080) */
+function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, comOportunidades, ...mais } = {}) {
   const arma = ficha.armas[+escolha];
   if (!arma) return mostraAviso(rotulo + ': a ficha não tem uma arma que sirva.');
   const ataque = contaDoAtaque(ficha, arma, contas);
@@ -26,6 +27,7 @@ function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, ...mai
     tipo: arma.tipo || '',
     crit: ataque.crit,
     src: eu.id,
+    ...(comOportunidades && situacaoLigada(eu) ? { sitW: arma, sitF: ficha.id } : {}),
     ...(ehSw(ficha) ? swExtrasDoAtaque(ficha, arma, ataque, contas) : {}),
     ...mais,
     after: { label: 'Dano · ' + arma.nome, expr: ataque.rola + (maisDano ? '+' + maisDano : '') }
@@ -344,3 +346,13 @@ function servosMortosVivos(ficha) {
   // 2014: mais um cadáver; 2024: conta como um círculo acima, que são dois a mais
   return { extra: daEscola2014 ? 1 : 2, ajusta };
 }
+
+/* Raízes Golpeadoras (Árvore do Mundo 10º): +3 m com armas Pesadas ou Versáteis, só no seu turno */
+function alcanceDoGolpe(ficha, arma) {
+  const alcance = alcanceDoGuerreiro(ficha, arma, alcanceDaArma(arma)); // 40-ficha/236
+  if (alcance.t !== 'cac' || !ehMinhaVez() || !temHabilidade(ficha, 'Raízes Golpeadoras')) return alcance;
+  const propriedades = arma.props || [];
+  const serve = propriedades.some(p => /^(pesada|versatil)/.test(tiraAcentos(p).toLowerCase())) || ARMAS_DAS_RAIZES.test(armaBase(arma) || arma.nome || '');
+  return serve ? { ...alcance, n: alcance.n + 3 } : alcance;
+}
+const ARMAS_DAS_RAIZES = /^(alabarda|glaive|lan[çc]a|machado|martelo de guerra|picareta|malho|espada (longa|grande)|montante|bord[ãa]o|tridente)/i;

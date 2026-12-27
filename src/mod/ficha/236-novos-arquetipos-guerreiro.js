@@ -3,6 +3,9 @@
 
 /* ---- um ataque inteiro com uma arma da ficha e uma rolagem só para este alvo: para os botões que atacam cada inimigo em volta.
    Para um alvo só, golpeComArma (mod/ficha/221). Devolve se acertou ---- */
+/* ---- Mestre das Correntes: as armas entram sozinhas na lista (armasDosLivros, 40-ficha/208) ---- */
+const CORRENTES = /^(chicote|corrente|corda com gancho|mangual)/i;
+const ehArmaDeCorrente = arma => CORRENTES.test(armaBase(arma) || arma.nome || '');
 function golpeDeArma({ eu, ficha, contas }, alvo, arma, nome) {
   const conta = contaDoAtaque(ficha, arma, contas);
   const situacao = vantagemNoAtaque(eu, alvo, null, alcanceDoGolpe(ficha, arma));
@@ -391,3 +394,12 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported acertoDosGuerreiros, vantagemDosGuerreiros */
+
+/* alcance das armas do guerreiro (alcanceDoGolpe, 40-ficha/221): Alcance Estendido e Arremesso Versátil */
+function alcanceDoGuerreiro(ficha, arma, alcance) {
+  if (alcance.t !== 'cac') return alcance;
+  if (doGuerreiro('correntes', 15)(ficha) && ehArmaDeCorrente(arma) && !/^mangual/i.test(armaBase(arma) || arma.nome || ''))
+    return { ...alcance, n: Math.max(alcance.n, 4.5) };
+  if (doGuerreiro('arremesso', 3)(ficha) && !alcance.arr) return { ...alcance, arr: [6, 18] };
+  return alcance;
+}

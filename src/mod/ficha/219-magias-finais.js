@@ -467,6 +467,7 @@ const MAGIAS_QUE_DRENAM = /toque vamp[íi]rico|enerva[çc][ãa]o/i;
 function drenaVida(alvo, de, dano) {
   const quem = COMBATE.fonte && MAPA.toks.get(COMBATE.fonte);
   const metade = Math.floor(dano / 2);
+  if (quem && quem.id !== alvo.id) almaRoubada(quem, de, dano); // Larápio de Almas (237)
   if (!quem || quem.id === alvo.id || metade < 1 || !MAGIAS_QUE_DRENAM.test(de || '')) return;
   const nome = /vamp/i.test(de) ? 'Toque Vampírico' : 'Enervação';
   setTimeout(() => aplicaDanoDe(quem.id, quem.id, metade, '', nome + ' (dreno)', true, true), 0);

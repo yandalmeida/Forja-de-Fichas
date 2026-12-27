@@ -522,3 +522,6 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **E do guerreiro:** `golpeDeArma` (mod/ficha/236: um ataque inteiro contra um alvo, para botões que atacam todos em volta), `golpeComArma` aceita `maisDano`,
   `alcanceDoGolpe` vale também na mira e na oportunidade, `bonusDoCavaleiro` (CA e salvaguardas da montaria). Efeito com `uma` e `aa`/`da`, posto em quem ataca, sai
   depois do primeiro ataque (`valeUmAtaque`, 20-mesa/060); antes durava o turno todo.
+- **E do ladino:** `testaPericia` (mod/ficha/237: teste de perícia de um botão, com CD), `PERICIAS_DOS_ARQUETIPOS` (40-ficha/230: perícia que a subclasse treina),
+  `golpeComArma` com `semRevelar` e `comOportunidades`, efeito com `fura` (condição que passa pela imunidade), `senteArmadilha` nos gatilhos do mapa, `dados.umbra` (volta do
+  Plano das Sombras no começo do turno). Um const que o módulo usa ao carregar fica no topo do arquivo: `leva-para-modulo.js` põe no fim.

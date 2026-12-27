@@ -223,7 +223,7 @@ function periciasNaConta(conta, jack) {
   if (glamour) auto.push('Glamour Sobrenatural: +' + glamour + ' nas perícias de Carisma');
   const daEspecie = new Set([...(especie.skHB || []), ...((tracosDe(ficha) || {}).skL || [])]);
   const dasInvocacoes = periciasDasInvocacoes(ficha, invocacoes);
-  const daSubclasse = k => typeof periciaDoGuerreiro === 'function' && periciaDoGuerreiro(ficha, k); // 40-ficha/236
+  const daSubclasse = k => typeof periciaDoArquetipo === 'function' && periciaDoArquetipo(ficha, k); // 40-ficha/230
   const sk = {};
   PERICIAS.forEach(([k, , atributoPadrao]) => {
     const atributo = (ficha.skA || {})[k] || (ehSw(ficha) && SW_PERICIAS[k] ? SW_PERICIAS[k][1] : atributoPadrao);

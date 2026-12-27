@@ -111,3 +111,9 @@ Object.assign(PASSOS_DOS_LIVROS, {
     }
   }
 });
+
+/* Escudo Apanha-Flechas: ataques à distância contra quem o segura têm −2 (o +2 na CA), sem gastar nada (vantagemNoAtaque, mod/mesa/060) */
+function escudoApanhaFlechas(alvo, alcance) {
+  const ficha = alvo && alcance && alcance.t === 'dist' && infoDoToken(alvo).f;
+  return !!ficha && itemVestido(ficha, 'escudo_flechas');
+}

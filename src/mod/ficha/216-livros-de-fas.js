@@ -1,6 +1,7 @@
 /* ---------- Subclasses dos livros de fãs: o que cada botão faz ----------
    Botões e contas em 40-ficha/216; o mecanismo (usaAcaoDoLivro e PASSOS_DOS_LIVROS), em mod/ficha/208. */
 
+const TIPOS_DO_GOLPE_MANIFESTO = ['concussão', 'cortante', 'perfurante', 'elétrico', 'frio', 'necrótico', 'psíquico', 'trovejante'];
 const doRecurso = ({ ficha, contas }, achar) => recursosDaFicha(ficha, contas).find(achar);
 const inspiracaoDe = situacao => doRecurso(situacao, r => r.id === 'insp');
 const faltaInspiracao = situacao => (usosQueSobram(situacao.ficha, inspiracaoDe(situacao)) > 0 ? '' : 'sem usos de Inspiração de Bardo.');

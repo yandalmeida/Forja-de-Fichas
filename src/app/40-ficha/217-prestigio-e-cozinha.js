@@ -86,13 +86,6 @@ function danosDoPrestigio({ ficha, contas }, add) {
 /* ---- números fixos: CA, deslocamento e redução de dano ---- */
 const caDoPrestigio = ficha => (naClasse('burilado', 3)(ficha) ? 3 : 0) + (ficha.mantra === 'ca' && naClasse('escolhido')(ficha) ? 1 : 0);
 const deslocamentoDoPrestigio = ficha => (naClasse('burilado')(ficha) ? 3 : 0);
-/* Reorganização Estrutural (Guerramorfo 2º) e Endurecido (Burilado 2º), em danoQuePassa (mod/mesa/131) */
-function reducaoDoPrestigio(ficha, tipo) {
-  if (naClasse('guerramorfo', 2)(ficha)) return 1;
-  if (!naClasse('burilado', 2)(ficha) || /m[áa]gic/i.test(String(tipo || ''))) return 0;
-  const tipos = tiposDe(tipo);
-  return tipos.length && tipos.every(t => DANOS_FISICOS.includes(t)) ? 3 : 0;
-}
 
 /* ataques que entram sozinhos na lista (armasDosLivros, 208) */
 function armasDoPrestigio(ficha, contas) {
@@ -336,4 +329,4 @@ ACOES_DOS_LIVROS.push(
   { id: 'curamorfica', n: 'Usar', dica: 'Ação: recupera 20 PV', quando: naClasse('guerramorfo', 2), recurso: 'Cura Mórfica' }
 );
 
-/* exported danosDoAdepto, danosDoPrestigio, caDoPrestigio, deslocamentoDoPrestigio, reducaoDoPrestigio, armasDoPrestigio, reacoesDoPrestigio */
+/* exported danosDoAdepto, danosDoPrestigio, caDoPrestigio, deslocamentoDoPrestigio, armasDoPrestigio, reacoesDoPrestigio */

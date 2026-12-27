@@ -254,8 +254,10 @@ Object.assign(act, {
               ...extras.e.map((e, q) => [String(e).replace(/^\+/, ''), extras.et[q] || tiposDe(arma.tipo)[0] || arma.tipo || ''])
             ],
             fl:
-              (itemFunciona(arma) && (+arma.bonus || bonusDeDanoDe(arma) || arma.fx || espadaDoFeiticeiroEhMagica(ficha, contas, arma)) ? 'm' : '') +
-              defesasIgnoradas(ficha, { w: arma }),
+              (itemFunciona(arma) &&
+              (+arma.bonus || bonusDeDanoDe(arma) || arma.fx || espadaDoFeiticeiroEhMagica(ficha, contas, arma) || armaDrenouMagia(ficha, arma))
+                ? 'm'
+                : '') + defesasIgnoradas(ficha, { w: arma }),
             gasta: extras.gasta,
             off: extras.off
           },

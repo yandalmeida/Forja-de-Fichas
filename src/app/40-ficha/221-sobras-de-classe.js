@@ -18,16 +18,6 @@ function presoNaConquista(token) {
   return null;
 }
 
-/* Raízes Golpeadoras (Árvore do Mundo 10º): +3 m com armas Pesadas ou Versáteis, só no seu turno */
-function alcanceDoGolpe(ficha, arma) {
-  const alcance = alcanceDoGuerreiro(ficha, arma, alcanceDaArma(arma)); // 40-ficha/236
-  if (alcance.t !== 'cac' || !ehMinhaVez() || !temHabilidade(ficha, 'Raízes Golpeadoras')) return alcance;
-  const propriedades = arma.props || [];
-  const serve = propriedades.some(p => /^(pesada|versatil)/.test(tiraAcentos(p).toLowerCase())) || ARMAS_DAS_RAIZES.test(armaBase(arma) || arma.nome || '');
-  return serve ? { ...alcance, n: alcance.n + 3 } : alcance;
-}
-const ARMAS_DAS_RAIZES = /^(alabarda|glaive|lan[çc]a|machado|martelo de guerra|picareta|malho|espada (longa|grande)|montante|bord[ãa]o|tridente)/i;
-
 /* a partir de que número o ataque é crítico contra este alvo (Conto da Arrogância, Nimbo do Páthos): só ataques com arma */
 function criticoContra(alvo, critico, magico) {
   if (magico) return critico;
@@ -159,4 +149,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported presoNaConquista, alcanceDoGolpe, criticoContra, minimoDoTranse, furiaAlemDaMorte */
+/* exported presoNaConquista, criticoContra, minimoDoTranse, furiaAlemDaMorte */

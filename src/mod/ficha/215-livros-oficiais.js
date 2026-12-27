@@ -2,6 +2,7 @@
    Botões e contas em 40-ficha/215; o mecanismo (usaAcaoDoLivro e PASSOS_DOS_LIVROS), em mod/ficha/208. */
 
 /* salvaguarda nos inimigos do alcance (ou nos marcados): passo inteiro de um botão */
+const ELEMENTOS_DO_GIGANTE = ['ácido', 'elétrico', 'fogo', 'frio', 'trovejante'];
 const passoDeSalvaguarda = (eco, metros, de, dados) => ({
   eco,
   mesa: true,
@@ -936,3 +937,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     }
   }
 });
+
+function descansoDosOficiais(ficha) {
+  delete ficha.conto24;
+}

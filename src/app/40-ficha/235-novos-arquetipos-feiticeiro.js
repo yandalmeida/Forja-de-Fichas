@@ -25,9 +25,6 @@ FONTES_DE_DANO_EXTRA.push(({ ficha, contas }, add) => {
   if (elemento) add({ id: 'laminaenc', n: LAMINA_ENCANTADA, e: '1d8', sempre: true, tp: elemento, q: 'enquanto se concentrar · ' + elemento });
 });
 OPORTUNIDADES_DE_DANO.estilomist = { t: 1, rodada: 1 };
-/* corpo a corpo conta como mágico enquanto houver espaço de magia (rolagem de dano, mod/ficha/900) */
-const espadaDoFeiticeiroEhMagica = (ficha, contas, arma) =>
-  arma.flag !== 'r' && daOrigem('espada', 1)(ficha) && espacosLivres(ficha, contas).some(espaco => +espaco > 0);
 
 /* ---- defesas (defesasDosLivros, 40-ficha/208) ---- */
 function defesasDasOrigens(ficha) {
@@ -174,4 +171,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported criticoDaLaminaEncantada, espadaDoFeiticeiroEhMagica, defesasDasOrigens, fontesDasOrigens, elementoQuePenetra, mutacaoSobrevivente, reacoesDasOrigens */
+/* exported criticoDaLaminaEncantada, defesasDasOrigens, fontesDasOrigens, elementoQuePenetra, mutacaoSobrevivente, reacoesDasOrigens */

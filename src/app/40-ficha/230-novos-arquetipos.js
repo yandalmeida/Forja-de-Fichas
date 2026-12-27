@@ -4,6 +4,15 @@
 const doNovoArquetipo = (classe, chave, nivel) => ficha => ehDoLivro(ficha, classe, 'na_' + chave, nivel);
 const estaNaFuria = ficha => !!((ficha || {}).dmgX || {}).furia;
 
+/* perícias que a subclasse treina: [classe, subclasse, nível, perícias] (periciasNaConta, 10-nucleo/055) */
+const PERICIAS_DOS_ARQUETIPOS = [
+  ['guerreiro', 'atirador', 7, ['acro']],
+  ['ladino', 'face', 3, ['inti']],
+  ['ladino', 'mimetizador', 3, ['enga', 'intu']]
+];
+const periciaDoArquetipo = (ficha, pericia) =>
+  PERICIAS_DOS_ARQUETIPOS.some(([classe, chave, nivel, pericias]) => pericias.includes(pericia) && doNovoArquetipo(classe, chave, nivel)(ficha));
+
 /* ---- Bárbaro ---- */
 /* Guerreiro Urso: a forma dura a fúria (mod/ficha/208, FORMA_DE_URSO) */
 const naFormaDeUrso = ficha => estaNaFuria(ficha) && doNovoArquetipo('barbaro', 'urso', 3)(ficha);
@@ -36,12 +45,6 @@ const falhasQueMatam = ficha => (ficha && doNovoArquetipo('barbaro', 'imortal', 
 
 /* Raivoso Elemental: Trilha Primordial (6º), em metros (movimentoDoQueEstaLigado, 40-ficha/229) */
 const trilhaPrimordial = ficha => (doNovoArquetipo('barbaro', 'elemental', 6)(ficha) ? { agua: ['nado', 6], terra: ['escal', 6] }[ficha.elemFuria] : null);
-
-/* Desistente (14º): em fúria, quem ataca com magia tem desvantagem (vantagemNoAtaque, mod/mesa/060) */
-function furiaAtrapalhaMagia(alvo, alcance) {
-  const { f: ficha } = (alvo && alcance && alcance.mag && infoDoToken(alvo)) || {};
-  return !!ficha && estaNaFuria(ficha) && doNovoArquetipo('barbaro', 'desistente', 14)(ficha);
-}
 
 ACOES_DOS_LIVROS.push(
   {
@@ -90,4 +93,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported furiaAtrapalhaMagia, fontesDosArquetipos, armasDoUrso, exaustaoQueNaoConta, falhasQueMatam, trilhaPrimordial */
+/* exported periciaDoArquetipo, fontesDosArquetipos, armasDoUrso, exaustaoQueNaoConta, falhasQueMatam, trilhaPrimordial */

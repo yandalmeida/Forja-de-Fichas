@@ -124,3 +124,9 @@ function quedaDosArquetipos(ficha, contas) {
 }
 
 /* exported vantagemDosArquetipos, acertoDosArquetipos, quedaDosArquetipos */
+
+/* Desistente (14º): em fúria, quem ataca com magia tem desvantagem (vantagemNoAtaque, mod/mesa/060) */
+function furiaAtrapalhaMagia(alvo, alcance) {
+  const { f: ficha } = (alvo && alcance && alcance.mag && infoDoToken(alvo)) || {};
+  return !!ficha && estaNaFuria(ficha) && doNovoArquetipo('barbaro', 'desistente', 14)(ficha);
+}

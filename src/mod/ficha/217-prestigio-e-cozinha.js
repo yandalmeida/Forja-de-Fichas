@@ -488,3 +488,11 @@ function descansoDoPrestigio(ficha) {
   delete ficha.passaroDeFogo;
   if ((ficha.dmgX || {}).bestial) ficha.dmgX = { ...ficha.dmgX, bestial: false };
 }
+
+/* Reorganização Estrutural (Guerramorfo 2º) e Endurecido (Burilado 2º), em danoQuePassa (mod/mesa/131) */
+function reducaoDoPrestigio(ficha, tipo) {
+  if (naClasse('guerramorfo', 2)(ficha)) return 1;
+  if (!naClasse('burilado', 2)(ficha) || /m[áa]gic/i.test(String(tipo || ''))) return 0;
+  const tipos = tiposDe(tipo);
+  return tipos.length && tipos.every(t => DANOS_FISICOS.includes(t)) ? 3 : 0;
+}

@@ -163,3 +163,8 @@ Object.assign(act, {
     poderDoItem(dataset.v, dataset.k);
   }
 });
+
+/* algum item em uso dá esse efeito (fx)? rm: vantagem contra magia; dmag: ataque mágico contra você com desvantagem */
+const itemDaEfeito = (ficha, efeito) => !!ficha && fontesFx(ficha).some(([, fx]) => fx[efeito]);
+const itemResisteAMagia = token => itemDaEfeito(infoDoToken(token).f, 'rm');
+const itemAtrapalhaMagia = (alvo, alcance) => !!alvo && !!alcance && !!alcance.mag && itemDaEfeito(infoDoToken(alvo).f, 'dmag');

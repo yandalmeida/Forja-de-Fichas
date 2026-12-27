@@ -644,6 +644,14 @@ function gatilhoVe(token, x, y) {
   gatilhoDispara(pri.o, token);
 }
 const gatilhoPlano = (o, t) => planoBase(t) === 'material' && andarDe(t) === andarDoObjeto(o);
+/* total rolado; expressão errada, escrita à mão, vale 0 */
+function danoDaArmadilha(expressao) {
+  try {
+    return rolaExpressao(expressao).total;
+  } catch (e) {
+    return 0;
+  }
+}
 async function gatilhoDispara(objeto, token) {
   const dados = objeto.dados;
   mapaPing({ x: dados.x, y: dados.y });
@@ -653,21 +661,25 @@ async function gatilhoDispara(objeto, token) {
   publicaNaMesa(O);
   if (dados.uma) await gravaObjeto({ ...objeto, dados: { ...dados, off: 1 } });
   const cond = dados.cond ? [dados.cond] : null;
+  const metade = senteArmadilha(infoDoToken(token).f); // Sentir Armadilha (40-ficha/237)
+  const expr = dados.dano && metade ? String(Math.floor(danoDaArmadilha(dados.dano) / 2)) : dados.dano;
+  if (metade && dados.dano) avisaNaMesa('🪤 Sentir Armadilha: ' + esc(nm) + ' resiste ao dano.');
   if (dados.sv)
     await pedeSalvaguarda({
+      ...(metade ? { van: [token.id], vanN: 'Sentir Armadilha' } : {}),
       at: dados.sv,
       cd: +dados.cd || 10,
       nome: dados.n || 'Armadilha',
       alvos: [token.id],
       src: SEM_AUTOR,
-      dano: dados.dano ? { expr: dados.dano, tipo: dados.tp || '', metade: 1 } : null,
+      dano: expr ? { expr, tipo: dados.tp || '', metade: 1 } : null,
       cond,
       ef: cond ? { livre: 1 } : null
     });
   else {
     if (dados.dano) {
       try {
-        const r = rolaExpressao(dados.dano);
+        const r = rolaExpressao(expr);
         aplicaDanoDe(SEM_AUTOR, token.id, r.total, dados.tp || '', dados.n || 'Armadilha');
       } catch (e) {}
     }

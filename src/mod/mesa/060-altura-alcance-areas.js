@@ -860,7 +860,7 @@ function poeUmEfeito(token, conds, de, molde) {
   }
   const dados = token.dados || {},
     tem = dados.cond || [],
-    imu = conds.filter(k => imuneCondicao(token, k)),
+    imu = molde && molde.fura ? [] : conds.filter(k => imuneCondicao(token, k)), // fura: Pavor Atormentador (mod/ficha/237)
     add = conds.filter(k => !imu.includes(k));
   if (imu.length)
     avisaNaMesa(

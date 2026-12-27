@@ -31,12 +31,6 @@ function danosDeItens({ ficha }, add) {
 /* Tatuagem de Barreira: sem armadura, CA 12 + DES (caNaConta, 10-nucleo/055) */
 const caDaTatuagem = (ficha, des) => (itemVestido(ficha, 't_tatuagem_barreira') ? 12 + des : 0);
 
-/* Escudo Apanha-Flechas: ataques à distância contra quem o segura têm −2 (o +2 na CA), sem gastar nada (vantagemNoAtaque, mod/mesa/060) */
-function escudoApanhaFlechas(alvo, alcance) {
-  const ficha = alvo && alcance && alcance.t === 'dist' && infoDoToken(alvo).f;
-  return !!ficha && itemVestido(ficha, 'escudo_flechas');
-}
-
 /* Escudo de Repulsão: acertado de perto por alguém Grande ou menor, gasta 1 carga e joga o atacante para longe. O dano entra do mesmo jeito */
 const REPULSAO = { metros: 4.5, alcance: 1.51, tamanhoMaximo: 2 };
 const podeSerRepelido = (eu, atacante) => !!eu && !!atacante && (+atacante.tam || 1) <= REPULSAO.tamanhoMaximo && metrosEntre(eu, atacante) <= REPULSAO.alcance;
@@ -179,4 +173,4 @@ const semFormaSobrando = ficha => {
   return !!forma && usosQueSobram(ficha, forma) < 1;
 };
 
-/* exported danosDeItens, caDaTatuagem, escudoApanhaFlechas, reacoesDeItens, anelDaEvasao, afiadorDeMente, itemQueReage */
+/* exported danosDeItens, caDaTatuagem, reacoesDeItens, anelDaEvasao, afiadorDeMente, itemQueReage */

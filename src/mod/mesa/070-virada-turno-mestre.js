@@ -11,7 +11,10 @@ async function efeitosNoTurnoSemZonas(ent, momento, volta) {
     svL = [];
   for (const token of [...MAPA.toks.values()]) {
     const efeitos = efeitosDoToken(token);
-    if (ids.has(token.id)) mutacaoRecupera(token, momento); // mod/ficha/235
+    if (ids.has(token.id)) {
+      voltaDaUmbra(token, momento); // mod/ficha/237
+      mutacaoRecupera(token, momento); // mod/ficha/235
+    }
     if (!efeitos.length) continue;
     if (ids.has(token.id)) auraDeFogoQueima(token, momento);
     if (ids.has(token.id)) auraDaConquistaFere(token, momento); // mod/ficha/221

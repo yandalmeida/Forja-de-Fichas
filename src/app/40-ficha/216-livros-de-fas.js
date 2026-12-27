@@ -4,7 +4,6 @@
    continua à mão. Mesmo esquema do 215; o que cada botão faz está em mod/ficha/216, pelo mesmo id.
    Na ficha: formaRenegado (Pistoleiro ou Atirador), aposta (Curinga), golpeManifesto (Arma Viva) e elemLinhagem (Linhagem Elemental). */
 
-const TIPOS_DO_GOLPE_MANIFESTO = ['concussão', 'cortante', 'perfurante', 'elétrico', 'frio', 'necrótico', 'psíquico', 'trovejante'];
 const GLIFO_DA_HEMORRAGIA = 'Glifo da Hemorragia';
 const LACO_DO_DESTINO = 'Laços que Unem';
 const dadoDoSolo = ficha => {
@@ -683,4 +682,4 @@ ACOES_DOS_LIVROS.push(
     recurso: 'Runas de Guerra'
   }
 );
-/* exported danosDosFas, caDosFas, caDaFeraDosFas, dadoDaArmaViva, armasDosFas, reacoesDosFas, TIPOS_DO_GOLPE_MANIFESTO */
+/* exported danosDosFas, caDosFas, caDaFeraDosFas, dadoDaArmaViva, armasDosFas, reacoesDosFas */
