@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Escudo de Repulsão automático",
+ "novo": [
+  "Escudo de Repulsão: quando alguém acerta você de perto, a mesa pergunta se quer gastar uma carga e joga o atacante a 4,5 m",
+  "Itens podem recuperar 1d4 usos por descanso longo, também na Oficina"
+ ],
+ "corrigido": [
+  "Empurrão com parede no caminho agora vai até a parede, em vez de não acontecer"
+ ]
+}
