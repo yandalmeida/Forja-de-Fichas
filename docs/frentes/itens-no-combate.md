@@ -1,0 +1,17 @@
+# Itens no combate
+
+Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa usam (botão no item, cargas, CD, dano).
+
+## Onde fica
+- `src/catalogos/poderes_dos_itens.js` (carrega logo depois de `itens_oficiais.js`): tabela `chave do item → { cargas, pw }`. Os poderes se somam aos que
+  o item já tem; as cargas só entram se o item não tiver. Ids começam com `pi_` (ao entrar na ficha, o item copia os poderes com ids novos; ache pelo nome).
+- Formato dos poderes: o mesmo de `itens_srd.js` (`ef:'magia'` com `mg:{nv,cd}`, `max`+`rest` ou `cg`; sem nenhum dos dois = à vontade).
+- Teste: `testes/itens_no_combate.py` (toda chave existe, magias do catálogo, ids únicos, cargas coerentes, usar gasta carga ou uso).
+- Levantamento: um script que lê os catálogos e separa os itens sem poder em "citam magia", "salvaguarda com dano", "cura" e "dano extra de arma".
+
+## Feito
+- **Entrega 1** (27/12): 60 itens que lançam magia (varinhas, cajados, ídolos, Olho e Mão de Vecna, Varinha de Orcus, Anel do Inverno...).
+
+## Falta
+- Itens com salvaguarda e dano (cerca de 20), itens que curam (cerca de 25), armas com dano extra em texto (cerca de 50, em `ARMAS_ESPECIAIS`).
+- Magias que não estão no catálogo ficam só no texto (ex.: Espírito da Morte do Elmo da Caveira).
