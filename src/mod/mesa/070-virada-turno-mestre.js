@@ -164,7 +164,7 @@ function concentracaoVigia() {
       salvaDadosDoToken(token, { cond: token.dados.cond.filter(k => k !== 'concentrando') });
       avisaNaMesa('🎯 ' + esc(infoDoToken(token).nome) + ' está ' + nomeDaCondicao(incapacitadoPor(token)).toLowerCase() + ' e perdeu a concentração.');
     }
-    if (alturaDe(token) > 0 && incapacitadoPor(token)) {
+    if (alturaDe(token) > 0 && !montariaDe(token) && incapacitadoPor(token)) {
       if (!avisosDeQueda.has(token.id)) {
         avisosDeQueda.add(token.id);
         avisaNaMesa(

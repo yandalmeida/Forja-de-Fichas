@@ -1,5 +1,6 @@
 /* ---- altura: conta em alcance, áreas e oportunidade; subir ou descer gasta movimento ---- */
-function alturaMuda(token, quanto, ok) {
+function alturaMuda(quem, quanto, ok) {
+  const token = corpoDe(quem); // montado, quem sobe ou desce é a montaria
   const alturaAntes = alturaDe(token),
     distancia = Math.abs(quanto - alturaAntes) * custoDoPasso(token);
   if (distancia < 0.01) return;
@@ -340,7 +341,7 @@ const veInvisivel = (a, b) => {
 };
 /* regra opcional: você e um aliado em lados ou cantos opostos do mesmo inimigo */
 function flanco(atacante, alvo) {
-  const r = (tamanhoDaCelula() * Math.max(1, +alvo.tam || 1)) / 2,
+  const r = (tamanhoDaCelula() * Math.max(1, +corpoDe(alvo).tam || 1)) / 2, // montado, vale o espaço da montaria
     lado = O => {
       const dx = O.x - atacante.x,
         dy = O.y - atacante.y,

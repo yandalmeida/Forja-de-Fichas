@@ -196,6 +196,16 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, criticos, ATQ 
   );
 }
 
+/* alguém tomou o lugar do alvo (Guardião Vigilante): o acerto, o crítico e os efeitos passam a ser dele. trocas: Map(alvo → quem entrou) */
+function mudaAlvosDoAtaque({ alvos }, { acertos, criticos, ATQ }, trocas) {
+  trocas.forEach((entrou, saiu) => {
+    ATQ[entrou] = ATQ[saiu];
+    delete ATQ[saiu];
+    [acertos, criticos].forEach(lista => lista.includes(saiu) && lista.splice(lista.indexOf(saiu), 1, entrou));
+    const lugar = alvos.findIndex(token => token.id === saiu);
+    if (lugar >= 0 && MAPA.toks.has(entrou)) alvos.splice(lugar, 1, MAPA.toks.get(entrou));
+  });
+}
 /* pergunta a quem foi acertado se usa uma reação para subir a CA; devolve o id da espera ('' se ninguém pode) */
 function esperaReacoesDeCa({ label, extra, src }, ataque, depois) {
   let quem = [];
@@ -267,7 +277,10 @@ function ataqueNosAlvos(rolagem, nat) {
   const linhas = alvos.map((token, k) => resultadoNoAlvo(rolagem, ataque, token, k)).join('<br>');
   const { acertos, criticos, ATQ } = ataque;
   setTimeout(() => efeitosDeTerAtacado(rolagem, acertos), 0);
-  const espera = esperaReacoesDeCa(rolagem, ataque, fora => efeitosDoAcerto(rolagem, ataque, fora));
+  const espera = esperaReacoesDeCa(rolagem, ataque, (fora, trocas) => {
+    if (trocas) mudaAlvosDoAtaque(rolagem, ataque, trocas);
+    efeitosDoAcerto(rolagem, ataque, fora);
+  });
   const critN = (criticos.length > 0 && criticos.length === acertos.length) || (nat >= critico && !acertos.length);
   let after = extra.after;
   if (after)

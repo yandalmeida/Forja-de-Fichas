@@ -466,4 +466,16 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 ## Marca da Sentinela: Guardião Vigilante (27/12/2026, conta 2)
 - Regra em `REGRAS_DE_AJUDA` (20-mesa/091), para o talento de 2024 (proficiência por descanso longo) e a espécie de 2014 (1 uso). Aliado a até 1,5 m acertado por um ataque: quem tem
   a marca pode trocar de lugar e sofrer o golpe, com o tipo do dano e o crítico (`troca: 1` em `ajudaUsa`, mod/mesa/090). O aliado é movido pelo app que aplica o dano (`vaiParaAVaga`).
-- Limites: quem está montado precisa arrastar os tokens à mão, e um efeito extra do golpe (veneno, por exemplo) ainda vai para o alvo original. Teste: `testes/reacoes.py`.
+- A troca é oferecida já no acerto, antes do dano (`ac: 1`): `acaoUm` devolve `{ para }`, `esperaReacaoDeCa` passa `trocas` e `mudaAlvosDoAtaque` (10-nucleo/092) troca o alvo do
+  golpe inteiro, com veneno, condição e crítico. Dano mandado sem jogada de ataque pelo site ainda usa a etapa do dano.
+- Montado: a sela faz parte do lugar. Quem estava montado cede a montaria a quem troca com ele (`ocupaLugar`); se ela não for maior que quem chega, ele fica ao lado. É leitura
+  literal de "trocar de lugar": os livros não detalham esse caso. Teste: `testes/reacoes.py`.
+
+## Alcance de quem está montado (27/12/2026, conta 2)
+- Regra: o cavaleiro vale em qualquer quadrado que a montaria ocupa (Jeremy Crawford, 08/11/2017). O site media do centro da montaria, como se ele tivesse 1 quadrado: sobrava meio
+  quadrado, que arredondava para "fora do alcance". `corpoDe(token)` (20-mesa/060) devolve a montaria de quem está montado, e `quadradosEntre`, `metrosEntre` e `alturaDe` usam isso.
+  Vale nos dois sentidos: quem alcança a montaria alcança o cavaleiro. Cyberpunk (veículos) fica de fora.
+- Mesma causa, corrigido junto: auras e resistências por perto, flanco, altura de montaria voadora (o cavaleiro contava como no chão), cone e linha que começavam dentro da montaria,
+  criaturas invocadas que nasciam em cima dela, desmontar no ar e o botão Cair.
+- **Conta nova de distância ou tamanho na mesa: use `metrosEntre` ou `corpoDe(token).tam`**, nunca `token.tam` direto. Área que pega o cavaleiro continua pelo lugar da miniatura dele.
+- Teste: `testes/montado_na_luta.py`.

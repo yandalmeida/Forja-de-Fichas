@@ -1,5 +1,14 @@
-const alturaDe = o => +(o.alt ?? (o.dados || {}).alt) || 0;
-const quadradosEntre = (a, b) => {
+/* o espaço que o token ocupa. Montado, o cavaleiro vale em qualquer quadrado da montaria (resposta oficial de Jeremy Crawford, 08/11/2017): o alcance
+   dele conta da borda dela, e quem alcança a montaria alcança também o cavaleiro. No Cyberpunk a "montaria" é um veículo, com regra própria */
+const corpoDe = token => (token.dados && token.dados.mont && !(SESSAO && mesaEhCyberpunk(SESSAO)) && montariaDe(token)) || token;
+/* montado, a altura é a da montaria: ela é que voa */
+const alturaDe = o => {
+  const corpo = corpoDe(o);
+  return +(corpo.alt ?? (corpo.dados || {}).alt) || 0;
+};
+const quadradosEntre = (umToken, outroToken) => {
+  const a = corpoDe(umToken),
+    b = corpoDe(outroToken);
   if (a.dados && b.dados && andarDe(a) !== andarDe(b)) return 9999;
   const h = Math.max(
       0,

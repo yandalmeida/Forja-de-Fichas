@@ -28,6 +28,8 @@ conta: mesas, amigos, mensagens, sugestões). Escolhendo um sistema, o site inte
 - **Nome da conversa:** quando o dono der uma função a uma conta (um número, uma frente, um bloco), acrescente a função ao nome da conversa, na
   hora, sem ele precisar pedir: `Conta 5 · Artífice (D&D)`. Função nova: acrescente; função terminada pode sair para o nome ficar curto.
   Se a sessão não tiver a ferramenta de renomear, diga a ele o nome sugerido.
+- **Achou um erro? Procure os parecidos.** Antes de dar por pronto, veja onde mais a mesma causa aparece (outras telas, classes, edições, sistemas, jogador e mestre),
+  conserte junto, ponha um teste para cada caso e conte ao dono o que mais encontrou.
 - Divida o trabalho em etapas; quando fizer sentido, use agentes com funções separadas. Economize tokens sem perder qualidade.
 - Textos de regras sempre com palavras próprias (nunca copiar livros).
 - Ao terminar: mostre o resultado (captura de tela quando é visual) e proponha os próximos passos.

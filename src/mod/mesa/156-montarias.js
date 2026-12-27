@@ -46,7 +46,7 @@ async function montariaNoMapa(ficha, id) {
     hp = Math.max(0, max - (+((ficha.montarias || {})[id] || {}).dano || 0)),
     celula = tamanhoDaCelula(),
     tam = TAMANHO_EM_QUADRADOS[monstro.tam] || 2,
-    posicao = { x: Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+eu.tam || 1)) / 2) * celula)), y: eu.y, tam },
+    posicao = { x: Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+corpoDe(eu).tam || 1)) / 2) * celula)), y: eu.y, tam },
     dados = { mon: monstro, hp, max, ca: +monstro.ca || 10, pub: true, montDe: { f: ficha.id, m: id }, ...deslocamentosDaMontaria(monstro.desl) };
   encaixaNaGrade(posicao);
   const velho = tokenDaMontaria(ficha, id);

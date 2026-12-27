@@ -152,6 +152,44 @@ with sync_playwright() as p:
     r = J(P, "[alcanceDoMovimento(MAPA.toks.get('tC'))/tamanhoDaCelula(),temAcaoSobrando(economiaDe(MAPA.toks.get('tA')))]")
     ok('a Disparada é da montaria: ela anda mais e a ação do Laurent fica livre', r == [12, True], r)
 
+    # alcance: o cavaleiro vale em qualquer quadrado da montaria
+    poe = lambda ident, x, y: E(P, "(()=>{const t=MAPA.toks.get('%s');t.x=%d;t.y=%d})()" % (ident, x, y))
+    guarda = J(P, "['tC','tA','tO'].map(i=>{const t=MAPA.toks.get(i);return [i,t.x,t.y]})")
+    poe('tC', 700, 350)
+    poe('tA', 700, 350)
+    aviso = lambda alc='{t:"cac",n:1.5}': E(P, "avisoDoAtaque(MAPA.toks.get('tA'),MAPA.toks.get('tO'),%s)" % alc)
+    colado = [(805, 315), (805, 385), (595, 385), (665, 245), (805, 455), (595, 245)]
+    poe('tO', 805, 315)
+    r = []
+    for x, y in colado:
+        poe('tO', x, y)
+        r.append(aviso())
+    ok('montado, alcança todos os quadrados em volta da montaria', r == [''] * 6, r)
+    ok('e quem está ao lado da montaria alcança o cavaleiro', E(P, "metrosEntre(MAPA.toks.get('tO'),MAPA.toks.get('tA'))") == 1.5)
+    poe('tO', 875, 315)
+    ok('um quadrado além não alcança, só com arma de alcance', 'fora do alcance' in aviso() and aviso('{t:"cac",n:3}') == '', aviso())
+    # os parecidos: aura, altura, flanco, cone e criatura que nasce ao lado
+    poe('tO', 805, 385)
+    ok('aura de 1,5 m do cavaleiro pega quem está ao lado da montaria', E(P, "auraPerto(MAPA.toks.get('tA'),MAPA.toks.get('tO'),1.5)"))
+    E(P, "MAPA.toks.get('tC').dados.alt=6")
+    r = J(P, "[alturaDe(MAPA.toks.get('tA')),metrosEntre(MAPA.toks.get('tO'),MAPA.toks.get('tA'))]")
+    ok('montaria voando: o cavaleiro está na altura dela, longe de quem ficou no chão', r[0] == 6 and r[1] > 1.5, r)
+    E(P, "delete MAPA.toks.get('tC').dados.alt")
+    flanco = lambda x1, y1, x2, y2: (poe('tO', x1, y1), poe('tL', x2, y2), E(P, "flanco(MAPA.toks.get('tO'),MAPA.toks.get('tA'))"))[2]
+    E(P, "MAPA.toks.get('tL').tam=1")
+    lobo = J(P, "(()=>{const t=MAPA.toks.get('tL');return [t.x,t.y]})()")
+    ok('flanco no cavaleiro vale pelos lados da montaria', flanco(805, 315, 595, 315) is True and flanco(805, 315, 805, 385) is False, (flanco(805, 315, 595, 315), flanco(805, 315, 805, 385)))
+    E(P, "MAPA.toks.get('tL').tam=2")
+    poe('tL', *lobo)
+    cone = J(P, "(()=>{const a=MAPA.aoe;MAPA.aoe={f:'cone',tok:'tA',L:280,m:6,a:{x:0,y:0},b:{x:0,y:0}};posicionaArea({x:1200,y:350});const r=[MAPA.aoe.a.x,MAPA.aoe.a.y];MAPA.aoe=a||null;desenhaAreaCaixa();return r})()")
+    ok('cone sai da borda da montaria', cone == [770, 350], cone)
+    poe('tO', 875, 315)
+    E(P, "MAPA.toks.get('tA').dados.mont_=MAPA.toks.get('tA').dados.mont;delete MAPA.toks.get('tA').dados.mont")
+    ok('a pé, o alcance é o dele mesmo', E(P, "metrosEntre(MAPA.toks.get('tO'),MAPA.toks.get('tA'))") > 3)
+    E(P, "(()=>{const d=MAPA.toks.get('tA').dados;d.mont=d.mont_;delete d.mont_})()")
+    for ident, x, y in guarda:
+        poe(ident, x, y)
+
     # Escudo Arcano: uso grátis da marca ou espaço
     opcoes = lambda: J(P, "(()=>{const f=minhaFicha(),c=calcula(f);return reacaoFicha(f,c,MAPA.toks.get('tA'),0,'concussão',{t:c.ca+3,n:12,ca:c.ca,c:true},'Tentáculo').filter(o=>/^Escudo Arcano/.test(o.n)).map(o=>[o.n,o.mag.modo,o.d.replace(/.*gasta /,'')])})()")
     r = opcoes()

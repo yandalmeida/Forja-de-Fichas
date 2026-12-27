@@ -264,7 +264,8 @@ async function desmontar(token, opcoes = {}) {
     if (h) gravaEconomia(token, { mv: (+economiaDe(token).mv || 0) + h });
   }
   const q = montaria ? montariaLivre(token, montaria) : { x: token.x, y: token.y },
-    p = { mont: undefined },
+    // desmontar no ar não leva ao chão: a altura fica, e o botão Cair resolve a queda
+    p = { mont: undefined, alt: (!opcoes.noChao && alturaDe(token)) || undefined },
     cd = [...((token.dados || {}).cond || [])];
   if (opcoes.cai && !cd.includes('caido')) {
     cd.push('caido');
@@ -414,7 +415,7 @@ async function corcelCria(ficha, nivel, tipo) {
   });
   const nome = 'Corcel ' + (v14 ? '' : TIPOS_DE_CORCEL[tipo][0] + ' ') + 'de ' + (ficha.nome || 'Paladino'),
     dd = { hp: pv, max: pv, ca, pub: true, corcelDe: ficha.id, montDe: { f: ficha.id, m: 'corcel' }, desl: 18, ...ex },
-    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((1 + (+eu.tam || 1)) / 2) * celula)),
+    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((1 + (+corpoDe(eu).tam || 1)) / 2) * celula)),
     y = eu.y;
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.corcelDe === ficha.id && podeMexerNoToken(t));
   if (velho) {

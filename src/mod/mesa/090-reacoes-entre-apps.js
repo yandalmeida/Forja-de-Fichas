@@ -483,6 +483,12 @@ async function acaoUm(pedido) {
     const A_ = await pedeReacao('ac', pedido.d, opcoes);
     if (!A_) break;
     const r = A_.r;
+    if (r.vaga) {
+      // Guardião Vigilante: o ataque passa a ser contra quem trocou de lugar
+      vaiParaAVaga(MAPA.toks.get(pedido.d.t), r.vaga);
+      rolagem.ac = 1;
+      return { para: A_.e };
+    }
     if (+r.v <= 0) return { er: 1, e: A_.e, r };
     if (r.cr0) {
       cr0 = 1;
@@ -509,8 +515,10 @@ function esperaReacaoDeCa(id, lista, lab, fim) {
       if (d) d.remove();
     }
     const er = [],
-      cr0 = [];
+      cr0 = [],
+      trocas = new Map(); // id do alvo original → quem tomou o lugar
     lista.forEach((x, i) => {
+      if (Rs[i].para) trocas.set(x.t.id, Rs[i].para);
       if (Rs[i].er) er.push({ id: x.t.id, ...Rs[i] });
       else if (Rs[i].cr0) cr0.push(x.t.id);
     });
@@ -520,6 +528,9 @@ function esperaReacaoDeCa(id, lista, lab, fim) {
     Ps.forEach(pendente => {
       delete pendente.espera;
       const fora = er.map(x => x.id);
+      const novoAlvo = id => trocas.get(id) || id;
+      pendente.alvos = pendente.alvos.map(novoAlvo);
+      if (pendente.misto) pendente.misto = pendente.misto.map(novoAlvo);
       if (cr0.length) {
         const cr = (pendente.misto || (pendente.crit ? pendente.alvos : [])).filter(z => !cr0.includes(z));
         pendente.crit = false;
@@ -548,7 +559,10 @@ function esperaReacaoDeCa(id, lista, lab, fim) {
       if (vazio || !Ps.length) mostraRolagem({ label: lab, total: '⚡', det: '<b style="color:var(--acc)">O ATAQUE ERROU</b><br>' + esc(tx) });
       else avisaNaMesa('⚡ Errou ' + tx);
     }
-    fim(er.map(x => x.id));
+    fim(
+      er.map(x => x.id),
+      trocas
+    );
     desenhaIniciativa();
     if (espera.p && espera.p.alvos.length) {
       danoEsperando = espera.p;
@@ -622,24 +636,28 @@ function respostaAoFerimento(token, q, val) {
 const usaEscudo = f => (f.defesa ? defesasEmUso(f).some(x => x.id === f.defEsc) : !!f.escudo);
 const podeAjudar = (E, t) => E.id !== t.id && !!E.membro && ladoDe(E) === ladoDe(t) && podeReagirAoPedido(E, t);
 /* E protege t (ou a si mesmo). it = {v,tipo,de,cr,q} · fx devolve {v,tx} */
-/* quem protege vai para o lugar do aliado e devolve o lugar que deixou; quem aplica o dano leva o aliado para lá (ajudaFim), porque só o dono
-   do token e o mestre podem movê-lo. Não gasta deslocamento nem provoca ataque de oportunidade */
-function trocaComOAliado(token, aliado) {
-  if (montariaDe(token) || montariaDe(aliado)) {
-    avisaNaMesa('🤝 Quem está montado não troca de lugar sozinho: arraste os dois tokens.');
-    return null;
-  }
-  const vaga = { x: token.x, y: token.y };
-  Object.assign(token, { x: aliado.x, y: aliado.y });
-  encaixaNaGrade(token);
+/* Quem protege vai para o lugar do aliado e devolve o lugar que deixou; o app que pediu a reação leva o aliado para lá (vaiParaAVaga).
+   O lugar inclui a sela: quem estava montado cede a montaria a quem troca com ele. Se ela não aguenta quem chega (precisa ser maior), quem chega
+   fica ao lado dela. Não gasta deslocamento nem provoca ataque de oportunidade */
+const lugarDe = token => ({ x: token.x, y: token.y, mont: (montariaDe(token) || {}).id || '' });
+function ocupaLugar(token, lugar) {
+  const montaria = lugar.mont && MAPA.toks.get(lugar.mont);
+  const cabeNaSela = montaria && (+montaria.tam || 1) > (+token.tam || 1);
+  Object.assign(token, montaria && !cabeNaSela ? montariaLivre(token, montaria) : { x: +lugar.x, y: +lugar.y }, { tam: token.tam });
+  if (!cabeNaSela) encaixaNaGrade(token);
+  if (cabeNaSela || token.dados.mont) salvaDadosDoToken(token, { mont: cabeNaSela ? montaria.id : undefined });
   gravaMovimento(token);
+}
+function trocaComOAliado(token, aliado) {
+  const vaga = lugarDe(token);
+  ocupaLugar(token, lugarDe(aliado));
   return vaga;
 }
 function vaiParaAVaga(token, vaga) {
   if (!token || !vaga || !Number.isFinite(+vaga.x) || !Number.isFinite(+vaga.y)) return;
-  Object.assign(token, { x: +vaga.x, y: +vaga.y });
-  encaixaNaGrade(token);
-  gravaMovimento(token);
+  if (podeMexerNoToken(token)) ocupaLugar(token, vaga);
+  // o token é de outra pessoa: o app dela faz o empurrão
+  else pedeCondicoes([token.id], [], 'Guardião Vigilante', { src: token.id, seg: [Math.round(vaga.x - token.x), Math.round(vaga.y - token.y)] });
 }
 function ajudaUsa(x, opcao, resp) {
   const token = MAPA.toks.get(x.e),
@@ -662,7 +680,8 @@ function ajudaUsa(x, opcao, resp) {
   const vaga = opcao.troca && t ? trocaComOAliado(token, t) : null;
   resp({ v: resultado.v, tx: resultado.tx, n: opcao.n, ...(resultado.cr0 ? { cr0: 1 } : {}), ...(vaga ? { vaga } : {}) });
   if (opcao.prot && t) pedeCondicoes([t.id], [], 'Proteção de ' + infoDoToken(token).nome, { src: token.id, ac: -1, n: 1, q: 'ini', anc: 'src' });
-  if (opcao.toma) {
+  if (opcao.toma && x.tp !== 'ac') {
+    // no acerto (ac) o dano ainda vai ser rolado, já contra quem trocou
     COMBATE.semReac = true;
     try {
       // na troca de lugar é o próprio ataque que acerta: valem o tipo do dano, as resistências e o crítico
@@ -674,7 +693,11 @@ function ajudaUsa(x, opcao, resp) {
   }
   const tx = resultado.tx + (resultado.v && resultado.v !== dano ? ' · dano de ' + dano + ' para ' + resultado.v : '');
   avisaNaMesa('🤝 ' + opcao.n + ': ' + tx);
-  publicaNaMesa({ label: infoDoToken(token).nome + ' · 🤝 ' + opcao.n + ' em ' + (t ? nomeVisto(t) : '?'), total: resultado.v, det: esc(tx) });
+  publicaNaMesa({
+    label: infoDoToken(token).nome + ' · 🤝 ' + opcao.n + ' em ' + (t ? nomeVisto(t) : '?'),
+    total: opcao.troca ? '⇄' : resultado.v,
+    det: esc(tx)
+  });
   desenhaIniciativa();
 }
 /* dano esperando a resposta dos aliados: fica guardado para não se perder se a página fechar */

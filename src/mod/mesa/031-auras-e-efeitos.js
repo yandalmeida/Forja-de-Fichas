@@ -100,7 +100,7 @@ function auraSalvaguardaBonus(alvo) {
             })()
           : +aura.sv || 0;
       if (!bonus) return;
-      const dist = (Math.hypot(src.x - alvo.x, src.y - alvo.y) / cel) * metros - (((+src.tam || 1) + (+alvo.tam || 1)) / 2) * metros;
+      const dist = (Math.hypot(src.x - alvo.x, src.y - alvo.y) / cel) * metros - (((+corpoDe(src).tam || 1) + (+corpoDe(alvo).tam || 1)) / 2) * metros;
       if (dist <= +aura.r + 0.01 && bonus > best.v) best = { v: bonus, n: aura.n };
     });
   });
@@ -108,7 +108,8 @@ function auraSalvaguardaBonus(alvo) {
 }
 /* resistências e imunidades que uma aura dá a quem está perto. A própria ficha de quem tem a aura já conta a dela */
 const auraPerto = (a, b, r) =>
-  (Math.hypot(a.x - b.x, a.y - b.y) / tamanhoDaCelula()) * (+gradeDoMapa().m || 1.5) - (((+a.tam || 1) + (+b.tam || 1)) / 2) * (+gradeDoMapa().m || 1.5) <=
+  (Math.hypot(a.x - b.x, a.y - b.y) / tamanhoDaCelula()) * (+gradeDoMapa().m || 1.5) -
+    (((+corpoDe(a).tam || 1) + (+corpoDe(b).tam || 1)) / 2) * (+gradeDoMapa().m || 1.5) <=
   +r + 0.01;
 function auraFontes(token) {
   if (!SESSAO || !MAPA.toks) return [];

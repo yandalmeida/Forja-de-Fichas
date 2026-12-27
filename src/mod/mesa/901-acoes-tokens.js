@@ -332,6 +332,7 @@ Object.assign(act, {
       q = Math.min(20, Math.floor(a / 3));
     if (!a) return;
     const imu = imuneCondicao(token, 'caido');
+    if (montariaDe(token)) desmontar(token, { cai: 1, noChao: 1 }); // cai da sela
     salvaDadosDoToken(token, { alt: undefined, ...(q && !imu ? { cond: [...new Set([...((token.dados || {}).cond || []), 'caido'])] } : {}) });
     if (q) {
       const rolagem = rolaExpressao(q + 'd6');

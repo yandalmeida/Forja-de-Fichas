@@ -19,7 +19,7 @@ function comAcaoDaMesa(tipo, fazer) {
 async function criaturaNoMapa(ficha, monstro, marca, cor, extras = {}) {
   const eu = SESSAO && tokenDaFichaAberta();
   if (!eu || !$('#mapa')) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa para a criatura aparecer.');
-  const x = eu.x + tamanhoDaCelula();
+  const x = eu.x + ((1 + (+corpoDe(eu).tam || 1)) / 2) * tamanhoDaCelula();
   const dados = { mon: monstro, hp: monstro.pv, max: monstro.pv, ca: monstro.ca, temp: 0, cond: [], pub: true, [marca]: eu.id, ts: Date.now(), ...extras };
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados[marca] === eu.id && podeMexerNoToken(t));
   if (velho) return salvaDadosDoToken(velho, dados);

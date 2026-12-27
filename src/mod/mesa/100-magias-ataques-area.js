@@ -69,7 +69,7 @@ function posicionaArea(ponto) {
         dy = ponto.y - token.y,
         r = Math.hypot(dx, dy);
       if (r > 2) {
-        const R = (tamanhoDaCelula() * (+token.tam || 1)) / 2;
+        const R = (tamanhoDaCelula() * (+corpoDe(token).tam || 1)) / 2; // montado, sai da borda da montaria
         area.a = { x: token.x + (dx / r) * R, y: token.y + (dy / r) * R };
         area.b = { x: area.a.x + (dx / r) * comprimento, y: area.a.y + (dy / r) * comprimento };
       }

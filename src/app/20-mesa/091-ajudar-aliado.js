@@ -177,9 +177,10 @@ const REGRAS_DE_AJUDA = [
     nome: /^Guardião Vigilante$/,
     vale: s => !s.eu && !!s.q,
     ajuda: s =>
-      s.oferece(1.5, 'troca de lugar e você sofre os ' + s.dano.v, () => ({ v: 0, tx: 'trocou de lugar e recebeu o golpe' }), {
+      s.oferece(1.5, 'troca de lugar e o ataque acerta você', () => ({ v: 0, tx: 'trocou de lugar e recebeu o golpe' }), {
         gasta: /^Guardião Vigilante/,
-        mais: { toma: 1, troca: 1 }
+        // ac: vale já no acerto, antes do dano, para o golpe inteiro mudar de alvo (veneno e outros efeitos também)
+        mais: { toma: 1, troca: 1, ac: 1 }
       })
   }
 ];

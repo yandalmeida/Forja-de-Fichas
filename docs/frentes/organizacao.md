@@ -370,3 +370,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,3% (igual) depois da montaria na vez do dono e do filtro de ações (mod/mesa/056).
 - 27/12: 91,3% (igual) depois do Escudo de Repulsão automático.
 - 27/12: 91,3% (igual) depois das habilidades com janela e da Marca da Sentinela.
+- 27/12: 91,3% (igual) depois do alcance de quem está montado.

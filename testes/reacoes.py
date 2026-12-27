@@ -110,6 +110,32 @@ with sync_playwright() as p:
     ok('gasta 1 uso (proficiencia por descanso longo) e a reacao',E(P,USOS)==[4,1] and eco(P,'tA').get('re')==1,(E(P,USOS),eco(P,'tA')))
     limpa();E(P,"(()=>{const f=minhaFicha(),r=recursosDaFicha(f,calcula(f)).find(r=>/^Guardião Vigilante/.test(r.n));f.res[r.id]=4;salvaFicha(f)})()");W(900);bate(9,15,10);ok('sem usos: nao oferece',not pede(P) and hp()==51,(pede(P),hp()))
     limpa();ana("");E(G,"danoAplica('tG',9,'fogo','Armadilha',false,true,0)");W(700);ok('dano que nao e ataque: nao oferece',not pede(P),pede(P))
+    # no acerto, antes do dano: o golpe inteiro muda de alvo, com o efeito extra
+    volta=lambda:(E(G,"['tA','tG'].forEach((id,i)=>{const t=MAPA.toks.get(id);[t.x,t.y]=%s[i];gravaMovimento(t)})"%json.dumps(onde)),W(500))
+    def golpe():
+        G.evaluate('()=>{window.__g=crypto.getRandomValues;window.__m=Math.random;Math.random=()=>0.6;Crypto.prototype.getRandomValues=function(a){for(let i=0;i<a.length;i++)a[i]=12;return a}}')
+        E(G,"marcaAlvos(['tG']);danoEsperando=null;COMBATE.livre=true;rolaD20('Orc · Garra',30,{ataque:true,src:'tO',ecoOk:true,cbOk:true,tipo:'cortante',alc:{t:'cac',n:18},cond:['envenenado'],efn:'Veneno da garra',ef:{src:'tO',n:2,q:'fim',anc:'alvo'},after:{label:'Dano · Garra',expr:'9',tipo:'cortante'}})");W(900)
+        G.evaluate('()=>{Math.random=window.__m;Crypto.prototype.getRandomValues=window.__g}')
+    volta();limpa();ana("f.tl=[{k:'mk_sentinela'}]");pv=PV();golpe();tx=pede(P);ok('ja no acerto oferece a troca','Guardião Vigilante' in tx and 'dano ainda não foi rolado' in tx,tx);usa(P,0);W(700)
+    ok('trocam de lugar antes do dano',E(G,ONDE)==onde[::-1] and PV()==pv,(onde,E(G,ONDE),pv,PV()))
+    conds=lambda t:E(G,"condicoesDe(MAPA.toks.get('%s')).join()"%t)
+    ok('o efeito do golpe vai para quem protegeu','envenenado' in conds('tA') and 'envenenado' not in conds('tG'),(conds('tA'),conds('tG')))
+    ok('o dano espera pelo novo alvo',E(G,"danoEsperando&&danoEsperando.alvos.join()")=='tA',E(G,"danoEsperando&&danoEsperando.alvos"))
+    E(G,"act.dano()");W(400);E(G,"act.aplicadano({dataset:{v:'todos'}})") if E(G,"!!(MAPA.dnPend&&!MAPA.dnPend.ok)") else 0;W(900)
+    ok('e acerta so ele',PV()==pv-9 and hp()==60,(pv,PV(),hp()))
+    volta();limpa();golpe();usa(P,-1);W(500);ok('deixar passar: tudo no alvo original','envenenado' in conds('tG') and E(G,"danoEsperando.alvos.join()")=='tG' and E(G,ONDE)==onde,(conds('tG'),E(G,ONDE)))
+    E(G,"danoEsperando=null;COMBATE.pend=null;MAPA.dnPend=null")
+    # montados: a sela troca de dono
+    monta=lambda quem,m:(E(G,"(()=>{const c=MAPA.toks.get('tO'),t=MAPA.toks.get('%s');salvaDadosDoToken(t,{mont:%s})})()"%(quem,"'%s'"%m if m else 'undefined')),W(300))
+    cav={'id':'tCv','sessao':'S','dono':'gm','membro':None,'nome':'Cavalo','cor':None,'img':None,'img2':None,'x':onde[0][0],'y':onde[0][1],'tam':2,'oculto':False,'dados':{'hp':30,'max':30,'ca':10,'cond':[]}}
+    E(G,"(async()=>{const t=%s;await SUPABASE.from('sessao_tokens').insert(t)})()"%json.dumps(cav));W(1500)
+    if E(P,"MAPA.toks.has('tCv')") and E(G,"MAPA.toks.has('tCv')"):
+        mont=lambda:E(G,"['tA','tG'].map(id=>(montariaDe(MAPA.toks.get(id))||{}).id||'')")
+        volta();limpa();monta('tA','tCv');bate(9,15,10);usa(P,0);W(700);ok('quem protege sai da sela e o aliado monta',mont()==['','tCv'] and E(G,ONDE)==onde[::-1] and hp()==60,(mont(),E(G,ONDE),hp()))
+        monta('tG','');volta();limpa();E(G,"(()=>{const c=MAPA.toks.get('tCv'),t=MAPA.toks.get('tG');c.x=t.x;c.y=t.y;return gravaMovimento(c)})()");monta('tG','tCv');bate(9,15,10);usa(P,0);W(700);ok('aliado montado: quem protege toma a sela',mont()==['tCv',''],mont())
+        monta('tA','');monta('tG','')
+    else: ok('cavalo no mapa',False)
+    E(G,"apagaToken&&0") if False else E(G,"(async()=>{await SUPABASE.from('sessao_tokens').delete().eq('id','tCv')})()");W(900);volta()
     limpa();ana("f.sis='2014';f.tl=[];f.especie='marca_sentinela'");bate(9,15,10);tx=pede(P);usa(P,0);ok('especie de 2014: 1 uso',"Guardião Vigilante" in tx and E(P,USOS)==[1,1],(tx,E(P,USOS)))
     E(P,"(()=>{const f=minhaFicha();f.especie='humano';f.sis='2024';salvaFicha(f)})()");E(G,"['tA','tG'].forEach((id,i)=>{const t=MAPA.toks.get(id);[t.x,t.y]=%s[i];gravaMovimento(t)})"%json.dumps(onde));W(600)
     limpa();ana("f.classes=[{c:'mago',n:9,sk:'abjurador',sub:'Abjurador'}]");bate(9,15,10);usa(P,0);ok('protecao projetada absorve',hp()==60 and E(P,"+fichaAberta().res.protecao")==9,(hp(),E(P,"fichaAberta().res")))

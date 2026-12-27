@@ -136,7 +136,7 @@ with sync_playwright() as p:
     E(P,"OBJETOS_DA_MESA.m.forEach((o,k)=>{if(o.tipo==='sv')OBJETOS_DA_MESA.m.delete(k)})")
     # Abjurar Inimigos (9º, 2024): alvo longe recusa; perto pede SAB e gasta Canalizar Divindade
     E(P,"const f=minhaFicha();f.sis='2024';f.classes=[{c:'paladino',n:9,sk:''}];f.res={};salvaFicha(f)");W(300)
-    E(P,"const t=MAPA.toks.get('tU');t.x=1400;t.y=1000;const a=MAPA.toks.get('tA');a.x=70;a.y=70");E(P,"MAPA.alvos=new Set(['tU']);act.abjurar()");W(500);ok('Abjurar: alvo a mais de 18 m recusado',E(P,"+(fichaAberta().res.canal_p||0)")==0,E(P,"JSON.stringify([fichaAberta().res,fichaAberta().classes,minhaFicha()===fichaAberta(),quadradosEntre(MAPA.toks.get('tA'),MAPA.toks.get('tU')),MAPA.toks.get('tA').x,MAPA.toks.get('tA').y])"))
+    E(P,"const t=MAPA.toks.get('tU');t.x=1400;t.y=1000;[MAPA.toks.get('tA'),montariaDe(MAPA.toks.get('tA'))].forEach(a=>{if(a){a.x=70;a.y=70}})");E(P,"MAPA.alvos=new Set(['tU']);act.abjurar()");W(500);ok('Abjurar: alvo a mais de 18 m recusado',E(P,"+(fichaAberta().res.canal_p||0)")==0,E(P,"JSON.stringify([fichaAberta().res,fichaAberta().classes,minhaFicha()===fichaAberta(),quadradosEntre(MAPA.toks.get('tA'),MAPA.toks.get('tU')),MAPA.toks.get('tA').x,MAPA.toks.get('tA').y])"))
     E(P,"const t=MAPA.toks.get('tU'),a=MAPA.toks.get('tA');t.x=a.x+140;t.y=a.y");W(300)
     E(P,"MAPA.alvos=new Set(['tU']);act.abjurar()");W(900)
     sv=E(P,"JSON.stringify([...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados))")

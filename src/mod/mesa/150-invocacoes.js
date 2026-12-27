@@ -104,7 +104,7 @@ async function criaInvocacao(ficha, nivel, chave, forma, nome) {
   const monstro = monstroInvocado(chave, forma, nivel, conta),
     c = tamanhoDaCelula(),
     tam = TAMANHO_EM_QUADRADOS[monstro.tam] || 1,
-    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+eu.tam || 1)) / 2) * c)),
+    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+corpoDe(eu).tam || 1)) / 2) * c)),
     y = eu.y,
     mag = nome || chave;
   const dd = {
@@ -301,7 +301,7 @@ async function companheiroCria(ficha, tipo) {
   const c = calcula(ficha),
     monstro = companheiroMonstro(ficha, c, tipo),
     cel = tamanhoDaCelula(),
-    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + cel)),
+    x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((1 + (+corpoDe(eu).tam || 1)) / 2) * cel)),
     y = eu.y;
   const dd = { mon: monstro, hp: monstro.pv, max: monstro.pv, ca: monstro.ca, temp: 0, cond: [], pub: true, compDe: ficha.id, compSrc: eu.id, ts: Date.now() };
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && podeMexerNoToken(t));
@@ -478,7 +478,11 @@ async function animarObjetosCria(ficha, nivel, nome, quantos) {
       const monstro = objetoAnimadoMonstro(k, st, nivel, ficha.sis === '2014'),
         tam = TAMANHO_EM_QUADRADOS[monstro.tam] || 1,
         angulo = (i++ * Math.PI) / 3,
-        q = { x: eu.x + Math.cos(angulo) * celula * (1 + tam / 2), y: eu.y + Math.sin(angulo) * celula * (1 + tam / 2), tam };
+        q = {
+          x: eu.x + Math.cos(angulo) * celula * ((1 + (+corpoDe(eu).tam || 1) + tam) / 2),
+          y: eu.y + Math.sin(angulo) * celula * ((1 + (+corpoDe(eu).tam || 1) + tam) / 2),
+          tam
+        };
       encaixaNaGrade(q);
       await novoToken({
         dono: usuarioLogado.id,
@@ -535,7 +539,11 @@ async function mortosAnimadosCria(ficha, nivel, qual) {
   const quantos = quantosMortosAnimados(nivel) + servos.extra;
   for (let i = 0; i < quantos; i++) {
     const angulo = (i * Math.PI) / 3;
-    const lugar = { x: eu.x + Math.cos(angulo) * celula * 1.5, y: eu.y + Math.sin(angulo) * celula * 1.5, tam: 1 };
+    const lugar = {
+      x: eu.x + Math.cos(angulo) * celula * (1 + (+corpoDe(eu).tam || 1) / 2),
+      y: eu.y + Math.sin(angulo) * celula * (1 + (+corpoDe(eu).tam || 1) / 2),
+      tam: 1
+    };
     encaixaNaGrade(lugar);
     await novoToken({
       dono: usuarioLogado.id,
@@ -572,7 +580,7 @@ async function poeVariasCriaturas(eu, monstro, quantos, sufixo, extras, colunas 
   for (let i = 0; i < quantos; i++) {
     const volta = 1 + Math.floor(i / 8);
     const angulo = (i * Math.PI) / 4;
-    const distancia = celula * (volta + (lado + (+eu.tam || 1)) / 2 - 0.5);
+    const distancia = celula * (volta + (lado + (+corpoDe(eu).tam || 1)) / 2 - 0.5);
     const lugar = { x: eu.x + Math.cos(angulo) * distancia, y: eu.y + Math.sin(angulo) * distancia, tam: lado };
     encaixaNaGrade(lugar);
     await novoToken({

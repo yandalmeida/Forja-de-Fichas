@@ -12,7 +12,7 @@ function abateRecebe(aviso) {
       if (token) {
         const mm = +gradeDoMapa().m || 1.5,
           cel = tamanhoDaCelula(),
-          d = (Math.hypot(token.x - aviso.x, token.y - aviso.y) / cel) * mm - (((+token.tam || 1) + (+aviso.tam || 1) - 2) * mm) / 2;
+          d = (Math.hypot(token.x - aviso.x, token.y - aviso.y) / cel) * mm - (((+corpoDe(token).tam || 1) + (+aviso.tam || 1) - 2) * mm) / 2;
         perto = d <= 3.01;
       }
     }
