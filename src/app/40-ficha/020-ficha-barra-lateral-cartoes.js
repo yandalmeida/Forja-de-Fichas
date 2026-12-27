@@ -768,6 +768,14 @@ function abaCaracteristicasHTML(ficha, contas) {
     `</div>${caracteristicasRemovidasHTML(ficha, '')}</div></div></div>`;
   return html;
 }
+/* propriedades da arma; montado, a Lança de montaria vira de uma mão (lancaComUmaMao, 20-mesa/020) */
+function propriedadesNaLinhaDoAtaque(ficha, arma) {
+  const montada = typeof lancaComUmaMao === 'function' && lancaComUmaMao(ficha, arma);
+  const nomes = (arma.props || []).map(p =>
+    p === 'duas' && montada ? 'uma mão (montado)' : (PROPRIEDADES_DA_ARMA.find(y => y[0] === p) || [0, p])[1].toLowerCase()
+  );
+  return nomes.length ? ' · ' + nomes.join(', ') : '';
+}
 function linhaDoAtaqueHTML(ficha, contas, arma, i) {
   if (arma.ativa === false) return '';
   const ataque = contaDoAtaque(ficha, arma, contas),
@@ -777,7 +785,7 @@ function linhaDoAtaqueHTML(ficha, contas, arma, i) {
     `<div><b>${esc(nomeDaPilha(arma))}</b><small>${esc(arma.dado)} ${esc(arma.tipo || '')} · ${SIGLA_DO_ATRIBUTO[ataque.a]}` +
     (ataque.pr ? '' : ' · <b style="color:var(--acc)">sem proficiência</b>') +
     (arma.flag === 'f' ? ' · acuidade' : arma.flag === 'r' ? ' · à distância' : '') +
-    ((arma.props || []).length ? ' · ' + arma.props.map(p => (PROPRIEDADES_DA_ARMA.find(y => y[0] === p) || [0, p])[1].toLowerCase()).join(', ') : '') +
+    propriedadesNaLinhaDoAtaque(ficha, arma) +
     ([...new Set([...extras.labsA, ...extras.labs])].length
       ? `<span style="display:block;color:var(--gold)">+ ` +
         esc([...new Set([...extras.labsA, ...extras.labs])].join(', ')) +

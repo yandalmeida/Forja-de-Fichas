@@ -40,7 +40,9 @@ with sync_playwright() as p:
     duelo="(()=>{const f=minhaFicha(),c=calcula(f);c.ft.duelo=2;return contaDoAtaque(f,%s,c).rola})()"%arma
     ape=E(P,duelo)
     ok('a pé: pede as duas mãos, o estilo Duelo não soma',E(P,"lancaComUmaMao(minhaFicha(),%s)"%arma)==False and '+2' not in str(ape).replace('1d10+','') ,ape)
+    ok('a pé, a ficha mostra "duas mãos"','duas mãos' in E(P,"propriedadesNaLinhaDoAtaque(minhaFicha(),%s)"%arma))
     E(P,"MAPA.toks.get('tA').dados.mont='tM'");W(200)
+    ok('montada, a ficha mostra "uma mão (montado)"','uma mão (montado)' in E(P,"propriedadesNaLinhaDoAtaque(minhaFicha(),%s)"%arma),E(P,"propriedadesNaLinhaDoAtaque(minhaFicha(),%s)"%arma))
     mon=E(P,duelo)
     ok('montada: arma de uma mão, o Duelo soma +2 no dano',E(P,"lancaComUmaMao(minhaFicha(),%s)"%arma)==True and mon!=ape,[ape,mon])
     ok('montada: o estilo Armas Grandes não vale',E(P,"(()=>{const f=minhaFicha();f.tl=(f.tl||[]).concat([{k:'armasduas'}]);const r=minimoDaArma(f,%s);f.tl.pop();return r})()"%arma)==0)

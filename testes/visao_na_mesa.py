@@ -84,6 +84,19 @@ with sync_playwright() as p:
     E(P,"MAPA.toks.get('tU').x=315+70*4");W(100)
     ficha("f.itens=[%s]"%item('dm_espada_negra','Espada Negra'))
     ok('Espada Negra: percepção às cegas de 9 m acha o invisível a 6 m',E(P,INV)==True and E(P,"visaoEspecie(MAPA.toks.get('tA'))")==9,[E(P,INV),E(P,"visaoEspecie(MAPA.toks.get('tA'))")])
+    # Gema da Visão: ligada pelo botão do item, dá visão verdadeira de 36 m por 10 minutos e gasta 1 carga
+    ficha("f.itens=[{k:'m_gema_visao',n:'Gema da Visão',q:1,eq:true,sint:true,max:3,cg:3,pw:[{id:'srd_gema_visao',n:'Olhar pela gema',ac:'',ef:'mesa',cg:1,m:{vi:36,n:100,nt:'visão verdadeira de 36 m'}}]}]")
+    E(P,"MAPA.toks.get('tU').x=315+70*4");W(100)
+    ok('antes de olhar pela gema, não acha o invisível',E(P,INV)==False,E(P,INV))
+    E(P,"usaPoder('srd_gema_visao')");W(900)
+    ok('olhando pela gema: visão verdadeira de 36 m no token',E(P,"visaoEspecie(MAPA.toks.get('tA'))")==36,E(P,"visaoEspecie(MAPA.toks.get('tA'))"))
+    ok('olhando pela gema, acha o invisível',E(P,INV)==True,E(P,INV))
+    ok('a gema gastou 1 carga',E(P,"minhaFicha().itens[0].cg")==2,E(P,"minhaFicha().itens[0].cg"))
+    # Olho de Vecna: visão verdadeira de 72 m e Olhar Penetrante com CD 18
+    ficha("f.itens=[%s]"%item('dm_olho_vecna','Olho de Vecna'))
+    E(P,"MAPA.toks.get('tU').x=315+70*40");W(100)
+    ok('Olho de Vecna: visão verdadeira de 72 m',E(P,"visaoEspecie(MAPA.toks.get('tA'))")==72,E(P,"visaoEspecie(MAPA.toks.get('tA'))"))
+    ok('Olho de Vecna: Olhar Penetrante com CD 18',E(P,"JSON.stringify(poderesDosItens(minhaFicha()).map(o=>o.p).find(p=>p.n==='Olhar Penetrante'))").find('"cd":18')>=0)
     # textos
     T_=lambda xs:json.loads(E(P,"JSON.stringify(sentidosDosTextos(%s))"%json.dumps(xs)))
     s=T_(['Visão Umbral: Visão no escuro de 18 m (ou +9 m). No escuro, fica invisível.'])

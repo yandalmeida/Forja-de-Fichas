@@ -1,0 +1,1 @@
+Gema da Visão dá visão verdadeira no token por 10 minutos; Olho de Vecna com visão verdadeira de 72 m, Olhar Penetrante e CD 18; Manto dos Olhos e Machado dos Senhores Anões com os sentidos certos; Anel de Raios X e Varinha de Detectar Inimigos marcam o efeito no token.

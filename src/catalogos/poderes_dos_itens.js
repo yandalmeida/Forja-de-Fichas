@@ -21,8 +21,8 @@
   oleo_etereo:{pw:[{id:'pi_oleo_etereo0',n:'Etereidade',ac:'ac',ef:'magia',max:1,rest:'',mg:{nv:7}}]},
   p_clarividencia:{pw:[{id:'pi_p_clarividencia0',n:'Clarividência',ac:'ac',ef:'magia',max:1,rest:'',mg:{nv:3}}]},
   p_mente:{pw:[{id:'pi_p_mente0',n:'Detectar Pensamentos',ac:'ac',ef:'magia',max:1,rest:'',mg:{nv:2,cd:13}}]},
-  dm_olho_vecna:{cargas:8,pw:[{id:'pi_dm_olho_vecna0',n:'Clarividência',ac:'ac',ef:'magia',cg:2,mg:{nv:3}},{id:'pi_dm_olho_vecna1',n:'Coroa da Loucura',ac:'ac',ef:'magia',cg:1,mg:{nv:2}},{id:'pi_dm_olho_vecna2',n:'Desintegrar',ac:'ac',ef:'magia',cg:4,mg:{nv:6}},{id:'pi_dm_olho_vecna3',n:'Dominar Monstro',ac:'ac',ef:'magia',cg:5,mg:{nv:8}}]},
-  dm_mao_vecna:{cargas:8,pw:[{id:'pi_dm_mao_vecna0',n:'Dedo da Morte',ac:'ac',ef:'magia',cg:5,mg:{nv:7}},{id:'pi_dm_mao_vecna1',n:'Sono',ac:'ac',ef:'magia',cg:1,mg:{nv:1}},{id:'pi_dm_mao_vecna2',n:'Lentidão',ac:'ac',ef:'magia',cg:2,mg:{nv:3}},{id:'pi_dm_mao_vecna3',n:'Teletransporte',ac:'ac',ef:'magia',cg:3,mg:{nv:7}}]},
+  dm_olho_vecna:{cargas:8,pw:[{id:'pi_dm_olho_vecna0',n:'Clarividência',ac:'ac',ef:'magia',cg:2,mg:{nv:3,cd:18}},{id:'pi_dm_olho_vecna1',n:'Coroa da Loucura',ac:'ac',ef:'magia',cg:1,mg:{nv:2,cd:18}},{id:'pi_dm_olho_vecna2',n:'Desintegrar',ac:'ac',ef:'magia',cg:4,mg:{nv:6,cd:18}},{id:'pi_dm_olho_vecna3',n:'Dominar Monstro',ac:'ac',ef:'magia',cg:5,mg:{nv:8,cd:18}},{id:'pi_dm_olho_vecna4',n:'Olhar Penetrante',ac:'ac',ef:'magia',cg:4,mg:{nv:6,cd:18}}],fx:{sent:'Visão verdadeira 72 m'}},
+  dm_mao_vecna:{cargas:8,pw:[{id:'pi_dm_mao_vecna0',n:'Dedo da Morte',ac:'ac',ef:'magia',cg:5,mg:{nv:7,cd:18}},{id:'pi_dm_mao_vecna1',n:'Sono',ac:'ac',ef:'magia',cg:1,mg:{nv:1,cd:18}},{id:'pi_dm_mao_vecna2',n:'Lentidão',ac:'ac',ef:'magia',cg:2,mg:{nv:3,cd:18}},{id:'pi_dm_mao_vecna3',n:'Teletransporte',ac:'ac',ef:'magia',cg:3,mg:{nv:7,cd:18}}]},
   dm_varinha_orcus:{cargas:7,pw:[{id:'pi_dm_varinha_orcus0',n:'Animar Mortos',ac:'ac',ef:'magia',cg:1,mg:{nv:3}},{id:'pi_dm_varinha_orcus1',n:'Praga',ac:'ac',ef:'magia',cg:2,mg:{nv:4}},{id:'pi_dm_varinha_orcus2',n:'Círculo da Morte',ac:'ac',ef:'magia',cg:3,mg:{nv:6}},{id:'pi_dm_varinha_orcus3',n:'Dedo da Morte',ac:'ac',ef:'magia',cg:3,mg:{nv:7}},{id:'pi_dm_varinha_orcus4',n:'Falar com os Mortos',ac:'ac',ef:'magia',cg:1,mg:{nv:3}}]},
   dm_tabuleiro_espiritos:{cargas:3,pw:[{id:'pi_dm_tabuleiro_espiritos0',n:'Augúrio',ac:'ac',ef:'magia',cg:1,mg:{nv:2}},{id:'pi_dm_tabuleiro_espiritos1',n:'Comunhão',ac:'ac',ef:'magia',cg:1,mg:{nv:5}},{id:'pi_dm_tabuleiro_espiritos2',n:'Falar com os Mortos',ac:'ac',ef:'magia',cg:1,mg:{nv:3}},{id:'pi_dm_tabuleiro_espiritos3',n:'Contatar Outro Plano',ac:'ac',ef:'magia',cg:1,mg:{nv:5}}]},
   dm_p_compreensao:{pw:[{id:'pi_dm_p_compreensao0',n:'Compreender Idiomas',ac:'ac',ef:'magia',max:1,rest:'',mg:{nv:1}}]},
@@ -176,7 +176,8 @@
   // sentidos que a mesa usa: visão no escuro na névoa e na luz, ver o invisível nos ataques (mod/mesa/225)
   oculos_noite:{fx:{sent:'Visão no escuro 18 m (ou +18 m)'}},
   cint_anao:{fx:{sent:'Visão no escuro 18 m'}},
-  manto_olhos:{fx:{sent:'Visão no escuro 36 m, Vê o invisível 36 m'}},
+  manto_olhos:{fx:{sent:'Visão no escuro 36 m, Visão verdadeira 36 m'}},
+  dm_machado_senhores:{fx:{sent:'Visão no escuro 18 m (ou +18 m)'}},
   // entrega 5: os últimos itens que lançam magia e as lâminas que agem no 20
   eb_lanterna:{pw:[{id:'pi_eb_lanterna0',n:'Chama Contínua',ac:'ac',ef:'magia',mg:{nv:2}}]},
   dm_caldeirao_renascer:{pw:[{id:'pi_dm_caldeirao_renascer0',n:'Vidência',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:5}}]},

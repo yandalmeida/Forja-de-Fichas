@@ -60,3 +60,7 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - Itens: Óculos da Noite, Cinturão Anão, Manto dos Olhos (vê o invisível, texto corrigido), Espada Negra (percepção às cegas 9 m).
 - Fica de fora: o cartão da espécie mostra só a visão da espécie (a dos itens está em "Aplicado automaticamente"); Gema da Visão e Olho de Vecna
   dependem de ativar. Teste: `testes/visao_na_mesa.py`.
+- Gema da Visão (`ef:'mesa'`, `m.vi:36`, 10 min), Anel da Visão de Raios X e Varinha de Detectar Inimigos agora põem o efeito no token.
+  Olho de Vecna: visão verdadeira de 72 m (DMG 2024), Olhar Penetrante e CD 18 nas magias (Mão de Vecna também). Manto dos Olhos: visão verdadeira de 36 m (2024).
+  Machado dos Senhores Anões: visão no escuro de 18 m (ou +18 m).
+- Lança de montaria montada: a linha do ataque na ficha mostra "uma mão (montado)" (`propriedadesNaLinhaDoAtaque`, 40-ficha/020).
