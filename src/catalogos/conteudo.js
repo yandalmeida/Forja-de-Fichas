@@ -1007,6 +1007,7 @@ const TAL={
  ].map(([k,n,c,a,r,x])=>['uat_'+k,[n,c,'uat',a,r.replace('por 1 minuto... 1d6','por 1 minuto, com 1d6'),x]]))
 };
 /* BGS: antecedentes de 2014. [nome, pacote, perícias, {fixo, esc, idi, po, q, fixa, tal}, característica, nota]
+   esc = ferramenta à escolha: grupos ou chaves separados por | (escQ = quantas; padrão 1)
    q = quantas perícias da lista ele dá (as de `fixa` sempre; as outras o jogador escolhe) · tal = talentos: um só, ou um à escolha */
 const BG14={
  espiao:['Espião','phb14',['enga','furt'],{fixo:['ladrao'],esc:'Jogos',po:15},'Contato Criminal','Variante do Criminoso.'],
@@ -1014,19 +1015,19 @@ const BG14={
  cavaleiro_bg:['Cavaleiro','phb14',['hist','pers'],{idi:1,esc:'Jogos',po:25},'Séquito: três seguidores leais','Variante do Nobre.'],
  pirata_bg:['Pirata','phb14',['atle','perc'],{fixo:['navegador','vaquatico'],po:10},'Má Reputação','Variante do Marinheiro.'],
  mercador_guilda:['Mercador de Guilda','phb14',['intu','pers'],{idi:2,po:15},'Membro da Guilda','Variante do Artesão de Guilda; pode trocar um idioma por ferramentas de navegador.'],
- vigia:['Vigia da Cidade','scag',['atle','intu'],{idi:2,po:10},'Olho do Vigia: encontra postos da guarda e covis de criminosos'],
- investigador_scag:['Investigador da Vigia','scag',['intu','inve'],{idi:2,po:10},'Olho do Vigia','Variante do Vigia da Cidade.'],
- artesao_cla:['Artesão de Clã','scag',['hist','intu'],{idi:1,esc:'Artesão',po:15},'Respeito do Povo Robusto: hospedagem entre anões'],
- erudito:['Erudito Enclausurado','scag',['hist','arca','natu','reli'],{q:2,fixa:['hist'],idi:2,po:10},'Acesso à Biblioteca'],
- cortesao:['Cortesão','scag',['intu','pers'],{idi:2,po:5},'Formalidades da Corte: entende como a burocracia funciona'],
- agente_faccao:['Agente de Facção','scag',['intu','ades','arca','atua','enga','hist','inti','inve','medi','natu','perc','pers','reli','sobr'],{q:2,fixa:['intu'],idi:2,po:15},'Porto Seguro: ajuda de outros membros da facção'],
- viajante:['Viajante Distante','scag',['intu','perc'],{idi:1,esc:'Instrumentos',po:5},'Todos os Olhos em Você: sua origem exótica desperta curiosidade'],
- herdeiro:['Herdeiro','scag',['sobr','arca','hist','reli'],{q:2,fixa:['sobr'],idi:1,esc:'Jogos',po:15},'Herança: um objeto ou segredo especial'],
- cavaleiro_ordem:['Cavaleiro da Ordem','scag',['pers','arca','hist','natu','reli'],{q:2,fixa:['pers'],idi:1,esc:'Jogos',po:10},'Reconhecimento dos Cavaleiros: abrigo com a ordem e simpatizantes'],
- mercenario:['Mercenário Veterano','scag',['atle','pers'],{fixo:['vterrestre'],esc:'Jogos',po:10},'Vida de Mercenário: conhece companhias e acha trabalho'],
- cacador_urbano:['Caçador de Recompensas Urbano','scag',['enga','furt','intu','pers'],{q:2,fixo:['ladrao'],esc:'Jogos',po:20},'Ouvidos Atentos: um contato em cada cidade'],
- uthgardt:['Membro de Tribo Uthgardt','scag',['atle','sobr'],{idi:1,esc:'Artesão',po:10},'Herança Uthgardt: acha o dobro de comida e água no Norte'],
- nobre_aguas:['Nobre de Águas Profundas','scag',['hist','pers'],{idi:1,esc:'Jogos',po:20},'Manter o Estilo: vive com conforto em Águas Profundas'],
+ vigia:['Vigia da Cidade','scag',['atle','intu'],{idi:2,po:10},'Olho do Vigia: Por ter feito cumprir a lei, entende logo as leis do lugar e os criminosos dele. Acha fácil o posto da guarda, ou de quem faz esse papel, e também os covis do crime, onde é bem menos bem-vindo.'],
+ investigador_scag:['Investigador da Vigia','scag',['intu','inve'],{idi:2,po:10},'Olho do Vigia: Por ter feito cumprir a lei, entende logo as leis do lugar e os criminosos dele. Acha fácil o posto da guarda, ou de quem faz esse papel, e também os covis do crime, onde é bem menos bem-vindo.','Variante do Vigia da Cidade.'],
+ artesao_cla:['Artesão de Clã','scag',['hist','intu'],{idi:1,esc:'Artesão',po:15},'Respeito do Povo Robusto: Onde vivem anões do escudo ou do ouro, sempre tem cama e comida de graça. Eles podem até disputar quem dá a melhor acolhida a você, e talvez aos seus companheiros.'],
+ erudito:['Erudito Enclausurado','scag',['hist','arca','natu','reli'],{q:2,fixa:['hist'],idi:2,po:10},'Acesso à Biblioteca: Entra de graça e sem burocracia em quase toda a biblioteca do seu claustro, menos no que for valioso, mágico ou secreto demais. Conhece os costumes de lá, e outras bibliotecas dos Reinos tratam você bem por cortesia.'],
+ cortesao:['Cortesão','scag',['intu','pers'],{idi:2,po:5},'Formalidades da Corte: Sabe como a burocracia funciona: consegue ver os registros e o dia a dia de qualquer corte ou governo. Sabe com quem falar para pedir um favor e quais são as intrigas do momento.'],
+ agente_faccao:['Agente de Facção','scag',['intu','ades','arca','atua','enga','hist','inti','inve','medi','natu','perc','pers','reli','sobr'],{q:2,fixa:['intu'],idi:2,po:15},'Porto Seguro: Conhece os sinais e senhas de uma rede secreta da sua facção. Os contatos dão esconderijo, cama e comida de graça, ou ajudam a descobrir algo. Nunca arriscam a vida nem a própria identidade por você.'],
+ viajante:['Viajante Distante','scag',['intu','perc'],{idi:1,esc:'Jogos|Instrumentos',po:5},'Todos os Olhos em Você: Sotaque, modos e aparência mostram que veio de longe. A curiosidade abre portas: estudiosos, nobres e mercadores querem ouvir sobre a sua terra, o que dá acesso a pessoas e lugares para você e o grupo.'],
+ herdeiro:['Herdeiro','scag',['sobr','arca','hist','reli'],{q:2,fixa:['sobr'],idi:1,esc:'Jogos|Instrumentos',po:15},'Herança: Tem um objeto ou segredo especial: combine com o mestre o que é, por que importa e o que faz. Pode ser um documento, uma peça de roupa, um item mágico, uma tatuagem... Outros podem estar atrás dele, e a escolha de contar ao grupo é sua.'],
+ cavaleiro_ordem:['Cavaleiro da Ordem','scag',['pers','arca','hist','natu','reli'],{q:2,fixa:['pers'],idi:1,esc:'Jogos|Instrumentos',po:10},'Reconhecimento dos Cavaleiros: Membros e simpatizantes da sua ordem dão abrigo, comida e, se preciso, cura. Conforme a ordem, a ajuda vem de templos, da comunidade a que ela serve ou de quem tem os mesmos ideais. Às vezes arriscam-se por você.'],
+ mercenario:['Mercenário Veterano','scag',['atle','pers'],{fixo:['vterrestre'],esc:'Jogos',po:10},'Vida de Mercenário: Reconhece companhias mercenárias pelo emblema e sabe um pouco de cada uma: nome, fama, chefes e quem as contratou há pouco. Acha as tavernas onde elas se reúnem, se falar a língua, e consegue trabalho que banca uma vida confortável entre aventuras.'],
+ cacador_urbano:['Caçador de Recompensas Urbano','scag',['enga','furt','intu','pers'],{q:2,esc:'Jogos|Instrumentos|ladrao',escQ:2,po:20},'Ouvidos Atentos: Convive com o meio em que as suas presas circulam: submundo, rua ou alta sociedade. Tem um contato em cada cidade que visita, que informa sobre as pessoas e os lugares da região.'],
+ uthgardt:['Membro de Tribo Uthgardt','scag',['atle','sobr'],{idi:1,esc:'Artesão|Instrumentos',po:10},'Herança Uthgardt: Conhece bem o território da sua tribo e o resto do Norte: ao procurar, acha o dobro de comida e água. Pode contar com a hospitalidade do seu povo e dos aliados dele, como círculos druídicos, elfos nômades, Harpistas e sacerdotes do Primeiro Círculo.'],
+ nobre_aguas:['Nobre de Águas Profundas','scag',['hist','pers'],{idi:1,esc:'Jogos|Instrumentos',po:20},'Manter o Estilo: Em Águas Profundas e no resto do Norte, a sua casa cobre as despesas do dia a dia: estalagens e tavernas mandam a conta para a família. Vive com conforto sem gastar, ou desconta esse valor de um padrão mais caro. A família só não pode ouvir falar mal de você.'],
  atleta_bg:['Atleta','mot',['acro','atle'],{idi:1,fixo:['vterrestre'],po:10},'Ecos da Vitória: admiradores num raio de 150 km'],
  antropologo:['Antropólogo','avt',['intu','reli'],{idi:2,po:10},'Adepto Linguístico: aprende a se comunicar observando por um dia'],
  arqueologo:['Arqueólogo','avt',['hist','sobr'],{idi:1,fixo:['cartografo'],po:25},'Conhecimento Histórico: descobre a função original de ruínas','Ferramentas de cartógrafo ou de navegador.'],
@@ -1063,6 +1064,23 @@ const BG14={
 };
 /* BG24: antecedentes de 2024. [nome, pacote, 3 atributos, perícias, talento, ferramenta, armas, itens, PO] */
 const RV=['Roupas de viajante',1,2],RF=['Roupas finas',1,3],BOL=q=>['Bolsa',q,.5],COB=['Cobertor',1,1.5],VARA=['Vara (3 m)',1,3.5],ISQ=['Caixa de fogo',1,.5],BALDE=['Balde',1,1],CESTO=['Cesto',1,1],GANCHO=['Gancho de escalada',1,2],BARB=['Barbante',1,0],ROBE=['Robe',1,2];
+/* o que cada antecedente de 2014 carrega (a ferramenta à escolha e o ouro entram à parte). `de` = mesmo pacote de outro */
+const EQ14={
+ espiao:{de:'criminoso'},cavaleiro_bg:{de:'nobre'},mercador_guilda:{de:'artesao'},pirata_bg:{de:'marinheiro'},
+ gladiador:{it:[['Arma incomum (tridente, rede...)',1,2],['Favor de um admirador',1,0],['Fantasia',1,2]]},
+ vigia:{it:[['Uniforme da guarda com a patente',1,2],['Chifre de alarme',1,1],'algemas']},investigador_scag:{de:'vigia'},
+ artesao_cla:{it:[['Cinzel com a marca do clã',1,.5],RV,['Gema (10 po)',1,0]]},
+ erudito:{it:[['Robe do claustro',1,2],['Kit de escrita (pena, tinta, pergaminho e canivete)',1,.5],['Livro emprestado sobre o seu estudo',1,2.5]]},
+ cortesao:{it:[RF]},
+ agente_faccao:{it:[['Emblema da facção',1,0],['Texto fundador da facção ou livro de códigos',1,2.5],['Roupas comuns',1,1.5]]},
+ viajante:{it:[RV,['Mapas mal desenhados da terra natal',1,0],['Joia da terra natal (10 po)',1,0]]},
+ herdeiro:{it:[['A sua herança',1,0],RV]},
+ cavaleiro_ordem:{it:[RV,['Sinete, estandarte ou selo da ordem',1,0]]},
+ mercenario:{it:[['Uniforme da companhia',1,2],['Insígnia de patente',1,0]]},
+ cacador_urbano:{it:[['Roupas próprias para o ofício',1,2]]},
+ uthgardt:{it:[['Armadilha de caça',1,12.5],['Símbolo totêmico ou tatuagens da tribo',1,0],RV]},
+ nobre_aguas:{it:[RF,['Sinete ou broche',1,0],['Pergaminho de linhagem',1,0],['Garrafa de zzar ou vinho fino',1,1]]}
+};
 const BG24={
  chondathan:['Corsário de Chondath','fr24',['for','des','sab'],['atle','pres'],'habilidoso','tecelao',['Adaga'],['mochila',['Esferas de metal',1,1],CESTO,'saco',BALDE,['Ração (3 dias)',1,3],'corda',['Apito',1,0],RV],38],
  magia_morta:['Habitante da Magia Morta','fr24',['for','con','sab'],['medi','sobr'],'curandeiro','coureiro',['Clava grande'],['saco',COB,'kitcura',VARA,['Ração (3 dias)',1,3],'barraca',ISQ,['Tocha',5,.5],RV,'odre'],32],
@@ -1126,5 +1144,5 @@ const BG24={
  fugitivo_reconstruido:['Fugitivo Reconstruído','pl24',['for','con','sab'],['atle','medi'],'rvg_simbiose','ferreiro',[],[['Lanterna furta-fogo',1,1],['Estrepes',1,1],['Corrente',1,5],'pecabra',GANCHO,['Frasco de óleo',3,.5]],9,'Vale qualquer Dádiva Sombria.'],
  buscador_pacto:['Buscador de Pacto','dd24',['con','int','car'],['arca','pers'],'pp_feerico','caligrafo',[],[['Livro',1,2.5],['Tinta',1,0],['Caneta tinteiro',1,0],['Pergaminho (folha)',10,0],RV],2,'Vale qualquer Pacto Planar: Feérico, Infernal, Sombrio ou dos Planos Superiores.']
 };
-return{SUB,RACAS,GEMAS,TAL,BG14,BG24}})();
+return{SUB,RACAS,GEMAS,TAL,BG14,EQ14,BG24}})();
 

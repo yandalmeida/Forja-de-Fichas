@@ -490,9 +490,11 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
       skFixa: x.fixa,
       talentos: x.tal,
       pk: pk === 'phb14' ? undefined : pk,
-      r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c + '. ') + (o || '')
+      r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c.replace(/\.$/, '') + '. ') + (o || '')
     };
-    PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: 1, de: x.esc } : undefined, it: [['Roupas comuns', 1, 1.5]], po: x.po };
+    const doPacote = conteudo.EQ14[k] || { it: [['Roupas comuns', 1, 1.5]] };
+    const { it, armas } = doPacote.de ? conteudo.EQ14[doPacote.de] || PROFS.BGX['2014'][doPacote.de] : doPacote;
+    PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: x.escQ || 1, de: x.esc } : undefined, it, armas, po: x.po };
   }
 }
 const opcoesDeClasse = (ficha, sel, semPrest) =>

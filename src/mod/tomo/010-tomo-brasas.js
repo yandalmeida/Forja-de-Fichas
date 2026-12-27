@@ -946,7 +946,16 @@ function verbeteAntecedente(e, edicao) {
     fa = [],
     it = (B.it || []).map(x => (Array.isArray(x) ? x[0] + (x[1] > 1 ? ' (' + x[1] + ')' : '') : (TALENTOS_E_ITENS.I[x] || {}).n || x)),
     fe = (B.fixo || []).map(k => (PROFS.FN[k] || [undefined, k])[1]);
-  if (B.esc) fe.push((B.esc.q || 1) + ' de ' + B.esc.de + ' à escolha');
+  if (B.esc)
+    fe.push(
+      (B.esc.q || 1) +
+        ' de ' +
+        B.esc.de
+          .split('|')
+          .map(parte => (PROFS.FN[parte] || [0, parte])[1])
+          .join(' ou ') +
+        ' à escolha'
+    );
   if ((antecedente.a || []).length) fa.push(['Atributos', antecedente.a.map(a => NOME_DO_ATRIBUTO[a]).join(', ')]);
   fa.push(['Perícias', (antecedente.sk || []).map(nomeDaPericia).join(', ')]);
   if (fe.length) fa.push(['Ferramentas', esc(typeof B.esc === 'string' ? fe.concat(B.esc).join(', ') : fe.join(', '))]);

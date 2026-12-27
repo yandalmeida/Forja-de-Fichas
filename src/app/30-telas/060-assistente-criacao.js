@@ -302,7 +302,8 @@ function periciasEmFichasHTML(gs, sel, prof, act, exps) {
   });
   return out.join('');
 }
-const ferramentasDoGrupo = de => PROFS.FER.filter(x => de.split('|').includes(x[3]));
+/* de: grupos (Artesão, Jogos...) ou ferramentas soltas (ladrao), separados por | */
+const ferramentasDoGrupo = de => PROFS.FER.filter(([chave, , , grupo]) => de.split('|').some(parte => parte === grupo || parte === chave));
 function ferramentaFixos(d) {
   const C = PROFS.CLS[d.classe] || {},
     B = PROFS.bgx(d.sis, d.bg) || {};
@@ -339,7 +340,7 @@ function idiomaFerramentaHTML(ficha) {
   const nomeG = de =>
     de
       .split('|')
-      .map(g => ({ Artesão: 'ferramenta de artesão', Instrumentos: 'instrumento musical', Jogos: 'conjunto de jogo' })[g] || g)
+      .map(g => ({ Artesão: 'ferramenta de artesão', Instrumentos: 'instrumento musical', Jogos: 'conjunto de jogo', ladrao: 'ferramentas de ladrão' })[g] || g)
       .join(' ou ');
   const grupo = (lista, sel, q, act, outros) =>
     `<div class="chips">` +

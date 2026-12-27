@@ -64,6 +64,14 @@ with sync_playwright() as p:
     E("act.wbgsk({dataset:{v:'natu'}});act.wbgsk({dataset:{v:'hist'}})")
     ok('no assistente, a fixa não sai', fixa == ['hist'] and J('periciasDoAntecedente(rascunho)') == ['hist', 'natu'], [fixa, J('periciasDoAntecedente(rascunho)')])
 
+    # ---- Costa da Espada: equipamento e ferramentas do livro
+    itens = lambda: ' '.join(J('fichaAberta().itens.map(i=>i.n)'))
+    cria('vigia'); ok('Vigia: uniforme, chifre, algemas e 10 po', all(x in itens() for x in ('Uniforme', 'Chifre', 'Algemas')) and 'Roupas comuns' not in itens(), itens())
+    cria('espiao'); ok('Espião leva o mesmo que o Criminoso', 'capuz' in itens(), itens())
+    cria('nobre_aguas', ferB=['alaude']); ok('Nobre de Águas Profundas escolhe instrumento', J("fichaAberta().ferr").get('alaude') and 'Pergaminho de linhagem' in itens(), [J('fichaAberta().ferr'), itens()])
+    cria('cacador_urbano', bgSk=['enga', 'pers'], ferB=['dados', 'ladrao']); f = J('fichaAberta().ferr'); ok('Caçador de Recompensas: duas ferramentas, ladrão opcional', f.get('dados') and f.get('ladrao'), f)
+    cria('cacador_urbano', bgSk=['enga', 'pers'], ferB=['dados', 'alaude']); ok('sem escolher, não vem ferramenta de ladrão', not J('fichaAberta().ferr').get('ladrao'))
+
     # ---- a característica aparece na ficha, com o nome em inglês
     cria('acolito')
     E("abaDaFicha='carac';desenhaFicha()")
@@ -76,7 +84,7 @@ with sync_playwright() as p:
     # ---- o catálogo inteiro
     furos = J("""(()=>{const L=[];const sw=x=>String(x.pk||'').startsWith('sw');
       for(const k in PHB_2014.BGS){const b=PHB_2014.BGS[k],x=PROFS.BGX['2014'][k];if(sw(b))continue;
-        if(!b.r)L.push(k+': sem característica');if(!x)L.push(k+': sem equipamento');
+        if(/[^.]\\.\\.([^.]|$)/.test(b.r))L.push(k+': ponto dobrado');if(!b.r)L.push(k+': sem característica');if(!x)L.push(k+': sem equipamento');
         if((b.skQ||b.sk.length)!==2)L.push(k+': não são duas perícias');if(b.sk.some(s=>!NOME_DA_PERICIA[s])||new Set(b.sk).size<b.sk.length)L.push(k+': perícia errada');
         (b.skFixa||[]).forEach(s=>b.sk.includes(s)||L.push(k+': fixa fora da lista'));(b.talentos||[]).forEach(t=>TALENTOS_E_ITENS.T[t]||L.push(k+': talento '+t));
         if(/Dá (o|um) talento/.test(b.r)&&!(b.talentos||[]).length)L.push(k+': promete talento e não dá')}

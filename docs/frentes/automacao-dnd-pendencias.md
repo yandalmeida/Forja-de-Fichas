@@ -17,7 +17,9 @@ Elementos, Forma Corrompida...).
 
 - ✅ (27/12) 2014: os 15 que dão talento abrem a janela com os certos (`talentos`), ao criar e ao trocar na ficha; os 13 do Livro do Jogador têm a
   característica; ela aparece na aba Características, com o nome em inglês; oito têm perícia à escolha (`skQ` e `skFixa`). Teste: `testes/antecedentes.py`.
-- **Falta o equipamento de 63 de 2014** (hoje "Roupas comuns" mais o ouro) e completar a característica de quem só tem o nome. O wikidot recusou a leitura;
+- ✅ (27/12) Costa da Espada (13) conferida no livro do dono: equipamento, ferramentas à escolha e característica completa (`EQ14`, em `conteudo.js`); as 5
+  variantes do Livro do Jogador levam o pacote do antecedente de origem.
+- **Falta o equipamento de 45 de 2014** (hoje "Roupas comuns" mais o ouro) e completar a característica de quem só tem o nome. O wikidot recusou a leitura;
   o resumo de uma página de fã veio com número que não bate (Cortesão): conferir cada um em duas fontes ou no livro.
 - Falta conferir com o livro os números dos 77 de 2024 (o que entra sozinho está completo nos 77).
 - Magias das guildas de Ravnica (10 antecedentes) não entram na lista do conjurador.
