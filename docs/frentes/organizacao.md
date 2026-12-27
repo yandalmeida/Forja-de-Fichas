@@ -384,3 +384,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,1% depois do Artífice de 2024.
 - 27/12: 91,1% (igual) depois das reações de talento, espécie e item.
 - 27/12: 91,2% (igual) depois do feiticeiro dos Novos Arquétipos.
+- 27/12: 91,2% (igual) depois do guerreiro dos Novos Arquétipos.

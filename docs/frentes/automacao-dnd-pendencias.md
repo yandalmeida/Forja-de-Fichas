@@ -411,12 +411,11 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   sair da Aura Antinatural ao se afastar.
 - ✅ **Feiticeiro (6)**, 27/12, em `40-ficha/235` e `mod/ficha/235` (`testes/novos_arquetipos_feiticeiro.py`). À mão: metade do dano em quem é imune (Energia Penetrante), a
   ficha do elemental (Corpo Elemental), arremessar a Lâmina Encantada, a tabela de loucura do Olhar Enlouquecedor (sai um d100 no aviso).
+- ✅ **Guerreiro (6)**, 27/12, em `40-ficha/236` e `mod/ficha/236` (`testes/novos_arquetipos_guerreiro.py`). A Montaria Fiel entra no cartão de montarias. À mão: metade da proficiência nas
+  ferramentas (Kensai), dado maior da versátil arremessada, desvantagem nas oportunidades contra a montaria que atropela e quem é maior que ela, fim da provocação quando um aliado ataca.
 
 **Novos Arquétipos (homebrew)**
 
-- Guerreiro, Atirador Inigualável: Tiro Certeiro (10º), Pontaria Aguçada (15º)
-- Guerreiro, Cavaleiro Implacável: Investida Implacável (10º)
-- Guerreiro, Kensai: Mestre do Iaijutsu (3º), Meditação Perfeita (18º)
 - Ladino, Caçador de Tesouros: Invasor Profissional (3º), Sentir Armadilha (3º)
 - Ladino, Dançarino das Sombras: Camuflagem Sombria (3º), Projeção Sombria (9º), Forma de Sombra (17º)
 - Ladino, Face Fantasmagórica: Ataque Apavorante (3º), Inversão do Medo (13º), Pavor Atormentador (17º)

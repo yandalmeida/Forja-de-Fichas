@@ -519,3 +519,6 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - Espada da Resposta: o dano que ignora resistência e imunidade ainda é ajustado à mão. Teste: `testes/reacoes_que_faltavam.py`.
 - **E do feiticeiro:** `ficha.laminaEnc` (benefício da Lâmina Encantada, vale enquanto houver concentração), `circuloComSangue` (a próxima magia conta como de círculo
   maior), `dadosMg` (área com dado por círculo), `elementoQuePenetra` e `mutacaoSobrevivente`. `testes/modulos.js` acusa dois botões com o mesmo id.
+- **E do guerreiro:** `golpeDeArma` (mod/ficha/236: um ataque inteiro contra um alvo, para botões que atacam todos em volta), `golpeComArma` aceita `maisDano`,
+  `alcanceDoGolpe` vale também na mira e na oportunidade, `bonusDoCavaleiro` (CA e salvaguardas da montaria). Efeito com `uma` e `aa`/`da`, posto em quem ataca, sai
+  depois do primeiro ataque (`valeUmAtaque`, 20-mesa/060); antes durava o turno todo.
