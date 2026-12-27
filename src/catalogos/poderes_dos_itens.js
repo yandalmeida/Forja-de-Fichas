@@ -1,7 +1,8 @@
 /* poderes_dos_itens.js: poderes que o combate usa para itens que antes eram só texto (frente itens-no-combate).
    Cada chave é um item de window.LIVROS.ITM; os poderes daqui se somam aos que o item já tem, e as cargas só entram se o item não tiver.
    Formato dos poderes igual ao de itens_srd.js (ef 'magia', 'sv', 'cura'...). Entrega 1: itens que lançam magia; entrega 2: salvaguardas, curas e espaço de magia;
-   entrega 3: esp (dano extra de arma: sempre, contra um tipo de criatura, crit), lido por especialDaArma (40-ficha/197). */
+   entrega 3: esp (dano extra de arma: sempre, contra um tipo de criatura, crit), lido por especialDaArma (40-ficha/197);
+   entrega 4: fx somado ao do item (ic = imunidade a condição, lida por condicaoImunidadeFicha, 20-mesa/060). */
 (() => {
   const PODERES = {
   // entrega 1: itens que lançam magia
@@ -25,7 +26,7 @@
   bm_armadura_feerica:{cargas:3,pw:[{id:'pi_bm_armadura_feerica0',n:'Enfeitiçar Pessoa',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
   bm_armadura_sombria:{cargas:3,pw:[{id:'pi_bm_armadura_sombria0',n:'Acalmar Emoções',ac:'ac',ef:'magia',cg:1,mg:{nv:2}}]},
   bm_arma_trono:{cargas:5,pw:[{id:'pi_bm_arma_trono0',n:'Comando',ac:'ac',ef:'magia',cg:1,mg:{nv:1}},{id:'pi_bm_arma_trono1',n:'Imobilizar Pessoa',ac:'ac',ef:'magia',cg:2,mg:{nv:2}}]},
-  eg_oculos_leitura:{pw:[{id:'pi_eg_oculos_leitura0',n:'Identificar',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}}]},
+  eg_oculos_leitura:{fx:{skv:{arca:1}},pw:[{id:'pi_eg_oculos_leitura0',n:'Identificar',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}}]},
   eg_couro_guardiao:{pw:[{id:'pi_eg_couro_guardiao0',n:'Falar com Animais',ac:'ac',ef:'magia',mg:{nv:1}}]},
   eg_agulha_reparo:{pw:[{id:'pi_eg_agulha_reparo0',n:'Consertar',ac:'ac',ef:'magia',mg:{nv:0}}]},
   eg_cajado_dunamancia:{cargas:10,pw:[{id:'pi_eg_cajado_dunamancia0',n:'Lentidão',ac:'ac',ef:'magia',cg:3,mg:{nv:3}},{id:'pi_eg_cajado_dunamancia1',n:'Velocidade',ac:'ac',ef:'magia',cg:3,mg:{nv:3}}]},
@@ -40,7 +41,7 @@
   au_bastao_broto:{pw:[{id:'pi_au_bastao_broto0',n:'Druidismo',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_au_bastao_broto1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
   au_bastao_flor:{pw:[{id:'pi_au_bastao_flor0',n:'Druidismo',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_au_bastao_flor1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}},{id:'pi_au_bastao_flor2',n:'Flor que cura',ac:'ac',ef:'cura',v:'2d4',max:1,rest:'longo'}]},
   au_bastao_sono:{pw:[{id:'pi_au_bastao_sono0',n:'Sono',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}},{id:'pi_au_bastao_sono1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
-  au_cajado_cranios_agourento:{pw:[{id:'pi_au_cajado_cranios_agourento0',n:'Toque Arrepiante',ac:'ac',ef:'magia',mg:{nv:0}}]},
+  au_cajado_cranios_agourento:{fx:{skv:{inti:1}},pw:[{id:'pi_au_cajado_cranios_agourento0',n:'Toque Arrepiante',ac:'ac',ef:'magia',mg:{nv:0}}]},
   au_cajado_cranios_tagarela:{pw:[{id:'pi_au_cajado_cranios_tagarela0',n:'Toque Arrepiante',ac:'ac',ef:'magia',mg:{nv:0}}]},
   au_cajado_cranios_esmagador:{pw:[{id:'pi_au_cajado_cranios_esmagador0',n:'Toque Arrepiante',ac:'ac',ef:'magia',mg:{nv:0}}]},
   au_varinha_cruzada:{cargas:7,pw:[{id:'pi_au_varinha_cruzada0',n:'Raio Guiador',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
@@ -61,7 +62,7 @@
   ob_capa_aumento:{cargas:3,pw:[{id:'pi_ob_capa_aumento0',n:'Aumentar/Reduzir',ac:'bo',ef:'magia',cg:1,mg:{nv:2}}]},
   ta_marcador:{pw:[{id:'pi_ta_marcador0',n:'Porta Dimensional',ac:'bo',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
   ta_anel_inverno:{pw:[{id:'pi_ta_anel_inverno0',n:'Cone de Frio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:5}},{id:'pi_ta_anel_inverno1',n:'Muralha de Gelo',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:6}},{id:'pi_ta_anel_inverno2',n:'Tempestade de Gelo',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
-  oa_cristal_pedra:{pw:[{id:'pi_oa_cristal_pedra0',n:'Falar com os Mortos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
+  oa_cristal_pedra:{fx:{skv:{inve:1}},pw:[{id:'pi_oa_cristal_pedra0',n:'Falar com os Mortos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
   ck_globo_rachado:{pw:[{id:'pi_ck_globo_rachado0',n:'Luz',ac:'ac',ef:'magia',mg:{nv:0}}]},
   lk_cachimbo:{cargas:3,pw:[{id:'pi_lk_cachimbo0',n:'Encontrar Familiar',ac:'ac',ef:'magia',cg:1,mg:{nv:1}},{id:'pi_lk_cachimbo1',n:'Névoa Obscurecente',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
   gv_solitario:{pw:[{id:'pi_gv_solitario0',n:'Porta Dimensional',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
@@ -139,6 +140,32 @@
   eg_machado_sangue:{esp:{sempre:['1d6','necrótico']}},
   bg_lanca_elfica:{esp:{contra:[{d:'2d6',q:'Gigante'}]}},
   bg_manoplas_serpe:{esp:{contra:[{d:'1d6',q:'Dragão'}]}},
+  // entrega 4: efeitos passivos (fx): vantagem em perícia, voo, visão no escuro, atributo fixo, imunidade a condição (ic)
+  tc_tat_sombra:{fx:{skv:{furt:1},sent:'Visão no escuro 18 m'}},
+  bg_armadura_zefiro:{fx:{skv:{acro:1}}},
+  ai_engrenagem:{fx:{skv:{inti:1}}},
+  oa_piwafwi:{fx:{skv:{furt:1}}},
+  ck_elmo_atento:{fx:{skv:{perc:1}}},
+  vg_escudo_visao:{fx:{skv:{perc:1}}},
+  gv_retrato:{fx:{skv:{pers:1}}},
+  olhos_minucia:{fx:{skv:{inve:1}}},
+  gr_peregrino:{fx:{iniVant:1,voo:18}},
+  wl_ornitoptero:{fx:{voo:9}},
+  eg_orbe_veu:{fx:{mais:{sab:[2,2]},sent:'Visão no escuro 18 m'}},
+  eg_coroa_prisma:{fx:{sent:'Visão no escuro 18 m'}},
+  eb_coroa_beholder:{fx:{sent:'Visão no escuro 36 m'}},
+  ai_laco:{fx:{sent:'Visão no escuro 18 m'}},
+  gs_elmo_submerso:{fx:{nado:9,sent:'Visão no escuro 18 m'}},
+  lk_armadura_motorizada:{fx:{ca:3,set:{for:18}}},
+  ca_amuleto_aparencia:{fx:{ic:['amedrontado','envenenado']}},
+  eb_lodo_kyrzin:{fx:{ic:['envenenado']}},
+  ic_aro_coragem_maior:{fx:{ic:['amedrontado']}},
+  ic_aro_coragem_incomparavel:{fx:{ic:['enfeiticado','amedrontado']}},
+  ic_aro_coragem_infinita:{fx:{ic:['enfeiticado','amedrontado']}},
+  ty_bracelete_pedra:{fx:{ic:['petrificado']}},
+  bm_egide_euriale:{fx:{ic:['petrificado']}},
+  mt_espada_prata:{fx:{ic:['enfeiticado']}},
+  dm_espada_negra:{fx:{ic:['enfeiticado','amedrontado']}},
   };
   for (const chave in PODERES) {
     const item = window.LIVROS.ITM[chave];
@@ -146,6 +173,7 @@
     const novo = PODERES[chave];
     if (novo.cargas && !item.cargas) item.cargas = novo.cargas;
     if (novo.esp) item.esp = novo.esp;
+    if (novo.fx) item.fx = { ...(item.fx || {}), ...novo.fx };
     if (novo.pw) item.pw = (item.pw || []).concat(novo.pw);
   }
 })();

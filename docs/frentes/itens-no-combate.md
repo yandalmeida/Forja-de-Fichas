@@ -17,6 +17,9 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - **Entrega 3** (27/12): 49 armas ganharam o dano extra que o texto descreve (campo `esp` no `poderes_dos_itens.js`: `sempre`, `contra` um tipo de
   criatura, `crit`). `especialDaArma(arma)` (40-ficha/197) lê a tabela `ARMAS_ESPECIAIS` e, se a arma não estiver nela, o `esp` do item no catálogo.
   Ficaram de fora o que depende de escolha ou de cargas (Arco Juramentado, Cajado do Golpe, Faca Rakdos, Machado de Gurt contra humanos).
+- **Entrega 4** (27/12): 31 itens com efeitos passivos que só estavam no texto (campo `fx` somado ao do item): vantagem em perícia (`skv`),
+  voo e nado, visão no escuro (`sent`), atributo fixo (`set`, `mais`) e imunidade a condição (`ic`, nova). `condicaoImunidadeFicha` (20-mesa/060)
+  agora lê o `ic` dos itens em uso, então a mesa avisa "é imune a..." e não põe a condição. `testes/itens_do_srd.py` aceita `sent` e `ic`.
 
 ## Falta
 - Magias que não estão no catálogo ficam só no texto (ex.: Espírito da Morte do Elmo da Caveira).

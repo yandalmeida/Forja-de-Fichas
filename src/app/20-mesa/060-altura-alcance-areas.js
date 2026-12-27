@@ -156,6 +156,8 @@ function condicaoImunidadeFicha(ficha) {
       const d = TALENTOS_E_ITENS.T[x.k] || {};
       p(condicaoImunidadeTexto(d.n || x.n, d.r, fur));
     });
+    // itens em uso com imunidade a condição (fx.ic, catalogos/poderes_dos_itens.js)
+    fontesFx(ficha).forEach(([nome, efeito]) => p([].concat(efeito.ic || []).map(condicao => [condicao, nome])));
   } catch (e) {}
   imunidadesEmCache[ficha.id] = { k: chave, v: imunidades };
   return imunidades;

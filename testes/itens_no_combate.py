@@ -10,7 +10,7 @@ k = '\nabreRota();\n}'
 i = h.rindex(k)
 h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len(k):]
 fonte = open(os.path.join(RAIZ, 'src', 'catalogos', 'poderes_dos_itens.js'), encoding='utf8').read()
-chaves = re.findall(r'^ {2,4}(\w+): ?\{(?:cargas|pw|esp)', fonte, re.M)
+chaves = re.findall(r'^ {2,4}(\w+): ?\{(?:cargas|pw|esp|fx)', fonte, re.M)
 F = [0, 0]
 
 
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     ok('nenhum item aparece duas vezes (a segunda apagaria a primeira)', not repetidas, repetidas)
     faltam = E("(L=>L.filter(k=>!window.LIVROS.ITM[k]))(%s)" % json.dumps(chaves))
     ok('toda chave é um item do catálogo', not faltam, faltam)
-    sem = E("(L=>L.filter(k=>{const it=TALENTOS_E_ITENS.I['m_'+k];return !it.esp&&!(it.pw||[]).some(p=>/^pi_/.test(p.id))}))(%s)" % json.dumps(chaves))
+    sem = E("(L=>L.filter(k=>{const it=TALENTOS_E_ITENS.I['m_'+k];return !it.esp&&!it.fx&&!(it.pw||[]).some(p=>/^pi_/.test(p.id))}))(%s)" % json.dumps(chaves))
     ok('todo item ganhou os poderes na loja', not sem, sem)
     ruins = json.loads(E("""JSON.stringify((L=>{const r=[],ids={};L.forEach(k=>{const it=TALENTOS_E_ITENS.I['m_'+k];(it.pw||[]).forEach(p=>{
         if(ids[p.id])r.push('id repetido '+p.id);ids[p.id]=1;
@@ -79,6 +79,11 @@ with sync_playwright() as p:
     ok('Lâmina de Aqueronte soma 1d10 necrótico só no crítico', '1d10c necrótico' in x[1], x[1])
     ok('Waythe: dano contra gigantes só aparece com gigante no alvo', not any('2d6' in d for d in x[2]), x[2])
     ok('arma sem esp não ganha dano extra', x[3] == [], x[3])
+    E("mudaFicha(f=>{['m_ca_amuleto_aparencia','m_ck_elmo_atento'].forEach(k=>{ganhaItemDoCatalogo(f,k);const it=f.itens[f.itens.length-1];it.eq=true;it.sint=true})})")
+    g.wait_for_timeout(300)
+    x = json.loads(E("JSON.stringify([condicaoImunidadeFicha(fichaAberta()),fontesFx(fichaAberta()).map(([n,e])=>e.skv||null).filter(Boolean)])"))
+    ok('Amuleto da Aparência dá imunidade a amedrontado e envenenado', 'amedrontado' in x[0] and 'envenenado' in x[0], x[0])
+    ok('Elmo Atento dá vantagem em Percepção', {'perc': 1} in x[1], x[1])
     ok('sem erros na página', not errs, errs)
     print(F[0], 'ok,', F[1], 'falhas')
     sys.exit(1 if F[1] else 0)
