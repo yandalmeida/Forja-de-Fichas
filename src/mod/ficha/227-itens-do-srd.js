@@ -47,9 +47,31 @@ function repeleMarcado(dono) {
 const gastosDepoisDoDescanso = (poder, gastos) =>
   poder.rest === 'nunca' ? gastos : poder.rest === 'longo1d4' ? Math.max(0, gastos - rolaExpressao('1d4').total) : 0;
 
+/* ---- magia guardada (Arma, Armadura e Cajado Encantados): poder.mg.guarda = { nv, esc } ----
+   a pessoa escolhe a magia uma vez; ela fica no próprio item (item.mag) */
+const PREFIXO_DA_MAGIA_GUARDADA = 'guarda:';
+const magiasQueCabemNoItem = guarda =>
+  MAGIAS_DND.lista.filter(magia => magia.nv === guarda.nv && (!guarda.esc || guarda.esc.includes(magia.esc))).sort((a, b) => a.n.localeCompare(b.n));
+/* nome da magia que o poder conjura; '' quando ainda falta escolher (aí abre a lista) */
+function magiaQueOPoderConjura(poder, escolha) {
+  if (!poder.mg.guarda) return poder.n;
+  if (String(escolha || '').startsWith(PREFIXO_DA_MAGIA_GUARDADA)) {
+    const escolhida = escolha.slice(PREFIXO_DA_MAGIA_GUARDADA.length);
+    mudaFicha(ficha => (poderPeloId(ficha, poder.id).x.mag = escolhida));
+  }
+  const guardada = (poderPeloId(fichaAberta(), poder.id).x || {}).mag;
+  if (guardada) return guardada;
+  const opcoes = magiasQueCabemNoItem(poder.mg.guarda).map(magia => [PREFIXO_DA_MAGIA_GUARDADA + magia.n, magia.n]);
+  abreJanela(escolhasDoPoderHTML(poder.id, 'Qual magia o item guarda?', opcoes));
+  return '';
+}
+
 /* ---- conjurar pelo item ---- */
-function conjuraDoItem(ficha, { p: poder }, tipoEscolhido) {
-  const doLivro = magiaDoCatalogo(ficha, poder.n);
+function conjuraDoItem(ficha, { p: poder }, escolha) {
+  const nomeDaMagia = magiaQueOPoderConjura(poder, escolha);
+  if (!nomeDaMagia) return;
+  const tipoEscolhido = String(escolha || '').startsWith(PREFIXO_DA_MAGIA_GUARDADA) ? '' : escolha;
+  const doLivro = magiaDoCatalogo(fichaAberta(), nomeDaMagia);
   if (!doLivro) return mostraAviso('A magia ' + poder.n + ' não está no catálogo.');
   const tipos = !tipoEscolhido && tipoPergunta(doLivro);
   if (tipos)

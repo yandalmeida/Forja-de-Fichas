@@ -64,3 +64,5 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
   Olho de Vecna: visão verdadeira de 72 m (DMG 2024), Olhar Penetrante e CD 18 nas magias (Mão de Vecna também). Manto dos Olhos: visão verdadeira de 36 m (2024).
   Machado dos Senhores Anões: visão no escuro de 18 m (ou +18 m).
 - Lança de montaria montada: a linha do ataque na ficha mostra "uma mão (montado)" (`propriedadesNaLinhaDoAtaque`, 40-ficha/020).
+- Magia guardada (Arma, Armadura e Cajado Encantados): `poder.mg.guarda = { nv, esc }`. Na primeira vez a pessoa escolhe a magia (lista do círculo e das
+  escolas), que fica em `item.mag`; depois conjura direto com a CD e o ataque do item (`magiaQueOPoderConjura`, mod/ficha/227). Teste `magia_guardada.py`.

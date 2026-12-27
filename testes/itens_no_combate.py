@@ -39,7 +39,7 @@ with sync_playwright() as p:
     ok('todo item ganhou os poderes na loja', not sem, sem)
     ruins = json.loads(E("""JSON.stringify((L=>{const r=[],ids={};L.forEach(k=>{const it=TALENTOS_E_ITENS.I['m_'+k];(it.pw||[]).forEach(p=>{
         if(ids[p.id])r.push('id repetido '+p.id);ids[p.id]=1;
-        if(p.ef==='magia'&&!MAGIAS_DND.lista.some(m=>m.n===p.n))r.push(k+': magia '+p.n);
+        if(p.ef==='magia'&&!(p.mg||{}).guarda&&!MAGIAS_DND.lista.some(m=>m.n===p.n))r.push(k+': magia '+p.n);
         if(+p.cg&&!+it.cargas)r.push(k+': gasta carga sem ter cargas')})});return r})(%s))""" % json.dumps(chaves)))
     ok('magias existem, ids únicos e cargas coerentes', not ruins, ruins[:10])
     E("exemplo();const f=Object.values(fichas)[0];f.sis='2024';f.classes=[{c:'guerreiro',n:5}];salvaFicha(f);abreFicha(f.id)")

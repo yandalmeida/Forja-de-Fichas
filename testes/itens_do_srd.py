@@ -42,7 +42,7 @@ with sync_playwright() as p:
       for(const k in TALENTOS_E_ITENS.I){const v=TALENTOS_E_ITENS.I[k];if(!k.startsWith('m_'))continue;n++;if(!/^m_(pm|ww)_/.test(k)&&!nomeEmIngles('item',k))semEn.push(k);if(/^m_(pm|ww)_/.test(k))continue;
         Object.keys(v.fx||{}).forEach(x=>fxOk.has(x)||ruins.push(k+' fx '+x));[].concat((v.fx||{}).ic||[]).forEach(c=>conds.has(c)||ruins.push(k+' ic '+c));if(v.fixa&&!ARMAS_DND.some(a=>a[0]===v.fixa.base))ruins.push(k+' base '+v.fixa.base);
         (v.pw||[]).forEach(p=>{if(ids[p.id])ruins.push('id repetido '+p.id);ids[p.id]=1;if(+p.cg&&!v.cargas)ruins.push(k+' gasta carga sem ter');
-          if(p.ef==='magia'){const m=MAGIAS_DND.porNome[p.n.toLowerCase()];if(!m)ruins.push(k+' magia '+p.n);else if(p.mg.nv<m.nv)ruins.push(k+' circulo '+p.n+' '+m.nv)}
+          if(p.ef==='magia'&&!(p.mg||{}).guarda){const m=MAGIAS_DND.porNome[p.n.toLowerCase()];if(!m)ruins.push(k+' magia '+p.n);else if(p.mg.nv<m.nv)ruins.push(k+' circulo '+p.n+' '+m.nv)}
           if(p.ef==='invoca')p.inv.ids.forEach(i=>SRDMON.some(m=>m.id===i)||ruins.push(k+' criatura '+i));
           if(p.ef==='sv'){(p.sv.cond||[]).forEach(c=>conds.has(c)||ruins.push(k+' cond '+c));if(p.sv.dano&&!TIPOS_DE_DANO.includes(p.sv.tipo)&&p.sv.tipo!=='sopro')/* 'sopro' = o tipo escolhido na arma (Arma da Fúria do Dragão) */ruins.push(k+' tipo '+p.sv.tipo)}})}
       const nomes={};itensDaLoja().forEach(x=>{if(x.k&&String(x.k).startsWith('m_'))(nomes[x.n]=nomes[x.n]||[]).push(x.k)});Object.entries(nomes).forEach(([a,b])=>b.length>1&&ruins.push('nome repetido '+a));
