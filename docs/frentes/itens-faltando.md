@@ -46,6 +46,9 @@ tipos de resistência, etapas da Fúria do Dragão). Só os nomes servem de refe
   (`mm_`, `wdmm`), Call of the Netherdeep (`cn_`, `cotn`) e Dragon Heist (`dh_`, `wdh`). Ficaram de fora "Mithral +1 Armor" e "Vicious +1 Weapon":
   são combinações de itens que o site já tem (Armadura de Mitral, armadura +1, Arma Cruel). Bônus de salvaguarda de um atributo só fica em texto
   (o `fx.sv` vale para todas).
+- **Bloco 9 — aventuras III: feito** (27/12, conta 1, no lote): 73 itens de Descent into Avernus (`av_`), Shattered Obelisk (`ob_`), Icewind Dale
+  (`id_`), Netheril's Fall (`nf_`), Infernal Machine Rebuild (`im_`), Livro dos Monstros (`mn_`, `pk:'mm'`), Tomb of Annihilation (`ta_`) e
+  Adventures in Faerûn (`fr_`, `pk:'fr24'`).
 - **Nomes em inglês:** os 14 itens do Warcraft que estavam sem ele já têm. As 25 poções Buck-A-Batch (pacote `pm`) continuam sem: o nome exato
   depende do PDF original, que não está no Drive conectado.
 - Como continuar: novo bloco = novas chaves no mesmo arquivo (prefixo do livro: `xg_`, `tc_`, `fz_`...), nome em inglês no `en_magicos.json`,
