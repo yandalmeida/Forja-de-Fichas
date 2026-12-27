@@ -110,7 +110,8 @@ ACOES_DOS_LIVROS.push(
     id: 'furiadeuses',
     n: 'Assumir',
     dica: 'Em fúria, 1 minuto: voo igual ao deslocamento, pairando, e resistência a necrótico, psíquico e radiante',
-    quando: naFuria(daBase('barbaro', 'fanatico', NUNCA, 14)),
+    // só o do Livro do Jogador de 2024: no do Xanathar, o 14º é a Fúria Além da Morte
+    quando: naFuria(ficha => chaveComLivro(ficha, 'barbaro') === 'fanatico' && nivelNaClasse(ficha, 'barbaro') >= 14),
     recurso: 'Fúria dos Deuses'
   },
   {

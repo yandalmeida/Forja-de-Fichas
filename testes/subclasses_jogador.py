@@ -144,6 +144,7 @@ with sync_playwright() as p:
     ve_no_escuro = lambda: E(P, "visaoNoEscuro(MAPA.toks.get('tA'))")
     s24('barbaro', 14, 'fanatico', dmgX={'furia': True}); usa('furiadeuses'); x = ef('tA', 'Fúria dos Deuses') or {}
     ok('Fúria dos Deuses: voo e resistência por 1 minuto, 1×', x.get('vv') == 12 and 'necrótico' in x.get('res', '') and gastos('Fúria dos Deuses') == 1, [x, gastos('Fúria dos Deuses')])
+    s24('barbaro', 14, 'xge_fanatico', dmgX={'furia': True}); ok('o Fanático do Xanathar não tem a Fúria dos Deuses', not tem_botao('furiadeuses'))
     s24('druida', 10, 'mar'); E(P, 'act.iramar()'); W(700); x = ef('tA', 'Nascido da Tempestade') or {}
     ok('Ira do Mar no 10º: voo e resistências', x.get('vv') == 9 and 'trovejante' in x.get('res', ''), x)
     s24('druida', 9, 'mar'); E(P, 'act.iramar()'); W(700); ok('no 9º, ainda não', not ef('tA', 'Nascido da Tempestade'))
