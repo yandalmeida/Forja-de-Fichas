@@ -155,6 +155,7 @@ for (const a of [
   'montitens',
   'montitem',
   'itmont',
+  'montimgrm',
   'montmapa',
   'compcria',
   'corcelescolhe',

@@ -1,4 +1,4 @@
-"""Rework das montarias: itens na montaria (barda, ferraduras, sela), peso, personalizar no editor da Oficina, voltar ao original,
+"""Rework das montarias (e imagem com armadura): itens na montaria (barda, ferraduras, sela), peso, personalizar no editor da Oficina, voltar ao original,
 acrescentar criatura do bestiário ou criada do zero, tirar, token no mapa com a ficha pronta e PV indo e voltando entre ficha e mapa.
 Uso: python testes/montarias_rework.py"""
 import os,sys,json
@@ -109,6 +109,18 @@ with sync_playwright() as p:
     ok('dano no mapa volta para o cartão: PV 12/19','PV 12/19' in cartao(),cartao())
     E(P,"(()=>{const d=document.createElement('div');d.innerHTML='<input id=montq-srd_cavalo_guerra value=5>';document.body.append(d);act.montcura({dataset:{m:'srd_cavalo_guerra'}});d.remove()})()");W(1500)
     ok('cura pelo cartão chega ao token: 17 PV',E(G,"MAPA.toks.get('%s').dados.hp"%cav['id'])==17,E(G,"MAPA.toks.get('%s').dados.hp"%cav['id']))
+    # 7b) imagem normal e imagem com armadura: troca sozinha com a barda
+    PNG2=PNG[:-4]+'BBB='
+    E(P,"trocaImagemDaMontaria('srd_cavalo_guerra','img',%s);trocaImagemDaMontaria('srd_cavalo_guerra','imgArm',%s)"%(json.dumps(PNG),json.dumps(PNG2)));W(1200)
+    ok('com barda, o token usa a imagem com armadura',E(G,"MAPA.imgs['%s']"%cav['id'])==PNG2,E(G,"(MAPA.imgs['%s']||'').slice(-12)"%cav['id']))
+    ok('o cartão mostra a imagem com armadura',PNG2 in E(P,"montariaHTML(minhaFicha())"))
+    E(P,"act.montficha({dataset:{m:'srd_cavalo_guerra'}})");W(600)
+    ok('a ficha da montaria tem as duas vagas de imagem',P.locator('#modalroot [data-montimg]').count()==2 and 'Com armadura' in E(P,"document.querySelector('#modalroot').innerText"))
+    P.locator('#modalroot [role=dialog]').screenshot(path=os.path.join(AQUI,'saida','montarias_imagens.png'));E(P,"fechaJanela()")
+    E(P,"act.montitem({dataset:{m:'srd_cavalo_guerra',v:'%d'}})"%idx('srd_barda_placas'));W(1200)
+    ok('sem barda, volta a imagem normal',E(G,"MAPA.imgs['%s']"%cav['id'])==PNG,E(G,"(MAPA.imgs['%s']||'').slice(-12)"%cav['id']))
+    E(P,"act.montimgrm({dataset:{m:'srd_cavalo_guerra',k:'imgArm'}})");W(300)
+    ok('tirar a imagem com armadura',not E(P,"!!minhaFicha().estabulo.srd_cavalo_guerra.imgArm"))
     # 8) corcel personalizado sai do jeito personalizado
     E(P,"mudaFicha(f=>{f.estabulo=f.estabulo||{};f.estabulo.corcel={mon:{...monstroVazio(),nome:'Aurora',tam:'Grande',ca:15,pv:40,desl:'24 m',at:{for:18,des:14,con:14,int:6,sab:12,car:8}},nome:'Aurora'}})");W(300)
     E(P,"corcelCria(minhaFicha(),2,'cel')");W(1500)

@@ -424,9 +424,9 @@ async function corcelCria(ficha, nivel, tipo) {
     velho.y = q.y;
     gravaMovimento(velho);
     await salvaDadosDoToken(velho, { hp: pv, max: pv, ca, cond: [], ...ex });
-    if (ficha.tokImgCorcel && (MAPA.imgs[velho.id] || '') !== ficha.tokImgCorcel) trocaImagemDoToken(velho, ficha.tokImgCorcel);
+    trocaImagemSePrecisar(velho, imagemDoTokenDaMontaria(ficha, 'corcel')); // mod/mesa/156: a da Oficina, a da ficha ou a com armadura
   } else {
-    const u = ficha.tokImgCorcel || imagemGenerica(tokenGenericoN('Cavalo'));
+    const u = imagemDoTokenDaMontaria(ficha, 'corcel') || imagemGenerica(tokenGenericoN('Cavalo'));
     if (!(await novoToken({ dono: usuarioLogado.id, nome, cor: '#a8683a', img: u, tam: 2, x, y, dados: { ...dd, cond: [], and: andarDe(eu) || undefined } })))
       return;
   }

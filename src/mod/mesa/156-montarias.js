@@ -25,6 +25,14 @@ const tokenDaMontaria = (ficha, id) =>
       ((token.dados.montDe && token.dados.montDe.f === ficha.id && token.dados.montDe.m === id) || (id === 'corcel' && token.dados.corcelDe === ficha.id)) &&
       podeMexerNoToken(token)
   );
+/* a imagem do token: a escolhida na ficha da montaria (40-ficha/194), ou a arte da criatura */
+function imagemDoTokenDaMontaria(ficha, id, monstro) {
+  const montaria = montariasDaFicha(ficha).find(m => m.id === id);
+  return imagemSegura(montaria ? imagemDaMontaria(ficha, montaria) : '') || (monstro ? imagemSegura(monstro.img) || arteDoMonstro(monstro) : '');
+}
+function trocaImagemSePrecisar(token, endereco) {
+  if (endereco && (MAPA.imgs[token.id] || '') !== endereco) trocaImagemDoToken(token, endereco);
+}
 async function montariaNoMapa(ficha, id) {
   if (!SESSAO || MAPA.v2 === false || !$('#mapa')) return mostraAviso('Abra o mapa da mesa para pôr a montaria nele.');
   const eu = meuTokenNaCena();
@@ -47,12 +55,13 @@ async function montariaNoMapa(ficha, id) {
     velho.y = posicao.y;
     gravaMovimento(velho);
     await salvaDadosDoToken(velho, dados);
+    trocaImagemSePrecisar(velho, imagemDoTokenDaMontaria(ficha, id, monstro));
   } else if (
     !(await novoToken({
       dono: usuarioLogado.id,
       nome: monstro.nome,
       cor: '#a8683a',
-      img: imagemSegura(monstro.img) || arteDoMonstro(monstro),
+      img: imagemDoTokenDaMontaria(ficha, id, monstro),
       tam,
       x: posicao.x,
       y: posicao.y,
@@ -85,11 +94,12 @@ function montariaDevolvePv() {
     if (typeof fichaAberta === 'function' && fichaAberta() && fichaAberta().id === ficha.id && typeof desenhaFicha === 'function') desenhaFicha();
   });
 }
-/* o contrário: dano ou cura pelo cartão da ficha chega ao token que está no mapa */
+/* o contrário: dano ou cura pelo cartão da ficha chega ao token que está no mapa, e a imagem acompanha a barda */
 function montariaMandaPvAoToken(ficha, id) {
   if (!SESSAO || MAPA.v2 === false) return;
   const token = tokenDaMontaria(ficha, id);
   if (!token) return;
+  trocaImagemSePrecisar(token, imagemDoTokenDaMontaria(ficha, id)); // com barda, a imagem com armadura
   const max = +token.dados.max || 0,
     hp = Math.max(0, max - (+((ficha.montarias || {})[id] || {}).dano || 0));
   if (!max || hp === +token.dados.hp) return;

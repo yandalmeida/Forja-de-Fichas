@@ -1,0 +1,1 @@
+- 26/12 22:00 · conta 1 · Montaria: imagem normal e imagem com armadura; o token e o cartão trocam sozinhos ao pôr ou tirar a barda.

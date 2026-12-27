@@ -405,3 +405,6 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   - Mapa (mod/mesa/156): `montariaNoMapa` põe o token ao lado do seu, com `dados.montDe = {f, m}`; `montariaDevolvePv` (dano no mapa → cartão)
     e `montariaMandaPvAoToken` (cartão → token). O corcel continua em `corcelCria`, que agora lê a ficha pronta.
   - O cartão aparece sempre no D&D (com "+ Montaria"); no SW5e só com montaria. Teste: `testes/montarias_rework.py`.
+  - Imagens (26/12, conta 1): `ficha.estabulo[id].img` (normal) e `.imgArm` (com armadura). `imagemDaMontaria` (40-ficha/194) escolhe a com
+    armadura quando ela leva uma barda; a normal cai para a do corcel na Oficina (`tokImgCorcel`) ou a da criatura. Vagas na ficha da montaria
+    (`imagensDaMontariaHTML`, `trocaImagemDaMontaria`, mod/ficha/197); o token troca sozinho ao pôr ou tirar a barda (`montariaMandaPvAoToken`, mod/mesa/156).

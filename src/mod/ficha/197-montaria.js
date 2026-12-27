@@ -147,6 +147,52 @@ function botoesDaMontariaHTML(ficha, id) {
     `</div>`
   );
 }
+/* as duas imagens do token: a normal e a com armadura (vale quando ela leva uma barda) */
+function imagensDaMontariaHTML(ficha, id) {
+  const doEstabulo = (ficha.estabulo || {})[id] || {},
+    montaria = montariasDaFicha(ficha).find(m => m.id === id) || { id },
+    vaga = (campo, rotulo, ajuda) => {
+      const atual = campo === 'img' ? imagemDaMontaria(ficha, montaria, { temBarda: false }) : doEstabulo.imgArm,
+        imagem = imagemSegura(atual);
+      return (
+        `<div style="text-align:center;min-width:120px">` +
+        (imagem
+          ? `<img src="${imagem}" alt="${esc(rotulo)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`
+          : `<div class="mute" style="width:64px;height:64px;border-radius:50%;border:1px dashed var(--line);margin:0 auto;display:grid;place-items:center">♞</div>`) +
+        `<div style="font-size:13px;font-weight:600;margin:4px 0 2px">${rotulo}</div>` +
+        `<label class="btn sm ghost" style="cursor:pointer">${doEstabulo[campo] ? 'Trocar' : '+ Imagem'}` +
+        `<input type="file" accept="image/*" hidden data-montimg="${esc(id)}|${campo}" aria-label="${esc(rotulo)}"></label>` +
+        (doEstabulo[campo] ? `<button class="btn sm ghost" data-a="montimgrm" data-m="${esc(id)}" data-k="${campo}">Tirar</button>` : '') +
+        `<div class="mute" style="font-size:12px;margin-top:2px">${ajuda}</div></div>`
+      );
+    };
+  return (
+    `<div class="row" style="gap:16px;justify-content:center;flex-wrap:wrap;margin:0 0 12px">` +
+    vaga('img', 'Imagem', 'no mapa e no cartão') +
+    vaga('imgArm', 'Com armadura', 'troca sozinha quando ela leva uma barda') +
+    `</div>`
+  );
+}
+document.addEventListener('change', evento => {
+  const campo = evento.target.dataset && evento.target.dataset.montimg,
+    arquivo = campo && evento.target.files && evento.target.files[0];
+  if (!arquivo) return;
+  const [id, chave] = campo.split('|');
+  evento.target.value = '';
+  comprimeImagem(arquivo, 200, 0.85)
+    .then(endereco => trocaImagemDaMontaria(id, chave, endereco))
+    .catch(() => mostraAviso('Não foi possível abrir essa imagem.'));
+});
+function trocaImagemDaMontaria(id, chave, endereco) {
+  if (!['img', 'imgArm'].includes(chave)) return;
+  mudaFicha(ficha => {
+    const doEstabulo = ((ficha.estabulo = ficha.estabulo || {})[id] = ficha.estabulo[id] || {});
+    if (endereco) doEstabulo[chave] = endereco;
+    else delete doEstabulo[chave];
+  });
+  montariaMandaPvAoToken(fichaAberta(), id); // mod/mesa/156: o token no mapa troca de imagem
+  if (document.querySelector('#modalroot [data-montimg]')) abreJanela(fichaDaMontariaHTML(fichaAberta(), id));
+}
 function corcelFichaHTML(ficha) {
   return fichaDaMontariaHTML(ficha, 'corcel');
 }
@@ -170,7 +216,7 @@ function fichaDaMontariaHTML(ficha, id) {
     id === 'corcel' && personalizada && ficha.sis !== '2014'
       ? `<p class="mute" style="font-size:13px;margin:0 0 10px">Personalizado: não cresce mais com o círculo da magia. "Voltar ao original" desfaz.</p>`
       : '';
-  return `<h3>♞ ${esc(monstro.nome)}</h3>${tipos}${botoesDaMontariaHTML(ficha, id)}${aviso}${fichaDoMonstroHTML(monstro)}`;
+  return `<h3>♞ ${esc(monstro.nome)}</h3>${tipos}${botoesDaMontariaHTML(ficha, id)}${aviso}${imagensDaMontariaHTML(ficha, id)}${fichaDoMonstroHTML(monstro)}`;
 }
 async function abreFichaDaMontaria(ficha, id) {
   if (id !== 'corcel') await dadosCarrega();
@@ -341,6 +387,7 @@ function poeItemNaMontaria(i, id) {
     if (item.mont === id) delete item.mont;
     else item.mont = id;
   });
+  montariaMandaPvAoToken(fichaAberta(), id); // a barda pode trocar a imagem do token
   abreJanela(itensDaMontariaHTML(fichaAberta(), id));
 }
 /* o botão "♞ Montaria" do inventário: com uma montaria, põe ou tira; com várias, pergunta qual */
@@ -349,11 +396,13 @@ function itemParaMontaria(i) {
     item = ficha && (ficha.itens || [])[i];
   if (!item) return;
   const montarias = montariasDaFicha(ficha);
-  if (itemNaMontaria(ficha, item) || montarias.length === 1)
-    return mudaFicha(f => {
+  if (itemNaMontaria(ficha, item) || montarias.length === 1) {
+    mudaFicha(f => {
       if (f.itens[i].mont) delete f.itens[i].mont;
       else f.itens[i].mont = montarias[0].id;
     });
+    return montarias.forEach(m => montariaMandaPvAoToken(fichaAberta(), m.id)); // a barda pode trocar a imagem do token
+  }
   abreJanela(
     `<h3>♞ Em qual montaria vai ${esc(item.n)}?</h3><div class="row" style="gap:6px;flex-wrap:wrap">` +
       montarias

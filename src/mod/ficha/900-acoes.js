@@ -1117,12 +1117,16 @@ Object.assign(act, {
   montitem(botao) {
     if (botao.dataset.fecha) {
       fechaJanela();
-      return mudaFicha(ficha => {
+      mudaFicha(ficha => {
         const item = (ficha.itens || [])[+botao.dataset.v];
         if (item) item.mont = botao.dataset.m;
       });
+      return montariaMandaPvAoToken(fichaAberta(), botao.dataset.m); // a barda pode trocar a imagem do token
     }
     poeItemNaMontaria(+botao.dataset.v, botao.dataset.m);
+  },
+  montimgrm(botao) {
+    trocaImagemDaMontaria(botao.dataset.m, botao.dataset.k, '');
   },
   itmont(botao) {
     itemParaMontaria(+botao.dataset.v);
