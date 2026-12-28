@@ -205,7 +205,7 @@ const automatoAoLado = eu => meusAutomatos(eu).find(token => metrosEntre(eu, tok
 
 /* ---- Navegação Planar ---- */
 const PERTO_DAQUI = ['feerico', 'sombrio'];
-const planosPossiveis = situacao => {
+const planosDoAcesso = situacao => {
   const maior = doMago('planar', 10)(situacao.ficha) && menorEspacoDesde(situacao, 5);
   return PLANOS.filter(([id]) => id !== 'material' && (maior || PERTO_DAQUI.includes(id))).map(([id, nome]) => [id, nome]);
 };
@@ -319,7 +319,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     }
   },
   convocaauto: { eco: 'ac', mesa: true, impede: pedeEspacoDesde(2), escolhas: automatosPossiveis(1), faz: situacao => ativaAutomato(situacao, 1) },
-  acessoplanar: { mesa: true, impede: pedeEspacoDesde(3), escolhas: planosPossiveis, faz: viajaDePlano },
+  acessoplanar: { mesa: true, impede: pedeEspacoDesde(3), escolhas: planosDoAcesso, faz: viajaDePlano },
   voltaplanar: {
     eco: 'ac',
     mesa: true,

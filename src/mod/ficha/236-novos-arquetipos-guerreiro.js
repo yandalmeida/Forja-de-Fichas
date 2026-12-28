@@ -211,7 +211,7 @@ function prendeNaCorrente({ eu, ficha }) {
   mostraRolagem({ label: 'Agarrar com a corrente', total: disputa.t, det: esc(conta) });
   if (conseguiu) pedeCondicoes([alvo.id], ['agarrado'], PRESO_NA_CORRENTE, preso);
 }
-const MANOBRAS = [
+const MANOBRAS_DA_CORRENTE = [
   ['enrolar', 'Enrolar: contido até o seu próximo turno'],
   ['perto', 'Puxão: 3 m para perto'],
   ['longe', 'Puxão: 3 m para longe'],
@@ -343,7 +343,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     impede({ eu, ficha }) {
       return presoEmMim(eu, umInimigoPerto(eu, alcanceDaCorrente(ficha))) ? '' : 'marque (🎯) quem está preso na sua corrente.';
     },
-    escolhas: () => MANOBRAS,
+    escolhas: () => MANOBRAS_DA_CORRENTE,
     faz: manobraDaCorrente
   },
   ataquegiratorio: {

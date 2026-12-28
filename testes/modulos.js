@@ -136,6 +136,13 @@ for (const arquivo of [...arquivosJs(path.join(__dirname, '../src/app')), ...arq
   for (const nome of new Set(nomes)) donosDasAcoes.set(nome, [...(donosDasAcoes.get(nome) || []), path.relative(path.join(__dirname, '..'), arquivo)]);
 }
 for (const [nome, donos] of donosDasAcoes) if (donos.length > 1 && !PROVISORIAS.has(nome)) erros.push(`a ação act.${nome} existe em ${donos.join(' e ')}: dê outro nome a uma delas`);
+/* Os catálogos guardam os dados deles no window (window.MANOBRAS = ...), e os nomes dos módulos também vão para lá: igual, o módulo apaga o catálogo.
+   Foi assim que as manobras do Mestre das Correntes (Novos Arquétipos) quebraram a busca do Tomo. */
+const donosDoWindow = new Map();
+for (const arquivo of arquivosJs(path.join(__dirname, '../src/catalogos')))
+  for (const [, nome] of fs.readFileSync(arquivo, 'utf8').matchAll(/(?:^|[;{}\s(])window\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)) donosDoWindow.set(nome, path.basename(arquivo));
+if (donosDoWindow.size < 10) erros.push(`só achei ${donosDoWindow.size} catálogos no window; a leitura deste teste quebrou`);
+for (const [nome, modulo] of moduloDoNome) if (donosDoWindow.has(nome)) erros.push(`${modulo}: ${nome} apaga o catálogo window.${nome} (${donosDoWindow.get(nome)}): dê outro nome`);
 /* Botões das características (ACOES_DOS_LIVROS) e o que eles fazem (PASSOS_DOS_LIVROS) também dividem um objeto só: com o mesmo id em dois livros,
    um botão passa a fazer o do outro. Foi assim que a Dádiva Elemental do feiticeiro (Novos Arquétipos) quase trocou a do Tasha. */
 const donosDosBotoes = { ACOES_DOS_LIVROS: new Map(), PASSOS_DOS_LIVROS: new Map() };

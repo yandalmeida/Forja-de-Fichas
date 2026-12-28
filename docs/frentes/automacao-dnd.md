@@ -528,4 +528,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **E do mago:** treino de arma e armadura por subclasse de `na_` (`TREINO[edição].sub`, 40-ficha/238), `flechaDeEnergia` (ataque sem munição), `contaNoLimite` em `MAGIAS_A_ESCOLHER`
   (escolhe de outra lista, mas prepara como as próprias), `liberaProximaConjuracao`, `demonologiaNaSalvaguarda`, `golpeDeArma` com `semLonge`.
 - **E do monge:** `critMeu` (margem de crítico de um golpe só), `pocoDoSadhaka` (muda o máximo de pontos, 40-ficha/060), `mongeDeFerro` (CA e deslocamento de armadura),
-  `tatuagemNaSalvaguarda`, `disputaEDerruba`, `golpeDesarmado`. As defesas de `defesasDosLivros` agora levam `nm` (só não mágico) e `sp` (só de magias).
+  `tatuagemNaSalvaguarda`, `disputaEDerruba`, `golpeDesarmado`. `testes/modulos.js` acusa nome de módulo igual ao de um
+  catálogo do window. As defesas de `defesasDosLivros` agora levam `nm` (só não mágico) e `sp` (só de magias).
