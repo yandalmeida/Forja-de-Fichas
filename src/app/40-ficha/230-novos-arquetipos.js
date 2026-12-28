@@ -12,7 +12,8 @@ const PERICIAS_DOS_ARQUETIPOS = [
   ['mago', 'arquearia', 2, ['perc']],
   ['mago', 'demonologia', 2, ['pers', 'enga']],
   ['mago', 'planar', 2, ['arca']],
-  ['mago', 'teurgia', 2, ['reli']]
+  ['mago', 'teurgia', 2, ['reli']],
+  ['patrulheiro', 'urbano', 3, ['pers']]
 ];
 const periciaDoArquetipo = (ficha, pericia) =>
   PERICIAS_DOS_ARQUETIPOS.some(([classe, chave, nivel, pericias]) => pericias.includes(pericia) && doNovoArquetipo(classe, chave, nivel)(ficha));

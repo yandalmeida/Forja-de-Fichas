@@ -738,6 +738,7 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
     };
   Object.assign(rolagem, { cond: dados.cond || [], mg: dados.mg || (dados.dano && dados.dano.mg), src: dados.src });
   for (let i = 0; i < 6 && rolagem.tot < rolagem.cd; i++) {
+    rolagem.fonte = dados.src; // Esquiva Predileta (40-ficha/241)
     const O = salvaguardaOpcoes(f, contas, dados.at, rolagem, ja);
     if (!O.length) break;
     const k = await reacaoEscolhe(

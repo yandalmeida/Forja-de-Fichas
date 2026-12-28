@@ -154,6 +154,7 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
   }
   efeitosDeQuemAtacou(src, alvos, false, acertos.length > 0, extra.semRevelar);
   if (typeof anotaAtaqueDoGuerreiro === 'function') anotaAtaqueDoGuerreiro({ extra, src }, acertos); // 40-ficha/236
+  if (typeof anotaAtaqueDoPatrulheiro === 'function') anotaAtaqueDoPatrulheiro({ extra, src, alvos }, acertos); // 40-ficha/241
   if (extra.oa && src && acertos.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14'])) {
     pedeCondicoes(acertos, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
   }

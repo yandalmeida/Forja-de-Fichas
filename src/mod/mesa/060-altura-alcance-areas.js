@@ -98,6 +98,7 @@ function motivoDeNaoVer(quemOlha, alvo) {
 function caRapida(t, v) {
   const f = infoDoToken(t).f;
   if (!f || ehCpr(f) || economiaDe(t).bo) return 'ac';
+  if (nivelNaClasse(f, 'patrulheiro') >= 3 && patrulheiroRapido(f, t, v)) return 'bo'; // mod/ficha/241
   return nivelNaClasse(f, 'ladino') >= 2 || (v !== 'esc' && f.sis !== '2014' && nivelNaClasse(f, 'monge') >= 2) ? 'bo' : 'ac';
 }
 const fichaDoMonstro = t => {
@@ -515,6 +516,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemPorTracos(atacante, alvo, pt, conta);
   vantagemDoAtacante(atacante, alvo, conta, !!alc && !!alc.mag);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
+  vantagemDosPatrulheiros(atacante, alvo, conta); // mod/ficha/241
   if (emDuelo(atacante, alvo)) conta.v.push('Combate Singular'); // mod/ficha/240
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
   if (pontariaAgucada(atacante, alc)) conta.v.push('Pontaria Aguçada'); // 40-ficha/236

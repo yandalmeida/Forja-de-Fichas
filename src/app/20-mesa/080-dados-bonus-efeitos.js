@@ -370,7 +370,8 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
       ...reacoesDosPatronos(ficha, contas, ataque, dano),
       ...reacoesDasOrigens(ficha, contas, ataque, dano, tipo),
       ...reacoesDosGuerreiros(ficha, contas, ataque),
-      ...reacoesDosLadinos(ficha, contas, ataque)
+      ...reacoesDosLadinos(ficha, contas, ataque),
+      ...reacoesDosPatrulheiros(ficha, contas, ataque)
     ); // 40-ficha/215 a 217, 232 e 235
   if (typeof reacoesDoSw5e === 'function') O.push(...reacoesDoSw5e(ficha, contas, ataque, dano)); // maestrias do SW5e (40-ficha/223)
   if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)

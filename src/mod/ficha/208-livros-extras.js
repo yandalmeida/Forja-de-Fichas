@@ -358,6 +358,7 @@ function vantagemDosLivrosNaSalvaguarda(token, atributo, condicoes) {
   if (vantagemDosArquetipos(ficha, atributo)) return vantagemDosArquetipos(ficha, atributo); // 230
   const deGuerreiro = vantagemDosGuerreiros(token, ficha, atributo, condicoes); // 236
   if (deGuerreiro) return deGuerreiro;
+  if (vantagemDoGuardiao(ficha, atributo, condicoes)) return vantagemDoGuardiao(ficha, atributo, condicoes); // 241
   if (fogeDaPrisao(ficha, condicoes)) return 'Fuga Sobrenatural'; // 237
   if (atributo !== 'sab') return '';
   const exaltado = [...MAPA.toks.values()].some(

@@ -21,7 +21,18 @@ function contaAtaque(n, t, nivel) {
 }
 const ataquesEmCache = {};
 function ataquesPorAcao(ficha) {
-  const chave = ficha.id + '|' + (ficha.updatedAt || 0) + '|' + (ficha.nAtk || '') + '|' + (ficha.armas || []).length + '|' + (ficha.conc || ''); // a concentração muda os ataques bônus (Aljava Veloz)
+  const chave =
+    ficha.id +
+    '|' +
+    (ficha.updatedAt || 0) +
+    '|' +
+    (ficha.nAtk || '') +
+    '|' +
+    (ficha.armas || []).length +
+    '|' +
+    (ficha.conc || '') +
+    '|' +
+    ataquesDoGrito(ficha); // a concentração muda os ataques bônus (Aljava Veloz)
   if (ataquesEmCache[ficha.id] && ataquesEmCache[ficha.id].k === chave) return ataquesEmCache[ficha.id].v;
   const v14 = ficha.sis === '2014',
     lvT = nivelDaFicha(ficha),
@@ -66,6 +77,10 @@ function ataquesPorAcao(ficha) {
     )
       bo.push({ n: ataque, q: 1, ...(RECURSOS_DO_ATAQUE_BONUS[ataque] ? { res: RECURSOS_DO_ATAQUE_BONUS[ataque] } : {}) });
   });
+  if (ataquesDoGrito(ficha) > quantos) {
+    quantos = ataquesDoGrito(ficha); // mod/ficha/241
+    de = 'Grito Primitivo';
+  }
   quantos += mais;
   const b = w => armaBase(w) || '',
     leve = w => (w.props || []).includes('leve') || ARMAS_LEVES.includes(b(w)),

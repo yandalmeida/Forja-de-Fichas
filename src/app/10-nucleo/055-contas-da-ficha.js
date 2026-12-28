@@ -44,6 +44,7 @@ function somaDosItens(fontes) {
     });
     if (efeito.skv) Object.assign(it.skv, efeito.skv);
     if (efeito.iniVant) it.iniVant = true;
+    if (efeito.pas) it.pas = (it.pas || 0) + +efeito.pas; // Instinto Animal (40-ficha/241)
     if (efeito.ini) it.ini += +efeito.ini || 0;
     if (efeito.pb) it.pb += +efeito.pb || 0; // Pedra Ioun de Maestria
     if (efeito.pvNivel) it.pvNivel += +efeito.pvNivel || 0; // Machado do Berserker
@@ -401,7 +402,7 @@ function deslocamentoNaConta(conta, vestida, daSubclasse) {
   if (!v14 && nivel('patrulheiro') >= 6 && !pesada && !sem('patrulheiro', /^andarilho/i)) desl += 3;
   if (nivel('cacador') >= 10 && !pesada && !sem('cacador', /^velocidade sombria/i)) desl += 3;
   if (nivel('pirata') >= 3 && !sem('pirata', /^pernas firmes/i)) desl += 1.5;
-  desl += ft.desl + daSubclasse + (conta.it.desl || 0);
+  desl += ft.desl + daSubclasse + (conta.it.desl || 0) + passoDeBatedor(ficha, vestida.semAr || vestida.armadura[2] === 'l'); // 40-ficha/241
   if (typeof deslocamentoDoPrestigio === 'function') desl += deslocamentoDoPrestigio(ficha); // 40-ficha/217
   if (conta.it.deslMin) desl = Math.max(desl, conta.it.deslMin); // Botas do Salto e Pulo
   return vestida.forBaixa ? desl - 3 : desl;
@@ -623,7 +624,7 @@ function calcula(ficha) {
     ini: modificadores[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini + it.ini,
     desl,
     armT: vestida.semAr ? '' : vestida.armadura[2], // 'l', 'm' ou 'p'
-    pas: 10 + sk.perc + ft.pas,
+    pas: 10 + sk.perc + ft.pas + (it.pas || 0),
     casters,
     slots,
     pact,

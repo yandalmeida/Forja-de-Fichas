@@ -421,6 +421,8 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   a escalada do Macaco e do ninja no mapa, sair da fumaça, as magias dos dois domínios (Punho Sagrado) e o fim do mantra ao descansar.
 - ✅ **Paladino (6)**, 27/12, em `40-ficha/240` e `mod/ficha/240` (`testes/novos_arquetipos_paladino.py`), com as magias de juramento sempre preparadas. Cinco dos seis juramentos nem existiam no site. À mão: sair do
   alcance do Sacrifício Glorioso, magias e ataques barrados da Proibição (calado e quieto), parar de verdade na Aura de Integridade, Teletransporte e Viagem Planar (sai um aviso), terreno difícil do Espírito Livre.
+- ✅ **Patrulheiro (6)**, 27/12, em `40-ficha/241` e `mod/ficha/241` (`testes/novos_arquetipos_patrulheiro.py`). Os seis arquétipos não existiam no site; com eles, o livro está completo. À mão: a trilha e o sinal da Tática
+  de Batedor, quem procura o arqueiro escondido (desvantagem), magias em si que valem também para a besta, as perícias e salvaguardas dela com a sua proficiência, o idioma do Flagelo.
 
 **Novos Arquétipos (homebrew)**
 

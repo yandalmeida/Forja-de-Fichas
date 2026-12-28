@@ -398,6 +398,7 @@ function armasDosLivros(ficha) {
   if (ehDoLivro(ficha, 'barbaro', 'scag_batalha', 3)) armas.push(ataque('Espinhos da armadura (ação bônus, em fúria)', '1d4', 'perfurante'));
   armas.push(...armasDoUrso(ficha).map(arma => ataque(...arma))); // 40-ficha/230
   armas.push(...armasDeCorrente(ficha).map(arma => ({ ...ataque(), ...arma }))); // 40-ficha/236
+  armas.push(...armasDosPatrulheiros(ficha).map(arma => ({ ...ataque(), ...arma }))); // 40-ficha/241
   if (temPedraEncantada(ficha)) armas.push({ ...ataque('Pedra Encantada (9/27 m)', '1d10', 'concussão mágico'), props: ['leve', 'arremesso'] }); // 40-ficha/233
   if (daOrigem('aberrante', 1)(ficha)) armas.push({ ...ataque('Tentáculo (ação bônus)', '1d4', 'concussão'), flag: 'f' }); // 40-ficha/235
   if (ehDaEspecie(ficha, 'tabaxi')) armas.push(ataque('Garras Felinas', de2014 ? '1d4' : '1d6', 'cortante'));
