@@ -339,6 +339,8 @@ function areaDoMonstro(conj, area, economiaDeAntes, deNovo) {
     ...salvaguardaDaMagiaDoMonstro(conj),
     canto: regraDe(token) === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test(magiaDoLivro.n || lab),
     tok: token.id,
+    // o ponto da área até o alcance da magia, como na ficha (mod/mesa/100)
+    alcance: area.alc ? (regraDe(token) === '2014' && area.alc14 ? area.alc14 : area.alc) : metrosDoAlcanceDaMagia(magiaDoLivro),
     z: zona,
     sv: ATRIBUTO_DA_SIGLA[kind],
     inst: /instant/i.test(doLivro.dur || '') && !(zona && zona.fica),

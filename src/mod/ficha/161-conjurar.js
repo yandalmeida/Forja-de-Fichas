@@ -272,6 +272,11 @@ function danoComSalvaguarda({ nv, ficha, d, dm }) {
 }
 
 /* magia de área com o mapa aberto: começa a mira. true = a área cuida do resto */
+/* até onde o ponto da área pode ir: o da tabela (AREA_FIX: Convocar Relâmpagos, alc e alc14) ou o alcance da magia */
+function alcanceDaMiraDaMagia(ficha, doLivro, area) {
+  if (area.alc) return ficha.sis === '2014' && area.alc14 ? area.alc14 : area.alc;
+  return metrosDoAlcanceDaMagia(doLivro);
+}
 function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
   const { ficha, magia, d: doLivro, deNovo, st, efM, dm, lab, kind } = conj;
   const molde = deNovo ? null : zonaMolde(ficha, doLivro, magia, st, kind, dm);
@@ -284,6 +289,8 @@ function miraAreaDaMagia(conj, { marcada, atributo, condicoes, fechouFicha }) {
     comecaArea({
       ...area,
       mg: 1,
+      quem: (tokenDaFichaAberta() || {}).id,
+      alcance: alcanceDaMiraDaMagia(ficha, doLivro, area),
       frEra: fechouFicha,
       canto: ficha.sis === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test((doLivro && doLivro.n) || magia.nome),
       nome: lab,

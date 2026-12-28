@@ -20,7 +20,8 @@ const AREA_FIX = {
   'diabo de poeira': { f: 'cubo', m: 1.5, livre: 1, lab: 'Cubo de 1,5 m' },
   'meteoros minúsculos de melf': { f: 'circ', m: 1.5, lab: 'Esfera de 1,5 m de raio' },
   // o raio cai num ponto sob a nuvem e atinge quem está a até 1,5 m dele; os 18 m do texto são a nuvem, não a área do dano
-  'convocar relâmpagos': { f: 'circ', m: 1.5, lab: 'Raio de 1,5 m em volta do ponto (sob a nuvem de 18 m)' },
+  // alc: até onde o ponto pode ir (2024: nuvem até 36 m + 18 m de raio; 2014: a nuvem fica bem acima de você, 18 m de raio)
+  'convocar relâmpagos': { f: 'circ', m: 1.5, alc: 54, alc14: 18, lab: 'Raio de 1,5 m em volta do ponto (sob a nuvem de 18 m)' },
   'chuva de espinhos': { f: 'circ', m: 1.5, livre: 1, lab: '1,5 m ao redor do alvo' },
   'muralha de areia': { f: 'linha', m: 9, w: 3, livre: 1, muro: 1, lab: 'Muralha de 9 m × 3 m' },
   'muralha prismática': { f: 'linha', m: 27, w: 0.3, livre: 1, muro: 1, anel: 4.5, lab: 'Muralha de 27 m (ou globo de 9 m)' },
@@ -41,6 +42,13 @@ const AREA_FIX = {
   'pulso arcano': { f: 'circ', m: 3, em: 1, lab: 'Emanação de 3 m' },
   'palavra de radiância': { f: 'circ', m: 1.5, em: 1, lab: 'Emanação de 1,5 m' }
 };
+/* metros do alcance de uma magia do catálogo ("36 m"); 0 quando é pessoal, toque ou sem número */
+function metrosDoAlcanceDaMagia(doLivro) {
+  const texto = String((doLivro && doLivro.a) || '');
+  if (/pessoal|toque|si mesmo/i.test(texto)) return 0;
+  const achado = texto.match(/(\d+(?:[.,]\d+)?)\s*m\b/i);
+  return achado ? +achado[1].replace(',', '.') : 0;
+}
 function areaDe(txt, nome) {
   const fx = nome && AREA_FIX[String(nome).toLowerCase()];
   if (fx) return { ...fx };

@@ -402,6 +402,9 @@ Object.assign(act, {
     if (!area) return;
     const alvos = alvosDaArea();
     if (!alvos.length && !area.z && !area.zmov) return;
+    const longe = areaPassaDoAlcance(area); // mod/mesa/100
+    if (longe)
+      return mostraAviso('Longe demais: o ponto está a ' + metrosEscritosNaMira(longe) + ' e o alcance é ' + metrosEscritosNaMira(+area.alcance) + '.');
     if (area.zmov) {
       await moveZona(area);
       return;

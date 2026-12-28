@@ -19,3 +19,10 @@ Pedido do dono (27/12/2026, conta 1): editar na ficha a área dos efeitos de mag
 - Antes: a mira de 2024 abria como cilindro de 18 m (lia o tamanho da nuvem) e a de 2014 não abria. Agora `AREA_FIX` (20-mesa/100) dá
   1,5 m de raio nas duas edições, ao conjurar e no "Usar de novo". Meteoros Minúsculos de Melf ganhou o "Usar de novo" (ação bônus).
 - Fica de fora: o +1d10 da tempestade (o mestre diz; dá para somar à mão) e o limite de o ponto estar sob a nuvem. Teste: `convocar_relampagos.py`.
+
+## Alcance na mira das magias (27/12, conta 1)
+- `area.alcance` (metros) e `area.quem` (token de quem lança): `areaPassaDoAlcance` (mod/mesa/100) mede do token até o ponto da área
+  (centro da esfera ou do cubo, começo da muralha); cone, linha e emanação saem de você e não têm limite. Longe demais: aviso na mira e o
+  "Confirmar" fica desligado (também em `aoeok`, mod/mesa/901).
+- Magias da ficha (`alcanceDaMiraDaMagia`, mod/ficha/161) e dos monstros (mod/mesa/163) usam `metrosDoAlcanceDaMagia` (20-mesa/100),
+  ou o `alc`/`alc14` do `AREA_FIX` (Convocar Relâmpagos: 54 m na 2024, 18 m na 2014).

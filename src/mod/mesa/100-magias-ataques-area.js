@@ -114,6 +114,24 @@ const salvaguardaCobre = (t, sv) => {
   const cobre = cobertura({ id: '_org', x: +o.x, y: +o.y, tam: 0.1 }, t, 1) % 9;
   return sv.dados.cobMenos ? (cobre === 5 ? 2 : 0) : cobre; // Maestria de Área do SW5e: a cobertura cai um passo
 };
+/* ---- alcance da mira: o ponto da área (centro da esfera ou do cubo, começo da muralha) tem de estar até area.alcance metros de
+   quem lança (area.quem). Cone, linha e emanação saem de quem lança e não precisam. */
+function pontoQuePrecisaAlcance(area) {
+  if (!area.a || area.em || ((area.f === 'cone' || area.f === 'linha') && !area.muro && area.tok)) return null;
+  if (area.f === 'cubo' && area.b) return { x: (area.a.x + area.b.x) / 2, y: (area.a.y + area.b.y) / 2 };
+  return area.a;
+}
+/* quantos metros o ponto está de quem lança, se passar do alcance; 0 se está ao alcance ou não há limite */
+function areaPassaDoAlcance(area) {
+  if (!area || !(+area.alcance > 0)) return 0;
+  const quem = MAPA.toks.get(area.quem || area.tok) || null;
+  const ponto = pontoQuePrecisaAlcance(area);
+  if (!quem || !ponto) return 0;
+  const metros = metrosEntre(quem, { x: ponto.x, y: ponto.y, tam: 1 });
+  return metros > +area.alcance + 0.01 ? metros : 0;
+}
+const metrosEscritosNaMira = metros => String(Math.round(metros * 10) / 10).replace('.', ',') + ' m';
+
 function alvosDaArea(todos) {
   const area = MAPA.aoe;
   if (!area || !area.a) return [];
@@ -146,7 +164,8 @@ function areaCaixaHTML() {
   const area = MAPA.aoe;
   if (!area) return '';
   const alvos = alvosDaArea(),
-    tapados = areaTemOrigem(area) ? alvosDaArea(true).filter(t => !alvos.includes(t)) : [];
+    tapados = areaTemOrigem(area) ? alvosDaArea(true).filter(t => !alvos.includes(t)) : [],
+    longe = areaPassaDoAlcance(area);
   const dica =
     area.muro && area.f === 'linha'
       ? 'Toque onde a muralha começa e arraste até onde ela termina (até ' + area.m + ' m). Para mudar, é só tocar e arrastar de novo.'
@@ -162,7 +181,12 @@ function areaCaixaHTML() {
   return (
     `<div class="card aoecard">` +
     `<div class="row" style="gap:8px;align-items:center"><b style="flex:1">🎯 ${esc(area.nome || 'Área')}</b>` +
-    `<span class="chip">${esc(area.lab || '')}</span></div>\n <p class="mute" style="margin:6px 0;font-size:13px">${dica}` +
+    `<span class="chip">${esc(area.lab || '')}${+area.alcance > 0 ? ' · alcance ' + metrosEscritosNaMira(+area.alcance) : ''}</span></div>` +
+    (longe
+      ? `<p role="alert" style="margin:6px 0 0;font-size:14px;color:var(--acc)">⚠ Longe demais: o ponto está a ${metrosEscritosNaMira(longe)}` +
+        ` e o alcance é ${metrosEscritosNaMira(+area.alcance)}.</p>`
+      : '') +
+    `\n <p class="mute" style="margin:6px 0;font-size:13px">${dica}` +
     (area.sv
       ? ` Salvaguarda de ${NOME_DO_ATRIBUTO[area.sv]} CD ${area.cd}${area.dano ? ' · ' + esc(area.dano.expr) + (area.dano.tipo ? ' ' + esc(area.dano.tipo) : '') : ''}.`
       : '') +
@@ -182,7 +206,7 @@ function areaCaixaHTML() {
         (area.f === 'circ' ? '↔ Usar como muralha' : '◯ Usar como anel (' + area.anel * 2 + ' m)') +
         `</button>`
       : '') +
-    `<button class="btn sm pri" data-a="aoeok"${alvos.length || area.z || area.zmov ? '' : ' disabled'}>` +
+    `<button class="btn sm pri" data-a="aoeok"${(alvos.length || area.z || area.zmov) && !longe ? '' : ' disabled'}>` +
     (area.zmov
       ? '✔ Mover para cá'
       : area.z && (!alvos.length || !area.sv || area.z.semSv)
