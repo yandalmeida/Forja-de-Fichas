@@ -580,6 +580,5 @@ Enquanto a pessoa não escolhe a arma do pacto, os danos do bruxo valem em qualq
 - Feitiçaria Inata (28/12): o +1 na CD entra também no cartão do conjurador (`conjuradoresNaConta`, campo `inata`, base 10-nucleo/055), e o botão
   "Ataque mágico" rola com vantagem (`data-adv`). `cdDeMagiaDa` (características da classe) e o PDF exportado ficam sem o +1, porque a regra vale só
   para magias de feiticeiro. Teste: `testes/feiticaria_inata.py` (ficha e mesa) e um caso em `testes/calculos.py`.
-- Feitiçaria Inata dura 1 minuto: ao ligar em combate grava `ficha.inataAte = {cid, r}` (rodada + 10, `rodadaDoFimDaInata`, mod/ficha/201); a mesa chama
-  `confereFimDaInata` na "Sua vez" (mod/mesa/040) e desliga com aviso. Também acaba no fim do combate (`fimDeCombateNaFicha`, mod/ficha/195).
-  O cartão do conjurador diz em que rodada acaba.
+- Feitiçaria Inata dura 1 minuto: usa os relógios da ficha (`RELOGIOS_DE_CAMPOS.inataOn`, mod/ficha/218), que põem o efeito no token com
+  10 rodadas e desligam a ficha quando ele some; também acaba no fim do combate (`fimDeCombateNaFicha`, mod/ficha/195).

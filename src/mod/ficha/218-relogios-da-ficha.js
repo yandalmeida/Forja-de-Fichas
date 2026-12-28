@@ -30,12 +30,14 @@ const RELOGIOS_DAS_MARCAS = {
   unicornio: ['Espírito do Unicórnio', UM_MINUTO],
   bordao: ['Bordão Místico', UM_MINUTO],
   labia: ['Lábia', 600],
-  bestial: ['Transformação Bestial', UM_MINUTO]
+  bestial: ['Transformação Bestial', UM_MINUTO],
+  perspicaz: ['Combatente Perspicaz', UM_MINUTO] // ladino Inquisitivo de 2014 (40-ficha/203)
 };
 /* o que dura 1 minuto e guarda mais do que ligado ou desligado, num campo próprio da ficha (prestígio, mod/ficha/217) */
 const RELOGIOS_DE_CAMPOS = {
   armaMorfica: ficha => (ARMAS_MORFICAS[ficha.armaMorfica] || ['Arma Mórfica'])[0],
-  passaroDeFogo: () => 'Pássaro de Fogo'
+  passaroDeFogo: () => 'Pássaro de Fogo',
+  inataOn: () => 'Feitiçaria Inata' // feiticeiro 2024 (40-ficha/160 soma a CD; mod/ficha/901 liga)
 };
 const valorPara = (ficha, valor) => (typeof valor === 'function' ? valor(ficha) : valor);
 
@@ -79,6 +81,8 @@ function poeRelogio(token, relogio) {
 }
 /* desligado na ficha (botão, descanso, fim do combate): esquece na hora, para religar começar do zero, e depois tira o efeito do token */
 const relogiosDesligados = new Set();
+// nomes dos efeitos que cada relógio pôs no token: o de um campo (Arma Mórfica, Feitiçaria Inata) já não se calcula depois que o campo some
+const nomesDosRelogios = new Map();
 function anotaDesligados(ficha) {
   const ligados = new Set(relogiosLigados(ficha).map(relogio => relogio.id));
   Object.keys(ficha.relogios || {})
@@ -93,7 +97,11 @@ function tiraRelogiosDesligados(token, ficha, ligados) {
     relogiosDesligados.delete(id);
     if (ligados.some(relogio => relogio.id === id)) return;
     const daForma = (ficha.tfs || []).find(t => 'tf_' + t.id === id);
-    const nomes = RELOGIOS_DAS_MARCAS[id] ? [].concat(valorPara(ficha, RELOGIOS_DAS_MARCAS[id][0])) : daForma ? ['Forma: ' + daForma.n] : [];
+    const nomes = RELOGIOS_DAS_MARCAS[id]
+      ? [].concat(valorPara(ficha, RELOGIOS_DAS_MARCAS[id][0]))
+      : daForma
+        ? ['Forma: ' + daForma.n]
+        : nomesDosRelogios.get(id) || (RELOGIOS_DE_CAMPOS[id] ? [RELOGIOS_DE_CAMPOS[id](ficha)] : []);
     nomes.forEach(nome => encerraEfeito(token, nome));
   });
 }
@@ -106,6 +114,7 @@ function cuidaDosRelogios(token, ficha) {
   const ligados = relogiosLigados(ficha);
   const acabaram = [];
   ligados.forEach(relogio => {
+    nomesDosRelogios.set(relogio.id, relogio.nomes);
     if (noToken(relogio.nomes).length) {
       vistos[relogio.id] = token.id;
       relogiosPedidos.delete(relogio.id);

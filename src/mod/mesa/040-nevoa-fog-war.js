@@ -1640,7 +1640,6 @@ function iniciativaAnuncia() {
     setTimeout(() => {
       if (ehMinhaVez()) pedeSalvaguardaDeMorte();
     }, 900);
-  if (objeto && objeto.dados.u === usuarioLogado.id && window.confereFimDaInata) window.confereFimDaInata(iniciativa.dados); // mod/ficha/201
   if (objeto && objeto.dados.u === usuarioLogado.id && $('#mapa')) faixaSuaVez(iniciativa.dados.r || 1);
   else if (objeto && objeto.dados.u === usuarioLogado.id)
     mostraRolagem({

@@ -17,7 +17,8 @@ const EFEITOS_QUE_ACABAM_COM_O_COMBATE = [
   'gigante',
   'cancao',
   'bracos',
-  'perspicaz'
+  'perspicaz',
+  'soloprof' // Profanar o Solo: 1 minuto
 ];
 
 function fimDeCombateNaFicha(ficha) {
@@ -38,7 +39,6 @@ function fimDeCombateNaFicha(ficha) {
   // Feitiçaria Inata (1 minuto) também não passa do combate
   if (ficha.inataOn) {
     ficha.inataOn = false;
-    delete ficha.inataAte;
     mudou = true;
   }
   if (ashlaNaFicha(ficha, 0) | venenoSeca(ficha)) mudou = true; // SW5e (mod/ficha/224 e 225): duram 1 minuto

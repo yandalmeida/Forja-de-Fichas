@@ -868,3 +868,13 @@ function lancaDeMontariaColada(ficha, atacante, alvo, alcance) {
   if (!ficha || ficha.sis !== '2014' || !alvo || !alcance || alcance.t !== 'cac' || alcance.base !== 'Lança de montaria') return false;
   return metrosEntre(atacante, alvo) <= 1.51; // montado, conta do corpo da montaria (corpoDe)
 }
+
+/* Ataque Descuidado (bárbaro): quem ataca com ele ligado (a vantagem dele entrou neste ataque) fica de guarda aberta:
+   ataques contra ele têm vantagem até o começo do próximo turno dele (efeito com ac > 0, vantagemNoAtaque em 060) */
+function descuidadoAbreGuarda({ extra, src }) {
+  const { f: ficha } = (src && infoDoToken(src)) || {};
+  if (!ficha || ehCpr(ficha) || !extra.ataque || !extra.adv || !(ficha.dmgX || {}).descuid) return;
+  if (iniciativaLigada() && !ehAVezDoToken(src)) return; // fora do próprio turno (ataque de oportunidade) o Descuidado não vale
+  if (efeitosDoToken(src).some(efeito => efeito.n === 'Ataque Descuidado' && efeito.src === src.id)) return;
+  pedeCondicoes([src.id], [], 'Ataque Descuidado', { src: src.id, n: 1, q: 'ini', anc: 'src', ac: 1, nt: 'ataques contra você têm vantagem' });
+}

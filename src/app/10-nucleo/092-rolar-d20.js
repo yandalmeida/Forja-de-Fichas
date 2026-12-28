@@ -158,6 +158,7 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
     if (perto.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...perto])] });
   }
   efeitosDeQuemAtacou(src, alvos, false, acertos.length > 0, extra.semRevelar);
+  if (window.descuidadoAbreGuarda) window.descuidadoAbreGuarda({ extra, src }); // mod/mesa/080
   if (typeof anotaAtaqueDoGuerreiro === 'function') anotaAtaqueDoGuerreiro({ extra, src }, acertos); // 40-ficha/236
   if (window.ritmoNoAcerto) window.ritmoNoAcerto({ extra, src }, acertos); // mod/ficha/251
   if (window.ataqueDeQuemTemTraco) window.ataqueDeQuemTemTraco({ extra, src }, acertos); // mod/ficha/242

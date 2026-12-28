@@ -1,0 +1,1 @@
+Mesa: Ataque Descuidado deixa a guarda aberta (ataques contra o bárbaro com vantagem até o próximo turno); Feitiçaria Inata passa a usar o relógio da ficha (efeito no token com as rodadas); Combatente Perspicaz ganhou relógio; Arma Mórfica e Pássaro de Fogo saem do token ao desligar; Solo Profanado acaba com o combate.

@@ -89,23 +89,33 @@ with sync_playwright() as p:
     # desligar volta ao normal
     E(P,"idDaFichaAberta='fA';act.inata()");W(400)
     ok('desligada: volta a CD 15',E(P,LE)==[15,15,False,15],E(P,LE))
-    # dura 1 minuto: em combate, desliga no começo do turno dela 10 rodadas depois
-    E(G,"(()=>{const o=objetoDaIniciativa();gravaObjeto({...o,dados:{...o.dados,r:2}})})()");W(500)
-    E(P,"idDaFichaAberta='fA';act.inata()");W(400)
-    ok('ligada na rodada 2: acaba na rodada 12',E(P,"JSON.stringify(fichaAberta().inataAte&&fichaAberta().inataAte.r)")=='12',E(P,"JSON.stringify(fichaAberta().inataAte)"))
-    ok('o aviso de ligar diz quando acaba',E(P,"historicoDeRolagens.some(h=>/rodada 12/.test(h.d))"))
-    ok('na rodada 11 continua ligada',E(P,"confereFimDaInata({...objetoDaIniciativa().dados,r:11})")==False and E(P,"fichaAberta().inataOn")==True)
-    ok('na rodada 12 desliga sozinha',E(P,"confereFimDaInata({...objetoDaIniciativa().dados,r:12})")==True and E(P,"!fichaAberta().inataOn"))
-    # a mesa confere sozinha quando chega a vez dela
-    E(P,"idDaFichaAberta='fA';mudaFicha(f=>{f.res={}});act.inata()");W(300)
-    ok('ligada de novo',E(P,"!!fichaAberta().inataOn"))
-    E(P,"mudaFicha(f=>{f.inataAte={...f.inataAte,r:2}})");W(300)
-    E(G,"(()=>{const o=objetoDaIniciativa();gravaObjeto({...o,dados:{...o.dados,vez:'ie-tO'}})})()");W(700)
-    E(G,"(()=>{const o=objetoDaIniciativa();gravaObjeto({...o,dados:{...o.dados,vez:'ie-S-ana'}})})()")
-    for _ in range(15):
+    # dura 1 minuto: o relógio da ficha põe "Feitiçaria Inata" no token com 10 rodadas; quando o efeito some, a ficha desliga
+    ef=lambda:E(G,"JSON.stringify((efeitosDoToken(MAPA.toks.get('tA')).find(e=>e.n==='Feitiçaria Inata')||{}).rest??null)")
+    E(P,"idDaFichaAberta='fA';mudaFicha(f=>{f.res={};f.relogios={}});act.inata()")
+    for _ in range(30):
+        W(200)
+        if ef()!='null': break
+    ok('ligada: o token mostra "Feitiçaria Inata" com 10 rodadas',ef()=='10',[ef(),E(P,"JSON.stringify(minhaFicha().relogios)")])
+    ok('o aviso de ligar diz que desliga sozinha',E(P,"historicoDeRolagens.some(h=>/1 minuto \(10 rodadas\)/.test(h.d))"))
+    W(800);E(P,"salvaDadosDoToken(MAPA.toks.get('tA'),{efs:efeitosDoToken(MAPA.toks.get('tA')).filter(e=>e.n!=='Feitiçaria Inata')})")
+    for _ in range(30):
         W(200)
         if not E(P,"!!minhaFicha().inataOn"): break
-    ok('quando chega a vez dela na rodada certa, a mesa desliga',not E(P,"!!minhaFicha().inataOn"),E(P,"JSON.stringify([minhaFicha().inataOn,minhaFicha().inataAte,objetoDaIniciativa().dados])"))
+    ok('o minuto acabou (o efeito saiu do token): a ficha desliga sozinha',not E(P,"!!minhaFicha().inataOn"),E(P,"JSON.stringify([minhaFicha().inataOn,minhaFicha().relogios])"))
+    ok('e a CD volta a 15',E(P,LE)==[15,15,False,15],E(P,LE))
+    # desligar no botão tira o efeito do token
+    E(P,"idDaFichaAberta='fA';mudaFicha(f=>{f.res={}});act.inata()")
+    for _ in range(30):
+        W(200)
+        if ef()!='null': break
+    for _ in range(30):  # o aparelho dela anota que viu o efeito (ficha.relogios) e aí desliga
+        W(200)
+        if E(P,"!!(minhaFicha().relogios||{}).inataOn"): break
+    E(P,"idDaFichaAberta='fA';act.inata()")
+    for _ in range(30):
+        W(200)
+        if ef()=='null': break
+    ok('desligada no botão: o efeito sai do token',ef()=='null',ef())
     # e acaba com o combate
     E(P,"idDaFichaAberta='fA';mudaFicha(f=>{f.res={}});act.inata()");W(300)
     ok('ligada outra vez',E(P,"!!fichaAberta().inataOn"))

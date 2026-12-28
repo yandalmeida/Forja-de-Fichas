@@ -216,3 +216,7 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   o +5 vale contra os próximos ataques. `fx(y)` devolve o próprio y quando o ataque segue (janela do acerto recebe 1; a do dano, o dano).
   Teste: `testes/duelista_defensivo.py`.
 - Medalha da Tartaruga-Horizonte (+5 até o próximo turno): marca `dura` em `REACOES_AO_DANO` (40-ficha/232) faz aparecer em todo acerto, não só quando faz errar.
+- Ataque Descuidado (bárbaro): atacando com a vantagem dele, o token ganha o efeito "Ataque Descuidado" (ac 1 = ataques contra ele têm vantagem)
+  até o começo do próximo turno (`descuidadoAbreGuarda`, mod/mesa/080, chamada em 092). Fora do próprio turno não vale.
+- Relógios da ficha (mod/ficha/218): Combatente Perspicaz ganhou relógio; os relógios de campo (Arma Mórfica, Pássaro de Fogo, Feitiçaria Inata)
+  agora saem do token quando desligados no botão (`nomesDosRelogios`). Solo Profanado acaba com o combate.
