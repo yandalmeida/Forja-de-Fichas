@@ -1021,5 +1021,5 @@ function janelaDeEditar(tipo, i, g, pre) {
       `<button class="btn pri" data-a="edsalva">Salvar</button></div></div>`
   );
 }
-const capacidadeDeCarga = (f, c) => Math.max(0, c.at.for * 7.5 * (+(f.carga || {}).mult || 1) + (+(f.carga || {}).extra || 0));
+const capacidadeDeCarga = (f, c) => Math.max(0, c.at.for * 7.5 * cargaDoUrso(f) * (+(f.carga || {}).mult || 1) + (+(f.carga || {}).extra || 0));
 let cargaAberta = false;

@@ -575,6 +575,11 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
       if (!ids.length) continue;
       mot = nomeVisto(colado(ids[0])) + ' está colado no alvo';
     }
+    if (regra.favorito) {
+      ids = alvos.filter(id => window.ehInimigoFavorito(ficha, MAPA.toks.get(id)));
+      if (!ids.length) continue;
+      mot = 'inimigo favorito';
+    }
     if (regra.ferido) {
       ids = alvos.filter(id => {
         const i = infoDoToken(MAPA.toks.get(id) || {});
@@ -713,9 +718,11 @@ const situacaoSelecionado = m =>
     .join('');
 const SITUACAO_ERRO = { preciso: 1, golpeg: 1, golpecq: 1, mirafoc: 1 };
 function situacaoErro(ficha, w, src, alvo, falta, refaz, inspiracao, natural) {
-  const lista = situacaoLigada(src) ? [...ajudasNoErro(ficha, falta), ...caosNoErro(ficha, natural, falta)] : []; // caos: 40-ficha/242
+  const lista = situacaoLigada(src)
+    ? [...ajudasNoErro(ficha, falta), ...caosNoErro(ficha, natural, falta), ...window.matadorNoErro(ficha, src, alvo, falta)]
+    : []; // 40-ficha/242 e mod/ficha/244
   if (!lista.length && !inspiracao) return;
-  COMBATE.sitE = { refaz, L: lista, f: ficha.id };
+  COMBATE.sitE = { refaz, L: lista, f: ficha.id, src };
   const soUma = lista.length === 1 && modoDaOportunidade(ficha, lista[0].d.id) === 's';
   if (soUma) {
     const aviso = $('#toast');

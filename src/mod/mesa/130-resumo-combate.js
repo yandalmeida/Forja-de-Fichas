@@ -517,6 +517,7 @@ const respostasDaSalvaguarda = id => [...OBJETOS_DA_MESA.m.values()].filter(o =>
 /* tira da salvaguarda de uma magia quem está protegido por uma barreira (barreiraContraMagia) e avisa */
 function foraDasBarreiras(pedido, alvos) {
   alvos = foraDaVontade(pedido, alvos); // Vontade Indomável (mod/ficha/240)
+  alvos = foraDaProtecaoNatural(pedido, alvos); // mod/ficha/244
   const magia = MAGIAS_DND.porNome[String(pedido.nome || '').toLowerCase()];
   if (!magia) return alvos;
   const circulo = +pedido.nv || +magia.nv || 0;
@@ -626,6 +627,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
     tatuagemNaSalvaguarda(info.f, dados, vantagem); // mod/ficha/239
     juramentosNaSalvaguarda(token, dados, vantagem); // mod/ficha/240
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
+    if (pisaNasPlantas(info.f, dados.nome)) vv('Caminho da Floresta'); // mod/ficha/244
     if (mg && caiuNaEmboscada(dados)) vantagem.d.push('Emboscada Mágica'); // mod/ficha/243
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     // contra = texto sem acentos: condições, veneno ou magia

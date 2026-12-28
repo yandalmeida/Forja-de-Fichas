@@ -187,7 +187,7 @@ Object.assign(act, {
       sa = (ficha.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2],
       vantagem = comVantagem(tokenDaFichaAberta(), 'chk', sa, {
         ...desvantagemDaArmadura(contas, sa, k === 'furt' && contas.furtDes),
-        ...(contas.it.skv && contas.it.skv[k] ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
+        ...((contas.it.skv && contas.it.skv[k]) || andaNaSurdina(ficha, k) ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
       });
     rolaD20(NOME_DA_PERICIA[k], contas.sk[k], {
       daFicha: fichaAberta().id,
@@ -813,7 +813,7 @@ Object.assign(act, {
     rolaD20(B[0] + ' · ' + nome, +bo, {
       crit: 20,
       ...(SESSAO && tokenDaFichaAberta() ? { ataque: true, src: tokenDaFichaAberta().id, alc: { t: 'cac', n: 1.5 }, tipo } : {}),
-      after: m ? { label: 'Dano · ' + nome, expr: m[1], ...(tipo ? { partes: [[m[1], tipo]] } : {}) } : null
+      after: m ? { label: 'Dano · ' + nome, expr: m[1], ...(tipo ? { partes: [[m[1], tipo]] } : {}), ...(feraMagica(fichaAberta()) ? { fl: 'm' } : {}) } : null
     });
   },
   manpick(b) {

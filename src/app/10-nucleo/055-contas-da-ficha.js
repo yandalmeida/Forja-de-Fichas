@@ -200,6 +200,7 @@ function salvaguardasNaConta(conta, svP) {
     if (!v14) svP.car = 1;
   }
   if (nivel('monge') >= 14 && !sem('monge', /^(sobrevivente disciplinado|alma de diamante)/i)) ATRIBUTOS.forEach(a => (svP[a] = 1));
+  if (pedraFirme(conta.ficha)) svP.con = 1; // Pedra de Transmutação (40-ficha/244)
   const aura = nivel('paladino') >= 6 && !sem('paladino', /^aura de proteção/i) ? Math.max(1, m.car) : 0;
   const sv = {};
   ATRIBUTOS.forEach(a => (sv[a] = m[a] + (svP[a] ? pb : 0) + aura + it.sv + (a === 'con' ? formaFirme(conta.ficha, m) : 0))); // formaFirme: 40-ficha/243
@@ -224,7 +225,7 @@ function periciasNaConta(conta, jack) {
   if (glamour) auto.push('Glamour Sobrenatural: +' + glamour + ' nas perícias de Carisma');
   const daEspecie = new Set([...(especie.skHB || []), ...((tracosDe(ficha) || {}).skL || [])]);
   const dasInvocacoes = periciasDasInvocacoes(ficha, invocacoes);
-  const daSubclasse = k => typeof periciaDoArquetipo === 'function' && periciaDoArquetipo(ficha, k); // 40-ficha/230
+  const daSubclasse = k => typeof periciaDoArquetipo === 'function' && (periciaDoArquetipo(ficha, k) || periciaDasEras(ficha, k)); // 40-ficha/230 e 244
   const sk = {};
   PERICIAS.forEach(([k, , atributoPadrao]) => {
     const comum = (ficha.skA || {})[k] || (ehSw(ficha) && SW_PERICIAS[k] ? SW_PERICIAS[k][1] : atributoPadrao);

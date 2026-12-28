@@ -392,3 +392,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,1% (igual) depois do patrulheiro dos Novos Arquétipos.
 - 27/12: 91,1% (igual) depois dos traços de espécie.
 - 28/12: 91,1% (igual) depois das subclasses do Livro do Jogador de 2024.
+- 28/12: 91,1% (igual) depois das subclasses do Livro do Jogador de 2014.

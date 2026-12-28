@@ -73,8 +73,10 @@ function lamentoPode() {
 const escolhaDe = (f, grupo) => ((f && f.esc) || {})[grupo]?.[0] || '';
 
 /* bárbaro Totêmico de 2014 em fúria com este animal escolhido */
+/* o animal pode ter sido escolhido em "Espírito Totêmico" (totem) ou em "Espíritos Totêmicos" (totem14: urso3, aguia3...) */
 function totemEmFuria(f, animal) {
-  return !!(f && f.sis === '2014' && (f.dmgX || {}).furia && temSubclasse(f, 'barbaro', 'totemico', 3, 99) && escolhaDe(f, 'totem') === animal);
+  if (!f || f.sis !== '2014' || !(f.dmgX || {}).furia || !temSubclasse(f, 'barbaro', 'totemico', 3, 99)) return false;
+  return escolhaDe(f, 'totem') === animal || ((f.esc || {}).totem14 || []).includes(animal + '3');
 }
 
 /* Sintonia Totêmica (bárbaro Totêmico de 2014, 14º): o animal escolhido para o 14º nível em "Espíritos Totêmicos" (escolhas.js,

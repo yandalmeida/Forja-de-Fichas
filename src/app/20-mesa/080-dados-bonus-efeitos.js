@@ -70,9 +70,9 @@ function santuarioDeixaAtacar(src, go) {
   if (!SESSAO || !src || !iniciativaLigada() || !regraLigada('efx') || COMBATE.livre) return true;
   for (const id of MAPA.alvos) {
     const token = MAPA.toks.get(id),
-      protecao = token && efeitosDoToken(token).find(x => x.san);
+      protecao = token && (efeitosDoToken(token).find(x => x.san) || window.santuarioNatural(token, src)); // mod/ficha/244
     if (!protecao || id === src.id) continue;
-    const chave = src.id + '|' + id + '|' + situacaoTurno() + '|' + protecao.id;
+    const chave = src.id + '|' + id + '|' + (protecao.dia ? 'dia' : situacaoTurno()) + '|' + protecao.id; // Santuário Natural: imune por 24 horas
     if (santuarioJaTestado.has(chave)) continue;
     const cd = Math.max(1, +protecao.san || 13);
     const atributo = ATRIBUTOS.includes(protecao.sanA) ? protecao.sanA : 'sab';

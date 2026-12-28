@@ -209,7 +209,8 @@ Object.assign(act, {
     if (!x) return;
     COMBATE.sitE = null;
     fechaJanela();
-    gastaDanoExtra([{ res: x.d.gastaAtk }]);
+    if (x.d.gastaAtk) gastaDanoExtra([{ res: x.d.gastaAtk }]);
+    if (x.d.marca && E_.src) situacaoMarca(E_.src, x.d.id); // 1×/turno, sem recurso (Matador de Inimigos)
     let v = x.d.hit || 0;
     if (x.d.hitD) v += rolaExpressao(x.d.hitD).total;
     E_.refaz(v, x.d.n + ' ' + comSinal(v));

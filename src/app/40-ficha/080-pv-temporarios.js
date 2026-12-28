@@ -24,7 +24,7 @@ function temporarioFontes(ficha, contas) {
   const fontes = [],
     nb = (ficha.classes.find(x => x.c === 'bruxo') || {}).n || 0,
     v14 = ficha.sis === '2014';
-  if (+nb >= 3 && ficha.classes.some(x => x.c === 'bruxo' && /corruptor$/.test(x.sk || '')))
+  if (+nb >= (v14 ? 1 : 3) && ficha.classes.some(x => x.c === 'bruxo' && /corruptor$/.test(x.sk || '')))
     fontes.push({
       k: 'sombrio',
       n: 'Bênção do Sombrio',

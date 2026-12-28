@@ -16,10 +16,12 @@ const INIMIGOS_FAVORITOS = [
 const quantosInimigosFavoritos = ficha => {
   const nivel = nivelDePatrulheiro(ficha);
   const daClasse = ficha.sis === '2014' ? 1 + (nivel >= 6 ? 1 : 0) + (nivel >= 14 ? 1 : 0) : 0;
-  return daClasse + 1 + (nivel >= 10 ? 1 : 0);
+  return daClasse + (doPatrulheiro('flagelo', 3)(ficha) ? 1 + (nivel >= 10 ? 1 : 0) : 0);
 };
+/* o Flagelo, e qualquer patrulheiro de 2014 no 20º nível (Matador de Inimigos, 40-ficha/244) */
+const temInimigoFavorito = ficha => doPatrulheiro('flagelo', 3)(ficha) || (ficha.sis === '2014' && nivelNaClasse(ficha, 'patrulheiro') >= 20);
 function ehInimigoFavorito(ficha, alvo) {
-  if (!alvo || !doPatrulheiro('flagelo', 3)(ficha)) return false;
+  if (!alvo || !temInimigoFavorito(ficha)) return false;
   const imediata = efeitoNoTokenDaFicha(ficha, 'Inimizade Imediata');
   const tipos = [...(ficha.inimFav || []), ...(imediata ? [imediata.nt] : [])];
   const dele = String(tipoDaCriatura(alvo) || '').toLowerCase();
@@ -158,7 +160,7 @@ ACOES_DOS_LIVROS.push(
     n: 'Inimigos favoritos',
     dica: 'Escolha os tipos de criatura. Além do limite, sai o mais antigo; escolher de novo tira',
     rotulo: ficha => 'Inimigos favoritos: ' + ((ficha.inimFav || []).join(', ') || 'escolher'),
-    quando: doPatrulheiro('flagelo', 3)
+    quando: temInimigoFavorito
   },
   {
     id: 'estudainimigo',

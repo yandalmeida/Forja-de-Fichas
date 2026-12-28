@@ -539,3 +539,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Livro do Jogador 2024 (28/12)**, em `40-ficha/243` e `mod/ficha/243`: `tempoDaSubclasse` (magia que passa a ser ação bônus), `alcanceDaIlusao`, `maestriaTrocada`, `contaAsDefesas(titulo, alvo)` (mostra imunidades,
   resistências e vulnerabilidades), `devolveOPensamento`, `defesaDesligada` (defesa do texto que só vale com algo ligado), `guerreiroHeroico` (começo do turno no aparelho do dono), `segundosTurnos` (linha da iniciativa com
   `dados.seg` e id terminado em `-seg`, só na primeira rodada) e o recado `inimais` (o mestre soma na iniciativa dos outros).
+- **Livro do Jogador 2014 (28/12)**, em `40-ficha/244` e `mod/ficha/244`: `santuarioNatural` (santuário sem efeito no token, com `dia`: não testa de novo), `foraDaProtecaoNatural` (tira alvos de uma salvaguarda),
+  `matadorNoErro` (ajuda no erro sem recurso: `marca` em vez de `gastaAtk`), `OPORTUNIDADES_DE_DANO.x.favorito` e `temInimigoFavorito` (vale também para o patrulheiro 20 de 2014).

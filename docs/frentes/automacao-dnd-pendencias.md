@@ -68,31 +68,8 @@ Classes de fãs e de prestígio:
 Conjuração Potente aprimorada). Ficam por conta de quem joga: devolver a Inspiração de Bardo se a Perícia Inigualável falhar num teste, conferir se está mesmo no
 escuro (Visão Umbral), devolver o espaço quando Contramágica ou Dissipar Magia não impedir a magia (Quebra-Feitiços) e o minuto da fada sem concentração.
 
-**Livro do Jogador 2014**
-
-- Bárbaro, Caminho do Guerreiro Totêmico: Aspecto da Besta (6º)
-- Bardo, Colégio do Conhecimento: Palavras de Interrupção (3º), Perícia Inigualável (14º)
-- Bruxo, A Arquifada: Defesas Sedutoras (10º)
-- Bruxo, O Corruptor: Bênção do Obscuro (1º), Sorte do Próprio Obscuro (6º), Resistência Demoníaca (10º)
-- Bruxo, O Grande Antigo: Escudo de Pensamentos (10º)
-- Clérigo, Domínio do Conhecimento: Canalizar: Conhecimento das Eras (2º), Canalizar: Ler Pensamentos (6º), Visões do Passado (17º)
-- Clérigo, Domínio da Natureza: Senhor da Natureza (17º)
-- Clérigo, Domínio da Guerra: Canalizar: Ataque Dirigido (2º)
-- Druida, Círculo da Terra: Caminho da Floresta (6º), Proteção Natural (10º), Santuário Natural (14º)
-- Druida, Círculo da Lua: Ataque Primitivo (6º)
-- Feiticeiro, Magia Selvagem: Bombardeio de Magia (18º)
-- Guerreiro, Mestre de Batalha: Conheça Seu Inimigo (7º)
-- Guerreiro, Cavaleiro Arcano: Vínculo com Arma (3º)
-- Ladino, Ladrão: Mãos Rápidas (3º), Furtividade Suprema (9º), Reflexos de Ladrão (17º)
-- Ladino, Trapaceiro Arcano: Mãos Mágicas Malabaristas (3º), Emboscada Mágica (9º), Ladrão de Magia (17º)
-- Mago, Escola de Adivinhação: O Terceiro Olho (10º)
-- Mago, Escola de Encantamento: Alterar Memórias (14º)
-- Mago, Escola de Ilusão: Ilusões Maleáveis (6º)
-- Mago, Escola de Transmutação: Alquimia Menor (2º), Pedra de Transmutação (6º)
-- Monge, Caminho da Sombra: Artes Sombrias (3º)
-- Paladino, Juramento dos Anciões: Aura de Proteção Natural (7º)
-- Paladino, Juramento de Vingança: Alma de Vingança (15º)
-- Patrulheiro, Mestre das Feras: Companheiro do Patrulheiro (3º), Treinamento Excepcional (7º)
+**Livro do Jogador 2014** ✅ (28/12), em `40-ficha/244` e `mod/ficha/244`. Ficam como texto, por serem só narrativa: Visões do Passado, Ilusões Maleáveis, Alquimia Menor e os
+aspectos de Águia e Lobo. Caminho da Floresta dá a vantagem contra plantas; o terreno difícil do site vem sempre de magia, então o deslocamento não muda.
 
 **Caldeirão de Tasha**
 
@@ -359,6 +336,6 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
 1. ~~Seção 1~~ ✅
 2. Antecedentes (falta o equipamento dos de 2014).
 3. ~~Raças~~ ✅
-4. Subclasses do Livro do Jogador: ~~2024~~ ✅ e 2014.
+4. ~~Subclasses do Livro do Jogador, 2024 e 2014~~ ✅
 5. Tasha e Xanathar; depois os outros oficiais.
 6. Classes e subclasses de fãs (~~Novos Arquétipos~~ ✅).
