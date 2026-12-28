@@ -523,6 +523,7 @@ Object.assign(act, {
       descansoDosOficiais(ficha); // 40-ficha/215
       descansoDoPrestigio(ficha); // mod/ficha/217
       descansoDosTracos(ficha); // mod/ficha/242
+      descansoDeTasha(ficha); // mod/ficha/245
       descansoDoJogador(ficha); // mod/ficha/243
       limpaMagiasDePergaminho(ficha); // mod/ficha/220
       pressagioRola(ficha); // Presságio (40-ficha/192)

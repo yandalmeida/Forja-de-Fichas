@@ -68,6 +68,8 @@ GOLPES_ASTUTOS.push({
 const temReflexosDeLadrao = daBase('ladino', 'ladrao', 17, 17);
 
 /* ---- botões ---- */
+/* o do Livro do Jogador, não o Cavaleiro (Cavalier) do Xanathar, que tem a mesma chave */
+const cavaleiroArcano3 = ficha => /^(phb_)?cavaleiro$/.test(chaveComLivro(ficha, 'guerreiro')) && nivelNaClasse(ficha, 'guerreiro') >= 3;
 const rotuloComEscolha = (nome, chave) => ficha => nome + ': ' + (ficha[chave] || 'escolher');
 const NOMES_DA_TROCA = { empurrao: 'Empurrão', enfraquecer: 'Enfraquecer', lentidao: 'Lentidão' };
 ACOES_DOS_LIVROS.push(
@@ -164,13 +166,13 @@ ACOES_DOS_LIVROS.push(
     n: 'Vincular arma',
     dica: 'Ritual de 1 hora: vincula ou desvincula uma arma, até duas',
     rotulo: ficha => 'Armas vinculadas: ' + ((ficha.armasVinc || []).join(', ') || 'nenhuma'),
-    quando: daBase('guerreiro', 'cavaleiro', 3, 3)
+    quando: cavaleiroArcano3
   },
   {
     id: 'chamaarma',
     n: 'Chamar a arma',
     dica: 'Ação bônus: a arma vinculada volta para a sua mão',
-    quando: ficha => daBase('guerreiro', 'cavaleiro', 3, 3)(ficha) && (ficha.armasVinc || []).length > 0
+    quando: ficha => cavaleiroArcano3(ficha) && (ficha.armasVinc || []).length > 0
   },
   {
     id: 'golpetele',

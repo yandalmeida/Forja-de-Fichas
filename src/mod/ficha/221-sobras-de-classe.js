@@ -349,10 +349,9 @@ function servosMortosVivos(ficha) {
 
 /* Raízes Golpeadoras (Árvore do Mundo 10º): +3 m com armas Pesadas ou Versáteis, só no seu turno */
 function alcanceDoGolpe(ficha, arma) {
-  const alcance = alcanceDaSintonia(
+  const alcance = alcanceDoGigante(
     ficha,
-    arma,
-    alcanceDosTracos(ficha, alcanceDoPatrulheiro(ficha, arma, alcanceDoGuerreiro(ficha, arma, alcanceDaArma(arma))))
+    alcanceDaSintonia(ficha, arma, alcanceDosTracos(ficha, alcanceDoPatrulheiro(ficha, arma, alcanceDoGuerreiro(ficha, arma, alcanceDaArma(arma)))))
   ); // 236, 241 a 243
   if (alcance.t === 'cac' && golpesDeLonge(ficha)) return { t: 'dist', r: [9, 9], base: alcance.base }; // 40-ficha/240
   if (alcance.t !== 'cac' || !ehMinhaVez() || !temHabilidade(ficha, 'Raízes Golpeadoras')) return alcance;

@@ -511,6 +511,7 @@ Object.assign(act, {
     const O = { label: U.l + ' + Inspiração de Bardo', total: U.t + rolagem.total, det: esc('Era ' + U.t + '; somou ' + rolagem.total + ' (' + e.bi + ').') };
     mostraRolagem({ ...O, mudo: true });
     publicaNaMesa(O);
+    window.ofereceODadoDeVolta(token, e); // mod/ficha/245
   },
   defuso(b) {
     mudaFicha(ficha => {

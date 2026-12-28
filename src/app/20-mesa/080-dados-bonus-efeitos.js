@@ -320,7 +320,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
         recurso = recursos.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
       if (recurso && recurso.max - (+(ficha.res || {})[recurso.id] || 0) < 1) return;
       vis.add(x.n);
-      O.push({ n: x.n, d: d + (recurso ? ' · gasta 1 uso' : ''), fx, res: recurso && recurso.id, ...(ac ? { ac: 1 } : {}) });
+      O.push({ n: x.n, d: d + (recurso ? ' · gasta 1 uso' : ''), fx, res: recurso && recurso.id, ...(ac ? { ac: 1 } : {}), ...depoisDaReacaoDoTexto(x.n) }); // 40-ficha/245
     };
   reacaoDeCaracteristica(ficha, contas, dano, ataque, ev, busca, ele, ca, opcoes, add);
   if (token) {

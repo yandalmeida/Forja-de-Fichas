@@ -41,6 +41,7 @@ const vantagemDaEspecie = (ficha, V) => {
   const t = tracosDe(ficha);
   if (t && t.mo) V.v.push(especieDe(ficha).n);
   if (temTalento(ficha, ['duravel'])) V.v.push('Durável');
+  if (temAmuleto(ficha)) V.v.push('Lembranças dos Mortos'); // 40-ficha/245
   return V;
 };
 async function morteRola() {

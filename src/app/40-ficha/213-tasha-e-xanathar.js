@@ -259,7 +259,7 @@ ACOES_DOS_LIVROS.push(
     id: 'investferoz',
     n: 'Investida Feroz',
     dica: '1×/turno, ao acertar depois de andar 3 m em linha reta: FOR ou cai',
-    quando: deSuplemento('guerreiro', 'cavaleiro', 15)
+    quando: doXanathar('guerreiro', 'cavaleiro', 15) // o Cavaleiro Arcano tem a mesma chave
   },
   {
     id: 'ajudatatica',

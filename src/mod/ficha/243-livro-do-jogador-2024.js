@@ -57,6 +57,7 @@ function tempoDaSubclasse(ficha, magia, tipo) {
   const rapida =
     (nome === 'mao magica' && daBase('ladino', 'trapaceiro', NUNCA, 3)(ficha)) ||
     (nome === 'ilusao menor' && daBase('mago', 'ilusionista', NUNCA, 3)(ficha)) ||
+    leiServe(ficha, magia) || // Encarnação da Lei (245)
     (nome === 'dissipar magia' && daBase('mago', 'abjurador', NUNCA, 10)(ficha));
   return rapida && !(eu && economiaLigada(eu) && economiaDe(eu).bo) ? 'bo' : tipo;
 }

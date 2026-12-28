@@ -366,6 +366,7 @@ function vantagemDosLivrosNaSalvaguarda(token, atributo, condicoes) {
   if (condicoes.includes('amedrontado') && ficha && ficha.magiaInterior === 'ardor' && comTraco('Magia Interior')(ficha)) return 'Ardor'; // 242
   if (vantagemDoGuardiao(ficha, atributo, condicoes)) return vantagemDoGuardiao(ficha, atributo, condicoes); // 241
   if (fogeDaPrisao(ficha, condicoes)) return 'Fuga Sobrenatural'; // 237
+  if (atributo === 'con' && ficha && !ehCpr(ficha) && temAmuleto(ficha)) return 'Lembranças dos Mortos'; // 245
   if (atributo !== 'sab') return '';
   const exaltado = [...MAPA.toks.values()].some(
     t => (t.id === token.id || !opostos(t, token)) && metrosEntre(t, token) <= 9.1 && efeitosDoToken(t).some(e => e.n === CAMPEAO_EXALTADO)

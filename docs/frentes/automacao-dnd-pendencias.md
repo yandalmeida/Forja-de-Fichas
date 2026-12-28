@@ -71,26 +71,8 @@ escuro (Visão Umbral), devolver o espaço quando Contramágica ou Dissipar Magi
 **Livro do Jogador 2014** ✅ (28/12), em `40-ficha/244` e `mod/ficha/244`. Ficam como texto, por serem só narrativa: Visões do Passado, Ilusões Maleáveis, Alquimia Menor e os
 aspectos de Águia e Lobo. Caminho da Floresta dá a vantagem contra plantas; o terreno difícil do site vem sempre de magia, então o deslocamento não muda.
 
-**Caldeirão de Tasha**
-
-- Bardo, Colégio da Criação: Performance da Criação (3º), Crescendo Criativo (14º)
-- Bardo, Colégio da Eloquência: Inspiração Infalível (6º), Discurso Universal (6º)
-- Bruxo, Patrono Gênio: Recipiente do Gênio (3º), Santuário Compartilhado (10º), Desejo Limitado (14º)
-- Bruxo, Patrono Insondável: Alma Oceânica (6º), Mergulho Insondável (14º)
-- Clérigo, Domínio da Ordem: Encarnação da Lei (6º)
-- Clérigo, Domínio da Paz: Vínculo Expansivo (17º)
-- Druida, Círculo do Fogo Selvagem: Invocar Espírito do Fogo Selvagem (3º)
-- Druida, Círculo das Estrelas: Mapa Estelar (2º), Forma Estelar (2º), Cheio de Estrelas (14º)
-- Feiticeiro, Mente Aberrante: Magias Psiônicas (1º), Fala Telepática (1º)
-- Feiticeiro, Alma Mecânica: Cavalgada Mecânica (18º)
-- Guerreiro, Cavaleiro Rúnico: Grande Estatura (10º), Gigante Rúnico (18º)
-- Guerreiro, Guerreiro Psiônico: Mestre Telecinético (18º)
-- Ladino, Fantasma: Lembranças dos Mortos (9º)
-- Mago, Ordem dos Escribas: Pena Mágica (3º), Grimório Desperto (3º), Mestre Escriba (10º)
-- Patrulheiro, Guardião do Enxame: Enxame Poderoso (11º), Dispersão do Enxame (15º)
-- Patrulheiro, Andarilho Feérico: Golpes Terríveis (3º), Dádivas Feéricas (3º), Reforços Feéricos (11º)
-- Artífice, Armeiro: Modelo de Armadura (3º), Armadura Aperfeiçoada (15º)
-- Artífice, Ferreiro de Batalha: Defensor Aprimorado (15º)
+**Caldeirão de Tasha** ✅ (28/12), em `40-ficha/245` e `mod/ficha/245`. Ficam como texto, por serem só narrativa: Performance da Criação, Crescendo Criativo, Discurso Universal, Recipiente do Gênio,
+Santuário Compartilhado, Mergulho Insondável, Dádivas Feéricas e Pena Mágica. O retorno do Desejo Limitado (1d4 descansos longos) é marcado à mão.
 
 **Guia de Xanathar**
 

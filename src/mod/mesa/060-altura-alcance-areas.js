@@ -673,6 +673,8 @@ function efeitoMonta(token, conds, de, molde) {
     'uds', // sai depois da próxima salvaguarda (gastaNaSalvaguarda)
     'tkn', // atributos com desvantagem nos testes
     'hxq', // dano extra de qualquer ataque que acerte
+    'hxu', // e só no próximo acerto
+    'bif', // Inspiração Infalível (mod/ficha/245)
     'scura',
     'bi',
     'gm',
@@ -736,7 +738,8 @@ function efeitoDanoMuda(pendente) {
   const extraDeTodos = efeitosDoToken(MAPA.toks.get(pendente.alvos[0])).find(e => e.hxq); // Roda do Infortúnio: qualquer atacante
   if (extraDeTodos && pendente.alvos.length === 1) {
     const [primeira] = partes();
-    partes().push([extraDeTodos.hxq, primeira[1]]);
+    partes().push([extraDeTodos.hxq, extraDeTodos.hxt || primeira[1]]);
+    if (extraDeTodos.hxu) setTimeout(() => tiraEfeito(pendente.alvos[0], [extraDeTodos.id]), 0); // só no próximo acerto (Lançador de Raios)
     nome.push(extraDeTodos.n + ' +' + extraDeTodos.hxq);
   }
   armaDosJuramentos(pendente, token, partes); // mod/ficha/240

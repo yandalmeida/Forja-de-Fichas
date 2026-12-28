@@ -801,6 +801,7 @@ Object.assign(act, {
       pedeCondicoes([al[0].id], [], recurso.n, {
         src: token.id,
         bi: recurso.info,
+        ...marcaDaInspiracao(ficha), // mod/ficha/245
         ...(duracaoDoEfeito(ficha.sis === '2014' ? '10 minutos' : '1 hora') || {})
       });
       avisaNaMesa('✨ ' + infoDoToken(al[0]).nome + ' recebeu ' + recurso.n + ' (' + recurso.info + ').');

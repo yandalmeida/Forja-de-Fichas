@@ -393,3 +393,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,1% (igual) depois dos traços de espécie.
 - 28/12: 91,1% (igual) depois das subclasses do Livro do Jogador de 2024.
 - 28/12: 91,1% (igual) depois das subclasses do Livro do Jogador de 2014.
+- 28/12: 91,1% depois de o que faltava do Caldeirão de Tasha.

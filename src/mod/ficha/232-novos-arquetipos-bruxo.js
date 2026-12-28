@@ -63,7 +63,7 @@ function magiaConvertida(magia, doLivro) {
     return doLivro;
   }
   if (conversao.soAtaque && (doLivro.kind !== 'ATQ' || !tipos.some(tipo => ENERGIAS_DO_TITA.includes(tipo)))) return doLivro;
-  if (conversao.soTruque && +doLivro.nv > 0) return doLivro;
+  if ((conversao.soTruque && +doLivro.nv > 0) || (conversao.comEspaco && !(+doLivro.nv > 0))) return doLivro;
   conversao.magia = magia.nome;
   return { ...doLivro, tipo: conversao.tipo || doLivro.tipo, dadoExtra: outroRaio || !conversao.extra ? '' : '+' + conversao.extra };
 }
