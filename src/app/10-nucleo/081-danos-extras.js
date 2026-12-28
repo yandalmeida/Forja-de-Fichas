@@ -54,6 +54,7 @@ function danosDoBarbaro({ ficha, v14 }, add) {
       n: 'Ataque Descuidado',
       e: '',
       adv: true,
+      soNoTurno: 1, // 10-nucleo/080
       w: W => W.forca,
       q: 'no seu turno · vantagem nos ataques com Força; ataques contra você têm vantagem até o seu próximo turno'
     });

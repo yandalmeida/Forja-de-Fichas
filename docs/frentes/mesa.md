@@ -229,3 +229,7 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - Guardado em `PERFIL.atalhos` (vai com a conta, sem mudança no banco). Só o que difere do padrão é gravado.
 - Não vale digitando, com janela ou reação aberta, com Ctrl/Alt, fora da aba Mapa nem na TV. Dá para desligar as teclas.
 - A Régua não acendia a bolinha do grupo ao ligar: `act.mpregua` agora redesenha a barra. Teste: `testes/mesa_atalhos.py`.
+- Ataque Descuidado só no próprio turno (28/12): marca `soNoTurno` no dano extra (10-nucleo/081); `extrasDoAtaque` (10-nucleo/080) o deixa de fora
+  quando há combate e não é a vez do token (ataque de oportunidade, reação).
+- Reação escrita à mão com "+N na CA" (`reacaoDeCaracteristica`, 20-mesa/080): se o texto diz "até o começo do seu próximo turno", aparece em todo
+  acerto e deixa o bônus num efeito no token (5º argumento `fica` do `add`); sem isso, só quando faz errar, como antes.

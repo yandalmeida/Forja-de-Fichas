@@ -145,6 +145,28 @@ with sync_playwright() as p:
     ok('com o arco (DES), o Descuidado não vale e a guarda segue fechada','Ataque Descuidado' not in vant(),vant())
     E(P,"fechaJanela();gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0});marcaAlvos(['tO']);COMBATE.conf=true;act.atk({dataset:{v:'0'}});COMBATE.conf=false");W(1500)
     ok('com o machado (FOR) descuidado: ataques contra ele têm vantagem','Ataque Descuidado' in vant(),[vant(),E(G,"JSON.stringify(efeitosDoToken(MAPA.toks.get('tA')))")])
+    # o Descuidado só vale no próprio turno: fora dele (ataque de oportunidade) não dá vantagem
+    adv=lambda:E(P,"(()=>{const f=minhaFicha();const c=calcula(f);return extrasDoAtaque(f,c,f.armas[0],contaDoAtaque(f,f.armas[0],c)).adv})()")
+    ok('no turno do bárbaro, o machado leva a vantagem do Descuidado',adv()==True)
+    vez('tO')
+    ok('fora do turno dele (oportunidade), sem a vantagem do Descuidado',adv()==False)
+    # característica escrita à mão: "+N na CA" com "até o começo do seu próximo turno" fica no token e aparece em todo acerto
+    def feat(t):
+        vira("f.dmgX={};f.feats=[{n:'Guarda Firme',t:'"+t+"'}]")
+    opc=lambda q:json.loads(E(G,"JSON.stringify(reacaoFicha(fichaDoMembro('ana').f,fichaDoMembro('ana').c,MAPA.toks.get('tA'),9,'concussão',%s,'Tentáculo','tO').filter(o=>o.n==='Guarda Firme').map(o=>[o.d,typeof o.fx==='function'?o.fx(9):null,!!o.paga]))"%json.dumps(q)))
+    feat('Reação: +2 na CA até o começo do seu próximo turno.')
+    for _ in range(30):
+        W(200)
+        if E(G,"(fichaDoMembro('ana').f.feats||[]).length"): break
+    ca=E(G,"fichaDoMembro('ana').c.ca")
+    alto=opc({'t':ca+5,'n':15,'ca':ca,'c':True,'s':'tO'});baixo=opc({'t':ca+1,'n':6,'ca':ca,'c':True,'s':'tO'})
+    ok('texto com "até o começo do seu próximo turno": acerto alto oferece, avisa e mantém o dano',len(alto)==1 and 'ainda acerta' in alto[0][0] and alto[0][1]['v']==9 and alto[0][2],alto)
+    ok('e no acerto baixo faz errar e deixa o bônus',len(baixo)==1 and baixo[0][1]==0 and baixo[0][2],baixo)
+    feat('Reação: +2 na CA contra um ataque.')
+    for _ in range(30):
+        W(200)
+        if 'contra um ataque' in E(G,"JSON.stringify(fichaDoMembro('ana').f.feats||[])"): break
+    ok('sem dizer que dura: só quando faz errar, como antes',opc({'t':ca+5,'n':15,'ca':ca,'c':True,'s':'tO'})==[] and len(opc({'t':ca+1,'n':6,'ca':ca,'c':True,'s':'tO'}))==1)
     # Combatente Perspicaz (ladino Inquisitivo, 1 minuto): agora tem relógio, como a Fúria
     rel=E(P,"JSON.stringify(relogiosLigados({dmgX:{perspicaz:true}}).map(r=>[r.id,r.nomes[0],r.rodadas]))")
     ok('Combatente Perspicaz tem relógio de 1 minuto',rel=='[["perspicaz","Combatente Perspicaz",10]]',rel)

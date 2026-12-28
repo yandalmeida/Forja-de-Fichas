@@ -916,6 +916,8 @@ function extrasDoAtaque(ficha, contas, w, ataque) {
     // Voto de Inimizade: com alvo no mapa, a vantagem é só contra o jurado (vantagemNoAtaque, mod/mesa/239)
     if (dano.id === 'votoini' && SESSAO && MAPA.toks && MAPA.alvos.size && regraLigada('van') && tokenDaFichaAberta()) return;
     if (sit_ && OPORTUNIDADES_DE_DANO[dano.id] && !dano.slot) return;
+    // soNoTurno (Ataque Descuidado): em combate, fora do seu turno (ataque de oportunidade, reação) não vale
+    if (dano.soNoTurno && SESSAO && iniciativaLigada() && tokenDaFichaAberta() && !ehAVezDoToken(tokenDaFichaAberta())) return;
     if (dano.w && !dano.w(arma)) return;
     let expressao = dano.e;
     const et = tiposDe(dano.tp || dano.q)[0] || '';

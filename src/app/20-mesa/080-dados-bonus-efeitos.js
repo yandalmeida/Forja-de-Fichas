@@ -276,8 +276,15 @@ function reacaoDeCaracteristica(ficha, contas, dano, ataque, ev, busca, ele, ca,
       add(opcao, 'resistência: ' + Math.floor(dano / 2), y => Math.floor(y / 2));
       return;
     }
-    if ((achado = texto.match(/rea[çc][ãa]o:? \+(\d+) na CA/i)) && ev(+achado[1])) {
-      add(opcao, `CA ${ca + +achado[1]} contra ${ataque.t}: o ataque erra`, () => 0, 1);
+    if ((achado = texto.match(/rea[çc][ãa]o:? \+(\d+) na CA/i)) && ataque) {
+      const bonus = +achado[1],
+        erra = ev(bonus),
+        // "até o começo do seu próximo turno": o bônus fica, então vale oferecer mesmo quando este ataque ainda acerta
+        dura = /at[ée] o (come[çc]o|in[íi]cio) do (seu )?pr[óo]ximo turno/i.test(texto);
+      const ainda = `CA ${ca + bonus} até o seu próximo turno; este ataque (${ataque.t}) ainda acerta`;
+      if (erra)
+        add(opcao, `CA ${ca + bonus} contra ${ataque.t}: o ataque erra` + (dura ? ' (e fica até o seu próximo turno)' : ''), () => 0, 1, dura && { ca: bonus });
+      else if (dura) add(opcao, ainda, y => ({ v: y, tx: ainda }), 1, { ca: bonus });
       return;
     }
     if ((/faz um ataque errar/i.test(texto) || /^Eu Ilusório$/i.test(opcao.n)) && ataque) {
@@ -340,13 +347,22 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
   const opcoes = opcoesDeFeitico(ficha),
     recursos = recursosDaFicha(ficha, contas),
     vis = new Set(),
-    add = (x, d, fx, ac) => {
+    // fica: o bônus que a reação deixa no token até o começo do seu próximo turno (ex.: { ca: 2 })
+    add = (x, d, fx, ac, fica) => {
       if (vis.has(x.n)) return;
       const fe = edicaoDaCaracteristica(ficha, x.k),
         recurso = recursos.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
       if (recurso && recurso.max - (+(ficha.res || {})[recurso.id] || 0) < 1) return;
       vis.add(x.n);
-      O.push({ n: x.n, d: d + (recurso ? ' · gasta 1 uso' : ''), fx, res: recurso && recurso.id, ...(ac ? { ac: 1 } : {}), ...depoisDaReacaoDoTexto(x.n) }); // 40-ficha/245
+      O.push({
+        n: x.n,
+        d: d + (recurso ? ' · gasta 1 uso' : ''),
+        fx,
+        res: recurso && recurso.id,
+        ...(ac ? { ac: 1 } : {}),
+        ...(fica && token ? { paga: () => pedeCondicoes([token.id], [], x.n, { src: token.id, n: 1, q: 'ini', anc: 'src', ...fica }) } : {}),
+        ...depoisDaReacaoDoTexto(x.n) // 40-ficha/245
+      });
     };
   reacaoDeCaracteristica(ficha, contas, dano, ataque, ev, busca, ele, ca, opcoes, add);
   if (token) {
