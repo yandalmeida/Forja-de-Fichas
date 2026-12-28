@@ -110,7 +110,7 @@ function espalhaEsporos({ eu, contas, ficha }) {
   [...OBJETOS_DA_MESA.m.values()]
     .filter(({ dados = {} }) => dados.z && dados.z.n === 'Esporos Espalhados' && dados.z.src === eu.id)
     .forEach(o => apagaObjetos(o.id)); // usar de novo encerra o cubo antigo
-  poeZonaDoBotao('Esporos Espalhados', { f: 'cubo', m: 3, livre: 1, lab: 'Cubo de 3 m' }, eu, {
+  poeZonaDoBotao('Esporos Espalhados', { f: 'cubo', m: 3, livre: 1, lab: 'Cubo de 3 m, a até 9 m', alcance: 9, quem: eu.id }, eu, {
     w: ['ent', 'ini'],
     sv: 'con',
     cd: cdDaClasse(contas, 'sab'),

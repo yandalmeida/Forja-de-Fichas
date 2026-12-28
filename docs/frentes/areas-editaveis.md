@@ -46,3 +46,6 @@ Pedido do dono (27/12/2026, conta 1): editar na ficha a área dos efeitos de mag
 - Habilidade que vale só para parte dos atingidos: `area.escolhe(token, eu)`; depois da mira, `perguntaQuemConta` mostra a lista com os que
   contam já ligados (`act.miraquem`, `act.miraconta`). Abjurar o Extraplanar (aberrações, celestiais, corruptores, elementais, fadas),
   Encantar Feras e Plantas e Presença Feérica (cubo de 3 m; você não conta). `deUmDosTipos` pré-escolhe pelo tipo da criatura.
+- Dente do Dragão: pilar de 1,5 m de raio a até 18 m (o livro não diz a largura). Alcance pela mira geral (`area.alcance`) também na
+  Presença Feérica (3 m), nos Esporos Espalhados (9 m), na Chuva Ácida (45 m) e nas canções do bardo com alcance; as duas últimas tinham
+  a própria conta em `paga`, trocada pela da mira (aviso na hora e "Confirmar" desligado).

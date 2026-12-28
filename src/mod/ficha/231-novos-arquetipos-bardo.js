@@ -232,11 +232,9 @@ const tocaCancao = (id, eco, maximo) => situacao => {
   if (!cancao.area)
     return comecaATocar(() => cancao.toca(situacao, { nivel, dado: rolaInspiracao(situacao, cancao.n), cd: cdDoBardo(situacao), alvo, dadoEm }));
   comecaArea({
-    ...{ ...cancao.area, nome: cancao.n, src: eu.id, mg: 1, inst: true, z: null },
+    ...{ ...cancao.area, nome: cancao.n, src: eu.id, quem: eu.id, alcance: cancao.alcance || 0, mg: 1, inst: true, z: null },
     ...{ cond: null, ef: null, dano: null, ...cancao.naArea({ nivel, dado: 0, cd: cdDoBardo(situacao), eu }) },
     paga(area, continua) {
-      if (cancao.alcance && metrosEntre(eu, { ...area.a, tam: 1 }) > cancao.alcance + 0.1)
-        return avisaNaMesa('🎯 Longe demais: o centro fica a até ' + cancao.alcance + ' m de você.');
       comecaATocar(() => {
         const dado = rolaInspiracao(situacao, cancao.n);
         Object.assign(area, cancao.naArea({ nivel, dado, cd: cdDoBardo(situacao), eu }));

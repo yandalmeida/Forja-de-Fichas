@@ -20,9 +20,11 @@ function chamaAChuvaAcida(situacao) {
   const dano = { expr: '3d8', tipo: 'ácido', metade: true, mg: 1 };
   comecaArea({
     ...{ f: 'circ', m: 9, lab: 'Nuvem de 9 m de raio, a até 45 m', nome, sv: 'des', cd, dano, cond: null, ef: null, mg: 1, inst: false },
+    // o centro a até 45 m: a mira avisa e não deixa confirmar mais longe (areaPassaDoAlcance, mod/mesa/100)
+    quem: eu.id,
+    alcance: 45,
     z: { n: nome, src: eu.id, tr: [{ w: ['fim'], sv: 'des', cd, dano }], rest: 10, q: 'ini', anc: eu.id, mov: 1, conc: 1, mag: nome },
     paga(area, continua) {
-      if (metrosEntre(eu, { ...area.a, tam: 1 }) > 45.1) return avisaNaMesa('🎯 Longe demais: o centro fica a até 45 m de você.');
       mudaFicha(ficha => {
         ficha.conc = nome;
         ficha.concNv = 0;

@@ -443,6 +443,8 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'ac',
     mesa: true,
     impede: precisaMarcar(18, 'marque (🎯) quem está no pilar, a até 18 m.'),
+    // o livro não diz a largura do pilar: 1,5 m de raio (dá para mudar no 🎯 da ficha)
+    area: { f: 'circ', m: 1.5, lab: 'Pilar de 1,5 m de raio, a até 18 m', alcance: 18 },
     faz: situacao => testeMarcial(situacao, marcadosNoAlcance(situacao.eu, 18), { at: 'des', nome: 'Dente do Dragão', cond: ['caido'] })
   },
   dragaopedra: {

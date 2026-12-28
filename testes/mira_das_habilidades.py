@@ -96,6 +96,8 @@ with sync_playwright() as p:
     ok('Abjurar o Extraplanar, Encantar Feras e Plantas e Presença Feérica abrem a mira com a lista',all(E(P,"!!((PASSOS_DOS_LIVROS['%s']||{}).area||{}).escolhe"%k) for k in ['abjuraextra','encantabicho','presfeerica']))
     ok('no Abjurar, quem não é extraplanar vem desmarcado',E(P,"PASSOS_DOS_LIVROS.abjuraextra.area.escolhe(MAPA.toks.get('tU'),MAPA.toks.get('tA'))")==False)
     ok('na Presença Feérica, você mesmo não conta',E(P,"PASSOS_DOS_LIVROS.presfeerica.area.escolhe(MAPA.toks.get('tA'),MAPA.toks.get('tA'))")==False)
+    ok('Dente do Dragão: pilar de 1,5 m a até 18 m',E(P,"JSON.stringify([PASSOS_DOS_LIVROS.dentedragao.area.m,PASSOS_DOS_LIVROS.dentedragao.area.alcance])")=='[1.5,18]')
+    ok('Presença Feérica: o cubo fica colado em você (até 3 m)',E(P,"PASSOS_DOS_LIVROS.presfeerica.area.alcance")==3)
     # ações de área dos monstros que não são magia: o ponto tem alcance
     AC="(()=>{const m=SRDMON.find(x=>x.nome==='%s');const a=[...(m.ac||[]),...(m.bo||[]),...(m.le||[])].find(y=>y.n.startsWith('%s'));return JSON.stringify(areaDaAcao(a))})()"
     for nome,acao,alc in [('Dragão Branco Adulto','Explosão Congelante',36),('Macaco Gigante','Arremesso de Pedregulho',27),('Boca Balbuciante','Cuspe Cegante',9),('Dragão Verde Ancião','Miasma Nocivo',27)]:
