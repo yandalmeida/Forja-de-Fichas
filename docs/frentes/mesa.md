@@ -215,3 +215,4 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   Escudo Arcano (jogador e monstro) também aparece num acerto que ele não desfaz (até 20 natural), avisando "este ataque ainda acerta":
   o +5 vale contra os próximos ataques. `fx(y)` devolve o próprio y quando o ataque segue (janela do acerto recebe 1; a do dano, o dano).
   Teste: `testes/duelista_defensivo.py`.
+- Medalha da Tartaruga-Horizonte (+5 até o próximo turno): marca `dura` em `REACOES_AO_DANO` (40-ficha/232) faz aparecer em todo acerto, não só quando faz errar.

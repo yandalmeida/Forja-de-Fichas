@@ -174,7 +174,7 @@ const REACOES_AO_DANO = [
   // itens
   { n: 'Bordão do Acrobata', tem: comArmaDoLivro('dm_bordao_acrobata'), vale: s => !!s.ataque && s.ataque.c === false, ca: () => 5 },
   { n: 'Escudo do Cavaleiro', tem: comItem('dm_escudo_cavaleiro'), ca: () => 5 },
-  { n: 'Medalha da Tartaruga', uso: 'Medalha da Tartaruga', tem: comItem('cn_tartaruga'), ca: () => 5, apos: 'medalhaDaTartaruga' },
+  { n: 'Medalha da Tartaruga', uso: 'Medalha da Tartaruga', tem: comItem('cn_tartaruga'), ca: () => 5, dura: 1, apos: 'medalhaDaTartaruga' },
   {
     n: 'Marca Sombria',
     uso: 'Marca Sombria',
@@ -242,20 +242,23 @@ const REACOES_AO_DANO = [
   }
 ];
 
-/* +bonus na CA vira o acerto em erro? O 20 natural sempre acerta */
+/* +bonus na CA vira o acerto em erro? O 20 natural sempre acerta.
+   dura: o bônus fica até o seu próximo turno (o apos põe o efeito); então aparece em todo acerto, porque protege dos próximos ataques */
 const erraComCa = ({ ataque, contas }, bonus) => !!ataque && ataque.n !== 20 && ataque.t < (ataque.ca ?? contas.ca) + bonus;
 function opcaoDaReacao(regra, situacao) {
   const { ficha, contas } = situacao;
   if (!regra.tem(ficha) || (regra.vale && !regra.vale(situacao))) return null;
   const bonus = regra.ca && regra.ca(situacao);
-  if (bonus && !erraComCa(situacao, bonus)) return null;
+  const erra = bonus && erraComCa(situacao, bonus);
+  if (bonus && !erra && !(regra.dura && situacao.ataque)) return null;
   const uso = regra.uso && usoDaReacao(ficha, contas, regra.uso);
   if (regra.uso && !(uso && uso.sobra > 0)) return null;
-  const texto = bonus ? `+${bonus} na CA contra ${situacao.ataque.t}: o ataque erra` : regra.d(situacao);
+  const ainda = `+${bonus} na CA até o seu próximo turno; este ataque (${bonus && situacao.ataque.t}) ainda acerta`;
+  const texto = !bonus ? regra.d(situacao) : erra ? `+${bonus} na CA contra ${situacao.ataque.t}: o ataque erra` : ainda;
   return {
     n: regra.n,
     d: texto + (uso ? ` · gasta 1 uso (${uso.sobra})` : ''),
-    fx: bonus ? () => 0 : regra.fx(situacao),
+    fx: !bonus ? regra.fx(situacao) : erra ? () => 0 : y => ({ v: y, tx: ainda }),
     ...(uso ? { res: uso.id } : {}),
     ...(bonus || regra.erra ? { ac: 1 } : {}),
     ...(regra.paga ? { paga: regra.paga } : {}),

@@ -1,4 +1,4 @@
-"""Duelista Defensivo (talento): a reação aparece quando um monstro acerta corpo a corpo e a proficiência faria errar. Uso: python testes/duelista_defensivo.py"""
+"""Defesas que duram além do ataque: Duelista Defensivo, Escudo Arcano e Defesa contra Ataques Múltiplos do caçador, contra um Aboleth que ataca duas vezes. Uso: python testes/duelista_defensivo.py"""
 import os,sys,json,time
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
@@ -116,6 +116,26 @@ with sync_playwright() as p:
     RE="{n:'Magia Protetora',atk:'',t:'O mago lança Escudo Arcano em resposta ao gatilho.'}"
     m=json.loads(E(G,"JSON.stringify((()=>{const t=MAPA.toks.get('tO');t.dados.mon.re=["+RE+"];const L=q=>reacaoMonstro(t,9,q).filter(o=>o.n==='Escudo Arcano');const a=L({t:30,n:20,ca:17})[0],b=L({t:18,n:9,ca:17})[0];return [!!a,a&&a.fx(9).v,a&&a.fx(9).ca,b&&b.fx(9).v]})())"))
     ok('Escudo Arcano do monstro: acerto alto (até 20 natural) ainda oferece o +5 e mantém o dano',m==[True,9,5,0],m)
+    # Defesa contra Ataques Múltiplos (patrulheiro Caçador 7º): depois do primeiro acerto, protege dos outros ataques do mesmo monstro no turno
+    def vira(js):
+        E(P,"mudaFicha(f=>{"+js+"})")
+        for _ in range(40):
+            W(200)
+            if E(G,"JSON.stringify(fichaDoMembro('ana').f.esc||{})")==E(P,"JSON.stringify(minhaFicha().esc||{})") and E(G,"fichaDoMembro('ana').f.sis")==E(P,"minhaFicha().sis"): break
+    vira("f.tl=[];f.classes=[{c:'patrulheiro',n:7,sk:'cacador'}];f.sis='2024';f.esc={cacador24:['colossos','multi']}")
+    zera();vez('tO');ca=E(G,"fichaDoMembro('ana').c.ca");ataca(ca+5);W(1200)
+    for g in(G,P):E(g,"REACOES_PEDIDAS.ped.forEach(s=>s.fim(null));fechaJanela()")
+    dsv=E(G,"JSON.stringify(vantagemNoAtaque(MAPA.toks.get('tO'),MAPA.toks.get('tA')).d)")
+    ok('2024: depois do acerto, o Aboleth tem desvantagem nos outros ataques contra o caçador','Defesa contra Ataques Múltiplos' in dsv,[dsv,E(G,"JSON.stringify(efeitosDoToken(MAPA.toks.get('tO')))")])
+    ok('2024: contra outro alvo, sem desvantagem','Defesa contra Ataques Múltiplos' not in E(G,"JSON.stringify(vantagemNoAtaque(MAPA.toks.get('tO'),MAPA.toks.get('tG')).d)"))
+    vira("f.sis='2014';f.esc={cacador14:['colossos','multi']}")
+    zera();vez('tO');ca=E(G,"fichaDoMembro('ana').c.ca");ataca(ca+5);W(1200)
+    for g in(G,P):E(g,"REACOES_PEDIDAS.ped.forEach(s=>s.fim(null));fechaJanela()")
+    pen=E(G,"JSON.stringify(vantagemNoAtaque(MAPA.toks.get('tO'),MAPA.toks.get('tA')).db)")
+    ok('2014: depois do acerto, os outros ataques dele contra o caçador têm −4 (o mesmo que +4 na CA)','-4' in pen and 'Defesa contra Ataques Múltiplos' in pen,pen)
+    vira("f.esc={cacador14:['colossos']}")
+    zera();vez('tO');ataca(ca+5);W(1200)
+    ok('sem a escolha, nada muda','Defesa contra' not in E(G,"JSON.stringify(vantagemNoAtaque(MAPA.toks.get('tO'),MAPA.toks.get('tA')))"))
     ok('sem erros de pagina',not errs,errs)
     b.close()
 print('%d ok, %d falhas'%tuple(F))

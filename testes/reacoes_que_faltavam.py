@@ -101,7 +101,7 @@ with sync_playwright() as p:
         ('Bordão do Acrobata', arma('dm_bordao_acrobata'), {'c': False}, {'c': True}),
         ('Marca Sombria', item('m_tc_tat_sombra'), {}, None),
         ('Escudo da Runa Uven', item('m_mm_escudo_uven'), {}, {'ataque': False}),
-        ('Medalha da Tartaruga', item('m_cn_tartaruga'), {}, {'t': 30}),
+        ('Medalha da Tartaruga', item('m_cn_tartaruga'), {}, {'ataque': False}),  # o +5 dura até o próximo turno: vale até em acerto alto
         ('Lingote da Runa Skold', item('m_sk_lingote_skold'), {}, {'m': -1}),
         ('Crânios Tagarelas', item('m_au_cajado_cranios_tagarela'), {}, {'m': -1}),
         ('Arquivo da Astromancia', item('m_tc_arquivo_astros'), {}, {'t': 22}),
@@ -121,6 +121,10 @@ with sync_playwright() as p:
         ok(nome + ': está na lista de reações da ficha', E(P, "reacaoLista(minhaFicha(),calcula(minhaFicha())).some(([n,falta])=>n===%s&&!falta)" % json.dumps(nome)))
     for nome, ajuste, uso in [(c[0], c[1], c[0]) for c in CASOS if c[0] in ('Desvanecer', 'Resistência Reativa', 'Desviar do Hadozee', 'Marca Sombria', 'Medalha da Tartaruga')] + [('Escudo da Runa Uven', item('m_mm_escudo_uven'), 'Runa Uven')]:
         poe(ajuste + ";const u=usoDaReacao(f,calcula(f),'%s');f.res[u.id]=99" % uso); ok(nome + ': sem uso, não aparece', nome not in ao_dano('fogo') and nome not in ao_dano(), ao_dano())
+    # Medalha da Tartaruga num acerto alto: aparece avisando que este ataque acerta, e não apaga o dano (o +5 fica para os próximos)
+    poe(item('m_cn_tartaruga'))
+    alto = json.loads(E(P, "(()=>{const f=minhaFicha(),o=reacaoFicha(f,calcula(f),MAPA.toks.get('tA'),8,'cortante',%s,'Garra','tO').find(o=>o.n==='Medalha da Tartaruga');return JSON.stringify(o?[o.d,o.fx(8)]:null)})()" % json.dumps({**ATAQUE, 't': 30})))
+    ok('Medalha da Tartaruga: acerto alto ainda oferece e mantém o dano', alto and 'ainda acerta' in alto[0] and alto[1]['v'] == 8, alto)
     poe(arma('gr_cajado_cego')); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{alt:3})"); W(); voando = ao_dano(); E(G, "salvaDadosDoToken(MAPA.toks.get('tO'),{alt:undefined})"); W()
     ok('Cajado Ofusca-Céu: só contra quem está voando', 'Cajado Ofusca-Céu' in voando and 'Cajado Ofusca-Céu' not in ao_dano(), voando)
 

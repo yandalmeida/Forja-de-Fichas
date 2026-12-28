@@ -1,0 +1,1 @@
+Mesa: a Medalha da Tartaruga aparece também em acerto alto (o +5 vale até o próximo turno) e a Defesa contra Ataques Múltiplos do patrulheiro Caçador passou a funcionar no combate (2014: −4 nos ataques seguintes; 2024: desvantagem).
