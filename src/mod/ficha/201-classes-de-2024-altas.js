@@ -167,7 +167,11 @@ function alvoMarcadoUnico(nome) {
   }
   return { eu, alvo: alvos[0] };
 }
-const cdDeMagiaDa = (contas, classe) => ((contas.casters || []).find(c => c.c === classe) || {}).dc || 8 + contas.pb;
+/* CD da classe para características (não magias): sem o +1 da Feitiçaria Inata, que vale só para magias de feiticeiro */
+const cdDeMagiaDa = (contas, classe) => {
+  const conjurador = (contas.casters || []).find(c => c.c === classe);
+  return conjurador ? conjurador.dc - (conjurador.inata || 0) : 8 + contas.pb;
+};
 
 /* Véu da Natureza (patrulheiro 14º, 2024): ação bônus, invisível até o fim do seu próximo turno */
 function veuDaNatureza() {

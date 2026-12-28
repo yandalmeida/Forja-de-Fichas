@@ -506,12 +506,15 @@ function conjuradoresNaConta(conta) {
     if (!tipo || sem(classe.c, /^(conjuração|conjurador|magia de pacto|pacto espiritual)$/i)) return;
     const atributo = (ficha.castAttr && ficha.castAttr[classe.c]) || conjuracao.atributo;
     const doItem = it.cl[classe.c] || {};
+    // Feitiçaria Inata ligada (feiticeiro, 2024): +1 na CD das magias de feiticeiro; a vantagem no ataque fica no botão
+    const inata = ficha.inataOn && ficha.sis !== '2014' && classe.c === 'feiticeiro' ? 1 : 0;
     casters.push({
       c: classe.c,
       padrao: CLASSES[classe.c].ca || atributo,
       n: CLASSES[classe.c].n + (tipo === 'third' ? ' (' + REGRAS_DND.subDe(classe).n + ')' : ''),
       a: atributo,
-      dc: 8 + pb + modificadores[atributo] + it.cd + (doItem.cd || 0),
+      dc: 8 + pb + modificadores[atributo] + it.cd + (doItem.cd || 0) + inata,
+      inata,
       atk: pb + modificadores[atributo] + it.atkMag + (doItem.atkMag || 0),
       third: tipo === 'third',
       lv: nivel

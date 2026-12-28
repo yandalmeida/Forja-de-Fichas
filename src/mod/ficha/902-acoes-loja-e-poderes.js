@@ -607,7 +607,15 @@ Object.assign(act, {
   spatk(botao) {
     const v = () => act.spatk(botao);
     if (SESSAO && tokenDaFichaAberta() && (!podeAgir(v) || !confirmaAtaque(null, tokenDaFichaAberta(), v))) return;
-    rolaD20('Ataque mágico · ' + botao.dataset.l, +botao.dataset.v, { ataque: true, cbOk: true, eco: 'ac', fxMag: true, src: (tokenDaFichaAberta() || {}).id });
+    const inata = botao.dataset.adv ? { adv: true, vtxt: 'Feitiçaria Inata' } : {}; // 40-ficha/020
+    rolaD20('Ataque mágico · ' + botao.dataset.l, +botao.dataset.v, {
+      ataque: true,
+      cbOk: true,
+      eco: 'ac',
+      fxMag: true,
+      src: (tokenDaFichaAberta() || {}).id,
+      ...inata
+    });
   },
   glu(b, e) {
     if (e && e.target.closest('.lermais')) return;

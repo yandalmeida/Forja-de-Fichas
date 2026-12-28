@@ -113,7 +113,7 @@ export function fichaPdfValores(f, c) {
   if (cs) {
     V['Spellcasting Class 2'] = cs.n;
     V['SpellcastingAbility 2'] = SIGLA_ATRIBUTO[cs.a] || '';
-    V['SpellSaveDC  2'] = String(cs.dc);
+    V['SpellSaveDC  2'] = String(cs.dc - (cs.inata || 0)); // a ficha impressa fica sem a Feitiçaria Inata
     V['SpellAtkBonus 2'] = comSinal(cs.atk);
   }
   // espaços de magia: SlotsTotal 19 é o 1º círculo ... SlotsTotal 27 é o 9º

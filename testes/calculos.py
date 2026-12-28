@@ -167,6 +167,10 @@ with sync_playwright() as p:
     ok('SW5e: meio-humano escolhe +2 e +1',g.evaluate("()=>window.__ev(`JSON.stringify(bonusRaca({sis:'2014',mundo:'sw5e',especie:'half_human',re:['for','car']}))`)")=='{"for":2,"car":1}' or None)
     ok('SW5e: Berserker sem armadura = 10 + DES + CON',C(sw({'classes':[cl('sw_berserker',1)],'attr':at14}))['ca']==10+2+3)
     ok('SW5e: Monge sem armadura = 10 + DES + o maior de SAB e CAR',C(sw({'classes':[cl('sw_monge',1)],'attr':at14}))['ca']==10+2+4)
+    # Feitiçaria Inata (feiticeiro 2024): +1 na CD do cartão de conjurador enquanto ligada; em 2014 não existe
+    cdf=lambda o:g.evaluate('o=>window.__F(o).casters.map(x=>x.dc)',o)
+    fe={'classes':[cl('feiticeiro',5)],'attr':{'for':8,'des':14,'con':14,'int':10,'sab':10,'car':18}}
+    ok('Feitiçaria Inata: CD 15 vira 16 só enquanto ligada (e não em 2014)',[cdf(fe),cdf({**fe,'inataOn':True}),cdf({**fe,'inataOn':True,'sis':'2014'})]==[[15],[16],[15]],[cdf(fe),cdf({**fe,'inataOn':True}),cdf({**fe,'inataOn':True,'sis':'2014'})])
     ok('nenhum erro na página',not erros,erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); raise SystemExit(1 if F[1] else 0)
