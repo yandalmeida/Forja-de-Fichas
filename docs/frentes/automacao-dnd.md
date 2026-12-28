@@ -545,3 +545,4 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   `conjuraODesejo` (conjura qualquer magia, com tag para sair depois), `leiPronta` e os campos de efeito `bif` (dado que volta) e `hxu` (`hxq` só no próximo acerto).
 - **Xanathar (28/12)**, em `40-ficha/246` e `mod/ficha/246`: `atributoDaArmaEscolhida`, `dadoDoKensei` e `treinoDaArmaEscolhida` (armas escolhidas pela subclasse), `ficaComDesvantagem` (a próxima rolagem sem desvantagem), `invocadorPoderoso`, `andouPouco`,
   `voltaDoPassoEtereo` e `ligaNoCampo(campo, valor)`.
+- **Outros livros oficiais mais antigos (28/12)**, em `40-ficha/247` e `mod/ficha/247` (botões, fase da lua, eco duplo, alcance e tamanho do Gigante). `tiposIgnoradosNoTexto` (20-mesa/120) lê frase por frase o que ignora resistência.

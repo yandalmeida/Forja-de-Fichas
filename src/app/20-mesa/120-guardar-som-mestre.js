@@ -89,6 +89,27 @@ const textoDoTipoDeDano = tipo => {
     .filter(Boolean)
     .join(' + ');
 };
+/* o que cada frase de uma característica ou item diz que ignora: o tipo pode vir depois ("ignora resistência a frio") ou antes ("o dano necrótico
+   das suas magias ignora resistência"). Sem tipo nenhum, são todos ('*') */
+const SO_AS_VEZES = /\bacao\b|\breacao\b|\bpontos?\b|\bpsi\b|\bgast|\brequer|\bsopro\b|\bprimeiro\b|\besse dano\b|\bum tipo de dano\b|^com −|^gelo:/;
+const DE_OUTRA_CRIATURA = /\bdano \S+ (dele|dela|do companheiro)\b/;
+function tiposIgnoradosNoTexto(texto, { w: arma } = {}) {
+  const tipos = [];
+  tiraAcentos(texto || '')
+    .split(/[.;](?:\s|$)/)
+    .forEach(frase => {
+      const achado = frase.match(/ignora[mr]? (?:a |as )?resistencias?(?: a(?:o|os)? (?:dano )?([^,:(]+))?/);
+      if (!achado || SO_AS_VEZES.test(frase) || DE_OUTRA_CRIATURA.test(frase)) return;
+      if (/\barmas de fogo\b/.test(frase) && !(arma && usaArmaDeFogo(armaBase(arma)))) return;
+      if (arma && /\bmagias\b/.test(frase) && !/\b(ataques|armas?)\b/.test(frase)) return; // só das magias
+      const [, depois] = achado;
+      if (depois) return tipos.push(...(/^de arma\b/.test(depois) ? DANOS_FISICOS : tiposDe(depois)));
+      const antes = frase.slice(0, achado.index).match(/(?:\bdano|\d*d\d+) (?:de )?(?!d[aeo]s? )(\S.*)/);
+      const doTipo = /^venenos\b/.test(frase) ? ['veneno'] : antes ? tiposDe(antes[1]) : [];
+      tipos.push(...(doTipo.length ? doTipo : ['*']));
+    });
+  return tipos;
+}
 /* depois de "!" vão os tipos que ignoram resistência ("*" = todos); "^fogo" = 1 no dado de fogo vale 2 */
 const comIgnoradosNoTipo = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
 const ELEMENTOS_DO_ADEPTO = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
@@ -96,15 +117,7 @@ const ELEMENTOS_DO_ADEPTO = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'
 function defesasIgnoradas(ficha, origem = {}) {
   if (!ficha) return '';
   const ignoradas = new Set(),
-    le = tx => {
-      const s = tiraAcentos(tx || '');
-      if (/\bacao\b|\breacao\b|\bpontos?\b|\bpsi\b|\bgast|\brequer|\bsopro\b|\bprimeiro\b/.test(s)) return;
-      const m = s.match(/ignora[mr]? (?:a |as )?resistencias?(?: a(?:o|os)? (?:dano )?([^.;:(]+))?/);
-      if (!m) return;
-      const T = m[1] ? tiposDe(m[1]) : [];
-      if (T.length) T.forEach(n => ignoradas.add(n));
-      else if (!m[1]) ignoradas.add('*');
-    };
+    le = tx => tiposIgnoradosNoTexto(tx, origem).forEach(tipo => ignoradas.add(tipo));
   if (origem.mag && ignoraPorAdepto(ficha))
     (ficha.ignE || []).slice(0, ignoraPorAdepto(ficha)).forEach(n => {
       ignoradas.add(n);

@@ -313,6 +313,7 @@ function aoLigarDanoDosLivros(id) {
   // Guerreiro Urso (Novos Arquétipos, 14º)
   if (id === 'furia' && ligados.furia && ehDoLivro(ficha, 'barbaro', 'na_urso', 14))
     recebeDoLivro({ eu }, 2 * nivelNaClasse(ficha, 'barbaro'), 'Vigor do Urso', true);
+  if (id === 'furia') tamanhoDaFuria(ficha, ligados.furia); // Devastação do Gigante (247)
   if (id !== 'furia' || !eu) return;
   if (!ligados.furia) {
     const acabam = efeitosDoToken(eu).filter(e => e.n === RETALIACAO_ESPINHOSA || e.n === FORMA_DE_URSO);

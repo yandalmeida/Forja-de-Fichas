@@ -519,6 +519,7 @@ Object.assign(act, {
       swDescanso(ficha, 'longo');
       descansoDoHomebrew1(ficha); // 40-ficha/209
       descansoLongoDaBase(ficha); // 40-ficha/212
+      descansoDosOutrosOficiais(ficha); // mod/ficha/247
       descansoDoHomebrew2(ficha); // 40-ficha/210
       descansoDeSuplementos(ficha); // 40-ficha/213
       descansoDosOficiais(ficha); // 40-ficha/215

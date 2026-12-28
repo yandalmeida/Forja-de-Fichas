@@ -77,46 +77,23 @@ Santuário Compartilhado, Mergulho Insondável, Dádivas Feéricas e Pena Mágic
 **Guia de Xanathar** ✅ (28/12), em `40-ficha/246` e `mod/ficha/246`. Ficam como texto, por serem só narrativa: Caminhante dos Sonhos, Magia Divina (a escolha das magias), Guia da Tempestade, Alma do Enganador e
 Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa sozinho.
 
-**Costa da Espada**
+**Costa da Espada** ✅ (28/12), em `40-ficha/247` e `mod/ficha/247`. Ficam como texto: Natureza Imortal (só narrativa), Suspensão Arcana (a conta de magia passa de mão em mão), Condutor Pré-Histórico (a magia parte de outro token), ficar Enorme no Colosso Demiúrgico e o arremesso da Devastação do Gigante, a desvantagem no escuro da Lua Nova.
 
-- Bruxo, Patrono Imortal: Entre os Mortos (3º), Natureza Imortal (10º)
-- Clérigo, Domínio Arcano: Quebrar Magia (6º)
-- Guerreiro, Cavaleiro Dragão Púrpura: Diplomata Real (7º)
+**Guia do Mestre 2014** ✅ (como o de cima).
 
-**Guia do Mestre 2014**
+**Guia de Wildemount** ✅ (como o de cima).
 
-- Clérigo, Domínio da Morte: Destruição Inescapável (6º)
+**Ravenloft** ✅ (como o de cima).
 
-**Guia de Wildemount**
+**Tesouro dos Dragões de Fizban** ✅ (como o de cima).
 
-- Guerreiro, Cavaleiro do Eco: Avatar do Eco (7º), Legião de Um (18º)
-- Mago, Magia de Cronurgia: Suspensão Arcana (10º)
+**Glória dos Gigantes** ✅ (como o de cima).
 
-**Ravenloft**
+**Dragonlance** ✅ (como o de cima).
 
-- Bruxo, Patrono Morto-Vivo: Tocado pelo Túmulo (6º), Projeção Espiritual (14º)
+**Plane Shift: Amonkhet** ✅ (como o de cima).
 
-**Tesouro dos Dragões de Fizban**
-
-- Patrulheiro, Guardião Dracônico: Laço de Presa e Escama (7º), Vínculo Aperfeiçoado (15º)
-
-**Glória dos Gigantes**
-
-- Bárbaro, Caminho do Gigante: Devastação do Gigante (3º), Colosso Demiúrgico (14º)
-
-**Dragonlance**
-
-- Feiticeiro, Feitiçaria Lunar: Dádivas Lunares (6º), Crescer e Minguar (6º), Fortalecimento Lunar (14º)
-
-**Plane Shift: Amonkhet**
-
-- Clérigo, Domínio da Solidariedade: Ação Solidária (3º)
-- Clérigo, Domínio da Força: Canalizar: Bênção de Rhonas (6º)
-
-**Unearthed Arcana**
-
-- Clérigo, Domínio do Destino: Visões do Futuro (17º)
-- Druida, Círculo Primevo: Condutor Pré-Histórico (6º), Flagelo dos Antigos (14º)
+**Unearthed Arcana** ✅ (como o de cima).
 
 **Heróis de Faerûn**
 

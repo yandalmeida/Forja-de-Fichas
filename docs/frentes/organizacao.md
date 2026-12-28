@@ -395,3 +395,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,1% (igual) depois das subclasses do Livro do Jogador de 2014.
 - 28/12: 91,1% depois de o que faltava do Caldeirão de Tasha.
 - 28/12: 91,1% depois de o que faltava do Guia de Xanathar.
+- 28/12: 91,1% depois de outros livros oficiais antigos.

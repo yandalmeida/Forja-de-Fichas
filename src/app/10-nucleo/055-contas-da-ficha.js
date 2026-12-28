@@ -230,7 +230,7 @@ function periciasNaConta(conta, jack) {
   PERICIAS.forEach(([k, , atributoPadrao]) => {
     const comum = (ficha.skA || {})[k] || (ehSw(ficha) && SW_PERICIAS[k] ? SW_PERICIAS[k][1] : atributoPadrao);
     const atributo = usaForcaNaFuria(ficha, k, modificadores, comum) ? 'for' : comum; // Conhecimento Primitivo (40-ficha/243)
-    const treino = Math.max(ficha.skills[k] || 0, ft.todas || dasInvocacoes.has(k) || daEspecie.has(k) || daSubclasse(k) ? 1 : 0);
+    const treino = Math.max(ficha.skills[k] || 0, ft.todas || dasInvocacoes.has(k) || daEspecie.has(k) || daSubclasse(k) ? 1 : 0, treinoDaSubclasse(ficha, k));
     sk[k] = modificadores[atributo] + (treino ? treino * pb : jack) + it.chk + (it.sk[k] || 0) + (atributo === 'car' ? glamour : 0);
     const extra = (ficha.skX || {})[k];
     if (extra && (extra.a || +extra.b)) {

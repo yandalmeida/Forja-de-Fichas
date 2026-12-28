@@ -67,6 +67,7 @@ function recuperacoesNaIniciativa(ficha) {
     notas.push('Implacável: 1 dado de superioridade');
   }
   recuperaDisparoOuEspirito(ficha, notas); // Arqueiro Arcano e Samurai (213)
+  recuperaSeAcabou(ficha, notas); // Legião de Um (247)
   return notas;
 }
 

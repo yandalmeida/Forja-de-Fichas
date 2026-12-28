@@ -9,6 +9,7 @@ const usaArmaduraPesada = ficha => (ARMADURAS[ficha.armadura] || [])[2] === 'p';
 function defesaPelaSituacao(ficha, nome, defesa) {
   if (nome === 'Cheio de Estrelas') return !!ficha.estrela;
   if (nome === 'Santo da Forja e Fogo' && defesa.tp === 'res') return usaArmaduraPesada(ficha);
+  if (nome === 'Fortalecimento Lunar') return ficha.faseLua === 'crescente'; // Feitiçaria Lunar (40-ficha/247)
   return undefined;
 }
 /* Gigante Rúnico (Cavaleiro Rúnico, 18º): Enorme com o Poder Gigante, + 1,5 m corpo a corpo (alcanceDoGolpe, mod/ficha/221) */
