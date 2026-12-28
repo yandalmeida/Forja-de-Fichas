@@ -96,7 +96,7 @@ with sync_playwright() as p:
       return [f.itens[0].max,f.itens[0].cg,antes,flor.pw.map(p=>p.n),f.itens.map(i=>i.k),nomes.filter(n=>n==='Luz do Dia').length,nomes.filter(n=>n==='Passo Nebuloso').length,
         (f.itens.find(i=>i.k==='m_fz_lamina_cristal')||{}).cg]})())"""))
     ok('ficha antiga: o item ganha as cargas do catálogo', x[0] == 9 and x[1] == 9, x[:2])
-    ok('ficha antiga: o item ganha os poderes novos sem repetir o que já tinha', x[2].count('Druidismo') == 1 and 'Crescimento de Plantas' in x[2] and 'Flor que cura' in x[2], x[2])
+    ok('ficha antiga: o item ganha os poderes novos sem repetir o que já tinha', x[2].count('Druidismo') == 1 and 'Crescimento de Plantas' in x[2] and 'Praga de Insetos' in x[2], x[2])
     ok('o poder que o jogador apagou não volta', 'Crescimento de Plantas' not in x[3], x[3])
     ok('arma antiga com cargas no catálogo ganha a linha que guarda as cargas', 'm_fz_lamina_cristal' in x[4] and x[7] == 3, [x[4], x[7]])
     ok('arma com a linha das cargas não repete os botões', x[5] == 1, x[5])

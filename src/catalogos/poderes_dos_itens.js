@@ -274,4 +274,9 @@
     if (novo.fx) item.fx = { ...(item.fx || {}), ...novo.fx };
     if (novo.pw) item.pw = (item.pw || []).concat(novo.pw);
   }
+  // regra corrigida com o livro: vale o poder do catálogo também para quem já tinha o item com o antigo na ficha (poderesDoItem, 10-nucleo/050)
+  [
+    'capa_deslocamento','au_lamina_vida','au_amuleto_sangue','au_espada_thay','au_bastao_flor','au_bastao_sono','au_cajado_cranios_tagarela','au_cajado_cranios_esmagador',
+    'au_adaga_muitas','au_dissuasor','au_runa_prisma','au_cajado_diamante','au_cajado_egide','au_fole','au_varinha_dentes','au_armadura_energia','au_armadura_tramontana'
+  ].forEach(chave => (window.LIVROS.ITM[chave].pwFixo = 1));
 })();
