@@ -48,7 +48,7 @@ with sync_playwright() as p:
     E(P,"idDaFichaAberta=minhaFicha().id");ok('jogadora e ladina',E(P,"nivelNaClasse(minhaFicha(),'ladino')")==5)
     ataca(0,15);ok('acertou com aliado colado: oferece furtivo',E(P,"(COMBATE.pend.sit||[]).map(x=>x.id).join()")=='furtivo' and 'Beto' in E(P,"COMBATE.pend.sit[0].mot"),E(P,"JSON.stringify(COMBATE.pend)"));rola()
     ok('pergunta antes de rolar','Ataque Furtivo' in md() and '+3d6' in md() and 'Golpe Astuto' in md(),md());P.screenshot(path=os.path.join(SAIDA,'sit1.png'))
-    P.click('[data-a=sitvai][data-v="1"]');W(400);d=E(P,"({e:MAPA.dnPend.v,l:$('#toast .l').textContent})");ok('furtivo entra no dano','Ataque Furtivo' in d['l'] and d['e']==3+9+E(P,"calcula(minhaFicha()).m.des"),d);ok('marcado como usado no turno',E(P,"situacaoUsou(MAPA.toks.get('tA'),'furtivo')"))
+    P.click('[data-a=sitvai][data-v="1"]');W(400);d=E(P,"({e:MAPA.dnPend.v,l:historicoDeRolagens.slice(0,3).map(h=>h.l+' '+h.d).join(' | ')})");ok('furtivo entra no dano','Ataque Furtivo' in d['l'] and d['e']==3+9+E(P,"calcula(minhaFicha()).m.des"),d);ok('marcado como usado no turno',E(P,"situacaoUsou(MAPA.toks.get('tA'),'furtivo')"))
     E(P,"MAPA.dnPend=null;gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0})");W(300);ataca(0,15);ok('uma vez por turno',not E(P,"(COMBATE.pend.sit||[]).length"),E(P,"JSON.stringify(COMBATE.pend)"))
     novo_turno(2);ataca(1,15);ok('espada longa nao da furtivo',E(P,"!!COMBATE.pend&&!(COMBATE.pend.sit||[]).length"))
     novo_turno(3);E(G,"(()=>{const t=MAPA.toks.get('tB');t.x=1225;t.y=805;gravaMovimento(t)})()");W(600);ataca(0,15);ok('sem aliado nem vantagem: nao oferece',E(P,"!!COMBATE.pend&&!(COMBATE.pend.sit||[]).length"),E(P,"JSON.stringify(COMBATE.pend)"))
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     novo_turno(6);ataca(0,15,4,modo=1);rola();P.click('[data-a=sitgol][data-k=derruba]');ok('trocar dado diminui o furtivo','+2d6' in md(),md());P.click('[data-a=sitvai][data-v="1"]');W(1300)
     sv=E(G,"(()=>{const x=salvaguardasPedidas().pop();return x&&x.dados})()");ok('golpe astuto pede salvaguarda',sv and sv['at']=='des' and sv['cond']==['caido'] and sv['alvos']==['tO'] and sv['cd']==8+E(P,"calcula(minhaFicha()).pb+calcula(minhaFicha()).m.des"),sv)
     # escolhas do jogador
-    novo_turno(7);E(P,"mudaFicha(f=>{f.sit={furtivo:'s'}})");ataca(0,15,4,modo=1);rola();ok('sempre: entra sem perguntar',not md().strip() and 'Ataque Furtivo' in E(P,"$('#toast .l').textContent"),md())
+    novo_turno(7);E(P,"mudaFicha(f=>{f.sit={furtivo:'s'}})");ataca(0,15,4,modo=1);rola();ok('sempre: entra sem perguntar',not md().strip() and 'Ataque Furtivo' in E(P,"historicoDeRolagens.slice(0,3).map(h=>h.l+' '+h.d).join(' | ')"),md())
     novo_turno(8);E(P,"mudaFicha(f=>{f.sit={furtivo:'n'}})");ataca(0,15,4,modo=1);ok('nunca: nao oferece',E(P,"!!COMBATE.pend&&!(COMBATE.pend.sit||[]).length"))
     novo_turno(9);E(P,"mudaFicha(f=>{f.sit={}})");ataca(0,15,4,modo=1);rola();P.locator('[data-sitm=furtivo]').last.select_option('s');P.click('[data-a=sitvai][data-v="0"]');W(400);ok('so o dano normal','Ataque Furtivo' not in E(P,"$('#toast .l').textContent") and not E(P,"situacaoUsou(MAPA.toks.get('tA'),'furtivo')"));ok('escolha fica na ficha',E(P,"minhaFicha().sit.furtivo")=='s')
     # combate automatico desligado pelo mestre: tudo como antes

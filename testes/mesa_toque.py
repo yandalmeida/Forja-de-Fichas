@@ -35,7 +35,8 @@ CORPO='''
     ok('o ataque rola sem abrir a ficha',P.locator('#fichaRap.on').count()==0 and E(P,"rolagensDaMesa.concat(typeof ultimaRolagem==='undefined'?[]:[ultimaRolagem]).some(r=>r&&/Espada longa/.test(r.label||''))"))
     ok('gasta um dos dois ataques','1/2' in P.locator('.atkp').inner_text(),P.locator('.atkp').inner_text())
     dano=P.locator('button:visible',has_text='Rolar dano');ok('oferece o dano',dano.count()>0)
-    hp=lambda:E(G,"MAPA.toks.get('tO').dados.hp");h0=hp();dano.first.click();W(1200);P.locator('#mpIni button:visible',has_text='Aplicar').first.click();P.wait_for_timeout(300);[G.wait_for_timeout(500) for _ in range(12) if hp()>=h0];foto(P,'ataque3');ok('o dano chega ao alvo',hp()<h0,(h0,hp()))
+    hp=lambda:E(G,"MAPA.toks.get('tO').dados.hp");h0=hp();dano.first.click();W(1200);  # o dano vai direto, sem clicar em Aplicar
+    [G.wait_for_timeout(500) for _ in range(12) if hp()>=h0];foto(P,'ataque3');ok('o dano chega ao alvo',hp()<h0,(h0,hp()))
     ok('o mestre não vê a lista da jogadora',G.locator('#mpIni .atkb').count()==0)
     # ---- mira: arma primeiro, alvo depois
     limpa(P);classe=lambda t,c:P.evaluate("([t,c])=>document.querySelector('#mapaToks [data-tok='+t+']').classList.contains(c)",[t,c])
