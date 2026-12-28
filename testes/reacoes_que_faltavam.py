@@ -103,6 +103,7 @@ with sync_playwright() as p:
         ('Escudo da Runa Uven', item('m_mm_escudo_uven'), {}, {'ataque': False}),
         ('Medalha da Tartaruga', item('m_cn_tartaruga'), {}, {'t': 30}),
         ('Lingote da Runa Skold', item('m_sk_lingote_skold'), {}, {'m': -1}),
+        ('Crânios Tagarelas', item('m_au_cajado_cranios_tagarela'), {}, {'m': -1}),
         ('Arquivo da Astromancia', item('m_tc_arquivo_astros'), {}, {'t': 22}),
         ('Broche dos Elementos', item('m_nf_broche'), {'tipo': 'elétrico'}, {'tipo': 'radiante'}),
         ('Orbe de Proteção', item('m_eb_orbe_escudo'), {'tipo': 'radiante'}, {'tipo': 'fogo'}),

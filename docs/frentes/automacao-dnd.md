@@ -553,3 +553,9 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 `vantagemNoAtaque` (mod/mesa/060) e `apagaImagemDeslocada` em `danoNaFicha` (mod/mesa/131): põe o efeito `IMAGEM_APAGADA`, que vence no turno de quem usa (Imitador do SW5e: 10
 rodadas). Fora da iniciativa ela não se apaga. Arma com `esp.semCura`: o alvo não recupera PV até o fim do próximo turno dele. `sv.sempre` num poder de item: o dano entra passando
 ou não. Falta: criatura do bestiário que use a capa (só fichas de jogador têm itens) e a morte na hora da Lâmina Suga-Vida (só texto).
+
+**Itens do Arcana Unleashed (28/12).** O texto de vários não batia com o livro. Conferidos (dnd2024.wikidot, uma página por item): lâmina, amuleto, ceifador, espada de Thay, crânios,
+flores, ondas, fechaduras, dissuasor, runa, diamante, égide, fole, dentes, colares e as armaduras de energia e tramontana. **Ainda não conferidos (podem estar errados):** ídolos, bestiário,
+chaveiro, anéis (companheiros, foco), varinhas celestiais, do sono e do encantamento, bola de cristal, tecelã, algema, quebra-mago, agulha, bastões da mente, túnica, grimório, bracelete,
+diadema, troféu, boneco, incensário, cajado dos perdidos, programa, dedal, pantógrafo, rouxinol, destruidor, poções e munições.
+Só texto: trocar a base das adagas, tipo do dano da Runa, 1 que vale 2 na armadura de energia, transformação do familiar e desvantagem só de mortos-vivos na Égide.

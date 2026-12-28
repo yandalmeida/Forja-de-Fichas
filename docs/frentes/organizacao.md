@@ -399,3 +399,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,1% depois de outros livros oficiais antigos.
 - 28/12: 91,1% depois de livros oficiais novos.
 - 28/12: 91,1% depois de livros de fãs.
+- 28/12: 91,1% (igual) depois dos itens do Arcana Unleashed.

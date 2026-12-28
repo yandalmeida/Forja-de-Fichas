@@ -282,6 +282,7 @@ const AJUDAS_QUE_FALTAVAM = [
   { n: 'Asas Protetoras', tem: deTalento('ftd_metalico') },
   { n: 'Segunda Chance', tem: deTalento('x_segunda_chance') },
   { n: 'Lingote da Runa Skold', tem: comItem('sk_lingote_skold') },
+  { n: 'Crânios Tagarelas', tem: ficha => comItem('au_cajado_cranios_tagarela')(ficha) || comItem('au_cajado_cranios_esmagador')(ficha) },
   { n: 'Arquivo da Astromancia', tem: comCarga('tc_arquivo_astros') },
   { n: 'Rosto Perturbador', tem: daEspecieComTraco('Rosto Perturbador') }
 ];
@@ -342,6 +343,12 @@ REGRAS_DE_AJUDA.push(
     nome: /^Lingote da Runa Skold$/,
     vale: s => cabeDesvantagem(s) && (poderPronto(s.f, 'Runa Skold') || {}).sobra > 0,
     ajuda: s => s.oferece(9, NOVA_ROLAGEM + ' · gasta o uso do dia', atacanteRolaDeNovo(s), { mais: { res: poderPronto(s.f, 'Runa Skold').id } })
+  },
+  {
+    // sem limite de usos: só gasta a reação
+    nome: /^Crânios Tagarelas$/,
+    vale: s => cabeDesvantagem(s),
+    ajuda: s => s.oferece(9, NOVA_ROLAGEM, atacanteRolaDeNovo(s))
   },
   {
     nome: /^Arquivo da Astromancia$/,
