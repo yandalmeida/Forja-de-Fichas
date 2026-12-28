@@ -36,13 +36,19 @@ with sync_playwright() as p:
 
 
     ficha=lambda js:(E(P,"mudaFicha(f=>{%s})"%js),W(200))
+    def espera(condicao, vezes=40):
+        # o GitHub é mais lento: espera a mira ou a janela aparecer em vez de um tempo fixo
+        for _ in range(vezes):
+            if E(P,condicao): return True
+            W(200)
+        return False
     limpa=lambda:(E(P,"MAPA.aoe=null;MAPA.alvos=new Set();fechaJanela&&fechaJanela();desenhaMapaObjetos()"),W(200))
     ficha("f.sis='2024';f.especie='draconato';f.espEsc='vermelho';f.classes=[{c:'guerreiro',n:5,sk:''}];delete f.areas;f.res={}")
     limpa()
     E(P,"MAPA.toks.get('tU').x=315+70*2;desenhaMapaTokens()");W(200)
     E(P,"armaDeSopro()");W(400)
     ok('2024, ninguém marcado: pergunta cone ou linha',E(P,"document.querySelectorAll('[data-a=soproforma]').length")==2)
-    E(P,"act.soproforma({dataset:{v:'cone'}})");W(400)
+    E(P,"act.soproforma({dataset:{v:'cone'}})");espera("!!MAPA.aoe")
     aoe=json.loads(E(P,"JSON.stringify(MAPA.aoe&&{f:MAPA.aoe.f,L:MAPA.aoe.L,nome:MAPA.aoe.nome})") or 'null')
     ok('escolheu cone: a mira abre como cone de 4,5 m',aoe and aoe['f']=='cone' and abs(aoe['L']-210)<1,aoe)
     E(P,"posicionaArea({x:315+70*3,y:315});desenhaAreaCaixa()");W(300)
@@ -63,12 +69,12 @@ with sync_playwright() as p:
     ok('2014, ancestral vermelho: cone de 4,5 m',E(P,"MAPA.aoe&&MAPA.aoe.f")=='cone')
     limpa()
     ficha("f.res={}")
-    E(P,"rugidoDoDragao()");W(400)
+    E(P,"rugidoDoDragao()");espera("!!MAPA.aoe")
     ok('Medo do Dragão: emanação de 9 m',E(P,"MAPA.aoe&&MAPA.aoe.em&&MAPA.aoe.f")=='circ' and abs(E(P,"MAPA.aoe.L")-420)<1)
     limpa()
     # ação de área genérica dos livros
     E(P,"ACOES_DOS_LIVROS.push({id:'tstarea',n:'Teste de Área',dica:'x',quando:()=>true});PASSOS_DOS_LIVROS.tstarea={mesa:true,impede:({eu})=>marcadosNoAlcance(eu,9).length?'':'marque',area:{f:'cone',m:9,lab:'Cone de 9 m'},faz:()=>{window.__fez=(window.__fez||0)+1}}")
-    E(P,"usaAcaoDoLivro('tstarea')");W(400)
+    E(P,"usaAcaoDoLivro('tstarea')");espera("!!MAPA.aoe")
     ok('ação de livro com área: sem marcados, abre a mira',E(P,"MAPA.aoe&&MAPA.aoe.nome")=='Teste de Área')
     E(P,"posicionaArea({x:315+70*3,y:315});desenhaAreaCaixa()");W(200)
     E(P,"act.aoeok({dataset:{}})");W(900)
@@ -77,18 +83,21 @@ with sync_playwright() as p:
     ok('as ações de cone dos livros têm a mira (Arco de Abraxas, sopros de Fizban, Maestria do Gelo)',all(E(P,"!!(PASSOS_DOS_LIVROS['%s']||{}).area"%k) for k in ['arcoabras','soprodrag','soprodraco','maestriagelo']))
     # habilidade que vale só para parte dos atingidos: confere a lista antes de seguir
     E(P,"window.__fez=0;window.__quem='';ACOES_DOS_LIVROS.push({id:'tstparte',n:'Teste Parcial',dica:'x',quando:()=>true});PASSOS_DOS_LIVROS.tstparte={mesa:true,impede:({eu})=>marcadosNoAlcance(eu,9).length?'':'marque',area:{f:'cubo',m:6,livre:1,lab:'Cubo de 6 m',escolhe:t=>t.id==='tU'},faz:()=>{window.__fez++;window.__quem=[...MAPA.alvos].join()}}")
-    E(P,"usaAcaoDoLivro('tstparte')");W(400)
+    E(P,"usaAcaoDoLivro('tstparte')");espera("!!MAPA.aoe")
     E(P,"MAPA.aoe.a={x:315-140,y:315-140};MAPA.aoe.b={x:315+280,y:315+280};desenhaAreaCaixa()");W(200)
     ok('o cubo pega você e o goblin',set(E(P,"alvosDaArea().map(t=>t.id).join()").split(','))=={'tA','tU'},E(P,"alvosDaArea().map(t=>t.id).join()"))
-    E(P,"act.aoeok({dataset:{}})");W(700)
+    E(P,"act.aoeok({dataset:{}})")
+    P.wait_for_selector('[data-a=miraquem]',timeout=8000)
     chips=json.loads(E(P,"JSON.stringify([...document.querySelectorAll('[data-a=miraquem]')].map(b=>[b.dataset.v,b.classList.contains('on')]))"))
     ok('pergunta quem conta, com só o goblin já marcado',dict(chips)=={'tA':False,'tU':True},chips)
     ok('ainda não usou a habilidade',E(P,"window.__fez")==0)
     E(P,"act.miraconta()");W(700)
     ok('ao usar, só o goblin fica marcado e a habilidade acontece',E(P,"window.__fez")==1 and E(P,"window.__quem")=='tU',[E(P,"window.__fez"),E(P,"window.__quem")])
     limpa()
-    E(P,"usaAcaoDoLivro('tstparte')");W(400)
-    E(P,"MAPA.aoe.a={x:315-140,y:315-140};MAPA.aoe.b={x:315+280,y:315+280};act.aoeok({dataset:{}})");W(700)
+    E(P,"usaAcaoDoLivro('tstparte')")
+    espera("!!MAPA.aoe")
+    E(P,"MAPA.aoe.a={x:315-140,y:315-140};MAPA.aoe.b={x:315+280,y:315+280};act.aoeok({dataset:{}})")
+    P.wait_for_selector('[data-a=miraquem][data-v=tU]',timeout=8000)
     E(P,"document.querySelector('[data-a=miraquem][data-v=tU]').click()");W(200)
     E(P,"act.miraconta()");W(300)
     ok('tirando todos, avisa e não usa','Ninguém escolhido' in E(P,"($('#mq-st')||{}).textContent||''") and E(P,"window.__fez")==1)
