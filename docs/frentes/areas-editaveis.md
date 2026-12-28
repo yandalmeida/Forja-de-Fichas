@@ -26,3 +26,9 @@ Pedido do dono (27/12/2026, conta 1): editar na ficha a área dos efeitos de mag
   "Confirmar" fica desligado (também em `aoeok`, mod/mesa/901).
 - Magias da ficha (`alcanceDaMiraDaMagia`, mod/ficha/161) e dos monstros (mod/mesa/163) usam `metrosDoAlcanceDaMagia` (20-mesa/100),
   ou o `alc`/`alc14` do `AREA_FIX` (Convocar Relâmpagos: 54 m na 2024, 18 m na 2014).
+
+## Área das magias lida do texto (27/12, conta 1)
+- Fichas de 2014 não achavam a área de quase nenhuma magia (`srdTxt` não devolve texto na 2014). `textoParaAreaDaMagia` (mod/ficha/160)
+  usa o texto do SRD 5.1 (MAG14 com '§') ou a nota de 2014 seguida do texto de 2024. Ficam sem área só as que lá não têm (invocações de 2014).
+- `areaDe` (20-mesa/100) lê "Linha de 1,5 m de largura e 18 m de comprimento" (Raio Solar) e "a até 6 m de um ponto" (Sono de 2014).
+  Teste: `testes/areas_das_magias.py`.

@@ -280,6 +280,14 @@ function areaDaDefesa(ar) {
     }[ar.f] || null
   );
 }
+/* texto de onde sai a área. Na 2014: o texto inteiro do SRD 5.1 (MAG14 com '§'); senão a nota de 2014 (que diz o que mudou) seguida
+   do texto de 2024, porque a área quase sempre é a mesma. Antes, a ficha de 2014 não achava a área de quase nenhuma magia. */
+function textoParaAreaDaMagia(ficha, nome) {
+  if (!(ficha && ficha.sis === '2014')) return srdTxt(ficha, nome);
+  const nota = (window.MAG14 || {})[nome] || '';
+  if (nota[0] === '§') return nota.slice(1);
+  return [nota, ((window.SRD52 || {}).t || {})[nome] || ''].filter(Boolean).join(' ');
+}
 function areaDaMagia(ficha, magiaDoLivro, magia) {
   // área que o jogador editou na ficha (mod/ficha/163): '' = sem área
   const editada = areaAjustada(ficha, (magia && magia.nome) || (magiaDoLivro && magiaDoLivro.n));
@@ -290,7 +298,10 @@ function areaDaMagia(ficha, magiaDoLivro, magia) {
     ? areaDaDefesa(magiaDoLivro.ar)
     : daOficina ||
         areaDe(
-          srdTxt(ficha, (magiaDoLivro && magiaDoLivro.n) || (magia && magia.nome)) || (magiaDoLivro && magiaDoLivro.res) || (magia && magia.desc) || '',
+          textoParaAreaDaMagia(ficha, (magiaDoLivro && magiaDoLivro.n) || (magia && magia.nome)) ||
+            (magiaDoLivro && magiaDoLivro.res) ||
+            (magia && magia.desc) ||
+            '',
           (magiaDoLivro && magiaDoLivro.n) || (magia && magia.nome)
         );
 }

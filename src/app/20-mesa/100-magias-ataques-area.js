@@ -84,8 +84,14 @@ function areaDe(txt, nome) {
   }
   if ((achado = txt.match(/(?:cada|todas as)\s+(?:outra\s+)?criaturas?[^.]{0,50}?a até (\d+(?:[.,]\d+)?)\s*m de você/i)))
     return { f: 'circ', m: numero(achado[1]), em: true, lab: 'Emanação de ' + achado[1] + ' m' };
+  // "criaturas a até 6 m de um ponto que você escolhe" (Sono de 2014): esfera em volta do ponto
+  if ((achado = txt.match(/criaturas?[^.]{0,30}?a até (\d+(?:[.,]\d+)?)\s*m de um ponto/i)))
+    return { f: 'circ', m: numero(achado[1]), lab: 'Esfera de ' + achado[1] + ' m de raio' };
   if ((achado = txt.match(/linha[^.]{0,60}?(\d+(?:[.,]\d+)?)\s*m de comprimento e (\d+(?:[.,]\d+)?)\s*m de largura/i)))
     return { f: 'linha', m: numero(achado[1]), w: numero(achado[2]), lab: 'Linha de ' + achado[1] + ' m × ' + achado[2] + ' m' };
+  // a mesma linha escrita ao contrário ("Linha de 1,5 m de largura e 18 m de comprimento", Raio Solar)
+  if ((achado = txt.match(/linha[^.]{0,60}?(\d+(?:[.,]\d+)?)\s*m de largura e (\d+(?:[.,]\d+)?)\s*m de comprimento/i)))
+    return { f: 'linha', m: numero(achado[2]), w: numero(achado[1]), lab: 'Linha de ' + achado[2] + ' m × ' + achado[1] + ' m' };
   if ((achado = txt.match(/(esfera|cilindro|c[íi]rculo|emana[çc][ãa]o)[^.]{0,60}?(\d+(?:[.,]\d+)?)\s*m de raio/i))) {
     const em = /^emana/i.test(achado[1]);
     return { f: 'circ', m: numero(achado[2]), em, lab: achado[1][0].toUpperCase() + achado[1].slice(1).toLowerCase() + ' de ' + achado[2] + ' m de raio' };
