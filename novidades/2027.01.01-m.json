@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Monge e druida em combate",
+ "novo": [
+  "Monge: o golpe desarmado já vem na ficha, e as armas de monge usam Destreza e o dado de Artes Marciais",
+  "Monge: devolver o ataque ou o projétil, Golpes Fortalecidos, Mente Tranquila, Defesa Superior e Corpo Vazio são botões",
+  "Forma Selvagem: os ataques da fera aparecem no painel da mesa, e Força, Destreza, Constituição e deslocamento passam a ser os dela"
+ ],
+ "melhor": [
+  "Forma Selvagem gasta a ação ou a ação bônus, impede magias que não valem na forma e acaba quando você cai"
+ ],
+ "corrigido": [
+  "Círculo da Lua: PV temporários e nível de desafio certos na Forma Selvagem",
+  "Chicote de Espinhos, Toque Vampírico, Lâmina Flamejante e Selvageria Primal não têm mais desvantagem com inimigo colado; Esquentar Metal pede a salvaguarda",
+  "Golpe Atordoante de 2024 só uma vez por turno; Lâmina Sedenta só dá o ataque extra com a arma do pacto"
+ ]
+}
