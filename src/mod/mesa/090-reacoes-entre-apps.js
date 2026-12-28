@@ -92,7 +92,8 @@ const temReacaoLivre = t => !(economiaLigada(t) && economiaDe(t).re) && !semReac
 /* reação pedida a outro aparelho: sem prazo; se o dono do alvo não responde (fora do ar), sai da lista em 3 s, e se demorar, o
    mestre segue sem esperar (rpsegue) */
 const TEMPO_DO_PEDIDO = Infinity;
-const REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null };
+/* alheias: no aparelho do mestre, reações que um jogador está esperando (para o mestre poder seguir por ele) */
+const REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null, alheias: new Map() };
 const donoDaReacao = t => t.membro || (SESSAO && SESSAO.mestre);
 const alcancaODono = t => donoDaReacao(t) === usuarioLogado.id || MAPA.rt;
 const mandaReacao = (p, u) => {
@@ -110,12 +111,15 @@ function pedeReacao(tipo, ds, lista, esp) {
     S.fim = r => {
       if (!REACOES_PEDIDAS.ped.delete(id)) return;
       us.forEach(u => mandaReacao({ k: 'fim', id }, u));
+      if (!SESSAO.souMestre) mandaReacao({ k: 'fimm', id }, SESSAO.mestre);
       const w = $('#rpesp');
       if (w && w.dataset.id === id) fechaJanela();
       res(r);
     };
     REACOES_PEDIDAS.ped.set(id, S);
     lista.forEach(t => mandaReacao({ k: 'q', id, tp: tipo, e: t.id, ds }, donoDaReacao(t)));
+    // o mestre fica sabendo que este jogador está esperando, para poder seguir sem esperar por ele (painel do combate)
+    if (!SESSAO.souMestre) mandaReacao({ k: 'espm', id, esp: esp || 'Reação', nomes: lista.map(t => nomeVisto(t)).join(', ') }, SESSAO.mestre);
     ligaReacoesPedidas();
     contaTempoDaReacao();
   });
@@ -157,7 +161,7 @@ function ouveReacoesPedidas(pedido) {
   const feito = REACOES_PEDIDAS.ped.get(pedido.id);
   if (pedido.k === 'q') {
     const token = MAPA.toks.get(pedido.e),
-      recebido = { ...pedido, ate: Date.now() + TEMPO_DO_PEDIDO };
+      recebido = { ...pedido, ate: Date.now() + TEMPO_DO_PEDIDO, chegou: Date.now() };
     let O = [];
     try {
       if (token && donoDaReacao(token) === usuarioLogado.id) O = opcoesPedidas(recebido);
@@ -189,6 +193,17 @@ function ouveReacoesPedidas(pedido) {
     REACOES_PEDIDAS.fila = REACOES_PEDIDAS.fila.filter(x => x.id !== pedido.id);
     const m = $('#rpm');
     if (m && m.dataset.id.startsWith(pedido.id)) fechaReacao();
+    return;
+  }
+  if (pedido.k === 'espm' || pedido.k === 'fimm') {
+    if (pedido.k === 'espm') REACOES_PEDIDAS.alheias.set(pedido.id, { de: pedido.de, esp: pedido.esp, nomes: pedido.nomes });
+    else REACOES_PEDIDAS.alheias.delete(pedido.id);
+    desenhaIniciativa();
+    return;
+  }
+  // o mestre mandou seguir sem esperar
+  if (pedido.k === 'pula') {
+    if (feito) feito.fim(null);
     return;
   }
   if (pedido.k === 'er') {
@@ -223,6 +238,22 @@ const opcoesPedidas = x => {
     return token.id === t.id ? (temReacaoLivre(token) ? ajudasNaSalvaguarda(token, t, d) : []) : podeAjudar(token, t) ? ajudasNaSalvaguarda(token, t, d) : [];
   return podeAjudar(token, t) ? ajudaSo(opcoesDeAjuda(token, t, d), d.q) : [];
 };
+/* lembrete discreto: a reação espera a pessoa há mais de um minuto (vibra uma vez e mostra uma linha na caixa) */
+const LEMBRETE_DA_REACAO = 60000;
+function lembraDaReacaoParada(pedido) {
+  if (pedido.lembrou || !pedido.chegou || Date.now() - pedido.chegou < LEMBRETE_DA_REACAO) return;
+  pedido.lembrou = 1;
+  if (navigator.vibrate)
+    try {
+      navigator.vibrate([80, 60, 80]);
+    } catch (e) {}
+  const caixa = $('#rpm');
+  if (caixa && !$('#rplembra'))
+    caixa.insertAdjacentHTML(
+      'beforeend',
+      `<p id="rplembra" role="status" style="margin:8px 0 0;font-size:14px;color:var(--acc)">⏰ A mesa está esperando a sua resposta.</p>`
+    );
+}
 function mostraReacaoPedida() {
   const pedido = REACOES_PEDIDAS.fila[0];
   if (!pedido) return;
@@ -232,6 +263,7 @@ function mostraReacaoPedida() {
   if (elemento && elemento.dataset.id === chave) {
     const s = $('#rpseg');
     if (s) s.textContent = seg;
+    lembraDaReacaoParada(pedido);
     return;
   }
   if (reacaoAberta() && !elemento) return;

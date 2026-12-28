@@ -205,3 +205,7 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   Teste: `testes/dano_automatico.py`; mesa.py, reacoes.py e as sessões inteiras ajustadas.
 - Cura: vai direto quando quem recebe foi marcado antes de conjurar (`dnPend.marcados`, `rolaCuraDaMagia` em mod/ficha/161); sem marca,
   continua pelo botão. O aviso diz "✓ Cura aplicada em ...".
+- Mestre segue por um jogador: quem pede reação avisa o mestre (`k:'espm'`/`'fimm'`, `REACOES_PEDIDAS.alheias`); o painel do combate do
+  mestre mostra "⏳ Esperando a reação" com "Seguir sem esperar" (`esperasNoPainelHTML`, mod/mesa/080; `act.rppula` manda `k:'pula'`).
+  As esperas do próprio mestre também aparecem no painel (`rpsegue`).
+- Lembrete: a reação parada há mais de 1 minuto vibra uma vez e mostra "⏰ A mesa está esperando a sua resposta" (`lembraDaReacaoParada`).

@@ -612,6 +612,14 @@ Object.assign(act, {
   rpsegue(b) {
     const S = REACOES_PEDIDAS.ped.get(b.dataset.v);
     if (S) S.fim(null);
+    desenhaIniciativa();
+  },
+  // o mestre segue por um jogador que está esperando uma reação (mod/mesa/090)
+  rppula(b) {
+    const espera = REACOES_PEDIDAS.alheias.get(b.dataset.v);
+    if (espera) mandaReacao({ k: 'pula', id: b.dataset.v }, espera.de);
+    REACOES_PEDIDAS.alheias.delete(b.dataset.v);
+    desenhaIniciativa();
   },
   moncast(b) {
     monstroConjura(b.dataset.id, +b.dataset.v);

@@ -130,8 +130,21 @@ const confereSegue = () => {
     COMBATE.conf = false;
   }
 };
+/* no painel do mestre: reações que alguém está esperando (dele mesmo ou de um jogador), com "Seguir sem esperar" */
+function esperasNoPainelHTML() {
+  if (!SESSAO || !SESSAO.souMestre) return '';
+  const linha = (texto, acao, id) =>
+    `<div class="itpw" style="margin-top:8px"><span><b>⏳ Esperando a reação</b> <small>${esc(texto)}</small></span>` +
+    `<button class="btn sm" data-a="${acao}" data-v="${esc(id)}">Seguir sem esperar</button></div>`;
+  const minhas = [...REACOES_PEDIDAS.ped.values()].filter(S => S.esp).map(S => linha(S.esp, 'rpsegue', S.id));
+  const alheias = [...REACOES_PEDIDAS.alheias].map(([id, espera]) => linha(espera.esp + (espera.nomes ? ' · ' + espera.nomes : ''), 'rppula', id));
+  return [...minhas, ...alheias].join('');
+}
 /* dano que ficou para trás: se outro aviso cobriu o resultado, ele continua no painel até ser usado ou o turno virar */
 function pendenteHTML() {
+  return esperasNoPainelHTML() + pendenteSoHTML();
+}
+function pendenteSoHTML() {
   const pendente = COMBATE.pend,
     d = MAPA.dnPend && !MAPA.dnPend.ok ? MAPA.dnPend : null;
   if (d)

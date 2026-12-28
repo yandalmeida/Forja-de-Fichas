@@ -252,6 +252,7 @@ for (const a of [
   'rgnivel',
   'rgxp',
   'rpsegue',
+  'rppula',
   'rpusa',
   'rsmostra',
   'rsver',
