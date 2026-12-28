@@ -25,6 +25,7 @@ conta: mesas, amigos, mensagens, sugestões). Escolhendo um sistema, o site inte
 
 - Fale em **português, com palavras simples e sem jargão**.
 - Siga direto, sem pedir confirmação a cada passo. **Publique só com pelo menos 5 entregas juntas ou quando ele mandar enviar** ("Publicar em lotes"). **Mudança no banco, só com o ok dele.**
+  Com o lote de 5 pronto e testado, **publique sem perguntar** (dono, 27/12/2026).
 - **Nome da conversa:** quando o dono der uma função a uma conta (um número, uma frente, um bloco), acrescente a função ao nome da conversa, na
   hora, sem ele precisar pedir: `Conta 5 · Artífice (D&D)`. Função nova: acrescente; função terminada pode sair para o nome ficar curto.
   Se a sessão não tiver a ferramenta de renomear, diga a ele o nome sugerido.
