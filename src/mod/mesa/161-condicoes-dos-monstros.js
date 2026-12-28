@@ -202,8 +202,19 @@ function condicoesNoAtaque(acao, src) {
 }
 /* a área da ação: os campos da Oficina (arF, arM, arW) ou, no texto de livro, o que está escrito */
 function areaDaAcao(acao) {
-  if (acao.k && acao.k !== 'tx') return areaDaDefesa({ f: acao.arF, m: numeroDoAlcance(acao.arM || '0'), w: numeroDoAlcance(acao.arW || '0') });
-  return areaDe(acao.t, acao.n);
+  const area =
+    acao.k && acao.k !== 'tx'
+      ? areaDaDefesa({ f: acao.arF, m: numeroDoAlcance(acao.arM || '0'), w: numeroDoAlcance(acao.arW || '0') })
+      : areaDe(acao.t, acao.n);
+  const alcance = alcanceDaAcaoDeArea(acao);
+  return area && alcance ? { ...area, alcance } : area;
+}
+/* até onde o ponto da área pode ir (areaPassaDoAlcance, mod/mesa/100): o campo "a até" da Oficina ou o texto do livro
+   ("centrada num ponto que o dragão consiga ver a até 27 m"); 0 = sem limite (cone e linha saem do monstro) */
+function alcanceDaAcaoDeArea(acao) {
+  if (acao.k && acao.k !== 'tx') return numeroDoAlcance(acao.ate || '0');
+  const achado = String(acao.t || '').match(/(?:ponto[^.]{0,60}?|m de raio,\s*)a até (\d+(?:[.,]\d+)?)\s*m/i);
+  return achado ? numeroDoAlcance(achado[1]) : 0;
 }
 /* para o pedido de salvaguarda ou a área (monsv_, mod/acoes) */
 function condicoesNaSalvaguarda(acao, src) {

@@ -224,6 +224,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
   maestriagelo: {
     mesa: true,
     impede: ({ eu }) => (marcadosSemMim(eu).length ? '' : 'marque (🎯) quem está no cone de 9 m.'),
+    area: { f: 'cone', m: 9, lab: 'Cone de 9 m' },
     faz: ({ eu, contas }) =>
       pedeSalvaguarda({
         alvos: idsDos(marcadosSemMim(eu)),

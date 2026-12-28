@@ -32,3 +32,14 @@ Pedido do dono (27/12/2026, conta 1): editar na ficha a área dos efeitos de mag
   usa o texto do SRD 5.1 (MAG14 com '§') ou a nota de 2014 seguida do texto de 2024. Ficam sem área só as que lá não têm (invocações de 2014).
 - `areaDe` (20-mesa/100) lê "Linha de 1,5 m de largura e 18 m de comprimento" (Raio Solar) e "a até 6 m de um ponto" (Sono de 2014).
   Teste: `testes/areas_das_magias.py`.
+
+## Habilidades que pediam "marque os alvos" (28/12, conta 1)
+- `miraParaMarcar(nome, area, segue)` (mod/ficha/163): sem ninguém marcado, abre a mira; ao confirmar (`area.depois`, aoeok), os atingidos
+  ficam marcados e a habilidade roda de novo. Arma de Sopro (2014 pela cor; 2024 pergunta cone ou linha, `act.soproforma`), Medo do Dragão
+  (emanação de 9 m), Explosão Elemental (esfera de 6 m a até 36 m). Nas ações dos livros, o campo `area` do passo
+  (`usaAcaoDoLivro`, mod/ficha/208): Arco de Abraxas, sopros de Fizban, Maestria do Gelo. Teste: `mira_das_habilidades.py`.
+- Ficam como estavam as que só valem para parte dos atingidos (extraplanares, feras e plantas) ou com área sem forma clara (pilar, kraken).
+
+## Alcance das ações de área dos monstros (28/12, conta 1)
+- `alcanceDaAcaoDeArea` (mod/mesa/161): o campo "a até" da Oficina (`ate`) ou o texto do livro ("centrada num ponto ... a até 27 m").
+  `areaDaAcao` devolve `alcance` e a mira do mestre usa o mesmo `areaPassaDoAlcance`.

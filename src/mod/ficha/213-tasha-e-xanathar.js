@@ -396,6 +396,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'bo',
     mesa: true,
     impede: precisaMarcar(4.5, 'marque (🎯) quem está no cone de 4,5 m.'),
+    area: { f: 'cone', m: 4.5, lab: 'Cone de 4,5 m' }, // mira no mapa quando ninguém está marcado (usaAcaoDoLivro, mod/ficha/208)
     escolhas: ({ ficha, recurso }) => {
       const maximo = Math.min(Math.floor(nivelNaClasse(ficha, 'monge') / 2), usosQueSobram(ficha, recurso));
       return Array.from({ length: Math.max(0, maximo - 1) }, (_, i) => [String(i + 2), i + 2 + ' pontos: ' + (i + 3) + 'd6']);

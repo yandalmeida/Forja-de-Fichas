@@ -135,7 +135,12 @@ function usaAcaoDoLivro(id, pontos, escolha) {
   if (acao.mesa && !eu) return mostraAviso(nome + ': use na mesa, com o seu token no mapa. ' + acao.dica + '.');
   const situacao = { ficha, contas, eu, recurso, pontos, escolha };
   const falta = acao.impede ? acao.impede(situacao) : '';
-  if (falta) return mostraAviso(nome + ': ' + falta);
+  if (falta) {
+    // ação de área (acao.area): sem alvos marcados, abre a mira; ao confirmar, marca os atingidos e usa de novo (mod/ficha/163)
+    const area = typeof acao.area === 'function' ? acao.area(situacao) : acao.area;
+    if (area && miraParaMarcar(nome, area, () => usaAcaoDoLivro(id, pontos, escolha))) return;
+    return mostraAviso(nome + ': ' + falta);
+  }
   if (acao.quantos && !pontos) return perguntaQuantos(acao, Math.min(acao.quantos, usosQueSobram(ficha, recurso)));
   // acao.escolhas(situacao) devolve [[valor, rótulo]]: com mais de uma, pergunta antes de gastar
   if (acao.numero && !escolha) return perguntaNumero(acao, nome);

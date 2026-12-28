@@ -136,3 +136,11 @@ document.addEventListener('change', evento => {
     else delete ficha.relampagoTempestade;
   });
 });
+
+/* ---- habilidade que pede alvos marcados: sem ninguém marcado, abre a mira do mapa. Ao confirmar, os atingidos ficam marcados
+   (aoeok, mod/mesa/901) e a habilidade segue do começo, agora com alvos. A área editada na ficha vale aqui (areaComAjuste). */
+function miraParaMarcar(nome, area, segue) {
+  const eu = SESSAO && tokenDaFichaAberta();
+  if (!eu || !area || !$('#mapa')) return false;
+  return comecaArea({ ...area, nome, quem: eu.id, inst: true, depois: () => segue() }) !== false;
+}

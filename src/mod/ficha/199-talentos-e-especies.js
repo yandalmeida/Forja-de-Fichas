@@ -33,6 +33,30 @@ function areaDoSopro(ficha) {
   if (ficha.sis !== '2014') return 'cone de 4,5 m ou linha de 9 m';
   return SOPRO_EM_CONE_2014.includes(ficha.espEsc) ? 'cone de 4,5 m' : 'linha de 1,5 × 9 m';
 }
+/* a mira do sopro (miraParaMarcar, mod/ficha/163): na 2014 a forma vem do ancestral; na 2024 a pessoa escolhe cone ou linha,
+   a não ser que já tenha editado a área na ficha */
+const CONE_DO_SOPRO = { f: 'cone', m: 4.5, lab: 'Cone de 4,5 m' };
+const LINHA_DO_SOPRO = { f: 'linha', m: 9, w: 1.5, lab: 'Linha de 9 m × 1,5 m' };
+const AREA_DO_RUGIDO = { f: 'circ', m: 9, em: 1, lab: 'Emanação de 9 m' };
+function abreMiraDoSopro(ficha, forma) {
+  if (!(SESSAO && tokenDaFichaAberta() && $('#mapa'))) return false;
+  if (ficha.sis === '2014') return miraParaMarcar('Arma de Sopro', SOPRO_EM_CONE_2014.includes(ficha.espEsc) ? CONE_DO_SOPRO : LINHA_DO_SOPRO, armaDeSopro);
+  if (!forma && !areaAjustada(ficha, 'Arma de Sopro')) {
+    abreJanela(
+      `<h3>🔥 Arma de Sopro</h3><p class="mute">Qual forma?</p><div class="row" style="gap:8px">` +
+        `<button class="btn" data-a="soproforma" data-v="cone">Cone de 4,5 m</button>` +
+        `<button class="btn" data-a="soproforma" data-v="linha">Linha de 9 m</button></div>`
+    );
+    return true;
+  }
+  return miraParaMarcar('Arma de Sopro', forma === 'linha' ? LINHA_DO_SOPRO : CONE_DO_SOPRO, armaDeSopro);
+}
+Object.assign(act, {
+  soproforma({ dataset }) {
+    fechaJanela();
+    abreMiraDoSopro(fichaAberta(), dataset.v);
+  }
+});
 function armaDeSopro() {
   const ficha = fichaAberta();
   if (!ficha) return;
@@ -47,7 +71,10 @@ function armaDeSopro() {
   const area = areaDoSopro(ficha);
   const eu = SESSAO && tokenDaFichaAberta();
   const alvos = eu ? alvosMarcados(eu) : [];
-  if (eu && !alvos.length) return mostraAviso('Arma de Sopro: marque (🎯) as criaturas dentro do ' + area + '.');
+  if (eu && !alvos.length) {
+    if (abreMiraDoSopro(ficha)) return;
+    return mostraAviso('Arma de Sopro: marque (🎯) as criaturas dentro do ' + area + '.');
+  }
   comAcao(v14 ? 'ac' : 'atk', token => {
     gastaRecurso(recurso.id);
     if (token) {
@@ -71,7 +98,10 @@ function rugidoDoDragao() {
   const cd = 8 + contas.pb + contas.m.car;
   const eu = SESSAO && tokenDaFichaAberta();
   const alvos = eu ? alvosMarcados(eu) : [];
-  if (eu && !alvos.length) return mostraAviso('Medo do Dragão: marque (🎯) as criaturas a até 9 m que vão ouvir o rugido.');
+  if (eu && !alvos.length) {
+    if (miraParaMarcar('Medo do Dragão', AREA_DO_RUGIDO, rugidoDoDragao)) return;
+    return mostraAviso('Medo do Dragão: marque (🎯) as criaturas a até 9 m que vão ouvir o rugido.');
+  }
   comAcao('ac', token => {
     gastaRecurso(recurso.id);
     if (!token) return mostraAviso('Medo do Dragão: criaturas a até 9 m fazem SAB CD ' + cd + ' ou ficam amedrontadas por 1 minuto.');

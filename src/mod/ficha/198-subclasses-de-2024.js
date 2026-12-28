@@ -133,7 +133,12 @@ function explosaoElemental(tipo) {
   fechaJanela();
   const eu = SESSAO && tokenDaFichaAberta();
   const alvos = eu ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(t => t && opostos(t, eu)) : [];
-  if (eu && !alvos.length) return mostraAviso('Explosão Elemental: marque (🎯) as criaturas dentro da esfera de 6 m.');
+  if (eu && !alvos.length) {
+    // esfera de 6 m num ponto a até 36 m (miraParaMarcar, mod/ficha/163)
+    const esfera = { f: 'circ', m: 6, lab: 'Esfera de 6 m de raio', alcance: 36 };
+    if (miraParaMarcar('Explosão Elemental', esfera, () => explosaoElemental(tipo))) return;
+    return mostraAviso('Explosão Elemental: marque (🎯) as criaturas dentro da esfera de 6 m.');
+  }
   mudaFicha(f => {
     f.res = f.res || {};
     f.res.foco = (+f.res.foco || 0) + 2;

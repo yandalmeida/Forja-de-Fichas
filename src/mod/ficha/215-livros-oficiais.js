@@ -815,6 +815,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
   soprodrag: {
     mesa: true,
     impede: precisaMarcar(9, 'marque (🎯) quem está no cone de 6 m ou na linha de 9 m.'),
+    area: { f: 'cone', m: 6, lab: 'Cone de 6 m (a linha de 9 m: edite a área na ficha)' },
     ...umDosElementos(ELEMENTOS_DE_FIZBAN),
     faz: situacao =>
       testeDe(situacao, marcadosNoAlcance(situacao.eu, 9), 'sab', {
@@ -861,6 +862,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'ac',
     mesa: true,
     impede: precisaMarcar(36, 'marque (🎯) quem está no cone de 9 m.'),
+    area: { f: 'cone', m: 9, lab: 'Cone de 9 m' },
     ...umDosElementos(ELEMENTOS_DE_FIZBAN),
     faz: situacao =>
       testeDe(situacao, marcadosNoAlcance(situacao.eu, 36), 'sab', {
