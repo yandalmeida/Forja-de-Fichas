@@ -105,7 +105,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **D&D Beyond Drops** ✅ (como o de cima).
 
-**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. **Falta:** o poço de retardo do Cruzado (o dano que só dói no turno seguinte) e tudo o que gasta dele. À mão: Penitência Suprema, Sorte do Bêbado, Monge Cambaleante, Frenesi Embriagado, Infusão de Luz, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, ignorar imunidade (Tiro Astuto), as invocações da Bruxa-Rainha, meditar no Highlander, consertar e recarregar armas, Espírito Vingativo, Canalização Diabólica, Encantar Lâmina, Magia Concentrada, Avatar da Velocidade, Lâmina Fantasma, Atenuação Elementar, Palavras Ecoadas, Expulsão Dracônica, imunidades da Armadura de Outrora, Poder sem Limites, Colheita Vital, Bolsa Autônoma e Cirurgião de Campo; sono, lama e luz nas bombas do pirata.
+**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. **Falta:** o poço de retardo do Cruzado (o dano que só dói no turno seguinte) e tudo o que gasta dele. À mão: Penitência Suprema, Sorte do Bêbado, Monge Cambaleante, Frenesi Embriagado, Infusão de Luz, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, ignorar imunidade (Tiro Astuto), as invocações da Bruxa-Rainha, meditar no Highlander, consertar e recarregar armas, Espírito Vingativo, Canalização Diabólica, Encantar Lâmina, Magia Concentrada, Avatar da Velocidade, Lâmina Fantasma, Atenuação Elementar, Palavras Ecoadas, Expulsão Dracônica, imunidades da Armadura de Outrora, Poder sem Limites, Colheita Vital, Bolsa Autônoma e Cirurgião de Campo; sono e luz nas bombas do pirata.
 
 **Tal'Dorei Renascida (homebrew)** ✅ (como o de cima).
 
