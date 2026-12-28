@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Reações na virada do turno e nos dados",
+ "novo": [
+  "A mesa pergunta quando alguém termina ou começa o turno perto de você: Escaramuça, Movimento Inspirador, Galhos da Árvore, Halo de Esporos e outras.",
+  "Andar com a reação: toque no mapa e o personagem vai até lá, sem gastar o movimento do turno nem provocar ataques.",
+  "Sorte Farta, Tocado por Mythal, Pedra Ioun da Absorção e Fúria Orc funcionam no combate.",
+  "18 reações de subclasses de fãs na hora certa, como as da Cronurgia, do Cavaleiro do Eco, da Tragédia e do Curinga.",
+  "Transmorfos e worgen têm o botão de transformação, com PV temporários e o benefício da linhagem."
+ ],
+ "corrigido": [
+  "A mesma reação não aparece mais duas vezes na pergunta."
+ ]
+}
