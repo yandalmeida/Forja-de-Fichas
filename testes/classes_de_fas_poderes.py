@@ -113,7 +113,7 @@ with sync_playwright() as p:
     q=lambda n:(nova('garra',n,'2014','',armas=[AD,{**AD,'nome':'Adaga 2'}]),J(P,"(ataquesPorAcao(fichas.fA).bo.find(x=>x.n==='Segunda arma leve')||{}).q"))[1]
     r=[q(1),q(2)];ok('Duas Armas Superior: dois ataques',r==[1,2],r)
     # Rubi
-    r=[(nova('rubi',n,'2014',''),J(P,"!!calcula({...fichas.fA,armadura:'placas'}).furtDes"))[1] for n in (2,3)];ok('Armadura Discreta',r==[True,False],r)
+    r=[(nova('rubi',n,'2014',''),J(P,"!!calcula({...fichas.fA,defesa:[{id:'d1',n:'Placas',t:'armadura',k:'placas'}],defArm:'d1'}).furtDes"))[1] for n in (2,3)];ok('Armadura Discreta',r==[True,False],r)
     # Academico
     nova('academico',18,'2014','');usa('execrelampago');ok('Execucao Relampago: so sem reacao','ainda' in aviso(),aviso());E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:1})");W(500);usa('execrelampago');ok('  devolve a reacao',ecoP('re')==0 and len(ef('tA','Execução Relâmpago'))==1);E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:1})");W(500);usa('execrelampago');ok('  uma por rodada','rodada' in aviso() and ecoP('re')==1,aviso())
     ok('sem erros na pagina',not errs,errs[:3])

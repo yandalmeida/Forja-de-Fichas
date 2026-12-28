@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Poderes que faltavam no combate",
+ "novo": [
+  "Místico na mesa: disciplinas e talentos gastam a ação, pedem a salvaguarda e aplicam dano, cura e efeito.",
+  "Suspensão Arcana, Lâmina Fantasma, Frenesi Embriagado e Alterar-se (as três formas) funcionam no combate.",
+  "Magia guardada na arma sai sozinha no próximo acerto: Canalização Diabólica, Encantar Lâmina e Magia Concentrada.",
+  "Mais de vinte poderes de classes de fãs e de prestígio ganharam botão ou entram sozinhos nas contas."
+ ],
+ "corrigido": [
+  "Armadura de Outrora agora protege também de medo e atordoamento, e Tiro Astuto ignora imunidades."
+ ]
+}
