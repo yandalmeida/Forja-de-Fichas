@@ -333,6 +333,7 @@ function rolaD20(label, bonus, extra) {
   const { src, alvos, modo, misto, critico } = rolagem;
   const nat = rolagem.dadoNoModo(modo);
   if (nat === 1 && esperaSorteFarta(rolagem, novo => rolaD20(label, bonus, comNovoDado(rolagem, novo)))) return;
+  if (nat === 1 && SESSAO) avisaDoUmNatural(src || (extra.presDe && MAPA.toks.get(extra.presDe))); // Poesia na Miséria (mod/mesa/237)
   const contaTexto = contaDoD20Texto(rolagem);
   const motivosGerais = () => [textoDaVantagem(rolagem.semAlvo), extra.vtxt || ''].filter(Boolean).join(' · ');
   const motivos = misto ? '' : alvos.length ? textoDaVantagem(rolagem.porAlvo[0]) : motivosGerais();

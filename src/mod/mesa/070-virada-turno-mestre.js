@@ -432,6 +432,7 @@ function movimentoReage(token, x0, y0, x1, y1) {
           const r = Math.round(d / m);
           return q0 > r && mn <= r;
         },
+        sai = d => q0 <= Math.round(d / m) && quadradosEntre(inimigo, { x: x1, y: y1, tam: token.tam, alt: alturaDe(token) }) > Math.round(d / m),
         f = infoDoToken(inimigo).f,
         preparada = acaoPreparadaDe(inimigo);
       if (f && regraLigada('opo') && temTalento(f, ['haste', 'haste14'])) {
@@ -445,7 +446,7 @@ function movimentoReage(token, x0, y0, x1, y1) {
             ...(temTalento(f, ['guerra14']) ? { mag: 1 } : {})
           });
       }
-      if (podeTerHalo(inimigo) && regraLigada('rea') && entra(3)) mandaReacao({ k: 'en', id: 'en', e: inimigo.id, a: token.id }, donoDaReacao(inimigo)); // 236
+      avisaOsVigias(inimigo, token, entra, sai); // Halo de Esporos, Ilha Temporal, Águas Tempestuosas (237)
       if (f && ehSw(f) && regraLigada('opo')) tiroRapidoSw(inimigo, f, token, entra(9)); // 223
       if (preparada && preparadaMiraEm(preparada, token) && ((preparada.g === 'perto' && entra(+preparada.m || 1.5)) || preparada.g === 'mexe'))
         avisaPreparada(inimigo, token, preparada.g === 'perto' ? 'chegou perto de' : 'se moveu. Reage');
@@ -532,8 +533,9 @@ function magiaPronta(ficha, contas, i) {
       .toLowerCase()
   );
 }
-function magiasDoConjuradorDeGuerra(ficha) {
-  if (!ficha || !temTalento(ficha, ['guerra', 'guerra14'])) return [];
+const magiasDoConjuradorDeGuerra = ficha => (ficha && temTalento(ficha, ['guerra', 'guerra14']) ? magiasDeUmAlvo(ficha) : []);
+/* as magias prontas que miram uma criatura só, das mais fracas às mais fortes */
+function magiasDeUmAlvo(ficha) {
   const contas = calcula(ficha);
   return (ficha.magias || [])
     .map((sp, i) => ({ i, sp }))
@@ -559,7 +561,7 @@ function magiaSolta(ficha, i, modo, nivel, a) {
     if (view !== 'sessao') idDaFichaAberta = c0;
   }
 }
-function oportunidadeMagia(token, alvo, i) {
+function oportunidadeMagia(token, alvo, i, recurso) {
   const ficha = minhaFicha();
   if (!ficha || token.membro !== usuarioLogado.id) return;
   const magiaPreparada = magiaPronta(ficha, calcula(ficha), i),
@@ -570,6 +572,7 @@ function oportunidadeMagia(token, alvo, i) {
   }
   gravaEconomia(token, { re: 1 });
   COMBATE.reac = true;
+  if (recurso) ficha.res = { ...(ficha.res || {}), [recurso]: (+(ficha.res || {})[recurso] || 0) + 1 }; // Impulsão Arcana (237)
   desenhaIniciativa();
   const perde = dev => {
     if (!dev) gastaMagia(ficha, magiaPreparada);
@@ -859,13 +862,9 @@ function oportunidadeCard(oportunidade, so) {
       .slice(0, 6)
       .map(([k, n]) => `<button class="btn sm pri" data-a="oaatk" data-v="${esc(oportunidade.id)}" data-k="${k}">⚔ ${esc(n)}</button>`)
       .join('') +
-    (token.membro === usuarioLogado.id && (!oportunidade.mot || oportunidade.mot.mag)
-      ? magiasDoConjuradorDeGuerra(info.f)
-          .map(
-            x =>
-              `<button class="btn sm" data-a="oaatk" data-v="${esc(oportunidade.id)}" data-k="m${x.i}"` +
-              ` title="Conjurador de Guerra: ${esc(x.tx)}">✦ ${esc(x.n)}</button>`
-          )
+    (token.membro === usuarioLogado.id && (!oportunidade.mot || oportunidade.mot.mag || oportunidade.mot.soMagia)
+      ? (oportunidade.mot && oportunidade.mot.soMagia ? magiasDeUmAlvo(info.f) : magiasDoConjuradorDeGuerra(info.f))
+          .map(x => `<button class="btn sm" data-a="oaatk" data-v="${esc(oportunidade.id)}" data-k="m${x.i}"` + ` title="${esc(x.tx)}">✦ ${esc(x.n)}</button>`)
           .join('')
       : '');
   const h =

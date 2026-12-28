@@ -543,6 +543,7 @@ function nomesDasReacoesQueFaltavam(ficha, contas) {
   ['Escaramuça', 'Movimento Inspirador', 'Galhos da Árvore', 'Halo de Esporos', 'Puxão do Guardião', 'Tiros Magistrais'].forEach(nome => {
     if (temHabilidade(ficha, nome)) nomes.push([nome, '']);
   });
+  REACOES_DE_OUTRA_HORA.forEach(nome => temHabilidade(ficha, nome) && nomes.push([nome, ''])); // 40-ficha/237
   if (ficha.especie === 'worgen') nomes.push(['Voo Sombrio', '']);
   if (/^transmorfo(24)?_passos$/.test(ficha.especie)) nomes.push(['Transformação (Passos Longos)', '']);
   return nomes;

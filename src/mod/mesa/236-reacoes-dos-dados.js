@@ -1,5 +1,5 @@
 /* ---------- Reações que mexem com o acaso: Sorte Farta (aliado tirou 1), Pedra Ioun da Absorção (engole a magia) ----------
-   E o Halo de Esporos de quem chega perto. O pedido entre aparelhos é o mesmo das outras reações (pedeReacao, 090). */
+   O pedido entre aparelhos é o mesmo das outras reações (pedeReacao, 090). */
 
 /* ================= Sorte Farta (talento de halfling): um aliado a até 9 m tirou 1 no d20 ================= */
 const temSorteFarta = token => token.membro && (fichaEscondida(token) || temTalento(infoDoToken(token).f, ['x_sorte_farta']));
@@ -53,9 +53,7 @@ function absorveUsa(pedido, opcao, resp) {
   resp({ n: infoDoToken(token).nome, com: opcao.n, sis: '2014', ok: 1, det: `magia de ${circulo}º absorvida` });
 }
 
-/* ================= Halo de Esporos: alguém entrou a até 3 m (movimentoReage, 070) ================= */
-const podeTerHalo = token => token.membro && (fichaEscondida(token) || temHabilidade(infoDoToken(token).f, 'Halo de Esporos'));
-/* no app do druida: a mesma pergunta do começo do turno (235) */
-const chegouPerto = (token, dele) => {
-  if (token && dele && token.membro === usuarioLogado.id) perguntaDaVirada(dele, 'entra');
+/* no app de quem vigia: alguém entrou ou saiu de perto (avisaOsVigias, 237); a pergunta é a mesma da virada do turno (235) */
+const chegouPerto = (token, dele, momento) => {
+  if (token && dele && token.membro === usuarioLogado.id) perguntaDaVirada(dele, momento || 'entra');
 };

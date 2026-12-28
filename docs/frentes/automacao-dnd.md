@@ -513,7 +513,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - mod/mesa/232: revides, Alvo Evanescente (erraram você) e Surto Vingativo (passou na salvaguarda). `mot.van` dá vantagem no revide e `mot.mk` limita à arma do item.
 - Defesas Sedutoras de 2024: faltava o atacante fazer SAB ou sofrer o mesmo dano em psíquico.
 - Desvanecer e Segunda Chance não tinham contador: agora 1×/descanso curto.
-- Falta: as de subclasses de fãs. Ornamentos Escamados, Escudo de Ruídio e Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
+- Falta: Ornamentos Escamados, Escudo de Ruídio e Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
 - Espada da Resposta: o dano que ignora resistência e imunidade ainda é ajustado à mão. Teste: `testes/reacoes_que_faltavam.py`.
 - **E do feiticeiro:** `ficha.laminaEnc` (benefício da Lâmina Encantada, vale enquanto houver concentração), `circuloComSangue` (a próxima magia conta como de círculo
   maior), `dadosMg` (área com dado por círculo), `elementoQuePenetra` e `mutacaoSobrevivente`. `testes/modulos.js` acusa dois botões com o mesmo id.
@@ -545,3 +545,13 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - Fúria Orc: dado a mais por arma (`furiaorc8`...) e revide depois da Resistência Implacável. O talento não tinha contador.
 - Halo de Esporos: `movimentoReage` avisa o druida (`k: 'en'`) quando alguém entra a 3 m. Efeito `naovan`: ninguém a até N metros ataca com vantagem (transmorfo da caça).
 - Inverter a Gravidade, a telepatia e o objeto em chamas do Mythal são só aviso. Teste: `testes/reacoes_dos_dados.py`.
+
+## Reações das subclasses de fãs e livros menores (27/12/2026, conta 3)
+- `40-ficha/237` só acrescenta linhas às tabelas de 232; efeitos em mod/ficha/237; erro, 1 natural e quem chega ou sai em mod/mesa/237 (`VIGIAS`: característica, metros, também ao sair).
+- Prontas: Reflexão Rotunda, Dados Viciados, Coração Forjado, Fuga na Tinta, Mestre da Esgrima, Mártir Sombrio, Deslocamento Temporal, Futuro Convergente, Conto da Arrogância,
+  Clareza de Batalha, Postura Defensiva, Aprimoramento Sigílico, Clareza de Catha, Extrair Aspectos, Impulsão Arcana, Poesia na Miséria, Ilha Temporal, Águas Tempestuosas.
+- Resposta de ajuda em salvaguarda aceita `novo` (rola de novo), `maior` e `passa`; a ajuda vai até 18 m (só o Futuro Convergente usa mais de 9).
+- `reacaoFicha` não repete mais a mesma reação: a lida do texto e a da tabela apareciam as duas (Esquiva Sobrenatural Guiada).
+- Falta: o poço do Cruzado (Contra-Ataque Furioso, Surto Fervoroso, Duro de Matar) depende da Determinação Inabalável, que ainda não adia o dano. Também Sinfonia do Conflito,
+  Atração Violenta, Bênção de Oketra e de Rhonas, Fios do Destino, Voz de Comando, Companheiro Primevo, Sementes Sombrias, Seguir o Inimigo e Interferência Lendária.
+- Coração Forjado é uma entre quatro escolhas da Forma Perfeita, e a ficha não guarda qual: a reação aparece para todos. Teste: `testes/reacoes_de_fas.py`.

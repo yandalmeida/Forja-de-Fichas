@@ -748,7 +748,15 @@ Object.assign(PASSOS_DOS_LIVROS, {
       })
   },
   /* Monge */
-  extraiasp: { mesa: true, impede: umMarcado(9), faz: revelaDefesas },
+  extraiasp: {
+    mesa: true,
+    impede: umMarcado(9),
+    faz(situacao) {
+      revelaDefesas(situacao);
+      const alvo = umInimigoPerto(situacao.eu, 9);
+      pedeCondicoes([alvo.id], [], 'Aspectos extraídos', { src: situacao.eu.id, livre: 1, nt: 'se errar o monge, leva um ataque desarmado de resposta' });
+    }
+  },
   extorque: passoNumAlvo('', 1.5, 'sab', ({ eu }) => ({
     at: 'car',
     nome: 'Extorquir a Verdade',

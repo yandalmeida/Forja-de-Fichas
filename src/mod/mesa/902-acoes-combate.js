@@ -262,7 +262,7 @@ Object.assign(act, {
       gravaEconomia(token, { prep: undefined });
     }
     if (/^m\d+$/.test(botao.dataset.k)) {
-      oportunidadeMagia(token, oportunidade.a, +botao.dataset.k.slice(1));
+      oportunidadeMagia(token, oportunidade.a, +botao.dataset.k.slice(1), oportunidade.mot && oportunidade.mot.res);
       return;
     }
     if (postura) gravaEconomia(token, { opx: economiaDe(token).opx - 1 || undefined });

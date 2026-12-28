@@ -121,7 +121,8 @@ async function reageNaVirada(idDaEntrada, quando) {
 const TEXTOS_DA_VIRADA = {
   fim: ['⚡ Fim do turno ao seu lado', 'terminou o turno'],
   ini: ['⚡ Começo de turno perto de você', 'começou o turno'],
-  entra: ['⚡ Chegou perto de você', 'chegou perto']
+  entra: ['⚡ Chegou perto de você', 'chegou perto'],
+  sai: ['⚡ Saiu de perto de você', 'saiu do seu alcance']
 };
 /* true = usei a reação */
 async function perguntaDaVirada(dele, quando) {

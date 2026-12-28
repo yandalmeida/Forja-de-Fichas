@@ -675,7 +675,9 @@ function ajudasNaSalvaguarda(token, t, d) {
     f = K.f,
     c = K.c,
     O = [];
-  if (!f || !c || (token.id !== t.id && metrosEntre(token, t) > 9.01) || (+f.pv.atual || 0) <= 0) return O;
+  if (!f || !c || (token.id !== t.id && metrosEntre(token, t) > 18.01) || (+f.pv.atual || 0) <= 0) return O;
+  O.push(...futuroNaSalvaguarda(f)); // a até 18 m (mod/mesa/237)
+  if (token.id !== t.id && metrosEntre(token, t) > 9.01) return O.filter(o => modoDaReacao(f, o.n) !== 'n');
   const r = recursosDaFicha(f, c).find(z => /^Lampejo de Genialidade/i.test(z.n)),
     n = r ? r.max - (+(f.res || {})[r.id] || 0) : 0,
     b = Math.max(1, c.m.int);
@@ -683,7 +685,7 @@ function ajudasNaSalvaguarda(token, t, d) {
     O.push({ n: 'Lampejo de Genialidade', d: 'soma ' + b + ': ' + (+d.tot + b) + ' contra CD ' + +d.cd + ' · gasta 1 uso (' + n + ')', res: r.id, soma: b });
   if (f.sis !== '2014' && (d.cond || []).some(k => k === 'enfeiticado' || k === 'amedrontado') && opcoesDeFeitico(f).some(x => /^Contraencanto$/i.test(x.n)))
     O.push({ n: 'Contraencanto', d: 'rola de novo, com vantagem', van: 1 });
-  O.push(...ajudasQueFaltavamNaSalvaguarda(f, c, +d.cd - +d.tot)); // 40-ficha/232
+  O.push(...ajudasQueFaltavamNaSalvaguarda(f, c, +d.cd - +d.tot), ...ajudasDosFasNaSalvaguarda(f, c, d)); // 232 e 237
   return O.filter(o => modoDaReacao(f, o.n) !== 'n');
 }
 function salvaguardaAjudaUsa(pedido, opcao, resp) {
@@ -709,7 +711,8 @@ function salvaguardaAjudaUsa(pedido, opcao, resp) {
     det: esc('na salvaguarda de ' + nomeVisto(MAPA.toks.get(pedido.ds.t)))
   });
   desenhaIniciativa();
-  resp({ n: opcao.n, soma, van: opcao.van ? 1 : 0 });
+  if (opcao.exausto) ganhaExaustao(token, 1); // Futuro Convergente (237)
+  resp({ n: opcao.n, soma, van: opcao.van ? 1 : 0, novo: opcao.novo, maior: opcao.maior, passa: opcao.passa });
 }
 /* um d20 meu que falhou fora de salvaguarda (morte, agarrar, esconder): pergunta se gasta a Inspiração; devolve { novo, nat } ou null */
 async function inspiracaoNaFalha(ficha, teste, texto) {
@@ -792,7 +795,7 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
       lista = [...MAPA.toks.values()].filter(E => {
         try {
           return (
-            (E.id === token.id ? temReacaoLivre(E) && alcancaODono(E) : podeAjudar(E, token) && metrosEntre(E, token) <= 9.01) &&
+            (E.id === token.id ? temReacaoLivre(E) && alcancaODono(E) : podeAjudar(E, token) && metrosEntre(E, token) <= 18.01) &&
             (fichaEscondida(E) || ajudasNaSalvaguarda(E, token, ds).length)
           );
         } catch (e) {
@@ -803,7 +806,9 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
       const A_ = await pedeReacao('sv', ds, lista);
       if (A_ && SESSAO) {
         texto.push(A_.r.n);
-        if (A_.r.van) refaz(true);
+        if (A_.r.passa) rolagem.tot = rolagem.cd;
+        else if (A_.r.novo) refaz(false, 0, A_.r.maior);
+        else if (A_.r.van) refaz(true);
         else {
           rolagem.tot += +A_.r.soma || 0;
           texto.push('+' + (+A_.r.soma || 0) + ' = ' + rolagem.tot);

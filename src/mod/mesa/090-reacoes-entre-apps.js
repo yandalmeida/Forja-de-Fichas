@@ -189,7 +189,11 @@ function ouveReacoesPedidas(pedido) {
     return;
   }
   if (pedido.k === 'en') {
-    chegouPerto(MAPA.toks.get(pedido.e), MAPA.toks.get(pedido.a)); // Halo de Esporos (236)
+    chegouPerto(MAPA.toks.get(pedido.e), MAPA.toks.get(pedido.a), pedido.q); // Halo de Esporos e outros (236 e 237)
+    return;
+  }
+  if (pedido.k === 'n1') {
+    poesiaNaMiseria(MAPA.toks.get(pedido.e), MAPA.toks.get(pedido.a)); // 237
     return;
   }
   if (pedido.k === 'er') {
@@ -620,6 +624,7 @@ function respostaAoErro(token, ajudante) {
     if (ficha && (+ficha.pv.atual || 0) > 0) {
       alvoEvanescente(token, ficha); // 232
       tirosMagistrais(token, ajudante, ficha); // 235
+      revidesDoErroDosFas(token, ajudante, ficha); // 237
     }
     if (
       !ficha ||
