@@ -390,3 +390,6 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported tatuagemNaSalvaguarda */
+
+/* Concentração Inabalável (11º): cada dado de vida cura mais (act.hd, mod/ficha/900) */
+const curaDoSadhaka = ficha => (doMonge('sadhaka', 11)(ficha) ? Math.floor(nivelDeMonge(ficha) / 2) : 0);

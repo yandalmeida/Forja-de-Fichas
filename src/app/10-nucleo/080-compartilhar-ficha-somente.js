@@ -399,7 +399,7 @@ function armaBase(nome) {
 function profArma(ficha, contas, w) {
   if (w.profMan !== undefined && w.profMan !== '') return !!w.profMan;
   if (w.profMan === undefined && w.prof === false) return false;
-  if (treinoDaArmaEscolhida(ficha, w)) return true; // arma de kensei (40-ficha/246)
+  if (treinoDaArmaEscolhida(ficha, w) || ehArmaDoPacto(ficha, w)) return true; // arma de kensei (40-ficha/246) e do pacto (255)
   if (w.swk) return true; // arma do SW5e: a proficiência já foi decidida pela classe (swProficiente)
   const treino = (contas && contas.tr) || treinoDe(ficha),
     base = armaBase(w);

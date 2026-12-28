@@ -33,7 +33,7 @@ function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, comOpo
     golpe: 1, // não é um ataque da ação Atacar (Ritmo da Lâmina Wuju, 251)
     ...(adv || extras.adv ? { adv: true } : {}),
     alc: alcanceDoGolpe(ficha, arma),
-    tipo: arma.tipo || '',
+    tipo: tipoDeDanoDaArma(ficha, arma) || '',
     crit: ataque.crit,
     src: eu.id,
     ...(comOportunidades && situacaoLigada(eu) ? { sitW: arma, sitF: ficha.id } : {}),
@@ -43,7 +43,7 @@ function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, comOpo
       label: 'Dano · ' + arma.nome + nomes,
       expr: juntaDano(base, extras.e),
       partes: [
-        ...partesDoDano(base, arma.tipo),
+        ...partesDoDano(base, tipoDeDanoDaArma(ficha, arma)),
         ...extras.e.map((dano, i) => [String(dano).replace(/^\+/, ''), extras.et[i] || tiposDe(arma.tipo)[0] || arma.tipo || ''])
       ],
       fl: marcaDaArma(ficha, contas, arma),

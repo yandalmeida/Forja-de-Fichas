@@ -43,13 +43,6 @@ const AREA_FIX = {
   'pulso arcano': { f: 'circ', m: 3, em: 1, lab: 'Emanação de 3 m' },
   'palavra de radiância': { f: 'circ', m: 1.5, em: 1, lab: 'Emanação de 1,5 m' }
 };
-/* metros do alcance de uma magia do catálogo ("36 m"); 0 quando é pessoal, toque ou sem número */
-function metrosDoAlcanceDaMagia(doLivro) {
-  const texto = String((doLivro && doLivro.a) || '');
-  if (/pessoal|toque|si mesmo/i.test(texto)) return 0;
-  const achado = texto.match(/(\d+(?:[.,]\d+)?)\s*m\b/i);
-  return achado ? +achado[1].replace(',', '.') : 0;
-}
 function areaDe(txt, nome) {
   const fx = nome && AREA_FIX[String(nome).toLowerCase()];
   if (fx) return { ...fx };

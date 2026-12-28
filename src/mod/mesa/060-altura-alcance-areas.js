@@ -108,7 +108,7 @@ const fichaDoMonstro = t => {
 const bonusDaDisputa = (t, k) => {
   const i = infoDoToken(t),
     h = fichaDoMonstro(t);
-  return i.f ? calcula(i.f).sk[k] || 0 : h ? periciaDoMonstro(h, k) : 0;
+  return (i.f ? calcula(i.f).sk[k] || 0 : h ? periciaDoMonstro(h, k) : 0) + bonusNaPericia(t, k);
 };
 function cdDaDisputa(t) {
   const f = infoDoToken(t).f,
@@ -503,6 +503,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
     efeitosDoToken(alvo).forEach(e => {
       if (e.dc) conta.db.push([e.dc, e.n]);
       if (e.dcs && atacante && e.src === atacante.id) conta.db.push(['-' + e.dcs, e.n]);
+      if (e.desvDe && atacante && e.src === atacante.id) conta.d.push(e.n); // mod/ficha/255
     });
   // Vento Protetor e Investidura de Vento (mod/ficha/219): só armas à distância
   if (alvo && alc && alc.t === 'dist' && !alc.mag && efeitosDoToken(alvo).some(e => e.adist)) conta.d.push('Vento');
@@ -565,6 +566,8 @@ function efeitoDetalhe(efeito) {
     );
   if (efeito.ca) partes.push('CA ' + comSinal(+efeito.ca));
   if (efeito.dk) partes.push(efeito.dk + ' nos testes');
+  for (const k in efeito.skm || {}) partes.push(comSinal(+efeito.skm[k]) + ' em ' + (NOME_DA_PERICIA[k] || k));
+  if (efeito.desvDe) partes.push('desvantagem para quem o acertou, até o fim do turno');
   if (efeito.da || efeito.ds)
     partes.push((efeito.da || efeito.ds) + ' em ' + [efeito.da && 'ataques', efeito.ds && 'salvaguardas'].filter(Boolean).join(' e '));
   if (efeito.dc) partes.push('quem ataca: ' + efeito.dc);
@@ -688,6 +691,8 @@ function efeitoMonta(token, conds, de, molde) {
     'vo', // vê o invisível
     'dve', // visão no escuro, em metros
     'loc', // quem pôs o efeito sabe onde o token está
+    'skm', // bônus numa perícia só: { furt: 10 } (Passos sem Rastro)
+    'desvDe', // ataques de quem pôs o efeito têm desvantagem
     'dcs', // tira isto dos ataques de quem pôs o efeito (Defesa contra Ataques Múltiplos, SW5e)
     'crt', // crítico a partir deste número contra o token (40-ficha/221)
     'seCond', // vel0 só enquanto o token tiver esta condição: Medo Paralisante (mod/ficha/240)

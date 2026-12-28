@@ -175,6 +175,7 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, criticos, ATQ 
     if (t) efeitoRevida(t, src, ATQ[id].c);
   });
   if ((extra.cond || extra.ef) && atingidos.length) pedeCondicoes(atingidos, extra.cond || [], extra.efn || label, extra.ef);
+  if (extra.noAcerto && atingidos.length) extra.noAcerto(atingidos); // Garra de Hadar (mod/ficha/255)
   if (extra.avisoNoAcerto && atingidos.length) extra.avisoNoAcerto();
   if (extra.feridaNoAcerto && atingidos.length) pedeSalvaguardaDaFerida(extra.feridaNoAcerto, atingidos); // 50-oficina/085
   if (!src) return;
@@ -186,6 +187,7 @@ function efeitosDoAcerto({ label, extra, src, alvos }, { acertos, criticos, ATQ 
     }
   });
   defendeDeMultiplosSw(src, atingidos); // mod/mesa/223
+  defendeDeMultiplos(src, atingidos); // mod/ficha/255
   if (extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alvos, atingidos);
   if (extra.swAcerto) swAoAcertar(extra.swAcerto, src, atingidos, criticos);
   if (extra.swMunicao) {

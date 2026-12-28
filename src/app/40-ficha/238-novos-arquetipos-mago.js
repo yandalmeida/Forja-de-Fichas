@@ -1,7 +1,6 @@
 /* ================= NOVOS ARQUÉTIPOS: MAGO =================
    Contas e botões das seis tradições, conferidas no livro. O que cada botão faz está em mod/ficha/238, pelo mesmo id. */
 const doMago = (chave, nivel) => doNovoArquetipo('mago', chave, nivel);
-const nivelDeMago = ficha => nivelNaClasse(ficha, 'mago');
 const ehArco = arma => /^arco/i.test(armaBase(arma) || arma.nome || '');
 
 /* armas e armaduras que a tradição treina (treinoDe, 10-nucleo/080), nas duas edições */
@@ -13,11 +12,6 @@ const ehArco = arma => /^arco/i.test(armaBase(arma) || arma.nome || '');
     [prefixo + 'teurgia']: ['', 'l']
   };
 });
-
-/* ---- Arquearia Arcana ---- */
-/* com um espaço de 4º ou mais livre, no 7º: flecha de energia, mágica e sem munição (rolagem e munição, mod/ficha/900) */
-const flechaDeEnergia = (ficha, contas, arma) => ehArco(arma) && doMago('arquearia', 7)(ficha) && espacosLivres(ficha, contas).some(espaco => +espaco >= 4);
-const tiroEhMagico = (ficha, contas, arma) => ehArco(arma) && (!!efeitoNoTokenDaFicha(ficha, 'Tiro Arcano') || flechaDeEnergia(ficha, contas, arma));
 FONTES_DE_DANO_EXTRA.push(({ ficha }, add) => {
   const tiro = efeitoNoTokenDaFicha(ficha, 'Tiro Arcano');
   if (tiro) add({ id: 'tiroarcanomago', n: 'Tiro Arcano', e: tiro.dadosMg, w: W => ehArco(W.arma), sempre: true, q: 'só neste ataque' });
@@ -133,5 +127,3 @@ ACOES_DOS_LIVROS.push(
     recurso: 'Intervenção Divina'
   }
 );
-
-/* exported flechaDeEnergia, tiroEhMagico, nivelDeMago */

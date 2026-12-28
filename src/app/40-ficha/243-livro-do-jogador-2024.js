@@ -31,9 +31,6 @@ const dadoMarcial = (ficha, contas) => {
   const artes = recursosDaFicha(ficha, contas).find(recurso => recurso.id === 'artes');
   return ((artes && String(artes.roll || '').match(/d\d+/)) || ['d8'])[0];
 };
-/* Sintonia Elemental: + 3 m nos golpes desarmados (alcanceDoGolpe, mod/ficha/221) */
-const alcanceDaSintonia = (ficha, arma, alcance) =>
-  alcance.t === 'cac' && ehDesarmado(arma) && emSintonia(ficha) && (!iniciativaLigada() || ehMinhaVez()) ? { ...alcance, n: alcance.n + 3 } : alcance;
 FONTES_DE_DANO_EXTRA.push(({ ficha, contas }, add) => {
   if (emSintonia(ficha) && nivelNaClasse(ficha, 'monge') >= 17)
     add({
@@ -63,9 +60,6 @@ GOLPES_ASTUTOS.push({
   sk: 'ladrao',
   t: 'o ataque não revela você, se terminar o turno atrás de boa cobertura'
 });
-
-/* ---- turno a mais e Inspiração ---- */
-const temReflexosDeLadrao = daBase('ladino', 'ladrao', 17, 17);
 
 /* ---- botões ---- */
 /* o do Livro do Jogador, não o Cavaleiro (Cavalier) do Xanathar, que tem a mesma chave */
@@ -268,4 +262,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported usaForcaNaFuria, formaFirme, fontesDoJogador, defesasDoJogador, defesaDesligada, alcanceDaSintonia, temReflexosDeLadrao */
+/* exported usaForcaNaFuria, formaFirme, fontesDoJogador, defesasDoJogador, defesaDesligada */

@@ -463,3 +463,10 @@ const fantasmaDe = eu =>
 
 /* exported maestriaTrocada, focoElevado, devolveOPensamento, armaEmboscadaMagica, caiuNaEmboscada, tempoDaSubclasse, alcanceDaIlusao,
    maldicaoMistica, venenoDoAssassino, continuaEscondido, guerreiroHeroico, segundosTurnos, apagaSegundosTurnos, somaNaIniciativa, descansoDoJogador */
+
+/* Sintonia Elemental: + 3 m nos golpes desarmados (alcanceDoGolpe, mod/ficha/221) */
+const alcanceDaSintonia = (ficha, arma, alcance) =>
+  alcance.t === 'cac' && ehDesarmado(arma) && emSintonia(ficha) && (!iniciativaLigada() || ehMinhaVez()) ? { ...alcance, n: alcance.n + 3 } : alcance;
+
+/* ---- turno a mais e Inspiração ---- */
+const temReflexosDeLadrao = daBase('ladino', 'ladrao', 17, 17);

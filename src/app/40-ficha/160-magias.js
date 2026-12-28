@@ -803,6 +803,8 @@ function conjuradorDeGuerra(ficha, V) {
   if (temTalento(ficha, ['guerra', 'guerra14']) && !V.v.includes('Conjurador de Guerra')) V.v.push('Conjurador de Guerra');
   // Magia Estendida (2024): vantagem para manter a concentração na magia estendida
   if (ficha.conc && ficha.concEstendida === ficha.conc && !V.v.includes('Magia Estendida')) V.v.push('Magia Estendida');
+  // Mente Sobrenatural (invocação do bruxo, 2014 e 2024)
+  if (temInvocacao(ficha, ['mente24', 'mentetce'])) V.v.push('Mente Sobrenatural');
   return V;
 }
 function rolaConcentracao(dc) {

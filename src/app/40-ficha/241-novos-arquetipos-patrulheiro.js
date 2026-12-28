@@ -7,17 +7,6 @@ const nivelDePatrulheiro = ficha => nivelNaClasse(ficha, 'patrulheiro');
 const emTerrenoFavorito = ficha => !!(ficha.dmgX || {}).terrenofav;
 const naCidade = ficha => !!(ficha.dmgX || {}).nacidade && doPatrulheiro('urbano', 3)(ficha);
 const noTerritorioDeCaca = ficha => emTerrenoFavorito(ficha) && doPatrulheiro('guardiao', 15)(ficha);
-
-/* ---- Flagelo: ficha.inimFav guarda os tipos; os da classe (2014) e os da subclasse contam juntos ---- */
-const INIMIGOS_FAVORITOS = [
-  ...['Aberração', 'Besta', 'Celestial', 'Constructo', 'Corruptor', 'Dragão', 'Elemental', 'Fada', 'Gigante', 'Humanoide', 'Limo'],
-  ...['Monstruosidade', 'Morto-vivo', 'Planta']
-];
-const quantosInimigosFavoritos = ficha => {
-  const nivel = nivelDePatrulheiro(ficha);
-  const daClasse = ficha.sis === '2014' ? 1 + (nivel >= 6 ? 1 : 0) + (nivel >= 14 ? 1 : 0) : 0;
-  return daClasse + (doPatrulheiro('flagelo', 3)(ficha) ? 1 + (nivel >= 10 ? 1 : 0) : 0);
-};
 /* o Flagelo, e qualquer patrulheiro de 2014 no 20º nível (Matador de Inimigos, 40-ficha/244) */
 const temInimigoFavorito = ficha => doPatrulheiro('flagelo', 3)(ficha) || (ficha.sis === '2014' && nivelNaClasse(ficha, 'patrulheiro') >= 20);
 function ehInimigoFavorito(ficha, alvo) {
@@ -234,4 +223,4 @@ function anotaAtaqueDoPatrulheiro({ extra, src, alvos }, acertos) {
 }
 
 /* exported fontesDosPatrulheiros, passoDeBatedor, armasDosPatrulheiros, reacoesDosPatrulheiros, esquivaNaSalvaguarda, anotaAtaqueDoPatrulheiro */
-/* exported quantosInimigosFavoritos, noTerritorioDeCaca, INIMIGOS_FAVORITOS */
+/* exported noTerritorioDeCaca */

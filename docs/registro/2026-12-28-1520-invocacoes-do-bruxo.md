@@ -1,0 +1,1 @@
+Luta de teste do bruxo: Mente Sobrenatural dá vantagem na concentração, Lança Mística/Sobrenatural muda o alcance da Rajada, Garra de Hadar puxa, Lança da Letargia atrasa, Lâmina Devoradora conta 3 ataques e Athame soma 1d4. `mod/ficha/255`, `extra.noAcerto` em `efeitosDoAcerto`.

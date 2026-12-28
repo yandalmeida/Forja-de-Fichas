@@ -9,10 +9,10 @@ a('agon24',{n:'Explosão Agonizante',lv:2,v:'24',pk:'phb',rep:true,r:'Escolha um
 a('armsomb24',{n:'Armadura das Sombras',lv:1,v:'24',pk:'phb',r:'Armadura Arcana em você à vontade, sem gastar espaço.',fx:{ca13:true,mag:['Armadura Arcana']}});
 a('passoasc24',{n:'Passo Ascendente',lv:5,v:'24',pk:'phb',r:'Levitação em você à vontade, sem espaço.',fx:{mag:['Levitação']}});
 a('visdiabo24',{n:'Visão do Diabo',lv:2,v:'24',pk:'phb',r:'Enxerga normalmente em escuridão, mágica ou não, até 36 m.',fx:{sent:'Visão do Diabo 36 m'}});
-a('lamdevor24',{n:'Lâmina Devoradora',lv:12,v:'24',pk:'phb',inv:'lamsed24',r:'Lâmina Sedenta passa a dar dois ataques extras com a arma do pacto.',fx:{nota:'Lâmina Devoradora: 3 ataques com a arma do pacto'}});
+a('lamdevor24',{n:'Lâmina Devoradora',lv:12,v:'24',pk:'phb',inv:'lamsed24',r:'Ataca três vezes com a arma do pacto na ação de Ataque, em vez das duas da Lâmina Sedenta.',fx:{nota:'Lâmina Devoradora: 3 ataques com a arma do pacto'}});
 a('mente24',{n:'Mente Sobrenatural',lv:1,v:'24',pk:'phb',r:'Vantagem nas salvaguardas de CON para manter concentração.',fx:{nota:'Mente Sobrenatural: vantagem para manter concentração'}});
 a('golpe24',{n:'Golpe Sobrenatural',lv:5,v:'24',pk:'phb',pacto:'lamina',r:'Ao acertar com a arma do pacto, gaste um espaço de pacto: +1d8 de energia por círculo e pode derrubar o alvo Enorme ou menor.',fx:{roll:{n:'Golpe Sobrenatural',dado:'pacto'}}});
-a('lanca24',{n:'Lança Sobrenatural',lv:2,v:'24',pk:'phb',rep:true,r:'Um truque de bruxo com alcance de 3 m ou mais passa a ter alcance de 9 m × nível de bruxo.'});
+a('lanca24',{n:'Lança Sobrenatural',lv:2,v:'24',pk:'phb',rep:true,r:'Um truque de bruxo com alcance de 3 m ou mais ganha 9 m de alcance por nível de bruxo.'});
 a('vigor24',{n:'Vigor Demoníaco',lv:2,v:'24',pk:'phb',r:'Vitalidade Falsa (False Life) em você à vontade, sem espaço; o dado vira o máximo.',fx:{mag:['Vitalidade Falsa'],magMax:true}});
 a('olhar24',{n:'Olhar de Duas Mentes',lv:5,v:'24',pk:'phb',r:'Ação bônus: toque um voluntário e use os sentidos dele até o fim do seu próximo turno, prolongável; conjura de onde ele está.'});
 a('dadivaprof24',{n:'Dádiva das Profundezas',lv:5,v:'24',pk:'phb',r:'Respira na água e nada no seu deslocamento; Respirar na Água 1×/descanso longo sem espaço.',fx:L1('Respirar na Água (invocação)')});

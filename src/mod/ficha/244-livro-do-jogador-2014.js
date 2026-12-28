@@ -238,3 +238,6 @@ const descansoDoJogador14 = ficha => {
 };
 
 /* exported foraDaProtecaoNatural, santuarioNatural, pisaNasPlantas, matadorNoErro, andaNaSurdina, descansoDoJogador14 */
+
+/* Ataque Primitivo (Lua 6º): em forma de fera, os ataques contam como mágicos (act.bestatk, mod/ficha/900) */
+const feraMagica = ficha => !!ficha.forma && (daBase('druida', 'lua', 6, NUNCA)(ficha) || oficial('druida', 'ar_aranha', 6)(ficha));

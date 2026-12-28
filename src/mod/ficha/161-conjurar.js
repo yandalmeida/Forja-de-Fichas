@@ -227,7 +227,8 @@ function ataqueDaMagia(conj, textoDoRaio) {
     cond: efC && efQ !== 'sempre' ? efC : repulsiva ? [] : null,
     ef: efM || repulsiva,
     efn: magia.nome,
-    alc: { ...alcanceMagia(dano), mag: 1 },
+    alc: { ...alcanceDaRajada(ficha, magia, alcanceMagia(dano)), mag: 1 }, // 255
+    noAcerto: raioQueAcerta(ficha, magia, token),
     after: dm ? danoDoAtaqueMagico(conj) : null
   });
   if (efC && efQ === 'sempre' && temAlvosMarcados()) pedeCondicoes([...MAPA.alvos], efC, magia.nome, efM);
@@ -265,7 +266,8 @@ function efeitoNosAliados({ magia, token, ef, efC, efM }) {
     return t && ladoDe(t) === meuLado;
   };
   const aliados = ef.eu === 2 ? [] : [...MAPA.alvos].filter(aliado);
-  pedeCondicoes(aliados.length ? aliados : token ? [token.id] : [], efC, magia.nome, efM);
+  const semMarca = !token ? [] : ef.emVolta ? aliadosEmVolta(token, ef.emVolta) : [token.id];
+  pedeCondicoes(aliados.length ? aliados : semMarca, efC, magia.nome, efM);
   if (aliados.length) marcaAlvos([...MAPA.alvos].filter(id => !aliados.includes(id)));
 }
 
@@ -275,8 +277,8 @@ const efeitoSePassar = ({ ef, token }) => (ef && ef.ok ? { efOk: { src: token ? 
 /* o dano que acompanha uma salvaguarda, para o painel do mapa rolar */
 /* Convocar Relâmpagos conjurada ao ar livre numa tempestade: +1d10 em todos os raios (caixa na janela de conjurar, mod/ficha/163) */
 const comTempestade = (ficha, d, dm) => (d && d.n === 'Convocar Relâmpagos' && ficha.relampagoTempestade ? dm + '+1d10' : dm);
-function danoComSalvaguarda({ nv, ficha, d, dm }) {
-  if (!dm) return null;
+function danoComSalvaguarda({ nv, ficha, d, dm, ef }) {
+  if (!dm || (ef && ef.soNoTurno)) return null;
   const metade = metadeNoSucesso(nv, d && d.n, d) || truquePotente(ficha, nv); // Truque Potente (40-ficha/198)
   return { expr: comTempestade(ficha, d, dm), tipo: (d && d.tipo) || '', metade, mg: 1, ig: marcasDaMagia(ficha, d), ...magiaPotencializada(ficha) };
 }
@@ -411,6 +413,7 @@ function preparaEfeitoDaMagia(conj) {
   const efM = efC ? efeitoMolde(ef, doLivro, magia, conta, doLivro ? doLivro.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
   if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +nivel || 1));
+  if (efM && ef.perPorCirculo) efM.per = { ...efM.per, e: Math.max(1, +nivel || 1) + 'd' + ef.perPorCirculo };
   if (efM && ef.dobra) efM.dobra = metrosDaDobra(nivel); // Dobra do Vórtice (mod/ficha/252)
   return Object.assign(conj, {
     ef,

@@ -189,7 +189,8 @@ Object.assign(act, {
         ...desvantagemDaArmadura(contas, sa, k === 'furt' && contas.furtDes),
         ...((contas.it.skv && contas.it.skv[k]) || andaNaSurdina(ficha, k) || olhaComCalma(ficha, k) ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
       });
-    rolaD20(NOME_DA_PERICIA[k], contas.sk[k], {
+    const daMagia = bonusNaPericia(tokenDaFichaAberta(), k); // Passos sem Rastro (mod/mesa/060)
+    rolaD20(NOME_DA_PERICIA[k] + (daMagia ? ' (' + comSinal(daMagia) + ' de magia)' : ''), contas.sk[k] + daMagia, {
       daFicha: fichaAberta().id,
       ...vantagem,
       dd: [...(vantagem.dd || []), ...dadosNaPericia(ficha, k)], // 1d4 da Marca do Dragão e parecidos (40-ficha/218)
@@ -248,15 +249,15 @@ Object.assign(act, {
           ...(extras.adv ? { adv: true } : {}),
           ataque: true,
           alc: alcanceDoGolpe(ficha, arma),
-          tipo: arma.tipo || '',
+          tipo: tipoDeDanoDaArma(ficha, arma) || '',
           crit: ataque.crit,
           mst: maestriaAplicavel(ficha, arma, ataque, contas),
           after: {
             label: 'Dano · ' + arma.nome + (extras.labs.length ? ' + ' + extras.labs.join(' + ') : ''),
             expr: juntaDano(ataque.rola, extras.e.concat(extras.cx ? [extras.cx] : [])),
             partes: [
-              ...partesDoDano(extras.cx ? ataque.rola + '+' + extras.cx : ataque.rola, arma.tipo),
-              ...extras.e.map((e, q) => [String(e).replace(/^\+/, ''), extras.et[q] || tiposDe(arma.tipo)[0] || arma.tipo || ''])
+              ...partesDoDano(extras.cx ? ataque.rola + '+' + extras.cx : ataque.rola, tipoDeDanoDaArma(ficha, arma)), // Pacto da Lâmina (40-ficha/255)
+              ...extras.e.map((e, q) => [String(e).replace(/^\+/, ''), extras.et[q] || tiposDe(tipoDeDanoDaArma(ficha, arma))[0] || arma.tipo || ''])
             ],
             fl: marcaDaArma(ficha, contas, arma), // 221
             gasta: extras.gasta,

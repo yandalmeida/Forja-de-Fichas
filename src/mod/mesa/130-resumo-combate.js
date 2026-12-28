@@ -675,6 +675,7 @@ function salvaguardaEvasao(token, sv) {
   if (d.at !== 'des' || !d.dano || !d.dano.metade || d.dano.metade === 2 || incapacitadoPor(token)) return false;
   if (evasaoCoordenada(token, sv)) return true; // mod/ficha/221
   const i = infoDoToken(token);
+  if (i.f && usaTatica(i.f, 'Evasão')) return true; // Caçador de 2014, 15º (mod/ficha/255)
   return i.f ? opcoesDeFeitico(i.f).some(x => /^Evasão$/i.test(x.n)) : !!(i.mon && (i.mon.tr || []).some(x => /^evas[ãa]o/i.test(x.n || '')));
 }
 const danoDaSalvaguarda = (d, r, tot) =>

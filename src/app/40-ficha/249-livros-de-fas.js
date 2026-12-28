@@ -29,8 +29,6 @@ FONTES_DE_DANO_EXTRA.push(({ ficha }, add) => {
   if (nivel >= 15 && ESSENCIAS_DO_GHAAL.includes(ficha.ghaalEssencia))
     add({ id: 'ghaalel', n: 'Arma Perfeita', e: '1d6', tp: ficha.ghaalEssencia, ...naArma, q: 'na arma escolhida · ' + ficha.ghaalEssencia });
 });
-/* cura mágica a mais em quem recebe: Mais Denso que Água (curaNosPv, mod/mesa/131) */
-const curaAMais = (ficha, contas, de) => (oficial('mago', 'tdr_sangue', 14)(ficha) && MAGIAS_DND.porNome[String(de || '').toLowerCase()] ? contas.pb : 0);
 
 /* ---- um ataque a mais com arma ----
    [id, classe, chave, nível, economia, nome, dica, vale também à distância] */
@@ -262,4 +260,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported criticoDoPistoleiro, fontesDosFas, bonusDoTruque, curaAMais */
+/* exported criticoDoPistoleiro, fontesDosFas, bonusDoTruque */

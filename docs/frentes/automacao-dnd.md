@@ -572,3 +572,7 @@ boneco, programa, dedal, pantógrafo, rouxinol, orbes, poção da disposição, 
 (acaba magias até o círculo `v`), em mod/ficha/227.
 **Sem página para conferir:** varinhas da proeza celestial, bastões da mente afiada, anel da franqueza, olhos do engano, bracelete do atirador e arma de truque.
 Só texto: trocar a base das adagas, tipo do dano da Runa, 1 que vale 2 na armadura de energia, transformação do familiar e desvantagem só de mortos-vivos na Égide.
+
+**Luta de teste com bruxo e patrulheiro (28/12)**, em 40-ficha/255 e mod/ficha/255: invocações, arma do pacto (`armaPacto`, `tipoPacto`), malefícios, táticas do Caçador das duas edições
+(`temTatica`, `usaTatica`; em 2014 dividem o código com o SW5e) e magias do patrulheiro. Efeitos novos: `skm:{furt:10}` (bônus numa perícia só) e `desvDe` (desvantagem só para quem pôs).
+Enquanto a pessoa não escolhe a arma do pacto, os danos do bruxo valem em qualquer arma, como antes. Falta: Lâmina Sedenta não confere se o golpe é com a arma do pacto.

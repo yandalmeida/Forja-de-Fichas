@@ -6,11 +6,10 @@
 /* ---- armas ---- */
 const ehKensei = nivel => deSuplemento('monge', 'kensei', nivel);
 const armaDeKensei = (ficha, arma) => ehKensei(3)(ficha) && (ficha.armasKensei || []).includes(arma.nome);
-const quantasArmasDeKensei = ficha => 2 + [6, 11, 17].filter(nivel => nivelNaClasse(ficha, 'monge') >= nivel).length;
 const armaDoMaldito = (ficha, arma) => !!ficha.armaMaldita && ficha.armaMaldita === arma.nome && deSuplemento('bruxo', 'laminamaldita', 1)(ficha);
 /* atributo que a subclasse deixa usar, se for melhor (contaDoAtaque, 10-nucleo/080): CAR na arma do Guerreiro Maldito, DES na de kensei */
 function atributoDaArmaEscolhida(ficha, arma, contas, automatico) {
-  const melhor = [armaDoMaldito(ficha, arma) && 'car', armaDeKensei(ficha, arma) && 'des'].filter(Boolean);
+  const melhor = [(armaDoMaldito(ficha, arma) || pactoUsaCarisma(ficha, arma)) && 'car', armaDeKensei(ficha, arma) && 'des'].filter(Boolean);
   return melhor.find(atributo => contas.m[atributo] > contas.m[automatico]) || '';
 }
 /* a arma de kensei é arma de monge: usa o dado de Artes Marciais, se for maior */
@@ -21,7 +20,6 @@ function dadoDoKensei(ficha, arma) {
   return faces(marcial) > faces(arma.dado) ? marcial : arma.dado;
 }
 const treinoDaArmaEscolhida = (ficha, arma) => armaDeKensei(ficha, arma); // profArma, 10-nucleo/080
-const kenseiEhMagica = (ficha, arma) => ehKensei(6)(ficha) && armaDeKensei(ficha, arma); // Uno com a Lâmina (act.atk, mod/ficha/900)
 
 TESTES_ARMADOS.manobraeleg = ['Manobra Elegante', ['acro', 'atle']]; // vantagem num teste só (40-ficha/242)
 
@@ -111,9 +109,5 @@ ACOES_DOS_LIVROS.push(
     recurso: 'Passo Etéreo'
   }
 );
-/* Nascido para a Sela (Cavaleiro do Xanathar, 3º): montar e desmontar custam 1,5 m (montariaCusto, mod/mesa/050) */
-const nasceuNaSela = ficha => !!ficha && !ehCpr(ficha) && doXanathar('guerreiro', 'cavaleiro', 3)(ficha);
-/* Frenesi do Bêbado (17º): três golpes a mais na Rajada, em criaturas diferentes (ataquesPorAcao, mod/mesa/050) */
-const golpesDoFrenesi = ficha => (deSuplemento('monge', 'bebado', 17)(ficha) ? 3 : 0);
 
-/* exported atributoDaArmaEscolhida, dadoDoKensei, treinoDaArmaEscolhida, kenseiEhMagica, nasceuNaSela, golpesDoFrenesi */
+/* exported atributoDaArmaEscolhida, dadoDoKensei, treinoDaArmaEscolhida */

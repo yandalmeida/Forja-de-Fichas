@@ -48,6 +48,7 @@ function ataqueDoPatrulheiro({ ficha, eu, extra, alvos }, acertos) {
   const errou = !acertos.length;
   const [alvo] = alvos;
   const arma = extra.sitW || {};
+  if (alvo) COMBATE.atacou = { turno: situacaoTurno(), eu: eu.id, alvo: alvo.id }; // Destruidor de Hordas (255)
   if (noTerritorioDeCaca(ficha)) situacaoMarca(eu, 'primeiroataque');
   // os dois extras são do primeiro ataque: se ele errou, o seguinte não ganha
   if (errou && doPatrulheiro('batedor', 3)(ficha) && andouSeisMetros(eu)) situacaoMarca(eu, 'escaramuca');
@@ -312,3 +313,14 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported patrulheiroRapido, ataquesDoGrito, alcanceDoPatrulheiro, vantagemDosPatrulheiros, ataqueDoPatrulheiro, vantagemDoGuardiao */
+
+/* ---- Flagelo: ficha.inimFav guarda os tipos; os da classe (2014) e os da subclasse contam juntos ---- */
+const INIMIGOS_FAVORITOS = [
+  ...['Aberração', 'Besta', 'Celestial', 'Constructo', 'Corruptor', 'Dragão', 'Elemental', 'Fada', 'Gigante', 'Humanoide', 'Limo'],
+  ...['Monstruosidade', 'Morto-vivo', 'Planta']
+];
+const quantosInimigosFavoritos = ficha => {
+  const nivel = nivelDePatrulheiro(ficha);
+  const daClasse = ficha.sis === '2014' ? 1 + (nivel >= 6 ? 1 : 0) + (nivel >= 14 ? 1 : 0) : 0;
+  return daClasse + (doPatrulheiro('flagelo', 3)(ficha) ? 1 + (nivel >= 10 ? 1 : 0) : 0);
+};

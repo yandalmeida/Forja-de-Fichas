@@ -198,3 +198,7 @@ function descansoDeTasha(ficha) {
 }
 
 /* exported marcaDaInspiracao, ofereceODadoDeVolta, leiServe, gastaALei, sofreNoLugar, dispersaOEnxame, descansoDeTasha */
+
+/* Gigante Rúnico (Cavaleiro Rúnico, 18º): Enorme com o Poder Gigante, + 1,5 m corpo a corpo (alcanceDoGolpe, mod/ficha/221) */
+const alcanceDoGigante = (ficha, alcance) =>
+  alcance.t === 'cac' && (ficha.dmgX || {}).gigante && deSuplemento('guerreiro', 'runico', 18)(ficha) ? { ...alcance, n: alcance.n + 1.5 } : alcance;

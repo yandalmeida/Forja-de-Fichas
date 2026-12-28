@@ -51,11 +51,6 @@ const usaArmaDeFogo = base => FOGO.includes(base);
 /* a arma inteira: as do livro, as que a pessoa criou com nome de arma de fogo e os tiros do Renegado (armasDosFas, 216) */
 const NOME_DE_ARMA_DE_FOGO = /pistola|mosquet|rifle|arcabuz|bacamarte|rev[óo]lver|carabina|escopeta|^tiro do (atirador|pistoleiro)/i;
 const ehArmaDeFogo = arma => !!arma && !arma.swk && (usaArmaDeFogo(armaBase(arma)) || NOME_DE_ARMA_DE_FOGO.test(arma.nome || ''));
-const ignoraLongoAlcance = (ficha, alcance) =>
-  !!ficha && !ehCpr(ficha) && (comTraco('Olhos de Falcão')(ficha) || (usaArmaDeFogo(alcance.base) && comTraco('Maestria em Armas de Fogo')(ficha)));
-/* Membros Longos: +1,5 m corpo a corpo, no seu turno (alcanceDoGolpe, mod/ficha/221) */
-const alcanceDosTracos = (ficha, alcance) =>
-  alcance.t === 'cac' && comTraco('Membros Longos')(ficha) && (!iniciativaLigada() || ehMinhaVez()) ? { ...alcance, n: alcance.n + 1.5 } : alcance;
 /* quem não leva ataque de oportunidade de quem atacou (jogoDePes, 10-nucleo/092): Palma Trêmula, só de quem acertou */
 const saiSemRevide = (ficha, acertou) => !!ficha && !ehCpr(ficha) && (comTraco('Ataque em Movimento')(ficha) || (acertou && comTraco('Palma Trêmula')(ficha)));
 
@@ -106,7 +101,6 @@ function resgatesDosTracos(ficha, contas, teste) {
 
 /* ---- Gêmeos Khenra: com o gêmeo à vista (dmgX.gemeo), o 1 rola de novo; sem ele, imune a amedrontado ---- */
 const comGemeo = ficha => comTraco('Gêmeos Khenra')(ficha) && !!(ficha.dmgX || {}).gemeo;
-const semGemeo = ficha => !!ficha && !ehCpr(ficha) && comTraco('Gêmeos Khenra')(ficha) && !(ficha.dmgX || {}).gemeo;
 /* Vigor Amani: gastar a Inspiração devolve um dado de vida (muda a ficha recebida) */
 function vigorAmani(ficha) {
   if (!comTraco('Vigor Amani')(ficha)) return;
@@ -178,4 +172,4 @@ ACOES_DOS_LIVROS.push(
 );
 const cuspesQueRestam = (ficha, contas) => Math.max(1, contas.m.con) - (+(ficha.res || {}).cuspeacido || 0);
 
-/* exported fontesDosTracos, armasDosTracos, ignoraLongoAlcance, alcanceDosTracos, saiSemRevide, resgatesDosTracos, comGemeo, semGemeo, vigorAmani */
+/* exported fontesDosTracos, armasDosTracos, saiSemRevide, resgatesDosTracos, comGemeo, vigorAmani */

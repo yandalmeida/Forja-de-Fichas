@@ -366,3 +366,10 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported demonologiaNaSalvaguarda */
+
+const nivelDeMago = ficha => nivelNaClasse(ficha, 'mago');
+
+/* ---- Arquearia Arcana ---- */
+/* com um espaço de 4º ou mais livre, no 7º: flecha de energia, mágica e sem munição (rolagem e munição, mod/ficha/900) */
+const flechaDeEnergia = (ficha, contas, arma) => ehArco(arma) && doMago('arquearia', 7)(ficha) && espacosLivres(ficha, contas).some(espaco => +espaco >= 4);
+const tiroEhMagico = (ficha, contas, arma) => ehArco(arma) && (!!efeitoNoTokenDaFicha(ficha, 'Tiro Arcano') || flechaDeEnergia(ficha, contas, arma));

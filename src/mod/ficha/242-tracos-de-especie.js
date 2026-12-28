@@ -296,3 +296,10 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported ataqueDeQuemTemTraco, tracosNoTurno, presencaHeroica, favorDosLoa, gastaTesteArmado, descansoDosTracos */
+
+const ignoraLongoAlcance = (ficha, alcance) =>
+  !!ficha && !ehCpr(ficha) && (comTraco('Olhos de Falcão')(ficha) || (usaArmaDeFogo(alcance.base) && comTraco('Maestria em Armas de Fogo')(ficha)));
+/* Membros Longos: +1,5 m corpo a corpo, no seu turno (alcanceDoGolpe, mod/ficha/221) */
+const alcanceDosTracos = (ficha, alcance) =>
+  alcance.t === 'cac' && comTraco('Membros Longos')(ficha) && (!iniciativaLigada() || ehMinhaVez()) ? { ...alcance, n: alcance.n + 1.5 } : alcance;
+const semGemeo = ficha => !!ficha && !ehCpr(ficha) && comTraco('Gêmeos Khenra')(ficha) && !(ficha.dmgX || {}).gemeo;

@@ -549,7 +549,9 @@ function pedeAcaoParaConjurar(i, ficha, magia, nv, magiaDoLivro) {
         !areaDaMagia(ficha, magiaDoLivro, magia) &&
         !zonaDe(magiaDoLivro, magia))) &&
     !confirmaAtaque(
-      magiaDoLivro.kind === 'ATQ' || MAPA.alvos.size ? alcanceDaIlusao(ficha, magiaDoLivro, alcancePelaMarca(ficha, magia, alcanceMagia(magiaDoLivro))) : null,
+      magiaDoLivro.kind === 'ATQ' || MAPA.alvos.size
+        ? alcanceDaIlusao(ficha, magiaDoLivro, alcancePelaMarca(ficha, magia, alcanceDaRajada(ficha, magia, alcanceMagia(magiaDoLivro))))
+        : null,
       token,
       () => menuDeConjurar(i),
       {

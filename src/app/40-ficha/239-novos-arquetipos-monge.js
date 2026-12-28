@@ -49,8 +49,6 @@ function pocoDoSadhaka(ficha, recursos) {
   const soma = (doMonge('sadhaka', 6)(ficha) ? +ficha.akasha || 0 : 0) - custo;
   return recursos.map(recurso => (soma && (recurso.id === 'ki' || recurso.id === 'foco') ? { ...recurso, max: Math.max(0, recurso.max + soma) } : recurso));
 }
-/* Concentração Inabalável (11º): cada dado de vida cura mais (act.hd, mod/ficha/900) */
-const curaDoSadhaka = ficha => (doMonge('sadhaka', 11)(ficha) ? Math.floor(nivelDeMonge(ficha) / 2) : 0);
 
 /* fontesFx (10-nucleo/050) */
 function fontesDosMonges(ficha) {
@@ -271,4 +269,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported mongeDeFerro, criticoDoPunhoDeFerro, pocoDoSadhaka, curaDoSadhaka, fontesDosMonges, defesasDosMonges */
+/* exported mongeDeFerro, criticoDoPunhoDeFerro, pocoDoSadhaka, fontesDosMonges, defesasDosMonges */

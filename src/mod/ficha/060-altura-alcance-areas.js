@@ -37,6 +37,8 @@ const efeitoTemNumero = efeito =>
       efeito.da ||
       efeito.ds ||
       efeito.dk ||
+      efeito.skm ||
+      efeito.desvDe ||
       efeito.dc ||
       efeito.ca ||
       efeito.vel ||
@@ -141,7 +143,9 @@ const EFEITO_MAGIA = {
   sono: { cond: ['incapacitado'], rep: 1, falha: 'inconsciente', v24: 1 },
   teia: { cond: ['contido'] },
   constrição: { cond: ['contido'] },
-  'golpe constritor': { cond: ['contido'], per: { q: 'ini', e: '1d6', tp: 'perfurante' } },
+  // o dano é só no começo dos turnos do alvo, 1d6 por círculo; falhar não fere na hora (soNoTurno: danoComSalvaguarda, 161)
+  'golpe constritor': { cond: ['contido'], per: { q: 'ini', e: '1d6', tp: 'perfurante' }, perPorCirculo: 6, soNoTurno: 1 },
+  'passos sem rastro': { cond: [], quando: 'sempre', eu: 1, emVolta: 9, skm: { furt: 10 } },
   graxa: { cond: ['caido'], dur: {} },
   'onda destrutiva': { cond: ['caido'], dur: {} },
   'presença régia': { cond: ['caido'], dur: {} },
@@ -373,6 +377,7 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'scura',
     'vel0',
     'dk',
+    'skm',
     'adist', // desvantagem em ataques com arma à distância contra o token (Vento Protetor)
     'sn',
     'vi',
@@ -390,4 +395,14 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
   if (ef.rep && (ef.repAt || ATRIBUTO_DA_SIGLA[kind]))
     molde.rep = { at: ef.repAt || ATRIBUTO_DA_SIGLA[kind], cd: conta.dc, q: 'fim', ...(ef.falha ? { falha: ef.falha } : {}) };
   return molde;
+}
+
+/* bônus de magia numa perícia só (Passos sem Rastro: +10 em Furtividade); duas magias iguais não somam */
+function bonusNaPericia(token, pericia) {
+  if (!SESSAO || !token) return 0;
+  const porMagia = {};
+  efeitosDoToken(token).forEach(({ n: nome, skm }) => {
+    if (skm && skm[pericia]) porMagia[nome] = Math.max(porMagia[nome] || 0, +skm[pericia]);
+  });
+  return Object.values(porMagia).reduce((soma, valor) => soma + valor, 0);
 }

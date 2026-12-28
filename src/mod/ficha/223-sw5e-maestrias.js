@@ -210,5 +210,5 @@ function avisoNoCombateSw(grupo, [chave]) {
 function vantagemDoSw5eNaSalvaguarda(ficha, condicoes) {
   if (!condicoes.includes('amedrontado')) return '';
   if (temEscolhaSw(ficha, 'berserk_mastery')) return 'Maestria Berserker';
-  return temEscolhaSw(ficha, 'hab:Vontade de Aço') ? 'Vontade de Aço' : '';
+  return usaTatica(ficha, 'Vontade de Aço') ? 'Vontade de Aço' : '';
 }

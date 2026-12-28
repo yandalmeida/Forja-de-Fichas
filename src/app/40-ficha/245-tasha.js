@@ -19,9 +19,6 @@ function defesaPelaSituacao(ficha, nome, defesa) {
   if (nome === 'Fortalecimento Lunar') return ficha.faseLua === 'crescente'; // Feitiçaria Lunar (40-ficha/247)
   return undefined;
 }
-/* Gigante Rúnico (Cavaleiro Rúnico, 18º): Enorme com o Poder Gigante, + 1,5 m corpo a corpo (alcanceDoGolpe, mod/ficha/221) */
-const alcanceDoGigante = (ficha, alcance) =>
-  alcance.t === 'cac' && (ficha.dmgX || {}).gigante && deSuplemento('guerreiro', 'runico', 18)(ficha) ? { ...alcance, n: alcance.n + 1.5 } : alcance;
 /* Golpes Terríveis (Andarilho Feérico de 2014, 3º): 1d4 psíquico, 1d6 no 11º. O de 2024 está em 10-nucleo/081 */
 FONTES_DE_DANO_EXTRA.push(({ ficha }, add) => {
   if (ficha.sis !== '2014' || !daBase('patrulheiro', 'feerico', 3, NUNCA)(ficha)) return;
@@ -122,4 +119,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported defesaPelaSituacao, alcanceDoGigante, temAmuleto, depoisDaReacaoDoTexto */
+/* exported defesaPelaSituacao, temAmuleto, depoisDaReacaoDoTexto */

@@ -143,7 +143,8 @@ function danosDoPatrulheiro({ ficha, v14 }, add) {
       q: '1×/turno contra o alvo marcado · gaste um uso em Recursos ao marcar'
     });
   if (nivel < 3) return;
-  if (subclasse === 'cacador' && (!v14 || ((ficha.esc || {}).cacador14 || []).includes('colossos')))
+  // 2024: sem escolha feita na ficha, continua valendo; quem escolheu Destruidor de Hordas não tem
+  if (subclasse === 'cacador' && (temTatica(ficha, 'colossos') || (!v14 && !temTatica(ficha, 'hordas'))))
     add({ id: 'colosso', n: 'Matador de Colossos', e: '1d8', q: '1×/turno, alvo já ferido' });
   if (subclasse === 'sombrio')
     add(
@@ -216,10 +217,14 @@ function danosDoBruxo({ ficha, contas, inv }, add) {
       n: 'Golpe Sobrenatural',
       e: (inv('golpe') ? 1 + contas.pact.lv : contas.pact.lv) + 'd8',
       gasta: 'pacto',
+      w: soComArmaDoPacto(ficha), // 40-ficha/255
       q: 'gasta 1 espaço de pacto ao rolar o dano e desliga sozinho · energia'
     });
-  if (inv('bebvida24')) add({ id: 'bebvida', n: 'Bebedor de Vida', e: '1d6', q: 'arma do pacto' });
-  else if (inv('bebvida')) add({ id: 'bebvida', n: 'Bebedor de Vida', e: String(Math.max(1, contas.m.car)), q: 'arma do pacto · necrótico' });
+  if (inv('bebvida24'))
+    add({ id: 'bebvida', n: 'Bebedor de Vida', e: '1d6', tp: 'necrótico', w: soComArmaDoPacto(ficha), q: 'arma do pacto · necrótico, psíquico ou radiante' });
+  else if (inv('bebvida'))
+    add({ id: 'bebvida', n: 'Bebedor de Vida', e: String(Math.max(1, contas.m.car)), w: soComArmaDoPacto(ficha), q: 'arma do pacto · necrótico' });
+  if (inv('br_athame')) add({ id: 'athame', n: 'Athame', e: '1d4', tp: 'necrótico', w: soComArmaDoPacto(ficha), q: 'arma do pacto · necrótico' });
 }
 
 function danosDeTalentos({ contas, feat }, add) {

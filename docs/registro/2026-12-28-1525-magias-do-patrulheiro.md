@@ -1,0 +1,1 @@
+Passos sem Rastro soma 10 em Furtividade (efeito `skm`, `bonusNaPericia`), Flecha Relâmpago atinge quem está em volta, Golpe Constritor só fere no começo do turno do alvo e cresce com o círculo. Teste das seis entregas: `testes/bruxo_e_patrulheiro.py`.

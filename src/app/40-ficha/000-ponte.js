@@ -444,6 +444,9 @@ function aoEntrarEmFuria(...a) {
 function escolheAlvosDoPoder(...a) {
   return fichaChama('escolheAlvosDoPoder', a);
 }
+function defendeDeMultiplos(...a) {
+  return fichaChama('defendeDeMultiplos', a);
+}
 function salvaguardaDoItem(...a) {
   return fichaChama('salvaguardaDoItem', a);
 }

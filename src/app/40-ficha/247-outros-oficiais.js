@@ -13,11 +13,6 @@ function fontesDosOficiais(ficha) {
   if (faseFortalecida(ficha, 'cheia')) return [['Lua Cheia', { skv: { inve: 1, perc: 1 } }]];
   return faseFortalecida(ficha, 'nova') ? [['Lua Nova', { skv: { furt: 1 } }]] : [];
 }
-/* Devastação do Gigante (Caminho do Gigante): em fúria, + 1,5 m de alcance; 3 m no 14º (alcanceDoGolpe, mod/ficha/221) */
-function alcanceDaDevastacao(ficha, alcance) {
-  if (alcance.t !== 'cac' || !comFuria(oficial('barbaro', 'bgg_gigante', 3))(ficha)) return alcance;
-  return { ...alcance, n: alcance.n + (nivelNaClasse(ficha, 'barbaro') >= 14 ? 3 : 1.5) };
-}
 
 /* ---- botões ---- */
 ACOES_DOS_LIVROS.push(
@@ -95,4 +90,4 @@ ACOES_DOS_LIVROS.push(
   }
 );
 
-/* exported treinoDaSubclasse, fontesDosOficiais, alcanceDaDevastacao */
+/* exported treinoDaSubclasse, fontesDosOficiais */

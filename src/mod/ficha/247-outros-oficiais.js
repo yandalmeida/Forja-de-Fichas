@@ -176,3 +176,9 @@ function descansoDosOutrosOficiais(ficha) {
 }
 
 /* exported tamanhoDaFuria, entreOsMortos, recuperaSeAcabou, descansoDosOutrosOficiais */
+
+/* Devastação do Gigante (Caminho do Gigante): em fúria, + 1,5 m de alcance; 3 m no 14º (alcanceDoGolpe, mod/ficha/221) */
+function alcanceDaDevastacao(ficha, alcance) {
+  if (alcance.t !== 'cac' || !comFuria(oficial('barbaro', 'bgg_gigante', 3))(ficha)) return alcance;
+  return { ...alcance, n: alcance.n + (nivelNaClasse(ficha, 'barbaro') >= 14 ? 3 : 1.5) };
+}

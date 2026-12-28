@@ -116,3 +116,10 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported olhaComCalma, invocadorPoderoso, curaFortalecida, voltaDoPassoEtereo, descansoDeXanathar */
+
+const quantasArmasDeKensei = ficha => 2 + [6, 11, 17].filter(nivel => nivelNaClasse(ficha, 'monge') >= nivel).length;
+const kenseiEhMagica = (ficha, arma) => ehKensei(6)(ficha) && armaDeKensei(ficha, arma); // Uno com a Lâmina (act.atk, mod/ficha/900)
+/* Nascido para a Sela (Cavaleiro do Xanathar, 3º): montar e desmontar custam 1,5 m (montariaCusto, mod/mesa/050) */
+const nasceuNaSela = ficha => !!ficha && !ehCpr(ficha) && doXanathar('guerreiro', 'cavaleiro', 3)(ficha);
+/* Frenesi do Bêbado (17º): três golpes a mais na Rajada, em criaturas diferentes (ataquesPorAcao, mod/mesa/050) */
+const golpesDoFrenesi = ficha => (deSuplemento('monge', 'bebado', 17)(ficha) ? 3 : 0);

@@ -342,3 +342,6 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 
 /* exported salvaguardaPertoDosFas, criticoHemorragico, espiritoDeSacrificio, cacaEmMatilha */
+
+/* cura mágica a mais em quem recebe: Mais Denso que Água (curaNosPv, mod/mesa/131) */
+const curaAMais = (ficha, contas, de) => (oficial('mago', 'tdr_sangue', 14)(ficha) && MAGIAS_DND.porNome[String(de || '').toLowerCase()] ? contas.pb : 0);

@@ -7,7 +7,7 @@ const SEM_PROFICIENCIA = 'Gasta a reação para um ataque sem o bônus de profic
 const noAlcanceDoRevide = (token, alvo) => metrosEntre(token, alvo) <= Math.max(1.5, temArmaDeAlcance(token)) + 0.01;
 const bonusDeProficiencia = token => (fichaDoMembro(token.membro).c || calcula(infoDoToken(token).f)).pb;
 const matadorDeGigantes = (token, ficha, agressor) =>
-  temEscolhaSw(ficha, 'hab:Matador de Gigantes') && (+agressor.tam || 1) >= 2 && metrosEntre(token, agressor) <= 1.51;
+  usaTatica(ficha, 'Matador de Gigantes') && (+agressor.tam || 1) >= 2 && metrosEntre(token, agressor) <= 1.51;
 
 /* erraram um ataque corpo a corpo contra mim (respostaAoErro, 090) */
 function revidaErroSw(token, agressor, ficha) {
@@ -31,7 +31,7 @@ const alvosDaMare = (token, agressor) =>
       metrosEntre(agressor, outro) <= Math.max(1.5, temArmaDeAlcance(agressor)) + 0.01
   );
 function ofereceMareSw(token, agressor, ficha) {
-  if (!temEscolhaSw(ficha, 'hab:Resistir à Maré') || !alvosDaMare(token, agressor).length) return;
+  if (!usaTatica(ficha, 'Resistir à Maré') || !alvosDaMare(token, agressor).length) return;
   const d = 'Gasta a reação: ele repete o ataque contra quem você escolher.';
   pedeRevide(token, agressor, { n: 'Revide: Resistir à Maré', tx: 'errou um ataque corpo a corpo contra', d, mare: 1 });
 }

@@ -35,6 +35,7 @@ function resolveMagiaQueFaltava(conj) {
   if (/^curar$|^heal$/.test(nome)) curarTiraCondicoes(conj);
   if (/^regenerar$|^regenerate$/.test(nome)) regenerarPorTurno(conj);
   if (/^faca de gelo$|^ice knife$/.test(nome)) facaDeGeloExplode(conj);
+  if (/^flecha rel[âa]mpago$|^lightning arrow$/.test(nome)) flechaRelampagoEspalha(conj); // 255
   if (magiaDeStrixhaven(nome, conj)) return true; // mod/ficha/252
   return magiaFinal(conj); // mod/ficha/219
 }
