@@ -1,0 +1,16 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Bruxo e patrulheiro em combate",
+ "novo": [
+  "Bruxo: Pacto da Lâmina tem botão para escolher a arma e o tipo de dano; em 2024 ela usa Carisma",
+  "Bruxo de 2014: Malefício Enlouquecedor e Malefício Implacável são botões; Garra de Hadar puxa o alvo e Lança da Letargia o deixa mais lento, sozinhas",
+  "Caçador: Destruidor de Hordas é botão, e Defesa contra Ataques Múltiplos funciona sozinha",
+  "Caçador de 2014: Matador de Gigantes, Vontade de Aço, Rajada, Ataque Giratório, Evasão e Resistir à Maré funcionam no combate"
+ ],
+ "corrigido": [
+  "Passos sem Rastro soma +10 em Furtividade, para você e para os aliados perto",
+  "Flecha Relâmpago também atinge quem está perto do alvo; Golpe Constritor só fere no começo do turno do alvo",
+  "Bruxo: Mente Sobrenatural, alcance maior da Rajada Mística, Lâmina Devoradora com 3 ataques e Athame com +1d4",
+  "Matador de Colossos não aparece mais para quem escolheu Destruidor de Hordas"
+ ]
+}
