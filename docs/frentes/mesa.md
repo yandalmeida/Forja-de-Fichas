@@ -203,3 +203,5 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - Reações sem prazo: `reacaoEscolhe` (mod/mesa/090) só fecha com resposta; pedido a outro aparelho (`TEMPO_DO_PEDIDO = Infinity`)
   só sai se o aparelho não responder em 3 s (fora do ar); se demorar, o mestre segue sem esperar (`rpsegue`, "Seguir sem esperar").
   Teste: `testes/dano_automatico.py`; mesa.py, reacoes.py e as sessões inteiras ajustadas.
+- Cura: vai direto quando quem recebe foi marcado antes de conjurar (`dnPend.marcados`, `rolaCuraDaMagia` em mod/ficha/161); sem marca,
+  continua pelo botão. O aviso diz "✓ Cura aplicada em ...".

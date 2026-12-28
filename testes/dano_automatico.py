@@ -58,7 +58,16 @@ with sync_playwright() as p:
     espera(G,"%s===%d"%(HP,hp1-2))
     ok('ataque à distância aplica sozinho',E(G,HP)==hp1-2,E(G,HP))
     # cura continua pelo botão
-    ok('a cura continua pelo botão (não aplica sozinha)',E(P,"(()=>{MAPA.dnPend={alvos:['tU'],v:3,cura:1,tipo:''};aplicaDanoSozinho();return !MAPA.dnPend.foi})()"))
+    ok('cura sem alvo marcado continua pelo botão',E(P,"(()=>{MAPA.dnPend={alvos:['tU'],v:3,cura:1,tipo:''};aplicaDanoSozinho();return !MAPA.dnPend.foi})()"))
+    hp2=E(G,HP)
+    E(P,"MAPA.dnPend={alvos:['tU'],v:3,cura:1,tipo:'',de:'Curar Ferimentos',marcados:1};mostraRolagem({label:'Curar',total:3,det:'',aplica:true})")
+    espera(G,"%s===%d"%(HP,hp2+3))
+    ok('cura com o alvo marcado antes de conjurar vai direto',E(G,HP)==hp2+3,[hp2,E(G,HP)])
+    # pela magia de verdade: marcou a si mesmo e conjurou Curar Ferimentos
+    E(P,"mudaFicha(f=>{f.classes=[{c:'clerigo',n:3,sk:''}];f.magias=[{nome:'Curar Ferimentos',nv:1,prep:true,cls:'clerigo'}];f.pv.atual=5;f.slots={}})");W(300)
+    E(P,"MAPA.alvos=new Set(['tA']);conjuraMagia(0,'free',1)")
+    espera(P,"minhaFicha().pv.atual>5")
+    ok('Curar Ferimentos em quem estava marcado: a ficha já recebe a cura',E(P,"minhaFicha().pv.atual")>5,E(P,"minhaFicha().pv.atual"))
     # reações sem prazo
     ok('reação pedida a outro aparelho não tem prazo',E(P,"TEMPO_DO_PEDIDO===Infinity"))
     E(P,"window.__r=null;void reacaoEscolhe('Teste','Quer usar?',[{n:'Algo',d:'faz algo'}],null).then(k=>window.__r=k)");W(600)

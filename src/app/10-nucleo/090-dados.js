@@ -227,8 +227,9 @@ function danoJaAplicadoHTML(pendente) {
       .join(', ');
   const foram = pendente.foi || [];
   return (
-    (foram.length ? `<div class="mute" style="text-align:center;margin-top:8px">✓ Aplicado em ${nomes(foram)}</div>` : '') +
-    (pendente.nl ? `<div class="mute" style="text-align:center;margin-top:4px">Não letal: quem cair fica desacordado.</div>` : '')
+    (foram.length
+      ? `<div class="mute" style="text-align:center;margin-top:8px">✓ ${pendente.cura ? 'Cura aplicada' : 'Aplicado'} em ${nomes(foram)}</div>`
+      : '') + (pendente.nl ? `<div class="mute" style="text-align:center;margin-top:4px">Não letal: quem cair fica desacordado.</div>` : '')
   );
 }
 function desenhaAvisoDaRolagem(rolagem, el, cr, tag) {

@@ -248,7 +248,9 @@ function rolaCuraDaMagia({ modo, lv: nivel, ficha, contas, magia, aviso, dm, lab
     sinalizadorRepassa(alvos, total); // mod/ficha/222
     if (alvos.length) {
       const curaEmVoce = daVida && clerigo >= 6 ? { cv: 2 + +nivel } : {};
-      MAPA.dnPend = { alvos, v: total, cura: 1, tipo: '', de: magia.nome, nv: nivel, ...curaEmVoce };
+      // quem foi marcado antes de conjurar recebe a cura direto (aplicaDanoSozinho, mod/nucleo/900); sem marca, a pessoa escolhe
+      const marcados = alvos.every(id => MAPA.alvos.has(id));
+      MAPA.dnPend = { alvos, v: total, cura: 1, tipo: '', de: magia.nome, nv: nivel, ...curaEmVoce, ...(marcados ? { marcados: 1 } : {}) };
       mostraRolagem({ ...mostra, aplica: true });
     } else mostraRolagem({ ...mostra, after: { kind: 'heal', v: total } });
   } catch (e) {}

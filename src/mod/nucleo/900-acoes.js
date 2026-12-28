@@ -40,10 +40,12 @@ function avisaSintoniaCheia(ficha) {
 }
 /* dano rolado com alvos vai direto para eles, sem perguntar (pedido do dono, 28/12). As reações do alvo aparecem para ele
    na hora do dano e as reduções entram sozinhas (danoAplica). "Não letal" e "Ignorar resistência" se marcam antes de rolar,
-   no aviso do ataque (COMBATE.nlProx e COMBATE.igProx). A cura continua pelo botão. */
+   no aviso do ataque (COMBATE.nlProx e COMBATE.igProx). A cura vai direto só para quem foi marcado antes de conjurar
+   (pendente.marcados); sem marca, continua pelo botão, para escolher em quem. */
 function aplicaDanoSozinho() {
   const pendente = MAPA.dnPend;
-  if (!SESSAO || !pendente || pendente.cura || pendente.ok || !(pendente.alvos || []).length) return;
+  if (!SESSAO || !pendente || pendente.ok || !(pendente.alvos || []).length) return;
+  if (pendente.cura && !pendente.marcados) return;
   if (COMBATE.igProx) pendente.ig = '*';
   if (COMBATE.nlProx && podeNL(pendente)) pendente.nl = 1;
   COMBATE.igProx = COMBATE.nlProx = false;
