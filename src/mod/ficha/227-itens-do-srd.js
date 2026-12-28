@@ -24,6 +24,8 @@ function poderDoItem(id, escolha) {
   const impede = impedeOPoder(ficha, dono);
   if (impede) return mostraAviso(impede);
   if (dono.p.ef === 'repele') return repeleMarcado(dono);
+  if (dono.p.ef === 'feiticaria') return recuperaFeiticaria(ficha, dono);
+  if (dono.p.ef === 'dissipa') return dissipaMarcado(dono);
   if (dono.p.ef === 'magia') conjuraDoItem(ficha, dono, escolha);
   else invocaDoItem(dono, escolha);
 }
@@ -42,6 +44,35 @@ function repeleMarcado(dono) {
     mudaFicha(ficha => gastaUsoDoPoder(ficha, poderPeloId(ficha, dono.p.id)));
     empurra(marcados[0], eu.id, REPULSAO.metros);
   });
+}
+/* Orbe da Feitiçaria: devolve até poder.v pontos de feitiçaria gastos */
+function recuperaFeiticaria(ficha, dono) {
+  const pontos = pontosDeFeiticaria(ficha, calcula(ficha));
+  if (!pontos) return mostraAviso(dono.nome + ': você não gastou pontos de feitiçaria.');
+  const voltam = Math.min(+dono.p.v, +ficha.res[pontos.id]);
+  pedeAcao(dono.p.ac, gasto => {
+    gastaAcao(gasto, tokenDaFichaAberta());
+    mudaFicha(aberta => gastaUsoDoPoder(aberta, poderPeloId(aberta, dono.p.id)));
+    devolveUsos(pontos.id, voltam);
+    mostraRolagem({ label: dono.nome, total: '+' + voltam, det: 'Pontos de feitiçaria recuperados' });
+  });
+}
+/* Munição Dissipadora: acaba toda magia até o círculo poder.v em quem foi atingido, sem teste */
+function dissipaMarcado(dono) {
+  const eu = SESSAO && tokenDaFichaAberta();
+  const [alvo, ...outros] = eu ? marcadosSemMim(eu) : [];
+  if (!alvo || outros.length) return mostraAviso(dono.nome + ': marque (🎯) quem sofreu o dano.');
+  const circuloDe = efeito => (MAGIAS_DND.porNome[String(efeito.mag || efeito.n || '').toLowerCase()] || {}).nv;
+  const acabam = efeitosDoToken(alvo).filter(efeito => circuloDe(efeito) <= +dono.p.v);
+  if (acabam.length)
+    tiraEfeito(
+      alvo.id,
+      acabam.map(efeito => efeito.id)
+    );
+  const nomes = [...new Set(acabam.map(efeito => efeito.mag || efeito.n))].map(esc).join(', ');
+  avisaNaMesa(
+    '✨ ' + esc(dono.nome) + ' em ' + esc(nomeVisto(alvo)) + ': ' + (nomes ? 'acabou ' + nomes : 'nenhuma magia até o ' + dono.p.v + 'º círculo') + '.'
+  );
 }
 /* cargas gastas que sobram depois do descanso longo: em "longo1d4" só volta 1d4 (act.longo, mod/ficha/900) */
 const gastosDepoisDoDescanso = (poder, gastos) =>

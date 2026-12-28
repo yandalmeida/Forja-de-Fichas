@@ -148,6 +148,13 @@
   au_bola_agouro:{pw:[{id:'aubola0',n:'Bruxaria',ac:'ac',ef:'magia',mg:{nv:1,cd:17}},{id:'aubola1',n:'Vidência',ac:'ac',ef:'magia',mg:{nv:5,cd:17}},{id:'pi_au_bola_agouro2',n:'Mau agouro: o d20 vira 1',ac:'re',ef:'',max:1,rest:'longo',txt:'quem passou a até 18 m fica com 1 no dado'}]},
   au_bola_oficina:{pw:[{id:'pi_au_bola_oficina0',n:'Soltar a bola',ac:'ac',ef:'',max:1,rest:'longo',txt:'quica por 1 minuto'},{id:'pi_au_bola_oficina1',n:'Quicar: lugar de até 4,5 m',ac:'',ef:'sv',sv:{at:'des',cd:18,dano:'6d6+5',tipo:'concussão'}},{id:'pi_au_bola_oficina2',n:'Quicar: lugar de até 9 m',ac:'',ef:'sv',sv:{at:'des',cd:17,dano:'4d6+4',tipo:'concussão'}},{id:'pi_au_bola_oficina3',n:'Quicar: lugar de até 15 m',ac:'',ef:'sv',sv:{at:'des',cd:15,dano:'2d6+2',tipo:'concussão'}},{id:'pi_au_bola_oficina4',n:'Quicar: lugar de até 30 m',ac:'',ef:'sv',sv:{at:'des',cd:14,dano:'1d6+1',tipo:'concussão'}}]},
   au_municao_provoca:{pw:[{id:'pi_au_municao_provoca0',n:'Provocar (ao causar dano)',ac:'',ef:'sv',sv:{at:'car',cd:13,m:{n:1,sr:1}}}]},
+  au_castela:{pw:[{id:'pi_au_castela0',n:'Tranca Arcana',ac:'ac',ef:'magia',max:6,rest:'nunca',mg:{nv:2}}]},
+  au_tapecaria:{pw:[{id:'pi_au_tapecaria0',n:'Sonho anotado',ac:'',ef:'',max:1,rest:'longo',txt:'troca um teste de d20 seu pelo número anotado, antes de rolar'}]},
+  au_diadema_segredo:{pw:[{id:'pi_au_diadema_segredo0',n:'Marcar o esquecimento',ac:'ac',ef:'',max:1,rest:'longo',txt:'diga o gatilho: vale por 24 horas'}]},
+  au_boneco:{pw:[{id:'pi_au_boneco0',n:'Soltar o boneco',ac:'bo',ef:'mesa',m:{n:10,nt:'fala pela boca do boneco, a até 9 m'},txt:'1 minuto'}]},
+  au_rouxinol:{pw:[{id:'pi_au_rouxinol0',n:'Detectar o Bem e o Mal',ac:'bo',ef:'magia',mg:{nv:1,cd:18}},{id:'pi_au_rouxinol1',n:'Falar com Animais',ac:'bo',ef:'magia',mg:{nv:1,cd:18}},{id:'pi_au_rouxinol2',n:'Acalmar Emoções',ac:'bo',ef:'magia',cg:1,mg:{nv:2,cd:18}},{id:'pi_au_rouxinol3',n:'Lentidão',ac:'bo',ef:'magia',cg:2,mg:{nv:3,cd:18}},{id:'pi_au_rouxinol4',n:'Compulsão',ac:'bo',ef:'magia',cg:3,mg:{nv:4,cd:18}},{id:'pi_au_rouxinol5',n:'Restauração Maior',ac:'bo',ef:'magia',cg:4,mg:{nv:5,cd:18}},{id:'pi_au_rouxinol6',n:'Bola de Fogo Retardada',ac:'bo',ef:'magia',cg:6,mg:{nv:7,cd:18}},{id:'pi_au_rouxinol7',n:'Rajada Prismática',ac:'bo',ef:'magia',cg:6,mg:{nv:7,cd:18}},{id:'pi_au_rouxinol8',n:'Contramágica',ac:'re',ef:'magia',max:1,rest:'longo',mg:{nv:3,cd:18}}]},
+  au_orbe_feiticaria:{pw:[{id:'pi_au_orbe_feiticaria0',n:'Recuperar feitiçaria',ac:'ac',ef:'feiticaria',v:2,max:1,rest:'longo',txt:'até 2 pontos'}]},
+  au_municao_dissipa:{pw:[{id:'pi_au_municao_dissipa0',n:'Dissipar (ao causar dano)',ac:'',ef:'dissipa',v:3,txt:'encerra magias até o 3º círculo no alvo marcado'}]},
   au_espada_thay:{cargas:4,pw:[{id:'pi_au_espada_thay0',n:'Destruição Abrasadora',ac:'bo',ef:'magia',cg:1,mg:{nv:1,cd:15}},{id:'pi_au_espada_thay1',n:'Destruição Trovejante',ac:'bo',ef:'magia',cg:1,mg:{nv:1,cd:15}},{id:'pi_au_espada_thay2',n:'Destruição Colérica',ac:'bo',ef:'magia',cg:1,mg:{nv:1,cd:15}},{id:'pi_au_espada_thay3',n:'Guerreiro Ressurgente',ac:'',ef:'',max:1,rest:'longo',txt:'ao cair a 0 PV sem morrer, fica com 1'}]},
   ap_afogar:{esp:{sempre:['1d10','frio']}},
   ap_presa_ferro:{esp:{sempre:['1d8','trovejante']}},
@@ -288,6 +295,7 @@
   [
     'capa_deslocamento','au_lamina_vida','au_amuleto_sangue','au_espada_thay','au_bastao_flor','au_bastao_sono','au_cajado_cranios_tagarela','au_cajado_cranios_esmagador',
     'au_adaga_muitas','au_dissuasor','au_runa_prisma','au_cajado_diamante','au_cajado_egide','au_fole','au_varinha_dentes','au_armadura_energia','au_armadura_tramontana',
-    'au_idolo_oxidado','au_idolo_dourado','au_varinha_sono','au_algema','au_incensario','au_cajado_perdidos','au_bola_agouro'
+    'au_idolo_oxidado','au_idolo_dourado','au_varinha_sono','au_algema','au_incensario','au_cajado_perdidos','au_bola_agouro',
+    'au_castela'
   ].forEach(chave => (window.LIVROS.ITM[chave].pwFixo = 1));
 })();

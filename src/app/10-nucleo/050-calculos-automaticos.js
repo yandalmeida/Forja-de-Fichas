@@ -309,7 +309,7 @@ function usaPoder(id, esp) {
     }
     esp = lista[0][0];
   }
-  if (['magia', 'invoca', 'repele'].includes(poder.ef)) return poderDoItem(id); // mod/ficha/227
+  if (['magia', 'invoca', 'repele', 'feiticaria', 'dissipa'].includes(poder.ef)) return poderDoItem(id); // mod/ficha/227
   if (+poder.cg && (+O.x.cg || 0) < +poder.cg) return nada('Faltam cargas no item.');
   const token = tokenDaFichaAberta();
   if (token && iniciativaLigada() && poder.ac && poder.ac !== 're' && !podeAgir(() => usaPoder(id, esp))) return;
