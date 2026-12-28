@@ -40,10 +40,11 @@ const golpeExtra = (eco, rotulo, { metros = 1.5, distancia = false, impede } = {
   escolhas: armasDoGolpe(distancia),
   faz: situacao => golpeComArma(situacao, rotulo)
 });
-const semVotoMeu = ({ eu }) =>
-  efeitosDoToken(umInimigoPerto(eu, 3)).some(e => /Voto de Inimizade/.test(e.n)) || (fichaAberta().dmgX || {}).votoini
-    ? ''
-    : 'o alvo precisa ser o do seu Voto de Inimizade.';
+const semVotoMeu = ({ eu }) => {
+  const { dmgX = {}, votoAlvo } = fichaAberta() || {};
+  const alvo = umInimigoPerto(eu, 3);
+  return dmgX.votoini && (!votoAlvo || (alvo && alvo.id === votoAlvo)) ? '' : 'o alvo precisa ser o do seu Voto de Inimizade.';
+};
 
 /* ---- Bardo ---- */
 const MANTO = 'Manto da Majestade';

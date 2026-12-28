@@ -554,9 +554,14 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 rodadas). Fora da iniciativa ela não se apaga. Arma com `esp.semCura`: o alvo não recupera PV até o fim do próximo turno dele. `sv.sempre` num poder de item: o dano entra passando
 ou não. Falta: criatura do bestiário que use a capa (só fichas de jogador têm itens) e a morte na hora da Lâmina Suga-Vida (só texto).
 
+**Voto de Inimizade com alvo (28/12, `mod/ficha/246` e `mod/mesa/239`).** `ficha.votoAlvo` é o token jurado: o marcado ao ligar, ou o primeiro atacado no alcance. A vantagem entra em
+`vantagemNoAtaque`; sem alvo marcado no mapa, o botão vale como antes. Caiu: em 2024 passa a outro a até 9 m (pergunta se houver mais de um), em 2014 acaba. O Arco Juramentado usa `ficha.juraAlvo`.
+
 **Itens do Arcana Unleashed (28/12).** O texto de vários não batia com o livro. Conferidos (dnd2024.wikidot, uma página por item): lâmina, amuleto, ceifador, espada de Thay, crânios,
 flores, ondas, fechaduras, dissuasor, runa, diamante, égide, fole, dentes, colares e as armaduras de energia e tramontana. Segunda leva (28/12): ídolos, bestiário, anéis,
 varinhas do sono e do encantamento, algema, quebra-mago, agulha, túnica, grimório, bracelete, troféu, incensário, cajado dos perdidos, bola de cristal, destruidor, sopro e munição provocadora.
-**Ainda não conferidos (quase todos fora do combate):** chaveiro, varinhas celestiais, tecelã, bastões da mente, diadema, boneco, programa, dedal, pantógrafo, rouxinol, orbes, poção da
-disposição, munição dissipadora e os comuns.
+Terceira leva (28/12): chaveiro, tecelã, diadema,
+boneco, programa, dedal, pantógrafo, rouxinol, orbes, poção da disposição, munição dissipadora e pé da sorte. Poderes novos de item: `ef:'feiticaria'` (devolve pontos) e `ef:'dissipa'`
+(acaba magias até o círculo `v`), em mod/ficha/227.
+**Sem página para conferir:** varinhas da proeza celestial, bastões da mente afiada, anel da franqueza, olhos do engano, bracelete do atirador e arma de truque.
 Só texto: trocar a base das adagas, tipo do dano da Runa, 1 que vale 2 na armadura de energia, transformação do familiar e desvantagem só de mortos-vivos na Égide.

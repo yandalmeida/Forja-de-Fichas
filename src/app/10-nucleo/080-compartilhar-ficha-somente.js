@@ -904,16 +904,11 @@ function extrasDoAtaque(ficha, contas, w, ataque) {
   const sit_ = ataque && ataque.sit;
   danosExtras(ficha, contas).forEach(dano => {
     if (!danoExtraLigado(ficha, dano)) return;
-    if (
-      dano.id === 'marca' &&
-      SESSAO &&
-      ficha.marcaAlvo &&
-      MAPA.toks &&
-      MAPA.toks.has(ficha.marcaAlvo) &&
-      MAPA.alvos.size &&
-      ![...MAPA.alvos].includes(ficha.marcaAlvo)
-    )
-      return;
+    // Marca do Caçador e Arco Juramentado: com alguém marcado no mapa, só contra o escolhido
+    const escolhido = ficha[{ marca: 'marcaAlvo', arcojura: 'juraAlvo' }[dano.id]];
+    if (SESSAO && escolhido && MAPA.toks && MAPA.toks.has(escolhido) && MAPA.alvos.size && !MAPA.alvos.has(escolhido)) return;
+    // Voto de Inimizade: com alvo no mapa, a vantagem é só contra o jurado (vantagemNoAtaque, mod/mesa/239)
+    if (dano.id === 'votoini' && SESSAO && MAPA.toks && MAPA.alvos.size && regraLigada('van') && tokenDaFichaAberta()) return;
     /* Marca do Caçador: só contra o token marcado */ if (sit_ && OPORTUNIDADES_DE_DANO[dano.id] && !dano.slot) return;
     if (dano.w && !dano.w(arma)) return;
     let expressao = dano.e;
