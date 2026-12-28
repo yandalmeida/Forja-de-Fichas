@@ -126,3 +126,13 @@ document.addEventListener('change', evento => {
   $('#ae-ww').hidden = !['linha', 'muralha'].includes(forma);
   $('#ae-ml').textContent = MASMORRA_ALAB[forma] || 'Tamanho (m)';
 });
+
+/* Convocar Relâmpagos: a caixa "numa tempestade" da janela de conjurar fica guardada na ficha (comTempestade, mod/ficha/161) */
+document.addEventListener('change', evento => {
+  if (!evento.target || evento.target.id !== 'cm-tempestade') return;
+  const marcada = evento.target.checked;
+  mudaFicha(ficha => {
+    if (marcada) ficha.relampagoTempestade = true;
+    else delete ficha.relampagoTempestade;
+  });
+});

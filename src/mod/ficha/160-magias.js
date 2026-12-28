@@ -485,6 +485,11 @@ function janelaDeConjurarHTML(ficha, magia, nv, magiaDoLivro, op) {
         ` style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa ` +
         `<span class="mute" style="font-size:12px">(${esc(areaDaMagia(ficha, magiaDoLivro, magia).lab)})</span></label>`
       : '') +
+    (magiaDoLivro && magiaDoLivro.n === 'Convocar Relâmpagos'
+      ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0">` +
+        `<input type="checkbox" id="cm-tempestade"${ficha.relampagoTempestade ? ' checked' : ''} style="width:20px;min-height:20px">` +
+        ` ⛈ Ao ar livre, numa tempestade <span class="mute" style="font-size:12px">(+1d10 em cada raio)</span></label>`
+      : '') +
     `\n`
   );
 }

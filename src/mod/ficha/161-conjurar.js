@@ -265,10 +265,12 @@ function efeitoNosAliados({ magia, token, ef, efC, efM }) {
 const efeitoSePassar = ({ ef, token }) => (ef && ef.ok ? { efOk: { src: token ? token.id : null, ...ef.ok } } : {});
 
 /* o dano que acompanha uma salvaguarda, para o painel do mapa rolar */
+/* Convocar Relâmpagos conjurada ao ar livre numa tempestade: +1d10 em todos os raios (caixa na janela de conjurar, mod/ficha/163) */
+const comTempestade = (ficha, d, dm) => (d && d.n === 'Convocar Relâmpagos' && ficha.relampagoTempestade ? dm + '+1d10' : dm);
 function danoComSalvaguarda({ nv, ficha, d, dm }) {
   if (!dm) return null;
   const metade = metadeNoSucesso(nv, d && d.n, d) || truquePotente(ficha, nv); // Truque Potente (40-ficha/198)
-  return { expr: dm, tipo: (d && d.tipo) || '', metade, mg: 1, ig: marcasDaMagia(ficha, d), ...magiaPotencializada(ficha) };
+  return { expr: comTempestade(ficha, d, dm), tipo: (d && d.tipo) || '', metade, mg: 1, ig: marcasDaMagia(ficha, d), ...magiaPotencializada(ficha) };
 }
 
 /* magia de área com o mapa aberto: começa a mira. true = a área cuida do resto */
