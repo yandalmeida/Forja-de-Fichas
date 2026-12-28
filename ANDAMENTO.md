@@ -41,5 +41,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | mesa-experiencia | livre (botões da ficha gastam a ação do turno, versão 2026.12.31-t, conta 2, 27/12; antes: Marca da Sentinela e alcance montado, 2026.12.31-q; filtro Ação, Bônus e Reação publicado na 2026.12.31-m, conta 2, 27/12; antes: livre (imagem do token fora da linha publicada na 2026.12.30-y e os dois passos do banco aplicados, conta 1, 27/12) |
 | montarias (rework: personalizar, qualquer criatura, itens na montaria) | livre (montaria na vez do dono e com limite de movimento, versão 2026.12.31-j, conta 2, 27/12; antes: montarias pela Oficina publicadas em 26/12, versão 2026.12.30-v) |
 | itens-no-combate (poderes dos itens que ainda são só texto) | livre (itens que só gastavam o uso, versão 2026.12.31-y, conta 1, 27/12) |
-| areas-editaveis | conta 1 · claude/editar-areas · 27/12 22:00 (áreas editáveis na ficha; Convocar Relâmpagos; alcance da mira; 3 de 5 entregas) |
+| areas-editaveis | livre (áreas editáveis, alcance da mira, Convocar Relâmpagos e áreas de 2014 publicadas na 2027.01.01-a, conta 1, 27/12) |
 | itens-oficiais (blocos em docs/frentes/itens-faltando.md) | livre (feita por conta 1 em 27/12: todos os itens oficiais do relatório no site, versões 2026.12.31-h a -p) |
