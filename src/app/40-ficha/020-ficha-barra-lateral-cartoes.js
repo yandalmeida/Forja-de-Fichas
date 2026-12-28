@@ -725,12 +725,14 @@ function cartaoDaClasseHTML(ficha, classe, i) {
           `<div class="ft${traco.de ? ' sb' : ''}"><span class="lv">${traco.nv}</span>` +
           `<div><b data-a="togdesc">${esc(fe.n || traco.n)}</b>${traco.de ? ` <em>${esc(traco.de)}</em>` : ''}` +
           (ov != null || (ficha.fe && ficha.fe[kk]) ? ' <em>· editada</em>' : '') +
+          marcaDeAreaEditada(ficha, fe.n || traco.n) +
           `<p>${esc(ov != null ? ov : traco.t)}</p>` +
           (traco.sub && classe.sk !== 'custom' ? `<button class="btn sm pri" data-a="escsub" data-v="${i}">Escolher subclasse</button>` : '') +
           (traco.n === 'Estilo de Luta' && ficha.sis !== '2014' && !(ficha.tl || []).some(z => (TALENTOS_E_ITENS.T[z.k] || {}).cat === 'estilo')
             ? `<button class="btn sm pri" data-a="estpick">Escolher estilo de luta</button>`
             : '') +
           `</div><div class="col-x">` +
+          botaoDaAreaHTML(ficha, fe.n || traco.n, ov != null ? ov : traco.t) +
           `<button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(traco.t)}" data-n="${esc(traco.n)}"` +
           ` aria-label="Editar ${esc(traco.n)}" title="Editar nome, texto e usos">✎</button>` +
           `<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || traco.n)}"` +
@@ -777,7 +779,7 @@ function abaCaracteristicasHTML(ficha, contas) {
     `<p class="mute" style="font-size:14px;margin-top:0">Para subclasses homebrew, de outros livros, itens mágicos ou` +
     ` dádivas do mestre.</p>\n  ${caracteristicaLista(ficha, '')}` +
     `<div style="margin-top:10px">${botaoNovaCaracteristica('', 'Adicionar característica')}` +
-    `</div>${caracteristicasRemovidasHTML(ficha, '')}</div></div></div>`;
+    `</div>${caracteristicasRemovidasHTML(ficha, '')}</div>${areasUsadasHTML(ficha)}</div></div>`;
   return html;
 }
 /* propriedades da arma; montado, a Lança de montaria vira de uma mão (lancaComUmaMao, 20-mesa/020) */

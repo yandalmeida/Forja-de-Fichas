@@ -83,12 +83,14 @@ function especieHTML(ficha, contas) {
         return (
           `<div class="ft"><span class="lv">${traco[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || traco[0])}</b>` +
           (ov != null || (ficha.fe && ficha.fe[kk]) ? ' <em>· editada</em>' : '') +
+          marcaDeAreaEditada(ficha, fe.n || traco[0]) +
           `<p>${esc(ov != null ? ov : traco[1])}</p>` +
           (/truque|magias\b|conjura/i.test(traco[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(traco[0])
             ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(traco[1]) ? 'mago' : ''}" data-tag="${esc(especie.n)}"` +
               ` data-livre="1">✨ Escolher magia da espécie</button>`
             : '') +
           `</div><div class="col-x">` +
+          botaoDaAreaHTML(ficha, fe.n || traco[0], ov != null ? ov : traco[1]) +
           `<button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(traco[1])}" data-n="${esc(traco[0])}"` +
           ` aria-label="Editar ${esc(traco[0])}" title="Editar nome, texto e usos">✎</button>` +
           `<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || traco[0])}"` +

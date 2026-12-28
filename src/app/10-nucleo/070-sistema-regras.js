@@ -800,7 +800,9 @@ function caracteristicaLinha(ficha, caracteristica, i) {
     `</b>${de ? ` <em>${esc(de)}</em>` : ''}${temDono ? ' <em>· adicionada</em>' : ''}` +
     (temDono && !vale ? ` <em>· a partir do nível ${esc(caracteristica.nv)}</em>` : '') +
     (+caracteristica.ca ? ` <em style="color:var(--sup)">· ${comSinal(+caracteristica.ca)} CA</em>` : '') +
+    marcaDeAreaEditada(ficha, caracteristica.n) +
     `<p>${esc(caracteristica.t)}</p></div><div class="col-x">` +
+    botaoDaAreaHTML(ficha, caracteristica.n, caracteristica.t) +
     `<button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(caracteristica.n)}"` +
     ` title="Editar">✎</button>` +
     `<button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover ${esc(caracteristica.n)}">×</button></div></div>`

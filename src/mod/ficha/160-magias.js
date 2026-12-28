@@ -281,6 +281,9 @@ function areaDaDefesa(ar) {
   );
 }
 function areaDaMagia(ficha, magiaDoLivro, magia) {
+  // área que o jogador editou na ficha (mod/ficha/163): '' = sem área
+  const editada = areaAjustada(ficha, (magia && magia.nome) || (magiaDoLivro && magiaDoLivro.n));
+  if (editada) return editada.f ? areaDaDefesa(editada) : null;
   // magia da Oficina de antes dos campos de área: o formato pode estar escrito no alcance ("Pessoal (cone de 4,5 m)")
   const daOficina = magiaDoLivro && ['hb', 'sw5e_hb'].includes(magiaDoLivro.pk) && areaDe(magiaDoLivro.a);
   return magiaDoLivro && magiaDoLivro.ar && magiaDoLivro.ar.f

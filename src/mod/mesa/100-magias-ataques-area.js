@@ -1,4 +1,5 @@
 function comecaArea(opcoes) {
+  if (window.areaComAjuste) opcoes = window.areaComAjuste(opcoes); // área editada na ficha (mod/ficha/163)
   if (!SESSAO || !$('#mapa') || !opcoes || !opcoes.m) return false;
   const mm = +gradeDoMapa().m || 1.5,
     comprimento = (opcoes.m / mm) * tamanhoDaCelula();

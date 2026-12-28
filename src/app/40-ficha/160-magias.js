@@ -713,6 +713,16 @@ const MASMORRA_AREAS = [
     muralha: 'Comprimento (m)',
     quadrado: 'Lado (m)'
   };
+/* área da magia na janela dela, com o botão de editar (mod/ficha/163) */
+function linhaDaAreaDaMagiaHTML(ficha, magia, magiaDoLivro) {
+  const area = areaDaMagia(ficha, magiaDoLivro, magia);
+  const editada = areaAjustada(ficha, magia.nome);
+  return (
+    `<div class="info row" style="gap:8px;align-items:center;justify-content:space-between">` +
+    `<span>🎯 Área: ${area ? esc(area.lab) : 'nenhuma'}${editada ? ' <em>· editada</em>' : ''}</span>` +
+    `<button class="btn sm ghost" data-a="areaed" data-n="${esc(magia.nome)}" data-g="m">Editar área</button></div>`
+  );
+}
 function infoMagia(i) {
   const ficha = fichaAberta(),
     contas = calcula(ficha),
@@ -745,6 +755,7 @@ function infoMagia(i) {
       (magiaDoLivro && magiaDoLivro.raios ? ` · ${degrauDoTruque(contas.lvl)} raio(s)` : '') +
       `</div>` +
       (magiaDoLivro && magiaDoLivro.ef && textoDoEfeito(magiaDoLivro.ef) ? `<div class="info">🎭 ${esc(textoDoEfeito(magiaDoLivro.ef))}</div>` : '') +
+      linhaDaAreaDaMagiaHTML(ficha, magia, magiaDoLivro) +
       `\n ` +
       (contas.casters.length > 1 && !magia.tag
         ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">` +
