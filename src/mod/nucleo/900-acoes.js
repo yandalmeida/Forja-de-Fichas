@@ -133,7 +133,7 @@ Object.assign(act, {
     }
     if (pendente.kind === 'heal') {
       mudaFicha(f => {
-        f.pv.atual = Math.min(calcula(f).pv, f.pv.atual + pendente.v);
+        ganhaPv(f, calcula(f).pv, pendente.v);
         if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
       });
       danoEsperando = null;
@@ -636,7 +636,7 @@ Object.assign(act, {
     }
     const rolagem = rolaExpressao(d.uso);
     mudaFicha(ficha => {
-      ficha.pv.atual = Math.min(calcula(ficha).pv, ficha.pv.atual + rolagem.total);
+      ganhaPv(ficha, calcula(ficha).pv, rolagem.total);
       if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
       item.q = (+item.q || 1) - 1;
       if (item.q <= 0) ficha.itens.splice(i, 1);

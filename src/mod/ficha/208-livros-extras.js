@@ -412,7 +412,7 @@ function recebeDoLivro({ eu }, valor, nome, temporario) {
   if (eu) return aplicaDanoDe(eu.id, eu.id, valor, temporario ? 'temp' : '', nome, true);
   mudaFicha(ficha => {
     if (temporario) ganhaPvTemporario(ficha, valor, nome);
-    else ficha.pv.atual = Math.min(calcula(ficha).pv, (+ficha.pv.atual || 0) + valor);
+    else ganhaPv(ficha, calcula(ficha).pv, valor);
   });
   mostraAviso(nome + ': ' + valor + (temporario ? ' PV temporários.' : ' PV.'));
 }

@@ -375,7 +375,7 @@ Object.assign(act, {
       if (SESSAO && (alvo || token)) danoAplica((alvo || token).id, v, '', ficha.nome, true);
       else
         mudaFicha(g => {
-          g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + v);
+          ganhaPv(g, contas.pv, v);
         });
       mostraRolagem({
         label: '✨ Centelha Divina',
@@ -504,7 +504,7 @@ Object.assign(act, {
       mudaFicha(g => {
         g.res = g.res || {};
         g.res.maos = (+g.res.maos || 0) + gasto;
-        if (!tid && valor) g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + valor);
+        if (!tid && valor) ganhaPv(g, contas.pv, valor);
       });
       if (tid && SESSAO && valor) danoAplica(tid, valor, '', ficha.nome, true);
       if (cs.length && SESSAO) {

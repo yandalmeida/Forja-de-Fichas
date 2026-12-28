@@ -103,7 +103,7 @@ with sync_playwright() as p:
     def LJ(c, n, sk='', sis='2014', **x):
         """limpa a mesa e abre a ficha com uma classe e subclasse do Livro do Jogador"""
         limpa(); E(P, "COMBATE.us={}"); E(G, "['tO','tB','tG','tA'].forEach(i=>{const t=MAPA.toks.get(i);salvaDadosDoToken(t,{efs:[],cond:[],vinv:undefined,...(i==='tA'?{}:{hp:i==='tB'?10:60})})})")
-        ficha([{'c': c, 'n': n, **({'sk': sk if '_' in sk else ('phb14_' if sis == '2014' else '') + sk} if sk else {})}], **{'sis': sis, 'slots': {}, 'conc': '', 'armas': [ESPADA, ARCO], 'magias': [], 'dmgX': {}, 'itens': [], 'insp': False, 'mestreTatico': '', 'infernal': '', 'elemMonge': '', 'armasVinc': [], 'erasPericia': '', 'leiPronta': 0, 'armaMaldita': '', 'armasKensei': [], 'sombraRoubada': 0, 'curaForte': 0, 'amuletos': 0, 'estrela': '', 'pedraTrans': '', 'inimFav': [], 'esc': {}, 'terceiroOlho': '', 'faseLua': '', 'faseNova': 0, 'saves': {}, 'menteLivre': '', 'pedra24': [], 'modsRean': [], 'pactUsed': 0, 'armaGhaal': '', 'poco': 0, 'highPausa': 0, 'ghaalEssencia': '', 'forma': None, **x}); veste('nenhuma'); W(400)
+        ficha([{'c': c, 'n': n, **({'sk': sk if '_' in sk else ('phb14_' if sis == '2014' else '') + sk} if sk else {})}], **{'sis': sis, 'slots': {}, 'conc': '', 'armas': [ESPADA, ARCO], 'magias': [], 'dmgX': {}, 'itens': [], 'insp': False, 'mestreTatico': '', 'infernal': '', 'elemMonge': '', 'armasVinc': [], 'erasPericia': '', 'leiPronta': 0, 'armaMaldita': '', 'armasKensei': [], 'sombraRoubada': 0, 'curaForte': 0, 'amuletos': 0, 'estrela': '', 'pedraTrans': '', 'inimFav': [], 'esc': {}, 'terceiroOlho': '', 'faseLua': '', 'faseNova': 0, 'saves': {}, 'menteLivre': '', 'pedra24': [], 'modsRean': [], 'pactUsed': 0, 'armaGhaal': '', 'poco': 0, 'pocoGasto': 0, 'highPausa': 0, 'ghaalEssencia': '', 'forma': None, **x}); veste('nenhuma'); W(400)
     PUNHO = A(nome='Golpe desarmado', dado='1d6')
     aviso = lambda: E(P, "($('#toast')||{}).innerText||''")
     veste = lambda a: (E(P, "mudaFicha(f=>{delete f.defesa;f.escudo=false;f.armadura='%s';atualizaDefesas(f)})" % a), W(400))
@@ -125,6 +125,7 @@ with sync_playwright() as p:
     N4 = lambda c, n, sk, **x: LJ(c, n, sk, '2024', **x)
     pv = lambda: J('fichaAberta().pv.atual')
     poco = lambda: J('fichaAberta().poco||0')
+    usado = lambda: J('fichaAberta().pocoGasto||0')
     fere = lambda v_, tp='', de='Orc': (E(P, "danoNaFicha(MAPA.toks.get('tA'),%d,'%s','%s')" % (v_, tp, de)), W(600))
     poe = lambda **k: (E(P, "mudaFicha(f=>Object.assign(f,%s))" % json.dumps(k)), W(400))
     expr = lambda: J("(()=>{const a=window.__golpe;return a&&{l:a.label,x:a.after.expr,h:a.bonus,adv:!!a.adv,fl:a.after.fl}})()")
@@ -133,7 +134,8 @@ with sync_playwright() as p:
     tem_espia = E(P, "/espia|__golpe/.test(String(rolaD20))")
 
     # ---- Cruzado: o dano entra no poço
-    N4('adepto', 14, 'tb_cruzado'); a = pv(); fere(12); ok('Determinação Inabalável: o dano fica no poço', pv() == a and poco() == 12, [a, pv(), poco()]); fere(9); ok('e soma', pv() == a and poco() == 21); ok('o botão mostra quanto', 'Poço de retardo: 21' in botoes())
+    N4('adepto', 14, 'tb_cruzado'); a = pv(); fere(12); ok('Determinação Inabalável: o dano fica no poço', pv() == a and poco() == 12, [a, pv(), poco()]); fere(9); ok('e soma até o limite do nível; o resto vai nos PV', pv() == a - 1 and poco() == 20, [a, pv(), poco()]); ok('o botão mostra quanto e o limite', 'Poço de retardo: 20 de 20' in botoes())
+    ok('limite do livro: 5, e mais 5 no 4º, 8º, 12º, 16º e 20º', J("[1,3,4,7,8,12,16,19,20].map(n=>limiteDoPoco({classes:[{c:'adepto',n}]}))") == [5, 5, 10, 10, 15, 20, 25, 25, 30])
     A_(G, 'inipasso', v='1'); W(1500); ok('sai no fim do turno', pv() == a - 21 and poco() == 0, [a, pv(), poco()])
     A_(G, 'inipasso', v='1'); W(900); A_(G, 'inipasso', v='1'); W(1200); ok('volta a vez', E(P, 'ehMinhaVez()'))
     poe(pv={'atual': a, 'temp': 5}); fere(12); ok('os PV temporários vão primeiro', J('fichaAberta().pv.temp') == 0 and poco() == 7, poco()); usa('poco'); ok('descontar na hora', pv() == a - 7 and poco() == 0)
@@ -141,10 +143,14 @@ with sync_playwright() as p:
     N4('adepto', 5, 'tb_sabio'); a = pv(); fere(5); ok('os outros adeptos sofrem na hora', pv() == a - 5 and poco() == 0, [a, pv()])
 
     # ---- Cruzado: gastar do poço
-    N4('adepto', 14, 'tb_cruzado', poco=17); op = J("PASSOS_DOS_LIVROS.contrafurioso.escolhas({ficha:fichaAberta()}).map(x=>x[0])"); ok('Contra-Ataque Furioso: até 3d6 com 17', op[:3] == ['0:3', '0:2', '0:1'], op); usa_com('contrafurioso', '0:2', ['tO']); ok('gasta 10 e a reação', poco() == 7 and eco('re') == 1, [poco(), eco('re'), aviso()]); g_ = expr() or {}; ok('+ 2d6 no dano', '2d6' in g_.get('x', ''), g_); E(P, 'fechaJanela()')
-    vez(); usa_com('destroiconf', '0', ['tO']); ok('Destruir Confiança pede 15', poco() == 7 and gastos('Destruir Confiança') == 0, aviso()); poe(poco=20); usa_com('destroiconf', '0', ['tO']); g_ = expr() or {}; ok('com 15: vantagem, 2d8 e desvantagem contra você', poco() == 5 and eco('bo') == 1 and g_.get('adv') and '2d8' in g_.get('x', '') and (ef('tO', 'Destruir') or {}).get('dsrc') == 1, [g_, poco(), efs('tO')]); E(P, 'fechaJanela()')
-    vez(); poe(poco=12); sf = lambda: J("salvaguardaOpcoes(fichaAberta(),calcula(fichaAberta()),'sab',{tot:5,cd:15,n:3,b:2},new Set()).filter(o=>o.n==='Surto Fervoroso').map(o=>[o.de_novo,o.maior,o.reacao])"); ok('Surto Fervoroso: vantagem pela reação', sf() == [[1, 1, 1]], sf()); E(P, "mudaFicha(f=>surtoFervoroso(f).paga(f))"); ok('gasta 10', poco() == 2); ok('sem 10, não aparece', sf() == [])
-    poe(poco=30, pv={'atual': 8, 'temp': 0}); E(P, 'descontaOPoco()'); W(600); ok('Duro de Matar: fica com 1 PV', pv() == 1 and poco() == 0 and gastos('Duro de Matar') == 1, [pv(), poco()]); poe(poco=30, pv={'atual': 8, 'temp': 0}); vez(); E(P, 'descontaOPoco()'); W(600); ok('uma vez só', pv() == 0, pv())
+    N4('adepto', 14, 'tb_cruzado', poco=17); op = J("PASSOS_DOS_LIVROS.contrafurioso.escolhas({ficha:fichaAberta()}).map(x=>x[0])"); ok('Contra-Ataque Furioso: até 3d6 com 17', op[:3] == ['0:3', '0:2', '0:1'], op); usa_com('contrafurioso', '0:2', ['tO']); ok('usa 10 e a reação; o dano continua no poço', poco() == 17 and usado() == 10 and eco('re') == 1, [poco(), eco('re'), aviso()]); g_ = expr() or {}; ok('+ 2d6 no dano', '2d6' in g_.get('x', ''), g_); E(P, 'fechaJanela()')
+    vez(); usa_com('destroiconf', '0', ['tO']); ok('Destruir Confiança pede 15 ainda não usados', usado() == 10 and gastos('Destruir Confiança') == 0, aviso()); poe(poco=20, pocoGasto=0); usa_com('destroiconf', '0', ['tO']); g_ = expr() or {}; ok('com 15: vantagem, 2d8 e desvantagem contra você', poco() == 20 and usado() == 15 and eco('bo') == 1 and g_.get('adv') and '2d8' in g_.get('x', '') and (ef('tO', 'Destruir') or {}).get('dsrc') == 1, [g_, poco(), efs('tO')]); E(P, 'fechaJanela()')
+    vez(); poe(poco=12, pocoGasto=0); sf = lambda: J("salvaguardaOpcoes(fichaAberta(),calcula(fichaAberta()),'sab',{tot:5,cd:15,n:3,b:2},new Set()).filter(o=>o.n==='Surto Fervoroso').map(o=>[o.de_novo,o.maior,o.reacao])"); ok('Surto Fervoroso: vantagem pela reação', sf() == [[1, 1, 1]], sf()); E(P, "mudaFicha(f=>surtoFervoroso(f).paga(f))"); ok('usa 10', poco() == 12 and usado() == 10); ok('sem 10 por usar, não aparece', sf() == [])
+    a = J('calcula(fichaAberta()).pv'); poe(pv={'atual': a, 'temp': 0}, poco=12, pocoGasto=10); E(P, 'descontaOPoco()'); W(600); ok('o dano usado também é sofrido', pv() == a - 12 and poco() == 0 and usado() == 0, [a, pv(), poco(), usado()])
+    cura = lambda v_: (E(P, "danoNaFicha(MAPA.toks.get('tA'),%d,'','Poção',true)" % v_), W(500))
+    poe(pv={'atual': a - 3, 'temp': 0}, poco=15, pocoGasto=5); cura(10); ok('a cura enche os PV e o que sobra alivia o poço, começando pelo que já foi usado', pv() == a and poco() == 8 and usado() == 0, [pv(), poco(), usado()])
+    poe(pv={'atual': a - 3, 'temp': 0}, poco=4); E(P, "mudaFicha(f=>ganhaPv(f,calcula(f).pv,50))"); ok('sem passar do que há no poço', pv() == a and poco() == 0, [pv(), poco()])
+    poe(poco=20, pocoGasto=0, pv={'atual': 8, 'temp': 0}); E(P, 'descontaOPoco()'); W(600); ok('Duro de Matar: fica com 1 PV', pv() == 1 and poco() == 0 and gastos('Duro de Matar') == 1, [pv(), poco()]); poe(poco=20, pv={'atual': 8, 'temp': 0}); vez(); E(P, 'descontaOPoco()'); W(600); ok('uma vez só', pv() == 0, pv())
     N4('adepto', 18, 'tb_cruzado'); tp = lambda at, d='{expr:"1d6"}': E(P, "temperaProtege('tA',{at:'%s',dano:%s})" % (at, d)); ok('Têmpera: FOR, CON e CAR contra dano', tp('con') and tp('for') and not tp('des') and not tp('con', 'null'))
     N4('adepto', 14, 'tb_cruzado'); a = pv(); foto = J("(()=>{const f=minhaFicha();return fichaFoto(f)})()"); fere(10); E(P, "desfazerFicha({a:%s,d:fichaFoto(minhaFicha())})" % json.dumps(foto)); W(500); ok('desfazer tira do poço', poco() == 0 and pv() == a, [poco(), pv()])
 

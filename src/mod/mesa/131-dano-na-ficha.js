@@ -85,7 +85,7 @@ function danoQuePassa(token, ficha, contas, v, tipo) {
 
 function curaNosPv(token, ficha, contas, v) {
   const antes = +ficha.pv.atual || 0;
-  ficha.pv.atual = Math.min(contas.pv, antes + v);
+  ganhaPv(ficha, contas.pv, v); // o que sobra alivia o poço do Cruzado (40-ficha/251)
   if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
   const condicoes = (token.dados || {}).cond || [];
   if (antes === 1 && condicoes.includes('inconsciente') && podeMexerNoToken(token))

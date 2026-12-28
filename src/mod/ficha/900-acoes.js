@@ -395,7 +395,7 @@ Object.assign(act, {
     const v = +leValorDePv();
     if (!v) return;
     mudaFicha(f => {
-      f.pv.atual = Math.min(calcula(f).pv, f.pv.atual + v);
+      ganhaPv(f, calcula(f).pv, v);
       if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
     });
   },
@@ -467,7 +467,7 @@ Object.assign(act, {
       heal = curaMinimaDoDuravel(ficha, contas, Math.max(0, r.total + contas.m.con + hx)); // Durável de 2014 (40-ficha/199)
     mudaFicha(x => {
       x.hd[i] = (+x.hd[i] || 0) + 1;
-      x.pv.atual = Math.min(contas.pv, x.pv.atual + heal);
+      ganhaPv(x, contas.pv, heal);
     });
     mostraRolagem({
       label: 'Dado de vida (cura)',
@@ -696,7 +696,7 @@ Object.assign(act, {
       if (token) danoAplica(token.id, valor, '', ficha.nome, true);
       else
         mudaFicha(g => {
-          g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + valor);
+          ganhaPv(g, contas.pv, valor);
         });
     } else if (ac.k === 'temp') {
       mudaFicha(g => {

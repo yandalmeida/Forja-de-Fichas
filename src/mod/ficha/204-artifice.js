@@ -431,7 +431,7 @@ function descargaArcana(modo) {
   const cura = modo !== 'dano';
   const alvo = marcado || eu;
   if (alvo) aplicaDanoDe((eu || alvo).id, alvo.id, rolagem.total, cura ? '' : 'energia', 'Descarga Arcana', cura);
-  else mudaFicha(g => (g.pv.atual = Math.min(calcula(g).pv, (+g.pv.atual || 0) + rolagem.total)));
+  else mudaFicha(g => ganhaPv(g, calcula(g).pv, rolagem.total));
   mostraRolagem({
     label: '⚡ Descarga Arcana' + (alvo ? ' em ' + nomeVisto(alvo) : ''),
     total: (cura ? '+' : '') + rolagem.total,
@@ -553,7 +553,7 @@ function elixirNoAlvo(ficha, chave, eu, alvo) {
     if (alvo) return aplicaDanoDe(eu.id, alvo.id, total, temporarios ? 'temp' : '', nome, true, true);
     mudaFicha(g => {
       if (temporarios) ganhaPvTemporario(g, total, nome);
-      else g.pv.atual = Math.min(calcula(g).pv, (+g.pv.atual || 0) + total);
+      else ganhaPv(g, calcula(g).pv, total);
     });
   };
   if (chave === '1') rola((elixir.cura || '2d4') + comSinal(int));

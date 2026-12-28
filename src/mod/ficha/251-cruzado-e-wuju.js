@@ -1,16 +1,18 @@
 /* ================= CRUZADO E LÂMINA WUJU: o que os botões de 40-ficha/251 fazem ================= */
 
 /* ---- o poço de retardo do Cruzado ----
-   Em combate, o dano que sairia dos PV fica em ficha.poco e sai de uma vez no fim do turno dele. O que gasta do poço some de lá: não é mais sofrido. */
+   Em combate, o dano que sairia dos PV fica em ficha.poco, até o limite, e sai de uma vez no fim do turno dele. Os poderes usam o poço, mas o dano continua a ser sofrido. */
 const DETERMINACAO = 'Determinação Inabalável';
 let descontandoOPoco = false;
 /* quanto do dano fica guardado (danoNosPv, mod/mesa/131) */
 function guardaNoPoco(ficha, dano, notas) {
   const guarda = !descontandoOPoco && dano > 0 && iniciativaLigada() && +ficha.pv.atual > 0 && ehCruzado(1)(ficha);
   if (!guarda) return 0;
-  ficha.poco = (+ficha.poco || 0) + dano;
-  notas.push(DETERMINACAO + ': ' + dano + ' guardado no poço (' + ficha.poco + ')');
-  return dano;
+  const cabe = Math.min(dano, Math.max(0, limiteDoPoco(ficha) - (+ficha.poco || 0)));
+  if (!cabe) return 0;
+  ficha.poco = (+ficha.poco || 0) + cabe;
+  notas.push(DETERMINACAO + ': ' + cabe + ' guardado no poço (' + ficha.poco + ' de ' + limiteDoPoco(ficha) + ')');
+  return cabe;
 }
 /* tira dos PV o que está guardado, sem reação nem resistência: o dano já passou por elas quando entrou */
 function descontaOPoco() {
@@ -27,6 +29,7 @@ function descontaOPoco() {
     descontandoOPoco = false;
   }
   ficha.poco = 0;
+  ficha.pocoGasto = 0;
   window.fichaMudouNaMesa(ficha);
   if (token) window.numeroParaTodos(token, '−' + total, '#ef4444');
   mostraRolagem({
@@ -49,7 +52,7 @@ function duroDeMatar(ficha) {
   const recurso = doPoco(14, 20)(ficha) && reacaoSobrando() && recursoPorNome(ficha, ['Duro de Matar']);
   if (!recurso || usosQueSobram(ficha, recurso) < 1) return null;
   ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };
-  tiraDoPoco(20)(ficha);
+  usaDoPoco(20)(ficha);
   const eu = SESSAO && meuTokenNaCena();
   if (eu && iniciativaLigada()) gravaEconomia(eu, { re: 1 });
   return { hp: 1, tx: 'Duro de Matar: ficou com 1 PV' };
@@ -152,7 +155,7 @@ function meditaWuju(situacao) {
   });
   maisUmaRodadaDeHighlander(eu); // a contagem para nesta rodada
 }
-const pagaDoPoco = quanto => mudaFicha(tiraDoPoco(quanto));
+const pagaComOPoco = quanto => mudaFicha(usaDoPoco(quanto));
 
 Object.assign(PASSOS_DOS_LIVROS, {
   /* Cruzado */
@@ -163,23 +166,23 @@ Object.assign(PASSOS_DOS_LIVROS, {
     impede: umMarcado(3),
     escolhas({ ficha }) {
       const armas = armasPara(ficha, arma => alcanceDaArma(arma).t === 'cac');
-      const dados = [1, 2, 3, 4].filter(quantos => +ficha.poco >= 5 * quantos).reverse();
+      const dados = [1, 2, 3, 4].filter(quantos => combustivel(ficha) >= 5 * quantos).reverse();
       return armas.flatMap(([indice, nome]) => dados.map(quantos => [indice + ':' + quantos, nome + ' + ' + quantos + 'd6 (' + 5 * quantos + ' do poço)']));
     },
     faz(situacao) {
       const [escolha, dados] = situacao.escolha.split(':');
-      pagaDoPoco(5 * dados);
+      pagaComOPoco(5 * dados);
       golpeComArma({ ...situacao, escolha }, 'Contra-Ataque Furioso', { maisDano: dados + 'd6' });
     }
   },
   destroiconf: {
     eco: 'bo',
     mesa: true,
-    impede: situacao => (+situacao.ficha.poco >= 15 ? umMarcado(180)(situacao) : 'precisa de 15 no poço de retardo.'),
+    impede: situacao => (combustivel(situacao.ficha) >= 15 ? umMarcado(180)(situacao) : 'precisa de 15 ainda não usados no poço de retardo.'),
     escolhas: ({ ficha }) => armasPara(ficha, () => true),
     faz(situacao) {
       const { eu } = situacao;
-      pagaDoPoco(15);
+      pagaComOPoco(15);
       pedeCondicoes([umInimigoPerto(eu, 180).id], [], 'Destruir Confiança', { ...ateMeuProximoTurno(eu), dsrc: 1 });
       golpeComArma(situacao, 'Destruir Confiança', { maisDano: '2d8', adv: true, comOportunidades: true });
     }

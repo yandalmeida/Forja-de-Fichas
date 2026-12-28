@@ -44,7 +44,7 @@ function recuperacoesNaIniciativa(ficha) {
       const cura = rolaExpressao(metabolismo.roll || '1d6+' + monge);
       poe('foco', 0);
       poe('metab', gasto('metab') + 1);
-      ficha.pv.atual = Math.min(contas.pv, (+ficha.pv.atual || 0) + Math.max(0, cura.total));
+      ganhaPv(ficha, contas.pv, Math.max(0, cura.total));
       if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
       notas.push('Metabolismo Extraordinário: Foco cheio e +' + cura.total + ' PV (' + cura.det + ')');
     } else if (monge >= 15 && maximo('foco') >= 4 && restam('foco') <= 3) {

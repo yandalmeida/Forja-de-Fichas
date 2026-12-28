@@ -32,7 +32,7 @@ function curaNoAlvo(f, contas, alvo, v) {
   if (alvo) danoAplica(alvo.id, v, '', f.nome, true);
   else
     mudaFicha(g => {
-      g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + v);
+      ganhaPv(g, contas.pv, v);
     });
 }
 

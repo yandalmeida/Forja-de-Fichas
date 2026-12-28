@@ -35,7 +35,7 @@ function ashlaNaFicha(ficha, valor) {
   if (!valor && !antes) return false;
   if (valor) Object.assign(ficha.pv, { ashla: valor, ashlaAte: SESSAO ? rodadaDaMesa() + RODADAS_DO_ASHLA : 0 });
   else ['ashla', 'ashlaAte'].forEach(campo => delete ficha.pv[campo]);
-  ficha.pv.atual = Math.min(calcula(ficha).pv, (+ficha.pv.atual || 0) + Math.max(0, valor - antes));
+  ganhaPv(ficha, calcula(ficha).pv, Math.max(0, valor - antes));
   salvaFicha(ficha);
   return true;
 }

@@ -64,7 +64,7 @@ Object.assign(act, {
     const cura = curaDoFlorescer(+botao.dataset.v, +botao.dataset.m || 0);
     if (cura == null) return;
     const maximo = calcula(fichaAberta()).pv;
-    mudaFicha(ficha => (ficha.pv.atual = Math.min(maximo, (+ficha.pv.atual || 0) + cura)));
+    mudaFicha(ficha => ganhaPv(ficha, maximo, cura));
     mostraRolagem({ label: 'Murchar e Florescer · cura', total: cura, det: 'dados de vida gastos: ' + botao.dataset.v });
   }
 });

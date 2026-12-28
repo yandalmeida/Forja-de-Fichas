@@ -191,7 +191,7 @@ function maosCurativas() {
         .map(id => MAPA.toks.get(id))
         .find(t => metrosEntre(token, t) <= 1.6);
     if (token) aplicaDanoDe(token.id, (tocado || token).id, rolagem.total, '', 'Mãos Curativas', true);
-    else mudaFicha(f => (f.pv.atual = Math.min(contas.pv, (+f.pv.atual || 0) + rolagem.total)));
+    else mudaFicha(f => ganhaPv(f, contas.pv, rolagem.total));
     const quem = tocado ? nomeVisto(tocado) : 'você';
     mostraRolagem({ label: '✨ Mãos Curativas', total: rolagem.total, det: esc(rolagem.det + ' PV para ' + quem), mudo: true });
   });
@@ -265,7 +265,7 @@ function duravelCura() {
     mudaFicha(f => {
       f.hd = f.hd || [];
       f.hd[i] = (+f.hd[i] || 0) + 1;
-      if (!token) f.pv.atual = Math.min(contas.pv, (+f.pv.atual || 0) + rolagem.total);
+      if (!token) ganhaPv(f, contas.pv, rolagem.total);
     });
     if (token) aplicaDanoDe(token.id, token.id, rolagem.total, '', 'Durável', true);
     mostraRolagem({ label: '🎲 Durável', total: rolagem.total, det: esc(rolagem.det + ' PV (um dado de vida gasto)'), mudo: true });
@@ -336,7 +336,7 @@ function curandeiro2014() {
     const dados = fichaDoAlvo ? nivelDaFicha(fichaDoAlvo) : 0;
     const rolagem = rolaExpressao('1d6+4' + (dados ? '+' + dados : ''));
     if (token) aplicaDanoDe(token.id, (tocado || token).id, rolagem.total, '', 'Curandeiro', true);
-    else mudaFicha(f => (f.pv.atual = Math.min(calcula(f).pv, (+f.pv.atual || 0) + rolagem.total)));
+    else mudaFicha(f => ganhaPv(f, calcula(f).pv, rolagem.total));
     const quem = tocado ? nomeVisto(tocado) : 'você';
     mostraRolagem({ label: '✨ Curandeiro', total: rolagem.total, det: esc(rolagem.det + ' PV para ' + quem + ' · gaste um uso do kit'), mudo: true });
   });

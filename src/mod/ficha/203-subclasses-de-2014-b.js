@@ -314,7 +314,7 @@ function espiritoProtetor() {
   const rolagem = rolaExpressao('1d6+' + Math.floor(nivelNaClasse(ficha, 'paladino') / 2));
   const eu = SESSAO && tokenDaFichaAberta();
   if (eu) aplicaDanoDe(eu.id, eu.id, rolagem.total, '', 'Espírito Protetor', true);
-  else mudaFicha(g => (g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + rolagem.total)));
+  else mudaFicha(g => ganhaPv(g, contas.pv, rolagem.total));
   mostraRolagem({ label: '✨ Espírito Protetor', total: rolagem.total, det: esc(rolagem.det + ' PV recuperados'), mudo: true });
 }
 

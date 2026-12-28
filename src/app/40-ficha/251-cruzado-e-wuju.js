@@ -5,14 +5,37 @@
 
 /* ---- Cruzado ---- */
 const ehCruzado = nivel => oficial('adepto', 'tb_cruzado', nivel);
-const doPoco = (nivel, preco) => ficha => ehCruzado(nivel)(ficha) && +ficha.poco >= preco;
-const tiraDoPoco = quanto => ficha => {
-  ficha.poco = Math.max(0, (+ficha.poco || 0) - quanto);
+/* O poço guarda 5 de dano, e mais 5 no 4º, 8º, 12º, 16º e 20º (Tomo de Batalha, D&D 3.5). O que passa disso vai direto nos PV.
+   ficha.poco é o que ainda vai ser sofrido; ficha.pocoGasto, quanto dele já serviu de combustível: usar não apaga o dano */
+const limiteDoPoco = ficha => 5 + 5 * Math.floor(nivelNaClasse(ficha, 'adepto') / 4);
+const combustivel = ficha => Math.max(0, (+ficha.poco || 0) - (+ficha.pocoGasto || 0));
+const doPoco = (nivel, preco) => ficha => ehCruzado(nivel)(ficha) && combustivel(ficha) >= preco;
+const usaDoPoco = quanto => ficha => {
+  ficha.pocoGasto = (+ficha.pocoGasto || 0) + quanto;
 };
+/* cura que alivia o poço: sai primeiro o dano que já foi usado, para sobrar combustível */
+function aliviaOPoco(ficha, cura) {
+  const alivio = Math.min(+ficha.poco || 0, cura);
+  if (!(alivio > 0)) return;
+  ficha.poco -= alivio;
+  ficha.pocoGasto = Math.max(0, (+ficha.pocoGasto || 0) - alivio);
+}
+/* toda cura da ficha passa por aqui: enche os PV e o que sobra alivia o poço do Cruzado */
+function ganhaPv(ficha, maximo, cura) {
+  const total = (+ficha.pv.atual || 0) + (+cura || 0);
+  ficha.pv.atual = Math.min(maximo, total);
+  if (cura > 0) aliviaOPoco(ficha, total - maximo);
+}
 /* Surto Fervoroso (6º): vantagem é mais um d20, e vale o maior (salvaguardaOpcoes, 20-mesa/130) */
 function surtoFervoroso(ficha) {
   if (!doPoco(6, 10)(ficha) || !reacaoSobrando()) return null;
-  return { d: 'rola mais um d20 · vale o maior · usa a reação e 10 do poço (' + ficha.poco + ')', de_novo: 1, maior: 1, reacao: 1, paga: tiraDoPoco(10) };
+  return {
+    d: 'rola mais um d20 · vale o maior · usa a reação e 10 do poço (' + combustivel(ficha) + ')',
+    de_novo: 1,
+    maior: 1,
+    reacao: 1,
+    paga: usaDoPoco(10)
+  };
 }
 
 /* ---- Lâmina Wuju ---- */
@@ -44,8 +67,9 @@ ACOES_DOS_LIVROS.push(
     id: 'poco',
     n: 'Poço de retardo',
     dica: 'O dano que você sofreu e ainda não saiu dos PV. Sai sozinho no fim do seu turno e no fim do combate; aqui, sai agora',
-    rotulo: ficha => 'Poço de retardo: ' + ficha.poco + ' · descontar',
-    quando: doPoco(1, 1)
+    rotulo: ficha =>
+      'Poço de retardo: ' + ficha.poco + ' de ' + limiteDoPoco(ficha) + (+ficha.pocoGasto ? ' (' + ficha.pocoGasto + ' já usado)' : '') + ' · descontar',
+    quando: ficha => ehCruzado(1)(ficha) && +ficha.poco > 0
   },
   {
     id: 'contrafurioso',

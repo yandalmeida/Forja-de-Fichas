@@ -332,7 +332,7 @@ function usaPoder(id, esp) {
         }
       } else if (poder.ef === 'cura') {
         const rolagem = rolaExpressao(poder.v);
-        ficha.pv.atual = Math.min(calcula(ficha).pv, (+ficha.pv.atual || 0) + Math.max(0, rolagem.total));
+        ganhaPv(ficha, calcula(ficha).pv, Math.max(0, rolagem.total));
         if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
         total = '+' + rolagem.total;
         det = rolagem.det + ' · PV aplicados';
