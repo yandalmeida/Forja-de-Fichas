@@ -551,7 +551,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - Prontas: Reflexão Rotunda, Dados Viciados, Coração Forjado, Fuga na Tinta, Mestre da Esgrima, Mártir Sombrio, Deslocamento Temporal, Futuro Convergente, Conto da Arrogância,
   Clareza de Batalha, Postura Defensiva, Aprimoramento Sigílico, Clareza de Catha, Extrair Aspectos, Impulsão Arcana, Poesia na Miséria, Ilha Temporal, Águas Tempestuosas.
 - Resposta de ajuda em salvaguarda aceita `novo` (rola de novo), `maior` e `passa`; a ajuda vai até 18 m (só o Futuro Convergente usa mais de 9).
-- `reacaoFicha` não repete mais a mesma reação: a lida do texto e a da tabela apareciam as duas (Esquiva Sobrenatural Guiada).
+- `reacaoFicha` não repete mais a mesma reação: a lida do texto sai quando há uma na tabela (Esquiva Sobrenatural Guiada). Duas escolhas
+  com o mesmo nome na tabela continuam (Retaliação Resoluta).
 - Falta: o poço do Cruzado (Contra-Ataque Furioso, Surto Fervoroso, Duro de Matar) depende da Determinação Inabalável, que ainda não adia o dano. Também Sinfonia do Conflito,
   Atração Violenta, Bênção de Oketra e de Rhonas, Fios do Destino, Voz de Comando, Companheiro Primevo, Sementes Sombrias, Seguir o Inimigo e Interferência Lendária.
 - Coração Forjado é uma entre quatro escolhas da Forma Perfeita, e a ficha não guarda qual: a reação aparece para todos. Teste: `testes/reacoes_de_fas.py`.

@@ -323,6 +323,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
       O.push({ n: x.n, d: d + (recurso ? ' · gasta 1 uso' : ''), fx, res: recurso && recurso.id, ...(ac ? { ac: 1 } : {}) });
     };
   reacaoDeCaracteristica(ficha, contas, dano, ataque, ev, busca, ele, ca, opcoes, add);
+  const lidasDoTexto = O.length;
   if (token) {
     const A_ = opcoesDeAjuda(token, token, { v: dano, tipo, q: ataque, de });
     A_.forEach(o => {
@@ -379,8 +380,9 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
   O.push(...reacoesQueFaltavam(ficha, contas, token, dano, tipo, ataque, autor)); // talentos, espécies e itens (40-ficha/232)
   completaDefesasSedutoras(O, ficha, contas, token, autor);
   completaMestreDaEsgrima(O, { ficha, contas, eu: token, autor }); // 40-ficha/237
-  // a mesma reação lida do texto e de uma tabela aparece uma vez só (vale a primeira)
-  const repetida = (opcao, i) => O.findIndex(outra => outra.n === opcao.n) !== i;
+  // a mesma reação lida do texto e escrita numa tabela aparece uma vez só: vale a tabela, que pode ter mais de uma escolha com o mesmo nome
+  const daTabela = new Set(O.slice(lidasDoTexto).map(opcao => opcao.n));
+  const repetida = (opcao, i) => i < lidasDoTexto && daTabela.has(opcao.n);
   return O.filter((o, i) => !repetida(o, i) && modoDaReacao(ficha, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

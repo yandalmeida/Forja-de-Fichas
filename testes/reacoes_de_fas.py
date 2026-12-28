@@ -131,6 +131,8 @@ with sync_playwright() as p:
     for c, sk in (('eterna', ''), ('ladino', 'fan_curinga'), ('pirata', '')):
         poe(C(c, sk, 15)); L = ao_dano(); ok(c + ': nenhuma reação repetida', len(L) == len(set(L)), L)
 
+    poe(C('bruxo', 'na_heroico', 14)); L = ao_dano(v=45); ok('duas escolhas com o mesmo nome continuam as duas', L.count('Retaliação Resoluta') == 2, L)
+
     # ---- na mesa ----
     limpa_oa = lambda: (E(P, "MAPA.oa=[];if(document.querySelector('#oam'))fechaReacao();0"), W(200))
     oas = lambda: json.loads(E(P, "JSON.stringify(MAPA.oa.map(o=>(o.mot||{}).n))"))
