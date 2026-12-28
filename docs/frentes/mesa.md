@@ -236,3 +236,4 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - Golpe Brutal (bárbaro 9º, 2024): ligado na ficha antes de atacar, o Ataque Descuidado deixa de dar vantagem naquele ataque (`golpeBrutalLigado`,
   10-nucleo/080) e a guarda abre do mesmo jeito; na janela do acerto só aparece com o Descuidado ligado e ataque sem vantagem (`semVan`).
 - Frenesi (Furioso 2024): regra `descuid` em OPORTUNIDADES_DE_DANO (10-nucleo/080) no lugar de `van`.
+- Abandono Imprudente (Furioso de Batalha 6º): também dispara quando a guarda abre (`descuidadoAbreGuarda`, mod/mesa/080), a cada turno em que o Descuidado é usado em fúria.

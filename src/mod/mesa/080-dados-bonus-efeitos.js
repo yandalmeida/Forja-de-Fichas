@@ -879,4 +879,7 @@ function descuidadoAbreGuarda({ extra, src }) {
   if (iniciativaLigada() && !ehAVezDoToken(src)) return; // fora do próprio turno (ataque de oportunidade) o Descuidado não vale
   if (efeitosDoToken(src).some(efeito => efeito.n === 'Ataque Descuidado' && efeito.src === src.id)) return;
   pedeCondicoes([src.id], [], 'Ataque Descuidado', { src: src.id, n: 1, q: 'ini', anc: 'src', ac: 1, nt: 'ataques contra você têm vantagem' });
+  // Abandono Imprudente (Furioso de Batalha, 6º): a cada uso do Descuidado em fúria, PV temporários (não somam com os que já tem)
+  if ((ficha.dmgX || {}).furia && ehDoLivro(ficha, 'barbaro', 'scag_batalha', 6) && window.recebeDoLivro)
+    window.recebeDoLivro({ eu: src }, Math.max(1, calcula(ficha).m.con), 'Abandono Imprudente', true); // mod/ficha/208
 }

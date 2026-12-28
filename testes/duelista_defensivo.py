@@ -165,6 +165,16 @@ with sync_playwright() as p:
     E(G,"salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined})");W(500)
     E(P,"descuidadoAbreGuarda({extra:{ataque:true,adv:false},src:MAPA.toks.get('tA')})");W(800)
     ok('abrindo mão da vantagem pelo Golpe Brutal, a guarda abre do mesmo jeito','Ataque Descuidado' in vant(),vant())
+    # Abandono Imprudente (Furioso de Batalha 6º): PV temporários a cada turno em que usa o Descuidado em fúria, não só ao ligar
+    vira("f.sis='2014';f.classes=[{c:'barbaro',n:6,sk:'scag_batalha'}];f.dmgX={furia:true,descuid:true}")
+    tmp=lambda:E(G,"+(infoDoToken(MAPA.toks.get('tA')).temp||0)")
+    E(G,"salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined,temp:0})");E(P,"mudaFicha(f=>{f.pv.temp=0})");W(600)
+    vez('tA');E(P,"descuidadoAbreGuarda({extra:{ataque:true,adv:true},src:MAPA.toks.get('tA')})")
+    for _ in range(20):
+        W(250)
+        if tmp()>0: break
+    ok('Abandono Imprudente: descuidado em fúria no turno dá PV temporários (CON)',tmp()==E(P,"Math.max(1,calcula(minhaFicha()).m.con)"),[tmp(),E(P,"JSON.stringify(minhaFicha().pv)")])
+    vira("f.sis='2024';f.classes=[{c:'barbaro',n:9,sk:'furioso'}];f.dmgX={descuid:true,brutal:true}")
     # Frenesi (Furioso 3º, 2024): em fúria e usando o Ataque Descuidado, com ou sem vantagem
     fren=lambda m:E(P,"(()=>{const f=minhaFicha();return situacaoOpcoes(f,f.armas[0],MAPA.toks.get('tA'),['tO'],()=>%d).some(o=>o.id==='frenesi')})()"%m)
     E(P,"mudaFicha(f=>{f.dmgX={furia:true,descuid:true}})");W(300)
