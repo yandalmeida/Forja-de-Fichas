@@ -677,6 +677,7 @@ function mapaGrupos() {
       ic: '📜',
       lb: 'Extras',
       t: [
+        ferramenta('atalhos', '⌨', 'Atalhos'), // mod/mesa/119
         ferramenta('mptab', '📜', 'Tabelas aleatórias'),
         souMestre && ferramenta('descabre', '🌙', 'Descanso do grupo'), // mod/mesa/174
         souMestre && ferramenta('tvabre', '🖼', 'Tela para TV'),
@@ -710,9 +711,10 @@ const PREFERENCIAS_DO_MAPA = ['snaptog', 'fxtog', 'areatog', 'cbtrava'];
 const emUsoNoGrupo = grupo => grupo.t.filter(t => t.on && !PREFERENCIAS_DO_MAPA.includes(t.a)).map(t => t.lb.replace(/: ligado$/, ''));
 /* item = { acao, icone, nome, dica, ligado, marca (bolinha), secundaria, extra (outros atributos) } */
 function ferramentaDaBarraHTML(item) {
+  const tecla = teclaNaTela(item.acao); // mod/mesa/119
   const classe = `mpt${item.ligado ? ' on' : ''}${item.marca ? ' tem' : ''}${item.secundaria ? ' sec' : ''}`;
   return (
-    `<button class="${classe}" data-a="${item.acao}" data-tip="${item.dica}" aria-label="${item.dica}"${item.extra || ''}>` +
+    `<button class="${classe}" data-a="${item.acao}" data-tip="${item.dica}${tecla ? ` (${esc(tecla)})` : ''}" aria-label="${item.dica}"${item.extra || ''}>` +
     `<span class="ic">${item.icone}</span><span class="nm">${item.nome}</span></button>`
   );
 }
@@ -755,7 +757,7 @@ function barraDeFerramentasHTML(grupos) {
   });
   /* Cyberpunk: botão da NET (arquiteturas, pontos de acesso, quem está conectado) */
   const net = typeof cpNetBotaoDoMapa === 'function' ? cpNetBotaoDoMapa() : '';
-  const inicio = `${minhas}${botaoDaConversaHTML()}<hr>`;
+  const inicio = `${minhas}${botaoDaConversaHTML()}<hr>${fixadasNaBarraHTML()}`;
   if (souMestre) return inicio + regras + sons + selecao + net + ['cena', 'tok', 'med', 'cmb', 'mesa'].map(grupo).join('');
   const inteira = guardouBarraInteira();
   const mais =
@@ -838,11 +840,13 @@ function mapaVooHTML() {
     `<div class="mpfly" role="toolbar" aria-label="${g.lb}"><b class="t">${g.lb}</b>` +
     g.t
       .map(t => {
+        const tecla = teclaNaTela(t.a);
         const [lb, es] = String(t.lb).split(/: (?=ligado$|desligado$|automático$)/);
         return (
           `<button class="mpt${t.on ? ' on' : ''}" data-a="${t.a}"${t.on !== undefined ? ` aria-pressed="${t.on}"` : ''}>` +
           `<span class="ic">${t.ic}</span><span class="lb">${lb}</span>` +
           (es ? ` <span class="est">${es === 'automático' ? 'ligado' : es}</span>` : '') +
+          (tecla ? `<kbd aria-hidden="true">${esc(tecla)}</kbd>` : '') +
           `</button>`
         );
       })

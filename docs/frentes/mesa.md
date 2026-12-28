@@ -220,3 +220,12 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   até o começo do próximo turno (`descuidadoAbreGuarda`, mod/mesa/080, chamada em 092). Fora do próprio turno não vale.
 - Relógios da ficha (mod/ficha/218): Combatente Perspicaz ganhou relógio; os relógios de campo (Arma Mórfica, Pássaro de Fogo, Feitiçaria Inata)
   agora saem do token quando desligados no botão (`nomesDosRelogios`). Solo Profanado acaba com o combate.
+
+
+## Atalhos das ferramentas (28/12, conta 2, pedido do dono)
+- `mod/mesa/119-atalhos.js`: janela "Atalhos" (tecla ? ou Extras → Atalhos). Cada ferramenta pode ter uma tecla e um botão fixado na barra (até 5).
+- A lista sai de `mapaGrupos()`: ferramenta nova do mapa já aparece, sem tecla. Tecla de fábrica: `TECLAS_PADRAO`; nome para a barra: `NOME_CURTO`. Não ponha tecla de fábrica
+  em nada que mude a mesa para os outros (combate automático, próximo turno).
+- Guardado em `PERFIL.atalhos` (vai com a conta, sem mudança no banco). Só o que difere do padrão é gravado.
+- Não vale digitando, com janela ou reação aberta, com Ctrl/Alt, fora da aba Mapa nem na TV. Dá para desligar as teclas.
+- A Régua não acendia a bolinha do grupo ao ligar: `act.mpregua` agora redesenha a barra. Teste: `testes/mesa_atalhos.py`.

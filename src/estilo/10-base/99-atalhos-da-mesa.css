@@ -1,0 +1,23 @@
+/* ---- atalhos das ferramentas da mesa (src/mod/mesa/119-atalhos.js) ---- */
+.mpfly kbd{flex:none;min-width:22px;padding:2px 6px;border-radius:4px;background:rgb(255 255 255/.12);color:#cfc3b7;font:inherit;font-size:12px;font-weight:700;text-align:center;text-shadow:none}
+@media (hover:none){.mpfly kbd{display:none}}
+.mprail .fixo .nm{max-width:54px;overflow:hidden;text-overflow:ellipsis}
+#atalhosJan{display:flex;flex-direction:column;max-height:min(76vh,760px)}
+.atdica{margin:0 0 4px;font-size:14px}
+.atrec{min-height:20px;margin:8px 0;font-size:14px;font-weight:600}
+.atlista{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.atlista h4{margin:12px 0 4px;font-size:13px;color:var(--mute)}.atlista section:first-child h4{margin-top:0}
+.atlista ul{margin:0;padding:0;list-style:none}
+.atl{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}
+.atic{flex:none;width:26px;font-size:18px;text-align:center}.atnm{flex:1;min-width:0}
+.attc,.atfx{flex:none;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.attc{min-width:72px;padding:0 10px}.attc.vazia{color:var(--mute);font-weight:500}.attc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.atfx{width:40px;opacity:.55;filter:grayscale(1)}.atfx[aria-pressed=true]{opacity:1;filter:none;border-color:var(--acc)}
+.semteclas .attc{opacity:.45}
+.atpe{justify-content:space-between;gap:8px;margin-top:12px}
+@media (pointer:coarse){.attc,.atfx{min-height:44px}.atfx{width:44px}}
+/* no celular, com a barra recolhida, os fixados continuam à vista */
+@media (max-width:600px){.mprail:not(.aberta)>.mpt.fixo{display:inline-flex}}
+/* com fixados a barra cresce: sem os nomes em tela média; com três ou mais em tela baixa, em duas colunas */
+@media (min-width:601px) and (max-height:960px){.mprail:has(.fixo) .nm{display:none}.mprail:has(.fixo) .mpt{min-width:40px;height:40px}.mprail:has(.fixo){gap:2px}}
+@media (min-width:601px) and (max-height:820px){.mprail:has(.fixo~.fixo~.fixo){display:grid;grid-template-columns:1fr 1fr}.mprail:has(.fixo~.fixo~.fixo) hr{display:none}.mpstage:has(.fixo~.fixo~.fixo) .mppan{left:108px;width:min(440px,calc(100% - 118px))}}

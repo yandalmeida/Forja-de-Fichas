@@ -671,11 +671,7 @@ Object.assign(act, {
     MAPA.rg = null;
     mandaParaMesa('rg', { u: usuarioLogado.id, a: null });
     if (MAPA.regua) fechaFerramentas('regua');
-    const elemento = $('[data-a=mpregua]');
-    if (elemento) {
-      elemento.classList.toggle('pri', MAPA.regua);
-      elemento.setAttribute('aria-pressed', MAPA.regua);
-    }
+    desenhaBarraDaMesa(); // acende no menu, no grupo e no botão fixado (mod/mesa/119)
     const mp = $('#mapa');
     if (mp) mp.classList.toggle('regua', MAPA.regua);
     desenhaMapa();
