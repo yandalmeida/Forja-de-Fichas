@@ -19,6 +19,8 @@ const AREA_FIX = {
   'onda gigante': { f: 'linha', m: 9, w: 3, livre: 1, lab: 'Onda de 9 m × 3 m' },
   'diabo de poeira': { f: 'cubo', m: 1.5, livre: 1, lab: 'Cubo de 1,5 m' },
   'meteoros minúsculos de melf': { f: 'circ', m: 1.5, lab: 'Esfera de 1,5 m de raio' },
+  // o raio cai num ponto sob a nuvem e atinge quem está a até 1,5 m dele; os 18 m do texto são a nuvem, não a área do dano
+  'convocar relâmpagos': { f: 'circ', m: 1.5, lab: 'Raio de 1,5 m em volta do ponto (sob a nuvem de 18 m)' },
   'chuva de espinhos': { f: 'circ', m: 1.5, livre: 1, lab: '1,5 m ao redor do alvo' },
   'muralha de areia': { f: 'linha', m: 9, w: 3, livre: 1, muro: 1, lab: 'Muralha de 9 m × 3 m' },
   'muralha prismática': { f: 'linha', m: 27, w: 0.3, livre: 1, muro: 1, anel: 4.5, lab: 'Muralha de 27 m (ou globo de 9 m)' },

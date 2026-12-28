@@ -11,3 +11,11 @@ Pedido do dono (27/12/2026, conta 1): editar na ficha a área dos efeitos de mag
   Não mexe em mira de outro token (monstro), no covil nem ao mover zona; o mestre com a ficha de um jogador aberta não grava nela.
 - Janela e ações (`areaed`, `areaok`, `areaorig`): mod/ficha/163. Teste: `testes/areas_editaveis.py`.
 - Fica de fora: habilidades que não abrem mira (pedem para marcar os alvos, como a Arma de Sopro) só guardam a área; a mira não tem limite de alcance.
+
+## Convocar Relâmpagos (27/12, conta 1)
+- Regra (2014 e 2024): a nuvem é um cilindro de 18 m de raio; o raio cai num ponto sob ela e só quem está a até 1,5 m desse ponto faz DES
+  (3d10 elétrico, metade se passar; +1d10 por círculo acima do 3º; +1d10 se conjurada durante uma tempestade ao ar livre). Nos turnos
+  seguintes, uma ação (ação de Magia na 2024) chama outro raio.
+- Antes: a mira de 2024 abria como cilindro de 18 m (lia o tamanho da nuvem) e a de 2014 não abria. Agora `AREA_FIX` (20-mesa/100) dá
+  1,5 m de raio nas duas edições, ao conjurar e no "Usar de novo". Meteoros Minúsculos de Melf ganhou o "Usar de novo" (ação bônus).
+- Fica de fora: o +1d10 da tempestade (o mestre diz; dá para somar à mão) e o limite de o ponto estar sob a nuvem. Teste: `convocar_relampagos.py`.

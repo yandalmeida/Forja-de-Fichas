@@ -14,6 +14,7 @@ const MAGIA_DE_NOVO = {
   'sopro do dragão': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'outro sopro' },
   'lâmina flamejante': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'outro golpe' },
   'lufada de vento': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'sopra de novo na direção que escolher' },
+  'meteoros minúsculos de melf': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'lança mais um ou dois meteoros' },
   // magias que faltavam (20-mesa/061)
   'lâmina sombria': { acao: { 2014: 'ac', 2024: 'ac' }, txt: 'ataca com a lâmina de sombra' },
   'vinha agarradora': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'a vinha ataca de novo' },
