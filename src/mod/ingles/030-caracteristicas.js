@@ -1616,6 +1616,8 @@ Cadeia de Suprimentos=Supply Chain
 Nunca Me Diga as Chances=Never Tell Me the Odds
 Jargão Jurídico=Legalese
 Informante Interno=Inside Informant
+Rotas de Contrabando=Down Low
+Remendar=I'll Patch It!
 `;
 const semAcentosNaChave = tabela => Object.fromEntries(Object.entries(tabela).map(([nome, ingles]) => [tiraAcentos(nome.toLowerCase()), ingles]));
 /* os traços do SW5e (012, gerado) vêm antes: num nome que os dois sistemas têm, vale o de D&D */

@@ -110,6 +110,7 @@ function somaNaIniciativa({ toks: ids = [], v: valor } = {}) {
 /* descansos (act.curto e act.longo, mod/ficha/900): muda a ficha recebida */
 function descansoDoJogador(ficha) {
   delete ficha.terceiroOlho;
+  delete ficha.periciaEmprestada; // Conhecimento Emprestado (252)
   descansoDoJogador14(ficha); // mod/ficha/244
 }
 

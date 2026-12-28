@@ -795,6 +795,7 @@ function reacaoLista(ficha, contas) {
         for (const at of ['des', 'sab']) salvaguardaOpcoes(ficha, contas, at, { tot: 5, cd: 15, n: 5, b: 20 }, new Set()).forEach(x => nomes.add(x.n));
       } catch (e) {}
       if (magiaMaisBarata(ficha, contas, 'contramágica')) nomes.add('Contramágica');
+      if (magiaMaisBarata(ficha, contas, 'farpas prateadas')) nomes.add('Farpas Prateadas');
       if ((ficha.magias || []).length && magiaMaisBarata(ficha, contas, 'repreensão infernal')) nomes.add('Repreensão Infernal');
       return nomes;
     },

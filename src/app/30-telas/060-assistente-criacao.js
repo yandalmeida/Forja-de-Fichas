@@ -564,8 +564,42 @@ function proficienciaAssistente(ficha) {
   });
   return s;
 }
+/* veículos são só proficiência: não entram no inventário (Kit de venenos e Ferramentas de vidreiro também começam com v e entram) */
+const ehVeiculo = ferramenta => /^v(terrestre|aquatico)$/.test(ferramenta);
+/* o pacote do antecedente. O Agente Dimir leva também o da guilda em que está infiltrado: itens, ferramentas e ouro */
+const NOMES_DAS_FERRAMENTAS = { Artesão: 'Ferramenta de artesão', Instrumentos: 'Instrumento musical', Jogos: 'Conjunto de jogo' };
+function pacoteDoAntecedente(ficha) {
+  const pacote = PROFS.bgx(ficha.sis, ficha.bg);
+  if (!pacote || !pacote.infiltrado) return pacote;
+  const guilda = pacote.infiltrado.includes(ficha.bgGuilda) ? ficha.bgGuilda : pacote.infiltrado[0];
+  const outro = PROFS.bgx(ficha.sis, guilda);
+  const aEscolha = outro.esc
+    ? [
+        [
+          outro.esc.de
+            .split('|')
+            .map(grupo => NOMES_DAS_FERRAMENTAS[grupo] || grupo)
+            .join(' ou ') + ' (à escolha)',
+          1,
+          1
+        ]
+      ]
+    : [];
+  const fixo = [...new Set([...(pacote.fixo || []), ...(outro.fixo || [])])];
+  return { ...pacote, guilda, fixo, it: [...pacote.it, ...outro.it, ...aEscolha], po: pacote.po + outro.po };
+}
+function guildaInfiltradaHTML(pacote) {
+  if (!pacote.guilda) return '';
+  const chips = pacote.infiltrado.map(
+    chave =>
+      `<button class="chip ${chave === pacote.guilda ? 'on' : ''}" data-a="wset" data-k="bgGuilda" data-v="${chave}">${esc(
+        chave[0].toUpperCase() + chave.slice(1)
+      )}</button>`
+  );
+  return `<label>Em qual guilda você está infiltrado?</label><div class="chips" style="margin-bottom:10px">${chips.join('')}</div>`;
+}
 function antecedenteEquipamentoHTML(ficha) {
-  const doAntecedente = PROFS.bgx(ficha.sis, ficha.bg),
+  const doAntecedente = pacoteDoAntecedente(ficha),
     modo = ficha.bgEq || 'pac',
     bn = antecedenteDe(ficha).n,
     ouro = ficha.sis === '2014' ? (doAntecedente ? doAntecedente.po : 10) : 50;
@@ -577,9 +611,10 @@ function antecedenteEquipamentoHTML(ficha) {
   const it = (doAntecedente.it || [])
       .map(x => (typeof x === 'string' ? (TALENTOS_E_ITENS.I[x] || {}).n : x[0] + (x[1] > 1 ? ' ×' + x[1] : '')))
       .filter(Boolean),
-    fer = [...(doAntecedente.fixo || []).filter(k => !/^v/.test(k)).map(k => PROFS.FN[k][1]), ...(ficha.ferB || []).map(k => PROFS.FN[k][1])];
+    fer = [...(doAntecedente.fixo || []).filter(k => !ehVeiculo(k)).map(k => PROFS.FN[k][1]), ...(ficha.ferB || []).map(k => PROFS.FN[k][1])];
   return (
     `<label style="margin-top:18px">Equipamento do antecedente (${esc(bn)})</label>` +
+    guildaInfiltradaHTML(doAntecedente) +
     `<div class="seg" style="max-width:560px;margin-bottom:10px">` +
     `<button data-a="wset" data-k="bgEq" data-v="pac" class="${modo === 'pac' ? 'on' : ''}">Pacote do antecedente</button>` +
     `<button data-a="wset" data-k="bgEq" data-v="ouro" class="${modo === 'ouro' ? 'on' : ''}">Só ${ouro} po</button></div>\n ` +
@@ -1388,7 +1423,7 @@ function daEquipamentoInicial(d, ficha) {
     ficha.defArm = '';
     ficha.defEsc = '';
     if (ouroNivel(+d.nivel) && d.ouroUsar !== false && d.ouroExtra) ficha.moedas.po += +d.ouroExtra;
-    const doAntecedente = PROFS.bgx(d.sis, d.bg),
+    const doAntecedente = pacoteDoAntecedente(d),
       itC = (n, q, kg) => ficha.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 });
     if (!doAntecedente) ficha.moedas.po += 50;
     else if ((d.bgEq || 'pac') === 'ouro') ficha.moedas.po += d.sis === '2014' ? doAntecedente.po : 50;
@@ -1404,7 +1439,7 @@ function daEquipamentoInicial(d, ficha) {
         else itC(x[0], x[1], x[2]);
       });
       [...(doAntecedente.fixo || []), ...(d.ferB || [])]
-        .filter(k => !/^v/.test(k) && PROFS.FN[k])
+        .filter(k => !ehVeiculo(k) && PROFS.FN[k])
         .forEach(k => {
           const n = PROFS.FN[k][1],
             ik = TALENTOS_E_ITENS.I[k] ? k : null;

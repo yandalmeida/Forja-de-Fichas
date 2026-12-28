@@ -39,6 +39,7 @@ const AREA_FIX = {
   'controlar água': { f: 'cubo', m: 30, livre: 1, lab: 'Cubo de até 30 m' },
   'encarceramento instantâneo': { f: 'cubo', m: 6, livre: 1, lab: 'Jaula de até 6 m' },
   'investidura de vento': { f: 'cubo', m: 4.5, livre: 1, lab: 'Redemoinho de 4,5 m' },
+  'murchar e florescer': { f: 'circ', m: 3, lab: 'Esfera de 3 m de raio' },
   'pulso arcano': { f: 'circ', m: 3, em: 1, lab: 'Emanação de 3 m' },
   'palavra de radiância': { f: 'circ', m: 1.5, em: 1, lab: 'Emanação de 1,5 m' }
 };

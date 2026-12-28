@@ -482,6 +482,13 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     TALENTOS_E_ITENS.BGTAL[k] = tk;
     PROFS.BGX['2024'][k] = { ...(/^[A-Z]/.test(fe) ? { esc: { q: 1, de: fe } } : { fixo: [fe] }), armas, it, po };
   }
+  /* "0 Amizade; 1 Comando" vira "Truques: Amizade. 1º círculo: Comando." */
+  const textoDasMagias = tabela =>
+    tabela
+      ? ' Se você conjura, estas magias entram na lista da sua classe. ' +
+        tabela.replace(/(\d) /g, (tudo, circulo) => (+circulo ? circulo + 'º círculo: ' : 'Truques: ')).replace(/;/g, '.') +
+        '.'
+      : '';
   for (const k in conteudo.BG14) {
     const [n, pk, sk, x, c, o] = conteudo.BG14[k];
     PHB_2014.BGS[k] = {
@@ -491,11 +498,11 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
       skFixa: x.fixa,
       talentos: x.tal,
       pk: pk === 'phb14' ? undefined : pk,
-      r: (/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c.replace(/\.$/, '') + '. ') + (o || '')
+      r: ((/^Dá (o|um) talento/.test(o || '') ? '' : 'Característica: ' + c.replace(/\.$/, '') + '. ') + (o || '') + textoDasMagias(conteudo.MAG14[k])).trim()
     };
     const doPacote = conteudo.EQ14[k] || { it: [['Roupas comuns', 1, 1.5]] };
-    const { it, armas } = doPacote.de ? conteudo.EQ14[doPacote.de] || PROFS.BGX['2014'][doPacote.de] : doPacote;
-    PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: x.escQ || 1, de: x.esc } : undefined, it, armas, po: x.po };
+    const { it, armas, infiltrado } = doPacote.de ? conteudo.EQ14[doPacote.de] || PROFS.BGX['2014'][doPacote.de] : doPacote;
+    PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: x.escQ || 1, de: x.esc } : undefined, it, armas, infiltrado, po: x.po };
   }
 }
 const opcoesDeClasse = (ficha, sel, semPrest) =>

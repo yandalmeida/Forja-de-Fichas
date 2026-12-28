@@ -233,6 +233,7 @@ const opcoesPedidas = x => {
   }
   const t = MAPA.toks.get(d.t);
   if (!t) return [];
+  if (PEDIDOS_DAS_MAGIAS[x.tp]) return PEDIDOS_DAS_MAGIAS[x.tp].opcoes(token, t, d); // mod/mesa/252
   if (x.tp === 'ac') return opcoesDeCa(token, t, d);
   if (x.tp === 'sv')
     return token.id === t.id ? (temReacaoLivre(token) ? ajudasNaSalvaguarda(token, t, d) : []) : podeAjudar(token, t) ? ajudasNaSalvaguarda(token, t, d) : [];
@@ -278,38 +279,43 @@ function mostraReacaoPedida() {
   }
   const token = MAPA.toks.get(pedido.e),
     dadosDoPedido = pedido.ds,
-    cm = pedido.tp === 'cm';
+    cm = pedido.tp === 'cm',
+    daMagia = PEDIDOS_DAS_MAGIAS[pedido.tp]; // Farpas Prateadas e Murchar e Florescer (mod/mesa/252)
   const minha = token.membro ? minhaFicha() : null,
     nomeDoAtacante = dadosDoPedido.s && MAPA.toks.has(dadosDoPedido.s) ? nomeVisto(MAPA.toks.get(dadosDoPedido.s)) : 'Um ataque',
     eu = dadosDoPedido.t === token.id;
   desenhaCaixaDaReacao(
     `<div id="rpm" data-id="${esc(chave)}"><h3>` +
-      (pedido.tp === 'ac'
-        ? eu
-          ? '⚡ Usar a reação?'
-          : '⚡ Impedir o ataque?'
-        : pedido.tp === 'sv'
-          ? '⚡ Ajudar na salvaguarda?'
-          : cm
-            ? '⚡ Interromper a magia?'
-            : '🤝 Proteger ' + esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t))) + '?') +
-      `</h3><p style="margin:0 0 10px">` +
-      (cm
-        ? `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.a)))}</b> está conjurando <b>${esc(dadosDoPedido.n)}</b> (${+dadosDoPedido.nv}º círculo).`
+      (daMagia
+        ? daMagia.titulo
         : pedido.tp === 'ac'
-          ? `<b>${esc(nomeDoAtacante)}</b> acertou <b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}</b>${dadosDoPedido.de ? ' com ' + esc(dadosDoPedido.de) : ''}: ` +
-            `<b>${+dadosDoPedido.q.t}</b>` +
-            (dadosDoPedido.q.ca != null && (eu || podeMexerNoToken(MAPA.toks.get(dadosDoPedido.t))) ? ` contra CA <b>${+dadosDoPedido.q.ca}</b>` : '') +
-            (dadosDoPedido.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : '') +
-            `. O dano ainda não foi rolado.`
+          ? eu
+            ? '⚡ Usar a reação?'
+            : '⚡ Impedir o ataque?'
           : pedido.tp === 'sv'
-            ? `<b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}` +
-              `</b> falhou na salvaguarda de ${NOME_DO_ATRIBUTO[dadosDoPedido.at] || ''}${dadosDoPedido.nome ? ' contra ' + esc(dadosDoPedido.nome) : ''}: ` +
-              `<b>${+dadosDoPedido.tot}</b> contra CD <b>${+dadosDoPedido.cd}</b>.`
-            : `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t)))}</b> vai sofrer <b>${+dadosDoPedido.v}</b>` +
-              (dadosDoPedido.tipo ? ' de dano ' + esc(textoDoTipoDeDano(dadosDoPedido.tipo)) : ' de dano') +
-              `${dadosDoPedido.de ? ' · ' + esc(dadosDoPedido.de) : ''}${dadosDoPedido.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
-      ` <b>${esc(infoDoToken(token).nome)}</b> gasta a reação.</p>` +
+            ? '⚡ Ajudar na salvaguarda?'
+            : cm
+              ? '⚡ Interromper a magia?'
+              : '🤝 Proteger ' + esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t))) + '?') +
+      `</h3><p style="margin:0 0 10px">` +
+      (daMagia
+        ? daMagia.texto(dadosDoPedido)
+        : cm
+          ? `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.a)))}</b> está conjurando <b>${esc(dadosDoPedido.n)}</b> (${+dadosDoPedido.nv}º círculo).`
+          : pedido.tp === 'ac'
+            ? `<b>${esc(nomeDoAtacante)}</b> acertou <b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}</b>${dadosDoPedido.de ? ' com ' + esc(dadosDoPedido.de) : ''}: ` +
+              `<b>${+dadosDoPedido.q.t}</b>` +
+              (dadosDoPedido.q.ca != null && (eu || podeMexerNoToken(MAPA.toks.get(dadosDoPedido.t))) ? ` contra CA <b>${+dadosDoPedido.q.ca}</b>` : '') +
+              (dadosDoPedido.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : '') +
+              `. O dano ainda não foi rolado.`
+            : pedido.tp === 'sv'
+              ? `<b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}` +
+                `</b> falhou na salvaguarda de ${NOME_DO_ATRIBUTO[dadosDoPedido.at] || ''}${dadosDoPedido.nome ? ' contra ' + esc(dadosDoPedido.nome) : ''}: ` +
+                `<b>${+dadosDoPedido.tot}</b> contra CD <b>${+dadosDoPedido.cd}</b>.`
+              : `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t)))}</b> vai sofrer <b>${+dadosDoPedido.v}</b>` +
+                (dadosDoPedido.tipo ? ' de dano ' + esc(textoDoTipoDeDano(dadosDoPedido.tipo)) : ' de dano') +
+                `${dadosDoPedido.de ? ' · ' + esc(dadosDoPedido.de) : ''}${dadosDoPedido.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
+      (daMagia && daMagia.semReacao ? '</p>' : ` <b>${esc(infoDoToken(token).nome)}</b> gasta a reação.</p>`) +
       botoesDaReacao(opcoes, cm ? null : minha, i => `data-a="rpusa" data-v="${i}" data-k="${esc(chave)}"`) +
       `<button class="btn ghost reanao" data-a="rpusa" data-v="-1"` +
       ` data-k="${esc(chave)}">${eu ? 'Não usar' : 'Deixar passar'}</button>` +
@@ -331,9 +337,15 @@ function usaReacaoPedida(i, k) {
     return;
   }
   mandaReacao({ k: 'use', id: pedido.id, e: pedido.e }, pedido.de);
-  (pedido.tp === 'cm' ? cmUsa : pedido.tp === 'sv' ? salvaguardaAjudaUsa : pedido.tp === 'ac' && pedido.e === pedido.ds.t ? acaoUsa : ajudaUsa)(pedido, o, r =>
-    mandaReacao({ k: 'r', id: pedido.id, e: pedido.e, r }, pedido.de)
-  );
+  (PEDIDOS_DAS_MAGIAS[pedido.tp]
+    ? PEDIDOS_DAS_MAGIAS[pedido.tp].usa
+    : pedido.tp === 'cm'
+      ? cmUsa
+      : pedido.tp === 'sv'
+        ? salvaguardaAjudaUsa
+        : pedido.tp === 'ac' && pedido.e === pedido.ds.t
+          ? acaoUsa
+          : ajudaUsa)(pedido, o, r => mandaReacao({ k: 'r', id: pedido.id, e: pedido.e, r }, pedido.de));
 }
 /* quem pode reagir agora */
 const podeReagirAoPedido = (token, o) => {

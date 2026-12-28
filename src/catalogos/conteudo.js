@@ -1066,7 +1066,7 @@ const BG14={
  mercador_guilda:['Mercador de Guilda','phb14',['intu','pers'],{idi:2,po:15},'Membro da Guilda','Variante do Artesão de Guilda; pode trocar um idioma por ferramentas de navegador.'],
  vigia:['Vigia da Cidade','scag',['atle','intu'],{idi:2,po:10},'Olho do Vigia: Por ter feito cumprir a lei, entende logo as leis do lugar e os criminosos dele. Acha fácil o posto da guarda, ou de quem faz esse papel, e também os covis do crime, onde é bem menos bem-vindo.'],
  investigador_scag:['Investigador da Vigia','scag',['intu','inve'],{idi:2,po:10},'Olho do Vigia: Por ter feito cumprir a lei, entende logo as leis do lugar e os criminosos dele. Acha fácil o posto da guarda, ou de quem faz esse papel, e também os covis do crime, onde é bem menos bem-vindo.','Variante do Vigia da Cidade.'],
- artesao_cla:['Artesão de Clã','scag',['hist','intu'],{idi:1,esc:'Artesão',po:15},'Respeito do Povo Robusto: Onde vivem anões do escudo ou do ouro, sempre tem cama e comida de graça. Eles podem até disputar quem dá a melhor acolhida a você, e talvez aos seus companheiros.'],
+ artesao_cla:['Artesão de Clã','scag',['hist','intu'],{idi:1,esc:'Artesão',po:5},'Respeito do Povo Robusto: Onde vivem anões do escudo ou do ouro, sempre tem cama e comida de graça. Eles podem até disputar quem dá a melhor acolhida a você, e talvez aos seus companheiros.'],
  erudito:['Erudito Enclausurado','scag',['hist','arca','natu','reli'],{q:2,fixa:['hist'],idi:2,po:10},'Acesso à Biblioteca: Entra de graça e sem burocracia em quase toda a biblioteca do seu claustro, menos no que for valioso, mágico ou secreto demais. Conhece os costumes de lá, e outras bibliotecas dos Reinos tratam você bem por cortesia.'],
  cortesao:['Cortesão','scag',['intu','pers'],{idi:2,po:5},'Formalidades da Corte: Sabe como a burocracia funciona: consegue ver os registros e o dia a dia de qualquer corte ou governo. Sabe com quem falar para pedir um favor e quais são as intrigas do momento.'],
  agente_faccao:['Agente de Facção','scag',['intu','ades','arca','atua','enga','hist','inti','inve','medi','natu','perc','pers','reli','sobr'],{q:2,fixa:['intu'],idi:2,po:15},'Porto Seguro: Conhece os sinais e senhas de uma rede secreta da sua facção. Os contatos dão esconderijo, cama e comida de graça, ou ajudam a descobrir algo. Nunca arriscam a vida nem a própria identidade por você.'],
@@ -1081,10 +1081,10 @@ const BG14={
  antropologo:['Antropólogo','avt',['intu','reli'],{idi:2,po:10},'Adepto Linguístico: aprende a se comunicar observando por um dia'],
  arqueologo:['Arqueólogo','avt',['hist','sobr'],{idi:1,fixo:['cartografo'],po:25},'Conhecimento Histórico: descobre a função original de ruínas','Ferramentas de cartógrafo ou de navegador.'],
  sem_rosto:['Sem Rosto','avt',['enga','inti'],{idi:1,fixo:['disfarce'],po:10},'Dupla Personalidade: uma identidade disfarçada'],
- pescador:['Pescador','avt',['hist','sobr'],{idi:1,po:10},'Colher a Água: pesca comida para até dez pessoas'],
- fuzileiro:['Fuzileiro','avt',['atle','sobr'],{fixo:['vterrestre','vaquatico'],po:10},'Firme: aguenta o dobro do tempo em marcha e acha rotas seguras'],
- armador:['Construtor de Navios','avt',['hist','perc'],{fixo:['carpinteiro','vaquatico'],po:10},'Remendar: conserta embarcações com material improvisado'],
- contrabandista:['Contrabandista','avt',['atle','enga'],{fixo:['vaquatico'],po:15},'Rotas de Contrabando: rede de esconderijos e contatos'],
+ pescador:['Pescador','avt',['hist','sobr'],{idi:1,po:10},'Colher a Água: Tem vantagem nos testes com equipamento de pesca. Com ele e um lugar com peixes, mantém um padrão de vida modesto enquanto trabalha no ofício e alimenta você e até dez pessoas por dia.'],
+ fuzileiro:['Fuzileiro','avt',['atle','sobr'],{fixo:['vterrestre','vaquatico'],po:10},'Firme: Viaja o dobro do tempo normal (até 16 horas por dia) antes de sofrer com a marcha forçada. Acha sozinho um caminho seguro para levar um barco até a praia, se existir algum.'],
+ armador:['Construtor de Navios','avt',['hist','perc'],{fixo:['carpinteiro','vaquatico'],po:10},'Remendar: Com ferramentas de carpinteiro e madeira, conserta o casco de uma embarcação: devolve pontos de vida iguais a 5 × a sua proficiência. O mesmo barco só pode ser remendado de novo depois de ser puxado para terra e reparado por inteiro.'],
+ contrabandista:['Contrabandista','avt',['atle','enga'],{fixo:['vaquatico'],po:15},'Rotas de Contrabando: Conhece uma rede de contrabandistas que ajuda você a sair de apuros. Nas cidades por onde passa, ela oferece esconderijo de graça para você e o grupo (padrão de vida pobre), e você pode manter a sua presença em segredo.'],
  recompensado:['Recompensado','bmt',['intu','pers'],{tal:['iniciado14','habilidoso14','sortudo14'],idi:1,esc:'Jogos',po:18},'Favor do Destino','Dá um talento: Iniciado em Magia, Habilidoso ou Sortudo.'],
  arruinado:['Arruinado','bmt',['furt','sobr'],{tal:['alerta14','habilidoso14','robusto14'],idi:1,esc:'Jogos',po:13},'Ainda de Pé','Dá um talento: Alerta, Habilidoso ou Robusto.'],
  criado_gigantes:['Criado por Gigantes','bgg',['inti','sobr'],{tal:['bgg_golpe_14'],idi:2,po:10},'Golpe dos Gigantes','Dá o talento Golpe dos Gigantes.'],
@@ -1098,22 +1098,24 @@ const BG14={
  mago_alta:['Mago da Alta Feitiçaria','dlq',['arca','hist'],{tal:['dlq_iniciado_14'],idi:2,po:10},'Iniciado da Alta Feitiçaria','Dá o talento Iniciado da Alta Feitiçaria.'],
  guardiao_portal:['Guardião de Portal','psc',['pers','sobr'],{tal:['psc_herdeiro_14'],idi:2,po:10},'Infusão Planar','Dá o talento Rebento dos Planos Exteriores.'],
  filosofo_planar:['Filósofo Planar','psc',['arca','acro','ades','atle','atua','enga','furt','hist','inti','intu','inve','medi','natu','perc','pers','pres','reli','sobr'],{q:2,fixa:['arca'],tal:['psc_herdeiro_14'],idi:2,po:10},'Convicção','Dá o talento Rebento dos Planos Exteriores.'],
- azorius:['Funcionário Azorius','ggr',['intu','inti'],{idi:2,po:10},'Autoridade Legal'],boros:['Legionário Boros','ggr',['atle','inti'],{idi:1,esc:'Jogos',po:2},'Posto na Legião'],
- dimir:['Agente Dimir','ggr',['enga','furt'],{idi:1,fixo:['disfarce'],po:8},'Identidade Falsa: infiltrado em outra guilda'],golgari:['Agente Golgari','ggr',['natu','sobr'],{idi:1,fixo:['venenos'],po:10},'Caminhos Subterrâneos'],
- gruul:['Anarquista Gruul','ggr',['ades','atle'],{idi:1,fixo:['herbalismo'],po:10},'Refúgio nas Ruínas'],izzet:['Engenheiro Izzet','ggr',['arca','inve'],{idi:1,esc:'Artesão',po:5},'Infraestrutura Urbana'],
- orzhov:['Representante Orzhov','ggr',['inti','reli'],{idi:2,po:1},'Alavancagem'],rakdos:['Cultista Rakdos','ggr',['acro','atua'],{idi:1,esc:'Instrumentos',po:10},'Reputação Temível'],
- selesnya:['Iniciado Selesnya','ggr',['natu','pers'],{idi:1,esc:'Instrumentos',po:5},'Abrigo do Conclave'],simic:['Cientista Simic','ggr',['arca','medi'],{idi:2,po:10},'Pesquisa de Laboratório'],
- lorehold:['Estudante de Lorehold','scc',['hist','reli'],{tal:['scc_iniciado_14'],idi:2,po:15},'Iniciado de Strixhaven','Dá o talento Iniciado de Strixhaven (Lorehold).'],prismari:['Estudante de Prismari','scc',['acro','atua'],{tal:['scc_iniciado_14'],idi:1,esc:'Instrumentos',po:10},'Iniciado de Strixhaven','Dá o talento Iniciado de Strixhaven (Prismari).'],
+ azorius:['Funcionário Azorius','ggr',['intu','inti'],{idi:2,po:10},'Autoridade Legal: Pode fazer cumprir as leis de Ravnica, e isso impõe respeito e até medo. Ninguém estranha a sua presença nos lugares, e a insígnia abre caminho para falar com quem quiser. Quem abusa disso responde aos superiores e pode perder o cargo.'],boros:['Legionário Boros','ggr',['atle','inti'],{idi:1,esc:'Jogos',po:2},'Posto na Legião: Entra em qualquer guarnição Boros de Ravnica, onde descansa em segurança e é tratado por médicos, e pega emprestado equipamento simples. Recebe 1 po por semana, o que, com a cama de graça, paga um padrão de vida pobre.','O idioma é Celestial, Dracônico, Goblin ou Minotauro.'],
+ dimir:['Agente Dimir','ggr',['enga','furt'],{idi:1,fixo:['disfarce'],po:0},'Identidade Falsa: Tem uma segunda identidade como membro de outra guilda, com documentos, conhecidos e disfarces que a sustentam. Quando quiser, larga essa identidade e some no meio do povo sem guilda.','Começa também com o equipamento da guilda em que está infiltrado.'],golgari:['Agente Golgari','ggr',['natu','sobr'],{idi:1,fixo:['venenos'],po:10},'Caminhos Subterrâneos: Conhece passagens escondidas debaixo da cidade para fugir de multidões, obstáculos e olhares. Fora de combate, você e quem o segue vão de um ponto a outro da cidade no dobro da velocidade. O caminho nem sempre é seguro.','O idioma é Élfico, Gigante ou Kraul.'],
+ gruul:['Anarquista Gruul','ggr',['ades','atle'],{idi:1,fixo:['herbalismo'],po:10},'Refúgio nas Ruínas: Conhece bem as ruínas e os ermos da cidade. Acha neles um lugar para se abrigar e, todo dia, comida e água para você e até cinco pessoas.','O idioma é Dracônico, Gigante, Goblin ou Silvestre.'],izzet:['Engenheiro Izzet','ggr',['arca','inve'],{idi:1,esc:'Artesão',po:5},'Infraestrutura Urbana: Entende como os prédios são feitos, até o que fica atrás das paredes. Consegue achar as plantas de um prédio, que podem mostrar entradas, pontos fracos e salas secretas. O acesso tem limites: a guilda ou a lei podem reclamar do mau uso.','O idioma é Dracônico, Goblin ou Vedalkeano.'],
+ orzhov:['Representante Orzhov','ggr',['inti','reli'],{idi:2,po:10},'Alavancagem: Pode cobrar favores de quem está abaixo de você na guilda: mandar um recado, conseguir uma carona de carruagem ou fazer sumir uma sujeira. O mestre decide se o pedido é razoável. Quanto mais sobe na guilda, mais gente lhe deve.'],rakdos:['Cultista Rakdos','ggr',['acro','atua'],{idi:1,esc:'Instrumentos',po:10},'Reputação Temível: As pessoas reconhecem o culto e evitam provocar você. Escapa de pequenos delitos, como não pagar a conta ou arrombar uma porta, desde que nenhuma autoridade veja: quase ninguém tem coragem de denunciar.','O idioma é Abissal ou Gigante.'],
+ selesnya:['Iniciado Selesnya','ggr',['natu','pers'],{idi:1,esc:'Artesão|Instrumentos',po:5},'Abrigo do Conclave: Você e os companheiros podem se esconder ou descansar em qualquer enclave Selesnya da cidade, menos se forem um perigo para ele. Os membros protegem vocês da lei e de perseguidores, sem arriscar a vida, e curam de graça: só os materiais das magias ficam por sua conta.','O idioma é Élfico, Loxodonte ou Silvestre.'],simic:['Cientista Simic','ggr',['arca','medi'],{idi:2,po:10},'Pesquisador: Quando tenta lembrar ou aprender um fato mágico ou científico e não o conhece, sabe onde e com quem conseguir: em geral num laboratório Simic, às vezes numa oficina Izzet, biblioteca, universidade ou com um sábio. Chegar até a resposta pode custar um favor ou suborno.'],
+ lorehold:['Estudante de Lorehold','scc',['hist','reli'],{tal:['scc_iniciado_14'],idi:2,po:15},'Iniciado de Strixhaven','Dá o talento Iniciado de Strixhaven (Lorehold).'],prismari:['Estudante de Prismari','scc',['acro','atua'],{tal:['scc_iniciado_14'],idi:1,esc:'Artesão|Instrumentos',po:10},'Iniciado de Strixhaven','Dá o talento Iniciado de Strixhaven (Prismari).'],
  quandrix:['Estudante de Quandrix','scc',['arca','natu'],{tal:['scc_iniciado_14'],idi:1,esc:'Artesão',po:15},'Iniciado de Strixhaven','Dá o talento Iniciado de Strixhaven (Quandrix).'],silverquill:['Estudante de Silverquill','scc',['inti','pers'],{tal:['scc_iniciado_14'],idi:2,po:15},'Iniciado de Strixhaven','Dá o talento Iniciado de Strixhaven (Silverquill).'],
  witherbloom:['Estudante de Witherbloom','scc',['natu','sobr'],{tal:['scc_iniciado_14'],idi:1,fixo:['herbalismo'],po:15},'Iniciado de Strixhaven','Dá o talento Iniciado de Strixhaven (Witherbloom).'],
  sorridente:['Sorridente (Grinner)','egw',['atua','enga'],{fixo:['ladrao'],esc:'Instrumentos',po:10},'Baladas dos Sorridentes: rede secreta contra a tirania'],volstrucker:['Agente Volstrucker','egw',['enga','furt'],{idi:1,fixo:['venenos'],po:10},'Passo Sombrio: rede de espiões do Império'],
  deriva_astral:['À Deriva no Astral','sjr',['intu','reli'],{tal:['iniciado14'],idi:2,po:10},'Contato Divino','Dá o talento Iniciado em Magia (Clérigo).'],espacial:['Navegante do Espaço','sjr',['atle','sobr'],{tal:['robusto14'],fixo:['navegador'],po:10},'Adaptação ao Espaço','Dá o talento Robusto.'],
- filho_famoso:['Filho de Aventureiro Famoso','aci',['atua','perc'],{idi:2,fixo:['disfarce'],po:30},'Citar Nomes'],mercador_falido:['Mercador Falido','aci',['inve','pers'],{idi:1,esc:'Artesão',po:10},'Cadeia de Suprimentos'],
- apostador:['Apostador','aci',['enga','intu'],{idi:1,esc:'Jogos',po:15},'Nunca Me Diga as Chances'],litigante:['Litigante','aci',['medi','pers'],{idi:1,esc:'Artesão',po:20},'Jargão Jurídico'],estagiario:['Estagiário Rival','aci',['hist','inve'],{idi:1,esc:'Artesão',po:10},'Informante Interno']
+ filho_famoso:['Filho de Aventureiro Famoso','aci',['atua','perc'],{idi:2,fixo:['disfarce'],po:30},'Citar Nomes: Já conheceu muita gente poderosa, e alguns talvez se lembrem de você. Se o mestre permitir, consegue uma pequena ajuda de alguém importante. O povo comum trata você com respeito, e as suas histórias podem render comida e cama de graça.'],mercador_falido:['Mercador Falido','aci',['inve','pers'],{idi:1,esc:'Artesão',po:10},'Cadeia de Suprimentos: Dos tempos de comerciante, guarda contato com atacadistas, fornecedores e outros mercadores, e recorre a eles quando procura um item ou uma informação.'],
+ apostador:['Apostador','aci',['enga','intu'],{idi:1,esc:'Jogos',po:15},'Nunca Me Diga as Chances: Vive de probabilidades. No tempo livre, em jogos de azar ou ao pesar as chances de um plano, percebe qual escolha parece a melhor e o que é bom demais para ser verdade, a critério do mestre.'],litigante:['Litigante','aci',['medi','pers'],{idi:1,esc:'Artesão',po:20},'Jargão Jurídico: De tanto lidar com a justiça da sua região, conhece por dentro como as leis e os tribunais dela funcionam.'],estagiario:['Estagiário Rival','aci',['hist','inve'],{idi:1,esc:'Artesão',po:10},'Informante Interno: Tem contatos no antigo emprego ou em grupos com que lidou nele. Consegue falar com eles e receber informações, a critério do mestre.']
 };
 /* BG24: antecedentes de 2024. [nome, pacote, 3 atributos, perícias, talento, ferramenta, armas, itens, PO] */
 const RV=['Roupas de viajante',1,2],RF=['Roupas finas',1,3],BOL=q=>['Bolsa',q,.5],COB=['Cobertor',1,1.5],VARA=['Vara (3 m)',1,3.5],ISQ=['Caixa de fogo',1,.5],BALDE=['Balde',1,1],CESTO=['Cesto',1,1],GANCHO=['Gancho de escalada',1,2],BARB=['Barbante',1,0],ROBE=['Robe',1,2];
-/* o que cada antecedente de 2014 carrega (a ferramenta à escolha e o ouro entram à parte). `de` = mesmo pacote de outro */
+/* o que cada antecedente de 2014 carrega (a ferramenta à escolha e o ouro entram à parte). `de` = mesmo pacote de outro;
+   `infiltrado` = leva também o pacote de um destes, à escolha (pacoteDoAntecedente, 30-telas/060) */
+const ESCOLAR=[['Tinta preta',1,0],['Caneta tinteiro',1,0],['Uniforme escolar',1,1.5]],INSIGNIA=guilda=>['Insígnia da guilda '+guilda,1,0];
 const EQ14={
  espiao:{de:'criminoso'},cavaleiro_bg:{de:'nobre'},mercador_guilda:{de:'artesao'},pirata_bg:{de:'marinheiro'},
  gladiador:{it:[['Arma incomum (tridente, rede...)',1,2],['Favor de um admirador',1,0],['Fantasia',1,2]]},
@@ -1128,7 +1130,49 @@ const EQ14={
  mercenario:{it:[['Uniforme da companhia',1,2],['Insígnia de patente',1,0]]},
  cacador_urbano:{it:[['Roupas próprias para o ofício',1,2]]},
  uthgardt:{it:[['Armadilha de caça',1,12.5],['Símbolo totêmico ou tatuagens da tribo',1,0],RV]},
- nobre_aguas:{it:[RF,['Sinete ou broche',1,0],['Pergaminho de linhagem',1,0],['Garrafa de zzar ou vinho fino',1,1]]}
+ nobre_aguas:{it:[RF,['Sinete ou broche',1,0],['Pergaminho de linhagem',1,0],['Garrafa de zzar ou vinho fino',1,1]]},
+ pescador:{it:[['Equipamento de pesca',1,2],['Rede',1,1.5],['Isca de pesca favorita ou botas de couro oleado',1,.5],RV]},
+ fuzileiro:{it:[['Adaga de um companheiro caído',1,.5],['Bandeira dobrada do navio ou da companhia',1,.5],RV]},
+ armador:{it:[['Livro em branco',1,2.5],['Tinta',1,0],['Caneta tinteiro',1,0],RV]},
+ contrabandista:{it:[['Colete de couro vistoso ou botas de couro',1,1],['Roupas comuns',1,1.5]]},
+ filho_famoso:{it:[RF]},
+ mercador_falido:{it:[['Balança de mercador',1,1.5],RF]},
+ apostador:{it:[['Amuleto da sorte',1,0],RF]},
+ litigante:{it:[RF]},
+ estagiario:{it:[['Livro-caixa do antigo emprego, com uma informação útil',1,2.5],RF]},
+ lorehold:{it:[...ESCOLAR,'lanterna',['Martelo',1,1.5],ISQ,['Livro de história',1,2.5]]},
+ prismari:{it:[...ESCOLAR]},
+ quandrix:{it:[...ESCOLAR,['Ábaco',1,1],['Livro de teoria arcana',1,2.5]]},
+ silverquill:{it:[...ESCOLAR,['Livro de poesia',1,2.5]]},
+ witherbloom:{it:[...ESCOLAR,['Livro de identificação de plantas',1,2.5],['Panela de ferro',1,5]]},
+ azorius:{it:[INSIGNIA('Azorius'),['Pergaminho com uma lei importante',1,0],['Tinta azul',1,0],['Caneta tinteiro',1,0],RF]},
+ boros:{it:[INSIGNIA('Boros'),['Pena da asa de um anjo',1,0],['Pedaço de um estandarte Boros',1,0],['Roupas comuns',1,1.5]]},
+ dimir:{it:[INSIGNIA('Dimir'),['Faca pequena',3,.5],['Roupas comuns escuras',1,1.5]],infiltrado:['azorius','boros','golgari','gruul','izzet','orzhov','rakdos','selesnya','simic']},
+ golgari:{it:[INSIGNIA('Golgari'),['Besouro ou aranha de estimação',1,0],['Roupas comuns',1,1.5]]},
+ gruul:{it:[INSIGNIA('Gruul'),['Armadilha de caça',1,12.5],['Crânio de javali',1,1],['Capa de pele',1,2],RV]},
+ izzet:{it:[INSIGNIA('Izzet'),['Restos queimados de um experimento que falhou',1,.5],['Martelo',1,1.5],['Roldana',1,2.5],['Roupas comuns',1,1.5]]},
+ orzhov:{it:[INSIGNIA('Orzhov'),['Corrente de 30 cm feita de dez moedas de ouro',1,0],['Vestes',1,2],RF]},
+ rakdos:{it:[INSIGNIA('Rakdos'),['Fantasia',1,2],'lanterna',['Corrente com espinhos (3 m)',1,5],ISQ,['Tocha',10,.5],['Garrafa de suco vermelho doce',1,1],['Roupas comuns',1,1.5]]},
+ selesnya:{it:[INSIGNIA('Selesnya'),'kitcura',ROBE,['Roupas comuns',1,1.5]]},
+ simic:{it:[INSIGNIA('Simic'),['Livro de anotações de pesquisa',1,2.5],['Caneta tinteiro',1,0],['Tinta de lula',1,0],['Frasco de óleo',1,.5],'acido',['Frasco com escamas de peixe, alga e ferrões de água-viva',1,.5],['Garrafa de gosma de origem desconhecida',1,.5],['Roupas comuns',1,1.5]]}
+};
+/* magias da guilda (Ravnica) e da faculdade (Strixhaven): para quem conjura, entram na lista de cada classe conjuradora. 'círculo nomes; círculo nomes' */
+const MAG14={
+ azorius:'0 Amizade, Mensagem; 1 Comando, Golpe Constritor; 2 Tranca Arcana, Acalmar Emoções, Imobilizar Pessoa; 3 Clarividência, Contramágica; 4 Compulsão, Adivinhação; 5 Dominar Pessoa',
+ boros:'0 Raio de Fogo, Chama Sagrada; 1 Raio Guiador, Heroísmo; 2 Auxílio, Raio Ardente; 3 Sinal de Esperança, Destruição Cegante; 4 Proteção contra a Morte, Muralha de Fogo; 5 Coluna de Chamas',
+ dimir:'0 Codificar Pensamentos, Mão Mágica; 1 Disfarçar-se, Sono; 2 Detectar Pensamentos, Passos sem Rastro; 3 Forma Gasosa, Mesclar-se às Rochas, Não Detecção; 4 Olho Arcano, Liberdade de Movimento; 5 Modificar Memória',
+ golgari:'0 Luzes Dançantes, Poupar os Moribundos; 1 Constrição, Raio Nauseante; 2 Proteção contra Veneno, Raio Enfraquecedor, Patas de Aranha; 3 Animar Mortos, Crescimento de Plantas; 4 Inseto Gigante, Vinha Agarradora; 5 Névoa Mortal, Praga de Insetos',
+ gruul:'0 Raio de Fogo, Produzir Chamas; 1 Duelo Compelido, Falar com Animais, Onda Trovejante; 2 Sentido das Feras, Despedaçar; 3 Conjurar Animais, Conjurar Saraivada; 4 Dominar Fera, Pele de Pedra; 5 Onda Destrutiva',
+ izzet:'0 Produzir Chamas, Toque Chocante; 1 Raio do Caos, Criar ou Destruir Água, Servo Invisível; 2 Esquentar Metal, Truque de Corda; 3 Convocar Relâmpagos, Arma Elemental, Glifo de Proteção; 4 Conjurar Elementais Menores, Adivinhação, Esfera Resiliente; 5 Animar Objetos, Conjurar Elemental',
+ orzhov:'0 Amizade, Orientação; 1 Comando, Escrita Ilusória; 2 Enfeitiçar Plateia, Raio Enfraquecedor, Zona da Verdade; 3 Rogar Maldição, Falar com os Mortos, Guardiões Espirituais; 4 Praga, Proteção contra a Morte, Baú Secreto; 5 Missão',
+ rakdos:'0 Raio de Fogo, Zombaria Viciosa; 1 Mãos Flamejantes, Sussurros Dissonantes, Repreensão Infernal; 2 Coroa da Loucura, Enfeitiçar Plateia, Esfera Flamejante; 3 Medo, Velocidade; 4 Confusão, Muralha de Fogo; 5 Dominar Pessoa',
+ selesnya:'0 Druidismo, Amizade; 1 Amizade Animal, Enfeitiçar Pessoa; 2 Auxílio, Mensageiro Animal, Acalmar Emoções, Vínculo Protetor; 3 Crescimento de Plantas, Falar com Plantas; 4 Aura de Vida, Conjurar Elementais Menores; 5 Despertar, Comunhão com a Natureza',
+ simic:'0 Espirro Ácido, Druidismo; 1 Detectar Veneno e Doença, Recuo Acelerado, Salto; 2 Alterar-se, Aprimorar Atributo, Aumentar/Reduzir; 3 Forma Gasosa, Respirar na Água, Muralha de Vento; 4 Liberdade de Movimento, Polimorfia; 5 Criação',
+ lorehold:'1 Compreender Idiomas, Identificar; 2 Conhecimento Emprestado, Localizar Objeto; 3 Falar com os Mortos, Guardiões Espirituais; 4 Olho Arcano, Moldar Rochas; 5 Coluna de Chamas, Lenda',
+ prismari:'1 Orbe Cromático, Onda Trovejante; 2 Esfera Flamejante, Passo Cinético; 3 Velocidade, Andar na Água; 4 Liberdade de Movimento, Muralha de Fogo; 5 Cone de Frio, Conjurar Elemental',
+ quandrix:'1 Constrição, Raio Guiador; 2 Aumentar/Reduzir, Dobra do Vórtice; 3 Aura de Vitalidade, Velocidade; 4 Controlar Água, Liberdade de Movimento; 5 Círculo de Poder, Atravessar Paredes',
+ silverquill:'1 Sussurros Dissonantes, Farpas Prateadas; 2 Acalmar Emoções, Escuridão; 3 Sinal de Esperança, Luz do Dia; 4 Compulsão, Confusão; 5 Dominar Pessoa, Elo Telepático',
+ witherbloom:'1 Curar Ferimentos, Infligir Ferimentos; 2 Restauração Menor, Murchar e Florescer; 3 Revivificar, Toque Vampírico; 4 Praga, Proteção contra a Morte; 5 Concha Antivida, Restauração Maior'
 };
 const BG24={
  chondathan:['Corsário de Chondath','fr24',['for','des','sab'],['atle','pres'],'habilidoso','tecelao',['Adaga'],['mochila',['Esferas de metal',1,1],CESTO,'saco',BALDE,['Ração (3 dias)',1,3],'corda',['Apito',1,0],RV],38],
@@ -1193,5 +1237,5 @@ const BG24={
  fugitivo_reconstruido:['Fugitivo Reconstruído','pl24',['for','con','sab'],['atle','medi'],'rvg_simbiose','ferreiro',[],[['Lanterna furta-fogo',1,1],['Estrepes',1,1],['Corrente',1,5],'pecabra',GANCHO,['Frasco de óleo',3,.5]],9,'Vale qualquer Dádiva Sombria.'],
  buscador_pacto:['Buscador de Pacto','dd24',['con','int','car'],['arca','pers'],'pp_feerico','caligrafo',[],[['Livro',1,2.5],['Tinta',1,0],['Caneta tinteiro',1,0],['Pergaminho (folha)',10,0],RV],2,'Vale qualquer Pacto Planar: Feérico, Infernal, Sombrio ou dos Planos Superiores.']
 };
-return{SUB,RACAS,GEMAS,TAL,BG14,EQ14,BG24}})();
+return{SUB,RACAS,GEMAS,TAL,BG14,EQ14,MAG14,BG24}})();
 

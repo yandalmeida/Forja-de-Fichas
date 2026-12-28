@@ -829,7 +829,7 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
   rolagem.tx = texto.join(' · ');
   return rolagem;
 }
-function salvaguardaRolaMonstro(objeto, token) {
+async function salvaguardaRolaMonstro(objeto, token) {
   const dados = token.dados || {},
     mon = dados.mon ? { ...monstroVazio(), ...dados.mon, at: { ...monstroVazio().at, ...(dados.mon.at || {}) } } : null,
     vantagem = ajusteDaSalvaguarda(vantagemNoTeste(token, 'sv', objeto.dados.at), token, objeto),
@@ -839,10 +839,16 @@ function salvaguardaRolaMonstro(objeto, token) {
     n1 = sorteiaFace(20),
     n2 = vm ? sorteiaFace(20) : n1,
     presagio = pressagioDoToken(token), // Presságio de um adivinho (40-ficha/192): troca o d20
-    n = presagio ? +presagio.pres : vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2),
-    tot = n + mod;
+    rolado = presagio ? +presagio.pres : vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2);
   if (presagio) tiraEfeito(token.id, [presagio.id]);
   gastaNaSalvaguarda(token);
+  // passou: um personagem do outro lado pode usar Farpas Prateadas (mod/mesa/252)
+  const existia = OBJETOS_DA_MESA.m.has(objeto.id);
+  const passou = !vantagem.falha && rolado + mod >= objeto.dados.cd;
+  const farpas = passou ? await farpasNaSalvaguarda(token, { tot: rolado + mod, cd: objeto.dados.cd, at: objeto.dados.at }) : 0;
+  const n = farpas ? Math.min(rolado, farpas) : rolado,
+    tot = n + mod;
+  if (!SESSAO || (existia && !OBJETOS_DA_MESA.m.has(objeto.id))) return; // o pedido foi cancelado enquanto o jogador decidia
   return gravaObjeto({
     id: 'svr-' + objeto.id + '-' + token.id,
     tipo: 'svr',

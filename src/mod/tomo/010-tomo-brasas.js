@@ -962,6 +962,7 @@ function verbeteAntecedente(e, edicao) {
   if (B.idi) fa.push(['Idiomas', B.idi + ' à escolha']);
   if ((B.armas || []).length) it.unshift(...B.armas);
   if (B.po) fa.push(['Dinheiro', B.po + ' po']);
+  if (B.infiltrado) it.push('O equipamento e o dinheiro da guilda em que está infiltrado');
   const tl = antecedente.t && indiceDoTomo(edicao).L.find(x => x.c === 'talentos' && x.n === String(antecedente.t).split(/[.(]/)[0].trim());
   return {
     fatos: fa,

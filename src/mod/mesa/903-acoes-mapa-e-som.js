@@ -789,7 +789,9 @@ Object.assign(act, {
         const rr = porT.get(tid);
         return rr && !rr.ok;
       });
-    pedeCondicoes(fal, dados.cond, dados.nome, dados.ef);
+    if (dados.ef && dados.ef.dobra)
+      levaPelaDobra(fal, dados.ef); // mod/mesa/252
+    else pedeCondicoes(fal, dados.cond, dados.nome, dados.ef);
     efeitoDeQuemPassou(dados, porT);
     mostraRolagem({
       label: dados.nome || 'Condição',

@@ -19,10 +19,14 @@ Elementos, Forma Corrompida...).
   característica; ela aparece na aba Características, com o nome em inglês; oito têm perícia à escolha (`skQ` e `skFixa`). Teste: `testes/antecedentes.py`.
 - ✅ (27/12) Costa da Espada (13) conferida no livro do dono: equipamento, ferramentas à escolha e característica completa (`EQ14`, em `conteudo.js`); as 5
   variantes do Livro do Jogador levam o pacote do antecedente de origem.
-- **Falta o equipamento de 45 de 2014** (hoje "Roupas comuns" mais o ouro) e completar a característica de quem só tem o nome. O wikidot recusou a leitura;
-  o resumo de uma página de fã veio com número que não bate (Cortesão): conferir cada um em duas fontes ou no livro.
+- ✅ (28/12) Ghosts of Saltmarsh, Acquisitions Incorporated, Strixhaven e Ravnica (24) conferidos nos livros do dono: equipamento, característica completa,
+  ouro e escolhas. O Agente Dimir leva também o pacote da guilda em que está infiltrado (`infiltrado`, `pacoteDoAntecedente`).
+- **Falta o equipamento de 21 de 2014** (hoje "Roupas comuns" mais o ouro): Atleta (Theros), Antropólogo e Arqueólogo (Tomb of Annihilation), Sem Rosto (Descent into
+  Avernus), Recompensado e Arruinado (Book of Many Things), os 2 de Bigby, os 2 de Ravenloft, os 2 de Witchlight, Agente de Casa (Eberron), os 2 de Dragonlance,
+  os 2 de Planescape, os 2 de Wildemount e os 2 de Spelljammer. Precisa dos livros.
 - Falta conferir com o livro os números dos 77 de 2024 (o que entra sozinho está completo nos 77).
-- Magias das guildas de Ravnica (10 antecedentes) não entram na lista do conjurador.
+- ✅ (28/12) Magias das 10 guildas de Ravnica e das 5 faculdades de Strixhaven entram na lista de quem conjura (`MAG14`, `mod/ficha/252`), no catálogo e nos
+  pergaminhos. As seis magias desses livros que faltavam existem e funcionam na mesa (`testes/magias_de_strixhaven.py`); Codificar Pensamentos é só texto.
 
 ## 3. Raças e espécies (269 somando as duas edições; números já conferidos em 25 e 26/12)
 

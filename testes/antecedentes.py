@@ -72,6 +72,45 @@ with sync_playwright() as p:
     cria('cacador_urbano', bgSk=['enga', 'pers'], ferB=['dados', 'ladrao']); f = J('fichaAberta().ferr'); ok('Caçador de Recompensas: duas ferramentas, ladrão opcional', f.get('dados') and f.get('ladrao'), f)
     cria('cacador_urbano', bgSk=['enga', 'pers'], ferB=['dados', 'alaude']); ok('sem escolher, não vem ferramenta de ladrão', not J('fichaAberta().ferr').get('ladrao'))
 
+    po = lambda: J('fichaAberta().moedas.po')
+    cria('artesao_cla', ferB=['ferreiro']); ok('Artesão de Clã: 5 po e a gema de 10 (não 15 mais a gema)', 'Gema' in itens() and J("PROFS.bgx('2014','artesao_cla').po") == 5, itens())
+
+    # ---- Saltmarsh, Acquisitions, Strixhaven e Ravnica: equipamento do livro
+    sem = J("['avt:pescador,fuzileiro,armador,contrabandista','aci:filho_famoso,mercador_falido,apostador,litigante,estagiario','scc:lorehold,prismari,quandrix,silverquill,witherbloom','ggr:azorius,boros,dimir,golgari,gruul,izzet,orzhov,rakdos,selesnya,simic'].flatMap(l=>l.split(':')[1].split(',')).filter(k=>!window.CONT.EQ14[k])")
+    ok('os 24 antecedentes dos quatro livros têm equipamento', not sem, sem)
+    cria('fuzileiro'); ok('Fuzileiro: adaga, bandeira e roupas de viajante', all(x in itens() for x in ('Adaga de um companheiro', 'Bandeira', 'viajante')), itens())
+    cria('lorehold'); ok('Lorehold: uniforme, martelo, lanterna e livro', all(x in itens() for x in ('Uniforme escolar', 'Martelo', 'Lanterna coberta', 'Livro de história')), itens())
+    cria('prismari', ferB=['alaude']); ok('Prismari aceita instrumento', J('fichaAberta().ferr').get('alaude'), J('fichaAberta().ferr'))
+    cria('prismari', ferB=['ferreiro']); ok('ou ferramenta de artesão', J('fichaAberta().ferr').get('ferreiro'), J('fichaAberta().ferr'))
+    cria('selesnya', ferB=['ferreiro']); ok('Selesnya também escolhe entre as duas, e leva kit de curandeiro', J('fichaAberta().ferr').get('ferreiro') and 'Kit de curandeiro' in itens(), itens())
+    ok('Orzhov começa com 10 po (1 peça de platina)', J("PROFS.bgx('2014','orzhov').po") == 10)
+    # o Agente Dimir leva também o pacote da guilda em que está infiltrado
+    cria('dimir', bgGuilda='rakdos', eqModo='ouro')
+    comRakdos, texto = po(), itens()
+    ok('Dimir infiltrado em Rakdos: os dois pacotes', all(x in texto for x in ('guilda Dimir', 'Faca pequena', 'guilda Rakdos', 'espinhos', 'Instrumento musical')), texto)
+    cria('dimir', bgGuilda='boros', eqModo='ouro')
+    ok('e o dinheiro é o da outra guilda (Rakdos 10, Boros 2)', comRakdos - po() == 8 and 'estandarte Boros' in itens(), [comRakdos, po()])
+    cria('dimir', bgGuilda='golgari'); ok('o kit de venenos vem como item, sem dar proficiência', 'venen' in itens().lower() and not J('fichaAberta().ferr').get('venenos'), [itens(), J('fichaAberta().ferr')])
+    cria('golgari'); ok('Golgari leva o kit de venenos', 'venen' in itens().lower() and J('fichaAberta().ferr').get('venenos'), itens())
+    cria('genio', sis='2024'); ok('e o Tocado por Gênio (2024), as ferramentas de vidreiro', 'vidreiro' in itens(), itens())
+    cria('fuzileiro'); ok('veículo continua só proficiência', 'Veículos' not in itens() and J('fichaAberta().ferr').get('vaquatico'), itens())
+    E("fechaJanela();rascunho=Object.assign(novoRascunho(),{sis:'2014',packs:Object.keys(NOME_DOS_PACOTES),nome:'T',classe:'mago',especie:'humano',bg:'dimir'});document.body.insertAdjacentHTML('beforeend','<div id=\"tstg\">'+antecedenteEquipamentoHTML(rascunho)+'</div>')")
+    ok('no assistente, dá para escolher a guilda', pagina.locator('#tstg [data-k=bgGuilda]').count() == 9 and 'infiltrado' in pagina.locator('#tstg').inner_text())
+    E("document.getElementById('tstg').remove()")
+
+    # ---- magias da guilda e da faculdade na lista do conjurador
+    ruins = J("Object.entries(window.CONT.MAG14).flatMap(([k,t])=>t.split('; ').flatMap(c=>c.slice(2).split(', ').filter(n=>{const m=MAGIAS_DND.porNome[n.toLowerCase()];return !m||m.nv!==+c[0]}).map(n=>k+': '+n)))")
+    ok('todas as magias das 15 tabelas existem, no círculo certo', not ruins and J('Object.keys(window.CONT.MAG14).length') == 15, ruins)
+    lista = lambda classe: E("(()=>{catalogoMagia({l:'%s'});const t=document.getElementById('cmres').textContent;fechaJanela();return t})()" % classe)
+    cria('boros', classe='mago')
+    ok('mago Boros vê Raio Guiador e Heroísmo na lista de mago', all(x in lista('mago') for x in ('Raio Guiador', 'Heroísmo')), lista('mago')[:200])
+    ok('e um pergaminho delas é legível', J("naListaDaFicha(fichaAberta(),MAGIAS_DND.porNome['raio guiador'])"))
+    cria('boros', classe='guerreiro')
+    ok('quem não conjura não ganha nada', not J("naListaDaFicha(fichaAberta(),MAGIAS_DND.porNome['raio guiador'])"))
+    cria('sabio', classe='mago')
+    ok('outro antecedente não muda a lista', 'Raio Guiador' not in lista('mago'))
+    ok('a característica diz quais são as magias', '1º círculo: Raio Guiador, Heroísmo' in J("PHB_2014.BGS.boros.r"), J("PHB_2014.BGS.boros.r"))
+
     # ---- a característica aparece na ficha, com o nome em inglês
     cria('acolito')
     E("abaDaFicha='carac';desenhaFicha()")

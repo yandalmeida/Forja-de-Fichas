@@ -403,3 +403,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,1% (igual) depois da segunda leva do Arcana Unleashed.
 - 28/12: 91,1% (igual) depois da terceira leva do Arcana Unleashed e do Voto de Inimizade com alvo.
 - 28/12: 91,1% depois do Cruzado e da Lâmina Wuju.
+- 28/12: 91,1% (igual) depois dos antecedentes de quatro livros e das magias de Strixhaven.

@@ -174,6 +174,16 @@ const EFEITO_MAGIA = {
   'escudo da fé': { cond: [], quando: 'sempre', eu: 1, ca: 2 },
   'escudo arcano': { cond: [], quando: 'sempre', eu: 2, ca: 5 },
   velocidade: { cond: [], quando: 'sempre', eu: 1, ca: 2, vel: 2 },
+  'golpe do zéfiro': { cond: [], quando: 'sempre', eu: 2, nt: 'não provoca ataques de oportunidade' },
+  // Strixhaven (mod/ficha/252)
+  'passo cinético': {
+    cond: [],
+    quando: 'sempre',
+    eu: 2,
+    vp: 3,
+    nt: 'não provoca ataques de oportunidade e atravessa criaturas (terminar o turno no espaço de uma: volta e sofre 1d8 de energia)'
+  },
+  'dobra do vórtice': { cond: [], dobra: 1, nt: 'quem falhar é teletransportado para onde você tocar no mapa' },
   lentidão: { cond: [], ca: -2, vel: 0.5, rep: 1 },
   'proteção de lâminas': { cond: [], quando: 'sempre', eu: 2, dc: '-1d4', v24: 1 },
   // magias que faltavam (1º a 9º; o que precisa de conta própria fica em 20-mesa/061-magias-que-faltavam.js)
@@ -369,6 +379,7 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'vo',
     'dve',
     'loc', // sentir sem ver (mod/mesa/225)
+    'dobra', // metros até onde quem falhar é levado (Dobra do Vórtice, mod/mesa/252)
     'semres' // tipo de dano cuja resistência o token perde (Ruína Elemental)
   ].forEach(k => {
     if (ef[k]) molde[k] = ef[k] === '?' ? (magiaDoLivro && magiaDoLivro.tpE) || '' : ef[k];

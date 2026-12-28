@@ -344,9 +344,11 @@ function efeitoJanelaHTML(token) {
 }
 
 /* ---- lados, alcance e ataque de oportunidade ---- */
+/* pelo traço do monstro ou por um efeito ativo (Passo Cinético, Golpe do Zéfiro, Sopro das Eras, Voo Onírico) */
+const NAO_PROVOCA = /não provoca(m)? ataques? de oportunidade/i;
 const semOport = t => {
   const m = infoDoToken(t).mon;
-  return !!(m && (m.tr || []).some(x => /não provoca(m)? ataques? de oportunidade/i.test(x.t || '')));
+  return efeitosDoToken(t).some(efeito => NAO_PROVOCA.test(efeito.nt || '')) || !!(m && (m.tr || []).some(x => NAO_PROVOCA.test(x.t || '')));
 };
 function quemTemOportunidade(token, x0, y0, x1, y1, alturaAntes) {
   if (SESSAO && mesaEhCyberpunk(SESSAO)) return [];

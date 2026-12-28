@@ -409,6 +409,7 @@ function preparaEfeitoDaMagia(conj) {
   const efM = efC ? efeitoMolde(ef, doLivro, magia, conta, doLivro ? doLivro.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
   if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +nivel || 1));
+  if (efM && ef.dobra) efM.dobra = metrosDaDobra(nivel); // Dobra do Vórtice (mod/ficha/252)
   return Object.assign(conj, {
     ef,
     efC,

@@ -80,7 +80,7 @@ function desenhaCatalogoDeMagias() {
   const ficha = fichaAberta(),
     busca = tiraAcentos(catalogoDeMagias.q.trim()),
     regra = catalogoDeMagias.esc && escolhasDeMagia(ficha).find(r => r.id === catalogoDeMagias.esc), // escolha de talento ou subclasse (40-ficha/161)
-    daMarca = magiasDaListaDaMarca(ficha), // entram na lista de cada classe que conjura (40-ficha/230)
+    aMais = magiasAMaisNaLista(ficha), // da marca do dragão, da guilda ou da faculdade: entram na lista de cada classe que conjura (252)
     conjuradoras = calcula(ficha).casters.map(classe => classe.c),
     // numa escolha, a que já está na ficha como preparada comum ainda pode ser escolhida
     tem = new Set(ficha.magias.filter(m => !regra || m.tag || m.escolha).map(m => String(m.nome).toLowerCase()));
@@ -90,7 +90,7 @@ function desenhaCatalogoDeMagias() {
       magiaServeNaSubclasse(ficha, s.n) && // 40-ficha/222
       (!regra || regraAceita(ficha, regra, s)) &&
       ((magiaEhDaClasse(s, catalogoDeMagias.cl) && (catalogoDeMagias.cl !== 'artifice' || window.ARTIF.novo(ficha) || !window.ARTIF.LISTA24.includes(s.n))) ||
-        (daMarca.includes(s.n) && conjuradoras.includes(catalogoDeMagias.cl))) &&
+        (aMais.includes(s.n) && conjuradoras.includes(catalogoDeMagias.cl))) &&
       (catalogoDeMagias.nv === '' || s.nv === +catalogoDeMagias.nv) &&
       magiaBate(s, busca)
   );

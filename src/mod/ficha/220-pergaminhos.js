@@ -15,7 +15,8 @@ const FORCA_DO_PERGAMINHO = [
   [18, 10],
   [19, 11]
 ];
-const naListaDaFicha = (ficha, doLivro) => ficha.classes.some(classe => (doLivro.cl || []).includes(classe.c));
+const naListaDaFicha = (ficha, doLivro) =>
+  ficha.classes.some(classe => (doLivro.cl || []).includes(classe.c)) || (calcula(ficha).casters.length > 0 && magiasAMaisNaLista(ficha).includes(doLivro.n));
 /* Ladrão de nível alto: usa itens mágicos sem ligar para a classe (13º nas duas edições) */
 const usaItemDeOutraClasse = ficha => temSubclasse(ficha, 'ladino', 'ladrao', 13, 13);
 function escolheMagiaDoPergaminho(indice) {
