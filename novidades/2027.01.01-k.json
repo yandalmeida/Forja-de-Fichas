@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Atalhos da mesa",
+ "novo": [
+  "Atalhos da mesa: escolha uma tecla para cada ferramenta e fixe até 5 na barra. Aperte ? no mapa",
+  "Antropólogo e Arqueólogo (2014) completos, como no livro"
+ ],
+ "melhor": [
+  "Cruzado: o poço de retardo agora tem limite por nível, o dano usado continua a ser sofrido e a cura que sobra alivia o poço"
+ ],
+ "corrigido": [
+  "Arqueólogo escolhe entre ferramentas de cartógrafo e de navegador",
+  "A Régua agora aparece acesa na barra enquanto está ligada"
+ ]
+}
