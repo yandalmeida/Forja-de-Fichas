@@ -152,7 +152,7 @@ with sync_playwright() as p:
     ig = lambda **o: sorted(q for q in J("leTipoDeDano('x;'+defesasIgnoradas(fichaAberta(),%s)).ig" % (o.get('o') or '{}')))
     LJ('clerigo', 6, 'dmo14_morte'); ok('Destruição Inescapável: só necrótico, e só nas magias', ig() == ['necrótico'] and ig(o='{w:fichaAberta().armas[0]}') == [], [ig(), ig(o='{w:fichaAberta().armas[0]}')])
     LJ('bruxo', 6, 'rv24_mortovivo24', '2024'); ok('Tocado pela Morte: só necrótico, também com arma', ig() == ['necrótico'] == ig(o='{w:fichaAberta().armas[0]}'), ig())
-    LJ('guerreiro', 7, 'fan14_renegado', armas=[ESPADA, A(nome='Pistola', base='Pistola', dado='1d10', tipo='perfurante', flag='r')]); ok('Tiro Astuto: só armas de fogo', ig(o='{w:fichaAberta().armas[0]}') == [] and ig(o='{w:fichaAberta().armas[1]}') == ['*'], [ig(o='{w:fichaAberta().armas[1]}')])
+    LJ('guerreiro', 7, 'fan14_renegado', armas=[ESPADA, A(nome='Pistola', base='Pistola', dado='1d10', tipo='perfurante', flag='r')]); ok('Tiro Astuto: só armas de fogo', ig(o='{w:fichaAberta().armas[0]}') == [] and ig(o='{w:fichaAberta().armas[1]}') == ['*', 'imu'], [ig(o='{w:fichaAberta().armas[1]}')])
     LJ('artifice', 9, 'rv24_reanimador', '2024'); ok('Reanimação Aprimorada: é do companheiro, não sua', ig() == [], ig())
 
     # ---- Dragonlance
