@@ -140,7 +140,7 @@ function teleporteDaMagia(nome, rotulo, quemConjura = meuTokenNaCena()) {
 }
 
 /* passa a concentrar nesta magia; devolve o aviso se encerrou outra */
-function comecaConcentracao({ ficha, contas, magia, lv: nivel }) {
+function comecaConcentracao({ ficha, contas, magia, d, lv: nivel }) {
   const encerrou = ficha.conc && ficha.conc !== magia.nome ? ' · encerrou ' + ficha.conc : '';
   ficha.conc = magia.nome;
   ficha.concNv = nivel;
@@ -152,6 +152,7 @@ function comecaConcentracao({ ficha, contas, magia, lv: nivel }) {
     if (o.conc && ficha.dmgX && semAcento(o.conc) === semAcento(magia.nome)) delete ficha.dmgX[o.id];
   });
   guardaAlvoDaMarca(ficha, magia.nome); // 254
+  guardaFormaAlterada(ficha, magia.nome, d); // 256
   return encerrou;
 }
 
@@ -213,10 +214,11 @@ function ataqueDaMagia(conj, textoDoRaio) {
   const { ficha, contas, magia, d: dano, token, st, efC, efQ, efM, dm, lab } = conj;
   if (ataqueMagicoBarrado(conj)) return; // Globo de Invulnerabilidade e Campo Antimagia (20-mesa/061)
   const bonus = bonusAtaque({ pA: danosExtras(ficha, contas).filter(o => o.mag && danoExtraLigado(ficha, o)) });
+  if (magiaDaArmaAcerta(conj)) return; // guardada na arma: o golpe já acertou (256)
   const repulsiva = explosaoRepulsiva(ficha, magia, token);
   const tipo = (dano && dano.tipo) || '';
   rolaD20('Ataque mágico · ' + lab + textoDoRaio + (bonus.txt ? ' (' + bonus.txt + ')' : ''), st.atk + bonus.v, {
-    ...(st.adv ? { adv: true } : {}),
+    ...(st.adv || conj.comVantagem ? { adv: true } : {}),
     ataque: true,
     cbOk: true,
     ecoOk: true,
@@ -332,6 +334,7 @@ function salvaguardaContraMagia(conj, atributo, condicoes) {
       cond: condicoes,
       ef: condicoes ? efM : null,
       ...efeitoSePassar(conj),
+      ...desvantagemDaArma(), // Encantar Lâmina (256)
       dano: danoComSalvaguarda(conj)
     };
     pedeSalvaguarda(pedido).then(ok => {

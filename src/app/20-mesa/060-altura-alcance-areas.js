@@ -114,9 +114,9 @@ function comVantagem(t, tipo, at, base) {
 }
 /* frases de características e traços como "Imune a enfeitiçado". Só valem as que não dependem de ativar algo; "em fúria" vale com a fúria ligada */
 const CONDICOES_NO_TEXTO = {
-  amedrontado: /amedrontad/,
+  amedrontado: /amedrontad|\bmedo\b/,
   agarrado: /agarrad/,
-  atordoado: /atordoad/,
+  atordoado: /atordoad|atordoamento/,
   caido: /\bcaid/,
   cego: /\bceg[oa]|cegueira/,
   contido: /\bcontid|impedid/,

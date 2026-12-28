@@ -805,6 +805,7 @@ function conjuradorDeGuerra(ficha, V) {
   if (ficha.conc && ficha.concEstendida === ficha.conc && !V.v.includes('Magia Estendida')) V.v.push('Magia Estendida');
   // Mente Sobrenatural (invocação do bruxo, 2014 e 2024)
   if (temInvocacao(ficha, ['mente24', 'mentetce'])) V.v.push('Mente Sobrenatural');
+  if (formaFirmaConcentracao(ficha)) V.v.push('Alteração Maravilhosa'); // 256
   return V;
 }
 function rolaConcentracao(dc) {
