@@ -28,7 +28,7 @@ function opcoesDeFarpas(token, alvo) {
   const forma = formaDePagarFarpas(ficha, contas);
   return forma ? [{ n: FARPAS, d: 'rola o d20 de novo e fica com o menor · gasta ' + forma.tx, forma }] : [];
 }
-/* o monstro passou: devolve o novo d20, ou 0 se ninguém usou */
+/* o monstro passou: devolve o novo d20, ou 0 se ninguém usou. Sem prazo: o mestre vê a espera e pode seguir (rpsegue) */
 async function farpasNaSalvaguarda(alvo, { tot, cd, at }) {
   if (!regraLigada('rea')) return 0;
   const quem = [...MAPA.toks.values()].filter(token => {
@@ -36,7 +36,7 @@ async function farpasNaSalvaguarda(alvo, { tot, cd, at }) {
     return opcoesDeFarpas(token, alvo).length > 0;
   });
   if (!quem.length) return 0;
-  const resposta = await pedeReacao('fs', { t: alvo.id, tot, cd, at }, quem);
+  const resposta = await pedeReacao('fs', { t: alvo.id, tot, cd, at }, quem, nomeVisto(alvo) + ' passou na salvaguarda');
   return resposta ? +resposta.r.novo || 0 : 0;
 }
 function usaFarpas(pedido, opcao, responde) {

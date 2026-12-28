@@ -141,6 +141,7 @@ with sync_playwright() as p:
     poe('Farpas Prateadas'); fixa(G, 18)
     E(P, "pedeSalvaguarda({alvos:['tO'],at:'sab',cd:15,nome:'Medo',cond:['amedrontado']});1"); W(1800)
     ok('o monstro passou: a jogadora pode usar', P.locator('#rpm').count() == 1 and 'passou na salvaguarda' in P.locator('#rpm').inner_text(), P.locator('#rpm').count())
+    ok('o mestre vê a espera e pode seguir sem ela', G.locator('#rpesp [data-a=rpsegue]').count() == 1)
     fixa(P, 3); P.locator('#rpm [data-a=rpusa]').first.click(); W(2500)
     ok('rola 3, fica com o menor e falha', ef('tO', 'Medo') or 'amedrontado' in (J("MAPA.toks.get('tO').dados.cond") or []), [efs('tO'), J("salvaguardasPedidas().flatMap(s=>respostasDaSalvaguarda(s.id).map(r=>r.dados))")])
     ok('gastou o espaço', slots(1) == 1, slots(1))
