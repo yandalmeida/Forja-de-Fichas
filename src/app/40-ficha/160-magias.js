@@ -26,11 +26,13 @@ function contaDaMagia(ficha, contas, magia) {
     md = contas.m[ab];
   const q = magia.tag && magia.tag !== 'sempre' ? {} : contas.it.cl[magia.cls || classeQueConjura(ficha, contas)] || {},
     ina = ficha.inataOn && ficha.sis !== '2014' && (magia.cls || classeQueConjura(ficha, contas)) === 'feiticeiro' ? 1 : 0;
+  const cdDosItens = contas.it.cd + (+q.cd || 0),
+    ataqueDosItens = contas.it.atkMag + (+q.atkMag || 0);
   return {
     ab,
     md,
-    dc: (magia.def && +magia.def.cd) || 8 + contas.pb + md + contas.it.cd + (+q.cd || 0) + ina,
-    atk: (magia.def && +magia.def.atk) || contas.pb + md + contas.it.atkMag + (+q.atkMag || 0),
+    dc: (magia.def && +magia.def.cd) || 8 + contas.pb + md + cdDosItens + ina + bonusDoTruque(ficha, magia, cdDosItens), // 249
+    atk: (magia.def && +magia.def.atk) || contas.pb + md + ataqueDosItens + bonusDoTruque(ficha, magia, ataqueDosItens),
     adv: !!ina
   };
 }

@@ -390,6 +390,7 @@ function fontesFx(ficha) {
       ...fontesDosTracos(ficha),
       ...fontesDosOficiais(ficha),
       ...fontesDaPedra24(ficha),
+      ...fontesDosFas(ficha),
       ...fontesDoJogador(ficha),
       ...fontesDoJogador14(ficha)
     ); // 40-ficha/230 a 244

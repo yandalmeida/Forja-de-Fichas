@@ -20,7 +20,8 @@ function entreOsMortos(alvo, atacante) {
 /* Legião de Um (Eco 18º): sem usos, recupera um Liberar Encarnação ao rolar iniciativa (recuperacoesNaIniciativa, mod/ficha/201) */
 const recursosDaIniciativa = [
   [oficial('guerreiro', 'egw_eco', 18), 'Liberar Encarnação', 'Legião de Um'],
-  [oficial('guerreiro', 'au24_arqueiro24', 10), 'Tiro Arcano', 'Tiro Sempre Pronto', 1] // o 1: mesmo com usos sobrando
+  [oficial('guerreiro', 'au24_arqueiro24', 10), 'Tiro Arcano', 'Tiro Sempre Pronto', 1], // o 1: mesmo com usos sobrando
+  [oficial('patrulheiro', 'ww24_demonios', 15), 'Fragmentos de Alma', 'Estilhaçar Almas']
 ];
 function recuperaSeAcabou(ficha, notas) {
   recursosDaIniciativa.forEach(([vale, nome, origem, sempre]) => {

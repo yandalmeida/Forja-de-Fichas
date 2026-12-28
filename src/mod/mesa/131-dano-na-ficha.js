@@ -164,7 +164,8 @@ function danoNaFicha(token, dano, tipo, de, cura, critico, ataque) {
   ficha.pv = ficha.pv || { atual: contas.pv, temp: 0 };
   const fotoDeAntes = fichaFoto(ficha);
   const pvDeAntes = +ficha.pv.atual || 0;
-  if (cura) curaNosPv(token, ficha, contas, valor);
+  if (cura)
+    curaNosPv(token, ficha, contas, valor + curaAMais(ficha, contas, de)); // 40-ficha/249
   else danoNosPv(token, ficha, contas, valor, critico, ataque, notas);
   if (!cura) drenaVida(token, de, valor); // mod/ficha/219
   if (!cura) guardiaoSofre(token, valor, tipo); // mod/ficha/240

@@ -10,7 +10,7 @@ const textoDoCritico = critico => (critico >= 20 ? '20' : `${critico}–20`);
 function criticoDaArma(ficha, arma, contas, afiada) {
   const daClasse = contas.crit || 20;
   const margem = margemDaArma(arma);
-  return ehSw(ficha) ? Math.max(2, daClasse - afiada - margem) : Math.min(daClasse, 20 - margem);
+  return ehSw(ficha) ? Math.max(2, daClasse - afiada - margem) : Math.min(daClasse, 20 - margem, criticoDoPistoleiro(ficha, arma)); // 40-ficha/249
 }
 /* no SW5e a tela fala em aumento; no D&D, em faixa do d20 */
 const margemSoma = item => item.mundo === 'sw5e' || modoDoSite() === 'sw5e';

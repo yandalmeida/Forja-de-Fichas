@@ -232,6 +232,7 @@ function depoisDoDanoDosLivros(pendente) {
   if (eu && alvo && pendente.atq) montariaReage(eu, ficha, pendente); // Marca Maior do Trato (230)
   if (eu) acertoDosGuerreiros(pendente, ficha, eu); // 236
   if (eu) laminaAmaldicoaQuemAcerta(pendente, eu); // 240
+  if (eu) criticoHemorragico(pendente, ficha, eu); // 249
   if (
     !eu ||
     !alvo ||
@@ -837,7 +838,7 @@ function bebeSangue({ ficha, eu, contas }) {
 /* Táticas de Matilha (kobold de 2014): vantagem se um aliado dele, de pé, está a até 1,5 m do alvo. Chamada por vantagemNoAtaque (mod/mesa/060) */
 function taticasDeMatilha(atacante, alvo) {
   const ficha = atacante && alvo && infoDoToken(atacante).f;
-  if (!ficha || ficha.sis !== '2014' || !ehDaEspecie(ficha, 'kobold')) return false;
+  if (!ficha || ehCpr(ficha) || !(cacaEmMatilha(ficha) || (ficha.sis === '2014' && ehDaEspecie(ficha, 'kobold')))) return false; // 249
   return [...MAPA.toks.values()].some(
     t =>
       t.id !== atacante.id &&

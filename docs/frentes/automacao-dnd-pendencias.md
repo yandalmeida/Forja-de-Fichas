@@ -105,147 +105,41 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **D&D Beyond Drops** ✅ (como o de cima).
 
-**World of Warcraft**
+**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. **Falta:** o poço de retardo do Cruzado (o dano que só dói no turno seguinte) e tudo o que gasta dele. À mão: Penitência Suprema, Sorte do Bêbado, Monge Cambaleante, Frenesi Embriagado, Infusão de Luz, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, ignorar imunidade (Tiro Astuto), as invocações da Bruxa-Rainha, meditar no Highlander, consertar e recarregar armas, Espírito Vingativo, Canalização Diabólica, Encantar Lâmina, Magia Concentrada, Avatar da Velocidade, Lâmina Fantasma, Atenuação Elementar, Palavras Ecoadas, Expulsão Dracônica, imunidades da Armadura de Outrora, Poder sem Limites, Colheita Vital, Bolsa Autônoma e Cirurgião de Campo; sono, lama e luz nas bombas do pirata.
 
-- Bárbaro, Caminho do Guardião Espiritual: Fúria dos Espíritos (14º)
-- Clérigo, Domínio da Disciplina: Penitência Suprema (17º)
-- Ladino, Espadachim (Warcraft): Jogo de Pés Elegante (3º)
-- Monge, Guerreiro das Cervejas Místicas: Técnica do Bêbado (3º), Cervejeiro Sábio (11º), Frenesi Embriagado (17º)
-- Paladino, Juramento da Lâmina de Ébano: Aspecto dos Cavaleiros (20º)
-- Paladino, Juramento do Sagrado: Aura do Portador da Luz (7º), Infusão de Luz (15º), Libertação Sagrada (20º)
-- Patrulheiro, Caçador de Demônios: Estilhaçar Almas (15º)
+**Tal'Dorei Renascida (homebrew)** ✅ (como o de cima).
 
-### Livros de fãs: 87 características em 61 subclasses
+**Runeterra e DMs Guild (homebrew)** ✅ (como o de cima).
 
-**Tal'Dorei Renascida (homebrew)**
+**Explorando Eberron (homebrew)** ✅ (como o de cima).
 
-- Clérigo, Domínio da Lua: Canalizar: Mente de Duas Luas (6º)
-- Feiticeiro, Filho das Runas: Aprimoramento Sigílico (6º), Inscrições Manifestas (6º)
-- Mago, Magia de Sangue: Canalização de Sangue (3º), Mais Denso que Água (14º)
-- Paladino, Juramento do Mar Aberto: Aura de Libertação (7º)
+**A Bruxa-Rainha (homebrew)** ✅ (como o de cima).
 
-**Runeterra e DMs Guild (homebrew)**
+**Círculo da Aranha (homebrew)** ✅ (como o de cima).
 
-- Guerreiro, Renegado: Tiro Astuto (7º)
-- Monge, Caminho da Faca da Alma: Visão da Aura (6º)
-- Artífice, Mestre Criador (Mastermaker): Apoteose do Construto (15º)
+**Lâmina Wuju (homebrew)** ✅ (como o de cima).
 
-**Explorando Eberron (homebrew)**
+**Pistoleiro (homebrew)** ✅ (como o de cima).
 
-- Bardo, Cantor de Endechas: Voz de Comando (6º)
-- Clérigo, Domínio da Mente (Eberron): Âncora Gestalt (6º)
-- Druida, Círculo dos Forjados: Couro Adamantino (10º), Perfeição Construída (14º)
-- Monge, Caminho da Arma Viva: Forma Perfeita (17º)
-- Artífice, Adepto da Forja: Ghaal'shaarat (3º), Arma Perfeita (15º)
-- Artífice, Inovador (Maverick): Prodígio dos Truques (5º), Trabalho em Andamento (9º)
+**Caçador de Sangue (homebrew)** ✅ (como o de cima).
 
-**A Bruxa-Rainha (homebrew)**
+**Ninja (homebrew)** ✅ (como o de cima).
 
-- Bruxo, A Bruxa-Rainha: Infusão da Bruxa (3º), Terrível e Bela (10º), Invocações da Bruxa-Rainha (3º)
+**Místico (UA)** ✅ (como o de cima).
 
-**Círculo da Aranha (homebrew)**
+**Xamã (homebrew)** ✅ (como o de cima).
 
-- Druida, Círculo da Aranha: Forma Selvagem de Combate (3º), Ataque Primordial (6º), Conjurações Maiores (14º)
+**Pirata (homebrew)** ✅ (como o de cima).
 
-**Lâmina Wuju (homebrew)**
+**Cavaleiro do Dragão (homebrew)** ✅ (como o de cima).
 
-- Guerreiro, Lâmina Wuju: Highlander (15º), Mente e Corpo (18º)
+**Espadachim Espiritual (homebrew)** ✅ (como o de cima).
 
-**Pistoleiro (homebrew)**
+**Tomo de Batalha (homebrew)** ✅ (como o de cima).
 
-- Guerreiro, Pistoleiro: Reparo Rápido (10º), Recarga Relâmpago (15º), Intenção Cruel (18º), Crítico Hemorrágico (18º)
+**Cozinheiro (homebrew)** ✅ (como o de cima).
 
-**Caçador de Sangue (homebrew)**
-
-- Caçador de Sangue, Ordem do Caçador de Espectros: Visão da Sepultura (15º), Espírito Vingativo (18º)
-- Caçador de Sangue, Ordem do Licantropo: Proeza do Perseguidor (7º), Vontade de Ferro (15º)
-- Caçador de Sangue, Ordem do Mutante: Metabolismo Estranho (11º)
-- Caçador de Sangue, Ordem da Alma Profana: Frenesi Místico (7º), Canalização Diabólica (11º), Sifão de Almas (18º)
-
-**Ninja (homebrew)**
-
-- Ninja, Caminho Fantasma: Visão Fantasmagórica (17º), Caminho Fantasma (20º)
-- Ninja, Lobo Solitário: Kôgeki ni Katto (14º), Totsugeki (17º)
-- Ninja, Shinobi: Reflexo da Lâmina (6º), Brilho da Lâmina (14º), Encantar Lâmina (20º)
-
-**Místico (UA)**
-
-- Místico, Ordem do Avatar: Avatar da Velocidade (14º)
-- Místico, Ordem dos Despertos: Talento Desperto (1º), Onda Psiônica (6º)
-- Místico, Ordem do Nômade: Conhecimento Ampliado (1º)
-- Místico, Ordem da Lâmina Mental: Lâmina Fantasma (14º)
-- Místico, Ordem do Wu Jen: Atenuação Elementar (3º)
-
-**Xamã (homebrew)**
-
-- Xamã, Vidente do Perdão: Espírito de Sacrifício (6º), Palavras Ecoadas (14º)
-- Xamã, Vidente da Vingança: Investida Espiritual (6º)
-
-**Pirata (homebrew)**
-
-- Pirata, Pirata Temível: Figura Aterrorizante (9º), Homens Mortos Contam Histórias (14º), Aura Terrível (20º)
-- Pirata, Pirata Astuto: Mestre em Explosivos (14º)
-
-**Cavaleiro do Dragão (homebrew)**
-
-- Cavaleiro do Dragão, Matador de Dragões: Expulsão Dracônica (7º), Intensidade Inigualável (10º), Interferência Lendária (15º)
-- Cavaleiro do Dragão, Dragoon: Armadura de Outrora (10º), Canalizar o Poder do Dragão (15º)
-
-**Espadachim Espiritual (homebrew)**
-
-- Espadachim Espiritual, Ceifeiro de Almas: Caminhante das Sombras (10º)
-- Espadachim Espiritual, Conjurador Espiritual: Espírito Mágico (7º), Magia Concentrada (10º), Impulsão Arcana (15º), Espírito Mágico Superior (18º)
-- Espadachim Espiritual, Lâmina Elemental: Manifestação Devastadora Elemental (15º), Poder sem Limites (18º)
-
-**Tomo de Batalha (homebrew)**
-
-- Adepto Marcial, Cruzado: Determinação Inabalável (1º), Contra-Ataque Furioso (1º), Surto Fervoroso (6º), Destruir Confiança (10º), Duro de Matar (14º), Têmpera (18º)
-
-**Cozinheiro (homebrew)**
-
-- Cozinheiro, Sous Chef: Nós Entregamos (3º), Petisco Lendário: Cérebro de Macaco (18º)
-- Cozinheiro, Sargento Alimentar: Nunca Satisfeito (3º)
-- Cozinheiro, Mestre-Cuca: Ataque Nocivo (14º), Petisco Lendário: Pílula Gasosa (18º)
-- Cozinheiro, Mestre Cervejeiro: Andar Cambaleante (6º), Bravura Alcoólica (14º)
-- Cozinheiro, Amassador de Monstros: Colheita Vital (3º), Bolsa Autônoma (6º)
-
-**Acadêmico (homebrew)**
-
-- Acadêmico, Médico: Cirurgião de Campo (6º)
-- Acadêmico, Político: Presença Sedutora (11º)
-
-### Novos Arquétipos (o dono mandou o PDF em 27/12)
-
-Uma classe por vez: conferir o texto do catálogo (`livros6.js`) com o livro, escrever com palavras próprias (dado, CD, duração) e automatizar em `40-ficha/230` e
-`mod/ficha/230`, com teste em `testes/novos_arquetipos.py`. Páginas do PDF: bárbaro 6-12, bardo 14-20, bruxo 22-27, clérigo 29-34, druida 36-41, feiticeiro 43-48,
-guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulheiro 87-92.
-
-- ✅ **Bárbaro (6)**, 27/12. À mão: cura mágica pela metade e desligar item mágico (Desistente), truque da Magia Instintiva, tamanho Grande do urso no 11º, ficar no
-  espaço do aliado e protegê-lo da área (Defensor da Tribo), o círculo a mais da Cicatriz.
-- ✅ **Bardo (6)**, 27/12, em `40-ficha/231` e `mod/ficha/231` (`testes/novos_arquetipos_bardo.py`). À mão: levar os aliados na Ária, a imunidade de 24 h e o fim do riso
-  ao sofrer dano (Faça-os Rir), o d6 do último azar da Roda, a troca de perícia repetida (Proficiência Adicional).
-- ✅ **Bruxo (6)**, 27/12, em `40-ficha/232` e `mod/ficha/232` (`testes/novos_arquetipos_bruxo.py`). À mão: ordens aos zumbis, o ataque extra na ação bônus do Avatar
-  Espiritual, a espera de 7 dias do Desejo, o tamanho Grande e o fim do Pseudo-Titã (botão), quem está bem no espaço da Esfera (4d6 sem salvaguarda) e ser sugado por ela.
-- ✅ **Clérigo (6)**, 27/12, em `40-ficha/233` e `mod/ficha/233` (`testes/novos_arquetipos_clerigo.py`), com as magias de domínio sempre preparadas. À mão: devolver o efeito na Deflexão Mental, desfazer o turno no Voltar no Tempo, tirar a Pedra Encantada depois de 1 minuto (botão).
-- ✅ **Druida (6)**, 27/12, em `40-ficha/234` e `mod/ficha/234` (`testes/novos_arquetipos_druida.py`). As criaturas chamadas saem do bestiário do SRD
-  (`criaturasAte` e `poeCriaturaDoLivro`, que servem para outras subclasses). **Falta:** plantas na lista da Forma Selvagem (Forma de Planta) e nativas de outro plano na
-  Metamorfose (Forma Nativa). À mão: as fichas dos infectados e do pixie (não estão no SRD), a magia dividida do Vínculo Selvagem, a penalidade da Renovação do Ciclo,
-  sair da Aura Antinatural ao se afastar.
-- ✅ **Feiticeiro (6)**, 27/12, em `40-ficha/235` e `mod/ficha/235` (`testes/novos_arquetipos_feiticeiro.py`). À mão: metade do dano em quem é imune (Energia Penetrante), a
-  ficha do elemental (Corpo Elemental), arremessar a Lâmina Encantada, a tabela de loucura do Olhar Enlouquecedor (sai um d100 no aviso).
-- ✅ **Guerreiro (6)**, 27/12, em `40-ficha/236` e `mod/ficha/236` (`testes/novos_arquetipos_guerreiro.py`). A Montaria Fiel entra no cartão de montarias. À mão: metade da proficiência nas
-  ferramentas (Kensai), dado maior da versátil arremessada, desvantagem nas oportunidades contra a montaria que atropela e quem é maior que ela, fim da provocação quando um aliado ataca.
-- ✅ **Ladino (6)**, 27/12, em `40-ficha/237` e `mod/ficha/237` (`testes/novos_arquetipos_ladino.py`). A luz do lugar é dita no botão "Onde estou". À mão: usar de fato a habilidade
-  copiada (Mimetizador), o espaço que o alvo perdeu (Larápio), a fome de vida do dia, a desvantagem em Persuasão, para quem exatamente o ladino some (Lâmina Invisível).
-- ✅ **Mago (6)**, 27/12, em `40-ficha/238` e `mod/ficha/238` (`testes/novos_arquetipos_mago.py`). Autômatos, corruptores e homúnculo saem do bestiário do SRD. À mão: criação de itens, fórmulas,
-  poções e pedra filosofal (custos e dias), negociar com o corruptor sem nome, a asfixia da bomba fumegante, a segunda DES da bomba ácida, resistência só contra os nativos do plano (Viajante dos Planos).
-- ✅ **Monge (6)**, 27/12, em `40-ficha/239` e `mod/ficha/239` (`testes/novos_arquetipos_monge.py`). À mão: abrir mão dos ataques extras no Punho de Ferro, a desvantagem em Percepção do bêbado,
-  a escalada do Macaco e do ninja no mapa, sair da fumaça, as magias dos dois domínios (Punho Sagrado) e o fim do mantra ao descansar.
-- ✅ **Paladino (6)**, 27/12, em `40-ficha/240` e `mod/ficha/240` (`testes/novos_arquetipos_paladino.py`), com as magias de juramento sempre preparadas. Cinco dos seis juramentos nem existiam no site. À mão: sair do
-  alcance do Sacrifício Glorioso, magias e ataques barrados da Proibição (calado e quieto), parar de verdade na Aura de Integridade, Teletransporte e Viagem Planar (sai um aviso), terreno difícil do Espírito Livre.
-- ✅ **Patrulheiro (6)**, 27/12, em `40-ficha/241` e `mod/ficha/241` (`testes/novos_arquetipos_patrulheiro.py`). Os seis arquétipos não existiam no site; com eles, o livro está completo. À mão: a trilha e o sinal da Tática
-  de Batedor, quem procura o arqueiro escondido (desvantagem), magias em si que valem também para a besta, as perícias e salvaguardas dela com a sua proficiência, o idioma do Flagelo.
-
+**Acadêmico (homebrew)** ✅ (como o de cima).
 
 ## Ordem de ataque sugerida
 

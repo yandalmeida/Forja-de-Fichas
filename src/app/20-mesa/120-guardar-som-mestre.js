@@ -100,7 +100,7 @@ function tiposIgnoradosNoTexto(texto, { w: arma } = {}) {
     .forEach(frase => {
       const achado = frase.match(/ignora[mr]? (?:a |as )?resistencias?(?: a(?:o|os)? (?:dano )?([^,:(]+))?/);
       if (!achado || SO_AS_VEZES.test(frase) || DE_OUTRA_CRIATURA.test(frase)) return;
-      if (/\barmas de fogo\b/.test(frase) && !(arma && usaArmaDeFogo(armaBase(arma)))) return;
+      if (/\barmas de fogo\b/.test(frase) && !ehArmaDeFogo(arma)) return;
       if (arma && /\bmagias\b/.test(frase) && !/\b(ataques|armas?)\b/.test(frase)) return; // só das magias
       const [, depois] = achado;
       if (depois) return tipos.push(...(/^de arma\b/.test(depois) ? DANOS_FISICOS : tiposDe(depois)));

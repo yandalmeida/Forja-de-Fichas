@@ -14,6 +14,8 @@ function defesaPelaSituacao(ficha, nome, defesa) {
   if (nome === 'Grimório da Necromancia') return true;
   if (RESISTENCIA_DE_OUTRO_LUGAR.includes(nome)) return false;
   if (nome === 'Viajante dos Planos') return 'desligada'; // só fora do Plano Material: a pessoa liga
+  if (['Pele de Aço', 'Couro Adamantino', 'Perfeição Construída'].includes(nome)) return !!ficha.forma; // Círculo dos Forjados
+  if (nome === 'Mais Denso que Água') return !!ficha.conc; // Magia de Sangue
   if (nome === 'Fortalecimento Lunar') return ficha.faseLua === 'crescente'; // Feitiçaria Lunar (40-ficha/247)
   return undefined;
 }

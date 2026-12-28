@@ -48,6 +48,9 @@ function armasDosTracos(ficha, jaTem) {
 
 /* ---- ataque: alcance, longa distância e o que se soma ---- */
 const usaArmaDeFogo = base => FOGO.includes(base);
+/* a arma inteira: as do livro, as que a pessoa criou com nome de arma de fogo e os tiros do Renegado (armasDosFas, 216) */
+const NOME_DE_ARMA_DE_FOGO = /pistola|mosquet|rifle|arcabuz|bacamarte|rev[óo]lver|carabina|escopeta|^tiro do (atirador|pistoleiro)/i;
+const ehArmaDeFogo = arma => !!arma && !arma.swk && (usaArmaDeFogo(armaBase(arma)) || NOME_DE_ARMA_DE_FOGO.test(arma.nome || ''));
 const ignoraLongoAlcance = (ficha, alcance) =>
   !!ficha && !ehCpr(ficha) && (comTraco('Olhos de Falcão')(ficha) || (usaArmaDeFogo(alcance.base) && comTraco('Maestria em Armas de Fogo')(ficha)));
 /* Membros Longos: +1,5 m corpo a corpo, no seu turno (alcanceDoGolpe, mod/ficha/221) */

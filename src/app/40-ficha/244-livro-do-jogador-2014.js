@@ -20,7 +20,7 @@ const pedraFirme = ficha => pedraDe(ficha) === 'con'; // proficiência em salvag
 const defesasDoJogador14 = ficha =>
   ELEMENTOS_DA_PEDRA.includes(pedraDe(ficha)) ? [{ k: 'livro.pedra', n: 'Pedra de Transmutação', tp: 'res', t: [pedraDe(ficha)] }] : [];
 /* Ataque Primitivo (Lua 6º): em forma de fera, os ataques contam como mágicos (act.bestatk, mod/ficha/900) */
-const feraMagica = ficha => !!ficha.forma && daBase('druida', 'lua', 6, NUNCA)(ficha);
+const feraMagica = ficha => !!ficha.forma && (daBase('druida', 'lua', 6, NUNCA)(ficha) || oficial('druida', 'ar_aranha', 6)(ficha));
 
 /* Matador de Inimigos (patrulheiro 20): + SAB no ataque que errou ou no dano, 1×/turno, contra um inimigo favorito */
 const mataFavoritos = ficha => ficha.sis === '2014' && nivelNaClasse(ficha, 'patrulheiro') >= 20;
