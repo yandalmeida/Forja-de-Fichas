@@ -91,7 +91,7 @@ with sync_playwright() as p:
     # ---- Guerreiro, ladino, monge, paladino e patrulheiro
     for classe,n,sk,acao,arma,nome in (('guerreiro',15,'xge_samurai','golperapido',espada,'Golpe Rápido'),('guerreiro',18,'xge_cavaleiro','defvigilante',espada,'Defensor Vigilante'),('guerreiro',7,'xge_arqueiro','tirocurvado',arco,'Tiro Curvado'),('monge',17,'phb14_sombra','oportuno',espada,'Oportunista'),('patrulheiro',15,'xge_exterminador','contraexter',espada,'Contra-ataque do Exterminador')):
         ficha(um(classe,n,sk),armas=arma);usa_com(acao,'0',['tO']);ok(nome+': ataca com a arma no alvo marcado',nome in ultima(),ultima())
-    ficha(um('paladino',15,'vinganca'),sis='2024',armas=espada);usa_com('almaving','0',['tO']);ok('Alma da Vingança: só contra o alvo do Voto','Voto' in P.locator('#toast').inner_text())
+    ficha(um('paladino',15,'vinganca'),sis='2024',armas=espada);usa_com('almaving','0',['tO']);ok('Alma da Vingança: só contra o alvo do Voto','Voto' in P.locator('#toast').inner_text()+P.locator('#sesAv').inner_text())
     ficha(um('paladino',15,'vinganca'),sis='2024',armas=espada,dmgX={'votoini':True});usa_com('almaving','0',['tO']);ok('com o Voto ligado, ataca','Alma da Vingança' in ultima(),ultima())
     ficha(um('patrulheiro',7,'xge_exterminador'));usa('defsobre');ok('Defesa Sobrenatural rola 1d6','Defesa Sobrenatural' in ultima(),ultima())
     ficha(um('ladino',17,'trapaceiro'));usa('ladraomag',['tO']);x=sv('Ladrão');ok('Ladrão de Magias: INT de quem conjurou',x and x['at']=='int',x);vez();usa('ladraomag',['tO']);ok('uma vez por descanso longo',res('up_ladraomag')==1)

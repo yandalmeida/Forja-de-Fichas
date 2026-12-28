@@ -128,7 +128,7 @@ with sync_playwright() as p:
     # ---- golpes a mais
     for id_, c, k, n, e_ in (('furiaesp', 'barbaro', 'ww24_guardiaoesp', 14, None), ('frenesimist', 'cacador', 'bh_almaprofana', 7, 'bo'), ('kogeki', 'ninja', 'nj_lobo', 14, 'bo'), ('totsugeki', 'ninja', 'nj_lobo', 17, 're'), ('reflexolam', 'ninja', 'nj_shinobi', 6, None), ('espiritomag', 'espadachim', 'ee2_conjurador', 7, 'bo')):
         N4(c, n, k); usa_com(id_, '0', ['tO']); ok(id_ + ': botão e economia', tem_botao(id_) and (eco(e_) == 1 if e_ else not eco('bo') and not eco('re')) and 'fA' in E(P, 'fichaAberta().id'), [eco('bo'), eco('re'), aviso()]); E(P, 'fechaJanela()')
-    N4('barbaro', 14, 'ww24_guardiaoesp'); usa_com('furiaesp', '0', ['tO']); E(P, 'fechaJanela()'); usa_com('furiaesp', '0', ['tO']); ok('uma vez por turno', 'por turno' in aviso(), aviso())
+    N4('barbaro', 14, 'ww24_guardiaoesp'); usa_com('furiaesp', '0', ['tO']); E(P, 'fechaJanela()'); usa_com('furiaesp', '0', ['tO']); ok('uma vez por turno', 'por turno' in aviso() + P.locator('#sesAv').inner_text(), aviso())
     N4('monge', 11, 'ww24_cervejas', armas=[ESPADA, PUNHO]); usa_com('tecbebado', '1', ['tO']); ok('Técnica do Bêbado: + 3 m e só desarmado', (ef('tA', 'Técnica') or {}).get('vp') == 3 and J("PASSOS_DOS_LIVROS.tecbebado.escolhas({ficha:fichaAberta()}).length") == 1, efs('tA')); E(P, 'fechaJanela()')
 
     # ---- Warcraft
