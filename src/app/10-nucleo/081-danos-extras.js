@@ -79,10 +79,11 @@ function danosDoPaladino({ ficha, v14, tem }, add) {
       id: 'smite',
       n: 'Destruição Divina',
       slot: true,
-      e: lv => (v14 ? Math.min(5, 1 + lv) : 1 + lv) + 'd8',
-      w: W => W.corpo,
-      q: 'gasta o espaço escolhido ao rolar o dano e desliga sozinha · radiante · corpo a corpo'
-    });
+      e: lv => (destruicaoIgual(ficha) ? Math.min(6, 2 + lv) : v14 ? Math.min(5, 1 + lv) : 1 + lv) + 'd8',
+      w: W => W.corpo || golpesDeLonge(ficha),
+      ...(destruicaoIgual(ficha) ? { tp: 'energia' } : {}),
+      q: 'gasta o espaço escolhido ao rolar o dano e desliga sozinha · ' + (destruicaoIgual(ficha) ? 'energia' : 'radiante') + ' · corpo a corpo'
+    }); // Equilíbrio e Pureza: 40-ficha/240
   const daLaminaDeEbano = subclasseDe(ficha, 'paladino') === 'ww24_ebano'; // troca por Golpes Rúnicos (40-ficha/211)
   if (n >= 11 && !daLaminaDeEbano)
     add({

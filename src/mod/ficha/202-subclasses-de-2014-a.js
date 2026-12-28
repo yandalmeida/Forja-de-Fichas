@@ -503,9 +503,10 @@ function aoConjurar14A(ficha, magia, circulo) {
   if (perto.length) avisaNaMesa('⚡ Coração da Tempestade: ' + dano + ' de ' + tipo + ' em ' + perto.map(t => esc(nomeVisto(t))).join(', ') + '.');
 }
 
-/* dano que chega num token (danoAplica, mod/mesa/130): Protetor Ancestral e Círculo da Mortalidade */
+/* dano que chega num token (danoAplica, mod/mesa/130): Protetor Ancestral, Círculo da Mortalidade e Combate Singular (240) */
 function ajustaDano14A(alvo, origem, valor, cura, de) {
-  return cura ? circuloDaMortalidade(alvo, origem, valor, de) : marcaIgneaReduz(alvo, origem, protetorAncestralReduz(alvo, origem, valor, cura)); // mod/ficha/222
+  if (cura) return circuloDaMortalidade(alvo, origem, valor, de);
+  return dueloReduz(alvo, origem, marcaIgneaReduz(alvo, origem, protetorAncestralReduz(alvo, origem, valor, cura))); // mod/ficha/222
 }
 
 /* descanso longo (act.longo, mod/ficha/900): a Bênção da Forja acaba */

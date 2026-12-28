@@ -419,6 +419,8 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
   poções e pedra filosofal (custos e dias), negociar com o corruptor sem nome, a asfixia da bomba fumegante, a segunda DES da bomba ácida, resistência só contra os nativos do plano (Viajante dos Planos).
 - ✅ **Monge (6)**, 27/12, em `40-ficha/239` e `mod/ficha/239` (`testes/novos_arquetipos_monge.py`). À mão: abrir mão dos ataques extras no Punho de Ferro, a desvantagem em Percepção do bêbado,
   a escalada do Macaco e do ninja no mapa, sair da fumaça, as magias dos dois domínios (Punho Sagrado) e o fim do mantra ao descansar.
+- ✅ **Paladino (6)**, 27/12, em `40-ficha/240` e `mod/ficha/240` (`testes/novos_arquetipos_paladino.py`), com as magias de juramento sempre preparadas. Cinco dos seis juramentos nem existiam no site. À mão: sair do
+  alcance do Sacrifício Glorioso, magias e ataques barrados da Proibição (calado e quieto), parar de verdade na Aura de Integridade, Teletransporte e Viagem Planar (sai um aviso), terreno difícil do Espírito Livre.
 
 **Novos Arquétipos (homebrew)**
 

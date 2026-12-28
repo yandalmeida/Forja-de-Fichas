@@ -14,6 +14,7 @@ async function efeitosNoTurnoSemZonas(ent, momento, volta) {
     if (ids.has(token.id)) {
       voltaDaUmbra(token, momento); // mod/ficha/237
       mutacaoRecupera(token, momento); // mod/ficha/235
+      giraOManto(token, momento); // mod/ficha/240
     }
     if (!efeitos.length) continue;
     if (ids.has(token.id)) auraDeFogoQueima(token, momento);
@@ -34,7 +35,7 @@ async function efeitosNoTurnoSemZonas(ent, momento, volta) {
         mud = true;
       }
       if (e.rest != null && e.rest <= 0) sai.push(e);
-      else if (meu && e.rep && (e.rep.q || 'fim') === momento) svL.push({ t: token, e });
+      else if (meu && e.rep && (e.rep.q || 'fim') === momento && podeRepetirAgora(token, e)) svL.push({ t: token, e });
       return e;
     });
     const fim = sai.map(e => e.n + ' acabou');

@@ -1082,7 +1082,7 @@ function danosExtrasHTML(ficha, contas) {
                   );
                 })
                 .join('') +
-              (escolhido
+              (escolhido && !destruicaoIgual(ficha) // Destruição Igualitária (40-ficha/240): sem dado a mais
                 ? ` ` +
                   `<button class="chip${ficha.dmgX.smiteMV ? ' on' : ''}" data-a="dxtog" data-v="smiteMV"` +
                   ` title="Morto-vivo ou corruptor: +1d8">vs. morto-vivo/corruptor +1d8</button>`

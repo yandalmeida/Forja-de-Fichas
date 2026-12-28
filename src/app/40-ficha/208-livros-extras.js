@@ -196,13 +196,6 @@ const ACOES_DOS_LIVROS = [
     recurso: 'Bastião Incansável'
   },
   {
-    id: 'pesadelo',
-    n: 'Usar',
-    dica: 'O alvo marcado faz SAB ou sofre 4d10 psíquico',
-    quando: f => ehDoLivro(f, 'paladino', 'na_danacao', 15),
-    recurso: 'Pesadelo Interior'
-  },
-  {
     id: 'ventocortante',
     n: 'Vento Cortante',
     dica: 'Ação: linha de 9 m, DES ou 2d10 cortante e cai; no 6º, 18 m e 5d10',

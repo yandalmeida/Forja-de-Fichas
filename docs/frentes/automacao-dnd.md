@@ -530,3 +530,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **E do monge:** `critMeu` (margem de crítico de um golpe só), `pocoDoSadhaka` (muda o máximo de pontos, 40-ficha/060), `mongeDeFerro` (CA e deslocamento de armadura),
   `tatuagemNaSalvaguarda`, `disputaEDerruba`, `golpeDesarmado`. `testes/modulos.js` acusa nome de módulo igual ao de um
   catálogo do window. As defesas de `defesasDosLivros` agora levam `nm` (só não mágico) e `sp` (só de magias).
+- **E do paladino (27/12)**, em `mod/ficha/240`: `auraDoJuramento(token, chave)` acha o paladino cuja aura alcança o token; `rep.longe` (só repete a salvaguarda longe da fonte); campos de efeito
+  `seCond` (vel0 só com a condição), `armaTp` (tipo do dano da arma) e `semMatar`; `emDuelo`/`dueloReduz` (metade do dano fora do duelo).

@@ -250,7 +250,7 @@ function deslocamentoDe(token) {
   let acelera = 1,
     freia = 1;
   for (const e of efeitosDoToken(token)) {
-    if (e.vel0) return { v: 0, mot: e.n };
+    if (e.vel0 && (!e.seCond || condicoesDe(token).includes(e.seCond))) return { v: 0, mot: e.n };
     if (+e.vel > 1) acelera = Math.max(acelera, +e.vel);
     else if (+e.vel > 0) freia = Math.min(freia, +e.vel);
     if (+e.vp) velocidade += +e.vp;

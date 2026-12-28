@@ -332,6 +332,7 @@ function danoNoToken(token, quanto, tipo, de, cura, uAtk, ataque) {
   if (!cura && hp0 > 0 && hp === 0 && fase < 0) soltaEngolidos(token, infoDoToken(token).nome + ' caiu');
   if (!cura) setTimeout(() => ofereceDivisao(token, hp0, hp, tipo), 0); // mod/mesa/167
   if (!cura) drenaVida(token, de, val); // mod/ficha/219
+  if (!cura) guardiaoSofre(token, val, tipo); // mod/ficha/240
   if (!cura && hp0 > 0 && hp === 0 && !token.membro)
     setTimeout(() => abateAvisa({ tok: token.id, x: token.x, y: token.y, tam: +token.tam || 1, u: uAtk || null, n: infoDoToken(token).nome }), 0);
   const texto = mostraMudancaDePv(token, val, cura);
@@ -515,6 +516,7 @@ const salvaguardasPedidas = () =>
 const respostasDaSalvaguarda = id => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'svr' && o.dados && o.dados.sv === id);
 /* tira da salvaguarda de uma magia quem está protegido por uma barreira (barreiraContraMagia) e avisa */
 function foraDasBarreiras(pedido, alvos) {
+  alvos = foraDaVontade(pedido, alvos); // Vontade Indomável (mod/ficha/240)
   const magia = MAGIAS_DND.porNome[String(pedido.nome || '').toLowerCase()];
   if (!magia) return alvos;
   const circulo = +pedido.nv || +magia.nv || 0;
@@ -622,6 +624,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
     if (info.f && personalidadeFeerica(info.f, dados.src)) vv('Personalidade Feérica'); // mod/ficha/234
     demonologiaNaSalvaguarda(token, dados, vantagem); // mod/ficha/238
     tatuagemNaSalvaguarda(info.f, dados, vantagem); // mod/ficha/239
+    juramentosNaSalvaguarda(token, dados, vantagem); // mod/ficha/240
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     // contra = texto sem acentos: condições, veneno ou magia

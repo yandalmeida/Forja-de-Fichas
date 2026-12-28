@@ -86,7 +86,7 @@ function reacaoEscolhe(tit, txt, opcoes, ficha, seg = 45) {
 }
 /* pode reagir: no combate ligado, se a reação do turno ainda não foi gasta */
 // Chocado (SW5e) e Toque Chocante (efeito sr): sem reações, nem o ataque de oportunidade
-const semReacoes = t => !!motivoDeNaoAgir(t) || condicoesDe(t).includes('chocado') || efeitosDoToken(t).some(e => e.sr);
+const semReacoes = t => !!motivoDeNaoAgir(t) || condicoesDe(t).includes('chocado') || efeitosDoToken(t).some(e => e.sr) || !!auraDoJuramento(t, 'danacao'); // mod/ficha/240
 const temReacaoLivre = t => !(economiaLigada(t) && economiaDe(t).re) && !semReacoes(t);
 const TEMPO_DO_PEDIDO = 25000;
 const REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null };

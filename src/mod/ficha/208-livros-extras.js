@@ -226,6 +226,7 @@ function depoisDoDanoDosLivros(pendente) {
   if (eu) acertoDosPatronos(pendente, ficha, eu); // 232
   if (eu && alvo && pendente.atq) montariaReage(eu, ficha, pendente); // Marca Maior do Trato (230)
   if (eu) acertoDosGuerreiros(pendente, ficha, eu); // 236
+  if (eu) laminaAmaldicoaQuemAcerta(pendente, eu); // 240
   if (
     !eu ||
     !alvo ||
@@ -257,6 +258,7 @@ function quedaDosLivros(ficha, contas) {
     quedaDosOficiais(ficha, contas) ||
     quedaDosArquetipos(ficha, contas) ||
     quedaDosPatronos(ficha) ||
+    quedaNaAura(ficha) || // 240
     enganaAMorte(ficha, contas); // 212, 213, 215, 230, 231 e 232
   if (sentinela) return sentinela;
   const paga = recurso => {
@@ -723,23 +725,6 @@ const PASSOS_DOS_LIVROS = {
         src: eu.id,
         ef: { ...porUmMinuto(eu), due: 1, rep: { at: 'sab', cd: cdDaClasse(contas, 'car') } }
       });
-    }
-  },
-  pesadelo: {
-    eco: 'ac',
-    mesa: true,
-    impede: () => (tokensMarcados().length === 1 ? '' : 'marque (🎯) um alvo.'),
-    faz({ eu, contas }) {
-      pedeSalvaguarda({
-        alvos: idsDos(tokensMarcados()),
-        at: 'sab',
-        cd: cdDaClasse(contas, 'car'),
-        nome: 'Pesadelo Interior',
-        dano: { expr: '4d10', tipo: 'psíquico', metade: false },
-        cond: [],
-        src: eu.id
-      });
-      avisaNaMesa('👻 Pesadelo Interior: se falhar, o alvo também passa a ter medo de um aliado dele, à sua escolha.');
     }
   },
   elemento: {

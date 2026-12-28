@@ -27,6 +27,7 @@ BASE = '''window.__M=o=>{exemplo();const f=clone(Object.values(fichas)[0]);
 # textos do catálogo que falam de voo, natação, escalada ou visão no escuro e não são permanentes: têm botão, pedem ação ou são de
 # uma criatura companheira. Conteúdo novo que caia aqui precisa de botão próprio, ou de um texto que a ficha leia.
 COM_BOTAO_OU_DE_CRIATURA = {
+    'Ascensão Divina',  # voo dos Golpes Longínquos (testes/novos_arquetipos_paladino)
     'Ritual de Misticismo', 'Trilha Primordial',
     'Armadura Aperfeiçoada', 'Marca Maior da Tempestade',  # botão Voar do Infiltrador; Lufada de Vento pela marca (testes/artifice_2024 e marcas_do_dragao)
     'Forma Selvagem', 'Guia da Lâmina', 'Aspecto do Selvagem', 'Poder do Selvagem', 'Fúria dos Deuses', 'Sintonia Totêmica', 'Performance Animadora',

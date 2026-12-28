@@ -36,7 +36,7 @@ function defesasDoToken(token) {
     defesas.push({ tp: 'res', t: TIPOS_DE_DANO, n: 'Petrificado', on: true });
     if (regraDe(token) === '2014') defesas.push({ tp: 'imu', t: ['veneno'], n: 'Petrificado', on: true });
   }
-  return defesas;
+  return auraDeEquidadeTira(token, defesas); // mod/ficha/240
 }
 /* dano depois das defesas: {v, txt, m}. Cada tipo é calculado em separado; resistência e vulnerabilidade não acumulam com elas mesmas */
 function danoDepoisDasDefesas(L, tipo, dano) {

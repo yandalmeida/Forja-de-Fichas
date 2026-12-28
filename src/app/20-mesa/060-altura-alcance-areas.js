@@ -43,6 +43,8 @@ function vantagemNoTeste(token, tipo, at) {
     if (!r14) conta.pen -= 2 * x;
     else if (tipo === 'sv' ? x >= 3 : x >= 1) conta.d.push('Exausto ' + x);
   }
+  if (at === 'car' && (tipo === 'sv' || tipo === 'chk') && window.auraDoJuramento && window.auraDoJuramento(token, 'ordenacao'))
+    conta.d.push('Aura de Autoridade');
   if (tipo === 'sv') {
     if (at === 'for' || at === 'des') {
       const k = ['atordoado', 'paralisado', 'petrificado', 'inconsciente'].find(k => condicoes.includes(k));

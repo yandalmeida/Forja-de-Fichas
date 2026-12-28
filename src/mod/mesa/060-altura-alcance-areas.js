@@ -515,6 +515,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemPorTracos(atacante, alvo, pt, conta);
   vantagemDoAtacante(atacante, alvo, conta, !!alc && !!alc.mag);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
+  if (emDuelo(atacante, alvo)) conta.v.push('Combate Singular'); // mod/ficha/240
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
   if (pontariaAgucada(atacante, alc)) conta.v.push('Pontaria Aguçada'); // 40-ficha/236
   if (taticasDeMatilha(atacante, alvo)) conta.v.push('Táticas de Matilha'); // mod/ficha/208
@@ -604,6 +605,7 @@ function efeitoDetalhe(efeito) {
     );
   if (efeito.dsrc) partes.push('desvantagem para atacar ' + (efeito.src ? nomeVisto(MAPA.toks.get(efeito.src)) : 'quem amaldiçoou'));
   if (efeito.ic) partes.push('imune a ' + [].concat(efeito.ic).map(nomeDaCondicao).join(' e '));
+  if (efeito.armaTp) partes.push('armas causam dano de ' + efeito.armaTp);
   if (efeito.adist) partes.push('desvantagem em ataques com arma à distância contra ele');
   if (efeito.nt) partes.push(efeito.nt);
   return partes.join(' · ');
@@ -681,6 +683,9 @@ function efeitoMonta(token, conds, de, molde) {
     'loc', // quem pôs o efeito sabe onde o token está
     'dcs', // tira isto dos ataques de quem pôs o efeito (Defesa contra Ataques Múltiplos, SW5e)
     'crt', // crítico a partir deste número contra o token (40-ficha/221)
+    'seCond', // vel0 só enquanto o token tiver esta condição: Medo Paralisante (mod/ficha/240)
+    'armaTp', // tipo do dano das armas dele: Golpes Longínquos, Ataque Misericordioso (40-ficha/240)
+    'semMatar', // o dano das armas dele não mata
     'semres',
     'eng', // engolido (mod/mesa/162)
     'fch', // ferida que uma cura fecha (mod/mesa/160)
@@ -732,6 +737,7 @@ function efeitoDanoMuda(pendente) {
     partes().push([extraDeTodos.hxq, primeira[1]]);
     nome.push(extraDeTodos.n + ' +' + extraDeTodos.hxq);
   }
+  armaDosJuramentos(pendente, token, partes); // mod/ficha/240
   if (nome.length) pendente.label += ' · ' + nome.join(' · ');
 }
 /* efeitos que valem só na próxima salvaguarda (uds) saem depois que ela é rolada */
@@ -794,7 +800,7 @@ const imuneCondicao = (token, k) => {
     !!auraImune(token, k) ||
     !!(f && condicaoImunidadeFicha(f)[k]) ||
     efeitosDoToken(token).some(e => [].concat(e.ic || []).includes(k)) ||
-    !!(m && m.imuC && tiraAcentos(m.imuC).includes(tiraAcentos(nomeDaCondicao(k)).slice(0, -1)))
+    !!(m && m.imuC && !(k === 'amedrontado' && auraDeDanacaoVence(token)) && tiraAcentos(m.imuC).includes(tiraAcentos(nomeDaCondicao(k)).slice(0, -1)))
   );
 };
 /* aplica num token que eu controlo */
