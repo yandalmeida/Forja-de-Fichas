@@ -97,7 +97,8 @@ ACOES_DOS_LIVROS.push(
     id: 'mantomajest',
     n: 'Usar',
     dica: 'Ação bônus, 1 minuto, com concentração: Comando sem espaço agora e, depois, com a ação bônus de cada turno',
-    quando: daBase('bardo', 'glamour', NUNCA, 6),
+    // só o do Livro do Jogador: o do Xanathar tem o seu Manto da Majestade (40-ficha/221)
+    quando: ficha => chaveComLivro(ficha, 'bardo') === 'glamour' && nivelNaClasse(ficha, 'bardo') >= 6 && ficha.sis !== '2014',
     recurso: 'Manto de Majestade'
   },
   {
