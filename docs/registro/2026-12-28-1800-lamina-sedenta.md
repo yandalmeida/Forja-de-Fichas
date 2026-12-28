@@ -1,0 +1,1 @@
+Lâmina Sedenta e Lâmina Devoradora: os ataques a mais só saem com a arma do pacto escolhida (`soDoPacto` em `ataquesPorAcao`, `ataqueSoDoPacto` em mod/ficha/255). Teste em `testes/bruxo_e_patrulheiro.py`.

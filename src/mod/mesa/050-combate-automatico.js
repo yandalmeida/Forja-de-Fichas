@@ -19,6 +19,7 @@ function contaAtaque(n, t, nivel) {
   if (q && (m = t.match(/\((três|quatro|cinco|seis) no (\d+)º\)/i)) && nivel >= +m[2]) q = Math.max(q, NUMERO_POR_EXTENSO[m[1].toLowerCase()]);
   return q;
 }
+const SO_COM_ARMA_DO_PACTO = /^Lâmina (Sedenta|Devoradora)$/;
 const ataquesEmCache = {};
 function ataquesPorAcao(ficha) {
   const chave =
@@ -39,8 +40,10 @@ function ataquesPorAcao(ficha) {
     lista = [],
     bo = [];
   let quantos = 1,
+    semPacto = 1, // sem Lâmina Sedenta e Lâmina Devoradora, que só valem com a arma do pacto
     de = '',
-    mais = 0;
+    mais = 0,
+    doTalho = 0;
   (ficha.classes || []).forEach(classe => {
     const l = Math.min(30, +classe.n || 0);
     for (let i = 1; i <= l; i++) {
@@ -64,6 +67,7 @@ function ataquesPorAcao(ficha) {
   });
   lista.forEach(([ataque, t, l]) => {
     const q = contaAtaque(ataque, t, l);
+    if (!SO_COM_ARMA_DO_PACTO.test(ataque)) semPacto = Math.max(semPacto, q);
     if (q > quantos) {
       quantos = q;
       de = ataque;
@@ -79,6 +83,7 @@ function ataquesPorAcao(ficha) {
   });
   if (ataquesDoGrito(ficha) > quantos) {
     quantos = ataquesDoGrito(ficha); // mod/ficha/241
+    semPacto = quantos;
     de = 'Grito Primitivo';
   }
   quantos += mais;
@@ -93,6 +98,7 @@ function ataquesPorAcao(ficha) {
     } catch (e) {}
     if (ta) {
       quantos++;
+      doTalho = 1;
       de = [de, 'Talho'].filter(Boolean).join(' + ');
     } else bo.unshift({ n: 'Segunda arma leve', q: 1 });
   }
@@ -109,11 +115,13 @@ function ataquesPorAcao(ficha) {
     quantos = Math.min(20, +ficha.nAtk);
     de = 'ajustado na ficha';
   }
-  const v = { n: quantos, de, bo: bo.slice(0, 5) };
+  // o que passou de uma arma qualquer é só da arma do pacto; quantidade ajustada à mão vale para todas
+  const soDoPacto = +ficha.nAtk > 0 ? 0 : Math.max(0, quantos - (doTalho + mais) - semPacto);
+  const v = { n: quantos, de, soDoPacto, bo: bo.slice(0, 5) };
   ataquesEmCache[ficha.id] = { k: chave, v };
   return v;
 }
-const quantosAtaques = f => ataquesPorAcao(f).n;
+const quantosAtaques = (ficha, arma) => ataquesPorAcao(ficha).n - (arma && foraDoPacto(ficha, arma) ? ataquesPorAcao(ficha).soDoPacto : 0);
 /* monstros: soma o que está em Ataques Múltiplos */
 function ataquesDoMonstro(m) {
   const multi = a => /ataques? m[uú]ltiplos|multiataque/i.test(a.n || '');

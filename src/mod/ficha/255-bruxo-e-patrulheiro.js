@@ -10,6 +10,17 @@ function alcanceDaRajada(ficha, magia, alcance) {
   return metros === normal ? alcance : { ...alcance, r: [metros, metros] };
 }
 
+/* ---- Lâmina Sedenta e Lâmina Devoradora: os ataques a mais são só com a arma do pacto (ataquesPorAcao, mod/mesa/050) ---- */
+const foraDoPacto = (ficha, arma) => !!ficha.armaPacto && temPactoDaLamina(ficha) && !ehArmaDoPacto(ficha, arma);
+function ataqueSoDoPacto(ficha, arma) {
+  const token = tokenDaFichaAberta();
+  if (!token || !foraDoPacto(ficha, arma) || !economiaLigada(token) || !ehAVezDoToken(token) || !limiteDeAcoesLigado()) return false;
+  const { atq: restam, bo: usouBonus } = economiaDe(token);
+  if (!(+restam > 0) || usouBonus || +restam > ataquesPorAcao(ficha).soDoPacto) return false;
+  avisaNaMesa('⏳ O outro ataque da ação é da Lâmina Sedenta: só com ' + esc(ficha.armaPacto) + '.');
+  return true;
+}
+
 /* ---- Garra de Hadar (puxa 3 m) e Lança da Letargia (−3 m): 1×/turno, num raio que acerte (extra.noAcerto, 10-nucleo/092) ---- */
 function raioQueAcerta(ficha, magia, eu) {
   if (!SESSAO || !eu || ficha.sis !== '2014' || !ehRajadaMistica(magia)) return null;

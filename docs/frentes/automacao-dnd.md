@@ -576,7 +576,7 @@ Só texto: trocar a base das adagas, tipo do dano da Runa, 1 que vale 2 na armad
 
 **Luta de teste com bruxo e patrulheiro (28/12)**, em 40-ficha/255 e mod/ficha/255: invocações, arma do pacto (`armaPacto`, `tipoPacto`), malefícios, táticas do Caçador das duas edições
 (`temTatica`, `usaTatica`; em 2014 dividem o código com o SW5e) e magias do patrulheiro. Efeitos novos: `skm:{furt:10}` (bônus numa perícia só) e `desvDe` (desvantagem só para quem pôs).
-Enquanto a pessoa não escolhe a arma do pacto, os danos do bruxo valem em qualquer arma, como antes. Falta: Lâmina Sedenta não confere se o golpe é com a arma do pacto.
+Enquanto a pessoa não escolhe a arma do pacto, os danos do bruxo valem em qualquer arma, como antes.
 
 - Feitiçaria Inata (28/12): o +1 na CD entra também no cartão do conjurador (`conjuradoresNaConta`, campo `inata`, base 10-nucleo/055), e o botão
   "Ataque mágico" rola com vantagem (`data-adv`). `cdDeMagiaDa` (características da classe) e o PDF exportado ficam sem o +1, porque a regra vale só

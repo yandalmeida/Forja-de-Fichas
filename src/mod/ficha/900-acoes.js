@@ -226,10 +226,11 @@ Object.assign(act, {
     if (!podeAgir(() => act.atk(botao))) return;
     if (!confirmaAtaque(alcanceDoGolpe(ficha, arma), tokenDaFichaAberta(), () => act.atk(botao))) return;
     if (!recargaPode(ficha, arma, () => act.atk(botao))) return;
+    if (ataqueSoDoPacto(ficha, arma)) return; // Lâmina Sedenta (255)
     pedeAcao(
       'atk',
       g_ => {
-        gastaAcao(g_);
+        gastaAcao(g_ && { ...g_, arma });
         marcaRecarga(g_, ficha, arma);
         if (!criaFlecha) municaoGasta(ficha, arma, swMunicaoDoAtaque(ficha, arma));
         arremessaArma(ficha, arma);

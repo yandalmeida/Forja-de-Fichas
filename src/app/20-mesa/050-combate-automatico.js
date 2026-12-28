@@ -69,7 +69,10 @@ function gastaAcao(gasto, token) {
   }
   if (gasto.tp === 'atk') {
     const i = infoDoToken(token);
-    gravaEconomia(token, { ac: (+economia.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? quantosAtaques(i.f) : i.mon ? ataquesDoMonstro(i.mon).n : 100) - 1 });
+    gravaEconomia(token, {
+      ac: (+economia.ac || 0) + 1,
+      atq: (i.f && !ehCpr(i.f) ? quantosAtaques(i.f, gasto.arma) : i.mon ? ataquesDoMonstro(i.mon).n : 100) - 1
+    });
     return;
   }
   if (gasto.tp === 'ac') gravaEconomia(token, { ac: (+economia.ac || 0) + 1 });

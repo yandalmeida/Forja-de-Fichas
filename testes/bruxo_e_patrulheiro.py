@@ -94,6 +94,9 @@ with sync_playwright() as p:
     J(P,"(fichas.fA.armaPacto='Espada longa',fichas.fA.dmgX={bebvida:1,athame:1},salvaFicha(fichas.fA),1)");W(400)
     ok('Bebedor de Vida e Athame: necrotico, so na arma do pacto',ex(1)==[['4','necrótico'],['1d4','necrótico']] and ex(0)==[],(ex(1),ex(0)));ok('Lamina Sedenta: 2 ataques',n_()==2,n_())
     nova('bruxo',12,'2024',inv=['pactolam24','lamsed24','lamdevor24']);ok('Lamina Devoradora: 3 ataques',n_()==3,n_())
+    J(P,"(fichas.fA.armaPacto='Espada longa',salvaFicha(fichas.fA),1)");W(400);q_=lambda:J(P,"economiaDe(MAPA.toks.get('tA')).atq");at=lambda i:(marca('tO'),A_(P,'atk',v=str(i)),W(1300),E(P,"fechaJanela()"))
+    eco();at(0);ok('  comecando pelo arco, a acao da 1 ataque',q_()==0,q_());eco();at(1);ok('  com a arma do pacto, 3',q_()==2,q_());at(0);ok('  o ataque extra nao sai com o arco',q_()==2 and 'só com Espada longa' in aviso(),(q_(),aviso()));at(1);ok('  e sai com a arma do pacto',q_()==1,q_())
+    J(P,"(delete fichas.fA.armaPacto,salvaFicha(fichas.fA),1)");W(400);eco();at(0);ok('  sem escolher a arma do pacto, vale como antes',q_()==2,q_());eco()
     # ---- Maleficios
     nova('bruxo',7,'2014',inv=['enlouq','implacavel']);marca('tO');A_(P,'livroacao',v='enlouquece');W(600);ok('Maleficio Enlouquecedor pede alvo da Bruxaria',hpm()==200,aviso())
     lança(1,'pact',1);E(P,"fechaJanela()");eco();A_(P,'livroacao',v='enlouquece')
