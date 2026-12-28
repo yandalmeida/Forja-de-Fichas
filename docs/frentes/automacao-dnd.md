@@ -536,3 +536,6 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   (qualquer besta do SRD com a proficiência somada), `ataqueDoPatrulheiro` (depois de cada ataque, com acertos) e `it.pas` (Percepção passiva vinda de `fontesFx`).
 - **Traços de espécie (27/12)**, em `40-ficha/242`: `comTraco(nome)(ficha)`, `usosDoTraco(ficha, nome)`, `resgatesDosTracos` (salvaguardas que falharam, sem reação), `caosNoErro`, `saiSemRevide`, `dmgX.testeArmado` (vantagem num teste só) e
   a marca de turno `acertoudeperto` (botões que pedem um acerto corpo a corpo antes).
+- **Livro do Jogador 2024 (28/12)**, em `40-ficha/243` e `mod/ficha/243`: `tempoDaSubclasse` (magia que passa a ser ação bônus), `alcanceDaIlusao`, `maestriaTrocada`, `contaAsDefesas(titulo, alvo)` (mostra imunidades,
+  resistências e vulnerabilidades), `devolveOPensamento`, `defesaDesligada` (defesa do texto que só vale com algo ligado), `guerreiroHeroico` (começo do turno no aparelho do dono), `segundosTurnos` (linha da iniciativa com
+  `dados.seg` e id terminado em `-seg`, só na primeira rodada) e o recado `inimais` (o mestre soma na iniciativa dos outros).

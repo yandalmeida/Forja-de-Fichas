@@ -748,7 +748,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
       })
   },
   /* Monge */
-  extraiasp: { mesa: true, impede: umMarcado(9), faz: revelaDefesas },
+  extraiasp: { mesa: true, impede: umMarcado(9), faz: ({ eu }) => contaAsDefesas('Extrair Aspectos', umInimigoPerto(eu, 9)) },
   extorque: passoNumAlvo('', 1.5, 'sab', ({ eu }) => ({
     at: 'car',
     nome: 'Extorquir a Verdade',

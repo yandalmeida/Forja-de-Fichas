@@ -532,7 +532,7 @@ function poeOpcaoGratis(i, ficha, contas, magia, nv, op) {
 function pedeAcaoParaConjurar(i, ficha, magia, nv, magiaDoLivro) {
   const token = tokenDaFichaAberta(),
     lig = economiaLigada(token),
-    tipo = tipoDeAcaoDaMagia(magiaDoLivro),
+    tipo = tempoDaSubclasse(ficha, magiaDoLivro, tipoDeAcaoDaMagia(magiaDoLivro)), // mod/ficha/243
     of = (magiaDoLivro && (magiaDoLivro.kind === 'ATQ' || ATRIBUTO_DA_SIGLA[magiaDoLivro.kind])) || (!magiaDoLivro && magia.dano);
   if (!(lig && tipo === 're' && !ehMinhaVez() && iniciativaLigada()) && (of || (lig && tipo)) && !podeAgir(() => menuDeConjurar(i))) return;
   if (
@@ -549,7 +549,7 @@ function pedeAcaoParaConjurar(i, ficha, magia, nv, magiaDoLivro) {
         !areaDaMagia(ficha, magiaDoLivro, magia) &&
         !zonaDe(magiaDoLivro, magia))) &&
     !confirmaAtaque(
-      magiaDoLivro.kind === 'ATQ' || MAPA.alvos.size ? alcancePelaMarca(ficha, magia, alcanceMagia(magiaDoLivro)) : null,
+      magiaDoLivro.kind === 'ATQ' || MAPA.alvos.size ? alcanceDaIlusao(ficha, magiaDoLivro, alcancePelaMarca(ficha, magia, alcanceMagia(magiaDoLivro))) : null,
       token,
       () => menuDeConjurar(i),
       {

@@ -319,6 +319,8 @@ const SINAIS_DA_MESA = {
   },
   /* alguém caiu */
   abate: p => abateRecebe(p),
+  /* Passos em Conjunto (mod/ficha/243) */
+  inimais: p => somaNaIniciativa(p),
   /* PV mudado por outra pessoa */
   pvf: p => {
     const membro = p && membrosDaMesa.find(x => x.user_id === p.u);

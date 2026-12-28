@@ -63,6 +63,7 @@ const EFEITO_MAGIA = {
   santuário: { cond: [], quando: 'sempre', eu: 1, san: 1, atk: 2 },
   'duelo compelido': { cond: [], due: 1 },
   comando: { cond: [], dur: ATE_O_TURNO_DO_ALVO },
+  bruxaria: { cond: [], quando: 'sempre' }, // o atributo vem de MAGIAS_COM_ESCOLHA (tkn)
   'olhar penetrante': { cond: [] },
   'rogar maldição': { cond: [] },
   'aumentar/reduzir': { cond: [] },
@@ -247,6 +248,17 @@ const MAGIAS_COM_ESCOLHA = {
       'Carisma (da Águia)': { quando: 'sempre', eu: 1, tk: 'car' }
     }
   },
+  bruxaria: {
+    q: 'Desvantagem nos testes de qual atributo?',
+    op: {
+      Força: { tkn: 'for' },
+      Destreza: { tkn: 'des' },
+      Constituição: { tkn: 'con' },
+      Inteligência: { tkn: 'int' },
+      Sabedoria: { tkn: 'sab' },
+      Carisma: { tkn: 'car' }
+    }
+  },
   comando: {
     q: 'Qual é a ordem?',
     op: {
@@ -298,7 +310,8 @@ function efeitoMagia(ficha, magiaDoLivro, magia) {
     p1 = p0 && o_ ? { ...p0, ...o_ } : p0,
     p = p1 && ficha.sis === '2014' && p1.v14 ? { ...p1, ...p1.v14 } : p1;
   if (!p || (p.v24 && ficha.sis === '2014') || (magia.def && !magiaDoLivro.n)) return magiaDoLivro && magiaDoLivro.ef;
-  return { ...((magiaDoLivro && magiaDoLivro.ef) || {}), ...p, quando: p.quando || 'falha' };
+  const efeito = maldicaoMistica(ficha, String((magiaDoLivro && magiaDoLivro.n) || magia.nome || '').toLowerCase(), p); // mod/ficha/243
+  return { ...((magiaDoLivro && magiaDoLivro.ef) || {}), ...efeito, quando: p.quando || 'falha' };
 }
 function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
   if (!ef || !regraLigada('efx')) return null;
@@ -332,6 +345,7 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'tp',
     'tps',
     'tk',
+    'tkn',
     'tn',
     'dm',
     'hx',

@@ -891,6 +891,7 @@ function defesaPaciente(ficha, token) {
   const v14 = ficha.sis === '2014';
   gastaPontoDoMonge(ficha, token, () => {
     gravaEconomia(token, { esq: 1, ...(v14 ? {} : { des: 1 }) });
+    focoElevado(ficha, token, 'paci'); // mod/ficha/243
     avisaNaMesa('🛡 Defesa Paciente: ' + infoDoToken(token).nome + ' está esquivando' + (v14 ? '' : ' e desengajado') + '.');
   });
 }
@@ -899,6 +900,7 @@ function passoDoVento(ficha, token) {
   gastaPontoDoMonge(ficha, token, () => {
     gravaEconomia(token, { dx: disparadas + 1, des: 1 });
     reacoesAoDesengajar(token);
+    focoElevado(ficha, token, 'vento'); // mod/ficha/243
     avisaNaMesa('💨 Passo do Vento: ' + infoDoToken(token).nome + ' em disparada e desengajado.');
   });
 }

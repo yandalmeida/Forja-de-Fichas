@@ -39,7 +39,9 @@ function idDoTurnoAtual(t) {
   const iniciativa = objetoDaIniciativa(),
     e = entradaDoToken(t);
   if (!iniciativa || !iniciativa.dados || !iniciativa.dados.on || !e || MAPA.v2 === false) return null;
-  return (iniciativa.dados.cid || 'x') + '|' + (+(iniciativa.dados.tt || {})[e.id] || 0);
+  const turnos = iniciativa.dados.tt || {};
+  // o segundo turno dos Reflexos de Ladrão (linha com o fim -seg) também renova as ações
+  return (iniciativa.dados.cid || 'x') + '|' + (+turnos[e.id] || 0) + (turnos[e.id + '-seg'] ? '+' : '');
 }
 function economiaDe(t) {
   const k = idDoTurnoAtual(t),

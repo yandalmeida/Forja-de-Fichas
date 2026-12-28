@@ -64,35 +64,9 @@ Classes de fãs e de prestígio:
 
 ### Livros oficiais: 216 características em 206 subclasses
 
-**Livro do Jogador 2024**
-
-- Bardo, Colégio da Dança: Passos em Conjunto (6º)
-- Bardo, Colégio do Glamour: Manto de Majestade (6º)
-- Bardo, Colégio do Conhecimento: Perícia Inigualável (14º)
-- Bruxo, Patrono Arquifada: Defesas Sedutoras (10º)
-- Bruxo, Patrono Corruptor: Resiliência Infernal (10º)
-- Bruxo, Patrono Grande Antigo: Mente Desperta (3º), Maldição Mística (10º), Escudo de Pensamentos (10º)
-- Druida, Círculo da Lua: Formas do Círculo Aprimoradas (6º)
-- Druida, Círculo das Estrelas: Mapa Estelar (3º)
-- Feiticeiro, Feitiçaria Aberrante: Fala Telepática (3º)
-- Feiticeiro, Feitiçaria Mecânica: Cavalgada Mecânica (18º)
-- Guerreiro, Mestre de Batalha: Conheça seu Inimigo (7º)
-- Guerreiro, Campeão: Guerreiro Heroico (10º)
-- Guerreiro, Cavaleiro Arcano: Vínculo de Guerra (3º)
-- Guerreiro, Guerreiro Psiônico: Mestre Telecinético (18º)
-- Ladino, Trapaceiro Arcano: Prestidigitação da Mão Mágica (3º), Emboscada Mágica (9º)
-- Ladino, Assassino: Envenenar Armas (13º)
-- Ladino, Ladrão: Mãos Rápidas (3º), Furtividade Suprema (9º), Reflexos de Ladrão (17º)
-- Mago, Abjurador: Quebra-Feitiços (10º)
-- Mago, Adivinho: Adivinhação Especializada (6º), O Terceiro Olho (10º)
-- Mago, Ilusionista: Ilusões Aprimoradas (3º), Criaturas Fantasmagóricas (6º)
-- Monge, Guerreiro dos Elementos: Sintonia Elemental (3º), Passada dos Elementos (11º), Epítome Elemental (17º)
-- Paladino, Juramento de Devoção: Destruição Protetora (15º)
-- Paladino, Juramento dos Anciões: Aura de Proteção Natural (7º)
-- Patrulheiro, Mestre das Feras: Treinamento Excepcional (7º)
-- Patrulheiro, Andarilho Feérico: Reforços Feéricos (11º)
-- Patrulheiro, Vigia Sombrio: Visão Umbral (3º)
-- Patrulheiro, Caçador: Saber do Caçador (3º)
+**Livro do Jogador 2024** ✅ (28/12), em `40-ficha/243` e `mod/ficha/243`, com as classes de 2024 que faltavam (Mestre Tático, Foco Elevado, Conhecimento Primitivo,
+Conjuração Potente aprimorada). Ficam por conta de quem joga: devolver a Inspiração de Bardo se a Perícia Inigualável falhar num teste, conferir se está mesmo no
+escuro (Visão Umbral), devolver o espaço quando Contramágica ou Dissipar Magia não impedir a magia (Quebra-Feitiços) e o minuto da fada sem concentração.
 
 **Livro do Jogador 2014**
 
@@ -379,14 +353,12 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
 - ✅ **Patrulheiro (6)**, 27/12, em `40-ficha/241` e `mod/ficha/241` (`testes/novos_arquetipos_patrulheiro.py`). Os seis arquétipos não existiam no site; com eles, o livro está completo. À mão: a trilha e o sinal da Tática
   de Batedor, quem procura o arqueiro escondido (desvantagem), magias em si que valem também para a besta, as perícias e salvaguardas dela com a sua proficiência, o idioma do Flagelo.
 
-**Novos Arquétipos (homebrew)**
-
 
 ## Ordem de ataque sugerida
 
 1. ~~Seção 1~~ ✅
 2. Antecedentes (falta o equipamento dos de 2014).
 3. ~~Raças~~ ✅
-4. Subclasses do Livro do Jogador, 2024 e 2014.
+4. Subclasses do Livro do Jogador: ~~2024~~ ✅ e 2014.
 5. Tasha e Xanathar; depois os outros oficiais.
-6. Classes e subclasses de fãs; Novos Arquétipos (em andamento).
+6. Classes e subclasses de fãs (~~Novos Arquétipos~~ ✅).

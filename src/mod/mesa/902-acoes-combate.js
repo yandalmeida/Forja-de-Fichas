@@ -144,6 +144,7 @@ Object.assign(act, {
     }).then(ok => {
       if (ok) {
         resumoGarante();
+        segundosTurnos(entradas).forEach(entrada => gravaObjeto(entrada)); // Reflexos de Ladrão (mod/ficha/243)
         monstroInicio(entradas[0]);
         efeitosNoTurno(entradas[0], 'ini', false);
       }

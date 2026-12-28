@@ -57,6 +57,7 @@ function estornaMagia({ modo, lv: nivel, magia, token, economiaDeAntes }) {
 /* a ação escolhida antes (COMBATE.mag) sai da economia do turno */
 function gastaAcaoDaMagia({ modo, nv, token, acao, economiaDeAntes }) {
   if (!token) return;
+  armaEmboscadaMagica(token); // mod/ficha/243
   efeitosDeQuemAtacou(token, [], true);
   if (!acao) return;
   gastaAcao(acao, token);

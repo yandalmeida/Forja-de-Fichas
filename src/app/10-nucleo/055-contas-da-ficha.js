@@ -202,7 +202,7 @@ function salvaguardasNaConta(conta, svP) {
   if (nivel('monge') >= 14 && !sem('monge', /^(sobrevivente disciplinado|alma de diamante)/i)) ATRIBUTOS.forEach(a => (svP[a] = 1));
   const aura = nivel('paladino') >= 6 && !sem('paladino', /^aura de proteção/i) ? Math.max(1, m.car) : 0;
   const sv = {};
-  ATRIBUTOS.forEach(a => (sv[a] = m[a] + (svP[a] ? pb : 0) + aura + it.sv));
+  ATRIBUTOS.forEach(a => (sv[a] = m[a] + (svP[a] ? pb : 0) + aura + it.sv + (a === 'con' ? formaFirme(conta.ficha, m) : 0))); // formaFirme: 40-ficha/243
   // Maestria de Escudo (SW5e): o bônus do escudo entra nas salvaguardas de DES
   const { ficha } = conta;
   const escudo = ficha.escudo && ehSw(ficha) && (ficha.defesa || []).find(x => x.id === ficha.defEsc);
@@ -227,7 +227,8 @@ function periciasNaConta(conta, jack) {
   const daSubclasse = k => typeof periciaDoArquetipo === 'function' && periciaDoArquetipo(ficha, k); // 40-ficha/230
   const sk = {};
   PERICIAS.forEach(([k, , atributoPadrao]) => {
-    const atributo = (ficha.skA || {})[k] || (ehSw(ficha) && SW_PERICIAS[k] ? SW_PERICIAS[k][1] : atributoPadrao);
+    const comum = (ficha.skA || {})[k] || (ehSw(ficha) && SW_PERICIAS[k] ? SW_PERICIAS[k][1] : atributoPadrao);
+    const atributo = usaForcaNaFuria(ficha, k, modificadores, comum) ? 'for' : comum; // Conhecimento Primitivo (40-ficha/243)
     const treino = Math.max(ficha.skills[k] || 0, ft.todas || dasInvocacoes.has(k) || daEspecie.has(k) || daSubclasse(k) ? 1 : 0);
     sk[k] = modificadores[atributo] + (treino ? treino * pb : jack) + it.chk + (it.sk[k] || 0) + (atributo === 'car' ? glamour : 0);
     const extra = (ficha.skX || {})[k];

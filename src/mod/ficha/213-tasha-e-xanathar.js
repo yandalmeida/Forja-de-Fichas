@@ -110,13 +110,7 @@ function despertaForma({ eu }) {
 
 /* ---- Patrulheiro Exterminador ---- */
 function revelaDefesas({ eu }) {
-  const alvo = umInimigoPerto(eu, 18);
-  const defesas = defesasDoToken(alvo) || {};
-  const textos = ['imu', 'res', 'vul'].map(tipo => {
-    const lista = [].concat(defesas[tipo] || []).flatMap(d => (typeof d === 'string' ? tiposDe(d) : d.t || []));
-    return NOME_DA_DEFESA[tipo] + ': ' + ([...new Set(lista)].join(', ') || 'nenhuma');
-  });
-  mostraAviso('Sentido do Caçador · ' + nomeVisto(alvo) + ' · ' + textos.join(' · '));
+  contaAsDefesas('Sentido do Caçador', umInimigoPerto(eu, 18)); // mod/ficha/243
 }
 
 /* ---- quem acerta o paladino sofre de volta, sem gastar reação (danoNosPv, mod/mesa/131) ----

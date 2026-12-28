@@ -490,6 +490,7 @@ Object.assign(act, {
       descansoDeSuplementos(ficha); // 40-ficha/213
       descansoDosOficiais(ficha); // 40-ficha/215
       descansoDoPrestigio(ficha); // mod/ficha/217
+      descansoDoJogador(ficha); // mod/ficha/243
       {
         const r = { ...(ficha.rx || {}) };
         ['implac', 'golpe', 'fanat'].forEach(k => delete r[k]);
@@ -522,6 +523,7 @@ Object.assign(act, {
       descansoDosOficiais(ficha); // 40-ficha/215
       descansoDoPrestigio(ficha); // mod/ficha/217
       descansoDosTracos(ficha); // mod/ficha/242
+      descansoDoJogador(ficha); // mod/ficha/243
       limpaMagiasDePergaminho(ficha); // mod/ficha/220
       pressagioRola(ficha); // Presságio (40-ficha/192)
       ficha.rx = {};
@@ -805,13 +807,13 @@ Object.assign(act, {
   bestatk(b) {
     const B = window.BESTAS[+b.dataset.v],
       [nome, bo, dm] = B[13][+b.dataset.k].split('|'),
-      m = dm.match(/^(\d+d\d+(?:[+-]\d+)?|\d+)/);
+      m = dm.match(/^(\d+d\d+(?:[+-]\d+)?|\d+)/),
+      daFera = (dm.match(/cortante|perfurante|concussão/) || [''])[0],
+      tipo = (fichaAberta().dmgX || {}).luzlua && fichaAberta().forma ? 'radiante' : daFera; // Formas do Círculo Aprimoradas (40-ficha/243)
     rolaD20(B[0] + ' · ' + nome, +bo, {
       crit: 20,
-      ...(SESSAO && tokenDaFichaAberta()
-        ? { ataque: true, src: tokenDaFichaAberta().id, alc: { t: 'cac', n: 1.5 }, tipo: (dm.match(/cortante|perfurante|concussão/) || [''])[0] }
-        : {}),
-      after: m ? { label: 'Dano · ' + nome, expr: m[1] } : null
+      ...(SESSAO && tokenDaFichaAberta() ? { ataque: true, src: tokenDaFichaAberta().id, alc: { t: 'cac', n: 1.5 }, tipo } : {}),
+      after: m ? { label: 'Dano · ' + nome, expr: m[1], ...(tipo ? { partes: [[m[1], tipo]] } : {}) } : null
     });
   },
   manpick(b) {

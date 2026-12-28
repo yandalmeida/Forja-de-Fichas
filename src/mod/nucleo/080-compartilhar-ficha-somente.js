@@ -134,6 +134,7 @@ function aplicaGolpeAstuto(pendente, src, extra, z) {
   if (extra.id === 'furtivo')
     (z.g || []).forEach((k, i) => {
       const golpe = GOLPES_ASTUTOS.find(x => x.k === k);
+      const veneno = golpe.k === 'veneno' && src ? window.venenoDoAssassino(infoDoToken(src).f) : null; // mod/ficha/243
       if (golpe.k === 'recua') {
         if (src && idDoTurnoAtual(src)) gravaEconomia(src, { des: 1 });
         avisaNaMesa('💨 Recuar: ande metade do deslocamento sem provocar ataques de oportunidade.');
@@ -145,6 +146,7 @@ function aplicaGolpeAstuto(pendente, src, extra, z) {
         avisaNaMesa('🛡 Postura de Aparo: +' + v + ' na CA até o começo do seu próximo turno.');
         return;
       }
+      if (golpe.k === 'some' && src) return window.continuaEscondido(src); // mod/ficha/243
       if (!golpe.at) {
         avisaNaMesa('🎯 ' + golpe.n + ': ' + golpe.t + '.');
         return;
@@ -158,12 +160,15 @@ function aplicaGolpeAstuto(pendente, src, extra, z) {
             nome: 'Golpe Astuto: ' + golpe.n,
             cond: golpe.cond.length ? golpe.cond : null,
             src: src ? src.id : undefined,
+            ...(veneno ? { dano: veneno.dano } : {}),
             ef:
               (golpe.cond.length || golpe.due) && golpe.k !== 'derruba'
                 ? {
                     src: src ? src.id : null,
                     ...(golpe.due ? { due: 1 } : {}),
-                    ...(golpe.min ? { ...duracaoDoEfeito('1 minuto'), rep: { at: golpe.at, cd: extra.cd, q: 'fim' } } : { n: 1, q: 'fim', anc: 'alvo' })
+                    ...(golpe.min
+                      ? { ...duracaoDoEfeito('1 minuto'), rep: { at: golpe.at, cd: extra.cd, q: 'fim', ...(veneno ? { dn: veneno.deNovo } : {}) } }
+                      : { n: 1, q: 'fim', anc: 'alvo' })
                   }
                 : null
           }),

@@ -1042,6 +1042,7 @@ async function iniciativaAvanca(dir) {
         rodada++;
         volta = true;
       }
+      if (entradas[i].dados.seg && rodada > 1) continue; // Reflexos de Ladrão: só na primeira rodada
       const pr = entradas[i],
         novo = (+titulo[pr.id] || 0) < rodada;
       if (novo) titulo[pr.id] = rodada;
@@ -1058,6 +1059,7 @@ async function iniciativaAvanca(dir) {
       const J = objetoDaIniciativa();
       if (!J) return;
       await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r: rodada, tt: titulo, tf, pvp: pvpPelosLados() } });
+      if (volta) apagaSegundosTurnos(); // mod/ficha/243
       if (novo) {
         monstroInicio(pr);
         await efeitosNoTurno(pr, 'ini', volta);
@@ -1573,6 +1575,7 @@ function iniciativaDoToken(token) {
 }
 function desenhaIniciativa() {
   if (typeof combateAcabouNaMinhaFicha === 'function') combateAcabouNaMinhaFicha(); // 40-ficha/195
+  guerreiroHeroico(); // mod/ficha/243
   if (MAPA.sel) desenhaPainelDoToken();
   const elemento = $('#mpIni');
   if (!elemento) return;

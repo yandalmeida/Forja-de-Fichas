@@ -249,7 +249,7 @@ function defesasDasClasses(ficha, add, fur) {
       Z.forEach(z =>
         defesasNoTexto(z.t).forEach((o, j) => {
           const ehF = /^furia$/.test(tiraAcentos(z.n));
-          add(z.k + '.' + j, z.n, ehF && o.tp === 'res' ? { ...o, fur } : o);
+          if (!defesaDesligada(ficha, z.n)) add(z.k + '.' + j, z.n, ehF && o.tp === 'res' ? { ...o, fur } : o); // 40-ficha/243
         })
       );
     }

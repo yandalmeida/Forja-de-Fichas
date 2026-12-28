@@ -5,7 +5,7 @@ function maestriaAplicavel(ficha, arma, ataque, contas) {
     if (!M) return null;
     const key = Object.keys(PROFS.MPROP).find(q => PROFS.MPROP[q] === M);
     const mod = contas.m[ataque.a] || 0;
-    return { k: key, n: M[0], mod, cd: 8 + mod + contas.pb, tp: tiposDe(arma.tipo)[0] || arma.tipo || '' };
+    return maestriaTrocada(ficha, { k: key, n: M[0], mod, cd: 8 + mod + contas.pb, tp: tiposDe(arma.tipo)[0] || arma.tipo || '' }); // mod/ficha/243
   } catch (e) {
     return null;
   }
