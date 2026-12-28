@@ -209,3 +209,4 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   mestre mostra "⏳ Esperando a reação" com "Seguir sem esperar" (`esperasNoPainelHTML`, mod/mesa/080; `act.rppula` manda `k:'pula'`).
   As esperas do próprio mestre também aparecem no painel (`rpsegue`).
 - Lembrete: a reação parada há mais de 1 minuto vibra uma vez e mostra "⏰ A mesa está esperando a sua resposta" (`lembraDaReacaoParada`).
+- Cura de monstro (mestre) em alvo marcado também vai direto (`marcados` em `rolaMagiaDoMonstro`, mod/mesa/163).

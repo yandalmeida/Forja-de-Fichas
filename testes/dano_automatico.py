@@ -74,6 +74,11 @@ with sync_playwright() as p:
     ok('a janela de reação não some sozinha',E(P,"window.__r===null && !!document.querySelector('[data-a=revai]')"))
     E(P,"document.querySelector('[data-a=revai][data-v=\"-1\"]').click()");W(300)
     ok('fecha quando a pessoa responde',E(P,"window.__r")==-1)
+    # cura de monstro em alvo marcado vai direto (mestre)
+    E(G,"(()=>{const t=MAPA.toks.get('tU');t.dados.hp=1;MAPA.alvos=new Set(['tU']);rolaMagiaDoMonstro({token:t,x:{n:'Curar Ferimentos',lv:1},nome:'Goblin',lab:'magia',tipo:'',dm:'5',alvos:['tU'],kind:'CURA'})})()")
+    espera(G,HP+">1")
+    ok('cura do monstro no alvo marcado vai direto',E(G,HP)==6,[E(G,HP),E(G,"JSON.stringify(MAPA.dnPend)")])
+    E(G,"MAPA.alvos=new Set()")
     # o mestre segue por um jogador que está esperando uma reação
     uP=E(P,"usuarioLogado.id")
     E(P,"window.__pulou=0;REACOES_PEDIDAS.ped.set('x1',{id:'x1',m:new Map([['tU',1]]),ini:Date.now(),ate:Infinity,esp:'Teste',fim:()=>{window.__pulou=1;REACOES_PEDIDAS.ped.delete('x1')}})")

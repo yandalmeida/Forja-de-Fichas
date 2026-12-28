@@ -358,7 +358,8 @@ function rolaMagiaDoMonstro({ token, x, nome, lab, tipo, dm, alvos, kind }) {
   const quem = missil ? semQuemIgnoraMisseis(alvos) : alvos.length ? alvos : cura ? [token.id] : [];
   try {
     const { rolagem, porAlvo } = missil && quem.length > 1 ? rolaMisseisMagicos(Math.max(1, x.lv), quem) : { rolagem: rolaExpressao(dm), porAlvo: undefined };
-    const marcas = cura ? { cura: 1, tipo: '' } : { tipo: comMarcaNoTipo(tipo, 'ms') };
+    // cura em quem o mestre marcou vai direto (como a do jogador, mod/ficha/161); sem marcar, ele escolhe no aviso
+    const marcas = cura ? { cura: 1, tipo: '', ...(alvos.length ? { marcados: 1 } : {}) } : { tipo: comMarcaNoTipo(tipo, 'ms') };
     if (quem.length) MAPA.dnPend = { alvos: quem, v: rolagem.total, ...(porAlvo ? { vs: porAlvo } : {}), ...marcas, de: x.n };
     mostraRolagem({ label: nome + ' · ' + lab + (cura ? ' · cura' : ''), total: rolagem.total, det: rolagem.det, aplica: quem.length > 0 });
   } catch (e) {}
