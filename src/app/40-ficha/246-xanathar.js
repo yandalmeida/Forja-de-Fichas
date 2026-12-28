@@ -7,17 +7,22 @@
 const ehKensei = nivel => deSuplemento('monge', 'kensei', nivel);
 const armaDeKensei = (ficha, arma) => ehKensei(3)(ficha) && (ficha.armasKensei || []).includes(arma.nome);
 const armaDoMaldito = (ficha, arma) => !!ficha.armaMaldita && ficha.armaMaldita === arma.nome && deSuplemento('bruxo', 'laminamaldita', 1)(ficha);
-/* atributo que a subclasse deixa usar, se for melhor (contaDoAtaque, 10-nucleo/080): CAR na arma do Guerreiro Maldito, DES na de kensei */
+/* atributo que a subclasse deixa usar, se for melhor (contaDoAtaque, 10-nucleo/080): CAR na arma do Guerreiro Maldito, DES na de kensei e nas de monge (256) */
 function atributoDaArmaEscolhida(ficha, arma, contas, automatico) {
-  const melhor = [(armaDoMaldito(ficha, arma) || pactoUsaCarisma(ficha, arma)) && 'car', armaDeKensei(ficha, arma) && 'des'].filter(Boolean);
+  const melhor = [
+    (armaDoMaldito(ficha, arma) || pactoUsaCarisma(ficha, arma)) && 'car',
+    (armaDeKensei(ficha, arma) || ehArmaDeMonge(ficha, arma)) && 'des'
+  ].filter(Boolean);
   return melhor.find(atributo => contas.m[atributo] > contas.m[automatico]) || '';
 }
-/* a arma de kensei é arma de monge: usa o dado de Artes Marciais, se for maior */
+/* arma de monge (256) e de kensei: usa o dado de Artes Marciais, se for maior. Golpe desarmado também olha o estilo e o talento */
 function dadoDoKensei(ficha, arma) {
-  if (!armaDeKensei(ficha, arma)) return arma.dado;
-  const faces = dado => +(String(dado).match(/^1d(\d+)$/) || [])[1] || Infinity;
-  const marcial = dadoArtesMarciais(ficha);
-  return faces(marcial) > faces(arma.dado) ? marcial : arma.dado;
+  const faces = dado => +(String(dado).match(/^1d(\d+)$/) || [])[1] || (dado ? Infinity : 0);
+  const candidatos = [
+    armaDeKensei(ficha, arma) || ehArmaDeMonge(ficha, arma) ? dadoArtesMarciais(ficha) : '',
+    !ehSw(ficha) && ehDesarmado(arma) ? dadoDesarmado(ficha) : ''
+  ];
+  return candidatos.reduce((melhor, dado) => (faces(dado) > faces(melhor) ? dado : melhor), arma.dado);
 }
 const treinoDaArmaEscolhida = (ficha, arma) => armaDeKensei(ficha, arma); // profArma, 10-nucleo/080
 

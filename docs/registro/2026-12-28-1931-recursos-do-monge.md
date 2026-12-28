@@ -1,0 +1,1 @@
+Monge: Golpes Fortalecidos (energia), Golpes de Ki (mágico), Devolver o Ataque, Arremessar o Projétil, Mente Tranquila, Defesa Superior e Corpo Vazio viraram ações; Golpe Atordoante de 2024 só uma vez por turno.

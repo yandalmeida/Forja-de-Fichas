@@ -1140,6 +1140,8 @@ function danosExtrasHTML(ficha, contas) {
 }
 /* { a: atributo, pr: proficiente, hit, dmg: dano para mostrar, rola: dano para os dados, crit: margem de crítico, cd: 8 + bônus de ataque, notas } */
 function contaDoAtaque(ficha, w, contas) {
+  // ataque da Forma Selvagem (40-ficha/256): os números já vêm prontos da fera
+  if (w.fera !== undefined) return { a: 'for', pr: true, hit: w.fera, cd: 8 + w.fera, dmg: w.dado, rola: w.dado, crit: 20, notas: [] };
   const fl = w.flag;
   const automatico = fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
   const daClasse = typeof atributoDoArtifice === 'function' ? atributoDoArtifice(ficha, w, contas, automatico) : ''; // INT do artífice (40-ficha/204)

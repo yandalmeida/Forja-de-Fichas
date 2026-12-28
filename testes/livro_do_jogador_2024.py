@@ -150,7 +150,7 @@ with sync_playwright() as p:
     LJ('feiticeiro', 18, 'mecanica'); E(P, "mudaFicha(f=>{f.pv.atual=calcula(f).pv-30})"); W(300); usa('cavalgada'); W(700); ok('Cavalgada Mecânica: cura quem está ferido', hp('tB') == 40 and E(P, "calcula(fichaAberta()).pv-fichaAberta().pv.atual") == 0 and gastos('Cavalgada Mecânica') == 1, [hp('tB')]); vez(); usa('cavalgada'); ok('de novo por 7 pontos', gastos('pontos') == 7)
 
     # ---- druida
-    LJ('druida', 6, 'lua'); a = conta('sv.con'); E(P, "mudaFicha(f=>{f.forma={i:0,pv:5}})"); W(300); ok('Formas Aprimoradas: + SAB na salvaguarda de CON', conta('sv.con') - a == 3); usa('luzlua'); E(P, "MAPA.alvos.clear();window.__p=null;const _r=rolaD20;0"); ok('golpes radiantes ligados', J("fichaAberta().dmgX.luzlua") is True)
+    LJ('druida', 6, 'lua'); a = conta('sv.con') - conta('m.con'); E(P, "mudaFicha(f=>{f.forma={i:0,pv:5}})"); W(300); ok('Formas Aprimoradas: + SAB na salvaguarda de CON, que é a da fera', conta('sv.con') - conta('m.con') - a == 3 and conta('m.con') == 1, [a, conta('sv.con'), conta('m.con')]); usa('luzlua'); E(P, "MAPA.alvos.clear();window.__p=null;const _r=rolaD20;0"); ok('golpes radiantes ligados', J("fichaAberta().dmgX.luzlua") is True)
 
     # ---- guerreiro
     monstro('tO', imu='veneno', res='fogo', imuC='amedrontado'); LJ('guerreiro', 7, 'mestre'); usa('conheceinim', ['tO']); x = aviso(); ok('Conheça seu Inimigo: mostra as defesas', 'veneno' in x and 'fogo' in x and gastos('Conheça seu Inimigo') == 1, x); vez(); usa('conheceinim', ['tO']); ok('de novo por um dado de superioridade', gastos('sup') == 1)

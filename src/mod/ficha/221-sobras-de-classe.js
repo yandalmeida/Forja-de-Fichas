@@ -11,7 +11,7 @@ const armasDoGolpe =
   ({ ficha }) =>
     (ficha.armas || [])
       .map((arma, i) => [String(i), arma.nome || 'Arma', arma])
-      .filter(([, , arma]) => arma.ativa !== false && (alcanceDaArma(arma).t === 'dist') === soDistancia)
+      .filter(([, , arma]) => arma.ativa !== false && armaServeNaForma(ficha, arma) && (alcanceDaArma(arma).t === 'dist') === soDistancia)
       .map(([i, nome]) => [i, nome]);
 /* mais: { pen } tira do ataque; { ef, efn } vai em quem for acertado; maisDano: expressão somada ao dano;
    comOportunidades: pergunta pelo que entra no dano, como o Ataque Furtivo (situacaoOpcoes, 10-nucleo/080); ajuste: "-2", tira do dano;
@@ -57,6 +57,8 @@ function marcaDaArma(ficha, contas, arma) {
   const encantada = itemFunciona(arma) && (+arma.bonus || bonusDeDanoDe(arma) || arma.fx);
   const magica =
     encantada ||
+    (arma.fera !== undefined && feraMagica(ficha)) ||
+    (ficha.sis === '2014' && nivelNaClasse(ficha, 'monge') >= 6 && ehDesarmado(arma)) || // Golpes de Ki
     (itemFunciona(arma) &&
       (espadaDoFeiticeiroEhMagica(ficha, contas, arma) || armaDrenouMagia(ficha, arma) || kenseiEhMagica(ficha, arma) || tiroEhMagico(ficha, contas, arma)));
   return (magica ? 'm' : '') + defesasIgnoradas(ficha, { w: arma }); // kensei: 40-ficha/246

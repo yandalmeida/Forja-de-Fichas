@@ -1,0 +1,1 @@
+Forma Selvagem: FOR, DES, CON e deslocamento são os da fera; os ataques dela entram na lista e no painel (`armasDaFera`), com derrubar, agarrar e veneno. Lua: 3 × nível de PV temporários e ND certo mesmo sem o nome da subclasse escrito.

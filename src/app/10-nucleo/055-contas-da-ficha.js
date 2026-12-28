@@ -393,6 +393,7 @@ function deslocamentoNaConta(conta, vestida, daSubclasse) {
     return +transformacao.desl;
   }
   const pesada = vestida.armadura[2] === 'p';
+  if (feraAtual(ficha)) return +feraAtual(ficha)[6] || 0; // Forma Selvagem (40-ficha/256)
   let desl = (especie.m || 9) + (+(tracosDe(ficha) || {}).mM || 0);
   const monge = sem('monge', /^movimento sem armadura/i) ? 0 : nivel('monge');
   const comArmadura = !vestida.semAr && !pesada && typeof mongeDeFerro === 'function' && mongeDeFerro(ficha); // 40-ficha/239
@@ -599,9 +600,11 @@ function calcula(ficha) {
   };
   const bonus = bonusDeClasse(conta);
   anotaEscolhas(conta, bonus.wuju);
-  const sv = salvaguardasNaConta(conta, bonus.svP);
+  // na Forma Selvagem, FOR, DES e CON são os da fera (40-ficha/256); os PV continuam com a CON da pessoa
+  const daForma = { ...conta, m: comCorpoDaFera(ficha, modificadores, modDoValor) };
+  const sv = salvaguardasNaConta(daForma, bonus.svP);
   const jack = conta.nivel('bardo') >= 2 && !conta.sem('bardo', /^(pau para toda obra|versatilidade)/i) ? Math.floor(pb / 2) : 0;
-  const sk = periciasNaConta(conta, jack);
+  const sk = periciasNaConta(daForma, jack);
   const vestida = armaduraNaConta(conta);
   const ca = caNaConta(conta, vestida, bonus.caPesada);
   const desl = deslocamentoNaConta(conta, vestida, bonus.desl);
@@ -623,8 +626,8 @@ function calcula(ficha) {
     wuju: bonus.wuju && leveSemEscudo ? bonus.wuju : 0,
     lvl,
     pb,
-    m: modificadores,
-    at,
+    m: daForma.m,
+    at: comCorpoDaFera(ficha, at),
     it,
     ft,
     sv,
@@ -632,7 +635,7 @@ function calcula(ficha) {
     sk,
     ca,
     pv: pvNaConta(conta),
-    ini: modificadores[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini + it.ini,
+    ini: daForma.m[ficha.iniA || 'des'] + ft.ini + jack + it.chk + bonus.ini + it.ini,
     desl,
     armT: vestida.semAr ? '' : vestida.armadura[2], // 'l', 'm' ou 'p'
     pas: 10 + sk.perc + ft.pas + (it.pas || 0),

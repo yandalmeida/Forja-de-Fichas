@@ -264,7 +264,9 @@ function reacaoDeCaracteristica(ficha, contas, dano, ataque, ev, busca, ele, ca,
       if (!ataque || (/Projéteis/i.test(opcao.n) && ataque.c !== false) || (opcao.l < 13 && !/concuss|perfur|cortan/.test(busca) && busca)) return;
       add(opcao, 'reduz 1d10' + comSinal(contas.m.des + opcao.l), y => {
         const r = rolaExpressao('1d10' + comSinal(contas.m.des + opcao.l));
-        return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
+        const zerou = r.total >= y;
+        if (zerou) COMBATE.desviou = { em: Date.now(), tipo: tipoDevolvido(busca), corpo: ataque.c !== false }; // Devolver o Ataque (mod/ficha/256)
+        return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det + (zerou ? ' · zerou: dá para devolver' : '') };
       });
       return;
     }

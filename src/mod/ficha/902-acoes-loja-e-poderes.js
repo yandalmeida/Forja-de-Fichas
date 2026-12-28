@@ -175,6 +175,11 @@ Object.assign(act, {
       avisaNaMesa('Marque a criatura que você acertou.');
       return;
     }
+    if (!v14 && situacaoUsou(token, 'atordoar')) {
+      avisaNaMesa('Golpe Atordoante: só uma vez por turno.');
+      return;
+    }
+    situacaoMarca(token, 'atordoar');
     mudaFicha(g => {
       g.res = g.res || {};
       g.res[id] = (+g.res[id] || 0) + 1;

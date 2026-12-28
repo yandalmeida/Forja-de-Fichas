@@ -1,0 +1,1 @@
+Chicote de Espinhos, Toque Vampírico, Lâmina Flamejante, Lâmina Sombria e Selvageria Primal são ataques corpo a corpo: sem desvantagem com inimigo colado. Produzir Chamas com alcance; Esquentar Metal pede CON. Teste das cinco entregas: `testes/monge_e_druida.py`.

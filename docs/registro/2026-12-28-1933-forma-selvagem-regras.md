@@ -1,0 +1,1 @@
+Forma Selvagem: entrar e sair gasta a ação ou ação bônus, trocar de fera na luta gasta outro uso, transformado não conjura (menos Magias da Fera e, em 2024, as do Círculo da Lua), e a forma acaba com 0 PV ou, em 2024, incapacitado. `mod/ficha/256`.

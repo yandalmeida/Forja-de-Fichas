@@ -31,6 +31,8 @@ function ataquesPorAcao(ficha) {
     '|' +
     (ficha.armas || []).length +
     '|' +
+    (ficha.forma ? ficha.forma.i : '') +
+    '|' +
     (ficha.conc || '') +
     '|' +
     ataquesDoGrito(ficha); // a concentração muda os ataques bônus (Aljava Veloz)
@@ -86,10 +88,15 @@ function ataquesPorAcao(ficha) {
     semPacto = quantos;
     de = 'Grito Primitivo';
   }
+  if (feraAtual(ficha) && quantos < 2 && /ataques múltiplos/i.test(feraAtual(ficha)[14])) {
+    quantos = 2; // Forma Selvagem (40-ficha/256)
+    semPacto = 2;
+    de = feraAtual(ficha)[0];
+  }
   quantos += mais;
   const b = w => armaBase(w) || '',
     leve = w => (w.props || []).includes('leve') || ARMAS_LEVES.includes(b(w)),
-    Lv = (ficha.armas || []).filter(w => leve(w) && (!v14 || w.flag !== 'r')),
+    Lv = (ficha.armas || []).filter(w => !ficha.forma && leve(w) && (!v14 || w.flag !== 'r')),
     qt = Lv.reduce((a, w) => a + Math.max(1, +w.q || 1), 0);
   if (qt > 1) {
     let ta = false;

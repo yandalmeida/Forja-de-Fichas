@@ -140,4 +140,11 @@ Object.assign(PASSOS_DOS_LIVROS, {
 });
 /* exported alcanceDaRajada, raioQueAcerta, aliadosEmVolta, flechaRelampagoEspalha, defendeDeMultiplos */
 
-const tipoDeDanoDaArma = (ficha, arma) => (ficha.tipoPacto && ficha.sis !== '2014' && ehArmaDoPacto(ficha, arma) ? ficha.tipoPacto : arma.tipo);
+/* tipo de dano escolhido para esta arma: Pacto da Lâmina, Formas do Círculo Aprimoradas (243) e Golpes Fortalecidos (256), todos de 2024 */
+function tipoDeDanoDaArma(ficha, arma) {
+  if (ficha.sis === '2014') return arma.tipo;
+  if (ficha.tipoPacto && ehArmaDoPacto(ficha, arma)) return ficha.tipoPacto;
+  if (arma.fera !== undefined && (ficha.dmgX || {}).luzlua) return 'radiante';
+  if (ficha.golpeForca && !ehSw(ficha) && nivelNaClasse(ficha, 'monge') >= 6 && ehDesarmado(arma)) return 'energia';
+  return arma.tipo;
+}

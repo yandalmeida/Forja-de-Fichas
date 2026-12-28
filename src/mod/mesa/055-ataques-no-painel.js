@@ -93,7 +93,7 @@ function ataqueNoPainelHTML(ficha, contas, arma, indice, alvos) {
   const aviso = alvos.length === 1 ? foraDoAlcance(alvos[0], arma) : '';
   return (
     `<button class="atkb${mirando ? ' on' : ''}" data-a="atkmapa" data-v="${indice}" aria-pressed="${mirando}" title="Atacar com ${esc(arma.nome)}">` +
-    `<b>${esc(nomeDaPilha(arma))}</b><span>${esc(acerto)}</span><small>${esc(dano)} ${esc(arma.tipo || '')}` +
+    `<b>${esc(nomeDaPilha(arma))}</b><span>${esc(acerto)}</span><small>${esc(dano)} ${esc(tipoDeDanoDaArma(ficha, arma) || '')}` +
     (aviso ? `<em>${esc(aviso)}</em>` : '') +
     `</small></button>`
   );
@@ -110,7 +110,10 @@ function tituloDosAtaquesHTML(alvos) {
 function magiasProntas(ficha) {
   const magias = (ficha.magias || []).map((magia, indice) => ({ magia, indice, nivel: +magia.nv || 0 }));
   const prepara = magias.some(m => m.nivel && m.magia.prep);
-  return magias.filter(m => !m.nivel || !prepara || m.magia.prep || m.magia.livre).sort((a, b) => a.nivel - b.nivel || a.indice - b.indice);
+  return magias
+    .filter(m => !formaImpedeMagia(ficha, m.magia)) // Forma Selvagem (mod/ficha/256)
+    .filter(m => !m.nivel || !prepara || m.magia.prep || m.magia.livre)
+    .sort((a, b) => a.nivel - b.nivel || a.indice - b.indice);
 }
 const NOME_DO_TEMPO = { ac: 'ação', bo: 'ação bônus', re: 'reação' };
 function magiaNoPainelHTML(ficha, { magia, indice, nivel }) {
@@ -159,7 +162,9 @@ function cuidaDosAlvosMarcados() {
 function armasNoPainelHTML(token, ficha, contas) {
   const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(alvo => alvo && alvo.id !== token.id);
   const armas = (ficha.armas || [])
-    .map((arma, i) => (arma.ativa === false ? '' : ataqueNoPainelHTML(ficha, contas, arma, i, alvos) + noChaoHTML(ficha, arma, i)))
+    .map((arma, i) =>
+      arma.ativa === false || !armaServeNaForma(ficha, arma) ? '' : ataqueNoPainelHTML(ficha, contas, arma, i, alvos) + noChaoHTML(ficha, arma, i)
+    )
     .join('');
   return armas ? tituloDosAtaquesHTML(alvos) + armas : '';
 }

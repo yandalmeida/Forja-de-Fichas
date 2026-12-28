@@ -215,6 +215,7 @@ Object.assign(act, {
       arma = ficha.armas[+botao.dataset.v],
       ataque = contaDoAtaque(ficha, arma, contas),
       sT = tokenDaFichaAberta();
+    if (!armaServeNaForma(ficha, arma)) return avisaNaMesa('🐾 Em Forma Selvagem, só os ataques da fera.'); // 256
     if (situacaoLigada(sT)) ataque.sit = 1;
     escolheAlvoDoVoto(ficha); // Voto de Inimizade (250)
     escolheAlvoDoArco(ficha); // Arco Juramentado (250)
@@ -264,6 +265,7 @@ Object.assign(act, {
             gasta: extras.gasta,
             off: extras.off
           },
+          ...(arma.fera === undefined ? {} : { noAcerto: efeitoDaFera(arma, sT) }), // 256
           ...(armaBase(arma) === 'Rede' ? redeExtra(ficha, contas) : {}),
           ...swExtrasDoAtaque(ficha, arma, ataque, contas),
           ...desvantagemDaArmadura(contas, ataque.a)
@@ -765,31 +767,44 @@ Object.assign(act, {
     if (!ficha || !besta) return;
     const R_ = recursosDaFicha(ficha, calcula(ficha)).find(x => x.id === 'forma'),
       ja = !!ficha.forma;
-    if (!ja && R_ && R_.max - (+(ficha.res || {}).forma || 0) <= 0) {
+    if ((!ja || noMeuTurno(tokenDaFichaAberta())) && R_ && R_.max - (+(ficha.res || {}).forma || 0) <= 0) {
       avisaNaMesa('Sem usos de Forma Selvagem até o descanso.');
       return;
     }
-    mudaFicha(ficha => {
-      const L = formaLimite(ficha);
-      ficha.forma = { i, pv: besta[4] };
-      if (!ja) {
-        ficha.res = ficha.res || {};
-        ficha.res.forma = (+ficha.res.forma || 0) + 1;
-        if (L && L.temp) ganhaPvTemporario(ficha, L.temp, 'Forma Selvagem');
-      }
-    });
-    formaNoToken(fichaAberta(), besta);
-    mostraRolagem({
-      label: 'Forma Selvagem',
-      total: '✓',
-      det: 'Agora em forma de ' + esc(besta[0]) + ' (CA ' + besta[3] + (fichaAberta().sis === '2014' ? ', ' + besta[4] + ' PV da fera' : '') + ').'
-    });
+    // fora do turno, trocar de fera é corrigir a escolha: não gasta outro uso
+    const troca = ja && !noMeuTurno(tokenDaFichaAberta());
+    const transforma = () => {
+      mudaFicha(ficha => {
+        const L = formaLimite(ficha);
+        ficha.forma = { i, pv: besta[4] };
+        if (!troca) {
+          ficha.res = ficha.res || {};
+          ficha.res.forma = (+ficha.res.forma || 0) + 1;
+          if (L && L.temp) ganhaPvTemporario(ficha, L.temp, 'Forma Selvagem');
+        }
+      });
+      formaNoToken(fichaAberta(), besta);
+      mostraRolagem({
+        label: 'Forma Selvagem',
+        total: '✓',
+        det:
+          'Agora em forma de ' +
+          esc(besta[0]) +
+          ' (CA ' +
+          calcula(fichaAberta()).ca +
+          (fichaAberta().sis === '2014' ? ', ' + besta[4] + ' PV da fera' : '') +
+          ').'
+      });
+    };
+    gastaComAForma(ficha, false, transforma); // ação ou ação bônus (256)
   },
-  formasair(b) {
-    mudaFicha(f => {
-      f.forma = null;
+  formasair() {
+    gastaComAForma(fichaAberta(), true, () => {
+      mudaFicha(ficha => {
+        ficha.forma = null;
+      });
+      formaNoToken(fichaAberta(), null);
     });
-    formaNoToken(fichaAberta(), null);
   },
   formapv(botao) {
     mudaFicha(f => {
@@ -804,6 +819,10 @@ Object.assign(act, {
     });
   },
   bestatk(b) {
+    const minha = fichaAberta();
+    // transformado: o mesmo ataque da lista de armas, com alvo, ação e danos extras (256)
+    const naLista = minha.forma && minha.forma.i === +b.dataset.v ? (minha.armas || []).findIndex(arma => arma.fera !== undefined) : -1;
+    if (naLista >= 0) return act.atk({ dataset: { v: String(naLista + +b.dataset.k) } });
     const B = window.BESTAS[+b.dataset.v],
       [nome, bo, dm] = B[13][+b.dataset.k].split('|'),
       m = dm.match(/^(\d+d\d+(?:[+-]\d+)?|\d+)/),

@@ -409,3 +409,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,1% depois da luta de teste do bruxo e do patrulheiro.
 - 28/12: 91,1% (igual) depois do poço do Cruzado com limite; 19 contas de cura repetidas viraram uma função (`ganhaPv`).
 - 28/12: 91,1% (igual) depois dos atalhos da mesa.
+- 28/12: 91,1% depois da luta de teste do monge e do druida.

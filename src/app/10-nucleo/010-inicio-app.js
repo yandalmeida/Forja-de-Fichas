@@ -322,7 +322,7 @@ const PHB_2014 = window.PHB14;
 Object.entries({
   'toque arrepiante': { a: '36 m', dur: '1 rodada' },
   'rajada de veneno': { a: '3 m' },
-  'produzir chamas': { t: 'Ação' },
+  'produzir chamas': { t: 'Ação', arremesso: 9 },
   'golpe certeiro': { a: '9 m', dur: '1 rodada', conc: true },
   'poupar os moribundos': { a: 'Toque' },
   'bordão místico': { a: 'Toque' },

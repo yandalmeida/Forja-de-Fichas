@@ -1,0 +1,1 @@
+Monge: Ataque Desarmado entra sozinho na lista, e as armas de monge usam DES e o dado de Artes Marciais (antes só FOR e o dado da arma). Luta Desarmada e Brigão de Taverna também dão o golpe. `40-ficha/256`, `dadoDoKensei` e `atributoDaArmaEscolhida` (246).

@@ -6,7 +6,7 @@ function formaLimite(ficha) {
   if (!classe || +classe.n < 2) return null;
   const n = +classe.n,
     v14 = ficha.sis === '2014',
-    lua = /lua/i.test(classe.sub || ''),
+    lua = /(^|_)lua$/.test(subclasseDe(ficha, 'druida') || '') || /c[íi]rculo da lua/i.test(classe.sub || ''),
     nd = lua ? (v14 ? (n >= 6 ? Math.floor(n / 3) : 1) : n >= 3 ? Math.max(1, Math.floor(n / 3)) : 0.25) : n >= 8 ? 1 : n >= 4 ? 0.5 : 0.25,
     voo = n >= 8,
     nat = v14 ? n >= 4 : true;

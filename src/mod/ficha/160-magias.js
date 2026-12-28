@@ -591,6 +591,8 @@ function menuDeConjurar(i, pronto) {
     magia = ficha.magias[i],
     nv = +magia.nv,
     magiaDoLivro = magiaDoCatalogo(ficha, magia.nome);
+  const impede = !pronto && formaImpedeMagia(ficha, magia); // Forma Selvagem (256)
+  if (impede) return avisaNaMesa('🐾 ' + impede);
   if (!pronto) {
     const tipos = tipoPergunta(magiaDoLivro);
     if (tipos && !(COMBATE.tpE && COMBATE.tpE.i === i && COMBATE.tpE.ok)) {

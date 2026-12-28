@@ -4,6 +4,7 @@ function transformacaoAtiva(f) {
 }
 /* voo, natação e escalada que valem agora. "Igual ao deslocamento" é o da conta (monge, bárbaro, talentos), não só o da espécie */
 function movimentoDe(ficha, contas = calcula(ficha)) {
+  if (feraAtual(ficha) && !transformacaoAtiva(ficha)) return movimentoDaFera(ficha); // Forma Selvagem (256)
   const mv = { ...(especieDe(ficha).mov || {}), ...((tracosDe(ficha) || {}).movL || {}) },
     transformacao = transformacaoAtiva(ficha),
     aPe = +contas.desl || 0;

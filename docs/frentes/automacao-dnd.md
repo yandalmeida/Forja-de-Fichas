@@ -583,3 +583,7 @@ Enquanto a pessoa não escolhe a arma do pacto, os danos do bruxo valem em qualq
   para magias de feiticeiro. Teste: `testes/feiticaria_inata.py` (ficha e mesa) e um caso em `testes/calculos.py`.
 - Feitiçaria Inata dura 1 minuto: usa os relógios da ficha (`RELOGIOS_DE_CAMPOS.inataOn`, mod/ficha/218), que põem o efeito no token com
   10 rodadas e desligam a ficha quando ele some; também acaba no fim do combate (`fimDeCombateNaFicha`, mod/ficha/195).
+
+**Luta de teste com monge e druida (28/12)**, em 40-ficha/256 e mod/ficha/256. Monge: `ehArmaDeMonge`, `golpeDesarmadoDaFicha`, `ficha.golpeForca`, `COMBATE.desviou`. Druida: `feraAtual`,
+`comCorpoDaFera` (FOR, DES e CON da fera em `calcula`), `armasDaFera` (arma com `fera: acerto`), `armaServeNaForma`, `formaImpedeMagia`, `gastaComAForma`. Alcance próprio de magia: `ALCANCE_DO_ATAQUE_MAGICO`.
+Só simplificado: o ataque a mais da Rajada de Golpes aceita qualquer arma; o urso faz 2 ataques sem conferir se foi uma mordida e uma garra; peixe fora da água anda 9 m.

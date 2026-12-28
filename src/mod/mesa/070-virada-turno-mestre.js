@@ -139,6 +139,7 @@ function cuidaDaMinhaConcentracao() {
   const token = meuTokenNaCena(),
     ficha = token && minhaFicha();
   if (!ficha) return;
+  encerraFormaDeQuemCaiu(token, ficha); // Forma Selvagem (mod/ficha/256)
   if (ficha.conc && incapacitadoPor(token)) {
     const n = ficha.conc;
     ficha.conc = '';
@@ -636,7 +637,7 @@ function preparadaOpcoes(token) {
     opcoes = [];
   if (f) {
     (f.armas || []).forEach((w, k) => {
-      if (w.ativa !== false) opcoes.push(['Ataque', { t: 'arma', k, n: w.nome }]);
+      if (w.ativa !== false && armaServeNaForma(f, w)) opcoes.push(['Ataque', { t: 'arma', k, n: w.nome }]);
     });
     if (token.membro === usuarioLogado.id) {
       const contas = calcula(f);
@@ -854,7 +855,11 @@ function oportunidadeCard(oportunidade, so) {
     alvo = MAPA.toks.get(oportunidade.a),
     info = infoDoToken(token),
     L = info.f
-      ? (info.f.armas || []).map((w, k) => [k, w.nome, (oportunidade.mot && oportunidade.mot.mare) || !armaServeNoRevide(oportunidade.mot, w)])
+      ? (info.f.armas || []).map((w, k) => [
+          k,
+          w.nome,
+          (oportunidade.mot && oportunidade.mot.mare) || !armaServeNaForma(info.f, w) || !armaServeNoRevide(oportunidade.mot, w)
+        ])
       : ((info.mon && info.mon.ac) || []).map((x, k) => [k, x.n, x.atk === '' || x.atk == null || !/alcance/i.test(x.al || '')]);
   if (oportunidade.mot && oportunidade.mot.prep) return preparadaCard(oportunidade, token, alvo, so);
   const ataques =

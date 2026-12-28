@@ -1,4 +1,17 @@
+/* ataques mágicos corpo a corpo que o alcance do livro ("Pessoal", "9 m") esconde: sem desvantagem com inimigo colado. arremesso: a mão solta
+   a chama a essa distância (em 2014, 9 m: 10-nucleo/010) */
+const ALCANCE_DO_ATAQUE_MAGICO = {
+  'chicote de espinhos': { t: 'cac', n: 9 },
+  'toque vampírico': { t: 'cac', n: 1.5 },
+  'lâmina flamejante': { t: 'cac', n: 1.5 },
+  'lâmina sombria': { t: 'cac', n: 1.5 },
+  'selvageria primal': { t: 'cac', n: 1.5 },
+  'produzir chamas': { t: 'dist', r: [18, 18] },
+  'coroa de estrelas': { t: 'dist', r: [36, 36] }
+};
 function alcanceMagia(d) {
+  const proprio = d && ALCANCE_DO_ATAQUE_MAGICO[String(d.n || '').toLowerCase()];
+  if (proprio) return d.arremesso ? { t: 'dist', r: [d.arremesso, d.arremesso] } : { ...proprio };
   const s = String((d && d.a) || '');
   if (/toque/i.test(s)) return { t: 'cac', n: 1.5 };
   const m = s.match(/(\d+(?:[.,]\d+)?)\s*m\b/i);
