@@ -148,12 +148,15 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
 
 /* o que acontece por ter atacado, acertando ou não */
 function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
-  if (src && economiaLigada(src) && ehAVezDoToken(src) && jogoDePes(infoDoToken(src).f)) {
-    const perto = alvos.filter(t => metrosEntre(src, t) <= temArmaDeAlcance(src) + 0.01).map(t => t.id);
+  if (src && economiaLigada(src) && ehAVezDoToken(src)) {
+    const { f: ficha } = infoDoToken(src);
+    const livre = t => jogoDePes(ficha) || saiSemRevide(ficha, acertos.includes(t.id)); // traços de espécie: 40-ficha/242
+    const perto = alvos.filter(t => livre(t) && metrosEntre(src, t) <= temArmaDeAlcance(src) + 0.01).map(t => t.id);
     if (perto.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...perto])] });
   }
   efeitosDeQuemAtacou(src, alvos, false, acertos.length > 0, extra.semRevelar);
   if (typeof anotaAtaqueDoGuerreiro === 'function') anotaAtaqueDoGuerreiro({ extra, src }, acertos); // 40-ficha/236
+  if (window.ataqueDeQuemTemTraco) window.ataqueDeQuemTemTraco({ extra, src }, acertos); // mod/ficha/242
   if (typeof anotaAtaqueDoPatrulheiro === 'function') anotaAtaqueDoPatrulheiro({ extra, src, alvos }, acertos); // 40-ficha/241
   if (extra.oa && src && acertos.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14'])) {
     pedeCondicoes(acertos, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
@@ -263,7 +266,7 @@ function ofereceVirarOErro(rolagem, after, ficha, ataque) {
     return;
   }
   if (typeof novaChanceNoErro === 'function' && novaChanceNoErro(ficha, rolagem, ataque.ATQ[alvo.id], refaz, inspiracao)) return; // 40-ficha/203
-  setTimeout(() => situacaoErro(ficha, extra.sitW, src, alvo, ca - total, refaz, inspiracao), 500);
+  setTimeout(() => situacaoErro(ficha, extra.sitW, src, alvo, ca - total, refaz, inspiracao, ataque.ATQ[alvo.id].n), 500);
 }
 
 /* compara com cada alvo, dispara os efeitos do ataque e devolve { linhas, critN, critTxt, after } */
@@ -321,6 +324,7 @@ function rolaD20(label, bonus, extra) {
   const rolagem = rolaDados20(label, bonus, extra);
   const { src, alvos, modo, misto, critico } = rolagem;
   const nat = rolagem.dadoNoModo(modo);
+  if (window.favorDosLoa) window.favorDosLoa(fichaDaRolagem(rolagem), nat); // mod/ficha/242
   const contaTexto = contaDoD20Texto(rolagem);
   const motivosGerais = () => [textoDaVantagem(rolagem.semAlvo), extra.vtxt || ''].filter(Boolean).join(' · ');
   const motivos = misto ? '' : alvos.length ? textoDaVantagem(rolagem.porAlvo[0]) : motivosGerais();

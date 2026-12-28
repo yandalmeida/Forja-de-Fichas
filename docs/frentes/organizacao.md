@@ -390,3 +390,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% (igual) depois do monge dos Novos Arquétipos.
 - 27/12: 91,1% (igual) depois do paladino dos Novos Arquétipos.
 - 27/12: 91,1% (igual) depois do patrulheiro dos Novos Arquétipos.
+- 27/12: 91,1% (igual) depois dos traços de espécie.

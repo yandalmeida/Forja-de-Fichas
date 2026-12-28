@@ -26,56 +26,11 @@ Elementos, Forma Corrompida...).
 
 ## 3. Raças e espécies (269 somando as duas edições; números já conferidos em 25 e 26/12)
 
-Traços de combate só em texto:
+✅ **Feitas em 27/12**, em `40-ficha/242` e `mod/ficha/242` (`testes/tracos_de_especie.py`), pelo nome do traço (`comTraco(nome)`), nas duas edições. Investida Vingativa, Desviar do Hadozee, Passo da Sorte, Trava de Emergência e
+Sentido Incisivo já funcionavam. As armas naturais escritas como "Ataque desarmado de 1d6 + FOR..." entram sozinhas na lista de ataques (`armasDosTracos`); as do SW5e ainda não (frente da conta 3).
 
-- **Autognomo:** Feito para o Sucesso; Máquina de Cura.
-- **Aven (cabeça de falcão):** Olhos de Falcão.
-- **Bugbear:** Membros Longos.
-- **Draconato Draconblood:** Presença Vigorosa.
-- **Draconato Metálico:** Sopro Metálico.
-- **Draconato Ravenita:** Investida Vingativa.
-- **Dracthyr:** Asas Planadoras.
-- **Draenei:** Presença Heroica.
-- **Draenei: Forjado pela Luz:** Presença Heroica.
-- **Draenei: Krokul:** Presença Heroica.
-- **Draenei: Man'ari:** Presença Heroica.
-- **Duskling:** Magia Interior.
-- **Elfo Astral:** Passo Estelar.
-- **Elfo Pálido:** Sentido Incisivo.
-- **Giff:** Centelha Astral; Maestria em Armas de Fogo.
-- **Glitchling:** Equilibrar o Caos.
-- **Gnomo das Profundezas:** Camuflagem Svirfneblin.
-- **Hadozee:** Desviar do Hadozee.
-- **Halfling de Lotusden:** Andar na Mata.
-- **Harengon:** Passo da Sorte; Salto do Coelho.
-- **Humano:** Engenhoso.
-- **Humano de Kessig:** Ataque em Movimento.
-- **Híbrido Simic:** Adaptação Animal (1º); Adaptação Animal (5º).
-- **Khenra:** Gêmeos Khenra.
-- **Khoravar:** Resiliência à Letargia.
-- **Leonino:** Rugido Assustador.
-- **Lupino:** Bote Feral.
-- **Mecagnomo:** Feito para o Sucesso; Trava de Emergência.
-- **Metamorfo de Lorwyn:** Movimento Imprevisível.
-- **Minotauro:** Chifres Marteladores; Investida Chifruda.
-- **Pandaren:** Palma Trêmula.
-- **Plasmoide:** Moldar-se.
-- **Renascido:** Conhecimento de Vidas Passadas; Saber de Outra Vida.
-- **Renegado (Forsaken):** Toque do Túmulo.
-- **Revenant (draconato):** Natureza Implacável.
-- **Revenant (humano):** Natureza Implacável.
-- **Tauren Taunka:** Chifres Martelantes; Corrida Perfurante.
-- **Tauren de Alta Montanha:** Chifres Martelantes; Corrida Perfurante; Investida da Montanha.
-- **Tauren de Mulgore:** Chifres Martelantes; Corrida Perfurante; Pisão de Guerra.
-- **Terrano (Earthen):** Surto de Azerita.
-- **Tiefling Abissal:** Arcana Abissal.
-- **Tortle:** Defesa do Casco.
-- **Troll Amani:** Vigor Amani.
-- **Troll Lança Negra:** Pés Ligeiros.
-- **Troll Zandalari:** Favor dos Loa.
-- **Vampiro (Zendikar):** Criar Nulos.
-- **Vulpera:** Faro para Encrenca.
-- **Worgen:** Mudança Instintiva.
+Continuam à mão, porque o site não tem o que elas mudam (terreno difícil, queda, objetos, conversa com o mestre): Máquina de Cura, Asas Planadoras, Planar (Simic), Andar na Mata, Pés Ligeiros do troll Lança Negra, Moldar-se, Movimento Imprevisível,
+Criar Nulos, Faro para Encrenca, Mudança Instintiva. O +1d6 do Renascido sai no 🎲 do recurso; some ao teste.
 
 ## 4. Classes
 
@@ -431,7 +386,7 @@ guerreiro 50-55, ladino 57-62, mago 64-70, monge 72-78, paladino 80-85, patrulhe
 
 1. ~~Seção 1~~ ✅
 2. Antecedentes (falta o equipamento dos de 2014).
-3. Raças.
+3. ~~Raças~~ ✅
 4. Subclasses do Livro do Jogador, 2024 e 2014.
 5. Tasha e Xanathar; depois os outros oficiais.
 6. Classes e subclasses de fãs; Novos Arquétipos (em andamento).

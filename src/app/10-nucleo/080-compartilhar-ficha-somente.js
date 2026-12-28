@@ -712,8 +712,8 @@ const situacaoSelecionado = m =>
     .map(([k, n]) => `<option value="${k}"${(m || '') === k ? ' selected' : ''}>${n}</option>`)
     .join('');
 const SITUACAO_ERRO = { preciso: 1, golpeg: 1, golpecq: 1, mirafoc: 1 };
-function situacaoErro(ficha, w, src, alvo, falta, refaz, inspiracao) {
-  const lista = situacaoLigada(src) ? ajudasNoErro(ficha, falta) : [];
+function situacaoErro(ficha, w, src, alvo, falta, refaz, inspiracao, natural) {
+  const lista = situacaoLigada(src) ? [...ajudasNoErro(ficha, falta), ...caosNoErro(ficha, natural, falta)] : []; // caos: 40-ficha/242
   if (!lista.length && !inspiracao) return;
   COMBATE.sitE = { refaz, L: lista, f: ficha.id };
   const soUma = lista.length === 1 && modoDaOportunidade(ficha, lista[0].d.id) === 's';

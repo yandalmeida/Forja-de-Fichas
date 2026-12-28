@@ -407,6 +407,7 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'dhampir')) armas.push(ataque('Mordida Vampírica', '1d4', 'perfurante', 'con'));
   if (ehDaEspecie(ficha, 'naga')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Constrição', '1d6', 'concussão'));
   if (ehDaEspecie(ficha, 'viashino')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Cauda Chicoteante (reação)', '1d4', 'cortante'));
+  armas.push(...armasDosTracos(ficha, armas).map(([nome, dado, tipo, attr]) => ataque(nome, dado, tipo, attr))); // as outras espécies (40-ficha/242)
   // Caçador de Sangue (209), Místico (210) livros de fãs (216) e prestígio (217)
   [...armasDoCacadorDeSangue(ficha), ...armasDoHomebrew2(ficha), ...armasDosFas(ficha, calcula(ficha)), ...armasDoPrestigio(ficha, calcula(ficha))].forEach(
     ({ nome, dado, tipo, attr, flag, bonus = 0 }) => armas.push({ ...ataque(nome, dado, tipo, attr), flag, bonus })

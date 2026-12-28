@@ -802,6 +802,7 @@ const imuneCondicao = (token, k) => {
     !!auraImune(token, k) ||
     !!(f && condicaoImunidadeFicha(f)[k]) ||
     efeitosDoToken(token).some(e => [].concat(e.ic || []).includes(k)) ||
+    (k === 'amedrontado' && semGemeo(infoDoToken(token).f)) || // Gêmeos Khenra (40-ficha/242)
     !!(m && m.imuC && !(k === 'amedrontado' && auraDeDanacaoVence(token)) && tiraAcentos(m.imuC).includes(tiraAcentos(nomeDaCondicao(k)).slice(0, -1)))
   );
 };

@@ -661,10 +661,11 @@ Object.assign(act, {
       hl = presagio.n + ': o d20 vira ' + natural;
       tiraEfeito(token.id, [presagio.id]);
     }
-    if (!presagio && natural === 1 && /halfling|pequenino/i.test(especieDe(ficha).n)) {
+    if (!presagio && natural === 1 && (/halfling|pequenino/i.test(especieDe(ficha).n) || comGemeo(ficha))) {
       natural = sorteiaFace(20);
-      hl = 'Sorte de halfling: o 1 virou ' + natural;
+      hl = (comGemeo(ficha) ? 'Gêmeos Khenra' : 'Sorte de halfling') + ': o 1 virou ' + natural;
     }
+    favorDosLoa(ficha, natural); // mod/ficha/242
     gastaNaSalvaguarda(token);
     let tot = natural + bonus,
       ok = !vantagem.falha && tot >= objeto.dados.cd,

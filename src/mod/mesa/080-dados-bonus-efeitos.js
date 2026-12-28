@@ -78,7 +78,12 @@ function vantagemPeloAlcance(conta, atacante, alvo, alc, pt) {
     }
     if (alvo && alcance && !pt) {
       if (distancia > alcance[1] + 0.01) conta.av = 'fora do alcance (' + textoEmMetros(distancia) + ' de ' + textoEmMetros(alcance[1]) + ')';
-      else if (distancia > alcance[0] + 0.01 && !elite && !maestria(alc.t === 'dist' ? 'sharpshooter_mastery' : 'throwing_mastery'))
+      else if (
+        distancia > alcance[0] + 0.01 &&
+        !elite &&
+        !ignoraLongoAlcance(ficha, alc) &&
+        !maestria(alc.t === 'dist' ? 'sharpshooter_mastery' : 'throwing_mastery')
+      )
         conta.d.push('longo alcance');
     }
   } else if (alvo && !pt && distancia > alc.n + 0.01)

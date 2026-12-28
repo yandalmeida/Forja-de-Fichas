@@ -110,7 +110,7 @@ function reacoesDosPatrulheiros(ficha, contas, ataque) {
 }
 /* Esquiva Predileta (13º): vantagem, isto é, mais um d20 e vale o maior (salvaguardaOpcoes, 20-mesa/130) */
 function esquivaNaSalvaguarda(ficha, atributo, teste) {
-  const quem = SESSAO && MAPA.toks && teste.fonte && MAPA.toks.get(teste.fonte);
+  const quem = SESSAO && MAPA.toks && teste.src && MAPA.toks.get(teste.src);
   if (!quem || !['for', 'des', 'sab'].includes(atributo) || !doPatrulheiro('flagelo', 13)(ficha)) return null;
   if (!ehInimigoFavorito(ficha, quem) || !reacaoSobrando()) return null;
   return { d: 'rola mais um d20 · vale o maior · usa a reação', de_novo: 1, maior: 1, reacao: 1 };

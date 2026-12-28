@@ -197,6 +197,7 @@ Object.assign(act, {
       ...pisoDaPericia(ficha, k), // Talento Confiável, Língua de Prata (40-ficha/214)
       ...poderIndomavel(ficha, sa, contas.sk[k]) // 40-ficha/201
     });
+    gastaTesteArmado(ficha, k); // mod/ficha/242
   },
   ini() {
     const f = fichaAberta(),
@@ -520,6 +521,7 @@ Object.assign(act, {
       descansoDeSuplementos(ficha); // 40-ficha/213
       descansoDosOficiais(ficha); // 40-ficha/215
       descansoDoPrestigio(ficha); // mod/ficha/217
+      descansoDosTracos(ficha); // mod/ficha/242
       limpaMagiasDePergaminho(ficha); // mod/ficha/220
       pressagioRola(ficha); // Presságio (40-ficha/192)
       ficha.rx = {};

@@ -534,3 +534,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   `seCond` (vel0 só com a condição), `armaTp` (tipo do dano da arma) e `semMatar`; `emDuelo`/`dueloReduz` (metade do dano fora do duelo).
 - **E do patrulheiro (27/12)**, em `40-ficha/241` e `mod/ficha/241`: `ehInimigoFavorito(ficha, token)` (`ficha.inimFav`), `emTerrenoFavorito`/`naCidade` (chaves em `dmgX`), `noGrito`, `minhaBesta(eu)` e `bestaTreinada`
   (qualquer besta do SRD com a proficiência somada), `ataqueDoPatrulheiro` (depois de cada ataque, com acertos) e `it.pas` (Percepção passiva vinda de `fontesFx`).
+- **Traços de espécie (27/12)**, em `40-ficha/242`: `comTraco(nome)(ficha)`, `usosDoTraco(ficha, nome)`, `resgatesDosTracos` (salvaguardas que falharam, sem reação), `caosNoErro`, `saiSemRevide`, `dmgX.testeArmado` (vantagem num teste só) e
+  a marca de turno `acertoudeperto` (botões que pedem um acerto corpo a corpo antes).

@@ -18,14 +18,14 @@ function tracoDaEspecieVale(ficha, nome) {
 /* ================= Sorte do Halfling: um 1 natural no d20 rola de novo (e vale o novo) =================
    As salvaguardas pedidas na mesa já fazem isso (mod/mesa/903). Aqui: testes e ataques rolados pela ficha (rolaDados20, 10-nucleo/092)
    e os testes contra a morte (morteRola, 20-mesa/080, e act.rmorte, mod/ficha/900). */
-const temSorteDoHalfling = ficha => tracoDaEspecieVale(ficha, 'Sortudo');
+const temSorteDoHalfling = ficha => tracoDaEspecieVale(ficha, 'Sortudo') || comGemeo(ficha); // Gêmeos Khenra: 40-ficha/242
 
 /* um d20 da ficha, já com a sorte; `notas` (lista) recebe o texto quando a sorte entra */
 function d20DaFicha(ficha, notas) {
   const primeiro = sorteiaFace(20);
   if (primeiro !== 1 || !temSorteDoHalfling(ficha)) return primeiro;
   const novo = sorteiaFace(20);
-  if (notas) notas.push('Sortudo (halfling): o 1 virou ' + novo);
+  if (notas) notas.push((comGemeo(ficha) ? 'Gêmeos Khenra' : 'Sortudo (halfling)') + ': o 1 virou ' + novo);
   return novo;
 }
 

@@ -75,6 +75,7 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   if (afiador) de(afiador.n, afiador.d, afiador);
   const surto = typeof surtoDefensivo === 'function' && surtoDefensivo(ficha, contas); // 40-ficha/236
   if (surto) de('Surto Defensivo', surto.d, surto);
+  resgatesDosTracos(ficha, contas, teste).forEach(o => de(o.n, o.d, o)); // 40-ficha/242
   const esquiva = esquivaNaSalvaguarda(ficha, at, teste); // 40-ficha/241
   if (esquiva) de('Esquiva Predileta', esquiva.d, esquiva);
   const calmo = typeof calmoEControlado === 'function' && calmoEControlado(ficha, contas, teste); // SW5e (40-ficha/223)

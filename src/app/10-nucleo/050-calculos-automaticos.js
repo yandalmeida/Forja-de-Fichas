@@ -386,8 +386,9 @@ function fontesFx(ficha) {
       ...fontesDosGuerreiros(ficha),
       ...fontesDosLadinos(ficha),
       ...fontesDosMonges(ficha),
-      ...fontesDosPatrulheiros(ficha)
-    ); // 40-ficha/230 a 241
+      ...fontesDosPatrulheiros(ficha),
+      ...fontesDosTracos(ficha)
+    ); // 40-ficha/230 a 242
   return o;
 }
 function textoDosEfeitos(efeito) {

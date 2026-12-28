@@ -15,6 +15,7 @@ async function efeitosNoTurnoSemZonas(ent, momento, volta) {
       voltaDaUmbra(token, momento); // mod/ficha/237
       mutacaoRecupera(token, momento); // mod/ficha/235
       giraOManto(token, momento); // mod/ficha/240
+      tracosNoTurno(token, momento); // mod/ficha/242
     }
     if (!efeitos.length) continue;
     if (ids.has(token.id)) auraDeFogoQueima(token, momento);

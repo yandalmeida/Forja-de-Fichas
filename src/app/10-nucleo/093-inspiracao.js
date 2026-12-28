@@ -22,6 +22,7 @@ function rolaComInspiracao(ficha, { nat, outro, modo = 0 }, minimo = 0) {
 }
 function gastaInspiracao(ficha) {
   ficha.insp = false;
+  vigorAmani(ficha); // 40-ficha/242
   salvaFicha(ficha);
   if ((view === 'ficha' || (SESSAO && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
 }
