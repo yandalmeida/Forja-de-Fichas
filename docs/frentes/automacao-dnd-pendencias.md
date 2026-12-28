@@ -21,8 +21,9 @@ Elementos, Forma Corrompida...).
   variantes do Livro do Jogador levam o pacote do antecedente de origem.
 - ✅ (28/12) Ghosts of Saltmarsh, Acquisitions Incorporated, Strixhaven e Ravnica (24) conferidos nos livros do dono: equipamento, característica completa,
   ouro e escolhas. O Agente Dimir leva também o pacote da guilda em que está infiltrado (`infiltrado`, `pacoteDoAntecedente`).
-- **Falta o equipamento de 21 de 2014** (hoje "Roupas comuns" mais o ouro): Atleta (Theros), Antropólogo e Arqueólogo (Tomb of Annihilation), Sem Rosto (Descent into
-  Avernus), Recompensado e Arruinado (Book of Many Things), os 2 de Bigby, os 2 de Ravenloft, os 2 de Witchlight, Agente de Casa (Eberron), os 2 de Dragonlance,
+- ✅ (28/12) Antropólogo e Arqueólogo (Tomb of Annihilation); o Arqueólogo escolhe entre ferramentas de cartógrafo e de navegador.
+- **Falta o equipamento de 19 de 2014** (hoje "Roupas comuns" mais o ouro): Atleta (Theros), Sem Rosto (Descent into
+  Avernus), Recompensado e Arruinado (Book of Many Things; o PDF que o dono mandou em 28/12 cita os dois, mas veio sem as fichas deles), os 2 de Bigby, os 2 de Ravenloft, os 2 de Witchlight, Agente de Casa (Eberron), os 2 de Dragonlance,
   os 2 de Planescape, os 2 de Wildemount e os 2 de Spelljammer. Precisa dos livros.
 - Falta conferir com o livro os números dos 77 de 2024 (o que entra sozinho está completo nos 77).
 - ✅ (28/12) Magias das 10 guildas de Ravnica e das 5 faculdades de Strixhaven entram na lista de quem conjura (`MAG14`, `mod/ficha/252`), no catálogo e nos

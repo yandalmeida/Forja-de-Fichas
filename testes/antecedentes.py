@@ -79,6 +79,8 @@ with sync_playwright() as p:
     sem = J("['avt:pescador,fuzileiro,armador,contrabandista','aci:filho_famoso,mercador_falido,apostador,litigante,estagiario','scc:lorehold,prismari,quandrix,silverquill,witherbloom','ggr:azorius,boros,dimir,golgari,gruul,izzet,orzhov,rakdos,selesnya,simic'].flatMap(l=>l.split(':')[1].split(',')).filter(k=>!window.CONT.EQ14[k])")
     ok('os 24 antecedentes dos quatro livros têm equipamento', not sem, sem)
     cria('fuzileiro'); ok('Fuzileiro: adaga, bandeira e roupas de viajante', all(x in itens() for x in ('Adaga de um companheiro', 'Bandeira', 'viajante')), itens())
+    cria('antropologo'); ok('Antropólogo: diário e bugiganga', 'Diário' in itens() and 'Bugiganga' in itens() and 'Roupas comuns' not in itens(), itens())
+    cria('arqueologo', ferB=['navegador']); ok('Arqueólogo escolhe cartógrafo ou navegador e leva as coisas de escavar', J('fichaAberta().ferr').get('navegador') and not J('fichaAberta().ferr').get('cartografo') and all(x in itens() for x in ('furta-fogo', 'Picareta', 'Pá', 'mapa', 'Barraca')), [itens(), J('fichaAberta().ferr')])
     cria('lorehold'); ok('Lorehold: uniforme, martelo, lanterna e livro', all(x in itens() for x in ('Uniforme escolar', 'Martelo', 'Lanterna coberta', 'Livro de história')), itens())
     cria('prismari', ferB=['alaude']); ok('Prismari aceita instrumento', J('fichaAberta().ferr').get('alaude'), J('fichaAberta().ferr'))
     cria('prismari', ferB=['ferreiro']); ok('ou ferramenta de artesão', J('fichaAberta().ferr').get('ferreiro'), J('fichaAberta().ferr'))

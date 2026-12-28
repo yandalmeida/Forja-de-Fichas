@@ -337,10 +337,11 @@ function idiomaFerramentaHTML(ficha) {
     .filter(k => doAntecedente.esc && ferramentasDoGrupo(doAntecedente.esc.de).some(x => x[0] === k) && !fixT.includes(k) && !ficha.ferC.includes(k))
     .slice(0, doAntecedente.esc ? doAntecedente.esc.q : 0);
   ficha.idi = ficha.idi.slice(0, idiomasLivres);
+  const nomeDaFerramenta = chave => (PROFS.FN[chave] || [0, chave])[1];
   const nomeG = de =>
     de
       .split('|')
-      .map(g => ({ Artesão: 'ferramenta de artesão', Instrumentos: 'instrumento musical', Jogos: 'conjunto de jogo', ladrao: 'ferramentas de ladrão' })[g] || g)
+      .map(g => ({ Artesão: 'ferramenta de artesão', Instrumentos: 'instrumento musical', Jogos: 'conjunto de jogo' })[g] || nomeDaFerramenta(g).toLowerCase())
       .join(' ou ');
   const grupo = (lista, sel, q, act, outros) =>
     `<div class="chips">` +
