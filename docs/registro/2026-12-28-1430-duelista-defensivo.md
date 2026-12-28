@@ -1,0 +1,1 @@
+Mesa: Duelista Defensivo de 2024 aparece em todo acerto corpo a corpo e deixa +proficiência na CA contra corpo a corpo até o próximo turno; Escudo Arcano também é oferecido quando este ataque ainda acerta (o +5 protege dos próximos).

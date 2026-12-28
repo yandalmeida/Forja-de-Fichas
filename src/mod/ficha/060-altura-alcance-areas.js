@@ -41,6 +41,7 @@ const efeitoTemNumero = efeito =>
       efeito.desvDe ||
       efeito.dc ||
       efeito.ca ||
+      efeito.cac ||
       efeito.vel ||
       efeito.vel0 ||
       efeito.res ||

@@ -644,15 +644,17 @@ function reacaoMonstro(token, dano, q) {
     let k;
     if ((k = s.match(/soma (\d+) à CA/i)) && q.n !== 20 && q.t < ca + +k[1] && !(/corpo a corpo/i.test(s) && q.c === false))
       opcoes.push({ n: x.n, d: `CA ${ca + +k[1]} contra ${q.t}: o ataque erra`, fx: () => 0, i, ac: 1 });
-    else if (/escudo arcano/i.test(s) && q.n !== 20 && q.t < ca + 5)
+    else if (/escudo arcano/i.test(s)) {
+      // o +5 fica até o próximo turno: mesmo sem desfazer este acerto, protege dos próximos ataques
+      const erra = q.n !== 20 && q.t < ca + 5;
       opcoes.push({
         n: 'Escudo Arcano',
-        d: `CA ${ca + 5} contra ${q.t}: o ataque erra`,
-        fx: () => ({ v: 0, tx: 'CA +5 até o próximo turno', ca: 5 }),
+        d: erra ? `CA ${ca + 5} contra ${q.t}: o ataque erra` : `CA ${ca + 5} até o próximo turno; este ataque (${q.t}) ainda acerta`,
+        fx: y => (erra ? { v: 0, tx: 'CA +5 até o próximo turno', ca: 5 } : { v: y, tx: 'CA +5 até o próximo turno; este ataque ainda acerta', ca: 5 }),
         i,
         ac: 1
       });
-    else if ((k = s.match(/reduz o dano[^.]*? em (\d+)/i))) opcoes.push({ n: x.n, d: 'reduz ' + k[1], fx: y => Math.max(0, y - k[1]), i });
+    } else if ((k = s.match(/reduz o dano[^.]*? em (\d+)/i))) opcoes.push({ n: x.n, d: 'reduz ' + k[1], fx: y => Math.max(0, y - k[1]), i });
     else if (/metade/i.test(s) && /dano/i.test(s) && !/salvaguarda/i.test(s))
       opcoes.push({ n: x.n, d: 'metade do dano: ' + Math.floor(dano / 2), fx: y => Math.floor(y / 2), i });
   });

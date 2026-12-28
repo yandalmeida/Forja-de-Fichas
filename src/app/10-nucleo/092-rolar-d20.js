@@ -112,7 +112,10 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
   const ver = info.pub || podeMexerNoToken(token);
   const dado = rolagem.dadoDoAlvo(chave);
   const total = dado + bonus + dadosDoAlvo[chave].v;
-  const ca = info.ca == null ? info.ca : info.ca + (porAlvo[chave].cob || 0);
+  const perto = ataqueCorpoACorpo(rolagem, token);
+  // efeito "cac": CA a mais só contra ataque corpo a corpo (Duelista Defensivo de 2024)
+  const caDePerto = perto === false ? 0 : ((token.dados || {}).efs || []).reduce((soma, efeito) => soma + (+efeito.cac || 0), 0);
+  const ca = info.ca == null ? info.ca : info.ca + (porAlvo[chave].cob || 0) + caDePerto;
   const semCa = ca == null || isNaN(ca);
   const passou = dado >= critico || (dado !== 1 && !semCa && total >= ca);
   if (ataque.plano && planoDe(token) !== ataque.plano) {
@@ -125,7 +128,7 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
     a,
     ca: semCa ? null : ca,
     s: src ? src.id : null,
-    c: ataqueCorpoACorpo(rolagem, token)
+    c: perto
   };
   const podeAcertar = dado !== 1 && (passou || semCa);
   const imagem = podeAcertar && regraLigada('efx') ? imagemDesvia(token, src, total) || (semCa ? '' : majestadeDesvia(token, src)) : '';

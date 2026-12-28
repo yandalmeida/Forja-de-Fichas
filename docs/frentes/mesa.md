@@ -210,3 +210,8 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   As esperas do próprio mestre também aparecem no painel (`rpsegue`).
 - Lembrete: a reação parada há mais de 1 minuto vibra uma vez e mostra "⏰ A mesa está esperando a sua resposta" (`lembraDaReacaoParada`).
 - Cura de monstro (mestre) em alvo marcado também vai direto (`marcados` em `rolaMagiaDoMonstro`, mod/mesa/163).
+- Duelista Defensivo (28/12): em 2024 aparece em todo acerto corpo a corpo (com arma de acuidade) e põe o efeito `cac` (+PB na CA só contra corpo a corpo,
+  até o começo do próximo turno; somado em `resultadoNoAlvo`, 10-nucleo/092). Em 2014 continua só quando faz este ataque errar (`duelistaDefensivo`, 20-mesa/080).
+  Escudo Arcano (jogador e monstro) também aparece num acerto que ele não desfaz (até 20 natural), avisando "este ataque ainda acerta":
+  o +5 vale contra os próximos ataques. `fx(y)` devolve o próprio y quando o ataque segue (janela do acerto recebe 1; a do dano, o dano).
+  Teste: `testes/duelista_defensivo.py`.

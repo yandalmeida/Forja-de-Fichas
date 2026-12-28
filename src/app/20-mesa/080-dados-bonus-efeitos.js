@@ -292,6 +292,26 @@ function quemCausouODano(token, ataque, fonte) {
   const autor = token && MAPA.toks.get((ataque && ataque.s) || fonte);
   return autor && autor.id !== token.id && metrosEntre(token, autor) <= ALCANCE_DO_REVIDE ? autor : null;
 }
+/* Duelista Defensivo: reação ao ser acertado corpo a corpo, empunhando arma de acuidade. Em 2014 vale só para este ataque, então só
+   aparece quando faz errar. Em 2024 a proficiência fica na CA contra corpo a corpo até o começo do seu próximo turno (efeito cac),
+   então aparece em todo acerto corpo a corpo: mesmo que este ainda acerte, protege dos próximos (Ataques Múltiplos) */
+function duelistaDefensivo(ficha, contas, ataque, ca, ev, token) {
+  const de2024 = temTalento(ficha, ['duelista']),
+    comAcuidade = (ficha.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(armaBase(w))));
+  if (!comAcuidade || !(de2024 || temTalento(ficha, ['duelista14']))) return null;
+  const erra = ev(contas.pb);
+  if (!de2024) return erra ? { n: 'Duelista Defensivo', d: `CA ${ca + contas.pb} contra ${ataque.t}: o ataque erra`, fx: () => 0, ac: 1 } : null;
+  return {
+    n: 'Duelista Defensivo',
+    d:
+      `CA ${ca + contas.pb} contra corpo a corpo até o seu próximo turno` +
+      (erra ? `: este ataque (${ataque.t}) erra` : `; este ataque (${ataque.t}) ainda acerta`),
+    // fx recebe 1 na janela do acerto e o dano na hora do dano: se este ataque ainda acerta, devolve o que recebeu
+    fx: y => (erra ? 0 : { v: y, tx: `CA ${ca + contas.pb} contra corpo a corpo até o seu próximo turno; este ataque ainda acerta` }),
+    ac: 1,
+    paga: () => token && pedeCondicoes([token.id], [], 'Duelista Defensivo', { src: token.id, cac: contas.pb, n: 1, q: 'ini', anc: 'src' })
+  };
+}
 function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
   const autor = quemCausouODano(token, ataque, fonte);
   const O = [],
@@ -300,12 +320,18 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
     ele = ELEM.some(e => busca.includes(e)),
     ca = ataque ? (ataque.ca ?? contas.ca) : contas.ca;
   // com uso grátis e espaço ao mesmo tempo, a pessoa escolhe qual gastar
-  const escudoServe = ev(5) || /mísseis mágicos/i.test(de || '');
+  // o +5 dura até o começo do seu próximo turno: num acerto que ele não desfaz, ainda serve contra os próximos ataques
+  const escudoErra = ev(5) || /mísseis mágicos/i.test(de || ''),
+    escudoServe = escudoErra || !!ataque;
   (escudoServe ? pagamentosDaMagia(ficha, contas, 'escudo arcano') : []).forEach((M, k) =>
     O.push({
       n: 'Escudo Arcano' + (k ? ' (com espaço)' : ''),
-      d: ataque ? `CA ${ca + 5} contra ${ataque.t}: o ataque erra · gasta ${M.tx}` : 'anula os mísseis · gasta ' + M.tx,
-      fx: () => 0,
+      d: !ataque
+        ? 'anula os mísseis · gasta ' + M.tx
+        : escudoErra
+          ? `CA ${ca + 5} contra ${ataque.t}: o ataque erra · gasta ${M.tx}`
+          : `CA ${ca + 5} até o seu próximo turno; este ataque (${ataque.t}) ainda acerta · gasta ${M.tx}`,
+      fx: y => (escudoErra ? 0 : { v: y, tx: `CA ${ca + 5} até o seu próximo turno; este ataque ainda acerta` }),
       mag: M,
       cast: 1,
       ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
@@ -332,14 +358,8 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de, fonte) {
       }
     });
   }
-  if (
-    temTalento(ficha, ['duelista', 'duelista14']) &&
-    ataque &&
-    ataque.c !== false &&
-    ev(contas.pb) &&
-    (ficha.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(armaBase(w))))
-  )
-    O.push({ n: 'Duelista Defensivo', d: `CA ${ca + contas.pb} contra ${ataque.t}: o ataque erra`, fx: () => 0, ac: 1 });
+  const duelista = ataque && ataque.c !== false && duelistaDefensivo(ficha, contas, ataque, ca, ev, token);
+  if (duelista) O.push(duelista);
   poeAparar(ficha, contas, ataque, O, recursos);
   const E_ = ele && magiaMaisBarata(ficha, contas, 'absorver elementos');
   if (E_)

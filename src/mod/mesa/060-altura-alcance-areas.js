@@ -565,6 +565,7 @@ function efeitoDetalhe(efeito) {
             ' do turno'
     );
   if (efeito.ca) partes.push('CA ' + comSinal(+efeito.ca));
+  if (efeito.cac) partes.push('CA ' + comSinal(+efeito.cac) + ' contra corpo a corpo');
   if (efeito.dk) partes.push(efeito.dk + ' nos testes');
   for (const k in efeito.skm || {}) partes.push(comSinal(+efeito.skm[k]) + ' em ' + (NOME_DA_PERICIA[k] || k));
   if (efeito.desvDe) partes.push('desvantagem para quem o acertou, até o fim do turno');
@@ -635,6 +636,7 @@ function efeitoMonta(token, conds, de, molde) {
     'dk',
     'dc',
     'ca',
+    'cac', // CA só contra corpo a corpo (Duelista Defensivo, 20-mesa/080)
     'vel',
     'vel0',
     'vp',
