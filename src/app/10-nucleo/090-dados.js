@@ -289,7 +289,9 @@ function ataqueEsperandoDano() {
 function mostraRolagem(rolagem) {
   const aviso = SINAIS_DE_AVISO.has(rolagem.total);
   const soInforma = (aviso || rolagem.mudo || rolagem.informa) && !rolagem.after && !rolagem.aplica && !rolagem.insp;
-  if (soInforma && ataqueEsperandoDano()) {
+  // e o "Dano enviado" não cobre os dados do dano que acabou de sair
+  const danoNaTela = rolagem.informa && mostrandoDanoRolado && $('#toast').classList.contains('show');
+  if (soInforma && (ataqueEsperandoDano() || danoNaTela)) {
     const semMarcas = document.createElement('i');
     semMarcas.innerHTML = String(rolagem.det || '').replace(/<br>/g, ' · ');
     avisaNaMesa([rolagem.label, aviso ? '' : rolagem.total, semMarcas.textContent].filter(Boolean).join(' · '));
@@ -324,6 +326,7 @@ function mostraRolagem(rolagem) {
   if (rolagem.aplica && window.aplicaDanoSozinho) window.aplicaDanoSozinho();
   desenhaAvisoDaRolagem(rolagem, el, cr, tag);
   danoEsperando = rolagem.after ? { ...rolagem.after, crit: cr } : null;
+  mostrandoDanoRolado = !!rolagem.aplica;
   ofereceDepoisDoD20(rolagem, el);
   if (typeof rolagem.total === 'number' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const elemento = $('#tt');
@@ -344,6 +347,7 @@ function mostraRolagem(rolagem) {
   relogioDoAviso = setTimeout(() => el.classList.remove('show'), rolagem.after || rolagem.aplica || rolagem.fica || rolagem.insp ? 12000 : 4500);
 }
 let danoEsperando = null;
+let mostrandoDanoRolado = false;
 function desenhaHistorico() {
   $('#hist').innerHTML = historicoDeRolagens.length
     ? historicoDeRolagens
