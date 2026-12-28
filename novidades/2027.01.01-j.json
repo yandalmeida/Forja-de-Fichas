@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Reações e efeitos que duram",
+ "melhor": [
+  "Feitiçaria Inata: a CD com +1 aparece na ficha, o Ataque mágico rola com vantagem e ela desliga sozinha depois de 1 minuto ou no fim do combate",
+  "Duelista Defensivo (2024) e Escudo Arcano aparecem em todo acerto: o bônus na CA vale até o seu próximo turno e protege dos próximos ataques"
+ ],
+ "novo": [
+  "Ataque Descuidado do bárbaro: quem ataca o bárbaro descuidado tem vantagem até o próximo turno dele"
+ ],
+ "corrigido": [
+  "Medalha da Tartaruga (+5 até o próximo turno), Combatente Perspicaz, Arma Mórfica e Pássaro de Fogo terminam no tempo certo"
+ ]
+}
