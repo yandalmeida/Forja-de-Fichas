@@ -147,10 +147,10 @@ with sync_playwright() as p:
     # o ataque de verdade: rola com a arma, clica no dano
     E(G,"salvaDadosDoToken(MAPA.toks.get('tO'),{ca:1,mon:{...MAPA.toks.get('tO').dados.mon,ca:'1'},hp:60})"); W(700)
     def ataca(alvo,flag=''):
-        for _ in range(5):  # CA 1: só o 1 natural erra; se sair, ataca de novo
-            E(P,"mudaFicha(f=>{f.insp=false;f.armas[0].flag='%s'});gravaEconomia(MAPA.toks.get('tA'),{ac:undefined,atq:undefined});fechaJanela();0"%flag); marca(alvo); W(300)
-            A_(P,'atk',v='0'); W(1500)
-            if 'errou' not in M2(P): break
+        # dado preso em 10: com 1 natural o ataque erra, e errando a marca não vale mesmo
+        E(P,"window.__sorteio=window.__sorteio||crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>a.fill(9);0")
+        E(P,"mudaFicha(f=>{f.insp=false;f.armas[0].flag='%s'});gravaEconomia(MAPA.toks.get('tA'),{ac:undefined,atq:undefined});fechaJanela();0"%flag); marca(alvo); W(300)
+        A_(P,'atk',v='0'); W(1500); E(P,"crypto.getRandomValues=window.__sorteio;0")
         E(P,"act.dano()"); W(700); return M2(P)
     tx=ataca('tO'); ok('Trato: acertou montado, a montaria pode atacar ou se mover','Lobo' in tx and 'Garra' in tx and 'Mover' in tx,tx[:200])
     b_=P.locator('#modalroot button',has_text='Garra')
