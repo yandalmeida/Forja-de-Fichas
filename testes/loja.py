@@ -26,6 +26,20 @@ with sync_playwright() as p:
     E("(()=>{const f=fichaAberta();f.moedas={po:3,pp:0,pc:0};salvaFicha(f)})()")
     ok('troco entre moedas',E("JSON.stringify(pagarComMoedas({po:3,pp:0,pc:0},250))")=='{"po":0,"pp":5,"pc":0}',E("JSON.stringify(pagarComMoedas({po:3,pp:0,pc:0},250))"))
     ok('sem moedas suficientes não paga',E("pagarComMoedas({po:1,pp:0,pc:0},250)") is None)
+    # "Ler tudo": a descrição inteira no cartão, sem fechar a loja nem perder a cesta
+    g.click('[data-a=ljabre] >> nth=0');W();g.fill('#lj-q','corda');W();g.locator('[data-a=ljadd]').first.click();W()
+    g.fill('#lj-q','rouxinol');W();c=g.locator('.lj-it').first;corta=lambda:c.locator('small').last.evaluate('e=>e.scrollHeight>e.clientHeight+2')
+    ok('fechado, o cartão corta o texto longo',corta());c.locator('[data-a=ljler]').click();W()
+    ok('Ler tudo mostra a descrição inteira',not corta() and c.locator('[data-a=ljler]').get_attribute('aria-expanded')=='true')
+    tx=c.locator('.lj-tudo').inner_text();ok('e os poderes, com cargas e CD','Cargas: 6' in tx and 'Lentidão' in tx and 'CD 18' in tx and '2 cargas' in tx,tx)
+    ok('artefato não tem preço',E("itensDaLoja().find(x=>x.k==='m_au_rouxinol').pr")==0)
+    ok('a cesta continua',E("LOJA.cesta.length")==1);c.locator('[data-a=ljler]').click();W();ok('Fechar volta ao tamanho normal',corta() and not c.locator('.lj-tudo').count())
+    def ler(nome):
+        g.fill('#lj-q',nome);W();x=g.locator('.lj-it').first;x.locator('[data-a=ljler]').click();W();return x.inner_text()
+    tx=ler('adaga');ok('arma comum: explica as propriedades','Acuidade' in tx and 'Arremesso' in tx and 'Pode usar FOR ou DES' in tx,tx)
+    tx=ler('cota de malha');ok('armadura: força mínima e furtividade','Força mínima: 13' in tx and 'desvantagem' in tx,tx)
+    ruins=E("JSON.stringify(itensDaLoja().filter(x=>/undefined|NaN|\\[object/.test(detalhesDaLojaHTML(x))).map(x=>x.n))");ok('nenhum item com detalhe quebrado',ruins=='[]',ruins)
+    E("fechaJanela()")
     # sem custo + armadura mágica com base escolhida
     g.click('[data-a=ljabre] >> nth=0');W();g.fill('#lj-q','armadura +1');W();g.locator('[data-a=ljadd]').first.click();W()
     g.select_option('[data-ljbase="0"]','placas');W()

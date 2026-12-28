@@ -72,3 +72,4 @@ Só leitura, na versão 2026.12.27-f: página principal, mesas de D&D e de Cyber
 ## Falta
 - Publicado com o ok do dono em 23/12/2026 (ver a versão "Visual mais claro e combate melhor no celular").
 - Conferir num celular de verdade e com leitor de tela.
+- **Loja, "Ler tudo" (28/12):** `act.ljler` abre o cartão no lugar (classe `aberto`) e `detalhesDaLojaHTML` (mod/ficha/180) monta os detalhes por tipo de produto. Os textos das propriedades de arma são `TEXTO_DA_PROPRIEDADE` (10-nucleo/050), os mesmos do Tomo.

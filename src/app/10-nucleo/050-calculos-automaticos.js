@@ -1619,6 +1619,23 @@ const PROPRIEDADES_DA_ARMA = [
   ['municao', 'Munição'],
   ['recarga', 'Recarga']
 ];
+/* o que cada propriedade faz (verbete da arma no Tomo e "Ler tudo" da loja) */
+const TEXTO_DA_PROPRIEDADE = {
+  acuidade: 'Pode usar FOR ou DES no ataque e no dano, o mesmo para os dois.',
+  leve: 'Serve para lutar com duas armas: depois de atacar com uma arma leve, pode atacar com outra usando a ação bônus.',
+  pesada: 'Desajeitada para quem não tem porte: criaturas Pequenas (2014), ou com menos de 13 em FOR ou DES (2024), atacam com desvantagem.',
+  duas: 'Precisa das duas mãos para atacar.',
+  versatil: 'Pode ser usada com uma ou duas mãos; com duas, o dado de dano aumenta.',
+  alcance: 'Alcança 1,5 m a mais.',
+  arremesso: 'Pode ser arremessada, com o mesmo atributo do ataque corpo a corpo.',
+  municao: 'Gasta munição a cada ataque. Depois da luta, dá para recuperar metade.',
+  recarga: 'Só um disparo por ação, ação bônus ou reação, mesmo com Ataque Extra.'
+};
+/* propriedades da arma da tabela, com Acuidade, como [chave, nome] */
+const propriedadesComNome = arma =>
+  [...propriedadesDaArma(arma[0]), ...(arma[3] === 'f' ? ['acuidade'] : [])]
+    .filter((chave, i, todas) => todas.indexOf(chave) === i)
+    .map(chave => [chave, (PROPRIEDADES_DA_ARMA.find(([k]) => k === chave) || [chave, 'Acuidade'])[1]]);
 const ferramentaExpAuto = f => !window.ARTIF.novo(f) && f.classes.some(x => x.c === 'artifice' && +x.n >= 6); // só o da Tasha dobra ferramentas
 /* ---------- Tema por ficha ---------- */
 const CORES = [

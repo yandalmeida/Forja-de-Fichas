@@ -17,6 +17,17 @@ Object.assign(act, {
     LOJA.rar = b.dataset.v;
     desenhaLoja();
   },
+  ljler(botao) {
+    const cartao = botao.closest('.lj-it');
+    const produto = itensDaLoja().find(y => y.id === botao.dataset.v);
+    if (!cartao || !produto) return;
+    const aberto = cartao.classList.toggle('aberto');
+    botao.setAttribute('aria-expanded', aberto);
+    botao.textContent = aberto ? 'Fechar' : 'Ler tudo';
+    const detalhes = cartao.querySelector('.lj-tudo');
+    if (detalhes) detalhes.remove();
+    if (aberto) cartao.querySelector('.lj-pe').insertAdjacentHTML('beforebegin', detalhesDaLojaHTML(produto));
+  },
   ljadd(botao) {
     const produto = itensDaLoja().find(y => y.id === botao.dataset.v);
     if (!produto) return;

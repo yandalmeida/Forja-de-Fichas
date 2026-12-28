@@ -250,6 +250,7 @@ for (const a of [
   'livre',
   'ljabre',
   'ljadd',
+  'ljler',
   'ljcat',
   'ljdel',
   'ljok',

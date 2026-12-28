@@ -131,6 +131,10 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 .lj-it[data-rar="incomum"],.lj-it[data-rar="premium"]{--rar:light-dark(#25733a,#6fcf86)}.lj-it[data-rar="raro"],.lj-it[data-rar="protótipo"]{--rar:light-dark(#1f5fb8,#7db4f5)}.lj-it[data-rar="muito raro"],.lj-it[data-rar="avançado"]{--rar:light-dark(#6f35b5,#c19bf2)}.lj-it[data-rar="lendário"]{--rar:light-dark(#a85508,#f2a551)}.lj-it[data-rar="artefato"]{--rar:light-dark(#a31f2c,#f58a8f)}
 .lj-ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--rar) 16%,transparent);border:1px solid color-mix(in srgb,var(--rar) 40%,transparent)}
 .lj-it b{display:block;font-size:15px;line-height:1.25}.lj-it small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lj-it.aberto{grid-column:1/-1;border-color:var(--rar)}.lj-it.aberto:hover{transform:none}.lj-it.aberto small{display:block;overflow:visible;font-size:15px;line-height:1.5;color:inherit;white-space:pre-line}
+.lj-tudo{grid-column:1/-1;margin:0;padding:10px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:6px;font-size:14px;line-height:1.4}.lj-tudo b{display:inline;font-size:14px}
+.lj-ler{min-height:32px;padding:4px 0;border:0;background:none;color:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (pointer:coarse){.lj-ler{min-height:44px;padding:0 12px 0 0}}
 .lj-meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mute)}.lj-rar{color:var(--rar);font-weight:700;text-transform:capitalize}
 .lj-pe{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}.lj-pe b{font-size:15px;color:light-dark(color-mix(in srgb,var(--gold) 84%,#000),var(--gold))}
 .lj-cesta{border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;background:color-mix(in srgb,var(--bg) 70%,var(--panel))}

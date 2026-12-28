@@ -1096,7 +1096,6 @@ function verbeteEquipamento(verbete, edicao) {
   if (verbete.w) {
     const arma = verbete.w,
       al = ALCANCE_D[arma[0]],
-      pr = propriedadesDaArma(arma[0]),
       m = PROFS.MAEST[arma[0]];
     fa.push(
       ['Dano', esc(danoBaseDaArma(arma, '20' + edicao) + ' ' + arma[2])],
@@ -1106,26 +1105,9 @@ function verbeteEquipamento(verbete, edicao) {
     if (al) fa.push(['Alcance', al.map(numeroComVirgula).join('/') + ' m']);
     if (PESO_DA_ARMA[arma[0]]) fa.push(['Peso', numeroComVirgula(PESO_DA_ARMA[arma[0]]) + ' kg']);
     if (m && edicao === '24') fa.push(['Maestria', linkDoTomo('equipamento', 'maestria-' + m, edicao)]);
-    const PROPRIEDADES = {
-        leve: 'Serve para lutar com duas armas: depois de atacar com uma arma leve, pode atacar com outra usando a ação bônus.',
-        pesada: 'Desajeitada para quem não tem porte: criaturas Pequenas (2014), ou com menos de 13 ' + 'em FOR ou DES (2024), atacam com desvantagem.',
-        duas: 'Precisa das duas mãos para atacar.',
-        versatil: 'Pode ser usada com uma ou duas mãos; com duas, o dado de dano aumenta.',
-        alcance: 'Alcança 1,5 m a mais.',
-        arremesso: 'Pode ser arremessada, com o mesmo atributo do ataque corpo a corpo.',
-        municao: 'Gasta munição a cada ataque. Depois da luta, dá para recuperar metade.',
-        recarga: 'Só um disparo por ação, ação bônus ou reação, mesmo com Ataque Extra.'
-      },
-      P = pr.concat(arma[3] === 'f' && !pr.includes('acuidade') ? ['acuidade'] : []);
-    html = P.length
-      ? `<h2>Propriedades</h2>` +
-        P.map(k =>
-          fatoHTML(
-            0,
-            (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, 'Acuidade'])[1],
-            k === 'acuidade' ? 'Pode usar FOR ou DES no ataque e no dano, o mesmo para os dois.' : PROPRIEDADES[k]
-          )
-        ).join('')
+    const propriedades = propriedadesComNome(arma);
+    html = propriedades.length
+      ? `<h2>Propriedades</h2>` + propriedades.map(([chave, nome]) => fatoHTML(0, nome, TEXTO_DA_PROPRIEDADE[chave])).join('')
       : '<p class="mute">Nenhuma propriedade especial.</p>';
   } else if (verbete.a) {
     const a = verbete.a;

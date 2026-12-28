@@ -162,7 +162,7 @@ function poeItensNaLoja(lista) {
     if (pr == null && doCatalogo.preco != null) pr = +doCatalogo.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
     if (pr == null)
       pr = rar
-        ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) + precoDaBaseDoItem(chave, doCatalogo)
+        ? Math.round((PRECO_POR_RARIDADE[rar] ?? 400) * (meia ? 0.5 : 1)) + precoDaBaseDoItem(chave, doCatalogo)
         : cat === 'alquimia'
           ? 25
           : cat === 'homebrew'
@@ -327,7 +327,8 @@ function cartaoDaLojaHTML(x) {
     `<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}` +
     (x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : '') +
     (x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : '') +
-    `</div></div><div class="lj-pe"><b>${x.pr ? precoTexto(x.pr) : '—'}</b>` +
+    `</div><button class="lj-ler" data-a="ljler" data-v="${esc(x.id)}" aria-expanded="false" aria-label="Ler tudo sobre ${esc(x.n)}">Ler tudo</button>` +
+    `</div><div class="lj-pe"><b>${x.pr ? precoTexto(x.pr) : '—'}</b>` +
     `<button class="btn sm" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button>` +
     `</div></div>`
   );

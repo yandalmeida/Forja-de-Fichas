@@ -52,6 +52,43 @@ function lojaHTML(ficha) {
     `</div>`
   );
 }
+/* ---- "Ler tudo": o cartão ocupa a linha inteira, mostra a descrição sem cortes e o que o site faz sozinho com o item ---- */
+const linhaDoItem = (nome, texto) => (texto ? `<li><b>${esc(nome)}:</b> ${esc(texto)}</li>` : '');
+function textoDoPoder(poder) {
+  const usos = +poder.max ? poder.max + (poder.max > 1 ? ' usos, ' : ' uso, ') + TEXTO_DA_RECARGA[poder.rest || 'longo'] : '';
+  const sobra = poder.txt && poder.txt !== poderEfeitoTexto(poder) ? poder.txt : '';
+  return [poderAcaoTexto(poder), poderEfeitoTexto(poder), sobra, usos].filter(Boolean).join(' · ');
+}
+function detalhesDaArma(arma) {
+  const alcance = ALCANCE_D[arma[0]];
+  return (
+    linhaDoItem('Alcance', alcance ? alcance.map(metros => String(metros).replace('.', ',')).join('/') + ' m' : '') +
+    propriedadesComNome(arma)
+      .map(([chave, nome]) => linhaDoItem(nome, TEXTO_DA_PROPRIEDADE[chave]))
+      .join('')
+  );
+}
+function detalhesDaArmadura(chave) {
+  return (
+    linhaDoItem('Força mínima', String(ARMADURA_FOR[chave] || '')) +
+    linhaDoItem('Furtividade', ARMADURAS_BARULHENTAS.includes(chave) ? 'com desvantagem' : 'normal')
+  );
+}
+function detalhesDoItem(chave) {
+  const item = TALENTOS_E_ITENS.I[chave] || {};
+  const bonusDaArma = +item.arma ? comSinal(+item.arma) + ' no ataque e no dano' : '';
+  return (
+    linhaDoItem('Sintonia', item.sint ? 'exige' : '') +
+    linhaDoItem('Cargas', String(item.cargas || '')) +
+    linhaDoItem('Arma', [(item.fixa || {}).base, bonusDaArma].filter(Boolean).join(', ')) +
+    linhaDoItem('Bônus automáticos', textoDosEfeitos(item.fx)) +
+    (item.pw || []).map(poder => linhaDoItem(poder.n || item.n, textoDoPoder(poder))).join('')
+  );
+}
+function detalhesDaLojaHTML({ kind, k }) {
+  const linhas = kind === 'w' ? detalhesDaArma(ARMAS_DND[k]) : kind === 'a' ? detalhesDaArmadura(k) : kind === 'i' ? detalhesDoItem(k) : '';
+  return linhas ? `<ul class="lj-tudo">${linhas}</ul>` : '';
+}
 function desenhaLoja() {
   const f = fichaAberta();
   if (!f) return;
