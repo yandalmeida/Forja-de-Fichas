@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-27",
+ "titulo": "Áreas editáveis e mira com alcance",
+ "novo": [
+  "Ficha: botão 🎯 para mudar a forma e o tamanho da área de magias e habilidades; a mira do mapa já abre com a área nova"
+ ],
+ "melhor": [
+  "A mira das magias respeita o alcance; Convocar Relâmpagos atinge 1,5 m em volta do ponto, fica sob a nuvem e soma +1d10 numa tempestade; Meteoros de Melf lançam de novo"
+ ],
+ "corrigido": [
+  "Fichas de 2014 voltam a abrir a mira das magias de área; Raio Solar e Sono de 2014 com a área certa"
+ ]
+}
