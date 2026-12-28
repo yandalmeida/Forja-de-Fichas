@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Um alvo por marca, áreas dos itens e descrição na loja",
+ "novo": [
+  "Loja: \"Ler tudo\" mostra a descrição inteira do item, com poderes, cargas e propriedades.",
+  "Itens com área (cone da Fúria do Dragão, Trombeta do Estrondo, rosas de dragão e outros) abrem a mira no mapa."
+ ],
+ "melhor": [
+  "Brilho Interior e Consumo Radiante dos aasimares saem sozinhos no fim do seu turno.",
+  "Cada golpe guarda o seu teste de concentração no painel do combate até você rolar."
+ ],
+ "corrigido": [
+  "Marca do Caçador e Bruxaria somam dano só contra o alvo marcado. Quando ele cai, a ação bônus passa a marca para outro.",
+  "Tirar 20 com a Arma da Fúria do Dragão não apaga mais o botão de rolar o dano.",
+  "Usar um item sem marcar ninguém não gasta mais o uso do dia, e artefatos não aparecem mais por 200 po."
+ ]
+}
