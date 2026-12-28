@@ -172,20 +172,20 @@ ACOES_DOS_LIVROS.push(
     id: 'highlander',
     n: 'Highlander',
     dica: 'Ação bônus e 2 Pontos Wuju, 3 rodadas: + 3 m, sem agarrado, contido nem perda de deslocamento',
-    quando: oficial('guerreiro', 'yan_wuju', 15),
+    quando: ficha => comWuju(15)(ficha),
     recurso: 'Pontos Wuju'
   },
   {
     id: 'highmais',
     n: 'Highlander: + 1 rodada',
     dica: 'Um inimigo morreu nesta rodada',
-    quando: oficial('guerreiro', 'yan_wuju', 15)
+    quando: ficha => comWuju(15)(ficha)
   },
   {
     id: 'cacadaimpl',
     n: 'Caçada Implacável',
     dica: '1×/turno, ao derrubar um inimigo: recupera 1 Ponto Wuju',
-    quando: oficial('guerreiro', 'yan_wuju', 18)
+    quando: ficha => comWuju(18)(ficha)
   },
   {
     id: 'metabestranho',

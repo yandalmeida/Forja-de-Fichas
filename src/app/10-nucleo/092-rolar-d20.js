@@ -156,6 +156,7 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
   }
   efeitosDeQuemAtacou(src, alvos, false, acertos.length > 0, extra.semRevelar);
   if (typeof anotaAtaqueDoGuerreiro === 'function') anotaAtaqueDoGuerreiro({ extra, src }, acertos); // 40-ficha/236
+  if (window.ritmoNoAcerto) window.ritmoNoAcerto({ extra, src }, acertos); // mod/ficha/251
   if (window.ataqueDeQuemTemTraco) window.ataqueDeQuemTemTraco({ extra, src }, acertos); // mod/ficha/242
   if (typeof anotaAtaqueDoPatrulheiro === 'function') anotaAtaqueDoPatrulheiro({ extra, src, alvos }, acertos); // 40-ficha/241
   if (extra.oa && src && acertos.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14'])) {

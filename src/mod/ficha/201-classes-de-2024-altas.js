@@ -68,6 +68,7 @@ function recuperacoesNaIniciativa(ficha) {
   }
   recuperaDisparoOuEspirito(ficha, notas); // Arqueiro Arcano e Samurai (213)
   recuperaSeAcabou(ficha, notas); // Legião de Um (247)
+  ritmoNaIniciativa(ficha, notas); // Reflexos Wuju (251)
   return notas;
 }
 

@@ -109,7 +109,8 @@ function falhasContraAMorte(ficha, dano, pvAntes, pvMaximo, critico, notas) {
 /* tira o dano dos PV temporários e depois dos PV; notas recebe o que aconteceu, para mostrar */
 function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   const dosTemporarios = Math.min(+ficha.pv.temp || 0, v);
-  const dano = v - dosTemporarios;
+  const sofrido = v - dosTemporarios;
+  const dano = sofrido - guardaNoPoco(ficha, sofrido, notas); // Cruzado (mod/ficha/251)
   const antes = +ficha.pv.atual || 0;
   const morte = (ficha.morte = ficha.morte || { s: 0, f: 0 });
   const cairia = antes > 0 && dano >= antes;
@@ -130,10 +131,10 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
     notas.push('desacordado, dano não letal');
   }
   if (ficha.pv.atual === 0 && ficha.conc) ficha.conc = '';
-  respostaAoFerimento(token, ataque, dano);
+  respostaAoFerimento(token, ataque, sofrido);
   guardaReacaoAdiada(ficha, contas, v); // 40-ficha/211
-  devolveDanoDoJuramento(token, ataque, dano, ficha, contas); // Conquista e Redenção (40-ficha/213)
-  devolveSofrimentoMutuo(token, ataque, dano); // Maldição de Sangue (40-ficha/209)
+  devolveDanoDoJuramento(token, ataque, sofrido, ficha, contas); // Conquista e Redenção (40-ficha/213)
+  devolveSofrimentoMutuo(token, ataque, sofrido); // Maldição de Sangue (40-ficha/209)
 }
 
 /* CD para manter a concentração depois do dano; 0 = não precisa testar */

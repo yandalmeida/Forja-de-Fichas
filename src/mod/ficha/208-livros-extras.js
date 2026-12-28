@@ -233,6 +233,7 @@ function depoisDoDanoDosLivros(pendente) {
   if (eu) acertoDosGuerreiros(pendente, ficha, eu); // 236
   if (eu) laminaAmaldicoaQuemAcerta(pendente, eu); // 240
   if (eu) criticoHemorragico(pendente, ficha, eu); // 249
+  if (eu) guardaODanoDoAlfa(pendente); // 251
   if (
     !eu ||
     !alvo ||
@@ -265,6 +266,7 @@ function quedaDosLivros(ficha, contas) {
     quedaDosArquetipos(ficha, contas) ||
     quedaDosPatronos(ficha) ||
     quedaNaAura(ficha) || // 240
+    duroDeMatar(ficha) || // 251
     enganaAMorte(ficha, contas); // 212, 213, 215, 230, 231 e 232
   if (sentinela) return sentinela;
   const paga = recurso => {

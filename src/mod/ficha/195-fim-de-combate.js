@@ -59,6 +59,7 @@ function combateAcabouNaMinhaFicha() {
   }
   if (!combateEmCurso) return;
   combateEmCurso = false;
+  if (!soLeitura) descontaOPoco(); // Cruzado: o que ficou guardado sai agora (251)
   const ficha = minhaFicha();
   if (!ficha || ehCpr(ficha) || soLeitura) return;
   ofereceRecolher(ficha); // mod/ficha/228

@@ -863,7 +863,7 @@ function salvaguardaRolaMonstro(objeto, token) {
 /* efeito para quem passou na salvaguarda (d.efOk: lista de moldes, cada um vira um efeito) */
 function efeitoDeQuemPassou(dados, porT) {
   if (!dados.efOk) return;
-  const passaram = (dados.alvos || []).filter(tid => (porT.get(tid) || {}).ok);
+  const passaram = (dados.alvos || []).filter(tid => (porT.get(tid) || {}).ok && !temperaProtege(tid, dados)); // Têmpera (mod/ficha/251)
   if (!passaram.length) return;
   // nomes diferentes: dois efeitos com o mesmo nome e a mesma origem se substituem (pedeCondicoes)
   for (const molde of [].concat(dados.efOk)) pedeCondicoes(passaram, [], dados.nome + (molde.rot ? ': ' + molde.rot : ' (passou)'), molde);

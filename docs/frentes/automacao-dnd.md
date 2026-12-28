@@ -548,6 +548,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Outros livros oficiais mais antigos (28/12)**, em `40-ficha/247` e `mod/ficha/247` (botões, fase da lua, eco duplo, alcance e tamanho do Gigante). `tiposIgnoradosNoTexto` (20-mesa/120) lê frase por frase o que ignora resistência.
 - **Livros oficiais novos (28/12)**, em `40-ficha/248` e `mod/ficha/248` (vestígio, pedra, amuletos, modificações do companheiro, enxame). `9d6m3` em `leExpressao` = piso no dado; `magiaDeQuemMarcou` = desvantagem contra as magias de alguém.
 - **Livros de fãs (28/12)**, em `40-ficha/249` e `mod/ficha/249` (golpes a mais numa tabela só, Ghaal'shaarat, Highlander, doses da Bruxa). `ehArmaDeFogo` (40-ficha/242) reconhece a arma inteira.
+- **Cruzado e Lâmina Wuju (28/12)**, em `40-ficha/251` e `mod/ficha/251`. O dano do Cruzado em combate fica em `ficha.poco` (`guardaNoPoco`, chamado por `danoNosPv`) e sai no fim do turno dele, no aparelho do dono (`pocoNoFimDoTurno`). O que gasta do poço some de lá: é a leitura do site, já que o catálogo só diz "gasta". O Ritmo é o recurso, contado para cima.
+- **Golpes a mais (28/12):** `golpeComArma` (mod/ficha/221) soma o que está ligado na ficha, como o ataque comum; `marcaDaArma` diz se o dano é mágico e o que ignora.
 
 **Imagem deslocada automática (28/12, `mod/mesa/238`).** `fx.imgd` no item = ataques contra quem usa têm desvantagem até sofrer dano. `imagemDeslocadaDo` entra em
 `vantagemNoAtaque` (mod/mesa/060) e `apagaImagemDeslocada` em `danoNaFicha` (mod/mesa/131): põe o efeito `IMAGEM_APAGADA`, que vence no turno de quem usa (Imitador do SW5e: 10

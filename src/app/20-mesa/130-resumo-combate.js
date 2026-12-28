@@ -62,6 +62,8 @@ function salvaguardaOpcoes(ficha, contas, at, teste, ja) {
   // Matador de Magos (2024), Mente Protegida: transforma uma falha de Inteligência, Sabedoria ou Carisma em sucesso
   if (!v14 && ['int', 'sab', 'car'].includes(at) && temTalento(ficha, ['matamagos']) && (recurso = res(/^Mente Protegida/i)))
     de('Mente Protegida', 'passa na salvaguarda · 1× por descanso', { res: recurso.id, passa: 1 });
+  const fervor = surtoFervoroso(ficha); // Cruzado (40-ficha/251)
+  if (fervor) de('Surto Fervoroso', fervor.d, fervor);
   if (podeUsarInspiracao(ficha, teste.modo || 0)) de(nomeDaInspiracao(ficha), textoDaInspiracao(ficha), { insp: 1, de_novo: 1 }); // 10-nucleo/093
   if (!v14 && tem(/^Golpe de Sorte$/i) && !rx.golpe && 20 + teste.b >= teste.cd) de('Golpe de Sorte', 'o d20 vira 20', { rx: ['golpe', 1], vinte: 1 });
   const aparencias = typeof salvarAsAparencias === 'function' && salvarAsAparencias(ficha, contas, teste); // hobgoblin (40-ficha/208)

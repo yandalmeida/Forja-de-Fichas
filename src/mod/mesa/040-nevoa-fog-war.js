@@ -517,7 +517,13 @@ const leDesenhosDoMestre = () => {
     return [];
   }
 };
-const fichaFoto = f => ({ at: +(f.pv || {}).atual || 0, te: +(f.pv || {}).temp || 0, mo: copiaFunda(f.morte || { s: 0, f: 0 }), co: f.conc || '' });
+const fichaFoto = f => ({
+  at: +(f.pv || {}).atual || 0,
+  te: +(f.pv || {}).temp || 0,
+  mo: copiaFunda(f.morte || { s: 0, f: 0 }),
+  co: f.conc || '',
+  po: +f.poco || 0
+});
 function guardaDesenhosDoMestre(ref, a, d) {
   try {
     localStorage.setItem(chaveDosDesenhosDoMestre(), JSON.stringify(leDesenhosDoMestre().concat([{ ref, a, d }]).slice(-40)));
@@ -553,6 +559,7 @@ function desfazerFicha0(S_) {
   ficha.pv.temp = Math.max(0, (+ficha.pv.temp || 0) + antes.te - depois.te);
   if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
   else if (iguaisEmJson(ficha.morte, depois.mo)) ficha.morte = copiaFunda(antes.mo);
+  if (antes.po !== depois.po) ficha.poco = Math.max(0, (+ficha.poco || 0) + (antes.po || 0) - (depois.po || 0)); // Cruzado (mod/ficha/251)
   if ((ficha.conc || '') === depois.co) ficha.conc = antes.co;
   salvaFicha(ficha);
   const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
@@ -1576,6 +1583,7 @@ function iniciativaDoToken(token) {
 function desenhaIniciativa() {
   if (typeof combateAcabouNaMinhaFicha === 'function') combateAcabouNaMinhaFicha(); // 40-ficha/195
   guerreiroHeroico(); // mod/ficha/243
+  pocoNoFimDoTurno(); // Cruzado (mod/ficha/251)
   if (MAPA.sel) desenhaPainelDoToken();
   const elemento = $('#mpIni');
   if (!elemento) return;

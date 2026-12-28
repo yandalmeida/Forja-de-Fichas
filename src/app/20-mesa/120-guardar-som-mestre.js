@@ -144,6 +144,7 @@ function defesasIgnoradas(ficha, origem = {}) {
   (ficha.itens || []).forEach(x => {
     if (x.eq && !(pedeSintonia(x) && !x.sint)) le([x.obs, (TALENTOS_E_ITENS.I[x.k] || {}).r].filter(Boolean).join('. '));
   });
+  if (origem.w && estiloIgnora(ficha, origem.w)) ignoradas.add('*'); // Estilo Wuju (40-ficha/251)
   if (origem.w) le([origem.w.obs, (TALENTOS_E_ITENS.I[origem.w.k] || {}).r].filter(Boolean).join('. '));
   return ignoradas.size ? '!' + [...ignoradas].join(',') : '';
 }

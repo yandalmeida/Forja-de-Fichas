@@ -14,15 +14,24 @@ const armasDoGolpe =
       .filter(([, , arma]) => arma.ativa !== false && (alcanceDaArma(arma).t === 'dist') === soDistancia)
       .map(([i, nome]) => [i, nome]);
 /* mais: { pen } tira do ataque; { ef, efn } vai em quem for acertado; maisDano: expressão somada ao dano;
-   comOportunidades: pergunta pelo que entra no dano, como o Ataque Furtivo (situacaoOpcoes, 10-nucleo/080) */
-function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, comOportunidades, ...mais } = {}) {
+   comOportunidades: pergunta pelo que entra no dano, como o Ataque Furtivo (situacaoOpcoes, 10-nucleo/080); ajuste: "-2", tira do dano;
+   soDados: só os dados da arma, sem modificador nem nada ligado; rotuloNoDano: o nome do golpe aparece no dano.
+   O que está ligado na ficha (Fúria, arma encantada...) entra como no ataque comum (act.atk, mod/ficha/900). */
+const SEM_EXTRAS = { e: [], et: [], labs: [], gasta: [], off: [], hit: 0, hitD: [] };
+function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, comOportunidades, ajuste = '', soDados, rotuloNoDano, adv, ...mais } = {}) {
   const arma = ficha.armas[+escolha];
   if (!arma) return mostraAviso(rotulo + ': a ficha não tem uma arma que sirva.');
   const ataque = contaDoAtaque(ficha, arma, contas);
-  rolaD20('Ataque · ' + arma.nome + ' · ' + rotulo, ataque.hit, {
+  const extras = soDados ? SEM_EXTRAS : extrasDoAtaque(ficha, contas, arma, { ...ataque, sit: situacaoLigada(eu) ? 1 : 0 });
+  const dosDados = bonusAtaque(extras);
+  const base = soDados ? ataque.rola.match(/\d*d\d+/)[0] : ataque.rola + ajuste + (maisDano ? '+' + maisDano : '') + (extras.cx ? '+' + extras.cx : '');
+  const nomes = [...(rotuloNoDano ? [rotulo] : []), ...extras.labs].map(nome => ' + ' + nome).join('');
+  rolaD20('Ataque · ' + arma.nome + ' · ' + rotulo, ataque.hit + extras.hit + dosDados.v, {
     cbOk: true,
     ecoOk: true,
     ataque: true,
+    golpe: 1, // não é um ataque da ação Atacar (Ritmo da Lâmina Wuju, 251)
+    ...(adv || extras.adv ? { adv: true } : {}),
     alc: alcanceDoGolpe(ficha, arma),
     tipo: arma.tipo || '',
     crit: ataque.crit,
@@ -30,8 +39,27 @@ function golpeComArma({ eu, ficha, contas, escolha }, rotulo, { maisDano, comOpo
     ...(comOportunidades && situacaoLigada(eu) ? { sitW: arma, sitF: ficha.id } : {}),
     ...(ehSw(ficha) ? swExtrasDoAtaque(ficha, arma, ataque, contas) : {}),
     ...mais,
-    after: { label: 'Dano · ' + arma.nome, expr: ataque.rola + (maisDano ? '+' + maisDano : '') }
+    after: {
+      label: 'Dano · ' + arma.nome + nomes,
+      expr: juntaDano(base, extras.e),
+      partes: [
+        ...partesDoDano(base, arma.tipo),
+        ...extras.e.map((dano, i) => [String(dano).replace(/^\+/, ''), extras.et[i] || tiposDe(arma.tipo)[0] || arma.tipo || ''])
+      ],
+      fl: marcaDaArma(ficha, contas, arma),
+      gasta: extras.gasta,
+      off: extras.off
+    }
   });
+}
+/* "m" se o dano conta como mágico, e os tipos que ignoram resistência (leTipoDeDano, 20-mesa/120) */
+function marcaDaArma(ficha, contas, arma) {
+  const encantada = itemFunciona(arma) && (+arma.bonus || bonusDeDanoDe(arma) || arma.fx);
+  const magica =
+    encantada ||
+    (itemFunciona(arma) &&
+      (espadaDoFeiticeiroEhMagica(ficha, contas, arma) || armaDrenouMagia(ficha, arma) || kenseiEhMagica(ficha, arma) || tiroEhMagico(ficha, contas, arma)));
+  return (magica ? 'm' : '') + defesasIgnoradas(ficha, { w: arma }); // kensei: 40-ficha/246
 }
 const golpeExtra = (eco, rotulo, { metros = 1.5, distancia = false, impede } = {}) => ({
   eco,

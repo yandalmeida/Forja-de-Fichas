@@ -51,6 +51,10 @@ const cacaEmMatilha = ficha => !!(ficha.dmgX || {}).hibrida && oficial('cacador'
 const armaDesarmada = arma => /desarmad|punho|artes marciais/i.test(arma.nome || '');
 const DESARMADOS = ['tecbebado', 'relampazul'];
 const HIGHLANDER = 'Highlander';
+function maisUmaRodadaDeHighlander(eu) {
+  const efs = efeitosDoToken(eu).map(efeito => (String(efeito.n).startsWith(HIGHLANDER) ? { ...efeito, rest: (+efeito.rest || 0) + 1 } : efeito));
+  salvaDadosDoToken(eu, { efs });
+}
 const umaVezPorTurno =
   id =>
   ({ eu }) =>
@@ -233,6 +237,9 @@ Object.assign(PASSOS_DOS_LIVROS, {
     mesa: true,
     custo: () => 2,
     faz({ eu }) {
+      mudaFicha(ficha => {
+        delete ficha.highPausa; // a Meditação pode segurar a contagem de novo (251)
+      });
       pedeCondicoes([eu.id], [], HIGHLANDER, { src: eu.id, n: 3, q: 'ini', anc: 'src', vp: 3, ic: 'agarrado', nt: 'nada reduz o seu deslocamento' });
       pedeCondicoes([eu.id], [], HIGHLANDER + ' (sem contido)', { src: eu.id, n: 3, q: 'ini', anc: 'src', ic: 'contido' });
     }
@@ -242,8 +249,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     impede: ({ eu }) => (efeitosDoToken(eu).some(efeito => efeito.n === HIGHLANDER) ? umaVezPorTurno('highmais')({ eu }) : 'ative o Highlander primeiro.'),
     faz({ eu }) {
       situacaoMarca(eu, 'highmais');
-      const efs = efeitosDoToken(eu).map(efeito => (String(efeito.n).startsWith(HIGHLANDER) ? { ...efeito, rest: (+efeito.rest || 0) + 1 } : efeito));
-      salvaDadosDoToken(eu, { efs });
+      maisUmaRodadaDeHighlander(eu);
     }
   },
   cacadaimpl: {
