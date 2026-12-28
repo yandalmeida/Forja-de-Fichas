@@ -264,7 +264,7 @@ function defesasDasClasses(ficha, add, fur) {
           const ehF = /^furia$/.test(tiraAcentos(z.n));
           const pelaSituacao = defesaPelaSituacao(ficha, z.n, o); // 40-ficha/245
           if (defesaDesligada(ficha, z.n) || pelaSituacao === false) return; // 40-ficha/243
-          add(z.k + '.' + j, z.n, ehF && o.tp === 'res' ? { ...o, fur } : pelaSituacao ? { ...o, fur: true } : o);
+          add(z.k + '.' + j, z.n, ehF && o.tp === 'res' ? { ...o, fur } : pelaSituacao === true ? { ...o, fur: true } : pelaSituacao ? { ...o, sit: true } : o);
         })
       );
     }

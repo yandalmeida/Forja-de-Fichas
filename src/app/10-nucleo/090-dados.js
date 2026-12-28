@@ -24,8 +24,9 @@ const sorteiaFace = quantos => {
 function leExpressao(expr) {
   const s = String(expr).toLowerCase().replace(/\s+/g, '');
   if (!s) throw 0;
-  /* 1d12c: dado que só entra no crítico, sem dobrar (Crítico Brutal); 1d8v2: soma 2 a cada dado que sair no máximo (viciosa, no SW5e) */
-  const re = /([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?(?:v(\d+))?(c)?|(\d+))/y;
+  /* 1d12c: dado que só entra no crítico, sem dobrar (Crítico Brutal); 1d8v2: soma 2 a cada dado que sair no máximo (viciosa, no SW5e);
+     9d6m3: cada dado vale pelo menos 3 (Encarnação do Terror) */
+  const re = /([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?(?:v(\d+))?(?:m(\d+))?(c)?|(\d+))/y;
   const termos = [];
   let p = 0;
   while (p < s.length) {
@@ -34,12 +35,12 @@ function leExpressao(expr) {
     if (!x || (p > 0 && !x[1])) throw 0;
     p = re.lastIndex;
     const sgn = x[1] === '-' ? -1 : 1;
-    if (x[8] !== undefined) termos.push({ sgn, k: +x[8] });
+    if (x[9] !== undefined) termos.push({ sgn, k: +x[9] });
     else {
       const n = +(x[2] || 1),
         f = +x[3];
       if (n < 1 || n > 200 || f < 1 || f > 1000) throw 0;
-      termos.push({ sgn, n, f, kh: x[4], kn: +(x[5] || 0), vic: +(x[6] || 0), soCrit: !!x[7] });
+      termos.push({ sgn, n, f, kh: x[4], kn: +(x[5] || 0), vic: +(x[6] || 0), min: +(x[7] || 0), soCrit: !!x[8] });
     }
   }
   return termos;
@@ -82,7 +83,7 @@ function rolaExpressao(expr, crit, min, rerola) {
     }
     if (termo.soCrit && !crit) return;
     const n = crit && !termo.soCrit ? termo.n * 2 : termo.n;
-    const r = Array.from({ length: n }, () => sorteiaComPiso(termo.f, min));
+    const r = Array.from({ length: n }, () => sorteiaComPiso(termo.f, termo.min || min));
     if (!termo.soCrit) rerolaOsMenores(r, termo.f, rerola);
     let keep = r.map((v, i) => i);
     if (termo.kh) {

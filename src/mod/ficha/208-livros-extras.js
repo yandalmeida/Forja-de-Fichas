@@ -332,6 +332,7 @@ function aoLigarDanoDosLivros(id) {
    Cavaleiro Dragão Púrpura: Grito de Batalha (3º) no Retomar o Fôlego e Surto Inspirador (10º) no Surto de Ação */
 function aoUsarRecursoDosLivros(id, ficha) {
   const eu = SESSAO && ficha && meuTokenNaCena();
+  if (id === 'astucia' && ficha) astuciaDoVestigio(ficha); // 248
   if (eu && id === 'folego') aguentaFirme(ficha, eu); // 216
   if (eu && id === 'surto') surtoDeIncentivo(ficha, eu); // 215
   if (!eu || !ehDoLivro(ficha, 'guerreiro', 'scag_purpura', 3)) return;
@@ -368,6 +369,7 @@ function vantagemDosLivrosNaSalvaguarda(token, atributo, condicoes) {
   if (vantagemDoGuardiao(ficha, atributo, condicoes)) return vantagemDoGuardiao(ficha, atributo, condicoes); // 241
   if (fogeDaPrisao(ficha, condicoes)) return 'Fuga Sobrenatural'; // 237
   if (atributo === 'con' && ficha && !ehCpr(ficha) && temAmuleto(ficha)) return 'Lembranças dos Mortos'; // 245
+  if (atributo === 'for' && ficha && !ehCpr(ficha) && pedra24De(ficha).includes('forca')) return 'Pedra Potente'; // 248
   if (atributo !== 'sab') return '';
   const exaltado = [...MAPA.toks.values()].some(
     t => (t.id === token.id || !opostos(t, token)) && metrosEntre(t, token) <= 9.1 && efeitosDoToken(t).some(e => e.n === CAMPEAO_EXALTADO)

@@ -51,6 +51,11 @@ function armaConversao(eu, conversao, nome) {
   const muda = [conversao.tipo && 'causa ' + conversao.tipo, conversao.extra && 'ganha +' + conversao.extra].filter(Boolean).join(' e ');
   avisaNaMesa('✨ ' + nome + ': ' + (conversao.soTruque ? 'o próximo truque' : 'a próxima magia') + ' de dano deste turno ' + muda + '.');
 }
+/* o dado a mais: o que a característica diz, ou (maisUmDado) mais um dos dados da própria magia: Tocado pela Morte (248) */
+function dadoDaConversao({ extra, maisUmDado }, doLivro) {
+  const [dado] = (maisUmDado && String(doLivro.dano || doLivro.dado || '').match(/d\d+/)) || [];
+  return extra ? '+' + extra : dado ? '+1' + dado : '';
+}
 /* chamada por conjuraMagia (mod/ficha/161) com a magia já com o tipo escolhido */
 function magiaConvertida(magia, doLivro) {
   const conversao = COMBATE.conversao;
@@ -65,7 +70,7 @@ function magiaConvertida(magia, doLivro) {
   if (conversao.soAtaque && (doLivro.kind !== 'ATQ' || !tipos.some(tipo => ENERGIAS_DO_TITA.includes(tipo)))) return doLivro;
   if ((conversao.soTruque && +doLivro.nv > 0) || (conversao.comEspaco && !(+doLivro.nv > 0))) return doLivro;
   conversao.magia = magia.nome;
-  return { ...doLivro, tipo: conversao.tipo || doLivro.tipo, dadoExtra: outroRaio || !conversao.extra ? '' : '+' + conversao.extra };
+  return { ...doLivro, tipo: conversao.tipo || doLivro.tipo, dadoExtra: outroRaio ? '' : dadoDaConversao(conversao, doLivro) };
 }
 
 /* ---- O Titã Caído ---- */

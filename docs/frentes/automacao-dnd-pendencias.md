@@ -95,42 +95,15 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **Unearthed Arcana** ✅ (como o de cima).
 
-**Heróis de Faerûn**
+**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a zona da Munição Mágica, o ataque do familiar do Grimório, a exaustão da Recuperação Arcana, Alteração Maravilhosa, o círculo a mais da Transmutação Fortalecida, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível, a CD da Constituição Sombria.
 
-- Bardo, Colégio da Lua: Bênção do Luar (6º), Esplendor do Entardecer (14º)
-- Clérigo, Domínio do Conhecimento: Mente Livre (6º)
-- Feiticeiro, Feitiçaria do Fogo Mágico: Absorver Magias (6º), Fogo Mágico Afiado (14º)
-- Guerreiro, Porta-Estandarte: Resiliência Compartilhada (15º), Comandante Inspirador (18º)
-- Ladino, Herdeiro dos Três: Encarnação do Terror (17º)
-- Mago, Lâmina Cantante (2024): Treino em Guerra e Canção (3º), Canção de Defesa (10º)
+**Arcana Unleashed** ✅ (como o de cima).
 
-**Arcana Unleashed**
+**Ravenloft: Os Horrores Interiores** ✅ (como o de cima).
 
-- Bruxo, Patrono Vestígio: Poder do Vestígio (6º), Recuperação do Vestígio (10º), Semelhança de Vida (14º)
-- Clérigo, Domínio Arcano (2024): Recuperação Dissipadora (6º)
-- Guerreiro, Arqueiro Arcano (2024): Tiro Curvo (7º), Munição Mágica (7º), Tiro Sempre Pronto (10º), Teleporte Indomável (15º), Tiros Magistrais (18º)
-- Mago, Conjurador (2024): Invocações Divididas (14º)
-- Mago, Encantador (2024): Alterar Memórias (14º)
-- Mago, Necromante (2024): Grimório da Necromancia (3º), Poder da Sepultura (6º)
-- Mago, Transmutador (2024): Pedra do Transmutador (3º), Alteração Maravilhosa (3º), Transmutação Fortalecida (6º), Pedra Potente (10º)
-- Monge, Guerreiro das Artes Místicas: Golpe Focado (11º), Estilo de Luta Místico Aprimorado (17º)
+**Eberron: Forja do Artífice** ✅ (como o de cima).
 
-**Ravenloft: Os Horrores Interiores**
-
-- Bruxo, Patrono Morto-Vivo (2024): Tocado pela Morte (6º)
-- Feiticeiro, Feitiçaria das Sombras (2024): Feras de Mau Agouro (6º)
-- Ladino, Fantasma (2024): Lembranças dos Falecidos (9º)
-- Patrulheiro, Guardião Oco: Aura Ameaçadora (11º), Raízes Estranguladoras (11º)
-- Artífice, Reanimador: Modificações Estranhas (5º), Reanimação Aprimorada (9º), Reanimação Superior (15º)
-
-**Eberron: Forja do Artífice**
-
-- Artífice, Cartógrafo: Movimento Engenhoso (9º), Atlas Superior (15º)
-
-**D&D Beyond Drops**
-
-- Druida, Círculo das Pragas: Companheiros Daninhos (3º), Enxame Fortalecido (6º), Domínio Daninho (14º)
-- Guerreiro, Cavaleiro do Pesar: Golpes Perturbadores (10º), Constituição Sombria (15º)
+**D&D Beyond Drops** ✅ (como o de cima).
 
 **World of Warcraft**
 

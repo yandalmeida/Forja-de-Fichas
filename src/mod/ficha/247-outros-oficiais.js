@@ -18,11 +18,14 @@ function entreOsMortos(alvo, atacante) {
   return { id: 'entremortos', san: cdDeMagiaDa(calcula(ficha), 'bruxo'), sanN: 'Entre os Mortos', dia: 1 };
 }
 /* Legião de Um (Eco 18º): sem usos, recupera um Liberar Encarnação ao rolar iniciativa (recuperacoesNaIniciativa, mod/ficha/201) */
-const recursosDaIniciativa = [[oficial('guerreiro', 'egw_eco', 18), 'Liberar Encarnação', 'Legião de Um']];
+const recursosDaIniciativa = [
+  [oficial('guerreiro', 'egw_eco', 18), 'Liberar Encarnação', 'Legião de Um'],
+  [oficial('guerreiro', 'au24_arqueiro24', 10), 'Tiro Arcano', 'Tiro Sempre Pronto', 1] // o 1: mesmo com usos sobrando
+];
 function recuperaSeAcabou(ficha, notas) {
-  recursosDaIniciativa.forEach(([vale, nome, origem]) => {
+  recursosDaIniciativa.forEach(([vale, nome, origem, sempre]) => {
     const recurso = vale(ficha) && recursoPorNome(ficha, [nome]);
-    if (!recurso || usosQueSobram(ficha, recurso) > 0) return;
+    if (!recurso || (sempre ? !(+(ficha.res || {})[recurso.id] > 0) : usosQueSobram(ficha, recurso) > 0)) return;
     ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) - 1 };
     notas.push(origem + ': 1 uso de ' + nome);
   });
@@ -168,6 +171,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
 /* descanso longo (act.longo, mod/ficha/900): trocar a fase fica de graça */
 function descansoDosOutrosOficiais(ficha) {
   if (ficha.faseLua) ficha.faseNova = 1;
+  descansoLongoDoFantasma(ficha); // 248
 }
 
 /* exported tamanhoDaFuria, entreOsMortos, recuperaSeAcabou, descansoDosOutrosOficiais */

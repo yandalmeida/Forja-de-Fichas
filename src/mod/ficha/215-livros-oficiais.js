@@ -257,7 +257,7 @@ function invocaDraco({ ficha, contas, escolha }) {
   });
   criaturaNoMapa(ficha, monstro, 'dracoDe', '#6b8f5b');
 }
-function criaReanimado({ ficha, contas }) {
+async function criaReanimado({ eu, ficha, contas }) {
   const nivel = nivelNaClasse(ficha, 'artifice');
   const explosao = nivel >= 9 ? '4d4' : '2d4';
   const monstro = monstroSimples({
@@ -288,7 +288,8 @@ function criaReanimado({ ficha, contas }) {
     ],
     r: 'Companheiro reanimado de ' + (ficha.nome || 'artífice')
   });
-  criaturaNoMapa(ficha, monstro, 'reanDe', '#6b7a6b');
+  await criaturaNoMapa(ficha, modificaReanimado(ficha, contas, monstro), 'reanDe', '#6b7a6b'); // 248
+  depoisDeReanimar(eu, ficha, contas);
 }
 
 /* ---- cair a 0 PV (quedaDosLivros, mod/ficha/208) ----
@@ -356,6 +357,12 @@ const auraInquietante = situacao => {
 };
 const curaDoGrupo = (eu, contas, atributo, metros) => aliadosDoBotao(eu, metros).slice(0, Math.max(1, contas.m[atributo]));
 
+/* Golpes Perturbadores (Cavaleiro do Pesar, 10º) */
+const PERTURBADORES = {
+  apatico: eu => ({ at: 'sab', nome: 'Apático', cond: ['incapacitado'], ef: ateMeuProximoTurno(eu) }),
+  perdido: eu => ({ at: 'car', nome: 'Perdido', cond: ['cego'], ef: { src: eu.id, n: 1, q: 'fim', anc: 'alvo', vel0: 1 } }),
+  exausto: eu => ({ at: 'con', nome: 'Exausto', cond: ['exausto'], ef: ateMeuProximoTurno(eu, true) })
+};
 Object.assign(PASSOS_DOS_LIVROS, {
   /* Gigantes */
   elemcutelo: { ...umDosElementos(ELEMENTOS_DO_GIGANTE), faz: guardaNaFicha('elemCutelo') },
@@ -370,9 +377,16 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'bo',
     mesa: true,
     impede: ({ eu }) => (aliadosMarcados(eu, 18).length === 1 ? '' : 'marque (🎯) o aliado que recebe a Inspiração.'),
-    faz({ eu, recurso }) {
+    faz({ eu, ficha, recurso }) {
       pedeCondicoes([aliadosMarcados(eu, 18)[0].id], [], 'Inspiração de Bardo', { ...porUmaHora(eu), bi: recurso.roll.replace(/^1/, '') });
       pedeCondicoes([eu.id], ['invisivel'], 'Eclipse Inspirador', { ...ateMeuProximoTurno(eu), atk: 2 });
+      if (nivelNaClasse(ficha, 'bardo') >= 14) {
+        pedeCondicoes([aliadosMarcados(eu, 18)[0].id], ['invisivel'], 'Eclipse Inspirador', {
+          ...ateMeuProximoTurno(eu),
+          atk: 2,
+          nt: 'pode usar a reação para se teletransportar até 9 m'
+        });
+      }
       comecaTeleporte(eu, 9, 'Eclipse Inspirador');
     }
   },
@@ -620,15 +634,23 @@ Object.assign(PASSOS_DOS_LIVROS, {
   desespero: {
     mesa: true,
     impede: umMarcado(36),
-    escolhas: () => [
+    escolhas: ({ ficha }) => [
       ['dano', 'Só o dano'],
       ['abandonado', 'Abandonado: INT ou surdo e sem aliados'],
-      ['pavor', 'Pavor: desvantagem na próxima salvaguarda']
+      ['pavor', 'Pavor: desvantagem na próxima salvaguarda'],
+      ...(nivelNaClasse(ficha, 'guerreiro') >= 10
+        ? [
+            ['apatico', 'Apático: SAB ou incapacitado'],
+            ['perdido', 'Perdido: CAR ou cego e parado'],
+            ['exausto', 'Exausto: CON ou 1 de exaustão']
+          ]
+        : [])
     ],
     faz(situacao) {
       const { eu, escolha, recurso } = situacao;
       const alvo = umInimigoPerto(eu, 36);
       fereUm(situacao, recurso.roll, 'psíquico', 'Golpe Desesperador');
+      if (PERTURBADORES[escolha]) testeDe(situacao, [alvo], 'sab', PERTURBADORES[escolha](eu));
       if (escolha === 'pavor') pedeCondicoes([alvo.id], [], 'Pavor', { ...ateMeuProximoTurno(eu), sm: -1, uds: 1 });
       if (escolha === 'abandonado')
         testeDe(situacao, [alvo], 'sab', {
@@ -942,4 +964,5 @@ Object.assign(PASSOS_DOS_LIVROS, {
 
 function descansoDosOficiais(ficha) {
   delete ficha.conto24;
+  descansoDosNovosOficiais(ficha); // 248
 }

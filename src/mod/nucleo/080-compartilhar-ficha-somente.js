@@ -209,9 +209,10 @@ function situacaoAplica(pendente, q) {
   const gastos = [...(pendente.gasta || [])],
     ex = [],
     nome = [];
+  const comPiso = (texto, extra) => (extra.id === 'furtivo' && ficha ? comPisoNoFurtivo(ficha, texto) : texto); // 40-ficha/248
   lista.forEach(extra => {
     const escolhido = q[extra.id],
-      e = TALENTOS_DE_GOLPE.some(x => x.id === extra.id) ? talentoDeGolpeAplica(pendente, extra, src) : situacaoTexto(extra, escolhido);
+      e = TALENTOS_DE_GOLPE.some(x => x.id === extra.id) ? talentoDeGolpeAplica(pendente, extra, src) : comPiso(situacaoTexto(extra, escolhido), extra);
     if (e && !/^0d/.test(e)) {
       ex.push(e);
       pendente.partes = [

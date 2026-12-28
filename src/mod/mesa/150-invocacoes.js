@@ -118,7 +118,7 @@ async function criaInvocacao(ficha, nivel, chave, forma, nome) {
     invDe: ficha.id,
     invMag: mag,
     invSrc: eu.id,
-    ...(D.semConc ? { invFica: 1 } : {}), // Familiar de Batalha: não depende de concentração
+    ...(D.semConc || COMBATE.feraLivre === mag ? { invFica: 1 } : {}), // Feras de Mau Agouro (mod/ficha/248); Familiar de Batalha: não depende de concentração
     ts: Date.now()
   };
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.invSrc === eu.id && t.dados.invMag === mag && podeMexerNoToken(t));

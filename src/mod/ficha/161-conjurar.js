@@ -29,6 +29,7 @@ function pagaMagia({ modo, lv: nivel, ficha, contas, magia }) {
   if (modo === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;
   if (modo === 'pontos' && !swGastaPontos(ficha, contas, magia, nivel)) return false; /* SW5e */
   if (comEspaco(modo)) gastaALei(ficha, magia); // mod/ficha/245
+  if (comEspaco(modo)) grimorioCura(ficha, magia, nivel); // mod/ficha/248
   if (comEspaco(modo)) protecaoArcanaAoConjurar(ficha, contas, magiaDoCatalogo(ficha, magia.nome), nivel); /* Abjurador (190-subclasses-mesa) */
   if (modo !== 'carga') return true;
   const item = magia.def && magia.def.carga ? (ficha.itens || []).find(x => x.n === magia.def.carga) : null;

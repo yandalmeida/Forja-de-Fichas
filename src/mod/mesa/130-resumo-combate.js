@@ -629,6 +629,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (pisaNasPlantas(info.f, dados.nome)) vv('Caminho da Floresta'); // mod/ficha/244
     if (mg && caiuNaEmboscada(dados)) vantagem.d.push('Emboscada Mágica'); // mod/ficha/243
+    if (mg && magiaDeQuemMarcou(token, dados.src)) vantagem.d.push(magiaDeQuemMarcou(token, dados.src)); // mod/ficha/248
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     // contra = texto sem acentos: condições, veneno ou magia
     const valeContra = contra =>
@@ -681,7 +682,9 @@ function ajudasNaSalvaguarda(token, t, d) {
     f = K.f,
     c = K.c,
     O = [];
-  if (!f || !c || (token.id !== t.id && metrosEntre(token, t) > 9.01) || (+f.pv.atual || 0) <= 0) return O;
+  if (!f || !c || (+f.pv.atual || 0) <= 0) return O;
+  if (token.id !== t.id) O.push(...resilienciaCompartilhada(f)); // mod/ficha/248
+  if (token.id !== t.id && metrosEntre(token, t) > 9.01) return O.filter(o => modoDaReacao(f, o.n) !== 'n');
   const r = recursosDaFicha(f, c).find(z => /^Lampejo de Genialidade/i.test(z.n)),
     n = r ? r.max - (+(f.res || {})[r.id] || 0) : 0,
     b = Math.max(1, c.m.int);
@@ -699,8 +702,10 @@ function salvaguardaAjudaUsa(pedido, opcao, resp) {
     resp(null);
     return;
   }
-  gravaEconomia(token, { re: 1 });
-  COMBATE.reac = true;
+  if (!opcao.semReacao) {
+    gravaEconomia(token, { re: 1 });
+    COMBATE.reac = true;
+  }
   if (opcao.res) {
     ficha.res = ficha.res || {};
     ficha.res[opcao.res] = (+ficha.res[opcao.res] || 0) + 1;
@@ -715,7 +720,7 @@ function salvaguardaAjudaUsa(pedido, opcao, resp) {
     det: esc('na salvaguarda de ' + nomeVisto(MAPA.toks.get(pedido.ds.t)))
   });
   desenhaIniciativa();
-  resp({ n: opcao.n, soma, van: opcao.van ? 1 : 0 });
+  resp({ n: opcao.n, soma, van: opcao.van ? 1 : 0, ...(opcao.novo ? { novo: 1, b: opcao.b } : {}) });
 }
 /* um d20 meu que falhou fora de salvaguarda (morte, agarrar, esconder): pergunta se gasta a Inspiração; devolve { novo, nat } ou null */
 async function inspiracaoNaFalha(ficha, teste, texto) {
@@ -797,7 +802,9 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
       lista = [...MAPA.toks.values()].filter(E => {
         try {
           return (
-            (E.id === token.id ? temReacaoLivre(E) && alcancaODono(E) : podeAjudar(E, token) && metrosEntre(E, token) <= 9.01) &&
+            (E.id === token.id
+              ? temReacaoLivre(E) && alcancaODono(E)
+              : podeAjudar(E, token) && metrosEntre(E, token) <= (temResiliencia(infoDoToken(E).f) ? ALCANCE_DA_RESILIENCIA : 9.01)) &&
             (fichaEscondida(E) || ajudasNaSalvaguarda(E, token, ds).length)
           );
         } catch (e) {
@@ -809,6 +816,7 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
       if (A_ && SESSAO) {
         texto.push(A_.r.n);
         if (A_.r.van) refaz(true);
+        else if (A_.r.novo) refaz(false, Math.min(20, +A_.r.b || 0));
         else {
           rolagem.tot += +A_.r.soma || 0;
           texto.push('+' + (+A_.r.soma || 0) + ' = ' + rolagem.tot);

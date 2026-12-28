@@ -184,6 +184,7 @@ Object.assign(act, {
           ],
       src: token.id
     });
+    golpeFocado(ficha, token, al[0]); // 248
   },
   radiancia() {
     const ficha = fichaAberta();

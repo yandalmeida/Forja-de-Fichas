@@ -4,11 +4,16 @@
 
 /* ---- contas ---- */
 /* Cheio de Estrelas (Círculo das Estrelas, 14º): a resistência só vale na Forma Estrelada. Santo da Forja e Fogo (clérigo da Forja, 17º):
-   a física, só com armadura pesada. true = ligada, false = fica de fora, undefined = não é destas (defesasDasClasses, 20-mesa/120) */
+   a física, só com armadura pesada. true = ligada, 'desligada' = a pessoa liga, false = fica de fora, undefined = não é destas (defesasDasClasses, 20-mesa/120) */
 const usaArmaduraPesada = ficha => (ARMADURAS[ficha.armadura] || [])[2] === 'p';
+/* a resistência vem de um efeito enquanto a característica está ativa (as três primeiras) ou é das criaturas, não da pessoa */
+const RESISTENCIA_DE_OUTRO_LUGAR = ['Domínio Daninho', 'Nascido da Tempestade', 'Pedra do Transmutador', 'Fortalecer Invocações', 'Reforçar Autômato'];
 function defesaPelaSituacao(ficha, nome, defesa) {
   if (nome === 'Cheio de Estrelas') return !!ficha.estrela;
   if (nome === 'Santo da Forja e Fogo' && defesa.tp === 'res') return usaArmaduraPesada(ficha);
+  if (nome === 'Grimório da Necromancia') return true;
+  if (RESISTENCIA_DE_OUTRO_LUGAR.includes(nome)) return false;
+  if (nome === 'Viajante dos Planos') return 'desligada'; // só fora do Plano Material: a pessoa liga
   if (nome === 'Fortalecimento Lunar') return ficha.faseLua === 'crescente'; // Feitiçaria Lunar (40-ficha/247)
   return undefined;
 }
@@ -23,7 +28,7 @@ FONTES_DE_DANO_EXTRA.push(({ ficha }, add) => {
 });
 OPORTUNIDADES_DE_DANO.terriveis14 = { t: 1 };
 /* Lembranças dos Mortos (Fantasma, 9º): com um amuleto, vantagem em CON e contra a morte (199 e mod/ficha/208) */
-const temAmuleto = ficha => +ficha.amuletos > 0 && deSuplemento('ladino', 'fantasma', 9)(ficha);
+const temAmuleto = ficha => +ficha.amuletos > 0 && (deSuplemento('ladino', 'fantasma', 9)(ficha) || ehFantasma24(ficha)); // 24: 40-ficha/248
 
 /* ---- reações ---- */
 /* Dispersão do Enxame (15º): a resistência vem do texto (reacaoDeCaracteristica, 20-mesa/080); aqui, o teletransporte que vem junto */
@@ -86,7 +91,7 @@ ACOES_DOS_LIVROS.push(
     id: 'quebraamuleto',
     n: 'Quebrar amuleto',
     dica: 'Junto do Ataque Furtivo, para usar os Lamentos sem gastar uso; ou com uma ação, para fazer uma pergunta ao espírito',
-    quando: temAmuleto
+    quando: ficha => temAmuleto(ficha) && !ehFantasma24(ficha)
   },
   {
     id: 'grimoriodesp',

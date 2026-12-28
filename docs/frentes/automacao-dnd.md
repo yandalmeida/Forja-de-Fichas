@@ -546,3 +546,4 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Xanathar (28/12)**, em `40-ficha/246` e `mod/ficha/246`: `atributoDaArmaEscolhida`, `dadoDoKensei` e `treinoDaArmaEscolhida` (armas escolhidas pela subclasse), `ficaComDesvantagem` (a próxima rolagem sem desvantagem), `invocadorPoderoso`, `andouPouco`,
   `voltaDoPassoEtereo` e `ligaNoCampo(campo, valor)`.
 - **Outros livros oficiais mais antigos (28/12)**, em `40-ficha/247` e `mod/ficha/247` (botões, fase da lua, eco duplo, alcance e tamanho do Gigante). `tiposIgnoradosNoTexto` (20-mesa/120) lê frase por frase o que ignora resistência.
+- **Livros oficiais novos (28/12)**, em `40-ficha/248` e `mod/ficha/248` (vestígio, pedra, amuletos, modificações do companheiro, enxame). `9d6m3` em `leExpressao` = piso no dado; `magiaDeQuemMarcou` = desvantagem contra as magias de alguém.

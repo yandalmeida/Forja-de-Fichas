@@ -396,3 +396,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,1% depois de o que faltava do Caldeirão de Tasha.
 - 28/12: 91,1% depois de o que faltava do Guia de Xanathar.
 - 28/12: 91,1% depois de outros livros oficiais antigos.
+- 28/12: 91,1% depois de livros oficiais novos.
