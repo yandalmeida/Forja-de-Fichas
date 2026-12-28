@@ -43,3 +43,6 @@ Pedido do dono (27/12/2026, conta 1): editar na ficha a área dos efeitos de mag
 ## Alcance das ações de área dos monstros (28/12, conta 1)
 - `alcanceDaAcaoDeArea` (mod/mesa/161): o campo "a até" da Oficina (`ate`) ou o texto do livro ("centrada num ponto ... a até 27 m").
   `areaDaAcao` devolve `alcance` e a mira do mestre usa o mesmo `areaPassaDoAlcance`.
+- Habilidade que vale só para parte dos atingidos: `area.escolhe(token, eu)`; depois da mira, `perguntaQuemConta` mostra a lista com os que
+  contam já ligados (`act.miraquem`, `act.miraconta`). Abjurar o Extraplanar (aberrações, celestiais, corruptores, elementais, fadas),
+  Encantar Feras e Plantas e Presença Feérica (cubo de 3 m; você não conta). `deUmDosTipos` pré-escolhe pelo tipo da criatura.

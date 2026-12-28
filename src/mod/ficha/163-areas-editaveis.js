@@ -90,6 +90,21 @@ function areaComAjuste(opcoes) {
 }
 
 Object.assign(act, {
+  miraquem(botao) {
+    const ligado = !botao.classList.contains('on');
+    botao.classList.toggle('on', ligado);
+    botao.setAttribute('aria-pressed', String(ligado));
+  },
+  miraconta() {
+    const escolhidos = [...document.querySelectorAll('[data-a=miraquem].on')].map(botao => botao.dataset.v);
+    if (!escolhidos.length) return ($('#mq-st').textContent = 'Ninguém escolhido: ponha pelo menos um ou cancele.');
+    MAPA.alvos = new Set(escolhidos);
+    desenhaMapaTokens();
+    fechaJanela();
+    const segue = continuacaoDaMira;
+    continuacaoDaMira = null;
+    if (segue) segue();
+  },
   areaed({ dataset }) {
     const ficha = fichaAberta();
     if (ficha) abreJanela(janelaDaAreaHTML(ficha, dataset.n, dataset.g || 'h'));
@@ -142,5 +157,26 @@ document.addEventListener('change', evento => {
 function miraParaMarcar(nome, area, segue) {
   const eu = SESSAO && tokenDaFichaAberta();
   if (!eu || !area || !$('#mapa')) return false;
-  return comecaArea({ ...area, nome, quem: eu.id, inst: true, depois: () => segue() }) !== false;
+  // area.escolhe(token, eu): a habilidade vale só para parte dos atingidos; a pessoa confere a lista antes de seguir
+  const depois = alvos => (area.escolhe ? perguntaQuemConta(nome, alvos, token => area.escolhe(token, eu), segue) : segue());
+  return comecaArea({ ...area, nome, quem: eu.id, inst: true, depois }) !== false;
+}
+/* tipos de criatura que contam (Abjurar o Extraplanar, Encantar Feras e Plantas) */
+const deUmDosTipos = tipos => token => tipos.some(tipo => ehDoTipo(tipoDaCriaturaDoToken(token), tipo));
+let continuacaoDaMira = null;
+function perguntaQuemConta(nome, alvos, conta, segue) {
+  continuacaoDaMira = segue;
+  abreJanela(
+    `<h3>🎯 ${esc(nome)}</h3><p class="mute">Quem conta? Já vêm marcados os que a habilidade pega; toque para tirar ou pôr.</p>` +
+      `<div class="chips">` +
+      alvos
+        .map(token => {
+          const vale = !!conta(token);
+          return `<button class="chip${vale ? ' on' : ''}" data-a="miraquem" data-v="${esc(token.id)}" aria-pressed="${vale}">${esc(infoDoToken(token).nome || '?')}</button>`;
+        })
+        .join('') +
+      `</div><p class="mute" id="mq-st" role="status" style="font-size:14px;margin:6px 0 0"></p>` +
+      `<div class="row" style="gap:8px;justify-content:flex-end;margin-top:12px">` +
+      `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="miraconta">Usar</button></div>`
+  );
 }

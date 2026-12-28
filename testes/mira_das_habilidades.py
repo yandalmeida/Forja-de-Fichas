@@ -75,6 +75,27 @@ with sync_playwright() as p:
     ok('ao confirmar, a ação acontece com os atingidos marcados',E(P,"window.__fez")==1 and E(P,"MAPA.alvos.has('tU')"),E(P,"window.__fez"))
     limpa()
     ok('as ações de cone dos livros têm a mira (Arco de Abraxas, sopros de Fizban, Maestria do Gelo)',all(E(P,"!!(PASSOS_DOS_LIVROS['%s']||{}).area"%k) for k in ['arcoabras','soprodrag','soprodraco','maestriagelo']))
+    # habilidade que vale só para parte dos atingidos: confere a lista antes de seguir
+    E(P,"window.__fez=0;window.__quem='';ACOES_DOS_LIVROS.push({id:'tstparte',n:'Teste Parcial',dica:'x',quando:()=>true});PASSOS_DOS_LIVROS.tstparte={mesa:true,impede:({eu})=>marcadosNoAlcance(eu,9).length?'':'marque',area:{f:'cubo',m:6,livre:1,lab:'Cubo de 6 m',escolhe:t=>t.id==='tU'},faz:()=>{window.__fez++;window.__quem=[...MAPA.alvos].join()}}")
+    E(P,"usaAcaoDoLivro('tstparte')");W(400)
+    E(P,"MAPA.aoe.a={x:315-140,y:315-140};MAPA.aoe.b={x:315+280,y:315+280};desenhaAreaCaixa()");W(200)
+    ok('o cubo pega você e o goblin',set(E(P,"alvosDaArea().map(t=>t.id).join()").split(','))=={'tA','tU'},E(P,"alvosDaArea().map(t=>t.id).join()"))
+    E(P,"act.aoeok({dataset:{}})");W(700)
+    chips=json.loads(E(P,"JSON.stringify([...document.querySelectorAll('[data-a=miraquem]')].map(b=>[b.dataset.v,b.classList.contains('on')]))"))
+    ok('pergunta quem conta, com só o goblin já marcado',dict(chips)=={'tA':False,'tU':True},chips)
+    ok('ainda não usou a habilidade',E(P,"window.__fez")==0)
+    E(P,"act.miraconta()");W(700)
+    ok('ao usar, só o goblin fica marcado e a habilidade acontece',E(P,"window.__fez")==1 and E(P,"window.__quem")=='tU',[E(P,"window.__fez"),E(P,"window.__quem")])
+    limpa()
+    E(P,"usaAcaoDoLivro('tstparte')");W(400)
+    E(P,"MAPA.aoe.a={x:315-140,y:315-140};MAPA.aoe.b={x:315+280,y:315+280};act.aoeok({dataset:{}})");W(700)
+    E(P,"document.querySelector('[data-a=miraquem][data-v=tU]').click()");W(200)
+    E(P,"act.miraconta()");W(300)
+    ok('tirando todos, avisa e não usa','Ninguém escolhido' in E(P,"($('#mq-st')||{}).textContent||''") and E(P,"window.__fez")==1)
+    limpa()
+    ok('Abjurar o Extraplanar, Encantar Feras e Plantas e Presença Feérica abrem a mira com a lista',all(E(P,"!!((PASSOS_DOS_LIVROS['%s']||{}).area||{}).escolhe"%k) for k in ['abjuraextra','encantabicho','presfeerica']))
+    ok('no Abjurar, quem não é extraplanar vem desmarcado',E(P,"PASSOS_DOS_LIVROS.abjuraextra.area.escolhe(MAPA.toks.get('tU'),MAPA.toks.get('tA'))")==False)
+    ok('na Presença Feérica, você mesmo não conta',E(P,"PASSOS_DOS_LIVROS.presfeerica.area.escolhe(MAPA.toks.get('tA'),MAPA.toks.get('tA'))")==False)
     # ações de área dos monstros que não são magia: o ponto tem alcance
     AC="(()=>{const m=SRDMON.find(x=>x.nome==='%s');const a=[...(m.ac||[]),...(m.bo||[]),...(m.le||[])].find(y=>y.n.startsWith('%s'));return JSON.stringify(areaDaAcao(a))})()"
     for nome,acao,alc in [('Dragão Branco Adulto','Explosão Congelante',36),('Macaco Gigante','Arremesso de Pedregulho',27),('Boca Balbuciante','Cuspe Cegante',9),('Dragão Verde Ancião','Miasma Nocivo',27)]:

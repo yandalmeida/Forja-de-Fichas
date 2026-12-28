@@ -214,6 +214,8 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'ac',
     mesa: true,
     impede: precisaMarcar(4.5, 'marque (🎯) quem está no cubo de 3 m à sua frente.'),
+    // o cubo é livre no mapa: ponha-o à sua frente; você mesmo não conta
+    area: { f: 'cubo', m: 3, livre: 1, lab: 'Cubo de 3 m à sua frente', escolhe: (token, eu) => token.id !== eu.id },
     escolhas: ENFEITICADO_OU_AMEDRONTADO,
     faz: situacao =>
       testeDe(situacao, marcadosNoAlcance(situacao.eu, 4.5), 'car', {
@@ -287,6 +289,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'ac',
     mesa: true,
     impede: precisaMarcar(9, 'marque (🎯) as feras e plantas a até 9 m.'),
+    area: { f: 'circ', m: 9, em: 1, lab: 'Emanação de 9 m', escolhe: deUmDosTipos(['Fera', 'Planta']) },
     faz: situacao =>
       testeDe(situacao, marcadosNoAlcance(situacao.eu, 9), 'sab', {
         at: 'sab',

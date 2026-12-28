@@ -466,6 +466,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'ac',
     mesa: true,
     impede: precisaMarcar(9, 'marque (🎯) as criaturas extraplanares a até 9 m.'),
+    area: { f: 'circ', m: 9, em: 1, lab: 'Emanação de 9 m', escolhe: deUmDosTipos(['Aberração', 'Celestial', 'Corruptor', 'Elemental', 'Fada']) },
     faz: situacao =>
       testeDe(situacao, marcadosNoAlcance(situacao.eu, 9), 'car', {
         at: 'sab',
