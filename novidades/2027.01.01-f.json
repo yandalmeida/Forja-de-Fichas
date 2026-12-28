@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Dano direto e reações sem pressa",
+ "melhor": [
+  "O dano rolado vai direto para o alvo, sem clicar em Aplicar; 'Não letal' e 'Ignorar resistência' se marcam antes de rolar",
+  "Reações sem prazo: quem reage pode pensar o quanto quiser, e o mestre pode seguir sem esperar pelo painel do combate",
+  "Cura em alvo marcado vai direto, do jogador e do monstro"
+ ],
+ "novo": [
+  "Lembrete discreto quando uma reação espera sua resposta há mais de um minuto"
+ ]
+}
