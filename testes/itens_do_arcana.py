@@ -65,6 +65,15 @@ with sync_playwright() as p:
     tem('au_varinha_dentes');E(P,"MAPA.alvos.clear();MAPA.alvos.add('tO')");c0=J(P,"fichas.fA.itens[0].cg");E(P,"usaPoder(poderesDosItens(fichas.fA)[2].p.id)")
     ok('tres cargas: DES 15, 3d8 e envenenado',espera(lambda:['des',15,['envenenado'],'3d8'] in ped()),ped());ok('gasta as tres',J(P,"fichas.fA.itens[0].cg")==c0-3,(c0,J(P,"fichas.fA.itens[0].cg")))
     tem('au_bordao_marcial');E(P,"MAPA.alvos.clear();MAPA.alvos.add('tO');usaPoder(poderesDosItens(fichas.fA)[2].p.id)");ok('Bordao do Marcialista: FOR 13 ou cai',espera(lambda:['for',13,['caido'],None] in ped()),ped())
+    # segunda leva: idolos, varinhas, bola, incensario...
+    mgs=lambda k:[(x['n'],x['mg']['nv'],x['mg'].get('cd'),x.get('cg')) for x in (I(k) or {}).get('pw') or [] if x.get('ef')=='magia']
+    ok('Incensario: cinco magias com CD 18',mgs('incensario')==[('Bênção',1,18,1),('Dissipar Magia',3,18,3),('Remover Maldição',3,18,3),('Banimento',4,18,4),('Círculo de Poder',5,18,5)],mgs('incensario'))
+    ok('Cajado dos Perdidos: Labirinto e Teletransporte',[x[0] for x in mgs('cajado_perdidos')]==['Labirinto','Teletransporte'],mgs('cajado_perdidos'))
+    ok('Varinha do Sono: Sono CD 15 e Cochilo por 3',mgs('varinha_sono')==[('Sono',1,15,1),('Cochilo',3,None,3)],mgs('varinha_sono'))
+    ok('Agulha: SAB 15, nao CAR',sv('agulha_nomeador')[0][:2]==('sab',15),sv('agulha_nomeador'));ok('Destruidor: quatro tamanhos de lugar',[(x[1],x[2]) for x in sv('bola_oficina')]==[(18,'6d6+5'),(17,'4d6+4'),(15,'2d6+2'),(14,'1d6+1')],sv('bola_oficina'))
+    tem();ca=J(P,"calcula(fichas.fA).ca");tem('au_idolo_oxidado');ok('Idolo Escurecido: +1 na CA',J(P,"calcula(fichas.fA).ca")==ca+1,(ca,J(P,"calcula(fichas.fA).ca")))
+    tem('au_bracelete_ancora');r=J(P,"afiadorDeMente(fichas.fA,{concentracao:1})");ok('Bracelete-Ancora: mantem a concentracao',bool(r) and r['passa']==1,r)
+    tem('au_municao_provoca');E(P,"MAPA.alvos.clear();MAPA.alvos.add('tO');usaPoder(poderesDosItens(fichas.fA)[0].p.id)");ok('Municao Provocadora: CAR 13 ou sem reacao',espera(lambda:J(G,"[...OBJETOS_DA_MESA.m.values()].some(o=>o.tipo==='sv'&&o.dados.at==='car'&&o.dados.cd===13&&o.dados.ef&&o.dados.ef.sr)")),J(G,"[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados)"))
     # quem ja tinha o item com o poder antigo guardado na ficha
     J(P,"(()=>{const f=fichas.fA;const velho=(k,n,ef,mais)=>({k,n:k,q:1,eq:true,sint:true,max:0,cg:3,pw:[{id:'v'+k,n,ac:'ac',ef,...mais}]});f.armas=[];f.itens=[velho('m_au_bastao_flor','Flor que cura','cura',{v:'2d4'}),velho('m_au_fole','Sugar o ar','sv',{sv:{at:'con',cd:15,dano:'3d8',tipo:'necrótico'}}),velho('m_capa_deslocamento','Imagem deslocada','mesa',{m:{ac:-1,n:1}})];atualizaDefesas(f);salvaFicha(f);return 1})()")
     r=J(P,"poderesDosItens(fichas.fA).map(o=>o.p.n)");ok('ficha antiga: os poderes errados somem e os do livro entram',not {'Flor que cura','Sugar o ar','Imagem deslocada'}&set(r) and {'Praga de Insetos','Sufocar um alvo','Névoa Mortal'}<=set(r),r)

@@ -555,7 +555,8 @@ rodadas). Fora da iniciativa ela não se apaga. Arma com `esp.semCura`: o alvo n
 ou não. Falta: criatura do bestiário que use a capa (só fichas de jogador têm itens) e a morte na hora da Lâmina Suga-Vida (só texto).
 
 **Itens do Arcana Unleashed (28/12).** O texto de vários não batia com o livro. Conferidos (dnd2024.wikidot, uma página por item): lâmina, amuleto, ceifador, espada de Thay, crânios,
-flores, ondas, fechaduras, dissuasor, runa, diamante, égide, fole, dentes, colares e as armaduras de energia e tramontana. **Ainda não conferidos (podem estar errados):** ídolos, bestiário,
-chaveiro, anéis (companheiros, foco), varinhas celestiais, do sono e do encantamento, bola de cristal, tecelã, algema, quebra-mago, agulha, bastões da mente, túnica, grimório, bracelete,
-diadema, troféu, boneco, incensário, cajado dos perdidos, programa, dedal, pantógrafo, rouxinol, destruidor, poções e munições.
+flores, ondas, fechaduras, dissuasor, runa, diamante, égide, fole, dentes, colares e as armaduras de energia e tramontana. Segunda leva (28/12): ídolos, bestiário, anéis,
+varinhas do sono e do encantamento, algema, quebra-mago, agulha, túnica, grimório, bracelete, troféu, incensário, cajado dos perdidos, bola de cristal, destruidor, sopro e munição provocadora.
+**Ainda não conferidos (quase todos fora do combate):** chaveiro, varinhas celestiais, tecelã, bastões da mente, diadema, boneco, programa, dedal, pantógrafo, rouxinol, orbes, poção da
+disposição, munição dissipadora e os comuns.
 Só texto: trocar a base das adagas, tipo do dano da Runa, 1 que vale 2 na armadura de energia, transformação do familiar e desvantagem só de mortos-vivos na Égide.

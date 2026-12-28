@@ -47,8 +47,6 @@
   th_pyxis:{pw:[{id:'pi_th_pyxis0',n:'Bênção',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:1}}]},
   bg_orbe_skoraeus:{pw:[{id:'pi_bg_orbe_skoraeus0',n:'Mesclar-se às Rochas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}},{id:'pi_bg_orbe_skoraeus1',n:'Moldar Rochas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
   au_idolo_manchado:{pw:[{id:'pi_au_idolo_manchado0',n:'Augúrio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
-  au_idolo_oxidado:{pw:[{id:'pi_au_idolo_oxidado0',n:'Augúrio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
-  au_idolo_dourado:{pw:[{id:'pi_au_idolo_dourado0',n:'Augúrio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}},{id:'pi_au_idolo_dourado1',n:'Adivinhação',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
   au_bastao_broto:{pw:[{id:'pi_au_bastao_broto0',n:'Druidismo',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_au_bastao_broto1',n:'Crescimento de Plantas',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
   au_cajado_cranios_agourento:{fx:{skv:{inti:1}},pw:[{id:'pi_au_cajado_cranios_agourento0',n:'Toque Arrepiante',ac:'ac',ef:'magia',mg:{nv:0}}]},
   au_varinha_cruzada:{cargas:7,pw:[{id:'pi_au_varinha_cruzada0',n:'Raio Guiador',ac:'ac',ef:'magia',cg:1,mg:{nv:1}}]},
@@ -57,7 +55,6 @@
   au_bastao_mente_vigilante:{pw:[{id:'pi_au_bastao_mente_vigilante0',n:'Detectar Pensamentos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
   au_bastao_mente_psionico:{pw:[{id:'pi_au_bastao_mente_psionico0',n:'Detectar Pensamentos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}},{id:'pi_au_bastao_mente_psionico1',n:'Ponta Mental',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
   au_bastao_mente_tranquilo:{pw:[{id:'pi_au_bastao_mente_tranquilo0',n:'Detectar Pensamentos',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}},{id:'pi_au_bastao_mente_tranquilo1',n:'Ponta Mental',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}},{id:'pi_au_bastao_mente_tranquilo2',n:'Acalmar Emoções',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
-  au_incensario:{pw:[{id:'pi_au_incensario0',n:'Falar com os Mortos',ac:'ac',ef:'magia',cg:3,mg:{nv:3}},{id:'pi_au_incensario1',n:'Guardiões Espirituais',ac:'ac',ef:'magia',cg:3,mg:{nv:3}}]},
   ap_folego_engarrafado:{pw:[{id:'pi_ap_folego_engarrafado0',n:'Lufada de Vento',ac:'ac',ef:'magia',max:1,rest:'',mg:{nv:2}}]},
   ty_balanca:{pw:[{id:'pi_ty_balanca0',n:'Detectar o Bem e o Mal',ac:'ac',ef:'magia',mg:{nv:1}}]},
   ty_capa_cao:{pw:[{id:'pi_ty_capa_cao0',n:'Polimorfia',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:4}}]},
@@ -138,6 +135,19 @@
   au_cajado_egide:{fx:{res:'necrótico'},pw:[{id:'pi_au_cajado_egide0',n:'Aura assombrada',ac:'ac',ef:'mesa',max:1,rest:'longo',m:{n:600,res:'frio, necrótico, psíquico',nt:'mortos-vivos atacam com desvantagem; vantagem contra amedrontado'},txt:'resistência a frio, necrótico e psíquico por 1 hora'}]},
   au_fole:{pw:[{id:'aufole',n:'Sufocar um alvo',ac:'ac',ef:'sv',cg:1,sv:{at:'con',cd:15,cond:['incapacitado'],n:10,rep:1}},{id:'pi_au_fole1',n:'Sufocar num cone de 9 m',ac:'ac',ef:'sv',cg:3,sv:{at:'con',cd:15,cond:['incapacitado'],n:10,rep:1}},{id:'pi_au_fole2',n:'Névoa Mortal',ac:'ac',ef:'magia',cg:5,mg:{nv:5,cd:17}}]},
   au_varinha_dentes:{pw:[{id:'audentes',n:'Onda de dentes (1 carga)',ac:'ac',ef:'sv',cg:1,sv:{at:'des',cd:15,dano:'1d8',tipo:'perfurante',metade:1,cond:['envenenado'],n:1}},{id:'pi_au_varinha_dentes2',n:'Onda de dentes (2 cargas)',ac:'ac',ef:'sv',cg:2,sv:{at:'des',cd:15,dano:'2d8',tipo:'perfurante',metade:1,cond:['envenenado'],n:1}},{id:'pi_au_varinha_dentes3',n:'Onda de dentes (3 cargas)',ac:'ac',ef:'sv',cg:3,sv:{at:'des',cd:15,dano:'3d8',tipo:'perfurante',metade:1,cond:['envenenado'],n:1}}]},
+  au_idolo_oxidado:{fx:{ca:1},pw:[{id:'pi_au_idolo_oxidado0',n:'Augúrio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}}]},
+  au_idolo_dourado:{fx:{ca:1},pw:[{id:'pi_au_idolo_dourado0',n:'Augúrio',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:2}},{id:'pi_au_idolo_dourado1',n:'Globo de Invulnerabilidade',ac:'ac',ef:'magia',max:1,rest:'longo',mg:{nv:6}}]},
+  au_varinha_sono:{pw:[{id:'ausono',n:'Sono',ac:'ac',ef:'magia',cg:1,mg:{nv:1,cd:15}},{id:'pi_au_varinha_sono1',n:'Cochilo',ac:'ac',ef:'magia',cg:3,mg:{nv:3}}]},
+  au_algema:{pw:[{id:'pi_au_algema0',n:'Algemar',ac:'ac',ef:'sv',max:1,rest:'longo',sv:{at:'des',cd:15,cond:['contido'],n:4800,m:{nt:'preso à corrente: anda junto com quem o algemou'}}}]},
+  au_agulha_nomeador:{pw:[{id:'pi_au_agulha_nomeador0',n:'Revelar o nome (ao acertar)',ac:'',ef:'sv',sv:{at:'sab',cd:15,m:{n:1,nt:'diz ou assina o próprio nome'}}},{id:'pi_au_agulha_nomeador1',n:'Dizer o nome: vira crítico',ac:'',ef:'',max:1,rest:'longo',txt:'um acerto seu vira crítico'}]},
+  au_grimorio_escarlate:{pw:[{id:'pi_au_grimorio_escarlate0',n:'Vigor arcano (na Recuperação Arcana)',ac:'',ef:'cura',v:'2d6',max:1,rest:'longo',txt:'some metade do nível de mago'}]},
+  au_bracelete_ancora:{pw:[{id:'pi_au_bracelete_ancora0',n:'Foco inabalável',ac:'re',ef:'',reage:'concentracao',txt:'mantém a concentração',max:1,rest:'longo'}]},
+  au_trofeu_duelista:{pw:[{id:'pi_au_trofeu_duelista0',n:'Mão Mágica',ac:'ac',ef:'magia',mg:{nv:0}},{id:'pi_au_trofeu_duelista1',n:'Dissipar Magia',ac:'',ef:'magia',max:1,rest:'longo',mg:{nv:3}}]},
+  au_incensario:{pw:[{id:'pi_au_incensario0',n:'Bênção',ac:'ac',ef:'magia',cg:1,mg:{nv:1,cd:18}},{id:'pi_au_incensario1',n:'Dissipar Magia',ac:'ac',ef:'magia',cg:3,mg:{nv:3,cd:18}},{id:'pi_au_incensario2',n:'Remover Maldição',ac:'ac',ef:'magia',cg:3,mg:{nv:3,cd:18}},{id:'pi_au_incensario3',n:'Banimento',ac:'ac',ef:'magia',cg:4,mg:{nv:4,cd:18}},{id:'pi_au_incensario4',n:'Círculo de Poder',ac:'ac',ef:'magia',cg:5,mg:{nv:5,cd:18}},{id:'pi_au_incensario5',n:'Incenso protetor',ac:'ac',ef:'mesa',max:1,rest:'longo',m:{n:600,pz:1,nt:'aberração, celestial, corruptor, elemental, fada e morto-vivo atacam com desvantagem'},txt:'1 hora, a até 9 m'}]},
+  au_cajado_perdidos:{pw:[{id:'auperd',n:'Labirinto',ac:'ac',ef:'magia',cg:1,mg:{nv:8,cd:18}},{id:'pi_au_cajado_perdidos1',n:'Teletransporte',ac:'ac',ef:'magia',cg:1,mg:{nv:7}}]},
+  au_bola_agouro:{pw:[{id:'aubola0',n:'Bruxaria',ac:'ac',ef:'magia',mg:{nv:1,cd:17}},{id:'aubola1',n:'Vidência',ac:'ac',ef:'magia',mg:{nv:5,cd:17}},{id:'pi_au_bola_agouro2',n:'Mau agouro: o d20 vira 1',ac:'re',ef:'',max:1,rest:'longo',txt:'quem passou a até 18 m fica com 1 no dado'}]},
+  au_bola_oficina:{pw:[{id:'pi_au_bola_oficina0',n:'Soltar a bola',ac:'ac',ef:'',max:1,rest:'longo',txt:'quica por 1 minuto'},{id:'pi_au_bola_oficina1',n:'Quicar: lugar de até 4,5 m',ac:'',ef:'sv',sv:{at:'des',cd:18,dano:'6d6+5',tipo:'concussão'}},{id:'pi_au_bola_oficina2',n:'Quicar: lugar de até 9 m',ac:'',ef:'sv',sv:{at:'des',cd:17,dano:'4d6+4',tipo:'concussão'}},{id:'pi_au_bola_oficina3',n:'Quicar: lugar de até 15 m',ac:'',ef:'sv',sv:{at:'des',cd:15,dano:'2d6+2',tipo:'concussão'}},{id:'pi_au_bola_oficina4',n:'Quicar: lugar de até 30 m',ac:'',ef:'sv',sv:{at:'des',cd:14,dano:'1d6+1',tipo:'concussão'}}]},
+  au_municao_provoca:{pw:[{id:'pi_au_municao_provoca0',n:'Provocar (ao causar dano)',ac:'',ef:'sv',sv:{at:'car',cd:13,m:{n:1,sr:1}}}]},
   au_espada_thay:{cargas:4,pw:[{id:'pi_au_espada_thay0',n:'Destruição Abrasadora',ac:'bo',ef:'magia',cg:1,mg:{nv:1,cd:15}},{id:'pi_au_espada_thay1',n:'Destruição Trovejante',ac:'bo',ef:'magia',cg:1,mg:{nv:1,cd:15}},{id:'pi_au_espada_thay2',n:'Destruição Colérica',ac:'bo',ef:'magia',cg:1,mg:{nv:1,cd:15}},{id:'pi_au_espada_thay3',n:'Guerreiro Ressurgente',ac:'',ef:'',max:1,rest:'longo',txt:'ao cair a 0 PV sem morrer, fica com 1'}]},
   ap_afogar:{esp:{sempre:['1d10','frio']}},
   ap_presa_ferro:{esp:{sempre:['1d8','trovejante']}},
@@ -277,6 +287,7 @@
   // regra corrigida com o livro: vale o poder do catálogo também para quem já tinha o item com o antigo na ficha (poderesDoItem, 10-nucleo/050)
   [
     'capa_deslocamento','au_lamina_vida','au_amuleto_sangue','au_espada_thay','au_bastao_flor','au_bastao_sono','au_cajado_cranios_tagarela','au_cajado_cranios_esmagador',
-    'au_adaga_muitas','au_dissuasor','au_runa_prisma','au_cajado_diamante','au_cajado_egide','au_fole','au_varinha_dentes','au_armadura_energia','au_armadura_tramontana'
+    'au_adaga_muitas','au_dissuasor','au_runa_prisma','au_cajado_diamante','au_cajado_egide','au_fole','au_varinha_dentes','au_armadura_energia','au_armadura_tramontana',
+    'au_idolo_oxidado','au_idolo_dourado','au_varinha_sono','au_algema','au_incensario','au_cajado_perdidos','au_bola_agouro'
   ].forEach(chave => (window.LIVROS.ITM[chave].pwFixo = 1));
 })();
