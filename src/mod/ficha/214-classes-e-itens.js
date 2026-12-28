@@ -41,8 +41,10 @@ const gastaCargas = (chave, quantas) => mudaFicha(ficha => tiraCargas(ficha, cha
 function salvaguardaDoItem(poder, nome, token, item) {
   const alvos = token ? idsDos(marcadosSemMim(token)) : [];
   if (!alvos.length) return mostraAviso(nome + ': marque (🎯) os alvos e peça a salvaguarda na mesa (CD ' + poder.sv.cd + ').');
-  const { at, cd, dano, metade, cond = [], rep, n, m } = poder.sv,
+  const { at, cd, dano, metade, cond = [], rep, n, m, sempre } = poder.sv,
     tipo = poder.sv.tipo === 'sopro' ? tipoDoSopro(item) : poder.sv.tipo; // Arma da Fúria do Dragão: o tipo escolhido na arma (40-ficha/197)
+  // sempre: o dano entra passando ou não; a salvaguarda é só contra a condição (Amuleto de Sangue)
+  if (sempre) alvos.forEach(id => danoAplica(id, rolaExpressao(dano).total, tipo, nome));
   pedeSalvaguarda({
     alvos,
     at,
@@ -50,7 +52,7 @@ function salvaguardaDoItem(poder, nome, token, item) {
     nome,
     cond,
     src: token.id,
-    ...(dano ? { dano: { expr: dano, tipo, metade: !!metade } } : {}),
+    ...(dano && !sempre ? { dano: { expr: dano, tipo, metade: !!metade } } : {}),
     ...(cond.length || m ? { ef: { src: token.id, ...(n ? { n, q: 'ini', anc: 'src' } : {}), ...(rep ? { rep: { at, cd } } : {}), ...(m || {}) } } : {})
   });
 }

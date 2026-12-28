@@ -170,6 +170,7 @@ function danoNaFicha(token, dano, tipo, de, cura, critico, ataque) {
   if (!cura) drenaVida(token, de, valor); // mod/ficha/219
   if (!cura) guardiaoSofre(token, valor, tipo); // mod/ficha/240
   if (!cura) devolveOPensamento(token, ficha, { ataque, de, dano: valor, tipo }); // mod/ficha/243
+  if (!cura) apagaImagemDeslocada(token, valor); // mod/mesa/238
   registraNoResumo({
     tok: token.id,
     v: cura ? (+ficha.pv.atual || 0) - pvDeAntes : valor,

@@ -165,9 +165,10 @@ function aplicaDanoDe(src, ...a) {
 async function danoAplica(tid, dano, tipo, de, cura, mudo, cr, ataque) {
   const token = MAPA.toks.get(tid);
   if (!token || !dano) return;
-  // Toque Arrepiante (efeito scura): não recupera PV enquanto durar
-  if (cura && efeitosDoToken(token).some(e => e.scura)) {
-    avisaNaMesa('💀 ' + esc(infoDoToken(token).nome) + ' não pode recuperar PV agora (Toque Arrepiante).');
+  // Toque Arrepiante, Lâmina Suga-Vida (efeito scura): não recupera PV enquanto durar
+  const semCura = cura && efeitosDoToken(token).find(e => e.scura);
+  if (semCura) {
+    avisaNaMesa('💀 ' + esc(infoDoToken(token).nome) + ' não pode recuperar PV agora (' + esc(semCura.n || 'Toque Arrepiante') + ').');
     return;
   }
   if (cura)
@@ -343,8 +344,8 @@ const concentracaoFoca = f => {
   const d = MAGIAS_DND.porNome[String(f.conc || '').toLowerCase()];
   return !!d && /^conj|^con$/i.test(d.e || d.esc || '') && opcoesDeFeitico(f).some(x => /^Conjuração Focada$/i.test(x.n));
 };
-/* as do SW5e: Segundo e Três Corações (espécies), Marcado pela Guerra (talento) e as armaduras modificadas */
-const FICA_COM_1_PV = /^(Resistência Implacável|Segundo Coração|Três Corações|Marcado pela Guerra|Vigor Aprimorado|Autodesfibrilador)/i;
+/* Guerreiro Ressurgente é da Espada de Thay. As do SW5e: Segundo e Três Corações (espécies), Marcado pela Guerra (talento) e as armaduras modificadas */
+const FICA_COM_1_PV = /^(Resistência Implacável|Segundo Coração|Três Corações|Marcado pela Guerra|Vigor Aprimorado|Autodesfibrilador|Guerreiro Ressurgente)/i;
 function quedaSegura(ficha, contas) {
   const r = recursosDaFicha(ficha, contas).find(z => FICA_COM_1_PV.test(z.n) && z.max - (+(ficha.res || {})[z.id] || 0) > 0);
   if (r) {

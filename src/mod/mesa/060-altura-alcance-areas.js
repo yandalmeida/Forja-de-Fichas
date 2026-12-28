@@ -514,6 +514,8 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   if (atacante && alvo && regraMarcada('flq') && quadradosEntre(atacante, alvo) <= 1 && !(alc && alc.t === 'dist') && flanco(atacante, alvo))
     conta.v.push('Flanqueando');
   vantagemPorTracos(atacante, alvo, pt, conta);
+  const imagem = imagemDeslocadaDo(alvo); // Capa do Deslocamento (mod/mesa/238)
+  if (imagem) conta.d.push(imagem);
   vantagemDoAtacante(atacante, alvo, conta, !!alc && !!alc.mag);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
   vantagemDosPatrulheiros(atacante, alvo, conta); // mod/ficha/241

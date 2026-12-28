@@ -548,3 +548,8 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - **Outros livros oficiais mais antigos (28/12)**, em `40-ficha/247` e `mod/ficha/247` (botões, fase da lua, eco duplo, alcance e tamanho do Gigante). `tiposIgnoradosNoTexto` (20-mesa/120) lê frase por frase o que ignora resistência.
 - **Livros oficiais novos (28/12)**, em `40-ficha/248` e `mod/ficha/248` (vestígio, pedra, amuletos, modificações do companheiro, enxame). `9d6m3` em `leExpressao` = piso no dado; `magiaDeQuemMarcou` = desvantagem contra as magias de alguém.
 - **Livros de fãs (28/12)**, em `40-ficha/249` e `mod/ficha/249` (golpes a mais numa tabela só, Ghaal'shaarat, Highlander, doses da Bruxa). `ehArmaDeFogo` (40-ficha/242) reconhece a arma inteira.
+
+**Imagem deslocada automática (28/12, `mod/mesa/238`).** `fx.imgd` no item = ataques contra quem usa têm desvantagem até sofrer dano. `imagemDeslocadaDo` entra em
+`vantagemNoAtaque` (mod/mesa/060) e `apagaImagemDeslocada` em `danoNaFicha` (mod/mesa/131): põe o efeito `IMAGEM_APAGADA`, que vence no turno de quem usa (Imitador do SW5e: 10
+rodadas). Fora da iniciativa ela não se apaga. Arma com `esp.semCura`: o alvo não recupera PV até o fim do próximo turno dele. `sv.sempre` num poder de item: o dano entra passando
+ou não. Falta: criatura do bestiário que use a capa (só fichas de jogador têm itens) e a morte na hora da Lâmina Suga-Vida (só texto).

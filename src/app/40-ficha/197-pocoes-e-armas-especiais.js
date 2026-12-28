@@ -163,7 +163,10 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
    do alvo até ser tratada (o mestre tira o efeito; aqui dura até 10 minutos) */
 function armaEspecialNoAcerto(arma, atacante, acertos) {
   const especial = especialDaArma(arma);
-  if (!especial || !especial.ferida || !itemFunciona(arma)) return;
+  if (!especial || !itemFunciona(arma)) return;
+  // Lâmina Suga-Vida: até o fim do próximo turno do alvo
+  if (especial.semCura) pedeCondicoes(acertos, [], especial.nome, { src: atacante.id, scura: 1, n: 1, q: 'fim', anc: 'alvo' });
+  if (!especial.ferida) return;
   pedeCondicoes(acertos, [], 'Ferida da ' + especial.nome, { src: atacante.id, per: { ...especial.ferida }, n: 100, q: 'ini', anc: 'alvo' });
 }
 /* botão de acender a Espada Flamejante, ao lado do ataque */

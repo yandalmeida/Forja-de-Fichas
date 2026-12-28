@@ -341,7 +341,7 @@ function usaPoder(id, esp) {
         total = q.ok ? '+' + rolagem.total : '=' + q.a;
         det = rolagem.det + ' · ' + q.txt;
       } else if (poder.ef === 'mesa') {
-        // efeito no seu token da mesa (Botas da Velocidade, Capa do Deslocamento): poder.m no formato dos efeitos (vel, ac, n...)
+        // efeito no seu token da mesa (Botas da Velocidade): poder.m no formato dos efeitos (vel, ac, n...)
         if (token) pedeCondicoes([token.id], poder.cond || [], nome, { src: token.id, q: 'ini', anc: 'src', ...(poder.m || {}) });
         if (token && poder.area && window.criaAreaDoPoder) window.criaAreaDoPoder(token, poder); // Cajado dos Insetos (mod/mesa/227)
         det = poder.txt || (token ? 'efeito no seu token' : 'use na mesa para o efeito valer');
@@ -402,6 +402,7 @@ function textoDosEfeitos(efeito) {
   if (efeito.ca) partes.push(comSinal(+efeito.ca) + ' CA');
   if (efeito.sv) partes.push(comSinal(+efeito.sv) + ' salvaguardas');
   if (efeito.chk) partes.push(comSinal(+efeito.chk) + ' testes');
+  if (efeito.imgd) partes.push('ataques contra você com desvantagem até sofrer dano'); // mod/mesa/238
   {
     const de = efeito.mcl ? ' (' + ((CLASSES[efeito.mcl] || {}).n || efeito.mcl) + ')' : '';
     if (efeito.atkMag) partes.push(comSinal(+efeito.atkMag) + ' ataque mágico' + de);

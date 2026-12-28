@@ -163,7 +163,7 @@ const ITM={
  // capas, botas, luvas, cintos, cabeça
  manto_prot:{n:'Manto de Proteção',rar:I2,sint:1,fx:{ca:1,sv:1},r:'+1 na CA e em salvaguardas.'},
  capa_elfica:{n:'Capa Élfica',rar:I2,sint:1,fx:{skv:{furt:1}},r:'Vantagem em Furtividade; quem tenta vê-lo tem desvantagem.'},
- capa_deslocamento:{n:'Capa do Deslocamento',rar:RA,sint:1,pw:[{id:'cdesl',n:'Imagem deslocada',ac:'',ef:'mesa',m:{ac:-1,n:1},txt:'ataques contra você com desvantagem até o seu próximo turno (some se sofrer dano)'}],r:'Ataques contra você têm desvantagem até você sofrer dano.'},
+ capa_deslocamento:{n:'Capa do Deslocamento',rar:RA,sint:1,fx:{imgd:1},r:'Ataques contra você têm desvantagem. Ao sofrer dano, ela para até o começo do seu próximo turno. Não funciona com deslocamento 0 (em 2014, também se você estiver incapacitado ou contido).'},
  capa_morcego:{n:'Capa do Morcego',rar:RA,sint:1,r:'Voo e forma de morcego na escuridão.'},
  capa_raia:{n:'Capa da Raia',rar:I2,fx:{nado:18},r:'Respira debaixo d\'água e natação 18 m.'},
  capa_saltimbanco:{n:'Capa do Saltimbanco',rar:RA,r:'Porta Dimensional 1x por dia.'},

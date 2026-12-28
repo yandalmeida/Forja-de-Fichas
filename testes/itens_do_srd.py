@@ -38,7 +38,7 @@ with sync_playwright() as p:
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W(700)
     E(P,"idDaFichaAberta='fA'")
-    r=J(P,"""(()=>{const ruins=[],conds=new Set([...CONDICOES.map(c=>c[0])]),fxOk=new Set(['ca','sv','caSem','chk','atkMag','cd','sk','desl','deslMin','voo','nado','escal','skv','iniVant','ini','pb','set','mais','res','imu','pvNivel','rm','dmag','sent','ic']);let n=0,semEn=[],ids={};
+    r=J(P,"""(()=>{const ruins=[],conds=new Set([...CONDICOES.map(c=>c[0])]),fxOk=new Set(['ca','sv','caSem','chk','atkMag','cd','sk','desl','deslMin','voo','nado','escal','skv','iniVant','ini','pb','set','mais','res','imu','pvNivel','rm','dmag','imgd','sent','ic']);let n=0,semEn=[],ids={};
       for(const k in TALENTOS_E_ITENS.I){const v=TALENTOS_E_ITENS.I[k];if(!k.startsWith('m_'))continue;n++;if(!/^m_(pm|ww)_/.test(k)&&!nomeEmIngles('item',k))semEn.push(k);if(/^m_(pm|ww)_/.test(k))continue;
         Object.keys(v.fx||{}).forEach(x=>fxOk.has(x)||ruins.push(k+' fx '+x));[].concat((v.fx||{}).ic||[]).forEach(c=>conds.has(c)||ruins.push(k+' ic '+c));if(v.fixa&&!ARMAS_DND.some(a=>a[0]===v.fixa.base))ruins.push(k+' base '+v.fixa.base);
         (v.pw||[]).forEach(p=>{if(ids[p.id])ruins.push('id repetido '+p.id);ids[p.id]=1;if(+p.cg&&!v.cargas)ruins.push(k+' gasta carga sem ter');

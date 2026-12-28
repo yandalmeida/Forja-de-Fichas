@@ -383,6 +383,7 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% (igual) depois das evoluções das marcas do dragão.
 - 27/12: 91,1% depois do Artífice de 2024.
 - 27/12: 91,1% (igual) depois das reações de talento, espécie e item.
+- 28/12: 91,1% (igual) depois da Capa do Deslocamento automática.
 - 27/12: 91,2% (igual) depois do feiticeiro dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do guerreiro dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do ladino dos Novos Arquétipos.
