@@ -411,3 +411,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,1% (igual) depois dos atalhos da mesa.
 - 28/12: 91,1% depois da luta de teste do monge e do druida.
 - 28/12: 91,1% depois dos poderes que ficavam à mão e do Místico na mesa.
+- 28/12: 91,2% depois dos poderes que ficavam à mão e do Místico na mesa.
