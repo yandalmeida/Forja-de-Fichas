@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Bárbaro descuidado e reações com tempo",
+ "corrigido": [
+  "Ataque Descuidado não dá mais vantagem fora do seu turno (ataque de oportunidade)",
+  "Golpe Brutal não soma mais com a vantagem do Ataque Descuidado: ligado antes de atacar, o ataque sai sem vantagem",
+  "Frenesi vale usando o Ataque Descuidado em fúria, mesmo sem a vantagem, e não com vantagem de outra origem",
+  "Abandono Imprudente dá os PV temporários a cada turno em que você usa o Ataque Descuidado em fúria"
+ ],
+ "melhor": [
+  "Reação escrita na ficha com '+N na CA até o começo do seu próximo turno' aparece em todo acerto e deixa o bônus no token"
+ ]
+}
