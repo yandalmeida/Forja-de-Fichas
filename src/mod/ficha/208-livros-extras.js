@@ -307,8 +307,8 @@ function aoLigarDanoDosLivros(id) {
   const ficha = fichaAberta();
   if (!ficha) return;
   const ligados = ficha.dmgX || {};
-  if (id === 'votoini') escolheAlvoDoVoto(ficha); // 246
-  if (id === 'arcojura') escolheAlvoDoArco(ficha); // 246
+  if (id === 'votoini') escolheAlvoDoVoto(ficha); // 250
+  if (id === 'arcojura') escolheAlvoDoArco(ficha); // 250
   if (id === 'ritual' && ligados.ritual) ajustaPvAoRitual(); // Caçador de Sangue (209)
   const eu = (SESSAO && tokenDaFichaAberta()) || null;
   if (id === 'descuid' && ligados.descuid && ligados.furia && ehDoLivro(ficha, 'barbaro', 'scag_batalha', 6))

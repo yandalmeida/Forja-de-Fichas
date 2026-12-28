@@ -554,7 +554,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 rodadas). Fora da iniciativa ela não se apaga. Arma com `esp.semCura`: o alvo não recupera PV até o fim do próximo turno dele. `sv.sempre` num poder de item: o dano entra passando
 ou não. Falta: criatura do bestiário que use a capa (só fichas de jogador têm itens) e a morte na hora da Lâmina Suga-Vida (só texto).
 
-**Voto de Inimizade com alvo (28/12, `mod/ficha/246` e `mod/mesa/239`).** `ficha.votoAlvo` é o token jurado: o marcado ao ligar, ou o primeiro atacado no alcance. A vantagem entra em
+**Voto de Inimizade com alvo (28/12, `mod/ficha/250` e `mod/mesa/239`).** `ficha.votoAlvo` é o token jurado: o marcado ao ligar, ou o primeiro atacado no alcance. A vantagem entra em
 `vantagemNoAtaque`; sem alvo marcado no mapa, o botão vale como antes. Caiu: em 2024 passa a outro a até 9 m (pergunta se houver mais de um), em 2014 acaba. O Arco Juramentado usa `ficha.juraAlvo`.
 
 **Itens do Arcana Unleashed (28/12).** O texto de vários não batia com o livro. Conferidos (dnd2024.wikidot, uma página por item): lâmina, amuleto, ceifador, espada de Thay, crânios,

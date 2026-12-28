@@ -1,4 +1,4 @@
-"""Voto de Inimizade so contra o alvo jurado, e passa adiante quando ele cai (mod/ficha/246 e mod/mesa/239). Uso: python testes/voto_de_inimizade.py"""
+"""Voto de Inimizade so contra o alvo jurado, e passa adiante quando ele cai (mod/ficha/250 e mod/mesa/239). Uso: python testes/voto_de_inimizade.py"""
 import os,sys,json,time,re
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)

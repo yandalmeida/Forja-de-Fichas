@@ -215,8 +215,8 @@ Object.assign(act, {
       ataque = contaDoAtaque(ficha, arma, contas),
       sT = tokenDaFichaAberta();
     if (situacaoLigada(sT)) ataque.sit = 1;
-    escolheAlvoDoVoto(ficha); // Voto de Inimizade (246)
-    escolheAlvoDoArco(ficha); // Arco Juramentado (246)
+    escolheAlvoDoVoto(ficha); // Voto de Inimizade (250)
+    escolheAlvoDoArco(ficha); // Arco Juramentado (250)
     const extras = extrasDoAtaque(ficha, contas, arma, ataque);
     const criaFlecha = flechaDeEnergia(ficha, contas, arma); // Tiro Arcano (40-ficha/238): sem munição
     if (!criaFlecha && !municaoPode(ficha, arma, () => act.atk(botao), swMunicaoDoAtaque(ficha, arma))) return;

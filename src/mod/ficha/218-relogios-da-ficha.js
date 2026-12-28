@@ -100,7 +100,7 @@ function tiraRelogiosDesligados(token, ficha, ligados) {
 /* confere os relógios da ficha de quem joga com o token dele; chamada a cada volta da mesa (cuidaDaMinhaConcentracao) e a cada gravação */
 function cuidaDosRelogios(token, ficha) {
   if (ehCpr(ficha) || soLeitura) return;
-  cuidaDoVoto(token, ficha); // o alvo caiu ou o Voto acabou (246)
+  cuidaDoVoto(token, ficha); // o alvo caiu ou o Voto acabou (250)
   const vistos = { ...(ficha.relogios || {}) };
   const noToken = nomes => efeitosDoToken(token).filter(efeito => nomes.includes(efeito.n));
   const ligados = relogiosLigados(ficha);
