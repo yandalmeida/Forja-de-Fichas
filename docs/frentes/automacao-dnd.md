@@ -513,8 +513,7 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 - mod/mesa/232: revides, Alvo Evanescente (erraram você) e Surto Vingativo (passou na salvaguarda). `mot.van` dá vantagem no revide e `mot.mk` limita à arma do item.
 - Defesas Sedutoras de 2024: faltava o atacante fazer SAB ou sofrer o mesmo dano em psíquico.
 - Desvanecer e Segunda Chance não tinham contador: agora 1×/descanso curto.
-- Falta: Tocado por Mythal (tabela de d20), Fúria Orc, Sorte Farta, Pedra Ioun da Absorção e as de subclasses de fãs. Ornamentos Escamados, Escudo de Ruídio e
-  Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
+- Falta: as de subclasses de fãs. Ornamentos Escamados, Escudo de Ruídio e Máscara do Bobo ficaram de fora porque o nosso texto não diz o valor ou a CD.
 - Espada da Resposta: o dano que ignora resistência e imunidade ainda é ajustado à mão. Teste: `testes/reacoes_que_faltavam.py`.
 - **E do feiticeiro:** `ficha.laminaEnc` (benefício da Lâmina Encantada, vale enquanto houver concentração), `circuloComSangue` (a próxima magia conta como de círculo
   maior), `dadosMg` (área com dado por círculo), `elementoQuePenetra` e `mutacaoSobrevivente`. `testes/modulos.js` acusa dois botões com o mesmo id.
@@ -537,4 +536,12 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   gasta o deslocamento do turno nem provoca ataque. `{ anda: 1 }` num efeito convida outro jogador (Movimento Inspirador).
 - Achado junto: a transformação dos transmorfos (8 linhagens) e o Voo Sombrio do worgen só tinham o contador. Agora têm botão, PV temporários e efeito de 1 minuto.
 - Também: Tiros Magistrais, Dádiva do Bebedor de Almas e Cauda Chicoteante do viashino. Teste: `testes/reacoes_da_virada.py`.
-- Falta: o Halo de Esporos também vale quando alguém entra a 3 m (por enquanto, só o botão); "ninguém a 9 m ataca com vantagem" do transmorfo da caça é só nota.
+
+## Reações que mexem com os dados (27/12/2026, conta 3)
+- `mod/mesa/236`: Sorte Farta (pedido `d1` em `pedeReacao`). `rolaD20` (10-nucleo/092) para quando sai 1 e há um aliado com o talento a até 9 m; volta com
+  `extra.dadosProntos`. Na salvaguarda da mesa, `sorteFarta(token)` (mod/mesa/903).
+- Pedra Ioun da Absorção: `opcoesContraMagia` junta a Contramágica e a pedra; o pedido `cm` agora leva `alv` (alvos marcados) e a pedra só vale se o único alvo for ela.
+- Tocado por Mythal: `MYTHAL` (40-ficha/232) e o efeito `mythal` (mod/ficha/232). `ATQ.mg` = círculo da magia do ataque, lido do título da rolagem.
+- Fúria Orc: dado a mais por arma (`furiaorc8`...) e revide depois da Resistência Implacável. O talento não tinha contador.
+- Halo de Esporos: `movimentoReage` avisa o druida (`k: 'en'`) quando alguém entra a 3 m. Efeito `naovan`: ninguém a até N metros ataca com vantagem (transmorfo da caça).
+- Inverter a Gravidade, a telepatia e o objeto em chamas do Mythal são só aviso. Teste: `testes/reacoes_dos_dados.py`.

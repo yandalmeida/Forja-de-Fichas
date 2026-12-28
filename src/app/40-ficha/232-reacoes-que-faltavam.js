@@ -148,6 +148,16 @@ const REACOES_AO_DANO = [
     fx: sofreODano,
     apos: 'esquiva'
   },
+  {
+    n: 'Guarda de Mythal',
+    uso: 'Guarda de Mythal',
+    tem: deTalento('fg_mythal'),
+    vale: s => !!s.ataque && !!s.ataque.mg,
+    d: () => 'rola 1d20: o ataque pode falhar ou ricochetear, a sua CA pode subir...',
+    fx: s => dano => mythalNoAtaque(s, dano),
+    erra: 1,
+    apos: 'mythal'
+  },
   // espécies
   {
     n: 'Desviar do Hadozee',
@@ -242,6 +252,25 @@ const REACOES_AO_DANO = [
   }
 ];
 
+/* Tocado por Mythal: o que saiu no d20 fica em s.mythal, para o efeito que vem depois (mod/ficha/232) */
+const MYTHAL = [
+  [2, 'faíscas: você e quem está a até 4,5 m fazem DES'],
+  [7, 'você e o conjurador ficam ligados por telepatia por 1 hora'],
+  [10, 'a gravidade se inverte em volta de você'],
+  [13, 'você e o conjurador fazem CON ou ficam atordoados'],
+  [17, '+2 na CA por 1 minuto'],
+  [19, 'um objeto inflamável a até 3 m do conjurador pega fogo (1d4)'],
+  [20, 'a magia falha']
+];
+function rolaMythal(s) {
+  s.mythal = sorteiaFace(20);
+  return `Mythal d20[${s.mythal}]: ${MYTHAL.find(([ate]) => s.mythal <= ate)[1]}`;
+}
+function mythalNoAtaque(s, dano) {
+  const tx = rolaMythal(s);
+  const falhou = s.mythal === 20 || (s.mythal >= 14 && s.mythal <= 17 && erraComCa(s, 2));
+  return { v: falhou ? 0 : dano, tx: tx + (falhou ? ' · o ataque errou' : '') };
+}
 /* +bonus na CA vira o acerto em erro? O 20 natural sempre acerta */
 const erraComCa = ({ ataque, contas }, bonus) => !!ataque && ataque.n !== 20 && ataque.t < (ataque.ca ?? contas.ca) + bonus;
 function opcaoDaReacao(regra, situacao) {
@@ -408,6 +437,13 @@ const RESGATES_QUE_FALTAVAM = [
     faz: () => ({ d: 'rola mais um d20 e vale o maior', de_novo: 1, maior: 1 })
   },
   {
+    n: 'Guarda de Mythal',
+    uso: 'Guarda de Mythal',
+    tem: deTalento('fg_mythal'),
+    vale: ({ teste }) => !!teste.mg,
+    faz: ({ ficha, contas, teste }) => ({ d: 'rola 1d20: no 20 a magia falha', sorteio: () => mythalNaSalvaguarda(ficha, contas, teste) })
+  },
+  {
     n: 'Escaravelho da Proteção',
     uso: 'Falha vira sucesso',
     tem: comItem('escaravelho'),
@@ -415,6 +451,13 @@ const RESGATES_QUE_FALTAVAM = [
     faz: ({ teste }) => ({ d: 'passa na salvaguarda' + (veioDeMortoVivo(teste) ? '' : ', se for magia de necromancia'), passa: 1 })
   }
 ];
+function mythalNaSalvaguarda(ficha, contas, teste) {
+  const eu = SESSAO && meuTokenNaCena();
+  const situacao = { ficha, contas, eu, autor: (teste.src && MAPA.toks.get(teste.src)) || null, ataque: null };
+  const tx = rolaMythal(situacao);
+  if (eu) setTimeout(() => depoisDaReacao('mythal', situacao), 500);
+  return { tx, passa: situacao.mythal === 20 };
+}
 /* o Passo da Sorte não funciona caído nem sem deslocamento */
 function harengonParado() {
   const eu = SESSAO && meuTokenNaCena();
@@ -462,6 +505,26 @@ const REVIDES_QUE_FALTAVAM = [
   }
 ];
 
+/* Fúria Orc: mais um dado da arma, 1×/descanso. Um chip para cada tamanho de dado que a ficha tem em uso */
+const DADOS_DE_ARMA = [4, 6, 8, 10, 12];
+const facesDaArma = arma => +(String(arma.dado || '').match(/d(\d+)/) || [])[1] || 0;
+FONTES_DE_DANO_EXTRA.push(({ ficha, contas }, add) => {
+  const uso = temTalento(ficha, ['x_furia_orc']) && recursosDaFicha(ficha, contas).find(r => r.n.startsWith('Fúria Orc'));
+  if (!uso) return;
+  const emUso = new Set((ficha.armas || []).filter(arma => arma.ativa !== false).map(facesDaArma));
+  DADOS_DE_ARMA.filter(faces => emUso.has(faces)).forEach(faces =>
+    add({
+      id: 'furiaorc' + faces,
+      n: 'Fúria Orc',
+      e: '1d' + faces,
+      gasta: uso.id,
+      w: W => facesDaArma(W.arma) === faces,
+      q: 'mais um dado da arma · gasta 1 uso'
+    })
+  );
+});
+DADOS_DE_ARMA.forEach(faces => (OPORTUNIDADES_DE_DANO['furiaorc' + faces] = {}));
+
 /* tudo o que esta ficha tem, para a lista "Reações no combate automático": [nome, o que falta ou ''] */
 function nomesDasReacoesQueFaltavam(ficha, contas) {
   const semUso = regra => regra.uso && !((usoDaReacao(ficha, contas, regra.uso) || {}).sobra > 0);
@@ -472,6 +535,8 @@ function nomesDasReacoesQueFaltavam(ficha, contas) {
   comTalento('au_pressagios', 'Premonição Prestativa', 'Premonição Prestativa');
   comTalento('pp_sentinela', 'Alvo Evanescente', 'Alvo Evanescente');
   comTalento('pp_baluarte', 'Surto Vingativo', 'Surto Vingativo');
+  comTalento('x_sorte_farta', 'Sorte Farta');
+  comTalento('x_furia_orc', 'Fúria Orc', 'Fúria Orc');
   comTalento('de_almas', 'Sugar a Vida', 'Sugar a Vida');
   comTalento('de_terror', 'Fujam, Tolos!', 'Fujam, Tolos!');
   if (temTalento(ficha, ['pp_elisio'])) nomes.push(['Diplomata do Elísio', '']);

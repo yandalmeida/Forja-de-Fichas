@@ -188,6 +188,10 @@ function ouveReacoesPedidas(pedido) {
     if (m && m.dataset.id.startsWith(pedido.id)) fechaReacao();
     return;
   }
+  if (pedido.k === 'en') {
+    chegouPerto(MAPA.toks.get(pedido.e), MAPA.toks.get(pedido.a)); // Halo de Esporos (236)
+    return;
+  }
   if (pedido.k === 'er') {
     respostaAoErro(MAPA.toks.get(pedido.e), MAPA.toks.get(pedido.a));
     return;
@@ -211,10 +215,11 @@ const opcoesPedidas = x => {
   if (!token) return [];
   if (x.tp === 'cm') {
     const t = MAPA.toks.get(d.a);
-    return t && podeContramagica(token, t, d.raiz) ? opcoesDeContramagica(token) : [];
+    return t ? opcoesContraMagia(token, t, d) : [];
   }
   const t = MAPA.toks.get(d.t);
   if (!t) return [];
+  if (x.tp === 'd1') return opcoesDeSorte(token, t); // Sorte Farta (236)
   if (x.tp === 'ac') return opcoesDeCa(token, t, d);
   if (x.tp === 'sv')
     return token.id === t.id ? (temReacaoLivre(token) ? ajudasNaSalvaguarda(token, t, d) : []) : podeAjudar(token, t) ? ajudasNaSalvaguarda(token, t, d) : [];
@@ -255,25 +260,29 @@ function mostraReacaoPedida() {
           : '⚡ Impedir o ataque?'
         : pedido.tp === 'sv'
           ? '⚡ Ajudar na salvaguarda?'
-          : cm
-            ? '⚡ Interromper a magia?'
-            : '🤝 Proteger ' + esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t))) + '?') +
+          : pedido.tp === 'd1'
+            ? '🍀 Dar sorte?'
+            : cm
+              ? '⚡ Interromper a magia?'
+              : '🤝 Proteger ' + esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t))) + '?') +
       `</h3><p style="margin:0 0 10px">` +
-      (cm
-        ? `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.a)))}</b> está conjurando <b>${esc(dadosDoPedido.n)}</b> (${+dadosDoPedido.nv}º círculo).`
-        : pedido.tp === 'ac'
-          ? `<b>${esc(nomeDoAtacante)}</b> acertou <b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}</b>${dadosDoPedido.de ? ' com ' + esc(dadosDoPedido.de) : ''}: ` +
-            `<b>${+dadosDoPedido.q.t}</b>` +
-            (dadosDoPedido.q.ca != null && (eu || podeMexerNoToken(MAPA.toks.get(dadosDoPedido.t))) ? ` contra CA <b>${+dadosDoPedido.q.ca}</b>` : '') +
-            (dadosDoPedido.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : '') +
-            `. O dano ainda não foi rolado.`
-          : pedido.tp === 'sv'
-            ? `<b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}` +
-              `</b> falhou na salvaguarda de ${NOME_DO_ATRIBUTO[dadosDoPedido.at] || ''}${dadosDoPedido.nome ? ' contra ' + esc(dadosDoPedido.nome) : ''}: ` +
-              `<b>${+dadosDoPedido.tot}</b> contra CD <b>${+dadosDoPedido.cd}</b>.`
-            : `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t)))}</b> vai sofrer <b>${+dadosDoPedido.v}</b>` +
-              (dadosDoPedido.tipo ? ' de dano ' + esc(textoDoTipoDeDano(dadosDoPedido.tipo)) : ' de dano') +
-              `${dadosDoPedido.de ? ' · ' + esc(dadosDoPedido.de) : ''}${dadosDoPedido.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
+      (pedido.tp === 'd1'
+        ? `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t)))}</b> tirou <b>1</b> no d20${dadosDoPedido.tx ? ' · ' + esc(dadosDoPedido.tx) : ''}.`
+        : cm
+          ? `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.a)))}</b> está conjurando <b>${esc(dadosDoPedido.n)}</b> (${+dadosDoPedido.nv}º círculo).`
+          : pedido.tp === 'ac'
+            ? `<b>${esc(nomeDoAtacante)}</b> acertou <b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}</b>${dadosDoPedido.de ? ' com ' + esc(dadosDoPedido.de) : ''}: ` +
+              `<b>${+dadosDoPedido.q.t}</b>` +
+              (dadosDoPedido.q.ca != null && (eu || podeMexerNoToken(MAPA.toks.get(dadosDoPedido.t))) ? ` contra CA <b>${+dadosDoPedido.q.ca}</b>` : '') +
+              (dadosDoPedido.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : '') +
+              `. O dano ainda não foi rolado.`
+            : pedido.tp === 'sv'
+              ? `<b>${esc(infoDoToken(MAPA.toks.get(dadosDoPedido.t)).nome)}` +
+                `</b> falhou na salvaguarda de ${NOME_DO_ATRIBUTO[dadosDoPedido.at] || ''}${dadosDoPedido.nome ? ' contra ' + esc(dadosDoPedido.nome) : ''}: ` +
+                `<b>${+dadosDoPedido.tot}</b> contra CD <b>${+dadosDoPedido.cd}</b>.`
+              : `<b>${esc(nomeVisto(MAPA.toks.get(dadosDoPedido.t)))}</b> vai sofrer <b>${+dadosDoPedido.v}</b>` +
+                (dadosDoPedido.tipo ? ' de dano ' + esc(textoDoTipoDeDano(dadosDoPedido.tipo)) : ' de dano') +
+                `${dadosDoPedido.de ? ' · ' + esc(dadosDoPedido.de) : ''}${dadosDoPedido.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
       ` <b>${esc(infoDoToken(token).nome)}</b> gasta a reação.</p>` +
       botoesDaReacao(opcoes, cm ? null : minha, i => `data-a="rpusa" data-v="${i}" data-k="${esc(chave)}"`) +
       `<button class="btn ghost reanao" data-a="rpusa" data-v="-1"` +
@@ -297,9 +306,15 @@ function usaReacaoPedida(i, k) {
     return;
   }
   mandaReacao({ k: 'use', id: pedido.id, e: pedido.e }, pedido.de);
-  (pedido.tp === 'cm' ? cmUsa : pedido.tp === 'sv' ? salvaguardaAjudaUsa : pedido.tp === 'ac' && pedido.e === pedido.ds.t ? acaoUsa : ajudaUsa)(pedido, o, r =>
-    mandaReacao({ k: 'r', id: pedido.id, e: pedido.e, r }, pedido.de)
-  );
+  (pedido.tp === 'cm'
+    ? cmUsa
+    : pedido.tp === 'd1'
+      ? sorteUsa
+      : pedido.tp === 'sv'
+        ? salvaguardaAjudaUsa
+        : pedido.tp === 'ac' && pedido.e === pedido.ds.t
+          ? acaoUsa
+          : ajudaUsa)(pedido, o, r => mandaReacao({ k: 'r', id: pedido.id, e: pedido.e, r }, pedido.de));
 }
 /* quem pode reagir agora */
 const podeReagirAoPedido = (token, o) => {
@@ -335,6 +350,11 @@ function podeContramagica(token, t, raiz) {
   )
     return false;
   return !(regraDe(token) !== '2014' && (token.id === raiz || (ehAVezDoToken(token) && economiaDe(token).mgs)));
+}
+/* Contramágica e a Pedra Ioun da Absorção (236), que só vale para a magia que mira em quem a usa; d: { nv, raiz, alv } */
+function opcoesContraMagia(token, t, d) {
+  const alcanca = opostos(token, t) && podeReagirAoPedido(token, t);
+  return [...(alcanca ? opcoesDeAbsorcao(token, d) : []), ...(podeContramagica(token, t, d.raiz) ? opcoesDeContramagica(token) : [])];
 }
 function opcoesDeContramagica(token) {
   const K = token.membro ? fichaDoMembro(token.membro) : {},
@@ -402,6 +422,7 @@ function gastaReacaoNaFicha(ficha, o, semSlot) {
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
 }
 function cmUsa(pedido, opcao, resp) {
+  if (opcao.absorve) return absorveUsa(pedido, opcao, resp); // 236
   const token = MAPA.toks.get(pedido.e),
     f = token.membro ? minhaFicha() : null,
     nv = +pedido.ds.nv || 1;

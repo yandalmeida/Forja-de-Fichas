@@ -445,6 +445,7 @@ function movimentoReage(token, x0, y0, x1, y1) {
             ...(temTalento(f, ['guerra14']) ? { mag: 1 } : {})
           });
       }
+      if (podeTerHalo(inimigo) && regraLigada('rea') && entra(3)) mandaReacao({ k: 'en', id: 'en', e: inimigo.id, a: token.id }, donoDaReacao(inimigo)); // 236
       if (f && ehSw(f) && regraLigada('opo')) tiroRapidoSw(inimigo, f, token, entra(9)); // 223
       if (preparada && preparadaMiraEm(preparada, token) && ((preparada.g === 'perto' && entra(+preparada.m || 1.5)) || preparada.g === 'mexe'))
         avisaPreparada(inimigo, token, preparada.g === 'perto' ? 'chegou perto de' : 'se moveu. Reage');

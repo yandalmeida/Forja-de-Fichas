@@ -389,3 +389,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 27/12: 91,2% (igual) depois do mago dos Novos Arquétipos.
 - 27/12: 91,2% (igual) depois do monge dos Novos Arquétipos.
 - 27/12: 91,1% (igual) depois das reações na virada dos turnos.
+- 27/12: 91,1% (igual) depois das reações que mexem com os dados.

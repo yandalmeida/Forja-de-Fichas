@@ -117,6 +117,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
   const queda = !salvouDaQueda && cairia && dano - antes < contas.pv ? quedaSegura(ficha, contas) || forcaDoTumulo(ficha, contas, dano, critico) : null; // 40-ficha/202
   if (salvouDaQueda) efeitoSalvou(token, salvouDaQueda);
   if (queda) notas.push(esc(queda.tx));
+  if (queda && /^Resistência Implacável/.test(queda.tx)) furiaOrc(token, ficha, ataque); // 232
   if (dano > 0 && !salvouDaQueda) falhasContraAMorte(ficha, dano, antes, contas.pv, critico, notas);
   ficha.pv.temp = (+ficha.pv.temp || 0) - dosTemporarios;
   ficha.pv.atual = Math.max(salvouDaQueda ? 1 : queda ? queda.hp : 0, antes - dano);

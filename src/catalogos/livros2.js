@@ -33,7 +33,7 @@ const TAL={
  x_teleporte_feerico:{n:'Teleporte Feérico (alto elfo)',cat:'racial',pk:'xge',a:['int','car'],r:'Passo Nebuloso 1x por descanso curto e idioma Silvestre.'},
  x_chamas_phlegethos:{n:'Chamas de Flegetos (tiefling)',cat:'racial',pk:'xge',a:['int','car'],r:'Rola de novo 1s em dano de fogo e fica envolto em chamas.'},
  x_constituicao_infernal:{n:'Constituição Infernal (tiefling)',cat:'racial',pk:'xge',a:['con'],r:'Resistência a frio e veneno e vantagem contra envenenamento.'},
- x_furia_orc:{n:'Fúria Orc (meio-orc)',cat:'racial',pk:'xge',a:['for','con'],r:'1x por descanso, +1 dado de dano e ataque de reação ao usar Resistência Implacável.'},
+ x_furia_orc:{n:'Fúria Orc (meio-orc)',cat:'racial',pk:'xge',a:['for','con'],r:'1×/descanso curto, ao acertar com uma arma: rola mais um dado de dano dela. Ao usar Resistência Implacável, a reação faz um ataque com arma.',fx:{res:{n:'Fúria Orc',max:1,rest:'curto'}}},
  x_prodigio:{n:'Prodígio (humano/meio-elfo/meio-orc)',cat:'racial',pk:'xge',esc:{pericias:1,espec:1},r:'Perícia, ferramenta, idioma e especialização em uma perícia.'},
  x_segunda_chance:{n:'Segunda Chance (halfling)',cat:'racial',pk:'xge',a:['des','con','car'],r:'Reação: faz um atacante rolar de novo, 1× até rolar iniciativa de novo ou terminar um descanso curto.',fx:{res:{n:'Segunda Chance',max:1,rest:'curto'}}},
  x_agilidade_atarracada:{n:'Agilidade Atarracada (anão/pequenos)',cat:'racial',pk:'xge',a:['for','des'],fx:{desl:1.5},r:'+1,5 m de deslocamento (aplicado automaticamente) e escapa de agarrões com facilidade.'},

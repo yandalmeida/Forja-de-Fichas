@@ -53,7 +53,8 @@ function rolaDados20(label, bonus, extra) {
   if (presagio) tiraEfeito(quemRola.id, [presagio.id]);
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
   const sorte = !presagio && typeof sorteDoHalfling === 'function' ? sorteDoHalfling(extra, src) : null; // Sortudo do halfling (40-ficha/199)
-  const d20 = () => (sorte ? sorte.rola() : sorteiaFace(20));
+  const dadosProntos = [...(extra.dadosProntos || [])]; // a rolagem que voltou da Sorte Farta (mod/mesa/236)
+  const d20 = () => dadosProntos.shift() || (sorte ? sorte.rola() : sorteiaFace(20));
   const minimo = Math.max(+extra.min || 0, minimoDoTranse(extra.ataque ? src : null)); // Transe da Ordem (40-ficha/221)
   const rola = () => (presagio ? +presagio.pres : minimo ? Math.max(minimo, d20()) : d20());
   const primeira = rola();
@@ -75,7 +76,7 @@ function rolaDados20(label, bonus, extra) {
     misto: misto || !!pares,
     pares,
     presagio,
-    sorte: sorte ? sorte.texto() : '',
+    sorte: extra.sorteDoAliado || (sorte ? sorte.texto() : ''),
     a: primeira,
     b: segunda,
     minimo,
@@ -104,6 +105,8 @@ function ataqueCorpoACorpo({ extra, src }, token) {
   return src ? metrosEntre(src, token) <= 3 : null;
 }
 
+/* círculo da magia do ataque, pelo nome no título; truque e magia desconhecida contam como 1 */
+const circuloDoAtaque = ({ label }) => Math.max(1, ...label.split(' · ').map(parte => +(MAGIAS_DND.porNome[parte.trim().toLowerCase()] || {}).nv || 0));
 /* compara a rolagem com a CA de um alvo; guarda o resultado em ataque (acertos, criticos, ATQ) e devolve a linha para a tela */
 function resultadoNoAlvo(rolagem, ataque, token, chave) {
   const { src, porAlvo, dadosDoAlvo, modos, misto, bonus, a } = rolagem;
@@ -125,7 +128,8 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
     a,
     ca: semCa ? null : ca,
     s: src ? src.id : null,
-    c: ataqueCorpoACorpo(rolagem, token)
+    c: ataqueCorpoACorpo(rolagem, token),
+    ...(rolagem.extra.fxMag ? { mg: circuloDoAtaque(rolagem) } : {}) // ataque mágico, com o círculo (Tocado por Mythal, 40-ficha/232)
   };
   const podeAcertar = dado !== 1 && (passou || semCa);
   const imagem = podeAcertar && regraLigada('efx') ? imagemDesvia(token, src, total) || (semCa ? '' : majestadeDesvia(token, src)) : '';
@@ -314,12 +318,21 @@ function ataqueNosAlvos(rolagem, nat) {
   return { linhas, critN, critTxt: critN ? ataque.critTxt : '', after };
 }
 
+/* tirou 1 e um aliado tem Sorte Farta: a rolagem espera a resposta dele (mod/mesa/236) */
+const esperaSorteFarta = (rolagem, refaz) =>
+  !!SESSAO && !rolagem.extra.dadosProntos && !rolagem.presagio && !rolagem.pares && sorteNoD20(rolagem, rolagem.label, refaz) === true;
+function comNovoDado({ extra, a, b }, novo) {
+  const dados = a === 1 ? [novo, b] : [a, novo];
+  const texto = novo > 1 ? 'Sorte Farta: o 1 virou ' + novo : '';
+  return { ...extra, cbOk: true, ecoOk: true, dadosProntos: dados.filter(Boolean), sorteDoAliado: texto };
+}
 function rolaD20(label, bonus, extra) {
   extra = completaAtaque(extra || {});
   if (extra.ataque && ataqueFicouEsperando(label, bonus, extra)) return;
   const rolagem = rolaDados20(label, bonus, extra);
   const { src, alvos, modo, misto, critico } = rolagem;
   const nat = rolagem.dadoNoModo(modo);
+  if (nat === 1 && esperaSorteFarta(rolagem, novo => rolaD20(label, bonus, comNovoDado(rolagem, novo)))) return;
   const contaTexto = contaDoD20Texto(rolagem);
   const motivosGerais = () => [textoDaVantagem(rolagem.semAlvo), extra.vtxt || ''].filter(Boolean).join(' · ');
   const motivos = misto ? '' : alvos.length ? textoDaVantagem(rolagem.porAlvo[0]) : motivosGerais();

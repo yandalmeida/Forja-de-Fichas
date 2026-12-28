@@ -764,7 +764,11 @@ async function salvaguardaResgata(f, contas, token, sv, rolagem) {
     salvaFicha(ficha);
     f = ficha;
     texto.push(opcao.n);
-    if (opcao.passa) rolagem.tot = Math.max(rolagem.tot, rolagem.cd);
+    if (opcao.sorteio) {
+      const sorteado = opcao.sorteio(); // Tocado por Mythal (40-ficha/232)
+      texto.push(sorteado.tx);
+      if (sorteado.passa) rolagem.tot = Math.max(rolagem.tot, rolagem.cd);
+    } else if (opcao.passa) rolagem.tot = Math.max(rolagem.tot, rolagem.cd);
     else if (opcao.pressagio) {
       rolagem.tot += opcao.pressagio - rolagem.n;
       rolagem.n = opcao.pressagio;

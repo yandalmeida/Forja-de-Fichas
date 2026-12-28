@@ -67,6 +67,28 @@ const DEPOIS_DA_REACAO = {
     const total = Math.max(1, sorteiaFace(dado.faces) + contas.m.con);
     aplicaDanoDe(eu.id, eu.id, total, 'cura', 'Dado de vida', true);
   },
+  mythal(s) {
+    const { mythal: dado, eu, autor } = s;
+    const cd = cdDoTalento(s.ficha, s.contas, 'fg_mythal', ['int', 'sab', 'car']);
+    const osDois = [eu, autor].filter(Boolean).map(token => token.id);
+    if (dado <= 2) {
+      const perto = [...MAPA.toks.values()].filter(token => estaDePe(token) && metrosEntre(eu, token) <= 4.51);
+      const dano = { expr: ((s.ataque || {}).mg || 1) + 'd8', tipo: 'energia', metade: true };
+      pedeSalvaguarda({ alvos: idsDos(perto), at: 'des', cd, nome: 'Guarda de Mythal', src: eu.id, dano });
+    } else if (dado >= 8 && dado <= 10)
+      avisaNaMesa('🌀 Mythal: Inverter a Gravidade em volta de você (4,5 m de raio, 18 m de altura) por 1 minuto. O mestre move quem sobe.');
+    else if (dado >= 11 && dado <= 13)
+      pedeSalvaguarda({
+        alvos: osDois,
+        at: 'con',
+        cd,
+        nome: 'Guarda de Mythal',
+        src: eu.id,
+        cond: ['atordoado'],
+        ef: { src: eu.id, n: 1, q: 'fim', anc: 'alvo' }
+      });
+    else if (dado >= 14 && dado <= 17) pedeCondicoes([eu.id], [], 'Guarda de Mythal', { ...porUmMinuto(eu), ca: 2 });
+  },
   passaODano(s) {
     const perto = [...MAPA.toks.values()].filter(token => token.id !== s.eu.id && !token.oculto && !semVida(token) && metrosEntre(s.eu, token) <= 18.01);
     if (!perto.length) return avisaNaMesa('Anel da Perfídia: não há ninguém a até 18 m para receber o dano.');
@@ -83,7 +105,7 @@ const BENEFICIO_DA_LINHAGEM = {
   besta: { ca: 1 },
   presas: { nt: 'ação bônus: mordida de 1d6 + FOR perfurante' },
   passos: { vp: 3 },
-  caca: { tk: 'sab', nt: 'ninguém a até 9 m ataca você com vantagem' }
+  caca: { tk: 'sab', naovan: 9, nt: 'ninguém a até 9 m ataca você com vantagem' }
 };
 function transforma({ eu }, nome, efeito, valor) {
   const texto = ganhaTemporarios(Math.max(1, valor), nome);

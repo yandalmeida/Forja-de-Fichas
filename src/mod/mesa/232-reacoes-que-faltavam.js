@@ -42,11 +42,11 @@ async function surtoVingativo(token, objeto) {
   gastaReacaoDaFicha(token, uso);
   aplicaDanoDe(token.id, autor.id, rolaExpressao('1d10').total, 'fogo', 'Surto Vingativo');
 }
-function gastaReacaoDaFicha(token, uso) {
+function gastaReacaoDaFicha(token, uso, quantos = 1) {
   const ficha = minhaFicha();
   gravaEconomia(token, { re: 1 });
   COMBATE.reac = true;
-  if (uso) ficha.res = { ...(ficha.res || {}), [uso.id]: (+(ficha.res || {})[uso.id] || 0) + 1 };
+  if (uso) ficha.res = { ...(ficha.res || {}), [uso.id]: (+(ficha.res || {})[uso.id] || 0) + quantos };
   salvaFicha(ficha);
   desenhaIniciativa();
 }
@@ -62,4 +62,15 @@ function ajudasQueFaltavamNaSalvaguarda(ficha, contas, falta) {
   if (comCarga('tc_arquivo_astros')(ficha))
     opcoes.push({ n: 'Arquivo da Astromancia', d: 'soma 1d4 · gasta 1 carga', dado: '1d4', paga: gastaUmaCarga('tc_arquivo_astros') });
   return opcoes;
+}
+
+/* Fúria Orc (Xanathar): usou a Resistência Implacável, ataca com a reação quem o derrubaria */
+function furiaOrc(token, ficha, ataque) {
+  const autor = ataque && ataque.s && MAPA.toks.get(ataque.s);
+  if (!autor || token.membro !== usuarioLogado.id || !temTalento(ficha, ['x_furia_orc']) || modoDaReacao(ficha, 'Fúria Orc') === 'n') return;
+  // depois que os PV mudam: com 0 PV não há reação
+  setTimeout(() => {
+    if (SESSAO && temReacaoLivre(token))
+      pedeRevide(token, autor, { n: 'Fúria Orc', tx: 'quase derrubou', todas: 1, d: 'Usou a Resistência Implacável: gasta a reação para um ataque com arma.' });
+  }, 600);
 }

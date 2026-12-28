@@ -491,6 +491,9 @@ function vantagemPorTracos(atacante, alvo, pt, conta) {
     if (sintoniaDoUrsoAtrapalha(atacante, alvo)) conta.d.push('Sintonia do Urso');
   }
 }
+/* transmorfo da caça transformado (efeito naovan): só enquanto não está incapacitado */
+const naoDaVantagem = (atacante, alvo) =>
+  !!atacante && !!alvo && !incapacitadoPor(alvo) && efeitosDoToken(alvo).some(e => +e.naovan && metrosEntre(atacante, alvo) <= +e.naovan + 0.01);
 function vantagemNoAtaque(atacante, alvo, pt, alc) {
   const conta = { v: [], d: [], pen: 0, crit: false, dd: [], db: [], cob: 0, av: '' };
   if (!SESSAO) return conta;
@@ -521,6 +524,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   if (typeof desvantagemDeSubclasses14b === 'function') desvantagemDeSubclasses14b(atacante, alvo, conta); // Marca Inabalável (40-ficha/203)
   vantagemDasClassesAltas(atacante, alvo, conta); // Caçador Preciso, Elusivo (40-ficha/201)
   if (atacante && alvo && !conta.cob && quadradosEntre(atacante, alvo) <= 1 && canhaoDaCobertura(alvo)) conta.cob = 2; // canhão do Artilheiro (40-ficha/204)
+  if (naoDaVantagem(atacante, alvo)) conta.v = [];
   if (alvo && efeitosDoToken(alvo).some(e => e.n === 'Transe da Ordem')) conta.v = []; // ninguém tem vantagem contra ele
   return conta;
 }
@@ -661,6 +665,7 @@ function efeitoMonta(token, conds, de, molde) {
     'dadosMg', // dano a mais de um golpe (40-ficha/235, 236 e 239)
     'critMeu', // margem de crítico de um golpe: Punho de Ferro (40-ficha/239)
     'vmg', // vantagem em salvaguardas contra magia
+    'naovan', // ninguém a até N metros ataca este com vantagem
     'semcrit', // críticos contra ele viram acertos comuns
     'hxt', // tipo do dano de hx
     'sarma', // aa só com arma

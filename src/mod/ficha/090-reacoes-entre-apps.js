@@ -1,9 +1,10 @@
 async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
   prof = prof || 0;
   let lista = [];
+  const pedido = { a: token && token.id, n: nome, nv: +nv, prof, raiz: raiz || (token && token.id), alv: SESSAO ? [...MAPA.alvos] : [] };
   try {
     if (SESSAO && token && +nv > 0 && prof < 3 && regraLigada('aju') && economiaLigada(token))
-      lista = [...MAPA.toks.values()].filter(E => podeContramagica(E, token, raiz || token.id) && opcoesDeContramagica(E).length);
+      lista = [...MAPA.toks.values()].filter(E => E.id !== token.id && opcoesContraMagia(E, token, pedido).length);
   } catch (e) {
     lista = [];
   }
@@ -12,7 +13,7 @@ async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
     return;
   }
   fechaJanela();
-  const R = await pedeReacao('cm', { a: token.id, n: nome, nv: +nv, prof, raiz: raiz || token.id }, lista, 'Conjurando ' + nome + '…');
+  const R = await pedeReacao('cm', pedido, lista, 'Conjurando ' + nome + '…');
   if (!SESSAO) return;
   if (!R) {
     go();
@@ -21,7 +22,8 @@ async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
   const resposta = R.r,
     E = MAPA.toks.get(R.e),
     quem = E ? nomeVisto(E) : '?',
-    nm = infoDoToken(token).nome;
+    nm = infoDoToken(token).nome,
+    com = resposta.com || 'Contramágica';
   let parou,
     tot = '✖',
     det;
@@ -43,12 +45,12 @@ async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
   }
   const texto =
     (parou ? nome + ' foi interrompida' : nome + ' segue normalmente') + (parou && resposta.sis !== '2014' ? ' e o espaço de magia não foi gasto' : '');
-  publicaNaMesa({ label: quem + ' · ⚡ Contramágica contra ' + nome, total: tot, det: esc(det + ' · ' + texto) });
+  publicaNaMesa({ label: quem + ` · ⚡ ${com} contra ` + nome, total: tot, det: esc(det + ' · ' + texto) });
   if (!parou) {
-    avisaNaMesa('✦ ' + quem + ' tentou Contramágica: ' + texto + '.');
+    avisaNaMesa('✦ ' + quem + ` tentou ${com}: ` + texto + '.');
     go();
     return;
   }
   perde(resposta.sis !== '2014');
-  mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: `${esc(det)}<br><b>${esc(texto)}.</b>`, mudo: 1 });
+  mostraRolagem({ label: `⚡ ${com} de ` + quem, total: tot, det: `${esc(det)}<br><b>${esc(texto)}.</b>`, mudo: 1 });
 }

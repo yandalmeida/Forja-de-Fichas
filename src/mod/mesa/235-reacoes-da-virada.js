@@ -27,6 +27,9 @@ const peloBotao = usa => s => {
   usa(s);
 };
 
+/* enquanto os Esporos Espalhados estão no mapa, a reação do Halo não funciona */
+const temCuboDeEsporos = eu => zonas().some(({ dados }) => dados.z.n === 'Esporos Espalhados' && dados.z.src === eu.id);
+
 const REACOES_DA_VIRADA = [
   caminhada('Escaramuça', daSubclasseComTexto('Escaramuça'), metadeDoDeslocamento),
   caminhada('Diplomata do Elísio', ({ ficha }) => temTalento(ficha, ['pp_elisio']), metadeDoDeslocamento),
@@ -66,10 +69,10 @@ const REACOES_DA_VIRADA = [
   },
   {
     n: 'Halo de Esporos',
-    quando: 'ini',
+    quando: 'ini entra',
     alcance: 3,
     noBotao: 1,
-    tem: daSubclasseComTexto('Halo de Esporos'),
+    tem: s => daSubclasseComTexto('Halo de Esporos')(s) && !temCuboDeEsporos(s.eu),
     d: ({ dele }) => `${nomeVisto(dele)} faz CON ou sofre dano necrótico`,
     faz: peloBotao(() => act.haloesporos())
   },
@@ -115,6 +118,11 @@ async function reageNaVirada(idDaEntrada, quando) {
     for (const dele of tokensDaEntrada(OBJETOS_DA_MESA.m.get(idDaEntrada))) if (await perguntaDaVirada(dele, quando)) return;
   } catch (e) {}
 }
+const TEXTOS_DA_VIRADA = {
+  fim: ['⚡ Fim do turno ao seu lado', 'terminou o turno'],
+  ini: ['⚡ Começo de turno perto de você', 'começou o turno'],
+  entra: ['⚡ Chegou perto de você', 'chegou perto']
+};
 /* true = usei a reação */
 async function perguntaDaVirada(dele, quando) {
   const eu = SESSAO && meuTokenNaCena();
@@ -123,8 +131,8 @@ async function perguntaDaVirada(dele, quando) {
   if (!ficha || ehCpr(ficha) || (+ficha.pv.atual || 0) <= 0 || !temReacaoLivre(eu)) return false;
   const opcoes = opcoesDaVirada({ eu, dele, ficha, contas: calcula(ficha) }, quando);
   if (!opcoes.length) return false;
-  const titulo = quando === 'fim' ? '⚡ Fim do turno ao seu lado' : '⚡ Começo de turno perto de você';
-  const texto = `<b>${esc(nomeVisto(dele))}</b> ${quando === 'fim' ? 'terminou' : 'começou'} o turno. Quer usar a reação?`;
+  const [titulo, oQueFez] = TEXTOS_DA_VIRADA[quando];
+  const texto = `<b>${esc(nomeVisto(dele))}</b> ${oQueFez}. Quer usar a reação?`;
   const escolha = await reacaoEscolhe(titulo, texto, opcoes, ficha, 20);
   if (escolha < 0 || !SESSAO || !temReacaoLivre(eu)) return false;
   const { regra, situacao } = opcoes[escolha];
@@ -136,7 +144,7 @@ const vejoParaReagir = (eu, dele) =>
   !dele.oculto && !condicoesDe(eu).includes('cego') && !(condicoesDe(dele).includes('invisivel') && !veInvisivel(eu, dele)) && !motivoDeNaoVer(eu, dele);
 function opcoesDaVirada(base, quando) {
   const distancia = metrosEntre(base.eu, base.dele);
-  return REACOES_DA_VIRADA.filter(regra => regra.quando === quando && distancia <= regra.alcance + 0.01).flatMap(regra => {
+  return REACOES_DA_VIRADA.filter(regra => regra.quando.split(' ').includes(quando) && distancia <= regra.alcance + 0.01).flatMap(regra => {
     const uso = regra.uso && usoDaReacao(base.ficha, base.contas, regra.uso);
     const situacao = { ...base, uso: uso || null };
     if ((regra.uso && !(uso && uso.sobra > 0)) || modoDaReacao(base.ficha, regra.n) === 'n' || !regra.tem(situacao)) return [];

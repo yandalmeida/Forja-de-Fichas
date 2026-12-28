@@ -674,6 +674,13 @@ Object.assign(act, {
     if (!por) {
       MAPA.svPrompt = null;
       fechaJanela();
+      const comSorte = natural === 1 && !presagio && !vantagem.falha && (await sorteFarta(token, 'salvaguarda de ' + NOME_DO_ATRIBUTO[at])); // 236
+      if (comSorte) {
+        natural = comSorte;
+        tot = natural + bonus;
+        ok = tot >= objeto.dados.cd;
+        hl = 'Sorte Farta: o 1 virou ' + natural;
+      }
       if (!ok && !vantagem.falha && regraLigada('rea')) {
         const r = await salvaguardaResgata(ficha, contas, token, objeto, {
           ...{ n: natural, tot, b: bonus, cd: +objeto.dados.cd },
