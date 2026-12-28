@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Mira no mapa para as habilidades",
+ "novo": [
+  "Arma de Sopro, Medo do Dragão, Explosão Elemental, Dente do Dragão e ações de área dos livros abrem a mira no mapa quando ninguém está marcado"
+ ],
+ "melhor": [
+  "Habilidades que valem só para parte dos atingidos mostram a lista de quem conta antes de usar; ações de área dos monstros e habilidades com alcance avisam e não deixam confirmar longe demais"
+ ]
+}
