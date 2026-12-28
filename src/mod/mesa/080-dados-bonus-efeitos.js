@@ -873,7 +873,9 @@ function lancaDeMontariaColada(ficha, atacante, alvo, alcance) {
    ataques contra ele têm vantagem até o começo do próximo turno dele (efeito com ac > 0, vantagemNoAtaque em 060) */
 function descuidadoAbreGuarda({ extra, src }) {
   const { f: ficha } = (src && infoDoToken(src)) || {};
-  if (!ficha || ehCpr(ficha) || !extra.ataque || !extra.adv || !(ficha.dmgX || {}).descuid) return;
+  // sem vantagem só se abriu mão dela pelo Golpe Brutal: o Descuidado foi usado do mesmo jeito
+  if (!ficha || ehCpr(ficha) || !extra.ataque || !(ficha.dmgX || {}).descuid) return;
+  if (!extra.adv && !golpeBrutalLigado(ficha, calcula(ficha))) return;
   if (iniciativaLigada() && !ehAVezDoToken(src)) return; // fora do próprio turno (ataque de oportunidade) o Descuidado não vale
   if (efeitosDoToken(src).some(efeito => efeito.n === 'Ataque Descuidado' && efeito.src === src.id)) return;
   pedeCondicoes([src.id], [], 'Ataque Descuidado', { src: src.id, n: 1, q: 'ini', anc: 'src', ac: 1, nt: 'ataques contra você têm vantagem' });

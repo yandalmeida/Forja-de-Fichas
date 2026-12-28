@@ -233,3 +233,5 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
   quando há combate e não é a vez do token (ataque de oportunidade, reação).
 - Reação escrita à mão com "+N na CA" (`reacaoDeCaracteristica`, 20-mesa/080): se o texto diz "até o começo do seu próximo turno", aparece em todo
   acerto e deixa o bônus num efeito no token (5º argumento `fica` do `add`); sem isso, só quando faz errar, como antes.
+- Golpe Brutal (bárbaro 9º, 2024): ligado na ficha antes de atacar, o Ataque Descuidado deixa de dar vantagem naquele ataque (`golpeBrutalLigado`,
+  10-nucleo/080) e a guarda abre do mesmo jeito; na janela do acerto só aparece com o Descuidado ligado e ataque sem vantagem (`semVan`).

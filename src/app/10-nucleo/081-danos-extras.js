@@ -68,7 +68,7 @@ function danosDoBarbaro({ ficha, v14 }, add) {
       n: 'Golpe Brutal',
       e: (nivel >= 17 ? 2 : 1) + 'd10',
       w: W => W.forca,
-      q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno',
+      q: 'ligue antes de atacar: abre mão da vantagem do Ataque Descuidado neste ataque · 1×/turno',
       ...(typeof efeitosDoGolpeBrutal === 'function' ? { efx: efeitosDoGolpeBrutal(nivel) } : {})
     }); // efeitos: 40-ficha/201
 }

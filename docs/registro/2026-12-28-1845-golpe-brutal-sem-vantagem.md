@@ -1,0 +1,1 @@
+Mesa: o Golpe Brutal do bárbaro não soma mais com a vantagem do Ataque Descuidado: ligado antes de atacar, o ataque sai sem vantagem; na janela do acerto, só aparece quando o ataque saiu sem vantagem.

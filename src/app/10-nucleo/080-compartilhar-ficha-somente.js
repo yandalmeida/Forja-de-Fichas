@@ -537,6 +537,9 @@ function poeGolpesAstutos(ficha, contas, lad, o) {
   o.cd = cd;
   o.dados = Math.ceil(lad / 2);
 }
+/* o Golpe Brutal só vale sem vantagem: ligado na ficha, o Ataque Descuidado deixa de dar vantagem (extrasDoAtaque acima) */
+const golpeBrutalLigado = (ficha, contas) =>
+  !!(ficha.dmgX || {}).brutal && !!(ficha.dmgX || {}).descuid && danosExtras(ficha, contas).some(dano => dano.id === 'brutal');
 /* quantas vezes ainda dá para gastar o recurso do dano extra */
 function usosQueRestam(ficha, contas, d) {
   if (d.gasta === 'swforca') return { n: 'pontos de Força', q: ((contas.swp || {}).forca || {}).resta || 0 };
@@ -565,6 +568,11 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
       ids = furtivo.ids;
       mot = furtivo.motivo;
       if (!ids.length) continue;
+    }
+    // semVan (Golpe Brutal): precisa do Ataque Descuidado ligado e de um ataque que saiu sem vantagem
+    if (regra.semVan) {
+      if (!(ficha.dmgX || {}).descuid || alvos.some(id => van(id) > 0)) continue;
+      mot = 'sem a vantagem do Ataque Descuidado';
     }
     if (regra.van) {
       if (!alvos.some(id => van(id) > 0)) continue;
@@ -918,6 +926,8 @@ function extrasDoAtaque(ficha, contas, w, ataque) {
     if (sit_ && OPORTUNIDADES_DE_DANO[dano.id] && !dano.slot) return;
     // soNoTurno (Ataque Descuidado): em combate, fora do seu turno (ataque de oportunidade, reação) não vale
     if (dano.soNoTurno && SESSAO && iniciativaLigada() && tokenDaFichaAberta() && !ehAVezDoToken(tokenDaFichaAberta())) return;
+    // Golpe Brutal (bárbaro 9º, 2024) ligado antes de atacar: abre mão da vantagem do Ataque Descuidado neste ataque
+    if (dano.id === 'descuid' && golpeBrutalLigado(ficha, contas)) return;
     if (dano.w && !dano.w(arma)) return;
     let expressao = dano.e;
     const et = tiposDe(dano.tp || dano.q)[0] || '';

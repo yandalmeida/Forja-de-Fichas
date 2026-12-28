@@ -17,7 +17,7 @@ function opcoesDoGolpeBrutal(nivel) {
   simples.forEach((a, i) => simples.slice(i + 1).forEach(b => pares.push({ k: a.k + '+' + b.k, n: a.n + ' + ' + b.n, t: a.t + '; ' + b.t })));
   return pares;
 }
-OPORTUNIDADES_DE_DANO.brutal = { t: 1 }; // uma vez por turno, oferecido na janela do acerto
+OPORTUNIDADES_DE_DANO.brutal = { t: 1, semVan: 1 }; // uma vez por turno, na janela do acerto, só se o ataque saiu sem vantagem
 Object.assign(EFEITOS_EXTRAS, {
   brutal9: opcoesDoGolpeBrutal(9),
   brutal13: opcoesDoGolpeBrutal(13),

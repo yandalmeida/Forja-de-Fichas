@@ -150,6 +150,22 @@ with sync_playwright() as p:
     ok('no turno do bárbaro, o machado leva a vantagem do Descuidado',adv()==True)
     vez('tO')
     ok('fora do turno dele (oportunidade), sem a vantagem do Descuidado',adv()==False)
+    # Golpe Brutal (bárbaro 9º, 2024): ligado antes de atacar, abre mão da vantagem do Descuidado; na janela, só sem vantagem
+    vira("f.classes=[{c:'barbaro',n:9,sk:'furioso'}];f.dmgX={descuid:true,brutal:true}")
+    vez('tA')
+    ok('Golpe Brutal ligado: o ataque sai sem a vantagem do Descuidado',adv()==False)
+    E(P,"mudaFicha(f=>{f.dmgX={descuid:true}})");W(300)
+    ok('sem o Golpe Brutal: volta a vantagem',adv()==True)
+    jan=lambda m:E(P,"(()=>{const f=minhaFicha();return situacaoOpcoes(f,f.armas[0],MAPA.toks.get('tA'),['tO'],()=>%d).some(o=>o.id==='brutal')})()"%m)
+    ok('na janela do acerto: ataque que saiu com vantagem não oferece o Golpe Brutal',jan(1)==False)
+    ok('ataque sem vantagem, com o Descuidado ligado: oferece',jan(0)==True)
+    E(P,"mudaFicha(f=>{f.dmgX={}})");W(300)
+    ok('sem o Ataque Descuidado ligado: não oferece',jan(0)==False)
+    E(P,"mudaFicha(f=>{f.dmgX={descuid:true,brutal:true}})");W(300)
+    E(G,"salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined})");W(500)
+    E(P,"descuidadoAbreGuarda({extra:{ataque:true,adv:false},src:MAPA.toks.get('tA')})");W(800)
+    ok('abrindo mão da vantagem pelo Golpe Brutal, a guarda abre do mesmo jeito','Ataque Descuidado' in vant(),vant())
+    vira("f.classes=[{c:'barbaro',n:5,sk:'furioso'}];f.dmgX={descuid:true}")
     # característica escrita à mão: "+N na CA" com "até o começo do seu próximo turno" fica no token e aparece em todo acerto
     def feat(t):
         vira("f.dmgX={};f.feats=[{n:'Guarda Firme',t:'"+t+"'}]")
