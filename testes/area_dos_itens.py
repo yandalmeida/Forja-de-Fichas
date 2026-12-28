@@ -1,4 +1,4 @@
-"""O que acontece sozinho em volta do ataque: aviso que nao cobre o dano, area dos poderes de item (mod/ficha/251) e dano no fim do turno. Uso: python testes/area_dos_itens.py"""
+"""O que acontece sozinho em volta do ataque: aviso que nao cobre o dano, area dos poderes de item (mod/ficha/253) e dano no fim do turno. Uso: python testes/area_dos_itens.py"""
 import os,sys,json,time,re
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)

@@ -151,7 +151,7 @@ function comecaConcentracao({ ficha, contas, magia, lv: nivel }) {
   danosExtras(ficha, contas).forEach(o => {
     if (o.conc && ficha.dmgX && semAcento(o.conc) === semAcento(magia.nome)) delete ficha.dmgX[o.id];
   });
-  guardaAlvoDaMarca(ficha, magia.nome); // 252
+  guardaAlvoDaMarca(ficha, magia.nome); // 254
   return encerrou;
 }
 
@@ -388,7 +388,7 @@ function resolveMagiaSimples(conj) {
   const avisaDanoExtra = det => mostraRolagem({ label: 'Conjurou ' + lab, total: '✦', det: det + aviso });
   if (dano && destruicaoConjurada(ficha, magia, nivel)) avisaDanoExtra('O próximo acerto corpo a corpo leva ' + dano + ' e o efeito.');
   else if (dano && MAGIA_EXTRA.has(d.n.toLowerCase()))
-    avisaDanoExtra(avisoDoDanoDaMagia(conj, dano)); // 252
+    avisaDanoExtra(avisoDoDanoDaMagia(conj, dano)); // 254
   else if (dm) rolaDanoDaMagia(conj);
   else mostraRolagem({ label: 'Conjurou', total: '✦', det: esc(lab) + (comEspaco(modo) ? ` · espaço de ${nivel}º gasto` : '') + aviso });
 }

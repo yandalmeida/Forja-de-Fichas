@@ -312,7 +312,7 @@ function usaPoder(id, esp) {
   if (['magia', 'invoca', 'repele', 'feiticaria', 'dissipa'].includes(poder.ef)) return poderDoItem(id); // mod/ficha/227
   if (+poder.cg && (+O.x.cg || 0) < +poder.cg) return nada('Faltam cargas no item.');
   const token = tokenDaFichaAberta();
-  if (poder.ef === 'sv' && esp !== 'mirado' && SESSAO && token) return escolheAlvosDoPoder(id); // mira da área ou alvos marcados (mod/ficha/251)
+  if (poder.ef === 'sv' && esp !== 'mirado' && SESSAO && token) return escolheAlvosDoPoder(id); // mira da área ou alvos marcados (mod/ficha/253)
   if (token && iniciativaLigada() && poder.ac && poder.ac !== 're' && !podeAgir(() => usaPoder(id, esp))) return;
   const vai = g => {
     if (g) gastaAcao(g, token);

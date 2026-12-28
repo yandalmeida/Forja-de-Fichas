@@ -1,4 +1,4 @@
-"""Marca do Cacador e Bruxaria valem contra um alvo so, e passam adiante quando ele cai (mod/ficha/252). Uso: python testes/alvo_da_marca.py"""
+"""Marca do Cacador e Bruxaria valem contra um alvo so, e passam adiante quando ele cai (mod/ficha/254). Uso: python testes/alvo_da_marca.py"""
 import os,sys,json,time,re
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)

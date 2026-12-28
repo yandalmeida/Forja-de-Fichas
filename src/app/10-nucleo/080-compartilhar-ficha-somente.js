@@ -900,7 +900,7 @@ function danoExtraLigado(ficha, o) {
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
 }
 /* dano extra preso a um alvo só: com alguém marcado no mapa, vale apenas contra o token guardado na ficha.
-   Quem guarda e passa adiante: mod/ficha/250 (arco) e 252 (Marca do Caçador e Bruxaria) */
+   Quem guarda e passa adiante: mod/ficha/250 (arco) e 254 (Marca do Caçador e Bruxaria) */
 const CAMPO_DO_ALVO_UNICO = { marca: 'marcaAlvo', bruxaria: 'bruxAlvo', arcojura: 'juraAlvo' };
 function valeSoContraOutro(ficha, idDoDano) {
   const escolhido = ficha[CAMPO_DO_ALVO_UNICO[idDoDano]];

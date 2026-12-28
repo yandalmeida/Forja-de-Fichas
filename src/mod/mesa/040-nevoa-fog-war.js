@@ -1631,7 +1631,7 @@ function iniciativaAnuncia() {
   desenhaBarraDaMesa();
   setTimeout(limpaPreparada, 600);
   piscarPassa(vAnt ? String(vAnt).split('|')[0] : null, iniciativa && iniciativa.dados.on ? iniciativa.dados.vez : null);
-  danoNoFimDoMeuTurno(vAnt ? String(vAnt).split('|')[0] : null); // mod/ficha/251
+  danoNoFimDoMeuTurno(vAnt ? String(vAnt).split('|')[0] : null); // mod/ficha/253
   if (!vez || !SESSAO) return;
   const objeto = OBJETOS_DA_MESA.m.get(iniciativa.dados.vez),
     nome = objeto ? objeto.dados.n : 'um inimigo';

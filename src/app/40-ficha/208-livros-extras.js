@@ -126,13 +126,13 @@ const ACOES_DOS_LIVROS = [
     id: 'consumo',
     n: 'Consumo Radiante: queimar',
     dica: 'No fim de cada turno seu: metade do nível em dano radiante em você e em todos a até 3 m',
-    quando: f => ehDaEspecie(f, 'aasimar_flagelo') && !!(f.dmgX || {}).aasimar && !iniciativaLigada() // no combate sai sozinho (mod/ficha/251)
+    quando: f => ehDaEspecie(f, 'aasimar_flagelo') && !!(f.dmgX || {}).aasimar && !iniciativaLigada() // no combate sai sozinho (mod/ficha/253)
   },
   {
     id: 'brilho',
     n: 'Brilho Interior: queimar',
     dica: 'No fim de cada turno seu: dano radiante igual à proficiência em quem estiver a até 3 m',
-    quando: f => f.revelacao === 'brilho' && !!(f.dmgX || {}).revelacao && !iniciativaLigada() // no combate sai sozinho (mod/ficha/251)
+    quando: f => f.revelacao === 'brilho' && !!(f.dmgX || {}).revelacao && !iniciativaLigada() // no combate sai sozinho (mod/ficha/253)
   },
   {
     id: 'rainha',

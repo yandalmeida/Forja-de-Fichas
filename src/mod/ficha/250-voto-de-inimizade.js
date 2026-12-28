@@ -77,7 +77,7 @@ function cuidaDaJuraDoArco(ficha) {
 /* confere o Voto do meu personagem (cuidaDosRelogios, mod/ficha/218) */
 function cuidaDoVoto(eu, ficha) {
   cuidaDaJuraDoArco(ficha);
-  cuidaDaMarca(ficha); // 252
+  cuidaDaMarca(ficha); // 254
   if (!ficha.votoAlvo) return;
   const alvo = MAPA.toks.get(ficha.votoAlvo);
   if (votoLigado(ficha) && alvo && !semVida(alvo)) return;
