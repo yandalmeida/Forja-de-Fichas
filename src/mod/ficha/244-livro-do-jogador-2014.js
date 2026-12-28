@@ -36,7 +36,9 @@ function matadorNoErro(ficha, src, alvo, falta) {
 }
 /* Furtividade Suprema (Ladrão 9º, 2014): vantagem se andou no máximo metade do deslocamento no turno (act.skr, mod/ficha/900) */
 function andaNaSurdina(ficha, pericia) {
-  if (pericia !== 'furt' || !daBase('ladino', 'ladrao', 9, NUNCA)(ficha)) return false;
+  return pericia === 'furt' && daBase('ladino', 'ladrao', 9, NUNCA)(ficha) && andouPouco();
+}
+function andouPouco() {
   const eu = SESSAO && tokenDaFichaAberta();
   return !eu || !iniciativaLigada() || (+economiaDe(eu).mv || 0) <= deslocamentoDe(eu).v / 2 + 0.01;
 }

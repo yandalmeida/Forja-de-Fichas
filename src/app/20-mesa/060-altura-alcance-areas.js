@@ -74,9 +74,15 @@ function vantagemNoTeste(token, tipo, at) {
   }
   return conta;
 }
+/* Sorte do Bêbado (mod/ficha/246): a próxima rolagem com desvantagem fica sem ela. Some depois da rolagem toda, com todos os alvos */
+function ficaComDesvantagem(tem) {
+  if (!tem || !COMBATE.anulaDesvantagem) return tem;
+  setTimeout(() => (COMBATE.anulaDesvantagem = false), 0);
+  return false;
+}
 const juntaVantagem = (A_, adv, dis) => {
   const a = adv || A_.v.length > 0,
-    d = dis || A_.d.length > 0;
+    d = ficaComDesvantagem(dis || A_.d.length > 0);
   return a && d ? 0 : a ? 1 : d ? -1 : 0;
 };
 const textoDaVantagem = A_ =>

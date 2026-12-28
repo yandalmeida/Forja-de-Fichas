@@ -543,3 +543,5 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
   `matadorNoErro` (ajuda no erro sem recurso: `marca` em vez de `gastaAtk`), `OPORTUNIDADES_DE_DANO.x.favorito` e `temInimigoFavorito` (vale também para o patrulheiro 20 de 2014).
 - **Tasha (28/12)**, em `40-ficha/245` e `mod/ficha/245`: `defesaPelaSituacao` (defesa do texto que só vale numa situação), `depoisDaReacaoDoTexto` (o que vem junto de uma reação lida do texto), `sofreNoLugar`, `temAmuleto`,
   `conjuraODesejo` (conjura qualquer magia, com tag para sair depois), `leiPronta` e os campos de efeito `bif` (dado que volta) e `hxu` (`hxq` só no próximo acerto).
+- **Xanathar (28/12)**, em `40-ficha/246` e `mod/ficha/246`: `atributoDaArmaEscolhida`, `dadoDoKensei` e `treinoDaArmaEscolhida` (armas escolhidas pela subclasse), `ficaComDesvantagem` (a próxima rolagem sem desvantagem), `invocadorPoderoso`, `andouPouco`,
+  `voltaDoPassoEtereo` e `ligaNoCampo(campo, valor)`.

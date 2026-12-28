@@ -399,6 +399,7 @@ function armaBase(nome) {
 function profArma(ficha, contas, w) {
   if (w.profMan !== undefined && w.profMan !== '') return !!w.profMan;
   if (w.profMan === undefined && w.prof === false) return false;
+  if (treinoDaArmaEscolhida(ficha, w)) return true; // arma de kensei (40-ficha/246)
   if (w.swk) return true; // arma do SW5e: a proficiência já foi decidida pela classe (swProficiente)
   const treino = (contas && contas.tr) || treinoDe(ficha),
     base = armaBase(w);
@@ -1126,7 +1127,11 @@ function contaDoAtaque(ficha, w, contas) {
   const automatico = fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
   const daClasse = typeof atributoDoArtifice === 'function' ? atributoDoArtifice(ficha, w, contas, automatico) : ''; // INT do artífice (40-ficha/204)
   const bordao = bordaoMistico(ficha, w, contas); // 40-ficha/196
-  const a = bordao ? bordao.a : w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || daClasse || automatico;
+  const a = bordao
+    ? bordao.a
+    : w.attr && w.attr !== 'auto'
+      ? w.attr
+      : swAtributoDaArma(ficha, w, contas) || daClasse || atributoDaArmaEscolhida(ficha, w, contas, automatico) || automatico; // 40-ficha/246
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     umaMao = !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas'),
     lancaMontada = typeof lancaComUmaMao === 'function' && lancaComUmaMao(ficha, w), // 20-mesa/020
@@ -1149,8 +1154,8 @@ function contaDoAtaque(ficha, w, contas) {
     pr,
     hit,
     cd: 8 + hit - (sw.escolhido || 0),
-    dmg: (bordao ? bordao.dado : w.dado) + resto,
-    rola: swDadoDaArma(bordao ? bordao.dado : w.dado, sw) + resto,
+    dmg: (bordao ? bordao.dado : dadoDoKensei(ficha, w)) + resto,
+    rola: swDadoDaArma(bordao ? bordao.dado : dadoDoKensei(ficha, w), sw) + resto,
     crit,
     notas: swNotasDaArma({ ...sw, afiada: sw.afiada || margemDaArma(w) }, crit)
   };

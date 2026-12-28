@@ -15,7 +15,7 @@ function criaturasAte(tipos, nd, maiorTamanho = 'Imenso') {
 /* invMag: some a 0 PV; sem semConc, some também quando a concentração acaba (invocacaoVigia, mod/mesa/150) */
 function poeCriaturaDoLivro(situacao, nome, { quantas = 1, semConc = false, ajusta = criatura => criatura, ...marcas } = {}) {
   const { eu, ficha, escolha } = situacao;
-  const criatura = ajusta(clone(SRDMON.find(({ id }) => id === escolha)));
+  const criatura = invocadorPoderoso(ficha, ajusta(clone(SRDMON.find(({ id }) => id === escolha)))); // mod/ficha/246
   if (!semConc)
     mudaFicha(dados => {
       dados.conc = nome;

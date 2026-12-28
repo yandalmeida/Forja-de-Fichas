@@ -74,24 +74,8 @@ aspectos de Águia e Lobo. Caminho da Floresta dá a vantagem contra plantas; o 
 **Caldeirão de Tasha** ✅ (28/12), em `40-ficha/245` e `mod/ficha/245`. Ficam como texto, por serem só narrativa: Performance da Criação, Crescendo Criativo, Discurso Universal, Recipiente do Gênio,
 Santuário Compartilhado, Mergulho Insondável, Dádivas Feéricas e Pena Mágica. O retorno do Desejo Limitado (1d4 descansos longos) é marcado à mão.
 
-**Guia de Xanathar**
-
-- Bardo, Colégio dos Sussurros: Manto dos Sussurros (6º)
-- Bruxo, Lâmina Maldita: Guerreiro Maldito (3º), Mestre das Maldições (14º)
-- Clérigo, Domínio da Forja: Santo da Forja e Fogo (17º)
-- Druida, Círculo dos Sonhos: Caminhante dos Sonhos (14º)
-- Druida, Círculo do Pastor: Invocador Poderoso (6º), Chamado de Fidelidade (14º)
-- Feiticeiro, Alma Favorecida: Magia Divina (3º), Cura Fortalecida (6º)
-- Feiticeiro, Feiticeiro da Tempestade: Guia da Tempestade (6º)
-- Guerreiro, Arqueiro Arcano: Disparo Arcano Aprimorado (18º)
-- Guerreiro, Cavaleiro (Cavalier): Nascido para a Sela (3º)
-- Ladino, Inquiridor: Olhar do Detalhe (3º), Olhar Constante (9º), Olhar Inflexível (13º)
-- Ladino, Mentor (Mastermind): Alma do Enganador (17º)
-- Ladino, Espadachim: Jogo de Pés Elegante (3º), Manobra Elegante (13º)
-- Monge, Estilo do Mestre Bêbado: Sorte do Bêbado (11º), Frenesi do Bêbado (17º)
-- Monge, Estilo do Kensei: Caminho do Kensei (3º), Uno com a Lâmina (6º)
-- Patrulheiro, Perseguidor Obscuro: Visão Umbral (3º)
-- Patrulheiro, Andarilho do Horizonte: Detectar Portais (3º), Passo Etéreo (7º), Defesa Espectral (15º)
+**Guia de Xanathar** ✅ (28/12), em `40-ficha/246` e `mod/ficha/246`. Ficam como texto, por serem só narrativa: Caminhante dos Sonhos, Magia Divina (a escolha das magias), Guia da Tempestade, Alma do Enganador e
+Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa sozinho.
 
 **Costa da Espada**
 

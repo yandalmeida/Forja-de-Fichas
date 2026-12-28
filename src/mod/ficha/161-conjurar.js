@@ -235,7 +235,7 @@ const pisoDaCura = (ficha, magia) =>
   temMarcaMaior(ficha, 'cura') && semMaiusculas(magia.nome) === 'curar ferimentos' ? 3 : ficha.sis !== '2014' && temTalento(ficha, ['curandeiro']) ? 2 : 0;
 function rolaCuraDaMagia({ modo, lv: nivel, ficha, contas, magia, aviso, dm, lab }) {
   try {
-    const rolagem = rolaExpressao(dm, false, curaSuprema(ficha) ? 99 : pisoDaCura(ficha, magia)); // Cura Suprema: 40-ficha/201
+    const rolagem = rolaExpressao(dm, false, curaSuprema(ficha) ? 99 : pisoDaCura(ficha, magia), curaFortalecida(ficha)); // 246 · // Cura Suprema: 40-ficha/201
     const clerigo = nivelNaClasse(ficha, 'clerigo');
     const daVida = subclasseDe(ficha, 'clerigo') === 'vida' && clerigo >= (ficha.sis === '2014' ? 1 : 3) && +nivel >= 1 ? 2 + +nivel : 0;
     const total = rolagem.total + daVida;
