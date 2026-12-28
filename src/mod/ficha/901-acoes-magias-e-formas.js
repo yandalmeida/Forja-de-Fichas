@@ -739,6 +739,7 @@ Object.assign(act, {
     if (ficha.inataOn) {
       mudaFicha(g => {
         g.inataOn = false;
+        delete g.inataAte;
       });
       return;
     }
@@ -751,13 +752,19 @@ Object.assign(act, {
     }
     mudaFicha(g => {
       g.inataOn = true;
+      g.inataAte = rodadaDoFimDaInata(); // mod/ficha/201
       g.res = g.res || {};
       g.res.inata = (+g.res.inata || 0) + 1;
     });
+    const fim = fichaAberta().inataAte;
     mostraRolagem({
       label: '✨ Feitiçaria Inata',
       total: '1 min',
-      det: 'Suas magias de feiticeiro: +1 na CD e vantagem nas jogadas de ataque. Desligue quando o minuto acabar.',
+      det:
+        'Suas magias de feiticeiro: +1 na CD e vantagem nas jogadas de ataque. ' +
+        (fim
+          ? `Desliga sozinha no começo do seu turno na rodada ${fim.r}.`
+          : 'Desliga sozinha quando o combate acabar; fora dele, desligue quando o minuto passar.'),
       mudo: true
     });
   },

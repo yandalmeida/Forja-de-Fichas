@@ -35,6 +35,12 @@ function fimDeCombateNaFicha(ficha) {
     delete ficha.magiaAtivaNv;
     mudou = true;
   }
+  // Feitiçaria Inata (1 minuto) também não passa do combate
+  if (ficha.inataOn) {
+    ficha.inataOn = false;
+    delete ficha.inataAte;
+    mudou = true;
+  }
   if (ashlaNaFicha(ficha, 0) | venenoSeca(ficha)) mudou = true; // SW5e (mod/ficha/224 e 225): duram 1 minuto
   formaAcabaComOCombate(ficha); // transformação ligada a um uso (40-ficha/091)
   const dx = ficha.dmgX || {};

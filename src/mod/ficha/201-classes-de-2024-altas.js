@@ -125,10 +125,28 @@ function poderIndomavel(ficha, atributo, bonus, salvaguarda) {
 
 /* Cura Suprema (clérigo da Vida 17º): os dados de cura das magias contam o máximo. Chamada por rolaCuraDaMagia (mod/ficha/161). */
 const curaSuprema = ficha => temSubclasse(ficha, 'clerigo', 'vida', 17, 17);
+/* Feitiçaria Inata dura 1 minuto. Em combate, anota a rodada em que acaba: no começo do seu turno, 10 rodadas depois
+   (confereFimDaInata, chamada pela mesa na "Sua vez"); fora de combate, dura até desligar, acabar o combate ou descansar */
+function rodadaDoFimDaInata() {
+  const iniciativa = (objetoDaIniciativa() || {}).dados;
+  return iniciativa && iniciativa.on ? { cid: iniciativa.cid || 'x', r: (+iniciativa.r || 1) + 10 } : null;
+}
+function confereFimDaInata(iniciativa) {
+  const ficha = typeof minhaFicha === 'function' ? minhaFicha() : null,
+    fim = ficha && ficha.inataOn && ficha.inataAte;
+  if (!fim || !iniciativa || fim.cid !== (iniciativa.cid || 'x') || (+iniciativa.r || 1) < fim.r) return false;
+  ficha.inataOn = false;
+  delete ficha.inataAte;
+  salvaFicha(ficha);
+  if (view === 'ficha' && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
+  avisaNaMesa('✨ A Feitiçaria Inata acabou: passou 1 minuto.');
+  return true;
+}
 function feiticariaEncarnada(ficha) {
   if (!encarnadaPode(ficha)) return false;
   mudaFicha(g => {
     g.inataOn = true;
+    g.inataAte = rodadaDoFimDaInata();
     g.res = g.res || {};
     g.res.pontos = (+g.res.pontos || 0) + 2;
   });

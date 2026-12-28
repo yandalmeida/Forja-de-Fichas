@@ -633,7 +633,11 @@ function cartaoDoConjuradorHTML(ficha, contas, dc0, conjurador) {
     `</select></h3><div class="mini"><div class="stat"><small>CD de resistência</small><b>${conjurador.dc}</b></div>` +
     `<button class="stat" data-a="spatk" data-v="${conjurador.atk}" data-l="${esc(conjurador.n)}"${conjurador.inata ? ' data-adv="1"' : ''}>` +
     `<small>Ataque mágico</small><b>${comSinal(conjurador.atk)}</b></button></div>\n   ` +
-    (conjurador.inata ? `<p class="mute" style="margin:8px 0 0;font-size:14px">✨ Feitiçaria Inata: +1 na CD e vantagem no ataque.</p>` : '') +
+    (conjurador.inata
+      ? `<p class="mute" style="margin:8px 0 0;font-size:14px">✨ Feitiçaria Inata: +1 na CD e vantagem no ataque` +
+        (ficha.inataAte ? ` (acaba no seu turno da rodada ${ficha.inataAte.r})` : '') +
+        `.</p>`
+      : '') +
     (lim
       ? `<p style="margin:10px 0 0;font-size:14px">${limite.lab} ` +
         `<b style="color:${quantos > lim ? 'var(--acc)' : 'inherit'}">${quantos}/${lim}</b>` +
