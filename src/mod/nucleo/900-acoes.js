@@ -54,6 +54,7 @@ function aplicaDanoSozinho() {
 }
 /* rola o dano para os alvos marcados e deixa pronto para aplicar */
 function rolaDanoNosAlvos(pendente) {
+  window.poderSemLimites(pendente); // mod/ficha/258
   // dano extra de 1×/turno que entrou numa magia (Ira do Gênio): conta como usado neste turno (10-nucleo/081)
   (pendente.umaVez || []).forEach(id => MAPA.toks.has(pendente.umaVezDe) && situacaoMarca(MAPA.toks.get(pendente.umaVezDe), id));
   const mis = pendente.misto && pendente.misto.length,
@@ -992,6 +993,11 @@ Object.assign(act, {
         pendente.nl ? { ...((pendente.atq || {})[id] || {}), nl: 1 } : (pendente.atq || {})[id] || null
       )
     );
+    // Portador da Luz: dano radiante de magia devolve a Cura pelas Mãos (mod/ficha/258)
+    if (!pendente.cura)
+      window.infusaoDeLuz(
+        ids.map(id => ({ id, tipo: (pendente.tps || {})[id] ?? pendente.tipo, valor: Math.floor(((pendente.vs || {})[id] ?? pendente.v) * multiplo) }))
+      );
     if (pendente.cura && +pendente.nv >= 1) vinculoVital(ids, pendente, multiplo);
     if (pendente.cura && pendente.cv && !pendente.cvOk) {
       const eu = tokenDaFichaAberta();

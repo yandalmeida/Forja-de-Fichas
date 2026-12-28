@@ -1,5 +1,5 @@
 /* ================= PODERES QUE AINDA SE RESOLVIAM À MÃO =================
-   Contas e botões; o que cada botão faz está em mod/ficha/256, pelo mesmo id.
+   Contas e botões; o que cada botão faz está em mod/ficha/259, pelo mesmo id.
    Na ficha: contaCinzenta e magiaNaArma guardam uma magia já paga, { nome, lv }; formaAlterada é a opção escolhida em Alterar-se. */
 
 /* ---- Alterar-se: as três formas ---- */
@@ -92,6 +92,13 @@ ACOES_DOS_LIVROS.push(
     n: 'Lâmina Fantasma',
     dica: 'Ação: um ataque com a Lâmina Mental contra o alvo marcado, com a CA dele valendo 10',
     quando: oficial('mistico', 'mi_lamina', 14)
+  },
+  {
+    id: 'atenuacao',
+    n: 'Atenuação Elementar',
+    dica: 'Ligada, a próxima disciplina de ácido, frio, fogo, elétrico ou trovejante gasta 1 ponto psi a mais e ignora a resistência',
+    rotulo: ficha => 'Atenuação Elementar: ' + (ficha.atenuacao ? 'ligada' : 'desligada'),
+    quando: oficial('mistico', 'mi_wujen', 3)
   },
   {
     id: 'frenesibebado',

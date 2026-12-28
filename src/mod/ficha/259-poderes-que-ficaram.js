@@ -1,4 +1,4 @@
-/* ================= PODERES QUE AINDA SE RESOLVIAM À MÃO: o que os botões de 40-ficha/256 fazem ================= */
+/* ================= PODERES QUE AINDA SE RESOLVIAM À MÃO: o que os botões de 40-ficha/259 fazem ================= */
 
 /* ---- Alterar-se ---- */
 const NOTA_DA_FORMA = {

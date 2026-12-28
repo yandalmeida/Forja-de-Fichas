@@ -49,7 +49,8 @@ function grimorioCura(ficha, magia, circulo) {
 /* ---- descansos ---- */
 /* os dois descansos (descansoDosOficiais, mod/ficha/215) */
 function descansoDosNovosOficiais(ficha) {
-  perdeMagiaGuardada(ficha); // 256
+  perdeMagiaGuardada(ficha); // 259
+  descansoDosPoderesPequenos(ficha); // 258
   devolveUmUso(ficha, oficial('ladino', 'fr24_tres', 17), 'Sede de Sangue');
   if (oficial('bruxo', 'au24_vestigio', 6)(ficha)) enchePoderDivino(ficha);
 }

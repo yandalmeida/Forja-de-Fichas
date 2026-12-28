@@ -105,12 +105,14 @@ function tiposIgnoradosNoTexto(texto, { w: arma } = {}) {
       const [, depois] = achado;
       if (depois) return tipos.push(...(/^de arma\b/.test(depois) ? DANOS_FISICOS : tiposDe(depois)));
       const antes = frase.slice(0, achado.index).match(/(?:\bdano|\d*d\d+) (?:de )?(?!d[aeo]s? )(\S.*)/);
+      if (/^[^,;]*resistencias? e imunidades?\b/.test(frase.slice(achado.index))) tipos.push('imu'); // Tiro Astuto
       const doTipo = /^venenos\b/.test(frase) ? ['veneno'] : antes ? tiposDe(antes[1]) : [];
       tipos.push(...(doTipo.length ? doTipo : ['*']));
     });
   return tipos;
 }
-/* depois de "!" vão os tipos que ignoram resistência ("*" = todos); "^fogo" = 1 no dado de fogo vale 2 */
+/* depois de "!" vão os tipos que ignoram resistência ("*" = todos); com 'imu' a imunidade também é ignorada, e com 'imu2' ela vira
+   resistência; '+fogo' = dados de fogo no máximo; "^fogo" = 1 no dado de fogo vale 2 */
 const comIgnoradosNoTipo = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
 const ELEMENTOS_DO_ADEPTO = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
   ignoraPorAdepto = f => (f.tl || []).filter(x => x.k === 'elemental' || x.k === 'elemental14').length;
@@ -173,8 +175,9 @@ function rolaPartes(P, crit, fl, minArma, rerola) {
   const um = leTipoDeDano('x;' + (fl || '')).ig,
     rolagens = P.map(([e, tipo], i) => {
       const pisoDoTipo = um.includes('^' + (tiposDe(tipo)[0] || '')) ? 2 : 0;
+      const noMaximo = um.includes('+' + (tiposDe(tipo)[0] || '')); // Poder sem Limites (mod/ficha/258)
       const daArma = i === 0 ? +minArma || 0 : 0; // negativo: rerrola (estilo de 2014, sorteiaComPiso)
-      const piso = um.includes('~') ? 'limiar' : daArma > 0 ? Math.max(pisoDoTipo, daArma) : pisoDoTipo || daArma; // '~': marcasDaMagia (mod/ficha/225)
+      const piso = noMaximo ? 99 : um.includes('~') ? 'limiar' : daArma > 0 ? Math.max(pisoDoTipo, daArma) : pisoDoTipo || daArma; // '~': marcasDaMagia (mod/ficha/225)
       const r = rolaExpressao(e, crit, piso, contador);
       if (r.total < 0) r.total = 0;
       return { r, n: tipo };
@@ -419,7 +422,7 @@ function defesaPainel(ficha) {
 function ignoraPainel(ficha, ro) {
   const n = ignoraPorAdepto(ficha),
     escolhidas = (ficha.ignE || []).slice(0, n),
-    automaticas = leTipoDeDano('x;' + defesasIgnoradas(ficha)).ig.filter(x => x[0] !== '^');
+    automaticas = leTipoDeDano('x;' + defesasIgnoradas(ficha)).ig.filter(x => x[0] !== '^' && x !== 'imu');
   return (
     (n
       ? `<div style="margin-top:10px"><b>🔥 Adepto Elemental</b><p class="mute" style="font-size:13px;margin:2px 0 6px">` +

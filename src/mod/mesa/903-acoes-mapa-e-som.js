@@ -743,6 +743,8 @@ Object.assign(act, {
       porT = new Map(respostasDaSalvaguarda(objeto.id).map(x => [x.dados.tok, x.dados]));
     const out = [];
     const linhas = [];
+    const entrou = (dados.alvos || []).map(id => ({ id, tipo: tpD, valor: danoDaSalvaguarda(dados, porT.get(id), rolagem.total) }));
+    infusaoDeLuz(entrou, dados.src); // Portador da Luz (mod/ficha/258)
     for (const tid of dados.alvos || []) {
       const token = MAPA.toks.get(tid);
       if (!token) continue;

@@ -115,7 +115,7 @@ function resultadoNoAlvo(rolagem, ataque, token, chave) {
   const perto = ataqueCorpoACorpo(rolagem, token);
   // efeito "cac": CA a mais só contra ataque corpo a corpo (Duelista Defensivo de 2024)
   const caDePerto = perto === false ? 0 : ((token.dados || {}).efs || []).reduce((soma, efeito) => soma + (+efeito.cac || 0), 0);
-  // caFixa: o golpe trata a CA do alvo como este número (Lâmina Fantasma, mod/ficha/256)
+  // caFixa: o golpe trata a CA do alvo como este número (Lâmina Fantasma, mod/ficha/259)
   const ca = rolagem.extra.caFixa || (info.ca == null ? info.ca : info.ca + (porAlvo[chave].cob || 0) + caDePerto);
   const semCa = ca == null || isNaN(ca);
   const passou = dado >= critico || (dado !== 1 && !semCa && total >= ca);

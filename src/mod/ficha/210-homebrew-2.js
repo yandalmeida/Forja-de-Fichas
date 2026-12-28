@@ -74,7 +74,12 @@ Object.assign(PASSOS_DOS_LIVROS, {
         at: 'des',
         cd: cdDaClasse(contas, 'car'),
         nome: 'Sopro do Dragão',
-        dano: { expr: recurso.roll, tipo: ficha.elemDragao, metade: true },
+        dano: {
+          expr: recurso.roll,
+          tipo: ficha.elemDragao,
+          metade: true,
+          ig: ehDoLivro(ficha, 'cavdragao', 'cd_matador', 10) ? '!*,imu2' : '' // Intensidade Inigualável
+        },
         cond: [],
         src: eu.id
       })

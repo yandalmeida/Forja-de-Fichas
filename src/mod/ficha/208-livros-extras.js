@@ -234,7 +234,7 @@ function depoisDoDanoDosLivros(pendente) {
   if (eu) laminaAmaldicoaQuemAcerta(pendente, eu); // 240
   if (eu) criticoHemorragico(pendente, ficha, eu); // 249
   if (eu) guardaODanoDoAlfa(pendente); // 251
-  if (eu) soltaMagiaDaArma(pendente, ficha); // 256
+  if (eu) soltaMagiaDaArma(pendente, ficha); // 259
   if (
     !eu ||
     !alvo ||

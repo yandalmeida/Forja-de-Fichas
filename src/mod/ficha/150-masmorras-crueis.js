@@ -83,6 +83,9 @@ function usaPsionico(k, j) {
     mostraRolagem({ label: opcao[0], total: '—', det: `Pontos psi insuficientes (${psionico.left} restantes, precisa de ${cost}).` });
     return;
   }
+  // na mesa: gasta a ação, pede a salvaguarda e aplica o dano e o efeito (257)
+  const [nome, , tempo, duracao, kind, spec, texto] = opcao;
+  if (psionicaCuidou({ nome, custo: cost, tempo, duracao, kind, dano: danoPsionico(spec, cost, mn), texto })) return;
   ficha.res.psi = (+ficha.res.psi || 0) + cost;
   let aviso = ` · ${cost} psi gasto${cost > 1 ? 's' : ''}`;
   if (/^C/.test(opcao[3])) {
@@ -136,6 +139,8 @@ function psionicoTalento(chave) {
     talento = PSIONICA_DND.T[chave];
   if (!talento || !psionico) return;
   const tier = contas.lvl >= 17 ? 4 : contas.lvl >= 11 ? 3 : contas.lvl >= 5 ? 2 : 1;
+  const bonus = (psionico.n >= 8 ? contas.m.int : 0) + (ficha.psi.foco === 'assalto' && chave === 'impulso' ? 2 : 0);
+  if (psionicaCuidou(talentoComoUso(talento, tier, bonus))) return; // 257
   if (!talento[2]) {
     mostraRolagem({
       label: 'Talento',
@@ -145,8 +150,7 @@ function psionicoTalento(chave) {
     return;
   }
   const m = talento[2].match(/^(\d+)d(\d+)$/),
-    bon = (psionico.n >= 8 ? contas.m.int : 0) + (ficha.psi.foco === 'assalto' && chave === 'impulso' ? 2 : 0),
-    e = m[1] * tier + 'd' + m[2] + (bon ? comSinal(bon) : '');
+    e = m[1] * tier + 'd' + m[2] + (bonus ? comSinal(bonus) : '');
   const r = rolaExpressao(e);
   mostraRolagem({ label: talento[0] + ` · CD ${psionico.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[talento[1]]]}`, total: r.total, det: r.det });
 }

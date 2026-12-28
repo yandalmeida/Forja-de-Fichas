@@ -125,7 +125,7 @@ function movimentoDoQueEstaLigado(ficha, contas) {
   if (trilhaPrimordial(ficha)) ligados.push(trilhaPrimordial(ficha));
   // Forma Estrelada, constelação do Dragão (10º)
   if (ficha.estrela === 'dragao' && nivelNaClasse(ficha, 'druida') >= 10) ligados.push(['voo', 6, true]);
-  if (formaAlteradaDe(ficha) === FORMAS_DE_ALTERAR.agua) ligados.push(['nado', aPe]); // Alterar-se (256)
+  if (formaAlteradaDe(ficha) === FORMAS_DE_ALTERAR.agua) ligados.push(['nado', aPe]); // Alterar-se (259)
   return ligados;
 }
 const armaduraProibe = ({ armadura }, contas) => !!armadura && armadura.includes(contas.armT || '-');

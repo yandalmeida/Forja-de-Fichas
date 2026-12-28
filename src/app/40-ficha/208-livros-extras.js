@@ -423,7 +423,7 @@ function armasDosLivros(ficha) {
   if (ehDaEspecie(ficha, 'viashino')) armas.push(ataque('Mordida', '1d4', 'perfurante'), ataque('Cauda Chicoteante (reação)', '1d4', 'cortante'));
   armas.push(...armasDosTracos(ficha, armas).map(([nome, dado, tipo, attr]) => ataque(nome, dado, tipo, attr))); // as outras espécies (40-ficha/242)
   armas.push(...golpeDesarmadoDaFicha(ficha).map(arma => ataque(...arma)), ...armasDaFera(ficha).map(arma => ({ ...ataque(), ...arma }))); // 40-ficha/256
-  // Caçador de Sangue (209), Místico (210) livros de fãs (216), prestígio (217) e Alterar-se (256)
+  // Caçador de Sangue (209), Místico (210) livros de fãs (216), prestígio (217) e Alterar-se (259)
   [
     ...armasDoCacadorDeSangue(ficha),
     ...armasDoHomebrew2(ficha),

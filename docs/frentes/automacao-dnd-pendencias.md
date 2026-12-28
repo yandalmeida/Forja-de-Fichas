@@ -100,7 +100,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **Unearthed Arcana** ✅ (como o de cima).
 
-**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a zona da Munição Mágica, o ataque do familiar do Grimório, a exaustão da Recuperação Arcana, Alteração Maravilhosa, o círculo a mais da Transmutação Fortalecida, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível, a CD da Constituição Sombria.
+**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a zona da Munição Mágica, o ataque do familiar do Grimório, a exaustão da Recuperação Arcana, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível.
 
 **Arcana Unleashed** ✅ (como o de cima).
 
@@ -110,7 +110,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **D&D Beyond Drops** ✅ (como o de cima).
 
-**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. O Cruzado (poço de retardo) e o resto da Lâmina Wuju (Ritmo, Golpe Alfa, Meditar, Cancelar, Estilo) estão em `40-ficha/251` e `mod/ficha/251`. À mão: Penitência Suprema, Sorte do Bêbado, Monge Cambaleante, Frenesi Embriagado, Infusão de Luz, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, ignorar imunidade (Tiro Astuto), as invocações da Bruxa-Rainha, consertar e recarregar armas, Espírito Vingativo, Canalização Diabólica, Encantar Lâmina, Magia Concentrada, Avatar da Velocidade, Lâmina Fantasma, Atenuação Elementar, Palavras Ecoadas, Expulsão Dracônica, imunidades da Armadura de Outrora, Poder sem Limites, Colheita Vital, Bolsa Autônoma e Cirurgião de Campo; sono e luz nas bombas do pirata.
+**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. O Cruzado (poço de retardo) e o resto da Lâmina Wuju (Ritmo, Golpe Alfa, Meditar, Cancelar, Estilo) estão em `40-ficha/251` e `mod/ficha/251`. À mão: Penitência Suprema, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, as invocações da Bruxa-Rainha, consertar e recarregar armas, Espírito Vingativo, Colheita Vital, Bolsa Autônoma e Cirurgião de Campo; sono e luz nas bombas do pirata.
 
 **Tal'Dorei Renascida (homebrew)** ✅ (como o de cima).
 
@@ -154,3 +154,11 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 4. ~~Subclasses do Livro do Jogador, 2024 e 2014~~ ✅
 5. Tasha e Xanathar; depois os outros oficiais.
 6. Classes e subclasses de fãs (~~Novos Arquétipos~~ ✅).
+
+## O que saiu do "à mão" em 28/12 (conta 2)
+
+- `259` (app e mod): Suspensão Arcana, Lâmina Fantasma, Frenesi Embriagado, Armadura de Outrora, Alterar-se (três formas) e Alteração Maravilhosa; magia guardada na arma (Canalização Diabólica, Encantar Lâmina, Magia Concentrada).
+- `mod/ficha/257`: as disciplinas e os talentos do Místico na mesa. O efeito de cada opção é uma linha de `EFEITO_PSIONICO`; opção fora da tabela e sem dano só avisa a mesa. Atenuação Elementar.
+- `258` (app e mod): Infusão de Luz, Poder sem Limites, Expulsão Dracônica, Intensidade Inigualável, Transmutação Fortalecida, Constituição Sombria, Monge Cambaleante, Palavras Ecoadas, Avatar da Velocidade, imunidade do Tiro Astuto.
+- Limites: a conta da Suspensão Arcana só é solta por quem a fez (um aliado soltando fica com o mestre). A Infusão de Luz é automática quando o paladino aplica o dano; se o mestre aplicar, há o botão com o número.
+- Sem regra bastante no texto para automatizar: Penitência Suprema (alcance do teletransporte e quantos raios) e Espírito Vingativo.

@@ -152,7 +152,7 @@ function comecaConcentracao({ ficha, contas, magia, d, lv: nivel }) {
     if (o.conc && ficha.dmgX && semAcento(o.conc) === semAcento(magia.nome)) delete ficha.dmgX[o.id];
   });
   guardaAlvoDaMarca(ficha, magia.nome); // 254
-  guardaFormaAlterada(ficha, magia.nome, d); // 256
+  guardaFormaAlterada(ficha, magia.nome, d); // 259
   return encerrou;
 }
 
@@ -214,7 +214,7 @@ function ataqueDaMagia(conj, textoDoRaio) {
   const { ficha, contas, magia, d: dano, token, st, efC, efQ, efM, dm, lab } = conj;
   if (ataqueMagicoBarrado(conj)) return; // Globo de Invulnerabilidade e Campo Antimagia (20-mesa/061)
   const bonus = bonusAtaque({ pA: danosExtras(ficha, contas).filter(o => o.mag && danoExtraLigado(ficha, o)) });
-  if (magiaDaArmaAcerta(conj)) return; // guardada na arma: o golpe já acertou (256)
+  if (magiaDaArmaAcerta(conj)) return; // guardada na arma: o golpe já acertou (259)
   const repulsiva = explosaoRepulsiva(ficha, magia, token);
   const tipo = (dano && dano.tipo) || '';
   rolaD20('Ataque mágico · ' + lab + textoDoRaio + (bonus.txt ? ' (' + bonus.txt + ')' : ''), st.atk + bonus.v, {
@@ -334,7 +334,7 @@ function salvaguardaContraMagia(conj, atributo, condicoes) {
       cond: condicoes,
       ef: condicoes ? efM : null,
       ...efeitoSePassar(conj),
-      ...desvantagemDaArma(), // Encantar Lâmina (256)
+      ...desvantagemDaArma(), // Encantar Lâmina (259)
       dano: danoComSalvaguarda(conj)
     };
     pedeSalvaguarda(pedido).then(ok => {
@@ -447,6 +447,7 @@ function conjuraMagia(i, modo, nivel) {
   const conj = { i, modo, lv: +nivel || nv, nv, ficha, contas, magia, d: doLivro, deNovo };
   if (!pagaMagia(conj)) return;
   conj.lv = circuloComSangue(conj); // Magia do Sangue (mod/ficha/235)
+  conj.lv = circuloDaTransmutacao(conj); // Transmutação Fortalecida (258)
   if (!deNovo) setTimeout(() => marcaAoConjurar(conj, usoGratis), 900); // evoluções das marcas do dragão (mod/ficha/230)
   if (!deNovo) setTimeout(() => ashlaAoConjurar(fichaAberta(), magia, conj.lv), 720); // Ashla, SW5e (mod/ficha/225)
   if (!COMBATE.semConj && SESSAO && !deNovo) conjuracaoReage(tokenDaFichaAberta());

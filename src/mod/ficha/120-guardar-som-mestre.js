@@ -51,12 +51,14 @@ function danoDepoisDasDefesas(L, tipo, dano) {
     falta -= a;
     const g = k => L.find(x => x.tp === k && bate(x, tipoDoDano)),
       de = x => (x && x.n ? ' (' + x.n + ')' : ''),
-      im = g('imu'),
-      re0 = g('res'),
       ig = doDano.ig.includes('*') || doDano.ig.includes(tipoDoDano),
-      re = ig ? null : re0,
+      im0 = g('imu'),
+      furaImune = ig && im0 && (doDano.ig.includes('imu') || doDano.ig.includes('imu2')),
+      im = furaImune ? null : im0,
+      re0 = g('res'),
+      re = furaImune && !doDano.ig.includes('imu') ? im0 : ig ? null : re0, // imu2: a imunidade vale como resistência
       vu = g('vul');
-    if (ig && re0 && !im) texto.push((doDano.p.length > 1 ? tipoDoDano + ': ' : '') + 'ignora resistência');
+    if (ig && (re0 || furaImune) && !im) texto.push((doDano.p.length > 1 ? tipoDoDano + ': ' : '') + (furaImune ? 'ignora imunidade' : 'ignora resistência'));
     let reducao = a;
     if (im) {
       reducao = 0;

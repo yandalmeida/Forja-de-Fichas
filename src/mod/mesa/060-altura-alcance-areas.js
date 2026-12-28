@@ -99,6 +99,7 @@ function caRapida(t, v) {
   const f = infoDoToken(t).f;
   if (!f || ehCpr(f) || economiaDe(t).bo) return 'ac';
   if (nivelNaClasse(f, 'patrulheiro') >= 3 && patrulheiroRapido(f, t, v)) return 'bo'; // mod/ficha/241
+  if (v === 'dash' && avatarDaVelocidadePerto(t)) return 'bo'; // mod/ficha/258
   return nivelNaClasse(f, 'ladino') >= 2 || (v !== 'esc' && f.sis !== '2014' && nivelNaClasse(f, 'monge') >= 2) ? 'bo' : 'ac';
 }
 const fichaDoMonstro = t => {
@@ -658,6 +659,7 @@ function efeitoMonta(token, conds, de, molde) {
     'tk',
     'tn',
     'dm',
+    'dmt', // tipo do dano de dm, se não for o do ataque (disciplinas psiônicas, mod/ficha/257)
     'hx',
     'dsrc',
     'ic',
@@ -736,7 +738,8 @@ function efeitoDanoMuda(pendente) {
       x = '-' + r.total;
     }
     const L = partes();
-    L[0] = [L[0][0] + (me ? x : '+' + x.replace(/^\+/, '')), L[0][1]];
+    if (e.dmt && !me) L.push([x.replace(/^\+/, ''), e.dmt]);
+    else L[0] = [L[0][0] + (me ? x : '+' + x.replace(/^\+/, '')), L[0][1]];
     nome.push(e.n + ' ' + x.replace('-', '−'));
     if (e.uma) setTimeout(() => tiraEfeito(token.id, [e.id]), 0); // Cólera Arcana: num ataque só
   });

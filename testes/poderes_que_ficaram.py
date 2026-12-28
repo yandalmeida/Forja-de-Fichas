@@ -1,4 +1,4 @@
-"""Poderes que se resolviam a mao: Suspensao Arcana, Lamina Fantasma, Frenesi Embriagado, Armadura de Outrora, Alterar-se e a magia guardada na arma (mod/ficha/256). Uso: python testes/poderes_que_ficaram.py"""
+"""Poderes que se resolviam a mao: Suspensao Arcana, Lamina Fantasma, Frenesi Embriagado, Armadura de Outrora, Alterar-se e a magia guardada na arma (mod/ficha/259). Uso: python testes/poderes_que_ficaram.py"""
 import os,sys,json,time,re
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
