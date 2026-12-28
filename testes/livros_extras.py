@@ -167,7 +167,7 @@ with sync_playwright() as p:
     ok('Mortalha Necrótica: + nível de dano necrótico, 1×/turno', d and d['e'] == '5' and d['tp'] == 'necrótico', d)
     x = sv('Mortalha')
     ok('e CAR ou amedrontado para inimigos a até 3 m', x and x['alvos'] == ['tO'] and x['at'] == 'car', x)
-    ficha(luta, 'aasimar_flagelo'); usa('transforma'); a = E(P, "fichaAberta().pv.atual"); usa('consumo')
+    ficha(luta, 'aasimar_flagelo'); usa('transforma'); a = E(P, "fichaAberta().pv.atual"); E(P, "danoNoFimDoMeuTurno('ie-S-ana')"); W(700)
     ok('Consumo Radiante: metade do nível em você e em quem está a 3 m', hp('tO') == 57 and hp('tG') == 60, [hp('tO'), hp('tG')])
     ok('Alma/Consumo/Mortalha só no 3º nível', J("[2,3].map(n=>!!transformacaoDoAasimar({...fichaAberta(),classes:[{c:'guerreiro',n}]}))") == [False, True])
     ficha(luta, 'shadar_kai'); usa('rainha'); e = ef('tA', 'Rainha Corvo')
@@ -338,8 +338,8 @@ with sync_playwright() as p:
     ok('fim do combate: a transformação desliga', 'revelacao' not in danos())
     revela('mortalha'); x = sv('Mortalha')
     ok('Mortalha: CAR para o inimigo a até 3 m', x and x['alvos'] == ['tO'] and x['at'] == 'car', x)
-    revela('brilho'); ok('Brilho Interior: botão no cartão de ações', 'data-v="brilho"' in botoes())
-    usa('brilho')
+    revela('brilho'); ok('Brilho Interior: no combate sai sozinho, sem botão', 'data-v="brilho"' not in botoes())
+    E(P, "danoNoFimDoMeuTurno('ie-S-ana')"); W(700)
     ok('proficiência de dano radiante em quem está a até 3 m, aliado também', [hp('tO'), hp('tB'), hp('tG')] == [57, 7, 60], [hp('tO'), hp('tB'), hp('tG')])
 
     # ---- na tela

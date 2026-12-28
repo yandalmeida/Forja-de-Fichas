@@ -100,7 +100,7 @@ function recuperaNaIniciativa(token) {
 function vantagemDasClassesAltas(atacante, alvo, conta) {
   const quemAtaca = atacante && infoDoToken(atacante).f;
   if (alvo && quemAtaca && quemAtaca.sis !== '2014' && nivelNaClasse(quemAtaca, 'patrulheiro') >= 17) {
-    if ((quemAtaca.dmgX || {}).marca && quemAtaca.marcaAlvo === alvo.id) conta.v.push('Caçador Preciso');
+    if (danoExtraLigado(quemAtaca, { id: 'marca', conc: 'Marca do Caçador' }) && quemAtaca.marcaAlvo === alvo.id) conta.v.push('Caçador Preciso');
   }
   const alvoFicha = alvo && infoDoToken(alvo).f;
   if (alvoFicha && nivelNaClasse(alvoFicha, 'ladino') >= 18 && !incapacitadoPor(alvo) && conta.v.length) {

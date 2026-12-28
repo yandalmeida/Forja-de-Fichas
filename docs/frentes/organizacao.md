@@ -405,3 +405,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,1% depois do Cruzado e da Lâmina Wuju.
 - 28/12: 91,1% (igual) depois dos antecedentes de quatro livros e das magias de Strixhaven.
 - 28/12: 91,1% depois do "Ler tudo" da loja.
+- 28/12: 91,1% depois da luta de teste do paladino (marca, áreas dos itens e avisos).

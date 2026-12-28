@@ -556,6 +556,10 @@ ponto), `eco` como função e recurso com `max: 0` = sem limite. `somaDosItens` 
 rodadas). Fora da iniciativa ela não se apaga. Arma com `esp.semCura`: o alvo não recupera PV até o fim do próximo turno dele. `sv.sempre` num poder de item: o dano entra passando
 ou não. Falta: criatura do bestiário que use a capa (só fichas de jogador têm itens) e a morte na hora da Lâmina Suga-Vida (só texto).
 
+**Luta de teste com um paladino (28/12, 2ª leva).** `mod/ficha/251`: `AREA_DO_ITEM` (chave do item → área) abre a mira antes de gastar o uso; item novo com área entra ali. No mesmo arquivo,
+`danoNoFimDoMeuTurno` (Brilho Interior, Consumo Radiante). `mod/ficha/252`: `ficha.marcaAlvo` e `ficha.bruxAlvo` são o alvo da Marca do Caçador e da Bruxaria; `CAMPO_DO_ALVO_UNICO` (10-nucleo/080)
+lista os danos presos a um alvo. `mostraRolagem` manda aviso que só informa (`informa`, `mudo`) para o canto quando há um ataque esperando o dano.
+
 **Voto de Inimizade com alvo (28/12, `mod/ficha/250` e `mod/mesa/239`).** `ficha.votoAlvo` é o token jurado: o marcado ao ligar, ou o primeiro atacado no alcance. A vantagem entra em
 `vantagemNoAtaque`; sem alvo marcado no mapa, o botão vale como antes. Caiu: em 2024 passa a outro a até 9 m (pergunta se houver mais de um), em 2014 acaba. O Arco Juramentado usa `ficha.juraAlvo`.
 

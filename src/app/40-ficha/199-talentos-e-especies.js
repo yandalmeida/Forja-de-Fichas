@@ -46,7 +46,7 @@ const FORMAS_CELESTIAIS = {
   brilho: {
     n: 'Brilho Interior',
     tipo: 'radiante',
-    txt: 'no fim de cada turno seu, quem estiver a até 3 m sofre dano radiante igual à proficiência (botão em Combate)'
+    txt: 'no fim de cada turno seu, quem estiver a até 3 m sofre dano radiante igual à proficiência (sai sozinho)'
   },
   mortalha: { n: 'Mortalha Necrótica', tipo: 'necrótico', txt: 'quem estiver a até 3 m faz CAR ou fica amedrontado até o fim do seu próximo turno' }
 };

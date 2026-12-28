@@ -215,6 +215,7 @@ async function danoAplica(tid, dano, tipo, de, cura, mudo, cr, ataque) {
     mostraRolagem({
       label: cura ? 'Cura enviada' : 'Dano enviado',
       total: (cura ? '+' : '−') + dano,
+      informa: true, // não cobre um ataque que ainda espera o dano
       det:
         esc(infoDoToken(token).nome) +
         (token.membro

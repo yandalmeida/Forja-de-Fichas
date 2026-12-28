@@ -282,8 +282,24 @@ function desenhaAvisoDaRolagem(rolagem, el, cr, tag) {
         `</div>`
       : '');
 }
+/* o ataque na tela ainda espera o "Rolar dano"? Aviso automático que chega nessa hora não pode cobrir o botão nem apagar o dano */
+function ataqueEsperandoDano() {
+  return SESSAO && COMBATE.pend && danoEsperando && !danoEsperando.kind && $('#toast').classList.contains('show');
+}
 function mostraRolagem(rolagem) {
   const aviso = SINAIS_DE_AVISO.has(rolagem.total);
+  const soInforma = (aviso || rolagem.mudo || rolagem.informa) && !rolagem.after && !rolagem.aplica && !rolagem.insp;
+  if (soInforma && ataqueEsperandoDano()) {
+    const semMarcas = document.createElement('i');
+    semMarcas.innerHTML = String(rolagem.det || '').replace(/<br>/g, ' · ');
+    avisaNaMesa([rolagem.label, aviso ? '' : rolagem.total, semMarcas.textContent].filter(Boolean).join(' · '));
+    if (!aviso) {
+      historicoDeRolagens.unshift({ l: rolagem.label, t: rolagem.total, d: rolagem.det, c: rolagem.nat });
+      desenhaHistorico();
+    }
+    if (typeof rolagem.total === 'number' && !rolagem.mudo) publicaNaMesa(rolagem);
+    return;
+  }
   if (SESSAO) {
     if (rolagem.after && !rolagem.after.kind) {
       COMBATE.pend = rolagem.after.alvos && rolagem.after.alvos.length ? { ...rolagem.after, crit: rolagem.nat === 20 || rolagem.isCrit } : null;

@@ -441,6 +441,9 @@ function saiDaTransformacao(...a) {
 function aoEntrarEmFuria(...a) {
   return fichaChama('aoEntrarEmFuria', a);
 }
+function escolheAlvosDoPoder(...a) {
+  return fichaChama('escolheAlvosDoPoder', a);
+}
 function salvaguardaDoItem(...a) {
   return fichaChama('salvaguardaDoItem', a);
 }

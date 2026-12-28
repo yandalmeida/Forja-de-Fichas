@@ -62,7 +62,7 @@ with sync_playwright() as p:
     E(P,"usaPoder(poderesDosItens(fichas.fA)[0].p.id)");ok('aura: resiste a frio e psiquico por 1 hora',espera(lambda:all(x in J(G,"JSON.stringify(defesasDoToken(MAPA.toks.get('tA')))").lower() for x in('frio','psíquico'))),J(G,"MAPA.toks.get('tA').dados.efs"))
     tem('au_arma_ondas_ascendente');ok('Ondas Ascendente: voa 9 m',J(P,"movimentoDe(fichas.fA,calcula(fichas.fA)).voo")==9,J(P,"movimentoDe(fichas.fA,calcula(fichas.fA))"))
     ped=lambda:J(G,"[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='sv').map(o=>[o.dados.at,o.dados.cd,o.dados.cond,(o.dados.dano||{}).expr||null])")
-    tem('au_varinha_dentes');E(P,"MAPA.alvos.clear();MAPA.alvos.add('tO')");c0=J(P,"fichas.fA.itens[0].cg");E(P,"usaPoder(poderesDosItens(fichas.fA)[2].p.id)")
+    tem('au_varinha_dentes');E(P,"MAPA.alvos.clear();MAPA.alvos.add('tO')");c0=J(P,"fichas.fA.itens[0].cg");E(P,"usaPoder(poderesDosItens(fichas.fA)[2].p.id)");W(900);E(P,"act.aoeok({disabled:false,dataset:{}})");W(900);
     ok('tres cargas: DES 15, 3d8 e envenenado',espera(lambda:['des',15,['envenenado'],'3d8'] in ped()),ped());ok('gasta as tres',J(P,"fichas.fA.itens[0].cg")==c0-3,(c0,J(P,"fichas.fA.itens[0].cg")))
     tem('au_bordao_marcial');E(P,"MAPA.alvos.clear();MAPA.alvos.add('tO');usaPoder(poderesDosItens(fichas.fA)[2].p.id)");ok('Bordao do Marcialista: FOR 13 ou cai',espera(lambda:['for',13,['caido'],None] in ped()),ped())
     # segunda leva: idolos, varinhas, bola, incensario...

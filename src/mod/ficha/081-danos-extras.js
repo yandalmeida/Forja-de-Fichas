@@ -21,8 +21,7 @@ function extrasDoAtaqueMagico(ficha, contas, token) {
     const porTurno = umaPorTurno.includes(dano.id);
     if (!porTurno && !danoExtraLigado(ficha, dano)) return;
     if (porTurno && token && situacaoUsou(token, dano.id)) return; // já entrou neste turno
-    const contraOutro = dano.id === 'marca' && SESSAO && ficha.marcaAlvo && MAPA.alvos.size && ![...MAPA.alvos].includes(ficha.marcaAlvo);
-    if (contraOutro) return;
+    if (valeSoContraOutro(ficha, dano.id)) return; // 10-nucleo/080
     partes.push([String(dano.e), tiposDe(dano.tp || dano.q)[0] || '']);
     nomes.push(dano.n + (porTurno ? ' (1×/turno)' : ''));
     if (porTurno) umaVez.push(dano.id);

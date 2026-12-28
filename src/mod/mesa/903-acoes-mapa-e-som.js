@@ -796,7 +796,8 @@ Object.assign(act, {
     mostraRolagem({
       label: dados.nome || 'Condição',
       total: '🎭 ' + fal.length,
-      det: fal.length ? fal.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') : 'Ninguém falhou.'
+      det: fal.length ? fal.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') : 'Ninguém falhou.',
+      informa: true
     });
     const linhas = (dados.alvos || []).filter(id => MAPA.toks.has(id)).map(id => ({ token: MAPA.toks.get(id), resposta: porT.get(id), valor: 0 }));
     if (!condicoesJaPostas.has(objeto.id)) mostraResultadoDaSalvaguarda(dados, linhas); // mod/mesa/172; a que entra sozinha não abre janela
