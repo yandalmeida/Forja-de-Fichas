@@ -436,7 +436,7 @@ function profArma(ficha, contas, w) {
 const OPORTUNIDADES_DE_DANO = {
   furtivo: { t: 1 },
   fanatico: { t: 1, furia: 1 },
-  frenesi: { t: 1, furia: 1, van: 1 },
+  frenesi: { t: 1, furia: 1, descuid: 1 }, // Frenesi (2024): em fúria e usando o Ataque Descuidado, com ou sem a vantagem (Golpe Brutal)
   golpecl: { t: 1 },
   primal: { t: 1 },
   colosso: { t: 1, ferido: 1 },
@@ -569,6 +569,10 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
       mot = furtivo.motivo;
       if (!ids.length) continue;
     }
+    if (regra.descuid) {
+      if (!(ficha.dmgX || {}).descuid) continue;
+      mot = 'em fúria, usando o Ataque Descuidado';
+    }
     // semVan (Golpe Brutal): precisa do Ataque Descuidado ligado e de um ataque que saiu sem vantagem
     if (regra.semVan) {
       if (!(ficha.dmgX || {}).descuid || alvos.some(id => van(id) > 0)) continue;
@@ -577,7 +581,7 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
     if (regra.van) {
       if (!alvos.some(id => van(id) > 0)) continue;
       mot = typeof regra.van === 'string' ? regra.van : 'ataque com vantagem, em fúria';
-    } else if (regra.furia) mot = 'em fúria';
+    } else if (regra.furia && !mot) mot = 'em fúria';
     if (regra.perto) {
       const colado = id => MAPA.toks.has(id) && situacaoAliado(src, MAPA.toks.get(id));
       ids = alvos.filter(colado);

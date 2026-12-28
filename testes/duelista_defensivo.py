@@ -165,6 +165,14 @@ with sync_playwright() as p:
     E(G,"salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined})");W(500)
     E(P,"descuidadoAbreGuarda({extra:{ataque:true,adv:false},src:MAPA.toks.get('tA')})");W(800)
     ok('abrindo mão da vantagem pelo Golpe Brutal, a guarda abre do mesmo jeito','Ataque Descuidado' in vant(),vant())
+    # Frenesi (Furioso 3º, 2024): em fúria e usando o Ataque Descuidado, com ou sem vantagem
+    fren=lambda m:E(P,"(()=>{const f=minhaFicha();return situacaoOpcoes(f,f.armas[0],MAPA.toks.get('tA'),['tO'],()=>%d).some(o=>o.id==='frenesi')})()"%m)
+    E(P,"mudaFicha(f=>{f.dmgX={furia:true,descuid:true}})");W(300)
+    ok('Frenesi: em fúria e descuidado, vale com vantagem',fren(1)==True)
+    E(P,"mudaFicha(f=>{f.dmgX={furia:true,descuid:true,brutal:true}})");W(300)
+    ok('Frenesi: abrindo mão da vantagem pelo Golpe Brutal, vale do mesmo jeito',fren(0)==True)
+    E(P,"mudaFicha(f=>{f.dmgX={furia:true}})");W(300)
+    ok('Frenesi: vantagem de outro lugar, sem o Descuidado, não vale',fren(1)==False)
     vira("f.classes=[{c:'barbaro',n:5,sk:'furioso'}];f.dmgX={descuid:true}")
     # característica escrita à mão: "+N na CA" com "até o começo do seu próximo turno" fica no token e aparece em todo acerto
     def feat(t):
