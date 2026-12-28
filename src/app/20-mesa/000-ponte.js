@@ -735,6 +735,9 @@ function saques(...a) {
 function inspiracaoNaFalha(...a) {
   return mesaChama('inspiracaoNaFalha', a);
 }
+function rolaTesteDeConcentracao(...a) {
+  return mesaChama('rolaTesteDeConcentracao', a);
+}
 function semConcentracaoRola(...a) {
   return mesaChama('semConcentracaoRola', a);
 }

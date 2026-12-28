@@ -1259,7 +1259,7 @@ function botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab) {
   return (
     `<div class="inicorpo${on && !MAPA.iniMais ? ' curta' : ''}" data-tab="${on && !MAPA.iniMais ? 'turno' : tab}">\n ` +
     (on
-      ? `<div class="sec-turno">${pendenteHTML()}${souMestre ? covilHTML() : ''}` +
+      ? `<div class="sec-turno">${testesDeConcentracaoHTML()}${pendenteHTML()}${souMestre ? covilHTML() : ''}` +
         (souMestre
           ? eco
             ? ''

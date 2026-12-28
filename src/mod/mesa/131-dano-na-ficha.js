@@ -191,6 +191,6 @@ function danoNaFicha(token, dano, tipo, de, cura, critico, ataque) {
     label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
     total: texto,
     det: [pv, ...notas, ...(cd ? ['concentrando em ' + esc(ficha.conc)] : [])].join(' · '),
-    after: cd ? { kind: 'sconc', dc: cd, matador: feridoPorMatadorDeMagos() } : null
+    after: cd ? pedeTesteDeConcentracao(cd, ficha.conc, de) : null // mod/mesa/240
   });
 }

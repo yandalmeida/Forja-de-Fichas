@@ -806,6 +806,9 @@ function conjuradorDeGuerra(ficha, V) {
   return V;
 }
 function rolaConcentracao(dc) {
+  // na mesa, com token: conta também Bênção, auras, Afiador de Mente e quem ajuda numa falha (mod/mesa/130)
+  const naMesa = SESSAO && meuTokenNaCena() && (minhaFicha() || {}).id === idDaFichaAberta;
+  if (naMesa) return semConcentracaoRola(dc, false);
   const ficha = fichaAberta(),
     contas = calcula(ficha),
     vm = juntaVantagem(conjuradorDeGuerra(ficha, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),

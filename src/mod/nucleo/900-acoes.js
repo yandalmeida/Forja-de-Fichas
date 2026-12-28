@@ -145,8 +145,7 @@ Object.assign(act, {
       return;
     }
     if (pendente.kind === 'sconc') {
-      danoEsperando = null;
-      semConcentracaoRola(pendente.dc, pendente.matador);
+      rolaTesteDeConcentracao(pendente); // mod/mesa/240
       return;
     }
     efeitoDanoMuda(pendente);
