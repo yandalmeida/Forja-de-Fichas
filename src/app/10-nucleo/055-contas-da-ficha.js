@@ -202,6 +202,7 @@ function salvaguardasNaConta(conta, svP) {
   if (nivel('monge') >= 14 && !sem('monge', /^(sobrevivente disciplinado|alma de diamante)/i)) ATRIBUTOS.forEach(a => (svP[a] = 1));
   if (pedraFirme(conta.ficha)) svP.con = 1; // Pedra de Transmutação (40-ficha/244)
   salvaguardasDosOficiais(conta.ficha, svP); // 40-ficha/248
+  trocaDaForcaDaMente(conta.ficha, svP); // 40-ficha/260
   const aura = nivel('paladino') >= 6 && !sem('paladino', /^aura de proteção/i) ? Math.max(1, m.car) : 0;
   const sv = {};
   ATRIBUTOS.forEach(a => (sv[a] = m[a] + (svP[a] ? pb : 0) + aura + it.sv + (a === 'con' ? formaFirme(conta.ficha, m) : 0))); // formaFirme: 40-ficha/243
@@ -271,7 +272,7 @@ function armaduraNaConta({ ficha, v14, at }) {
     forReq,
     // Armadura de Mitral (40-ficha/197): sem exigência de Força nem desvantagem em Furtividade
     forBaixa: !!(forReq && at.for < forReq) && !armaduraDeMitral(ficha),
-    furtDes: ARMADURAS_BARULHENTAS.includes(ficha.armadura) && !swSemBarulho(ficha) && !armaduraDeMitral(ficha)
+    furtDes: ARMADURAS_BARULHENTAS.includes(ficha.armadura) && !swSemBarulho(ficha) && !armaduraDeMitral(ficha) && !armaduraDiscreta(ficha)
   };
 }
 
@@ -436,7 +437,7 @@ function pvNaConta(conta) {
   // Robustez Abissal (tiefling abissal) é meio PV por nível, no mínimo 1
   const pvPorNivel = Math.max(robustez ? 1 : 0, Math.floor(lvl * robustez)) + lvl * (ft.pvNivel + it.pvNivel);
   let pv = pvDosDados(conta) + pvPorNivel + ft.pv;
-  pv += (+ficha.pv.bonus || 0) + (+ficha.pv.auxilio || 0) + (+ficha.pv.ashla || 0); // magia Auxílio (40-ficha/196) e Ashla (mod/ficha/225)
+  pv += (+ficha.pv.bonus || 0) + (+ficha.pv.auxilio || 0) + (+ficha.pv.ashla || 0) - (+ficha.pv.consumido || 0); // magia Auxílio (40-ficha/196) e Ashla (mod/ficha/225); Consumo de Energia (260)
   const academico = ficha.classes.find(x => x.c === 'academico');
   if (academico && ((ficha.esc || {}).descAcad || []).includes('condicionamento')) pv += +academico.n;
   const cozinheiro = ficha.classes.find(x => x.c === 'cozinheiro');

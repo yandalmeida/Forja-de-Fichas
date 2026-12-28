@@ -136,7 +136,7 @@ function condicaoImunidadeTexto(nome, tx, fur) {
     const m = s.match(/\bimunes? (?:a|ao|aos|as) (.*)/) || s.match(/^(?:\s*em furia,?)?\s*(?:voce )?nao pode (?:ser|ficar) (.*)/);
     if (
       !m ||
-      /aliados|\bquem\b|nao afeta|criatura|\balvo|inimig|ingerid[^,]*$|\bminutos?\b|\bacao\b|\breacao\b|\bfica\b|se tornam/.test(s) ||
+      /aliados|\bquem\b|nao afeta|criatura|\balvo|inimig|ingerid(?!.*condicao)[^,]*$|\bminutos?\b|\bacao\b|\breacao\b|\bfica\b|se tornam/.test(s) ||
       (/\bem furia\b/.test(s) && !fur)
     )
       return;

@@ -107,7 +107,7 @@ function ataquesPorAcao(ficha) {
       quantos++;
       doTalho = 1;
       de = [de, 'Talho'].filter(Boolean).join(' + ');
-    } else bo.unshift({ n: 'Segunda arma leve', q: 1 });
+    } else bo.unshift({ n: 'Segunda arma leve', q: nivelNaClasse(ficha, 'garra') >= 2 ? 2 : 1 }); // Duas Armas Superior
   }
   // Aljava Veloz: enquanto concentra nela, a ação bônus faz dois ataques com arco ou besta
   if (/^aljava veloz$/i.test(ficha.conc || '') && (ficha.armas || []).some(w => /arco|besta/i.test(armaBase(w) || w.nome || '')))

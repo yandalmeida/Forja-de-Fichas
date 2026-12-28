@@ -631,6 +631,7 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
     if (coroaAtrapalha(token, { mg, nome: dados.nome, dano: dados.dano })) vantagem.d.push('Coroa de Luz'); // mod/ficha/221
     if (pisaNasPlantas(info.f, dados.nome)) vv('Caminho da Floresta'); // mod/ficha/244
     salvaguardaPertoDosFas(token, dados, vantagem); // mod/ficha/249
+    salvaguardaDasClassesDeFas(token, dados, vantagem); // mod/ficha/260
     if (mg && caiuNaEmboscada(dados)) vantagem.d.push('Emboscada Mágica'); // mod/ficha/243
     if (mg && magiaDeQuemMarcou(token, dados.src)) vantagem.d.push(magiaDeQuemMarcou(token, dados.src)); // mod/ficha/248
     if (mg && golpeMisticoVale(token, dados.src)) vantagem.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)

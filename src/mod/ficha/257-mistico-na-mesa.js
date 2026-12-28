@@ -202,7 +202,8 @@ function usaPsionicaNaMesa(uso, escolha) {
   const psionico = contaDoPsionico(ficha, contas);
   const atenuada = !uso.talento && atenua(ficha, uso.dano);
   const custo = uso.custo + (atenuada ? 1 : 0);
-  if (custo > psionico.left) return mostraAviso(uso.nome + ': precisa de ' + custo + ' pontos psi (você tem ' + psionico.left + ').');
+  const forma = comoPagarPsi(ficha, custo, ecoDaPsionica(uso.tempo)); // Consumo de Energia e Maestria Psiônica (260)
+  if (forma === 'psi' && custo > psionico.left) return mostraAviso(uso.nome + ': precisa de ' + custo + ' pontos psi (você tem ' + psionico.left + ').');
   if ((regra.escolhe || regra.tipos) && !escolha) return perguntaDaPsionica(uso, regra);
   const dano = regra.tipos ? { ...uso.dano, tipo: escolha } : uso.dano;
   const area = /esfera|cone|cubo|linha/i.test(uso.texto) ? areaDe(uso.texto) : null;
@@ -218,14 +219,14 @@ function usaPsionicaNaMesa(uso, escolha) {
   const segue = gasto => {
     if (gasto) gastaAcao(gasto, eu);
     mudaFicha(aberta => {
-      if (custo) aberta.res = { ...(aberta.res || {}), psi: (+(aberta.res || {}).psi || 0) + custo };
+      if (custo) pagaPsi(aberta, custo, forma);
       if (/^C/.test(uso.duracao)) aberta.conc = uso.nome;
       if (atenuada) delete aberta.atenuacao;
     });
     resolvePsionica({ ...uso, dano, eu, contas, psionico, regra, alvos, escolhido, atenuada });
   };
   const tempo = ecoDaPsionica(uso.tempo);
-  if (!tempo) return segue(null);
+  if (!tempo || forma === 'maestria') return segue(null);
   pedeAcao(tempo, segue, { src: eu });
 }
 function perguntaDaPsionica(uso, regra) {

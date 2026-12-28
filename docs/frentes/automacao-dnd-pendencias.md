@@ -43,27 +43,14 @@ As 12 oficiais e o Artífice estão feitos nas duas edições, fora sobras peque
 
 Classes de fãs e de prestígio:
 
-- **Caçador de Sangue:** Perdição do Caçador (1º), Alma Endurecida (14º)
-- **Ninja:** Grande Salto (2º)
-- **Místico:** Força da Mente (4º), Consumo de Energia (10º), Maestria Psiônica (11º), Corpo Psiônico (20º)
-- **Xamã:** Sentido Espiritual (1º), Defesa Espiritual (10º)
-- **Pirata:** Macaco Escalador (2º), Seguir o Inimigo (6º), Mestre da Bebida (7º), Ambição Lendária (13º), Mestre da Esgrima (15º)
-- **Cavaleiro do Dragão:** Direção do Senhor (2º), Ataque de Sopro (3º), Sentidos de Dragão (6º), Assalto do Dragão (14º)
-- **Espadachim Espiritual:** Meditação Espiritual (11º), Manifestação Devastadora (14º), Marca da Morte (20º)
-- **Adepto Marcial:** Maestria do Caminho Sublime (20º)
-- **Cavaleiro Protetor do Rubi:** Armadura Discreta (3º)
-- **Lâmina da Tempestade Sanguinária:** Ataque de Retorno (1º), Arremesso Marcial (2º), Arremesso Estremecedor (3º)
-- **Lâmina Eterna:** Ataque Guiado (2º), Conhecimento Eterno (5º), Ilha Temporal (10º)
-- **Mago da Fênix de Jade:** Postura da Fênix Mística (2º), Golpe Potencializado (3º), Golpe Acelerado (9º)
-- **Mestre da Garra Sangrenta:** Duas Armas Superior (2º)
-- **Mestre dos Nove:** Forma Perfeita (2º), Contra-Postura (3º)
-- **Ninja do Sol Sombrio:** Escuridão Dentro da Luz (5º), Vácuo do Sol Sombrio (7º)
-- **Acólito da Corrupção:** Resistência Mágica (2º), Escudo Mental (2º), Pele da Danação (3º)
-- **Arquilâmina:** Quebrador de Magia (1º), Ataque Certeiro (2º), Assalto Impiedoso (3º)
-- **Escolhido:** Lâmina Destrutiva (2º)
-- **Viajante Estranho:** Alma Ardente (1º), Raízes da Alma (2º), Viagem Emergencial (2º)
-- **Cozinheiro:** Estômago de Avestruz (9º), Refeição Reconfortante (17º)
-- **Acadêmico:** Superioridade Acadêmica (1º), Defesas Calculadas (14º), Execução Relâmpago (18º)
+✅ (28/12) O que tinha regra clara está em `40-ficha/260` e `mod/ficha/260` (`testes/classes_de_fas_poderes.py`); as defesas, imunidades e vantagens escritas no texto entram sozinhas.
+
+Continuam à mão, com o motivo:
+
+- **O texto não dá os números:** Golpe Potencializado e Postura da Fênix Mística (Fênix), Manifestação Devastadora e Meditação Espiritual (Espadachim), Vácuo do Sol Sombrio (Ninja do Sol Sombrio).
+- **Falta um dado na ficha ou no mapa:** Lâmina Destrutiva (tendência do alvo), Direção do Senhor e Assalto do Dragão (o ataque sai do token do dragão), Ataque Certeiro, Quebrador de Magia e Assalto Impiedoso (Arma Escolhida do Arquilâmina),
+  Escuridão Dentro da Luz, Arremesso Marcial, Contra-Postura, Maestria do Caminho Sublime.
+- **É narrativa:** Grande Salto, Sentido Espiritual, Ambição Lendária, Escudo Mental, Alma Ardente, Raízes da Alma, Viagem Emergencial, Refeição Reconfortante.
 
 ## 5. Subclasses
 

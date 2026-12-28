@@ -583,7 +583,11 @@ function pedeAcaoParaConjurar(i, ficha, magia, nv, magiaDoLivro) {
     }
     menuDeConjurar(i, true);
   };
-  pedeAcao(lig ? tipo : null, seg, { src: token || undefined });
+  const paga = g => {
+    gastaGolpeAcelerado(ficha, tipo); // Fênix de Jade (260)
+    seg(g);
+  };
+  pedeAcao(lig ? tempoComGolpeAcelerado(ficha, tipo) : null, paga, { src: token || undefined });
 }
 function menuDeConjurar(i, pronto) {
   const ficha = fichaAberta(),

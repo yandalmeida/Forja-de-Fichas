@@ -79,14 +79,15 @@ function usaPsionico(k, j) {
     const el = $('#psc-' + k + '-' + j);
     cost = Math.max(mn, Math.min(opcao[1][1], psionico.lim, +(el && el.value) || mn));
   }
-  if (cost > psionico.left) {
+  const forma = comoPagarPsi(ficha, cost, ecoDaPsionica(opcao[2])); // Consumo de Energia e Maestria (260)
+  if (forma === 'psi' && cost > psionico.left) {
     mostraRolagem({ label: opcao[0], total: '—', det: `Pontos psi insuficientes (${psionico.left} restantes, precisa de ${cost}).` });
     return;
   }
   // na mesa: gasta a ação, pede a salvaguarda e aplica o dano e o efeito (257)
   const [nome, , tempo, duracao, kind, spec, texto] = opcao;
   if (psionicaCuidou({ nome, custo: cost, tempo, duracao, kind, dano: danoPsionico(spec, cost, mn), texto })) return;
-  ficha.res.psi = (+ficha.res.psi || 0) + cost;
+  pagaPsi(ficha, cost, forma);
   let aviso = ` · ${cost} psi gasto${cost > 1 ? 's' : ''}`;
   if (/^C/.test(opcao[3])) {
     if (ficha.conc && ficha.conc !== opcao[0]) aviso += ' · encerrou ' + ficha.conc;

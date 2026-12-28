@@ -55,6 +55,7 @@ function aplicaDanoSozinho() {
 /* rola o dano para os alvos marcados e deixa pronto para aplicar */
 function rolaDanoNosAlvos(pendente) {
   window.poderSemLimites(pendente); // mod/ficha/258
+  window.golpeGuiado(pendente); // mod/ficha/260
   // dano extra de 1×/turno que entrou numa magia (Ira do Gênio): conta como usado neste turno (10-nucleo/081)
   (pendente.umaVez || []).forEach(id => MAPA.toks.has(pendente.umaVezDe) && situacaoMarca(MAPA.toks.get(pendente.umaVezDe), id));
   const mis = pendente.misto && pendente.misto.length,

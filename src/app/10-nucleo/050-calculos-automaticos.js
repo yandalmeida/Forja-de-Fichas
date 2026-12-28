@@ -393,9 +393,10 @@ function fontesFx(ficha) {
       ...fontesDaPedra24(ficha),
       ...fontesDosFas(ficha),
       ...fontesDaFormaAlterada(ficha),
+      ...fontesDasClassesDeFas(ficha),
       ...fontesDoJogador(ficha),
       ...fontesDoJogador14(ficha)
-    ); // 40-ficha/230 a 259
+    ); // 40-ficha/230 a 260
   return o;
 }
 function textoDosEfeitos(efeito) {

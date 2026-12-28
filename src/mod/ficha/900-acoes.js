@@ -532,6 +532,7 @@ Object.assign(act, {
         if (m.usos && ['curto', 'longo', 'dia'].includes(m.usos.r || 'longo')) m.usos.u = 0;
       });
       delete ficha.pv.auxilio; // o Auxílio dura 8 horas (40-ficha/196)
+      delete ficha.pv.consumido; // Consumo de Energia (mod/ficha/260)
       ashlaNaFicha(ficha, 0); // mod/ficha/225
       delete ficha.armaMagica; // Arma Mágica (40-ficha/196)
       delete ficha.pocoes; // poções de 1 hora (40-ficha/197)
