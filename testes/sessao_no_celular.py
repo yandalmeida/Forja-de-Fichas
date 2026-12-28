@@ -89,7 +89,8 @@ with sync_playwright() as p:
     E(G,"MAPA.iniAb=false;desenhaIniciativa()");W(500);foto(G,'mapa_livre');a=onde(G,ids[0]);z=E(G,"MAPA.vw.z");d=json.loads(E(G,"JSON.stringify((a=>(b=>[b.x-a.x,b.y-a.y])(MAPA.toks.get('tB')))(MAPA.toks.get('%s')))"%ids[0]))
     arrasta(G,a,(a[0]+(d[0]+70)*z,a[1]+d[1]*z));W(500);p_=lambda g:json.loads(E(g,"JSON.stringify((t=>[t.x,t.y])(MAPA.toks.get('%s')))"%ids[0]));ok('arrastar com o dedo leva o goblin ate o Bram',E(G,"metrosEntre(MAPA.toks.get('%s'),MAPA.toks.get('tB'))"%ids[0])<=1.6,p_(G));ok('os jogadores veem a mudanca',espera(lambda:perto(p_(B),p_(G)) and perto(p_(P),p_(G))),(p_(G),p_(B)));foto(G,'arrastou')
     foto(B,'vez_bram');toca(B,'.atks .atkb');W(600);foto(B,'mira');r=onde(B,ids[0]);B.touchscreen.tap(*r);ok('ataque sai',espera(lambda:'ACERTOU' in toast(B)),toast(B)+modal(B));foto(B,'acertou')
-    cai(B,1);toca(B,'#toast [data-a=dano]');W(900);foto(B,'dano');toca(B,'#toast [data-a=aplicadano]');W(2500);ok('avisa que esta sem internet','Sem internet' in aviso(B) and 'guardada' in aviso(B),aviso(B));foto(B,'sem_rede');ok('nada chegou ao mestre ainda',hp(ids[0])==3)
+    cai(B,1);toca(B,'#toast [data-a=dano]');W(900);foto(B,'dano');W(2500);  # o dano vai direto para o alvo
+    ok('avisa que esta sem internet','Sem internet' in aviso(B) and 'guardada' in aviso(B),aviso(B));foto(B,'sem_rede');ok('nada chegou ao mestre ainda',hp(ids[0])==3)
     cai(B,0);ok('quando volta, o dano chega',espera(lambda:hp(ids[0])==0),hp(ids[0]));ok('aviso some',espera(lambda:aviso(B)==''),aviso(B));foto(B,'voltou')
     # 2) o mestre passa a vez sem internet
     cai(G,1);v=vez();E(G,"MAPA.iniAb=true;desenhaIniciativa()");W(300);passa();W(2500);ok('mestre ve o aviso','Sem internet' in aviso(G),aviso(G));ok('para os outros a vez nao mudou',vez(B)==v);foto(G,'mestre_sem_rede');cai(G,0);ok('a vez chega quando volta',espera(lambda:vez(B)==vez(G)!=v and vez(P)==vez(G)),[vez(g) for g in(G,P,B)])

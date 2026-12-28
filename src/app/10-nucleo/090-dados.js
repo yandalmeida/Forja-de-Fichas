@@ -217,13 +217,29 @@ function ofereceDepoisDoD20(rolagem, el) {
     }
   }
 }
+/* depois do dano automático: em quem já foi e, se sobrou alguém, por quê (o golpe pode derrubar e ser não letal) */
+function danoJaAplicadoHTML(pendente) {
+  const nomes = ids =>
+    ids
+      .map(id => MAPA.toks.get(id))
+      .filter(Boolean)
+      .map(token => esc(infoDoToken(token).nome))
+      .join(', ');
+  const foram = pendente.foi || [];
+  return (
+    (foram.length ? `<div class="mute" style="text-align:center;margin-top:8px">✓ Aplicado em ${nomes(foram)}</div>` : '') +
+    (pendente.nl ? `<div class="mute" style="text-align:center;margin-top:4px">Não letal: quem cair fica desacordado.</div>` : '')
+  );
+}
 function desenhaAvisoDaRolagem(rolagem, el, cr, tag) {
   el.innerHTML =
     `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button>` +
     `<div class="l">${esc(rolagem.label)}</div><div class="t" id="tt">${esc(rolagem.total)}</div>${tag}<div class="d">${rolagem.det}</div>` +
-    (rolagem.aplica && MAPA.dnPend
+    (rolagem.aplica && MAPA.dnPend && MAPA.dnPend.auto ? danoJaAplicadoHTML(MAPA.dnPend) : '') +
+    (rolagem.aplica && MAPA.dnPend && !MAPA.dnPend.ok
       ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">` +
         MAPA.dnPend.alvos
+          .filter(id => !(MAPA.dnPend.foi || []).includes(id))
           .map(id => {
             const t = MAPA.toks.get(id);
             return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(infoDoToken(t).nome)}</button>` : '';
@@ -254,7 +270,15 @@ function desenhaAvisoDaRolagem(rolagem, el, cr, tag) {
             : rolagem.after.errou
               ? 'Rolar dano mesmo assim'
               : 'Rolar dano' + (cr ? ' (crítico)' : '')) +
-        `</button></div>`
+        `</button>` +
+        // o dano vai direto para o alvo: quem ignora resistência marca antes de rolar
+        (!rolagem.after.kind && !rolagem.after.errou
+          ? `<button class="btn sm ghost" data-a="ignresantes" aria-pressed="${!!COMBATE.igProx}" style="margin-left:6px"` +
+            ` title="O dano deste ataque ignora resistências">${COMBATE.igProx ? '✓ ' : ''}Ignorar resistência</button>` +
+            `<button class="btn sm ghost" data-a="naoletalantes" aria-pressed="${!!COMBATE.nlProx}" style="margin-left:6px"` +
+            ` title="Corpo a corpo: quem cair a 0 PV fica desacordado em vez de morrer">${COMBATE.nlProx ? '✓ ' : ''}Não letal</button>`
+          : '') +
+        `</div>`
       : '');
 }
 function mostraRolagem(rolagem) {
@@ -279,6 +303,8 @@ function mostraRolagem(rolagem) {
         : rolagem.nat === 1
           ? '<div class="tag" style="color:var(--acc)">1 natural</div>'
           : '';
+  // dano com alvos já vai direto para eles, sem perguntar (aplicaDanoSozinho, mod/nucleo/900)
+  if (rolagem.aplica && window.aplicaDanoSozinho) window.aplicaDanoSozinho();
   desenhaAvisoDaRolagem(rolagem, el, cr, tag);
   danoEsperando = rolagem.after ? { ...rolagem.after, crit: cr } : null;
   ofereceDepoisDoD20(rolagem, el);

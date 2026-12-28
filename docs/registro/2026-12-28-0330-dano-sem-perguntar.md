@@ -1,0 +1,1 @@
+Mesa: o dano rolado já vai para o alvo, sem botão de aplicar; "Não letal" e "Ignorar resistência" se marcam antes de rolar. As reações não somem mais com o tempo: quem decide pensa o quanto quiser, e o mestre pode seguir sem esperar.

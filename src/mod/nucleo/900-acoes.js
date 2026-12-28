@@ -38,6 +38,18 @@ function avisaSintoniaCheia(ficha) {
     det: `Você já está sintonizado com ${limite} itens. Desfaça uma sintonização primeiro.`
   });
 }
+/* dano rolado com alvos vai direto para eles, sem perguntar (pedido do dono, 28/12). As reações do alvo aparecem para ele
+   na hora do dano e as reduções entram sozinhas (danoAplica). "Não letal" e "Ignorar resistência" se marcam antes de rolar,
+   no aviso do ataque (COMBATE.nlProx e COMBATE.igProx). A cura continua pelo botão. */
+function aplicaDanoSozinho() {
+  const pendente = MAPA.dnPend;
+  if (!SESSAO || !pendente || pendente.cura || pendente.ok || !(pendente.alvos || []).length) return;
+  if (COMBATE.igProx) pendente.ig = '*';
+  if (COMBATE.nlProx && podeNL(pendente)) pendente.nl = 1;
+  COMBATE.igProx = COMBATE.nlProx = false;
+  pendente.auto = 1;
+  pendente.alvos.filter(id => !(pendente.foi || []).includes(id)).forEach(id => act.aplicadano({ dataset: { v: id } }));
+}
 /* rola o dano para os alvos marcados e deixa pronto para aplicar */
 function rolaDanoNosAlvos(pendente) {
   // dano extra de 1×/turno que entrou numa magia (Ira do Gênio): conta como usado neste turno (10-nucleo/081)
@@ -937,6 +949,17 @@ Object.assign(act, {
     botao.textContent = (p.nl ? '✓ ' : '') + 'Não letal';
     clearTimeout(relogioDoAviso);
     relogioDoAviso = setTimeout(() => $('#toast').classList.remove('show'), 12000);
+  },
+  // antes de rolar o dano: o próximo dano ignora resistências (aplicaDanoSozinho)
+  naoletalantes(botao) {
+    COMBATE.nlProx = !COMBATE.nlProx;
+    botao.setAttribute('aria-pressed', String(!!COMBATE.nlProx));
+    botao.textContent = (COMBATE.nlProx ? '✓ ' : '') + 'Não letal';
+  },
+  ignresantes(botao) {
+    COMBATE.igProx = !COMBATE.igProx;
+    botao.setAttribute('aria-pressed', String(!!COMBATE.igProx));
+    botao.textContent = (COMBATE.igProx ? '✓ ' : '') + 'Ignorar resistência';
   },
   ignres(botao) {
     const p = MAPA.dnPend;

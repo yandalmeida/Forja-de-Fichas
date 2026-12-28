@@ -195,3 +195,11 @@ usa a ficha; quem não tem, `dados.vis` (`infoDoToken`). Campo visual novo na fi
 - **Botões tocados na própria ficha (27/12):** `gastaPelaFicha` (mod/mesa/056), chamada pelo clique geral (60-acoes/030), desconta a ação dos botões de `PAINEL_DESCONTA` quando o
   jogador toca neles pela ficha durante a luta. Só desconta se o uso aconteceu, e avisa antes se a ação já foi. Desligar Fúria ou Feitiçaria Inata é livre.
   Itens (`gastoDoItem`): em 2014, a ação; em 2024, poção e veneno são ação bônus, e frasco de arremesso troca um dos ataques. Botão novo que não desconta sozinho: entre em `PAINEL_DESCONTA`.
+
+## Dano sem perguntar e reações sem prazo (28/12, conta 1, pedido do dono)
+- Dano rolado com alvos vai direto (`aplicaDanoSozinho`, mod/nucleo/900, chamado em `mostraRolagem`); o aviso diz "✓ Aplicado em ...".
+  As reações do alvo aparecem para ele na hora do dano e as reduções entram sozinhas (`danoAplica`). A cura continua pelo botão.
+- "Ignorar resistência" e "Não letal" se marcam antes de rolar, no aviso do ataque (`COMBATE.igProx`, `COMBATE.nlProx`; valem para um dano).
+- Reações sem prazo: `reacaoEscolhe` (mod/mesa/090) só fecha com resposta; pedido a outro aparelho (`TEMPO_DO_PEDIDO = Infinity`)
+  só sai se o aparelho não responder em 3 s (fora do ar); se demorar, o mestre segue sem esperar (`rpsegue`, "Seguir sem esperar").
+  Teste: `testes/dano_automatico.py`; mesa.py, reacoes.py e as sessões inteiras ajustadas.

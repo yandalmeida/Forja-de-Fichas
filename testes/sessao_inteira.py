@@ -59,7 +59,7 @@ with sync_playwright() as p:
     # 3) Bram derruba um goblin com a espada, pelo painel
     ate('Bram');x,y=json.loads(E(G,"JSON.stringify((t=>[t.x,t.y])(MAPA.toks.get('tB')))"));r=onde(G,ids[0]);z=E(G,"MAPA.vw.z");gx,gy=json.loads(E(G,"JSON.stringify((t=>[t.x,t.y])(MAPA.toks.get('%s')))"%ids[0]))
     G.mouse.move(*r);G.mouse.down();[G.mouse.move(r[0]+(x+70-gx)*z*k/4,r[1]+(y-gy)*z*k/4,steps=3) for k in(1,2,3,4)];G.mouse.up();W(900);E(G,"salvaDadosDoToken(MAPA.toks.get('%s'),{hp:3})"%ids[0]);W(600)
-    B.locator('.atks .atkb').first.click();W(400);B.mouse.click(*onde(B,ids[0]));W(1300);ok('Bram acerta','ACERTOU' in toast(B),toast(B));B.locator('#toast [data-a=dano]').click();W(1000);B.locator('#toast [data-a=aplicadano]').first.click();W(1500)
+    B.locator('.atks .atkb').first.click();W(400);B.mouse.click(*onde(B,ids[0]));W(1300);ok('Bram acerta','ACERTOU' in toast(B),toast(B));B.locator('#toast [data-a=dano]').click();W(2500)  # o dano vai direto para o alvo
     ok('goblin cai',hp(ids[0])==0);ok('quem caiu deixa de ser alvo',E(B,"MAPA.alvos.size")==0 and 'escolha a arma' in pn(B),pn(B)[:300])
     # 4) os goblins de pe atacam juntos
     dado(G,15);ate('Goblin');b_=G.locator('.atks [data-a=mongrupo]').first;ok('os 3 de pe atacam juntos','Os 3 atacam juntos' in b_.inner_text(),pn(G)[:500]);h0=hp('tB');b_.click();W(2000);ok('todos acertam','3 de 3' in G.locator('#modalroot').inner_text());G.click('[data-a=gruaplica]');W(1800);ok('dano na ficha do Bram',hp('tB')<h0,(h0,hp('tB')));E(G,'fechaJanela()')

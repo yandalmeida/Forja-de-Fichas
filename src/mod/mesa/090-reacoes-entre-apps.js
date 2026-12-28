@@ -58,7 +58,8 @@ const botoesDaReacao = (O, ficha, bt) =>
   `</div>`;
 /* escolha local, com prazo */
 let respostaDaReacao = null;
-function reacaoEscolhe(tit, txt, opcoes, ficha, seg = 45) {
+/* sem prazo: quem decide pensa o quanto quiser (pedido do dono, 28/12); seg só quando quem chama quer um limite */
+function reacaoEscolhe(tit, txt, opcoes, ficha, seg = Infinity) {
   const a = opcoes.findIndex(o => modoDaReacao(ficha, o.n) === 's');
   if (a >= 0) return Promise.resolve(a);
   return new Promise(res => {
@@ -67,7 +68,7 @@ function reacaoEscolhe(tit, txt, opcoes, ficha, seg = 45) {
         setTimeout(abre, 300);
         return;
       }
-      const tm = setTimeout(() => fim(-1), seg * 1000),
+      const tm = Number.isFinite(seg) ? setTimeout(() => fim(-1), seg * 1000) : null,
         fim = k => {
           clearTimeout(tm);
           if (respostaDaReacao === fim) respostaDaReacao = null;
@@ -88,7 +89,9 @@ function reacaoEscolhe(tit, txt, opcoes, ficha, seg = 45) {
 // Chocado (SW5e) e Toque Chocante (efeito sr): sem reações, nem o ataque de oportunidade
 const semReacoes = t => !!motivoDeNaoAgir(t) || condicoesDe(t).includes('chocado') || efeitosDoToken(t).some(e => e.sr) || !!auraDoJuramento(t, 'danacao'); // mod/ficha/240
 const temReacaoLivre = t => !(economiaLigada(t) && economiaDe(t).re) && !semReacoes(t);
-const TEMPO_DO_PEDIDO = 25000;
+/* reação pedida a outro aparelho: sem prazo; se o dono do alvo não responde (fora do ar), sai da lista em 3 s, e se demorar, o
+   mestre segue sem esperar (rpsegue) */
+const TEMPO_DO_PEDIDO = Infinity;
 const REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null };
 const donoDaReacao = t => t.membro || (SESSAO && SESSAO.mestre);
 const alcancaODono = t => donoDaReacao(t) === usuarioLogado.id || MAPA.rt;
@@ -137,7 +140,7 @@ function contaTempoDaReacao() {
   const S = [...REACOES_PEDIDAS.ped.values()].reverse().find(x => x.esp);
   if (S && !$('#modalroot').innerHTML)
     abreJanela(
-      `<div id="rpesp" data-id="${S.id}"><h3>✦ ${esc(S.esp)}</h3><p>Alguém pode reagir. Aguarde alguns segundos.</p>` +
+      `<div id="rpesp" data-id="${S.id}"><h3>✦ ${esc(S.esp)}</h3><p>Alguém pode reagir. Aguarde a resposta${SESSAO.souMestre ? '' : ' (o mestre pode seguir sem esperar)'}.</p>` +
         (SESSAO.souMestre
           ? `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="rpsegue" data-v="${S.id}">Seguir sem esperar</button></div>`
           : '') +
@@ -154,7 +157,7 @@ function ouveReacoesPedidas(pedido) {
   const feito = REACOES_PEDIDAS.ped.get(pedido.id);
   if (pedido.k === 'q') {
     const token = MAPA.toks.get(pedido.e),
-      recebido = { ...pedido, ate: Date.now() + TEMPO_DO_PEDIDO - 1500 };
+      recebido = { ...pedido, ate: Date.now() + TEMPO_DO_PEDIDO };
     let O = [];
     try {
       if (token && donoDaReacao(token) === usuarioLogado.id) O = opcoesPedidas(recebido);
@@ -196,7 +199,7 @@ function ouveReacoesPedidas(pedido) {
   if (pedido.k === 'ok') feito.m.set(pedido.e, 1);
   else if (pedido.k === 'use') {
     feito.m.set(pedido.e, 1);
-    feito.ate = Date.now() + 60000;
+    feito.ate = Date.now() + TEMPO_DO_PEDIDO;
   } else if (pedido.k === 'r') {
     if (pedido.r) feito.fim({ e: pedido.e, r: pedido.r });
     else {
@@ -278,8 +281,7 @@ function mostraReacaoPedida() {
       botoesDaReacao(opcoes, cm ? null : minha, i => `data-a="rpusa" data-v="${i}" data-k="${esc(chave)}"`) +
       `<button class="btn ghost reanao" data-a="rpusa" data-v="-1"` +
       ` data-k="${esc(chave)}">${eu ? 'Não usar' : 'Deixar passar'}</button>` +
-      `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em ` +
-      `<b id="rpseg">${seg}</b> s, segue normalmente.</p></div>`
+      `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem pressa: pense o quanto precisar. Se demorar, o mestre pode seguir.</p></div>`
   );
 }
 function usaReacaoPedida(i, k) {
