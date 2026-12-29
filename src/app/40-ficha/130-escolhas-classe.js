@@ -175,7 +175,7 @@ function swAcertaProficiencia(ficha, nome, tem) {
 function aplicaEscolhas(ficha) {
   if (ehCpr(ficha) || (soLeitura && ficha.id === ID_SO_LEITURA)) return;
   const antes = ficha.escAp || {};
-  const fixas = ehSw(ficha) ? [] : fixasDasPromessas(ficha); // subclasse, espécie e talento de D&D (266)
+  const fixas = ehSw(ficha) ? swProficienciasFixas(ficha) : fixasDasPromessas(ficha); // subclasse, espécie e talento (266 e 95-sw5e/090)
   if (!fixas.length && !Object.keys(ficha.esc || {}).length && !Object.keys(antes).length) return;
   const agora = {};
   fixas.forEach(id => (agora[id] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]));

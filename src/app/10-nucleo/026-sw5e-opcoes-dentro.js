@@ -540,6 +540,29 @@ function gruposDeDentroSw(listas) {
   doArquetipo('navegador', 'Perícias (Navegador Focado)', 'sw_erudito', 'explorer_pursuit', 2, opcaoPericia('perc', 'reli', 'sobr', 'acro'));
   doArquetipo('sintese', 'Compreensão Sintética', 'sw_sentinela', 'path_of_synthesis', 1, [...opcaoPericia('arca'), ...opcaoFerramenta(SW_FERRAMENTAS)]);
 
+  const persOuInti = opcaoPericia('pers', 'inti');
+  doArquetipo('vicio', 'Kit (Malandragem de Traficante)', 'sw_berserker', 'addicted_approach', 1, opcaoFerramenta(['kit'], /cervejeiro|especiarias/i));
+  doArquetipo('tutela', 'Perícia (Caminho da Tutela)', 'sw_consular', 'way_of_tutelage', 1, persOuInti);
+  doArquetipo('audio', 'Instrumentos (Engenharia de Áudio)', 'sw_engenheiro', 'audiotech_engineering', 3, opcaoFerramenta(['instrumento']));
+  doArquetipo('esquadrao', 'Perícia (Especialista de Esquadrão)', 'sw_guerreiro', 'fireteam_specialist', 1, persOuInti);
+  doArquetipo('montado', 'Perícia (Especialista Montado)', 'sw_guerreiro', 'mounted_specialist', 1, opcaoPericia('ades', 'reli'));
+  grupo('shien', 'Perícia (Forma Shien/Djem So)', daClasseSw('sw_guardiao', 'shien_djem_so_form', 7), 1, persOuInti);
+  doArquetipo('vonil', 'Perícia (Forma Vonil/Ishu)', 'sw_guardiao', 'vonil_ishu_form', 1, persOuInti);
+  doArquetipo('musico', 'Instrumento (Dançarino Artístico)', 'sw_operativo', 'performance_practice', 1, opcaoFerramenta(['instrumento']));
+  grupo('sucateiro', 'Perícia (Negociações Hostis)', daClasseSw('sw_operativo', 'scrapper_practice', 13), 1, persOuInti);
+  doArquetipo(
+    'atirador',
+    'Blasters (Assumir Posição)',
+    'sw_operativo',
+    'sharpshooter_practice',
+    2,
+    opcaoArma(a => ehBlaster(a) && a.cat === 'marcial')
+  );
+  doArquetipo('medico', 'Perícia (Prática Médica)', 'sw_erudito', 'physician_pursuit', 1, opcaoPericia('medi', 'natu'));
+  doArquetipo('chef', 'Perícia (Conhecimento Culinário)', 'sw_erudito', 'chef_pursuit', 1, opcaoPericia('natu', 'sobr'));
+  doArquetipo('geneticista', 'Perícia (Métodos de Manipulação Genética)', 'sw_erudito', 'geneticist_pursuit', 1, opcaoPericia('medi', 'sobr'));
+  doArquetipo('corsario', 'Blasters (Armas do Corsário)', 'sw_sentinela', 'path_of_the_corsair', 3, opcaoArma(ehBlaster));
+
   /* ---- poderes que vêm de fora da lista da classe (não contam nos conhecidos) ---- */
   // paga: 'uso' = uma vez por descanso longo, sem pontos; 'forca'/'tec' = com os pontos do outro tipo; 'foco' = pontos de foco do monge
   const poder = (id, nome, fonte, n, opcoes, { circulo, paga } = {}) =>

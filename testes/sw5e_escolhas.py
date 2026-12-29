@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ok('ids sem repetição',E("new Set(ESC.G.map(g=>g.id)).size===ESC.G.length"))
     r=J("ESC.G.filter(g=>g.quantas).flatMap(g=>g.o.filter(o=>o[4]&&o[4].apl&&o[4].apl[0]==='poder'&&!(MAGIAS_DND.porNome[o[4].apl[1].toLowerCase()]||{}).swTipo).map(o=>o[1]))")
     ok('todo poder da lista existe no catálogo',r==[],r[:8])
-    poucas=J("(()=>{const f=fichas;return ESC.G.filter(g=>g.quantas&&!g.promessa&&g.o.length<3&&!/canalizar|interrupcao|esp_|_fer|estudioso|rancor|conjurador|astuto_forca|multiplo|precisao|totem/.test(g.id)).map(g=>[g.id,g.o.length])})()")
+    poucas=J("(()=>{const f=fichas;return ESC.G.filter(g=>g.quantas&&!g.promessa&&g.o.length<3&&!/canalizar|interrupcao|esp_|_fer|estudioso|rancor|conjurador|astuto_forca|multiplo|precisao|totem|_(vicio|tutela|esquadrao|montado|shien|vonil|sucateiro|medico|chef|geneticista)$/.test(g.id)).map(g=>[g.id,g.o.length])})()")
     ok('nenhuma lista ficou curta por engano',poucas==[],poucas)
 
     # ---------- o caso do print: Estrategista de Maestria ----------
@@ -157,6 +157,19 @@ with sync_playwright() as p:
     ok('toda linha da tabela acha as armas dela',all(q>=max(1,m) for _,q,m in r),[x for x in r if x[1]<max(1,x[2])])
     r=J("[...Object.keys(SW_ARMAS_DA_SUBCLASSE).filter(k=>!Object.keys(REGRAS_DND.SUB).some(c=>/^sw_/.test(c)&&REGRAS_DND.SUB[c][k])),...Object.keys(SW_ARMAS_DA_ESPECIE).filter(k=>!PHB_2014.RACAS[k])]")
     ok('toda subclasse e espécie da tabela existe',r==[],r)
+
+    # ---------- perícias e ferramentas fixas do arquétipo e da espécie (95-sw5e/090) ----------
+    r=J("[...Object.values(SW_FIXAS_DO_ARQUETIPO),...Object.values(SW_FIXAS_DA_ESPECIE)].flat().filter(x=>{const [t,k]=x.split(':');return t==='pericia'?!NOME_DA_PERICIA[k]:!Object.values(SW5E.EQUIP.ITENS).some(i=>i.n===k)})"); ok('toda perícia e ferramenta fixa existe no catálogo',r==[],r)
+    r=J("(()=>{const subs=Object.keys(REGRAS_DND.SUB).filter(c=>/^sw_/.test(c)).flatMap(c=>Object.keys(REGRAS_DND.SUB[c])).map(s=>swChaveDoArquetipo(s).replace(/_companion$/,''));return [...Object.keys(SW_FIXAS_DO_ARQUETIPO).filter(k=>!subs.includes(k)),...Object.keys(SW_FIXAS_DA_ESPECIE).filter(k=>!PHB_2014.RACAS[k])]})()"); ok('todo arquétipo e espécie da tabela existe',r==[],r)
+    ficha('sw_engenheiro',3,'sw5e_ec_biochem_engineering'); W(); r=J("[fichaAberta().skills,fichaAberta().ferr]"); ok('Engenharia Bioquímica: Medicina e dois kits',r==[{'medi':1},{'Kit de bioquímico':1,'Kit de envenenador':1}],r)
+    E("mudaFicha(f=>{f.classes[0].sk=''});desenhaFicha()"); W(); r=J("[fichaAberta().skills,fichaAberta().ferr]"); ok('  e saem ao trocar',r==[{},{}],r)
+    ficha('sw_consular',1,'','rodian'); W(); r=J("fichaAberta().skills"); ok('Rodian: Sobrevivência e Furtividade',r=={'sobr':1,'furt':1},r)
+    ficha('sw_erudito',3,'sw5e_physician_pursuit'); ok('Médico escolhe Medicina ou Natureza',tem('Perícia (Prática Médica)')==1)
+    r=J(r'''(()=>{const Q=/(ferramentas? d|\bkits?\b|implementos|instrumento|Acrobacia|Atletismo|Atuação|Adestrar|Enganação|Furtividade|Saber|Intimidação|Intuição|Investigação|Medicina|Natureza|Percepção|Persuasão|Prestidigitação|Pilotagem|Tecnologia|Sobrevivência|perícia|idioma)/,R=/profici[êe]ncia (em|com|na|n?uma)|aprende um idioma/i,faltam=[];
+      for(const c in REGRAS_DND.SUB)if(/^sw_/.test(c))for(const sk in REGRAS_DND.SUB[c])for(const x of REGRAS_DND.SUB[c][sk].f||[]){if(x[0]>20||!String(x[2]).split(/[.;]\s/).some(p=>R.test(p)&&Q.test(p)))continue;
+        const f={sis:'2014',mundo:'sw5e',especie:'x',classes:[{c,n:20,sk}],tl:[],esc:{},packs:['sw5e','sw5e_ec']};
+        if(!swProficienciasFixas(f).length&&!escGrupos(f).some(y=>y.g.o.some(z=>z[4]&&z[4].apl&&/pericia|ferramenta|idioma/.test(z[4].apl[0]))))faltam.push(sk)}
+      return faltam})()'''); ok('nenhum arquétipo promete perícia ou ferramenta sem dar',r==[],r)
 
     # ---------- fichas de D&D não veem nada disto ----------
     E("poeModo('dnd');exemplo()"); W(400)
