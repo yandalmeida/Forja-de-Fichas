@@ -83,3 +83,10 @@ Objetivo: itens mágicos que eram só texto ganham poderes que a ficha e a mesa 
 - Fica de fora: Faixas do Golpe Desarmado e a manopla da Armadura Demoníaca (o golpe desarmado não tem campo de bônus de item); Cinturão de Couro
   de Dragão (+CD do monge, sem campo); efeitos de situação (Machado da Fúria Sangrenta com metade dos PV, Cajado da Égide contra distância).
 - Amuleto de Engrenagens: o botão põe no token o efeito `pres:10` (o mesmo do Presságio, `pressagioDoToken`): o próximo ataque tira 10 no d20.
+
+## Frascos, bombas e venenos (28/12, conta 2, claude/dragao-e-warcraft)
+- `ITENS_EM_COMBATE` (mod/ficha/262), pela chave do catálogo: salvaguarda, ataque à distância (DES, sem proficiência), zona no chão ou efeito em você.
+  Quem ganha o botão "Usar" sem ter `dano`/`cd` no catálogo está em `ITENS_COM_BOTAO_DE_COMBATE` (40-ficha/262).
+- `act.italq` chama `usaItemEmCombate` antes de tudo; sem alvo, longe demais ou desistindo da mira, nada é gasto. Fora da mesa segue a rolagem simples.
+- `area.depois(alvos, area)` agora recebe a área posta (anéis da Bomba Explosiva). Efeito novo `vven`: vantagem em salvaguardas contra veneno.
+- Só texto: poções de aprendizado, velas, demais incensos, `a_veneno` e o alcance das bombas (o livro não diz). Teste `itens_de_arremesso.py`.

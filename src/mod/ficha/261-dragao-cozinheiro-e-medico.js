@@ -96,17 +96,10 @@ MANOBRAS_QUE_CURAM.forEach(([chave, nome, eco, metros, comInt, temporarios]) => 
       situacaoMarca(eu, 'cura' + chave);
       mostraRolagem({ label: nome, total, det });
       aplicaDanoDe(eu.id, alvo.id, total, temporarios ? 'temp' : '', nome, true);
-      if (chave === 'toxinas') tiraVeneno(alvo);
+      if (chave === 'toxinas' && condicoesDe(alvo).includes('envenenado')) restauraCondicao(alvo.id, 'envenenado', nome); // 167
     }
   };
 });
-function tiraVeneno(token) {
-  const { cond: condicoes = [] } = token.dados || {};
-  if (!condicoes.includes('envenenado')) return;
-  if (podeMexerNoToken(token)) salvaDadosDoToken(token, { cond: condicoes.filter(condicao => condicao !== 'envenenado') });
-  else avisaNaMesa('Remover Toxinas: ' + esc(nomeVisto(token)) + ' deixa de estar envenenado (quem controla o token tira).');
-}
-
 Object.assign(PASSOS_DOS_LIVROS, {
   dragaoataca: {
     eco: ({ escolha }) => escolha.split('|')[0],

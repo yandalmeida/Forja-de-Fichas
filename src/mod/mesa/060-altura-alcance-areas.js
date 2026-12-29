@@ -675,6 +675,7 @@ function efeitoMonta(token, conds, de, molde) {
     'dadosMg', // dano a mais de um golpe (40-ficha/235, 236 e 239)
     'critMeu', // margem de crítico de um golpe: Punho de Ferro (40-ficha/239)
     'vmg', // vantagem em salvaguardas contra magia
+    'vven', // e contra veneno: antitoxina (mod/ficha/262)
     'semcrit', // críticos contra ele viram acertos comuns
     'hxt', // tipo do dano de hx
     'sarma', // aa só com arma

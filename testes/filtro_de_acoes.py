@@ -228,6 +228,8 @@ with sync_playwright() as p:
         for indice, (item, acao) in enumerate((('poção', 'itusar'), ('ácido', 'italq'), ('veneno', 'italq'))):
             vira('guerreiro', 5, '', sis)
             bolsa()
+            # o frasco pede um alvo a até 6 m (mod/ficha/262)
+            E(P, "MAPA.alvos=new Set([...MAPA.toks.values()].filter(t=>t.id!=='tA').slice(0,1).map(t=>(Object.assign(t,{x:MAPA.toks.get('tA').x+70,y:MAPA.toks.get('tA').y}),t.id)));1")
             toca(acao, v=str(indice))
             ok('pela ficha, %s em %s' % (item, sis), gastou() == esperados[indice] and J(P, 'minhaFicha().itens[%d].q' % indice) == 8, (gastou(), J(P, 'minhaFicha().itens')))
             if item == 'ácido':

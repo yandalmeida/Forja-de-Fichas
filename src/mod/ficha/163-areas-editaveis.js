@@ -158,7 +158,7 @@ function miraParaMarcar(nome, area, segue) {
   const eu = SESSAO && tokenDaFichaAberta();
   if (!eu || !area || !$('#mapa')) return false;
   // area.escolhe(token, eu): a habilidade vale só para parte dos atingidos; a pessoa confere a lista antes de seguir
-  const depois = alvos => (area.escolhe ? perguntaQuemConta(nome, alvos, token => area.escolhe(token, eu), segue) : segue());
+  const depois = (alvos, posta) => (area.escolhe ? perguntaQuemConta(nome, alvos, token => area.escolhe(token, eu), segue) : segue(alvos, posta));
   return comecaArea({ ...area, nome, quem: eu.id, inst: true, depois }) !== false;
 }
 /* tipos de criatura que contam (Abjurar o Extraplanar, Encantar Feras e Plantas) */

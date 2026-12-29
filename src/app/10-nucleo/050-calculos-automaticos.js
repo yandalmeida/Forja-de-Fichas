@@ -597,7 +597,7 @@ function itemLinhaHTML(ficha, item, i) {
     (rq ? `<button class="chip ${item.sint ? 'on' : ''}" data-a="itsint" data-v="${i}">${item.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : '') +
     (doCatalogo.uso || (typeof pocaoComEfeito === 'function' && pocaoComEfeito(item.k))
       ? `<button class="btn sm" data-a="itusar" data-v="${i}">${doCatalogo.come ? 'Comer' : 'Beber'}</button>`
-      : doCatalogo.dano || doCatalogo.cd
+      : doCatalogo.dano || doCatalogo.cd || itemTemBotaoDeCombate(item) // 40-ficha/262
         ? `<button class="btn sm" data-a="italq" data-v="${i}">Usar</button>`
         : '') +
     (item.max

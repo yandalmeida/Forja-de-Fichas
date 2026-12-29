@@ -612,6 +612,7 @@ Object.assign(act, {
     });
   },
   italq(b) {
+    if (window.usaItemEmCombate(+b.dataset.v)) return; // na mesa: mod/ficha/262
     const f = fichaAberta(),
       i = +b.dataset.v,
       item = f.itens[i],

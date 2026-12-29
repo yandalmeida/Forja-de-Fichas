@@ -430,7 +430,7 @@ Object.assign(act, {
       mostraRolagem({ label: area.nome, total: '🌀', det: 'Área criada. ' + esc(zonaTexto(area.z)) });
       return;
     }
-    if (area.depois) return area.depois(alvos);
+    if (area.depois) return area.depois(alvos, area);
     if (area.sv) {
       await pedeSalvaguardaDaArea(area, alvos);
     } else

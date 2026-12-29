@@ -27,7 +27,7 @@ function gastoDoItem(ficha, indice) {
   const item = (ficha.itens || [])[+indice] || {};
   if (ficha.sis === '2014') return 'ac';
   if (/veneno/i.test(item.n)) return 'bo';
-  return (TALENTOS_E_ITENS.I[item.k] || {}).dano ? 'atk' : 'ac';
+  return FRASCOS_DO_LIVRO.includes(item.k) || (TALENTOS_E_ITENS.I[item.k] || {}).dano ? 'atk' : 'ac'; // 40-ficha/262
 }
 /* botões da ficha que não dizem o tempo na explicação */
 const TEMPO_DO_BOTAO = {
@@ -135,7 +135,7 @@ function itensDoTempo(ficha, tempo) {
     const doCatalogo = TALENTOS_E_ITENS.I[item.k] || {};
     const seBebe = doCatalogo.uso || pocaoComEfeito(item.k);
     const quantos = item.q === undefined || item.q === '' ? 1 : +item.q || 0;
-    if (quantos < 1 || !(seBebe || doCatalogo.dano || doCatalogo.cd)) return [];
+    if (quantos < 1 || !(seBebe || doCatalogo.dano || doCatalogo.cd || itemTemBotaoDeCombate(item))) return [];
     const acao = seBebe ? 'itusar' : 'italq';
     if (TEMPO_DO_BOTAO[acao](ficha, { dataset: { v: indice } }) !== tempo) return [];
     const detalhe = [quantos > 1 && '×' + quantos, doCatalogo.uso && 'cura ' + doCatalogo.uso].filter(Boolean).join(' · ');
@@ -328,6 +328,7 @@ function gastaPelaFicha(botao, usa) {
   if (!PAINEL_DESCONTA.has(acao)) return false;
   const token = tokenDaFichaAberta();
   if (!token || !economiaLigada(token)) return false;
+  if (acao === 'italq' && usaItemEmCombate(+botao.dataset.v)) return true; // paga por conta própria (mod/ficha/262)
   const ficha = minhaFicha();
   const tempo = tempoDoBotao(ficha, botao);
   if (!tempo) return false;
@@ -349,6 +350,7 @@ Object.assign(act, {
     const token = meuTokenNaCena();
     if (!ficha || !token || !act[faz]) return;
     idDaFichaAberta = ficha.id; // as ações da ficha usam a ficha aberta
+    if (faz === 'italq' && usaItemEmCombate(+botao.dataset.v)) return;
     if (PAINEL_DESCONTA.has(faz)) usaEDesconta(token, gastoDoBotao(ficha, faz, botao, tempo), () => act[faz](botao));
     else act[faz](botao);
   },
