@@ -11,7 +11,7 @@ function escGrupos(ficha) {
     if (v === '*' && grupo.v !== '*' && escolhas.G.some(h => h !== grupo && h.n === grupo.n && h.cls === grupo.cls && h.v === '14') && grupo.v === '24') return;
     // SW5e: escolha aberta por outra escolha, talento, arquétipo ou espécie (10-nucleo/026-sw5e-opcoes-dentro.js)
     if (grupo.quantas) {
-      const max = ehSw(ficha) ? grupo.quantas(ficha) : 0;
+      const max = ehSw(ficha) === !grupo.promessa ? grupo.quantas(ficha) : 0; // promessa: D&D (266)
       if (max > 0) out.push({ g: grupo, cl: null, n: nivelDaFicha(ficha), max });
       return;
     }
@@ -89,7 +89,7 @@ function escHTML(ficha, contas) {
   if (!opcoes.length) return '';
   ficha.esc = ficha.esc || {};
   return (
-    `<div class="card"><h3>${ehSw(ficha) ? 'Escolhas' : 'Escolhas de classe'}</h3>` +
+    `<div class="card"><h3>${ehSw(ficha) || opcoes.some(({ g }) => g.promessa) ? 'Escolhas' : 'Escolhas de classe'}</h3>` +
     opcoes
       .map(({ g: grupo, n, max }) => {
         const ch = (ficha.esc[grupo.id] || []).map(k => grupo.o.find(x => x[0] === k)).filter(Boolean);
@@ -173,10 +173,12 @@ function swAcertaProficiencia(ficha, nome, tem) {
   return true;
 }
 function aplicaEscolhas(ficha) {
-  if (!ehSw(ficha) || (soLeitura && ficha.id === ID_SO_LEITURA)) return;
+  if (ehCpr(ficha) || (soLeitura && ficha.id === ID_SO_LEITURA)) return;
   const antes = ficha.escAp || {};
-  if (!Object.keys(ficha.esc || {}).length && !Object.keys(antes).length) return;
+  const fixas = ehSw(ficha) ? [] : fixasDasPromessas(ficha); // subclasse, espécie e talento de D&D (266)
+  if (!fixas.length && !Object.keys(ficha.esc || {}).length && !Object.keys(antes).length) return;
   const agora = {};
+  fixas.forEach(id => (agora[id] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]));
   escOpcoes(ficha).forEach(([opcao, grupo]) => {
     const efeito = opcao[4];
     if (efeito && efeito.apl) agora[efeito.apl.join(':')] = [...efeito.apl, grupo];
@@ -186,14 +188,16 @@ function aplicaEscolhas(ficha) {
   for (const id in antes) {
     if (agora[id]) guardado[id] = antes[id];
     else {
-      if (antes[id]) APLICA_ESCOLHA[id.split(':')[0]].tira(ficha, id.slice(id.indexOf(':') + 1));
+      if (antes[id]) APLICA_ESCOLHA[id.split(':')[0]].tira(ficha, id.slice(id.indexOf(':') + 1), antes[id]);
       mudou = true;
     }
   }
   for (const id in agora)
     if (!(id in antes)) {
       // 0 = a ficha já tinha: não foi posto por aqui e não sai junto
-      guardado[id] = APLICA_ESCOLHA[agora[id][0]].poe(ficha, agora[id][1], agora[id][2]) ? 1 : 0;
+      // 2 = já era proficiente e ganhou a especialização (266)
+      const posto = APLICA_ESCOLHA[agora[id][0]].poe(ficha, agora[id][1], agora[id][2]);
+      guardado[id] = posto === 2 ? 2 : posto ? 1 : 0;
       mudou = true;
     }
   if (!mudou) return;

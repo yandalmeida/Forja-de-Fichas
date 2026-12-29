@@ -359,7 +359,7 @@ function idiomaFerramentaHTML(ficha) {
     `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${ficha.idi.length}/${idiomasLivres}</span></h3>` +
     `<p class="mute" style="font-size:14px;margin:4px 0 8px">` +
     (ficha.sis === '2014'
-      ? `Comum${daClasse.idi ? ', ' + daClasse.idi.join(', ') : ''} e ${idiomasLivres} do antecedente. Os idiomas próprios da raça você anota depois na ficha.`
+      ? `${fx.join(', ')}${idiomasLivres ? ', mais ' + idiomasLivres + ' à escolha (raça e antecedente)' : ''}.`
       : `Comum${daClasse.idi ? ' e ' + daClasse.idi.join(', ') : ''}, mais ${idiomasLivres} à escolha.`) +
     `</p>\n <div class="chips">` +
     fx.map(x => `<span class="chip lock">${esc(x)}</span>`).join('') +

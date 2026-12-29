@@ -254,6 +254,9 @@ function adicionaTalento(ficha, k, opcoes) {
     talento.sk = opcoes.sk.filter(x => !ficha.skills[x]);
     talento.sk.forEach(x => (ficha.skills[x] = 1));
   }
+  // "proficiência ou especialização, se já tiver": quem já era proficiente dobra
+  const jaTinha = /ou especialização, se já tiver/.test(doCatalogo.r || '') && (doCatalogo.skFix || []).find(x => !talento.sk.includes(x));
+  if (jaTinha) opcoes = { ...opcoes, ex: jaTinha };
   if (doCatalogo.exFix && !opcoes.ex) opcoes = { ...opcoes, ex: doCatalogo.exFix };
   if (opcoes.ex && ficha.skills[opcoes.ex] === 1) {
     ficha.skills[opcoes.ex] = 2;
