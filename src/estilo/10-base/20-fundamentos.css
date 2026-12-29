@@ -43,6 +43,10 @@ body.ro #v-ficha .btn:disabled,body.ro #v-ficha .ghost:disabled{display:none}bod
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
 textarea{min-height:120px;resize:vertical}
+/* campo de texto cresce com o que se escreve, sem rolagem dentro dele. Ficam de fora os de tamanho marcado (rows), os de só copiar e o de
+   importar. Navegador sem field-sizing: mod/nucleo/095-campos-que-crescem.js */
+textarea:not([rows],[readonly],#imp),#cov-t{field-sizing:content}
+#cov-t{min-height:190px}
 label{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bottom:4px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .mute{color:var(--mute)}

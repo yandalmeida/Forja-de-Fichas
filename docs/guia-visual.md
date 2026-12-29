@@ -36,6 +36,7 @@ O CSS de `src/estilo/` só usa estas medidas; `node testes/medidas.js` acusa o q
 - **Sombra:** `var(--sombra1)` em selo sobre o mapa, `var(--sombra2)` no que flutua (menu, aviso, botão) e `var(--sombra3)` em janela. São mais leves no tema claro.
 - Valor fora da escala só com motivo, escrito na regra: `/* medida: por quê */`.
 - Estilos escritos dentro do JavaScript ainda não são conferidos: ao mexer num, troque pelas mesmas medidas ou por uma classe.
+- **Texto longo:** `textarea` sem `rows` cresce com o texto (`field-sizing`; navegador antigo: `mod/nucleo/095`). Não ponha altura fixa.
 
 ## Como fazer uma mudança visual
 1. Capture a tela atual, no computador (1366 px) e no celular (390 px), nos sistemas afetados.
