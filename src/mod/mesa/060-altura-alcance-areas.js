@@ -522,6 +522,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemContraOAlvo(atacante, alvo, pt, conta);
   vantagemDosPatrulheiros(atacante, alvo, conta); // mod/ficha/241
   if (votoDeInimizadeContra(atacante, alvo)) conta.v.push('Voto de Inimizade'); // mod/mesa/239
+  if (naRajadaDaFera(atacante)) conta.v.push('Tocado pela Fera'); // mod/ficha/263
   if (emDuelo(atacante, alvo)) conta.v.push('Combate Singular'); // mod/ficha/240
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
   if (pontariaAgucada(atacante, alc)) conta.v.push('Pontaria Aguçada'); // 40-ficha/236

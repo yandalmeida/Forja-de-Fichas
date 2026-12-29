@@ -3,12 +3,14 @@
 /* ---- o dragão ----
    É um token da própria pessoa com ficha de criatura: o que ela pôs pelo cartão de montarias (♞ No mapa) ou recebeu do mestre.
    Se houver algum do tipo dragão, só ele vale; se não, qualquer criatura dela (dragão feito na Oficina com outro tipo). */
-function dragoesDoCavaleiro(eu, ficha) {
-  const minhas = [...MAPA.toks.values()].filter(token => {
+const criaturasDaPessoa = (eu, ficha) =>
+  [...MAPA.toks.values()].filter(token => {
     if (token.id === eu.id || semVida(token) || !infoDoToken(token).mon) return false;
     const daMinhaFicha = ((token.dados || {}).montDe || {}).f === ficha.id;
     return daMinhaFicha || (token.dono === usuarioLogado.id && podeMexerNoToken(token));
   });
+function dragoesDoCavaleiro(eu, ficha) {
+  const minhas = criaturasDaPessoa(eu, ficha);
   const dragoes = minhas.filter(token => /drag/i.test(infoDoToken(token).mon.tipoM || ''));
   return dragoes.length ? dragoes : minhas;
 }
@@ -19,15 +21,16 @@ function maiorAlcance(acao) {
   return Math.max(+alcance.n || 1.5, ...(alcance.r || alcance.arr || []));
 }
 /* os ataques que chegam no alvo marcado: [["token:posição", rótulo]] */
-function ataquesDoDragao({ eu, ficha }) {
+const ataquesDoDragao = ({ eu, ficha }) => ataquesDasCriaturas(eu, dragoesDoCavaleiro(eu, ficha));
+function ataquesDasCriaturas(eu, criaturas) {
   const [alvo] = marcadosSemMim(eu);
   if (!alvo) return [];
-  const dragoes = dragoesDoCavaleiro(eu, ficha).filter(token => token.id !== alvo.id);
-  return dragoes.flatMap(token => {
+  const outras = criaturas.filter(token => token.id !== alvo.id);
+  return outras.flatMap(token => {
     const { mon: monstro, nome } = infoDoToken(token);
     return (monstro.ac || []).flatMap((acao, i) => {
       const chega = temJogadaDeAtaque(acao) && metrosEntre(token, alvo) <= maiorAlcance(acao) + 0.1;
-      return chega ? [[token.id + ':' + i, (dragoes.length > 1 ? nome + ': ' : '') + acao.n]] : [];
+      return chega ? [[token.id + ':' + i, (outras.length > 1 ? nome + ': ' : '') + acao.n]] : [];
     });
   });
 }

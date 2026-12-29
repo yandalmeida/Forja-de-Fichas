@@ -82,10 +82,16 @@ function serveADose(situacao) {
 const FORMAS_PERFEITAS = {
   coracao: 'Coração Forjado: reação, + SAB na CA',
   manto: 'Manto do Pesadelo: até 3 marcados a 9 m',
-  viajante: 'Lâmina do Viajante: 1d8 de veneno e CON'
+  viajante: 'Lâmina do Viajante: 1d8 de veneno e CON',
+  fera: 'Tocado pela Fera: Rajada com 3 ataques e vantagem'
 };
 function assumeFormaPerfeita(situacao) {
   const { eu, ficha, contas, escolha } = situacao;
+  // é uma escolha só: a Rajada da fera fica ligada até a pessoa usar outra forma (rajadaEDaFera, 40-ficha/263)
+  mudaFicha(f => {
+    f.formaPerfeita = escolha;
+  });
+  if (escolha === 'fera') return avisaNaMesa('🐾 Tocado pela Fera: a sua Rajada de Golpes tem três ataques, com vantagem.');
   if (escolha === 'coracao') return pedeCondicoes([eu.id], [], 'Coração Forjado', { ...ateMeuProximoTurno(eu), ca: Math.max(1, contas.m.sab) });
   const alvos = marcadosNoAlcance(eu, 9);
   if (!alvos.length) return mostraAviso('Forma Perfeita: marque (🎯) os alvos a até 9 m.');

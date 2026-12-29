@@ -116,7 +116,8 @@ function ataquesPorAcao(ficha) {
   const classe = (ficha.classes || []).find(x => x.c === 'monge');
   if (classe) {
     bo.unshift({ n: 'Artes Marciais', q: 1 });
-    if (+classe.n >= 2) bo.unshift({ n: 'Rajada de Golpes', q: (!v14 && +classe.n >= 10 ? 3 : 2) + golpesDoFrenesi(ficha), res: ['foco', 'ki'] });
+    if (+classe.n >= 2)
+      bo.unshift({ n: 'Rajada de Golpes', q: (rajadaEDaFera(ficha) || (!v14 && +classe.n >= 10) ? 3 : 2) + golpesDoFrenesi(ficha), res: ['foco', 'ki'] });
   }
   if (+ficha.nAtk > 0) {
     quantos = Math.min(20, +ficha.nAtk);

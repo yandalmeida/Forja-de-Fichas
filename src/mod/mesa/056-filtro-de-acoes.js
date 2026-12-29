@@ -181,6 +181,7 @@ function pagaAtaqueBonus(bonus) {
   }
   ficha.res = { ...(ficha.res || {}), [recurso.id]: (+(ficha.res || {})[recurso.id] || 0) + 1 };
   salvaFicha(ficha);
+  if (bonus.n === 'Rajada de Golpes') comecaRajadaDaFera(ficha); // mod/ficha/263
   if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   return true;
 }

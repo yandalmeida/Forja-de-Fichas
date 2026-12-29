@@ -23,9 +23,11 @@ FONTES_DE_DANO_EXTRA.push(({ ficha }, add) => {
   if (!ficha.armaGhaal || !temGhaal(ficha)) return;
   const nivel = nivelNaClasse(ficha, 'artifice');
   const arma = (ficha.armas || []).find(({ nome }) => nome === ficha.armaGhaal) || {};
-  const bonus = (nivel >= 13 ? 3 : nivel >= 8 ? 2 : 1) - (+arma.bonus || 0);
+  // o que passou para a CA sai do bônus da arma, seja o dela ou o do ghaal'shaarat (mod/ficha/263)
+  const naCA = window.bonusNaGuarda ? window.bonusNaGuarda(ficha) : 0;
+  const bonus = Math.max(0, (nivel >= 13 ? 3 : nivel >= 8 ? 2 : 1) - (+arma.bonus || 0)) - naCA;
   const naArma = { w: W => ehGhaal(ficha, W.arma), sempre: true };
-  if (bonus > 0) add({ id: 'ghaal', n: "Ghaal'shaarat", e: String(bonus), hit: bonus, ...naArma, q: 'na arma escolhida' });
+  if (bonus) add({ id: 'ghaal', n: "Ghaal'shaarat", e: String(bonus), hit: bonus, ...naArma, q: 'na arma escolhida' });
   if (nivel >= 15 && ESSENCIAS_DO_GHAAL.includes(ficha.ghaalEssencia))
     add({ id: 'ghaalel', n: 'Arma Perfeita', e: '1d6', tp: ficha.ghaalEssencia, ...naArma, q: 'na arma escolhida · ' + ficha.ghaalEssencia });
 });
@@ -130,7 +132,7 @@ ACOES_DOS_LIVROS.push(
   {
     id: 'formaperf',
     n: 'Forma Perfeita',
-    dica: 'Coração Forjado, Manto do Pesadelo ou Lâmina do Viajante',
+    dica: 'Coração Forjado, Manto do Pesadelo, Lâmina do Viajante ou Tocado pela Fera',
     quando: oficial('monge', 'exe_armaviva', 17)
   },
   {

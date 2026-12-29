@@ -88,7 +88,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **Unearthed Arcana** ✅ (como o de cima).
 
-**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a zona da Munição Mágica, o ataque do familiar do Grimório, a exaustão da Recuperação Arcana, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível.
+**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a zona da Munição Mágica, a exaustão da Recuperação Arcana, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível.
 
 **Arcana Unleashed** ✅ (como o de cima).
 
@@ -98,7 +98,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **D&D Beyond Drops** ✅ (como o de cima).
 
-**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. O Cruzado (poço de retardo) e o resto da Lâmina Wuju (Ritmo, Golpe Alfa, Meditar, Cancelar, Estilo) estão em `40-ficha/251` e `mod/ficha/251`. À mão: Penitência Suprema, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, as invocações da Bruxa-Rainha, consertar e recarregar armas, Espírito Vingativo; sono e luz nas bombas do pirata.
+**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. O Cruzado (poço de retardo) e o resto da Lâmina Wuju (Ritmo, Golpe Alfa, Meditar, Cancelar, Estilo) estão em `40-ficha/251` e `mod/ficha/251`. À mão: Penitência Suprema, as invocações da Bruxa-Rainha, consertar e recarregar armas, Espírito Vingativo; sono e luz nas bombas do pirata.
 
 **Tal'Dorei Renascida (homebrew)** ✅ (como o de cima).
 
@@ -150,3 +150,4 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 - `258` (app e mod): Infusão de Luz, Poder sem Limites, Expulsão Dracônica, Intensidade Inigualável, Transmutação Fortalecida, Constituição Sombria, Monge Cambaleante, Palavras Ecoadas, Avatar da Velocidade, imunidade do Tiro Astuto.
 - Limites: a conta da Suspensão Arcana só é solta por quem a fez (um aliado soltando fica com o mestre). A Infusão de Luz é automática quando o paladino aplica o dano; se o mestre aplicar, há o botão com o número.
 - Sem regra bastante no texto para automatizar: Penitência Suprema (alcance do teletransporte e quantos raios) e Espírito Vingativo.
+- Familiar que ataca no lugar de um ataque seu (Grimório da Necromancia, Pacto da Corrente e Pacto da Legião), Rajada do Tocado pela Fera (3 ataques com vantagem) e bônus da Arma Perfeita na CA: `40-ficha/263` e `mod/ficha/263`, teste `familiar_e_guarda.py`. A Rajada em curso fica em `eco.rjf`.
