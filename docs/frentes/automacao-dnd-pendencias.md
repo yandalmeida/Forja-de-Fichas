@@ -88,7 +88,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **Unearthed Arcana** ✅ (como o de cima).
 
-**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a exaustão da Recuperação Arcana, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível.
+**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: Caminho Infalível (magia sem efeito de combate).
 
 **Arcana Unleashed** ✅ (como o de cima).
 
@@ -154,3 +154,5 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 - Cura ou ajuda no aliado marcado que está longe (ou com um inimigo marcado) avisa e não gasta; antes caía em quem usou. Tabela `ALCANCE_DA_AJUDA` (`mod/ficha/264`), conferida pelo motor dos botões (208): **botão novo com `aliadoOuEu` entra nela**. Teste `ajuda_ao_alcance.py`.
 - Perícias e atributos por efeito: `vpe`/`dpe` (perícias com vantagem/desvantagem) e `tp`, `tps`, `tn`, `tk`, `tkn` aceitam vários atributos ('for des'). Valem na ficha, na disputa, no Esconder, na Percepção passiva e na rolagem do monstro; vantagem ou desvantagem em DES pesa na iniciativa. Não escreva "vantagem em Furtividade" em `nt`: use a chave.
 - `zona.skm`: penalidade numa perícia para quem está dentro da área (Escurecer, da Munição Mágica). Teste `pericias_por_efeito.py`.
+- Treino com armas e armaduras: as tabelas que faltavam (19 subclasses, 6 espécies, 3 talentos de 2014, Caçador de Sangue) estão em `40-ficha/264`; `testes/treino_das_fontes.py` passa um pente-fino e falha se uma subclasse nova prometer treino no texto sem dar na ficha. Classe sem dados de treino (`treino.auto` falso) não perde a proficiência nas armas. Falta o mesmo no SW5e: `swProficiente` (95-sw5e/030) olha só a classe, não a subclasse nem a espécie.
+- Auras de criatura invocada: `poeAuraNaCriatura` (`mod/ficha/265`), com `zona.vivo` (some com a criatura). Usada no companheiro Esquelético e no enxame daninho. `aoRecuperarEspacos` é o gancho da Recuperação Arcana. Teste `auras_das_criaturas.py`.

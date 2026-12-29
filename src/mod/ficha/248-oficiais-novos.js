@@ -98,13 +98,14 @@ function modificaReanimado(ficha, contas, monstro) {
 /* Úmido revida sozinho: é um efeito no token */
 function depoisDeReanimar(eu, ficha, contas) {
   const companheiro = criaturaMinha('reanDe');
+  if (companheiro) auraDoEsqueletico(companheiro, contas); // 265
   if (companheiro && modificacoesDoReanimado(ficha).includes('umido'))
     pedeCondicoes([companheiro.id], [], 'Úmido', { ...ATE_O_DESCANSO(eu), ret: String(Math.max(1, contas.m.int)), rtp: 'ácido' });
 }
 
 /* ---- enxame do Círculo das Pragas ---- */
 const ENXAMES_DANINHOS = ['srd_swarm_of_bats', 'srd_swarm_of_piranhas', 'srd_swarm_of_rats'];
-function chamaEnxameDaninho({ ficha, contas, escolha }) {
+async function chamaEnxameDaninho({ ficha, contas, escolha }) {
   const nivel = nivelNaClasse(ficha, 'druida');
   const enxame = clone(SRDMON.find(({ id }) => id === escolha));
   enxame.tr.push({ n: 'Companheiro Daninho', t: 'A área a até 1,5 m dele é terreno difícil para os seus inimigos.' });
@@ -112,7 +113,9 @@ function chamaEnxameDaninho({ ficha, contas, escolha }) {
     enxame.pv += 3 * nivel;
     enxame.ca += Math.max(0, contas.m.sab);
   }
-  criaturaNoMapa(ficha, enxame, 'enxDe', '#5b5b3a');
+  await criaturaNoMapa(ficha, enxame, 'enxDe', '#5b5b3a');
+  const token = criaturaMinha('enxDe');
+  if (token) poeAuraNaCriatura(token, 1.5, 'Companheiro Daninho', { dif: 1 }); // 265
 }
 
 /* ---- escolhas ---- */

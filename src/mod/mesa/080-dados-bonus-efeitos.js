@@ -296,10 +296,12 @@ const vezDaZona = () => {
   const I = objetoDaIniciativa();
   return I && I.dados && I.dados.on ? (I.dados.cid || 'x') + '|' + I.dados.vez + '|' + (I.dados.r || 1) : '';
 };
+/* zona.vivo: a aura some com a criatura de quem ela sai (mod/ficha/265) */
+const auraSemDono = zona => !!zona.vivo && !(MAPA.toks.has(zona.src) && estaDePe(MAPA.toks.get(zona.src)));
 function zonaPode(objeto, token) {
   const k = vezDaZona(),
     z = objeto.dados.z;
-  if (!k) return false;
+  if (!k || auraSemDono(z)) return false;
   if ((z.em && token.id === z.src) || z.poupa === token.id) return false; // poupa: imune à própria área (Esfera de Obliteração)
   const s = z.src && MAPA.toks.get(z.src);
   if (z.op && s && !opostos(s, token)) return false;
@@ -422,6 +424,10 @@ async function zonaTurno(ent, q, volta) {
   for (const o of zonas()) {
     const z = o.dados.z,
       G = geometriaDaArea(o.dados);
+    if (auraSemDono(z)) {
+      fim.push(o);
+      continue;
+    }
     for (const t of T) if (zonaAlcanca(G, t)) await zonaGatilho(o, q, t);
     if (z.rest != null && ((z.q === q && ids.has(z.anc)) || (volta && q === 'ini' && !entradaDoToken(MAPA.toks.get(z.anc))))) {
       const r = z.rest - 1,
@@ -528,7 +534,7 @@ function terrenoDificilExtra(token, x0, y0, x1, y1) {
     SESSAO && regraLigada('zon')
       ? zonas().filter(o => {
           const z = o.dados.z;
-          if (!z.dif || andarDoObjeto(o) !== andarDe(token) || (z.em && z.src === token.id)) return false;
+          if (!z.dif || auraSemDono(z) || andarDoObjeto(o) !== andarDe(token) || (z.em && z.src === token.id)) return false;
           const s = z.src && MAPA.toks.get(z.src);
           return !(z.op && s && !opostos(s, token));
         })

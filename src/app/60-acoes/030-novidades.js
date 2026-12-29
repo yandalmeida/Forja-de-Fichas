@@ -183,6 +183,7 @@ async function tokenApagar(ids) {
     avisaNaMesa('Não foi possível remover: ' + resposta.error.message);
     return;
   }
+  if (window.apagaAurasDe) window.apagaAurasDe(lista.map(t => t.id)); // mod/ficha/265
   lista.forEach(t => {
     MAPA.toks.delete(t.id);
     if (MAPA.sel === t.id) MAPA.sel = null;

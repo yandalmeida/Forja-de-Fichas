@@ -25,13 +25,6 @@ function ganhaTemporarios(valor, de) {
   return texto;
 }
 
-/* a exaustão do token cai 1 nível; quem não é meu recebe o aviso */
-function aliviaExaustao(token) {
-  if (!condicoesDe(token).includes('exausto')) return;
-  if (!podeMexerNoToken(token)) return avisaNaMesa('✨ ' + esc(nomeVisto(token)) + ' perde 1 nível de exaustão: ajuste no token.');
-  const nivel = Math.max(1, +(token.dados || {}).exa || 1);
-  salvaDadosDoToken(token, nivel > 1 ? { exa: nivel - 1 } : { exa: undefined, cond: condicoesDe(token).filter(c => c !== 'exausto') });
-}
 const porUmaHoraDaMarca = eu => ({ src: eu.id, n: 600, q: 'ini', anc: 'src' });
 const outrosAliados = (eu, quantos) =>
   aliadosDoBotao(eu, 9)
@@ -106,7 +99,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
       const quem = [...new Set([eu, ...aliadosDoBotao(eu, 9)])];
       quem.forEach(token => {
         aplicaDanoDe(eu.id, token.id, valor, 'temp', 'Hospitalidade Inspirada', true);
-        aliviaExaustao(token);
+        if (condicoesDe(token).includes('exausto')) restauraCondicao(token.id, 'exausto', 'Hospitalidade Inspirada'); // 167
       });
       avisaNaMesa('🍞 Hospitalidade Inspirada: ' + valor + ' PV temporários e 1 nível de exaustão a menos para ' + esc(nomesDosTokens(quem)) + '.');
     }

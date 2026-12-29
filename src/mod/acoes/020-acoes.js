@@ -431,6 +431,7 @@ Object.assign(act, {
       g.res = g.res || {};
       g.res[recurso.id] = (+g.res[recurso.id] || 0) + 1;
     });
+    window.aoRecuperarEspacos(ficha, recurso); // mod/ficha/265
     mostraRolagem({
       label: '✨ ' + recurso.n,
       total: '+' + lista.reduce((a, [, q]) => a + q, 0),
