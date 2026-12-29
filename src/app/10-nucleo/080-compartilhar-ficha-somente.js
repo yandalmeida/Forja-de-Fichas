@@ -377,6 +377,9 @@ function treinoDe(ficha) {
   (ficha.tl || []).forEach(t => {
     if (TREINO_DE_ARMADURA[t.k]) dar(TREINO_DE_ARMADURA[t.k], (TALENTOS_E_ITENS.T[t.k] || { n: t.k }).n);
   });
+  // armas à escolha de subclasse, espécie e talento (40-ficha/266)
+  const escolhidas = ehSw(ficha) ? [] : Object.keys(ficha.escAp || {}).filter(id => id.startsWith('arma:'));
+  if (escolhidas.length) dar([escolhidas.map(id => id.slice(5)).join(','), ''], 'Suas escolhas');
   const X = ficha.treinoX || {};
   const xw = [X.s && 's', X.m && 'm', ...(X.armas || [])].filter(Boolean).join(','),
     xa = [X.l && 'l', X.md && 'm', X.p && 'p', X.e && 'e'].filter(Boolean).join(',');
@@ -395,6 +398,10 @@ function armaBase(nome) {
       .sort((a, b) => b.length - a.length)[0] || null
   );
 }
+const ARMAS_SIMPLES = PROFS.SIMPLES || [
+  ...['Adaga', 'Azagaia', 'Bordão', 'Clava', 'Clava grande', 'Foice curta', 'Lança', 'Maça', 'Machadinha', 'Martelo leve'],
+  ...['Dardo', 'Besta leve', 'Arco curto', 'Funda']
+];
 function profArma(ficha, contas, w) {
   if (w.profMan !== undefined && w.profMan !== '') return !!w.profMan;
   // a arma do SW5e guarda a proficiência de quando entrou na ficha; a subclasse pode ter vindo depois
@@ -405,24 +412,7 @@ function profArma(ficha, contas, w) {
     base = armaBase(w);
   if (!base || treino.auto === false) return true; // sem os dados da classe, ninguém perde a proficiência
   if (treino.armas.has(base) || treino.armas.has(w.profComo)) return true; // profComo: a Lâmina Solar aceita quem usa espada curta
-  const simples = PROFS.SIMPLES
-    ? PROFS.SIMPLES.includes(base)
-    : [
-        'Adaga',
-        'Azagaia',
-        'Bordão',
-        'Clava',
-        'Clava grande',
-        'Foice curta',
-        'Lança',
-        'Maça',
-        'Machadinha',
-        'Martelo leve',
-        'Dardo',
-        'Besta leve',
-        'Arco curto',
-        'Funda'
-      ].includes(base);
+  const simples = ARMAS_SIMPLES.includes(base);
   if (simples) return treino.s;
   if (treino.m) return true;
   if (treino.fl && (ARMAS_LEVES.includes(base) || ARMAS_DE_ACUIDADE.includes(base))) return true;

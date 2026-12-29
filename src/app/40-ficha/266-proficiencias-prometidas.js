@@ -15,6 +15,15 @@ const QUALQUER_PERICIA = ['pericia:*'];
 const QUALQUER_IDIOMA = ['idioma:*'];
 const QUALQUER_FERRAMENTA = daFerramenta('Artesão', 'Instrumentos', 'Jogos', 'Kits', 'Outras', 'Veículos');
 const DE_ARTESAO = daFerramenta('Artesão');
+/* armas à escolha: 'arma:*' é qualquer uma; 'arma:marcial', só as marciais. O treino sai de ficha.escAp (treinoDe, 10-nucleo/080) */
+const daArma = (...nomes) => nomes.map(nome => 'arma:' + nome);
+const QUALQUER_ARMA = daArma('*');
+const ARMAS_DE_UMA_MAO = daArma(
+  ...['Adaga', 'Azagaia', 'Bordão', 'Clava', 'Foice curta', 'Lança', 'Maça', 'Machadinha', 'Martelo leve'],
+  ...MARCIAIS_DE_UMA_MAO.split(',')
+);
+const ARMA_OU_FERRAMENTA = [...QUALQUER_ARMA, ...QUALQUER_FERRAMENTA];
+const TRANSE_DE_2024 = { escolhas: [[2, ARMA_OU_FERRAMENTA]], troca: 1 };
 
 /* a chave vale para a de 2014 também: "na14_vida" é procurada como "na_vida" */
 const PROFICIENCIAS_DA_SUBCLASSE = {
@@ -110,7 +119,8 @@ const PROFICIENCIAS_DA_SUBCLASSE = {
   na_face: { fixo: daPericia('inti') },
   na_mimetizador: { fixo: daPericia('enga', 'intu') },
   /* mago */
-  tce_cantante: { fixo: daPericia('atua') },
+  tce_cantante: { fixo: daPericia('atua'), escolhas: [[1, ARMAS_DE_UMA_MAO]] },
+  na_espada: { escolhas: [[1, daArma('marcial')]] },
   fr24_cantante24: { escolhas: [[1, daPericia('acro', 'atle', 'atua', 'pers')]] },
   au24_encantador24: { escolhas: [[1, daPericia('enga', 'inti', 'pers')]] },
   na_arquearia: { fixo: daPericia('perc') },
@@ -169,7 +179,16 @@ const FERRAMENTA_ANA = { escolhas: [[1, daFerramenta('ferreiro', 'cervejeiro', '
 const PROFICIENCIAS_DA_ESPECIE = {
   2024: {
     forjado24: { escolhas: [[1, QUALQUER_FERRAMENTA]] },
-    githyanki: { escolhas: [[1, QUALQUER_PERICIA]], troca: 1 },
+    eladrin: TRANSE_DE_2024,
+    elfo_marinho: TRANSE_DE_2024,
+    shadar_kai: TRANSE_DE_2024,
+    githyanki: {
+      escolhas: [
+        [1, QUALQUER_PERICIA],
+        [1, ARMA_OU_FERRAMENTA]
+      ],
+      troca: 1
+    },
     kalashtar24: { escolhas: [[1, QUALQUER_PERICIA]], troca: 1 },
     mecagnomo: { escolhas: [[2, QUALQUER_FERRAMENTA]] }
   },
@@ -185,7 +204,13 @@ const PROFICIENCIAS_DA_ESPECIE = {
   /* iguais nas duas edições */
   ambas: {
     autognomo: { escolhas: [[2, QUALQUER_FERRAMENTA]] },
-    elfo_astral: { escolhas: [[1, QUALQUER_PERICIA]], troca: 1 },
+    elfo_astral: {
+      escolhas: [
+        [1, QUALQUER_PERICIA],
+        [1, ARMA_OU_FERRAMENTA]
+      ],
+      troca: 1
+    },
     merfolk_ula: { fixo: daFerramenta('navegador') },
     naga: { fixo: daFerramenta('venenos') },
     satiro: { escolhas: [[1, daFerramenta('Instrumentos')]] },
@@ -200,6 +225,7 @@ const PROFICIENCIAS_DO_TALENTO = {
   fr_dragao: { fixo: ['idioma:Dracônico'] },
   linguista14: { escolhas: [[3, QUALQUER_IDIOMA]] },
   md_percepcao: { fixo: emDobro('perc') },
+  mestrearmas14: { escolhas: [[4, QUALQUER_ARMA]] },
   mente: { escolhas: [[1, emDobro('arca', 'hist', 'inve', 'natu', 'reli')]] },
   musico: { escolhas: [[3, daFerramenta('Instrumentos')]] },
   observador: { escolhas: [[1, emDobro('intu', 'inve', 'perc')]] },
@@ -250,14 +276,15 @@ const fixasDasPromessas = ficha => promessasDaFicha(ficha).flatMap(([, { fixo = 
 /* ---- as escolhas, como grupos de window.ESC ---- */
 function opcaoDaPromessa(item) {
   const [tipo, chave] = [item.slice(0, item.indexOf(':')), item.slice(item.indexOf(':') + 1)];
-  const nome = tipo === 'ferramenta' ? (PROFS.FN[chave] || [0, chave])[1] : tipo === 'idioma' ? chave : NOME_DA_PERICIA[chave];
+  const nome = tipo === 'ferramenta' ? (PROFS.FN[chave] || [0, chave])[1] : tipo === 'idioma' || tipo === 'arma' ? chave : NOME_DA_PERICIA[chave];
   const texto = {
     pericia: 'Perícia: proficiência.',
     dobra: 'Perícia: proficiência ou, se já tiver, especialização.',
     mestria: 'Perícia: proficiência e especialização.',
     especializa: 'Especialização: dobra a proficiência.',
     ferramenta: 'Ferramenta: proficiência.',
-    idioma: 'Idioma.'
+    idioma: 'Idioma.',
+    arma: 'Arma: proficiência.'
   }[tipo];
   const impede = tipo === 'especializa' ? { impede: ficha => ((ficha.skills || {})[chave] ? '' : 'precisa ser proficiente') } : {};
   return [item, nome, 1, texto, { apl: [tipo, chave], ...impede }];
@@ -267,13 +294,15 @@ function abreListaDaPromessa(lista) {
     const chave = item.slice(item.indexOf(':') + 1);
     if (item === 'pericia:*') return daPericia(...PERICIAS.map(([k]) => k));
     if (item === 'idioma:*') return [...IDIOMAS_DND.comuns, ...IDIOMAS_DND.raros].filter(n => n !== 'Comum').map(n => 'idioma:' + n);
+    if (item === 'arma:*') return daArma(...Object.keys(PROFS.MAEST));
+    if (item === 'arma:marcial') return daArma(...Object.keys(PROFS.MAEST).filter(nome => !ARMAS_SIMPLES.includes(nome)));
     if (item.startsWith('ferramenta:') && !PROFS.FN[chave]) return daFerramenta(...ferramentasDoGrupo(chave).map(([k]) => k));
     return [item];
   });
   return [...new Set(itens)].map(opcaoDaPromessa);
 }
 function nomeDoTipo(lista) {
-  const tipos = new Set(lista.map(item => (/^(ferramenta|idioma)/.exec(item) || ['perícia'])[0]));
+  const tipos = new Set(lista.map(item => (/^(ferramenta|idioma|arma)/.exec(item) || ['perícia'])[0]));
   return [...tipos].join(' ou ');
 }
 function registraGruposDasPromessas(prefixo, tabela, nomeDaFonte) {

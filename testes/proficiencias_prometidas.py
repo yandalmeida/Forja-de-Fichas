@@ -125,6 +125,31 @@ with sync_playwright() as p:
     r = J("(()=>{const f={attr:{for:10,des:10,con:10,int:10,sab:10,car:10},skills:{medi:1},saves:{},tl:[],pv:{atual:1},sis:'2024',classes:[{c:'mago',n:4,sk:''}],packs:[]};arrumaFicha(f);adicionaTalento(f,'uat_medico',{a:'sab'});const x=f.skills.medi;tiraTalento(f,0);return [x,f.skills.medi]})()")
     ok('Médico: "ou especialização, se já tiver"', r == [2, 1], r)
 
+    # ---- armas à escolha
+    treinado = lambda arma: J("profArma(fichaAberta(),calcula(fichaAberta()),{nome:'%s'})" % arma)
+    r = J("ESC.G.filter(g=>g.promessa).flatMap(g=>g.o).filter(o=>o[4].apl[0]==='arma'&&!PROFS.MAEST[o[4].apl[1]]).map(o=>o[1])")
+    ok('toda arma à escolha existe', r == [], r)
+    abre('mago', 1, '', '2024', 'shadar_kai')
+    r = [grupos(), treinado('Rapieira')]
+    escolhe('pm_esp2024_shadar_kai', 'arma:Rapieira')
+    escolhe('pm_esp2024_shadar_kai', 'ferramenta:ferreiro')
+    ok('Transe de 2024: duas armas ou ferramentas', r[0][0][2] == 2 and r[1] is False and treinado('Rapieira') is True and F('ferr') == {'ferreiro': 1}, r)
+    muda("f.especie='humano'")
+    ok('  sem a espécie, o treino sai', treinado('Rapieira') is False and F('ferr') == {}, F('escAp'))
+    abre('mago', 1, '', '2014', 'shadar_kai')
+    ok('  em 2014 o Transe não dá', grupos() == [], grupos())
+    for especie in ('githyanki', 'elfo_astral'):
+        abre('mago', 1, '', '2024', especie)
+        ok(especie + ': uma perícia e uma arma ou ferramenta', [x[2] for x in grupos()] == [1, 1], grupos())
+    abre('mago', 2, 'tce14_cantante', '2014')
+    escolhe('pm_sub_tce_cantante', 'arma:Rapieira')
+    ok('Lâmina Cantante de 2014: uma arma de uma mão', treinado('Rapieira') is True and treinado('Espada longa') is False)
+    abre('feiticeiro', 3, 'na_espada')
+    r = J("escGrupos(fichaAberta()).find(x=>x.g.id==='pm_sub_na_espada').g.o.map(o=>o[1])")
+    ok('Feitiçaria da Espada: uma arma marcial', 'Espada longa' in r and 'Adaga' not in r, r)
+    abre('mago', 4, '', '2014', tl=[{'k': 'mestrearmas14', 'n': 'Mestre de Armas'}])
+    ok('Mestre de Armas de 2014: quatro armas', [x[2] for x in grupos()] == [4], grupos())
+
     # ---- idiomas no assistente de 2014
     idiomas = lambda e: J("(()=>{const f={...novoRascunho(),sis:'2014',especie:'%s',classe:'mago',bg:'acolito'};return [idiomaFixos(f),idiomaQ(f)]})()" % e)
     ok('elfo alto: Élfico, e mais um além dos dois do Acólito', idiomas('elfo_alto') == [['Comum', 'Élfico'], 3], idiomas('elfo_alto'))

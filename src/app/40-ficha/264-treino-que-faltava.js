@@ -1,6 +1,6 @@
 /* ================= TREINO COM ARMAS E ARMADURAS QUE SÓ ESTAVA NO TEXTO =================
    Subclasses, espécies, talentos de 2014 e classes de fãs que dão treino (treinoDe, 10-nucleo/080): [armas, armaduras], com as letras de TREINO.
-   Quem dá armas "à escolha" (Mestre de Armas de 2014, Lâmina Cantante de 2014, Feitiçaria da Espada) fica com o "+ Arma específica" do cartão. */
+   Quem dá armas "à escolha" (Mestre de Armas de 2014, Lâmina Cantante de 2014, Feitiçaria da Espada, Transe) está em 266. */
 /* marciais corpo a corpo que não são pesadas nem de duas mãos */
 const MARCIAIS_DE_UMA_MAO =
   'Chicote,Cimitarra,Espada curta,Espada longa,Maça estrela,Machado de batalha,Mangual,Martelo de guerra,Picareta de guerra,Rapieira,Tridente';
