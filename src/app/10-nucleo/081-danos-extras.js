@@ -290,7 +290,7 @@ function bonusDeAtaqueDeDados({ ficha, tem, res }, add) {
   if (tem('Bênção') && !SESSAO)
     add({ id: 'bencao', n: 'Bênção', e: '', hitD: '1d4', mag: true, conc: 'Bênção', q: 'enquanto a magia durar · +1d4 nos ataques (e salvaguardas)' });
   const superioridade = res('sup');
-  if (superioridade && superioridade.roll && /^(phb14_)?mestre$/.test(subclasseDe(ficha, 'guerreiro')))
+  if (superioridade && superioridade.roll && (/^(phb14_)?mestre$/.test(subclasseDe(ficha, 'guerreiro')) || manobrasConhecidas(ficha).includes('precisao')))
     add({
       id: 'preciso',
       n: 'Ataque Preciso',

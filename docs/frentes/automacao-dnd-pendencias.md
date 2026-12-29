@@ -160,3 +160,4 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 - Totêmico de 2014: uma pergunta só (`totem14`), com os cinco animais nos três níveis; `esc.totem` das fichas antigas é juntado por `juntaTotens` (40-ficha/192).
 - Armas à escolha (Transe de 2024, Githyanki, Elfo Astral, Lâmina Cantante e Mestre de Armas de 2014, Feitiçaria da Espada): lista `arma:` em 40-ficha/266; o treino sai de `escAp` (treinoDe).
 - O mesmo no SW5e: o que é fixo está em `95-sw5e/090`, o que é à escolha em `gruposDeDentroSw` (10-nucleo/026). Pente-fino em `testes/sw5e_escolhas.py`.
+- Manobras fora do Mestre de Batalha (talento Adepto Marcial de 2014, que estava com o texto do Mestre de Armas, e estilo Técnica Superior): 40-ficha/267.

@@ -73,7 +73,7 @@ function recursosDasEscolhas(ficha, contas) {
     .filter(r => r.max !== -1);
 }
 function dicaDaEscolha(g, ficha, contas) {
-  if (g.id === 'manobras') {
+  if (GRUPOS_DE_MANOBRAS.includes(g.id)) {
     const d = (recursosDaFicha(ficha, contas).find(r => r.id === 'sup') || {}).info || '';
     return `Dado de superioridade ${d || 'd8'} · CD ${8 + contas.pb + Math.max(contas.m.for, contas.m.des)}. ` + g.dica;
   }

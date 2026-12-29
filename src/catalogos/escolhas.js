@@ -44,7 +44,7 @@ const EST=[['arquearia','Arquearia',1,'+2 nos ataques à distância.',{atkDist:2
  ['cegas','Luta às Cegas',1,'Percepção às cegas de 3 m.',{sent:'Percepção às cegas 3 m'},'tce'],['intercep','Interceptação',1,'Reação: reduz em 1d10 + PB o dano de um aliado a 1,5 m.',null,'tce'],
  ['arremessoE','Combate com Arremesso',1,'Saca armas de arremesso no ataque e +2 no dano delas.',N('Arremesso: +2 no dano de armas de arremesso'),'tce'],
  ['desarmado','Combate Desarmado',1,'Golpes desarmados 1d6 (1d8 com as mãos livres); 1d4 em quem você agarra.',N('Combate Desarmado: golpe 1d6 / 1d8'),'tce'],
- ['tecnica','Técnica Superior',1,'Uma manobra e um dado de superioridade d6 por descanso curto.',{rs:{n:'Técnica Superior (d6)',max:1,rest:'curto',roll:'1d6'}},'tce'],
+ ['tecnica','Técnica Superior',1,'Uma manobra e um dado de superioridade d6, que volta no descanso curto ou longo.',null,'tce'],
  ['abencoado','Guerreiro Abençoado',1,'Dois truques de clérigo (usa CAR).',null,'tce'],['druidico','Guerreiro Druídico',1,'Dois truques de druida (usa SAB).',null,'tce']];
 const estDe=ks=>EST.filter(o=>ks.includes(o[0]));
 const G=[

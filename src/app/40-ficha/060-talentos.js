@@ -10,8 +10,10 @@ const CATEGORIA_DE_TALENTO = {
   pacto: 'Pacto Planar'
 };
 const recursosDaFicha = (f, c) => pocoDoSadhaka(f, recursoEdita(f, c, recursosSemEdicao(f, c))); // pocoDoSadhaka: 40-ficha/239
-const recursosSemEdicao = (ficha, contas) =>
-  REGRAS_DND.recursos(ficha, contas).concat(
+const recursosSemEdicao = (ficha, contas) => {
+  const daClasse = REGRAS_DND.recursos(ficha, contas);
+  return daClasse.concat(
+    recursoDasManobrasDeFora(ficha, daClasse), // 40-ficha/267
     recursosDasEscolhas(ficha, contas),
     swRecursosDeCombate(ficha, contas), // superioridade, foco, fúria e contadores do SW5e (10-nucleo/026 e 029)
     (ficha.tfs || []).filter(x => +x.usos > 0).map(x => ({ id: 'tf_' + x.id, n: x.n + ' (transformação)', max: +x.usos, rest: x.rest || 'longo' })),
@@ -38,6 +40,7 @@ const recursosSemEdicao = (ficha, contas) =>
       })
       .flat()
   );
+};
 const talentoMagia = (f, d) =>
   ((d.mag || {})[1] || []).filter(m => MAGIAS_DND.porNome[m.toLowerCase()] && !f.magias.some(x => String(x.nome).toLowerCase() === m.toLowerCase()));
 /* talento criado na Oficina com lista de magias; os dos livros estão em MAGIAS_DO_TALENTO (40-ficha/161) */

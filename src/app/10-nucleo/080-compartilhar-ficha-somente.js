@@ -633,7 +633,7 @@ function situacaoOpcoes(ficha, w, src, alvos, van) {
       oportunidade.cdx = 8 + contas.pb + contas.m.sab;
     }
     if (dano.id === 'manobra') {
-      const mk = (ficha.esc || {}).manobras || [];
+      const mk = manobrasConhecidas(ficha); // 40-ficha/267
       oportunidade.mn = MANOBRAS_COM_SALVAGUARDA.filter(x => mk.includes(x.k)).map(x => x.k);
       oportunidade.cdm = 8 + contas.pb + Math.max(contas.m.for, contas.m.des);
     }

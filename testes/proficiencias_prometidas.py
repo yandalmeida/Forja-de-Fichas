@@ -127,7 +127,7 @@ with sync_playwright() as p:
 
     # ---- armas à escolha
     treinado = lambda arma: J("profArma(fichaAberta(),calcula(fichaAberta()),{nome:'%s'})" % arma)
-    r = J("ESC.G.filter(g=>g.promessa).flatMap(g=>g.o).filter(o=>o[4].apl[0]==='arma'&&!PROFS.MAEST[o[4].apl[1]]).map(o=>o[1])")
+    r = J("ESC.G.filter(g=>g.promessa).flatMap(g=>g.o).filter(o=>o[4].apl&&o[4].apl[0]==='arma'&&!PROFS.MAEST[o[4].apl[1]]).map(o=>o[1])")
     ok('toda arma à escolha existe', r == [], r)
     abre('mago', 1, '', '2024', 'shadar_kai')
     r = [grupos(), treinado('Rapieira')]
@@ -149,6 +149,25 @@ with sync_playwright() as p:
     ok('Feitiçaria da Espada: uma arma marcial', 'Espada longa' in r and 'Adaga' not in r, r)
     abre('mago', 4, '', '2014', tl=[{'k': 'mestrearmas14', 'n': 'Mestre de Armas'}])
     ok('Mestre de Armas de 2014: quatro armas', [x[2] for x in grupos()] == [4], grupos())
+
+    # ---- manobras de fora do Mestre de Batalha: Adepto Marcial e Técnica Superior (40-ficha/267)
+    dados = lambda: J("recursosDaFicha(fichaAberta(),calcula(fichaAberta())).filter(x=>/uperioridade/.test(x.n)).map(x=>[x.id,x.max,x.roll,x.rest])")
+    extras = lambda: J("danosExtras(fichaAberta(),calcula(fichaAberta())).map(x=>x.id)")
+    ADEPTO = [{'k': 'artista14', 'n': 'Adepto Marcial'}]
+    abre('mago', 4, '', '2014', tl=ADEPTO)
+    r = [[x[0], x[2]] for x in grupos()]
+    escolhe('manobras_talento', 'aparar')
+    escolhe('manobras_talento', 'precisao')
+    ok('Adepto Marcial: duas manobras e um d6', r == [['manobras_talento', 2]] and F('esc')['manobras_talento'] == ['aparar', 'precisao'] and dados() == [['sup', 1, '1d6', 'curto']], [r, dados()])
+    r = J("(()=>{const f=fichaAberta(),C=calcula(f);return reacaoFicha(f,C,null,20,'cortante',{n:15,t:C.ca+1,ca:C.ca,m:0,c:true},'').map(x=>x.n)})()")
+    ok('  Aparar, Ataque Preciso e o dado no dano funcionam', 'Aparar' in r and {'preciso', 'manobra'} <= set(extras()), [r, extras()])
+    abre('guerreiro', 1, '', '2014', esc={'estG': ['tecnica']})
+    ok('Técnica Superior: uma manobra desde o 1º nível, e um d6', [[x[0], x[2]] for x in grupos()] == [['manobras_estilo', 1]] and dados() == [['sup', 1, '1d6', 'curto']], [grupos(), dados()])
+    abre('guerreiro', 4, 'phb14_mestre', '2014', esc={'estG': ['tecnica'], 'manobras': ['aparar']}, tl=ADEPTO)
+    r = J("escGrupos(fichaAberta()).find(x=>x.g.id==='manobras_talento').g.o.find(o=>o[0]==='aparar')[4].impede(fichaAberta())")
+    ok('  no Mestre de Batalha, os d6 ficam à parte e a manobra não repete', dados() == [['sup', 4, '1d8', 'curto'], ['supd6', 2, '1d6', 'curto']] and r != '', [dados(), r])
+    abre('guerreiro', 4, '', '2014')
+    ok('  sem o talento nem o estilo, nada', dados() == [] and 'manobra' not in extras(), dados())
 
     # ---- idiomas no assistente de 2014
     idiomas = lambda e: J("(()=>{const f={...novoRascunho(),sis:'2014',especie:'%s',classe:'mago',bg:'acolito'};return [idiomaFixos(f),idiomaQ(f)]})()" % e)

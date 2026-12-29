@@ -105,7 +105,7 @@ const TAL={
  sortudo14:{n:'Sortudo',cat:'geral',fx:{res:{n:'Pontos de Sorte',max:3,rest:'longo'}},r:'3 pontos de sorte para rolar mais um d20.'},
  matamagos14:{n:'Matador de Magos',cat:'geral',r:'Reação contra conjuradores e desvantagem na concentração deles.'},
  iniciado14:{n:'Iniciado em Magia',cat:'geral',esc:{conj:1},fx:{res:{n:'Iniciado em Magia (1º círculo grátis)',max:1,rest:'longo'}},r:'2 truques e uma magia de 1º de uma classe, a de 1º grátis 1x por descanso longo.'},
- artista14:{n:'Artista Marcial',cat:'geral',a:['for','des'],r:'Proficiência em quatro armas simples ou marciais.'},
+ artista14:{n:'Adepto Marcial',cat:'geral',r:'Aprende duas manobras do Mestre de Batalha (CD 8 + proficiência + FOR ou DES) e ganha um dado de superioridade d6, que volta no descanso curto ou longo.'},
  mestremedia14:{n:'Mestre em Armadura Média',cat:'geral',fx:{medMax:3},r:'Até +3 de DES na CA com armadura média e sem desvantagem em Furtividade.'},
  movel14:{n:'Móvel',cat:'geral',fx:{desl:3},r:'+3 m de deslocamento (aplicado automaticamente) e não sofre ataques de quem você atacou.'},
  moderado14:{n:'Moderadamente Armadurado',cat:'geral',a:['for','des'],r:'Proficiência em armadura média e escudo.'},
