@@ -111,7 +111,7 @@ const limpaEras = () =>
   });
 
 /* Sintonia Totêmica do Alce e do Tigre: só em alguém Grande ou menor */
-function grandeDemais({ eu }) {
+function alvoMaiorQueGrande({ eu }) {
   const alvo = umInimigoPerto(eu, 1.5);
   return alvo && window.tamanhoDaCriatura(alvo) > 3 ? 'só em alguém Grande ou menor.' : '';
 }
@@ -174,7 +174,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
   alceatropela: {
     eco: 'bo',
     mesa: true,
-    impede: situacao => umMarcado(1.5)(situacao) || grandeDemais(situacao),
+    impede: situacao => umMarcado(1.5)(situacao) || alvoMaiorQueGrande(situacao),
     faz: ({ eu, contas }) =>
       pedeSalvaguarda({
         alvos: [umInimigoPerto(eu, 1.5).id],
@@ -189,7 +189,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
       })
   },
   tigrebote: golpeExtra('bo', 'Sintonia do Tigre', {
-    impede: situacao => grandeDemais(situacao) || (!iniciativaLigada() || andouSeisMetros(situacao.eu) ? '' : 'só depois de andar 6 m em linha reta.')
+    impede: situacao => alvoMaiorQueGrande(situacao) || (!iniciativaLigada() || andouSeisMetros(situacao.eu) ? '' : 'só depois de andar 6 m em linha reta.')
   }),
   bombardeio: {
     mesa: true,
