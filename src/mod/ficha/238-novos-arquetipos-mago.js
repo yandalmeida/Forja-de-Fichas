@@ -128,7 +128,7 @@ function usaItemAlquimico(situacao) {
       q: 'ini',
       anc: 'src',
       res: 'veneno',
-      livre: 1,
+      vven: 1, // 262
       nt: 'vantagem em salvaguardas contra veneno'
     });
   }

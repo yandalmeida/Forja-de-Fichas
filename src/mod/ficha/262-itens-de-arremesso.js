@@ -100,7 +100,10 @@ function recuperaEspacoDe1({ nome }) {
 /* ---- em quem ---- */
 /* os alvos marcados que valem, ou { falta } */
 function alvosDoItem(regra, { eu, nome }) {
-  if (regra.em) return { alvos: [aliadoOuEu(eu, 1.5)] };
+  if (regra.em) {
+    const falta = ajudaNaoChega(eu, 1.5); // 264
+    return falta ? { falta: nome + ': ' + falta } : { alvos: [aliadoOuEu(eu, 1.5)] };
+  }
   if (!regra.sv && !regra.ataque) return { alvos: [] };
   const metros = regra.metros || ARREMESSO;
   const marcados = marcadosSemMim(eu).filter(token => metrosEntre(eu, token) <= metros + 0.1);

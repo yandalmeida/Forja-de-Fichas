@@ -147,6 +147,8 @@ function usaAcaoDoLivro(id, pontos, escolha) {
   const escolhas = acao.escolhas && !escolha ? acao.escolhas(situacao) : [];
   if (escolhas.length > 1) return perguntaQual(acao, escolhas, nome);
   if (escolhas.length) situacao.escolha = escolhas[0][0];
+  const longe = faltaAlcanceDaAjuda(id, situacao); // 264
+  if (longe) return mostraAviso(nome + ': ' + longe);
   const custo = recurso && recurso.daReserva ? recurso.daReserva : acao.custo ? acao.custo(situacao) : pontos || 1;
   if (recurso && usosQueSobram(ficha, recurso) < custo) return mostraAviso(nome + ': precisa de ' + custo + ' pontos.');
   const eco = typeof acao.eco === 'function' ? acao.eco(situacao) : acao.eco;

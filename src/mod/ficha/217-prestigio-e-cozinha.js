@@ -99,7 +99,10 @@ function quemComeOPetisco(petisco, eu, ficha) {
   const { quem } = PETISCOS_NA_MESA[petisco];
   const arremessa = doCozinheiro(quem === 'aliado' ? 'sous' : 'mestrecuca', 3)(ficha);
   const alcance = arremessa ? 18 : 1.5;
-  if (quem === 'aliado') return { alvo: aliadoOuEu(eu, alcance) };
+  if (quem === 'aliado') {
+    const falta = ajudaNaoChega(eu, alcance); // 264
+    return falta ? { falta } : { alvo: aliadoOuEu(eu, alcance) };
+  }
   if (quem === 'perto') return inimigosDoBotao(eu, 9).length ? { alvo: eu } : { falta: 'ninguém hostil a até 9 m.' };
   const alvo = umInimigoPerto(eu, alcance);
   return alvo ? { alvo } : { falta: 'marque (🎯) um inimigo a até ' + String(alcance).replace('.', ',') + ' m.' };
