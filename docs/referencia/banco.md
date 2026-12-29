@@ -11,3 +11,4 @@ Mudança no banco só com o ok do dono, sempre com o arquivo SQL em `banco/` e o
 - 27/12/2026 (conta 1, com o ok do dono): `2026-12-27_fotos-dos-tokens.sql` aplicada pelo conector (`sessao_fotos`, 8 fotos copiadas, 0 faltando,
   no tempo real). `2026-12-28_fotos-tira-da-linha.sql` também aplicada, depois da publicação da 2026.12.30-y (conferência deu 0; 0 linhas com imagem, 8 fotos).
 - 27/12/2026 (conta 2, com o ok do dono): `2026-12-27_foto-do-perfil.sql` aplicada pelo conector. Só acrescenta `perfis.avatar`.
+- **FALTA APLICAR** (conta 2, liberada pelo dono em 29/12/2026): `2026-12-29_doacoes.sql`. Sem ela, não publicar o branch `claude/ja-doei`. Tabela nova `doacoes` e `decide_doacao()` ("Já doei").

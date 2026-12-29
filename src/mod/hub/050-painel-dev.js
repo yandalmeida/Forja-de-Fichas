@@ -1,7 +1,8 @@
 /* ================= PAINEL DO DEV =================
-   Só aparece para quem o banco diz que é dev (eh_dev()). Três abas:
+   Só aparece para quem o banco diz que é dev (eh_dev()). Quatro abas:
    - Sugestões: as sugestões e bugs (020-fale-com-a-forja.js);
    - Denúncias: o que as pessoas denunciaram (tabela denuncias), com o perfil do alvo;
+   - Doações: quem avisou que fez um Pix, para confirmar e dar a medalha Apoiador (035-ja-doei.js);
    - Medalhas: dar uma medalha especial a alguém pelo código de amizade, ou tirar. */
 
 const painel = { aba: 'sugestoes' };
@@ -77,7 +78,12 @@ async function abaMedalhas() {
   );
 }
 
-const ABAS = { sugestoes: ['Sugestões', abaSugestoes], denuncias: ['Denúncias', abaDenuncias], medalhas: ['Medalhas', abaMedalhas] };
+const ABAS = {
+  sugestoes: ['Sugestões', abaSugestoes],
+  denuncias: ['Denúncias', abaDenuncias],
+  doacoes: ['Doações', abaDoacoes],
+  medalhas: ['Medalhas', abaMedalhas]
+};
 
 async function abrePainelDev() {
   const abas = Object.entries(ABAS)

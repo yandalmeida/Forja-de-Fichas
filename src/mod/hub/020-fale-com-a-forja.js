@@ -25,7 +25,7 @@ function faleHTML() {
     `<button class="btn hubSec" data-a="falenova" data-v="sugestao">Dar uma sugestão</button>` +
     `<button class="btn hubSec" data-a="falenova" data-v="bug">Relatar um bug</button>` +
     (usuarioLogado ? '<button class="btn hubSec" data-a="faleminhas">O que eu enviei</button>' : '') +
-    (fale.souDev ? '<button class="btn hubSec" data-a="faledev">Painel do dev</button>' : '') +
+    (fale.souDev ? '<button class="btn hubSec" data-a="faledev">Painel do dev' + (doacoes.esperando ? ` (${doacoes.esperando})` : '') + '</button>' : '') +
     `</div></section>`
   );
 }
@@ -36,6 +36,7 @@ async function confereDev() {
   try {
     const resposta = await SUPABASE.rpc('eh_dev');
     fale.souDev = resposta.data === true;
+    if (fale.souDev) await contaDoacoes(); // aparece no botão do Painel (035)
   } catch (e) {
     fale.souDev = false;
   }

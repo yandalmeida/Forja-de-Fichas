@@ -26,6 +26,7 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
     {user_id:'u4',nome:'Bia Souza',estado:'pedido',eu_pedi:false,online:false},{user_id:'u5',nome:'Rafa',estado:'pedido',eu_pedi:true,online:false}];
   const tabelas={sugestoes:[{id:1,tipo:'bug',texto:'A lista de magias some',estado:'nova',criada:'2026-12-23',contexto:{versao:'2026.12.26-b',tela:'ficha'}}],
     denuncias:[{id:7,de:'u2',alvo:'u3',tipo:'perfil',motivo:'Nome ofensivo',estado:'nova',criada:'2026-12-23'}],medalhas:[{user_id:'u2',chave:'achou_bug',dada:'2026-12-23'}],
+    doacoes:[{id:5,user_id:'u2',nome_banco:'Luana P <b>Silva',valor:20.5,estado:'nova',criada:'2026-12-29'},{id:4,user_id:'u2',nome_banco:'Luana P Silva',valor:null,estado:'recusada',criada:'2026-12-28'}],
     mensagens:[{id:1,de:'u2',para:'u1',texto:'Bora jogar sexta?',criada:new Date().toISOString()},{id:2,de:'u1',para:'u2',texto:'Fechado!',criada:new Date().toISOString()}]};
   const q=(tab)=>{const c={f:{},ins:null,upd:null,select(){return c},order(){return c},limit(){return c},in(){return c},or(){return c},
     delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
@@ -343,6 +344,47 @@ with sync_playwright() as p:
     g.click('#modalroot [data-a=denunciaestado][data-k=resolvida]')
     g.wait_for_timeout(300)
     ok('dev: marca a denúncia como resolvida', g.evaluate("__chamadas.some(c=>c[0]==='update'&&c[1]==='denuncias'&&c[2].estado==='resolvida')"))
+    ok('dev: o botão do painel conta as doações esperando', g.inner_text('#v-hub [data-a=faledev]') == 'Painel do dev (2)', g.inner_text('#v-hub [data-a=faledev]'))
+    g.click('#modalroot [data-a=painelaba][data-v=doacoes]')
+    g.wait_for_timeout(500)
+    tx = g.inner_text('#modalroot')
+    ok('dev: aba de doações mostra o usuário, o nome no Pix e o valor', 'Luana Prado' in tx and 'Luana P <b>Silva' in tx and '20,50' in tx and 'não informado' in tx, tx[:400])
+    ok('dev: só a que está esperando tem os botões', g.locator('#modalroot [data-a=doacaodecide]').count() == 2)
+    g.locator('#modalroot .modal').screenshot(path=os.path.join(SAIDA, 'hub_painel_doacoes.png'))
+    g.click('#modalroot [data-a=doacaodecide][data-k=sim]')
+    g.wait_for_timeout(300)
+    ok('dev: confirmar pede ao banco a confirmação com a medalha', g.evaluate("JSON.stringify(__chamadas.filter(c=>c[1]==='decide_doacao'))") == '[["rpc","decide_doacao",{"p_id":5,"p_confirma":true}]]')
+    # quem doou
+    g.evaluate("act.jadoei()")
+    g.wait_for_timeout(300)
+    tx = g.inner_text('#modalroot')
+    ok('já doei: com um aviso esperando, não pede outro', 'Seu aviso chegou' in tx and g.locator('#doei-nome').count() == 0 and g.locator('#modalroot [data-a=doeidesiste]').count() == 1, tx[:300])
+    g.evaluate("(()=>{const de=SUPABASE.from;SUPABASE.from=t=>{const c=de(t);if(t==='doacoes')c.then=ok=>ok({error:null,data:[]});return c}})()")
+    g.evaluate("act.jadoei()")
+    g.wait_for_timeout(300)
+    g.click('#modalroot [data-a=doeienvia]')
+    ok('já doei: pede o nome', 'nome que aparece no Pix' in g.inner_text('#doei-aviso'))
+    g.fill('#doei-nome', 'Yan D Almeida')
+    for errado in ('abc', '-3', '0'):
+        g.fill('#doei-valor', errado)
+        g.click('#modalroot [data-a=doeienvia]')
+        ok('já doei: não aceita o valor ' + errado, 'Não entendi o valor' in g.inner_text('#doei-aviso'))
+    valores = []
+    for escrito in ('R$ 1.020,50', '1.000', '20.50', '20,5', ''):
+        g.fill('#doei-nome', 'Yan D Almeida')
+        g.fill('#doei-valor', escrito)
+        g.click('#modalroot [data-a=doeienvia]')
+        g.wait_for_timeout(250)
+        valores.append(g.evaluate("__chamadas.filter(c=>c[0]==='insert'&&c[1]==='doacoes').pop()[2].valor"))
+    ok('já doei: valor escrito de vários jeitos', valores == [1020.5, 1000, 20.5, 20.5, None], valores)
+    g.fill('#doei-nome', 'Yan D Almeida')
+    g.fill('#doei-valor', '20,00')
+    g.locator('#modalroot .modal').screenshot(path=os.path.join(SAIDA, 'hub_ja_doei.png'))
+    g.click('#modalroot [data-a=doeienvia]')
+    g.wait_for_timeout(300)
+    ok('já doei: envia só o nome e o valor', g.evaluate("JSON.stringify(__chamadas.filter(c=>c[0]==='insert'&&c[1]==='doacoes').pop()[2])") == '{"nome_banco":"Yan D Almeida","valor":20}')
+    g.evaluate("act.faledev()")
+    g.wait_for_timeout(300)
     g.click('#modalroot [data-a=painelaba][data-v=medalhas]')
     g.wait_for_timeout(500)
     ok('dev: aba de medalhas lista as dadas', 'Caçador de bugs' in g.inner_text('#modalroot'))

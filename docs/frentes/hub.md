@@ -84,3 +84,5 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 - `src/mod/hub/042-fotos-dos-perfis.js`: pede cada foto uma vez por visita (`meus_amigos()` roda a cada minuto e não a devolve, de propósito) e, se a do
   banco for diferente da minha, manda a certa: quem já tinha foto a publica ao abrir o hub. Sem a coluna no banco, ficam as iniciais, sem erro.
 - `avatarHTML(pessoa)` já busca a foto sozinho: vale em amigos, perfil, mensagens, grupos e pedidos de mesa.
+- "Já doei" (29/12/2026): `mod/hub/035-ja-doei.js` + tabela `doacoes`. Quem doou avisa o nome do Pix; o dev confirma na aba Doações do Painel e
+  `decide_doacao` dá a medalha `apoiador`. O botão do Painel mostra quantas esperam.
