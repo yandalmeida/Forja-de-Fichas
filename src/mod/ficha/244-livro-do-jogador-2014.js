@@ -110,6 +110,11 @@ const limpaEras = () =>
     ficha.erasPericia = '';
   });
 
+/* Sintonia Totêmica do Alce e do Tigre: só em alguém Grande ou menor */
+function grandeDemais({ eu }) {
+  const alvo = umInimigoPerto(eu, 1.5);
+  return alvo && window.tamanhoDaCriatura(alvo) > 3 ? 'só em alguém Grande ou menor.' : '';
+}
 Object.assign(PASSOS_DOS_LIVROS, {
   eras: {
     eco: 'ac',
@@ -166,6 +171,26 @@ Object.assign(PASSOS_DOS_LIVROS, {
       });
     }
   },
+  alceatropela: {
+    eco: 'bo',
+    mesa: true,
+    impede: situacao => umMarcado(1.5)(situacao) || grandeDemais(situacao),
+    faz: ({ eu, contas }) =>
+      pedeSalvaguarda({
+        alvos: [umInimigoPerto(eu, 1.5).id],
+        at: 'for',
+        cd: cdDaClasse(contas, 'for'),
+        nome: 'Sintonia do Alce',
+        dano: '1d12' + comSinal(contas.m.for),
+        tipo: 'concussão',
+        cond: ['caido'],
+        src: eu.id,
+        ef: { src: eu.id }
+      })
+  },
+  tigrebote: golpeExtra('bo', 'Sintonia do Tigre', {
+    impede: situacao => grandeDemais(situacao) || (!iniciativaLigada() || andouSeisMetros(situacao.eu) ? '' : 'só depois de andar 6 m em linha reta.')
+  }),
   bombardeio: {
     mesa: true,
     impede(situacao) {

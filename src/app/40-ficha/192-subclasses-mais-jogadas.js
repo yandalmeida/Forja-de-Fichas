@@ -73,9 +73,17 @@ function lamentoPode() {
 const escolhaDe = (f, grupo) => ((f && f.esc) || {})[grupo]?.[0] || '';
 
 /* bárbaro Totêmico de 2014 em fúria com este animal escolhido */
-/* o animal pode ter sido escolhido em "Espírito Totêmico" (totem) ou em "Espíritos Totêmicos" (totem14: urso3, aguia3...) */
+/* totem14: urso3, aguia3... Até 29/12/2026 havia uma segunda pergunta igual (esc.totem: urso, aguia...); arrumaFicha junta as duas */
+function juntaTotens(ficha) {
+  const { totem, totem14 = [] } = ficha.esc || {};
+  if (!totem) return;
+  if (totem[0] && !totem14.some(k => /[a-z]3$/.test(k))) ficha.esc.totem14 = [totem[0] + '3', ...totem14];
+  delete ficha.esc.totem;
+}
+const TOTEM_SEM_ARMADURA_PESADA = ['aguia', 'alce'];
 function totemEmFuria(f, animal) {
   if (!f || f.sis !== '2014' || !(f.dmgX || {}).furia || !temSubclasse(f, 'barbaro', 'totemico', 3, 99)) return false;
+  if (TOTEM_SEM_ARMADURA_PESADA.includes(animal) && usaArmaduraPesada(f)) return false;
   return escolhaDe(f, 'totem') === animal || ((f.esc || {}).totem14 || []).includes(animal + '3');
 }
 

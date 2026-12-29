@@ -64,9 +64,12 @@ const G=[
   ['colossos','Matador de Colossos',3,'1×/turno +1d8 contra alvo abaixo do PV máximo.',{nota:'Matador de Colossos: +1d8 1×/turno em alvo ferido'}],['hordas','Destruidor de Hordas',3,'1×/turno, ataque extra contra outra criatura a 1,5 m do alvo.'],
   ['escapar','Escapar da Horda',7,'Ataques de oportunidade contra você têm desvantagem.'],['multi','Defesa contra Ataques Múltiplos',7,'Após ser atingido, os ataques seguintes daquela criatura no turno têm desvantagem.']]},
  {id:'totem14',n:'Espíritos Totêmicos',cls:'barbaro',sub:/(^|_)totemico$/,v:'14',qtd:[[3,1],[6,2],[14,3]],umPor:true,o:[
-  ['urso3','Urso (Espírito)',3,'Em fúria, resistência a todo dano exceto psíquico.',N('Totem do Urso: em fúria, resiste a tudo exceto psíquico')],['aguia3','Águia (Espírito)',3,'Em fúria, oportunidade contra você tem desvantagem e Disparada como ação bônus.'],['lobo3','Lobo (Espírito)',3,'Em fúria, aliados têm vantagem contra inimigos a 1,5 m de você.'],
+  ['urso3','Urso (Espírito)',3,'Em fúria, resistência a todo dano exceto psíquico.',N('Totem do Urso: em fúria, resiste a tudo exceto psíquico')],['aguia3','Águia (Espírito)',3,'Em fúria e sem armadura pesada, oportunidade contra você tem desvantagem e Disparada como ação bônus.'],['lobo3','Lobo (Espírito)',3,'Em fúria, aliados têm vantagem contra inimigos a 1,5 m de você.'],
+  ['alce3','Alce (Espírito)',3,'Em fúria e sem armadura pesada, +4,5 m de deslocamento.'],['tigre3','Tigre (Espírito)',3,'Em fúria, +3 m no salto em distância e +90 cm no salto em altura.'],
   ['urso6','Urso (Aspecto)',6,'Carga dobrada e vantagem em testes de FOR para empurrar, levantar ou quebrar.'],['aguia6','Águia (Aspecto)',6,'Enxerga até 1,6 km com clareza; penumbra não atrapalha a Percepção.'],['lobo6','Lobo (Aspecto)',6,'Rastreia em ritmo rápido e se move furtivamente em ritmo normal.'],
-  ['urso14','Urso (Sintonia)',14,'Em fúria, inimigos a 1,5 m têm desvantagem para atacar outros que não você.'],['aguia14','Águia (Sintonia)',14,'Em fúria, voa no seu deslocamento (cai no fim do turno).'],['lobo14','Lobo (Sintonia)',14,'Em fúria, ao acertar, ação bônus para derrubar alvo Grande ou menor.']]},
+  ['alce6','Alce (Aspecto)',6,'Dobro do ritmo de viagem, para você e até dez companheiros a 18 m.'],['tigre6','Tigre (Aspecto)',6,'Proficiência em duas entre Acrobacia, Atletismo, Furtividade e Sobrevivência.'],
+  ['urso14','Urso (Sintonia)',14,'Em fúria, inimigos a 1,5 m têm desvantagem para atacar outros que não você.'],['aguia14','Águia (Sintonia)',14,'Em fúria, voa no seu deslocamento (cai no fim do turno).'],['lobo14','Lobo (Sintonia)',14,'Em fúria, ao acertar, ação bônus para derrubar alvo Grande ou menor.'],
+  ['alce14','Alce (Sintonia)',14,'Em fúria, ação bônus para atravessar alguém Grande ou menor: FOR ou cai e sofre 1d12 + FOR de concussão.'],['tigre14','Tigre (Sintonia)',14,'Em fúria, depois de andar 6 m em linha reta, ação bônus para mais um ataque corpo a corpo.']]},
  {id:'totem24',n:'Coração Selvagem',cls:'barbaro',sub:/^coracao$/,v:'24',qtd:[[3,1],[6,2],[14,3]],umPor:true,dica:'A Fúria da Natureza pode ser trocada a cada fúria; os outros ao subir de nível.',o:[
   ['urso','Urso (Fúria)',3,'Em fúria, resistência a todo dano exceto força, necrótico, psíquico e radiante.',N('Fúria do Urso: resiste a quase todo dano em fúria')],['aguia','Águia (Fúria)',3,'Ao entrar em fúria e como ação bônus, Disparada e Desengajar.'],['lobo','Lobo (Fúria)',3,'Em fúria, aliados têm vantagem contra inimigos a 1,5 m de você.'],
   ['coruja','Coruja (Aspecto)',6,'Visão no escuro de 18 m (ou +18 m).',{sent:'Aspecto da Coruja: visão no escuro +18 m'}],['pantera','Pantera (Aspecto)',6,'Deslocamento de escalada igual ao normal.'],['salmao','Salmão (Aspecto)',6,'Deslocamento de natação igual ao normal.'],
@@ -150,12 +153,6 @@ const G=[
   ['versmarcial','Versatilidade Marcial',4,'A cada Aumento de Atributo, pode trocar um estilo de luta que conheça por outro da classe.',null,'tce'],
   ['veunat','Véu da Natureza',10,'Ação bônus: você e o que veste e carrega ficam invisíveis até o começo do seu próximo turno. Usos iguais à proficiência por descanso longo. Substitui Mimetismo.',{tira:/^mimetismo$/i,rs:{n:'Véu da Natureza',max:'pb',rest:'longo'}},'tce']]}
 ,
- {id:'totem',n:'Espírito Totêmico',cls:'barbaro',sub:/(^|_)totemico$/,v:'14',qtd:[[3,1]],dica:'O animal escolhido no 3º nível vale enquanto você está em fúria.',o:[
-  ['urso','Urso',3,'Em fúria, resistência a todo dano, menos psíquico.'],
-  ['aguia','Águia',3,'Em fúria e sem armadura pesada, ataques de oportunidade contra você têm desvantagem, e Disparada vira ação bônus.'],
-  ['lobo','Lobo',3,'Em fúria, seus aliados têm vantagem nos ataques corpo a corpo contra inimigos a até 1,5 m de você.'],
-  ['alce','Alce',3,'Em fúria e sem armadura pesada, +4,5 m de deslocamento.'],
-  ['tigre','Tigre',3,'Em fúria, +3 m no salto em distância e +90 cm no salto em altura.']]},
  {id:'dragao',n:'Ancestral Dracônico',cls:'feiticeiro',sub:/(^|_)draconica$/,v:'*',qtd:[[1,1]],dica:'Define o tipo de dano da Afinidade Elemental (no 6º nível): somar o CAR ao dano das magias desse tipo.',o:[
   ['acido','Ácido (preto ou cobre)',1,'Afinidade Elemental com dano ácido.'],
   ['eletrico','Elétrico (azul ou bronze)',1,'Afinidade Elemental com dano elétrico.'],

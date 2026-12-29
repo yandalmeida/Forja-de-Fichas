@@ -14,7 +14,9 @@ const temPedra = daBase('mago', 'transmutacao', 6, NUNCA);
 const pedraDe = ficha => (ficha.pedraTrans && temPedra(ficha) ? ficha.pedraTrans : '');
 function fontesDoJogador14(ficha) {
   const pedra = pedraDe(ficha);
-  return pedra === 'desl' ? [['Pedra de Transmutação', { desl: 3 }]] : [];
+  const fontes = pedra === 'desl' ? [['Pedra de Transmutação', { desl: 3 }]] : [];
+  if (totemEmFuria(ficha, 'alce')) fontes.push(['Espírito do Alce', { desl: 4.5 }]);
+  return fontes;
 }
 const pedraFirme = ficha => pedraDe(ficha) === 'con'; // proficiência em salvaguardas de CON (salvaguardasNaConta, 10-nucleo/055)
 const defesasDoJogador14 = ficha =>
@@ -67,6 +69,18 @@ ACOES_DOS_LIVROS.push(
     n: 'Senhor da Natureza',
     dica: 'Ação bônus: diz o que as criaturas sob o seu Enfeitiçar Animais e Plantas fazem no próximo turno',
     quando: daBase('clerigo', 'natureza', 17, NUNCA)
+  },
+  {
+    id: 'alceatropela',
+    n: 'Sintonia do Alce',
+    dica: 'Ação bônus, em fúria: atravessa o espaço de quem está marcado (Grande ou menor); FOR ou cai e sofre 1d12 + FOR',
+    quando: ficha => sintoniaTotemica(ficha, 'alce')
+  },
+  {
+    id: 'tigrebote',
+    n: 'Sintonia do Tigre',
+    dica: 'Ação bônus, em fúria, depois de andar 6 m em linha reta até alguém Grande ou menor: mais um ataque corpo a corpo',
+    quando: ficha => sintoniaTotemica(ficha, 'tigre')
   },
   {
     id: 'bombardeio',

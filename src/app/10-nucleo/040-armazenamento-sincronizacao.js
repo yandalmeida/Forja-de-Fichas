@@ -117,6 +117,7 @@ function arrumaFicha(ficha) {
     ficha.grupos = [];
     if (String(ficha.notas || '').trim()) ficha.grupos.push({ id: uid(), n: 'Geral', notas: [{ id: uid(), t: 'Anotações', x: ficha.notas }] });
   }
+  if (typeof juntaTotens === 'function') juntaTotens(ficha); // 40-ficha/192
   ficha.idiomas = ficha.idiomas || [];
   ficha.ferr = ficha.ferr || {};
   ficha.res = ficha.res || {};

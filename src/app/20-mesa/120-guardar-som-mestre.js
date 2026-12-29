@@ -304,7 +304,7 @@ function defesasDaFicha(ficha) {
       t: TIPOS_DE_DANO.filter(x => !['energia', 'necrótico', 'psíquico', 'radiante'].includes(x)),
       fur: true
     });
-  // Totem do Urso (bárbaro Totêmico de 2014, escolha 'totem'): em fúria, resistência a tudo menos psíquico
+  // Totem do Urso (bárbaro Totêmico de 2014, escolha urso3): em fúria, resistência a tudo menos psíquico
   if (typeof totemEmFuria === 'function' && totemEmFuria(ficha, 'urso'))
     add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: TIPOS_DE_DANO.filter(x => x !== 'psíquico'), fur: true });
   if (typeof defesasDosLivros === 'function') defesasDosLivros(ficha).forEach(({ k, n, ...defesa }) => add(k, n, defesa)); // 40-ficha/208

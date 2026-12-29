@@ -124,6 +124,18 @@ with sync_playwright() as p:
 
     # ---- bárbaro e bruxo
     LJ('barbaro', 6, 'totemico'); a = E(P, 'capacidadeDeCarga(fichaAberta(),calcula(fichaAberta()))'); E(P, "mudaFicha(f=>{f.esc={totem14:['urso3','urso6']}})"); W(300); ok('Aspecto da Besta, Urso: o dobro da carga', E(P, 'capacidadeDeCarga(fichaAberta(),calcula(fichaAberta()))') == 2 * a); E(P, "mudaFicha(f=>{f.dmgX={furia:true}})"); W(300); ok('o espírito escolhido em "Espíritos Totêmicos" também vale na fúria', defesa('fogo') == 10 and defesa('psíquico') == 20, [defesa('fogo'), defesa('psíquico')])
+    # Totêmico: os cinco animais nos três níveis, numa pergunta só
+    totem = lambda *k: (E(P, "mudaFicha(f=>{f.esc={totem14:%s};f.dmgX={furia:true}})" % json.dumps(k)), W(400))
+    LJ('barbaro', 14, 'totemico'); x = J("escGrupos(fichaAberta()).filter(x=>/^totem/.test(x.g.id)).map(x=>[x.g.id,x.max,x.g.o.length])"); ok('o totem é perguntado uma vez só, com os cinco animais', x == [['totem14', 3, 15]], x)
+    x = J("arrumaFicha({...clone(fichaAberta()),esc:{totem:['alce']}}).esc"); ok('a escolha antiga passa para a pergunta que ficou', x == {'totem14': ['alce3']}, x)
+    x = J("arrumaFicha({...clone(fichaAberta()),esc:{totem:['alce'],totem14:['lobo3','urso6']}}).esc"); ok('  e não troca o que já estava lá', x == {'totem14': ['lobo3', 'urso6']}, x)
+    d = conta('desl'); totem('alce3'); ok('Alce: +4,5 m em fúria', conta('desl') == d + 4.5, [d, conta('desl')])
+    veste('placas'); y = conta('desl'); E(P, "mudaFicha(f=>{f.dmgX={}})"); W(300); ok('  de armadura pesada, não', conta('desl') == y, [y, conta('desl')]); veste('nenhuma')
+    totem('aguia3'); a = rapido('dash'); b_ = rapido('des'); E(P, "mudaFicha(f=>{f.dmgX={}})"); W(300); ok('Águia: Disparada com a ação bônus, só em fúria', [a, b_, rapido('dash')] == ['bo', 'ac', 'ac'], [a, b_, rapido('dash')])
+    totem('lobo3', 'tigre6'); E(P, 'desenhaFicha()'); W(300); x = J("escGrupos(fichaAberta()).filter(x=>x.g.promessa).map(x=>[x.g.n,x.max,x.g.o.length])"); ok('Aspecto do Tigre: duas perícias de quatro', x == [['Aspecto do Tigre: perícia', 2, 4]], x)
+    totem('lobo3', 'urso6', 'alce14'); vez(); usa('alceatropela', ['tO']); x = sv('Sintonia do Alce') or {}; ok('Sintonia do Alce: FOR ou cai e sofre 1d12 + FOR', x.get('at') == 'for' and x.get('cd') == 8 + conta('pb') + conta('m.for') and x.get('cond') == ['caido'] and eco('bo') == 1, x)
+    totem('lobo3', 'urso6', 'tigre14'); vez(); anda(3); usa('tigrebote', ['tO']); a = eco('bo'); anda(6); usa_com('tigrebote', '0', ['tO']); ok('Sintonia do Tigre: ataque com a ação bônus depois de 6 m', a is None and eco('bo') == 1, [a, eco('bo')])
+    E(P, "mudaFicha(f=>{f.dmgX={}})"); W(300); ok('  fora da fúria os botões somem', 'tigrebote' not in botoes()); anda(0)
     LJ('bruxo', 1, 'corruptor'); x = J("temporarioFontes(fichaAberta(),calcula(fichaAberta())).map(x=>[x.k,x.v])"); ok('Bênção do Obscuro desde o 1º nível em 2014', ['sombrio', 4] in x, x); LJ('bruxo', 1, 'corruptor', sis='2024'); ok('em 2024, só no 3º', not J("temporarioFontes(fichaAberta(),calcula(fichaAberta()))"))
 
     # ---- clérigo

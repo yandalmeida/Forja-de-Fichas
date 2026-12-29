@@ -99,6 +99,7 @@ function caRapida(t, v) {
   const f = infoDoToken(t).f;
   if (!f || ehCpr(f) || economiaDe(t).bo) return 'ac';
   if (nivelNaClasse(f, 'patrulheiro') >= 3 && patrulheiroRapido(f, t, v)) return 'bo'; // mod/ficha/241
+  if (v === 'dash' && totemEmFuria(f, 'aguia')) return 'bo'; // Totêmico de 2014 (40-ficha/192)
   if (v === 'dash' && avatarDaVelocidadePerto(t)) return 'bo'; // mod/ficha/258
   return nivelNaClasse(f, 'ladino') >= 2 || (v !== 'esc' && f.sis !== '2014' && nivelNaClasse(f, 'monge') >= 2) ? 'bo' : 'ac';
 }

@@ -3,7 +3,7 @@
    o que é fixo entra sozinho na ficha e sai se a fonte sair; o que é "à escolha" vira um grupo no cartão Escolhas.
    O que a pessoa já tinha marcado à mão não muda nem é tirado (ficha.escAp guarda 0).
 
-   Fontes: { fixo: ['pericia:perc', 'ferramenta:ferreiro', 'idioma:Gigante'], escolhas: [[quantas, lista]], nivel }
+   Fontes: { fixo: ['pericia:perc', 'ferramenta:ferreiro', 'idioma:Gigante'], escolhas: [[quantas, lista]], nivel, quando(ficha) }
    - 'dobra:perc': proficiência ou, se já tiver, especialização; 'mestria:pers': proficiência e especialização juntas.
    - na lista de uma escolha entram também 'pericia:*', 'idioma:*' e 'ferramenta:Artesão' (o grupo inteiro de PROFS.FER).
    As perícias das espécies e as do Colégio e do Domínio do Conhecimento já vêm do assistente (30-telas/060) e não se repetem aqui. */
@@ -18,6 +18,13 @@ const DE_ARTESAO = daFerramenta('Artesão');
 
 /* a chave vale para a de 2014 também: "na14_vida" é procurada como "na_vida" */
 const PROFICIENCIAS_DA_SUBCLASSE = {
+  /* bárbaro Totêmico de 2014, Aspecto da Besta com o Tigre */
+  phb_totemico: {
+    nivel: 6,
+    nome: 'Aspecto do Tigre',
+    quando: ({ esc }) => ((esc || {}).totem14 || []).includes('tigre6'),
+    escolhas: [[2, daPericia('acro', 'atle', 'furt', 'sobr')]]
+  },
   /* bardo e bruxo */
   na_comedia: { fixo: daPericia('atua', 'pers') },
   na_fortuna: { fixo: daPericia('pers'), escolhas: [[2, daFerramenta('Jogos')]] },
@@ -222,7 +229,8 @@ function chaveDaPromessa(classe, sk) {
 function promessasDaFicha(ficha) {
   const edicao = edicaoDaFicha(ficha);
   const achadas = [];
-  const junta = (id, promessa, nivel) => promessa && nivel >= (promessa.nivel || 1) && achadas.push([id, promessa]);
+  const junta = (id, promessa, nivel) =>
+    promessa && nivel >= (promessa.nivel || 1) && (!promessa.quando || promessa.quando(ficha)) && achadas.push([id, promessa]);
   (ficha.classes || []).forEach(({ c: classe, n, sk }) => {
     const chave = chaveDaPromessa(classe, sk);
     junta('cls' + edicao + '_' + classe, PROFICIENCIAS_DA_CLASSE[edicao][classe], +n);

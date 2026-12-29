@@ -23,7 +23,6 @@ def ok(nome, certo, extra=''):
 # o que o pente-fino acha e não é uma proficiência que falte
 SEM_FALTA = {
     'bardo/conhecimento', 'bardo/phb14_conhecimento',  # o assistente e o subir de nível já pedem (periciasGanhas)
-    'barbaro/phb14_totemico',  # só com o Tigre no 6º, que ainda não é uma opção do totem
 }
 PENTE_FINO = r"""(()=>{
   const nome=/(per[ií]cia|ferramentas? d|\bkits?\b|instrumento|idioma|suprimentos|Acrobacia|Arcanismo|Atletismo|Atuação|Adestrar|Enganação|Furtividade|História|Intimidação|Intuição|Investigação|Medicina|Natureza|Percepção|Persuasão|Prestidigitação|Religião|Sobrevivência)/;
