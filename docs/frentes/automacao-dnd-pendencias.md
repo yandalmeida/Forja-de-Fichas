@@ -47,9 +47,10 @@ Classes de fãs e de prestígio:
 
 Continuam à mão, com o motivo:
 
-- **O texto não dá os números:** Golpe Potencializado e Postura da Fênix Mística (Fênix), Manifestação Devastadora e Meditação Espiritual (Espadachim), Vácuo do Sol Sombrio (Ninja do Sol Sombrio).
-- **Falta um dado na ficha ou no mapa:** Lâmina Destrutiva (tendência do alvo), Direção do Senhor e Assalto do Dragão (o ataque sai do token do dragão), Ataque Certeiro, Quebrador de Magia e Assalto Impiedoso (Arma Escolhida do Arquilâmina),
+- **O texto não dá os números:** Colheita Vital (o benefício de cada tipo de criatura, Cozinheiro Amassador) e, por depender dela, Carne Vital; Golpe Potencializado e Postura da Fênix Mística (Fênix), Manifestação Devastadora e Meditação Espiritual (Espadachim), Vácuo do Sol Sombrio (Ninja do Sol Sombrio).
+- **Falta um dado na ficha ou no mapa:** Lâmina Destrutiva (tendência do alvo), Ataque Certeiro, Quebrador de Magia e Assalto Impiedoso (Arma Escolhida do Arquilâmina),
   Escuridão Dentro da Luz, Arremesso Marcial, Contra-Postura, Maestria do Caminho Sublime.
+- ✅ (28/12) `261`: o dragão do Cavaleiro ataca pelo botão do jogador (`dragoesDoCavaleiro`: token da própria pessoa com ficha de criatura), Corte Fresco e as cinco manobras do Acadêmico que curam, com o Cirurgião de Campo (`testes/dragao_e_curas.py`).
 - **É narrativa:** Grande Salto, Sentido Espiritual, Ambição Lendária, Escudo Mental, Alma Ardente, Raízes da Alma, Viagem Emergencial, Refeição Reconfortante.
 
 ## 5. Subclasses
@@ -97,7 +98,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **D&D Beyond Drops** ✅ (como o de cima).
 
-**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. O Cruzado (poço de retardo) e o resto da Lâmina Wuju (Ritmo, Golpe Alfa, Meditar, Cancelar, Estilo) estão em `40-ficha/251` e `mod/ficha/251`. À mão: Penitência Suprema, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, as invocações da Bruxa-Rainha, consertar e recarregar armas, Espírito Vingativo, Colheita Vital, Bolsa Autônoma e Cirurgião de Campo; sono e luz nas bombas do pirata.
+**World of Warcraft** ✅ (28/12), em `40-ficha/249` e `mod/ficha/249`. O Cruzado (poço de retardo) e o resto da Lâmina Wuju (Ritmo, Golpe Alfa, Meditar, Cancelar, Estilo) estão em `40-ficha/251` e `mod/ficha/251`. À mão: Penitência Suprema, a troca de bônus da Arma Perfeita pela CA, a Rajada da Tocado pela Fera, as invocações da Bruxa-Rainha, consertar e recarregar armas, Espírito Vingativo; sono e luz nas bombas do pirata.
 
 **Tal'Dorei Renascida (homebrew)** ✅ (como o de cima).
 
