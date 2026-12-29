@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-29",
+ "titulo": "Já doei",
+ "novo": [
+  "Quem fez um Pix para apoiar a Forja pode avisar pelo botão de doação do hub. O dev confirma o aviso no Painel e a conta ganha a medalha Apoiador."
+ ],
+ "melhor": [
+  "O hub mostra o Pix com um aviso para quem já doou, sem precisar mandar mensagem."
+ ]
+}
