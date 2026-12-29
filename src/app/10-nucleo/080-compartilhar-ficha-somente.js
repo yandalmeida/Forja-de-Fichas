@@ -403,7 +403,7 @@ function profArma(ficha, contas, w) {
   if (w.swk) return true; // arma do SW5e: a proficiência já foi decidida pela classe (swProficiente)
   const treino = (contas && contas.tr) || treinoDe(ficha),
     base = armaBase(w);
-  if (!base || !treino.auto) return true; // sem os dados da classe, ninguém perde a proficiência
+  if (!base || treino.auto === false) return true; // sem os dados da classe, ninguém perde a proficiência
   if (treino.armas.has(base) || treino.armas.has(w.profComo)) return true; // profComo: a Lâmina Solar aceita quem usa espada curta
   const simples = PROFS.SIMPLES
     ? PROFS.SIMPLES.includes(base)
