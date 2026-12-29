@@ -25,7 +25,7 @@ Elementos, Forma Corrompida...).
 - **Falta o equipamento de 19 de 2014** (hoje "Roupas comuns" mais o ouro): Atleta (Theros), Sem Rosto (Descent into
   Avernus), Recompensado e Arruinado (Book of Many Things; o PDF que o dono mandou em 28/12 cita os dois, mas veio sem as fichas deles), os 2 de Bigby, os 2 de Ravenloft, os 2 de Witchlight, Agente de Casa (Eberron), os 2 de Dragonlance,
   os 2 de Planescape, os 2 de Wildemount e os 2 de Spelljammer. Precisa dos livros.
-- Falta conferir com o livro os números dos 77 de 2024 (o que entra sozinho está completo nos 77).
+- Os 77 de 2024 foram conferidos pela soma (ferramenta + itens + dinheiro = 50 PO, 28/12). Fora da conta, à espera do livro: Iniciado do Fogo Mágico (dá 60: o foco deve ser um de 10 PO, não o orbe), Mente Fabricada (47), Passageiro Mutante (o romance de terror não tem preço).
 - ✅ (28/12) Magias das 10 guildas de Ravnica e das 5 faculdades de Strixhaven entram na lista de quem conjura (`MAG14`, `mod/ficha/252`), no catálogo e nos
   pergaminhos. As seis magias desses livros que faltavam existem e funcionam na mesa (`testes/magias_de_strixhaven.py`); Codificar Pensamentos é só texto.
 

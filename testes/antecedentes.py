@@ -133,6 +133,8 @@ with sync_playwright() as p:
         if(!TALENTOS_E_ITENS.T[TALENTOS_E_ITENS.BGTAL[k]])L.push(k+' (2024): talento');if(!PROFS.BGX['2024'][k])L.push(k+' (2024): equipamento');if(b.a.length!==3||b.sk.length!==2)L.push(k+' (2024): atributos ou perícias')}
       return L})()""")
     ok('nenhum antecedente pela metade, nas duas edições', not furos, furos)
+    ferramentas = J("Object.entries(PROFS.BGX['2024']).filter(([k,e])=>(e.fixo||[]).length+(e.esc?e.esc.q:0)!==1).map(([k])=>k)")
+    ok('em 2024, cada antecedente dá uma ferramenta', not ferramentas, ferramentas)
     ok('nenhum erro na página', not erros, erros[:3])
     navegador.close()
 

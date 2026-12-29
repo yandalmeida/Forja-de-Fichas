@@ -33,7 +33,7 @@ if(window.ESC)window.ESC.G.push(...window.PROFS.GRUPOS);
 window.PROFS.BGX={
  '2024':{
   acolito:{fixo:['caligrafo'],it:[['Livro de orações',1,2.5],['Pergaminho (10 folhas)',1,0],['Robe',1,2],'simbolo'],po:8},
-  andarilho:{fixo:['ladrao'],esc:{q:1,de:'Jogos'},armas:['Adaga'],it:[['Adaga (extra)',1,.5],['Saco de dormir',1,3.5],['Bolsa',2,.5],['Roupas de viajante',1,2]],po:16},
+  andarilho:{fixo:['ladrao'],armas:['Adaga'],it:[['Adaga (extra)',1,.5],['Kit de jogos (dados ou cartas)',1,0],['Saco de dormir',1,3.5],['Bolsa',2,.5],['Roupas de viajante',1,2]],po:16},
   artesao:{esc:{q:1,de:'Artesão'},it:[['Bolsa',2,.5],['Roupas de viajante',1,2]],po:32},
   artista:{esc:{q:1,de:'Instrumentos'},it:[['Fantasia',2,2],['Espelho',1,.25],['Perfume',1,0],['Roupas de viajante',1,2]],po:11},
   charlatao:{fixo:['falsificacao'],it:[['Fantasia',1,2],['Roupas finas',1,3]],po:15},
