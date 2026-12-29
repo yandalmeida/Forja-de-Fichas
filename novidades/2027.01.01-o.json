@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-28",
+ "titulo": "Frascos, familiares e dragões na luta",
+ "novo": [
+  "Ácido, água benta, fogo de alquimista, bombas, estrepes, esferas e venenos funcionam na mesa: você mira, o alvo faz o teste e o dano ou efeito entra sozinho",
+  "O dragão do Cavaleiro do Dragão ataca pelo botão do jogador",
+  "Na ação Atacar, o familiar pode atacar no lugar de um golpe seu (Pacto da Corrente, Pacto da Legião e Necromante)",
+  "Corte Fresco, curas do Acadêmico, Rajada do Tocado pela Fera e bônus da Arma Perfeita na CA"
+ ],
+ "corrigido": [
+  "Curar um aliado longe demais agora avisa e não gasta nada; antes a cura caía em você",
+  "Usar um frasco sem alvo não gasta mais o item"
+ ]
+}
