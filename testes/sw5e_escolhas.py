@@ -144,6 +144,20 @@ with sync_playwright() as p:
     ok('Especialização do operativo, erudito e batedor aparece ao subir de nível',J("[['sw_operativo',6],['sw_erudito',3],['sw_batedor',6],['sw_guerreiro',6]].map(([c,n])=>periciasGanhas('2014',c,n,'',true).length)")==[1,1,1,0])
     ok('Resiliente deixa escolher o atributo',E("TALENTOS_E_ITENS.T.sw5e_resilient.a")=='todos')
 
+    # ---------- armas que a subclasse, a espécie ou o talento treina (95-sw5e/080) ----------
+    prof=lambda n: J("swProficiente(fichaAberta(),Object.values(SW_ARMAS).find(a=>a.n===%s))"%json.dumps(n,ensure_ascii=False))
+    ficha('sw_engenheiro',3); x=[prof('Rifle blaster'),prof('Vibroespada')]; ficha('sw_engenheiro',3,'sw5e_armstech_engineering'); ok('Engenharia de Armas: blasters e vibroarmas marciais',x==[False,False] and prof('Rifle blaster') and prof('Vibroespada') and not prof('Sabre duplo'),x)
+    ficha('sw_consular',3,'sw5e_ec_way_of_technology'); ok('Caminho da Tecnologia: só blasters simples',prof('Pistola blaster') and not prof('Rifle blaster'))
+    ficha('sw_guardiao',3,'sw5e_ec_ysannanite_form'); ok('Ysannanite: marciais, menos as de duas mãos',prof('Pistola pesada') and not prof('Rifle blaster'))
+    ficha('sw_consular',1,'','gungan'); ok('Gungan: Tecnobastão',prof('Tecnobastão')); ficha('sw_consular',1); ok('  outra espécie não',not prof('Tecnobastão'))
+    ficha('sw_consular',4,'',tl=[{'k':'sw5e_weapon_expert'}]); ok('Especialista em Armas: todas, menos as exóticas',prof('Canhão de assalto') and prof('Sabre duplo') and not prof('Chicote neurônico'))
+    acerto=lambda: J("(()=>{const f=fichaAberta();return contaDoAtaque(f,f.armas[0],calcula(f)).hit})()")
+    ficha('sw_engenheiro',3); E("mudaFicha(f=>{f.armas=[swArmaDaFicha(Object.values(SW_ARMAS).find(a=>a.n==='Rifle blaster'),f)]})"); W(); x=acerto(); E("mudaFicha(f=>{f.classes[0].sk='sw5e_armstech_engineering'})"); W(); ok('arma que já estava na ficha passa a somar a proficiência',acerto()==x+2,[x,acerto()])
+    r=J("[...Object.values(SW_ARMAS_DA_SUBCLASSE),...Object.values(SW_ARMAS_DA_ESPECIE)].map(t=>[String(t).slice(0,60),Object.values(SW_ARMAS).filter(a=>typeof t==='function'?t(a):t.some(x=>x.includes(':')?swRegraServe(x,a):x===a.n)).length,typeof t==='function'?1:t.filter(x=>!x.includes(':')).length])")
+    ok('toda linha da tabela acha as armas dela',all(q>=max(1,m) for _,q,m in r),[x for x in r if x[1]<max(1,x[2])])
+    r=J("[...Object.keys(SW_ARMAS_DA_SUBCLASSE).filter(k=>!Object.keys(REGRAS_DND.SUB).some(c=>/^sw_/.test(c)&&REGRAS_DND.SUB[c][k])),...Object.keys(SW_ARMAS_DA_ESPECIE).filter(k=>!PHB_2014.RACAS[k])]")
+    ok('toda subclasse e espécie da tabela existe',r==[],r)
+
     # ---------- fichas de D&D não veem nada disto ----------
     E("poeModo('dnd');exemplo()"); W(400)
     ok('D&D: nenhum grupo do SW5e',J("Object.values(fichas).filter(f=>!ehSw(f)&&!ehCpr(f)).flatMap(f=>escGrupos(f)).filter(x=>x.g.sw).length")==0)

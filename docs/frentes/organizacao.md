@@ -415,3 +415,4 @@ loja 196 → 68; voltar à ficha 413 → 76.
 - 28/12: 91,2% (igual) depois dos poderes das classes de fãs e de prestígio.
 - 28/12: 91,2% (igual) depois do dragão do Cavaleiro e das curas do Acadêmico.
 - 28/12: 91,2% (igual) depois dos frascos e bombas, do familiar e das curas ao alcance.
+- 29/12: 91,2% (igual) depois das perícias por efeito, do treino com armas e das auras das criaturas.

@@ -99,7 +99,7 @@ function swProficiente(f, a) {
   if (a && a.hb) return true; // arma criada na Oficina: sem regra de classe
   if (f && a && f.escAp && 'arma:' + a.n in f.escAp) return true; // arma escolhida (espécie, talento, truque: 40-ficha/130)
   if (!classe || !classe.armasProf) return true; // sem a regra da classe (ficha antiga ou estranha): não tira a proficiência
-  return classe.armasProf.some(regra => swRegraServe(regra, a));
+  return classe.armasProf.some(regra => swRegraServe(regra, a)) || (!!a && swTreinaPorFora(f, a)); // 080
 }
 /* arma do SW5e no formato das armas da ficha */
 function swArmaDaFicha(a, f) {
