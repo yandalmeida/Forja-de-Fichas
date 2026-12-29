@@ -299,7 +299,7 @@ function treinoHTML(f, contas) {
     (treino.auto
       ? ''
       : `<p class="mute" style="font-size:13px;margin:6px 0 0">Sua classe principal não tem esses dados aqui, então as` +
-        ` penalidades não são aplicadas sozinhas. Marque à mão o que ela concede.</p>`) +
+        ` penalidades não são aplicadas e as armas contam como proficientes. Para tirar a proficiência de uma arma, use Editar nela.</p>`) +
     `</details></div>`
   );
 }
@@ -358,11 +358,10 @@ function treinoDe(ficha) {
     const k = classe.c,
       primeira = primeiraDoLado(ficha, i), // em gestalt, a primeira de cada lado dá o treino completo
       tab = primeira ? tabela.base : tabela.multi;
+    // classe sem dados de treino (a maioria das de fãs): não há penalidade, e a subclasse ainda dá o treino dela
     if (!(k in tabela.base)) {
       if (i === 0) treino.auto = false;
-      return;
-    }
-    dar(tab[k], (CLASSES[k] || { n: k }).n + (primeira ? '' : ' (multiclasse)'));
+    } else dar(tab[k], (CLASSES[k] || { n: k }).n + (primeira ? '' : ' (multiclasse)'));
     // a chave da ficha traz o livro (tce_armeiro, phb14_vida); a da tabela, só o nome
     const daClasse = tabela.sub[k] || {},
       sb = classe.sk && (daClasse[classe.sk] || daClasse[classe.sk.replace(/^[a-z]+\d*_/, '')]);
@@ -403,7 +402,7 @@ function profArma(ficha, contas, w) {
   if (w.swk) return true; // arma do SW5e: a proficiência já foi decidida pela classe (swProficiente)
   const treino = (contas && contas.tr) || treinoDe(ficha),
     base = armaBase(w);
-  if (!base) return true;
+  if (!base || !treino.auto) return true; // sem os dados da classe, ninguém perde a proficiência
   if (treino.armas.has(base) || treino.armas.has(w.profComo)) return true; // profComo: a Lâmina Solar aceita quem usa espada curta
   const simples = PROFS.SIMPLES
     ? PROFS.SIMPLES.includes(base)
