@@ -127,7 +127,7 @@ const disputaAt = token => {
   return v('des') > v('for') ? 'des' : 'for';
 };
 const rolaDisputa = (token, k) => {
-  const V = vantagemNoTeste(token, 'chk', k === 'atle' ? 'for' : k === 'acro' || k === 'furt' ? 'des' : 'sab'),
+  const V = vantagemNoTeste(token, 'chk', k === 'atle' ? 'for' : k === 'acro' || k === 'furt' ? 'des' : 'sab', k),
     m = juntaVantagem(V),
     a = sorteiaFace(20),
     x = m ? sorteiaFace(20) : a,
@@ -317,7 +317,9 @@ async function esconde(token) {
     lista = [...MAPA.toks.values()].filter(x => opostos(x, token) && !incapacitadoPor(x) && estaDePe(x)),
     pas = x => {
       const f = infoDoToken(x).f;
-      return f ? +calcula(f).pas || 10 : 10 + bonusDaDisputa(x, 'perc');
+      const bonus = f ? (+calcula(f).pas || 10) + bonusNaPericia(x, 'perc') : 10 + bonusDaDisputa(x, 'perc');
+      // vantagem e desvantagem valem 5 na Percepção passiva
+      return bonus + 5 * juntaVantagem(vantagemNoTeste(x, 'chk', 'sab', 'perc'));
     },
     cd = v14 ? Math.max(0, ...lista.map(pas)) : 15,
     disputa = await disputaComInspiracao(token, rolaDisputa(token, 'furt'), total => total >= cd, 'Esconder'),
@@ -552,6 +554,18 @@ function efeitoResta(efeito) {
   if (efeito.rep) partes.push('salvaguarda de ' + NOME_DO_ATRIBUTO[efeito.rep.at] + ' encerra');
   return partes.join(' · ') || 'até tirar';
 }
+const nomesDosAtributos = lista =>
+  String(lista).split(' ').length === 6
+    ? 'todos os atributos'
+    : String(lista)
+        .split(' ')
+        .map(a => NOME_DO_ATRIBUTO[a])
+        .join(', ');
+const nomesDasPericias = lista =>
+  String(lista)
+    .split(' ')
+    .map(p => NOME_DA_PERICIA[p] || p)
+    .join(', ');
 function efeitoDetalhe(efeito) {
   const partes = [];
   if ((efeito.cond || []).length) partes.push(efeito.cond.map(nomeDaCondicao).join(', '));
@@ -583,7 +597,7 @@ function efeitoDetalhe(efeito) {
   if (efeito.vmg) partes.push('vantagem em salvaguardas contra magia');
   if (efeito.uds) partes.push('só na próxima salvaguarda');
   if (efeito.hxq) partes.push('+' + efeito.hxq + ' de dano em cada ataque que o acerta');
-  if (efeito.tkn) partes.push('desvantagem em testes de ' + efeito.tkn.toUpperCase().split(' ').join(', '));
+  if (efeito.tkn) partes.push('desvantagem em testes de ' + nomesDosAtributos(efeito.tkn));
   if (efeito.scura) partes.push('não recupera PV');
   if (efeito.due) partes.push('desvantagem para atacar outros' + (efeito.src ? ' que não ' + nomeVisto(MAPA.toks.get(efeito.src)) : ''));
   if (efeito.san) partes.push('quem atacar faz ' + SIGLA_DO_ATRIBUTO[efeito.sanA || 'sab'] + (efeito.san > 1 ? ' CD ' + efeito.san : ''));
@@ -605,10 +619,12 @@ function efeitoDetalhe(efeito) {
   if (efeito.vv) partes.push('voo ' + efeito.vv + ' m');
   if (efeito.dve) partes.push('visão no escuro ' + efeito.dve + ' m');
   if (efeito.pz) partes.push('desvantagem para aberrações, celestiais, corruptores, elementais, fadas e mortos-vivos que o ataquem');
-  if (efeito.tp) partes.push('vantagem em testes e salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tp]);
-  if (efeito.tps) partes.push('vantagem em salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tps]);
-  if (efeito.tk) partes.push(efeito.tk.length > 3 ? 'vantagem em testes' : 'vantagem em testes de ' + NOME_DO_ATRIBUTO[efeito.tk]);
-  if (efeito.tn) partes.push('desvantagem em testes e salvaguardas de ' + NOME_DO_ATRIBUTO[efeito.tn]);
+  if (efeito.tp) partes.push('vantagem em testes e salvaguardas de ' + nomesDosAtributos(efeito.tp));
+  if (efeito.tps) partes.push('vantagem em salvaguardas de ' + nomesDosAtributos(efeito.tps));
+  if (efeito.vpe) partes.push('vantagem em ' + nomesDasPericias(efeito.vpe));
+  if (efeito.dpe) partes.push('desvantagem em ' + nomesDasPericias(efeito.dpe));
+  if (efeito.tk) partes.push('vantagem em testes de ' + nomesDosAtributos(efeito.tk));
+  if (efeito.tn) partes.push('desvantagem em testes e salvaguardas de ' + nomesDosAtributos(efeito.tn));
   if (efeito.dm) partes.push('dano dele: ' + String(efeito.dm).replace('-', '−'));
   if (efeito.hx)
     partes.push(
@@ -676,6 +692,8 @@ function efeitoMonta(token, conds, de, molde) {
     'dadosMg', // dano a mais de um golpe (40-ficha/235, 236 e 239)
     'critMeu', // margem de crítico de um golpe: Punho de Ferro (40-ficha/239)
     'vmg', // vantagem em salvaguardas contra magia
+    'vpe', // perícias com vantagem: 'furt perc'
+    'dpe', // e com desvantagem
     'vven', // e contra veneno: antitoxina (mod/ficha/262)
     'semcrit', // críticos contra ele viram acertos comuns
     'hxt', // tipo do dano de hx

@@ -42,7 +42,7 @@ const FAZ_O_ESPIRITO = [
     podeMexerNoToken(alvo)
       ? comecaTeleporte(alvo, 9, 'Renegado')
       : avisaNaMesa('🌀 Renegado: ' + esc(nomeVisto(alvo)) + ' pode usar a reação para se teletransportar até 9 m.'),
-  ({ eu, alvo }) => pedeCondicoes([alvo.id], [], 'Vidente', { ...ateMeuProximoTurno(eu), aa: 1, sm: 1, nt: 'vantagem em todo teste de d20' }),
+  ({ eu, alvo }) => pedeCondicoes([alvo.id], [], 'Vidente', { ...ateMeuProximoTurno(eu), aa: 1, sm: 1, tk: 'for des con int sab car' }),
   ({ eu, alvo, D, ficha }) => {
     aplicaDanoDe(eu.id, alvo.id, rolaExpressao('1' + D).total + nivelNaClasse(ficha, 'bardo'), 'temp', 'Andarilho', true);
     pedeCondicoes([alvo.id], [], 'Andarilho (enquanto tiver os PV temporários)', { src: eu.id, vp: 3 });
@@ -406,7 +406,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
   presciencia: {
     eco: 'bo',
     mesa: true,
-    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Presciência Divina', { ...porUmaHora(eu), aa: 1, sm: 1, nt: 'vantagem em todo teste de d20' })
+    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Presciência Divina', { ...porUmaHora(eu), aa: 1, sm: 1, tk: 'for des con int sab car' })
   },
   fogomagico: {
     mesa: true,
@@ -440,7 +440,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
       const nivel = nivelNaClasse(ficha, 'guerreiro');
       const curados = curaDoGrupo(eu, contas, 'car', nivel >= 18 ? 18 : 9);
       curados.forEach(token => aplicaDanoDe(eu.id, token.id, rolaExpressao('1d4+' + nivel).total, '', 'Recuperação em Grupo', true));
-      if (nivel >= 7) pedeCondicoes(idsDos(curados), [], 'Táticas de Equipe', { ...ateMeuProximoTurno(eu), aa: 1, sm: 1, nt: 'vantagem em todo teste de d20' });
+      if (nivel >= 7) pedeCondicoes(idsDos(curados), [], 'Táticas de Equipe', { ...ateMeuProximoTurno(eu), aa: 1, sm: 1, tk: 'for des con int sab car' });
     }
   },
   sedesangue: { eco: 're', mesa: true, faz: sedeDeSangue },

@@ -414,7 +414,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     eco: 'bo',
     mesa: true,
     faz: ({ eu }) =>
-      pedeCondicoes([eu.id], [], 'Face da Forma Astral', { ...porMinutos(eu, 10), nt: 'enxerga no escuro a 36 m; vantagem em Intuição e Intimidação' })
+      pedeCondicoes([eu.id], [], 'Face da Forma Astral', { ...porMinutos(eu, 10), dve: 36, vpe: 'intu inti', nt: 'enxerga até no escuro mágico' })
   },
   astraldesperta: { eco: 'bo', mesa: true, custo: () => 5, faz: despertaForma },
   presconquista: {

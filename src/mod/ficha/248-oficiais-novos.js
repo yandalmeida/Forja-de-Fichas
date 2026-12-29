@@ -234,7 +234,12 @@ Object.assign(PASSOS_DOS_LIVROS, {
   municaomag: {
     eco: 'ac',
     escolhas: () => Object.entries(MUNICAO_MAGICA).map(([id, [nome]]) => [id, nome]),
-    faz: ({ escolha }) => avisaNaMesa('🏹 Munição Mágica, ' + MUNICAO_MAGICA[escolha].join(': ') + '.')
+    faz({ eu, escolha }) {
+      avisaNaMesa('🏹 Munição Mágica, ' + MUNICAO_MAGICA[escolha].join(': ') + '.');
+      if (!eu || escolha !== 'escurecer') return;
+      const area = { f: 'circ', m: 4.5, lab: 'Sombra de 4,5 m de raio', quem: eu.id };
+      poeZonaDoBotao('Munição Mágica: Escurecer', area, eu, null, { tr: [], skm: { perc: -5 } }); // 10 rodadas (221)
+    }
   },
   telindomavel: { mesa: true, faz: ({ eu }) => comecaTeleporte(eu, 18, 'Teleporte Indomável') },
   /* magos */

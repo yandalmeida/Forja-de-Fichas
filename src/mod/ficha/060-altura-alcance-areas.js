@@ -23,6 +23,9 @@ const efeitoTemNumero = efeito =>
       efeito.loc ||
       efeito.sbo ||
       efeito.tkn ||
+      efeito.tk ||
+      efeito.vpe ||
+      efeito.dpe ||
       efeito.hxq ||
       efeito.crt ||
       efeito.semres ||
@@ -218,8 +221,9 @@ const EFEITO_MAGIA = {
     cond: [],
     aa: -1,
     rep: 1,
-    nt: 'desvantagem em testes de atributo; falhar na salvaguarda do fim do turno causa o dano de novo',
-    v14: { cond: ['amedrontado'], aa: 0, nt: 'falhar na salvaguarda do fim do turno causa 4d10 psíquico' }
+    tkn: 'for des con int sab car',
+    nt: 'falhar na salvaguarda do fim do turno causa o dano de novo',
+    v14: { cond: ['amedrontado'], aa: 0, tkn: '', nt: 'falhar na salvaguarda do fim do turno causa 4d10 psíquico' }
   },
   imolação: { cond: [], rep: 1, nt: 'em chamas: falhar na salvaguarda do fim do turno causa 4d6 de fogo' },
   'estática sináptica': {
@@ -239,7 +243,9 @@ const EFEITO_MAGIA = {
     aa: -1,
     rep: 1,
     repAt: 'con',
-    nt: 'deslocamento máximo de 3 m; desvantagem em testes e salvaguardas, menos de CON; CON antes de conjurar ou a magia falha'
+    tn: 'for des int sab car',
+    tkn: 'con',
+    nt: 'deslocamento máximo de 3 m; CON antes de conjurar ou a magia falha'
   },
   labirinto: { cond: ['incapacitado'], quando: 'sempre', nt: 'banido para um labirinto; sai com teste de INT CD 20 (ação)' },
   'debilitar mente': {
@@ -289,7 +295,7 @@ const MAGIAS_COM_ESCOLHA = {
     op: {
       Adormecer: { cond: ['inconsciente'], nt: 'acorda ao sofrer dano' },
       Apavorar: { cond: ['amedrontado'], nt: 'precisa disparar para longe de você' },
-      Adoecer: { cond: ['envenenado'], v14: { cond: [], aa: -1, nt: 'desvantagem em testes de atributo' } }
+      Adoecer: { cond: ['envenenado'], v14: { cond: [], aa: -1, tkn: 'for des con int sab car' } }
     }
   },
   'cegueira/surdez': { q: 'Cego ou surdo?', op: { Cego: { cond: ['cego'] }, Surdo: { cond: ['surdo'] } } },
@@ -361,6 +367,8 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
     'tps',
     'tk',
     'tkn',
+    'vpe',
+    'dpe',
     'tn',
     'dm',
     'hx',
@@ -402,8 +410,10 @@ function efeitoMolde(ef, magiaDoLivro, magia, conta, kind) {
 function bonusNaPericia(token, pericia) {
   if (!SESSAO || !token) return 0;
   const porMagia = {};
-  efeitosDoToken(token).forEach(({ n: nome, skm }) => {
-    if (skm && skm[pericia]) porMagia[nome] = Math.max(porMagia[nome] || 0, +skm[pericia]);
+  // os efeitos do token e as áreas do mapa em que ele está (Escurecer, da Munição Mágica)
+  [...efeitosDoToken(token), ...(window.zonasComPericia ? window.zonasComPericia(token) : [])].forEach(({ n: nome, skm }) => {
+    const valor = +(skm || {})[pericia] || 0;
+    if (Math.abs(valor) > Math.abs(porMagia[nome] || 0)) porMagia[nome] = valor;
   });
   return Object.values(porMagia).reduce((soma, valor) => soma + valor, 0);
 }

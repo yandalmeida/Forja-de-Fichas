@@ -18,7 +18,7 @@ const PETISCOS_NA_MESA = {
   'Chá Verde': aliadoGanha(60, { nt: '+1d4 em salvaguardas de CON e em testes de INT e SAB' }),
   'Costeleta de Porco Defumada': aliadoGanha(10, { res: 'frio', ic: 'envenenado' }),
   'Cristais de Açúcar': aliadoGanha(10, ({ n }) => ({ vp: 1.5 * (1 + [5, 10, 15, 20].filter(nivel => n >= nivel).length) })),
-  'Entranhas de Vaca': inimigoTesta(({ eu }) => ({ at: 'con', cond: [], ef: { ...porMinutos(eu, 10), nt: 'desvantagem em CAR e não enfeitiça ninguém' } })),
+  'Entranhas de Vaca': inimigoTesta(({ eu }) => ({ at: 'con', cond: [], ef: { ...porMinutos(eu, 10), tkn: 'car', nt: 'não enfeitiça ninguém' } })),
   'Gelo com Sabor': inimigoTesta(({ eu, expr }) => ({
     at: 'int',
     dano: { expr, tipo: 'frio', metade: true },

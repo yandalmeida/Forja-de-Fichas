@@ -262,7 +262,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     faz: ({ eu }) =>
       pedeCondicoes([eu.id], [], 'Postura Defensiva', {
         ...porUmMinuto(eu),
-        ...{ res: DANOS_FISICOS.join(', '), vel: 0.5, livre: 1, nt: 'vantagem em FOR e DES; reação: +3 na CA; acaba ao Disparar ou Desengajar' }
+        ...{ res: DANOS_FISICOS.join(', '), vel: 0.5, livre: 1, tps: 'for des', nt: 'reação: +3 na CA; acaba ao Disparar ou Desengajar' }
       })
   },
   fimpostura: { eco: 'bo', mesa: true, faz: ({ eu }) => tiraEfeitoPeloNome(eu, 'Postura Defensiva') },

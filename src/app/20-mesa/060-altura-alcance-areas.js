@@ -24,7 +24,9 @@ function rodada1() {
   const I = objetoDaIniciativa();
   return !!(I && I.dados && I.dados.on && (+I.dados.r || 1) === 1);
 }
-function vantagemNoTeste(token, tipo, at) {
+/* tp, tps, tn, tk e tkn guardam um ou mais atributos ('int sab car'); vpe e dpe, as perícias com vantagem e com desvantagem */
+const estaNaLista = (lista, valor) => !!valor && !!lista && String(lista).split(' ').includes(valor);
+function vantagemNoTeste(token, tipo, at, pericia) {
   const conta = { v: [], d: [], pen: 0, falha: '', dd: [] };
   if (!SESSAO || !token) return conta;
   if (tipo === 'sv')
@@ -55,18 +57,19 @@ function vantagemNoTeste(token, tipo, at) {
       if (idDoTurnoAtual(token) && economiaDe(token).esq && !incapacitadoPor(token) && deslocamentoDe(token).v > 0) conta.v.push('Esquivando');
     }
     efeitosDoToken(token).forEach(e => {
-      if (+e.sm > 0 || e.tps === at || e.tp === at) conta.v.push(e.n);
-      if (+e.sm < 0 || e.tn === at) conta.d.push(e.n);
+      if (+e.sm > 0 || estaNaLista(e.tps, at) || estaNaLista(e.tp, at)) conta.v.push(e.n);
+      if (+e.sm < 0 || estaNaLista(e.tn, at)) conta.d.push(e.n);
     });
   } else {
     ['amedrontado', 'envenenado'].forEach(k => {
       if (condicoes.includes(k)) conta.d.push(nomeDaCondicao(k));
     });
-    if (tipo === 'chk' && at)
-      efeitosDoToken(token).forEach(e => {
-        if (e.tp === at || String(e.tk || '').includes(at)) conta.v.push(e.n); // tk: só nos testes (Aprimorar Atributo)
-        if (e.tn === at || String(e.tkn || '').includes(at)) conta.d.push(e.n); // tkn: atributos com desvantagem só nos testes
-      });
+    // a iniciativa é um teste de Destreza. tk e tkn valem só nos testes (Aprimorar Atributo, Bruxaria), não nas salvaguardas
+    const atributo = tipo === 'ini' ? 'des' : at;
+    efeitosDoToken(token).forEach(e => {
+      if ([e.tp, e.tk].some(lista => estaNaLista(lista, atributo)) || estaNaLista(e.vpe, pericia)) conta.v.push(e.n);
+      if ([e.tn, e.tkn].some(lista => estaNaLista(lista, atributo)) || estaNaLista(e.dpe, pericia)) conta.d.push(e.n);
+    });
     if (tipo === 'ini' && !r14) {
       if (condicoes.includes('invisivel')) conta.v.push('Invisível');
       if (incapacitadoPor(token)) conta.d.push(nomeDaCondicao(incapacitadoPor(token)));
@@ -99,7 +102,7 @@ const textoDaVantagem = A_ =>
     .join(' · ');
 /* junta os extras de um teste da ficha ou de um monstro com as condições do token */
 function comVantagem(t, tipo, at, base) {
-  const A_ = vantagemNoTeste(t, tipo, at);
+  const A_ = vantagemNoTeste(t, tipo, at, (base || {}).pericia);
   base = base || {};
   return {
     ...base,

@@ -117,9 +117,10 @@ ACOES_DOS_LIVROS.push(
   {
     id: 'municaomag',
     n: 'Usar',
-    dica: 'Ação: crava a munição numa superfície. Escurecer, Destrancar ou Vinha',
+    dica: 'Ação: crava a munição numa superfície. Escurecer, Destrancar ou Vinha. Sem usos, gasta um Retomar o Fôlego',
     quando: oficial('guerreiro', 'au24_arqueiro24', 7),
-    recurso: 'Munição Mágica'
+    recurso: 'Munição Mágica',
+    reserva: { id: 'folego', n: 1 }
   },
   {
     id: 'telindomavel',

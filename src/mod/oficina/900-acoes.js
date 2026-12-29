@@ -66,11 +66,17 @@ Object.assign(act, {
     if (!h0) return;
     const h = { ...monstroVazio(), ...h0, at: { ...monstroVazio().at, ...(h0.at || {}) } },
       [t, k] = botao.dataset.k.split(':');
-    const X = z => comVantagem(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
+    const token = MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null;
+    const X = z => comVantagem(token, z, k);
     if (t === 'ini') rolaD20(h.nome + ' · Iniciativa', iniciativaDoMonstro(h), X('ini'));
     else if (t === 'chk') rolaD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
     else if (t === 'sv') rolaD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], salvaguardaDoMonstro(h, k), X('sv'));
-    else rolaD20(h.nome + ' · ' + NOME_DA_PERICIA[k], periciaDoMonstro(h, k), X('chk'));
+    else {
+      const atributo = (PERICIAS.find(([pericia]) => pericia === k) || [])[2];
+      const deEfeito = bonusNaPericia(token, k); // mod/ficha/060
+      const rotulo = h.nome + ' · ' + NOME_DA_PERICIA[k] + (deEfeito ? ' (' + comSinal(deEfeito) + ' de efeito)' : '');
+      rolaD20(rotulo, periciaDoMonstro(h, k) + deEfeito, comVantagem(token, 'chk', atributo, { pericia: k }));
+    }
   },
   monsv(b) {
     antesDoAtaqueDoMonstro(b, false, () => act.monsv_(b));

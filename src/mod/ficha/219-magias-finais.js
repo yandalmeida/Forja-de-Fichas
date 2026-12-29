@@ -14,14 +14,14 @@ Object.assign(EFEITO_MAGIA, {
   'pulso arcano': { cond: [], vp: -3, dur: ATE_O_TURNO_DE_QUEM_FEZ },
   'acalmar emoções': { cond: [] },
   'patas de aranha': { ...EM_ALIADOS, nt: 'escala paredes e tetos com as mãos livres; escalada igual ao deslocamento' },
-  'pés de pluma': { ...EM_ALIADOS, nt: 'vantagem em Furtividade; não deixa rastros' },
+  'pés de pluma': { ...EM_ALIADOS, vpe: 'furt', nt: 'não deixa rastros' },
   'andar na água': { ...EM_ALIADOS, nt: 'anda sobre líquidos como se fossem chão firme' },
   'vento protetor': { ...DE_QUEM_CONJURA, cond: ['surdo'], adist: 1 },
   'garra terrestre de maximilian': { cond: ['contido'], nt: 'solta-se com um teste de FOR contra a CD da magia' },
   'enfeitiçar plateia': {
     cond: [],
-    nt: '−10 em Percepção e na Percepção Passiva',
-    v14: { nt: 'desvantagem para perceber qualquer um que não seja quem conjurou' }
+    skm: { perc: -10 },
+    v14: { skm: null, dpe: 'perc', nt: 'desvantagem para perceber qualquer um que não seja quem conjurou' }
   },
   'zona da verdade': { cond: [], nt: 'não consegue mentir de propósito enquanto estiver na área' },
   cochilo: { cond: ['inconsciente'], quando: 'sempre', nt: 'acorda se sofrer dano ou for sacudido' },

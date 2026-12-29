@@ -88,7 +88,7 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 
 **Unearthed Arcana** ✅ (como o de cima).
 
-**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a zona da Munição Mágica, a exaustão da Recuperação Arcana, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível.
+**Heróis de Faerûn** ✅ (28/12), em `40-ficha/248` e `mod/ficha/248`. À mão: treino com armas da Lâmina Cantante, a exaustão da Recuperação Arcana, a troca de golpes do Estilo Místico, o medo do companheiro Esquelético, Caminho Infalível.
 
 **Arcana Unleashed** ✅ (como o de cima).
 
@@ -152,3 +152,5 @@ Detectar Portais. O Conjurar Animais de 2014 ainda não põe as feras no mapa so
 - Sem regra bastante no texto para automatizar: Penitência Suprema (alcance do teletransporte e quantos raios) e Espírito Vingativo.
 - Familiar que ataca no lugar de um ataque seu (Grimório da Necromancia, Pacto da Corrente e Pacto da Legião), Rajada do Tocado pela Fera (3 ataques com vantagem) e bônus da Arma Perfeita na CA: `40-ficha/263` e `mod/ficha/263`, teste `familiar_e_guarda.py`. A Rajada em curso fica em `eco.rjf`.
 - Cura ou ajuda no aliado marcado que está longe (ou com um inimigo marcado) avisa e não gasta; antes caía em quem usou. Tabela `ALCANCE_DA_AJUDA` (`mod/ficha/264`), conferida pelo motor dos botões (208): **botão novo com `aliadoOuEu` entra nela**. Teste `ajuda_ao_alcance.py`.
+- Perícias e atributos por efeito: `vpe`/`dpe` (perícias com vantagem/desvantagem) e `tp`, `tps`, `tn`, `tk`, `tkn` aceitam vários atributos ('for des'). Valem na ficha, na disputa, no Esconder, na Percepção passiva e na rolagem do monstro; vantagem ou desvantagem em DES pesa na iniciativa. Não escreva "vantagem em Furtividade" em `nt`: use a chave.
+- `zona.skm`: penalidade numa perícia para quem está dentro da área (Escurecer, da Munição Mágica). Teste `pericias_por_efeito.py`.

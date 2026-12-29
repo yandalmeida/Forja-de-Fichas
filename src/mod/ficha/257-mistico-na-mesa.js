@@ -33,7 +33,7 @@ const EFEITO_PSIONICO = {
   'Forma Microscópica': { para: 'eu', ef: () => ({ ca: 5, nt: 'sem atacar com armas; +10 em Furtividade' }) },
   'Forma de Ogro': { ef: () => ({ dm: '+1d4' }) },
   'Forma Gigante': { ef: () => ({ dm: '+2d6', nt: '+3 m de alcance' }) },
-  'Redução Psíquica': { para: 'aliados', raio: 9, ef: () => ({ res: 'psíquico', nt: 'vantagem em salvaguardas de INT, SAB e CAR' }) },
+  'Redução Psíquica': { para: 'aliados', raio: 9, ef: () => ({ res: 'psíquico', tps: 'int sab car' }) },
   'Esconder o Metal': { para: 'eu', ef: custo => ({ ca: custo }) },
   'Pele de Aço': { para: 'eu', ef: () => ({ res: 'cortante, perfurante' }) },
   'Resistência ao Ferro': { para: 'eu', escolhe: resisteA(DANOS_DE_ARMA) },

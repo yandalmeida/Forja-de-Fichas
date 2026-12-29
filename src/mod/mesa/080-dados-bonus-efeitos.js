@@ -251,6 +251,12 @@ const zonaAlcanca = (geometria, token, x, y) => {
 };
 /* Círculo de Poder: quem conjurou e os aliados dentro da aura têm Vantagem nas salvaguardas contra magia e, numa salvaguarda
    de meio dano, não sofrem nada se passarem. Lido por ajusteDaSalvaguarda (vantagem) e pelo resultado da salvaguarda (cp, em danoDaSalvaguarda). */
+/* zona.skm: bônus ou penalidade numa perícia para quem está dentro (bonusNaPericia, mod/ficha/060) */
+const zonasComPericia = token =>
+  zonas()
+    .map(({ dados }) => dados)
+    .filter(dados => dados.z.skm && zonaAlcanca(geometriaDaArea(dados), token))
+    .map(({ z }) => ({ n: z.n, skm: z.skm }));
 function circuloDePoderProtege(token) {
   if (!token || !SESSAO) return '';
   try {
@@ -559,6 +565,7 @@ function zonaTexto(zona) {
       .filter(Boolean)
       .join(' ')
   );
+  for (const pericia in zona.skm || {}) partes.push(comSinal(+zona.skm[pericia]) + ' em ' + (NOME_DA_PERICIA[pericia] || pericia));
   if (zona.dif) partes.push('terreno difícil' + (zona.op ? ' para inimigos' : ''));
   if (zona.rest != null) partes.push('dura ' + (zona.rest >= 10 ? Math.ceil(zona.rest / 10) + ' min' : zona.rest + ' rodada(s)'));
   if (zona.conc) partes.push('concentração');

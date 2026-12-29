@@ -252,7 +252,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
     impede: ({ eu, ficha }) => (ficha.sis !== '2014' || aliadosMarcados(eu, 1.5).length ? '' : 'marque (🎯) um aliado a até 1,5 m.'),
     faz({ eu }) {
       const [aliado = eu] = aliadosMarcados(eu, 9);
-      pedeCondicoes([aliado.id], [], 'Bênção do Trapaceiro', { ...porUmaHora(eu), nt: 'vantagem em Furtividade' });
+      pedeCondicoes([aliado.id], [], 'Bênção do Trapaceiro', { ...porUmaHora(eu), vpe: 'furt' });
     }
   },
   duplicidade: {
@@ -497,7 +497,7 @@ Object.assign(PASSOS_DOS_LIVROS, {
   atleta: {
     eco: 'bo',
     mesa: true,
-    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Atleta Inigualável', { ...porUmaHora(eu), nt: 'vantagem em Atletismo e Acrobacia; saltos com 3 m a mais' })
+    faz: ({ eu }) => pedeCondicoes([eu.id], [], 'Atleta Inigualável', { ...porUmaHora(eu), vpe: 'atle acro', nt: 'saltos com 3 m a mais' })
   },
   aureola: {
     eco: 'ac',

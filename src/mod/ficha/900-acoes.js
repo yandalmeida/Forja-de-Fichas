@@ -186,6 +186,7 @@ Object.assign(act, {
       k = botao.dataset.v,
       sa = (ficha.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2],
       vantagem = comVantagem(tokenDaFichaAberta(), 'chk', sa, {
+        pericia: k,
         ...desvantagemDaArmadura(contas, sa, k === 'furt' && contas.furtDes),
         ...((contas.it.skv && contas.it.skv[k]) || andaNaSurdina(ficha, k) || olhaComCalma(ficha, k) ? { adv: true } : {}) // vantagem dada por item (Capa Élfica, Olhos de Águia...)
       });
