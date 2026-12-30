@@ -40,6 +40,19 @@ const normal = t =>
     .toLowerCase()
     .trim();
 
+/* nomes originais das classes de SW5e (ferramentas/sw5e/dados/base.json, campo "nome"): o catálogo do site ainda não os traz */
+const CLASSES_SW_EM_INGLES = {
+  sw_berserker: 'Berserker',
+  sw_consular: 'Consular',
+  sw_engenheiro: 'Engineer',
+  sw_guerreiro: 'Fighter',
+  sw_guardiao: 'Guardian',
+  sw_monge: 'Monk',
+  sw_operativo: 'Operative',
+  sw_erudito: 'Scholar',
+  sw_batedor: 'Scout',
+  sw_sentinela: 'Sentinel'
+};
 /* busca em inglês: cada coisa do catálogo traz o nome original em 'en' (ferramentas/sw5e/gera.py), que aparece no verbete;
    a chave do catálogo ("affect_mind", "bounty_hunter") vira palavras e também entra na busca. */
 const chaveEmIngles = chave =>
@@ -57,7 +70,7 @@ function verbetes() {
       n: c.n,
       sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`,
       texto: [c.r, ...Object.values(c.sub || {}).map(x => x.n), ...Object.keys(c.sub || {}).map(chaveEmIngles)].join(' '),
-      en: c.en || '',
+      en: c.en || CLASSES_SW_EM_INGLES[id] || '',
       corpo: () => classeHTML(id, c)
     });
   }
