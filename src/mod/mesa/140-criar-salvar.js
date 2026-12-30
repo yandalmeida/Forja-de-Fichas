@@ -429,7 +429,7 @@ document.addEventListener('change', async e => {
   }
   if (alvoDoClique.id === 'tkb-f' && alvoDoClique.files && alvoDoClique.files[0]) {
     try {
-      imagemDoTokenNovo = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
+      imagemDoTokenNovo = await comprimeFotoDoToken(alvoDoClique.files[0]);
       const p = $('#tkb-prev');
       if (p) p.innerHTML = `<img src="${imagemDoTokenNovo}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`;
     } catch (err) {}
@@ -439,7 +439,7 @@ document.addEventListener('change', async e => {
     const token = MAPA.toks.get(alvoDoClique.dataset.mpimg1);
     if (!token) return;
     try {
-      const u = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
+      const u = await comprimeFotoDoToken(alvoDoClique.files[0]);
       trocaImagemDoToken(token, u);
     } catch (err) {
       avisaNaMesa('Não foi possível abrir essa imagem.');
@@ -448,7 +448,7 @@ document.addEventListener('change', async e => {
   }
   if (alvoDoClique.id === 'tk-f' && alvoDoClique.files && alvoDoClique.files[0]) {
     try {
-      imagemDoToken = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
+      imagemDoToken = await comprimeFotoDoToken(alvoDoClique.files[0]);
       const s = $('#tk-fs');
       if (s) s.textContent = 'Imagem pronta.';
     } catch (err) {
@@ -460,7 +460,7 @@ document.addEventListener('change', async e => {
     const token = MAPA.toks.get(alvoDoClique.dataset.mpimg2);
     if (!token) return;
     try {
-      const u = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
+      const u = await comprimeFotoDoToken(alvoDoClique.files[0]);
       MAPA.imgs2[token.id] = u;
       salvaDadosDoToken(token, {}, { i2: u });
     } catch (err) {
@@ -498,7 +498,7 @@ document.addEventListener('change', async e => {
   }
   if (alvoDoClique.id === 'hb-img' && alvoDoClique.files && alvoDoClique.files[0] && criacaoAberta) {
     try {
-      criacaoAberta.img = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
+      criacaoAberta.img = await comprimeFotoDoToken(alvoDoClique.files[0]);
       desenhaEditorDeCriacao();
     } catch (err) {}
     return;

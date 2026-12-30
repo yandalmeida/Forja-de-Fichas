@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-30",
+ "titulo": "Fotos de token mais nítidas",
+ "novo": [
+  "Fotos novas de token saem com mais detalhe, sem ficar borradas no mapa."
+ ],
+ "melhor": [
+  "Foto de token passa de 160 para 512 pixels, com qualidade maior."
+ ],
+ "corrigido": [
+  "Foto de token que ficava distorcida ou borrada ao aparecer grande no mapa."
+ ]
+}

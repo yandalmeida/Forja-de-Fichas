@@ -80,3 +80,21 @@ function ouveFotoDoBanco(aviso) {
   MAPA.imgs2[foto.id] = foto.img2 || '';
   desenhaMapaTokens();
 }
+
+/* foto de token: o token aparece grande no mapa (com zoom e tela de alta densidade), então 160 px ficava borrado.
+   Sai com 512 px; o banco aceita até 200 mil letras por imagem, então, se passar, a qualidade cai até caber */
+const LIMITE_LETRAS_FOTO_TOKEN = 200000;
+const OPCOES_FOTO_TOKEN = [
+  [512, 0.9],
+  [512, 0.8],
+  [400, 0.8],
+  [320, 0.75]
+];
+async function comprimeFotoDoToken(arquivo) {
+  let foto = '';
+  for (const [lado, qualidade] of OPCOES_FOTO_TOKEN) {
+    foto = await comprimeImagem(arquivo, lado, qualidade);
+    if (foto.length <= LIMITE_LETRAS_FOTO_TOKEN) break;
+  }
+  return foto;
+}
